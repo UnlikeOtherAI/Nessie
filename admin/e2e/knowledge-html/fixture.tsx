@@ -45,7 +45,7 @@ const Fixture = () => {
         onClosePreview={() => setPreviewOpen(false)}
         onSave={async (html) => {
           setSaved((versions) => [...versions, html])
-          return { id: `saved-version-${saved.length + 1}` }
+          return { id: `saved-version-${saved.length + 1}`, versionNumber: saved.length + 4 }
         }}
         page={report} pages={pages} previewOpen={previewOpen} token="fixture-token"
       />}

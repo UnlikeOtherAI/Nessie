@@ -152,7 +152,7 @@ try {
     await prototype.getByRole('heading', { name: 'Edited HTML' }).waitFor()
     await chooseHtmlView(page, 'split')
     const draft = htmlCode(page)
-    const unsaved = page.getByText('Unsaved changes', { exact: true })
+    const unsaved = page.getByText(/^Unsaved changes/)
     const prototypeHtml = '<!doctype html><button>Start</button><script>document.querySelector("button").onclick = event => event.target.textContent = "Running"</script>'
     await draft.fill(prototypeHtml)
     await prototype.getByRole('button', { name: 'Start' }).click()

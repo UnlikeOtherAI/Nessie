@@ -42,7 +42,10 @@ export const htmlCodeTheme = EditorView.theme({
     outline: 'none',
   },
   '.cm-searchMatch': { backgroundColor: 'var(--code-match)', outline: '1px solid var(--code-match-edge)' },
-  '.cm-searchMatch.cm-searchMatch-selected': { backgroundColor: 'var(--code-selection)' },
+  '.cm-searchMatch.cm-searchMatch-selected': {
+    backgroundColor: 'var(--code-match-edge)',
+    outline: '1px solid var(--code-attribute)',
+  },
   '.cm-panels': { backgroundColor: 'var(--panel)', color: 'var(--tx)' },
   '.cm-panels.cm-panels-top': { borderBottom: '1px solid var(--sep)' },
   '.cm-panel.cm-search, .cm-panel.cm-gotoLine': {

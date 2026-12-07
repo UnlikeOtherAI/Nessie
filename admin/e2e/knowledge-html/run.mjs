@@ -93,7 +93,7 @@ const main = async () => {
     await page.getByPlaceholder('Replace', { exact: true }).pressSequentially('Report title, edited in code')
     await page.getByRole('button', { name: 'Replace all' }).click()
     await detail.getByText('Report title, edited in code').waitFor()
-    await page.getByText('Unsaved changes', { exact: true }).waitFor()
+    await page.getByText(/^Unsaved changes/).waitFor()
     await htmlCode(page).click()
     await page.keyboard.press('ControlOrMeta+s')
     const { bytes, latest: saved } = await nextVersion(visual.latest.latestVersion.id)
@@ -104,7 +104,7 @@ const main = async () => {
     // The listing catches up with the save, and the editor that made it is not reloaded.
     await page.getByText(`Version ${saved.latestVersion.versionNumber}`, { exact: true }).waitFor()
     assert.equal(await page.locator('.cm-content').getAttribute('data-opened'), 'once', 'a save keeps the editor')
-    assert.equal(await page.getByText('Unsaved changes', { exact: true }).count(), 0)
+    assert.equal(await page.getByText(/^Unsaved changes/).count(), 0)
     await mkdir(resolve(root, 'e2e', 'screenshots', 'knowledge-html'), { recursive: true })
     await page.screenshot({ path: screenshot })
     await withDocumentMcpWriter(apiUrl, call, mcp =>

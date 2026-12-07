@@ -8,7 +8,7 @@ import { useAuthedTextFromPath } from '../../../hooks/useAuthedFile'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { Skeleton } from '../../primitives/Skeleton'
 import { usePanePresent } from '../../shared/presence/usePanePresent'
-import { HtmlWorkbench } from './html/HtmlWorkbench'
+import { HtmlWorkbench, type SavedHtmlVersion } from './html/HtmlWorkbench'
 
 const MAX_HTML_BYTES = 8 * 1024 * 1024
 
@@ -17,7 +17,7 @@ type Props = {
   downloadPath: string
   onClosePreview: () => void
   /** Saves the text as the file's next version and resolves to that version. */
-  onSave?: (html: string, baseVersionId: string) => Promise<{ id: string }>
+  onSave?: (html: string, baseVersionId: string) => Promise<SavedHtmlVersion>
   page: KnowledgePageRecord
   pages: KnowledgePageRecord[]
   previewOpen: boolean
@@ -31,7 +31,7 @@ type Base = Pick<Props, 'downloadPath' | 'page' | 'pages'>
  * so those versions arriving in the listing must not reload it: a save keeps
  * the cursor, the scroll position and the undo history where they were.
  */
-type OwnSaves = { known: ReadonlySet<string>; sessionPath: string; text: string; versionId: string }
+type OwnSaves = { known: ReadonlySet<string>; latest: SavedHtmlVersion; sessionPath: string; text: string }
 
 export const HtmlFileViewer = (props: Props) => {
   const [interactive, setInteractive] = useState(false)
@@ -67,9 +67,9 @@ export const HtmlFileViewer = (props: Props) => {
   return <div className="h-full min-h-0" ref={setHost}>
     <HtmlFileSession key={sessionPath} {...current} downloadPath={sessionPath}
       interactive={interactive} onBusyChange={holdVersion} onInteractiveChange={setInteractive}
-      onSaved={(savedId, text) => setOwn({
-        known: new Set([...(kept?.known ?? (versionId ? [versionId] : [])), savedId]),
-        sessionPath, text, versionId: savedId,
+      onSaved={(latest, text) => setOwn({
+        known: new Set([...(kept?.known ?? (versionId ? [versionId] : [])), latest.id]),
+        latest, sessionPath, text,
       })}
       saved={kept} />
   </div>
@@ -79,7 +79,7 @@ type SessionProps = Props & {
   interactive: boolean
   onBusyChange: (busy: boolean) => void
   onInteractiveChange: (interactive: boolean) => void
-  onSaved: (versionId: string, html: string) => void
+  onSaved: (version: SavedHtmlVersion, html: string) => void
   saved: OwnSaves | null
 }
 
@@ -97,6 +97,7 @@ function HtmlFileSession({ downloadPath, saved, ...props }: SessionProps) {
       ? <Skeleton className="p-4" label={t('loadingPreview')} variant="detail" />
       : <p className="py-12 text-center text-sm text-[color:var(--danger-text)]" role="alert">{t('htmlLoadError')}</p>
   }
+  const version = saved?.latest ?? props.page.latestVersion
   return <HtmlWorkbench {...props} baseline={saved?.text ?? loaded}
-    baseVersionId={saved?.versionId ?? props.page.latestVersion?.id} />
+    baseVersionId={version?.id} baseVersionNumber={version?.versionNumber} />
 }

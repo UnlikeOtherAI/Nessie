@@ -7235,6 +7235,12 @@ select.admin-input.admin-input-compact {
   max-width: 390px;
 }
 
+/* Text is being edited on the page: the frame wears a field's focus ring. */
+.html-preview-frame[data-editing] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
 @container html-workbench (min-width: 46rem) {
   .html-workbench-panes[data-view='split'] {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -7262,6 +7268,10 @@ select.admin-input.admin-input-compact {
     border: 0;
     border-radius: 0;
     max-width: none;
+  }
+
+  .html-preview-frame[data-editing] {
+    box-shadow: inset 0 0 0 3px var(--accent);
   }
 }
 

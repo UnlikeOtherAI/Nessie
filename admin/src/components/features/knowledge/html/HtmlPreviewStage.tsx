@@ -1,9 +1,11 @@
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef } from 'react'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { Skeleton } from '../../../primitives/Skeleton'
+import { replaceHtmlBody } from '../html-file-document'
 import { usePreparedHtml } from './usePreparedHtml'
 
-export const HTML_PREVIEW_WIDTHS = ['desktop', 'phone'] as const
+// `full` is the width of the pane the page is shown in, whatever that is.
+export const HTML_PREVIEW_WIDTHS = ['full', 'phone'] as const
 export type HtmlPreviewWidth = (typeof HTML_PREVIEW_WIDTHS)[number]
 
 /** What the toolbar can ask of a page whose text is being edited in place. */
@@ -43,7 +45,7 @@ type StageProps = FrameProps & { interactive: boolean; width: HtmlPreviewWidth }
 export const HtmlPreviewStage = forwardRef<HtmlPreviewHandle, StageProps>(
   ({ interactive, width, ...frame }, ref) => (
     <div className="html-preview-stage" data-width={width}>
-      <div className="html-preview-frame">
+      <div className="html-preview-frame" data-editing={frame.held && !interactive ? '' : undefined}>
         {interactive
           ? <PrototypeFrame html={frame.source} title={frame.title} />
           : <StaticFrame ref={ref} {...frame} />}
@@ -74,11 +76,9 @@ const StaticFrame = forwardRef<HtmlPreviewHandle, FrameProps>(({
     editedSource: () => {
       const body = frame.current?.contentDocument?.body
       if (!body || !prepared) return null
-      // Keep the uploaded document's head, including metadata and CSS links.
-      // Only the visually edited body becomes the next file version.
-      const original = new DOMParser().parseFromString(prepared.source, 'text/html')
-      original.body.innerHTML = prepared.restore(body.innerHTML)
-      return `<!DOCTYPE html>\n${original.documentElement.outerHTML}`
+      // Only the edited body becomes the next version. The head, with its
+      // metadata and CSS links, and the file's own formatting stay as written.
+      return replaceHtmlBody(prepared.source, prepared.restore(body.innerHTML))
     },
     format: (command) => { frame.current?.contentDocument?.execCommand(command) },
     startTextEdit: () => {

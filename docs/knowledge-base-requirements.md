@@ -699,7 +699,7 @@ views kept in the address (`htmlView`): **Preview** draws the page, **Code**
 shows its source in a code editor, and **Side by side** shows both, with the
 page drawn again 350 ms after the typing stops and scrolled back to where it
 was. The two panes stack when the workbench is narrower than 46rem. Preview
-draws at the pane's width or at 390 px (`htmlWidth`), and the header's eye
+draws at the pane's full width or at 390 px (`htmlWidth`), and the header's eye
 action opens the same preview in a full-size dialog. The editor is CodeMirror,
 loaded when Code is first opened: line numbers, colours for HTML, CSS and
 JavaScript taken from the palette in use, find and replace, undo, tag
@@ -707,9 +707,12 @@ completion and Ctrl/Cmd+S. It draws only the lines on screen, so a file near
 the 8 MiB limit opens like a small one. A reader without write access gets the
 same views with a read-only editor.
 A writer has one draft, changed in the code or with **Edit text**, which makes
-the page itself editable in Preview and keeps the head, scripts and event
-attributes of the source. The bar shows the file's version, or "Unsaved
-changes" with **Discard** and **Save version**. A save appends a file version
+the page itself editable in Preview. A page edit replaces the inside of the
+source's `<body>` and leaves every other byte as written, scripts and event
+attributes included (`replaceHtmlBody`); a file whose body tags cannot be found
+in its text is written whole from the parsed document. The bar shows the
+file's version, or "Unsaved changes to version N" with **Discard** and
+**Save version**. A save appends a file version
 against the version the draft started from and returns that version, so the
 viewer keeps its editor, cursor, scroll position and undo history; only a
 version somebody else wrote reloads it, and never under an unsaved draft.

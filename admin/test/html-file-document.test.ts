@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import test, { type TestContext } from 'node:test'
 import { JSDOM } from 'jsdom'
-import { createHtmlAssetCache, prepareHtmlFile } from '../src/components/features/knowledge/html-file-document'
+import {
+  createHtmlAssetCache, prepareHtmlFile, replaceHtmlBody,
+} from '../src/components/features/knowledge/html-file-document'
 import type { KnowledgePageRecord } from '../src/facades/knowledge/hooks'
 
 // The live preview prepares the same HTML file again after every edit. These
@@ -123,4 +125,51 @@ test('a viewer that has gone revokes its object URLs and keeps no late arrivals'
   assert.deepEqual(revoked, urls)
   assert.equal(cache.keep(new Blob(['late']), 'late.png'), null)
   assert.equal(urls.length, 2, 'no object URL is made for a file that arrives after the viewer left')
+})
+
+// What a browser hands back for the body of `html`, as the viewer's frame does.
+const bodyOf = (dom: JSDOM, html: string) =>
+  new dom.window.DOMParser().parseFromString(html, 'text/html').body.innerHTML
+
+const written = [
+  '<!doctype html>',
+  "<html lang='en'>",
+  '  <head>',
+  "    <meta charset='utf-8'>",
+  '    <title>Report</title>',
+  '  </head>',
+  '  <body class="page">',
+  '    <h1>Report title</h1>',
+  '    <p>Original text</p>',
+  '  </body>',
+  '</html>',
+  '',
+].join('\n')
+
+test('a page edit changes its own text and leaves every other byte of the file as written', (t) => {
+  const { dom } = browser(t, files)
+  const edited = bodyOf(dom, written).replace('Original text', 'Edited on the page')
+
+  assert.equal(replaceHtmlBody(written, edited), written.replace('Original text', 'Edited on the page'))
+})
+
+test('a file with Windows line endings keeps them through a page edit', (t) => {
+  const { dom } = browser(t, files)
+  const windows = written.replaceAll('\n', '\r\n')
+  const edited = bodyOf(dom, windows).replace('Original text', 'Edited on the page')
+
+  assert.equal(replaceHtmlBody(windows, edited), windows.replace('Original text', 'Edited on the page'))
+})
+
+test('a file whose body cannot be found in its text is still saved whole and correct', (t) => {
+  const { dom } = browser(t, files)
+  // No body tags at all, and a script that only mentions one.
+  const loose = '<title>Loose</title><script>var tag = "<body>"</script><p>Original text</p>'
+  const edited = bodyOf(dom, loose).replace('Original text', 'Edited on the page')
+
+  const saved = new dom.window.DOMParser().parseFromString(replaceHtmlBody(loose, edited), 'text/html')
+
+  assert.equal(saved.body.innerHTML, '<p>Edited on the page</p>')
+  assert.equal(saved.title, 'Loose')
+  assert.equal(saved.querySelector('script')?.textContent, 'var tag = "<body>"')
 })

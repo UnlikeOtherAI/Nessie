@@ -48,6 +48,35 @@ export const createHtmlAssetCache = (): HtmlAssetCache => {
   }
 }
 
+/**
+ * `source` with the inside of its `<body>` replaced by `body`, and every other
+ * byte left as it was written: the doctype, the head, the indentation, the
+ * closing tags. A file whose body tags cannot be found in the text, or whose
+ * spliced text no longer parses to the same head and body, is written out
+ * whole from the parsed document, which is correct but reformats it.
+ */
+export const replaceHtmlBody = (source: string, body: string): string => {
+  const parse = (html: string) => new DOMParser().parseFromString(html, 'text/html')
+  const original = parse(source)
+  const head = original.head.innerHTML
+  original.body.innerHTML = body
+  const expected = original.body.innerHTML
+  const open = /<body\b[^>]*>/i.exec(source)
+  const close = source.toLowerCase().lastIndexOf('</body')
+  if (open && close >= open.index + open[0].length) {
+    // A browser keeps the blank space written after `</body>` inside the body
+    // it parses, so the edited body ends with it. It stays where it was written.
+    const after = source.slice(close).replace(/<\/(?:body|html)\s*>/gi, '').replace(/\r\n?/g, '\n')
+    const blank = after !== '' && after.trim() === '' && body.endsWith(after)
+    const inner = blank ? body.slice(0, body.length - after.length) : body
+    const written = source.includes('\r\n') ? inner.replace(/\n/g, '\r\n') : inner
+    const spliced = `${source.slice(0, open.index + open[0].length)}${written}${source.slice(close)}`
+    const check = parse(spliced)
+    if (check.head.innerHTML === head && check.body.innerHTML === expected) return spliced
+  }
+  return `<!DOCTYPE html>\n${original.documentElement.outerHTML}`
+}
+
 // The browser cannot send the bearer token for an iframe's relative requests.
 // Resolve only file nodes in this space, then replace their links with fetched
 // object URLs. Every fetch still passes the normal page/version access check.

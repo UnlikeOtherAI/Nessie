@@ -55,7 +55,7 @@ type FileNodeViewerProps = {
    */
   onOpenAsSpreadsheet?: () => void
   /** Saves the HTML as the file's next version. Resolves to the version written. */
-  onSaveHtml?: (html: string, baseVersionId: string) => Promise<{ id: string }>
+  onSaveHtml?: (html: string, baseVersionId: string) => Promise<{ id: string; versionNumber?: number }>
   /** One autosave of the Markdown editor; `version` seals the sitting. Resolves to the version written. */
   onSaveMarkdown?: (markdown: string, baseVersionId: string, version: boolean) => Promise<{ id: string }>
   onUploadVersion: () => void

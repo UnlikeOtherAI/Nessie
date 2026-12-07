@@ -58,7 +58,7 @@ try {
   const detail = page.frameLocator('[data-testid="html-file-detail"]')
   const prototype = page.frameLocator('[data-testid="interactive-html-preview"]').frameLocator('iframe')
   const saved = page.getByTestId('saved-html')
-  const unsaved = page.getByText('Unsaved changes', { exact: true })
+  const unsaved = page.getByText(/^Unsaved changes/)
   /** Puts the caret at the end of the paragraph that holds `text`, before its closing tag. */
   const caretAfter = async (text) => {
     await page.locator('.cm-content').getByText(text).click()
@@ -81,7 +81,7 @@ try {
   await page.getByRole('radio', { name: 'Phone' }).click()
   assert.equal(await page.getByTestId('html-file-detail').evaluate((node) => node.clientWidth), 388)
   await shot('preview-phone-width')
-  await page.getByRole('radio', { name: 'Desktop' }).click()
+  await page.getByRole('radio', { name: 'Full width' }).click()
 
   await page.getByRole('button', { name: 'Preview HTML' }).click()
   await page.frameLocator('[data-testid="html-file-preview"]').locator('h1').waitFor()
@@ -90,8 +90,9 @@ try {
 
   // Editing text on the page: no code, and the scripts and stylesheet link survive the save.
   await page.getByRole('button', { name: 'Edit text' }).click()
+  await page.getByText('Click any text on the page to change it.').waitFor()
   await detail.locator('p').fill('Edited visually')
-  await unsaved.waitFor()
+  await page.getByText('Unsaved changes to version 3', { exact: true }).waitFor()
   await shot('edit-text')
   await page.getByRole('button', { name: 'Save version' }).click()
   await unsaved.waitFor({ state: 'detached' })
@@ -99,6 +100,8 @@ try {
   assert.match(await saved.textContent(), /Edited visually/)
   assert.match(await saved.textContent(), /onclick="counter\(\)"/)
   assert.match(await saved.textContent(), /function counter\(\)/)
+  assert.equal(await saved.textContent(), sampleHtml.replace('Original text', 'Edited visually'),
+    'a page edit changes the edited text and leaves every other byte of the file as written')
   await detail.getByText('Edited visually').waitFor()
 
   // Code: a real editor, holding what the page edit just saved.
@@ -123,6 +126,7 @@ try {
   await interactiveSwitch(page).click()
   await prototype.getByRole('button', { name: 'Count' }).click()
   await prototype.getByRole('button', { name: '1' }).waitFor()
+  await page.getByText('Styles and pictures kept in other files are not shown while this is on.').waitFor()
   assert.equal(await prototype.locator('body').evaluate(() => window.origin), 'null')
   assert.equal(await page.locator('body').getAttribute('data-injected'), null)
   await shot('interactive')

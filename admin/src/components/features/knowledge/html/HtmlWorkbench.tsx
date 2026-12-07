@@ -21,19 +21,22 @@ type View = (typeof VIEWS)[number]
 /** How long the preview waits after a keystroke before drawing the page again. */
 const PREVIEW_DELAY_MS = 350
 
+export type SavedHtmlVersion = { id: string; versionNumber?: number }
+
 export type HtmlWorkbenchProps = {
   /** The saved text: what the editor opens on and what Discard returns to. */
   baseline: string
-  /** The version a save builds on. */
+  /** The version a save builds on, and the number people know it by. */
   baseVersionId: string | undefined
+  baseVersionNumber: number | undefined
   canWrite: boolean
   interactive: boolean
   /** Unsaved work began or ended: the owner holds this version while it lasts. */
   onBusyChange: (busy: boolean) => void
   onClosePreview: () => void
   onInteractiveChange: (interactive: boolean) => void
-  onSave?: (html: string, baseVersionId: string) => Promise<{ id: string }>
-  onSaved: (versionId: string, html: string) => void
+  onSave?: (html: string, baseVersionId: string) => Promise<SavedHtmlVersion>
+  onSaved: (version: SavedHtmlVersion, html: string) => void
   page: KnowledgePageRecord
   pages: KnowledgePageRecord[]
   previewOpen: boolean
@@ -46,13 +49,13 @@ export type HtmlWorkbenchProps = {
  * code or on the page itself, is one unsaved draft with one Save.
  */
 export const HtmlWorkbench = ({
-  baseline, baseVersionId, canWrite, interactive, onBusyChange, onClosePreview, onInteractiveChange,
-  onSave, onSaved, page, pages, previewOpen, token,
+  baseline, baseVersionId, baseVersionNumber, canWrite, interactive, onBusyChange, onClosePreview,
+  onInteractiveChange, onSave, onSaved, page, pages, previewOpen, token,
 }: HtmlWorkbenchProps) => {
   const { t } = useTranslation('knowledgeContent')
   const { t: common } = useTranslation('common')
   const [view, setView] = useTabParam('htmlView', VIEWS, 'preview')
-  const [width, setWidth] = useTabParam('htmlWidth', HTML_PREVIEW_WIDTHS, 'desktop')
+  const [width, setWidth] = useTabParam('htmlWidth', HTML_PREVIEW_WIDTHS, 'full')
   const [draft, setDraft] = useState<string | null>(null)
   // Counts the times this owner, not the person typing, replaced the code.
   const [revision, setRevision] = useState(0)
@@ -70,7 +73,6 @@ export const HtmlWorkbench = ({
   if (showCode && !codeOpened) setCodeOpened(true)
 
   const canEdit = canWrite && Boolean(onSave) && Boolean(baseVersionId)
-  const versionNumber = page.latestVersion?.versionNumber
   const current = draft ?? baseline
   const dirty = textEdited || (draft !== null && draft !== baseline)
   const busy = dirty || textEdit
@@ -103,8 +105,12 @@ export const HtmlWorkbench = ({
     onInteractiveChange(next)
   }
   const toggleTextEdit = () => {
-    if (textEdit) finishTextEdit()
-    else if (stage.current?.startTextEdit()) setTextEdit(true)
+    if (textEdit) return finishTextEdit()
+    // The page must already show the newest code before it is typed over.
+    if (previewSource !== current || !stage.current?.startTextEdit()) return
+    setTextEdit(true)
+    // Text is edited on the page alone: beside it the code would go stale.
+    if (view !== 'preview') setView('preview')
   }
   const discard = () => {
     replaceCode(null)
@@ -125,7 +131,7 @@ export const HtmlWorkbench = ({
       if (fromPage) replaceCode(html)
       setTextEdit(false)
       setTextEdited(false)
-      onSaved(saved.id, html)
+      onSaved(saved, html)
     } catch {
       setFailed(true)
     } finally {
@@ -133,6 +139,11 @@ export const HtmlWorkbench = ({
     }
   }
 
+  const status = failed ? t('htmlSaveError')
+    : dirty ? (baseVersionNumber === undefined ? t('htmlWorkbench.unsaved')
+      : t('htmlWorkbench.unsavedVersion', { number: baseVersionNumber }))
+      : textEdit ? t('htmlWorkbench.editTextHint')
+        : baseVersionNumber === undefined ? null : t('versionNumber', { number: baseVersionNumber })
   const stageProps = {
     errorLabel: t('htmlLoadError'), interactive, loadingLabel: t('loadingPreview'),
     page, pages, source: previewSource, title: page.title, token, width,
@@ -152,7 +163,7 @@ export const HtmlWorkbench = ({
           <div className="html-workbench-width">
             <TabBar ariaLabel={t('htmlWorkbench.width')} role="radiogroup" size="sm" value={width} onChange={setWidth}
               collapse="never" items={[
-                { value: 'desktop', label: t('htmlWorkbench.desktop'), icon: <Icon name="computer" size="sm" /> },
+                { value: 'full', label: t('htmlWorkbench.fullWidth'), icon: <Icon name="computer" size="sm" /> },
                 { value: 'phone', label: t('htmlWorkbench.phone'), icon: <Icon name="mobilePush" size="sm" /> },
               ]} />
           </div>
@@ -160,14 +171,14 @@ export const HtmlWorkbench = ({
             <span>{t('interactiveHtml')}</span>
             <Switch checked={interactive} label={t('interactiveHtml')} onChange={changeInteractive} />
           </label>
+          {interactive ? <span className="html-workbench-status">{t('htmlWorkbench.interactiveNote')}</span> : null}
         </> : null}
         <div className="html-workbench-save">
           <span className="html-workbench-status" data-state={failed ? 'failed' : dirty ? 'unsaved' : undefined}
             role={failed ? 'alert' : undefined}>
-            {failed ? t('htmlSaveError') : dirty ? t('htmlWorkbench.unsaved')
-              : versionNumber ? t('versionNumber', { number: versionNumber }) : null}
+            {status}
           </span>
-          {canEdit && view === 'preview' && !interactive ? <>
+          {canEdit && showPreview && !interactive ? <>
             {textEdit ? <>
               <button className="admin-button admin-button-secondary admin-button-compact" type="button"
                 aria-label={common('formatting.bold')} onClick={() => stage.current?.format('bold')}>
