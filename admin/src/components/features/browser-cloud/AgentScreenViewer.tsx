@@ -238,7 +238,7 @@ export const AgentScreenViewer = ({
               />
             ) : null}
             {direct && resumed && canDrive ? (
-              <button className="admin-button admin-button-secondary admin-button-compact" disabled={control.pending} onClick={control.handBack} type="button">
+              <button className="admin-button admin-button-secondary admin-button-compact" disabled={control.pending} onClick={() => control.handBack(onDone)} type="button">
                 {t('viewer.handBack')}
               </button>
             ) : null}
