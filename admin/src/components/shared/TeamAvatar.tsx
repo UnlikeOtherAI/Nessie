@@ -26,6 +26,14 @@ type TeamAvatarProps = TeamAvatarSource & {
   teamId?: string | null
 }
 
+const confirmTeamPicture = (url: string) => {
+  if (!url.startsWith('https:') && !url.startsWith('http:')) return
+  const worker = navigator.serviceWorker?.controller
+  if (worker && new URL(worker.scriptURL).searchParams.get('nativeCache') === '1') {
+    worker.postMessage({ type: 'nessie.team-picture.loaded', url })
+  }
+}
+
 /**
  * UOA uploaded/provider pictures override the selected theme's team logo.
  * Generated UOA pictures yield to that logo; without one, the existing
@@ -51,6 +59,7 @@ export const TeamAvatar = ({
       color="var(--tx)"
       fallback={{ kind: 'icon', icon: <Icon name="team" size={size < 32 ? 'sm' : 'lg'} /> }}
       imageUrl={url}
+      onImageLoad={confirmTeamPicture}
       fit={themeLogo && url?.startsWith('data:image/png;base64,') ? 'contain' : 'cover'}
       label={label}
       size={size}
