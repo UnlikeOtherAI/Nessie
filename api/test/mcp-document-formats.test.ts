@@ -157,6 +157,40 @@ databaseTest('external MCP uploads ZIPs, transports opaque file versions and edi
     assert.equal(await prisma.knowledgePage.count({ where: { parentPageId: parent.id,
       title: { in: ['Broken', 'Rollback'] } } }), 0)
     assert.equal(await prisma.attachment.count({ where: { organizationId } }), attachmentsBeforeFailure + 1)
+    await t.test('a compact literal edit preserves a 4.75 MB HTML original', async () => {
+      const find = '<p>Draft</p>'
+      const replace = '<p>Approved ✓</p>'
+      const head = '\uFEFF<!doctype html>\r\n'
+      const tail = '\r\n</html>'
+      const original = head + ' '.repeat(4_750_000 - Buffer.byteLength(head + find + tail)) + find + tail
+      const stored = await fileService.store({ organizationId, uploaderId: userId, filename: 'Large.html',
+        mime: 'text/html', attribution: attributionFromActorContext(actorContext), body: Readable.from([Buffer.from(original)]) })
+      const page = await provider.createPage({ organizationId, projectId: project.id, spaceId: space.id,
+        kind: 'file', title: 'Large.html', attachmentId: stored.attachment.id, createdBy: userId, authorId: userId, authorType: 'user' })
+      const pageId = page.id
+      const match = await call('nessie_doc_source_read', { pageId, find })
+      assert.equal(match.ambiguous, false)
+      assert.ok(String(match.excerpt).includes(find))
+      assert.ok(JSON.stringify(match).length < 1024)
+      await prisma.attachment.update({ where: { id: stored.attachment.id }, data: { sizeBytes: 10_485_761n } })
+      assert.match(String((await call('nessie_doc_source_read', { pageId, find })).error), /10 MiB/)
+      await prisma.attachment.update({ where: { id: stored.attachment.id }, data: { sizeBytes: 4_750_000n } })
+      const baseVersionId = match.versionId
+      assert.match(String((await call('nessie_doc_source_update', { pageId, baseVersionId, find: '  ', replace })).error, /Multiple matches/)
+      assert.match(String((await call('nessie_doc_source_update', { pageId, baseVersionId, find: 'absent', replace })).error, /not found/)
+      const args = { pageId, baseVersionId, find, replace }
+      assert.ok(JSON.stringify(args).length < 256)
+      const result = await call('nessie_doc_source_update', args)
+      assert.equal(result.persisted, true)
+      assert.ok(JSON.stringify(result).length < 512)
+      const version = result.version as { attachmentId: string }
+      const edited = await fileService.openStream(version.attachmentId, organizationId)
+      assert.ok(edited)
+      const chunks: Buffer[] = []
+      for await (const chunk of edited.stream) chunks.push(Buffer.from(chunk))
+      assert.deepEqual(Buffer.concat(chunks), Buffer.from(original.replace(find, replace)))
+      assert.equal((await call('nessie_doc_source_update', args)).retryable, true)
+    })
     for (const [filename, mime, initial, edited] of [
       ['Report.pdf', 'application/pdf', '%PDF-1.4\nOriginal', '%PDF-1.4\nEdited'],
       ['Notes.md', 'text/markdown', '# Original\n\nČau!', '# Edited\n\nČau!'],
