@@ -130,3 +130,5 @@ From the affected runs list, choose **Review run**, **Open correction** or
 When several runs need an adjustment, **Prepare all corrections** opens a draft for each.
 Enter any signed payroll difference there and follow the existing approval path.
 The prepared draft and its link remain available from the corrected contract.
+
+The signed browser regression runs with `NESSIE_ADMIN_PORT=<fixture-port> node admin/e2e/finance-journey/payroll-roles.mjs` against the local Finance journey. It selects the synthetic employee, combines manager and setup, reloads, removes both roles and checks the restored assignment through the signed API.
