@@ -20522,6 +20522,7 @@ model PayrollTerm {
 }
 
 model PayrollPeriod {
+  settingsRevision Int? @map("settings_revision")
   secondApprover Boolean @default(true) @map("second_approver")
   approvals PayrollDepartmentApproval[]
   employerId String? @map("employer_id") @db.Uuid

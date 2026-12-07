@@ -7,6 +7,7 @@ import { payrollPath, personPath, runPath, usePayrollRun } from '../../../../fac
 import { TabBar } from '../../../primitives/TabBar'
 import { DataTable } from '../../../shared/DataTable'
 import { PayrollImportHistory } from '../../../../pages/finance-payroll/PayrollImportPage'
+import { RunDifferences } from './RunDifferences'
 import { RunTotals } from './RunTotals'
 import { CommandForm, CurrencyField, EmployerDoorway, EmployerField, Field, control, Money, PayrollPage, type PayrollSession,
   stringField, useDateLabel, usePayrollCopy } from './shared'
@@ -29,10 +30,10 @@ export function PayrollRuns({ session, adding }: { session: PayrollSession; addi
       make={form => ({ action: 'period', employerId, ...(employer?.country === 'GB' && { taxPayOn: stringField(form, 'taxPayOn') }), startOn: stringField(form, 'startOn'), endOn: stringField(form, 'endOn'),
         payOn: stringField(form, 'payOn'), currency: PayrollCurrencySchema.parse(stringField(form, 'currency')) })}>
       <EmployerField employers={employers} value={employerId} onChange={setChosen} />
-      {['startOn', 'endOn', 'payOn'].map(key => <Field key={key} label={t(key)}>
-        <input type="date" required className={control} name={key} /></Field>)}
-      {employer?.country === 'GB' && <Field label={t('taxPayOn')}>
-        <input type="date" required className={control} name="taxPayOn" /><small>{t('taxPayHelp')}</small>
+      {(['startOn', 'endOn', 'payOn'] as const).map(key => <Field key={employerId + key} label={t(key)}>
+        <input type="date" required className={control} name={key} defaultValue={employer?.nextPeriod?.[key]} /></Field>)}
+      {employer?.country === 'GB' && <Field key={employerId} label={t('taxPayOn')}>
+        <input type="date" required className={control} name="taxPayOn" defaultValue={employer.nextPeriod?.regularPayOn} /><small>{t('taxPayHelp')}</small>
       </Field>}
       <CurrencyField />
     </CommandForm> : <p>{t('denied')}</p>}
@@ -66,7 +67,7 @@ export function RunReview({ session, run, correct }: { session: PayrollSession; 
   const route = runPath(run.id)
   const title = [run.correctsPeriodId && t('correction'), date(run.startOn), '–', date(run.endOn)].filter(Boolean).join(' ')
   const original = usePayrollRun(run.correctsPeriodId ?? undefined, run.status === 'draft' && !!run.correctsPeriodId)
-  const reviewTabs = ['people', 'totals', 'history'] as const
+  const reviewTabs = ['people', 'changes', 'totals', 'history'] as const
   const [tab, select] = useTabParam('tab', reviewTabs, 'people')
   const correctable = run.status === 'finalized' && !run.correctsPeriodId && allowedCommands.includes('correct')
   const eligible = run.status === 'draft' && run.canApprove && allowedCommands.includes('approve') ? 'approve'
@@ -106,8 +107,8 @@ export function RunReview({ session, run, correct }: { session: PayrollSession; 
         <p>{t(review.action === 'approve' ? 'confirmApprove' : 'confirmFinish')}</p>
         <button type="button" className="admin-button admin-button-secondary" onClick={() => setReview(null)}>{t('cancel')}</button>
       </CommandForm>)}
-    <TabBar ariaLabel={t('period')} items={reviewTabs.map(value => ({ value, label: t(value) }))} value={tab} onChange={select} />
-    {tab === 'history' ? (allowedCommands.includes('entry') ? <PayrollImportHistory runId={run.id} /> : <p>{t('denied')}</p>) : tab === 'totals' ? <RunTotals run={run} /> :
+    <TabBar ariaLabel={t('period')} items={reviewTabs.map(value => ({ value, label: t(value), count: value === 'changes' && run.differences.length ? run.differences.length : undefined }))} value={tab} onChange={select} />
+    {tab === 'changes' ? <RunDifferences run={run} /> : tab === 'history' ? (allowedCommands.includes('entry') ? <PayrollImportHistory runId={run.id} /> : <p>{t('denied')}</p>) : tab === 'totals' ? <RunTotals run={run} /> :
     <DataTable expandable={false} label={t('peopleInRun')} rows={allRows} rowKey={p => p.id}
       onRowClick={p => { void open(route + '/people/' + encodeURIComponent(p.id)) }} columns={[
         { key: 'person', header: t('payNumber'), render: p => p.number },

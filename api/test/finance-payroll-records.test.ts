@@ -7,6 +7,7 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { PayrollRequestSchema, type PayrollCommand } from '@nessie/schemas/finance-payroll-records'
 import { createPolicyRule } from '../src/services/policy-rules.js'
 import { payrollRules } from '../src/services/finance-payroll/access.js'
+import { nextPayrollPeriod } from '../src/services/payroll-setup/schedule.js'
 import { payrollAmounts } from '../src/services/finance-payroll/records.js'
 import { saveCalculatedPayrollEntry } from '../src/services/finance-payroll/command.js'
 import { registerPayrollRoutes } from '../src/routes/finance-payroll.js'
@@ -82,6 +83,52 @@ test('gross, net, refunds and employer liabilities retain currency precision', (
   assert.equal(payrollAmounts('EUR', [{ ...lines[0], amount: '-100.05' }], true).net, '-100.05')
   assert.equal(PayrollRequestSchema.safeParse({ key: randomUUID(), command: { action: 'employee',
     employeeNumber: 'X', displayName: 'Untrusted copy' } }).success, false)
+})
+
+test('pay schedule suggestions observe revisions, month ends and weekend bank dates', () => {
+  const employerId = randomUUID()
+  const version = { employerId, effectiveOn: new Date('2026-01-01'), revision: 1, details: {
+    legalName: 'Employer', registration: '', provider: '', bankFormat: '', frequency: 'monthly', payDay: 31,
+    monthOffset: 1, weekend: 'previous' } }
+  assert.deepEqual(nextPayrollPeriod([version], new Date('2026-12-31'), new Date('2027-01-01')),
+    { startOn: '2027-01-01', endOn: '2027-01-31', payOn: '2027-02-26', regularPayOn: '2027-02-28' })
+  const changed = { ...version, revision: 2, effectiveOn: new Date('2027-02-01'),
+    details: { ...version.details, payDay: 6, weekend: 'next' } }
+  assert.deepEqual(nextPayrollPeriod([version, changed], new Date('2026-12-31'), new Date('2027-01-01')),
+    { startOn: '2027-01-01', endOn: '2027-01-31', payOn: '2027-02-08', regularPayOn: '2027-02-06' })
+  assert.deepEqual(nextPayrollPeriod([{ ...version, details: { ...version.details, frequency: 'weekly',
+    payDay: 7, monthOffset: 0 } }], undefined, new Date('2026-09-04')),
+    { startOn: '2026-08-31', endOn: '2026-09-06', payOn: '2026-09-04', regularPayOn: '2026-09-06' })
+})
+
+requireDb('run review pins dated regular items and flags net changes or added lines against a finished run', async t => {
+  const f = await setup(t)
+  const { employeeId, periodId, entry } = await f.draft()
+  const money = (amount: string) => [{ kind: 'earning' as const, label: 'Base', amount }]
+  await f.write({ ...entry, lines: money('2000') })
+  f.session.actor = await f.addActor(['runView', 'runApprove'])
+  await f.write({ action: 'approve', version: 2, periodId })
+  f.session.actor = f.manager
+  await f.write({ action: 'finalize', version: 3, periodId })
+  const settings = { secondApprover: true, differencePercent: 10, regularItems: [{ kind: 'earning', name: 'Bonus' }] }
+  await f.db.payrollSetupVersion.create({ data: { bookId: f.book.id, revision: 1,
+    effectiveOn: new Date('2027-03-01'), settings } })
+  const next = await f.write({ action: 'period', employerId: f.employerId, startOn: '2027-02-01',
+    endOn: '2027-02-28', payOn: '2027-03-05', taxPayOn: '2027-03-06', currency: 'GBP' })
+  await f.db.payrollSetupVersion.create({ data: { bookId: f.book.id, revision: 2,
+    effectiveOn: new Date('2027-03-01'), settings: { ...settings, differencePercent: 50, regularItems: [] } } })
+  const read = async () => (await f.app.inject(base + '/periods/' + next)).json().data
+  await f.write({ ...entry, periodId: next, version: 1, lines: money('2200') })
+  const exact = await read()
+  assert.deepEqual(exact.differences, [])
+  assert.deepEqual(exact.regularItems, settings.regularItems)
+  assert.equal(exact.differencePercent, 10)
+  await f.write({ ...entry, periodId: next, version: 2, lines: money('2200.01') })
+  assert.deepEqual((await read()).differences, [{ employeeId, previousNet: '2000.00', difference: '200.01',
+    previousEndOn: dates.endOn, added: [], removed: [] }])
+  await f.write({ ...entry, periodId: next, version: 3, lines: [{ ...money('2000')[0]!, label: 'Bonus' }] })
+  assert.deepEqual((await read()).differences[0].removed, ['Base'])
+  assert.deepEqual((await read()).differences[0].added, ['Bonus'])
 })
 
 requireDb('people imports match pay numbers within one employer and can be undone', async t => {
