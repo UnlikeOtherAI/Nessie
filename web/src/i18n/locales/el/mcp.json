@@ -378,6 +378,7 @@
       "alias": "Μια εγκατάσταση μπορεί επίσης να απαντά σε δεύτερη, συντομότερη διεύθυνση: το <code>https://nessie.works/mcp</code> του Nessie Cloud προωθείται στο API, και ένας client που ήρθε με αυτόν τον τρόπο λαμβάνει πίσω αυτή τη διεύθυνση ως πόρο, ενώ η σύνδεση γίνεται στο API. Μια ανακατεύθυνση δεν θα αρκούσε, επειδή ένας client απορρίπτει μεταδεδομένα που ονομάζουν οποιαδήποτε άλλη διεύθυνση εκτός από αυτή που του δόθηκε. Ο διαχειριστής καταχωρίζει αυτές τις προελεύσεις στο <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
+      "outboxSender": "Στο Clients › Εξερχόμενα › Για έλεγχο, μια συζευγμένη εφαρμογή με δικαίωμα εγγραφής στο Clients μπορεί να επιλέξει τη συνδεδεμένη ιδιωτική διεύθυνση email σας στο πεδίο «Από». Στείλτε εσείς το πρόχειρο από τα Εξερχόμενα.",
       "heading": "Πεδία και εργαλεία",
       "intro": "Στα ελληνικά: Use <strong>Your settings › Security › Nessie MCP</strong> to review a program’s access and add your current team. <strong>All my teams</strong> includes teams you join later. Use <code>nessie_team_list</code> to see connected teams and <code>nessie_team_target</code> to look up a team.",
       "scopeHeader": "Πεδίο",
