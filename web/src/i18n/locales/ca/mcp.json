@@ -378,6 +378,7 @@
       "alias": "Un desplegament també pot respondre en una segona adreça més curta: el <code>https://nessie.works/mcp</code> de Nessie Cloud es redirigeix (proxy) a l'API, i un client que ha arribat per aquesta via rep aquella adreça de tornada com a recurs, mentre que l'inici de sessió es manté a l'API. Una redirecció no serviria, perquè un client rebutja les metadades que nomenen una adreça diferent de la que li han donat. L'operador enumera aquests orígens a <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
+      "outboxSender": "A Clients › Safata de sortida › Per revisar, una aplicació vinculada amb permís d’escriptura a Clients pot triar la teva adreça electrònica privada connectada al camp De. Envia tu mateix l’esborrany des de la safata de sortida.",
       "heading": "Àmbits i eines",
       "intro": "Fes servir <strong>La teva configuració › Seguretat › Nessie MCP</strong> per revisar l’accés d’un programa i afegir-hi l’equip actual. <strong>Tots els meus equips</strong> inclou els equips als quals t’uneixis més endavant. Fes servir <code>nessie_team_list</code> per veure els equips connectats i <code>nessie_team_target</code> per buscar un equip.",
       "scopeHeader": "Àmbit",

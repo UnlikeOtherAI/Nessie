@@ -378,6 +378,7 @@
       "alias": "Una distribuzione può anche rispondere a un secondo indirizzo, più corto: <code>https://nessie.works/mcp</code> di Nessie Cloud viene inoltrato all’API, e un client arrivato in quel modo riceve quell’indirizzo come risorsa, mentre l’accesso resta sull’API. Un reindirizzamento non basterebbe, perché un client rifiuta metadati che nominano un indirizzo diverso da quello che gli è stato dato. L’operatore elenca queste origini in <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
+      "outboxSender": "In Clients › Posta in uscita › Da rivedere, un’app associata con accesso in scrittura a Clients può scegliere il tuo indirizzo email privato collegato nel campo Da. Invia tu la bozza dalla posta in uscita.",
       "heading": "Ambiti e strumenti",
       "intro": "Usa <strong>Le tue impostazioni › Sicurezza › Nessie MCP</strong> per esaminare l'accesso di un programma e aggiungere il tuo team attuale. <strong>Tutti i miei team</strong> include i team a cui ti unisci in seguito. Usa <code>nessie_team_list</code> per vedere i team connessi e <code>nessie_team_target</code> per cercare un team.",
       "scopeHeader": "Ambito",

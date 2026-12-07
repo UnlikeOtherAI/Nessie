@@ -378,6 +378,7 @@
       "alias": "Izvietojums var atbildēt arī otrā, īsākā adresē: Nessie mākoņa <code>https://nessie.works/mcp</code> tiek pārsūtīts uz API, un klientam, kas ienāca šādi, šī adrese tiek atdota atpakaļ kā resurss, bet pieteikšanās paliek API. Pāradresācija nederētu, jo klients noraida metadatus, kas nosauc citu adresi, nekā tā, kuru tas saņēma. Operators uzskaita šīs izcelsmes <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
+      "outboxSender": "Sadaļā Clients › Izsūtne › Pārskatīšanai sapārota lietotne ar rakstīšanas atļauju pakalpojumā Clients laukā No var izvēlēties jūsu pieslēgto privāto e-pasta adresi. Nosūtiet melnrakstu no izsūtnes paši.",
       "heading": "Darbības jomas un rīki",
       "intro": "Izmantojiet <strong>Your settings › Security › Nessie MCP</strong>, lai pārskatītu programmas piekļuvi un pievienotu pašreizējo komandu. <strong>All my teams</strong> ietver komandas, kurām pievienosieties vēlāk. Izmantojiet <code>nessie_team_list</code>, lai redzētu pievienotās komandas, un <code>nessie_team_target</code>, lai atrastu komandu.",
       "scopeHeader": "Darbības joma",

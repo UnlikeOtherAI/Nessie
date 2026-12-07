@@ -378,6 +378,7 @@
       "alias": "Sebuah penerapan juga dapat menjawab di alamat kedua yang lebih pendek: <code>https://nessie.works/mcp</code> milik Nessie Cloud diteruskan ke API, dan klien yang datang melalui jalur itu diberi alamat tersebut kembali sebagai sumber daya, sementara masuk tetap di API. Pengalihan tidak akan berfungsi, karena klien menolak metadata yang menyebut alamat selain yang diberikan kepadanya. Operator mencantumkan origin ini di <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
+      "outboxSender": "Di Clients › Kotak keluar › Untuk ditinjau, aplikasi yang dipasangkan dan memiliki izin tulis di Clients dapat memilih alamat email pribadi yang telah Anda hubungkan di kolom Dari. Kirim sendiri draf dari Kotak keluar.",
       "heading": "Cakupan dan alat",
       "intro": "Gunakan <strong>Pengaturan Anda › Keamanan › Nessie MCP</strong> untuk meninjau akses program dan menambahkan tim saat ini. <strong>Semua tim saya</strong> menyertakan tim yang Anda ikuti nanti. Gunakan <code>nessie_team_list</code> untuk melihat tim yang terhubung dan <code>nessie_team_target</code> untuk mencari tim.",
       "scopeHeader": "Cakupan",

@@ -41,7 +41,7 @@ dbTest('review existing team drafts using the owner’s private From without sha
       agentId: home.agentId, grantedByUserId: userId } })
     assert.equal(hasSender(await listOutboxEmailSenders(prisma, agentScope)), true)
     assert.equal(hasSender(await listOutboxEmailSenders(prisma, { ...scope,
-      privateSenders: { kind: 'selected', accounts: [] } })), false)
+      privateSenders: { kind: 'draft-owner' } })), true)
     const { created } = await prisma.$transaction(tx => prepareOutboxItems(tx, {
       ...scope, agentId: home.agentId, channel: 'email', endpointId, now: new Date(),
       request: { title: 'Introductions' }, requestedByUserId: userId, runId: null, threadId: null,

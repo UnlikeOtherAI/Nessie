@@ -378,6 +378,7 @@
       "alias": "O implementare poate răspunde și la o a doua adresă, mai scurtă: <code>https://nessie.works/mcp</code> al Nessie Cloud este trimis proxy către API, iar un client care a venit pe această cale primește înapoi acea adresă ca resursă, în timp ce autentificarea rămâne la API. O redirecționare nu ar ajuta, pentru că un client refuză metadate care numesc o altă adresă decât cea pe care a primit-o. Operatorul listează aceste origini în <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
+      "outboxSender": "În Clients › Mesaje de trimis › De verificat, o aplicație asociată cu permisiune de scriere în Clients poate alege adresa ta privată de e-mail conectată în câmpul De la. Trimite tu ciorna din secțiunea Mesaje de trimis.",
       "heading": "Scope-uri și instrumente",
       "intro": "Utilizați <strong>Setările dvs. › Securitate › Nessie MCP</strong> pentru a verifica accesul unui program și pentru a adăuga echipa actuală. <strong>Toate echipele mele</strong> include echipele la care vă alăturați mai târziu. Utilizați <code>nessie_team_list</code> pentru a vedea echipele conectate și <code>nessie_team_target</code> pentru a căuta o echipă.",
       "scopeHeader": "Scope",

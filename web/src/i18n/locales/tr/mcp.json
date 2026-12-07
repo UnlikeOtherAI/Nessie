@@ -378,6 +378,7 @@
       "alias": "Bir dağıtım ikinci, daha kısa bir adreste de yanıt verebilir: Nessie Cloud’un <code>https://nessie.works/mcp</code> adresi API’ye vekillik edilir ve bu yoldan gelen bir istemciye kaynak olarak o adres geri verilir; oturum açma ise API’de kalır. Bir yönlendirme işe yaramazdı, çünkü bir istemci, kendisine verilen dışındaki bir adresi adlandıran meta veriyi reddeder. Operatör bu kökenleri <code>NESSIE_MCP_ALIAS_ORIGINS</code> içinde listeler."
     },
     "scopes": {
+      "outboxSender": "Clients › Giden kutusu › İncelenecek bölümünde, Clients yazma izni olan eşleştirilmiş bir uygulama Kimden alanında bağlı özel e-posta adresinizi seçebilir. Taslağı giden kutusundan kendiniz gönderin.",
       "heading": "Kapsamlar ve araçlar",
       "intro": "Kullanın <strong>Sizin ayarlar › Security › Nessie MCP</strong> içiçinde review bir program’s erişim ve ekle sizin geçerli ekip. <strong>Tümü my teams</strong> includes teams siz join later. Kullanın <code>nessie_team_list</code> içiçinde gör connected teams ve <code>nessie_team_target</code> içiçinde look up bir ekip.",
       "scopeHeader": "Kapsam",

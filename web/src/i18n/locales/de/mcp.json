@@ -378,6 +378,7 @@
       "alias": "Eine Installation kann auch unter einer zweiten, kürzeren Adresse antworten: Die <code>https://nessie.works/mcp</code> der Nessie Cloud wird an die API weitergeleitet, und ein Client, der so kam, bekommt diese Adresse als Ressource zurückgegeben, während die Anmeldung bei der API bleibt. Eine Weiterleitung würde nicht genügen, denn ein Client lehnt Metadaten ab, die eine andere Adresse nennen als die, die er bekommen hat. Der Betreiber trägt diese Ursprünge in <code>NESSIE_MCP_ALIAS_ORIGINS</code> ein."
     },
     "scopes": {
+      "outboxSender": "Unter Clients › Postausgang › Zur Prüfung kann eine gekoppelte App mit Schreibzugriff auf Clients deine verbundene private E-Mail-Adresse als Absender auswählen. Sende den Entwurf selbst aus dem Postausgang.",
       "heading": "Scopes und Werkzeuge",
       "intro": "Verwenden Sie <strong>Ihre Einstellungen › Sicherheit › Nessie MCP</strong>, um den Zugriff eines Programms zu prüfen und Ihr aktuelles Team hinzuzufügen. <strong>Alle meine Teams</strong> umfasst auch Teams, denen Sie später beitreten. Mit <code>nessie_team_list</code> sehen Sie verbundene Teams und mit <code>nessie_team_target</code> können Sie ein Team nachschlagen.",
       "scopeHeader": "Scope",

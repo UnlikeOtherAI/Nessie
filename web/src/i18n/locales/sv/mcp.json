@@ -378,6 +378,7 @@
       "alias": "En installation kan också svara på en andra, kortare adress: Nessie Clouds <code>https://nessie.works/mcp</code> vidarebefordras till API:et, och en klient som kom in på det sättet får tillbaka den adressen som resurs, medan inloggningen stannar hos API:et. En omdirigering skulle inte fungera, eftersom en klient vägrar metadata som anger någon annan adress än den den fick. Operatören listar dessa ursprung i <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
+      "outboxSender": "I Clients › Utkorg › Att granska kan en parkopplad app med skrivbehörighet i Clients välja din anslutna privata e-postadress i fältet Från. Skicka utkastet själv från utkorgen.",
       "heading": "Omfattningar och verktyg",
       "intro": "Använd <strong>Dina inställningar › Säkerhet › Nessie MCP</strong> för att granska ett programs åtkomst och lägga till ditt aktuella team. <strong>Alla mina team</strong> omfattar team du går med i senare. Använd <code>nessie_team_list</code> för att se anslutna team och <code>nessie_team_target</code> för att slå upp ett team.",
       "scopeHeader": "Omfattning",
