@@ -71,6 +71,8 @@ struct ConversationContext {
       && channel["dmUserId"].text.isEmpty
   }
 
+  func voiceAgent() -> ChatValue? { agent }
+
   func voiceCallSupported(_ extras: ConversationExtras) -> Bool {
     (isAssistant || agent != nil) && !thread.isEmpty && extras.voiceAvailable
   }
@@ -218,7 +220,7 @@ extension ChatPageIdentity {
       items.append(ConversationBarItem(
         command: .search, title: L("Search messages"), symbol: "magnifyingglass", priority: 40))
     }
-    if infoPath != nil {
+    if infoPath != nil && !isInfoRoute {
       items.append(ConversationBarItem(
         command: .details, title: L("Channel information"), symbol: "gearshape", priority: 60))
     }

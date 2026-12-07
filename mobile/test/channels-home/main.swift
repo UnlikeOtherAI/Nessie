@@ -110,7 +110,9 @@ if case .star(let type, let id, _, let on)? = menu.actions["starred:channel:" + 
 data = home()
 data.channels.append(json(#"{"id": "88888888-8888-8888-8888-888888888888", "type": "channel", "scope": "project", "projectId": "p1", "projectName": "Alpha", "label": "build", "createdAt": "2026-01-02"}"#))
 menu = data.menu(collapsed: [], now: now)
-precondition(menu.context["project:p1"]?.map(\.label) == ["Add to Starred", "Project settings"])
+precondition(menu.context["project:p1"]?.map(\.label) == ["Add to Starred", "Add channel", "Project settings"])
+if case .create(let target)? = menu.actions["project:p1#add-channel"] { precondition(target == "channel:p1") }
+else { preconditionFailure("add-channel") }
 if case .web(let path)? = menu.actions["project:p1#settings"] { precondition(path == "/projects/p1/settings") }
 else { preconditionFailure("settings") }
 

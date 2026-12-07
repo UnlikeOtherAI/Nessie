@@ -163,8 +163,14 @@ final class ConversationController: ObservableObject {
   }
 
   private func archive(_ context: ConversationContext, archived: Bool) async throws {
-    try await api.get("/api/channels/" + context.channel.id + (archived ? "/archive" : "/unarchive"), "POST", [:])
-    await refreshChannel(context.channel.id)
+    let updated = try await api.get("/api/channels/" + context.channel.id + (archived ? "/archive" : "/unarchive"), "POST", [:])
+    if !updated.id.isEmpty {
+      channelChanged(updated)
+      NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
+      await load()
+    } else {
+      await refreshChannel(context.channel.id)
+    }
   }
 
   /// A person may always remove themselves from a channel they are in; the server holds that rule.
@@ -181,8 +187,10 @@ final class ConversationController: ObservableObject {
   }
 
   private func call(_ context: ConversationContext) async throws {
-    // A live voice call is the page's: it provisions the call and holds its controls.
-    if context.voiceCallSupported(extras) { openWeb(); return }
+    if context.voiceCallSupported(extras) {
+      try await ChatVoiceProvisioner.startCall(api: api, context: context, agent: context.voiceAgent())
+      return
+    }
     if let url = extras.call?.url {
       _ = await UIApplication.shared.open(url)
       return
@@ -207,6 +215,11 @@ final class ConversationController: ObservableObject {
 
   /// The channel's record as the server holds it after a change, so the bar shows what is true.
   private func refreshChannel(_ id: String) async {
+    if let detail = await read("/api/channels/" + id), !detail["channel"].id.isEmpty {
+      channelChanged(detail["channel"])
+      await load()
+      return
+    }
     guard let list = await read("/api/channels"), let fresh = list.items.first(where: { $0.id == id }) else { return }
     channelChanged(fresh)
     await load()

@@ -66,18 +66,22 @@ struct ConversationChrome<Content: View>: View {
   @EnvironmentObject private var palette: ChatPalette
   @ObservedObject var api: ChatAPI
   let context: ConversationContext
+  let initialTab: String?
   let navigate: (String) -> Void
   let content: Content
-  @State private var tab = "messages"
+  @State private var tab: String
 
   init(
-    api: ChatAPI, context: ConversationContext, navigate: @escaping (String) -> Void,
-    @ViewBuilder content: () -> Content
+    api: ChatAPI, context: ConversationContext, initialTab: String? = nil,
+    navigate: @escaping (String) -> Void, @ViewBuilder content: () -> Content
   ) {
     self.api = api
     self.context = context
+    self.initialTab = initialTab
     self.navigate = navigate
     self.content = content()
+    let resolved = initialTab.flatMap { $0 == "conversations" || !ChatPath.validTabs.contains($0) ? nil : $0 }
+    _tab = State(initialValue: resolved ?? "messages")
   }
 
   /// Native section tabs matching web `channel-tabs` so pages opened from `ChannelsHome`
@@ -162,6 +166,19 @@ struct ConversationChrome<Content: View>: View {
           .allowsHitTesting(tab == "messages")
           .accessibilityHidden(tab != "messages")
         if tab != "messages" { panel.background(palette.surface) }
+      }
+    }
+    .onChange(of: initialTab) { _, next in
+      guard let next else { return }
+      if next == "conversations" {
+        if !context.thread.isEmpty { navigate("/channels/" + context.channel.id) }
+      } else if tabs.contains(where: { $0.id == next }) {
+        tab = next
+      }
+    }
+    .onAppear {
+      if let initialTab, initialTab != "conversations", tabs.contains(where: { $0.id == initialTab }) {
+        tab = initialTab
       }
     }
   }
