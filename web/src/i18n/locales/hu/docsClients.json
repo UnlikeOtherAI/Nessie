@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "Munkáltatók és osztályok beállítása",
+    "text": [
+      "A <strong>Admin › Pénzügy › Munkáltatók és osztályok</strong> menüpontban adjon hozzá egy munkáltatót, és mielőtt megadja annak jogi adatait, válassza ki az országát. A <strong>Bérszámfejtés</strong>ben állítsa be a hatályosság kezdetének időpontját, valamint azt, hogy szükség van-e egy második személy jóváhagyására. Adja hozzá a részlegeket és a hozzájuk tartozó költségkódokat."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Munkaidők és hiányzások rögzítése",
+    "text": [
+      "A <strong>Pénzügy › Bérszámfejtés › Munkaidő és hiányzások</strong> menüpontban válasszon ki egy béridőszakot és egy személyt. Naponta rögzítse a munkaidőt vagy a szabadságot. A bérszámfejtésben való felhasználás előtt ellenőrizze és hagyja jóvá a bejegyzéseket.",
+      "Saját munkaideje rögzítéséhez nyissa meg a(z) <strong>Pénzügy › Bérjem és kiadásaim › Munkaidő és hiányzások</strong> menüpontot."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Személyek vagy bérösszegek importálása",
+    "text": [
+      "A <strong>Bérszámfejtett személyek</strong> menüpontban válassza a <strong>Személyek importálása</strong> lehetőséget. A bérszámfejtő szolgáltatótól származó összegekhez nyisson meg egy piszkozat állapotú bérfizetést, és válassza a <strong>Összegek behozása</strong> opciót. Rendelje hozzá az oszlopokat, ellenőrizze a sorokat, majd végezze el az importálást."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Bérjegyzékeinek megtalálása",
+    "text": [
+      "A <strong>Pénzügy › Bérjem és kiadásaim › Bérjegyzékek</strong> menüpontban igazolja személyazonosságát a kiadott bérjegyzékek megtekintéséhez és letöltéséhez."
+    ]
+  },
   "financePayroll": {
     "title": "Bérszámfejtés",
     "steps": [
       "A Pénzügyekben nyissa meg a bérjegyzéken szereplők listáját. Adja meg a dolgozó azonosítóját, a szerződési feltételeket és hatályuk kezdetét.",
       "Indítson bérszámfejtést. Ellenőrizze személyenként a keresetet, a levonásokat és a munkáltatói járulékokat. A kézzel megadott összegeknél tüntesse fel a forrást.",
-      "Az összegeket egy másik személy hagyja jóvá. A bérjegyzékek kiadásához zárja le a számfejtést. Lezárt időszak javításakor a különbözetet rögzítse korrekcióként."
+      "Kvesse a bérfizetés jóváhagyási szabályzatát. A bérfizetés befejezésével bocsáthatja ki a bérjegyzékeket. Befejezett bérfizetés javításához nyissa meg azt, és hozzon létre egy korrekciót a különbözet erejéig."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "Ha egy csatlakoztatott program módosítást kér a Xero könyvelés tulajdonjogában, nyissa meg az <strong>Alkalmazások</strong> › <strong>Xero</strong> › <strong>Áttekintés</strong> lapot. Válassza ki a csapat kapcsolatát, ellenőrizze a Xero-szervezetet, majd erősítse meg vagy utasítsa el a kérelmet. A Nessie pénzügyi része Xero nélkül is működik."
     ],
     "items": [
+      "<financePayrollSetup>Munkáltatók és osztályok beállítása</financePayrollSetup>",
+      "<financePayroll>Bérszámfejtés</financePayroll>",
+      "<financePayrollTime>Munkaidők és hiányzások rögzítése</financePayrollTime>",
+      "<financePayrollImport>Személyek vagy bérösszegek importálása</financePayrollImport>",
+      "<financePayrollPayslips>Bérjegyzékeinek megtalálása</financePayrollPayslips>",
       "<financeClientBalance>Ellenőrizze az ügyfél egyenlegét</financeClientBalance>",
       "<financeAccounts>Számlák áttekintése és tranzakciók javítása</financeAccounts>",
       "<financeCategories>Tranzakciók kategorizálása és címkézése</financeCategories>",

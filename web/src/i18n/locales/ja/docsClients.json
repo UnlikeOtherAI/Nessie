@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "雇用主と部門を設定する",
+    "text": [
+      "<strong>管理 › 財務 › 雇用主と部門</strong>で雇用主を追加し、法的詳細を入力する前にその国を選択します。<strong>給与計算</strong>で有効期限と、二人目の承認が必要かどうかを設定します。 部門とそれぞれの原価コードを追加します。"
+    ]
+  },
+  "financePayrollTime": {
+    "title": "労働時間と欠勤を記録する",
+    "text": [
+      "<strong>財務 › 給与計算 › 勤務時間と欠勤</strong>で給与対象期間と対象者を指定し、日ごとの労働時間または休暇を記録します。給与計算に使用する前に、入力内容を確認して承認します。",
+      "自分の勤務時間を記録するには、<strong>財務 › 自分の給与と経費 › 勤務時間と欠勤</strong>を開きます。"
+    ]
+  },
+  "financePayrollImport": {
+    "title": "従業員または金額をインポートする",
+    "text": [
+      "<strong>給与計算対象者</strong>で<strong>従業員のインポート</strong>を選択します。給与計算プロバイダーからの金額取り込む場合は、下書きの給与計算を実行して<strong>金額の取り込み</strong>を選択します。列を対応付け、行を確認し、インポートを適用します。"
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "給与明細を確認する",
+    "text": [
+      "<strong>財務 › 自分の給与と経費 › 給与明細</strong>で本人確認を行い、発行済みの給与明細を表示・ダウンロードします。"
+    ]
+  },
   "financePayroll": {
     "title": "給与を処理する",
     "steps": [
       "財務で給与対象者の一覧を開き、従業員番号、契約条件、適用開始日を登録します。",
       "給与計算を開始し、各人の支給額、控除額、事業主負担額を確認します。手入力した金額には出典を記録します。",
-      "別の担当者が金額を承認します。処理を完了すると給与明細が発行されます。完了後に修正する場合は、差額を訂正として登録します。"
+      "給与計算の承認ルールに従います。実行を完了すると給与明細が発行されます。完了した給与計算を修正するには、その実行を開き、差分に対する修正を作成します。"
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "接続済みのプログラムが Xero の帳簿の所有権を変更するようリクエストした場合は、<strong>アプリ</strong> › <strong>Xero</strong> › <strong>概要</strong>を開きます。チームの接続を選び、Xero の組織を確認してから、リクエストを承認または却下します。Nessie の財務機能は Xero なしでも使えます。"
     ],
     "items": [
+      "<financePayrollSetup>雇用主と部門を設定する</financePayrollSetup>",
+      "<financePayroll>給与を処理する</financePayroll>",
+      "<financePayrollTime>労働時間と欠勤を記録する</financePayrollTime>",
+      "<financePayrollImport>従業員または金額をインポートする</financePayrollImport>",
+      "<financePayrollPayslips>給与明細を確認する</financePayrollPayslips>",
       "<financeClientBalance>顧客の残高を確認する</financeClientBalance>",
       "<financeAccounts>口座を確認し、取引を訂正する</financeAccounts>",
       "<financeCategories>取引にカテゴリとタグを付ける</financeCategories>",

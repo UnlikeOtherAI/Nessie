@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "Siapkan pemberi kerja dan departemen",
+    "text": [
+      "Di <strong>Admin › Keuangan › Pemberi kerja dan departemen</strong>, tambahkan pemberi kerja dan pilih negara tersebut sebelum memasukkan detail legalnya. Di <strong>Penggajian</strong>, atur tanggal berlaku dan tentukan apakah orang kedua harus menyetujui. Tambahkan departemen beserta kode biayanya."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Catat jam kerja dan ketidakhadiran",
+    "text": [
+      "Di <strong>Keuangan › Penggajian › Waktu dan ketidakhadiran</strong>, pilih periode penggajian dan satu orang. Catat jam kerja atau cutinya untuk setiap hari. Periksa dan setujui entri tersebut sebelum menggunakannya dalam penggajian.",
+      "Untuk mencatat jam kerja Anda sendiri, buka <strong>Keuangan › Gaji dan pengeluaran saya › Waktu dan ketidakhadiran</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Impor orang atau jumlah gaji",
+    "text": [
+      "Di <strong>Orang di penggajian</strong>, pilih <strong>Impor orang</strong>. Untuk jumlah dari penyedia jasa penggajian Anda, buka draf proses penggajian dan pilih <strong>Masukkan jumlah</strong>. Cocokkan kolomnya, periksa barisnya, lalu terapkan impor tersebut."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Temukan slip gaji Anda",
+    "text": [
+      "Di <strong>Keuangan › Gaji dan pengeluaran saya › Slip gaji</strong>, konfirmasi identitas Anda untuk melihat dan mengunduh slip gaji yang telah diterbitkan."
+    ]
+  },
   "financePayroll": {
     "title": "Memproses penggajian",
     "steps": [
       "Di Keuangan, buka daftar karyawan. Tambahkan nomor karyawan dan ketentuan kontrak beserta tanggal berlakunya.",
       "Mulai proses penggajian. Periksa penghasilan, potongan, dan iuran pemberi kerja untuk setiap orang. Catat sumber angka yang dimasukkan secara manual.",
-      "Orang lain menyetujui jumlah tersebut. Selesaikan proses untuk menerbitkan slip gaji. Jika proses sudah selesai, catat selisihnya sebagai koreksi."
+      "Ikuti aturan persetujuan proses penggajian tersebut. Selesaikan prosesnya untuk menerbitkan slip gaji. Untuk memperbaiki proses yang sudah selesai, buka proses tersebut dan buat koreksi atas selisihnya."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "Jika program yang terhubung meminta perubahan kepemilikan pembukuan Xero, buka <strong>Aplikasi</strong> › <strong>Xero</strong> › <strong>Ringkasan</strong>. Pilih koneksi tim dan periksa organisasi Xero, lalu konfirmasi atau tolak permintaan. Keuangan Nessie dapat digunakan tanpa Xero."
     ],
     "items": [
+      "<financePayrollSetup>Siapkan pemberi kerja dan departemen</financePayrollSetup>",
+      "<financePayroll>Memproses penggajian</financePayroll>",
+      "<financePayrollTime>Catat jam kerja dan ketidakhadiran</financePayrollTime>",
+      "<financePayrollImport>Impor orang atau jumlah gaji</financePayrollImport>",
+      "<financePayrollPayslips>Temukan slip gaji Anda</financePayrollPayslips>",
       "<financeClientBalance>Periksa saldo klien</financeClientBalance>",
       "<financeAccounts>Tinjau akun dan koreksi transaksi</financeAccounts>",
       "<financeCategories>Beri kategori dan tag pada transaksi</financeCategories>",

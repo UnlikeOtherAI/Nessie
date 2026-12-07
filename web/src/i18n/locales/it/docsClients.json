@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "Configura datori di lavoro e reparti",
+    "text": [
+      "In <strong>Admin › Finanza › Datori di lavoro e reparti</strong>, aggiungi un datore di lavoro e scegli il suo Paese prima di inserire i dati legali. In <strong>Paghe</strong>, indica la data di decorrenza e stabilisci se una seconda persona debba approvare. Aggiungi i reparti e i relativi codici di costo."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Registra ore e assenze",
+    "text": [
+      "In <strong>Finanza › Paghe › Ore e assenze</strong>, seleziona un periodo di paga e una persona. Registra le ore o i permessi per ciascun giorno. Controlla e approva le voci prima di usarle nelle paghe.",
+      "Per registrare le tue ore di lavoro, apri <strong>Finanza › Le mie buste paga e spese › Ore e assenze</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Importa personale o importi",
+    "text": [
+      "In <strong>Personale a libro paga</strong>, scegli <strong>Importa personale</strong>. Per gli importi del tuo fornitore di paghe, apri un’elaborazione in bozza e scegli <strong>Importa importi</strong>. Corrispondi le colonne, controlla le righe e applica l’importazione."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Trova le tue buste paga",
+    "text": [
+      "In <strong>Finanza › Le mie buste paga e spese › Buste paga</strong>, conferma la tua identità per vedere e scaricare le buste paga emesse."
+    ]
+  },
   "financePayroll": {
     "title": "Elaborare le paghe",
     "steps": [
       "In Finanza apri Personale a libro paga. Aggiungi la matricola e le condizioni contrattuali con la data di decorrenza.",
       "In Paghe avvia un’elaborazione. Per ogni persona verifica le competenze, le trattenute e i contributi del datore di lavoro. Indica la fonte degli importi inseriti a mano.",
-      "Una seconda persona approva gli importi. Concludi l’elaborazione per emettere i cedolini. Per correggere un periodo concluso, crea una rettifica per la differenza."
+      "Segui la regola di approvazione dell’elaborazione. Concludi l’elaborazione per emettere le buste paga. Per correggere un’elaborazione conclusa, aprila e crea una rettifica per la differenza."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "Se un programma collegato chiede di modificare la titolarità dei libri in Xero, apri <strong>App</strong> › <strong>Xero</strong> › <strong>Panoramica</strong>. Seleziona la connessione del team e verifica l’organizzazione Xero, quindi conferma o rifiuta la richiesta. La finanza di Nessie funziona anche senza Xero."
     ],
     "items": [
+      "<financePayrollSetup>Configura datori di lavoro e reparti</financePayrollSetup>",
+      "<financePayroll>Elaborare le paghe</financePayroll>",
+      "<financePayrollTime>Registra ore e assenze</financePayrollTime>",
+      "<financePayrollImport>Importa personale o importi</financePayrollImport>",
+      "<financePayrollPayslips>Trova le tue buste paga</financePayrollPayslips>",
       "<financeClientBalance>Controlla il saldo di un cliente</financeClientBalance>",
       "<financeAccounts>Verifica conti e correggi i movimenti</financeAccounts>",
       "<financeCategories>Classificare le transazioni e assegnare tag</financeCategories>",

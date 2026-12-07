@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "사업주와 부서 설정",
+    "text": [
+      "<strong>관리 › 재무 › 사업주 및 부서</strong>에서 사업주를 추가하고, 법인 정보를 입력하기 전에 해당 국가를 선택합니다. <strong>급여</strong>에서 적용 시작일과 제2의 승인자가 필요한 여부를 설정합니다. 부서와 각 부서의 비용 코드를 추가합니다."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "근무 시간과 부재 기록",
+    "text": [
+      "<strong>재무 › 급여 › 시간 및 부재</strong>에서 급여 기간과 대상자를 선택합니다. 일별 근무 시간이나 휴가를 기록합니다. 급여 처리에 사용하기 전에 내역을 검토하고 승인합니다.",
+      "본인의 근무 시간을 기록하려면 <strong>재무 › 내 급여 및 경비 › 시간 및 부재</strong>를 엽니다."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "대상자 또는 지급 금액 가져오기",
+    "text": [
+      "<strong>급여 대상자</strong>에서 <strong>대상자 가져오기</strong>를 선택합니다. 급여 제공업체에서 받은 금액의 경우 초안 상태의 급여 처리를 열고 <strong>금액 가져오기</strong>를 선택합니다. 열을 일치시키고, 행을 검토한 다음 가져오기를 적용합니다."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "급여 명세서 찾기",
+    "text": [
+      "<strong>재무 › 내 급여 및 경비 › 급여 명세서</strong>에서 본인 확인을 거쳐 발급된 급여 명세서를 조회하고 다운로드합니다."
+    ]
+  },
   "financePayroll": {
     "title": "급여 처리",
     "steps": [
       "재무에서 급여 대상자 목록을 엽니다. 사번과 계약 조건, 적용 시작일을 입력합니다.",
       "급여 처리를 시작합니다. 직원별 지급액, 공제액, 사업주 부담금을 확인합니다. 금액을 직접 입력할 때는 출처를 기록합니다.",
-      "다른 담당자가 금액을 승인합니다. 처리를 완료하면 급여 명세서가 발급됩니다. 완료된 급여를 수정하려면 차액을 정정 내역으로 등록합니다."
+      "급여 처리의 승인 규칙에 따릅니다. 처리를 완료하면 급여 명세서를 발급합니다. 완료된 급여 처리를 수정하려면 해당 처리를 열고 차액에 대한 보정 항목을 생성합니다."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "연결된 프로그램에서 Xero 장부 소유권 변경을 요청하면 <strong>앱</strong> › <strong>Xero</strong> › <strong>개요</strong>를 엽니다. 팀 연결을 선택하고 Xero 조직을 확인한 뒤 요청을 확정하거나 거절합니다. Nessie 재무는 Xero 없이도 작동합니다."
     ],
     "items": [
+      "<financePayrollSetup>사업주와 부서 설정</financePayrollSetup>",
+      "<financePayroll>급여 처리</financePayroll>",
+      "<financePayrollTime>근무 시간과 부재 기록</financePayrollTime>",
+      "<financePayrollImport>대상자 또는 지급 금액 가져오기</financePayrollImport>",
+      "<financePayrollPayslips>급여 명세서 찾기</financePayrollPayslips>",
       "<financeClientBalance>고객 잔액 확인하기</financeClientBalance>",
       "<financeAccounts>계좌 검토 및 거래 정정하기</financeAccounts>",
       "<financeCategories>거래 분류 및 태그 지정하기</financeCategories>",

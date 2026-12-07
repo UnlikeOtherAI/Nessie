@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "Postavljanje poslodavaca i odjela",
+    "text": [
+      "U izborniku <strong>Administracija › Financije › Poslodavci i odjeli</strong> dodajte poslodavca i odaberite njegovu državu prije unošenja pravnih podataka. U modulu <strong>Obračun plaća</strong> postavite datum stupanja na snagu i odredite je li potrebno odobrenje druge osobe. Dodajte odjele i njihove šifre troškova."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Evidentiranje radnih sati i odsutnosti",
+    "text": [
+      "U izborniku <strong>Financije › Obračun plaća › Radno vrijeme i odsutnosti</strong> odaberite obračunsko razdoblje i osobu. Zabilježite njezine sate ili odsutnost za svaki dan. Pregledajte i odobrite unose prije nego što ih upotrijebite u obračunu plaća.",
+      "Za unos vlastitih sati otvorite <strong>Financije › Moja plaća i troškovi › Radno vrijeme i odsutnosti</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Uvoz osoba ili iznosa plaća",
+    "text": [
+      "U odjeljku <strong>Zaposlenici na platnom popisu</strong> odaberite <strong>Uvezi zaposlenike</strong>. Za iznose iz vašeg pružatelja usluga obračuna plaća otvorite nacrt obračuna plaća i odaberite <strong>Uvezi iznose</strong>. Uskladite stupce, pregledajte retke i primijenite uvoz."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Pronalaženje obračunskih listića",
+    "text": [
+      "U izborniku <strong>Financije › Moja plaća i troškovi › Obračunske liste</strong> potvrdite svoj identitet kako biste pregledali i preuzeli izdane obračunske listiće."
+    ]
+  },
   "financePayroll": {
     "title": "Obračun plaća",
     "steps": [
       "U Financijama otvorite popis zaposlenika. Dodajte broj zaposlenika i uvjete ugovora s datumom početka primjene.",
       "Pokrenite obračun plaća. Za svaku osobu provjerite zaradu, odbitke i doprinose poslodavca. Za ručno unesene iznose navedite izvor.",
-      "Druga osoba odobrava iznose. Završite obračun radi izdavanja platnih lista. Razliku u završenom obračunu evidentirajte kao ispravak."
+      "Slijedite pravilo odobravanja obračunske serije. Završite seriju kako biste izdali obračunske listiće. Za ispravak završene serije otvorite je i izradite korekciju za razliku."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "Ako povezani program zatraži promjenu vlasništva nad poslovnim knjigama u Xero, otvorite <strong>Aplikacije</strong> › <strong>Xero</strong> › <strong>Pregled</strong>. Odaberite vezu tima, provjerite organizaciju u Xero te potvrdite ili odbijte zahtjev. Nessie financije rade i bez Xero."
     ],
     "items": [
+      "<financePayrollSetup>Postavljanje poslodavaca i odjela</financePayrollSetup>",
+      "<financePayroll>Obračun plaća</financePayroll>",
+      "<financePayrollTime>Evidentiranje radnih sati i odsutnosti</financePayrollTime>",
+      "<financePayrollImport>Uvoz osoba ili iznosa plaća</financePayrollImport>",
+      "<financePayrollPayslips>Pronalaženje obračunskih listića</financePayrollPayslips>",
       "<financeClientBalance>Provjerite saldo klijenta</financeClientBalance>",
       "<financeAccounts>Pregledajte račune i ispravite transakcije</financeAccounts>",
       "<financeCategories>Kategorizacija i označavanje transakcija</financeCategories>",

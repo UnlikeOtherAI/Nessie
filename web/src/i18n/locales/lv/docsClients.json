@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "Konfigurējiet darba devējus un nodaļas",
+    "text": [
+      "Sadaļā <strong>Administrēšana › Finanšas › Darba devēji un nodaļas</strong> pievienojiet darba devēju un pirms juridisko datu ievadīšanas norādiet tā valsti. Sadaļā <strong>Algu aprēķins</strong> norādiet spēkā stāšanās datumu un to, vai otrs darbiniekam jāapstiprina. Pievienojiet nodaļas un to izmaksu kodus."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Reģistrējiet nostrādātās stundas un prombūtnes",
+    "text": [
+      "Sadaļā <strong>Finanšas › Algu aprēķins › Laiks un prombūtnes</strong> atlasiet algas periodu un personu. Reģistrējiet katrai dienai tās nostrādātās stundas vai atvaļinājumu. Pirms ierakstu izmantošanas algu aprēķinā pārbaudiet un apstipriniet ierakstus.",
+      "Lai reģistrētu savu darba laiku, atveriet sadaļu <strong>Finanšas › Mana alga un izdevumi › Laiks un prombūtnes</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Importējiet personas vai algas summas",
+    "text": [
+      "Sadaļā <strong>Algu aprēķina personas</strong> izvēlieties <strong>Importēt personas</strong>. Lai importētu summas no jūsu algo pakalpojumu sniedzēja, atveriet melnraksta algas aprēķinu un izvēlieties <strong>Ienesest summas</strong>. Savelciet kolonnas atbilstoši, pārbaudiet rindas un piemērojiet importu."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Atradiet savas algas lapas",
+    "text": [
+      "Sadaļā <strong>Finanšas › Mana alga un izdevumi › Algas lapas</strong> apstipriniet savu personību, lai skatītu un lejupielādētu izsniegtās algas lapas."
+    ]
+  },
   "financePayroll": {
     "title": "Aprēķināt darba algu",
     "steps": [
       "Finanšu sadaļā atveriet darbinieku sarakstu. Ievadiet darbinieka numuru un līguma nosacījumus ar to spēkā stāšanās datumu.",
       "Sāciet algu aprēķinu. Pārbaudiet katra darbinieka ienākumus, ieturējumus un darba devēja iemaksas. Manuāli ievadītām summām norādiet avotu.",
-      "Summas apstiprina cita persona. Pabeidziet aprēķinu, lai izsniegtu algas lapiņas. Pabeigta perioda labojumam reģistrējiet starpību."
+      "Ievērojiet algas aprēķina apstiprināšanas noteikumu. Pabeidziet algas aprēķinu, lai izsniegtu algas lapas. Lai labotu pabeigtu algas aprēķinu, atveriet to un izveidojiet korekciju starpībai."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "Ja pievienota programma pieprasa mainīt Xero grāmatvedības īpašumtiesības, atveriet <strong>Lietotnes</strong> › <strong>Xero</strong> › <strong>Pārskats</strong>. Atlasiet komandas savienojumu, pārbaudiet Xero organizāciju un apstipriniet vai noraidiet pieprasījumu. Nessie finanses darbojas arī bez Xero."
     ],
     "items": [
+      "<financePayrollSetup>Konfigurējiet darba devējus un nodaļas</financePayrollSetup>",
+      "<financePayroll>Aprēķināt darba algu</financePayroll>",
+      "<financePayrollTime>Reģistrējiet nostrādātās stundas un prombūtnes</financePayrollTime>",
+      "<financePayrollImport>Importējiet personas vai algas summas</financePayrollImport>",
+      "<financePayrollPayslips>Atradiet savas algas lapas</financePayrollPayslips>",
       "<financeClientBalance>Pārbaudiet klienta atlikumu</financeClientBalance>",
       "<financeAccounts>Pārskatīt kontus un labot darījumus</financeAccounts>",
       "<financeCategories>Darījumu kategorizēšana un atzīmēšana</financeCategories>",
