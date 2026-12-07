@@ -97,7 +97,8 @@ export function createClientJourneys() {
       return json({ id: 'studio-proof', earlierMessagesMayExist: false, messages: [{
         id: 'studio-message', threadId: 'studio-proof', messageId: '<proof@example.test>', inReplyTo: null,
         from: 'Casey <casey@example.test>', replyTo: 'proofs@example.test', to: ['inbox@team.example'], cc: [],
-        subject: 'November colour proof', body: '<p>Please review the <strong>proof</strong>.</p>', bodyFormat: 'html', receivedAt: dated,
+        subject: 'November colour proof', bodyFormat: 'html', receivedAt: dated,
+        body: '<span style="display:none"/><p>Please review the <strong>proof</strong>.</p>',
         blockedRemoteContent: false, attachments: [{ filename: 'studio-proof.txt', contentType: 'text/plain',
           sizeBytes: Buffer.byteLength(bytes), downloadPath: attachment + '?folder=' + encodeURIComponent(folder) }],
       }] })

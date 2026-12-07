@@ -153,6 +153,7 @@ private struct ClientsAttributedBody: UIViewRepresentable {
 
   func updateUIView(_ view: UITextView, context: Context) {
     context.coordinator.onMailto = onMailto
+    view.overrideUserInterfaceStyle = context.environment.colorScheme == .dark ? .dark : .light
     let visible = NSMutableAttributedString(attributedString: text)
     if !activateLinks { visible.removeAttribute(.link, range: NSRange(location: 0, length: visible.length)) }
     if view.attributedText != visible { view.attributedText = visible }
@@ -307,7 +308,9 @@ enum ClientsNativeHTML {
           }
         }
       }
-      if !void.contains(tag) { stack.append(Frame(tag: tag, attributes: attributes, hidden: concealed)) }
+      if !void.contains(tag) && !token.hasSuffix("/>") {
+        stack.append(Frame(tag: tag, attributes: attributes, hidden: concealed))
+      }
     }
     return (output, urls)
   }
