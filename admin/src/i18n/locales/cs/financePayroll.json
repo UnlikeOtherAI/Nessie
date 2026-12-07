@@ -129,5 +129,6 @@
   "changeReason": "Důvod změny",
   "payslipNameHelp": "Toto jméno se objeví na budoucích výplatních páskách. Vydané pásky si ponechají původní jméno.",
   "nameMissing": "Jméno není zadáno",
-  "editPayslipName": "Upravit jméno na výplatních páskách"
+  "editPayslipName": "Upravit jméno na výplatních páskách",
+  "memberAlreadyLinked": "Tento člen je již u tohoto zaměstnavatele propojen s jiným osobním číslem."
 }

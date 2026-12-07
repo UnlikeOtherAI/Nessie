@@ -52,7 +52,7 @@ export function PayrollPeople({ session, person, adding = false }: { session: Pa
       onChange={e => setSearch(e.target.value)} type="search" /></Field>
     <DataTable label={t('people')} expandable={false} rows={people}
       rowKey={p => p.id} onRowClick={p => { void open(personPath(p.id)) }} columns={[
-        { key: 'number', header: t('personAndNumber'), render: payrollPersonLabel },
+        { key: 'number', header: t('personAndNumber'), render: p => payrollPersonLabel(p) },
         { key: 'contract', header: t('jobTitle'), render: p => p.terms[0]?.jobTitle ??
           <Pill size="sm" tone="warning">{t('needsDetails')}</Pill> },
         ...(singleEmployer ? [] : [{ key: 'employer', header: t('employer'), render: (p: Employee) =>

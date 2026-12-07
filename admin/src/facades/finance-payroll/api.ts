@@ -57,6 +57,7 @@ export function usePayrollWriter() {
 export function payrollError(error: unknown) {
   if (error instanceof ApiClientError) {
     if (error.status === 401 || error.status === 403) return 'denied'
+    if (error.code === 'FINANCE_PAYROLL_MEMBER_LINKED') return 'memberAlreadyLinked'
     if (error.status === 409) return 'changed'
     if (error.status === 404) return 'notFound'
     if (error.status === 400 || error.status === 422) return 'invalid'

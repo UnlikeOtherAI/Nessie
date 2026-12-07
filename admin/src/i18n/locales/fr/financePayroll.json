@@ -129,5 +129,6 @@
   "changeReason": "Motif de la modification",
   "payslipNameHelp": "Ce nom figurera sur les prochains bulletins de paie. Les bulletins déjà émis conservent le nom d’origine.",
   "nameMissing": "Aucun nom enregistré",
-  "editPayslipName": "Modifier le nom sur les bulletins"
+  "editPayslipName": "Modifier le nom sur les bulletins",
+  "memberAlreadyLinked": "Ce membre est déjà associé à un autre matricule chez cet employeur."
 }

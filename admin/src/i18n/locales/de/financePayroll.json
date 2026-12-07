@@ -129,5 +129,6 @@
   "changeReason": "Grund der Änderung",
   "payslipNameHelp": "Dieser Name steht auf künftigen Abrechnungen. Bereits ausgestellte Abrechnungen behalten den ursprünglichen Namen.",
   "nameMissing": "Kein Name erfasst",
-  "editPayslipName": "Abrechnungsnamen ändern"
+  "editPayslipName": "Abrechnungsnamen ändern",
+  "memberAlreadyLinked": "Dieses Mitglied ist bei diesem Arbeitgeber bereits mit einer anderen Personalnummer verknüpft."
 }

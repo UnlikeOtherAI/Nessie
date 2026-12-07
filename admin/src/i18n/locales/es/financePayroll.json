@@ -129,5 +129,6 @@
   "changeReason": "Motivo del cambio",
   "payslipNameHelp": "Este nombre aparecerá en las próximas nóminas. Las ya emitidas conservan el nombre original.",
   "nameMissing": "Sin nombre registrado",
-  "editPayslipName": "Editar el nombre de la nómina"
+  "editPayslipName": "Editar el nombre de la nómina",
+  "memberAlreadyLinked": "Este miembro ya está vinculado a otro número de empleado en esta empresa."
 }
