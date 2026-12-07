@@ -173,6 +173,8 @@ const openFinanceJourney = async () => {
       Buffer.from('Harbour Studio accepted the fixture work.\n'))
     await storeTicketFile('Harbour Studio design notes', 'design-notes.txt', 'text/plain',
       Buffer.from('Harbour Studio signed off the design notes.\n'))
+    await storeTicketFile('Harbour Studio filing acknowledgement', 'filing-acknowledgement.xml', 'application/xml',
+      Buffer.from('<?xml version="1.0" encoding="UTF-8"?>\r\n<Acknowledgement>Fixture reference 2401</Acknowledgement>\r\n'))
     const capability = await f.service.capabilities(actor)
     if (capability.state !== 'ready') throw new Error('Canonical CRM fixture binding is unavailable')
     const binding = capability.binding
