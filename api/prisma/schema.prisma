@@ -20499,12 +20499,32 @@ model PayrollEmployee {
   employeeNumber String @map("employee_number") @db.VarChar(64)
   uoaSubject     String? @map("uoa_subject") @db.VarChar(160)
   book           PayrollBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  detailRequests PayrollDetailRequest[]
   countryFacts   PayrollCountryFact[]
   terms          PayrollTerm[]
   @@unique([bookId, id])
   @@unique([employerId, employeeNumber])
   @@index([bookId, uoaSubject])
   @@map("payroll_employees")
+}
+
+model PayrollDetailRequest {
+  id                 String @id @db.Uuid
+  bookId             String @map("book_id") @db.Uuid
+  employeeId         String @map("employee_id") @db.Uuid
+  requesterSubject   String @map("requester_subject") @db.VarChar(160)
+  category           String @db.VarChar(24)
+  correction         String @db.VarChar(500)
+  effectiveOn        DateTime? @map("effective_on") @db.Date
+  declineReason      String? @map("decline_reason") @db.VarChar(500)
+  requestedAt        DateTime @default(now()) @map("requested_at")
+  resolvedAt         DateTime? @map("resolved_at")
+  resolvedBy         String? @map("resolved_by") @db.Uuid
+  decision           String? @db.VarChar(24)
+  employee           PayrollEmployee @relation(fields: [bookId, employeeId], references: [bookId, id], onDelete: Restrict)
+
+  @@index([bookId, employeeId, requestedAt(sort: Desc)], map: "payroll_detail_requests_history_idx")
+  @@map("payroll_detail_requests")
 }
 
 model PayrollTerm {

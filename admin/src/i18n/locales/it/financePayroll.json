@@ -170,5 +170,39 @@
   "changeReason": "Motivo della modifica",
   "payslipNameHelp": "Questo nome comparirà sulle prossime buste paga. Quelle già emesse mantengono il nome originale.",
   "nameMissing": "Nessun nome registrato",
-  "editPayslipName": "Modifica il nome in busta paga"
+  "editPayslipName": "Modifica il nome in busta paga",
+  "details": {
+    "title": "I miei dati",
+    "request": "Segnala una modifica all’ufficio paghe",
+    "whatChanged": "Che cosa è cambiato?",
+    "requestHelp": "Solo il tuo ufficio paghe può leggere questa richiesta. Per modificare conto bancario o indirizzo, usa il consueto canale sicuro.",
+    "send": "Invia all’ufficio paghe",
+    "requests": "Richieste di modifica",
+    "sentOn": "Data di invio",
+    "status": "Stato",
+    "review": "Esamina",
+    "reviewHelp": "Controlla i dati della persona, apporta le modifiche necessarie e registra qui l’esito.",
+    "reviewTerms": "Controlla il contratto",
+    "reviewTax": "Controlla imposte e assicurazione",
+    "resolve": "Segna come completata",
+    "decline": "Rifiuta",
+    "reason": "Motivo",
+    "category": {
+      "name": "Nome sulle buste paga",
+      "tax": "Imposte o assicurazione",
+      "other": "Altro"
+    },
+    "decision": {
+      "pending": "In attesa dell’ufficio paghe",
+      "resolved": "Risolta",
+      "declined": "Rifiutata",
+      "withdrawn": "Ritirata"
+    },
+    "withdraw": "Ritira",
+    "correction": "Qual è il dato corretto?",
+    "effectiveOptional": "Valido dal (facoltativo)",
+    "tax": "Imposte e assicurazione",
+    "yes": "Sì",
+    "no": "No"
+  }
 }

@@ -119,3 +119,36 @@ export type PayrollPayslip = z.infer<typeof PayrollPayslipSchema>
 export type PayrollHome = z.infer<typeof PayrollHomeSchema>
 export type PayrollDetail = z.infer<typeof PayrollDetailSchema>
 export type PayrollEntry = z.infer<typeof PayrollEntrySchema>
+
+const requestCategory = z.enum(['name', 'tax', 'other'])
+const requestDecision = z.enum(['resolved', 'declined', 'withdrawn'])
+const requestText = z.string().trim().min(1).max(500).refine(
+  value => /^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+$/u.test(value.replaceAll('\n', ' ')),
+)
+const detailRequest = z.object({
+  id, category: requestCategory, correction: requestText, effectiveOn: date.nullable(), declineReason: requestText.nullable(),
+  requestedAt: z.string().datetime(),
+  resolvedAt: z.string().datetime().nullable(), decision: requestDecision.nullable(),
+}).strict()
+const detailsScope = { organizationId: id, teamId: id }
+export const PayrollDetailRequestSchema = z.object({ key: id, employeeId: id, category: requestCategory,
+  correction: requestText, effectiveOn: date.optional(),
+}).strict()
+export const PayrollDetailDecisionSchema = z.discriminatedUnion('decision', [
+  z.object({ decision: z.literal('resolved') }).strict(),
+  z.object({ decision: z.literal('declined'), reason: requestText }).strict(),
+])
+export const OwnPayrollDetailsSchema = z.object({ ...detailsScope, available: z.boolean(),
+  verifiedUntil: z.string().datetime().nullable(),
+  employments: z.array(z.object({ id, employeeNumber, payslipName: text(160).nullable(), employer: text(250).nullable(),
+    term: terms.extend({ departmentName: text(160).nullable() }).nullable(),
+    tax: z.array(z.object({ key: z.string(), label: z.string(), value: z.union([z.number(), z.boolean(), z.string()]),
+      effectiveOn: date,
+    }).strict()),
+    requests: z.array(detailRequest),
+  }).strict()),
+}).strict()
+export const PayrollDetailInboxSchema = z.object({ ...detailsScope,
+  requests: z.array(detailRequest.extend({ employeeId: id, employeeNumber, correction: requestText.nullable() })),
+  more: z.boolean(),
+}).strict()

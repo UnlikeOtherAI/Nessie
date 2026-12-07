@@ -86,3 +86,13 @@ Opening a run explains who prepares, approves or finishes it. Someone who prepar
 In People on payroll → Import, review an unmatched row and choose Create this pay number to optionally select an active team member. Changing the row to Skip or an existing employee clears that choice. The checked import binds the selected subject when it creates the payroll person. Rechecking and applying both consult the active UOA team roster. No profile fields are copied into payroll. A later member-link change also blocks undo of the original person import.
 
 Finalized run and monthly ZIP downloads share the scoped [accountant working papers](finance-accountant-package.md#finalized-payroll) export.
+
+### Personal payroll details and change requests
+
+Open **My pay and expenses → My details** as a linked employee. The tab is available before the first payslip. Confirm identity and check the active payroll terms for each linked employment, including the payslip name when payroll has set one, the effective date and pay frequency, and recorded person-level choices or confirmations about tax and insurance. The projection excludes future terms, identifiers, addresses, bank details and underlying tax evidence. The proof is shared with issued payslips and tied to the active session, UOA identity generation and selected team.
+
+Choose **Tell payroll something changed** and select Name on payslips, Tax or insurance, or Something else. Enter what should change and optionally the date it should start. The request stays in the payroll desk, where the employee can withdraw it while pending. Attachments are not accepted. Check that the request appears as **Waiting for payroll**, and that two submissions for the same employment and category leave one pending request. Retry the same request key after losing the response.
+
+With Payroll People view and edit grants, open **Payroll → People → Change requests**, then open the person's page. Use **Review contract** or **Review tax and insurance** to reach the payroll-owned record. After checking it and making the relevant correction, mark it done or decline it with a reason. Check the outcome and date in both histories. Making a decision changes the request only. The staff history records the resolver's stable reference. Repeat the same decision and verify that the recorded outcome and time are preserved.
+
+Repeat with an unlinked subject, wrong team, removed team member, expired identity confirmation and department-limited approver. Only a valid own-employee proof reveals the private projection. Staff require live selected-team authorization and unrestricted Payroll People view and edit grants. Rebinding an employment to a different UOA subject does not show the prior subject's requests to the new subject.

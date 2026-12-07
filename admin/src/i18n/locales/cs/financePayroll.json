@@ -172,5 +172,39 @@
   "changeReason": "Důvod změny",
   "payslipNameHelp": "Toto jméno se objeví na budoucích výplatních páskách. Vydané pásky si ponechají původní jméno.",
   "nameMissing": "Jméno není zadáno",
-  "editPayslipName": "Upravit jméno na výplatních páskách"
+  "editPayslipName": "Upravit jméno na výplatních páskách",
+  "details": {
+    "title": "Moje údaje",
+    "request": "Nahlásit změnu mzdové účtárně",
+    "whatChanged": "Co se změnilo?",
+    "requestHelp": "Žádost může číst pouze mzdová účtárna. Změny účtu nebo adresy jí oznamte obvyklým zabezpečeným způsobem.",
+    "send": "Odeslat mzdové účtárně",
+    "requests": "Žádosti o změnu",
+    "sentOn": "Odesláno",
+    "status": "Stav",
+    "review": "Posoudit",
+    "reviewHelp": "Zkontrolujte údaje zaměstnance, proveďte potřebné změny a zde zaznamenejte výsledek.",
+    "reviewTerms": "Zkontrolovat smlouvu",
+    "reviewTax": "Zkontrolovat daně a pojištění",
+    "resolve": "Označit jako hotové",
+    "decline": "Zamítnout",
+    "reason": "Důvod",
+    "category": {
+      "name": "Jméno na výplatních páskách",
+      "tax": "Daně nebo pojištění",
+      "other": "Něco jiného"
+    },
+    "decision": {
+      "pending": "Čeká na mzdovou účtárnu",
+      "resolved": "Vyřešeno",
+      "declined": "Zamítnuto",
+      "withdrawn": "Staženo"
+    },
+    "withdraw": "Stáhnout žádost",
+    "correction": "Jaké mají být správné údaje?",
+    "effectiveOptional": "Platí od (nepovinné)",
+    "tax": "Daně a pojištění",
+    "yes": "Ano",
+    "no": "Ne"
+  }
 }

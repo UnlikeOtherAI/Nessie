@@ -170,5 +170,39 @@
   "changeReason": "Motif de la modification",
   "payslipNameHelp": "Ce nom figurera sur les prochains bulletins de paie. Les bulletins déjà émis conservent le nom d’origine.",
   "nameMissing": "Aucun nom enregistré",
-  "editPayslipName": "Modifier le nom sur les bulletins"
+  "editPayslipName": "Modifier le nom sur les bulletins",
+  "details": {
+    "title": "Mes informations",
+    "request": "Signaler un changement au service de paie",
+    "whatChanged": "Qu’est-ce qui a changé ?",
+    "requestHelp": "Seul le service de paie peut lire cette demande. Pour modifier vos coordonnées bancaires ou votre adresse, utilisez le canal sécurisé habituel.",
+    "send": "Envoyer au service de paie",
+    "requests": "Demandes de modification",
+    "sentOn": "Envoyée le",
+    "status": "Statut",
+    "review": "Vérifier",
+    "reviewHelp": "Vérifiez les données de la personne, apportez les modifications nécessaires, puis consignez le résultat ici.",
+    "reviewTerms": "Vérifier le contrat",
+    "reviewTax": "Vérifier les impôts et les assurances",
+    "resolve": "Marquer comme traitée",
+    "decline": "Refuser",
+    "reason": "Motif",
+    "category": {
+      "name": "Nom sur les bulletins de paie",
+      "tax": "Impôts ou assurances",
+      "other": "Autre changement"
+    },
+    "decision": {
+      "pending": "En attente du service de paie",
+      "resolved": "Résolue",
+      "declined": "Refusée",
+      "withdrawn": "Retirée"
+    },
+    "withdraw": "Retirer",
+    "correction": "Quelle information faut-il indiquer ?",
+    "effectiveOptional": "Date de prise d’effet (facultative)",
+    "tax": "Impôts et assurances",
+    "yes": "Oui",
+    "no": "Non"
+  }
 }

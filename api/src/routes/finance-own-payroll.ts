@@ -10,9 +10,11 @@ import { payslipView, readablePayslip } from '../services/finance-payroll/paysli
 import { employeeBoundary, noFields } from './finance-employee.js'
 import { parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import { guardAuthRequest, rateLimitForRules } from './auth-rate-limit.js'
+import { registerPayrollDetailsRoutes } from './finance-payroll-details.js'
 import type { RouteDeps } from './types.js'
 
 export function registerOwnPayrollRoutes(app: FastifyInstance, deps: RouteDeps) {
+  registerPayrollDetailsRoutes(app, deps)
   const run = employeeBoundary(deps)
   const base = '/api/finance/me/payslips'
   const verification = z.object({ verification: ExecutorSsoVerificationSchema.optional() }).strict()
