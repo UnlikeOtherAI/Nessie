@@ -53,7 +53,9 @@ export const sendNativeStack = (message: NativeStackMessage): void => {
 }
 const presentsCreation = (path: string) => {
   const clean = path.split('?')[0] ?? ''
-  return clean === '/channels/new' || clean === '/compose/channel' || clean === '/compose/project' || clean === '/compose/ticket'
+  return clean === '/channels/new' || clean === '/compose/channel' || clean === '/compose/project'
+    || clean === '/compose/ticket' || clean === '/compose/clients-contacts' || clean === '/compose/clients-list'
+    || clean === '/compose/clients-channel' || clean === '/compose/clients-intro'
 }
 const presentsSheet = (path: string) => path === '/account-menu' || presentsCreation(path)
 const Screen = chatModule ? getChatScreen() : null

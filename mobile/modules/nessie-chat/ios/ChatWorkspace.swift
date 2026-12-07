@@ -779,7 +779,7 @@ enum ChatChannelSlug {
 }
 
 enum ChatNewItem: String, Identifiable {
-  case project, channel, message, ticket
+  case project, channel, message, ticket, clients
   var id: String { rawValue }
   var cancelAction: String { self == .message ? "back" : "close" }
   init?(path: String) {
@@ -788,6 +788,8 @@ enum ChatNewItem: String, Identifiable {
     case "/compose/channel": self = .channel
     case "/compose/project": self = .project
     case "/compose/ticket": self = .ticket
+    case "/compose/clients-contacts", "/compose/clients-list", "/compose/clients-channel", "/compose/clients-intro":
+      self = .clients
     default: return nil
     }
   }
@@ -799,6 +801,7 @@ private struct ChatCreationSheet: View {
   let action: ChatAction
   @State private var presented = false
   @State private var destination: String?
+  @State private var confirmed = false
   var body: some View {
     Color.clear.onAppear { presented = true }.sheet(
       isPresented: $presented,
@@ -807,12 +810,20 @@ private struct ChatCreationSheet: View {
         if let destination {
           NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
           action("navigate", destination)
+        } else if confirmed {
+          action("confirm", "")
         } else {
           action(kind.cancelAction, "")
         }
       }
     ) {
-      ChatCreate(api: api, kind: kind, cancel: { presented = false }) { path in
+      ChatCreate(
+        api: api, kind: kind, cancel: { presented = false },
+        confirm: {
+          confirmed = true
+          presented = false
+        }
+      ) { path in
         destination = path
         presented = false
       }
@@ -827,16 +838,21 @@ struct ChatCreate: View {
   let kind: ChatNewItem
   @State private var projects: [ChatValue] = []
   let cancel: () -> Void
+  let confirm: (() -> Void)?
   let open: (String) -> Void
   @State private var name = ""
   @State private var project = ""
   @State private var visibility = "public"
   @State private var busy = false
   @State private var problem: String?
-  init(api: ChatAPI, kind: ChatNewItem, cancel: @escaping () -> Void, open: @escaping (String) -> Void) {
+  init(
+    api: ChatAPI, kind: ChatNewItem, cancel: @escaping () -> Void,
+    confirm: (() -> Void)? = nil, open: @escaping (String) -> Void
+  ) {
     self.api = api
     self.kind = kind
     self.cancel = cancel
+    self.confirm = confirm
     self.open = open
     let initialProject = ChatPath.query(api.path, "projectId").flatMap { UUID(uuidString: $0) != nil ? $0 : nil } ?? ""
     _project = State(initialValue: initialProject)
@@ -873,6 +889,17 @@ struct ChatCreate: View {
       ChatNewMessageView(api: api, cancel: cancel, open: open)
     } else if kind == .ticket {
       ChatTicketCreateView(api: api, cancel: cancel, open: open)
+    } else if kind == .clients {
+      NavigationStack {
+        ClientsPage(api: api, path: api.path, action: { id, value in
+          if id == "navigate" { open(value) }
+          else if id == "confirm" { (confirm ?? cancel)() }
+          else if id == "back" || id == "close" { cancel() }
+        })
+      }
+      .environment(\.colorScheme, palette.contentScheme)
+      .tint(palette.link)
+      .presentationBackground { palette.groupedSurface }
     } else {
       NavigationStack {
         Form {

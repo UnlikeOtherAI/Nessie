@@ -85,8 +85,8 @@ export function NativePhoneDestination({ kind }: { kind: 'menu' | 'chat' | 'web'
 
 // Mounted instead of the phone's React route. The installed app owns the screen,
 // its API reads, mutations and stream. The signed-in shell owns renewal and navigation.
-export function NativePhoneChat({ path, close, logout, openAccountInWeb }: {
-  path: string; close?: () => void; logout?: () => void; openAccountInWeb?: () => void
+export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInWeb }: {
+  path: string; close?: () => void; logout?: () => void; onConfirm?: () => void; openAccountInWeb?: () => void
 }) {
   const [sections, setSections] = useState('')
   const { token, me, refreshAccessToken, sessionMode, listSignedInAccounts, switchAccount } = useAuthSession()
@@ -108,11 +108,11 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb }: {
     ? routeStateObj.highlightMessageId : undefined
   const teams = teamsFromMe(me, 'work')
   const { select } = useTeamSelect({ activeTeamId: me?.context.teamId ?? null, onDone: close ?? (() => {}) })
-  const current = useRef({ sections, open, close, logout, refreshAccessToken, navigation, routeKey,
+  const current = useRef({ sections, open, close, logout, onConfirm, refreshAccessToken, navigation, routeKey,
     routeAddress, routeState: location.state, token, openAccountInWeb,
     listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating })
   useLayoutEffect(() => {
-    current.current = { sections, open, close, logout, refreshAccessToken, navigation, routeKey,
+    current.current = { sections, open, close, logout, onConfirm, refreshAccessToken, navigation, routeKey,
       routeAddress, routeState: location.state, token, openAccountInWeb,
     listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating }
   })
@@ -145,10 +145,14 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb }: {
       post({ owner, retire: true })
     }
     const act = (e: Event) => {
-      const { open, close, logout, refreshAccessToken, listSignedInAccounts, switchAccount,
+      const { open, close, logout, onConfirm, refreshAccessToken, listSignedInAccounts, switchAccount,
         navigation, routeAddress, routeState, openAccountInWeb, select, teams } = current.current
       const info = (e as CustomEvent<{ owner: string; id: string; value: string }>).detail
       if (!isCurrentOwner() || info?.owner !== owner) return
+      if (info.id === 'confirm') {
+        ;(onConfirm ?? close)?.()
+        return
+      }
       if (info.id === 'back' && isRoute && navigation) {
         const back = navigation.resolveBackAction()
         if (!back || backPending) return

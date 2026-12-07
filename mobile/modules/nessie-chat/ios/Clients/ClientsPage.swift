@@ -18,8 +18,11 @@ struct ClientsContext {
     action("navigate", path)
   }
 
-  /// Leave this screen the way the system Back control would.
+  /// Leave this screen the way the system Back control would (or dismisses a sheet without confirming).
   func back() { action("back", "") }
+
+  /// Finish a modal sheet positively without navigating elsewhere (for example, starting a trial or confirming a dialog).
+  func confirm() { action("confirm", "") }
 
   /// Open a web address outside the app (a customer's website, a document link). Only
   /// https addresses leave the app; nothing else is opened.

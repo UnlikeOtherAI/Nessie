@@ -1,6 +1,7 @@
+import { lazy, Suspense } from 'react'
+import { Skeleton } from '../../components/primitives/Skeleton'
 import { FinanceSidebarNav } from './FinanceSidebarNav'
 import { AdminSidebarNav } from './AdminSidebarNav'
-import { CommsSidebarNav } from './CommsSidebarNav'
 import { DevSidebarNav } from './DevSidebarNav'
 import { PhoneContextualRoot } from './PhoneContextualRoot'
 import { ProjectsSidebarNav } from './ProjectsSidebarNav'
@@ -8,6 +9,9 @@ import type { SidebarSection } from './ResizableSidebar'
 import { SettingsSidebarNav } from './SettingsSidebarNav'
 import { SidebarNav } from './SidebarNav'
 import type { useAdminShell } from './useAdminShell'
+
+const CommsSidebarNav = lazy(() => import('./CommsSidebarNav')
+  .then((module) => ({ default: module.CommsSidebarNav })))
 
 type ShellNavigationOptions = {
   shell: ReturnType<typeof useAdminShell>
@@ -99,7 +103,9 @@ export const buildShellNavigation = ({
     // thing the redesign removed. Feedback is the other section with none.
     null
   ) : shell.isCommsRoute ? (
-    <CommsSidebarNav />
+    <Suspense fallback={<Skeleton variant="list" count={9} />}>
+      <CommsSidebarNav />
+    </Suspense>
   ) : shell.isFinanceRoute ? (
     <FinanceSidebarNav />
   ) : shell.isDevRoute ? (

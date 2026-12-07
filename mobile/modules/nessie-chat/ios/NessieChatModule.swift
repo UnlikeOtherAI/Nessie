@@ -285,7 +285,10 @@ private final class ChatCreationPresenter: NSObject, UIAdaptivePresentationContr
     }
     let sheet = ChatCreationPresenter(api: api, kind: kind, action: action)
     updateChatPalette(sheet.palette, values)
-    let form = ChatCreate(api: api, kind: kind, cancel: { [weak sheet] in sheet?.dismiss() }) { [weak sheet] path in
+    let form = ChatCreate(
+      api: api, kind: kind, cancel: { [weak sheet] in sheet?.dismiss() },
+      confirm: { [weak sheet] in sheet?.dismiss(confirmed: true) }
+    ) { [weak sheet] path in
       sheet?.dismiss(destination: path)
     }
     let host = NativeChatSheetController(rootView: LocalizedChatRoot(palette: sheet.palette, content: form))
@@ -304,17 +307,19 @@ private final class ChatCreationPresenter: NSObject, UIAdaptivePresentationContr
     else { active.dismiss(animated: false) }
   }
 
-  private func dismiss(destination: String? = nil, animated: Bool = true) {
+  private func dismiss(destination: String? = nil, confirmed: Bool = false, animated: Bool = true) {
     guard !dismissing, let host else { return }
     dismissing = true
-    host.dismiss(animated: animated) { [weak self] in self?.complete(destination: destination) }
+    host.dismiss(animated: animated) { [weak self] in
+      self?.complete(destination: destination, confirmed: confirmed)
+    }
   }
 
   func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
     if !dismissing { complete() }
   }
 
-  private func complete(destination: String? = nil) {
+  private func complete(destination: String? = nil, confirmed: Bool = false) {
     guard Self.active === self, host != nil else { return }
     host = nil
     // Keep the owner consumed until the web handler retires it. A theme or
@@ -323,6 +328,8 @@ private final class ChatCreationPresenter: NSObject, UIAdaptivePresentationContr
     if let destination {
       NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
       action("navigate", destination)
+    } else if confirmed {
+      action("confirm", "")
     } else {
       action(kind.cancelAction, "")
     }
