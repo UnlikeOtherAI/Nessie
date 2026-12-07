@@ -173,7 +173,7 @@ requireDb('department approvals expose only assigned pay and sign the same versi
     name: 'Engineering', costCode: 'ENG' } })
   const { periodId, entry } = await f.draft(department.id, f.seed)
   await f.seed(entry)
-  const outside = await f.seed({ action: 'employee', employerId: f.employerId, employeeNumber: 'PRIVATE' })
+  const outside = await f.seed({ action: 'employee', employerId: f.employerId, employeeNumber: '＝PRIVATE' })
   await f.seed({ action: 'terms', employeeId: outside, effectiveOn: dates.startOn, country: 'GB', currency: 'GBP',
     basePay: '2000', frequency: 'monthly', jobTitle: 'Installer' })
   await f.seed({ ...entry, employeeId: outside, version: 2, sourceReference: 'PRIVATE' })
@@ -206,6 +206,7 @@ requireDb('department approvals expose only assigned pay and sign the same versi
   await f.write({ action: 'finalize', version: 4, periodId })
   const mark = { action: 'markPaid' as const, periodId, version: 5, paidOn: '2026-12-01', reference: 'Bank batch' }
   await f.write(mark)
+  assert.match((await f.app.inject(url + '/payment-list')).body, /'＝PRIVATE,/u)
   await f.db.payrollApproverLimit.update({ where: { bookId_actorId: limit }, data: { departmentIds: [department.id] } })
   f.session.actor = scoped
   assert.equal((await f.post(mark)).statusCode, 403)

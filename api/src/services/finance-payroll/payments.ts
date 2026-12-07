@@ -35,6 +35,11 @@ export async function paymentRecord(tx: Prisma.TransactionClient, period: Payrol
 }
 
 export function paymentCsv(period: PayrollDetail) {
-  const rows = period.entries.map(entry => [csvCell(entry.employeeNumber), entry.net, period.currency].join(','))
+  const rows = period.entries.map(entry => {
+    const { employeeNumber, net } = entry
+    // Some spreadsheet importers recognise full-width formula prefixes.
+    const text = /^[=+@-]/u.test(employeeNumber.normalize('NFKC').trimStart()) ? "'" + employeeNumber : employeeNumber
+    return [csvCell(text), net, period.currency].join(',')
+  })
   return ['employee_number,net_pay,currency', ...rows].join('\r\n') + '\r\n'
 }
