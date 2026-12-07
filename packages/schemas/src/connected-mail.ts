@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { EmailAttachmentIdsSchema } from './email-attachments.js'
+import { FinanceCurrencySchema } from './finance-money.js'
 
 /** Live, provider-owned mail. These records are deliberately never persisted. */
 export const ConnectedMailSourceSchema = z.enum(['gmail', 'mailbox', 'microsoft'])
@@ -497,6 +498,9 @@ export const SendMailAttachmentToFinanceInputSchema = z.object({
   messageId: z.string().min(1).max(500),
   attachmentIndex: z.number().int().min(0).max(99),
   note: z.string().max(1000).optional(),
+  amount: z.string().trim().min(1).max(40).optional(),
+  currency: FinanceCurrencySchema.optional(),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   confirmSharedFinance: z.boolean().optional(),
 }).strict()
 
