@@ -357,7 +357,7 @@
     "credential": {
       "heading": "Cad é dintiúr péireáilte i ndáiríre",
       "intro": "Is é seo an chuid a chaithfidh a bheith ceart, mar is é an tsamhail mheabhrach is soiléire — eochair API le ceadanna ceangailte léi — an tsamhail mhícheart.",
-      "notIdentity": "<strong>Ní féiniúlacht riamh é dintiúr péireáilte.</strong> Ainmníonn sé duine, agus ritheann gach glao uirlise mar an duine sin, i gcoinne na bhfeidhmeanna seirbhíse céanna a ghlaonn na bealaí HTTP orthu. Mar sin ní féidir le gníomhaire rud ar bith a bhaint amach nach bhféadfadh an duine a thug ar iasacht é a bhaint amach trí chliceáil. Ní chúngaíonn scóipeanna an raon sin ach riamh; níl aon scóip ann a leathnaíonn é.",
+      "notIdentity": "Ainmníonn teastas péireáilte an duine a údáraigh é. Seiceálann gach glaodh na raonnae a deonadh agus rochtain reatha an duine. Teastaíonn formheas duine chun gníomhartha áirithe a dhéanamh freisin.",
       "liveness": "Léitear beocht arís ar gach glao aonair, ní bhíonn muinín as an gcomhartha: cúlghairm, dul in éag, leagan comhartha an úsáideora, a ballraíocht eagraíochta agus a ról reatha. Léirítear díbhoilsiú, díghníomhachtú nó “sínigh amach mé i ngach áit” ar ghlao ar a chéad dul síos an ghníomhaire arís, in ionad ag dul in éag an dintiúir.",
       "token": "Tá an comhartha doshéanta, réimíreach <code>nag1_</code>, stóráilte mar hais SHA-256 amháin. Maireann nasc a athnuaitear go dtí go gcúlghairtear é nó go bhfuil sé 90 lá gan úsáid; maireann nasc nach athnuaitear go dtí go n-éagann logáil isteach an fhormheastóra. Diúltaítear dó le <code>403</code> ar leith ar aon bhealach seachas críochphointe MCP — ní toradh rathúil páirtiúil é a chur i láthair in áit eile, rud a chosnaíonn “thug mé mo chláir do ghníomhaire” ó bheith ina “thug mé mo chuntas dó”."
     },
@@ -384,26 +384,31 @@
       "reachesHeader": "Sroicheann",
       "rows": {
         "boardsRead": "Tionscadail, clár agus ticéid, lena dtuairimí, comhaid, lipéid, cineálacha agus liostaí seiceála",
-        "boardsWrite": "Ticéid a chruthú, a chur in eagar agus a bhogadh, agus gach rud orthu. Is féidir ticéad Nessie a scriosadh go buan freisin.",
-        "documentsRead": "Spásanna eolais, doiciméid agus spreadsheets. Iarr táblaí tionscadail nó raon ceall i scarbhileog.",
-        "documentsWrite": "Iad a dhréachtú agus a chur in eagar, agus iarraidh ar cheann a fhoilsiú",
-        "clientsRead": "Bosca isteach na gcustaiméirí, teagmhálaithe, liostaí teagmhálaithe, nuachlitreacha agus foirmeacha teagmhála",
-        "clientsWrite": "Nótaí, comhráite a ghlacadh, a shannadh agus a dhúnadh, liostaí teagmhálaithe, agus nuachlitreacha a ullmhú",
-        "clientsSend": "Rud ar bith a fhaigheann custaiméir: freagra, ríomhphost tosaigh nó téacs. Ní chliceáiltear riamh é mura gcliceálann an duine é",
+        "boardsWrite": "Cruthaigh, cuir in eagar agus bog ticéid. Scrios ticéid Nessie go buan agus bain nithe liosta seiceála nó liostaí seiceála ar fad.",
+        "documentsRead": "Léigh spásanna eolais, doiciméid, leathanaigh oibre agus táblaithe atá inrochtana.",
+        "documentsWrite": "Cruthaigh spásanna doiciméad foirne agus cuir doiciméid agus leathanaigh oibre in eagar. Athraigh táblaithe agus scrios róga, colún nó tábla. Bainistigh polasaí comhroinnte agus cealaigh naisc phoiblí áit a cheadaítear é.",
+        "clientsRead": "Léigh comhráite, teagmhálaithe, nuachtlitreacha, tuairiscí seachadta agus socruithe chainéal is féidir leat teacht orthu.",
+        "clientsWrite": "Bainistigh comhráite, teagmhálaithe, freagraí sábháilta, chainéil, gníomhairí chainéil agus síniúcháin ríomhphoist. Ullmhaigh onnmhairiúcháin agus nuachtlitreacha, scrios dréachtaí agus cealaigh seolta sceidealta.",
+        "clientsSend": "Seol teachtaireachtaí agus amachrocht a rinneadh athbhreithniú air. Seol, sceideal, tástáil nó lean ar aghaidh le nuachtlitreacha, nó cruthaigh dréacht atsheolta. Réitigh an spóirlíon sula seoltar é nó sula sceidilítear é.",
         "websiteTools": "Uirlisí leathanaigh shuíomh clárúcháin do fhoirne, a oibrítear i mbrabhsálaí óstáilte is féidir leat a rialú. Ní chliceáiltear riamh é mura gcliceálann an duine é",
         "agentsRead": "Na gníomhairí a fheiceann tú, conas atá gach ceann socraithe, agus na fo-ghníomhairí a thugann obair dóibh",
-        "agentsWrite": "Gníomhairí a chruthú agus na cinn is féidir leat a chur in eagar a athrú: a socruithe, treoracha, scileanna, fo-ghníomhairí, cuimhní, seomraí foirne, sprioctha, uirlisí, brabhsálaí scamallach agus ríomhairí. Ní chuirtear tic leis riamh mura gcuireann an duine tic leis",
+        "agentsWrite": "Cruthaigh agus bainistigh gníomhairí, lena n-áirítear scileanna, fho-ghníomhairí, chainéil, treisrithe agus uirlisí. Úsáidtear raon scríofa an doiciméid le haghaidh bunathruithe comhaid, agus teastaíonn údarú chun an gníomhaire sin a chur in eagar. Teastaíonn formheas le haghaidh foilsithe.",
         "calendarRead": "Féilire d'fhoirne mar a thaispeánann gach duine é, na hamanna ina bhfuil daoine saor le chéile, agus d'uaireanta oibre féin agus d'am saoire",
-        "calendarWrite": "Do uaireanta oibre, am saoire agus cad a fheiceann d'fhoireann de do fhéilire, agus cruinniú a sceidealú ar do fhéilire, rud a sheolann cuireadh chuig a haíonna. Ní chliceáiltear riamh é mura gcliceálann an duine é"
+        "calendarWrite": "Athraigh infhaighteacht agus infheictheacht, sceideal comhtháthuithe a ionfhabhtaíonn aistirí, agus cruthaigh, cuir in eagar nó scrios féilireacha agus imeachtaí atá coinnithe i Nessie.",
+        "codingSessionsRead": "Léigh comhráite códála agus comhaid ceadaithe ar ríomhairí nasctha, de réir rochtana ar gach comhrá ar leith.",
+        "codingSessionsExecute": "Tosaigh agus rialaigh obair chódála, iarr onnmhairiúcháin choinnithe agus cealaigh deontais onnmhairithe má cheadaítear é. Is féidir le hobair chódála comhaid a athrú nó treoracha a rith. Teastaíonn cead ar leith chun stair a léamh.",
+        "financeRead": "Léigh taifid Airgeadais, tuairiscí agus réamhamharcí tiontaithe airgid an fhoirne roghnaithe laistigh de do ceadanna. Teastaíonn Léamh Cliant chun sonraí cliant a léamh freisin.",
+        "financeWrite": "Ullmhaigh taifid Airgeadais agus sábháil socruithe tuairiscithe, onnmhairtí agus dréachtaí sonrasc. Teastaíonn an dá raon Airgeadais chun CSVanna bainc a athbhreithniú agus onnmhairtí tuairiscí sábháilte a léamh. Fósain duine a onnmhairíonn ráitis agus a fheicheann gníomhartha airgeadais.",
+        "mailRead": "Cuardaigh agus léigh ríomhphost beo sna boscaí poist a cheadaíonn tú ar leithligh."
       },
       "missingScope": "Tagann glao gan an scóip a theastaíonn uaidh ar ais mar thoradh uirlise a ainmníonn an scóip le hiarraidh, in ionad earráid iompair, ionas gur féidir leis an tsamhail rud úsáideach a thuairisciú in ionad athiarraidh i mballa.",
       "trackers": "Níl teaghlach uirlisí ar leith do rianaithe seachtracha. Is clár é clár cibé an dtagann a thascanna ó Nessie nó go gcóipeáiltear iad ó Linear, Jira, GitHub nó Trello, mar sin clúdaíonn tacar uirlisí amháin an dá cheann, agus deir gach tasc cé acu é. Is é scríobh an difríocht: diúltaíonn clár a chóipeáiltear ó fhoinse inléite amháin scríobh go briathartha, ag insint don ghníomhaire gur leis an gcóras eile an ticéad agus nach mbeidh athiarracht ina chabhair."
     },
     "publishing": {
       "heading": "Is ceadú é doiciméad a fhoilsiú, ní scóip riamh",
-      "rule": "Dréachtaíonn gníomhairí; foilsíonn duine. Cuirtear an riail sin i bhfeidhm ar ghníomhairí Nessie féin trí ghníomhaí gníomhaire a dhiúltú go hiomlán — ach feictear dintiúr péireáilte mar <em>duine</em>, mar sin ní féidir leis an diúltú sin é a ghabháil. Caithfidh an geata a bheith áit eile.",
-      "approval": "Mar sin ní fhoilsíonn <code>nessie_doc_publish</code>. Osclaíonn sé ceadú <code>knowledge.page.publish</code> — an ceann céanna a osclaíonn gníomhaire Nessie — agus cuireann sé ar ais <code>{ status: \"awaiting_approval\", approvalId }</code>. Nuair a vótáiltear, cuireann sé an iarratas céanna ar ais in ionad ceann eile a oscailt. Déantar an cinneadh ar an mbealach a dhéantar gach cinneadh foilsithe eile in Nessie: ag duine, faoin doiciméad sin, ag an nóiméad a bhfuil sé ann.",
-      "noScope": "<strong>Níl scóip foilsithe ann d’aon ghnó.</strong> Bhí ceann ann — tic ag an bpéireáil ag rá go bhféadfadh an gníomhaire seo foilsiú — agus cuireadh as feidhm é. Chinn sé, uair amháin agus ar feadh nócha lá, ceist a fhiafraíonn an táirge in aon áit eile in aghaidh an doiciméid, agus chinn sé roimh go raibh an doiciméad ann, mar sin ní raibh a fhios ag an duine a rinne an tic cad a bhí siad ag aontú le foilsiú. Teastaíonn <code>documents_write</code> ó <code>nessie_doc_publish</code>, mar nach saor é iarraidh — léann sé an leathanach agus cuireann sé cinneadh os comhair duine — ach ní dheonaíonn an scóip sin rud ar bith maidir le foilsiú.",
+      "rule": "Duine a fheicheann an doiciméad agus an leagan sula bhfoilsítear é.",
+      "approval": "Osclaíonn <code>nessie_doc_publish</code> formheas agus fillann sé ar <code>{ status: \"awaiting_approval\", approvalId }</code>. Fillann iarratas athfhillte ar an dréacht chéanna ar an bhformheas atá ann cheana.",
+      "noScope": "Teastaíonn <code>documents_write</code> ó <code>nessie_doc_publish</code> chun formheas a iarraidh.",
       "identities": "Taifeadtar dhá fhéiniúlacht ar an iarraidh, agus tá an difríocht ríthábhachtach. Is é an <strong>iarrthóir an dintiúr</strong>, ní an duine a ngníomhaíonn sé mar. Is é an <strong>ceadaitheoir riachtanach an duine sin</strong>, agus ní féidir ach leosan freagairt. Dá ngairfeadh an iarraidh an duine mar a iarrthóir, dhícháileodh an riail a chuireann cosc ar dhuine ar bith a iarraidh féin a cheadú an t-aon duine a bhfuil cead aige cinneadh a dhéanamh."
     },
     "revoking": {
@@ -412,13 +417,12 @@
       "audit": "Tugtar cuntas ar scríbhinní a dhéantar trí dhintiúr don duine a fuair iasacht air agus iompraíonn siad aitheantas an dintiúir i meiteashonraí an iniúchta, ionas gur féidir leis an log eagar duine a aithint ó cheann a rinne a ghníomhaire dó."
     },
     "gaps": {
-      "heading": "Cad nach bhfuil ar fáil fós",
-      "intro": "Go soiléir, mar is iondúil go mbíonn an bhearna idir cumais phrótacail agus cumais freastalaí áirithe ina bhfuil an doiciméadú bréagach:",
+      "heading": "Ceadanna agus ceaduithe",
+      "intro": "Tá ceannacha ar leith ag baint le roinnt gníomhartha.",
       "items": [
-        "Úsáid Nessie féin chun cainéil agus a socruithe a bhainistiú.",
-        "Ullmhaíonn clár nuachlitir agus seolann duine é: ní sheolann, ní sceidealaíonn agus ní scriosann rud ar bith feachtas, agus scríobhtar an ríomhphost féin sa dearthóir.",
-        "Fanann teagmhálaithe a nascadh agus a chumasctha, athruithe scéimre CRM, iompórtálacha agus socrú cainéal le duine sa bhrabhsálaí.",
-        "Is socrú ar leibhéal na heagraíochta é lasc an nasctha. Ní féidir le foireann ná duine ar leith sáruithe ar leibhéal foirne nó pearsanta a shocrú faoi láthair."
+        "Ní fheictear treisrithe príobháideacha ach dá n-úinéir agus de ghnáth ritheadar mar an duine sin. De ghnáth rithear treisrithe ar fud an fhoirne mar an gníomhaire. Tá údarú féin ag webhooks Sentry agus ag treisrithe sreabhadh oibre. Teastaíonn rochtain ar úinéir nó ar bhainisteoir an eagraíochta chun athruithe treisrithe MCP a dhéanamh freisin.",
+        "Tá tuairiscí nuachtlitir le léamh amháin. Cruthaigh athsheoladh dréacht. Réitigh an lucht éisteachta nua sula seoltar.",
+        "Ceadaigh poiblíú doiciméad i Nessie. Teastaíonn duine fós le haghaidh gníomhartha Airgeadais ar nós airgead a thaifeadadh, ráitis a shíníú, agus sonraí a eisiúint nó a sheoladh."
       ]
     }
   }

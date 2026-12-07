@@ -357,7 +357,7 @@
     "credential": {
       "heading": "Mikä parityksen tunnistetieto todella on",
       "intro": "Tämä on se osa, joka on ymmärrettävä oikein, koska ilmeinen mielikuva — API-avain, johon on liitetty oikeuksia — on väärä.",
-      "notIdentity": "<strong>Pariutettu tunnistetieto ei ole koskaan henkilöllisyys.</strong> Se nimeää ihmisen, ja jokainen työkalukutsu ajetaan tuon ihmisen nimissä samoja palvelufunktioita vastaan, joita HTTP-reitit kutsuvat. Agentti ei siis voi tavoittaa mitään, minkä tunnistetietonsa lainanneen henkilön ei voisi klikkaamalla tavoittaa. Laajuudet voivat vain kaventaa tuota ulottuvuutta; mitään laajuutta ei ole, joka laajentaisi sitä.",
+      "notIdentity": "Paritettu tunnustieto yksilöi henkilön, joka on valtuuttanut sen. Kutsu tarkistaa myönnetyt valtuudet ja henkilön nykyiset käyttöoikeudet. Jotkin toimet edellyttävät myös henkilön hyväksyntää.",
       "liveness": "Elinvoimaisuus luetaan uudelleen jokaisella kutsulla, eikä sitä koskaan luoteta tunnuksesta: peruutus, vanheneminen, käyttäjän tunnusversio, hänen organisaatiojäsenyytensä ja nykyinen roolinsa. Alennus, passivointi tai ”kirjaa minut ulos kaikkialta” osuu agentin seuraavaan kutsuun sen sijaan, että odotettaisiin tunnistetiedon vanhenemista.",
       "token": "Tunnus on läpinäkyvä, etuliitteeltään <code>nag1_</code>, ja tallennetaan vain SHA-256-tiivisteenä. Uusiva yhteys on voimassa, kunnes se peruutetaan tai sitä ei ole käytetty 90 päivään; ei-uusiva yhteys on voimassa, kunnes hyväksyjän kirjautuminen päättyy. Se hylätään erityisellä <code>403</code>-koodilla millä tahansa muulla reitillä kuin MCP-päätepisteessä — sen esittäminen muualla ei ole osittainen onnistuminen, jota voi yrittää uudelleen, ja juuri tämä estää sen, että ”lainasin agentille taulujani” tarkoittaisi ”lainasin sille tilini”."
     },
@@ -384,26 +384,31 @@
       "reachesHeader": "Ulottuu",
       "rows": {
         "boardsRead": "Projektit, taulut ja tiketit kommentteineen, tiedostoineen, tunnisteineen, tyyppeineen ja tarkistuslistoineen",
-        "boardsWrite": "Tiketit luodaan, muokataan ja siirretään, ja kaikki niihin liittyvä. Voit myös poistaa Nessie-tiketin pysyvästi.",
-        "documentsRead": "Tietämystilat, dokumentit ja spreadsheetit. Pyydä projektin taulukot tai tietty solualue laskentataulukosta.",
-        "documentsWrite": "Niiden luonnostelu ja muokkaus sekä julkaisun pyytäminen",
-        "clientsRead": "Asiakkaiden postilaatikko, kontaktit, kontaktilistat, uutiskirjeet ja yhteydenottolomakkeet",
-        "clientsWrite": "Muistiinpanot, keskustelujen ottaminen, osoittaminen ja sulkeminen, kontaktilistat ja uutiskirjeiden valmistelu",
-        "clientsSend": "Kaikki, minkä asiakas vastaanottaa: vastaus, ensimmäinen sähköposti tai tekstiviesti. Ei koskaan valittuna, ellei henkilö itse valitse sitä",
+        "boardsWrite": "Luo, muokkaa ja siirrä lippuja. Poista Nessie-liput pysyvästi ja poista checklist-kohdat tai kokonaiset checklistit.",
+        "documentsRead": "Lue käytettävissä olevat tietämysavaruudet, asiakirjat, taulukkolaskennat ja taulukot.",
+        "documentsWrite": "Luo tiimin asiakirja-avaruuksia ja muokkaa asiakirjoja sekä taulukkolaskentoja. Muokkaa taulukoita ja poista rivejä, sarakkeita tai taulukoita. Hallitse jakamiskäytäntöä ja peru julkiset linkit siinä sallituissa rajoissa.",
+        "clientsRead": "Lue keskustelut, yhteystiedot, uutiskirjeet, toimitusraportit ja kanava-asetukset, joihin sinulla on pääsy.",
+        "clientsWrite": "Hallitse keskusteluja, yhteystietoja, tallennettuja vastauksia, kanavia, kanava-agentteja ja sähköpostin allekirjoituksia. Valmista tuontia ja uutiskirjeitä, poista luonnoksia ja peru ajoitettua lähetystä.",
+        "clientsSend": "Lähetä viestejä ja tarkastettuja yhteydenottoja. Lähetä, ajoita, testaa tai jatka uutiskirjeitä tai luo uudelleenlähetysluonnos. Selvitä yleisö ennen lähettämistä tai ajoittamista.",
         "websiteTools": "Tiimisi rekisteröidyn verkkosivuston sivutyökalut, joita käytetään isännöidyssä selaimessa, jota saat hallita. Ei koskaan valittuna, ellei henkilö itse valitse sitä",
         "agentsRead": "Agentit, jotka näet, miten kukin on asetettu ja mille aliagenteille se antaa työtä",
-        "agentsWrite": "Agenttien luominen ja niiden muokkaaminen, joita saat muokata: asetukset, ohjeet, skillit, aliagentit, muistit, tiimihuoneet, käynnistimet, työkalut, pilvi-selain ja tietokoneet. Ei koskaan valittuna, ellei henkilö valitse sitä",
+        "agentsWrite": "Luo ja hallinnoi agenteja, mukaan lukien taidot, alagentit, kanavat, laukaisut ja työkalut. Kriittiset tiedostomuokkaukset käyttävät asiakirjojen kirjoitusvaltuutta ja edellyttävät valtuutta muokata kyseistä agenttia. Julkaiseminen vaatii hyväksynnän.",
         "calendarRead": "Tiimisi kalenteri niin pitkälle kuin kukin sen näyttää, ajat, jolloin ihmiset ovat yhdessä vapaana, sekä oma työaika ja vapaa-aika",
-        "calendarWrite": "Oma työaika, vapaa-aika ja se, mitä tiimi näkee omasta kalenteristasi, sekä palaverin ajoittaminen omaan kalenteriisi, joka kutsuu vieraat. Ei koskaan valittuna, ellei henkilö itse valitse sitä"
+        "calendarWrite": "Muuta saatavuutta ja näkyvyyttä, ajoita kokouksia, joihin kutsutaan vieraita, sekä luo, muokkaa tai poista Nessiessä säilytettävää kalentereja ja tapahtumia.",
+        "codingSessionsRead": "Lue koodaamiseen liittyvät keskustelut ja sallitut tiedostojärjestelmät yhdistetyiltä tietokoneilta edellyttäen, että sinulla on pääsy kuhunkin keskusteluun.",
+        "codingSessionsExecute": "Käynnistä ja hallitse koodaustyötä, pyydä tallennettuja tuonteja ja peru tuonto-oikeudet, jos se on sallittua. Koodaustyö voi muuttaa tiedostoja tai suorittaa komentoja. Historiaan tutustumiseen tarvitaan oma lupansa.",
+        "financeRead": "Lue valitun tiimin rahoitustiedot, raportit ja valuutanmuunnosten esikatselut omien käyttöoikeuksiesi puitteissa. Asiakastiedot edellyttävät myös lisäksi asiakaslukuoikeutta.",
+        "financeWrite": "Valmistele rahoitustiedot ja tallenna raportointiasetukset, vientitiedostot ja luonnosten luonnokset. Pankki-CSV-tiedostojen tarkasteleminen ja tallennettujen raporttivientien lukeminen edellyttävät molempia rahoitusvaltuuksia. Henkilö tuo tositteet edelleen itse ja hyväksyy taloudelliset toimet.",
+        "mailRead": "Hae ja lue live-sähköpostia postilaatikoissa, jotka hyväksyt erikseen."
       },
       "missingScope": "Kutsu ilman tarvitsemaansa laajuutta palautuu työkalun tuloksena, joka nimeää laajuuden, joka pitää pyytää, eikä siirtovirheenä, joten malli voi raportoida jotakin hyödyllistä sen sijaan, että yrittäisi uudelleen seinään.",
       "trackers": "Ulkoisille seurantatyökaluille ei ole omaa työkalujoukkoa. Taulu on taulu riippumatta siitä, syntyvätkö sen tehtävät Nessiessä vai peilataanko ne Linearista, Jirasta, GitHubista tai Trellosta, joten yksi työkalujoukko kattaa molemmat, ja jokainen tehtävä kertoo, mistä se on. Ero on kirjoittamisessa: luku-peilatusta lähteestä peilattu taulu hylkää kirjoituksen sanoin ja kertoo agentille, että toinen järjestelmä omistaa tiketin eikä uudelleen yrittäminen auta."
     },
     "publishing": {
       "heading": "Dokumentin julkaiseminen on hyväksyntä, ei laajuus",
-      "rule": "Agentit luonnostelevat; henkilö julkaisee. Tämä sääntö pannaan täytäntöön Nessien omille agenteille hylkäämällä agenttitoimijan suoraan — mutta pariutettu tunnistetieto ratkaistaan <em>henkilöksi</em>, joten tuo hylkäys ei voi pysäyttää sitä. Portin on oltava muualla.",
-      "approval": "Siksi <code>nessie_doc_publish</code> ei julkaise. Se avaa hyväksynnän <code>knowledge.page.publish</code> — saman, jonka Nessien agentti avaisi — ja palauttaa <code>{ status: \"awaiting_approval\", approvalId }</code>. Kysely palauttaa saman pyynnön sen sijaan, että avaisi toisen. Päätös tehdään samalla tavalla kuin jokainen muu julkaisupäätös Nessiessä: henkilö, tuosta dokumentista, sillä hetkellä kun se on olemassa.",
-      "noScope": "<strong>Julkaisemiselle ei tarkoituksella ole laajuutta.</strong> Sellainen oli — pariuttamisen aikainen rasti, joka sanoi, että tämä agentti saa julkaista — ja se poistettiin. Se päätti kerran ja yhdeksäksikymmeneksi päiväksi kysymyksen, jonka tuote kysyy muualla dokumenttikohtaisesti, ja päätti sen ennen kuin dokumenttia oli olemassa, joten rastin valitseva henkilö ei voinut tietää, mihin hän suostui. <code>nessie_doc_publish</code> vaatii <code>documents_write</code>-oikeuden, koska kysyminen ei ole ilmaista — se lukee sivun ja asettaa päätöksen jonkun eteen — mutta tuo laajuus ei myönnä mitään julkaisusta.",
+      "rule": "Henkilö hyväksyy asiakirjan ja version ennen kuin se julkaistaan.",
+      "approval": "<code>nessie_doc_publish</code> avaa hyväksyntäpyynnön ja palauttaa arvon <code>{ status: \"awaiting_approval\", approvalId }</code>. Toistuva pyyntö samalle luonnokselle palauttaa olemassa olevan hyväksynnän.",
+      "noScope": "<code>nessie_doc_publish</code> edellyttää valtuutta <code>documents_write</code> pyytääkseen hyväksynnän.",
       "identities": "Pyynnössä kirjataan kaksi henkilöllisyyttä, ja ero on kantava. <strong>Pyytäjä on tunnistetieto</strong>, ei koskaan ihminen, jonka nimissä se toimii. <strong>Vaadittu hyväksyjä on tuo ihminen</strong>, ja vain hän voi vastata. Jos pyyntö nimeäisi henkilön pyytäjäksi, sääntö, joka estää kenenkään hyväksymästä omaa pyyntöään, hylkäisi juuri sen ainoan henkilön, jolla on oikeus päättää."
     },
     "revoking": {
@@ -412,13 +417,12 @@
       "audit": "Tunnistetiedon kautta tehdyt kirjoitukset kirjataan lainaavalle ihmiselle, ja tunnistetiedon tunnus kulkee tarkastuksen metatiedoissa, joten loki osaa erottaa henkilön oman muokkauksen siitä, jonka hänen agenttinsa teki hänen puolestaan."
     },
     "gaps": {
-      "heading": "Mikä ei ole vielä saatavilla",
-      "intro": "Sanon tämän suoraan, koska kuilu protokollan kyvykkyyksien ja tietyn palvelimen välillä on tyypillisesti se kohta, jossa dokumentaatio valehtelee:",
+      "heading": "Käyttöoikeudet ja hyväksynnät",
+      "intro": "Joissakin toimissa on omat vaatimuksensa.",
       "items": [
-        "Käytä Nessie itse kanavien ja niiden asetusten hallintaan.",
-        "Ohjelma valmistelee uutiskirjeen ja henkilö lähettää sen: mikään ei lähetä, ajasta tai poista kampanjaa, ja itse sähköposti kirjoitetaan suunnittelijassa.",
-        "Kontaktien linkitys ja yhdistäminen, CRM-skeemamuutokset, tuonnit ja kanavien asetukset jäävät henkilölle selaimeen.",
-        "Yhdistämiskytkin on organisaatiotason asetus. Tiimi- ja henkilökohtaisia ohituksia ei voi asettaa tällä hetkellä."
+        "Yksityiset laukaisut näkyvät vain omistajalleen ja suoritetaan tyypillisesti tämän henkilön puolesta. Tiimikohtaiset laukaisut suoritetaan tyypillisesti agentin puolesta. Sentry-webhook-eilla ja työnkulkulaukaisuilla on omat valtuutensa. MCP-laukaisujen muuttaminen edellyttää lisäksi organisaation omistajan tai pääkäyttäjän käyttöoikeutta.",
+        "Uutiskirjeraportit ovat vain luku -tilassa. Uudelleenlähetys luo luonnoksen. Ratkaise uusi yleisö ennen toimitusta.",
+        "Hyväksy dokumenttien julkaiseminen Nessiessä. Rahoitustoimet, kuten rahan kirjaaminen, tositteiden kuittaus sekä laskujen myöntäminen tai lähettäminen, edellyttävät silti ihmistä."
       ]
     }
   }

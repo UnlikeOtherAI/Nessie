@@ -357,7 +357,7 @@
     "credential": {
       "heading": "Čo je spárované poverenie v skutočnosti",
       "intro": "Toto je časť, ktorú treba pochopiť správne, pretože zjavný model v hlave — API kľúč s pripojenými oprávneniami — je nesprávny.",
-      "notIdentity": "<strong>Spárované poverenie nikdy nie je identita.</strong> Pomenúva človeka a každé volanie nástroja beží ako tento človek, proti tým istým servisným funkciám, ktoré volajú HTTP trasy. Agent preto nemôže dosiahnuť nič, čo osoba, ktorá ho požičala, nemohla dosiahnuť kliknutím. Rozsahy dosah iba zužujú; neexistuje rozsah, ktorý by ho rozšíril.",
+      "notIdentity": "Spárované poverenia identifikujú osobu, ktorá ich autorizovala. Každé volanie kontroluje pridelené rozsahy a aktuálny prístup danej osoby. Niektoré akcie okrem toho vyžadujú schválenie osobou.",
       "liveness": "Živosť sa znova číta pri každom jednotlivom volaní, nikdy sa neberie z tokenu: odvolanie, platnosť, verzia tokenu používateľa, jeho členstvo v organizácii a jeho aktuálna rola. Degradácia, deaktivácia alebo „odhlás ma všade“ sa prejaví pri ďalšom volaní agenta, a nie až pri expirácii poverenia.",
       "token": "Token je nepriehľadný, s predponou <code>nag1_</code> a uložený iba ako hash SHA-256. Pripojenie, ktoré sa obnovuje, trvá, kým je odvolané alebo kým nie je 90 dní používané; pripojenie, ktoré sa neobnovuje, trvá do konca prihlásenia schvaľovateľa. Na akejkoľvek trase okrem koncového bodu MCP sa odmieta konkrétnym <code>403</code> — predloženie inde nie je čiastočný úspech, ktorý by sa mal zopakovať, a to je to, čo bráni tomu, aby „požičal som agentovi svoje nástenky“ znamenalo „požičal som mu svoj účet“."
     },
@@ -384,26 +384,31 @@
       "reachesHeader": "Dosiahne",
       "rows": {
         "boardsRead": "Projekty, nástenky a tikety, s ich komentármi, súbormi, štítkami, typmi a kontrolnými zoznamami",
-        "boardsWrite": "Vytváranie, úprava a presúvanie tiketov a všetko na nich. Tiket v Nessie môžete aj natrvalo odstrániť.",
-        "documentsRead": "Priestory znalostí, dokumenty a spreadsheety. Požiadajte o zoznam tabuliek projektu alebo o prečítanie rozsahu buniek v hárku.",
-        "documentsWrite": "Písanie a úprava týchto a žiadosť o zverejnenie jedného z nich",
-        "clientsRead": "Zákaznícka schránka, kontakty, zoznamy kontaktov, newslettre a kontaktné formuláre",
-        "clientsWrite": "Poznámky, preberanie, priraďovanie a uzatváranie konverzácií, zoznamy kontaktov a príprava newsletterov",
-        "clientsSend": "Čokoľvek, čo zákazník dostane: odpoveď, prvý e-mail alebo text. Nikdy nezaškrtnuté, pokiaľ osoba nezaškrtne",
+        "boardsWrite": "Vytvára, upravuje a presúva tikety. Trvalo maže tikety v Nessie a odstraňuje položenia kontrolných zoznamov alebo celé kontrolné zoznamy.",
+        "documentsRead": "Čítať dostupné znalostné priestory, dokumenty, tabuľky a dátové tabuľky.",
+        "documentsWrite": "Vytvárať tímové dokumentové priestory a upravovať dokumenty a tabuľky. Meniť tabuľky a odstraňovať riadky, stĺpce alebo tabuľky. Spravovať zásady zdieľania a odobrať verejné odkazy tam, kde je to povolené.",
+        "clientsRead": "Číta konverzácie, kontakty, newslettre, doručovacie reporty a nastavenia kanálov, ku ktorým máte prístup.",
+        "clientsWrite": "Spravuje konverzácie, kontakty, uložené odpovede, kanály, agentov kanálov a emailové podpisy. Pripravuje importy a newslettre, maže koncepty a ruší naplánované odosielania.",
+        "clientsSend": "Odosielava správy a kontrolovanú外 kavú komunikáciu. Odosie, naplánuje, otestuje alebo obnoví newslettery alebo vytvorí koncept opätovného odoslania. Pred odoslaním alebo naplánovaním must určiť cieľovú skupinu.",
         "websiteTools": "Nástroje stránky registrovanej webovej stránky vášho tímu, ovládané v hostovanom prehliadači, ktorý môžete riadiť. Nikdy nezaškrtnuté, pokiaľ osoba nezaškrtne",
         "agentsRead": "Agenti, ktorých vidíte, ako je každý nastavený a ktorým podagentom každý odovzdáva prácu",
-        "agentsWrite": "Vytváranie agentov a zmena tých, ktorých smiete upravovať: ich nastavenia, pokyny, zručnosti, podagenti, pamäte, tímové miestnosti, spúšťače, nástroje, cloudový prehliadač a počítače. Nikdy nezaškrtnuté, pokiaľ to človek nezaškrtne",
+        "agentsWrite": "Vytvárať a spravovať agentov vrátane zručností, subagentov, kanálov, spúšťačov a nástrojov. Zákonné úpravy súborov používajú rozsah zápisu dokumentov a vyžadujú oprávnenie na úpravu daného agenta. Publikovanie vyžaduje schválenie.",
         "calendarRead": "Kalendár vášho tímu podľa toho, čo každý človek ukazuje, kedy sú ľudia spolu voľní, a vaše vlastné pracovné hodiny a voľno",
-        "calendarWrite": "Vaše vlastné pracovné hodiny, voľno a to, čo váš tím vidí z vášho kalendára, a plánovanie stretnutia vo vašom kalendári, ktoré pozve jeho hostí. Nikdy nezaškrtnuté, pokiaľ osoba nezaškrtne"
+        "calendarWrite": "Mení dostupnosť a viditeľnosť, naplánuje schôdzky s pozvanými hosťami a vytvára, upravuje alebo maže kalendáre a udalosti uchovávané v Nessie.",
+        "codingSessionsRead": "Číta konverzácie o programátorskej práci a povolené súbory na prepojených počítačoch v závislosti od prístupu k jednotlivým konverzáciám.",
+        "codingSessionsExecute": "Spúšťa a riadi programátorskú prácu, žiada uchované importy a odoberá povolenia na import tam, kde je to povolené. Programátorská práca môže meniť súbory alebo spúšťať príkazy. Čítanie histórie si vyžaduje vlastné povolenie.",
+        "financeRead": "V rámci svojich oprávnení čítať finančné záznamy, výkazy a náhľady prevodov mien zvoleného tímu. Podrobnosti o klientoch si okrem toho vyžadujú Čítať klientov.",
+        "financeWrite": "Pripravovať finančné záznamy a ukladať nastavenia výkazov, exporty a koncepty faktúr. Kontrolovanie bankových súborov CSV a čítanie uložených exportov výkazov vyžaduje oba finančné rozsahy. Osoba stále importuje výpisy a schvaľuje finančné akcie.",
+        "mailRead": "Vyhľadáva a číta živú poštu v schránkach, ktoré separately schvaľujete."
       },
       "missingScope": "Volanie bez rozsahu, ktorý potrebuje, sa vráti ako výsledok nástroja pomenúvajúci rozsah, o ktorý treba požiadať, a nie ako chyba prenosu, takže model môže nahlásiť niečo užitočné namiesto toho, aby sa opakovane pokúšal o tú istú stenu.",
       "trackers": "Pre externé sledovače neexistuje samostatná rodina nástrojov. Nástenka je nástenka, či už jej úlohy vznikli v Nessie, alebo sa zrkadlia z Linear, Jira, GitHub alebo Trello, takže jedna sada nástrojov pokrýva obe a každá úloha hovorí, ktorá to je. Líši sa zápis: nástenka zrkadlená z zdroja iba na čítanie odmietne zápis slovami a povie agentovi, že tiket vlastní druhý systém a opakovanie nepomôže."
     },
     "publishing": {
       "heading": "Zverejnenie dokumentu je schválenie, nikdy nie rozsah",
-      "rule": "Agenti navrhujú; zverejňuje osoba. Toto pravidlo sa pre vlastných agentov Nessie presadzuje odmietnutím aktéra-agenta bez výnimky — ale spárované poverenie sa rieši ako <em>osoba</em>, takže toto odmietnutie ho nemôže zachytiť. Brána musí byť inde.",
-      "approval": "Takže <code>nessie_doc_publish</code> nezverejňuje. Otvorí schválenie <code>knowledge.page.publish</code> — rovnaké, aké otvorí agent Nessie — a vráti <code>{ status: \"awaiting_approval\", approvalId }</code>. Dotazovanie vráti tú istú žiadosť namiesto toho, aby otvorilo druhú. Rozhodnutie sa robí tak, ako sa robí každé iné rozhodnutie o zverejnení v Nessie: osobou, o tomto dokumente, v momente, keď existuje.",
-      "noScope": "<strong>Úmyselne neexistuje žiadny rozsah zverejnenia.</strong> Kedysi existoval — zaškrtnutie pri párovaní, ktoré hovorilo, že tento agent môže zverejňovať — a bol zrušený. Raz a na devadesiat dní rozhodoval o otázke, ktorú produkt inde kladie pri každom dokumente, a rozhodoval ju skôr, než dokument existoval, takže osoba, ktorá to zaškrtla, nemohla vedieť, čo schvaľuje na zverejnenie. <code>nessie_doc_publish</code> vyžaduje <code>documents_write</code>, pretože žiadať nie je zadarmo — prečíta stránku a predloží rozhodnutie niekomu —, ale tento rozsah nedáva nič týkajúce sa zverejnenia.",
+      "rule": "Osoba schváli dokument a verziu skôr, než bude publikovaný.",
+      "approval": "<code>nessie_doc_publish</code> otvorí schválenie a vráti <code>{ status: \"awaiting_approval\", approvalId }</code>. Opakovaná požiadavka pre ten istý koncept vráti existujúce schválenie.",
+      "noScope": "<code>nessie_doc_publish</code> vyžaduje na vyžiadanie schválenia <code>documents_write</code>.",
       "identities": "Na žiadosti sa zaznamenávajú dve identity a rozdiel je nosný. <strong>Žiadateľom je poverenie</strong>, nikdy človek, za ktorého koná. <strong>Požadovaným schvaľovateľom je ten človek</strong> a iba on môže odpovedať. Ak by žiadosť pomenovala osobu ako žiadateľa, pravidlo, ktoré bráni tomu, aby niekto schválil vlastnú žiadosť, by vylúčilo jedinú osobu oprávnenú rozhodnúť."
     },
     "revoking": {
@@ -412,13 +417,12 @@
       "audit": "Zápisy urobené cez poverenie sa pripisujú človeku, ktorý ho požičal, a v metadátach auditu nesú identifikátor poverenia, takže záznam dokáže rozlíšiť vlastnú úpravu osoby od tej, ktorú za ňu urobil jej agent."
     },
     "gaps": {
-      "heading": "Čo ešte nie je dostupné",
-      "intro": "Hovoríme to otvorene, pretože medzera medzi schopnosťami protokolu a schopnosťami daného servera je miesto, kde dokumentácia zvyčajne klame:",
+      "heading": "Oprávnenia a schválenia",
+      "intro": "Niektoré akcie majú samostatné požiadavky.",
       "items": [
-        "Na spravovanie kanálov a ich nastavení použite samotnú Nessie.",
-        "Program pripraví newsletter a osoba ho odošle: nič neodošle, nenaplánuje ani nevymaže kampaň, a samotný e-mail sa píše v dizajnéri.",
-        "Prepájanie a zlučovanie kontaktov, zmeny schémy CRM, importy a nastavenie kanálov zostávajú pri osobe v prehliadači.",
-        "Prepínač pripájania je nastavenie na úrovni organizácie. Prepísania na úrovni tímu a osobné prepísania dnes nemôže nastaviť tím ani osoba."
+        "Súkromné spúšťače sú viditeľné iba ich vlastníkovi a bežne sa spúšťajú v jeho mene. Spúšťače v rozsahu celého tímu sa bežne spúšťajú v mene agenta. Sentry webhooky a spúšťače workflow majú svoje vlastné oprávnenia. Zmeny spúšťačov MCP okrem toho vyžadujú prístup vlastníka alebo správcu organizácie.",
+        "Výkazy o newsletteroch sú len na čítanie. Opätovné odoslanie vytvorí koncept. Pred doručením vyriešte nové publikum.",
+        "Schvaľuje publikovanie dokumentov v Nessie. Finančné akcie ako zachytávanie peňazí, schvaľovanie výkazov a vystavovanie alebo odosielanie faktúr aj naďalej vyžadujú človeka."
       ]
     }
   }

@@ -835,9 +835,7 @@
     "scopeSummary": {
       "none": "Keine Berechtigungen",
       "boardsRead": "Boards lesen",
-      "boardsWrite": "Boards lesen und ändern",
       "documentsRead": "Dokumente lesen",
-      "documentsWrite": "Dokumententwürfe erstellen",
       "clientsRead": "Klienten lesen",
       "clientsWrite": "In Klienten arbeiten",
       "clientsSend": "Kunden schreiben",
@@ -859,7 +857,7 @@
     "back": "Zurück zu gekoppelten Agenten",
     "nothingPaired": "Nichts gekoppelt",
     "range": "{{start}}–{{end}} von {{count}}",
-    "description": "Claude Code, Codex und andere MCP-Clients arbeiten in Nessie für Sie. Ein gekoppelter Agent erreicht genau das, worauf Sie Zugriff haben, und nichts darüber hinaus. Er kann kein Dokument selbst veröffentlichen; dafür benötigen Sie eine Freigabe. Alles, was Sie hier freigeben, können Sie hier wieder entziehen.",
+    "description": "Verbundene MCP-Programme arbeiten in deinem Namen innerhalb der Berechtigungen, die du gewährst. Prüfe oder entziehe hier den Zugriff.",
     "empty": "Noch nichts gekoppelt. Kein Programm besitzt eine Anmeldeinformation für Ihr Konto.",
     "revokeFailed": "Die Anmeldeinformation konnte nicht widerrufen werden und ist weiterhin aktiv.",
     "notFound": "Diese Anmeldeinformation wurde nicht gefunden. Sie wurde möglicherweise bereits entfernt.",
@@ -910,15 +908,15 @@
       },
       "boards_write": {
         "label": "Boards ändern",
-        "detail": "Aufgaben erstellen und bearbeiten sowie zwischen Spalten verschieben. Sie können ein Nessie-Ticket auch dauerhaft löschen."
+        "detail": "Tickets erstellen, bearbeiten und verschieben. Nessie-Tickets dauerhaft löschen sowie Checklistenpunkte oder ganze Checklisten entfernen."
       },
       "documents_read": {
         "label": "Dokumente lesen",
-        "detail": "Wissensbereiche und Dokumente lesen, auf die Sie Zugriff haben."
+        "detail": "Auf zugängliche Wissensbereiche, Dokumente, Tabellen und Datenbanken lesen."
       },
       "documents_write": {
-        "label": "Dokumententwürfe erstellen",
-        "detail": "Dokumente als Entwurf erstellen und bearbeiten. Zum Veröffentlichen ist weiterhin Ihre Freigabe erforderlich. Der Agent kann sie anfragen, aber nicht selbst veröffentlichen."
+        "label": "Dokumente, Tabellen und Freigaben verwalten",
+        "detail": "Dokumentbereiche für Teams erstellen und Dokumente und Tabellenblätter bearbeiten. Tabellen ändern und Zeilen, Spalten oder ganze Tabellen löschen. Freigaberichtlinien verwalten und öffentliche Links entziehen, sofern erlaubt. Eine Person genehmigt das Dokument und die Version, bevor es veröffentlicht wird."
       },
       "clients_read": {
         "label": "Klienten lesen",
@@ -926,11 +924,11 @@
       },
       "clients_write": {
         "label": "In Klienten arbeiten",
-        "detail": "Gespräche und Kontaktlisten verwalten, Newsletter und Nachrichtenserien vorbereiten sowie Nachrichtenvorlagen und Kanaldienste verwalten. Jeden Newsletter sendet weiterhin eine Person."
+        "detail": "Unterhaltungen, Kontakte, gespeicherte Antworten, Kanäle, Kanal-Agenten und E-Mail-Signaturen verwalten. Kontakte importieren, Newsletter vorbereiten, Entwürfe löschen und geplante Versände abbrechen."
       },
       "clients_send": {
         "label": "Kunden schreiben",
-        "detail": "In deinem Namen antworten, E-Mail-/SMS-Gespräche beginnen und geprüfte Nachrichtenserien senden oder fortsetzen. Kunden erhalten diese Nachrichten. Aus, bis du es einschaltest."
+        "detail": "Nachrichten und geprüfte Kontaktkampagnen senden. Newsletter senden, planen, testen oder fortsetzen und Entwürfe für einen erneuten Versand erstellen. Vor dem Senden oder Planen den Empfängerkreis ermitteln."
       },
       "mail_read": {
         "label": "Ausgewählte Postfächer lesen",
@@ -946,7 +944,7 @@
       },
       "coding_sessions_execute": {
         "label": "Programmierarbeiten steuern",
-        "detail": "Programmiergespräche erstellen, Anweisungen senden und Arbeiten steuern, für die Sie berechtigt sind. Dabei können Dateien geändert oder Befehle ausgeführt werden. Zum Lesen des Verlaufs ist eine eigene Berechtigung erforderlich."
+        "detail": "Coding-Arbeiten starten und steuern, behaltene Importe anfordern und Importfreigaben widerrufen, sofern gestattet. Coding-Arbeiten können Dateien verändern oder Befehle ausführen. Das Lesen des Verlaufs erfordert eine eigene Berechtigung."
       },
       "agents_read": {
         "label": "Agenten lesen",
@@ -954,7 +952,7 @@
       },
       "agents_write": {
         "label": "Agenten erstellen und ändern",
-        "detail": "Agenten erstellen, die Ihnen gehören. Bei Agenten, die Sie bearbeiten dürfen, Einstellungen, AGENTS.md und personality.md, Skills, Unteragenten, Erinnerungen, Kanäle, Auslöser, Tools, Cloud-Browser und Computer ändern, im Rahmen Ihrer eigenen Berechtigungen. Aus, bis Sie es einschalten."
+        "detail": "Agenten erstellen und verwalten, einschließlich Skills, Sub-Agenten, Kanälen, Trigger und Tools. Kern-Dateibearbeitungen verwenden den Schreibbereich für Dokumente und erfordern die Berechtigung, diesen Agenten zu bearbeiten. Das Veröffentlichen erfordert eine Genehmigung."
       },
       "calendar_read": {
         "label": "Teamkalender lesen",
@@ -962,15 +960,15 @@
       },
       "calendar_write": {
         "label": "Ihren Kalender ändern",
-        "detail": "Ihre Arbeitszeiten, Abwesenheiten und was Ihr Team von Ihrem Kalender sieht ändern und Termine in Ihrem Kalender planen. Gäste erhalten Einladungen. Aus, bis Sie es einschalten."
+        "detail": "Verfügbarkeit und Sichtbarkeit ändern, Meetings planen, bei denen Gäste eingeladen werden, sowie Kalender und Ereignisse in Nessie erstellen, bearbeiten oder löschen."
       },
       "finance_read": {
         "label": "Finanzen lesen",
-        "detail": "Kassenbuch, Belege, Kontoauszüge, Berichte, Rechnungsentwürfe, Rechnungen, Gutschriften und Zahlungen des ausgewählten Teams im Rahmen Ihrer Finanzberechtigungen ansehen. Kundendaten brauchen zusätzlich „Klienten lesen“. Aus, bis Sie es einschalten."
+        "detail": "Die Finanzdaten, Berichte und Währungsumrechnungs-Vorschauen des ausgewählten Teams innerhalb deiner Berechtigungen lesen. Kundendaten erfordern zusätzlich „Kunden lesen“."
       },
       "finance_write": {
         "label": "Finanzdaten vorbereiten",
-        "detail": "In Ihrem Namen Belege, Lieferanten, Kategorien, geplante Buchungen, Zuordnungen, Berichtseinstellungen und -exporte sowie Rechnungsentwürfe speichern. Geld buchen, Kontoauszüge abschließen, Rechnungen und Gutschriften ausstellen und versenden bleibt bei Ihnen. Aus, bis Sie es einschalten."
+        "detail": "Finanzeinträge vorbereiten sowie Berichtseinstellungen, Exporte und Rechnungsentwürfe speichern. Für die Prüfung von Bank-CSV-Dateien und das Lesen gespeicherter Berichtsexporte sind beide Finanzberechtigungen erforderlich. Kontoauszüge importiert und Finanzvorgänge genehmigt weiterhin eine Person."
       }
     },
     "revokedAt": "widerrufen {{date}}",

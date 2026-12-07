@@ -357,7 +357,7 @@
     "credential": {
       "heading": "Was ein gekoppeltes Zugangsdatum tatsächlich ist",
       "intro": "Das ist der Teil, den man richtig verstehen muss, denn das naheliegende Denkmodell – ein API-Schlüssel mit angehängten Berechtigungen – ist das falsche.",
-      "notIdentity": "<strong>Ein gekoppeltes Zugangsdatum ist nie eine Identität.</strong> Es nennt einen Menschen, und jeder Werkzeugaufruf läuft als dieser Mensch, gegen dieselben Dienstfunktionen, die auch die HTTP-Routen aufrufen. Ein Agent kann daher nichts erreichen, was die Person, die ihn ausgeliehen hat, nicht auch per Klick erreichen könnte. Geltungsbereiche können diese Reichweite nur einschränken; es gibt keinen Geltungsbereich, der sie erweitert.",
+      "notIdentity": "Eine gekoppelte Zugangsdaten identifies the person who authorised it. Jeder Aufruf prüft die gewährten Bereiche und den aktuellen Zugriff der Person. Einige Aktionen erfordern zusätzlich die Genehmigung einer Person.",
       "liveness": "Die Lebendigkeit wird bei jedem einzelnen Aufruf neu gelesen und nie aus dem Token übernommen: Widerruf, Ablauf, die Token-Version des Benutzers, seine Mitgliedschaft in der Organisation und seine aktuelle Rolle. Eine Herabstufung, eine Deaktivierung oder ein „Melde mich überall ab“ wirkt beim nächsten Aufruf des Agenten und nicht erst beim Ablauf des Zugangsdatums.",
       "token": "Das Token ist undurchsichtig, beginnt mit <code>nag1_</code> und wird nur als SHA-256-Hash gespeichert. Eine Verbindung, die sich erneuert, besteht, bis sie widerrufen wird oder 90 Tage ungenutzt bleibt; eine, die sich nicht erneuert, besteht, bis die Anmeldung der freigebenden Person endet. Auf jeder anderen Route als dem MCP-Endpunkt wird es mit einem bestimmten <code>403</code> abgelehnt – es an anderer Stelle vorzulegen ist kein Teilerfolg, den man wiederholen könnte. Genau das verhindert, dass „Ich habe einem Agenten meine Boards geliehen“ zu „Ich habe ihm mein Konto geliehen“ wird."
     },
@@ -384,26 +384,31 @@
       "reachesHeader": "Erreicht",
       "rows": {
         "boardsRead": "Projekte, Boards und Tickets mit ihren Kommentaren, Dateien, Labels, Typen und Checklisten",
-        "boardsWrite": "Tickets anlegen, bearbeiten und verschieben sowie alles auf ihnen. Sie können ein Nessie-Ticket auch dauerhaft löschen.",
-        "documentsRead": "Wissensbereiche, Dokumente und Spreadsheets. Fragen Sie nach den Tabellen eines Projekts oder einem Zellbereich in einer Arbeitsmappe.",
-        "documentsWrite": "Sie entwerfen und bearbeiten sowie um die Veröffentlichung eines Dokuments bitten",
-        "clientsRead": "Das Kundenpostfach, Kontakte, Kontaktlisten, Newsletter und Kontaktformulare",
-        "clientsWrite": "Notizen, Übernehmen, Zuweisen und Schließen von Unterhaltungen, Kontaktlisten und das Vorbereiten von Newslettern",
-        "clientsSend": "Alles, was ein Kunde erhält: eine Antwort, eine erste E-Mail oder eine SMS. Wird nie angehakt, sofern die Person es nicht selbst tut",
+        "boardsWrite": "Tickets erstellen, bearbeiten und verschieben. Nessie-Tickets dauerhaft löschen sowie Checklistenpunkte oder ganze Checklisten entfernen.",
+        "documentsRead": "Auf zugängliche Wissensbereiche, Dokumente, Tabellen und Datenbanken lesen.",
+        "documentsWrite": "Dokumentbereiche für Teams erstellen und Dokumente und Tabellenblätter bearbeiten. Tabellen ändern und Zeilen, Spalten oder ganze Tabellen löschen. Freigaberichtlinien verwalten und öffentliche Links entziehen, sofern erlaubt.",
+        "clientsRead": "Unterhaltungen, Kontakte, Newsletter, Zustellberichte und Kanaleinstellungen lesen, auf die Sie zugreifen können.",
+        "clientsWrite": "Unterhaltungen, Kontakte, gespeicherte Antworten, Kanäle, Kanal-Agenten und E-Mail-Signaturen verwalten. Kontakte importieren, Newsletter vorbereiten, Entwürfe löschen und geplante Versände abbrechen.",
+        "clientsSend": "Nachrichten und geprüfte Kontaktkampagnen senden. Newsletter senden, planen, testen oder fortsetzen und Entwürfe für einen erneuten Versand erstellen. Vor dem Senden oder Planen den Empfängerkreis ermitteln.",
         "websiteTools": "Die Seitenwerkzeuge der registrierten Website Ihres Teams, betrieben in einem gehosteten Browser, den Sie steuern dürfen. Wird nie angehakt, sofern die Person es nicht selbst tut",
         "agentsRead": "Die Agenten, die Sie sehen können, wie jeder eingerichtet ist und an welche Unteragenten er Arbeit übergibt",
-        "agentsWrite": "Agenten erstellen und die ändern, die Sie bearbeiten dürfen: ihre Einstellungen, Anweisungen, Skills, Unter-Agenten, Erinnerungen, Team-Räume, Trigger, Werkzeuge, Cloud-Browser und Computer. Wird nur gesetzt, wenn die Person es selbst setzt",
+        "agentsWrite": "Agenten erstellen und verwalten, einschließlich Skills, Sub-Agenten, Kanälen, Trigger und Tools. Kern-Dateibearbeitungen verwenden den Schreibbereich für Dokumente und erfordern die Berechtigung, diesen Agenten zu bearbeiten. Das Veröffentlichen erfordert eine Genehmigung.",
         "calendarRead": "Der Kalender Ihres Teams, soweit jede Person ihn zeigt, wann Personen gemeinsam frei sind, sowie Ihre eigenen Arbeitszeiten und Abwesenheiten",
-        "calendarWrite": "Ihre eigenen Arbeitszeiten, Abwesenheiten und was Ihr Team von Ihrem Kalender sieht, sowie das Planen eines Termins in Ihrem Kalender, der seine Gäste einlädt. Nie angehakt, außer die Person hakt es selbst an"
+        "calendarWrite": "Verfügbarkeit und Sichtbarkeit ändern, Meetings planen, bei denen Gäste eingeladen werden, sowie Kalender und Ereignisse in Nessie erstellen, bearbeiten oder löschen.",
+        "codingSessionsRead": "Coding-Unterhaltungen und gestattete Dateien auf verbundenen Computern lesen, vorbehaltlich des Zugriffs auf die jeweilige Unterhaltung.",
+        "codingSessionsExecute": "Coding-Arbeiten starten und steuern, behaltene Importe anfordern und Importfreigaben widerrufen, sofern gestattet. Coding-Arbeiten können Dateien verändern oder Befehle ausführen. Das Lesen des Verlaufs erfordert eine eigene Berechtigung.",
+        "financeRead": "Die Finanzdaten, Berichte und Währungsumrechnungs-Vorschauen des ausgewählten Teams innerhalb deiner Berechtigungen lesen. Kundendaten erfordern zusätzlich „Kunden lesen“.",
+        "financeWrite": "Finanzeinträge vorbereiten sowie Berichtseinstellungen, Exporte und Rechnungsentwürfe speichern. Für die Prüfung von Bank-CSV-Dateien und das Lesen gespeicherter Berichtsexporte sind beide Finanzberechtigungen erforderlich. Kontoauszüge importiert und Finanzvorgänge genehmigt weiterhin eine Person.",
+        "mailRead": "Live-Mails in den Mailboxes suchen und lesen, die Sie separat genehmigen."
       },
       "missingScope": "Ein Aufruf ohne den nötigen Scope kommt als Werkzeugergebnis zurück, das den anzufragenden Scope nennt, nicht als Transportfehler, damit das Modell etwas Nützliches melden kann, statt gegen eine Wand zu laufen.",
       "trackers": "Für externe Tracker gibt es keine eigene Werkzeugfamilie. Ein Board ist ein Board, egal ob seine Aufgaben in Nessie entstehen oder aus Linear, Jira, GitHub oder Trello gespiegelt werden; daher deckt ein Werkzeugsatz beides ab, und jede Aufgabe sagt, woher sie stammt. Der Unterschied liegt im Schreiben: Ein Board, das aus einer nur lesbaren Quelle gespiegelt wird, lehnt einen Schreibvorgang mit Worten ab und sagt dem Agenten, dass das andere System das Ticket besitzt und ein Wiederholen nichts hilft."
     },
     "publishing": {
       "heading": "Ein Dokument zu veröffentlichen ist eine Freigabe, nie ein Scope",
-      "rule": "Agenten entwerfen; eine Person veröffentlicht. Diese Regel wird für die eigenen Agenten von Nessie durchgesetzt, indem ein Agent als Akteur rundweg abgelehnt wird – aber ein gekoppeltes Zugangsdatum wird als <em>Person</em> aufgelöst, daher kann diese Ablehnung es nicht erfassen. Die Schranke muss an anderer Stelle liegen.",
-      "approval": "Daher veröffentlicht <code>nessie_doc_publish</code> nicht. Es öffnet eine Freigabe <code>knowledge.page.publish</code> – dieselbe, die auch ein Nessie-Agent öffnet – und liefert <code>{ status: \"awaiting_approval\", approvalId }</code> zurück. Eine Abfrage liefert dieselbe Anfrage zurück, statt eine zweite zu öffnen. Die Entscheidung fällt so, wie jede andere Veröffentlichungsentscheidung in Nessie fällt: durch eine Person, über dieses Dokument, in dem Moment, in dem es existiert.",
-      "noScope": "<strong>Einen Veröffentlichungs-Scope gibt es bewusst nicht.</strong> Es gab einen – ein Häkchen bei der Kopplung, das besagte, dieser Agent dürfe veröffentlichen –, und er wurde abgeschafft. Er entschied einmal und für neunzig Tage eine Frage, die das Produkt überall sonst pro Dokument stellt, und entschied sie, bevor das Dokument existierte; die Person, die das Häkchen setzte, konnte daher nicht wissen, was sie zur Veröffentlichung freigab. <code>nessie_doc_publish</code> braucht <code>documents_write</code>, denn Fragen ist nicht kostenlos – es liest die Seite und legt jemandem eine Entscheidung vor –, aber dieser Scope gewährt nichts in Bezug auf die Veröffentlichung.",
+      "rule": "Eine Person genehmigt das Dokument und die Version, bevor es veröffentlicht wird.",
+      "approval": "<code>nessie_doc_publish</code> löst eine Genehmigung aus und gibt <code>{ status: \"awaiting_approval\", approvalId }</code> zurück. Eine wiederholte Anfrage für denselben Entwurf gibt die bestehende Genehmigung zurück.",
+      "noScope": "<code>nessie_doc_publish</code> erfordert <code>documents_write</code>, um eine Genehmigung anzufordern.",
       "identities": "Zwei Identitäten werden auf der Anfrage festgehalten, und die Unterscheidung trägt Gewicht. Der <strong>Anfragende ist das Zugangsdatum</strong>, nie der Mensch, in dessen Namen es handelt. Der <strong>erforderliche Genehmiger ist dieser Mensch</strong>, und nur er darf antworten. Würde die Anfrage die Person als Anfragende nennen, würde die Regel, die verhindert, dass jemand die eigene Anfrage genehmigt, ausgerechnet die eine Person ausschließen, die entscheiden darf."
     },
     "revoking": {
@@ -412,13 +417,12 @@
       "audit": "Schreibvorgänge über ein Zugangsdatum werden dem ausleihenden Menschen zugeschrieben und tragen die ID des Zugangsdatums in den Audit-Metadaten, sodass das Protokoll die eigene Änderung einer Person von einer unterscheiden kann, die ihr Agent für sie vorgenommen hat."
     },
     "gaps": {
-      "heading": "Was noch nicht verfügbar ist",
-      "intro": "Ausdrücklich, denn der Abstand zwischen den Fähigkeiten eines Protokolls und denen eines bestimmten Servers ist der Ort, an dem Dokumentation meist versagt:",
+      "heading": "Berechtigungen und Genehmigungen",
+      "intro": "Für einige Aktionen gelten separate Anforderungen.",
       "items": [
-        "Verwenden Sie Nessie selbst, um Kanäle und ihre Einstellungen zu verwalten.",
-        "Ein Programm bereitet einen Newsletter vor, und eine Person sendet ihn: Nichts sendet, plant oder löscht eine Kampagne, und die E-Mail selbst wird im Editor geschrieben.",
-        "Das Verknüpfen und Zusammenführen von Kontakten, Änderungen am CRM-Schema, Importe und die Einrichtung von Kanälen bleiben im Browser bei einer Person.",
-        "Der Verbindungsschalter ist eine Einstellung auf Organisationsebene. Überschreibungen auf Teamebene oder persönlich kann heute weder ein Team noch eine Person setzen."
+        "Private Trigger sind nur für ihren Inhaber sichtbar und laufen üblicherweise in dessen Namen. Teamweite Trigger laufen üblicherweise im Namen des Agenten. Sentry-Webhooks und Workflow-Trigger haben eigene Berechtigungen. Änderungen an MCP-Triggern erfordern zudem Zugriff als Inhaber oder Administrator der Organisation.",
+        "Newsletterberichte sind schreibgeschützt. Bei einem erneuten Versand wird ein Entwurf angelegt. Ermittle vor dem Versand den neuen Empfängerkreis.",
+        "Das Veröffentlichen von Dokumenten in Nessie genehmigen. Finance-Vorgänge wie das Buchen von Geldbeträgen, das Abzeichnen von Ausweisen sowie das Ausstellen oder Versenden von Rechnungen weiterhin eine Person erfordern."
       ]
     }
   }

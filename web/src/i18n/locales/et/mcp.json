@@ -357,7 +357,7 @@
     "credential": {
       "heading": "Mis on tegelikult seotud volitus",
       "intro": "Seda peab õigesti mõistma, sest ilmne mudel — API võti, millele on lisatud õigused — on vale.",
-      "notIdentity": "<strong>Seotud volitus ei ole kunagi identiteet.</strong> See nimetab inimest ja iga tööriistakutse käib selle inimese nimel, samade teenusefunktsioonide vastu, mida HTTP marsruudid kutsuvad. Agent ei saa seetõttu ligi millelegi, millele inimene, kes ta laenas, ei pääseks ligi klõpsamise teel. Ulatused ainult kitsendavad seda ulatust; ühtegi ulatust, mis seda laiendaks, pole.",
+      "notIdentity": "Paarditud volitiriist tuvastab inimese, kes selle loa andis. Iga kutse kontrollib antud ulatusi ja inimese praegust juurdepääsu. Mõned tegevused nõuavad lisaks inimese heakskiitu.",
       "liveness": "Elusust loetakse igal üksikul kutsel uuesti, seda ei usaldata tokenist: tühistamine, aegumine, kasutaja tokeni versioon, tema organisatsiooni liikmelisus ja praegune roll. Degradeerimine, deaktiveerimine või „logi mind kõikjal välja“ jõuab agendi järgmise kutseni, mitte volitusandme aegumiseni.",
       "token": "Token on läbipaistmatu, eesliitega <code>nag1_</code>, ja seda hoitakse ainult SHA-256 räsina. Värskendatav ühendus kehtib, kuni see tühistatakse või on 90 päeva kasutamata; värskendamatu kehtib, kuni kinnitaja sisselogimine lõpeb. Seda keeldutakse konkreetse <code>403</code> koodiga igal marsruudil peale MCP lõpp-punkti — selle esitamine mujal ei ole osaline edu, mida uuesti proovida, ja see hoiab ära, et „laenasin agendile oma tahvlid“ ei tähenda „laenasin talle oma konto“."
     },
@@ -384,26 +384,31 @@
       "reachesHeader": "Ulatub",
       "rows": {
         "boardsRead": "Projektid, tahvlid ja piletid koos kommentaaride, failide, siltide, tüüpide ja kontrollnimekirjadega",
-        "boardsWrite": "Piletite loomine, muutmine ja liigutamine ning kõik, mis nende peal on. Saate ka Nessie pileti jäädavalt kustutada.",
-        "documentsRead": "Teadmiste ruumid, dokumendid ja spreadsheetid. Küsige projekti tabelite loendit või arvutustabeli lahtrivahemikku.",
-        "documentsWrite": "Nende koostamine ja muutmine ning avaldamise palumine",
-        "clientsRead": "Klientide postkast, kontaktid, kontaktiloendid, uudiskirjad ja kontaktivormid",
-        "clientsWrite": "Märkmed, vastuvõtmine, määramine ja vestluste sulgemine, kontaktiloendid ja uudiskirjade ettevalmistamine",
-        "clientsSend": "Kõik, mida klient saab: vastus, esimene e-kiri või tekstisõnum. Ei ole kunagi märgitud, kui inimene seda ei märgi",
+        "boardsWrite": "Loo, muuda ja liiguta pileteid. Kustuta Nessie piletid jäädavalt eemalda kontrollnimekirja üksused või terved kontrollnimekirjad.",
+        "documentsRead": "Loeb ligipääsetavad teadmisruumid, dokumendid, arvutitableid ja tabelid.",
+        "documentsWrite": "Loo meeskonna dokumendiruumid ning muuda dokumente ja arvutitableid. Muuda tabeleid ning kustuta read, veerud või tabelid. Halda jagamispoliitikat ja tühistada avalikud lingid, kui see on lubatud.",
+        "clientsRead": "Loe vestlusi, kontakte, uudiskirju, tarnearuandeid ja kanai seadeid, mida saad kasutada.",
+        "clientsWrite": "Halda vestlusi, kontakte, salvestatud vastuseid, kanaleid, kanai agente ja e-posti allkirju. Valmista impordte ja uudiskirju, kustuta mustandid ja tühista planeeritud saatmine.",
+        "clientsSend": "Saada sõnumeid ja vaadatud väljasaatmist. Saada, planeeri, testida või jätka uudiskirjade saatmist või loo uuestisaatmise mustand. Määra sihtgrupp enne saatmist või planeerimist.",
         "websiteTools": "Sinu meeskonna registreeritud veebilehe lehetööriistad, mida käitatakse hostitud brauseris, mida sa võid juhtida. Ei ole kunagi märgitud, kui inimene seda ei märgi",
         "agentsRead": "Agendid, keda näed, kuidas iga agent on seadistatud ja millised alamagendid talle tööd annavad",
-        "agentsWrite": "Agentide loomine ja nende muutmine, mida sa võid muuta: nende seaded, juhised, oskused, alamagendid, mälestused, meeskonnaruumid, käivitajad, tööriistad, pilvebrauser ja arvutid. Seda ei märgita kunagi, välja arvatud juhul, kui inimene märgib selle ise",
+        "agentsWrite": "Loo ja halda agente, sealhulgas oskusi, alagentesid, kanaleid, käivitajaid ja tööriistu. Tõsised failimuudatused kasutavad dokumendi kirjutamise ulatust ja nõuavad volitust muuta seda agenti. Avaldamine nõuab heakskiitu.",
         "calendarRead": "Sinu meeskonna kalender niivõrd, kui iga inimene seda näitab, ajad, mil inimesed on koos vabad, ning sinu enda tööajad ja puhkus",
-        "calendarWrite": "Sinu enda tööajad, puhkus ja see, mida sinu meeskond sinu kalendrist näeb, ning kohtumise planeerimine sinu kalendrisse, mis saadab külalistele kutse. Ei ole kunagi märgitud, kui inimene seda ei märgi"
+        "calendarWrite": "Muuda saadavust ja nähtavust, planeeri kohtumisi, kuhu kutsutakse külalisi, ning loo, muuda või kustuta kalendreid ja üritusi, mis on salvestatud Nessiesse.",
+        "codingSessionsRead": "Loe programmeerimisvestlusi ja lubatud faile ühendatud arvutites, lähtudes juurdepääsust vestluse kaupa.",
+        "codingSessionsExecute": "Käivita ja juhi programmeerimistööd, taotle säilitatud impordte ja tühistada impordiõigused, kui see on lubatud. Programmeerimistöö võib muuta faile või käskida käske. Ajaloo lugemiseks on vaja eraldi load.",
+        "financeRead": "Loe valitud meeskonna finantskandeid, aruandeid ja valuutateisenduse eelvaateid vastavalt sinu õigustele. Kliendi andmete lugemiseks on lisaks vaja luba „Loe kliente”.",
+        "financeWrite": "Koonda finantskanded ning salvesta aruandlusseaded, eksportimised ja arveparandused. Panga CSV-failide läbivaatamine ja salvestatud aruandeeksportide lugemine nõuab mõlemat finantsulatust. Inimene impordib siiski väljavõtted heaks kiidab finantstegevused.",
+        "mailRead": "Otsi ja loe elivaid kirju postkastides, mille lubad eraldi."
       },
       "missingScope": "Kutse ilma vajaliku ulatuseta tuleb tagasi tööriista tulemusena, mis nimetab küsitava ulatuse, mitte transpordivigana, nii et mudel saab teatada kasulikku asja, selle asemel et uuesti proovides seina vastu joosta.",
       "trackers": "Väliste jälgijate jaoks ei ole eraldi tööriistade perekonda. Tahvel on tahvel, olenemata sellest, kas tema ülesanded pärinevad Nessiest või on peegeldatud Linearist, Jirast, GitHubist või Trellost, nii et üks tööriistakomplekt katab mõlemad ja iga ülesanne ütleb, millest see pärineb. Erinev on kirjutamine: ainult lugemiseks mõeldud allikast peegeldatud tahvel keeldub kirjutamisest sõnadega, öeldes agendile, et teine süsteem omab piletit ja uuesti proovimine ei aita."
     },
     "publishing": {
       "heading": "Dokumendi avaldamine on kinnitus, mitte ulatus",
-      "rule": "Agendid koostavad mustandeid; inimene avaldab. Seda reeglit jõustatakse Nessie enda agentide puhul keeldumisega agendi tegijat puhtalt — kuid seotud volitus lahendub <em>inimesena</em>, seega ei saa see keeldumine seda tabada. Väravad peavad asuma mujal.",
-      "approval": "Seega <code>nessie_doc_publish</code> ei avalda. See avab <code>knowledge.page.publish</code> kinnituse — sama, mille avab Nessie agent — ja tagastab <code>{ status: \"awaiting_approval\", approvalId }</code>. Küsitlemine tagastab sama taotluse, mitte ei ava teist. Otsus tehakse samamoodi nagu iga teine avaldamise otsus Nessies: inimese poolt, selle dokumendi kohta, sel hetkel, kui see olemas on.",
-      "noScope": "<strong>Tahtlikult puudub avaldamise ulatus.</strong> Oli üks — linnuke paarimise ajal, mis ütleb, et see agent võib avaldada — ja see loobuti. See otsustas üks kord ja üheksakümneks päevaks küsimuse, mida toode mujal igal dokumendil küsib, ja otsustas selle enne, kui dokument olemas oli, nii et linnukest märkiv inimene ei saanud teada, mida ta avaldamisega nõustub. <code>nessie_doc_publish</code> vajab <code>documents_write</code>, sest küsimine ei ole tasuta — see loeb lehe ja paneb otsuse kellegi ette —, kuid see ulatus ei anna mingit õigust avaldamiseks.",
+      "rule": "Inimene kiidab dokumendi ja versiooni heaks enne selle avaldamist.",
+      "approval": "<code>nessie_doc_publish</code> avab heakskiidu taotluse ja tagastab <code>{ status: \"awaiting_approval\", approvalId }</code>. Korduv päring sama paranduse kohta tagastab olemasoleva heakskiidu.",
+      "noScope": "<code>nessie_doc_publish</code> nõuab heakskiidu taotlemiseks luba <code>documents_write</code>.",
       "identities": "Taotlusel on kaks identiteeti kirjas ja erinevus on kandev. <strong>Taotleja on volitus</strong>, mitte inimene, kelle nimel see tegutseb. <strong>Nõutav kinnitaja on see inimene</strong> ja ainult tema võib vastata. Kui taotlus nimetaks inimest taotlejaks, diskvalifitseeriks reegel, mis takistab kellelgi oma taotlust kinnitamast, ainsa inimese, kellel on õigus otsustada."
     },
     "revoking": {
@@ -412,13 +417,12 @@
       "audit": "Volitusega tehtud kirjutused omistatakse laenavale inimesele ja kannavad volituse ID-d auditi metaandmetes, nii et logi suudab eristada inimese enda muudatust sellest, mille tema agent tema eest tegi."
     },
     "gaps": {
-      "heading": "Mis ei ole veel saadaval",
-      "intro": "Ütlen selgelt, sest lõhe protokolli võimekuse ja konkreetse serveri võimekuse vahel on koht, kus dokumentatsioon tavaliselt valetab:",
+      "heading": "Load ja heakskiidud",
+      "intro": "Mõned toimingud on eraldi tingimustega.",
       "items": [
-        "Kasuta kanaleid ja nende seadeid Nessie enda kaudu.",
-        "Programm koostab uudiskirja ja inimene saadab selle: miski ei saada, ei aja ajastust ega kustuta kampaaniat, ja e-kiri ise kirjutatakse kujundajas.",
-        "Kontaktide sidumine ja ühendamine, CRM-i skeemi muudatused, impordid ja kanali seadistamine jäävad inimesele brauseris.",
-        "Ühendamise lüliti on organisatsioonitasemel seadistus. Meeskonna- ja isiklikke erandeid ei saa praegu seada ei meeskond ega inimene."
+        "Privaatsed käivitajad on nähtavad ainult oma omanikule ja tavaliselt töötavad tema nimel. Meeskonna ulatuses käivitajad töötavad tavaliselt agendi nimel. Sentry veebisilmukad ja töövoogude käivitajad omavad oma volitusi. MCP käivitajate muutmine nõuab ka organisatsiooni omaniku või administraatori juurdepääsu.",
+        "Uudiskirja aruanded on ainult lugemiseks. Uuesti saatmine loob paranduse. Enne kohaletoimetamist lahenda uus sihtrühm.",
+        "Kiida dokumentide avaldamine Nessies heaks. Rahandustoimingud, nagu rahaliste tehingute registreerimine, aruannete kinnitamine ning arvete või krediitde väljastamine ja saatmine, nõuavad endiselt inimest."
       ]
     }
   }

@@ -357,7 +357,7 @@
     "credential": {
       "heading": "Ce qu’est réellement un identifiant appairé",
       "intro": "C’est la partie à bien comprendre, car le modèle mental évident — une clé d’API à laquelle on attache des autorisations — est le mauvais.",
-      "notIdentity": "<strong>Un identifiant appairé n’est jamais une identité.</strong> Il désigne une personne, et chaque appel d’outil s’exécute au nom de cette personne, sur les mêmes fonctions de service que celles qu’appellent les routes HTTP. Un agent ne peut donc atteindre rien que la personne qui le lui a prêté ne puisse atteindre en cliquant. Les périmètres ne font que restreindre cette portée ; aucun périmètre ne l’élargit.",
+      "notIdentity": "Un identifiant appairé identifie la personne qui l’a autorisé. Chaque appel vérifie les portées accordées et les accès actuels de la personne. Certaines actions requièrent également l’approbation d’une personne.",
       "liveness": "La validité est relue à chaque appel, jamais reprise du jeton : révocation, expiration, version de jeton de l’utilisateur, son appartenance à l’organisation et son rôle actuel. Une rétrogradation, une désactivation ou une demande de « déconnecte-moi partout » prend effet au prochain appel de l’agent, et non à l’expiration de l’identifiant.",
       "token": "Le jeton est opaque, préfixé <code>nag1_</code>, et stocké uniquement sous forme d’empreinte SHA-256. Une connexion qui se renouvelle reste valable jusqu’à sa révocation ou jusqu’à 90 jours sans utilisation ; une connexion qui ne se renouvelle pas reste valable jusqu’à la fin de la session de connexion de l’approbateur. Il est refusé par un <code>403</code> spécifique sur toute route autre que le point d’entrée MCP — le présenter ailleurs n’est pas un succès partiel à réessayer, et c’est ce qui empêche que « j’ai prêté mes tableaux à un agent » signifie « je lui ai prêté mon compte »."
     },
@@ -384,26 +384,31 @@
       "reachesHeader": "Atteint",
       "rows": {
         "boardsRead": "Projets, tableaux et tickets, avec leurs commentaires, fichiers, libellés, types et listes de contrôle",
-        "boardsWrite": "Création, modification et déplacement de tickets, et tout ce qu’ils contiennent. Vous pouvez aussi supprimer définitivement un ticket Nessie.",
-        "documentsRead": "Espaces de connaissances, documents et spreadsheets. Demandez les tables d’un projet ou une plage de cellules d’un classeur.",
-        "documentsWrite": "Rédaction et modification de ceux-ci, et demande de publication d’un document",
-        "clientsRead": "La boîte de réception clients, les contacts, les listes de contacts, les newsletters et les formulaires de contact",
-        "clientsWrite": "Notes, prise en charge, attribution et clôture des conversations, listes de contacts et préparation des newsletters",
-        "clientsSend": "Tout ce que reçoit un client : une réponse, un premier e-mail ou un SMS. Jamais coché sauf si la personne le coche",
+        "boardsWrite": "Créer, modifier et déplacer des tickets. Supprimer définitivement des tickets Nessie et retirer des éléments de checklist ou des checklists entières.",
+        "documentsRead": "Lire les espaces de connaissances, documents, tableurs et tableaux accessibles.",
+        "documentsWrite": "Créer des espaces de documents d’équipe et modifier des documents et des tableurs. Modifier des tableaux et supprimer des lignes, des colonnes ou des tableaux. Gérer la politique de partage et révoquer les liens publics lorsque cela est autorisé.",
+        "clientsRead": "Lire les conversations, les contacts, les newsletters, les rapports de livraison et les paramètres de canal auxquels vous avez accès.",
+        "clientsWrite": "Gérer les conversations, les contacts, les réponses enregistrées, les canaux, leurs agents et les signatures d’e-mail. Importer des contacts, préparer des newsletters, supprimer les brouillons et annuler les envois programmés.",
+        "clientsSend": "Envoyer des messages et lancer des campagnes de prospection vérifiées. Envoyer, programmer, tester ou reprendre des newsletters et préparer un brouillon de réenvoi. Déterminer les destinataires avant l’envoi ou la programmation.",
         "websiteTools": "Les outils de page du site web enregistré de votre équipe, utilisés dans un navigateur hébergé que vous pouvez contrôler. Jamais coché sauf si la personne le coche",
         "agentsRead": "Les agents que vous voyez, leur configuration et les sous-agents auxquels chacun confie du travail",
-        "agentsWrite": "Créer des agents et modifier ceux que vous pouvez éditer : leurs paramètres, instructions, compétences, sous-agents, souvenirs, salons d’équipe, déclencheurs, outils, navigateur cloud et ordinateurs. Jamais coché sauf si la personne le coche",
+        "agentsWrite": "Créer et gérer des agents, leurs compétences, sous-agents, canaux, déclencheurs et outils. Modifier les fichiers de base d’un agent exige le droit d’écrire dans les documents et celui de modifier cet agent. Une personne approuve la publication.",
         "calendarRead": "Le calendrier de votre équipe, dans la mesure où chacun le montre, les moments où les personnes sont libres ensemble, ainsi que vos propres horaires de travail et absences",
-        "calendarWrite": "Vos propres horaires de travail, vos absences et ce que votre équipe voit de votre calendrier, et la planification d’une réunion dans votre calendrier, qui invite ses participants. Jamais coché, sauf si la personne le coche"
+        "calendarWrite": "Modifier la disponibilité et la visibilité, programmer des réunions qui invitent des invités, et créer, modifier ou supprimer des calendriers et des événements conservés dans Nessie.",
+        "codingSessionsRead": "Lire les conversations de codage et les fichiers autorisés sur les ordinateurs connectés, sous réserve de l'accès à chaque conversation.",
+        "codingSessionsExecute": "Lancer et contrôler le travail de codage, demander des imports conservés et révoquer les autorisations d'import lorsque cela est autorisé. Le travail de codage peut modifier des fichiers ou exécuter des commandes. La lecture de l'historique requiert sa propre autorisation.",
+        "financeRead": "Lire les enregistrements financiers, les rapports et les aperçus de conversion de devises de l’équipe sélectionnée dans le cadre de vos autorisations. Les coordonnées clients requièrent également la portée Lire les clients.",
+        "financeWrite": "Préparer des enregistrements financiers et enregistrer les paramètres de reporting, les exports et les brouillons de factures. La révision des relevés bancaires CSV et la lecture des exports de rapports enregistrés requièrent les deux portées Finance. Une personne continue d’importer les relevés et d’approuver les actions financières.",
+        "mailRead": "Rechercher et lire le mail en direct dans les boîtes aux lettres que vous approuvez séparément."
       },
       "missingScope": "Un appel sans le périmètre dont il a besoin revient sous forme de résultat d’outil nommant le périmètre à demander, et non sous forme d’erreur de transport, afin que le modèle puisse signaler quelque chose d’utile au lieu de réessayer contre un mur.",
       "trackers": "Il n’existe pas de famille d’outils distincte pour les outils de suivi externes. Un tableau est un tableau, que ses tâches proviennent de Nessie ou soient reflétées depuis Linear, Jira, GitHub ou Trello ; un seul ensemble d’outils couvre donc les deux, et chaque tâche indique son origine. La différence porte sur l’écriture : un tableau reflété depuis une source en lecture seule refuse une écriture en toutes lettres, en indiquant à l’agent que l’autre système possède le ticket et qu’une nouvelle tentative ne servira à rien."
     },
     "publishing": {
       "heading": "Publier un document est une approbation, jamais un périmètre",
-      "rule": "Les agents rédigent ; une personne publie. Cette règle est imposée aux agents de Nessie eux-mêmes par le refus pur et simple d’un acteur agent — mais un identifiant appairé se résout en tant que <em>personne</em>, de sorte que ce refus ne peut pas le détecter. La barrière doit se trouver ailleurs.",
-      "approval": "Ainsi, <code>nessie_doc_publish</code> ne publie pas. Il ouvre une approbation <code>knowledge.page.publish</code> — la même qu’ouvre un agent de Nessie — et renvoie <code>{ status: \"awaiting_approval\", approvalId }</code>. Une interrogation renvoie la même demande au lieu d’en ouvrir une seconde. La décision se prend comme toutes les autres décisions de publication dans Nessie : par une personne, à propos de ce document, au moment où il existe.",
-      "noScope": "<strong>Il n’existe délibérément aucun périmètre de publication.</strong> Il en existait un — une case cochée au moment de l’appairage, indiquant que cet agent pouvait publier — et il a été retiré. Il décidait une fois, pour quatre-vingt-dix jours, une question que le produit pose ailleurs document par document, et il la décidait avant que le document n’existe, de sorte que la personne qui cochait ne pouvait pas savoir ce qu’elle acceptait de publier. <code>nessie_doc_publish</code> exige <code>documents_write</code>, car demander n’est pas gratuit — il lit la page et soumet une décision à quelqu’un —, mais ce périmètre n’accorde rien quant à la publication.",
+      "rule": "Une personne approuve le document et la version avant qu’ils ne soient publiés.",
+      "approval": "<code>nessie_doc_publish</code> ouvre une approbation et renvoie <code>{ status: \"awaiting_approval\", approvalId }</code>. Une demande répétée pour le même brouillon renvoie l’approbation existante.",
+      "noScope": "<code>nessie_doc_publish</code> requiert <code>documents_write</code> pour demander une approbation.",
       "identities": "Deux identités sont enregistrées avec la demande, et la distinction est déterminante. Le <strong>demandeur est l’identifiant</strong>, jamais la personne au nom de laquelle il agit. Le <strong>valideur requis est cette personne</strong>, et seule elle peut répondre. Si la demande désignait la personne comme demandeur, la règle qui empêche quiconque d’approuver sa propre demande disqualifierait l’unique personne habilitée à décider."
     },
     "revoking": {
@@ -412,13 +417,12 @@
       "audit": "Les écritures effectuées via un identifiant sont attribuées à la personne qui le prête et portent l’identifiant de l’identifiant dans les métadonnées d’audit, de sorte que le journal puisse distinguer la modification propre d’une personne de celle que son agent a faite pour elle."
     },
     "gaps": {
-      "heading": "Ce qui n’est pas encore disponible",
-      "intro": "Soyons explicites, car l’écart entre les capacités d’un protocole et celles d’un serveur donné est l’endroit où la documentation pèche habituellement :",
+      "heading": "Autorisations et approbations",
+      "intro": "Certaines actions ont des exigences distinctes.",
       "items": [
-        "Utilisez Nessie lui-même pour gérer les canaux et leurs réglages.",
-        "Un programme prépare une newsletter et une personne l’envoie : rien n’envoie, ne planifie ni ne supprime une campagne, et l’e-mail lui-même est rédigé dans l’éditeur.",
-        "La liaison et la fusion de contacts, les modifications du schéma CRM, les imports et la configuration des canaux restent du ressort d’une personne dans le navigateur.",
-        "L’interrupteur de connexion est un réglage au niveau de l’organisation. Les exceptions au niveau de l’équipe et les exceptions personnelles ne peuvent pas être définies aujourd’hui par une équipe ni par une personne."
+        "Les déclencheurs privés ne sont visibles que par leur propriétaire et s’exécutent habituellement en son nom. Les déclencheurs d’équipe s’exécutent habituellement au nom de l’agent. Les webhooks Sentry et les déclencheurs de workflow ont leur propre autorité. Les modifications de déclencheurs MCP requièrent également un accès de propriétaire ou d’administrateur à l’organisation.",
+        "Les rapports de newsletter sont en lecture seule. Un réenvoi crée un brouillon. Déterminer les nouveaux destinataires avant l’envoi.",
+        "Approuver la publication de documents dans Nessie. Les actions financières telles que l'enregistrement des montants, la validation des relevés et l'émission ou l'envoi de factures requièrent toujours une personne."
       ]
     }
   }
