@@ -15,6 +15,7 @@ import type { BuiltinToolDefinition } from './builtin-tools-types.js'
  * would simply be absent in any organization whose seed never ran.
  */
 
+export const GMAIL_ACCOUNTS_LIST_TOOL_ID = 'gmail_accounts_list'
 export const GMAIL_SEARCH_TOOL_ID = 'gmail_search'
 export const GMAIL_THREAD_READ_TOOL_ID = 'gmail_thread_read'
 export const GMAIL_MESSAGE_READ_TOOL_ID = 'gmail_message_read'
@@ -40,7 +41,48 @@ const addressArray = (description: string) => ({
   description,
 })
 
+const forwardedAttachmentsSchema = {
+  type: 'array' as const,
+  maxItems: 10,
+  description: 'Existing attachments forwarded from entitled mail messages (up to 10 combined with other files).',
+  items: {
+    type: 'object' as const,
+    properties: {
+      source: { enum: ['gmail', 'mailbox', 'microsoft'], type: 'string' },
+      accountId: { description: 'Authorized account UUID holding the source message.', type: 'string' },
+      threadId: { description: 'Provider thread reference (or IMAP folder UID string).', type: 'string' },
+      messageId: { description: 'Source message id (or IMAP UID string).', type: 'string' },
+      attachmentIndex: { description: '0-based attachment index from reading the source message.', type: 'number' },
+      folder: { description: 'Optional IMAP folder for connected mailboxes.', type: 'string' },
+    },
+    required: ['source', 'accountId', 'threadId', 'messageId', 'attachmentIndex'],
+  },
+}
+
+const documentIdsSchema = {
+  type: 'array' as const,
+  maxItems: 10,
+  items: { type: 'string' as const },
+  description: 'Accessible Nessie Documents page IDs to attach (25 MiB combined limit).',
+}
+
 export const GOOGLE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
+  {
+    id: GMAIL_ACCOUNTS_LIST_TOOL_ID,
+    googleCapability: 'gmail.read',
+    category: 'email-calendar',
+    summary: 'List Gmail accounts granted to this agent.',
+    label: 'List Gmail Accounts',
+    requiresExplicitGrant: true,
+    safe: true,
+    description:
+      'List Gmail accounts connected for the requesting person and granted to this agent in the selected team, '
+      + 'returning id, address, label, scope, status, and compose/send availability.',
+    parameters: {
+      type: 'object',
+      properties: {},
+    },
+  },
   {
     id: GMAIL_SEARCH_TOOL_ID,
     googleCapability: 'gmail.read',
@@ -122,13 +164,17 @@ export const GOOGLE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     parameters: {
       type: 'object',
       properties: {
-        attachmentIds: { description: 'Stored file IDs to attach (up to 10, 25 MiB total). Existing Gmail draft files are kept.',
+        accountId: { type: 'string', description: 'Optional authorized Gmail account id when more than one is connected.' },
+        attachmentIds: { description: 'Stored file IDs to attach (up to 10 combined, 25 MiB total). Existing Gmail draft files are kept.',
           items: { type: 'string' }, maxItems: 10, type: 'array' },
+        documentIds: documentIdsSchema,
+        forwardedAttachments: forwardedAttachmentsSchema,
         to: addressArray('Recipient email addresses.'),
         cc: addressArray('CC addresses.'),
         bcc: addressArray('BCC addresses.'),
         subject: { type: 'string', description: 'Subject line.' },
-        body: { type: 'string', description: 'Plain-text body of the email.' },
+        body: { type: 'string', description: 'Body of the email (plain text or Markdown when format is rich).' },
+        format: { type: 'string', enum: ['plain', 'rich'], description: 'rich (Markdown formatted as HTML) or plain.' },
         replyToThreadId: {
           type: 'string',
           description: 'Gmail thread id from gmail_search, gmail_message_read, or gmail_thread_read.',
@@ -157,14 +203,18 @@ export const GOOGLE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     parameters: {
       type: 'object',
       properties: {
-        attachmentIds: { description: 'Stored file IDs to attach (up to 10, 25 MiB total). Existing Gmail draft files are kept.',
+        accountId: { type: 'string', description: 'Optional authorized Gmail account id.' },
+        attachmentIds: { description: 'Stored file IDs to attach (up to 10 combined, 25 MiB total). Existing Gmail draft files are kept.',
           items: { type: 'string' }, maxItems: 10, type: 'array' },
+        documentIds: documentIdsSchema,
+        forwardedAttachments: forwardedAttachmentsSchema,
         draftId: { type: 'string', description: 'The draft id from gmail_draft_create.' },
         to: addressArray('Recipient email addresses.'),
         cc: addressArray('CC addresses.'),
         bcc: addressArray('BCC addresses.'),
         subject: { type: 'string', description: 'Subject line.' },
-        body: { type: 'string', description: 'Plain-text body of the email.' },
+        body: { type: 'string', description: 'Replacement body (plain text or Markdown when format is rich).' },
+        format: { type: 'string', enum: ['plain', 'rich'], description: 'rich (Markdown formatted as HTML) or plain.' },
       },
       required: ['draftId', 'to', 'subject', 'body'],
     },
@@ -452,16 +502,27 @@ export const GOOGLE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     // `safe`, because it stores a file, as browser_download does.
     safe: false,
     description:
-      'Save an attachment from a message as a file the requesting person owns, '
-      + 'named and typed as the message has it, and return its attachment id. '
-      + 'Read it with attachment_read (a PDF reads as text, page by page), or '
-      + 'send it with send_message attachmentIds. A file over 25 MiB is not '
-      + 'saved. Use the attachmentId from gmail_message_read.',
+      'Save an attachment from a message as a file the requesting person owns (up to 25 MiB) and return its attachment id, '
+      + 'or optionally save straight into a permitted Nessie Documents space/folder (`saveToDocs`). '
+      + 'Copying personal mail into a shared space requires explicit confirmation (`confirmSharedSpace: true`). '
+      + 'Use the attachmentId from gmail_message_read.',
     parameters: {
       type: 'object',
       properties: {
+        accountId: { type: 'string', description: 'Optional authorized Gmail account id.' },
         messageId: { type: 'string', description: 'The message holding the attachment.' },
         attachmentId: { type: 'string', description: 'From gmail_message_read.' },
+        saveToDocs: {
+          type: 'object',
+          description: 'Optional Nessie Documents destination. Personal mail into a shared space requires confirmSharedSpace: true.',
+          properties: {
+            spaceId: { type: 'string', description: 'Writable Documents space UUID in the selected team.' },
+            parentPageId: { type: 'string', description: 'Optional parent page UUID inside that space.' },
+            title: { type: 'string', description: 'Optional document title; defaults to the attachment filename.' },
+            confirmSharedSpace: { type: 'boolean', description: 'Set true only after confirming shared-space disclosure with the user.' },
+          },
+          required: ['spaceId'],
+        },
       },
       required: ['messageId', 'attachmentId'],
     },

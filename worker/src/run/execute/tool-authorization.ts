@@ -52,6 +52,7 @@ import {
   approvalInputFor,
   resolveFrozenGmailSendApproval,
 } from './gmail-send-approval.js'
+import { resolveFrozenM365SendApproval } from './m365-send-approval.js'
 import type { RunContext } from './types.js'
 import { resolveFrozenTicketPublicationApproval, suspendTicketPublication } from './ticket-publication-approval.js'
 export type { ToolActorContext, ToolAuthorizationDecision, ToolAuthorizationContext,
@@ -156,7 +157,7 @@ export const authorizeToolExecution = async (
   }
 
   const fileTool = auth.mcpEntries?.find((entry) => entry.exposedName === toolName)
-  if (['email_send', 'mailbox_send', 'gmail_draft_create', 'gmail_draft_update', 'clients_reply'].includes(toolName)) {
+  if (['email_send', 'mailbox_send', 'mailbox_compose', 'gmail_draft_create', 'gmail_draft_update', 'm365_compose', 'm365_send', 'clients_reply'].includes(toolName)) {
     for (const id of EmailAttachmentIdsSchema.parse(args.attachmentIds ?? [])) {
       const file = await admitRunAttachmentRead(prisma, {
         organizationId: context.channel.organizationId, channelId: context.channel.id,
@@ -308,13 +309,17 @@ export const authorizeToolExecution = async (
   const resumedGmail = toolName === 'gmail_draft_send'
     ? await resolveFrozenGmailSendApproval(prisma, context, toolActorContext, args)
     : null
+  const resumedM365 = toolName === 'm365_send'
+    ? await resolveFrozenM365SendApproval(prisma, context, toolActorContext, args)
+    : null
   const privatePublication = toolName === 'ticket_comment_add' && context.agent.visibility === 'private'
     && baseActorContext.actionContext.purpose === 'ticket.work'
   const resumedPublication = privatePublication
     ? await resolveFrozenTicketPublicationApproval(prisma, context, toolActorContext, args) : null
-  const executionArgs = resumedPublication?.executionArgs ?? resumedGmail?.executionArgs ??
-    hostedEmailSend?.args ?? args
+  const executionArgs = resumedPublication?.executionArgs ?? resumedGmail?.executionArgs
+    ?? resumedM365?.executionArgs ?? hostedEmailSend?.args ?? args
   if (resumedGmail) args = resumedGmail.authorizationArgs
+  if (resumedM365) args = resumedM365.authorizationArgs
   if (resumedPublication) args = resumedPublication.authorizationArgs
 
   let rawPolicyDecision = emailPolicy ?? await evaluateToolInvokePolicy(
