@@ -381,6 +381,7 @@ export { lockNativePage } from './native-page-lock.js'
 
 export * from './project-body-disclosure.js'
 export { releasedPublishedPage, releasedProjectBodyProjection } from './project-body-projection.js'
+export { wireframeRouteIndex } from './wireframe-route-index.js'
 
 // Folder sync: the Documents change journal and archive operations.
 export * from './change-journal.js'

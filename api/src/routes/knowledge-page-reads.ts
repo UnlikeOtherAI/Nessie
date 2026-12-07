@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { KnowledgePageSummarySchema } from '@nessie/schemas';
-import { buildNativeSourceRef, htmlToPlainText } from '@nessie/knowledge';
+import { buildNativeSourceRef, htmlToPlainText, wireframeRouteIndex } from '@nessie/knowledge';
 import { attributionFromActorContext } from '@nessie/runtime';
 import { KnowledgeListQuerySchema, SearchKnowledgePagesBodySchema } from '../contracts/knowledge-base.js';
 import { createApiResponse, parseInput, parseOutput, sendApiError } from '../lib/api.js';
@@ -142,7 +142,7 @@ export const registerKnowledgePageReadRoutes = (
     )
   })
 
-  app.get('/api/knowledge-base/pages/:pageId', async (request, reply) => {
+  const readPage = (routeIndex: boolean) => async (request: FastifyRequest, reply: FastifyReply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     const decision = await requireKnowledgePolicy(deps, actorContext, reply, 'knowledge_page', 'read')
@@ -155,8 +155,19 @@ export const registerKnowledgePageReadRoutes = (
     if (!space) return reply
     const projected = await readablePage(viewer, page)
     if (!projected) return sendApiError(reply, 403, 'POLICY_DENIED', 'Knowledge page content is not readable')
-    return createApiResponse(attachPageEnvelope(await projectPageParent(projected, space, viewer), decision))
-  })
+    const visible = await projectPageParent(projected, space, viewer)
+    if (routeIndex) {
+      if (visible.kind !== 'package') return sendApiError(reply, 404, 'PACKAGE_NOT_FOUND', 'Package not found')
+      return reply.header('Cache-Control', 'private, no-store').send(createApiResponse({
+        spaceId: visible.spaceId,
+        parentPageId: visible.parentPageId,
+        routes: wireframeRouteIndex(visible.latestVersion?.body),
+      }))
+    }
+    return createApiResponse(attachPageEnvelope(visible, decision))
+  }
+  app.get('/api/knowledge-base/pages/:pageId', readPage(false))
+  app.get('/api/knowledge-base/pages/:pageId/package/routes', readPage(true))
 
   app.get('/api/knowledge-base/pages/:pageId/versions', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)

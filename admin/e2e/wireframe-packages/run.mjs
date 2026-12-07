@@ -7,7 +7,8 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { feed, dropLanes, people, frame } from '../collab-presence/fixture.mjs'
 import { verifyWireframeMenuScopes } from './file-menu-scopes.mjs'
-import { createWireframeFixture, installWireframeFixture, publishPackage, documentId, spaceId, siblingId } from './fixture.mjs'
+import { createWireframeFixture, installWireframeFixture, publishPackage,
+  documentId, spaceId, siblingId, deniedSiblingId } from './fixture.mjs'
 
 const output = process.env.WIREFRAME_EVIDENCE_DIR
 if (!output) throw new Error('Set WIREFRAME_EVIDENCE_DIR outside the checkout')
@@ -152,7 +153,9 @@ try {
       state.page.latestVersion.body = JSON.stringify(state.content); state.page.revision++
       state.pages.push(page)
       await publishPackage(state)
-      for (const listing of state.listings) listing.push(state.sibling)
+      for (const listing of state.listings) {
+        listing.push(state.sibling, { ...state.sibling, id: deniedSiblingId, title: 'Unavailable sibling' })
+      }
       await page.reload()
       await selectFile('content/pages/home.yaml')
       const aboutCell = preview(page).getByRole('link', { name: 'About from table', exact: true })
@@ -168,11 +171,17 @@ try {
         assert.equal(await preview(page).getByRole('link', { name: text, exact: true }).count(), 0)
       }
       const beforeSibling = page.url()
-      await preview(page).getByRole('link', { name: 'Sklad from table', exact: true }).click()
+      const siblingCell = preview(page).getByRole('link', { name: 'Sklad from table', exact: true })
+      await siblingCell.waitFor()
+      assert.ok(state.siblingRouteReads > 0)
+      assert.equal(state.siblingBodyReads, 0)
+      await siblingCell.click()
       await page.waitForURL(url => url.pathname.endsWith(`/${siblingId}`)
         && url.searchParams.get('wfFile') === 'content/pages/sklad.yaml')
       await preview(page).getByRole('heading', { name: 'Sklad module', exact: true }).waitFor()
-      await page.goto(beforeSibling)
+      assert.ok(state.siblingBodyReads > 0)
+      await page.goBack()
+      await page.waitForURL(beforeSibling)
       await preview(page).getByRole('heading', { name: 'Home', exact: true }).waitFor()
       const stockLink = preview(page).getByRole('link', { name: 'Open Sklad module', exact: true })
       await stockLink.waitFor()
@@ -181,6 +190,13 @@ try {
       await preview(page).getByRole('heading', { name: 'Sklad module', exact: true }).waitFor()
       await page.goto(beforeSibling)
       await preview(page).getByRole('heading', { name: 'Home', exact: true }).waitFor()
+      await stockLink.waitFor()
+      const originalParent = state.sibling.parentPageId
+      state.sibling.parentPageId = deniedSiblingId
+      await stockLink.click()
+      await stockLink.waitFor({ state: 'detached' })
+      assert.equal(page.url(), beforeSibling)
+      state.sibling.parentPageId = originalParent
       state.pages.pop()
       await selectFile('content/pages/about.yaml')
       await preview(page).getByRole('heading', { name: 'About', exact: true }).waitFor()

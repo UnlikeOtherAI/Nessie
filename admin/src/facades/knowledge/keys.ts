@@ -15,11 +15,6 @@ export const sharedDocumentKeys = {
   content: (token: string, viewer: string) => ['shared-document', token, 'content', viewer] as const,
 }
 
-export const wireframeSiblingKeys = {
-  all: ['wireframe-siblings'] as const,
-  of: (pageId: string, siblingIds: readonly string[]) => ['wireframe-siblings', pageId, siblingIds] as const,
-}
-
 export const knowledgeKeys = {
   rootNavigation: ['knowledge-root', 'navigation'] as const,
   spaceNavigation: (id?: string) => ['knowledge-spaces', id ?? 'none', 'navigation'] as const,
@@ -56,6 +51,7 @@ export const knowledgeKeys = {
   latest: (projectId?: string) =>
     ['knowledge-latest', projectId ?? 'organization'] as const,
   page: (pageId?: string) => ['knowledge-page', pageId ?? 'none'] as const,
+  packageRoutes: (pageId: string) => ['knowledge-page', pageId, 'package-routes'] as const,
   documentContents: (pageId: string, generation: string, versionId: string | undefined,
     section: number, query: string, searchPage: number) =>
     ['knowledge-page', pageId, 'document-contents', generation, versionId ?? 'none', section, query, searchPage] as const,

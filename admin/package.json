@@ -443,7 +443,7 @@
     "test:e2e:docs-folder-welcome": "node e2e/docs-folder-welcome/run.mjs",
     "test:e2e:document-reader": "node e2e/document-reader/run.mjs",
     "test:e2e:wireframe-packages": "node e2e/wireframe-packages/run.mjs",
-    "test:wireframe-packages": "node scripts/run-tests.mjs unit test/composer-send-attempt.test.ts test/finder-menu.test.ts test/knowledge-finder-tree-icons.test.ts test/documents-tree-model.test.ts test/documents-tree-projects.test.ts test/wireframe-pages.test.ts test/knowledge-finder-tree.test.ts test/chat-sidebar-navigation.test.ts",
+    "test:wireframe-packages": "node scripts/run-tests.mjs unit test/composer-send-attempt.test.ts test/finder-menu.test.ts test/knowledge-finder-tree-icons.test.ts test/documents-tree-model.test.ts test/documents-tree-projects.test.ts test/wireframe-pages.test.ts test/wireframe-sibling-route.test.ts test/knowledge-finder-tree.test.ts test/chat-sidebar-navigation.test.ts",
     "test:e2e:agent-core-restore": "node --import tsx e2e/agent-core-restore/run.mjs",
     "test:e2e:agent-document-names": "node --import tsx e2e/agent-document-names/run.mjs",
     "test:e2e:archive-documents": "node e2e/archive-documents/run.mjs",
