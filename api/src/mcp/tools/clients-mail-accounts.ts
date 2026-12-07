@@ -15,7 +15,7 @@ import { mailboxActingMember } from '../../routes/mailbox-connections.js'
 import { accountViewer } from '../../services/accounts/account-viewer.js'
 import { CommsChannelError } from '../../services/comms/channel-error.js'
 import { editMailboxConnection } from '../../services/mailbox-connection-edit.js'
-import { inheritsPersonalAccess, listGrantedMailboxes } from '../../services/mcp-agent/mailbox-grants.js'
+import { listGrantedMailboxes } from '../../services/mcp-agent/mailbox-grants.js'
 import { mailActorOf } from '../../services/mcp-agent/mailbox-selection.js'
 import { CLIENTS_UNAVAILABLE, clientsCall, type McpChannelManagement } from '../clients-runtime.js'
 import { requireScope } from '../scopes.js'
@@ -58,7 +58,7 @@ const notFound = () => new CommsChannelError(404, 'ACCOUNT_NOT_FOUND',
 
 /** The private sources this program was given: `mailbox:<id>` and `gmail:<id>`. */
 export const selectedPrivateSources = async (context: McpToolContext): Promise<Set<string>> =>
-  new Set(context.scopes.includes('mail_read') ? (await listGrantedMailboxes(context.prisma, context.actorContext))
+  new Set(context.scopes.includes('mail_read') ? (await listGrantedMailboxes(context.prisma, context.actorContext, context.inheritMailboxAccess))
     .filter((mailbox) => mailbox.scope === 'personal').map((mailbox) => `${mailbox.source}:${mailbox.accountId}`) : [])
 
 /** Refuse a private IMAP/SMTP mailbox the program was not given; a team's mailbox is not this question. */
@@ -74,7 +74,7 @@ const requireSelectedMailbox = async (context: McpToolContext, connectionId: str
 export const inheritedMicrosoftAccounts = async (context: McpToolContext, id?: string): Promise<string[]> => {
   const actor = context.actorContext
   const member = mailActorOf(actor)
-  if (!inheritsPersonalAccess(actor) || !member || !await isLiveCommsTeamMember(context.prisma, member)) return []
+  if (!context.inheritMailboxAccess || !member || !await isLiveCommsTeamMember(context.prisma, member)) return []
   const connections = await context.prisma.commsConnection.findMany({
     where: { ...(id ? { id } : {}), organizationId: member.organizationId, teamId: member.teamId,
       ownerUserId: member.userId, provider: 'microsoft', status: 'active', transferredAt: null },

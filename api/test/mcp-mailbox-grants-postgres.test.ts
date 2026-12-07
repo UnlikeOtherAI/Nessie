@@ -367,8 +367,7 @@ dbTest('account inheritance follows current mail rights, membership and credenti
   const f = await fixture(t)
   const issued = await pairDevice(f, { approved: ['clients_read'], requested: ['clients_read'] })
   const restricted = f.actorIn(f.owner.id, f.team.id, f.project.id, issued.credential.id)
-  const inherited = { ...restricted, actionContext: { ...restricted.actionContext, inheritPersonalAccess: true } }
-  const ids = async () => new Set((await listGrantedMailboxes(f.prisma, inherited)).map(row => row.accountId))
+  const ids = async () => new Set((await listGrantedMailboxes(f.prisma, restricted, true)).map(row => row.accountId))
   assert.deepEqual(await listGrantedMailboxes(f.prisma, restricted), [])
   assert.deepEqual(await ids(), new Set([f.personal.id, f.shared.id, f.gmail.id]))
   await f.prisma.commsConnection.update({ where: { id: f.gmail.id }, data: { disabledCapabilities: ['gmail.read'] } })
