@@ -31,6 +31,7 @@ const NATIVE_ACTIONS = {
   finance_settlement: ['view', 'create', 'link', 'revoke'],
   finance_forecast: ['view', 'create'],
   finance_cash: FINANCE_CASH_POLICY_ACTIONS,
+  finance_payroll_setup: ['view', 'admin'],
   finance_payroll_people: PAYROLL_PEOPLE_ACTIONS, finance_payroll_run: PAYROLL_RUN_ACTIONS,
 } as const satisfies {
   // Draft policy discovery uses the ordinary chain, including its edit and revoke decisions.
@@ -49,7 +50,7 @@ const selectedTeamRules = (rows: PolicyRuleRow[], teamId: string | null | undefi
   rows.filter(row => row.scope === 'team' && row.scopeId === teamId)
 
 const teamOnly = (resource: PolicyResourceType) =>
-  resource === recovery || resource === 'finance_payroll_people' || resource === 'finance_payroll_run'
+  resource === recovery || resource === 'finance_payroll_setup' || resource === 'finance_payroll_people' || resource === 'finance_payroll_run'
 export const checkFinanceCashRecoveryPolicy = (db: Pick<PrismaClient, '$queryRaw'>, actor: AuthorizedActionContext,
   action: PolicyAction = 'view') => checkTeamFinancePolicy(db, actor, recovery, action)
 
