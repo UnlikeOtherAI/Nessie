@@ -14,8 +14,12 @@ including Mail and Calendar. On those builds, the hosted admin uses the
 surface registry to request the handoff as the person enters Clients and returns
 the WebView to the regular shell when they leave. The installed app accepts that
 request from its configured admin origin, for the current document and API
-audience. Other sections, Android, Nessie Family and large-phone landscape use
-the presenters described in [the native shell contract](native-shell.md).
+audience. On an iPhone that supports the large-phone landscape layout, Clients
+pins its native menu beside the detail. Rotation keeps the route and the detail
+controller and moves the menu between the phone stack and the leading column.
+This handoff is scoped to Clients in landscape, including in the direct chat
+preview build. Other landscape sections, Android and Nessie Family use the
+presenters described in [the native shell contract](native-shell.md).
 
 ## What changed
 

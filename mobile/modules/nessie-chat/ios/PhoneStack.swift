@@ -10,6 +10,7 @@ struct StackMessage: Decodable {
   let section, selected, current, creationLabel: String?
   let id, revision, depth: Int?
   let swipeBack, open, reselect, own: Bool?
+  let clientsSplit: Bool?
   let items: [StackSection]?
   let creation: [StackCreation]?
   let model: MenuColumn?
@@ -68,6 +69,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   let overlay = WebContainerView()
   /// The iPad's sections and list column; nil on an iPhone, where the stack is the whole screen.
   var pad: PadColumns?
+  var phoneClientsColumn: UINavigationController?
   /// What the surface holds: the stack itself, or the two columns it is one of.
   var container: UIViewController { pad?.split ?? navigation }
   var paletteObservation: AnyCancellable?
@@ -165,6 +167,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     parent.addChild(container)
     container.didMove(toParent: parent)
     pad?.attached(to: parent)
+    attachPhoneClientsColumn()
     receiveWaitingMessages()
     adoptWeb()
     // React creates the WebView in its own time, and again after a reload of the shell:
@@ -183,6 +186,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     adoption?.invalidate()
     adoption = nil
     keeper.release()
+    detachPhoneClientsColumn()
     container.willMove(toParent: nil)
     container.removeFromParent()
   }
@@ -192,8 +196,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
       pad.layout(bounds)
       if let surface { pad.layoutSplitter(in: surface) }
     } else {
-      if navigation.view.frame != bounds { navigation.view.frame = bounds }
-      if keeper.parking.frame != bounds { keeper.parking.frame = bounds }
+      layoutPhoneColumns(bounds)
     }
     layoutOverlay()
     adoptWeb()
@@ -223,7 +226,9 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     appearance.backgroundColor = rail
     appearance.shadowColor = .clear
     appearance.titleTextAttributes = [.foregroundColor: ink]
-    for bar in [navigation.navigationBar, pad?.list.navigationBar, pad?.supplementary.navigationBar].compactMap({ $0 }) {
+    let bars = [navigation.navigationBar, phoneClientsColumn?.navigationBar,
+      pad?.list.navigationBar, pad?.supplementary.navigationBar]
+    for bar in bars.compactMap({ $0 }) {
       bar.standardAppearance = appearance
       bar.scrollEdgeAppearance = appearance
       bar.compactAppearance = appearance
@@ -285,6 +290,10 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
         pad.show(menu)
         return
       }
+      if message.own == true {
+        showPhoneClientsMenu(menu)
+        return
+      }
       menus[key] = menu
       if let bounds = message.bounds {
         regions[owner] = StackRegion(
@@ -307,6 +316,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
       showRegions()
     case "regionGone":
       guard let owner = message.owner else { return }
+      retirePhoneClientsMenu(owner: owner)
       menus = menus.filter { $0.value.owner != owner }
       regions[owner] = nil
       showRegions()
@@ -319,7 +329,10 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
         waiter.perform()
         waiter.cancel()
       }
-      if key == Self.shellLayer { pad?.setShell(bar: message.bar) }
+      if key == Self.shellLayer {
+        pad?.setShell(bar: message.bar)
+        refreshPhoneClientsBar()
+      }
       refreshBars()
     case "change":
       guard let id = message.id, let direction = message.direction, let to = message.to else { return }
@@ -346,6 +359,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   /// Signed out, loading or between documents: the page alone, with no bar.
   func idle() {
     route = nil
+    setPhoneClientsSplit(false)
     homeOwner = nil
     admissions = [:]
     menus = [:]
@@ -372,7 +386,8 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
 
   func trimBars(keeping key: String) {
     let shown = Set(screens.compactMap { ($0 as? WebScreenController)?.layerKey ?? ($0 as? MenuScreenController)?.layerKey })
-    for candidate in bars.keys where candidate != key && candidate != layer && !shown.contains(candidate) {
+    for candidate in bars.keys where candidate != key && candidate != layer
+      && candidate != Self.shellLayer && !shown.contains(candidate) {
       bars.removeValue(forKey: candidate)
       if bars.count <= 16 { break }
     }
@@ -381,7 +396,9 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   func destination(_ message: StackMessage) {
     guard let kind = message.kind, let key = message.key, let address = message.address,
       let generation = message.generation else { return }
+    if message.clientsSplit == true, let previous = route, previous.generation != generation { idle() }
     if route?.key != key {
+      phoneClientsMenu?.menuOwner = nil
       // Which of its layers the page stands on follows in its own message.
       if kind != "chat" { layer = nil }
       if pendingBackKey != key { pendingBackKey = nil }
@@ -389,6 +406,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     route = Route(
       kind: kind, key: key, address: address, generation: generation, parent: message.parent,
       depth: max(0, message.depth ?? 0))
+    setPhoneClientsSplit(message.clientsSplit == true && pad == nil)
     if navigation.isNavigationBarHidden { navigation.setNavigationBarHidden(false, animated: false) }
     pad?.routed()
     reconcile()
@@ -406,7 +424,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
         pad.setSupplementary(nil)
       }
     }
-    if pad != nil, route.kind != "menu" {
+    if (pad != nil || phoneClientsColumn != nil), route.kind != "menu" {
       reconcileDetail(route)
       return
     }

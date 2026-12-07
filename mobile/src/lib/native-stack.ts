@@ -19,7 +19,7 @@ import type { TabDef } from './tabs'
 export type NativeStackMessage =
   | { t: 'reset' }
   | { t: 'destination'; kind: 'menu' | 'chat' | 'web'; key: string; address: string
-      parent: string | null; depth: number; generation: string }
+      parent: string | null; depth: number; generation: string; clientsSplit?: boolean }
   | { t: 'list'; section: string | null }
   | { t: 'sections'; selected: string | null; current: string | null; items: NativeStackSection[]
       creation: NativeStackCreation[]; creationLabel: string }

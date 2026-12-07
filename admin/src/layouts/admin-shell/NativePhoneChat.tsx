@@ -6,7 +6,7 @@ import {
 } from '../../lib/native-shell'
 import { useNativeShellInfo, useNavigationLayout } from '../../navigation/mobile-shell'
 import { getPhoneNavigationScreen } from '../../navigation/phone-navigation'
-import { announceNativeStackPainted, isClientsStackRoute } from '../../navigation/native-stack'
+import { announceNativeStackPainted, isClientsStackRoute, useNativeSplitStack } from '../../navigation/native-stack'
 import { readTeamContentContext, isCurrentTeamContent, subscribeTeamContent, teamContentKey } from '../../lib/team-content-context'
 import { getBaseUrl } from '../../lib/api-client'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -60,21 +60,21 @@ export function NativePhoneDestination({ kind }: { kind: 'menu' | 'chat' | 'web'
   const address = location.pathname + location.search + location.hash
   const info = useNativeShellInfo()
   const preview = supportsNativeChat(info)
-  const clientsOnly = !preview && supportsNativeClientsStack(info)
-  const clientsStack = clientsOnly && isClientsStackRoute(location.pathname)
+  const clientsAvailable = supportsNativeClientsStack(info)
+  const clientsStack = clientsAvailable && isClientsStackRoute(location.pathname)
   const apiOrigin = info?.chatApiOrigin
-  const usesStack = nativeStackForm(info, clientsStack) !== null
+  const stackForm = nativeStackForm(info, clientsStack)
   // How deep the screen sits in its own stack. Beside a list column the first
   // detail is the floor, so the shell replaces it rather than pushing over it.
   const depth = getPhoneNavigationScreen(location.pathname, useNavigationLayout())?.depth ?? 0
   useLayoutEffect(() => {
-    if ((!preview && !clientsOnly) || !scope.key || !isCurrentTeamContent(scope)) return
+    if ((!preview && !clientsAvailable) || !scope.key || !isCurrentTeamContent(scope)) return
     const destination = { kind, key: location.key, address, parent, depth, generation: scope.generation,
-      ...(clientsOnly ? { clientsStack, apiOrigin } : {}) }
+      ...(clientsAvailable ? { clientsStack, apiOrigin } : {}) }
     const publish = () => {
       post({ destination })
       // The shell keeps a web screen covered until the page has drawn it.
-      if (usesStack) announceNativeStackPainted({ key: location.key })
+      if (stackForm) announceNativeStackPainted({ key: location.key })
     }
     const clear = () => post({ retireScope: scope.generation })
     publish()
@@ -84,7 +84,7 @@ export function NativePhoneDestination({ kind }: { kind: 'menu' | 'chat' | 'web'
       window.removeEventListener('nessie:native-chat-ready', publish)
       scope.signal.removeEventListener('abort', clear)
     }
-  }, [scope, location.key, address, depth, kind, parent, preview, clientsOnly, clientsStack, apiOrigin, usesStack])
+  }, [scope, location.key, address, depth, kind, parent, preview, clientsAvailable, clientsStack, apiOrigin, stackForm])
   useLayoutEffect(() => () => {
     if (supportsNativeChat() || supportsNativeClientsStack()) post({ retireScope: scope.generation })
   }, [scope])
@@ -128,6 +128,16 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
   const sendToken = useRef<((token: string) => void) | undefined>(undefined)
   const scope = useSyncExternalStore(subscribeTeamContent, readTeamContentContext, readTeamContentContext)
   const signedIn = Boolean(token)
+  const splitStack = useNativeSplitStack()
+  const canShowNative = isNativeClientsRoute(path) || supportsNativeChat()
+  useLayoutEffect(() => {
+    // Only the detail is covered in split layout. Keep the list's publishers active during rotation.
+    if (splitStack || home || !signedIn || !canShowNative || !scope.key
+      || !isCurrentTeamContent(scope)) return undefined
+    const release = holdNativeInterfaceForeground()
+    scope.signal.addEventListener('abort', release, { once: true })
+    return () => { scope.signal.removeEventListener('abort', release); release() }
+  }, [canShowNative, home, scope, signedIn, splitStack])
   useLayoutEffect(() => {
     if (!scope.key || !userId || !teamId || !organizationId || !signedIn) return
     const clients = isNativeClientsRoute(path)
@@ -136,9 +146,6 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
       organizationId, teamId }) || !canAdmit()) return
     const apiOrigin = readNativeShellInfo()?.chatApiOrigin
     const owner = crypto.randomUUID()
-    // On an iPad the conversation covers the detail column only; the list beside it stays in use.
-    const releaseForeground = home || nativeStackForm(undefined, clients) === 'pad'
-      ? undefined : holdNativeInterfaceForeground()
     // A route can leave native chat before the account or team changes. Keep
     // one draft retirement listener for the whole team content admission.
     if (!draftScopes.has(scope.signal)) {
@@ -152,7 +159,6 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
     const retire = () => {
       if (retired) return
       retired = true
-      releaseForeground?.()
       post({ owner, retire: true })
     }
     const act = (e: Event) => {

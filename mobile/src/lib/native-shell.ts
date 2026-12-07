@@ -61,17 +61,27 @@ export const readNativeClientsSections = (value: unknown): string[] => Array.isA
   : []
 
 /** Both the initial document and later display updates advertise the same capabilities. */
-export const nativeChatShellCapabilities = ({ formFactor, chatPreview, hasNativeStack, nativeClients, chatApiOrigin }: {
+export const nativeChatShellCapabilities = ({
+  formFactor, chatPreview, hasNativeStack, hasClientsLandscape, nativeClients, chatApiOrigin,
+}: {
   formFactor: NativeShellInfo['formFactor']; chatPreview: boolean; hasNativeStack: boolean
-  nativeClients: string[]; chatApiOrigin?: string
+  hasClientsLandscape?: boolean; nativeClients: string[]; chatApiOrigin?: string
 }) => {
   const hasStackLayout = hasNativeStack && (formFactor === 'phone' || formFactor === 'ipad')
+  const clientsLandscape = hasNativeStack && hasClientsLandscape && formFactor === 'large-phone-landscape'
   return {
     chatPreview: chatPreview && formFactor !== 'tablet', chatApiOrigin,
     nativeStack: chatPreview && hasStackLayout,
-    nativeClients: hasStackLayout ? nativeClients : [],
+    nativeClients: hasStackLayout || clientsLandscape ? nativeClients : [],
   }
 }
+
+/** The document must confirm the build's scope and API even when the chat preview is enabled. */
+export const claimsNativeClientsStack = (
+  capabilities: Pick<NativeShellInfo, 'nativeClients' | 'chatApiOrigin'>,
+  destination: { clientsStack?: boolean; apiOrigin?: string },
+): boolean => Boolean(capabilities.nativeClients?.length && capabilities.chatApiOrigin
+  && destination.clientsStack === true && destination.apiOrigin === capabilities.chatApiOrigin)
 
 export const wrapNativeWebViewScript = (script: string): string => `${script}\ntrue;`
 
@@ -92,7 +102,8 @@ export const nativeShellInfoScript = (info: NativeShellInfo): string => {
   const sidebar = !padStack && (info.formFactor === 'ipad' || info.formFactor === 'tablet')
   const sections = readNativeClientsSections(info.nativeClients)
   const clients = info.platform === 'ios' && info.app === 'nessie'
-    && (info.formFactor === 'phone' || info.formFactor === 'ipad') && sections.length > 0 && info.chatApiOrigin
+    && (info.formFactor === 'phone' || info.formFactor === 'ipad' || info.formFactor === 'large-phone-landscape')
+    && sections.length > 0 && info.chatApiOrigin
   const chatCapabilities = {
     ...(info.nativeStack ? { nativeStack: 1 } : {}),
     ...(info.chatPreview ? { chatPreview: 2, menuColumns: 1, channelPanels: 1 } : {}),

@@ -17,6 +17,7 @@ type ChatModule = {
   padStackVersion?: number
   /** The Clients sections this build draws natively (ios/Clients/ClientsRoute.swift). */
   clientsSections?: string[]
+  clientsLandscapeVersion?: number
   isSharedSessionPrepared?(origin: string): boolean
   prepareSharedSession?(site: string, origin: string): Promise<void>
   updateMorePalette?(palette: Record<string, string>): void

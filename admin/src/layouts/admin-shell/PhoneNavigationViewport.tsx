@@ -31,7 +31,7 @@ import {
 import { NAV_MOTION, runStackTransition, type StackTransitionRun } from '../../navigation/motion'
 import { publishCurrentLayerKey, publishScreenTransition } from '../../navigation/screen-bar'
 import {
-  publishNativeStackState, requestNativeStackChange, useNativePadStack, useNativeStack,
+  publishNativeStackState, requestNativeStackChange, useNativeSplitStack, useNativeStack,
 } from '../../navigation/native-stack'
 import { useStackTransitionGuard } from '../../navigation/useStackSettled'
 import { useReducedMotion } from '../../navigation/reduced-motion'
@@ -104,10 +104,10 @@ export const PhoneNavigationViewport = ({
   seed,
 }: PhoneNavigationViewportProps) => {
   // One bar and one motion on the installed shell's stack: a phone's whole
-  // screen, or the detail column of an iPad that draws its own list column.
+  // screen, or the detail column beside a list drawn by the installed shell.
   // Any other `split` keeps the web's.
-  const padStack = useNativePadStack()
-  const nativeStack = useNativeStack() && (layout === 'single' || padStack)
+  const splitStack = useNativeSplitStack()
+  const nativeStack = useNativeStack() && (layout === 'single' || splitStack)
   const navigate = useOpenRoute()
   const { key: locationKey, state: locationState } = useLocation()
   const menuReturnTo = readMenuReturnTo(pathname, locationState)

@@ -152,7 +152,7 @@ extension PhoneStackHost {
 
   // MARK: - Beside a list column
 
-  /// On an iPad the first detail is the floor of the stack: choosing another row of the list
+  /// Beside a pinned menu the first detail is the floor of the stack: choosing another row of the list
   /// replaces it, and only a screen that sits deeper in the page is pushed over it.
   func reconcileDetail(_ route: Route) {
     webPush?.cancel()
@@ -180,7 +180,8 @@ extension PhoneStackHost {
         return chat.ledgerKey == route.key || samePage(chat.path, route.address)
       }), let chat = screens[index] as? ChatScreenController {
         chat.bind(api, ledgerKey: route.key)
-        show(Array(screens[...index]), animated: true)
+        if phoneClientsColumn != nil, floor { show([chat], animated: false) }
+        else { show(Array(screens[...index]), animated: true) }
         return
       }
       let chat = ChatScreenController(
@@ -225,7 +226,7 @@ extension PhoneStackHost {
       }
       return
     }
-    let first = webScreen(layer: layer, title: pad?.pressedTitle)
+    let first = webScreen(layer: layer, title: pad?.pressedTitle ?? phoneClientsMenu?.pressedTitle)
     first.hold(until: .route(route.key))
     show([first], animated: false, fade: !navigation.viewControllers.isEmpty)
     settlePainted(first)

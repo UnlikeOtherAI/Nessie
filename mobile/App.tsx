@@ -460,7 +460,8 @@ const Shell = (): React.JSX.Element => {
       }
       const bar = msg?.type === 'nessie:screen-bar' ? parseScreenBarMessage(msg) : null
       if (bar?.layerKey) {
-        const slots = nativeFormFactor !== 'ipad' ? undefined
+        const splitStack = nativeFormFactor === 'ipad' || nativeFormFactor === 'large-phone-landscape'
+        const slots = !splitStack ? undefined
           : bar.layerKey === SHELL_LAYER_KEY ? PAD_LIST_BAR_SLOTS : PAD_DETAIL_BAR_SLOTS
         sendNativeStack({ t: 'bar', layerKey: bar.layerKey,
           bar: bar.bar ? nativeStackBar(bar.bar, display.windowWidth, slots) : null })
@@ -621,7 +622,9 @@ const Shell = (): React.JSX.Element => {
   })
 
   // An iPad has no tab bar over the stack; its screens end at the window's own floor.
-  const stackBottom = display.keyboardOpen || padStack ? 0 : getIphoneTabBarHostHeight(display.insets.bottom)
+  const landscapeRail = nativeFormFactor === 'large-phone-landscape' && sideTabs
+  const stackBottom = display.keyboardOpen || padStack || landscapeRail
+    ? 0 : getIphoneTabBarHostHeight(display.insets.bottom)
   /** What the iPad's own column asks of the shell. */
   const onStackShell = (id: string, value: string): void => {
     if (id === 'section') {

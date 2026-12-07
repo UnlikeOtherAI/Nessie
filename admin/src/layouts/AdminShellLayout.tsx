@@ -31,7 +31,7 @@ import { lazyDoorway, preloadWhenIdle } from '../hooks/lazy-doorway';
 import { preloadConversationScreenCode } from '../navigation/screen-code';
 import { isDesktopApp } from '../lib/desktop';
 import { supportsNativeChat, isReactNativeWebView, nativeTeamInterface } from '../lib/native-shell';
-import { useNativePadStack, useNativeStack, useNativeStackList } from '../navigation/native-stack';
+import { useNativePadStack, useNativeSplitStack, useNativeStack, useNativeStackList } from '../navigation/native-stack';
 import { NativeListColumn } from './admin-shell/NativeListColumn';
 import { NativeTeamEntry } from './admin-shell/NativeTeamEntry';
 import {
@@ -264,10 +264,10 @@ const AuthenticatedAdminShellLayout = () => {
   const navigationLayout = useNavigationLayout();
   const shellRoutes = useShellRoutes(AdminShellLayout);
   const phoneLayout = navigationLayout === 'single';
-  // An iPad shell that draws the list column and the detail stack itself. The
-  // page stays two columns, with only its detail column on screen.
+  // The iPad and wide iPhone Clients present the context list beside the web detail.
   const padStack = useNativePadStack() && !phoneLayout;
-  const nativeChatRoute = (phoneLayout || padStack) && isNativePhoneChatRoute(shell.pathname);
+  const splitStack = useNativeSplitStack() && !phoneLayout;
+  const nativeChatRoute = (phoneLayout || splitStack) && isNativePhoneChatRoute(shell.pathname);
   const showNativeChat = !billingAccess.held && nativeChatRoute
     && canPresentNativeChatLocation(shell.pathname, location, navigationType, webChatPath.current);
   useLayoutEffect(() => {
@@ -276,13 +276,13 @@ const AuthenticatedAdminShellLayout = () => {
   // On an installed shell's own navigation stack a native conversation is
   // pushed over the web screen it was opened from, so that screen stays
   // mounted beneath it. A conversation the app starts on has nothing beneath.
-  const nativeStack = useNativeStack() && (phoneLayout || padStack);
+  const nativeStack = useNativeStack() && (phoneLayout || splitStack);
   const webStackMounted = useRef(false);
   const keepWebStack = nativeStack && showNativeChat && webStackMounted.current;
   useLayoutEffect(() => {
-    if (!phoneLayout && !padStack) webStackMounted.current = false;
+    if (!phoneLayout && !splitStack) webStackMounted.current = false;
     else if (!showNativeChat) webStackMounted.current = true;
-  }, [padStack, phoneLayout, showNativeChat]);
+  }, [splitStack, phoneLayout, showNativeChat]);
   const nativeShell = isReactNativeWebView();
   // The Tauri window takes the same chrome palette: it paints the empty frame a
   // reload leaves behind, and macOS draws its titlebar furniture in it.
@@ -376,7 +376,8 @@ const AuthenticatedAdminShellLayout = () => {
 
   const history = usePhoneNavigation()?.history;
   const shellBar = buildShellBar(teamLabel, shellItems, {
-    showAccount: tabletToolbar || padStack || shell.pathname === '/channels', canBack: history?.canBack ?? false, canForward: history?.canForward ?? false,
+    showAccount: tabletToolbar || splitStack || shell.pathname === '/channels',
+    canBack: history?.canBack ?? false, canForward: history?.canForward ?? false,
     labels: { back: shellT('history.back'), forward: shellT('history.forward'),
       search: shellT('navigation.search'), help: shellT('navigation.helpAndFeedback') },
     onBack: () => history?.goBack(), onForward: () => history?.goForward(),
@@ -413,6 +414,8 @@ const AuthenticatedAdminShellLayout = () => {
   // On `split` the pinned list column is the section's root, and the detail
   // column is its own navigation stack: a detail → nested push slides inside
   // this column with the detail retained beneath, exactly as on a phone.
+  const showWebDetail = !splitStack || keepWebStack
+    || (!showNativeChat && !(nativePadChannelsHome && shell.pathname === '/channels'));
   const mainContent = phoneLayout ? (
     <main
       className="min-w-0 flex-1 overflow-clip bg-[color:var(--main)]"
@@ -427,13 +430,13 @@ const AuthenticatedAdminShellLayout = () => {
       id={SHELL_MAIN_ID}
       tabIndex={-1}
     >
-      {/* An iPad opened on a native conversation has no web screen beneath it yet. */}
-      {padStack && (showNativeChat || (nativePadChannelsHome && shell.pathname === '/channels')) && !keepWebStack ? null : (
-        <PhoneNavigationViewport frozen={padStack && showNativeChat} layout="split"
+      {/* A split stack opened on a native page has no web screen beneath it yet. */}
+      {showWebDetail ? (
+        <PhoneNavigationViewport frozen={splitStack && showNativeChat} layout="split"
           pathname={shell.pathname} seed={seedScreen}>
           {outlet}
         </PhoneNavigationViewport>
-      )}
+      ) : null}
     </main>
   );
 
@@ -447,9 +450,8 @@ const AuthenticatedAdminShellLayout = () => {
 
   const nativeChatAddress = `${location.pathname}${location.search}`;
   const contentRegion = phoneLayout ? (
-    showNativeChat && !keepWebStack ? <NativePhoneChat path={nativeChatAddress} logout={shell.logoutAndRedirect} /> :
+    showNativeChat && !keepWebStack ? null :
     <>
-      {showNativeChat ? <NativePhoneChat path={nativeChatAddress} logout={shell.logoutAndRedirect} /> : null}
       {!phoneRootUsesListAsPage && !showNativeChat ? (
         <MobileNavDrawer onClose={shell.closeMobileDrawer} open={shell.mobileDrawerOpen}>
           {drawerNavElement}
@@ -469,9 +471,7 @@ const AuthenticatedAdminShellLayout = () => {
     </>
   ) : (
     <>
-      {padStack && showNativeChat
-        ? <NativePhoneChat path={nativeChatAddress} logout={shell.logoutAndRedirect} /> : null}
-      {secNavElement ? padStack
+      {secNavElement ? splitStack
         ? (nativePadChannelsHome ? null : <NativeListColumn>{secNavElement}</NativeListColumn>) : (
         <ResizableSidebar fixed={nativeLargePhoneLandscape} section={sidebarSection}>
           {secNavElement}
@@ -512,6 +512,7 @@ const AuthenticatedAdminShellLayout = () => {
                   <NativePhoneChat path="/channels-home" logout={shell.logoutAndRedirect} />}
                 {nativeShell && <NativePhoneDestination
                   kind={showNativeChat ? 'chat' : phoneRootUsesListAsPage && !billingAccess.held ? 'menu' : 'web'} />}
+                {showNativeChat ? <NativePhoneChat path={nativeChatAddress} logout={shell.logoutAndRedirect} /> : null}
                 <SiteAgentFallbackRail />
                 {nativeShell ? <NativeScreenBarMenu key={`${me?.user.id}:${me?.context.teamId}`} /> : null}
                 {nativePhoneApp ? <><NativeTabMenu /><NativeProjectShortcuts /></> : null}
