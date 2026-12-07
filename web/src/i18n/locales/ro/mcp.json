@@ -382,6 +382,7 @@
       "intro": "Utilizați <strong>Setările dvs. › Securitate › Nessie MCP</strong> pentru a verifica accesul unui program și pentru a adăuga echipa actuală. <strong>Toate echipele mele</strong> include echipele la care vă alăturați mai târziu. Utilizați <code>nessie_team_list</code> pentru a vedea echipele conectate și <code>nessie_team_target</code> pentru a căuta o echipă.",
       "scopeHeader": "Scope",
       "reachesHeader": "Ajunge la",
+      "htmlEdit": "Pentru a edita un fișier HTML în Documente, dați-i asistentului o expresie care apare o singură dată în fișier și textul cu care să o înlocuiască.",
       "archiveUpload": "Cere-i asistentului conectat să încarce un fișier ZIP în Documente. Poate păstra arhiva, o poate dezarhiva într-un dosar sau poate importa un <code>.wf.zip</code> ca schiță de interfață editabilă.",
       "rows": {
         "boardsRead": "Proiecte, panouri și tichete, cu comentariile, fișierele, etichetele, tipurile și listele de verificare ale lor",

@@ -382,6 +382,7 @@
       "intro": "Use <strong>Suas configurações › Segurança › Nessie MCP</strong> para revisar o acesso de um programa e adicionar sua equipe atual. <strong>Todas as minhas equipes</strong> inclui equipes às quais você entrar mais tarde. Use <code>nessie_team_list</code> para ver as equipes conectadas e <code>nessie_team_target</code> para consultar uma equipe.",
       "scopeHeader": "Âmbito",
       "reachesHeader": "Alcança",
+      "htmlEdit": "Para editar um ficheiro HTML em Documentos, indique ao assistente uma frase que apareça apenas uma vez no ficheiro e o texto que deve substituí-la.",
       "archiveUpload": "Peça ao assistente ligado para carregar um ZIP em Documentos. Pode guardar o arquivo, descompactá-lo numa pasta ou importar um <code>.wf.zip</code> como esboço de interface editável.",
       "rows": {
         "boardsRead": "Projetos, quadros e tickets, com os seus comentários, ficheiros, etiquetas, tipos e listas de verificação",

@@ -382,6 +382,7 @@
       "intro": "Pomocí <strong>Vaše nastavení › Zabezpečení › Nessie MCP</strong> zkontrolujte přístup programu a přidejte aktuální tým. <strong>Všechny moje týmy</strong> zahrnou i týmy, ke kterým se připojíte později. Pomocí <code>nessie_team_list</code> zobrazíte připojené týmy a <code>nessie_team_target</code> vyhledá tým.",
       "scopeHeader": "Rozsah",
       "reachesHeader": "Dosáhne na",
+      "htmlEdit": "Chcete-li upravit soubor HTML v Dokumentech, zadejte asistentovi úryvek, který se v souboru vyskytuje jen jednou, a text, který ho má nahradit.",
       "archiveUpload": "Požádejte připojeného asistenta, aby nahrál ZIP do Dokumentů. Může uložit archiv, rozbalit ho do složky nebo importovat <code>.wf.zip</code> jako upravitelný návrh rozhraní.",
       "rows": {
         "boardsRead": "Projekty, nástěnky a úkoly s jejich komentáři, soubory, štítky, typy a kontrolními seznamy",

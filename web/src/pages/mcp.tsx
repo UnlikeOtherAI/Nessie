@@ -223,7 +223,8 @@ export const McpPage = () => {
       </table>
       <p>{inbound.scopes.missingScope}</p>
       <p>{inbound.scopes.trackers}</p>
-        <p><Rich text={inbound.scopes.archiveUpload} /></p>
+      <p><Rich text={inbound.scopes.archiveUpload} /></p>
+      <p>{inbound.scopes.htmlEdit}</p>
 
       <h3 id="publishing-approval">{inbound.publishing.heading}</h3>
       <p><Rich text={inbound.publishing.rule} /></p>
