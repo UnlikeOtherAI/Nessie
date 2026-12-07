@@ -121,7 +121,8 @@ const makeBridgeContext = (prismaOverrides: Record<string, unknown> = {}) => {
       organizationMember: { findUnique: async () => ({ role: 'owner', deactivatedAt: null }) },
       user: { findUnique: async () => ({ uoaSub: null }) },
       team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
-      teamMember: { findUnique: async () => ({ id: TEAM, role: 'member' }) },
+      agent: { findUnique: async () => ({ visibility: 'team' }) },
+      teamMember: { findFirst: async () => ({ id: TEAM, role: 'member' }), findUnique: async () => ({ id: TEAM, role: 'member' }) },
       commsConnection: {
         findMany: async ({ where }: { where: Record<string, unknown> }) => {
           if (where.provider !== 'google') return []
@@ -151,6 +152,7 @@ test('mail_create_ticket enforces Only you confirmation before creating a projec
   let createdCount = 0
   const context = makeBridgeContext({
     project: {
+      count: async ({ where }: { where: { id: string } }) => Number(where.id === PROJECT),
       findFirst: async () => ({
         id: PROJECT,
         organizationId: ORGANIZATION,
@@ -159,7 +161,7 @@ test('mail_create_ticket enforces Only you confirmation before creating a projec
         deletedAt: null,
       }),
     },
-    projectMember: { findUnique: async () => ({ id: 'pm-1' }) },
+    projectMember: { count: async () => 1, findUnique: async () => ({ id: 'pm-1' }) },
     task: {
       create: async () => {
         createdCount += 1
@@ -182,7 +184,13 @@ test('mail_create_ticket enforces Only you confirmation before creating a projec
 
 test('mail_send_to_finance enforces Only you guard, MIME/magic-byte check, and creates a receipt', async () => {
   const receiptCreates: unknown[] = []
+  const financeReceiptPolicy = async (query: { values: unknown[] }) =>
+      query.values.includes('finance_cash') && query.values.includes('create') ? [{
+        scope: 'team', scopeId: TEAM, resourceType: 'finance_cash', action: 'create', effect: 'allow',
+        actorType: 'user', actorId: USER, priority: 0, conditions: null,
+      }] : []
   const context = makeBridgeContext({
+    $queryRaw: financeReceiptPolicy,
     financeCashBook: {
       upsert: async () => ({ id: 'book-1', currency: 'USD' }),
     },
@@ -233,6 +241,7 @@ test('mail_send_to_finance enforces Only you guard, MIME/magic-byte check, and c
   // Verify magic-byte refusal with confirmed flag when provider returns non-PDF bytes for PDF claim:
   const { sealSecret, AT_REST_SECRET_PURPOSE } = await import('@nessie/comms-connect')
   const gmailContext = makeBridgeContext({
+    $queryRaw: financeReceiptPolicy,
     financeCashBook: {
       upsert: async () => ({ id: 'book-1', currency: 'USD' }),
     },
@@ -284,20 +293,11 @@ test('mail_send_to_finance enforces Only you guard, MIME/magic-byte check, and c
   })
 
   const pdfBytes = Buffer.from('%PDF-1.7 invoice receipt content')
-  const fetchPdf: NonNullable<Parameters<typeof runMailSendToFinanceTool>[2]>['fetch'] = async (url) => {
+  const fetchPdf: NonNullable<Parameters<typeof runMailSendToFinanceTool>[2]>['fetch'] = async (url: string) => {
     const rawUrl = String(url)
-    if (rawUrl.includes('/messages/msg-1/attachments/')) {
-      return {
-        ok: true,
-        status: 200,
-        json: async () => ({ data: pdfBytes.toString('base64url') }),
-        text: async () => '{}',
-      } as never
-    }
-    return {
-      ok: true,
-      status: 200,
-      json: async () => ({
+    const body = rawUrl.includes('/messages/msg-1/attachments/')
+      ? { data: pdfBytes.toString('base64url') }
+      : {
         id: 'msg-1',
         threadId: 'thread-abc',
         internalDate: String(Date.now()),
@@ -314,9 +314,8 @@ test('mail_send_to_finance enforces Only you guard, MIME/magic-byte check, and c
             body: { attachmentId: 'att-pdf-1', size: pdfBytes.byteLength },
           }],
         },
-      }),
-      text: async () => '{}',
-    } as never
+      }
+    return { ok: true, status: 200, json: async () => body, text: async () => JSON.stringify(body) }
   }
 
   const files = {

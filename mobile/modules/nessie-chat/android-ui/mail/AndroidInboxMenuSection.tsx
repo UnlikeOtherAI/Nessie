@@ -468,7 +468,8 @@ export function AndroidChannelsInboxMenu({
               </Pressable>
               {item.onReconnect ? (
                 <Pressable accessibilityRole="button" accessibilityLabel={t('Reconnect')}
-                  onPress={item.onReconnect} android_ripple={{ color: theme.controlPressed }} style={styles.reconnectBtn}>
+                  onPress={item.onReconnect} android_ripple={{ color: theme.controlPressed }}
+                  style={styles.reconnectBtn}>
                   <Text style={[styles.reconnectLabel, { color: theme.accent }]}>{t('Reconnect')}</Text>
                 </Pressable>
               ) : null}

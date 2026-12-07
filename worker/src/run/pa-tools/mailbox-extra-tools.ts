@@ -164,13 +164,13 @@ export const runMailboxAttachmentReadTool = async (
       uidValidity: args.uidValidity ?? null,
     }, mailboxDialOptions()))
   const part = parts?.[0]
-  if (!part || part.status === 'missing') {
-    throw new Error('Attachment not found on that message.')
-  }
-  if (part.status === 'too_large') {
+  if (part?.status === 'too_large') {
     throw new Error(
       `That attachment exceeds ${DIRECT_DOCUMENT_READ_MAX_BYTES} bytes. Save it with mailbox_attachment_save first.`,
     )
+  }
+  if (part?.status !== 'read') {
+    throw new Error('Attachment not found on that message.')
   }
   const filename = part.filename || `attachment-${args.attachmentIndex + 1}`
   const lines = await readDocumentBytesAsText(context, {
@@ -220,11 +220,11 @@ export const runMailboxAttachmentSaveTool = async (
       uidValidity: args.uidValidity ?? null,
     }, mailboxDialOptions()))
   const part = parts?.[0]
-  if (!part || part.status === 'missing') {
-    throw new Error('Attachment not found on that message.')
-  }
-  if (part.status === 'too_large') {
+  if (part?.status === 'too_large') {
     throw new Error(`That attachment is larger than ${FETCHED_FILE_MAX_BYTES} bytes, so nothing was saved.`)
+  }
+  if (part?.status !== 'read') {
+    throw new Error('Attachment not found on that message.')
   }
   const ownerUserId = mailbox.connection.ownerUserId
     ?? mailbox.connection.createdByUserId

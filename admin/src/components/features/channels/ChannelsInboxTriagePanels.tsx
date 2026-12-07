@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { useChannelsInboxUnread, useMarkChannelsInboxRead } from '../../../facades/channels/hooks'
+import type { useChannelsInboxUnread } from '../../../facades/channels/hooks'
 import {
   mailAllInboxesPath,
   mailPath,
@@ -28,7 +28,6 @@ export type SelectedUnreadChannel = {
 type MailAccountRow = NonNullable<ReturnType<typeof useConnectedMailAccounts>['data']>[number]
 type MailSummaryData = ReturnType<typeof useConnectedMailSummary>['data']
 type InboxUnreadData = NonNullable<ReturnType<typeof useChannelsInboxUnread>['data']>
-type MarkReadMutation = ReturnType<typeof useMarkChannelsInboxRead>
 type UnreadChannelRow = InboxUnreadData['direct'][number]
 
 export const formatInboxTimestamp = (iso: string, locale?: string): string => {
@@ -187,7 +186,8 @@ const UnreadChannelCard = ({
   channels,
   groupLabel,
   icon,
-  markRead,
+  markPending,
+  onMarkChannelRead,
   onMarkSectionRead,
   onOpenOrPreview,
   prefixHash,
@@ -198,7 +198,8 @@ const UnreadChannelCard = ({
   channels: UnreadChannelRow[]
   groupLabel: string
   icon: ReactNode
-  markRead: MarkReadMutation
+  markPending: boolean
+  onMarkChannelRead: (channelId: string) => void
   onMarkSectionRead: () => void
   onOpenOrPreview: (item: SelectedUnreadChannel) => void
   prefixHash: boolean
@@ -218,7 +219,7 @@ const UnreadChannelCard = ({
         </div>
         <button
           className="admin-button admin-button-secondary text-xs"
-          disabled={markRead.isPending}
+          disabled={markPending}
           onClick={onMarkSectionRead}
           type="button"
         >
@@ -252,8 +253,8 @@ const UnreadChannelCard = ({
               <span className="admin-badge admin-badge-accent">{ch.unreadCount}</span>
               <button
                 className="admin-button admin-button-secondary text-xs"
-                disabled={markRead.isPending}
-                onClick={() => markRead.mutate({ channelId: ch.channelId, scope: 'channel' })}
+                disabled={markPending}
+                onClick={() => onMarkChannelRead(ch.channelId)}
                 type="button"
               >
                 {t('inbox:unread.markRead')}
@@ -268,7 +269,10 @@ const UnreadChannelCard = ({
 
 export const ChannelsInboxUnreadGroups = ({
   directUnreadTotal,
-  markRead,
+  markPending,
+  onMarkChannelRead,
+  onMarkProjectRead,
+  onMarkScopeRead,
   onOpenOrPreview,
   selectedChannelId,
   sharedUnreadTotal,
@@ -277,7 +281,10 @@ export const ChannelsInboxUnreadGroups = ({
   visibleShared,
 }: {
   directUnreadTotal?: number
-  markRead: MarkReadMutation
+  markPending: boolean
+  onMarkChannelRead: (channelId: string) => void
+  onMarkProjectRead: (projectId: string) => void
+  onMarkScopeRead: (scope: 'direct' | 'shared') => void
   onOpenOrPreview: (item: SelectedUnreadChannel) => void
   selectedChannelId?: string
   sharedUnreadTotal?: number
@@ -298,8 +305,9 @@ export const ChannelsInboxUnreadGroups = ({
             ? <ProjectAvatar avatarEmoji={project.icon} size={18} token={token} />
             : <Icon name="folder" size="sm" />}
           key={project.projectId}
-          markRead={markRead}
-          onMarkSectionRead={() => markRead.mutate({ projectId: project.projectId, scope: 'project' })}
+          markPending={markPending}
+          onMarkChannelRead={onMarkChannelRead}
+          onMarkSectionRead={() => onMarkProjectRead(project.projectId)}
           onOpenOrPreview={onOpenOrPreview}
           prefixHash
           selectedChannelId={selectedChannelId}
@@ -313,8 +321,9 @@ export const ChannelsInboxUnreadGroups = ({
           channels={visibleDirect}
           groupLabel={t('mailConnections:inbox.direct')}
           icon={<Icon name="message" size="sm" />}
-          markRead={markRead}
-          onMarkSectionRead={() => markRead.mutate({ scope: 'direct' })}
+          markPending={markPending}
+          onMarkChannelRead={onMarkChannelRead}
+          onMarkSectionRead={() => onMarkScopeRead('direct')}
           onOpenOrPreview={onOpenOrPreview}
           prefixHash={false}
           selectedChannelId={selectedChannelId}
@@ -328,8 +337,9 @@ export const ChannelsInboxUnreadGroups = ({
           channels={visibleShared}
           groupLabel={t('mailConnections:inbox.shared')}
           icon={<Icon name="channel" size="sm" />}
-          markRead={markRead}
-          onMarkSectionRead={() => markRead.mutate({ scope: 'shared' })}
+          markPending={markPending}
+          onMarkChannelRead={onMarkChannelRead}
+          onMarkSectionRead={() => onMarkScopeRead('shared')}
           onOpenOrPreview={onOpenOrPreview}
           prefixHash
           selectedChannelId={selectedChannelId}

@@ -9,6 +9,7 @@ import { parseOrganizationId } from '@nessie/schemas'
 
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
+import { prepareLocalFixtureActor } from '../local-human-authority.fixture.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { CONFIRM_SHARED_SPACE_ERROR } from './mail-attachment-save.js'
 import {
@@ -41,7 +42,9 @@ const withAuthSecret = async (work: () => Promise<void>) => {
   }
 }
 
-const makeContext = (options: {
+const PROJECT = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
+
+const makeContext = async (options: {
   agentGranted?: boolean
   scopes?: string[]
   approval?: { approvalId: string; approvalProof: string }
@@ -66,19 +69,26 @@ const makeContext = (options: {
     $queryRaw: async () => [],
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: {
+      findFirst: async () => ({ id: USER, role: 'member' }),
       findUnique: async () => ({ role: 'member', deactivatedAt: null }),
     },
     user: { findUnique: async () => ({ uoaSub: null }) },
-    team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
-    teamMember: { findUnique: async () => ({ id: TEAM, role: 'member' }) },
+    team: { findMany: async () => [{ id: TEAM, externalTeamId: null }],
+      findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
+    channelMember: { findMany: async () => [{ channelId: CHANNEL }] },
+    project: { findMany: async () => [{ id: PROJECT, archivedAt: null }] },
+    projectMember: { findMany: async () => [{ projectId: PROJECT }] },
+    agent: { findMany: async () => [], findUnique: async () => ({ visibility: 'team' }) },
+    teamMember: { findMany: async () => [{ teamId: TEAM }],
+      findFirst: async () => ({ id: TEAM, role: 'member' }), findUnique: async () => ({ id: TEAM, role: 'member' }) },
     approvalRequest: { findFirst: async () => null },
     run: { findUnique: async () => null },
     commsConnection: {
       findFirst: async ({ where }: { where: Record<string, unknown> }) => {
         if ('mailboxAgentAccess' in where) {
-          return agentGranted ? { id: CONNECTION } : null
+          return agentGranted ? row : null
         }
-        return { id: CONNECTION }
+        return row
       },
       findMany: async ({ where }: { where: Record<string, unknown> }) => {
         if (where.provider && where.provider !== 'microsoft') return []
@@ -122,7 +132,8 @@ const makeContext = (options: {
     run: { id: 'run-1', messageId: 'message-1', principalUserId: null, threadId: 'thread-1' },
     toolCallId: null,
   } as unknown as BuiltinToolRuntimeContext
-  return { consumed: () => sink.list(), context }
+  const actorContext = await prepareLocalFixtureActor(context.prisma, context.actorContext)
+  return { consumed: () => sink.list(), context: { ...context, actorContext } }
 }
 
 const graphStub = (
@@ -162,7 +173,7 @@ const makeSpace = (overrides: Partial<KnowledgeSpaceRecord> = {}): KnowledgeSpac
   organizationId: ORGANIZATION,
   ownerAgentId: null,
   privateToAgentId: null,
-  projectId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+  projectId: PROJECT,
   sensitivityTier: 'normal',
   teamId: TEAM,
   threadId: null,
@@ -175,7 +186,7 @@ const makeSpace = (overrides: Partial<KnowledgeSpaceRecord> = {}): KnowledgeSpac
 
 test('two-key grant refuses M365 search when MailboxAgentAccess is missing before any Graph call', () =>
   withAuthSecret(async () => {
-    const { consumed, context } = makeContext({ agentGranted: false })
+    const { consumed, context } = await makeContext({ agentGranted: false })
     const stub = graphStub(() => ({ body: { value: [] } }))
     await assert.rejects(
       runM365SearchTool(context, { query: 'invoice' }, { fetch: stub.fetch }),
@@ -187,7 +198,7 @@ test('two-key grant refuses M365 search when MailboxAgentAccess is missing befor
 
 test('authorized M365 mail tools list accounts/folders, search, read threads, and organise with user scope stamp', () =>
   withAuthSecret(async () => {
-    const { consumed, context } = makeContext({ agentGranted: true })
+    const { consumed, context } = await makeContext({ agentGranted: true })
     const sampleMessage = {
       id: 'msg-1',
       conversationId: 'conv-1',
@@ -261,7 +272,7 @@ test('authorized M365 mail tools list accounts/folders, search, read threads, an
 
 test('m365_attachment_save blocks Only you personal mail copy into shared Docs without confirmSharedSpace', () =>
   withAuthSecret(async () => {
-    const { context } = makeContext({ agentGranted: true })
+    const { context } = await makeContext({ agentGranted: true })
     const pdfBytes = Buffer.from('%PDF-1.4 sample')
     const stub = graphStub((url) => {
       if (url.includes('/attachments/att-1/$value')) {
@@ -345,7 +356,7 @@ test('m365_attachment_save blocks Only you personal mail copy into shared Docs w
 
 test('m365_send refuses execution without a consumed approval proof', () =>
   withAuthSecret(async () => {
-    const { context } = makeContext({
+    const { context } = await makeContext({
       agentGranted: true,
       approval: { approvalId: 'approval-1', approvalProof: 'forged-token' },
     })

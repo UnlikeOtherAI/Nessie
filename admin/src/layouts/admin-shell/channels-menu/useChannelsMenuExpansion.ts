@@ -5,11 +5,13 @@ import type { ConnectedMailAccountRecord, ConnectedMailSource } from '@nessie/sc
 
 import { groupExpansionId, type SidebarMenuExpansionController } from '../../../components/shared/sidebar-menu'
 import { useChannelsInboxUnread, useMarkChannelsInboxRead } from '../../../facades/channels/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { mailPath, useConnectedMailAccounts, useConnectedMailSummary } from '../../../facades/mail/hooks'
 import { connectedMailSettingsPath } from '../../../facades/mail/settings-path'
 import { getCookie, getStoredJson, setCookie, setStoredJson } from '../../../lib/storage'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { usePersonalSettingsPath } from '../../../navigation/usePersonalSettingsPath'
+import { notifyMutationError } from '../../../providers/ToastProvider'
 import type { RevealedChannel, SidebarProject } from '../types'
 import {
   COLLAPSED_PROJECT_IDS_COOKIE,
@@ -79,6 +81,7 @@ export const useChannelsMenuExpansion = ({
 }: ChannelsMenuExpansionInput) => {
   const { search } = useLocation()
   const { t: tMail } = useTranslation('mailConnections')
+  const { t: tInbox } = useTranslation('inbox')
   const openRoute = useOpenRoute()
   const personalSettingsPath = usePersonalSettingsPath()
   const inboxUnreadQuery = useChannelsInboxUnread()
@@ -213,8 +216,10 @@ export const useChannelsMenuExpansion = ({
   }, [openRoute, personalSettingsPath])
 
   const markInboxScopeRead = useCallback((scope: Parameters<typeof markInboxRead.mutate>[0]) => {
-    markInboxRead.mutate(scope)
-  }, [markInboxRead])
+    markInboxRead.mutate(scope, {
+      onError: (cause) => notifyMutationError(formErrorMessage(cause, tInbox('markAllReadFailed'))),
+    })
+  }, [markInboxRead, tInbox])
 
   const collapsedWithInbox = useMemo(() => {
     const next = new Set(collapsedProjectIds)

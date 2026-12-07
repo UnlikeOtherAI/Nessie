@@ -47,6 +47,8 @@ import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader
 import { HelpRailLayout, useHelpRail } from '../components/shared/HelpRail'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
+import { formErrorMessage } from '../facades/forms/form-errors'
+import { notifyMutationError } from '../providers/ToastProvider'
 import { mailFolderSearch, mailPath, type MailAddress, useConnectedMailAccounts } from '../facades/mail/hooks'
 import { useOpenMailSettings } from '../components/shared/useOpenMailSettings'
 import { useOpenPrograms } from '../components/features/paired-agents/MailAiAppsDoorway'
@@ -125,7 +127,7 @@ export const ConnectedMailPage = () => {
     && agentCard.data.mailCompose.accountId === accountId ? agentCard.data.mailCompose : undefined
   const resolvedCardDraft = agentCard.data?.resolution?.actionKey === 'edit'
     && hasMatchingCardDestination
-    ? reviveMailComposeDraft(agentCard.data.resolution.values)
+    ? reviveMailComposeDraft(agentCard.data.resolution.values) ?? undefined
     : undefined
   const routedCardDraft = hasMatchingCardDestination && cardCompose.composeId === agentCardId
     ? cardCompose.initialDraft
@@ -465,6 +467,7 @@ export const ConnectedMailPage = () => {
               },
             },
             {
+              onError: (cause) => notifyMutationError(formErrorMessage(cause, t('mail.actions.organiseFailed'))),
               onSuccess: () => {
                 state.setMoveDialogOpen(false)
                 state.setSelectedThreadIds(new Set())

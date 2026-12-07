@@ -1,9 +1,11 @@
 import {
+  htmlToText,
   readMailboxMessageParts,
 } from '@nessie/agent-mail'
 import type { FetchLike as GoogleFetchLike } from '@nessie/comms-google'
 import type { FetchLike as MicrosoftFetchLike } from '@nessie/comms-microsoft'
 import { safeFetch, type FileService } from '@nessie/runtime'
+import { reviewUrlForMailPresentation } from '@nessie/schemas'
 import type {
   ConnectedMailAccountRecord,
   ConnectedMailCalendarInvite,
@@ -70,8 +72,8 @@ export type BridgeMessageAttachment = {
 export type BridgeMessageSummary = {
   id: string
   subject: string
-  from: string
-  date: string
+  from: string | null
+  date: string | null
   text: string
   uid?: number
   uidValidity?: number
@@ -151,8 +153,8 @@ export const readBridgeMessages = async (
         id: message.id,
         subject: message.subject,
         from: message.from,
-        date: message.date,
-        text: message.text,
+        date: message.receivedAt,
+        text: message.bodyFormat === 'html' ? htmlToText(message.body) : message.body,
         inReplyTo: message.inReplyTo,
         ...(message.calendarInvite ? { calendarInvite: message.calendarInvite } : {}),
         attachments: message.attachments.map((file, idx) => ({
@@ -245,11 +247,11 @@ export const readBridgeAttachmentBytes = async (
       mailboxDialOptions(),
     )
     const file = parts?.[0]
-    if (!file || file.status === 'missing') {
-      throw new Error('That email attachment could not be found on the mailbox message.')
-    }
-    if (file.status === 'too_large') {
+    if (file?.status === 'too_large') {
       throw new Error(`That attachment is larger than ${FETCHED_FILE_MAX_BYTES} bytes.`)
+    }
+    if (file?.status !== 'read') {
+      throw new Error('That email attachment could not be found on the mailbox message.')
     }
     return {
       content: file.content,
@@ -266,10 +268,7 @@ export const canonicalMailPath = (
   accountId: string,
   threadRef: string,
   folder?: string,
-): string => {
-  const base = `/channels/inbox/mail/${source}/${encodeURIComponent(accountId)}/${encodeURIComponent(threadRef)}`
-  return folder ? `${base}?folder=${encodeURIComponent(folder)}` : base
-}
+): string => reviewUrlForMailPresentation({ source, accountId, threadId: threadRef, mode: 'thread', folder })
 
 export const normalizeMime = (value: string): string =>
   value.split(';')[0]!.trim().toLowerCase()

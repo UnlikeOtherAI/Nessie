@@ -55,6 +55,10 @@ const MailAgentAssistantPanel = ({ context }: { context: MailHelpRailContext }) 
       const pa = paQuery.data?.agent && paQuery.data.channel
         ? paQuery.data
         : await bootstrap.mutateAsync()
+      if (!pa.agent || !pa.channel) {
+        setError(t('help.assistantFailed'))
+        return
+      }
       const started = await startConversation.mutateAsync({
         agentId: pa.agent.id,
         channelId: pa.channel.id,

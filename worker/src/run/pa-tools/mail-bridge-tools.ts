@@ -109,10 +109,11 @@ export const runMailCreateTicketTool = async (
 
   const doorwayPath = canonicalMailPath(account.source, account.id, threadRef, args.folder)
   const title = (args.title?.trim() || latest.subject?.trim() || 'Email follow-up').slice(0, 240)
+  const senderAndDate = [latest.from, latest.date].filter(Boolean).join(' · ')
   const bodySnippet = latest.text.trim().slice(0, 12_000)
   const detailParts = [
     args.description?.trim() || bodySnippet || null,
-    `Source email (${latest.from} · ${latest.date}): [Open thread in Mail](${doorwayPath})`,
+    `Source email${senderAndDate ? ` (${senderAndDate})` : ''}: [Open thread in Mail](${doorwayPath})`,
   ].filter((part): part is string => Boolean(part))
   const detail = detailParts.join('\n\n')
 
