@@ -175,13 +175,13 @@ requireDb('ordinary approval requires every eligible employee or an independentl
   assert.deepEqual(initial.outstandingPeople.map((p: { employeeId: string }) => p.employeeId), [absent])
   assert.equal(initial.canApprove, false)
   assert.equal((await approve(2)).json().error.code, 'FINANCE_PAYROLL_INCOMPLETE')
-  const exclude = { action: 'participation', periodId, version: 2, employeeId: absent, termId,
-    excluded: true, reason: 'Paid on the separate weekly schedule' } as const
+  const participation = { action: 'participation', periodId, employeeId: absent, termId } as const
+  const exclude = { ...participation, version: 2, excluded: true, category: 'later', reason: 'Paid on the separate weekly schedule' } as const
   const concurrent = await Promise.all([f.post(exclude), f.post(exclude)])
   assert.deepEqual(concurrent.map(r => r.statusCode).sort(), [200,409])
   assert.equal((await approve(3)).json().error.code, 'FINANCE_PAYROLL_SECOND_APPROVER')
   assert.equal((await f.post({ ...entry, employeeId: absent, version: 3 })).statusCode, 409)
-  await f.write({ ...exclude, excluded: false, version: 3, reason: 'Schedule corrected' })
+  await f.write({ ...participation, excluded: false, version: 3, reason: 'Schedule corrected' })
   const restored = await read()
   assert.deepEqual(restored.participationHistory.map((e: { version: number }) => e.version), [3,4])
   assert.equal(restored.outstandingPeople.length, 1)
