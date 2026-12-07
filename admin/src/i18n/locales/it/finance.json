@@ -1,5 +1,7 @@
 {
   "employee": {
+    "check": "Verifica",
+    "deviceDraft": "Non è stato possibile salvare la bozza su questo dispositivo. Lascia aperta la pagina finché non invii la ricevuta.",
     "title": "Le mie buste paga e spese",
     "intro": "Invia le ricevute delle spese di lavoro.",
     "queue": "Ricevute da verificare",

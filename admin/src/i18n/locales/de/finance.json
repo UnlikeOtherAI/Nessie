@@ -1,5 +1,7 @@
 {
   "employee": {
+    "check": "Prüfen",
+    "deviceDraft": "Der Entwurf konnte auf diesem Gerät nicht gespeichert werden. Lassen Sie diese Seite offen, bis Sie den Beleg gesendet haben.",
     "title": "Mein Gehalt und meine Auslagen",
     "intro": "Reichen Sie Belege für berufliche Ausgaben ein.",
     "queue": "Belege zur Prüfung",

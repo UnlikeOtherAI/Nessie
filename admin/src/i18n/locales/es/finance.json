@@ -1,5 +1,7 @@
 {
   "employee": {
+    "check": "Comprobar",
+    "deviceDraft": "No se pudo guardar el borrador en este dispositivo. Mantén esta página abierta hasta enviar el recibo.",
     "title": "Mi nómina y mis gastos",
     "intro": "Entrega los recibos de tus gastos de trabajo.",
     "queue": "Recibos por revisar",

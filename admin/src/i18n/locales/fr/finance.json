@@ -1,5 +1,7 @@
 {
   "employee": {
+    "check": "Vérifier",
+    "deviceDraft": "Cet appareil n’a pas pu enregistrer le brouillon. Gardez cette page ouverte jusqu’à l’envoi du justificatif.",
     "title": "Ma paie et mes frais",
     "intro": "Transmettez les justificatifs de vos frais professionnels.",
     "queue": "Justificatifs à vérifier",

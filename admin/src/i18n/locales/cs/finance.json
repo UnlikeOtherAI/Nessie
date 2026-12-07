@@ -1,5 +1,7 @@
 {
   "employee": {
+    "check": "Zkontrolovat",
+    "deviceDraft": "Koncept se do zařízení nepodařilo uložit. Nechte stránku otevřenou, dokud účtenku neodešlete.",
     "title": "Moje výplaty a výdaje",
     "intro": "Odevzdejte účtenky za pracovní výdaje.",
     "queue": "Účtenky ke kontrole",

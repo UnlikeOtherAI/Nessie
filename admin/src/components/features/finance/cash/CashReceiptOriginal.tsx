@@ -35,7 +35,7 @@ export function CashReceiptOriginal({ file, invalid, canUse, onChange }: {
           event.currentTarget.value = ''
         }} />
     </div>
-    <Input type="file" ref={original} accept="application/pdf,image/jpeg,image/png" required
+    <Input type="file" ref={original} accept="application/pdf,image/jpeg,image/png" required={!file}
       onChange={event => onChange(event.currentTarget.files?.[0])} />
     {preview && file && !invalid ? <img src={preview} alt={file.name}
       className="max-h-72 max-w-full justify-self-start object-contain" /> : null}
