@@ -94,6 +94,12 @@ const credentialReaches = (
   teamId: string,
 ): boolean => credential.teamId === teamId || credential.teams.some((team) => team.teamId === teamId)
 
+/** Carry the verified policy only on a selected-team MCP actor. */
+export const withPersonalAccessPolicy = (actor: AuthorizedActionContext, enabled: boolean): AuthorizedActionContext => {
+  const actionContext = { ...actor.actionContext, inheritPersonalAccess: enabled }
+  return { ...actor, actionContext }
+}
+
 /** This admission-only flag is refreshed when MCP rechecks the credential. */
 export const inheritsPersonalAccess = (actor: AuthorizedActionContext): boolean =>
   actor.actor.actorType === 'user' && Boolean(actor.actionContext.agentCredentialId)
