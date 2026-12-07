@@ -25,8 +25,12 @@ import type {
 export type LiveInboxActiveRoute = {
   accountId?: string
   allInboxes: boolean
+  direct?: boolean
   folder?: string
   inboxOverview: boolean
+  projectId?: string
+  section?: string
+  shared?: boolean
   source?: ConnectedMailSource
   threads: boolean
   unread: boolean
@@ -35,6 +39,8 @@ export type LiveInboxActiveRoute = {
 export type LiveInboxMenuContext = {
   activeRoute: LiveInboxActiveRoute
   mailAccounts: ConnectedMailAccountRecord[]
+  mailAccountsError?: boolean
+  mailAccountsPending?: boolean
   mailSummary: ConnectedMailAccountSummaryResponse | undefined
   markInboxPending: boolean
   markInboxScopeRead: (input: ChannelsInboxMarkReadInput) => void

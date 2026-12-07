@@ -299,25 +299,43 @@ export const createMailComposeActions = (
             payload.body,
           ),
         )
-        await emitAuditEvent(deps.prisma, {
-          action: result.status === 'held' ? 'gmail.draft.held' : 'email.sent',
-          actorContext: context,
-          outcome: 'success',
-          resourceId: result.actionId,
-          resourceType: 'mailbox_send_action',
-          metadata: { source: account.source, status: result.status, via: 'mcp', holdMs },
-        })
-        if (result.status === 'sent') {
+        if (result.status === 'sent' && !result.replayed) {
+          await emitAuditEvent(deps.prisma, {
+            action: 'email.sent',
+            actorContext: context,
+            outcome: 'success',
+            resourceId: result.actionId,
+            resourceType: 'mailbox_send_action',
+            metadata: { source: account.source, status: result.status, via: 'mcp', holdMs },
+          })
           await publishMailSendSettled(deps, actor, {
             actionId: result.actionId, accountId: account.accountId, source: account.source, status: 'sent',
           })
+        } else if (result.status === 'held' && !result.replayed) {
+          await emitAuditEvent(deps.prisma, {
+            action: 'gmail.draft.held',
+            actorContext: context,
+            outcome: 'success',
+            resourceId: result.actionId,
+            resourceType: 'mailbox_send_action',
+            metadata: { source: account.source, status: result.status, via: 'mcp', holdMs },
+          })
+        }
+        if (result.status === 'sent') {
           return { status: 'sent' as const, actionId: result.actionId, messageId: result.messageId }
         }
+        if (result.status === 'held') {
+          return {
+            status: 'held' as const,
+            actionId: result.actionId,
+            ...(result.sendAfter ? { sendAfter: result.sendAfter.toISOString() } : {}),
+            undoUrl: await undoUrlFor(account, result.actionId),
+          }
+        }
         return {
-          status: 'held' as const,
+          status: result.status,
           actionId: result.actionId,
-          sendAfter: result.sendAfter?.toISOString() ?? new Date(Date.now() + holdMs).toISOString(),
-          undoUrl: await undoUrlFor(account, result.actionId),
+          messageId: result.messageId,
         }
       }
 

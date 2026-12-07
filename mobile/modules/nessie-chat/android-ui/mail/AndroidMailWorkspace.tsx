@@ -200,8 +200,12 @@ export function AndroidMailWorkspace({
 
       {heldSend ? (
         <View style={[styles.snackbar, { backgroundColor: theme.rail, bottom: dockClearance + 14 }]}>
-          <Text style={[styles.snackText, { color: theme.railInk }]}>{t('Sending in %llds…', secondsLeft)}</Text>
-          <ChatButton palette={palette} title={t('Undo')} emphasis compact onPress={() => { void performUndoSend() }} />
+          <Text style={[styles.snackText, { color: theme.railInk }]}>
+            {secondsLeft > 0 ? t('Sending in %llds…', secondsLeft) : t('Sending…')}
+          </Text>
+          {secondsLeft > 0 ? (
+            <ChatButton palette={palette} title={t('Undo')} emphasis compact onPress={() => { void performUndoSend() }} />
+          ) : null}
         </View>
       ) : undoOrganise ? (
         <View style={[styles.snackbar, { backgroundColor: theme.rail, bottom: dockClearance + 14 }]}>

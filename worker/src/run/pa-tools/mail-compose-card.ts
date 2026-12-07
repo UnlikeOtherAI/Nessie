@@ -71,7 +71,7 @@ export const buildMailComposeCard = (
     ...(attachments.length > 0
       ? [{
           type: 'text' as const,
-          text: `Prepared files (${attachments.length}): ${attachments
+          markdown: `Prepared files (${attachments.length}): ${attachments
             .map((file) => `${file.filename} (${file.sizeBytes} bytes)`).join(', ')}`,
         }]
       : []),

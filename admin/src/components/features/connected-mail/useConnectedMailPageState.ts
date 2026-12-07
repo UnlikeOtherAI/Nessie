@@ -23,6 +23,7 @@ import {
 } from '../../../facades/mail/hooks'
 import { useMarkConnectedMailRead } from '../../../facades/mail/read-state'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { useToasts } from '../../../providers/ToastProvider'
 import { type FinanceBridgeTarget } from './MailBridgeDialogs'
 import { type SaveToDocsTarget } from './SaveMailAttachmentToDocsDialog'
 import { useMailboxKeyboardShortcuts } from './useMailboxKeyboardShortcuts'
@@ -64,6 +65,7 @@ export const useConnectedMailPageState = ({
   threadId?: string
 }) => {
   const { t } = useTranslation('mailConnections')
+  const { pushToast } = useToasts()
   const navigate = useOpenRoute()
   const [searchState, setSearchState] = useState({ draft: '', identity: '', query: '' })
   const [structuredDraft, setStructuredDraft] = useState<StructuredSearchState>(EMPTY_STRUCTURED_SEARCH)
@@ -206,8 +208,11 @@ export const useConnectedMailPageState = ({
     () => threads.find((item) => item.id === activeThreadId),
     [activeThreadId, threads],
   )
-  const replyTo = conversation.data?.messages.find((message) => message.id === (replyMessageId ?? forwardMessageId))
   const latestMessage = conversation.data?.messages[conversation.data.messages.length - 1]
+  const targetMessageId = replyMessageId ?? forwardMessageId
+  const replyTo = targetMessageId === 'latest'
+    ? latestMessage
+    : conversation.data?.messages.find((message) => message.id === targetMessageId)
 
   // A read that fails because the sign-in expired marks the account on the
   // server; reading the account again is what lets the page say "Reconnect"
@@ -267,6 +272,13 @@ export const useConnectedMailPageState = ({
     organise.mutate(
       { address: targetAddress, input: { action, folder: targetAddress.folder, threadIds: ids } },
       {
+        onError: (error) => {
+          pushToast({
+            body: formErrorMessage(error, t('mail.actions.organiseFailed')),
+            title: t('mail.actions.organiseFailed'),
+            tone: 'error',
+          })
+        },
         onSuccess: () => {
           setSelectedThreadIds((current) => {
             if (current.size === 0) return current

@@ -16,7 +16,7 @@ import { holdNativeInterfaceForeground } from '../../navigation/native-interface
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 
-import { NATIVE_INFO_RE, NATIVE_ROOM_RE, NATIVE_UUID_RE } from './native-chat-location'
+import { NATIVE_INBOX_RE, NATIVE_INFO_RE, NATIVE_ROOM_RE, NATIVE_UUID_RE } from './native-chat-location'
 
 const NativeConversationSections = lazy(() => import('../../components/features/channels/NativeConversationSections')
   .then(module => ({ default: module.NativeConversationSections })))
@@ -31,6 +31,7 @@ export function isNativePhoneChatRoute(path: string) {
   const clean = path.split('?')[0] ?? ''
   return supportsNativeChat() && (clean === '/channels/new' || clean === '/threads'
     || clean === '/unread-messages' || clean === '/alerts'
+    || NATIVE_INBOX_RE.test(clean)
     || room.test(clean) || roomSection.test(clean) || roomInfo.test(clean) || roomTools.test(clean))
 }
 

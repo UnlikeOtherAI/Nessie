@@ -288,10 +288,9 @@ export const runMailSendToFinanceTool = async (
     )
   }
 
-  const noteAmount = args.note?.match(/\b([1-9]\d*(?:\.\d{1,2})?|0\.\d*[1-9]\d*)\b/)?.[1]
-  const rawAmount = args.amount ?? noteAmount
+  const rawAmount = args.amount?.trim()
   if (!rawAmount || !/[1-9]/.test(rawAmount)) {
-    throw new Error('Supply a positive amount (for example "125.00") after reading the invoice or receipt.')
+    throw new Error('FINANCE_AMOUNT_REQUIRED: Provide a positive decimal amount for the receipt.')
   }
   const currency = FinanceCurrencySchema.parse(args.currency ?? book.currency ?? 'USD')
   const money = FinanceMoneySchema.parse({ currency, amount: rawAmount })

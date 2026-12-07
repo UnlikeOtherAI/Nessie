@@ -176,9 +176,11 @@ export const createMailRuntimeActions = (
     )
     if (!dispatchedVia && invite.organizer && account.source === 'mailbox' && account.canSend !== false) {
       const dtStamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')
+      const safeUid = invite.uid.replace(/[\r\n]+/g, ' ')
+      const safeSummary = invite.summary.replace(/[\r\n]+/g, ' ')
       const ics = [
         'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//UnlikeOtherAI//Nessie//EN', 'METHOD:REPLY',
-        'BEGIN:VEVENT', `UID:${invite.uid}`, `DTSTAMP:${dtStamp}`, `SUMMARY:${invite.summary}`,
+        'BEGIN:VEVENT', `UID:${safeUid}`, `DTSTAMP:${dtStamp}`, `SUMMARY:${safeSummary}`,
         `ATTENDEE;PARTSTAT=${IMIP_PARTSTAT[input.response]}:mailto:${account.address}`,
         'END:VEVENT', 'END:VCALENDAR',
       ].join('\r\n')
@@ -187,8 +189,8 @@ export const createMailRuntimeActions = (
         {
           idempotencyKey: randomUUID(),
           to: [invite.organizer],
-          subject: `${GOOGLE_RESPONSE[input.response]}: ${invite.summary}`.slice(0, 500),
-          body: `RSVP: ${IMIP_PARTSTAT[input.response]} for ${invite.summary}`,
+          subject: `${GOOGLE_RESPONSE[input.response]}: ${safeSummary}`.slice(0, 500),
+          body: `RSVP: ${IMIP_PARTSTAT[input.response]} for ${safeSummary}`,
           inReplyTo: message?.messageId ?? undefined,
         },
         serviceDeps, undefined,

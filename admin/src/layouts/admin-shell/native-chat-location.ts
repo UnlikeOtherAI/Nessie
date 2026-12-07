@@ -2,20 +2,36 @@ const UUID = '[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}'
 export const NATIVE_UUID_RE = new RegExp(`^${UUID}$`, 'i')
 export const NATIVE_ROOM_RE = new RegExp(`^/channels/${UUID}(?:/threads/${UUID}(?:/replies/${UUID})?)?/?$`, 'i')
 export const NATIVE_INFO_RE = new RegExp(`^/channels/${UUID}(?:/threads/${UUID})?/info(?:/members(?:/add)?)?/?$`, 'i')
+export const NATIVE_INBOX_RE = new RegExp(
+  '^/channels/inbox(?:/(?:all|direct|shared|threads|unread|compose'
+    + '|projects/[^/]+'
+    + '|mail/compose'
+    + '|mail/(?:gmail|microsoft|mailbox)/[^/]+(?:/(?:compose|threads/[^/]+|[^/]+))?))?/?$',
+  'i',
+)
+
+const MAIL_NATIVE_QUERY = /^(?:filter|folder|mode|reply|replyAll|forward|threadId|draftId|new|compose)$/
 
 function hasAllowedNativeQuery(path: string, search: string): boolean {
   if (!search) return true
   const alerts = path === '/alerts'
   const info = !alerts && NATIVE_INFO_RE.test(path)
   const room = !alerts && !info && NATIVE_ROOM_RE.test(path)
+  const inbox = !alerts && !info && !room && NATIVE_INBOX_RE.test(path)
   const tabs = /^(?:conversations|messages|files|to-dos|triggers|automations|agents)$/
   for (const [k, v] of new URLSearchParams(search)) {
+    if (k === 'agentCard') return false
     if (alerts) {
       if (!/^(?:unread|cursor|page|direction|limit)$/.test(k)) return false
-    } else if (path === '/threads') {
+    } else if (path === '/threads' || path === '/channels/inbox/threads') {
       if (k !== 'research' || (v !== 'new' && !NATIVE_UUID_RE.test(v))) return false
     } else if (path === '/unread-messages') {
       if (k !== 'channelId' || !NATIVE_UUID_RE.test(v)) return false
+    } else if (path === '/channels/inbox/unread') {
+      if (k === 'channelId') return false
+      if (k !== 'section' || !/^(?:all|projects|direct|shared)$/.test(v)) return false
+    } else if (inbox) {
+      if (!MAIL_NATIVE_QUERY.test(k)) return false
     } else if (info) {
       if (k === 'section') {
         if (!/^(?:general|agents|notifications|responses|automations|webhooks)$/.test(v)) return false

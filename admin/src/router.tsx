@@ -236,8 +236,12 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
       { path: '/calendar', element: lazyElement(TeamCalendarPage, 'detail') },
       { path: '/channels/inbox', element: lazyElement(ChannelsInboxTriagePage, 'list') },
       { path: '/channels/inbox/all', element: lazyElement(ConnectedMailPage, 'feed') },
+      { path: '/channels/inbox/direct', element: lazyElement(ChannelsInboxTriagePage, 'list') },
+      { path: '/channels/inbox/shared', element: lazyElement(ChannelsInboxTriagePage, 'list') },
+      { path: '/channels/inbox/projects/:projectId', element: lazyElement(ChannelsInboxTriagePage, 'list') },
       { path: '/channels/inbox/threads', element: lazyElement(ThreadsPage, 'list') },
       { path: '/channels/inbox/unread', element: lazyElement(ChannelsInboxTriagePage, 'list') },
+      { path: '/channels/inbox/mail/compose', element: lazyElement(ConnectedMailPage, 'feed') },
       { path: '/channels/inbox/mail/:source/:accountId', element: lazyElement(ConnectedMailPage, 'feed') },
       {
         path: '/channels/inbox/mail/:source/:accountId/threads/:threadId',

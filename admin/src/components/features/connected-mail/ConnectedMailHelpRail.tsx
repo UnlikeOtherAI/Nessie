@@ -10,7 +10,6 @@ import {
 } from '../../../facades/personal-assistant/hooks'
 import { conversationPath } from '../../../lib/conversation-path'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
-import { useToasts } from '../../../providers/ToastProvider'
 import { HelpRail, HelpRailSection } from '../../shared/HelpRail'
 import { MailAiAppsDoorway } from '../paired-agents/MailAiAppsDoorway'
 
@@ -27,7 +26,6 @@ type MailHelpRailContext = {
 const MailAgentAssistantPanel = ({ context }: { context: MailHelpRailContext }) => {
   const { t } = useTranslation('mailConnections')
   const openRoute = useOpenRoute()
-  const { pushToast } = useToasts()
   const paQuery = usePersonalAssistant()
   const bootstrap = usePersonalAssistantBootstrap()
   const startConversation = useStartAgentConversation()
@@ -53,9 +51,6 @@ const MailAgentAssistantPanel = ({ context }: { context: MailHelpRailContext }) 
     const composed = context.threadId
       ? `${promptText}\n\n[${contextSummary} · ${context.subject || context.threadId}]`
       : `${promptText}\n\n[${contextSummary}]`
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(composed).catch(() => undefined)
-    }
     try {
       const pa = paQuery.data?.agent && paQuery.data.channel
         ? paQuery.data
@@ -63,10 +58,8 @@ const MailAgentAssistantPanel = ({ context }: { context: MailHelpRailContext }) 
       const started = await startConversation.mutateAsync({
         agentId: pa.agent.id,
         channelId: pa.channel.id,
-      })
-      pushToast({
-        body: t('help.promptCopiedBody'),
-        title: t('help.askAgent'),
+        clientMessageId: crypto.randomUUID(),
+        message: composed,
       })
       void openRoute(conversationPath(started.conversation), { state: focusComposerState() })
     } catch (err) {

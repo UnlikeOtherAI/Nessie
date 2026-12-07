@@ -81,18 +81,34 @@ export const ConnectedMailPage = () => {
     redirect({ hash: routeLocation.hash, pathname: nextPath, search: routeLocation.search })
   }, [isLegacyMailRoute, redirect, routeLocation.hash, routeLocation.pathname, routeLocation.search])
 
+  const isDefaultComposeRoute = routeLocation.pathname === '/channels/inbox/mail/compose'
   const isAllInboxes = routeLocation.pathname === '/channels/inbox/all'
   const baseAddress = accountAddress(source, accountId)
   const folder = searchParams.get('folder') ?? undefined
   const address = baseAddress ? { ...baseAddress, ...(folder ? { folder } : {}) } : null
   const accounts = useConnectedMailAccounts()
+  useEffect(() => {
+    if (!isDefaultComposeRoute || accounts.isPending) return
+    const target = accounts.data?.find((item) => item.canCompose) ?? accounts.data?.[0]
+    redirect(
+      target
+        ? { pathname: `${mailPath({ accountId: target.id, source: target.source })}/compose`, search: routeLocation.search }
+        : { pathname: '/channels/inbox' },
+    )
+  }, [accounts.data, accounts.isPending, isDefaultComposeRoute, redirect, routeLocation.search])
+
   const account = accounts.data?.find((item) => item.source === source && item.id === accountId)
   const isCompose = Boolean(address && routeLocation.pathname.endsWith('/compose'))
   const [filter, setFilter] = useTabParam<ConnectedMailThreadFilter>('filter', MAIL_FILTERS, 'all')
   const replyThreadId = searchParams.get('threadId') ?? undefined
-  const replyMessageId = searchParams.get('reply') ?? undefined
-  const forwardMessageId = searchParams.get('forward') ?? undefined
-  const replyMode: MailReplyMode = searchParams.get('replyAll') === '1' ? 'all' : 'sender'
+  const modeParam = searchParams.get('mode')
+  const replyMessageId = searchParams.get('reply')
+    ?? ((modeParam === 'reply' || modeParam === 'reply_all') && replyThreadId ? 'latest' : undefined)
+  const forwardMessageId = searchParams.get('forward')
+    ?? (modeParam === 'forward' ? (searchParams.get('reply') ?? (replyThreadId ? 'latest' : undefined)) : undefined)
+  const replyMode: MailReplyMode = searchParams.get('replyAll') === '1' || modeParam === 'reply_all'
+    ? 'all'
+    : 'sender'
   const agentCardParam = searchParams.get('agentCard')
   const agentCardId = isUuid(agentCardParam) ? agentCardParam : undefined
   const agentCard = useAgentCard(agentCardId)
@@ -148,7 +164,7 @@ export const ConnectedMailPage = () => {
     threadId,
   })
 
-  if (isLegacyMailRoute) return null
+  if (isLegacyMailRoute || isDefaultComposeRoute) return null
   if (!isAllInboxes && !address) return <ConnectedMailAccounts />
 
   const closeCompose = () => navigation?.performRouteBack()
@@ -262,6 +278,7 @@ export const ConnectedMailPage = () => {
       hasProblem={Boolean(problem)}
       isAllInboxes={isAllInboxes}
       onMoveSelected={!isAllInboxes ? () => {
+        state.organise.reset()
         state.setMoveTargetIds([...state.selectedThreadIds])
         state.setMoveDialogOpen(true)
       } : undefined}
@@ -320,6 +337,7 @@ export const ConnectedMailPage = () => {
           onOrganise={(action) => {
             if (!state.effectiveAddress || !state.activeThreadId) return
             if (action === 'move') {
+              state.organise.reset()
               state.setMoveTargetIds([state.activeThreadId])
               state.setMoveDialogOpen(true)
               return
@@ -430,7 +448,10 @@ export const ConnectedMailPage = () => {
         isError={state.organise.isError}
         isPending={state.organise.isPending}
         moveFolderId={state.moveFolderId}
-        onClose={() => state.setMoveDialogOpen(false)}
+        onClose={() => {
+          state.organise.reset()
+          state.setMoveDialogOpen(false)
+        }}
         onConfirm={() => {
           if (!state.effectiveAddress || state.moveTargetIds.length === 0 || !state.moveFolderId) return
           state.organise.mutate(

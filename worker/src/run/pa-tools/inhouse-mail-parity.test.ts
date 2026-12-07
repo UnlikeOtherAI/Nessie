@@ -78,7 +78,7 @@ test('runtime tool catalog includes all Wave 3 parity tools with valid summaries
       `${toolId} copy must not mention restricted runtime naming`)
   }
 
-  for (const gatedMailId of ['mailbox_send', 'gmail_draft_send', 'm365_send']) {
+  for (const gatedMailId of ['mailbox_send', 'gmail_draft_send', 'm365_send', 'mail_calendar_rsvp']) {
     assert.equal(STRUCTURALLY_APPROVAL_GATED_TOOL_IDS.has(gatedMailId), true, `${gatedMailId} must be approval-gated`)
   }
   for (const nonSendMailId of [
@@ -91,7 +91,6 @@ test('runtime tool catalog includes all Wave 3 parity tools with valid summaries
     'mailbox_attachment_save',
     'mail_create_ticket',
     'mail_send_to_finance',
-    'mail_calendar_rsvp',
   ]) {
     assert.equal(STRUCTURALLY_APPROVAL_GATED_TOOL_IDS.has(nonSendMailId), false,
       `${nonSendMailId} should not require structural send approval`)
@@ -341,6 +340,7 @@ test('mail_send_to_finance enforces Only you guard, MIME/magic-byte check, and c
       threadId: 'thread-abc',
       messageId: 'msg-1',
       attachmentIndex: 0,
+      amount: '125.00',
       note: 'Hotel invoice',
       confirmSharedFinance: true,
     },

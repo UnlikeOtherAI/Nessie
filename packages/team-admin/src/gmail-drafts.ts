@@ -439,17 +439,28 @@ export { discardDraftForUser } from './gmail-draft-discard.js'
 export const undoHeldSend = async (
   prisma: PrismaClient,
   input: { organizationId: string; userId: string; draftActionId: string },
+  deps: { now?: () => Date } = {},
 ): Promise<GmailDraftActionRecord> => {
+  const now = deps.now?.() ?? new Date()
+  const whereOwned = {
+    id: input.draftActionId,
+    organizationId: input.organizationId,
+    ownerUserId: input.userId,
+  }
   const claimed = await prisma.gmailDraftAction.updateMany({
     where: {
-      id: input.draftActionId,
-      organizationId: input.organizationId,
-      ownerUserId: input.userId,
+      ...whereOwned,
       state: 'sending',
+      sendAfter: { gt: now },
     },
     data: { state: 'draft', sendAfter: null, claimedAt: null, heldHumanSendFingerprint: null },
   })
-  if (claimed.count !== 1) throw new GmailDraftError('DRAFT_NOT_SENDABLE')
+  if (claimed.count !== 1) {
+    const existing = await prisma.gmailDraftAction.findFirst({ where: whereOwned })
+    if (!existing) throw new GmailDraftError('DRAFT_NOT_FOUND')
+    if (existing.state === 'draft') return toRecord(existing)
+    throw new GmailDraftError('DRAFT_NOT_SENDABLE')
+  }
   const row = await prisma.gmailDraftAction.findUniqueOrThrow({
     where: { id: input.draftActionId },
   })

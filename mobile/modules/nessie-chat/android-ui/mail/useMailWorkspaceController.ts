@@ -190,15 +190,58 @@ export function useMailWorkspaceController({
 
   useEffect(() => {
     if (!heldSend) { setSecondsLeft(0); return }
+    let cancelled = false
+    let verifying = false
+    const verifySettlement = async () => {
+      if (verifying) return
+      verifying = true
+      const actionPath = `/api/mail/send-actions/${encodeURIComponent(heldSend.actionId)}`
+      for (let attempt = 0; attempt < 15 && !cancelled; attempt += 1) {
+        try {
+          const res = record(await api.get(actionPath))
+          const state = text(res.state)
+          if (state === 'sent') {
+            if (!cancelled) {
+              setHeldSend(null)
+              setBannerText(t('Email sent'))
+              void loadThreads()
+            }
+            return
+          }
+          if (state === 'cancelled' || state === 'draft') {
+            if (!cancelled) {
+              setHeldSend(null)
+              setComposeDraft({ ...heldSend.snapshot, idempotencyKey: newMailIdempotencyKey() })
+              setBannerText(t('Send cancelled — draft restored'))
+            }
+            return
+          }
+          if (state === 'delivery_unknown' || state === 'failed') {
+            if (!cancelled) {
+              setHeldSend(null)
+              setBannerText(t('Delivery failed — check Sent mail before resending'))
+            }
+            return
+          }
+        } catch {
+          // Transient poll error; continue retrying until settled or exhausted.
+        }
+        await new Promise(resolve => setTimeout(resolve, 800))
+      }
+      if (!cancelled) {
+        setHeldSend(null)
+        setBannerText(t('Delivery failed — check Sent mail before resending'))
+      }
+    }
     const tick = () => {
       const remaining = Math.max(0, Math.ceil((heldSend.sendAfterMs - Date.now()) / 1000))
       setSecondsLeft(remaining)
-      if (remaining === 0) setHeldSend(null)
+      if (remaining === 0) void verifySettlement()
     }
     tick()
     const interval = setInterval(tick, 400)
-    return () => clearInterval(interval)
-  }, [heldSend])
+    return () => { cancelled = true; clearInterval(interval) }
+  }, [api, heldSend, loadThreads, t])
 
   const selectionMode = selectedIds.size > 0
   useEffect(() => {

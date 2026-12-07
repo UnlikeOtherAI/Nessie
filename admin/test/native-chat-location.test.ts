@@ -32,6 +32,12 @@ test('the native chat preview admits compose, alerts, info, research, tab and me
   assert.equal(native({ state: { highlightMessageId: 'not-a-uuid' } }), false)
   assert.equal(native({ state: { highlightCallId: 'call' } }), false)
   assert.equal(native({ state: { interfaceChatPresenter: 'web' } }), false)
+  assert.equal(native({ pathname: '/channels/inbox' }), true)
+  assert.equal(native({ pathname: '/channels/inbox/direct' }), true)
+  assert.equal(native({ pathname: '/channels/inbox/unread', search: '?section=direct' }), true)
+  assert.equal(native({ pathname: '/channels/inbox/unread', search: `?channelId=${channel}` }), false)
+  assert.equal(native({ pathname: '/channels/inbox/mail/gmail/acc-1/compose', search: '?mode=reply&threadId=t-1' }), true)
+  assert.equal(native({ pathname: '/channels/inbox/mail/gmail/acc-1/compose', search: `?agentCard=${message}` }), false)
 })
 
 test('consuming a one-shot intent keeps its web screen until the next person-requested navigation', () => {

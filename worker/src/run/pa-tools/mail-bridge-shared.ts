@@ -1,5 +1,4 @@
 import {
-  mailboxDialOptions,
   readMailboxMessageParts,
 } from '@nessie/agent-mail'
 import type { FetchLike as GoogleFetchLike } from '@nessie/comms-google'
@@ -12,6 +11,7 @@ import type {
 } from '@nessie/schemas'
 import {
   listConnectedMailAccounts,
+  mailboxDialOptions,
   openMailboxEndpoints,
   readConnectedMailAttachment,
   readConnectedMailConversation,
@@ -156,7 +156,7 @@ export const readBridgeMessages = async (
         inReplyTo: message.inReplyTo,
         ...(message.calendarInvite ? { calendarInvite: message.calendarInvite } : {}),
         attachments: message.attachments.map((file, idx) => ({
-          index: typeof file.index === 'number' ? file.index : idx,
+          index: idx,
           ...(file.partId ? { partId: file.partId } : {}),
           filename: file.filename,
           contentType: file.contentType,
@@ -245,12 +245,15 @@ export const readBridgeAttachmentBytes = async (
       mailboxDialOptions(),
     )
     const file = parts?.[0]
-    if (!file) {
+    if (!file || file.status === 'missing') {
       throw new Error('That email attachment could not be found on the mailbox message.')
     }
+    if (file.status === 'too_large') {
+      throw new Error(`That attachment is larger than ${FETCHED_FILE_MAX_BYTES} bytes.`)
+    }
     return {
-      content: file.bytes,
-      filename: file.filename,
+      content: file.content,
+      filename: file.filename || `attachment-${input.attachmentIndex + 1}`,
       contentType: file.contentType,
     }
   }

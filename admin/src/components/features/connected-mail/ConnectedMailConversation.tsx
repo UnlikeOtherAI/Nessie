@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { VirtualTranscript } from '../../primitives/VirtualTranscript'
+import { Popover } from '../../overlays/Popover'
 import { useTranslation } from 'react-i18next'
 import {
   mailReplyRecipients,
@@ -58,6 +59,12 @@ const domainOfEmail = (address: string | undefined | null): string | null => {
   return at >= 0 ? address.slice(at + 1).trim().toLowerCase() : null
 }
 
+const CONSUMER_MAIL_DOMAINS = new Set([
+  'gmail.com', 'googlemail.com', 'outlook.com', 'hotmail.com', 'live.com', 'msn.com',
+  'icloud.com', 'me.com', 'mac.com', 'yahoo.com', 'ymail.com', 'proton.me',
+  'protonmail.com', 'aol.com', 'gmx.com', 'fastmail.com',
+])
+
 /** Live-provider conversation reader. Bodies are sanitized by the server and
  * retain the existing remote-content reveal affordance rather than a second
  * HTML rendering path. */
@@ -83,6 +90,8 @@ export const ConnectedMailConversationView = ({
   const { token } = useAuthSession()
   const { attachmentViewer, openAttachment } = useAttachmentViewer(token)
   const [expandedRecipients, setExpandedRecipients] = useState<Record<string, boolean>>({})
+  const [moreOpen, setMoreOpen] = useState(false)
+  const moreTriggerRef = useRef<HTMLButtonElement | null>(null)
 
   const latestMessage = conversation.messages[conversation.messages.length - 1]
   const ownDomain = domainOfEmail(ownAddress)
@@ -92,6 +101,9 @@ export const ConnectedMailConversationView = ({
         .map((att, index) => ({ att, index, msg }))
         .filter(({ att }) => isFinanceCandidate(att.contentType)),
     )[0]
+  const hasMoreActions = Boolean(
+    onOrganise || onOpenCreateTicket || (onOpenSendToFinance && financeAttachment) || onOpenShareInChannel,
+  )
 
   return (
     <section aria-label={t('compose.conversation')} className="flex min-h-0 flex-col overflow-y-auto" data-testid="connected-mail-conversation">
@@ -132,38 +144,11 @@ export const ConnectedMailConversationView = ({
               <button
                 className="admin-button admin-button-secondary admin-button-compact"
                 disabled={organiseBusy}
-                onClick={() => onOrganise(flagged ? 'unflag' : 'flag')}
-                type="button"
-              >
-                <Icon name="star" size="sm" />
-                <span>{t(flagged ? 'mail.actions.unflag' : 'mail.actions.flag')}</span>
-              </button>
-              <button
-                className="admin-button admin-button-secondary admin-button-compact"
-                disabled={organiseBusy}
-                onClick={() => onOrganise(unread ? 'mark_read' : 'mark_unread')}
-                type="button"
-              >
-                <Icon name={unread ? 'check' : 'mail'} size="sm" />
-                <span>{t(unread ? 'mail.actions.markRead' : 'mail.actions.markUnread')}</span>
-              </button>
-              <button
-                className="admin-button admin-button-secondary admin-button-compact"
-                disabled={organiseBusy}
                 onClick={() => onOrganise('archive')}
                 type="button"
               >
                 <Icon name="archive" size="sm" />
                 <span>{t('mail.actions.archive')}</span>
-              </button>
-              <button
-                className="admin-button admin-button-secondary admin-button-compact"
-                disabled={organiseBusy}
-                onClick={() => onOrganise('move')}
-                type="button"
-              >
-                <Icon name="folder" size="sm" />
-                <span>{t('mail.actions.move')}</span>
               </button>
               <button
                 className="admin-button admin-button-secondary admin-button-compact text-[color:var(--danger-text)]"
@@ -177,45 +162,6 @@ export const ConnectedMailConversationView = ({
             </>
           ) : null}
 
-          <span className="mx-1 h-4 w-px bg-[color:var(--sep)]" />
-
-          {onOpenCreateTicket ? (
-            <button
-              className="admin-button admin-button-secondary admin-button-compact"
-              onClick={onOpenCreateTicket}
-              type="button"
-            >
-              <Icon name="checklist" size="sm" />
-              <span>{t('bridges.createTicket')}</span>
-            </button>
-          ) : null}
-          {onOpenSendToFinance && financeAttachment ? (
-            <button
-              className="admin-button admin-button-secondary admin-button-compact"
-              onClick={() =>
-                onOpenSendToFinance({
-                  attachmentIndex: financeAttachment.index,
-                  attachments: financeAttachment.msg.attachments,
-                  messageId: financeAttachment.msg.id,
-                  threadId: financeAttachment.msg.threadId || (threadId ?? conversation.id),
-                })
-              }
-              type="button"
-            >
-              <Icon name="credits" size="sm" />
-              <span>{t('bridges.sendToFinance')}</span>
-            </button>
-          ) : null}
-          {onOpenShareInChannel ? (
-            <button
-              className="admin-button admin-button-secondary admin-button-compact"
-              onClick={onOpenShareInChannel}
-              type="button"
-            >
-              <Icon name="share" size="sm" />
-              <span>{t('bridges.shareInChannel')}</span>
-            </button>
-          ) : null}
           {onAskAgent ? (
             <button
               className="admin-button admin-button-secondary admin-button-compact"
@@ -225,6 +171,111 @@ export const ConnectedMailConversationView = ({
               <Icon name="sparkles" size="sm" />
               <span>{t('help.askAgent')}</span>
             </button>
+          ) : null}
+
+          {hasMoreActions ? (
+            <>
+              <button
+                aria-expanded={moreOpen}
+                aria-haspopup="menu"
+                aria-label={t('mail.actions.moreActions')}
+                className="admin-button admin-button-secondary admin-button-compact"
+                onClick={() => setMoreOpen((open) => !open)}
+                ref={moreTriggerRef}
+                type="button"
+              >
+                <Icon name="ellipsis" size="sm" />
+                <span>{t('mail.actions.moreActions')}</span>
+              </button>
+              <Popover
+                anchorOrigin
+                anchorRef={moreTriggerRef}
+                className="min-w-52 rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] p-1 shadow-lg"
+                label={t('mail.actions.moreActions')}
+                onClose={() => setMoreOpen(false)}
+                open={moreOpen}
+                placement="bottom-end"
+                role="menu"
+              >
+                <div className="flex flex-col">
+                  {onOrganise ? (
+                    <>
+                      <button
+                        className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-[color:var(--tx)] hover:bg-[color:var(--surface)] disabled:opacity-50"
+                        disabled={organiseBusy}
+                        onClick={() => { setMoreOpen(false); onOrganise(flagged ? 'unflag' : 'flag') }}
+                        role="menuitem"
+                        type="button"
+                      >
+                        <Icon name="star" size="sm" />
+                        <span>{t(flagged ? 'mail.actions.unflag' : 'mail.actions.flag')}</span>
+                      </button>
+                      <button
+                        className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-[color:var(--tx)] hover:bg-[color:var(--surface)] disabled:opacity-50"
+                        disabled={organiseBusy}
+                        onClick={() => { setMoreOpen(false); onOrganise(unread ? 'mark_read' : 'mark_unread') }}
+                        role="menuitem"
+                        type="button"
+                      >
+                        <Icon name={unread ? 'check' : 'mail'} size="sm" />
+                        <span>{t(unread ? 'mail.actions.markRead' : 'mail.actions.markUnread')}</span>
+                      </button>
+                      <button
+                        className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-[color:var(--tx)] hover:bg-[color:var(--surface)] disabled:opacity-50"
+                        disabled={organiseBusy}
+                        onClick={() => { setMoreOpen(false); onOrganise('move') }}
+                        role="menuitem"
+                        type="button"
+                      >
+                        <Icon name="folder" size="sm" />
+                        <span>{t('mail.actions.move')}</span>
+                      </button>
+                    </>
+                  ) : null}
+                  {onOpenCreateTicket ? (
+                    <button
+                      className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-[color:var(--tx)] hover:bg-[color:var(--surface)]"
+                      onClick={() => { setMoreOpen(false); onOpenCreateTicket() }}
+                      role="menuitem"
+                      type="button"
+                    >
+                      <Icon name="checklist" size="sm" />
+                      <span>{t('bridges.createTicket')}</span>
+                    </button>
+                  ) : null}
+                  {onOpenSendToFinance && financeAttachment ? (
+                    <button
+                      className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-[color:var(--tx)] hover:bg-[color:var(--surface)]"
+                      onClick={() => {
+                        setMoreOpen(false)
+                        onOpenSendToFinance({
+                          attachmentIndex: financeAttachment.index,
+                          attachments: financeAttachment.msg.attachments,
+                          messageId: financeAttachment.msg.id,
+                          threadId: financeAttachment.msg.threadId || (threadId ?? conversation.id),
+                        })
+                      }}
+                      role="menuitem"
+                      type="button"
+                    >
+                      <Icon name="credits" size="sm" />
+                      <span>{t('bridges.sendToFinance')}</span>
+                    </button>
+                  ) : null}
+                  {onOpenShareInChannel ? (
+                    <button
+                      className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-[color:var(--tx)] hover:bg-[color:var(--surface)]"
+                      onClick={() => { setMoreOpen(false); onOpenShareInChannel() }}
+                      role="menuitem"
+                      type="button"
+                    >
+                      <Icon name="share" size="sm" />
+                      <span>{t('bridges.shareInChannel')}</span>
+                    </button>
+                  ) : null}
+                </div>
+              </Popover>
+            </>
           ) : null}
         </div>
       ) : null}
@@ -236,7 +287,13 @@ export const ConnectedMailConversationView = ({
         follow={false} gap={16} itemKey={(message) => message.id} renderItem={(message, index) => {
           const sender = message.from ? splitMailSender(message.from) : null
           const senderDomain = domainOfEmail(sender?.address)
-          const isExternal = Boolean(ownDomain && senderDomain && senderDomain !== ownDomain && !message.providerSent)
+          const isExternal = Boolean(
+            ownDomain
+            && !CONSUMER_MAIL_DOMAINS.has(ownDomain)
+            && senderDomain
+            && senderDomain !== ownDomain
+            && !message.providerSent,
+          )
           const all = ownAddress ? mailReplyRecipients(message, ownAddress, 'all') : null
           const single = ownAddress ? mailReplyRecipients(message, ownAddress) : null
           const canReplyAll = all && single && all.to.length + all.cc.length > single.to.length

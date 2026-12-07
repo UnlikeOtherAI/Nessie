@@ -103,9 +103,13 @@ enum ChatPath {
       url.fragment == nil else { return nil }
     let segments = url.path.split(separator: "/", omittingEmptySubsequences: true).map(String.init)
     guard !segments.isEmpty else { return nil }
+    if nonEmptyQuery(url, "agentCard") != nil { return nil }
 
     if (segments == ["threads"] && research(path) == nil) || segments == ["channels", "inbox", "threads"] {
       return .threads
+    }
+    if segments == ["channels", "inbox", "unread"], nonEmptyQuery(url, "channelId") != nil {
+      return nil
     }
     if segments == ["unread-messages"] || segments == ["channels", "inbox", "unread"] {
       return .unread(.all)
@@ -127,6 +131,8 @@ enum ChatPath {
     } else if segments.count >= 2, segments[0] == "channels", segments[1] == "inbox" {
       if segments.count == 2 || (segments.count == 3 && segments[2] == "all") {
         mailSegments = []
+      } else if segments.count == 3, segments[2] == "compose" {
+        mailSegments = ["compose"]
       } else if segments.count >= 3, segments[2] == "mail" {
         mailSegments = Array(segments.dropFirst(3))
       } else {
@@ -141,13 +147,17 @@ enum ChatPath {
     let filter = nonEmptyQuery(url, "filter")
 
     func composeTarget(account: MailAccountRouteRef?) -> MailComposeRouteTarget {
-      MailComposeRouteTarget(
+      let rawMode = nonEmptyQuery(url, "mode")
+      let mode: String? = (rawMode == "reply_all" || nonEmptyQuery(url, "replyAll") == "1")
+        ? "replyAll"
+        : (nonEmptyQuery(url, "forward") != nil ? "forward" : rawMode)
+      return MailComposeRouteTarget(
         account: account,
         folder: folder,
         threadID: nonEmptyQuery(url, "threadId"),
         draftID: nonEmptyQuery(url, "draftId"),
-        replyMessageID: nonEmptyQuery(url, "reply"),
-        mode: nonEmptyQuery(url, "mode"),
+        replyMessageID: nonEmptyQuery(url, "reply") ?? nonEmptyQuery(url, "forward"),
+        mode: mode,
         to: nonEmptyQuery(url, "to"),
         subject: nonEmptyQuery(url, "subject"),
         body: nonEmptyQuery(url, "body")
@@ -168,8 +178,13 @@ enum ChatPath {
     if mailSegments.count == 2 {
       return .mailInbox(account: account, folder: folder, filter: filter)
     }
-    if mailSegments.count == 3, mailSegments[2] == "compose" {
-      return .mailCompose(composeTarget(account: account))
+    if mailSegments.count == 3 {
+      if mailSegments[2] == "compose" {
+        return .mailCompose(composeTarget(account: account))
+      }
+      if !mailSegments[2].isEmpty {
+        return .mailThread(account: account, threadID: mailSegments[2], folder: folder)
+      }
     }
     if mailSegments.count == 4, mailSegments[2] == "threads", !mailSegments[3].isEmpty {
       return .mailThread(account: account, threadID: mailSegments[3], folder: folder)

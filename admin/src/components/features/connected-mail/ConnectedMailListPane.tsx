@@ -129,10 +129,30 @@ export const MailListPane = ({
           <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
             {degradedAccounts.map((item) => {
               const target = accounts?.find((a) => a.id === item.accountId && a.source === item.source)
+              const reasonText =
+                item.reason === 'needs_reauthorization'
+                  ? t('inbox.degradedReasons.needs_reauthorization')
+                  : item.reason === 'disabled'
+                    ? t('inbox.degradedReasons.disabled')
+                    : item.reason === 'no_read_access'
+                      ? t('inbox.degradedReasons.no_read_access')
+                      : item.reason === 'rate_limited'
+                        ? t('inbox.degradedReasons.rate_limited')
+                        : item.reason === 'timeout'
+                          ? t('inbox.degradedReasons.timeout')
+                          : item.reason === 'stale_cursor'
+                            ? t('inbox.degradedReasons.stale_cursor')
+                            : item.reason === 'unsupported_filter'
+                              ? t('inbox.degradedReasons.unsupported_filter')
+                              : item.reason === 'unavailable'
+                                ? t('inbox.degradedReasons.unavailable')
+                                : item.reason === 'upstream_error'
+                                  ? t('inbox.degradedReasons.upstream_error')
+                                  : t('inbox.degradedReasons.unknown')
               return (
                 <li className="inline-flex items-center gap-1.5" key={`${item.source}:${item.accountId}`}>
-                  <span>{item.label}: {item.reason}</span>
-                  {target ? (
+                  <span>{item.label}: {reasonText}</span>
+                  {target && item.reason === 'needs_reauthorization' ? (
                     <button
                       className="underline"
                       onClick={() => onOpenSettings(target)}

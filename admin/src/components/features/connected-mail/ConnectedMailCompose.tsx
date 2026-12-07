@@ -81,6 +81,7 @@ export const ConnectedMailCompose = ({
   const [activeGmailDraftId, setActiveGmailDraftId] = useState<string | undefined>(gmailDraftId)
   const [attachDocsOpen, setAttachDocsOpen] = useState(false)
   const [undoToastError, setUndoToastError] = useState<string | null>(null)
+  const [undoToastDismissed, setUndoToastDismissed] = useState(false)
   const [sent, setSent] = useState<ConnectedMailDraftResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [recipientErrors, setRecipientErrors] = useState<RecipientErrors>({})
@@ -196,6 +197,10 @@ export const ConnectedMailCompose = ({
     gmailDraftId, hydratedDraftRef, lastAutosavedRef, providerDraftRef, replyTo?.id, setAutosaveStatus,
   ])
 
+  useEffect(() => {
+    setUndoToastDismissed(false)
+  }, [activeHeldSend?.actionId, activeHeldSend?.sendAfter])
+
   const updateComposeDraft = (next: MailComposeDraft | ((current: MailComposeDraft) => MailComposeDraft)) => {
     editedProviderDraftRef.current = true
     setAutosaveStatus('idle')
@@ -236,13 +241,16 @@ export const ConnectedMailCompose = ({
   const gmailActionLocked = Boolean(address.source === 'gmail' && gmailActionId && (
     gmailActionStatus.isPending || gmailActionStatus.isError || gmailActionStatus.data?.state !== 'draft'
   ))
-  const showUndoToast = Boolean(
+  const hasActiveHold = Boolean(
     activeHeldSend
     && isFutureDate(activeHeldSend.sendAfter)
     && universalSendAction.data?.state !== 'sent'
     && universalSendAction.data?.state !== 'cancelled',
   )
-  const composerLocked = !account.canSend || gmailActionLocked || mailboxSendLocked || showUndoToast
+  const showUndoToast = hasActiveHold
+    && !undoToastDismissed
+    && !(sentConfirmation && address.source === 'gmail')
+  const composerLocked = !account.canSend || gmailActionLocked || mailboxSendLocked || hasActiveHold
     || send.isPending || createDraft.isPending || updateDraft.isPending
   const mediaReview = useEmailMediaCheck(!sentConfirmation && account.canSend ? media?.check : undefined,
     draft.draft.body, send.error)
@@ -285,7 +293,7 @@ export const ConnectedMailCompose = ({
   const toastPortal = showUndoToast && activeHeldSend ? (
     <MailUndoSendToast
       errorMessage={undoToastError}
-      onDismiss={() => setComposeDraft((current) => ({ ...current, heldSend: undefined }))}
+      onDismiss={() => setUndoToastDismissed(true)}
       onUndo={() => void undoGmailSend()}
       sendAfter={activeHeldSend.sendAfter}
       undoPending={undo.isPending}

@@ -646,7 +646,7 @@ extension ChannelsHomeData {
 
     if orderedAccounts.isEmpty {
       let connectID = "inbox:mail:connect"
-      actions[connectID + "#open"] = .web("/settings/connections")
+      actions[connectID + "#open"] = .web("/settings/accounts")
       let connectEntry = MenuEntry(
         id: connectID, kind: "row", depth: 1, title: L("Connect email"), hint: nil, count: nil, countLabel: nil,
         unread: nil, unreadLabel: nil, badge: nil, badgeLabel: nil, icon: "mail", avatar: nil, glyph: nil,
@@ -662,6 +662,13 @@ extension ChannelsHomeData {
         let rowID = "inbox:mail:" + key
         let source = account["source"].text
         let accountID = account.id
+        let accountScope = account["scope"].text
+        let encodedAccountID = encodedSegment(accountID)
+        let settingsPath = source == "mailbox"
+          ? (accountScope == "personal"
+            ? "/settings/accounts/mailbox:" + encodedAccountID
+            : "/admin/connections/mailbox:" + encodedAccountID)
+          : "/settings/accounts/comms:" + encodedAccountID
         let summary = summaryByKey[key]
         let unreadCount = summary?["unreadCount"].count ?? 0
         let accountStatus = account["status"].text
@@ -719,11 +726,11 @@ extension ChannelsHomeData {
         actions[rowID + "#refresh"] = .refreshMail
         itemMenu.append(MenuContextItem(id: rowID + "#refresh", label: L("Refresh mailboxes"), symbol: "arrow.clockwise"))
         if accountStatus == "needs_reauthorization" || summaryStatus == "needs_reauthorization" {
-          actions[rowID + "#reconnect"] = .web("/settings/connections")
+          actions[rowID + "#reconnect"] = .web(settingsPath)
           itemMenu.append(MenuContextItem(id: rowID + "#reconnect", label: L("Reconnect mailbox"),
             symbol: "exclamationmark.shield"))
         }
-        actions[rowID + "#settings"] = .web("/settings/connections")
+        actions[rowID + "#settings"] = .web(settingsPath)
         itemMenu.append(MenuContextItem(id: rowID + "#settings", label: L("Mailbox settings"), symbol: "gearshape"))
         context[rowID] = itemMenu
 

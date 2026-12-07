@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { TabBar } from '../components/primitives/TabBar'
 import { EmptyState } from '../components/shared/EmptyState'
@@ -22,6 +22,7 @@ import {
 import { usePhoneLayout } from '../navigation/mobile-shell'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useTabParam } from '../navigation/useTabParam'
+import { UnreadMessagesPage } from './UnreadMessagesPage'
 
 const UNREAD_SECTIONS = ['all', 'projects', 'direct', 'shared'] as const
 type UnreadSection = (typeof UNREAD_SECTIONS)[number]
@@ -29,10 +30,13 @@ type UnreadSection = (typeof UNREAD_SECTIONS)[number]
 export const ChannelsInboxTriagePage = () => {
   const { t } = useTranslation(['inbox', 'mailConnections', 'shell'])
   const { pathname } = useLocation()
+  const { projectId } = useParams<{ projectId?: string }>()
+  const [searchParams] = useSearchParams()
   const single = usePhoneLayout()
   const openRoute = useOpenRoute()
 
   const isUnreadOnlyPage = pathname === '/channels/inbox/unread'
+  const channelIdFilter = searchParams.get('channelId')
   const [section, setSection] = useTabParam<UnreadSection>('section', UNREAD_SECTIONS, 'all')
 
   const inboxUnreadQuery = useChannelsInboxUnread()
@@ -41,6 +45,18 @@ export const ChannelsInboxTriagePage = () => {
   const mailSummaryQuery = useConnectedMailSummary()
 
   const [selectedChannel, setSelectedChannel] = useState<SelectedUnreadChannel | null>(null)
+
+  const isOverviewPage = pathname === '/channels/inbox'
+  const isDirectPage = pathname === '/channels/inbox/direct'
+  const isSharedPage = pathname === '/channels/inbox/shared'
+  const scopedProjectId = projectId ? decodeURIComponent(projectId) : undefined
+  const activeSection: UnreadSection = isDirectPage
+    ? 'direct'
+    : isSharedPage
+      ? 'shared'
+      : scopedProjectId
+        ? 'projects'
+        : section
 
   const mailAccounts = mailAccountsQuery.data ?? []
   const mailSummary = mailSummaryQuery.data
@@ -51,6 +67,10 @@ export const ChannelsInboxTriagePage = () => {
     return unread.projectsUnreadTotal + unread.directUnreadTotal + unread.sharedUnreadTotal
   }, [unread])
 
+  if (isUnreadOnlyPage && channelIdFilter) {
+    return <UnreadMessagesPage />
+  }
+
   const openOrPreviewChannel = (item: SelectedUnreadChannel) => {
     if (single) {
       void openRoute(item.href)
@@ -59,15 +79,30 @@ export const ChannelsInboxTriagePage = () => {
     setSelectedChannel(item)
   }
 
-  const showProjects = section === 'all' || section === 'projects'
-  const showDirect = section === 'all' || section === 'direct'
-  const showShared = section === 'all' || section === 'shared'
+  const showProjects = activeSection === 'all' || activeSection === 'projects'
+  const showDirect = activeSection === 'all' || activeSection === 'direct'
+  const showShared = activeSection === 'all' || activeSection === 'shared'
 
-  const visibleProjects = showProjects ? (unread?.projects ?? []) : []
+  const visibleProjects = showProjects
+    ? (unread?.projects ?? []).filter((entry) => !scopedProjectId || entry.projectId === scopedProjectId)
+    : []
   const visibleDirect = showDirect ? (unread?.direct ?? []) : []
   const visibleShared = showShared ? (unread?.shared ?? []) : []
   const hasVisibleUnreadChannels =
     visibleProjects.length > 0 || visibleDirect.length > 0 || visibleShared.length > 0
+
+  const pageTitle = scopedProjectId
+    ? (visibleProjects[0]?.name ?? t('mailConnections:inbox.projects'))
+    : isDirectPage
+      ? t('mailConnections:inbox.direct')
+      : isSharedPage
+        ? t('mailConnections:inbox.shared')
+        : isUnreadOnlyPage
+          ? t('inbox:unread.title')
+          : t('shell:sidebar.inbox')
+
+  const scopedProjectUnread = scopedProjectId ? (visibleProjects[0]?.unreadCount ?? 0) : 0
+  const showPreviewDivider = !single && selectedChannel !== null
 
   return (
     <section className="flex h-full min-h-0 flex-col bg-[color:var(--main)]">
@@ -82,28 +117,39 @@ export const ChannelsInboxTriagePage = () => {
                 priority: 60,
               }]
             : []),
-          ...(unreadItemsCount > 0 && (section === 'direct' || section === 'shared')
+          ...(scopedProjectId && scopedProjectUnread > 0
             ? [{
                 collapse: 'never' as const,
                 disabled: markRead.isPending,
-                id: 'mark-section-read',
+                id: 'mark-project-read',
                 label: t('markAllRead'),
-                onSelect: () => markRead.mutate({ scope: section }),
+                onSelect: () => markRead.mutate({ projectId: scopedProjectId, scope: 'project' }),
                 priority: 70,
               }]
-            : []),
+            : !isOverviewPage && !scopedProjectId && unreadItemsCount > 0 && (activeSection === 'direct' || activeSection === 'shared')
+              ? [{
+                  collapse: 'never' as const,
+                  disabled: markRead.isPending,
+                  id: 'mark-section-read',
+                  label: t('markAllRead'),
+                  onSelect: () => markRead.mutate({ scope: activeSection }),
+                  priority: 70,
+                }]
+              : []),
         ]}
-        title={isUnreadOnlyPage ? t('inbox:unread.title') : t('shell:sidebar.inbox')}
+        title={pageTitle}
       />
 
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         <div className={`min-h-0 flex-1 overflow-y-auto px-[var(--page-gutter)] py-5 ${
-          !single ? 'md:border-r md:border-[color:var(--sep)]' : ''
+          showPreviewDivider ? 'md:border-r md:border-[color:var(--sep)]' : ''
         }`}>
-          <div className="mx-auto flex max-w-4xl flex-col gap-6">
-            {!isUnreadOnlyPage ? (
+          <div className="flex flex-col gap-6">
+            {isOverviewPage ? (
               <ChannelsInboxMailSection
                 mailAccounts={mailAccounts}
+                mailAccountsError={mailAccountsQuery.isError}
+                mailAccountsPending={mailAccountsQuery.isPending}
                 mailSummary={mailSummary}
                 threadsUnreadTotal={unread?.threadsUnreadTotal}
               />

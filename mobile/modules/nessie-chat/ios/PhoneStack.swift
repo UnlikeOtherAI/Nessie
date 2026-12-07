@@ -113,6 +113,10 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
         shell: { [weak self] id, value in self?.send("stack", id, value, nil) },
         command: { [weak self] owner, revision, id, value in self?.send("menu/" + owner, id, value, revision) })
       columns.shellActions = actions(Self.shellLayer)
+      columns.onSupplementaryAvailabilityChanged = { [weak self] _ in
+        guard let self, let route = self.route, ChatPath.inboxRoute(route.address) != nil else { return }
+        self.reconcile()
+      }
       pad = columns
       // Out of sight the document keeps the detail column's size, so nothing in it is laid out twice.
       keeper.parking.frame = navigation.view.bounds

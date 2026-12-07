@@ -137,13 +137,25 @@ export const registerConnectedMailBridgeRoutes = (
         const latestWithAttachments = [...conversation.messages].reverse()
           .find((message) => message.attachments.length > 0)
         if (latestWithAttachments) {
+          let totalBytes = 0
+          const maxBytes = 25 * 1024 * 1024
           for (let index = 0; index < latestWithAttachments.attachments.length; index += 1) {
+            if (attachmentIds.length >= 10) break
             const file = await readConnectedMailAttachment(prisma, resolved.mailActor, {
               ...params,
               messageId: latestWithAttachments.id,
               attachmentIndex: index,
               ...(body.folder ? { folder: body.folder } : {}),
             }, serviceDeps)
+            totalBytes += file.content.byteLength
+            if (totalBytes > maxBytes) {
+              return sendApiError(
+                reply,
+                413,
+                'ATTACHMENTS_TOO_LARGE',
+                'Attachments copied from email into a ticket cannot exceed 25 MiB in total.',
+              )
+            }
             const stored = await fileService.store({
               organizationId: resolved.mailActor.organizationId,
               uploaderId: resolved.mailActor.userId,
@@ -371,8 +383,12 @@ export const registerConnectedMailBridgeRoutes = (
         ...(body.folder ? { folder: body.folder } : {}),
       }
       const latest = conversation.messages.at(-1)
+      const safeSubject = (latest?.subject ?? '').replace(/[\r\n]+/g, ' ').trim()
+      const excerptBody = latest
+        ? latest.body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 600)
+        : ''
       const excerpt = body.includeExcerpt && latest
-        ? `\n\n> **${latest.subject}**\n> ${latest.body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 600)}`
+        ? `\n\n> **${safeSubject}**\n> ${excerptBody}`
         : ''
       const content = `${body.note?.trim() || 'Shared an email thread.'}${excerpt}`
       const created = await createThreadMessage(prisma, {

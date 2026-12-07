@@ -6,7 +6,6 @@ import type { FetchLike } from '@nessie/comms-microsoft'
 import type { KnowledgeProvider, KnowledgeSpaceRecord } from '@nessie/knowledge'
 import type { FileService } from '@nessie/runtime'
 import { parseOrganizationId } from '@nessie/schemas'
-import { microsoftCapabilityScopes } from '@nessie/schemas/microsoft-capabilities'
 
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
@@ -48,11 +47,7 @@ const makeContext = (options: {
   approval?: { approvalId: string; approvalProof: string }
 } = {}) => {
   const sink = createConsumedSourceSink()
-  const scopes = options.scopes ?? [
-    ...microsoftCapabilityScopes('mail.read'),
-    ...microsoftCapabilityScopes('mail.write'),
-    ...microsoftCapabilityScopes('mail.send'),
-  ]
+  const scopes = options.scopes ?? ['Mail.Read', 'Mail.ReadWrite', 'Mail.Send']
   const row = {
     id: CONNECTION,
     status: 'active',
@@ -131,7 +126,7 @@ const makeContext = (options: {
 }
 
 const graphStub = (
-  handler: (url: string, init?: { method?: string; body?: string }) => {
+  handler: (url: string, init?: { method?: string; body?: string | ArrayBuffer }) => {
     status?: number
     body?: unknown
     bytes?: Uint8Array
@@ -147,8 +142,7 @@ const graphStub = (
       status,
       json: async () => body,
       text: async () => JSON.stringify(body),
-      arrayBuffer: async () => (bytes ?? Buffer.from([])).buffer,
-      ...(bytes ? { bytes: async () => bytes } : {}),
+      ...(bytes ? { bytes: async (_maxBytes: number) => bytes } : {}),
     }
   }
   return { calls, fetch }
@@ -168,7 +162,7 @@ const makeSpace = (overrides: Partial<KnowledgeSpaceRecord> = {}): KnowledgeSpac
   organizationId: ORGANIZATION,
   ownerAgentId: null,
   privateToAgentId: null,
-  projectId: null,
+  projectId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
   sensitivityTier: 'normal',
   teamId: TEAM,
   threadId: null,

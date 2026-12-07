@@ -31,10 +31,10 @@ type InboxUnreadData = NonNullable<ReturnType<typeof useChannelsInboxUnread>['da
 type MarkReadMutation = ReturnType<typeof useMarkChannelsInboxRead>
 type UnreadChannelRow = InboxUnreadData['direct'][number]
 
-export const formatInboxTimestamp = (iso: string): string => {
+export const formatInboxTimestamp = (iso: string, locale?: string): string => {
   const parsed = new Date(iso)
   if (Number.isNaN(parsed.getTime())) return ''
-  return parsed.toLocaleString(undefined, {
+  return parsed.toLocaleString(locale || undefined, {
     day: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
@@ -44,10 +44,14 @@ export const formatInboxTimestamp = (iso: string): string => {
 
 export const ChannelsInboxMailSection = ({
   mailAccounts,
+  mailAccountsError = false,
+  mailAccountsPending = false,
   mailSummary,
   threadsUnreadTotal,
 }: {
   mailAccounts: MailAccountRow[]
+  mailAccountsError?: boolean
+  mailAccountsPending?: boolean
   mailSummary: MailSummaryData
   threadsUnreadTotal?: number
 }) => {
@@ -90,23 +94,29 @@ export const ChannelsInboxMailSection = ({
       </div>
 
       {mailAccounts.length === 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] p-4">
-          <div className="min-w-0">
-            <p className="text-sm font-medium text-[color:var(--tx)]">
-              {t('mailConnections:inbox.noConnectedAccounts')}
-            </p>
-            <p className="mt-0.5 text-xs text-[color:var(--tx3)]">
-              {t('mailConnections:inbox.connectEmailHelp')}
-            </p>
+        mailAccountsPending ? (
+          <p className="text-xs text-[color:var(--tx3)]">{t('mailConnections:mail.loadingAccounts')}</p>
+        ) : mailAccountsError ? (
+          <p className="text-xs text-[color:var(--tx3)]">{t('mailConnections:mail.accountsError')}</p>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] p-4">
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-[color:var(--tx)]">
+                {t('mailConnections:inbox.noConnectedAccounts')}
+              </p>
+              <p className="mt-0.5 text-xs text-[color:var(--tx3)]">
+                {t('mailConnections:inbox.connectEmailHelp')}
+              </p>
+            </div>
+            <button
+              className="admin-button admin-button-primary"
+              onClick={() => void openRoute(personalSettingsPath('/settings/accounts'))}
+              type="button"
+            >
+              {t('mailConnections:inbox.connectEmail')}
+            </button>
           </div>
-          <button
-            className="admin-button admin-button-primary"
-            onClick={() => void openRoute(personalSettingsPath('accounts'))}
-            type="button"
-          >
-            {t('mailConnections:inbox.connectEmail')}
-          </button>
-        </div>
+        )
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
           {mailAccounts.map((account) => {
@@ -196,7 +206,8 @@ const UnreadChannelCard = ({
   title: string
   totalUnread?: number
 }) => {
-  const { t } = useTranslation(['inbox'])
+  const { i18n, t } = useTranslation(['inbox'])
+  const locale = i18n.resolvedLanguage ?? i18n.language
   return (
     <div className="rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)]">
       <div className="flex items-center justify-between gap-3 border-b border-[color:var(--sep)] px-4 py-2.5">
@@ -232,7 +243,7 @@ const UnreadChannelCard = ({
                   {prefixHash ? `#${ch.label}` : ch.label}
                 </span>
                 <span className="text-xs text-[color:var(--tx3)]">
-                  {formatInboxTimestamp(ch.lastMessageAt)}
+                  {formatInboxTimestamp(ch.lastMessageAt, locale)}
                 </span>
               </div>
               <p className="mt-0.5 truncate text-xs text-[color:var(--tx2)]">{ch.preview}</p>
@@ -341,53 +352,50 @@ export const ChannelsInboxPreviewPane = ({
   onMarkChannelRead: (channelId: string) => void
   selectedChannel: SelectedUnreadChannel | null
 }) => {
-  const { t } = useTranslation(['inbox'])
+  const { i18n, t } = useTranslation(['inbox'])
   const openRoute = useOpenRoute()
+  const locale = i18n.resolvedLanguage ?? i18n.language
+
+  if (!selectedChannel) return null
 
   return (
     <aside className="hidden w-96 shrink-0 flex-col bg-[color:var(--panel)] p-5 md:flex">
-      {selectedChannel ? (
-        <div className="flex flex-1 flex-col justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[color:var(--tx3)]">
-              {selectedChannel.groupLabel}
-            </p>
-            <h3 className="mt-1 text-base font-semibold text-[color:var(--tx)]">
-              {selectedChannel.label}
-            </h3>
-            <p className="mt-0.5 text-xs text-[color:var(--tx3)]">
-              {formatInboxTimestamp(selectedChannel.lastMessageAt)}
-            </p>
-            <div className="mt-4 rounded-xl border border-[color:var(--sep)] bg-[color:var(--main)] p-4 text-sm text-[color:var(--tx2)]">
-              {selectedChannel.preview}
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              className="admin-button admin-button-primary flex-1"
-              onClick={() => void openRoute(selectedChannel.href)}
-              type="button"
-            >
-              {t('inbox:unread.openConversation')}
-            </button>
-            <button
-              className="admin-button admin-button-secondary"
-              disabled={markPending}
-              onClick={() => {
-                onMarkChannelRead(selectedChannel.channelId)
-                onClearSelection()
-              }}
-              type="button"
-            >
-              {t('inbox:unread.markRead')}
-            </button>
+      <div className="flex flex-1 flex-col justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[color:var(--tx3)]">
+            {selectedChannel.groupLabel}
+          </p>
+          <h3 className="mt-1 text-base font-semibold text-[color:var(--tx)]">
+            {selectedChannel.label}
+          </h3>
+          <p className="mt-0.5 text-xs text-[color:var(--tx3)]">
+            {formatInboxTimestamp(selectedChannel.lastMessageAt, locale)}
+          </p>
+          <div className="mt-4 rounded-xl border border-[color:var(--sep)] bg-[color:var(--main)] p-4 text-sm text-[color:var(--tx2)]">
+            {selectedChannel.preview}
           </div>
         </div>
-      ) : (
-        <div className="flex flex-1 items-center justify-center text-center text-sm text-[color:var(--tx3)]">
-          {t('inbox:unread.selectPreview')}
+        <div className="flex items-center gap-2">
+          <button
+            className="admin-button admin-button-primary flex-1"
+            onClick={() => void openRoute(selectedChannel.href)}
+            type="button"
+          >
+            {t('inbox:unread.openConversation')}
+          </button>
+          <button
+            className="admin-button admin-button-secondary"
+            disabled={markPending}
+            onClick={() => {
+              onMarkChannelRead(selectedChannel.channelId)
+              onClearSelection()
+            }}
+            type="button"
+          >
+            {t('inbox:unread.markRead')}
+          </button>
         </div>
-      )}
+      </div>
     </aside>
   )
 }

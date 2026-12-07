@@ -240,6 +240,14 @@ computers and sessions the person may access.
 
 Customer Credits and billing has one organisation home at `/admin/billing`, entered through current UOA manager capability or the in-context manager credit-shortage recovery. Personal Usage is no longer a member billing menu; retained deep links reach the same manager gate. Cycles and invoices are detail doorways and carry an explicit read-only mode when selected. Ordinary members use the nonfinancial Ask control in their work. See [organisation billing](../standards/organisation-billing.md).
 
+## Channels Inbox and Connected Mail
+
+`Channels › Inbox` groups live mailboxes and channel triage under `/channels/inbox` (`channels` section):
+
+- **Overview and scoped triage.** `/channels/inbox` (depth 1, parent `/channels`) renders connected accounts alongside unread channels; `/channels/inbox/unread` (with `?section=` and `?channelId=` drill-down), `/channels/inbox/threads`, `/channels/inbox/direct`, `/channels/inbox/shared`, and `/channels/inbox/projects/:projectId` (depth 2, parent `/channels/inbox`) scope the unread feed cleanly without cross-highlighting unrelated sections.
+- **Connected mailboxes.** `/channels/inbox/all` (depth 2) merges readable accounts, `/channels/inbox/mail/:source/:accountId` (depth 2, `folder`/`filter` intent) opens one account, `/channels/inbox/mail/:source/:accountId/threads/:threadId` (depth 3, `splitInline`) opens a conversation, and `/channels/inbox/mail/compose` plus `/channels/inbox/mail/:source/:accountId/compose` (origin-parented Flow) compose replies, forwards, and new messages. Legacy `/mail/...`, `/threads`, and `/unread-messages` addresses redirect into `/channels/inbox/...`.
+- **Settings and native fallbacks.** "Connect email" targets `/settings/accounts`; per-account reconnect and mailbox settings open `/admin/connections/mailbox:<id>` for shared mailboxes and `/settings/accounts/(mailbox|comms):<id>` for personal mailboxes. Routes carrying `?agentCard=` or `/channels/inbox/unread?channelId=` bypass native Inbox presentation and fall back to the web stack.
+
 ## Family shell
 
 A team whose interface is `family` (`useTeamInterface()`, `data-shell="family"`;
