@@ -8,10 +8,11 @@ import { WIREFRAME_DESIGNER_BLUEPRINT } from '../src/wireframe-designer.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-test('the designer enables only package tools and never writes protected grant keys', () => {
+test('the designer enables only its document tools and never writes protected grant keys', () => {
   const policy = WIREFRAME_DESIGNER_BLUEPRINT.toolPolicy
   assert.deepEqual(Object.keys(policy).filter(id => policy[id]).sort(),
-    ['kb_page_presence', 'skill_read', 'skills_list', 'wireframe_package_edit', 'wireframe_package_read'])
+    ['html_file_edit', 'html_file_read', 'kb_page_presence', 'skill_read', 'skills_list',
+      'wireframe_package_edit', 'wireframe_package_read'])
   for (const tool of BUILTIN_TOOL_DEFINITIONS.filter(tool => tool.requiresExplicitGrant)) {
     assert.equal(Object.hasOwn(policy, tool.id), false)
   }

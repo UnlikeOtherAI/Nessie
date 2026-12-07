@@ -283,6 +283,8 @@ export {
   isExtractableUpload,
 } from './extractable.js'
 export type { ExtractKind } from './extractable.js'
+export { isHtmlFilePage, readHtmlSource } from './html-source.js'
+export type { HtmlSource, HtmlSourceRefusal, HtmlSourceStore } from './html-source.js'
 // Cross-space move and copy (transfer.md §2–5). Each is a function of a
 // `Prisma.TransactionClient`, so the API's synchronous path and the worker's
 // batched one run the same statements rather than two drifting copies.

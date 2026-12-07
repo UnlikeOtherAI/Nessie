@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { starterWireframe } from '@nessie/schemas'
+import { interactiveSwitch } from './workbench.mjs'
 
 // Disable document SSE to require the authenticated activity WebSocket for both remote MCP writes.
 export async function verifyRemoteWindow({ browser, adminUrl, call, token, space, html, saved, bytes, mcp }) {
@@ -32,7 +33,7 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
     } })
     const [activity] = await Promise.all([subscribed,
       page.goto(`${adminUrl}/documents/${space.id}/${html.id}`, { waitUntil: 'commit' })])
-    const toggle = page.getByRole('button', { name: 'Interactive preview', exact: true })
+    const toggle = interactiveSwitch(page)
     const visual = page.frameLocator('[data-testid="html-file-detail"]')
     const prototype = page.frameLocator('[data-testid="interactive-html-preview"]').frameLocator('iframe')
     await toggle.click()
@@ -55,7 +56,7 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
     console.log(`standalone HTML WebSocket refresh: ${Math.round(performance.now() - start)} ms from write request`)
 
     await toggle.click()
-    await page.getByRole('button', { name: 'Edit HTML' }).click()
+    await page.getByRole('button', { name: 'Edit text' }).click()
     await visual.locator('p').fill('Local draft')
     const changed = page.waitForResponse(async response => {
       if (!response.ok() || new URL(response.url()).pathname !== `/api/knowledge-base/directory/pages/${html.id}`) {
@@ -68,7 +69,7 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
     const [metadata, second] = await Promise.all([changed, save(version.id, { contentBase64 })])
     assert.equal((await metadata.json()).data.page.latestVersion.id, second.id)
     assert.equal(await visual.locator('p').innerText(), 'Local draft')
-    await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+    await page.getByRole('button', { name: 'Discard', exact: true }).click()
     await visual.getByText('Second remote edit', { exact: true }).waitFor()
     await toggle.click()
     await prototype.getByText('Second remote edit', { exact: true }).waitFor()

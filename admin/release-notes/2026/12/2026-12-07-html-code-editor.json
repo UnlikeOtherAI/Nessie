@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "title": "Edit HTML mockups with an agent chat, a code editor and a live preview",
+  "changes": [
+    "An HTML file in Documents opens with three views: Preview, Code and Side by side. Side by side shows the page updating as you type.",
+    "Code is an editor with line numbers, colours for HTML, CSS and JavaScript, find and replace, undo and tag completion. Ctrl+S or Cmd+S saves.",
+    "Preview shows the page at full width or at phone width.",
+    "Edit text changes the wording on the page itself, with no code. Changes made either way are one draft, with Discard and Save version in the same bar.",
+    "Saving keeps the editor open where you were. A version saved by someone else still waits until your draft is saved or discarded.",
+    "A private chat with the Wireframe Designer sits to the left of the file. Describe a change and it edits the HTML; the page and the code follow each version it saves, with no reload. Chat in the bar hides or shows it.",
+    "Your own unsaved changes are saved as a version when you start writing to the agent, so it works from what you see.",
+    "The Wireframe Designer now knows every wireframe element when it writes the YAML pages of a wireframe."
+  ],
+  "pullRequest": 23
+}

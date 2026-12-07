@@ -19,7 +19,7 @@ export const admitWireframeAuthoring = async (context: BuiltinToolRuntimeContext
     || !(await isWireframeConversation(context.prisma, {
       organizationId: context.channel.organizationId, teamId, userId, pageId,
       threadId: context.run.threadId, channelId: context.channel.id, agentId: context.agentId,
-    }))) throw new Error('Open this package’s editing conversation before asking for edits.')
+    }))) throw new Error('Open this document’s editing conversation before asking for edits.')
   const messageIds = [...new Set([context.run.messageId, ...(context.run.batchMessageIds ?? [])])]
   const messages = await context.prisma.message.findMany({ where: { id: { in: messageIds },
     threadId: context.run.threadId, userId, role: 'user', agentId: null, onBehalfOfUserId: null },
@@ -33,18 +33,18 @@ export const admitWireframeAuthoring = async (context: BuiltinToolRuntimeContext
       || metadata.authorship !== PERSON_MESSAGE_AUTHORSHIP) return true
     const intent = WireframeAuthoringContextSchema.safeParse(metadata.wireframeContext)
     return !intent.success || intent.data.pageId !== pageId
-  })) throw new Error('This turn does not authorize shared wireframe edits. Send it from the package editor.')
+  })) throw new Error('This turn does not authorize shared edits. Send it from the document’s editor.')
   return { userId, teamId, messageIds }
 }
 
-/** The run sink remains intact. Only this package's author-directed output receives this projection. */
+/** The run sink remains intact. Only this document's author-directed output receives this projection. */
 export const wireframeAuthoringProvider = async (
   context: BuiltinToolRuntimeContext,
   page: KnowledgePageRecord,
   authoring: NonNullable<Awaited<ReturnType<typeof admitWireframeAuthoring>>>,
 ): Promise<KnowledgeProvider> => {
   const sink = context.consumedSources
-  if (!sink) throw new Error('Wireframe authoring requires retained source provenance.')
+  if (!sink) throw new Error('Shared authoring requires retained source provenance.')
   const space = await context.prisma.knowledgeSpace.findUniqueOrThrow({ where: { id: page.spaceId },
     select: { organizationId: true, ownerAgentId: true, projectId: true, teamId: true,
       channelId: true, userId: true, visibility: true } })
@@ -57,7 +57,7 @@ export const wireframeAuthoringProvider = async (
   // Record the explicit publication authority separately from audience restrictions.
   // The private run/message lineage is unchanged and remains available to authorized audit readers.
   await writeAuditEntry(context.prisma, {
-    action: 'kb.package.authoring_authorized', actorId: authoring.userId, actorType: 'user',
+    action: page.kind === 'package' ? 'kb.package.authoring_authorized' : 'kb.file.authoring_authorized', actorId: authoring.userId, actorType: 'user',
     channelId: context.channel.id, organizationId: page.organizationId, projectId: space?.projectId ?? null,
     teamId: authoring.teamId, requestId: context.actorContext.actionContext.requestId,
     resourceType: 'knowledge_page', resourceId: page.id, outcome: 'success',
@@ -75,12 +75,12 @@ export const sharedWireframeOutputBasis = (
 ): BasisScope[] => {
   if (sink.privateConversationSources().some(source => source.sourceChannelId !== input.channelId
     || source.sourceAuthorUserId !== input.userId)) {
-    throw new Error('This turn contains another private source and cannot publish shared package edits.')
+    throw new Error('This turn contains another private source and cannot publish shared edits.')
   }
   const allowed = new Set(input.allowed.map(scope => `${scope.scopeType}:${scope.scopeId}`))
   const basis = sink.list().filter(scope => !(scope.scopeType === 'channel' && scope.scopeId === input.channelId))
   if (basis.some(scope => !allowed.has(`${scope.scopeType}:${scope.scopeId}`))) {
-    throw new Error('This turn contains sources outside this package. Shared edits cannot include those sources.')
+    throw new Error('This turn contains sources outside this document. Shared edits cannot include those sources.')
   }
   // Reading this same package does not publish it into a new audience: its
   // page entitlement and retained version provenance already govern that.
