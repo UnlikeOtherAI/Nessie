@@ -17,6 +17,10 @@ test('money validates explicit catalogue currencies and their settlement scale',
     { currency: 'JPY', amount: '5' }, { currency: 'KWD', amount: '1.001' },
     { currency: 'CZK', amount: '999999999999999999.99' },
   ]) assert.equal(FinanceMoneySchema.safeParse(money).success, true)
+  for (const currency of ['PLN', 'HUF', 'RON', 'DKK', 'SEK', 'BGN']) {
+    assert.ok(FinanceMoneySchema.safeParse({ currency, amount: '123.45' }).success)
+    assert.equal(FinanceMoneySchema.safeParse({ currency, amount: '123.456' }).success, false)
+  }
   for (const money of [
     { currency: 'ABC', amount: '1.00' }, { currency: 'gbp', amount: '1.00' },
     { currency: 'GBP', amount: '1.001' }, { currency: 'JPY', amount: '1.0' },

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import AdmZip from 'adm-zip'
-import { AccountantPackageModelSchema, accountantPeriod, previousAccountantMonth, internalAccountantPackage }
+import { AccountantPackageModelSchema, accountantPeriod, previousAccountantMonth, internalAccountantPackage, effectiveAccountantModels }
   from '@nessie/schemas/finance-cash-reports'
 import { emptyEvidence } from '../src/services/finance-accountant-package/evidence.js'
 import { renderAccountantPackage } from '../src/services/finance-accountant-package/archive.js'
@@ -36,4 +36,21 @@ test('a second model selects fields and formats, and distinguishes missing, unsu
   const manifest = JSON.parse(zip.readAsText('manifest.json'))
   assert.deepEqual(manifest.knownGaps.map((g: { reason: string }) => g.reason), ['missing_value', 'field_not_recorded'])
   assert.deepEqual(manifest.accountantReview, model.accountantReview)
+})
+
+test('French working papers preserve payment dates and reversals for in-month invoices', async () => {
+  const model = effectiveAccountantModels('2026-11').find(p => p.country === 'FR')!
+  const data = emptyEvidence({ organizationId: 'org', teamId: 'team' }, accountantPeriod('2026-11'), new Date(), 'UTC')
+  const allocations = [
+    { source: { kind: 'settlement', settlementId: 'first' }, effectiveDate: '2026-11-10', paymentDate: '2026-11-04',
+      money: { currency: 'EUR', amount: '15.00' }, paymentReference: 'statement-4', reversedOn: '2026-11-24' },
+    { source: { kind: 'settlement', settlementId: 'second' }, effectiveDate: '2026-11-24', paymentDate: '2026-11-22',
+      money: { currency: 'EUR', amount: '25.00' }, paymentReference: 'statement-22', reversedOn: null },
+  ]
+  data.rows.invoices.push({ id: 'inv', issueDate: '2026-11-01', payments: '25.00', allocations, supplyKind: 'services' })
+  const zip = new AdmZip(await renderAccountantPackage(model, data, () => assert.fail('No source originals')))
+  const [invoice] = JSON.parse(zip.readAsText('fr-service-collections-review.json'))
+  assert.equal(invoice.payments, '25.00')
+  assert.deepEqual(invoice.allocations, allocations)
+  assert.equal(invoice.supplyKind, 'services')
 })

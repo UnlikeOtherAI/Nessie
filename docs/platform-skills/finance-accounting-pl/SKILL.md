@@ -1,6 +1,6 @@
 ---
 name: finance-accounting-pl
-description: Prepare Polish accounting records and reconcile JPK_V7 sales and purchases to KSeF invoices, including quarterly filers and the 2026 phase-in.
+description: Prepare Polish accounting records and reconcile JPK_V7 sales and purchases to KSeF invoices, including quarterly filers and the 2026 phase-in. Includes employment and payroll guidance for Poland.
 ---
 
 # Poland · monthly accountant handoff
@@ -27,3 +27,7 @@ KSeF receipt started on 1 February 2026 for covered buyers. Issuance started tha
 Accounting books and ordinary vouchers generally have a five-year accounting retention period measured from the beginning of the following year. Check longer or differently measured categories and the tax limitation period. KSeF stores structured invoices for ten years from the end of the issue year. If the tax limitation period still runs afterward, retain the invoice outside KSeF. Archive non-KSeF evidence separately. [Accounting Act arts. 73–74](https://eli.gov.pl/api/acts/DU/2026/522/text.pdf#page=76) · [KSeF retention example](https://ksef.podatki.gov.pl/media/qzlha3vx/podrecznik-ksef-20-cz-ii-wystawianie-i-otrzymywanie-faktur-w-ksef-20260209.pdf#page=100)
 
 **Reviewed 7 December 2026.** If a KSeF number is missing, identify the channel, exception or outstanding upload. Leave the JPK marker unresolved until supported. A spreadsheet or FA(3) invoice is insufficient evidence of a JPK filing. Record the exact period and UPO only when supplied.
+
+## Employment and payroll
+
+For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)

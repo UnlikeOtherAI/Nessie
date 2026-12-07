@@ -1,6 +1,6 @@
 ---
 name: finance-accounting-it
-description: Prepare an Italian accountant’s monthly close from the applicable books, VAT registers, SdI invoice outcomes and settlement evidence.
+description: Prepare an Italian accountant’s monthly close from the applicable books, VAT registers, SdI invoice outcomes and settlement evidence. Includes employment and payroll guidance for Italy.
 ---
 
 # Italy · monthly accountant handoff
@@ -29,3 +29,7 @@ If the regime, tax code or receipt is missing, label the affected subtotal provi
 The package includes `it-sdi-document-matching.json` and `it-variation-note-links.csv`. Match issued invoices and credits to original XML using number, date, tax ID and total. Obtain the actual IdSdI, document type, delivery state and conservation receipt from the provider.
 
 Authority guidance reviewed 7 December 2026. Recheck the rules for the period being prepared.
+
+## Employment and payroll
+
+For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)

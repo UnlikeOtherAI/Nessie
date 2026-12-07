@@ -1,6 +1,6 @@
 ---
 name: finance-accounting-ro
-description: Prepare the Romanian monthly accountant handoff with the trial balance, VAT reconciliation and applicable RO e-Factura and D406 evidence.
+description: Prepare the Romanian monthly accountant handoff with the trial balance, VAT reconciliation and applicable RO e-Factura and D406 evidence. Includes employment and payroll guidance for Romania.
 ---
 
 # Romania · monthly accountant handoff
@@ -27,3 +27,7 @@ Keep mandatory accounting registers and supporting records, including payroll sh
 The package includes `ro-balanta-de-verificare-working-paper.csv` and `ro-efactura-document-matching.json`. Compare the trial balance’s period movements and closing debits and credits with the local books. Match invoice rows to e-Factura by number, date and tax ID. Obtain the actual sealed XML, upload index and ANAF receipt.
 
 Authority guidance reviewed 7 December 2026. Recheck the rules for the period being prepared.
+
+## Employment and payroll
+
+For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)

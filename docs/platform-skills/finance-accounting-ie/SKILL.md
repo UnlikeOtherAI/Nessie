@@ -1,6 +1,6 @@
 ---
 name: finance-accounting-ie
-description: Prepare Irish monthly accounting evidence, euro VAT3 and annual RTD breakdowns, with conditional EU trade and postponed accounting records.
+description: Prepare Irish monthly accounting evidence, euro VAT3 and annual RTD breakdowns, with conditional EU trade and postponed accounting records. Includes employment and payroll guidance for Ireland.
 ---
 
 # Prepare monthly accounts for Ireland
@@ -23,3 +23,7 @@ For a filed VAT3 error, record original figures, signed changes, evidence and pe
 ## Review the exported evidence
 
 Use `ie-rtd-sales-rate-evidence.json` and `ie-rtd-purchase-evidence.json` to review tax lines. Confirm resale or other purchase purpose and deductibility against the actual invoices. `ie-vat-adjustment-evidence.json` identifies issued credits and their original invoices. For PA1 obtain customs value plus customs duty from the declaration.
+
+## Employment and payroll
+
+For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)

@@ -1,6 +1,6 @@
 ---
 name: finance-accounting-cz
-description: Prepare Czech bookkeeping and VAT evidence, including the control-statement XML, its separate reporting period and full-period corrections.
+description: Prepare Czech bookkeeping and VAT evidence, including the control-statement XML, its separate reporting period and full-period corrections. Includes employment and payroll guidance for Czechia.
 ---
 
 # Czechia · monthly accountant handoff
@@ -27,3 +27,7 @@ Before the deadline, prepare an *opravné* replacement if needed. After the dead
 Keep VAT documents ten years from the end of the taxable period of the supply. Accounting documents, books and inventories generally have a five-year period from accounting period end, financial statements and annual reports ten. Apply the longer applicable term and preserve the original electronic document and its audit trail. [VAT invoicing guidance](https://financnisprava.gov.cz/assets/cs/prilohy/d-seznam-dani/2013_Informace_GFR_k_fakturaci.PDF#page=12) · [Accounting retention](https://financnisprava.gov.cz/cs/dane/dane/dan-z-prijmu/ucetnictvi/obecne-informace)
 
 **Reviewed 7 December 2026.** An unidentified registration, unresolved reverse charge, missing supplier document ID or disputed tax date belongs on the exception list. Give the accountant a readable reconciliation and any source-system XML labelled with the period and version. A prepared export conveys no filing status.
+
+## Employment and payroll
+
+For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)

@@ -1,6 +1,6 @@
 ---
 name: finance-accounting-be
-description: Prepare Belgian monthly journals and VAT grids, preserving domestic structured B2B invoices and evidence for Intervat corrections.
+description: Prepare Belgian monthly journals and VAT grids, preserving domestic structured B2B invoices and evidence for Intervat corrections. Includes employment and payroll guidance for Belgium.
 ---
 
 # Prepare monthly accounts for Belgium
@@ -23,3 +23,7 @@ If an invoice changes, preserve the original and associate the correction with i
 ## Review the exported evidence
 
 Use `be-outgoing-invoice-register-review.json` for issued lines, `be-incoming-evidence-review.json` for receipt evidence and `be-structured-credit-links.csv` to identify the original of a credit. Confirm invoice-book sequence and actual input deductibility with the accountant. An evidence hash identifies a record but cannot supply missing Peppol XML or proof of delivery.
+
+## Employment and payroll
+
+For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)

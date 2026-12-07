@@ -1,6 +1,6 @@
 ---
 name: finance-accounting-se
-description: Prepare a Swedish monthly accountant handoff with verifikationer, SEK VAT box reconciliations and conditional EU sales schedules.
+description: Prepare a Swedish monthly accountant handoff with verifikationer, SEK VAT box reconciliations and conditional EU sales schedules. Includes employment and payroll guidance for Sweden.
 ---
 
 # Monthly accountant handoff for Sweden
@@ -36,3 +36,7 @@ For reportable EU sales the recapitulative statement normally covers a month for
 Give the accountant the month, reconciled totals, outstanding differences and open questions with their source IDs. Mark each applicable part as evidenced or incomplete. Record why an inapplicable part was excluded. An unknown registration, missing invoice or unavailable rate stays unresolved and never becomes zero. Cost centre, project and internal notes are optional unless the accountant requests them. Leave official filing and payment to the authorised filer. Record a submission as accepted only against its authority receipt.
 
 Authority guidance checked 7 December 2026. Recheck the rules effective for the transaction and filing period.
+
+## Employment and payroll
+
+For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)

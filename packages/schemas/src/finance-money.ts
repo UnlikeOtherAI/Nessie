@@ -1,16 +1,25 @@
 import { z } from 'zod'
 
 /** Arithmetic support only; this catalogue does not authorise legal issuance or provider writes. */
-export const FINANCE_CURRENCY_CATALOGUE_VERSION = 'finance-currencies-v1' as const
+export const FINANCE_CURRENCY_CATALOGUE_VERSION = 'finance-currencies-v2' as const
+const originalCurrencies = z.enum(['GBP', 'EUR', 'USD', 'CZK', 'JPY', 'KWD'])
+export const FinanceCurrencyCatalogueVersionSchema = z.enum(['finance-currencies-v1', FINANCE_CURRENCY_CATALOGUE_VERSION])
 export const FINANCE_MONEY_POLICY_VERSION = 'finance-line-half-up-v1' as const
-export const FINANCE_CURRENCY_PRECISION = Object.freeze({ GBP: 2, EUR: 2, USD: 2, CZK: 2, JPY: 0, KWD: 3 })
+export const FINANCE_CURRENCY_PRECISION = Object.freeze({
+  GBP: 2, EUR: 2, USD: 2, CZK: 2, JPY: 0, KWD: 3, PLN: 2, HUF: 2, RON: 2, DKK: 2, SEK: 2, BGN: 2,
+})
 export const FINANCE_DECIMAL_LIMITS = Object.freeze({
   amountIntegerDigits: 18, quantityIntegerDigits: 12, quantityScale: 6, unitPriceScale: 8,
   percentageScale: 6, maxLines: 1000, maxTaxComponents: 10, maxAmounts: 10000,
 })
 
-export const FinanceCurrencySchema = z.enum(['GBP', 'EUR', 'USD', 'CZK', 'JPY', 'KWD'])
+export const FinanceCurrencySchema = z.enum([...originalCurrencies.options, 'PLN', 'HUF', 'RON', 'DKK', 'SEK', 'BGN'])
 export type FinanceCurrency = z.infer<typeof FinanceCurrencySchema>
+
+/** Keep the recorded arithmetic contract reproducible when an existing draft or issued document is replayed. */
+export function financeCurrencyCatalogueFor(currency: FinanceCurrency) {
+  return originalCurrencies.safeParse(currency).success ? 'finance-currencies-v1' as const : FINANCE_CURRENCY_CATALOGUE_VERSION
+}
 
 function decimalString(integerDigits: number, scale: number, signed = false) {
   return z.string().max(integerDigits + scale + 2).superRefine((value, ctx) => {
@@ -85,7 +94,7 @@ export type FinanceAcceptedLine = z.infer<typeof FinanceAcceptedLineSchema>
 export type FinanceTaxComponentAmount = z.infer<typeof FinanceTaxComponentAmountSchema>
 export type FinanceInvoiceCalculation = {
   policyVersion: typeof FINANCE_MONEY_POLICY_VERSION
-  currencyCatalogueVersion: typeof FINANCE_CURRENCY_CATALOGUE_VERSION
+  currencyCatalogueVersion: z.infer<typeof FinanceCurrencyCatalogueVersionSchema>
   currency: FinanceCurrency
   precision: number
   lines: FinanceAcceptedLine[]

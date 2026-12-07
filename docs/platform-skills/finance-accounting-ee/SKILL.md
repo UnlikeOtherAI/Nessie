@@ -1,6 +1,6 @@
 ---
 name: finance-accounting-ee
-description: Prepare Estonian monthly accounting and KMD working papers, including the KMD INF counterparty test and applicable VD sales.
+description: Prepare Estonian monthly accounting and KMD working papers, including the KMD INF counterparty test and applicable VD sales. Includes employment and payroll guidance for Estonia.
 ---
 
 # Monthly accountant handoff for Estonia
@@ -18,7 +18,7 @@ Give the accountant the dated journal, account balances and source index. For ea
 | Include when | Fields and evidence to give the accountant |
 | --- | --- |
 | Every month | Source-document identifier and date, economic substance, quantity and price or amount as relevant, parties, posting date, journal entry and debit/credit accounts. Keep entries searchable chronologically and by account. Give balances and tax calculations in EUR, retaining original currency, amount and dated conversion evidence where relevant. |
-| Ordinary VAT registration | KMD schedule of taxable supplies by rate, zero-rated and exempt supplies separately, acquisition/reverse-charge VAT, deductible input VAT and adjustments. Link taxable amounts to documents and the period of supply. Standard VAT has been 24% since 1 July 2025. Use 13%, 9% or historical credit rates only for qualifying supplies. |
+| Ordinary VAT registration | KMD schedule of taxable supplies by rate, zero-rated and exempt supplies separately, acquisition/reverse-charge VAT, deductible input VAT and adjustments. Link taxable amounts to documents and the period of supply. Standard VAT has been 24% since 1 July 2025. Check reduced rates and the original treatment for credit notes. Through 31 December 2026 a cash-basis taxpayer can still use 9% for accommodation or 5% for press publications if the invoice and qualifying service or dispatch both predate 1 January 2025. Obtain the original invoice, delivery or supply date and payment record. [Estonian Tax and Customs Board](https://www.emta.ee/en/business-client/taxes-and-payment/value-added-tax) |
 | KMD INF, Part A sales | For each covered domestic business partner total eligible sales invoices excluding VAT within the tax period. At EUR 1,000 or more, list covered invoices with partner registry code/name, invoice number/date, net amount, rate, taxable turnover declared in the period and special code when applicable. Use the authority's credit-note and exclusion rules. |
 | KMD INF, Part B purchases | Apply the threshold independently to qualifying purchases from each partner. For reportable invoices supply partner, invoice ID/date, total including VAT and input VAT actually deducted in the period. Supply invoice VAT and special code when required by the form. A single EUR 600 sale and a EUR 600 purchase from the same partner do not meet either threshold by themselves. |
 | Qualifying intra-EU sales or corrections | Provide partner Member State and VAT ID, goods, services, triangulation or call-off stock data where applicable. Reconcile the VD to KMD. Retain the original VD period/partner and amended values for VDP corrections. |
@@ -37,3 +37,7 @@ Since 1 July 2025 a recipient registered in the business register as an e-invoic
 Give the accountant the month, reconciled totals, outstanding differences and open questions with their source IDs. Mark each applicable part as evidenced or incomplete. Record why an inapplicable part was excluded. An unknown registration, missing invoice or unavailable rate stays unresolved and never becomes zero. Cost centre, project and internal notes are optional unless the accountant requests them. Leave official filing and payment to the authorised filer. Record a submission as accepted only against its authority receipt.
 
 Authority guidance checked 7 December 2026. Recheck the rules effective for the transaction and filing period.
+
+## Employment and payroll
+
+For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)
