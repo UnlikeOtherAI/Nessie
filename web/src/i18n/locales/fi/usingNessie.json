@@ -29,7 +29,7 @@
         "Valitse <strong>Varoitukset</strong>-sivulta <strong>Vain lukemattomat</strong> nähdäksesi, mitä on jäljellä. Tyhjennä lukemattomat ilmoitukset yhdessä valitsemalla <strong>Merkitse kaikki luetuiksi</strong>."
       ],
       "after": [
-        "Jos haluat lukea lukemattomia keskusteluja ja vastauksia, avaa <strong>Lukemattomat viestit</strong> tai <strong>Säikeet</strong> kohdassa <strong>Kanavat</strong>. Katso <conversations>lue ja hallitse keskusteluja</conversations> tai <settings>Omat asetukset</settings> ilmoitusasetuksista."
+        "Lukemattomat keskustelut ja vastaukset löydät kohdasta <inbox>Saapuneet</inbox> <strong>Kanavien</strong> yläosasta. Katso toiminnot sivulta <conversations>keskustelujen lukeminen ja hallinta</conversations> ja ilmoitukset kohdasta <settings>Omat asetukset</settings>."
       ]
     },
     "teams": {

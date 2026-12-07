@@ -19,6 +19,17 @@ import {
   runSharePointSitesSearchTool,
 } from './pa-tools/microsoft-file-tools.js'
 import { runExcelRangeReadTool, runExcelRangeUpdateTool, runExcelRowsAppendTool } from './pa-tools/excel-tools.js'
+import {
+  runM365AccountsListTool,
+  runM365AttachmentReadTool,
+  runM365AttachmentSaveTool,
+  runM365ComposeTool,
+  runM365FoldersListTool,
+  runM365OrganiseTool,
+  runM365SearchTool,
+  runM365SendTool,
+  runM365ThreadReadTool,
+} from './pa-tools/m365-mail-tools.js'
 
 type Handler = (context: BuiltinToolRuntimeContext, args: Record<string, unknown>) =>
   Promise<import('./tool-types.js').ToolExecutionResult>
@@ -46,6 +57,15 @@ const HANDLERS: Readonly<Record<string, Handler>> = {
   excel_range_read: runExcelRangeReadTool,
   excel_rows_append: runExcelRowsAppendTool,
   excel_range_update: runExcelRangeUpdateTool,
+  m365_accounts_list: runM365AccountsListTool,
+  m365_folders_list: runM365FoldersListTool,
+  m365_search: runM365SearchTool,
+  m365_thread_read: runM365ThreadReadTool,
+  m365_attachment_read: runM365AttachmentReadTool,
+  m365_attachment_save: runM365AttachmentSaveTool,
+  m365_organise: runM365OrganiseTool,
+  m365_compose: runM365ComposeTool,
+  m365_send: runM365SendTool,
 }
 
 export const MICROSOFT_TOOL_HANDLER_IDS: readonly string[] = Object.keys(HANDLERS)

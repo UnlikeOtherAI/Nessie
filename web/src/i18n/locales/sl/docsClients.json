@@ -343,7 +343,7 @@
   "email": {
     "title": "Napišite e-pošto",
     "text": [
-      "Uporabite <strong>Vstavi</strong> v <strong>Clients</strong> › <strong>Novo e-sporočilo</strong>, pri osnutku e-sporočila v <strong>Odhodni nabiralnik</strong>, pri e-sporočilu, odprtem z <strong>Osnutek z UI</strong>, ali pri sestavljanju v <strong>Pošta</strong> iz povezanega poštnega predala. Osnutki v Gmailu uporabljajo navadno besedilo."
+      "Uporabite <strong>Vstavi</strong> v <strong>Clients</strong> › <strong>Novo e-sporočilo</strong>, pri osnutku e-sporočila v <strong>Odhodni nabiralnik</strong>, pri e-sporočilu, odprtem z <strong>Osnutek z UI</strong>, ali pri sestavljanju v <strong>Prejeto</strong> iz povezanega poštnega predala."
     ],
     "steps": [
       "Napišite sporočilo. Orodna vrstica doda krepko, ležeče, naslove, sezname, citate in povezave.",

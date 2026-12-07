@@ -276,6 +276,11 @@
       "navLabel": "Assistance client",
       "title": "Une assistance client qui répond à partir de ce que vous savez",
       "summary": "Tous les canaux clients dans une seule boîte de réception. Un agent répond à partir des documents que vous avez choisis, dans la langue du client, et passe la main à une personne dans le doute."
+    },
+    "inboxGuide": {
+      "navLabel": "Boîte de réception",
+      "title": "E-mails et non-lus dans la Boîte de réception",
+      "summary": "Connectez vos boîtes, triez et répondez aux e-mails, rattrapez les réponses et transformez les messages en travail."
     }
   }
 }

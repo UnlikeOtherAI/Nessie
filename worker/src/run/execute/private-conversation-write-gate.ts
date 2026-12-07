@@ -38,6 +38,8 @@ const UNSCOPED_CONTENT_SINKS = new Set([
   // somebody else, before the exact-request permit could judge it.
   EMAIL_SEND_TOOL_ID,
   'mailbox_send',
+  'gmail_draft_send',
+  'm365_send',
   // A reply to a customer leaves the workspace for a stranger's inbox.
   CLIENTS_REPLY_TOOL_ID,
   // A public reply is read by everyone who can see the post.

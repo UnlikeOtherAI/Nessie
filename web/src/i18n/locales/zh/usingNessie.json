@@ -29,7 +29,7 @@
         "在 <strong>Alerts</strong> 页面选择 <strong>Unread only</strong> 查看未读内容。选择 <strong>Mark all read</strong> 一次清除所有未读提醒。"
       ],
       "after": [
-        "对于未读对话和回复，在 <strong>Channels</strong> 中打开 <strong>Unread messages</strong> 或 <strong>Threads</strong>。有关这些控件，请参阅 <conversations>read and manage conversations</conversations>；通知偏好请参阅 <settings>Your settings</settings>。"
+        "要查看未读对话和回复，请打开<strong>频道</strong>顶部的<inbox>收件箱</inbox>。相关操作参见<conversations>阅读和管理对话</conversations>，通知偏好参见<settings>您的设置</settings>。"
       ]
     },
     "teams": {

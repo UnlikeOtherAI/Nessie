@@ -2,19 +2,22 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Alert, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native'
 
 import { ConversationSummaryBindings, type ConversationSummaryModel } from '../catalogue.generated'
-import { ChannelRowAvatar } from './ChatAvatar'
+import { AndroidThreadsInboxScreen } from './AndroidThreadsInboxScreen'
+import { AndroidUnreadTriageScreen } from './AndroidUnreadTriageScreen'
 import { AndroidConversation } from './Conversation'
 import { composerDraftKey, newMessageKey, readComposerDraft, useComposerDraft } from './ConversationDraft'
+import { AndroidChannelsInboxMenu } from './mail/AndroidInboxMenuSection'
+import { AndroidMailWorkspace } from './mail/AndroidMailWorkspace'
 import { chatText } from './strings'
 import {
-  byId, label, number, readDirectory, record, records, roomAgent, roomPerson, roomThreadPath, text, urlId,
+  byId, label, number, readDirectory, record, records, roomAgent, roomThreadPath, text, urlId,
   useWorkspaceFeed, workspaceLocation,
   type ChatRecord, type Directory, type WorkspaceProps,
 } from './workspace-data'
-import { AndroidChannelDetails, AndroidInbox, ConversationAccessory } from './WorkspaceLists'
+import { AndroidChannelDetails, ConversationAccessory } from './WorkspaceLists'
 import {
-  ChatButton, colors, workspaceDivider, WorkspaceGroup, WorkspaceIconButton, WorkspaceInput, WorkspaceRow,
-  WorkspaceSheet, WorkspaceStatus, workspaceStyles,
+  ChatButton, colors, workspaceDivider, WorkspaceGroup, WorkspaceIconButton, WorkspaceInput,
+  WorkspaceRow, WorkspaceSheet, WorkspaceStatus, workspaceStyles,
 } from './WorkspacePrimitives'
 import { AndroidAccountSheet, AndroidCreationSheet } from './WorkspaceSheets'
 
@@ -233,47 +236,62 @@ function AgentChatHome({ api, palette, action, channel, agent, draft, draftKey, 
 }
 
 function WorkspaceDirectory(props: WorkspaceProps) {
-  const { api, palette, action } = props
+  const { api, palette, action, address } = props
   const t = (key: string) => chatText(palette, key)
-  const location = workspaceLocation(api.path)
+  const activeAddress = address ?? api.path
+  const location = workspaceLocation(activeAddress)
   const { directory, problem, load, updateIdentity } = useDirectory(api, t('Your team changed. Reopen Channels.'))
   const [starError, setStarError] = useState<unknown>()
-  const title = location.kind === 'threads' ? t('Threads') : location.kind === 'unread' ? t('Unread messages')
-    : location.kind === 'channels' ? t('Channels') : location.kind === 'files' ? t('Files')
-      : location.kind === 'search' ? t('Search messages') : location.kind === 'info' ? t('Channel information')
-        : t('Messages')
+  const dockClearance = Math.max(0, Number(palette.clearance) || 0)
+  const inboxRoute = location.kind === 'inbox' ? location.route : undefined
+  const title = inboxRoute?.kind === 'threads' ? t('Threads')
+    : inboxRoute?.kind === 'unread' ? t('Unread messages')
+      : location.kind === 'channels' ? t('Channels') : location.kind === 'files' ? t('Files')
+        : location.kind === 'search' ? t('Search messages') : location.kind === 'info' ? t('Channel information')
+          : t('Messages')
   const channel = 'channelId' in location ? directory?.channels.find(room => room.id === location.channelId) : undefined
   const context = directory && channel ? { directory, channel, updateIdentity } : undefined
   const openWeb = () => action('present-web')
   if (location.kind === 'room' && context) return <AndroidRoom {...props} {...context}
     threadId={location.threadId} rootId={location.rootId} />
+  if (directory && inboxRoute?.kind === 'threads') {
+    return <AndroidThreadsInboxScreen api={api} directory={directory} palette={palette} action={action}
+      initialUnreadOnly={inboxRoute.unreadOnly} initialThreadId={inboxRoute.focusedThreadId}
+      dockClearance={dockClearance} onBack={() => action('back')} />
+  }
+  if (directory && inboxRoute?.kind === 'unread') {
+    return <AndroidUnreadTriageScreen api={api} directory={directory} palette={palette} action={action}
+      initialScope={inboxRoute.triageScope} initialProjectId={inboxRoute.projectId}
+      initialChannelId={inboxRoute.focusedChannelId} dockClearance={dockClearance} onBack={() => action('back')} />
+  }
 
   return <WorkspaceFrame palette={palette} action={action} title={title}
     showBack={location.kind !== 'channels'} menu={workspaceMenu(props, context, undefined, setStarError, openWeb)}>
     <WorkspaceStatus palette={palette} problem={problem ?? starError}
       retry={problem ? () => { void load() } : undefined} pending={!directory} />
-    {directory && (location.kind === 'threads' || location.kind === 'unread') && <AndroidInbox {...props}
-      directory={directory} unreadMessages={location.kind === 'unread'} />}
     {channel && (location.kind === 'files' || location.kind === 'info' || location.kind === 'search')
       && <AndroidChannelDetails {...props} channel={channel} kind={location.kind} />}
     {directory && 'channelId' in location && !channel
       && <WorkspaceStatus palette={palette} empty={t('Conversation unavailable')} />}
-    {directory && location.kind === 'channels' && <FlatList data={directory.channels} keyExtractor={byId}
-      renderItem={({ item }) => <WorkspaceRow palette={palette} title={label(item)}
-        leading={<ChannelRowAvatar api={api} palette={palette} channel={item}
-          agent={roomAgent(directory, item)} person={roomPerson(directory, item)} />}
-        onPress={() => action('navigate', '/channels/' + urlId(item.id))} />} />}
+    {directory && location.kind === 'channels' && <AndroidChannelsInboxMenu api={api} directory={directory}
+      palette={palette} activePath={activeAddress} onNavigate={to => action('navigate', to)}
+      onCreate={kind => action('navigate', kind === 'message' ? '/channels/new' : `/compose/${kind}`)} />}
   </WorkspaceFrame>
 }
 
 export function AndroidWorkspace(props: WorkspaceProps) {
-  const { api, palette, action } = props
-  const location = workspaceLocation(api.path)
+  const { api, palette, action, address } = props
+  const location = workspaceLocation(address ?? api.path)
   const owner = api.owner
   if (location.kind === 'account') return <AndroidAccountSheet key={owner} {...props} />
   if (location.kind === 'creation') return <AndroidCreationSheet key={owner} {...props} form={location.form} />
   if (location.kind === 'web') return <ChatButton palette={palette}
     title={chatText(palette, 'Open in web')} onPress={() => action('present-web')} />
+  if (location.kind === 'inbox' && (location.route.kind === 'mail' || location.route.kind === 'compose')) {
+    return <AndroidMailWorkspace key={owner} api={api} palette={palette} initialRoute={location.route}
+      dockClearance={Math.max(0, Number(palette.clearance) || 0)}
+      onBack={() => action('back')} onNavigate={to => action('navigate', to)} />
+  }
   return <WorkspaceDirectory key={owner} {...props} />
 }
 

@@ -276,6 +276,11 @@
       "navLabel": "Teamekonomi",
       "title": "För teamets böcker med Nessie Ekonomi",
       "summary": "Se vad en kund fortfarande är skyldig, hitta kvittot bakom en utgift och stäm av böckerna mot ett kontoutdrag."
+    },
+    "inboxGuide": {
+      "navLabel": "Inkorg",
+      "title": "E-post och olästa konversationer i Inkorg",
+      "summary": "Anslut brevlådor, sortera och besvara e-post, hinn ikapp svar och gör meddelanden till arbete."
     }
   }
 }

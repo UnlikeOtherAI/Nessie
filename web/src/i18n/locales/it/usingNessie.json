@@ -29,7 +29,7 @@
         "Scegli <strong>Solo non letti</strong> nella pagina <strong>Avvisi</strong> per vedere cosa resta. Scegli <strong>Segna tutto come letto</strong> per eliminare gli avvisi non letti insieme."
       ],
       "after": [
-        "Per le conversazioni e le risposte non lette, apri <strong>Messaggi non letti</strong> o <strong>Threads</strong> in <strong>Canali</strong>. Vedi <conversations>leggi e gestisci le conversazioni</conversations> per quei controlli, o <settings>Le tue impostazioni</settings> per le preferenze delle notifiche."
+        "Per conversazioni e risposte non lette, apri <inbox>Posta in arrivo</inbox> in cima a <strong>Canali</strong>. Vedi <conversations>leggere e gestire le conversazioni</conversations> per questi comandi, o <settings>Le tue impostazioni</settings> per le notifiche."
       ]
     },
     "teams": {

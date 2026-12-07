@@ -70,11 +70,11 @@
   },
   "mail": {
     "heading": "E-postanız hakkında sormak",
-    "intro": "Bir uygulama, Nessie’ye bağladığınız posta kutularında arama yapıp bunları okuyarak “Düzeltilmiş teklif hangi gelen kutuma geldi?” gibi soruları yanıtlayabilir. <strong>Clients › Posta kutuları</strong> sayfasını açın ve <strong>Set up in Your settings › Security › Nessie MCP</strong>’yı seçin. Siz izin verene kadar uygulama hiçbir e-postayı okumaz:",
+    "intro": "Bir uygulama, Nessie'ye bağladığınız posta kutularıyla çalışıp “Revize teklif hangi kutuma geldi?” gibi soruları yanıtlayabilir. <strong>Ayarlarınız › Güvenlik › Nessie MCP</strong> bölümünden kurun. Siz izin vermeden uygulama hiçbir postayı okumaz:",
     "items": [
       "<strong>Her posta kutusunu siz işaretlersiniz.</strong> Onay ekranında <strong>Seçilen posta kutularını oku</strong> seçeneğini, ardından uygulamanın okuyabileceği her posta kutusunu işaretleyin. Her birinin adresini ve sizin mi yoksa ekiple paylaşılan mı olduğunu görürsünüz. Başlangıçta hiçbiri işaretli değildir ve her ek ekip için ayrı seçim yapılır.",
       "<strong>Değiştirin mailbox list.</strong> Açın <strong>Sizin ayarlar › Security › Nessie MCP</strong>, revoke program ve connect it again ile yeni selection. Newly connected mailboxes olur left unticked.",
-      "<strong>Yalnızca okur.</strong> Uygulama, seçilen posta kutularında her seferinde size sormadan arama yapabilir. E-posta gönderemez, silemez veya okundu olarak işaretleyemez.",
+      "<strong>Değiştirme ve gönderme ayrı izinlerdir.</strong> Okuma izni, uygulamanın seçili kutularda her seferinde sormadan arama yapmasını sağlar. Düzenleme, taslak hazırlama veya gönderme ancak bunlara da izin verirseniz mümkündür. Gönderim 15 saniye boyunca geri alınabilir.",
       "<strong>Clients e-posta kanalları ayrıdır.</strong> Uygulama bir kanalın konuşmalarını <strong>Clients’ı oku</strong> izniyle okur ve yalnızca Clients’ın aldıklarını görür."
     ],
     "retention": "Uygulamanın zaten okuduğu e-postalar, uygulamanın kendi gizlilik ve saklama kurallarına göre onda kalır. İptal etmek sonraki okumaları durdurur ama uygulamanın sakladıklarını silmez."

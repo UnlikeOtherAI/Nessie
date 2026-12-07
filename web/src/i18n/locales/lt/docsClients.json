@@ -343,7 +343,7 @@
   "email": {
     "title": "Parašyti el. laišką",
     "text": [
-      "Naudokite <strong>Įterpti</strong> skiltyse <strong>Klientai</strong> › <strong>Naujas laiškas</strong>, laiško juodraštyje <strong>Siuntimo dėžutė</strong>, laiške, atidarytame su <strong>Rašyti su DI</strong>, arba rašydami <strong>Pašte</strong> iš prijungtos pašto dėžutės. Gmail juodraščiuose naudojamas paprastas tekstas."
+      "Naudokite <strong>Įterpti</strong> skiltyse <strong>Klientai</strong> › <strong>Naujas laiškas</strong>, laiško juodraštyje <strong>Siuntimo dėžutė</strong>, laiške, atidarytame su <strong>Rašyti su DI</strong>, arba rašydami <strong>Gautuosiuose</strong> iš prijungtos pašto dėžutės."
     ],
     "steps": [
       "Parašykite žinutę. Įrankių juosta prideda paryškinimą, kursyvą, antraštes, sąrašus, citatas ir nuorodas.",

@@ -105,6 +105,7 @@ test('an external listing forms every field from admitted messages only', async 
     pageSize: 10, query: 'quote', externalReader: { signal: controller.signal },
   })
   assert.deepEqual(page.items, [{
+    flagged: false, labelIds: ['INBOX', 'UNREAD'],
     from: 'buyer@example.test', hasAttachments: false, id: 'thread-1', messageCount: 1,
     receivedAt: new Date(1000).toISOString(), snippet: 'Delivered quote', subject: 'Quote', unread: true,
   }])

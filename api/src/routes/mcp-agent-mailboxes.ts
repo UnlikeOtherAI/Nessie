@@ -4,6 +4,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { MAIL_ACCESS_SCOPES } from '../mcp/scopes.js'
 import { listCredentialMailboxesForOwner } from '../services/mcp-agent/mailbox-grants.js'
 import {
   listSelectableMailboxes,
@@ -54,9 +55,11 @@ export const resolveMailboxSelections = async (
   reply: FastifyReply,
 ): Promise<StagedMailboxSelection[] | null> => {
   if (!input.approve || input.tokens.length === 0) return []
-  if (!input.approvedScopes.includes('mail_read') || !input.requestedScopes.includes('mail_read')) {
+  if (!MAIL_ACCESS_SCOPES.some(
+    (scope) => input.approvedScopes.includes(scope) && input.requestedScopes.includes(scope),
+  )) {
     sendApiError(reply, 400, 'MAILBOX_SCOPE_REQUIRED',
-      'Selecting mailboxes needs the permission to read selected mail. Tick it, or clear the mailboxes.')
+      'Selecting mailboxes needs a mail permission. Tick one, or clear the mailboxes.')
     return null
   }
   if (!personOnly(actorContext, reply)) return null

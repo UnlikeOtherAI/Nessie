@@ -12,6 +12,7 @@ import { agentTools } from './tools/agents.js'
 import { deleteTicketTool } from './tools/task-delete.js'
 import { boardTools } from './tools/boards.js'
 import { calendarTools } from './tools/calendar.js'
+import { channelsInboxTools } from './tools/channels-inbox.js'
 import { clientsChannelAccessTools } from './tools/clients-channel-access.js'
 import { clientsChannelAgentTools } from './tools/clients-channel-agents.js'
 import { clientsChannelTools } from './tools/clients-channels.js'
@@ -125,7 +126,7 @@ export const nessieMcpToolSections = (
   {
     id: 'agents', access: 'admin',
     title: 'Agents',
-    summary: 'Find and configure the teamâ€™s AI agents: settings, instructions, skills, memory, tools and computers, '
+    summary: 'Find and configure the team’s AI agents: settings, instructions, skills, memory, tools and computers, '
       + 'conversations, triggers, templates, sub-agents and telephone voices.',
     tools: [
       ...agentTools(),
@@ -172,12 +173,21 @@ export const nessieMcpToolSections = (
   {
     id: 'mail', access: 'comms',
     title: 'Mail',
-    summary: 'Search and read live IMAP and Gmail mailboxes selected for this program.',
+    summary:
+      'Search, read, organise, draft, and send across Gmail, Microsoft 365, and IMAP mailboxes, plus save '
+      + 'attachments to Documents or Finance, create project tickets, and answer calendar invites.',
     tools: mailTools(),
   },
   {
+    id: 'channels-inbox', access: null,
+    title: 'Channels · Inbox',
+    summary:
+      'Read team Channels › Inbox unreads and followed threads, read channels and DMs, mark read, and reply.',
+    tools: channelsInboxTools(),
+  },
+  {
     id: 'clients-inbox', access: 'comms',
-    title: 'Clients Â· Inbox',
+    title: 'Clients · Inbox',
     summary: 'Read and manage customer conversations, replies, translations, and sales stages.',
     tools: [
       ...clientsConversationTools(),
@@ -192,7 +202,7 @@ export const nessieMcpToolSections = (
   },
   {
     id: 'clients-outbox', access: 'comms',
-    title: 'Clients Â· Outbox and email',
+    title: 'Clients · Outbox and email',
     summary: 'Review prepared emails, work with email media and configure signatures.',
     tools: [
       ...clientsOutboxTools(),
@@ -203,7 +213,7 @@ export const nessieMcpToolSections = (
   },
   {
     id: 'clients-people', access: 'comms',
-    title: 'Clients Â· People and CRM',
+    title: 'Clients · People and CRM',
     summary: 'Manage contacts, lists, imports, CRM records, watches and follow-up tasks.',
     tools: [
       ...clientsContactTools(),
@@ -217,7 +227,7 @@ export const nessieMcpToolSections = (
   },
   {
     id: 'clients-campaigns', access: 'comms',
-    title: 'Clients Â· Campaigns',
+    title: 'Clients · Campaigns',
     summary: 'Manage outreach, templates, newsletters, signup forms and contact forms.',
     tools: [
       ...clientsOutreachTools(),
@@ -229,7 +239,7 @@ export const nessieMcpToolSections = (
   },
   {
     id: 'clients-channels', access: 'comms',
-    title: 'Clients Â· Channels',
+    title: 'Clients · Channels',
     summary: 'Configure channels, access, agents, mailbox and Meta connections, website chat and services.',
     tools: [
       ...clientsChannelTools(),
@@ -244,7 +254,7 @@ export const nessieMcpToolSections = (
   },
   {
     id: 'clients-phone', access: 'comms',
-    title: 'Clients Â· Phone',
+    title: 'Clients · Phone',
     summary: 'Manage phone numbers, applications, purchases, answering agents, calls and your own telephone number.',
     tools: [
       ...smsNumberReadTools(),
@@ -259,7 +269,7 @@ export const nessieMcpToolSections = (
   {
     id: 'team', access: 'admin',
     title: 'Team',
-    summary: 'Replace the selected teamâ€™s avatar with permission from the person who connected the program.',
+    summary: 'Replace the selected team’s avatar with permission from the person who connected the program.',
     tools: [teamAvatarUploadTool],
   },
 ]

@@ -32,7 +32,7 @@ export type ChannelPanel = {
   accent?: string
 }
 
-export const SectionList = ["top","starred","projects","channels","dms"] as const
+export const SectionList = ["inbox","starred","projects","channels","dms"] as const
 
 export type ConversationSummaryModel = {
   title: string
@@ -127,7 +127,65 @@ export type FinanceWorkspaceModel = {
   table: FinanceTableModel
 }
 
+export type InboxTriageRowModel = {
+  id: string
+  kind: string
+  title: string
+  subtitle: string
+  unreadCount: number
+  href: string
+}
+
 export const ActivityList = ["filter","list","pagination"] as const
+
+export type MailAttachmentPillModel = {
+  index: number
+  filename: string
+  mimeType: string
+  sizeBytes: number
+  inline: boolean
+  downloadPath?: string
+}
+
+export type MailFolderRowModel = {
+  id: string
+  role: string
+  title: string
+  unreadCount: number
+  accountId: string
+  source: string
+}
+
+export type MailMessageCardModel = {
+  id: string
+  threadId: string
+  fromLabel: string
+  toLabels: string[]
+  ccLabels: string[]
+  subject: string
+  receivedAt?: string
+  body: string
+  bodyFormat: string
+  blockedRemoteContent: boolean
+  attachments: MailAttachmentPillModel[]
+}
+
+export type MailThreadRowModel = {
+  id: string
+  senderName: string
+  senderEmail?: string
+  subject: string
+  snippet: string
+  receivedAt?: string
+  messageCount: number
+  unread: boolean
+  flagged: boolean
+  replied: boolean
+  forwarded: boolean
+  hasAttachments: boolean
+  accountLabel?: string
+  accountScope?: string
+}
 
 export type MenuAccessory = {
   label: string

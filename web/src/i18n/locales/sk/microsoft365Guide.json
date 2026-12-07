@@ -76,7 +76,7 @@
       "Váš účet sa používa len vo vašich vlastných konverzáciách, keď o to požiadate, alebo podľa plánu, ktorý si sami nastavíte. Čo z neho agent prečíta, vidíte len vy.",
       "Súbory sa čítajú, nekopírujú sa do Nessie, a súbor väčší ako 20 MB sa nečíta.",
       "Agenti menia len zošity vo vašom OneDrive. Zošity v SharePointe môžu čítať, ale nie meniť.",
-      "Nessie číta vašu poštu v Outlooku, ale nikdy ju neodosiela, nepresúva ani nemaže."
+      "V <strong>Kanály › Doručená pošta</strong> môžete čítať, triediť a odosielať poštu z Outlooku. Agent potrebuje k schránke prístup a pred odoslaním sa spýta."
     ]
   },
   "recovery": {

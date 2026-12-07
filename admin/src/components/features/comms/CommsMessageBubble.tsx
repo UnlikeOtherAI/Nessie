@@ -1,11 +1,13 @@
 import { useTranscriptRowState } from '../../primitives/transcript-row-state'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Ellipsis } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import type { CommsConversationDetail, CommsEndpointProvider, CommsMessage } from '@nessie/schemas'
 
 import { ContextMenu, type ContextMenuItem } from '../../overlays/ContextMenu'
 import { useContextMenu } from '../../overlays/useContextMenu'
+import { EmailHtmlFrame } from '../mailbox/EmailHtmlFrame'
+import { commsEmailPlainText, isCommsEmailHtml } from './comms-email-body'
 import { CommsDeliveryTicks } from './CommsDeliveryTicks'
 import { CommsMessageAttachments } from './CommsMessageAttachments'
 import { fullDateLabel } from './inbox-format'
@@ -48,6 +50,40 @@ const MessageBody = ({ body }: { body: string }) => {
         </button>
       ) : null}
     </>
+  )
+}
+
+/** Isolated HTML email body inside Clients timelines so CSS/tables never leak as raw code. */
+const CommsEmailHtmlBody = ({ body, messageId, subject }: {
+  body: string
+  messageId: string
+  subject: string
+}) => {
+  const { t: mailT } = useTranslation('mailConnections')
+  const imageIdentity = `${messageId}:${body}`
+  const [loadedImageIdentity, setLoadedImageIdentity] = useTranscriptRowState<string | null>('comms:loaded-images', null)
+  const imagesLoaded = loadedImageIdentity === imageIdentity
+  const hasBlockedImages = useMemo(() => body.includes('data-blocked-src='), [body])
+  const html = useMemo(
+    () => (imagesLoaded ? body.replaceAll('data-blocked-src=', 'src=') : body),
+    [body, imagesLoaded],
+  )
+  return (
+    <div className="min-w-0 max-w-full">
+      {hasBlockedImages && !imagesLoaded && (
+        <div className="email-remote-images">
+          <span>{mailT('mail.remoteImagesBlocked')}</span>
+          <button
+            className="admin-button admin-button-secondary admin-button-compact"
+            onClick={() => setLoadedImageIdentity(imageIdentity)}
+            type="button"
+          >
+            {mailT('mail.loadImages')}
+          </button>
+        </div>
+      )}
+      <EmailHtmlFrame html={html} imagesLoaded={imagesLoaded} title={subject} />
+    </div>
   )
 }
 
@@ -160,6 +196,9 @@ export const CommsMessageBubble = ({
       onSelect: () => onDisposition(message),
     })
   }
+  const isHtmlEmail = provider === 'email' && !message.deletedByCustomer && isCommsEmailHtml(displayedBody)
+  const copyableBody = provider === 'email' ? commsEmailPlainText(displayedBody) : displayedBody
+  const alternatePlainBody = provider === 'email' && alternateBody ? commsEmailPlainText(alternateBody) : alternateBody
   if (message.body && !message.deletedByCustomer) {
     if (translation?.available && targetLanguage) {
       items.push(currentTranslation || retainedSourceMatches ? {
@@ -180,7 +219,7 @@ export const CommsMessageBubble = ({
     }
     items.push({
       kind: 'item', id: 'copy', label: t('timeline.copyText'),
-      onSelect: () => void navigator.clipboard?.writeText(displayedBody),
+      onSelect: () => void navigator.clipboard?.writeText(copyableBody),
     })
   }
   if (onCreateTicket && !message.deletedByCustomer) {
@@ -215,9 +254,13 @@ export const CommsMessageBubble = ({
           <p className="text-sm italic text-[color:var(--tx3)]" data-message-state="unsent">{t('messages.unsent')}</p>
         ) : (
           <>
-            {message.body ? <MessageBody body={displayedBody} /> : null}
-            {alternateBody && alternateLabel ? (
-              <AlternateLanguageBody body={alternateBody} flag={alternateLanguageFlag} label={alternateLabel} />
+            {message.body
+              ? (isHtmlEmail
+                  ? <CommsEmailHtmlBody body={displayedBody} messageId={message.id} subject={t('providers.email')} />
+                  : <MessageBody body={displayedBody} />)
+              : null}
+            {alternatePlainBody && alternateLabel ? (
+              <AlternateLanguageBody body={alternatePlainBody} flag={alternateLanguageFlag} label={alternateLabel} />
             ) : null}
             {translated.isFetching ? (
               <div className="comms-bubble-footer text-[color:var(--tx3)]">{t('translation.translating')}</div>

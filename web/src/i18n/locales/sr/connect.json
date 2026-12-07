@@ -70,11 +70,11 @@
   },
   "mail": {
     "heading": "Pitanja o vašoj pošti",
-    "intro": "Aplikacija može da pretražuje i čita poštanske sandučiće koje ste povezali sa Nessie, kako bi odgovorila na pitanja poput „Koji je od mojih sandučića primio izmenjenu ponudu?”. Otvorite <strong>Klijenti › Poštanski sandučići</strong> i izaberite <strong>Set up in Your settings › Security › Nessie MCP</strong>. Aplikacija ne čita poštu dok joj to ne dozvolite:",
+    "intro": "Aplikacija može raditi sa sandučadima koje ste povezali s Nessiejem i odgovarati na pitanja poput „U koje je sanduče stigla izmenjena ponuda?“. Podesite to u <strong>Vaše postavke › Sigurnost › Nessie MCP</strong>. Aplikacija ne čita poštu dok to ne dozvolite:",
     "items": [
       "<strong>Vi označavate svaki sandučić.</strong> Na ekranu za odobrenje označite <strong>Čitanje izabranih sandučića</strong>, a zatim svaki sandučić koji aplikacija sme da čita. Vidite adresu svakog i da li je vaš ili deljen sa timom. Na početku ništa nije označeno, a svaki dodatni tim dobija sopstveni izbor.",
       "<strong>Promijenite spisak poštanskih sandučića.</strong> Otvorite <strong>Vaše postavke › Sigurnost › Nessie MCP</strong>, opozovite program i ponovo ga povežite s novim odabirom. Novo povezani sandučići ostaju neoznačeni.",
-      "<strong>Samo čita.</strong> Aplikacija može da pretražuje izabrane sandučiće bez da vas svaki put pita. Ne može da šalje, briše niti označava poštu kao pročitanu.",
+      "<strong>Izmene i slanje su zasebne dozvole.</strong> Čitanje omogućava aplikaciji pretragu odabranih sandučadi bez pitanja svaki put. Razvrstavati, pripremati nacrte ili slati može samo ako i to dozvolite. Slanje se može poništiti 15 sekundi.",
       "<strong>Imejl kanali u Klijentima su odvojeni.</strong> Aplikacija čita razgovore kanala uz dozvolu <strong>Čitanje Klijenata</strong>, i samo ono što su Klijenti primili."
     ],
     "retention": "Pošta koju je aplikacija već pročitala ostaje kod nje prema njenim sopstvenim pravilima o privatnosti i čuvanju. Opoziv zaustavlja dalje čitanje, ali ne briše ono što je aplikacija zadržala."

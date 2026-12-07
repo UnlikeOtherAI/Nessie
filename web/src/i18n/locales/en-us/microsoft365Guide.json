@@ -76,7 +76,7 @@
       "Your account is used only in your own conversations, when you ask, or on a schedule you set up yourself. What an agent reads from it is shown only to you.",
       "Files are read, not copied into Nessie, and a file over 20 MB is not read.",
       "Agents change workbooks in your OneDrive only. Workbooks in SharePoint can be read but not changed.",
-      "Nessie reads your Outlook mail but never sends, moves or deletes it."
+      "In <strong>Channels › Inbox</strong> you can read, organize and send Outlook mail. An agent needs access to the mailbox, and asks before it sends."
     ]
   },
   "recovery": {

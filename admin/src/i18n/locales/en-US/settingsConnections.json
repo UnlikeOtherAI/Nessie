@@ -370,6 +370,14 @@
       "label": "Read your Outlook mail",
       "description": "Import new mail so your assistant can review it when it arrives. Nothing is sent, moved or deleted."
     },
+    "mail.write": {
+      "label": "Organize and draft Outlook mail",
+      "description": "Mark messages read or flagged, move or archive conversations, and prepare Outlook drafts."
+    },
+    "mail.send": {
+      "label": "Send Outlook mail as you",
+      "description": "Send new Outlook emails and replies from your connected Microsoft 365 account."
+    },
     "calendar.read": {
       "label": "Read your Outlook calendar",
       "description": "List your calendars and read event details."

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "pullRequest": 16,
+  "title": "Unified Channels Inbox and Native Email Client",
+  "changes": [
+    "Browse connected Gmail, Microsoft 365, and IMAP mailboxes alongside unread project, shared, and direct channel activity inside Channels Inbox on Web, iOS, iPadOS, Android, and macOS/Desktop.",
+    "Read and compose email with All Inboxes, folder browsing, structured search filters, bulk organise actions, undo-send hold countdowns verified against server settlement, external sender indicators, calendar RSVP with conflict checks, and Privacy-safe remote-image controls.",
+    "Turn emails into team work with one-click bridges to create project tickets, send receipts to Finance, save attachments or archives to Nessie Documents, share excerpts into channels, or ask your Personal Assistant.",
+    "Resized iPad 3-column layout places the resizable thread list beside the email reader and automatically adapts when rotating across 620pt width."
+  ]
+}

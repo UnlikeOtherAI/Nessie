@@ -43,6 +43,7 @@ export {
   MimeBuildError,
   type OutboundMessage,
   type OutboundAttachment,
+  type OutboundInlineImage,
 } from './gmail/mime-build.js'
 export {
   createGmailDraft,
@@ -78,6 +79,7 @@ export {
 } from './gmail/mail-surface.js'
 export {
   GmailSearchFilterError,
+  gmailFolderLabelId,
   gmailMailSearchQuery,
   type GmailMailSearchFilters,
   type GmailSearchCorpus,
@@ -151,3 +153,10 @@ export {
   type SpreadsheetTab,
 } from './drive/sheets.js'
 export { readGooglePresentation, type PresentationText } from './drive/slides.js'
+export {
+  GmailOrganiseError,
+  listGmailFolders,
+  organiseGmailThreads,
+  type GmailOrganiseInput,
+  type GmailOrganiseResult,
+} from './gmail/organise.js'

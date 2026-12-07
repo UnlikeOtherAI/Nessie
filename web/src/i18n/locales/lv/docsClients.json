@@ -343,7 +343,7 @@
   "email": {
     "title": "Uzrakstīt e-pastu",
     "text": [
-      "Izmantojiet <strong>Ievietot</strong> sadaļā <strong>Clients</strong> › <strong>Jauns e-pasts</strong>, e-pasta melnrakstu sadaļā <strong>Izejošās ziņas</strong>, e-pastu, kas atvērts ar <strong>Melnraksts ar MI</strong>, vai rakstot sadaļā <strong>Pasts</strong> no savienotās pasta kastes. Gmail melnraksti izmanto vienkāršu tekstu."
+      "Izmantojiet <strong>Ievietot</strong> sadaļā <strong>Clients</strong> › <strong>Jauns e-pasts</strong>, e-pasta melnrakstu sadaļā <strong>Izejošās ziņas</strong>, e-pastu, kas atvērts ar <strong>Melnraksts ar MI</strong>, vai rakstot sadaļā <strong>Iesūtne</strong> no savienotās pasta kastes."
     ],
     "steps": [
       "Uzrakstiet ziņu. Rīkjosla pievieno treknrakstu, slīprakstu, virsrakstus, sarakstus, citātus un saites.",

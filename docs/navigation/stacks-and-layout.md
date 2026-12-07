@@ -89,13 +89,17 @@ what the native tab bar and compose button clear and what pull-to-refresh reads.
   `parent: 'origin'`, with `/settings/status/:id`, `/settings/accounts/:accountId`
   (an account of any kind, addressed `<kind>:<id>`),
   `/settings/google/:accountId` (Google as its cold-link parent) and
-  `/settings/security/programs/:id` at 2. Connected
-  mail is `/mail` 1 (the entitled account chooser),
-  `/mail/:source/:accountId` 2, `/mail/:source/:accountId/threads/:threadId` 3
-  (a nested screen on `single`, the inline reading pane on `split`), and
-  `/mail/:source/:accountId/compose` a Flow at 3. `/mail` is deliberately not a
-  rail item: it is a contextual work surface reached from Connected accounts,
-  an agent's chat doorway, or a Gmail draft card. A project's
+  `/settings/security/programs/:id` at 2. Channels Inbox is `/channels/inbox` at 1
+  (parent `/channels`, unifying connected email and unread channels), with
+  `/channels/inbox/all`, `/channels/inbox/unread`, `/channels/inbox/direct`,
+  `/channels/inbox/shared`, `/channels/inbox/projects/:projectId`,
+  `/channels/inbox/threads`, `/channels/inbox/mail/:source/:accountId`, and
+  `/channels/inbox/mail/compose` at depth 2,
+  `/channels/inbox/mail/:source/:accountId/threads/:threadId` at 3 (a nested screen
+  on `single`, `splitInline` on `split`), and
+  `/channels/inbox/mail/:source/:accountId/compose` as an origin-parented Flow at 3;
+  legacy `/mail/...`, `/threads`, and `/unread-messages` addresses redirect into
+  `/channels/inbox/...`. A project's
   seven section routes are one `tabHost` identity, so switching sections never
   animates.
 - **`parent: 'origin'`** (`/alerts`, `/feedback` and the Your settings
@@ -239,6 +243,15 @@ link, route Back carries only the parent surface's declared linkable Inbox
 filters; when a real predecessor exists — the Inbox or, because the row is
 `parent: 'origin'`, the Clients Dashboard that opened it — the shared ledger
 pops to it exactly.
+
+In the native iPad shell (`PadColumns` and `PadSecondaryContainer`), Channels
+Inbox uses an adaptive 3-column composition (`primary sidebar | mail thread list |
+mail reader`) whenever the secondary region measures at least 620pt wide. The
+12pt hit splitter between supplementary list and detail reader clamps width to
+`280pt...min(460pt, secondaryWidth - 320pt)` and persists it in
+`UserDefaults` (`nessie.pad.mailListWidth`); rotating across the 620pt
+threshold re-reconciles the active Inbox route between 3-column split and single
+stacked detail without losing selection.
 
 For an explicitly identified native iPad, the tablet lane uses the available
 width (at least 600px), never the current height. The iOS wrapper shortens its

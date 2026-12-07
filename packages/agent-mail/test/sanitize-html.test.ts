@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { buildSnippet, htmlToText, sanitizeEmailHtml } from '../src/sanitize-html.js'
+import { buildSnippet, emailPlainText, htmlToText, looksLikeEmailHtml, sanitizeEmailHtml } from '../src/sanitize-html.js'
 
 test('script elements are removed with their content', () => {
   const result = sanitizeEmailHtml('<p>hi</p><script>alert(document.cookie)</script>')
@@ -214,4 +214,15 @@ test('email typography and table structure survive without remote CSS or applica
   assert.match(result.html, /padding:12px/)
   assert.doesNotMatch(result.html, /position|z-index|background-image|tracker\.test/)
   assert.doesNotMatch(result.html, /<a[^>]+style=/)
+})
+
+test('emailPlainText strips stored x-nessie-email styles, layout tables, and entities while keeping plain text', () => {
+  const styled = `<style type="text/x-nessie-email">body{margin:0;color:#111}${'.x{padding:1px}'.repeat(220)}</style>`
+    + '<table style="width:700px;border:0"><tr><td>IARC Live Rating Notice:&nbsp;Fermentea &#8212; Approved!</td></tr></table>'
+  assert.equal(looksLikeEmailHtml(styled), true)
+  assert.equal(emailPlainText(styled), 'IARC Live Rating Notice: Fermentea — Approved!')
+  assert.equal(looksLikeEmailHtml('<user-4@example.invalid> Update? 2 < 3 and 5 > 4'), false)
+  assert.equal(emailPlainText('<user-4@example.invalid> Don&#39;t stop!'), '<user-4@example.invalid> Don\'t stop!')
+  assert.equal(htmlToText('<style type="text/x-nessie-email">body{color:red}'), '')
+  assert.equal(buildSnippet('<table style="width:700px;border:0"><tr><td>Hello world</td></tr></table>'), 'Hello world')
 })

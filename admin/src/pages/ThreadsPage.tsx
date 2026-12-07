@@ -1,7 +1,10 @@
+import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 import { ActivityBody, ActivityList } from '../lib/interface/catalogue.generated'
 import { ScreenSlots } from '../components/shared/interface/ScreenSlots'
 import { Skeleton } from '../components/primitives/Skeleton'
 import { userDisplayLabel } from '../lib/user-display-label'
+import { useRedirect } from '../navigation/redirect'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 
 import { useTranslation } from 'react-i18next'
@@ -22,6 +25,15 @@ import { useThreadInboxUnreadOnly } from './thread-inbox-filter'
 export const ThreadsPage = () => {
   const { t } = useTranslation('inbox')
   const navigate = useOpenRoute()
+  const redirect = useRedirect()
+  const location = useLocation()
+  const isLegacyThreadsPath = location.pathname === '/threads'
+
+  useEffect(() => {
+    if (!isLegacyThreadsPath) return
+    redirect({ hash: location.hash, pathname: '/channels/inbox/threads', search: location.search })
+  }, [isLegacyThreadsPath, location.hash, location.search, redirect])
+
   const { me, token } = useAuthSession()
   const { toggleUnreadOnly, unreadOnly } = useThreadInboxUnreadOnly()
   const list = useThreadActivityPage(unreadOnly)
@@ -47,6 +59,8 @@ export const ThreadsPage = () => {
     onSelect: () => bulkRead.markAllRead({ kind: 'threads' }),
     priority: 70,
   }]
+
+  if (isLegacyThreadsPath) return null
 
   // The inbox is no conversation of its own: a research card here opens its
   // brief over the inbox, and each card's composer names its reply thread.

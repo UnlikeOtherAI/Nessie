@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "Na čo slúži",
+    "text": [
+      "<strong>Doručená pošta</strong> spája váš e-mail a neprečítané konverzácie v Nessie na jednom mieste. Čítate, triedite a vybavujete poštu, doháňate odpovede a zo správy urobíte prácu bez prepínania nástrojov."
+    ]
+  },
+  "where": {
+    "title": "Kde ju nájdete",
+    "items": [
+      "Otvorte <strong>Kanály</strong>. <strong>Doručená pošta</strong> je prvá časť ponuky, nad položkami <strong>S hviezdičkou</strong>, <strong>Projekty</strong>, <strong>Kanály</strong> a <strong>Priame správy</strong>.",
+      "<strong>Vlákna</strong> a neprečítané správy sú teraz v <strong>Doručenej pošte</strong>, nie v samostatných riadkoch navrchu ponuky. Staré odkazy na poštu, vlákna a neprečítané správy sa otvoria tam.",
+      "V <strong>Vaše nastavenia</strong> → <strong>Pripojené účty</strong> alebo <strong>Administrácia</strong> → <strong>E-mailové adresy</strong> zvoľte <strong>Otvoriť poštu</strong>."
+    ]
+  },
+  "connect": {
+    "title": "Pripojenie e-mailového účtu",
+    "steps": [
+      "Vedľa <strong>Doručenej pošty</strong> stlačte <strong>+</strong> a zvoľte <strong>Pripojiť schránku</strong>.",
+      "Vyberte Gmail, Microsoft 365 alebo inú adresu. Pri Gmaile a Microsoft 365 sa prihlásite u poskytovateľa. Ostatné adresy používajú svoje servery IMAP a SMTP a heslo.",
+      "Schránka sa zobrazí pod <strong>Doručenou poštou</strong>. V jej ponuke <strong>⋯</strong> nájdete <strong>Nastavenia schránky</strong> a <strong>Synchronizovať</strong>."
+    ]
+  },
+  "privacy": {
+    "title": "Osobné a tímové schránky",
+    "items": [
+      "Osobná schránka má zámok a označenie <strong>Iba vy</strong>. Kolegovia nevidia jej poštu, súbory, koncepty, výsledky hľadania ani počty neprečítaných.",
+      "Tímová schránka je prístupná ľuďom z vybraného tímu, ktorí k nej majú prístup.",
+      "Schránka používaná ako zákaznícky kanál sa vybavuje v <clients>Klienti › Doručená pošta</clients>, aby sa odpovede prideľovali a sledovali.",
+      "Kým sa niečo zo schránky <strong>Iba vy</strong> skopíruje tam, kde to uvidí tím, Nessie si vyžiada potvrdenie."
+    ]
+  },
+  "organise": {
+    "title": "Čítanie a triedenie pošty",
+    "items": [
+      "Ak máte dve a viac schránok, <strong>Všetky schránky</strong> zobrazia ich poštu spolu od najnovšej.",
+      "Šípka pri schránke ukáže priečinky: <strong>Doručená pošta</strong>, <strong>S príznakom</strong>, <strong>Koncepty</strong>, <strong>Odoslané</strong>, <strong>Archív</strong>, <strong>Spam</strong>, <strong>Kôš</strong> a vaše vlastné priečinky alebo štítky.",
+      "Zobrazte <strong>Všetko</strong>, <strong>Neprečítané</strong>, <strong>S príznakom</strong> alebo <strong>Súbory</strong>. Hľadanie zúžite pomocou <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> alebo <code>since:2026-01-31</code>.",
+      "Vyberte viac konverzácií a naraz ich označte ako prečítané, dajte im príznak, archivujte, presuňte alebo vyhoďte."
+    ]
+  },
+  "shortcuts": {
+    "title": "Klávesové skratky",
+    "text": [
+      "Fungujú na počítači a s klávesnicou pripojenou k iPadu."
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "Ďalšia alebo predchádzajúca konverzácia"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "Odpovedať, odpovedať všetkým, preposlať"
+      },
+      {
+        "term": "E, #",
+        "meaning": "Archivovať, presunúť do koša"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "Dať príznak, označiť ako prečítané či neprečítané, presunúť do priečinka"
+      },
+      {
+        "term": "C, /",
+        "meaning": "Nový e-mail, hľadanie"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "Odoslať"
+      },
+      {
+        "term": "Medzerník",
+        "meaning": "Náhľad vybraného súboru"
+      },
+      {
+        "term": "Esc",
+        "meaning": "Zrušiť výber alebo zavrieť"
+      }
+    ]
+  },
+  "activity": {
+    "title": "Dobehnutie konverzácií v Nessie",
+    "items": [
+      "<strong>Vlákna</strong> obsahujú vlákna odpovedí, ktoré sledujete. V ponuke zostávajú, aj keď nič nie je neprečítané.",
+      "Riadok sa zobrazí pre každý projekt s neprečítanými správami a pre kanály <strong>Priame</strong> a <strong>Zdieľané</strong>. Keď v ňom všetko prečítate, zmizne.",
+      "Otvorením riadka uvidíte neprečítané konverzácie vedľa tej, ktorú čítate, od prvej neprečítanej správy. Odpoviete priamo tam.",
+      "Pravým tlačidlom alebo podržaním označíte riadok ako prečítaný."
+    ]
+  },
+  "compose": {
+    "title": "Písanie a odosielanie",
+    "steps": [
+      "Zvoľte <strong>Nový e-mail</strong>, alebo pri správe <strong>Odpovedať</strong>, <strong>Odpovedať všetkým</strong> či <strong>Preposlať</strong>.",
+      "Skontrolujte <strong>Od</strong>, pridajte príjemcov a píšte. Text môžete formátovať, pridať obrázky a podpis alebo diktovať.",
+      "Súbor pridáte pretiahnutím, výberom zo zariadenia alebo voľbou <strong>Priložiť z Dokumentov Nessie</strong>. Môžete priložiť kópiu alebo vložiť odkaz na dokument.",
+      "Stlačte <strong>Odoslať</strong>. Máte 15 sekúnd na tlačidlo <strong>Späť</strong>, ktoré vráti koncept."
+    ]
+  },
+  "files": {
+    "title": "Súbory a vzdialené obrázky",
+    "items": [
+      "Otvorením prílohy zobrazíte náhľad. Na iPhone a iPade sa otvorí v Quick Look, na Androide v systémovom prehliadači.",
+      "Súbor stiahnite, alebo voľbou <strong>Uložiť do Dokumentov</strong> uložte kópiu do priečinka v <documents>Dokumentoch</documents>.",
+      "Obrázky z internetu sú blokované, aby odosielateľ nezistil, že ste správu otvorili. Ak mu veríte, zvoľte <strong>Načítať obrázky</strong>."
+    ]
+  },
+  "actions": {
+    "title": "Z e-mailu urobte prácu",
+    "terms": [
+      {
+        "term": "Vytvoriť tiket",
+        "meaning": "Založí tiket s predmetom, zhrnutím, odkazom na e-mail a vybranými súbormi."
+      },
+      {
+        "term": "Poslať do Financií",
+        "meaning": "Odovzdá faktúru alebo doklad Financiám na kontrolu. Potrebujete v tíme prístup k Financiám."
+      },
+      {
+        "term": "Prijať, Možno, Odmietnuť",
+        "meaning": "Odpovie na pozvánku do kalendára (súbor .ics) a ukáže, či sa prekrýva s vaším kalendárom."
+      },
+      {
+        "term": "Zdieľať v kanáli",
+        "meaning": "Vloží do kanála alebo priamej správy odkaz na e-mail, prípadne úryvok, ktorý potvrdíte."
+      },
+      {
+        "term": "Spýtať sa agenta",
+        "meaning": "Požiada agenta s prístupom k tejto schránke o zhrnutie, návrh odpovede alebo zoznam úloh."
+      }
+    ]
+  },
+  "apps": {
+    "title": "Doručená pošta z Claude alebo Codexu",
+    "text": [
+      "Pripojená aplikácia AI môže používať dve sekcie nástrojov, <strong>Mail</strong> a <strong>Channels · Inbox</strong>. Dosiahne len na to, na čo vy sami, s oprávneniami a schránkami, ktoré zaškrtnete v <strong>Vaše nastavenia</strong> → <strong>Zabezpečenie</strong> → <strong>Nessie MCP</strong>. Čítanie, zmeny a odosielanie sú samostatné oprávnenia.",
+      "Aplikácia s povolením odosielať sa nepýta zakaždým. Každý e-mail 15 sekúnd čaká a dá sa vziať späť. Pozrite <connect>pripojenie aplikácie AI</connect>."
+    ]
+  },
+  "devices": {
+    "title": "Na telefóne a počítači",
+    "items": [
+      "iPhone a iPad: natívne obrazovky pošty s akciami na potiahnutie a Quick Look. iPad ukazuje ponuku, zoznam aj správu vedľa seba.",
+      "Android: natívne obrazovky s potiahnutím a vrátením, na širokých displejoch zoznam a správa vedľa seba a systémové zobrazenie aj ukladanie súborov.",
+      "Aplikácia pre počítač: ponuka <strong>Mail</strong> so skratkami pre nový e-mail, odpoveď, odpoveď všetkým, archiváciu a synchronizáciu všetkých schránok."
+    ]
+  },
+  "good": {
+    "title": "Dobré vedieť",
+    "items": [
+      "Agent číta schránku až po tom, čo k nej dostane prístup.",
+      "Čo agent prečíta zo schránky <strong>Iba vy</strong>, sa kolegom neukazuje.",
+      "Presun do koša sa dá vrátiť z priečinka <strong>Kôš</strong>."
+    ]
+  }
+}

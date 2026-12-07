@@ -14,6 +14,7 @@ type Transport = {
 }
 const transport = requireOptionalNativeModule<Transport>('NessieAndroidChat')
 const sessions = new Map<string, ChatSession>()
+let sessionTokens = new WeakMap<ChatSession, string>()
 let drafts = new Map<string, unknown>()
 let currentScope = ''
 let nextCall = 0
@@ -66,6 +67,28 @@ export class ChatSession {
     this.drafts = draftStore
   }
 
+  resolveApiUrl(path: string): string {
+    if (sessions.get(this.owner) !== this) throw new Error('Retired route')
+    if (!path.startsWith('/api/') || path.includes('\\')) throw new Error('Invalid API path')
+    const base = new URL(this.origin)
+    const target = new URL(path, base)
+    if (target.origin !== base.origin || !target.pathname.startsWith('/api/')) throw new Error('Invalid API target')
+    return target.href
+  }
+
+  mailAttachmentRequest(path: string): { url: string; headers: Record<string, string> } {
+    const token = sessionTokens.get(this)
+    if (sessions.get(this.owner) !== this || !token) throw new Error('Retired route')
+    return {
+      url: this.resolveApiUrl(path),
+      headers: { Authorization: `Bearer ${token}` },
+    }
+  }
+
+  notifyUnauthorized(): void {
+    if (sessions.get(this.owner) === this) this.authorizationFailed?.()
+  }
+
   private async perform(options: Record<string, string>, id = String(++nextCall)) {
     if (!transport || sessions.get(this.owner) !== this) throw new Error('Retired route')
     try {
@@ -79,7 +102,9 @@ export class ChatSession {
     }
   }
   async page(path: string, method = 'GET', body?: unknown) {
-    const wire = await this.perform({ kind: 'json', path, method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) })
+    const wire = await this.perform({
+      kind: 'json', path, method, ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    })
     return wire ? JSON.parse(wire) : null
   }
   async request(path: string, method: string, body?: unknown) { return (await this.page(path, method, body))?.data }
@@ -192,9 +217,11 @@ function retire(owner: string) {
   transport?.retire(owner)
   if (!owner) {
     sessions.forEach(s => s.clearAvatars())
-    sessions.clear(); drafts.clear(); drafts = new Map(); currentScope = ''
+    sessions.clear(); sessionTokens = new WeakMap(); drafts.clear(); drafts = new Map(); currentScope = ''
   } else {
-    sessions.get(owner)?.clearAvatars()
+    const existing = sessions.get(owner)
+    existing?.clearAvatars()
+    if (existing) sessionTokens.delete(existing)
     sessions.delete(owner)
   }
   changed()
@@ -208,8 +235,14 @@ export const androidChatModule = transport && {
     const existing = sessions.get(grant.owner)
     if (existing && existing.path !== grant.path) return
     transport.admit(grant, origin)
-    if (existing) existing.sections = sectionModel(grant.sections, grant.path)
-    else sessions.set(grant.owner, new ChatSession(grant, origin, drafts))
+    if (existing) {
+      existing.sections = sectionModel(grant.sections, grant.path)
+      sessionTokens.set(existing, grant.token)
+    } else {
+      const created = new ChatSession(grant, origin, drafts)
+      sessionTokens.set(created, grant.token)
+      sessions.set(grant.owner, created)
+    }
     changed()
   },
   retire,

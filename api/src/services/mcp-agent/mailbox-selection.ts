@@ -30,15 +30,18 @@ export type MailboxSourceKind = AgentMailboxSource
 export type MailboxSourceBinding = {
   accountId: string
   address: string
+  canCompose?: boolean
+  canSend?: boolean
   label: string
   /** The private owner; null for a team-shared mailbox. */
   ownerUserId: string | null
-  /** Google's immutable subject; null for IMAP. */
+  /** Provider's immutable subject; null for IMAP. */
   providerAccountId: string | null
   scope: 'personal' | 'shared'
   source: MailboxSourceKind
-  /** `ownershipRevision` (IMAP) or `authorizationRevision` (Gmail). */
+  /** `ownershipRevision` (IMAP) or `authorizationRevision` (Gmail / Microsoft 365). */
   sourceRevision: number
+  status?: 'active' | 'needs_reauthorization' | 'disabled'
 }
 
 /** What the consent screen shows, plus the proof it hands back on approval. */
@@ -89,39 +92,45 @@ export const readableMailboxBindings = async (
 ): Promise<MailboxSourceBinding[]> => {
   const accounts = (await listConnectedMailAccounts(prisma, actor, selection))
     .filter((account) => account.canRead && account.status === 'active')
-  const gmailIds = accounts.filter((account) => account.source === 'gmail').map((account) => account.id)
+  const commsIds = accounts
+    .filter((account) => account.source === 'gmail' || account.source === 'microsoft')
+    .map((account) => account.id)
   const mailboxIds = accounts.filter((account) => account.source === 'mailbox').map((account) => account.id)
-  const [gmail, mailboxes] = await Promise.all([
-    gmailIds.length === 0 ? [] : prisma.commsConnection.findMany({
-      select: { authorizationRevision: true, id: true, ownerUserId: true, providerAccountId: true,
-        status: true, teamId: true },
-      where: { id: { in: gmailIds }, organizationId: actor.organizationId, provider: 'google' },
+  const [comms, mailboxes] = await Promise.all([
+    commsIds.length === 0 ? [] : prisma.commsConnection.findMany({
+      select: { authorizationRevision: true, id: true, ownerUserId: true, provider: true,
+        providerAccountId: true, status: true, teamId: true },
+      where: { id: { in: commsIds }, organizationId: actor.organizationId,
+        provider: { in: ['google', 'microsoft'] } },
     }),
     mailboxIds.length === 0 ? [] : prisma.mailboxConnection.findMany({
       select: { clientsOnly: true, id: true, ownerUserId: true, ownershipRevision: true, status: true, teamId: true },
       where: { id: { in: mailboxIds }, organizationId: actor.organizationId },
     }),
   ])
-  const gmailRows = new Map(gmail.map((row) => [row.id, row]))
+  const commsRows = new Map(comms.map((row) => [row.id, row]))
   const mailboxRows = new Map(mailboxes.map((row) => [row.id, row]))
 
   return accounts.flatMap((account): MailboxSourceBinding[] => {
-    if (account.source === 'gmail') {
-      const row = gmailRows.get(account.id)
-      if (!row?.providerAccountId || row.status !== 'active' || row.ownerUserId !== actor.userId
-        || row.teamId !== actor.teamId) return []
-      return [{ accountId: row.id, address: account.address, label: account.label, ownerUserId: row.ownerUserId,
-        providerAccountId: row.providerAccountId, scope: 'personal', source: 'gmail',
-        sourceRevision: row.authorizationRevision }]
+    if (account.source === 'gmail' || account.source === 'microsoft') {
+      const expectedProvider = account.source === 'gmail' ? 'google' : 'microsoft'
+      const row = commsRows.get(account.id)
+      if (!row || row.provider !== expectedProvider || !row.providerAccountId || row.status !== 'active'
+        || row.ownerUserId !== actor.userId || row.teamId !== actor.teamId) return []
+      return [{ accountId: row.id, address: account.address, canCompose: account.canCompose,
+        canSend: account.canSend, label: account.label, ownerUserId: row.ownerUserId,
+        providerAccountId: row.providerAccountId, scope: 'personal', source: account.source,
+        sourceRevision: row.authorizationRevision, status: account.status }]
     }
     const row = mailboxRows.get(account.id)
     if (!row || row.clientsOnly || row.status !== 'active') return []
     const personal = row.ownerUserId === actor.userId && row.teamId === null
     const shared = row.ownerUserId === null && row.teamId === actor.teamId
     if (!personal && !shared) return []
-    return [{ accountId: row.id, address: account.address, label: account.label, ownerUserId: row.ownerUserId,
+    return [{ accountId: row.id, address: account.address, canCompose: account.canCompose,
+      canSend: account.canSend, label: account.label, ownerUserId: row.ownerUserId,
       providerAccountId: null, scope: personal ? 'personal' : 'shared', source: 'mailbox',
-      sourceRevision: row.ownershipRevision }]
+      sourceRevision: row.ownershipRevision, status: account.status }]
   })
 }
 
@@ -131,7 +140,7 @@ const TokenSchema = z.object({
   o: z.string().uuid(),
   p: z.string().nullable(),
   r: z.number().int(),
-  s: z.enum(['gmail', 'mailbox']),
+  s: z.enum(['gmail', 'mailbox', 'microsoft']),
   t: z.string().uuid(),
   u: z.string().uuid(),
   v: z.literal(1),
@@ -233,7 +242,7 @@ export const mailboxGrantRows = (selections: readonly StagedMailboxSelection[]) 
   selections.map((selection) => ({
     teamId: selection.teamId,
     source: selection.source,
-    ...(selection.source === 'gmail'
+    ...(selection.source === 'gmail' || selection.source === 'microsoft'
       ? { commsConnectionId: selection.accountId }
       : { mailboxConnectionId: selection.accountId }),
     ownerUserId: selection.ownerUserId,

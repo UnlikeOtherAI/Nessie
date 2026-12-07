@@ -76,7 +76,7 @@
       "Tiliäsi käytetään vain omissa keskusteluissasi, kun pyydät, tai itse määrittämäsi aikataulun mukaan. Sen, mitä agentti siitä lukee, näet vain sinä.",
       "Tiedostot luetaan, niitä ei kopioida Nessieen, eikä yli 20 Mt:n tiedostoa lueta.",
       "Agentit muuttavat vain OneDrivesi työkirjoja. SharePointin työkirjoja voi lukea mutta ei muuttaa.",
-      "Nessie lukee Outlook-sähköpostisi, mutta ei koskaan lähetä, siirrä tai poista sitä."
+      "Kohdassa <strong>Kanavat › Saapuneet</strong> voit lukea, järjestää ja lähettää Outlook-postia. Agentti tarvitsee pääsyn postilaatikkoon ja kysyy ennen lähettämistä."
     ]
   },
   "recovery": {

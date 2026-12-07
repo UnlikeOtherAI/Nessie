@@ -276,6 +276,11 @@
       "navLabel": "Klientų pagalba",
       "title": "Klientų pagalba, atsakanti iš to, ką žinote",
       "summary": "Visi klientų kanalai vienuose gautuosiuose. Agentas atsako iš jūsų pasirinktų dokumentų kliento kalba, o abejodamas perduoda pokalbį žmogui."
+    },
+    "inboxGuide": {
+      "navLabel": "Gautieji",
+      "title": "El. paštas ir neskaityti Gautuosiuose",
+      "summary": "Prijunkite dėžutes, tvarkykite ir atsakykite į laiškus ir paverskite žinutes darbu."
     }
   }
 }

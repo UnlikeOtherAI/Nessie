@@ -103,6 +103,8 @@
     "label": "Fokus"
   },
   "sidebar": {
+    "inbox": "Doručená pošta",
+    "markInboxSectionRead": "Označit sekci jako přečtenou",
     "threads": "Vlákna",
     "unreadMessages": "Nepřečtené zprávy",
     "calendars": "Kalendáře",
