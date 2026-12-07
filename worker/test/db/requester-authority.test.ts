@@ -7,7 +7,7 @@ import {
 } from '../../src/run/pa-tools/clients-outbox-tool.js'
 
 /*
- * Requester authority (docs/standards/disclosure-boundaries.md): the person
+ * Requester authority (docs/standards/disclosure-boundaries/requester-authority.md): the person
  * whose live turn a run serves may have it put into the Outbox whatever they
  * themselves can read right now. Who wrote it does not matter; what they cannot
  * read, and a run nobody is asking in, stays refused. Each release and refusal

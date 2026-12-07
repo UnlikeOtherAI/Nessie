@@ -92,6 +92,7 @@
       "Nije u redu? <strong>Vrati agentu…</strong> traži da se napiše ponovo, uz vašu belešku, što može da važi za svaku poruku iz istog zahteva. <strong>Preskoči</strong> odlaže jednu na stranu; <strong>Pregledaj ponovo</strong> je vraća.",
       "Da podesite agenta koji istražuje listu firmi i priprema poruku za svaku, pogledajte <salesAgent>Podešavanje agenta za prodajno istraživanje</salesAgent>.",
       "Odlaznu poštu može da čita svako u timu. Za slanje poruke potrebna je osoba koja odgovara na njenom kanalu. Za uređivanje, preskakanje i vraćanje potrebno je isto ili da ste vi zamolili agenta za poruke. Svi ostali vide svaku poruku sa redom <strong>Ove poruke možete da čitate. Da ih menja i šalje može neko ko odgovara na ovom kanalu.</strong>",
+      "Kada od agenta tražite poruke za Odlaznu poštu, on može da koristi sve što možete sami da čitate, uključujući vaš direktan razgovor s njim i dokumente koje samo vi možete da otvorite. Svako u timu može da čita Odlaznu poštu, zato proverite šta poruke govore. Po rasporedu ili nekom drugom automatskom pokretanju agent koristi samo ono što ceo tim može da čita.",
       "Agent na kanalu takođe čita Odlaznu poštu, u svim listama: šta čeka pregled, šta je zakazano, šta je poslato i šta je preskočeno. Za poslatu poruku vidi da li je dostavljena i pročitana i da li je kupac od tada pisao."
     ],
     "figure": {

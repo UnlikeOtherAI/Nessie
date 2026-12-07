@@ -67,7 +67,7 @@ recall of another room, a legacy or unknown author and an unattended run keep
 every limit.
 
 The Outbox no longer asks who wrote the words. A prepare or revise is decided
-by [requester authority](../disclosure-boundaries.md#memory-and-sharing--the-rules):
+by [requester authority](requester-authority.md):
 the live person asking must be in the team and able to read every source,
 private conversations included (`assertWriteReleasable`, in the handler). The
 other tools here move to the same rule in turn.

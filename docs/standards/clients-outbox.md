@@ -264,7 +264,7 @@ keep their own access boundary regardless of their stored visibility.
 Any other scope — a person's (a client record or next step read as them), a
 protected project's, another team's project, a protected or private
 conversation, a private agent's material, a document's — is released by
-[requester authority](disclosure-boundaries.md#memory-and-sharing--the-rules)
+[requester authority](disclosure-boundaries/requester-authority.md)
 (`assertOutboxSourcesShareable`, `requester-authority.ts`): the person whose
 own live turn the run serves is a member of the channel's team and can read
 every such source right now, read again at the write with their live

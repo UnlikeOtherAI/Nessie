@@ -10,8 +10,8 @@ import { teamAudienceBeyondTeamReadable, teamAudienceRefusal } from './crm-write
 import { emitWorkerAuditEvent } from './policy.js'
 
 /*
- * Requester authority (docs/standards/disclosure-boundaries.md, "Requester
- * authority"). A write into a team-readable surface that has no disclosure
+ * Requester authority (docs/standards/disclosure-boundaries/requester-authority.md).
+ * A write into a team-readable surface that has no disclosure
  * basis of its own may hold what the run read when the person whose own live
  * turn the run is serving is in that surface's audience and can, right now,
  * read every source. That person could have pasted it there by hand. What the

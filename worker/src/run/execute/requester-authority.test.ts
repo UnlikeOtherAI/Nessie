@@ -8,8 +8,8 @@ import { createConsumedSourceSink, type ConsumedSourceSink } from './disclosure-
 import { liveRequesterOf, resolveWriteRelease } from './requester-authority.js'
 
 /*
- * Who a write may act for (docs/standards/disclosure-boundaries.md,
- * "Requester authority"). The reach decision itself reads the store and is
+ * Who a write may act for (docs/standards/disclosure-boundaries/requester-authority.md).
+ * The reach decision itself reads the store and is
  * proven against Postgres (worker/test/db/requester-authority.test.ts); these
  * are the structural facts that decide whether anybody is asking at all.
  */
