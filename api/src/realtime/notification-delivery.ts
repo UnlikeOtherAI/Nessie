@@ -4,13 +4,13 @@ import {
   type RealtimeNotificationPayload,
   type RealtimeReplayEvent,
 } from '@nessie/runtime'
-import { DirectoryUpdatedEventSchema, ExecutorStatusChangedSchema, type UoaSessionIdentity, type WsScope } from '@nessie/schemas'
+import { DirectoryUpdatedEventSchema, type UoaSessionIdentity, type WsScope } from '@nessie/schemas'
 import {
   createEntitlementGate,
   type RealtimeDeliveryEntitlements,
 } from './delivery-entitlements.js'
 import { createSseSessionLifetime } from './sse-session-lifetime.js'
-import { createDocumentLane } from './document-lane.js'
+import { createDocumentLane, type DocumentSseConnection } from './document-lane.js'
 import {
   createWatermarkDuplicateWarning,
   defaultFanOutLogger,
@@ -20,7 +20,7 @@ import {
 import type { ThreadSseConnection, UserSseConnection, WsConnection } from './connection-types.js'
 import { writeThreadSseEvent, formatLiveUserSseEvent, formatUserSseEvent } from './sse-frames.js'
 import { shouldDeliverWsNotification } from './notification-scopes.js'
-import { canDeliverExecutorSessionEvent } from './executor-session-delivery.js'
+import { canReadUserEvent } from './user-event-delivery.js'
 export type { ThreadSseConnection, AddThreadSseConnectionInput, UserSseConnection, SseConnection,
   WsConnection, AddUserSseConnectionInput } from './connection-types.js'
 export type { DocumentSseConnection } from './document-lane.js'
@@ -73,12 +73,15 @@ export const createWsNotificationDelivery = (input: {
   let warnedMissingRevocationHandler = false
   const threadSseConnections = new Set<ThreadSseConnection>()
   const userSseConnections = new Set<UserSseConnection>()
-  const sessions = createSseSessionLifetime(threadSseConnections, userSseConnections, input.isSessionActive)
   const wsConnections = new Set<WsConnection>()
+  const documents = new Set<DocumentSseConnection>()
+  const sessions = createSseSessionLifetime(threadSseConnections, userSseConnections, input.isSessionActive,
+    wsConnections, documents)
   // The per-document lane owns its own registry and its own entitlement memo;
   // this file is already at its size budget, and the lane shares nothing with
   // the scope-addressed lanes but the notification that arrives.
   const documentLane = createDocumentLane({
+    connections: documents, admitsSession: sessions.admits,
     ...(input.entitlements?.canAccessDocumentOrganization
       ? { canAccessOrganizationEvent: input.entitlements.canAccessDocumentOrganization }
       : {}),
@@ -226,21 +229,6 @@ export const createWsNotificationDelivery = (input: {
     return gatesFor(connection, viewer).channel(connection.channelId)
   }
 
-  const canReadUserEvent = async (connection: UserSseConnection, message: { event: string; data: unknown },
-    sessionScoped = false): Promise<boolean> => {
-    if (!await canDeliverExecutorSessionEvent(message, connection, input.entitlements,
-      sessionScoped)) return false
-    const presence = message.event === 'executor.status.changed' ? ExecutorStatusChangedSchema.safeParse(message.data) : null
-    if (presence && !presence.success) return false
-    const executorId = presence?.success ? presence.data.executorId : null
-    if (executorId && !(await input.entitlements?.canAccessExecutorEvent?.({
-        executorId,
-        organizationId: connection.organizationId, teamId: connection.teamId, userId: connection.userId,
-        uoaIdentity: connection.uoaIdentity,
-      }))) return false
-    return true
-  }
-
   const canReadUserMessage = async (connection: UserSseConnection, scopes: WsScope[],
     message: { event: string; data: unknown }): Promise<boolean> => {
     const gates = gatesFor(
@@ -264,7 +252,7 @@ export const createWsNotificationDelivery = (input: {
     })
 
     if (!shouldDeliver) return false
-    return canReadUserEvent(connection, message, scopes.some(scope => scope?.kind === 'executor_session'))
+    return canReadUserEvent(connection, message, input.entitlements, scopes.some(scope => scope?.kind === 'executor_session'))
   }
 
   const canReadUserReplay = async (connection: UserSseConnection, event: UserSseConnection['pending'][number]) => {
@@ -277,11 +265,19 @@ export const createWsNotificationDelivery = (input: {
     // recipient takes precedence just as it does in live scope delivery.
     if (event.recipientUserId) {
       if (connection.userId !== event.recipientUserId) return false
-    } else if (event.channelId) {
+      const scope = connection.scopes.find(s => s.kind === 'user' && s.userId === connection.userId
+        && s.organizationId === connection.organizationId)
+      return scope ? canReadUserMessage(connection, [scope], message) : false
+    }
+    if (event.channelId) {
       const scope = connection.scopes.find(s => s.kind === 'channel' && s.channelId === event.channelId)
       return scope ? canReadUserMessage(connection, [scope], message) : false
-    } else if (!event.teamId || event.teamId !== connection.teamId) return false
-    return canReadUserEvent(connection, message)
+    }
+    if (!event.teamId || event.teamId !== connection.teamId || !await input.entitlements?.canAccessTeamEvent?.({
+      organizationId: connection.organizationId, userId: connection.userId, teamId: event.teamId,
+      selectedTeamId: connection.teamId, uoaIdentity: connection.uoaIdentity,
+    })) return false
+    return canReadUserEvent(connection, message, input.entitlements)
   }
 
   const deliverNotification = async (notification: RealtimeNotificationPayload) => {
@@ -402,11 +398,6 @@ export const createWsNotificationDelivery = (input: {
       return
     }
 
-    const presence = notification.message.event === 'executor.status.changed'
-      ? ExecutorStatusChangedSchema.safeParse(notification.message.data) : null
-    if (presence && !presence.success) return
-    const executorId = presence?.success ? presence.data.executorId : null
-
     const replayEventId =
       typeof notification.eventId === 'string'
         ? parseLastRealtimeEventId(notification.eventId)
@@ -497,14 +488,10 @@ export const createWsNotificationDelivery = (input: {
       })
 
       if (!shouldDeliver) continue
-      if (!await canDeliverExecutorSessionEvent(notification.message, connection, input.entitlements,
+      if (!await canReadUserEvent(connection, notification.message, input.entitlements,
         notification.scopes.some(scope => scope?.kind === 'executor_session'))) continue
-      if (executorId && !(await input.entitlements?.canAccessExecutorEvent?.({
-          executorId,
-          organizationId: connection.organizationId, teamId: connection.teamId, userId: connection.userId,
-          uoaIdentity: connection.uoaIdentity,
-        }))) continue
 
+      if (!await sessions.admits(connection) || !wsConnections.has(connection)) continue
       if (directory?.success && notification.scopes.length === 1 && notification.scopes[0]?.kind === 'team'
         && replayEventId !== null && replayEventId > 0n) {
         if (connection.directoryRecovering) {

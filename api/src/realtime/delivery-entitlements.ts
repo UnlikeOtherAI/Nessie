@@ -1,6 +1,7 @@
 import { canReadExecutorStatus, canReadExecutorSession } from '@nessie/executor-manage'
 import type { PrismaClient } from '@prisma/client'
 import { isAgentVisibleToUser } from '@nessie/team-admin'
+import { approvalAudienceWhere } from '../services/approval-visibility.js'
 import { isSelectedTeam } from '@nessie/db'
 import { prepareActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
@@ -26,6 +27,7 @@ export type DocumentDeliveryIdentity = {
 export type RealtimeDeliveryEntitlements = {
   /** Document delivery retains its original session proof independently of other lanes. */
   canAccessDocumentOrganization?: (input: DocumentDeliveryIdentity) => Promise<boolean>
+  canAccessApprovalEvent?: (input: DocumentDeliveryIdentity & { approvalId: string }) => Promise<boolean>
   canAccessExecutorEvent?: (input: DocumentDeliveryIdentity & { executorId: string }) => Promise<boolean>
   canAccessExecutorSessionEvent?: (input: DocumentDeliveryIdentity & {
     executorId: string; sessionId: string
@@ -100,18 +102,19 @@ export const createEntitlementGate = <TKey extends string>(
   }
 }
 
-const canAccessLocalTeam = async (prisma: PrismaClient, input: {
+const localTeamRole = async (prisma: PrismaClient, input: {
   organizationId: string; teamId: string; userId: string
-}): Promise<boolean> => {
+}): Promise<string | null> => {
   const team = await prisma.team.findFirst({ where: { id: input.teamId, systemManaged: false,
     project: { organizationId: input.organizationId } }, select: { id: true } })
-  if (!team) return false
+  if (!team) return null
   const member = await prisma.organizationMember.findUnique({ where: {
     organizationId_userId: { organizationId: input.organizationId, userId: input.userId },
-  }, select: { role: true } })
-  if (isAdminRole(member?.role)) return true
-  return await prisma.teamMember.count({ where: { teamId: input.teamId,
-    userId: input.userId } }) > 0
+  }, select: { role: true, deactivatedAt: true, user: { select: { uoaSub: true } } } })
+  if (!member?.role || member.deactivatedAt !== null || member.user.uoaSub !== null) return null
+  if (isAdminRole(member.role)) return member.role
+  const inTeam = await prisma.teamMember.count({ where: { teamId: input.teamId, userId: input.userId } })
+  return inTeam > 0 ? member.role : null
 }
 
 /**
@@ -135,6 +138,22 @@ export const createRealtimeDeliveryEntitlements = (
     return (await humanAuthority({ ...input, teamId: input.teamId })).status === 'allowed'
   }
   return {
+  canAccessApprovalEvent: async (input) => {
+    if (!isSelectedTeam(input.teamId)) return false
+    const scope = { organizationId: input.organizationId, userId: input.userId, teamId: input.teamId }
+    let role: string | null
+    if (input.uoaIdentity) {
+      const decision = await humanAuthority?.({ ...scope, uoaIdentity: input.uoaIdentity })
+      if (decision?.status !== 'allowed' || decision.entitlements.kind !== 'uoa') return false
+      role = decision.entitlements.organizationRole
+    } else {
+      if (!await admitted(input)) return false
+      role = await localTeamRole(prisma, scope)
+      if (!role) return false
+    }
+    return await prisma.approvalRequest.count({ where: { id: input.approvalId,
+      organizationId: scope.organizationId, AND: [approvalAudienceWhere(scope.userId, scope.teamId, isAdminRole(role))] } }) === 1
+  },
   canAccessExecutorSessionEvent: async (input) => {
     if (!isSelectedTeam(input.teamId)) return false
     const original = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: input.userId },
@@ -179,7 +198,7 @@ export const createRealtimeDeliveryEntitlements = (
     if (!input.selectedTeamId || input.teamId !== input.selectedTeamId) return false
     if (!await admitted(input)) return false
     if (input.uoaIdentity) return true
-    return canAccessLocalTeam(prisma, input)
+    return Boolean(await localTeamRole(prisma, input))
   },
   // A thread never moves between channels, so the owning channel is resolved
   // once per connection; it is the entitlement on that channel that is re-asked.

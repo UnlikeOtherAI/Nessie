@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Approval notifications follow approval access",
+  "changes": [
+    "Live and replayed notifications check whether you can read the approval in your selected team.",
+    "Removing local organisation access stops team and personal activity updates on open connections.",
+    "Signing out ends activity and live document updates for that login."
+  ]
+}

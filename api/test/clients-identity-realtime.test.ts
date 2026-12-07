@@ -77,11 +77,18 @@ databaseTest('local team revocation stops contact updates on an open socket', as
   const request = { organizationId: organization.id, teamId: team.id,
     selectedTeamId: team.id, userId: user.id }
   assert.equal(await mayReceive(request), true)
+  const membership = { organizationId_userId: { organizationId: organization.id, userId: user.id } }
+  await prisma.organizationMember.update({ where: membership, data: { deactivatedAt: new Date() } })
+  assert.equal(await mayReceive(request), false, 'a retained team membership cannot admit a deactivated member')
+  await prisma.organizationMember.update({ where: membership, data: { deactivatedAt: null } })
   await prisma.teamMember.deleteMany({ where: { teamId: team.id, userId: user.id } })
   assert.equal(await mayReceive(request), false)
   await prisma.organizationMember.update({ where: { organizationId_userId: {
     organizationId: organization.id, userId: user.id,
   } }, data: { role: 'admin' } })
   assert.equal(await mayReceive(request), true, 'an organisation admin may select this team')
+  await prisma.organizationMember.update({ where: membership, data: { deactivatedAt: new Date() } })
+  assert.equal(await mayReceive(request), false, 'a retained admin role cannot admit a deactivated member')
+  await prisma.organizationMember.update({ where: membership, data: { deactivatedAt: null } })
   assert.equal(await mayReceive({ ...request, selectedTeamId: randomUUID() }), false)
 })

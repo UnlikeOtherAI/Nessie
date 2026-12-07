@@ -59,3 +59,8 @@ test('account appearance follows only the subscribed person across organisations
   assert.equal(await receive(id, 'preferences', []), false)
   assert.equal(await receive(id, 'preferences', [origin], { detail: 'local' }), false)
 })
+
+test('recipient events require current membership of the publishing organisation', async () => {
+  const user = WsScopeSchema.parse({ kind: 'user', organizationId, userId: id })
+  assert.equal(await deliver([user], [user], false), false)
+})
