@@ -56,7 +56,7 @@ async function fixture(t: TestContext, page?: (response: RosterPage, cursor: str
     ({ ...scope, userId: me.userId, previous, assignment: next })
   const put = (payload: Record<string, unknown>) => app.inject({ method: 'PUT', url, headers, payload })
   const read = async () => {
-    const result = await app.inject(url)
+    const result = await app.inject({ url, headers: { 'x-nessie-payroll-self-assignment': '1' } })
     assert.equal(result.statusCode, 200, result.body)
     return result.json().data
   }
@@ -197,4 +197,24 @@ requireDb('an unbound installation uses active local team roles for the same sel
   await payrollRoles(db, actor, { ...scope, userId: me.id, previous: none, assignment: duties })
   await db.teamMember.update({ where: { teamId_userId: { teamId: team.id, userId: other.id } }, data: { role: 'admin' } })
   await assert.rejects(payrollRoles(db, actor, { ...scope, userId: me.id, previous: duties, assignment: none }))
+})
+
+requireDb('legacy Access clients retain their strict roster shape and their normal delegation rights', async t => {
+  const { db, app, scope, me, other, read, body, put } = await fixture(t)
+  assert.equal((await app.inject(url)).statusCode, 403)
+  for (const action of ['bind', 'view', 'admin'] as const) await createPolicyRule(db, {
+    organizationId: scope.organizationId, scope: 'team', scopeId: scope.teamId, resourceType: 'finance_payroll_setup',
+    action, effect: 'allow', createdBy: other.userId, bindings: [{ actorType: 'user', actorId: me.userId }],
+  })
+  const legacy = await app.inject(url)
+  assert.equal(legacy.statusCode, 200, legacy.body)
+  const row = { userId: other.userId, displayName: 'Finance test employee', assignment: none }
+  assert.deepEqual(legacy.json().data, { ...scope, available: ['setup'], departments: [], members: [row] })
+  const current = await read()
+  assert.deepEqual(current.available, ['setup'])
+  assert.deepEqual(current.members.find((m: { userId: string }) => m.userId === other.userId), row)
+  assert.deepEqual(current.members.find((m: { userId: string }) => m.userId === me.userId).selfAssignable, duties.roles)
+  const saved = await put({ ...body(none, setup), userId: other.userId })
+  assert.equal(saved.statusCode, 200, saved.body)
+  assert.deepEqual(saved.json().data, { ...scope, available: ['setup'], departments: [], members: [] })
 })

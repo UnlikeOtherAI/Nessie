@@ -63,6 +63,8 @@ Run `pnpm exec turbo run test:finance-payroll-records --filter=@nessie/api` with
 
 In **Admin › Finance › Access**, the sole active team administrator can choose **Yourself**, tick **Payroll manager**, **Payroll approver** and **Payroll setup** as needed, then select **Save role**. The same form removes those roles. Other team members do not affect eligibility unless they are also an owner or administrator. In a one-person team, open **Finance settings › Payroll › Approval** and turn off **A second person must approve** before creating a run you will approve yourself. A run already created under independent approval still needs another approver.
 
+The Access client requests the self row with the `X-Nessie-Payroll-Self-Assignment: 1` header on GET. Earlier clients keep their existing roster of other team members. Every PUT independently checks the target and current authority.
+
 The signed HTTP regression in `api/test/finance-payroll-self-access.test.ts` covers role selection, restrictions, revocation and a one-person run through preparation, approval and finishing.
 
 Admin › Finance › Access uses the selected team’s live membership and either platform policy administration or explicit payroll delegation. The role assignment and its approval departments commit together through the payroll book lock. Each update carries the previous assignment. Changing a person's role preserves separately authored policy rules. The team roster comes from UOA on bound teams. The roles response contains delegatable roles, member references, display names, assigned roles and department choices.

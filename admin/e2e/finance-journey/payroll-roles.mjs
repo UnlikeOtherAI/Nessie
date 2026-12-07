@@ -14,7 +14,7 @@ let headers
 const same = (a, b) => JSON.stringify([...a.roles].sort()) === JSON.stringify([...b.roles].sort())
   && JSON.stringify(a.departmentIds) === JSON.stringify(b.departmentIds)
 async function read() {
-  const result = await page.request.get(origin + path, { headers })
+  const result = await page.request.get(origin + path, { headers: { ...headers, 'x-nessie-payroll-self-assignment': '1' } })
   assert.equal(result.status(), 200)
   return (await result.json()).data
 }

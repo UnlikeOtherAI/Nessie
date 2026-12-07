@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiClientError } from '@nessie/client-core'
-import { PayrollRoleSchema, PayrollRolesWorkspaceSchema, type PayrollRole } from '@nessie/schemas/finance-payroll-setup'
+import { payrollSelfAssignmentHeader, PayrollRoleSchema, PayrollRolesWorkspaceSchema, type PayrollRole } from '@nessie/schemas/finance-payroll-setup'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { useFinancePageAdmission, useFinancePageRead } from '../../../../facades/finance-page-read'
 import { readTeamContentContext, runInAdmittedTeamContent } from '../../../../lib/team-content-context'
@@ -17,7 +17,7 @@ export function PayrollAccess() {
   const api = useApiClient()
   const { organizationId, teamId } = useFinancePageAdmission()
   const query = useFinancePageRead(['payroll-roles'], async () => {
-    const data = PayrollRolesWorkspaceSchema.parse(await api.get(path))
+    const data = await api.get(path, PayrollRolesWorkspaceSchema, { [payrollSelfAssignmentHeader]: '1' })
     if (data.organizationId !== organizationId || data.teamId !== teamId) throw new Error('Payroll scope changed')
     return data
   }, true)
