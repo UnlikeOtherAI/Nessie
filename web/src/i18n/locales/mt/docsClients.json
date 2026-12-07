@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Ara r-rendikonti tal-paga tiegħek",
     "text": [
-      "Taħt <strong>Finanzi › Il-paga u l-ispejjeż tiegħi › Rendikonti tal-paga</strong>, ikkonferma l-identità tiegħek biex tara u tniżżel ir-rendikonti tal-paga li nħarġu għalik."
+      "Taħt <strong>Finanzi › Il-paga u l-ispejjeż tiegħi › Rendikonti tal-paga</strong>, ikkonferma l-identità tiegħek biex tara u tniżżel ir-rendikonti tal-paga li nħarġu għalik.",
+      "Agħżel perjodu tal-paga biex tiftaħ ir-rendikont tal-paga."
     ]
   },
   "financePayroll": {

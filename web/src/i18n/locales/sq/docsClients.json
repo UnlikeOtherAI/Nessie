@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Gjeni fletët e pagës tuaja",
     "text": [
-      "Nën <strong>Financa › Paga dhe shpenzimet e mia › Fletët e pagës</strong>, konfirmoni identitetin tuaj për të parë dhe shkarkuar fletët e pagës së lëshuara."
+      "Nën <strong>Financa › Paga dhe shpenzimet e mia › Fletët e pagës</strong>, konfirmoni identitetin tuaj për të parë dhe shkarkuar fletët e pagës së lëshuara.",
+      "Zgjidhni periudhën e pagesës për të hapur fletëpagesën."
     ]
   },
   "financePayroll": {

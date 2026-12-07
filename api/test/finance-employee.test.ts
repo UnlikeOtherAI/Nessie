@@ -62,6 +62,9 @@ test('own receipt goes to review, returns, then becomes one unposted receipt wit
   assert.equal((await app.inject(queue)).statusCode, 403, 'employee cannot review the books')
   assert.equal((await app.inject(pay + '/' + randomUUID())).statusCode, 403, 'a payslip address alone cannot authorize')
   assert.equal((await app.inject(queue + '/count')).statusCode, 403)
+  const lockedDetail = await app.inject(pay + '/' + randomUUID() + '/detail')
+  assert.equal(lockedDetail.statusCode, 403)
+  assert.equal(lockedDetail.json().error.code, 'PAYSLIP_CONFIRMATION_REQUIRED')
   actor = stranger
   assert.equal((await app.inject(me + '?id=' + id)).json().data.rows.length, 0)
   assert.equal((await app.inject(me + '/' + id + '/original')).statusCode, 404)

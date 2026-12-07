@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Pregled obračunskih listića",
     "text": [
-      "U odeljku <strong>Finansije › Moja zarada i troškovi › Obračunski listići</strong> potvrdite identitet da biste videli i preuzeli izdate obračunske listiće."
+      "U odeljku <strong>Finansije › Moja zarada i troškovi › Obračunski listići</strong> potvrdite identitet da biste videli i preuzeli izdate obračunske listiće.",
+      "Изаберите обрачунски период да бисте отворили платни листић."
     ]
   },
   "financePayroll": {

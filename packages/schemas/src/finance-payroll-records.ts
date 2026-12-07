@@ -97,6 +97,22 @@ export const PayrollPayslipSchema = z.object({
   schemaVersion: z.literal(1), employeeNumber, period: PayrollPeriodSchema,
   term: terms.extend({ id }), entry: PayrollEntrySchema, basis: z.enum(['staff_entered', 'calculated', 'provider_import']),
 }).strict()
+// A person-facing projection. The independently verified issued snapshot keeps its existing digest.
+export const PayrollPayslipViewSchema = z.object({
+  employeeNumber, employer: z.string().nullable(), workerName: z.string().nullable(), jobTitle: terms.shape.jobTitle,
+  startOn: date, endOn: date, payOn: date, currency: PayrollCurrencySchema,
+  adjustment: z.boolean(), basis: PayrollPayslipSchema.shape.basis,
+  gross: FinanceAmountSchema, net: FinanceAmountSchema, employerLiability: FinanceAmountSchema,
+  lines: z.array(line),
+}).strict()
+export const PayrollStaffPayslipSchema = PayrollPayslipSchema.extend({ view: PayrollPayslipViewSchema })
+export const PayrollOwnPayslipSchema = z.object({
+  organizationId: id, teamId: id, verifiedUntil: z.string().datetime(), view: PayrollPayslipViewSchema,
+}).strict()
+export type PayrollPayslipView = z.infer<typeof PayrollPayslipViewSchema>
+export type PayrollStaffPayslip = z.infer<typeof PayrollStaffPayslipSchema>
+export const payrollPayslipFileName = ({ startOn, endOn, adjustment }: Pick<PayrollPayslipView, 'startOn' | 'endOn' | 'adjustment'>) =>
+  (adjustment ? 'payslip-adjustment-' : 'payslip-') + startOn + '-to-' + endOn + '.txt'
 export type PayrollPeriod = z.infer<typeof PayrollPeriodSchema>
 export type PayrollLine = z.infer<typeof PayrollEntrySchema>['lines'][number]
 export type PayrollPayslip = z.infer<typeof PayrollPayslipSchema>

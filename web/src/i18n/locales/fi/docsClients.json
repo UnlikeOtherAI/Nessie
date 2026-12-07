@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Löydä omat palkkakuitit",
     "text": [
-      "Vahvista henkilöllisyytesi kohdassa <strong>Talous › Oma palkka ja kulut › Palkkakuitit</strong>, niin näet ja lataat myönnetyt palkkakuitisi."
+      "Vahvista henkilöllisyytesi kohdassa <strong>Talous › Oma palkka ja kulut › Palkkakuitit</strong>, niin näet ja lataat myönnetyt palkkakuitisi.",
+      "Avaa palkkalaskelma valitsemalla palkkakausi."
     ]
   },
   "financePayroll": {

@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Pronalaženje platnih lista",
     "text": [
-      "U izborniku <strong>Finance › Moja primanja i troškovi › Platne liste</strong> potvrdite svoj identitet kako biste pregledali i preuzeli izdate platne liste."
+      "U izborniku <strong>Finance › Moja primanja i troškovi › Platne liste</strong> potvrdite svoj identitet kako biste pregledali i preuzeli izdate platne liste.",
+      "Odaberite obračunski period da otvorite platnu listu."
     ]
   },
   "financePayroll": {

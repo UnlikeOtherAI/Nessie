@@ -7,7 +7,7 @@ import { PayrollCurrencySchema, PAYROLL_PRECISION, type PayrollCurrency, Payroll
   type PayrollLine, type PayrollPayslip } from '@nessie/schemas/finance-payroll-records'
 import { decimalUnits, formatFinanceUnits } from '../finance-money/exact.js'
 
-type PayrollFailure = 'not_found' | 'incomplete' | 'exclusion_has_time' | 'invalid' | 'conflict' | 'integrity' | 'second_approver' | 'time_department_change'
+type PayrollFailure = 'not_found' | 'incomplete' | 'exclusion_has_time' | 'invalid' | 'conflict' | 'integrity' | 'second_approver' | 'time_department_change' | 'own_payslip'
 export class PayrollError extends Error {
   constructor(readonly reason: PayrollFailure) { super(reason) }
 }
@@ -67,21 +67,3 @@ export const payslip = (entry: SlipEntry, period: Period) => PayrollPayslipSchem
   term: termRecord(entry.term), entry: entryRecord(entry, period),
     basis: PayrollEntrySchema.shape.source.parse(entry.source).kind,
 })
-export function readablePayslip(slip: PayrollPayslip) {
-  const { period, entry, term, employeeNumber } = slip
-  const rows = [period.correctsPeriodId ? 'Payroll adjustment' : 'Payslip', '', 'Employee number  ' + employeeNumber,
-    'Job title  ' + term.jobTitle, 'Period  ' + period.startOn + ' to ' + period.endOn, 'Pay date  ' + period.payOn,
-    'Currency  ' + period.currency, 'Payslip ID  ' + entry.id]
-  if (period.correctsPeriodId) rows.push('Original period  ' + period.correctsPeriodId, ...(period.reason ? ['Reason  ' + period.reason] : []))
-  for (const [kind, title] of [['earning', 'Earnings'], ['deduction', 'Deductions'], ['employerLiability',
-    'Employer liabilities']] as const) {
-    const lines = entry.lines.filter(line => line.kind === kind)
-    if (lines.length) rows.push('', title, ...lines.map(line => line.label + '  ' + line.amount))
-  }
-  const basis = entry.source.kind === 'calculated' ? 'Calculated under rules ' + entry.source.rulesVersion
-    : entry.source.kind === 'provider_import' ? 'Amounts from the payroll provider.' : 'Amounts entered by payroll staff.'
-  rows.push('', 'Gross pay  ' + entry.gross, 'Net pay  ' + entry.net,
-    'Employer liabilities  ' + entry.employerLiability, '', basis,
-    'Source reference  ' + entry.sourceReference, '')
-  return rows.join('\n')
-}

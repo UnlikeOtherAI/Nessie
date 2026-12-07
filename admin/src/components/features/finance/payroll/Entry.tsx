@@ -1,10 +1,8 @@
 import { useState } from 'react'
-import type { PayrollDetail, PayrollEntry, PayrollLine, PayrollPayslip } from '@nessie/schemas/finance-payroll-records'
+import type { PayrollDetail, PayrollEntry, PayrollLine } from '@nessie/schemas/finance-payroll-records'
 import type { PayrollCurrency } from '@nessie/schemas/finance-payroll-records'
-import { payrollApi, payrollPath, personPath, runPath, usePayrollRun } from '../../../../facades/finance-payroll/api'
-import { downloadAuthedPath } from '../../../../lib/uploads'
+import { payrollPath, personPath, runPath, usePayrollRun } from '../../../../facades/finance-payroll/api'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
-import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import { Section } from '../../../shared/PageBody'
 import { DataTable } from '../../../shared/DataTable'
 import { Calculation } from './Calculation'
@@ -105,28 +103,4 @@ function EntryForm({ run, employeeId, entry, session, close }: { run: PayrollDet
     {version !== run.version && <p role="alert">{t('changed')}</p>}
     <button className={button} type="button" onClick={close}>{t('cancel')}</button>
   </CommandForm>
-}
-
-export function Payslip({ slip, session }: { slip: PayrollPayslip; session: PayrollSession }) {
-  const { t } = usePayrollCopy()
-  const date = useDateLabel()
-  const token = useOptionalAuthSession()?.token
-  const [download, setDownload] = useState<'idle' | 'pending' | 'failed'>('idle')
-  const save = async () => {
-    if (!token || !session.canUse() || download === 'pending') return
-    setDownload('pending')
-    try {
-      await downloadAuthedPath(payrollApi + '/payslips/' + encodeURIComponent(slip.entry.id) + '/download',
-        'payslip-' + slip.period.endOn + '.txt', token)
-      setDownload('idle')
-    } catch { setDownload('failed') }
-  }
-  return <PayrollPage title={t('payslip') + ' · ' + date(slip.period.endOn)} back={runPath(slip.period.id)}
-    actions={session.home.actions.includes('export') ? [{ id: 'download', label: t('download'),
-      disabled: download === 'pending', priority: 1, onSelect: () => { void save() } }] : []}>
-    <p>{t('personNumber', { number: slip.employeeNumber })} · {slip.term.jobTitle}</p>
-    <p>{date(slip.period.startOn)} – {date(slip.period.endOn)} · {t('payOn')} {date(slip.period.payOn)}</p>
-    {download === 'failed' && <p role="alert">{t('downloadFailed')}</p>}
-    <PayLines entry={slip.entry} currency={slip.term.currency} />
-  </PayrollPage>
 }

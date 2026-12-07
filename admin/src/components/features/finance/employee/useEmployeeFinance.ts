@@ -1,9 +1,12 @@
 import { EmployeeReceiptPageSchema } from '@nessie/schemas/finance-cash'
 import { z } from 'zod'
+import { PayrollOwnPayslipSchema } from '@nessie/schemas/finance-payroll-records'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { useFinancePageAdmission, useFinancePageRead } from '../../../../facades/finance-page-read'
 
 export const mePath = '/finance/live/me'
+export const myPayslipsPath = mePath + '?tab=payslips'
+export const ownPayslipPath = (id: string) => mePath + '/payslips/' + encodeURIComponent(id)
 export const reviewPath = '/finance/live/cash/receipts?tab=review'
 export const ownApi = '/api/finance/me/receipts'
 export const reviewApi = '/api/finance/expense-review'
@@ -46,4 +49,14 @@ export function useOwnPayslips(enabled: boolean) {
     if (result.organizationId !== scope.organizationId || result.teamId !== scope.teamId) throw new Error('scope')
     return result
   }, enabled, 'retire', 'employee')
+}
+
+export function useOwnPayslip(id: string | undefined, enabled: boolean) {
+  const api = useApiClient()
+  const scope = useFinancePageAdmission()
+  return useFinancePageRead(['employeePayslip', id], async () => {
+    const result = await api.get(payslipApi + '/' + encodeURIComponent(id!) + '/detail', PayrollOwnPayslipSchema)
+    if (result.organizationId !== scope.organizationId || result.teamId !== scope.teamId) throw new Error('scope')
+    return result
+  }, enabled && z.string().uuid().safeParse(id).success, 'retire', 'employee')
 }

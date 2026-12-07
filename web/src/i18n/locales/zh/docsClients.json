@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "查找您的工资单",
     "text": [
-      "在<strong>财务 › 我的薪酬与报销 › 工资单</strong>中，验证您的身份，即可查看和下载已签发的工资单。"
+      "在<strong>财务 › 我的薪酬与报销 › 工资单</strong>中，验证您的身份，即可查看和下载已签发的工资单。",
+      "选择一个发薪周期即可打开工资单。"
     ]
   },
   "financePayroll": {

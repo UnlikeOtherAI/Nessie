@@ -1,3 +1,4 @@
+import { payslipView } from './payslip-view.js'
 import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -153,7 +154,7 @@ export async function readPayslip(db: PrismaClient, actor: AuthorizedActionConte
       if (!entry) return missing()
       const subject = actor.actionContext.uoaIdentity?.subject
       if (subject && await tx.payrollEmployee.findFirst({ where: { bookId: entry.bookId, id: entry.employeeId,
-        uoaSubject: subject }, select: { id: true } })) throw new FinanceNativeAccessError('approval_required')
+        uoaSubject: subject }, select: { id: true } })) throw new PayrollError('own_payslip')
       const slip = payslip(entry, entry.period)
       if (!entry.slipDigest || digest(slip) !== entry.slipDigest) throw new PayrollError('integrity')
       if (download) {
@@ -163,8 +164,9 @@ export async function readPayslip(db: PrismaClient, actor: AuthorizedActionConte
           actorId: admissions[0]!.sponsorUserId,
           inputHash: digest(command), resultId: id, action: 'download', command } })
       }
+      const presentation = await payslipView(tx, slip, bookScope(actor))
       for (const access of admissions) await access.consume(tx)
-      return limit !== null ? { ...slip, period: { ...slip.period, reason: null } } : slip
+      return { ...slip, ...(limit !== null && { period: { ...slip.period, reason: null } }), view: presentation }
     }, { isolationLevel: 'ReadCommitted', timeout: 15000 })
     await recheck()
     await recheckPayrollLimit(db, actor, limit, true)

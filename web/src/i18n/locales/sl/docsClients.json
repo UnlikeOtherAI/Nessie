@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Poiščite svoje plačilne liste",
     "text": [
-      "V razdelku <strong>Finance › Moja plača in stroški › Plačilne liste</strong> potrdite svojo identiteto, da si ogledate in prenesete izdane plačilne liste."
+      "V razdelku <strong>Finance › Moja plača in stroški › Plačilne liste</strong> potrdite svojo identiteto, da si ogledate in prenesete izdane plačilne liste.",
+      "Izberite plačilno obdobje, da odprete plačilno listo."
     ]
   },
   "financePayroll": {

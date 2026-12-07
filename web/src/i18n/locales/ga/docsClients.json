@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Do dhuillíní pá a fheiceáil",
     "text": [
-      "Faoi <strong>Airgeadas › Mo phá agus mo chostais › Duillíní pá</strong>, deimhnigh d’aitheantas chun na duillíní pá a eisíodh duit a fheiceáil agus a íoslódáil."
+      "Faoi <strong>Airgeadas › Mo phá agus mo chostais › Duillíní pá</strong>, deimhnigh d’aitheantas chun na duillíní pá a eisíodh duit a fheiceáil agus a íoslódáil.",
+      "Roghnaigh tréimhse pá chun an duillín pá a oscailt."
     ]
   },
   "financePayroll": {

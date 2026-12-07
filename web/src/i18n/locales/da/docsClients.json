@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Find dine lønsedler",
     "text": [
-      "Under <strong>Økonomi › Min løn og udgifter › Lønsedler</strong> skal du bekræfte din identitet for at se og downloade dine udstedte lønsedler."
+      "Under <strong>Økonomi › Min løn og udgifter › Lønsedler</strong> skal du bekræfte din identitet for at se og downloade dine udstedte lønsedler.",
+      "Vælg en lønperiode for at åbne lønsedlen."
     ]
   },
   "financePayroll": {

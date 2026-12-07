@@ -23,7 +23,8 @@
   "financePayrollPayslips": {
     "title": "Encuentre sus nóminas",
     "text": [
-      "En <strong>Finanzas › Mi nómina y mis gastos › Nóminas</strong>, confirme su identidad para ver y descargar las nóminas emitidas."
+      "En <strong>Finanzas › Mi nómina y mis gastos › Nóminas</strong>, confirme su identidad para ver y descargar las nóminas emitidas.",
+      "Selecciona un período de pago para abrir la nómina."
     ]
   },
   "financePayroll": {

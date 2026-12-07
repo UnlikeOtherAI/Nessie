@@ -1,13 +1,13 @@
 import { registerPayrollTimeRoutes } from './finance-payroll-time.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { PayrollRequestSchema } from '@nessie/schemas/finance-payroll-records'
+import { payrollPayslipFileName, PayrollRequestSchema } from '@nessie/schemas/finance-payroll-records'
 import { PayrollSetupRequestSchema } from '@nessie/schemas/finance-payroll-setup'
 import { readPayrollSetup, savePayrollSetup } from '../services/payroll-setup/settings.js'
 import { savePayroll } from '../services/finance-payroll/command.js'
 import { payrollAccess, payrollHome, payrollPeriod, readPayslip } from '../services/finance-payroll/read.js'
 import { paymentCsv } from '../services/finance-payroll/payments.js'
-import { readablePayslip } from '../services/finance-payroll/records.js'
+import { readablePayslip } from '../services/finance-payroll/payslip-view.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import { registerPayrollCalculationRoutes } from './finance-payroll-calculation.js'
 import { registerPayrollImport } from './payroll-import.js'
@@ -73,8 +73,9 @@ export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps) {
       if (!path || !parse(empty, request.query, reply)) return
       const slip = await readPayslip(deps.prisma, actor, path.id, download)
       if (!download) return slip
-      return reply.type('text/plain; charset=utf-8').header('Content-Disposition', 'attachment; filename="payslip-' + path.id + '.txt"')
-        .send(Buffer.from(readablePayslip(slip)))
+      return reply.type('text/plain; charset=utf-8')
+        .header('Content-Disposition', 'attachment; filename="' + payrollPayslipFileName(slip.view) + '"')
+        .send(Buffer.from(readablePayslip(slip.view)))
     }))
   }
 }

@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Encontrar os seus recibos de vencimento",
     "text": [
-      "Em <strong>Finanças › A minha remuneração e despesas › Recibos de vencimento</strong>, confirme a sua identidade para ver e transferir os recibos de vencimento emitidos."
+      "Em <strong>Finanças › A minha remuneração e despesas › Recibos de vencimento</strong>, confirme a sua identidade para ver e transferir os recibos de vencimento emitidos.",
+      "Selecione um período de pagamento para abrir o recibo de vencimento."
     ]
   },
   "financePayroll": {

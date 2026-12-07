@@ -22,7 +22,8 @@
   "financePayrollPayslips": {
     "title": "Temukan slip gaji Anda",
     "text": [
-      "Di <strong>Keuangan › Gaji dan pengeluaran saya › Slip gaji</strong>, konfirmasi identitas Anda untuk melihat dan mengunduh slip gaji yang telah diterbitkan."
+      "Di <strong>Keuangan › Gaji dan pengeluaran saya › Slip gaji</strong>, konfirmasi identitas Anda untuk melihat dan mengunduh slip gaji yang telah diterbitkan.",
+      "Pilih periode gaji untuk membuka slip gaji."
     ]
   },
   "financePayroll": {

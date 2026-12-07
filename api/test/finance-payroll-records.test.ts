@@ -301,8 +301,11 @@ requireDb('another approver signs the frozen run and compensating correction. Ex
   assert.equal(slip.json().data.entry.net, '9007199254740993.05')
   const text = await f.app.inject(url + '/download')
   assert.equal(text.statusCode, 200, text.body)
-  assert.match(text.body, /Net pay  9007199254740993.05/)
-  assert.match(text.headers['content-disposition'] as string, /attachment/)
+  assert.equal(slip.json().data.view.net, '9007199254740993.05')
+  assert.ok(!Object.hasOwn(slip.json().data.view, 'entryId'))
+  assert.match(text.body, /Pay received  9007199254740993.05 GBP/)
+  assert.ok(!text.body.includes(id) && !text.body.includes(sourceReference))
+  assert.equal(text.headers['content-disposition'], 'attachment; filename="payslip-2027-01-01-to-2027-01-31.txt"')
   assert.equal(await f.db.payrollMutation.count({ where: { resultId: id, action: 'download',
     actorId: f.manager.actor.actorId } }), 1)
   const adjustment = await f.write({ action: 'correct', periodId, version: 4, reason: 'Reverse extra allowance' })

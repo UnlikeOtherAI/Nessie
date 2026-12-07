@@ -23,7 +23,8 @@
   "financePayrollPayslips": {
     "title": "Ihre Gehaltsabrechnungen finden",
     "text": [
-      "Bestätigen Sie unter <strong>Finanzen › Mein Gehalt und meine Auslagen › Gehaltsabrechnungen</strong> Ihre Identität, um Ihre ausgestellten Gehaltsabrechnungen anzuzeigen und herunterzuladen."
+      "Bestätigen Sie unter <strong>Finanzen › Mein Gehalt und meine Auslagen › Gehaltsabrechnungen</strong> Ihre Identität, um Ihre ausgestellten Gehaltsabrechnungen anzuzeigen und herunterzuladen.",
+      "Wählen Sie einen Abrechnungszeitraum aus, um die Gehaltsabrechnung zu öffnen."
     ]
   },
   "financePayroll": {
