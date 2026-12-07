@@ -39,8 +39,9 @@ export function CashReceiptScan({ file, scope, path = '/api/finance/cash/receipt
       if (latest.current.file !== file || !latest.current.canUse()) throw new Error('unavailable')
       const result = await api.post(path, source, undefined, FinanceReceiptScanSchema, { signal })
       signal.throwIfAborted()
-      if (latest.current.file !== file || !latest.current.canUse()
-        || result.organizationId !== scope.organizationId || result.teamId !== scope.teamId)
+      // The scan response has its own server-side delivery check. A long model call can outlive
+      // the list read that opened this draft. Keep its result only for the same file and team.
+      if (latest.current.file !== file || result.organizationId !== scope.organizationId || result.teamId !== scope.teamId)
         throw new Error('unavailable')
       const facts = result.facts
       if (!facts || !(facts.supplier || facts.date || facts.money)) { setStatus('manual'); return }
