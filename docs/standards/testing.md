@@ -222,12 +222,17 @@ The admin's first-download size is decided in the Build check, in its
 `Check the admin's size` step, and nowhere else in CI: a branch fails only when
 it is over a budget and larger than `main`'s saved measurement by more than the
 tolerance, `main` reports an overage in a GitHub issue without failing, and the
-admin image only prints its sizes. The rule, the three sizes and the tolerance
+admin image only prints its sizes. A merge queue candidate is judged like a
+branch, against the measurement its base's run saved in the Actions cache, and
+only reports when its base has none. The rule, the three sizes and the tolerance
 are in [hosted admin delivery](build-and-release.md#hosted-admin-delivery-and-the-bundle-budget);
 `admin/scripts/check-bundle-budget.test.mjs` (in the admin's `test`) and
 `scripts/admin-size.test.mjs` (in the other-packages leg) cover its decisions
 and the workflow wiring that keeps a size from holding a deploy.
-Main compares against a trusted,
+A merge queue candidate on `queue/main` compares against `main`'s tip, which an
+earlier candidate's run covered; on `queue/full` it runs everything, because
+that tip has no verified run ([Forgejo](forgejo.md#what-a-candidate-runs)).
+On GitHub, main compares against a trusted,
 successful push run on an ancestor of the current commit, using the same
 workflow (`ci.yml` for server checks, `desktop-ci.yml` for native checks).
 It selects from the latest 100 successful main push runs. This keeps failed

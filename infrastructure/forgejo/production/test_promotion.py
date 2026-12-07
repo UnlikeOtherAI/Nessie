@@ -38,6 +38,33 @@ class Promotion(unittest.TestCase):
             db.execute("UPDATE action_run SET status=2 WHERE id=1")
             self.assertFalse(publish.evidence(db, base)[0]["eligible"])
 
+    def test_a_merge_queue_run_verifies_the_main_commit_it_checked(self):
+        sha, base, tree = "a" * 40, "b" * 40, "c" * 40
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.executescript("""
+            CREATE TABLE repository(id, owner_name, lower_name);
+            CREATE TABLE action_run(id, repo_id, ref, commit_sha, status, workflow_id, workflow_directory,
+                event, trigger_event, is_fork_pull_request, need_approval, workflow_source_commit);
+            CREATE TABLE action_artifact(run_id, repo_id, commit_sha, artifact_name, storage_path,
+                content_encoding, status, expired_unix, artifact_path);
+            INSERT INTO repository VALUES (1,'UnlikeOtherAI','nessie');
+        """)
+        for run_id, ref, commit in [(1, "refs/heads/queue/full", sha), (2, "refs/heads/feature", sha),
+                                    (3, "refs/heads/queue/main", "d" * 40)]:
+            db.execute("INSERT INTO action_run VALUES (?,1,?,?,1,'ci.yml','.github/workflows',"
+                       "'push','push',0,0,NULL)", (run_id, ref, commit))
+            for image in publish.IMAGES:
+                name = "production-image-" + image
+                db.execute("INSERT INTO action_artifact VALUES (?,1,?,?,?,'application/zip',2,?,?)",
+                           (run_id, commit, name, image, int(time.time()) + 1000, name + ".zip"))
+        with patch.object(publish, "git_text", return_value=f"{sha} {tree} {base}\n{base} {tree}"):
+            result, files = publish.evidence(db, base)
+            # Its run counts without a verified parent; a candidate main never moved to is not shipped.
+            self.assertEqual((result["sha"], result["ciRunId"], result["verifiedBy"]), (sha, 1, "own"))
+            db.execute("UPDATE action_run SET status=2 WHERE id=1")
+            self.assertFalse(publish.evidence(db, base)[0]["eligible"])
+
     def test_only_the_expected_archive_member_is_read(self):
         with tempfile.TemporaryDirectory() as work:
             archive = Path(work) / "artifact.zip"

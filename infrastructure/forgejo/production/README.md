@@ -8,10 +8,11 @@ neither host's deployment credentials.
 
 ## Build-1
 
-1. Restore the Linux runner from the [Forgejo guide](../../../docs/standards/forgejo.md#restoring-the-linux-runner).
-   The main slot uses the repository-scoped `build1-nessie-main-ci` identity
-   under `/srv/forgejo/nessie-pr-runner/main/`. Check that
-   `nessie-main-ci.timer` is enabled.
+1. Restore the CI runner and the merge queue from the
+   [Forgejo guide](../../../docs/standards/forgejo.md#restoring-the-ci-runner).
+   The publisher ships the images a merge queue candidate's run saved, once
+   `main` has moved to that commit. Check that the `nessie-ci@` timers and
+   `nessie-merge-queue.timer` are enabled.
 2. Install Node, Python 3.11 or newer, Docker, OpenSSL, GNU tar and Skopeo.
    Under `/opt/nessie-promotion`, preserve the repository paths of
    `infrastructure/forgejo/production/{publish.py,gate.mjs}` and
