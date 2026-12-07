@@ -191,6 +191,7 @@ struct SendToFinanceSheet: View {
   let onSent: (String) -> Void
 
   @State private var note = ""
+  @State private var amount = ""
   @State private var sending = false
   @State private var confirmSharedFinance = false
   @State private var error: String?
@@ -202,6 +203,9 @@ struct SendToFinanceSheet: View {
           LabeledContent(L("Attachment"), value: attachment.filename)
             .listRowBackground(palette.surface)
           LabeledContent(L("Size"), value: MailDateFormatting.byteCount(attachment.sizeBytes))
+            .listRowBackground(palette.surface)
+          TextField(L("Amount (optional)"), text: $amount)
+            .keyboardType(.decimalPad)
             .listRowBackground(palette.surface)
           TextField(L("Label or note (optional)"), text: $note)
             .listRowBackground(palette.surface)
@@ -272,6 +276,8 @@ struct SendToFinanceSheet: View {
     ]
     let trimmedNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
     if !trimmedNote.isEmpty { body["note"] = String(trimmedNote.prefix(1000)) }
+    let trimmedAmount = amount.trimmingCharacters(in: .whitespacesAndNewlines)
+    if !trimmedAmount.isEmpty { body["amount"] = String(trimmedAmount.prefix(40)) }
     if let folder, !folder.isEmpty { body["folder"] = folder }
     if confirmShared { body["confirmSharedFinance"] = true }
 
