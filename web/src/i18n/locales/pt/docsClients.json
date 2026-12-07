@@ -3,38 +3,54 @@
     "title": "Configurar entidades empregadoras e departamentos",
     "text": [
       "Em <strong>Admin › Finanças › Entidades empregadoras e departamentos</strong>, adicione uma entidade empregadora e escolha o respetivo país antes de introduzir os dados legais. Em <strong>Processamento salarial</strong>, defina a data de vigência e se um segundo responsável tem de aprovar. Adicione os departamentos e os respetivos códigos de custo.",
-      "Em Administração › Finanças › Acesso, um administrador da equipa autorizado ou um administrador da plataforma pode selecionar um membro e marcar as suas funções de processamento salarial. Para aprovações, selecione departamentos específicos ou todos os departamentos. Para retirar uma função, desmarque-a e guarde."
+      "Em Administração › Finanças › Acesso, um administrador da equipa autorizado ou um administrador da plataforma pode selecionar um membro e marcar as suas funções de processamento salarial. Para aprovações, selecione departamentos específicos ou todos os departamentos. Para retirar uma função, desmarque-a e guarde.",
+      "Um <strong>Gestor de processamento salarial</strong> prepara o processamento salarial. Um <strong>Aprovador de processamento salarial</strong> revê os departamentos aos quais está atribuído. Atribua ambas as funções quando necessário e conceda permissões separadas para tarefas como exportar o processamento salarial."
     ]
   },
   "financePayrollTime": {
     "title": "Registar horas e ausências",
     "text": [
       "Em <strong>Finanças › Processamento salarial › Horas e ausências</strong>, selecione um período de processamento e uma pessoa. Registe as suas horas ou o seu descanso para cada dia. Reveja e aprove os registos antes de os utilizar no processamento salarial.",
-      "Para registar as suas próprias horas, abra <strong>Finanças › A minha remuneração e despesas › Horas e ausências</strong>."
+      "Para registar as suas próprias horas, abra <strong>Finanças › A minha remuneração e despesas › Horas e ausências</strong>.",
+      "Escolha <strong>Importar horas</strong> para colar linhas ou carregar um ficheiro. Faça a correspondência do número de trabalhador, da data e das horas. Nomeie as colunas de horas extra de acordo com as taxas acordadas. Reveja cada linha e importe. Encontre o ficheiro original e anule uma importação não utilizada no histórico de processamentos salariais. Para definir uma taxa, abra o contrato da pessoa e escolha <strong>Taxas horárias e tempo</strong>."
     ]
   },
   "financePayrollImport": {
     "title": "Importar pessoas ou valores de remuneração",
     "text": [
-      "Em <strong>Pessoas no processamento salarial</strong>, escolha <strong>Importar pessoas</strong>. Para valores do seu prestador de processamento salarial, abra um processamento salarial em rascunho e escolha <strong>Introduzir valores</strong>. Faça a correspondência das colunas, reveja as linhas e aplique a importação."
+      "Em <strong>Pessoas no processamento salarial</strong>, escolha <strong>Importar pessoas</strong>. Para valores do seu prestador de processamento salarial, abra um processamento salarial em rascunho e escolha <strong>Introduzir valores</strong>. Faça a correspondência das colunas, reveja as linhas e aplique a importação.",
+      "Abra <strong>Pessoas no processamento salarial › Importar › Importações anteriores</strong> para encontrar o ficheiro original ou anular uma importação de pessoas cujos registos ainda não foram utilizados. Após a importação, abra a pessoa importada para a associar a um membro da equipa selecionada. Para alterar a associação mais tarde, abra o seu <strong>Contrato</strong> e escolha <strong>Alterar membro da equipa</strong>.",
+      "Ao rever uma linha de importação que cria uma nova pessoa, pode selecionar um membro da equipa atual para associar o respetivo início de sessão."
     ]
   },
   "financePayrollPayslips": {
     "title": "Encontrar os seus recibos de vencimento",
     "text": [
-      "Em <strong>Finanças › A minha remuneração e despesas › Recibos de vencimento</strong>, confirme a sua identidade para ver e transferir os recibos de vencimento emitidos."
+      "Em <strong>Finanças › A minha remuneração e despesas › Recibos de vencimento</strong>, confirme a sua identidade para ver e transferir os recibos de vencimento emitidos.",
+      "Os funcionários autorizados do processamento salarial podem abrir os recibos de vencimento emitidos do processamento concluído e confirmar a sua identidade quando solicitado."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Consulte os seus dados salariais",
+    "text": [
+      "Em <strong>Finanças › A minha remuneração e despesas › Os meus dados</strong>, confirme a sua identidade para ver os seus dados atuais de processamento salarial. Escolha <strong>Informar o processamento salarial de uma alteração</strong>, selecione uma categoria e envie o pedido. Verifique o resultado em <strong>Pedidos de alteração</strong>. Os funcionários do processamento salarial podem rever estes pedidos em <strong>Pessoas no processamento salarial</strong>.",
+      "Descreva no pedido o que deve ser alterado e indique a data de entrada em vigor, se a souber. Pode retirar um pedido enquanto estiver pendente."
     ]
   },
   "financePayroll": {
     "title": "Processar salários",
     "steps": [
-      "Em Finanças, abra a lista de trabalhadores. Adicione o número de trabalhador e as condições do contrato com a data de início de vigência.",
+      "Em Finanças, abra a lista de trabalhadores. Adicione o número de trabalhador e as condições do contrato com a data de início de vigência. Ao adicionar alguém ao processamento salarial, introduza o nome como deve aparecer nos recibos de vencimento. Associar o início de sessão é opcional. Pode corrigir o nome mais tarde com uma justificação. Os recibos de vencimento emitidos mantêm o nome com que foram emitidos.",
       "Na Processos salariais, selecione <strong>Iniciar um processamento salarial</strong> e escolha a entidade empregadora. Verifique as datas semanais ou mensais sugeridas e ajuste o período e a data efetiva de <strong>Pagamento</strong>, se necessário. Para a folha de salários do Reino Unido, verifique a data separada de <strong>Data de pagamento para efeitos fiscais no Reino Unido</strong> utilizada para PAYE. Se necessário, ajuste a data para o PAYE.",
       "Abra cada pessoa para verificar os rendimentos, os descontos e as contribuições da entidade empregadora. Ao introduzir valores manualmente, registe a origem. Para utilizar um item regular configurado, selecione <strong>Adicionar um item salarial regular</strong>, escolha o item e introduza o respetivo montante.",
       "Abra <strong>O que mudou</strong> para comparar o salário líquido com o processamento anterior concluído para a mesma entidade empregadora e moeda. Abra <strong>Totais</strong> para ver os subtotais por departamento. A revisão inclui apenas as pessoas e os totais aos quais tem acesso.",
+      "Antes da aprovação, inclua todas as pessoas elegíveis para o processamento ou registe um motivo para cada exclusão. Quando deixar alguém de fora de um processamento, indique se não tem salário a receber no período ou se será pago mais tarde e adicione uma nota. O salário diferido permanece em Requer atenção até que um processamento concluído abranja essas datas e inclua essa pessoa.",
       "Cumpra a regra de aprovação do processamento salarial. Conclua o processamento para emitir os recibos de vencimento. Para corrigir um processamento concluído, abra-o e crie uma correção da diferença."
     ],
     "after": [
+      "Abra <strong>Requer atenção</strong> na página de Processamento salarial para encontrar os processamentos salariais que pode aprovar ou concluir. Quando um processamento exigir um segundo aprovador, peça a outra pessoa com a função de aprovação de processamento salarial o o revise.",
+      "Para corrigir condições anteriores, abra o <strong>Contrato</strong> da pessoa e escolha <strong>Corrigir um erro</strong>. Selecione a versão, introduza os dados corretos e indique um motivo. Reveja os processamentos salariais bloqueados aí listados. Para um processamento concluído, escolha <strong>Preparar correção</strong> para abrir um rascunho da diferença.",
+      "Depois de pagar fora do Nessie, abra <strong>Pagamentos</strong> no processamento concluído e escolha <strong>Marcar como pago</strong>. Remova as pessoas que ainda não pagou. Indique a data e de onde fez o pagamento e adicione uma referência do pagamento, se tiver uma, e guarde. Para anular o registo, indique um motivo. O original permanece no Histórico.",
       "Utilize o seu prestador de serviços de processamento salarial ou o processo habitual de apresentação para enviar as declarações."
     ]
   },
@@ -54,6 +70,7 @@
       "<financePayrollTime>Registar horas e ausências</financePayrollTime>",
       "<financePayrollImport>Importar pessoas ou valores de remuneração</financePayrollImport>",
       "<financePayrollPayslips>Encontrar os seus recibos de vencimento</financePayrollPayslips>",
+      "<financePayrollDetails>Consulte os seus dados salariais</financePayrollDetails>",
       "<financeClientBalance>Consultar o saldo de um cliente</financeClientBalance>",
       "<financeAccounts>Rever contas e corrigir transações</financeAccounts>",
       "<financeCategories>Categorizar e etiquetar transações</financeCategories>",
@@ -174,7 +191,8 @@
     ],
     "after": [
       "A exportação inclui os detalhes dos extratos bancários que terminam no período selecionado, com ligações para os respetivos originais. Inclui as contas a receber e as faturas de fornecedores até à data de fim, quando disponíveis. A exportação indica as secções que não foi possível incluir. Para transferir uma exportação guardada com contas a receber, é necessário ter acesso a esses registos.",
-      "Para uma equipa com contas a receber registadas, pode congelar uma exportação antes de adicionar uma conta de caixa. É necessário ter permissão para ver e criar registos de caixa e ler as contas a receber da equipa."
+      "Para uma equipa com contas a receber registadas, pode congelar uma exportação antes de adicionar uma conta de caixa. É necessário ter permissão para ver e criar registos de caixa e ler as contas a receber da equipa.",
+      "Com acesso à exportação do processamento salarial, pode incluir no ZIP de <strong>Fim de mês</strong> os processamentos salariais concluídos que terminam no mês selecionado. Os ficheiros de processamento salarial incluem os totais por item salarial, a lista de pagamentos e os recibos de vencimento. Abra um processamento concluído para transferir separadamente o seu ZIP de processamento salarial."
     ]
   },
   "financeAccountingStatements": {

@@ -3,38 +3,54 @@
     "title": "Postavljanje poslodavaca i odjela",
     "text": [
       "U izborniku <strong>Administracija › Financije › Poslodavci i odjeli</strong> dodajte poslodavca i odaberite njegovu državu prije unošenja pravnih podataka. U modulu <strong>Obračun plaća</strong> postavite datum stupanja na snagu i odredite je li potrebno odobrenje druge osobe. Dodajte odjele i njihove šifre troškova.",
-      "U odjeljku Administracija › Financije › Pristup ovlašteni administrator tima ili administrator platforme odabire člana tima i označava njegove uloge za obračun plaća. Za odobravanje odaberite pojedine ili sve odjele. Za uklanjanje uloge uklonite kvačicu i spremite promjenu."
+      "U odjeljku Administracija › Financije › Pristup ovlašteni administrator tima ili administrator platforme odabire člana tima i označava njegove uloge za obračun plaća. Za odobravanje odaberite pojedine ili sve odjele. Za uklanjanje uloge uklonite kvačicu i spremite promjenu.",
+      "<strong>Upravitelj obračuna plaća</strong> priprema obračun plaća. <strong>Odobritelj obračuna plaća</strong> pregledava odjele koji su mu dodijeljeni. Po potrebi dodijelite obje uloge i dajte posebne dozvole za zadatke poput izvoza obračuna plaća."
     ]
   },
   "financePayrollTime": {
     "title": "Evidentiranje radnih sati i odsutnosti",
     "text": [
       "U izborniku <strong>Financije › Obračun plaća › Radno vrijeme i odsutnosti</strong> odaberite obračunsko razdoblje i osobu. Zabilježite njezine sate ili odsutnost za svaki dan. Pregledajte i odobrite unose prije nego što ih upotrijebite u obračunu plaća.",
-      "Za unos vlastitih sati otvorite <strong>Financije › Moja plaća i troškovi › Radno vrijeme i odsutnosti</strong>."
+      "Za unos vlastitih sati otvorite <strong>Financije › Moja plaća i troškovi › Radno vrijeme i odsutnosti</strong>.",
+      "Odaberite <strong>Uvezi sate</strong> za lijepljenje redaka ili prenos datoteke. Uskladite broj zaposlenika, datum i sate. Nazovite stupce za prekovremene sate prema dogovorenim stopama. Pregledajte svaki redak i uvezite ih. Izvornu datoteku pronađite i poništite netaknut uvoz u povijesti obračunskih serija. Za postavljanje stope otvorite osobin ugovor i odaberite <strong>Satnice i vrijeme</strong>."
     ]
   },
   "financePayrollImport": {
     "title": "Uvoz osoba ili iznosa plaća",
     "text": [
-      "U odjeljku <strong>Zaposlenici na platnom popisu</strong> odaberite <strong>Uvezi zaposlenike</strong>. Za iznose iz vašeg pružatelja usluga obračuna plaća otvorite nacrt obračuna plaća i odaberite <strong>Uvezi iznose</strong>. Uskladite stupce, pregledajte retke i primijenite uvoz."
+      "U odjeljku <strong>Zaposlenici na platnom popisu</strong> odaberite <strong>Uvezi zaposlenike</strong>. Za iznose iz vašeg pružatelja usluga obračuna plaća otvorite nacrt obračuna plaća i odaberite <strong>Uvezi iznose</strong>. Uskladite stupce, pregledajte retke i primijenite uvoz.",
+      "Otvorite <strong>Zaposlenici na platnom popisu › Uvoz › Prethodni uvozi</strong> kako biste pronašli izvornu datoteku ili poništili uvoz osoba čiji zapisi još nisu upotrijebljeni. Nakon uvoza otvorite uvezensku osobu da je povežete s članom odabranog tima. Da biste kasnije promijenili tu poveznicu, otvorite njezin <strong>Ugovor</strong> i odaberite <strong>Promijeni člana tima</strong>.",
+      "Prilikom pregledavanja retka uvoza koji stvara novu osobu, možete odabrati člana trenutnog tima kako biste povezali njihovu prijavu."
     ]
   },
   "financePayrollPayslips": {
     "title": "Pronalaženje obračunskih listića",
     "text": [
-      "U izborniku <strong>Financije › Moja plaća i troškovi › Obračunske liste</strong> potvrdite svoj identitet kako biste pregledali i preuzeli izdane obračunske listiće."
+      "U izborniku <strong>Financije › Moja plaća i troškovi › Obračunske liste</strong> potvrdite svoj identitet kako biste pregledali i preuzeli izdane obračunske listiće.",
+      "Ovlašteno osoblje obračuna plaća može otvoriti izdane obračunske listiće iz završene obračunske serije i potvrditi svoj identitet kada se zatraži."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Provjerite svoje podatke za obračun plaće",
+    "text": [
+      "U izborniku <strong>Financije › Moja plaća i troškovi › Moji podaci</strong> potvrdite svoj identitet da biste pregledali svoje trenutne podatke obračuna plaća. Odaberite <strong>Prijavi promjenu za obračun plaća</strong>, odaberite kategoriju i pošaljite zahtjev. Provjerite ishod pod <strong>Zahtjevi za promjenu</strong>. Osoblje obračuna plaća može pregledati te zahtjeve u odjeljku <strong>Zaposlenici na platnom popisu</strong>.",
+      "U zahtjevu opišite što treba promijeniti i navedite datum stupanja na snagu ako ga znate. Zahtjev možete povući dok je na čekanju."
     ]
   },
   "financePayroll": {
     "title": "Obračun plaća",
     "steps": [
-      "U Financijama otvorite popis zaposlenika. Dodajte broj zaposlenika i uvjete ugovora s datumom početka primjene.",
+      "U Financijama otvorite popis zaposlenika. Dodajte broj zaposlenika i uvjete ugovora s datumom početka primjene. Kada nekoga dodajete u obračun plaća, unesite njegovo ime onako kako bi trebalo appear na obračunskim listama. Povezivanje prijave nije obavezno. Ime možete ispraviti kasnije uz navođenje razloga. Izdane obračunske liste zadržavaju ime s kojim su izdane.",
       "U obračunu plaća odaberite <strong>Pokreni obračun plaća</strong> i poslodavca. Pregledajte predložene tjedne ili mjesečne datume i po potrebi prilagodite razdoblje i stvarni <strong>datum isplate plaće</strong>. Za obračun plaća za Ujedinjeno Kraljevstvo provjerite zasebni <strong>Datum isplate za porez u UK-u</strong> koji se koristi za PAYE. Po potrebi promijenite datum za PAYE.",
       "Otvorite zapis svake osobe kako biste pregledali zarade, odbitke i doprinose poslodavca. Kada unosite iznose ručno, zabilježite izvor. Za korištenje konfigurirane redovne stavke odaberite <strong>Dodaj redovnu stavku plaće</strong>, odaberite stavku i unesite njezin iznos.",
       "Otvorite <strong>Što se promijenilo</strong> kako biste usporedili isplaćeni iznos s prethodnim završenim obračunom za istog poslodavca i valutu. Otvorite <strong>Ukupno</strong> za međuzbrojeve po odjelima. Pregled sadrži samo osobe i ukupne iznose kojima možete pristupiti.",
+      "Prije odobravanja uključite sve osobe koje imaju pravo na obračunsku seriju ili zabilježite razlog za svako isključenje. Kada nekoga izostavite iz serije, navedite je li za to razdoblje dužno bez plaće ili će biti plaćeno kasnije i dodajte bilješku. Odgođena plaća ostaje u Zahtijeva pažnju dok završena serija ne pokrije te datume i ne uključi tu osobu.",
       "Slijedite pravilo odobravanja obračunske serije. Završite seriju kako biste izdali obračunske listiće. Za ispravak završene serije otvorite je i izradite korekciju za razliku."
     ],
     "after": [
+      "Otvorite <strong>Zahtijeva pažnju</strong> na stranici Obračun plaća da biste pronašli obračunske serije koje možete odobriti ili završiti. Kada obračunska serija zahtijeva drugog odobritelja, zamolite drugu osobu s ulogom za odobravanje obračuna plaća da je pregleda.",
+      "Za ispravak ranijih uvjeta otvorite osobin <strong>Ugovor</strong> i odaberite <strong>Ispravi pogrešku</strong>. Odaberite verziju, unesite točne podatke i navedite razlog. Pregledajte zaključane obračunske serije navedene tamo. Za završenu obračunsku seriju odaberite <strong>Priprevi ispravak</strong> da otvorite nacrt za razliku.",
+      "Nakon isplate izvan Nessieja otvorite <strong>Plaćanja</strong> u završenoj seriji i odaberite <strong>Označi kao isplaćeno</strong>. Očistite osobe kojima još niste platili. Unesite datum i mjesto isplate, zatim dodajte referencu plaćanja ako je imate i spremite. Za poništavanje zapisa navedite razlog. Izvorni zapis ostaje u Povijesti.",
       "Za predaju obrazaca koristite uobičajenog pružatelja usluga obračuna plaća ili postupak predaje."
     ]
   },
@@ -54,6 +70,7 @@
       "<financePayrollTime>Evidentiranje radnih sati i odsutnosti</financePayrollTime>",
       "<financePayrollImport>Uvoz osoba ili iznosa plaća</financePayrollImport>",
       "<financePayrollPayslips>Pronalaženje obračunskih listića</financePayrollPayslips>",
+      "<financePayrollDetails>Provjerite svoje podatke za obračun plaće</financePayrollDetails>",
       "<financeClientBalance>Provjerite saldo klijenta</financeClientBalance>",
       "<financeAccounts>Pregledajte račune i ispravite transakcije</financeAccounts>",
       "<financeCategories>Kategorizacija i označavanje transakcija</financeCategories>",
@@ -174,7 +191,8 @@
     ],
     "after": [
       "Izvoz uključuje pojedinosti izvoda banke koji završavaju u odabranom razdoblju te poveznice na njihove izvornike. Uključuje potraživanja i račune dobavljača do datuma završetka, kada su dostupni. Izvoz navodi sve odjeljke koje nije mogao uključiti. Za preuzimanje spremljenog izvoza s potraživanjima potreban vam je pristup tim zapisima.",
-      "Za tim s evidentiranim potraživanjima možete zamrznuti izvoz prije dodavanja gotovinskog računa. Potrebno vam je dopuštenje za pregled i izradu gotovinskih zapisa te za čitanje potraživanja tima."
+      "Za tim s evidentiranim potraživanjima možete zamrznuti izvoz prije dodavanja gotovinskog računa. Potrebno vam je dopuštenje za pregled i izradu gotovinskih zapisa te za čitanje potraživanja tima.",
+      "S pristupom izvozu obračuna plaća možete uključiti završene obračunske serije koje se završavaju u odabranom mjesecu u ZIP datoteku <strong>Kraj mjeseca</strong>. Datoteke obračuna plaća sadrže ukupne iznose stavki plaće, popis plaćanja i obračunske listiće. Otvorite završenu obračunsku seriju da njezin ZIP s obračunom plaća preuzete zasebno."
     ]
   },
   "financeAccountingStatements": {

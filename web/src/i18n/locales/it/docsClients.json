@@ -3,7 +3,8 @@
     "title": "Datori di lavoro e reparti",
     "text": [
       "In Amministrazione › Finanza apri <strong>Datori di lavoro e reparti</strong>. Scegli il paese prima di inserire i dati legali e il giorno di pagamento. Aggiungi i reparti con i loro codici di costo. In <strong>Paghe</strong> imposta la decorrenza delle modifiche e indica se deve approvare una seconda persona. Ogni elaborazione mantiene la sua regola di approvazione.",
-      "In Amministrazione › Finanza › Accesso, seleziona un membro del team e spunta i suoi ruoli per le paghe. Un amministratore del team autorizzato a delegarli o un amministratore della piattaforma può salvare l’assegnazione. Per le approvazioni, scegli singoli reparti o tutti i reparti. Per rimuovere un ruolo, deselezionalo e salva."
+      "In Amministrazione › Finanza › Accesso, seleziona un membro del team e spunta i suoi ruoli per le paghe. Un amministratore del team autorizzato a delegarli o un amministratore della piattaforma può salvare l’assegnazione. Per le approvazioni, scegli singoli reparti o tutti i reparti. Per rimuovere un ruolo, deselezionalo e salva.",
+      "Un <strong>Responsabile paghe</strong> prepara le elaborazioni. Un <strong>Approvatore paghe</strong> esamina i reparti a cui è assegnato. Se necessario, assegna entrambi i ruoli e concede autorizzazioni separate per attività come l’esportazione delle paghe."
     ]
   },
   "financePayrollTime": {
@@ -17,25 +18,39 @@
   "financePayrollImport": {
     "title": "Importa personale o importi",
     "text": [
-      "In <strong>Personale a libro paga</strong>, scegli <strong>Importa personale</strong>. Per gli importi del tuo fornitore di paghe, apri un’elaborazione in bozza e scegli <strong>Importa importi</strong>. Corrispondi le colonne, controlla le righe e applica l’importazione."
+      "In <strong>Personale a libro paga</strong>, scegli <strong>Importa personale</strong>. Per gli importi del tuo fornitore di paghe, apri un’elaborazione in bozza e scegli <strong>Importa importi</strong>. Corrispondi le colonne, controlla le righe e applica l’importazione.",
+      "Apri <strong>Personale a libro paga › Importa personale › Importazioni precedenti</strong> per trovare il file originale o annullare un’importazione di personale i cui record non sono ancora stati utilizzati. Dopo l’importazione, apri la persona importata per collegarla a un membro del team selezionato. Per modificare il collegamento in seguito, apri il suo <strong>Retribuzione e contratto</strong> e scegli <strong>Cambia membro del team</strong>.",
+      "Quando esamini una riga di importazione che crea una nuova persona, puoi selezionare un membro del team attuale per collegare il loro accesso."
     ]
   },
   "financePayrollPayslips": {
     "title": "Trova le tue buste paga",
     "text": [
-      "In <strong>Finanza › Le mie buste paga e spese › Buste paga</strong>, conferma la tua identità per vedere e scaricare le buste paga emesse."
+      "In <strong>Finanza › Le mie buste paga e spese › Buste paga</strong>, conferma la tua identità per vedere e scaricare le buste paga emesse.",
+      "Il personale delle paghe autorizzato può aprire le buste paga emesse dall’elaborazione conclusa e confermare la propria identità quando gli viene richiesto."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Controlla i tuoi dati di paga",
+    "text": [
+      "In <strong>Finanza › Le mie buste paga e spese › I miei dati</strong>, conferma la tua identità per vedere i tuoi dati di paga attuali. Scegli <strong>Segnala una modifica all’ufficio paghe</strong>, seleziona una categoria e invia la richiesta. Controlla l’esito in <strong>Richieste di modifica</strong>. Il personale delle paghe può esaminare queste richieste da <strong>Personale a libro paga</strong>.",
+      "Descrivi nella richiesta cosa va cambiato e indica la data di decorrenza, se la conosci. Puoi ritirare una richiesta ancora in sospeso."
     ]
   },
   "financePayroll": {
     "title": "Elaborare le paghe",
     "steps": [
-      "In Finanza apri Personale a libro paga. Aggiungi la matricola e le condizioni contrattuali con la data di decorrenza.",
+      "In Finanza apri Personale a libro paga. Aggiungi la matricola e le condizioni contrattuali con la data di decorrenza. Quando aggiungi qualcuno alla paghe, inserisci il nome così come dovrebbe apparire sulle buste paga. Collegare il loro accesso è facoltativo. Puoi correggere il nome in seguito indicando un motivo. Le buste paga emesse mantengono il nome con cui sono state emesse.",
       "In Paghe, scegli <strong>Avvia un’elaborazione</strong> e seleziona il datore di lavoro. Controlla le date settimanali o mensili suggerite e, se necessario, modifica il periodo e il <strong>Giorno di paga</strong> effettivo. Per le paghe del Regno Unito, verifica la distinta <strong>Data di pagamento ai fini fiscali nel Regno Unito</strong> utilizzata per il PAYE. Se necessario, modifica la data per il PAYE.",
       "Apri la scheda di ciascuna persona per controllare competenze, trattenute e contributi a carico del datore di lavoro. Quando inserisci importi a mano, indica la fonte. Per utilizzare una voce ricorrente già configurata, scegli <strong>Aggiungi una voce ricorrente</strong>, seleziona la voce e inserisci il relativo importo.",
       "Apri <strong>Che cosa è cambiato</strong> per confrontare il netto in busta con l’elaborazione precedente conclusa per lo stesso datore di lavoro e la stessa valuta. Apri <strong>Totali</strong> per i subtotali per reparto. La revisione comprende solo le persone e i totali a cui puoi accedere.",
+      "Prima dell’approvazione, includi tutte le persone ammissibili all’elaborazione o registra un motivo per ciascuna esclusione. Quando escludi qualcuno da un'elaborazione, indica se non spetta loro alcun pagamento per il periodo o se verranno pagati più tardi, e aggiungi una nota. Le paghe differite restano in Richiede attenzione finché un'elaborazione conclusa non copre quelle date e include quella persona.",
       "Segui la regola di approvazione dell’elaborazione. Concludi l’elaborazione per emettere le buste paga. Per correggere un’elaborazione conclusa, aprila e crea una rettifica per la differenza."
     ],
     "after": [
+      "Apri <strong>Da verificare</strong> nella pagina Paghe per trovare le elaborazioni che puoi approvare o concludere. Se un’elaborazione richiede un secondo approvatore, chiedi a un’altra persona con il ruolo di approvazione paghe di esaminarla.",
+      "Per correggere condizioni precedenti, apri il <strong>Retribuzione e contratto</strong> della persona e scegli <strong>Correggi un errore</strong>. Seleziona la versione, inserisci i dati corretti e indica un motivo. Esamina le elaborazioni bloccate ivi elencate. Per un’elaborazione conclusa, scegli <strong>Prepara la correzione</strong> per aprire una bozza relativa alla differenza.",
+      "Dopo aver pagato fuori da Nessie, apri <strong>Pagamenti</strong> nell’elaborazione conclusa e scegli <strong>Contrassegna come pagato</strong>. Deseleziona chi non hai ancora pagato. Inserisci la data e un nome per il conto usato. Aggiungi il riferimento del pagamento, se disponibile, e salva. Per annullare la registrazione, indica il motivo. La registrazione originale resta nella cronologia dei pagamenti.",
       "Utilizza il tuo fornitore di servizi retributivi o la tua procedura di presentazione abituale per trasmettere le dichiarazioni."
     ]
   },
@@ -55,6 +70,7 @@
       "<financePayrollTime>Registra ore e assenze</financePayrollTime>",
       "<financePayrollImport>Importa personale o importi</financePayrollImport>",
       "<financePayrollPayslips>Trova le tue buste paga</financePayrollPayslips>",
+      "<financePayrollDetails>Controlla i tuoi dati di paga</financePayrollDetails>",
       "<financeClientBalance>Controlla il saldo di un cliente</financeClientBalance>",
       "<financeAccounts>Verifica conti e correggi i movimenti</financeAccounts>",
       "<financeCategories>Classificare le transazioni e assegnare tag</financeCategories>",
@@ -175,7 +191,8 @@
     ],
     "after": [
       "L'esportazione include i dettagli degli estratti conto bancari che terminano nel periodo selezionato e i collegamenti ai relativi originali. Comprende i crediti e le fatture dei fornitori fino alla data di fine, quando disponibili. L'esportazione elenca le sezioni che non è stato possibile includere. Per scaricare un'esportazione salvata con i crediti è necessario avere accesso a tali registrazioni.",
-      "Per un team con crediti registrati, è possibile congelare un'esportazione prima di aggiungere un conto di cassa. Sono necessarie le autorizzazioni per visualizzare e creare registrazioni di cassa e per leggere i crediti del team."
+      "Per un team con crediti registrati, è possibile congelare un'esportazione prima di aggiungere un conto di cassa. Sono necessarie le autorizzazioni per visualizzare e creare registrazioni di cassa e per leggere i crediti del team.",
+      "Con l’accesso all’esportazione delle paghe, puoi includere nell’archivio ZIP di <strong>Chiusura mensile</strong> le elaborazioni concluse che terminano nel mese selezionato. I file delle paghe includono i totali per voce di paga, l’elenco pagamenti e le buste paga. Apri un’elaborazione conclusa per scaricarne separatamente lo ZIP delle paghe."
     ]
   },
   "financeAccountingStatements": {

@@ -3,7 +3,8 @@
     "title": "Employeurs et services",
     "text": [
       "Dans Administration › Finance, ouvrez <strong>Employeurs et services</strong>. Choisissez le pays avant de saisir les informations légales et la date de paie. Ajoutez les services et leurs codes analytiques. Dans <strong>Paie</strong>, fixez la date d’effet des changements et indiquez si une deuxième personne doit approuver. Chaque cycle conserve sa règle d’approbation.",
-      "Dans Administration › Finances › Accès, sélectionnez un membre de l’équipe et cochez ses rôles de paie. Un administrateur d’équipe autorisé à déléguer ces rôles ou un administrateur de la plateforme peut enregistrer l’attribution. Pour les approbations, choisissez certains services ou tous les services. Pour retirer un rôle, décochez-le et enregistrez."
+      "Dans Administration › Finances › Accès, sélectionnez un membre de l’équipe et cochez ses rôles de paie. Un administrateur d’équipe autorisé à déléguer ces rôles ou un administrateur de la plateforme peut enregistrer l’attribution. Pour les approbations, choisissez certains services ou tous les services. Pour retirer un rôle, décochez-le et enregistrez.",
+      "Un <strong>Gestionnaire de paie</strong> prépare la paie. Un <strong>Approbateur de paie</strong> examine les services auxquels il est affecté. Attribuez les deux rôles si nécessaire et accordez des autorisations distinctes pour des tâches telles que l’exportation de la paie."
     ]
   },
   "financePayrollTime": {
@@ -17,25 +18,39 @@
   "financePayrollImport": {
     "title": "Importer du personnel ou des montants",
     "text": [
-      "Dans <strong>Personnel rémunéré</strong>, choisissez <strong>Importer du personnel</strong>. Pour les montants provenant de votre prestataire de paie, ouvrez un cycle de paie en cours et choisissez <strong>Importer les montants</strong>. Faites correspondre les colonnes, vérifiez les lignes puis appliquez l’import."
+      "Dans <strong>Personnel rémunéré</strong>, choisissez <strong>Importer du personnel</strong>. Pour les montants provenant de votre prestataire de paie, ouvrez un cycle de paie en cours et choisissez <strong>Importer les montants</strong>. Faites correspondre les colonnes, vérifiez les lignes puis appliquez l’import.",
+      "Ouvrez <strong>Personnel rémunéré › Importer du personnel › Importations précédentes</strong> pour retrouver le fichier original ou annuler un import de personnel dont les enregistrements ne sont pas encore utilisés. Après l’import, ouvrez la personne importée pour la lier à un membre de l’équipe sélectionnée. Pour modifier ce lien plus tard, ouvrez son <strong>Rémunération et contrat</strong> et choisissez <strong>Changer de membre</strong>.",
+      "Lorsque vous examinez une ligne d’importation qui crée une nouvelle personne, vous pouvez sélectionner un membre de l’équipe actuelle pour lier sa connexion."
     ]
   },
   "financePayrollPayslips": {
     "title": "Retrouver vos bulletins de paie",
     "text": [
-      "Dans <strong>Finance › Ma paie et mes frais › Bulletins de paie</strong>, confirmez votre identité pour consulter et télécharger vos bulletins de paie émis."
+      "Dans <strong>Finance › Ma paie et mes frais › Bulletins de paie</strong>, confirmez votre identité pour consulter et télécharger vos bulletins de paie émis.",
+      "Le personnel de paie autorisé peut ouvrir les bulletins de paie émis depuis le cycle de paie terminé et confirmer son identité lorsqu’on le lui demande."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Vérifier vos données de paie",
+    "text": [
+      "Dans <strong>Finance › Ma paie et mes frais › Mes informations</strong>, confirmez votre identité pour consulter vos informations de paie actuelles. Choisissez <strong>Signaler un changement au service de paie</strong>, sélectionnez une catégorie et envoyez la demande. Vérifiez le résultat dans <strong>Demandes de modification</strong>. Le personnel de paie peut examiner ces demandes depuis <strong>Personnel rémunéré</strong>.",
+      "Décrivez la modification à apporter et indiquez sa date d’effet si vous la connaissez. Vous pouvez retirer la demande tant qu’elle est en attente."
     ]
   },
   "financePayroll": {
     "title": "Préparer la paie",
     "steps": [
-      "Dans Finance, ouvrez Personnel rémunéré. Ajoutez le matricule, puis les conditions du contrat avec leur date d’effet.",
+      "Dans Finance, ouvrez Personnel rémunéré. Ajoutez le matricule, puis les conditions du contrat avec leur date d’effet. Lorsque vous ajoutez quelqu’un à la paie, saisissez son nom tel qu’il doit apparaître sur les bulletins de paie. Lier sa connexion est facultatif. Vous pouvez corriger le nom plus tard avec un motif. Les bulletins de paie émis conservent le nom avec lequel ils ont été émis.",
       "Dans Paie, choisissez <strong>Commencer un cycle de paie</strong> et sélectionnez l’employeur. Vérifiez les dates hebdomadaires ou mensuelles proposées, puis ajustez si nécessaire la période et le champ <strong>Date de paie</strong> selon la date du versement. Pour la paie britannique, vérifiez la <strong>Date de paie pour la fiscalité britannique</strong>, distincte, utilisée pour le PAYE. Modifiez la date du PAYE si nécessaire.",
       "Ouvrez la fiche de chaque personne pour vérifier les gains, les retenues et les cotisations patronales. Lorsque vous saisissez des montants à la main, indiquez la source. Pour utiliser une rubrique habituelle configurée, choisissez <strong>Ajouter une rubrique de paie habituelle</strong>, sélectionnez la rubrique et saisissez son montant.",
       "Ouvrez <strong>Ce qui a changé</strong> pour comparer le net à payer avec le cycle précédent clôturé pour le même employeur et la même devise. Ouvrez <strong>Totaux</strong> pour afficher les sous-totaux par service. La vérification ne comprend que les personnes et les totaux auxquels vous avez accès.",
+      "Avant l’approbation, incluez toutes les personnes admissibles au cycle ou indiquez un motif pour chaque exclusion. Lorsque vous laissez quelqu’un de côté dans un cycle, indiquez s’il ne lui est rien dû pour la période ou s’il sera payé plus tard, et ajoutez une note. Le paiement différé reste dans À traiter jusqu’à ce qu’un cycle terminé couvre ces dates et inclue cette personne.",
       "Suivez la règle d’approbation du cycle de paie. Terminez le cycle pour émettre les bulletins de paie. Pour corriger un cycle terminé, ouvrez-le et créez une correction correspondant à l’écart."
     ],
     "after": [
+      "Ouvrez <strong>À vérifier</strong> sur la page Paie pour trouver les cycles de paie que vous pouvez approuver ou terminer. Lorsqu’un cycle exige un deuxième approbateur, demandez à une autre personne disposant du rôle d’approbation de la paie de l’examiner.",
+      "Pour corriger des conditions antérieures, ouvrez le <strong>Rémunération et contrat</strong> de la personne et choisissez <strong>Corriger une erreur</strong>. Sélectionnez la version, saisissez les informations correctes et indiquez un motif. Examinez les cycles de paie verrouillés qui y sont listés. Pour un cycle terminé, choisissez <strong>Préparer une correction</strong> afin d’ouvrir un brouillon correspondant à l’écart.",
+      "Après avoir payé en dehors de Nessie, ouvrez <strong>Paiements</strong> dans la paie clôturée et choisissez <strong>Marquer comme payé</strong>. Décochez les personnes que vous n’avez pas encore payées. Indiquez la date et un libellé pour le compte utilisé. Ajoutez la référence si vous en avez une, puis enregistrez. Pour annuler l’enregistrement, indiquez un motif. L’enregistrement d’origine reste dans l’historique des paiements.",
       "Utilisez votre prestataire de paie habituel ou votre processus de déclaration pour transmettre les déclarations."
     ]
   },
@@ -55,6 +70,7 @@
       "<financePayrollTime>Enregistrer les heures et les absences</financePayrollTime>",
       "<financePayrollImport>Importer du personnel ou des montants</financePayrollImport>",
       "<financePayrollPayslips>Retrouver vos bulletins de paie</financePayrollPayslips>",
+      "<financePayrollDetails>Vérifier vos données de paie</financePayrollDetails>",
       "<financeClientBalance>Vérifier le solde d’un client</financeClientBalance>",
       "<financeAccounts>Vérifier les comptes et corriger les opérations</financeAccounts>",
       "<financeCategories>Catégoriser et étiqueter les transactions</financeCategories>",
@@ -175,7 +191,8 @@
     ],
     "after": [
       "L’export comprend les détails des relevés bancaires clôturés pendant la période sélectionnée, ainsi que des liens vers leurs originaux. Il inclut les créances clients et les factures fournisseurs jusqu’à la date de fin, lorsque ces données sont disponibles. L’export indique les sections qu’il n’a pas pu inclure. Pour télécharger un export enregistré contenant les créances clients, vous devez disposer des droits d’accès à ces documents.",
-      "Pour une équipe disposant de créances clients enregistrées, vous pouvez figer un export avant d’ajouter un compte de caisse. Vous devez disposer des droits pour consulter et créer des écritures de caisse, ainsi que pour lire les créances clients de l’équipe."
+      "Pour une équipe disposant de créances clients enregistrées, vous pouvez figer un export avant d’ajouter un compte de caisse. Vous devez disposer des droits pour consulter et créer des écritures de caisse, ainsi que pour lire les créances clients de l’équipe.",
+      "Avec l’accès à l’exportation de la paie, vous pouvez inclure dans le ZIP <strong>Clôture mensuelle</strong> les cycles de paie terminés qui se terminent au mois sélectionné. Les fichiers de paie comprennent les totaux par rubrique de paie, la liste des paiements et les bulletins de paie. Ouvrez un cycle terminé pour télécharger son ZIP de paie séparément."
     ]
   },
   "financeAccountingStatements": {

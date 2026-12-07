@@ -3,38 +3,54 @@
     "title": "Werkgevers en afdelingen instellen",
     "text": [
       "Voeg in <strong>Admin › Financiën › Werkgevers en afdelingen</strong> een werkgever toe en kies het land voordat u de juridische gegevens invoert. Stel in <strong>Loonadministratie</strong> de ingangsdatum in en geef aan of een tweede persoon goedkeuring moet verlenen. Voeg de afdelingen en hun kostencodes toe.",
-      "Onder Beheer › Financiën › Toegang kan een bevoegde teambeheerder of platformbeheerder een teamlid kiezen en salarisrollen aanvinken. Kies voor goedkeuring specifieke afdelingen of alle afdelingen. Om een rol in te trekken, verwijdert u het vinkje en slaat u de wijziging op."
+      "Onder Beheer › Financiën › Toegang kan een bevoegde teambeheerder of platformbeheerder een teamlid kiezen en salarisrollen aanvinken. Kies voor goedkeuring specifieke afdelingen of alle afdelingen. Om een rol in te trekken, verwijdert u het vinkje en slaat u de wijziging op.",
+      "Een <strong>Loonadministrator</strong> bereidt de loonadministratie voor. Een <strong>Loongoedkeurder</strong> beoordeelt de afdelingen waaraan is toegewezen. Wijs beide rollen toe wanneer nodig en geef aparte bevoegdheden voor taken zoals het exporteren van de loonadministratie."
     ]
   },
   "financePayrollTime": {
     "title": "Uren en absenties vastleggen",
     "text": [
       "Selecteer in <strong>Financiën › Loonadministratie › Uren en absenties</strong> een loonperiode en een persoon. Leg per dag de uren of het verlof vast. Controleer de vermeldingen en keur ze goed voordat u ze voor de loonadministratie gebruikt.",
-      "Open <strong>Financiën › Mijn loon en onkosten › Uren en absenties</strong> om uw eigen uren te registreren."
+      "Open <strong>Financiën › Mijn loon en onkosten › Uren en absenties</strong> om uw eigen uren te registreren.",
+      "Kies <strong>Uren overnemen</strong> om regels te plakken of een bestand te uploaden. Laat loonnummer, datum en uren overeenkomen. Noem kolommen voor extra uren naar de afgesproken tarieven. Controleer elke regel en importeer. Vind het oorspronkelijke bestand en maak een ongebruikte import ongedaan in de geschiedenis van de loonrun. Om een tarief in te stellen, opent u het contract van de persoon en kiest u <strong>Uurtarieven en tijd</strong>."
     ]
   },
   "financePayrollImport": {
     "title": "Personen of loonbedragen importeren",
     "text": [
-      "Kies in <strong>Personen in loonadministratie</strong> <strong>Personen importeren</strong>. Voor bedragen uit uw loonleverancier opent u een conceptloonrun en kiest u <strong>Bedragen overnemen</strong>. Werk de kolommen af, controleer de regels en pas de import toe."
+      "Kies in <strong>Personen in loonadministratie</strong> <strong>Personen importeren</strong>. Voor bedragen uit uw loonleverancier opent u een conceptloonrun en kiest u <strong>Bedragen overnemen</strong>. Werk de kolommen af, controleer de regels en pas de import toe.",
+      "Open <strong>Personen in loonadministratie › Importeren › Eerdere imports</strong> om het oorspronkelijke bestand te vinden of een personenimport ongedaan te maken waarvan de records nog niet zijn gebruikt. Open na de import de geïmporteerde persoon en koppel deze aan een lid van het geselecteerde team. Om het koppeling later te wijzigen, opent u diens <strong>Contract</strong> en kiest u <strong>Teamlid wijzigen</strong>.",
+      "Wanneer u een importregel beoordeelt die een nieuwe persoon aanmaakt, kunt u een lid van het huidige team selecteren om zijn of haar sign-in aan te koppelen."
     ]
   },
   "financePayrollPayslips": {
     "title": "Uw loonstroken vinden",
     "text": [
-      "Bevestigt in <strong>Financiën › Mijn loon en onkosten › Loonstroken</strong> uw identiteit, dan kunt u de uitgegeven loonstroken bekijken en downloaden."
+      "Bevestigt in <strong>Financiën › Mijn loon en onkosten › Loonstroken</strong> uw identiteit, dan kunt u de uitgegeven loonstroken bekijken en downloaden.",
+      "Bevoegde medewerkers van de loonadministratie kunnen uitgegeven loonstroken openen vanuit de afgeronde loonrun en hun identiteit bevestigen wanneer daarom wordt gevraagd."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Controleer je salarisgegevens",
+    "text": [
+      "Bevestigt in <strong>Financiën › Mijn loon en onkosten › Mijn gegevens</strong> uw identiteit, dan bekijkt u uw huidige loongegevens. Kies <strong>Doorgeven dat er iets is gewijzigd</strong>, selecteer een categorie en verstuur het verzoek. Controleer het resultaat onder <strong>Wijzigingsverzoeken</strong>. Medewerkers van de loonadministratie beoordelen deze verzoeken via <strong>Personen in loonadministratie</strong>.",
+      "Beschrijf in het verzoek wat er moet veranderen en voeg de ingangsdatum toe als je die weet. Je kunt een openstaand verzoek intrekken."
     ]
   },
   "financePayroll": {
     "title": "Lonen verwerken",
     "steps": [
-      "Open in Financiën de lijst met werknemers. Voeg het personeelsnummer en de contractvoorwaarden met ingangsdatum toe.",
+      "Open in Financiën de lijst met werknemers. Voeg het personeelsnummer en de contractvoorwaarden met ingangsdatum toe. Voer bij het iemand toevoegen aan de loonadministratie diens naam in zoals deze op de loonstrookjes moet verschijnen. Het koppelen van diens sign-in is optioneel. U kunt de naam later met een reden corrigeren. Uitgegeven loonstrookjes behouden de naam waarmee ze zijn uitgegeven.",
       "Kies in de loonadministratie <strong>Start een loonrun</strong> en selecteer de werkgever. Controleer de voorgestelde wekelijkse of maandelijkse data en pas indien nodig de periode en de werkelijke <strong>betaaldatum</strong> aan. Controleer bij de Britse loonadministratie de aparte <strong>betaaldatum voor de Britse heffing</strong> die voor PAYE wordt gebruikt. Pas de PAYE-datum zo nodig aan.",
       "Open het dossier van elke werknemer om de verdiensten, inhoudingen en werkgeversbijdragen te controleren. Vermeld bij handmatig ingevoerde bedragen de bron. Wil je een ingesteld regelmatig loonbestanddeel gebruiken, kies dan <strong>Regelmatig loonbestanddeel toevoegen</strong>, selecteer het bestanddeel en voer het bedrag in.",
       "Open <strong>Wat is er gewijzigd</strong> om het netsalaris te vergelijken met de vorige afgeronde run voor dezelfde werkgever en valuta. Open <strong>Totalen</strong> voor de subtotalen per afdeling. Bij de controle zie je alleen de werknemers en totalen waartoe je toegang hebt.",
+      "Neem vóór goedkeuring iedereen op die in aanmerking komt voor de run of leg per uitsluiting een reden vast. Geef aan wanneer u iemand buiten een run laat of diegene voor de periode geen loon toegekend krijgt of later wordt uitbetaald, en voeg een notitie toe. Opgeschoven loon blijft in Aandacht vereist totdat een voltooide run die data dekt en die persoon opneemt.",
       "Volg de goedkeuringsregel van de loonrun. Rond de run af om loonstroken uit te geven. Om een afgeronde run te corrigeren opent u deze en maakt u een correctie voor het verschil."
     ],
     "after": [
+      "Open <strong>Aandacht vereist</strong> op de pagina Loonadministratie om de loonrunnen te vinden die u kunt goedkeuren of afronden. Als een run een tweede goedkeurder vereist, vraagt u een ander persoon met de rol voor loongoedkeuring deze te beoordelen.",
+      "Om eerdere voorwaarden te corrigeren, opent u het <strong>Contract</strong> van de persoon en kiest u <strong>Een fout corrigeren</strong>. Selecteer de versie, voer de juiste gegevens in en geef een reden. Controleer de daar vermelde afgesloten loonrunnen. Kies voor een afgeronde run <strong>Correctie voorbereiden</strong> om een concept voor het verschil te openen.",
+      "Open na betaling buiten Nessie <strong>Betalingen</strong> in de afgeronde run en kies <strong>Markeren als betaald</strong>. Vink de mensen aan die je nog niet hebt betaald. Voer de datum in en waaruit je hebt betaald, voeg zo je een betalingsreferentie hebt toe en sla op. Om de vastlegging ongedaan te maken, geef een opgegeven reden. Het origineel blijft in de Geschiedenis.",
       "Dien de opgaaf in via je gebruikelijke salarisverwerker of aangifteprocedure."
     ]
   },
@@ -54,6 +70,7 @@
       "<financePayrollTime>Uren en absenties vastleggen</financePayrollTime>",
       "<financePayrollImport>Personen of loonbedragen importeren</financePayrollImport>",
       "<financePayrollPayslips>Uw loonstroken vinden</financePayrollPayslips>",
+      "<financePayrollDetails>Controleer je salarisgegevens</financePayrollDetails>",
       "<financeClientBalance>Controleer het saldo van een klant</financeClientBalance>",
       "<financeAccounts>Rekeningen controleren en transacties corrigeren</financeAccounts>",
       "<financeCategories>Transacties categoriseren en labelen</financeCategories>",
@@ -174,7 +191,8 @@
     ],
     "after": [
       "De export bevat details van bankafschriften die in de geselecteerde periode eindigen, met links naar de originelen. Indien beschikbaar bevat de export ook debiteuren en leveranciersfacturen tot en met de einddatum. In de export staat welke onderdelen niet konden worden opgenomen. Om een opgeslagen export met debiteuren te downloaden, heb je toegang nodig tot die gegevens.",
-      "Heeft je team vorderingen op klanten vastgelegd, dan kun je een export vastzetten voordat je een kasrekening toevoegt. Je hebt rechten nodig om kasboekingen te bekijken en aan te maken en om de vorderingen van het team in te zien."
+      "Heeft je team vorderingen op klanten vastgelegd, dan kun je een export vastzetten voordat je een kasrekening toevoegt. Je hebt rechten nodig om kasboekingen te bekijken en aan te maken en om de vorderingen van het team in te zien.",
+      "Met toegang tot het exporteren van de loonadministratie kunt u afgeronde loonrunnen die in de geselecteerde maand eindigen opnemen in het ZIP-bestand <strong>Eind van de maand</strong>. De loonbestanden bevatten totalen per loonbestanddeel, de betalingslijst en loonstroken. Open een afgeronde run om het loonbestanden-ZIP apart te downloaden."
     ]
   },
   "financeAccountingStatements": {

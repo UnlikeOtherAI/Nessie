@@ -3,38 +3,54 @@
     "title": "Configurați angajatorii și departamentele",
     "text": [
       "În <strong>Admin › Finanțe › Angajatori și departamente</strong>, adăugați un angajator și alegeți țara acestuia înainte de a introduce detaliile sale legale. În <strong>Salarii</strong>, setați data intrării în vigoare și dacă o a doua persoană trebuie să approveze. Adăugați departamentele și codurile de cost aferente.",
-      "În Administrare › Finanțe › Acces, un administrator de echipă autorizat sau un administrator al platformei poate selecta un membru al echipei și bifa rolurile de salarizare. Pentru aprobări, selectați anumite departamente sau toate departamentele. Pentru a retrage un rol, debifați-l și salvați."
+      "În Administrare › Finanțe › Acces, un administrator de echipă autorizat sau un administrator al platformei poate selecta un membru al echipei și bifa rolurile de salarizare. Pentru aprobări, selectați anumite departamente sau toate departamentele. Pentru a retrage un rol, debifați-l și salvați.",
+      "Un <strong>administrator al salarizării</strong> pregătește execuția de salarizare. Un <strong>aprobator al salarizării</strong> verifică departamentele la care este repartizat. Atribuiți ambele roluri când este necesar și acordați permisiuni separate pentru sarcini precum exportul salariilor."
     ]
   },
   "financePayrollTime": {
     "title": "Înregistrați orele și absențele",
     "text": [
       "În <strong>Finanțe › Salarii › Timp și absențe</strong>, selectați o perioadă de salarizare și o persoană. Înregistrați orele sau concediile acesteia pentru fiecare zi. Verificați și aprobați înregistrările înainte de a le folosi la calculul salariilor.",
-      "Pentru a vă înregistra propriile ore de lucru, deschideți <strong>Finanțe › Salariul și cheltuielile mele › Timp și absențe</strong>."
+      "Pentru a vă înregistra propriile ore de lucru, deschideți <strong>Finanțe › Salariul și cheltuielile mele › Timp și absențe</strong>.",
+      "Alegeți <strong>Introduceți orele</strong> pentru a lipi rânduri sau a încărca un fișier. Potriviti numărul de angajat, data și orele. Numiți coloanele de ore suplimentare după tarifele convenite. Verificați fiecare rând și importați. Găsiți fișierul original și anulați un import netouchat în istoricul execuțiilor de salarizare. Pentru a seta un tarif, deschideți contractul persoanei și alegeți <strong>Tarife orare și timp</strong>."
     ]
   },
   "financePayrollImport": {
     "title": "Importați persoane sau sume de plată",
     "text": [
-      "În <strong>Persoane din salarizare</strong>, alegeți <strong>Importați persoane</strong>. Pentru sumele provenite de la furnizorul dumneavoastră de servicii de salarizare, deschideți o execuție de salarizare în lucru și alegeți <strong>Introduceți sume</strong>. Potriviti coloanele, verificați rândurile și aplicați importul."
+      "În <strong>Persoane din salarizare</strong>, alegeți <strong>Importați persoane</strong>. Pentru sumele provenite de la furnizorul dumneavoastră de servicii de salarizare, deschideți o execuție de salarizare în lucru și alegeți <strong>Introduceți sume</strong>. Potriviti coloanele, verificați rândurile și aplicați importul.",
+      "Deschideți <strong>Persoane din salarizare › Import › Importuri anterioare</strong> pentru a găsi fișierul original sau pentru a anula un import de persoane ale căror înregistrări nu sunt încă utilizate. După import, deschideți persoana importată pentru a o lega de un membru al echipei selectate. Pentru a schimba legarea mai târziu, deschideți <strong>Contractul</strong> acesteia și alegeți <strong>Schimbați membrul echipei</strong>.",
+      "Când revizuiți un rând de import care creează o persoană nouă, puteți selecta un membru al echipei actuale pentru a îi lega contul de conectare."
     ]
   },
   "financePayrollPayslips": {
     "title": "Găsiți fluturașii de salariu",
     "text": [
-      "În <strong>Finanțe › Salariul și cheltuielile mele › Fluturași de salariu</strong>, confirmați-vă identitatea pentru a vedea și descărca fluturașii de salariu emiși."
+      "În <strong>Finanțe › Salariul și cheltuielile mele › Fluturași de salariu</strong>, confirmați-vă identitatea pentru a vedea și descărca fluturașii de salariu emiși.",
+      "Personalul autorizat de salarizare poate deschide fluturașii de salariu emiși din execuția finalizată și își confirmă identitatea când este solicitat."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Verificați datele dvs. de salarizare",
+    "text": [
+      "În <strong>Finanțe › Salariul și cheltuielile mele › Detaliile mele</strong>, confirmați-vă identitatea pentru a vedea detaliile actuale ale salarizării. Alegeți <strong>Anunțați echipei de salarizare că s-a schimbat ceva</strong>, selectați o categorie și trimiteți cererea. Verificați rezultatul la <strong>Cereri de modificare</strong>. Personalul de salarizare poate verifica aceste cereri din <strong>Persoane din salarizare</strong>.",
+      "Descrieți ce trebuie schimbat și adăugați data de intrare în vigoare dacă o cunoașteți. Puteți retrage o cerere aflată încă în așteptare."
     ]
   },
   "financePayroll": {
     "title": "Calculul salariilor",
     "steps": [
-      "În Finanțe, deschideți lista angajaților. Adăugați numărul de angajat și condițiile contractului cu data intrării în vigoare.",
+      "În Finanțe, deschideți lista angajaților. Adăugați numărul de angajat și condițiile contractului cu data intrării în vigoare. Când adăugați pe cineva la salarizare, introduceți numele așa cum trebuie să apară pe fluturașii de salariu. Legarea contului de conectare este opțională. Puteți corecta numele mai târziu, cu o motivare. Fluturașii de salariu emiși păstrează numele cu care au fost emiși.",
       "În Salarizare, alegeți <strong>Începeți un calcul salarial</strong> și selectați angajatorul. Verificați datele săptămânale sau lunare sugerate și ajustați perioada sau data plății efective în câmpul <strong>Ziua plății</strong>, dacă este necesar. Pentru salarizarea din Regatul Unit, verificați și câmpul separat <strong>Data plății în scopuri fiscale în Regatul Unit</strong>, folosit pentru PAYE. Modificați data pentru PAYE dacă este necesar.",
       "Deschideți fișa fiecărei persoane pentru a verifica veniturile, reținerile și contribuțiile angajatorului. Când introduceți manual sume, indicați sursa lor. Pentru a folosi un element recurent deja configurat, alegeți <strong>Adăugați un element salarial recurent</strong>, selectați elementul și introduceți suma.",
       "Deschideți <strong>Ce s-a schimbat</strong> pentru a compara salariul net cu cel din calculul finalizat anterior pentru același angajator și aceeași monedă. În <strong>Totaluri</strong> găsiți subtotalurile pe departamente. Verificarea afișează doar persoanele și totalurile la care aveți acces.",
+      "Înainte de aprobare includeți pe toți cei care îndeplinesc condițiile pentru execuție sau înregistrați un motiv pentru fiecare excludere. Când lasă pe cineva în afara unei execuții, precizați dacă nu i se datorează niciun salariu pentru perioadă sau va fi plătit mai târziu și adăugați o notă. Salariul amânat rămâne în Necesită atenție până când o execuție finalizată acoperă acele date și include respectiva persoană.",
       "Respectați regula de aprobare a execuției de salarizare. Finalizați execuția pentru a emite fluturașii de salariu. Pentru a corecta o execuție finalizată, deschideți-o și creați o rectificare pentru diferență."
     ],
     "after": [
+      "Deschideți <strong>Necesită atenție</strong> din pagina Salarizare pentru a găsi execuțiile de salarizare pe care le puteți aproba sau finaliza. Când o execuție necesită un al doilea aprobator, cereți altei persoane cu rolul de aprobare a salarizării să o verifice.",
+      "Pentru a corecta elemente anterioare, deschideți <strong>Contractul</strong> persoanei și alegeți <strong>Corectați o eroare</strong>. Selectați versiunea, introduceți detaliile corecte și indicați un motiv. Verificați execuțiile de salarizare blocate listate acolo. Pentru o execuție finalizată, alegeți <strong>Pregătiți o rectificare</strong> pentru a deschide o schiță pentru diferență.",
+      "După ce ați plătit în afara Nessie, deschideți <strong>Plăți</strong> în execuția finalizată și alegeți <strong>Marcați ca plătit</strong>. Debifați persoanele pe care nu le-ați plătit încă. Introduceți data și din unde ați plătit, apoi adăugați o referință a plății, dacă aveți una, și salvați. Pentru a anula înregistrarea, indicați un motiv. Originalul rămâne în Istoric.",
       "Depuneți declarațiile prin furnizorul obișnuit de servicii de salarizare sau prin procedura de depunere pe care o folosiți în mod curent."
     ]
   },
@@ -54,6 +70,7 @@
       "<financePayrollTime>Înregistrați orele și absențele</financePayrollTime>",
       "<financePayrollImport>Importați persoane sau sume de plată</financePayrollImport>",
       "<financePayrollPayslips>Găsiți fluturașii de salariu</financePayrollPayslips>",
+      "<financePayrollDetails>Verificați datele dvs. de salarizare</financePayrollDetails>",
       "<financeClientBalance>Verifică soldul unui client</financeClientBalance>",
       "<financeAccounts>Verificați conturile și corectați tranzacțiile</financeAccounts>",
       "<financeCategories>Clasificați și etichetați tranzacțiile</financeCategories>",
@@ -174,7 +191,8 @@
     ],
     "after": [
       "Exportul include detaliile extraselor bancare încheiate în perioada selectată și legăturile către originalele acestora. Include creanțele și facturile furnizorilor până la data de încheiere, atunci când sunt disponibile. Exportul enumeră secțiunile pe care nu le-a putut include. Pentru a descărca un export salvat care conține creanțe, aveți nevoie de acces la aceste înregistrări.",
-      "Pentru o echipă cu creanțe înregistrate, puteți îngheța un export înainte de adăugarea unui cont de numerar. Aveți nevoie de permisiunea de a vedea și de a crea înregistrări de numerar și de a citi creanțele echipei."
+      "Pentru o echipă cu creanțe înregistrate, puteți îngheța un export înainte de adăugarea unui cont de numerar. Aveți nevoie de permisiunea de a vedea și de a crea înregistrări de numerar și de a citi creanțele echipei.",
+      "Cu acces la exportul salariilor, puteți include în arhiva ZIP <strong>Sfârșitul lunii</strong> execuțiile de salarizare finalizate care se termină în luna selectată. Fișierele de salarizare includ totalurile pe elemente salariale, lista de plăți și fluturașii de salariu. Deschideți o execuție finalizată pentru a îi descărca separat arhiva ZIP de salarizare."
     ]
   },
   "financeAccountingStatements": {
