@@ -170,8 +170,19 @@ export const sanitizeEmailHtml = (
   return { blockedRemoteContent, html: styles + html }
 }
 
-const HTML_MARKUP_TAG = /<(?:!doctype|html|head|body|style|table|tbody|thead|tfoot|tr|td|th|div|p|br|span|a|img|ul|ol|li|h[1-6]|blockquote|hr|center|font|section|article|header|footer)\b[^>]*>/i
-const UNCLOSED_HTML_ELEMENT = /(?:^|\s)<(?:!doctype|html|head|body|style|table|tbody|thead|tfoot|tr|td|th|div)\b\s+[a-z-]+\s*=/i
+/**
+ * HTML a person (or an agent for them) composed, cleaned before it is sent:
+ * scripts, handlers and unsafe URLs go, their own pictures and styles stay.
+ */
+export const sanitizeComposedEmailHtml = (input: string): string =>
+  sanitizeEmailHtml(input, { keepRemoteImages: true }).html
+    // The reader's inert stylesheet type would disable the styles in other mail apps.
+    .replace(/^<style type="text\/x-nessie-email">/, '<style>')
+
+const BLOCK_ELEMENTS = '!doctype|html|head|body|style|table|tbody|thead|tfoot|tr|td|th|div'
+const INLINE_ELEMENTS = 'p|br|span|a|img|ul|ol|li|h[1-6]|blockquote|hr|center|font|section|article|header|footer'
+const HTML_MARKUP_TAG = new RegExp(`<(?:${BLOCK_ELEMENTS}|${INLINE_ELEMENTS})\\b[^>]*>`, 'i')
+const UNCLOSED_HTML_ELEMENT = new RegExp(`(?:^|\\s)<(?:${BLOCK_ELEMENTS})\\b\\s+[a-z-]+\\s*=`, 'i')
 
 const NAMED_ENTITIES: Record<string, string> = {
   amp: '&',

@@ -9,7 +9,7 @@
 
 /** A filter value Gmail's search language cannot carry faithfully. */
 export class GmailSearchFilterError extends Error {
-  constructor(readonly field: 'query' | 'from' | 'subject' | 'since') {
+  constructor(readonly field: 'query' | 'from' | 'to' | 'subject' | 'since' | 'before' | 'folder') {
     super(`[comms-google] Gmail search cannot express this ${field} filter`)
     this.name = 'GmailSearchFilterError'
   }
@@ -24,6 +24,28 @@ export type GmailMailSearchFilters = {
   subject?: string
   /** Gmail `after:<epoch seconds>` at this instant (callers pass UTC midnight). */
   since?: Date
+  /** Gmail `before:<epoch seconds>`. */
+  before?: Date
+  /** Gmail `to:`. */
+  to?: string
+  /** A role (`inbox`, `archive`, …) or a Gmail label id from `listGmailFolders`. */
+  folder?: string
+  filter?: 'all' | 'unread' | 'flagged' | 'files' | 'attachments'
+}
+
+const ROLE_LABELS: Record<string, string> = {
+  inbox: 'INBOX', flagged: 'STARRED', drafts: 'DRAFT', sent: 'SENT', trash: 'TRASH', spam: 'SPAM', junk: 'SPAM',
+}
+
+/** Gmail has no Archive label: it is whatever left the inbox without being binned. */
+const ARCHIVE_TERMS = ['-in:inbox', '-in:trash', '-in:spam']
+
+/** The label a folder selects, or null for none (no folder, or the archive search). */
+export const gmailFolderLabelId = (folder: string | undefined): string | null => {
+  if (folder === undefined || folder === 'archive') return null
+  const label = ROLE_LABELS[folder] ?? folder
+  if (!/^[^\s\p{Cc}]{1,200}$/u.test(label)) throw new GmailSearchFilterError('folder')
+  return label
 }
 
 /**
@@ -57,18 +79,22 @@ const balanced = (value: string): boolean => {
 
 // A quoted phrase has no escape in Gmail, so a quote or a control character
 // inside the value would end or corrupt it.
-const phrase = (field: 'from' | 'subject', value: string | undefined): string | undefined => {
+const phrase = (field: 'from' | 'to' | 'subject', value: string | undefined): string | undefined => {
   if (value === undefined) return undefined
   const trimmed = value.trim()
   if (!trimmed || /["\p{Cc}]/u.test(trimmed)) throw new GmailSearchFilterError(field)
   return `${field}:"${trimmed}"`
 }
 
-const after = (value: Date | undefined): string | undefined => {
+const instant = (field: 'since' | 'before', value: Date | undefined): string | undefined => {
   if (value === undefined) return undefined
   const milliseconds = value.getTime()
-  if (!Number.isFinite(milliseconds) || milliseconds < 0) throw new GmailSearchFilterError('since')
-  return `after:${Math.floor(milliseconds / 1000)}`
+  if (!Number.isFinite(milliseconds) || milliseconds < 0) throw new GmailSearchFilterError(field)
+  return `${field === 'since' ? 'after' : 'before'}:${Math.floor(milliseconds / 1000)}`
+}
+
+const FILTER_TERMS: Record<string, string> = {
+  unread: 'is:unread', flagged: 'is:starred', files: 'has:attachment', attachments: 'has:attachment',
 }
 
 export const gmailMailSearchQuery = (
@@ -81,9 +107,13 @@ export const gmailMailSearchQuery = (
     corpus === 'shared' ? '{in:inbox in:sent}' : undefined,
     query ? (corpus === 'external' ? `(${query})` : query) : undefined,
     phrase('from', filters.from),
+    phrase('to', filters.to),
     phrase('subject', filters.subject),
-    after(filters.since),
-    filters.unreadOnly ? 'is:unread' : undefined,
+    instant('since', filters.since),
+    instant('before', filters.before),
+    filters.unreadOnly && filters.filter !== 'unread' ? 'is:unread' : undefined,
+    filters.filter ? FILTER_TERMS[filters.filter] : undefined,
+    ...(filters.folder === 'archive' ? ARCHIVE_TERMS : []),
     ...(corpus === 'external' ? EXTERNAL_EXCLUSIONS : []),
   ].filter((term): term is string => Boolean(term))
   return terms.length > 0 ? terms.join(' ') : undefined
