@@ -1,4 +1,4 @@
-import { defineNewsletterDesign } from '@nessie/schemas'
+import { defineNewsletterDesign } from '@nessie/schemas/newsletter-design'
 
 /**
  * A day's schedule for people who are coming: the event and its date, a strip

@@ -7,7 +7,7 @@ import {
   type NativeShellInfo,
 } from '../lib/native-shell'
 import { deriveNavigationLayout, type NavigationLayout } from './layout'
-import { useNativePadStack } from './native-stack'
+import { useNativePadStack, useNativeSplitStack } from './native-stack'
 
 export const useNativeShellInfo = (): NativeShellInfo | null => {
   const [info, setInfo] = useState<NativeShellInfo | null>(() => readNativeShellInfo())
@@ -24,13 +24,15 @@ export const useNativeShellInfo = (): NativeShellInfo | null => {
 
 export const useNativeTabletToolbarApp = (): boolean => {
   const info = useNativeShellInfo()
-  return isReactNativeWebView() && info?.navigation === 'sidebar' && info.tabletToolbar === true
+  const padStack = useNativePadStack()
+  return !padStack && isReactNativeWebView() && info?.navigation === 'sidebar' && info.tabletToolbar === true
 }
 
 /** Tablet builds use the shared web rail, including in narrow windows. */
 export const useNativeTabletSidebarApp = (): boolean => {
   const info = useNativeShellInfo()
-  return isReactNativeWebView() && info?.navigation === 'sidebar'
+  const padStack = useNativePadStack()
+  return !padStack && isReactNativeWebView() && info?.navigation === 'sidebar'
 }
 
 export const useNativeIPadApp = (): boolean => {
@@ -145,6 +147,6 @@ export const usePhoneLayout = (): boolean => useNavigationLayout() === 'single'
 export const useNativeScreenBar = (): boolean => {
   const nativePhone = useNativePhoneApp()
   const layout = useNavigationLayout()
-  const padStack = useNativePadStack()
-  return padStack || (nativePhone && layout === 'single')
+  const splitStack = useNativeSplitStack()
+  return splitStack || (nativePhone && layout === 'single')
 }

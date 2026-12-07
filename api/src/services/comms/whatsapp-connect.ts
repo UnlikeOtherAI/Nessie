@@ -15,7 +15,7 @@ export class WhatsAppSetupError extends Error {
     | 'SETUP_PENDING' | 'NUMBER_UNAVAILABLE' | 'MEMBER_REQUIRED') { super(code) }
 }
 const Attempt = z.object({ id: z.string().uuid(), userId: z.string().uuid(), organizationId: z.string().uuid(),
-  teamId: z.string().uuid(), expiresAt: z.number() })
+  teamId: z.string().uuid(), expiresAt: z.number(), audience: z.enum(['personal', 'team']).optional() })
 const Proof = Attempt.extend({ phoneId: z.string().regex(/^\d+$/), businessId: z.string().regex(/^\d+$/),
   token: z.string().min(1), address: z.string().min(1) })
 const membership = async (db: Parameters<typeof canShareMailboxInTeam>[0], actor: AuthorizedActionContext) => {
@@ -34,16 +34,27 @@ const assertScope = (scope: Awaited<ReturnType<typeof membership>>, proof: z.inf
     || Date.now() >= proof.expiresAt) throw new WhatsAppSetupError('SETUP_EXPIRED')
 }
 
-export const startWhatsApp = async (deps: RouteDeps, actor: AuthorizedActionContext) => {
+export const prepareWhatsAppAttempt = async (
+  deps: RouteDeps, actor: AuthorizedActionContext, audience?: WhatsAppAudience,
+) => {
   const scope = await membership(deps.prisma, actor)
-  const attempt = { ...scope, id: randomUUID(), expiresAt: Date.now() + 15 * 60_000 }
-  return sealSecret(deps.encryptionKeyRing, JSON.stringify(attempt), AT_REST_SECRET_PURPOSE.whatsAppSetupProof)
+  const attempt = { ...scope, id: randomUUID(), expiresAt: Date.now() + 15 * 60_000, audience }
+  const sealed = sealSecret(deps.encryptionKeyRing, JSON.stringify(attempt), AT_REST_SECRET_PURPOSE.whatsAppSetupProof)
+  return { attempt, sealed }
+}
+
+export const startWhatsApp = async (deps: RouteDeps, actor: AuthorizedActionContext) =>
+  (await prepareWhatsAppAttempt(deps, actor)).sealed
+
+export const readWhatsAppAttempt = async (deps: RouteDeps, actor: AuthorizedActionContext, value: string) => {
+  const attempt = readProof(deps, value, Attempt.strict())
+  assertScope(await membership(deps.prisma, actor), attempt)
+  return attempt
 }
 
 export const previewWhatsApp = async (deps: RouteDeps, actor: AuthorizedActionContext, graph: Graph,
   input: { businessId: string; phoneId: string; code: string; attempt: string }) => {
-  const attempt = readProof(deps, input.attempt, Attempt.strict())
-  assertScope(await membership(deps.prisma, actor), attempt)
+  const attempt = await readWhatsAppAttempt(deps, actor, input.attempt)
   const token = await exchangeWhatsAppCode(graph, input.code)
   const phone = await verifyWhatsAppPhone(graph, { businessId: input.businessId, phoneId: input.phoneId, token })
   const proof = { ...attempt, token, phoneId: phone.id, businessId: input.businessId, address: phone.address }
@@ -85,6 +96,7 @@ export const completeWhatsApp = async (deps: RouteDeps, actor: AuthorizedActionC
   const proof = readProof(deps, input.proof, Proof.strict())
   const scope = await membership(deps.prisma, actor)
   assertScope(scope, proof)
+  if (proof.audience && proof.audience !== input.audience) throw new WhatsAppSetupError('SETUP_EXPIRED')
   const claimed = randomUUID()
   const pending = await deps.prisma.$transaction(async tx => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'whatsapp:' + proof.phoneId}, 0))`

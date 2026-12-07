@@ -26,6 +26,11 @@ export type NativeShellInfo = {
   chatPreview?: 2
   /** This shell presents every phone screen, web ones included, in one system navigation stack. */
   nativeStack?: 1
+  /**
+   * The Clients sections this build draws natively, by wire name
+   * (`NativeClientsSection`, layouts/admin-shell/native-clients-routes.ts).
+   */
+  nativeClients?: string[]
   projectShortcuts?: boolean
   navigationTabs?: boolean
   navigation?: 'sidebar' | 'tabs'
@@ -105,14 +110,17 @@ export const readNativeShellInfo = (): NativeShellInfo | null => {
   return (window as NativeShellWindow).__nessieNativeShell ?? null
 }
 
-/** Only hand chat to a build admitted to the same API as the signed-in admin. */
-export const supportsNativeChat = (info = readNativeShellInfo()): boolean => {
-  if (info?.chatPreview !== 2 || !info.chatApiOrigin) return false
+const matchesNativeApi = (info: NativeShellInfo | null): boolean => {
+  if (!info?.chatApiOrigin) return false
   try {
     const api = new URL(getBaseUrl() || window.location.origin, window.location.origin)
     return api.href === info.chatApiOrigin + '/'
   } catch { return false }
 }
+
+/** Only hand chat to a build admitted to the same API as the signed-in admin. */
+export const supportsNativeChat = (info = readNativeShellInfo()): boolean =>
+  info?.chatPreview === 2 && matchesNativeApi(info)
 
 /**
  * The shell owns the motion between screens and draws the navigation bars;
@@ -120,12 +128,36 @@ export const supportsNativeChat = (info = readNativeShellInfo()): boolean => {
  * (`navigation/native-stack.ts`). A phone has one stack for everything. An
  * iPad has the section's list in a column of its own and a stack beside it.
  */
-export const nativeStackForm = (info = readNativeShellInfo()): 'phone' | 'pad' | null => {
-  if (info?.nativeStack !== 1 || !supportsNativeChat(info)) return null
+export const nativeStackForm = (
+  info = readNativeShellInfo(), inClients = false,
+): 'phone' | 'pad' | 'phone-split' | null => {
+  if (!info) return null
+  const clients = inClients && supportsNativeClientsStack(info)
+  if (info.formFactor === 'large-phone-landscape') return clients ? 'phone-split' : null
+  if (!(info.nativeStack === 1 && supportsNativeChat(info)) && !clients) return null
   return info.formFactor === 'phone' ? 'phone' : info.formFactor === 'ipad' ? 'pad' : null
 }
 
 export const supportsNativeStack = (info = readNativeShellInfo()): boolean => nativeStackForm(info) !== null
+
+/** Regular iOS builds can hand over Clients without enabling the chat preview. */
+export const supportsNativeClientsStack = (info = readNativeShellInfo()): boolean =>
+  info?.app === 'nessie' && info.platform === 'ios'
+  && (info.formFactor === 'phone' || info.formFactor === 'ipad' || info.formFactor === 'large-phone-landscape')
+  && Array.isArray(info.nativeClients) && info.nativeClients.some(section => typeof section === 'string')
+  && matchesNativeApi(info)
+
+/**
+ * The Clients sections an installed build draws as native screens. Only a build
+ * that hands chat to the same API and presents the native stack is trusted with
+ * them, so an older or mismatched shell keeps every Clients page on the web.
+ */
+export const nativeClientsSections = (info = readNativeShellInfo()): ReadonlySet<string> => {
+  if (!info || !Array.isArray(info.nativeClients) || !nativeStackForm(info, true)) {
+    return new Set()
+  }
+  return new Set(info.nativeClients.filter((section): section is string => typeof section === 'string'))
+}
 
 /**
  * The interface app an installed app is: Nessie Family is the family

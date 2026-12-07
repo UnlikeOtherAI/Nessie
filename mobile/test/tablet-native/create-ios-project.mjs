@@ -1,13 +1,14 @@
 // Generate a standalone, manual-only XCTest UI runner for an already installed shell.
-import { mkdir, copyFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 const output = resolve(process.argv[2] || '.native-verification/ios-ui')
 const project = resolve(output, 'NativeTabletTests.xcodeproj')
 await mkdir(resolve(project, 'xcshareddata/xcschemes'), { recursive: true })
-const testSource = process.argv[3] ? resolve(process.argv[3])
-  : fileURLToPath(new URL('./NativeTabletTests.swift', import.meta.url))
-await copyFile(testSource, resolve(output, 'NativeTabletTests.swift'))
+const testSources = process.argv.length > 3 ? process.argv.slice(3).map(path => resolve(path))
+  : [fileURLToPath(new URL('./NativeTabletTests.swift', import.meta.url))]
+const sources = await Promise.all(testSources.map(path => readFile(path, 'utf8')))
+await writeFile(resolve(output, 'NativeTabletTests.swift'), sources.join('\n'))
 await writeFile(resolve(project, 'project.pbxproj'), `// !$*UTF8*$!
 {
  archiveVersion = 1; objectVersion = 56;
