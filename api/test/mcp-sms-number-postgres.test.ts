@@ -119,7 +119,7 @@ async function numberFixture(t: test.TestContext) {
     await f.prisma.teamMember.create({ data: { teamId: otherTeam.id, userId: f.owner.id, role: 'admin' } })
     return mint(f.owner.id, ['clients_write', 'clients_read'], otherTeam.id)
   }
-  return { f, origin, narrow, member, api, directory, numberId, numberKey, agent, settings, cases, invoke, siblingToken }
+  return { f, origin, narrow, member, api, directory, numberId, numberKey, agent, settings, cases, invoke, siblingToken, mint }
 }
 
 test('paired number and call tools require their declared scopes and team authority', async t => {
@@ -227,4 +227,33 @@ test('number routing and release replay the stored operation without a second pr
   assert.deepEqual((await api(`/api/sms/teams/${f.team.id}`)).data.numbers, [])
   assert.equal(f.transport.requests.filter(request => request.method === 'DELETE'
     && request.path.includes('/IncomingPhoneNumbers/')).length, 1)
+})
+
+test('write-only number administration allows revocation and refuses paid inputs', async t => {
+  const { f, numberId, numberKey, invoke, directory, mint } = await numberFixture(t)
+  const token = await mint(f.owner.id, ['clients_write'])
+  const allocation = await f.prisma.smsAllocation.findFirstOrThrow({ where: { numberId, endedAt: null } })
+  const acquisition = await f.prisma.smsOperation.findFirstOrThrow({ where: { numberId, kind: 'acquire' } })
+  const grant = await f.prisma.smsOperation.create({ data: { organizationId: f.organization.id,
+    numberId, kind: 'prepaid', state: 'active', key: randomUUID(),
+    input: { allocationId: allocation.id, resourceId: acquisition.id, delegateId: randomUUID(),
+      delegateRevision: new Date().toISOString(), grantId: randomUUID() } } })
+  const input = { ...numberKey, revision: (await directory()).revision, reserveCredits: null, authorizeAgent: false }
+  for (const paid of [{ ...input, reserveCredits: '20' }, { ...input, authorizeAgent: true },
+    { ...input, reserveCredits: '20', authorizeAgent: true }]) {
+    assert.equal((await invoke('sms_number_prepaid_set', paid, token)).scope, 'clients_send')
+  }
+  const revoked = await invoke('sms_number_prepaid_set', input, token)
+  await f.prisma.queueJob.deleteMany({ where: { idempotencyKey: `sms-prepaid-retire:${grant.id}` } })
+  assert.equal(revoked.state, 'active')
+  assert.equal((await f.prisma.smsOperation.findUniqueOrThrow({ where: { id: grant.id } })).state, 'retiring')
+  assert.deepEqual(await invoke('sms_number_prepaid_set', input, token), revoked)
+  assert.equal((await directory()).revision, input.revision + 1)
+
+  const recovery = { operationId: acquisition.id, action: 'reconcile' }
+  assert.deepEqual(await invoke('sms_number_operation_recover', recovery, token), { state: 'succeeded' })
+  await f.prisma.smsOperation.update({ where: { id: acquisition.id }, data: { state: 'uncertain' } })
+  const requests = f.transport.requests.length
+  assert.equal((await invoke('sms_number_operation_recover', recovery, token)).scope, 'clients_send')
+  assert.equal(f.transport.requests.length, requests)
 })

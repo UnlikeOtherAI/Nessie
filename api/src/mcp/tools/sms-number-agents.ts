@@ -18,8 +18,10 @@ type ManagedNumber = NonNullable<Awaited<ReturnType<typeof readManagedSmsNumber>
 
 const withManagedNumber = async <T>(context: McpToolContext, numberId: unknown,
   scope: 'clients_read' | 'clients_write' | 'clients_send',
-  work: (deps: RouteDeps, selected: ManagedNumber, sms: CommsSmsRuntime) => Promise<T>) => {
+  work: (deps: RouteDeps, selected: ManagedNumber, sms: CommsSmsRuntime) => Promise<T>,
+  paid = false) => {
   requireScope(context.scopes, scope)
+  if (paid) requireScope(context.scopes, 'clients_send')
   const runtime = context.clients?.numberAdministration
   if (!runtime) return CLIENTS_UNAVAILABLE
   return clientsCall(async () => {
@@ -52,14 +54,12 @@ export const smsNumberAgentTools = (): McpToolDefinition[] => [
     description: 'Assign or clear the agent that answers texts. Call nessie_clients_sms_number_agent_candidates_list first and use the current number revision. Authorizing the agent to use prepaid credits also requires clients_send.',
     inputSchema: setAgent.shape,
     run: async (context, input) => {
-      requireScope(context.scopes, 'clients_write')
-      if (input.prepaidConsent === true) requireScope(context.scopes, 'clients_send')
       return withManagedNumber(context, input.numberId, 'clients_write', async (deps, selected) => {
         const admitted = await admitClientsPerson(context)
         if ('code' in admitted) return admitted
         return smsNumberSetAgent(deps, { ...selected, actor: admitted.actor },
           SmsNumberSetAgentInput.strip().parse(input))
-      })
+      }, input.prepaidConsent === true)
     },
   },
   {
@@ -91,8 +91,11 @@ export const smsNumberAgentTools = (): McpToolDefinition[] => [
     name: 'nessie_clients_sms_number_prepaid_set', title: 'Set aside prepaid SMS credits', effect: 'write', openWorld: true,
     description: 'Set aside existing team credits for incoming texts or authorize the responder to use prepaid credit. Use the current number revision and keep the same key when retrying.',
     inputSchema: setPrepaid.shape,
-    run: (context, input) => withManagedNumber(context, input.numberId, 'clients_send', (deps, selected) =>
-      smsNumberSetPrepaid(deps, selected, SmsPrepaidConsentSchema.strip().parse(input))),
+    run: (context, input) => {
+      const scope = input.authorizeAgent === false && input.reserveCredits === null ? 'clients_write' : 'clients_send'
+      return withManagedNumber(context, input.numberId, scope, (deps, selected) =>
+        smsNumberSetPrepaid(deps, selected, SmsPrepaidConsentSchema.strip().parse(input)))
+    },
   },
   {
     name: 'nessie_clients_sms_number_prepaid_get', title: 'Check prepaid SMS credits', effect: 'read', openWorld: true,
