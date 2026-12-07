@@ -134,6 +134,7 @@
     display: grid; place-items: center; flex: none;
   }
   .p-gmail { background: #ef4444; color: #fff; }
+  .p-m365 { background: #0284c7; color: #fff; }
   .p-imap { background: #0ea5e9; color: #fff; }
   .p-proj { background: #4f46e5; color: #fff; }
 
@@ -285,7 +286,7 @@
 </style>
 </head>
 <body>
-<div class="caption">Mockup A — Desktop / macOS: Channels › Inbox 3-Pane Apple-Mail Workspace (All Inboxes + Unread Projects & Direct)</div>
+<div class="caption">Mockup A — Desktop / macOS: Channels › INBOX 3-Pane Apple-Mail Workspace (Gmail + M365 + IMAP, Threads &amp; Unread Projects/Direct; `top` Slot Retired)</div>
 <div class="window">
   <!-- Top Bar -->
   <div class="topbar">
@@ -303,7 +304,7 @@
     <!-- Main Left Rail -->
     <div class="rail">
       <div class="rail-item active">
-        <span class="rail-badge">21</span>
+        <span class="rail-badge">26</span>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
         Channels
       </div>
@@ -335,12 +336,12 @@
       <div class="mrow selected">
         <span>📥</span>
         <span>All Inboxes</span>
-        <span class="count">14</span>
+        <span class="count">17</span>
       </div>
       <div class="mrow soft">
         <span>▾</span>
         <span class="provider-dot p-gmail">G</span>
-        <span style="truncate:true; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">ondrej@unlikeotherai</span>
+        <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">ondrej@unlikeotherai</span>
         <span class="lock-ic" title="Only you">🔒</span>
         <span class="count">9</span>
       </div>
@@ -352,12 +353,23 @@
       <div class="mrow sub"><span>🗑️ Trash</span></div>
       <div class="mrow">
         <span>▸</span>
+        <span class="provider-dot p-m365">M</span>
+        <span>ops@unlikeotherai.com</span>
+        <span class="count">3</span>
+      </div>
+      <div class="mrow">
+        <span>▸</span>
         <span class="provider-dot p-imap">@</span>
         <span>hello@nessie.works</span>
         <span class="count">5</span>
       </div>
 
-      <div class="menu-divider">Nessie Unread</div>
+      <div class="menu-divider">Nessie Activity</div>
+      <div class="mrow">
+        <span>🧵</span>
+        <span>Threads</span>
+        <span class="count">2</span>
+      </div>
       <div class="mrow">
         <span>▾</span>
         <span class="provider-dot p-proj">N</span>
@@ -375,8 +387,7 @@
       <div class="mrow sub"><span>🤖 Personal Assistant</span><span class="count">1</span></div>
       <div class="mrow sub"><span>👤 Jakub</span><span class="count">2</span></div>
 
-      <div class="menu-section-head" style="margin-top:8px;"><span>Threads</span><span class="count" style="margin-left:auto;font-size:11px;background:rgba(255,255,255,0.16);color:#fff;border-radius:99px;padding:1px 6px;">2</span></div>
-      <div class="menu-section-head"><span>★ Starred</span></div>
+      <div class="menu-section-head" style="margin-top:8px;"><span>★ Starred</span></div>
       <div class="menu-section-head"><span>▾ Projects</span><span style="color:var(--sb-muted)">+</span></div>
       <div class="mrow"><span>▾ 🚀 Nessie 2.0</span></div>
       <div class="mrow"><span>▸ 🌐 nessie.works</span></div>
@@ -455,7 +466,7 @@
                 </div>
                 <div class="row-line2">
                   <span class="subject read">Re: Android tablet dock spacing measurements</span>
-                  <span class="acct-pill">hello@</span>
+                  <span class="acct-pill">M365 · ops@</span>
                 </div>
                 <div class="snippet">Confirmed on Lenovo TB336FU: 50dp landscape dock leaves zero overlap with the bottom reply bar.</div>
               </div>

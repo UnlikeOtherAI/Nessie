@@ -10,16 +10,16 @@ Chapter of [Channels › Inbox](overview.md), grounded in [the email client stud
 
 ```text
 interface/screens/channels.json slots:
-  ["inbox", "top", "starred", "projects", "channels", "dms"]
+  ["inbox", "starred", "projects", "channels", "dms"]
 ```
 
 ### 1.1 `INBOX` Sidebar Structure
 
-The `INBOX` group starts expanded (`startsExpanded: true`, persisted via `useChannelsMenuExpansion`), carries an `+` quick menu (`New email`, `Connect mailbox`), and collapses its combined unread badge into the group header via `SidebarMenuCollapse`:
+The `top` slot is retired completely across Web, Desktop, iOS/iPadOS, and Android. The `INBOX` group starts expanded (`startsExpanded: true`, persisted via `useChannelsMenuExpansion`), carries an `+` quick menu (`New email`, `Connect mailbox`), and collapses its combined unread badge into the group header via `SidebarMenuCollapse`:
 
 ```text
 INBOX                                                  [+]
-  ✉  All Inboxes                                        14
+  ✉  All Inboxes                                        17
   ▸  G  user-4@example.invalid                🔒       9   ⋯
      ├─ Inbox                                            9
      ├─ Flagged                                          3
@@ -27,8 +27,10 @@ INBOX                                                  [+]
      ├─ Sent
      ├─ Archive
      └─ Trash
+  ▸  M  ops@unlikeotherai.com                            3   ⋯
   ▸  @  hello@nessie.works                               5   ⋯
-  ── NESSIE UNREAD ───────────────────────────────────────
+  ── NESSIE ACTIVITY ─────────────────────────────────────
+  🧵  Threads                                            2
   ▾  🚀  Nessie 2.0                                      4
      ├─ #ios-native                                      3
      └─ #design                                          1
@@ -36,7 +38,6 @@ INBOX                                                  [+]
      ├─ 🤖 Personal Assistant                            1
      └─ 👤 Jakub                                         2
   ────────────────────────────────────────────────────────
-  Threads                                                2
   ★ STARRED
   PROJECTS
   SHARED CHANNELS
@@ -48,8 +49,9 @@ INBOX                                                  [+]
 | Group | Row | Shown when | Tap action | Chevron / Context action |
 | --- | --- | --- | --- | --- |
 | **Email** | `All Inboxes` | `readableMailboxes.length >= 2` | Opens `/channels/inbox/mail` (merged chronological `All Inboxes`) | Context: `Refresh all` |
-| **Email** | Mailbox row (`gmail` / `mailbox` / `microsoft`) | Connected & visible to viewer (owner for personal; team member for shared) | Opens `/channels/inbox/mail/:source/:accountId` (defaults to `Inbox` folder) | `▸` expands folders/labels (`Inbox`, `Flagged`, `Drafts`, `Sent`, `Archive`, `Trash`, custom folders); `⋯` opens `Mailbox settings`, `Sync now`; drag-reorderable via `SidebarMenu`'s `reorder` prop; personal shows `🔒` (`Only you`); `needs_reauthorization` shows warning icon opening Settings fix |
+| **Email** | Mailbox row (`gmail` / `microsoft` / `mailbox`) | Connected & visible to viewer (owner for personal; team member for shared) | Opens `/channels/inbox/mail/:source/:accountId` (defaults to `Inbox` folder) | `▸` expands folders/labels (`Inbox`, `Flagged`, `Drafts`, `Sent`, `Archive`, `Trash`, custom folders); `⋯` opens `Mailbox settings`, `Sync now`; drag-reorderable via `SidebarMenu`'s `reorder` prop; personal shows `🔒` (`Only you`); `needs_reauthorization` shows warning icon opening Settings fix |
 | **Email** | `Connect email` | `accounts.length === 0` | Opens `Channels › Inbox` first-time `SetupDoorway` / `ConnectMailboxDialog` | — |
+| **Nessie Activity** | `Threads` (`inbox:threads`) | Always shown inside `INBOX` (badged when `unread > 0`, still clickable at `0` so followed discussions stay reachable) | Opens `/channels/inbox/threads` (replaces legacy `/threads`, which redirects cleanly) | Context: `Mark all threads as read` |
 | **Nessie Unread** | Project row (`inbox:project:<id>`) | **Only when unread count in that project > 0** | Opens `/channels/inbox/projects/:projectId` (split unread triage view for that project) | `▸` expands unread channels/threads under that project (tapping a child jumps directly to `/channels/:channelId?messageId=<firstUnread>`); context: `Mark project as read` |
 | **Nessie Unread** | `Direct` (`inbox:direct`) | **Only when unread DM count > 0** | Opens `/channels/inbox/direct` (all unread DMs in one triage list) | `▸` expands unread people DMs, group DMs, Personal Assistant, and agent DMs; context: `Mark direct messages as read` |
 | **Nessie Unread** | `Shared` (`inbox:shared`) | **Only when unread standalone shared-channel count > 0** | Opens `/channels/inbox/shared` | `▸` expands unread standalone shared channels; context: `Mark shared as read` |
@@ -132,14 +134,15 @@ Composing (`New email`, `Reply`, `Reply All`, `Forward`) uses the single shared 
     1. **Attach as File** (default when sending to external people): server reads the Document's stored attachment or exports a Markdown/Table document cleanly as PDF/CSV/Markdown MIME attachment up to the 25 MiB send cap.
     2. **Insert Live Document Card:** inserts `[title](/documents/<spaceId>/<pageId>)` using `email-media` (`useEmailMediaCheck`), disclosing public link sharing clearly before send.
   - **Forwarding Existing Attachments:** Automatically carries original email attachments forward (`forwardedAttachments` token) server-side without downloading and re-uploading on the client; individual pills can be removed with one `×` tap.
-- **15-Second Universal Undo Send:** Both Gmail drafts and IMAP/SMTP `MailboxSendAction` support a 15-second held dispatch toast (`Sending in 12s… [Undo]`). Clicking **Undo** cancels dispatch cleanly and restores the editable draft in place.
+- **15-Second Universal Undo Send:** Gmail drafts, Microsoft 365 Graph drafts, and IMAP/SMTP `MailboxSendAction` all support a 15-second held dispatch toast (`Sending in 12s… [Undo]`). Clicking **Undo** cancels dispatch cleanly and restores the editable draft in place.
 
 ---
 
-## 4. Incoming Nessie Communication (`Projects`, `Direct`, `Shared`)
+## 4. Incoming Nessie Communication (`Threads`, `Projects`, `Direct`, `Shared`)
 
-When a user clicks an unread **Project** row (`Nessie 2.0`) or **`Direct`** / **`Shared`** row in `Channels › INBOX`:
-- **Split Inbox Triage View:** Left pane lists every unread conversation/thread in that Project (or all unread DMs in `Direct`) sorted newest-first with sender avatar, channel/DM name, unread message count, and preview snippet.
+When a user opens `Threads` or an unread **Project** row (`Nessie 2.0`), **`Direct`**, or **`Shared`** row inside `Channels › INBOX`:
+- **Unified Threads Surface (`/channels/inbox/threads`):** Preserves the full thread-following workflow from `/threads` cleanly inside the `INBOX` surface so followed discussions stay one tap away without cluttering a separate `top` slot.
+- **Split Inbox Triage View (`/channels/inbox/projects/:projectId`, `/channels/inbox/direct`, `/channels/inbox/shared`):** Left pane lists every unread conversation/thread in that Project (or all unread DMs in `Direct`) sorted newest-first with sender avatar, channel/DM name, unread message count, and preview snippet.
 - **Right Pane:** Renders the live `ChannelMessageFeed` positioned straight at the **first unread message divider** with the shared `ChannelComposer` ready at the bottom.
 - **One-Tap Completion:** Reading marks messages read (or explicit `Mark all read` advances cleanly to the next unread project/DM in the triage queue).
 
