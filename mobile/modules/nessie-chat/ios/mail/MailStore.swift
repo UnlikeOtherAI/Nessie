@@ -175,16 +175,17 @@ final class MailInboxStore: ObservableObject {
 
     var components = URLComponents()
     if let account = selectedAccount {
-      components.path = "/api/mail/accounts/\(encodedSegment(account.source))/\(encodedSegment(account.accountID))/threads"
+      components.percentEncodedPath = "/api/mail/accounts/\(encodedSegment(account.source))/\(encodedSegment(account.accountID))/threads"
     } else {
       components.path = "/api/mail/inbox/threads"
     }
-    components.queryItems = search.queryItems(
+    let query = search.queryItems(
       filter: filter,
       folder: selectedAccount != nil ? selectedFolder : nil,
       account: selectedAccount,
       cursor: append ? nextCursor : nil
     )
+    ChatPath.setFormQuery(query, on: &components)
     guard let path = components.string else { return }
     do {
       let page = try await api.get(path)
@@ -311,7 +312,7 @@ final class MailThreadStore: ObservableObject {
     var components = URLComponents()
     components.percentEncodedPath = "\(baseAccountPath)/threads/\(encoded(threadID))"
     if let folder, !folder.isEmpty {
-      components.queryItems = [URLQueryItem(name: "folder", value: folder)]
+      ChatPath.setFormQuery([URLQueryItem(name: "folder", value: folder)], on: &components)
     }
     return components.string ?? components.percentEncodedPath
   }

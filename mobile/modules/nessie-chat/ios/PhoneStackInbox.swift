@@ -31,6 +31,13 @@ extension PhoneStackHost {
         show(rootBeneath(route) + [baseScreen], animated: false, fade: true)
       }
       if canonicalMail {
+        // The compose grant belongs to this sheet. Its inbox underneath has a
+        // different grant and may have already been retired by the page.
+        api.authorizationFailed = { [weak self, weak api] in
+          guard let self, let api, self.route?.key == route.key,
+            self.routedMailCompose?.owner == api.owner else { return }
+          self.send(api.owner, "renew", "", nil)
+        }
         let controller = MailComposeSheetPresenter.present(
           api: api, target: target, palette: palette, from: container, onDismiss: { [weak self] in
             guard let self, self.routedMailCompose?.key == route.key,

@@ -259,12 +259,14 @@ enum ChatPath {
       if let body = target.body, !body.isEmpty { queryItems.append(URLQueryItem(name: "body", value: body)) }
     }
 
-    if !queryItems.isEmpty {
-      components.queryItems = queryItems
-      // Web form-style query parsing treats a literal plus as a space.
-      components.percentEncodedQuery = components.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
-    }
+    if !queryItems.isEmpty { setFormQuery(queryItems, on: &components) }
     return components.string ?? components.percentEncodedPath
+  }
+
+  static func setFormQuery(_ items: [URLQueryItem], on components: inout URLComponents) {
+    components.queryItems = items
+    // Both the WebView and the API parse a literal plus as a form-encoded space.
+    components.percentEncodedQuery = components.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
   }
 
   /// Keep a route in the native stack whenever ChatPage or native inbox views handle its complete address.
