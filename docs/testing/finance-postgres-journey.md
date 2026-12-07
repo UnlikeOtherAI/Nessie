@@ -7,7 +7,9 @@ and ticket route handlers. It issues a short-lived synthetic session through the
 normal signed session and UOA admission path. The CRM adapter reads synthetic
 records. Draft reads and writes use PostgreSQL, and originals use the ordinary
 FileService with a new filesystem directory per run. In Finance settings, open
-Access to check the signed operator’s cash and payroll role permissions.
+Access to inspect the employee’s cash and payroll role assignments as the fixture team administrator.
+The loopback companion supplies a signed UOA roster for that team. The employee
+session can open its own desk and receives a refusal on staff payroll routes.
 
 On Maxis, the reserved journey ports are 56440 and 56441. Set these
 environment variables in both shells and build the workspace prerequisites

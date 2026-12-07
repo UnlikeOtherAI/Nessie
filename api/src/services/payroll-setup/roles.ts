@@ -16,7 +16,8 @@ const sameDepartments = (a: string[] | null, b: string[] | null) =>
   a === null || b === null ? a === b : a.length === b.length && a.every(id => b.includes(id))
 
 /** Called by the same human policy administrator gate as the individual payroll rule writer. */
-export async function payrollRoles(db: PrismaClient, actor: AuthorizedActionContext, change?: Change) {
+export async function payrollRoles(db: PrismaClient, actor: AuthorizedActionContext, change?: Change,
+  roster?: Parameters<typeof prepareTeamMembershipSnapshot>[3]) {
   const scope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
   const author = actor.actor.actorId
   if (!scope.teamId || actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId ||
@@ -25,7 +26,8 @@ export async function payrollRoles(db: PrismaClient, actor: AuthorizedActionCont
   actor = await prepareFinanceHumanAuthority(actor, true, denied)
   const current = await requireFinanceHumanAccess(db, actor, denied)
   if (!(await payrollDelegation(db, current)).length) return denied()
-  const snapshot = current.actionContext.uoaTeamRoles ? await prepareTeamMembershipSnapshot(db, actor) : null
+  const snapshot = current.actionContext.uoaTeamRoles
+    ? await prepareTeamMembershipSnapshot(db, actor, undefined, roster) : null
   const prefix = 'payroll-role:' + scope.teamId + ':'
   return db.$transaction(async tx => {
     if (change) {
