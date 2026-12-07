@@ -11,6 +11,7 @@ import { FinanceNativeLegalError } from '../finance-native-legal/errors.js'
 import { FinanceNativeCreditLegalAdmissionError } from '../finance-native-credit/index.js'
 import { FinanceNativeCoreError } from '../finance-native-core/index.js'
 import { FinanceNativeReadError } from '../finance-native-read/index.js'
+import { PayrollError } from '../finance-payroll/records.js'
 import { FinanceCashError } from '../finance-cash/values.js'
 import { FinanceMoneyError } from '../finance-money/index.js'
 
@@ -25,6 +26,10 @@ const as = (status: number, code: string): FinanceNativeFailure => ({ status, co
  */
 export const financeNativeFailure = (error: unknown): FinanceNativeFailure => {
   if (error instanceof QuotaExceededError) return as(507, 'STORAGE_QUOTA_EXCEEDED')
+  if (error instanceof PayrollError) {
+    const status = { not_found: 404, invalid: 400, conflict: 409, integrity: 503, second_approver: 403 }[error.reason]
+    return as(status, 'FINANCE_PAYROLL_' + error.reason.toUpperCase())
+  }
   if (error instanceof FinanceDraftError) return as(error.status, error.code)
   if (error instanceof FinanceNativeArtifactError) {
     const status = error.code === 'not_found' ? 404 : error.code === 'invalid_request' ? 400
