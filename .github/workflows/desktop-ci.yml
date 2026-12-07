@@ -4,21 +4,24 @@ permissions:
   contents: read
   actions: read
 
+# Started by hand, for one branch at a time. The Windows legs need a Windows
+# runner, and build-1 has none: started on every push, each run waited forever
+# and nothing a merge depended on could read its result. The merge queue
+# (docs/standards/forgejo.md) does not wait for this workflow. A change to a
+# desktop or Windows-native input is checked through Bella on a Windows
+# machine before its pull request is marked ready.
 on:
-  push:
-    branches: ["**"]
+  workflow_dispatch:
 
-# Same rule as CI: on branches a new push supersedes the previous run; on main
-# every push gets its own completed run.
+# A new run for a branch supersedes the one before it.
 concurrency:
-  group: desktop-ci-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  group: desktop-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 # The desktop checks, split out of CI so a Tauri or Windows-native build — 6 and
-# 13-22 minutes — no longer holds a server deploy: Deploy waits only for the CI
-# workflow. Linux Desktop Bundle and Windows Native remain required status
-# checks on every pull request, under the same names, and still skip with a
-# success when their inputs did not change (scripts/ci-scope.mjs).
+# 13-22 minutes — never holds a server deploy. Linux Desktop Bundle and Windows
+# Native keep their names and still skip with a success when their inputs did
+# not change (scripts/ci-scope.mjs).
 env:
   NESSIE_COMPUTER_SENTRY_DSN: ${{ secrets.NESSIE_COMPUTER_SENTRY_DSN }}
   NESSIE_DESKTOP_SENTRY_DSN: ${{ secrets.NESSIE_DESKTOP_SENTRY_DSN }}
@@ -99,7 +102,7 @@ jobs:
         if: steps.scope.outputs.desktop == '1'
         uses: actions/upload-artifact@v4
         with:
-          retention-days: 1
+          retention-days: 2
           name: nessie-linux-x86_64
           path: desktop/src-tauri/target/release/bundle/{deb,appimage,SHA256SUMS}
 

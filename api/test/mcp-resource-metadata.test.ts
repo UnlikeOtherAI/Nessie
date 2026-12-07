@@ -102,7 +102,8 @@ test('production Compose trusts nessie-web alongside caddy so nessie.works/mcp k
   const webNginx = readFileSync(join(repoRoot, 'infrastructure', 'docker', 'web-nginx.conf'), 'utf8')
   const compose = readFileSync(join(repoRoot, 'infrastructure', 'compose', 'docker-compose.prod.yml'), 'utf8')
 
-  assert.match(webNginx, /location = \/mcp \{\s*proxy_pass \$nessie_api;/,
+  // The block also sets its request size limit (mcp-request-size.test.ts).
+  assert.match(webNginx, /location = \/mcp \{[^}]*proxy_pass \$nessie_api;/,
     'web-nginx proxies /mcp to nessie-api')
   assert.match(webNginx, /location = \/\.well-known\/oauth-protected-resource \{\s*proxy_pass \$nessie_api;/,
     'web-nginx proxies protected-resource metadata to nessie-api')
