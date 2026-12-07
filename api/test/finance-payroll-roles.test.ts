@@ -7,7 +7,9 @@ import { createPolicyRule } from '../src/services/policy-rules.js'
 import { payrollPermissions } from '../src/services/finance-payroll/access.js'
 import { approvalLimits, payrollVisibilityLimit } from '../src/services/payroll-setup/approvals.js'
 import { payrollRoles } from '../src/services/payroll-setup/roles.js'
-import { admitLocalFinanceHuman } from './finance-authority.fixture.js'
+import { payrollDelegation } from '../src/services/payroll-setup/role-grants.js'
+import { requireFinanceHumanAccess } from '../src/services/finance-authority.js'
+import { admitLocalFinanceHuman, createFinanceHumanAuthority } from './finance-authority.fixture.js'
 
 test('payroll role changes isolate members, scope approvals and revoke only managed grants', {
   skip: !process.env.DATABASE_URL,
@@ -82,4 +84,38 @@ test('payroll role changes isolate members, scope approvals and revoke only mana
   await assert.rejects(payrollRoles(db, delegate))
   await db.user.update({ where: { id: admin.actor.actorId }, data: { superAdmin: false } })
   await assert.rejects(payrollRoles(db, admin, change))
+})
+
+test('payroll delegation requires the active UOA selected-team administrator, independent of organisation ownership', {
+  skip: !process.env.DATABASE_URL,
+}, async t => {
+  const db = new PrismaClient()
+  const unique = randomUUID()
+  const org = await db.organization.create({ data: { externalOrgId: 'org-' + unique } })
+  const project = await db.project.create({ data: { organizationId: org.id, name: 'Bound payroll access' } })
+  const externalTeamId = 'team-' + unique
+  const team = await db.team.create({ data: { projectId: project.id,
+    externalOrgId: org.externalOrgId, externalTeamId } })
+  const user = await db.user.create({ data: { uoaSub: 'payroll-' + unique } })
+  const source = AuthorizedActionContextSchema.parse({ actor: { actorId: user.id, actorType: 'user', roles: ['owner'] },
+    tenant: { organizationId: org.id, teamId: team.id }, actionContext: { requestId: unique,
+      uoaIdentity: { subject: user.uoaSub, organizationId: org.externalOrgId,
+        teamId: externalTeamId, tokenVersion: 1 } } })
+  const human = await createFinanceHumanAuthority(db, source, [externalTeamId])
+  t.after(async () => { await human.close(); await db.$disconnect() })
+  for (const action of ['view', 'bind', 'admin'] as const) await createPolicyRule(db, {
+    organizationId: org.id, scope: 'team', scopeId: team.id, resourceType: 'finance_payroll_setup',
+    action, effect: 'allow', createdBy: user.id, bindings: [{ actorType: 'user', actorId: user.id }],
+  })
+  const roles = async () => {
+    const actor = await requireFinanceHumanAccess(db, await human.admit(), reason => { throw new Error(reason) })
+    return payrollDelegation(db, actor)
+  }
+  human.state.role = 'owner'
+  assert.deepEqual(await roles(), [])
+  human.state.teamRoles[externalTeamId] = 'admin'
+  assert.deepEqual(await roles(), ['setup'])
+  human.state.teamRoles[externalTeamId] = 'member'
+  assert.deepEqual(await roles(), [])
+  assert.equal(await db.teamMember.count({ where: { teamId: team.id, userId: user.id } }), 0)
 })
