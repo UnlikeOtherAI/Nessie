@@ -78,7 +78,9 @@ run.
 
 A failed pull request gets the `queue-failed` label and a comment that names
 the failed checks. Push a fix and it queues again. Remove the label to retry
-the same commit, for example after a flaky check.
+the same commit, for example after a flaky check. A run on `queue/main` is
+reported at its first failed job. A run on `queue/full` finishes first, so the
+comment names every failing check.
 
 When a batch of several pull requests fails, nobody is blamed yet. The queue
 checks half of the batch again, and keeps halving until the failing pull
@@ -103,6 +105,10 @@ Only an owner can push to `main` directly. After such a push the queue checks
 a pull request. A `main` that fails its own checks stays undeployed until it
 changes.
 
+Each pull request in a candidate needs its own
+[release note](release-notes.md). The check reads every merge commit the queue
+made, so one note does not cover a batch.
+
 Desktop and Windows-native checks are not part of a candidate. Build-1 has no
 Windows runner. Check a desktop or Windows-native change through Bella before
 you mark its pull request ready, or start `desktop-ci.yml` by hand where a
@@ -116,15 +122,17 @@ Windows runner exists.
 
 ## Checks
 
-Build-1 runs one Linux job in each enabled slot. Three slots are enabled and
-six are registered. The jobs belong to the candidate being checked. When the
-queue is idle, every slot after the first two also takes the nightly run on
-`main`, which runs every check with nothing replayed from a cache.
-Nothing else is run: a job queued for any other branch waits until Forgejo
-cancels it as abandoned, after a day.
+Build-1 runs six Linux jobs at once, one in each slot. The jobs belong to the
+candidate being checked. When the queue is idle, every slot after the first
+two also takes the nightly run on `main`, which runs every check with nothing
+replayed from a cache. Nothing else is run: a job queued for any other branch
+waits until Forgejo cancels it as abandoned, after a day.
 
 Within a candidate the jobs that others wait for start first: API test
-preparation, Type Check, Build and the three images.
+preparation, Type Check, Build and the three images. These compile the
+workspace and can each take 10 GiB of build-1's 60, so at most four of them
+run at once (`MAX_COMPILING` in `next-ci-job.py`). The other slots take
+lighter jobs.
 
 Every slot shares one Actions cache. Installed dependencies, Turbo's task
 outputs, image layers and recorded test passes that one job saves are restored
@@ -138,6 +146,34 @@ not change comes out of the layer cache.
 
 Type Check, Build and API test preparation run two compilers at once on
 build-1 (`COMPILERS` in `ci.yml`). A hosted runner has room for one.
+
+### What build-1 keeps
+
+Build-1 deletes what a finished run leaves behind. Its disk holds one current
+copy of each thing a later run can reuse, and nothing of a build that was
+discarded.
+
+| Store | Kept | Deleted |
+| --- | --- | --- |
+| A slot's engine | The job image, the database image and BuildKit | A job's containers, volumes, networks and build cache, when the job ends |
+| The shared Actions cache | Everything the last passed candidate's run used, and whatever was saved or used since | The rest, after each merge |
+| Artifacts | A candidate's images and prepared API tests, for one day | Expired artifacts, every 30 minutes |
+| The registry | The five newest published commits of each image | Older versions, and then the layers only they used |
+| The host's Docker | The images of running services | Build cache, untagged images and copies of production images |
+| Branches | A branch another open pull request uses | A merged pull request's branch |
+
+Installed dependencies are in the shared cache, one entry for each lockfile.
+An entry stays while candidates restore it, so a pull request that changes the
+lockfile adds a second one, and the old one goes after the first merge that no
+longer used it. Turbo outputs and image layers follow the same rule. Each
+image also keeps its newest layer index and every layer that index names,
+whatever their age.
+
+`clean-ci.py` applies the cache, registry and host rules. The queue starts it
+after every merge, and `nessie-ci-clean.timer` every ten minutes. It deletes
+cache entries only while no job runs, so it mostly does that part right after
+a merge. `python3 clean-ci.py --dry-run` prints what it would delete, and
+`journalctl -u nessie-ci-clean.service` what it did.
 
 ### Restoring the CI runner
 
@@ -182,17 +218,29 @@ CPUs and 16 GiB of RAM, and is rebuilt by its slot when it stops answering.
 
    ```bash
    systemctl daemon-reload
-   systemctl enable --now nessie-ci-cache.service nessie-ci-cache-limit.timer
-   systemctl enable --now nessie-ci@{1,2,3}.timer
+   systemctl enable --now nessie-ci-cache.service nessie-ci-cache-limit.timer nessie-ci-clean.timer
+   systemctl enable --now nessie-ci@{1,2,3,4,5,6}.timer
    ```
 
-   Enable `nessie-ci@4.timer` to `nessie-ci@6.timer` as well to run more jobs
-   at once. A slot may use four CPUs and 16 GiB, and build-1 has 12 CPUs and
-   60 GiB, so watch memory during a full run before keeping more than three.
-
    Each slot's journal (`journalctl -u nessie-ci@3.service`) records dispatch
-   errors. The cache lives in `/var/cache/nessie-forgejo/shared`. The daily
-   limit check empties it if it passes 200 GiB, and the next jobs refill it.
+   errors. The cache lives in `/var/cache/nessie-forgejo/shared`.
+   [`clean-ci.py`](#what-build-1-keeps) keeps it small. If that ever stops
+   working, the daily limit check empties the cache at 200 GiB and the next
+   jobs refill it.
+
+5. Let Forgejo delete expired artifacts and unused registry layers during the
+   day instead of once at midnight. Add this to
+   `/srv/forgejo/data/gitea/conf/app.ini` and run `docker restart forgejo`
+   while no candidate is running:
+
+   ```ini
+   [cron.cleanup_actions]
+   SCHEDULE = @every 30m
+
+   [cron.cleanup_packages]
+   SCHEDULE = @every 6h
+   OLDER_THAN = 1h
+   ```
 
 ### Restoring the merge queue
 

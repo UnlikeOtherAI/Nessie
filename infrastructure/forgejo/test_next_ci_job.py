@@ -35,6 +35,17 @@ class QueueSelection(unittest.TestCase):
     def pick(self, slot=3, reserved=(), heads=None):
         return next_job(self.db, {QUEUE: "candidate"} if heads is None else heads, slot, reserved)
 
+    def test_at_most_four_compiling_jobs_run_at_once(self):
+        self.run_for(1)
+        for name in ("typecheck", "build", "images"):
+            self.job(1, name, status=6, task=1)
+        claimed = self.job(1, "prepare-api-tests")
+        image, lint = self.job(1, "images"), self.job(1, "lint")
+        self.assertEqual(self.pick(), claimed)
+        self.assertEqual(self.pick(reserved={str(claimed)}), lint)
+        self.db.execute("UPDATE action_run_job SET status = 1 WHERE job_id = 'typecheck'")
+        self.assertEqual(self.pick(reserved={str(claimed)}), image)
+
     def test_only_the_current_candidate_and_the_nightly_audit_ever_run(self):
         self.run_for(1, ref="refs/heads/feature")
         self.run_for(2, ref="refs/heads/main")

@@ -1,0 +1,10 @@
+[Unit]
+Description=Delete what the Nessie CI on build-1 no longer needs
+After=docker.service nessie-ci-cache.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /srv/forgejo/nessie-pr-runner/clean-ci.py
+TimeoutStartSec=15min
+Nice=10
+IOSchedulingClass=idle

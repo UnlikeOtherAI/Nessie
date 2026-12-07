@@ -104,7 +104,7 @@ test('Deploy downloads from the selected trusted run, with no rebuild on artifac
   assert.equal(reuse.env.IMAGE_BASE_RUN_ID, '${{ steps.scope.outputs.base_run_id }}')
   assert.equal(reuse.run, 'node scripts/reuse-ci-image.mjs')
   assert.equal(upload.with['retention-days'],
-    "${{ (github.ref == 'refs/heads/main' || env.QUEUE == 'true') && 3 || 1 }}")
+    "${{ github.ref == 'refs/heads/main' && 3 || 1 }}")
   assert.equal(upload.with.name, download.with.name)
   assert.equal(upload.with.overwrite, true) // full and failed-job reruns both work
   assert.equal(upload.with['if-no-files-found'], 'error')

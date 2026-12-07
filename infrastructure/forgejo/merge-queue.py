@@ -68,6 +68,8 @@ def judge(candidate, main, ready, run, now):
         return "stale"  # a priority pull request does not wait for the batch ahead of it
     if run is None:
         return "stale" if now - candidate["created"] > 300 else "wait"
+    if candidate["branch"] == FULL and run["status"] == 2 and run["unfinished"]:
+        return "wait"  # a full run goes on after its first failure, so it names every failing check
     return {1: "merge", 2: "failed", 3: "retry", 4: "retry"}.get(run["status"], "wait")
 
 
@@ -236,9 +238,11 @@ def candidate_run(db, candidate):
     """, ("refs/heads/" + candidate["branch"], candidate["sha"])).fetchone()
     if not row:
         return None
-    failed = [name for name, in db.execute(
-        "SELECT name FROM action_run_job WHERE run_id = ? AND status = 2 ORDER BY id", (row[0],))]
-    return {"id": row[0], "url": f"{PUBLIC}/actions/runs/{row[1]}", "status": row[2], "failed": failed}
+    jobs = db.execute("SELECT name, status FROM action_run_job WHERE run_id = ? ORDER BY id", (row[0],)).fetchall()
+    # Forgejo marks a run failed at its first failed job; 5 and 6 are jobs still waiting or running.
+    return {"id": row[0], "url": f"{PUBLIC}/actions/runs/{row[1]}", "status": row[2],
+            "failed": [name for name, status in jobs if status == 2],
+            "unfinished": sum(1 for _, status in jobs if status in (5, 6))}
 
 
 class Queue:
@@ -388,6 +392,7 @@ def main():
     path = STATE / "state.json"
     state = json.loads(path.read_text()) if path.exists() else {}
     token = (STATE / "token").read_text().strip()
+    verified = state.get("verified")
     try:
         with sqlite3.connect(f"file:{DATABASE}?mode=ro", uri=True) as db:
             Queue(state, Forgejo(token), Repository(token), db).tick(time.time())
@@ -396,6 +401,10 @@ def main():
             fresh = path.with_suffix(".next")
             fresh.write_text(json.dumps(state, indent=1, sort_keys=True))
             fresh.replace(path)
+    if state.get("verified") != verified and not DRY_RUN:
+        # No job runs between a merge and the next candidate, so what the
+        # verified run did not use is deleted now (clean-ci.py).
+        subprocess.run(["systemctl", "start", "--no-block", "nessie-ci-clean.service"], check=False)
 
 
 if __name__ == "__main__":

@@ -7,10 +7,13 @@ from uuid import UUID
 
 DATA = "/srv/forgejo/data"
 REPO = DATA + "/git/repositories/unlikeotherai/nessie.git"
-WAITING = 5  # Forgejo 15 models/actions.StatusWaiting
+WAITING, RUNNING = 5, 6  # Forgejo 15 models/actions.StatusWaiting and StatusRunning
 QUEUE = "refs/heads/queue/"
 # Jobs that other jobs wait for, or that run longest, take a slot first.
 FIRST = ("prepare-api-tests", "typecheck", "build", "images")
+# The same jobs compile the workspace and can each take 10 GiB of build-1's
+# 60, so no more than this many run at once. The other slots take lighter jobs.
+MAX_COMPILING = 4
 # The first slots take only merge queue work, so the nightly audit never holds
 # every slot when a candidate arrives.
 QUEUE_ONLY_SLOTS = 2
@@ -32,13 +35,22 @@ def next_job(db, heads, slot, reserved=()):
           AND NOT a.is_fork_pull_request AND NOT a.need_approval
           AND j.runs_on = '["ubuntu-latest"]' AND j.status = ? AND j.task_id = 0
     """, (WAITING,)).fetchall()
+    compiling = db.execute("""
+        SELECT count(*) FROM action_run_job j
+        JOIN action_run a ON a.id = j.run_id
+        JOIN repository r ON r.id = a.repo_id
+        WHERE r.lower_name = 'nessie' AND lower(r.owner_name) = 'unlikeotherai' AND j.status = ?
+          AND j.job_id IN (%s)
+    """ % ", ".join("?" * len(FIRST)), (RUNNING, *FIRST)).fetchone()[0]
+    compiling += sum(1 for row in rows if row[0] in reserved and row[1] in FIRST)
     candidate = [row for row in rows
                  if row[6] == "push" and row[4].startswith(QUEUE) and heads.get(row[4]) == row[5]]
     nightly = [row for row in rows if row[6] == "schedule" and row[4] == "refs/heads/main"]
     newest = max((row[3] for row in nightly), default=None)
     audit = [row for row in nightly if row[3] == newest] if slot > QUEUE_ONLY_SLOTS else []
     for pool in (candidate, audit):
-        free = [row for row in pool if row[0] not in reserved]
+        free = [row for row in pool if row[0] not in reserved
+                and (compiling < MAX_COMPILING or row[1] not in FIRST)]
         if free:
             first = min(free, key=lambda row: (FIRST.index(row[1]) if row[1] in FIRST else len(FIRST), row[2]))
             return UUID(first[0])

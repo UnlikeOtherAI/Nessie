@@ -59,15 +59,22 @@ if ! "${inner[@]}" info >/dev/null 2>&1 && ! start_engine; then
   start_engine
 fi
 
-# The previous job's containers, volumes and networks never reach this one.
-leftover=$("${inner[@]}" ps -aq)
-if [[ -n $leftover ]]; then
-  # shellcheck disable=SC2086
-  "${inner[@]}" rm -fv $leftover >/dev/null
-fi
-"${inner[@]}" volume prune -af >/dev/null
-"${inner[@]}" network prune -f >/dev/null
-"${inner[@]}" image prune -f >/dev/null
+# A job's containers, volumes, networks and build cache go when it ends, and
+# again before the next job in case the slot stopped part-way. The images a
+# job pulls stay for the next one: the job image, its database and BuildKit.
+clean_engine() {
+  local leftover
+  leftover=$("${inner[@]}" ps -aq)
+  if [[ -n $leftover ]]; then
+    # shellcheck disable=SC2086
+    "${inner[@]}" rm -fv $leftover >/dev/null
+  fi
+  "${inner[@]}" volume prune -af >/dev/null
+  "${inner[@]}" network prune -f >/dev/null
+  "${inner[@]}" image prune -f >/dev/null
+  "${inner[@]}" builder prune -af >/dev/null
+}
+clean_engine
 stamp=$(stat -c '%s-%Y' job-image.tar)
 loaded=$(docker exec "$engine" cat /home/rootless/.local/share/docker/job-image-stamp 2>/dev/null || true)
 if [[ $loaded != "$stamp" ]] || ! "${inner[@]}" image inspect nessie-ci-job:24.04 >/dev/null 2>&1; then
@@ -75,6 +82,7 @@ if [[ $loaded != "$stamp" ]] || ! "${inner[@]}" image inspect nessie-ci-job:24.0
   docker exec "$engine" sh -c "printf '%s' '$stamp' > /home/rootless/.local/share/docker/job-image-stamp"
 fi
 
+status=0
 docker run --name "$runner" --user 0 --network "$network" \
   -e DOCKER_HOST=unix:///run/user/1000/docker.sock \
   -e GIT_CONFIG_GLOBAL=/settings/runner.gitconfig \
@@ -87,4 +95,7 @@ docker run --name "$runner" --user 0 --network "$network" \
   "$runner_image" forgejo-runner -c /settings/config.yml one-job \
   --url https://build1.unlikeotherai.com --uuid "$(cat "slots/$slot/uuid")" \
   --token-url file:/settings/runner-token \
-  --label ubuntu-latest:docker://nessie-ci-job:24.04 --handle "$handle"
+  --label ubuntu-latest:docker://nessie-ci-job:24.04 --handle "$handle" || status=$?
+docker rm -fv "$runner" >/dev/null 2>&1 || true
+clean_engine || true
+exit "$status"

@@ -55,6 +55,11 @@ class Decisions(unittest.TestCase):
         self.assertEqual(judge(batch, "main0", ready, None, 10), "wait")
         self.assertEqual(judge(batch, "main0", ready, None, 400), "stale")
 
+    def test_a_full_run_finishes_before_its_failure_is_reported(self):
+        full, ready = candidate(1, branch="queue/full"), [pull(1)]
+        verdict = lambda unfinished: judge(full, "main0", ready, {"status": 2, "unfinished": unfinished}, 10)
+        self.assertEqual([verdict(3), verdict(0)], ["wait", "failed"])
+
     def test_a_candidate_is_dropped_when_what_it_verified_changed(self):
         batch, running = candidate(1, 2), {"status": 6}
         ready = [pull(1), pull(2)]
