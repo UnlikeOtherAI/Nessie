@@ -71,4 +71,25 @@ if case .mailCompose(let target)? = ChatPath.inboxRoute("/channels/inbox/mail/co
 precondition(!ChatPath.canOpenFromChannels("/channels/inbox/unread?channelId=" + inboxChannelID))
 precondition(!ChatPath.canOpenFromChannels("/channels/inbox/mail/gmail/" + inboxAccountID + "/compose?agentCard=" + inboxCardMessageID))
 
+let canonicalAccount = "/channels/inbox/mail/mailbox/" + inboxAccountID
+let canonicalFolder = canonicalAccount + "?folder=Studio%20reviews"
+let connectedAccount = ChatPath.MailAccountRouteRef(source: "mailbox", accountID: inboxAccountID)
+precondition(ChatPath.connectedMailRoute(canonicalFolder) == .mailInbox(
+  account: connectedAccount, folder: "Studio reviews", filter: nil
+))
+let providerThread: ChatPath.InboxRoute = .mailThread(account: connectedAccount, threadID: "studio/proof%20", folder: "Studio reviews")
+let encodedThread = ChatPath.canonicalPath(for: providerThread)
+precondition(encodedThread == canonicalAccount + "/threads/studio%2Fproof%2520?folder=Studio%20reviews")
+precondition(ChatPath.connectedMailRoute(encodedThread) == providerThread)
+if case .mailCompose(let target)? = ChatPath.connectedMailRoute(canonicalAccount + "/compose?reply=receipt&threadId=proof") {
+  precondition(target.account == connectedAccount && target.replyMessageID == "receipt" && target.threadID == "proof")
+} else {
+  preconditionFailure("canonical compose should retain the account and reply context")
+}
+for path in ["/channels/inbox", "/channels/inbox/threads", "/channels/inbox/mail/gmail/gmail-1",
+             canonicalAccount + "/legacy-thread", canonicalAccount + "/compose?agentCard=card",
+             canonicalAccount + "?unsupported=1", canonicalAccount + "#reader"] {
+  precondition(ChatPath.connectedMailRoute(path) == nil, path)
+}
+
 print("Channels preserves message jumps, research, alerts, info and tool addresses natively")

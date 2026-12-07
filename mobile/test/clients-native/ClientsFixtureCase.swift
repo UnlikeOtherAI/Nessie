@@ -69,6 +69,10 @@ class ClientsFixtureCase: XCTestCase {
         }
     }
 
+    func assertMailGrant(_ path: String) throws {
+        XCTAssertTrue(try fixture().grants.contains(path), path)
+    }
+
     func capture(_ name: String) {
         let image = XCTAttachment(screenshot: app.screenshot())
         image.name = name
@@ -81,5 +85,15 @@ class ClientsFixtureCase: XCTestCase {
         // Keep the rendered rows visible across several SwiftUI layout cycles.
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 1))
         XCTAssertEqual(try fixture().dashboardQueueReads, count)
+    }
+}
+
+
+extension XCUIElement {
+    func waitAndTap() {
+        let tappable = NSPredicate { [self] _, _ in exists && isHittable && isEnabled }
+        let ready = XCTNSPredicateExpectation(predicate: tappable, object: self)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 15), .completed)
+        tap()
     }
 }

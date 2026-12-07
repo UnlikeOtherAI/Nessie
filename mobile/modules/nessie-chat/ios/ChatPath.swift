@@ -43,6 +43,9 @@ enum ChatPath {
   ]
   static let validAlertsQueryKeys: Set<String> = ["unread", "cursor", "page", "direction", "limit"]
   private static let mailSources: Set<String> = ["gmail", "microsoft", "mailbox"]
+  private static let connectedMailQueryKeys: Set<String> = [
+    "filter", "folder", "mode", "reply", "replyAll", "forward", "threadId", "draftId", "new", "compose",
+  ]
 
   static func pathname(_ path: String) -> String {
     String(path.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false).first ?? "")
@@ -101,7 +104,9 @@ enum ChatPath {
   static func inboxRoute(_ path: String) -> InboxRoute? {
     guard path.hasPrefix("/"), !path.hasPrefix("//"), let url = URLComponents(string: path),
       url.fragment == nil else { return nil }
-    let segments = url.path.split(separator: "/", omittingEmptySubsequences: true).map(String.init)
+    let encodedSegments = url.percentEncodedPath.split(separator: "/")
+    let segments = encodedSegments.compactMap { $0.removingPercentEncoding }
+    guard encodedSegments.count == segments.count else { return nil }
     guard !segments.isEmpty else { return nil }
     if nonEmptyQuery(url, "agentCard") != nil { return nil }
 
@@ -192,40 +197,57 @@ enum ChatPath {
     return nil
   }
 
+  /// Canonical mail destinations supported on regular iOS builds.
+  static func connectedMailRoute(_ path: String) -> InboxRoute? {
+    guard path.hasPrefix("/"), let url = URLComponents(string: path), url.fragment == nil,
+      !url.percentEncodedPath.contains("//"),
+      hasOnlyQuery(url, allowed: { name, _ in connectedMailQueryKeys.contains(name) }) else { return nil }
+    let segments = url.percentEncodedPath.split(separator: "/")
+    if segments == ["channels", "inbox", "all"] || segments == ["channels", "inbox", "mail", "compose"] {
+      return inboxRoute(path)
+    }
+    guard segments.count >= 5, segments.starts(with: ["channels", "inbox", "mail"]),
+      mailSources.contains(String(segments[3])), isUUID(String(segments[4])) else { return nil }
+    // The web registry declares the explicit /threads/:threadId form.
+    guard segments.count == 5 || (segments.count == 6 && segments[5] == "compose")
+      || (segments.count == 7 && segments[5] == "threads") else { return nil }
+    return inboxRoute(path)
+  }
+
+  static func encodedRouteSegment(_ value: String) -> String {
+    value.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(CharacterSet(charactersIn: "/%"))) ?? value
+  }
+
   static func canonicalPath(for route: InboxRoute) -> String {
     var components = URLComponents()
     var queryItems: [URLQueryItem] = []
 
-    func encoded(_ value: String) -> String {
-      value.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(CharacterSet(charactersIn: "/"))) ?? value
-    }
-
     switch route {
     case .threads:
-      components.path = "/channels/inbox/threads"
+      components.percentEncodedPath = "/channels/inbox/threads"
     case .unread(let scope):
       switch scope {
-      case .all: components.path = "/channels/inbox/unread"
-      case .project(let projectID): components.path = "/channels/inbox/projects/" + encoded(projectID)
-      case .direct: components.path = "/channels/inbox/direct"
-      case .shared: components.path = "/channels/inbox/shared"
+      case .all: components.percentEncodedPath = "/channels/inbox/unread"
+      case .project(let projectID): components.percentEncodedPath = "/channels/inbox/projects/" + encodedRouteSegment(projectID)
+      case .direct: components.percentEncodedPath = "/channels/inbox/direct"
+      case .shared: components.percentEncodedPath = "/channels/inbox/shared"
       }
     case .mailInbox(let account, let folder, let filter):
       if let account {
-        components.path = "/channels/inbox/mail/\(encoded(account.source))/\(encoded(account.accountID))"
+        components.percentEncodedPath = "/channels/inbox/mail/\(encodedRouteSegment(account.source))/\(encodedRouteSegment(account.accountID))"
       } else {
-        components.path = "/channels/inbox/all"
+        components.percentEncodedPath = "/channels/inbox/all"
       }
       if let folder, !folder.isEmpty { queryItems.append(URLQueryItem(name: "folder", value: folder)) }
       if let filter, !filter.isEmpty { queryItems.append(URLQueryItem(name: "filter", value: filter)) }
     case .mailThread(let account, let threadID, let folder):
-      components.path = "/channels/inbox/mail/\(encoded(account.source))/\(encoded(account.accountID))/threads/\(encoded(threadID))"
+      components.percentEncodedPath = "/channels/inbox/mail/\(encodedRouteSegment(account.source))/\(encodedRouteSegment(account.accountID))/threads/\(encodedRouteSegment(threadID))"
       if let folder, !folder.isEmpty { queryItems.append(URLQueryItem(name: "folder", value: folder)) }
     case .mailCompose(let target):
       if let account = target.account {
-        components.path = "/channels/inbox/mail/\(encoded(account.source))/\(encoded(account.accountID))/compose"
+        components.percentEncodedPath = "/channels/inbox/mail/\(encodedRouteSegment(account.source))/\(encodedRouteSegment(account.accountID))/compose"
       } else {
-        components.path = "/channels/inbox/mail/compose"
+        components.percentEncodedPath = "/channels/inbox/mail/compose"
       }
       if let folder = target.folder, !folder.isEmpty { queryItems.append(URLQueryItem(name: "folder", value: folder)) }
       if let threadID = target.threadID, !threadID.isEmpty { queryItems.append(URLQueryItem(name: "threadId", value: threadID)) }
@@ -237,8 +259,12 @@ enum ChatPath {
       if let body = target.body, !body.isEmpty { queryItems.append(URLQueryItem(name: "body", value: body)) }
     }
 
-    if !queryItems.isEmpty { components.queryItems = queryItems }
-    return components.string ?? components.path
+    if !queryItems.isEmpty {
+      components.queryItems = queryItems
+      // Web form-style query parsing treats a literal plus as a space.
+      components.percentEncodedQuery = components.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+    }
+    return components.string ?? components.percentEncodedPath
   }
 
   /// Keep a route in the native stack whenever ChatPage or native inbox views handle its complete address.

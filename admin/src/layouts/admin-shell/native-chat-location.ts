@@ -1,27 +1,24 @@
-import { nativeClientsSectionOf } from './native-clients-routes'
+import { NATIVE_CONNECTED_MAIL_RE, nativeClientsSectionOf } from './native-clients-routes'
 
 const UUID = '[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}'
 export const NATIVE_UUID_RE = new RegExp(`^${UUID}$`, 'i')
 export const NATIVE_ROOM_RE = new RegExp(`^/channels/${UUID}(?:/threads/${UUID}(?:/replies/${UUID})?)?/?$`, 'i')
 export const NATIVE_INFO_RE = new RegExp(`^/channels/${UUID}(?:/threads/${UUID})?/info(?:/members(?:/add)?)?/?$`, 'i')
-export const NATIVE_INBOX_RE = new RegExp(
-  '^/channels/inbox(?:/(?:all|direct|shared|threads|unread|compose'
-    + '|projects/[^/]+'
-    + '|mail/compose'
-    + '|mail/(?:gmail|microsoft|mailbox)/[^/]+(?:/(?:compose|threads/[^/]+|[^/]+))?))?/?$',
-  'i',
-)
+const NATIVE_CHANNELS_INBOX_RE = /^\/channels\/inbox(?:\/(?:direct|shared|threads|unread|compose|projects\/[^/]+))?\/?$/i
+export const isNativeInboxPath = (path: string): boolean =>
+  NATIVE_CHANNELS_INBOX_RE.test(path) || NATIVE_CONNECTED_MAIL_RE.test(path)
 
 const MAIL_NATIVE_QUERY = /^(?:filter|folder|mode|reply|replyAll|forward|threadId|draftId|new|compose)$/
 
 function hasAllowedNativeQuery(path: string, search: string): boolean {
   if (!search) return true
   // A native Clients screen reads its own query and ignores what it does not know.
-  if (nativeClientsSectionOf(path)) return true
+  const clients = nativeClientsSectionOf(path)
+  if (clients && clients !== 'connectedMail') return true
   const alerts = path === '/alerts'
   const info = !alerts && NATIVE_INFO_RE.test(path)
   const room = !alerts && !info && NATIVE_ROOM_RE.test(path)
-  const inbox = !alerts && !info && !room && NATIVE_INBOX_RE.test(path)
+  const inbox = !alerts && !info && !room && isNativeInboxPath(path)
   const tabs = /^(?:conversations|messages|files|to-dos|triggers|automations|agents)$/
   for (const [k, v] of new URLSearchParams(search)) {
     if (k === 'agentCard') return false

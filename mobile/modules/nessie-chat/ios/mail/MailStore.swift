@@ -274,7 +274,7 @@ final class MailInboxStore: ObservableObject {
   }
 
   private func encodedSegment(_ value: String) -> String {
-    value.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(CharacterSet(charactersIn: "/"))) ?? value
+    ChatPath.encodedRouteSegment(value)
   }
 }
 
@@ -309,11 +309,11 @@ final class MailThreadStore: ObservableObject {
 
   private var threadPath: String {
     var components = URLComponents()
-    components.path = "\(baseAccountPath)/threads/\(encoded(threadID))"
+    components.percentEncodedPath = "\(baseAccountPath)/threads/\(encoded(threadID))"
     if let folder, !folder.isEmpty {
       components.queryItems = [URLQueryItem(name: "folder", value: folder)]
     }
-    return components.string ?? components.path
+    return components.string ?? components.percentEncodedPath
   }
 
   func load(force: Bool = false) async {
@@ -420,6 +420,6 @@ final class MailThreadStore: ObservableObject {
   }
 
   private func encoded(_ value: String) -> String {
-    value.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(CharacterSet(charactersIn: "/"))) ?? value
+    ChatPath.encodedRouteSegment(value)
   }
 }
