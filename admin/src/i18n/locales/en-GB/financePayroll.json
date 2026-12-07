@@ -117,5 +117,39 @@
   "differenceRule": "Pay received changed by more than {{percent}}%, or a pay item was added or removed, since the previous finished run.",
   "previousPay": "Previous pay received",
   "difference": "Difference",
-  "noDifferences": "No changes to show for comparable payments."
+  "noDifferences": "No changes to show for comparable payments.",
+  "details": {
+    "title": "My details",
+    "request": "Tell payroll something changed",
+    "whatChanged": "What changed?",
+    "requestHelp": "Only your payroll team can read this request. For bank or address changes, contact payroll through your usual secure channel.",
+    "send": "Send to payroll",
+    "requests": "Change requests",
+    "sentOn": "Sent on",
+    "status": "Status",
+    "review": "Review",
+    "reviewHelp": "Review the employee’s details, make any needed changes, then record the outcome here.",
+    "reviewTerms": "Review contract",
+    "reviewTax": "Review tax and insurance",
+    "resolve": "Mark done",
+    "decline": "Decline",
+    "reason": "Reason",
+    "category": {
+      "name": "Name on payslips",
+      "tax": "Tax or insurance",
+      "other": "Something else"
+    },
+    "decision": {
+      "pending": "Waiting for payroll",
+      "resolved": "Resolved",
+      "declined": "Declined",
+      "withdrawn": "Withdrawn"
+    },
+    "withdraw": "Withdraw",
+    "correction": "What should it be?",
+    "effectiveOptional": "From date (optional)",
+    "tax": "Tax and insurance",
+    "yes": "Yes",
+    "no": "No"
+  }
 }

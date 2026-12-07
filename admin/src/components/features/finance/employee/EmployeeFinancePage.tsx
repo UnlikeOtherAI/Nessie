@@ -23,10 +23,11 @@ import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { TabBar } from '../../../primitives/TabBar'
 import { EmployeeReceiptForm } from './EmployeeReceiptForm'
 import { PayrollTimePage, useTime } from '../payroll-time/PayrollTimePage'
+import { OwnPayrollDetails, useOwnPayrollDetails } from './OwnPayrollDetails'
 import { OwnPayslips } from './OwnPayslips'
 import { mePath, ownApi, reviewApi, reviewPath, useEmployeeReceipts, useOwnPayslips } from './useEmployeeFinance'
 
-const tabs = ['receipts', 'payslips', 'time'] as const
+const tabs = ['receipts', 'payslips', 'details', 'time'] as const
 const detailPath = (id: string, staff: boolean) => staff ? reviewPath + '&submission=' + id : mePath + '/receipts/' + id
 
 const receiptTones = { sent: 'info', accepted: 'success', returned: 'warning' } satisfies Record<EmployeeReceiptRow['state'], PillTone>
@@ -100,9 +101,13 @@ export function EmployeeFinancePage({ staff = false }: { staff?: boolean }) {
   const reference = (staff ? params.get('submission') : route.submissionId) ?? undefined
   const query = useEmployeeReceipts(staff, reference ? 1 : page, reference)
   const payroll = useOwnPayslips(!staff && !creating && !reference)
+  const details = useOwnPayrollDetails(!staff && !creating && !reference)
+  const { t: payrollCopy } = useTranslation('financePayroll')
   const [tab, setTab] = useTabParam('tab', tabs, 'receipts')
   const { query: time } = useTime(true, new URLSearchParams(), !staff && !creating && !reference)
   const timeAvailable = !!(time.canUse() && time.data?.periods.length)
+  const showingDetails = !creating && !reference && !staff && tab === 'details' &&
+    (details.isLoading || details.isError || details.data?.available)
   const showingTime = !creating && !reference && !staff && tab === 'time'
   const showingPay = !creating && !reference && !staff && tab === 'payslips' && (payroll.data?.available || payroll.isError)
   const detail = reference ? query.data?.rows.find(row => row.id === reference) : undefined
@@ -110,15 +115,16 @@ export function EmployeeFinancePage({ staff = false }: { staff?: boolean }) {
   const title = creating ? t('cash.action.receipt') : reference ? t('cash.receipt') : t(staff ? 'employee.queue' : 'employee.title')
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
     <ScreenHeader title={title} onBack={() => { void open(creating || reference ? base : staff ? '/finance/live/cash/receipts' : '/finance') }}
-      actions={!staff && !reference && !creating && !showingPay && !showingTime && query.data ? [{ id: 'add', label: t('cash.action.receipt'),
+      actions={!staff && !reference && !creating && !showingPay && !showingTime && !showingDetails && query.data ? [{ id: 'add', label: t('cash.action.receipt'),
         priority: 100, primary: true, onSelect: () => { if (query.canUse()) void open(mePath + '/receipts/new?draft=' + crypto.randomUUID()) } }] : []} />
     <PageBody><div className="grid gap-4">
-      {!staff && !reference && !creating && (timeAvailable || showingTime || payroll.data?.available || tab === 'payslips' && payroll.isError) &&
+      {!staff && !reference && !creating && (details.data?.available || showingDetails || timeAvailable || showingTime || payroll.data?.available || tab === 'payslips' && payroll.isError) &&
         <TabBar ariaLabel={t('employee.title')} value={tab} onChange={setTab}
           items={[...(payroll.data?.available || showingPay ? [{ value: 'payslips' as const, label: t('employee.payslips') }] : []),
             { value: 'receipts', label: t('menu.receipts') },
+            ...(details.data?.available || showingDetails ? [{ value: 'details' as const, label: payrollCopy('details.title') }] : []),
             ...(timeAvailable || showingTime ? [{ value: 'time' as const, label: timeCopy('title') }] : [])]} />}
-      {showingTime ? <PayrollTimePage own /> : showingPay ? <OwnPayslips query={payroll} /> : query.isError ? <div role="alert">
+      {showingDetails ? <OwnPayrollDetails query={details} /> : showingTime ? <PayrollTimePage own /> : showingPay ? <OwnPayslips query={payroll} /> : query.isError ? <div role="alert">
         <p>{t(cashErrorKey(query.error) === 'denied' ? 'cash.denied' : 'employee.unavailable')}</p>
         <button className="admin-button admin-button-secondary" onClick={query.refetch}>{t('cash.retry')}</button></div>
         : !query.data ? <p role="status">{t('cash.loading')}</p>
@@ -139,7 +145,7 @@ export function EmployeeFinancePage({ staff = false }: { staff?: boolean }) {
             ]} />
         </>}
     </div></PageBody>
-    {!creating && !reference && !showingPay && !showingTime && query.data &&
+    {!creating && !reference && !showingPay && !showingTime && !showingDetails && query.data &&
       (page > 1 || query.data.more) && <PageFooter>
       <PaginationFooter label="" positionLabel={t('live.pageLabel', { page })} page={page - 1} pageCount={page + Number(query.data.more)}
         canPrevious={page > 1} canNext={query.data.more} pageSize={25} showPageSize={false}

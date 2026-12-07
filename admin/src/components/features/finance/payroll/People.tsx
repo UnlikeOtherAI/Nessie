@@ -12,6 +12,7 @@ import { useFullTeamRoster } from '../../../../facades/users/team-members'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import type { Recipient } from '../../../../lib/channel-compose-recipients'
 import { RecipientBar } from '../../../shared/RecipientBar'
+import { StaffPayrollDetails } from './StaffPayrollDetails'
 import { CountryFacts } from './CountryFacts'
 import { CommandForm, control, CurrencyField, EmployerDoorway, EmployerField,
   type Employee, Field, Money, PayrollPage, type PayrollSession,
@@ -49,6 +50,7 @@ export function PayrollPeople({ session, person, adding = false }: { session: Pa
   if (!person) return <PayrollPage title={t('people')} back="/finance" actions={canAdd ? [{
     id: 'add', priority: 1, primary: true, label: t('addPerson'), onSelect: () => { void open(list + '/new') },
   }, { id: 'import', label: t('importPeople'), priority: 2, onSelect: () => { void open(list + '/import') } }] : []}>
+    <StaffPayrollDetails session={session} />
     <Field label={t('searchNumber')}><input className={control} value={search}
       onChange={e => setSearch(e.target.value)} type="search" /></Field>
     <DataTable label={t('people')} expandable={false} rows={people}
@@ -64,6 +66,7 @@ export function PayrollPeople({ session, person, adding = false }: { session: Pa
   return <PayrollPage title={t('personNumber', { number: person.employeeNumber })} back={list} actions={edit && tab === 'contract' && !editing ? [{
     id: 'terms', label: t('changeTerms'), priority: 1, onSelect: () => setEditing(true),
   }] : []}>
+    <StaffPayrollDetails key={person.id} session={session} person={person} />
     <TabBar ariaLabel={t('people')} items={tabs.map(value => ({ value, label: t(value) }))} value={tab} onChange={select} />
     {tab === 'tax' ? <CountryFacts person={person} session={session} /> : <>
       {editing && edit ? <TermsForm person={person} session={session} close={() => setEditing(false)} /> : null}

@@ -104,3 +104,98 @@ test('payslip presence changes with team, organization, subject, user, identity 
     { ...base, actor: { ...actor, actionContext: { ...context, uoaIdentity: { tokenVersion: 2 } } } }])
     assert.notEqual(digest(base), digest(other))
 })
+
+test('payroll details and correction history require current employee proof or staff grants', {
+  skip: !booksDbAvailable,
+}, async t => {
+  const db = new PrismaClient()
+  t.after(() => db.$disconnect())
+  const org = await db.organization.create({ data: { externalOrgId: randomUUID() } })
+  const project = await db.project.create({ data: { organizationId: org.id, name: 'Payroll details fixture' } })
+  const team = await db.team.create({ data: { projectId: project.id, externalOrgId: org.externalOrgId, externalTeamId: randomUUID() } })
+  const scope = { organizationId: org.id, teamId: team.id }
+  const book = await db.payrollBook.create({ data: scope })
+  const member = async () => {
+    const user = await db.user.create({ data: { uoaSub: randomUUID() } })
+    const identity = { organizationId: org.externalOrgId!, teamId: team.externalTeamId!, subject: user.uoaSub!, tokenVersion: 1 }
+    const source = AuthorizedActionContextSchema.parse({
+      actor: { actorType: 'user', actorId: user.id, roles: ['member'] }, tenant: scope,
+      actionContext: { sessionId: randomUUID(), requestId: randomUUID(), uoaIdentity: identity },
+    })
+    const authority = await createFinanceHumanAuthority(db, source, [team.externalTeamId!])
+    t.after(authority.close)
+    return { authority, subject: identity.subject, context: await authority.admit() }
+  }
+  const [person, stranger, manager] = await Promise.all([member(), member(), member()])
+  const employment = async (subject: string, employeeNumber: string) => db.payrollEmployee.create({
+    data: { bookId: book.id, employeeNumber, uoaSubject: subject },
+  })
+  const [worker, other] = await Promise.all([employment(person.subject, '101'), employment(stranger.subject, '102')])
+  await db.payrollTerm.create({ data: { bookId: book.id, employeeId: worker.id, effectiveOn: new Date('2020-01-01'),
+    jobTitle: 'Current title', country: 'GB', currency: 'GBP', frequency: 'monthly', basePay: 3000 } })
+  await db.payrollTerm.create({ data: { bookId: book.id, employeeId: worker.id, effectiveOn: new Date('2999-01-01'),
+    jobTitle: 'Future title', country: 'GB', currency: 'GBP', frequency: 'monthly', basePay: 4000 } })
+  for (const action of ['edit', 'view'] as const) await createPolicyRule(db, {
+    organizationId: org.id, resourceType: 'finance_payroll_people', scope: 'team', scopeId: team.id, action,
+    effect: 'allow', createdBy: manager.context.actor.actorId,
+    bindings: [{ actorType: 'user', actorId: manager.context.actor.actorId }],
+  })
+  let actor = person.context
+  const app = Fastify()
+  t.after(() => app.close())
+  app.addHook('onRequest', async req => { req.authenticatedWith = 'session' })
+  registerOwnPayrollRoutes(app, { prisma: db, requireActorContext: () => actor, requireUserActor: () => true,
+    config: { mode: 'local' }, allowedCorsOrigins: new Set(['https://finance.test']), parseHeaderValue: (value: unknown) => value,
+    isJsonContentType: () => true } as unknown as RouteDeps)
+  const own = '/api/finance/me/details', inbox = '/api/finance/payroll/detail-requests'
+  const post = (url: string, payload: object) => app.inject({ method: 'POST', url, payload, headers: { origin: 'https://finance.test' } })
+  const request = { key: randomUUID(), employeeId: worker.id, category: 'name', correction: 'Correct the spelling used on my payslip', effectiveOn: '2026-12-01' }
+  const masked = await app.inject(own)
+  assert.equal(masked.headers['cache-control'], 'private, no-store')
+  assert.equal(masked.json().data.available, true)
+  assert.deepEqual(masked.json().data.employments, [])
+  assert.equal((await post(own + '/requests', request)).statusCode, 403)
+
+  const sessionId = person.context.actionContext.sessionId!
+  await db.financePayslipVerification.create({ data: { sessionId,
+    scopeHash: payslipDigest({ actor: person.context, scope, uoaSubject: person.subject } as EmployeeAccess),
+    expiresAt: new Date(Date.now() + 60_000) } })
+  const revealed = (await app.inject(own)).json().data.employments
+  assert.equal(revealed.length, 1)
+  assert.equal(revealed[0].term.jobTitle, 'Current title')
+  assert.equal((await post(own + '/requests', { ...request, employeeId: other.id })).statusCode, 404)
+  assert.equal((await post(own + '/requests', { ...request, value: 'private data' })).statusCode, 400)
+  const attempts = await Promise.all([post(own + '/requests', request), post(own + '/requests', request)])
+  for (const result of attempts) assert.equal(result.json().data.id, request.key)
+  assert.equal((await post(own + '/requests', { ...request, key: randomUUID() })).statusCode, 409)
+  assert.equal((await app.inject(inbox)).statusCode, 403)
+  actor = stranger.context
+  assert.deepEqual((await app.inject(own)).json().data.employments, [])
+
+  actor = manager.context
+  const queue = await app.inject(inbox)
+  assert.equal(queue.statusCode, 200, queue.body)
+  assert.equal(queue.json().data.requests[0].id, request.key)
+  assert.equal((await post(inbox + '/' + other.id + '/' + request.key, { decision: 'resolved' })).statusCode, 404)
+  const resolveUrl = inbox + '/' + worker.id + '/' + request.key
+  const declined = await post(resolveUrl, { decision: 'declined', reason: 'The spelling already matches the verified record.' })
+  assert.equal(declined.statusCode, 200, declined.body)
+  assert.deepEqual((await post(resolveUrl, { decision: 'declined', reason: 'The spelling already matches the verified record.' })).json().data, declined.json().data)
+  assert.equal((await post(resolveUrl, { decision: 'resolved' })).statusCode, 409)
+  assert.equal((await app.inject(inbox)).json().data.requests.length, 0)
+  assert.equal(await db.payrollTerm.count({ where: { employeeId: worker.id } }), 2)
+
+  actor = person.context
+  assert.equal((await app.inject(own)).json().data.employments[0].requests[0].decision, 'declined')
+  assert.equal((await post(own + '/requests', request)).json().data.id, request.key)
+  const nextRequest = { ...request, key: randomUUID(), category: 'tax' }
+  assert.equal((await post(own + '/requests', nextRequest)).statusCode, 200)
+  const withdrawUrl = own + '/requests/' + worker.id + '/' + nextRequest.key + '/withdraw'
+  assert.equal((await post(withdrawUrl, {})).statusCode, 200)
+  assert.equal((await post(withdrawUrl, {})).statusCode, 200)
+  assert.equal((await app.inject(own)).json().data.employments[0].requests[0].decision, 'withdrawn')
+  await db.financePayslipVerification.update({ where: { sessionId }, data: { expiresAt: new Date(0) } })
+  assert.deepEqual((await app.inject(own)).json().data.employments, [])
+  person.authority.state.teamIds = []
+  assert.equal((await app.inject(own)).statusCode, 403)
+})

@@ -117,5 +117,39 @@
   "differenceRule": "Desde la última nómina finalizada, el importe percibido ha cambiado más de un {{percent}} % o se ha añadido o eliminado un concepto.",
   "previousPay": "Importe percibido anterior",
   "difference": "Diferencia",
-  "noDifferences": "No hay cambios que mostrar en los pagos comparables."
+  "noDifferences": "No hay cambios que mostrar en los pagos comparables.",
+  "details": {
+    "title": "Mis datos",
+    "request": "Informar de un cambio a nóminas",
+    "whatChanged": "¿Qué ha cambiado?",
+    "requestHelp": "Solo tu equipo de nóminas puede leer esta solicitud. Para cambiar tu cuenta bancaria o dirección, usa el canal seguro habitual.",
+    "send": "Enviar a nóminas",
+    "requests": "Solicitudes de cambio",
+    "sentOn": "Fecha de envío",
+    "status": "Estado",
+    "review": "Revisar",
+    "reviewHelp": "Revisa los datos de la persona, haz los cambios necesarios y registra aquí el resultado.",
+    "reviewTerms": "Revisar contrato",
+    "reviewTax": "Revisar impuestos y seguros",
+    "resolve": "Marcar como completada",
+    "decline": "Rechazar",
+    "reason": "Motivo",
+    "category": {
+      "name": "Nombre en las nóminas",
+      "tax": "Impuestos o seguros",
+      "other": "Otro cambio"
+    },
+    "decision": {
+      "pending": "Pendiente de nóminas",
+      "resolved": "Resuelta",
+      "declined": "Rechazada",
+      "withdrawn": "Retirada"
+    },
+    "withdraw": "Retirar",
+    "correction": "¿Cuál es el dato correcto?",
+    "effectiveOptional": "Vigente desde (opcional)",
+    "tax": "Impuestos y seguros",
+    "yes": "Sí",
+    "no": "No"
+  }
 }

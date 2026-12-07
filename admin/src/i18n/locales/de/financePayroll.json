@@ -117,5 +117,39 @@
   "differenceRule": "Seit der letzten abgeschlossenen Abrechnung hat sich die Auszahlung um mehr als {{percent}} % geändert oder ein Lohnbestandteil ist hinzugekommen oder entfallen.",
   "previousPay": "Vorherige Auszahlung",
   "difference": "Differenz",
-  "noDifferences": "Bei den vergleichbaren Zahlungen sind keine Änderungen anzuzeigen."
+  "noDifferences": "Bei den vergleichbaren Zahlungen sind keine Änderungen anzuzeigen.",
+  "details": {
+    "title": "Meine Angaben",
+    "request": "Änderung an die Lohnbuchhaltung melden",
+    "whatChanged": "Was hat sich geändert?",
+    "requestHelp": "Nur Ihre Lohnbuchhaltung kann diese Anfrage lesen. Nutzen Sie für Konto- oder Adressänderungen den üblichen sicheren Kanal.",
+    "send": "An die Lohnbuchhaltung senden",
+    "requests": "Änderungsanfragen",
+    "sentOn": "Gesendet am",
+    "status": "Status",
+    "review": "Prüfen",
+    "reviewHelp": "Prüfen Sie die Angaben, nehmen Sie nötige Änderungen vor und halten Sie hier das Ergebnis fest.",
+    "reviewTerms": "Vertrag prüfen",
+    "reviewTax": "Steuern und Versicherung prüfen",
+    "resolve": "Als erledigt markieren",
+    "decline": "Ablehnen",
+    "reason": "Begründung",
+    "category": {
+      "name": "Name auf Lohnabrechnungen",
+      "tax": "Steuern oder Versicherung",
+      "other": "Etwas anderes"
+    },
+    "decision": {
+      "pending": "Wartet auf die Lohnbuchhaltung",
+      "resolved": "Erledigt",
+      "declined": "Abgelehnt",
+      "withdrawn": "Zurückgezogen"
+    },
+    "withdraw": "Zurückziehen",
+    "correction": "Wie lautet die richtige Angabe?",
+    "effectiveOptional": "Gültig ab (optional)",
+    "tax": "Steuern und Versicherung",
+    "yes": "Ja",
+    "no": "Nein"
+  }
 }
