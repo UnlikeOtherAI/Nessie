@@ -45,6 +45,13 @@ export const DocumentPackageSchema = z.object({
 })
 export type DocumentPackage = z.infer<typeof DocumentPackageSchema>
 
+export const WireframeRouteIndexSchema = z.object({
+  spaceId: z.string(),
+  parentPageId: z.string().nullable(),
+  routes: z.array(z.object({ id: z.string(), file: PackagePathSchema.nullable() })),
+})
+export type WireframeRouteIndex = z.infer<typeof WireframeRouteIndexSchema>
+
 export const PackageDeltaOperationSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('create_file'), path: PackagePathSchema,
     content: z.string().max(DOCUMENT_PACKAGE_LIMITS.fileChars) }).strict(),

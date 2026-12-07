@@ -7,6 +7,53 @@ import { dbAvailable, seedSpreadsheetRoutes } from './spreadsheet-route-fixture.
 
 const dbTest = dbAvailable ? test : test.skip
 
+dbTest('route metadata follows exact package body access and omits package contents', async () => {
+  const fixture = await seedSpreadsheetRoutes('wireframe-route-index')
+  try {
+    const content = starterWireframe({ title: 'Website', home: 'Home', about: 'About', footer: 'Shared footer' })
+    const created = await fixture.request('owner', { method: 'POST',
+      url: `/api/knowledge-base/spaces/${fixture.readOnlySpaceId}/pages`,
+      payload: { kind: 'package', title: 'Website', body: JSON.stringify(content) },
+    })
+    assert.equal(created.statusCode, 201, created.body)
+    const page = created.json().data as KnowledgePageRecord
+    const detail = `/api/knowledge-base/pages/${page.id}`
+    const url = `${detail}/package/routes`
+    const response = await fixture.request('reader', { method: 'GET', url })
+    assert.equal(response.statusCode, 200, response.body)
+    assert.equal(response.headers['cache-control'], 'private, no-store')
+    assert.deepEqual(response.json().data, {
+      spaceId: fixture.readOnlySpaceId, parentPageId: null, routes: [
+        { id: 'home', file: 'content/pages/home.yaml' }, { id: 'about', file: 'content/pages/about.yaml' },
+      ],
+    })
+    const full = await fixture.request('reader', { method: 'GET', url: detail })
+    assert.equal(full.statusCode, 200, full.body)
+    assert.ok(response.rawPayload.length * 5 < full.rawPayload.length)
+    assert.equal((await fixture.request('outsider', { method: 'GET', url })).statusCode, 403)
+
+    // Pin an older publication, then add an owner-only draft to the same page.
+    // Packages currently have no published-body fallback for this reader.
+    await fixture.prisma.knowledgePage.update({ where: { id: page.id },
+      data: { status: 'published', publishedVersionId: page.latestVersion!.id } })
+    const draft = starterWireframe({ title: 'Private', home: 'Private home', about: 'Private detail', footer: 'Private' })
+    draft.files['content/sitemap.yaml'] = draft.files['content/sitemap.yaml']!.replace('"id": "about"', '"id": "private"')
+    await fixture.prisma.knowledgePageVersion.create({ data: {
+      pageId: page.id, versionNumber: page.latestVersion!.versionNumber + 1,
+      authorType: 'user', authorId: fixture.ids.owner, body: JSON.stringify(draft),
+      basisScopes: { create: { organizationId: fixture.organizationId, scopeType: 'user', scopeId: fixture.ids.owner } },
+    } })
+    for (const path of [detail, url]) {
+      const denied = await fixture.request('reader', { method: 'GET', url: path })
+      assert.equal(denied.statusCode, 403, denied.body)
+      assert.doesNotMatch(denied.body, /content\/pages|Private detail/)
+    }
+    const updated = await fixture.request('owner', { method: 'GET', url })
+    assert.equal(updated.statusCode, 200, updated.body)
+    assert.deepEqual(updated.json().data.routes.map((entry: { id: string }) => entry.id), ['home', 'private'])
+  } finally { await fixture.teardown() }
+})
+
 dbTest('package routes preserve read/write access, private conversations and portable ZIP content', async () => {
   const fixture = await seedSpreadsheetRoutes('wireframe-routes')
   try {
