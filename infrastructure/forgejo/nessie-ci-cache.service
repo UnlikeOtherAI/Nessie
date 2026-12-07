@@ -1,9 +1,13 @@
 [Unit]
-Description=Expire idle Nessie Forgejo Actions caches
+Description=Serve the Actions cache shared by every Nessie CI slot
 After=docker.service
+Requires=docker.service
 
 [Service]
-Type=oneshot
-ExecStart=/usr/bin/python3 /srv/forgejo/nessie-pr-runner/prune-ci-cache.py
-Nice=10
-IOSchedulingClass=idle
+ExecStart=/bin/bash /srv/forgejo/nessie-pr-runner/run-cache-server.sh
+ExecStop=/usr/bin/docker stop nessie-ci-cache
+Restart=always
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target
