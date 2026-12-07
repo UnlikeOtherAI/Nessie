@@ -53,6 +53,8 @@ git fetch origin refs/heads/main
 git push git@github.com:UnlikeOtherAI/Nessie.git FETCH_HEAD:refs/heads/main
 ```
 
+Forgejo selects **Delete branch after merge** by default. Maxis checks GitHub every five minutes for copies of branches removed after a Forgejo PR merges into `main`. Cleanup starts with merges after the setting was enabled on 7 December 2026. It waits for the merge commit to reach GitHub `main` and deletes with a lease on the PR head. Protected branches, default branches and branches used by open PRs are retained. A branch that advanced on GitHub is kept. The Maxis scheduled task is `Nessie merged branch mirror cleanup`. Its script is [prune-merged-mirror-branches.py](../../infrastructure/forgejo/prune-merged-mirror-branches.py). It uses the signed-in user's existing Forgejo, GitHub and Git SSH access.
+
 ## Handoff and ownership
 
 - **Hand off the PR at ready for review.** Open the Forgejo PR ready for review after self-review. Record scoped verification on the PR as results arrive, leave it linked, and stop any active PR watch before handoff. In T3 Code, stop the watch with `unwatch_pull_request`. The assigned integration owner handles hosted checks, review, and merge. Monitor after handoff only when the user explicitly asks for monitoring or assigns integration. A ready PR is available to any reviewer or integration owner, subject to the `orchestrator` ownership rule below. Required CI checks must pass and review findings must be resolved before merge.

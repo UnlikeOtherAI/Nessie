@@ -89,7 +89,7 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 
 ## Workflow
 
-**Forgejo on [build1](https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie) is the primary server for Nessie pull requests.** Open, review and merge every PR there with `fj`. GitHub is a Git mirror. Push branches to both hosts and mirror the merged Forgejo `main` commit to GitHub. Follow the [Forgejo workflow](docs/standards/forgejo.md).
+**Forgejo on [build1](https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie) is the primary server for Nessie pull requests.** Open, review and merge every PR there with `fj`. GitHub is a Git mirror. Push branches to both hosts and mirror the merged Forgejo `main` commit to GitHub. Follow the [Forgejo workflow](docs/standards/forgejo.md) for branch cleanup on both hosts.
 
 - Search the current worktree with `rg` or `rg --files`, then read the lines around a match.
 - Worktrees are mandatory. The main project checkout always stays on `main`; never edit it directly. Every task — and every parallel agent/CLI — works in its own git worktree under `.worktrees/` (gitignored), on a task-specific branch. Never reset, clean, or discard another worktree's or agent's work.
