@@ -18,7 +18,8 @@ const terms = z.object({
   effectiveOn: date, jobTitle: text(150), country: z.string().regex(/^[A-Z]{2}$/), currency: PayrollCurrencySchema,
   frequency: z.enum(['weekly', 'monthly']), basePay: FinanceNonnegativeAmountSchema,
 }).strict()
-const period = z.object({ startOn: date, endOn: date, payOn: date, taxPayOn: date.optional(), currency: PayrollCurrencySchema }).strict()
+const period = z.object({ startOn: date, endOn: date, payOn: date, taxPayOn: date.optional(),
+  currency: PayrollCurrencySchema }).strict()
 const version = z.number().int().min(1).max(2147483646)
 const target = { periodId: id, version }
 const line = z.object({ kind: z.enum(['earning', 'deduction', 'employerLiability']), label: text(160),

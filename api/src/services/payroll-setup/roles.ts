@@ -85,7 +85,8 @@ export async function payrollRoles(db: PrismaClient, actor: AuthorizedActionCont
     if (retainedLimit !== null) {
       const record = book ?? await tx.payrollBook.create({ data: scope })
       const where = { bookId: record.id, actorId: member.userId }
-      await tx.payrollApproverLimit.upsert({ where: { bookId_actorId: where }, create: { ...where, departmentIds: retainedLimit },
+      await tx.payrollApproverLimit.upsert({ where: { bookId_actorId: where },
+        create: { ...where, departmentIds: retainedLimit },
         update: { departmentIds: retainedLimit } })
     } else if (book) await tx.payrollApproverLimit.deleteMany({ where: { bookId: book.id, actorId: member.userId } })
     await writeAuditEntryInTransaction(tx, { ...scope, actorId: author, actorType: 'user', resourceType: 'policy',

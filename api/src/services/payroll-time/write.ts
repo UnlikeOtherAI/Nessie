@@ -35,7 +35,8 @@ export function writeTime(db: PrismaClient, viewer: TimeWriter, key: string, com
         },
         select: { id: true, employerId: true, terms: {
           orderBy: { effectiveOn: 'desc' },
-          select: { id: true, effectiveOn: true, departmentId: true, currency: true, timeRates: { select: { termId: true } } },
+          select: { id: true, effectiveOn: true, departmentId: true,
+            currency: true, timeRates: { select: { termId: true } } },
         } },
       })
       if (!employee) return missing()

@@ -52,7 +52,8 @@ export function registerPayrollImport(app:FastifyInstance,deps:RouteDeps) {
           const employerId = choices ? choices.employerId : inspectInput.parse(input).employerId
           const ctx = await importContext(tx,book?.id,target,employerId)
           if (choices) return planImport(table,choices,ctx).preview
-          const remembered = book && choicesSchema.shape.mapping.safeParse(await previousMapping(tx,book.id,target,digest(table.columns)))
+          const remembered = book && choicesSchema.shape.mapping.safeParse(await previousMapping(tx,
+            book.id,target,digest(table.columns)))
           return inspectSchema.parse({columns:table.columns,rows:table.rows, total:target === 'people' ? null : defaultTotal(table),
             currency:ctx.currency, people:ctx.people.map(p => ({id:p.id,number:p.number})),
             mapping:remembered?.success ? remembered.data : guessMapping(table.columns,target === 'people'),

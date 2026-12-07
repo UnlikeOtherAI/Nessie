@@ -22,7 +22,8 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient,
   }
   if (command.action === 'terms') {
     const { employeeId, currency, jobTitle, country, frequency } = command
-    const person = await tx.payrollEmployee.findFirst({ where: { bookId, id: employeeId }, include: { employer: true } })
+    const person = await tx.payrollEmployee.findFirst({ where: { bookId,
+      id: employeeId }, include: { employer: true } })
     if (!person || (person.employer && person.employer.country !== country)) return invalid()
     if (command.departmentId && (!person.employer || !await tx.payrollDepartment.findFirst({
       where: { id: command.departmentId, bookId, employerId: person.employer.id, archived: false } }))) return missing()
@@ -40,7 +41,8 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient,
     }) : null
     const departmentId = command.departmentId === undefined ? previous?.departmentId : command.departmentId
     const basePay = normalizePay(currency, command.basePay)
-    return (await tx.payrollTerm.create({ data: { bookId, employeeId, departmentId, effectiveOn, currency, jobTitle, country, frequency, basePay } })).id
+    return (await tx.payrollTerm.create({ data: { bookId, employeeId, departmentId, effectiveOn,
+      currency, jobTitle, country, frequency, basePay } })).id
   }
   if (command.action === 'period') {
     if (command.startOn > command.endOn) return invalid()
@@ -60,7 +62,8 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient,
     const { revision: settingsRevision, settings } = await datedPayrollSettings(tx, bookId, period.payOn)
     return (await tx.payrollPeriod.create({ data: { bookId, employerId: period.employerId, settingsRevision,
       secondApprover: settings.secondApprover, correctsPeriodId: period.id, reason: command.reason,
-      currency: period.currency, startOn: period.startOn, endOn: period.endOn, payOn: period.payOn, taxPayOn: period.taxPayOn } })).id
+      currency: period.currency, startOn: period.startOn, endOn: period.endOn,
+      payOn: period.payOn, taxPayOn: period.taxPayOn } })).id
   }
   const approving = command.action === 'approve'
   if (period.status !== (approving ? 'draft' : 'approved')) return conflict()

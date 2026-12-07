@@ -36,7 +36,8 @@ export function PayrollAccess() {
     if (!draft || !member || !query.canUse() || saving) return
     setSaving(true)
     try {
-      await runInAdmittedTeamContent(readTeamContentContext(), () => api.put(path, { organizationId, teamId, userId, ...draft }))
+      await runInAdmittedTeamContent(readTeamContentContext(), () => api.put(path,
+        { organizationId, teamId, userId, ...draft }))
       if (query.canUse()) setNotice('saved')
     } catch { if (query.canUse()) setNotice('failed') }
     finally { setSaving(false); edit(undefined); query.refetch() }
@@ -61,7 +62,8 @@ export function PayrollAccess() {
             {selected.departmentIds !== null && data.departments.map(d => <label key={d.id}><input type="checkbox"
               checked={selected.departmentIds?.includes(d.id) ?? false} onChange={event => {
                 const ids = selected.departmentIds ?? []
-                update({ ...selected, departmentIds: event.target.checked ? [...ids, d.id] : ids.filter(id => id !== d.id) })
+                update({ ...selected,
+                  departmentIds: event.target.checked ? [...ids, d.id] : ids.filter(id => id !== d.id) })
               }}/> {d.name}</label>)}</fieldset>}
           <button type="button" disabled={!draft} onClick={() => void save()} className="admin-button admin-button-primary">
             {t('access.save')}</button></>}

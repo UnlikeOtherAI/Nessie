@@ -11,7 +11,8 @@ import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvide
 import type { Recipient } from '../../../../lib/channel-compose-recipients'
 import { RecipientBar } from '../../../shared/RecipientBar'
 import { CountryFacts } from './CountryFacts'
-import { CommandForm, control, CurrencyField, EmployerDoorway, EmployerField, type Employee, Field, Money, PayrollPage, type PayrollSession,
+import { CommandForm, control, CurrencyField, EmployerDoorway, EmployerField,
+  type Employee, Field, Money, PayrollPage, type PayrollSession,
   stringField, useDateLabel, usePayrollCopy } from './shared'
 
 const tabs = ['contract', 'tax'] as const
