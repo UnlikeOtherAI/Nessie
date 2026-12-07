@@ -57,6 +57,8 @@ export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/finance/live/drafts",
   "/finance/live/drafts/:draftId",
   "/finance/live/cash/suppliers/bills",
+  "/finance/live/cash/:cashArea/edit/:cashAction",
+  "/finance/live/cash/:cashArea/:cashRecordId/edit/:cashAction",
   "/finance/live/cash/:cashArea",
   "/finance/live/cash/:cashArea/:cashRecordId",
   "/finance/live/general-ledger",
