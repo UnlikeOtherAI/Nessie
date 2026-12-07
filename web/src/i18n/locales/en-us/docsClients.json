@@ -430,7 +430,8 @@
   "financePayrollSetup": {
     "title": "Employers and departments",
     "text": [
-      "In Admin › Finance, open Employers and departments. Choose the country before entering the employer’s legal details and pay day. Add departments with their cost codes. In Payroll, set when changes apply and whether a second person must approve. Each pay run keeps its approval rule."
+      "In Admin › Finance, open Employers and departments. Choose the country before entering the employer’s legal details and pay day. Add departments with their cost codes. In Payroll, set when changes apply and whether a second person must approve. Each pay run keeps its approval rule.",
+      "In Admin › Finance › Access, a platform administrator can assign a payroll role to a team member. For an approver, select the departments they can review or choose all departments. Choose No assigned role and save to remove this assignment."
     ]
   }
 }
