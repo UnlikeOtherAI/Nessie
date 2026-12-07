@@ -227,5 +227,7 @@
   "paymentStaff": "Personal de nóminas",
   "paymentRecordedBy": "Registrado por {{name}} el {{date}}",
   "paymentUndoneBy": "Anulado por {{name}} el {{date}}",
-  "memberAlreadyLinked": "Este miembro ya está vinculado a otro número de empleado en esta empresa."
+  "memberAlreadyLinked": "Este miembro ya está vinculado a otro número de empleado en esta empresa.",
+  "paymentPerson": "Persona",
+  "paymentUndoReason": "Motivo para deshacer"
 }

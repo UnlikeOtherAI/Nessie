@@ -227,5 +227,7 @@
   "paymentStaff": "Équipe de paie",
   "paymentRecordedBy": "Enregistré par {{name}} le {{date}}",
   "paymentUndoneBy": "Annulé par {{name}} le {{date}}",
-  "memberAlreadyLinked": "Ce membre est déjà associé à un autre matricule chez cet employeur."
+  "memberAlreadyLinked": "Ce membre est déjà associé à un autre matricule chez cet employeur.",
+  "paymentPerson": "Personne",
+  "paymentUndoReason": "Motif de l’annulation"
 }

@@ -227,5 +227,7 @@
   "paymentStaff": "Ufficio paghe",
   "paymentRecordedBy": "Registrato da {{name}} il {{date}}",
   "paymentUndoneBy": "Annullato da {{name}} il {{date}}",
-  "memberAlreadyLinked": "Questo membro è già collegato a un’altra matricola presso questo datore di lavoro."
+  "memberAlreadyLinked": "Questo membro è già collegato a un’altra matricola presso questo datore di lavoro.",
+  "paymentPerson": "Persona",
+  "paymentUndoReason": "Motivo dell’annullamento"
 }

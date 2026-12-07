@@ -227,5 +227,7 @@
   "paymentStaff": "Payroll staff",
   "paymentRecordedBy": "Recorded by {{name}} on {{date}}",
   "paymentUndoneBy": "Undone by {{name}} on {{date}}",
-  "memberAlreadyLinked": "This member is already linked to another pay number at this employer."
+  "memberAlreadyLinked": "This member is already linked to another pay number at this employer.",
+  "paymentPerson": "Person",
+  "paymentUndoReason": "Reason for undoing"
 }

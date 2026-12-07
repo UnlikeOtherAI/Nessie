@@ -227,5 +227,7 @@
   "paymentStaff": "Lohnbuchhaltung",
   "paymentRecordedBy": "Erfasst von {{name}} am {{date}}",
   "paymentUndoneBy": "Rückgängig gemacht von {{name}} am {{date}}",
-  "memberAlreadyLinked": "Dieses Mitglied ist bei diesem Arbeitgeber bereits mit einer anderen Personalnummer verknüpft."
+  "memberAlreadyLinked": "Dieses Mitglied ist bei diesem Arbeitgeber bereits mit einer anderen Personalnummer verknüpft.",
+  "paymentPerson": "Person",
+  "paymentUndoReason": "Grund für die Rücknahme"
 }

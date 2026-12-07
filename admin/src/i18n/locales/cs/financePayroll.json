@@ -229,5 +229,7 @@
   "paymentStaff": "Mzdová účtárna",
   "paymentRecordedBy": "Záznam zadal/a {{name}} dne {{date}}",
   "paymentUndoneBy": "Záznam zrušil/a {{name}} dne {{date}}",
-  "memberAlreadyLinked": "Tento člen je již u tohoto zaměstnavatele propojen s jiným osobním číslem."
+  "memberAlreadyLinked": "Tento člen je již u tohoto zaměstnavatele propojen s jiným osobním číslem.",
+  "paymentPerson": "Osoba",
+  "paymentUndoReason": "Důvod zrušení"
 }
