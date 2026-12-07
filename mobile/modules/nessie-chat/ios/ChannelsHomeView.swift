@@ -732,7 +732,7 @@ struct ChannelsHomeView: View {
       if kind == "mail-compose" {
         navigation.open("/channels/inbox/mail/compose")
       } else if kind == "mail-connect" {
-        action("present-web", "/settings/connections")
+        action("present-web", "/settings/accounts")
       } else {
         action("create", kind)
       }

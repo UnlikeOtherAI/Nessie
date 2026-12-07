@@ -223,6 +223,7 @@
       "forwarded": "Weitergeleitet",
       "markRead": "Als gelesen markieren",
       "markUnread": "Als ungelesen markieren",
+      "moreActions": "Weitere Aktionen",
       "move": "Verschieben",
       "moveToFolder": "In Ordner verschieben",
       "organiseFailed": "Unterhaltungen konnten nicht aktualisiert werden. Versuche es erneut.",
@@ -364,6 +365,18 @@
     "connectEmailHelp": "Verbinde Gmail, Microsoft 365 oder IMAP, um E-Mails direkt in Kanälen zu lesen und zu beantworten.",
     "connectedMailHeading": "Verbundene E-Mail-Konten",
     "degradedBannerHeading": "Einige Konten konnten gerade nicht aktualisiert werden",
+    "degradedReasons": {
+      "needs_reauthorization": "Melde dich erneut an, um weiter zu synchronisieren.",
+      "disabled": "Die Postfach-Synchronisierung ist ausgeschaltet.",
+      "no_read_access": "Dieses Postfach erlaubt keinen Lesezugriff.",
+      "rate_limited": "Vom Anbieter vorübergehend gedrosselt. Versuche es gleich erneut.",
+      "timeout": "Zeitüberschreitung beim Mail-Anbieter.",
+      "stale_cursor": "Die Ordneransicht hat sich geändert. Aktualisieren zum Neuladen.",
+      "unsupported_filter": "Dieser Suchfilter wird vom Mail-Anbieter nicht unterstützt.",
+      "unavailable": "Beim Mail-Anbieter vorübergehend nicht verfügbar.",
+      "upstream_error": "Beim Mail-Anbieter vorübergehend nicht verfügbar.",
+      "unknown": "Postfach konnte nicht aktualisiert werden."
+    },
     "direct": "Direkt",
     "expandFolders": "Ordner für {{email}} ausklappen",
     "expandSection": "{{section}} ausklappen",
@@ -400,7 +413,7 @@
     "selectSpace": "Bereich"
   },
   "bridges": {
-    "amount": "Betrag (optional)",
+    "amount": "Betrag",
     "amountPlaceholder": "125.00",
     "confirmSharedAction": "Weiter und teilen",
     "confirmSharedChannelBody": "Diese Unterhaltung stammt aus einem persönlichen Postfach. Beim Teilen wird ein Auszug im ausgewählten Kanal gepostet.",

@@ -209,7 +209,7 @@ export const useChannelsMenuExpansion = ({
   }, [openRoute])
 
   const onOpenMailConnections = useCallback(() => {
-    void openRoute(personalSettingsPath('accounts'))
+    void openRoute(personalSettingsPath('/settings/accounts'))
   }, [openRoute, personalSettingsPath])
 
   const markInboxScopeRead = useCallback((scope: Parameters<typeof markInboxRead.mutate>[0]) => {
@@ -218,17 +218,27 @@ export const useChannelsMenuExpansion = ({
 
   const collapsedWithInbox = useMemo(() => {
     const next = new Set(collapsedProjectIds)
+    const projectMatch = /^\/channels\/inbox\/projects\/([^/]+)/.exec(pathname)
+    const inboxProjectId = projectMatch?.[1] ? decodeURIComponent(projectMatch[1]) : undefined
+    const inboxSection = new URLSearchParams(search).get('section') ?? undefined
+    const isUnreadRoute = pathname === '/channels/inbox/unread' || pathname === '/unread-messages'
     LIVE_INBOX_CONTEXT_BY_PROJECT_SET.set(next, {
       activeRoute: {
         accountId: activeMailAccountId,
         allInboxes: pathname === '/channels/inbox/all',
+        direct: pathname === '/channels/inbox/direct' || (isUnreadRoute && inboxSection === 'direct'),
         folder: activeMailFolder,
         inboxOverview: pathname === '/channels/inbox',
+        projectId: inboxProjectId,
+        section: inboxSection,
+        shared: pathname === '/channels/inbox/shared' || (isUnreadRoute && inboxSection === 'shared'),
         source: activeMailSource,
         threads: pathname === '/channels/inbox/threads' || pathname === '/threads',
-        unread: pathname === '/channels/inbox/unread' || pathname === '/unread-messages',
+        unread: isUnreadRoute,
       },
       mailAccounts: mailAccountsQuery.data ?? [],
+      mailAccountsError: mailAccountsQuery.isError,
+      mailAccountsPending: mailAccountsQuery.isPending,
       mailSummary: mailSummaryQuery.data,
       markInboxPending: markInboxRead.isPending,
       markInboxScopeRead,
@@ -247,6 +257,8 @@ export const useChannelsMenuExpansion = ({
     collapsedProjectIds,
     inboxUnreadQuery.data,
     mailAccountsQuery.data,
+    mailAccountsQuery.isError,
+    mailAccountsQuery.isPending,
     mailSummaryQuery.data,
     markInboxRead.isPending,
     markInboxScopeRead,
@@ -255,6 +267,7 @@ export const useChannelsMenuExpansion = ({
     onOpenPath,
     onReconnectMail,
     pathname,
+    search,
     tMail,
   ])
 

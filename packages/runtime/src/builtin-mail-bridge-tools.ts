@@ -93,6 +93,7 @@ export const MAIL_BRIDGE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     category: 'email-calendar',
     label: 'RSVP To Email Calendar Invite',
     summary: 'Respond to a calendar invite in an email with conflict preview.',
+    requiresApproval: true,
     requiresExplicitGrant: true,
     safe: false,
     description:

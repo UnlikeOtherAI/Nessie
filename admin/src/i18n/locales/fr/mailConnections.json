@@ -223,6 +223,7 @@
       "forwarded": "Transféré",
       "markRead": "Marquer comme lu",
       "markUnread": "Marquer comme non lu",
+      "moreActions": "Plus d’actions",
       "move": "Déplacer",
       "moveToFolder": "Déplacer vers le dossier",
       "organiseFailed": "Impossible de mettre à jour les conversations. Réessayez.",
@@ -364,6 +365,18 @@
     "connectEmailHelp": "Connectez Gmail, Microsoft 365 ou IMAP pour lire et répondre dans les Canaux.",
     "connectedMailHeading": "E-mails connectés",
     "degradedBannerHeading": "Certains comptes n’ont pas pu être actualisés",
+    "degradedReasons": {
+      "needs_reauthorization": "Reconnectez-vous pour reprendre la synchronisation.",
+      "disabled": "La synchronisation de cette boîte est désactivée.",
+      "no_read_access": "Cette boîte n’autorise pas la lecture.",
+      "rate_limited": "Limité temporairement par le fournisseur. Réessayez dans un instant.",
+      "timeout": "Délai dépassé lors de l’accès au fournisseur de messagerie.",
+      "stale_cursor": "La vue du dossier a changé. Actualisez pour recharger.",
+      "unsupported_filter": "Ce filtre de recherche n’est pas pris en charge par le fournisseur.",
+      "unavailable": "Temporairement indisponible auprès du fournisseur.",
+      "upstream_error": "Temporairement indisponible auprès du fournisseur.",
+      "unknown": "Impossible d’actualiser cette boîte."
+    },
     "direct": "Directs",
     "expandFolders": "Développer les dossiers pour {{email}}",
     "expandSection": "Développer {{section}}",
@@ -400,7 +413,7 @@
     "selectSpace": "Espace"
   },
   "bridges": {
-    "amount": "Montant (facultatif)",
+    "amount": "Montant",
     "amountPlaceholder": "125.00",
     "confirmSharedAction": "Continuer et partager",
     "confirmSharedChannelBody": "Cette conversation provient d’une boîte personnelle. Le partage publiera un extrait dans le canal partagé sélectionné.",

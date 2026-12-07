@@ -61,6 +61,9 @@ const describeGatedAction = (
   if (toolName === 'mailbox_send') {
     return { audience: mailboxSendAudience(args), headline: 'Send an email from a connected mailbox' }
   }
+  if (toolName === 'mail_calendar_rsvp') {
+    return { headline: 'Respond to a calendar invitation', audience: 'The organizer will receive your RSVP' }
+  }
   return { headline: `Run ${toolName}`, audience: 'This acts on your account' }
 }
 

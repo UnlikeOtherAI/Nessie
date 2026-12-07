@@ -211,7 +211,7 @@ export const MailboxThreadList = ({
                   </span>
                 ) : null}
                 {thread.flagged ? (
-                  <span className="shrink-0 text-[color:var(--warn,#d97706)]" title={t('mail.actions.flagged')}>
+                  <span className="shrink-0 text-[color:var(--warning)]" title={t('mail.actions.flagged')}>
                     <Icon name="star" size="xs" />
                   </span>
                 ) : null}

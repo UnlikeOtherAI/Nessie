@@ -127,6 +127,7 @@ export type MailboxSendActionResult = {
   /** `held` and `cancelled` occur only for a send that asked for an Undo window. */
   status: 'dispatching' | 'sent' | 'held' | 'cancelled'
   sendAfter?: Date
+  replayed?: boolean
 }
 
 export const dispatchMailboxSendAction = async (
@@ -161,20 +162,30 @@ export const dispatchMailboxSendAction = async (
     update: {},
   })
   if (action.ownerUserId !== input.ownerUserId) throw new ConnectedMailError('NOT_FOUND')
-  if (action.contentFingerprint !== fingerprint || action.state === 'delivery_unknown') {
+  if (action.state === 'delivery_unknown') {
+    throw new ConnectedMailError('DELIVERY_UNKNOWN', action.id)
+  }
+  if (action.contentFingerprint !== fingerprint) {
+    if (action.state === 'sent' || action.state === 'cancelled' || action.state === 'held') {
+      throw new ConnectedMailError('STALE_CURSOR', action.id)
+    }
     throw new ConnectedMailError('DELIVERY_UNKNOWN', action.id)
   }
   if (action.state === 'dispatching') {
     // An overlapping request sees the live claim, not a stale process. It
     // must neither dial SMTP again nor convert a potentially successful send
     // to unknown; the two-minute sweep owns that terminal transition.
-    return { status: 'dispatching', actionId: action.id, messageId: action.messageId }
+    return { status: 'dispatching', actionId: action.id, messageId: action.messageId, replayed: true }
   }
-  if (action.state === 'sent') return { status: 'sent', actionId: action.id, messageId: action.messageId }
+  if (action.state === 'sent') {
+    return { status: 'sent', actionId: action.id, messageId: action.messageId, replayed: true }
+  }
   // A replay of a held or undone send never becomes a second one.
-  if (action.state === 'cancelled') return { status: 'cancelled', actionId: action.id, messageId: action.messageId }
+  if (action.state === 'cancelled') {
+    return { status: 'cancelled', actionId: action.id, messageId: action.messageId, replayed: true }
+  }
   if (action.state === 'held') {
-    return { status: 'held', actionId: action.id, messageId: action.messageId,
+    return { status: 'held', actionId: action.id, messageId: action.messageId, replayed: true,
       ...(action.sendAfter ? { sendAfter: action.sendAfter } : {}) }
   }
   if (action.sourceRevision !== null && action.sourceRevision !== input.connection.ownershipRevision) {

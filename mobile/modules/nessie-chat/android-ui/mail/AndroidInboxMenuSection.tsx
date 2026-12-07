@@ -6,7 +6,7 @@ import type { ChatSession } from '../session'
 import { colors, workspaceDivider, WorkspaceIconButton, WorkspaceStatus } from '../WorkspacePrimitives'
 import { byId, urlId, type Directory } from '../workspace-data'
 import { hapticLight } from './mailAttachmentBridge'
-import { buildMailAccountPath, stripAddressQuery } from './mailRoutes'
+import { buildMailAccountPath, buildMailAccountSettingsPath, stripAddressQuery } from './mailRoutes'
 import { mailText } from './mailStrings'
 import type { ConnectedMailFolder, ConnectedMailFolderRole, ConnectedMailSource } from './mailTypes'
 import { useChannelsInboxData } from './useChannelsInboxData'
@@ -50,6 +50,7 @@ type MenuRowItem =
       kind: 'row'; id: string; depth: number; title: string; subtitle?: string; glyph?: string
       icon?: IconName; unread?: number; selected?: boolean; personal?: boolean; warning?: string
       expanded?: boolean; onToggle?: () => void; onPress: () => void; onMarkRead?: () => void
+      onReconnect?: () => void
     }
   | { kind: 'note'; id: string; depth: number; title: string }
 
@@ -130,7 +131,7 @@ export function AndroidChannelsInboxMenu({
         items.push({
           kind: 'row', id: 'inbox:connect', depth: 1, title: t('Connect email'),
           subtitle: t('Connect a mailbox in Settings to read and send email here.'),
-          icon: 'mail-outline', onPress: () => onNavigate('/settings'),
+          icon: 'mail-outline', onPress: () => onNavigate('/settings/accounts'),
         })
       }
       for (const acc of accounts) {
@@ -138,9 +139,11 @@ export function AndroidChannelsInboxMenu({
         const sumItem = summaryById.get(key)
         const accExpanded = expandedItems.has(`mail:${key}`)
         const accPath = buildMailAccountPath(acc.source, acc.id)
-        const warning = acc.status === 'needs_reauthorization' || sumItem?.status === 'needs_reauthorization'
+        const needsReauth = acc.status === 'needs_reauthorization' || sumItem?.status === 'needs_reauthorization'
+        const warning = needsReauth
           ? t('Needs sign-in')
           : sumItem?.status === 'degraded' ? t('Connection degraded') : undefined
+        const settingsPath = buildMailAccountSettingsPath(acc.source, acc.id, acc.scope)
         items.push({
           kind: 'row', id: `mail:${key}`, depth: 1,
           title: acc.label || acc.address,
@@ -153,6 +156,7 @@ export function AndroidChannelsInboxMenu({
           expanded: accExpanded,
           onToggle: () => toggleExpanded(`mail:${key}`, () => { void loadFolders(acc.source, acc.id) }),
           onPress: () => onNavigate(accPath),
+          onReconnect: needsReauth ? () => onNavigate(settingsPath) : undefined,
         })
         if (accExpanded) {
           const folders = foldersByAccount[key] ?? []
@@ -462,6 +466,12 @@ export function AndroidChannelsInboxMenu({
                   </Text>
                 ) : null}
               </Pressable>
+              {item.onReconnect ? (
+                <Pressable accessibilityRole="button" accessibilityLabel={t('Reconnect')}
+                  onPress={item.onReconnect} android_ripple={{ color: theme.controlPressed }} style={styles.reconnectBtn}>
+                  <Text style={[styles.reconnectLabel, { color: theme.accent }]}>{t('Reconnect')}</Text>
+                </Pressable>
+              ) : null}
               {item.onMarkRead ? (
                 <WorkspaceIconButton palette={palette} name="done-all"
                   title={t('Mark as read')} onPress={item.onMarkRead} />
@@ -503,4 +513,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 7, paddingVertical: 2,
   },
   chevronBtn: { width: 34, height: 38, alignItems: 'center', justifyContent: 'center', borderRadius: 8 },
+  reconnectBtn: { paddingHorizontal: 8, paddingVertical: 6, borderRadius: 8 },
+  reconnectLabel: { fontSize: 12, fontWeight: '600' },
 })

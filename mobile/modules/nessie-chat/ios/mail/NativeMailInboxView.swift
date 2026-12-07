@@ -202,7 +202,13 @@ struct NativeMailInboxView: View {
       }
       Spacer()
       Button(L("Reconnect")) {
-        navigate("/settings/connections")
+        let encodedID = account.id.addingPercentEncoding(
+          withAllowedCharacters: .urlPathAllowed.subtracting(CharacterSet(charactersIn: "/"))
+        ) ?? account.id
+        let settingsPath = account.source == "mailbox"
+          ? (account.isPersonal ? "/settings/accounts/mailbox:\(encodedID)" : "/admin/connections/mailbox:\(encodedID)")
+          : "/settings/accounts/comms:\(encodedID)"
+        navigate(settingsPath)
       }
       .font(.caption.weight(.semibold))
       .buttonStyle(.bordered)

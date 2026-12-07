@@ -33,10 +33,10 @@ export const MailUndoSendToast = ({
 
   return (
     <div
-      aria-live="polite"
+      aria-label={t('compose.sending')}
       className="fixed bottom-4 right-4 flex max-w-sm items-center gap-3 rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] px-4 py-3 shadow-lg"
       data-testid="mail-undo-send-toast"
-      role="status"
+      role="region"
       style={{ zIndex: OVERLAY_LAYER.card }}
     >
       <div className="min-w-0 flex-1">

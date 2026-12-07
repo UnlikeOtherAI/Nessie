@@ -223,6 +223,7 @@
       "forwarded": "Inoltrato",
       "markRead": "Segna come letto",
       "markUnread": "Segna come non letto",
+      "moreActions": "Altre azioni",
       "move": "Sposta",
       "moveToFolder": "Sposta nella cartella",
       "organiseFailed": "Impossibile aggiornare le conversazioni. Riprova.",
@@ -364,6 +365,18 @@
     "connectEmailHelp": "Collega Gmail, Microsoft 365 o IMAP per leggere e rispondere nei Canali.",
     "connectedMailHeading": "Email collegate",
     "degradedBannerHeading": "Alcuni account non si sono aggiornati al momento",
+    "degradedReasons": {
+      "needs_reauthorization": "Accedi di nuovo per riprendere la sincronizzazione.",
+      "disabled": "La sincronizzazione della casella è disattivata.",
+      "no_read_access": "Questa casella non consente la lettura.",
+      "rate_limited": "Limite temporaneo del provider. Riprova tra poco.",
+      "timeout": "Tempo scaduto durante il contatto con il provider di posta.",
+      "stale_cursor": "La vista della cartella è cambiata. Aggiorna per ricaricare.",
+      "unsupported_filter": "Questo filtro di ricerca non è supportato dal provider.",
+      "unavailable": "Temporaneamente non disponibile presso il provider di posta.",
+      "upstream_error": "Temporaneamente non disponibile presso il provider di posta.",
+      "unknown": "Impossibile aggiornare questa casella."
+    },
     "direct": "Diretti",
     "expandFolders": "Espandi cartelle di {{email}}",
     "expandSection": "Espandi {{section}}",
@@ -400,7 +413,7 @@
     "selectSpace": "Spazio"
   },
   "bridges": {
-    "amount": "Importo (facoltativo)",
+    "amount": "Importo",
     "amountPlaceholder": "125.00",
     "confirmSharedAction": "Continua e condividi",
     "confirmSharedChannelBody": "Questa conversazione proviene da una casella personale. Condividendola pubblichi un estratto nel canale condiviso scelto.",

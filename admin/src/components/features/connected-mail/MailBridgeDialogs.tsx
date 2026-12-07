@@ -337,6 +337,7 @@ export const SendMailToFinanceDialog = ({
               inputMode="decimal"
               onChange={(event) => setAmount(event.target.value)}
               placeholder={t('bridges.amountPlaceholder')}
+              required
               type="text"
               value={amount}
             />

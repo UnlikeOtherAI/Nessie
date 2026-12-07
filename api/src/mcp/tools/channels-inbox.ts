@@ -382,8 +382,9 @@ export const channelsInboxTools = (): McpToolDefinition[] => [
           if (!remaining?.some(row => row.grantId === grant.grantId)) return MAIL_UNAVAILABLE
           const latest = conversation.messages.at(-1)
           if (latest) {
+            const safeSubject = latest.subject.replace(/[\r\n]+/g, ' ').trim()
             const excerpt = latest.body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 600)
-            finalContent = `${rawContent.trim()}\n\n> **${latest.subject}**\n> ${excerpt}`
+            finalContent = `${rawContent.trim()}\n\n> **${safeSubject}**\n> ${excerpt}`
           }
         } else {
           const remaining = await mail.releaseGrants()

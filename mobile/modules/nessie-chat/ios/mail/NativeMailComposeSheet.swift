@@ -128,6 +128,7 @@ struct NativeMailComposeSheet: View {
   @State private var crmContacts: [ContactSuggestion] = []
   @State private var threadCorrespondents: [ContactSuggestion] = []
   @State private var activeRecipientField: String?
+  @State private var confirmingSend = false
 
   @State private var showPhotoPicker = false
   @State private var selectedPhotos: [PhotosPickerItem] = []
@@ -194,7 +195,7 @@ struct NativeMailComposeSheet: View {
   private var navigationTitleText: String {
     switch target.mode {
     case "reply": return L("Reply")
-    case "replyAll": return L("Reply All")
+    case "replyAll", "reply_all": return L("Reply All")
     case "forward": return L("Forward")
     default: return L("New email")
     }
@@ -322,7 +323,7 @@ struct NativeMailComposeSheet: View {
         Text(loadingInitial ? L("Loading") : L("No send-enabled mailbox"))
           .font(.subheadline)
           .foregroundStyle(palette.textMuted)
-      } else if target.mode == "reply" || target.mode == "replyAll", let acc = selectedAccount {
+      } else if target.mode == "reply" || target.mode == "replyAll" || target.mode == "reply_all", let acc = selectedAccount {
         HStack(spacing: 4) {
           Text(acc.address).font(.subheadline).lineLimit(1)
           if acc.isPersonal {
@@ -660,17 +661,24 @@ struct NativeMailComposeSheet: View {
   private func undoSendBanner(_ held: HeldMailSend) -> some View {
     HStack(spacing: 10) {
       ProgressView().controlSize(.small)
-      Text(String(format: L("Sending in %llds…"), Int64(held.secondsRemaining)))
-        .font(.subheadline.weight(.medium))
-        .monospacedDigit()
-      Spacer()
-      Button(L("Undo")) {
-        Task { await undoHeldSend(held) }
+      if confirmingSend || held.secondsRemaining <= 0 {
+        Text(L("Sending…"))
+          .font(.subheadline.weight(.medium))
+      } else {
+        Text(String(format: L("Sending in %llds…"), Int64(held.secondsRemaining)))
+          .font(.subheadline.weight(.medium))
+          .monospacedDigit()
       }
-      .font(.subheadline.bold())
-      .buttonStyle(.borderedProminent)
-      .tint(palette.contentAccent)
-      .disabled(undoing)
+      Spacer()
+      if !confirmingSend && held.secondsRemaining > 0 {
+        Button(L("Undo")) {
+          Task { await undoHeldSend(held) }
+        }
+        .font(.subheadline.bold())
+        .buttonStyle(.borderedProminent)
+        .tint(palette.contentAccent)
+        .disabled(undoing)
+      }
     }
     .padding(.horizontal, 16)
     .padding(.vertical, 10)
@@ -769,7 +777,7 @@ struct NativeMailComposeSheet: View {
       if subject.isEmpty {
         subject = anchor.subject.lowercased().hasPrefix("re:") ? anchor.subject : "Re: " + anchor.subject
       }
-    } else if mode == "replyAll" {
+    } else if mode == "replyAll" || mode == "reply_all" {
       if toRecipients.isEmpty {
         let primary = MailAddressParser.parse(anchor.replyTo ?? anchor.fromRaw).email
         let allTo = ([primary].compactMap { $0 } + anchor.to.compactMap { MailAddressParser.parse($0).email })
@@ -1035,14 +1043,13 @@ struct NativeMailComposeSheet: View {
 
   private func startUndoCountdown(for held: HeldMailSend) {
     undoTimer?.cancel()
+    confirmingSend = false
     undoTimer = Task {
       while !Task.isCancelled {
         let remaining = Int(ceil(held.sendAfter.timeIntervalSinceNow))
         if remaining <= 0 {
-          heldSend = nil
-          NotificationCenter.default.post(name: .nessieMailDidMutate, object: nil, userInfo: ["origin": "compose"])
-          onSent?()
-          dismiss()
+          confirmingSend = true
+          await verifyHeldSendSettlement(held.actionID)
           return
         }
         if heldSend?.secondsRemaining != remaining {
@@ -1051,6 +1058,42 @@ struct NativeMailComposeSheet: View {
         try? await Task.sleep(for: .milliseconds(400))
       }
     }
+  }
+
+  private func verifyHeldSendSettlement(_ actionID: String) async {
+    let statusPath = "/api/mail/send-actions/\(encodedSegment(actionID))"
+    for _ in 0..<15 {
+      guard !Task.isCancelled else { return }
+      if let res = try? await api.get(statusPath) {
+        let state = res["state"].text
+        if state == "sent" {
+          heldSend = nil
+          confirmingSend = false
+          UINotificationFeedbackGenerator().notificationOccurred(.success)
+          NotificationCenter.default.post(name: .nessieMailDidMutate, object: nil, userInfo: ["origin": "compose"])
+          onSent?()
+          dismiss()
+          return
+        }
+        if state == "cancelled" || state == "draft" {
+          heldSend = nil
+          confirmingSend = false
+          return
+        }
+        if state == "delivery_unknown" || state == "failed" {
+          heldSend = nil
+          confirmingSend = false
+          UINotificationFeedbackGenerator().notificationOccurred(.error)
+          self.error = L("Delivery failed")
+          return
+        }
+      }
+      try? await Task.sleep(for: .milliseconds(800))
+    }
+    heldSend = nil
+    confirmingSend = false
+    UINotificationFeedbackGenerator().notificationOccurred(.error)
+    self.error = L("Delivery failed")
   }
 
   private func undoHeldSend(_ held: HeldMailSend) async {

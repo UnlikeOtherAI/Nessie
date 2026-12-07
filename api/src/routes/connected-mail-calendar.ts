@@ -88,15 +88,17 @@ export const registerConnectedMailCalendarRoutes = (
         })
         if (account?.canSend) {
           const dtStamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')
+          const safeUid = invite.uid.replace(/[\r\n]+/g, ' ')
+          const safeSummary = invite.summary.replace(/[\r\n]+/g, ' ')
           const ics = [
             'BEGIN:VCALENDAR',
             'VERSION:2.0',
             'PRODID:-//UnlikeOtherAI//Nessie//EN',
             'METHOD:REPLY',
             'BEGIN:VEVENT',
-            `UID:${invite.uid}`,
+            `UID:${safeUid}`,
             `DTSTAMP:${dtStamp}`,
-            `SUMMARY:${invite.summary}`,
+            `SUMMARY:${safeSummary}`,
             `ATTENDEE;PARTSTAT=${IMIP_PARTSTAT[body.response]}:mailto:${account.address}`,
             'END:VEVENT',
             'END:VCALENDAR',
@@ -108,8 +110,8 @@ export const registerConnectedMailCalendarRoutes = (
             {
               idempotencyKey: randomUUID(),
               to: [invite.organizer],
-              subject: `${body.response === 'accept' ? 'Accepted' : body.response === 'tentative' ? 'Tentative' : 'Declined'}: ${invite.summary}`.slice(0, 500),
-              body: `RSVP: ${IMIP_PARTSTAT[body.response]} for ${invite.summary}`,
+              subject: `${body.response === 'accept' ? 'Accepted' : body.response === 'tentative' ? 'Tentative' : 'Declined'}: ${safeSummary}`.slice(0, 500),
+              body: `RSVP: ${IMIP_PARTSTAT[body.response]} for ${safeSummary}`,
               inReplyTo: message?.messageId ?? undefined,
             },
             serviceDeps,

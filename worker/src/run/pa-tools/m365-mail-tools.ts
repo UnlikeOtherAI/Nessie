@@ -104,7 +104,7 @@ export const runM365FoldersListTool = async (
   return {
     connectorUsage: {
       calls: 1,
-      connectorType: 'microsoft',
+      connectorType: 'email',
       operation: 'mail.folders',
       target: accountId,
       unitType: 'folders',
@@ -163,7 +163,7 @@ export const runM365SearchTool = async (
   return {
     connectorUsage: {
       calls: 1,
-      connectorType: 'microsoft',
+      connectorType: 'email',
       operation: 'mail.search',
       target: accountId,
       unitType: 'threads',
@@ -221,7 +221,7 @@ export const runM365ThreadReadTool = async (
   return {
     connectorUsage: {
       calls: 1,
-      connectorType: 'microsoft',
+      connectorType: 'email',
       operation: 'mail.read',
       target: accountId,
       unitType: 'messages',
@@ -274,7 +274,7 @@ export const runM365AttachmentReadTool = async (
   return {
     connectorUsage: {
       calls: 1,
-      connectorType: 'microsoft',
+      connectorType: 'email',
       operation: 'mail.attachment_read',
       target: accountId,
       unitType: 'bytes',

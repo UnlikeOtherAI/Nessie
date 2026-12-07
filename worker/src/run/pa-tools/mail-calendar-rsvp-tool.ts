@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto'
 import { parseCalendarInvite } from '@nessie/agent-mail'
 import { listEvents, respondToEvent, type FetchLike as GoogleFetchLike } from '@nessie/comms-google'
 import {
@@ -13,6 +12,9 @@ import { z } from 'zod'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveActingMember } from './access.js'
 import { calendarCredentialFor } from './calendar-credential.js'
+import {
+  deterministicKey,
+} from './m365-mail-shared.js'
 import {
   mailActorFor,
   type MailBridgeDependencies,
@@ -141,20 +143,25 @@ export const runMailCalendarRsvpTool = async (
   }
 
   if (!dispatchedVia && account.source === 'mailbox') {
+    if (!account.canSend) {
+      throw new Error('This mailbox is not permitted to send email replies.')
+    }
     const organizerEmail = extractEmailAddress(invite.organizer) ?? extractEmailAddress(targetMessage?.from)
     if (!organizerEmail) {
       throw new Error('This invitation has no organizer email address to send an iMIP RSVP reply to.')
     }
+    const safeUid = invite.uid.replace(/[\r\n]+/g, ' ')
+    const safeSummary = invite.summary.replace(/[\r\n]+/g, ' ')
     const icsReply = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
       'PRODID:-//UnlikeOtherAI//Nessie//EN',
       'METHOD:REPLY',
       'BEGIN:VEVENT',
-      `UID:${invite.uid}`,
+      `UID:${safeUid}`,
       `DTSTAMP:${formatIcsTimestamp(new Date())}`,
       `ATTENDEE;PARTSTAT=${IMIP_PARTSTAT[args.response]}:mailto:${account.address}`,
-      `SUMMARY:${invite.summary.replace(/[\r\n]/g, ' ')}`,
+      `SUMMARY:${safeSummary}`,
       'END:VEVENT',
       'END:VCALENDAR',
       '',
@@ -168,10 +175,14 @@ export const runMailCalendarRsvpTool = async (
       actor,
       account.id,
       {
-        idempotencyKey: randomUUID(),
+        idempotencyKey: deterministicKey('mail-rsvp', context, {
+          accountId: account.id,
+          uid: safeUid,
+          response: args.response,
+        }),
         to: [organizerEmail],
-        subject: `${args.response === 'accept' ? 'Accepted' : args.response === 'decline' ? 'Declined' : 'Tentative'}: ${invite.summary}`,
-        body: `RSVP: ${IMIP_PARTSTAT[args.response]} for ${invite.summary}`,
+        subject: `${args.response === 'accept' ? 'Accepted' : args.response === 'decline' ? 'Declined' : 'Tentative'}: ${safeSummary}`.slice(0, 500),
+        body: `RSVP: ${IMIP_PARTSTAT[args.response]} for ${safeSummary}`,
         ...(args.folder ? { folder: args.folder } : {}),
         ...(targetMessage?.inReplyTo ? { inReplyTo: targetMessage.inReplyTo } : {}),
       },

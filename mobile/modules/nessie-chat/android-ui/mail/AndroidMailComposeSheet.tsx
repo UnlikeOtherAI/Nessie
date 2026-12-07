@@ -235,11 +235,14 @@ export function AndroidMailComposeSheet({
             expectedFingerprint: finalFp || undefined,
             idempotencyKey: activeKey,
           },
-        }, t('Email sent'))
-      } else {
+        }, '')
+        onClose()
+      } else if (status === 'sent') {
         onSent(null, t('Email sent'))
+        onClose()
+      } else {
+        setProblem(new Error(t('Delivery failed — check Sent mail before resending')))
       }
-      onClose()
     } catch (error) {
       setProblem(error)
     } finally {

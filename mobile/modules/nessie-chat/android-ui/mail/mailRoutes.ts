@@ -96,12 +96,16 @@ function parseSearch(query: URLSearchParams): MailSearchFilters {
   }
 }
 
-function parseComposeMode(value: string | null): ComposeMode | undefined {
+function parseComposeMode(query: URLSearchParams): ComposeMode | undefined {
+  const value = query.get('mode')
+  if (value === 'reply_all' || query.get('replyAll') === '1') return 'replyAll'
   if (value === 'new' || value === 'reply' || value === 'replyAll' || value === 'forward') return value
+  if (query.has('forward')) return 'forward'
   return undefined
 }
 
 const mailAccountRe = /^\/channels\/inbox\/mail\/([^/]+)\/([^/]+)$/i
+const mailShortThreadRe = /^\/channels\/inbox\/mail\/([^/]+)\/([^/]+)\/([^/]+)$/i
 const mailThreadRe = /^\/channels\/inbox\/mail\/([^/]+)\/([^/]+)\/threads\/([^/]+)$/i
 const mailComposeRe = /^\/channels\/inbox\/mail\/([^/]+)\/([^/]+)\/compose$/i
 const inboxThreadRe = /^\/channels\/inbox\/threads\/([^/]+)$/i
@@ -113,6 +117,8 @@ const decodeSegment = (value: string): string => {
 
 export function parseInboxRoute(rawAddress: string): ParsedInboxRoute | null {
   const { pathname, query } = splitAddress(canonicalizeInboxAddress(rawAddress))
+  if (query.has('agentCard')) return null
+  if (pathname === '/channels/inbox/unread' && query.has('channelId')) return null
   const filter = parseFilter(query.get('filter'))
   const search = parseSearch(query)
 
@@ -132,7 +138,7 @@ export function parseInboxRoute(rawAddress: string): ParsedInboxRoute | null {
     }
   }
 
-  if (pathname === '/channels/inbox/compose') {
+  if (pathname === '/channels/inbox/compose' || pathname === '/channels/inbox/mail/compose') {
     const sourceRaw = query.get('source') ?? ''
     return {
       kind: 'compose',
@@ -144,7 +150,7 @@ export function parseInboxRoute(rawAddress: string): ParsedInboxRoute | null {
       to: query.get('to') ?? undefined,
       subject: query.get('subject') ?? undefined,
       body: query.get('body') ?? undefined,
-      mode: parseComposeMode(query.get('mode')),
+      mode: parseComposeMode(query),
     }
   }
 
@@ -162,7 +168,7 @@ export function parseInboxRoute(rawAddress: string): ParsedInboxRoute | null {
       to: query.get('to') ?? undefined,
       subject: query.get('subject') ?? undefined,
       body: query.get('body') ?? undefined,
-      mode: parseComposeMode(query.get('mode')),
+      mode: parseComposeMode(query),
     }
   }
 
@@ -176,6 +182,22 @@ export function parseInboxRoute(rawAddress: string): ParsedInboxRoute | null {
       source: sourceRaw,
       accountId: decodeSegment(threadMatch[2]!),
       threadId: decodeSegment(threadMatch[3]!),
+      folder: query.get('folder') ?? undefined,
+      filter,
+      search,
+    }
+  }
+
+  const shortThreadMatch = mailShortThreadRe.exec(pathname)
+  if (shortThreadMatch && shortThreadMatch[3]!.toLowerCase() !== 'compose') {
+    const sourceRaw = decodeSegment(shortThreadMatch[1]!)
+    if (!isMailSource(sourceRaw)) return null
+    return {
+      kind: 'mail',
+      scope: 'account',
+      source: sourceRaw,
+      accountId: decodeSegment(shortThreadMatch[2]!),
+      threadId: decodeSegment(shortThreadMatch[3]!),
       folder: query.get('folder') ?? undefined,
       filter,
       search,
@@ -289,6 +311,18 @@ export function buildMailThreadPath(
   return `${base}?folder=${encodeURIComponent(folder)}`
 }
 
+export function buildMailAccountSettingsPath(
+  source: ConnectedMailSource,
+  accountId: string,
+  scope?: string,
+): string {
+  const encoded = encodeURIComponent(accountId)
+  if (source === 'mailbox') {
+    return scope === 'personal' ? `/settings/accounts/mailbox:${encoded}` : `/admin/connections/mailbox:${encoded}`
+  }
+  return `/settings/accounts/comms:${encoded}`
+}
+
 export function buildMailComposePath(options?: {
   source?: ConnectedMailSource
   accountId?: string
@@ -301,7 +335,7 @@ export function buildMailComposePath(options?: {
 }): string {
   const base = options?.source && options.accountId
     ? `/channels/inbox/mail/${encodeURIComponent(options.source)}/${encodeURIComponent(options.accountId)}/compose`
-    : '/channels/inbox/compose'
+    : '/channels/inbox/mail/compose'
   const query = new URLSearchParams()
   if (options?.folder) query.set('folder', options.folder)
   if (options?.threadId) query.set('threadId', options.threadId)

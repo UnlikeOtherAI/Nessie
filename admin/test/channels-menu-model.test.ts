@@ -171,6 +171,69 @@ test('Threads and Unread messages are current on both canonical and legacy paths
   )
 })
 
+test('live inbox routes and suppresses Connect email until mail accounts settle', () => {
+  const opened: string[] = []
+  const tMail = i18n.getFixedT('en-GB', 'mailConnections')
+  const baseInbox = {
+    activeRoute: { allInboxes: false, inboxOverview: false, threads: false, unread: false },
+    mailAccounts: [],
+    mailSummary: undefined,
+    markInboxPending: false,
+    markInboxScopeRead: () => {},
+    onComposeMail: () => {},
+    onOpenMailConnections: () => {},
+    onOpenPath: (path: string) => { opened.push(path) },
+    onReconnectMail: () => {},
+    tMail,
+    unread: {
+      direct: [{ channelId: 'dm-1', href: '/channels/dm-1', label: 'Ada', lastMessageAt: '', preview: 'Hi', unreadCount: 2 }],
+      directUnreadTotal: 2,
+      projects: [{
+        channels: [{ channelId: 'ch-p1', href: '/channels/ch-p1', label: 'build', lastMessageAt: '', preview: 'Ok', unreadCount: 1 }],
+        icon: null,
+        name: 'Alpha',
+        projectId: 'proj-1',
+        unreadCount: 1,
+      }],
+      projectsUnreadTotal: 1,
+      shared: [{ channelId: 'ch-s1', href: '/channels/ch-s1', label: 'general', lastMessageAt: '', preview: 'Yo', unreadCount: 3 }],
+      sharedUnreadTotal: 3,
+      threadsUnreadTotal: 0,
+    },
+  }
+
+  const pendingModel = build({ inbox: { ...baseInbox, mailAccountsPending: true } })
+  assert.equal(rows(pendingModel, 'inbox').some((held) => held.id === 'inbox:connect-email'), false)
+
+  const errorModel = build({ inbox: { ...baseInbox, mailAccountsError: true } })
+  assert.equal(rows(errorModel, 'inbox').some((held) => held.id === 'inbox:connect-email'), false)
+
+  const directModel = build({
+    inbox: {
+      ...baseInbox,
+      activeRoute: { ...baseInbox.activeRoute, direct: true },
+    },
+  })
+  assert.equal(rows(directModel, 'inbox').some((held) => held.id === 'inbox:connect-email'), true)
+  assert.equal(row(directModel, 'inbox', 'inbox:direct').selection, 'current')
+  assert.equal(row(directModel, 'inbox', 'inbox:projects').selection, undefined)
+  assert.equal(row(directModel, 'inbox', 'inbox:shared').selection, undefined)
+
+  const projectModel = build({
+    inbox: {
+      ...baseInbox,
+      activeRoute: { ...baseInbox.activeRoute, projectId: 'proj-1' },
+    },
+  })
+  assert.equal(row(projectModel, 'inbox', 'inbox:projects').selection, 'ancestor')
+  const projRows = itemsOf(row(projectModel, 'inbox', 'inbox:projects').children) as SidebarMenuRow[]
+  assert.equal(projRows[0]?.selection, 'current')
+  projRows[0]?.onSelect()
+  row(directModel, 'inbox', 'inbox:direct').onSelect()
+  row(directModel, 'inbox', 'inbox:shared').onSelect()
+  assert.deepEqual(opened, ['/channels/inbox/projects/proj-1', '/channels/inbox/direct', '/channels/inbox/shared'])
+})
+
 test('Starred is left out when nothing is starred', () => {
   assert.deepEqual(build().groups.map((held) => held.id), ['inbox', 'projects', 'channels', 'dms'])
 })

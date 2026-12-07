@@ -223,6 +223,7 @@
       "forwarded": "Forwarded",
       "markRead": "Mark as read",
       "markUnread": "Mark as unread",
+      "moreActions": "More actions",
       "move": "Move",
       "moveToFolder": "Move to folder",
       "organiseFailed": "Could not update conversations. Try again.",
@@ -364,6 +365,18 @@
     "connectEmailHelp": "Connect Gmail, Microsoft 365, or IMAP to read and reply inside Channels.",
     "connectedMailHeading": "Connected email",
     "degradedBannerHeading": "Some accounts could not refresh right now",
+    "degradedReasons": {
+      "needs_reauthorization": "Sign in again to resume syncing.",
+      "disabled": "Mailbox syncing is switched off.",
+      "no_read_access": "This mailbox does not allow reading.",
+      "rate_limited": "Temporarily rate limited by the provider. Try again shortly.",
+      "timeout": "Timed out while contacting the mail provider.",
+      "stale_cursor": "Folder view changed. Refresh to reload.",
+      "unsupported_filter": "This search filter isn’t supported by the mail provider.",
+      "unavailable": "Temporarily unavailable from the mail provider.",
+      "upstream_error": "Temporarily unavailable from the mail provider.",
+      "unknown": "Could not refresh this mailbox."
+    },
     "direct": "Direct",
     "expandFolders": "Expand folders for {{email}}",
     "expandSection": "Expand {{section}}",
@@ -400,7 +413,7 @@
     "selectSpace": "Space"
   },
   "bridges": {
-    "amount": "Amount (optional)",
+    "amount": "Amount",
     "amountPlaceholder": "125.00",
     "confirmSharedAction": "Continue and share",
     "confirmSharedChannelBody": "This conversation comes from a personal mailbox. Sharing it posts an excerpt into the selected shared channel.",

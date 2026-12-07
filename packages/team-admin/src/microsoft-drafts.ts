@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   createMicrosoftDraft,
   deleteMicrosoftDraft,
@@ -319,16 +319,38 @@ export const sendMicrosoftDraftForUser = async (
 /** Cancel a held send inside the undo window. */
 export const undoHeldMicrosoftSend = async (
   prisma: PrismaClient,
-  input: { organizationId: string; userId: string; draftActionId: string },
+  input: { organizationId: string; userId: string; draftActionId: string; now?: Date },
 ): Promise<MicrosoftDraftActionRecord> => {
+  const now = input.now ?? new Date()
   const claimed = await prisma.microsoftDraftAction.updateMany({
     where: {
-      id: input.draftActionId, organizationId: input.organizationId, ownerUserId: input.userId, state: 'sending',
+      id: input.draftActionId,
+      organizationId: input.organizationId,
+      ownerUserId: input.userId,
+      state: 'sending',
+      sendAfter: { gt: now },
     },
     data: { state: 'draft', sendAfter: null, claimedAt: null, heldHumanSendFingerprint: null },
   })
-  if (claimed.count !== 1) throw new MicrosoftDraftError('DRAFT_NOT_SENDABLE')
+  if (claimed.count !== 1) {
+    const existing = await findOwned(prisma, input)
+    if (!existing) throw new MicrosoftDraftError('DRAFT_NOT_FOUND')
+    if (existing.state === 'draft') return toMicrosoftRecord(existing)
+    throw new MicrosoftDraftError('DRAFT_NOT_SENDABLE')
+  }
   return toMicrosoftRecord(
     await prisma.microsoftDraftAction.findUniqueOrThrow({ where: { id: input.draftActionId } }),
   )
+}
+
+/** Attach the chat message that carries this draft's card. */
+export const attachMicrosoftDraftMessage = async (
+  prisma: Prisma.TransactionClient,
+  draftActionId: string,
+  messageId: string,
+): Promise<void> => {
+  await prisma.microsoftDraftAction.update({
+    where: { id: draftActionId },
+    data: { messageId },
+  })
 }

@@ -1,6 +1,7 @@
 import { canUseTeamSection } from '@nessie/db'
 import { SPREADSHEET_IMPORT_LIMITS } from '@nessie/knowledge'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
+import { canInheritMcpResources } from '../services/mcp-agent/access-inheritance.js'
 import { agentGrantDeps, type AgentGrantDeps } from '../services/mcp-agent/agent-connection-grant.js'
 import { verifyAgentAccessCredential } from '../services/mcp-agent/agent-credential.js'
 import { replaceAgentTeamAvatar } from '../services/mcp-agent/team-avatar.js'
@@ -179,7 +180,7 @@ export const registerMcpEndpointRoutes = (
       reply.raw.once('close', () => disconnected.abort())
       // One tool context per team a call runs in: the same predicates every
       // time, each closed over that team's actor rather than the approving one.
-      const inheritMailboxAccess = request.mcpAccessInheritanceEnabled === true
+      const inheritMailboxAccess = canInheritMcpResources(credential, request.mcpAccessInheritanceEnabled === true)
         && hasAnyMailAccessScope(credential.scopes)
       const contextFor = (teamActor: AuthorizedActionContext): McpToolContext => ({
         mail: mailFor(teamActor, inheritMailboxAccess, async () => {
@@ -192,7 +193,8 @@ export const registerMcpEndpointRoutes = (
           const { resourceOrigin, resourceTeamId } = current.credential
           if ((resourceOrigin && resourceOrigin !== resolveMcpResourceOrigin(request, deps.config))
             || (resourceTeamId && resourceTeamId !== request.params.teamId)) return null
-          const inheritanceEnabled = current.inheritanceEnabled && hasAnyMailAccessScope(current.scopes)
+          const inheritanceEnabled = canInheritMcpResources(current.credential, current.inheritanceEnabled)
+            && hasAnyMailAccessScope(current.scopes)
           if (current.credential.allTeams) {
             const id = teamActor.actionContext.uoaIdentity?.teamId ?? teamActor.tenant.teamId
             if (!id) return null

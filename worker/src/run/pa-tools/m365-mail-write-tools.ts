@@ -150,7 +150,7 @@ export const runM365OrganiseTool = async (
   return {
     connectorUsage: {
       calls: results.length,
-      connectorType: 'microsoft',
+      connectorType: 'email',
       operation: 'mail.organise',
       target: accountId,
       unitType: 'threads',
@@ -222,7 +222,7 @@ export const runM365ComposeTool = async (
   return {
     connectorUsage: {
       calls: 1,
-      connectorType: 'microsoft',
+      connectorType: 'email',
       operation: 'mail.compose',
       target: accountId,
       unitType: 'drafts',
@@ -306,7 +306,7 @@ export const runM365SendTool = async (
   return {
     connectorUsage: {
       calls: 1,
-      connectorType: 'microsoft',
+      connectorType: 'email',
       operation: 'mail.send',
       target: accountId,
       unitType: 'messages',

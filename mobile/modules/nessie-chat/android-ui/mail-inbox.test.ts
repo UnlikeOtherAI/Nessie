@@ -68,6 +68,14 @@ test('inbox route parser covers /channels/inbox/* and redirects legacy paths', (
   assert.equal(buildMailThreadPath('gmail', 'g1', 't1'), '/channels/inbox/mail/gmail/g1/threads/t1')
   assert.equal(buildMailComposePath({ source: 'gmail', accountId: 'g1', mode: 'reply' }),
     '/channels/inbox/mail/gmail/g1/compose?mode=reply')
+  assert.equal(buildMailComposePath(), '/channels/inbox/mail/compose')
+  assert.equal(parseInboxRoute('/channels/inbox/mail/compose')?.kind, 'compose')
+  assert.equal(parseInboxRoute('/channels/inbox/mail/gmail/g1/thr-9')?.kind, 'mail')
+  assert.equal(parseInboxRoute('/channels/inbox/mail/gmail/g1/compose?mode=reply_all')?.kind, 'compose')
+  const modeAll = parseInboxRoute('/channels/inbox/mail/gmail/g1/compose?replyAll=1')
+  assert.equal(modeAll?.kind === 'compose' ? modeAll.mode : undefined, 'replyAll')
+  assert.equal(parseInboxRoute('/channels/inbox/mail/gmail/g1/compose?agentCard=card-1'), null)
+  assert.equal(parseInboxRoute('/channels/inbox/unread?channelId=ch-1'), null)
 })
 
 test('mail localization covers all 8 mobile locales with exact labels and zero forbidden terms', () => {

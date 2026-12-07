@@ -362,7 +362,11 @@ dbTest('Microsoft drafts: create, hold, undo, hold again and send once', async (
   await assert.rejects(composeMicrosoftDraftForUser(f.prisma,
     { ...input, message: { ...input.message, body: 'Other' } }, outlook), { code: 'DRAFT_CHANGED' })
 
-  const hold = () => sendMicrosoftDraftForUser(f.prisma, { ...f.actor, draftActionId: action.id, holdMs: 15_000 }, outlook)
+  const hold = () => sendMicrosoftDraftForUser(
+    f.prisma,
+    { ...f.actor, draftActionId: action.id, holdMs: 15_000 },
+    outlook,
+  )
   assert.equal((await hold()).status, 'held')
   assert.equal((await undoHeldMicrosoftSend(f.prisma, { ...f.actor, draftActionId: action.id })).state, 'draft')
 

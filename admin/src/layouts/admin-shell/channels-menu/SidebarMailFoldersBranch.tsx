@@ -111,7 +111,9 @@ export const SidebarMailFoldersBranch: SidebarBranchAdapter<SidebarMailFoldersPa
       onSelect: () => onCompose(account),
       tone: 'quiet',
     },
-    ...(foldersQuery.data ?? []).map((folder): SidebarMenuRow => {
+    ...(foldersQuery.data ?? [])
+      .filter((folder) => folder.selectable !== false)
+      .map((folder): SidebarMenuRow => {
       const target =
         folder.role === 'inbox' && folder.id.toUpperCase() === 'INBOX'
           ? basePath
