@@ -1,0 +1,58 @@
+import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { FinanceReceiptScanSchema } from '@nessie/schemas/finance-cash'
+import { useApiClient } from '../../../../providers/ApiClientProvider'
+import { receiptOriginal } from '../../../../facades/finance-cash/commands'
+import type { CashValues } from '../../../../facades/finance-cash/form'
+import { cashErrorKey } from '../../../../facades/finance-cash/api'
+import { readTeamContentContext } from '../../../../lib/team-content-context'
+
+export function CashReceiptScan({ file, scope, path = '/api/finance/cash/receipts/scan', canUse, onRead, onBusy }: {
+  scope: { organizationId?: string | null; teamId?: string | null }; path?: string; onBusy?: (busy: boolean) => void
+  file: File; canUse: () => boolean; onRead: (values: CashValues) => void
+}) {
+  const { t } = useTranslation('finance')
+  const api = useApiClient()
+  const latest = useRef({ canUse, onRead, onBusy })
+  latest.current = { canUse, onRead, onBusy }
+  const active = useRef<AbortController | null>(null)
+  const [status, setStatus] = useState<'idle' | 'reading' | 'review' | 'manual' | 'receiptCredits'>('idle')
+  useEffect(() => () => {
+    active.current?.abort()
+  }, [])
+  const scan = async () => {
+    if (active.current || !canUse()) return
+    const job = new AbortController()
+    active.current = job
+    const signal = AbortSignal.any([job.signal, readTeamContentContext().signal])
+    onBusy?.(true)
+    setStatus('reading')
+    try {
+      const source = await receiptOriginal(file)
+      signal.throwIfAborted()
+      if (!latest.current.canUse()) throw new Error('unavailable')
+      const result = await api.post(path, source, undefined, FinanceReceiptScanSchema, { signal })
+      signal.throwIfAborted()
+      if (!latest.current.canUse() || result.organizationId !== scope.organizationId || result.teamId !== scope.teamId)
+        throw new Error('unavailable')
+      const facts = result.facts
+      if (!facts || !(facts.supplier || facts.date || facts.money)) { setStatus('manual'); return }
+      latest.current.onRead({ merchant: facts.supplier ?? '', date: facts.date ?? '',
+        description: facts.supplier ?? '', currency: facts.money?.currency ?? '', amount: facts.money?.amount ?? '',
+        vatAmount: facts.vatAmount ?? '' })
+      setStatus('review')
+    } catch (error) {
+      if (!signal.aborted) setStatus(cashErrorKey(error) === 'receiptCredits' ? 'receiptCredits' : 'manual')
+    } finally {
+      if (!signal.aborted) latest.current.onBusy?.(false)
+      active.current = null
+    }
+  }
+  return <div className="grid justify-items-start gap-2">
+    {status === 'idle' ? <p className="text-sm">{t('cash.scanConsent')}</p> : null}
+    {status !== 'idle' ? <p role="status">{status === 'receiptCredits' ? t('cash.receiptCredits')
+      : t('cash.scanState.' + status)}</p> : null}
+    {status !== 'review' && <button type="button" className="admin-button admin-button-secondary min-h-11"
+      disabled={status === 'reading' || !canUse()} onClick={() => { void scan() }}>{t('cash.scanDetails')}</button>}
+  </div>
+}

@@ -19507,6 +19507,8 @@ model FinanceCashSupplier {
 }
 
 model FinanceCashReceipt {
+  merchant   String?
+  vatAmount  Decimal? @map("vat_amount") @db.Decimal(21, 3)
   id         String @id @default(uuid()) @db.Uuid
   bookId     String @map("book_id") @db.Uuid
   supplierId String? @map("supplier_id") @db.Uuid

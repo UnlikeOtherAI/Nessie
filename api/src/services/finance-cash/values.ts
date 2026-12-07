@@ -22,7 +22,7 @@ export const entryAmount = (currency: string, amount: string) => {
   if (!/[1-9]/.test(normalized.amount)) throw new FinanceCashError('invalid')
   return normalized.amount
 }
-export function receiptBytes(command: Extract<FinanceCashCommand, { action: 'receipt' }>) {
+export function receiptBytes(command: Pick<Extract<FinanceCashCommand, { action: 'receipt' }>, 'original' | 'mime' | 'filename'>) {
   const bytes = Buffer.from(command.original, 'base64')
   const signature = command.mime === 'application/pdf' ? '255044462d' : command.mime === 'image/png'
     ? '89504e470d0a1a0a' : 'ffd8ff'

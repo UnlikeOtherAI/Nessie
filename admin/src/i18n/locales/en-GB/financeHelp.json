@@ -70,7 +70,7 @@
   },
   "receipts": {
     "summary": "Expense receipts: the original file and whether the expense is recorded.",
-    "add": "Choose the “{{original}}” (PDF, JPEG or PNG up to 5 MiB), then enter “{{description}}”, “{{date}}”, “{{currency}}” and “{{amount}}”. “{{number}}” and “{{supplier}}” are optional.",
+    "add": "Choose the “{{original}}” (PDF, JPEG or PNG up to 10 MiB), then enter “{{description}}”, “{{date}}”, “{{currency}}” and “{{amount}}”. “{{number}}” and “{{supplier}}” are optional.",
     "suggestion": "The form starts with “{{skip}}”. Choose “{{suggest}}” to request a suggestion after the receipt is saved. Open the saved receipt to review and confirm the category.",
     "open": "Record the expense, edit the receipt, link it or void it.",
     "clientPayments": "These receipts are expenses. Money received from clients is recorded under “{{settlements}}”.",

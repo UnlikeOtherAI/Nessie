@@ -70,7 +70,7 @@
   },
   "receipts": {
     "summary": "Recibos de gastos: el archivo original y si el gasto está registrado.",
-    "add": "Elija «{{original}}» (PDF, JPEG o PNG de hasta 5 MiB) y rellene «{{description}}», «{{date}}», «{{currency}}» y «{{amount}}». «{{number}}» y «{{supplier}}» son opcionales.",
+    "add": "Elija «{{original}}» (PDF, JPEG o PNG de hasta 10 MiB) y rellene «{{description}}», «{{date}}», «{{currency}}» y «{{amount}}». «{{number}}» y «{{supplier}}» son opcionales.",
     "suggestion": "El formulario empieza con «{{skip}}». Elija «{{suggest}}» para pedir una sugerencia después de guardar el recibo. Abra el recibo guardado para revisar la categoría y confirmarla.",
     "open": "Registrar el gasto, editar, vincular o anular el recibo.",
     "clientPayments": "Estos recibos son gastos. El dinero recibido de clientes se registra en «{{settlements}}».",

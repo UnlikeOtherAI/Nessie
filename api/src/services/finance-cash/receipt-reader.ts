@@ -4,7 +4,7 @@ import { FinanceCurrencySchema } from '@nessie/schemas/finance-money'
 import { FinanceNativeRuleDateSchema } from '@nessie/schemas/finance-native-rules'
 import type { ModelMessage } from '@nessie/runtime'
 import { z } from 'zod'
-import { normalizeFinanceMoney } from '../finance-money/index.js'
+import { financeMoneyToMinorUnits, normalizeFinanceMoney } from '../finance-money/index.js'
 
 /*
  * One model call reads one expense receipt and picks a category from the team's
@@ -23,7 +23,8 @@ You read one expense receipt and choose which of the team's expense categories f
 - categoryIndex: the index of the one category in categories that fits, or null when none of them does. Never invent a category.
 - reason: one short sentence naming what on the receipt led to that answer, written in the language of the category names.
 - supplier, date (YYYY-MM-DD), total and currency (ISO 4217) are copied from the receipt itself, never from the entered values. Use null for anything the receipt does not show. total is the amount paid, as a plain decimal with a dot and no separators.
-Return only JSON: {"readable":true,"categoryIndex":0,"reason":"","supplier":null,"date":null,"total":null,"currency":null}`
+- vatAmount is the total VAT printed on the receipt as a decimal amount, or null. Never calculate it or use a percentage.
+Return only JSON: {"readable":true,"categoryIndex":0,"reason":"","supplier":null,"date":null,"total":null,"currency":null,"vatAmount":null}`
 
 const optionalText = z.string().trim().min(1).nullable().catch(null)
 const AnswerSchema = z.object({
@@ -34,6 +35,7 @@ const AnswerSchema = z.object({
   date: optionalText,
   total: z.union([z.string(), z.number()]).nullable().catch(null),
   currency: optionalText,
+  vatAmount: z.union([z.string(), z.number()]).nullable().catch(null),
 })
 
 export type ReceiptReaderInput = {
@@ -72,6 +74,7 @@ export type ReceiptReading = {
   state: Extract<FinanceReceiptSuggestionState, 'suggested' | 'no_match' | 'unreadable'>
   categoryId: string | null
   reason: string | null
+  vatAmount?: string | null
   read: FinanceReceiptReadFacts | null
 }
 
@@ -85,6 +88,9 @@ export const receiptReading = (input: ReceiptReaderInput, raw: unknown): Receipt
   const date = FinanceNativeRuleDateSchema.safeParse(answer.date)
   const read = { supplier: answer.supplier?.slice(0, 240) ?? null, date: date.success ? date.data : null,
     money: readMoney(answer.total, answer.currency) }
-  return { state: category ? 'suggested' : 'no_match', categoryId: category?.id ?? null,
+  const vat = readMoney(answer.vatAmount, answer.currency)
+  const vatAmount = read.money && vat && financeMoneyToMinorUnits(vat) <= financeMoneyToMinorUnits(read.money)
+    ? vat.amount : null
+  return { vatAmount, state: category ? 'suggested' : 'no_match', categoryId: category?.id ?? null,
     reason: answer.reason?.slice(0, FINANCE_RECEIPT_SUGGESTION_REASON_LIMIT) ?? null, read }
 }
