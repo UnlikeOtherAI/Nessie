@@ -33,3 +33,16 @@ test('Finance calendar inputs keep form names, local dates, bounds and optional 
     assert.ok(day.validity.valueMissing)
   } finally { window.close() }
 })
+
+test('a retained incomplete draft date stays visible and correctable', () => {
+  const html = renderToStaticMarkup(h(FinanceInput, {
+    type: 'date', value: '2026-02-30', name: 'issueDate', onChange: () => {},
+  }))
+  const { window } = new JSDOM(html)
+  try {
+    const original = window.document.querySelector<HTMLInputElement>('[name="issueDate"]')!
+    assert.equal(original.value, '2026-02-30')
+    assert.equal(original.type, 'text')
+    assert.ok(window.document.querySelector('input[type="date"]'))
+  } finally { window.close() }
+})

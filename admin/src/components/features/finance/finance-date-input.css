@@ -33,3 +33,12 @@
   opacity: 0;
   cursor: pointer;
 }
+
+/* Retained incomplete drafts keep an editable text field and a native replacement picker. */
+.finance-date-input > .finance-date-replacement {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block: 0;
+  inline-size: 2.25rem;
+  opacity: 0;
+}
