@@ -44,7 +44,8 @@ export async function payrollHome(db: PrismaClient, actor: AuthorizedActionConte
     const snapshot = await db.$transaction(async tx => {
       const restricted = limit !== null
       const employees = peopleVisible && !restricted ? await tx.payrollEmployee.findMany({ where: { book },
-        orderBy: { employeeNumber: 'asc' }, include: { terms: { orderBy: { effectiveOn: 'desc' } } } }) : []
+        orderBy: { employeeNumber: 'asc' }, include: { terms: { orderBy: { effectiveOn: 'desc' },
+          include: { department: { select: { name: true } } } } } }) : []
       const periods = runsVisible ? await tx.payrollPeriod.findMany({ where: { book, ...(!readDraft && { status: 'finalized' }),
         ...(restricted && { entries: { some: { term: { departmentId: { in: limit } } } } }) },
         orderBy: [{ endOn: 'desc' }, { id: 'asc' }] }) : []
@@ -56,7 +57,8 @@ export async function payrollHome(db: PrismaClient, actor: AuthorizedActionConte
             select: { id: true, name: true }, orderBy: { name: 'asc' } } } })
       const today = new Date()
       return { employees: employees.map(employee => ({ id: employee.id, employerId: employee.employerId,
-        employeeNumber: employee.employeeNumber, terms: employee.terms.map(term => ({ ...termRecord(term), departmentId: term.departmentId })) })),
+        employeeNumber: employee.employeeNumber, terms: employee.terms.map(term => ({ ...termRecord(term),
+          departmentId: term.departmentId, departmentName: term.department?.name ?? null })) })),
         periods: periods.map(p => ({ ...periodRecord(p), ...(restricted && { reason: null }) })),
         employers: choices.flatMap(e => {
           const version = e.versions.find(v => v.effectiveOn <= today) ?? e.versions.at(-1)

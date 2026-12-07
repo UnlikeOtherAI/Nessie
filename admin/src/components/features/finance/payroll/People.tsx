@@ -63,6 +63,7 @@ export function PayrollPeople({ session, person, adding = false }: { session: Pa
         <DataTable label={t('contract')} expandable={false} rows={person.terms} rowKey={term => term.id} columns={[
           { key: 'from', header: t('from'), render: term => date(term.effectiveOn) },
           { key: 'job', header: t('jobTitle'), render: term => term.jobTitle },
+          { key: 'department', header: t('department'), render: term => term.departmentName ?? t('unassigned') },
           { key: 'amount', header: t('basePay'), render: term => <Money amount={term.basePay} currency={term.currency} /> },
           { key: 'frequency', header: t('frequency'), render: term => t(term.frequency) },
           { key: 'country', header: t('country'), render: term => term.country },
