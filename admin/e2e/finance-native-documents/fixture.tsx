@@ -42,11 +42,15 @@ const router = createMemoryRouter([{ element: <NavigationFixtureFrame />, childr
 activateTeamContent({ apiOrigin: location.origin, userId: data.me.user.id,
   organizationId: data.me.context.organizationId, teamId: data.me.context.teamId! })
 const Fixture = () => {
-  const [me, setMe] = useState(data.me)
+  const [me, setMe] = useState<AuthSessionContextValue['me']>(data.me)
   Object.assign(window, { __financeNativeDocumentsFixture: { ...data, router,
-    retire: retireTeamContent, retirePilot: () => setMe({ ...me, context: { ...me.context, teamId: null } }) } })
+    retire: retireTeamContent, signOut: () => {
+      retireTeamContent()
+      setMe(null)
+    } } })
   return <QueryClientProvider client={queries}>
-    <AuthSessionContext.Provider value={{ me } as AuthSessionContextValue}>
+    <AuthSessionContext.Provider value={{ me, token: null,
+      sessionState: me ? 'authenticated' : 'unauthenticated' } as AuthSessionContextValue}>
       <RouterProvider router={router} /></AuthSessionContext.Provider>
   </QueryClientProvider>
 }

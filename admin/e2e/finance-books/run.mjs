@@ -95,7 +95,7 @@ try {
       await page.getByRole('dialog').getByRole('button', { name: copy.retire, exact: true }).click()
       await setup.getByText(copy.retired, { exact: true }).waitFor()
       await take(page, viewport.width, 'retired')
-      await page.evaluate(() => window.__financeBooksFixture.switchPrincipal())
+      await page.evaluate(() => window.__financeBooksFixture.signOut())
       await setup.waitFor({ state: 'detached' })
       assert.equal(await setup.count(), 0)
       await page.getByRole('button', { name: /Apps/ }).first().click()
