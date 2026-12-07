@@ -5,7 +5,12 @@ import {
   ATTACHMENT_SELECT, graphAttachmentContent, graphAttachmentContentId, graphAttachmentMetadata,
   graphAttachmentsForMessage, MicrosoftMailAttachmentLimitError, type MicrosoftMailAttachment,
 } from './mail-attachments.js'
-import { FLAGGED_FOLDER, microsoftFolderIdFor } from './mail-folders.js'
+import {
+  EXCLUDED_EXTERNAL_WELL_KNOWN_FOLDERS,
+  FLAGGED_FOLDER,
+  isExcludedExternalFolderName,
+  microsoftFolderIdFor,
+} from './mail-folders.js'
 import {
   conversationFilter, filterString, IMMUTABLE_MAIL_IDS, MAIL_FOLDERS, MAIL_MESSAGES, mailPages,
   mailPathId, mailQuery, messagePath, newestFirst, receivedAt, type GraphMailMessage,
@@ -19,6 +24,8 @@ export {
 } from './mail-attachments.js'
 export { type MicrosoftMailCalendarInvite } from './mail-ics.js'
 
+export type MicrosoftMailExternalRead = { signal?: AbortSignal }
+
 export type MicrosoftMailThreadsQuery = {
   folder?: string
   pageSize?: number
@@ -28,8 +35,10 @@ export type MicrosoftMailThreadsQuery = {
   query?: string
   from?: string
   to?: string
+  subject?: string
   since?: string
   before?: string
+  externalReader?: MicrosoftMailExternalRead
 }
 
 export type MicrosoftMailThreadSummary = {
@@ -49,7 +58,7 @@ export type MicrosoftMailThreadSummary = {
 
 const SUMMARY_SELECT = [
   'id', 'conversationId', 'subject', 'bodyPreview', 'from', 'toRecipients', 'ccRecipients', 'bccRecipients',
-  'receivedDateTime', 'sentDateTime', 'isRead', 'flag', 'hasAttachments', 'parentFolderId', 'categories',
+  'receivedDateTime', 'sentDateTime', 'isRead', 'isDraft', 'flag', 'hasAttachments', 'parentFolderId', 'categories',
 ].join(',')
 const DETAIL_SELECT = SUMMARY_SELECT + ',body,internetMessageId,internetMessageHeaders,replyTo'
 const MAX_CONVERSATION_MESSAGES = 200
@@ -97,17 +106,42 @@ type MailFilters = {
 }
 
 const matchingMessage = (
-  message: GraphMailMessage, query: MicrosoftMailThreadsQuery, filters: MailFilters,
+  message: GraphMailMessage,
+  query: MicrosoftMailThreadsQuery,
+  filters: MailFilters,
+  excludedFolders: Set<string>,
 ): boolean => {
+  if (query.externalReader) {
+    if (message.isDraft === true) return false
+    if (message.parentFolderId && excludedFolders.has(message.parentFolderId)) return false
+  }
   const time = receivedAt(message) ?? ''
+  const subjectSearch = query.subject?.trim().toLowerCase()
   return (!filters.unread || isUnread(message))
     && (!filters.flagged || isFlagged(message))
     && (!filters.attachments || hasFiles(message))
     && (!filters.archive || message.parentFolderId === filters.archive)
     && (!filters.since || time >= filters.since)
     && (!filters.before || (time !== '' && time < filters.before))
+    && (!subjectSearch || Boolean(message.subject?.toLowerCase().includes(subjectSearch)))
     && (!query.from || (message.from && recipientMatches(message.from, query.from)) || false)
     && (!query.to || Boolean(message.toRecipients?.some((recipient) => recipientMatches(recipient, query.to!))))
+}
+
+const externalExcludedFolderIds = async (
+  client: MicrosoftGraphClient,
+  accessToken: string,
+  signal?: AbortSignal,
+): Promise<Set<string>> => {
+  const ids = await Promise.all(EXCLUDED_EXTERNAL_WELL_KNOWN_FOLDERS.map(async (name) => {
+    try {
+      return await client.wellKnownFolderId(accessToken, name, signal)
+    } catch (error) {
+      if (error instanceof MicrosoftApiError && error.status === 404) return undefined
+      throw error
+    }
+  }))
+  return new Set(ids.filter((id): id is string => Boolean(id)))
 }
 
 const summarize = (id: string, messages: GraphMailMessage[], folder?: string): MicrosoftMailThreadSummary => {
@@ -168,7 +202,12 @@ const readCursor = (token: string | undefined, scope: string): ThreadPosition | 
 export const listMicrosoftThreads = async (
   client: MicrosoftGraphClient, accessToken: string, query: MicrosoftMailThreadsQuery = {},
 ): Promise<{ items: MicrosoftMailThreadSummary[]; nextCursor?: string }> => {
-  const { folder } = query
+  const external = query.externalReader
+  const signal = external?.signal
+  if (external && query.folder && isExcludedExternalFolderName(query.folder)) {
+    return { items: [] }
+  }
+  const folder = query.folder ?? (external ? 'inbox' : undefined)
   const selection = folder?.toLowerCase()
   const pageSize = typeof query.pageSize === 'number' && Number.isFinite(query.pageSize)
     ? Math.min(Math.max(Math.trunc(query.pageSize), 1), 100) : 25
@@ -177,16 +216,22 @@ export const listMicrosoftThreads = async (
   const search = query.query?.toLowerCase()
     .replace(/[^\p{L}\p{N}\p{M}@._+\s-]/gu, ' ').replace(/\s+/g, ' ').trim()
   if (query.query?.trim() && !search) return { items: [] }
+  const excludedFolders = external
+    ? await externalExcludedFolderIds(client, accessToken, signal)
+    : new Set<string>()
   const filters = {
     unread: Boolean(query.unreadOnly || query.filter === 'unread'),
     flagged: Boolean(selection === FLAGGED_FOLDER || query.filter === 'flagged'),
     attachments: query.filter === 'attachments' || query.filter === 'files',
     since: dateFilter(query.since),
     before: dateFilter(query.before),
-    archive: selection === 'archive' ? await microsoftFolderIdFor(client, accessToken, 'archive') : undefined,
+    archive: selection === 'archive' ? await microsoftFolderIdFor(client, accessToken, 'archive', signal) : undefined,
   }
   const folderId = folder && selection !== 'all' && selection !== FLAGGED_FOLDER && selection !== 'archive'
-    ? await microsoftFolderIdFor(client, accessToken, folder) : undefined
+    ? await microsoftFolderIdFor(client, accessToken, folder, signal) : undefined
+  if (external && folderId && excludedFolders.has(folderId)) {
+    return { items: [] }
+  }
   const endpoint = folderId ? MAIL_FOLDERS + '/' + mailPathId(folderId) + '/messages' : MAIL_MESSAGES
   const params: Record<string, string> = { $select: SUMMARY_SELECT, $top: '100' }
   if (search) {
@@ -206,7 +251,8 @@ export const listMicrosoftThreads = async (
     params.$orderby = 'receivedDateTime desc'
   }
   const url = mailQuery(endpoint, params)
-  const scope = createHash('sha256').update(JSON.stringify([url, folder, query.from, query.to, filters]))
+  const scope = createHash('sha256')
+    .update(JSON.stringify([url, folder, query.from, query.to, query.subject, filters]))
     .digest('base64url').slice(0, 22)
   const after = readCursor(query.pageToken, scope)
   // Replaying the bounded provider window keeps a conversation on one page
@@ -214,10 +260,10 @@ export const listMicrosoftThreads = async (
   const groups = new Map<string, GraphMailMessage[]>()
   const seen = new Set<string>()
   for await (const page of mailPages<GraphMailMessage>(client, accessToken, url, 'messages.list',
-    search ? { ConsistencyLevel: 'eventual' } : {})) {
+    search ? { ConsistencyLevel: 'eventual' } : {}, signal)) {
     for (const message of page.value ?? []) {
       if (!message.id || !message.conversationId || seen.has(message.id)) continue
-      if (!matchingMessage(message, query, filters)) continue
+      if (!matchingMessage(message, query, filters, excludedFolders)) continue
       seen.add(message.id)
       const group = groups.get(message.conversationId) ?? []
       group.push(message)
@@ -352,8 +398,18 @@ const readMessage = async (
 }
 
 export const readMicrosoftConversation = async (
-  client: MicrosoftGraphClient, accessToken: string, input: { accountId: string; threadId: string; folder?: string },
+  client: MicrosoftGraphClient,
+  accessToken: string,
+  input: { accountId: string; threadId: string; folder?: string; externalReader?: MicrosoftMailExternalRead },
 ): Promise<MicrosoftMailConversation> => {
+  const external = input.externalReader
+  const signal = external?.signal
+  if (external && input.folder && isExcludedExternalFolderName(input.folder)) {
+    return { id: input.threadId, messages: [], earlierMessagesMayExist: false }
+  }
+  const excludedFolders = external
+    ? await externalExcludedFolderIds(client, accessToken, signal)
+    : new Set<string>()
   const url = mailQuery(MAIL_MESSAGES, {
     $filter: conversationFilter(input.threadId),
     $select: DETAIL_SELECT,
@@ -364,9 +420,14 @@ export const readMicrosoftConversation = async (
   let more = false
   for await (const page of mailPages<GraphMailMessage>(client, accessToken, url, 'messages.conversation', {
     Prefer: IMMUTABLE_MAIL_IDS + ', outlook.body-content-type="html"',
-  })) {
+  }, signal)) {
     for (const message of page.value ?? []) {
-      if (message.id && message.conversationId === input.threadId) found.set(message.id, { ...message, id: message.id })
+      if (!message.id || message.conversationId !== input.threadId) continue
+      if (external) {
+        if (message.isDraft === true) continue
+        if (message.parentFolderId && excludedFolders.has(message.parentFolderId)) continue
+      }
+      found.set(message.id, { ...message, id: message.id })
     }
     more = Boolean(page['@odata.nextLink'])
   }

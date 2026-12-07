@@ -9,7 +9,7 @@ import type {
 } from '@nessie/schemas'
 
 import { listConnectedMailAccounts } from './connected-mail-accounts.js'
-import { ConnectedMailError, refuseExternalRead, type Actor, type ConnectedMailDeps } from './connected-mail-core.js'
+import { ConnectedMailError, externalReadFor, type Actor, type ConnectedMailDeps } from './connected-mail-core.js'
 import { listConnectedMailThreads } from './connected-mail.js'
 
 /**
@@ -111,7 +111,7 @@ export const listUnifiedConnectedMailThreads = async (
   query: ConnectedMailUnifiedThreadsQuery,
   deps: ConnectedMailDeps,
 ): Promise<ConnectedMailUnifiedPage> => {
-  refuseExternalRead(deps)
+  const external = externalReadFor(deps)
   const cursors = decodeCursor(query.cursor)
   const filters = { ...query, cursor: undefined }
   const accounts = await listConnectedMailAccounts(prisma, actor)
@@ -137,7 +137,7 @@ export const listUnifiedConnectedMailThreads = async (
           source: account.source,
           accountId: account.id,
           // IMAP already defaults to INBOX; the label providers default to all mail.
-          ...(account.source === 'mailbox' ? {} : { folder: 'inbox' }),
+          ...(account.source === 'mailbox' || (external && !external.allowFolders) ? {} : { folder: 'inbox' }),
           ...(position.c ? { cursor: position.c } : {}),
         }, deps), deps.unifiedAccountTimeoutMs ?? ACCOUNT_TIMEOUT_MS)
         const accountRef = { accountId: account.id, source: account.source, label: account.label,

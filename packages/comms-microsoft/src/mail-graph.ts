@@ -57,6 +57,7 @@ export const MAIL_PAGE_LIMIT = 20
 export async function* mailPages<T>(
   client: MicrosoftGraphClient, accessToken: string, url: string, operation: string,
   headers: Record<string, string> = {},
+  signal?: AbortSignal,
 ): AsyncGenerator<MailPage<T>> {
   const pathname = new URL(url).pathname
   const seen = new Set<string>()
@@ -69,6 +70,7 @@ export async function* mailPages<T>(
     seen.add(safe)
     const page = await client.mailRequest<MailPage<T>>(accessToken, operation, safe, {
       headers: { Prefer: IMMUTABLE_MAIL_IDS, ...headers },
+      ...(signal ? { signal } : {}),
     })
     yield page
     url = page['@odata.nextLink'] ?? ''

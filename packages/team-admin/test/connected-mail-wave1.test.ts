@@ -163,11 +163,25 @@ dbTest('Microsoft 365: accounts, threads, a conversation, folders and organising
   assert.deepEqual(calls.filter((call) => call.method === 'PATCH').map((call) => [call.path, call.body]),
     [['/messages/m1', '{"isRead":true}']])
 
-  await assert.rejects(listConnectedMailThreads(f.prisma, f.actor, { ...ref, pageSize: 25 }, {
+  const extPage = await listConnectedMailThreads(f.prisma, f.actor, { ...ref, pageSize: 25 }, {
     ...outlook, externalMailRead: { signal: new AbortController().signal },
-  }), { code: 'CAPABILITY_UNSUPPORTED' })
-  await assert.rejects(listConnectedMailThreads(f.prisma, f.actor, { ...ref, pageSize: 25, subject: 'x' }, outlook),
-    { code: 'UNSUPPORTED_FILTER' })
+  })
+  assert.deepEqual(extPage.items.map((item) => item.id), ['c3', 'c2', 'c1'])
+  const subjectPage = await listConnectedMailThreads(
+    f.prisma, f.actor, { ...ref, pageSize: 25, subject: 'c1' }, outlook,
+  )
+  assert.deepEqual(subjectPage.items.map((item) => item.id), ['c1'])
+  const writeOnly = await f.prisma.commsConnection.create({ data: {
+    organizationId: f.actor.organizationId, teamId: f.actor.teamId, ownerUserId: f.actor.userId,
+    provider: 'microsoft', status: 'active', externalTenantId: randomUUID(),
+    externalUserId: `write-only-${randomUUID()}@example.test`, grantedScopes: ['Mail.ReadWrite'],
+  } })
+  const writeOnlyAccount = (await listConnectedMailAccounts(f.prisma, f.actor))
+    .find((entry) => entry.id === writeOnly.id)
+  assert.deepEqual(
+    [writeOnlyAccount?.canRead, writeOnlyAccount?.canCompose, writeOnlyAccount?.canSend],
+    [true, true, false],
+  )
   await assert.rejects(listConnectedMailThreads(f.prisma, { ...f.actor, userId: randomUUID() },
     { ...ref, pageSize: 25 }, outlook), { code: 'NOT_FOUND' })
 })

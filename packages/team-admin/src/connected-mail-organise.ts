@@ -23,13 +23,13 @@ import { markCommsConnectionNeedsReauthorization } from './comms-credential-coor
 import {
   commonFailure,
   ConnectedMailError,
+  externalReadFor,
   gmailCredential,
   gmailFetch,
   mailboxForActor,
   microsoftClient,
   microsoftCredential,
   microsoftFailure,
-  refuseExternalRead,
   type Actor,
   type ConnectedMailDeps,
 } from './connected-mail-core.js'
@@ -94,7 +94,7 @@ export const listConnectedMailFolders = async (
   input: Account,
   deps: ConnectedMailDeps,
 ): Promise<ConnectedMailFolder[]> => {
-  refuseExternalRead(deps)
+  externalReadFor(deps)
   const validated = (folders: unknown) => ConnectedMailFolderSchema.array().parse(folders)
   if (input.source === 'gmail') {
     const credential = await gmailCredential(prisma, actor, input.accountId, deps)
@@ -113,7 +113,7 @@ export const listConnectedMailFolders = async (
       await microsoftCredential(prisma, actor, input.accountId, deps)
       return validated(folders)
     } catch (error) {
-      throw await microsoftFailure(prisma, credential.id, error)
+      throw await microsoftFailure(prisma, credential.id, error, deps)
     }
   }
   const connection = await mailboxForActor(prisma, actor, input.accountId, deps.authorizeSharedMailboxRead)
@@ -140,7 +140,7 @@ export const organiseConnectedMailThreads = async (
   input: Account & ConnectedMailOrganiseInput,
   deps: ConnectedMailDeps,
 ): Promise<ConnectedMailOrganiseResult> => {
-  refuseExternalRead(deps)
+  externalReadFor(deps)
   const { source, accountId, ...change } = input
   if (change.action === 'move' && !change.targetFolder) throw new ConnectedMailError('UNSUPPORTED_FILTER')
   if (source === 'gmail') {
@@ -161,7 +161,7 @@ export const organiseConnectedMailThreads = async (
     try {
       return await organiseMicrosoftThreads(microsoftClient(deps), credential.credential.accessToken, change)
     } catch (error) {
-      throw await microsoftFailure(prisma, credential.id, error)
+      throw await microsoftFailure(prisma, credential.id, error, deps)
     }
   }
   const connection = await mailboxForActor(prisma, actor, accountId, deps.authorizeSharedMailboxRead)

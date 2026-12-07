@@ -22,6 +22,17 @@ export type MicrosoftMailFolderSummary = {
 
 type GraphFolder = MicrosoftMailFolder & { unreadItemCount?: number; totalItemCount?: number }
 export const FLAGGED_FOLDER = 'flagged'
+export const EXCLUDED_EXTERNAL_WELL_KNOWN_FOLDERS: readonly MicrosoftWellKnownMailFolder[] = [
+  'drafts',
+  'junkemail',
+  'deleteditems',
+]
+
+export const isExcludedExternalFolderName = (folder: string): boolean => {
+  const name = folder.trim().toLowerCase()
+  return name === 'draft' || name === 'drafts' || name === 'spam' || name === 'junk'
+    || name === 'junkemail' || name === 'trash' || name === 'deleteditems'
+}
 
 const knownName = (folder: string): MicrosoftWellKnownMailFolder | undefined => {
   const name = folder.toLowerCase()
@@ -35,10 +46,10 @@ const knownName = (folder: string): MicrosoftWellKnownMailFolder | undefined => 
 }
 
 export const microsoftFolderIdFor = (
-  client: MicrosoftGraphClient, accessToken: string, folder: string,
+  client: MicrosoftGraphClient, accessToken: string, folder: string, signal?: AbortSignal,
 ): Promise<string> => {
   const known = knownName(folder)
-  return known ? client.wellKnownFolderId(accessToken, known) : Promise.resolve(folder)
+  return known ? client.wellKnownFolderId(accessToken, known, signal) : Promise.resolve(folder)
 }
 
 export const listMicrosoftFolders = async (

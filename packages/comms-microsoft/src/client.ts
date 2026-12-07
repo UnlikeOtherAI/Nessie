@@ -55,6 +55,7 @@ export type MicrosoftMessage = {
   lastModifiedDateTime?: string
   internetMessageId?: string
   parentFolderId?: string
+  isDraft?: boolean
   '@removed'?: { reason?: string }
 }
 
@@ -189,9 +190,16 @@ export class MicrosoftGraphClient {
     return body as MicrosoftGraphUser
   }
 
-  async wellKnownFolderId(accessToken: string, name: MicrosoftWellKnownMailFolder): Promise<string> {
+  async wellKnownFolderId(
+    accessToken: string,
+    name: MicrosoftWellKnownMailFolder,
+    signal?: AbortSignal,
+  ): Promise<string> {
     const { body } = await requestJson(this.fetchImpl, 'mailFolders.known',
-      `${MICROSOFT_GRAPH_BASE}/me/mailFolders/${name}?$select=id`, { headers: bearer(accessToken) })
+      `${MICROSOFT_GRAPH_BASE}/me/mailFolders/${name}?$select=id`, {
+        headers: bearer(accessToken),
+        ...(signal ? { signal } : {}),
+      })
     const id = (body as MicrosoftMailFolder).id
     if (!id) throw new Error('Graph returned no known folder identity')
     return id
@@ -201,6 +209,7 @@ export class MicrosoftGraphClient {
     method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
     body?: unknown
     headers?: Record<string, string>
+    signal?: AbortSignal
     notFoundOk?: boolean
   } = {}): Promise<T> {
     const { body } = await requestJson(this.fetchImpl, operation, assertGraphPageUrl(url), {
@@ -211,15 +220,22 @@ export class MicrosoftGraphClient {
       },
       method: init.method,
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
+      ...(init.signal ? { signal: init.signal } : {}),
       emptyOk: true,
       notFoundOk: init.notFoundOk,
     })
     return body as T
   }
 
-  async mailAttachmentBytes(accessToken: string, url: string, maxBytes: number): Promise<Uint8Array | undefined> {
+  async mailAttachmentBytes(
+    accessToken: string,
+    url: string,
+    maxBytes: number,
+    signal?: AbortSignal,
+  ): Promise<Uint8Array | undefined> {
     const response = await requestResponse(this.fetchImpl, 'attachments.value', assertGraphPageUrl(url), {
       headers: { ...bearer(accessToken), Prefer: 'IdType="ImmutableId"' },
+      ...(signal ? { signal } : {}),
     })
     return response.bytes?.(maxBytes)
   }

@@ -32,7 +32,6 @@ import {
   microsoftCredential,
   microsoftFailure,
   parseMailSearchDay,
-  refuseExternalRead,
   type Actor,
   type ConnectedMailDeps,
 } from './connected-mail-core.js'
@@ -101,17 +100,16 @@ const listMicrosoftMail = async (
   actor: Actor,
   input: ListConnectedMailThreadsInput,
   deps: ConnectedMailDeps,
+  external: ConnectedMailDeps['externalMailRead'],
 ) => {
-  refuseExternalRead(deps)
   if (deps.sharedGmailHistory) throw new ConnectedMailError('NOT_FOUND')
-  // Graph's thread listing has no subject filter, and a text search is not one.
-  if (input.subject !== undefined) throw new ConnectedMailError('UNSUPPORTED_FILTER')
   const credential = await microsoftCredential(prisma, actor, input.accountId, deps)
   try {
     const page = await listMicrosoftThreads(microsoftClient(deps), credential.credential.accessToken, {
       folder: input.folder, pageSize: input.pageSize, pageToken: input.cursor, unreadOnly: input.unreadOnly,
-      filter: input.filter, query: input.query, from: input.from, to: input.to,
+      filter: input.filter, query: input.query, from: input.from, to: input.to, subject: input.subject,
       since: input.since, before: input.before,
+      ...(external ? { externalReader: { signal: external.signal } } : {}),
     })
     await microsoftCredential(prisma, actor, input.accountId, deps)
     return validatedPage(page)
@@ -119,7 +117,7 @@ const listMicrosoftMail = async (
     if (input.cursor && error instanceof Error && error.message === '[comms-microsoft] Invalid mail page cursor') {
       throw new ConnectedMailError('STALE_CURSOR')
     }
-    throw await microsoftFailure(prisma, credential.id, error)
+    throw await microsoftFailure(prisma, credential.id, error, deps)
   }
 }
 
@@ -132,10 +130,10 @@ export const listConnectedMailThreads = async (
   const external = externalReadFor(deps)
   const since = parseMailSearchDay(input.since)
   const before = parseMailSearchDay(input.before)
-  if (input.source === 'microsoft') return listMicrosoftMail(prisma, actor, input, deps)
+  if (input.source === 'microsoft') return listMicrosoftMail(prisma, actor, input, deps, external)
   if (input.source === 'gmail') {
-    // Gmail has labels, not folders; an external read never guesses a mapping.
-    if (external && input.folder) throw new ConnectedMailError('UNSUPPORTED_FILTER')
+    // Gmail has labels, not folders; an unflagged external read never guesses a mapping.
+    if (external && !external.allowFolders && input.folder) throw new ConnectedMailError('UNSUPPORTED_FILTER')
     const credential = await gmailCredential(prisma, actor, input.accountId, deps)
     try {
       const page = await listGmailMailThreads(gmailFetch(deps), credential.credential.accessToken, { ...input,
@@ -188,19 +186,20 @@ const readMicrosoftMail = async (
   actor: Actor,
   input: { source: ConnectedMailSource; accountId: string; threadId: string; folder?: string },
   deps: ConnectedMailDeps,
+  external: ConnectedMailDeps['externalMailRead'],
 ): Promise<ConnectedMailConversation> => {
-  refuseExternalRead(deps)
   if (deps.sharedGmailHistory) throw new ConnectedMailError('NOT_FOUND')
   const credential = await microsoftCredential(prisma, actor, input.accountId, deps)
   try {
     const conversation = await readMicrosoftConversation(
-      microsoftClient(deps), credential.credential.accessToken, input,
+      microsoftClient(deps), credential.credential.accessToken,
+      { ...input, ...(external ? { externalReader: { signal: external.signal } } : {}) },
     )
     await microsoftCredential(prisma, actor, input.accountId, deps)
     if (conversation.messages.length === 0) throw new ConnectedMailError('NOT_FOUND')
     return withAttachmentPaths(input, mapConversation(conversation, conversation.earlierMessagesMayExist))
   } catch (error) {
-    throw await microsoftFailure(prisma, credential.id, error)
+    throw await microsoftFailure(prisma, credential.id, error, deps)
   }
 }
 
@@ -212,9 +211,9 @@ export const readConnectedMailConversation = async (
   deps: ConnectedMailDeps,
 ): Promise<ConnectedMailConversation> => {
   const external = externalReadFor(deps)
-  if (input.source === 'microsoft') return readMicrosoftMail(prisma, actor, input, deps)
+  if (input.source === 'microsoft') return readMicrosoftMail(prisma, actor, input, deps, external)
   if (input.source === 'gmail') {
-    if (external && input.folder) throw new ConnectedMailError('UNSUPPORTED_FILTER')
+    if (external && !external.allowFolders && input.folder) throw new ConnectedMailError('UNSUPPORTED_FILTER')
     const credential = await gmailCredential(prisma, actor, input.accountId, deps)
     try {
       const conversation = await readGmailMailThread(

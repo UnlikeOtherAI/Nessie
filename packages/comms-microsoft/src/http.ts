@@ -19,6 +19,7 @@ export type FetchLike = (
     method?: string
     headers?: Record<string, string>
     body?: string | ArrayBuffer
+    signal?: AbortSignal
   },
 ) => Promise<FetchResponse>
 
@@ -95,6 +96,7 @@ export const requestResponse = async (
     method?: string
     headers?: Record<string, string>
     body?: string | ArrayBuffer
+    signal?: AbortSignal
     goneOk?: boolean
     notFoundOk?: boolean
   } = {},
@@ -103,6 +105,7 @@ export const requestResponse = async (
     method: init.method,
     headers: init.headers,
     body: init.body,
+    ...(init.signal ? { signal: init.signal } : {}),
   })
   if (response.ok || (init.goneOk && response.status === 410) || (init.notFoundOk && response.status === 404)) {
     return response

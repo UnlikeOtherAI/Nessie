@@ -72,13 +72,13 @@ export type ConnectedMailDeps = {
   unifiedAccountTimeoutMs?: number
   /**
    * Server-only: this list or read answers a program outside Nessie. The signal
-   * cancels provider I/O (Gmail requests and bodies, IMAP dials and sockets).
-   * IMAP folders open read-only, Gmail responses are byte-bounded before
-   * parsing, and drafts, spam, trash and IMAP `\Deleted` mail are filtered
+   * cancels provider I/O (Gmail requests and bodies, Graph requests, IMAP dials
+   * and sockets). IMAP folders open read-only, Gmail responses are byte-bounded
+   * before parsing, and drafts, spam/junk and trash/deleted mail are filtered
    * before any summary, snippet or body is formed. It never combines with the
    * shared-channel policies above.
    */
-  externalMailRead?: { signal: AbortSignal }
+  externalMailRead?: { signal: AbortSignal; allowFolders?: boolean }
 }
 
 /**
@@ -105,8 +105,11 @@ export const mapCredentialError = (error: unknown): never => {
 
 export const gmailFetch = (deps: ConnectedMailDeps) => async (
   url: string,
-  init?: { method?: string; headers?: Record<string, string>; body?: string },
-) => (deps.fetchImpl ?? safeFetch)(url, init ?? {})
+  init?: { method?: string; headers?: Record<string, string>; body?: string; signal?: AbortSignal },
+) => {
+  const signal = init?.signal ?? deps.externalMailRead?.signal
+  return (deps.fetchImpl ?? safeFetch)(url, { ...(init ?? {}), ...(signal ? { signal } : {}) })
+}
 
 export const mailboxForActor = async (
   prisma: PrismaClient,
@@ -162,11 +165,22 @@ export const gmailCredential = async (
 }
 
 /** The pinned, deadline-bound Graph transport unless a test supplies its own. */
-export const microsoftClient = (deps: Pick<ConnectedMailDeps, 'fetchImpl'>): MicrosoftGraphClient =>
-  new MicrosoftGraphClient({
-    fetch: (deps.fetchImpl as MicrosoftFetch | undefined) ?? graphFetch,
-    clientId: 'nessie-mail',
-  })
+export const microsoftClient = (
+  deps: Pick<ConnectedMailDeps, 'fetchImpl' | 'externalMailRead'>,
+): MicrosoftGraphClient => {
+  const baseFetch = (deps.fetchImpl as MicrosoftFetch | undefined) ?? graphFetch
+  const externalSignal = deps.externalMailRead?.signal
+  const fetch: MicrosoftFetch = externalSignal
+    ? (url, init) => {
+        if (externalSignal.aborted) {
+          return Promise.reject(externalSignal.reason ?? new Error('aborted'))
+        }
+        const signal = init?.signal ?? externalSignal
+        return baseFetch(url, { ...init, signal })
+      }
+    : baseFetch
+  return new MicrosoftGraphClient({ fetch, clientId: 'nessie-mail' })
+}
 
 export const microsoftCredential = async (
   prisma: PrismaClient,
@@ -203,8 +217,10 @@ export const microsoftFailure = async (
   prisma: PrismaClient,
   connectionId: string | undefined,
   error: unknown,
+  deps: ConnectedMailDeps = {},
 ): Promise<ConnectedMailError> => {
-  if (error instanceof ConnectedMailError) return error
+  const common = commonFailure(error, deps)
+  if (common) return common
   const rejected = error instanceof MicrosoftReauthorizationRequiredError
     || (error instanceof MicrosoftApiError && error.status === 401)
   if (rejected) {
@@ -225,15 +241,6 @@ export const externalReadFor = (deps: ConnectedMailDeps): ConnectedMailDeps['ext
   if (deps.sharedGmailHistory || deps.authorizeSharedMailboxRead) throw new ConnectedMailError('NOT_FOUND')
   if (external.signal.aborted) throw new ConnectedMailError('ABORTED')
   return external
-}
-
-/**
- * For the operations no outside program is offered, and for Microsoft, which
- * has no filtered corpus: its mailbox cannot be narrowed away from drafts,
- * junk and deleted mail the way an external read requires.
- */
-export const refuseExternalRead = (deps: ConnectedMailDeps): void => {
-  if (externalReadFor(deps)) throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
 }
 
 /** Failures that mean the same thing for every provider. A cancelled read is never a credential failure. */

@@ -381,7 +381,7 @@ const ATTACHMENT_RESPONSE_OVERHEAD_BYTES = 8 * 1024
 export const getGmailAttachment = async (
   fetchImpl: FetchLike,
   accessToken: string,
-  input: { messageId: string; attachmentId: string; maxBytes?: number },
+  input: { messageId: string; attachmentId: string; maxBytes?: number; signal?: AbortSignal },
 ): Promise<Buffer> => {
   const { body } = await requestJson(
     fetchImpl,
@@ -393,6 +393,7 @@ export const getGmailAttachment = async (
       ...(input.maxBytes === undefined
         ? {}
         : { maxResponseBytes: Math.ceil(input.maxBytes / 3) * 4 + ATTACHMENT_RESPONSE_OVERHEAD_BYTES }),
+      ...(input.signal ? { signal: input.signal } : {}),
     },
   )
   const data = (body as { data?: unknown }).data

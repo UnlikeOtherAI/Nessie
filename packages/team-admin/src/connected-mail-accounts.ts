@@ -93,8 +93,7 @@ export const listConnectedMailAccounts = async (
         address: connection.externalUserId,
         canCompose: connection.status === 'active' && microsoftUsable(connection, 'mail.write'),
         canRead: connection.status === 'active' && microsoftUsable(connection, 'mail.read'),
-        canSend: connection.status === 'active'
-          && (microsoftUsable(connection, 'mail.send') || microsoftUsable(connection, 'mail.write')),
+        canSend: connection.status === 'active' && microsoftUsable(connection, 'mail.send'),
         id: connection.id,
         label: connection.externalUserId,
         providerLabel: 'Microsoft 365',
