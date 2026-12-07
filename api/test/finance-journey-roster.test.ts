@@ -18,7 +18,6 @@ describe('signed Finance journey roster', { skip: !process.env.DATABASE_URL }, (
         uoaIdentity: { subject: randomUUID(), organizationId: target.externalOrgId,
           teamId: target.externalTeamId, tokenVersion: 1 } } })
     const person = await createFinanceHumanAuthority(db, actor, [target.externalTeamId])
-    person.state.role = role
     person.state.teamRoles[target.externalTeamId] = role
     people.push(person)
     return person
@@ -37,8 +36,8 @@ describe('signed Finance journey roster', { skip: !process.env.DATABASE_URL }, (
   })
   const read = (team = target) => listTeamMembers(team, { status: 'ACTIVE', limit: 100 }, deps)
   it('reads the selected team administrator and member', async () => {
-    assert.deepEqual((await read()).items.map(row => [row.uoaSub, row.teamRole]),
-      [[operator.identity.subject, 'admin'], [employee.identity.subject, 'member']])
+    assert.deepEqual((await read()).items.map(row => [row.uoaSub, row.orgRole, row.teamRole]),
+      [[operator.identity.subject, 'member', 'admin'], [employee.identity.subject, 'member', 'member']])
   })
   it('refuses the same signed person on a foreign team', async () => {
     await assert.rejects(read({ ...target, externalTeamId: randomUUID() }))
