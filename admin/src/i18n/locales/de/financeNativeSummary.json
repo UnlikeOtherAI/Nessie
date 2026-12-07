@@ -17,7 +17,7 @@
   "state": {
     "loading": "Eigene Finanzbelege werden gelesen…",
     "noLedger": "Richten Sie den Rechnungsaussteller und die Nummerierung ein, um die erste Rechnung dieses Teams auszustellen.",
-    "denied": "Mit Ihren aktuellen Berechtigungen sind diese Finanzbelege nicht verfügbar.",
+    "denied": "Mit Ihren aktuellen Berechtigungen sind diese Finanzbelege nicht verfügbar. Fragen Sie einen Teamadministrator nach den Finanzeinstellungen unter Zugriff.",
     "unavailable": "Die Finanzbelege konnten nicht gelesen werden. Versuchen Sie es erneut.",
     "tooMany": "Diese Auswahl umfasst mehr als 1.000 Rechnungen. Wählen Sie einen Kunden oder öffnen Sie die Rechnungsliste. Es wird keine Teilsumme angezeigt.",
     "invalid": "Dieser Finanzlink oder sein genauer Kundenfilter ist ungültig. Öffnen Sie Finanzen und wählen Sie den Beleg erneut aus."

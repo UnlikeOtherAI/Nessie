@@ -12,7 +12,7 @@ const source = (path: string) => readFileSync(new URL(`../src/${path}`, import.m
 
 test('mail reading is offered once when requested', () => {
   assert.equal(SCOPE_ORDER.filter((scope) => scope === 'mail_read').length, 1)
-  assert.deepEqual(offeredScopes(['mail_read'], false), ['mail_read'])
+  assert.deepEqual(offeredScopes(['mail_read']), ['mail_read'])
 })
 
 test('mailbox choices are keyed by team and request, and live under the family roots', () => {

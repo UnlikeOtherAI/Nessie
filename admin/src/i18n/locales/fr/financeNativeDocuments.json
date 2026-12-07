@@ -37,7 +37,7 @@
   },
   "states": {
     "pending": "Chargement des informations enregistrées…",
-    "denied": "Vous ne pouvez pas lire ces informations. Demandez l’accès Finance approprié dans cette équipe.",
+    "denied": "Vous ne pouvez pas lire ces informations. Demandez l’accès Finance approprié dans cette équipe. Renseignez-vous auprès d’un administrateur de l’équipe sur la rubrique Accès des paramètres financiers.",
     "notFound": "Cet enregistrement n’est pas disponible dans l’équipe sélectionnée à ce moment de l’historique.",
     "invalidRoute": "Cette référence de page ou ce filtre n’est plus valide. Reprenez la liste depuis le début.",
     "history": "L’historique enregistré n’a pas pu être rapproché. Réessayez ou demandez une vérification au responsable financier.",

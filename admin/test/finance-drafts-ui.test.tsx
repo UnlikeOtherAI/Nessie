@@ -125,11 +125,11 @@ test('changed-body key refusal keeps the original ID, key and body for inspectio
     assert.equal(ui.writes.length, 1)
   } finally { await ui.close() }
 })
-test('pilot retirement fences an already admitted late success and preserves scoped pending evidence', async () => {
+test('team retirement fences an already admitted late success and preserves scoped pending evidence', async () => {
   const ui = await mountDraftEditor()
   try {
     ui.hold(); await ui.cycle()
-    await ui.render({ ...ui.me, user: { ...ui.me.user, superAdmin: false } })
+    await ui.render({ ...ui.me, context: { ...ui.me.context, teamId: null } })
     ui.release(); await ui.flush()
     assert.equal(ui.editor.active, false); assert.equal(ui.editor.record.data, undefined)
     assert.equal(ui.writes.length, 0)

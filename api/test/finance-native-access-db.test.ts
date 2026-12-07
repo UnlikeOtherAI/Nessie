@@ -15,7 +15,7 @@ const fixture = async (agentActor = false, legacyOrigin = false) => {
   assert.ok(dbAvailable, 'Use an exclusive migrated clients_finance database')
   const prisma = new PrismaClient()
   const suffix = randomUUID()
-  const user = await prisma.user.create({ data: { uoaSub: 'native-finance-human-' + suffix, superAdmin: true } })
+  const user = await prisma.user.create({ data: { uoaSub: 'native-finance-human-' + suffix, superAdmin: false } })
   const org = await prisma.organization.create({ data: { externalOrgId: 'native-finance-org-' + suffix } })
   const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Native authority' } })
   const team = await prisma.team.create({ data: { projectId: project.id, externalOrgId: org.externalOrgId,
@@ -89,7 +89,7 @@ dbTest('native create needs only its exact grant, no view/books/Xero; transactio
   assert.equal(await f.prisma.teamMember.count({ where: { teamId: f.team.id } }), 0)
 })
 
-dbTest('owner/admin policy semantics remain equal without widening pilot, team or operation', async t => {
+dbTest('owner/admin policy semantics remain equal without widening team or operation', async t => {
   const f = await fixture(); t.after(f.close)
   await f.grant(invoiceCreate, 'role', 'owner')
   for (const role of ['owner', 'admin']) {
@@ -98,9 +98,8 @@ dbTest('owner/admin policy semantics remain equal without widening pilot, team o
   }
   f.human.state.role = 'member'
   await assert.rejects(prepareFinanceNativeAccess(f.prisma, f.actor, invoiceCreate), { reason: 'policy_denied' })
-  f.human.state.role = 'owner'
-  await f.prisma.user.update({ where: { id: f.user.id }, data: { superAdmin: false } })
-  await assert.rejects(prepareFinanceNativeAccess(f.prisma, f.actor, invoiceCreate), { reason: 'pilot_denied' })
+  await f.grant(invoiceCreate, 'user', f.user.id, 'team', randomUUID())
+  await assert.rejects(prepareFinanceNativeAccess(f.prisma, f.actor, invoiceCreate), { reason: 'policy_denied' })
 })
 
 dbTest('ambient project and Xero books do not grant native issue; deny and approval remain canonical', async t => {

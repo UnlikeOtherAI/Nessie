@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Use Finance with your team permissions",
+  "changes": [
+    "Team members can open live Finance and use the records and actions their team allows.",
+    "Authorised team administrators can assign cash book reader and bookkeeper roles in Finance settings under Access."
+  ]
+}

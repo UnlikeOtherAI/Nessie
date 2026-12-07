@@ -109,11 +109,11 @@ Use these independent existing PolicyAction values with the registered native re
 | finance_forecast | view | Read a permitted saved forecast/schedule |
 | finance_forecast | create | Run/save a supported forecast/scenario |
 
-No action implies another, including view. A writer that reads existing source records separately requires those source permissions. No native grant is seeded. Owner/admin bindings retain their existing equal role semantics in the canonical deny-overrides evaluator; neither role bypasses selected-team membership, the platform-superAdmin Finance rollout or an operation grant. No payment, send, model or jurisdiction authority follows from this matrix.
+No action implies another, including view. A writer that reads existing source records separately requires those source permissions. No native grant is seeded. Owner/admin bindings retain their existing equal role semantics in the canonical deny-overrides evaluator; neither role bypasses selected-team membership or an operation grant. No payment, send, model or jurisdiction authority follows from this matrix.
 
 prepareFinanceNativeAccess(db, originalActor, requirement, runtime?) prepares before source I/O and locks through the original actor's carried application factory. It returns selected organizationId/teamId, sponsorUserId, the frozen requirement, consume(dbOrTx) and recheckDelivery(dbOrTx). Consume uses the original actor receipt and the canonical human guard; it performs no remote refresh. Call it after owning lock waits, before effects and before commit. The owning service queries records with the returned organization/team, enforces source/capacity/version/receipt invariants and commits its effect with its durable operation receipt. A failed delivery never means a committed effect was not applied; retain the receipt and recover it through an independently admitted attempt.
 
-A supported delegated call supplies the actual runtime actor, including agentId/threadId/channelId/toolId, and the trusted adapter's runtime.runId. A live running, uncancelled persisted run must match that exact actor's immutable authorizationOrigin, selected-team channel and live agent. The sponsor needs the exact current native policy action and pilot standing. The actual agent independently needs the exact resource/action policy plus its current explicit tool grant through isExplicitToolGranted. Agent evaluation carries no borrowed sponsor roles. The service returns the original actor identity; the internal policy projection never becomes an authority carrier. Configured machine origins without an effective human are not supported by this contract. A paired external program is admitted only as its own person with a live `finance_read` or `finance_write` credential: views and writers that declare cash preparation, never a posting, legal, settlement or issuer write ([paired agents](paired-agents.md#finance)). No latest login, inferred agent owner or invented service identity supplies a sponsor.
+A supported delegated call supplies the actual runtime actor, including agentId/threadId/channelId/toolId, and the trusted adapter's runtime.runId. A live running, uncancelled persisted run must match that exact actor's immutable authorizationOrigin, selected-team channel and live agent. The sponsor needs the exact current native policy action and current selected-team membership. The actual agent independently needs the exact resource/action policy plus its current explicit tool grant through isExplicitToolGranted. Agent evaluation carries no borrowed sponsor roles. The service returns the original actor identity; the internal policy projection never becomes an authority carrier. Configured machine origins without an effective human are not supported by this contract. A paired external program is admitted only as its own person with a live `finance_read` or `finance_write` credential: views and writers that declare cash preparation, never a posting, legal, settlement or issuer write ([paired agents](paired-agents.md#finance)). No latest login, inferred agent owner or invented service identity supplies a sponsor.
 
 Policy conditions that require approval remain approval_required. A public approval field or raw proof does not satisfy them. The owning operation must use the existing verified consent/approval path; this admission API accepts no approvalSatisfied boolean and creates no second approval queue.
 
@@ -205,3 +205,19 @@ The two focused schema test files are written and typechecked, but their package
 Self-review confirmed: only the six owned files changed; exports are explicit; no unlanded imports, CRM/UOA profile stores, new roles, keyword intent logic, provider effects or mock-state changes were introduced. Policy/books identifiers reject surrounding whitespace instead of silently normalising economic identity. Code files remain below 500 lines. Configuration, product correction-path readiness and caller policy remain separate. Horizon output and complete-zero claims cannot broaden operation authority. Exact exports and dependent-service requirements are listed above.
 
 Integration handoff: register the focused tests through package/Turbo/focused-gates wiring, then run them under the approved resource and DATABASE_URL discipline. W06/W07 must persist immutable economic issuer/ledger plus W02 debtor anchors and recheck real policy. W11 must keep restricted Finance reads unavailable until their full authority is representable by the existing disclosure system. Jurisdiction/default currency, legal rules and all effect/model gates remain pending.
+
+## Cash book roles
+
+Open Finance settings › Access to assign a role to another active member of the selected team.
+Cash book reader grants `finance_cash.view`. Bookkeeper adds Create, Edit and Link. These actions
+also govern general-ledger and cash reporting operations that use the cash-book policy.
+
+To delegate assignments, a platform operator grants the administrator Bind on Finance cash in
+the selected team through Super users › Access rules. Each assigned action also requires an
+unconditional grant to the administrator. Team administration alone grants no financial access.
+An organisation-wide Bind, a paired credential, an approval requirement or a current deny cannot
+authorize the assignment. The person must currently administer that exact team.
+
+The editor records one ordinary allow rule per assigned action and recipient. It removes only
+its own grants, records changes in the audit chain, and refuses stale edits. Independently
+authored grants and denials still govern each read and write. No role or delegation is seeded.

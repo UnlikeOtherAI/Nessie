@@ -70,6 +70,14 @@ test('inheritance respects the active OAuth access token’s narrower scope', as
   assert.deepEqual(policy, { inheritanceEnabled: true, scopes: ['boards_read'] })
 })
 
+test('a legacy program inherits only explicitly granted Finance permissions', async () => {
+  const db = { user: { findUnique: async () => ({ mcpAccessInheritanceEnabled: true }) } } as unknown as PrismaClient
+  const policy = await readMcpAccessPolicy(db, { userId: randomUUID(), uoaIdentity: null,
+    oauthClientId: null, resourceTeamId: null, resourceOrigin: null, scopes: ['finance_read'], accessScopes: [] })
+  assert.ok(policy.scopes.includes('finance_read'))
+  assert.ok(!policy.scopes.includes('finance_write'))
+})
+
 runDatabaseTest('a freshly minted credential resolves to its granting human', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)

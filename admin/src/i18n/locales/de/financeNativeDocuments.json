@@ -37,7 +37,7 @@
   },
   "states": {
     "pending": "Erfasste Informationen werden geladen…",
-    "denied": "Sie dürfen diese Informationen nicht lesen. Bitten Sie um den entsprechenden Finanzzugriff in diesem Team.",
+    "denied": "Sie dürfen diese Informationen nicht lesen. Bitten Sie um den entsprechenden Finanzzugriff in diesem Team. Fragen Sie einen Teamadministrator nach den Finanzeinstellungen unter Zugriff.",
     "notFound": "Dieser Eintrag ist im ausgewählten Team zu diesem historischen Zeitpunkt nicht verfügbar.",
     "invalidRoute": "Dieser Seitenverweis oder Filter ist nicht mehr gültig. Beginnen Sie die Liste erneut.",
     "history": "Der erfasste Verlauf ließ sich nicht abstimmen. Versuchen Sie es erneut oder bitten Sie die Finanzverwaltung um Prüfung.",

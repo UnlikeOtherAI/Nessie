@@ -9,7 +9,7 @@ export const useFinancePageAdmission = () => {
   const me = session?.me
   const content = useSyncExternalStore(subscribeTeamContent, readTeamContentContext)
   const covered = useOverlayLayerCovered()
-  const enabled = Boolean(me?.context.teamId && me.user.superAdmin === true)
+  const enabled = Boolean(me?.context.teamId && me.context.teamInterface !== 'family')
   const identity = JSON.stringify([content.generation, me?.user.id, me?.session.sessionId,
     me?.context.organizationId, me?.context.teamId, enabled])
   return { enabled, identity, covered, principalId: me?.user.id, organizationId: me?.context.organizationId,

@@ -17,6 +17,8 @@ import { PageBody } from '../../components/shared/PageBody'
 import { TabBar } from '../../components/primitives/TabBar'
 import { Icon } from '../../components/primitives/icons'
 
+import { FinanceTeamAccess } from '../../components/features/finance/FinanceTeamAccess'
+
 function LedgerSettings() {
   const { t } = useTranslation('finance')
   const query = useGeneralLedger()
@@ -55,6 +57,7 @@ function SettingsContent() {
         items={financeSettingsTabs.map(value => ({ value, label: t('bankSettings.tabs.' + value) }))} />
       <div key={identity + pathname + section} role="tabpanel" id={'finance-settings-tabpanel-' + section}
         aria-labelledby={'finance-settings-tab-' + section} className="grid min-w-0 gap-4">
+        {section === 'access' && <FinanceTeamAccess />}
         {section === 'banks' && <BankConnections />}
         {section === 'reporting' && <CashReportingPreferences />}
         {section === 'labels' && <CashLabelPreferences />}

@@ -1,5 +1,5 @@
 export const financeSettingsRoot = '/admin/finance'
-export const financeSettingsTabs = ['banks', 'reporting', 'labels', 'issuer', 'ledger'] as const
+export const financeSettingsTabs = ['banks', 'reporting', 'labels', 'issuer', 'ledger', 'access'] as const
 export type FinanceSettingsTab = typeof financeSettingsTabs[number]
 export function financeSettingsPath(tab: FinanceSettingsTab, search = '') {
   const query = new URLSearchParams(search)

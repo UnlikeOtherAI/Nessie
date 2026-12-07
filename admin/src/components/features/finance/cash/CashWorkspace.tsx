@@ -1,3 +1,4 @@
+import { FinanceAccessDoorway } from '../FinanceTeamAccess'
 import { FinanceFilterHeader } from '../FinanceFilterHeader'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
@@ -141,6 +142,7 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
           onClick={() => { if (query.canUse()) void open(link.id) }}>{link.label}</button>)}
       </> : null}
       {query.isError ? <div><p role="alert">{t('cash.' + cashErrorKey(query.error))}</p>
+        {cashErrorKey(query.error) === 'denied' && <FinanceAccessDoorway />}
         <button type="button" className="admin-button admin-button-secondary" onClick={query.refetch}>{t('cash.retry')}</button></div>
         : !data || !model ? <p role="status">{t('cash.loading')}</p> : !editor ? <>
           <FinanceDataTable model={model.table} onOpen={rowActions ? id => {

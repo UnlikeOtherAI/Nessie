@@ -471,7 +471,7 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
       { path: '/admin/connections/:accountId', element: lazyElement(CompanyAccountPage, 'detail') },
       { path: '/admin/keys', element: lazyElement(KeysPage, 'list') },
       { path: '/admin/usage', element: lazyElement(UsagePage, 'detail') },
-      { path: '/admin/finance', element: lazyElement(FinanceSettingsPage, 'detail', true) },
+      { path: '/admin/finance', element: lazyElement(FinanceSettingsPage, 'detail') },
       { path: '/admin/billing', element: lazyElement(BillingPage, 'detail') },
       { path: '/admin/billing/cycles', element: lazyElement(BillingCyclesPage, 'detail') },
       { path: '/admin/billing/invoices', element: lazyElement(BillingInvoicesPage, 'detail') },

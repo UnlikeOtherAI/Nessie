@@ -17,7 +17,7 @@
   "state": {
     "loading": "Lettura dei documenti finanziari interni…",
     "noLedger": "Configura l’emittente e la numerazione per emettere la prima fattura di questo team.",
-    "denied": "Le autorizzazioni attuali non consentono di accedere a questi documenti finanziari.",
+    "denied": "Le autorizzazioni attuali non consentono di accedere a questi documenti finanziari. Chiedi a un amministratore del team informazioni sulla sezione Accesso delle impostazioni di Finanze.",
     "unavailable": "Impossibile leggere i documenti finanziari. Riprova.",
     "tooMany": "La selezione supera 1.000 fatture. Scegli un cliente o apri l’elenco delle fatture. Non viene mostrato un totale parziale.",
     "invalid": "Questo collegamento finanziario o il suo filtro cliente esatto non è valido. Apri Finanze e seleziona di nuovo il documento."
