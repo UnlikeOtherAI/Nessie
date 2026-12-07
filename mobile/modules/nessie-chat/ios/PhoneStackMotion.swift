@@ -213,12 +213,18 @@ extension PhoneStackHost {
     if let web = top as? WebScreenController, removed.contains(where: { $0 is WebScreenController }) {
       web.hold(until: .any)
     }
-    if removed.count == 1, removed[0] is WebScreenController {
-      keeper.call("__nessieNativeBack", [])
+    if removed.count == 1, removed[0] is WebScreenController || removed[0] is MenuScreenController {
+      if removed[0] is MenuScreenController, top is HomeScreenController {
+        keeper.call("__nessieNavigate", ["/channels"])
+      } else {
+        keeper.call("__nessieNativeBack", [])
+      }
     } else if removed.count == 1, let chat = removed[0] as? ChatScreenController, let key = chat.ledgerKey {
       pendingBackKey = key
       send(chat.api.owner, "back", "", nil)
-    } else if removed.contains(where: { $0 is WebScreenController || ($0 as? ChatScreenController)?.homeOwned == false }) {
+    } else if removed.contains(where: {
+      $0 is WebScreenController || $0 is MenuScreenController || ($0 as? ChatScreenController)?.homeOwned == false
+    }) {
       // Several screens at once: the page goes to where the person now stands.
       let address = (top as? WebScreenController)?.address ?? (top as? ChatScreenController)?.path
         ?? (top as? MenuScreenController)?.address ?? "/channels"

@@ -142,8 +142,18 @@ try {
     [['Product', true], ['Billing', false], ['Billing', false], ['Product', false]])
   assert.match(firstPicker.picker.teams[3].detail, /work@example\.test/)
   assert.notEqual(firstPicker.picker.teams[0].id, firstPicker.picker.teams[3].id)
+  const expectedPicture = await page.evaluate(async (src) => {
+    const img = new Image()
+    img.src = 'data:image/png;base64,' + src
+    await img.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = img.naturalWidth
+    canvas.height = img.naturalHeight
+    canvas.getContext('2d').drawImage(img, 0, 0)
+    return canvas.toDataURL('image/png')
+  }, picture)
   await page.waitForFunction(expected => window.testPicker?.picker.teams[1].image === expected,
-    'data:image/png;base64,' + picture)
+    expectedPicture)
   assert.equal(await page.getByRole('menu', { name: 'Teams' }).count(), 0)
   await choose(firstPicker, 'close')
   await page.waitForFunction(() => window.testPicker === null)
@@ -159,7 +169,7 @@ try {
   const accountPicker = await openPicker()
   const otherProduct = accountPicker.picker.teams.find(row => row.title === 'Product' && row.id !== selectedId)
   await page.waitForFunction(expected => window.testPicker?.picker.teams[1].image === expected,
-    'data:image/png;base64,' + picture)
+    expectedPicture)
   await page.evaluate(id => {
     const { owner, epoch, revision } = window.testPicker
     window.dispatchEvent(new CustomEvent('nessie:team-picker-command', { detail: { owner, epoch, revision, id } }))
@@ -224,14 +234,30 @@ try {
   const rowMenu = expanded.model.entries.find(entry => entry.title === 'Watercooler' && entry.commands.some(cmd => cmd.role === 'menu'))
   assert.ok(rowMenu, 'The starred row exposes its mounted menu trigger')
   const menu = rowMenu.commands.find(cmd => cmd.role === 'menu')
-  const menuAction = { owner: expanded.owner, epoch: expanded.epoch, revision: expanded.revision, id: menu.id }
-  await send('menu-presented', menuAction)
-  await send('menu-command', menuAction)
-  await page.locator('.sidebar-menu-popover').waitFor({ state: 'visible' })
-  await page.waitForFunction(owner => !window.testColumns.has(owner), expanded.owner)
-  assert.equal((await inspect()).status, 'unsupported')
-  await page.keyboard.press('Escape')
-  const resumed = await waitColumn('channels', 'Watercooler')
+  assert.ok(Array.isArray(menu.items) && menu.items.length > 0, 'Row menu serializes native MenuAction items')
+  assert.ok(Array.isArray(rowMenu.context) && rowMenu.context.length > 0, 'Row exposes native long-press context actions')
+  const toggleStarAction = menu.items.find(item => item.id.endsWith(':toggle-star'))
+  assert.ok(toggleStarAction, 'Starred row menu includes native unstar action')
+  await send('menu-presented', { owner: expanded.owner, epoch: expanded.epoch, revision: expanded.revision })
+  await send('menu-command', { owner: expanded.owner, epoch: expanded.epoch, revision: expanded.revision, id: toggleStarAction.id })
+  assert.equal(await page.locator('.sidebar-menu-popover').count(), 0)
+  const unstarred = await page.waitForFunction(() => [...window.testColumns.values()]
+    .find(({ model }) => model.id === 'channels'
+      && model.entries.some(entry => entry.title === 'Watercooler' && entry.commands.some(cmd => cmd.role === 'star'))))
+  const unstarredValue = await unstarred.jsonValue()
+  const restarEntry = unstarredValue.model.entries.find(entry => entry.title === 'Watercooler' && entry.commands.some(cmd => cmd.role === 'star'))
+  const starCommand = restarEntry.commands.find(cmd => cmd.role === 'star')
+  assert.equal(starCommand.disabled, false, 'Unstarred row still allows native star command')
+  await page.evaluate(owner => {
+    const { model, epoch, revision } = window.testColumns.get(owner)
+    const entry = model.entries.find(row => row.title === 'Watercooler' && row.commands.some(cmd => cmd.role === 'star'))
+    const detail = { owner, epoch, revision, id: entry.commands.find(cmd => cmd.role === 'star').id }
+    window.dispatchEvent(new CustomEvent('nessie:menu-presented', { detail }))
+    window.dispatchEvent(new CustomEvent('nessie:menu-command', { detail }))
+  }, unstarredValue.owner)
+  const resumed = await (await page.waitForFunction(() => [...window.testColumns.values()]
+    .find(({ model }) => model.id === 'channels'
+      && model.entries.some(entry => entry.title === 'Watercooler' && entry.commands.some(cmd => cmd.role === 'menu'))))).jsonValue()
   await page.evaluate(async () => {
     const { holdNativeInterfaceForeground } = await import('/src/navigation/native-interface-foreground.ts')
     window.releaseFixtureForeground = holdNativeInterfaceForeground()
@@ -242,7 +268,7 @@ try {
   await waitColumn('channels', 'Watercooler')
   for (const [id, path, title] of [
     ['projects', '/projects', 'Browse all projects'], ['clients', '/comms', 'Dashboard'],
-    ['finance', '/finance', 'Receipts'], ['dev', '/dev', 'Computer dashboard'],
+    ['finance', '/finance', 'View Finance demo'], ['dev', '/dev', 'Computer dashboard'],
     ['admin', '/admin', 'Agents'], ['settings', '/settings', 'Profile'],
     ['documents', '/knowledge-base?view=tree', 'My Documents'],
   ]) {

@@ -204,7 +204,8 @@ extension ChatComposerView {
       }
       trailing
     }
-    .padding(8).background(palette.controlSurface, in: RoundedRectangle(cornerRadius: 20))
+    .padding(.horizontal, 6).padding(.vertical, 4)
+    .background(palette.controlSurface, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
   }
 
   private func browserChip(_ browser: ChatComposerModel.BrowserChoice) -> some View {

@@ -1,3 +1,4 @@
+import { SPREADSHEET_IMPORT_LIMITS } from '@nessie/knowledge'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import { agentGrantDeps, type AgentGrantDeps } from '../services/mcp-agent/agent-connection-grant.js'
 import { verifyAgentAccessCredential } from '../services/mcp-agent/agent-credential.js'
@@ -78,7 +79,8 @@ export const answerHijackedFailure = (raw: {
 }
 
 /** A request carrying the largest inline attachment, base64, plus its envelope. */
-export const MCP_REQUEST_MAX_BYTES = Math.ceil(MCP_ATTACHMENT_MAX_BYTES * 4 / 3) + 1024 * 1024
+export const MCP_REQUEST_MAX_BYTES =
+  Math.ceil(Math.max(MCP_ATTACHMENT_MAX_BYTES, SPREADSHEET_IMPORT_LIMITS.maxImportBytes) / 3) * 4 + 1024 * 1024
 
 export const registerMcpEndpointRoutes = (
   app: FastifyInstance,
@@ -175,18 +177,24 @@ export const registerMcpEndpointRoutes = (
       reply.raw.once('close', () => disconnected.abort())
       // One tool context per team a call runs in: the same predicates every
       // time, each closed over that team's actor rather than the approving one.
+      const inheritMailboxAccess = request.mcpAccessInheritanceEnabled === true
+        && credential.scopes.includes('mail_read')
       const contextFor = (teamActor: AuthorizedActionContext): McpToolContext => ({
-        mail: mailFor(teamActor, async () => {
+        mail: mailFor(teamActor, inheritMailboxAccess, async () => {
           const token = request.headers.authorization?.slice('Bearer '.length).trim()
           if (!token) return null
           const current = await verifyAgentAccessCredential(prisma, token, deps.authorizeUoa, authority)
           if (!current.ok || current.credential.id !== credential.id || !current.scopes.includes('mail_read')) return null
+          const { resourceOrigin, resourceTeamId } = current.credential
+          if ((resourceOrigin && resourceOrigin !== resolveMcpResourceOrigin(request, deps.config))
+            || (resourceTeamId && resourceTeamId !== request.params.teamId)) return null
+          const inheritanceEnabled = current.inheritanceEnabled && current.scopes.includes('mail_read')
           if (current.credential.allTeams) {
             const id = teamActor.actionContext.uoaIdentity?.teamId ?? teamActor.tenant.teamId
             if (!id) return null
             for (const team of await standingPathTeam(prisma, current.credential, authority, id)) {
               const admitted = await admitStandingTeam(deps, authority, current.actorContext, team)
-              if (admitted) return admitted
+              if (admitted) return { actorContext: admitted, inheritanceEnabled }
             }
             return null
           }
@@ -195,7 +203,7 @@ export const registerMcpEndpointRoutes = (
           if (!team) return null
           const admitted = await admitAgentTeam(prisma, { base: current.actorContext, team },
             deps.authorizeUoa, authority)
-          return admitted.ok ? admitted.actorContext : null
+          return admitted.ok ? { actorContext: admitted.actorContext, inheritanceEnabled } : null
         }, disconnected.signal),
         adminOrigin: resolveAdminOrigin(deps.config),
         personDisplays: deps.personDisplays, humanAuthority: deps.humanAuthority,
@@ -203,6 +211,7 @@ export const registerMcpEndpointRoutes = (
         auditRequest: { ipAddress: request.ip, userAgent: request.headers['user-agent'] },
         taskAssignees: () => readMcpTaskAssignees(prisma, teamActor, deps.uoaIdentityDirectory),
         actorContext: teamActor,
+        mcpAccessInheritanceEnabled: request.mcpAccessInheritanceEnabled === true,
         replaceTeamAvatar: image => replaceAgentTeamAvatar(prisma, authority, credential, teamActor, image),
         requestMetadata: { ip: request.ip, userAgent: request.headers['user-agent'] },
         codingSessions,
@@ -244,6 +253,7 @@ export const registerMcpEndpointRoutes = (
       })
       const targetId = request.params.teamId
       let pathContext: AuthorizedActionContext | null = null
+      let runnerTarget: string | undefined
       let connected: AgentConnectionTeam[]
       try {
         const rpc = request.body as {
@@ -251,18 +261,26 @@ export const registerMcpEndpointRoutes = (
         } | null
         const call = rpc?.method === 'tools/call' ? rpc.params : undefined
         const directoryTool = call?.name === 'nessie_team_list' || call?.name === 'nessie_team_target'
-        const runnerTarget = !directoryTool && typeof call?.arguments?.teamId === 'string'
+        runnerTarget = typeof call?.arguments?.teamId === 'string'
           ? call.arguments.teamId : undefined
         const exactTarget = targetId ?? runnerTarget
         if (credential.allTeams && exactTarget) {
           connected = []
+          let targetUnavailable = false
           for (const candidate of await standingPathTeam(prisma, credential, authority, exactTarget)) {
-            pathContext = await admitStandingTeam(deps, authority, actorContext, candidate)
+            try {
+              pathContext = await admitStandingTeam(deps, authority, actorContext, candidate, !!call && !directoryTool)
+            } catch (error) {
+              if (!(error instanceof TeamDirectoryError) || !error.retryable) throw error
+              targetUnavailable = true
+              continue
+            }
             if (pathContext) {
               connected.push(candidate)
               break
             }
           }
+          if (!pathContext && targetUnavailable) throw new TeamDirectoryError(true)
         } else if (credential.allTeams) {
           connected = directoryTool ? await standingTeams(prisma, credential, authority) : []
         } else {
@@ -306,15 +324,19 @@ export const registerMcpEndpointRoutes = (
         },
         listTeams: async () => {
           const visible = []
-          for (const team of target ? [target] : connected) {
-            if (team.standing || (pathContext && team === target)) {
+          let unavailable = false
+          for (const team of target ? [target] : connected.filter(team => !runnerTarget
+            || team.teamId === runnerTarget || team.publicId === runnerTarget)) {
+            if (team.standing || (pathContext && team === connected[0])) {
               visible.push(team)
               continue
             }
-            const admitted = await admitAgentTeam(prisma, { base: actorContext, team }, deps.authorizeUoa, authority)
+            const admitted = await admitAgentTeam(prisma, { base: actorContext, team },
+              deps.authorizeUoa, authority, false)
             if (admitted.ok) visible.push(team)
-            else if (admitted.code === 'UOA_AUTHORIZATION_UNAVAILABLE') throw new TeamDirectoryError(true)
+            else if (admitted.code === 'UOA_AUTHORIZATION_UNAVAILABLE') unavailable = true
           }
+          if (!visible.length && unavailable) throw new TeamDirectoryError(true)
           return visible
         },
         teams: target ? [target] : connected,

@@ -169,7 +169,12 @@ export const registerGlobalAuthHook = (
         )
         return
       }
-      const verified = await verifyAgentAccessCredential(prisma, presented, authorizeUoaRequest, agentGrantDeps)
+      const rpc = request.body as { method?: string; params?: { arguments?: { teamId?: unknown } } } | undefined
+      const argumentTeam = rpc?.method === 'tools/call' ? rpc.params?.arguments?.teamId : undefined
+      const targetTeam = (request.params as { teamId?: string })?.teamId
+        ?? (typeof argumentTeam === 'string' ? argumentTeam : undefined)
+      const verified = await verifyAgentAccessCredential(prisma, presented, authorizeUoaRequest,
+        agentGrantDeps, targetTeam)
       if (!verified.ok) {
         const status = verified.code === 'UOA_AUTHORIZATION_UNAVAILABLE' ? 503 : 401
         // RFC 6750 §3.1: a token that was presented and refused says so, which
@@ -192,7 +197,8 @@ export const registerGlobalAuthHook = (
         sendApiError(reply, 403, 'AGENT_CREDENTIAL_OUT_OF_SCOPE', 'Use the team endpoint authorized for this credential.')
         return
       }
-      request.agentCredential = verified.credential
+      request.agentCredential = { ...verified.credential, scopes: verified.scopes }
+      request.mcpAccessInheritanceEnabled = verified.inheritanceEnabled
       // Best-effort: an operator looking at the credential list wants to know
       // which agents are actually live, and a failed bookkeeping write must
       // not fail the call it was recording.

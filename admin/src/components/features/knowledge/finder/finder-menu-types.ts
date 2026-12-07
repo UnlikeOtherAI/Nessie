@@ -1,5 +1,6 @@
 import type { FinderPageAction } from './useFinderPageActions'
 import type { HTMLAttributes, ReactNode } from 'react'
+import type { SidebarMenuAction } from '../../../shared/sidebar-menu/model'
 import type {
   KnowledgeAccessSummary,
   KnowledgeIndexingState,
@@ -50,9 +51,13 @@ export type FinderMenus = {
   rowProps: (row: FinderMenuRowRef) => FinderRowMenuProps
   /** The same menu behind a row's "⋯", where a row has one (the tree). */
   rowMenuButton: (row: FinderMenuRowRef) => FinderRowMenuButton
+  rowActions: (row: FinderMenuRowRef) => SidebarMenuAction[]
   backgroundProps: (column: FinderMenuColumnRef) => FinderBackgroundMenuProps
   dialogs: ReactNode
 }
+
+export type FinderRowMenus = Pick<FinderMenus, 'rowMenuButton' | 'rowProps'>
+  & Partial<Pick<FinderMenus, 'rowActions'>>
 
 /**
  * Everything the host contributes. All of it is optional, and an item whose

@@ -13,6 +13,8 @@ const MAX_BOOT_RETRIES = 4
 export type NativeBootRecovery = {
   loadState: NativeLoadState
   initialLoadPending: boolean
+  entryReady: boolean
+  noteEntryReady: () => void
   noteLoadFailure: () => void
   noteDocumentPreparing: () => void
   // Reload after a blank/failed load, capped so a persistently broken page
@@ -46,6 +48,7 @@ export const useNativeBootRecovery = (
   const [reloadPath, setReloadPath] = useState<string | null>(null)
   const [loadState, dispatchLoad] = useReducer(reduceNativeLoadState, 'loading')
   const [initialLoadPending, setInitialLoadPending] = useState(true)
+  const [entryReady, setEntryReady] = useState(false)
   const loadFailed = useRef(false)
   const adminBooted = useRef(false)
   const bootRetries = useRef(0)
@@ -60,6 +63,7 @@ export const useNativeBootRecovery = (
 
   const loadFreshWebView = useCallback((): void => {
     clearBootTimer()
+    setEntryReady(false)
     setReloadNonce((nonce) => nonce + 1)
   }, [clearBootTimer])
 
@@ -93,9 +97,14 @@ export const useNativeBootRecovery = (
     bootTimer.current = setTimeout(noteLoadFailure, 270000)
   }, [clearBootTimer, noteLoadFailure])
 
+  const noteEntryReady = useCallback((): void => {
+    if (!loadFailed.current) setEntryReady(true)
+  }, [])
+
   const markBooted = useCallback((): void => {
     if (loadFailed.current) return
     adminBooted.current = true
+    setEntryReady(true)
     setInitialLoadPending(false)
     dispatchLoad('boot')
     bootRetries.current = 0
@@ -145,12 +154,15 @@ export const useNativeBootRecovery = (
   }, [])
 
   const remountWebView = useCallback((): void => {
+    setEntryReady(false)
     setWebviewKey((key) => key + 1)
   }, [])
 
   return {
     loadState,
     initialLoadPending,
+    entryReady,
+    noteEntryReady,
     noteLoadFailure,
     noteDocumentPreparing,
     recoverBlankWebView,

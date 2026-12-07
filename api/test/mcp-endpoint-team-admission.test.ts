@@ -34,6 +34,7 @@ Object.assign(process.env, {
 
 const fixture = async (multipleTeams = false, avatarGrant = false) => {
   let custody: 'available' | 'unavailable' | 'revoked' = 'available'
+  const unavailableTeams = new Set<string>()
   const custodyReads: string[] = []
   const upstreamReads: string[] = []
   const admitted: AuthorizedActionContext[] = []
@@ -61,6 +62,7 @@ const fixture = async (multipleTeams = false, avatarGrant = false) => {
     executorT3CommandReceipt: { findUnique: forbiddenLaunchAccess('receipt') },
     executorT3Runtime: { findUnique: forbiddenLaunchAccess('runtime') },
     executorT3Environment: { findUnique: async (query: unknown) => { catalogReads.push(query); return null } },
+    agentAccessCredential: { updateMany: async () => ({ count: 1 }) },
     agentAccessCredentialTeam: { findMany: async () => multipleTeams
       ? [{ projectId: PROJECT, teamId: OTHER, uoaIdentity: identityFor(OTHER) }] : [] },
     scopedSetting: { findMany: async () => [] },
@@ -93,7 +95,9 @@ const fixture = async (multipleTeams = false, avatarGrant = false) => {
       assert.equal(scope.subject, 'caller')
       assert.equal(scope.organizationId, 'uoa-org')
       assert.equal(scope.tokenVersion, 7)
-      if (custody === 'unavailable') throw new UoaAssuranceUnavailableError('custody temporarily unavailable')
+      if (custody === 'unavailable' || unavailableTeams.has(scope.teamId)) {
+        throw new UoaAssuranceUnavailableError('custody temporarily unavailable')
+      }
       if (custody === 'revoked') throw new UoaOrgRequestRejectedError('proof revoked', 403, 'SSO_TEAM_REAUTH_REQUIRED')
       return `synthetic-${scope.teamId}`
     },
@@ -187,7 +191,8 @@ const fixture = async (multipleTeams = false, avatarGrant = false) => {
       name: string; title: string; effect: string; description: string; inputSchema: Record<string, unknown>
     }[]
   }
-  return { app, call, rpc, sectionTools, custodyReads, upstreamReads, admitted, catalogReads, protectedLaunchAccess,
+  return { app, call, rpc, sectionTools, custodyReads, upstreamReads, admitted, catalogReads,
+    protectedLaunchAccess, unavailableTeams,
     avatarProofs, avatarStatuses, contentBase64: image.toString('base64'),
     clearAvatarPermission: () => { grantRow.teamAvatarUpload = false },
     setScopes: (value: AgentAccessScope[]) => { scopes = value },
@@ -287,6 +292,23 @@ test('only the browser approval for this request and team can stage avatar conse
   assert.equal(approval.statusCode, 200, approval.body)
   assert.equal(writes[0]?.teamAvatarUpload, true)
   assert.deepEqual(writes[0]?.approvedUoaIdentity, identityFor(HOME))
+})
+
+test('team discovery lists verified teams during a partial outage and recovers on the same connection', async t => {
+  const f = await fixture(true)
+  t.after(() => f.app.close())
+  const list = () => f.rpc('tools/call', { name: 'nessie_team_list', arguments: {} })
+  const home = { id: identityFor(HOME).teamId!, name: 'Home', home: true }
+  const other = { id: identityFor(OTHER).teamId!, name: 'Other', home: false }
+  f.unavailableTeams.add(home.id)
+  const partial = await list()
+  assert.equal(partial.isError, false)
+  assert.deepEqual(JSON.parse(partial.content[0].text).teams, [other])
+  f.unavailableTeams.add(other.id)
+  assert.equal((await list()).isError, true)
+  f.unavailableTeams.clear()
+  const recovered = await list()
+  assert.deepEqual(JSON.parse(recovered.content[0].text).teams, [home, other])
 })
 
 test('MCP tool admission uses instance custody and recovers without reconnecting while revocation stays denied', async t => {

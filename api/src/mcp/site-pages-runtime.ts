@@ -4,6 +4,7 @@ import { SITE_PAGE_MCP_PROTOCOL, type WebPageToolName } from '@nessie/site-agent
 import { agentHasBrowserOpenGrant, loadViewableSession } from '../routes/browser-cloud-access.js'
 import { withLiveBrowserSession } from '../routes/browser-cloud-live-session.js'
 import type { RouteDeps } from '../routes/types.js'
+import { siteBrowserRecovery } from './site-pages-recovery.js'
 import type { McpToolContext } from './tool-context.js'
 
 type Operations = {
@@ -17,8 +18,7 @@ const operations: Operations = { attach: attachOwnedPage, grant: agentHasBrowser
   session: loadViewableSession, live: withLiveBrowserSession, lock: withCloudBrowserSessionControlLock }
 type Target = { installationId: string; browserSessionId: string }
 const unavailable = () => ({ error: 'SITE_BROWSER_UNAVAILABLE',
-  message: 'Use an active hosted browser you may control, in this team, on the registered site. '
-    + 'Open it through the existing Browser surface or browser_open; a local browser is not required.' })
+  message: siteBrowserRecovery })
 const teamRequired = () => ({ error: 'TEAM_REQUIRED', message: 'Select a team for website tools.' })
 
 /** Fixed SDK dispatch, never a model-provided script, selector, URL or CDP method. */
@@ -62,18 +62,29 @@ export const createSitePagesRuntime = (
   return {
     sessions: async (context: McpToolContext) => {
       if (!context.actorContext.tenant.teamId) return teamRequired()
-      const rows = await prisma.cloudBrowserSession.findMany({
-        where: { organizationId: context.actorContext.tenant.organizationId,
-          status: 'active', expiresAt: { gt: new Date() } },
-        select: { id: true }, orderBy: { startedAt: 'desc' }, take: 50,
-      })
+      const pageSize = 50
       const visible = []
-      for (const row of rows) {
-        const current = await session(prisma, context, row.id)
-        if (current) visible.push({ browserSessionId: current.id, agentId: current.agentId,
-          expiresAt: current.expiresAt.toISOString() })
+      let before: { id: string; startedAt: Date } | undefined
+      while (visible.length < pageSize) {
+        const rows = await prisma.cloudBrowserSession.findMany({
+          where: { organizationId: context.actorContext.tenant.organizationId,
+            status: 'active', expiresAt: { gt: new Date() },
+            OR: before && [
+              { startedAt: { lt: before.startedAt } },
+              { startedAt: before.startedAt, id: { lt: before.id } },
+            ] },
+          select: { id: true, startedAt: true }, orderBy: [{ startedAt: 'desc' }, { id: 'desc' }], take: pageSize,
+        })
+        for (const row of rows) {
+          const current = await session(prisma, context, row.id)
+          if (current) visible.push({ browserSessionId: current.id, agentId: current.agentId,
+            expiresAt: current.expiresAt.toISOString() })
+          if (visible.length === pageSize) break
+        }
+        if (rows.length < pageSize) break
+        before = rows.at(-1)
       }
-      return { sessions: visible }
+      return visible.length ? { sessions: visible } : { sessions: visible, message: siteBrowserRecovery }
     },
     call: async (context: McpToolContext, target: Target, tool: WebPageToolName,
       args: Record<string, unknown>) => {

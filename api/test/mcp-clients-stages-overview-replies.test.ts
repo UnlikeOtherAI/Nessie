@@ -191,6 +191,12 @@ databaseTest('paired replies use team spaces, a revision fence and a human publi
   assert.equal((await person(`/api/knowledge-base/spaces/${space.id}`)).visibility, 'team')
 
   const spaceId = space.id
+  const discover = 'nessie_clients_saved_reply_spaces_list'
+  assert.equal((await documents(discover)).scope, 'clients_read')
+  assert.deepEqual((await call(discover)).spaces.find((item: { id: string }) => item.id === spaceId),
+    { id: spaceId, name: space.name, canWrite: true })
+  assert.deepEqual((await readOnly(discover)).spaces.find((item: { id: string }) => item.id === spaceId),
+    { id: spaceId, name: space.name, canWrite: false })
   const draft = { spaceId, title: 'Shipping update', body: 'We will send the confirmed date.', creationKey: randomUUID() }
   assert.equal((await readOnly('nessie_clients_saved_reply_create', draft)).scope, 'clients_write')
   assert.equal((await call('nessie_clients_saved_reply_create', { ...draft, spaceId: randomUUID() })).code,
@@ -214,6 +220,7 @@ databaseTest('paired replies use team spaces, a revision fence and a human publi
     ...tenant, teamId: seed.teamB, createdBy: seed.outsider.id, name: 'Other replies', visibility: 'team',
   } })
   assert.equal((await call('nessie_clients_saved_reply_list', { spaceId: otherSpace.id })).code, 'KNOWLEDGE_SPACE_NOT_FOUND')
+  assert.ok(!(await call(discover)).spaces.some((item: { id: string }) => item.id === otherSpace.id))
 
   const pageApi = `/api/knowledge-base/pages/${created.page.id}`
   const published = await person(`${pageApi}/publish`, { expectedVersionId: created.page.latestVersion.id })

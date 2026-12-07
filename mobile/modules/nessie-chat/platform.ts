@@ -14,6 +14,7 @@ type ChatModule = {
   stackMessage?(json: string): void
   /** The iPad's sections and list column beside that stack (ios/PadColumns.swift). */
   padStackVersion?: number
+  isSharedSessionPrepared?(origin: string): boolean
   prepareSharedSession?(site: string, origin: string): Promise<void>
   updateMorePalette?(palette: Record<string, string>): void
   presentMore?(request: string, palette: Record<string, string>): void

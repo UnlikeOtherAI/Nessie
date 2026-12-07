@@ -357,7 +357,7 @@
     "credential": {
       "heading": "What a paired credential actually is",
       "intro": "This is the part to get right, because the obvious mental model — an API key with permissions attached — is the wrong one.",
-      "notIdentity": "<strong>A paired credential is never an identity.</strong> It names a human, and every tool call runs as that human, against the same service functions the HTTP routes call. An agent therefore cannot reach anything the person who lent it could not reach by clicking. Scopes only ever narrow that reach; there is no scope that widens it.",
+      "notIdentity": "A paired credential identifies the person who authorised it. Each call checks the granted scopes and the person’s current access. Some actions also require a person’s approval.",
       "liveness": "Liveness is re-read on every single call, never trusted from the token: revocation, expiry, the user’s token version, their organisation membership and their current role. A demotion, a deactivation or a “sign me out everywhere” lands on the agent’s next call rather than at the credential’s expiry.",
       "token": "The token is opaque, prefixed <code>nag1_</code>, and stored only as a SHA-256 hash. A connection that refreshes lasts until it is revoked or goes 90 days unused; one that does not lasts until the approver’s sign-in ends. It is refused with a specific <code>403</code> on any route other than the MCP endpoint — presenting it elsewhere is not a partial success to retry, which is what keeps “I lent an agent my boards” from meaning “I lent it my account”."
     },
@@ -370,7 +370,7 @@
         "A person opens that URI while signed in, at <code>/settings/security</code>. They see which agent is asking, whose account it would work as, until when, and exactly what it would be able to do — and they choose <strong>Allow</strong> or <strong>Don’t allow</strong>.",
         "The agent polls <code>POST /mcp/auth/token</code> with the <code>deviceCode</code>, honouring <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> and <code>access_denied</code>. On success it receives <code>{ access_token, token_type, scope, expires_at }</code>. An agent that started with <code>\"refresh\": true</code> also receives <code>refresh_token</code> and <code>expires_in</code>, refreshes at the same route, and keeps its connection while it is used."
       ],
-      "humanStep": "Either way there is a human step, because the credential inherits a person’s entitlements, so a person has to choose to lend them. Nothing here mints access from nothing. Connecting can also be switched off for a whole organisation at <code>/admin/security?tab=programs</code>, and that answer is checked when somebody allows a connection, not when an agent starts one."
+      "humanStep": "All requested permissions are selected. To choose them individually, untick All requested permissions. Start with an empty list or use Tick all and remove the permissions you don’t want. Either way there is a human step, because the credential inherits a person’s entitlements, so a person has to choose to lend them. Nothing here mints access from nothing. Connecting can also be switched off for a whole organisation at <code>/admin/security?tab=programs</code>, and that answer is checked when somebody allows a connection, not when an agent starts one."
     },
     "discovery": {
       "heading": "Discovery",
@@ -378,32 +378,43 @@
       "alias": "A deployment can also answer at a second, shorter address: Nessie Cloud’s <code>https://nessie.works/mcp</code> is proxied to the API, and a client that came in that way is given that address back as the resource, while signing in stays at the API. A redirect would not do, because a client refuses metadata naming any address but the one it was given. The operator lists these origins in <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
+      "outboxSender": "In Clients › Outbox › To review, a paired app with Clients write access can choose your connected private email address in From. Send the draft yourself from the Outbox.",
       "heading": "Scopes and tools",
       "intro": "Use <strong>Your settings › Security › Nessie MCP</strong> to review a program’s access and add your current team. <strong>All my teams</strong> includes teams you join later. Use <code>nessie_team_list</code> to see connected teams and <code>nessie_team_target</code> to look up a team.",
       "scopeHeader": "Scope",
       "reachesHeader": "Reaches",
       "rows": {
         "boardsRead": "Projects, boards and tickets, with their comments, files, labels, types and checklists",
-        "boardsWrite": "Creating, editing and moving tickets, and everything on them. You can also delete a Nessie ticket permanently.",
-        "documentsRead": "Knowledge spaces, documents and spreadsheets. Ask for tables by project or a range of spreadsheet cells.",
-        "documentsWrite": "Drafting and editing them, and asking to publish one",
-        "clientsRead": "The customer inbox, contacts, contact lists, newsletters and contact forms",
-        "clientsWrite": "Notes, taking, assigning and closing conversations, contact lists and preparing newsletters",
-        "clientsSend": "Anything a customer receives: a reply, a first email or a text. Never ticked unless the person ticks it",
-        "websiteTools": "The page tools of your team’s registered website, operated in a hosted browser you may control. Never ticked unless the person ticks it",
+        "boardsWrite": "Create, edit and move tickets. Permanently delete Nessie tickets and remove checklist items or whole checklists.",
+        "documentsRead": "Read accessible knowledge spaces, documents, spreadsheets and tables.",
+        "documentsWrite": "Create team document spaces and edit documents and spreadsheets. Change tables and delete rows, columns or tables. Manage sharing policy and revoke public links where permitted.",
+        "clientsRead": "Read conversations, contacts, newsletters, delivery reports and channel settings you can access.",
+        "clientsWrite": "Manage conversations, contacts, saved replies, channels, channel agents and email signatures. Import contacts, prepare newsletters, delete drafts and cancel scheduled sends. Prepare newsletter resend drafts.",
+        "clientsSend": "Send messages and reviewed outreach. Send, schedule, test or resume newsletters. Resolve the audience before sending or scheduling.",
+        "websiteTools": "The page tools of your team’s registered website, operated in a hosted browser you may control.",
         "agentsRead": "The agents you can see, how each is set up, and which sub-agents it hands work to",
-        "agentsWrite": "Creating agents and changing the ones you may edit: their settings, instructions, skills, sub-agents, memories, team rooms, triggers, tools, cloud browser and computers. Never ticked unless the person ticks it",
+        "agentsWrite": "Create and manage agents, including skills, sub-agents, channels, triggers and tools. Edit <code>AGENTS.md</code> and <code>personality.md</code> for agents you currently have permission to edit. Publishing requires approval.",
         "calendarRead": "Your team’s calendar as far as each person shows it, when people are free together, and your own working hours and time off",
-        "calendarWrite": "Your own working hours, time off and what your team sees of your calendar, and scheduling a meeting on your calendar, which invites its guests. Never ticked unless the person ticks it"
+        "calendarWrite": "Change availability and visibility, schedule meetings that invite guests, and create, edit or delete calendars and events kept in Nessie.",
+        "codingSessionsRead": "Read coding conversations and permitted files on connected computers, subject to access to each conversation.",
+        "codingSessionsExecute": "Start and control coding work, request retained imports and revoke import grants where permitted. Coding work can change files or run commands. Reading history requires its own permission.",
+        "financeRead": "Read the selected team’s Finance records, reports and currency conversion previews within your permissions. Client details also require Read Clients. Preview bank CSVs, find matching receipts and download saved reports.",
+        "financeWrite": "Prepare Finance records and save reporting settings, exports and invoice drafts. A person still imports statements and approves financial actions.",
+        "mailRead": "Search and read live mail in mailboxes you approve or that the account access setting makes available."
       },
       "missingScope": "A call without the scope it needs comes back as a tool result naming the scope to ask for, not as a transport error, so the model can report something useful instead of retrying into a wall.",
       "trackers": "There is no separate family of tools for external trackers. A board is a board whether its tasks originate in Nessie or are mirrored from Linear, Jira, GitHub or Trello, so one tool set covers both, and every task says which it is. What differs is writing: a board mirrored from a read-only source refuses a write in words, telling the agent that the other system owns the ticket and that retrying will not help."
     },
+    "inheritance": {
+      "heading": "Let paired apps use my access",
+      "body": "Turn this on in Your settings › Security › Nessie MCP. Existing and future device-paired apps without token or resource restrictions can use your current permissions in the teams they are authorised to reach. OAuth apps keep the scopes on their current token and the endpoint it was issued for. Apps paired to a specific team endpoint keep their original grants.",
+      "limits": "Team membership and access to each resource still apply. With <code>mail_read</code>, eligible apps can read your own connected mailbox and any shared mailbox you can read in the authorised team. Turn the setting off here to restore each app’s original scopes and mailbox selections, or revoke an individual app."
+    },
     "publishing": {
       "heading": "Publishing a document is an approval, never a scope",
-      "rule": "Agents draft; a person publishes. That rule is enforced for Nessie’s own agents by refusing an agent actor outright — but a paired credential resolves as a <em>person</em>, so that refusal cannot catch it. The gate has to be somewhere else.",
-      "approval": "So <code>nessie_doc_publish</code> does not publish. It opens a <code>knowledge.page.publish</code> approval — the same one a Nessie agent opens — and returns <code>{ status: \"awaiting_approval\", approvalId }</code>. Polling returns the same request rather than opening a second one. The decision is made the way every other publication decision in Nessie is made: by a person, about that document, at the moment it exists.",
-      "noScope": "<strong>There is deliberately no publish scope.</strong> There was one — a tick at pairing time saying this agent may publish — and it was retired. It decided, once and for ninety days, a question the product asks per document everywhere else, and it decided it before the document existed, so the person ticking it could not know what they were agreeing to publish. <code>nessie_doc_publish</code> needs <code>documents_write</code>, because asking is not free — it reads the page and puts a decision in front of somebody — but that scope grants nothing about publication.",
+      "rule": "A person approves the document and version before it is published.",
+      "approval": "<code>nessie_doc_publish</code> opens an approval and returns <code>{ status: \"awaiting_approval\", approvalId }</code>. A repeated request for the same draft returns the existing approval.",
+      "noScope": "<code>nessie_doc_publish</code> requires <code>documents_write</code> to request approval.",
       "identities": "Two identities are recorded on the request, and the distinction is load-bearing. The <strong>requester is the credential</strong>, never the human it acts as. The <strong>required approver is that human</strong>, and only they may answer. If the request named the person as its requester, the rule that stops anybody approving their own request would disqualify the one person entitled to decide."
     },
     "revoking": {
@@ -412,13 +423,12 @@
       "audit": "Writes made through a credential are attributed to the borrowing human and carry the credential’s id in the audit metadata, so the log can tell a person’s own edit from one their agent made for them."
     },
     "gaps": {
-      "heading": "What is not available yet",
-      "intro": "Being explicit, because the gap between a protocol’s capabilities and a given server’s is where documentation usually lies:",
+      "heading": "Permissions and approvals",
+      "intro": "Some actions have separate requirements.",
       "items": [
-        "Use Nessie itself to manage channels and their settings.",
-        "A program prepares a newsletter and a person sends it: nothing sends, schedules or deletes a campaign, and the email itself is written in the designer.",
-        "Linking and merging contacts, CRM schema changes, imports and channel setup stay with a person in the browser.",
-        "The connecting switch is an organisation-level setting. Team-level and personal overrides are not something a team or a person can set today."
+        "Private triggers are visible only to their owner and ordinarily run as that person. Team-wide triggers ordinarily run as the agent. Sentry webhooks and workflow triggers have their own authority. MCP trigger changes also require organisation owner or admin access.",
+        "Newsletter reports are read-only. Resolve the new audience before delivery.",
+        "Approve document publishing in Nessie. Finance actions such as recording money, signing off statements, and issuing or sending invoices still require a person."
       ]
     }
   }

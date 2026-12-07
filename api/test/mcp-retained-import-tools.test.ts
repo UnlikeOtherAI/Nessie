@@ -38,6 +38,16 @@ test('actual retained MCP registration checks current scopes and never exposes h
     scopes = ['coding_sessions_read']
     assert.match(JSON.stringify(await read()), /ADMISSION_REQUIRED/)
     assert.match(JSON.stringify(await request()), /coding_sessions_execute/)
+    for (const [name, args] of [
+      ['retained_import_grant_revoke', { grantId: id }],
+      ['retained_issuer_enrollment_revoke', { enrollmentId: id }],
+    ] as const) {
+      const review = await call(name, args)
+      assert.equal(review.isError, true)
+      assert.match(JSON.stringify(review), /ADMISSION_REQUIRED/)
+      assert.match(JSON.stringify(review), /not_dispatched/)
+      assert.doesNotMatch(JSON.stringify(review), /reviewPath|coding_sessions_execute/)
+    }
     // There is no synthetic authority or injectable service returning success.
   } finally { await client.close(); await server.close() }
 })
