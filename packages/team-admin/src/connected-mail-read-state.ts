@@ -32,7 +32,7 @@ export const markConnectedMailConversationRead = async (
       await organiseMicrosoftThreads(microsoftClient(deps), credential.credential.accessToken,
         { folder: input.folder, threadIds: [input.threadId], action: 'mark_read' })
     } catch (error) {
-      throw await microsoftFailure(prisma, credential.id, error)
+      throw await microsoftFailure(prisma, credential.id, error, deps)
     }
     return
   }
