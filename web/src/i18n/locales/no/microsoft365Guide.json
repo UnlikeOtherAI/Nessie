@@ -76,7 +76,7 @@
       "Kontoen din brukes bare i dine egne samtaler, når du ber om det, eller etter en tidsplan du selv har satt opp. Det en agent leser derfra, ser bare du.",
       "Filer blir lest, ikke kopiert til Nessie, og en fil over 20 MB blir ikke lest.",
       "Agenter endrer bare arbeidsbøker i OneDrive. Arbeidsbøker i SharePoint kan leses, men ikke endres.",
-      "Nessie leser Outlook-e-posten din, men sender, flytter eller sletter den aldri."
+      "I <strong>Kanaler › Innboks</strong> kan du lese, sortere og sende Outlook-e-post. En agent trenger tilgang til postboksen og spør før den sender."
     ]
   },
   "recovery": {

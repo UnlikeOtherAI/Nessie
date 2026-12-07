@@ -70,11 +70,11 @@
   },
   "mail": {
     "heading": "Kérdések a leveleidről",
-    "intro": "Egy alkalmazás kereshet és olvashat a Nessie-hez csatlakoztatott postafiókjaidban, hogy megválaszolja például: „Melyik postafiókomba érkezett meg a módosított árajánlat?”. Nyisd meg a <strong>Clients › Postafiókok</strong> oldalt, és válaszd a <strong>Set up in Your settings › Security › Nessie MCP</strong> lehetőséget. Az alkalmazás nem olvas leveleket, amíg nem engedélyezed:",
+    "intro": "Egy alkalmazás dolgozhat a Nessie-hez csatlakoztatott postafiókokkal, és válaszolhat például arra, hogy „Melyik postafiókba érkezett a módosított ajánlat?”. Állítsa be itt: <strong>Saját beállítások › Biztonság › Nessie MCP</strong>. Az alkalmazás nem olvas levelet, amíg nem engedélyezi:",
     "items": [
       "<strong>Minden postafiókot te jelölsz be.</strong> A jóváhagyó képernyőn jelöld be a <strong>Kiválasztott postafiókok olvasása</strong> lehetőséget, majd minden postafiókot, amelyet az alkalmazás olvashat. Látod mindegyik címét, és azt, hogy a tiéd vagy a csapattal megosztott. Kezdetben semmi sincs bejelölve, és minden további csapat külön választást kap.",
       "<strong>Postafióklista módosítása.</strong> Nyisd meg a <strong>Saját beállítások › Biztonság › Nessie MCP</strong> menüt, vond vissza a programot, majd csatlakoztasd újra az új kijelöléssel. Az újonnan kapcsolt postafiókok jelöletlenül maradnak.",
-      "<strong>Csak olvas.</strong> Az alkalmazás anélkül kereshet a kiválasztott postafiókokban, hogy minden alkalommal megkérdezne. Leveleket nem küldhet, nem törölhet, és nem jelölhet olvasottnak.",
+      "<strong>A módosítás és a küldés külön jogosultság.</strong> Az olvasással az alkalmazás kérdés nélkül kereshet a kiválasztott postafiókokban. Rendezni, piszkozatot készíteni vagy küldeni csak akkor tud, ha azt is engedélyezi. Az elküldés 15 másodpercig visszavonható.",
       "<strong>A Clients e-mail-csatornái külön vannak.</strong> Az alkalmazás egy csatorna beszélgetéseit a <strong>Clients olvasása</strong> engedéllyel olvassa, és csak azt, amit a Clients megkapott."
     ],
     "retention": "Az alkalmazás által már elolvasott levelek az alkalmazásnál maradnak, annak saját adatvédelmi és megőrzési szabályai szerint. A visszavonás leállítja a további olvasást, de nem törli, amit az alkalmazás megtartott."

@@ -276,6 +276,11 @@
       "navLabel": "Asistență clienți",
       "title": "Asistență clienți care răspunde din ceea ce știți",
       "summary": "Toate canalele pentru clienți într-o singură căsuță de intrare. Un agent răspunde din documentele pe care le-ați ales, în limba clientului, și predă conversația unei persoane când nu e sigur."
+    },
+    "inboxGuide": {
+      "navLabel": "Mesaje primite",
+      "title": "E-mail și necitite în Mesaje primite",
+      "summary": "Conectați căsuțele, ordonați și răspundeți la e-mail, recuperați răspunsurile și transformați mesajele în muncă."
     }
   }
 }

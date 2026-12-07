@@ -402,7 +402,11 @@
         "codingSessionsExecute": "Lancer et contrôler le travail de codage, demander des imports conservés et révoquer les autorisations d'import lorsque cela est autorisé. Le travail de codage peut modifier des fichiers ou exécuter des commandes. La lecture de l'historique requiert sa propre autorisation.",
         "financeRead": "Lire les enregistrements financiers, les rapports et les aperçus de conversion de devises de l’équipe sélectionnée dans le cadre de vos autorisations. Les coordonnées clients requièrent également la portée Lire les clients. Prévisualiser les CSV bancaires, rechercher les justificatifs correspondants et télécharger les rapports enregistrés.",
         "financeWrite": "Préparer des enregistrements financiers et enregistrer les paramètres de reporting, les exports et les brouillons de factures. Une personne continue d’importer les relevés et d’approuver les actions financières.",
-        "mailRead": "Recherchez et lisez des e-mails en direct dans les boîtes aux lettres que vous approuvez ou que le paramètre d'accès au compte rend disponibles."
+        "mailRead": "Recherchez et lisez des e-mails en direct dans les boîtes aux lettres que vous approuvez ou que le paramètre d'accès au compte rend disponibles.",
+        "mailWrite": "Organiser le courrier de ces boîtes, préparer des brouillons et agir sur un e-mail",
+        "mailSend": "Envoyer depuis ces boîtes sans demander à chaque fois. Chaque e-mail peut être annulé pendant 15 secondes",
+        "channelsRead": "Votre résumé des non-lus, les fils, canaux et messages directs",
+        "channelsWrite": "Marquer des conversations comme lues et publier des messages en votre nom"
       },
       "missingScope": "Un appel sans le périmètre dont il a besoin revient sous forme de résultat d’outil nommant le périmètre à demander, et non sous forme d’erreur de transport, afin que le modèle puisse signaler quelque chose d’utile au lieu de réessayer contre un mur.",
       "trackers": "Il n’existe pas de famille d’outils distincte pour les outils de suivi externes. Un tableau est un tableau, que ses tâches proviennent de Nessie ou soient reflétées depuis Linear, Jira, GitHub ou Trello ; un seul ensemble d’outils couvre donc les deux, et chaque tâche indique son origine. La différence porte sur l’écriture : un tableau reflété depuis une source en lecture seule refuse une écriture en toutes lettres, en indiquant à l’agent que l’autre système possède le ticket et qu’une nouvelle tentative ne servira à rien."

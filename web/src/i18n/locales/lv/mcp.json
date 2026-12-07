@@ -402,7 +402,11 @@
         "codingSessionsExecute": "Sākt un vadīt kodēšanas darbu, pieprasīt saglabātos importus un atsaukt importu piešķīrumus, kur tas ir atļauts. Kodēšanas darbs var mainīt datnes vai izpildīt komandas. Vēstures lasīšanai ir nepieciešama atsevišķa atļauja.",
         "financeRead": "Lasīt izvēlētās komandas Finanšu ierakstus, atskaites un valūtas konversijas priekšskatījumus saskaņā ar jūsu tiesībām. Klientu detaļām ir nepieciešama arī Lasīt klientus. Priekšskatīt bankas CSV datnes, atrast atbilstošās kvītis un lejupielādēt saglabātās atskaites.",
         "financeWrite": "Sagatavot Finanšu ierakstus un saglabāt atskaišu iestatījumus, eksportus un rēķinu melnrakstus. Persona joprojām importē izrakstus un apstiprina finanšu darbības.",
-        "mailRead": "Meklējiet lasiet reāllaika e-pastu pasta kastītēs, kuras esat apstiprinājuši vai kuras piekļuves konta iestatījums padara pieejamu."
+        "mailRead": "Meklējiet lasiet reāllaika e-pastu pasta kastītēs, kuras esat apstiprinājuši vai kuras piekļuves konta iestatījums padara pieejamu.",
+        "mailWrite": "Pasta kārtošana šajās pastkastēs, melnraksti un darbības ar vēstuli",
+        "mailSend": "Sūtīšana no šīm pastkastēm, neprasot katru reizi. Katru vēstuli var atsaukt 15 sekundes",
+        "channelsRead": "Nelasītā kopsavilkums, pavedieni, kanāli un tiešās ziņas",
+        "channelsWrite": "Sarunu atzīmēšana kā lasītas un ziņu publicēšana jūsu vārdā"
       },
       "missingScope": "Izsaukums bez nepieciešamās darbības jomas atgriežas kā rīka rezultāts, kas nosauc darbības jomu, kas jāprasa, nevis kā transporta kļūda, tāpēc modelis var ziņot par noderīgu lietu, nevis mēģināt atkārtoti līdz sienai.",
       "trackers": "Ārējiem izsekotājiem nav atsevišķas rīku saimes. Dēlis ir dēlis neatkarīgi no tā, vai tā uzdevumi radušies Nessie vai atspoguļoti no Linear, Jira, GitHub vai Trello, tāpēc viena rīku kopa aptver abus, un katrs uzdevums norāda, kas tas ir. Atšķiras rakstīšana: dēlis, kas atspoguļots no tikai lasāma avota, noraida rakstīšanu vārdos, aģentam sakot, ka uzdevumu pieder cita sistēma un ka atkārtošana nepalīdzēs."

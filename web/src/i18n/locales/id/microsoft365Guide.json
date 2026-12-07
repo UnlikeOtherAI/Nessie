@@ -76,7 +76,7 @@
       "Akun Anda hanya digunakan dalam percakapan Anda sendiri, saat Anda meminta, atau menurut jadwal yang Anda atur sendiri. Apa yang dibaca agen darinya hanya ditampilkan kepada Anda.",
       "File dibaca, tidak disalin ke Nessie, dan file di atas 20 MB tidak dibaca.",
       "Agen hanya mengubah buku kerja di OneDrive Anda. Buku kerja di SharePoint dapat dibaca, tetapi tidak dapat diubah.",
-      "Nessie membaca email Outlook Anda, tetapi tidak pernah mengirim, memindahkan, atau menghapusnya."
+      "Di <strong>Kanal › Kotak Masuk</strong> Anda bisa membaca, merapikan, dan mengirim surat Outlook. Agen perlu akses ke kotak surat dan bertanya sebelum mengirim."
     ]
   },
   "recovery": {

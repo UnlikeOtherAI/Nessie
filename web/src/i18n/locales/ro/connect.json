@@ -70,11 +70,11 @@
   },
   "mail": {
     "heading": "Întrebări despre e-mailul tău",
-    "intro": "O aplicație poate căuta și citi căsuțele de e-mail pe care le-ai conectat la Nessie, ca să răspundă la întrebări precum „În care dintre căsuțele mele a ajuns oferta revizuită?”. Deschide <strong>Clienți › Căsuțe de e-mail</strong> și alege <strong>Set up in Your settings › Security › Nessie MCP</strong>. Aplicația nu citește niciun e-mail până nu permiți:",
+    "intro": "O aplicație poate lucra cu căsuțele conectate la Nessie, pentru întrebări precum „În care căsuță a ajuns oferta revizuită?”. Configurați în <strong>Setările dvs. › Securitate › Nessie MCP</strong>. Aplicația nu citește e-mail până nu permiteți:",
     "items": [
       "<strong>Bifezi tu fiecare căsuță.</strong> Pe ecranul de aprobare, bifează <strong>Citește căsuțele alese</strong>, apoi fiecare căsuță pe care aplicația o poate citi. Vezi adresa fiecăreia și dacă este a ta sau partajată cu echipa. La început nu este bifat nimic, iar fiecare echipă în plus are propria alegere.",
       "<strong>Schimbați lista cutiei poștale.</strong> Deschideți <strong>Setările dvs. › Securitate › Nessie MCP</strong>, revocați programul și conectați-l din nou cu noua selecție. Cutiile poștale nou conectate sunt lăsate nebifate.",
-      "<strong>Doar citește.</strong> Aplicația poate căuta în căsuțele alese fără să te întrebe de fiecare dată. Nu poate trimite, șterge sau marca e-mailuri ca citite.",
+      "<strong>Modificarea și trimiterea sunt permisiuni separate.</strong> Citirea permite aplicației să caute în căsuțele alese fără să întrebe de fiecare dată. Poate organiza, pregăti ciorne sau trimite doar dacă permiteți și asta. O trimitere poate fi anulată timp de 15 secunde.",
       "<strong>Canalele de e-mail din Clienți sunt separate.</strong> Aplicația citește conversațiile unui canal cu permisiunea <strong>Citește Clienți</strong>, și doar ce a primit Clienți."
     ],
     "retention": "E-mailurile deja citite de aplicație rămân la ea, după propriile reguli de confidențialitate și păstrare. Revocarea oprește citirile următoare, dar nu șterge ce a păstrat aplicația."

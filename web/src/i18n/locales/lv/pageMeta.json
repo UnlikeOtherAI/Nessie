@@ -276,6 +276,11 @@
       "navLabel": "Klientu atbalsts",
       "title": "Klientu atbalsts, kas atbild no jūsu zināšanām",
       "summary": "Visi klientu kanāli vienā iesūtnē. Aģents atbild no jūsu izvēlētajiem dokumentiem, klienta valodā, un nodod sarunu cilvēkam, kad nav pārliecināts."
+    },
+    "inboxGuide": {
+      "navLabel": "Iesūtne",
+      "title": "E-pasts un nelasītais Iesūtnē",
+      "summary": "Savienojiet pastkastes, kārtojiet un atbildiet uz e-pastu un pārvērtiet ziņas darbā."
     }
   }
 }

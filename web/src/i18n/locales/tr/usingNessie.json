@@ -29,7 +29,7 @@
         "Seçiçinde <strong>Unread only</strong> üzerinde <strong>Alerts</strong> sayfa içiçinde gör what’s left. Seçiçinde <strong>Mark all read</strong> içiçinde clear unread alerts together."
       ],
       "after": [
-        "İçiçinde unread konuşmalar ve replies, open <strong>Unread mesajlar</strong> veya <strong>Threads</strong> içinde <strong>kanallar</strong>. gör <conversations>read ve yönet konuşmalar</conversations> for those controls, veya <settings>Sizin ayarlar</settings> for notification preferences."
+        "Okunmamış konuşmalar ve yanıtlar için <strong>Kanallar</strong>'ın tepesindeki <inbox>Gelen Kutusu</inbox>'nu açın. Denetimler için <conversations>konuşmaları okuma ve yönetme</conversations>, bildirimler için <settings>Ayarlarınız</settings> sayfasına bakın."
       ]
     },
     "teams": {

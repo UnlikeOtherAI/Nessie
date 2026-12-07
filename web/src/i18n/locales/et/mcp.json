@@ -402,7 +402,11 @@
         "codingSessionsExecute": "Käivita ja juhi programmeerimistööd, taotle säilitatud impordte ja tühistada impordiõigused, kui see on lubatud. Programmeerimistöö võib muuta faile või käskida käske. Ajaloo lugemiseks on vaja eraldi load.",
         "financeRead": "Loe valitud meeskonna finantskandeid, aruandeid ja valuutateisenduse eelvaateid vastavalt sinu õigustele. Kliendi andmete lugemiseks on lisaks vaja luba „Loe kliente”. Vaata panga CSV-failide eelvaadet, leia sobivaid kviitungeid ja laadi alla salvestatud aruandeid.",
         "financeWrite": "Koonda finantskanded ning salvesta aruandlusseaded, eksportimised ja arveparandused. Inimene impordib siiski väljavõtted heaks kiidab finantstegevused.",
-        "mailRead": "Otsi ja loe otsepostkiri postkastides, mille heaks kiidad või mille kontoseadistus muudab kättesaadavaks."
+        "mailRead": "Otsi ja loe otsepostkiri postkastides, mille heaks kiidad või mille kontoseadistus muudab kättesaadavaks.",
+        "mailWrite": "Posti korrastamine neis postkastides, mustandid ja toimingud e-kirjaga",
+        "mailSend": "Saatmine neist postkastidest iga kord küsimata. Iga kirja saab 15 sekundi jooksul tagasi võtta",
+        "channelsRead": "Lugemata ülevaade, lõimed, kanalid ja otsesõnumid",
+        "channelsWrite": "Vestluste loetuks märkimine ja sõnumite postitamine sinu nimel"
       },
       "missingScope": "Kutse ilma vajaliku ulatuseta tuleb tagasi tööriista tulemusena, mis nimetab küsitava ulatuse, mitte transpordivigana, nii et mudel saab teatada kasulikku asja, selle asemel et uuesti proovides seina vastu joosta.",
       "trackers": "Väliste jälgijate jaoks ei ole eraldi tööriistade perekonda. Tahvel on tahvel, olenemata sellest, kas tema ülesanded pärinevad Nessiest või on peegeldatud Linearist, Jirast, GitHubist või Trellost, nii et üks tööriistakomplekt katab mõlemad ja iga ülesanne ütleb, millest see pärineb. Erinev on kirjutamine: ainult lugemiseks mõeldud allikast peegeldatud tahvel keeldub kirjutamisest sõnadega, öeldes agendile, et teine süsteem omab piletit ja uuesti proovimine ei aita."

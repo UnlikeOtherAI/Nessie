@@ -70,11 +70,11 @@
   },
   "mail": {
     "heading": "Spør om e-posten din",
-    "intro": "En app kan søke i og lese postkassene du har koblet til Nessie, for å svare på spørsmål som «Hvilken av innboksene mine fikk det reviderte tilbudet?». Åpne <strong>Clients › Postkasser</strong> og velg <strong>Set up in Your settings › Security › Nessie MCP</strong>. Appen leser ingen e-post før du tillater det:",
+    "intro": "En app kan arbeide med postboksene du har koblet til Nessie, og svare på spørsmål som «Hvilken innboks fikk det reviderte tilbudet?». Sett det opp under <strong>Dine innstillinger › Sikkerhet › Nessie MCP</strong>. Appen leser ingen e-post før du tillater det:",
     "items": [
       "<strong>Du huker av hver postkasse.</strong> På godkjenningsskjermen huker du av for <strong>Les valgte postkasser</strong> og deretter hver postkasse appen kan lese. Du ser adressen til hver og om den er din eller delt med teamet. Ingenting er avhuket i starten, og hvert ekstra team får sitt eget valg.",
       "<strong>Endre postkasselisten.</strong> Åpne <strong>Dine innstillinger › Sikkerhet › Nessie MCP</strong>, tilbakekall programmet og koble det til igjen med det nye valget. Nye tilkoblede postkasser er ikke avkrysset.",
-      "<strong>Den leser bare.</strong> Appen kan søke i de valgte postkassene uten å spørre deg hver gang. Den kan ikke sende, slette eller merke e-post som lest.",
+      "<strong>Endring og sending er egne tillatelser.</strong> Lesing lar appen søke i valgte postbokser uten å spørre hver gang. Den kan bare sortere, lage utkast eller sende hvis du også tillater det. En sending kan angres i 15 sekunder.",
       "<strong>E-postkanaler i Clients er atskilt.</strong> Appen leser samtalene i en kanal med tillatelsen <strong>Les Clients</strong>, og bare det Clients har mottatt."
     ],
     "retention": "E-post appen allerede har lest, blir værende hos appen etter dens egne regler for personvern og lagring. Tilbakekalling stopper videre lesing, men sletter ikke det appen har beholdt."

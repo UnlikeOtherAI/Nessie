@@ -29,7 +29,7 @@
         "Pilih <strong>Hanya belum dibaca</strong> di halaman <strong>Peringatan</strong> untuk melihat yang tersisa. Pilih <strong>Tandai semua telah dibaca</strong> untuk menghapus semua peringatan belum dibaca sekaligus."
       ],
       "after": [
-        "Untuk percakapan dan balasan yang belum dibaca, buka <strong>Pesan belum dibaca</strong> atau <strong>Thread</strong> di <strong>Kanal</strong>. Lihat <conversations>membaca dan mengelola percakapan</conversations> untuk kontrol tersebut, atau <settings>Pengaturan Anda</settings> untuk preferensi pemberitahuan."
+        "Untuk percakapan dan balasan belum dibaca, buka <inbox>Kotak Masuk</inbox> di atas <strong>Kanal</strong>. Lihat <conversations>membaca dan mengelola percakapan</conversations> untuk kontrolnya, atau <settings>Pengaturan Anda</settings> untuk notifikasi."
       ]
     },
     "teams": {

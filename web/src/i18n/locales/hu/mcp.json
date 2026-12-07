@@ -402,7 +402,11 @@
         "codingSessionsExecute": "Kódolási munkálatok indítása és irányítása, megőrzött importok kérése以及 import-engedélyek visszavonása, ahol ez engedélyezett. A kódolási munkálatok fájlokat módosíthatnak vagy parancsokat futtathatnak. Az előzmények olvasásához saját engedély szükséges.",
         "financeRead": "A kiválasztott csapat Pénzügyi nyilvántartásainak, jelentéseinek és pénznemváltási előnézeteinek olvasása a saját engedélyein belül. Az ügyfél-adatokhoz az Ügyfelek olvasása jogosultság szükséges. Banki CSV-fájlok előnézete, egyező bizonylatok keresése és mentett jelentések letöltése.",
         "financeWrite": "Pénzügyi nyilvántartások elkészítése, valamint jelentési beállítások, exportok és számlapiszkozatok mentése. Egy személy továbbra is importálja a kivonatokat, és jóváhagyja a pénzügyi műveleteket.",
-        "mailRead": "Keressen és olvasson élő e-maileket azokon a postaládákon, amelyeket Ön hagyott jóvá, illetve amelyeket a fiókhöz való hozzáférés beállítása tesz elérhetővé."
+        "mailRead": "Keressen és olvasson élő e-maileket azokon a postaládákon, amelyeket Ön hagyott jóvá, illetve amelyeket a fiókhöz való hozzáférés beállítása tesz elérhetővé.",
+        "mailWrite": "Levelek rendezése ezekben a postafiókokban, piszkozatok és e-mailhez kötött műveletek",
+        "mailSend": "Küldés ezekből a postafiókokból kérdés nélkül. Minden e-mail 15 másodpercig visszavonható",
+        "channelsRead": "Az olvasatlanok összesítője, szálak, csatornák és közvetlen üzenetek",
+        "channelsWrite": "Beszélgetések olvasottnak jelölése és üzenetek közzététele az Ön nevében"
       },
       "missingScope": "Egy hívás, amelyhez nincs meg a szükséges hatókör, eszközeredményként érkezik vissza, amely megnevezi a kérendő hatókört, nem átviteli hibaként, így a modell hasznos dolgot jelenthet ahelyett, hogy egy falba ütközve újrapróbálkozna.",
       "trackers": "Külső követőkhöz nincs külön eszközcsalád. Egy tábla akkor is tábla, ha a feladatai a Nessie-ben keletkeztek, vagy a Linearből, a Jiráról, a GitHubról vagy a Trellóról tükröződnek, így egy eszközkészlet mindkettőt lefedi, és minden feladat megmondja, melyik. Az írás az, ami különbözik: egy csak olvasható forrásból tükrözött tábla szavakban elutasít egy írást, megmondva az ügynöknek, hogy a jegyet a másik rendszer birtokolja, és az újrapróbálkozás nem segít."

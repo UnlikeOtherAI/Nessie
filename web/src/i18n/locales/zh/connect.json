@@ -70,11 +70,11 @@
   },
   "mail": {
     "heading": "询问你的邮件",
-    "intro": "应用可以搜索和读取你已连接到 Nessie 的邮箱，回答诸如“修改后的报价发到了我的哪个收件箱？”之类的问题。打开<strong>客户 › 邮箱</strong>，选择<strong>Set up in Your settings › Security › Nessie MCP</strong>。在你允许之前，应用不会读取任何邮件：",
+    "intro": "应用可以使用您连接到 Nessie 的邮箱，回答诸如“修订后的报价发到了哪个收件箱？”之类的问题。请在<strong>您的设置 › 安全 › Nessie MCP</strong> 中设置。在您允许之前，应用不会读取任何邮件：",
     "items": [
       "<strong>每个邮箱都由你勾选。</strong>在批准页面勾选<strong>读取所选邮箱</strong>，再勾选应用可以读取的每个邮箱。你会看到每个邮箱的地址，以及它是你自己的还是与团队共享的。一开始什么都没有勾选，每个额外的团队都要单独选择。",
       "<strong>Change the mailbox list.</strong> 打开 <strong>Your settings › Security › Nessie MCP</strong>，撤销该程序并用新的选择重新连接。新连接的邮箱保持未勾选。",
-      "<strong>只读。</strong>应用可以在所选邮箱中搜索，而不必每次都询问你。它不能发送、删除邮件或将邮件标为已读。",
+      "<strong>修改和发送是单独的权限。</strong>读取权限让应用无需每次询问即可搜索所选邮箱。只有您同时允许时，它才能整理邮件、起草或发送。发送可在 15 秒内撤销。",
       "<strong>客户中的邮件渠道是分开的。</strong>应用使用<strong>读取客户</strong>权限读取渠道的对话，并且只能读取客户已收到的内容。"
     ],
     "retention": "应用已读取的邮件会按照该应用自己的隐私和保留规则留在该应用中。撤销会停止后续读取，但不会删除应用已保存的内容。"

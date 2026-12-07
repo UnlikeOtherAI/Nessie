@@ -330,7 +330,7 @@
   "email": {
     "title": "Scríobh ríomhphost",
     "text": [
-      "Úsáid <strong>Cuir isteach</strong> in <strong>Clients</strong> › <strong>Ríomhphost nua</strong>, dréacht ríomhphoist sa <strong>Bosca Amach</strong>, ríomhphost a osclaítear le <strong>Dréachtaigh le AI</strong>, nó nuair a chumann tú i <strong>Ríomhphost</strong> ó bhosca poist nasctha. Úsáideann dréacht Gmail gnáth-théacs."
+      "Úsáid <strong>Cuir isteach</strong> in <strong>Clients</strong> › <strong>Ríomhphost nua</strong>, dréacht ríomhphoist sa <strong>Bosca Amach</strong>, ríomhphost a osclaítear le <strong>Dréachtaigh le AI</strong>, nó nuair a chumann tú i <strong>Bosca isteach</strong> ó bhosca poist nasctha."
     ],
     "steps": [
       "Scríobh an teachtaireacht. Cuireann an barra uirlisí cló trom, cló iodálach, ceannteidil, liostaí, athfhriotail agus naisc leis.",

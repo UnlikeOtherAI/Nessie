@@ -402,7 +402,11 @@
         "codingSessionsExecute": "Pokretanje i vođenje programerskog rada, tražanje zadržanih uvoza i opozivanje dopuštenja za uvoz gdje je dopušteno. Programerski rad može mijenjati datoteke ili pokretati naredbe. Za čitanje povijesti potrebna je posebna dozvola.",
         "financeRead": "Čitajte zapise, izvještaje i preglede konverzije valuta u kategoriji Finance odabranog tima unutar svojih dopuštenja. Detalji klijenata također zahtijevaju Čitanje klijenata. Pregledajte bankovne CSV datoteke, pronađite odgovarajuće račune i preuzmite spremljena izvješća.",
         "financeWrite": "Pripravite zapise u kategoriji Finance te spremite postavke izvještavanja, izvoze i skice računa. Osoba i dalje uvozi izvatke i odobrava financijske radnje.",
-        "mailRead": "Pretražujte i čitajte e-poštu uživo u sandičadima pošte koje odobrite ili koje dostupnost računa za pristup čini dostupnima."
+        "mailRead": "Pretražujte i čitajte e-poštu uživo u sandičadima pošte koje odobrite ili koje dostupnost računa za pristup čini dostupnima.",
+        "mailWrite": "Razvrstavanje pošte u tim sandučićima, skice i radnje nad porukom",
+        "mailSend": "Slanje iz tih sandučića bez pitanja svaki put. Svaka se poruka može poništiti 15 sekundi",
+        "channelsRead": "Sažetak nepročitanog, niti, kanali i izravne poruke",
+        "channelsWrite": "Označavanje razgovora pročitanima i objavljivanje poruka u vaše ime"
       },
       "missingScope": "Poziv bez opsega koji mu treba vraća se kao rezultat alata koji imenuje opseg koji treba zatražiti, a ne kao greška transporta, pa model može prijaviti nešto korisno umjesto da ponavlja pokušaje u zid.",
       "trackers": "Za vanjske pratitelje ne postoji zasebna obitelj alata. Ploča je ploča bez obzira na to potječu li zadaci iz Nessieja ili se zrcale iz Lineara, Jire, GitHuba ili Trella, pa jedan skup alata pokriva oboje, a svaki zadatak kaže iz kojeg dolazi. Razlikuje se pisanje: ploča zrcaljena iz izvora samo za čitanje odbija pisanje riječima, govoreći agentu da drugi sustav posjeduje zadatak i da ponavljanje neće pomoći."

@@ -330,7 +330,7 @@
   "email": {
     "title": "Γράψτε ένα email",
     "text": [
-      "Η επιλογή <strong>Insert</strong> είναι διαθέσιμη στα <strong>Clients</strong> › <strong>New email</strong>, σε ένα προσχέδιο email στο <strong>Outbox</strong>, σε ένα email που ανοίγει με το <strong>Σύνταξη με AI</strong>, ή όταν γράφετε στο <strong>Mail</strong> από ένα συνδεδεμένο γραμματοκιβώτιο. Τα προσχέδια Gmail χρησιμοποιούν απλό κείμενο."
+      "Η επιλογή <strong>Insert</strong> είναι διαθέσιμη στα <strong>Clients</strong> › <strong>New email</strong>, σε ένα προσχέδιο email στο <strong>Outbox</strong>, σε ένα email που ανοίγει με το <strong>Σύνταξη με AI</strong>, ή όταν γράφετε στο <strong>Εισερχόμενα</strong> από ένα συνδεδεμένο γραμματοκιβώτιο."
     ],
     "steps": [
       "Γράψτε το μήνυμα. Η γραμμή εργαλείων προσθέτει έντονα, πλάγια, επικεφαλίδες, λίστες, παραθέσεις και συνδέσμους.",

@@ -330,7 +330,7 @@
   "email": {
     "title": "ईमेल लिखें",
     "text": [
-      "<strong>Clients</strong> › <strong>नया ईमेल</strong> में <strong>डालें</strong>, <strong>Outbox</strong> में कोई ईमेल ड्राफ़्ट, <strong>मसौदा AI के साथ</strong> से खुला ईमेल, या किसी जुड़े मेलबॉक्स से <strong>Mail</strong> में लिखते समय इसका उपयोग करें। Gmail ड्राफ़्ट सादा टेक्स्ट इस्तेमाल करते हैं।"
+      "<strong>Clients</strong> › <strong>नया ईमेल</strong> में <strong>डालें</strong>, <strong>Outbox</strong> में कोई ईमेल ड्राफ़्ट, <strong>मसौदा AI के साथ</strong> से खुला ईमेल, या किसी जुड़े मेलबॉक्स से <strong>इनबॉक्स</strong> में लिखते समय इसका उपयोग करें।"
     ],
     "steps": [
       "संदेश लिखें। टूलबार बोल्ड, इटैलिक, हेडिंग, सूचियाँ, उद्धरण और लिंक जोड़ता है।",

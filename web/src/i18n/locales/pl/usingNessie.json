@@ -29,7 +29,7 @@
         "Wybierz <strong>Tylko nieprzeczytane</strong> na stronie <strong>Alerty</strong>, aby zobaczyć, co pozostało. Wybierz <strong>Oznacz wszystkie jako przeczytane</strong>, aby razem wyczyścić nieprzeczytane alerty."
       ],
       "after": [
-        "Aby zobaczyć nieprzeczytane rozmowy i odpowiedzi, otwórz <strong>Nieprzeczytane wiadomości</strong> lub <strong>Wątki</strong> w <strong>Kanały</strong>. Zobacz <conversations>przeczytaj i zarządzaj rozmowami</conversations> dla tych opcji, lub <settings>Twoje ustawienia</settings> dla preferencji powiadomień."
+        "Nieprzeczytane rozmowy i odpowiedzi znajdziesz w <inbox>Skrzynce odbiorczej</inbox> na górze <strong>Kanałów</strong>. O obsłudze przeczytasz w <conversations>czytanie i zarządzanie rozmowami</conversations>, a powiadomienia ustawisz w <settings>Twoich ustawieniach</settings>."
       ]
     },
     "teams": {

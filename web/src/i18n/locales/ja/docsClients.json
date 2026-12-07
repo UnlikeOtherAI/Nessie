@@ -330,7 +330,7 @@
   "email": {
     "title": "メールを書く",
     "text": [
-      "<strong>挿入</strong>は、<strong>Clients</strong> › <strong>新しいメール</strong>、<strong>Outbox</strong>のメールの下書き、<strong>AIで下書き</strong>で開いたメール、または接続済みのメールボックスから<strong>メール</strong>で作成するときに使えます。Gmail の下書きはプレーンテキストを使います。"
+      "<strong>挿入</strong>は、<strong>Clients</strong> › <strong>新しいメール</strong>、<strong>Outbox</strong>のメールの下書き、<strong>AIで下書き</strong>で開いたメール、または接続済みのメールボックスから<strong>受信トレイ</strong>で作成するときに使えます。"
     ],
     "steps": [
       "本文を書きます。ツールバーで太字、斜体、見出し、リスト、引用、リンクを追加できます。",

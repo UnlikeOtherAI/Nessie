@@ -76,7 +76,7 @@
       "Hesabınız yalnızca kendi konuşmalarınızda, siz istediğinizde veya kendi kurduğunuz bir zamanlamayla kullanılır. Bir ajanın ondan okuduklarını yalnızca siz görürsünüz.",
       "Dosyalar okunur, Nessie'ye kopyalanmaz ve 20 MB'tan büyük bir dosya okunmaz.",
       "Ajanlar yalnızca OneDrive'ınızdaki çalışma kitaplarını değiştirir. SharePoint'teki çalışma kitapları okunabilir ama değiştirilemez.",
-      "Nessie Outlook e-postanızı okur ama asla göndermez, taşımaz veya silmez."
+      "<strong>Kanallar › Gelen Kutusu</strong> bölümünde Outlook postasını okuyabilir, düzenleyebilir ve gönderebilirsiniz. Aracının posta kutusuna erişimi olmalıdır ve göndermeden önce sorar."
     ]
   },
   "recovery": {

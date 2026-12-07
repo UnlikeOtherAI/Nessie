@@ -76,7 +76,7 @@
       "Je account wordt alleen gebruikt in je eigen gesprekken, als jij erom vraagt, of volgens een planning die je zelf hebt ingesteld. Wat een agent eruit leest, zie alleen jij.",
       "Bestanden worden gelezen, niet naar Nessie gekopieerd, en een bestand groter dan 20 MB wordt niet gelezen.",
       "Agents wijzigen alleen werkmappen in je OneDrive. Werkmappen in SharePoint kunnen ze lezen, maar niet wijzigen.",
-      "Nessie leest je Outlook-mail, maar verstuurt, verplaatst of verwijdert die nooit."
+      "In <strong>Kanalen › Postvak IN</strong> kun je Outlook-mail lezen, ordenen en verzenden. Een agent heeft toegang tot de mailbox nodig en vraagt voordat hij verzendt."
     ]
   },
   "recovery": {

@@ -76,7 +76,7 @@
       "Ihr Konto wird nur in Ihren eigenen Unterhaltungen genutzt, wenn Sie darum bitten, oder nach einem Zeitplan, den Sie selbst eingerichtet haben. Was ein Agent daraus liest, sehen nur Sie.",
       "Dateien werden gelesen, nicht in Nessie kopiert, und eine Datei über 20 MB wird nicht gelesen.",
       "Agenten ändern nur Arbeitsmappen in Ihrem OneDrive. Arbeitsmappen in SharePoint können sie lesen, aber nicht ändern.",
-      "Nessie liest Ihre Outlook-E-Mails, sendet, verschiebt oder löscht sie aber nie."
+      "Unter <strong>Kanäle › Posteingang</strong> können Sie Outlook-Mails lesen, ordnen und senden. Ein Agent braucht Zugriff auf das Postfach und fragt vor dem Senden."
     ]
   },
   "recovery": {

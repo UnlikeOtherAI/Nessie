@@ -330,7 +330,7 @@
   "email": {
     "title": "Escribir un correo",
     "text": [
-      "<strong>Insertar</strong> está disponible en <strong>Clientes</strong> › <strong>Nuevo correo</strong>, en un borrador de correo de la <strong>Bandeja de salida</strong>, en un correo abierto con <strong>Redactar con IA</strong> o al redactar en <strong>Correo</strong> desde un buzón conectado. Los borradores de Gmail usan texto sin formato."
+      "<strong>Insertar</strong> está disponible en <strong>Clientes</strong> › <strong>Nuevo correo</strong>, en un borrador de correo de la <strong>Bandeja de salida</strong>, en un correo abierto con <strong>Redactar con IA</strong> o al redactar en <strong>Bandeja de entrada</strong> desde un buzón conectado."
     ],
     "steps": [
       "Escribe el mensaje. La barra de herramientas añade negrita, cursiva, títulos, listas, citas y enlaces.",

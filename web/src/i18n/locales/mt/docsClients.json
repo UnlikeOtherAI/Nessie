@@ -330,7 +330,7 @@
   "email": {
     "title": "Ikteb email",
     "text": [
-      "Uża <strong>Daħħal</strong> f’<strong>Clients</strong> › <strong>Email ġdida</strong>, abbozz ta’ email fl-<strong>Outbox</strong>, email miftuħa b’<strong>Abbozza bl-IA</strong>, jew meta tikteb fil-<strong>Mail</strong> minn kont imqabbad. L-abbozzi ta’ Gmail jużaw test sempliċi."
+      "Uża <strong>Daħħal</strong> f’<strong>Clients</strong> › <strong>Email ġdida</strong>, abbozz ta’ email fl-<strong>Outbox</strong>, email miftuħa b’<strong>Abbozza bl-IA</strong>, jew meta tikteb fil-<strong>Kaxxa tad-dħul</strong> minn kont imqabbad."
     ],
     "steps": [
       "Ikteb il-messaġġ. Il-barra tal-għodod iżżid tipa grassa, korsiv, intestaturi, listi, kwotazzjonijiet u links.",
