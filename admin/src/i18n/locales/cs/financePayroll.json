@@ -274,5 +274,7 @@
   "termsAwaitFinish": "Před opravou těchto podmínek dokončete schválený výpočet mezd.",
   "staleRunTerms": "Podmínky se změnily",
   "staleRunTermsHelp": "Před schválením zkontrolujte označené položky a znovu je uložte podle opravených podmínek.",
-  "prepareAllTermCorrections": "Připravit všechny opravy"
+  "prepareAllTermCorrections": "Připravit všechny opravy",
+  "overlapAmounts": "Částky v jiném zpracování mezd",
+  "overlapReview": "Tato osoba má zadané částky v jiném zpracování mezd za překrývající se období. Než ji zde vynecháte, zkontrolujte druhé zpracování."
 }

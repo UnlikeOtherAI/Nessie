@@ -268,5 +268,7 @@
   "termsAwaitFinish": "Finaliza el proceso de nómina aprobado antes de corregir estas condiciones.",
   "staleRunTerms": "Condiciones modificadas",
   "staleRunTermsHelp": "Antes de aprobar la nómina, revisa los registros marcados y vuelve a guardarlos con las condiciones corregidas.",
-  "prepareAllTermCorrections": "Preparar todas las correcciones"
+  "prepareAllTermCorrections": "Preparar todas las correcciones",
+  "overlapAmounts": "Importes en otra nómina",
+  "overlapReview": "Esta persona tiene importes en otra nómina que abarca parte de este período. Revise esa nómina antes de dejarla fuera de esta."
 }

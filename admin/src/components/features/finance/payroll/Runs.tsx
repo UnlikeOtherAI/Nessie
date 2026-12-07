@@ -140,6 +140,7 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
     .map(entry => ({ id: entry.employeeId, number: payrollPersonLabel(entry), entry: undefined })) : []
   const allRows = [...rows, ...originalPeople, ...[...run.outstandingPeople, ...run.excludedPeople].map(p => ({ id: p.employeeId,
     number: payrollPersonLabel(p), entry: undefined }))]
+  const overlapPeople = new Set(run.overlappingPay?.map(p => p.employeeId))
   const changes = run.differences.length + run.participationHistory.length
   const missingAmount = <><span aria-hidden="true">—</span><span className="sr-only">{t('unknown')}</span></>
   if (correct) return <PayrollPage back={route} title={t('correctRun')}>
@@ -213,7 +214,9 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
           const person = p.entry ?? outstanding.get(p.id) ?? excluded.get(p.id)
           const wasExcluded = excluded.has(p.id)
           return <div className="flex flex-wrap items-center gap-2">
-            {state ?? (wasExcluded ? t('excluded') : <Pill size="sm" tone="warning">{t('needsDetails')}</Pill>)}
+            {state ?? (wasExcluded ? t('excluded') : <Pill size="sm" tone="warning">
+              {t(overlapPeople.has(p.id) ? 'overlapAmounts' : 'needsDetails')}
+            </Pill>)}
             {person && run.status === 'draft' && allowedCommands.includes('participation') && <button type="button" className="admin-button admin-button-secondary"
               onClick={event => {
                 event.stopPropagation()

@@ -20,12 +20,16 @@ requireDb('a deferred worker is paid in a second ordinary run without repeating 
   const overlapping = async () => (await read(overlap)).outstandingPeople
     .map((p: { employeeId: string }) => p.employeeId)
   assert.deepEqual(new Set(await overlapping()), new Set([worker, paid]))
+  const overlapRows = (await read(overlap)).overlappingPay
+  assert.deepEqual(new Set(overlapRows.map((e: { employeeId: string }) => e.employeeId)), new Set([worker, paid]))
+  assert.ok(overlapRows.every((e: { periodId: string }) => e.periodId === periodId))
   const exclude = { action: 'participation', periodId, version: 3, employeeId: worker, termId,
     excluded: true, category: 'later', reason: 'Provider statement follows next week' } as const
   await f.write(exclude)
   assert.deepEqual((await read(periodId)).entries.map((e: { employeeId: string }) => e.employeeId), [paid])
   const approver = await f.addActor(['runView', 'runApprove'])
   f.session.actor = approver
+  assert.deepEqual((await read(overlap)).overlappingPay, [])
   await f.write({ action: 'approve', periodId, version: 4 })
   await f.seed({ action: 'finalize', periodId, version: 5 })
   f.session.actor = f.manager

@@ -268,5 +268,7 @@
   "termsAwaitFinish": "Schließen Sie die freigegebene Lohnabrechnung ab, bevor Sie die Bedingungen korrigieren.",
   "staleRunTerms": "Bedingungen geändert",
   "staleRunTermsHelp": "Prüfen Sie die markierten Einträge und speichern Sie sie vor der Freigabe erneut mit den korrigierten Bedingungen.",
-  "prepareAllTermCorrections": "Alle Korrekturen vorbereiten"
+  "prepareAllTermCorrections": "Alle Korrekturen vorbereiten",
+  "overlapAmounts": "Beträge in einem anderen Lauf",
+  "overlapReview": "Für diese Person sind in einem anderen Lohnlauf für einen überlappenden Zeitraum Beträge erfasst. Prüfen Sie diesen Lauf, bevor Sie die Person hier ausnehmen."
 }

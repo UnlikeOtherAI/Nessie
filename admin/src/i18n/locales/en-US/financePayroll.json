@@ -268,5 +268,7 @@
   "termsAwaitFinish": "Finish the approved pay run before correcting these terms.",
   "staleRunTerms": "Terms changed",
   "staleRunTermsHelp": "Review and save the marked entries again using the corrected terms before approval.",
-  "prepareAllTermCorrections": "Prepare all corrections"
+  "prepareAllTermCorrections": "Prepare all corrections",
+  "overlapAmounts": "Amounts in another run",
+  "overlapReview": "This person has amounts in another run for overlapping dates. Check that run before leaving them out here."
 }

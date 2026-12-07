@@ -268,5 +268,7 @@
   "termsAwaitFinish": "Completa l’elaborazione approvata prima di correggere queste condizioni.",
   "staleRunTerms": "Condizioni modificate",
   "staleRunTermsHelp": "Prima dell’approvazione, controlla le voci contrassegnate e salvale di nuovo con le condizioni corrette.",
-  "prepareAllTermCorrections": "Prepara tutte le correzioni"
+  "prepareAllTermCorrections": "Prepara tutte le correzioni",
+  "overlapAmounts": "Importi in un’altra elaborazione",
+  "overlapReview": "Per questa persona sono presenti importi in un’altra elaborazione che copre parte dello stesso periodo. Verifica quell’elaborazione prima di escludere la persona da questa."
 }

@@ -268,5 +268,7 @@
   "termsAwaitFinish": "Terminez la paie approuvée avant de corriger ces conditions.",
   "staleRunTerms": "Conditions modifiées",
   "staleRunTermsHelp": "Avant l’approbation, vérifiez les lignes signalées et enregistrez-les de nouveau avec les conditions corrigées.",
-  "prepareAllTermCorrections": "Préparer toutes les corrections"
+  "prepareAllTermCorrections": "Préparer toutes les corrections",
+  "overlapAmounts": "Montants dans une autre paie",
+  "overlapReview": "Des montants sont saisis pour cette personne dans une autre paie dont la période chevauche celle-ci. Vérifiez cette paie avant d’écarter la personne ici."
 }

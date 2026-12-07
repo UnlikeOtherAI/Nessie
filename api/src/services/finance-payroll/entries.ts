@@ -1,6 +1,7 @@
 import type { PayrollPeriod, Prisma } from '@prisma/client'
 import { PayrollCurrencySchema } from '@nessie/schemas/finance-payroll-records'
 import type { PayrollCommand, PayrollLine } from '@nessie/schemas/finance-payroll-records'
+import { overlappingOrdinaryRuns } from './deferred.js'
 import { requireIncluded } from './participation.js'
 import { conflict, invalid, missing, payrollAmounts } from './records.js'
 
@@ -38,9 +39,7 @@ export async function saveEntry(tx: Tx, period: PayrollPeriod, command: Omit<Ent
     command.lines.length > 0 && command.lines.every(line => !!line.time), source.kind !== 'calculated')
   if (!period.correctsPeriodId) await requireIncluded(tx, period, employeeId, termId)
   if (!period.correctsPeriodId && await tx.payrollEntry.findFirst({ where: { bookId, employeeId,
-    periodId: { not: period.id }, period: { employerId: period.employerId,
-      correctsPeriodId: null, startOn: { lte: period.endOn },
-      endOn: { gte: period.startOn } } }, select: { id: true } })) return conflict()
+    period: overlappingOrdinaryRuns(period) }, select: { id: true } })) return conflict()
   const data = { termId, source, sourceReference, ...payrollAmounts(PayrollCurrencySchema.parse(period.currency),
     command.lines, !!period.correctsPeriodId) }
   const owner = { bookId, periodId: period.id, employeeId }
