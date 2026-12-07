@@ -9,10 +9,13 @@ type Fixture = Awaited<ReturnType<typeof createFinanceClientFixture>>
 
 export async function createJourneyEmployee(f: Fixture) {
   const user = await f.prisma.user.create({ data: { uoaSub: 'finance-fixture-employee-' + randomUUID() } })
-  const original = { ...f.state.actor, actor: { ...f.state.actor.actor, actorId: user.id },
-    actionContext: { requestId: randomUUID(), uoaIdentity: { ...f.human.identity, subject: user.uoaSub! } } }
-  const human = await createFinanceHumanAuthority(f.prisma, original, [f.team.externalTeamId!], 2 * 60 * 60)
-  return { userId: user.id, human }
+  return { userId: user.id, human: await createJourneyEmployeeAuthority(f, user.id, user.uoaSub!) }
+}
+
+export async function createJourneyEmployeeAuthority(f: Fixture, userId: string, subject: string) {
+  const original = { ...f.state.actor, actor: { ...f.state.actor.actor, actorId: userId },
+    actionContext: { requestId: randomUUID(), uoaIdentity: { ...f.human.identity, subject } } }
+  return createFinanceHumanAuthority(f.prisma, original, [f.team.externalTeamId!], 2 * 60 * 60)
 }
 
 export async function seedJourneyPayroll(f: Fixture, employee: Awaited<ReturnType<typeof createJourneyEmployee>>) {

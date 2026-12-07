@@ -47,19 +47,20 @@ export function registerFinanceJourneyBrowser(app: FastifyInstance, f: Fixture,
   const canStart = (request: FastifyRequest) => request.ip === '127.0.0.1'
     && request.headers.host === fixtureHost
     && ['none', 'same-origin'].includes(String(request.headers['sec-fetch-site']))
-  const browserDoorway = (path: string, selected: typeof session) => app.get(path, { config: { public: true } }, (request, reply) => {
-    if (!canStart(request)) return reply.code(404).send()
-    const token = JSON.stringify(selected.token)
-    const mode = JSON.stringify(JSON.stringify({ mode: 'imported', token: selected.token }))
-    return reply.header('Cache-Control', 'no-store')
-      .header('Content-Security-Policy', "default-src 'none'; script-src 'unsafe-inline'; frame-ancestors 'none'")
-      .header('X-Content-Type-Options', 'nosniff').type('text/html').send(
-        `<!doctype html><meta charset="utf-8"><title>Finance fixture</title><script>
-          localStorage.setItem('nessie.admin.token', ${token});
-          localStorage.setItem('nessie.admin.token-mode', ${mode});
-          location.replace('/finance');
-        </script>`)
-  })
+  const browserDoorway = (path: string, selected: typeof session) => app.get(path, { config: { public: true } },
+    (request, reply) => {
+      if (!canStart(request)) return reply.code(404).send()
+      const token = JSON.stringify(selected.token)
+      const mode = JSON.stringify(JSON.stringify({ mode: 'imported', token: selected.token }))
+      return reply.header('Cache-Control', 'no-store')
+        .header('Content-Security-Policy', "default-src 'none'; script-src 'unsafe-inline'; frame-ancestors 'none'")
+        .header('X-Content-Type-Options', 'nosniff').type('text/html').send(
+          `<!doctype html><meta charset="utf-8"><title>Finance fixture</title><script>
+            localStorage.setItem('nessie.admin.token', ${token});
+            localStorage.setItem('nessie.admin.token-mode', ${mode});
+            location.replace('/finance');
+          </script>`)
+    })
   browserDoorway('/api/finance-journey/start', session)
   if (employeeSession) browserDoorway('/api/finance-journey/employee', employeeSession)
   if (repeatSession) browserDoorway('/api/finance-journey/employee-repeat', repeatSession)
@@ -91,11 +92,12 @@ export function registerFinanceJourneyBrowser(app: FastifyInstance, f: Fixture,
 
 /** Admit all Finance requests through the normal bearer, session registry and signed UOA decision. */
 export const installJourneySession = async (app: FastifyInstance, f: Fixture, allowedCorsOrigins: Set<string>,
-  employee: { userId: string; human: Fixture['human'] }, enableRepeat = false) => {
+  employee: { userId: string; human: Fixture['human'] }, repeatHuman?: Fixture['human']) => {
   const { secret, session, authenticate } = await issueJourneySession(f)
 
   const employeeSession = await issueJourneySession(f, { ...employee, secret })
-  const repeat = enableRepeat ? await issueJourneySession(f, { ...employee, secret }) : undefined
+  const repeat = repeatHuman
+    ? await issueJourneySession(f, { userId: employee.userId, human: repeatHuman, secret }) : undefined
   registerFinanceJourneyBrowser(app, f, session, process.env.NESSIE_API_PORT, employeeSession.session, repeat?.session)
 
   app.addHook('preHandler', async (request, reply) => {
