@@ -357,7 +357,7 @@
     "credential": {
       "heading": "Apa sebenarnya kredensial yang dipasangkan",
       "intro": "Ini adalah bagian yang harus dipahami dengan benar, karena model mental yang jelas — kunci API dengan izin yang melekat — adalah model yang keliru.",
-      "notIdentity": "<strong>Kredensial yang dipasangkan tidak pernah menjadi identitas.</strong> Ia menyebut seorang manusia, dan setiap pemanggilan alat berjalan sebagai manusia itu, terhadap fungsi layanan yang sama dengan yang dipanggil rute HTTP. Karena itu, agen tidak dapat menjangkau apa pun yang tidak dapat dijangkau orang yang meminjamkannya dengan mengklik. Cakupan hanya pernah mempersempit jangkauan itu; tidak ada cakupan yang memperluasnya.",
+      "notIdentity": "Un identifiant appairé identifie la personne qui l'a autorisé. Chaque appel vérifie les portées accordées et l'accès actuel de la personne. Certaines actions requièrent également l'approbation d'une personne.",
       "liveness": "Keaktifan dibaca ulang pada setiap pemanggilan, tidak pernah dipercaya dari token: pencabutan, kedaluwarsa, versi token pengguna, keanggotaan organisasi mereka, dan peran mereka saat ini. Penurunan jabatan, penonaktifan, atau “keluarkan saya dari semua tempat” berlaku pada pemanggilan berikutnya dari agen, alih-alih menunggu kredensial kedaluwarsa.",
       "token": "Token bersifat buram, diawali <code>nag1_</code>, dan hanya disimpan sebagai hash SHA-256. Koneksi yang diperbarui berlaku sampai dicabut atau tidak digunakan selama 90 hari; koneksi yang tidak diperbarui berlaku sampai login pemberi persetujuan berakhir. Token ditolak dengan <code>403</code> tertentu di rute mana pun selain endpoint MCP — menyerahkannya di tempat lain bukan keberhasilan parsial untuk dicoba ulang, dan itulah yang mencegah “saya meminjamkan papan saya kepada agen” berarti “saya meminjamkan akun saya kepadanya”."
     },
@@ -384,26 +384,31 @@
       "reachesHeader": "Menjangkau",
       "rows": {
         "boardsRead": "Proyek, papan, dan tiket, beserta komentar, berkas, label, jenis, dan daftar periksanya",
-        "boardsWrite": "Membuat, mengedit, dan memindahkan tiket, serta semua yang ada di dalamnya. Anda juga dapat menghapus tiket Nessie secara permanen.",
-        "documentsRead": "Ruang pengetahuan, dokumen, dan spreadsheet. Minta daftar tabel untuk suatu proyek atau rentang sel dalam lembar kerja.",
-        "documentsWrite": "Menyusun dan mengeditnya, dan meminta untuk menerbitkan satu dokumen",
-        "clientsRead": "Kotak masuk pelanggan, kontak, daftar kontak, buletin, dan formulir kontak",
-        "clientsWrite": "Catatan, mengambil, menugaskan, dan menutup percakapan, daftar kontak, serta menyiapkan buletin",
-        "clientsSend": "Apa pun yang diterima pelanggan: balasan, email pertama, atau pesan teks. Tidak pernah dicentang kecuali orang itu mencentangnya",
+        "boardsWrite": "Créer, modifier et déplacer des tickets. Supprimer définitivement des tickets Nessie et retirer des éléments de checklist ou des checklists entières.",
+        "documentsRead": "Lire les espaces de connaissances, documents, tableurs et tableaux accessibles.",
+        "documentsWrite": "Créer des espaces de documents d'équipe et modifier les documents et les tableurs. Modifier les tableaux et supprimer des lignes, des colonnes ou des tableaux. Gérer la politique de partage et révoquer les liens publics lorsque cela est autorisé.",
+        "clientsRead": "Lire les conversations, les contacts, les newsletters, les rapports de diffusion et les paramètres de canal auxquels vous avez accès.",
+        "clientsWrite": "Gérer les conversations, les contacts, les réponses enregistrées, les canaux, les agents de canal et les signatures d'e-mail. Préparer les imports et les newsletters, supprimer les brouillons et annuler des envois programmés.",
+        "clientsSend": "Envoyer des messages et des campagnes validées. Envoyer, programmer, tester ou reprendre des newsletters, ou créer un brouillon de réenvoi. Déterminez le public cible avant l'envoi ou la programmation.",
         "websiteTools": "Alat halaman dari situs web tim Anda yang terdaftar, dioperasikan di peramban yang di-host yang boleh Anda kendalikan. Tidak pernah dicentang kecuali orang itu mencentangnya",
         "agentsRead": "Agen yang dapat Anda lihat, cara pengaturannya, dan sub-agen yang diberinya pekerjaan",
-        "agentsWrite": "Membuat agen dan mengubah agen yang boleh Anda edit: pengaturan, instruksi, keterampilan, sub-agen, memori, ruang tim, pemicu, alat, peramban cloud, dan komputer. Tidak pernah dicentang kecuali orang tersebut yang mencentangnya",
+        "agentsWrite": "Créer et gérer des agents, y compris les compétences, les sous-agents, les canaux, les déclencheurs et les outils. Les modifications principales de fichiers utilisent la portée d'écriture de documents et requièrent l'autorisation de modifier cet agent. La publication requiert une approbation.",
         "calendarRead": "Kalender tim Anda sejauh yang dibagikan tiap orang, kapan orang-orang bebas bersama, serta jam kerja dan waktu libur Anda sendiri",
-        "calendarWrite": "Jam kerja dan waktu libur Anda, apa yang dilihat tim dari kalender Anda, serta menjadwalkan rapat di kalender Anda, yang mengundang tamunya. Tidak pernah dicentang kecuali orang itu mencentangnya"
+        "calendarWrite": "Modifier la disponibilité et la visibilité, programmer des réunions qui invitent des invités, et créer, modifier ou supprimer des calendriers et des événements conservés dans Nessie.",
+        "codingSessionsRead": "Lire les conversations de codage et les fichiers autorisés sur les ordinateurs connectés, sous réserve de l'accès à chaque conversation.",
+        "codingSessionsExecute": "Lancer et contrôler le travail de codage, demander des imports conservés et révoquer les autorisations d'import lorsque cela est autorisé. Le travail de codage peut modifier des fichiers ou exécuter des commandes. La lecture de l'historique nécessite sa propre autorisation.",
+        "financeRead": "Lire les enregistrements financiers, les rapports et les aperçus de conversion de devises de l'équipe sélectionnée dans le cadre de vos autorisations. Les coordonnées des clients requièrent également la lecture des Clients.",
+        "financeWrite": "Préparer les enregistrements financiers et enregistrer les paramètres de reporting, les exports et les brouillons de factures. La révision des CSV bancaires et la lecture des exports de rapports enregistrés requièrent les deux portées Financières. Une personne importe toujours les relevés et approuve les actions financières.",
+        "mailRead": "Rechercher et lire le mail en direct dans les boîtes aux lettres que vous approuvez séparément."
       },
       "missingScope": "Pemanggilan tanpa cakupan yang dibutuhkannya dikembalikan sebagai hasil alat yang menyebut cakupan yang harus diminta, bukan sebagai galat transport, sehingga model dapat melaporkan sesuatu yang berguna alih-alih mencoba ulang sampai menabrak tembok.",
       "trackers": "Tidak ada keluarga alat tersendiri untuk pelacak eksternal. Sebuah papan tetaplah papan, baik tugasnya berasal dari Nessie atau dicerminkan dari Linear, Jira, GitHub, atau Trello, sehingga satu kumpulan alat mencakup keduanya, dan setiap tugas menyebutkan asalnya. Yang berbeda adalah penulisan: papan yang dicerminkan dari sumber hanya-baca menolak penulisan dengan kata-kata, memberi tahu agen bahwa sistem lain memiliki tiketnya dan mencoba lagi tidak akan membantu."
     },
     "publishing": {
       "heading": "Menerbitkan dokumen adalah persetujuan, tidak pernah cakupan",
-      "rule": "Agen menyusun draf; seseorang menerbitkan. Aturan itu ditegakkan untuk agen Nessie sendiri dengan menolak aktor agen secara langsung — tetapi kredensial yang dipasangkan diselesaikan sebagai <em>orang</em>, sehingga penolakan itu tidak dapat menangkapnya. Gerbangnya harus berada di tempat lain.",
-      "approval": "Maka <code>nessie_doc_publish</code> tidak menerbitkan. Ia membuka persetujuan <code>knowledge.page.publish</code> — yang sama dengan yang dibuka agen Nessie — dan mengembalikan <code>{ status: \"awaiting_approval\", approvalId }</code>. Polling mengembalikan permintaan yang sama alih-alih membuka yang kedua. Keputusan dibuat dengan cara yang sama seperti setiap keputusan penerbitan lain di Nessie: oleh seseorang, tentang dokumen itu, pada saat dokumen itu ada.",
-      "noScope": "<strong>Sengaja tidak ada cakupan penerbitan.</strong> Dulu ada — sebuah centang saat pemasangan yang menyatakan agen ini boleh menerbitkan — dan itu dihapus. Centang itu memutuskan sekali dan selama sembilan puluh hari sebuah pertanyaan yang di tempat lain selalu ditanyakan produk per dokumen, dan memutuskannya sebelum dokumen itu ada, sehingga orang yang mencentangnya tidak dapat tahu apa yang mereka setujui untuk diterbitkan. <code>nessie_doc_publish</code> memerlukan <code>documents_write</code>, karena meminta tidak gratis — ia membaca halaman dan menempatkan keputusan di hadapan seseorang — tetapi cakupan itu tidak memberi apa pun tentang penerbitan.",
+      "rule": "Une personne approuve le document et la version avant qu'il ne soit publié.",
+      "approval": "<code>nessie_doc_publish</code> ouvre une approbation et renvoie <code>{ status: \"awaiting_approval\", approvalId }</code>. Une demande répétée pour le même brouillon renvoie l'approbation existante.",
+      "noScope": "<code>nessie_doc_publish</code> requiert <code>documents_write</code> pour demander une approbation.",
       "identities": "Dua identitas dicatat pada permintaan, dan perbedaannya bersifat krusial. <strong>Peminta adalah kredensialnya</strong>, tidak pernah manusia yang diwakilinya. <strong>Penyetuju yang diwajibkan adalah manusia itu</strong>, dan hanya merekalah yang boleh menjawab. Jika permintaan menyebut orang itu sebagai peminta, aturan yang mencegah siapa pun menyetujui permintaannya sendiri akan menggugurkan satu-satunya orang yang berhak memutuskan."
     },
     "revoking": {
@@ -412,13 +417,12 @@
       "audit": "Penulisan yang dilakukan melalui sebuah kredensial dikaitkan dengan manusia yang meminjamnya dan membawa id kredensial dalam metadata audit, sehingga log dapat membedakan suntingan pribadi seseorang dari suntingan yang dibuat agennya untuk mereka."
     },
     "gaps": {
-      "heading": "Yang belum tersedia",
-      "intro": "Dinyatakan secara eksplisit, karena kesenjangan antara kemampuan sebuah protokol dan kemampuan server tertentu adalah tempat dokumentasi biasanya tidak akurat:",
+      "heading": "Autorisations et approbations",
+      "intro": "Certaines actions ont des exigences distinctes.",
       "items": [
-        "Gunakan Nessie sendiri untuk mengelola kanal dan pengaturannya.",
-        "Sebuah program menyiapkan buletin dan seseorang yang mengirimnya: tidak ada yang mengirim, menjadwalkan, atau menghapus kampanye, dan email itu sendiri ditulis di perancang.",
-        "Menautkan dan menggabungkan kontak, perubahan skema CRM, impor, dan pengaturan saluran tetap dilakukan seseorang di peramban.",
-        "Sakelar penghubungan adalah pengaturan tingkat organisasi. Penggantian tingkat tim dan pribadi belum dapat diatur oleh tim atau orang saat ini."
+        "Les déclencheurs privés ne sont visibles que par leur propriétaire et s'exécutent habituellement en son nom. Les déclencheurs d'équipe s'exécutent habituellement au nom de l'agent. Les webhooks Sentry et les déclencheurs de flux de travail ont leur propre autorité. Les modifications de déclencheurs MCP requièrent également un accès de propriétaire ou d'administrateur de l'organisation.",
+        "Les rapports d'infolettre sont en lecture seule. Un renvoi crée un brouillon. Résolvez le nouveau public avant l'envoi.",
+        "Approuver la publication de documents dans Nessie. Les actions financières telles que l'enregistrement de montants, la validation de relevés et l'émission ou l'envoi de factures nécessitent toujours une personne."
       ]
     }
   }

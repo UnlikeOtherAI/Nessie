@@ -357,7 +357,7 @@
     "credential": {
       "heading": "What a paired credential actually is",
       "intro": "This is the part to get right, because the obvious mental model — an API key with permissions attached — is the wrong one.",
-      "notIdentity": "<strong>A paired credential is never an identity.</strong> It names a human, and every tool call runs as that human, against the same service functions the HTTP routes call. An agent therefore cannot reach anything the person who lent it could not reach by clicking. Scopes only ever narrow that reach; there is no scope that widens it.",
+      "notIdentity": "A paired credential identifies the person who authorized it. Each call checks the granted scopes and the person’s current access. Some actions also require a person’s approval.",
       "liveness": "Liveness is re-read on every single call, never trusted from the token: revocation, expiry, the user’s token version, their organization membership and their current role. A demotion, a deactivation or a “sign me out everywhere” lands on the agent’s next call rather than at the credential’s expiry.",
       "token": "The token is opaque, prefixed <code>nag1_</code>, and stored only as a SHA-256 hash. A connection that refreshes lasts until it is revoked or goes 90 days unused; one that does not lasts until the approver’s sign-in ends. It is refused with a specific <code>403</code> on any route other than the MCP endpoint — presenting it elsewhere is not a partial success to retry, which is what keeps “I lent an agent my boards” from meaning “I lent it my account”."
     },
@@ -384,26 +384,31 @@
       "reachesHeader": "Reaches",
       "rows": {
         "boardsRead": "Projects, boards and tickets, with their comments, files, labels, types and checklists",
-        "boardsWrite": "Creating, editing and moving tickets, and everything on them. You can also delete a Nessie ticket permanently.",
-        "documentsRead": "Knowledge spaces, documents and spreadsheets. Ask for tables by project or a range of spreadsheet cells.",
-        "documentsWrite": "Drafting and editing them, and asking to publish one",
-        "clientsRead": "The customer inbox, contacts, contact lists, newsletters and contact forms",
-        "clientsWrite": "Notes, taking, assigning and closing conversations, contact lists and preparing newsletters",
-        "clientsSend": "Anything a customer receives: a reply, a first email or a text. Never ticked unless the person ticks it",
+        "boardsWrite": "Create, edit and move tickets. Permanently delete Nessie tickets and remove checklist items or whole checklists.",
+        "documentsRead": "Read accessible knowledge spaces, documents, spreadsheets and tables.",
+        "documentsWrite": "Create team document spaces and edit documents and spreadsheets. Change tables and delete rows, columns or tables. Manage sharing policy and revoke public links where permitted.",
+        "clientsRead": "Read conversations, contacts, newsletters, delivery reports and channel settings you can access.",
+        "clientsWrite": "Manage conversations, contacts, saved replies, channels, channel agents and email signatures. Import contacts, prepare newsletters, delete drafts and cancel scheduled sends.",
+        "clientsSend": "Send messages and reviewed outreach. Send, schedule, test or resume newsletters, or create a resend draft. Resolve the audience before sending or scheduling.",
         "websiteTools": "The page tools of your team’s registered website, operated in a hosted browser you may control. Never ticked unless the person ticks it",
         "agentsRead": "The agents you can see, how each is set up, and which sub-agents it hands work to",
-        "agentsWrite": "Creating agents and changing the ones you may edit: their settings, instructions, skills, sub-agents, memories, team rooms, triggers, tools, cloud browser and computers. Never ticked unless the person ticks it",
+        "agentsWrite": "Create and manage agents, including skills, sub-agents, channels, triggers and tools. Core file edits use the document write scope and require authority to edit that agent. Publishing requires approval.",
         "calendarRead": "Your team’s calendar as far as each person shows it, when people are free together, and your own working hours and time off",
-        "calendarWrite": "Your own working hours, time off and what your team sees of your calendar, and scheduling a meeting on your calendar, which invites its guests. Never ticked unless the person ticks it"
+        "calendarWrite": "Change availability and visibility, schedule meetings that invite guests, and create, edit or delete calendars and events kept in Nessie.",
+        "codingSessionsRead": "Read coding conversations and permitted files on connected computers, subject to access to each conversation.",
+        "codingSessionsExecute": "Start and control coding work, request retained imports and revoke import grants where permitted. Coding work can change files or run commands. Reading history requires its own permission.",
+        "financeRead": "Read the selected team’s Finance records, reports and currency conversion previews within your permissions. Client details also require Read Clients.",
+        "financeWrite": "Prepare Finance records and save reporting settings, exports and invoice drafts. Reviewing bank CSVs and reading saved report exports requires both Finance scopes. A person still imports statements and approves financial actions.",
+        "mailRead": "Search and read live mail in the mailboxes you approve separately."
       },
       "missingScope": "A call without the scope it needs comes back as a tool result naming the scope to ask for, not as a transport error, so the model can report something useful instead of retrying into a wall.",
       "trackers": "There is no separate family of tools for external trackers. A board is a board whether its tasks originate in Nessie or are mirrored from Linear, Jira, GitHub or Trello, so one tool set covers both, and every task says which it is. What differs is writing: a board mirrored from a read-only source refuses a write in words, telling the agent that the other system owns the ticket and that retrying will not help."
     },
     "publishing": {
       "heading": "Publishing a document is an approval, never a scope",
-      "rule": "Agents draft; a person publishes. That rule is enforced for Nessie’s own agents by refusing an agent actor outright — but a paired credential resolves as a <em>person</em>, so that refusal cannot catch it. The gate has to be somewhere else.",
-      "approval": "So <code>nessie_doc_publish</code> does not publish. It opens a <code>knowledge.page.publish</code> approval — the same one a Nessie agent opens — and returns <code>{ status: \"awaiting_approval\", approvalId }</code>. Polling returns the same request rather than opening a second one. The decision is made the way every other publication decision in Nessie is made: by a person, about that document, at the moment it exists.",
-      "noScope": "<strong>There is deliberately no publish scope.</strong> There was one — a tick at pairing time saying this agent may publish — and it was retired. It decided, once and for ninety days, a question the product asks per document everywhere else, and it decided it before the document existed, so the person ticking it could not know what they were agreeing to publish. <code>nessie_doc_publish</code> needs <code>documents_write</code>, because asking is not free — it reads the page and puts a decision in front of somebody — but that scope grants nothing about publication.",
+      "rule": "A person approves the document and version before it is published.",
+      "approval": "<code>nessie_doc_publish</code> opens an approval and returns <code>{ status: \"awaiting_approval\", approvalId }</code>. A repeated request for the same draft returns the existing approval.",
+      "noScope": "<code>nessie_doc_publish</code> requires <code>documents_write</code> to request approval.",
       "identities": "Two identities are recorded on the request, and the distinction is load-bearing. The <strong>requester is the credential</strong>, never the human it acts as. The <strong>required approver is that human</strong>, and only they may answer. If the request named the person as its requester, the rule that stops anybody approving their own request would disqualify the one person entitled to decide."
     },
     "revoking": {
@@ -412,13 +417,12 @@
       "audit": "Writes made through a credential are attributed to the borrowing human and carry the credential’s id in the audit metadata, so the log can tell a person’s own edit from one their agent made for them."
     },
     "gaps": {
-      "heading": "What is not available yet",
-      "intro": "Being explicit, because the gap between a protocol’s capabilities and a given server’s is where documentation usually lies:",
+      "heading": "Permissions and approvals",
+      "intro": "Some actions have separate requirements.",
       "items": [
-        "Use Nessie itself to manage channels and their settings.",
-        "A program prepares a newsletter and a person sends it: nothing sends, schedules or deletes a campaign, and the email itself is written in the designer.",
-        "Linking and merging contacts, CRM schema changes, imports and channel setup stay with a person in the browser.",
-        "The connecting switch is an organization-level setting. Team-level and personal overrides are not something a team or a person can set today."
+        "Private triggers are visible only to their owner and ordinarily run as that person. Team-wide triggers ordinarily run as the agent. Sentry webhooks and workflow triggers have their own authority. MCP trigger changes also require organization owner or admin access.",
+        "Newsletter reports are read-only. A resend creates a draft. Resolve the new audience before delivery.",
+        "Approve document publishing in Nessie. Finance actions such as recording money, signing off statements, and issuing or sending invoices still require a person."
       ]
     }
   }

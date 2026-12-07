@@ -357,7 +357,7 @@
     "credential": {
       "heading": "Hvað parað skilríki er í raun",
       "intro": "Þetta er hlutinn sem þarf að skilja rétt, því augljósa hugarmyndin — API-lykill með heimildum áföstum — er röng.",
-      "notIdentity": "<strong>Parað skilríki er aldrei auðkenni.</strong> Það nefnir manneskju, og sérhvert verkfærakall keyrir í nafni þeirrar manneskju, gegn sömu þjónustuföllum og HTTP-leiðirnar kalla á. Umboðsmaður getur þar af leiðandi ekki náð í neitt sem sú manneskja sem lánaði hann gæti ekki náð með því að smella. Umfang þrengir þá seilingu aðeins; það er ekkert umfang sem víkkar hana.",
+      "notIdentity": "Pörunarleyfiskil greinir einstaklinginn sem samþykkti það. Hvert köll athugar veittu svigana og núverandi aðgang einstaklingsins. Sum aðgerðir krefja einnig samþykktar einstaklings.",
       "liveness": "Lífmerki eru lesin aftur í sérhverju stöku kalli, aldrei treyst úr merkinu: afturköllun, gildistími, útgáfunúmer merkis notandans, aðild þeirra að fyrirtækinu og núverandi hlutverk. Lækkun í tign, óvirkjun eða „skráðu mig út alls staðar“ lendir í næsta kalli umboðsmannsins í stað þess að bíða eftir gildistíma skilríkisins.",
       "token": "Merkið er ógagnsætt, með forskeytinu <code>nag1_</code>, og er aðeins geymt sem SHA-256-samantekt. Tenging sem endurnýjast gildir þar til hún er afturkölluð eða hefur verið ónotuð í 90 daga; tenging sem endurnýjast ekki gildir þar til innskráning samþykkjandans lýkur. Því er hafnað með sérstöku <code>403</code> á sérhverri leið nema MCP-endapunktinum — að framvísa því annars staðar er ekki hlutaárangur til að reyna aftur, og það er það sem kemur í veg fyrir að „ég lánaði umboðsmanni borðin mín“ þýði „ég lánaði honum reikninginn minn“."
     },
@@ -384,26 +384,31 @@
       "reachesHeader": "Nær til",
       "rows": {
         "boardsRead": "Verkefni, borð og verkmiðar, með athugasemdum þeirra, skrám, merkimiðum, gerðum og gátlistum",
-        "boardsWrite": "Að búa til, breyta og færa verkmiða, og allt sem á þeim er. Þú getur líka eytt verkbeiðni í Nessie varanlega.",
-        "documentsRead": "Þekkingarsvæði, skjöl og spreadsheet. Biddu um töflur tiltekins verkefnis eða reitasvæði í töflureikni.",
-        "documentsWrite": "Að semja og breyta þeim, og biðja um að birta eitt",
-        "clientsRead": "Pósthólf viðskiptavina, tengiliði, tengiliðalista, fréttabréf og tengiliðaeyðublöð",
-        "clientsWrite": "Minnispunkta, töku, úthlutun og lokun samtala, tengiliðalista og undirbúning fréttabréfa",
-        "clientsSend": "Allt sem viðskiptavinur fær: svar, fyrsta tölvupóst eða textaskilaboð. Aldrei hakað við nema manneskjan geri það",
+        "boardsWrite": "Búa til, breyta og færa miða. Eyða Nessie-miðum varanlega og fjarlægja athugasemdaatriði eða heila athugasemdafylki.",
+        "documentsRead": "Lesa aðgengileg þekkingarsvæði, gögn, töflureikna og taflna.",
+        "documentsWrite": "Býr til gögnumssvæði teymis og breytir gögnum og töflureiknum. Breytir töflum og eyðir línum, dálkum eða töflum. Sýslar deilistefnu og afturkallar opnar tenglar þar sem leyft er.",
+        "clientsRead": "Lesa spjallsumræður, tengiliði, fréttabréf, afhendingarskýrslur og rásastillinga sem þú hefur aðgang að.",
+        "clientsWrite": "Stjórna spjallsumræðum, tengiliðum, vistuðum svörum, rásunum, rásarþjónum og netfangsskrásetningum. Undirbúa innflutning og fréttabréf, eyða drögum og hætta skipulögðu sendingu.",
+        "clientsSend": "Senda skilaboð og yfirfarn útvarpssendingu. Senda, skipuleggja, prófa eða halda áfram með fréttabréf, eða búa til endursendingardrög. Aðskilja viðtakendur áður en sent er eða skipulagt er.",
         "websiteTools": "Síðuverkfæri skráðrar vefsíðu teymisins þíns, keyrð í hýstum vafra sem þú mátt stjórna. Aldrei hakað við nema manneskjan geri það",
         "agentsRead": "Umboðsmenn sem þú sérð, hvernig hver þeirra er uppsettur og hvaða undirmönnum þeir fela vinnu",
-        "agentsWrite": "Búa til umboðsmenn og breyta þeim sem þú mátt breyta: stillingum þeirra, leiðbeiningum, skills, undirumboðsmönnum, minni, teymisrýmum, kveikjum, verkfærum, skýjavafra og tölvum. Aldrei hakað við nema viðkomandi hakar við það",
+        "agentsWrite": "Býr til og sýslir umboðsmenn, þar með talin færni, undirumboðsmenn, rafrásir, virkjarar og verkfæri. Grunnbreytingar á skrám nota svigað gögnum-skrifheimild og krefjaþess að heimilt sé að breyta viðkomandi umboðsmanni. Útgáfa krefst samþykktar.",
         "calendarRead": "Dagatal teymisins eins og hver manneskja sýnir það, hvenær fólk er laust saman, og þinn eigin vinnutími og frí",
-        "calendarWrite": "Þinn eigin vinnutími, frí og það sem teymið sér af dagatalinu þínu, og að skipuleggja fund í dagatalinu þínu, sem sendir boð til gestanna. Aldrei hakað við nema manneskjan geri það"
+        "calendarWrite": "Breyta tiltækni og sýnileika, skipuleggja fundi sem bjóða gestum vel komið, og búa til, breyta eða eyða dagatali og viðburðum geymdum í Nessie.",
+        "codingSessionsRead": "Lesa forritunarsamtöl og leyfdar skrár á tengdum tölvum, háð aðgangi að hverju samtali.",
+        "codingSessionsExecute": "Ræsa og stýra forritunarvinnu, óska eftir varðveittum innflutningi og afturkalla innflutningsleyfi þar sem leyft er. Forritunarvinna getur breytt skrám eða keyrt skipanir. Lesningarsaga krefst sinnar eigin heimildar.",
+        "financeRead": "Ler fjármálaskrár, skýrslur og forsýnir á gjaldmiðlabreytingum valds teymis innan þinna heimilda. Viðurlýsingar viðskiptavina krefja einnig Lesa viðskiptavini.",
+        "financeWrite": "Undirbýr fjármálaskrár og vistar skýrslustillinga, útflyttinga og drög að reikningum. Yfirferð á CSV-skjölum banka og lestur vistaðra skýrslugjöfna krefst beggja fjármálasviganna. Einstaklingur flytur enn inn yfirlit og samþykkir fjárhagsáætlanir.",
+        "mailRead": "Leita og lesa live-póst í pósthólfunum sem þú samþykkir sérstaklega."
       },
       "missingScope": "Kall án þess umfangs sem það þarf kemur til baka sem niðurstaða verkfæris sem nefnir umfangið sem á að biðja um, ekki sem flutningsvilla, þannig að líkanið geti skilað einhverju gagnlegu í stað þess að reyna aftur á vegg.",
       "trackers": "Það er engin sér fjölskylda verkfæra fyrir ytri rakningarkerfi. Borð er borð hvort sem verkefni þess eiga uppruna í Nessie eða eru speglaðir úr Linear, Jira, GitHub eða Trello, þannig að eitt verkfærasett nær yfir hvort tveggja, og sérhvert verkefni segir hvort það er. Það sem er ólíkt er skrifun: borð sem er speglað úr lesaðgangsgjafa hafnar skrifi með orðum, og segir umboðsmanninum að hitt kerfið eigi verkmiðann og að endurreyna muni ekki hjálpa."
     },
     "publishing": {
       "heading": "Að birta skjal er samþykki, aldrei umfang",
-      "rule": "Umboðsmenn semja; manneskja birtir. Þessi regla er framfylgd fyrir eigin umboðsmenn Nessie með því að hafna umboðsmannsleikara algerlega — en parað skilríki leysist sem <em>manneskja</em>, þannig að sú höfnun getur ekki gripið það. Hliðið verður að vera annars staðar.",
-      "approval": "Þess vegna birtir <code>nessie_doc_publish</code> ekki. Það opnar <code>knowledge.page.publish</code>-samþykki — sama og umboðsmaður Nessie opnar — og skilar <code>{ status: \"awaiting_approval\", approvalId }</code>. Könnun skilar sömu beiðni í stað þess að opna aðra. Ákvörðunin er tekin á sama hátt og sérhver önnur birtingarákvörðun í Nessie er tekin: af manneskju, um það skjal, á þeirri stundu sem það er til.",
-      "noScope": "<strong>Það er vísvitandi enginn birtingarumfang.</strong> Það var eitt — hak við pörun sem sagði að þessi umboðsmaður mætti birta — og það var aflagt. Það ákvað, einu sinni og í níutíu daga, spurningu sem varan spyr alls staðar annars staðar fyrir hvert skjal, og það ákvað hana áður en skjalið var til, þannig að manneskjan sem hakaði við gat ekki vitað hvað hún var að samþykkja að birta. <code>nessie_doc_publish</code> þarfnast <code>documents_write</code>, því að spyrja er ekki ókeypis — það les síðuna og setur ákvörðun fyrir framan einhvern — en það umfang veitir ekkert um birtingu.",
+      "rule": "Einstaklingur samþykkir gögnin og útgáfu áður en þau eru gefin út.",
+      "approval": "<code>nessie_doc_publish</code> opnar samþykktarbeiðni og skilar <code>{ status: \"awaiting_approval\", approvalId }</code>. Endurtekin beiðni um sama drögini skilar fyrirliggjandi samþykkt.",
+      "noScope": "<code>nessie_doc_publish</code> krefst <code>documents_write</code> til að óska eftir samþykkt.",
       "identities": "Tvö auðkenni eru skráð á beiðnina, og greinarmunurinn ber þunga. <strong>Beiðandinn er skilríkið</strong>, aldrei manneskjan sem það kemur fram fyrir. <strong>Nauðsynlegi samþykkjandinn er sú manneskja</strong>, og aðeins hún má svara. Ef beiðnin nefndi manneskjuna sem beiðanda, myndi reglan sem kemur í veg fyrir að einhver samþykki eigin beiðni útiloka þann eina sem hefur rétt til að ákveða."
     },
     "revoking": {
@@ -412,13 +417,12 @@
       "audit": "Breytingar sem gerðar eru með skilríki eru skráðar á manneskjuna sem lánar það og bera auðkenni skilríkisins í endurskoðunarlýsigögnunum, þannig að skráin getur greint breytingu manneskju frá breytingu sem umboðsmaður hennar gerði fyrir hana."
     },
     "gaps": {
-      "heading": "Það sem er ekki tiltækt ennþá",
-      "intro": "Skýrt tekið fram, því bilið milli geta samskiptareglu og geta tiltekins þjóns er þar sem skjölun er yfirleitt röng:",
+      "heading": "Heimildir og samþykki",
+      "intro": "Sumar aðgerðir hafa sérstakar kröfur.",
       "items": [
-        "Notaðu Nessie sjálft til að stjórna rásum og stillingum þeirra.",
-        "Forrit undirbýr fréttabréf og manneskja sendir það: ekkert sendir, tímasetur eða eyðir herferð, og tölvupósturinn sjálfur er skrifaður í hönnuðinum.",
-        "Tenging og sameining tengiliða, breytingar á CRM-skema, innflutningur og uppsetning rása eru áfram hjá manneskju í vafranum.",
-        "Tengirofinn er stilling á stigi fyrirtækis. Yfirskriftir á stigi teymis og einstaklings eru ekki eitthvað sem teymi eða manneskja getur stillt eins og er."
+        "Einkavirkjarar eru sýnilegir einungis eiganda sínum og keyra venjulega sem viðkomandi. Teymisvíðvísir virkjarar keyra venjulega sem umboðsmannið. Sentry-tenglivíranir og vinnsluþátavirkjarar hafa eigin heimild. Breytingar á MCP-virkjurum krefja einnig aðgangsstýringaraðila eða kerfisstjóra stofnunar.",
+        "Tíðindabréfaskýrslur eru lesningar. Endursending skapar drög. Leystu nýjan markhóp áður en afhending fer fram.",
+        "Samþykkja skjöl birtingu í Nessie. Fjármálaaðgerðir eins og skráning peninga, staðfesting yfirlita og útgáfa eða sending reikninga krefja enn manns."
       ]
     }
   }

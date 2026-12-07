@@ -357,7 +357,7 @@
     "credential": {
       "heading": "Kas iš tikrųjų yra susietas kredencialas",
       "intro": "Tai reikia suprasti teisingai, nes akivaizdus mąstymo modelis — API raktas su pridėtais leidimais — yra neteisingas.",
-      "notIdentity": "<strong>Susietas kredencialas niekada nėra tapatybė.</strong> Jis nurodo žmogų, ir kiekvienas įrankio kvietimas vykdomas tuo žmogumi, prieš tas pačias paslaugų funkcijas, kurias kviečia HTTP maršrutai. Todėl agentas negali pasiekti nieko, ko asmuo, kuris jam paskolino, nepasiektų paspausdamas mygtukus. Apimtys tik siaurina tą pasiekiamumą; nėra apimties, kuri jį praplėstų.",
+      "notIdentity": "Suporuoti prisijungimo duomenys nurodo asmenį, kuris juos įgaliojo. Kiekvienas iškvietimas tikrina suteiktas apimtis ir asmens dabartines teises. Kai kuriems veiksmams taip pat reikia asmens patvirtinimo.",
       "liveness": "Gyvybingumas perskaitomas kiekvieną kartą, niekada nepatikimas iš žetono: atšaukimas, galiojimo pabaiga, naudotojo žetono versija, jo organizacijos narystė ir dabartinis vaidmuo. Pažeminimas, deaktyvavimas ar „atjunkite mane visur“ pasiekia kitą agento kvietimą, o ne kredencialo galiojimo pabaigą.",
       "token": "Žetonas neskaidrus, prefiksuotas <code>nag1_</code>, saugomas tik kaip SHA-256 maiša. Jungtis, kuri atnaujinama, galioja, kol ji panaikinama arba 90 dienų nenaudojama; jungtis, kuri neatnaujinama, galioja, kol baigiasi patvirtintojo prisijungimas. Bet kuriame maršrute, išskyrus MCP galinį tašką, jis atmetamas su konkrečiu <code>403</code> — pateikti jį kitur nėra dalinė sėkmė, kurią reikėtų bandyti dar kartą, ir būtent tai neleidžia „paskolinau agentui savo lentas“ reikšti „paskolinau jam savo paskyrą“."
     },
@@ -384,26 +384,31 @@
       "reachesHeader": "Pasiekia",
       "rows": {
         "boardsRead": "Projektai, lentos ir užduotys su jų komentarais, failais, žymomis, tipais ir kontroliniais sąrašais",
-        "boardsWrite": "Užduočių kūrimas, redagavimas ir perkėlimas bei viskas, kas jose. Taip pat galite visam laikui ištrinti „Nessie“ bilietą.",
-        "documentsRead": "Žinių erdvės, dokumentai ir spreadsheets. Paprašykite projekto lentelių arba skaičiuoklės langelių diapazono.",
-        "documentsWrite": "Juodraščių rengimas ir redagavimas bei prašymas paskelbti vieną",
-        "clientsRead": "Klientų gautieji, kontaktai, kontaktų sąrašai, naujienlaiškiai ir kontaktų formos",
-        "clientsWrite": "Pastabos, pokalbių priėmimas, priskyrimas ir uždarymas, kontaktų sąrašai ir naujienlaiškių ruošimas",
-        "clientsSend": "Viskas, ką gauna klientas: atsakymas, pirmas el. laiškas ar SMS. Niekada nepažymima, nebent žmogus pažymi",
+        "boardsWrite": "Kurti, redaguoti ir perkelti bilietus. Visam laikui ištrinti Nessie bilietus ir pašalinti žymimojo sąrašo elementus ar visus žymimuosius sąrašus.",
+        "documentsRead": "Skaityti pasiekiamas žinių erdves, dokumentus, skaičiuokles ir lenteles.",
+        "documentsWrite": "Kurti komandos dokumentų erdves ir redaguoti dokumentus bei skaičiuokles. Keisti lenteles ir trinti eilutes, stulpelius ar lenteles. Tvarkytis bendrinimo politiką ir atšaukti viešas nuorodas, kur tai leidžiama.",
+        "clientsRead": "Skaityti pokalbius, kontaktus, naujienlaiškius, pristatymo ataskaitas ir kanalų nustatymus, kuriuos galite pasiekti.",
+        "clientsWrite": "Tvarkyti pokalbius, kontaktus, išsaugotus atsakymus, kanalus, kanalų agentus ir el. pašto parašus. Ruošti importą ir naujienlaiškius, trinti juodraščius ir atšaukti suplanuotą siuntimą.",
+        "clientsSend": "Siųsti žinutes ir peržiūrėtą išorinę komunikaciją. Siųsti, planuoti, tikrinti arba tęsti naujienlaiškius arba kurti pakartotinio siuntimo juodraštį. Prieš siunčiant ar planuojant nurodyti gavėjų auditoriją.",
         "websiteTools": "Jūsų komandos registruotos svetainės puslapio įrankiai, veikiantys valdomoje debesies naršyklėje. Niekada nepažymima, nebent žmogus pažymi",
         "agentsRead": "Agentai, kuriuos matote, kaip kiekvienas nustatytas ir kuriems pagalbininkams jis perduoda darbą",
-        "agentsWrite": "Agentų kūrimas ir jūsų redaguojamų agentų keitimas: jų nustatymai, instrukcijos, įgūdžiai, subagentai, atmintys, komandų kambariai, paleidikliai, įrankiai, debesų naršyklė ir kompiuteriai. Niekada nepažymima, nebent asmuo tai pažymi",
+        "agentsWrite": "Kurti ir tvarkyti agentus, įskaitant įgūdžius, subagentus, kanalus, trigerius ir įrankius. Pagrindiniai failų redagavimai naudoja dokumentų rašymo apimtį ir reikalauja įgaliojimų redaguoti tą agentą. Publikavimui reikia patvirtinimo.",
         "calendarRead": "Jūsų komandos kalendorius, kaip kiekvienas žmogus jį rodo, kada žmonės laisvi kartu, ir jūsų darbo laikas bei atostogos",
-        "calendarWrite": "Jūsų darbo laikas, atostogos, tai, ką jūsų komanda mato iš jūsų kalendoriaus, ir susitikimų planavimas jūsų kalendoriuje su kvietimu dalyviams. Niekada nepažymima, nebent žmogus pažymi"
+        "calendarWrite": "Keisti pasiekiamumą ir matomumą, planuoti susitikimus, į kuriuos kviečiami svečiai, kurti, redaguoti arba trinti kalendorius ir įvykius, saugomus Nessie.",
+        "codingSessionsRead": "Skaityti kodavimo pokalbius ir leidžiamus failus prijungtuose kompiuteriuose, jei turite prieigą prie atitinkamo pokalbio.",
+        "codingSessionsExecute": "Pradėti ir valdyti kodavimo darbą, paprašyti išlaikomo importo ir atšaukti importo leidimus, kur tai leidžiama. Kodavimo darbas gali keisti failus arba vykdyti komandas. Istorijai skaityti reikia atskiros leidimo.",
+        "financeRead": "Skaityti pasirinktos komandos Finansų įrašus, ataskaitas ir valiutos konversijos peržiūras pagal jūsų teises. Kliento duomenims taip pat reikia Skaityti klientus.",
+        "financeWrite": "Rengti Finansų įrašus ir išsaugoti ataskaitų nustatymus, eksportus bei sąskaitų faktūrų projektus. Banko CSV failų peržiūrai ir išsaugotų ataskaitų eksportų skaitymui reikia abiejų Finansų apimčių. Asmuo vis tiek importuoja išrašus ir patvirtina finansinius veiksmus.",
+        "mailRead": "Ieškoti ir skaityti gyvą paštą pašto dėžutėse, kurias patvirtinate atskirai."
       },
       "missingScope": "Kvietimas be reikalingos apimties grįžta kaip įrankio rezultatas, kuriame nurodoma apimtis, kurios reikia paprašyti, o ne kaip transporto klaida, todėl modelis gali pateikti naudingą atsakymą, o ne kartoti į sieną.",
       "trackers": "Išorinių stebėjimo sistemų atskiros įrankių šeimos nėra. Lenta yra lenta, nesvarbu, ar jos užduotys kilo „Nessie“, ar atspindimos iš Linear, Jira, GitHub ar Trello, todėl vienas įrankių rinkinys apima abi, o kiekviena užduotis nurodo, iš kur ji. Skiriasi rašymas: lenta, atspindima iš tik skaitomo šaltinio, atmeta rašymą žodžiais, pasakydama agentui, kad užduotį valdo kita sistema ir bandyti dar kartą nepadės."
     },
     "publishing": {
       "heading": "Dokumento paskelbimas yra patvirtinimas, niekada ne apimtis",
-      "rule": "Agentai rengia juodraščius; žmogus paskelbia. Šią taisyklę „Nessie“ savo agentams įgyvendina atmesdamas agento veikėją visiškai — bet susietas kredencialas nustatomas kaip <em>asmuo</em>, todėl tas atmetimas negali jo sugauti. Vartai turi būti kitur.",
-      "approval": "Taigi <code>nessie_doc_publish</code> neskelbia. Jis atveria <code>knowledge.page.publish</code> patvirtinimą — tą patį, kurį atveria „Nessie“ agentas — ir grąžina <code>{ status: \"awaiting_approval\", approvalId }</code>. Apklausa grąžina tą pačią užklausą, o ne atidaro antrą. Sprendimą priima taip pat, kaip priimamas kiekvienas kitas „Nessie“ paskelbimo sprendimas: žmogus, apie tą dokumentą, tuo metu, kai jis egzistuoja.",
-      "noScope": "<strong>Tyčia nėra jokios paskelbimo apimties.</strong> Ji buvo — žymelė susiejimo metu, sakanti, kad šis agentas gali skelbti — ir ji buvo panaikinta. Ji vieną kartą ir devyniasdešimčiai dienų nusprendė klausimą, kurį produktas visur kitur kelia kiekvienam dokumentui atskirai, ir nusprendė jį dar prieš dokumento egzistavimą, todėl žmogus, kuris ją pažymėjo, negalėjo žinoti, ką sutinka paskelbti. <code>nessie_doc_publish</code> reikalauja <code>documents_write</code>, nes klausti nėra nemokama — ji perskaito puslapį ir pateikia sprendimą kam nors —, bet ta apimtis nesuteikia nieko dėl paskelbimo.",
+      "rule": "Asmuo patvirtina dokumentą ir versiją, kol jis bus publikuotas.",
+      "approval": "<code>nessie_doc_publish</code> atidaro patvirtinimo užklausą ir grąžina <code>{ status: \"awaiting_approval\", approvalId }</code>. Pakartotinė tos pačios projekto užklausa grąžina esamą patvirtinimo užklausą.",
+      "noScope": "<code>nessie_doc_publish</code> reikia <code>documents_write</code>, kad būtų galima pateikti patvirtinimo užklausą.",
       "identities": "Užklausoje įrašomos dvi tapatybės, ir skirtumas yra esminis. <strong>Prašytojas yra kredencialas</strong>, niekada žmogus, kurio vardu jis veikia. <strong>Reikalaujamas patvirtintojas yra tas žmogus</strong>, ir tik jis gali atsakyti. Jei prašytoju būtų įvardytas asmuo, taisyklė, kuri neleidžia kam nors patvirtinti savo paties užklausos, diskvalifikuotų vienintelį asmenį, turintį teisę spręsti."
     },
     "revoking": {
@@ -412,13 +417,12 @@
       "audit": "Rašymai, atlikti per kredencialą, priskiriami skolinantis žmogui ir turi kredencialo id audito metaduomenyse, todėl žurnalas gali atskirti asmens paties redagavimą nuo to, ką jam padarė jo agentas."
     },
     "gaps": {
-      "heading": "Kas dar nepasiekiama",
-      "intro": "Aiškiai, nes atotrūkis tarp protokolo galimybių ir konkretaus serverio galimybių yra vieta, kur dokumentacija paprastai meluoja:",
+      "heading": "Leidimai ir patvirtinimai",
+      "intro": "Kai kuriems veiksmams taikomi atskiri reikalavimai.",
       "items": [
-        "Naudokite pačią Nessie kanalams ir jų nustatymams tvarkyti.",
-        "Programa parengia naujienlaiškį, o žmogus jį siunčia: niekas nesiunčia, nesuplanuoja ar neištrina kampanijos, o pats laiškas parašomas redaktoriuje.",
-        "Kontaktų susiejimas ir sujungimas, CRM schemos pakeitimai, importai ir kanalo nustatymas lieka žmogui naršyklėje.",
-        "Prisijungimo jungiklis yra organizacijos lygmens nustatymas. Komandos lygmens ir asmeniniai perrašymai šiandien nėra nustatomi nei komandos, nei asmens."
+        "Privatūs trigeriai matomi tik jų savininkui ir įprastai veikia kaip tas asmuo. Komandos lygio trigeriai įprastai veikia kaip agentas. Sentry webhooks ir darbo eigų trigeriai turi savo įgaliojimus. MCP trigerių keitimui taip pat reikia organizacijos savininko arba administratoriaus prieigos.",
+        "Naujienlaiškių ataskaitos yra tik skaitymo. Pakartotinis siuntimas sukuria projektą. Prieš pristatymą išspręskite naują auditoriją.",
+        "Patvirtinti dokumentų publikavimą Nessie. Tokius Finansų veiksmus, kaip pinigų fiksavimas, ataskaitų patvirtinimas, sąskaitų faktūrų išrašymas ar siuntimas, vis tiek reikia atlikti žmogui."
       ]
     }
   }
