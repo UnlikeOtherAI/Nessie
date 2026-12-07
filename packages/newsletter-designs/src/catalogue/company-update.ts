@@ -1,4 +1,4 @@
-import { defineNewsletterDesign, type NewsletterAuthoredBlockInput } from '@nessie/schemas'
+import { defineNewsletterDesign, type NewsletterAuthoredBlockInput } from '@nessie/schemas/newsletter-design'
 
 /**
  * A quarterly update for customers or investors: a strong opening band with

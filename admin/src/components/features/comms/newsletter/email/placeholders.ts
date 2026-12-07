@@ -1,4 +1,4 @@
-import type { NewsletterBlockPlaceholders } from '@nessie/schemas'
+import type { NewsletterBlockPlaceholders } from '@nessie/schemas/newsletter-email'
 
 const KEYS = [
   'answer', 'button', 'caption', 'heading', 'label', 'month', 'name', 'question', 'role', 'text',

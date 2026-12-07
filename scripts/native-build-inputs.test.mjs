@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 import { filterNativeInputs, isTestInput, nativeConfigurationChanged, nativeLockfileChanged,
   SERVER_ADMIN_SCHEMA_MODULES } from './native-build-inputs.mjs';
+import { isClientsRendererInput, packageScopeForFiles } from './ci-package-scope.mjs';
 
 const root = new URL('../', import.meta.url);
 const schemaFile = (name) => `packages/schemas/src/${name}.ts`;
@@ -87,6 +89,33 @@ test('server-only runtime exports cannot enter the runtime barrel or gain aliase
       assert.ok(serverRuntimeModules.includes(path.slice(2)), path);
     }
   }
+});
+
+test('the shipped iOS renderer matches its canonical sources and selects mobile on source changes', async () => {
+  const { buildClientsRenderer } = await import('../mobile/modules/nessie-chat/renderers/build.mjs');
+  const sources = await buildClientsRenderer({ check: true });
+  const catalogue = trackedSources(['packages/newsletter-designs/src/catalogue']);
+  assert.ok(catalogue.length > 0);
+  for (const source of [...catalogue, schemaFile('contact-form-render'), schemaFile('newsletter-email-render'),
+    schemaFile('newsletter-signup-render'), 'packages/newsletter-designs/src/choice.ts',
+    'admin/src/components/features/comms/newsletter/builder/block-settings.ts']) {
+    assert.ok(sources.includes(source), source);
+  }
+  const read = file => readFileSync(new URL(file, root), 'utf8');
+  assert.ok(!sources.includes(schemaBarrel), 'the native renderer resolved the umbrella schema module');
+  for (const source of sources) {
+    assert.ok(isClientsRendererInput(source), source);
+    assert.ok(!browserContracts.includes(source), source);
+  }
+  for (const source of [catalogue[0], schemaFile('newsletter-design'), 'admin/src/i18n/locales/fr/commsNewsletter.json']) {
+    assert.ok(packageScopeForFiles([source], read).split(' ').includes('--filter=...@nessie/mobile'), source);
+  }
+  assert.ok(isClientsRendererInput('packages/newsletter-designs/src/catalogue/new-design.ts'));
+  assert.ok(!isClientsRendererInput(schemaFile('finance-cash')));
+  assert.ok(!isClientsRendererInput('admin/src/components/features/comms/newsletter/SendDialogs.tsx'));
+  execFileSync(process.execPath, [fileURLToPath(new URL('mobile/modules/nessie-chat/renderers/newsletter-strings.mjs', root)),
+    '--check']);
+  await import('../mobile/modules/nessie-chat/renderers/verify-renderer.mjs');
 });
 
 test('native contract detection catches real exports and aliases without matching server helpers', () => {
