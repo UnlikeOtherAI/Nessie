@@ -88,6 +88,14 @@ export function registerEmployeeReceiptRoutes(app: FastifyInstance, deps: RouteD
     if (query) return protect(grants, () => listEmployeeReceipts(deps.prisma,
       { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }, undefined, query.page, query.id))
   }))
+  app.get(queue + '/count', (req, res) => staff(req, res, false, async (actor, protect) => {
+    interactivePresence(req, actor)
+    if (!parse(noFields, req.query, res)) return
+    const scope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
+    return protect(grants, async () => ({ ...scope, pending: await deps.prisma.financeEmployeeReceipt.count({
+      where: { book: scope, state: 'sent' },
+    }) }))
+  }))
   app.get(queue + '/:id/original', (req, res) => staff(req, res, false, async (actor, protect) => {
     interactivePresence(req, actor)
     const ref = parse(params, req.params, res)
