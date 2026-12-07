@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { PayrollDetail } from '@nessie/schemas/finance-payroll-records'
 import { PAYROLL_PRECISION } from '@nessie/schemas/finance-payroll-records'
+import { payrollPersonLabel } from '../../../../facades/finance-payroll/person-label'
 import { formatExactCurrency } from '../../../../facades/finance-display-money'
 import { DataTable } from '../../../shared/DataTable'
 import { Pill } from '../../../primitives/Pill'
@@ -51,8 +52,7 @@ function PaymentForm({ session, run, entries, version, close }: {
     const net = payrollTotals(run, matching).find(group => group.kind === 'net')
     return net ? [{ direction, count: matching.length, amount: net.amount.replace(/^-/, '') }] : []
   })
-  return <CommandForm session={session} submit={t('paymentSave')} make={form => {
-    if (!entries.length) throw new Error('invalid')
+  return <CommandForm session={session} submit={t('paymentSave')} submitDisabled={!entries.length} make={form => {
     const reference = stringField(form, 'paymentReference')
     return { action: 'markPaid', periodId: run.id, version: run.version, paymentVersion: version,
       entryIds: entries.map(entry => entry.id), paidOn: stringField(form, 'paidOn'), paidFrom: stringField(form, 'paidFrom'),
@@ -81,13 +81,14 @@ function PaymentForm({ session, run, entries, version, close }: {
 }
 
 function PaymentHistory({ session, run, canUndo }: { session?: PayrollSession; run: PayrollDetail; canUndo?: boolean }) {
-  const { t } = usePayrollCopy()
+  const { t, i18n } = usePayrollCopy()
   const date = useDateLabel()
+  const recordedDate = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
   const [undo, setUndo] = useState<{ batch: Batch; version: number } | null>(null)
   const rows = run.payments.batches
   if (!rows.length || run.payments.version === null) return null
   const audit = (name: string | null, at: string | null, key: 'paymentRecordedBy' | 'paymentUndoneBy') =>
-    at ? <p>{t(key, { name: name ?? t('paymentStaff'), date: date(at) })}</p> : null
+    at ? <p>{t(key, { name: name ?? t('paymentStaff'), date: recordedDate.format(new Date(at)) })}</p> : null
   return <Section title={t('paymentHistory')}>
     <DataTable label={t('paymentHistory')} viewportClassName="finance-table" rows={rows} rowKey={row => row.id}
       expandable={false} stackBelowSm columns={[
@@ -122,8 +123,9 @@ export function RunPaymentHistory({ run }: { run: PayrollDetail }) {
 }
 
 export function RunPayments({ session, run }: { session: PayrollSession; run: PayrollDetail }) {
-  const { t } = usePayrollCopy()
+  const { t, i18n } = usePayrollCopy()
   const date = useDateLabel()
+  const recordedDate = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
   const [selected, setSelected] = useState<string[]>([])
   const [open, setOpen] = useState<string | null>(null)
   const [reviewVersion, setReviewVersion] = useState<number | null>(null)
@@ -152,23 +154,26 @@ export function RunPayments({ session, run }: { session: PayrollSession; run: Pa
     <DataTable label={t('payments')} viewportClassName="finance-table" rows={run.entries} rowKey={entry => entry.id}
       stackBelowSm onRowClick={entry => setOpen(id => id === entry.id ? null : entry.id)}
       isRowExpanded={entry => open === entry.id}
-      rowActionLabel={entry => t('paymentDetails', { number: entry.employeeNumber })}
-      renderRowDetails={entry => <div className="grid gap-1">
-        <p>{t('source')} · {entry.sourceReference}</p>
-        {active.get(entry.id)?.paidFrom && <p>{t('paymentFrom')} · {active.get(entry.id)?.paidFrom}</p>}
-        {active.get(entry.id)?.reference && <p>{t('paymentReference')} · {active.get(entry.id)?.reference}</p>}
-        {active.get(entry.id)?.recordedAt && <p>{t('paymentRecordedBy', {
-          name: active.get(entry.id)?.recordedBy ?? t('paymentStaff'), date: date(active.get(entry.id)!.recordedAt!),
-        })}</p>}
-      </div>}
+      rowActionLabel={entry => t('paymentDetails', { number: payrollPersonLabel(entry) })}
+      renderRowDetails={entry => {
+        const batch = active.get(entry.id)
+        return <div className="grid gap-1">
+          <p>{t('source')} · {entry.sourceReference}</p>
+          {batch?.paidFrom && <p>{t('paymentFrom')} · {batch.paidFrom}</p>}
+          {batch?.reference && <p>{t('paymentReference')} · {batch.reference}</p>}
+          {batch?.recordedAt && <p>{t('paymentRecordedBy', {
+            name: batch.recordedBy ?? t('paymentStaff'), date: recordedDate.format(new Date(batch.recordedAt)),
+          })}</p>}
+        </div>
+      }}
       columns={[
         ...(canMark && reviewVersion !== null ? [{
           key: 'select', header: t('paymentSelect'),
           render: (entry: Entry) => payDirection(entry) !== 'paymentNone' && !active.has(entry.id)
             && <input type="checkbox" checked={selected.includes(entry.id)} disabled={reviewVersion !== version}
-              aria-label={t('paymentSelectPerson', { number: entry.employeeNumber })} onChange={() => toggle(entry.id)} />,
+              aria-label={t('paymentSelectPerson', { number: payrollPersonLabel(entry) })} onChange={() => toggle(entry.id)} />,
         }] : []),
-        { key: 'recipient', header: t('payNumber'), render: entry => entry.employeeNumber },
+        { key: 'recipient', header: t('person'), render: payrollPersonLabel },
         { key: 'net', header: t('net'), align: 'right', render: entry => <Money amount={entry.net} currency={run.currency} /> },
         { key: 'state', header: t('status'), render: entry => {
           const batch = active.get(entry.id)
