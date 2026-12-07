@@ -1,0 +1,6 @@
+[url "https://github.com/rharkor/caching-for-turbo"]
+    insteadOf = https://data.forgejo.org/rharkor/caching-for-turbo
+[url "https://github.com/Mozilla-Actions/sccache-action"]
+    insteadOf = https://data.forgejo.org/Mozilla-Actions/sccache-action
+[url "https://github.com/jdx/mise-action"]
+    insteadOf = https://data.forgejo.org/jdx/mise-action

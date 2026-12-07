@@ -55,10 +55,56 @@ git push git@github.com:UnlikeOtherAI/Nessie.git FETCH_HEAD:refs/heads/main
 
 ## Checks
 
-No GitHub check runs or reports. Run the focused checks for your change through
-Bella, as [testing](testing.md#verification-scope) describes, and list what ran
-and what did not in the pull request. Nothing blocks a merge automatically, so
-a pull request is ready only when its description shows its verification.
+Forgejo queues the repository's push workflows. On build-1,
+`nessie-linux-ci.timer` gives waiting `ubuntu-latest` jobs from `ci.yml` and
+`desktop-ci.yml` to a Nessie-scoped runner. Three out of four assignments
+prefer current pull request commits. The fourth prefers the backlog. If either
+queue is empty, the other uses the slot. Release and deployment
+have separate owners. Windows jobs need a Windows runner.
+
+Open **Details** beside a check to see its steps and log. A yellow job can
+be waiting for a runner or for a prerequisite. A successful image check lists
+the paths it evaluated and skips compilation when the image has no changed
+inputs. Continue to run focused development checks through Bella as described
+in [testing](testing.md#verification-scope).
+
+### Restoring the Linux runner
+
+The units and job selector live in [infrastructure/forgejo](../../infrastructure/forgejo).
+They target Forgejo 15's SQLite schema on build-1. The selector reads the queue
+and pull request refs. Forgejo assigns and updates each job through the runner's
+`one-job --handle` protocol. Each attempt has its own rootless Docker engine.
+
+1. Install the files in a root-owned, mode 0700 directory at
+   `/srv/forgejo/nessie-pr-runner`. Keep its existing `runner-token` and `uuid`.
+   For a new installation, run these commands in that directory:
+
+   ```sh
+   umask 077
+   openssl rand -hex 20 | tr -d '\n' > runner-token
+   tr -d '\n' < runner-token | docker exec -i -u git forgejo forgejo forgejo-cli actions register \
+     --scope UnlikeOtherAI/Nessie --name build1-nessie-pr-linux \
+     --labels ubuntu-latest --secret-stdin true > uuid
+   ```
+
+2. Prepare the pinned job image once on the host. The runner loads it into
+   each new engine. The engine uses Ubuntu's packaged `rootlesskit` AppArmor
+   profile and a private socket volume.
+
+   ```sh
+   image=ghcr.io/catthehacker/ubuntu@sha256:ec71379920ae661882910d95c58388fb595c0601291d7923a7da9269af9f1677
+   docker pull "$image"
+   docker tag "$image" nessie-ci-job:24.04
+   docker save -o job-image.tar.tmp nessie-ci-job:24.04 && mv job-image.tar.tmp job-image.tar
+   ```
+
+3. Set `DEEP_AGENT_READ_TOKEN` and `REMEMBER_READ_TOKEN` in the Nessie
+   repository's Forgejo Actions secrets. Each needs Contents read access on
+   its own private dependency. Install both systemd unit files under
+   `/etc/systemd/system`, run `systemctl daemon-reload` and
+   `systemctl enable --now nessie-linux-ci.timer`. Inspect
+   `journalctl -u nessie-linux-ci.service` for dispatch errors and the Forgejo
+   check for the job result.
 
 ## Deploying production
 
