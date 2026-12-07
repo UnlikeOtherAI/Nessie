@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { isManagedIntegrationCatalogEntry } from '@nessie/mcp-manage'
 import { requireSubscriptionAdapter, subscriptionProviderDisplayName } from '@nessie/model-subscriptions'
+import type { UoaAssuranceResolver } from '@nessie/runtime'
 import { type AccountRecord, type AuthorizedActionContext } from '@nessie/schemas'
 import { boardConnectionInSelectedTeam, listOwnedCommsConnections, UoaRosterIdentityError } from '@nessie/team-admin'
 
@@ -30,6 +31,8 @@ export type AccountViewer = {
   teamId: string
   userId: string
   actorContext?: AuthorizedActionContext
+  /** Signs live UOA reads for a session that carries an assurance credential. */
+  assuranceResolver?: UoaAssuranceResolver
   readTeamName?: (teamId: string) => Promise<string>
 }
 
