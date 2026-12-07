@@ -5,7 +5,7 @@ import { payrollRules } from '../src/services/finance-payroll/access.js'
 import { base, lines, requireDb, setup } from './finance-payroll.fixture.js'
 
 requireDb('finalized working papers enforce payroll export, team, run state and departmental scope', async t => {
-  const f = await setup(t, true)
+  const f = await setup(t, { workingPapers: true })
   const { periodId, entry } = await f.draft(null, f.seed)
   const route = base + '/periods/' + periodId + '/working-papers'
   assert.equal((await f.app.inject(route)).statusCode, 404)
@@ -27,7 +27,9 @@ requireDb('finalized working papers enforce payroll export, team, run state and 
   const paymentList = JSON.parse(zip.readAsText(path + 'payment-list.json'))
   assert.equal(paymentList.payments[0].net, '9007199254740993.05')
   assert.equal(JSON.parse(zip.readAsText(path + 'totals-by-kind.json')).totals[0].amount, lines[0].amount)
-  assert.match(zip.readAsText(path + 'payslips/' + paymentList.payments[0].entryId + '.txt'), /EMP-42/)
+  const renderedSlip = zip.readAsText(path + 'payslips/' + paymentList.payments[0].entryId + '.txt')
+  assert.match(renderedSlip, /Pay number  EMP-42/)
+  assert.match(renderedSlip, /Name on payslip  Rowan Reed/)
   assert.ok(zip.getEntries().every(file => file.entryName.startsWith('payroll/')))
   const month = await f.app.inject(base + '/months/2027-01/working-papers')
   assert.deepEqual(JSON.parse(new AdmZip(month.rawPayload).readAsText('payroll/manifest.json')).runIds, [periodId])
@@ -37,7 +39,7 @@ requireDb('finalized working papers enforce payroll export, team, run state and 
 })
 
 requireDb('a combined month-end ZIP requires both authorizations and cash-only archives disclose no pay', async t => {
-  const f = await setup(t, true)
+  const f = await setup(t, { workingPapers: true })
   const { periodId, entry } = await f.draft(null, f.seed)
   await f.seed(entry)
   await f.seed({ action: 'approve', version: 2, periodId })

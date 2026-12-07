@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { base, requireDb, setup } from './finance-payroll-records.fixture.js'
+import { base, requireDb, setup } from './finance-payroll.fixture.js'
 
 requireDb('signed hours import previews dated rates, commits once and retains original source and undo history', async t => {
-  const f = await setup(t, true), { employeeId, periodId, termId } = await f.draft(null, f.seed)
+  const f = await setup(t, { signed: true }), { employeeId, periodId, termId } = await f.draft(null, f.seed)
   const root = base + '/imports/hours-' + periodId
   const source = { name:'clock.tsv', bytes:Buffer.from('Pay number\tDate\tNormal hours\tNight\n' +
     'EMP-42\t2027-01-03\t2.5\t1\nEMP-42\t2027-01-04\t3\t').toString('base64') }
@@ -40,7 +40,7 @@ requireDb('signed hours import previews dated rates, commits once and retains or
 })
 
 requireDb('staff hours import refuses restricted managers, missing grants and frozen periods', async t => {
-  const f = await setup(t, true), { periodId } = await f.draft(null, f.seed)
+  const f = await setup(t, { signed: true }), { periodId } = await f.draft(null, f.seed)
   const url = base + '/imports/hours-' + periodId + '/inspect'
   const inspect = () => f.app.inject({ method:'POST', url, headers:{origin:'https://test.nessie.test'},
     payload:{ source:{ name:'hours.csv',bytes:Buffer.from('Pay number,Date,Hours\nEMP-42,2027-01-06,1').toString('base64') } } })
@@ -56,7 +56,7 @@ requireDb('staff hours import refuses restricted managers, missing grants and fr
 })
 
 requireDb('hours undo rolls back the entire batch when a later row has been confirmed', async t => {
-  const f = await setup(t, true), { employeeId, periodId, termId } = await f.draft(null, f.seed)
+  const f = await setup(t, { signed: true }), { employeeId, periodId, termId } = await f.draft(null, f.seed)
   const bookId = f.book.id, actorId = f.manager.actor.actorId, id = randomUUID()
   const target = 'hours-' + periodId
   await f.db.$transaction(async tx => {
