@@ -309,14 +309,16 @@ databaseTest('external MCP uploads ZIPs, transports opaque file versions and edi
       content: wireframe.files[paths[0]!]!.slice(continuation.offset, continuation.offset + 300),
       nextOffset: continuation.offset + 300 }, { path: 'content/pages/missing.yaml', error: 'Package file not found.' },
     { path: paths[0], error: 'Search text not found.' }])
-    const full = await readPackage({ pageId, reads: Array.from({ length: 16 }, (_, index) => ({ path: paths[index % 3] })) })
+    const reads = Array.from({ length: 16 }, (_, index) => ({ path: paths[index % paths.length] }))
+    const full = await readPackage({ pageId, reads })
     assert.equal((full.reads as Array<{ content: string }>).reduce((sum, read) => sum + read.content.length, 0), 24_000)
 
     const sharedOperation = { type: 'edit_files', paths, find, replace }
     const operations = [sharedOperation]
     const legacyOperations = paths.map(path => ({ type: 'edit_file', path, find, replace }))
     const expandedOverLimit = Array.from({ length: 22 }, () => sharedOperation)
-    assert.match(String((await editPackage({ pageId, revision: before.revision, operations: expandedOverLimit })).error), /64/)
+    const overLimit = await editPackage({ pageId, revision: before.revision, operations: expandedOverLimit })
+    assert.match(String(overLimit.error), /64/)
     assert.ok((await editPackage({ pageId, revision: before.revision, operations: [
       ...operations, { type: 'edit_files', paths, find: replace, replace: find },
     ] })).error, 'A repeated match aborts the whole edit')
