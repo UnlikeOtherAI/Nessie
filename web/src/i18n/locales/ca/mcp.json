@@ -357,7 +357,7 @@
     "credential": {
       "heading": "Què és realment una credencial aparellada",
       "intro": "Aquesta és la part que cal entendre bé, perquè el model mental evident —una clau d'API amb permisos adjunts— és el model equivocat.",
-      "notIdentity": "<strong>Una credencial aparellada mai no és una identitat.</strong> Designa una persona, i cada crida d'eina s'executa com aquella persona, contra les mateixes funcions de servei que criden les rutes HTTP. Per tant, un agent no pot arribar a res que la persona que l'ha deixat no pogués arribar fent clic. Els àmbits només poden restringir aquest abast; no hi ha cap àmbit que l'ampliï.",
+      "notIdentity": "Una credencial emparellada identifica la persona que l'ha autoritzada. Cada trucada comprova els àmbits concedits i l'accés actual de la persona. Algunes accions també requereixen l'aprovació d'una persona.",
       "liveness": "La vigència es torna a llegir en cada crida, mai no es confia en el testimoni: la revocació, la caducitat, la versió del testimoni de la persona, la seva pertinença a l'organització i el seu rol actual. Una degradació, una desactivació o un «tanca'm la sessió a tot arreu» arriben a la següent crida de l'agent, no quan la credencial caduca.",
       "token": "El testimoni és opac, amb el prefix <code>nag1_</code>, i s'emmagatzema només com a hash SHA-256. Una connexió que es renova dura fins que es revoca o passen 90 dies sense ús; una que no es renova dura fins que acaba la sessió de qui l'ha aprovat. Es rebutja amb un <code>403</code> específic en qualsevol ruta que no sigui el punt final MCP —presentar-lo en un altre lloc no és un èxit parcial que calgui tornar a intentar, que és el que evita que «he deixat a un agent els meus taulers» voldria dir «li he deixat el meu compte»."
     },
@@ -384,26 +384,31 @@
       "reachesHeader": "Arriba a",
       "rows": {
         "boardsRead": "Projectes, taulers i tiquets, amb els seus comentaris, fitxers, etiquetes, tipus i llistes de comprovació",
-        "boardsWrite": "Crear, editar i moure tiquets, i tot el que hi ha en ells. També podeu suprimir definitivament un tiquet de Nessie.",
-        "documentsRead": "Espais de coneixement, documents i spreadsheets. Demaneu les taules d’un projecte o un interval de cel·les d’un full de càlcul.",
-        "documentsWrite": "Redactar-los i editar-los, i demanar publicar-ne un",
-        "clientsRead": "La safata de clients, els contactes, les llistes de contactes, els butlletins i els formularis de contacte",
-        "clientsWrite": "Notes, prendre, assignar i tancar converses, llistes de contactes i preparar butlletins",
-        "clientsSend": "Qualsevol cosa que rep un client: una resposta, un primer correu o un SMS. Mai no es marca tret que la persona el marqui",
+        "boardsWrite": "Crea, edita i mou tickets. Elimina definitivament els tickets de Nessie i elimina elements de llista de comprovació o llistes senceres.",
+        "documentsRead": "Llegeix espais de coneixement, documents, fulls de càlcul i taules accessibles.",
+        "documentsWrite": "Crea espais de documents d'equip i edita documents i fulls de càlcul. Canvia taules i elimina files, columnes o taules. Gestiona la política d'acompartiment i revoca enllaços públics quan sigui permès.",
+        "clientsRead": "Llegeix converses, contactes, butlletins informatius, informes d'entrega i configuracions de canal als quals pots accedir.",
+        "clientsWrite": "Gestiona converses, contactes, respostes desades, canals, agents de canal i signatures de correu electrònic. Prepara imports i butlletins informatius, elimina esborranys i cancel·la enviaments programats.",
+        "clientsSend": "Envia missatges i sortides revisades. Envia, programa, prova o reprèn butlletins informatius, o crea un esborrany de reenviament. Resol l'audiència abans d'enviar o programar.",
         "websiteTools": "Les eines de pàgina del lloc web registrat de l'equip, operades en un navegador allotjat que pots controlar. Mai no es marca tret que la persona el marqui",
         "agentsRead": "Els agents que pots veure, com està configurat cadascun i a quins subagents delega feina",
-        "agentsWrite": "Crear agents i canviar els que pots editar: les seves configuracions, instruccions, habilitats, subagents, memòries, sales d’equip, disparadors, eines, navegador al núvol i ordinadors. Mai no s’activa tret que la persona ho activi",
+        "agentsWrite": "Crea i gestiona agents, incloent-hi habilitats, subagents, canals, disparadors i eines. Les edicions bàsiques de fitxers utilitzen l'àmbit d'escriptura de documents i requereixen autorització per editar aquest agent. La publicació requereix aprovació.",
         "calendarRead": "El calendari de l’equip tal com el mostra cadascú, quan les persones estan lliures alhora, i el teu propi horari laboral i les teves absències",
-        "calendarWrite": "El teu propi horari laboral, les teves absències i què veu l’equip del teu calendari, i programar una reunió al teu calendari, que n’envia la invitació als convidats. Mai no es marca tret que la persona ho marqui."
+        "calendarWrite": "Canvia disponibilitat i visibilitat, programa reunions que conviden assistents, i crea, edita o elimina calendaris i esdeveniments desats a Nessie.",
+        "codingSessionsRead": "Llegeix converses de codificació i fitxers permesos en ordinadors connectats, subjecte a l'accés a cada conversa.",
+        "codingSessionsExecute": "Inicia i controla feines de codificació, sol·licita imports retinguts i revoca autoritzacions d'import quan sigui permès. La feina de codificació pot modificar fitxers o executar ordres. Llegir l'historial requereix el seu propi permís.",
+        "financeRead": "Llegeix els registres financers, els informes i les previsualitzacions de conversió de moneda de l'equip seleccionat dins dels teus permisos. Els detalls dels clients també requereixen Llegar clients.",
+        "financeWrite": "Prepara registres financers i desa la configuració d'informes, les exportacions i els esborranys de factures. Revisar CSV bancaris i llegir exportacions d'informes desades requereix tots dos àmbits financers. Una persona igualment importa els extractes i aprova les accions financeres.",
+        "mailRead": "Cerca i llegeix correu actiu als buçons que aprovis separatament."
       },
       "missingScope": "Una crida sense l'àmbit que necessita torna com a resultat d'eina que nomena l'àmbit que cal demanar, no com a error de transport, perquè el model pugui informar de quelcom útil en lloc de tornar a intentar-ho contra una paret.",
       "trackers": "No hi ha una família separada d'eines per a sistemes de seguiment externs. Un tauler és un tauler tant si les seves tasques s'originen a Nessie com si es reflecteixen des de Linear, Jira, GitHub o Trello, de manera que un sol conjunt d'eines cobreix tots dos, i cada tasca indica de quin és. El que canvia és l'escriptura: un tauler reflectit d'una font de només lectura rebutja una escriptura amb paraules, i diu a l'agent que l'altre sistema és propietari del tiquet i que tornar a intentar-ho no ajudarà."
     },
     "publishing": {
       "heading": "Publicar un document és una aprovació, mai un àmbit",
-      "rule": "Els agents redacten; una persona publica. Aquesta regla s'aplica als agents propis de Nessie rebutjant directament un actor agent, però una credencial aparellada es resol com una <em>persona</em>, de manera que aquell rebuig no la pot detectar. La porta ha d'estar en un altre lloc.",
-      "approval": "Així doncs, <code>nessie_doc_publish</code> no publica. Obre una aprovació <code>knowledge.page.publish</code> —la mateixa que obre un agent de Nessie— i retorna <code>{ status: \"awaiting_approval\", approvalId }</code>. El sondeig retorna la mateixa sol·licitud en lloc d'obrir-ne una segona. La decisió es pren de la mateixa manera que totes les altres decisions de publicació a Nessie: per una persona, sobre aquell document, en el moment en què existeix.",
-      "noScope": "<strong>Deliberadament no hi ha cap àmbit de publicació.</strong> En va haver-hi un —una casella marcada en aparellar que deia que aquest agent podia publicar— i es va retirar. Decidia, una vegada i durant noranta dies, una pregunta que el producte fa per document a tot arreu, i la decidia abans que el document existís, de manera que la persona que la marcava no podia saber què acceptava publicar. <code>nessie_doc_publish</code> necessita <code>documents_write</code>, perquè demanar no és gratuït —llegeix la pàgina i posa una decisió davant d'algú—, però aquest àmbit no concedeix res sobre la publicació.",
+      "rule": "Una persona aprova el document i la versió abans que es publiqui.",
+      "approval": "<code>nessie_doc_publish</code> obre una aprovació i retorna <code>{ status: \"awaiting_approval\", approvalId }</code>. Una sol·licitud repetida per al mateix esborrany retorna l'aprovació existent.",
+      "noScope": "<code>nessie_doc_publish</code> requereix <code>documents_write</code> per sol·licitar l'aprovació.",
       "identities": "Dues identitats queden registrades a la sol·licitud, i la distinció és portant de càrrega. El <strong>sol·licitant és la credencial</strong>, mai la persona com a la qual actua. L'<strong>aprovador requerit és aquella persona</strong>, i només ella pot respondre. Si la sol·licitud nomenés la persona com a sol·licitant, la regla que impedeix que algú aprovi la seva pròpia sol·licitud inhabilitaria l'única persona amb dret a decidir."
     },
     "revoking": {
@@ -412,13 +417,12 @@
       "audit": "Les escriptures fetes amb una credencial s'atribueixen a la persona que la presta i porten l'identificador de la credencial a les metadades d'auditoria, de manera que el registre pot distingir una edició pròpia d'una persona de la que ha fet el seu agent per a ella."
     },
     "gaps": {
-      "heading": "Què encara no està disponible",
-      "intro": "Ho diem explícitament, perquè la diferència entre les capacitats d'un protocol i les d'un servidor concret és on normalment la documentació falla:",
+      "heading": "Permisos i aprovacions",
+      "intro": "Algunes accions tenen requisits separats.",
       "items": [
-        "Fes servir Nessie per gestionar els canals i la seva configuració.",
-        "Un programa prepara un butlletí i una persona l'envia: res no envia, programa ni suprimeix una campanya, i el correu en si s'escriu al dissenyador.",
-        "Enllaçar i fusionar contactes, els canvis d'esquema del CRM, les importacions i la configuració de canals es queden amb una persona al navegador.",
-        "L'interruptor de connexió és una configuració a nivell d'organització. Les sobreescriptures a nivell d'equip i personals no són una cosa que un equip o una persona pugui establir avui."
+        "Els disparadors privats només són visibles per al seu propietari i habitualment s'executen com a aquesta persona. Els disparadors d'equip habitualment s'executen com a l'agent. Els webhooks de Sentry i els disparadors de flux de treball tenen la seva pròpia autorització. Els canvis de disparadors MCP també requereixen accés de propietari o administrador de l'organització.",
+        "Els informes del butlletí són només de lectura. Un reenviament crea un esborrany. Resol la nova audiència abans del lliurament.",
+        "Aprova la publicació de documents a Nessie. Les accions Financeres com registrar diners, validar extractes i emetre o enviar factures encara requereixen una persona."
       ]
     }
   }

@@ -357,7 +357,7 @@
     "credential": {
       "heading": "Ce este de fapt o credențială asociată",
       "intro": "Aici trebuie înțeles corect, pentru că modelul mental evident — o cheie API cu permisiuni atașate — este cel greșit.",
-      "notIdentity": "<strong>O credențială asociată nu este niciodată o identitate.</strong> Ea numește un om, iar fiecare apel de instrument rulează ca acel om, împotriva acelorași funcții de serviciu pe care le apelează rutele HTTP. Un agent nu poate ajunge deci la nimic la care persoana care i-a împrumutat-o nu ar putea ajunge făcând clic. Domeniile doar îi restrâng ajunsul; nu există niciun domeniu care să-l lărgească.",
+      "notIdentity": "O acreditare pereche identifică persoana care a autorizat-o. Fiecare apel verifică domeniile de acces acordate și accesul actual al persoanei. Unele acțiuni necesită și aprobarea unei persoane.",
       "liveness": "Starea de viață este recitită la fiecare apel, niciodată luată din token: revocarea, expirarea, versiunea de token a utilizatorului, apartenența sa la organizație și rolul său actual. O retrogradare, o dezactivare sau o „deconectează-mă peste tot” se aplică la următorul apel al agentului, nu la expirarea credențialei.",
       "token": "Tokenul este opac, cu prefixul <code>nag1_</code>, păstrat doar ca hash SHA-256. O conexiune care se reîmprospătează durează până este revocată sau până nu este folosită 90 de zile; una care nu se reîmprospătează durează până la încheierea autentificării aprobatorului. Este refuzat cu un <code>403</code> specific pe orice rută în afara endpoint-ului MCP — prezentarea lui în altă parte nu este un succes parțial de reîncercat, ceea ce împiedică „am împrumutat unui agent panourile mele” să însemne „i-am împrumutat contul meu”."
     },
@@ -384,26 +384,31 @@
       "reachesHeader": "Ajunge la",
       "rows": {
         "boardsRead": "Proiecte, panouri și tichete, cu comentariile, fișierele, etichetele, tipurile și listele de verificare ale lor",
-        "boardsWrite": "Crearea, editarea și mutarea tichetelor și tot ce ține de ele. Poți și să ștergi definitiv un tichet din Nessie.",
-        "documentsRead": "Spații de cunoștințe, documente și spreadsheet-uri. Cere tabelele unui proiect sau un interval de celule dintr-o foaie de calcul.",
-        "documentsWrite": "Redactarea și editarea lor și cererea de publicare a unuia",
-        "clientsRead": "Căsuța de intrare a clienților, contactele, listele de contacte, buletinele informative și formularele de contact",
-        "clientsWrite": "Notă, preluarea, atribuirea și închiderea conversațiilor, listele de contacte și pregătirea buletinelor informative",
-        "clientsSend": "Orice primește un client: un răspuns, un prim e-mail sau un SMS. Nu se bifează niciodată decât dacă persoana îl bifează",
+        "boardsWrite": "Creați, editați și muta tichete. Ștergeți definitiv tichete Nessie și eliminați elemente din liste de verificare sau listele întregi.",
+        "documentsRead": "Citește spațiile de cunoștințe accesibile, documentele, foițele de calcul și tabelele.",
+        "documentsWrite": "Creează spații de documente pentru echipă și editează documente și foițe de calcul. Modifică tabelele și șterge rânduri, coloane sau tabele. Gestionează politica de partajare și retrage linkurile publice unde este permis.",
+        "clientsRead": "Citiți conversațiile, contactele, buletinele informative, rapoartele de livrare și setările de canal la care aveți acces.",
+        "clientsWrite": "Gestionați conversațiile, contactele, răspunsurile salvate, canalele, agenții de canal și semnăturile de e-mail. Pregătiți importuri și buletine informative, ștergeți ciornele și anulați trimiterea programată.",
+        "clientsSend": "Trimiteți mesaje și acțiuni de contact revizuite. Trimiteți, programați, testați sau reluați buletine informative sau creați o ciorncă de retrimitere. Determinați publicul înainte de a trimite sau programa.",
         "websiteTools": "Instrumentele de pagină ale site-ului înregistrat al echipei dvs., operate într-un browser găzduit pe care îl puteți controla. Nu se bifează niciodată decât dacă persoana îl bifează",
         "agentsRead": "Agenții pe care îi vedeți, modul în care este configurat fiecare și subagenții cărora le dă lucru",
-        "agentsWrite": "Crearea agenților și modificarea celor pe care îi puteți edita: setările, instrucțiunile, competențele, subagenții, amintirile, camerele de echipă, declanșatorii, instrumentele, browserul în cloud și computerele. Niciodată bifat decât dacă persoana îl bifează",
+        "agentsWrite": "Creează și gestionează agenți, inclusiv abilități, sub-agenți, canale, declanșatoare și instrumente. Editările de bază ale fișierelor folosesc domeniul de scriere în documente și necesită drepturi de editare pentru agentul respectiv. Publicarea necesită aprobare.",
         "calendarRead": "Calendarul echipei dvs., așa cum îl arată fiecare persoană, când sunt liberi toți împreună, precum și programul dvs. de lucru și concediile dvs",
-        "calendarWrite": "Programul dvs. de lucru, concediile și ce vede echipa din calendarul dvs., precum și programarea unei întâlniri în calendarul dvs., care trimite invitații invitaților. Nu se bifează niciodată decât dacă persoana îl bifează"
+        "calendarWrite": "Modificați disponibilitatea și vizibilitatea, programa întâlniri care invită invitați și creați, editați sau ștergeți calendare și evenimente păstrate în Nessie.",
+        "codingSessionsRead": "Citiți conversațiile de programare și fișierele permise de pe calculatoarele conectate, în funcție de accesul la fiecare conversație.",
+        "codingSessionsExecute": "Inițiați și controlați activitatea de programare, solicitați importuri reținute și revocați acordurile de import unde este permis. Activitatea de programare poate modifica fișiere sau poate rula comenzi. Citirea istoricului necesită propria permisiune.",
+        "financeRead": "Citește înregistrările financiare, rapoartele și previzualizările de conversie valutară ale echipei selectate, în limitele permisiunilor tale. Detaliile despre clienți necesită și citirea clienților.",
+        "financeWrite": "Pregătește înregistrările financiare și salvează setările de raportare, exporturile și ciornele de factură. Verificarea fișierelor CSV ale băncii și citirea exporturilor de rapoarte salvate necesită ambele domenii de acces financiar. O persoană totuși importă extrasele și aprobă acțiunile financiare.",
+        "mailRead": "Căutați și citiți e-mailuri active în căsuțele poștale pe care le aprobați separat."
       },
       "missingScope": "Un apel fără scope-ul de care are nevoie revine ca rezultat de instrument care numește scope-ul de cerut, nu ca eroare de transport, astfel încât modelul poate raporta ceva util în loc să reîncerce într-un zid.",
       "trackers": "Nu există o familie separată de instrumente pentru urmăritoarele externe. Un panou este un panou indiferent dacă sarcinile sale provin din Nessie sau sunt oglindite din Linear, Jira, GitHub sau Trello, deci un singur set de instrumente acoperă ambele, iar fiecare sarcină spune din ce provine. Diferența este scrierea: un panou oglindit dintr-o sursă doar pentru citire refuză o scriere în cuvinte, spunându-i agentului că celălalt sistem deține tichetul și că reîncercarea nu va ajuta."
     },
     "publishing": {
       "heading": "Publicarea unui document este o aprobare, niciodată un scope",
-      "rule": "Agenții redactează; o persoană publică. Această regulă este impusă pentru agenții proprii ai Nessie prin refuzul total al unui actor agent — dar o credențială asociată se rezolvă ca <em>persoană</em>, deci acel refuz nu o poate prinde. Poarta trebuie să fie în altă parte.",
-      "approval": "Așadar <code>nessie_doc_publish</code> nu publică. Deschide o aprobare <code>knowledge.page.publish</code> — aceeași pe care o deschide un agent Nessie — și returnează <code>{ status: \"awaiting_approval\", approvalId }</code>. Sondarea returnează aceeași cerere, în loc să deschidă una a doua. Decizia se ia așa cum se ia orice decizie de publicare în Nessie: de o persoană, despre acel document, în momentul în care există.",
-      "noScope": "<strong>Intenționat nu există niciun scope de publicare.</strong> A existat unul — o bifă la asocierea din momentul respectiv care spunea că acest agent poate publica — și a fost retras. Decidea, o dată și pentru nouăzeci de zile, o întrebare pe care produsul o pune pentru fiecare document în toate celelalte locuri, și o decidea înainte ca documentul să existe, așa că persoana care o bifa nu putea ști ce accepta să publice. <code>nessie_doc_publish</code> are nevoie de <code>documents_write</code>, pentru că a cere nu este gratuit — citește pagina și pune o decizie în fața cuiva —, dar acel scope nu acordă nimic în privința publicării.",
+      "rule": "O persoană aprobă documentul și versiunea înainte ca acesta să fie publicat.",
+      "approval": "<code>nessie_doc_publish</code> deschide o cerere de aprobare și returnează <code>{ status: \"awaiting_approval\", approvalId }</code>. O cerere repetată pentru aceeași ciorină returnează aprobarea existentă.",
+      "noScope": "<code>nessie_doc_publish</code> necesită <code>documents_write</code> pentru a solicita aprobarea.",
       "identities": "Două identități sunt înregistrate pe cerere, iar distincția este esențială. <strong>Solicitantul este credențialul</strong>, niciodată omul în numele căruia acționează. <strong>Aprobatorul cerut este acel om</strong>, iar doar el poate răspunde. Dacă cererea l-ar numi pe om drept solicitant, regula care împiedică pe cineva să-și aprobe propria cerere l-ar descalifica tocmai pe singura persoană care are dreptul să decidă."
     },
     "revoking": {
@@ -412,13 +417,12 @@
       "audit": "Scrierile făcute printr-o credențială sunt atribuite omului care o împrumută și poartă id-ul credențialului în metadatele de audit, astfel încât jurnalul poate deosebi o modificare proprie a unei persoane de una pe care a făcut-o agentul său pentru ea."
     },
     "gaps": {
-      "heading": "Ce nu este disponibil încă",
-      "intro": "Explicit, pentru că decalajul dintre capacitățile unui protocol și cele ale unui server anume este locul unde documentația de obicei minte:",
+      "heading": "Permisiuni și aprobări",
+      "intro": "Unele acțiuni au cerințe separate.",
       "items": [
-        "Utilizați Nessie însuși pentru a gestiona canalele și setările acestora.",
-        "Un program pregătește un buletin informativ, iar o persoană îl trimite: nimic nu trimite, nu programează și nu șterge o campanie, iar e-mailul propriu-zis este scris în editor.",
-        "Legarea și unirea contactelor, modificările schemei CRM, importurile și configurarea canalelor rămân la o persoană, în browser.",
-        "Comutatorul de conectare este o setare la nivel de organizație. Excepțiile la nivel de echipă și personale nu pot fi setate, deocamdată, nici de o echipă, nici de o persoană."
+        "Declanșatoarele private sunt vizibile doar proprietarului lor și, în mod normal, rulează în numele acelei persoane. Declanșatoarele la nivel de echipă rulează, în mod normal, în numele agentului. Webhook-urile Sentry și declanșatoarele de flux de lucru au propria autoritate. Modificările declanșatoarelor MCP necesită și acces de proprietar sau administrator al organizației.",
+        "Rapoartele despre buletinele de știri sunt doar pentru citire. Un retrimitere creează o ciorină. Rezolvă publicul nou înainte de livrare.",
+        "Aprobați publicarea documentelor în Nessie. Acțiunile financiare, cum ar fi înregistrarea banilor, validarea extraselor și emiterea sau trimiterea facturilor, continuă să necesite o persoană."
       ]
     }
   }

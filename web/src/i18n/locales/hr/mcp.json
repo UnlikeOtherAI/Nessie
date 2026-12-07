@@ -357,7 +357,7 @@
     "credential": {
       "heading": "Što je zapravo uparena vjerodajnica",
       "intro": "Ovo treba razumjeti ispravno, jer je očiti model u glavi — API ključ s pridruženim dopuštenjima — pogrešan.",
-      "notIdentity": "<strong>Uparena vjerodajnica nikad nije identitet.</strong> Imenuje osobu, a svaki poziv alata izvodi se kao ta osoba, protiv istih servisnih funkcija koje pozivaju HTTP rute. Agent stoga ne može doći do ičega do čega osoba koja mu ga je posudila ne bi mogla doći klikom. Opsezi samo suze taj doseg; nema opsega koji ga proširuje.",
+      "notIdentity": "Upareni credential identificira osobu koja ga je autorizirala. Svaki poziv provjerava dodijeljene opsege i trenutni pristup te osobe. Neke radnje također zahtijevaju odobrenje osobe.",
       "liveness": "Živost se provjerava pri svakom pozivu, nikad se ne uzima iz tokena: opoziv, istek, verzija tokena korisnika, njegovo članstvo u organizaciji i trenutačna uloga. Degradacija, deaktivacija ili „odjavi me svugdje” stižu na agentov sljedeći poziv, a ne tek na istek vjerodajnice.",
       "token": "Token je neprozirni, s prefiksom <code>nag1_</code>, pohranjuje se samo kao SHA-256 hash. Veza koja se osvježava traje dok se ne opozove ili dok nije 90 dana neupotrijebljena; veza koja se ne osvježava traje dok se ne završi prijava odobravatelja. Na svakoj ruti osim MCP krajnje točke odbija se posebnim <code>403</code> — predočavanje drugdje nije djelomičan uspjeh koji treba ponoviti, a upravo to sprječava da „posudio sam agentu svoje ploče” znači „posudio sam mu svoj račun”."
     },
@@ -384,26 +384,31 @@
       "reachesHeader": "Doseže",
       "rows": {
         "boardsRead": "Projekti, ploče i zadaci, s komentarima, datotekama, oznakama, vrstama i popisima provjere",
-        "boardsWrite": "Stvaranje, uređivanje i premještanje zadataka te sve na njima. Možete i trajno izbrisati tiket u aplikaciji Nessie.",
-        "documentsRead": "Prostori znanja, dokumenti i spreadsheeti. Zatražite tablice projekta ili raspon ćelija u proračunskoj tablici.",
-        "documentsWrite": "Pisanje i uređivanje njih te traženje objave jednog",
-        "clientsRead": "Sandučić kupaca, kontakti, popisi kontakata, newsletteri i obrasci za kontakt",
-        "clientsWrite": "Bilješke, preuzimanje, dodjeljivanje i zatvaranje razgovora, popisi kontakata i priprema newslettera",
-        "clientsSend": "Sve što kupac prima: odgovor, prvu e-poštu ili tekstualnu poruku. Nikad se ne označava osim ako to osoba označi",
+        "boardsWrite": "Stvaranje, uređivanje i premještanje kartica. Trajno brisanje Nessie kartica te uklanjanje stavki ili cijelih kontrolnih listi.",
+        "documentsRead": "Čitajte pristupne prostote znanja, dokumente, proračunske tablice i tablice.",
+        "documentsWrite": "Stvarajte teamske prostore za dokumente te uređujte dokumente i proračunske tablice. Mijenjajte tablice te brišite retke, stupce ili tablice. Upravljajte politikom dijeljenja i opozivite javne poveznice gdje je to dopušteno.",
+        "clientsRead": "Čitanje razgovora, kontakata, biltena, izvještaja o dostavi i postavki kanala kojima možete pristupiti.",
+        "clientsWrite": "Upravljanje razgovorima, kontaktima, spremljenim odgovorima, kanalima, agentima kanala i potpisima e-pošte. Priprema uvoza i biltena, brisanje skica i otkazivanje zakazanih slanja.",
+        "clientsSend": "Slanje poruka i pregledanih izlaznih komunikacija. Slanje, zakazivanje, testiranje ili nastavak biltena te izrada skice za ponovno slanje. Publika se mora razriješiti prije slanja ili zakazivanja.",
         "websiteTools": "Alati stranice registrirane web-stranice vašeg tima, koji rade u hostanom pregledniku kojim možete upravljati. Nikad se ne označava osim ako to osoba označi",
         "agentsRead": "Agenti koje vidite, kako je svaki postavljen i kojim podagentima predaje posao",
-        "agentsWrite": "Stvaranje agenata i mijenjanje onih koje smijete uređivati: njihove postavke, upute, vještine, podagenti, memorije, timske sobe, okidači, alati, preglednik u oblaku i računala. Nikad nije označeno dok to osoba ne označi",
+        "agentsWrite": "Stvarajte i upravljajte agentima, uključujući vještine, pod-agente, kanale, okidače i alate. Osnovne izmjene datoteka koriste opseg pisanja dokumenata i zahtijevaju ovlast za uređivanje tog agenta. Objavljivanje zahtijeva odobrenje.",
         "calendarRead": "Kalendar vašeg tima koliko ga svaka osoba prikazuje, kada su ljudi zajedno slobodni te vaše radno vrijeme i odsutnosti",
-        "calendarWrite": "Vaše radno vrijeme, odsutnosti i ono što vaš tim vidi od vašeg kalendara te zakazivanje sastanka u vašem kalendaru koji šalje pozivnice gostima. Nikad se ne označava osim ako to osoba označi"
+        "calendarWrite": "Promjena dostupnosti i vidljivosti, zakazivanje sastanaka koji uključuju goste, te stvaranje, uređivanje ili brisanje kalendara i događaja pohranjenih u Nessieu.",
+        "codingSessionsRead": "Čitanje programerskih razgovora i dopuštenih datoteka na povezanim računalima, uz uvjet pristupa svakom pojedinom razgovoru.",
+        "codingSessionsExecute": "Pokretanje i vođenje programerskog rada, tražanje zadržanih uvoza i opozivanje dopuštenja za uvoz gdje je dopušteno. Programerski rad može mijenjati datoteke ili pokretati naredbe. Za čitanje povijesti potrebna je posebna dozvola.",
+        "financeRead": "Čitajte zapise, izvještaje i preglede konverzije valuta u kategoriji Finance odabranog tima unutar svojih dopuštenja. Detalji klijenata također zahtijevaju Čitanje klijenata.",
+        "financeWrite": "Pripravite zapise u kategoriji Finance te spremite postavke izvještavanja, izvoze i skice računa. Pregled bankovnih CSV datoteka i čitanje spremljenih izvoza izvještaja zahtijeva oba opsega za Finance. Osoba i dalje uvozi izvatke i odobrava financijske radnje.",
+        "mailRead": "Pretraživanje i čitanje aktivne pošte u adresarima koje separately odobravate."
       },
       "missingScope": "Poziv bez opsega koji mu treba vraća se kao rezultat alata koji imenuje opseg koji treba zatražiti, a ne kao greška transporta, pa model može prijaviti nešto korisno umjesto da ponavlja pokušaje u zid.",
       "trackers": "Za vanjske pratitelje ne postoji zasebna obitelj alata. Ploča je ploča bez obzira na to potječu li zadaci iz Nessieja ili se zrcale iz Lineara, Jire, GitHuba ili Trella, pa jedan skup alata pokriva oboje, a svaki zadatak kaže iz kojeg dolazi. Razlikuje se pisanje: ploča zrcaljena iz izvora samo za čitanje odbija pisanje riječima, govoreći agentu da drugi sustav posjeduje zadatak i da ponavljanje neće pomoći."
     },
     "publishing": {
       "heading": "Objava dokumenta je odobrenje, nikad opseg",
-      "rule": "Agenti pišu nacrte; objavljuje osoba. Pravilo se za Nessiejeve vlastite agente provodi tako da se agentski akter odbije bez iznimke — ali uparena vjerodajnica razrješava se kao <em>osoba</em>, pa to odbijanje ne može uhvatiti. Kapija mora biti negdje drugdje.",
-      "approval": "Zato <code>nessie_doc_publish</code> ne objavljuje. Otvara odobrenje <code>knowledge.page.publish</code> — isto ono koje otvara Nessiejev agent — i vraća <code>{ status: \"awaiting_approval\", approvalId }</code>. Anketiranje vraća isti zahtjev umjesto da otvori drugi. Odluku donosi isti način na koji se donose sve druge odluke o objavi u Nessieju: osoba, o tom dokumentu, u trenutku kad on postoji.",
-      "noScope": "<strong>Namjerno ne postoji opseg za objavu.</strong> Nekad je postojao — kvačica pri uparivanju koja kaže da ovaj agent smije objavljivati — i ukinut je. Jednom i na devedeset dana odlučivao je pitanje koje proizvod inače postavlja po dokumentu, i odlučivao ga je prije nego što je dokument postojao, pa osoba koja ga je označila nije mogla znati što odobrava za objavu. <code>nessie_doc_publish</code> treba <code>documents_write</code>, jer traženje nije besplatno — čita stranicu i stavlja odluku pred nekoga — ali taj opseg ne dodjeljuje ništa u pogledu objave.",
+      "rule": "Osoba odobrava dokument i verziju prije nego što se objavi.",
+      "approval": "<code>nessie_doc_publish</code> pokreće odobrenje i vraća <code>{ status: \"awaiting_approval\", approvalId }</code>. Ponovljeni zahtjev za istu skicu vraća postojeće odobrenje.",
+      "noScope": "<code>nessie_doc_publish</code> zahtijeva <code>documents_write</code> za zatražiti odobrenje.",
       "identities": "Dva identiteta bilježe se na zahtjevu, a razlika je nosiva. <strong>Podnositelj je vjerodajnica</strong>, nikad osoba u čije ime djeluje. <strong>Obvezni odobravatelj je ta osoba</strong>, i samo ona smije odgovoriti. Kad bi zahtjev imenovao osobu kao podnositelja, pravilo koje sprječava da netko odobri vlastiti zahtjev diskvalificiralo bi jedinu osobu ovlaštenu da odluči."
     },
     "revoking": {
@@ -412,13 +417,12 @@
       "audit": "Promjene napravljene kroz vjerodajnicu pripisuju se osobi koja ju je posudila i nose identifikator vjerodajnice u metapodacima revizije, pa dnevnik može razlikovati osobnu izmjenu od one koju je agent napravio umjesto nje."
     },
     "gaps": {
-      "heading": "Što još nije dostupno",
-      "intro": "Eksplicitno, jer je praznina između mogućnosti protokola i mogućnosti danog poslužitelja mjesto gdje dokumentacija obično laže:",
+      "heading": "Dopuštenja i odobrenja",
+      "intro": "Neke radnje imaju posebne uvjete.",
       "items": [
-        "Koristite samu Nessie za upravljanje kanalima i njihovim postavkama.",
-        "Program priprema newsletter, a osoba ga šalje: ništa ne šalje, ne zakazuje niti briše kampanju, a sama e-pošta piše se u uređivaču.",
-        "Povezivanje i spajanje kontakata, promjene CRM sheme, uvozi i postavljanje kanala ostaju kod osobe u pregledniku.",
-        "Prekidač povezivanja je postavka na razini organizacije. Postavke na razini tima i osobne nadjačavajuće postavke trenutačno tim ili osoba ne mogu postaviti."
+        "Privatni okidači vidljivi su samo svom vlasniku i uobičajeno se izvode u ime te osobe. Okidači na razini tima uobičajeno se izvode u ime agenta. Sentry webhookovi i okidači tokova rada imaju vlastite ovlasti. Promjene MCP okidača također zahtijevaju pristup vlasnika ili administratora organizacije.",
+        "Izvještaji biltena su samo za čitanje. Ponovno slanje stvara skicu. Riješite novu publiku prije isporuke.",
+        "Odobravanje objavljivanja dokumenata u Nessieu. Radnje odjela Finance, kao što su knjiženje novca, potvrđivanje iskaza te izdavanje ili slanje računa, i dalje zahtijevaju osobu."
       ]
     }
   }

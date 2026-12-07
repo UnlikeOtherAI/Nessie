@@ -357,7 +357,7 @@
     "credential": {
       "heading": "Eşleştirilmiş bir kimlik bilgisi aslında nedir",
       "intro": "Doğru anlamanız gereken kısım budur, çünkü bariz zihinsel model — izinleri eklenmiş bir API anahtarı — yanlıştır.",
-      "notIdentity": "<strong>Eşleştirilmiş bir kimlik bilgisi asla bir kimlik değildir.</strong> Bir insanı adlandırır ve her araç çağrısı, HTTP rotalarının çağırdığı aynı servis işlevlerine karşı, o insan adına çalışır. Bir ajan bu nedenle, ödünç verenin tıklayarak ulaşamayacağı hiçbir şeye ulaşamaz. Kapsamlar bu erişimi yalnızca daraltır; onu genişleten hiçbir kapsam yoktur.",
+      "notIdentity": "Eşleştirilmiş bir kimlik bilgisi, bunu yetkilendiren kişiyi belirtir. Her çağrı verilen kapsamları ve kişinin geçerli erişimini denetler. Bazı işlemler ayrıca bir kişinin onayını gerektirir.",
       "liveness": "Canlılık her çağrıda yeniden okunur, asla belirteçten güvenilmez: iptal, son kullanma, kullanıcının belirteç sürümü, kuruluş üyeliği ve güncel rolü. Bir rol düşürme, bir devre dışı bırakma ya da “her yerden oturumumu kapat” ajanın bir sonraki çağrısında etkili olur; kimlik bilgisinin son kullanma süresinde değil.",
       "token": "Belirteç opaktır, <code>nag1_</code> önekiyle başlar ve yalnızca bir SHA-256 özeti olarak saklanır. Yenilenen bir bağlantı iptal edilene ya da 90 gün kullanılmayana kadar geçerlidir; yenilenmeyen bir bağlantı onaylayanın oturumu bitene kadar geçerlidir. MCP uç noktası dışındaki herhangi bir rotada belirli bir <code>403</code> ile reddedilir — onu başka yerde sunmak yeniden denenecek kısmi bir başarı değildir; “bir ajana panolarımı ödünç verdim”in “ona hesabımı ödünç verdim” anlamına gelmemesini sağlayan budur."
     },
@@ -384,26 +384,31 @@
       "reachesHeader": "Ulaştığı",
       "rows": {
         "boardsRead": "Projeler, panolar ve görevler; yorumları, dosyaları, etiketleri, türleri ve kontrol listeleriyle birlikte",
-        "boardsWrite": "Görev oluşturma, düzenleme ve taşıma ve üzerlerindeki her şey. Bir Nessie kaydını kalıcı olarak da silebilirsiniz.",
-        "documentsRead": "Bilgi alanları, belgeler ve spreadsheet’ler. Bir projenin tablolarını veya bir elektronik tablodaki hücre aralığını isteyin.",
-        "documentsWrite": "Bunları taslak olarak yazmak ve düzenlemek ve birini yayınlamayı istemek",
-        "clientsRead": "Müşteri gelen kutusu, kişiler, kişi listeleri, bültenler ve iletişim formları",
-        "clientsWrite": "Notlar, konuşmaları devralma, atama ve kapatma, kişi listeleri ve bültenleri hazırlama",
-        "clientsSend": "Bir müşterinin aldığı her şey: bir yanıt, bir ilk e-posta ya da bir kısa mesaj. Kişi işaretlemedikçe asla işaretlenmez",
+        "boardsWrite": "Bilet oluşturun, düzenleyin ve taşıyın. Nessie biletlerini kalıcı olarak silin ve kontrol listesi öğelerini veya tüm kontrol listelerini kaldırın.",
+        "documentsRead": "Erişilebilir bilgi alanlarını, belgeleri,电子 sayfaları ve tabloları okur.",
+        "documentsWrite": "Ekip belge alanları oluşturur; belgeleri ve电子 sayfalarını düzenler. Tabloları değiştirir, satır, sütun veya tablo siler. Paylaşım politikasını yönetir ve izin verilen yerlerde herkese açık bağlantıları iptal eder.",
+        "clientsRead": "Erişebildiğiniz sohbetleri, kişileri, bültenleri, teslimat raporlarını ve kanal ayarlarını okuyun.",
+        "clientsWrite": "Sohbetleri, kişileri, kayıtlı yanıtları, kanalları, kanal ajanlarını ve e-posta imzalarını yönetin. İçe aktarmaları ve bültenleri hazırlayın, taslakları silin ve zamanlanmış gönderimleri iptal edin.",
+        "clientsSend": "Mesajlar ve gözden geçirilmiş dış iletişim gönderin. Bültenleri gönderin, zamanlayın, test edin veya sürdürün ya da yeniden gönderme taslağı oluşturun. Göndermeden veya zamanlamadan önce kitleyi netleştirin.",
         "websiteTools": "Ekibinizin kayıtlı web sitesinin sayfa araçları, kontrol edebileceğiniz barındırılan bir tarayıcıda işletilir. Kişi işaretlemedikçe asla işaretlenmez",
         "agentsRead": "Görebildiğiniz ajanlar, her birinin nasıl kurulduğu ve hangi alt ajanlara iş devrettiği",
-        "agentsWrite": "Ajan oluşturmak ve düzenleyebileceğiniz ajanları değiştirmek: ayarları, talimatları, becerileri, alt ajanları, anıları, ekip odalarını, tetikleyicileri, araçları, bulut tarayıcıyı ve bilgisayarları. Kişi işaretlemedikçe hiçbir zaman işaretlenmez",
+        "agentsWrite": "Ajanları, beceriler, alt ajanlar, kanallar, tetikleyiciler ve araçlar dahil olmak üzere oluşturur ve yönetir. Çekirdek dosya düzenlemeleri belge yazma kapsamını kullanır ve ilgili ajanı düzenleme yetkisi gerektirir. Yayımlama onay gerektirir.",
         "calendarRead": "Ekibinizin takvimi, her kişinin gösterdiği ölçüde, insanların birlikte boş olduğu zamanlar ve sizin çalışma saatleriniz ile izinleriniz",
-        "calendarWrite": "Kendi çalışma saatleriniz, izinleriniz ve ekibinizin takviminizden göreceği bilgiler; davetlileri olan bir toplantıyı takviminize planlamak. Kişi işaretlemedikçe asla işaretlenmez"
+        "calendarWrite": "Uygunluk ve görünürlüğü değiştirin, davetlileri çağıran toplantılar zamanlayın ve Nessie'de tutulan takvimleri ile etkinlikleri oluşturun, düzenleyin veya silin.",
+        "codingSessionsRead": "Bağlı bilgisayarlardaki kodlama sohbetlerini ve izin verilen dosyaları, her bir sohbete erişime tabi olarak okuyun.",
+        "codingSessionsExecute": "Kodlama çalışmalarını başlatın ve yönetin, saklanan içe aktarımları isteyin ve izin verilen yerlerde içe aktarma yetkilerini iptal edin. Kodlama çalışmaları dosyaları değiştirebilir veya komutlar çalıştırabilir. Geçmişi okumak kendi iznini gerektirir.",
+        "financeRead": "İzinleriniz kapsamında seçilen ekibin Finans kayıtlarını, raporlarını ve para birimi dönüşümü ön izlemelerini okur. Müşteri ayrıntıları için ayrıca Müşterileri Oku gereklidir.",
+        "financeWrite": "Finans kayıtları hazırlar; raporlama ayarlarını, dışa aktarımları ve fatura taslaklarını kaydeder. Banka CSV'lerini gözden geçirmek ve kaydedilmiş rapor dışa aktarımlarını okumak her iki Finans kapsamını da gerektirir. Bir kişi yine de ekstreları içe aktarır ve finansal işlemleri onaylar.",
+        "mailRead": "Ayrı olarak onayladığınız posta kutularındaki canlı postaları arayın ve okuyun."
       },
       "missingScope": "Gereken kapsam olmadan yapılan bir çağrı, bir aktarım hatası olarak değil, istenecek kapsamı adlandıran bir araç sonucu olarak döner; böylece model bir duvara çarpıp yeniden denemek yerine yararlı bir şey bildirebilir.",
       "trackers": "Harici izleyiciler için ayrı bir araç ailesi yoktur. Bir pano, görevlerinin Nessie’den mi geldiğine yoksa Linear, Jira, GitHub ya da Trello’dan mı yansıtıldığına bakılmaksızın bir panodur; bu nedenle tek bir araç kümesi ikisini de kapsar ve her görev hangisinden geldiğini söyler. Fark yazmadadır: salt okunur bir kaynaktan yansıtılan bir pano, bir yazmayı sözcüklerle reddeder; ajana diğer sistemin görevin sahibi olduğunu ve yeniden denemenin işe yaramayacağını söyler."
     },
     "publishing": {
       "heading": "Bir belgeyi yayınlamak bir onaydır, asla bir kapsam değildir",
-      "rule": "Ajanlar taslak hazırlar; bir kişi yayınlar. Bu kural, Nessie’nin kendi ajanları için bir ajan aktörünü tamamen reddederek uygulanır — ama eşleştirilmiş bir kimlik bilgisi bir <em>kişi</em> olarak çözülür, bu yüzden bu ret onu yakalayamaz. Kapının başka bir yerde olması gerekir.",
-      "approval": "Bu nedenle <code>nessie_doc_publish</code> yayınlamaz. Bir <code>knowledge.page.publish</code> onayı açar — bir Nessie ajanının açtığının aynısı — ve <code>{ status: \"awaiting_approval\", approvalId }</code> döndürür. Yoklama, ikinci bir tane açmak yerine aynı isteği döndürür. Karar, Nessie’deki diğer her yayın kararının verildiği şekilde verilir: bir kişi tarafından, o belge hakkında, o belge var olduğu anda.",
-      "noScope": "<strong>Bilerek bir yayınlama kapsamı yoktur.</strong> Bir tane vardı — eşleştirme sırasında bu ajanın yayınlayabileceğini söyleyen bir işaret — ve kaldırıldı. Bu işaret, ürünün her yerde belge başına sorduğu bir soruyu bir kez ve doksan gün boyunca karara bağlıyordu ve bunu belge var olmadan önce karara bağlıyordu; bu yüzden işaretleyen kişi neyi yayınlamayı kabul ettiğini bilemiyordu. <code>nessie_doc_publish</code>, <code>documents_write</code> gerektirir, çünkü istemek bedava değildir — sayfayı okur ve birinin önüne bir karar koyar — ama o kapsam yayınlama hakkında hiçbir şey vermez.",
+      "rule": "Bir kişi, yayımlanmadan önce belgeyi ve sürümü onaylar.",
+      "approval": "<code>nessie_doc_publish</code> bir onay açar ve <code>{ status: \"awaiting_approval\", approvalId }</code> döndürür. Aynı taslak için tekrar edilen istek mevcut onayı döndürür.",
+      "noScope": "<code>nessie_doc_publish</code>, onay talep etmek için <code>documents_write</code> gerektirir.",
       "identities": "İstekte iki kimlik kaydedilir ve bu ayrım taşıyıcıdır. <strong>İsteyen, kimlik bilgisidir</strong>, asla adına hareket ettiği insan değil. <strong>Gerekli onaylayan, o insandır</strong> ve yalnızca onlar yanıtlayabilir. İsteği isteyen olarak kişinin kendisi adlandırılsaydı, kimsenin kendi isteğini onaylamasını durduran kural, karar vermeye hak kazanan tek kişiyi diskalifiye ederdi."
     },
     "revoking": {
@@ -412,13 +417,12 @@
       "audit": "Bir kimlik bilgisi üzerinden yapılan yazmalar, ödünç alan insana atfedilir ve denetim meta verisinde kimlik bilgisinin kimliğini taşır; böylece günlük, bir kişinin kendi düzenlemesini ajanının onun için yaptığı bir düzenlemeden ayırabilir."
     },
     "gaps": {
-      "heading": "Henüz kullanılamayanlar",
-      "intro": "Açık olmak için, çünkü bir protokolün yetenekleri ile belirli bir sunucunun yetenekleri arasındaki boşluk genellikle belgelerin yalan söylediği yerdir:",
+      "heading": "İzinler ve onaylar",
+      "intro": "Bazı işlemlerin ayrı gereksinimleri vardır.",
       "items": [
-        "Kullanın Nessie itself içiçinde yönet kanallar ve their ayarlar.",
-        "Bir program bir bülten hazırlar ve bir kişi onu gönderir: hiçbir şey bir kampanyayı göndermez, zamanlamaz ya da silmez; e-posta metninin kendisi tasarımcıda yazılır.",
-        "Kişileri bağlamak ve birleştirmek, CRM şema değişiklikleri, içe aktarmalar ve kanal kurulumu tarayıcıda bir kişide kalır.",
-        "Bağlanma anahtarı bir kuruluş düzeyinde bir ayardır. Ekip düzeyinde ve kişisel geçersiz kılmalar bir ekibin ya da kişinin bugün ayarlayabileceği bir şey değildir."
+        "Özel tetikleyiciler yalnızca sahibine görünür ve genellikle o kişi adına çalışır. Ekip genelindeki tetikleyiciler genellikle ajan adına çalışır. Sentry webhook'larının ve iş akışı tetikleyicilerinin kendi yetkileri vardır. MCP tetikleyici değişiklikleri ayrıca organisation owner veya admin erişimi gerektirir.",
+        "Bülten raporları salt okunurdur. Yeniden gönderim bir taslak oluşturur. Gönderimden önce yeni kitleyi netleştirin.",
+        "Nessie'de belge yayımlamayı onaylayın. Para kaydetme, beyanname onaylama ve fatura düzenleme veya gönderme gibi Finans işlemleri yine bir insan gerektirir."
       ]
     }
   }

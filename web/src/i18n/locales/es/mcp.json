@@ -357,7 +357,7 @@
     "credential": {
       "heading": "Qué es realmente una credencial emparejada",
       "intro": "Esta es la parte que hay que entender bien, porque el modelo mental obvio —una clave de API con permisos adjuntos— es el incorrecto.",
-      "notIdentity": "<strong>Una credencial emparejada nunca es una identidad.</strong> Nombra a una persona, y cada llamada a una herramienta se ejecuta como esa persona, contra las mismas funciones de servicio que llaman las rutas HTTP. Por tanto, un agente no puede alcanzar nada que la persona que se lo prestó no pudiera alcanzar haciendo clic. Los ámbitos solo reducen ese alcance; no existe ningún ámbito que lo amplíe.",
+      "notIdentity": "Una credencial emparejada identifica a la persona que la autorizó. Cada llamada comprueba los alcances concedidos y el acceso actual de la persona. Algunas acciones también requieren la aprobación de una persona.",
       "liveness": "La vigencia se vuelve a leer en cada llamada, nunca se confía en el token: la revocación, la caducidad, la versión del token del usuario, su pertenencia a la organización y su rol actual. Una degradación, una desactivación o un «cierra mi sesión en todas partes» surten efecto en la siguiente llamada del agente, no en la caducidad de la credencial.",
       "token": "El token es opaco, con el prefijo <code>nag1_</code>, y solo se guarda como hash SHA-256. Una conexión que se renueva dura hasta que se revoca o pasa 90 días sin usarse; una que no se renueva dura hasta que termina la sesión de quien la aprobó. Se rechaza con un <code>403</code> específico en cualquier ruta que no sea el endpoint MCP; presentarlo en otro lugar no es un éxito parcial que reintentar, y eso es lo que impide que «le presté a un agente mis tableros» signifique «le presté mi cuenta»."
     },
@@ -384,26 +384,31 @@
       "reachesHeader": "Alcanza",
       "rows": {
         "boardsRead": "Proyectos, tableros y tickets, con sus comentarios, archivos, etiquetas, tipos y listas de comprobación",
-        "boardsWrite": "Crear, editar y mover tickets, y todo lo que contienen. También puedes eliminar definitivamente un ticket de Nessie.",
-        "documentsRead": "Espacios de conocimiento, documentos y spreadsheets. Pide las tablas de un proyecto o un rango de celdas de una hoja de cálculo.",
-        "documentsWrite": "Redactarlos y editarlos, y pedir publicar uno",
-        "clientsRead": "La bandeja de clientes, los contactos, las listas de contactos, los boletines y los formularios de contacto",
-        "clientsWrite": "Notas, tomar, asignar y cerrar conversaciones, listas de contactos y preparar boletines",
-        "clientsSend": "Cualquier cosa que reciba un cliente: una respuesta, un primer correo o un SMS. Nunca se marca salvo que la persona lo marque",
+        "boardsWrite": "Crear, editar y mover tickets. Eliminar permanentemente tickets de Nessie y quitar elementos de la lista de verificación o listas de verificación completas.",
+        "documentsRead": "Lee los espacios de conocimiento, documentos, hojas de cálculo y tablas a los que tienes acceso.",
+        "documentsWrite": "Crea espacios de documentos del equipo y edita documentos y hojas de cálculo. Modifica tablas y elimina filas, columnas o tablas. Gestiona la política de uso compartido y revoca los enlaces públicos cuando esté permitido.",
+        "clientsRead": "Leer conversaciones, contactos, boletines, informes de entrega y configuraciones de canal a las que puedas acceder.",
+        "clientsWrite": "Gestionar conversaciones, contactos, respuestas guardadas, canales, sus agentes y firmas de correo. Importar contactos, preparar boletines, eliminar borradores y cancelar envíos programados.",
+        "clientsSend": "Enviar mensajes y campañas de contacto revisadas. Enviar, programar, probar o reanudar boletines y crear borradores para reenviarlos. Determinar los destinatarios antes de enviar o programar un boletín.",
         "websiteTools": "Las herramientas de página del sitio web registrado de tu equipo, que se manejan en un navegador alojado que puedes controlar. Nunca se marca salvo que la persona lo marque",
         "agentsRead": "Los agentes que puedes ver, cómo está configurado cada uno y a qué subagentes pasa trabajo",
-        "agentsWrite": "Crear agentes y cambiar los que puedes editar: sus ajustes, instrucciones, habilidades, subagentes, recuerdos, salas de equipo, disparadores, herramientas, navegador en la nube y ordenadores. Nunca se marca salvo que la persona lo marque",
+        "agentsWrite": "Crear y gestionar agentes, incluidas sus habilidades, subagentes, canales, desencadenantes y herramientas. Para modificar los archivos principales de un agente, se necesitan permisos para escribir documentos y editar ese agente. Una persona aprueba la publicación.",
         "calendarRead": "El calendario de tu equipo en la medida en que cada persona lo muestra, cuándo están libres a la vez, y tu propio horario de trabajo y tus ausencias",
-        "calendarWrite": "Tu propio horario de trabajo, tus ausencias y lo que tu equipo ve de tu calendario, y la programación de una reunión en tu calendario, que invita a sus asistentes. Nunca se marca salvo que la persona lo marque"
+        "calendarWrite": "Cambiar disponibilidad y visibilidad, programar reuniones que inviten a invitados y crear, editar o eliminar calendarios y eventos guardados en Nessie.",
+        "codingSessionsRead": "Leer conversaciones de programación y archivos permitidos en ordenadores conectados, según el acceso a cada conversación.",
+        "codingSessionsExecute": "Iniciar y controlar el trabajo de programación, solicitar importaciones retenidas y revocar concesiones de importación cuando esté permitido. El trabajo de programación puede cambiar archivos o ejecutar comandos. Leer el historial requiere su propio permiso.",
+        "financeRead": "Lee los registros financieros, los informes y las vistas previas de conversión de divisas del equipo seleccionado dentro de tus permisos. Los datos de los clientes también requieren Leer clientes.",
+        "financeWrite": "Prepara registros financieros y guarda la configuración de informes, las exportaciones y los borradores de facturas. Revisar CSV bancarios y leer exportaciones de informes guardados requiere ambos alcances de Finanzas. Una persona sigue importando extractos y aprobando las acciones financieras.",
+        "mailRead": "Buscar y leer correo en vivo en los buzones que apruebes por separado."
       },
       "missingScope": "Una llamada sin el ámbito que necesita se devuelve como resultado de herramienta que nombra el ámbito que debe pedirse, no como error de transporte, para que el modelo pueda informar de algo útil en lugar de reintentar contra un muro.",
       "trackers": "No hay una familia separada de herramientas para los gestores externos. Un tablero es un tablero tanto si sus tareas se originan en Nessie como si se reflejan desde Linear, Jira, GitHub o Trello, así que un solo conjunto de herramientas cubre ambos casos, y cada tarea indica de cuál procede. Lo que cambia es la escritura: un tablero reflejado desde una fuente de solo lectura rechaza una escritura con palabras, indicando al agente que el otro sistema es el propietario del ticket y que reintentar no servirá de nada."
     },
     "publishing": {
       "heading": "Publicar un documento es una aprobación, nunca un ámbito",
-      "rule": "Los agentes redactan; una persona publica. Esa regla se aplica a los agentes propios de Nessie rechazando sin más a un actor agente, pero una credencial emparejada se resuelve como una <em>persona</em>, así que ese rechazo no puede detectarla. La puerta tiene que estar en otro lugar.",
-      "approval": "Por eso <code>nessie_doc_publish</code> no publica. Abre una aprobación <code>knowledge.page.publish</code> —la misma que abre un agente de Nessie— y devuelve <code>{ status: \"awaiting_approval\", approvalId }</code>. Sondear devuelve la misma solicitud en lugar de abrir una segunda. La decisión se toma como se toman todas las decisiones de publicación en Nessie: por una persona, sobre ese documento, en el momento en que existe.",
-      "noScope": "<strong>Deliberadamente no existe un ámbito de publicación.</strong> Hubo uno —una casilla al emparejar que decía que este agente puede publicar—, y se retiró. Decidía, una vez y durante noventa días, una pregunta que el producto plantea por documento en todos los demás lugares, y lo decidía antes de que el documento existiera, así que la persona que marcaba la casilla no podía saber qué estaba aceptando publicar. <code>nessie_doc_publish</code> necesita <code>documents_write</code>, porque pedir no es gratis —lee la página y pone una decisión delante de alguien—, pero ese ámbito no concede nada sobre la publicación.",
+      "rule": "Una persona aprueba el documento y la versión antes de que se publique.",
+      "approval": "<code>nessie_doc_publish</code> abre una aprobación y devuelve <code>{ status: \"awaiting_approval\", approvalId }</code>. Una solicitud repetida del mismo borrador devuelve la aprobación existente.",
+      "noScope": "<code>nessie_doc_publish</code> requiere <code>documents_write</code> para solicitar la aprobación.",
       "identities": "Se registran dos identidades en la solicitud, y la distinción es fundamental. El <strong>solicitante es la credencial</strong>, nunca la persona en nombre de la que actúa. El <strong>aprobador requerido es esa persona</strong>, y solo ella puede responder. Si la solicitud nombrara a la persona como solicitante, la regla que impide que alguien apruebe su propia solicitud descalificaría a la única persona con derecho a decidir."
     },
     "revoking": {
@@ -412,13 +417,12 @@
       "audit": "Las escrituras hechas mediante una credencial se atribuyen a la persona que la prestó y llevan el id de la credencial en los metadatos de auditoría, así que el registro puede distinguir una edición propia de una persona de otra que hizo su agente por ella."
     },
     "gaps": {
-      "heading": "Lo que todavía no está disponible",
-      "intro": "Lo digo explícitamente, porque la brecha entre las capacidades de un protocolo y las de un servidor concreto es donde suele fallar la documentación:",
+      "heading": "Permisos y aprobaciones",
+      "intro": "Algunas acciones tienen requisitos aparte.",
       "items": [
-        "Usa la propia Nessie para gestionar los canales y su configuración.",
-        "Un programa prepara un boletín y una persona lo envía: nada envía, programa ni elimina una campaña, y el propio correo se redacta en el diseñador.",
-        "Vincular y fusionar contactos, los cambios de esquema del CRM, las importaciones y la configuración de canales siguen en manos de una persona en el navegador.",
-        "El interruptor de conexión es un ajuste a nivel de organización. Los ajustes por equipo y los personales no los puede definir hoy un equipo ni una persona."
+        "Los desencadenantes privados son visibles solo para su propietario y normalmente se ejecutan como esa persona. Los desencadenantes de todo el equipo normalmente se ejecutan como el agente. Los webhooks de Sentry y los desencadenantes de flujo de trabajo tienen su propia autoridad. Los cambios en los desencadenantes de MCP también requieren acceso de propietario o administrador de la organización.",
+        "Los informes de boletines son de solo lectura. Un reenvío crea un borrador. Determina los nuevos destinatarios antes del envío.",
+        "Aprobar la publicación de documentos en Nessie. Las acciones financieras como registrar dinero, aprobar estados y emitir o enviar facturas siguen requiriendo a una persona."
       ]
     }
   }

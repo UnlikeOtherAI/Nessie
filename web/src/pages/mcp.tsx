@@ -15,11 +15,16 @@ const scopes = [
   ['clients_read', 'clientsRead'],
   ['clients_write', 'clientsWrite'],
   ['clients_send', 'clientsSend'],
+  ['mail_read', 'mailRead'],
   ['website_tools', 'websiteTools'],
+  ['coding_sessions_read', 'codingSessionsRead'],
+  ['coding_sessions_execute', 'codingSessionsExecute'],
   ['agents_read', 'agentsRead'],
   ['agents_write', 'agentsWrite'],
   ['calendar_read', 'calendarRead'],
   ['calendar_write', 'calendarWrite'],
+  ['finance_read', 'financeRead'],
+  ['finance_write', 'financeWrite'],
 ] as const
 
 const List = ({ items }: { items: readonly string[] }) => (

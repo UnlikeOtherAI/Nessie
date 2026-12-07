@@ -357,7 +357,7 @@
     "credential": {
       "heading": "Çfarë është në të vërtetë një kredencial i çiftuar",
       "intro": "Kjo është pjesa që duhet kuptuar drejt, sepse modeli mendor i dukshëm — një çelës API me leje të bashkangjitura — është i gabuar.",
-      "notIdentity": "<strong>Një kredencial i çiftuar nuk është kurrë identitet.</strong> Ai emëron një njeri, dhe çdo thirrje mjeti ekzekutohet si ai njeri, kundrejt të njëjtave funksione shërbimi që thërrasin rrugët HTTP. Një agjent për këtë arsye nuk mund të arrijë asgjë që personi që ia huazoi nuk do ta arrinte duke klikuar. Lejet e ngushtojnë gjithmonë atë arritje; nuk ka asnjë leje që ta zgjerojë.",
+      "notIdentity": "Një kredencial i çiftëzuar identifikon personin që e autorizoi atë. Çdo thirrje kontrollon fushat e dhëna dhe qasjen aktuale të personit. Disa veprime kërkojnë edhe miratimin e një personi.",
       "liveness": "Gjallësia rilexohet në çdo thirrje, kurrë nuk besohet nga tokeni: shfuqizimi, skadimi, versioni i tokenit të përdoruesit, anëtarësimi i tij në organizatë dhe roli aktual. Një zbritje në detyrë, një çaktivizim ose një “më dil nga llogaria kudo” zbatohet në thirrjen e radhës të agjentit, jo në skadimin e kredencialit.",
       "token": "Tokeni është i errët, me prefiksin <code>nag1_</code>, dhe ruhet vetëm si hash SHA-256. Lidhja që rinovohet zgjat derisa të shfuqizohet ose derisa të mos përdoret për 90 ditë; ajo që nuk rinovohet zgjat deri në përfundimin e hyrjes së miratuesit. Refuzohet me një <code>403</code> specifike në çdo rrugë përveç endpoint-it MCP — paraqitja e tij gjetkë nuk është një sukses i pjesshëm që duhet riprovuar, dhe pikërisht kjo e mban “i kam dhënë një agjenti tabelat e mia” larg kuptimit “i kam dhënë llogarinë time”."
     },
@@ -384,26 +384,31 @@
       "reachesHeader": "Arrin",
       "rows": {
         "boardsRead": "Projektet, tabelat dhe biletat, me komentet, skedarët, etiketat, llojet dhe listat e kontrollit të tyre",
-        "boardsWrite": "Krijimi, redaktimi dhe zhvendosja e biletave, dhe çdo gjë mbi to. Mund edhe të fshini përgjithmonë një tiketë në Nessie.",
-        "documentsRead": "Hapësirat e njohurive, dokumentet dhe spreadsheet-et. Kërkoni tabelat e një projekti ose një interval qelizash në një fletëllogaritëse.",
-        "documentsWrite": "Hartimi dhe redaktimi i tyre, dhe kërkimi për të publikuar një të tillë",
-        "clientsRead": "Kutia hyrëse e klientëve, kontaktet, listat e kontakteve, buletinet dhe formularët e kontaktit",
-        "clientsWrite": "Shënimet, marrja, caktimi dhe mbyllja e bisedave, listat e kontakteve dhe përgatitja e buletineve",
-        "clientsSend": "Çdo gjë që merr një klient: një përgjigje, një email i parë ose një tekst. Kurrë nuk shënohet përveç nëse e shënon vetë personi",
+        "boardsWrite": "Krijo, përpuno dhe zhvendos bileta. Fshi përgjithmonë biletat në Nessie dhe hiq elemente ose të gjitha listat e kontrollit.",
+        "documentsRead": "Lexoni hapësirat e njohuriesë, dokumentet, fletët e llogaritjeve dhe tabelat me të cilat keni qasje.",
+        "documentsWrite": "Krijoni hapësira dokumentesh për ekipin dhe përpiloni dokumente e flete llogaritjeje. Ndryshoni tabelat dhe fshini rreshta, kolona ose tabela. Menaxhoni politikën e ndarjes dhe tërhiqni lidhjet publike atje ku lejohet.",
+        "clientsRead": "Lexo bisedat, kontaktet, buletinet informative, raportet e dërgimit dhe cilësimet e kanaleve me qasje.",
+        "clientsWrite": "Menaxho bisedat, kontaktet, përgjigjet e ruajtura, kanalet, agjentët e kanaleve dhe nënshkrimet e email-eve. Përgatir imports dhe buletine informative, fshi draftet dhe anuloni dërgimet e planifikuara.",
+        "clientsSend": "Dërgo mesazhe dhe outreach të rishikuar. Dërgo, planifiko, testo ose vazhdo buletinet informative, ose krijo një draft për dërgim të ri. Përcaktoni audiencën para se të dërgoni ose planifikoni.",
         "websiteTools": "Mjetet e faqes së regjistruar të ekipit tuaj, të operuara në një shfletues të hostuar që mund ta kontrolloni. Kurrë nuk shënohet përveç nëse e shënon vetë personi",
         "agentsRead": "Agjentët që mund të shihni, si është konfiguruar secili dhe cilëve nën-agjentë u jep punë secili",
-        "agentsWrite": "Krijimi i agjentëve dhe ndryshimi i atyre që keni leje t’i redaktoni: cilësimet, udhëzimet, aftësitë, nënagjentët, kujtesat, dhomat e ekipit, trigerët, mjetet, shfletuesi në cloud dhe kompjuterët. Nuk shënohet kurrë, përveç nëse e shënon vetë personi",
+        "agentsWrite": "Krijoni dhe menaxhoni agjentë, përfshirë aftësitë, nën-agjentët, kanalet, nxitësit dhe mjetet. Ndryshimet thelbësore të skedarëve përdorin fushën e shkrimit të dokumenteve dhe kërkojnë të drejtën për të përpiluar atë agjent. Publikimi kërkon miratim.",
         "calendarRead": "Kalendari i ekipit tuaj sa shihet nga secili person, kur njerëzit janë të lirë bashkë, dhe orari juaj i punës dhe mungesat",
-        "calendarWrite": "Orari juaj i punës, mungesat dhe ajo që ekipi sheh nga kalendari juaj, dhe planifikimi i një takimi në kalendarin tuaj, i cili u dërgon ftesë të ftuarve. Kurrë nuk shënohet përveç nëse e shënon vetë personi"
+        "calendarWrite": "Ndrysho disponueshmërinë dhe dukshmërinë, planifiko takime që ftojnë mysafirë, si dhe krijo, përpuno ose fshi kalendari dhe ngjarje të ruajtura në Nessie.",
+        "codingSessionsRead": "Lexo bisedat e kodimit dhe skedarët e lejuar në kompjuterat e lidhur, në përputhje me qasjen në secilën bisedë.",
+        "codingSessionsExecute": "Fillo dhe kontrollo punën e kodimit, kërko imports të ruajtura dhe revoko lejimet e importit aty ku lejohet. Puna e kodimit mund të ndryshojë skedarë ose të ekzekutojë komanda. Leximi i historikut kërkon leje të veçantë.",
+        "financeRead": "Lexoni regjistrat, raportet dhe parashikimet e konvertimit valutor të Financave të ekipit të zgjedhur brenda lejeve tuaja. Detajet e klientëve kërkojnë edhe Leximi i Klientëve.",
+        "financeWrite": "Përgatisni regjistrat e Financave dhe ruani cilësimet e raportimit, eksportet dhe draftet e faturave. Shqyrtimi i CSV-ve bankare dhe leximi i eksporteve të ruajtura të raporteve kërkon të dyja fushat e Financave. Një person ende importon extract-et dhe miraton veprimet financiare.",
+        "mailRead": "Kërko dhe lexo email-e live në kutitë tuaj postare që miratoni veçmas."
       },
       "missingScope": "Një thirrje pa fushëveprimin që i duhet kthehet si rezultat mjeti që emëron fushëveprimin që duhet kërkuar, jo si gabim transporti, kështu që modeli mund të raportojë diçka të dobishme në vend që të riprovojë drejt një muri.",
       "trackers": "Nuk ka një familje të veçantë mjetesh për gjurmuesit e jashtëm. Një tabelë është tabelë qoftë se detyrat e saj lindin në Nessie ose pasqyrohen nga Linear, Jira, GitHub ose Trello, kështu që një grup mjetesh mbulon të dyja, dhe çdo detyrë thotë cilës i takon. Ajo që ndryshon është shkrimi: një tabelë e pasqyruar nga një burim vetëm për lexim refuzon një shkrim me fjalë, duke i thënë agjentit se sistemi tjetër e zotëron biletën dhe se riprovimi nuk ndihmon."
     },
     "publishing": {
       "heading": "Publikimi i një dokumenti është miratim, kurrë fushëveprim",
-      "rule": "Agjentët hartojnë; një person publikon. Ky rregull zbatohet për agjentët e vetë Nessie duke refuzuar tërësisht një aktor agjent — por një kredencial i çiftuar zgjidhet si <em>person</em>, kështu që ai refuzim nuk mund ta kapë. Pengesa duhet të jetë diku tjetër.",
-      "approval": "Kështu që <code>nessie_doc_publish</code> nuk publikon. Hap një miratim <code>knowledge.page.publish</code> — të njëjtin që hap një agjent i Nessie — dhe kthen <code>{ status: \"awaiting_approval\", approvalId }</code>. Sondazhi kthen të njëjtën kërkesë në vend që të hapë një të dytë. Vendimi merret ashtu si çdo vendim tjetër publikimi në Nessie: nga një person, për atë dokument, në momentin kur ekziston.",
-      "noScope": "<strong>Qëllimisht nuk ka fushëveprim publikimi.</strong> Pati një — një shenjë në çiftim që thoshte se ky agjent mund të publikojë — dhe u hoq. Ajo vendoste, një herë dhe për nëntëdhjetë ditë, një pyetje që produkti e bën për çdo dokument kudo tjetër, dhe e vendoste përpara se dokumenti të ekzistonte, kështu që personi që e shënonte nuk mund të dinte çfarë po pranonte të publikohej. <code>nessie_doc_publish</code> kërkon <code>documents_write</code>, sepse kërkimi për miratim nuk është falas — lexon faqen dhe i vë një vendim para dikujt — por ai fushëveprim nuk jep asgjë për publikimin.",
+      "rule": "Një person miraton dokumentin dhe versionin përpara se ai të publikohet.",
+      "approval": "<code>nessie_doc_publish</code> hap një miratim dhe kthen <code>{ status: \"awaiting_approval\", approvalId }</code>. Kërkesa e përsëritur për të njëjtin draft kthen miratimin ekzistues.",
+      "noScope": "<code>nessie_doc_publish</code> kërkon <code>documents_write</code> për të kërkuar miratim.",
       "identities": "Dy identitete regjistrohen në kërkesë, dhe dallimi është mbajtës. <strong>Kërkuesi është kredenciali</strong>, kurrë njeriu në emër të të cilit vepron. <strong>Miratuesi i kërkuar është ai njeri</strong>, dhe vetëm ai mund të përgjigjet. Nëse kërkesa do ta emëronte personin si kërkues, rregulli që ndalon kujtdo të miratojë kërkesën e vet do ta përjashtonte atë që ka të drejtë të vendosë."
     },
     "revoking": {
@@ -412,13 +417,12 @@
       "audit": "Shkrimet e bëra përmes një kredenciali i atribuohen njeriut që e huazon dhe mbajnë id-në e kredencialit në metadatat e auditimit, kështu që regjistri mund ta dallojë redaktimin e vetë personit nga ai që e bëri agjenti i tij për të."
     },
     "gaps": {
-      "heading": "Çfarë nuk është ende i disponueshëm",
-      "intro": "Të jemi të qartë, sepse hendeku mes aftësive të një protokolli dhe atyre të një serveri të caktuar është vendi ku dokumentacioni zakonisht gabon:",
+      "heading": "Lejet dhe miratimet",
+      "intro": "Disa veprime kanë kërkesa të veçanta.",
       "items": [
-        "Përdorni vetë Nessie për të menaxhuar kanalet dhe cilësimet e tyre.",
-        "Një program përgatit një buletin dhe një person e dërgon: asgjë nuk dërgon, programon ose fshin një fushatë, dhe vetë emaili shkruhet te dizajnuesi.",
-        "Lidhja dhe bashkimi i kontakteve, ndryshimet e skemës së CRM-së, importet dhe konfigurimi i kanaleve mbeten te një person në shfletues.",
-        "Ndërruesi i lidhjes është një cilësim në nivel organizate. Mbivendosjet në nivel ekipi dhe personal nuk janë diçka që një ekip ose një person mund ta vendosë sot."
+        "Nxitësit privatë janë të dukshëm vetëm për pronarin e tyre dhe zakonisht ekzekutohen si ai person. Nxitësit në nivel ekipi zakonisht ekzekutohen si agjenti. Sentry webhooks dhe nxitësit e rrjedhave punore kanë autoritetin e tyre. Ndryshimet e nxitësve MCP kërkojnë gjithashtu qasje të pronarit ose administratorit të organizatës.",
+        "Raportet e buletinit elektronik janë vetëm për lexim. Rëdërgimi krijon një draft. Zgjidhni audiencën e re përpara dërgimit.",
+        "Miratoi publikimin e dokumenteve në Nessie. Veprimet Finance si regjistrimi i parave, miratimi i raporteve dhe lëshimi ose dërgimi i faturave ende kërkojnë një person."
       ]
     }
   }
