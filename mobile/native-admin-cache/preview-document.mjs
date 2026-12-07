@@ -15,7 +15,15 @@ export async function start({size, sha256}) {
         window.__nessiePreviewBlock = (id, start, data) => {
           if (id !== documentId || start !== offset) return
           clearTimeout(timer)
-          if (data) resolve(Uint8Array.from(atob(data), c => c.charCodeAt(0)))
+          if (data) {
+            if (typeof Uint8Array.fromBase64 === 'function') resolve(Uint8Array.fromBase64(data))
+            else {
+              const binary = atob(data)
+              const bytes = new Uint8Array(binary.length)
+              for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+              resolve(bytes)
+            }
+          }
           else reject(new Error('Device preview unavailable'))
         }
         window.ReactNativeWebView.postMessage(JSON.stringify({type:'nessie:preview-block', documentId, offset}))

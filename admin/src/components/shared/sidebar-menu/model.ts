@@ -2,6 +2,7 @@ import type { HTMLAttributes, MouseEvent, ReactNode } from 'react'
 
 import type { MenuAccessory } from '../../../lib/interface/catalogue.generated'
 import type { IconName } from '../../primitives/icons'
+import type { MenuControlItem } from '../interface/menu-entry'
 
 /**
  * What a surface hands the sidebar menu: what its menu holds, never how a row
@@ -17,10 +18,21 @@ export type SidebarMenuAction = {
   disabled?: boolean
   icon: IconName
   id: string
+  items?: SidebarMenuAction[]
   label: string
   onPress: () => void
   tone?: 'default' | 'danger'
 }
+
+export const sidebarActionToControlItem = (action: SidebarMenuAction): MenuControlItem => ({
+  id: action.id,
+  label: action.label,
+  icon: action.icon,
+  danger: action.tone === 'danger' ? true : undefined,
+  disabled: action.disabled,
+  onPress: action.onPress,
+  items: action.items?.map(sidebarActionToControlItem),
+})
 
 export type SidebarMenuCount = {
   /** What assistive technology reads: "3 open". */
@@ -170,7 +182,7 @@ export type SidebarMenuRow = {
    */
   menu?:
     | { items: SidebarMenuAction[]; label: string }
-    | { label: string; onOpen: (button: HTMLElement) => void }
+    | { label: string; nativeItems?: SidebarMenuAction[]; onOpen: (button: HTMLElement) => void }
   /** Exactly one of `to` and `onSelect`. `to` draws a link, `onSelect` a button. */
   onSelect?: (event: MouseEvent<HTMLElement>) => void
   /** The path to warm on pointer down, touch start and focus. */

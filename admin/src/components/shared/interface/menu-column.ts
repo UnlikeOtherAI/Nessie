@@ -1,6 +1,6 @@
-import type { MenuColumn, MenuEntry } from '../../../lib/interface/catalogue.generated'
+import type { MenuAction, MenuColumn, MenuCommand, MenuEntry } from '../../../lib/interface/catalogue.generated'
 import { menuArtwork, menuPresence } from './menu-artwork'
-import { menuEntryFor, menuReorders } from './menu-entry'
+import { menuEntryFor, menuReorders, type MenuControlItem } from './menu-entry'
 
 const ids = new WeakMap<HTMLElement, string>()
 function elementId(element: HTMLElement) {
@@ -32,24 +32,64 @@ const visibleInColumn = (element: HTMLElement, navigation: HTMLElement) => {
 /** Read the bindings supplied by the current render, including mounted asynchronous branches.
  * Geometry and control anchors are web-adapter details and stay outside the model. */
 export function readMenuColumn(root: HTMLElement, navigation: HTMLElement, id: string, label: string) {
-  const commands = new Map<string, HTMLElement>()
+  const commands = new Map<string, () => void>()
   const moves = new Map<string, { list: HTMLElement; rowId: string }>()
   const entryIdsByList = new Map<HTMLElement, Map<string, string>>()
   const entries: MenuEntry[] = []
+  const serializeActions = (prefix: string, source: MenuControlItem[]): MenuAction[] =>
+    source.map((item, index) => {
+      const actionKey = `${prefix}/${index}:${item.id}`
+      const disabled = item.disabled === true
+      const nested = item.items?.length ? serializeActions(actionKey, item.items) : undefined
+      if (!disabled && !nested) commands.set(actionKey, item.onPress)
+      return {
+        id: actionKey,
+        label: item.label,
+        ...(item.icon ? { icon: item.icon } : undefined),
+        ...(item.danger ? { danger: true } : undefined),
+        disabled,
+        ...(nested ? { items: nested } : undefined),
+      }
+    })
   for (const element of columnEntries(root)) {
     if (!visibleInColumn(element, navigation)) continue
     const binding = menuEntryFor(element)
     // A private entry or an inline editor keeps the column in WebKit.
     if (!binding || !isPublicMenuEntry(element)) return null
-    const controls = binding.controls.map(control => {
+    const rowKey = elementId(element)
+    const controls: MenuCommand[] = binding.controls.map((control, index) => {
       const button = control.selector ? element.querySelector<HTMLElement>(control.selector) : element
-      const disabled = control.disabled === true || !button || Boolean(button.closest(':disabled,[aria-disabled="true"]'))
+      const domDisabled = !button || Boolean(button.closest(':disabled,[aria-disabled="true"]'))
         || !visibleInColumn(button, navigation)
-      const key = button ? elementId(button) : elementId(element) + '/' + control.role
-      if (button && !disabled) commands.set(key, button)
-      return { id: key, label: control.label, role: control.role, disabled }
+      const hasNativeItems = Boolean(control.items?.length)
+      const disabled = control.disabled === true || (!hasNativeItems && !control.onPress && domDisabled)
+      const key = button && !hasNativeItems && !control.onPress
+        ? elementId(button)
+        : `${rowKey}/${control.role}:${index}`
+      const items = hasNativeItems ? serializeActions(key, control.items!) : undefined
+      if (!disabled && !items) {
+        if (control.onPress) {
+          commands.set(key, control.onPress)
+        } else if (button) {
+          commands.set(key, () => {
+            if (navigation.contains(button)) {
+              button.scrollIntoView({ block: 'nearest' })
+              button.click()
+            }
+          })
+        }
+      }
+      return {
+        id: key,
+        label: control.label,
+        role: control.role,
+        ...(control.icon ? { icon: control.icon } : undefined),
+        ...(control.danger ? { danger: true } : undefined),
+        disabled,
+        ...(items ? { items } : undefined),
+      }
     })
-    const key = elementId(element)
+    const key = rowKey
     const list = element.closest<HTMLElement>('.sidebar-menu-list')
     const row = element.closest<HTMLElement>('[data-sidebar-reorder-id]')
     const movable = binding.content.kind === 'row' && row?.dataset.sidebarReorderDisabled !== 'true'
@@ -66,9 +106,10 @@ export function readMenuColumn(root: HTMLElement, navigation: HTMLElement, id: s
     }
     const artwork = binding.content.kind === 'row' && !binding.content.icon ? menuArtwork(element) : {}
     const presence = binding.content.kind === 'row' ? menuPresence(element) : undefined
+    const context = binding.context?.length ? serializeActions(`${key}#context`, binding.context) : undefined
     entries.push({
       ...binding.content, ...artwork, ...(presence ? { presence } : null), id: key, commands: controls,
-      reorderGroup: movable ? elementId(list) : undefined,
+      ...(context ? { context } : null), reorderGroup: movable ? elementId(list) : undefined,
     })
   }
   const model: MenuColumn = { id, label, entries: entries.map(entry => {

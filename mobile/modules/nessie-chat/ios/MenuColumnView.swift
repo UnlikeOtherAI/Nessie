@@ -55,16 +55,82 @@ struct MenuContextItem: Identifiable {
 /// A row's long-press menu, present only on a row that offers something.
 private struct MenuRowContext: ViewModifier {
   let items: [MenuContextItem]
+  let actions: [MenuAction]
   let run: (String) -> Void
   func body(content: Content) -> some View {
-    if items.isEmpty {
+    if items.isEmpty && actions.isEmpty {
       content
     } else {
       content.contextMenu {
         ForEach(items) { item in
           Button { run(item.id) } label: { Label(item.label, systemImage: item.symbol) }
         }
+        MenuActionButtons(items: actions, press: run)
       }
+    }
+  }
+}
+
+private let menuSymbols = [
+  "channel": "number", "lock": "lock", "computer": "desktopcomputer", "code": "chevron.left.forwardslash.chevron.right",
+  "plus": "plus", "document": "doc", "archive": "archivebox", "calendar": "calendar", "clock": "clock",
+  "mail": "envelope", "list": "list.bullet", "bank": "building.columns", "chart": "chart.bar",
+  "threads": "bubble.left.and.bubble.right", "check": "checkmark", "settings2": "slider.horizontal.3",
+  "folder": "folder", "folderOpen": "folder", "folderPlus": "folder.badge.plus", "users": "person.2",
+  "settings": "gearshape", "star": "star", "hash": "number", "messageSquare": "bubble.left",
+  "search": "magnifyingglass", "fileText": "doc.text", "activity": "waveform.path.ecg", "bell": "bell",
+  "inbox": "tray", "circleAlert": "exclamationmark.circle", "home": "house", "layers": "square.3.layers.3d",
+  "credits": "creditcard", "pieChart": "chart.pie", "refresh": "arrow.clockwise", "trash": "trash",
+  "team": "person.2", "contacts": "person.crop.rectangle", "dashboard": "square.grid.2x2",
+  "rows": "line.3.horizontal", "fileImage": "photo", "spreadsheet": "tablecells", "fileSpreadsheet": "tablecells",
+  "fileArchive": "doc.zipper", "fileAudio": "waveform", "fileCode": "chevron.left.forwardslash.chevron.right",
+  "fileImport": "square.and.arrow.down", "fileVideo": "video", "file": "doc", "organisation": "building.2",
+  "calendarClock": "calendar.badge.clock", "barChart": "chart.bar", "person": "person", "notifications": "bell",
+  "appearance": "paintbrush", "smile": "face.smiling", "connections": "link", "security": "lock.shield",
+  "shieldCheck": "checkmark.shield", "shieldAlert": "exclamationmark.shield", "book": "book", "bot": "bolt",
+  "checklist": "checklist", "database": "cylinder", "phone": "phone", "message": "bubble.left",
+  "sliders": "slider.horizontal.3", "automations": "arrow.triangle.branch", "apps": "square.grid.2x2",
+  "aiModels": "cpu", "google": "globe", "apple": "apple.logo", "microsoft": "square.grid.2x2",
+  "ellipsis": "ellipsis.circle", "more": "ellipsis.circle", "cloudUpload": "icloud.and.arrow.up",
+  "upload": "square.and.arrow.up", "download": "arrow.down.circle", "pencil": "pencil", "pencilLine": "pencil",
+  "penTool": "paintbrush.pointed", "copy": "doc.on.doc", "link": "link", "share": "square.and.arrow.up",
+  "circleInfo": "info.circle", "circleHelp": "questionmark.circle", "arrowLeftRight": "arrow.left.arrow.right",
+  "arrowRightLeft": "arrow.left.arrow.right", "arrowUpRight": "arrow.up.right", "userMinus": "person.badge.minus",
+  "unassigned": "person.crop.circle.badge.xmark", "history": "clock.arrow.circlepath", "eye": "eye",
+  "shapes": "square.on.circle", "sparkles": "sparkles", "accessRules": "doc.text", "agentStore": "bag",
+  "announcements": "megaphone", "mailboxes": "tray.full", "savedReplies": "text.bubble", "mobilePush": "iphone",
+  "pricing": "tag", "telemetry": "chart.xyaxis.line", "tools": "wrench.and.screwdriver", "zap": "bolt",
+  "rocket": "paperplane", "note": "note.text", "paperclip": "paperclip", "bookmark": "bookmark",
+  "filter": "line.3.horizontal.decrease.circle", "gauge": "gauge.medium",
+]
+
+private struct MenuActionButtons: View {
+  let items: [MenuAction]
+  let press: (String) -> Void
+  var body: some View {
+    ForEach(items, id: \.id) { item in
+      if let nested = item.items, !nested.isEmpty {
+        Menu {
+          MenuActionButtons(items: nested, press: press)
+        } label: {
+          actionLabel(item)
+        }.disabled(item.disabled)
+      } else {
+        Button(role: item.danger == true ? .destructive : nil) {
+          press(item.id)
+        } label: {
+          actionLabel(item)
+        }.disabled(item.disabled)
+      }
+    }
+  }
+
+  @ViewBuilder
+  private func actionLabel(_ item: MenuAction) -> some View {
+    if let icon = item.icon, let symbol = menuSymbols[icon] {
+      Label(item.label, systemImage: symbol)
+    } else {
+      Text(item.label)
     }
   }
 }
@@ -172,25 +238,6 @@ private struct MenuEntryContents: View {
   let entry: MenuEntry
   /// The chevron drawn right after the title, when the row itself is the disclosure.
   var inlineChevron: Bool? = nil
-  private static let symbols = [
-    "channel": "number", "lock": "lock", "computer": "desktopcomputer", "code": "chevron.left.forwardslash.chevron.right",
-    "plus": "plus", "document": "doc", "archive": "archivebox", "calendar": "calendar", "clock": "clock",
-    "mail": "envelope", "list": "list.bullet", "bank": "building.columns", "chart": "chart.bar",
-    "threads": "bubble.left.and.bubble.right", "check": "checkmark", "settings2": "slider.horizontal.3",
-    "folder": "folder", "users": "person.2", "settings": "gearshape", "star": "star",
-    "hash": "number", "messageSquare": "bubble.left", "search": "magnifyingglass",
-    "fileText": "doc.text", "activity": "waveform.path.ecg", "bell": "bell", "inbox": "tray",
-    "circleAlert": "exclamationmark.circle", "home": "house", "layers": "square.3.layers.3d",
-    "credits": "creditcard", "pieChart": "chart.pie", "refresh": "arrow.clockwise", "trash": "trash",
-    "team": "person.2", "contacts": "person.crop.rectangle", "dashboard": "square.grid.2x2",
-    "rows": "line.3.horizontal", "fileImage": "photo", "spreadsheet": "tablecells",
-    "fileSpreadsheet": "tablecells", "organisation": "building.2", "calendarClock": "calendar.badge.clock",
-    "barChart": "chart.bar", "person": "person", "notifications": "bell", "appearance": "paintbrush",
-    "smile": "face.smiling", "connections": "link", "security": "lock.shield", "shieldCheck": "checkmark.shield",
-    "book": "book", "bot": "bolt", "checklist": "checklist", "database": "cylinder", "phone": "phone",
-    "message": "bubble.left", "sliders": "slider.horizontal.3", "automations": "arrow.triangle.branch",
-    "apps": "square.grid.2x2", "aiModels": "cpu",
-  ]
   /// Whether the person is around, or the computer an agent runs on answers.
   @ViewBuilder private var presenceDot: some View {
     if let state = entry.presence { MenuPresenceDot(state: state).offset(x: 3, y: 3) }
@@ -210,7 +257,10 @@ private struct MenuEntryContents: View {
           if let glyph = entry.glyph {
             ChatAvatar(name: entry.title, photo: entry.avatar ?? "", glyph: glyph, size: 26, background: .clear, foreground: palette.ink)
               .overlay(alignment: .bottomTrailing) { presenceDot }
-          } else if let icon = entry.icon, let symbol = Self.symbols[icon] {
+          } else if let avatar = entry.avatar, !avatar.isEmpty {
+            ChatAvatar(name: entry.title, photo: avatar, glyph: "", size: 26, background: .clear, foreground: palette.ink)
+              .overlay(alignment: .bottomTrailing) { presenceDot }
+          } else if let icon = entry.icon, let symbol = menuSymbols[icon] {
             Image(systemName: symbol).frame(width: 24).accessibilityHidden(true)
               .overlay(alignment: .bottomTrailing) { presenceDot }
           }
@@ -244,7 +294,7 @@ private struct MenuEntryContents: View {
         case .trailing:
           ForEach(Array((entry.accessories ?? []).enumerated()), id: \.offset) { _, accessory in
             HStack(spacing: 4) {
-              if let icon = accessory.icon, let symbol = Self.symbols[icon] {
+              if let icon = accessory.icon, let symbol = menuSymbols[icon] {
                 Image(systemName: symbol)
               }
               if let text = accessory.text { Text(text).lineLimit(2) }
@@ -302,8 +352,11 @@ private struct MenuColumnEntry: View {
     return (details + (entry.accessories ?? []).map(\.label)).joined(separator: ", ")
   }
   private var heading: Bool { entry.kind == "heading" || entry.kind == "header" }
-  private func mark(_ role: String) -> String {
-    switch role {
+  private func mark(_ command: MenuCommand) -> String {
+    if let icon = command.icon, !(command.role == "menu" && icon == "ellipsis"), let symbol = menuSymbols[icon] {
+      return symbol
+    }
+    switch command.role {
     case "disclosure": return "chevron.right"
     case "star": return entry.starred == true ? "star.fill" : "star"
     case "menu": return "ellipsis.circle"
@@ -335,17 +388,27 @@ private struct MenuColumnEntry: View {
           .accessibilityAddTraits(heading ? .isHeader : [])
       }
       ForEach(entry.commands.filter { $0.id != primary?.id }, id: \.id) { command in
-        Button {
-          press(command.id)
-        } label: {
-          if entry.kind == "note" || entry.kind == "error" {
-            Text(command.label)
-          } else if command.role == "disclosure" {
-            DisclosureChevron(expanded: entry.expanded == true).frame(minWidth: 44, minHeight: rowHeight)
-          } else {
-            Image(systemName: mark(command.role)).frame(minWidth: 44, minHeight: rowHeight)
+        if command.role == "menu", let items = command.items, !items.isEmpty {
+          Menu {
+            MenuActionButtons(items: items, press: press)
+          } label: {
+            Image(systemName: mark(command)).frame(minWidth: 44, minHeight: rowHeight)
           }
-        }.disabled(command.disabled).accessibilityLabel(command.label)
+          .disabled(command.disabled)
+          .accessibilityLabel(command.label)
+        } else {
+          Button(role: command.danger == true ? .destructive : nil) {
+            press(command.id)
+          } label: {
+            if entry.kind == "note" || entry.kind == "error" {
+              Text(command.label)
+            } else if command.role == "disclosure" {
+              DisclosureChevron(expanded: entry.expanded == true).frame(minWidth: 44, minHeight: rowHeight)
+            } else {
+              Image(systemName: mark(command)).frame(minWidth: 44, minHeight: rowHeight)
+            }
+          }.disabled(command.disabled).accessibilityLabel(command.label)
+        }
       }
       if let reorder = entry.reorder, !reorder.actions.isEmpty {
         Menu {
@@ -403,7 +466,9 @@ struct MenuColumnView: View {
               row
             }
           }
-          .modifier(MenuRowContext(items: context[entry.id] ?? []) { command(snapshot.revision, $0, "") })
+          .modifier(MenuRowContext(items: context[entry.id] ?? [], actions: entry.context ?? []) {
+            command(snapshot.revision, $0, "")
+          })
           .listRowInsets(EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12))
             .listRowBackground(ZStack { palette.list; fill }).listRowSeparator(.hidden)
         }

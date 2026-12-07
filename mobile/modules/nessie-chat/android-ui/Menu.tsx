@@ -1,11 +1,13 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
-import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject } from 'react'
 import {
   AccessibilityInfo, ActivityIndicator, Animated, FlatList, Image, Modal, PanResponder, Pressable,
   ScrollView, StyleSheet, Switch, Text, View, processColor, useColorScheme, useWindowDimensions, type LayoutChangeEvent,
 } from 'react-native'
 import Svg, { Polyline } from 'react-native-svg'
-import { MenuRowContent, type ChannelControl, type ChannelPanel, type MenuColumn, type MenuCommand, type MenuEntry } from '../catalogue.generated'
+import {
+  MenuRowContent, type ChannelControl, type ChannelPanel, type MenuAction, type MenuColumn, type MenuCommand, type MenuEntry,
+} from '../catalogue.generated'
 
 type Action = (id: string, value?: string, revision?: number) => void
 type Palette = Record<string, string>
@@ -31,7 +33,20 @@ const symbols: Readonly<Record<string, Glyph>> = {
   appearance: 'palette', smile: 'sentiment-satisfied-alt', connections: 'link',
   security: 'security', shieldCheck: 'verified-user', book: 'menu-book', bot: 'bolt',
   checklist: 'checklist', database: 'storage', phone: 'phone', message: 'chat-bubble-outline',
-  sliders: 'tune',
+  sliders: 'tune', folderOpen: 'folder-open', folderPlus: 'create-new-folder', google: 'public',
+  apple: 'phone-iphone', microsoft: 'apps', ellipsis: 'more-horiz', more: 'more-horiz',
+  cloudUpload: 'cloud-upload', upload: 'file-upload', fileArchive: 'folder-zip', fileAudio: 'audiotrack',
+  fileCode: 'code', fileImport: 'file-download', fileVideo: 'video-file', file: 'insert-drive-file',
+  pencil: 'edit', pencilLine: 'edit', penTool: 'brush', copy: 'content-copy', link: 'link',
+  share: 'share', circleInfo: 'info-outline', circleHelp: 'help-outline', arrowLeftRight: 'swap-horiz',
+  arrowRightLeft: 'swap-horiz', arrowUpRight: 'open-in-new', userMinus: 'person-remove',
+  unassigned: 'person-off', history: 'history', eye: 'visibility', shapes: 'category',
+  sparkles: 'auto-awesome', shieldAlert: 'gpp-maybe', accessRules: 'description',
+  agentStore: 'storefront', announcements: 'campaign', mailboxes: 'all-inbox', savedReplies: 'quickreply',
+  mobilePush: 'smartphone', pricing: 'sell', telemetry: 'show-chart', tools: 'build', zap: 'bolt',
+  rocket: 'rocket-launch', note: 'edit-note', paperclip: 'attach-file', bookmark: 'bookmark-border',
+  filter: 'filter-list', gauge: 'speed', automations: 'account-tree', apps: 'apps', aiModels: 'memory',
+  download: 'file-download',
 }
 const symbolFor = (name: string | undefined): Glyph | undefined =>
   name && Object.hasOwn(symbols, name) ? symbols[name] : undefined
@@ -55,6 +70,11 @@ function decode<Model>(snapshot: string, validModel: (model: unknown) => boolean
   }
 }
 
+const isMenuAction = (value: unknown): boolean =>
+  hasStrings(value, ['id', 'label']) && typeof value.disabled === 'boolean'
+  && optionalFields(value, 'string', ['icon']) && optionalFields(value, 'boolean', ['danger'])
+  && (value.items == null || (Array.isArray(value.items) && value.items.every(isMenuAction)))
+
 const isMenu = (model: unknown): boolean =>
   hasStrings(model, ['id', 'label']) && Array.isArray(model.entries) && model.entries.every(entry =>
     hasStrings(entry, ['id', 'kind', 'title']) && Number.isInteger(entry.depth)
@@ -62,7 +82,10 @@ const isMenu = (model: unknown): boolean =>
       'badge', 'badgeLabel', 'icon', 'avatar', 'glyph', 'reorderGroup'])
     && optionalFields(entry, 'boolean', ['expanded', 'selected', 'ancestor', 'emphasized', 'starred'])
     && Array.isArray(entry.commands) && entry.commands.every(command => hasStrings(command, ['id', 'role', 'label'])
-      && typeof command.disabled === 'boolean')
+      && typeof command.disabled === 'boolean'
+      && optionalFields(command, 'string', ['icon']) && optionalFields(command, 'boolean', ['danger'])
+      && (command.items == null || (Array.isArray(command.items) && command.items.every(isMenuAction))))
+    && (entry.context == null || (Array.isArray(entry.context) && entry.context.every(isMenuAction)))
     && (entry.accessories == null || (Array.isArray(entry.accessories)
       && entry.accessories.every(accessory => hasStrings(accessory, ['label'])
         && optionalFields(accessory, 'string', ['text', 'icon']) && optionalFields(accessory, 'boolean', ['warning', 'progress']))))
@@ -184,7 +207,20 @@ const hiddenFromAccessibility = { importantForAccessibility: 'no-hide-descendant
 const GlyphMark = ({ name, ink, size = 20 }: { name: Glyph; ink: string; size?: number }) =>
   <MaterialIcons accessible={false} name={name} size={size} color={ink} />
 
-type Choice = { id: string; label: string; selected?: boolean; disabled?: boolean }
+type Choice = {
+  id: string; label: string; selected?: boolean; disabled?: boolean; danger?: boolean; icon?: Glyph
+  items?: readonly Choice[]
+}
+
+const mapMenuActionsToChoices = (items: readonly MenuAction[]): Choice[] =>
+  items.map(item => ({
+    id: item.id,
+    label: item.label,
+    danger: item.danger,
+    disabled: item.disabled,
+    icon: symbolFor(item.icon),
+    items: item.items?.length ? mapMenuActionsToChoices(item.items) : undefined,
+  }))
 
 function focus(view: View | null) {
   if (!view) return
@@ -199,12 +235,16 @@ function Choices({ anchor, choices, close, label, select, tint }: {
 }) {
   const { height, width } = useWindowDimensions()
   const initial = useRef<View>(null)
-  const first = choices.find(choice => choice.selected && !choice.disabled) ?? choices.find(choice => !choice.disabled)
+  const [stack, setStack] = useState<Array<{ label: string; choices: readonly Choice[] }>>([])
+  const active = stack.length ? stack[stack.length - 1] : { label, choices }
+  const first = active.choices.find(choice => choice.selected && !choice.disabled)
+    ?? active.choices.find(choice => !choice.disabled)
   const menuWidth = Math.min(320, Math.max(0, width - 24))
   const left = Math.max(12, Math.min(anchor.x + anchor.width - menuWidth, width - menuWidth - 12))
   const below = height - anchor.y - anchor.height - 18
   const above = anchor.y - 18
-  const openBelow = below >= Math.min(choices.length * 48 + 8, 240) || below >= above
+  const count = active.choices.length + (stack.length ? 1 : 0)
+  const openBelow = below >= Math.min(count * 48 + 8, 240) || below >= above
   const centered = Math.max(below, above) < 48
   const maxHeight = centered ? Math.max(0, height - 24) : openBelow ? below : above
   const placement = centered ? { top: 12 } : openBelow ? { top: anchor.y + anchor.height + 6 }
@@ -213,21 +253,34 @@ function Choices({ anchor, choices, close, label, select, tint }: {
     <Modal transparent visible animationType="none" onRequestClose={close} onShow={() => focus(initial.current)}>
       <View style={styles.modal}>
         <Pressable style={StyleSheet.absoluteFill} onPress={close} accessible={false} importantForAccessibility="no" />
-        <View accessibilityRole="menu" accessibilityLabel={label} accessibilityViewIsModal
+        <View accessibilityRole="menu" accessibilityLabel={active.label} accessibilityViewIsModal
           style={[styles.popup, placement, {
             backgroundColor: tint.overlaySurface, borderColor: tint.divider, left, maxHeight, width: menuWidth,
           }]}>
           <ScrollView keyboardShouldPersistTaps="handled">
-            {choices.map(choice => (
+            {stack.length > 0 && (
+              <Pressable accessibilityRole="button" accessibilityLabel={stack.length > 1 ? stack[stack.length - 2].label : label}
+                focusable onPress={() => setStack(prev => prev.slice(0, -1))}
+                android_ripple={{ color: tint.controlPressed }} style={styles.option}>
+                <GlyphMark name="chevron-left" ink={tint.quiet} size={18} />
+                <Text style={[styles.wrap, styles.bold, { color: tint.ink }]}>{active.label}</Text>
+              </Pressable>
+            )}
+            {active.choices.map(choice => (
               <Pressable key={choice.id} ref={choice === first ? initial : undefined}
                 accessibilityRole="menuitem" accessibilityState={{ selected: choice.selected, disabled: choice.disabled }}
                 accessibilityLabel={choice.label} focusable disabled={choice.disabled}
-                onPress={() => select(choice.id)}
+                onPress={() => {
+                  if (choice.items?.length) setStack(prev => [...prev, { label: choice.label, choices: choice.items! }])
+                  else select(choice.id)
+                }}
                 android_ripple={{ color: tint.controlPressed }}
                 style={[styles.option, choice.selected && { backgroundColor: tint.selection },
                   choice.disabled && styles.disabled]}>
-                <Text style={[styles.wrap, { color: tint.ink }]}>{choice.label}</Text>
-                {choice.selected ? <GlyphMark name="check" ink={tint.accent} /> : null}
+                {choice.icon ? <GlyphMark name={choice.icon} ink={choice.danger ? tint.danger : tint.quiet} size={18} /> : null}
+                <Text style={[styles.wrap, { color: choice.danger ? tint.danger : tint.ink }]}>{choice.label}</Text>
+                {choice.selected ? <GlyphMark name="check" ink={tint.accent} />
+                  : choice.items?.length ? <GlyphMark name="chevron-right" ink={tint.quiet} size={18} /> : null}
               </Pressable>
             ))}
           </ScrollView>
@@ -370,19 +423,33 @@ function ReorderControl({ entry, revision, move, tint, finishDrag, setDragging }
 function MenuCommandButton({ command, entry, revision, action, tint, leading = false }: {
   command: MenuCommand; entry: MenuEntry; revision: number; action: Action; tint: Colors; leading?: boolean
 }) {
+  const { anchor, anchorRef, open, close } = useChoices(revision)
+  const menuChoices = useMemo(
+    () => (command.items?.length ? mapMenuActionsToChoices(command.items) : []),
+    [command.items],
+  )
   const star = command.role === 'star'
-  const ink = star && entry.starred ? tint.warning : entry.selected ? tint.ink : tint.quiet
+  const ink = command.danger ? tint.danger : star && entry.starred ? tint.warning : entry.selected ? tint.ink : tint.quiet
+  const glyph = (command.icon && !(command.role === 'menu' && command.icon === 'ellipsis') && symbolFor(command.icon))
+    || commandMark(command.role, entry)
+  const isNativeMenu = command.role === 'menu' && menuChoices.length > 0
   return (
-    <Pressable accessibilityRole={star ? 'togglebutton' : 'button'} accessibilityLabel={command.label}
-      accessibilityState={{ disabled: command.disabled, checked: star ? entry.starred : undefined,
-        expanded: command.role === 'disclosure' ? entry.expanded : undefined }}
-      disabled={command.disabled} focusable onPress={() => action(command.id, undefined, revision)}
-      android_ripple={{ color: tint.controlPressed }}
-      style={[styles.iconButton, leading && styles.disclosureButton, command.disabled && styles.disabled]}>
-      {entry.kind === 'note' || entry.kind === 'error'
-        ? <Text style={{ color: tint.link }}>{command.label}</Text>
-        : <GlyphMark name={commandMark(command.role, entry)} ink={ink} size={18} />}
-    </Pressable>
+    <>
+      <Pressable ref={anchorRef} accessibilityRole={star ? 'togglebutton' : 'button'} accessibilityLabel={command.label}
+        accessibilityState={{ disabled: command.disabled, checked: star ? entry.starred : undefined,
+          expanded: isNativeMenu ? Boolean(anchor) : command.role === 'disclosure' ? entry.expanded : undefined }}
+        disabled={command.disabled} focusable onPress={() => (isNativeMenu ? open() : action(command.id, undefined, revision))}
+        android_ripple={{ color: tint.controlPressed }}
+        style={[styles.iconButton, leading && styles.disclosureButton, command.disabled && styles.disabled]}>
+        {entry.kind === 'note' || entry.kind === 'error'
+          ? <Text style={{ color: tint.link }}>{command.label}</Text>
+          : <GlyphMark name={glyph} ink={ink} size={18} />}
+      </Pressable>
+      {anchor && isNativeMenu && (
+        <Choices anchor={anchor} choices={menuChoices} close={() => close()} label={command.label} tint={tint}
+          select={id => { close(false); action(id, undefined, revision) }} />
+      )}
+    </>
   )
 }
 
@@ -408,7 +475,15 @@ function MenuRow({
     tint={tint} language={language} />
   const chevron = primary?.role === 'disclosure'
     ? <GlyphMark name={commandMark(primary.role, entry)} ink={tint.quiet} size={16} /> : null
-  const setNode = useCallback((node: View | null) => register(entry.id, node), [entry.id, register])
+  const { anchor, anchorRef, open, close } = useChoices(revision)
+  const contextChoices = useMemo(
+    () => (entry.context?.length ? mapMenuActionsToChoices(entry.context) : []),
+    [entry.context],
+  )
+  const setNode = useCallback((node: View | null) => {
+    ;(anchorRef as MutableRefObject<View | null>).current = node
+    register(entry.id, node)
+  }, [anchorRef, entry.id, register])
   const commands = entry.commands.filter(command => command.id !== primary?.id && command.id !== disclosure?.id)
   const top = !first && heading ? entry.kind === 'header' ? 10 : 6 : 0
   const backgroundColor = entry.selected ? tint.selection : entry.ancestor ? tint.ancestor : undefined
@@ -423,6 +498,7 @@ function MenuRow({
           accessibilityValue={details ? { text: details } : undefined}
           accessibilityState={{ disabled: primary.disabled, expanded: entry.expanded, selected: entry.selected }}
           disabled={primary.disabled} focusable onPress={() => action(primary.id, undefined, revision)}
+          onLongPress={contextChoices.length ? () => open() : undefined}
           android_ripple={{ color: tint.controlPressed }}
           style={[styles.primary, primary.disabled && styles.disabled]}>
           {primaryDisclosureLeading ? chevron : null}
@@ -435,6 +511,10 @@ function MenuRow({
           accessibilityValue={details ? { text: details } : undefined} style={styles.primary}>
           {contents}
         </View>
+      )}
+      {anchor && contextChoices.length > 0 && (
+        <Choices anchor={anchor} choices={contextChoices} close={() => close()} label={entry.title} tint={tint}
+          select={id => { close(false); action(id, undefined, revision) }} />
       )}
       {commands.map(command => <MenuCommandButton key={command.id} command={command} entry={entry}
         action={action} revision={revision} tint={tint} />)}

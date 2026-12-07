@@ -42,6 +42,10 @@ final class ChatSessions: ObservableObject {
 public final class NessieChatModule: Module {
   public func definition() -> ModuleDefinition {
     Name("NessieChat")
+    Function("isSharedSessionPrepared") { (origin: String) -> Bool in
+      guard let api = URL(string: origin) else { return true }
+      return NativeSessionUpgrade.isPrepared(api: api)
+    }
     AsyncFunction("prepareSharedSession") { (site: String, origin: String) async in
       guard let admin = URL(string: site), let api = URL(string: origin) else { return }
       await NativeSessionUpgrade.prepare(admin: admin, api: api)

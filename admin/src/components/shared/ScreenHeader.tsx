@@ -168,7 +168,7 @@ export const ScreenHeader = ({
   // itself by that field's value: the bar says which workflow, not "Workflow
   // Designer". The placeholder stands in before the reader has typed one.
   const barTitle = titleInput ? titleInput.value || titleInput.placeholder : title
-  const root = role === 'screen' && !isStage && isPhoneTabRoot(pathname) && shell?.rootItemsEnabled
+  const root = role === 'screen' && !isStage && isPhoneTabRoot(pathname) && pathname !== '/settings' && shell?.rootItemsEnabled
   const rootIds = shellItemsForRoot(getPhoneTabRootPath(pathname) ?? pathname)
   const rootShell = root && shell ? {
     items: shell.shellItems.items.filter((item) => rootIds.includes(item.id as typeof rootIds[number])),

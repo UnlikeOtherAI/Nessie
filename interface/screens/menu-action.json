@@ -1,0 +1,11 @@
+{
+  "component": "MenuAction",
+  "fields": {
+    "id": "string",
+    "label": "string",
+    "icon": "string?",
+    "danger": "boolean?",
+    "disabled": "boolean",
+    "items": "MenuAction[]?"
+  }
+}

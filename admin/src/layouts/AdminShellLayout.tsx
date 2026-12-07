@@ -13,6 +13,8 @@ import { HostedBrowserEntry } from './tenant/HostedBrowserEntry'
 import { EntryHold, useEntryDeparting } from '../providers/EntryStageProvider'
 import { openingTeamIdentity } from '../lib/opening-team'
 import { AdminContentFrameProvider } from '../components/shared/AdminContentFrame';
+import { CollapsedPickerPresentation } from '../components/primitives/ChannelPanelHost';
+import { NativeChannelPanel } from '../components/shared/interface/NativeChannelPanel';
 import { adminContentFrame } from './admin-shell/admin-content-frame';
 import { TeamQueryProvider } from '../providers/TeamQueryProvider'
 import { BrowserFloatProvider } from './admin-shell/BrowserFloatProvider'
@@ -477,6 +479,7 @@ const AuthenticatedAdminShellLayout = () => {
     .join(' ');
 
   return (
+    <CollapsedPickerPresentation.Provider value={readNativeShellInfo()?.channelPanels === 1 ? NativeChannelPanel : null}>
     <DashboardRealtimeProvider>
     <AgentIdentityProvider>
     <PresenceProvider>
@@ -584,5 +587,6 @@ const AuthenticatedAdminShellLayout = () => {
     </PresenceProvider>
     </AgentIdentityProvider>
     </DashboardRealtimeProvider>
+    </CollapsedPickerPresentation.Provider>
   );
 };

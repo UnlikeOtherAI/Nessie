@@ -7,6 +7,7 @@ import { accessTokenTiming } from '../lib/access-token-timing'
 import { createEntryDeparture } from '../lib/entry-departure'
 import { prepareTenantDocumentNavigation } from '../lib/tenant-session-handoff'
 import { useOptionalAuthSession } from './auth-session-context'
+import { publishNativeEntryReady } from '../lib/native-shell'
 import { EntryStageSurface } from '../components/overlays/EntryStageSurface'
 import {
   createEntryStageStore, type EntryHoldHandle, type EntryHoldOptions, type EntryStageStore,
@@ -54,6 +55,9 @@ export const EntryStageProvider = ({ children }: { children: ReactNode }) => {
   useLayoutEffect(() => {
     if (store.getSnapshot() !== snapshot) resync()
   })
+  useLayoutEffect(() => {
+    publishNativeEntryReady()
+  }, [])
   // Whatever is beneath a held stage cannot be seen, so it cannot be used: no
   // pointer, no keyboard focus, nothing for a screen reader to find. Set as
   // the store changes rather than a render later: an overlay that closes with

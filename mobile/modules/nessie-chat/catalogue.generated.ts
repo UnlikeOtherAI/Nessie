@@ -137,6 +137,15 @@ export type MenuAccessory = {
   progress?: boolean
 }
 
+export type MenuAction = {
+  id: string
+  label: string
+  icon?: string
+  danger?: boolean
+  disabled: boolean
+  items?: MenuAction[]
+}
+
 export type MenuColumn = {
   id: string
   label: string
@@ -147,7 +156,10 @@ export type MenuCommand = {
   id: string
   label: string
   role: string
+  icon?: string
+  danger?: boolean
   disabled: boolean
+  items?: MenuAction[]
 }
 
 export type MenuEntry = {
@@ -173,6 +185,7 @@ export type MenuEntry = {
   presence?: string
   accessories?: MenuAccessory[]
   commands: MenuCommand[]
+  context?: MenuAction[]
   reorder?: MenuReorder
   reorderGroup?: string
 }

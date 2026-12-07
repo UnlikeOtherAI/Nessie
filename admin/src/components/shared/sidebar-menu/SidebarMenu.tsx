@@ -23,6 +23,7 @@ import { Icon } from '../../primitives/icons'
 import { SidebarMenuContext, type SidebarMenuContextValue } from './context'
 import {
   groupExpansionId,
+  sidebarActionToControlItem,
   type SidebarMenuExpansionController,
   type SidebarMenuGroup,
   type SidebarMenuHandle,
@@ -77,9 +78,26 @@ const Header = ({
   const chevron = <Icon className="sidebar-menu-chevron" name="chevronDown" size="xs" />
   const controls: MenuControl[] = []
   if (collapsible) controls.push({ role: 'disclosure', label: header.label, selector: '.sidebar-menu-header-press' })
-  if (header.menu) controls.push({ role: 'menu', label: header.menu.label, selector: '[data-menu-part="menu"]' })
-  else if (header.action) controls.push({ role: 'action', label: header.action.label,
-    selector: '[data-menu-part="action"]', disabled: header.action.disabled })
+  if (header.menu) controls.push({
+    role: 'menu',
+    label: header.menu.label,
+    selector: '[data-menu-part="menu"]',
+    items: header.menu.items.map(sidebarActionToControlItem),
+  })
+  else if (header.action) controls.push({
+    role: 'action',
+    label: header.action.label,
+    icon: header.action.icon,
+    danger: header.action.tone === 'danger' ? true : undefined,
+    selector: '[data-menu-part="action"]',
+    disabled: header.action.disabled,
+  })
+  const contextItems = [
+    ...(header.contextAction && !header.menu?.items.some((item) => item.id === header.contextAction?.id)
+      ? [sidebarActionToControlItem(header.contextAction)]
+      : []),
+    ...(header.menu?.items.map(sidebarActionToControlItem) ?? []),
+  ]
   const title = (
     <>
       {header.icon ? <Icon className="sidebar-menu-header-icon" name={header.icon} size="sm" /> : null}
@@ -103,7 +121,8 @@ const Header = ({
       className="sidebar-menu-header"
       ref={bindMenuEntry({ kind: 'header', depth: 0, title: header.label, icon: header.icon,
         count: header.count?.text, countLabel: header.count?.label, unread: unread?.text,
-        unreadLabel: unread?.label, expanded: collapsible ? expanded : undefined }, controls)}
+        unreadLabel: unread?.label, expanded: collapsible ? expanded : undefined }, controls,
+      contextItems.length ? contextItems : undefined)}
       data-menu-depth={0}
       data-menu-expanded={collapsible ? String(expanded) : undefined}
       data-menu-item="header"

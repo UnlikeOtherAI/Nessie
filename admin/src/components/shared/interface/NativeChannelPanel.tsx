@@ -29,11 +29,11 @@ export function NativeChannelPanel({ id, label, actions, children, className, la
       if (action && !action.disabled) action.activate?.()
     } }
   }
-  const enabled = location.pathname.startsWith('/channels/')
+  const enabled = (layout === 'picker' || location.pathname.startsWith('/channels/'))
     && (location.state as { interfaceChatPresenter?: string } | null)?.interfaceChatPresenter !== 'web'
   useNativeCatalogue(root, content, 'panel', enabled, location.key, read)
   if (!enabled) return children
-  return <div className={className} ref={root} style={id === 'switch' ? { minHeight: 52 } : undefined}>
+  return <div className={className} ref={root} style={id === 'switch' ? { minHeight: 52 } : layout === 'picker' ? { minHeight: 36 } : undefined}>
     <div className="[&[inert]]:opacity-0" ref={content}>{children}</div>
   </div>
 }
