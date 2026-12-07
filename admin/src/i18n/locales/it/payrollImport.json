@@ -75,5 +75,6 @@
   "runClosed": "Questa elaborazione delle paghe non è più una bozza. Impossibile annullare l’importazione.",
   "entryChanged": "Una voce paga importata è stata modificata. Impossibile annullare l’importazione.",
   "f_payslipName": "Nome in busta paga",
+  "s_memberInUse": "Questo membro del team è già collegato o è stato selezionato due volte per questo datore di lavoro.",
   "s_missingName": "Inserisci il nome da riportare nelle buste paga di questa persona."
 }

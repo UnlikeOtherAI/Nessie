@@ -7,7 +7,7 @@ import { digest, invalid, normalizePay, payrollAmounts } from '../finance-payrol
 import { z } from 'zod'
 import type { Table } from './source.js'
 
-type Employee = { id: string; number: string; eligible: boolean; termDates: string[];
+type Employee = { uoaSubject?: string | null; id: string; number: string; eligible: boolean; termDates: string[];
   hourlyTerms?: { id:string; start:string; currency:string; rates:TimeRates | null }[] }
 export type Context = { hours?:{ start:string; end:string; occupied:Set<string> };
   employerId: string | null; country: string | null; people: Employee[];
@@ -57,6 +57,14 @@ export function planImport(table: Table, choices: ImportChoices, context: Contex
   if (edits.size !== decisions.length || decisions.some(d => d.row === total || d.row > table.rows.length + 1
     || Object.keys(d.cells ?? {}).some(k => Number(k) >= mapping.length))) return invalid()
   const population = new Map(context.people.map(e => [e.number, e])), byId = new Map(context.people.map(e => [e.id, e]))
+  const linkedSubjects = new Set(context.people.flatMap(person => person.uoaSubject ? [person.uoaSubject] : []))
+  const selectedSubjects = new Set<string>()
+  const repeatedSubjects = new Set<string>()
+  for (const decision of decisions) {
+    if (!decision.uoaSubject) continue
+    if (selectedSubjects.has(decision.uoaSubject)) repeatedSubjects.add(decision.uoaSubject)
+    selectedSubjects.add(decision.uoaSubject)
+  }
   const planned: Planned[] = [], rows: Preview['rows'] = [], totals: Preview['totals'] = []
   const sums = mapping.map(() => 0n), seen = new Map<string, number>()
   let blocked = false
@@ -76,6 +84,9 @@ export function planImport(table: Table, choices: ImportChoices, context: Contex
     seen.set(personKey, rows.length - 1)
     if (!employee && !(people && edit?.create && number)) { result.status = 'unmatched'; continue }
     if (employee && edit?.create) { result.status = 'invalid'; continue }
+    if (edit?.uoaSubject && (linkedSubjects.has(edit.uoaSubject) || repeatedSubjects.has(edit.uoaSubject))) {
+      result.status = 'memberInUse'; continue
+    }
     const item: Planned = { row, number: result.number, ...(employee && { employeeId: employee.id }),
       ...(edit?.uoaSubject && { uoaSubject: edit.uoaSubject }) }
     try {

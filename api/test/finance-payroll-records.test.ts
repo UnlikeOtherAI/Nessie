@@ -83,6 +83,14 @@ test('people import preview binds the chosen team subject to a new row and its c
   assert.equal(matched.planned[0]?.uoaSubject, 'selected-subject')
   assert.ok(matched.preview.token)
   assert.equal(matched.planned[0]?.payslipName, 'Payroll name')
+  const existingLink = planImport(table, choices, { ...context, people: [{ id: randomUUID(), number: 'OTH-01',
+    uoaSubject: 'selected-subject', eligible: true, termDates: [] }] })
+  assert.equal(existingLink.preview.rows[0]?.status, 'memberInUse')
+  assert.equal(existingLink.preview.token, null)
+  const repeatedLink = planImport({ ...table, rows: [...table.rows, ['IMPORT-02']] }, { ...choices,
+    decisions: [...choices.decisions, { ...choices.decisions[0]!, row: 3 }] }, context)
+  assert.deepEqual(repeatedLink.preview.rows.map(row => row.status), ['memberInUse', 'memberInUse'])
+  assert.equal(repeatedLink.preview.token, null)
   const unnamed = planImport(table, { ...choices, decisions: [{ row: 2, create: true }] }, context)
   assert.equal(unnamed.preview.rows[0]?.status, 'missingName')
   assert.equal(unnamed.preview.token, null)

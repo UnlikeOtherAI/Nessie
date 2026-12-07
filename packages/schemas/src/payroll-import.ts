@@ -31,7 +31,7 @@ export const inspectSchema = z.object({ columns: z.array(z.string()), rows: z.ar
   duplicate: receiptSchema.nullable(), currency: z.string().nullable() })
 export type Inspection = z.infer<typeof inspectSchema>
 export const previewSchema = z.object({ token: z.string().nullable(), rows: z.array(z.object({
-  row, number: z.string(), status: z.enum(['ready','skip','unmatched','missingName','repeat','invalid','currency','net','terms','create','existingDay','repeatDay']),
+  row, number: z.string(), status: z.enum(['ready','skip','unmatched','missingName','memberInUse','repeat','invalid','currency','net','terms','create','existingDay','repeatDay']),
   actual: z.string().optional(), expected: z.string().optional(),
 })), totals: z.array(z.object({ column: z.string(), actual: z.string(), expected: z.string() })) })
 export type Preview = z.infer<typeof previewSchema>
