@@ -1,3 +1,4 @@
+import { SPREADSHEET_IMPORT_LIMITS } from '@nessie/knowledge'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import { agentGrantDeps, type AgentGrantDeps } from '../services/mcp-agent/agent-connection-grant.js'
 import { verifyAgentAccessCredential } from '../services/mcp-agent/agent-credential.js'
@@ -78,7 +79,7 @@ export const answerHijackedFailure = (raw: {
 }
 
 /** A request carrying the largest inline attachment, base64, plus its envelope. */
-export const MCP_REQUEST_MAX_BYTES = Math.ceil(MCP_ATTACHMENT_MAX_BYTES * 4 / 3) + 1024 * 1024
+export const MCP_REQUEST_MAX_BYTES = Math.ceil(Math.max(MCP_ATTACHMENT_MAX_BYTES, SPREADSHEET_IMPORT_LIMITS.maxImportBytes) / 3) * 4 + 1024 * 1024
 
 export const registerMcpEndpointRoutes = (
   app: FastifyInstance,
