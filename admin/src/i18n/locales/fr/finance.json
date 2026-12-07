@@ -91,6 +91,8 @@
     "receiptsPending": "Reçus à saisir",
     "bankUnmatched": "Lignes bancaires non rapprochées",
     "unpostedThrough": "Pièces non comptabilisées à la fin du mois",
+    "noCashBook": "Cette équipe n’a pas encore configuré son livre de caisse.",
+    "noLedger": "Cette équipe n’a pas encore configuré son grand livre.",
     "checkUnavailable": "Indisponible",
     "packageMonth": "Mois",
     "packageCountry": "Dossier pour",

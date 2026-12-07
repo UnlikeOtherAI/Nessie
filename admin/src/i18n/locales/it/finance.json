@@ -91,6 +91,8 @@
     "receiptsPending": "Ricevute da registrare",
     "bankUnmatched": "Movimenti bancari da riconciliare",
     "unpostedThrough": "Documenti non contabilizzati a fine mese",
+    "noCashBook": "Questo team non ha ancora configurato il libro di cassa.",
+    "noLedger": "Questo team non ha ancora configurato il libro mastro.",
     "checkUnavailable": "Non disponibile",
     "packageMonth": "Mese",
     "packageCountry": "Pacchetto per",
