@@ -21,7 +21,7 @@ editing path. Import behaviour and bounds are documented in
 An open Documents pane or standalone window follows saved HTML and wireframe
 YAML changes. The authenticated activity WebSocket signals directory changes,
 and the document stream also signals a saved file or package. The window reads
-the current version with the viewer’s permissions and catches up on reconnect.
+the current version with the viewer's permissions and catches up on reconnect.
 An active HTML edit keeps its original version and draft. If another writer saves
 first, cancel the draft to see their version or copy your edits before reconciling.
 
