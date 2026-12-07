@@ -68,7 +68,7 @@ export async function payrollHome(db: PrismaClient, actor: AuthorizedActionConte
             select: { id: true, name: true }, orderBy: { name: 'asc' } } } })
       const today = new Date()
       return { employees: employees.map(employee => ({ id: employee.id, employerId: employee.employerId,
-        employeeNumber: employee.employeeNumber, uoaSubject: employee.uoaSubject, terms: employee.terms.map(term => ({ ...termRecord(term),
+        employeeNumber: employee.employeeNumber, uoaSubject: employee.uoaSubject, payslipName: employee.payslipName, terms: employee.terms.map(term => ({ ...termRecord(term),
           departmentId: term.departmentId, departmentName: term.department?.name ?? null })) })),
         periods: periods.map(p => ({ ...periodRecord(p), ...(restricted && { reason: null }),
           attention: approvalRuns.has(p.id) ? 'approve' : p.status === 'approved' && !restricted && grants.has('runEdit')

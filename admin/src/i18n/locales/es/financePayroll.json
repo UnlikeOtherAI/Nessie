@@ -161,5 +161,10 @@
   "incomplete": "Revisa las personas con datos pendientes antes de aprobar la nómina.",
   "deniedRuns": "Para consultar los ciclos de nómina necesita un rol de responsable de nóminas, aprobación o contabilidad. Pídaselo al administrador que asigna el acceso a nóminas en su equipo.",
   "deniedPeople": "Para ver las personas en nómina necesita un rol de responsable de nóminas o contabilidad. Pídaselo al administrador que asigna el acceso a nóminas en su equipo.",
-  "exclusionHasTime": "Revisa el tiempo registrado de esta persona antes de excluirla."
+  "exclusionHasTime": "Revisa el tiempo registrado de esta persona antes de excluirla.",
+  "payslipName": "Nombre en las nóminas",
+  "changeReason": "Motivo del cambio",
+  "payslipNameHelp": "Este nombre aparecerá en las próximas nóminas. Las ya emitidas conservan el nombre original.",
+  "nameMissing": "Sin nombre registrado",
+  "editPayslipName": "Editar el nombre de la nómina"
 }

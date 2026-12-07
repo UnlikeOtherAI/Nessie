@@ -9,11 +9,12 @@ export type PayrollCurrency = z.infer<typeof PayrollCurrencySchema>
 export const PAYROLL_PRECISION = FINANCE_CURRENCY_PRECISION
 export const PAYROLL_PEOPLE_ACTIONS = ['view', 'create', 'edit'] as const
 export const PAYROLL_RUN_ACTIONS = ['view', 'create', 'edit', 'approve', 'export'] as const
-const commandNames = ['employee', 'member', 'terms', 'period', 'entry', 'participation', 'approve', 'finalize', 'correct', 'markPaid'] as const
+const commandNames = ['employee', 'member', 'payslipName', 'terms', 'period', 'entry', 'participation', 'approve', 'finalize', 'correct', 'markPaid'] as const
 const id = z.string().uuid().toLowerCase()
 const date = z.string().date()
 const text = (max: number) => z.string().trim().min(1).max(max).regex(/^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+$/u)
 const employeeNumber = text(64)
+export const PayrollPayslipNameSchema = text(160)
 const subject = z.string().min(1).max(160)
 const terms = z.object({
   effectiveOn: date, jobTitle: text(150), country: z.string().regex(/^[A-Z]{2}$/), currency: PayrollCurrencySchema,
@@ -33,8 +34,11 @@ const paymentRecord = PayrollPaymentCommandSchema.pick({ paidOn: true, reference
 
 export const PayrollEntryCommandSchema = entry.extend({ action: z.literal('entry'), ...target })
 export const PayrollCommandSchema = z.discriminatedUnion('action', [
-  z.object({ action: z.literal('employee'), employerId: id, employeeNumber, uoaSubject: subject.optional() }).strict(),
-  z.object({ action: z.literal('member'), employeeId: id, expectedSubject: subject.nullable(), uoaSubject: subject.nullable() }).strict(),
+  z.object({ action: z.literal('employee'), employerId: id, employeeNumber, payslipName: PayrollPayslipNameSchema, uoaSubject: subject.optional() }).strict(),
+  z.object({ action: z.literal('member'), employeeId: id, expectedSubject: subject.nullable(),
+    uoaSubject: subject.nullable(), reason: text(250).optional() }).strict(),
+  z.object({ action: z.literal('payslipName'), employeeId: id, expectedName: PayrollPayslipNameSchema.nullable(),
+    payslipName: PayrollPayslipNameSchema, reason: text(250).optional() }).strict(),
   terms.extend({ action: z.literal('terms'), employeeId: id, departmentId: id.nullable().optional() }),
   period.extend({ action: z.literal('period'), employerId: id }),
   PayrollEntryCommandSchema,
@@ -47,7 +51,7 @@ export const PayrollCommandSchema = z.discriminatedUnion('action', [
 ])
 export type PayrollCommand = z.infer<typeof PayrollCommandSchema>
 export const PayrollRequestSchema = z.object({ key: id, command: PayrollCommandSchema }).strict()
-export const PayrollEmployeeSchema = z.object({ id, employerId: id.nullable(), employeeNumber, uoaSubject: subject.nullable().optional(),
+export const PayrollEmployeeSchema = z.object({ id, employerId: id.nullable(), employeeNumber, payslipName: PayrollPayslipNameSchema.nullable().optional(), uoaSubject: subject.nullable().optional(),
   terms: z.array(terms.extend({ id, departmentId: id.nullable().optional(), departmentName: text(160).nullable() })),
 }).strict()
 export const PayrollPeriodSchema = period.extend({ id, employerId: id.optional(), version, status: z.enum(['draft', 'approved', 'finalized']),

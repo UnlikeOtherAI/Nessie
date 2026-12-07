@@ -163,5 +163,10 @@
   "outstanding_few": "U {{count}} osob chybí údaje",
   "outstanding_many": "U {{count}} osoby chybí údaje",
   "deniedRuns": "Pro přístup ke mzdovým uzávěrkám potřebujete roli správce mezd, schvalovatele mezd nebo účetního. Obraťte se na správce, který týmu přiděluje mzdové role.",
-  "deniedPeople": "Pro zobrazení lidí ve mzdové evidenci potřebujete roli správce mezd nebo účetního. Obraťte se na správce, který týmu přiděluje mzdové role."
+  "deniedPeople": "Pro zobrazení lidí ve mzdové evidenci potřebujete roli správce mezd nebo účetního. Obraťte se na správce, který týmu přiděluje mzdové role.",
+  "payslipName": "Jméno na výplatních páskách",
+  "changeReason": "Důvod změny",
+  "payslipNameHelp": "Toto jméno se objeví na budoucích výplatních páskách. Vydané pásky si ponechají původní jméno.",
+  "nameMissing": "Jméno není zadáno",
+  "editPayslipName": "Upravit jméno na výplatních páskách"
 }

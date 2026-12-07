@@ -161,5 +161,10 @@
   "incomplete": "Controlla le persone con dati mancanti prima di approvare questa elaborazione.",
   "deniedRuns": "Per consultare le elaborazioni paghe serve il ruolo di responsabile paghe, approvatore o contabile. Chiedilo all’amministratore che assegna i ruoli per le paghe del team.",
   "deniedPeople": "Per vedere le persone a libro paga serve il ruolo di responsabile paghe o contabile. Chiedilo all’amministratore che assegna i ruoli per le paghe del team.",
-  "exclusionHasTime": "Verifica le ore registrate per questa persona prima di escluderla."
+  "exclusionHasTime": "Verifica le ore registrate per questa persona prima di escluderla.",
+  "payslipName": "Nome in busta paga",
+  "changeReason": "Motivo della modifica",
+  "payslipNameHelp": "Questo nome comparirà sulle prossime buste paga. Quelle già emesse mantengono il nome originale.",
+  "nameMissing": "Nessun nome registrato",
+  "editPayslipName": "Modifica il nome in busta paga"
 }

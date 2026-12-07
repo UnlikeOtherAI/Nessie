@@ -161,5 +161,10 @@
   "incomplete": "Review the people who still need details before approving this run.",
   "deniedRuns": "Pay runs require a payroll manager, payroll approver or accountant role. Ask the administrator who assigns payroll access for this team.",
   "deniedPeople": "People on payroll requires a payroll manager or accountant role. Ask the administrator who assigns payroll access for this team.",
-  "exclusionHasTime": "Resolve the recorded time for this person before excluding them."
+  "exclusionHasTime": "Resolve the recorded time for this person before excluding them.",
+  "payslipName": "Name on payslips",
+  "changeReason": "Reason for this change",
+  "payslipNameHelp": "This name appears on future payslips. Issued payslips keep their original name.",
+  "nameMissing": "No name recorded",
+  "editPayslipName": "Edit payslip name"
 }

@@ -16,7 +16,7 @@ export const payrollRules = {
 } as const satisfies Record<string, FinanceNativeRequirement>
 type Rule = keyof typeof payrollRules
 export const commandRules = {
-  employee: ['peopleView', 'peopleCreate'], member: ['peopleView', 'peopleEdit'], terms: ['peopleView', 'peopleEdit'],
+  employee: ['peopleView', 'peopleCreate'], member: ['peopleView', 'peopleEdit'], payslipName: ['peopleView', 'peopleEdit'], terms: ['peopleView', 'peopleEdit'],
   period: ['runView', 'runCreate'], entry: ['runView', 'runEdit', 'peopleView'],
   participation: ['runView', 'runEdit', 'peopleView'],
   approve: ['runView', 'runApprove'], finalize: ['runView', 'runEdit'], correct: ['runView', 'runCreate'],
