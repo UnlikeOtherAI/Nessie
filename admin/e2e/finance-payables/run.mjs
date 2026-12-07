@@ -37,6 +37,14 @@ function payableFixture() {
     const json = (data, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) })
     if (pathname === '/api/mandatory-actions') return json({ data: [] })
     if (pathname === '/api/finance/cash/payables/proposals') return json({ data: [] })
+    if (pathname === '/api/finance/cash/payables/unpaid') {
+      const since = searchParams.get('since'), until = searchParams.get('until')
+      const rows = bill && (!since || since <= bill.dueOn) && (!until || until >= bill.dueOn)
+        ? [{ id: bill.id, reference: bill.reference, dueOn: bill.dueOn, total: bill.total, due: bill.due,
+          supplierId, supplierName: supplier.name }] : []
+      return json({ data: { organizationId, teamId, page: 1, ...(since && { since }), ...(until && { until }),
+        count: rows.length, balances: rows.map(row => row.due), bills: rows } })
+    }
     if (pathname === '/api/finance/cash/payables/payment-entries') {
       assert.equal(searchParams.get('supplierId'), supplierId)
       assert.equal(searchParams.get('billId'), billId)
@@ -224,7 +232,17 @@ try {
       await page.getByText('Payment link detached · Allocated-185', { exact: true }).waitFor()
       await page.getByText('6.25 GBP', { exact: true }).waitFor()
       fixture.readOnly()
+      await page.goto(adminUrl + suppliersPath)
+      await page.getByRole('tab', { name: 'Bills', exact: true }).click()
+      await page.waitForURL(url => url.pathname === suppliersPath + '/bills')
+      await page.getByText('6.25 GBP', { exact: true }).first().waitFor()
+      await button('Filters').click()
+      await page.getByLabel('Through', { exact: true }).fill('2026-02-01')
+      await page.getByText('No records for this selection.', { exact: true }).waitFor()
+      await page.getByLabel('Through', { exact: true }).fill('2026-02-02')
       await page.reload()
+      await page.getByText('INV-185', { exact: true }).filter({ visible: true }).first().click()
+      await page.waitForURL(url => url.searchParams.get('bill') === billId)
       await page.getByText('6.25 GBP', { exact: true }).waitFor()
       assert.equal(await button('Record payment already made').count(), 0)
       assert.deepEqual(fixture.unhandled, [])

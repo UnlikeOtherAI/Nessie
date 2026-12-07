@@ -11,6 +11,7 @@ import { cashBook, dbTest } from './finance-cash-book.fixture.js'
 import { readCashReceiptMatches } from '../src/services/finance-cash/receipt-matching.js'
 import { lockFinancePayableBook, readCashReportPayables, readFinancePayables,
   readFinancePayableProposalReview, saveFinancePayable } from '../src/services/finance-payables/service.js'
+import { readUnpaidBills } from '../src/services/finance-payables/unpaid-bills.js'
 import { createPolicyRule, updatePolicyRule } from '../src/services/policy-rules.js'
 import { admitLocalFinanceHuman } from './finance-authority.fixture.js'
 import { waitForNativeBlockers } from './finance-native-race-barrier.fixture.js'
@@ -34,7 +35,8 @@ async function supplierBill(t: TestContext) {
 }
 
 dbTest('supplier bill originals respect team boundaries and recheck permission at commit and replay', async t => {
-  const { db, actor, user, teamActor, scope, cash, write, receiptFiles, bill, billId, receiptId, supplierId } = await supplierBill(t)
+  const { db, actor, user, teamActor, scope, cash, write, receiptFiles, bill, billId, receiptId, supplierId }
+    = await supplierBill(t)
   const { teamId, organizationId } = scope
   const other = await teamActor()
   const viewer = await db.user.create({ data: { superAdmin: true } })
@@ -58,6 +60,8 @@ dbTest('supplier bill originals respect team boundaries and recheck permission a
   await assert.rejects(saveFinancePayable(db, other, randomUUID(), bill), { code: 'not_found' })
   await assert.rejects(saveFinancePayable(db, observer, randomUUID(), bill), { reason: 'policy_denied' })
   assert.equal((await readFinancePayables(db, observer, { supplierId, billId, page: 1 })).write, false)
+  assert.deepEqual((await readUnpaidBills(db, other, { page: 1 })).balances, [])
+  assert.deepEqual((await readUnpaidBills(db, observer, { page: 1 })).bills.map(row => row.id), [billId])
   await assert.rejects(readFinancePayables(db, other, { supplierId, billId, page: 1 }), { code: 'not_found' })
   await assert.rejects(cash({ action: 'postReceipt', receiptId, expectedRevision: 1, accountId, date }), { code: 'conflict' })
   const evidenceFile = await readCashReceiptOriginal(db, scope, receiptId, receiptFiles.files)
@@ -70,6 +74,7 @@ dbTest('supplier bill originals respect team boundaries and recheck permission a
   const permission = (action: 'view' | 'create', effect: 'allow' | 'deny') =>
     updatePolicyRule(db, viewerRules.get(action)!, organizationId, { effect })
   await permission('view', 'deny')
+  await assert.rejects(readUnpaidBills(db, observer, { page: 1 }), { reason: 'policy_denied' })
   await permission('create', 'allow')
   const writeAsClerk = (command: FinancePayableCommand, operationKey = randomUUID()) =>
     saveFinancePayable(db, observer, operationKey, command)
@@ -143,7 +148,8 @@ async function paidLedger(t: TestContext) {
 }
 
 dbTest('supplier payments preserve the quoted cash effect and settle only once', async t => {
-  const { db, user, actor, scope, write, cash, billId, supplierId, read, detail, cashBalance, payment, credit } = await billLedger(t)
+  const { db, user, actor, scope, write, cash, billId, supplierId, read, detail, cashBalance, payment, credit }
+    = await billLedger(t)
   assert.equal((await detail()).due.amount, '10.50')
   assert.equal(await cashBalance(), '50.00')
   await credit()
@@ -274,4 +280,38 @@ dbTest('voided supplier bills preserve originals and report exact balances at ea
   assert.equal(afterVoid.amount, '10.50')
   assert.equal(afterVoid.outstanding, '0.00')
   assert.equal(FinanceCashExportPayableSchema.parse(afterVoid).voidedOn, voidBill.date)
+})
+
+dbTest('unpaid bills filter by inclusive due date before paging and total the current balance per currency', async t => {
+  const { db, actor, book, cash, billId, supplierId, write, bill } = await paidLedger(t)
+  const other = (await cash({ action: 'supplier', name: 'Ink shop', reference: 'INK' })).resultId
+  const issue = { ...bill, supplierId: other, sourceReceiptId: undefined }
+  const voided = (await write({ ...issue, reference: 'Cancelled' })).resultId
+  await write({ action: 'voidBill', billId: voided, expectedRevision: 1, date, reference: 'Duplicate' })
+  const settled = (await write({ ...issue, reference: 'Settled' })).resultId
+  await write({ action: 'credit', billId: settled, expectedRevision: 1, date, amount: '10.50', reference: 'Returned' })
+  await db.financePayableBill.createMany({ data: Array.from({ length: 25 }, (_, index) => ({
+    bookId: book.id, supplierId: other, reference: 'Later ' + index, issuedOn: new Date(date),
+    dueOn: new Date('2026-02-03'), currency: 'KWD', amount: '1.001',
+  })) })
+  const first = await readUnpaidBills(db, actor, { page: 1 })
+  assert.equal(first.count, 27)
+  assert.equal(first.bills.length, 25)
+  assert.equal(first.bills[0]?.dueOn, '2026-02-02')
+  assert.deepEqual(first.balances, [{ currency: 'GBP', amount: '5.15' }, { currency: 'KWD', amount: '26.025' }])
+  const last = await readUnpaidBills(db, actor, { page: 100 })
+  assert.equal(last.page, 2)
+  assert.deepEqual(last.balances, first.balances)
+  const rows = [...first.bills, ...last.bills]
+  assert.equal(new Set(rows.map(row => row.id)).size, 27)
+  assert.deepEqual(rows.map(row => row.dueOn + row.id), rows.map(row => row.dueOn + row.id).sort())
+  assert.ok(rows.some(row => row.id === billId && row.supplierId === supplierId && row.due.amount === '5.15'))
+  assert.ok(rows.some(row => row.supplierId === other && row.supplierName === 'Ink shop'))
+  assert.ok(rows.every(row => row.id !== voided && row.id !== settled))
+  const day = await readUnpaidBills(db, actor, { since: '2026-02-03', until: '2026-02-03', page: 1 })
+  assert.equal(day.count, 25)
+  assert.deepEqual(day.balances, [{ currency: 'KWD', amount: '25.025' }])
+  const empty = await readUnpaidBills(db, actor, { until: '2026-02-01', page: 1 })
+  assert.deepEqual(empty.bills, [])
+  assert.deepEqual(empty.balances, [])
 })

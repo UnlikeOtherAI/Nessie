@@ -24,6 +24,7 @@ import { CashMovementDetail } from './CashMovementDetail'
 import { CashEffectProposals } from './CashEffectProposals'
 import { Icon } from '../../../primitives/icons'
 import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
+import { SupplierTabs } from '../payables/SupplierTabs'
 import { PayableWorkspace } from '../payables/PayableWorkspace'
 import { CashLabelFilters } from './CashLabelFilters'
 import { cashRecoveryPath, useCashRecoveryCapability } from '../../../../facades/finance-cash/recovery'
@@ -100,7 +101,8 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
       items: accountModel.management.map(action => ({ ...action, onSelect: () => start(action.id, account) })) })
   }
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
-    <FinanceFilterHeader count={[search, since || until, categoryId, tagId, area === 'transactions' && schedule.success].filter(Boolean).length}
+    <FinanceFilterHeader tabs={area === 'suppliers' && !editor ? <SupplierTabs value="suppliers" /> : undefined}
+      count={[search, since || until, categoryId, tagId, area === 'transactions' && schedule.success].filter(Boolean).length}
       onClear={() => {
         const next = new URLSearchParams(params)
         for (const key of ['search', 'since', 'until', 'categoryId', 'tagId', 'schedule', 'page']) next.delete(key)

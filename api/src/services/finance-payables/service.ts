@@ -18,6 +18,8 @@ import { reverseCashEntry } from '../finance-cash/reversal.js'
 import { amountWithCurrency, cashDate, dayString, entryAmount, FinanceCashError } from '../finance-cash/values.js'
 import { choosePayableDebit, eligiblePayableDebit, payableDebitContext, payableDebitFacts } from './allocations.js'
 
+import { outstandingAt } from './outstanding.js'
+
 type Tx = Prisma.TransactionClient
 type Bill = Prisma.FinancePayableBillGetPayload<object>
 type Position = { id: string; due: Prisma.Decimal; voidedOn: Date | null }
@@ -66,13 +68,6 @@ export async function readFinancePayableEntries(db: PrismaClient, actor: Authori
   } finally { await access.recheckDelivery(db) }
 }
 
-// PostgreSQL numeric sums retain minor units across all records, including totals wider than a bill.
-const outstandingAt = (cutoff?: Date) => Prisma.sql`bill.amount - COALESCE((
-  SELECT sum(CASE WHEN adjustment.kind IN ('reversal', 'credit_reversal')
-    THEN -adjustment.amount ELSE adjustment.amount END)
-  FROM finance_payable_adjustments adjustment WHERE adjustment.book_id = bill.book_id AND adjustment.bill_id = bill.id
-  ${cutoff ? Prisma.sql`AND adjustment.recorded_on <= ${cutoff}::date` : Prisma.empty}
-), 0)`
 const outstanding = outstandingAt()
 const position = (tx: Tx, bookId: string, billIds: string[]) => billIds.length
   ? tx.$queryRaw<Position[]>`SELECT bill.id, ${outstanding} AS due, cancellation.recorded_on AS "voidedOn"

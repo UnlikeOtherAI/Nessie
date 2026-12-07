@@ -67,6 +67,7 @@
   "financeSupplierBills": {
     "title": "Seguir les factures i els pagaments de proveïdors",
     "steps": [
+      "A Proveïdors, obriu Factures per veure les factures pendents ordenades per venciment. Filtreu per data de venciment per veure el total pendent en cada moneda per al període. Seleccioneu una factura per obrir-ne els detalls.",
       "Feu servir una referència diferent per a cada proveïdor que tingui el mateix nom.",
       "Obriu <strong>Finances</strong> › <strong>Proveïdors</strong>, trieu el proveïdor i utilitzeu <strong>Desar factura</strong>. Introduïu les dades de la factura i deseu-la. Per conservar l’original amb la factura, trieu un <strong>Justificant d’origen</strong> no assentat amb el mateix import i la mateixa moneda. Ha d’indicar el mateix proveïdor o deixar-lo en blanc. Obriu el justificant d’origen per descarregar l’original.",
       "Obriu la factura desada a <strong>Factures de proveïdors</strong>. Per reduir l’import pendent, trieu <strong>Registrar crèdit del proveïdor</strong> i introduïu un crèdit fins a l’import pendent. Per als diners que ja heu pagat, trieu <strong>Registrar pagament ja fet</strong> i seleccioneu un compte actiu en la moneda de la factura. Podeu registrar un pagament parcial. En desar, s’afegeix un assentament de caixa de sortida.",

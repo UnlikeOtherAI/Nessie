@@ -94,6 +94,8 @@
     "categoryChange": "Vyberte novou kategorii a zvolte „{{save}}“. Pokud je výdaj rozdělen mezi kategorie, otevřete jeho transakci a použijte „{{edit}}“."
   },
   "suppliers": {
+    "unpaid": "Neuhrazené faktury všech dodavatelů týmu jsou seřazené od nejbližší splatnosti.",
+    "dueRange": "Filtrem data splatnosti zobrazíte celkovou dlužnou částku za období v každé měně.",
     "summary": "Lidé a firmy, kterým tým platí.",
     "add": "Vyplňte „{{name}}“ a případně „{{reference}}“.",
     "open": "Zobrazí faktury dodavatele a co zbývá uhradit."

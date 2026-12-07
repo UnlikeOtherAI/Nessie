@@ -67,6 +67,7 @@
   "financeSupplierBills": {
     "title": "Izsekojiet piegādātāju rēķinus un maksājumus",
     "steps": [
+      "Sadaļā Piegādātāji atveriet rēķinus, lai redzētu neapmaksātos rēķinus maksājuma termiņa secībā. Filtrējiet pēc termiņa, lai redzētu perioda kopējo parādu katrā valūtā. Atlasiet rēķinu, lai skatītu tā informāciju.",
       "Katram piegādātājam ar vienādu nosaukumu izmantojiet atšķirīgu atsauci.",
       "Atveriet <strong>Finanses</strong> › <strong>Piegādātāji</strong>, izvēlieties piegādātāju un izmantojiet <strong>Saglabāt rēķinu</strong>. Ievadiet rēķina datus un saglabājiet. Lai oriģinālu glabātu kopā ar rēķinu, izvēlieties neiegrāmatotu <strong>Avota čeku</strong> ar tādu pašu summu un valūtu. Tajā jānorāda tas pats piegādātājs vai jābūt tukšam piegādātāja laukam. Atveriet avota čeku, lai lejupielādētu oriģinālu.",
       "Atveriet saglabāto rēķinu sadaļā <strong>Piegādātāju rēķini</strong>. Lai samazinātu neapmaksāto summu, izvēlieties <strong>Reģistrēt piegādātāja kredītu</strong> un ievadiet kredītu līdz neapmaksātajai summai. Par jau samaksātu naudu izvēlieties <strong>Reģistrēt jau veikto maksājumu</strong> un atlasiet aktīvu kontu rēķina valūtā. Varat reģistrēt daļēju maksājumu. Saglabājot, tiek pievienots izejošs naudas ieraksts.",

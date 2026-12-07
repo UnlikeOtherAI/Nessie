@@ -67,6 +67,7 @@
   "financeSupplierBills": {
     "title": "Pratite račune dobavljača i plaćanja",
     "steps": [
+      "U odjeljku Dobavljači otvorite Računi da biste vidjeli neplaćene račune prema datumu dospijeća. Filtrirajte prema dospijeću za prikaz ukupnog duga po valuti za to razdoblje. Odaberite račun za pojedinosti.",
       "Upotrijebite različitu referencu za svakog dobavljača istog naziva.",
       "Otvorite <strong>Financije</strong> › <strong>Dobavljači</strong>, odaberite dobavljača i odaberite <strong>Spremi račun</strong>. Unesite podatke o računu i spremite ga. Da biste račun povezali s izvornim dokumentom, u polju <strong>Izvorna potvrda</strong> odaberite neknjiženu potvrdu s istim iznosom i valutom. Ona mora navoditi istog dobavljača ili imati prazno polje dobavljača. Za preuzimanje originala otvorite izvornu potvrdu.",
       "Otvorite spremljeni račun u odjeljku <strong>Računi dobavljača</strong>. Da biste smanjili iznos koji dugujete, odaberite <strong>Evidentiraj odobrenje dobavljača</strong> i unesite odobrenje do iznosa koji je još neplaćen, čime se smanjuje račun. Za novac koji ste već platili odaberite <strong>Evidentiraj već izvršeno plaćanje</strong> i odaberite aktivni račun u valuti računa. Moguće je evidentirati djelomično plaćanje. Spremanjem se dodaje odlazni unos gotovine.",
