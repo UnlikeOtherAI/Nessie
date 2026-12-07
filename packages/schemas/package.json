@@ -96,6 +96,10 @@
       "types": "./src/finance-native-source.ts",
       "default": "./dist/finance-native-source.js"
     },
+    "./finance-payroll-records": {
+      "types": "./src/finance-payroll-records.ts",
+      "default": "./dist/finance-payroll-records.js"
+    },
     "./finance-cash-reports": {
       "types": "./src/finance-cash-reports.ts",
       "default": "./dist/finance-cash-reports.js"
