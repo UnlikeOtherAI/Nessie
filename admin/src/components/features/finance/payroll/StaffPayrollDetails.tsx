@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import type { z } from 'zod'
 import { PayrollDetailInboxSchema, type PayrollDetailDecisionSchema } from '@nessie/schemas/finance-payroll-records'
@@ -9,14 +10,14 @@ import { Textarea } from '../../../shared/FormControls'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { Section } from '../../../shared/PageBody'
 import { DetailRequestTable } from '../employee/PayrollDetailRequests'
-import { button, type Employee, Field, type PayrollSession, primary, usePayrollCopy } from './shared'
+import { button, type Employee, Field, type PayrollSession, primary } from './shared'
 
 const inboxApi = payrollApi + '/detail-requests'
 type Row = z.infer<typeof PayrollDetailInboxSchema>['requests'][number]
 type Decision = z.infer<typeof PayrollDetailDecisionSchema>['decision']
 
 function RequestReview({ row, canUse, refresh }: { row: Row; canUse: () => boolean; refresh: () => void }) {
-  const { t } = usePayrollCopy()
+  const { t } = useTranslation('financePayroll')
   const api = useApiClient()
   const open = useOpenRoute()
   const [declining, setDeclining] = useState(false)
@@ -66,7 +67,7 @@ function RequestReview({ row, canUse, refresh }: { row: Row; canUse: () => boole
 export function StaffPayrollDetails({ session, person, embedded = false }: {
   session: PayrollSession; person?: Employee; embedded?: boolean
 }) {
-  const { t } = usePayrollCopy()
+  const { t } = useTranslation('financePayroll')
   const api = useApiClient()
   const open = useOpenRoute()
   const scope = useFinancePageAdmission()

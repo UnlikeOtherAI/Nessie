@@ -1,9 +1,10 @@
+import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
 import type { z } from 'zod'
 import type { OwnPayrollDetailsSchema } from '@nessie/schemas/finance-payroll-records'
 import { Pill } from '../../../primitives/Pill'
 import { DataTable } from '../../../shared/DataTable'
-import { useDateLabel, usePayrollCopy } from '../payroll/shared'
+import { useDateLabel } from '../payroll/shared'
 
 type Request = z.infer<typeof OwnPayrollDetailsSchema>['employments'][number]['requests'][number]
 type DetailRequest = Omit<Request, 'correction'> & { correction: string | null }
@@ -11,7 +12,7 @@ type DetailRequest = Omit<Request, 'correction'> & { correction: string | null }
 export function DetailRequestTable<Row extends DetailRequest>({ rows, person, review, onRowClick }: {
   rows: Row[]; person?: (row: Row) => ReactNode; review?: (row: Row) => ReactNode; onRowClick?: (row: Row) => void
 }) {
-  const { t } = usePayrollCopy()
+  const { t } = useTranslation('financePayroll')
   const date = useDateLabel()
   return <DataTable label={t('details.requests')} rows={rows} rowKey={row => row.id} expandable={false}
     stackBelowSm onRowClick={onRowClick} columns={[

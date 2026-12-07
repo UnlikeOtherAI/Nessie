@@ -45,14 +45,14 @@ export async function readOwnPayrollDetails(db: PrismaClient, access: EmployeeAc
     const current = terms[0]
     let term = null
     if (current) {
-      const { id: _termId, ...fields } = termRecord(current)
-      term = { ...fields, departmentName: current.department?.name ?? null }
+      const { effectiveOn, jobTitle, country, frequency, currency, basePay } = termRecord(current)
+      term = { effectiveOn, jobTitle, country, frequency, currency, basePay, departmentName: current.department?.name ?? null }
     }
     const form = current ? (await countryFactsAt(db, current, isoDay(today))).form : null
     const tax = form?.fields.flatMap(field => {
       const value = form.values[field.key], evidence = form.evidence[field.key]
-      const safe = field.kind === 'confirmation' || field.kind === 'boolean' || field.kind === 'choice'
-        && field.options?.some(option => option === value)
+      const safe = typeof value === 'boolean' && (field.kind === 'confirmation' || field.kind === 'boolean')
+        || field.kind === 'choice' && field.options?.some(option => option === value)
       return field.scope === 'employee' && safe && value != null && evidence
         ? [{ key: field.key, label: field.label, value, effectiveOn: evidence.effectiveFrom }] : []
     }) ?? []
