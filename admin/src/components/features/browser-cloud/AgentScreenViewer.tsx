@@ -237,6 +237,11 @@ export const AgentScreenViewer = ({
                   : setViewport.isPending}
               />
             ) : null}
+            {direct && resumed && canDrive ? (
+              <button className="admin-button admin-button-secondary admin-button-compact" disabled={control.pending} onClick={control.handBack} type="button">
+                {t('viewer.handBack')}
+              </button>
+            ) : null}
             {resumed && canDrive ? (
               <button className="admin-button admin-button-primary admin-button-compact" disabled={endResumed.isPending} onClick={() => endResumed.mutate(sessionId, { onSuccess: onDone })} type="button">
                 {endResumed.isPending ? t('viewer.saving') : doneLabel ?? t('viewer.done')}
