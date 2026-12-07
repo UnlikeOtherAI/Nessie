@@ -39,7 +39,8 @@ export async function collectPeriodFiles(db: PrismaClient, actor: AuthorizedActi
   for (const link of links) {
     let read: Awaited<ReturnType<typeof readRetainedTicket>>
     try {
-      read = await readRetainedTicket(db, actor, scope, link.attachmentId, link.retained.holderId, true, link.retained.sha256)
+      read = await readRetainedTicket(db, actor, scope, link.attachmentId, link.retained.holderId,
+        true, link.retained.sha256)
       if (!read.file) throw new FinanceCashError('not_found')
     } catch {
       unavailable = true

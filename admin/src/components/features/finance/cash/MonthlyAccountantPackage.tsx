@@ -28,6 +28,7 @@ export function MonthlyAccountantPackage() {
   const canUse = checklist.canUse
   const [selected, setSelected] = useState('internal')
   const [busy, setBusy] = useState(false)
+  const [split, setSplit] = useState(false)
   const [failed, setFailed] = useState(false)
   const models = effectiveAccountantModels(month)
   const model = models.find(m => m.id === selected)
@@ -35,8 +36,9 @@ export function MonthlyAccountantPackage() {
   const save = async () => {
     if (!model || !checklist.data?.canDownload || !canUse() || busy) return
     setBusy(true)
+    setSplit(false)
     setFailed(false)
-    try { await downloadMonthlyPackage(model, month, readToken?.() ?? null, canUse) }
+    try { await downloadMonthlyPackage(model, month, readToken?.() ?? null, canUse, () => setSplit(true)) }
     catch { setFailed(true) }
     finally { setBusy(false) }
   }
@@ -54,6 +56,7 @@ export function MonthlyAccountantPackage() {
       <FormField label={t('cashReports.packageMonth')}>
         <Input type="month" value={month} disabled={busy} onChange={e => {
           setParams({ month: e.target.value }, { replace: true })
+          setSplit(false)
           setFailed(false)
         }} />
       </FormField>
@@ -76,9 +79,11 @@ export function MonthlyAccountantPackage() {
     <CashRecoveryAttention />
     {period && <button className="admin-button admin-button-secondary justify-self-start" type="button"
       onClick={() => { void open('/finance/live/general-ledger/close') }}>{t('ledger.close')}</button>}
-    {checklist.data?.canDownload && <MonthEndEvidence key={checklist.data.teamId + month} month={month} canUse={canUse} />}
+    {checklist.data?.canDownload && <MonthEndEvidence key={checklist.data.teamId + month}
+      month={month} canUse={canUse} />}
     {checklist.data?.canDownload && <button className="admin-button admin-button-primary justify-self-start" type="button"
         disabled={busy || !model} onClick={() => { void save() }}>{t('cashReports.monthlyPackage')}</button>}
+    {split && <p role="status">{t('cashReports.packageVolumes')}</p>}
     {failed && <p role="alert">{t('cashReports.exportFailed')}</p>}
     </div></PageBody>
   </div>

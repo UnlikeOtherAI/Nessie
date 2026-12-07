@@ -537,6 +537,9 @@ importers:
       xlsx:
         specifier: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
         version: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
+      zip-stream:
+        specifier: 4.1.1
+        version: 4.1.1
       zod:
         specifier: ^3.25.76
         version: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)

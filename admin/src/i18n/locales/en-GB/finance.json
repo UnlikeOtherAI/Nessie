@@ -95,6 +95,7 @@
     "packageMonth": "Month",
     "packageCountry": "Package for",
     "internalPackage": "Internal review",
+    "packageVolumes": "Save each numbered file and the index in the same folder. Open the .001 file in 7-Zip.",
     "monthlyPackage": "Download monthly ZIP",
     "accountantExport": "Accountant export",
     "exportHelp": "Freeze this period to keep balances, cash entries, rates, bank statement details and source links. Receivables and supplier bills appear when available to you. The file lists excluded sections.",

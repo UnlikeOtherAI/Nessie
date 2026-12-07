@@ -14,22 +14,21 @@ export type DocumentOriginal = { source: Source; id: string; attachmentId: strin
 /** A document view admits historical accounting fields. Each source file keeps its own holder and live ACL. */
 export async function collectDocumentFiles(db: PrismaClient, actor: AuthorizedActionContext,
   model: AccountantPackageModel,
-  data: PackageEvidence, clients: () => ArtifactSourceDeps['clients']) {
-  const checks: Array<() => Promise<void>> = []
-  const files = new Map<string, DocumentOriginal>()
-  let bytes = 0
-  const add = (file: DocumentOriginal) => {
-    const key = file.id + '/' + file.attachmentId
+  data: PackageEvidence, clients: () => ArtifactSourceDeps['clients'], stage: (file: DocumentOriginal) => Promise<void>) {
+  const checks: Array<() => Promise<unknown>> = []
+  const files = new Set<string>()
+  const add = async (file: DocumentOriginal) => {
+    const key = file.source + '/' + file.id + '/' + file.attachmentId
     if (files.has(key)) return
-    bytes += file.bytes.length
-    if (bytes > 32 * 1024 * 1024) throw new FinanceCashError('invalid')
-    files.set(key, file)
+    await stage(file)
+    files.add(key)
   }
   const ticket = async (source: Source, id: string, attachmentId: string, holderId: string, expected?: string,
     pin?: { storageKey: string; sizeBytes: string }) => {
-    const original = await readRetainedTicket(db, actor, data.scope, attachmentId, holderId, model.originals, expected, pin)
-    if (original.file) add({ source, id, ...original.file })
-    checks.push(async () => { await original.recheck() })
+    const original = await readRetainedTicket(db, actor, data.scope, attachmentId, holderId,
+      model.originals, expected, pin)
+    if (original.file) await add({ source, id, ...original.file })
+    checks.push(original.recheck)
   }
   const includes = (source: Source) => model.parts.some(p => p.source === source)
   const admitted = new Set<string>()
@@ -86,7 +85,7 @@ export async function collectDocumentFiles(db: PrismaClient, actor: AuthorizedAc
       if (ref.source.kind === 'smtp_receipt') {
         const statement = fact.statement
         const receipt = await prepareSmtpReceiptEvidence(db, actor, ref, statement)
-        if (model.originals) add({ source, id, attachmentId: ref.attachmentId, filename: 'smtp-receipt.json',
+        if (model.originals) await add({ source, id, attachmentId: ref.attachmentId, filename: 'smtp-receipt.json',
           mime: 'application/json', bytes: receipt.bytes })
         checks.push(() => readSmtpReceiptEvidence(db, actor, ref, statement))
       } else if (ref.source.kind === 'ticket') await ticket(source, id, ref.attachmentId, ref.source.id, ref.sha256)
@@ -101,5 +100,5 @@ export async function collectDocumentFiles(db: PrismaClient, actor: AuthorizedAc
       data.gaps.push({ source, id, reason: 'delivery_evidence_unavailable' })
     }
   }
-  return { originals: [...files.values()], recheck: async () => { for (const check of checks) await check() } }
+  return { recheck: async () => { for (const check of checks) await check() } }
 }
