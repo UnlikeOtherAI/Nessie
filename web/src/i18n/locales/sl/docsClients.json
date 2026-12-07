@@ -120,7 +120,8 @@
       "V <strong>Finance</strong> poiščite <strong>Stanja na računih</strong> in izberite <strong>Poročila</strong>. Nastavite <strong>Od</strong> in <strong>Do</strong>, po želji izberite valuto poročanja in izberite <strong>Uporabi obdobje</strong>.",
       "Preverite stanja računov do končnega datuma, vključno z arhiviranimi računi. <strong>Denarni tok</strong> prikazuje prejemke, plačila in neto gibanje v vsaki izvirni valuti. Prenosi se pojavijo med izvornimi vnosi, v seštevkih denarnega toka pa niso zajeti. Popravki se štejejo na datum popravka.",
       "Izberite seštevek v valuti, da filtrirate <strong>Izvorne vnose</strong>, nato odprite vnos in si oglejte podrobnosti. Preračunani seštevki uporabijo shranjene tečaje za točen datum vnosa in prikažejo, koliko vnosov je bilo izključenih.",
-      "Pod <strong>Izvoz za računovodjo</strong> izberite <strong>Zamrzni izvoz</strong>. Izvoz je zamrznjena kopija. Ob shranjenem časovnem žigu prenesite CSV ali JSON. Če iste podatke prenesete pozneje, ponovno odprite isto obdobje in uporabite shranjeni izvoz. Izvoz zajema denarne zapise za izbrano obdobje."
+      "Pod <strong>Izvoz za računovodjo</strong> izberite <strong>Zamrzni izvoz</strong>. Izvoz je zamrznjena kopija. Ob shranjenem časovnem žigu prenesite CSV ali JSON. Če iste podatke prenesete pozneje, ponovno odprite isto obdobje in uporabite shranjeni izvoz. Izvoz zajema denarne zapise za izbrano obdobje.",
+      "<strong>Zaključek meseca</strong> → ZIP. Preden ga delite, v datoteki manifest.json preverite različico modela, priložene izvirnike in manjkajoča dokazila."
     ],
     "after": [
       "Izvoz vključuje podrobnosti bančnih izpiskov, ki se končajo v izbranem obdobju, in povezave do njihovih izvirnikov. Vključuje terjatve in račune dobaviteljev do končnega datuma, kadar so na voljo. Izvoz navaja vse razdelke, ki jih ni bilo mogoče vključiti. Za prenos shranjenega izvoza s terjatvami potrebujete dostop do teh zapisov.",

@@ -120,7 +120,8 @@
       "In <strong>Finance</strong>, find <strong>Cash balances</strong> and choose <strong>Reports</strong>. Set <strong>From</strong> and <strong>Through</strong>, optionally choose a reporting currency, and select <strong>Apply period</strong>.",
       "Check account balances through the end date, including archived accounts. <strong>Cash flow</strong> shows receipts, payments, and net movement in each original currency. Transfers appear in the source entries and stay outside cash flow totals. Corrections count on the correction date.",
       "Choose a currency total to filter <strong>Source entries</strong>, then open an entry to see its details. Converted totals use saved rates for the exact entry date and show how many entries were excluded.",
-      "Under <strong>Accountant export</strong>, choose <strong>Freeze export</strong>. Download CSV or JSON beside the saved timestamp. To download the same data later, reopen the same period and use the saved export. The export is a frozen copy and covers cash records for the selected period."
+      "Under <strong>Accountant export</strong>, choose <strong>Freeze export</strong>. Download CSV or JSON beside the saved timestamp. To download the same data later, reopen the same period and use the saved export. The export is a frozen copy and covers cash records for the selected period.",
+      "<strong>Month end</strong> → ZIP. Open manifest.json to check the model version, included originals and missing evidence before sharing it."
     ],
     "after": [
       "The export includes details of bank statements that end in the selected period, along with links to their originals. It includes receivables and supplier bills through the end date, when available. The export lists any sections it could not include. To download a saved export that includes receivables, you need access to those records.",

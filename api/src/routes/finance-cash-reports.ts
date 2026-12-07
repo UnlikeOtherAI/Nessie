@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { fileContentDisposition } from '@nessie/runtime'
 import { FinanceCashResultSchema } from '@nessie/schemas/finance-cash'
 import {
+  accountantMonth, accountantPackageFilename, effectiveAccountantModels,
   FinanceCashReportExportRequestSchema, FinanceCashReportQuerySchema,
 } from '@nessie/schemas/finance-cash-reports'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
@@ -11,6 +12,10 @@ import {
 } from '../services/finance-cash-reports/service.js'
 import { cashExportCsv } from '../services/finance-cash-reports/csv.js'
 import type { ReadCashReportPayables } from '../services/finance-cash-reports/sections.js'
+import { readMonthEndChecklist } from '../services/finance-accountant-package/checklist.js'
+import { financeClientServiceFor } from './finance-clients.js'
+import { downloadAccountantPackage } from '../services/finance-accountant-package/service.js'
+import { FinanceCashError } from '../services/finance-cash/values.js'
 import type { RouteDeps } from './types.js'
 
 const path = '/api/finance/cash/reports'
@@ -33,6 +38,27 @@ export function registerFinanceCashReportRoutes(
     const { page, flow, sourceCurrency, ...period } = query
     return protect(view, () =>
       readCashReport(deps.prisma, actor, scope(actor.tenant), period, { page, flow, sourceCurrency }))
+  }))
+  app.get(path + '/month-end/:month', (request, reply) => run(request, reply, false, async (actor, protect) => {
+    if (!parse(empty, request.query, reply)) return
+    const params = parse(z.object({ month: accountantMonth }).strict(), request.params, reply)
+    if (!params) return
+    return protect(view, () => readMonthEndChecklist(deps.prisma, actor, params.month))
+  }))
+  app.get(path + '/accountant-packages/:model/:month', (request, reply) => run(request, reply, false, async (actor, protect) => {
+    if (!parse(empty, request.query, reply)) return
+    const params = parse(z.object({ model: z.string().max(80), month: accountantMonth }).strict(),
+      request.params, reply)
+    if (!params) return
+    const model = effectiveAccountantModels(params.month).find(item => item.id === params.model)
+    if (!model) throw new FinanceCashError('not_found')
+    const bytes = await protect([...view, { resourceType: 'finance_cash', action: 'create' }], () =>
+      downloadAccountantPackage(deps.prisma, actor, deps.fileService, model, params.month,
+        () => financeClientServiceFor(deps)))
+    return reply.type('application/zip')
+      .header('Content-Disposition', fileContentDisposition('attachment', accountantPackageFilename(model, params.month)))
+      .header('Content-Security-Policy', "default-src 'none'; sandbox").header('Referrer-Policy', 'no-referrer')
+      .send(bytes)
   }))
   app.post(path + '/exports', (request, reply) => run(request, reply, true, async actor => {
     if (!parse(empty, request.query, reply)) return
