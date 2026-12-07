@@ -17,7 +17,9 @@ const ImportQuerySchema = z.object({
   parentPageId: z.string().uuid().optional(), title: z.string().min(1).max(512).optional(),
 })
 
-const ReplacementQuery = z.object({ revision: z.string().regex(/^\d+$/u).transform(Number).pipe(z.number().int().nonnegative()) })
+const ReplacementQuery = z.object({
+  revision: z.string().regex(/^\d+$/u).transform(Number).pipe(z.number().int().nonnegative()),
+})
 
 const readPackageUpload = async (request: FastifyRequest, reply: FastifyReply) => {
   const file = await request.file()

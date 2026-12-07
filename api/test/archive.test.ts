@@ -43,7 +43,8 @@ test('ZIP and TAR list and extract nested files', { skip: !hasLibarchive }, asyn
         'nested/', 'nested/deeper folder/', 'nested/deeper folder/large.txt', 'nested/empty.txt', 'nested/hello.txt',
       ])
       const extracted = await readArchive(`sample.${format}`, bytes, true)
-      assert.deepEqual([...extracted.files.keys()], listing.entries.filter((entry) => !entry.isDirectory).map(({ name }) => name))
+      const filenames = listing.entries.filter((entry) => !entry.isDirectory).map(({ name }) => name)
+      assert.deepEqual([...extracted.files.keys()], filenames)
       assert.equal(extracted.files.get('nested/hello.txt')?.toString(), 'hello')
       assert.equal(extracted.files.get('nested/empty.txt')?.length, 0)
       assert.equal(extracted.files.get('nested/deeper folder/large.txt')?.toString(), 'z'.repeat(300 * 1024))
