@@ -64,7 +64,7 @@ export function MonthlyAccountantPackage() {
           setFailed(false)
         }} />
       </FormField>
-      {(models.length > 1 || !model && selected !== 'internal') && <FormField label={t('cashReports.packageCountry')}>
+      {(models.length > 1 || !model && selected !== 'internal') && <FormField className="finance-field" label={t('cashReports.packageCountry')}>
         <Select value={model?.id ?? ''} disabled={busy} onChange={e => setSelected(e.target.value)}>
           {!model && <option value="" disabled>{t('cashReports.packageCountry')}</option>}
           {models.map(m => <option key={m.id} value={m.id}>{m.country ? countries.of(m.country) : t('cashReports.internalPackage')}</option>)}
