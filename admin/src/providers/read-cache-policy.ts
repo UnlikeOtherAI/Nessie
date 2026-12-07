@@ -181,7 +181,7 @@ export const projectCachedRead = (key: QueryKey, data: unknown): unknown | undef
 export const readCacheScope = (baseUrl: string, me: MeResponse): string => {
   const authority = JSON.stringify([
     baseUrl.replace(/\/$/, ''), me.user.id, me.context.organizationId, me.context.projectId, me.context.teamId,
-    [...me.user.roleIds].sort(), me.user.superAdmin,
+    [...me.user.roleIds].sort(), me.user.superAdmin, me.context.allowedSections?.slice().sort(),
     (me.memberships ?? []).map((membership) => [
       membership.organizationId, membership.role,
       membership.projects.map((project) => [project.projectId,

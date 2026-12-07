@@ -2,7 +2,9 @@ import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/clien
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import type { PropsWithChildren } from 'react'
-import { BrowserRouter } from 'react-router-dom'
+import { SectionFeatureGate } from '../../src/layouts/admin-shell/SectionFeatureGate'
+import { useMainNavigation } from '../../src/navigation/useMainNavigation'
+import { BrowserRouter, Link, useLocation } from 'react-router-dom'
 import { configurableTeamSections, type TeamSectionPolicy } from '@nessie/schemas'
 import type {
   AutomaticMembershipResponse,
@@ -25,6 +27,12 @@ const params = new URLSearchParams(location.search)
 const SessionReady = ({ children }: PropsWithChildren) => {
   const { sessionState } = useAuthSession()
   return sessionState === 'loading' ? null : children
+}
+const MemberNavigation = () => {
+  const entries = useMainNavigation()
+  const { pathname } = useLocation()
+  return <><nav>{entries.map(item => <Link key={item.id} to={item.to}>{item.destination.title}</Link>)}</nav>
+    <SectionFeatureGate><output aria-label="Opened section">{pathname}</output></SectionFeatureGate></>
 }
 const scope = params.get('scope') === 'organization' ? 'organization' : 'team'
 // The team a team-scoped roster shows. By default the session's working team;
@@ -49,6 +57,7 @@ if (automaticAccess || scope === 'organization') {
     auth: { autoRedirectToSso: false, providerId: 'uoa',
       providerType: params.has('uoaActive') ? 'uoa' as const : 'local-bootstrap' as const },
     context: {
+      ...(params.has('memberView') ? { allowedSections: ['dev', 'comms'] } : {}),
       bootstrapMode: false,
       organizationId: '10000000-0000-4000-8000-000000000021',
       projectId: '10000000-0000-4000-8000-000000000022',
@@ -297,11 +306,11 @@ createRoot(root).render(
     <AuthSessionProvider><ApiClientProvider client={client}><FocusModeProvider><BrowserRouter>
       {/* The shell's toast surface, which the roster's confirmations go through. */}
       <SessionReady><ToastProvider>
-        <main className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
+        {params.has('memberView') ? <MemberNavigation /> : <main className="h-screen bg-[color:var(--main)] text-[color:var(--tx)]">
           <div className="flex justify-end p-3"><AlertsBell /></div>
           {/* `scope=organization` is the administrator's Everyone tab alone; otherwise the team's roster. */}
           <MembersRosterPanel organisation={scope === 'organization'} {...(scope === 'team' ? { team } : {})} />
-        </main>
+        </main>}
       </ToastProvider></SessionReady>
     </BrowserRouter></FocusModeProvider></ApiClientProvider></AuthSessionProvider>
   </QueryClientProvider>,

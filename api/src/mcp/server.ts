@@ -1,4 +1,4 @@
-import { canUseTeamSection } from '@nessie/team-admin'
+import type { ConfigurableTeamSection } from '@nessie/schemas'
 import { UoaRosterIdentityError } from '@nessie/team-admin'
 import type { T3CatalogToolServices } from '@nessie/executor-manage'
 import { boundedCodingSessionToolResult, type CodingSessionToolGateway } from '@nessie/executor-manage/coding-session-tools'
@@ -54,21 +54,15 @@ const inputJsonSchema = (tool: RegisteredTool): Tool['inputSchema'] => {
     : { type: 'object', properties: {} }
 }
 
-const mcpSection = (id: string) => {
-  if (id === 'documents' || id === 'tables') return null
-  if (id === 'projects' || id === 'finance') return id
-  if (id === 'coding-sessions') return 'dev'
-  if (id === 'agents' || id === 'team') return 'admin'
-  return 'comms'
-}
-
-const runTool = async (id: string, connection: McpConnection, tool: McpToolDefinition, input: Record<string, unknown>) => {
+const runTool = async (
+  section: ConfigurableTeamSection | null, connection: McpConnection, tool: McpToolDefinition, input: Record<string, unknown>,
+) => {
   const { teamId, ...toolInput } = input
   if (connection.requireTeamId && !teamId) return toolResult({ code: 'TEAM_REQUIRED', error: 'Choose a team from nessie_team_list.' }, true)
   const selected = selectConnectionTeam(connection.teams, teamId)
   if ('error' in selected) return toolResult(selected, true)
   let resolved
-  try { resolved = await connection.contextIn(selected.team) }
+  try { resolved = await connection.contextIn(selected.team, section) }
   catch (error) {
     // Anything thrown past here reaches the program verbatim, including database diagnostics.
     console.error(`[mcp] team admission for ${tool.name} failed`, error)
@@ -76,10 +70,6 @@ const runTool = async (id: string, connection: McpConnection, tool: McpToolDefin
   }
   if ('error' in resolved) return toolResult(resolved, true)
   try {
-    const section = mcpSection(id)
-    if (section && !await canUseTeamSection(resolved.context.prisma, resolved.context.actorContext, section)) {
-      return toolResult({ code: 'TEAM_SECTION_DENIED', error: 'You do not have access to this section in the selected team.' }, true)
-    }
     const payload = await tool.run(resolved.context, toolInput)
     if (tool.returnsMcpResult) return boundedCodingSessionToolResult(payload)
     if (payload instanceof McpImageResult) {
@@ -140,13 +130,13 @@ export const buildNessieMcpServer = (
       instructions: [
         'Nessie is a team workspace for projects and tickets, documents, agents, the team calendar, coding sessions, websites, Finance and customer work. Tables are available where enabled.',
         'Use nessie_tool_section_list to find a tool. Clients has sections for Inbox, Outbox and email, People and CRM, Campaigns, Channels and Phone.',
-        'Mail searches live personal and shared mailboxes available to this connection through mailbox selection or the account’s access setting. Clients · Inbox searches customer channel history.',
+        'Mail searches live personal and shared mailboxes available to this connection through mailbox selection or the accountâ€™s access setting. Clients Â· Inbox searches customer channel history.',
         'Call nessie_tool_section_get for one section or a list of tool names to read their effects and input schemas.',
         'Pass the tool name and its arguments to nessie_tool_run_read, nessie_tool_run_write or nessie_tool_run_delete, according to its effect.',
         'Use nessie_team_list to find connected teams and nessie_team_target for a team endpoint.' + (multiTeam ? ' Pass teamId alongside name and arguments on every runner call.' : ''),
-        'Tools run with the person’s access and the scopes they granted. Messaging customers, including sending newsletters, as well as spending and calls require clients_send.',
+        'Tools run with the personâ€™s access and the scopes they granted. Messaging customers, including sending newsletters, as well as spending and calls require clients_send.',
         'The person approves provider consent, enters passwords and secrets, pays at checkout, completes carrier verification, and answers requests for human approval.',
-        'The person also creates public document links, publishes knowledge pages and hires recruits. Read receipts and typing indicators come from the person’s app.',
+        'The person also creates public document links, publishes knowledge pages and hires recruits. Read receipts and typing indicators come from the personâ€™s app.',
         'In Finance the person records money, signs off statements, issues invoices and credits and sends them; those tools answer with the page where they do it.',
       ].join('\n'),
     },
@@ -155,12 +145,12 @@ export const buildNessieMcpServer = (
   const sections = nessieMcpToolSections(codingSessions, catalogServices, { tables: connection.tablesEnabled === true })
   const teamInput = connection.pathTeamId
     ? { teamId: z.literal(connection.pathTeamId).optional() } : teamIdInput()
-  const sectionTools = new Map<string, { id: string; tool: McpToolDefinition; registered: RegisteredTool }>()
-  for (const { id, tools } of sections) {
+  const sectionTools = new Map<string, { access: ConfigurableTeamSection | null; tool: McpToolDefinition; registered: RegisteredTool }>()
+  for (const { access, tools } of sections) {
     for (const tool of tools) {
       const registered = registerTool(server, { ...tool, inputSchema: { ...tool.inputSchema, ...teamInput } },
-        input => runTool(id, connection, tool, input))
-      sectionTools.set(tool.name, { id, tool, registered })
+        input => runTool(access, connection, tool, input))
+      sectionTools.set(tool.name, { access, tool, registered })
     }
   }
 
@@ -197,8 +187,8 @@ export const buildNessieMcpServer = (
     name: 'nessie_tool_section_list', title: 'List tool sections', effect: 'read', inputSchema: {},
     description: 'List Nessie tool sections and the names and titles of their tools. Use nessie_tool_section_get for the schemas you need.',
   }, async () => toolResult({
-    sections: sections.map(({ tools, ...section }) => ({
-      ...section, tools: tools.map(({ name, title }) => ({ name, title })),
+    sections: sections.map(({ id, title, summary, tools }) => ({
+      id, title, summary, tools: tools.map(({ name, title }) => ({ name, title })),
     })),
   }))
   listTool({
@@ -235,7 +225,7 @@ export const buildNessieMcpServer = (
       description: runnerDescriptions[effect],
       inputSchema: {
         name: z.string().min(1).describe('A tool name from nessie_tool_section_get.'),
-        arguments: z.record(z.unknown()).describe('The named tool’s inputs. On a multi-team connection, pass teamId on the runner call.'),
+        arguments: z.record(z.unknown()).describe('The named toolâ€™s inputs. On a multi-team connection, pass teamId on the runner call.'),
         ...teamInput,
       },
     }, async input => {
@@ -263,7 +253,7 @@ export const buildNessieMcpServer = (
       const toolInput = parsed.data as Record<string, unknown>
       const requiredEffect = tool.effectForInput?.(toolInput) ?? tool.effect
       if (requiredEffect !== effect) return wrongRunner(requiredEffect)
-      return runTool(entry.id, connection, tool, toolInput)
+      return runTool(entry.access, connection, tool, toolInput)
     })
   }
 

@@ -1,3 +1,4 @@
+import { canUseTeamSection } from '@nessie/db'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
@@ -50,5 +51,6 @@ export const requireT3EnvironmentHuman = async (
   if (!await executorHumanOrganizationRole(prisma, human.tenant.organizationId, human.actor.actorId, human)) {
     return t3EnvironmentNotFound()
   }
+  if (!await canUseTeamSection(prisma, human, 'dev')) throw new T3EnvironmentError('T3_ENVIRONMENT_SCOPE_DENIED')
   return human
 }

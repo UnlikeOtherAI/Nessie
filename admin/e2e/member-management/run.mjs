@@ -55,6 +55,23 @@ try {
       await settled()
       return card
     }
+    // A pasted protected URL loads the member's session and the production route gate.
+    const deniedUrl = `${ADMIN_URL}/finance/live/payroll?signedIn=1&memberView=1`
+    await page.route(deniedUrl, async route => {
+      const entry = await page.request.get(`${ADMIN_URL}/e2e/member-management/index.html`)
+      await route.fulfill({ contentType: 'text/html', body: (await entry.text())
+        .replace('<head>', '<head><base href="/e2e/member-management/">') })
+    })
+    await page.goto(deniedUrl)
+    await page.getByText('You do not have access to this section in this team. Ask a team administrator.').waitFor()
+    assert.equal(await page.getByRole('link', { name: 'Finance', exact: true }).count(), 0)
+    assert.equal(await page.getByLabel('Opened section').count(), 0)
+    await page.getByRole('button', { name: 'Channels', exact: true }).click()
+    await page.getByLabel('Opened section').getByText('/channels', { exact: true }).waitFor()
+    await page.getByRole('link', { name: 'Docs', exact: true }).click()
+    await page.getByLabel('Opened section').getByText('/knowledge-base', { exact: true }).waitFor()
+    await page.getByRole('link', { name: 'Dev', exact: true }).click()
+    await page.getByLabel('Opened section').getByText('/dev', { exact: true }).waitFor()
     await open('?signedIn=1')
     await page.getByText('Team section defaults', { exact: true }).first().click()
     await page.getByRole('combobox', { name: 'Finance', exact: true }).selectOption('false')

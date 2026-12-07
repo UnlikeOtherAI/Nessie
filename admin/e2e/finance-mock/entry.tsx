@@ -1,4 +1,4 @@
-import { SectionFeatureGate } from '../../src/layouts/SectionFeatureGate'
+import { SectionFeatureGate } from '../../src/layouts/admin-shell/SectionFeatureGate'
 import { retireTeamContent } from '../../src/lib/team-content-context'
 import { updateFinanceMock } from '../../src/components/features/finance/mock-store'
 import { applyFinanceCommand } from '../../src/components/features/finance/finance-transition'

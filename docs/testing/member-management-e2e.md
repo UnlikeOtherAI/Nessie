@@ -61,7 +61,12 @@ approval decision. An invitation awaiting UOA approval has not been sent, and
 approval belongs to UOA's organisation approval workflow rather than Nessie's
 member roster.
 
-The signed-in team roster also exercises inherited Finance access, an explicit personal allow and restoring inheritance at both widths.
+At both widths, the signed-in team roster exercises inherited Finance access, an
+explicit personal allow and restoring inheritance. A restricted member follows
+a Finance deep link, reads the denial, returns to Channels and opens Docs and
+Dev. The fixture supplies session and roster responses. For the PostgreSQL
+authority and payroll checks, export the isolated `DATABASE_URL` and run
+`pnpm exec turbo run test:team-section-access test:finance-payroll-records --filter=@nessie/api`.
 
 Run this fixture manually through the existing managed API/admin lifecycle;
 the runner opens the fixture on this worktree's admin port

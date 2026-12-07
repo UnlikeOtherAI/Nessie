@@ -1,4 +1,4 @@
-import { canUseTeamSection } from '@nessie/team-admin'
+import { canUseTeamSection } from '@nessie/db'
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import type { ConfigurableTeamSection, ToolCategoryId } from '@nessie/schemas'
 import { resolveRunTeamId } from '../pa-tools/access.js'
