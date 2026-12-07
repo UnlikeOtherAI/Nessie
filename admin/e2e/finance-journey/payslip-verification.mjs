@@ -53,7 +53,10 @@ async function confirmWithUi(page, incorrectEmail) {
   assert.equal(await content.getByText('Pay received', { exact: true }).count(), 0)
   await email.fill(emailCode)
   await factor.fill(factorCode)
+  const verified = page.waitForResponse(response => new URL(response.url()).pathname === confirmation
+    && response.request().postDataJSON()?.verification)
   await content.getByRole('button', { name: 'Confirm', exact: true }).click()
+  assert.equal((await verified).status(), 200)
 }
 
 try {
@@ -73,7 +76,12 @@ try {
       await page.goto(origin + '/finance/live/me?tab=payslips', { waitUntil: 'commit' })
       await confirmWithUi(page, desktop)
       const content = page.locator('main')
-      await content.getByRole('button', { name: /Oct 2026.*Oct 2026/ }).click()
+      console.log(viewport.width + 'px: signed proof accepted')
+      const row = content.getByRole('button', { name: /Oct 2026.*Oct 2026/ })
+      await row.waitFor().catch(async error => {
+        throw new Error(await content.innerText(), { cause: error })
+      })
+      await row.click()
       await page.waitForURL(url => /\/finance\/live\/me\/payslips\/[0-9a-f-]{36}$/.test(url.pathname))
       const id = new URL(page.url()).pathname.split('/').at(-1)
       assert.ok(id)
