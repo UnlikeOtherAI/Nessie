@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { canonicalizeInboxAddress, parseInboxRoute, type ParsedInboxRoute } from './mail/mailRoutes'
 import type { ChatSession } from './session'
 
 import { record, records, string as text, type ChatRecord } from './conversation-model'
@@ -10,10 +11,12 @@ export type WorkspaceProps = {
   api: ChatSession
   palette: Record<string, string>
   action: (id: string, value?: string) => void
+  address?: string
 }
 
 export type WorkspaceLocation =
-  | { kind: 'channels' | 'threads' | 'unread' | 'account' | 'web' }
+  | { kind: 'channels' | 'account' | 'web' }
+  | { kind: 'inbox'; route: ParsedInboxRoute; rawPath: string }
   | { kind: 'creation'; form: 'channel' | 'project' | 'message' }
   | { kind: 'files' | 'info' | 'search'; channelId: string }
   | { kind: 'room'; channelId: string; threadId?: string; rootId?: string }
@@ -24,13 +27,17 @@ const inspection = new RegExp('^/channels/(' + uuid + ')/(files|info|search)/?$'
 
 export function workspaceLocation(path: string): WorkspaceLocation {
   switch (path) {
-    case '/channels': return { kind: 'channels' }
-    case '/threads': return { kind: 'threads' }
-    case '/unread-messages': return { kind: 'unread' }
+    case '/channels':
+    case '/channels-home':
+      return { kind: 'channels' }
     case '/account-menu': return { kind: 'account' }
     case '/channels/new': return { kind: 'creation', form: 'message' }
     case '/compose/channel': return { kind: 'creation', form: 'channel' }
     case '/compose/project': return { kind: 'creation', form: 'project' }
+  }
+  const inboxRoute = parseInboxRoute(path)
+  if (inboxRoute) {
+    return { kind: 'inbox', route: inboxRoute, rawPath: canonicalizeInboxAddress(path) }
   }
   const match = room.exec(path)
   if (match) return { kind: 'room', channelId: match[1]!.toLowerCase(),
