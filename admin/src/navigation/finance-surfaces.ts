@@ -6,7 +6,7 @@ export const financeSurfaces: Surface[] = [
   { depth: 1, pattern: /^\/finance\/live\/me$/, root: '/finance', section: 'finance', type: 'detail',
     intent: { state: ['tab', 'page'] }, parent: 'origin', parentOf: () => ({ label: 'Back to Finance', pathname: '/finance' }) },
   { depth: 2, pattern: /^\/finance\/live\/me\/receipts\/([^/]+)$/, root: '/finance', section: 'finance', type: 'detail',
-    parent: 'origin', parentOf: () => ({ label: 'Back', pathname: '/finance/live/me' }), identityOf: m => 'employee-receipt:' + m[1] },
+    intent: { state: ['draft'] }, parent: 'origin', parentOf: () => ({ label: 'Back', pathname: '/finance/live/me' }), identityOf: m => 'employee-receipt:' + m[1] },
   { ...payrollSurface, pattern: /^\/finance\/live\/payroll$/, depth: 1, type: 'detail', intent: { state: ['tab'] },
     parentOf: () => ({ label: 'Back to Finance', pathname: '/finance' }) },
   { ...payrollSurface, pattern: /^\/finance\/live\/payroll\/(people|time)$/, depth: 1, type: 'detail',

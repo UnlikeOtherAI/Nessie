@@ -1,5 +1,7 @@
 {
   "employee": {
+    "check": "Check",
+    "deviceDraft": "This device could not keep a draft. Leave this page open until you send the receipt.",
     "title": "My pay and expenses",
     "intro": "Hand in receipts for things you paid for at work.",
     "queue": "Receipts to check",

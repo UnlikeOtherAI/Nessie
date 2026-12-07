@@ -88,7 +88,7 @@ export function EmployeeFinancePage({ staff = false }: { staff?: boolean }) {
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
     <ScreenHeader title={title} onBack={() => { void open(creating || reference ? base : staff ? '/finance/live/cash/receipts' : '/finance') }}
       actions={!staff && !reference && !creating && !showingPay && query.data ? [{ id: 'add', label: t('cash.action.receipt'),
-        priority: 100, primary: true, onSelect: () => { if (query.canUse()) void open(mePath + '/receipts/new') } }] : []} />
+        priority: 100, primary: true, onSelect: () => { if (query.canUse()) void open(mePath + '/receipts/new?draft=' + crypto.randomUUID()) } }] : []} />
     <PageBody><div className="grid gap-4">
       {!staff && !reference && !creating && (payroll.data?.available || tab === 'payslips' && payroll.isError) &&
         <TabBar ariaLabel={t('employee.title')} value={tab} onChange={setTab}
@@ -97,7 +97,8 @@ export function EmployeeFinancePage({ staff = false }: { staff?: boolean }) {
         <p>{t(cashErrorKey(query.error) === 'denied' ? 'cash.denied' : 'employee.unavailable')}</p>
         <button className="admin-button admin-button-secondary" onClick={query.refetch}>{t('cash.retry')}</button></div>
         : !query.data ? <p role="status">{t('cash.loading')}</p>
-        : creating ? <EmployeeReceiptForm canUse={query.canUse} onSaved={id => { void open(detailPath(id, false)) }} />
+        : creating ? <EmployeeReceiptForm draftId={z.string().uuid().safeParse(params.get('draft')).data}
+            canUse={query.canUse} onSaved={id => { void open(detailPath(id, false)) }} />
         : reference ? detail ? <EmployeeReceiptDetail key={detail.id} row={detail} staff={staff}
             canUse={query.canUse} refresh={query.refetch} />
           : <p>{t('cash.recordMissing')}</p>

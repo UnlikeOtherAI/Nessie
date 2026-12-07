@@ -57,6 +57,12 @@ export function registerEmployeeReceiptRoutes(app: FastifyInstance, deps: RouteD
     const input = parse(EmployeeReceiptSubmitSchema, req.body, res)
     if (input) return submitEmployeeReceipt(deps.prisma, deps.fileService, access, input)
   }))
+  app.get(me + '/requests/:key', (req, res) => own(req, res, async access => {
+    const ref = parse(z.object({ key: z.string().uuid() }).strict(), req.params, res)
+    if (!ref || !parse(noFields, req.query, res)) return
+    return { receipt: await deps.prisma.financeEmployeeReceipt.findFirst({ where: { book: access.scope,
+      uoaSubject: access.uoaSubject, requestKey: ref.key }, select: { id: true } }) }
+  }))
   app.post(me + '/scan', upload, (req, res) => own(req, res, async access => {
     if (!parse(noFields, req.query, res)) return
     const source = parse(FinanceReceiptOriginalSchema, req.body, res)
