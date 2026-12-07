@@ -38,5 +38,6 @@
   "loading": "Zeiteinträge werden geladen…",
   "error": "Die Änderung konnte nicht bestätigt werden. Prüfen Sie vor einem erneuten Versuch den aktuellen Stand.",
   "refresh": "Einträge prüfen",
-  "import": "Stunden importieren"
+  "import": "Stunden importieren",
+  "departmentChange": "Diese Stunden gehören zu einer anderen Abteilung als der Abrechnungseintrag. Prüfen Sie das Wechseldatum unter „Gehalt und Vertrag“ und verwenden Sie für jede Abteilung einen eigenen Abrechnungszeitraum."
 }

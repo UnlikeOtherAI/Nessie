@@ -38,5 +38,6 @@
   "loading": "Loading time records…",
   "error": "Could not confirm the change. Check the latest records before trying again.",
   "refresh": "Check records",
-  "import": "Bring in hours"
+  "import": "Bring in hours",
+  "departmentChange": "These hours belong to a different department from the pay entry. Check the transfer date in Pay and contract and use separate pay periods for each department."
 }

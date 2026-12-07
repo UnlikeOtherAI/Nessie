@@ -38,5 +38,6 @@
   "loading": "Cargando registros de horas…",
   "error": "No se pudo confirmar el cambio. Comprueba los registros antes de volver a intentarlo.",
   "refresh": "Consultar registros",
-  "import": "Importar horas"
+  "import": "Importar horas",
+  "departmentChange": "Estas horas corresponden a un departamento distinto del que figura en la nómina. Comprueba la fecha del traslado en los datos del contrato y utiliza un período de nómina distinto para cada departamento."
 }
