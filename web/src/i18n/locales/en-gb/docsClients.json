@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "Set up employers and departments",
+    "text": [
+      "In <strong>Admin › Finance › Employers and departments</strong>, add an employer and choose its country before entering its legal details. In <strong>Payroll</strong>, set the effective date and whether a second person must approve. Add departments and their cost codes."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Record hours and absences",
+    "text": [
+      "In <strong>Finance › Payroll › Time and absences</strong>, select a pay period and a person. Record their hours or leave for each day. Review and approve the entries before using them in payroll.",
+      "To record your own time, open <strong>Finance › My pay and expenses › Time and absences</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Import people or pay amounts",
+    "text": [
+      "In <strong>People on payroll</strong>, choose <strong>Import people</strong>. For amounts from your payroll provider, open a draft pay run and choose <strong>Bring in amounts</strong>. Match the columns, review the rows and apply the import."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Find your payslips",
+    "text": [
+      "In <strong>Finance › My pay and expenses › Payslips</strong>, confirm your identity to view and download your issued payslips."
+    ]
+  },
   "financePayroll": {
     "title": "Run payroll",
     "steps": [
       "In Finance, open People on payroll. Add the pay number, then enter the contract terms and the date they take effect.",
       "Open Payroll and start a pay run. Open each person to review earnings, deductions and employer contributions. Record the source when entering figures by hand.",
-      "A second person approves the figures. Finish the run to issue payslips. To fix a finished run, open it and create a correction for the difference."
+      "Follow the pay run’s approval rule. Finish the run to issue payslips. To fix a finished run, open it and create a correction for the difference."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "If a connected program requests a change to Xero books ownership, open <strong>Apps</strong> › <strong>Xero</strong> › <strong>Overview</strong>. Select the team connection and check the Xero organisation, then confirm or decline the request. Native Nessie Finance works without Xero."
     ],
     "items": [
+      "<financePayrollSetup>Set up employers and departments</financePayrollSetup>",
+      "<financePayroll>Run payroll</financePayroll>",
+      "<financePayrollTime>Record hours and absences</financePayrollTime>",
+      "<financePayrollImport>Import people or pay amounts</financePayrollImport>",
+      "<financePayrollPayslips>Find your payslips</financePayrollPayslips>",
       "<financeClientBalance>Check a client’s balance</financeClientBalance>",
       "<financeAccounts>Review accounts and correct transactions</financeAccounts>",
       "<financeCategories>Categorise and tag transactions</financeCategories>",

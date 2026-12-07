@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "设置雇主和部门",
+    "text": [
+      "在<strong>管理 › 财务 › 雇主与部门</strong>中，先添加一个雇主并选择其所在国家/地区，然后再录入该雇主的法定信息。在<strong>薪资</strong>中，设置生效日期，以及是否需要第二人审批。 添加部门及其成本代码。"
+    ]
+  },
+  "financePayrollTime": {
+    "title": "记录工时和缺勤",
+    "text": [
+      "在<strong>财务 › 薪资 › 工时与缺勤</strong>中，选择一个工资周期和一名员工。逐日记录其工时或休假。在将记录用于薪资核算之前，先审核并批准这些记录。",
+      "要记录自己的工时，请打开<strong>财务 › 我的薪酬与报销 › 工时与缺勤</strong>。"
+    ]
+  },
+  "financePayrollImport": {
+    "title": "导入人员或薪资金额",
+    "text": [
+      "在<strong>薪资在册人员</strong>中，选择<strong>导入人员</strong>。对于来自薪资服务商的金额，请打开一个草稿工资周期并选择<strong>引入金额</strong>。匹配各列、审核各行数据，然后应用导入。"
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "查找您的工资单",
+    "text": [
+      "在<strong>财务 › 我的薪酬与报销 › 工资单</strong>中，验证您的身份，即可查看和下载已签发的工资单。"
+    ]
+  },
   "financePayroll": {
     "title": "处理工资",
     "steps": [
       "在财务中打开员工薪资名单，添加员工编号、合同条款和生效日期。",
       "开始一个工资周期，逐人核对收入、扣款和雇主缴费。手动录入金额时请注明来源。",
-      "由另一人审批金额。完成周期后即可发放工资单。要更正已完成的周期，请将差额记为更正。"
+      "请遵循该工资周期的审批规则。完成该工资周期即可签发工资单。如需更正已完成的工资周期，请打开该周期并针对差额创建一条更正记录。"
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "如果已连接的程序请求更改 Xero 账簿的所有权，请打开<strong>应用</strong> › <strong>Xero</strong> › <strong>概览</strong>。选择团队连接，核对 Xero 组织，再确认或拒绝请求。Nessie 自带的财务功能无需 Xero 即可使用。"
     ],
     "items": [
+      "<financePayrollSetup>设置雇主和部门</financePayrollSetup>",
+      "<financePayroll>处理工资</financePayroll>",
+      "<financePayrollTime>记录工时和缺勤</financePayrollTime>",
+      "<financePayrollImport>导入人员或薪资金额</financePayrollImport>",
+      "<financePayrollPayslips>查找您的工资单</financePayrollPayslips>",
       "<financeClientBalance>查看客户余额</financeClientBalance>",
       "<financeAccounts>查看账户并更正交易</financeAccounts>",
       "<financeCategories>分类并标记交易</financeCategories>",

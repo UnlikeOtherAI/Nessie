@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "Nastavenie zamestnávateľov a útvarov",
+    "text": [
+      "V časti <strong>Správa › Financie › Zamestnávatelia a útvary</strong> pridajte zamestnávateľa a pred zadaním jeho právnych údajov vyberte krajinu. V časti <strong>Mzdy</strong> nastavte dátum účinnosti a to, či musí druhá osoba schváliť. Pridajte oddelenia a ich nákladové kódy."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Zaznamenanie hodín a neprítomností",
+    "text": [
+      "V časti <strong>Financie › Mzdy › Čas a neprítomnosti</strong> vyberte výplatné obdobie a osobu. Zaznamenajte jej hodiny alebo dovolenku za každý deň. Pred použitím záznamov v mzdách ich skontrolujte a schvaľte.",
+      "Ak chcete zaznamenať vlastný pracovný čas, otvorte <strong>Financie › Moja mzda a náklady › Čas a neprítomnosti</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Import osôb alebo mzdových súm",
+    "text": [
+      "V časti <strong>Osoby v mzde</strong> vyberte možnosť <strong>Import osôb</strong>. Ak ide o sumy z vášho poskytovateľa miezd, otvorte koncept spracovania miezd a vyberte možnosť <strong>Načítať sumy</strong>. Spárovaním stĺpcov skontrolujte riadky a import použite."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Nájdenie výplatných pások",
+    "text": [
+      "V časti <strong>Financie › Moja mzda a náklady › Výplatné pásky</strong> potvrďte svoju identitu, aby ste si mohli zobraziť a prevziať vydané výplatné pásky."
+    ]
+  },
   "financePayroll": {
     "title": "Spracovanie miezd",
     "steps": [
       "Vo financiách otvorte zoznam zamestnancov. Pridajte osobné číslo a zmluvné podmienky s dátumom účinnosti.",
       "Spustite spracovanie miezd. Pri každom zamestnancovi skontrolujte zárobok, zrážky a odvody zamestnávateľa. Pri ručne zadaných sumách uveďte zdroj.",
-      "Sumy schvaľuje iná osoba. Ukončením spracovania vystavíte výplatné pásky. V uzavretom období zaznamenajte rozdiel ako opravu."
+      "Postupujte podľa pravidla na schválenie spracovania miezd. Spracovanie miezd dokončite, aby ste vydali výplatné pásky. Ak chcete opraviť dokončené spracovanie miezd, otvorte ho a vytvorte opravu rozdielu."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "Ak pripojený program požiada o zmenu správy účtovníctva v Xero, otvorte <strong>Aplikácie</strong> › <strong>Xero</strong> › <strong>Prehľad</strong>. Vyberte pripojenie tímu a skontrolujte organizáciu v Xero, potom žiadosť potvrďte alebo zamietnite. Financie v Nessie fungujú aj bez Xero."
     ],
     "items": [
+      "<financePayrollSetup>Nastavenie zamestnávateľov a útvarov</financePayrollSetup>",
+      "<financePayroll>Spracovanie miezd</financePayroll>",
+      "<financePayrollTime>Zaznamenanie hodín a neprítomností</financePayrollTime>",
+      "<financePayrollImport>Import osôb alebo mzdových súm</financePayrollImport>",
+      "<financePayrollPayslips>Nájdenie výplatných pások</financePayrollPayslips>",
       "<financeClientBalance>Skontrolujte zostatok klienta</financeClientBalance>",
       "<financeAccounts>Kontrola účtov a oprava transakcií</financeAccounts>",
       "<financeCategories>Kategorizácia a označovanie transakcií</financeCategories>",

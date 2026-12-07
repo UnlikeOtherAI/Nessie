@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "Fostóirí agus rannóga a shocrú",
+    "text": [
+      "Faoi <strong>Riarachán › Airgeadas › Fostóirí agus rannóga</strong>, cuir fostóir leis agus roghnaigh a thír sula gcuireann tú a shonraí dlíthiúla isteach. Faoi <strong>Párolla</strong>, socraigh an dáta éifeachta agus cinntigh an gá do dhuine eile ceadú a thabhairt. Cuir na rannóga agus a gcóid chostais leis."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Uaireanta oibre agus asláithreachtaí a thaifeadadh",
+    "text": [
+      "Faoi <strong>Airgeadas › Párolla › Am oibre agus asláithreachtaí</strong>, roghnaigh tréimhse pá agus duine. Taifead uaireanta oibre nó saoire gach lá. Seiceáil agus ceadaigh na hiontrálacha sula n-úsáideann tú iad sa phárolla.",
+      "Chun d’uaireanta féin a thaifeadadh, oscail <strong>Airgeadas › Mo phá agus mo chostais › Am oibre agus asláithreachtaí</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Fostaithe nó suimeanna pá a iompórtáil",
+    "text": [
+      "Faoi <strong>Daoine ar an bpárolla</strong>, roghnaigh <strong>Iompórtáil fostaithe</strong>. Chun suimeanna ó do sholáthraí párolla a thabhairt isteach, oscail dréacht den ríomh pá agus roghnaigh <strong>Iompórtáil suimeanna</strong>. Meaitseáil na colúin, seiceáil na rónna agus cuir an t-iompórtáil i bhfeidhm."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Do dhuillíní pá a fheiceáil",
+    "text": [
+      "Faoi <strong>Airgeadas › Mo phá agus mo chostais › Duillíní pá</strong>, deimhnigh d’aitheantas chun na duillíní pá a eisíodh duit a fheiceáil agus a íoslódáil."
+    ]
+  },
   "financePayroll": {
     "title": "Rith an párolla",
     "steps": [
       "Faoi Airgeadas, oscail liosta na bhfostaithe. Cuir isteach uimhir phá an fhostaí agus téarmaí an chonartha leis an dáta tosaithe.",
       "Tosaigh rith párolla. Seiceáil tuilleamh, asbhaintí agus ranníocaíochtaí an fhostóra do gach duine. Luaigh foinse na suimeanna a iontrálann tú de láimh.",
-      "Ceadaíonn duine eile na suimeanna. Críochnaigh an rith chun duillíní pá a eisiúint. Le rith críochnaithe a cheartú, taifead an difríocht mar cheartúchán."
+      "Lean riail cheadaithe an ríofa pá. Críochnaigh an ríomh chun na duillíní pá a eisiúint. Chun ríomh críochnaithe a cheartú, oscail é agus cruthaigh ceartúchán don difríocht."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "Má iarrann ríomhchlár nasctha athrú ar úinéireacht na leabhar in Xero, oscail <strong>Aipeanna</strong> › <strong>Xero</strong> › <strong>Forbhreathnú</strong>. Roghnaigh nasc na foirne, seiceáil an eagraíocht Xero, ansin deimhnigh nó diúltaigh don iarratas. Oibríonn Airgeadas Nessie gan Xero."
     ],
     "items": [
+      "<financePayrollSetup>Fostóirí agus rannóga a shocrú</financePayrollSetup>",
+      "<financePayroll>Rith an párolla</financePayroll>",
+      "<financePayrollTime>Uaireanta oibre agus asláithreachtaí a thaifeadadh</financePayrollTime>",
+      "<financePayrollImport>Fostaithe nó suimeanna pá a iompórtáil</financePayrollImport>",
+      "<financePayrollPayslips>Do dhuillíní pá a fheiceáil</financePayrollPayslips>",
       "<financeClientBalance>Seiceáil iarmhéid cliaint</financeClientBalance>",
       "<financeAccounts>Athbhreithnigh cuntais agus ceartaigh idirbhearta</financeAccounts>",
       "<financeCategories>Catagóiriú agus lipéadú idirbhearta</financeCategories>",

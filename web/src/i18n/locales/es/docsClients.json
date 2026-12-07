@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "Configure las entidades empleadoras y los departamentos",
+    "text": [
+      "En <strong>Administración › Finanzas › Entidades empleadoras y departamentos</strong>, añada una entidad empleadora y elija su país antes de introducir sus datos legales. En <strong>Nómina</strong>, indique la fecha de vigencia y si una segunda persona debe aprobar. Añade los departamentos y sus códigos de coste."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Registre horas y ausencias",
+    "text": [
+      "En <strong>Finanzas › Nómina › Horas y ausencias</strong>, seleccione un periodo de pago y una persona. Registre sus horas o permisos para cada día. Revise y apruebe los registros antes de usarlos en nómina.",
+      "Para registrar tus propias horas, abre <strong>Finanzas › Mi nómina y mis gastos › Horas y ausencias</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Importe personal o importes",
+    "text": [
+      "En <strong>Personal en nómina</strong>, elija <strong>Importar personal</strong>. Para los importes de su proveedor de nómina, abra un proceso de nómina en borrador y elija <strong>Importar importes</strong>. Empareje las columnas, revise las filas y aplique la importación."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Encuentre sus nóminas",
+    "text": [
+      "En <strong>Finanzas › Mi nómina y mis gastos › Nóminas</strong>, confirme su identidad para ver y descargar las nóminas emitidas."
+    ]
+  },
   "financePayroll": {
     "title": "Procesar la nómina",
     "steps": [
       "En Finanzas, abra Personal en nómina. Añada el número de empleado y las condiciones del contrato con su fecha de vigencia.",
       "En Nómina, inicie un proceso. Abra el detalle de cada persona y revise los devengos, las deducciones y las cotizaciones empresariales. Indique la procedencia de las cifras introducidas a mano.",
-      "Otra persona aprueba los importes. Finalice la nómina para emitir los recibos. Si detecta un error después, cree una corrección por la diferencia."
+      "Siga la regla de aprobación del proceso de nómina. Finalice el proceso para emitir las nóminas. Para corregir un proceso finalizado, ábralo y cree una corrección por la diferencia."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "Si un programa conectado solicita cambiar la titularidad de los libros de Xero, abre <strong>Aplicaciones</strong> › <strong>Xero</strong> › <strong>Resumen</strong>. Selecciona la conexión del equipo, comprueba la organización de Xero y confirma o rechaza la solicitud. Finanzas de Nessie funciona sin Xero."
     ],
     "items": [
+      "<financePayrollSetup>Configure las entidades empleadoras y los departamentos</financePayrollSetup>",
+      "<financePayroll>Procesar la nómina</financePayroll>",
+      "<financePayrollTime>Registre horas y ausencias</financePayrollTime>",
+      "<financePayrollImport>Importe personal o importes</financePayrollImport>",
+      "<financePayrollPayslips>Encuentre sus nóminas</financePayrollPayslips>",
       "<financeClientBalance>Consulta el saldo de un cliente</financeClientBalance>",
       "<financeAccounts>Revisar cuentas y corregir movimientos</financeAccounts>",
       "<financeCategories>Clasificar y etiquetar transacciones</financeCategories>",

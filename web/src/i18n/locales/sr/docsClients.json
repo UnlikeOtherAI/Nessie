@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "Podešavanje poslodavaca i odeljenja",
+    "text": [
+      "U odeljku <strong>Administracija › Finansije › Poslodavci i odeljenja</strong> dodajte poslodavca. Izaberite državu pre unosa pravnih podataka. U odeljku <strong>Obračun zarada</strong> podesite datum početka primene i odredite da li je potrebno odobrenje druge osobe. Dodajte odeljenja i njihove šifre troškova."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Evidentiranje radnog vremena i odsustva",
+    "text": [
+      "U odeljku <strong>Finansije › Obračun zarada › Radno vreme i odsustva</strong> izaberite obračunski period i osobu. Za svaki dan evidentirajte radne sate ili odsustvo. Pregledajte i odobrite unose pre obračuna zarada.",
+      "Da biste evidentirali sopstvene radne sate, otvorite <strong>Finansije › Moja zarada i troškovi › Radno vreme i odsustva</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Uvoz zaposlenih ili iznosa zarade",
+    "text": [
+      "U odeljku <strong>Zaposleni na platnom spisku</strong> izaberite <strong>Uvezi zaposlene</strong>. Za iznose iz servisa za obračun zarada otvorite nacrt obračuna i izaberite <strong>Uvezi iznose</strong>. Uparite kolone, pregledajte redove i potvrdite uvoz."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Pregled obračunskih listića",
+    "text": [
+      "U odeljku <strong>Finansije › Moja zarada i troškovi › Obračunski listići</strong> potvrdite identitet da biste videli i preuzeli izdate obračunske listiće."
+    ]
+  },
   "financePayroll": {
     "title": "Обрачун зарада",
     "steps": [
       "У Финансијама отворите списак запослених. Унесите број запосленог и услове уговора са датумом почетка примене.",
       "Покрените обрачун зарада. За сваку особу проверите зараду, одбитке и доприносе послодавца. Наведите извор ручно унетих износа.",
-      "Друга особа одобрава износе. Завршите обрачун да бисте издали обрачунске листиће. За исправку завршеног обрачуна евидентирајте разлику."
+      "Pratite pravilo odobravanja za taj obračun. Završite obračun da biste izdali obračunske listiće. Da biste ispravili završen obračun, otvorite ga i unesite ispravku za razliku."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "Ako povezani program zatraži promenu vlasništva nad poslovnim knjigama u Xeru, otvorite <strong>Aplikacije</strong> › <strong>Xero</strong> › <strong>Pregled</strong>. Izaberite vezu tima, proverite organizaciju u Xeru i potvrdite ili odbijte zahtev. Nessie finansije rade i bez Xera."
     ],
     "items": [
+      "<financePayrollSetup>Podešavanje poslodavaca i odeljenja</financePayrollSetup>",
+      "<financePayroll>Обрачун зарада</financePayroll>",
+      "<financePayrollTime>Evidentiranje radnog vremena i odsustva</financePayrollTime>",
+      "<financePayrollImport>Uvoz zaposlenih ili iznosa zarade</financePayrollImport>",
+      "<financePayrollPayslips>Pregled obračunskih listića</financePayrollPayslips>",
       "<financeClientBalance>Proverite stanje klijenta</financeClientBalance>",
       "<financeAccounts>Pregled računa i ispravljanje transakcija</financeAccounts>",
       "<financeCategories>Kategorizujte i označite transakcije</financeCategories>",

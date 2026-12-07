@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "Configurar entidades empregadoras e departamentos",
+    "text": [
+      "Em <strong>Admin › Finanças › Entidades empregadoras e departamentos</strong>, adicione uma entidade empregadora e escolha o respetivo país antes de introduzir os dados legais. Em <strong>Processamento salarial</strong>, defina a data de vigência e se um segundo responsável tem de aprovar. Adicione os departamentos e os respetivos códigos de custo."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Registar horas e ausências",
+    "text": [
+      "Em <strong>Finanças › Processamento salarial › Horas e ausências</strong>, selecione um período de processamento e uma pessoa. Registe as suas horas ou o seu descanso para cada dia. Reveja e aprove os registos antes de os utilizar no processamento salarial.",
+      "Para registar as suas próprias horas, abra <strong>Finanças › A minha remuneração e despesas › Horas e ausências</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Importar pessoas ou valores de remuneração",
+    "text": [
+      "Em <strong>Pessoas no processamento salarial</strong>, escolha <strong>Importar pessoas</strong>. Para valores do seu prestador de processamento salarial, abra um processamento salarial em rascunho e escolha <strong>Introduzir valores</strong>. Faça a correspondência das colunas, reveja as linhas e aplique a importação."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Encontrar os seus recibos de vencimento",
+    "text": [
+      "Em <strong>Finanças › A minha remuneração e despesas › Recibos de vencimento</strong>, confirme a sua identidade para ver e transferir os recibos de vencimento emitidos."
+    ]
+  },
   "financePayroll": {
     "title": "Processar salários",
     "steps": [
       "Em Finanças, abra a lista de trabalhadores. Adicione o número de trabalhador e as condições do contrato com a data de início de vigência.",
       "Inicie um processamento salarial. Verifique as remunerações, os descontos e as contribuições da entidade empregadora de cada pessoa. Registe a origem dos valores introduzidos manualmente.",
-      "Outra pessoa aprova os montantes. Conclua o processamento para emitir os recibos de vencimento. Para corrigir um período concluído, registe a diferença como correção."
+      "Cumpra a regra de aprovação do processamento salarial. Conclua o processamento para emitir os recibos de vencimento. Para corrigir um processamento concluído, abra-o e crie uma correção da diferença."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "Se um programa ligado pedir uma alteração da titularidade dos livros do Xero, abra <strong>Aplicações</strong> › <strong>Xero</strong> › <strong>Visão geral</strong>. Selecione a ligação da equipa, verifique a organização do Xero e confirme ou recuse o pedido. As Finanças da Nessie funcionam sem o Xero."
     ],
     "items": [
+      "<financePayrollSetup>Configurar entidades empregadoras e departamentos</financePayrollSetup>",
+      "<financePayroll>Processar salários</financePayroll>",
+      "<financePayrollTime>Registar horas e ausências</financePayrollTime>",
+      "<financePayrollImport>Importar pessoas ou valores de remuneração</financePayrollImport>",
+      "<financePayrollPayslips>Encontrar os seus recibos de vencimento</financePayrollPayslips>",
       "<financeClientBalance>Consultar o saldo de um cliente</financeClientBalance>",
       "<financeAccounts>Rever contas e corrigir transações</financeAccounts>",
       "<financeCategories>Categorizar e etiquetar transações</financeCategories>",

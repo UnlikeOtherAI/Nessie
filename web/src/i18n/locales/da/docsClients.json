@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "Opsæt arbejdsgivere og afdelinger",
+    "text": [
+      "Under <strong>Admin › Økonomi › Arbejdsgivere og afdelinger</strong> skal du tilføje en arbejdsgiver og vælge dens land, før du angiver dens juridiske oplysninger. Under <strong>Løn</strong> skal du angive ikrafttrædelsesdatoen og om en anden person skal godkende. Tilføj afdelingerne og deres omkostningskoder."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Registrér timer og fravær",
+    "text": [
+      "Under <strong>Økonomi › Løn › Tid og fravær</strong> skal du vælge en lønperiode og en medarbejder. Registrér vedkommendes timer eller orlov for hver dag. Gennemgå og godkend registreringerne, før du bruger dem i lønkørslen.",
+      "Åbn <strong>Økonomi › Min løn og udgifter › Tid og fravær</strong> for at registrere din egen tid."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Importér medarbejdere eller lønbeløb",
+    "text": [
+      "Under <strong>Medarbejdere på løn</strong> skal du vælge <strong>Importér medarbejdere</strong>. For beløb fra din lønudbyder skal du åbne et kladde­kørsel og vælge <strong>Indlæs beløb</strong>. Match kolonnerne, gennemgå rækkerne og gennemfør importen."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Find dine lønsedler",
+    "text": [
+      "Under <strong>Økonomi › Min løn og udgifter › Lønsedler</strong> skal du bekræfte din identitet for at se og downloade dine udstedte lønsedler."
+    ]
+  },
   "financePayroll": {
     "title": "Kør løn",
     "steps": [
       "Åbn medarbejderlisten under Økonomi. Tilføj medarbejdernummer og ansættelsesvilkår med gyldighedsdato.",
       "Start en lønkørsel. Gennemgå løn, fradrag og arbejdsgiverbidrag for hver medarbejder. Angiv kilden til manuelt indtastede beløb.",
-      "En anden person godkender beløbene. Afslut kørslen for at udstede lønsedler. Ret en afsluttet kørsel med en korrektion på forskelsbeløbet."
+      "Følg lønkørselens godkendelsesregel. Afslut kørslen for at udstede lønsedler. For at rette en afsluttet kørsel skal du åbne den og oprette en korrektion af differencen."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "Hvis et tilsluttet program anmoder om at ændre ejerskabet af regnskabet i Xero, skal du åbne <strong>Apps</strong> › <strong>Xero</strong> › <strong>Oversigt</strong>. Vælg teamets forbindelse, kontrollér organisationen i Xero, og bekræft eller afvis anmodningen. Økonomi i Nessie fungerer også uden Xero."
     ],
     "items": [
+      "<financePayrollSetup>Opsæt arbejdsgivere og afdelinger</financePayrollSetup>",
+      "<financePayroll>Kør løn</financePayroll>",
+      "<financePayrollTime>Registrér timer og fravær</financePayrollTime>",
+      "<financePayrollImport>Importér medarbejdere eller lønbeløb</financePayrollImport>",
+      "<financePayrollPayslips>Find dine lønsedler</financePayrollPayslips>",
       "<financeClientBalance>Se en kundes saldo</financeClientBalance>",
       "<financeAccounts>Gennemgå konti og ret transaktioner</financeAccounts>",
       "<financeCategories>Kategorisér og mærk transaktioner</financeCategories>",

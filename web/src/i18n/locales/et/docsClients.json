@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "Tööandjate ja osakondade seadistamine",
+    "text": [
+      "Lisage jaotises <strong>Haldus › Finantsid › Tööandjad ja osakonnad</strong> tööandja. Valige riik enne juriidiliste andmete sisestamist. Määrake jaotises <strong>Palgaarvestus</strong> jõustumiskuupäev ja otsustage, kas kinnitama peab ka teine inimene. Lisage osakonnad ja nende kulukoodid."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Töötundide ja puudumiste märkimine",
+    "text": [
+      "Valige jaotises <strong>Finantsid › Palgaarvestus › Tööaeg ja puudumised</strong> palgaperiood ja töötaja. Sisestage iga päeva töötunnid või puudumine. Vaadake kanded üle ja kinnitage need enne palgaarvestust.",
+      "Enda töötundide sisestamiseks avage <strong>Finantsid › Minu palk ja kulud › Tööaeg ja puudumised</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Töötajate või palgasummade importimine",
+    "text": [
+      "Valige jaotises <strong>Palgaarvestuse töötajad</strong> käsk <strong>Impordi töötajad</strong>. Palgaarvestuse teenusepakkuja summade jaoks avage palgaarvestuse mustand ja valige <strong>Impordi summad</strong>. Sobitage veerud, kontrollige read ja kinnitage import."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Palgalehtede vaatamine",
+    "text": [
+      "Kinnitage oma isik jaotises <strong>Finantsid › Minu palk ja kulud › Palgalehed</strong>, et näha ja alla laadida väljastatud palgalehed."
+    ]
+  },
   "financePayroll": {
     "title": "Palgaarvestus",
     "steps": [
       "Avage rahanduse jaotises töötajate nimekiri. Lisage töötaja number ja lepingutingimused koos jõustumiskuupäevaga.",
       "Alustage palgaarvestust. Kontrollige iga töötaja töötasu, kinnipidamisi ja tööandja makseid. Käsitsi sisestatud summade juurde märkige allikas.",
-      "Teine inimene kinnitab summad. Palgateatiste väljastamiseks lõpetage arvestus. Lõpetatud arvestuse parandamiseks sisestage vahe eraldi parandusena."
+      "Järgige selle palgaarvestuse kinnitamise reeglit. Palgalehtede väljastamiseks lõpetage arvestus. Lõpetatud palgaarvestuse parandamiseks avage see ja koostage vahe kohta paranduskirje."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "Kui ühendatud programm taotleb Xero raamatupidamise kuuluvuse muutmist, ava <strong>Rakendused</strong> › <strong>Xero</strong> › <strong>Ülevaade</strong>. Vali tiimi ühendus, kontrolli Xero organisatsiooni ning kinnita taotlus või lükka see tagasi. Nessie finantsid töötavad ka ilma Xerota."
     ],
     "items": [
+      "<financePayrollSetup>Tööandjate ja osakondade seadistamine</financePayrollSetup>",
+      "<financePayroll>Palgaarvestus</financePayroll>",
+      "<financePayrollTime>Töötundide ja puudumiste märkimine</financePayrollTime>",
+      "<financePayrollImport>Töötajate või palgasummade importimine</financePayrollImport>",
+      "<financePayrollPayslips>Palgalehtede vaatamine</financePayrollPayslips>",
       "<financeClientBalance>Kontrolli kliendi saldot</financeClientBalance>",
       "<financeAccounts>Kontode ülevaatamine ja tehingute parandamine</financeAccounts>",
       "<financeCategories>Tehingute kategoriseerimine ja märgendamine</financeCategories>",

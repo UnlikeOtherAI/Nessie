@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "Postavljanje poslodavaca i odjela",
+    "text": [
+      "U izborniku <strong>Admin › Finance › Poslodavci i odjeli</strong> dodajte poslodavca i odaberite njegovu državu prije unošenja pravnih podataka. U modulu <strong>Obrčun plata</strong> postavite datum važenja i navedite je li potrebna odobrenja drugog lica. Dodajte odjele i njihove šifre troškova."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Evidentiranje radnih sati i odsustava",
+    "text": [
+      "U izborniku <strong>Finance › Obrčun plata › Vrijeme i odsustva</strong> odaberite obračunski period i osobu. Zabilježite njene sate ili odsustvo za svaki dan. Pregledajte i odobrite unose prije nego što ih koristite u obračunu plata.",
+      "Za unos vlastitih sati otvorite <strong>Finance › Moja primanja i troškovi › Vrijeme i odsustva</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Uvoz osoba ili iznosa zarada",
+    "text": [
+      "U odjeljku <strong>Osobe na obračunu plata</strong> odaberite <strong>Uvoz osoba</strong>. Za iznose iz vaše usluge obračuna plata otvorite nacrt obračuna i odaberite <strong>Uvezi iznose</strong>. Uporedite kolone, pregledajte redove i primijenite uvoz."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Pronalaženje platnih lista",
+    "text": [
+      "U izborniku <strong>Finance › Moja primanja i troškovi › Platne liste</strong> potvrdite svoj identitet kako biste pregledali i preuzeli izdate platne liste."
+    ]
+  },
   "financePayroll": {
     "title": "Obračun plata",
     "steps": [
       "U Finansijama otvorite spisak zaposlenih. Dodajte broj zaposlenog i uslove ugovora s datumom početka važenja.",
       "Pokrenite obračun plata. Za svaku osobu provjerite zaradu, odbitke i doprinose poslodavca. Za ručno unesene iznose navedite izvor.",
-      "Druga osoba odobrava iznose. Završite obračun da izdate platne liste. Za ispravku završenog obračuna evidentirajte razliku."
+      "Slijedite pravilo odobravanja obračuna. Završite obračun da biste izdali platne liste. Da ispravite završen obračun, otvorite ga i kreirajte korekciju za razliku."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "Ako povezani program zatraži promjenu vlasništva nad poslovnim knjigama u Xeru, otvorite <strong>Aplikacije</strong> › <strong>Xero</strong> › <strong>Pregled</strong>. Odaberite vezu tima i provjerite organizaciju u Xeru, pa potvrdite ili odbijte zahtjev. Nessie finansije rade i bez Xera."
     ],
     "items": [
+      "<financePayrollSetup>Postavljanje poslodavaca i odjela</financePayrollSetup>",
+      "<financePayroll>Obračun plata</financePayroll>",
+      "<financePayrollTime>Evidentiranje radnih sati i odsustava</financePayrollTime>",
+      "<financePayrollImport>Uvoz osoba ili iznosa zarada</financePayrollImport>",
+      "<financePayrollPayslips>Pronalaženje platnih lista</financePayrollPayslips>",
       "<financeClientBalance>Provjerite stanje klijenta</financeClientBalance>",
       "<financeAccounts>Pregled računa i ispravke transakcija</financeAccounts>",
       "<financeCategories>Kategorizacija i označavanje transakcija</financeCategories>",

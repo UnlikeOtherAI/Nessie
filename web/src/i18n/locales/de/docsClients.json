@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "Arbeitgeber und Abteilungen einrichten",
+    "text": [
+      "Fügen Sie unter <strong>Admin › Finanzen › Arbeitgeber und Abteilungen</strong> einen Arbeitgeber hinzu und wählen Sie vor der Eingabe der rechtlichen Angaben dessen Land aus. Legen Sie in der <strong>Lohnabrechnung</strong> das Gültigkeitsdatum fest und ob eine zweite Person die Freigabe erteilen muss. Fügen Sie die Abteilungen mit ihren Kostencodes hinzu."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Arbeitszeit und Abwesenheiten erfassen",
+    "text": [
+      "Wählen Sie unter <strong>Finanzen › Lohnabrechnung › Arbeitszeit und Abwesenheiten</strong> einen Abrechnungszeitraum und eine Person aus. Erfassen Sie deren Stunden oder Urlaub für jeden einzelnen Tag. Prüfen Sie die Einträge und geben Sie sie frei, bevor Sie sie in der Lohnabrechnung verwenden.",
+      "Öffnen Sie <strong>Finanzen › Mein Gehalt und meine Auslagen › Arbeitszeit und Abwesenheiten</strong>, um Ihre eigenen Stunden zu erfassen."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Beschäftigte oder Beträge importieren",
+    "text": [
+      "Wählen Sie unter <strong>Beschäftigte</strong> die Option <strong>Beschäftigte importieren</strong>. Für Beträge von Ihrem Lohnabrechnungsdienstleister öffnen Sie einen Abrechnungslauf im Entwurf und wählen <strong>Beträge importieren</strong>. Ordnen Sie die Spalten zu, prüfen Sie die Zeilen und führen Sie den Import aus."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Ihre Gehaltsabrechnungen finden",
+    "text": [
+      "Bestätigen Sie unter <strong>Finanzen › Mein Gehalt und meine Auslagen › Gehaltsabrechnungen</strong> Ihre Identität, um Ihre ausgestellten Gehaltsabrechnungen anzuzeigen und herunterzuladen."
+    ]
+  },
   "financePayroll": {
     "title": "Löhne abrechnen",
     "steps": [
       "Öffnen Sie in Finanzen die Beschäftigten. Erfassen Sie die Personalnummer und die Vertragsbedingungen mit Gültigkeitsdatum.",
       "Starten Sie unter Lohnabrechnung einen Abrechnungslauf. Prüfen Sie pro Person Bezüge, Abzüge und Arbeitgeberbeiträge. Geben Sie bei manueller Eingabe die Quelle an.",
-      "Eine zweite Person genehmigt die Beträge. Schließen Sie den Lauf ab, um die Abrechnungen auszustellen. Für einen abgeschlossenen Lauf erfassen Sie die Differenz als Korrektur."
+      "Befolgen Sie die Freigaberegel des Abrechnungslaufs. Schließen Sie den Lauf ab, um die Gehaltsabrechnungen auszustellen. Um einen abgeschlossenen Lauf zu korrigieren, öffnen Sie ihn und erstellen eine Korrektur für die Differenz."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "Wenn ein verbundenes Programm eine Änderung der Buchführungsverantwortung in Xero anfragt, öffnen Sie <strong>Apps</strong> › <strong>Xero</strong> › <strong>Übersicht</strong>. Wählen Sie die Teamverbindung und prüfen Sie die Xero-Organisation. Bestätigen Sie die Anfrage oder lehnen Sie sie ab. Nessie Finanzen funktioniert auch ohne Xero."
     ],
     "items": [
+      "<financePayrollSetup>Arbeitgeber und Abteilungen einrichten</financePayrollSetup>",
+      "<financePayroll>Löhne abrechnen</financePayroll>",
+      "<financePayrollTime>Arbeitszeit und Abwesenheiten erfassen</financePayrollTime>",
+      "<financePayrollImport>Beschäftigte oder Beträge importieren</financePayrollImport>",
+      "<financePayrollPayslips>Ihre Gehaltsabrechnungen finden</financePayrollPayslips>",
       "<financeClientBalance>Den Saldo eines Kunden prüfen</financeClientBalance>",
       "<financeAccounts>Konten prüfen und Buchungen korrigieren</financeAccounts>",
       "<financeCategories>Transaktionen kategorisieren und mit Tags versehen</financeCategories>",

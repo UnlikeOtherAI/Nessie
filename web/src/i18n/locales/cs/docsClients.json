@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "Nastavení zaměstnavatelů a oddělení",
+    "text": [
+      "V <strong>Správce › Finance › Zaměstnavatelé a oddělení</strong> přidejte zaměstnavatele a před zadáním jeho právních údajů vyberte jeho zemi. V části <strong>Mzdy</strong> nastavte datum účinnosti a určete, zda je nutné schválení druhou osobou. Přidejte oddělení a jejich nákladové kódy."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Pracovní doba a nepřítomnost",
+    "text": [
+      "V <strong>Finance › Mzdy › Pracovní doba a nepřítomnost</strong> vyberte výplatní období a osobu. Zaznamenejte odpracované hodiny nebo nepřítomnost za každý den. Před použitím záznamů ve mzdovém běhu je zkontrolujte a schvalte.",
+      "Vlastní pracovní dobu zaznamenáte v části <strong>Finance › Moje výplaty a výdaje › Pracovní doba a nepřítomnost</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Importovat zaměstnance nebo částky",
+    "text": [
+      "V části <strong>Zaměstnanci ve mzdové evidenci</strong> zvolte <strong>Importovat zaměstnance</strong>. U částek od vašeho mzdového poskytovatele otevřete rozpracovaný výplatní běh a zvolte <strong>Importovat částky</strong>. Spárujte sloupce, zkontrolujte řádky a proveďte import."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Zobrazení výplatních pásek",
+    "text": [
+      "V <strong>Finance › Moje výplaty a výdaje › Výplatní pásky</strong> potvrďte svou identitu a zobrazte si vydané výplatní pásky nebo je stáhněte."
+    ]
+  },
   "financePayroll": {
     "title": "Zpracování mezd",
     "steps": [
       "Ve Financích otevřete Zaměstnance ve mzdové evidenci. Přidejte osobní číslo a zadejte smluvní podmínky s datem účinnosti.",
       "Otevřete Mzdy a založte výplatní běh. U každého zaměstnance zkontrolujte výdělky, srážky a odvody zaměstnavatele. U ručně zadaných částek uveďte zdroj.",
-      "Částky schvaluje jiná osoba. Dokončením běhu vydáte výplatní pásky. Chybu v dokončeném běhu opravte vytvořením opravy ve výši rozdílu."
+      "Postupujte podle schvalovacího pravidla výplatního běhu. Běh dokončete a vydáte tak výplatní pásky. Chcete-li opravit dokončený běh, otevřete jej a vytvořite opravu rozdílu."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "Pokud připojený program požádá o změnu správy účetnictví v Xeru, otevřete <strong>Aplikace</strong> › <strong>Xero</strong> › <strong>Přehled</strong>. Vyberte připojení týmu, zkontrolujte organizaci v Xeru a žádost potvrďte nebo zamítněte. Finance v Nessie fungují i bez Xera."
     ],
     "items": [
+      "<financePayrollSetup>Nastavení zaměstnavatelů a oddělení</financePayrollSetup>",
+      "<financePayroll>Zpracování mezd</financePayroll>",
+      "<financePayrollTime>Pracovní doba a nepřítomnost</financePayrollTime>",
+      "<financePayrollImport>Importovat zaměstnance nebo částky</financePayrollImport>",
+      "<financePayrollPayslips>Zobrazení výplatních pásek</financePayrollPayslips>",
       "<financeClientBalance>Zkontrolujte zůstatek klienta</financeClientBalance>",
       "<financeAccounts>Kontrola účtů a oprava transakcí</financeAccounts>",
       "<financeCategories>Zařazení a označení transakcí</financeCategories>",

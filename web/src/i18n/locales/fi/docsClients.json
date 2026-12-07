@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "Määritä työnantajat ja osastot",
+    "text": [
+      "Lisää kohdassa <strong>Ylläpito › Talous › Työnantajat ja osastot</strong> työnantaja ja valitse sen maa ennen oikeudellisten tietojen syöttämistä. Määritä kohtassa <strong>Palkka</strong> voimaantulopäivä ja valitse, vaaditaanko toisen henkilön hyväksyntä. Lisää osastot ja niiden kustannuskoodit."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Kirjaa työtunnit ja poissaolot",
+    "text": [
+      "Valitse kohdassa <strong>Talous › Palkka › Työaika ja poissaolot</strong> palkkakausi ja henkilö. Kirjaa työtunnit tai poissaolot päivittäin. Tarkista ja hyväksy tiedot ennen kuin käytät niitä palkassa.",
+      "Kirjaa omat työtuntisi kohdassa <strong>Talous › Oma palkka ja kulut › Työaika ja poissaolot</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Tuo työntekijöitä tai palkkasummia",
+    "text": [
+      "Valitse kohdasta <strong>Palkan saajat</strong> <strong>Tuo työntekijöitä</strong>. Summille, jotka saat palkkapalveluntarjoajaltasi, avaa luonnos palkka-ajosta ja valitse <strong>Tuo summat</strong>. Yhdistä sarakkeet, tarkista rivit ja ota tuonti käyttöön."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Löydä omat palkkakuitit",
+    "text": [
+      "Vahvista henkilöllisyytesi kohdassa <strong>Talous › Oma palkka ja kulut › Palkkakuitit</strong>, niin näet ja lataat myönnetyt palkkakuitisi."
+    ]
+  },
   "financePayroll": {
     "title": "Palkanlaskenta",
     "steps": [
       "Avaa talousosiossa palkansaajien luettelo. Lisää henkilönumero ja työsopimuksen ehdot voimaantulopäivineen.",
       "Aloita palkka-ajo. Tarkista kunkin henkilön ansiot, vähennykset ja työnantajan maksut. Merkitse käsin syötettyjen summien lähde.",
-      "Toinen henkilö hyväksyy summat. Päätä ajo palkkalaskelmien antamiseksi. Korjaa päättynyt ajo kirjaamalla erotus korjauksena."
+      " Noudata palkka-ajon hyväksyntäsääntöä. Viimeistele ajo, jotta palkkakuitit myönnetään. Korjataksesi viimeistellyn ajon avaa se ja luo korjaus erotukselle."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "Jos yhdistetty ohjelma pyytää muuttamaan Xero-kirjanpidon omistusta, avaa <strong>Sovellukset</strong> › <strong>Xero</strong> › <strong>Yleiskatsaus</strong>. Valitse tiimin yhteys ja tarkista Xero-organisaatio. Vahvista tai hylkää pyyntö. Nessien talous toimii myös ilman Xeroa."
     ],
     "items": [
+      "<financePayrollSetup>Määritä työnantajat ja osastot</financePayrollSetup>",
+      "<financePayroll>Palkanlaskenta</financePayroll>",
+      "<financePayrollTime>Kirjaa työtunnit ja poissaolot</financePayrollTime>",
+      "<financePayrollImport>Tuo työntekijöitä tai palkkasummia</financePayrollImport>",
+      "<financePayrollPayslips>Löydä omat palkkakuitit</financePayrollPayslips>",
       "<financeClientBalance>Tarkista asiakkaan saldo</financeClientBalance>",
       "<financeAccounts>Tarkista tilit ja korjaa tapahtumat</financeAccounts>",
       "<financeCategories>Tapahtumien luokittelu ja tunnisteet</financeCategories>",

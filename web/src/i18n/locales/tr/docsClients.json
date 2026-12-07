@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "İşverenleri ve departmanları kurun",
+    "text": [
+      "<strong>Yönetim › Finans › İşverenler ve departmanlar</strong> bölümünde bir işveren ekleyin ve yasal bilgileri girmeden önce ülkesini seçin. <strong>Bordro</strong> bölümünde yürürlük tarihini ve ikinci bir kişinin onay vermesi gerekip gerekmediğini belirleyin. Departmanları ve maliyet kodlarını ekleyin."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Çalışma saatlerini ve devamsızlıkları kaydedin",
+    "text": [
+      "<strong>Finans › Bordro › Saatler ve devamsızlıklar</strong> bölümünde bir bordro dönemi ve bir kişi seçin. Her gün için çalışma saatlerini veya izni kaydedin. Kayıtları bordroda kullanmadan önce inceleyin ve onaylayın.",
+      "Kendi çalışma saatlerinizi kaydetmek için <strong>Finans › Maaşım ve giderlerim › Saatler ve devamsızlıklar</strong> bölümünü açın."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Kişileri veya bordro tutarlarını içe aktarın",
+    "text": [
+      "<strong>Bordrodaki kişiler</strong> bölümünde <strong>Kişileri içe aktar</strong> seçeneğini seçin. Bordro sağlayıcınızdan gelen tutarlar için bir taslak bordro çalışması açın ve <strong>Tutarları getir</strong> seçeneğini seçin. Sütunları eşleştirin, satırları inceleyin ve içe aktarmayı uygulayın."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Bordrolarınızı bulun",
+    "text": [
+      "<strong>Finans › Maaşım ve giderlerim › Bordrolar</strong> bölümünde kimliğinizi doğrulayarak düzenlenmiş bordrolarınızı görüntüleyin ve indirin."
+    ]
+  },
   "financePayroll": {
     "title": "Bordro hazırlama",
     "steps": [
       "Finans bölümünde bordrolu çalışanlar listesini açın. Sicil numarasını ve sözleşme koşullarını yürürlük tarihiyle birlikte girin.",
       "Bir bordro dönemi başlatın. Her çalışanın kazançlarını, kesintilerini ve işveren katkılarını inceleyin. Elle girdiğiniz tutarların kaynağını belirtin.",
-      "Tutarları başka bir kişi onaylar. Ücret pusulalarını düzenlemek için dönemi tamamlayın. Tamamlanmış bir dönemi düzeltirken farkı düzeltme olarak kaydedin."
+      "Bordro çalışmasının onay kuralına uyun. Bordroları düzenlemek için çalışmayı tamamlayın. Tamamlanmış bir çalışmayı düzeltmek için onu açın ve fark için bir düzeltme oluşturun."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "Bağlı bir program Xero hesap defterlerinin sahipliğini değiştirmeyi isterse <strong>Uygulamalar</strong> › <strong>Xero</strong> › <strong>Genel bakış</strong> yolunu açın. Ekibin bağlantısını seçip Xero kuruluşunu kontrol edin, ardından talebi onaylayın veya reddedin. Nessie Finans, Xero olmadan da çalışır."
     ],
     "items": [
+      "<financePayrollSetup>İşverenleri ve departmanları kurun</financePayrollSetup>",
+      "<financePayroll>Bordro hazırlama</financePayroll>",
+      "<financePayrollTime>Çalışma saatlerini ve devamsızlıkları kaydedin</financePayrollTime>",
+      "<financePayrollImport>Kişileri veya bordro tutarlarını içe aktarın</financePayrollImport>",
+      "<financePayrollPayslips>Bordrolarınızı bulun</financePayrollPayslips>",
       "<financeClientBalance>Müşteri bakiyesini kontrol edin</financeClientBalance>",
       "<financeAccounts>Hesapları gözden geçirin ve işlemleri düzeltin</financeAccounts>",
       "<financeCategories>İşlemleri kategorilere ayırma ve etiketleme</financeCategories>",

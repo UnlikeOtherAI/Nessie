@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "Ställ in arbetsgivare och avdelningar",
+    "text": [
+      "Under <strong>Admin › Ekonomi › Arbetsgivare och avdelningar</strong>, lägger du till en arbetsgivare och väljer landet innan du anger dess formella uppgifter. Under <strong>Lön</strong> anger du datum då inställningarna gäller samt om en annan person måste godkänna. Lägg till avdelningarna och deras kostnadskoder."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Registrera arbetstid och frånvaro",
+    "text": [
+      "Under <strong>Ekonomi › Lön › Tid och frånvaro</strong> väljer du en löneperiod och en person. Registrera personens arbetstimmar eller ledighet för varje dag. Granska och godkänn uppgifterna innan de används i lönekörningen.",
+      "Öppna <strong>Ekonomi › Min lön och mina utgifter › Tid och frånvaro</strong> för att registrera din egen arbetstid."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Importera personer eller belopp",
+    "text": [
+      "Under <strong>Personer i löneunderlaget</strong> väljer du <strong>Importera personer</strong>. För belopp från din löneleverantör öppnar du ett utkast till en lönekörning och väljer <strong>Hämta in belopp</strong>. Matcha kolumnerna, granska raderna och genomför importen."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Hitta dina lönespecifikationer",
+    "text": [
+      "Under <strong>Ekonomi › Min lön och mina utgifter › Lönespecifikationer</strong> bekräftar du din identitet för att visa och ladda ner dina utfärdade lönespecifikationer."
+    ]
+  },
   "financePayroll": {
     "title": "Kör löner",
     "steps": [
       "Öppna personallistan under Ekonomi. Lägg till anställningsnummer och anställningsvillkor med giltighetsdatum.",
       "Starta en lönekörning. Kontrollera lön, avdrag och arbetsgivaravgifter för varje person. Ange källan till belopp som matas in för hand.",
-      "En annan person godkänner beloppen. Slutför körningen för att utfärda lönebesked. Rätta en avslutad körning genom att registrera mellanskillnaden som en korrigering."
+      "Följ godkännanderegeln för lönekörningen. Avsluta körningen för att utfärda lönespecifikationer. Om du vill rätta i en avslutad körning öppnar du den och skapar en korrigering för skillnaden."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "Om ett anslutet program begär att ägarskapet för bokföringen i Xero ska ändras öppnar du <strong>Appar</strong> › <strong>Xero</strong> › <strong>Översikt</strong>. Välj teamets anslutning, kontrollera Xero-organisationen och bekräfta eller avböj begäran. Ekonomi i Nessie fungerar även utan Xero."
     ],
     "items": [
+      "<financePayrollSetup>Ställ in arbetsgivare och avdelningar</financePayrollSetup>",
+      "<financePayroll>Kör löner</financePayroll>",
+      "<financePayrollTime>Registrera arbetstid och frånvaro</financePayrollTime>",
+      "<financePayrollImport>Importera personer eller belopp</financePayrollImport>",
+      "<financePayrollPayslips>Hitta dina lönespecifikationer</financePayrollPayslips>",
       "<financeClientBalance>Kontrollera kundens saldo</financeClientBalance>",
       "<financeAccounts>Granska konton och korrigera transaktioner</financeAccounts>",
       "<financeCategories>Kategorisera och tagga transaktioner</financeCategories>",

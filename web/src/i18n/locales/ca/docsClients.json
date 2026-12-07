@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "Configureu les entitats patronals i els departaments",
+    "text": [
+      "A <strong>Admin › Finances › Entitats patronals i departaments</strong>, afegiu una entitat patronal i trieu-ne el país abans d'introduir-hi les dades legals. A <strong>Nòmina</strong>, indiqueu la data d'efectes i si una segona persona l'ha d'aprovar. Afegiu els departaments i els seus codis de cost."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Registreu hores i absències",
+    "text": [
+      "A <strong>Finances › Nòmina › Temps i absències</strong>, seleccioneu un període de nòmina i una persona. Registreu les hores o els permisos de cada dia. Reviseu i aproveu les entrades abans d'utilitzar-les a la nòmina.",
+      "Per registrar les vostres hores, obriu <strong>Finances › La meva nòmina i despeses › Temps i absències</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Importeu persones o imports de nòmina",
+    "text": [
+      "A <strong>Persones a la nòmina</strong>, trieu <strong>Importar persones</strong>. Per als imports del vostre proveïdor de nòmina, obriu una nòmina en esborrany i trieu <strong>Introduir imports</strong>. Feu coincidir les columnes, reviseu les files i apliqueu la importació."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Consulteu els vostres rebuts de nòmina",
+    "text": [
+      "A <strong>Finances › La meva nòmina i despeses › Rebuts de nòmina</strong>, confirmeu la vostra identitat per consultar i baixar els rebuts de nòmina emesos."
+    ]
+  },
   "financePayroll": {
     "title": "Preparar la nòmina",
     "steps": [
       "A Finances, obriu la llista del personal en nòmina. Afegiu el número de personal i les condicions del contracte amb la data de vigència.",
       "Inicieu una nòmina. Reviseu les retribucions, les deduccions i les aportacions de l’empresa de cada persona. Indiqueu la font dels imports introduïts a mà.",
-      "Una altra persona aprova els imports. Tanqueu la nòmina per emetre els rebuts. Si cal corregir-la després, introduïu la diferència en una correcció."
+      "Seguiu la regla d'aprovació de la nòmina. Finalitzeu la nòmina per emetre els rebuts de nòmina. Per corregir una nòmina finalitzada, obriu-la i creeu una correcció per la diferència."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "Si un programa connectat demana canviar la titularitat dels llibres de Xero, obre <strong>Aplicacions</strong> › <strong>Xero</strong> › <strong>Visió general</strong>. Selecciona la connexió de l’equip, comprova l’organització de Xero i confirma o rebutja la sol·licitud. Les finances de Nessie funcionen sense Xero."
     ],
     "items": [
+      "<financePayrollSetup>Configureu les entitats patronals i els departaments</financePayrollSetup>",
+      "<financePayroll>Preparar la nòmina</financePayroll>",
+      "<financePayrollTime>Registreu hores i absències</financePayrollTime>",
+      "<financePayrollImport>Importeu persones o imports de nòmina</financePayrollImport>",
+      "<financePayrollPayslips>Consulteu els vostres rebuts de nòmina</financePayrollPayslips>",
       "<financeClientBalance>Consulta el saldo d’un client</financeClientBalance>",
       "<financeAccounts>Revisa els comptes i corregeix les transaccions</financeAccounts>",
       "<financeCategories>Categoritzar i etiquetar transaccions</financeCategories>",
