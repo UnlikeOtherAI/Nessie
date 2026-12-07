@@ -74,7 +74,9 @@
   const readPicture = async (request, clientId) => {
     const cached = await caches.match(request.url, { cacheName: pictureCache }).catch(() => undefined)
     if (cached) return cached
-    const fresh = await fetch(request, { credentials: 'omit' })
+    // The HTTP cache can already have the picture from before this worker
+    // took control, or survive eviction of the CacheStorage entry.
+    const fresh = await fetch(request, { cache: 'force-cache', credentials: 'omit' })
     const key = pictureKey(clientId, request.url)
     if (pendingPictures.size >= pictureLimit) pendingPictures.delete(pendingPictures.keys().next().value)
     const copy = fresh.clone()
