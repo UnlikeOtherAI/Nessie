@@ -9,7 +9,7 @@ import {
 import { PayrollTimeRatesSchema, type TimeLineSource } from '@nessie/schemas/finance-payroll-time'
 import { decimalUnits, formatFinanceUnits } from '../finance-money/exact.js'
 import { saveEntry } from '../finance-payroll/entries.js'
-import { conflict, digest, normalizePay } from '../finance-payroll/records.js'
+import { conflict, digest, normalizePay, PayrollError } from '../finance-payroll/records.js'
 import { dayTerm, isoDay, latestDays, nextDay, timeHours, timeLeave, type Tx } from './days.js'
 
 export function hourlyAmount(hours: string, rate: string, currency: PayrollCurrency) {
@@ -23,12 +23,18 @@ export function hourlyAmount(hours: string, rate: string, currency: PayrollCurre
 async function earnings(tx: Tx, period: PayrollPeriod, days: PayrollTimeDay[]) {
   const currency = PayrollCurrencySchema.parse(period.currency),
     lines: PayrollLine[] = []
+  if (!days.length) return lines
+  const entryTerm = await dayTerm(tx, period, days[0]!.employeeId, period.endOn)
   for (const day of days) {
     const term = await dayTerm(tx, period, day.employeeId, day.workedOn)
     if (day.termId !== term.id) return conflict()
     const rates = term.timeRates[0] && PayrollTimeRatesSchema.parse(term.timeRates[0].rates)
     const { normalHours, extraHours } = timeHours(day),
       leave = timeLeave(day)
+    if (entryTerm.departmentId !== term.departmentId &&
+      (leave || Number(normalHours) || extraHours.some(h => Number(h.hours)))) {
+      throw new PayrollError('time_department_change')
+    }
     const date = isoDay(day.workedOn)
     const push = (source: Omit<TimeLineSource, 'revisionId' | 'termId' | 'date'>, amount: string) => {
       lines.push({

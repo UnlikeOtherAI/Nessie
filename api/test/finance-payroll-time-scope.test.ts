@@ -49,6 +49,10 @@ test('time reads and edits respect employer, dated department, hourly terms and 
   await assert.rejects(writeTime(db, own, randomUUID(), { ...hours, date: '2027-01-18' }), /invalid/)
   await writeTime(db, own, randomUUID(), hours)
   await writeTime(db, own, randomUUID(), { action: 'confirm', employeeId: me.id, periodId: apr.id, version: 2 })
+  await assert.rejects(writeTime(db, viewer, randomUUID(), {
+    action: 'prepare', employeeId: me.id, periodId: apr.id, version: 3,
+  }), /time_department_change/)
+  assert.equal(await db.payrollEntry.count({ where: { periodId: apr.id, employeeId: me.id } }), 0)
   await db.payrollApproverLimit.create({ data: { bookId, actorId: viewer.actorId, departmentIds: [department.id] } })
   const limited = await readTime(db, viewer, {})
   assert.equal(limited.manager, false)

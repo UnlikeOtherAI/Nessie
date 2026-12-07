@@ -6,7 +6,7 @@ Save each day. For paid leave, enter the amount supplied by the payroll provider
 
 An hourly employee with a linked UOA subject can enter and confirm hours in **My pay and expenses → Time and absences**. Confirmation records the actor and date. **Approve hours for pay** writes the dated lines into the draft run. Each line records its time revision, terms, unit and quantity. Hourly amounts multiply decimal hours by the dated rate and round once per line to the currency precision. The leave line uses the supplied amount.
 
-Each period shows people employed by its employer. A department-limited approver can review time for the departments on their grant during the dates covered by the pay terms. Only unrestricted managers can edit time or prepare it for pay.
+Each period shows people employed by its employer. A department-limited approver can review time for the departments on their grant during the dates covered by the pay terms. Only unrestricted managers can edit time or prepare it for pay. When a transfer changes department during the period, check the transfer date and record the hours in separate pay periods so each department approves its own earnings.
 
 Editing an approved day creates a new revision. Approve the hours again before sending the run. Once locked, open the run to review it and correct a finished run there. File imports use the same open-period and dated-rate checks. Undo appends a void revision and refuses a date edited since the import.
 

@@ -1,3 +1,4 @@
+import { ApiClientError } from '@nessie/client-core'
 import { useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -84,7 +85,7 @@ function TimeContent({ own }: { own: boolean }) {
   const params = new URLSearchParams(location.search),
     { query, submit } = useTime(own, params)
   const [busy, setBusy] = useState(false),
-    [error, setError] = useState(false),
+    [error, setError] = useState<'error' | 'departmentChange' | null>(null),
     writing = useRef(false)
   const page = query.data,
     period = page?.period
@@ -100,12 +101,13 @@ function TimeContent({ own }: { own: boolean }) {
     if (writing.current || !query.canUse()) return
     writing.current = true
     setBusy(true)
-    setError(false)
+    setError(null)
     try {
       await submit(command)
       query.refetch()
-    } catch {
-      setError(true)
+    } catch (failure) {
+      setError(failure instanceof ApiClientError && failure.code === 'FINANCE_PAYROLL_TIME_DEPARTMENT_CHANGE'
+        ? 'departmentChange' : 'error')
     } finally {
       setBusy(false)
       writing.current = false
@@ -262,7 +264,7 @@ function TimeContent({ own }: { own: boolean }) {
             )}
             {error && (
               <p role="alert">
-                {t('error')}{' '}
+                {t(error)}{' '}
                 <button className={button} onClick={() => query.refetch()}>
                   {t('refresh')}
                 </button>
