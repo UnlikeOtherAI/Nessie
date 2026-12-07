@@ -1,5 +1,9 @@
 {
   "employee": {
+    "previousSubmissions": "Předchozí podání",
+    "earlierUnavailable": "Údaje ze starších podání nejsou k dispozici.",
+    "submittedOn": "Odesláno {{when}}",
+    "returnedOn": "Vráceno {{when}}",
     "check": "Zkontrolovat",
     "deviceDraft": "Koncept se do zařízení nepodařilo uložit. Nechte stránku otevřenou, dokud účtenku neodešlete.",
     "title": "Moje výplaty a výdaje",

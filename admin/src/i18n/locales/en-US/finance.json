@@ -1,5 +1,9 @@
 {
   "employee": {
+    "previousSubmissions": "Previous submissions",
+    "earlierUnavailable": "Earlier submitted details are unavailable.",
+    "submittedOn": "Submitted {{when}}",
+    "returnedOn": "Returned {{when}}",
     "check": "Check",
     "deviceDraft": "This device could not keep a draft. Leave this page open until you send the receipt.",
     "title": "My pay and expenses",

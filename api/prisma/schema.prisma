@@ -19550,11 +19550,27 @@ model FinanceEmployeeReceipt {
   receiptId String? @map("receipt_id") @db.Uuid
   receipt FinanceCashReceipt? @relation(fields: [bookId, receiptId], references: [bookId, id], onDelete: Restrict)
 
+  returns FinanceEmployeeReceiptReturn[]
+
   @@unique([bookId, uoaSubject, requestKey], map: "employee_receipt_request_key")
   @@unique([bookId, uoaSubject, originalSha256], map: "employee_receipt_own_original")
   @@unique([bookId, receiptId])
   @@index([bookId, state, submittedAt])
   @@map("finance_employee_receipts")
+}
+
+model FinanceEmployeeReceiptReturn {
+  submissionId String @map("submission_id") @db.Uuid
+  submission FinanceEmployeeReceipt @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  revision Int
+  facts Json
+  submittedAt DateTime @map("submitted_at") @db.Timestamptz(3)
+  reason String
+  reviewerId String? @map("reviewer_id") @db.Uuid
+  reviewedAt DateTime? @map("reviewed_at") @db.Timestamptz(3)
+
+  @@id([submissionId, revision])
+  @@map("finance_employee_receipt_returns")
 }
 
 model FinanceCashReceipt {

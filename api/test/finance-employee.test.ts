@@ -3,10 +3,12 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
+import { EMPLOYEE_RECEIPT_HISTORY_HEADER } from '@nessie/schemas/finance-cash'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { registerEmployeeReceiptRoutes } from '../src/routes/finance-employee.js'
 import { registerOwnPayrollRoutes } from '../src/routes/finance-own-payroll.js'
 import { payslipDigest } from '../src/services/finance-employee/presence.js'
+import { listEmployeeReceipts } from '../src/services/finance-employee/receipts.js'
 import type { EmployeeAccess } from '../src/services/finance-employee/access.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { createPolicyRule } from '../src/services/policy-rules.js'
@@ -53,7 +55,8 @@ test('own receipt goes to review, returns, then becomes one unposted receipt wit
   const me = '/api/finance/me/receipts', queue = '/api/finance/expense-review', pay = '/api/finance/me/payslips'
   const post = (url: string, payload: object) => app.inject({ method: 'POST', url, headers: { origin: 'https://finance.test' }, payload })
   const source = { filename: 'train.pdf', mime: 'application/pdf', original: Buffer.from('%PDF-1.4 synthetic').toString('base64') }
-  const facts = { money: { currency: 'EUR', amount: '12.00' }, label: 'Train', date: '2026-10-16', paidBy: 'employee' }
+  const facts = { money: { currency: 'EUR', amount: '12.00' }, label: 'Train', date: '2026-10-16',
+    merchant: 'Metro', vatAmount: '2.00', paidBy: 'employee' }
   const input = { key: randomUUID(), source, facts }
   const responses = await Promise.all([post(me, input), post(me, input)])
   for (const r of responses) assert.equal(r.statusCode, 200, r.body)
@@ -74,18 +77,61 @@ test('own receipt goes to review, returns, then becomes one unposted receipt wit
   const pending = async () => (await app.inject(queue + '/count')).json().data.pending
   assert.equal(await pending(), 1)
   assert.equal((await app.inject(queue)).json().data.rows[0].id, id)
-  assert.equal((await post(queue + '/' + id, { revision: 1, reason: 'Which journey?' })).statusCode, 200)
+  const returned = { revision: 1, reason: 'Which journey?' }
+  for (let attempt = 0; attempt < 2; attempt++) assert.equal((await post(queue + '/' + id, returned)).statusCode, 200)
+  const history = (base: string, query = '?id=' + id) => app.inject({ url: base + query,
+    headers: { [EMPLOYEE_RECEIPT_HISTORY_HEADER]: '1' } })
   actor = person
-  assert.equal((await app.inject(me)).json().data.rows[0].reason, 'Which journey?')
-  assert.equal((await post(me + '/' + id + '/resend', { revision: 2, facts: { ...facts, label: 'Client visit' } })).statusCode, 200)
-  const resent = (await app.inject(me + '?id=' + id)).json().data.rows[0]
-  assert.equal(resent.facts.label, 'Client visit')
+  const original = (await history(me)).json().data.rows[0]
+  assert.equal(original.reason, returned.reason)
+  assert.deepEqual(original.returns, [])
+  const corrected = { ...facts, label: 'Client visit', date: '2026-10-17', money: { currency: 'GBP', amount: '15.30' },
+    paidBy: 'company', merchant: null, vatAmount: null }
+  const resend = (revision: number, changes: object) => post(me + '/' + id + '/resend', { revision, facts: changes })
+  assert.equal((await resend(2, { ...corrected, vatAmount: '99.00' })).statusCode, 400)
+  const attempts = await Promise.all([resend(2, corrected), resend(2, corrected)])
+  assert.deepEqual(attempts.map(r => r.statusCode).sort(), [200, 409])
+  assert.equal((await post(me, input)).json().data.id, id, 'the original upload still replays')
+  const resent = (await history(me)).json().data.rows[0]
+  assert.deepEqual(resent.facts, corrected)
   assert.equal(resent.revision, 3)
+  assert.equal(resent.returns.length, 1)
+  const [first] = resent.returns
+  assert.deepEqual(first.facts, facts)
+  assert.equal(first.revision, 2)
+  assert.equal(first.submittedAt, original.submittedAt)
+  assert.equal(first.reason, returned.reason)
+  assert.ok(first.reviewedAt)
+  assert.equal('reviewerId' in first, false)
+  assert.equal('returns' in (await app.inject(me + '?id=' + id)).json().data.rows[0], false)
+  actor = stranger
+  assert.deepEqual((await history(me)).json().data.rows, [])
+  assert.equal((await history(queue)).statusCode, 403)
   actor = accountant
-  assert.equal((await app.inject(queue)).json().data.rows[0].facts.label, 'Client visit')
-  const accepted = await post(queue + '/' + id, { revision: 3 })
+  assert.equal('returns' in (await history(queue, '')).json().data.rows[0], false)
+  assert.deepEqual((await history(queue)).json().data.rows[0].returns, [first])
+  const second = { revision: 3, reason: 'Please confirm the amount.' }
+  assert.equal((await post(queue + '/' + id, second)).statusCode, 200)
+  actor = person
+  assert.equal((await resend(4, { ...corrected, money: { currency: 'GBP', amount: '18.00' } })).statusCode, 200)
+  actor = accountant
+  const accepted = await post(queue + '/' + id, { revision: 5 })
   assert.equal(accepted.statusCode, 200, accepted.body)
-  assert.equal((await post(queue + '/' + id, { revision: 3 })).json().data.receiptId, accepted.json().data.receiptId)
+  assert.equal((await post(queue + '/' + id, { revision: 5 })).json().data.receiptId, accepted.json().data.receiptId)
+  const archived = (await history(queue)).json().data.rows[0].returns
+  assert.equal(archived.length, 2)
+  assert.deepEqual(archived[1], first)
+  assert.deepEqual(archived[0].facts, corrected)
+  assert.equal(archived[0].reason, second.reason)
+  assert.equal(archived[0].submittedAt, resent.submittedAt)
+  const sibling = await db.team.create({ data: { projectId: project.id, externalOrgId: org.externalOrgId,
+    externalTeamId: randomUUID() } })
+  for (const subject of [person.actionContext.uoaIdentity!.subject, undefined]) {
+    const page = await listEmployeeReceipts(db, { organizationId: org.id, teamId: sibling.id }, subject, 1, id, true)
+    assert.deepEqual(page.rows, [])
+  }
+  const reviews = await db.financeEmployeeReceiptReturn.findMany({ where: { submissionId: id } })
+  assert.deepEqual(reviews.map(entry => entry.reviewerId), [accountant.actor.actorId, accountant.actor.actorId])
   const row = await db.financeEmployeeReceipt.findUniqueOrThrow({ where: { id },
     include: { receipt: { include: { entries: true } } } })
   assert.equal(row.receipt?.label, 'Client visit')
@@ -96,6 +142,7 @@ test('own receipt goes to review, returns, then becomes one unposted receipt wit
   assert.equal((await app.inject(queue)).json().data.rows.length, 0)
   actor = person
   const employeeCopy = (await app.inject(me)).json().data.rows[0]
+  assert.deepEqual((await history(me)).json().data.rows[0].returns, archived)
   assert.equal(employeeCopy.state, 'accepted')
   assert.equal('receiptId' in employeeCopy, false)
   assert.equal((await app.inject(me + '/' + id + '/original')).body, '%PDF-1.4 synthetic')

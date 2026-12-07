@@ -1,5 +1,9 @@
 {
   "employee": {
+    "previousSubmissions": "Invii precedenti",
+    "earlierUnavailable": "I dettagli degli invii precedenti non sono disponibili.",
+    "submittedOn": "Inviata il {{when}}",
+    "returnedOn": "Restituita il {{when}}",
     "check": "Verifica",
     "deviceDraft": "Non è stato possibile salvare la bozza su questo dispositivo. Lascia aperta la pagina finché non invii la ricevuta.",
     "title": "Le mie buste paga e spese",

@@ -1,4 +1,4 @@
-import { EmployeeReceiptPageSchema } from '@nessie/schemas/finance-cash'
+import { EMPLOYEE_RECEIPT_HISTORY_HEADER, EmployeeReceiptPageSchema } from '@nessie/schemas/finance-cash'
 import { z } from 'zod'
 import { PayrollOwnPayslipSchema } from '@nessie/schemas/finance-payroll-records'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
@@ -18,7 +18,8 @@ export function useEmployeeReceipts(staff: boolean, page: number, id?: string) {
   const base = staff ? reviewApi : ownApi
   const query = new URLSearchParams({ page: String(page), ...(id ? { id } : {}) })
   return useFinancePageRead(['employeeReceipts', base, page, id], async () => {
-    const result = await api.get(base + '?' + query, EmployeeReceiptPageSchema)
+    const result = await api.get(base + '?' + query, EmployeeReceiptPageSchema,
+      id ? { [EMPLOYEE_RECEIPT_HISTORY_HEADER]: '1' } : undefined)
     if (result.organizationId !== scope.organizationId || result.teamId !== scope.teamId) throw new Error('scope')
     return result
   }, true, 'keep-current', staff ? 'books' : 'employee')
