@@ -93,7 +93,7 @@ export const SCREEN_BAR_SF_SYMBOLS: Record<ScreenBarIcon, SFSymbol> = {
   mail: 'envelope',
   mailboxes: 'tray.2',
   merge: 'arrow.triangle.merge',
-  message: 'message',
+  message: 'bubble.left',
   minus: 'minus',
   moon: 'moon',
   phone: 'phone',

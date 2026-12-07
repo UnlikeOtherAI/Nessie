@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { menuPresence } from '../src/components/shared/interface/menu-artwork'
+import { menuArtwork, menuPresence } from '../src/components/shared/interface/menu-artwork'
 
 // A native list shows the dot the page's own row shows: read from the mark, never asked twice.
 const row = (mark: Record<string, string> | null): HTMLElement => ({
@@ -36,4 +36,43 @@ test('a person\'s row carries their presence, and a row with no mark carries non
   assert.equal(menuPresence(row({ presence: 'busy' })), undefined, 'an unknown word is not published')
   assert.equal(menuPresence(row(null)), undefined)
   assert.equal(menuPresence({ querySelector: () => null } as unknown as HTMLElement), undefined)
+})
+
+test('menuArtwork falls back to credential-free HTTPS URL when cross-origin canvas export throws', () => {
+  const makeRow = (src: string) => {
+    const img = { complete: true, naturalWidth: 48, naturalHeight: 48, currentSrc: src }
+    return {
+      querySelector: (selector: string) => selector !== '.sidebar-menu-lead' ? null : {
+        querySelector: (inner: string) => inner === '[data-interface-identity]'
+          ? { dataset: { interfaceIdentity: '' }, querySelector: (q: string) => q === 'img' ? img : null }
+          : null,
+      },
+    } as unknown as HTMLElement
+  }
+
+  const prevDoc = (globalThis as { document?: unknown }).document
+  ;(globalThis as { document?: unknown }).document = {
+    createElement: () => ({
+      width: 0,
+      height: 0,
+      getContext: () => ({ drawImage: () => {} }),
+      toDataURL: () => { throw new Error('SecurityError') },
+    }),
+  }
+  try {
+    assert.deepEqual(menuArtwork(makeRow('https://cdn.example.com/uoa.png')), {
+      avatar: 'https://cdn.example.com/uoa.png',
+      glyph: '',
+    })
+    assert.deepEqual(menuArtwork(makeRow('https://user:pass@cdn.example.com/uoa.png')), {
+      avatar: undefined,
+      glyph: '',
+    })
+    assert.deepEqual(menuArtwork(makeRow('http://cdn.example.com/uoa.png')), {
+      avatar: undefined,
+      glyph: '',
+    })
+  } finally {
+    ;(globalThis as { document?: unknown }).document = prevDoc
+  }
 })

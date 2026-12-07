@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Stebėkite, kaip jis dirba",
-    "text": "Kol agentas dirba, pokalbio pabaigoje rodomas burbulas su jo vardu ir paskutine mintimi. Spustelėkite jį, kad atvertumėte minčių procesą: visus žingsnius, įrankius ir rezultatus iki šiol. Agento puslapyje tą patį rodo skiltyje <strong>Veikla</strong> → <strong>Dabar</strong>.",
+    "text": "Kol agentas dirba, pokalbio pabaigoje rodomas burbulas su jo vardu ir paskutine mintimi. Spustelėkite jį, kad atvertumėte minčių procesą: visus žingsnius, įrankius ir rezultatus iki šiol. Agento puslapyje tą patį rodo skiltyje <strong>Veikla</strong> → <strong>Dabar</strong>. Telefone ar planšetiniame kompiuteryje užverkite samprotavimo rodinį ir grįšite į tą pačią pokalbio vietą.",
     "figureAlt": "Du agentai darbe: kiekviename burbule — agento vardas, paskutinė mintis, sustabdymo ir pristabdymo mygtukai",
     "figureCaption": "Dirbančio agento burbulas su pristabdymo ir sustabdymo mygtukais."
   },

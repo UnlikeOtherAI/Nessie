@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Bei der Arbeit zusehen",
-    "text": "Während ein Agent arbeitet, zeigt eine Sprechblase am Ende der Unterhaltung seinen Namen und seinen jüngsten Gedanken. Wählen Sie sie aus, um den Denkverlauf zu öffnen: jeden bisherigen Schritt, jedes Werkzeug und jedes Ergebnis. Die Seite des Agenten zeigt dasselbe unter <strong>Aktivität</strong> → <strong>Gerade jetzt</strong>.",
+    "text": "Während ein Agent arbeitet, zeigt eine Sprechblase am Ende der Unterhaltung seinen Namen und seinen jüngsten Gedanken. Wählen Sie sie aus, um den Denkverlauf zu öffnen: jeden bisherigen Schritt, jedes Werkzeug und jedes Ergebnis. Die Seite des Agenten zeigt dasselbe unter <strong>Aktivität</strong> → <strong>Gerade jetzt</strong>. Schließe auf dem Smartphone oder Tablet die Ansicht des Gedankengangs, um zur selben Stelle im Gespräch zurückzukehren.",
     "figureAlt": "Zwei Agenten bei der Arbeit: Jede Sprechblase zeigt den Namen des Agenten, seinen jüngsten Gedanken sowie Schaltflächen zum Pausieren und Stoppen",
     "figureCaption": "Die Sprechblase eines arbeitenden Agenten mit Pausieren und Stoppen."
   },

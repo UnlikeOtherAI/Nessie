@@ -223,12 +223,17 @@ private struct MenuEntryContents: View {
       ForEach(MenuRowContentSlot.allCases, id: \.self) { slot in
         switch slot {
         case .leading:
-          if let glyph = entry.glyph {
-            ChatAvatar(name: entry.title, photo: entry.avatar ?? "", glyph: glyph, size: 26, background: .clear, foreground: palette.ink)
-              .overlay(alignment: .bottomTrailing) { presenceDot }
-          } else if let avatar = entry.avatar, !avatar.isEmpty {
-            ChatAvatar(name: entry.title, photo: avatar, glyph: "", size: 26, background: .clear, foreground: palette.ink)
-              .overlay(alignment: .bottomTrailing) { presenceDot }
+          if entry.glyph != nil || !(entry.avatar ?? "").isEmpty {
+            let spec = ChatAvatarSpec(decoding: entry.avatar)
+            let defaultBG = palette.color("navControlSurface", default: palette.muted.opacity(0.16))
+            let hasCustomBG = spec?.background.isEmpty == false
+            let tileBG = hasCustomBG ? ChatPalette.css(spec?.background, default: defaultBG) : defaultBG
+            let tileFG: Color? = hasCustomBG ? nil : palette.ink
+            ChatAvatar(
+              name: entry.title, photo: entry.avatar ?? "", glyph: entry.glyph ?? "", size: 26,
+              background: tileBG, foreground: tileFG
+            )
+            .overlay(alignment: .bottomTrailing) { presenceDot }
           } else if let icon = entry.icon, let symbol = menuSymbols[icon] {
             Image(systemName: symbol).frame(width: 24).accessibilityHidden(true)
               .overlay(alignment: .bottomTrailing) { presenceDot }

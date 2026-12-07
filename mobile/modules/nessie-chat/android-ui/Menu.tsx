@@ -4,11 +4,12 @@ import {
   AccessibilityInfo, ActivityIndicator, Animated, FlatList, Image, Modal, PanResponder, Pressable,
   ScrollView, StyleSheet, Switch, Text, View, processColor, useColorScheme, useWindowDimensions, type LayoutChangeEvent,
 } from 'react-native'
-import Svg, { Polyline } from 'react-native-svg'
+import Svg, { Polyline, SvgXml } from 'react-native-svg'
 import {
   MenuRowContent, type ChannelControl, type ChannelPanel, type MenuAction, type MenuColumn, type MenuCommand,
   type MenuEntry,
 } from '../catalogue.generated'
+import { decodeSvgDataUri, safeRasterDataUri, safeRemoteAvatarUrl } from './chat-avatar-model'
 import { hasMenuLeading, iconLanes, menuDepth } from './menu-lanes'
 import { chatText } from './strings'
 
@@ -185,14 +186,24 @@ function usePresentation(revision: number | undefined, id: string | undefined, a
   }
 }
 
-const artwork = (value: string | undefined) =>
-  typeof value === 'string' && value.startsWith('data:image/png;base64,') && value.length <= 1_500_000
-    ? { uri: value } : undefined
+const artwork = (value: string | undefined): { uri?: string; svgXml?: string } | undefined => {
+  if (!value) return undefined
+  const xml = decodeSvgDataUri(value)
+  if (xml) return { svgXml: xml }
+  const raster = safeRasterDataUri(value)
+  if (raster) return { uri: raster }
+  const remote = safeRemoteAvatarUrl(value)
+  return remote ? { uri: remote } : undefined
+}
 
 function useArtwork(value: string | undefined) {
   const [failed, setFailed] = useState<string>()
-  const image = value && value !== failed ? artwork(value) : undefined
-  return { image, onError: image ? () => setFailed(image.uri) : undefined }
+  const resolved = value && value !== failed ? artwork(value) : undefined
+  return {
+    image: resolved?.uri ? { uri: resolved.uri } : undefined,
+    svgXml: resolved?.svgXml,
+    onError: resolved?.uri ? () => setFailed(value) : undefined,
+  }
 }
 
 const hasLeading = (entry: MenuEntry) => hasMenuLeading(entry, name => Boolean(symbolFor(name)))
@@ -341,7 +352,11 @@ function MenuRowContentView({ entry, iconLane, tint, language }: {
       {MenuRowContent.map(slot => <Fragment key={slot}>
         {slot === 'leading' && (iconLane || hasLeading(entry)) && (
           <View style={styles.leading}>
-            {photo.image ? (
+            {photo.svgXml ? (
+              <View style={styles.avatar}>
+                <SvgXml width={22} height={22} xml={photo.svgXml} />
+              </View>
+            ) : photo.image ? (
               <Image resizeMode="cover" source={photo.image} onError={photo.onError} style={styles.avatar} />
             ) : icon ? <GlyphMark name={icon} ink={iconInk} size={18} />
               : entry.glyph != null && (
@@ -785,7 +800,7 @@ const styles = StyleSheet.create({
   count: { fontSize: 13, fontVariant: ['tabular-nums'] },
   badge: { borderRadius: 100, fontSize: 12, fontVariant: ['tabular-nums'], fontWeight: '700', paddingHorizontal: 7, paddingVertical: 2 },
   leading: { alignItems: 'center', height: 22, justifyContent: 'center', width: 22 },
-  avatar: { borderRadius: 6, height: 22, width: 22 },
+  avatar: { borderRadius: 6, height: 22, width: 22, overflow: 'hidden' },
   avatarText: { fontSize: 12, fontWeight: '700' },
   accessory: { alignItems: 'center', flexDirection: 'row', gap: 4, maxWidth: '30%' },
   disabled: { opacity: 0.6 },

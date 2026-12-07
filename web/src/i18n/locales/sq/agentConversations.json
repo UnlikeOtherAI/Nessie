@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Shikojeni duke punuar",
-    "text": "Ndërsa një agjent punon, një flluskë në fund të bisedës tregon emrin e tij dhe mendimin e tij më të fundit. Zgjidheni për të hapur procesin e të menduarit: çdo hap, mjet dhe rezultat deri tani. Faqja e agjentit tregon të njëjtën gjë nën <strong>Aktiviteti</strong> → <strong>Tani</strong>.",
+    "text": "Ndërsa një agjent punon, një flluskë në fund të bisedës tregon emrin e tij dhe mendimin e tij më të fundit. Zgjidheni për të hapur procesin e të menduarit: çdo hap, mjet dhe rezultat deri tani. Faqja e agjentit tregon të njëjtën gjë nën <strong>Aktiviteti</strong> → <strong>Tani</strong>. Në telefon ose tablet, mbyllni pamjen e arsyetimit për t’u kthyer në të njëjtin vend në bisedë.",
     "figureAlt": "Dy agjentë në punë: çdo flluskë tregon emrin e agjentit, mendimin e tij më të fundit, dhe butonat e pauzës dhe të ndalimit",
     "figureCaption": "Flluska e një agjenti që punon, me pauzë dhe ndalim."
   },

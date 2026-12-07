@@ -18,7 +18,12 @@ function thumbnail(image: HTMLImageElement) {
       context.drawImage(image, x, y, side, side, 0, 0, 48, 48)
       data = canvas.toDataURL('image/png')
     }
-  } catch { /* Cross-origin pixels stay in the browser. */ }
+  } catch {
+    try {
+      const u = new URL(src)
+      if (u.protocol === 'https:' && !u.username && !u.password && src.length <= 2048) data = src
+    } catch {}
+  }
   thumbnails.set(image, { src, data })
   return data
 }

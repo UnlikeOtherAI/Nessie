@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Watch it work",
-    "text": "While an agent works, a bubble at the end of the conversation shows its name and its latest thought. Select it to open the thought process: every step, tool and result so far. The agent’s page shows the same under <strong>Activity</strong> → <strong>Right now</strong>.",
+    "text": "While an agent works, a bubble at the end of the conversation shows its name and its latest thought. Select it to open the thought process: every step, tool and result so far. The agent’s page shows the same under <strong>Activity</strong> → <strong>Right now</strong>. On a phone or tablet, close the thought process to return to the same place in the conversation.",
     "figureAlt": "Two agents at work: each bubble shows the agent’s name, its latest thought, and pause and stop buttons",
     "figureCaption": "A working agent’s bubble, with pause and stop."
   },
