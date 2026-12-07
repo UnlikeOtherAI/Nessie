@@ -382,6 +382,7 @@
       "intro": "Izmantojiet <strong>Your settings › Security › Nessie MCP</strong>, lai pārskatītu programmas piekļuvi un pievienotu pašreizējo komandu. <strong>All my teams</strong> ietver komandas, kurām pievienosieties vēlāk. Izmantojiet <code>nessie_team_list</code>, lai redzētu pievienotās komandas, un <code>nessie_team_target</code>, lai atrastu komandu.",
       "scopeHeader": "Darbības joma",
       "reachesHeader": "Sasniedz",
+      "archiveUpload": "Palūdziet pievienotajam asistentam augšupielādēt ZIP failu sadaļā Dokumenti. Tas var saglabāt arhīvu, izpakot to mapē vai importēt <code>.wf.zip</code> kā rediģējamu saskarnes skici.",
       "rows": {
         "boardsRead": "Projektus, dēļus un uzdevumus, ar to komentāriem, failiem, etiķetēm, veidiem un kontrolsaraksti",
         "boardsWrite": "Uzdevumu izveide, rediģēšana un pārvietošana un viss, kas tajos ir. Varat arī neatgriezeniski dzēst Nessie pieteikumu.",

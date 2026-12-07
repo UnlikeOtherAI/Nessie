@@ -382,6 +382,7 @@
       "intro": "Utilisez <strong>Vos réglages › Sécurité › Nessie MCP</strong> pour examiner l'accès d'un programme et ajouter votre équipe actuelle. <strong>Toutes mes équipes</strong> inclut les équipes auxquelles vous rejoignez plus tard. Utilisez <code>nessie_team_list</code> pour voir les équipes connectées et <code>nessie_team_target</code> pour rechercher une équipe.",
       "scopeHeader": "Périmètre",
       "reachesHeader": "Atteint",
+      "archiveUpload": "Demandez à votre assistant connecté de téléverser un ZIP dans Documents. Il peut conserver l’archive, la décompresser dans un dossier ou importer un <code>.wf.zip</code> comme maquette modifiable.",
       "rows": {
         "boardsRead": "Projets, tableaux et tickets, avec leurs commentaires, fichiers, libellés, types et listes de contrôle",
         "boardsWrite": "Création, modification et déplacement de tickets, et tout ce qu’ils contiennent. Vous pouvez aussi supprimer définitivement un ticket Nessie.",

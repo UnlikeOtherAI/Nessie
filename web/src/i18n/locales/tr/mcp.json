@@ -382,6 +382,7 @@
       "intro": "Kullanın <strong>Sizin ayarlar › Security › Nessie MCP</strong> içiçinde review bir program’s erişim ve ekle sizin geçerli ekip. <strong>Tümü my teams</strong> includes teams siz join later. Kullanın <code>nessie_team_list</code> içiçinde gör connected teams ve <code>nessie_team_target</code> içiçinde look up bir ekip.",
       "scopeHeader": "Kapsam",
       "reachesHeader": "Ulaştığı",
+      "archiveUpload": "Bağlı asistanınızdan Belgeler’e bir ZIP dosyası yüklemesini isteyin. Asistan arşivi saklayabilir, bir klasöre açabilir veya <code>.wf.zip</code> dosyasını düzenlenebilir bir arayüz taslağı olarak içe aktarabilir.",
       "rows": {
         "boardsRead": "Projeler, panolar ve görevler; yorumları, dosyaları, etiketleri, türleri ve kontrol listeleriyle birlikte",
         "boardsWrite": "Görev oluşturma, düzenleme ve taşıma ve üzerlerindeki her şey. Bir Nessie kaydını kalıcı olarak da silebilirsiniz.",
