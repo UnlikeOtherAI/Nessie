@@ -541,6 +541,7 @@ export type KnowledgeProvider = {
   listVersions: (
     organizationId: string,
     pageId: string,
+    versionId?: string,
   ) => Promise<KnowledgePageVersionRecord[]>
   movePage: (input: MovePageInput) => Promise<KnowledgePageRecord | null>
   publishPage: (input: PublishPageInput) => Promise<KnowledgePageRecord | null>

@@ -275,14 +275,10 @@ export type NativeKnowledgeProvider = KnowledgeProvider & {
 export const supportsKnowledgeCreationReceipts = (provider: KnowledgeProvider): provider is NativeKnowledgeProvider =>
   'createPageInTransaction' in provider && typeof provider.createPageInTransaction === 'function'
 
-const listVersions = async (client: Prisma.TransactionClient, organizationId: string, pageId: string) => {
-  const page = await client.knowledgePage.findFirst({
-    where: { id: pageId, organizationId, deletedAt: null },
-    select: { id: true },
-  })
-  if (!page) return []
+const listVersions = async (client: Prisma.TransactionClient, organizationId: string, pageId: string, versionId?: string) => {
+  if (versionId !== undefined && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/iu.test(versionId)) return []
   const versions = await client.knowledgePageVersion.findMany({
-    where: { pageId },
+    where: { pageId, ...(versionId === undefined ? {} : { id: versionId }), page: { organizationId, deletedAt: null } },
     orderBy: { versionNumber: 'desc' },
     include: versionInclude,
   })
@@ -315,7 +311,7 @@ export const createNativeKnowledgeProvider = (
   updateAgentCoreDocuments: (input) => updateAgentCoreDocuments(prisma, options, input),
   listRecentPages: (input) => listNativeRecentPages(prisma, input),
   listSpaces: (input) => listSpaces(prisma, input),
-  listVersions: (organizationId, pageId) => listVersions(prisma, organizationId, pageId),
+  listVersions: (organizationId, pageId, versionId) => listVersions(prisma, organizationId, pageId, versionId),
   listVersionsInTransaction: listVersions,
   movePage: (input) => movePage(prisma, input),
   publishPage: (input) => publishPage(prisma, options, input),

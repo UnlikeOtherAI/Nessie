@@ -29,7 +29,7 @@ export const registerKnowledgeArchiveRoutes = (app: FastifyInstance, deps: Knowl
     }
     const viewer = await buildViewer(actor)
     if (!(await accessPageSpace(actor, page, viewer, write ? 'write' : 'read', reply))) return null
-    const version = (await provider.listVersions(actor.tenant.organizationId, pageId))
+    const version = (await provider.listVersions(actor.tenant.organizationId, pageId, versionId))
       .find((row) => row.id === versionId && canReadVersion(viewer, row))
     if (!version?.attachmentId) {
       sendApiError(reply, 404, 'ARCHIVE_VERSION_NOT_FOUND', 'Archive version not found')
