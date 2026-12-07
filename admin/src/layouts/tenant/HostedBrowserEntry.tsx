@@ -30,6 +30,7 @@ export const HostedBrowserEntry = ({ children }: { children: ReactNode }) => {
   const location = useLocation()
   const navigate = useOpenRoute()
   const { t } = useTranslation('shell')
+  const { t: tSettings } = useTranslation('settings')
   const [failed, setFailed] = useState(false)
   const [retry, setRetry] = useState(0)
   const attempt = useRef<{ key: string; result: Promise<string> } | null>(null)
@@ -88,7 +89,7 @@ export const HostedBrowserEntry = ({ children }: { children: ReactNode }) => {
     }
     const teams = teamsFromMe(me, 'work')
     return <EntryCard>
-      <h1 className="team-opening__name">{t('pairedAgents.chooseTeam', { ns: 'settings' })}</h1>
+      <h1 className="team-opening__name">{tSettings('pairedAgents.chooseTeam')}</h1>
       {(failed || teams.length === 0) && <p role="alert">{t('tenantPortal.addressUnavailable')}</p>}
       <EntryCardActions>{teams.map((team) => <button key={team.teamId} className="admin-button"
         disabled={choosing} type="button" onClick={() => void choose(team.teamId)}>

@@ -36,7 +36,7 @@
     "heading": "What you decide when you connect",
     "intro": "On <strong>Connect a program</strong>, check the account, team and return address. Continue only if you just started the connection in that app.",
     "items": [
-      "<strong>What it may do.</strong> All requested permissions are selected. To choose them individually, untick <strong>All requested permissions</strong>. Start with an empty list or use <strong>Tick all</strong> and remove the permissions you don’t want. Publishing a document is never a permission: the app can only ask, and you approve each one.",
+      "<strong>What it may do.</strong> All requested permissions are selected. To choose them individually, untick All requested permissions. Start with an empty list or use Tick all and remove the permissions you don’t want. Publishing a document is never a permission: the app can only ask, and you approve each one.",
       "<strong>Which teams.</strong> For connections that offer a choice, start with your current team or select <strong>All my teams</strong>. That includes teams you join later. The app works in one team at a time and each team’s rules apply."
     ],
     "lifetime": "A connection lasts until you revoke it, or until the app goes 90 days without using it. Each time the app uses it, the 90 days start again."
