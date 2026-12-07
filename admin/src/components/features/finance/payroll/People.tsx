@@ -10,9 +10,7 @@ import { Pill } from '../../../primitives/Pill'
 import { DataTable } from '../../../shared/DataTable'
 import { Section } from '../../../shared/PageBody'
 import { useFullTeamRoster } from '../../../../facades/users/team-members'
-import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
-import type { Recipient } from '../../../../lib/channel-compose-recipients'
-import { RecipientBar } from '../../../shared/RecipientBar'
+import { PayrollMemberPicker } from './PayrollMemberPicker'
 import { CountryFacts } from './CountryFacts'
 import { CommandForm, control, CurrencyField, EmployerDoorway, EmployerField,
   type Employee, Field, Money, PayrollPage, type PayrollSession,
@@ -29,23 +27,22 @@ export function PayrollPeople({ session, person, adding = false }: { session: Pa
   const date = useDateLabel()
   const list = payrollPath + '/people'
   const canAdd = session.home.allowedCommands.includes('employee')
-  const roster = useFullTeamRoster(session.home.teamId, 'ACTIVE', adding && canAdd)
-  const [recipient, setRecipient] = useState<Recipient[]>([])
-  const auth = useOptionalAuthSession()
+  const roster = useFullTeamRoster(session.home.teamId, 'ACTIVE', !adding && session.home.employees.some(p => p.uoaSubject))
+  const names = new Map(roster.data?.map(member => [member.uoaSub, member.displayName || member.email]))
+  const [recipient, setRecipient] = useState<string | null>(null)
   if (adding) return <PayrollPage title={t('addPerson')} back={list}>
     {canAdd && !session.home.employers.length ? <EmployerDoorway /> : canAdd ? <CommandForm session={session} submit={t('addPerson')}
       make={form => ({ action: 'employee', employerId: stringField(form, 'employerId'), employeeNumber: stringField(form, 'number'),
-        ...(recipient[0] && { uoaSubject: recipient[0].id }) })}
+        ...(recipient && { uoaSubject: recipient }) })}
       saved={id => { void open(personPath(id)) }}>
       <EmployerField employers={session.home.employers} />
-      {roster.data && <RecipientBar single closeAfterSelection agents={[]} token={auth?.token ?? null}
-        users={roster.data.filter(member => member.displayName || member.email).map(member => ({ id: member.uoaSub,
-          displayName: member.displayName || member.email || '', email: member.email }))} recipients={recipient}
-        label={t('member')} placeholder={t('findMember')} onChange={next => setRecipient(next.slice(-1))} />}
+      <PayrollMemberPicker teamId={session.home.teamId} value={recipient} onChange={setRecipient} />
       <Field label={t('payNumber')}><input className={control} required maxLength={64} name="number" /></Field>
     </CommandForm> : <p>{t('denied')}</p>}
   </PayrollPage>
-  const people = session.home.employees.filter(p => p.employeeNumber.includes(search))
+  const displayName = (employee: Employee) => employee.uoaSubject ? names.get(employee.uoaSubject) : undefined
+  const needle = search.trim().toLocaleLowerCase()
+  const people = session.home.employees.filter(p => [p.employeeNumber, displayName(p)].some(value => value?.toLocaleLowerCase().includes(needle)))
   const singleEmployer = people.length > 0 && session.home.employers.some(e => people.every(p => p.employerId === e.id))
   if (!person) return <PayrollPage title={t('people')} back="/finance" actions={canAdd ? [{
     id: 'add', priority: 1, primary: true, label: t('addPerson'), onSelect: () => { void open(list + '/new') },
@@ -54,7 +51,8 @@ export function PayrollPeople({ session, person, adding = false }: { session: Pa
       onChange={e => setSearch(e.target.value)} type="search" /></Field>
     <DataTable label={t('people')} expandable={false} rows={people}
       rowKey={p => p.id} onRowClick={p => { void open(personPath(p.id)) }} columns={[
-        { key: 'number', header: t('payNumber'), render: p => p.employeeNumber },
+        { key: 'number', header: t('personAndNumber'), render: p => <>
+          {displayName(p) && <span className="block font-medium">{displayName(p)}</span>}{p.employeeNumber}</> },
         { key: 'contract', header: t('jobTitle'), render: p => p.terms[0]?.jobTitle ??
           <Pill size="sm" tone="warning">{t('needsDetails')}</Pill> },
         ...(singleEmployer ? [] : [{ key: 'employer', header: t('employer'), render: (p: Employee) =>
@@ -62,12 +60,13 @@ export function PayrollPeople({ session, person, adding = false }: { session: Pa
       ]} empty={<p>{t(search ? 'noMatches' : 'noPeople')}</p>} />
   </PayrollPage>
   const edit = session.home.allowedCommands.includes('terms')
-  return <PayrollPage title={t('personNumber', { number: person.employeeNumber })} back={list} actions={edit && tab === 'contract' && !editing ? [{
+  return <PayrollPage title={[displayName(person), t('personNumber', { number: person.employeeNumber })].filter(Boolean).join(' · ')} back={list} actions={edit && tab === 'contract' && !editing ? [{
     id: 'terms', label: t('changeTerms'), priority: 1, onSelect: () => setEditing(true),
   }] : []}>
     <TabBar ariaLabel={t('people')} items={tabs.map(value => ({ value, label: t(value) }))} value={tab} onChange={select} />
     {tab === 'tax' ? <CountryFacts person={person} session={session} /> : <>
       {editing && edit ? <TermsForm person={person} session={session} close={() => setEditing(false)} /> : null}
+      <PersonMember key={person.id + ':' + (person.uoaSubject ?? '')} person={person} session={session} name={displayName(person)} />
       <Section title={t('contract')}>
         <PayrollTimeDoorway employeeId={person.id} />
         <DataTable label={t('contract')} expandable={false} rows={person.terms} rowKey={term => term.id} columns={[
@@ -81,6 +80,30 @@ export function PayrollPeople({ session, person, adding = false }: { session: Pa
       </Section>
     </>}
   </PayrollPage>
+}
+
+function PersonMember({ person, session, name }: { person: Employee; session: PayrollSession; name?: string }) {
+  const { t } = usePayrollCopy()
+  const [editing, setEditing] = useState(false)
+  const current = person.uoaSubject ?? null
+  const [selected, setSelected] = useState(current)
+  const canEdit = session.home.allowedCommands.includes('member')
+  return <Section title={t('linkedMember')}>
+    {editing && canEdit ? <CommandForm session={session} submit={t('saveDetails')} submitDisabled={selected === current}
+      make={() => ({ action: 'member', employeeId: person.id, expectedSubject: current, uoaSubject: selected })}
+      saved={() => { setEditing(false); session.refresh() }}>
+      <PayrollMemberPicker teamId={session.home.teamId} value={selected} onChange={setSelected} />
+      {current && selected === current && <button type="button" className="admin-button admin-button-secondary justify-self-start"
+        onClick={() => setSelected(null)}>{t('unlinkMember')}</button>}
+      <p className="text-sm text-[color:var(--tx2)]">{t('memberSlipAccess')}</p>
+      <button type="button" className="admin-button admin-button-secondary justify-self-start"
+        onClick={() => setEditing(false)}>{t('cancel')}</button>
+    </CommandForm> : <div className="flex flex-wrap items-center gap-3">
+      <span>{current ? name || t('common:unknownUser') : t('noLinkedMember')}</span>
+      {canEdit && <button type="button" className="admin-button admin-button-secondary"
+        onClick={() => { setSelected(current); setEditing(true) }}>{t('changeMember')}</button>}
+    </div>}
+  </Section>
 }
 
 function TermsForm({ person, session, close }: { person: Employee; session: PayrollSession; close: () => void }) {

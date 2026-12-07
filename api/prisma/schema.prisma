@@ -20555,6 +20555,7 @@ model PayrollPeriod {
 }
 
 model PayrollEntry {
+  recipient PayrollSlipRecipient?
   id                String @id @default(uuid()) @db.Uuid
   bookId            String @map("book_id") @db.Uuid
   periodId          String @map("period_id") @db.Uuid
@@ -20572,6 +20573,15 @@ model PayrollEntry {
   @@unique([bookId, periodId, employeeId])
   @@index([bookId, employeeId])
   @@map("payroll_entries")
+}
+
+/// Immutable self-service recipient captured when the payslip is sealed.
+model PayrollSlipRecipient {
+  entryId String @id @map("entry_id") @db.Uuid
+  uoaSubject String @map("uoa_subject") @db.VarChar(160)
+  entry PayrollEntry @relation(fields: [entryId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  @@index([uoaSubject])
+  @@map("payroll_slip_recipients")
 }
 
 model PayrollMutation {

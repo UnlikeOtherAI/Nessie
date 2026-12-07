@@ -5,6 +5,7 @@ import { PayrollRequestSchema } from '@nessie/schemas/finance-payroll-records'
 import { createPolicyRule } from '../src/services/policy-rules.js'
 import { payrollRules } from '../src/services/finance-payroll/access.js'
 import { nextPayrollPeriod } from '../src/services/payroll-setup/schedule.js'
+import { hasOwnPayrollSlips, listOwnPayrollSlips, readOwnPayrollSlip } from '../src/services/finance-payroll/own.js'
 import { payrollAmounts } from '../src/services/finance-payroll/records.js'
 import { saveCalculatedPayrollEntry } from '../src/services/finance-payroll/command.js'
 import { base, dates, lines, requireDb, setup } from './finance-payroll-records.fixture.js'
@@ -385,4 +386,32 @@ requireDb('daily hours use dated rates and provider leave pay, stay private and 
   const redacted = await f.app.inject(base + '/time?period=' + periodId)
   assert.equal(redacted.statusCode, 200)
   assert.doesNotMatch(redacted.body, /Private medical reason|8\.5/)
+})
+
+requireDb('changing a payroll member never transfers a sealed payslip to the replacement', async t => {
+  const f = await setup(t)
+  const { employeeId, entry, periodId } = await f.draft(null, f.seed)
+  const subject = randomUUID(), replacement = randomUUID()
+  const binding = { organizationId: f.org.id, teamId: f.team.id, uoaSubject: subject }
+  const link = (expectedSubject: string | null, uoaSubject: string | null) =>
+    f.seed({ action: 'member', employeeId, expectedSubject, uoaSubject })
+  await link(null, subject)
+  const entryId = await f.seed(entry)
+  await f.seed({ action: 'approve', periodId, version: 2 })
+  await f.seed({ action: 'finalize', periodId, version: 3 })
+  assert.equal((await readOwnPayrollSlip(f.db, binding, entryId)).employeeNumber, 'EMP-42')
+  await link(subject, null)
+  assert.equal(await hasOwnPayrollSlips(f.db, binding), false)
+  await link(null, replacement)
+  await assert.rejects(link(null, subject), /conflict/)
+  const next = { ...binding, uoaSubject: replacement }
+  assert.deepEqual(await listOwnPayrollSlips(f.db, next), [])
+  await assert.rejects(readOwnPayrollSlip(f.db, next, entryId), /not_found/)
+  const correction = await f.seed({ action: 'correct', periodId, version: 4, reason: 'Correct the original' })
+  await f.seed({ ...entry, periodId: correction, sourceReference: 'Correction' })
+  await f.seed({ action: 'approve', periodId: correction, version: 2 })
+  await f.seed({ action: 'finalize', periodId: correction, version: 3 })
+  assert.equal(await hasOwnPayrollSlips(f.db, next), false)
+  await link(replacement, subject)
+  assert.equal(await hasOwnPayrollSlips(f.db, binding), true)
 })

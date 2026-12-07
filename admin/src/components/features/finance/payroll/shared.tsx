@@ -82,9 +82,9 @@ export function useDateLabel() {
   const { i18n } = usePayrollCopy()
   return (date: string) => new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(date))
 }
-export function CommandForm({ session, make, saved, submit, children, className }: {
+export function CommandForm({ session, make, saved, submit, children, className, submitDisabled }: {
   session: PayrollSession; make: (data: FormData) => PayrollCommand; saved: (id: string) => void
-  submit: string; children?: ReactNode; className?: string
+  submit: string; children?: ReactNode; className?: string; submitDisabled?: boolean
 }) {
   const { t } = usePayrollCopy()
   const write = usePayrollWriter()
@@ -93,7 +93,7 @@ export function CommandForm({ session, make, saved, submit, children, className 
   const busy = useRef(false)
   const send = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (busy.current || !session.canUse()) return
+    if (busy.current || submitDisabled || !session.canUse()) return
     busy.current = true
     setPending(true)
     setError('')
@@ -108,7 +108,7 @@ export function CommandForm({ session, make, saved, submit, children, className 
   return <form className={className ?? 'grid max-w-2xl gap-4'} onSubmit={send}>
     <fieldset disabled={pending} className="grid gap-4">{children}</fieldset>
     {error && <p role="alert">{t(error)}</p>}
-    <div><button type="submit" className={primary} disabled={pending}>{submit}</button></div>
+    <div><button type="submit" className={primary} disabled={pending || submitDisabled}>{submit}</button></div>
   </form>
 }
 export const stringField = (form: FormData, key: string) => String(form.get(key) ?? '').trim()

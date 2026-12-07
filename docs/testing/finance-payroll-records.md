@@ -49,3 +49,20 @@ Admin › Finance › Access uses the selected team’s live membership and eith
 The database regression in `api/test/finance-payroll-roles.test.ts` checks team boundaries, stale assignments, department limits, role removal and loss of administrator authority.
 
 People on payroll → Import → Past imports lists the selected team’s payroll imports, newest first. Opening one shows the original source and row count. Undo checks the receipt under the payroll book lock. A pay run, time record, or later payroll detail that depends on an imported row blocks its removal. Undone imports retain their source and status. Department-limited approvers cannot read this history.
+
+### Payroll people and team member access
+
+In Finance → Payroll → People, open a pay number and use **Change team member**
+on the Contract tab. Select an active member of the selected team, or unlink
+the current member, then save. Staff with People edit permission can update
+records created manually or by import. Staff can search by the current name
+or pay number. Names come from the UOA roster. The payroll record stores the
+team member's subject and the employer's pay number.
+
+Link changes compare the subject last shown to the editor under the payroll
+book lock. Finalization captures the linked recipient separately from the
+immutable payslip. Employee reads require both that recipient and the current
+binding. An unlinked slip stays private to payroll staff. A correction cannot
+send an original recipient's history to a replacement. Existing sealed slips
+inherit the binding that was immutable before this migration. Deploy the
+recipient-aware employee readers before accepting changes to existing links.

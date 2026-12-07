@@ -7,7 +7,7 @@
   "addPerson": "Přidat zaměstnance",
   "payNumber": "Osobní číslo",
   "personNumber": "Osobní číslo {{number}}",
-  "searchNumber": "Hledat podle osobního čísla",
+  "searchNumber": "Hledat podle jména nebo osobního čísla",
   "contract": "Mzda a smlouva",
   "tax": "Údaje pro daně a pojistné",
   "changeTerms": "Změnit mzdu nebo smlouvu",
@@ -117,5 +117,12 @@
   "differenceRule": "Od poslední uzavřené výplaty se čistá mzda změnila o více než {{percent}} % nebo přibyla či ubyla složka mzdy.",
   "previousPay": "Předchozí čistá mzda",
   "difference": "Rozdíl",
-  "noDifferences": "U srovnatelných výplat nejsou žádné změny."
+  "noDifferences": "U srovnatelných výplat nejsou žádné změny.",
+  "personAndNumber": "Jméno a osobní číslo",
+  "linkedMember": "Propojený člen týmu",
+  "noLinkedMember": "Nikdo z týmu není propojen",
+  "changeMember": "Změnit člena týmu",
+  "unlinkMember": "Odpojit člena týmu",
+  "membersUnavailable": "Členy týmu se nepodařilo načíst.",
+  "memberSlipAccess": "Člen uvidí výplatní pásky uzavřené během propojení. Odpojením o přístup přijde."
 }
