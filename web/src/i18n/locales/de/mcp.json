@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Coding-Arbeiten starten und steuern, behaltene Importe anfordern und Importfreigaben widerrufen, sofern gestattet. Coding-Arbeiten können Dateien verändern oder Befehle ausführen. Das Lesen des Verlaufs erfordert eine eigene Berechtigung.",
         "financeRead": "Die Finanzdaten, Berichte und Währungsumrechnungs-Vorschauen des ausgewählten Teams innerhalb deiner Berechtigungen lesen. Kundendaten erfordern zusätzlich „Kunden lesen“.",
         "financeWrite": "Finanzeinträge vorbereiten sowie Berichtseinstellungen, Exporte und Rechnungsentwürfe speichern. Für die Prüfung von Bank-CSV-Dateien und das Lesen gespeicherter Berichtsexporte sind beide Finanzberechtigungen erforderlich. Kontoauszüge importiert und Finanzvorgänge genehmigt weiterhin eine Person.",
-        "mailRead": "Live-Mails in den Mailboxes suchen und lesen, die Sie separat genehmigen."
+        "mailRead": "Suchen Sie in Postfächern, die Sie freigeben oder die durch die Kontozugriffseinstellung verfügbar gemacht wird, und lesen Sie dort laufend eingehende Nachrichten."
       },
       "missingScope": "Ein Aufruf ohne den nötigen Scope kommt als Werkzeugergebnis zurück, das den anzufragenden Scope nennt, nicht als Transportfehler, damit das Modell etwas Nützliches melden kann, statt gegen eine Wand zu laufen.",
       "trackers": "Für externe Tracker gibt es keine eigene Werkzeugfamilie. Ein Board ist ein Board, egal ob seine Aufgaben in Nessie entstehen oder aus Linear, Jira, GitHub oder Trello gespiegelt werden; daher deckt ein Werkzeugsatz beides ab, und jede Aufgabe sagt, woher sie stammt. Der Unterschied liegt im Schreiben: Ein Board, das aus einer nur lesbaren Quelle gespiegelt wird, lehnt einen Schreibvorgang mit Worten ab und sagt dem Agenten, dass das andere System das Ticket besitzt und ein Wiederholen nichts hilft."
+    },
+    "inheritance": {
+      "heading": "Gekoppelte Apps dürfen meinen Zugriff nutzen",
+      "body": "Aktivieren Sie die Einstellung unter Ihre Einstellungen › Sicherheit › Nessie MCP. Bestehende und künftig per Gerätecode gekoppelte Apps können Ihre aktuellen Berechtigungen in den freigegebenen Teams nutzen, sofern Token und Zielressource dies zulassen. Für OAuth-Apps gelten die Scopes des aktuellen Tokens und der Endpunkt, für den er ausgestellt wurde. Apps mit einem festen Team-Endpunkt behalten ihre bisherigen Freigaben.",
+      "limits": "Teammitgliedschaft und Zugriffsrechte für einzelne Ressourcen gelten weiterhin. Mit <code>mail_read</code> können berechtigte Apps Ihr eigenes verbundenes Postfach und die freigegebenen Postfächer lesen, auf die Sie im autorisierten Team Zugriff haben. Wenn Sie die Einstellung deaktivieren, entfällt der geerbte Zugriff. Sie können einer einzelnen App auch den Zugriff entziehen."
     },
     "publishing": {
       "heading": "Ein Dokument zu veröffentlichen ist eine Freigabe, nie ein Scope",

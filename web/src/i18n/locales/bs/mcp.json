@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Pokrenite i kontrolirajte coding rad, zatražite sačuvane uvoze i opozovite dopuštenja za uvoz gdje je to dopušteno. Coding rad može mijenjati datoteke ili pokretati naredbe. Za čitanje povijesti potrebna je posebna dozvola.",
         "financeRead": "Čitajte finansijske evidencije, izvještaje i preglede konverzije valuta odabranog tima unutar svojih dozvola. Detalji klijenata također zahtijevaju Čitanje klijenata.",
         "financeWrite": "Pripremajte finansijske evidencije te spremajte postavke izvještavanja, izvoze i nacrtе faktura. Pregledavanje bankovnih CSV datoteka i čitanje spremljenih izvoza izvještaja zahtijeva oba finansijska opsega. Osoba i dalje uvozi izvatke i odobrava finansijske radnje.",
-        "mailRead": "Pretražujte i čitajte aktivnu e-poštu u sandučićima koje posebno odobravate."
+        "mailRead": "Pretražujte i čitajte aktivnu poštu u sanditima koje odobrite ili koje podešavanje pristupa računu učini dostupnim."
       },
       "missingScope": "Poziv bez obima koji mu treba vraća se kao rezultat alata koji imenuje obim koji treba zatražiti, a ne kao greška transporta, pa model može prijaviti nešto korisno umjesto da ponavlja pokušaje u zid.",
       "trackers": "Za eksterne pratioce ne postoji zasebna porodica alata. Tabla je tabla bez obzira na to da li njeni zadaci potiču iz Nessieja ili se preslikavaju iz Lineara, Jire, GitHuba ili Trella, pa jedan skup alata pokriva oboje, a svaki zadatak kaže iz kog dolazi. Razlikuje se pisanje: tabla preslikana iz izvora samo za čitanje odbija pisanje riječima, govoreći agentu da drugi sistem posjeduje tiket i da ponavljanje neće pomoći."
+    },
+    "inheritance": {
+      "heading": "Pristup uparenih aplikacija (Let paired apps use my access)",
+      "body": "Omotogajte ovo u Your settings › Security › Nessie MCP. Postojeće i buduće aplikacije uparene s uređajima, bez ograničenja žetona ili resursa, mogu koristiti vaše trenutne dozvole u timovima kojima su ovlašćene da pristupe. OAuth aplikacije zadržavaju opsege na svom trenutnom žetonu i endpointu za koji je izdat. Aplikacije uparene s određenim timskim endpointom zadržavaju svoja izvorna odobrenja.",
+      "limits": "Članstvo u timu i pristup svakom resursu i dalje se primjenjuju. Uz <code>mail_read</code>, aplikacije koje ispunjavaju uvjete mogu čitati vaš vlastiti povezani sandište i sva zajednička sandita koja možete čitati u odobrenom timu. Isključite ovo podešavanje ovdje da biste vratili izvorne opsege i izbore sandita za svaku aplikaciju, ili opozovite pojedinu aplikaciju."
     },
     "publishing": {
       "heading": "Objavljivanje dokumenta je odobrenje, nikad obim",

@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Inițiați și controlați activitatea de programare, solicitați importuri reținute și revocați acordurile de import unde este permis. Activitatea de programare poate modifica fișiere sau poate rula comenzi. Citirea istoricului necesită propria permisiune.",
         "financeRead": "Citește înregistrările financiare, rapoartele și previzualizările de conversie valutară ale echipei selectate, în limitele permisiunilor tale. Detaliile despre clienți necesită și citirea clienților.",
         "financeWrite": "Pregătește înregistrările financiare și salvează setările de raportare, exporturile și ciornele de factură. Verificarea fișierelor CSV ale băncii și citirea exporturilor de rapoarte salvate necesită ambele domenii de acces financiar. O persoană totuși importă extrasele și aprobă acțiunile financiare.",
-        "mailRead": "Căutați și citiți e-mailuri active în căsuțele poștale pe care le aprobați separat."
+        "mailRead": "Căutați și citiți mesaje de poștă electronică în timp real în căsuțele poștale pe care le aprobați sau pe care setarea de acces la cont le pune la dispoziție."
       },
       "missingScope": "Un apel fără scope-ul de care are nevoie revine ca rezultat de instrument care numește scope-ul de cerut, nu ca eroare de transport, astfel încât modelul poate raporta ceva util în loc să reîncerce într-un zid.",
       "trackers": "Nu există o familie separată de instrumente pentru urmăritoarele externe. Un panou este un panou indiferent dacă sarcinile sale provin din Nessie sau sunt oglindite din Linear, Jira, GitHub sau Trello, deci un singur set de instrumente acoperă ambele, iar fiecare sarcină spune din ce provine. Diferența este scrierea: un panou oglindit dintr-o sursă doar pentru citire refuză o scriere în cuvinte, spunându-i agentului că celălalt sistem deține tichetul și că reîncercarea nu va ajuta."
+    },
+    "inheritance": {
+      "heading": "Accesul aplicațiilor asociate (Let paired apps use my access)",
+      "body": "Activați această opțiune în Setările dvs. › Securitate › Nessie MCP. Aplicațiile existente și cele viitoare pereche cu dispozitivul, care nu au restricții de token sau de resurse, pot utiliza permisiunile actuale în echipele la care sunt autorizate să acceseze. Aplicațiile OAuth își păstrează scope-urile de pe tokenul lor actual și pentru endpoint-ul pentru care a fost emis. Aplicațiile pereche cu un endpoint anume al unei echipe își păstrează acordurile originale.",
+      "limits": "Apartenența la echipă și accesul la fiecare resursă rămân în vigoare. Cu <code>mail_read</code>, aplicațiile care îndeplinesc condițiile pot citi căsuța poștală conectată a dvs. și orice căsuță poștală partajată pe care o puteți citi în echipa autorizată. Dezactivați setarea aici pentru a restaura scope-urile originale ale fiecărei aplicații și selecțiile de căsuțe poștale, sau revocați accesul unei aplicații anume."
     },
     "publishing": {
       "heading": "Publicarea unui document este o aprobare, niciodată un scope",

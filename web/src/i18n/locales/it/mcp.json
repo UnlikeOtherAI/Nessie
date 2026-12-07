@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Avvia e controlla il lavoro di coding, richiede importazioni archiviate e revoca le concessioni di importazione dove consentito. Il lavoro di coding può modificare file o eseguire comandi. La lettura della cronologia richiede un'autorizzazione propria.",
         "financeRead": "Legge i record finanziari, i report e le anteprime di conversione valutaria del team selezionato entro le tue autorizzazioni. I dettagli dei clienti richiedono anche Leggi clienti.",
         "financeWrite": "Prepara i record finanziari e salva impostazioni di reportistica, export e bozze di fattura. La revisione dei CSV bancari e la lettura degli export di report salvati richiedono entrambi gli ambiti Finanza. Una persona importa comunque gli estratti conto e approva le azioni finanziarie.",
-        "mailRead": "Cercare e leggere la posta live nelle caselle di posta che approvi separatamente."
+        "mailRead": "Zoek in en lees live mail in mailboxen die u goedkeurt of die door de accounttoegangsinstelling beschikbaar worden gesteld."
       },
       "missingScope": "Una chiamata senza l’ambito di cui ha bisogno torna come risultato di uno strumento che indica quale ambito richiedere, non come errore di trasporto, così il modello può riferire qualcosa di utile invece di insistere contro un muro.",
       "trackers": "Non esiste una famiglia di strumenti separata per i tracker esterni. Una bacheca è una bacheca sia che le sue attività nascano in Nessie sia che siano replicate da Linear, Jira, GitHub o Trello, quindi un unico insieme di strumenti copre entrambe, e ogni attività indica da dove viene. Ciò che cambia è la scrittura: una bacheca replicata da una fonte in sola lettura rifiuta una scrittura a parole, dicendo all’agente che l’altro sistema possiede il ticket e che riprovare non servirà a nulla."
+    },
+    "inheritance": {
+      "heading": "Consenti alle app associate di usare il mio accesso",
+      "body": "Attiva l’opzione in Le tue impostazioni › Sicurezza › Nessie MCP. Le app già associate o che assocerai tramite codice dispositivo possono usare i tuoi permessi attuali nei team autorizzati, se il token e la risorsa lo consentono. Alle app OAuth si applicano gli ambiti del token corrente e l’endpoint per cui è stato rilasciato. Le app associate a un endpoint di team specifico mantengono le autorizzazioni originali.",
+      "limits": "Teamlidmaatschap en toegang tot elke resource blijven van toepassing. Met <code>mail_read</code> kunnen in aanmerking komende apps uw eigen gekoppelde mailbox lezen en elke gedeelde mailbox die u kunt lezen in het geautoriseerde team. Schakel de instelling hier uit om de oorspronkelijke scopes en mailboxselecties van elke app te herstellen, of trek een individuele app haar machtigingen in."
     },
     "publishing": {
       "heading": "Pubblicare un documento è un’approvazione, mai un ambito",

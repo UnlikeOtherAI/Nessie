@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Start og styr kodningsopgaver, anmod om gemte importer og ophæv importtilladelser, hvor det er tilladt. Kodningsopgaver kan ændre filer eller køre kommandoer. Læsning af historien kræver en egen tilladelse.",
         "financeRead": "Læs teamets udvalgte Finance-poster, rapporter og forhåndsvisninger af valutakonverteringer inden for dine rettigheder. Kundedetaljer kræver desuden Læs kunder.",
         "financeWrite": "Forbered Finance-poster og gem indstillinger for rapportering, eksporter og udkast til fakturaer. Gennemgang af bank-CSV-filer og læsning af gemte rapporteksporter kræver begge Finance-omfang. En person importerer stadig uddrag og godkender finansielle handlinger.",
-        "mailRead": "Søg og læge live-mail i de postkasser, du godkender separat."
+        "mailRead": "Søg og læse live-e-mails i postkasser, du godkendte, eller som indstillingen for kontoadgang gør tilgængelig."
       },
       "missingScope": "Et kald uden det omfang, det behøver, kommer tilbage som et værktøjsresultat, der navngiver omfanget at spørge om, ikke som en transportfejl, så modellen kan rapportere noget nyttigt i stedet for at prøve igen mod en mur.",
       "trackers": "Der findes ikke en særskilt familie af værktøjer til eksterne trackere. En tavle er en tavle, uanset om dens opgaver stammer fra Nessie eller spejles fra Linear, Jira, GitHub eller Trello, så ét værktøjssæt dækker begge, og hver opgave siger, hvilken den er. Det, der adskiller sig, er skrivning: en tavle, der spejler en skrivebeskyttet kilde, afviser en skrivning med ord og fortæller agenten, at det andet system ejer ticketet, og at et nyt forsøg ikke hjælper."
+    },
+    "inheritance": {
+      "heading": "Adgang for parrede apps (Let paired apps use my access)",
+      "body": "Aktivér dette under Indstillinger › Sikkerhed › Nessie MCP. Eksisterende og fremtidige apps, der er parret med enheden uden token- eller resource-begrænsninger, kan bruge dine aktuelle rettigheder i de teams, som de har adgang til. OAuth-apps beholder de scopes, der er på deres aktuelle token, og det endpoint, som tokenet blev udstedt til. Apps, der er parret til et bestemt team-endpoint, bevarer deres oprindelige tildelte rettigheder.",
+      "limits": "Teammedlemskab og adgang til den enkelte ressource gælder fortsat. Med <code>mail_read</code> kan berettigede apps læse din egen tilknyttede postkasse og alle delepostkasser, som du har læseadgang til i det autoriserede team. Slå indstillingen fra her for at gendanne hver apps oprindelige scopes og postkassevalg, eller ophæv adgangen for en enkelt app."
     },
     "publishing": {
       "heading": "Publicering af et dokument er en godkendelse, aldrig et omfang",

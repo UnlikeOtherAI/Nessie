@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Inicia i controla feines de codificació, sol·licita imports retinguts i revoca autoritzacions d'import quan sigui permès. La feina de codificació pot modificar fitxers o executar ordres. Llegir l'historial requereix el seu propi permís.",
         "financeRead": "Llegeix els registres financers, els informes i les previsualitzacions de conversió de moneda de l'equip seleccionat dins dels teus permisos. Els detalls dels clients també requereixen Llegar clients.",
         "financeWrite": "Prepara registres financers i desa la configuració d'informes, les exportacions i els esborranys de factures. Revisar CSV bancaris i llegir exportacions d'informes desades requereix tots dos àmbits financers. Una persona igualment importa els extractes i aprova les accions financeres.",
-        "mailRead": "Cerca i llegeix correu actiu als buçons que aprovis separatament."
+        "mailRead": "Cerca i llegeix correus en directe als bucs de correu que tu aprovis o que l'opció d'accés al compte posa a la teva disposició."
       },
       "missingScope": "Una crida sense l'àmbit que necessita torna com a resultat d'eina que nomena l'àmbit que cal demanar, no com a error de transport, perquè el model pugui informar de quelcom útil en lloc de tornar a intentar-ho contra una paret.",
       "trackers": "No hi ha una família separada d'eines per a sistemes de seguiment externs. Un tauler és un tauler tant si les seves tasques s'originen a Nessie com si es reflecteixen des de Linear, Jira, GitHub o Trello, de manera que un sol conjunt d'eines cobreix tots dos, i cada tasca indica de quin és. El que canvia és l'escriptura: un tauler reflectit d'una font de només lectura rebutja una escriptura amb paraules, i diu a l'agent que l'altre sistema és propietari del tiquet i que tornar a intentar-ho no ajudarà."
+    },
+    "inheritance": {
+      "heading": "Accés de les aplicacions vinculades (Let paired apps use my access)",
+      "body": "Activeu aquesta opció a La teva configuració › Seguretat › Nessie MCP. Les aplicacions existent i futures vinculades al dispositiu que no tinguin restriccions de token ni de recurs poden fer servir els teus permisos actuals als equips als quals estan autoritzades a accedir. Les aplicacions OAuth mantenen els àmbits del seu token actual i del punt final pel qual se'ls va emetre. Les aplicacions vinculades a un punt final d'un equip concret mantenen les concessions originals.",
+      "limits": "La pertinença a l'equip i l'accés a cada recurs continuen sent d'aplicació. Amb <code>mail_read</code>, les aplicacions que reuneixen els requisits poden llegir el teu correu connectat i qualsevol correu compartit que puguis llegir a l'equip autoritzat. Desactiva l'opció aquí per restaurar els àmbits i les seleccions de correu originals de cada aplicació, o revoca una aplicació concreta."
     },
     "publishing": {
       "heading": "Publicar un document és una aprovació, mai un àmbit",

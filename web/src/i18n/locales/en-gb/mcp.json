@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Start and control coding work, request retained imports and revoke import grants where permitted. Coding work can change files or run commands. Reading history requires its own permission.",
         "financeRead": "Read the selected team’s Finance records, reports and currency conversion previews within your permissions. Client details also require Read Clients.",
         "financeWrite": "Prepare Finance records and save reporting settings, exports and invoice drafts. Reviewing bank CSVs and reading saved report exports requires both Finance scopes. A person still imports statements and approves financial actions.",
-        "mailRead": "Search and read live mail in the mailboxes you approve separately."
+        "mailRead": "Search and read live mail in mailboxes you approve or that the account access setting makes available."
       },
       "missingScope": "A call without the scope it needs comes back as a tool result naming the scope to ask for, not as a transport error, so the model can report something useful instead of retrying into a wall.",
       "trackers": "There is no separate family of tools for external trackers. A board is a board whether its tasks originate in Nessie or are mirrored from Linear, Jira, GitHub or Trello, so one tool set covers both, and every task says which it is. What differs is writing: a board mirrored from a read-only source refuses a write in words, telling the agent that the other system owns the ticket and that retrying will not help."
+    },
+    "inheritance": {
+      "heading": "Let paired apps use my access",
+      "body": "Turn this on in Your settings › Security › Nessie MCP. Existing and future device-paired apps without token or resource restrictions can use your current permissions in the teams they are authorised to reach. OAuth apps keep the scopes on their current token and the endpoint it was issued for. Apps paired to a specific team endpoint keep their original grants.",
+      "limits": "Team membership and access to each resource still apply. With <code>mail_read</code>, eligible apps can read your own connected mailbox and any shared mailbox you can read in the authorised team. Turn the setting off here to restore each app’s original scopes and mailbox selections, or revoke an individual app."
     },
     "publishing": {
       "heading": "Publishing a document is an approval, never a scope",

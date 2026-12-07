@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Kódolási munkálatok indítása és irányítása, megőrzött importok kérése以及 import-engedélyek visszavonása, ahol ez engedélyezett. A kódolási munkálatok fájlokat módosíthatnak vagy parancsokat futtathatnak. Az előzmények olvasásához saját engedély szükséges.",
         "financeRead": "A kiválasztott csapat Pénzügyi nyilvántartásainak, jelentéseinek és pénznemváltási előnézeteinek olvasása a saját engedélyein belül. Az ügyfél-adatokhoz az Ügyfelek olvasása jogosultság szükséges.",
         "financeWrite": "Pénzügyi nyilvántartások elkészítése, valamint jelentési beállítások, exportok és számlapiszkozatok mentése. Banki CSV-k áttekintése és mentett jelentés-exportok olvasása mindkét Pénzügyi hatókört igényli. Egy személy továbbra is importálja a kivonatokat, és jóváhagyja a pénzügyi műveleteket.",
-        "mailRead": "Élő levelek keresése és olvasása azokon a postaládákon, amelyeket külön jóváhagytál."
+        "mailRead": "Keressen és olvasson élő e-maileket azokon a postaládákon, amelyeket Ön hagyott jóvá, illetve amelyeket a fiókhöz való hozzáférés beállítása tesz elérhetővé."
       },
       "missingScope": "Egy hívás, amelyhez nincs meg a szükséges hatókör, eszközeredményként érkezik vissza, amely megnevezi a kérendő hatókört, nem átviteli hibaként, így a modell hasznos dolgot jelenthet ahelyett, hogy egy falba ütközve újrapróbálkozna.",
       "trackers": "Külső követőkhöz nincs külön eszközcsalád. Egy tábla akkor is tábla, ha a feladatai a Nessie-ben keletkeztek, vagy a Linearből, a Jiráról, a GitHubról vagy a Trellóról tükröződnek, így egy eszközkészlet mindkettőt lefedi, és minden feladat megmondja, melyik. Az írás az, ami különbözik: egy csak olvasható forrásból tükrözött tábla szavakban elutasít egy írást, megmondva az ügynöknek, hogy a jegyet a másik rendszer birtokolja, és az újrapróbálkozás nem segít."
+    },
+    "inheritance": {
+      "heading": "Párosított alkalmazások hozzáférése (Let paired apps use my access)",
+      "body": "Kapcsolja be a Beállítások › Biztonság › Nessie MCP menüpontban. A meglévő és a jövőben párosított eszközalkalmazások, amelyek nem korlátozzák a tokeneket vagy az erőforrásokat, felhasználhatják jelenlegi jogosultságait azokon a csapatokon belül, amelyeket elérni jogosultak. Az OAuth-alkalmazások megtartják a jelenlegi tokenjükön és annak kiállítására szolgáló végponton szereplő hatóköröket. A specificus csapatvégponthoz párosított alkalmazások megőrzik eredeti engedélyeiket.",
+      "limits": "A tagságra és az egyes erőforrásokhoz való hozzáférésre továbbra is érvényesek a szabályok. A <code>mail_read</code> segítségével a jogosult alkalmazások elolvashatják az Önhöz csatlakoztatott postaládáját, valamint bármely olyan megosztott postaládát, amelyet az adott engedélyezett csapatban el tud érni. Kapcsolja ki ezt a beállítást itt, hogy visszaállítsa az egyes alkalmazások eredeti hatókörét és postalívaválasztásait, vagy vonja meg az egyes alkalmazások engedélyét."
     },
     "publishing": {
       "heading": "Dokumentum közzététele jóváhagyás, nem hatókör",

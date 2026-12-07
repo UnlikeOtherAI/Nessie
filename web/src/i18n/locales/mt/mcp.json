@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Ibda u ikkontrolla xogħol ta' coding,itolb imports miżmuma u ċaħdel grants ta' import fejn huwa permess. Ix-xogħol ta' coding jista' jbiddel files jew jwettaq kmandi. Li taqra l-istorja jeħtieġ permess separat.",
         "financeRead": "Aqra r-rekords, ir-rapporti u l-anteprevisti tal-konverżjoni tal-valuta Finance tal-firqa magħżula fil-permessi tiegħek. Id-dettalji tal-klijenti jeħtieġu wkoll Read Clients.",
         "financeWrite": "Ipprepara r-rekords Finance u aħżen settings tar-rappurtaġġ, exports u drafts ta' invoices. Ir-reviżjoni ta' CSVs bankarji u l-qraja ta' exports ta' rapparti salvati jeħtieġu ż-żewġ skops Finance. Xejn x'jaħdem statements u japprova azzjonijiet finanzjarji.",
-        "mailRead": "Fittex u aqra mail f'tul fil-mailboxes li tipprova separatament."
+        "mailRead": "Fittex u aqra it-posta f'tajjeb fi kaxxi postali li tipprova jew li s-setting tal-aċċess tal-kont jagħmel disponibbli."
       },
       "missingScope": "Sejħa mingħajr l-iskop li teħtieġ tirritorna bħala riżultat tal-għodda li jisemmi l-iskop li għandu jintalab, mhux bħala żball tat-transport, sabiex il-mudell ikun jista’ jirrapporta xi ħaġa utli minflok ma jerġa’ jipprova kontra ħajt.",
       "trackers": "M’hemm l-ebda familja separata ta’ għodod għal trackers esterni. Bord huwa bord kemm jekk it-taskijiet tiegħu jibdew f’Nessie kif jekk jiġu rrifletti minn Linear, Jira, GitHub jew Trello, għalhekk sett wieħed ta’ għodod jkopri t-tnejn, u kull task jgħid minn fejn ġie. Dak li jvarja huwa l-kitba: bord rifless minn sors read-only jiċħad kitba bil-kliem, u jgħid lill-aġent li s-sistema l-oħra tiggerixxi l-biljett u li l-irtirar ma jgħinx."
+    },
+    "inheritance": {
+      "heading": "Aċċess għall-apps imqabbdin (Let paired apps use my access)",
+      "body": "Immeddika dan fih il-Settings tiegħek ‹ Security ‹ Nessie MCP. L-apps diġà parjati u dawk li jitparjaw fil-futur bl-apparatk mingħajr restrizzjonijiet ta' token jew ta' riżorsi jistgħu jużaw il-permessi attwali tiegħek fit-timijiet li awtorizzati tkun tista' tasal għalihom. L-apps OAuth iżommu l-iskops fuq it-token attwali tagħhom u fuq l-endpoint li ġie maħruġ għaliha. L-apps parjati ma' endpoint speċifiku ta' tim iżommu l-grants oriġinali tagħhom.",
+      "limits": "Il-membrija fit-tim u l-aċċess għal kull riżorsa jibqgħu japplikaw. B'<code>mail_read</code>, l-apps li jkunu elġibbli jistgħu jaqraw il-kaxxa postali konnessa tiegħek innifsek u kwalunkwe kaxxa postali kondiviża li tkun tista' taqra fit-tim awtorizzat. Itfi dan il-setting hawn biex terġa' tirrestawra l-iskops oriġinali ta' kull app u l-ħjar tal-kaxxi postali magħżul minnhom, jew irrevoka app waħda biss."
     },
     "publishing": {
       "heading": "Il-pubblikazzjoni ta’ dokument hija approvazzjoni, qatt mhijiex scope",

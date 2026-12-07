@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Kodlama çalışmalarını başlatın ve yönetin, saklanan içe aktarımları isteyin ve izin verilen yerlerde içe aktarma yetkilerini iptal edin. Kodlama çalışmaları dosyaları değiştirebilir veya komutlar çalıştırabilir. Geçmişi okumak kendi iznini gerektirir.",
         "financeRead": "İzinleriniz kapsamında seçilen ekibin Finans kayıtlarını, raporlarını ve para birimi dönüşümü ön izlemelerini okur. Müşteri ayrıntıları için ayrıca Müşterileri Oku gereklidir.",
         "financeWrite": "Finans kayıtları hazırlar; raporlama ayarlarını, dışa aktarımları ve fatura taslaklarını kaydeder. Banka CSV'lerini gözden geçirmek ve kaydedilmiş rapor dışa aktarımlarını okumak her iki Finans kapsamını da gerektirir. Bir kişi yine de ekstreları içe aktarır ve finansal işlemleri onaylar.",
-        "mailRead": "Ayrı olarak onayladığınız posta kutularındaki canlı postaları arayın ve okuyun."
+        "mailRead": "Onayladığınız posta kutularında veya hesap erişimi ayarının kullanımınıza açtığı postalarda canlı arama yapın ve okuyun."
       },
       "missingScope": "Gereken kapsam olmadan yapılan bir çağrı, bir aktarım hatası olarak değil, istenecek kapsamı adlandıran bir araç sonucu olarak döner; böylece model bir duvara çarpıp yeniden denemek yerine yararlı bir şey bildirebilir.",
       "trackers": "Harici izleyiciler için ayrı bir araç ailesi yoktur. Bir pano, görevlerinin Nessie’den mi geldiğine yoksa Linear, Jira, GitHub ya da Trello’dan mı yansıtıldığına bakılmaksızın bir panodur; bu nedenle tek bir araç kümesi ikisini de kapsar ve her görev hangisinden geldiğini söyler. Fark yazmadadır: salt okunur bir kaynaktan yansıtılan bir pano, bir yazmayı sözcüklerle reddeder; ajana diğer sistemin görevin sahibi olduğunu ve yeniden denemenin işe yaramayacağını söyler."
+    },
+    "inheritance": {
+      "heading": "Eşleştirilmiş uygulamaların erişimi (Let paired apps use my access)",
+      "body": "Bu seçeneği Ayarlarınız › Güvenlik › Nessie MCP altında açın. Belirteç veya kaynak kısıtlamaları olmayan, mevcut ve gelecekte cihazla eşleştirilmiş uygulamalar, erişim yetkisi verilen takımlarda geçerli izinlerinizi kullanabilir. OAuth uygulamaları, mevcut belirteçlerindeki kapsamları ve bu belirtecin düzenlendiği uç noktayı korur. Belirli bir takım uç noktasıyla eşleştirilen uygulamalar ise orijinal yetkilendirmelerini korur.",
+      "limits": "Takım üyeliği ve her bir kaynağa erişim koşulları geçerliliğini sürdürür. <code>mail_read</code> ile uygun uygulamalar, kendi bağlı posta kutunuzu ve yetkilendirilmiş takımda okuyabildiğiniz tüm paylaşılan posta kutularını okuyabilir. Her uygulamanın orijinal kapsamlarını ve posta kutusu seçimlerini geri yüklemek için bu ayarı kapatın ya da tek bir uygulamayı iptal edin."
     },
     "publishing": {
       "heading": "Bir belgeyi yayınlamak bir onaydır, asla bir kapsam değildir",

@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Käynnistä ja hallitse koodaustyötä, pyydä tallennettuja tuonteja ja peru tuonto-oikeudet, jos se on sallittua. Koodaustyö voi muuttaa tiedostoja tai suorittaa komentoja. Historiaan tutustumiseen tarvitaan oma lupansa.",
         "financeRead": "Lue valitun tiimin rahoitustiedot, raportit ja valuutanmuunnosten esikatselut omien käyttöoikeuksiesi puitteissa. Asiakastiedot edellyttävät myös lisäksi asiakaslukuoikeutta.",
         "financeWrite": "Valmistele rahoitustiedot ja tallenna raportointiasetukset, vientitiedostot ja luonnosten luonnokset. Pankki-CSV-tiedostojen tarkasteleminen ja tallennettujen raporttivientien lukeminen edellyttävät molempia rahoitusvaltuuksia. Henkilö tuo tositteet edelleen itse ja hyväksyy taloudelliset toimet.",
-        "mailRead": "Hae ja lue live-sähköpostia postilaatikoissa, jotka hyväksyt erikseen."
+        "mailRead": "Etsi ja lue live-postia postilaatikoista, jotka hyväksyt tai jotka tilin käyttöoikeusasetus tekee saataville."
       },
       "missingScope": "Kutsu ilman tarvitsemaansa laajuutta palautuu työkalun tuloksena, joka nimeää laajuuden, joka pitää pyytää, eikä siirtovirheenä, joten malli voi raportoida jotakin hyödyllistä sen sijaan, että yrittäisi uudelleen seinään.",
       "trackers": "Ulkoisille seurantatyökaluille ei ole omaa työkalujoukkoa. Taulu on taulu riippumatta siitä, syntyvätkö sen tehtävät Nessiessä vai peilataanko ne Linearista, Jirasta, GitHubista tai Trellosta, joten yksi työkalujoukko kattaa molemmat, ja jokainen tehtävä kertoo, mistä se on. Ero on kirjoittamisessa: luku-peilatusta lähteestä peilattu taulu hylkää kirjoituksen sanoin ja kertoo agentille, että toinen järjestelmä omistaa tiketin eikä uudelleen yrittäminen auta."
+    },
+    "inheritance": {
+      "heading": "Paritettujen sovellusten käyttöoikeus (Let paired apps use my access)",
+      "body": "Ota tämä käyttöön asetuksissasi > Turvallisuus > Nessie MCP. Olemassa olevat ja tulevat, laitepariksi yhdistetyt sovellukset, joissa ei ole token- tai resurssirajoituksia, voivat käyttää nykyisiä lupiasi niissä tiimeissä, joihin ne ovat valtuutettu pääsemään. OAuth-sovellukset säilyttävät nykyisen tokeninsa laajuudet ja sen päätepisteen, jota varten se myönnettiin. Tietylle tiimin päätepisteelle pariksi yhdistetyt sovellukset säilyttävät alkuperäiset oikeutensa.",
+      "limits": "Tiimijäsenyys ja käyttöoikeudet kuhunkin resurssiin ovat edelleen voimassa. <code>mail_read</code>-oikeudella pätevät sovellukset voivat lukea omaan yhteyteesi kuuluvaa postilaatikkoa ja mitä tahansa postilaatikkoa, jota voit lukea valtuutetussa tiimissä. Kytke asetus pois päältä tästä palauttaaksesi kunkin sovelluksen alkuperäiset laajuudet ja postilaatikkovalinnat tai peruuta yksittäisen sovelluksen käyttöoikeudet."
     },
     "publishing": {
       "heading": "Dokumentin julkaiseminen on hyväksyntä, ei laajuus",
