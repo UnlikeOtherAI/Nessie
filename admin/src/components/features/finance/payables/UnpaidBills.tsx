@@ -36,7 +36,7 @@ export function UnpaidBills() {
     <FinanceFilterHeader title={t('menu.suppliers')} onBack={() => { void open(cashPagePath('suppliers')) }}
       tabs={<SupplierTabs value="bills" />} count={Number(Boolean(since || until))}
       onClear={() => setParams({}, { replace: true })} filters={
-        <fieldset className="flex flex-wrap gap-3"><legend>{t('payables.dueOn')}</legend>
+        <fieldset className="finance-date-row"><legend>{t('payables.dueOn')}</legend>
           <FormField label={t('cash.from')}><FinanceInput type="date" value={since} max={until || undefined}
             onChange={event => update('since', event.target.value)} /></FormField>
           <FormField label={t('cash.to')}><FinanceInput type="date" value={until} min={since || undefined}

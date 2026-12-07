@@ -80,9 +80,9 @@ export function useDateLabel() {
   const { i18n } = usePayrollCopy()
   return (date: string) => new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(date))
 }
-export function CommandForm({ session, make, saved, submit, children }: {
+export function CommandForm({ session, make, saved, submit, children, className }: {
   session: PayrollSession; make: (data: FormData) => PayrollCommand; saved: (id: string) => void
-  submit: string; children?: ReactNode
+  submit: string; children?: ReactNode; className?: string
 }) {
   const { t } = usePayrollCopy()
   const write = usePayrollWriter()
@@ -103,7 +103,7 @@ export function CommandForm({ session, make, saved, submit, children }: {
     } catch (failure) { setError(payrollError(failure)) }
     finally { busy.current = false; setPending(false) }
   }
-  return <form className="grid max-w-2xl gap-4" onSubmit={send}>
+  return <form className={className ?? 'grid max-w-2xl gap-4'} onSubmit={send}>
     <fieldset disabled={pending} className="grid gap-4">{children}</fieldset>
     {error && <p role="alert">{t(error)}</p>}
     <div><button type="submit" className={primary} disabled={pending}>{submit}</button></div>

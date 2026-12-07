@@ -13,10 +13,12 @@ export function CashListPeriod({ since, until, onApply }: {
     event.preventDefault()
     onApply(from, to)
   }}>
-    <FormField label={t('cash.from')}><FinanceInput type="date" value={from} max={to || undefined}
-      onChange={event => setFrom(event.target.value)} /></FormField>
-    <FormField label={t('cash.to')}><FinanceInput type="date" value={to} min={from || undefined}
-      onChange={event => setTo(event.target.value)} /></FormField>
+    <div className="finance-date-row">
+      <FormField label={t('cash.from')}><FinanceInput type="date" value={from} max={to || undefined}
+        onChange={event => setFrom(event.target.value)} /></FormField>
+      <FormField label={t('cash.to')}><FinanceInput type="date" value={to} min={from || undefined}
+        onChange={event => setTo(event.target.value)} /></FormField>
+    </div>
     <button className="admin-button admin-button-secondary justify-self-start" type="submit">{t('cashReports.apply')}</button>
   </form>
 }

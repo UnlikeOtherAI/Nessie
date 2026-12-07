@@ -86,7 +86,7 @@ function TermsForm({ person, session, close }: { person: Employee; session: Payr
       departmentId: stringField(form, 'department') || null,
       currency: PayrollCurrencySchema.parse(stringField(form, 'currency')),
       frequency: stringField(form, 'frequency') === 'weekly' ? 'weekly' : 'monthly', basePay: stringField(form, 'amount') })}>
-    <Field label={t('from')}><FinanceInput className={control} required type="date" name="from" /></Field>
+    <Field label={t('from')}><FinanceInput required type="date" name="from" /></Field>
     <Field label={t('jobTitle')}><input className={control} required name="title" maxLength={150} defaultValue={last?.jobTitle} /></Field>
     <Field label={t('countryCode')}><input className={control} required name="country" pattern="[a-zA-Z]{2}"
       maxLength={2} readOnly={!!employer} defaultValue={employer?.country ?? last?.country} /></Field>
