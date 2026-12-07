@@ -7,6 +7,8 @@ import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 
 
+import { Switch } from '../../primitives/Switch'
+import { SettingsRow } from '../../shared/SettingsRows'
 import { FormError } from '../../shared/FormActions'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { Section } from '../../shared/PageBody'
@@ -16,6 +18,7 @@ import { PaginationFooter } from '../../shared/PaginationFooter'
 import { createListPageStore } from '../../shared/list-page-state'
 import {
   useAgentAccessCredentials,
+  useMcpAccessInheritance,
   useAgentAuthorizationInProgress,
   useRevokeAgentAccessCredential,
 } from '../../../facades/agent-access/hooks'
@@ -62,6 +65,7 @@ export const ProgramsSignedInAsYou = ({
   const { t } = useTranslation('settingsConnections')
   const navigate = useOpenRoute()
   const settingsPath = usePersonalSettingsPath()
+  const { preference, update } = useMcpAccessInheritance()
   const credentials = useAgentAccessCredentials()
   const revoke = useRevokeAgentAccessCredential()
   const [actionError, setActionError] = useState<string | null>(null)
@@ -141,6 +145,16 @@ export const ProgramsSignedInAsYou = ({
         />
       )}
     >
+      {preference.data && (preference.data.canEnable || preference.data.enabled) ? (
+        <SettingsRow
+          description={t('pairedAgents.inheritanceDescription')}
+          title={t('pairedAgents.inheritanceTitle')}
+        >
+          <Switch checked={preference.data.enabled} disabled={update.isPending}
+            label={t('pairedAgents.inheritanceTitle')} onChange={enabled => update.mutate(enabled)} />
+        </SettingsRow>
+      ) : null}
+      {preference.isError || update.isError ? <FormError>{t('pairedAgents.inheritanceError')}</FormError> : null}
       <Section
         actions={(
           <button

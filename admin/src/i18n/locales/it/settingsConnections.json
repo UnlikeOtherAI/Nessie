@@ -430,6 +430,9 @@
     "custom": "Fornitore personalizzato"
   },
   "pairedAgents": {
+    "inheritanceTitle": "Consenti alle app associate di usare il mio accesso",
+    "inheritanceDescription": "Si applica alle app associate attuali e future. Le app usano le tue autorizzazioni correnti entro i limiti del team autorizzato e di OAuth.",
+    "inheritanceError": "Impossibile caricare o salvare l’ereditarietà dell’accesso MCP.",
     "allowPairing": "Consenti l'accoppiamento",
     "saveFailed": "Impossibile salvare l'impostazione. Niente è cambiato.",
     "organisation": "Organizzazione",

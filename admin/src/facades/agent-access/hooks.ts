@@ -260,6 +260,20 @@ export const useAgentAuthorizationTeamSteps = () => {
   return { addTeam, cancel, finish }
 }
 
+export const useMcpAccessInheritance = () => {
+  const api = useApiClient()
+  const client = useQueryClient()
+  const path = '/api/mcp/agent-access/inheritance'
+  const queryKey = [...agentAccessKeys.credentials, 'inheritance']
+  type Preference = { enabled: boolean; canEnable: boolean }
+  const preference = useQuery({ queryKey, queryFn: () => api.get<Preference>(path) })
+  const update = useMutation({
+    mutationFn: (enabled: boolean) => api.post<Preference>(path, { enabled }),
+    onSuccess: value => { client.setQueryData(queryKey, value) },
+  })
+  return { preference, update }
+}
+
 export const useAgentAccessCredentials = () => {
   const apiClient = useApiClient()
   return useQuery({

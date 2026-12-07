@@ -83,6 +83,44 @@ runDatabaseTest('a freshly minted credential resolves to its granting human', as
   }
 })
 
+runDatabaseTest('an existing device credential follows only its own user’s live inheritance preference', async () => {
+  const prisma = new PrismaClient()
+  const owner = await seed(prisma)
+  const other = await seed(prisma)
+  try {
+    const regular = await mint(prisma, owner)
+    const otherCredential = await mint(prisma, other)
+    const exact = await mintAgentAccessCredential(prisma, {
+      ...owner, label: 'Exact resource', scopes: ['boards_read'], teamId: null, resourceTeamId: randomUUID(),
+    })
+
+    const before = await verifyAgentAccessCredential(prisma, regular.token)
+    assert.ok(before.ok)
+    assert.equal(before.inheritanceEnabled, false)
+    await prisma.user.update({ where: { id: owner.userId }, data: { mcpAccessInheritanceEnabled: true } })
+
+    const [active, untouched, bound] = await Promise.all(
+      [regular, otherCredential, exact].map(({ token }) => verifyAgentAccessCredential(prisma, token)),
+    )
+    assert.ok(active.ok && untouched.ok && bound.ok)
+    assert.equal(active.inheritanceEnabled, true)
+    assert.ok(active.scopes.includes('documents_write'))
+    assert.equal(untouched.inheritanceEnabled, false)
+    assert.deepEqual(untouched.scopes, ['boards_read', 'documents_read'])
+    assert.equal(bound.inheritanceEnabled, false)
+    assert.deepEqual(bound.scopes, ['boards_read'])
+
+    await prisma.user.update({ where: { id: owner.userId }, data: { mcpAccessInheritanceEnabled: false } })
+    const disabled = await verifyAgentAccessCredential(prisma, regular.token)
+    assert.ok(disabled.ok)
+    assert.deepEqual(disabled.scopes, ['boards_read', 'documents_read'])
+  } finally {
+    await cleanup(prisma, owner)
+    await cleanup(prisma, other)
+    await prisma.$disconnect()
+  }
+})
+
 runDatabaseTest('revoking a credential stops it on the next call', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)

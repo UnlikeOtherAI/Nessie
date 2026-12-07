@@ -430,6 +430,9 @@
     "custom": "Fournisseur personnalisé"
   },
   "pairedAgents": {
+    "inheritanceTitle": "Autoriser les applications associées à utiliser mes accès",
+    "inheritanceDescription": "S’applique aux applications déjà associées et à celles qui le seront. Les applications utilisent vos autorisations actuelles dans les limites de l’équipe autorisée et d’OAuth.",
+    "inheritanceError": "Impossible de charger ou d’enregistrer l’héritage des accès MCP.",
     "allowPairing": "Autoriser le jumelage",
     "saveFailed": "Ce paramètre n'a pas pu être enregistré. Rien n'a changé.",
     "organisation": "Organisation",

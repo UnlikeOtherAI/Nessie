@@ -1,3 +1,4 @@
+import { readMcpAccessPolicy } from './access-inheritance.js'
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
 import type {
   AgentAccessCredential,
@@ -207,6 +208,7 @@ export type AgentCredentialVerification =
       actorContext: AuthorizedActionContext
       credential: AgentAccessCredential
       ok: true
+      inheritanceEnabled: boolean
       scopes: AgentAccessScope[]
     }
   | { code: AgentCredentialRejection; message: string; ok: false }
@@ -330,7 +332,7 @@ export const verifyAgentAccessCredential = async (
     }),
     credential,
     ok: true,
-    scopes: credential.scopes,
+    ...await readMcpAccessPolicy(prisma, credential),
   }
 }
 
