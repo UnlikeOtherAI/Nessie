@@ -12,6 +12,7 @@ import {
 import { authorizeUoaRequest } from '../uoa-request-authorization.js'
 import { readDelegatedCredentialAuthority } from '../uoa-delegated-credential-authority.js'
 import { endAgentCredentialGrants, type AgentGrantDeps } from './agent-connection-grant.js'
+import { activeAgentScopes } from './access-inheritance.js'
 import { answerRetiredRefreshToken, sealSuccessor } from './refresh-replay.js'
 
 /**
@@ -35,7 +36,7 @@ export const tokenResponse = (minted: MintedAgentCredential): Record<string, unk
     access_token: minted.token,
     expires_in: Math.max(0, Math.floor((accessExpiresAt.getTime() - Date.now()) / 1000)),
     ...(minted.refreshToken ? { refresh_token: minted.refreshToken } : {}),
-    scope: minted.credential.scopes.join(' '),
+    scope: activeAgentScopes(minted.credential).join(' '),
     token_type: 'Bearer',
   }
 }
@@ -64,8 +65,10 @@ export const refreshAgentAccessCredential = async (
   const credential = await prisma.agentAccessCredential.findUnique({
     where: { refreshTokenHash: presentedHash }, include: { _count: { select: { teams: true } } },
   })
+  const asked = typeof input.scope === 'string' ? [...new Set(input.scope.split(/\s+/).filter(Boolean))] : undefined
+  if (asked?.length === 0 || (input.scope != null && !asked)) return { kind: 'invalid_scope' }
   const recoverRetired = (db: Parameters<typeof answerRetiredRefreshToken>[0]) =>
-    answerRetiredRefreshToken(db, grantDeps, presentedHash, clientId, input.resourceTeamId, input.resourceOrigin)
+    answerRetiredRefreshToken(db, grantDeps, presentedHash, clientId, input.resourceTeamId, input.resourceOrigin, asked)
   if (!credential) return recoverRetired(prisma)
   if (credential.resourceOrigin && input.resourceOrigin && credential.resourceOrigin !== input.resourceOrigin) {
     return { kind: 'invalid_target' }
@@ -75,12 +78,10 @@ export const refreshAgentAccessCredential = async (
   if (credential.revokedAt || credential.expiresAt.getTime() <= Date.now()) {
     return { kind: 'invalid_grant' }
   }
-  if (typeof input.scope === 'string') {
-    const asked = input.scope.split(/\s+/).filter(Boolean)
-    if (asked.some((scope) => !credential.scopes.includes(scope as AgentAccessScope))) {
-      return { kind: 'invalid_scope' }
-    }
+  if (asked?.some((scope) => !credential.scopes.includes(scope as AgentAccessScope))) {
+    return { kind: 'invalid_scope' }
   }
+  const accessScopes = asked ? credential.scopes.filter(scope => asked.includes(scope)) : []
   const authority = await readDelegatedCredentialAuthority(prisma, {
     userId: credential.userId, organizationId: credential.organizationId, teamId: credential.teamId,
     identity: credential.uoaIdentity, tokenVersion: credential.tokenVersion,
@@ -102,6 +103,7 @@ export const refreshAgentAccessCredential = async (
     await tx.$queryRaw`SELECT id FROM agent_access_credentials WHERE id = ${credential.id}::uuid FOR UPDATE`
     const rotated = await tx.agentAccessCredential.updateMany({
       data: {
+        accessScopes,
         accessExpiresAt,
         expiresAt,
         refreshTokenHash: hashAgentCredential(refreshToken),
@@ -117,6 +119,7 @@ export const refreshAgentAccessCredential = async (
       credential: {
         credential: {
           ...credential,
+          accessScopes,
           accessExpiresAt,
           expiresAt,
           tokenPrefix: agentCredentialTokenPrefix(token),

@@ -19,7 +19,8 @@ import {
   AGENT_CREDENTIAL_TTL_MS,
   revokeAgentAccessCredential,
 } from '../services/mcp-agent/agent-credential.js'
-import { isAdminActor } from '@nessie/schemas'
+import { isMcpAccessInheritanceEnabled } from '../services/mcp-agent/access-inheritance.js'
+import { isAdminActor, isOwnerActor } from '@nessie/schemas'
 import type { RouteDeps } from './types.js'
 import { authorizeUoaRequest } from '../services/uoa-request-authorization.js'
 import { agentGrantDeps, endAgentCredentialGrants } from '../services/mcp-agent/agent-connection-grant.js'
@@ -268,6 +269,35 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
     }
 
     return createApiResponse({ approved: body.approve })
+  })
+
+  app.get('/api/mcp/agent-access/inheritance', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
+    if (request.authenticatedWith !== 'session' || actor.actor.actorType !== 'user') {
+      return sendApiError(reply, 403, 'SESSION_REQUIRED', 'Sign in to manage MCP access inheritance.')
+    }
+    const enabled = await isMcpAccessInheritanceEnabled(prisma, actor.actor.actorId)
+    return createApiResponse({ enabled, canEnable: isOwnerActor(actor) })
+  })
+
+  app.post('/api/mcp/agent-access/inheritance', async (request, reply) => {
+    const actor = requireActorContext(request, reply)
+    if (!actor) return reply
+    if (request.authenticatedWith !== 'session' || actor.actor.actorType !== 'user') {
+      return sendApiError(reply, 403, 'SESSION_REQUIRED', 'Sign in to manage MCP access inheritance.')
+    }
+    const body = parseInput(z.object({ enabled: z.boolean() }).strict(), request.body, reply)
+    if (!body) return reply
+    const canEnable = isOwnerActor(actor)
+    if (body.enabled && !canEnable) {
+      return sendApiError(reply, 403, 'OWNER_REQUIRED', 'Only an organization owner can enable MCP access inheritance.')
+    }
+    const user = await prisma.user.update({
+      where: { id: actor.actor.actorId }, data: { mcpAccessInheritanceEnabled: body.enabled },
+      select: { mcpAccessInheritanceEnabled: true },
+    })
+    return createApiResponse({ enabled: user.mcpAccessInheritanceEnabled, canEnable })
   })
 
   app.get('/api/mcp/agent-access/credentials', async (request, reply) => {

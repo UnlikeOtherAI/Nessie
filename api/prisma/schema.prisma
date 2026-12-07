@@ -1421,6 +1421,7 @@ enum ProductIntegrationRunStatus {
 }
 
 model User {
+  mcpAccessInheritanceEnabled Boolean @default(false) @map("mcp_access_inheritance_enabled")
   emailSignatureChoices EmailSignatureChoice[]
   agentEmailSubscriptions AgentEmailSubscription[]
   personalClientsChannels CommsEndpoint[] @relation("PersonalClientsChannelOwner")
@@ -14748,6 +14749,8 @@ model AgentAccessCredential {
   tokenPrefix String @map("token_prefix")
 
   scopes AgentAccessScope[]
+  /// Explicit per-access-token scope restriction from OAuth refresh.
+  accessScopes AgentAccessScope[] @default([]) @map("access_scopes")
 
   /// The tenant scope the approving human held. Cost and content are scoped by
   /// project/team, so the agent must carry the same rather than roam.

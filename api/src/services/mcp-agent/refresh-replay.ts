@@ -2,7 +2,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { AT_REST_SECRET_PURPOSE, decryptWithKeyRing, encryptWithKeyRing, toEncryptionKeyRing } from '@nessie/runtime'
 
 import { endAgentCredentialGrants, type AgentGrantDeps } from './agent-connection-grant.js'
-import type { MintedAgentCredential } from './agent-credential.js'
+import { hashAgentCredential, type MintedAgentCredential } from './agent-credential.js'
 
 /**
  * Chain-wide refresh-token replay detection (RFC 9700 §4.14.2).
@@ -46,8 +46,8 @@ export const answerRetiredRefreshToken = async (
   deps: AgentGrantDeps | undefined,
   presentedHash: string,
   clientId: string | null,
-  resourceTeamId?: string | null, resourceOrigin?: string,
-): Promise<{ kind: 'issued'; credential: MintedAgentCredential } | { kind: 'invalid_grant' }> => {
+  resourceTeamId?: string | null, resourceOrigin?: string, asked?: readonly string[],
+): Promise<{ kind: 'issued'; credential: MintedAgentCredential } | { kind: 'invalid_grant' | 'invalid_scope' }> => {
   const retired = await prisma.agentRefreshTokenRetirement.findUnique({ where: { hash: presentedHash },
     include: { credential: true } })
   if (!retired || retired.credential.oauthClientId !== clientId) return { kind: 'invalid_grant' }
@@ -59,7 +59,16 @@ export const answerRetiredRefreshToken = async (
   if (credential.revokedAt) return { kind: 'invalid_grant' }
   const successor = Date.now() - retired.retiredAt.getTime() <= REFRESH_REUSE_LEEWAY_MS
     ? openSuccessor(deps, retired) : null
-  if (successor) return { kind: 'issued', credential: { credential, ...successor } }
+  if (successor) {
+    // An older successor cannot be paired with the current access token's scope metadata.
+    if (credential.refreshTokenHash !== hashAgentCredential(successor.refreshToken)
+      || credential.expiresAt.getTime() <= Date.now()) return { kind: 'invalid_grant' }
+    const current = credential.accessScopes ?? []
+    if ((asked?.length ?? 0) !== current.length || current.some(scope => !asked?.includes(scope))) {
+      return { kind: 'invalid_scope' }
+    }
+    return { kind: 'issued', credential: { credential, ...successor } }
+  }
   if (Date.now() - retired.retiredAt.getTime() <= REFRESH_REUSE_LEEWAY_MS) return { kind: 'invalid_grant' }
   const ended = await prisma.agentAccessCredential.updateMany({ data: { revokedAt: new Date() },
     where: { id: credential.id, revokedAt: null } })

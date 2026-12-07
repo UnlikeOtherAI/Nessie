@@ -430,6 +430,9 @@
     "custom": "Benutzerdefinierter Anbieter"
   },
   "pairedAgents": {
+    "inheritanceTitle": "Gekoppelte Apps dürfen meinen Zugriff nutzen",
+    "inheritanceDescription": "Gilt für bestehende und zukünftige gekoppelte Apps. Apps nutzen deine aktuellen Berechtigungen innerhalb des autorisierten Teams und der OAuth-Grenzen.",
+    "inheritanceError": "Die MCP-Zugriffsvererbung konnte nicht geladen oder gespeichert werden.",
     "allowPairing": "Kopplung zulassen",
     "saveFailed": "Diese Einstellung konnte nicht gespeichert werden. Es hat sich nichts geändert.",
     "organisation": "Organisation",
