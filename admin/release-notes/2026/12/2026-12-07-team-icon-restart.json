@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Team icons load from the desktop cache",
+  "changes": ["Reopening the team picker after a restart reuses saved icons. A changed team picture loads when the directory supplies its new version."]
+}

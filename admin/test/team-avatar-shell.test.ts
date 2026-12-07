@@ -31,6 +31,15 @@ test('other image routes retain their own query contract', () => {
 
 const DIRECTORY_IMAGE = 'https://uoa.test/teams/uoa-team/avatar?size=128'
 
+test('legacy images share one cache address per UTC day', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 11, 7) })
+  const first = teamDirectoryImageUrl(DIRECTORY_IMAGE)
+  t.mock.timers.tick(86_399_999)
+  assert.equal(teamDirectoryImageUrl(DIRECTORY_IMAGE), first)
+  t.mock.timers.tick(1)
+  assert.notEqual(teamDirectoryImageUrl(DIRECTORY_IMAGE), first)
+})
+
 test('the active team uses the same fresh public image as inactive rows', () => {
   assert.deepEqual(
     teamAvatarRead({ directoryImageFirst: true, imageUrl: DIRECTORY_IMAGE }),

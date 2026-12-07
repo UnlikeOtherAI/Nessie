@@ -50,6 +50,17 @@
   self.addEventListener('fetch', (event) => {
     const request = event.request
     const url = new URL(request.url)
+    // Directory pictures are public images with a content version in the URL.
+    // Reuse the webview's disk cache even after the provider's short HTTP TTL.
+    // Keep them out of the immutable admin bundle and never send credentials.
+    if (request.method === 'GET' && request.destination === 'image' && request.mode === 'no-cors'
+      && url.origin !== self.location.origin && /^https?:$/.test(url.protocol)
+      && /^\/teams\/[^/]+\/avatar$/.test(url.pathname) && url.searchParams.get('size') === '128'
+      && /^[0-9a-f]{64}$/.test(url.searchParams.get('v') ?? '')
+      && [...url.searchParams.keys()].every(key => key === 'size' || key === 'v')) {
+      event.respondWith(fetch(request, { cache: 'force-cache', credentials: 'omit' }))
+      return
+    }
     if (request.method !== 'GET' || url.origin !== self.location.origin) return
     const navigation = request.mode === 'navigate' && isAppNavigation(url.pathname)
     if (!navigation && (url.pathname.startsWith('/api/') || url.pathname === '/.nessie-native-admin-version.json'
