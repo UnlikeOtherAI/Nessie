@@ -43,7 +43,7 @@
         "<strong>Your settings</strong> → <strong>Notifications</strong> खोलें। यही नियंत्रण <strong>Profile</strong> में भी हैं। बदलाव करते ही सहेजे जाते हैं।"
       ],
       "items": [
-        "<strong>Push</strong> के अंतर्गत डिलीवरी नियंत्रित करने के लिए <strong>Push enabled</strong> इस्तेमाल करें। <strong>Notify me about</strong> के अंतर्गत तरहें चुनें, जैसे <strong>Channel messages</strong> या <strong>Mentions</strong>। पुश नोटिफ़िकेशन में संदेश टेक्स्ट हटाने के लिए <strong>Show message text</strong> बंद करें।",
+        "<strong>Push</strong> के अंतर्गत डिलीवरी नियंत्रित करने के लिए <strong>Push enabled</strong> इस्तेमाल करें। <strong>Notify me about</strong> के अंतर्गत तरहें चुनें, जैसे <strong>Channel messages</strong> या <strong>Mentions</strong>। पुश नोटिफ़िकेशन में संदेश टेक्स्ट हटाने के लिए <strong>Show message text</strong> बंद करें। सीधे संदेश की सूचना में बातचीत का नाम तभी दिखता है जब वह भेजने वाले के नाम से अलग हो।",
         "<strong>Quiet hours</strong> चालू करें और समयानुसार डिलीवरी शांत करने के लिए <strong>Start</strong>, <strong>End</strong> और <strong>Time zone</strong> चुनें।",
         "सभी Nessie डिवाइस पर विराम के लिए <strong>Focus mode</strong> → <strong>Pause distractions</strong> इस्तेमाल करें। बंद करने तक यह पुश नोटिफ़िकेशन, ऐप बैज और अपठित हाइलाइट रोकता है।",
         "समर्थित ब्राउज़र पर <strong>Browser notifications</strong> चालू करें और ब्राउज़र पूछे तो नोटिफ़िकेशन की अनुमति दें। पहले ब्लॉक किए हों तो ब्राउज़र सेटिंग्स में अनुमति बदलें।"

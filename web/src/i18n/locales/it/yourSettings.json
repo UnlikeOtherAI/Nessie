@@ -43,7 +43,7 @@
         "Apri <strong>Le tue impostazioni</strong> → <strong>Notifiche</strong>. Gli stessi controlli sono su <strong>Profilo</strong>. Le modifiche vengono salvate mentre le fai."
       ],
       "items": [
-        "In <strong>Push</strong>, usa <strong>Push abilitato</strong> per controllare la consegna. In <strong>Avvisami su</strong>, scegli i tipi che vuoi, come <strong>Messaggi di canale</strong> o <strong>Menzioni</strong>. Disattiva <strong>Mostra testo del messaggio</strong> per tenere il testo del messaggio fuori dalle notifiche push.",
+        "In <strong>Push</strong>, usa <strong>Push abilitato</strong> per controllare la consegna. In <strong>Avvisami su</strong>, scegli i tipi che vuoi, come <strong>Messaggi di canale</strong> o <strong>Menzioni</strong>. Disattiva <strong>Mostra testo del messaggio</strong> per tenere il testo del messaggio fuori dalle notifiche push. Nelle notifiche dei messaggi diretti, il nome della conversazione compare solo se è diverso dal nome del mittente.",
         "Attiva <strong>Ore di silenzio</strong> e scegli <strong>Inizio</strong>, <strong>Fine</strong> e <strong>Fuso orario</strong> per silenziarne la consegna secondo una programmazione.",
         "Per una pausa sui tuoi dispositivi Nessie, usa <strong>Modalità Focus</strong> → <strong>Pausa distrazioni</strong>. Pausa le notifiche push, i badge dell'app e l'enfasi dei non letti finché non la disattivi.",
         "Su un browser supportato, attiva <strong>Notifiche del browser</strong> e consenti le notifiche quando il browser chiede. Se le hai bloccate in precedenza, cambia la permisiione nelle impostazioni del browser."
