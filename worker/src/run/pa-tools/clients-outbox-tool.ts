@@ -20,9 +20,7 @@ import { hasEmailBodyMedia } from '@nessie/team-admin/email-media'
 import type { ZodError } from 'zod'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import {
-  consumeCrmWriteDisclosure, teamAudienceBeyondTeamReadable, teamAudienceRefusal,
-} from '../execute/crm-write-disclosure.js'
+import { assertWriteReleasable } from '../execute/requester-authority.js'
 import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import { type ChannelChecks, agentClientChannels, channelName, chooseAgentChannel, stampClientsRead } from './clients-conversations.js'
 import { postOutboxRequestCard } from './outbox-request-card.js'
@@ -67,45 +65,31 @@ const scopeOf = (context: BuiltinToolRuntimeContext) => ({
 
 /**
  * An Outbox item has no disclosure basis: every member of its channel's team
- * reads it, and a customer once it is sent. So everything the run read must
- * be the team's to read (`teamAudienceBeyondTeamReadable`). A public project,
- * a public channel and a team-readable agent of the team are: every member
- * of the team may read them. A person's scope, a protected project's, a
- * restricted conversation or a private agent's material refuses, attended or
- * not, whoever the agent is: no permit releases it. A private
- * conversation's own words are the one exception: after a shared agent read them, a prepare or revise
- * needs the exact-request permit the run authorizer mints only when the live
- * person asking wrote every private source and asked for exactly this
- * (`crm-write-disclosure.ts`); it is consumed here, once, against this exact
- * call. The Personal Assistant's own conversation stays its owner's, as the
+ * reads it, and a customer once it is sent. So what the run read must be the
+ * team's to read (`teamAudienceBeyondTeamReadable`: the team, its public
+ * projects and rooms, its team-readable agents), or the person whose live turn
+ * this is must be in that team and able to read every other source right now
+ * (`assertWriteReleasable`). A schedule, a trigger or a delegated child has
+ * nobody behind it, so for those only the team's own material goes in. The
+ * Personal Assistant's own conversation stays its owner's, as the
  * private-conversation gate leaves it.
  */
 export const assertOutboxSourcesShareable = async (
-  context: BuiltinToolRuntimeContext, toolName: string, args: Record<string, unknown>,
-): Promise<void> => {
-  const sources = context.consumedSources
-  if (!sources) throw new Error('This run keeps no record of what it read, so nothing was prepared.')
-  const { blocking } = await teamAudienceBeyondTeamReadable(context.prisma, sources, {
-    organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context) })
-  if (blocking.length > 0) throw new Error(teamAudienceRefusal(blocking, 'the Outbox', 'nothing was prepared'))
-  if (context.agentKind !== 'shared' || sources.privateConversationSources().length === 0) return
-  const permit = context.crmWriteDisclosurePermit
-  if (!permit || !await consumeCrmWriteDisclosure(permit, {
-    actorContext: context.actorContext, agentId: context.agentId, runId: context.run.id,
-    threadId: context.run.threadId, messageId: context.run.messageId, channelId: context.channel.id,
-    organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context),
-    toolCallId: context.toolCallId ?? '', toolName, args, sources,
-  })) {
-    throw new Error('This run read private messages, so these messages need an exact request from the person '
-      + 'who wrote all of them. Nothing was prepared.')
-  }
-}
+  context: BuiltinToolRuntimeContext, toolName: string,
+): Promise<void> => assertWriteReleasable({
+  prisma: context.prisma, actorContext: context.actorContext, sources: context.consumedSources,
+  humanAuthorityAdmission: context.humanAuthorityAdmission, uoaAssuranceResolver: context.uoaAssuranceResolver,
+  destination: { organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context) },
+  releasesPrivateConversations: context.agentKind === 'shared',
+  agentId: context.agentId, runId: context.run.id, toolName,
+  surface: 'the Outbox', outcome: 'nothing was prepared',
+})
 
 const prepareReviewedEmailBodies = async (context: BuiltinToolRuntimeContext, toolName: string,
-  args: Record<string, unknown>, bodies: readonly string[]): Promise<void> => {
+  bodies: readonly string[]): Promise<void> => {
   const media = agentEmailMedia(context, 'review')
   for (const body of bodies) await media.admit(body)
-  await assertOutboxSourcesShareable(context, toolName, args)
+  await assertOutboxSourcesShareable(context, toolName)
   // A file or page can move while the approval is checked. A new audience or
   // private author needs its own admission before a rendition becomes public.
   const fingerprint = () => hashJsonValue([context.consumedSources?.list() ?? [],
@@ -125,7 +109,7 @@ export const runClientsMessagePrepareTool = async (
   if (!parsed.success) throw new Error(invalidInput(parsed.error))
   const args = parsed.data
   const mediaBodies = args.messages.map(message => message.body).filter(hasEmailBodyMedia)
-  if (!mediaBodies.length) await assertOutboxSourcesShareable(context, CLIENTS_MESSAGE_PREPARE_TOOL_ID, input)
+  if (!mediaBodies.length) await assertOutboxSourcesShareable(context, CLIENTS_MESSAGE_PREPARE_TOOL_ID)
   const checks: ChannelChecks = new Map()
   const ownerUserId = resolveEffectiveUserId(context)
   const senderContext = { ...scopeOf(context), runId: context.run.id, threadId: context.run.threadId,
@@ -141,7 +125,7 @@ export const runClientsMessagePrepareTool = async (
     'You were not added to an SMS or email channel, so there is no account a message could leave from.', checks)
   if (mediaBodies.length) {
     if (privateFrom) await resolveAgentDraftFrom(context.prisma, senderContext, privateFrom)
-    await prepareReviewedEmailBodies(context, CLIENTS_MESSAGE_PREPARE_TOOL_ID, input,
+    await prepareReviewedEmailBodies(context, CLIENTS_MESSAGE_PREPARE_TOOL_ID,
       channel.provider === 'email' ? mediaBodies : [])
   }
   stampClientsRead(context, [channel])
@@ -189,7 +173,7 @@ export const runClientsMessageReviseTool = async (
   const parsed = ClientsMessageReviseInputSchema.safeParse(input)
   if (!parsed.success) throw new Error(invalidInput(parsed.error))
   const mediaRevisions = parsed.data.messages.filter(message => hasEmailBodyMedia(message.body))
-  if (!mediaRevisions.length) await assertOutboxSourcesShareable(context, CLIENTS_MESSAGE_REVISE_TOOL_ID, input)
+  if (!mediaRevisions.length) await assertOutboxSourcesShareable(context, CLIENTS_MESSAGE_REVISE_TOOL_ID)
   // Recheck the draft's authoring channel even when a reviewer selected a private From address.
   const checks: ChannelChecks = new Map()
   const channels = await agentClientChannels(context, 'write', false, checks)
@@ -213,7 +197,7 @@ export const runClientsMessageReviseTool = async (
         : item.status !== 'with_agent' || message.expectedRevision !== undefined && !current) return []
       return [message.body]
     })
-    await prepareReviewedEmailBodies(context, CLIENTS_MESSAGE_REVISE_TOOL_ID, input, bodies)
+    await prepareReviewedEmailBodies(context, CLIENTS_MESSAGE_REVISE_TOOL_ID, bodies)
   }
   stampClientsRead(context, [{ teamId: resolveRunTeamId(context) }])
   const result = await context.prisma.$transaction((tx) => reviseOutboxItems(tx, scopeOf(context),

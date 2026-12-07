@@ -73,6 +73,18 @@ limited to its destination, never on its creator's whole personal reach: what
 it recalls, and what it finds when it searches memory, is what its room may
 read, and rule 4 never applies to it.
 
+**Requester authority: rule 4 holds for writes too** (decided by the owner on
+2026-12-07). A run serving a person's own live turn may put what that person
+can read into a team surface with no disclosure basis of its own, when that
+person is in the surface's audience and can, right now, read every source the
+run used. They could have pasted it there by hand. Who wrote the sources, how
+wide the audience is and a model's reading of the request do not enter it. The
+team's own material needs nobody; a run with nobody behind it releases nothing
+beyond it. Every release and refusal is audited (`disclosure.write_release`).
+One module decides it (`requester-authority.ts`): the Outbox uses it today, and
+the other team surfaces move onto it one at a time, keeping the rules below
+until they do.
+
 **Three settled choices.**
 
 1. **How a person wants to be treated follows them everywhere they speak.**
@@ -878,13 +890,14 @@ Facts not restated there:
   is judged and permitted (`requesterOwnsPrivateSources`, the exact-request
   permit, the DM arm for Clients records and the `schedule_task` room rule):
   [own words](disclosure-boundaries/private-conversation-lineage.md#own-words-what-a-person-alone-with-a-shared-agent-may-export).
-- **A team-wide write with no basis of its own takes only the team's
-  material.** The Outbox and an outreach batch are read by every member of the
-  channel's team, so `teamAudienceBeyondTeamReadable` (`crm-write-disclosure.ts`)
-  refuses any scope the team and organisation do not imply — a person's, a
-  protected project's, a restricted room's, a private agent's, a document's —
-  and only the exact-request permit
-  releases a private conversation's own scope, never the others
+- **A team-wide write with no basis of its own takes the team's material,
+  and the Outbox also takes what the live requester can read.** The Outbox and
+  an outreach batch are read by every member of the channel's team, so
+  `teamAudienceBeyondTeamReadable` (`crm-write-disclosure.ts`) finds every
+  scope the team and organisation do not imply — a person's, a protected
+  project's, a restricted room's, a private agent's, a document's, a private
+  conversation's. The Outbox releases them on requester authority
+  (`assertWriteReleasable`), whoever wrote them; a batch still refuses them
   ([Outbox source admission](clients-outbox.md#agent-tools)). What every
   member of the team may read is implied: a public project, an ordinary public channel
   and a team-readable agent. A run carries its own room and its own agent as
