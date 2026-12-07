@@ -236,7 +236,10 @@ databaseTest('external MCP uploads ZIPs, transports opaque file versions and edi
     const packagePage = await provider.getPage(organizationId, pageId)
     assert.ok(packagePage)
     assert.equal(imported.versionId, packagePage.latestVersion?.id)
-    assert.deepEqual((await readPackage({ pageId })).files, Object.keys(wireframe.files))
+    assert.deepEqual(parseDocumentPackage(packagePage.latestVersion!.body!), wireframe)
+    const importedPaths = (await readPackage({ pageId })).files
+    assert.ok(Array.isArray(importedPaths))
+    assert.deepEqual(importedPaths.toSorted(), Object.keys(wireframe.files).sort())
     const find = '"_route": "about"'
     const replace = '"_route": "home"'
     const reads = paths.map(path => ({ path, find, maxChars: 300 }))
