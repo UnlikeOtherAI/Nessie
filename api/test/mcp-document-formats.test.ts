@@ -187,8 +187,11 @@ databaseTest('external MCP uploads ZIPs, transports opaque file versions and edi
       assert.match(String((await call('nessie_doc_source_read', { pageId, find })).error), /10 MiB/)
       await prisma.attachment.update({ where: { id: stored.attachment.id }, data: { sizeBytes: 4_750_000n } })
       const baseVersionId = match.versionId
-      assert.match(String((await call('nessie_doc_source_update', { pageId, baseVersionId, find: '  ', replace })).error, /Multiple matches/)
-      assert.match(String((await call('nessie_doc_source_update', { pageId, baseVersionId, find: 'absent', replace })).error, /not found/)
+      const patch = { pageId, baseVersionId, replace }
+      const ambiguous = await call('nessie_doc_source_update', { ...patch, find: '  ' })
+      const missing = await call('nessie_doc_source_update', { ...patch, find: 'absent' })
+      assert.match(String(ambiguous.error), /Multiple matches/)
+      assert.match(String(missing.error), /not found/)
       const args = { pageId, baseVersionId, find, replace }
       assert.ok(JSON.stringify(args).length < 256)
       const result = await call('nessie_doc_source_update', args)

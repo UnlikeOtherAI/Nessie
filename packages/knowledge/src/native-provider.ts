@@ -276,7 +276,9 @@ export type NativeKnowledgeProvider = KnowledgeProvider & {
 export const supportsKnowledgeCreationReceipts = (provider: KnowledgeProvider): provider is NativeKnowledgeProvider =>
   'createPageInTransaction' in provider && typeof provider.createPageInTransaction === 'function'
 
-const listVersions = async (client: Prisma.TransactionClient, organizationId: string, pageId: string, versionId?: string) => {
+const listVersions = async (
+  client: Prisma.TransactionClient, organizationId: string, pageId: string, versionId?: string,
+) => {
   if (versionId !== undefined && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/iu.test(versionId)) return []
   const versions = await client.knowledgePageVersion.findMany({
     where: { pageId, ...(versionId === undefined ? {} : { id: versionId }), page: { organizationId, deletedAt: null } },

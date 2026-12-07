@@ -186,7 +186,8 @@ dbTest('Finder summaries batch every historical source proof, preserve safe capt
   statements.length = 0
   const largeBeforeStart = performance.now()
   const largeBeforePages = await provider.listPages(input)
-  const largeBefore = await Promise.all(largeBeforePages.map(page => readableKnowledgePage(legacyProvider, page, author)))
+  const largeBefore = await Promise.all(largeBeforePages.map(page =>
+    readableKnowledgePage(legacyProvider, page, author)))
   const largeBeforeMs = performance.now() - largeBeforeStart
   await drainQueries()
   const largeBeforeQueries = statements.length

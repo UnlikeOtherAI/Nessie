@@ -439,7 +439,9 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     pages: readonly KnowledgePageRecord[],
     publishedProjection = false,
   ): Promise<KnowledgePageRecord[]> => {
-    const readable = await filterReadableKnowledgePages(provider, pages, disclosureViewerFor(viewer), publishedProjection)
+    const readable = await filterReadableKnowledgePages(
+      provider, pages, disclosureViewerFor(viewer), publishedProjection,
+    )
     return readablePageTree(readable)
   }
 
