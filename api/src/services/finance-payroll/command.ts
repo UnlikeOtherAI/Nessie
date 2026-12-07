@@ -1,33 +1,40 @@
 import { Prisma, type PayrollPeriod, type PayrollTerm, type PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { PayrollEntryCommandSchema, PayrollEntrySchema, PayrollRequestSchema, type PayrollCommand, type PayrollLine } from '@nessie/schemas/finance-payroll-records'
+import { PayrollEntryCommandSchema, PayrollEntrySchema, PayrollRequestSchema, type PayrollCommand,
+  type PayrollLine } from '@nessie/schemas/finance-payroll-records'
 import type { UoaAssuranceResolver } from '@nessie/runtime'
 import { listTeamMembers, resolveUoaRosterTeam, withUoaRosterSubjectAssertion } from '@nessie/team-admin'
 import { prepareFinanceNativeAccess } from '../finance-native-access.js'
-import { conflict, digest, normalizePay, PayrollError, entryRecord, invalid, missing, payslip, slipInclude } from './records.js'
+import { conflict, digest, normalizePay, PayrollError, entryRecord, invalid, missing, payslip,
+  slipInclude } from './records.js'
 import { commandRules, payrollRules, wasPreparedBy } from './access.js'
 import { entryTerm, saveEntry } from './entries.js'
 
 async function apply(tx: Prisma.TransactionClient, bookId: string, actorId: string, command: PayrollCommand) {
   if (command.action === 'employee') {
-    return (await tx.payrollEmployee.create({ data: { bookId, employeeNumber: command.employeeNumber, uoaSubject: command.uoaSubject ?? null } })).id
+    return (await tx.payrollEmployee.create({ data: { bookId, employeeNumber: command.employeeNumber,
+      uoaSubject: command.uoaSubject ?? null } })).id
   }
   if (command.action === 'terms') {
     const { employeeId, currency, jobTitle, country, frequency } = command
-    if (!await tx.payrollEmployee.findFirst({ where: { bookId, id: employeeId }, select: { id: true } })) return missing()
+    if (!await tx.payrollEmployee.findFirst({ where: { bookId, id: employeeId },
+      select: { id: true } })) return missing()
     const effectiveOn = new Date(command.effectiveOn)
     // Earlier terms may be recorded for unused dates. A signed-off entry retains the terms used to approve it.
     const next = await tx.payrollTerm.findFirst({ where: { bookId, employeeId, effectiveOn: { gt: effectiveOn } },
       orderBy: { effectiveOn: 'asc' }, select: { effectiveOn: true } })
     if (await tx.payrollEntry.findFirst({ where: { bookId, employeeId, period: { correctsPeriodId: null,
-      status: { in: ['approved', 'finalized'] }, endOn: { gte: effectiveOn }, ...(next && { startOn: { lt: next.effectiveOn } }) } },
+      status: { in: ['approved', 'finalized'] }, endOn: { gte: effectiveOn }, ...(next &&
+        { startOn: { lt: next.effectiveOn } }) } },
     select: { id: true } })) return conflict()
     const basePay = normalizePay(currency, command.basePay)
-    return (await tx.payrollTerm.create({ data: { bookId, employeeId, effectiveOn, currency, jobTitle, country, frequency, basePay } })).id
+    return (await tx.payrollTerm.create({ data: { bookId, employeeId, effectiveOn, currency, jobTitle, country,
+      frequency, basePay } })).id
   }
   if (command.action === 'period') {
     if (command.startOn > command.endOn) return invalid()
-    return (await tx.payrollPeriod.create({ data: { bookId, currency: command.currency, startOn: new Date(command.startOn),
+    return (await tx.payrollPeriod.create({ data: { bookId, currency: command.currency,
+      startOn: new Date(command.startOn),
       endOn: new Date(command.endOn), payOn: new Date(command.payOn) } })).id
   }
   const period = await tx.payrollPeriod.findFirst({ where: { id: command.periodId, bookId } })
@@ -89,7 +96,8 @@ async function writePayroll(db: PrismaClient, actor: AuthorizedActionContext, wr
       if (!resultId) {
         const result = await write.run(tx, book.id, actorId)
         resultId = result.id
-        await tx.payrollMutation.create({ data: { ...where, actorId, inputHash, resultId, action, command: result.audit } })
+        await tx.payrollMutation.create({ data: { ...where, actorId, inputHash, resultId, action,
+          command: result.audit } })
       }
       for (const admission of accesses) await admission.consume(tx)
       return resultId
@@ -103,14 +111,16 @@ async function writePayroll(db: PrismaClient, actor: AuthorizedActionContext, wr
   }
 }
 
-export async function savePayroll(db: PrismaClient, actor: AuthorizedActionContext, input: unknown, assuranceResolver?: UoaAssuranceResolver) {
+export async function savePayroll(db: PrismaClient, actor: AuthorizedActionContext, input: unknown,
+  assuranceResolver?: UoaAssuranceResolver) {
   const parsed = PayrollRequestSchema.safeParse(input)
   if (!parsed.success) return invalid()
   const { key, command } = parsed.data
   return writePayroll(db, actor, { key, action: command.action, intent: command, prepare: async () => {
     if (command.action !== 'employee' || !command.uoaSubject) return
     const identity = actor.actionContext.uoaIdentity
-    const team = await resolveUoaRosterTeam(db, { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! })
+    const team = await resolveUoaRosterTeam(db, { organizationId: actor.tenant.organizationId,
+      teamId: actor.tenant.teamId! })
     if (!team || !identity) return missing()
     const roster = await withUoaRosterSubjectAssertion(team, identity, { assuranceResolver })
     const page = await listTeamMembers(team, { status: 'ACTIVE', limit: 1, subjectIds: [command.uoaSubject] }, roster)
@@ -118,11 +128,14 @@ export async function savePayroll(db: PrismaClient, actor: AuthorizedActionConte
   }, run: async (tx, bookId, actorId) => ({ id: await apply(tx, bookId, actorId, command), audit: command }) })
 }
 
-type CalculationRequest = { key: string; periodId: string; employeeId: string; version: number; intent: Prisma.InputJsonObject }
-type Calculated = { lines: PayrollLine[]; sourceReference: string; rulesVersion: string; evidence: Prisma.InputJsonObject }
+type CalculationRequest = { key: string; periodId: string; employeeId: string; version: number;
+  intent: Prisma.InputJsonObject }
+type Calculated = { lines: PayrollLine[]; sourceReference: string; rulesVersion: string;
+  evidence: Prisma.InputJsonObject }
 
 /** Trusted engine adapter. Resolve/pin its exact facts on the supplied transaction under the payroll book lock. */
-export async function saveCalculatedPayrollEntry(db: PrismaClient, actor: AuthorizedActionContext, request: CalculationRequest,
+export async function saveCalculatedPayrollEntry(db: PrismaClient, actor: AuthorizedActionContext,
+  request: CalculationRequest,
   calculate: (tx: Tx, period: PayrollPeriod, term: PayrollTerm) => Promise<Calculated>) {
   const { key, periodId, employeeId, version, intent } = request
   return writePayroll(db, actor, { key, action: 'calculate', intent: { periodId, employeeId, version, intent },
@@ -131,10 +144,13 @@ export async function saveCalculatedPayrollEntry(db: PrismaClient, actor: Author
       if (!period) return missing()
       if (period.version !== version || period.status !== 'draft' || period.correctsPeriodId) return conflict()
       const termId = await entryTerm(tx, period, employeeId)
-      const term = await tx.payrollTerm.findUniqueOrThrow({ where: { bookId_employeeId_id: { bookId, employeeId, id: termId } } })
+      const term = await tx.payrollTerm.findUniqueOrThrow({ where: { bookId_employeeId_id: { bookId, employeeId,
+        id: termId } } })
       const { lines, sourceReference, rulesVersion, evidence } = await calculate(tx, period, term)
-      const command = PayrollEntryCommandSchema.parse({ action: 'entry', periodId, employeeId, version, sourceReference, lines })
-      const source = PayrollEntrySchema.shape.source.parse({ kind: 'calculated', rulesVersion, evidenceDigest: digest(evidence) })
+      const command = PayrollEntryCommandSchema.parse({ action: 'entry', periodId, employeeId, version, sourceReference,
+        lines })
+      const source = PayrollEntrySchema.shape.source.parse({ kind: 'calculated', rulesVersion,
+        evidenceDigest: digest(evidence) })
       return { id: await saveEntry(tx, period, command, source), audit: { ...command, source, evidence, intent } }
     } })
 }
