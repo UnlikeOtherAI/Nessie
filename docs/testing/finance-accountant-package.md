@@ -14,6 +14,14 @@ For a supplier e-invoice, open **Finance → Receipts → Add receipt**, choose 
 
 For an external filing acknowledgement, attach the original to a team ticket. In **Month end**, select its reporting month, choose **Link filing evidence from a ticket**, then select and confirm the attachment. This adds the original to the month without making a cash entry. Linking requires cash view and create grants plus access to the ticket. The archive rechecks the ticket and records unavailable evidence as a gap. The package records the file as evidence supplied for the month without certifying its contents or acceptance by an authority.
 
+## Finalized payroll
+
+In **Finance → Reports → Month end**, people with payroll run view and export grants can download payroll working papers. A person who can also export cash can select **Include finalized payroll** for a combined ZIP or clear it to send the cash papers alone. A payroll-only accountant downloads payroll without cash, invoices or receipts. **Finance → Payroll → Pay runs** also offers the working papers on each finalized run.
+
+Month selection uses the run end date, including finalized corrections. A run ending in January and paid in February belongs to the January export. Each run has pay-item totals in its own currency, a payment list and the existing payslip text files. The payroll manifest records the selection, run IDs, authorized scope and SHA-256 of every member. Department-limited exporters see only authorized entries. Existing payslip digest, own-slip approval and download audit checks also apply to packages. Payroll exports never execute payments or file returns.
+
+Cash requests opt in through `?payroll=include`, which requires both sets of grants. The payroll-only routes are `GET /api/finance/payroll/months/:month/working-papers` and `GET /api/finance/payroll/periods/:id/working-papers`.
+
 ## Extending the model
 
 `packages/schemas/src/finance-accountant-package.ts` defines `AccountantPackageModel` and the supported fields by source. Add trusted definitions to `countryAccountantPackageModels(base)` in the sibling country models module. Choose an ID such as `accountant-fr`, an ISO country, a positive version, non-overlapping inclusive effective months, and whether to include originals. Each part selects its source, ordered fields, CSV or JSON and a unique stable filename. Schema validation rejects unknown fields in parts, filename collisions and unsafe paths.

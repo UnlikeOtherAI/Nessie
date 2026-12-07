@@ -113,7 +113,9 @@ function LiveFinanceMenu({ pathname, remember }: { pathname: string; remember: (
   }
   if (people.length) groups.push(group('people', people, native('groups.people')))
   const books = []
-  if (hasCash) books.push(dest('/finance/live/month-end', t('cashReports.monthEnd'), 'calendarClock'), cashDest('reports', 'barChart'))
+  if (hasCash || (payroll.canUse() && payroll.data?.runsVisible && payroll.data.actions.includes('export')))
+    books.push(dest('/finance/live/month-end', t('cashReports.monthEnd'), 'calendarClock'))
+  if (hasCash) books.push(cashDest('reports', 'barChart'))
   if (hasLedger) books.push(dest(generalLedgerPath, t('ledger.title'), 'book'))
   if (books.length) groups.push(group('books', books, native('groups.books')))
   if (admission.enabled && settings) groups.push(group('settings', [

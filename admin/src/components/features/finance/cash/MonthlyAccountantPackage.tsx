@@ -1,4 +1,7 @@
 import { FinanceInput } from '../FinanceDateInput'
+import { PayrollWorkingPapers } from '../payroll/WorkingPapers'
+import { archiveErrorKey } from '../../../../facades/finance-cash-reports/package-download'
+import { usePayrollAccess } from '../../../../facades/finance-payroll/api'
 import { CashRecoveryAttention } from './CashRecoveryAttention'
 import { MonthEndEvidence } from './MonthEndEvidence'
 import { useState } from 'react'
@@ -24,7 +27,11 @@ export function MonthlyAccountantPackage() {
   const readToken = useOptionalAuthSession()?.readCurrentToken
   const [params, setParams] = useSearchParams()
   const overview = useCashOverview()
-  const month = params.get('month') ?? (overview.data ? previousAccountantMonth(overview.data.through) : '')
+  const access = usePayrollAccess()
+  const canExportPay = Boolean(access.canUse() && access.data?.runsVisible && access.data.actions.includes('export'))
+  const payrollOnly = canExportPay && overview.isError && cashErrorKey(overview.error) === 'denied'
+  const month = params.get('month') ?? (overview.data ? previousAccountantMonth(overview.data.through)
+    : payrollOnly ? previousAccountantMonth(new Date().toISOString().slice(0, 10)) : '')
   const period = accountantMonth.safeParse(month).success ? accountantPeriod(month) : undefined
   const checklist = useMonthEndChecklist(month)
   const close = useGeneralLedgerCloseReview(period?.until)
@@ -32,7 +39,9 @@ export function MonthlyAccountantPackage() {
   const [selected, setSelected] = useState('internal')
   const [busy, setBusy] = useState(false)
   const [split, setSplit] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [error, setError] = useState('')
+  const [includePay, setIncludePay] = useState(true)
+  const payroll = canExportPay && includePay
   const models = effectiveAccountantModels(month)
   const model = models.find(m => m.id === selected)
   const countries = new Intl.DisplayNames([i18n.language], { type: 'region' })
@@ -40,9 +49,10 @@ export function MonthlyAccountantPackage() {
     if (!model || !checklist.data?.canDownload || !canUse() || busy) return
     setBusy(true)
     setSplit(false)
-    setFailed(false)
-    try { await downloadMonthlyPackage(model, month, readToken?.() ?? null, canUse, () => setSplit(true)) }
-    catch { setFailed(true) }
+    setError('')
+    try { await downloadMonthlyPackage(model, month, readToken?.() ?? null,
+      () => canUse() && (!payroll || access.canUse()), () => setSplit(true), payroll) }
+    catch (cause) { setError(archiveErrorKey(cause)) }
     finally { setBusy(false) }
   }
   const failure = !params.get('month') && overview.isError ? overview : checklist.isError ? checklist : null
@@ -61,21 +71,21 @@ export function MonthlyAccountantPackage() {
         <FinanceInput type="month" value={month} disabled={busy} onChange={e => {
           setParams({ month: e.target.value }, { replace: true })
           setSplit(false)
-          setFailed(false)
+          setError('')
         }} />
       </FormField>
-      {(models.length > 1 || !model && selected !== 'internal') && <FormField className="finance-field" label={t('cashReports.packageCountry')}>
+      {!payrollOnly && (models.length > 1 || !model && selected !== 'internal') && <FormField className="finance-field" label={t('cashReports.packageCountry')}>
         <Select value={model?.id ?? ''} disabled={busy} onChange={e => setSelected(e.target.value)}>
           {!model && <option value="" disabled>{t('cashReports.packageCountry')}</option>}
           {models.map(m => <option key={m.id} value={m.id}>{m.country ? countries.of(m.country) : t('cashReports.internalPackage')}</option>)}
         </Select>
       </FormField>}
     </div>
-    {failure ? <div><p role="alert">{t('cash.' + cashErrorKey(failure.error))}</p>
+    {!payrollOnly && (failure ? <div><p role="alert">{t('cash.' + cashErrorKey(failure.error))}</p>
       {cashErrorKey(failure.error) !== 'denied' && <button className="admin-button admin-button-secondary" type="button"
         onClick={failure.refetch}>{t('cash.retry')}</button>}</div>
-      : (!month || period && checklist.isLoading) && <p role="status">{t('cash.loading')}</p>}
-    {period && <RowList className="w-full max-w-2xl">{checks.map(check => {
+      : (!month || period && checklist.isLoading) && <p role="status">{t('cash.loading')}</p>)}
+    {!payrollOnly && period && <RowList className="w-full max-w-2xl">{checks.map(check => {
       const label = t('cashReports.' + check.key)
       const value = check.value ?? t(check.loading ? 'common:loading' : 'cashReports.checkUnavailable')
       const interactive = check.key !== 'unpostedThrough' || Boolean(close.data)
@@ -85,7 +95,7 @@ export function MonthlyAccountantPackage() {
           {interactive && <Icon name="chevronRight" size="sm" />}</>} />
     })}</RowList>}
     {checklist.data?.receipts === null && <p role="status">{t('cashReports.noCashBook')}</p>}
-    {period && ledgerError && <div className="grid max-w-2xl justify-items-start gap-2">
+    {!payrollOnly && period && ledgerError && <div className="grid max-w-2xl justify-items-start gap-2">
       <p role={ledgerError === 'unavailable' ? 'alert' : 'status'}>
         {t(ledgerError === 'missing' ? 'cashReports.noLedger' : 'ledger.errors.' + ledgerError)}
       </p>
@@ -94,15 +104,24 @@ export function MonthlyAccountantPackage() {
       {ledgerError === 'unavailable' && <button type="button" className="admin-button admin-button-secondary"
         onClick={close.refetch}>{t('cash.retry')}</button>}
     </div>}
-    <CashRecoveryAttention />
+    {!payrollOnly && <CashRecoveryAttention />}
     {period && close.data && <button className="admin-button admin-button-secondary justify-self-start" type="button"
       onClick={() => { void open('/finance/live/general-ledger/close') }}>{t('ledger.close')}</button>}
     {checklist.data?.canDownload && <MonthEndEvidence key={checklist.data.teamId + month}
       month={month} canUse={canUse} />}
+    {period && checklist.data?.canDownload && canExportPay && <label className="flex items-center gap-2">
+      <input type="checkbox" checked={includePay} disabled={busy} onChange={event => setIncludePay(event.target.checked)} />
+      {t('cashReports.includePayroll')}
+    </label>}
+    {period && (checklist.data?.canDownload || canExportPay) && <p>
+      {t((payroll || (canExportPay && !checklist.data?.canDownload)) ? 'cashReports.payrollIncluded' : 'cashReports.payrollSeparate')}
+    </p>}
+    {period && canExportPay && !checklist.data?.canDownload && <PayrollWorkingPapers
+      key={month} selection={{ month }} canUse={access.canUse} />}
     {checklist.data?.canDownload && <button className="admin-button admin-button-primary justify-self-start" type="button"
         disabled={busy || !model} onClick={() => { void save() }}>{t('cashReports.monthlyPackage')}</button>}
     {split && <p role="status">{t('cashReports.packageVolumes')}</p>}
-    {failed && <p role="alert">{t('cashReports.exportFailed')}</p>}
+    {error && <p role="alert">{t(error)}</p>}
     </div></PageBody>
   </div>
 }

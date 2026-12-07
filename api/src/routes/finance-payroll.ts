@@ -11,6 +11,10 @@ import { readablePayslip } from '../services/finance-payroll/records.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import { registerPayrollCalculationRoutes } from './finance-payroll-calculation.js'
 import { registerPayrollImport } from './payroll-import.js'
+import { accountantMonth } from '@nessie/schemas/finance-cash-reports'
+import { payrollRules } from '../services/finance-payroll/access.js'
+import { stagePayrollPapers } from '../services/finance-accountant-package/payroll.js'
+import { sendAccountantArchive } from './finance-accountant-archive.js'
 import type { RouteDeps } from './types.js'
 
 export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps) {
@@ -20,6 +24,19 @@ export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps) {
   const run = createFinanceNativeRouteBoundary(deps)
   const base = '/api/finance/payroll'
   const empty = z.object({}).strict(), params = z.object({ id: z.string().uuid() }).strict()
+  for (const kind of ['periods', 'months'] as const) {
+    app.get(base + '/' + kind + '/:id/working-papers', (request, reply) => run(request, reply, false, async (actor, protect) => {
+      const schema = z.object({ id: kind === 'periods' ? z.string().uuid() : accountantMonth }).strict()
+      const path = parse(schema, request.params, reply)
+      if (!path || !parse(empty, request.query, reply)) return
+      const selection = kind === 'periods' ? { runId: path.id } : { month: path.id }
+      return sendAccountantArchive(reply, request.signal, 'payroll-' + path.id + '.zip', add =>
+        protect([payrollRules.runView, payrollRules.runExport], async () => {
+          const recheck = await stagePayrollPapers(deps.prisma, actor, selection, add)
+          await recheck()
+        }))
+    }))
+  }
   app.get(base + '/setup', (request, reply) => run(request, reply, false, async actor => {
     if (parse(empty, request.query, reply)) return readPayrollSetup(deps.prisma, actor)
   }))
