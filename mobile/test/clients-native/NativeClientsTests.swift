@@ -7,8 +7,8 @@ final class NativeClientsTests: ClientsFixtureCase {
         try launchFixture(.portrait)
     }
 
-    private func named(_ label: String, in root: XCUIElement) -> XCUIElement {
-        root.descendants(matching: .any).matching(NSPredicate(
+    private func named(_ label: String, in root: XCUIElement, type: XCUIElement.ElementType = .any) -> XCUIElement {
+        root.descendants(matching: type).matching(NSPredicate(
             format: "label ==[c] %@ OR label BEGINSWITH[c] %@ OR label BEGINSWITH[c] %@",
             label, label + ",", label + " "
         )).firstMatch
@@ -404,7 +404,7 @@ final class NativeClientsTests: ClientsFixtureCase {
     func testCreateAndRescheduleRecordTask() {
         open("Locations")
         content("Inland studio", in: nativePage()).tap()
-        let sections = named("Record sections", in: nativePage())
+        let sections = named("Record sections", in: nativePage(), type: .button)
         reveal(sections, in: page)
         sections.tap()
         app.buttons["Next steps"].firstMatch.tap()
@@ -441,7 +441,7 @@ final class NativeClientsTests: ClientsFixtureCase {
         }
         record.tap()
         _ = content("Inland studio", in: nativePage())
-        named("Record sections", in: page).tap()
+        named("Record sections", in: page, type: .button).tap()
         app.buttons["Next steps"].firstMatch.tap()
         _ = content("Approve the colours", in: nativePage())
     }
