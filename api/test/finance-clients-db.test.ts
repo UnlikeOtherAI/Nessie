@@ -126,9 +126,7 @@ dbTest('denial, outage, incompatible schema, record absence, redaction and rollo
   assert.equal(f.calls.length, before)
   f.human.state.teamIds = [f.team.externalTeamId!]
   await f.prisma.user.update({ where: { id: f.state.actor.actor.actorId }, data: { superAdmin: false } })
-  assert.equal((await f.app.inject({ url: path() })).statusCode, 403)
-  assert.equal(f.calls.length, before, 'pilot removal is live server admission')
-  await f.prisma.user.update({ where: { id: f.state.actor.actor.actorId }, data: { superAdmin: true } })
+  assert.equal((await f.app.inject({ url: path() })).statusCode, 200)
   await f.prisma.commsCrmAuthority.update({ where: { id: f.authority.id }, data: { provider: 'hubspot' } })
   assert.equal((await f.service.capabilities(f.state.actor)).state, 'unsupported')
 })

@@ -21,7 +21,7 @@ export const registerFinanceClientRoutes = (app: FastifyInstance, deps: RouteDep
     deepCrm: deepCrmConnectionFor(deps) })) => {
   const actorFor = async (request: FastifyRequest, reply: FastifyReply, mutation = false) => {
     const actor = deps.requireActorContext(request, reply)
-    if (!actor || !deps.requireUserActor(actor, reply) || !await deps.requireSuperAdmin(actor, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)
       || (mutation && !requireMailMutationRequest(request, reply, deps))) return null
     return actor
   }
@@ -39,7 +39,6 @@ export const registerFinanceClientRoutes = (app: FastifyInstance, deps: RouteDep
     if (!actor || !parseInput(EmptyQuery, request.query, reply, 'query')) return reply
     return answer(reply, async () => {
       const result = await service.capabilities(actor)
-      if (!await deps.requireSuperAdmin(actor, reply)) return undefined
       return FinanceClientCapabilitiesSchema.parse(result)
     })
   })
@@ -50,7 +49,6 @@ export const registerFinanceClientRoutes = (app: FastifyInstance, deps: RouteDep
     if (!query) return reply
     return answer(reply, async () => {
       const result = await service.createAdmission(actor, query)
-      if (!await deps.requireSuperAdmin(actor, reply)) return undefined
       return FinanceClientCreateAdmissionSchema.parse(result)
     })
   })
@@ -61,7 +59,6 @@ export const registerFinanceClientRoutes = (app: FastifyInstance, deps: RouteDep
     if (!query) return reply
     return answer(reply, async () => {
       const result = await service.search(actor, query)
-      if (!await deps.requireSuperAdmin(actor, reply)) return undefined
       return FinanceClientPageSchema.parse(result)
     })
   })
@@ -72,14 +69,13 @@ export const registerFinanceClientRoutes = (app: FastifyInstance, deps: RouteDep
     if (!reference) return reply
     return answer(reply, async () => {
       const result = await service.resolve(actor, reference)
-      if (!await deps.requireSuperAdmin(actor, reply)) return undefined
       return FinanceClientResolutionSchema.parse(result)
     })
   })
   // Deliberate machine-only operator doorway for deployment/recovery, not a second CRM settings UI.
   app.post(`${BASE}/namespace-transition`, async (request, reply) => {
     const actor = await actorFor(request, reply, true)
-    if (!actor || !parseInput(EmptyQuery, request.query, reply, 'query')) return reply
+    if (!actor || !await deps.requireSuperAdmin(actor, reply) || !parseInput(EmptyQuery, request.query, reply, 'query')) return reply
     const input = parseInput(FinanceClientNamespaceTransitionSchema, request.body, reply)
     if (!input) return reply
     return answer(reply, async () => FinanceClientNamespaceSchema.parse(

@@ -14,7 +14,7 @@ import { FinanceClientError, financeClientFailure, financeClientAuthorityFailure
 import { financeClientObjectId, readFinanceClientRole, projectFinanceClientRecord } from './roles.js'
 import { financeClientCursorContext, readFinanceClientCursor, sealFinanceClientCursor } from './cursor.js'
 
-/** P1 original-human reads only. Services and transactions enforce the live platform pilot guard.
+/** P1 original-human reads only. Services and transactions enforce current selected-team membership.
  * No cache, CRM profile persistence, provider writes, financial facts or agent impersonation.
  */
 export const createFinanceClientService = (deps: CrmProfileDeps) => {

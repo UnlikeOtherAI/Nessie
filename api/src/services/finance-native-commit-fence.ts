@@ -19,7 +19,7 @@ export const lockFinanceNativeCommitAuthority = async (tx: Prisma.TransactionCli
   original: AuthorizedActionContext, scope: FenceScope, runId?: string): Promise<void> => {
   await tx.$executeRaw`SELECT finance_native_lock_policy(
     ${scope.organizationId}::uuid, ${scope.requirement.resourceType}::text, ${scope.requirement.action}::text)`
-  // Pin the local references and rollout bit, not a second identity/membership authority.
+  // Pin the local references used by the membership and custody checks.
   await tx.$queryRaw`SELECT id FROM organizations WHERE id = ${scope.organizationId}::uuid FOR SHARE`
   await tx.$queryRaw`SELECT id FROM users WHERE id = ${scope.sponsorUserId}::uuid FOR SHARE`
   const teams = await tx.$queryRaw<ProjectReference[]>`SELECT project_id AS "projectId" FROM teams

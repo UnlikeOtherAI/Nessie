@@ -16,7 +16,7 @@ const FINANCE_ACTIONS: Partial<Record<PolicyResourceType, readonly PolicyAction[
   finance_credit: ['view', 'create'],
   finance_settlement: ['view', 'create', 'link', 'revoke'],
   finance_forecast: ['view', 'create'],
-  finance_cash: FINANCE_CASH_POLICY_ACTIONS,
+  finance_cash: [...FINANCE_CASH_POLICY_ACTIONS, 'bind'],
   finance_cash_recovery: ['view'],
 }
 export const policyActionsFor = (resource: PolicyResourceType): readonly PolicyAction[] =>

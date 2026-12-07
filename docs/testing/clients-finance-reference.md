@@ -1,7 +1,7 @@
 # Finance client references and P1 API
 
 This foundation exposes current-viewer CRM selection and exact client resolution for
-the pilot. It stores immutable reference metadata, not customer profiles or
+selected-team members. It stores immutable reference metadata, not customer profiles or
 financial documents. The existing Finance mock remains fictional and unchanged.
 The UI wave must consume these interfaces in its separate live components.
 
@@ -178,12 +178,9 @@ re-exported from `@nessie/schemas`:
 `createFinanceClientService(CrmProfileDeps)` exports
 `capabilities(actor)`, `search(actor, query)`, `resolve(actor, reference)`
 and the machine-only `transitionNamespace(actor, input)`.
-HTTP entry points reuse the existing `requireActorContext`,
-`requireUserActor` and live `requireSuperAdmin` guards. Pilot eligibility is
-checked again before delivering a read. The service reuses canonical selected-team
-and current-viewer CRM authorization; it does not manufacture an agent as a human.
-Future structured interfaces must retain their actual actor/disclosure admission
-and the live pilot guard before using this service.
+Reads require the current human actor, selected-team membership and current-viewer CRM permissions.
+The installation-wide namespace transition additionally requires platform operator standing,
+checked at the route and again in the transaction before any change.
 
 ## HTTP handoff
 
@@ -244,7 +241,7 @@ Added suites:
 - `packages/schemas/src/__tests__/finance-clients.test.ts`: strict identity,
   bounded role/query scope, no money/profile output and explicit transitions.
 - `api/test/finance-clients.test.ts`: namespace inputs, redaction, scoped sealed
-  cursors, exact object checks, live pilot admission/retirement and CSRF.
+  cursors, exact object checks, live team admission/retirement and CSRF.
 - `api/test/finance-clients-db.test.ts`: actual Fastify entry points and canonical
   CRM adapters over controlled native responses; selected-team/viewer scope,
   homonyms, pagination, foreign references, revision/token stability,

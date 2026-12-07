@@ -199,3 +199,19 @@ export const FinanceCashPageSchema = z.object({ organizationId: id, teamId: id, 
   scheduleHistory: z.object({ rows: z.array(occurrenceHistoryRow).max(FINANCE_CASH_PAGE_SIZE),
     total: z.number().int().nonnegative() }).strict().optional() }).strict()
 export type FinanceCashPage = z.infer<typeof FinanceCashPageSchema>
+
+export const FinanceCashRoleSchema = z.enum(['reader', 'bookkeeper'])
+export type FinanceCashRole = z.infer<typeof FinanceCashRoleSchema>
+export const financeCashRoleActions = {
+  reader: ['view'],
+  bookkeeper: ['view', 'create', 'edit', 'link'],
+} as const
+export const FinanceRoleChangeSchema = z.object({
+  teamId: z.string().uuid(), userId: z.string().uuid(),
+  previous: FinanceCashRoleSchema.nullable(), role: FinanceCashRoleSchema.nullable(),
+}).strict()
+export const FinanceTeamAccessSchema = z.object({
+  teamId: z.string().uuid(), roles: FinanceCashRoleSchema.array(),
+  members: z.array(z.object({ userId: z.string().uuid(), displayName: z.string().nullable(),
+    role: FinanceCashRoleSchema.nullable() }).strict()),
+}).strict()

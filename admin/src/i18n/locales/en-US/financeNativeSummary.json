@@ -17,7 +17,7 @@
   "state": {
     "loading": "Reading Finance records…",
     "noLedger": "Set up the issuer and numbering to issue this team’s first invoice.",
-    "denied": "Finance records are not available with your current access.",
+    "denied": "Finance records are not available with your current access. Ask a team administrator about Finance settings › Access.",
     "unavailable": "Finance records could not be read. Try again.",
     "tooMany": "This selection exceeds 1,000 invoices. Choose a client or open the invoice list. No partial total is shown.",
     "invalid": "This Finance link or its exact client filter is invalid. Open Finance and choose the record again."

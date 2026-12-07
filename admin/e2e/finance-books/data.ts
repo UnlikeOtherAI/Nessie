@@ -10,7 +10,7 @@ export const BOOKS_ID = '30000000-0000-4000-8000-000000000001'
 export const BOOKS_GENERATION = '40000000-0000-4000-8000-000000000001'
 export const makeBooksUiFixture = (mode = 'ready', organizationRole = 'member') => {
   const me = makeMe(organizationRole)
-  me.user.superAdmin = mode !== 'pilotOff'
+  me.user.superAdmin = false
   let readBarrier: Promise<void> | null = null; let releaseRead = () => {}
   let prepareBarrier: Promise<void> | null = null; let releasePrepare = () => {}
   const state = { mode, calls: [] as Array<{ method: string; path: string; body?: unknown }> }

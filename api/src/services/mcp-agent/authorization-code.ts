@@ -39,7 +39,8 @@ const ALL_SCOPES = Object.keys(AgentAccessScope) as AgentAccessScope[]
 // unticked with an empty mailbox selection, so nothing is granted unless the
 // person chooses it and the mailboxes it may read.
 const DEFAULT_SCOPES = ALL_SCOPES.filter(scope =>
-  scope !== 'coding_sessions_read' && scope !== 'coding_sessions_execute')
+  scope !== 'coding_sessions_read' && scope !== 'coding_sessions_execute'
+  && scope !== 'finance_read' && scope !== 'finance_write')
 
 /** RFC 7636 §4.1: 43–128 characters from the unreserved set. */
 const CODE_VERIFIER_PATTERN = /^[A-Za-z0-9\-._~]{43,128}$/
@@ -59,7 +60,7 @@ export type AuthorizationRequestRefusal = {
  * routinely add `openid` or `offline_access` on their own, and RFC 6749 §3.3
  * lets the server grant a different set, which the token response then states.
  * A request naming none of ours asks for the existing workspace scopes, which
- * the person narrows on the consent screen. Coding scopes require explicit names.
+ * the person narrows on the consent screen. Coding and Finance scopes require explicit names.
  */
 export const requestedScopesOf = (scope: unknown): AgentAccessScope[] => {
   const named = typeof scope === 'string'

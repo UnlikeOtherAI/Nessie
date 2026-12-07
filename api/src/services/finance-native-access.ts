@@ -47,7 +47,7 @@ const actions = {
   finance_forecast: ['view', 'create'], finance_cash: FINANCE_CASH_POLICY_ACTIONS,
 } as const
 export type FinanceNativeAccessReason = 'scope_not_found' | 'authority_denied' | 'authority_unavailable'
-  | 'pilot_denied' | 'policy_denied' | 'approval_required' | 'delegation_denied' | 'tool_grant_denied'
+  | 'policy_denied' | 'approval_required' | 'delegation_denied' | 'tool_grant_denied'
   | 'disclosure_unrepresentable' | 'agent_scope_missing' | 'person_required'
 
 /** Structural refusal only: never a document name, hidden count or provider diagnostic. */
@@ -67,7 +67,7 @@ const fail = (reason: FinanceNativeAccessReason): never => { throw new FinanceNa
 export const isFinanceNativePermissionRefusal = (error: unknown): boolean => error instanceof FinanceNativeAccessError
   && ['policy_denied', 'approval_required', 'agent_scope_missing', 'person_required'].includes(error.reason)
 const reject: FinanceAuthorityReject = failure => fail(failure === 'not_found' ? 'scope_not_found'
-  : failure === 'unavailable' ? 'authority_unavailable' : failure === 'pilot_denied' ? failure : 'authority_denied')
+  : failure === 'unavailable' ? 'authority_unavailable' : 'authority_denied')
 const scope = (actor: AuthorizedActionContext) => {
   const teamId = actor.tenant.teamId
   const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId
@@ -154,7 +154,7 @@ export const prepareFinanceNativeAccess = async (db: PrismaClient, source: Autho
     const current = await consumeActorHumanAuthority(client, original)
     if (current.status === 'expired' || current.status === 'unavailable') return fail('authority_unavailable')
     if (current.status !== 'allowed') return fail('authority_denied')
-    // The existing shared guard supplies canonical roles, live selected-team membership and platform rollout.
+    // The existing shared guard supplies canonical roles and live selected-team membership.
     const sponsor = await requireFinanceHumanAccess(client, human, reject)
     if (paired && !(await pairedFinanceScopes(client, original))
       ?.includes(requirement.action === 'view' || inspectNamespace || inspectDelivery ? 'finance_read' : 'finance_write'))
