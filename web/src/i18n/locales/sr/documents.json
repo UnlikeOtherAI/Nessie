@@ -113,7 +113,7 @@
         "<strong>Fajlovi spreadsheeta.</strong> Otpremljen .xlsx, .csv ili .tsv fajl postaje spreadsheet koji ovde možete menjati. Pogledajte <spreadsheets>Spreadsheeti</spreadsheets>.",
         "<strong>Tekstualni fajlovi.</strong> Markdown, HTML i obični tekstualni fajlovi mogu se menjati na mestu sa <strong>Izmeni Markdown</strong>, <strong>Izmeni HTML</strong> ili <strong>Izmeni tekstualni fajl</strong>.",
         "<strong>Nova verzija datoteke.</strong> Ako izmenite datoteku u drugoj aplikaciji, iz izbornika datoteke izaberite <strong>Učitaj novu verziju…</strong> i izaberite izmijenjenu datoteku. Njezina poveznica i istorija verzija ostaju uz nju.",
-        "<strong>Arhive.</strong> Fajl .zip ili druga arhiva prikazuje svoj sadržaj sa <strong>Prikaži sadržaj arhive</strong>. <strong>Raspakuj</strong> ih smešta u novu fasciklu pored nje."
+        "<strong>Arhive.</strong> Fajl .zip ili druga arhiva prikazuje svoj sadržaj sa <strong>View archive contents</strong>. <strong>Unarchive</strong> ih smešta u novu fasciklu pored nje. ZIP možete da sačuvate za kasnije preuzimanje. Originalna arhiva ostaje na mestu posle raspakivanja."
       ]
     },
     "saveAttachment": {
@@ -123,12 +123,25 @@
         "Izaberite mapu u koju možete pisati. Spremljena datoteka preuzima pravila pristupa te mape, zato prije spremanja proverite ko je može čitati."
       ]
     },
+    "htmlMockups": {
+      "title": "HTML makete",
+      "text": [
+        "Otpremite samostalan HTML fajl ako želite da pregledate već oblikovanu stranicu. Izaberite wireframe koji može da se uređuje ako želite da agent menja njegove stranice i zajedničke komponente. Stranice wireframea pišu se u YAML-u.",
+        "Dokumenti prikazuju HTML makete i wireframeove u ugrađenom okviru za pregled. HTML uređivač ne pokreće JavaScript. U interaktivnom pregledu isprobajte kontrole koje koriste JavaScript ugrađen direktno u samostalan HTML fajl.",
+        "Da ažurirate postojeću maketu, u meniju fajla izaberite <strong>Upload new version…</strong>, pa izaberite izmenjeni HTML fajl. Link i istorija verzija ostaju sačuvani."
+      ]
+    },
     "wireframes": {
       "title": "Wireframe-ovi",
       "text": [
         "Izaberite <strong>Nova</strong> → <strong>Wireframe</strong> da biste skicirali web-mesto ili aplikaciju. Slijedite poveznice u pretpregledu ili koristite <strong>Datoteke</strong> za skok na stranicu. Promjena <strong>Stila wireframea</strong> na <strong>Kartice</strong> ili <strong>Linije</strong> mijenja ga za sve koji otvore wireframe.",
-        "Pritisnite <strong>Uredi s agentom</strong> i recite šta treba promijeniti. Razgovor je privatan za vas. Spremljene izmjene pojavljuju se svima koji mogu otvoriti wireframe.",
-        "Da biste premjestili kopiju, izaberite <strong>Preuzmi .wf.zip</strong>. U odredišnoj mapi izaberite <strong>Nova</strong> → <strong>Učitaj…</strong> i izaberite paket. Uvezeni wireframe može se uređivati i sadrži zajedničke komponente."
+        "Pritisnite <strong>Uredi s agentom</strong> i recite šta treba promijeniti. Razgovor je privatan za vas. Spremljene izmjene pojavljuju se svima koji mogu otvoriti wireframe."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Uvoz wireframe paketa",
+      "text": [
+        "Da biste premjestili kopiju, izaberite <strong>Download .wf.zip</strong>. U odredišnoj mapi izaberite <strong>New</strong> → <strong>Upload…</strong> i izaberite paket. Uvezeni wireframe može se uređivati i sadrži zajedničke komponente."
       ]
     },
     "versions": {

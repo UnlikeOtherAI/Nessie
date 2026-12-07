@@ -113,7 +113,7 @@
         "<strong>Spreadsheet dosyaları.</strong> Yüklenen bir .xlsx, .csv ya da .tsv dosyası, burada düzenleyebileceğiniz bir spreadsheet olur. Bkz. <spreadsheets>Spreadsheet’ler</spreadsheets>.",
         "<strong>Metin dosyaları.</strong> Markdown, HTML ve düz metin dosyaları, <strong>Markdown’ı düzenle</strong>, <strong>HTML’yi düzenle</strong> ya da <strong>Metin dosyasını düzenle</strong> ile yerinde düzenlenebilir.",
         "<strong>A yeni sürüm of bir dosya.</strong> Eğer siz edit bir dosya içinde another app, choose <strong>Upload yeni sürüm…</strong> şuradan dosya’s menu ve select revised dosya. Its link ve sürüm history stay ile it.",
-        "<strong>Arşivler.</strong> Bir .zip ya da başka bir arşiv, içeriğini <strong>Arşiv içeriğini görüntüle</strong> ile gösterir. <strong>Arşivden çıkar</strong>, içeriği yanında yeni bir klasöre koyar."
+        "<strong>Arşivler.</strong> Bir .zip ya da başka bir arşiv, içeriğini <strong>View archive contents</strong> ile gösterir. <strong>Unarchive</strong>, içeriği yanında yeni bir klasöre koyar. ZIP dosyasını daha sonra indirmek üzere saklayabilirsiniz. İçeriği çıkardıktan sonra özgün arşiv yerinde kalır."
       ]
     },
     "saveAttachment": {
@@ -123,12 +123,25 @@
         "Seçiçinde bir folder siz ebilir write içiçinde. The saved dosya takes that folder’s erişim rules, so check who ebilir read it before saving."
       ]
     },
-    "wireframes": {
-      "title": "Wireframe’ler",
+    "htmlMockups": {
+      "title": "HTML taslakları",
       "text": [
-        "Seçiçinde <strong>yeni</strong> → <strong>Wireframe</strong> içiçinde sketch bir website veya app. Follow links içinde preview veya use <strong>dosyalar</strong> içiçinde jump içiçinde bir sayfa. Changing <strong>Wireframe style</strong> içiçinde <strong>Cards</strong> veya <strong>Lines</strong> changes it for everyone who opens wireframe.",
-        "Basın <strong>Edit ile ajan</strong> ve say what içiçinde change. The konuşma olur özel içiçinde siz. Saved edits appear for everyone who ebilir open wireframe.",
-        "To move bir kopya, choose <strong>Download.wf.zip</strong>. In destination folder choose <strong>yeni</strong> → <strong>Upload…</strong> ve select package. The imported wireframe olur editable ve includes its paylaşılan components."
+        "Hazır bir sayfanın görünümünü incelemek için bağımsız bir HTML dosyası yükleyin. Bir ajanın sayfaları ve ortak bileşenleri düzenlemesini istiyorsanız düzenlenebilir bir arayüz taslağı (wireframe) seçin. Bu taslağın sayfaları YAML ile yazılır.",
+        "Belgeler, HTML taslaklarını ve arayüz taslaklarını gömülü bir önizleme çerçevesinde gösterir. HTML düzenleyicisi JavaScript çalıştırmaz. Bağımsız bir HTML dosyasına gömülü JavaScript ile çalışan denetimleri etkileşimli önizlemede deneyin.",
+        "Var olan bir taslağı güncellemek için dosya menüsünden <strong>Upload new version…</strong> seçeneğine tıklayın ve güncellenmiş HTML dosyasını seçin. Bağlantı ve sürüm geçmişi korunur."
+      ]
+    },
+    "wireframes": {
+      "title": "Arayüz taslakları",
+      "text": [
+        "Bir web sitesi veya uygulama taslağı oluşturmak için <strong>New</strong> → <strong>Wireframe</strong> seçeneğini kullanın. Sayfalar arasında geçmek için önizlemedeki bağlantıları veya <strong>Files</strong> menüsünü kullanın. <strong>Cards</strong> ya da <strong>Lines</strong> görünümünü seçtiğinizde değişiklik taslağı açan herkese yansır.",
+        "Değişiklik istemek için <strong>Edit with agent</strong> seçeneğine tıklayın ve neyin değişmesini istediğinizi yazın. Sohbeti yalnızca siz görebilirsiniz. Kaydedilen değişiklikleri taslağa erişimi olan herkes görebilir."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Bir arayüz taslağı paketini içe aktarma",
+      "text": [
+        "Bir kopya aktarmak için <strong>Download .wf.zip</strong> seçeneğini kullanın. Hedef klasörde <strong>New</strong> → <strong>Upload…</strong> seçeneğine tıklayın ve paketi seçin. İçe aktarılan taslak düzenlenebilir ve ortak bileşenleri içerir."
       ]
     },
     "versions": {
