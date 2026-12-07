@@ -1956,6 +1956,7 @@
     "sensitive": "Mzdová role může této osobě umožnit zobrazit výdělky dalších lidí."
   },
   "payrollRoles": {
+    "yourself": "Vy",
     "title": "Mzdové role",
     "manager": "Správce mezd",
     "approver": "Schvalovatel mezd",

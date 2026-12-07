@@ -1955,6 +1955,7 @@
     "sensitive": "Eine Lohnrolle kann Einblick in das Gehalt anderer Personen geben."
   },
   "payrollRoles": {
+    "yourself": "Sie selbst",
     "title": "Lohnabrechnungsrollen",
     "manager": "Leitung der Lohnabrechnung",
     "approver": "Freigabe der Lohnabrechnung",

@@ -1955,6 +1955,7 @@
     "sensitive": "Este rol puede permitir ver lo que cobran otras personas."
   },
   "payrollRoles": {
+    "yourself": "Tú",
     "title": "Roles de nóminas",
     "manager": "Responsable de nóminas",
     "approver": "Aprobación de nóminas",

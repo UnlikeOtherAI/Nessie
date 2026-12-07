@@ -1955,6 +1955,7 @@
     "sensitive": "Un ruolo paghe può consentire la visualizzazione delle retribuzioni di altre persone."
   },
   "payrollRoles": {
+    "yourself": "Te stesso",
     "title": "Ruoli per le paghe",
     "manager": "Responsabile paghe",
     "approver": "Approvatore paghe",
