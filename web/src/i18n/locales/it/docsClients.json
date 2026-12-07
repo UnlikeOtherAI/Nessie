@@ -1,13 +1,58 @@
 {
+  "financePayrollSetup": {
+    "title": "Datori di lavoro e reparti",
+    "text": [
+      "In Amministrazione › Finanza apri <strong>Datori di lavoro e reparti</strong>. Scegli il paese prima di inserire i dati legali e il giorno di pagamento. Aggiungi i reparti con i loro codici di costo. In <strong>Paghe</strong> imposta la decorrenza delle modifiche e indica se deve approvare una seconda persona. Ogni elaborazione mantiene la sua regola di approvazione.",
+      "In Amministrazione › Finanza › Accesso, un amministratore della piattaforma può assegnare un ruolo per le paghe a un membro del team. Per chi approva, seleziona i singoli reparti oppure tutti i reparti. Per rimuovere l’assegnazione, seleziona la voce senza ruolo e salva."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Registra ore e assenze",
+    "text": [
+      "In <strong>Finanza › Paghe › Ore e assenze</strong>, seleziona un periodo di paga e una persona. Registra le ore o i permessi per ciascun giorno. Controlla e approva le voci prima di usarle nelle paghe.",
+      "Per registrare le tue ore di lavoro, apri <strong>Finanza › Le mie buste paga e spese › Ore e assenze</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Importa personale o importi",
+    "text": [
+      "In <strong>Personale a libro paga</strong>, scegli <strong>Importa personale</strong>. Per gli importi del tuo fornitore di paghe, apri un’elaborazione in bozza e scegli <strong>Importa importi</strong>. Corrispondi le colonne, controlla le righe e applica l’importazione."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Trova le tue buste paga",
+    "text": [
+      "In <strong>Finanza › Le mie buste paga e spese › Buste paga</strong>, conferma la tua identità per vedere e scaricare le buste paga emesse."
+    ]
+  },
+  "financePayroll": {
+    "title": "Elaborare le paghe",
+    "steps": [
+      "In Finanza apri Personale a libro paga. Aggiungi la matricola e le condizioni contrattuali con la data di decorrenza.",
+      "In Paghe, scegli <strong>Avvia un’elaborazione</strong> e seleziona il datore di lavoro. Controlla le date settimanali o mensili suggerite e, se necessario, modifica il periodo e il <strong>Giorno di paga</strong> effettivo. Per le paghe del Regno Unito, verifica la distinta <strong>Data di pagamento ai fini fiscali nel Regno Unito</strong> utilizzata per il PAYE. Se necessario, modifica la data per il PAYE.",
+      "Apri la scheda di ciascuna persona per controllare competenze, trattenute e contributi a carico del datore di lavoro. Quando inserisci importi a mano, indica la fonte. Per utilizzare una voce ricorrente già configurata, scegli <strong>Aggiungi una voce ricorrente</strong>, seleziona la voce e inserisci il relativo importo.",
+      "Apri <strong>Che cosa è cambiato</strong> per confrontare il netto in busta con l’elaborazione precedente conclusa per lo stesso datore di lavoro e la stessa valuta. Apri <strong>Totali</strong> per i subtotali per reparto. La revisione comprende solo le persone e i totali a cui puoi accedere.",
+      "Segui la regola di approvazione dell’elaborazione. Concludi l’elaborazione per emettere le buste paga. Per correggere un’elaborazione conclusa, aprila e crea una rettifica per la differenza."
+    ],
+    "after": [
+      "Utilizza il tuo fornitore di servizi retributivi o la tua procedura di presentazione abituale per trasmettere le dichiarazioni."
+    ]
+  },
   "teamFinance": {
     "title": "Lavorare con le finanze del team",
     "text": [
       "Seleziona il tuo team e apri <strong>Finanze</strong> nella navigazione principale. Ogni team ha i propri registri. I tuoi permessi nel team determinano cosa puoi vedere e modificare.",
+      "Apri Accesso nelle impostazioni di Finanze. Un amministratore autorizzato del team può assegnare a un membro il ruolo di lettore del libro di cassa o di contabile.",
       "Apri i filtri accanto al titolo dell’elenco per cercare o restringere i risultati. Il numero sull’icona indica quanti filtri sono attivi.",
-      "La <strong>Demo con dati di esempio</strong> è un percorso guidato di 547 schermate con dati fittizi. Nel libro di cassa del team registri il denaro già movimentato. Anche una registrazione di trasferimento documenta solo il movimento nei tuoi registri.",
+      "Durante la configurazione, scegli <strong>Vedi un esempio</strong> per consultare dati fittizi. Nel libro di cassa del team registri il denaro già movimentato. Anche una registrazione di trasferimento documenta solo il movimento nei tuoi registri.",
       "Se un programma collegato chiede di modificare la titolarità dei libri in Xero, apri <strong>App</strong> › <strong>Xero</strong> › <strong>Panoramica</strong>. Seleziona la connessione del team e verifica l’organizzazione Xero, quindi conferma o rifiuta la richiesta. La finanza di Nessie funziona anche senza Xero."
     ],
     "items": [
+      "<financePayrollSetup>Configura datori di lavoro e reparti</financePayrollSetup>",
+      "<financePayroll>Elaborare le paghe</financePayroll>",
+      "<financePayrollTime>Registra ore e assenze</financePayrollTime>",
+      "<financePayrollImport>Importa personale o importi</financePayrollImport>",
+      "<financePayrollPayslips>Trova le tue buste paga</financePayrollPayslips>",
       "<financeClientBalance>Controlla il saldo di un cliente</financeClientBalance>",
       "<financeAccounts>Verifica conti e correggi i movimenti</financeAccounts>",
       "<financeCategories>Classificare le transazioni e assegnare tag</financeCategories>",
@@ -30,21 +75,23 @@
       "Apri un conto per verificarne i movimenti. Imposta <strong>Al</strong> per vedere il saldo alla data di registrazione indicata. Scegli <strong>Gestisci conto</strong> per rinominarlo, archiviarlo o riattivarlo. Termina le pianificazioni residue prima di archiviarlo. Il conto conserva la cronologia e il saldo.",
       "Dal conto o da <strong>Transazioni</strong>, apri il movimento da correggere. Rimuovi prima eventuali abbinamenti con l'estratto conto, controllando entrambi i conti in caso di trasferimento. Scegli <strong>Storna movimento</strong> o <strong>Storna trasferimento</strong> e inserisci data e motivo. Lo storno di un trasferimento compensa entrambe le registrazioni. Se il movimento deriva da un giustificativo, aprilo per correggerlo.",
       "Esamina le richieste dei programmi connessi in <strong>Approvazioni del libro cassa</strong>.",
-      "Per verificare un’operazione salvata, apri <strong>Finanze</strong> › <strong>Transazioni</strong> › <strong>Cerca un’operazione finanziaria</strong> e inserisci la chiave originale. Ti servono l’autorizzazione alla ricerca delle operazioni nel team selezionato e il permesso di consultare il record corrispondente."
+      "Per verificare un’operazione salvata, apri <strong>Finanze</strong> › <strong>Chiusura del mese</strong> › <strong>Cerca un’operazione finanziaria</strong> e inserisci la chiave originale. Ti servono l’autorizzazione alla ricerca delle operazioni nel team selezionato e il permesso di consultare il record corrispondente."
     ]
   },
   "financeCategories": {
     "title": "Classificare le transazioni e assegnare tag",
     "steps": [
-      "Apri <strong>Amministrazione › Finanze</strong> › <strong>Categorie e tag</strong> per aggiungere, rinominare, archiviare o ripristinare una categoria o un tag. Gli elementi archiviati restano nelle transazioni esistenti e non sono disponibili per nuove assegnazioni. Apri una categoria o un tag per visualizzare le transazioni corrispondenti.",
+      "Apri <strong>Amministrazione › Impostazioni finanziarie</strong> › <strong>Categorie e tag</strong> per aggiungere, rinominare, archiviare o ripristinare una categoria o un tag. Gli elementi archiviati restano nelle transazioni esistenti e non sono disponibili per nuove assegnazioni. Apri una categoria o un tag per visualizzare le transazioni corrispondenti.",
       "In <strong>Transazioni</strong>, apri una voce per assegnare categorie e tag. Per suddividerla tra più categorie, inserisci importi la cui somma corrisponda all’importo originale con segno, nella valuta della transazione. La voce conserva una cronologia di queste modifiche.",
-      "La cronologia di categorie e tag mostra l’ID utente di ogni nuova modifica."
+      "La cronologia indica chi ha modificato una categoria o un tag, se il nome è disponibile."
     ]
   },
   "financeReceipts": {
     "title": "Archivia e registra un giustificativo di spesa",
     "steps": [
-      "Apri <strong>Finanze</strong> › <strong>Ricevute</strong>. Se necessario aggiungi il fornitore, quindi scegli <strong>Aggiungi giustificativo</strong> e allega l'originale in PDF, JPEG o PNG, fino a 5 MiB. Inserisci importo e valuta indicati sul giustificativo. Puoi chiedere un suggerimento anche quando aggiungi la ricevuta.",
+      "Filtra le ricevute per stato. In Transazioni, applica un intervallo di date per aggiornare l’elenco.",
+      "In Finanze › Le mie buste paga e spese aggiungi una ricevuta, indica chi ha pagato e inviala alla contabilità. Qui puoi seguirne lo stato. In Ricevute da verificare il contabile può accettarla o restituirla indicando il motivo. Per scaricare una busta paga emessa, apri Buste paga e conferma la tua identità.",
+      "Apri <strong>Finanze</strong> › <strong>Ricevute</strong>. Se necessario aggiungi il fornitore, quindi scegli <strong>Aggiungi giustificativo</strong> e allega l'originale in XML, PDF, JPEG o PNG, fino a 10 MiB. Inserisci importo e valuta indicati sul giustificativo. Puoi chiedere un suggerimento anche quando aggiungi la ricevuta. Puoi anche fotografare la ricevuta con il telefono. Prima di salvarla, verifica nell’anteprima che la data e il totale siano leggibili. Scegli Leggi i dati della ricevuta per compilare esercente, data, valuta, totale e IVA indicata. Prima di salvare, verifica i valori e completa i dati mancanti.",
       "Apri il giustificativo salvato e scegli <strong>Registra spesa</strong>. Seleziona un conto attivo nella valuta del giustificativo e inserisci la data effettiva del pagamento. Puoi scaricare l'originale dal giustificativo.",
       "Per correggere un giustificativo già registrato, rimuovi prima dal relativo movimento eventuali abbinamenti con l'estratto conto. Apri il giustificativo, scegli <strong>Annulla ricevuta</strong> e indica motivo e data della correzione. L'originale e la correzione restano in <strong>Cronologia della ricevuta</strong>.",
       "Esamina le richieste dei programmi connessi in <strong>Approvazioni del libro cassa</strong>."
@@ -67,6 +114,7 @@
   "financeSupplierBills": {
     "title": "Monitorare le fatture dei fornitori e i pagamenti",
     "steps": [
+      "In Fornitori, apri Fatture per vedere le fatture da pagare in ordine di scadenza. Filtra per data di scadenza per vedere il totale dovuto per ogni valuta nel periodo. Seleziona una fattura per aprirne i dettagli.",
       "Usa un riferimento distinto per ogni fornitore con lo stesso nome.",
       "Apri <strong>Finanze</strong> › <strong>Fornitori</strong>, scegli il fornitore e usa <strong>Salva fattura</strong>. Inserisci i dati della fattura e salva. Per conservare l'originale insieme alla fattura, scegli un <strong>Giustificativo originale</strong> non registrato con lo stesso importo e la stessa valuta. Deve indicare lo stesso fornitore oppure avere il fornitore vuoto. Apri il giustificativo originale per scaricare il file originale.",
       "Apri la fattura salvata in <strong>Fatture fornitori</strong>. Per ridurre il saldo della fattura, scegli <strong>Registra una nota di credito del fornitore</strong> e inserisci un importo di credito fino all'importo ancora dovuto. Per il denaro già pagato, scegli <strong>Registra un pagamento già effettuato</strong> e seleziona un conto attivo nella valuta della fattura. Puoi registrare un pagamento parziale. Il salvataggio aggiunge un movimento di cassa in uscita.",
@@ -79,7 +127,7 @@
   "financeBank": {
     "title": "Riconcilia un estratto conto bancario",
     "steps": [
-      "In <strong>Amministrazione › Finanze › Collegamenti bancari</strong>, scegli Aggiungi il primo collegamento bancario. Cerca la banca in tutti i paesi supportati oppure scegli un paese per sfogliarne le banche. Seleziona la banca e autorizza l’accesso in sola lettura in finAPI. Al ritorno vedrai la banca e i suoi conti nella tabella.",
+      "In <strong>Amministrazione › Impostazioni finanziarie › Collegamenti bancari</strong>, scegli Aggiungi il primo collegamento bancario. Cerca la banca in tutti i paesi supportati oppure scegli un paese per sfogliarne le banche. Seleziona la banca e autorizza l’accesso in sola lettura in finAPI. Al ritorno vedrai la banca e i suoi conti nella tabella.",
       "Apri <strong>Finanze</strong> › <strong>Riconciliazione bancaria</strong> › <strong>Importa estratto conto</strong>. Scegli il conto, inserisci la data di chiusura dell'estratto e il saldo di chiusura della banca, quindi allega il file CSV originale in UTF-8. Puoi anche aprire il conto in <strong>Conti</strong> e scegliere <strong>Riconciliazione bancaria</strong>. Lo stesso conto resta selezionato durante l’importazione e quando torni indietro.",
       "Usa le colonne <code>reference,date,description,amount</code>, date nel formato <code>YYYY-MM-DD</code> e importi con punto decimale. Usa importi positivi per le entrate e negativi per le uscite.",
       "Per un periodo senza movimenti bancari, carica un CSV con le sole intestazioni indicate sopra. Inserisci una data di chiusura nel periodo aperto per la quale non hai ancora salvato un estratto conto per quel conto. Inserisci il saldo finale dell’estratto precedente o il saldo iniziale del conto se è il primo estratto. Seleziona <strong>Verifica importazione</strong>, poi <strong>Importa estratto conto</strong>.",
@@ -120,7 +168,8 @@
       "In <strong>Finanze</strong>, trova <strong>Saldi di cassa</strong> e scegli <strong>Report</strong>. Imposta <strong>Dal</strong> e <strong>Al</strong>, facoltativamente scegli una valuta di reporting e seleziona <strong>Applica periodo</strong>.",
       "Verifica i saldi dei conti fino alla data di fine, inclusi i conti archiviati. <strong>Flusso di cassa</strong> mostra incassi, pagamenti e movimento netto in ciascuna valuta originale. I trasferimenti compaiono nei movimenti di origine e restano esclusi dai totali del flusso di cassa. Le correzioni sono movimenti contabili datati e vengono conteggiate alla loro data.",
       "Scegli un totale per valuta per filtrare i <strong>Movimenti di origine</strong>, quindi apri un movimento per vederne i dettagli. I totali convertiti usano i tassi salvati per la data esatta del movimento e indicano quanti movimenti sono stati esclusi.",
-      "In <strong>Esportazione per la contabilità</strong>, scegli <strong>Salva copia fissa</strong>. Scarica il CSV o il JSON accanto al timestamp salvato. Per scaricare gli stessi dati in seguito, riapri lo stesso periodo e usa l'esportazione salvata. Si tratta di una copia fissa e comprende i movimenti di cassa del periodo selezionato."
+      "In <strong>Esportazione per la contabilità</strong>, scegli <strong>Salva copia fissa</strong>. Scarica il CSV o il JSON accanto al timestamp salvato. Per scaricare gli stessi dati in seguito, riapri lo stesso periodo e usa l'esportazione salvata. Si tratta di una copia fissa e comprende i movimenti di cassa del periodo selezionato.",
+      "<strong>Chiusura mensile</strong> → ZIP. Prima di condividerlo, verifica in manifest.json la versione del modello, gli originali inclusi e i documenti mancanti. Per includere una ricevuta di presentazione, caricala in un ticket del team e collegala dalla chiusura mensile."
     ],
     "after": [
       "L'esportazione include i dettagli degli estratti conto bancari che terminano nel periodo selezionato e i collegamenti ai relativi originali. Comprende i crediti e le fatture dei fornitori fino alla data di fine, quando disponibili. L'esportazione elenca le sezioni che non è stato possibile includere. Per scaricare un'esportazione salvata con i crediti è necessario avere accesso a tali registrazioni.",
@@ -136,7 +185,7 @@
   "financeReporting": {
     "title": "Impostare le preferenze dei report e i tassi di cambio",
     "steps": [
-      "In <strong>Amministrazione › Finanze</strong> › <strong>Report</strong>, imposta una valuta di reporting, il fuso orario e l'inizio dell'esercizio finanziario.",
+      "In <strong>Amministrazione › Impostazioni finanziarie</strong> › <strong>Report</strong>, imposta una valuta di reporting, il fuso orario e l'inizio dell'esercizio finanziario.",
       "Per salvare un tasso di cambio, scegli <strong>Aggiungi tasso di cambio</strong> in <strong>Report</strong>. Inserisci la valuta di origine e quella di destinazione, la data del tasso, il tasso e la fonte. Usa <strong>Correggi tasso</strong> per sostituire un valore salvato. Le versioni precedenti restano nella cronologia.",
       "Usa <strong>Mostra anteprima della conversione</strong> per verificare una coppia di valute, una data e un importo. Nessie converte solo quando un tasso salvato corrisponde a quella direzione e a quella data. L’importo e la valuta originali restano come registrati."
     ]
@@ -144,7 +193,7 @@
   "financeInvoices": {
     "title": "Prepara ed emetti una fattura o una nota di credito",
     "steps": [
-      "Configura <strong>Emittente e numerazione</strong> in <strong>Amministrazione › Finanze</strong>. Apri <strong>Bozze di fattura</strong>, scegli un cliente del team salvato a cui fatturare, compila il documento e salvalo. Per preparare una nota di credito, apri la fattura emessa e scegli <strong>Verifica la nota di credito</strong>.",
+      "Configura <strong>Emittente e numerazione</strong> in <strong>Amministrazione › Impostazioni finanziarie</strong>. Apri <strong>Fatture › Nuova fattura</strong>, scegli un cliente del team salvato a cui fatturare, compila il documento e salvalo. Per preparare una nota di credito, apri la fattura emessa e scegli <strong>Verifica la nota di credito</strong>.",
       "Apri la bozza salvata e scegli <strong>Verifica la fattura salvata</strong>. Controlla i dati e scegli <strong>Prepara documento numerato</strong>. Usa <strong>Apri preparazione numerata</strong> oppure trovala in <strong>Documenti preparati</strong>, quindi scegli <strong>Scarica PDF definitivo</strong>.",
       "Nella preparazione, scegli <strong>Collega prova originale</strong> e seleziona il JSON originale da un ticket del team che puoi leggere. Verifica che registri quando il destinatario ha ricevuto esattamente il PDF o ha potuto accedervi. Controlla i dati e scegli <strong>Registra questa prova</strong>.",
       "Per i documenti cechi che richiedono dichiarazioni, ogni persona responsabile può usare <strong>Scarica la mia dichiarazione</strong>, poi allegare il proprio JSON originale a un ticket del team e registrare la propria accettazione. Le due responsabilità sono distinte: una copre l'operazione, l'altra la registrazione contabile.",
@@ -410,7 +459,7 @@
   "financeGeneralLedger": {
     "title": "Libro mastro",
     "text": [
-      "Apri <strong>Amministrazione › Finanze › Configurazione della contabilità</strong> e scegli la valuta e la prima data contabile. Aggiungi qui i conti. In <strong>Finanza › Libro mastro</strong>, registra i saldi di apertura a quella data. Controlla i documenti e i tassi di cambio prima di contabilizzare. Dopo il controllo chiudi il periodo e registra eventuali storni in un periodo aperto.",
+      "Apri <strong>Amministrazione › Impostazioni finanziarie › Configurazione della contabilità</strong> e scegli la valuta e la prima data contabile. Aggiungi qui i conti. In <strong>Finanza › Libro mastro</strong>, registra i saldi di apertura a quella data. Controlla i documenti e i tassi di cambio prima di contabilizzare. Dopo il controllo chiudi il periodo e registra eventuali storni in un periodo aperto.",
       "Esamina le proposte dei programmi nel libro mastro. Controlla i documenti non contabilizzati prima della chiusura e registra le rettifiche successive in un periodo aperto."
     ]
   }

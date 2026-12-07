@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Assign payroll roles and approval departments",
+  "changes": [
+    "Platform administrators can assign payroll roles to team members and choose which departments each approver can review in Finance settings under Access."
+  ]
+}

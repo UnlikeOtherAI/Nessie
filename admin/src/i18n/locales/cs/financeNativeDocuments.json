@@ -5,7 +5,7 @@
     "title": "Faktura {{number}}",
     "gross": "Evidovaná hrubá částka",
     "balance": "Evidovaný zůstatek faktury",
-    "payments": "Přiřazené evidované příjmy",
+    "payments": "Přiřazené platby",
     "credits": "Přiřazené dobropisy",
     "due": "Zbývá uhradit",
     "balanceNote": "Tento zůstatek snižují pouze evidovaná nativní přiřazení. Nepřiřazený dobropis fakturu nehradí."
@@ -37,7 +37,7 @@
   },
   "states": {
     "pending": "Načítání evidovaných údajů…",
-    "denied": "Tyto údaje nemůžete číst. Požádejte o příslušný přístup k financím v tomto týmu.",
+    "denied": "Tyto údaje nemůžete číst. Požádejte o příslušný přístup k financím v tomto týmu. Požádejte správce týmu o pomoc v nastavení financí v části Přístup.",
     "notFound": "Tento záznam není ve vybraném týmu k danému historickému okamžiku dostupný.",
     "invalidRoute": "Odkaz na stránku nebo filtr již není platný. Začněte seznam od začátku.",
     "history": "Evidovanou historii se nepodařilo sladit. Zkuste to znovu nebo požádejte správce financí o kontrolu.",

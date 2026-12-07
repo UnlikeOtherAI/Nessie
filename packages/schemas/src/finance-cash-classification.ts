@@ -47,12 +47,12 @@ export const FinanceCashClassificationSnapshotSchema = z.object({
   tags: z.array(tagSnapshot).max(FINANCE_CASH_TAG_LIMIT),
 }).strict()
 const savedRevision = FinanceCashClassificationSnapshotSchema.extend({
-  revision, savedAt: z.string().datetime(), actorId: id.nullable().optional(),
+  revision, savedAt: z.string().datetime(), actorId: id.nullable().optional(), actorName: z.string().optional(),
 })
 export const FINANCE_CASH_CLASSIFICATION_HISTORY_SIZE = 10
 export const FinanceCashClassificationQuerySchema = z.object({
   before: z.string().regex(/^[1-9][0-9]{0,9}$/).transform(Number).pipe(revision).optional(),
-  attribution: z.literal('true').optional(),
+  attribution: z.enum(['true', 'names']).optional(),
 }).strict()
 export const FinanceCashClassificationParamsSchema = z.object({ id }).strict()
 export const FinanceCashClassificationSchema = z.object({

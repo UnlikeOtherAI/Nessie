@@ -1,13 +1,58 @@
 {
+  "financePayrollSetup": {
+    "title": "Tööandjate ja osakondade seadistamine",
+    "text": [
+      "Lisage jaotises <strong>Haldus › Finantsid › Tööandjad ja osakonnad</strong> tööandja. Valige riik enne juriidiliste andmete sisestamist. Määrake jaotises <strong>Palgaarvestus</strong> jõustumiskuupäev ja otsustage, kas kinnitama peab ka teine inimene. Lisage osakonnad ja nende kulukoodid.",
+      "Jaotises Haldus › Rahandus › Juurdepääs saab platvormi administraator määrata meeskonnaliikmele palgaarvestuse rolli. Valige kinnitajale konkreetsed osakonnad või kõik osakonnad. Rolli eemaldamiseks valige rollita jätmise valik ja salvestage muudatus."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Töötundide ja puudumiste märkimine",
+    "text": [
+      "Valige jaotises <strong>Finantsid › Palgaarvestus › Tööaeg ja puudumised</strong> palgaperiood ja töötaja. Sisestage iga päeva töötunnid või puudumine. Vaadake kanded üle ja kinnitage need enne palgaarvestust.",
+      "Enda töötundide sisestamiseks avage <strong>Finantsid › Minu palk ja kulud › Tööaeg ja puudumised</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Töötajate või palgasummade importimine",
+    "text": [
+      "Valige jaotises <strong>Palgaarvestuse töötajad</strong> käsk <strong>Impordi töötajad</strong>. Palgaarvestuse teenusepakkuja summade jaoks avage palgaarvestuse mustand ja valige <strong>Impordi summad</strong>. Sobitage veerud, kontrollige read ja kinnitage import."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Palgalehtede vaatamine",
+    "text": [
+      "Kinnitage oma isik jaotises <strong>Finantsid › Minu palk ja kulud › Palgalehed</strong>, et näha ja alla laadida väljastatud palgalehed."
+    ]
+  },
+  "financePayroll": {
+    "title": "Palgaarvestus",
+    "steps": [
+      "Avage rahanduse jaotises töötajate nimekiri. Lisage töötaja number ja lepingutingimused koos jõustumiskuupäevaga.",
+      "Valige palgaarvestuses <strong>Alusta palgaarvestust</strong> ja määrake tööandja. Vaadake soovitatud nädala- või kuupäevad üle ning kohandage vajaduse korral perioodi ja tegelikku <strong>Palgapäeva</strong>. Ühendkuningriigis kontrollige eraldi välja <strong>Ühendkuningriigi maksuarvestuse palgapäev</strong>, mida kasutatakse PAYE jaoks. Vajaduse korral muutke PAYE kuupäeva.",
+      "Avage iga töötaja andmed, et vaadata töötasu, kinnipidamisi ja tööandja makseid. Summade käsitsi sisestamisel märkige allikas. Seadistatud regulaarse palgakomponendi kasutamiseks valige <strong>Lisa regulaarne palgakomponent</strong>, valige sobiv komponent ja sisestage summa.",
+      "Avage <strong>Mis muutus</strong>, et võrrelda netopalka sama tööandja eelmise lõpetatud arvestusega samas vääringus. Osakondade vahesummad leiate jaotisest <strong>Summad</strong>. Kuvatakse ainult isikud ja summad, millele teil on ligipääs.",
+      "Järgige selle palgaarvestuse kinnitamise reeglit. Palgalehtede väljastamiseks lõpetage arvestus. Lõpetatud palgaarvestuse parandamiseks avage see ja koostage vahe kohta paranduskirje."
+    ],
+    "after": [
+      "Esitage deklaratsioonid oma tavapärase palgaarvestuse teenusepakkuja kaudu või harilikul viisil."
+    ]
+  },
   "teamFinance": {
     "title": "Meeskonna rahanduse haldamine",
     "text": [
       "Valige oma meeskond ja avage peamenüüs <strong>Rahandus</strong>. Igal meeskonnal on oma kirjed. Teie juurdepääs selles meeskonnas määrab, mida saate näha ja muuta.",
+      "Avage finantssätetes jaotis Juurdepääs. Volitatud tiimiadministraator saab anda liikmele kassaraamatu lugemisõiguse või raamatupidaja rolli.",
       "Otsimiseks või tulemuste piiramiseks avage loendi pealkirja kõrval filtrid. Ikoonil olev arv näitab aktiivsete filtrite arvu.",
-      "<strong>Demo näidiskirjetega</strong> on 547 ekraani pikkune tutvustus väljamõeldud andmetega. Meeskonna kassaraamatus kandke raha, mis on juba liikunud. Isegi ülekande kanne kajastab liikumist ainult teie raamatutes.",
+      "Seadistamise ajal valige <strong>Vaata näidet</strong>, et tutvuda näidisandmetega. Meeskonna kassaraamatus kandke raha, mis on juba liikunud. Isegi ülekande kanne kajastab liikumist ainult teie raamatutes.",
       "Kui ühendatud programm taotleb Xero raamatupidamise kuuluvuse muutmist, ava <strong>Rakendused</strong> › <strong>Xero</strong> › <strong>Ülevaade</strong>. Vali tiimi ühendus, kontrolli Xero organisatsiooni ning kinnita taotlus või lükka see tagasi. Nessie finantsid töötavad ka ilma Xerota."
     ],
     "items": [
+      "<financePayrollSetup>Tööandjate ja osakondade seadistamine</financePayrollSetup>",
+      "<financePayroll>Palgaarvestus</financePayroll>",
+      "<financePayrollTime>Töötundide ja puudumiste märkimine</financePayrollTime>",
+      "<financePayrollImport>Töötajate või palgasummade importimine</financePayrollImport>",
+      "<financePayrollPayslips>Palgalehtede vaatamine</financePayrollPayslips>",
       "<financeClientBalance>Kontrolli kliendi saldot</financeClientBalance>",
       "<financeAccounts>Kontode ülevaatamine ja tehingute parandamine</financeAccounts>",
       "<financeCategories>Tehingute kategoriseerimine ja märgendamine</financeCategories>",
@@ -30,21 +75,23 @@
       "Avage konto, et vaadata selle tehinguid. Määrake <strong>Kuni</strong>, et näha saldot selle kandekuupäeva seisuga. Konto nime muutmiseks, arhiveerimiseks või uuesti aktiveerimiseks valige <strong>Halda kontot</strong>. Enne arhiveerimist lõpetage selle alles jäänud ajastused. Konto säilitab oma ajaloo ja saldo.",
       "Kontolt või jaotisest <strong>Tehingud</strong> avage kanne, mida soovite parandada. Eemaldage esmalt kõik pangaväljavõtte seosed, kontrollides ülekande puhul mõlemat kontot. Valige <strong>Storneeri tehing</strong> või <strong>Storneeri ülekanne</strong> ning sisestage kuupäev ja põhjus. Ülekande storno kompenseerib mõlemad kanded. Kui tehing pärineb kviitungist, parandage see kviitungi avamisega.",
       "Vaata ühendatud programmide taotlused üle jaotises <strong>Kassaraamatu kinnitused</strong>.",
-      "Salvestatud toimingu kontrollimiseks ava <strong>Finantsid</strong> › <strong>Tehingud</strong> › <strong>Otsi finantstoimingut</strong> ja sisesta toimingu algne võti. Vajad valitud tiimi toimingute taastamise õigust ja seotud kirje vaatamise õigust."
+      "Salvestatud toimingu kontrollimiseks ava <strong>Finantsid</strong> › <strong>Kuu sulgemine</strong> › <strong>Otsi finantstoimingut</strong> ja sisesta toimingu algne võti. Vajad valitud tiimi toimingute taastamise õigust ja seotud kirje vaatamise õigust."
     ]
   },
   "financeCategories": {
     "title": "Tehingute kategoriseerimine ja märgendamine",
     "steps": [
-      "Ava <strong>Haldus › Rahandus</strong> › <strong>Kategooriad ja sildid</strong>, et lisada, nimetada ümber, arhiveerida või taastada kategooria või silt. Arhiveeritud üksused jäävad olemasolevatele tehingutele alles, kuid neid ei saa uute määramiste jaoks kasutada. Ava kategooria või silt, et näha sellega seotud tehinguid.",
+      "Ava <strong>Haldus › Rahanduse seaded</strong> › <strong>Kategooriad ja sildid</strong>, et lisada, nimetada ümber, arhiveerida või taastada kategooria või silt. Arhiveeritud üksused jäävad olemasolevatele tehingutele alles, kuid neid ei saa uute määramiste jaoks kasutada. Ava kategooria või silt, et näha sellega seotud tehinguid.",
       "Ava <strong>Tehingud</strong> ja ava kirje, et määrata kategooriad ja sildid. Kui soovid tehingut kategooriate vahel jaotada, sisesta summad, mille kokkuvõte on võrdne tehingu valuutas algse märgiga summaga. Kirje säilitab nende muudatuste ajaloo.",
-      "Kategooriate ja siltide ajalugu näitab iga uue muudatuse kasutaja ID-d."
+      "Ajalugu näitab, kes muutis kategooriat või silti, kui nimi on saadaval."
     ]
   },
   "financeReceipts": {
     "title": "Kulukviitungi lisamine ja kandmine",
     "steps": [
-      "Avage <strong>Rahandus</strong> › <strong>Kviitungid</strong>. Vajadusel lisage tarnija, seejärel valige <strong>Lisa kviitung</strong> ja lisage originaal PDF-, JPEG- või PNG-failina, kuni 5 MiB. Sisestage kviitungil näidatud summa ja valuuta. Soovitust saab küsida ka kviitungi lisamisel.",
+      "Filtreeri kviitungeid oleku järgi. Tehingute loendi värskendamiseks rakenda kuupäevavahemik.",
+      "Avage rahanduse jaotises oma palk ja kulud, lisage kviitung, märkige maksja ning saatke see raamatupidamisse. Siin näete kviitungi olekut. Raamatupidaja saab kontrollimist ootava kviitungi kinnitada või põhjendusega tagastada. Väljastatud palgalehe allalaadimiseks avage palgalehed ja kinnitage oma isik.",
+      "Avage <strong>Rahandus</strong> › <strong>Kviitungid</strong>. Vajadusel lisage tarnija, seejärel valige <strong>Lisa kviitung</strong> ja lisage originaal XML-, PDF-, JPEG- või PNG-failina, kuni 10 MiB. Sisestage kviitungil näidatud summa ja valuuta. Soovitust saab küsida ka kviitungi lisamisel. Kviitungist saab ka telefoniga pilti teha. Enne salvestamist kontrollige eelvaates, kas kuupäev ja kogusumma on loetavad. Laske lugeda kaupmehe nime, kuupäeva, valuutat, kogusummat ja märgitud käibemaksu. Kontrollige enne salvestamist andmeid ja sisestage puuduvad väärtused käsitsi.",
       "Avage salvestatud kviitung ja valige <strong>Kanna kulu</strong>. Valige kviitungi valuutas aktiivne konto ja sisestage tegelik makse kuupäev. Originaali saate kviitungilt alla laadida.",
       "Kantud kviitungi parandamiseks eemaldage esmalt selle tehingu pangaväljavõtte seos. Avage kviitung, valige <strong>Tühista kviitung</strong> ja märkige põhjus ning parandamise kuupäev. Algne kviitung ja parandus jäävad jaotisse <strong>Kviitungite ajalugu</strong>.",
       "Vaata ühendatud programmide taotlused üle jaotises <strong>Kassaraamatu kinnitused</strong>."
@@ -67,6 +114,7 @@
   "financeSupplierBills": {
     "title": "Jälgi tarnijaarveid ja makseid",
     "steps": [
+      "Avage tarnijate jaotises arved, et näha tasumata arveid maksetähtaja järjekorras. Tähtaja järgi filtreerides näete perioodi võlasummat igas valuutas eraldi. Üksikasjade avamiseks valige arve.",
       "Kasuta sama nimega tarnijate puhul erinevaid viiteid.",
       "Avage <strong>Rahandus</strong> › <strong>Tarnijad</strong>, valige tarnija ja kasutage nuppu <strong>Salvesta arve</strong>. Sisestage arve andmed ja salvestage. Et hoida algdokument arvega seotuna, valige kandmata <strong>Lähtekuitt</strong> sama summa ja valuutaga. Kuitt peab nimetama sama tarnija või tarnija väli peab olema tühi. Algdokumendi allalaadimiseks avage lähtekuitt.",
       "Avage salvestatud arve jaotises <strong>Tarnijaarved</strong>. Tasumata summa vähendamiseks valige <strong>Registreeri tarnijakrediit</strong> ja sisestage krediit kuni tasumata summani. Juba tehtud makse puhul valige <strong>Registreeri juba tehtud makse</strong> ja valige arve valuutas aktiivne konto. Võite registreerida ka osamakse. Salvestamisel lisatakse väljamineva raha kassakanne.",
@@ -79,7 +127,7 @@
   "financeBank": {
     "title": "Pangaväljavõtte võrdlemine",
     "steps": [
-      "Jaotises <strong>Haldus › Rahandus › Pangaühendused</strong> lisa esimene pangaühendus. Otsi panka kõigist toetatud riikidest või vali riik, et näha selle panku. Vali pank ja kinnita finAPI-s kirjutuskaitstud juurdepääs. Naastes näed tabelis panka ja selle kontosid.",
+      "Jaotises <strong>Haldus › Rahanduse seaded › Pangaühendused</strong> lisa esimene pangaühendus. Otsi panka kõigist toetatud riikidest või vali riik, et näha selle panku. Vali pank ja kinnita finAPI-s kirjutuskaitstud juurdepääs. Naastes näed tabelis panka ja selle kontosid.",
       "Avage <strong>Rahandus</strong> › <strong>Pangavõrdlus</strong> › <strong>Impordi väljavõte</strong>. Valige konto, sisestage väljavõtte lõppkuupäev ja panga lõppsaldo ning lisage originaal UTF-8 CSV-fail. Võid avada konto ka jaotises <strong>Kontod</strong> ning valida <strong>Pangavõrdlus</strong>. Sama konto jääb valituks nii importimisel kui ka tagasi liikudes.",
       "Kasutage veerge <code>reference,date,description,amount</code>, kuupäevi formaadis <code>YYYY-MM-DD</code> ning summasid kümnendpunktiga. Laekuva raha jaoks kasutage positiivseid summasid, väljamineva raha jaoks negatiivseid.",
       "Kui kontol perioodi jooksul liikumisi ei olnud, laadige üles CSV-fail, mis sisaldab ainult eespool nimetatud veerupäiseid. Sisestage avatud perioodi lõppkuupäev, mille kohta pole sellel kontol veel väljavõtet salvestatud. Sisestage eelmise väljavõtte lõppsaldo või esimese väljavõtte puhul konto algsaldo. Valige <strong>Vaata impordi üle</strong> ja seejärel <strong>Impordi väljavõte</strong>.",
@@ -120,7 +168,8 @@
       "Jaotises <strong>Rahandus</strong> leidke <strong>Kassasaldod</strong> ja valige <strong>Aruanded</strong>. Määrake <strong>Alates</strong> ja <strong>Kuni</strong>, valige soovi korral aruandlusvaluuta ja valige <strong>Rakenda periood</strong>.",
       "Kontrollige kontosaldosid kuni lõppkuupäevani, kaasa arvatud arhiveeritud kontod. <strong>Rahavoog</strong> näitab laekumisi, väljamakseid ja netoliikumist igas algses valuutas. Ülekanded kuvatakse allikakannetes ja jäävad rahavoo kogusummadest välja. Parandused arvestatakse parandamise kuupäeval.",
       "Valige valuutasumma, et filtreerida <strong>Allikakandeid</strong>, ja avage kanne, et näha selle üksikasju. Teisendatud summad kasutavad täpse kandekuupäeva salvestatud kursse ning näitavad, mitu kannet on välja jäetud.",
-      "Jaotises <strong>Raamatupidaja eksport</strong> valige <strong>Külmuta eksport</strong>. Laadige salvestatud ajatempli kõrvalt alla CSV või JSON. Sama andmestiku hilisemaks allalaadimiseks avage sama periood uuesti ja kasutage salvestatud külmutatud koopiat. Eksport hõlmab valitud perioodi kassakandeid."
+      "Jaotises <strong>Raamatupidaja eksport</strong> valige <strong>Külmuta eksport</strong>. Laadige salvestatud ajatempli kõrvalt alla CSV või JSON. Sama andmestiku hilisemaks allalaadimiseks avage sama periood uuesti ja kasutage salvestatud külmutatud koopiat. Eksport hõlmab valitud perioodi kassakandeid.",
+      "<strong>Kuu lõpp</strong> → ZIP. Enne jagamist kontrollige failist manifest.json mudeli versiooni, lisatud originaale ja puuduvaid tõendeid. Esitamiskinnituse lisamiseks laadige see meeskonna ülesandesse ja siduge see kuu lõpetamise lehel."
     ],
     "after": [
       "Eksport sisaldab valitud perioodi lõppevate pangaväljavõtete andmeid ja linke nende originaalidele. Kui andmed on saadaval, sisaldab eksport nõudeid ja tarnijate arveid kuni lõppkuupäevani. Eksport loetleb kõik jaotised, mida ei õnnestunud lisada. Salvestatud ekspordi allalaadimiseks, mis sisaldab nõudeid, peate omama juurdepääsu nendele kirjetele.",
@@ -136,7 +185,7 @@
   "financeReporting": {
     "title": "Määrake aruandluse eelistused ja vahetuskursid",
     "steps": [
-      "Avage <strong>Haldus › Rahandus</strong> › <strong>Aruandlus</strong> ja määrake aruandlusvaluuta, ajavöönd ning majandusaasta algus.",
+      "Avage <strong>Haldus › Rahanduse seaded</strong> › <strong>Aruandlus</strong> ja määrake aruandlusvaluuta, ajavöönd ning majandusaasta algus.",
       "Vahetuskursi salvestamiseks vali jaotises <strong>Aruandlus</strong> <strong>Lisa vahetuskurss</strong>. Sisesta lähte- ja sihtvaluuta, kursi kuupäev, kurss ja allikas. Salvestatud väärtuse asendamiseks kasuta nuppu <strong>Paranda kurssi</strong>. Varasemad versioonid jäävad ajalukku.",
       "Valuutapaari, kuupäeva ja summa kontrollimiseks kasuta nuppu <strong>Eelvaata teisendust</strong>. Nessie teisendab ainult siis, kui salvestatud kurss vastab sellele suunale ja kuupäevale. Algne summa ja valuuta jäävad salvestatud kujul alles."
     ]
@@ -144,7 +193,7 @@
   "financeInvoices": {
     "title": "Arve või kreeditarve koostamine ja väljastamine",
     "steps": [
-      "Seadistage <strong>Väljastaja ja numbrid</strong> jaotises <strong>Haldus › Rahandus</strong>. Avage <strong>Arvete mustandid</strong>, valige arveldatav salvestatud meeskonnaklient, täitke dokument ja salvestage see. Kreeditarve koostamiseks avage väljastatud arve ja valige <strong>Vaata kreeditarve üle</strong>.",
+      "Seadistage <strong>Väljastaja ja numbrid</strong> jaotises <strong>Haldus › Rahanduse seaded</strong>. Avage <strong>Arved › Uus arve</strong>, valige arveldatav salvestatud meeskonnaklient, täitke dokument ja salvestage see. Kreeditarve koostamiseks avage väljastatud arve ja valige <strong>Vaata kreeditarve üle</strong>.",
       "Avage salvestatud mustand ja valige <strong>Vaata salvestatud arve üle</strong>. Kontrollige andmeid ja valige <strong>Koosta nummerdatud dokument</strong>. Kasutage nuppu <strong>Ava nummerdatud koostamine</strong> või leidke see jaotisest <strong>Koostatud dokumendid</strong> ning valige <strong>Laadi alla fikseeritud PDF</strong>.",
       "Koostamisel valige <strong>Seosta originaaltõend</strong> ja valige originaal-JSON meeskonna tiketilt, mida saate lugeda. Kontrollige, et see salvestab, millal saaja sai täpse PDF-i kätte või sai sellele juurdepääsu. Vaadake andmed üle ja valige <strong>Salvesta see tõend</strong>.",
       "Tšehhi dokumentide puhul, mis nõuavad deklaratsioone, saab iga vastutav isik kasutada nuppu <strong>Laadi alla minu deklaratsioon</strong>, seejärel lisada oma originaal-JSON meeskonna tiketile ja salvestada oma kinnituse. Need kaks rolli hõlmavad eraldi vastutust nii tehingu kui ka raamatupidamiskande eest.",
@@ -410,7 +459,7 @@
   "financeGeneralLedger": {
     "title": "Pearaamat",
     "text": [
-      "Ava <strong>Haldus › Rahandus › Pearaamatu seadistus</strong> ning vali valuuta ja alguskuupäev. Lisa kontod siin. Kirjenda avasaldod selle kuupäevaga vaates <strong>Finance › General ledger</strong>. Vaata salvestatud kanded ja vahetuskursid enne kirjendamist üle, vajadusel tühista kanne vastukandega ja sulge kontrollitud periood.",
+      "Ava <strong>Haldus › Rahanduse seaded › Pearaamatu seadistus</strong> ning vali valuuta ja alguskuupäev. Lisa kontod siin. Kirjenda avasaldod selle kuupäevaga vaates <strong>Finance › General ledger</strong>. Vaata salvestatud kanded ja vahetuskursid enne kirjendamist üle, vajadusel tühista kanne vastukandega ja sulge kontrollitud periood.",
       "Vaata programmide ettepanekud üle pearaamatus. Kontrolli enne sulgemist kirjendamata dokumente ja kirjenda hilisemad parandused avatud perioodil."
     ]
   }

@@ -7,17 +7,17 @@
   "issuer": "Vystavovatel a číslování",
   "invoices": "Faktury",
   "credits": "Opravné doklady",
-  "settlements": "Evidované příjmy a vratky",
+  "settlements": "Přijaté platby",
   "retry": "Zkusit znovu",
   "more": "Další finanční evidence",
   "drafts": "Koncepty faktur",
   "clients": "Vybrat klienta",
-  "demo": "Ukázka s příklady záznamů",
+  "demo": "Prohlížíte si ukázkové záznamy s fiktivními údaji.",
   "allFinance": "Zobrazit veškerou finanční evidenci",
   "state": {
     "loading": "Načítání vlastní finanční evidence…",
     "noLedger": "Před vystavením první faktury týmu nastavte vystavovatele a číslování.",
-    "denied": "S aktuálními oprávněními nemáte k této finanční evidenci přístup.",
+    "denied": "S aktuálními oprávněními nemáte k této finanční evidenci přístup. Požádejte správce týmu o pomoc v nastavení financí v části Přístup.",
     "unavailable": "Finanční evidenci se nepodařilo načíst. Zkuste to znovu.",
     "tooMany": "Výběr obsahuje více než 1 000 faktur. Vyberte klienta nebo otevřete seznam faktur. Dílčí součet se nezobrazuje.",
     "invalid": "Odkaz na finance nebo jeho přesný filtr klienta není platný. Otevřete Finance a vyberte záznam znovu."
@@ -43,5 +43,32 @@
   "bucket": "{{start}} až {{end}}",
   "scheduleEmpty": "V tomto evidovaném výběru nejsou splatné žádné smluvní částky.",
   "scheduleUnavailable": "Přehled smluvních splatností není dostupný. Chybějící podklady se nepovažují za nulové.",
-  "returnToFinance": "Zpět k financím týmu"
+  "returnToFinance": "Zpět do financí týmu",
+  "myDesk": "Moje výplata a výdaje",
+  "suppliersAndBills": "Dodavatelé a přijaté faktury",
+  "settingsDoor": "Nastavit v části Správa › Nastavení financí",
+  "groups": {
+    "cash": "Příjmy a výdaje",
+    "sales": "Prodej",
+    "people": "Lidé a mzdy",
+    "books": "Účetnictví"
+  },
+  "stages": {
+    "issued": "Všechny vystavené",
+    "drafts": "Koncepty",
+    "prepared": "Připravené k vystavení"
+  },
+  "setup": {
+    "account": "Přidejte účet, ze kterého platíte",
+    "expense": "Zaevidujte první účtenku nebo importujte bankovní výpis",
+    "invoice": "Až budete chtít fakturovat klientovi, nastavte fakturaci"
+  },
+  "example": "Zobrazit příklad",
+  "ownOnly": "Můžete odevzdávat účtenky a zobrazit si svou výplatu. O přístupu k účetnictví rozhoduje váš tým.",
+  "pilot": "Finance zatím zkouší několik týmů. K účetnictví svého týmu zatím nemáte přístup.",
+  "toDo": "K vyřízení",
+  "awaitingEntry": "Účtenky k zaúčtování ({{count}})",
+  "unmatchedLines": "Nespárované položky výpisu ({{count}})",
+  "cashClear": "Účtenky a položky výpisů jsou vyřízené.",
+  "pageMissing": "Tato stránka financí neexistuje."
 }

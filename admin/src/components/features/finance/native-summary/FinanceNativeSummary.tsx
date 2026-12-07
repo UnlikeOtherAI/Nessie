@@ -9,8 +9,12 @@ import { Icon } from '../../../primitives/icons'
 import { FinanceNativeSummaryView } from './FinanceNativeSummaryView'
 import { useFinanceNativeIntegration } from './integration'
 
+import { FinanceAccessDoorway } from '../FinanceTeamAccess'
+
 /** Same selected-team view at Finance home and an explicit client reference in Clients. */
-export const FinanceNativeSummary = ({ reference }: { reference?: FinanceClientRef }) => {
+export const FinanceNativeSummary = ({ reference, showDestinations = true }: {
+  reference?: FinanceClientRef; showDestinations?: boolean
+}) => {
   const { t } = useTranslation('financeNativeSummary')
   const context = useFinanceNativeHomeContext()
   const ports = useFinanceNativeIntegration()
@@ -28,12 +32,13 @@ export const FinanceNativeSummary = ({ reference }: { reference?: FinanceClientR
   ] : []
   return <section className="grid min-w-0 gap-4 [overflow-wrap:anywhere]" data-finance-native-summary data-nessie-private>
     <p>{t(reference ? 'clientFilter' : 'teamFilter')}</p>
-    {destinations.length ? <RowList label={t('records')}>
+    {showDestinations && destinations.length ? <RowList label={t('records')}>
       {destinations.map(destination => <Row key={destination} wrapTitle title={t(destination)}
         onClick={() => { if (context.canUse()) void open(financeNativePath(destination, reference)) }} trailing={<Icon name="chevronRight" size="sm" />} />)}
     </RowList> : null}
     {state ? <div className="grid justify-items-start gap-3">
       <p role="status">{t('state.' + state)}</p>
+      {state === 'denied' && <FinanceAccessDoorway />}
       {context.isError || query.isError ? <button type="button"
         className="admin-button admin-button-secondary admin-button-wrap min-h-11"
         onClick={() => { context.refetch(); query.refetch() }}>{t('retry')}</button> : null}

@@ -119,3 +119,9 @@ export const prepareImageUpload = async (
     return { body: Readable.from(original), width: null, height: null }
   }
 }
+
+/** Decode bounded receipt pixels before private OCR or vision egress. Malformed photos never pass through. */
+export const renderReceiptScanJpeg = (bytes: Buffer): Promise<Buffer> =>
+  sharp(bytes, { limitInputPixels: 25_000_000 }).rotate()
+    .resize({ width: 3072, height: 3072, fit: 'inside', withoutEnlargement: true })
+    .flatten({ background: 'white' }).jpeg({ quality: 90 }).toBuffer()

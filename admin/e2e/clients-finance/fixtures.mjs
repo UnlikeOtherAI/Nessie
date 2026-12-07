@@ -10,7 +10,6 @@ const failure = (route, state) => route.fulfill({ status: state === 'not_found' 
 export const createClientsFinanceFixture = () => {
   const base = createWatchFixture()
   const calls = []
-  let pilot = true
   let failureState = null
   let capabilitiesState = null
   const roleFailures = new Map()
@@ -33,7 +32,7 @@ export const createClientsFinanceFixture = () => {
   const token = () => 'fixture.' + Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600 }))
     .toString('base64url') + '.fixture'
   const applyViewer = me => {
-    me.user.superAdmin = pilot
+    me.user.superAdmin = false
     me.user.roleIds = [role]
     me.user.preferences = { ...me.user.preferences, language: locale }
     if (changedTeam) me.context.teamId = base.ids.otherTeam
@@ -65,7 +64,7 @@ export const createClientsFinanceFixture = () => {
     setPaging: value => { paged = value },
     setRoleFailure: (role, state) => { if (state) roleFailures.set(role, state); else roleFailures.delete(role) },
     expireNextCursor: () => { invalidCursor = true },
-    setEmpty: value => { empty = value }, setLong: value => { long = value }, setPilot: value => { pilot = value },
+    setEmpty: value => { empty = value }, setLong: value => { long = value },
     setBusinessName: value => {
       businessName = value; base.records.businesses.displayName = value; base.records.businesses.values.name = value
     },
@@ -89,9 +88,12 @@ export const createClientsFinanceFixture = () => {
         return json(route, { token: token(), me: currentMe })
       }
       calls.push({ pathname, query: Object.fromEntries(url.searchParams), method: request.method() })
-      if (request.method() === 'GET' && (pathname === '/api/finance/cash' || pathname === '/api/finance/cash/reports/overview'))
+      if (pathname === '/api/finance/drafts' && request.method() === 'GET')
+        return json(route, { drafts: [], nextAfterId: null, coverage: 'exhausted', financialMeaning: 'draft_intent_only' })
+      if (request.method() === 'GET' && ['/api/finance/cash', '/api/finance/cash/reports/overview',
+        '/api/finance/general-ledger', '/api/finance/payroll/access'].includes(pathname))
         return route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({
-          error: { code: 'FINANCE_CASH_DENIED', message: 'Cash access is disabled for this fixture' },
+          error: { code: 'FINANCE_CASH_DENIED', message: 'This resource is outside the fixture grants' },
         }) })
       if (pathname === '/api/finance/native/context' && request.method() === 'GET')
         return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({

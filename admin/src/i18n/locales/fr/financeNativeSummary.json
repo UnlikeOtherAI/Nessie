@@ -7,17 +7,17 @@
   "issuer": "Émetteur et numérotation",
   "invoices": "Factures",
   "credits": "Avoirs",
-  "settlements": "Encaissements et remboursements enregistrés",
+  "settlements": "Paiements reçus",
   "retry": "Réessayer",
   "more": "Autres rubriques financières",
   "drafts": "Brouillons de factures",
   "clients": "Choisir un client",
-  "demo": "Démo avec des exemples",
+  "demo": "Ces exemples contiennent des données fictives.",
   "allFinance": "Voir tous les documents financiers",
   "state": {
     "loading": "Lecture des documents financiers internes…",
     "noLedger": "Configurez l’émetteur et la numérotation pour émettre la première facture de cette équipe.",
-    "denied": "Vos droits actuels ne permettent pas d’accéder à ces documents financiers.",
+    "denied": "Vos droits actuels ne permettent pas d’accéder à ces documents financiers. Renseignez-vous auprès d’un administrateur de l’équipe sur la rubrique Accès des paramètres financiers.",
     "unavailable": "Les documents financiers n’ont pas pu être lus. Réessayez.",
     "tooMany": "Cette sélection dépasse 1 000 factures. Choisissez un client ou ouvrez la liste des factures. Aucun total partiel n’est affiché.",
     "invalid": "Ce lien financier ou son filtre client exact est invalide. Ouvrez Finances et sélectionnez à nouveau le document."
@@ -43,5 +43,32 @@
   "bucket": "Du {{start}} au {{end}}",
   "scheduleEmpty": "Aucun montant contractuel n’est dû dans cette sélection enregistrée.",
   "scheduleUnavailable": "L’échéancier contractuel est indisponible. Les éléments manquants ne sont pas assimilés à zéro.",
-  "returnToFinance": "Revenir aux finances de l’équipe"
+  "returnToFinance": "Revenir aux finances de votre équipe",
+  "myDesk": "Ma paie et mes frais",
+  "suppliersAndBills": "Fournisseurs et factures",
+  "settingsDoor": "Configurer dans Admin › Paramètres financiers",
+  "groups": {
+    "cash": "Recettes et dépenses",
+    "sales": "Ventes",
+    "people": "Personnel et paie",
+    "books": "Comptabilité"
+  },
+  "stages": {
+    "issued": "Toutes les factures émises",
+    "drafts": "Brouillons",
+    "prepared": "Prêtes à émettre"
+  },
+  "setup": {
+    "account": "Ajoutez le compte utilisé pour vos paiements",
+    "expense": "Enregistrez votre premier justificatif ou importez un relevé bancaire",
+    "invoice": "Configurez la facturation lorsque vous souhaitez facturer un client"
+  },
+  "example": "Voir un exemple",
+  "ownOnly": "Vous pouvez remettre vos justificatifs et consulter votre paie. Votre équipe décide qui peut tenir ses comptes.",
+  "pilot": "Quelques équipes testent actuellement les fonctions financières. Vous n’avez pas encore accès aux comptes de votre équipe.",
+  "toDo": "À traiter",
+  "awaitingEntry": "Justificatifs en attente de saisie ({{count}})",
+  "unmatchedLines": "Lignes de relevé non rapprochées ({{count}})",
+  "cashClear": "Vos justificatifs et vos lignes de relevé sont à jour.",
+  "pageMissing": "Cette page des finances n’existe pas."
 }

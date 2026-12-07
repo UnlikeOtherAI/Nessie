@@ -1,7 +1,20 @@
 # Live expense receipts
 
-Open **Finance → Receipts** for the selected team. **Add receipt** accepts a PDF,
-JPEG or PNG and requires the amount shown on the receipt. Open the saved row and
+Open **Finance → Receipts** for the selected team. **Add receipt** accepts XML, PDF,
+JPEG or PNG up to 10 MiB and requires the amount shown on the receipt. On a
+touch device, **Take a receipt photo** requests the rear camera through the
+system file picker. Camera availability depends on the device and browser.
+Check the photo preview or choose another original before submitting. Enter the facts and choose a category manually for XML invoices. Nessie retains the original XML bytes for the monthly accountant package.
+
+**Read receipt details** sends the source to the team's configured reader only
+when requested. The form fills the printed merchant, date, currency, total and
+VAT when legible. The merchant also supplies an editable description. People
+review the fields and press **Add receipt** to save. An unreadable original, a
+missing model or a declined OCR charge leaves manual entry available. Switching
+originals discards suggested values and keeps fields the person edited. The
+read endpoint stores no receipt. The saved original still uses FileService's
+image metadata policy. A source larger than 10 MiB must be retaken at lower
+resolution or supplied as a smaller file. Open the saved row and
 select the original to preview or download it. **Record expense** uses the saved
 amount and currency, and asks for the account and date the payment occurred.
 Open the expense in Transactions from the receipt, or open the receipt from its
@@ -125,7 +138,7 @@ receipt, which the person sees as one of the states above.
 
 ## Focused checks
 
-The receipt detail route accepts `X-Nessie-Finance-Receipt-Detail: 2` for the
+Version 3 of the receipt detail route adds printed merchant and VAT to the receipt and its edit history. Version 2 omits those fields. The route accepts `X-Nessie-Finance-Receipt-Detail: 2` for the
 original's media type, tax-inclusive lines and their history. Without the header,
 the response uses the original strict contract. If the current lines or
 requested history include a tax-inclusive price, the original contract returns
@@ -176,3 +189,18 @@ had no signed Ledger OCR grant. A separate protocol test used a synthetic
 signer to check private OCR input, text-only classification and HTTP 402
 credit refusal. It exercised the transport contract with a stub response.
 Dictator's browser was unavailable for this walkthrough.
+
+### Receipts handed in by employees
+
+A member opens Finance → My pay and expenses → Add receipt. The signed UOA subject and selected
+team own the submission. A bookkeeper opens Finance → Receipts → Receipts to check. Returning a
+receipt requires a reason. The employee can amend and resend a returned receipt with its original.
+Accepting creates one unposted cash receipt and its recovery record under the cash book lock. It
+references the same FileService attachment and stored digest. Posting or reimbursing an expense is a
+separate decision. Employee endpoints accept neither a subject nor a team selector.
+
+Issued payslips appear on the same page when the payroll service finds a finalized entry linked
+to the signed subject. Only availability is returned before confirmation. The UOA action digest
+binds the payslip purpose, session, person, organization, team and identity generation. The API
+checks the five-minute confirmation and current membership before sending a payslip, and records
+the download in the audit log. Names, pay numbers and document addresses confer no authority.

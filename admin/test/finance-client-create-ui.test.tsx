@@ -106,14 +106,14 @@ test('mismatched principal, binding, object and schema observations never admit 
   } finally { await ui.close() }
 })
 
-test('old callbacks and held success retire after role, source and pilot changes', async () => {
+test('old callbacks and held success retire after role, source and team changes', async () => {
   const ui = await mount()
   try {
     await ui.render(); await ui.waitFor(() => ui.current.canCreate())
     const old = ui.current.canCreate
     await ui.render(ui.source, 'person'); assert.equal(old(), false); assert.equal(ui.current.canCreate(), false)
     ui.hold(); await ui.render(); await ui.waitFor(() => ui.calls.length > 1)
-    await ui.render(null, 'business', { ...ui.me, user: { ...ui.me.user, superAdmin: false } })
+    await ui.render(null, 'business', { ...ui.me, context: { ...ui.me.context, teamId: null } })
     ui.release(); await ui.flush(); assert.equal(ui.current.canCreate(), false)
   } finally { await ui.close() }
 })

@@ -111,7 +111,7 @@
   "noPrefix": "Bez předpony",
   "createSeries": "Vytvořit číselnou řadu",
   "seriesHint": "Vyberte fakturu nebo opravný doklad, předponu ze znaků A–Z, 0–9, / či - a první kladné celé číslo. Čísla se nikdy nepoužívají znovu.",
-  "seriesDenied": "Vytvoření řady vyžaduje aktuální oprávnění ke správě vystavovatele.",
+  "seriesDenied": "Vytvoření řady vyžaduje aktuální oprávnění ke správě vystavovatele. Požádejte správce týmu o pomoc v nastavení financí v části Přístup.",
   "configureFirst": "Nejprve uložte údaje vystavovatele.",
   "loading": "Načítání údajů vystavovatele…",
   "unavailable": "Údaje vystavovatele nejsou dostupné. Zkuste je načíst znovu.",
@@ -121,7 +121,7 @@
   "retryStorage": "Znovu uložit na tomto zařízení",
   "pendingHint": "Původní požadavek je uchován. Před dalším požadavkem ověřte jeho výsledek nebo zopakujte tentýž požadavek.",
   "viewOnly": "Tyto údaje můžete číst. Úpravy vyžadují samostatné oprávnění.",
-  "readDenied": "Nemáte aktuální přístup ke čtení údajů vystavovatele. Uchované požadavky zůstávají na tomto zařízení.",
+  "readDenied": "Nemáte aktuální přístup ke čtení údajů vystavovatele. Uchované požadavky zůstávají na tomto zařízení. Požádejte správce týmu o pomoc v nastavení financí v části Přístup.",
   "changedTitle": "Zkontrolujte aktuální údaje",
   "changedHint": "Vaše změny zůstaly zachovány. Před dalším uložením je porovnejte s aktuálními údaji.",
   "reviewLatest": "Zkontrolovat mé změny v aktuální verzi",
@@ -148,7 +148,7 @@
     "collision": "Odkaz požadavku patří jinému obsahu. Původní požadavek je uchován; neopakujte jej pod novým odkazem.",
     "storage": "Na tomto zařízení se nepodařilo požadavek bezpečně uchovat. Před odesláním zopakujte místní uložení.",
     "unavailable": "Výsledek se nepodařilo potvrdit. Původní požadavek i pozdější úpravy zůstaly zachovány.",
-    "denied": "Aktuální oprávnění tuto akci nepovoluje. Původní požadavek zůstává uchován pro obnovení výsledku.",
+    "denied": "Aktuální oprávnění tuto akci nepovoluje. Původní požadavek zůstává uchován pro obnovení výsledku. Požádejte správce týmu o pomoc v nastavení financí v části Přístup.",
     "invalid": "Zkontrolujte označená pole. Chybějící skutečnosti lze ponechat nevyplněné.",
     "review": "Před uložením porovnejte zachované změny s aktuální verzí."
   }

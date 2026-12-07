@@ -1,13 +1,58 @@
 {
+  "financePayrollSetup": {
+    "title": "Arbeitgeber und Abteilungen",
+    "text": [
+      "Öffnen Sie unter Verwaltung › Finanzen die <strong>Arbeitgeber und Abteilungen</strong>. Wählen Sie das Land, geben Sie die Firmendaten und den Zahltag ein und fügen Sie Abteilungen mit Kostenstellen hinzu. Unter <strong>Lohnabrechnung</strong> legen Sie fest, ab wann Änderungen gelten und ob eine zweite Person zustimmen muss. Jeder Abrechnungslauf behält seine Freigaberegel.",
+      "Unter Admin › Finanzen › Zugriff kann ein Plattformadministrator einem Teammitglied eine Rolle für die Lohnabrechnung zuweisen. Wählen Sie für die Freigabe einzelne oder alle Abteilungen aus. Um die Zuweisung zu entfernen, wählen Sie keine Rolle und speichern Sie."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Arbeitszeit und Abwesenheiten erfassen",
+    "text": [
+      "Wählen Sie unter <strong>Finanzen › Lohnabrechnung › Arbeitszeit und Abwesenheiten</strong> einen Abrechnungszeitraum und eine Person aus. Erfassen Sie deren Stunden oder Urlaub für jeden einzelnen Tag. Prüfen Sie die Einträge und geben Sie sie frei, bevor Sie sie in der Lohnabrechnung verwenden.",
+      "Öffnen Sie <strong>Finanzen › Mein Gehalt und meine Auslagen › Arbeitszeit und Abwesenheiten</strong>, um Ihre eigenen Stunden zu erfassen."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Beschäftigte oder Beträge importieren",
+    "text": [
+      "Wählen Sie unter <strong>Beschäftigte</strong> die Option <strong>Beschäftigte importieren</strong>. Für Beträge von Ihrem Lohnabrechnungsdienstleister öffnen Sie einen Abrechnungslauf im Entwurf und wählen <strong>Beträge importieren</strong>. Ordnen Sie die Spalten zu, prüfen Sie die Zeilen und führen Sie den Import aus."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Ihre Gehaltsabrechnungen finden",
+    "text": [
+      "Bestätigen Sie unter <strong>Finanzen › Mein Gehalt und meine Auslagen › Gehaltsabrechnungen</strong> Ihre Identität, um Ihre ausgestellten Gehaltsabrechnungen anzuzeigen und herunterzuladen."
+    ]
+  },
+  "financePayroll": {
+    "title": "Löhne abrechnen",
+    "steps": [
+      "Öffnen Sie in Finanzen die Beschäftigten. Erfassen Sie die Personalnummer und die Vertragsbedingungen mit Gültigkeitsdatum.",
+      "Wählen Sie in der Lohnabrechnung <strong>Abrechnungslauf starten</strong> und geben Sie den Arbeitgeber an. Prüfen Sie die vorgeschlagenen wöchentlichen oder monatlichen Termine und passen Sie bei Bedarf den Zeitraum sowie den tatsächlichen <strong>Zahltag</strong> an. Für die britische Lohnabrechnung überprüfen Sie den separaten <strong>Zahltag für die britische Lohnsteuer</strong>, der für PAYE verwendet wird. Ändern Sie das PAYE-Datum bei Bedarf.",
+      "Öffnen Sie den Eintrag der jeweiligen Person, um Bezüge, Abzüge und Arbeitgeberbeiträge zu prüfen. Geben Sie bei manueller Eingabe die Quelle an. Um einen konfigurierten regulären Lohnbestandteil zu verwenden, wählen Sie <strong>Regulären Lohnbestandteil hinzufügen</strong>, wählen Sie den Bestandteil aus und geben Sie dessen Betrag ein.",
+      "Öffnen Sie <strong>Änderungen</strong>, um den Auszahlungsbetrag mit dem vorherigen abgeschlossenen Lauf für denselben Arbeitgeber und dieselbe Währung zu vergleichen. Öffnen Sie <strong>Summen</strong>, um Zwischensummen nach Abteilung anzuzeigen. Die Prüfung umfasst nur die Personen und Summen, auf die Sie zugreifen können.",
+      "Befolgen Sie die Freigaberegel des Abrechnungslaufs. Schließen Sie den Lauf ab, um die Gehaltsabrechnungen auszustellen. Um einen abgeschlossenen Lauf zu korrigieren, öffnen Sie ihn und erstellen eine Korrektur für die Differenz."
+    ],
+    "after": [
+      "Verwenden Sie Ihren üblichen Lohnabrechnungsdienstleister oder Ihr Meldeverfahren, um Meldungen einzureichen."
+    ]
+  },
   "teamFinance": {
     "title": "Mit den Finanzen des Teams arbeiten",
     "text": [
       "Wählen Sie Ihr Team und öffnen Sie in der Hauptnavigation <strong>Finanzen</strong>. Jedes Team hat eigene Datensätze. Ihre Zugriffsrechte in diesem Team bestimmen, was Sie sehen und ändern können.",
+      "Öffnen Sie in den Finanzeinstellungen den Bereich Zugriff. Ein berechtigter Teamadministrator kann einem Mitglied Lesezugriff oder die Buchhaltungsrolle für das Kassenbuch geben.",
       "Öffnen Sie die Filter neben dem Listentitel, um zu suchen oder die Ergebnisse einzugrenzen. Die Zahl am Symbol zeigt die Anzahl der aktiven Filter.",
-      "Die <strong>Demo mit Beispieldaten</strong> ist ein Rundgang mit 547 Bildschirmen und fiktiven Daten. Im Kassenbuch des Teams erfassen Sie Geldbewegungen, die bereits stattgefunden haben. Auch eine Umbuchung erfasst in Ihren Büchern lediglich die Bewegung.",
+      "Wählen Sie bei der Einrichtung <strong>Beispiel ansehen</strong>, um Beispieldaten anzusehen. Im Kassenbuch des Teams erfassen Sie Geldbewegungen, die bereits stattgefunden haben. Auch eine Umbuchung erfasst in Ihren Büchern lediglich die Bewegung.",
       "Wenn ein verbundenes Programm eine Änderung der Buchführungsverantwortung in Xero anfragt, öffnen Sie <strong>Apps</strong> › <strong>Xero</strong> › <strong>Übersicht</strong>. Wählen Sie die Teamverbindung und prüfen Sie die Xero-Organisation. Bestätigen Sie die Anfrage oder lehnen Sie sie ab. Nessie Finanzen funktioniert auch ohne Xero."
     ],
     "items": [
+      "<financePayrollSetup>Arbeitgeber und Abteilungen einrichten</financePayrollSetup>",
+      "<financePayroll>Löhne abrechnen</financePayroll>",
+      "<financePayrollTime>Arbeitszeit und Abwesenheiten erfassen</financePayrollTime>",
+      "<financePayrollImport>Beschäftigte oder Beträge importieren</financePayrollImport>",
+      "<financePayrollPayslips>Ihre Gehaltsabrechnungen finden</financePayrollPayslips>",
       "<financeClientBalance>Den Saldo eines Kunden prüfen</financeClientBalance>",
       "<financeAccounts>Konten prüfen und Buchungen korrigieren</financeAccounts>",
       "<financeCategories>Transaktionen kategorisieren und mit Tags versehen</financeCategories>",
@@ -30,21 +75,23 @@
       "Öffnen Sie ein Konto, um seine Transaktionen zu prüfen. Stellen Sie <strong>Bis</strong> ein, um den Saldo zum jeweiligen Buchungsdatum anzuzeigen. Wählen Sie <strong>Konto verwalten</strong>, um es umzubenennen, zu archivieren oder wieder zu aktivieren. Beenden Sie vor dem Archivieren alle verbleibenden Zeitpläne. Das Konto behält seinen Verlauf und seinen Saldo.",
       "Öffnen Sie die gewünschte Buchung über das Konto oder über <strong>Transaktionen</strong> und korrigieren Sie sie. Heben Sie zuerst jede Zuordnung zu einem Kontoauszug auf und prüfen Sie bei einer Umbuchung beide Konten. Wählen Sie <strong>Buchung stornieren</strong> oder <strong>Umbuchung stornieren</strong> und geben Sie Datum und Grund ein. Die Stornierung einer Umbuchung gleicht beide Buchungen durch gegenläufige Einträge aus. Stammt die Transaktion aus einem Beleg, öffnen Sie den Beleg, um ihn zu korrigieren.",
       "Prüfen Sie Anfragen verbundener Programme unter <strong>Freigaben für das Kassenbuch</strong>.",
-      "Öffnen Sie <strong>Finanzen</strong> › <strong>Transaktionen</strong> › <strong>Finanzvorgang nachschlagen</strong> und geben Sie den ursprünglichen Vorgangsschlüssel ein. Sie brauchen die Berechtigung zum Nachschlagen im ausgewählten Team und Leserechte für den zugehörigen Datensatz."
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Monatsabschluss</strong> › <strong>Finanzvorgang nachschlagen</strong> und geben Sie den ursprünglichen Vorgangsschlüssel ein. Sie brauchen die Berechtigung zum Nachschlagen im ausgewählten Team und Leserechte für den zugehörigen Datensatz."
     ]
   },
   "financeCategories": {
     "title": "Transaktionen kategorisieren und mit Tags versehen",
     "steps": [
-      "Öffnen Sie <strong>Administration › Finanzen</strong> › <strong>Kategorien und Tags</strong>, um eine Kategorie oder ein Tag hinzuzufügen, umzubenennen, zu archivieren oder wiederherzustellen. Archivierte Einträge bleiben bei bestehenden Transaktionen erhalten, können aber nicht mehr neu zugewiesen werden. Öffnen Sie eine Kategorie oder ein Tag, um die zugehörigen Transaktionen anzuzeigen.",
+      "Öffnen Sie <strong>Administration › Finanzeinstellungen</strong> › <strong>Kategorien und Tags</strong>, um eine Kategorie oder ein Tag hinzuzufügen, umzubenennen, zu archivieren oder wiederherzustellen. Archivierte Einträge bleiben bei bestehenden Transaktionen erhalten, können aber nicht mehr neu zugewiesen werden. Öffnen Sie eine Kategorie oder ein Tag, um die zugehörigen Transaktionen anzuzeigen.",
       "Öffnen Sie unter <strong>Transaktionen</strong> einen Eintrag, um Kategorien und Tags zuzuweisen. Um ihn auf mehrere Kategorien aufzuteilen, geben Sie Beträge ein, die in der Währung der Transaktion in Summe dem ursprünglichen Betrag mit Vorzeichen entsprechen. Der Eintrag protokolliert diese Änderungen.",
-      "Der Verlauf der Kategorien und Tags zeigt die Benutzer-ID für jede neue Änderung."
+      "Im Verlauf sehen Sie, wer eine Kategorie oder ein Tag geändert hat, sofern der Name verfügbar ist."
     ]
   },
   "financeReceipts": {
     "title": "Einen Ausgabenbeleg ablegen und verbuchen",
     "steps": [
-      "Öffnen Sie <strong>Finanzen</strong> › <strong>Belege</strong>. Fügen Sie bei Bedarf den Lieferanten hinzu, wählen Sie dann <strong>Beleg hinzufügen</strong> und hängen Sie das Originaldokument als PDF, JPEG oder PNG mit bis zu 5 MiB an. Geben Sie den auf dem Beleg angegebenen Betrag und die Währung ein. Sie können auch beim Hinzufügen des Belegs einen Vorschlag anfordern.",
+      "Filtern Sie Belege nach Status. Wenden Sie unter Transaktionen einen Zeitraum an, um die Liste zu aktualisieren.",
+      "Öffnen Sie unter Finanzen den Bereich Mein Gehalt und meine Auslagen. Fügen Sie einen Beleg hinzu, geben Sie an, wer bezahlt hat, und senden Sie ihn an die Buchhaltung. Hier sehen Sie den Status. Unter Belege zur Prüfung kann die Buchhaltung den Beleg annehmen oder mit Begründung zurückgeben. Zum Herunterladen einer ausgestellten Gehaltsabrechnung öffnen Sie Gehaltsabrechnungen und bestätigen Ihre Identität.",
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Belege</strong>. Fügen Sie bei Bedarf den Lieferanten hinzu, wählen Sie dann <strong>Beleg hinzufügen</strong> und hängen Sie das Originaldokument als XML, PDF, JPEG oder PNG mit bis zu 10 MiB an. Geben Sie den auf dem Beleg angegebenen Betrag und die Währung ein. Sie können auch beim Hinzufügen des Belegs einen Vorschlag anfordern. Sie können den Beleg auch mit dem Handy fotografieren. Prüfen Sie vor dem Speichern in der Vorschau, ob Datum und Gesamtbetrag lesbar sind. Mit „Belegdaten auslesen“ übernehmen Sie Händler, Datum, Währung, Gesamtbetrag und ausgewiesene Mehrwertsteuer. Prüfen Sie die Werte vor dem Speichern und ergänzen Sie fehlende Angaben.",
       "Öffnen Sie den gespeicherten Beleg und wählen Sie <strong>Ausgabe erfassen</strong>. Wählen Sie ein aktives Konto in der Währung des Belegs und geben Sie das tatsächliche Zahlungsdatum ein. Das Original können Sie über den Beleg herunterladen.",
       "Um einen verbuchten Beleg zu korrigieren, heben Sie zuerst jede Zuordnung zum Kontoauszug für die zugehörige Transaktion auf. Öffnen Sie den Beleg, wählen Sie <strong>Beleg stornieren</strong> und geben Sie einen Grund und das Korrekturdatum an. Das Original und die Korrektur bleiben im <strong>Belegverlauf</strong> erhalten.",
       "Prüfen Sie Anfragen verbundener Programme unter <strong>Freigaben für das Kassenbuch</strong>."
@@ -67,6 +114,7 @@
   "financeSupplierBills": {
     "title": "Lieferantenrechnungen und Zahlungen nachverfolgen",
     "steps": [
+      "Öffnen Sie unter Lieferanten den Reiter Rechnungen. Die offenen Rechnungen sind nach Fälligkeit sortiert. Filtern Sie nach Fälligkeitsdatum, um die offene Summe je Währung für diesen Zeitraum zu sehen. Wählen Sie eine Rechnung, um die Details zu öffnen.",
       "Verwenden Sie für jeden Lieferanten mit demselben Namen eine eigene Referenz.",
       "Öffnen Sie <strong>Finanzen</strong> › <strong>Lieferanten</strong>, wählen Sie den Lieferanten und verwenden Sie <strong>Rechnung speichern</strong>. Geben Sie die Rechnungsdaten ein und speichern Sie. Um das Original zusammen mit der Rechnung aufzubewahren, wählen Sie einen nicht festgeschriebenen <strong>Ursprungsbeleg</strong> mit demselben Betrag und derselben Währung. Er muss denselben Lieferanten nennen oder ohne Lieferanten sein. Öffnen Sie den Ursprungsbeleg, um das Original herunterzuladen.",
       "Öffnen Sie die gespeicherte Rechnung unter <strong>Lieferantenrechnungen</strong>. Um den offenen Betrag zu verringern, wählen Sie <strong>Lieferantengutschrift erfassen</strong> und geben eine Gutschrift bis zur Höhe des offenen Betrags ein. Für bereits geleistete Zahlungen wählen Sie <strong>Bereits geleistete Zahlung erfassen</strong> und ein aktives Konto in der Währung der Rechnung. Sie können eine Teilzahlung erfassen. Beim Speichern wird eine ausgehende Kassenbuchung hinzugefügt.",
@@ -79,7 +127,7 @@
   "financeBank": {
     "title": "Einen Kontoauszug abgleichen",
     "steps": [
-      "Wählen Sie unter <strong>Administration › Finanzen › Bankverbindungen</strong> die Option Erste Bankverbindung hinzufügen. Suchen Sie Ihre Bank in allen unterstützten Ländern oder wählen Sie ein Land, um dessen Banken zu sehen. Wählen Sie die Bank und bestätigen Sie den Lesezugriff in finAPI. Nach Ihrer Rückkehr zeigt die Tabelle die Bank und ihre Konten.",
+      "Wählen Sie unter <strong>Administration › Finanzeinstellungen › Bankverbindungen</strong> die Option Erste Bankverbindung hinzufügen. Suchen Sie Ihre Bank in allen unterstützten Ländern oder wählen Sie ein Land, um dessen Banken zu sehen. Wählen Sie die Bank und bestätigen Sie den Lesezugriff in finAPI. Nach Ihrer Rückkehr zeigt die Tabelle die Bank und ihre Konten.",
       "Öffnen Sie <strong>Finanzen</strong> › <strong>Bankabgleich</strong> › <strong>Kontoauszug importieren</strong>. Wählen Sie das Konto, geben Sie das Enddatum des Auszugs und den Abschlusssaldo der Bank ein und hängen Sie die Originaldatei als UTF-8-CSV an. Sie können das Konto auch unter <strong>Konten</strong> öffnen und dann <strong>Bankabgleich</strong> wählen. Dasselbe Konto bleibt beim Import und beim Zurückgehen ausgewählt.",
       "Verwenden Sie die Spalten <code>reference,date,description,amount</code>, Datumsangaben im Format <code>YYYY-MM-DD</code> und Beträge mit Dezimalpunkt. Verwenden Sie positive Beträge für Zahlungseingänge und negative Beträge für Zahlungsausgänge.",
       "Laden Sie für einen Zeitraum ohne Kontobewegungen eine CSV-Datei hoch, die nur die genannten Spaltenüberschriften enthält. Wählen Sie einen Stichtag im offenen Zeitraum, für den auf diesem Konto noch kein Auszug gespeichert ist. Geben Sie den Endsaldo des vorherigen Auszugs ein. Beim ersten Auszug verwenden Sie den Anfangssaldo des Kontos. Wählen Sie <strong>Import prüfen</strong> und anschließend <strong>Kontoauszug importieren</strong>.",
@@ -120,7 +168,8 @@
       "Suchen Sie unter <strong>Finanzen</strong> die <strong>Kontostände</strong> und wählen Sie <strong>Berichte</strong>. Legen Sie <strong>Von</strong> und <strong>Bis</strong> fest, wählen Sie optional eine Berichtswährung und dann <strong>Zeitraum anwenden</strong>.",
       "Prüfen Sie die Kontostände bis zum Enddatum, einschließlich archivierter Konten. <strong>Zahlungsströme</strong> zeigen Einzahlungen, Zahlungen und die Nettobewegung in jeder Originalwährung. Umbuchungen erscheinen in den zugrunde liegenden Buchungen und bleiben außerhalb der Summen der Zahlungsströme. Korrekturen zählen am Datum der Korrektur.",
       "Wählen Sie eine Währungssumme, um <strong>Zugrunde liegende Buchungen</strong> zu filtern, und öffnen Sie dann eine Buchung, um deren Details anzuzeigen. Umgerechnete Summen verwenden die gespeicherten Kurse für das genaue Buchungsdatum und zeigen an, wie viele Buchungen ausgeschlossen wurden.",
-      "Wählen Sie unter <strong>Export für die Buchhaltung</strong> die Option <strong>Festen Export speichern</strong>. Ein Export für die Buchhaltung ist eine festgeschriebene Kopie. Laden Sie CSV oder JSON neben dem gespeicherten Zeitstempel herunter. Um dieselben Daten später erneut herunterzuladen, öffnen Sie denselben Zeitraum erneut und verwenden den gespeicherten Export. Der Export umfasst die Kassenbuchungen für den ausgewählten Zeitraum."
+      "Wählen Sie unter <strong>Export für die Buchhaltung</strong> die Option <strong>Festen Export speichern</strong>. Ein Export für die Buchhaltung ist eine festgeschriebene Kopie. Laden Sie CSV oder JSON neben dem gespeicherten Zeitstempel herunter. Um dieselben Daten später erneut herunterzuladen, öffnen Sie denselben Zeitraum erneut und verwenden den gespeicherten Export. Der Export umfasst die Kassenbuchungen für den ausgewählten Zeitraum.",
+      "<strong>Monatsabschluss</strong> → ZIP. Prüfen Sie vor der Weitergabe in manifest.json die Modellversion, die enthaltenen Originale und die fehlenden Belege. Um eine Einreichungsbestätigung beizufügen, laden Sie sie in ein Team-Ticket hoch und verknüpfen Sie sie im Monatsabschluss."
     ],
     "after": [
       "Der Export enthält Details der Kontoauszüge, die im ausgewählten Zeitraum enden, sowie Links zu deren Originalen. Er umfasst Forderungen und Lieferantenrechnungen bis zum Enddatum, soweit verfügbar. Der Export listet alle Abschnitte auf, die nicht aufgenommen werden konnten. Um einen gespeicherten Export mit Forderungen herunterzuladen, benötigen Sie Zugriff auf diese Datensätze.",
@@ -136,7 +185,7 @@
   "financeReporting": {
     "title": "Berichtseinstellungen und Wechselkurse festlegen",
     "steps": [
-      "Legen Sie unter <strong>Administration › Finanzen</strong> › <strong>Berichtswesen</strong> eine Berichtswährung, eine Zeitzone und den Beginn des Geschäftsjahres fest.",
+      "Legen Sie unter <strong>Administration › Finanzeinstellungen</strong> › <strong>Berichtswesen</strong> eine Berichtswährung, eine Zeitzone und den Beginn des Geschäftsjahres fest.",
       "Um einen Umrechnungskurs zu speichern, wählen Sie unter <strong>Berichtswesen</strong> die Option <strong>Wechselkurs hinzufügen</strong>. Geben Sie die Ausgangs- und Zielwährung, das Kursdatum, den Kurs und die Quelle ein. Mit <strong>Kurs korrigieren</strong> ersetzen Sie einen gespeicherten Wert. Frühere Versionen bleiben im Verlauf erhalten.",
       "Mit <strong>Umrechnung anzeigen</strong> überprüfen Sie ein Währungspaar, ein Datum und einen Betrag. Nessie rechnet nur um, wenn ein gespeicherter Kurs zu dieser Richtung und diesem Datum passt. Betrag und Währung des Originals bleiben wie erfasst erhalten."
     ]
@@ -144,7 +193,7 @@
   "financeInvoices": {
     "title": "Eine Rechnung oder Rechnungskorrektur vorbereiten und ausstellen",
     "steps": [
-      "Richten Sie unter <strong>Administration › Finanzen</strong> <strong>Aussteller und Nummerierung</strong> ein. Öffnen Sie <strong>Rechnungsentwürfe</strong>, wählen Sie einen gespeicherten Kunden des Teams zur Abrechnung, füllen Sie das Dokument aus und speichern Sie es. Für eine Rechnungskorrektur öffnen Sie die ausgestellte Rechnung und wählen Sie <strong>Rechnungskorrektur prüfen</strong>.",
+      "Richten Sie unter <strong>Administration › Finanzeinstellungen</strong> <strong>Aussteller und Nummerierung</strong> ein. Öffnen Sie <strong>Rechnungen › Neue Rechnung</strong>, wählen Sie einen gespeicherten Kunden des Teams zur Abrechnung, füllen Sie das Dokument aus und speichern Sie es. Für eine Rechnungskorrektur öffnen Sie die ausgestellte Rechnung und wählen Sie <strong>Rechnungskorrektur prüfen</strong>.",
       "Öffnen Sie den gespeicherten Entwurf und wählen Sie <strong>Gespeicherte Rechnung prüfen</strong>. Kontrollieren Sie die Angaben und wählen Sie <strong>Nummerierten Beleg vorbereiten</strong>. Verwenden Sie <strong>Nummerierte Vorbereitung öffnen</strong> oder finden Sie den Beleg unter <strong>Vorbereitete Belege</strong> und wählen Sie <strong>Festgeschriebene PDF herunterladen</strong>.",
       "Wählen Sie in der Vorbereitung <strong>Originalnachweis verknüpfen</strong> und wählen Sie den originalen JSON-Nachweis aus einem Ticket des Teams, das Sie einsehen können. Prüfen Sie, ob er festhält, wann dem Empfänger das exakte PDF gesendet wurde oder wann er darauf zugreifen konnte. Kontrollieren Sie die Angaben und wählen Sie <strong>Diesen Nachweis erfassen</strong>.",
       "Bei tschechischen Dokumenten, die Erklärungen erfordern, kann jede verantwortliche Person <strong>Meine Erklärung herunterladen</strong> verwenden, ihre originale JSON-Datei an ein Team-Ticket anhängen und ihre eigene Annahme erfassen. Die beiden Rollen decken zwei getrennte Verantwortlichkeiten ab: die für den Geschäftsvorfall und die für die Buchung.",
@@ -410,7 +459,7 @@
   "financeGeneralLedger": {
     "title": "Hauptbuch",
     "text": [
-      "Öffnen Sie <strong>Administration › Finanzen › Hauptbuch einrichten</strong> und wählen Sie Währung und ersten Buchungstag. Legen Sie hier die Konten an. Buchen Sie unter <strong>Finanzen › Hauptbuch</strong> die Anfangsbestände zu diesem Datum. Prüfen Sie Belege und Kurse vor dem Buchen. Schließen Sie die geprüfte Periode ab und erfassen Sie nötige Stornos in einer offenen Periode.",
+      "Öffnen Sie <strong>Administration › Finanzeinstellungen › Hauptbuch einrichten</strong> und wählen Sie Währung und ersten Buchungstag. Legen Sie hier die Konten an. Buchen Sie unter <strong>Finanzen › Hauptbuch</strong> die Anfangsbestände zu diesem Datum. Prüfen Sie Belege und Kurse vor dem Buchen. Schließen Sie die geprüfte Periode ab und erfassen Sie nötige Stornos in einer offenen Periode.",
       "Prüfen Sie Vorschläge von Programmen im Hauptbuch. Kontrollieren Sie vor dem Abschluss die noch nicht gebuchten Belege und erfassen Sie spätere Korrekturen in einer offenen Periode."
     ]
   }

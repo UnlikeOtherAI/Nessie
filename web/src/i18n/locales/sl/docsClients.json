@@ -1,13 +1,58 @@
 {
+  "financePayrollSetup": {
+    "title": "Nastavite delodajalce in oddelke",
+    "text": [
+      "V razdelku <strong>Skrbnik › Finance › Delodajalci in oddelki</strong> dodajte delodajalca in pred vnosom njegovih zakonskih podatkov izberite njegovo državo. V razdelku <strong>Obračun plač</strong> nastavite datum začetka veljavnosti in določite, ali mora drugo osebo odobriti. Dodajte oddelke in njihove šifre stroškov.",
+      "V razdelku Skrbništvo › Finance › Dostop lahko skrbnik platforme članu ekipe dodeli vlogo za obračun plač. Za osebo, ki odobrava, izberite posamezne oddelke ali vse oddelke. Za odvzem vloge izberite možnost brez vloge in shranite spremembo."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Evidirajte ure in odsotnosti",
+    "text": [
+      "V razdelku <strong>Finance › Obračun plač › Ure in odsotnosti</strong> izberite obračunsko obdobje in osebo. Za vsak dan zabeležite njene ure ali dopust. Vnose preverite in odobrite, šele nato jih uporabite v obračunu plač.",
+      "Če želite vnesti svoj delovni čas, odprite <strong>Finance › Moja plača in stroški › Ure in odsotnosti</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Uvozite osebe ali zneske za plačo",
+    "text": [
+      "V razdelku <strong>Osebe v obračunu plač</strong> izberite <strong>Uvozi osebe</strong>. Če želite uvoziti zneske iz svojega ponudnika obračunov plač, odprite osnutek obračuna plač in izberite <strong>Prevzemi zneske</strong>. Ujemite stolpce, preverite vrstice in uporabite uvoz."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Poiščite svoje plačilne liste",
+    "text": [
+      "V razdelku <strong>Finance › Moja plača in stroški › Plačilne liste</strong> potrdite svojo identiteto, da si ogledate in prenesete izdane plačilne liste."
+    ]
+  },
+  "financePayroll": {
+    "title": "Obračun plač",
+    "steps": [
+      "V financah odprite seznam zaposlenih. Vnesite številko zaposlenega in pogodbene pogoje z datumom začetka veljavnosti.",
+      "V modulu Obračun plač izberite <strong>Začni obračun plač</strong> in izberite delodajalca. Preverite predlagane tedenske ali mesečne datume ter po potrebi prilagodite obdobje in dejanski <strong>datum izplačila</strong>. Za obračun plač za Veliko Britanijo preverite ločen <strong>datum izplačila za davke v Združenem kraljestvu</strong>, ki se uporablja za PAYE. Po potrebi spremenite datum za PAYE.",
+      "Odprite evidenco vsake osebe in preverite prejemke, odtegljaje ter prispevke delodajalca. Pri ročnem vnašanju zneskov navedite vir. Če želite uporabiti nastavljen redni element, izberite <strong>Dodaj redni element plače</strong>, izberite element in vnesite njegov znesek.",
+      "Odprite <strong>Kaj se je spremenilo</strong> za primerjavo neto plače s predhodnim zaključenim obračunom za istega delodajalca in valuto. Odprite <strong>Skupne vsote</strong> za vmesne seštevke po oddelkih. Pregled zajema le osebe in skupne vsote, do katerih imate dostop.",
+      "Upoštevajte pravilo odobravanja obračuna plač. Obračun zaključite, da izdate plačilne liste. Če želite popraviti zaključen obračun, ga odprite in ustvarite popravek za razliko."
+    ],
+    "after": [
+      "Za oddajo prijav uporabite svojega običajnega ponudnika obračuna plač ali postopek oddaje."
+    ]
+  },
   "teamFinance": {
     "title": "Delo s financami ekipe",
     "text": [
       "Izberite ekipo in v glavni navigaciji odprite <strong>Finance</strong>. Vsaka ekipa ima svoje zapise. Vaš dostop v ekipi določa, kaj lahko vidite in spreminjate.",
+      "V finančnih nastavitvah odprite Dostop. Pooblaščeni skrbnik ekipe lahko članu dodeli pravico do branja blagajniške knjige ali vlogo knjigovodje.",
       "Za iskanje ali zožitev rezultatov odprite filtre ob naslovu seznama. Številka na ikoni prikazuje število aktivnih filtrov.",
-      "<strong>Demo s primeri zapisov</strong> je vodič z 547 zasloni in izmišljenimi podatki. V blagajniški knjigi ekipe beležite denar, ki se je že premaknil. Tudi vnos prenosa le beleži premik v vaših knjigah.",
+      "Med nastavitvijo izberite <strong>Oglejte si primer</strong> za ogled izmišljenih zapisov. V blagajniški knjigi ekipe beležite denar, ki se je že premaknil. Tudi vnos prenosa le beleži premik v vaših knjigah.",
       "Če povezani program zahteva spremembo lastništva poslovnih knjig v Xero, odprite <strong>Aplikacije</strong> › <strong>Xero</strong> › <strong>Pregled</strong>. Izberite povezavo ekipe, preverite organizacijo v Xero in zahtevo potrdite ali zavrnite. Finance v Nessie delujejo tudi brez Xero."
     ],
     "items": [
+      "<financePayrollSetup>Nastavite delodajalce in oddelke</financePayrollSetup>",
+      "<financePayroll>Obračun plač</financePayroll>",
+      "<financePayrollTime>Evidirajte ure in odsotnosti</financePayrollTime>",
+      "<financePayrollImport>Uvozite osebe ali zneske za plačo</financePayrollImport>",
+      "<financePayrollPayslips>Poiščite svoje plačilne liste</financePayrollPayslips>",
       "<financeClientBalance>Preverite stanje stranke</financeClientBalance>",
       "<financeAccounts>Pregled računov in popravljanje transakcij</financeAccounts>",
       "<financeCategories>Razvrstite in označite transakcije</financeCategories>",
@@ -30,21 +75,23 @@
       "Odprite račun in si oglejte njegove transakcije. Nastavite <strong>Do</strong>, da vidite stanje na ta datum knjiženja. Izberite <strong>Upravljanje računa</strong>, da račun preimenujete, arhivirate ali ponovno aktivirate. Pred arhiviranjem zaključite preostale načrtovane vnose. Račun ohrani zgodovino in stanje.",
       "Na računu ali v <strong>Transakcije</strong> odprite vnos, ki ga želite popraviti. Najprej odstranite morebitno ujemanje z bančnim izpiskom in pri prenosu preverite oba računa. Izberite <strong>Protiknjiži transakcijo</strong> ali <strong>Protiknjiži prenos</strong> ter vnesite datum in razlog. Protiknjižba prenosa izniči oba vnosa. Če transakcija izvira iz potrdila, ga za popravek odprite.",
       "Zahteve povezanih programov preglejte v razdelku <strong>Odobritve blagajniške knjige</strong>.",
-      "Za preverjanje shranjene operacije odprite <strong>Finance</strong> › <strong>Transakcije</strong> › <strong>Poišči finančno operacijo</strong> in vnesite prvotni ključ. Potrebujete dovoljenje izbrane ekipe za obnovitev operacij in dovoljenje za ogled povezanega zapisa."
+      "Za preverjanje shranjene operacije odprite <strong>Finance</strong> › <strong>Zaključek meseca</strong> › <strong>Poišči finančno operacijo</strong> in vnesite prvotni ključ. Potrebujete dovoljenje izbrane ekipe za obnovitev operacij in dovoljenje za ogled povezanega zapisa."
     ]
   },
   "financeCategories": {
     "title": "Razvrstite in označite transakcije",
     "steps": [
-      "Odprite <strong>Skrbništvo › Finance</strong> › <strong>Kategorije in oznake</strong>, da dodate, preimenujete, arhivirate ali obnovite kategorijo ali oznako. Arhivirani elementi ostanejo pri obstoječih transakcijah, pri novih dodelitvah pa niso na voljo. Odprite kategorijo ali oznako, da si ogledate ustrezne transakcije.",
+      "Odprite <strong>Skrbništvo › Finančne nastavitve</strong> › <strong>Kategorije in oznake</strong>, da dodate, preimenujete, arhivirate ali obnovite kategorijo ali oznako. Arhivirani elementi ostanejo pri obstoječih transakcijah, pri novih dodelitvah pa niso na voljo. Odprite kategorijo ali oznako, da si ogledate ustrezne transakcije.",
       "V <strong>Transakcije</strong> odprite postavko, da ji dodelite kategorije in oznake. Če jo želite razdeliti med kategorije, vnesite zneske, katerih vsota je enaka izvornemu predznačenemu znesku v valuti transakcije. Postavka hrani zgodovino teh sprememb.",
-      "V zgodovini kategorij in oznak je pri vsaki novi spremembi prikazan ID uporabnika."
+      "V zgodovini je prikazano, kdo je spremenil kategorijo ali oznako, če je ime na voljo."
     ]
   },
   "financeReceipts": {
     "title": "Vložitev in knjiženje potrdila o stroških",
     "steps": [
-      "Odprite <strong>Finance</strong> › <strong>Potrdila</strong>. Po potrebi dodajte dobavitelja, nato izberite <strong>Dodaj potrdilo</strong> in priložite izvirnik v formatu PDF, JPEG ali PNG, do 5 MiB. Vnesite znesek in valuto, navedeni na potrdilu. Predlog lahko zahtevate tudi ob dodajanju računa.",
+      "Filtrirajte račune po stanju. Za osvežitev seznama transakcij uporabite datumski razpon.",
+      "V financah odprite svojo plačo in stroške, dodajte račun, navedite, kdo je plačal, in ga pošljite v računovodstvo. Tukaj lahko spremljate njegovo stanje. Računovodja lahko račun, ki čaka na pregled, sprejme ali vrne z obrazložitvijo. Če želite prenesti izdano plačilno listo, odprite plačilne liste in potrdite svojo identiteto.",
+      "Odprite <strong>Finance</strong> › <strong>Potrdila</strong>. Po potrebi dodajte dobavitelja, nato izberite <strong>Dodaj potrdilo</strong> in priložite izvirnik v formatu XML, PDF, JPEG ali PNG, do 10 MiB. Vnesite znesek in valuto, navedeni na potrdilu. Predlog lahko zahtevate tudi ob dodajanju računa. Račun lahko tudi fotografirate s telefonom. Pred shranjevanjem v predogledu preverite, ali sta datum in skupni znesek čitljiva. Preberete lahko podatke o trgovcu, datumu, valuti, skupnem znesku in navedenem DDV. Pred shranjevanjem preverite vrednosti in ročno dopolnite manjkajoče podatke.",
       "Odprite shranjeno potrdilo in izberite <strong>Knjiži strošek</strong>. Izberite aktiven račun v valuti potrdila in vnesite dejanski datum plačila. Izvirnik lahko prenesete iz potrdila.",
       "Za popravek knjiženega potrdila najprej odstranite morebitno ujemanje z bančnim izpiskom pri njegovi transakciji. Odprite potrdilo, izberite <strong>Razveljavi potrdilo</strong> ter navedite razlog in datum popravka. Izvirnik in popravek ostaneta v razdelku <strong>Zgodovina potrdil</strong>.",
       "Zahteve povezanih programov preglejte v razdelku <strong>Odobritve blagajniške knjige</strong>."
@@ -67,6 +114,7 @@
   "financeSupplierBills": {
     "title": "Spremljajte račune dobaviteljev in plačila",
     "steps": [
+      "Pri dobaviteljih odprite račune, da si ogledate neplačane račune po datumu zapadlosti. Filtrirajte po datumu zapadlosti za skupni dolg v vsaki valuti v izbranem obdobju. Izberite račun za podrobnosti.",
       "Za vsakega dobavitelja z enakim imenom uporabite drugo referenco.",
       "Odprite <strong>Finance</strong> › <strong>Dobavitelji</strong>, izberite dobavitelja in uporabite <strong>Shrani račun</strong>. Vnesite podatke o računu in shranite. Če želite izvirnik hraniti skupaj z računom, izberite neknjiženo <strong>Izvorno potrdilo</strong> z istim zneskom in valuto. Navajati mora istega dobavitelja ali imeti prazno polje dobavitelja. Če želite prenesti izvirnik, odprite izvorno potrdilo.",
       "Shranjeni račun odprite v <strong>Računi dobaviteljev</strong>. Če želite zmanjšati znesek, ki ga dolgujete, izberite <strong>Zabeleži dobropis dobavitelja</strong> in vnesite dobropis do višine neporavnanega zneska. Za denar, ki ste ga že plačali, izberite <strong>Zabeleži že izvedeno plačilo</strong> in izberite aktiven račun v valuti računa. Zabeležite lahko tudi delno plačilo. Shranjevanje doda odhodni denarni zapis.",
@@ -79,7 +127,7 @@
   "financeBank": {
     "title": "Uskladitev bančnega izpiska",
     "steps": [
-      "V razdelku <strong>Skrbništvo › Finance › Bančne povezave</strong> dodajte prvo bančno povezavo. Poiščite banko v vseh podprtih državah ali izberite državo za pregled njenih bank. Izberite banko in v finAPI odobrite dostop samo za branje. Po vrnitvi bodo banka in njeni računi prikazani v tabeli.",
+      "V razdelku <strong>Skrbništvo › Finančne nastavitve › Bančne povezave</strong> dodajte prvo bančno povezavo. Poiščite banko v vseh podprtih državah ali izberite državo za pregled njenih bank. Izberite banko in v finAPI odobrite dostop samo za branje. Po vrnitvi bodo banka in njeni računi prikazani v tabeli.",
       "Odprite <strong>Finance</strong> › <strong>Uskladitev z banko</strong> › <strong>Uvozi izpisek</strong>. Izberite račun, vnesite datum konca izpiska in bančno zaključno stanje ter priložite izvirno datoteko UTF-8 CSV. Račun lahko odprete tudi v razdelku <strong>Računi</strong> in izberete <strong>Uskladitev z banko</strong>. Isti račun ostane izbran med uvozom in ko se vrnete.",
       "Uporabite stolpce <code>reference,date,description,amount</code>, datume v obliki <code>YYYY-MM-DD</code> in zneske z decimalno piko. Pozitivni zneski označujejo prilive, negativni pa odlive denarja.",
       "Za obdobje brez prometa na računu naložite datoteko CSV, ki vsebuje samo zgoraj navedene naslove stolpcev. Vnesite končni datum v odprtem obdobju, za katerega še ni shranjenega izpiska za ta račun. Vnesite končno stanje prejšnjega izpiska ali začetno stanje računa, če je to prvi izpisek. Izberite <strong>Preglej uvoz</strong> in nato <strong>Uvozi izpisek</strong>.",
@@ -120,7 +168,8 @@
       "V <strong>Finance</strong> poiščite <strong>Stanja na računih</strong> in izberite <strong>Poročila</strong>. Nastavite <strong>Od</strong> in <strong>Do</strong>, po želji izberite valuto poročanja in izberite <strong>Uporabi obdobje</strong>.",
       "Preverite stanja računov do končnega datuma, vključno z arhiviranimi računi. <strong>Denarni tok</strong> prikazuje prejemke, plačila in neto gibanje v vsaki izvirni valuti. Prenosi se pojavijo med izvornimi vnosi, v seštevkih denarnega toka pa niso zajeti. Popravki se štejejo na datum popravka.",
       "Izberite seštevek v valuti, da filtrirate <strong>Izvorne vnose</strong>, nato odprite vnos in si oglejte podrobnosti. Preračunani seštevki uporabijo shranjene tečaje za točen datum vnosa in prikažejo, koliko vnosov je bilo izključenih.",
-      "Pod <strong>Izvoz za računovodjo</strong> izberite <strong>Zamrzni izvoz</strong>. Izvoz je zamrznjena kopija. Ob shranjenem časovnem žigu prenesite CSV ali JSON. Če iste podatke prenesete pozneje, ponovno odprite isto obdobje in uporabite shranjeni izvoz. Izvoz zajema denarne zapise za izbrano obdobje."
+      "Pod <strong>Izvoz za računovodjo</strong> izberite <strong>Zamrzni izvoz</strong>. Izvoz je zamrznjena kopija. Ob shranjenem časovnem žigu prenesite CSV ali JSON. Če iste podatke prenesete pozneje, ponovno odprite isto obdobje in uporabite shranjeni izvoz. Izvoz zajema denarne zapise za izbrano obdobje.",
+      "<strong>Zaključek meseca</strong> → ZIP. Preden ga delite, v datoteki manifest.json preverite različico modela, priložene izvirnike in manjkajoča dokazila. Za vključitev potrdila o oddaji ga naložite v nalogo ekipe in povežite pri zaključku meseca."
     ],
     "after": [
       "Izvoz vključuje podrobnosti bančnih izpiskov, ki se končajo v izbranem obdobju, in povezave do njihovih izvirnikov. Vključuje terjatve in račune dobaviteljev do končnega datuma, kadar so na voljo. Izvoz navaja vse razdelke, ki jih ni bilo mogoče vključiti. Za prenos shranjenega izvoza s terjatvami potrebujete dostop do teh zapisov.",
@@ -136,7 +185,7 @@
   "financeReporting": {
     "title": "Nastavitev nastavitev poročanja in tečajev",
     "steps": [
-      "V <strong>Skrbništvo › Finance</strong> › <strong>Poročanje</strong> nastavite valuto poročanja, časovni pas in začetek poslovnega leta.",
+      "V <strong>Skrbništvo › Finančne nastavitve</strong> › <strong>Poročanje</strong> nastavite valuto poročanja, časovni pas in začetek poslovnega leta.",
       "Če želite shraniti menjalni tečaj, v <strong>Poročanje</strong> izberite <strong>Dodaj menjalni tečaj</strong>. Vnesite izvorno in ciljno valuto, datum tečaja, tečaj in vir. Z <strong>Popravi tečaj</strong> zamenjate shranjeno vrednost. Njene prejšnje različice ostanejo v zgodovini.",
       "Z <strong>Predogled pretvorbe</strong> preverite valutni par, datum in znesek. Nessie pretvori le tedaj, ko se shranjeni tečaj ujema s to smerjo in datumom. Prvotni znesek in valuta ostaneta zabeležena tako, kot sta bila evidentirana."
     ]
@@ -144,7 +193,7 @@
   "financeInvoices": {
     "title": "Priprava in izdaja računa ali dobropisa",
     "steps": [
-      "V <strong>Skrbništvo › Finance</strong> nastavite <strong>Izdajatelj in oštevilčenje</strong>. Odprite <strong>Osnutki računov</strong>, izberite shranjenega odjemalca ekipe, ki mu boste izstavili račun, izpolnite dokument in ga shranite. Za pripravo dobropisa odprite izdani račun in izberite <strong>Pregled dobropisa</strong>.",
+      "V <strong>Skrbništvo › Finančne nastavitve</strong> nastavite <strong>Izdajatelj in oštevilčenje</strong>. Odprite <strong>Računi › Nov račun</strong>, izberite shranjenega odjemalca ekipe, ki mu boste izstavili račun, izpolnite dokument in ga shranite. Za pripravo dobropisa odprite izdani račun in izberite <strong>Pregled dobropisa</strong>.",
       "Odprite shranjeni osnutek in izberite <strong>Pregled shranjenega računa</strong>. Preverite dejstva in izberite <strong>Pripravi oštevilčen dokument</strong>. Uporabite <strong>Odpri oštevilčeno pripravo</strong> ali jo poiščite pod <strong>Pripravljeni dokumenti</strong>, nato izberite <strong>Prenesi fiksni PDF</strong>.",
       "V pripravi izberite <strong>Poveži izvirni dokaz</strong> in izberite izvirni JSON iz ekipnega ticketa, ki ga lahko preberete. Preverite, ali beleži, kdaj je bil prejemniku poslan točno ta PDF oziroma kdaj mu je bil omogočen dostop do njega. Preglejte dejstva in izberite <strong>Zabeleži ta dokaz</strong>.",
       "Pri čeških dokumentih, ki zahtevajo izjave, lahko vsaka odgovorna oseba uporabi <strong>Prenesi mojo izjavo</strong>, nato pa priloži svoj izvirni JSON k ekipnemu ticketu in zabeleži lastno sprejetje. Ti dve vlogi zajemata dve ločeni odgovornosti: za transakcijo in za knjiženje.",
@@ -410,7 +459,7 @@
   "financeGeneralLedger": {
     "title": "Glavna knjiga",
     "text": [
-      "Odprite <strong>Skrbništvo › Finance › Nastavitve glavne knjige</strong> ter izberite valuto in začetni datum. Tukaj dodajte konte. V razdelku <strong>Finance › General ledger</strong> na ta datum knjižite začetna stanja. Pred knjiženjem preverite shranjene zapise in menjalne tečaje, po potrebi stornirajte knjižbe in zaključite pregledano obdobje.",
+      "Odprite <strong>Skrbništvo › Finančne nastavitve › Nastavitve glavne knjige</strong> ter izberite valuto in začetni datum. Tukaj dodajte konte. V razdelku <strong>Finance › General ledger</strong> na ta datum knjižite začetna stanja. Pred knjiženjem preverite shranjene zapise in menjalne tečaje, po potrebi stornirajte knjižbe in zaključite pregledano obdobje.",
       "Predloge programov preglejte v glavni knjigi. Pred zaprtjem preverite neknjižene listine in poznejše popravke knjižite v odprtem obdobju."
     ]
   }

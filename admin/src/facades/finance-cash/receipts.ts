@@ -119,6 +119,9 @@ export function cashReceiptFacts(record: FinanceCashReceiptSnapshot, locale: str
     { label: t('cash.description'), value: record.label },
     { label: t('cash.date'), value: dates.format(new Date(record.date + 'T00:00:00Z')) },
     { label: t('cash.amount'), value: formatNativeSummaryAmount(record.money.amount, locale) + ' ' + record.money.currency },
+    ...(record.merchant ? [{ label: t('cash.merchant'), value: record.merchant }] : []),
+    ...(record.vatAmount ? [{ label: t('cash.vatAmount'),
+      value: formatNativeSummaryAmount(record.vatAmount, locale) + ' ' + record.money.currency }] : []),
     ...(record.supplier ? [{ label: t('cash.supplier'), value: record.supplier }] : []),
     ...(record.receiptNumber ? [{ label: t('cash.receiptNumber'), value: record.receiptNumber }] : []),
   ]

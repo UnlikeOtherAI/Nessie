@@ -57,6 +57,9 @@ export const transitionFinanceClientNamespace = async (prisma: PrismaClient, inp
   const rows = await tx.$queryRaw<Array<{ key: string }>>(Prisma.sql`
     SELECT key FROM installation_settings WHERE key = ${FINANCE_CLIENT_NAMESPACE_KEY} FOR UPDATE`)
   await requireFinanceHumanAccess(tx, actor, financeClientAuthorityFailure)
+  const operator = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM users
+    WHERE id = ${actor.actor.actorId}::uuid AND super_admin = true FOR SHARE`
+  if (!operator.length) throw new FinanceClientError(403, 'denied', 'FINANCE_CLIENT_OPERATOR_REQUIRED')
   if (!rows.length) throw new FinanceClientError(503, 'unavailable', 'FINANCE_CLIENT_NAMESPACE_UNPROVEN')
   await lockFinanceClientNamespace(tx, false)
   await requireFinanceHumanAccess(tx, actor, financeClientAuthorityFailure)

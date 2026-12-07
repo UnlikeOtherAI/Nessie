@@ -8,10 +8,9 @@ check both. The rules are in [paired agents](../standards/paired-agents.md#finan
 - Remote MCP: `POST /mcp`, section `finance`, called through
   `nessie_tool_run_read`, `_write` or `_delete`.
 - The credential needs `finance_read`; preparation also needs `finance_write`.
-  Both are opt-in and start unticked, and the consent screen offers them only to
-  a platform superuser. Client tools and `nessie_finance_draft_save` also need
+  Each must be requested by name and approved by the person granting access. Client tools and `nessie_finance_draft_save` also need
   `clients_read`.
-- Every call also needs the person's current superuser standing, selected-team
+- Every call also needs the person's current selected-team
   membership and Finance Access rules, exactly as the Finance screen does.
 
 ## Capability classes
@@ -225,7 +224,7 @@ Covered operations:
   file, prepare handoff, delete;
 - every native read tool and a settlement handoff;
 - missing scopes, sibling team, route refusal for the token, policy deny,
-  superuser removal, service-level person refusals, evidence rows, access ended
+  ordinary team-member access, service-level person refusals, evidence rows, access ended
   while an answer is held, revoked and unknown tokens.
 
 `pnpm --filter @nessie/api dev:finance-mcp` (with `NESSIE_API_PORT`) runs the same

@@ -27,7 +27,7 @@ activateTeamContent({ apiOrigin: location.origin, userId: data.me.user.id,
 const Fixture = () => {
   const [me, setMe] = useState(data.me)
   Object.assign(window, { __financeBooksFixture: { ...data, switchPrincipal: () => setMe({
-    ...me, user: { ...me.user, superAdmin: false } }), router } })
+    ...me, context: { ...me.context, teamId: null } }), router } })
   return <QueryClientProvider client={queries}>
     <AuthSessionContext.Provider value={{ me } as AuthSessionContextValue}>
       <ApiClientProvider client={data.client}><RouterProvider router={router} /></ApiClientProvider>

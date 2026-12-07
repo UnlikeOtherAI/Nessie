@@ -8,6 +8,7 @@ import type {
 import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationDirection } from '@nessie/schemas'
 import { FINANCE_CASH_RECOVERY_RESOURCE } from '@nessie/schemas/finance-cash-recovery'
 
+import { payrollResources } from './finance-payroll/policy.js'
 import { defaultPolicyRuleKind } from './policy-defaults.js'
 
 // Policy rule CRUD: authoring and reading `PolicyRule`/`PolicyBinding` rows.
@@ -55,7 +56,7 @@ export const listPolicyRules = async (
   if (filters?.scopeId) where['scopeId'] = filters.scopeId
   if (filters?.resourceType) where['resourceType'] = filters.resourceType
   if (filters?.financeRecoveryTeamId !== undefined) where['AND'] = [{ OR: [
-    { resourceType: { not: FINANCE_CASH_RECOVERY_RESOURCE } },
+    { resourceType: { notIn: [FINANCE_CASH_RECOVERY_RESOURCE, ...payrollResources] } },
     ...(filters.financeRecoveryTeamId ? [{ scope: 'team', scopeId: filters.financeRecoveryTeamId }] : []),
   ] }]
 
@@ -110,9 +111,11 @@ export const createPolicyRule = async (
     createdBy: string
     bindings?: Array<{ actorType: string; actorId: string }>
   },
+  seedKey?: string,
 ) => {
   const rule = await prisma.policyRule.create({
     data: {
+      seedKey,
       organizationId: input.organizationId,
       scope: input.scope,
       scopeId: input.scopeId,
@@ -161,7 +164,7 @@ export const updatePolicyRule = async (
 }
 
 export const deletePolicyRule = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, 'policyRule'>,
   ruleId: string,
   organizationId: string,
 ) => {

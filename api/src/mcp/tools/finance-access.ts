@@ -102,7 +102,6 @@ const known = [FinanceBooksError, FinanceCashError, FinanceDraftError, FinanceMo
   FinanceNativeArtifactError, FinanceNativeCoreError, FinanceNativeReadError]
 
 const guidance = (code: string): string => {
-  if (code.endsWith('PILOT_DENIED')) return 'Finance is available to Nessie super users.'
   if (code.endsWith('SCOPE_MISSING'))
     return 'Ask the person to connect this program again with the Finance permission this tool needs.'
   if (code.endsWith('PERSON_REQUIRED')) return 'The person completes this step in Finance.'
@@ -149,9 +148,9 @@ const recordEvidence = async (
 /** The live credential, every permission this tool needs, the selected team and the person's standing. */
 const requireStillAdmitted = async (session: FinanceToolSession, scopes: readonly AgentAccessScope[]) => {
   const { actor, context, scope } = session
-  const reject = (failure: 'not_found' | 'unavailable' | 'denied' | 'pilot_denied'): never => {
+  const reject = (failure: 'not_found' | 'unavailable' | 'denied'): never => {
     throw new FinanceNativeAccessError(failure === 'unavailable' ? 'authority_unavailable'
-      : failure === 'pilot_denied' ? failure : 'authority_denied')
+      : 'authority_denied')
   }
   await requireFinanceHumanAccess(context.prisma, actor, reject)
   const credential = await context.prisma.agentAccessCredential.findFirst({

@@ -19,9 +19,9 @@ export const translationNamespaces = [
   'websiteChat',
   'siteAgents',
   'outreachTemplates',
-  'dev', 'finance', 'financeHelp', 'tables', 'tablesGrid', 'tablesQuery', 'tablesTransfer',
-  'teamCalendar',
-  'financeNativeIssuer', 'financeNativeDocuments', 'financeNativeActions', 'financeNativeSettlements', 'financeNativeSummary', 'financeNativeDelivery',
+  'dev', 'finance', 'financeHelp', 'payrollImport', 'tables', 'tablesGrid', 'tablesQuery', 'tablesTransfer',
+  'teamCalendar', 'payrollPolicy',
+  'payrollTime', 'financePayroll', 'financeNativeIssuer', 'financeNativeDocuments', 'financeNativeActions', 'financeNativeSettlements', 'financeNativeSummary', 'financeNativeDelivery',
 ] as const
 
 export type TranslationNamespace = (typeof translationNamespaces)[number]

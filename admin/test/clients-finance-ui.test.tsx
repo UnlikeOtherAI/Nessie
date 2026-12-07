@@ -236,12 +236,13 @@ test('copied retired binding refuses before an exact-record read', async () => {
   } finally { await ui.close() }
 })
 
-test('rollout retirement and a late old-principal response cannot repaint protected context', async () => {
+test('team retirement and a late old-principal response cannot repaint protected context', async () => {
   const ui = await mount()
   try {
     ui.hold(); await ui.render()
     await ui.waitFor(() => ui.calls.some(path => path.includes('/resolve')))
-    await ui.render({ ...me, user: { ...me.user, id: parseUserId(binding.namespaceId), superAdmin: false } })
+    await ui.render({ ...me, context: { ...me.context, teamId: null },
+      user: { ...me.user, id: parseUserId(binding.namespaceId) } })
     ui.release(); await ui.flush()
     assert.equal(ui.text().includes('Permitted exact person'), false)
     assert.equal(ui.text().includes('permitted@example.invalid'), false)
@@ -311,7 +312,7 @@ test('reciprocal semantic roles retain denied, unsupported and unavailable state
     } finally { await ui.close() }
   }
 })
-test('an old successful response cannot repaint after a principal change while the pilot remains enabled', async () => {
+test('an old successful response cannot repaint after a principal change within the same team', async () => {
   const ui = await mount()
   try {
     ui.hold(); await ui.render()

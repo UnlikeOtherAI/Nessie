@@ -4,7 +4,7 @@ import { cashReceiptPeriodLocked, receiptBankLine } from './receipt-matching.js'
 import { loadCashAccount } from './accounts.js'
 import { amountWithCurrency, cashAmount, cashCurrency, cashDate, dayString, FinanceCashError } from './values.js'
 
-export type CashRowsResult = Pick<FinanceCashPage, 'scheduleHistory'> & {
+export type CashRowsResult = Pick<FinanceCashPage, 'scheduleHistory' | 'selectedReceiptStatus' | 'scheduleName'> & {
   rows: FinanceCashRow[]; total: number; selectedAccount?: FinanceCashRow; selectedEntry?: FinanceCashRow
 }
 const zero = new Prisma.Decimal(0)
@@ -123,5 +123,9 @@ export async function readCashMovements(db: Prisma.TransactionClient, bookId: st
   const movements = await db.financeCashEntry.findMany({ where: filter, skip: (q.page - 1) * FINANCE_CASH_PAGE_SIZE,
     take: FINANCE_CASH_PAGE_SIZE, orderBy: [{ bookedOn: 'desc' }, { id: 'asc' }], include: movementLinks })
   const rows = await movementRows(db, bookId, movements)
-  return { selectedAccount, total: await db.financeCashEntry.count({ where: filter }), rows }
+  const schedule = q.includeScheduleName && q.scheduleId ? await db.financeCashSchedule.findFirst({
+    where: { bookId, id: q.scheduleId }, select: { description: true },
+  }) : null
+  return { selectedAccount, ...(schedule && { scheduleName: schedule.description }),
+    total: await db.financeCashEntry.count({ where: filter }), rows }
 }

@@ -22,7 +22,8 @@ const extensions = new Set(['xlsx', 'xls', 'xlsm', 'xlsb', 'ods', 'csv', 'tsv', 
 let activeParsers = 0
 
 /** Parser isolation bounds CPU/time and V8 memory; no code/formula/macro evaluator exists. */
-export const parseCustomerImportWorkbook = async (bytes: Buffer, filename: string): Promise<CustomerImportWorkbook> => {
+export const parseCustomerImportWorkbook = async (bytes: Buffer, filename: string,
+  exactXlsxValues = false): Promise<CustomerImportWorkbook> => {
   const extension = extname(filename).slice(1).toLowerCase()
   if (!extensions.has(extension)) throw new CustomerImportError(400, 'UNSUPPORTED_FORMAT', 'Choose a supported spreadsheet file.')
   if (!bytes.length || bytes.length > COMMS_CUSTOMER_IMPORT_LIMITS.bytes) {
@@ -32,7 +33,7 @@ export const parseCustomerImportWorkbook = async (bytes: Buffer, filename: strin
   activeParsers++
   try { return await new Promise<CustomerImportWorkbook>((resolve, reject) => {
     const worker = new Worker(customerImportParserWorker, { eval: true,
-      workerData: { bytes, extension, limits: COMMS_CUSTOMER_IMPORT_LIMITS,
+      workerData: { bytes, extension, exactXlsxValues, limits: COMMS_CUSTOMER_IMPORT_LIMITS,
         modulePath: createRequire(import.meta.url).resolve('xlsx'),
         xmlModulePath: createRequire(import.meta.url).resolve('saxes') },
       resourceLimits: { maxOldGenerationSizeMb: 256, maxYoungGenerationSizeMb: 32, stackSizeMb: 4 },
