@@ -12,7 +12,7 @@ import { payrollAmounts } from '../src/services/finance-payroll/records.js'
 import { applyPayrollCommand, saveCalculatedPayrollEntry } from '../src/services/finance-payroll/command.js'
 import { registerPayrollRoutes } from '../src/routes/finance-payroll.js'
 import type { RouteDeps } from '../src/routes/types.js'
-import { admitLocalFinanceHuman } from './finance-authority.fixture.js'
+import { admitLocalFinanceHuman, createFinanceHumanAuthority } from './finance-authority.fixture.js'
 
 const base = '/api/finance/payroll'
 const sourceReference = 'Payroll provider statement 24'
@@ -21,23 +21,33 @@ const lines = [{ kind: 'earning', label: 'Base pay', amount: '9007199254740993.1
     amount: '0.25' }] as const
 const dates = { startOn: '2027-01-01', endOn: '2027-01-31', payOn: '2027-02-05', taxPayOn: '2027-02-06', currency: 'GBP' } as const
 const requireDb = process.env.DATABASE_URL ? test : test.skip
-async function setup(t: TestContext) {
+async function setup(t: TestContext, signed = false) {
   const db = new PrismaClient()
-  t.after(() => db.$disconnect())
-  const org = await db.organization.create({ data: {} })
+  const org = await db.organization.create({ data: signed ? {externalOrgId: randomUUID()} : {} })
   const project = await db.project.create({ data: { organizationId: org.id, name: 'Payroll verification' } })
-  const addTeam = () => db.team.create({ data: { projectId: project.id } })
+  const addTeam = () => db.team.create({ data: { projectId: project.id,
+    ...(signed && {externalOrgId:org.externalOrgId,externalTeamId:randomUUID()}) } })
   const team = await addTeam()
+  const authorities: Awaited<ReturnType<typeof createFinanceHumanAuthority>>[] = []
+  t.after(async () => {
+    try { await Promise.all(authorities.map(authority => authority.close())) } finally { await db.$disconnect() }
+  })
   const addActor = async (keys: (keyof typeof payrollRules)[], teamId = team.id) => {
-    const person = await db.user.create({ data: { superAdmin: true } })
+    const person = await db.user.create({ data: { superAdmin: true, ...(signed && {uoaSub:randomUUID()}) } })
     await db.teamMember.create({ data: { teamId, userId: person.id } })
     await db.organizationMember.create({ data: { organizationId: org.id, userId: person.id, role: 'owner' } })
     for (const key of keys) await createPolicyRule(db, { ...payrollRules[key], organizationId: org.id,
       scope: 'team', scopeId: teamId, effect: 'allow', createdBy: person.id, bindings: [{ actorType: 'user',
         actorId: person.id }] })
-    return admitLocalFinanceHuman(db, AuthorizedActionContextSchema.parse({ actor: { actorType: 'user',
+    const source = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user',
       actorId: person.id },
-      tenant: { organizationId: org.id, teamId }, actionContext: { requestId: randomUUID() } }))
+      tenant: { organizationId: org.id, teamId }, actionContext: { requestId: randomUUID(),
+        ...(signed && {uoaIdentity:{ subject:person.uoaSub!, organizationId:org.externalOrgId!,
+          teamId:team.externalTeamId!, tokenVersion:1 }}) } })
+    if (!signed) return admitLocalFinanceHuman(db, source)
+    const authority = await createFinanceHumanAuthority(db, source, [team.externalTeamId!])
+    authorities.push(authority)
+    return authority.admit()
   }
   const manager = await addActor(Object.keys(payrollRules) as (keyof typeof payrollRules)[])
   const book = await db.payrollBook.create({ data: { organizationId: org.id, teamId: team.id } })
@@ -71,7 +81,8 @@ async function setup(t: TestContext) {
     const entry = { action: 'entry' as const, periodId, employeeId, lines: [...lines], sourceReference, version: 1 }
     return { employeeId, periodId, termId, entry }
   }
-  return { db, org, team, manager, book, employerId, app, addTeam, addActor, session, post, write, draft, seed }
+  return { db, org, team, manager, authorities, book, employerId, app, addTeam, addActor,
+    session, post, write, draft, seed }
 }
 
 test('gross, net, refunds and employer liabilities retain currency precision', () => {
@@ -147,7 +158,8 @@ requireDb('people imports match pay numbers within one employer and can be undon
   assert.equal(inspected.statusCode, 200, inspected.body)
   const inspection = inspected.json().data
   assert.deepEqual(inspection.people, [])
-  const choices = { employerId: other.id, mapping: inspection.mapping, total: null, decisions: [{ row: 2, create: true }] }
+  const choices = { employerId: other.id, mapping: inspection.mapping, total: null,
+    decisions: [{ row: 2, create: true }] }
   const preview = (await post('check', { source, choices })).json().data
   assert.equal(preview.rows[0].status, 'create')
   const key = randomUUID()
@@ -438,7 +450,7 @@ requireDb('daily hours use dated rates and provider leave pay, stay private and 
 })
 
 requireDb('signed hours import previews dated rates, commits once and retains original source and undo history', async t => {
-  const f = await setup(t), { employeeId, periodId, termId } = await f.draft(null, f.seed)
+  const f = await setup(t, true), { employeeId, periodId, termId } = await f.draft(null, f.seed)
   const root = base + '/imports/hours-' + periodId
   const source = { name:'clock.tsv', bytes:Buffer.from('Pay number\tDate\tNormal hours\tNight\n' +
     'EMP-42\t2027-01-03\t2.5\t1\nEMP-42\t2027-01-04\t3\t').toString('base64') }
@@ -449,7 +461,9 @@ requireDb('signed hours import previews dated rates, commits once and retains or
     assert.equal(response.statusCode, 200, response.body)
     return response.json().data
   }
+  const signedBefore = f.authorities[0]!.state.signedRequests
   const inspected = await checked('inspect', { source })
+  assert.ok(f.authorities[0]!.state.signedRequests > signedBefore)
   assert.deepEqual(inspected.mapping, ['number','date','normalHours','ignore'])
   const choices = { mapping:['number','date','normalHours','extraHours'], decisions:[], total:null }
   const preview = () => checked('check', { source, choices })
@@ -473,7 +487,7 @@ requireDb('signed hours import previews dated rates, commits once and retains or
 })
 
 requireDb('staff hours import refuses restricted managers, missing grants and frozen periods', async t => {
-  const f = await setup(t), { periodId } = await f.draft(null, f.seed)
+  const f = await setup(t, true), { periodId } = await f.draft(null, f.seed)
   const url = base + '/imports/hours-' + periodId + '/inspect'
   const inspect = () => f.app.inject({ method:'POST', url, headers:{origin:'https://test.nessie.test'},
     payload:{ source:{ name:'hours.csv',bytes:Buffer.from('Pay number,Date,Hours\nEMP-42,2027-01-06,1').toString('base64') } } })
