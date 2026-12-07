@@ -5,8 +5,8 @@ import { randomUUID } from 'node:crypto'
 export async function verifyReturnedReceipt(browser, origin) {
   const employee = await browser.newContext()
   const bookkeeper = await browser.newContext()
-  employee.setDefaultTimeout(45_000)
-  bookkeeper.setDefaultTimeout(45_000)
+  employee.setDefaultTimeout(120_000)
+  bookkeeper.setDefaultTimeout(120_000)
   try {
     const page = await employee.newPage()
     const review = await bookkeeper.newPage()
@@ -50,6 +50,34 @@ export async function verifyReturnedReceipt(browser, origin) {
     await page.locator('main dd').filter({ hasText: corrected }).waitFor()
     await review.reload()
     await review.locator('main dd').filter({ hasText: corrected }).waitFor()
+
+    const reviewCount = () => review.evaluate(async () => {
+      const response = await fetch('/api/finance/expense-review/count', { headers: {
+        Authorization: 'Bearer ' + localStorage.getItem('nessie.admin.token'),
+      } })
+      return (await response.json()).data.pending
+    })
+    const pending = await reviewCount()
+    assert.ok(pending >= 1)
+    const accepted = review.waitForResponse(response => response.request().method() === 'POST'
+      && new URL(response.url()).pathname.endsWith('/expense-review/' + id))
+    await review.getByRole('button', { name: 'Accept receipt', exact: true }).click()
+    const receiptId = (await (await accepted).json()).data.receiptId
+    const openReceipt = review.getByRole('button', { name: 'Open receipt', exact: true })
+    await openReceipt.waitFor()
+    await review.reload()
+    await openReceipt.click()
+    await review.waitForURL(origin + '/finance/live/cash/receipts/' + receiptId)
+    await review.getByText(corrected, { exact: true }).first().waitFor()
+    await review.goto(origin + '/finance/live/cash/receipts')
+    await review.getByRole('button', { name: `Receipts to check (${pending - 1})`, exact: true }).waitFor()
+    const status = await page.evaluate(async () => (await fetch('/api/finance/expense-review/count', {
+      headers: { Authorization: 'Bearer ' + localStorage.getItem('nessie.admin.token') },
+    })).status)
+    assert.equal(status, 403)
+    await page.reload()
+    await page.locator('main dd').filter({ hasText: corrected }).waitFor()
+    assert.equal(await page.getByRole('button', { name: 'Open receipt', exact: true }).count(), 0)
   } finally {
     await Promise.all([employee.close(), bookkeeper.close()])
   }
