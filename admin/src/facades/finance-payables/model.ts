@@ -25,7 +25,9 @@ export function payableBalances(balances: FinancePayablePage['balances'], locale
   }))
 }
 
-export function payableListTable(data: FinancePayablePage | UnpaidBillPage, locale: string, t: CashText): FinanceTableModel {
+export function payableListTable(
+  data: FinancePayablePage | UnpaidBillPage, locale: string, t: CashText,
+): FinanceTableModel {
   const { date, money } = payableFormats(locale)
   const teamList = !('supplier' in data)
   const labels = ['cash.reference', ...(teamList ? ['cash.supplier'] : []),
