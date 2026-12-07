@@ -60,6 +60,14 @@
       "types": "./src/email-signature-render.ts",
       "default": "./dist/email-signature-render.js"
     },
+    "./newsletter-email": {
+      "types": "./src/newsletter-email.ts",
+      "default": "./dist/newsletter-email.js"
+    },
+    "./newsletter-design": {
+      "types": "./src/newsletter-design.ts",
+      "default": "./dist/newsletter-design.js"
+    },
     "./t3-session": {
       "types": "./src/t3-session/index.ts",
       "default": "./dist/t3-session/index.js"
