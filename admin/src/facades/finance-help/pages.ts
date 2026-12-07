@@ -89,6 +89,10 @@ export const financeHelpPage = (pathname: string, search = ''): FinanceHelpPageI
   const query = new URLSearchParams(search)
   if (section === 'cash') return cashPage(rest.at(-2) === 'edit' ? rest.slice(0, -2) : rest, query)
   if (section === 'general-ledger') return !rest.length && query.get('proposal') ? 'ledgerProposal' : ledgerPage(rest)
+  if (section === 'invoices' && !rest.length) {
+    if (query.get('tab') === 'drafts') return 'drafts'
+    if (query.get('tab') === 'prepared') return 'invoicePreparations'
+  }
   if (section === 'invoices') return documentPage('invoice', rest)
   if (section === 'credits') return documentPage('credit', rest)
   if (section === 'clients') return rest.length === 0 ? 'clients' : rest.length === 5 ? 'client' : 'unknown'

@@ -1,10 +1,10 @@
 # Finance mock workspace
 
-Finance opens the selected team's live records. Choose **Demo with example records**
-to open the preview described here. Each example has a stable `/finance/:screen`
+Finance opens the selected team's live records. The first-time setup offers **See an example**
+to open the preview described here. Its notice returns to Finance. On desktop the live menu stays dimmed while an example is open. Each example has a stable `/finance/:screen`
 address and links to other examples. The phone section menu opens the live overview.
-Finance menu rows sit at the top level, without a repeated Finance group
-heading. Every row uses a shared icon, including
+The live Finance menu groups destinations by the work they support. Invoices has an addressable
+status strip for issued invoices, drafts and numbered preparations. The authored example menu is available inside the example screens. Every row uses a shared icon, including
 the Clients return row in restricted scenarios.
 Installed phone wrappers expose Finance in their Clients menu because their
 native tab lists are fixed. The existing screen bridge projects Finance onto

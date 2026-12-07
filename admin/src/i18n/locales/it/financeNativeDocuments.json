@@ -5,7 +5,7 @@
     "title": "Fattura {{number}}",
     "gross": "Lordo registrato",
     "balance": "Saldo fattura registrato",
-    "payments": "Incassi registrati allocati",
+    "payments": "Pagamenti imputati",
     "credits": "Note di credito allocate",
     "due": "Da pagare",
     "balanceNote": "Solo le allocazioni native registrate riducono questo saldo. Una nota di credito non allocata non paga una fattura."

@@ -1,3 +1,6 @@
+import { invoicePanel } from '../native-summary/invoice-stage'
+import type { ReactNode } from 'react'
+import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { NativeActionKind } from '../../../../facades/finance-native-actions/contracts'
@@ -18,8 +21,8 @@ const names = pagedListParamNames('')
 const validCursor = (value: string) => value.length <= 4096 && /^[a-zA-Z0-9_-]+$/.test(value)
 const size = 25
 
-export function FinanceNativePreparationInventory({ ledgerId, kind, origin }: {
-  ledgerId: string; kind: NativeActionKind; origin?: PreparationOrigin;
+export function FinanceNativePreparationInventory({ ledgerId, kind, origin, views, createAction, storageError }: {
+  ledgerId: string; kind: NativeActionKind; origin?: PreparationOrigin; views?: ReactNode; createAction?: PageHeaderAction; storageError?: ReactNode;
 }) {
   const { t } = useTranslation('financeNativeActions')
   const { t: documents } = useTranslation('financeNativeDocuments')
@@ -51,22 +54,26 @@ export function FinanceNativePreparationInventory({ ledgerId, kind, origin }: {
         next.delete('draftId')
         next.delete('originalInvoiceId')
         return next
-      })} title={title} leading={<Icon name="fileText" size="lg" />} onBack={() => {
+      })} actions={createAction ? [createAction] : []} title={views ? finance('menu.invoices') : title} leading={<Icon name="fileText" size="lg" />} onBack={() => {
       const target = origin && 'draftId' in origin ? '/finance/live/drafts/' + encodeURIComponent(origin.draftId)
         : origin && 'originalInvoiceId' in origin ? nativeDocumentPath('invoice', origin.originalInvoiceId)
           : nativeDocumentPath(kind)
       void open(target)
     }} />
     <PageBody>
-      {!valid || query.isError ? <>
-        <p role="alert">{t('preparation.unavailable')}</p>
-        <button type="button" className="admin-button admin-button-secondary min-h-11" onClick={() => {
-          if (valid) query.refetch()
-          else setParams(current => firstPageParams(current, names))
-        }}>{t('reload')}</button>
-      </> : data ? <div data-nessie-private><FinanceDataTable model={table} onOpen={id => {
-        if (query.canUse()) void open(preparationPath(kind, id))
-      }} /></div> : <p role="status">{t('loading')}</p>}
+      {views}
+      <div className="grid min-w-0 gap-4" {...(views ? invoicePanel('prepared') : {})}>
+        {storageError}
+        {!valid || query.isError ? <>
+          <p role="alert">{t('preparation.unavailable')}</p>
+          <button type="button" className="admin-button admin-button-secondary min-h-11" onClick={() => {
+            if (valid) query.refetch()
+            else setParams(current => firstPageParams(current, names))
+          }}>{t('reload')}</button>
+        </> : data ? <div data-nessie-private><FinanceDataTable model={table} onOpen={id => {
+          if (query.canUse()) void open(preparationPath(kind, id))
+        }} /></div> : <p role="status">{t('loading')}</p>}
+      </div>
     </PageBody>
     {data ? <PageFooter><PaginationFooter showPageSize={false} pageSize={size}
       onPageSizeChange={() => undefined} page={page} canPrevious={page > 0} canNext={Boolean(data.nextCursor)}

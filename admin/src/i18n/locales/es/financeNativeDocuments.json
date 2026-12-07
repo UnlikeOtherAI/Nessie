@@ -5,7 +5,7 @@
     "title": "Factura {{number}}",
     "gross": "Bruto registrado",
     "balance": "Saldo de factura registrado",
-    "payments": "Cobros registrados asignados",
+    "payments": "Pagos aplicados",
     "credits": "Abonos asignados",
     "due": "Pendiente",
     "balanceNote": "Solo las asignaciones nativas registradas reducen este saldo. Un abono sin asignar no paga una factura."

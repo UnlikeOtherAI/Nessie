@@ -7,12 +7,12 @@
   "issuer": "Emittente e numerazione",
   "invoices": "Fatture",
   "credits": "Note di credito",
-  "settlements": "Incassi e rimborsi registrati",
+  "settlements": "Pagamenti ricevuti",
   "retry": "Riprova",
   "more": "Altre funzioni finanziarie",
   "drafts": "Bozze di fatture",
   "clients": "Scegli cliente",
-  "demo": "Demo con dati di esempio",
+  "demo": "Questi esempi contengono dati fittizi.",
   "allFinance": "Mostra tutti i documenti finanziari",
   "state": {
     "loading": "Lettura dei documenti finanziari interni…",
@@ -43,5 +43,32 @@
   "bucket": "Dal {{start}} al {{end}}",
   "scheduleEmpty": "Nessun importo contrattuale è dovuto in questa selezione registrata.",
   "scheduleUnavailable": "Le scadenze contrattuali non sono disponibili. Le prove mancanti non vengono considerate pari a zero.",
-  "returnToFinance": "Torna alle finanze del team"
+  "returnToFinance": "Torna alle finanze del team",
+  "myDesk": "Le mie retribuzioni e spese",
+  "suppliersAndBills": "Fornitori e fatture passive",
+  "settingsDoor": "Configura in Admin › Impostazioni finanziarie",
+  "groups": {
+    "cash": "Entrate e uscite",
+    "sales": "Vendite",
+    "people": "Personale e retribuzioni",
+    "books": "Contabilità"
+  },
+  "stages": {
+    "issued": "Tutte le fatture emesse",
+    "drafts": "Bozze",
+    "prepared": "Pronte per l’emissione"
+  },
+  "setup": {
+    "account": "Aggiungi il conto che usi per pagare",
+    "expense": "Registra la prima ricevuta o importa un estratto conto",
+    "invoice": "Configura la fatturazione quando devi emettere una fattura per un cliente"
+  },
+  "example": "Vedi un esempio",
+  "ownOnly": "Puoi presentare le ricevute e consultare la tua retribuzione. Il team decide chi può lavorare sui suoi conti.",
+  "pilot": "Alcuni team stanno provando le funzioni finanziarie. Non hai ancora accesso ai conti del tuo team.",
+  "toDo": "Da fare",
+  "awaitingEntry": "Ricevute da registrare ({{count}})",
+  "unmatchedLines": "Movimenti bancari da riconciliare ({{count}})",
+  "cashClear": "Le ricevute e i movimenti bancari sono aggiornati.",
+  "pageMissing": "Questa pagina di Finanze non esiste."
 }

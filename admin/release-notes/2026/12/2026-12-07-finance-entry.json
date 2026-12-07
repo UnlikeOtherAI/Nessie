@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Start an invoice from Finance",
+  "changes": [
+    "Open Invoices to start a new invoice or switch between issued invoices, drafts and documents ready to issue. Finance groups the destinations available to you and calls customer payments Payments received.",
+    "Teams setting up their books can open an example from Finance. Returning teams can open receipts awaiting entry and unmatched bank lines. Finance Help links to the published guide."
+  ]
+}

@@ -22,9 +22,11 @@ import { ClientFinanceContext } from '../components/features/finance/live/Client
 import { FinanceClientState } from '../components/features/finance/live/FinanceClientState'
 import { useFinanceClientAdmission } from '../facades/finance-clients/hooks'
 import { financeRouteReference } from '../facades/finance-clients/model'
+import { Notice } from '../components/primitives/Notice'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { PageBody } from '../components/shared/PageBody'
 import { FinanceNativeHome } from '../components/features/finance/native-summary/FinanceNativeHome'
+import { FinanceInvoiceInventory } from '../components/features/finance/native-summary/FinanceInvoiceInventory'
 import { FinanceNativeRoute } from '../components/features/finance/native-summary/FinanceNativeRoute'
 import { FinanceNativeIssueDoorway } from '../components/features/finance/native-summary/FinanceNativeIssueDoorway'
 import { GeneralLedgerWorkspace } from '../components/features/finance/general-ledger/GeneralLedgerWorkspace'
@@ -36,14 +38,16 @@ const FinancePageContent = () => {
   const params = useParams()
   const { pathname } = useLocation()
   const { t } = useTranslation('finance')
+  const { t: summary } = useTranslation('financeNativeSummary')
+  const { t: shell } = useTranslation('shell')
   const admission = useFinanceClientAdmission()
   const open = useOpenRoute()
   if (pathname === '/finance/live/issuer') return <FinanceSettingsRedirect section="issuer" />
   if (pathname === '/finance/live/cash/preferences') return <FinanceSettingsRedirect section="reporting" />
   if (pathname === generalLedgerPath + '/accounts/new') return <FinanceSettingsRedirect section="ledger" add="account" />
-  if (pathname === '/finance' || pathname === '/finance/live') return <FinanceNativeHome />
+  if (pathname === '/finance' || pathname === '/finance/live') return <FinanceNativeHome key={admission.identity} />
   if (pathname === '/finance/live/month-end') return <MonthlyAccountantPackage key={admission.identity} />
-  if (pathname === generalLedgerPath || pathname.startsWith(generalLedgerPath + '/'))
+  if (pathname === generalLedgerPath || ['accounts', 'history', 'sources', 'close'].includes(params.ledgerArea ?? '') || params.journalId)
     return <GeneralLedgerWorkspace key={admission.identity + (params.journalId ?? 'ledger-views')} />
   if (pathname === unpaidBillsPath) return <UnpaidBills key={admission.identity} />
   if (params.cashArea === 'operations' && !params.cashRecordId) return <CashOperationLookup key={admission.identity} />
@@ -58,6 +62,7 @@ const FinancePageContent = () => {
   if (cash.success) return <CashWorkspace key={JSON.stringify([admission.identity, cash.data, params.cashRecordId])}
     area={cash.data} recordId={params.cashRecordId} />
   const nativeDocuments = /^\/finance\/live\/(?:invoices|credits)(?:\/preparations(?:\/[^/]+)?|\/[^/]+)?$/
+  if (pathname === '/finance/live/invoices') return <FinanceInvoiceInventory key={admission.identity} />
   if (nativeDocuments.test(pathname) || /^\/finance\/live\/(?:issuer|settlements(?:\/[^/]+)?)$/.test(pathname))
     return <FinanceNativeRoute />
   const draftInventory = pathname === '/finance/live/drafts'
@@ -74,6 +79,13 @@ const FinancePageContent = () => {
   const reference = financeRouteReference(params, admission.organizationId, admission.teamId)
   if (picker && admission.enabled) return <FinanceLiveClients key={admission.identity} />
   const exact = pathname.startsWith('/finance/live/clients/') && pathname.split('/').length === 9
+  if (!exact && !picker) return <div className="flex h-full min-h-0 flex-col" data-finance-live="not-found">
+    <ScreenHeader title={t('title')} onBack={() => { void open('/finance') }} />
+    <PageBody><p role="status">{summary('pageMissing')}</p>
+      <button type="button" className="admin-button admin-button-secondary min-h-11 self-start"
+        onClick={() => { void open('/finance') }}>{shell('navigation.parents.backFinance')}</button>
+    </PageBody>
+  </div>
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-finance-live={picker ? 'picker' : 'context'}>
     <ScreenHeader title={t(picker ? 'live.chooseClient' : 'live.clientFinance')}
       leading={<Icon name="credits" size="lg" />}
@@ -94,12 +106,12 @@ export const FinancePage = () => {
   return live ? <ConnectedFinanceNativeProvider>
     <FinanceLiveHelp><FinancePageContent /></FinanceLiveHelp>
   </ConnectedFinanceNativeProvider> : <div className="flex h-full min-h-0 flex-col">
-    <aside className="flex items-center justify-between gap-3 border-b border-[color:var(--border)] px-4 py-2 text-sm">
+    <Notice tone="info" className="flex items-center justify-between gap-3">
       <span>{summary('demo')}</span>
-      <button type="button" className="admin-button admin-button-secondary" onClick={() => { void open('/finance') }}>
+      <button type="button" className="admin-button admin-button-secondary min-h-11" onClick={() => { void open('/finance') }}>
         {summary('returnToFinance')}
       </button>
-    </aside>
+    </Notice>
     <div className="min-h-0 flex-1"><FinancePreviewPage /></div>
   </div>
 }
