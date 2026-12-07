@@ -36,7 +36,8 @@ export function registerPayrollImport(app:FastifyInstance,deps:RouteDeps) {
       return protect(rules(target),() => unrestricted(deps.prisma,actor,async() => {
         if (step === 'apply') {
           const input = parse(applySchema,req.body,reply)
-          if (input) return applyImport(deps.prisma,actor,target,input,deps.uoaAssuranceResolver, deps.payrollRosterTransport)
+          if (input) return applyImport(deps.prisma, actor, target, input,
+            deps.uoaAssuranceResolver, deps.payrollRosterTransport)
           return
         }
         if (step === 'undo') {
@@ -47,7 +48,8 @@ export function registerPayrollImport(app:FastifyInstance,deps:RouteDeps) {
         const input = step === 'check' ? parse(checkSchema,req.body,reply) : parse(inspectInput,req.body,reply)
         if (!input) return
         const choices = 'choices' in input ? choicesSchema.parse(input.choices) : undefined
-        if (choices) await validateImportSubjects(deps.prisma, actor, target, choices, deps.uoaAssuranceResolver, deps.payrollRosterTransport)
+        if (choices) await validateImportSubjects(deps.prisma, actor, target, choices,
+          deps.uoaAssuranceResolver, deps.payrollRosterTransport)
         const table = await readTable(input.source)
         return deps.prisma.$transaction(async tx => {
           const book = await tx.payrollBook.findUnique({where:{organizationId_teamId:{
