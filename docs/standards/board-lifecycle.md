@@ -128,3 +128,13 @@ team opens it from the project directory. Its selected team, current membership
 and live board grant qualify each read and ticket edit. The grant gives no
 access to the project or its other boards. Sharing preferences belong to the
 original team. A person with view-only source access can grant view access.
+
+Board editors can also grant **Can view and comment**, **Can create and edit own tickets**, or
+**Can edit**. All four levels can read the board and ticket discussions. Commenting adds a
+text comment to the Nessie ticket. With own-ticket access, creation assigns the ticket to
+the caller. Only its current human assignee can edit via that grant. Reassignment or
+unassignment leaves viewing and commenting available. The edit checks the assignee in the
+database update alongside the ticket version. Existing managed, archived and workflow
+ticket editing restrictions still apply. Archived tickets have read-only discussions.
+Run `pnpm exec turbo run test:shared-boards --filter=@nessie/api` with an isolated
+`DATABASE_URL` to exercise grants, handoff, commenting and revocation.

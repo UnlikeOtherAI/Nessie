@@ -104,7 +104,9 @@ dbTest(
         url: settings,
         payload: { organizationId: entry.organizationId, teamId, access, previousAccess },
       })
-    assert.equal((await setAccess('write', null)).statusCode, 403)
+    for (const mode of ['comment', 'contribute', 'write']) {
+      assert.equal((await setAccess(mode, null)).statusCode, 403)
+    }
     assert.equal((await setAccess('read', null, 'not-a-membership')).statusCode, 403)
     const granted = await setAccess('read', null)
     assert.equal(granted.statusCode, 200, granted.body)
@@ -153,14 +155,54 @@ dbTest(
     assert.equal(stored.status, 'in_progress')
     assert.equal(stored.boardId, s.boardId)
     actor = source
-    assert.equal((await setAccess('read', 'write')).statusCode, 200)
+    assert.equal((await setAccess('contribute', 'write')).statusCode, 200)
     actor = recipient
+    const own = await write({ ...ticket, title: 'Receiving team ticket' })
+    assert.equal(own.statusCode, 200, own.body)
+    const ownId = own.json().data.id
+    const getOwn = async () => (await app.inject({ url })).json().data.tasks
+      .find((item: { id: string }) => item.id === ownId)
+    const editOwn = async () => write({ ...ticket, ticket: { id: ownId, updatedAt: (await getOwn()).updatedAt } })
+    const comments = `${url}/tickets/${ownId}/comments`
+    const comment = () => app.inject({ method: 'POST', url: comments, payload: { body: 'Handoff note' } })
+    assert.equal((await getOwn()).viewerCanEdit, true)
+    assert.equal((await editOwn()).statusCode, 200)
+    const unrelated = { ...edit, ticket: { id: card.id, updatedAt: stored.updatedAt.toISOString() } }
+    assert.equal((await write(unrelated)).statusCode, 409)
+    for (const assigneeUserId of [s.sourceUserId, null]) {
+      await prisma.task.update({ where: { id: ownId }, data: { assigneeUserId } })
+      assert.equal((await getOwn()).viewerCanEdit, false)
+      assert.equal((await editOwn()).statusCode, 409)
+      assert.equal((await comment()).statusCode, 200)
+    }
+    actor = source
+    assert.equal((await setAccess('comment', 'contribute')).statusCode, 200)
+    actor = recipient
+    assert.equal((await write(ticket)).statusCode, 403)
+    assert.equal((await editOwn()).statusCode, 403)
+    assert.equal((await comment()).statusCode, 200)
+    const discussion = (await app.inject({ url: comments })).json().data
+    assert.equal(discussion.total, 3)
+    assert.equal(discussion.comments[0].body, 'Handoff note')
+    const outside = await prisma.task.create({
+      data: { organizationId: s.recipientOrganizationId, teamId: s.recipientTeamId },
+    })
+    const outsideUrl = `${url}/tickets/${outside.id}/comments`
+    assert.equal((await app.inject({ url: outsideUrl })).statusCode, 404)
+    assert.equal((await app.inject({ method: 'POST', url: outsideUrl, payload: { body: 'Hello' } })).statusCode, 404)
+    actor = source
+    assert.equal((await setAccess('read', 'comment')).statusCode, 200)
+    actor = recipient
+    assert.equal((await comment()).statusCode, 403)
+    assert.equal((await app.inject({ url: comments })).statusCode, 200)
     assert.equal((await write(ticket)).statusCode, 403)
     actor = source
     destinationMembership = false
     assert.equal((await setAccess('write', 'read')).statusCode, 403)
     assert.equal((await setAccess(null, 'read')).statusCode, 200)
     actor = recipient
+    assert.equal((await comment()).statusCode, 404)
+    assert.equal((await app.inject({ url: comments })).statusCode, 404)
     assert.deepEqual((await list()).json().data, [])
     assert.equal((await app.inject({ url })).statusCode, 404)
     assert.equal((await write(ticket)).statusCode, 404)

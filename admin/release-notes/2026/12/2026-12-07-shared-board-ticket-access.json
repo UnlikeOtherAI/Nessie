@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Choose what another team can do on a shared board",
+  "changes": [
+    "In Board settings → Sharing, allow a team to view and comment, or to create tickets and edit those assigned to them. After a handoff, they can still read and comment.",
+    "Each team's access level appears as a coloured pill beside its Edit access button."
+  ]
+}
