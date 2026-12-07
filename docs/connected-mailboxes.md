@@ -12,6 +12,11 @@ In **Clients → Inbox → Accounts**, open a private address marked **Only you*
 to read it. Its menu opens **Mailbox settings**. A team channel opens the
 team conversation queue. **Mailboxes → All** opens the mailbox overview.
 
+On iPhone and iPad, opening a connected mailbox from **Clients → Inbox →
+Accounts** takes you to the native mail reader. Use **Folders** to switch
+folders, tap a message to read it or preview an attachment, and use **New email**
+or **Reply** to open the composer.
+
 The `/mail` review surface reads Gmail and SMTP/IMAP accounts live. It lists
 structural threads, opens the complete bounded conversation, and lets an
 entitled person compose or reply. The provider still holds the mail: Nessie

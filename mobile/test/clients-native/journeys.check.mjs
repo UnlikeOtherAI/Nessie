@@ -1,3 +1,4 @@
+import { mailAccountIds } from './journeys.mjs'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
@@ -32,10 +33,10 @@ export async function checkFirstEmail({ read, request, control, state }) {
 }
 
 export async function checkMailbox({ read, request, state }) {
-  const folders = await read('/api/accounts/mailbox%3Amailbox-1/mail-automation')
+  const mailbox = `/api/mail/accounts/mailbox/${mailAccountIds.operations}`
+  const folders = await read(mailbox + '/folders')
   const folder = folders.folders.find(row => row.name === 'Studio reviews').id
   const query = '?folder=' + encodeURIComponent(folder)
-  const mailbox = '/api/mail/accounts/mailbox/mailbox-1'
   assert.ok(!(await read(mailbox + '/threads')).items.some(row => row.subject === 'November colour proof'))
   const listing = await read(mailbox + '/threads' + query)
   const thread = mailbox + '/threads/' + listing.items[0].id

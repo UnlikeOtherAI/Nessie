@@ -10,6 +10,7 @@ struct NativeMailInboxView: View {
   @StateObject private var store: MailInboxStore
 
   let usesExternalNavigation: Bool
+  let routesFolderSelection: Bool
   let selectedThreadKey: String?
   let navigate: (String) -> Void
   let openCompose: (ChatPath.MailComposeRouteTarget) -> Void
@@ -30,6 +31,7 @@ struct NativeMailInboxView: View {
     folder: String?,
     filter: MailFilterTab = .all,
     usesExternalNavigation: Bool = true,
+    routesFolderSelection: Bool = false,
     selectedThreadKey: String? = nil,
     bar: ChatPageBar? = nil,
     navigate: @escaping (String) -> Void,
@@ -40,6 +42,7 @@ struct NativeMailInboxView: View {
     self.routeFolder = folder
     self.routeFilter = filter
     self.usesExternalNavigation = usesExternalNavigation
+    self.routesFolderSelection = routesFolderSelection
     self.selectedThreadKey = selectedThreadKey
     self.bar = bar
     self.navigate = navigate
@@ -92,12 +95,10 @@ struct NativeMailInboxView: View {
       MailFolderSwitcherSheet(
         store: store,
         onSelectAll: {
-          showFolderSheet = false
-          Task { await store.select(account: nil) }
+          selectFolder(account: nil, folder: nil)
         },
         onSelectFolder: { accountRef, folderID in
-          showFolderSheet = false
-          Task { await store.select(account: accountRef, folder: folderID) }
+          selectFolder(account: accountRef, folder: folderID)
         }
       )
       .environmentObject(palette)
@@ -115,6 +116,15 @@ struct NativeMailInboxView: View {
         )
         .environmentObject(palette)
       }
+    }
+  }
+
+  private func selectFolder(account: ChatPath.MailAccountRouteRef?, folder: String?) {
+    showFolderSheet = false
+    if routesFolderSelection {
+      navigate(ChatPath.canonicalPath(for: .mailInbox(account: account, folder: folder, filter: nil)))
+    } else {
+      Task { await store.select(account: account, folder: folder) }
     }
   }
 
@@ -152,6 +162,7 @@ struct NativeMailInboxView: View {
           Image(systemName: "folder")
         }
         .accessibilityLabel(L("Folders"))
+        .accessibilityIdentifier("nessie.native.mail.folders")
 
         if !store.threads.isEmpty {
           Button(store.isEditing ? L("Done") : L("Select")) {
@@ -620,6 +631,7 @@ private struct MailThreadRowView: View {
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
+    .accessibilityIdentifier("nessie.native.mail.thread-row")
   }
 
   private var statusGutter: some View {

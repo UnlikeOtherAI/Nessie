@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Open mail and Clients settings natively on iOS",
+  "changes": [
+    "Open connected mailboxes from Clients and use the native folder picker, message reader and composer.",
+    "Open channel settings, sales lifecycle and other supported Clients settings in the native stack."
+  ]
+}

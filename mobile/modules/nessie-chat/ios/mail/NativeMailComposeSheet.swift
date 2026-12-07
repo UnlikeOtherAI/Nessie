@@ -466,6 +466,7 @@ struct NativeMailComposeSheet: View {
         .foregroundStyle(palette.textMuted)
         .frame(width: 58, alignment: .leading)
       TextField(L("Subject"), text: $subject)
+        .accessibilityIdentifier("nessie.native.mail.compose.subject")
         .font(.subheadline)
         .onChange(of: subject) { _, _ in scheduleAutosave() }
     }
@@ -1133,6 +1134,6 @@ struct NativeMailComposeSheet: View {
   }
 
   private func encodedSegment(_ value: String) -> String {
-    value.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(CharacterSet(charactersIn: "/"))) ?? value
+    ChatPath.encodedRouteSegment(value)
   }
 }

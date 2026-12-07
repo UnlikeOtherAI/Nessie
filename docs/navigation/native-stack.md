@@ -247,6 +247,15 @@ same destination and credential grants on phone and iPad. Changes from a native
 Clients page to its own query replace the current history entry. Links to other
 pages use the standard route action.
 
+An advertised Clients page can use the stack when its web navigation section is
+Admin or Channels. This includes channel settings, sales lifecycle and connected
+mail. Each connected mailbox in Clients → Inbox → Accounts opens its canonical
+Channels Inbox address. The build advertises `connectedMail` for the shared
+native Inbox controller, which uses the exact route and selected-team grant for
+account, folder, thread and compose. Compose returns to the opening screen on
+dismissal. Agent-card links and unsupported query parameters keep their web
+presentation.
+
 Inbox, Outreach and Newsletter keep their native screen state for the same
 path and admitted user, organisation and team. Filters replace the affected
 reads. A replacement grant revalidates protected data within the same scope

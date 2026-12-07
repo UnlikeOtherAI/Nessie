@@ -3,19 +3,23 @@ import UIKit
 
 @MainActor
 enum MailComposeSheetPresenter {
+  @discardableResult
   static func present(
     api: ChatAPI,
     target: ChatPath.MailComposeRouteTarget,
     palette: ChatPalette,
     from presenter: UIViewController?,
-    onSent: (() -> Void)? = nil
-  ) {
-    guard api.isActive, let presenter, presenter.viewIfLoaded?.window != nil else { return }
+    onSent: (() -> Void)? = nil,
+    onDismiss: (() -> Void)? = nil
+  ) -> UIViewController? {
+    guard api.isActive, let presenter, presenter.viewIfLoaded?.window != nil else { return nil }
     let root = findTopPresented(from: presenter)
     let sheet = NativeMailComposeSheet(api: api, target: target, onSent: onSent)
     let controller = NativeChatSheetController(rootView: LocalizedChatRoot(palette: palette, content: sheet))
     controller.modalPresentationStyle = .pageSheet
+    controller.onDismiss = onDismiss
     root.present(controller, animated: true)
+    return controller
   }
 
   private static func findTopPresented(from root: UIViewController) -> UIViewController {
@@ -102,7 +106,13 @@ final class InboxScreenController: UIHostingController<AnyView> {
     let navigate: (String) -> Void = { path in send("navigate", path) }
     let openCompose: (ChatPath.MailComposeRouteTarget) -> Void = { [weak self] target in
       guard let self else { return }
-      MailComposeSheetPresenter.present(api: self.api, target: target, palette: self.palette, from: self)
+      // Prefilled mailto content stays in the sheet, outside the navigation URL.
+      if !self.homeOwned, ChatPath.connectedMailRoute(self.path) != nil,
+        target.to == nil, target.subject == nil, target.body == nil {
+        send("navigate", ChatPath.canonicalPath(for: .mailCompose(target)))
+      } else {
+        MailComposeSheetPresenter.present(api: self.api, target: target, palette: self.palette, from: self)
+      }
     }
     let contentView: AnyView
     switch inboxRoute {
@@ -115,6 +125,7 @@ final class InboxScreenController: UIHostingController<AnyView> {
           folder: folder,
           filter: tab,
           usesExternalNavigation: true,
+          routesFolderSelection: !homeOwned && ChatPath.connectedMailRoute(path) != nil,
           selectedThreadKey: selectedThreadID,
           navigate: navigate,
           openCompose: openCompose
@@ -140,11 +151,14 @@ final class InboxScreenController: UIHostingController<AnyView> {
           folder: target.folder,
           filter: .all,
           usesExternalNavigation: true,
+          routesFolderSelection: !homeOwned && ChatPath.connectedMailRoute(path) != nil,
           selectedThreadKey: selectedThreadID,
           navigate: navigate,
           openCompose: openCompose
         )
-        .onAppear { openCompose(target) }
+        .onAppear {
+          MailComposeSheetPresenter.present(api: api, target: target, palette: palette, from: self)
+        }
       )
     case .threads:
       contentView = AnyView(
@@ -157,7 +171,7 @@ final class InboxScreenController: UIHostingController<AnyView> {
           .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
       )
     }
-    rootView = AnyView(LocalizedChatRoot(palette: palette, content: contentView))
+    rootView = AnyView(LocalizedChatRoot(palette: palette, content: contentView.id(ObjectIdentifier(api))))
     api.authorizationFailed = { send("renew", "") }
   }
 }

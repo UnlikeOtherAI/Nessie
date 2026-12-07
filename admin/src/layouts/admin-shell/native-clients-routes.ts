@@ -10,7 +10,15 @@ export const NATIVE_CLIENTS_SECTIONS = [
   'dashboard', 'inbox', 'outbox', 'contacts', 'addContacts', 'records', 'crmSettings', 'businesses',
   'newsletter', 'newsletterContent', 'forms', 'outreach', 'accounts', 'connect', 'settings', 'mail', 'calendar',
 ] as const
-export type NativeClientsSection = typeof NATIVE_CLIENTS_SECTIONS[number]
+// Canonical mail is handled by the shared Inbox controller and advertised separately
+// from the legacy Clients Mail view for compatibility with already-installed shells.
+export type NativeClientsSection = typeof NATIVE_CLIENTS_SECTIONS[number] | 'connectedMail'
+
+const MAIL_ACCOUNT_ID = '[a-fA-F0-9]{8}-(?:[a-fA-F0-9]{4}-){3}[a-fA-F0-9]{12}'
+export const NATIVE_CONNECTED_MAIL_RE = new RegExp(
+  `^/channels/inbox/(?:all|mail/(?:compose|(?:gmail|microsoft|mailbox)/${MAIL_ACCOUNT_ID}`
+    + '(?:/threads/[^/?#]+|/compose)?))/?$',
+)
 
 const ID = '[^/?#]+'
 
@@ -74,7 +82,9 @@ export const NATIVE_CLIENTS_ROUTES: ReadonlyArray<{ section: NativeClientsSectio
     pattern: /^\/(?:comms\/(?:saved-replies|email-tracking|translation-settings)|compose\/clients-intro)\/?$/,
   },
 
-  // Connected mailboxes.
+  { section: 'connectedMail', pattern: NATIVE_CONNECTED_MAIL_RE },
+
+  // Legacy Clients mailboxes.
   { section: 'mail', pattern: new RegExp(`^/mail(?:/${ID}/${ID}(?:/threads/${ID}|/compose)?)?/?$`) },
 
   // The team calendar.

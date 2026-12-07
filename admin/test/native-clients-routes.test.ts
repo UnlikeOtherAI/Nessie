@@ -58,6 +58,13 @@ test('every Clients address belongs to the section that draws it', () => {
     [`/mail/google/${id}`, 'mail'],
     [`/mail/google/${id}/threads/${id}`, 'mail'],
     [`/mail/google/${id}/compose`, 'mail'],
+    ['/channels/inbox/all', 'connectedMail'],
+    [`/channels/inbox/mail/mailbox/${id}?folder=Studio%20reviews`, 'connectedMail'],
+    [`/channels/inbox/mail/microsoft/${id}/threads/provider-thread`, 'connectedMail'],
+    [`/channels/inbox/mail/gmail/${id}/compose`, 'connectedMail'],
+    ['/channels/inbox/mail/compose', 'connectedMail'],
+    ['/channels/inbox/mail/gmail/gmail-1', null],
+    ['/channels/inbox/threads', null],
     ['/calendar', 'calendar'],
     ['/comms', null],
     ['/channels', null],
@@ -93,6 +100,7 @@ test('Clients edit and picker queries stay native and replace their own history 
     ['/calendar', '?edit=event-1'],
     [`/comms/records/nessie/${id}/deals/rec-1`, '?reference_scope=company'],
     [`/mail/google/${id}/compose`, '?compose=draft-1'],
+    [`/channels/inbox/mail/gmail/${id}`, '?folder=Studio%20reviews'],
   ]) {
     assert.equal(canPresentNativeChatLocation(pathname, { pathname, search, hash: '' }, 'REPLACE', null), true)
     assert.equal(replacesNativeClientsLocation(pathname + '?view=week', pathname + search), true)

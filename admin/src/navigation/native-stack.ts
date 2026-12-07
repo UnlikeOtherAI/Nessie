@@ -13,8 +13,9 @@
 
 import { useCallback, useContext, useEffect, useSyncExternalStore } from 'react'
 import { UNSAFE_LocationContext } from 'react-router-dom'
-import { NATIVE_SHELL_INFO_EVENT, nativeStackForm } from '../lib/native-shell'
+import { NATIVE_SHELL_INFO_EVENT, nativeClientsSections, nativeStackForm } from '../lib/native-shell'
 import { matchSurface } from './surfaces'
+import { isNativeClientsRoute } from '../layouts/admin-shell/native-clients-routes'
 
 export type NativeStackChange = {
   direction: 'back' | 'forward'
@@ -91,12 +92,12 @@ const subscribeShellInfo = (listener: () => void): (() => void) => {
   window.addEventListener(NATIVE_SHELL_INFO_EVENT, listener)
   return () => window.removeEventListener(NATIVE_SHELL_INFO_EVENT, listener)
 }
-export const isClientsStackRoute = (pathname: string): boolean => matchSurface(pathname)?.surface.section === 'comms'
+export const isClientsStackRoute = (pathname: string, sections = nativeClientsSections()): boolean =>
+  matchSurface(pathname)?.surface.section === 'comms' || isNativeClientsRoute(pathname, sections)
 
 const useNativeStackForm = (): ReturnType<typeof nativeStackForm> => {
   const pathname = useContext(UNSAFE_LocationContext)?.location.pathname
-  const inClients = Boolean(pathname && isClientsStackRoute(pathname))
-  const snapshot = useCallback(() => nativeStackForm(undefined, inClients), [inClients])
+  const snapshot = useCallback(() => nativeStackForm(undefined, Boolean(pathname && isClientsStackRoute(pathname))), [pathname])
   return useSyncExternalStore(subscribeShellInfo, snapshot, () => null)
 }
 
