@@ -1,3 +1,4 @@
+import type { NavigationSectionId } from '@nessie/schemas';
 import type { ReactNode } from 'react';
 import { matchSurface } from './surfaces';
 import { CircleDollarSign } from 'lucide-react';
@@ -20,15 +21,7 @@ export const matchesAdminRoute = (pathname: string): boolean =>
 export const matchesSettingsRoute = (pathname: string): boolean =>
   matchesPrefixes(SETTINGS_ROUTE_PREFIXES, pathname);
 
-export type WorkNavSectionId =
-  | 'channels'
-  | 'comms'
-  | 'finance'
-  | 'projects'
-  | 'dev'
-  | 'knowledge'
-  | 'admin'
-  | 'search';
+export type WorkNavSectionId = Exclude<NavigationSectionId, 'tables'>;
 
 /** A work section, or one of a family team's own (`family-sections.ts`). */
 export type NavSectionId = WorkNavSectionId | FamilySurfaceSection;

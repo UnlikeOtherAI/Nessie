@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Choose which sections team members can open",
+  "changes": ["In Admin → People, choose the team defaults or open a member to allow or deny an individual section. Docs and Channels stay available to everyone. Finance and payroll keep their own permissions."]
+}

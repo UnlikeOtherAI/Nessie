@@ -1,3 +1,4 @@
+import { SectionAccessMatrix } from '../../components/features/settings/SectionAccessMatrix'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -62,6 +63,8 @@ export const LocalPeopleRoster = ({ host, organisation, team }: LocalPeopleRoste
     scope, list === 'deactivated' ? 'DEACTIVATED' : 'ACTIVE', true, everyone ? undefined : team?.id,
   )
   const permissions = roster.query.data?.data.permissions
+  const manageSections = team && scope === 'team' && team.id === me?.context.teamId && me.context.teamInterface !== 'family'
+    && permissions?.manageSections === true ? team.id : undefined
   const [adding, setAdding] = useState(false)
 
   /*
@@ -129,6 +132,10 @@ export const LocalPeopleRoster = ({ host, organisation, team }: LocalPeopleRoste
       title={t('adminPages.people')}
     >
       <div className="grid w-full grid-cols-1 gap-4">
+        {manageSections && <details>
+          <summary className="cursor-pointer font-medium">{settingsT('sectionAccess.defaults')}</summary>
+          <SectionAccessMatrix teamId={manageSections} />
+        </details>}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           {/* One tab is no choice: a roster with only its members shows no strip. */}
           {tabValues.length > 1 ? (
@@ -166,6 +173,7 @@ export const LocalPeopleRoster = ({ host, organisation, team }: LocalPeopleRoste
             <RowList label={t('adminPages.people')}>
               {roster.items.map((person) => (
                 <LocalPersonRow
+                  sectionTeamId={manageSections}
                   canManage={permissions?.changeRole === true}
                   canSupervise={scope === 'team' && isOrganizationAdmin && team?.id === me.context.teamId}
                   canTransferOwnership={permissions?.transferOwnership === true}

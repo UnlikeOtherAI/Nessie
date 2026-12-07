@@ -1,4 +1,8 @@
+import { useTranslation } from 'react-i18next'
+import { Notice } from '../components/primitives/Notice'
+import { useAuthSession } from '../providers/auth-session-context'
 import type { ReactNode } from 'react'
+import { useOpenRoute } from './useOpenRoute'
 import { useLocation } from 'react-router-dom'
 import { RedirectRoute } from './RedirectRoute'
 import { matchSurface } from './surfaces'
@@ -13,12 +17,26 @@ import { useSectionFeatures } from '../providers/useSectionFeatures'
  * (`useSectionFeatures().landingFor`).
  */
 export const SectionFeatureGate = ({ children }: { children: ReactNode }) => {
+  const open = useOpenRoute()
+  const { me } = useAuthSession()
+  const { t } = useTranslation('settings')
   const { pathname, search } = useLocation()
   const { enabled, landingFor } = useSectionFeatures()
   // React Router accepts case-insensitive and percent-encoded static segments.
   // Classify the same address before any of its pages can mount.
   let routePath = pathname
   try { routePath = decodeURI(pathname) } catch { /* Malformed escapes cannot name a registered route. */ }
-  return enabled(matchSurface(routePath.toLowerCase())?.surface.section)
+  const path = routePath.toLowerCase().replace(/\/$/, '')
+  const surface = matchSurface(path)?.surface
+  if (me?.context.teamInterface !== 'family' && surface?.section === 'admin'
+    && (surface.root === '/settings' || path === '/admin/people')) return <>{children}</>
+  if (me?.context.teamInterface !== 'family' && me?.context.allowedSections && surface && !surface.section.startsWith('family-') && !enabled(surface.section)) {
+    return <main className="mx-auto grid max-w-lg gap-3 p-4"><Notice tone="danger">{t('sectionAccess.denied')}</Notice>
+      <button type="button" className="admin-button admin-button-secondary" onClick={() => void open('/channels')}>
+        {t('shell:navigation.channels')}
+      </button>
+    </main>
+  }
+  return enabled(surface?.section)
     ? <>{children}</> : <RedirectRoute to={landingFor({ pathname, search })} />
 }

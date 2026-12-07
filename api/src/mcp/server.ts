@@ -1,3 +1,4 @@
+import { canUseTeamSection } from '@nessie/team-admin'
 import { UoaRosterIdentityError } from '@nessie/team-admin'
 import type { T3CatalogToolServices } from '@nessie/executor-manage'
 import { boundedCodingSessionToolResult, type CodingSessionToolGateway } from '@nessie/executor-manage/coding-session-tools'
@@ -53,7 +54,15 @@ const inputJsonSchema = (tool: RegisteredTool): Tool['inputSchema'] => {
     : { type: 'object', properties: {} }
 }
 
-const runTool = async (connection: McpConnection, tool: McpToolDefinition, input: Record<string, unknown>) => {
+const mcpSection = (id: string) => {
+  if (id === 'documents' || id === 'tables') return null
+  if (id === 'projects' || id === 'finance') return id
+  if (id === 'coding-sessions') return 'dev'
+  if (id === 'agents' || id === 'team') return 'admin'
+  return 'comms'
+}
+
+const runTool = async (id: string, connection: McpConnection, tool: McpToolDefinition, input: Record<string, unknown>) => {
   const { teamId, ...toolInput } = input
   if (connection.requireTeamId && !teamId) return toolResult({ code: 'TEAM_REQUIRED', error: 'Choose a team from nessie_team_list.' }, true)
   const selected = selectConnectionTeam(connection.teams, teamId)
@@ -67,6 +76,10 @@ const runTool = async (connection: McpConnection, tool: McpToolDefinition, input
   }
   if ('error' in resolved) return toolResult(resolved, true)
   try {
+    const section = mcpSection(id)
+    if (section && !await canUseTeamSection(resolved.context.prisma, resolved.context.actorContext, section)) {
+      return toolResult({ code: 'TEAM_SECTION_DENIED', error: 'You do not have access to this section in the selected team.' }, true)
+    }
     const payload = await tool.run(resolved.context, toolInput)
     if (tool.returnsMcpResult) return boundedCodingSessionToolResult(payload)
     if (payload instanceof McpImageResult) {
@@ -142,12 +155,12 @@ export const buildNessieMcpServer = (
   const sections = nessieMcpToolSections(codingSessions, catalogServices, { tables: connection.tablesEnabled === true })
   const teamInput = connection.pathTeamId
     ? { teamId: z.literal(connection.pathTeamId).optional() } : teamIdInput()
-  const sectionTools = new Map<string, { tool: McpToolDefinition; registered: RegisteredTool }>()
-  for (const { tools } of sections) {
+  const sectionTools = new Map<string, { id: string; tool: McpToolDefinition; registered: RegisteredTool }>()
+  for (const { id, tools } of sections) {
     for (const tool of tools) {
       const registered = registerTool(server, { ...tool, inputSchema: { ...tool.inputSchema, ...teamInput } },
-        input => runTool(connection, tool, input))
-      sectionTools.set(tool.name, { tool, registered })
+        input => runTool(id, connection, tool, input))
+      sectionTools.set(tool.name, { id, tool, registered })
     }
   }
 
@@ -250,7 +263,7 @@ export const buildNessieMcpServer = (
       const toolInput = parsed.data as Record<string, unknown>
       const requiredEffect = tool.effectForInput?.(toolInput) ?? tool.effect
       if (requiredEffect !== effect) return wrongRunner(requiredEffect)
-      return runTool(connection, tool, toolInput)
+      return runTool(entry.id, connection, tool, toolInput)
     })
   }
 

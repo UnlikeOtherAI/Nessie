@@ -231,7 +231,15 @@ with one per-user order for each selected team. The shared resolved list drives
 the desktop rail, browser/native tabs and overflow; entitlement gates still apply.
 See [Appearance navigation](../testing/appearance-navigation.md).
 
-Every signed-in work team member can open Finance (`/finance`) and Dev (`/dev`)
+Team admins set work section defaults in Admin → People → Team section defaults.
+All eight sections start enabled. Channels and Docs stay enabled. In an active
+member’s details, choose Team default, Allow or Deny for each other section.
+An explicit choice lasts until it is changed back to Team default. A default
+change applies to everyone inheriting it, including people who join later.
+Nessie stores only selected-team rules and stable subjects. The People screen
+remains reachable from Team settings so a team administrator can change the rules.
+
+With the default policy, every signed-in work team member can open Finance (`/finance`) and Dev (`/dev`)
 from the main navigation or a direct link. On phones, the section order
 determines which destinations appear under More. Older native shells also offer
 Finance from Clients. The Finance demo is available to work team members. Live

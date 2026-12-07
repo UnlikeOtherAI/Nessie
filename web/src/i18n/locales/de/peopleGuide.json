@@ -111,6 +111,7 @@
     "accessLevels": {
       "title": "Passende Zugriffsstufe auswählen",
       "text": [
+        "Unter Admin → Personen legen Sie fest, welche Bereiche dem Team offenstehen. Bei einer Person können Sie einen Bereich ausdrücklich erlauben oder verweigern. Änderungen am Teamstandard gelten auch für neue Mitglieder. Dokumente und Kanäle bleiben zugänglich. Für Finanzen gelten zusätzliche Berechtigungen.",
         "Verwenden Sie unter <strong>Mitglieder</strong> die Option <strong>Rolle</strong>, um den Zugriff in diesem Team zu ändern. Organisationsweite Aufgaben legen Sie unter <strong>Organisationsrolle</strong> in <strong>Alle Personen der Organisation</strong> fest. Die verfügbaren Rollen und Aktionen hängen von Ihren Berechtigungen ab."
       ],
       "items": [

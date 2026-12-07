@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import test from 'node:test'
+import Fastify from 'fastify'
+import { PrismaClient } from '@prisma/client'
+import { allowedTeamSections, configurableTeamSections, type AuthorizedActionContext } from '@nessie/schemas'
+import { readTeamSectionPolicy } from '@nessie/team-admin'
+import { registerTeamSectionAccess } from '../src/routes/team-section-access.js'
+import { registerTeamSectionHook } from '../src/lib/team-section-hook.js'
+import type { RouteDeps } from '../src/routes/types.js'
+
+const dbTest = process.env.DATABASE_URL ? test : test.skip
+
+dbTest('team administrator sets live defaults and independent overrides without granting payroll authority', async () => {
+  const prisma = new PrismaClient()
+  const app = Fastify()
+  const org = await prisma.organization.create({ data: { name: 'Section access test' } })
+  const users = await Promise.all([0, 1, 2].map(() => prisma.user.create({ data: {
+    organizationMembers: { create: { organizationId: org.id, role: 'member' } },
+  } })))
+  const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Test project' } })
+  const teams = await Promise.all(['A', 'B'].map(name => prisma.team.create({ data: { projectId: project.id, name,
+    members: { create: users.slice(0, 2).map((u, i) => ({ userId: u.id, role: i ? 'member' as const : 'admin' as const })) } } })))
+  const [manager, member, newcomer] = [users[0]!, users[1]!, users[2]!] as const
+  const [a, b] = [teams[0]!, teams[1]!] as const
+  let selected = a.id
+  let person = manager.id
+  const actor = () => ({ tenant: { organizationId: org.id, teamId: selected },
+    actionContext: { requestId: randomUUID() }, actor: { actorType: 'user', actorId: person, roles: ['member'] } }) as AuthorizedActionContext
+  app.addHook('preHandler', async request => { request.actorContext = actor() })
+  registerTeamSectionHook(app, prisma)
+  registerTeamSectionAccess(app, { prisma, requireActorContext: actor } as unknown as RouteDeps)
+  app.get('/api/finance/test-record', async () => ({ ok: true }))
+  app.get('/api/finance/payroll/test-record', async (_, reply) => reply.code(403).send({ code: 'PAYROLL_REQUIRED' }))
+  const edit = (section: string, allowed: boolean | null, subject?: string, teamId = selected) =>
+    app.inject({ method: 'PATCH', url: '/api/team/section-access?' + new URLSearchParams({
+      teamId, ...(subject ? { subject } : {}),
+    }), payload: { section, allowed } })
+  const finance = () => app.inject({ method: 'GET', url: '/api/finance/test-record' })
+  try {
+    assert.deepEqual(allowedTeamSections(await readTeamSectionPolicy(prisma, a.id, member.id)), configurableTeamSections)
+    for (const fixed of ['channels', 'knowledge']) assert.equal((await edit(fixed, false)).statusCode, 400)
+    assert.equal((await edit('finance', false, undefined, b.id)).statusCode, 409)
+    assert.equal((await edit('finance', true, newcomer.id)).statusCode, 404)
+    assert.equal((await edit('finance', false)).statusCode, 200)
+    person = member.id
+    assert.equal((await finance()).statusCode, 403)
+    assert.equal((await edit('finance', true)).statusCode, 403)
+    selected = b.id
+    assert.equal((await finance()).statusCode, 200)
+    selected = a.id
+    person = manager.id
+    assert.equal((await edit('finance', true, member.id)).statusCode, 200)
+    await prisma.teamMember.create({ data: { userId: newcomer.id, teamId: a.id, role: 'member' } })
+    person = newcomer.id
+    assert.equal((await finance()).statusCode, 403)
+    person = member.id
+    assert.equal((await finance()).statusCode, 200)
+    assert.equal((await app.inject('/api/finance/payroll/test-record')).json().code, 'PAYROLL_REQUIRED')
+    person = manager.id
+    assert.equal((await edit('finance', false, member.id)).statusCode, 200)
+    assert.equal((await edit('finance', true)).statusCode, 200)
+    person = member.id
+    assert.equal((await finance()).statusCode, 403)
+    person = manager.id
+    assert.equal((await edit('finance', null, member.id)).statusCode, 200)
+    person = member.id
+    assert.equal((await finance()).statusCode, 200)
+  } finally {
+    await app.close()
+    await prisma.teamSectionRule.deleteMany({ where: { teamId: { in: teams.map(t => t.id) } } })
+    await prisma.teamMember.deleteMany({ where: { teamId: { in: teams.map(t => t.id) } } })
+    await prisma.team.deleteMany({ where: { projectId: project.id } })
+    await prisma.project.delete({ where: { id: project.id } })
+    await prisma.organizationMember.deleteMany({ where: { organizationId: org.id } })
+    await prisma.user.deleteMany({ where: { id: { in: users.map(u => u.id) } } })
+    await prisma.organization.delete({ where: { id: org.id } })
+    await prisma.$disconnect()
+  }
+})

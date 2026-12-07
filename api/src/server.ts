@@ -1,4 +1,5 @@
 import { registerBillingAccessHook } from './lib/billing-access-hook.js'
+import { registerTeamSectionHook } from './lib/team-section-hook.js'
 import { registerSupervisedMemberHook } from './lib/supervised-member-hook.js'
 import './instrument.js'
 import { createApiLoggerOptions, registerApiErrorReporting } from './lib/error-reporting.js'
@@ -295,6 +296,7 @@ export const buildApp = async (
       { ...deps, assuranceResolver: uoaAssuranceResolver }) })
   registerBillingAccessHook(app, prisma, { assuranceResolver: uoaAssuranceResolver })
   registerSupervisedMemberHook(app, prisma)
+  registerTeamSectionHook(app, prisma)
   registerAccountSlotGuard(app)
   // Per-domain route modules. Each `register<Domain>Routes(app, deps)` closes
   // over the shared `RouteDeps` (server context + buildApp-local resources),

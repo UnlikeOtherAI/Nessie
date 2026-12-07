@@ -3162,7 +3162,19 @@ model TeamCustomDomain {
   @@map("team_custom_domains")
 }
 
+model TeamSectionRule {
+  teamId  String  @map("team_id") @db.Uuid
+  subject String
+  section String
+  allowed Boolean
+  team    Team    @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, subject, section])
+  @@map("team_section_rules")
+}
+
 model Team {
+  sectionRules TeamSectionRule[]
   customDomain TeamCustomDomain?
   namedEmailSignatures NamedEmailSignature[]
   emailSignatureChoices EmailSignatureChoice[]
