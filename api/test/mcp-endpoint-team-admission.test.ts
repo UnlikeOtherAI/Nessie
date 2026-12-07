@@ -62,6 +62,7 @@ const fixture = async (multipleTeams = false, avatarGrant = false) => {
     executorT3CommandReceipt: { findUnique: forbiddenLaunchAccess('receipt') },
     executorT3Runtime: { findUnique: forbiddenLaunchAccess('runtime') },
     executorT3Environment: { findUnique: async (query: unknown) => { catalogReads.push(query); return null } },
+    agentAccessCredential: { updateMany: async () => ({ count: 1 }) },
     agentAccessCredentialTeam: { findMany: async () => multipleTeams
       ? [{ projectId: PROJECT, teamId: OTHER, uoaIdentity: identityFor(OTHER) }] : [] },
     scopedSetting: { findMany: async () => [] },

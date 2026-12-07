@@ -73,7 +73,7 @@ export const clientsMailboxConnectTools = (): McpToolDefinition[] => [
         provider: selectedProvider,
         OR: [
           { id: { in: selected } },
-          { id: { in: [...receiptIds] }, status: 'active', authorizationRevision: 1 },
+          { id: { in: [...receiptIds] }, status: 'active', authorizationRevision: 0 },
         ],
       })
     },

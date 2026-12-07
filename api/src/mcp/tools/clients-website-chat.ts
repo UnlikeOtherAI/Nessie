@@ -28,7 +28,10 @@ const withWebsiteChat = async <T>(
   return clientsCall(async () => {
     try {
       const actor = await marketingActor(context)
-      return actor ? await work(createWebsiteChatAccess({ prisma, knowledge, fileService }), actor) : NOT_IN_CLIENTS
+      if (!actor) return NOT_IN_CLIENTS
+      return await work(createWebsiteChatAccess({
+        prisma, knowledge: knowledge ?? undefined, fileService: fileService ?? undefined,
+      }), actor)
     } catch (error) {
       const { code, error: message, details } = websiteChatRefusal(error)
       return { code, error: message, ...(details ? { details } : {}) }
