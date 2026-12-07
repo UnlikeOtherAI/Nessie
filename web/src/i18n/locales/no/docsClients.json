@@ -4,7 +4,7 @@
     "text": [
       "I <strong>Admin › Økonomi › Arbeidsgivere og avdelinger</strong> legger du til en arbeidsgiver og velger landet før du fyller inn de juridiske opplysningene. I <strong>Lønn</strong> angir du virkningsdato og om en annen person må godkjenne. Legg til avdelingene og kostnadskodene deres.",
       "Under Administrasjon › Økonomi › Tilgang kan en teamadministrator med delegeringsrett eller en plattformadministrator velge et teammedlem og krysse av lønnsrollene. Velg bestemte eller alle avdelinger for godkjenning. Fjern avmerkingen og lagre for å ta bort en rolle.",
-      "En <strong>Lønnsadministrator</strong> forbereder lønnskjøringen. En <strong>Lønns godkjenner</strong> gjennomgår avdelingene vedkommende er tilordnet. Tilordne begge rollene ved behov, og gi separate rettigheter til oppgaver som eksport av lønn."
+      "En <strong>Lønnsadministrator</strong> forbereder lønnskjøringen. En <strong>Lønns godkjenner</strong> gjennomgår avdelingene vedkommende er tilordnet. Tilordne begge rollene ved behov, og gi separate rettigheter til oppgaver som eksport av lønn. Er du teamets eneste administrator, må du uttrykkelig gi deg selv rollen som lønnsansvarlig for å sette opp lønn. En synlig økonomimeny gir ikke tilgang til lønnsopplysninger."
     ]
   },
   "financePayrollTime": {
@@ -37,14 +37,14 @@
       "I lønn, velg <strong>Start en lønnskjøring</strong> og velg arbeidsgiver. Se gjennom de foreslåtte ukentlige eller månedlige datoene og juster perioden og faktisk <strong>Lønnsdato</strong> ved behov. For britisk lønn, kontroller den separate <strong>Lønnsdato for britisk skatt</strong> som brukes for PAYE. Endre PAYE-datoen ved behov.",
       "Åpne oppføringen for hver person for å gjennomgå inntekt, trekk og arbeidsgiverbidrag. Når du legger inn tall manuelt, fører du kilden til beløpet. For å bruke en konfigurert fast post, velg <strong>Legg til en fast lønnspost</strong>, velg posten og angi beløpet.",
       "Åpne <strong>Hva endret seg</strong> for å sammenligne utbetalt lønn med den forrige avsluttede kjøringen for samme arbeidsgiver og valuta. Åpne <strong>Summer</strong> for delsummer per avdeling. Gjennomgangen omfatter bare de personene og summene du har tilgang til.",
-      "Før godkjenning fører du opp alle som er berettiget for kjøringen, eller registrerer en grunn til hver utelatelse. Når du utelater noen fra en kjøring, angi om vedkommende ikke har krav på lønn for perioden eller blir betalt senere, og legg til en merknad. Utsatt lønn forblir i Krever oppmerksomhet til en fullført kjøring dekker disse datoene og inkluderer den personen.",
+      "Før godkjenning fører du opp alle som er berettiget for kjøringen, eller registrerer en grunn til hver utelatelse. Når du utelater noen fra en kjøring, angi om vedkommende ikke har krav på lønn for perioden eller blir betalt senere, og legg til en merknad. Følg opp utsatt lønn for den opprinnelige perioden. Sjekk om datoene overlapper før en ny lønnskjøring.",
       "Følg godkjenningsregelen for lønnskjøringen. Fullfør kjøringen for å utstede lønnsslipper. For å rette en fullført kjøring åpner du den og oppretter en korrigering for differansen."
     ],
     "after": [
       "Åpne <strong>Krever oppmerksomhet</strong> på siden Lønn for å finne lønnskjøringer du kan godkjenne eller fullføre. Når en kjøring krever en annen godkjenner, ber du en person med rollen for lønnsgodkjenning om å gjennomgå den.",
       "For å rette tidligere avtalevilkår åpner du personens <strong>Avtalevilkår</strong> og velger <strong>Rette en feil</strong>. Velg versjonen, angi korrekte opplysninger og oppgi en grunn. Se gjennom de låste lønnskjøringene som er listet der. For en fullført kjøring velger du <strong>Forbered korrigering</strong> for å åpne et utkast til differansen.",
-      "Etter at du har betalt utenfor Nessie, åpner du <strong>Betninger</strong> i den fullførte kjøringen og velger <strong>Merk som betalt</strong>. Fjern personene du ennå ikke har betalt. Angi datoen og hvor du betalte fra, legg deretter til en betalingsreferanse hvis du har en, og lagre. For å angre registreringen, oppgi en årsak. Originalen blir værende i Historikk.",
-      "Bruk din vanlige lønnsleverandør eller innleveringsprosess til å sende inn rapportering."
+      "Etter at du har betalt utenfor Nessie, åpner du <strong>Betninger</strong> i den fullførte kjøringen og velger <strong>Merk som betalt</strong>. Fjern personene du ennå ikke har betalt. Angi datoen og hvor du betalte fra, legg deretter til en betalingsreferanse hvis du har en, og lagre. For å angre registreringen, oppgi en årsak. Originalen blir værende i Historikk. Betalingsdatoen følger regnskapsbokens tidssone for rapportering. Inntil den er angitt, brukes UTC.",
+      "For de 27 EU-landene og Storbritannia kan du eksportere arbeidsdokumentene til regnskapsføreren. Bekreft identiteten din hvis eksporten omfatter din egen lønn. Bruk din vanlige lønnsleverandør eller innleveringsprosess til å sende inn rapportering."
     ]
   },
   "teamFinance": {

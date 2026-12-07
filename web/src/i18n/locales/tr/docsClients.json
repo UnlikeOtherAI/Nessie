@@ -4,7 +4,7 @@
     "text": [
       "<strong>Yönetim › Finans › İşverenler ve departmanlar</strong> bölümünde bir işveren ekleyin ve yasal bilgileri girmeden önce ülkesini seçin. <strong>Bordro</strong> bölümünde yürürlük tarihini ve ikinci bir kişinin onay vermesi gerekip gerekmediğini belirleyin. Departmanları ve maliyet kodlarını ekleyin.",
       "Yönetim › Finans › Erişim bölümünde yetkili bir ekip yöneticisi veya platform yöneticisi bir ekip üyesini seçip bordro rollerini işaretleyebilir. Onaylar için belirli departmanları veya tüm departmanları seçin. Bir rolü kaldırmak için işaretini kaldırıp kaydedin.",
-      "<strong>Bordro yöneticisi</strong> bordroyu hazırlar. <strong>Bordro onaylayıcısı</strong> kendisine atanan departmanları inceler. Gerektiğinde her iki rolü birlikte verin ve bordroyu dışa aktarma gibi görevler için ayrı yetkiler tanımlayın."
+      "<strong>Bordro yöneticisi</strong> bordroyu hazırlar. <strong>Bordro onaylayıcısı</strong> kendisine atanan departmanları inceler. Gerektiğinde her iki rolü birlikte verin ve bordroyu dışa aktarma gibi görevler için ayrı yetkiler tanımlayın. Ekibin tek yöneticisiyseniz bordroyu ayarlamak için bordro yöneticisi rolünü kendinize açıkça atayın. Finans bölümünün görünmesi maaşlara erişim sağlamaz."
     ]
   },
   "financePayrollTime": {
@@ -37,14 +37,14 @@
       "Bordroda <strong>Bordro dönemi başlat</strong> seçeneğini seçin ve işvereni belirleyin. Önerilen haftalık veya aylık tarihleri inceleyin; gerekiyorsa dönemi ve gerçek <strong>Ödeme günü</strong>nü ayarlayın. Birleşik Krallık bordrosu için PAYE'de kullanılan ayrı <strong>Birleşik Krallık vergilendirme ödeme tarihi</strong>ni kontrol edin. Gerekirse PAYE tarihini değiştirin.",
       "Her çalışanın kaydını açarak kazançları, kesintileri ve işveren katkılarını inceleyin. Tutarları elle girerken kaynağını belirtin. Yapılandırılmış düzenli bir kalem kullanmak için <strong>Düzenli bordro kalemi ekle</strong> seçeneğini seçin, kalemi belirleyin ve tutarını girin.",
       "Aynı işverene ve aynı para birimine ait önceki tamamlanmış bordro dönemiyle alınan net ödemeyi karşılaştırmak için <strong>Neler değişti</strong> bölümünü açın. Departman ara toplamlarını görmek için <strong>Toplamlar</strong> bölümünü açın. İnceleme yalnızca erişiminiz olan kişileri ve toplamları içerir.",
-      "Onaydan önce döneme dahil edilmesi gereken herkesi ekleyin veya her çıkarma için bir gerekçe kaydedin. Birini bir ödemeden çıkarırken, o dönem için ücret ödenmemesi gerektiğini mi yoksa daha sonra ödeneceğini mi belirtin ve bir not ekleyin. Ertelenen ödeme, tamamlanmış bir ödeme o tarihleri kapsayıp o kişiyi içerisine alana kadar Dikkat gerektiriyor durumunda kalır.",
+      "Onaydan önce döneme dahil edilmesi gereken herkesi ekleyin veya her çıkarma için bir gerekçe kaydedin. Birini bir ödemeden çıkarırken, o dönem için ücret ödenmemesi gerektiğini mi yoksa daha sonra ödeneceğini mi belirtin ve bir not ekleyin. Ertelenen ödemeyi asıl ücret dönemi için takip edin. Yeni bir bordro başlatmadan önce tarihlerin çakışıp çakışmadığını kontrol edin.",
       "Bordro çalışmasının onay kuralına uyun. Bordroları düzenlemek için çalışmayı tamamlayın. Tamamlanmış bir çalışmayı düzeltmek için onu açın ve fark için bir düzeltme oluşturun."
     ],
     "after": [
       "Onaylayabileceğiniz veya tamamlayabileceğiniz bordro dönemlerini bulmak için Bordro sayfasında <strong>Dikkat gerektiriyor</strong> bölümünü açın. Bir dönem ikinci bir onaylayıcı gerektiriyorsa, bordro onaylama rolüne sahip başka bir kişiden incelemesini isteyin.",
       "Önceki koşulları düzeltmek için kişinin <strong>Sözleşme</strong>sini açıp <strong>Bir hatayı düzelt</strong> seçeneğini seçin. Sürümü seçin, doğru bilgileri girin ve bir gerekçe belirtin. Orada listelenen kilitli bordro dönemlerini inceleyin. Tamamlanmış bir dönem için farkı içeren taslak açmak üzere <strong>Düzeltme hazırla</strong> seçeneğini seçin.",
-      "Nessie dışında ödeme yaptıktan sonra tamamlanmış dönemin <strong>Ödemeler</strong> sekmesini açın ve <strong>Ödendi olarak işaretle</strong> seçeneğini kullanın. Henüz ödeme yapmadığınız kişileri temizleyin. Tarihi ve ödemenin yapıldığı hesabı girin, ardından bir ödeme referansınız varsa ekleyip kaydedin. Kaydı geri almak isterseniz bir gerekçe belirtin. Orijinal kayıt Geçmiş'te kalır.",
-      "Beyannameleri göndermek için kullandığınız bordro hizmeti sağlayıcısını veya beyan sürecini kullanın."
+      "Nessie dışında ödeme yaptıktan sonra tamamlanmış dönemin <strong>Ödemeler</strong> sekmesini açın ve <strong>Ödendi olarak işaretle</strong> seçeneğini kullanın. Henüz ödeme yapmadığınız kişileri temizleyin. Tarihi ve ödemenin yapıldığı hesabı girin, ardından bir ödeme referansınız varsa ekleyip kaydedin. Kaydı geri almak isterseniz bir gerekçe belirtin. Orijinal kayıt Geçmiş'te kalır. Ödeme tarihi için finans defterinin raporlama saat dilimi geçerlidir. Ayarlanana kadar UTC kullanılır.",
+      "27 AB ülkesi ve Birleşik Krallık için çalışma belgelerini muhasebecinize iletmek üzere dışa aktarın. Aktarıma kendi ücretiniz de dâhilse kimliğinizi doğrulayın. Beyannameleri göndermek için kullandığınız bordro hizmeti sağlayıcısını veya beyan sürecini kullanın."
     ]
   },
   "teamFinance": {
