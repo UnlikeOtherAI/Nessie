@@ -67,9 +67,13 @@ People on payroll → Import → Past imports lists the selected team’s payrol
 In Finance → Payroll → People, open a pay number and use **Change team member**
 on the Contract tab. Select an active member of the selected team, or unlink
 the current member, then save. Staff with People edit permission can update
-records created manually or by import. Staff can search by the current name
-or pay number. Names come from the UOA roster. The payroll record stores the
-team member's subject and the employer's pay number.
+records created manually or by import. Staff can search by the declared payslip name or pay number. The member chooser
+shows current UOA names. A new hire requires a separate **Name on payslips**
+entered by payroll staff. Existing records can continue without a declared
+name. The editor requires a reason to correct a name, remove a binding or
+replace a linked member. The audit records the expected and new values and
+the reason. Future payslips capture the declared name at finalization,
+including for an unlinked employee.
 
 Link changes compare the subject last shown to the editor under the payroll
 book lock. Finalization captures the linked recipient separately from the

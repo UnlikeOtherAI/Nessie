@@ -4,7 +4,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { PayrollEntryCommandSchema, PayrollEntrySchema, PayrollRequestSchema, type PayrollCommand,
   type PayrollLine } from '@nessie/schemas/finance-payroll-records'
 import type { UoaAssuranceResolver } from '@nessie/runtime'
-import { requirePayrollTeamSubjects } from './member-binding.js'
+import { requirePayrollTeamSubjects, requireUnusedPayrollSubject } from './member-binding.js'
 import { prepareFinanceNativeAccess } from '../finance-native-access.js'
 import { conflict, digest, normalizePay, PayrollError, entryRecord, invalid, missing, payslip,
   slipInclude } from './records.js'
@@ -20,6 +20,7 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient,
   bookId: string, actorId: string, command: PayrollCommand) {
   if (command.action === 'employee') {
     if (!await tx.payrollEmployer.findFirst({ where: { id: command.employerId, bookId } })) return missing()
+    await requireUnusedPayrollSubject(tx, bookId, command.employerId, command.uoaSubject)
     return (await tx.payrollEmployee.create({ data: { bookId, employerId: command.employerId,
       employeeNumber: command.employeeNumber, payslipName: command.payslipName, uoaSubject: command.uoaSubject ?? null } })).id
   }
@@ -32,8 +33,9 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient,
   }
   if (command.action === 'member') {
     if (command.expectedSubject === command.uoaSubject || (command.expectedSubject && !command.reason)) return invalid()
-    const person = await tx.payrollEmployee.findFirst({ where: { bookId, id: command.employeeId }, select: { id: true } })
+    const person = await tx.payrollEmployee.findFirst({ where: { bookId, id: command.employeeId }, select: { id: true, employerId: true } })
     if (!person) return missing()
+    await requireUnusedPayrollSubject(tx, bookId, person.employerId, command.uoaSubject, person.id)
     const changed = await tx.payrollEmployee.updateMany({ where: { bookId, id: person.id, uoaSubject: command.expectedSubject },
       data: { uoaSubject: command.uoaSubject } })
     if (!changed.count) return conflict()

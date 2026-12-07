@@ -226,5 +226,6 @@
   "paymentDetails": "Détails du paiement pour {{number}}",
   "paymentStaff": "Équipe de paie",
   "paymentRecordedBy": "Enregistré par {{name}} le {{date}}",
-  "paymentUndoneBy": "Annulé par {{name}} le {{date}}"
+  "paymentUndoneBy": "Annulé par {{name}} le {{date}}",
+  "memberAlreadyLinked": "Ce membre est déjà associé à un autre matricule chez cet employeur."
 }

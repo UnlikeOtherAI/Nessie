@@ -545,6 +545,8 @@ requireDb('changing a payroll member never transfers a sealed payslip to the rep
   const link = (expectedSubject: string | null, uoaSubject: string | null) =>
     f.seed({ action: 'member', employeeId, expectedSubject, uoaSubject, ...(expectedSubject && { reason: 'Confirmed team membership change' }) })
   await link(null, subject)
+  await assert.rejects(f.seed({ action: 'employee', employerId: f.employerId, payslipName: 'Other worker',
+    employeeNumber: 'EMP-43', uoaSubject: subject }), /member_linked/)
   const entryId = await f.seed(entry)
   await f.seed({ action: 'approve', periodId, version: 2 })
   await f.seed({ action: 'finalize', periodId, version: 3 })
