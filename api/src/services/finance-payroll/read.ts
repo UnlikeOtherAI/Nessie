@@ -11,7 +11,7 @@ import { approvalLimits, payrollVisibilityLimit } from '../payroll-setup/approva
 import { approvalAttention } from './run-attention.js'
 import { payslipView } from './payslip-view.js'
 import type { LivePersonDisplayResolver } from '@nessie/team-admin'
-import { displayPayrollPaymentState, payrollPaymentState } from './payments.js'
+import { displayPayrollPaymentState, payrollPaymentState, paymentTimezone } from './payments.js'
 import { PayrollAccessSchema, PayrollDetailSchema, PayrollHomeSchema } from '@nessie/schemas/finance-payroll-records'
 import { FinanceNativeAccessError, prepareFinanceNativeAccess,
   protectFinanceNativeAction } from '../finance-native-access.js'
@@ -101,7 +101,7 @@ export async function payrollHome(db: PrismaClient, actor: AuthorizedActionConte
 }
 
 export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionContext, id: string,
-  personDisplays?: LivePersonDisplayResolver) {
+  personDisplays?: LivePersonDisplayResolver, includeReportingTimezone = false) {
   const grants = await payrollPermissions(db, actor)
   const readDraft = draftReader(grants)
   return protectFinanceNativeAction(db, actor, readDraft ? [view, payrollRules[readDraft]] : [view], async () => {
@@ -158,8 +158,11 @@ export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionCon
     const payments = await displayPayrollPaymentState(db, result.payments, {
       ...bookScope(actor), identity: actor.actionContext.uoaIdentity,
     }, personDisplays)
+    const reportingTimezone = includeReportingTimezone ? await paymentTimezone(db, bookScope(actor)) : undefined
     await recheckPayrollLimit(db, actor, limit, finalized)
-    return PayrollDetailSchema.parse({ ...result, payments })
+    return PayrollDetailSchema.parse({ ...result,
+      payments: { ...payments, ...(reportingTimezone && { reportingTimezone }) },
+    })
   })
 }
 export async function readPayslip(db: PrismaClient, actor: AuthorizedActionContext, id: string, download = false) {

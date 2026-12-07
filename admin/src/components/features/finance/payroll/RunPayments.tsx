@@ -42,7 +42,7 @@ function PaymentForm({ session, run, entries, version, close }: {
   session: PayrollSession; run: PayrollDetail; entries: Entry[]; version: number; close: () => void
 }) {
   const { t } = usePayrollCopy()
-  const today = cashBusinessDate(new Date(), run.payments.reportingTimezone)
+  const today = cashBusinessDate(new Date(), run.payments.reportingTimezone ?? 'UTC')
   const date = useDateLabel()
   const [paidOn, setPaidOn] = useState(today)
   const [account, setAccount] = useState('')

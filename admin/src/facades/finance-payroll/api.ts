@@ -2,7 +2,8 @@ import { z } from 'zod'
 import { ApiClientError } from '@nessie/client-core'
 import {
   PayrollAccessSchema, PayrollCommandSchema, PayrollDatedTermsImpactSchema, PayrollDetailSchema, PayrollHomeSchema,
-  PayrollStaffPayslipSchema, PayrollReceiptSchema, PayrollTermImpactSchema, type PayrollCommand,
+  PAYROLL_REPORTING_TIMEZONE_HEADER, PayrollStaffPayslipSchema, PayrollReceiptSchema, PayrollTermImpactSchema,
+  type PayrollCommand,
 } from '@nessie/schemas/finance-payroll-records'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useFinancePageAdmission, useFinancePageRead } from '../finance-page-read'
@@ -32,7 +33,8 @@ export const usePayrollHome = (enabled: boolean) => usePayrollIndex('', value =>
 export function usePayrollRun(id: string | undefined, enabled: boolean) {
   const api = useApiClient()
   return useFinancePageRead(['payroll-period', id], async () => {
-    const period = PayrollDetailSchema.parse(await api.get(payrollApi + '/periods/' + encodeURIComponent(id!)))
+    const period = await api.get(payrollApi + '/periods/' + encodeURIComponent(id!), PayrollDetailSchema,
+      { [PAYROLL_REPORTING_TIMEZONE_HEADER]: '1' })
     if (period.id !== id) throw new Error('period')
     return period
   }, enabled && payrollId(id))

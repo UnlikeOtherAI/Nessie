@@ -1,7 +1,8 @@
 import { registerPayrollTimeRoutes } from './finance-payroll-time.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { payrollPayslipFileName, PayrollRequestSchema } from '@nessie/schemas/finance-payroll-records'
+import { PAYROLL_REPORTING_TIMEZONE_HEADER, payrollPayslipFileName,
+  PayrollRequestSchema } from '@nessie/schemas/finance-payroll-records'
 import { PayrollSetupRequestSchema } from '@nessie/schemas/finance-payroll-setup'
 import { readPayrollSetup, savePayrollSetup } from '../services/payroll-setup/settings.js'
 import { savePayroll } from '../services/finance-payroll/command.js'
@@ -83,7 +84,8 @@ export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps) {
   app.get(base + '/periods/:id', (request, reply) => run(request, reply, false, async actor => {
     const path = parse(params, request.params, reply)
     if (path && parse(empty, request.query, reply))
-      return payrollPeriod(deps.prisma, actor, path.id, deps.personDisplays)
+      return payrollPeriod(deps.prisma, actor, path.id, deps.personDisplays,
+        request.headers[PAYROLL_REPORTING_TIMEZONE_HEADER] === '1')
   }))
   for (const download of [false, true]) {
     app.get(base + '/payslips/:id' + (download ? '/download' : ''), (request, reply) => run(request, reply, false, async actor => {

@@ -93,9 +93,10 @@ const reviewEntry = PayrollEntrySchema.extend({ payslipName: PayrollPayslipNameS
 const participant = z.object({ employeeId: id, employeeNumber,
   payslipName: PayrollPayslipNameSchema.nullable().optional(), termId: id, departmentId: id.nullable() })
 export const PayrollParticipationEventSchema = participant.extend({ version, excluded: z.boolean(), category: z.enum(['notOwed','later']).optional(), reason: text(250) })
+export const PAYROLL_REPORTING_TIMEZONE_HEADER = 'x-nessie-payroll-reporting-timezone'
 export const PayrollDetailSchema = PayrollPeriodSchema.extend({
   entries: z.array(reviewEntry),
-  payments: z.object({ reportingTimezone: FinanceReportingTimezoneSchema, version: paymentVersion.nullable(),
+  payments: z.object({ reportingTimezone: FinanceReportingTimezoneSchema.optional(), version: paymentVersion.nullable(),
     batches: z.array(paymentBatch) }).strict(),
   overlappingPay: z.array(z.object({ employeeId: id, periodId: id, startOn: date, endOn: date })).optional(),
   paperDownloads: z.array(z.object({ id, at: z.string().datetime() })).optional(),

@@ -51,7 +51,7 @@ async function readBatches(tx: Prisma.TransactionClient, period: PayrollPeriod) 
   return { batches, settled, version: events.length }
 }
 
-async function paymentTimezone(tx: Prisma.TransactionClient, scope: { organizationId: string; teamId: string }) {
+export async function paymentTimezone(tx: Prisma.TransactionClient, scope: { organizationId: string; teamId: string }) {
   const book = await tx.financeCashBook.findUnique({ where: { organizationId_teamId: {
     organizationId: scope.organizationId, teamId: scope.teamId,
   } }, select: { reportingTimezone: true } })
@@ -101,7 +101,7 @@ export async function displayPayrollPaymentState(db: PrismaClient,
   const people = userIds.length && personDisplays
     ? await personDisplays.resolve(db, { ...scope, userIds }).catch(() => []) : []
   const labels = new Map(people.map(person => [person.userId, person.displayName]))
-  return { reportingTimezone: await paymentTimezone(db, scope), version: state.version, batches: state.batches.map(({ recorder, undoer, ...batch }) => ({
+  return { version: state.version, batches: state.batches.map(({ recorder, undoer, ...batch }) => ({
     ...batch, recordedBy: recorder ? labels.get(recorder) ?? null : null,
     undoneBy: undoer ? labels.get(undoer) ?? null : null,
   })) }
