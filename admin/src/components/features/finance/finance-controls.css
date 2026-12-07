@@ -45,6 +45,7 @@
   :is(.finance-records, .finance-table) table[data-stack='sm'] > tbody > tr > td {
     display: block; min-width: 0; height: auto; padding: 0; border-bottom: 0;
   }
+  .finance-table table[data-stack='sm'] > tbody > tr > td.text-right:not(:has(.admin-table-row-open)) { text-align: start; }
   :is(.finance-records, .finance-table) table[data-stack='sm'] > tbody > tr > td > [class~='sm:hidden'] { display: block; }
 }
 @media (min-width: 640px) {

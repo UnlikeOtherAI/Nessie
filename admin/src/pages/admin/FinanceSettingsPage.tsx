@@ -33,12 +33,17 @@ function LedgerSettings() {
     else value.delete('add')
     return value
   }, { replace: true })
-  if (query.isError) return <p role="alert">{t('cash.unavailable')} <button type="button" onClick={query.refetch}>{t('cash.retry')}</button></p>
+  if (query.isError) return <div role="alert" className="grid justify-items-start gap-2">
+    <p>{t('cash.unavailable')}</p><button type="button" className="admin-button admin-button-secondary min-h-11"
+      onClick={query.refetch}>{t('cash.retry')}</button>
+  </div>
   const data = query.data
   if (!data || !query.canUse()) return <p role="status">{t('cash.loading')}</p>
   return <LedgerDrafts>{data.book ? <section className="grid justify-items-start gap-3">
-    <dl><dt>{t('ledger.currency')}</dt><dd>{data.book.currency}</dd>
-      <dt>{t('ledger.opensOn')}</dt><dd>{data.book.opensOn}</dd></dl>
+    <dl className="flex flex-wrap gap-x-8 gap-y-3">
+      <div><dt className="text-sm text-[color:var(--tx2)]">{t('ledger.currency')}</dt><dd>{data.book.currency}</dd></div>
+      <div><dt className="text-sm text-[color:var(--tx2)]">{t('ledger.opensOn')}</dt><dd>{data.book.opensOn}</dd></div>
+    </dl>
     {data.canWrite && (editing ? <LedgerAccountForm canUse={query.canUse}
       onSaved={() => { setEditing(false); query.refetch() }} />
       : <button type="button" className="admin-button admin-button-secondary min-h-11" onClick={() => setEditing(true)}>{t('ledger.addAccount')}</button>)}
