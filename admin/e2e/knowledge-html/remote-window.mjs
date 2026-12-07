@@ -5,7 +5,9 @@ import { starterWireframe } from '@nessie/schemas'
 export async function verifyRemoteWindow({ browser, adminUrl, call, token, space, html, saved, bytes, mcp }) {
   const context = await browser.newContext()
   try {
-    await context.addInitScript(value => localStorage.setItem('nessie.admin.token', value), token)
+    await context.addInitScript(value => {
+      if (window === window.top) localStorage.setItem('nessie.admin.token', value)
+    }, token)
     await context.route('**/pages/*/live?*', route => route.abort())
     // Retain the real activity socket so the test can disconnect just that lane.
     await context.addInitScript(() => {
