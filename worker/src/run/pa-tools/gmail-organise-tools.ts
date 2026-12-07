@@ -1,5 +1,4 @@
 import { prepareMailPresentation, recordPrivateMailRead } from './mail-presentation-access.js'
-import { Readable } from 'node:stream'
 
 import {
   getGmailAttachment,
