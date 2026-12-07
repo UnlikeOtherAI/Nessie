@@ -357,7 +357,7 @@
     "credential": {
       "heading": "Vad en parkopplad autentiseringsuppgift faktiskt är",
       "intro": "Det här är delen man måste få rätt, eftersom den uppenbara mentala modellen — en API-nyckel med behörigheter bifogade — är fel.",
-      "notIdentity": "<strong>En parkopplad autentiseringsuppgift är aldrig en identitet.</strong> Den anger en människa, och varje verktygsanrop körs som den människan, mot samma tjänstfunktioner som HTTP-rutterna anropar. En agent kan därför inte nå något som personen som lånade ut den inte kunde nå genom att klicka. Omfattningar begränsar bara den räckvidden; det finns ingen omfattning som vidgar den.",
+      "notIdentity": "En parkopplad inloggningsuppgift identifierar den person som auktoriserade den. Varje anrop kontrollerar de beviljade behörigheterna och personens aktuella åtkomst. Vissa åtgärder kräver dessutom en persons godkännande.",
       "liveness": "Livstecken läses om vid varje enskilt anrop, aldrig litat på från token:en: återkallelse, utgång, användarens tokenversion, deras medlemskap i organisationen och deras aktuella roll. En nedflyttning, en avaktivering eller ett ”logga ut mig överallt” träffar agentens nästa anrop i stället för vid autentiseringsuppgiftens utgång.",
       "token": "Token:en är ogenomskinlig, med prefixet <code>nag1_</code>, och lagras bara som SHA-256-hash. En anslutning som förnyas gäller tills den återkallas eller går 90 dagar utan användning; en som inte förnyas gäller tills godkännarens inloggning upphör. Den nekas med en specifik <code>403</code> på alla rutter utom MCP-slutpunkten — att visa den någon annanstans är inte en delvis lyckad förfrågan att försöka igen, och det är vad som hindrar att ”jag lånade en agent mina tavlor” betyder ”jag lånade den mitt konto”."
     },
@@ -370,7 +370,7 @@
         "En person öppnar den URI:n medan de är inloggade, på <code>/settings/security</code>. De ser vilken agent som frågar, vars konto den skulle arbeta som, till när, och exakt vad den skulle kunna göra — och väljer <strong>Tillåt</strong> eller <strong>Tillåt inte</strong>.",
         "Agenten pollar <code>POST /mcp/auth/token</code> med <code>deviceCode</code>, och respekterar <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> och <code>access_denied</code>. Vid lyckat resultat får den <code>{ access_token, token_type, scope, expires_at }</code>. En agent som startade med <code>\"refresh\": true</code> får också <code>refresh_token</code> och <code>expires_in</code>, förnyar via samma rutt och behåller sin anslutning så länge den används."
       ],
-      "humanStep": "Hur som helst finns ett mänskligt steg, eftersom autentiseringsuppgiften ärver en persons rättigheter, så en person måste välja att låna ut dem. Ingenting här skapar åtkomst från ingenting. Anslutning kan också stängas av för en hel organisation på <code>/admin/security?tab=programs</code>, och det svaret kontrolleras när någon godkänner en anslutning, inte när en agent startar en."
+      "humanStep": "Alla begärda behörigheter är valda från början. Avmarkera rutan för att välja dem en i taget, eller markera alla och ta bort dem du inte vill ge. Vid individuellt val är inga behörigheter markerade från början. Hur som helst finns ett mänskligt steg, eftersom autentiseringsuppgiften ärver en persons rättigheter, så en person måste välja att låna ut dem. Ingenting här skapar åtkomst från ingenting. Anslutning kan också stängas av för en hel organisation på <code>/admin/security?tab=programs</code>, och det svaret kontrolleras när någon godkänner en anslutning, inte när en agent startar en."
     },
     "discovery": {
       "heading": "Upptäckt",
@@ -378,32 +378,45 @@
       "alias": "En installation kan också svara på en andra, kortare adress: Nessie Clouds <code>https://nessie.works/mcp</code> vidarebefordras till API:et, och en klient som kom in på det sättet får tillbaka den adressen som resurs, medan inloggningen stannar hos API:et. En omdirigering skulle inte fungera, eftersom en klient vägrar metadata som anger någon annan adress än den den fick. Operatören listar dessa ursprung i <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
+      "outboxSender": "I Clients › Utkorg › Att granska kan en parkopplad app med skrivbehörighet i Clients välja din anslutna privata e-postadress i fältet Från. Skicka utkastet själv från utkorgen.",
       "heading": "Omfattningar och verktyg",
       "intro": "Använd <strong>Dina inställningar › Säkerhet › Nessie MCP</strong> för att granska ett programs åtkomst och lägga till ditt aktuella team. <strong>Alla mina team</strong> omfattar team du går med i senare. Använd <code>nessie_team_list</code> för att se anslutna team och <code>nessie_team_target</code> för att slå upp ett team.",
       "scopeHeader": "Omfattning",
       "reachesHeader": "Når",
+      "htmlEdit": "Om du vill redigera en HTML-fil i Dokument ger du assistenten ett textstycke som bara förekommer en gång i filen och den text som ska ersätta det.",
+      "archiveUpload": "Be din anslutna assistent att ladda upp en ZIP-fil till Dokument. Den kan behålla arkivet, packa upp det i en mapp eller importera en <code>.wf.zip</code> som en redigerbar gränssnittsskiss.",
       "rows": {
         "boardsRead": "Projekt, tavlor och ärenden, med deras kommentarer, filer, etiketter, typer och checklistor",
-        "boardsWrite": "Att skapa, redigera och flytta ärenden, och allt på dem. Du kan också radera ett Nessie-ärende permanent.",
-        "documentsRead": "Kunskapsutrymmen, dokument och spreadsheets. Be om tabellerna i ett projekt eller ett cellområde i ett kalkylblad.",
-        "documentsWrite": "Att skriva utkast till och redigera dem, och att be om att publicera ett",
-        "clientsRead": "Kundinkorgen, kontakter, kontaktlistor, nyhetsbrev och kontaktformulär",
-        "clientsWrite": "Anteckningar, att ta, tilldela och avsluta konversationer, kontaktlistor och att förbereda nyhetsbrev",
-        "clientsSend": "Allt en kund tar emot: ett svar, ett första e-postmeddelande eller ett sms. Aldrig ikryssat om inte personen kryssar i det",
-        "websiteTools": "Sidverktygen på ditt teams registrerade webbplats, som används i en webbläsare i molnet som du kan styra. Aldrig ikryssat om inte personen kryssar i det",
+        "boardsWrite": "Skapa, redigera och flyta biljetter. Ta bort Nessie-biljetter permanent och ta bort checklistobjekt eller hela checklistor.",
+        "documentsRead": "Läs tillgängliga kunskapsutrymmen, dokument, kalkylark och tabeller.",
+        "documentsWrite": "Skapa teamdokumentutrymmen och redigera dokument och kalkylark. Ändra tabeller och ta bort rader, kolumner eller tabeller. Hantera delningspolicy och dra tillbaka publika länkar där detta är tillåtet.",
+        "clientsRead": "Läsa konversationer, kontakter, nyhetsbrev, leveransrapporter och kanalinställningar som du har tillgång till.",
+        "clientsWrite": "Hantera konversationer, kontakter, sparade svar, kanaler, kanalagenter och e-postsignaturer. Förbered importer och nyhetsbrev, ta bort utkast och avbryta schemalagda sändningar. Förbered utkast för att skicka om nyhetsbrev.",
+        "clientsSend": "Skicka meddelanden och granskad outreach. Skicka, schemalägg, testa eller återuppta nyhetsbrev. Avgör mottagargruppen innan du skickar eller schemalägger.",
+        "websiteTools": "Sidverktygen på ditt teams registrerade webbplats, som används i en webbläsare i molnet som du kan styra.",
         "agentsRead": "Agenterna du kan se, hur var och en är inställd och vilka underagenter den lämnar arbete till",
-        "agentsWrite": "Skapa agenter och ändra dem du får redigera: deras inställningar, instruktioner, skills, underagenter, minnen, teamrum, triggers, verktyg, molnwebbläsare och datorer. Markeras aldrig om inte personen markerar det",
+        "agentsWrite": "Skapa och hantera agenter, inklusive färdigheter, underagenter, kanaler, utlösare och verktyg. Redigera <code>AGENTS.md</code> och <code>personality.md</code> för agenter som du har behörighet att redigera just nu. Publicering kräver godkännande.",
         "calendarRead": "Ditt teams kalender så långt var och en visar den, när personer är lediga tillsammans, och dina egna arbetstider och ledighet",
-        "calendarWrite": "Dina egna arbetstider, ledighet och vad ditt team ser av din kalender, och att boka ett möte i din kalender som bjuder in dess gäster. Bockas aldrig i om inte personen bockar i det"
+        "calendarWrite": "Ändra tillgänglighet och synlighet, schemalägg möten som bjuder in gäster, samt skapa, redigera eller ta bort kalendrar och händelser som förvaras i Nessie.",
+        "codingSessionsRead": "Läsa kodningskonversationer och tillåtna filer på anslutna datorer, beroende på åtkomst till varje konversation.",
+        "codingSessionsExecute": "Starta och styra kodningsarbete, begära behållna importer och dra tillbaka importbehörigheter där detta tillåts. Kodningsarbete kan ändra filer eller köra komandon. Att läsa historik kräver en egen behörighet.",
+        "financeRead": "Läs teamets Finance-poster, rapporter och förhandsvisningar av valutasomställningar inom dina behörigheter. Kunduppgifter kräver dessutom Read Clients. Förhandsgranska bankens CSV-filer, hitta matchande kvitton och ladda ned sparade rapporter.",
+        "financeWrite": "Förbered Finance-poster och spara rapportinställningar, exporter och utkast till fakturor. En person importerar fortfarande utdrag och godkänner finansiella åtgärder.",
+        "mailRead": "Sök och läs livepost i brevlådor som du godkänner eller som kontoinställningen för åtkomst gör tillgänglig."
       },
       "missingScope": "Ett anrop utan den omfattning det behöver kommer tillbaka som ett verktygsresultat som anger vilken omfattning som ska efterfrågas, inte som ett transportfel, så att modellen kan rapportera något användbart i stället för att försöka igen mot en vägg.",
       "trackers": "Det finns ingen separat familj av verktyg för externa spårare. En tavla är en tavla oavsett om dess uppgifter har sitt ursprung i Nessie eller speglas från Linear, Jira, GitHub eller Trello, så en verktygsuppsättning täcker båda, och varje uppgift säger vilken den är. Det som skiljer är skrivningen: en tavla som speglas från en skrivskyddad källa vägrar en skrivning med ord, och säger till agenten att det andra systemet äger ärendet och att ett nytt försök inte hjälper."
     },
+    "inheritance": {
+      "heading": "Åtkomst för parkopplade appar (Let paired apps use my access)",
+      "body": "Aktivera detta i Inställningar ‡ Säkerhet ‡ Nessie MCP. Befintliga och framtida appar som är parade med en enhet utan token- eller resursbegränsningar kan använda dina aktuella behörigheter i de team som de behörigen har tillgång till. OAuth-appar behåller de scopes som finns på sin aktuella token och för den endpoint som den utfärdades för. Appar som är parade till en specifik teamendpoint behåller sina ursprungliga behörigheter.",
+      "limits": "Teammedlemskap och åtkomst till varje resurs gäller fortfarande. Med <code>mail_read</code> kan behöriga appar läsa din egen anslutna brevlåda samt alla gemensamma brevlådor som du har läsbehörighet till i det behöriga teamet. Stäng av inställningen här för att återställa varje apps ursprungliga scopes och brevlådaval, eller åsidosätt enskilda appar."
+    },
     "publishing": {
       "heading": "Att publicera ett dokument är ett godkännande, aldrig en omfattning",
-      "rule": "Agenter skriver utkast; en person publicerar. Den regeln tillämpas för Nessies egna agenter genom att helt vägra en agentaktör — men en parkopplad autentiseringsuppgift löser upp som en <em>person</em>, så den vägran kan inte fånga den. Grinden måste finnas någon annanstans.",
-      "approval": "Så <code>nessie_doc_publish</code> publicerar inte. Den öppnar ett <code>knowledge.page.publish</code>-godkännande — samma som en Nessie-agent öppnar — och returnerar <code>{ status: \"awaiting_approval\", approvalId }</code>. Pollning returnerar samma begäran i stället för att öppna en andra. Beslutet fattas på samma sätt som alla andra publiceringsbeslut i Nessie fattas: av en person, om det dokumentet, i det ögonblick det finns.",
-      "noScope": "<strong>Det finns medvetet ingen publiceringsomfattning.</strong> Det fanns en — en bockruta vid parkopplingen som sa att den här agenten får publicera — och den togs bort. Den avgjorde en fråga, en gång och i nittio dagar, som produkten ställer per dokument överallt annars, och den avgjorde den innan dokumentet fanns, så personen som bockade i den inte kunde veta vad de samtyckte till att publicera. <code>nessie_doc_publish</code> kräver <code>documents_write</code>, eftersom att be om det inte är gratis — det läser sidan och lägger ett beslut framför någon — men den omfattningen ger ingenting om publicering.",
+      "rule": "En person godkänner dokumentet och versionen innan det publiceras.",
+      "approval": "<code>nessie_doc_publish</code> öppnar ett godkännande och returnerar <code>{ status: \"awaiting_approval\", approvalId }</code>. En upprepad begäran för samma utkast returnerar det befintliga godkännandet.",
+      "noScope": "<code>nessie_doc_publish</code> kräver <code>documents_write</code> för att begära godkännande.",
       "identities": "Två identiteter registreras på begäran, och skillnaden är bärande. <strong>Begärande är autentiseringsuppgiften</strong>, aldrig människan den agerar som. <strong>Den obligatoriske godkännaren är den människan</strong>, och bara de får svara. Om begäran angav personen som begärande skulle regeln som hindrar någon från att godkänna sin egen begäran diskvalificera just den person som har rätt att besluta."
     },
     "revoking": {
@@ -412,13 +425,12 @@
       "audit": "Skrivningar som görs via en autentiseringsuppgift tillskrivs den låntagande människan och bär autentiseringsuppgiftens id i granskningsmetadata, så loggen kan skilja en persons egen redigering från en som deras agent gjort åt dem."
     },
     "gaps": {
-      "heading": "Vad som inte är tillgängligt ännu",
-      "intro": "Uttryckligen, eftersom gapet mellan ett protokolls förmågor och en viss servers är där dokumentation brukar ljuga:",
+      "heading": "Behörigheter och godkännanden",
+      "intro": "Vissa åtgärder har separata krav.",
       "items": [
-        "Använd Nessie själv för att hantera kanaler och deras inställningar.",
-        "Ett program förbereder ett nyhetsbrev och en person skickar det: ingenting skickar, schemalägger eller tar bort en kampanj, och själva e-postmeddelandet skrivs i designern.",
-        "Att koppla och slå samman kontakter, ändringar av CRM-schemat, importer och kanalinstallation stannar hos en person i webbläsaren.",
-        "Anslutningsomkopplaren är en inställning på organisationsnivå. Åsidosättanden på team- och personnivå är inget ett team eller en person kan ställa in idag."
+        "Privata utlösare är endast synliga för sin ägare och körs vanligtvis som denna person. Utlösare för hela teamet körs vanligtvis som agenten. Sentry-webbplatser och arbetsflödesutlösare har sin egen behörighet. Ändringar av MCP-utlösare kräver också åtkomst som ägare eller administratör i organisationen.",
+        "Rapporter för nyhetsbrev är skrivskyddade. Löse den nya målgruppen före leverans.",
+        "Godkänn publicering av dokument i Nessie. Finance-åtgärder som att bokföra medel, godkänna rapporter samt utfärda eller skicka fakturor kräver fortfarande en person."
       ]
     }
   }

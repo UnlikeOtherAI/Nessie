@@ -38,10 +38,11 @@ export const connect = async (f: NewsletterWorld) => {
     return mintAgentAccessCredential(prisma, { organizationId: seed.organizationId, userId, teamId,
       projectId: team.projectId, label: 'Newsletter TCP fixture', scopes })
   }
-  const [full, limited, foreign] = await Promise.all([
+  const [full, limited, foreign, writer] = await Promise.all([
     issue(['clients_read', 'clients_write', 'clients_send', 'documents_write']),
     issue(['boards_read']),
     issue(['clients_read', 'clients_write', 'clients_send'], seed.outsider.id, seed.teamB),
+    issue(['clients_read', 'clients_write']),
   ])
   const requestTool = async (tool: string, args: Record<string, unknown>, credential: typeof full) => {
     const response = await fetch(`${origin}/mcp`, {
@@ -76,6 +77,8 @@ export const connect = async (f: NewsletterWorld) => {
   return {
     callTool,
     call: (tool: string, args?: Record<string, unknown>) => callTool(`nessie_newsletter_${tool}`, args),
+    asWriter: (tool: string, args: Record<string, unknown>) =>
+      requestTool(`nessie_newsletter_${tool}`, args, writer),
     acrossTeam: (tool: string, args: Record<string, unknown>) =>
       requestTool(`nessie_newsletter_${tool}`, args, foreign),
   }

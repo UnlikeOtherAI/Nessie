@@ -819,6 +819,18 @@
     }
   },
   "pairedAgents": {
+    "allRequested": "Všechna požadovaná oprávnění",
+    "chooseIndividually": "Pro výběr jednotlivých oprávnění zrušte zaškrtnutí.",
+    "tickAll": "Zaškrtnout vše",
+    "clearAll": "Zrušit výběr",
+    "openingApp": "Otevírání Nessie…",
+    "reviewInApp": "Zkontrolujte připojení v aplikaci Nessie nebo pokračujte v prohlížeči.",
+    "openApp": "Otevřít Nessie",
+    "useBrowser": "Pokračovat v prohlížeči",
+    "chooseTeam": "Který tým chcete připojit?",
+    "returnFailed": "Nessie vaše rozhodnutí uložila, ale nepodařilo se otevřít {{host}}.",
+    "returnSent": "Vaše rozhodnutí je uložené. Dokončete připojení v programu.",
+    "openCallback": "Otevřít {{host}}",
     "teamAvatar": {
       "label": "Nahradit avatar týmu",
       "detail": "Povolte programu {{program}} nahradit avatar týmu {{team}} v organizaci {{organization}}, dokud je toto připojení aktivní."
@@ -835,9 +847,7 @@
     "scopeSummary": {
       "none": "Žádná udělená oprávnění",
       "boardsRead": "Čtení nástěnek",
-      "boardsWrite": "Čtení a úprava nástěnek",
       "documentsRead": "Čtení dokumentů",
-      "documentsWrite": "Příprava návrhů dokumentů",
       "clientsRead": "Číst Klienty",
       "clientsWrite": "Pracovat v Klientech",
       "clientsSend": "Psát zákazníkům",
@@ -859,7 +869,7 @@
     "back": "Zpět na spárované agenty",
     "nothingPaired": "Nic není spárováno",
     "range": "{{start}}–{{end}} z {{count}}",
-    "description": "Claude Code, Codex a další klienti MCP pracují v Nessie jako vy. Spárovaný agent má přístup ke všemu, k čemu máte přístup vy, a nikdy k ničemu navíc. Nemůže sám publikovat dokumenty — požádá vás o schválení. Vše, co zde zpřístupníte, můžete zase odebrat.",
+    "description": "Propojené programy MCP pracují za vás v rámci oprávnění, která udělíte. Zde přístup zkontrolujte nebo odeberte.",
     "empty": "Zatím není nic spárováno. Žádný program nemá přihlašovací údaj k vašemu účtu.",
     "revokeFailed": "Přihlašovací údaj se nepodařilo odebrat. Stále je aktivní.",
     "notFound": "Tento přihlašovací údaj nebyl nalezen. Možná už byl odebrán.",
@@ -910,15 +920,15 @@
       },
       "boards_write": {
         "label": "Měnit nástěnky",
-        "detail": "Vytvářet a upravovat úkoly a přesouvat je mezi sloupci. Tiket v Nessie můžete také trvale smazat."
+        "detail": "Vytvářet, upravovat a přesouvat tikety. Trvale mazat tikety v Nessie a odebírat položky ze seznamů úkolů nebo celé seznamy. Podle svých oprávnění také odstraňovat komentáře, přílohy a štítky nástěnky."
       },
       "documents_read": {
         "label": "Číst dokumenty",
-        "detail": "Číst znalostní prostory a dokumenty, ke kterým máte přístup."
+        "detail": "Číst přístupné znalostní prostory, dokumenty, tabulky a datové tabulky."
       },
       "documents_write": {
-        "label": "Vytvářet koncepty dokumentů",
-        "detail": "Vytvářet a upravovat koncepty. Publikování stále vyžaduje vaše schválení — agent o něj může požádat, ale sám publikovat nemůže."
+        "label": "Spravovat dokumenty, tabulky a sdílení",
+        "detail": "Vytvářet týmové dokumentové prostory a upravovat dokumenty a tabulky. Změňovat tabulky a mazat řádky, sloupce nebo tabulky. Spravovat sdílicí zásady a odebírat veřejné odkazy tam, kde je to povoleno. Osoba schválí dokument a verzi předtím, než bude publikován."
       },
       "clients_read": {
         "label": "Číst Klienty",
@@ -926,15 +936,15 @@
       },
       "clients_write": {
         "label": "Pracovat v Klientech",
-        "detail": "Spravovat konverzace a seznamy kontaktů, připravovat newslettery a hromadné zprávy a spravovat šablony zpráv a služby na kanálech. Každý newsletter stále odesílá člověk."
+        "detail": "Spravovat konverzace, kontakty, uložené odpovědi, kanály, jejich agenty a e-mailové podpisy. Připravovat newslettery, mazat koncepty, rušit naplánované rozesílky a importovat kontakty. Podle oprávnění měnit přístup ke kanálům, nastavení sdílených schránek a firemní podpisy. Připravit opakované rozeslání jako nový koncept."
       },
       "clients_send": {
         "label": "Psát zákazníkům",
-        "detail": "Vaším jménem odpovídat zákazníkům, zahajovat e-mailové a SMS konverzace a odesílat či obnovovat zkontrolované hromadné zprávy. Zákazníci je obdrží. Vypnuto, dokud tuto možnost nezapnete."
+        "detail": "Odesílat zprávy a zkontrolované hromadné kampaně, telefonovat a rozesílat, plánovat, testovat či obnovovat rozesílku newsletterů. Nákup čísla a rezervace předplacených kreditů mohou být zpoplatněny."
       },
       "mail_read": {
         "label": "Číst vybrané schránky",
-        "detail": "Prohledávat a číst schránky, které níže zaškrtnete, přímo z Gmailu nebo vašeho poštovního serveru, aniž by se vás pokaždé ptal. Nemůže posílat ani mazat poštu, ani ji označovat jako přečtenou. Vypnuto, dokud tuto možnost nezapnete."
+        "detail": "Vyhledávat a číst aktuální poštu ve schránkách vybraných pro tuto aplikaci. Pokud v nastavení účtu povolíte přebírání přístupu ke schránkám, aplikace může číst i schránky zahrnuté v tomto nastavení."
       },
       "website_tools": {
         "label": "Používat nástroje webů",
@@ -946,7 +956,7 @@
       },
       "coding_sessions_execute": {
         "label": "Řídit programátorskou práci",
-        "detail": "Vytvářet konverzace o programování, zadávat pokyny a řídit práci, ke které máte oprávnění. Může to měnit soubory nebo spouštět příkazy. Čtení historie vyžaduje samostatné oprávnění."
+        "detail": "Spouštět a řídit programátorskou práci, vyžádat si uchované importy a odebrat povolení k importu tam, kde je to povoleno. Programátorská práce může měnit soubory nebo spouštět příkazy. Čtení historie vyžaduje vlastní oprávnění."
       },
       "agents_read": {
         "label": "Číst agenty",
@@ -954,7 +964,7 @@
       },
       "agents_write": {
         "label": "Vytvářet a upravovat agenty",
-        "detail": "Vytvářet agenty, které budete vlastnit. U agentů, které můžete upravovat, měnit nastavení, AGENTS.md a personality.md, dovednosti, podřízené agenty, vzpomínky, kanály, spouštěče, nástroje, cloudový prohlížeč a počítače, vždy jen v rozsahu vašich oprávnění. Vypnuto, dokud tuto možnost nezapnete."
+        "detail": "Vytvářet agenty, které budete vlastnit. U agentů, které můžete upravovat, měnit nastavení, AGENTS.md a personality.md, dovednosti, podřízené agenty, vzpomínky, kanály, spouštěče, nástroje, cloudový prohlížeč a počítače, vždy jen v rozsahu vašich oprávnění. To, pod čí identitou se spouštěč spouští, změníte v jeho editoru v Nessie."
       },
       "calendar_read": {
         "label": "Číst kalendář týmu",
@@ -962,15 +972,15 @@
       },
       "calendar_write": {
         "label": "Měnit váš kalendář",
-        "detail": "Měnit vaši pracovní dobu, volno a to, co tým vidí z vašeho kalendáře, a plánovat schůzky ve vašem kalendáři. Hosté dostanou pozvánky. Vypnuto, dokud tuto možnost nezapnete."
+        "detail": "Měnit dostupnost a viditelnost, plánovat schůzky s pozvanými hosty a vytvářet, upravovat nebo mazat kalendáře a události vedené v Nessie."
       },
       "finance_read": {
         "label": "Číst Finance",
-        "detail": "Zobrazit pokladní knihu, účtenky, bankovní výpisy, přehledy, koncepty faktur, faktury, dobropisy a úhrady vybraného týmu v rozsahu vašich oprávnění k Financím. Údaje o klientech vyžadují také Číst Klienty. Vypnuto, dokud tuto možnost nezapnete."
+        "detail": "Číst zázmary, sestavy a náhledy měnových převodů v oddělení Finance vybraného týmu v rámci vašich oprávnění. Podrobnosti o klientech navíc vyžadují Číst klienty. Zobrazit náhled bankovního CSV, najít odpovídající doklady a stáhnout uložené přehledy pokladny."
       },
       "finance_write": {
         "label": "Připravovat finanční záznamy",
-        "detail": "Ukládat vaším jménem účtenky, dodavatele, kategorie, naplánované položky, párování, nastavení a exporty přehledů a koncepty faktur. Zápis peněz, schválení výpisů, vystavení faktur a dobropisů i jejich odeslání zůstává na vás. Vypnuto, dokud tuto možnost nezapnete."
+        "detail": "Ukládat vaším jménem účtenky, dodavatele, kategorie, naplánované položky, párování, nastavení a exporty přehledů a koncepty faktur. Zápis peněz, schválení výpisů, vystavení faktur a dobropisů i jejich odeslání zůstává na vás."
       }
     },
     "revokedAt": "odvoláno {{date}}",

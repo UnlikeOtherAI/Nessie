@@ -113,7 +113,7 @@
         "<strong>Spreadsheet-filer.</strong> En uppladdad .xlsx-, .csv- eller .tsv-fil blir ett spreadsheet du kan redigera här. Se <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Textfiler.</strong> Markdown-, HTML- och vanliga textfiler kan redigeras på plats med <strong>Redigera Markdown</strong>, <strong>Redigera HTML</strong> eller <strong>Redigera textfil</strong>.",
         "<strong>En ny version av en fil.</strong> Om du redigerar en fil i en annan app väljer du <strong>Ladda upp ny version…</strong> i filens meny och väljer den reviderade filen. Dess länk och versionshistorik följer med.",
-        "<strong>Arkiv.</strong> En .zip- eller annan arkivfil visar sitt innehåll med <strong>Visa arkivets innehåll</strong>. <strong>Packa upp</strong> lägger innehållet i en ny mapp bredvid."
+        "<strong>Arkiv.</strong> En .zip- eller annan arkivfil visar sitt innehåll med <strong>View archive contents</strong>. <strong>Unarchive</strong> lägger innehållet i en ny mapp bredvid. Du kan behålla ZIP-filen och ladda ned den senare. Originalarkivet ligger kvar efter uppackningen."
       ]
     },
     "saveAttachment": {
@@ -123,12 +123,25 @@
         "Välj en mapp som du kan skriva till. Den sparade filen följer mappens åtkomstregler, så kontrollera vem som kan läsa den innan du sparar."
       ]
     },
+    "htmlMockups": {
+      "title": "HTML-mockuper",
+      "text": [
+        "Ladda upp en fristående HTML-fil om du redan har en utformad sida som du vill förhandsgranska. Välj en redigerbar trådskiss om du vill att en agent ska ändra sidorna och de gemensamma komponenterna. Sidorna i trådskissen är skrivna i YAML.",
+        "Dokument visar HTML-mockuper och trådskisser i en inbäddad förhandsvisning. HTML-redigeraren kör inte JavaScript. Använd den interaktiva förhandsvisningen för att prova kontroller som använder JavaScript inbäddat i en fristående HTML-fil.",
+        "Uppdatera en befintlig mockup genom att välja <strong>Upload new version…</strong> i filens meny och sedan välja den ändrade HTML-filen. Länken och versionshistoriken bevaras."
+      ]
+    },
     "wireframes": {
       "title": "Wireframes",
       "text": [
         "Välj <strong>Ny</strong> → <strong>Wireframe</strong> för att skissa en webbplats eller app. Följ länkar i förhandsvisningen eller använd <strong>Filer</strong> för att hoppa till en sida. Om du ändrar <strong>Wireframe-stil</strong> till <strong>Kort</strong> eller <strong>Linjer</strong> ändras den för alla som öppnar wireframen.",
-        "Tryck på <strong>Redigera med agent</strong> och säg vad som ska ändras. Konversationen är privat för dig. Sparade ändringar visas för alla som kan öppna wireframen.",
-        "Om du vill flytta en kopia väljer du <strong>Ladda ner .wf.zip</strong>. I målmappen väljer du <strong>Ny</strong> → <strong>Ladda upp…</strong> och väljer paketet. Den importerade wireframen kan redigeras och innehåller dess delade komponenter."
+        "Tryck på <strong>Redigera med agent</strong> och säg vad som ska ändras. Konversationen är privat för dig. Sparade ändringar visas för alla som kan öppna wireframen."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Importera ett trådskisspaket",
+      "text": [
+        "Om du vill flytta en kopia väljer du <strong>Download .wf.zip</strong>. I målmappen väljer du <strong>New</strong> → <strong>Upload…</strong> och väljer paketet. Den importerade wireframen kan redigeras och innehåller dess delade komponenter."
       ]
     },
     "versions": {

@@ -36,7 +36,7 @@
     "heading": "Què decideixes en connectar",
     "intro": "A <strong>Connecta un programa</strong>, comprova el compte, l'equip i l'adreça de retorn. Continua només si acabes d'iniciar la connexió en aquesta aplicació.",
     "items": [
-      "<strong>Què pot fer.</strong> Llegir i canviar taulers, llegir documents i escriure'ls com a esborranys, llegir Clients, treballar a Clients, enviar missatges als clients, gestionar el lloc web del teu equip, llegir els teus agents, i crear i canviar agents. Enviar missatges als clients, gestionar el lloc web, i crear i canviar agents estan desactivats tret que els activis. Publicar un document mai no és un permís: l'aplicació només pot demanar-ho, i tu aproves cadascun.",
+      "<strong>Què pot fer.</strong> Tots els permisos sol·licitats estan seleccionats. Desmarca la casella per triar-los un per un, o marca’ls tots i treu els que no vulguis concedir. Publicar un document mai no és un permís: l'aplicació només pot demanar-ho, i tu aproves cadascun.",
       "<strong>Quins equips.</strong> Per a les connexions que ofereixen una opció, comença pel teu equip actual o selecciona <strong>Tots els meus equips</strong>. Això inclou els equips als quals t'incorporis més endavant. L'aplicació funciona en un equip cada vegada i s'apliquen les regles de cada equip."
     ],
     "lifetime": "Una connexió dura fins que la revoquis, o fins que l'aplicació passi 90 dies sense usar-la. Cada vegada que l'aplicació l'usa, els 90 dies tornen a començar."

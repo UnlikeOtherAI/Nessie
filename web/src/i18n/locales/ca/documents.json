@@ -113,7 +113,7 @@
         "<strong>Fitxers de spreadsheet.</strong> Un fitxer .xlsx, .csv o .tsv pujat es converteix en un spreadsheet que pots editar aquí. Consulta <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Fitxers de text.</strong> Els fitxers Markdown, HTML i de text pla es poden editar al mateix lloc amb <strong>Edita el Markdown</strong>, <strong>Edita l'HTML</strong> o <strong>Edita el fitxer de text</strong>.",
         "<strong>Una versió nova d'un fitxer.</strong> Si edites un fitxer en una altra aplicació, tria <strong>Puja una versió nova…</strong> al menú del fitxer i selecciona el fitxer revisat. L'enllaç i l'historial de versions es conserven.",
-        "<strong>Arxius.</strong> Un .zip o un altre arxiu mostra el seu contingut amb <strong>Mostra el contingut de l'arxiu</strong>. <strong>Desarxiva</strong> els posa en una carpeta nova al costat."
+        "<strong>Arxius.</strong> Un .zip o un altre arxiu mostra el seu contingut amb <strong>View archive contents</strong>. <strong>Unarchive</strong> els posa en una carpeta nova al costat. Pots conservar el ZIP per baixar-lo més endavant. El fitxer original es manté al seu lloc després de descomprimir-lo."
       ]
     },
     "saveAttachment": {
@@ -123,12 +123,25 @@
         "Tria una carpeta on puguis escriure. El fitxer desat adopta les regles d'accés de la carpeta, així que comprova qui el pot llegir abans de desar-lo."
       ]
     },
+    "htmlMockups": {
+      "title": "Maquetes en HTML",
+      "text": [
+        "Puja un fitxer HTML independent si ja tens una pàgina maquetada i en vols veure el resultat. Tria un wireframe editable si vols que un agent pugui modificar-ne les pàgines i els components compartits. Les pàgines del wireframe s’escriuen en YAML.",
+        "Documents mostra les maquetes HTML i els wireframes dins d’un marc de previsualització. L’editor d’HTML no executa JavaScript. Fes servir la previsualització interactiva per provar els controls que funcionen amb JavaScript inclòs dins d’un fitxer HTML independent.",
+        "Per actualitzar una maqueta existent, tria <strong>Upload new version…</strong> al menú del fitxer i selecciona l’HTML revisat. L’enllaç i l’historial de versions es conserven."
+      ]
+    },
     "wireframes": {
       "title": "Maquetes",
       "text": [
         "Tria <strong>Nou</strong> → <strong>Wireframe</strong> per esbossar un lloc web o una aplicació. Segueix els enllaços de la previsualització o fes servir <strong>Fitxers</strong> per saltar a una pàgina. Canviar <strong>Estil del wireframe</strong> a <strong>Targetes</strong> o <strong>Línies</strong> el canvia per a tothom qui obri el wireframe.",
-        "Prem <strong>Edita amb l'agent</strong> i digues què vols canviar. La conversa és privada per a tu. Les edicions desades apareixen per a tothom qui pugui obrir el wireframe.",
-        "Per moure una còpia, tria <strong>Baixa .wf.zip</strong>. A la carpeta de destinació, tria <strong>Nou</strong> → <strong>Puja…</strong> i selecciona el paquet. El wireframe importat es pot editar i inclou els seus components compartits."
+        "Prem <strong>Edita amb l'agent</strong> i digues què vols canviar. La conversa és privada per a tu. Les edicions desades apareixen per a tothom qui pugui obrir el wireframe."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Importa un paquet de wireframe",
+      "text": [
+        "Per moure una còpia, tria <strong>Download .wf.zip</strong>. A la carpeta de destinació, tria <strong>New</strong> → <strong>Upload…</strong> i selecciona el paquet. El wireframe importat es pot editar i inclou els seus components compartits."
       ]
     },
     "versions": {

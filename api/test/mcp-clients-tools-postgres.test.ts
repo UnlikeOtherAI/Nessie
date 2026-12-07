@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
@@ -30,9 +31,10 @@ const deps = (prisma: PrismaClient) => ({
   sharedModelClient: null,
 }) as unknown as RouteDeps
 
-const connect = async (fixture: OverviewFixture, scopes: AgentAccessScope[]) => {
+const connect = async (fixture: OverviewFixture, scopes: AgentAccessScope[], agentCredentialId?: string) => {
+  const actor = overviewActor(fixture.org.id, fixture.me.id)
   const context = {
-    actorContext: overviewActor(fixture.org.id, fixture.me.id),
+    actorContext: { ...actor, actionContext: { ...actor.actionContext, agentCredentialId } },
     clients: createMcpClientsRuntime(deps(fixture.prisma), {
       meta: null, sms: null, stages: commsStagesReaderFor(deps(fixture.prisma)),
     }),
@@ -125,8 +127,8 @@ databaseTest('a program reads and works the inbox as its person, inside their te
 
 test('newsletter delivery tools require the standalone send grant', async () => {
   const newsletter = nessieMcpTools().filter((tool) =>
-    /^nessie_newsletter_campaign_(send|schedule|test_send|resend|resume)$/.test(tool.name))
-  assert.equal(newsletter.length, 5)
+    /^nessie_newsletter_campaign_(send|schedule|test_send|resume)$/.test(tool.name))
+  assert.equal(newsletter.length, 4)
   const context = { scopes: ['clients_read', 'clients_write'] } as McpToolContext
   for (const tool of newsletter) {
     assert.equal(tool.effect, 'write', tool.name)
@@ -169,6 +171,13 @@ databaseTest('MCP can edit and schedule Outbox email with the selected team’s 
   await sender(original, false)
   await sender(fixture.emailA, true)
   await sender(fixture.emailB, true)
+  const gmail = (ownerUserId: string, teamId: string, address: string) => prisma.commsConnection.create({ data: {
+    organizationId, ownerUserId, teamId, provider: 'google', providerAccountId: randomUUID(),
+    externalTenantId: address, externalUserId: address, grantedScopes: ['https://www.googleapis.com/auth/gmail.send'],
+  } })
+  const personal = await gmail(userId, teamId, 'personal@example.test')
+  await gmail(fixture.mate.id, teamId, 'colleague@example.test')
+  await gmail(userId, fixture.teamB.id, 'another-team@example.test')
   const agent = await prisma.agent.create({ data: { name: 'Help', organizationId } })
   const prepared = await prisma.$transaction((tx) => prepareOutboxItems(tx, {
     agentId: agent.id, channel: 'email', endpointId: original.id, organizationId, teamId,
@@ -177,17 +186,23 @@ databaseTest('MCP can edit and schedule Outbox email with the selected team’s 
     runId: null, threadId: null,
   }))
   const itemId = prepared.created[0]!.id
-  const edit = await connect(fixture, ['clients_read', 'clients_write'])
-  const send = await connect(fixture, ['clients_read', 'clients_send'])
+  const edit = await connect(fixture, ['clients_read', 'clients_write'], randomUUID())
+  const send = await connect(fixture, ['clients_read', 'clients_send'], randomUUID())
   t.after(async () => {
     await edit.close()
     await send.close()
     await prisma.queueJob.deleteMany({ where: { idempotencyKey: { startsWith: `outbox-send:${itemId}:` } } })
+    await prisma.commsConnection.deleteMany({ where: { organizationId } })
     await fixture.cleanup()
     await prisma.$disconnect()
   })
   const accountList = await edit.call('nessie_clients_outbox_email_senders_list')
-  assert.deepEqual(accountList.payload.senders.map((entry: { id: string }) => entry.id), [fixture.emailA.id])
+  assert.equal(accountList.isError, false, JSON.stringify(accountList.payload))
+  const senders: { id: string; address: string; privateMailbox: boolean }[] = accountList.payload.senders
+  assert.deepEqual(senders.filter(entry => !entry.privateMailbox).map(entry => entry.id), [fixture.emailA.id])
+  assert.deepEqual(senders.filter(entry => entry.privateMailbox).map(entry => entry.address), [personal.externalUserId])
+  const privateSender = senders.find(entry => entry.privateMailbox)!
+  assert.equal((await edit.call('nessie_mail_accounts_list')).payload.scope, 'mail_read')
   const args = { itemId, expectedRevision: 0, to: ['sarah@example.test', 'jo@example.test'], cc: ['copy@example.test'] }
   const blocked = await edit.call('nessie_clients_outbox_email_update', { ...args, endpointId: fixture.emailB.id })
   assert.equal(blocked.payload.code, 'OUTBOX_SENDER_UNAVAILABLE')
@@ -213,6 +228,24 @@ databaseTest('MCP can edit and schedule Outbox email with the selected team’s 
   assert.equal(scheduled.isError, false, JSON.stringify(scheduled.payload))
   assert.equal(scheduled.payload.status, 'scheduled')
   assert.equal(scheduled.payload.message.cc, args.cc[0])
+  const unscheduled = await edit.call('nessie_clients_outbox_unschedule', {
+    itemId, expectedRevision: scheduled.payload.revision,
+  })
+  assert.equal(unscheduled.isError, false, JSON.stringify(unscheduled.payload))
+  const draft = await edit.call('nessie_clients_outbox_email_update', {
+    itemId, expectedRevision: unscheduled.payload.revision, endpointId: privateSender.id,
+  })
+  assert.equal(draft.isError, false, JSON.stringify(draft.payload))
+  assert.equal(draft.payload.from, personal.externalUserId)
+  assert.equal(draft.payload.status, 'to_review')
+  assert.deepEqual(draft.payload.message, { ...unscheduled.payload.message, senderEndpointId: privateSender.id })
+  const privateReview = { itemId, expectedRevision: draft.payload.revision }
+  for (const input of [privateReview, { ...privateReview, sendAt: reviewed.sendAt }]) {
+    assert.equal((await send.call('nessie_clients_outbox_email_send', input)).payload.code, 'OUTBOX_SENDER_UNAVAILABLE')
+  }
+  await prisma.commsConnection.update({ where: { id: personal.id }, data: { status: 'disconnected' } })
+  const afterDisconnect = await edit.call('nessie_clients_outbox_email_senders_list')
+  assert.deepEqual(afterDisconnect.payload.senders, senders.filter(entry => !entry.privateMailbox))
 })
 
 // A connected email account's settings, as its page offers them: a program may
@@ -326,7 +359,7 @@ test('customer messages, calls, SMS purchases and paid settlement require client
       'nessie_clients_sms_number_purchase',
       'nessie_clients_sms_payment_continue', 'nessie_clients_sms_start',
       'nessie_clients_telephone_profile_verification_start',
-      'nessie_newsletter_campaign_resend', 'nessie_newsletter_campaign_resume',
+      'nessie_newsletter_campaign_resume',
       'nessie_newsletter_campaign_schedule', 'nessie_newsletter_campaign_send',
       'nessie_newsletter_campaign_test_send', 'nessie_newsletter_signup_resend'])
 })

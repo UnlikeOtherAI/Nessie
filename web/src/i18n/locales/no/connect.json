@@ -36,7 +36,7 @@
     "heading": "Hva du bestemmer når du kobler til",
     "intro": "På <strong>Koble til et program</strong> kontrollerer du kontoen, teamet og returadressen. Fortsett bare hvis du nettopp startet tilkoblingen i den appen.",
     "items": [
-      "<strong>Hva den får lov til.</strong> Lese og endre tavler, lese dokumenter og skrive dem som utkast, lese Clients, jobbe i Clients, sende meldinger til kunder, drive teamets nettside, lese agentene dine, og opprette og endre agenter. Å sende meldinger til kunder, drive nettsiden og opprette og endre agenter er av med mindre du slår det på. Å publisere et dokument er aldri en tillatelse: appen kan bare be om det, og du godkjenner hvert enkelt.",
+      "<strong>Hva den får lov til.</strong> Alle de forespurte tillatelsene er valgt. Fjern avmerkingen for å velge dem enkeltvis, eller merk alle og fjern dem du ikke vil gi. Å publisere et dokument er aldri en tillatelse: appen kan bare be om det, og du godkjenner hvert enkelt.",
       "<strong>Hvilke team.</strong> For tilkoblinger som tilbyr et valg, begynner du med det gjeldende teamet eller velger <strong>Alle teamene mine</strong>. Det inkluderer team du blir med i senere. Appen arbeider i ett team om gangen, og reglene til hvert team gjelder."
     ],
     "lifetime": "En kobling varer til du trekker den tilbake, eller til appen ikke har brukt den på 90 dager. Hver gang appen bruker den, starter de 90 dagene på nytt."

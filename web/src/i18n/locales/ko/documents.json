@@ -113,7 +113,7 @@
         "<strong>spreadsheet 파일.</strong> 업로드한 .xlsx, .csv, .tsv 파일은 여기서 편집할 수 있는 spreadsheet이 됩니다. <spreadsheets>spreadsheet</spreadsheets>을 참고하세요.",
         "<strong>텍스트 파일.</strong> Markdown, HTML, 일반 텍스트 파일은 <strong>Markdown 편집</strong>, <strong>HTML 편집</strong> 또는 <strong>텍스트 파일 편집</strong>으로 제자리에서 편집할 수 있습니다.",
         "<strong>파일의 새 버전.</strong> 다른 앱에서 파일을 편집했다면 파일 메뉴에서 <strong>새 버전 업로드…</strong>를 선택하고 수정된 파일을 고르세요. 링크와 버전 기록은 파일과 함께 유지됩니다.",
-        "<strong>압축 파일.</strong> .zip이나 다른 압축 파일은 <strong>압축 파일 내용 보기</strong>로 내용을 보여 줍니다. <strong>압축 풀기</strong>는 그 내용을 옆의 새 폴더에 넣습니다."
+        "<strong>압축 파일.</strong> .zip이나 다른 압축 파일은 <strong>View archive contents</strong>로 내용을 보여 줍니다. <strong>Unarchive</strong>는 그 내용을 옆의 새 폴더에 넣습니다. 나중에 다운로드할 수 있도록 ZIP을 그대로 보관할 수 있습니다. 압축을 푼 뒤에도 원본 ZIP은 남습니다."
       ]
     },
     "saveAttachment": {
@@ -123,12 +123,25 @@
         "쓸 수 있는 폴더를 선택하세요. 저장된 파일은 해당 폴더의 액세스 규칙을 따르므로 저장하기 전에 누가 읽을 수 있는지 확인하세요."
       ]
     },
+    "htmlMockups": {
+      "title": "HTML 목업",
+      "text": [
+        "이미 디자인한 페이지를 미리 보려면 독립 실행형 HTML 파일을 업로드하세요. 에이전트가 페이지와 공유 구성 요소를 수정해야 한다면 편집 가능한 와이어프레임을 선택하세요. 와이어프레임 페이지는 YAML로 작성됩니다.",
+        "문서에서는 HTML 목업과 와이어프레임이 내장 미리보기 프레임에 표시됩니다. HTML 편집기는 JavaScript를 실행하지 않습니다. 독립 HTML 파일에 직접 삽입한 JavaScript로 작동하는 컨트롤은 대화형 미리보기에서 시험해 보세요.",
+        "기존 목업을 업데이트하려면 파일 메뉴에서 <strong>Upload new version…</strong>를 선택한 다음 수정한 HTML 파일을 고르세요. 링크와 버전 기록은 유지됩니다."
+      ]
+    },
     "wireframes": {
       "title": "와이어프레임",
       "text": [
         "<strong>새로 만들기</strong> → <strong>와이어프레임</strong>을 선택해 웹사이트 또는 앱을 스케치하세요. 미리보기의 링크를 따라가거나 <strong>파일</strong>을 사용해 페이지로 이동하세요. <strong>와이어프레임 스타일</strong>을 <strong>카드</strong> 또는 <strong>선</strong>으로 바꾸면 와이어프레임을 여는 모든 사람에게 적용됩니다.",
-        "<strong>에이전트로 편집</strong>을 누르고 변경할 내용을 말하세요. 대화는 나에게 비공개입니다. 저장된 편집 내용은 와이어프레임을 열 수 있는 모든 사람에게 표시됩니다.",
-        "사본을 이동하려면 <strong>.wf.zip 다운로드</strong>를 선택하세요. 대상 폴더에서 <strong>새로 만들기</strong> → <strong>업로드…</strong>를 선택하고 패키지를 고르세요. 가져온 와이어프레임은 편집할 수 있고 공유 구성 요소가 포함됩니다."
+        "<strong>에이전트로 편집</strong>을 누르고 변경할 내용을 말하세요. 대화는 나에게 비공개입니다. 저장된 편집 내용은 와이어프레임을 열 수 있는 모든 사람에게 표시됩니다."
+      ]
+    },
+    "wireframeImport": {
+      "title": "와이어프레임 패키지 가져오기",
+      "text": [
+        "사본을 이동하려면 <strong>Download .wf.zip</strong>를 선택하세요. 대상 폴더에서 <strong>New</strong> → <strong>Upload…</strong>를 선택하고 패키지를 고르세요. 가져온 와이어프레임은 편집할 수 있고 공유 구성 요소가 포함됩니다."
       ]
     },
     "versions": {

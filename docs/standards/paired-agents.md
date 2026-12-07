@@ -10,11 +10,28 @@ program (ChatGPT, Claude, Claude Code, Codex, any MCP client) calling *in* on
 `POST /mcp`, holding a credential a person deliberately lent it. How a person
 connects each client is in [connecting MCP clients](../connecting-mcp-clients.md).
 
+## Account access for paired apps
+
+In **Your settings › Security › Nessie MCP**, a person can turn on **Let
+paired apps use my access** for their own existing and future connections.
+Only their signed-in session can change the setting. Ordinary device-paired
+credentials can then use their current permissions within the connected team.
+Each operation checks the person's live role and access to the resource.
+
+OAuth tokens retain the scopes issued to them, including any narrower scopes
+requested on refresh. Tokens bound to a specific team resource keep their
+existing grants. Eligible connections with effective `mail_read` can use the
+person's supported private mailboxes under the account setting. Mail reads
+recheck the credential, team, account setting and mailbox before returning data.
+Switching inheritance off restores the original grants on the next call.
+Revoking a connection ends that program's access.
+
 ## Coding conversation permissions
 
 `coding_sessions_read` and `coding_sessions_execute` are separate opt-in scopes
 in the existing Programs consent panel. A client must explicitly request each
-one and a person must select it. Both start unchecked. OAuth requests with no
+one. All requested permissions are selected by default. Switching to individual
+permissions starts with an empty list and offers Tick all and Clear all. OAuth requests with no
 recognized scope keep the previous defaults; neither coding permission is added.
 The additive enum migration changes no existing request or credential. Approval
 cannot add an unrequested scope, and token refresh cannot widen the approved set.
@@ -193,8 +210,7 @@ readback remain [manual acceptance](../testing/clients-mcp-photo.md).
 The separately approved `website_tools` scope exposes the registered Site Agent's
 nine native WebMCP page tools as `nessie_site_<page-tool-name>`. `nessie_site_tools_describe`
 returns their shared argument schemas; `nessie_site_session_list` lists active hosted
-browsers the approving person may control in the selected team. The scope starts
-unticked in Settings → Security → Paired agents. It can read and operate a signed-in
+browsers the approving person may control in the selected team. The Programs approval lists it when requested. It can read and operate a signed-in
 website, including destructive page actions, but grants neither a browser nor a login.
 
 Open the hosted browser through the existing Browser surface or an agent's
@@ -386,7 +402,9 @@ remount it finds the approval again (`GET …/authorization/in-progress`, within
 the request's ten minutes) and decides the next step from the server's record
 (`authorization-team-steps.ts`).
 
-On a multi-team connection, `nessie_team_list` names the connected teams.
+On a multi-team connection, `nessie_team_list` names the teams whose access
+can be verified. If one team's identity service times out, other verified
+teams remain available. If none can be verified during an outage, retry the call.
 Pass a required `teamId` on a runner call or as a direct tool argument. Each
 call runs in the selected team. Section discovery is available across the
 connection. The device grant pairs from a single team.
@@ -426,8 +444,7 @@ receives). Each tool calls the function the Clients route calls; the
 conversation note, claim and update routes and tools share
 `services/comms/conversation-changes.ts`.
 
-- **`clients_send` is never ticked for the person.** The approval screen asks
-  for it unticked (`UNTICKED_SCOPES`); granting it is the deliberate act. It is
+- **`clients_send` allows customer messages.** It is
   a standing permission, unlike publishing, because the product owner decided that
   a program may answer customers for a person who allows it; the person can
   leave it off and keep every send to themselves. A send needs everything the
@@ -564,10 +581,9 @@ around it, its skills, memory switch, conversations, triggers, tools and
 computers. `agents_write` creates an agent, changes everything its pages
 change for an agent the person may edit, and gives agents sub-agents.
 
-- **`agents_write` is never ticked for the person** (`UNTICKED_SCOPES`). An
+- **`agents_write` permits changes to agents.** An
   agent a program creates spends the team's credits when it runs and acts on
-  the team's work, so lending that is a deliberate act. `agents_read` is ticked
-  like the other read scopes. A client that names no scope is offered both.
+  the team's work. A client that names no scope is offered both.
 - **Each tool calls the function the person's own screen calls**
   (`api/src/mcp/tools/agents.ts`). `nessie_agent_create` and
   `nessie_agent_update` call `createAgentForPerson` and `updateAgentForPerson`
@@ -679,7 +695,7 @@ Two scopes reach the team calendar ([the team calendar](team-calendar.md)):
 person's own working hours and time off; `calendar_write` changes the person's
 own settings and schedules a meeting on their own calendar.
 
-- **`calendar_write` is never ticked for the person** (`UNTICKED_SCOPES`). A
+- **`calendar_write` can send invitations.** A
   meeting invites its guests: their calendar provider mails people who may be
   outside the team, at once.
 - **One function each, the page's own.** `api/src/services/team-calendar.ts`
@@ -731,10 +747,8 @@ Nessie calendar tools. Both run in the
 through the `finance` section; the inventory, classes and checks are in
 [Finance through MCP](../testing/finance-mcp.md).
 
-- **Both start unticked** (`UNTICKED_SCOPES`) and the consent screen offers them
-  only to a platform superuser, whose pilot Finance is. A request naming no
-  scope lists them like every other workspace scope; nothing is granted without
-  the tick.
+- **Only a platform superuser is offered the Finance permissions.** A request naming no
+  scope lists them like every other workspace scope; the person confirms the selection with Allow.
 - **A scope adds nothing to the person.** Each call runs the Finance route's
   own service as the person who approved the credential, and still needs their
   superuser standing, selected-team membership and exact Finance Access rule.

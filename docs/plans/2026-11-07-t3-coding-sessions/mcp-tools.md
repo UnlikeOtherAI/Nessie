@@ -199,7 +199,7 @@ adds both enum values without changing existing requests or credentials.
 OAuth clients must name each scope; absent or foreign-only scope requests retain
 the previous defaults and include neither coding scope. Device and consent
 schemas and resource metadata use the existing Prisma enum allowlist. Both
-permissions start unchecked in the shared `PairingDecision` panel, with labels
+permissions can be selected individually in the shared `PairingDecision` panel, with labels
 and explanations in all seven locales. Approval still intersects the original
 request with the person's choices; refresh cannot widen that grant.
 This source is authored, not migrated or exercised against a running service.
@@ -324,6 +324,16 @@ checks. Internal tools require a live requesting-human private surface and an
 explicit per-tool grant, re-read from the existing protected agent policy on
 each call. `requiresPersonalAssistantGrant` excludes these tools from the PA's
 automatic builtin set, including access summaries; it creates no new grant store.
+
+A person can revoke an enrollment or grant from its existing computer Sessions
+review using their signed-in session. The DELETE routes refresh human admission
+and match the exact saved recipient in the selected team. They require no
+execution scope. When a paired credential carries only coding-session read
+access, the MCP revoke call can resolve the same review link after the canonical
+read check and returns `RETAINED_REVOCATION_REVIEW_REQUIRED`. The link gives the
+person a way to withdraw consent while the credential retains read-only access.
+An execute-scoped credential keeps the existing explicitly delegated revoke
+operation. Neither path can create consent, execute code, or mint a lease.
 
 Results preserve original source IDs, exact ordered selection, import request ID
 and unproven historical ownership. They exclude nonce, public key, recipient,

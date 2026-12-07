@@ -40,8 +40,7 @@ export function useMenuCatalogue(
     const column = readMenuColumn(element, navigation, id, label)
     if (!column) return null
     return { model: column.model, move: column.move, activate: command => {
-      const button = column.commands.get(command)
-      if (button && navigation.contains(button)) { button.scrollIntoView({ block: 'nearest' }); button.click() }
+      column.commands.get(command)?.()
     } }
   }
   useNativeCatalogue(root, nav, 'menu', readNativeShellInfo()?.menuColumns === 1, location.key, read)

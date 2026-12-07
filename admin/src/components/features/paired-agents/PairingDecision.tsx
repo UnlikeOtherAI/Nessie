@@ -1,5 +1,5 @@
 import { userDisplayLabel } from '../../../lib/user-display-label'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { AgentAccessScope, PendingAgentAuthorization } from '../../../facades/agent-access/hooks'
 import { activeTeam } from '../../../lib/teams'
@@ -7,7 +7,7 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useIsSuperAdmin } from '../../shared/SuperAdminGate'
 import { Checkbox } from '../../primitives/Checkbox'
 import { MailboxChoices } from './MailboxChoices'
-import { FINANCE_SCOPES, SCOPE_ORDER, UNTICKED_SCOPES, formatCredentialDate } from './paired-agent-presentation'
+import { offeredScopes, formatCredentialDate } from './paired-agent-presentation'
 
 /** The mailboxes ticked for this decision, offered once the mail permission is ticked. */
 export type PairingMailSelection = {
@@ -16,19 +16,17 @@ export type PairingMailSelection = {
   selected: string[]
 }
 
-/**
- * The scopes a person grants, starting from the ordinary workspace scopes asked for.
- *
- * Messaging customers, operating websites and accessing coding conversations
- * require an explicit choice (`UNTICKED_SCOPES`). Publishing left this screen
- * entirely and became an approval per document.
- */
-export const useGrantedScopes = (requested: AgentAccessScope[]) => {
-  const [granted, setGranted] = useState<AgentAccessScope[]>([])
-  useEffect(() => {
-    setGranted(requested.filter((scope) => !UNTICKED_SCOPES.includes(scope)))
-  }, [requested])
-  return [granted, setGranted] as const
+/** An absent custom selection means all permissions in this offer. */
+export const useGrantedScopes = (requested: AgentAccessScope[], requestKey: string) => {
+  const eligible = offeredScopes(requested, useIsSuperAdmin())
+  const [custom, setCustom] = useState<{ key: string; scopes: AgentAccessScope[] } | null>(null)
+  const individual = custom !== null && custom.key === requestKey
+  const granted = individual ? eligible.filter((scope) => custom.scopes.includes(scope)) : eligible
+  return {
+    individual, granted, eligible,
+    onGrantedChange: (scopes: AgentAccessScope[]) => setCustom({ key: requestKey, scopes }),
+    onModeChange: (all: boolean) => setCustom(all ? null : { key: requestKey, scopes: [] }),
+  }
 }
 
 /**
@@ -80,7 +78,7 @@ export const PairingDecision = ({
   mail,
   note,
   onGrantedChange,
-  requested,
+  eligible, individual, onModeChange,
   teamAvatar,
 }: {
   /** What else the decision covers — the OAuth screen's teams. */
@@ -94,7 +92,9 @@ export const PairingDecision = ({
   mail?: PairingMailSelection
   note: ReactNode
   onGrantedChange: (next: AgentAccessScope[]) => void
-  requested: AgentAccessScope[]
+  eligible: AgentAccessScope[]
+  individual: boolean
+  onModeChange: (all: boolean) => void
   teamAvatar?: { checked: boolean; onChange: (checked: boolean) => void; organization: string; team: string }
 }) => {
   const { i18n, t } = useTranslation('settings')
@@ -123,12 +123,15 @@ export const PairingDecision = ({
       {/* First, before the permissions: what to check before allowing. */}
       <p className="text-sm text-[color:var(--tx2)]">{note}</p>
 
-      <p className="text-xs uppercase tracking-wide text-[color:var(--tx3)]">
-        {t('pairedAgents.ableTo')}
-      </p>
-      <div className="grid gap-2">
-        {SCOPE_ORDER.filter((scope) => requested.includes(scope)
-          && (superUser || !FINANCE_SCOPES.includes(scope))).map((scope) => (
+      <Checkbox checked={!individual} label={t('pairedAgents.allRequested')}
+        description={t('pairedAgents.chooseIndividually')} onChange={onModeChange} />
+      {individual ? <fieldset className="grid gap-2">
+        <legend className="text-sm font-medium">{t('pairedAgents.ableTo')}</legend>
+        <button className="admin-button admin-button-secondary justify-self-start" type="button"
+          onClick={() => onGrantedChange(granted.length === eligible.length ? [] : eligible)}>
+          {t(granted.length === eligible.length ? 'pairedAgents.clearAll' : 'pairedAgents.tickAll')}
+        </button>
+        {eligible.map((scope) => (
           <Checkbox
             checked={granted.includes(scope)}
             description={scope === 'agents_write' && superUser
@@ -142,7 +145,9 @@ export const PairingDecision = ({
                 : granted.filter((held) => held !== scope))}
           />
         ))}
-      </div>
+      </fieldset> : <p className="text-sm text-[color:var(--tx2)]">
+        {eligible.map((scope) => t(`pairedAgents.scopes.${scope}.label`)).join(t('pairedAgents.scopeSummary.separator'))}
+      </p>}
       {mail && granted.includes('mail_read') ? (
         <MailboxChoices
           onSelectedChange={mail.onSelectedChange}

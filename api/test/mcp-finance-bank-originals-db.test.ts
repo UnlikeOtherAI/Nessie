@@ -178,7 +178,25 @@ dbTest('signed bank originals preserve published storage and charge only a commi
   assert.equal(grouped.status, 200, JSON.stringify(grouped.body))
   assert.deepEqual(await decide(group.id, group.intentHash), grouped)
   assert.equal(await prisma.financeCashBankMatchEvent.count({ where: { lineId: line.id } }), 1)
+  const cashEntries = () => prisma.financeCashEntry.aggregate({
+    where: { bookId: line.bookId }, _count: true, _sum: { amount: true },
+  })
+  const beforeLinks = await cashEntries()
+  const setGroup = (entryIds: string[], expectedEntryIds: string[], key = randomUUID()) =>
+    run('write', 'cash_match_group', { key, command: { action: 'matchGroup', lineId: line.id,
+      entryIds, expectedEntryIds } })
+  const ids = [principal, fee.id]
+  const clearKey = randomUUID()
+  const cleared = await setGroup([], ids, clearKey)
+  assert.deepEqual(FinanceCashResultSchema.parse(cleared.data), { key: clearKey, resultId: line.id })
+  assert.deepEqual(await setGroup([], ids, clearKey), cleared)
+  assert.equal(await prisma.financeCashEntry.count({ where: { matchedLineId: line.id } }), 0)
+  assert.equal((await setGroup(ids, ids)).error, true)
+  assert.equal((await setGroup(ids, [])).error, false)
+  assert.equal(await prisma.financeCashEntry.count({ where: { matchedLineId: line.id } }), 2)
+  assert.deepEqual(await cashEntries(), beforeLinks)
   await cash({ action: 'statementClose', statementId, expectedRevision: 1 })
+  assert.equal((await setGroup([], ids)).error, true)
 
   await budgetLimit(1_000_000n)
   const quiet = Buffer.from(header)

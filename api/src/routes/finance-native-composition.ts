@@ -32,7 +32,8 @@ export function financeReviewedFor(crm: CrmProfileDeps, files: FileService,
     artifacts: lifecycle.artifacts, mail, record: lifecycle.recordSmtpReceipt })
   const association: AssociationProposalPort = {
     review: (actor, kind, input) => reviewFinanceNativeAssociationProposal(crm.prisma, actor, kind, input, { crm }),
-    remap: (actor, input, approval) => remapFinanceNativeAssociation(crm.prisma, actor, input, { crm }, approval),
+    remap: (actor, input, approval, expectedKind) =>
+      remapFinanceNativeAssociation(crm.prisma, actor, input, { crm }, approval, expectedKind),
   }
   return { settlements: createFinanceNativeSettlementService(crm), lifecycle, delivery, association }
 }

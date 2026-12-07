@@ -113,7 +113,7 @@
         "<strong>Spreadsheet-filer.</strong> En uploadet .xlsx-, .csv- eller .tsv-fil bliver et spreadsheet, du kan redigere her. Se <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Tekstfiler.</strong> Markdown-, HTML- og almindelige tekstfiler kan redigeres på stedet med <strong>Redigér Markdown</strong>, <strong>Redigér HTML</strong> eller <strong>Redigér tekstfil</strong>.",
         "<strong>En ny version af en fil.</strong> Hvis du redigerer en fil i en anden app, skal du vælge <strong>Upload ny version…</strong> fra filens menu og vælge den reviderede fil. Dens link og versionshistorik følger med.",
-        "<strong>Arkiver.</strong> En .zip eller anden arkivfil viser sit indhold med <strong>Vis arkivets indhold</strong>. <strong>Pak ud</strong> lægger dem i en ny mappe ved siden af."
+        "<strong>Arkiver.</strong> En .zip eller anden arkivfil viser sit indhold med <strong>View archive contents</strong>. <strong>Unarchive</strong> lægger dem i en ny mappe ved siden af. Du kan beholde ZIP-filen til senere download. Det oprindelige arkiv bliver liggende efter udpakningen."
       ]
     },
     "saveAttachment": {
@@ -123,12 +123,25 @@
         "Vælg en mappe, du kan skrive til. Den gemte fil får mappens adgangsregler, så kontrollér, hvem der kan læse den, før du gemmer."
       ]
     },
+    "htmlMockups": {
+      "title": "HTML-mockups",
+      "text": [
+        "Upload en selvstændig HTML-fil, hvis du allerede har en opsat side, du vil se. Vælg en redigerbar wireframe, hvis en agent skal kunne ændre sider og fælles komponenter. Siderne i en wireframe er skrevet i YAML.",
+        "Dokumenter viser HTML-mockups og wireframes i en forhåndsvisningsramme. HTML-editoren kører ikke JavaScript. Brug den interaktive forhåndsvisning til at afprøve betjeningselementer med JavaScript indlejret i en selvstændig HTML-fil.",
+        "Opdater en eksisterende mockup ved at vælge <strong>Upload new version…</strong> i filens menu og vælge den ændrede HTML-fil. Linket og versionshistorikken bevares."
+      ]
+    },
     "wireframes": {
       "title": "Wireframes",
       "text": [
         "Vælg <strong>Ny</strong> → <strong>Wireframe</strong> for at skitsere et website eller en app. Følg links i forhåndsvisningen, eller brug <strong>Filer</strong> for at springe til en side. Hvis du ændrer <strong>Wireframe-stil</strong> til <strong>Kort</strong> eller <strong>Linjer</strong>, ændres den for alle, der åbner wireframen.",
-        "Tryk på <strong>Rediger med agent</strong>, og sig, hvad der skal ændres. Samtalen er privat for dig. Gemte ændringer vises for alle, der kan åbne wireframen.",
-        "Hvis du vil flytte en kopi, skal du vælge <strong>Download .wf.zip</strong>. I destinationsmappen skal du vælge <strong>Ny</strong> → <strong>Upload…</strong> og vælge pakken. Den importerede wireframe kan redigeres og indeholder dens delte komponenter."
+        "Tryk på <strong>Rediger med agent</strong>, og sig, hvad der skal ændres. Samtalen er privat for dig. Gemte ændringer vises for alle, der kan åbne wireframen."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Importér en wireframe-pakke",
+      "text": [
+        "Hvis du vil flytte en kopi, skal du vælge <strong>Download .wf.zip</strong>. I destinationsmappen skal du vælge <strong>New</strong> → <strong>Upload…</strong> og vælge pakken. Den importerede wireframe kan redigeres og indeholder dens delte komponenter."
       ]
     },
     "versions": {

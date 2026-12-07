@@ -36,7 +36,7 @@
     "heading": "Qué decides al conectar",
     "intro": "En <strong>Conectar un programa</strong>, comprueba la cuenta, el equipo y la dirección de retorno. Continúa solo si acabas de iniciar la conexión en esa aplicación.",
     "items": [
-      "<strong>Lo que puede hacer.</strong> Leer y cambiar tableros, leer documentos y escribirlos como borradores, leer Clientes, trabajar en Clientes, escribir a clientes, gestionar la web de tu equipo, leer tus agentes y crear y cambiar agentes. Escribir a clientes, gestionar la web y crear o cambiar agentes están desactivados salvo que los actives. Publicar un documento nunca es un permiso: la aplicación solo puede pedirlo, y tú apruebas cada uno.",
+      "<strong>Lo que puede hacer.</strong> Todos los permisos solicitados están seleccionados. Desmarca la casilla para elegirlos uno a uno, o marca todos y quita los que no quieras. Publicar un documento nunca es un permiso: la aplicación solo puede pedirlo, y tú apruebas cada uno.",
       "<strong>Qué equipos.</strong> Para las conexiones que ofrecen una elección, empieza por tu equipo actual o selecciona <strong>Todos mis equipos</strong>. Esto incluye los equipos a los que te unas más adelante. La aplicación funciona en un equipo cada vez y se aplican las reglas de cada equipo."
     ],
     "lifetime": "Una conexión dura hasta que la revoques o hasta que la aplicación pase 90 días sin usarla. Cada vez que la aplicación la usa, los 90 días vuelven a empezar."

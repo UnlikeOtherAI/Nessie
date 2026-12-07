@@ -77,20 +77,35 @@ dbTest('the same Google account connected in two teams stays two team rows', asy
       return (await prisma.team.create({ data: { name, projectId: project.id } })).id
     }
     const [teamA, teamB, teamC] = [await team('A'), await team('B'), await team('C')]
-    const connect = (teamId: string) => persistConnectedAccount(prisma, {
-      encryptionSecret: 'encryption-secret',
-      organizationId: organization.id,
-      teamId,
-      userId: person.id,
-      provider: 'google',
-      connect: {
-        externalTenantId: 'person@example.com',
-        externalUserId: 'person@example.com',
-        grantedScopes: ['https://www.googleapis.com/auth/gmail.readonly'],
-        credential: { accessToken: 'token', scopes: ['https://www.googleapis.com/auth/gmail.readonly'] },
-      },
-    })
-    const inA = await connect(teamA)
+    const receipt = async (teamId: string) => {
+      const token = randomUUID()
+      const payload = { teamId }
+      await prisma.commsOAuthState.create({ data: {
+        token, organizationId: organization.id, userId: person.id, provider: 'google',
+        consumedAt: new Date(), expiresAt: new Date(Date.now() + 60_000), payload,
+      } })
+      return { token, payload }
+    }
+    const connect = (teamId: string, discovery?: Awaited<ReturnType<typeof receipt>>) =>
+      persistConnectedAccount(prisma, {
+        discovery,
+        encryptionSecret: 'encryption-secret',
+        organizationId: organization.id,
+        teamId,
+        userId: person.id,
+        provider: 'google',
+        connect: {
+          externalTenantId: 'person@example.com',
+          externalUserId: 'person@example.com',
+          grantedScopes: ['https://www.googleapis.com/auth/gmail.readonly'],
+          credential: { accessToken: 'token', scopes: ['https://www.googleapis.com/auth/gmail.readonly'] },
+        },
+      })
+    const firstReceipt = await receipt(teamA)
+    const inA = await connect(teamA, firstReceipt)
+    const readReceipt = async (token: string) =>
+      (await prisma.commsOAuthState.findUniqueOrThrow({ where: { token } })).payload
+    assert.deepEqual(await readReceipt(firstReceipt.token), { teamId: teamA, createdConnectionId: inA })
     const inB = await connect(teamB)
     const startup = await prisma.commsSyncJob.findMany({ where: { connectionId: { in: [inA, inB] } } })
     assert.equal(startup.length, 2)
@@ -104,7 +119,9 @@ dbTest('the same Google account connected in two teams stays two team rows', asy
     assert.notEqual(inA, inB, 'one row per team')
     await prisma.commsSyncJob.update({ where: { id: startup.find((job) => job.connectionId === inA)!.id },
       data: { status: 'completed', cursor: JSON.stringify({ historyId: '123' }) } })
-    assert.equal(await connect(teamA), inA, 'reconnecting in a team updates its own row')
+    const reconnectReceipt = await receipt(teamA)
+    assert.equal(await connect(teamA, reconnectReceipt), inA, 'reconnecting in a team updates its own row')
+    assert.deepEqual(await readReceipt(reconnectReceipt.token), { teamId: teamA })
     assert.equal(await prisma.commsSyncJob.count({ where: { connectionId: inA } }), 1,
       'reconnecting retains the last checkpoint rather than seeding a blank newer job')
 

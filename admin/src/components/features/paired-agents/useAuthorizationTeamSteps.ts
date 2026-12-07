@@ -36,9 +36,10 @@ export type AuthorizationTeamsState =
  * says it stands. Runs once per mount: a switch into the next team remounts
  * the admin, and the new mount carries on.
  */
-export const useAuthorizationTeamSteps = ({ progress, requestId }: {
+export const useAuthorizationTeamSteps = ({ progress, requestId, returnToProgram }: {
   progress: AgentAuthorizationProgress | undefined
   requestId: string
+  returnToProgram: (url: string) => Promise<void>
 }) => {
   const { t } = useTranslation('settings')
   const { me, reconcileSession, switchContext, switchUoaTeam } = useAuthSession()
@@ -57,9 +58,8 @@ export const useAuthorizationTeamSteps = ({ progress, requestId }: {
       return
     }
     setState({ kind: 'leaving' })
-    // Leaving Nessie for the program's own address: a document navigation.
-    window.location.assign(redirectTo)
-  }, [t])
+    void returnToProgram(redirectTo)
+  }, [returnToProgram, t])
 
   const advance = useCallback(async (remaining: AuthorizationPendingTeam[]): Promise<void> => {
     const step = nextAuthorizationTeamStep({ attempted: attemptedSwitches, me, remaining, requestId })

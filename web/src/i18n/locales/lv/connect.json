@@ -36,7 +36,7 @@
     "heading": "Ko jūs izlemjat, savienojot",
     "intro": "Sadaļā <strong>Connect a program</strong> pārbaudiet kontu, komandu un atgriešanās adresi. Turpiniet tikai tad, ja savienojumu šajā lietotnē tikko sākāt.",
     "items": [
-      "<strong>Ko tā drīkst darīt.</strong> Lasīt un mainīt dēļus, lasīt dokumentus un rakstīt tos kā melnrakstus, lasīt Klientus, strādāt Klientos, rakstīt klientiem, vadīt jūsu komandas vietni, lasīt jūsu aģentus un izveidot un mainīt aģentus. Ziņu sūtīšana klientiem, vietnes vadīšana un aģentu izveide un maiņa ir izslēgta, kamēr jūs tos neieslēdzat. Dokumenta publicēšana nekad nav atļauja: lietotne var tikai lūgt, un jūs apstiprināt katru no tiem.",
+      "<strong>Ko tā drīkst darīt.</strong> Sākumā ir atlasītas visas pieprasītās atļaujas. Noņemiet atzīmi, lai tās izvēlētos pa vienai, vai atlasiet visas un noņemiet nevēlamās. Dokumenta publicēšana nekad nav atļauja: lietotne var tikai lūgt, un jūs apstiprināt katru no tiem.",
       "<strong>Which teams.</strong> Savienojumiem, kas piedāvā izvēli, sāciet ar pašreizējo komandu vai izvēlieties <strong>All my teams</strong>. Tas ietver komandas, kurām pievienosieties vēlāk. Lietotne vienlaikus darbojas vienā komandā, un tiek piemēroti katras komandas noteikumi."
     ],
     "lifetime": "Savienojums ir spēkā, līdz to atsaucat vai līdz lietotne 90 dienas to neizmanto. Katru reizi, kad lietotne to izmanto, 90 dienas sākas no jauna."
