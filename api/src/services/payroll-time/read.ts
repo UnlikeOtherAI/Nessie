@@ -1,5 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { PayrollTimePageSchema, PayrollTimeRatesSchema } from '@nessie/schemas/finance-payroll-time'
+import { approvalLimits } from '../payroll-setup/approvals.js'
+import { includesTimeDay, periodTimeTerms } from './scope.js'
 import { missing } from '../finance-payroll/records.js'
 import { isoDay, latestDays, timeHours, timeLeave } from './days.js'
 
@@ -7,6 +9,7 @@ export type TimeScope = { organizationId: string; teamId: string }
 export type TimeQuery = { period?: string; person?: string; department?: string }
 export type TimeViewer = {
   scope: TimeScope
+  actorId: string
   subject?: string
   manager: boolean
   employees?: Prisma.PayrollEmployeeWhereInput
@@ -16,6 +19,10 @@ export async function readTime(db: PrismaClient, viewer: TimeViewer, query: Time
   return db.$transaction(
     async (tx) => {
       const { scope: book, subject, manager } = viewer
+      const limits = subject === undefined ? await approvalLimits(tx, book, viewer.actorId) : null
+      const departments = query.department
+        ? limits === null || limits.includes(query.department) ? [query.department] : []
+        : limits
       const where: Prisma.PayrollEmployeeWhereInput = {
         AND: [
           viewer.employees ?? {},
@@ -33,37 +40,36 @@ export async function readTime(db: PrismaClient, viewer: TimeViewer, query: Time
         select: {
           id: true,
           employeeNumber: true,
+          employerId: true,
           terms: {
-            select: { id: true, effectiveOn: true, currency: true, timeRates: { select: { rates: true } } },
+            select: { id: true, departmentId: true, effectiveOn: true, currency: true, timeRates: { select: { rates: true } } },
             orderBy: { effectiveOn: 'desc' },
           },
         },
         orderBy: { employeeNumber: 'asc' },
       })
       if (query.person && !employees.length) return missing()
-      const periods = await tx.payrollPeriod.findMany({
-        where: {
-          book,
-          correctsPeriodId: null,
-          ...(subject !== undefined && {
-            OR: employees.flatMap((e) =>
-              e.terms
-                .filter((t) => t.timeRates.length)
-                .map((t) => ({ currency: t.currency, endOn: { gte: t.effectiveOn } })),
-            ),
-          }),
-        },
+      const candidates = await tx.payrollPeriod.findMany({
+        where: { book, correctsPeriodId: null, employerId: { not: null } },
         orderBy: [{ startOn: 'desc' }, { id: 'asc' }],
       })
+      const periods = candidates.filter(p =>
+        (departments === null && subject === undefined && !query.person) ||
+        employees.some(e => periodTimeTerms(e, p, departments, subject !== undefined).length))
       const period = query.period
         ? periods.find((p) => p.id === query.period)
         : (periods.find((p) => p.status === 'draft') ?? periods[0])
       if (query.period && !period) return missing()
+      if (query.person && !period)
+        return missing()
+      const people = employees.map(e => ({
+        ...e, terms: period ? periodTimeTerms(e, period, departments, subject !== undefined) : [],
+      })).filter(e => e.terms.length > 0)
       const days = period
         ? await latestDays(tx, {
             bookId: period.bookId,
             periodId: period.id,
-            employeeId: { in: employees.map((e) => e.id) },
+            employeeId: { in: people.map((e) => e.id) },
           })
         : []
       const range = (p: (typeof periods)[number]) => ({
@@ -74,7 +80,7 @@ export async function readTime(db: PrismaClient, viewer: TimeViewer, query: Time
       return PayrollTimePageSchema.parse({
         ...book,
         own: subject !== undefined,
-        manager,
+        manager: manager && limits === null,
         periods: periods.map(range),
         period: period
           ? {
@@ -84,23 +90,19 @@ export async function readTime(db: PrismaClient, viewer: TimeViewer, query: Time
               locked: period.status !== 'draft',
             }
           : null,
-        people: employees
-          .filter(
-            (e) =>
-              period && e.terms.some((t) => t.currency === period.currency && t.effectiveOn <= period.endOn),
-          )
+        people: people
           .map((e) => ({
             id: e.id,
             number: e.employeeNumber,
             terms: e.terms
-              .filter((t) => t.currency === period!.currency && t.effectiveOn <= period!.endOn)
               .map((t) => ({
                 id: t.id,
                 effectiveOn: isoDay(t.effectiveOn),
+                until: t.until && isoDay(t.until),
                 rates: t.timeRates[0] ? PayrollTimeRatesSchema.parse(t.timeRates[0].rates) : null,
               })),
             days: days
-              .filter((d) => d.employeeId === e.id)
+              .filter((d) => d.employeeId === e.id && includesTimeDay(e.terms, d))
               .map((day) => {
                 const leave = timeLeave(day)
                 return {
@@ -111,8 +113,8 @@ export async function readTime(db: PrismaClient, viewer: TimeViewer, query: Time
                   changedAt: day.changedAt.toISOString(),
                   leave: leave && {
                     ...leave,
-                    reason: manager ? leave.reason : null,
-                    entitlementDays: manager || subject ? leave.entitlementDays : null,
+                    reason: manager && limits === null ? leave.reason : null,
+                    entitlementDays: (manager && limits === null) || subject ? leave.entitlementDays : null,
                   },
                 }
               }),

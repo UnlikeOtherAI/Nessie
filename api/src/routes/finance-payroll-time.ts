@@ -6,7 +6,6 @@ import {
   OwnPayrollTimeCommand,
 } from '@nessie/schemas/finance-payroll-time'
 import { payrollPermissions, payrollRules } from '../services/finance-payroll/access.js'
-import { missing } from '../services/finance-payroll/records.js'
 import { prepareFinanceNativeAccess } from '../services/finance-native-access.js'
 import { readTime } from '../services/payroll-time/read.js'
 import { writeTime } from '../services/payroll-time/write.js'
@@ -33,14 +32,14 @@ export function registerPayrollTimeRoutes(app: FastifyInstance, deps: RouteDeps)
     staff(req, res, false, async (actor, protect) => {
       const query = parse(PayrollTimeQuery, req.query, res)
       if (!query) return
-      if (query.department) return missing()
       const grants = await payrollPermissions(deps.prisma, actor)
       const manager = grants.has('peopleEdit') && grants.has('runEdit')
       const rules = manager
         ? managers
+        : grants.has('runApprove') ? [payrollRules.runView, payrollRules.runApprove]
         : [payrollRules.peopleView, payrollRules.runView, payrollRules.runExport]
       const scope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
-      return protect(rules, () => readTime(deps.prisma, { scope, manager }, query))
+      return protect(rules, () => readTime(deps.prisma, { scope, manager, actorId: actor.actor.actorId }, query))
     }),
   )
   app.post(path, (req, res) =>
@@ -77,7 +76,7 @@ export function registerPayrollTimeRoutes(app: FastifyInstance, deps: RouteDeps)
       if (query)
         return readTime(
           deps.prisma,
-          { scope: access.scope, manager: false, subject: access.uoaSubject },
+          { scope: access.scope, manager: false, actorId: access.actor.actor.actorId, subject: access.uoaSubject },
           query,
         )
     }),

@@ -4,6 +4,8 @@ import { lockPayrollBook } from '../finance-payroll/command.js'
 import { conflict, digest, invalid, missing } from '../finance-payroll/records.js'
 import { latestDays, nextDay, recordDay, type Tx } from './days.js'
 import { prepareTime } from './preparation.js'
+import { includesTimeDay, periodTimeTerms } from './scope.js'
+import { requireUnrestrictedPayroll } from '../payroll-setup/approvals.js'
 import type { TimeViewer } from './read.js'
 
 type TimeWriter = TimeViewer & { actorId: string; check(tx: Tx): Promise<void> }
@@ -14,8 +16,9 @@ export function writeTime(db: PrismaClient, viewer: TimeWriter, key: string, com
         { periodId, employeeId } = command
       await lockPayrollBook(tx, scope)
       await viewer.check(tx)
+      if (subject === undefined) await requireUnrestrictedPayroll(tx, scope, actorId)
       const period = await tx.payrollPeriod.findFirst({ where: { book: scope, id: periodId } })
-      if (!period) return missing()
+      if (!period?.employerId) return missing()
       const { bookId } = period
       const owns = subject !== undefined
       const employee = await tx.payrollEmployee.findFirst({
@@ -24,14 +27,20 @@ export function writeTime(db: PrismaClient, viewer: TimeWriter, key: string, com
             viewer.employees ?? {},
             {
               bookId,
+              employerId: period.employerId,
               id: employeeId,
               ...(owns && { uoaSubject: subject, terms: { some: { timeRates: { some: {} } } } }),
             },
           ],
         },
-        select: { id: true },
+        select: { id: true, employerId: true, terms: {
+          orderBy: { effectiveOn: 'desc' },
+          select: { id: true, effectiveOn: true, departmentId: true, currency: true, timeRates: { select: { termId: true } } },
+        } },
       })
       if (!employee) return missing()
+      const terms = periodTimeTerms(employee, period, null, owns)
+      if (!terms.length) return missing()
       if (
         owns
           ? !['hours', 'confirm'].includes(command.action)
@@ -59,15 +68,7 @@ export function writeTime(db: PrismaClient, viewer: TimeWriter, key: string, com
           })
         ).id
       } else if (command.action === 'rates') {
-        const term = await tx.payrollTerm.findFirst({
-          where: {
-            id: command.termId,
-            bookId,
-            employeeId,
-            currency: period.currency,
-            effectiveOn: { lte: period.endOn },
-          },
-        })
+        const term = terms.find(t => t.id === command.termId)
         if (!term || (await tx.payrollTimeRate.findUnique({ where: { termId: term.id } }))) return conflict()
         await tx.payrollTimeRate.create({
           data: { termId: term.id, bookId, employeeId, rates: command.rates },
@@ -75,7 +76,7 @@ export function writeTime(db: PrismaClient, viewer: TimeWriter, key: string, com
         id = term.id
       } else if (command.action === 'confirm') {
         const days = await latestDays(tx, { bookId, periodId, employeeId })
-        const pending = days.filter((d) => d.state === 'entered')
+        const pending = days.filter((d) => d.state === 'entered' && includesTimeDay(terms, d))
         if (!pending.length) return conflict()
         for (const day of pending) id = (await nextDay(tx, day, 'confirmed', actorId)).id
       } else {

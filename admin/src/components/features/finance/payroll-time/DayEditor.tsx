@@ -94,7 +94,7 @@ function RateEditor({ context, termId }: { context: Context; termId: string }) {
 function DayFields({ context, date }: { context: Context; date: string }) {
   const { t } = useTranslation('payrollTime')
   const { page, person, busy, send } = context
-  const term = person.terms.find((v) => v.effectiveOn <= date),
+  const term = person.terms.find((v) => v.effectiveOn <= date && (!v.until || date < v.until)),
     existing = person.days.find((v) => v.date === date)
   const [hours, setHours] = useState(existing?.hours.normalHours ?? '')
   const [extras, setExtras] = useState(new Map(existing?.hours.extraHours.map((h) => [h.kind, h.hours])))

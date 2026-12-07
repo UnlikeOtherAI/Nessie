@@ -101,7 +101,7 @@ export const PayrollTimePageSchema = z.object({
     z.object({
       id,
       number: z.string(),
-      terms: z.array(z.object({ id, effectiveOn: date, rates: PayrollTimeRatesSchema.nullable() })),
+      terms: z.array(z.object({ id, effectiveOn: date, until: date.nullable().optional(), rates: PayrollTimeRatesSchema.nullable() })),
       days: z.array(day),
     }),
   ),

@@ -18,7 +18,7 @@
   "reason": "Motivo (solo per i responsabili paghe)",
   "entitlement": "Giorni spettanti secondo il consulente (facoltativo)",
   "amount": "Importo indicato dal consulente ({{currency}})",
-  "rate": "Tariffa oraria ({{currency}})",
+  "rate": "Tariffa oraria concordata ({{currency}})",
   "extraKind": "Tipo di ore aggiuntive",
   "remove": "Rimuovi",
   "addExtra": "Aggiungi un tipo di ore aggiuntive",

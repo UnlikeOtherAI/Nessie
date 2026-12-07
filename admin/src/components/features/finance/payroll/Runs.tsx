@@ -7,6 +7,7 @@ import { payrollPath, personPath, runPath, usePayrollRun } from '../../../../fac
 import { TabBar } from '../../../primitives/TabBar'
 import { DataTable } from '../../../shared/DataTable'
 import { PayrollImportHistory } from '../../../../pages/finance-payroll/PayrollImportPage'
+import { PayrollTimeDoorway } from '../payroll-time/PayrollTimePage'
 import { RunTotals } from './RunTotals'
 import { CommandForm, CurrencyField, Field, control, Money, PayrollPage, type PayrollSession,
   stringField, useDateLabel, usePayrollCopy } from './shared'
@@ -32,6 +33,7 @@ export function PayrollRuns({ session, adding }: { session: PayrollSession; addi
   </PayrollPage>
   return <PayrollPage title={t('payroll')} back="/finance" actions={canAdd ? [{ id: 'new', label: t('startRun'),
     primary: true, priority: 1, onSelect: () => { void open(runPath('new')) } }] : []}>
+    <PayrollTimeDoorway />
     <TabBar ariaLabel={t('payroll')} items={tabs.map(value => ({ value, label: t(value),
       count: value === 'attention' && missing.length ? missing.length : undefined }))} value={tab} onChange={select} />
     {tab === 'attention' ? <DataTable label={t('attention')} expandable={false} rows={missing} rowKey={p => p.id}
