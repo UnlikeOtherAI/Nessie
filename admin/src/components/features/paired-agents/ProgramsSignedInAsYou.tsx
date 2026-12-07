@@ -145,7 +145,7 @@ export const ProgramsSignedInAsYou = ({
         />
       )}
     >
-      {preference.data && (preference.data.canEnable || preference.data.enabled) ? (
+      {preference.data ? (
         <SettingsRow
           description={t('pairedAgents.inheritanceDescription')}
           title={t('pairedAgents.inheritanceTitle')}

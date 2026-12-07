@@ -124,7 +124,9 @@ export const registerMcpAgentConsentRoutes = (app: FastifyInstance, deps: RouteD
       return reply
     }
 
-    const tenant = await resolveAgentApprovalTenant(deps, actorContext, body, reply)
+    const tenant = await resolveAgentApprovalTenant(deps, actorContext, {
+      approve: body.approve, scopes: body.scopes.filter(scope => pending.requestedScopes.includes(scope)),
+    }, reply)
     if (!tenant) return reply
     if (body.approve && pending.resourceTeamId && pending.resourceTeamId !== tenant.teamId
       && pending.resourceTeamId !== actorContext.actionContext.uoaIdentity?.teamId) {

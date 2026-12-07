@@ -431,7 +431,7 @@
   },
   "pairedAgents": {
     "inheritanceTitle": "Let paired apps use my access",
-    "inheritanceDescription": "Applies to existing and future paired apps. Apps use your current permissions within their authorized team and OAuth limits.",
+    "inheritanceDescription": "Existing and future paired apps can use your current permissions within their authorized teams and OAuth limits. Turn this off here, or revoke an individual app below.",
     "inheritanceError": "MCP access inheritance could not be loaded or saved.",
     "allowPairing": "Allow pairing",
     "saveFailed": "That setting could not be saved. Nothing changed.",
