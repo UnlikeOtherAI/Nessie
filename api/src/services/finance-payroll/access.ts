@@ -19,7 +19,8 @@ export const commandRules = {
   approve: ['runView', 'runApprove'], finalize: ['runView', 'runEdit'], correct: ['runView', 'runCreate'],
 } as const satisfies Record<PayrollCommand['action'], readonly Rule[]>
 export async function payrollPermissions(db: PrismaClient, source: AuthorizedActionContext) {
-  if (source.actor.actorType !== 'user' || source.actionContext.agentCredentialId || source.actionContext.agentId || source.actionContext.toolId)
+  if (source.actor.actorType !== 'user' || source.actionContext.agentCredentialId || source.actionContext.agentId ||
+    source.actionContext.toolId)
     throw new FinanceNativeAccessError('person_required')
   const reject = (reason: string): never => { throw new FinanceNativeAccessError(reason === 'unavailable'
     ? 'authority_unavailable' : reason === 'not_found' ? 'scope_not_found' : 'authority_denied') }
@@ -28,9 +29,11 @@ export async function payrollPermissions(db: PrismaClient, source: AuthorizedAct
   const decisions = await checkPolicyBatch(db, actor, rules.map(k => payrollRules[k]))
   return new Set(rules.filter((_, i) => decisions[i]?.allowed))
 }
-export const draftReader = (grants: Set<Rule>) => (['runEdit', 'runApprove', 'runCreate'] as const).find(k => grants.has(k))
+export const draftReader = (grants: Set<Rule>) => (['runEdit', 'runApprove', 'runCreate'] as const).find(k =>
+  grants.has(k))
 
-export const wasPreparedBy = async (tx: import('@prisma/client').Prisma.TransactionClient, bookId: string, periodId: string, actorId: string) =>
+export const wasPreparedBy = async (tx: import('@prisma/client').Prisma.TransactionClient, bookId: string,
+  periodId: string, actorId: string) =>
   !!await tx.payrollMutation.findFirst({ where: { bookId, actorId, OR: [
     { action: { in: ['period', 'correct'] }, resultId: periodId },
     { action: { in: ['entry', 'calculate'] }, command: { path: ['periodId'], equals: periodId } },
