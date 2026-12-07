@@ -61,17 +61,98 @@ git push git@github.com:UnlikeOtherAI/Nessie.git FETCH_HEAD:refs/heads/main
 
 ## Checks
 
+Build-1 runs up to three Linux checks at once. The main slot first takes a
+check that can qualify a merge for production. When that queue is empty it
+helps the other two slots. Those slots take `ubuntu-latest` jobs from
+`ci.yml` and `desktop-ci.yml`. Three out of four assignments prefer open PRs.
+The fourth prefers the oldest queued CI job. Within the open PRs, a revision
+with no running check gets a turn first, followed by the revision served least
+recently. When either queue is empty, the other uses the available slots.
+Release and deployment have separate owners. Windows jobs need a Windows runner.
+
+Open **Details** beside a check to see its steps and log. A yellow job can
+be waiting for a runner or for a prerequisite. A successful image check lists
+the paths it evaluated and skips compilation when the image has no changed
+inputs. Continue to run focused development checks through Bella as described
+in [testing](testing.md#verification-scope).
+
+### Restoring the Linux runner
+
+The units and job selector live in [infrastructure/forgejo](../../infrastructure/forgejo).
+They target Forgejo 15's SQLite schema on build-1. The selector reads the queue
+and pull request refs. Forgejo assigns and updates each job through the runner's
+`one-job --handle` protocol. Each slot reserves a job during engine startup.
+Each attempt has a fresh rootless Docker engine with four CPUs and 16 GiB of RAM.
+The runner keeps downloaded action sources and the Actions cache between attempts.
+It refreshes action tags and reuses pinned commits. The existing pnpm, installed
+workspace, Turbo and image cache keys still control what a check can restore.
+The runner stores the cache under `/var/cache/nessie-forgejo`, separately for
+each ref and event. Concurrent checks on the same ref use separate cache files.
+Scheduled audits start cold. Hourly cleanup expires idle caches after seven
+days and evicts the oldest idle caches above 96 GiB.
+
+1. Install the files in a root-owned, mode 0700 directory at
+   `/srv/forgejo/nessie-pr-runner`. Keep its existing `runner-token` and `uuid`.
+   For a new installation, register all three identities from that directory:
+
+   ```bash
+   umask 077
+   for entry in '. build1-nessie-pr-linux' 'extra build1-nessie-extra-ci' 'main build1-nessie-main-ci'; do
+     read -r dir name <<< "$entry"
+     mkdir -p "$dir"
+     if [ ! -s "$dir/runner-token" ]; then openssl rand -hex 20 | tr -d '\n' > "$dir/runner-token"; fi
+     docker exec -i -u git forgejo forgejo forgejo-cli actions register \
+       --scope UnlikeOtherAI/Nessie --name "$name" --labels ubuntu-latest \
+       --secret-stdin true < "$dir/runner-token" > "$dir/uuid.new" && mv "$dir/uuid.new" "$dir/uuid"
+   done
+   ```
+
+2. Build the job image from the pinned base and save it on build-1. It includes
+   GNU time for Build and Type Check and the PostgreSQL client for smoke tests.
+   Each job loads it into a fresh engine with a private socket.
+
+   ```sh
+   docker build -t nessie-ci-job:24.04 - < Dockerfile.ci
+   docker save -o job-image.tar.tmp nessie-ci-job:24.04 && mv job-image.tar.tmp job-image.tar
+   ```
+
+3. Set `DEEP_AGENT_READ_TOKEN` and `REMEMBER_READ_TOKEN` in the Nessie
+   repository's Forgejo Actions secrets. Each needs Contents read access on
+   its own private dependency. Install the Linux, extra, main and cache service
+   and timer files under `/etc/systemd/system`. Run `systemctl daemon-reload`
+   and `systemctl enable --now nessie-{linux-ci,extra-ci,main-ci,ci-cache}.timer`
+   in Bash. Each slot's service journal records dispatch errors. The Forgejo
+   check shows the result and cache hits. Type Check, Build and Production Image
+   allow 150 minutes on build-1 for cold runs of the updated workflow.
+
 GitHub Actions is disabled. Run the [focused checks](testing.md#verification-scope)
 through Builderella, or run them locally when it is unavailable. Record results
 in the pull request as they arrive. The integration owner checks the evidence
 and resolves review findings before merging.
 
+
 ## Deploying production
 
-The Deploy workflow cannot run. build-1 builds the three production images and
-the production host pulls them from Forgejo's container registry:
+Merging to `main` queues CI on build-1. A dedicated Linux runner works on one
+merge at a time. Once the [deployment gate](../deployment/redeploying.md)
+qualifies a commit, build-1 publishes the three images saved by CI and signs
+a manifest with their digests, the source archive and the qualifying run ID.
+The production host checks the registry every minute, verifies the signature
+and rolls out the release under the existing deployment lock. A successful
+rollout records the commit after the public endpoints pass.
 
-1. On build-1, update `/srv/build/nessie` to the `main` commit and run
+Find the merge's checks under **Actions → CI**. For a waiting or failed
+promotion, inspect `journalctl -u nessie-publish-main.service` on build-1
+and `journalctl -u nessie-deploy-main.service` on production. The last
+successful automatic deployment is in
+`/var/lib/nessie-deployment/forgejo-deployed.json` on production.
+[Restoring the services](../../infrastructure/forgejo/production/README.md)
+covers the registry and signing credentials. Historical release and Deploy
+workflow runs stay outside the CI runners' queue.
+
+### Manual recovery
+
+1. On build-1, update `/srv/build/nessie` to the verified `main` commit and run
    `/srv/build/build-images.sh`. It pushes
    `build1.unlikeotherai.com/unlikeotherai/nessie-{app,admin,web}:<sha>`. The
    private Git dependencies read through a GitHub token staged in

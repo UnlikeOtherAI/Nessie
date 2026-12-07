@@ -1,0 +1,10 @@
+[Unit]
+Description=Check the Nessie Forgejo Linux CI queue
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=10s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

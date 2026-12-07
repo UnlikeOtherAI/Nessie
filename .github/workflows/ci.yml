@@ -101,7 +101,7 @@ jobs:
   typecheck:
     name: Type Check
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: ${{ github.server_url == 'https://github.com' && 60 || 150 }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -172,7 +172,7 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: ${{ github.server_url == 'https://github.com' && 60 || 150 }}
     outputs:
       # `over` or `under` when this run saved a measurement of the admin's
       # first download (main only); empty otherwise.
@@ -343,7 +343,7 @@ jobs:
   images:
     name: Production Image ${{ matrix.name }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: ${{ github.server_url == 'https://github.com' && 60 || 150 }}
     strategy:
       fail-fast: false
       matrix:
