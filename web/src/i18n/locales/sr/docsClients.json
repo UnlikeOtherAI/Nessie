@@ -67,6 +67,7 @@
   "financeSupplierBills": {
     "title": "Pratite obaveze prema dobavljačima i uplate",
     "steps": [
+      "U odeljku Dobavljači otvorite Računi da biste videli neplaćene račune po datumu dospeća. Filtrirajte po dospeću da biste videli ukupan dug za period u svakoj valuti. Izaberite račun za detalje.",
       "Користите различиту референцу за сваког добављача са истим називом.",
       "Otvorite <strong>Finansije</strong> › <strong>Dobavljači</strong>, izaberite dobavljača i kliknite <strong>Sačuvaj obavezu</strong>. Unesite podatke o obavezi i sačuvajte. Da biste original zadržali uz obavezu, izaberite neknjiženu <strong>Izvornu priznanicu</strong> istog iznosa i valute. Ona mora da navodi istog dobavljača ili da polje dobavljača bude prazno. Otvorite izvornu priznanicu da biste preuzeli original.",
       "Otvorite sačuvanu obavezu na stranici <strong>Obaveze prema dobavljačima</strong>. Da biste smanjili iznos koji dugujete, izaberite <strong>Evidentiraj odobrenje dobavljača</strong> i unesite odobrenje do visine neizmirenog iznosa. Za novac koji je već plaćen izaberite <strong>Evidentiraj već izvršenu uplatu</strong> i izaberite aktivan račun u valuti obaveze. Možete evidentirati delimičnu uplatu. Čuvanjem se dodaje odlazni unos gotovine.",

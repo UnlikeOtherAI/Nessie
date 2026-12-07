@@ -67,6 +67,7 @@
   "financeSupplierBills": {
     "title": "Lieferantenrechnungen und Zahlungen nachverfolgen",
     "steps": [
+      "Öffnen Sie unter Lieferanten den Reiter Rechnungen. Die offenen Rechnungen sind nach Fälligkeit sortiert. Filtern Sie nach Fälligkeitsdatum, um die offene Summe je Währung für diesen Zeitraum zu sehen. Wählen Sie eine Rechnung, um die Details zu öffnen.",
       "Verwenden Sie für jeden Lieferanten mit demselben Namen eine eigene Referenz.",
       "Öffnen Sie <strong>Finanzen</strong> › <strong>Lieferanten</strong>, wählen Sie den Lieferanten und verwenden Sie <strong>Rechnung speichern</strong>. Geben Sie die Rechnungsdaten ein und speichern Sie. Um das Original zusammen mit der Rechnung aufzubewahren, wählen Sie einen nicht festgeschriebenen <strong>Ursprungsbeleg</strong> mit demselben Betrag und derselben Währung. Er muss denselben Lieferanten nennen oder ohne Lieferanten sein. Öffnen Sie den Ursprungsbeleg, um das Original herunterzuladen.",
       "Öffnen Sie die gespeicherte Rechnung unter <strong>Lieferantenrechnungen</strong>. Um den offenen Betrag zu verringern, wählen Sie <strong>Lieferantengutschrift erfassen</strong> und geben eine Gutschrift bis zur Höhe des offenen Betrags ein. Für bereits geleistete Zahlungen wählen Sie <strong>Bereits geleistete Zahlung erfassen</strong> und ein aktives Konto in der Währung der Rechnung. Sie können eine Teilzahlung erfassen. Beim Speichern wird eine ausgehende Kassenbuchung hinzugefügt.",

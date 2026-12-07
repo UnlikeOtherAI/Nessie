@@ -67,6 +67,7 @@
   "financeSupplierBills": {
     "title": "Lacak tagihan dan pembayaran pemasok",
     "steps": [
+      "Di Pemasok, buka Tagihan untuk melihat tagihan yang belum lunas menurut tanggal jatuh tempo. Filter berdasarkan jatuh tempo untuk melihat total utang per mata uang pada periode tersebut. Pilih tagihan untuk membuka rinciannya.",
       "Gunakan referensi yang berbeda untuk setiap pemasok dengan nama yang sama.",
       "Buka <strong>Keuangan</strong> › <strong>Pemasok</strong>, pilih pemasok, lalu gunakan <strong>Simpan tagihan</strong>. Masukkan rincian tagihan dan simpan. Untuk menyimpan dokumen asli bersama tagihan, pilih <strong>Kwitansi sumber</strong> yang belum diposting dengan jumlah dan mata uang yang sama. Kwitansi tersebut harus mencantumkan pemasok yang sama atau kolom pemasoknya kosong. Buka kwitansi sumber untuk mengunduh dokumen asli.",
       "Buka tagihan yang tersimpan di <strong>Tagihan pemasok</strong>. Untuk mengurangi jumlah yang harus dibayar, pilih <strong>Catat kredit pemasok</strong> dan masukkan kredit hingga jumlah yang belum dibayar. Untuk pembayaran yang sudah dilakukan, pilih <strong>Catat pembayaran yang sudah dilakukan</strong> dan pilih rekening aktif dalam mata uang tagihan. Anda dapat mencatat pembayaran sebagian. Menyimpan akan menambahkan entri kas keluar.",

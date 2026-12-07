@@ -4,7 +4,7 @@ import { FinanceLedgerActivityModeSchema } from '@nessie/schemas/finance-general
 /** Every live Finance screen a person can stand on, including its tab and detail variants. */
 export const FINANCE_HELP_PAGES = [
   'home', 'accounts', 'accountLedger', 'transactions', 'transaction', 'receipts', 'receipt',
-  'suppliers', 'supplier', 'supplierBill', 'reconciliation', 'statementImport', 'statementLine', 'statement',
+  'suppliers', 'supplier', 'unpaidBills', 'supplierBill', 'reconciliation', 'statementImport', 'statementLine', 'statement',
   'schedules', 'schedule', 'templates', 'template', 'reports', 'preferences', 'clients', 'client',
   'drafts', 'draft', 'issuer', 'invoices', 'invoice', 'invoicePreparations', 'invoicePreparation',
   'credits', 'credit', 'creditPreparations', 'creditPreparation', 'settlements', 'settlement',
@@ -41,6 +41,7 @@ const cashPage = (segments: string[], query: URLSearchParams): FinanceHelpPageId
     if (record === 'import') return 'statementImport'
     return query.get('tab') === 'statements' ? 'statement' : 'statementLine'
   }
+  if (area.data === 'suppliers' && record === 'bills') return 'unpaidBills'
   if (area.data === 'suppliers' && query.has('bill')) return 'supplierBill'
   return pages.record ?? pages.list
 }
