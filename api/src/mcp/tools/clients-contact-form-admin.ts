@@ -41,7 +41,7 @@ export const clientsContactFormAdminTools = (): McpToolDefinition[] => [
     effect: 'write',
     openWorld: true,
     inputSchema: ContactFormCreateSchema.shape,
-    run: (context, input) => withPublicFormSettings(context, true, (contacts, actor, scope) =>
+    run: (context, input) => withPublicFormSettings(context, (contacts, actor, scope) =>
       createForm(contacts, actor, scope, ContactFormCreateSchema.parse(input))),
   },
   {
@@ -53,7 +53,6 @@ export const clientsContactFormAdminTools = (): McpToolDefinition[] => [
     inputSchema: { formId: FormId, changes: ContactFormUpdateSchema },
     run: (context, { formId, changes }) => withPublicFormSettings(
       context,
-      Boolean((changes as { notifyConnectionId?: string } | undefined)?.notifyConnectionId),
       (contacts, actor, scope) => updatePublicForm(context, () => updateForm(
         contacts, actor, scope, formId as string, ContactFormUpdateSchema.parse(changes),
       )),
@@ -66,7 +65,7 @@ export const clientsContactFormAdminTools = (): McpToolDefinition[] => [
     effect: 'delete',
     inputSchema: { formId: FormId },
     run: (context, { formId }) => withPublicFormScope(context, 'clients_write', async (scope) => {
-      await deleteForm(context.prisma, context.actorContext, scope, formId as string)
+      await deleteForm(context.prisma, scope.actorContext, scope, formId as string)
       return { deleted: true }
     }),
   },
@@ -77,7 +76,7 @@ export const clientsContactFormAdminTools = (): McpToolDefinition[] => [
     effect: 'delete',
     inputSchema: { formId: FormId, submissionId: z.string().uuid() },
     run: (context, { formId, submissionId }) => withPublicFormScope(context, 'clients_write', async (scope) => {
-      await deleteSubmission(context.prisma, context.actorContext, scope, formId as string, submissionId as string)
+      await deleteSubmission(context.prisma, scope.actorContext, scope, formId as string, submissionId as string)
       return { deleted: true }
     }),
   },

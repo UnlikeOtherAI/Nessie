@@ -91,16 +91,16 @@ export const clientsOutboxTools = (): McpToolDefinition[] => [
     name: 'nessie_clients_outbox_tracking_get', title: 'Read Outbox tracking settings', effect: 'read',
     description: 'Read the selected team’s email open tracking switch and whether you may change it.',
     inputSchema: {},
-    run: (context) => withOutreach(context, 'clients_read', async (clients) =>
-      clients.trackingSettings?.(context.actorContext) ?? CLIENTS_UNAVAILABLE),
+    run: (context) => withOutreach(context, 'clients_read', async (clients, scope) =>
+      clients.trackingSettings?.(scope.actorContext) ?? CLIENTS_UNAVAILABLE),
   },
   {
     name: 'nessie_clients_outbox_tracking_set', title: 'Change Outbox tracking settings', effect: 'delete',
     description: 'Set email open tracking for the selected team. Disabling deletes existing open records and '
       + 'retires issued pixels. Requires team administrator access.',
     inputSchema: { enabled: z.boolean() },
-    run: (context, input) => withOutreach(context, 'clients_write', async (clients) =>
-      clients.trackingSettings?.(context.actorContext, z.boolean().parse(input.enabled)) ?? CLIENTS_UNAVAILABLE),
+    run: (context, input) => withOutreach(context, 'clients_write', async (clients, scope) =>
+      clients.trackingSettings?.(scope.actorContext, z.boolean().parse(input.enabled)) ?? CLIENTS_UNAVAILABLE),
   },
   {
     name: 'nessie_clients_outbox_message_tracking_set', title: 'Set tracking on a prepared email', effect: 'write',

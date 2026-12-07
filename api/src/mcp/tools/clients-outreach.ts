@@ -37,14 +37,14 @@ export const clientsOutreachTools = (): McpToolDefinition[] => [
       + 'Discover channels with nessie_clients_channel_list and lists with nessie_clients_contactlists_list.',
     inputSchema: { batch: OutreachBatchCreateSchema },
     run: (context, input) => withOutreach(context, 'clients_write', async (clients, scope) =>
-      createBatch(clients.outreach, context.actorContext, scope, OutreachBatchCreateSchema.parse(input.batch))),
+      createBatch(clients.outreach, scope.actorContext, scope, OutreachBatchCreateSchema.parse(input.batch))),
   },
   {
     name: 'nessie_clients_outreach_update', title: 'Edit an outreach draft', effect: 'write',
     description: 'Change only the named draft fields at the revision last read. A change invalidates its old review.',
     inputSchema: { batchId, patch: OutreachBatchUpdateSchema },
     run: (context, input) => withOutreach(context, 'clients_write', async (clients, scope) =>
-      updateBatch(clients.outreach, context.actorContext, scope,
+      updateBatch(clients.outreach, scope.actorContext, scope,
         z.string().uuid().parse(input.batchId), OutreachBatchUpdateSchema.parse(input.patch))),
   },
   {
@@ -53,7 +53,7 @@ export const clientsOutreachTools = (): McpToolDefinition[] => [
       + 'restart only to reread a changed audience. Inspect wording and skip reasons before Send.',
     inputSchema: { batchId, ...OutreachBatchReviewSchema.shape },
     run: (context, input) => withOutreach(context, 'clients_write', async (clients, scope) =>
-      reviewBatch(clients.outreach, context.actorContext, scope, z.string().uuid().parse(input.batchId),
+      reviewBatch(clients.outreach, scope.actorContext, scope, z.string().uuid().parse(input.batchId),
         OutreachBatchReviewSchema.parse({ restart: input.restart }))),
   },
   {
@@ -62,7 +62,7 @@ export const clientsOutreachTools = (): McpToolDefinition[] => [
       + 'the separately granted clients_send permission and current channel responder/manager authority.',
     inputSchema: { batchId, ...OutreachBatchSendSchema.shape },
     run: (context, input) => withOutreach(context, 'clients_send', async (clients, scope) =>
-      sendBatch(clients.outreach, context.actorContext, scope, z.string().uuid().parse(input.batchId),
+      sendBatch(clients.outreach, scope.actorContext, scope, z.string().uuid().parse(input.batchId),
         OutreachBatchSendSchema.parse({ expectedRevision: input.expectedRevision }).expectedRevision)),
   },
   {
@@ -70,14 +70,14 @@ export const clientsOutreachTools = (): McpToolDefinition[] => [
     description: 'Cancel an unsent batch or stop the remaining recipients of a sending batch. Delivered messages stay.',
     inputSchema: { batchId },
     run: (context, input) => withOutreach(context, 'clients_write', async (clients, scope) =>
-      cancelBatch(clients.outreach, context.actorContext, scope, Id.parse(input).batchId)),
+      cancelBatch(clients.outreach, scope.actorContext, scope, Id.parse(input).batchId)),
   },
   {
     name: 'nessie_clients_outreach_resume', title: 'Resume paused outreach', effect: 'write', openWorld: true,
     description: 'Resume a paused batch as the current caller, rechecking send authority. Unknown outcomes are not resent.',
     inputSchema: { batchId },
     run: (context, input) => withOutreach(context, 'clients_send', async (clients, scope) =>
-      resumeBatch(clients.outreach, context.actorContext, scope, Id.parse(input).batchId)),
+      resumeBatch(clients.outreach, scope.actorContext, scope, Id.parse(input).batchId)),
   },
   {
     name: 'nessie_clients_outreach_recipients_list', title: 'List outreach recipients', effect: 'read',
@@ -98,6 +98,6 @@ export const clientsOutreachTools = (): McpToolDefinition[] => [
     description: 'Update the team’s outreach settings with the same manager authority as the settings screen.',
     inputSchema: { patch: OutreachSettingsUpdateSchema },
     run: (context, input) => withOutreach(context, 'clients_write', async (clients, scope) =>
-      updateSettings(clients.outreach, context.actorContext, scope, OutreachSettingsUpdateSchema.parse(input.patch))),
+      updateSettings(clients.outreach, scope.actorContext, scope, OutreachSettingsUpdateSchema.parse(input.patch))),
   },
 ]

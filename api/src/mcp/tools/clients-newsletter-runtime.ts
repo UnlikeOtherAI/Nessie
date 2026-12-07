@@ -1,4 +1,4 @@
-import { FileTooLargeError, QuotaExceededError } from '@nessie/runtime'
+import { prepareActorHumanAuthority, FileTooLargeError, QuotaExceededError } from '@nessie/runtime'
 import type { NewsletterScope } from '@nessie/team-admin'
 import { z } from 'zod'
 
@@ -9,17 +9,36 @@ import type { McpToolContext } from '../tool-context.js'
 
 export const CampaignIdSchema = z.string().uuid().describe('A campaign id from nessie_newsletter_campaign_list.')
 
+/** Rebuild bound-team roles from the current person's admission, retaining its receipt for service checks. */
+export const marketingActor = async (context: McpToolContext) => {
+  const actor = context.actorContext
+  if (actor.actor.actorType !== 'user') return null
+  if (!actor.actionContext.uoaIdentity && !actor.actionContext.uoaTeamRoles) return actor
+  if (!context.humanAuthority) throw new Error('UOA_AUTHORIZATION_UNAVAILABLE')
+  const { decision, actorContext } = await prepareActorHumanAuthority(context.humanAuthority, actor, { fresh: true })
+  if (decision.status === 'unavailable') throw new Error('UOA_AUTHORIZATION_UNAVAILABLE')
+  if (decision.status !== 'allowed' || decision.entitlements.kind !== 'uoa' || !actorContext) return null
+  return {
+    ...actorContext,
+    actor: { ...actorContext.actor, roles: [decision.entitlements.organizationRole] },
+    actionContext: { ...actorContext.actionContext, uoaTeamRoles: { ...decision.entitlements.teamRoles } },
+  }
+}
+
+export type MarketingNewsletterScope = NewsletterScope & { actorContext: McpToolContext['actorContext'] }
+
 export const withNewsletter = async <T>(
   context: McpToolContext,
   required: 'clients_read' | 'clients_write' | 'clients_send',
-  work: (scope: NewsletterScope) => Promise<T>,
+  work: (scope: MarketingNewsletterScope) => Promise<T>,
 ) => {
   requireScope(context.scopes, required)
   return clientsCall(async () => {
-    const team = await newsletterScope(context.prisma, context.actorContext)
-    if (!team) return NOT_IN_CLIENTS
+    const actor = await marketingActor(context)
+    const team = actor && await newsletterScope(context.prisma, actor)
+    if (!team || !actor) return NOT_IN_CLIENTS
     try {
-      return await work({ ...team, actorContext: context.actorContext })
+      return await work({ ...team, actorContext: actor })
     } catch (error) {
       if (error instanceof z.ZodError) {
         return { code: 'VALIDATION_ERROR', error: error.issues[0]?.message ?? 'Invalid newsletter input.' }
@@ -37,7 +56,7 @@ export const withNewsletter = async <T>(
 export const withNewsletterRuntime = <T>(
   context: McpToolContext,
   required: 'clients_read' | 'clients_write' | 'clients_send',
-  work: (scope: NewsletterScope, runtime: NonNullable<McpClientsRuntime['newsletter']>) => Promise<T>,
+  work: (scope: MarketingNewsletterScope, runtime: NonNullable<McpClientsRuntime['newsletter']>) => Promise<T>,
 ) => withNewsletter(context, required, async (scope) => {
   const runtime = context.clients?.newsletter
   return runtime ? work(scope, runtime) : CLIENTS_UNAVAILABLE

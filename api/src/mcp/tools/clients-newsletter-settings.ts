@@ -88,7 +88,7 @@ export const clientsNewsletterSettingsTools = (): McpToolDefinition[] => [
       const saved = typeof campaignId === 'string'
         ? (await readNewsletterCampaign(context.prisma, scope, Id.parse(campaignId))).content
         : content
-      return saveTemplate(context.prisma, context.actorContext, scope,
+      return saveTemplate(context.prisma, scope.actorContext, scope,
         NewsletterTemplateCreateSchema.parse({ content: saved, name }))
     }),
   },
@@ -97,7 +97,7 @@ export const clientsNewsletterSettingsTools = (): McpToolDefinition[] => [
     description: 'Delete a saved team template by id from nessie_newsletter_templates_list.',
     inputSchema: { templateId: Id },
     run: (context, { templateId }) => withNewsletter(context, 'clients_write', async (scope) => {
-      await deleteTemplate(context.prisma, context.actorContext, scope, Id.parse(templateId))
+      await deleteTemplate(context.prisma, scope.actorContext, scope, Id.parse(templateId))
       return { deleted: true }
     }),
   },
@@ -121,10 +121,10 @@ export const clientsNewsletterSettingsTools = (): McpToolDefinition[] => [
       const url = challengeSettingsUrl(runtime.adminOrigin())
       const patch = NewsletterSettingsUpdateSchema.parse(SettingsPatch.parse(input.patch))
       if (patch.picturesFolder) {
-        await requireReadableNewsletterFolder(context.knowledge, context.actorContext, patch.picturesFolder.spaceId)
+        await requireReadableNewsletterFolder(context.knowledge, scope.actorContext, patch.picturesFolder.spaceId)
       }
       try {
-        const settings = await updateSettings(context.prisma, context.actorContext, scope, patch, runtime.secretStore)
+        const settings = await updateSettings(context.prisma, scope.actorContext, scope, patch, runtime.secretStore)
         return { ...settings, challengeSettingsUrl: url }
       } catch (error) {
         if (!(error instanceof NewsletterError) || error.code !== 'NEWSLETTER_CHALLENGE_NOT_CONFIGURED') throw error
@@ -138,7 +138,7 @@ export const clientsNewsletterSettingsTools = (): McpToolDefinition[] => [
       + 'null to clear it. Find eligible agents with nessie_newsletter_agents_list.',
     inputSchema: { listId: Id, ...NewsletterListAgentUpdateSchema.shape },
     run: (context, { listId, ...args }) => withNewsletter(context, 'clients_write', (scope) =>
-      setListAgent(context.prisma, context.actorContext, scope, Id.parse(listId),
+      setListAgent(context.prisma, scope.actorContext, scope, Id.parse(listId),
         NewsletterListAgentUpdateSchema.parse(args).agentId)),
   },
   {
@@ -163,7 +163,7 @@ export const clientsNewsletterSettingsTools = (): McpToolDefinition[] => [
       + 'nessie_newsletter_subscriber_alert_agents_list.',
     inputSchema: NewsletterSubscriberAlertPreferenceUpdateSchema.shape,
     run: (context, input) => withNewsletter(context, 'clients_write', (scope) =>
-      updateSubscriberAlertPreference(context.prisma, context.actorContext, scope,
+      updateSubscriberAlertPreference(context.prisma, scope.actorContext, scope,
         NewsletterSubscriberAlertPreferenceUpdateSchema.parse(input))),
   },
   {
@@ -171,14 +171,14 @@ export const clientsNewsletterSettingsTools = (): McpToolDefinition[] => [
     description: 'Read a CRM record’s marketing consent, newsletter suppressions and recent campaigns in this team.',
     inputSchema: { recordId: RecordId },
     run: (context, { recordId }) => withNewsletterRuntime(context, 'clients_read', (scope, runtime) =>
-      readRecordStanding(runtime.contacts, context.actorContext, scope, RecordId.parse(recordId))),
+      readRecordStanding(runtime.contacts, scope.actorContext, scope, RecordId.parse(recordId))),
   },
   {
     name: 'nessie_newsletter_record_consent_set', title: 'Record newsletter consent', effect: 'write', openWorld: true,
     description: 'Record the person’s marketing consent on their CRM record in this team.',
     inputSchema: { recordId: RecordId, ...NewsletterConsentUpdateSchema.innerType().shape },
     run: (context, { recordId, ...args }) => withNewsletterRuntime(context, 'clients_write', (scope, runtime) =>
-      setRecordConsent(runtime.contacts, context.actorContext, scope, RecordId.parse(recordId),
+      setRecordConsent(runtime.contacts, scope.actorContext, scope, RecordId.parse(recordId),
         NewsletterConsentUpdateSchema.parse(args))),
   },
   {
@@ -187,7 +187,7 @@ export const clientsNewsletterSettingsTools = (): McpToolDefinition[] => [
       + 'The record’s marketing consent still applies.',
     inputSchema: { suppressionId: Id },
     run: (context, { suppressionId }) => withNewsletter(context, 'clients_write', async (scope) => {
-      await removeSuppression(context.prisma, context.actorContext, scope, Id.parse(suppressionId))
+      await removeSuppression(context.prisma, scope.actorContext, scope, Id.parse(suppressionId))
       return { deleted: true }
     }),
   },
