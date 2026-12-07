@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import type { PayrollCountryFacts, PayrollFactValues } from '@nessie/schemas/finance-payroll-live'
 import { useTranslation } from 'react-i18next'
-import { localizePayrollField } from '../../../../features/payroll/policy-localization'
+import { localizePayrollField } from './policy-localization'
 import { payrollError } from '../../../../facades/finance-payroll/api'
 import { usePayrollFacts, useSaveFacts } from '../../../../facades/finance-payroll/calculation'
 import { Field, control, PayrollReadState, primary, type Employee, type PayrollSession, usePayrollCopy } from './shared'
