@@ -67,7 +67,8 @@ export const resolveAgentDraftFrom = async (db: OutboxDb,
   const message = run?.triggerMessage
   const addresses = message?.content.match(/[\w.!#$%&'*+/=?^_`{|}~-]+@[\w-]+(?:\.[\w-]+)+/g) ?? []
   const namedByOwner = message?.threadId === input.threadId && message?.deletedAt === null
-    && originalHumanAuthorId(message) === selection.ownerUserId && addresses.some(value => value.toLowerCase() === address)
+    && originalHumanAuthorId(message) === selection.ownerUserId
+    && addresses.some(value => value.toLowerCase() === address)
   const privateSenders: PrivateSenderAccess = namedByOwner
     ? { kind: 'draft-owner' } : { kind: 'agent', agentId: input.agentId }
   const scope = { organizationId: input.organizationId, teamId: input.teamId,
