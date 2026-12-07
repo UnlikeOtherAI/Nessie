@@ -29,8 +29,13 @@
     "title": "Préparer la paie",
     "steps": [
       "Dans Finance, ouvrez Personnel rémunéré. Ajoutez le matricule, puis les conditions du contrat avec leur date d’effet.",
-      "Dans Paie, commencez un cycle. Vérifiez pour chaque personne les gains, les retenues et les cotisations patronales. Indiquez la source des montants saisis à la main.",
+      "Dans Paie, choisissez <strong>Commencer un cycle de paie</strong> et sélectionnez l’employeur. Vérifiez les dates hebdomadaires ou mensuelles proposées, puis ajustez si nécessaire la période et le champ <strong>Date de paie</strong> selon la date du versement. Pour la paie britannique, vérifiez la <strong>Date de paie pour la fiscalité britannique</strong>, distincte, utilisée pour le PAYE. Modifiez la date du PAYE si nécessaire.",
+      "Ouvrez la fiche de chaque personne pour vérifier les gains, les retenues et les cotisations patronales. Lorsque vous saisissez des montants à la main, indiquez la source. Pour utiliser une rubrique habituelle configurée, choisissez <strong>Ajouter une rubrique de paie habituelle</strong>, sélectionnez la rubrique et saisissez son montant.",
+      "Ouvrez <strong>Ce qui a changé</strong> pour comparer le net à payer avec le cycle précédent clôturé pour le même employeur et la même devise. Ouvrez <strong>Totaux</strong> pour afficher les sous-totaux par service. La vérification ne comprend que les personnes et les totaux auxquels vous avez accès.",
       "Suivez la règle d’approbation du cycle de paie. Terminez le cycle pour émettre les bulletins de paie. Pour corriger un cycle terminé, ouvrez-le et créez une correction correspondant à l’écart."
+    ],
+    "after": [
+      "Utilisez votre prestataire de paie habituel ou votre processus de déclaration pour transmettre les déclarations."
     ]
   },
   "teamFinance": {

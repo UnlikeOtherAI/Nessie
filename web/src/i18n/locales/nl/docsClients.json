@@ -29,8 +29,13 @@
     "title": "Lonen verwerken",
     "steps": [
       "Open in Financiën de lijst met werknemers. Voeg het personeelsnummer en de contractvoorwaarden met ingangsdatum toe.",
-      "Start een loonrun. Controleer per persoon de verdiensten, inhoudingen en werkgeversbijdragen. Vermeld de bron bij handmatig ingevoerde bedragen.",
+      "Kies in de loonadministratie <strong>Start een loonrun</strong> en selecteer de werkgever. Controleer de voorgestelde wekelijkse of maandelijkse data en pas indien nodig de periode en de werkelijke <strong>betaaldatum</strong> aan. Controleer bij de Britse loonadministratie de aparte <strong>betaaldatum voor de Britse heffing</strong> die voor PAYE wordt gebruikt. Pas de PAYE-datum zo nodig aan.",
+      "Open het dossier van elke werknemer om de verdiensten, inhoudingen en werkgeversbijdragen te controleren. Vermeld bij handmatig ingevoerde bedragen de bron. Wil je een ingesteld regelmatig loonbestanddeel gebruiken, kies dan <strong>Regelmatig loonbestanddeel toevoegen</strong>, selecteer het bestanddeel en voer het bedrag in.",
+      "Open <strong>Wat is er gewijzigd</strong> om het netsalaris te vergelijken met de vorige afgeronde run voor dezelfde werkgever en valuta. Open <strong>Totalen</strong> voor de subtotalen per afdeling. Bij de controle zie je alleen de werknemers en totalen waartoe je toegang hebt.",
       "Volg de goedkeuringsregel van de loonrun. Rond de run af om loonstroken uit te geven. Om een afgeronde run te corrigeren opent u deze en maakt u een correctie voor het verschil."
+    ],
+    "after": [
+      "Dien de opgaaf in via je gebruikelijke salarisverwerker of aangifteprocedure."
     ]
   },
   "teamFinance": {

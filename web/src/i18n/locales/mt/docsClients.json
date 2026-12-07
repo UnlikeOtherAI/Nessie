@@ -29,8 +29,13 @@
     "title": "Ipproċessa l-pagi",
     "steps": [
       "Fit-taqsima tal-finanzi, iftaħ il-lista tal-impjegati. Żid in-numru tal-impjegat u l-kundizzjonijiet tal-kuntratt bid-data li fiha jidħlu fis-seħħ.",
-      "Ibda perjodu tal-pagi. Iċċekkja l-qligħ, it-tnaqqis u l-kontribuzzjonijiet ta’ min iħaddem għal kull persuna. Indika s-sors tal-ammonti li ddaħħal bl-idejn.",
+      "Fil-Pagi agħżel <strong>Ibda kalkolu tal-pagi</strong> u agħżel l-impjegatur. Iċċekkja d-dati suġġeriti għall-ġimgħa jew għax-xahar. Jekk hemm bżonn, aġġusta l-perjodu u d-data effettiva f’<strong>Jum il-ħlas</strong>. Għall-pagi fir-Renju Unit iċċekkja wkoll id-<strong>Data tal-ħlas għat-taxxa tar-Renju Unit</strong> li tintuża għall-PAYE. Ibdel id-data tal-PAYE jekk hemm bżonn.",
+      "Iftaħ ir-rekord ta’ kull persuna biex tiċċekkja l-qligħ, it-tnaqqis u l-kontribuzzjonijiet tal-impjegatur. Irreġistra s-sors meta ddaħħal l-ammonti manwalment. Biex tuża entrata regolari diġà ssettjata, agħżel <strong>Żid entrata regolari tal-paga</strong>, agħżel l-entrata u daħħal l-ammont.",
+      "Iftaħ <strong>X’inbidel</strong> biex tqabbel il-paga netta mal-aħħar kalkolu komplut għall-istess impjegatur fl-istess munita. F’<strong>Totali</strong> tara s-subtotali skont id-dipartiment. Ir-rieżami juri biss il-persuni u t-totali li għandek aċċess għalihom.",
       "Segwi r-regola tal-approvazzjoni tal-kalkolu tal-pagi. Lesti l-kalkolu biex toħroġ ir-rendikonti tal-paga. Biex tikkoreġi kalkolu lest, iftħu u oħloq korrezzjoni għad-differenza."
+    ],
+    "after": [
+      "Ibgħat id-dikjarazzjonijiet permezz tal-fornitur tal-pagi li tuża s-soltu jew segwi l-proċedura normali tiegħek."
     ]
   },
   "teamFinance": {

@@ -29,8 +29,13 @@
     "title": "Preparar la nòmina",
     "steps": [
       "A Finances, obriu la llista del personal en nòmina. Afegiu el número de personal i les condicions del contracte amb la data de vigència.",
-      "Inicieu una nòmina. Reviseu les retribucions, les deduccions i les aportacions de l’empresa de cada persona. Indiqueu la font dels imports introduïts a mà.",
+      "A Nòmina, trieu <strong>Inicieu una nòmina</strong> i seleccioneu l’empresa. Reviseu les dates setmanals o mensuals suggerides i, si cal, ajusteu el període i la data real de <strong>pagament</strong>. Per a la nòmina del Regne Unit, comproveu la <strong>Data de pagament a efectes fiscals del Regne Unit</strong> independent que s’utilitza per al PAYE. Si cal, modifiqueu la data del PAYE.",
+      "Obriu la fitxa de cada persona per revisar les retribucions, les deduccions i les aportacions de l’empresa. Quan introduïu imports a mà, indiqueu-ne la font. Per fer servir un element periòdic configurat, trieu <strong>Afegeix un concepte retributiu periòdic</strong>, seleccioneu l’element i introduïu-ne l’import.",
+      "Obriu <strong>Què ha canviat</strong> per comparar la nòmina neta amb la nòmina finalitzada anterior de la mateixa empresa i de la mateixa moneda. Obriu <strong>Totals</strong> per veure els subtotals per departament. La revisió inclou només les persones i els totals als quals teniu accés.",
       "Seguiu la regla d'aprovació de la nòmina. Finalitzeu la nòmina per emetre els rebuts de nòmina. Per corregir una nòmina finalitzada, obriu-la i creeu una correcció per la diferència."
+    ],
+    "after": [
+      "Feu servir el vostre proveïdor de nòmina habitual o el procés de declaració habitual per presentar les declaracions."
     ]
   },
   "teamFinance": {

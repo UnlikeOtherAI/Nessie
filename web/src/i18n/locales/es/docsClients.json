@@ -29,8 +29,13 @@
     "title": "Procesar la nómina",
     "steps": [
       "En Finanzas, abra Personal en nómina. Añada el número de empleado y las condiciones del contrato con su fecha de vigencia.",
-      "En Nómina, inicie un proceso. Abra el detalle de cada persona y revise los devengos, las deducciones y las cotizaciones empresariales. Indique la procedencia de las cifras introducidas a mano.",
+      "En Nómina, elija <strong>Iniciar un proceso</strong> y seleccione al empleador. Revise las fechas semanales o mensuales sugeridas y ajuste el período y el <strong>Día de pago</strong> real si es necesario. Para la nómina del Reino Unido, compruebe el campo separado <strong>Fecha de pago a efectos fiscales en el Reino Unido</strong> que se utiliza para PAYE. Ajuste la fecha para PAYE si es necesario.",
+      "Abra el detalle de cada persona para revisar los devengos, las deducciones y las cotizaciones empresariales. Al introducir cifras a mano, registre la procedencia. Para usar un concepto habitual configurado, elija <strong>Añadir un concepto de pago habitual</strong>, seleccione el concepto e introduzca su importe.",
+      "Abra <strong>Qué ha cambiado</strong> para comparar el salario neto con el del proceso anterior finalizado para el mismo empleador y la misma divisa. Abra <strong>Totales</strong> para ver los subtotales por departamento. La revisión incluye solo las personas y los totales a los que puede acceder.",
       "Siga la regla de aprobación del proceso de nómina. Finalice el proceso para emitir las nóminas. Para corregir un proceso finalizado, ábralo y cree una corrección por la diferencia."
+    ],
+    "after": [
+      "Utilice su proveedor habitual de nóminas o su procedimiento de presentación habitual para enviar las declaraciones."
     ]
   },
   "teamFinance": {

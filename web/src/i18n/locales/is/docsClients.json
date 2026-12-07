@@ -29,8 +29,13 @@
     "title": "Launavinnsla",
     "steps": [
       "Opnaðu starfsmannalistann í fjármálahlutanum. Skráðu starfsmannanúmer og samningskjör ásamt gildistökudegi.",
-      "Hefðu launavinnslu. Farðu yfir tekjur, frádrátt og framlög vinnuveitanda fyrir hvern starfsmann. Skráðu heimild talna sem þú færir inn handvirkt.",
+      "Undir Laun velurðu <strong>Hefja launavinnslu</strong> og velur vinnuveitanda. Farðu yfir dagsetningar fyrir viku- eða mánaðartímabilið og breyttu tímabilinu eða reitnum <strong>Launadagur</strong> ef þörf er á. Fyrir laun í Bretlandi skaltu athuga sérstaka reitinn <strong>Launadagur vegna breskra skatta</strong> sem gildir fyrir PAYE. Breyttu PAYE-dagsetningunni ef þess þarf.",
+      "Opnaðu færslu hvers starfsmanns til að fara yfir tekjur, frádrátt og framlög vinnuveitanda. Skráðu upprunann ef þú slærð inn fjárhæðir handvirkt. Til að nota fyrirfram skilgreindan lið velurðu <strong>Bæta við reglulegum launalið</strong>, velur liðinn og slærð inn fjárhæðina.",
+      "Opnaðu <strong>Hvað breyttist</strong> til að bera útborguð laun saman við síðustu loknu vinnslu sama vinnuveitanda í sama gjaldmiðli. Undir <strong>Samtölur</strong> sérðu millisamtölur eftir deildum. Yfirlitið sýnir aðeins þá starfsmenn og samtölur sem þú hefur aðgang að.",
       "Fylgdu samþykktarreglu launavinnslunnar. Ljúktu vinnslunni til að gefa út launaseðla. Til að leiðrétta lokið launauppgjör skaltu opna það og færa inn mismuninn sem leiðréttingu."
+    ],
+    "after": [
+      "Skilaðu framtölum í gegnum venjulega launaþjónustu eða eftir hefðbundnu skilaferli."
     ]
   },
   "teamFinance": {

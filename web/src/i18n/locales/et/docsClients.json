@@ -29,8 +29,13 @@
     "title": "Palgaarvestus",
     "steps": [
       "Avage rahanduse jaotises töötajate nimekiri. Lisage töötaja number ja lepingutingimused koos jõustumiskuupäevaga.",
-      "Alustage palgaarvestust. Kontrollige iga töötaja töötasu, kinnipidamisi ja tööandja makseid. Käsitsi sisestatud summade juurde märkige allikas.",
+      "Valige palgaarvestuses <strong>Alusta palgaarvestust</strong> ja määrake tööandja. Vaadake soovitatud nädala- või kuupäevad üle ning kohandage vajaduse korral perioodi ja tegelikku <strong>Palgapäeva</strong>. Ühendkuningriigis kontrollige eraldi välja <strong>Ühendkuningriigi maksuarvestuse palgapäev</strong>, mida kasutatakse PAYE jaoks. Vajaduse korral muutke PAYE kuupäeva.",
+      "Avage iga töötaja andmed, et vaadata töötasu, kinnipidamisi ja tööandja makseid. Summade käsitsi sisestamisel märkige allikas. Seadistatud regulaarse palgakomponendi kasutamiseks valige <strong>Lisa regulaarne palgakomponent</strong>, valige sobiv komponent ja sisestage summa.",
+      "Avage <strong>Mis muutus</strong>, et võrrelda netopalka sama tööandja eelmise lõpetatud arvestusega samas vääringus. Osakondade vahesummad leiate jaotisest <strong>Summad</strong>. Kuvatakse ainult isikud ja summad, millele teil on ligipääs.",
       "Järgige selle palgaarvestuse kinnitamise reeglit. Palgalehtede väljastamiseks lõpetage arvestus. Lõpetatud palgaarvestuse parandamiseks avage see ja koostage vahe kohta paranduskirje."
+    ],
+    "after": [
+      "Esitage deklaratsioonid oma tavapärase palgaarvestuse teenusepakkuja kaudu või harilikul viisil."
     ]
   },
   "teamFinance": {

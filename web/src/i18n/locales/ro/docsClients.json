@@ -29,8 +29,13 @@
     "title": "Calculul salariilor",
     "steps": [
       "În Finanțe, deschideți lista angajaților. Adăugați numărul de angajat și condițiile contractului cu data intrării în vigoare.",
-      "Începeți calculul salariilor. Verificați câștigurile, reținerile și contribuțiile angajatorului pentru fiecare persoană. Indicați sursa sumelor introduse manual.",
+      "În Salarizare, alegeți <strong>Începeți un calcul salarial</strong> și selectați angajatorul. Verificați datele săptămânale sau lunare sugerate și ajustați perioada sau data plății efective în câmpul <strong>Ziua plății</strong>, dacă este necesar. Pentru salarizarea din Regatul Unit, verificați și câmpul separat <strong>Data plății în scopuri fiscale în Regatul Unit</strong>, folosit pentru PAYE. Modificați data pentru PAYE dacă este necesar.",
+      "Deschideți fișa fiecărei persoane pentru a verifica veniturile, reținerile și contribuțiile angajatorului. Când introduceți manual sume, indicați sursa lor. Pentru a folosi un element recurent deja configurat, alegeți <strong>Adăugați un element salarial recurent</strong>, selectați elementul și introduceți suma.",
+      "Deschideți <strong>Ce s-a schimbat</strong> pentru a compara salariul net cu cel din calculul finalizat anterior pentru același angajator și aceeași monedă. În <strong>Totaluri</strong> găsiți subtotalurile pe departamente. Verificarea afișează doar persoanele și totalurile la care aveți acces.",
       "Respectați regula de aprobare a execuției de salarizare. Finalizați execuția pentru a emite fluturașii de salariu. Pentru a corecta o execuție finalizată, deschideți-o și creați o rectificare pentru diferență."
+    ],
+    "after": [
+      "Depuneți declarațiile prin furnizorul obișnuit de servicii de salarizare sau prin procedura de depunere pe care o folosiți în mod curent."
     ]
   },
   "teamFinance": {

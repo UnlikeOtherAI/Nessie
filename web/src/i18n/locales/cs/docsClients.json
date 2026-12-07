@@ -29,8 +29,13 @@
     "title": "Zpracování mezd",
     "steps": [
       "Ve Financích otevřete Zaměstnance ve mzdové evidenci. Přidejte osobní číslo a zadejte smluvní podmínky s datem účinnosti.",
-      "Otevřete Mzdy a založte výplatní běh. U každého zaměstnance zkontrolujte výdělky, srážky a odvody zaměstnavatele. U ručně zadaných částek uveďte zdroj.",
+      "V části Mzdy vyberte <strong>Založit výplatní běh</strong> a zvolte zaměstnavatele. Zkontrolujte navrhovaná týdenní nebo měsíční data a v případě potřeby upravte období a skutečný <strong>Výplatní den</strong>. U zpracování mezd ve Spojeném království zkontrolujte samostatný <strong>Výplatní den pro britskou daň</strong>, který se používá pro PAYE. V případě potřeby datum pro PAYE upravte.",
+      "Otevřete jednotlivé osoby a zkontrolujte výdělky, srážky a odvody zaměstnavatele. Při ručním zadávání částek uveďte zdroj. Chcete-li využít nakonfigurovanou pravidelnou složku mzdy, vyberte <strong>Přidat pravidelnou složku mzdy</strong>, zvolte složku a zadejte její částku.",
+      "Otevřete <strong>Co se změnilo</strong> a porovnejte čistou mzdu s předchozím dokončeným během pro stejného zaměstnavatele a měnu. Otevřete <strong>Součty</strong> a zobrazte dílčí součty podle oddělení. Při kontrole uvidíte pouze osoby a součty, ke kterým máte přístup.",
       "Postupujte podle schvalovacího pravidla výplatního běhu. Běh dokončete a vydáte tak výplatní pásky. Chcete-li opravit dokončený běh, otevřete jej a vytvořite opravu rozdílu."
+    ],
+    "after": [
+      "Přiznání odešlete pomocí svého obvyklého poskytovatele mzdových služeb nebo běžného procesu podávání přiznání."
     ]
   },
   "teamFinance": {

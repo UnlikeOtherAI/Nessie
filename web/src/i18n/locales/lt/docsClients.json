@@ -29,8 +29,13 @@
     "title": "Skaičiuoti darbo užmokestį",
     "steps": [
       "Finansų skiltyje atverkite darbuotojų sąrašą. Įveskite darbuotojo numerį ir sutarties sąlygas su jų įsigaliojimo data.",
-      "Pradėkite atlyginimų skaičiavimą. Patikrinkite kiekvieno darbuotojo uždarbį, išskaitas ir darbdavio įmokas. Įrašydami sumas ranka nurodykite šaltinį.",
+      "Skyriuje „Atlyginimai“ pasirinkite <strong>Pradėti atlyginimų skaičiavimą</strong> ir nurodykite darbdavį. Peržiūrėkite siūlomas savaitines ar mėnesines datas ir, jei reikia, pakoreguokite laikotarpį bei faktinę datą laukelyje <strong>Atlyginimo išmokėjimo data</strong>. Jungtinės Karalystės atlyginimams patikrinkite atskirą laukelį <strong>Išmokėjimo data JK mokesčiams</strong>, naudojamą PAYE sistemoje. Jei reikia, pakeiskite PAYE datą.",
+      "Atidarykite kiekvieno darbuotojo įrašą ir peržiūrėkite uždarbį, išskaitas bei darbdavio įmokas. Įrašydami sumas ranka nurodykite šaltinį. Jei norite naudoti sukonfigūruotą reguliarų elementą, pasirinkite <strong>Pridėti reguliarų atlyginimo elementą</strong>, pasirinkite elementą ir įveskite jo sumą.",
+      "Atidarykite <strong>Kas pasikeitė</strong>, kad palygintumėte grynąjį atlyginimą su ankstesnio užbaigto to paties darbdavio skaičiavimo suma ta pačia valiuta. Atidarykite <strong>Sumos</strong>, kad matytumėte padalinių posumas. Peržiūroje rodomi tik tie darbuotojai ir sumos, prie kurių turite prieigą.",
       "Vykdykite atlyginimų skaičiavimo patvirtinimo tvarką. Baigę skaičiavimą išleiskite atlyginimo lapus. Norėdami pataisyti baigtą skaičiavimą, atverkite jį ir sukurkite pataisą dėl skirto sumos."
+    ],
+    "after": [
+      "Naudodami įprastą atlyginimų teikėjo paslaugą ar įprastą ataskaitų teikimo tvarką pateikite ataskaitas."
     ]
   },
   "teamFinance": {

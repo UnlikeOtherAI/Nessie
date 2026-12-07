@@ -29,8 +29,13 @@
     "title": "Spracovanie miezd",
     "steps": [
       "Vo financiách otvorte zoznam zamestnancov. Pridajte osobné číslo a zmluvné podmienky s dátumom účinnosti.",
-      "Spustite spracovanie miezd. Pri každom zamestnancovi skontrolujte zárobok, zrážky a odvody zamestnávateľa. Pri ručne zadaných sumách uveďte zdroj.",
+      "V mzdovom module vyberte <strong>Začať výplatný cyklus</strong> a vyberte zamestnávateľa. Skontrolujte navrhované týždenné alebo mesačné termíny a podľa potreby upravte obdobie a skutočný termín v poli <strong>Deň výplaty</strong>. Pri britskej mzde skontrolujte samostatný údaj <strong>Dátum výplaty na daňové účely v Spojenom kráľovstve</strong>, ktorý sa používa pre PAYE. V prípade potreby upravte dátum pre PAYE.",
+      "Otvorte záznam každej osoby a skontrolujte príjmy, zrážky a odvody platené zamestnávateľom. Pri ručnom zadávaní súm uveďte zdroj. Ak chcete použiť nastavenú bežnú položku, vyberte <strong>Pridať bežnú mzdovú položku</strong>, vyberte položku a zadajte jej sumu.",
+      "Otvorte <strong>Čo sa zmenilo</strong> a porovnajte čistú výplatu s predchádzajúcim dokončeným výplatným cyklom pre rovnakého zamestnávateľa a menu. Otvorte <strong>Súhrny</strong> a pozrite si medzisúčty podľa oddelení. Kontrola zahŕňa iba osoby a súhrny, ku ktorým máte prístup.",
       "Postupujte podľa pravidla na schválenie spracovania miezd. Spracovanie miezd dokončite, aby ste vydali výplatné pásky. Ak chcete opraviť dokončené spracovanie miezd, otvorte ho a vytvorte opravu rozdielu."
+    ],
+    "after": [
+      "Výkazy podajte prostredníctvom svojho obvyklého poskytovateľa mzdových služieb alebo podľa zaužívaného postupu."
     ]
   },
   "teamFinance": {

@@ -29,8 +29,13 @@
     "title": "Run payroll",
     "steps": [
       "In Finance, open People on payroll. Add the pay number, then enter the contract terms and the date they take effect.",
-      "Open Payroll and start a pay run. Open each person to review earnings, deductions and employer contributions. Record the source when entering figures by hand.",
+      "In Payroll, choose <strong>Start a pay run</strong> and select the employer. Review the suggested weekly or monthly dates and adjust the period and actual <strong>Pay day</strong> if needed. For UK payroll, check the separate <strong>Pay date for UK tax</strong> used for PAYE. Adjust the PAYE date if needed.",
+      "Open each person to review earnings, deductions and employer contributions. When entering figures by hand, record the source. To use a configured regular item, choose <strong>Add a regular pay item</strong>, select the item and enter its amount.",
+      "Open <strong>What changed</strong> to compare take-home pay with the previous finished run for the same employer and currency. Open <strong>Totals</strong> for department subtotals. The review includes only the people and totals you can access.",
       "Follow the pay run’s approval rule. Finish the run to issue payslips. To fix a finished run, open it and create a correction for the difference."
+    ],
+    "after": [
+      "Use your usual payroll provider or filing process to submit returns."
     ]
   },
   "teamFinance": {
