@@ -22,7 +22,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
-import { buildVisibleChannelWhere, requireActingUserId, resolveRunTeamId } from './access.js'
+import { buildVisibleChannelWhere, resolveLiveActingMember } from './access.js'
 import { recordChannelDirectoryRead, recordMessageChannelRead } from './message-search-basis.js'
 import { truncate } from './tool-output.js'
 
@@ -49,6 +49,16 @@ const ThreadsListSchema = z.object({
   limit: z.number().int().min(1).max(50).optional(),
   unreadOnly: z.boolean().optional(),
 }).strict()
+
+const resolveInboxMember = async (context: BuiltinToolRuntimeContext) => {
+  const member = await resolveLiveActingMember(context)
+  if (!member.uoaMembershipVerified && !await context.prisma.teamMember.findFirst({
+    where: { userId: member.userId, teamId: member.teamId,
+      team: { project: { organizationId: member.organizationId } } },
+    select: { teamId: true },
+  })) throw new Error('Your current team access does not allow this action.')
+  return member
+}
 
 const isReadablePreviewMessage = (
   message: {
@@ -138,9 +148,8 @@ export const runChannelsInboxUnreadTool = async (
   _input: Record<string, unknown>,
   deps: ChannelsInboxDependencies = {},
 ): Promise<ToolExecutionResult> => {
-  const userId = requireActingUserId(context)
-  const organizationId = context.channel.organizationId
-  const teamId = resolveRunTeamId(context)
+  const member = await resolveInboxMember(context)
+  const { organizationId, teamId, userId } = member
 
   const channels = await context.prisma.channel.findMany({
     where: {
@@ -166,7 +175,7 @@ export const runChannelsInboxUnreadTool = async (
         },
       },
       threads: {
-        where: buildAccessibleThreadWhere({ organizationId, teamId, userId }),
+        where: buildAccessibleThreadWhere(member),
         orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
         select: {
           id: true,
@@ -194,14 +203,14 @@ export const runChannelsInboxUnreadTool = async (
 
   const [unreadByThread, viewer, follows] = await Promise.all([
     (deps.loadThreadUnreadCounts ?? loadUnreadCountsByThread)(context.prisma, threadIds, userId),
-    resolveDisclosureViewer(context.prisma, organizationId, userId, { teamId }),
+    resolveDisclosureViewer(context.prisma, organizationId, userId, { teamId, sourceActor: member.actorContext }),
     context.prisma.messageThreadFollow.findMany({
       where: {
         userId,
         rootMessage: {
           rootMessageId: null,
           deletedAt: null,
-          thread: buildAccessibleThreadWhere({ organizationId, teamId, userId }),
+          thread: buildAccessibleThreadWhere(member),
         },
       },
       select: { rootMessageId: true },
@@ -300,9 +309,8 @@ export const runChannelsThreadsListTool = async (
   deps: ChannelsInboxDependencies = {},
 ): Promise<ToolExecutionResult> => {
   const args = ThreadsListSchema.parse(input)
-  const userId = requireActingUserId(context)
-  const organizationId = context.channel.organizationId
-  const teamId = resolveRunTeamId(context)
+  const member = await resolveInboxMember(context)
+  const { organizationId, teamId, userId } = member
   const limit = args.limit ?? 20
 
   const follows = await context.prisma.messageThreadFollow.findMany({
@@ -311,7 +319,7 @@ export const runChannelsThreadsListTool = async (
       rootMessage: {
         rootMessageId: null,
         deletedAt: null,
-        thread: buildAccessibleThreadWhere({ organizationId, teamId, userId }),
+        thread: buildAccessibleThreadWhere(member),
       },
     },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -351,7 +359,7 @@ export const runChannelsThreadsListTool = async (
       follows.map((follow) => follow.rootMessageId),
       userId,
     ),
-    resolveDisclosureViewer(context.prisma, organizationId, userId, { teamId }),
+    resolveDisclosureViewer(context.prisma, organizationId, userId, { teamId, sourceActor: member.actorContext }),
   ])
 
   const channelsRead: Array<{ id: string; visibility: string }> = []
@@ -402,9 +410,8 @@ export const runChannelsMarkReadTool = async (
   deps: ChannelsInboxDependencies = {},
 ): Promise<ToolExecutionResult> => {
   const args: ChannelsInboxMarkReadInput = ChannelsInboxMarkReadInputSchema.parse(input)
-  const userId = requireActingUserId(context)
-  const organizationId = context.channel.organizationId
-  const teamId = resolveRunTeamId(context)
+  const member = await resolveInboxMember(context)
+  const { organizationId, teamId, userId } = member
 
   let threadIds: string[] = []
   let rootMessageIds: string[] = []
@@ -416,7 +423,7 @@ export const runChannelsMarkReadTool = async (
         rootMessage: {
           rootMessageId: null,
           deletedAt: null,
-          thread: buildAccessibleThreadWhere({ organizationId, teamId, userId }),
+          thread: buildAccessibleThreadWhere(member),
         },
       },
       select: { rootMessageId: true },
@@ -440,7 +447,7 @@ export const runChannelsMarkReadTool = async (
       select: {
         id: true,
         threads: {
-          where: buildAccessibleThreadWhere({ organizationId, teamId, userId }),
+          where: buildAccessibleThreadWhere(member),
           select: { id: true },
         },
       },

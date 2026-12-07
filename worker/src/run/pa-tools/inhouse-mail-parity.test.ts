@@ -11,6 +11,7 @@ import {
 } from '@nessie/schemas'
 import type { FileService } from '@nessie/runtime'
 
+import { prepareLocalFixtureActor } from '../local-human-authority.fixture.js'
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import { buildMailboxRoutingBlock } from '../execute/mailbox-routing.js'
 import { TICKET_WORK_PERSON_TOOL_IDS } from '../execute/ticket-work-setup.js'
@@ -352,8 +353,9 @@ test('mail_send_to_finance enforces Only you guard, MIME/magic-byte check, and c
 
 test('channels_inbox_unread and channels_mark_read scope strictly to selected team and pass schema validation', async () => {
   const queriedChannelWhere: unknown[] = []
+  let currentTeamMember = true
   let ackInput: { threadIds: string[]; rootMessageIds: string[] } | null = null
-  const context = {
+  const fixture = {
     agentId: AGENT,
     actorContext: {
       actor: { actorId: USER, actorType: 'user', roles: [] },
@@ -364,8 +366,19 @@ test('channels_inbox_unread and channels_mark_read scope strictly to selected te
     consumedSources: createConsumedSourceSink(),
     prisma: {
       organization: { findUnique: async () => ({ externalOrgId: null }) },
-      organizationMember: { findUnique: async () => ({ role: 'member', deactivatedAt: null }) },
-      teamMember: { findUnique: async () => ({ id: TEAM, role: 'member' }) },
+      team: { findFirst: async () => ({ externalOrgId: null, externalTeamId: null, systemManaged: false }) },
+      user: { findUnique: async () => ({ uoaSub: null }) },
+      organizationMember: {
+        findFirst: async () => ({ id: USER }),
+        findUnique: async () => ({ role: 'member', deactivatedAt: null }),
+      },
+      teamMember: {
+        findFirst: async () => currentTeamMember ? { teamId: TEAM } : null,
+        findMany: async () => currentTeamMember ? [{ teamId: TEAM }] : [],
+      },
+      channelMember: { findMany: async () => [{ channelId: CHANNEL }] },
+      projectMember: { findMany: async () => [] },
+      agent: { findMany: async () => [] },
       channel: {
         findMany: async ({ where }: { where: Record<string, unknown> }) => {
           queriedChannelWhere.push(where)
@@ -397,6 +410,7 @@ test('channels_inbox_unread and channels_mark_read scope strictly to selected te
     toolCallId: null,
   } as unknown as BuiltinToolRuntimeContext
 
+  const context = { ...fixture, actorContext: await prepareLocalFixtureActor(fixture.prisma, fixture.actorContext) }
   const unreadRes = await runChannelsInboxUnreadTool(context, {}, {
     loadThreadUnreadCounts: async () => new Map([[THREAD, 3]]),
     loadReplyUnreadCounts: async () => new Map(),
@@ -414,6 +428,11 @@ test('channels_inbox_unread and channels_mark_read scope strictly to selected te
   })
   assert.equal(markRes.toolName, 'channels_mark_read')
   assert.deepEqual(ackInput, { threadIds: [THREAD], rootMessageIds: [] })
+
+  currentTeamMember = false
+  await assert.rejects(() => runChannelsInboxUnreadTool(context, {}), /team access/)
+  await assert.rejects(() => runChannelsMarkReadTool(context, { scope: 'shared' }), /team access/)
+  assert.equal(queriedChannelWhere.length, 2)
 })
 
 test('buildMailboxRoutingBlock emits M365, bridges, Only you confirmation, and Channels guidance', () => {
