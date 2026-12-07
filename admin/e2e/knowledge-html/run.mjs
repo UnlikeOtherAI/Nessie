@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict'
 import { withDocumentMcpWriter } from '../../../api/test/document-window-mcp-writer.mjs'
-import { verifyAgentEdit, verifyChatBesideFile } from './agent-edit.mjs'
+import { verifyAgentEdit, verifyChatBesideFile, verifyChatOnPhone } from './agent-edit.mjs'
 import { verifyRemoteWindow } from './remote-window.mjs'
 import { chooseHtmlView, htmlCode } from './workbench.mjs'
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
@@ -123,6 +123,7 @@ const main = async () => {
         { headers: { authorization: `Bearer ${token}` } })).text()
       await verifyAgentEdit({ call, download, html, page, shots })
     }
+    await verifyChatOnPhone({ page, shots })
     console.log('knowledge-html e2e: passed')
   } finally {
     await browser?.close()

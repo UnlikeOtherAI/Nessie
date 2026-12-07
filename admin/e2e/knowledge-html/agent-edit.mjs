@@ -86,8 +86,15 @@ export const verifyAgentEdit = async ({ call, download, html, page, shots }) => 
   await page.getByText(`Version ${latest.versionNumber}`, { exact: true }).waitFor()
   assert.equal(await page.getByTestId('html-workbench').getAttribute('data-opened'), 'once')
   assert.match(await page.locator('.cm-content').innerText(), new RegExp(HEADING), 'the code shows it too')
-  // The designer's turn has ended when the message box invites the next request again.
-  await chat.getByPlaceholder('Describe what to change').waitFor({ timeout: 300_000 })
+  // The designer says what it did, in the same conversation, without a reload.
+  try {
+    await chat.getByText(new RegExp(HEADING)).nth(1).waitFor({ timeout: 120_000 })
+  } catch (error) {
+    await page.screenshot({ path: join(shots, 'pane-agent-reply-missing.png') })
+    console.error('chat after the save:', JSON.stringify((await chat.innerText()).slice(0, 800)),
+      'message box:', await chat.getByRole('textbox').last().getAttribute('placeholder'))
+    throw error
+  }
   const overflow = await page.evaluate(() => {
     const column = document.querySelector('.html-studio-chat')
     return column.scrollWidth - column.clientWidth
@@ -95,4 +102,25 @@ export const verifyAgentEdit = async ({ call, download, html, page, shots }) => 
   assert.ok(overflow <= 1, 'the conversation stays inside its column')
   await page.screenshot({ path: join(shots, 'pane-agent-edit.png') })
   console.log(`knowledge-html e2e: the designer saved version ${latest.versionNumber}`)
+}
+
+/** On a phone the chat opens over the file when asked for, and Back returns to the file as it was. */
+export const verifyChatOnPhone = async ({ page, shots }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const studio = page.getByTestId('html-studio')
+  await page.waitForFunction(() => document.querySelector('[data-testid="html-studio"]')?.dataset.chat === 'off')
+  const toggle = page.getByTestId('html-chat-toggle')
+  await toggle.scrollIntoViewIfNeeded()
+  await page.screenshot({ path: join(shots, 'pane-phone.png') })
+  await toggle.click()
+  const chat = page.getByTestId('design-conversation')
+  await chat.getByText(/Your chat is private/).waitFor({ timeout: 60_000 })
+  assert.equal(await studio.getAttribute('data-chat'), 'cover')
+  assert.equal(await page.getByTestId('html-workbench').isVisible(), false, 'the chat covers the file')
+  assert.equal(await page.getByTestId('html-workbench').count(), 1, 'and the file stays mounted under it')
+  await page.screenshot({ path: join(shots, 'pane-chat-phone.png') })
+  await chat.getByRole('button', { name: 'Back to page' }).click()
+  await chat.waitFor({ state: 'detached' })
+  assert.equal(await page.getByTestId('html-workbench').isVisible(), true)
+  await page.setViewportSize(WIDE)
 }
