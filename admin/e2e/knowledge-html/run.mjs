@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict'
+import { withDocumentMcpWriter } from '../../../api/test/document-window-mcp-writer.mjs'
+import { verifyRemoteWindow } from './remote-window.mjs'
 import { spawn } from 'node:child_process'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -113,6 +115,8 @@ const main = async () => {
     assert.match(bytes, /Edited visually/, 'edited body survives save')
     await mkdir(resolve(root, 'e2e', 'screenshots', 'knowledge-html'), { recursive: true })
     await page.screenshot({ path: screenshot })
+    await withDocumentMcpWriter(apiUrl, call, mcp =>
+      verifyRemoteWindow({ browser, adminUrl, call, token, space, html, saved, bytes, mcp }))
     console.log('knowledge-html e2e: passed')
   } finally {
     await browser?.close()
