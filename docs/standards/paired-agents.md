@@ -402,7 +402,9 @@ remount it finds the approval again (`GET …/authorization/in-progress`, within
 the request's ten minutes) and decides the next step from the server's record
 (`authorization-team-steps.ts`).
 
-On a multi-team connection, `nessie_team_list` names the connected teams.
+On a multi-team connection, `nessie_team_list` names the teams whose access
+can be verified. If one team's identity service times out, other verified
+teams remain available. If none can be verified during an outage, retry the call.
 Pass a required `teamId` on a runner call or as a direct tool argument. Each
 call runs in the selected team. Section discovery is available across the
 connection. The device grant pairs from a single team.
