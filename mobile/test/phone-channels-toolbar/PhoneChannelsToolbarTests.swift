@@ -5,15 +5,17 @@ final class PhoneChannelsToolbarTests: XCTestCase {
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication(bundleIdentifier: "com.unlikeotherai.nessie")
-        app.launch()
+        app.activate()
 
         let channels = app.tabBars.buttons["Channels"].firstMatch
         XCTAssertTrue(channels.waitForExistence(timeout: 30), app.debugDescription)
         if !channels.isSelected { channels.tap() }
+        XCTAssertTrue(app.descendants(matching: .any)["nessie.channels.home"].firstMatch.waitForExistence(timeout: 15),
+                      app.debugDescription)
         let team = app.buttons["nessie.channels.team"]
         XCTAssertTrue(team.waitForExistence(timeout: 15), app.debugDescription)
         XCTAssertTrue(team.isHittable)
-        XCTAssertGreaterThanOrEqual(team.frame.height, 44)
+        XCTAssertEqual(team.frame.height, 44, accuracy: 0.001)
 
         let close = app.buttons["nessie.team-picker.close"]
         for y in [0.2, 0.8] {

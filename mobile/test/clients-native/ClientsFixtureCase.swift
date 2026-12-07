@@ -5,6 +5,10 @@ class ClientsFixtureCase: XCTestCase {
     let app = XCUIApplication(bundleIdentifier: "com.unlikeotherai.nessie")
     let pageID = "nessie.native.clients"
     var page: XCUIElement { app.descendants(matching: .any)[pageID].firstMatch }
+    var clientsMenu: XCUIElement {
+        app.descendants(matching: .any).matching(identifier: "nessie.interface.navigation")
+            .matching(NSPredicate(format: "label == %@", "Clients")).firstMatch
+    }
 
     struct FixtureState: Decodable {
         struct FirstEmail: Decodable {
@@ -55,6 +59,14 @@ class ClientsFixtureCase: XCTestCase {
         XCUIDevice.shared.orientation = orientation
         app.launchArguments = ["-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB", "-AppleInterfaceStyle", "Light"]
         app.launch()
+        if ProcessInfo.processInfo.environment["CLIENTS_UNSIGNED_SIMULATOR"] == "1" {
+            let warning = app.staticTexts["redbox-error"]
+            if warning.waitForExistence(timeout: 10),
+               warning.label.contains("[expo-notifications] Error reading persisted server registration info"),
+               warning.label.contains("A required entitlement isn't present") {
+                app.buttons["redbox-dismiss"].tap()
+            }
+        }
     }
 
     func capture(_ name: String) {

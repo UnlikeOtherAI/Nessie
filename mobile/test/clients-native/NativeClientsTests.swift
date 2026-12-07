@@ -2,10 +2,6 @@ import UIKit
 import XCTest
 
 final class NativeClientsTests: ClientsFixtureCase {
-    private var menu: XCUIElement { app.descendants(matching: .any).matching(
-        NSPredicate(format: "identifier BEGINSWITH %@", "nessie.interface.menu.")
-    ).firstMatch }
-
     override func setUpWithError() throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .phone, "Requires iPhone")
         try launchFixture(.portrait)
@@ -39,7 +35,7 @@ final class NativeClientsTests: ClientsFixtureCase {
             tab.tap()
         }
         XCTAssertTrue(dashboard.waitForExistence(timeout: 30), app.debugDescription)
-        let root = menu.exists ? menu : app.webViews.firstMatch
+        let root = clientsMenu.exists ? clientsMenu : app.webViews.firstMatch
         if let expand {
             let group = named(expand, in: root)
             reveal(group, in: root)

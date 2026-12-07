@@ -17,6 +17,8 @@ Use the regular Nessie app variant with `EXPO_PUBLIC_NATIVE_CHAT_PREVIEW` and `N
 
 Generate one runner that includes both device classes.
 
+For an unsigned Debug simulator binary, complete Expo's developer-menu welcome before running the suite. Start Metro with `--no-dev` and pass `TEST_RUNNER_CLIENTS_UNSIGNED_SIMULATOR=1` to xcodebuild. This lets the runner dismiss Expo's specific missing-keychain-entitlement alert for push notifications. The navigation checks use the installed Clients sidebar's accessibility identifier, `nessie.interface.navigation`, and its Clients label.
+
 ```sh
 node mobile/test/tablet-native/create-ios-project.mjs /tmp/clients-ui \
   mobile/test/clients-native/ClientsFixtureCase.swift \

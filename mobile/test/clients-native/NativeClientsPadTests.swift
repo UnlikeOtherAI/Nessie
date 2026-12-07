@@ -3,7 +3,6 @@ import XCTest
 
 final class NativeClientsPadTests: ClientsFixtureCase {
     private var web: XCUIElement { app.webViews.firstMatch }
-    private var clientsMenu: XCUIElement { app.descendants(matching: .any)["nessie.interface.menu.clients"].firstMatch }
 
     override func setUpWithError() throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "Requires iPad")

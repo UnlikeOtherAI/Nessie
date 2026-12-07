@@ -2,9 +2,8 @@ import UIKit
 import XCTest
 
 final class NativeClientsLandscapeTests: ClientsFixtureCase {
-    private var menu: XCUIElement { app.descendants(matching: .any)["nessie.interface.menu.clients"].firstMatch }
     private var dashboard: XCUIElement {
-        menu.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] %@", "Dashboard")).firstMatch
+        clientsMenu.buttons.matching(NSPredicate(format: "label BEGINSWITH[c] %@", "Dashboard")).firstMatch
     }
 
     override func setUpWithError() throws {
