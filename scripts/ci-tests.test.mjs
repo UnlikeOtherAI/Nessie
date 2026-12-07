@@ -243,7 +243,10 @@ test('test passes are replayed in CI alone, and the nightly run replays none', a
   for (const job of Object.values(ci.jobs)) {
     for (const step of job.steps ?? []) {
       assert.notEqual(step.with?.path, '.turbo/cache', 'no job saves its own archive of the Turbo cache')
-      if (String(step.uses).includes('caching-for-turbo')) assert.match(step.uses, /@[0-9a-f]{40}$/, 'pinned to a commit')
+      if (String(step.uses).includes('caching-for-turbo')) {
+        assert.match(step.uses, /@[0-9a-f]{40}$/, 'pinned to a commit')
+        assert.equal(step.with?.['server-port'], '0', 'concurrent jobs need independent cache listeners')
+      }
     }
   }
   const turboJson = await readFile(new URL('../turbo.json', import.meta.url), 'utf8')

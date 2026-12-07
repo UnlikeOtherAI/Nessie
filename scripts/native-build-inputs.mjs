@@ -30,6 +30,9 @@ export const SERVER_ADMIN_SCHEMA_MODULES = new Set([
   'finance-native-operations', 'finance-native-agent', 'finance-native-debt-adjustments', 'finance-native-disputes',
   'finance-native-legal', 'finance-native-read', 'finance-native-settlement',
   'finance-native-setup', 'finance-native-source', 'finance-native-transport',
+  'finance-accountant-package', 'finance-accountant-country-models', 'finance-payroll-live',
+  'finance-payroll/contract', 'finance-payroll/uk-payroll', 'finance-payroll/eu-west/shared',
+  'finance-payroll/live/calculation', 'finance-payroll/live/fields',
 ]);
 const SERVER_ADMIN_SCHEMA_FILES = new Set([...SERVER_ADMIN_SCHEMA_MODULES]
   .map(name => `packages/schemas/src/${name}.ts`));

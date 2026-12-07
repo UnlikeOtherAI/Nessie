@@ -43,8 +43,9 @@ that setting. See [error reporting](../standards/error-reporting.md).
 
 ## Redeploying a new version
 
-On Forgejo, a merge queues CI and the build-1 publisher checks for a qualifying
-revision every minute. In the archived GitHub workflow, a push to `main` or a
+On Forgejo, the [merge queue](../standards/forgejo.md#the-merge-queue) runs CI
+on a candidate before `main` moves to it, and the build-1 publisher checks for
+a qualifying revision every minute. In the archived GitHub workflow, a push to `main` or a
 completed `CI` run woke `.github/workflows/deploy.yml`. Both use the same
 gate to pick the **newest commit on `main` that CI has verified** — the tip when
 the tip is verified, otherwise the newest verified ancestor under it. It then
@@ -57,7 +58,9 @@ branch commit a merge brought in.
 A commit on `main` is verified in one of two ways:
 
 - **Its own run:** a successful `push` CI run for that exact SHA from this
-  repository.
+  repository. On Forgejo this is the merge queue's run on the candidate: the
+  same commit, checked on `queue/main` or `queue/full` before `main` moved to
+  it.
 - **Its tree:** a successful `push` CI run on a branch of this repository
   whose head commit has the **identical Git tree**, that saved all three
   production images, and whose main commit's first parent is itself verified.
