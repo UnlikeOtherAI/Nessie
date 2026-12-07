@@ -819,6 +819,18 @@
     }
   },
   "pairedAgents": {
+    "allRequested": "Tutti i permessi richiesti",
+    "chooseIndividually": "Deseleziona la casella per scegliere i singoli permessi.",
+    "tickAll": "Seleziona tutti",
+    "clearAll": "Deseleziona tutti",
+    "openingApp": "Apertura di Nessie…",
+    "reviewInApp": "Controlla la connessione nell’app Nessie o continua nel browser.",
+    "openApp": "Apri Nessie",
+    "useBrowser": "Continua nel browser",
+    "chooseTeam": "Quale team vuoi collegare?",
+    "returnFailed": "Nessie ha salvato la tua scelta, ma non è riuscita ad aprire {{host}}.",
+    "returnSent": "La tua scelta è stata salvata. Torna al programma per completare la procedura.",
+    "openCallback": "Apri {{host}}",
     "teamAvatar": {
       "label": "Sostituisci l’avatar del team",
       "detail": "Consenti a {{program}} di sostituire l’avatar di {{team}} in {{organization}} finché questa connessione è attiva."
@@ -930,11 +942,11 @@
       },
       "clients_send": {
         "label": "Scrivere ai clienti",
-        "detail": "Rispondere o avviare conversazioni via e-mail/SMS e inviare o riprendere invii collettivi verificati a tuo nome. I clienti li ricevono. Disattivato finché non lo attivi."
+        "detail": "Rispondere o avviare conversazioni via e-mail/SMS e inviare o riprendere invii collettivi verificati a tuo nome. I clienti li ricevono."
       },
       "mail_read": {
         "label": "Leggere le caselle scelte",
-        "detail": "Cercare e leggere le caselle di posta che spunti qui sotto, direttamente da Gmail o dal tuo server di posta, senza chiedertelo ogni volta. Non può inviare, eliminare o segnare come letta la posta. Disattivato finché non lo attivi."
+        "detail": "Cercare e leggere le caselle di posta che spunti qui sotto, direttamente da Gmail o dal tuo server di posta, senza chiedertelo ogni volta. Non può inviare, eliminare o segnare come letta la posta."
       },
       "website_tools": {
         "label": "Usare gli strumenti dei siti web",
@@ -954,7 +966,7 @@
       },
       "agents_write": {
         "label": "Creare e modificare agenti",
-        "detail": "Creare agenti di tua proprietà. Per gli agenti che puoi modificare, cambiare impostazioni, AGENTS.md e personality.md, competenze, sottoagenti, ricordi, canali, trigger, strumenti, browser cloud e computer, nei limiti dei tuoi permessi. Disattivato finché non lo attivi."
+        "detail": "Creare agenti di tua proprietà. Per gli agenti che puoi modificare, cambiare impostazioni, AGENTS.md e personality.md, competenze, sottoagenti, ricordi, canali, trigger, strumenti, browser cloud e computer, nei limiti dei tuoi permessi."
       },
       "calendar_read": {
         "label": "Leggere il calendario del team",
@@ -962,15 +974,15 @@
       },
       "calendar_write": {
         "label": "Modificare il tuo calendario",
-        "detail": "Modificare il tuo orario di lavoro, le tue assenze e ciò che il team vede del tuo calendario, e pianificare riunioni nel tuo calendario. Gli invitati ricevono gli inviti. Disattivato finché non lo attivi."
+        "detail": "Modificare il tuo orario di lavoro, le tue assenze e ciò che il team vede del tuo calendario, e pianificare riunioni nel tuo calendario. Gli invitati ricevono gli inviti."
       },
       "finance_read": {
         "label": "Leggere le Finanze",
-        "detail": "Vedere il libro cassa, le ricevute, gli estratti conto, i report, le bozze di fattura, le fatture, le note di credito e gli incassi del team selezionato secondo le tue autorizzazioni Finanze. I dati dei clienti richiedono anche Leggere Clienti. Disattivato finché non lo attivi."
+        "detail": "Vedere il libro cassa, le ricevute, gli estratti conto, i report, le bozze di fattura, le fatture, le note di credito e gli incassi del team selezionato secondo le tue autorizzazioni Finanze. I dati dei clienti richiedono anche Leggere Clienti."
       },
       "finance_write": {
         "label": "Preparare registrazioni finanziarie",
-        "detail": "Salvare a tuo nome ricevute, fornitori, categorie, movimenti pianificati, abbinamenti, impostazioni ed esportazioni dei report e bozze di fattura. Registrare denaro, chiudere gli estratti conto, emettere fatture e note di credito e inviarle resta a te. Disattivato finché non lo attivi."
+        "detail": "Salvare a tuo nome ricevute, fornitori, categorie, movimenti pianificati, abbinamenti, impostazioni ed esportazioni dei report e bozze di fattura. Registrare denaro, chiudere gli estratti conto, emettere fatture e note di credito e inviarle resta a te."
       }
     },
     "revokedAt": "revocato il {{date}}",

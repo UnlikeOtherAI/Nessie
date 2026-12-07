@@ -36,7 +36,7 @@
     "heading": "Ce decideți când vă conectați",
     "intro": "Pe <strong>Conectați un program</strong>, verificați contul, echipa și adresa de retur. Continuați numai dacă tocmai ați început conexiunea în aplicația respectivă.",
     "items": [
-      "<strong>Ce poate face.</strong> Citi și modifica panouri, citi documente și scrie în ele ca ciorne, citi Clienți, lucra cu Clienți, scrie clienților, opera site-ul web al echipei, citi agenții dumneavoastră și crea și modifica agenți. Mesajele către clienți, operarea site-ului și crearea și modificarea agenților sunt dezactivate dacă nu le activați. Publicarea unui document nu este niciodată o permisiune: aplicația poate doar să ceară, iar dumneavoastră aprobați fiecare publicare.",
+      "<strong>Ce poate face.</strong> Inițial sunt selectate toate permisiunile solicitate. Debifați opțiunea pentru a le alege individual sau bifați-le pe toate și eliminați-le pe cele pe care nu doriți să le acordați. Publicarea unui document nu este niciodată o permisiune: aplicația poate doar să ceară, iar dumneavoastră aprobați fiecare publicare.",
       "<strong>Ce echipe.</strong> Pentru conexiunile care oferă o alegere, începeți cu echipa actuală sau selectați <strong>Toate echipele mele</strong>. Aceasta include echipele la care vă alăturați mai târziu. Aplicația funcționează într-o singură echipă la un moment dat și se aplică regulile fiecărei echipe."
     ],
     "lifetime": "O conexiune durează până o revocați sau până când aplicația nu o folosește timp de 90 de zile. De fiecare dată când aplicația o folosește, cele 90 de zile încep din nou."

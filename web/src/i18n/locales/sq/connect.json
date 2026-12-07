@@ -36,7 +36,7 @@
     "heading": "Çfarë vendosni kur lidheni",
     "intro": "Te <strong>Lidh një program</strong>, kontrolloni llogarinë, ekipin dhe adresën e kthimit. Vazhdoni vetëm nëse sapo e nisët lidhjen në atë aplikacion.",
     "items": [
-      "<strong>Çfarë mund të bëjë.</strong> Të lexojë dhe ndryshojë tabelat, të lexojë dokumentet dhe t’i shkruajë si drafte, të lexojë Klientët, të punojë në Klientët, t’u shkruajë klientëve, të operojë faqen e internetit të ekipit tuaj, të lexojë agjentët tuaj, dhe të krijojë e ndryshojë agjentë. T’u shkruhet klientëve, operimi i faqes dhe krijimi e ndryshimi i agjentëve janë të fikura përveç nëse i aktivizoni. Publikimi i një dokumenti nuk është kurrë leje: aplikacioni mund vetëm të kërkojë, dhe ju miratoni secilin.",
+      "<strong>Çfarë mund të bëjë.</strong> Në fillim janë zgjedhur të gjitha lejet e kërkuara. Hiqni shenjën për t’i zgjedhur një nga një, ose zgjidhini të gjitha dhe hiqni ato që nuk doni të jepni. Publikimi i një dokumenti nuk është kurrë leje: aplikacioni mund vetëm të kërkojë, dhe ju miratoni secilin.",
       "<strong>Cilët ekipe.</strong> Për lidhjet që ofrojnë zgjedhje, nisni me ekipin aktual ose zgjidhni <strong>Të gjithë ekipet e mi</strong>. Kjo përfshin ekipet ku bashkoheni më vonë. Aplikacioni punon me një ekip në një kohë dhe rregullat e secilit ekip zbatohen."
     ],
     "lifetime": "Një lidhje zgjat derisa ta shfuqizoni, ose derisa aplikacioni ta mos e përdorë për 90 ditë. Çdo përdorim i aplikacionit i fillon 90 ditët nga e para."

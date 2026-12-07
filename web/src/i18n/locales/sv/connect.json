@@ -36,7 +36,7 @@
     "heading": "Vad du bestämmer när du ansluter",
     "intro": "På <strong>Anslut ett program</strong> kontrollerar du kontot, teamet och returadressen. Fortsätt endast om du just började anslutningen i den appen.",
     "items": [
-      "<strong>Vad den får göra.</strong> Läsa och ändra tavlor, läsa dokument och skriva dem som utkast, läsa Clients, arbeta i Clients, skicka meddelanden till kunder, driva ditt teams webbplats, läsa dina agenter, och skapa och ändra agenter. Att skicka meddelanden till kunder, driva webbplatsen och skapa och ändra agenter är avstängt tills du slår på det. Att publicera ett dokument är aldrig en behörighet: appen kan bara fråga, och du godkänner varje gång.",
+      "<strong>Vad den får göra.</strong> Alla begärda behörigheter är valda från början. Avmarkera rutan för att välja dem en i taget, eller markera alla och ta bort dem du inte vill ge. Att publicera ett dokument är aldrig en behörighet: appen kan bara fråga, och du godkänner varje gång.",
       "<strong>Vilka team.</strong> För anslutningar som erbjuder ett val börjar du med ditt aktuella team eller väljer <strong>Alla mina team</strong>. Det inkluderar team du går med i senare. Appen arbetar i ett team åt gången och varje teams regler gäller."
     ],
     "lifetime": "En anslutning gäller tills du återkallar den, eller tills appen går 90 dagar utan att använda den. Varje gång appen använder den börjar de 90 dagarna om."

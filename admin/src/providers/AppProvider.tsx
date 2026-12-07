@@ -1,3 +1,4 @@
+import { ProgramAppHandoff, programHandoffLocation } from '../layouts/tenant/ProgramAppHandoff'
 import { RouterProvider } from 'react-router-dom'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { TenantHostGate } from '../layouts/tenant/TenantHostGate'
@@ -56,6 +57,8 @@ export const AppProvider = () => {
     }
     window.history.replaceState(window.history.state, '', path)
   }, [])
+  const handoff = !isNativeShell() && programHandoffLocation(window.location)
+  if (handoff) return <ProgramAppHandoff {...handoff} />
   if (isSharedDocumentLocation(window.location.pathname)) {
     return <Suspense fallback={null}><SharedDocumentEntry /></Suspense>
   }
