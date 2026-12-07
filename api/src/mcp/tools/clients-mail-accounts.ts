@@ -3,6 +3,8 @@ import {
   UpdateMailboxConnectionProgramInputSchema, parseListedAccountId, type AuthorizedActionContext,
 } from '@nessie/schemas'
 import { selectedTeamIdOf } from '@nessie/db'
+import { isLiveCommsTeamMember } from '@nessie/runtime'
+import { microsoftCapabilityIsGranted } from '@nessie/schemas/microsoft-capabilities'
 import {
   CommsConnectionManagementError, MailboxConnectionError, listMailboxConnectionsForUser,
   loadManageableMailboxConnection, mailAutomationSettings, mailSyncSettings, queueOwnedCommsConnectionSync,
@@ -14,6 +16,7 @@ import { accountViewer } from '../../services/accounts/account-viewer.js'
 import { CommsChannelError } from '../../services/comms/channel-error.js'
 import { editMailboxConnection } from '../../services/mailbox-connection-edit.js'
 import { listGrantedMailboxes } from '../../services/mcp-agent/mailbox-grants.js'
+import { mailActorOf } from '../../services/mcp-agent/mailbox-selection.js'
 import { CLIENTS_UNAVAILABLE, clientsCall, type McpChannelManagement } from '../clients-runtime.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
@@ -28,14 +31,8 @@ import { withClientsPerson } from './clients-person.js'
  * use a mailbox (an agent, the team, another owner) and disconnecting one stay
  * with the person: those routes refuse a program's credential by design.
  *
- * **A private mailbox is a program's only once its owner selected it for that
- * program.** Clients scopes say nothing about a person's own mail: a personal
- * channel is hidden from programs, and a mailbox connected later starts outside
- * every program's selection (`docs/standards/connected-mailboxes/mcp.md`). These
- * tools would otherwise hand a program a private mailbox's address, servers,
- * folder names and message count on `clients_read` alone, so every one of them
- * asks the per-program selection first. A team's mailbox follows the team's
- * own rules.
+ * Private account settings require a current mailbox grant or inherited
+ * access. Team mailbox settings follow the team's existing account rules.
  */
 
 /**
@@ -59,10 +56,14 @@ const notFound = () => new CommsChannelError(404, 'ACCOUNT_NOT_FOUND',
   'That account could not be found. A private mailbox is available to a program only after its owner selects it '
   + 'for that program under Your settings › Security › Nessie MCP.')
 
+export const inheritsMailboxAccess = (context: McpToolContext): boolean =>
+  'mcpAccessInheritanceEnabled' in context && context.mcpAccessInheritanceEnabled === true
+  && context.scopes.includes('mail_read')
+
 /** The private sources this program was given: `mailbox:<id>` and `gmail:<id>`. */
-const selectedPrivateSources = async (context: McpToolContext): Promise<Set<string>> =>
-  new Set((await listGrantedMailboxes(context.prisma, context.actorContext))
-    .filter((mailbox) => mailbox.scope === 'personal').map((mailbox) => `${mailbox.source}:${mailbox.accountId}`))
+export const selectedPrivateSources = async (context: McpToolContext): Promise<Set<string>> =>
+  new Set(context.scopes.includes('mail_read') ? (await listGrantedMailboxes(context.prisma, context.actorContext, inheritsMailboxAccess(context)))
+    .filter((mailbox) => mailbox.scope === 'personal').map((mailbox) => `${mailbox.source}:${mailbox.accountId}`) : [])
 
 /** Refuse a private IMAP/SMTP mailbox the program was not given; a team's mailbox is not this question. */
 const requireSelectedMailbox = async (context: McpToolContext, connectionId: string): Promise<void> => {
@@ -73,10 +74,28 @@ const requireSelectedMailbox = async (context: McpToolContext, connectionId: str
   if (mailbox?.ownerUserId && !(await selectedPrivateSources(context)).has(`mailbox:${connectionId}`)) throw notFound()
 }
 
-/** The same for an account id: a Google account is always a person's own, and Microsoft mail is never selectable. */
+/** Microsoft supports account settings, but has no Mail reader or explicit mailbox grants. */
+export const inheritedMicrosoftAccounts = async (context: McpToolContext, id?: string): Promise<string[]> => {
+  const actor = context.actorContext
+  const member = mailActorOf(actor)
+  if (!inheritsMailboxAccess(context) || !member || !await isLiveCommsTeamMember(context.prisma, member)) return []
+  const connections = await context.prisma.commsConnection.findMany({
+    where: { ...(id ? { id } : {}), organizationId: member.organizationId, teamId: member.teamId,
+      ownerUserId: member.userId, provider: 'microsoft', status: 'active', transferredAt: null },
+    select: { id: true, grantedScopes: true, disabledCapabilities: true },
+  })
+  return connections.filter(connection => Array.isArray(connection.grantedScopes)
+    && microsoftCapabilityIsGranted('mail.read', connection.grantedScopes.filter(
+      (scope): scope is string => typeof scope === 'string'))
+    && !(Array.isArray(connection.disabledCapabilities) && connection.disabledCapabilities.includes('mail.read')))
+    .map(connection => connection.id)
+}
+
 const requireSelectedAccount = async (context: McpToolContext, target: { id: string; kind: string }): Promise<void> => {
   if (target.kind === 'mailbox') return requireSelectedMailbox(context, target.id)
-  if (!(await selectedPrivateSources(context)).has(`gmail:${target.id}`)) throw notFound()
+  if ((await selectedPrivateSources(context)).has(`gmail:${target.id}`)
+    || (await inheritedMicrosoftAccounts(context, target.id)).length > 0) return
+  throw notFound()
 }
 
 const mailboxConnectionId = z.string().uuid()
@@ -143,7 +162,7 @@ export const clientsMailAccountTools = (): McpToolDefinition[] => [
   },
   {
     name: 'nessie_clients_mailbox_get', title: 'Read an email account’s settings', effect: 'read',
-    description: 'Read the name, username, mail servers and status of an IMAP/SMTP email account you may edit: your own once selected for this program, a shared one you administer, or one whose Clients channel you manage. canChangeServers and canChangeUsername say whether its servers and username may be changed by you at all. The password is never returned.',
+    description: 'Read the name, username, mail servers and status of an IMAP/SMTP email account you may edit: your own when this program can access it, a shared one you administer, or one whose Clients channel you manage. canChangeServers and canChangeUsername say whether its servers and username may be changed by you at all. The password is never returned.',
     inputSchema: { mailboxConnectionId },
     run: (context, input) => withAccounts(context, 'clients_read', async (_runtime, actor) => {
       const edit = target(actor, input.mailboxConnectionId)
@@ -168,7 +187,7 @@ export const clientsMailAccountTools = (): McpToolDefinition[] => [
   },
   {
     name: 'nessie_clients_mailbox_test', title: 'Test an email account', effect: 'write', openWorld: true,
-    description: 'Sign in to an IMAP/SMTP email account with its stored password and check both receiving and sending, as Test on its page does: your own account once selected for this program, or a shared one you administer as an owner or admin. An address connected for Clients only is checked from its channel, with nessie_clients_channel_sync. A rejected password marks the account as needing its password again; the person types it in Edit.',
+    description: 'Sign in to an IMAP/SMTP email account with its stored password and check both receiving and sending, as Test on its page does: your own account when this program can access it, or a shared one you administer as an owner or admin. An address connected for Clients only is checked from its channel, with nessie_clients_channel_sync. A rejected password marks the account as needing its password again; the person types it in Edit.',
     inputSchema: { mailboxConnectionId },
     run: (context, input) => withAccounts(context, 'clients_write', async ({ deps }, actor) => {
       const test = target(actor, input.mailboxConnectionId)
@@ -179,14 +198,14 @@ export const clientsMailAccountTools = (): McpToolDefinition[] => [
     }),
   },
   {
-    name: 'nessie_clients_mail_account_resync', title: 'Sync a Google account again', effect: 'write',
-    description: 'Queue a fresh sync of a Google account you own and selected for this program, as Sync again on its page does. Pass comms:<id> from nessie_clients_mailbox_connect_result_get. It reads nothing back and changes no permission; an account that needs signing in again is repaired by the person with nessie_clients_mailbox_connect_start. A Microsoft account is synced again by the person on its page.',
+    name: 'nessie_clients_mail_account_resync', title: 'Sync a provider mail account again', effect: 'write',
+    description: 'Queue Sync again for a Google or Microsoft mail account available to this program. Pass comms:<id> from nessie_clients_mailbox_connect_result_get. If the account needs reauthorization, the owner uses Sign in again on the account page.',
     inputSchema: { accountId },
     run: (context, input) => withAccounts(context, 'clients_write', async (_runtime, actor) => {
       const selected = account(input.accountId)
       if (selected.kind !== 'comms') {
         throw new CommsChannelError(409, 'NOT_A_PROVIDER_ACCOUNT',
-          'Only a Google account is synced again. Check an IMAP/SMTP account with nessie_clients_mailbox_test.')
+          'Sync again is for Google or Microsoft accounts. Check an IMAP/SMTP account with nessie_clients_mailbox_test.')
       }
       await requireSelectedAccount(context, selected)
       try {

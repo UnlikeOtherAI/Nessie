@@ -149,12 +149,13 @@ databaseTest('paired programs manage email signatures through /mcp with the same
   assert.equal((await readRoute(accountPath)).source, 'company')
   assert.equal((await get(channelAddress)).html, initial.html)
   const google = { kind: 'comms', id: h.ids.comms }
-  const oauth = await member<{ address: string; html: string }>('address_get', google)
-  assert.equal(oauth.address, 'member@example.test')
-  assert.match(oauth.html, /Office B/)
-  await member('address_set', { ...google, enabled: false })
+  await member('address_get', google, 'ACCOUNT_NOT_FOUND')
+  await member('address_set', { ...google, enabled: false }, 'ACCOUNT_NOT_FOUND')
+  const privateMailbox = { kind: 'mailbox', id: h.ids.mailboxPersonal }
+  await member('address_get', privateMailbox, 'ACCOUNT_NOT_FOUND')
+  await member('address_set', { ...privateMailbox, enabled: false }, 'ACCOUNT_NOT_FOUND')
   h.as('member')
-  assert.equal((await readRoute('/api/accounts/comms:' + h.ids.comms + '/signature')).enabled, false)
+  assert.equal((await readRoute('/api/accounts/comms:' + h.ids.comms + '/signature')).enabled, true)
   h.as('admin')
 
   const address = 'scout-' + h.ids.agentShared + '@example.test'

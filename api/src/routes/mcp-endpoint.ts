@@ -176,18 +176,24 @@ export const registerMcpEndpointRoutes = (
       reply.raw.once('close', () => disconnected.abort())
       // One tool context per team a call runs in: the same predicates every
       // time, each closed over that team's actor rather than the approving one.
+      const inheritMailboxAccess = 'mcpAccessInheritanceEnabled' in request && request.mcpAccessInheritanceEnabled === true
+        && credential.scopes.includes('mail_read')
       const contextFor = (teamActor: AuthorizedActionContext): McpToolContext => ({
-        mail: mailFor(teamActor, async () => {
+        mail: mailFor(teamActor, inheritMailboxAccess, async () => {
           const token = request.headers.authorization?.slice('Bearer '.length).trim()
           if (!token) return null
           const current = await verifyAgentAccessCredential(prisma, token, deps.authorizeUoa, authority)
           if (!current.ok || current.credential.id !== credential.id || !current.scopes.includes('mail_read')) return null
+          const { resourceOrigin, resourceTeamId } = current.credential
+          if ((resourceOrigin && resourceOrigin !== resolveMcpResourceOrigin(request, deps.config))
+            || (resourceTeamId && resourceTeamId !== request.params.teamId)) return null
+          const inherit = 'inheritanceEnabled' in current && current.inheritanceEnabled === true
           if (current.credential.allTeams) {
             const id = teamActor.actionContext.uoaIdentity?.teamId ?? teamActor.tenant.teamId
             if (!id) return null
             for (const team of await standingPathTeam(prisma, current.credential, authority, id)) {
               const admitted = await admitStandingTeam(deps, authority, current.actorContext, team)
-              if (admitted) return admitted
+              if (admitted) return { actor: admitted, inheritMailboxAccess: inherit }
             }
             return null
           }
@@ -196,7 +202,7 @@ export const registerMcpEndpointRoutes = (
           if (!team) return null
           const admitted = await admitAgentTeam(prisma, { base: current.actorContext, team },
             deps.authorizeUoa, authority)
-          return admitted.ok ? admitted.actorContext : null
+          return admitted.ok ? { actor: admitted.actorContext, inheritMailboxAccess: inherit } : null
         }, disconnected.signal),
         adminOrigin: resolveAdminOrigin(deps.config),
         personDisplays: deps.personDisplays, humanAuthority: deps.humanAuthority,
