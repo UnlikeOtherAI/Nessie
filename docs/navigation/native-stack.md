@@ -182,6 +182,10 @@ What differs from an iPhone:
 - **A narrow window keeps both columns.** Below 700 points the list comes over
   the detail from the leading edge instead of standing beside it. The columns
   never fold into one stack.
+- **The divider between columns holds a resize pill.** Beside a wide detail column,
+  tapping or dragging the column seam reveals a centered capsule pill (identical to
+  the web sidebar handle) that auto-hides after 4 seconds on touch, adjusts the list
+  column width smoothly, and remembers each section's proportional width on device.
 
 Signed out, the page has the whole window, as on an iPhone.
 

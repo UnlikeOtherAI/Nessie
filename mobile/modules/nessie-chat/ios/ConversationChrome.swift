@@ -151,7 +151,7 @@ struct ConversationChrome<Content: View>: View {
       ConversationAutomationsPanel(
         api: api, channelID: context.channel.id, canPause: context.isOrganizationAdmin, navigate: navigate)
     case "agents":
-      ConversationAgentsPanel(context: context, navigate: navigate)
+      ConversationAgentsPanel(api: api, context: context, navigate: navigate)
     default:
       EmptyView()
     }

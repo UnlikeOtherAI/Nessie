@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Fylgstu með vinnunni",
-    "text": "Á meðan umboðsmaður vinnur birtist blaðra í lok samtalsins með nafni hans og nýjustu hugsun. Veldu hana til að opna hugsanaferlið: hvert skref, verkfæri og niðurstöðu hingað til. Síða umboðsmannsins sýnir það sama undir <strong>Virkni</strong> → <strong>Núna</strong>.",
+    "text": "Á meðan umboðsmaður vinnur birtist blaðra í lok samtalsins með nafni hans og nýjustu hugsun. Veldu hana til að opna hugsanaferlið: hvert skref, verkfæri og niðurstöðu hingað til. Síða umboðsmannsins sýnir það sama undir <strong>Virkni</strong> → <strong>Núna</strong>. Lokaðu hugsanaferlinu í símanum eða spjaldtölvunni til að fara aftur á sama stað í samtalinu.",
     "figureAlt": "Tveir umboðsmenn að störfum: hver blaðra sýnir nafn umboðsmannsins, nýjustu hugsun hans og hnappa til að gera hlé og stöðva",
     "figureCaption": "Blaðra vinnandi umboðsmanns, með hléhnappi og stöðvunarhnappi."
   },

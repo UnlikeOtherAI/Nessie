@@ -115,6 +115,9 @@ struct ChatConversation: View {
   @State private var editError: String?
   @State private var markingUnread: Set<String> = []
   @State private var sections = false
+  private var isPresentingSheet: Bool {
+    author != nil || emoji != nil || thought != nil || edit != nil || deleting != nil || sections
+  }
   @MainActor private func openMention(_ user: String) {
     guard !openingMention else { return }
     openingMention = true
@@ -129,7 +132,8 @@ struct ChatConversation: View {
   }
   @MainActor private func openAgentMention(_ agentID: String) {
     let record = agents.first { $0.id == agentID } ?? mentions.identities[agentID] ?? .null
-    author = ChatIdentity.agent(record, name: record.label.isEmpty ? L("Assistant") : record.label)
+    author = ChatIdentity.agent(
+      record, name: record.label.isEmpty ? L("Assistant") : record.label, viewerID: api.userID)
   }
   @MainActor private func openAgentConversation(_ agentID: String) {
     guard !openingMention else { return }
@@ -343,7 +347,7 @@ struct ChatConversation: View {
       // Another person's personal assistant keeps its portrait to that person.
       let behalf = m["onBehalfOfUserId"].text
       return ChatIdentity.agent(
-        record, name: name(m), withoutPortrait: !behalf.isEmpty && behalf != api.userID)
+        record, name: name(m), viewerID: api.userID, withoutPortrait: !behalf.isEmpty && behalf != api.userID)
     case "system":
       return ChatIdentity(name: name(m))
     default:
@@ -358,7 +362,8 @@ struct ChatConversation: View {
   }
   private func runIdentity(_ run: ChatLiveRun) -> ChatIdentity {
     let record = agents.first { $0.id == run.agent } ?? mentions.identities[run.agent] ?? .null
-    return ChatIdentity.agent(record, name: record.label.isEmpty ? L("Assistant") : record.label)
+    return ChatIdentity.agent(
+      record, name: record.label.isEmpty ? L("Assistant") : record.label, viewerID: api.userID)
   }
   private func participants(_ m: ChatValue) -> [ChatIdentity] {
     var seen = Set<String>()
@@ -366,7 +371,7 @@ struct ChatConversation: View {
       .filter { !$0.isEmpty && seen.insert($0).inserted }.prefix(5)
       .map { id -> ChatIdentity in
         if let agent = agents.first(where: { $0.id == id }) {
-          return ChatIdentity.agent(agent, name: agent.label)
+          return ChatIdentity.agent(agent, name: agent.label, viewerID: api.userID)
         }
         if let entry = mentions.identities[id] { return ChatIdentity.person(entry) }
         return ChatIdentity(name: "?", userID: id)
@@ -577,7 +582,11 @@ struct ChatConversation: View {
           if channel["viewerIsMember"] != .flag(false) {
             Button(L("Mark as unread")) { markUnread(m) }.disabled(markingUnread.contains(m.id))
           }
-          if !thoughtID.isEmpty { Button(L("Thought process")) { thought = .init(id: thoughtID) } }
+          if !thoughtID.isEmpty {
+            Button(L("Thought process")) {
+              thought = NamedSheet(id: thoughtID)
+            }
+          }
           if user && !readOnly && m["role"].text == "user" {
             if !requiresConfirmation {
               Button(L("Edit message")) {
@@ -665,20 +674,29 @@ struct ChatConversation: View {
           ChatStreamingRow(api: api, run: run, identity: runIdentity(run), mentions: scopedMentions)
         }
         ChatThinkingBubble(
-          api: api, run: run, identity: runIdentity(run), open: { thought = .init(id: run.id) },
+          api: api, run: run, identity: runIdentity(run), open: {
+            thought = NamedSheet(id: run.id)
+          },
           pause: { pause(run) }, stop: { stop(run) })
       }
       if showsLiveness { ChatLivenessRow() }
       ForEach(live.documents) { ChatDocumentRow(title: $0.title) }
       Color.clear.frame(height: 1).id("end")
         .onAppear { atEnd = true }
-        .onDisappear { atEnd = false }
+        .onDisappear { if !isPresentingSheet { atEnd = false } }
     }
   }
   private var transcriptScroller: some View {
     ScrollViewReader { scroll in
       ScrollView {
         transcript
+          .background(
+            ChatTranscriptScrollStabilizer(
+              isSheetPresented: isPresentingSheet,
+              atEnd: atEnd,
+              itemCount: rows.count + live.runs.count
+            )
+          )
       }
       .defaultScrollAnchor(targetMessage == nil ? .bottom : .top)
       .task(id: [store.fresh, unreadResolved]) {
@@ -739,7 +757,7 @@ struct ChatConversation: View {
     .task(id: [api.owner, thread, root ?? ""]) {
       if !store.fresh { store.requestRefresh() }
     }
-    .task(id: [api.owner, thread, root ?? "", scenePhase == .active ? "active" : "inactive"]) {
+    .task(id: [api.owner, thread, root ?? "", String(api.credentialRevision), scenePhase == .active ? "active" : "inactive"]) {
       guard scenePhase == .active else { return }
       if inline {
         do { try await refresh() } catch  where !Task.isCancelled {
@@ -749,7 +767,7 @@ struct ChatConversation: View {
         await observe()
       }
     }
-    .task(id: [api.owner, thread, root ?? "", scenePhase == .active ? "active" : "inactive"]) {
+    .task(id: [api.owner, thread, root ?? "", String(api.credentialRevision), scenePhase == .active ? "active" : "inactive"]) {
       guard !inline, scenePhase == .active else { return }
       await observeChannelEvents()
     }
@@ -787,8 +805,8 @@ struct ChatConversation: View {
       }.presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
         .environment(\.colorScheme, palette.contentScheme)
     }
-    .sheet(item: $thought) { run in
-      ThoughtLog(api: api, thread: thread, run: run.id)
+    .sheet(item: $thought) { target in
+      ThoughtLog(api: api, live: live, thread: thread, run: target.id)
         .environment(\.colorScheme, palette.contentScheme)
         .presentationBackground(palette.surface)
     }
@@ -850,33 +868,83 @@ func chatDate(_ text: String) -> Date? {
 }
 struct ThoughtLog: View {
   @EnvironmentObject private var palette: ChatPalette
-  let api: ChatAPI
+  @ObservedObject var api: ChatAPI
+  @ObservedObject var live: ChatLiveState
   let thread: String
   let run: String
   @State private var record: ChatValue = .null
+  @State private var loading = true
+  @State private var withheld = false
   @State private var error: String?
+  @State private var retrySerial = 0
   @State private var steer = ""
   @State private var sending = false
   @Environment(\.dismiss) private var dismiss
+
+  private var mergedBlocks: [ChatThoughtBlock] {
+    guard record["run"] != .null else { return [] }
+    let liveEntries = live.run(run)?.thoughts.map {
+      ChatThoughtLogEntry(id: $0.id, kind: $0.kind, text: $0.text)
+    } ?? []
+    let server = record["entries"].items.map { item in
+      let rawKind = item["kind"].text
+      return ChatThoughtLogEntry(
+        id: item["id"].text, kind: rawKind.isEmpty ? "reasoning" : rawKind, text: item["content"].text)
+    }
+    return ChatThoughtLogMerger.blocks(from: ChatThoughtLogMerger.merge(base: liveEntries, incoming: server))
+  }
+
   var body: some View {
+    let blocks = mergedBlocks
+    let runStatus = record["run"]["status"].text
+    let requester = record["steeringRequesterUserId"].text
+    let isRunning = runStatus == "running"
     NavigationStack {
       List {
-        if let error { Text(error).foregroundStyle(palette.danger).listRowBackground(palette.surface) }
-        ForEach(record["entries"].items, id: \.id) { item in
-          Text(item["content"].text).foregroundStyle(palette.text).listRowBackground(palette.surface)
+        if let error {
+          VStack(alignment: .leading, spacing: 8) {
+            Text(error).foregroundStyle(palette.danger)
+            Button(L("Try again")) {
+              retrySerial += 1
+            }.tint(palette.link)
+          }.listRowBackground(palette.surface)
+        } else if withheld && blocks.isEmpty {
+          VStack(alignment: .leading, spacing: 8) {
+            Text(L("This thought process isn’t available to you.")).foregroundStyle(palette.textMuted)
+            Button(L("Try again")) {
+              retrySerial += 1
+            }.tint(palette.link)
+          }.listRowBackground(palette.surface)
         }
-        if record["steeringRequesterUserId"].text == api.userID
-          && record["run"]["status"].text == "running"
-        {
+        ForEach(blocks) { block in
+          Text(block.kind == "message" && block.text.isEmpty ? L("Reading new messages…") : block.text)
+            .foregroundStyle(palette.text).listRowBackground(palette.surface)
+        }
+        if blocks.isEmpty && !withheld && error == nil {
+          if loading {
+            HStack {
+              Spacer()
+              ProgressView().tint(palette.link)
+              Spacer()
+            }.listRowBackground(palette.surface)
+          } else {
+            Text(L(["running", "queued"].contains(runStatus)
+              ? "No thought process recorded yet."
+              : "No thought process was recorded."))
+              .foregroundStyle(palette.textMuted).listRowBackground(palette.surface)
+          }
+        }
+        if requester == api.userID && isRunning {
           TextField(L("Add a thought"), text: $steer, prompt: Text(L("Add a thought")).foregroundColor(palette.textMuted))
             .foregroundStyle(palette.text).listRowBackground(palette.controlSurface)
           Button(L("Send")) {
             Task {
               sending = true
               defer { sending = false }
+              let encodedRun = run.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? run
               do {
                 try await api.get(
-                  "/api/runs/" + run + "/steer", "POST",
+                  "/api/runs/" + encodedRun + "/steer", "POST",
                   ["content": steer, "id": UUID().uuidString])
                 steer = ""
               } catch { self.error = error.localizedDescription }
@@ -886,14 +954,44 @@ struct ThoughtLog: View {
       }
       .scrollContentBackground(.hidden).background(palette.surface).tint(palette.link)
       .navigationTitle(L("Thought process")).toolbar { Button(L("Done")) { dismiss() } }
-    }.task {
+    }.task(id: [run, String(api.credentialRevision), String(retrySerial)]) {
+      error = nil
+      withheld = false
+      record = .null
+      loading = true
+      var transientFailures = 0
       while !Task.isCancelled {
+        let encodedThread = thread.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? thread
+        let encodedRun = run.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? run
         do {
-          record = try await api.get("/api/threads/" + thread + "/runs/" + run + "/thinking")
-          if !["running", "queued"].contains(record["run"]["status"].text) { return }
+          let next = try await api.get("/api/threads/" + encodedThread + "/runs/" + encodedRun + "/thinking")
+          guard !Task.isCancelled else { return }
+          record = next
+          error = nil
+          withheld = false
+          loading = false
+          transientFailures = 0
+          if !["running", "queued"].contains(next["run"]["status"].text) { return }
           try await Task.sleep(nanoseconds: 1_500_000_000)
+        } catch where Task.isCancelled {
+          return
         } catch {
-          if !Task.isCancelled { self.error = error.localizedDescription }
+          let status = (error as? ChatFailure)?.status
+          if status == 404 || status == 403 || status == 401 {
+            record = .null
+            if status != 404 || transientFailures >= 2 {
+              loading = false
+              withheld = true
+              return
+            }
+          }
+          transientFailures += 1
+          if transientFailures < 3 {
+            do { try await Task.sleep(nanoseconds: 1_500_000_000) } catch { return }
+            continue
+          }
+          loading = false
+          self.error = L("Could not load the thought process.")
           return
         }
       }

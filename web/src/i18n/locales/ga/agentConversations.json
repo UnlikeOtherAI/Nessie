@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Féach air ag obair",
-    "text": "Agus gníomhaire ag obair, taispeánann burbhoilg ag deireadh na comhrá a ainm agus a smaoineamh is deireanaí. Roghnaigh é chun an próiseas smaoinimh a oscailt: gach céim, uirlis agus toradh go dtí seo. Taispeánann leathanach an ghníomhaire an rud céanna faoi <strong>Gníomhaíocht</strong> → <strong>Díreach anois</strong>.",
+    "text": "Agus gníomhaire ag obair, taispeánann burbhoilg ag deireadh na comhrá a ainm agus a smaoineamh is deireanaí. Roghnaigh é chun an próiseas smaoinimh a oscailt: gach céim, uirlis agus toradh go dtí seo. Taispeánann leathanach an ghníomhaire an rud céanna faoi <strong>Gníomhaíocht</strong> → <strong>Díreach anois</strong>. Ar fhón nó ar tháibléad, dún an próiseas smaointeoireachta chun filleadh ar an áit chéanna sa chomhrá.",
     "figureAlt": "Dhá ghníomhaire ag obair: taispeánann gach burbhoilg ainm an ghníomhaire, a smaoineamh is deireanaí, agus cnaipí sosa agus stadaimh",
     "figureCaption": "Burbhoilg gníomhaire atá ag obair, le sos agus stad."
   },

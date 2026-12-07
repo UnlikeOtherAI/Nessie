@@ -134,4 +134,32 @@ if case .open(.path(let homePath))? = menu.actions["starred:agent:" + homeAgent 
   precondition(homePath == "/channels/" + homeRoom)
 } else { preconditionFailure("homeChannelId should resolve agent DM room") }
 
+if let personEncoded = ChatAvatarSpec.person(
+  id: "user-1", uoaSub: "sub-1", attachment: "att-1", remote: "https://cdn.example.com/u.png"
+), let decoded = ChatAvatarSpec(decoding: personEncoded) {
+  precondition(decoded.paths == ["/api/users/user-1/avatar", "/api/attachments/att-1"])
+  precondition(decoded.remote == "https://cdn.example.com/u.png")
+} else { preconditionFailure("person avatar spec should encode and decode") }
+
+if let subEncoded = ChatAvatarSpec.person(id: "", uoaSub: "sub-2"),
+   let decoded = ChatAvatarSpec(decoding: subEncoded) {
+  precondition(decoded.paths == ["/api/team/members/sub-2/avatar"])
+} else { preconditionFailure("uoaSub member avatar spec should relay through team members route") }
+
+let foreignPA = json(#"{"id":"pa-1","role":"researcher","avatarAttachmentId":"att-pa","avatarUrl":"https://cdn.example.com/pa.png","personalAssistantPrincipalId":"owner-1"}"#)
+if let paEncoded = ChatAvatarSpec.agent(foreignPA, viewerID: "other-viewer"),
+   let decoded = ChatAvatarSpec(decoding: paEncoded) {
+  precondition(decoded.paths.isEmpty && decoded.remote.isEmpty)
+  precondition(decoded.background == ChatIdentityArt.fallbackAgentBackground("pa-1"))
+  precondition(ChatIdentityArt.agentGlyph(role: "researcher") == "🔍")
+} else { preconditionFailure("foreign PA agent spec must omit portrait and retain pastel background") }
+
+if let projEncoded = ChatAvatarSpec.attachment("proj-att"),
+   let decoded = ChatAvatarSpec(decoding: projEncoded) {
+  precondition(decoded.paths == ["/api/attachments/proj-att"])
+} else { preconditionFailure("project attachment avatar spec should encode") }
+
 print("channels home checks passed")
+
+precondition(ChatAvatarSpec(decoding: "/api/auth/me") == nil)
+precondition(ChatAvatarSpec(decoding: "/api/attachments/%2E%2E") == nil)

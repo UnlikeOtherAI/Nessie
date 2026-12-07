@@ -1,0 +1,77 @@
+import CoreGraphics
+import Foundation
+
+enum ChatConversationLogicTests {
+  static func run() {
+    testChunkIDComparison()
+    testThoughtMergingAndBlocks()
+    testScrollMath()
+    print("ChatConversationLogic tests passed")
+  }
+
+  private static func testChunkIDComparison() {
+    precondition(
+      ChatThoughtLogMerger.compareChunkIDs("9", "10") == .orderedAscending,
+      "numeric chunk IDs must sort numerically")
+    precondition(
+      ChatThoughtLogMerger.compareChunkIDs("9007199254740993001", "9007199254740993002") == .orderedAscending,
+      "64-bit+ BigInt chunk IDs must compare numerically")
+    precondition(
+      ChatThoughtLogMerger.compareChunkIDs("0042", "42") == .orderedSame,
+      "leading zeroes normalize before comparison")
+  }
+
+  private static func testThoughtMergingAndBlocks() {
+    let seeded = [
+      ChatThoughtLogEntry(id: "2", kind: "reasoning", text: "Second "),
+      ChatThoughtLogEntry(id: "1", kind: "reasoning", text: "First "),
+      ChatThoughtLogEntry(id: "3", kind: "tool", text: "Searching catalog…"),
+    ]
+    let server = [
+      ChatThoughtLogEntry(id: "3", kind: "tool", text: "Searching catalog (done)"),
+      ChatThoughtLogEntry(id: "4", kind: "message", text: ""),
+      ChatThoughtLogEntry(id: "5", kind: "status", text: "Drafting reply"),
+      ChatThoughtLogEntry(id: "6", kind: "reasoning", text: "Checking tone"),
+    ]
+    let merged = ChatThoughtLogMerger.merge(base: seeded, incoming: server)
+    precondition(merged.map(\.id) == ["1", "2", "3", "4", "5", "6"], "merged entries sort by numeric ID")
+    precondition(merged[2].text == "Searching catalog (done)", "tool entry updates in place with server text")
+
+    let blocks = ChatThoughtLogMerger.blocks(from: merged)
+    precondition(blocks.count == 5, "expected 5 blocks, got \(blocks.count)")
+    precondition(blocks[0] == ChatThoughtBlock(id: "reasoning-1", kind: "reasoning", text: "First Second"))
+    precondition(blocks[1] == ChatThoughtBlock(id: "tool-3", kind: "tool", text: "Searching catalog (done)"))
+    precondition(blocks[2] == ChatThoughtBlock(id: "message-4", kind: "message", text: ""))
+    precondition(blocks[3] == ChatThoughtBlock(id: "status-5", kind: "status", text: "Drafting reply"))
+    precondition(blocks[4] == ChatThoughtBlock(id: "reasoning-6", kind: "reasoning", text: "Checking tone"))
+  }
+
+  private static func testScrollMath() {
+    let clampedLow = ChatTranscriptScrollMath.clampedOffsetY(
+      offsetY: -120, contentHeight: 900, viewportHeight: 500, topInset: 44, bottomInset: 20)
+    precondition(clampedLow == -44, "should clamp above top inset")
+
+    let clampedHigh = ChatTranscriptScrollMath.clampedOffsetY(
+      offsetY: 800, contentHeight: 900, viewportHeight: 500, topInset: 44, bottomInset: 20)
+    precondition(clampedHigh == 420, "should clamp at contentHeight - viewportHeight + bottomInset")
+
+    precondition(
+      ChatTranscriptScrollMath.isNearBottom(
+        offsetY: 360, contentHeight: 900, viewportHeight: 500, topInset: 0, bottomInset: 20) == true)
+    precondition(
+      ChatTranscriptScrollMath.isNearBottom(
+        offsetY: 200, contentHeight: 900, viewportHeight: 500, topInset: 0, bottomInset: 20) == false)
+
+    let pinnedAfterDismiss = ChatTranscriptScrollMath.restoredOffsetY(
+      wasPinnedToBottom: true, savedOffsetY: 380, contentHeight: 1000, viewportHeight: 600,
+      topInset: 0, bottomInset: 16)
+    precondition(pinnedAfterDismiss == 416, "pinned transcript follows new bottom after sheet dismissal")
+
+    let midScrollAfterKeyboard = ChatTranscriptScrollMath.restoredOffsetY(
+      wasPinnedToBottom: false, savedOffsetY: 240, contentHeight: 1000, viewportHeight: 700,
+      topInset: 0, bottomInset: 0)
+    precondition(midScrollAfterKeyboard == 240, "mid-transcript offset stays preserved when clamped within bounds")
+  }
+}
+
+ChatConversationLogicTests.run()

@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Pratite ga dok radi",
-    "text": "Dok agent radi, oblačić na kraju razgovora prikazuje njegovo ime i njegovu najnoviju misao. Izaberite ga da otvorite tok razmišljanja: svaki korak, alat i rezultat do sada. Stranica agenta prikazuje isto pod <strong>Aktivnost</strong> → <strong>Upravo sada</strong>.",
+    "text": "Dok agent radi, oblačić na kraju razgovora prikazuje njegovo ime i njegovu najnoviju misao. Izaberite ga da otvorite tok razmišljanja: svaki korak, alat i rezultat do sada. Stranica agenta prikazuje isto pod <strong>Aktivnost</strong> → <strong>Upravo sada</strong>. На телефону или таблету затворите приказ размишљања да бисте се вратили на исто место у разговору.",
     "figureAlt": "Dva agenta na poslu: svaki oblačić prikazuje ime agenta, njegovu najnoviju misao i dugmad za pauzu i zaustavljanje",
     "figureCaption": "Oblačić agenta koji radi, sa pauzom i zaustavljanjem."
   },

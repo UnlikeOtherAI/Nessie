@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Jälgi, kuidas ta töötab",
-    "text": "Kui agent töötab, näitab vestluse lõpus mull tema nime ja viimast mõtet. Vali see, et avada mõtteprotsess: kõik sammud, tööriistad ja tulemused seni. Agendi leht näitab sama jaotises <strong>Tegevus</strong> → <strong>Praegu</strong>.",
+    "text": "Kui agent töötab, näitab vestluse lõpus mull tema nime ja viimast mõtet. Vali see, et avada mõtteprotsess: kõik sammud, tööriistad ja tulemused seni. Agendi leht näitab sama jaotises <strong>Tegevus</strong> → <strong>Praegu</strong>. Telefonis või tahvelarvutis sulge mõttekäigu vaade, et naasta vestluses samasse kohta.",
     "figureAlt": "Kaks agenti töötavad: iga mull näitab agendi nime, tema viimast mõtet ning peatamis- ja seiskamisnuppe",
     "figureCaption": "Töötava agendi mull koos peatamis- ja seiskamisnupuga."
   },

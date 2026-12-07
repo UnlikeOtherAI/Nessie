@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Följ arbetet",
-    "text": "Medan en agent arbetar visar en bubbla i slutet av konversationen dess namn och dess senaste tanke. Välj den för att öppna tankeprocessen: varje steg, verktyg och resultat hittills. Agentens sida visar samma sak under <strong>Aktivitet</strong> → <strong>Just nu</strong>.",
+    "text": "Medan en agent arbetar visar en bubbla i slutet av konversationen dess namn och dess senaste tanke. Välj den för att öppna tankeprocessen: varje steg, verktyg och resultat hittills. Agentens sida visar samma sak under <strong>Aktivitet</strong> → <strong>Just nu</strong>. Stäng vyn för tankegången på telefonen eller surfplattan för att komma tillbaka till samma ställe i samtalet.",
     "figureAlt": "Två agenter i arbete: varje bubbla visar agentens namn, dess senaste tanke samt knappar för paus och stopp",
     "figureCaption": "Bubblan för en agent i arbete, med paus och stopp."
   },

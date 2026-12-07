@@ -110,7 +110,12 @@ class NessieChatModule : Module() {
                                 && url.username.isEmpty() && url.password.isEmpty())
                             val request = if (sameOrigin(url, previous.request.url)) previous.request.newBuilder().url(url)
                                 else {
-                                    require(kind == "download" && path.startsWith("/api/attachments/") && url.isHttps)
+                                    val cleanPath = path.substringBefore('?')
+                                    val allowCrossOrigin = (kind == "download" && cleanPath.startsWith("/api/attachments/")) ||
+                                        (kind == "avatar" && (cleanPath.startsWith("/api/attachments/") ||
+                                            (cleanPath.startsWith("/api/users/") && cleanPath.endsWith("/avatar")) ||
+                                            (cleanPath.startsWith("/api/team/members/") && cleanPath.endsWith("/avatar"))))
+                                    require(allowCrossOrigin && url.isHttps)
                                     Request.Builder().url(url)
                                 }
                             client.newCall(request.build())
@@ -151,6 +156,30 @@ class NessieChatModule : Module() {
                                     }
                                 }
                                 ""
+                            }
+                            "avatar" -> {
+                                val limit = 5 * 1024 * 1024
+                                val stream = body.byteStream()
+                                val buffer = ByteArray(16_384)
+                                val output = java.io.ByteArrayOutputStream()
+                                while (true) {
+                                    val read = stream.read(buffer)
+                                    if (read < 0) break
+                                    check(output.size() + read <= limit) { "Avatar too large" }
+                                    output.write(buffer, 0, read)
+                                }
+                                val bytes = output.toByteArray()
+                                val contentType = body.contentType()?.let { "${it.type}/${it.subtype}" }?.lowercase() ?: ""
+                                val prefix = bytes.take(2048).toByteArray().toString(Charsets.UTF_8).trimStart()
+                                val sniffSvg = prefix.startsWith("<svg", ignoreCase = true) ||
+                                    (prefix.startsWith("<?xml") && prefix.contains("<svg", ignoreCase = true))
+                                val mime = when {
+                                    contentType == "image/svg+xml" || sniffSvg -> "image/svg+xml"
+                                    contentType in setOf("image/png", "image/jpeg", "image/jpg", "image/webp", "image/gif") ->
+                                        if (contentType == "image/jpg") "image/jpeg" else contentType
+                                    else -> "image/png"
+                                }
+                                "data:$mime;base64," + android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
                             }
                             "download" -> {
                                 val suffix = options["name"]?.substringAfterLast('.', "")?.takeIf { it.matches(Regex("[A-Za-z0-9]{1,12}")) }

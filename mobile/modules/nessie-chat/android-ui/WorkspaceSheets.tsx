@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
-import { Alert, Image, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native'
 
 import { ActionMenu } from '../catalogue.generated'
+import { ChatIdentityTile } from './ChatAvatar'
 import { chatText } from './strings'
 import { byId, label, record, records, text, urlId, type ChatRecord, type WorkspaceProps } from './workspace-data'
 import {
@@ -29,17 +30,6 @@ function languageName(language = 'en'): string {
   }
 }
 
-function avatarUri(photo?: string): string | undefined {
-  if (!photo || photo.length > 1_500_000) return
-  if (/^data:image\/(png|jpeg|webp|gif);base64,/.test(photo)) return photo
-  try {
-    const url = new URL(photo)
-    if (url.protocol === 'https:' && !url.username && !url.password) return url.href
-  } catch {
-    return
-  }
-}
-
 type AccountProfile = {
   user: ChatRecord; statuses: ChatRecord[]; availability: Availability; presence: string
 }
@@ -53,7 +43,6 @@ export function AndroidAccountSheet({ api, palette, action }: WorkspaceProps) {
   const [saving, setSaving] = useState(false)
   const request = useRef<symbol | null>(null)
   const busy = useRef(false)
-  const uri = avatarUri(palette.userPhoto)
   const teamChanged = t('Your team changed. Reopen Channels.')
 
   const load = useCallback(async () => {
@@ -110,17 +99,15 @@ export function AndroidAccountSheet({ api, palette, action }: WorkspaceProps) {
     ? profile.presence[0]!.toUpperCase() + profile.presence.slice(1) : ''
   const presenceColor = profile?.presence === 'online' ? theme.online
     : profile?.presence === 'away' ? theme.warning : theme.muted
-  const initials = name.trim().split(/\s+/).slice(0, 2).map(part => [...part][0] ?? '').join('').toUpperCase()
   const rule = workspaceDivider(palette)
 
   return <WorkspaceSheet palette={palette} title={t('Account')} onClose={() => action('close')}>
     <WorkspaceGroup palette={palette}>
       <View style={[workspaceStyles.pad, styles.profile, rule]}>
         <View importantForAccessibility="no-hide-descendants" style={styles.avatar}>
-          {uri ? <Image accessible={false} source={{ uri }} style={styles.avatar} />
-            : <View style={[styles.avatar, styles.initials, { backgroundColor: theme.controlSurface }]}>
-              <Text style={{ color: theme.ink, fontSize: 18, fontWeight: '700' }}>{initials}</Text>
-            </View>}
+          <ChatIdentityTile api={api} palette={palette} kind="person"
+            person={profile?.user ?? { id: api.userId, displayName: name }} idOverride={api.userId}
+            directUri={palette.userPhoto} label={name} size={46} shape="circle" />
           {profile?.presence ? <View importantForAccessibility="no"
             style={[styles.avatarPresence, { backgroundColor: presenceColor, borderColor: theme.surface }]} /> : null}
         </View>
@@ -135,6 +122,8 @@ export function AndroidAccountSheet({ api, palette, action }: WorkspaceProps) {
         const user = record(account.user)
         const id = byId(user)
         return id ? [<WorkspaceRow key={id} palette={palette} title={label(user)}
+          leading={<ChatIdentityTile api={api} palette={palette} kind="person" person={user}
+            idOverride={id} label={label(user)} size={32} shape="circle" />}
           onPress={() => action('switch-account', id)} />] : []
       })}
     </WorkspaceGroup>
@@ -280,10 +269,16 @@ export function AndroidCreationSheet({ api, palette, action, form }: WorkspacePr
   }
 
   const filter = query.trim().toLocaleLowerCase()
-  const choices = (items: ChatRecord[], selected: ReadonlySet<string>, choose: (next: Set<string>) => void) =>
+  const choices = (
+    items: ChatRecord[], kind: 'person' | 'agent', selected: ReadonlySet<string>, choose: (next: Set<string>) => void,
+  ) =>
     items.filter(item => byId(item) && label(item).toLocaleLowerCase().includes(filter)).map(item => {
       const id = byId(item)
       return <WorkspaceRow key={id} palette={palette} title={label(item)} selected={selected.has(id)}
+        leading={<ChatIdentityTile api={api} palette={palette} kind={kind}
+          person={kind === 'person' ? item : undefined}
+          agent={kind === 'agent' ? item : undefined}
+          viewerId={api.userId} label={label(item)} size={32} shape={kind === 'person' ? 'circle' : 'tile'} />}
         onPress={() => {
           if (writing.current) return
           const next = new Set(selected)
@@ -302,11 +297,11 @@ export function AndroidCreationSheet({ api, palette, action, form }: WorkspacePr
         placeholder={t('Search people and agents')} accessibilityLabel={t('Search people and agents')} editable={!busy} />
       <View style={workspaceStyles.stack}>
         <WorkspaceText palette={palette} heading muted>{t('People')}</WorkspaceText>
-        <WorkspaceGroup palette={palette}>{choices(people, selectedPeople, setSelectedPeople)}</WorkspaceGroup>
+        <WorkspaceGroup palette={palette}>{choices(people, 'person', selectedPeople, setSelectedPeople)}</WorkspaceGroup>
       </View>
       <View style={workspaceStyles.stack}>
         <WorkspaceText palette={palette} heading muted>{t('Agents')}</WorkspaceText>
-        <WorkspaceGroup palette={palette}>{choices(agents, selectedAgents, setSelectedAgents)}</WorkspaceGroup>
+        <WorkspaceGroup palette={palette}>{choices(agents, 'agent', selectedAgents, setSelectedAgents)}</WorkspaceGroup>
       </View>
     </> : <>
       <WorkspaceInput palette={palette} value={name} onChangeText={setName} placeholder={t('Name')}
@@ -320,6 +315,8 @@ export function AndroidCreationSheet({ api, palette, action, form }: WorkspacePr
           onPress={() => setChoosingProject(value => !value)} />
         {choosingProject && [{ id: '', label: t('Shared Channels') }, ...projects].map(item =>
           <WorkspaceRow key={byId(item)} palette={palette} title={label(item)} selected={byId(item) === project}
+            leading={byId(item) ? <ChatIdentityTile api={api} palette={palette} kind="project"
+              project={item} label={label(item)} size={24} /> : undefined}
             onPress={() => { setProject(byId(item)); setChoosingProject(false) }} />)}
       </WorkspaceGroup>}
       <WorkspaceGroup palette={palette}>
@@ -338,8 +335,7 @@ export function AndroidCreationSheet({ api, palette, action, form }: WorkspacePr
 
 const styles = StyleSheet.create({
   profile: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  initials: { justifyContent: 'center', alignItems: 'center' },
-  avatar: { width: 46, height: 46, borderRadius: 12 },
+  avatar: { width: 46, height: 46, borderRadius: 23 },
   avatarPresence: { width: 14, height: 14, borderRadius: 7, borderWidth: 1.5,
     position: 'absolute', right: -1, bottom: -1 },
   caption: { fontSize: 13 },

@@ -158,11 +158,17 @@ struct ChannelsHomeData {
   var bar: Bar {
     let team = activeTeam
     let viewer = users.first { $0.id == viewerID }
+    let userPhoto = ChatAvatarSpec.person(
+      id: viewerID,
+      uoaSub: viewer?["uoaSub"].text.nilIfEmpty ?? me["user"]["uoaSub"].text,
+      attachment: viewer?["avatarAttachmentId"].text.nilIfEmpty ?? me["user"]["avatarAttachmentId"].text,
+      remote: viewer?["avatarUrl"].text.nilIfEmpty ?? me["user"]["avatarUrl"].text
+    ) ?? ""
     return Bar(
       teamName: team["label"].text.nilIfEmpty ?? team["name"].text.nilIfEmpty ?? team["teamName"].text,
       teamPhoto: team["avatarImageUrl"].text,
       userName: me["user"]["displayName"].text,
-      userPhoto: viewer?["avatarUrl"].text.nilIfEmpty ?? me["user"]["avatarUrl"].text,
+      userPhoto: userPhoto,
       presence: presenceState(of: viewerID))
   }
 
@@ -286,7 +292,8 @@ extension ChannelsHomeData {
       roomsByProject[project, default: []].append(room)
       if projectRecords[project] == nil {
         projectRecords[project] = .object(["id": .string(project), "name": room["projectName"],
-          "createdAt": room["createdAt"], "avatarEmoji": .null])
+          "createdAt": room["createdAt"], "avatarEmoji": room["projectAvatarEmoji"],
+          "avatarAttachmentId": room["projectAvatarAttachmentId"]])
       }
     }
     let byCreation: (ChatValue, ChatValue) -> Bool = { $0["createdAt"].text < $1["createdAt"].text }
@@ -422,9 +429,13 @@ extension ChannelsHomeData {
       // A starred project lists its rooms open; elsewhere a project opens and closes.
       let inStarred = !prefix.isEmpty
       let open = inStarred || !collapsed.contains(id)
+      let attachment = project["avatarAttachmentId"].text
       let emoji = project["avatarEmoji"].text
+      let avatar = ChatAvatarSpec.attachment(attachment)
+      let icon = (avatar == nil && emoji.isEmpty) ? "folder" : nil
+      let glyph = avatar != nil ? (emoji.nilIfEmpty ?? "") : emoji.nilIfEmpty
       let title = project["name"].text
-      var rows = [contextual(row(id, title: title, depth: 1, icon: emoji.isEmpty ? "folder" : nil, glyph: emoji.nilIfEmpty,
+      var rows = [contextual(row(id, title: title, depth: 1, icon: icon, avatar: avatar, glyph: glyph,
         unread: inStarred ? shown.map(unread).reduce(0, +) : open ? 0 : projectBadge(project, shown),
         emphasized: true, to: nil, disclosure: inStarred ? nil : open),
         read: .messages(channels: [], projects: [project.id]), star: ("project", project.id, nil), settings: project.id)]
@@ -440,8 +451,11 @@ extension ChannelsHomeData {
       let status = presence[person.id]
       let emoji = status?["statusEmoji"].text ?? ""
       let title = person["displayName"].text
+      let avatar = ChatAvatarSpec.person(
+        id: person.id, uoaSub: person["uoaSub"].text,
+        attachment: person["avatarAttachmentId"].text, remote: person["avatarUrl"].text)
       return contextual(row(prefix + "user:" + person.id, title: title, depth: 1,
-        avatar: person["avatarUrl"].text.nilIfEmpty, glyph: "", unread: unread(room),
+        avatar: avatar, glyph: "", unread: unread(room),
         hint: person.id == viewerID ? L("you") : nil,
         accessories: emoji.isEmpty ? nil : [MenuAccessory(label: status?["statusLabel"].text.nilIfEmpty ?? emoji,
           text: emoji, icon: nil, warning: nil, progress: nil)],
@@ -450,10 +464,15 @@ extension ChannelsHomeData {
         read: room.map { HomeReadScope.messages(channels: [$0.id], projects: []) }, star: ("user", person.id, room?.id))
     }
     func agentName(_ agent: ChatValue) -> String { agent["displayName"].text.nilIfEmpty ?? agent["name"].text }
-    /// An agent's picture when it has one, else the bolt the web draws.
+    /// An agent's picture and role glyph, matching `AgentAvatar`. Only an unbootstrapped
+    /// empty record falls back to `"bot"`.
     func agentPicture(_ agent: ChatValue) -> (icon: String?, avatar: String?, glyph: String?) {
-      let photo = agent["avatarUrl"].text
-      return photo.hasPrefix("https://") ? (nil, photo, "") : ("bot", nil, nil)
+      guard !agent.id.isEmpty || !agent["avatarAttachmentId"].text.isEmpty || !agent["role"].text.isEmpty else {
+        return ("bot", nil, nil)
+      }
+      let glyph = ChatIdentityArt.agentGlyph(role: agent["role"].text, emoji: agent["avatarEmoji"].text)
+      let avatar = ChatAvatarSpec.agent(agent, viewerID: viewerID)
+      return (nil, avatar, glyph)
     }
     /// The dot on an agent that runs on a computer: whether that computer answers now. Red when
     /// it does not, as on the web; an agent with a hosted model has none.
@@ -472,8 +491,9 @@ extension ChannelsHomeData {
           read: .messages(channels: [room.id], projects: []), star: ("agent", agent.id, room.id))
       }
       guard kind(room) == "external_agent" || kind(room) == "system_agent" else { return nil }
-      return contextual(row(prefix + "agent:" + room.id, title: room["label"].text, depth: 1, icon: "bot",
-        unread: unread(room), to: .path("/channels/" + room.id)),
+      let fallback = ChatAvatarSpec(background: ChatIdentityArt.fallbackAgentBackground(room.id)).encoded
+      return contextual(row(prefix + "agent:" + room.id, title: room["label"].text, depth: 1,
+        avatar: fallback, glyph: "⚡", unread: unread(room), to: .path("/channels/" + room.id)),
         read: .messages(channels: [room.id], projects: []), star: ("channel", room.id, nil))
     }
     /// A product's assistant keeps its glyph and no readiness dot, as on the web.

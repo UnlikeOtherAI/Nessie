@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Acompanhe o trabalho",
-    "text": "Enquanto um agente trabalha, uma bolha no fim da conversa mostra o seu nome e o seu último pensamento. Selecione-a para abrir o processo de pensamento: cada passo, ferramenta e resultado até ao momento. A página do agente mostra o mesmo em <strong>Atividade</strong> → <strong>Neste momento</strong>.",
+    "text": "Enquanto um agente trabalha, uma bolha no fim da conversa mostra o seu nome e o seu último pensamento. Selecione-a para abrir o processo de pensamento: cada passo, ferramenta e resultado até ao momento. A página do agente mostra o mesmo em <strong>Atividade</strong> → <strong>Neste momento</strong>. No telemóvel ou tablet, feche a vista do raciocínio para voltar ao mesmo ponto da conversa.",
     "figureAlt": "Dois agentes a trabalhar: cada bolha mostra o nome do agente, o seu último pensamento e os botões de pausa e de paragem",
     "figureCaption": "A bolha de um agente em trabalho, com pausa e paragem."
   },
