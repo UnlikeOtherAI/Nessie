@@ -6,7 +6,7 @@ import { conflict, invalid, missing, payrollAmounts } from './records.js'
 
 type Tx = Prisma.TransactionClient
 type EntryCommand = Extract<PayrollCommand, { action: 'entry' }>
-export async function entryTerm(tx: Tx, period: PayrollPeriod, employeeId: string, datedLines = false) {
+export async function entryTerm(tx: Tx, period: PayrollPeriod, employeeId: string, datedLines = false, allowStarter = false) {
   const { bookId } = period
   if (period.correctsPeriodId) {
     const original = await tx.payrollEntry.findUnique({ where: { bookId_periodId_employeeId: {
@@ -19,7 +19,12 @@ export async function entryTerm(tx: Tx, period: PayrollPeriod, employeeId: strin
   if (!employee) return missing()
   const term = await tx.payrollTerm.findFirst({ where: { bookId, employeeId, effectiveOn: { lte: period.endOn } },
     orderBy: { effectiveOn: 'desc' } })
-  if (!term || term.currency !== period.currency || (!datedLines && term.effectiveOn > period.startOn)) return invalid()
+  if (!term || term.currency !== period.currency) return invalid()
+  if (!datedLines && term.effectiveOn > period.startOn) {
+    // A provider can supply the agreed part-period pay for a starter. A mid-period contract change still needs dated lines.
+    if (!allowStarter || await tx.payrollTerm.findFirst({ where: { bookId, employeeId, effectiveOn: { lt: term.effectiveOn } },
+      select: { id: true } })) return invalid()
+  }
   return term.id
 }
 
@@ -28,7 +33,7 @@ export async function saveEntry(tx: Tx, period: PayrollPeriod, command: Omit<Ent
   if (period.status !== 'draft') return conflict()
   const { bookId } = period, { employeeId, sourceReference } = command
   const termId = await entryTerm(tx, period, employeeId,
-    command.lines.length > 0 && command.lines.every(line => !!line.time))
+    command.lines.length > 0 && command.lines.every(line => !!line.time), source.kind !== 'calculated')
   if (!period.correctsPeriodId) await requireIncluded(tx, period, employeeId, termId)
   if (!period.correctsPeriodId && await tx.payrollEntry.findFirst({ where: { bookId, employeeId,
     periodId: { not: period.id }, period: { employerId: period.employerId,

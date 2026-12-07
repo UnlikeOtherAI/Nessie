@@ -29,7 +29,8 @@ export async function deferredPayroll(tx: Tx, bookId: string, periodId?: string)
 
 export async function validateRunDates(tx: Tx, bookId: string, command: Extract<PayrollCommand, { action: 'period' }>) {
   const matching = await tx.payrollPeriod.findMany({ where: { bookId, employerId: command.employerId,
-    currency: command.currency, startOn: new Date(command.startOn), endOn: new Date(command.endOn), correctsPeriodId: null },
+    currency: command.currency, startOn: new Date(command.startOn), endOn: new Date(command.endOn),
+    correctsPeriodId: null },
     select: { id: true, status: true } })
   if (!command.deferredFrom) {
     if (matching.length) return conflict()
