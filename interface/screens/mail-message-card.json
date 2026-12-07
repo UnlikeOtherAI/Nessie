@@ -1,0 +1,16 @@
+{
+  "component": "MailMessageCardModel",
+  "fields": {
+    "id": "string",
+    "threadId": "string",
+    "fromLabel": "string",
+    "toLabels": "string[]",
+    "ccLabels": "string[]",
+    "subject": "string",
+    "receivedAt": "string?",
+    "body": "string",
+    "bodyFormat": "string",
+    "blockedRemoteContent": "boolean",
+    "attachments": "MailAttachmentPillModel[]"
+  }
+}

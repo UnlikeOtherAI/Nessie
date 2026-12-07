@@ -470,7 +470,7 @@ export const readMailboxSendAction = async (
   actor: Actor,
   connectionId: string,
   actionId: string,
-): Promise<{ id: string; state: 'ready' | 'dispatching' | 'sent' | 'delivery_unknown' }> => {
+): Promise<{ id: string; state: 'ready' | 'held' | 'dispatching' | 'sent' | 'delivery_unknown' | 'cancelled' }> => {
   await mailboxForActor(prisma, actor, connectionId)
   const action = await prisma.mailboxSendAction.findFirst({
     where: { connectionId, id: actionId, organizationId: actor.organizationId, ownerUserId: actor.userId },

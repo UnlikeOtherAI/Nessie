@@ -8,7 +8,7 @@ export const prepareMailPresentation = async (
     accountId?: string
     draftId?: string
     mode: 'account' | 'thread' | 'compose'
-    source: 'gmail' | 'mailbox'
+    source: 'gmail' | 'mailbox' | 'microsoft'
   },
 ) => resolveConnectedMailPresentationAccess(context.prisma, {
   accountId: input.accountId,

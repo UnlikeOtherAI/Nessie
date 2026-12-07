@@ -370,6 +370,14 @@
       "label": "Leer tu correo de Outlook",
       "description": "Importar el correo nuevo para que tu asistente lo revise al llegar. No se envía, mueve ni elimina nada."
     },
+    "mail.write": {
+      "label": "Organizar y redactar borradores en Outlook",
+      "description": "Marcar mensajes como leídos o destacados, mover o archivar conversaciones y guardar borradores en Outlook."
+    },
+    "mail.send": {
+      "label": "Enviar correo de Outlook en tu nombre",
+      "description": "Enviar nuevos correos y respuestas desde tu cuenta conectada de Microsoft 365."
+    },
     "calendar.read": {
       "label": "Leer tu calendario de Outlook",
       "description": "Ver tus calendarios y consultar los detalles de los eventos."

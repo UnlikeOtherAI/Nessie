@@ -14,9 +14,10 @@ import { mailboxDialOptions, mailboxEndpointsFor } from './mailbox-connection-en
 export const markConnectedMailConversationRead = async (
   prisma: PrismaClient,
   actor: Actor,
-  input: { source: 'gmail' | 'mailbox'; accountId: string; threadId: string; messageIds: string[]; folder?: string },
+  input: { source: 'gmail' | 'mailbox' | 'microsoft'; accountId: string; threadId: string; messageIds: string[]; folder?: string },
   deps: ConnectedMailDeps,
 ): Promise<void> => {
+  if (input.source === 'microsoft') throw new ConnectedMailError('NOT_FOUND')
   const conversation = await readConnectedMailConversation(prisma, actor, input, deps)
   const visible = new Set(conversation.messages.map((message) => message.id))
   if (input.messageIds.some((id) => !visible.has(id))) throw new ConnectedMailError('NOT_FOUND')

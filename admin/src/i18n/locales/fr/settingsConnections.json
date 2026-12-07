@@ -370,6 +370,14 @@
       "label": "Lire vos e-mails Outlook",
       "description": "Importer les nouveaux e-mails pour que votre assistant les examine à leur arrivée. Rien n’est envoyé, déplacé ni supprimé."
     },
+    "mail.write": {
+      "label": "Organiser et rédiger vos e-mails Outlook",
+      "description": "Marquer les messages comme lus ou suivis, déplacer ou archiver des conversations et enregistrer des brouillons."
+    },
+    "mail.send": {
+      "label": "Envoyer des e-mails Outlook en votre nom",
+      "description": "Envoyer de nouveaux e-mails et des réponses depuis votre compte Microsoft 365 connecté."
+    },
     "calendar.read": {
       "label": "Lire votre calendrier Outlook",
       "description": "Lister vos agendas et consulter les détails des événements."

@@ -5,7 +5,7 @@ import { OutboxError, type OutboxDb, type OutboxScope } from './errors.js'
 
 type Source = 'gmail' | 'mailbox'
 export type PrivateSenderAccess = { kind: 'owner' } | { kind: 'agent'; agentId: string }
-  | { kind: 'selected'; accounts: readonly { source: Source; accountId: string }[] }
+  | { kind: 'selected'; accounts: readonly { source: Source | 'microsoft'; accountId: string }[] }
 
 export const PRIVATE_OUTBOX_PREFIX = 'outbox-private:'
 const unavailable = () => new OutboxError('OUTBOX_SENDER_UNAVAILABLE', 'This private sender is unavailable')

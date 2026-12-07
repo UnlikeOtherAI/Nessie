@@ -370,6 +370,14 @@
       "label": "Číst poštu v Outlooku",
       "description": "Importovat novou poštu, aby ji asistent mohl projít, jakmile dorazí. Nic se neodesílá, nepřesouvá ani nemaže."
     },
+    "mail.write": {
+      "label": "Třídit a připravovat koncepty v Outlooku",
+      "description": "Označovat zprávy jako přečtené nebo s hvězdičkou, přesouvat či archivovat konverzace a ukládat koncepty."
+    },
+    "mail.send": {
+      "label": "Odesílat poštu z Outlooku vaším jménem",
+      "description": "Odesílat nové e-maily a odpovědi z vašeho připojeného účtu Microsoft 365."
+    },
     "calendar.read": {
       "label": "Číst kalendář Outlooku",
       "description": "Zobrazit kalendáře a podrobnosti událostí."

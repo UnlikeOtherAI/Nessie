@@ -166,6 +166,9 @@ export const resolveConnectedMailPresentationAccess = async (
       const mailbox = await resolvePresentationMailbox(db, { ...input, accountId, effectiveUserId: userId })
       return { accountId: mailbox.connection.id, basis: mailbox.basis, source: 'mailbox' }
     }
+    if (input.source === 'microsoft') {
+      throw new ConnectedMailPresentationError('That mail account is not available to you.')
+    }
     if (!accountId) throw new ConnectedMailPresentationError('Choose a Google mail account first.')
     return resolveGmailPresentationAccess(db, { ...input, accountId, effectiveUserId: userId })
   }
