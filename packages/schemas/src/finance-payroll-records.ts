@@ -39,7 +39,8 @@ export const PayrollCommandSchema = z.discriminatedUnion('action', [
 export type PayrollCommand = z.infer<typeof PayrollCommandSchema>
 export const PayrollRequestSchema = z.object({ key: id, command: PayrollCommandSchema }).strict()
 export const PayrollEmployeeSchema = z.object({ id, employerId: id.nullable(), employeeNumber,
-  terms: z.array(terms.extend({ id, departmentId: id.nullable().optional() })) }).strict()
+  terms: z.array(terms.extend({ id, departmentId: id.nullable().optional(), departmentName: text(160).nullable() })),
+}).strict()
 export const PayrollPeriodSchema = period.extend({ id, employerId: id.optional(), version, status: z.enum(['draft', 'approved', 'finalized']),
   correctsPeriodId: id.nullable(), reason: text(250).nullable() })
 const source = z.discriminatedUnion('kind', [
