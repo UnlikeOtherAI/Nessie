@@ -29,8 +29,13 @@
     "title": "Löhne abrechnen",
     "steps": [
       "Öffnen Sie in Finanzen die Beschäftigten. Erfassen Sie die Personalnummer und die Vertragsbedingungen mit Gültigkeitsdatum.",
-      "Starten Sie unter Lohnabrechnung einen Abrechnungslauf. Prüfen Sie pro Person Bezüge, Abzüge und Arbeitgeberbeiträge. Geben Sie bei manueller Eingabe die Quelle an.",
+      "Wählen Sie in der Lohnabrechnung <strong>Abrechnungslauf starten</strong> und geben Sie den Arbeitgeber an. Prüfen Sie die vorgeschlagenen wöchentlichen oder monatlichen Termine und passen Sie bei Bedarf den Zeitraum sowie den tatsächlichen <strong>Zahltag</strong> an. Für die britische Lohnabrechnung überprüfen Sie den separaten <strong>Zahltag für die britische Lohnsteuer</strong>, der für PAYE verwendet wird. Ändern Sie das PAYE-Datum bei Bedarf.",
+      "Öffnen Sie den Eintrag der jeweiligen Person, um Bezüge, Abzüge und Arbeitgeberbeiträge zu prüfen. Geben Sie bei manueller Eingabe die Quelle an. Um einen konfigurierten regulären Lohnbestandteil zu verwenden, wählen Sie <strong>Regulären Lohnbestandteil hinzufügen</strong>, wählen Sie den Bestandteil aus und geben Sie dessen Betrag ein.",
+      "Öffnen Sie <strong>Änderungen</strong>, um den Auszahlungsbetrag mit dem vorherigen abgeschlossenen Lauf für denselben Arbeitgeber und dieselbe Währung zu vergleichen. Öffnen Sie <strong>Summen</strong>, um Zwischensummen nach Abteilung anzuzeigen. Die Prüfung umfasst nur die Personen und Summen, auf die Sie zugreifen können.",
       "Befolgen Sie die Freigaberegel des Abrechnungslaufs. Schließen Sie den Lauf ab, um die Gehaltsabrechnungen auszustellen. Um einen abgeschlossenen Lauf zu korrigieren, öffnen Sie ihn und erstellen eine Korrektur für die Differenz."
+    ],
+    "after": [
+      "Verwenden Sie Ihren üblichen Lohnabrechnungsdienstleister oder Ihr Meldeverfahren, um Meldungen einzureichen."
     ]
   },
   "teamFinance": {

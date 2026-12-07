@@ -29,8 +29,13 @@
     "title": "Obračun plaća",
     "steps": [
       "U Financijama otvorite popis zaposlenika. Dodajte broj zaposlenika i uvjete ugovora s datumom početka primjene.",
-      "Pokrenite obračun plaća. Za svaku osobu provjerite zaradu, odbitke i doprinose poslodavca. Za ručno unesene iznose navedite izvor.",
+      "U obračunu plaća odaberite <strong>Pokreni obračun plaća</strong> i poslodavca. Pregledajte predložene tjedne ili mjesečne datume i po potrebi prilagodite razdoblje i stvarni <strong>datum isplate plaće</strong>. Za obračun plaća za Ujedinjeno Kraljevstvo provjerite zasebni <strong>Datum isplate za porez u UK-u</strong> koji se koristi za PAYE. Po potrebi promijenite datum za PAYE.",
+      "Otvorite zapis svake osobe kako biste pregledali zarade, odbitke i doprinose poslodavca. Kada unosite iznose ručno, zabilježite izvor. Za korištenje konfigurirane redovne stavke odaberite <strong>Dodaj redovnu stavku plaće</strong>, odaberite stavku i unesite njezin iznos.",
+      "Otvorite <strong>Što se promijenilo</strong> kako biste usporedili isplaćeni iznos s prethodnim završenim obračunom za istog poslodavca i valutu. Otvorite <strong>Ukupno</strong> za međuzbrojeve po odjelima. Pregled sadrži samo osobe i ukupne iznose kojima možete pristupiti.",
       "Slijedite pravilo odobravanja obračunske serije. Završite seriju kako biste izdali obračunske listiće. Za ispravak završene serije otvorite je i izradite korekciju za razliku."
+    ],
+    "after": [
+      "Za predaju obrazaca koristite uobičajenog pružatelja usluga obračuna plaća ili postupak predaje."
     ]
   },
   "teamFinance": {

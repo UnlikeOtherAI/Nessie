@@ -29,8 +29,13 @@
     "title": "Memproses penggajian",
     "steps": [
       "Di Keuangan, buka daftar karyawan. Tambahkan nomor karyawan dan ketentuan kontrak beserta tanggal berlakunya.",
-      "Mulai proses penggajian. Periksa penghasilan, potongan, dan iuran pemberi kerja untuk setiap orang. Catat sumber angka yang dimasukkan secara manual.",
+      "Di Penggajian, pilih <strong>Mulai proses penggajian</strong> dan tentukan pemberi kerja. Periksa tanggal mingguan atau bulanan yang disarankan, lalu sesuaikan periode dan <strong>Tanggal bayar</strong> aktual bila perlu. Untuk penggajian Inggris, periksa <strong>Tanggal bayar untuk pajak Inggris</strong> terpisah yang digunakan untuk PAYE. Ubah tanggal PAYE jika perlu.",
+      "Buka catatan setiap karyawan untuk memeriksa penghasilan, potongan, dan iuran pemberi kerja. Saat memasukkan angka secara manual, catat sumbernya. Untuk menggunakan item reguler yang telah dikonfigurasi, pilih <strong>Tambahkan item gaji reguler</strong>, tentukan itemnya, lalu masukkan jumlahnya.",
+      "Buka <strong>Apa yang berubah</strong> untuk membandingkan gaji yang diterima dengan proses penggajian sebelumnya yang sudah selesai untuk pemberi kerja dan mata uang yang sama. Buka <strong>Total</strong> untuk melihat subtotal per departemen. Peninjauan ini hanya mencakup orang dan total yang dapat Anda akses.",
       "Ikuti aturan persetujuan proses penggajian tersebut. Selesaikan prosesnya untuk menerbitkan slip gaji. Untuk memperbaiki proses yang sudah selesai, buka proses tersebut dan buat koreksi atas selisihnya."
+    ],
+    "after": [
+      "Gunakan penyedia jasa penggajian atau proses pelaporan yang biasa Anda pakai untuk mengajukan laporan."
     ]
   },
   "teamFinance": {

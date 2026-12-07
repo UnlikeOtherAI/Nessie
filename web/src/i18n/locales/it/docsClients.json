@@ -29,8 +29,13 @@
     "title": "Elaborare le paghe",
     "steps": [
       "In Finanza apri Personale a libro paga. Aggiungi la matricola e le condizioni contrattuali con la data di decorrenza.",
-      "In Paghe avvia un’elaborazione. Per ogni persona verifica le competenze, le trattenute e i contributi del datore di lavoro. Indica la fonte degli importi inseriti a mano.",
+      "In Paghe, scegli <strong>Avvia un’elaborazione</strong> e seleziona il datore di lavoro. Controlla le date settimanali o mensili suggerite e, se necessario, modifica il periodo e il <strong>Giorno di paga</strong> effettivo. Per le paghe del Regno Unito, verifica la distinta <strong>Data di pagamento ai fini fiscali nel Regno Unito</strong> utilizzata per il PAYE. Se necessario, modifica la data per il PAYE.",
+      "Apri la scheda di ciascuna persona per controllare competenze, trattenute e contributi a carico del datore di lavoro. Quando inserisci importi a mano, indica la fonte. Per utilizzare una voce ricorrente già configurata, scegli <strong>Aggiungi una voce ricorrente</strong>, seleziona la voce e inserisci il relativo importo.",
+      "Apri <strong>Che cosa è cambiato</strong> per confrontare il netto in busta con l’elaborazione precedente conclusa per lo stesso datore di lavoro e la stessa valuta. Apri <strong>Totali</strong> per i subtotali per reparto. La revisione comprende solo le persone e i totali a cui puoi accedere.",
       "Segui la regola di approvazione dell’elaborazione. Concludi l’elaborazione per emettere le buste paga. Per correggere un’elaborazione conclusa, aprila e crea una rettifica per la differenza."
+    ],
+    "after": [
+      "Utilizza il tuo fornitore di servizi retributivi o la tua procedura di presentazione abituale per trasmettere le dichiarazioni."
     ]
   },
   "teamFinance": {

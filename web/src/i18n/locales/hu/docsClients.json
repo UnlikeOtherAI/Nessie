@@ -29,8 +29,13 @@
     "title": "Bérszámfejtés",
     "steps": [
       "A Pénzügyekben nyissa meg a bérjegyzéken szereplők listáját. Adja meg a dolgozó azonosítóját, a szerződési feltételeket és hatályuk kezdetét.",
-      "Indítson bérszámfejtést. Ellenőrizze személyenként a keresetet, a levonásokat és a munkáltatói járulékokat. A kézzel megadott összegeknél tüntesse fel a forrást.",
+      "A Bérszámfejtésben válassza a <strong>Bérszámfejtés indítása</strong> lehetőséget, és jelölje ki a munkáltatót. Nézze át a javasolt heti vagy havi dátumokat, és ha szükséges, módosítsa az időszaki és a tényleges <strong>Fizetés napja</strong> mezőket. Egyesült Királyságbeli bérszámfejtésnél ellenőrizze a PAYE szempontjából használt külön <strong>Fizetési dátum az adóhatóság számára</strong> értéket. Szükség esetén módosítsa a PAYE dátumát.",
+      "Nyissa meg az egyes munkavállalók adatlapját a keresetek, a levonások és a munkáltatói járulékok áttekintéséhez. Kézzel megadott összegek esetén jegyezze fel a forrást. Ha konfigurált rendszeres tételt szeretne használni, válassza a <strong>Rendszeres bérelem hozzáadása</strong> lehetőséget, jelölje ki a tételt, és adja meg annak összegét.",
+      "Nyissa meg a <strong>Változások</strong> panelt, hogy összehasonlítsa a kifizetett nettó bért azonos munkáltatóra és pénznemre vonatkozó előző, lezárt bérszámfejtéssel. A <strong>Összesítők</strong> panelen tekintheti meg az osztályonkénti részösszegeket. Az áttekintés csak azokat a személyeket és összegeket tartalmazza, amelyekhez hozzáférése van.",
       "Kvesse a bérfizetés jóváhagyási szabályzatát. A bérfizetés befejezésével bocsáthatja ki a bérjegyzékeket. Befejezett bérfizetés javításához nyissa meg azt, és hozzon létre egy korrekciót a különbözet erejéig."
+    ],
+    "after": [
+      "A bevallások benyújtásához használja a szokásos bérszámfejtési szolgáltatót vagy beadási eljárást."
     ]
   },
   "teamFinance": {

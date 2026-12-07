@@ -29,8 +29,13 @@
     "title": "Bordro hazırlama",
     "steps": [
       "Finans bölümünde bordrolu çalışanlar listesini açın. Sicil numarasını ve sözleşme koşullarını yürürlük tarihiyle birlikte girin.",
-      "Bir bordro dönemi başlatın. Her çalışanın kazançlarını, kesintilerini ve işveren katkılarını inceleyin. Elle girdiğiniz tutarların kaynağını belirtin.",
+      "Bordroda <strong>Bordro dönemi başlat</strong> seçeneğini seçin ve işvereni belirleyin. Önerilen haftalık veya aylık tarihleri inceleyin; gerekiyorsa dönemi ve gerçek <strong>Ödeme günü</strong>nü ayarlayın. Birleşik Krallık bordrosu için PAYE'de kullanılan ayrı <strong>Birleşik Krallık vergilendirme ödeme tarihi</strong>ni kontrol edin. Gerekirse PAYE tarihini değiştirin.",
+      "Her çalışanın kaydını açarak kazançları, kesintileri ve işveren katkılarını inceleyin. Tutarları elle girerken kaynağını belirtin. Yapılandırılmış düzenli bir kalem kullanmak için <strong>Düzenli bordro kalemi ekle</strong> seçeneğini seçin, kalemi belirleyin ve tutarını girin.",
+      "Aynı işverene ve aynı para birimine ait önceki tamamlanmış bordro dönemiyle alınan net ödemeyi karşılaştırmak için <strong>Neler değişti</strong> bölümünü açın. Departman ara toplamlarını görmek için <strong>Toplamlar</strong> bölümünü açın. İnceleme yalnızca erişiminiz olan kişileri ve toplamları içerir.",
       "Bordro çalışmasının onay kuralına uyun. Bordroları düzenlemek için çalışmayı tamamlayın. Tamamlanmış bir çalışmayı düzeltmek için onu açın ve fark için bir düzeltme oluşturun."
+    ],
+    "after": [
+      "Beyannameleri göndermek için kullandığınız bordro hizmeti sağlayıcısını veya beyan sürecini kullanın."
     ]
   },
   "teamFinance": {

@@ -29,8 +29,13 @@
     "title": "Përpunimi i pagave",
     "steps": [
       "Te Financat hapni listën e punonjësve. Shtoni numrin e punonjësit dhe kushtet e kontratës me datën e hyrjes në fuqi.",
-      "Nisni llogaritjen e pagave. Kontrolloni të ardhurat, ndalesat dhe kontributet e punëdhënësit për çdo person. Shënoni burimin e shumave që futni me dorë.",
+      "Në Pagat, zgjidhni <strong>Fillo llogaritjen e pagave</strong> dhe përzgjidhni punëdhënësin. Shqyrtoni datat e sugjeruara javore ose mujore dhe rregulloni periudhën dhe datën reale të <strong>Pagesës</strong> nëse është e nevojshme. Për pagat e Mbretërisë së Bashkuar, kontrolloni fushën e veçantë <strong>Data e pagesës për taksat në Mbretërinë e Bashkuar</strong> që përdoret për PAYE. Nëse është e nevojshme, ndryshoni datën për PAYE.",
+      "Hapni të dhënat e secilit punonjës për të shqyrtuar të ardhurat, ndalesat dhe kontributet e punëdhënësit. Kur futni shuma me dorë, regjistroni burimin. Për të përdorur një artikull të rregullt të konfiguruar, zgjidhni <strong>Shtoni një artikull pagese të rregullt</strong>, përzgjidhni artikullin dhe futni shumën e tij.",
+      "Hapni <strong>Çfarë u ndryshua</strong> për të krahasuar pagën neto me llogaritjen e mëparshme të përfunduar për të njëjtin punëdhënës dhe monedhë. Hapni <strong>Totale</strong> për nëntotalet e departamenteve. Shqyrtimi përfshin vetëm personat dhe totalet tek të cilat keni qasje.",
       "Ndiqni rregullin e miratimit të llogaritjes së pagave. Përfundoni llogaritjen për të lëshuar fletët e pagës. Për të korrigjuar një llogaritje të përfunduar, hapni atë dhe krijoni një korrigjim për diferencën."
+    ],
+    "after": [
+      "Përdorni ofruesin tuaj të zakonshëm të shërbimeve të pagave ose procesin e dorëzimit për të paraqitur deklaratat."
     ]
   },
   "teamFinance": {
