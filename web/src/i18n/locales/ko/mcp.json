@@ -382,6 +382,7 @@
       "intro": "<strong>내 설정 › 보안 › Nessie MCP</strong>를 사용해 프로그램의 액세스를 검토하고 현재 팀을 추가하세요. <strong>내 모든 팀</strong>에는 나중에 참여하는 팀도 포함됩니다. <code>nessie_team_list</code>를 사용해 연결된 팀을 보고 <code>nessie_team_target</code>을 사용해 팀을 찾으세요.",
       "scopeHeader": "범위",
       "reachesHeader": "닿는 범위",
+      "archiveUpload": "연결된 어시스턴트에게 문서에 ZIP 파일을 업로드해 달라고 요청하세요. 압축 파일을 그대로 보관하거나 폴더에 풀거나 <code>.wf.zip</code>을 편집 가능한 와이어프레임으로 가져올 수 있습니다.",
       "rows": {
         "boardsRead": "프로젝트, 보드, 티켓과 그 댓글, 파일, 레이블, 유형, 체크리스트",
         "boardsWrite": "티켓의 생성, 편집, 이동과 그 위의 모든 것. Nessie 티켓을 영구적으로 삭제할 수도 있습니다.",

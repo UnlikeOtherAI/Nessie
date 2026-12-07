@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import test from 'node:test'
+import AdmZip from 'adm-zip'
 import { PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider, type KnowledgePageRecord, type SpaceViewer } from '@nessie/knowledge'
 import { attributionFromActorContext, consumeActorHumanAuthority, type HumanAuthorityAdmission,
@@ -14,11 +15,12 @@ import { documentTools } from '../src/mcp/tools/documents.js'
 import { documentPublishTools } from '../src/mcp/tools/document-publish.js'
 import { buildNessieMcpServer } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
+import { exportDocumentPackage } from '../src/services/document-package-archive.js'
 import { memoryFileService } from './support/memory-file-service.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
-databaseTest('external MCP transports opaque file versions and edits wireframes with source conflicts', async (t) => {
+databaseTest('external MCP uploads ZIPs, transports opaque file versions and edits imported wireframes', async (t) => {
   const prisma = new PrismaClient()
   const organizationId = randomUUID()
   const userId = randomUUID()
@@ -37,6 +39,14 @@ databaseTest('external MCP transports opaque file versions and edits wireframes 
       actorId: userId, actorType: 'user', roles: ['owner'],
     }, tenant: { organizationId, teamId: team.id, projectId: project.id }, actionContext: { requestId: randomUUID() } })
     const fileService = memoryFileService(prisma)
+    const store = fileService.store
+    let failExtractedFile = false
+    fileService.store = async input => {
+      if (failExtractedFile && input.filename === 'empty.dat') throw new Error('Fixture storage failure')
+      const stored = await store(input)
+      createdAttachments.push(stored.attachment.id)
+      return stored
+    }
     const readRanges: Array<{ start: number; end: number } | undefined> = []
     const openStream = fileService.openStream
     fileService.openStream = async (id, org, range) => {
@@ -74,6 +84,79 @@ databaseTest('external MCP transports opaque file versions and edits wireframes 
     const editPackage = (args: Record<string, unknown>) => call('nessie_tool_run_write', {
       name: 'nessie_doc_package_edit', arguments: args,
     })
+    const parent = await provider.createPage({ organizationId, projectId: project.id, spaceId: space.id,
+      kind: 'folder', title: 'Uploads', createdBy: userId, authorId: userId, authorType: 'user' })
+    const createFile = (args: Record<string, unknown>) => call('nessie_tool_run_write', {
+      name: 'nessie_doc_file_create',
+      arguments: { spaceId: space.id, parentPageId: parent.id, mime: 'application/zip', ...args },
+    })
+    const archive = new AdmZip()
+    const memberBytes = Buffer.from([0, 128, 255, 10])
+    archive.addFile('nested/data.bin', memberBytes)
+    archive.addFile('nested/empty.dat', Buffer.alloc(0))
+    const archiveBytes = archive.toBuffer().toString('base64')
+    const upload = { filename: 'Files.zip', contentBase64: archiveBytes }
+    const schema = await call('nessie_tool_section_get', { tools: ['nessie_doc_file_create'] })
+    const [fileTool] = schema.tools as [{ inputSchema: { properties: { archiveMode: { enum: string[] } } } }]
+    assert.deepEqual(fileTool.inputSchema.properties.archiveMode.enum, ['keep', 'extract', 'wireframe'])
+    context.scopes = ['documents_read']
+    assert.equal((await createFile({ ...upload, archiveMode: 'extract' })).scope, 'documents_write')
+    context.scopes = ['documents_read', 'documents_write']
+    const keep = await createFile({ ...upload, archiveMode: 'keep' })
+    assert.equal(keep.error, undefined, JSON.stringify(keep))
+    assert.equal(keep.parentPageId, parent.id)
+    assert.equal(keep.extraction, undefined)
+    assert.equal((await call('nessie_doc_source_read', { pageId: keep.pageId })).contentBase64, archiveBytes)
+    assert.equal(await prisma.knowledgePage.count({ where: { parentPageId: parent.id } }), 1)
+
+    const otherProject = await prisma.project.create({ data: { organizationId, name: 'Other project' } })
+    const otherTeam = await prisma.team.create({ data: { projectId: otherProject.id, name: 'Other team' } })
+    const otherSpace = await prisma.knowledgeSpace.create({ data: { organizationId, projectId: otherProject.id,
+      teamId: otherTeam.id, name: 'Other files', visibility: 'organization', createdBy: userId } })
+    assert.equal((await createFile({ ...upload, archiveMode: 'extract', spaceId: otherSpace.id })).code,
+      'KNOWLEDGE_SPACE_NOT_FOUND')
+    assert.equal((await createFile({ ...upload, archiveMode: 'extract', parentPageId: keep.pageId })).code,
+      'KNOWLEDGE_MUTATION_CONFLICT')
+    assert.equal((await createFile({ ...upload, archiveMode: 'extract', filename: 'Files.tar' })).code, 'VALIDATION_ERROR')
+    assert.equal(await prisma.knowledgePage.count({ where: { parentPageId: parent.id } }), 1)
+
+    const extracted = await createFile({ ...upload, archiveMode: 'extract', mime: 'application/octet-stream' })
+    assert.equal(extracted.error, undefined, JSON.stringify(extracted))
+    const { folderId } = extracted.extraction as { folderId: string }
+    const root = await provider.getPage(organizationId, folderId)
+    assert.equal(root?.parentPageId, parent.id)
+    assert.equal(root?.teamId, team.id)
+    assert.equal(root?.title, 'Files')
+    const nested = await prisma.knowledgePage.findFirstOrThrow({ where: { parentPageId: folderId, title: 'nested' } })
+    const members = await prisma.knowledgePage.findMany({ where: { parentPageId: nested.id }, orderBy: { title: 'asc' } })
+    assert.deepEqual(members.map(page => page.title), ['data.bin', 'empty.dat'])
+    assert.equal((await call('nessie_doc_source_read', { pageId: members[0]!.id })).contentBase64,
+      memberBytes.toString('base64'))
+    assert.equal((await call('nessie_doc_source_read', { pageId: members[1]!.id })).sizeBytes, 0)
+    const source = await call('nessie_doc_source_read', { pageId: extracted.pageId })
+    assert.equal(source.contentBase64, archiveBytes)
+    assert.equal(source.mime, 'application/zip')
+
+    const collision = await createFile({ ...upload, archiveMode: 'extract' })
+    assert.equal(collision.code, 'ARCHIVE_FOLDER_EXISTS')
+    assert.equal(collision.persisted, true)
+    const unreadableBase64 = Buffer.from('invalid zip').toString('base64')
+    const malformed = await createFile({ filename: 'Broken.zip', archiveMode: 'extract', contentBase64: unreadableBase64 })
+    assert.equal(malformed.code, 'ARCHIVE_UNREADABLE')
+    assert.equal(malformed.persisted, true)
+    const malformedSource = await call('nessie_doc_source_read', { pageId: malformed.pageId })
+    assert.equal(malformedSource.versionId, malformed.versionId)
+    assert.equal(malformedSource.contentBase64, unreadableBase64)
+    const attachmentsBeforeFailure = await prisma.attachment.count({ where: { organizationId } })
+    failExtractedFile = true
+    const failed = await createFile({ ...upload, filename: 'Rollback.zip', archiveMode: 'extract' })
+    failExtractedFile = false
+    assert.equal(failed.code, 'ARCHIVE_EXTRACTION_FAILED')
+    assert.equal(failed.persisted, true)
+    assert.equal((await call('nessie_doc_source_read', { pageId: failed.pageId })).contentBase64, archiveBytes)
+    assert.equal(await prisma.knowledgePage.count({ where: { parentPageId: parent.id,
+      title: { in: ['Broken', 'Rollback'] } } }), 0)
+    assert.equal(await prisma.attachment.count({ where: { organizationId } }), attachmentsBeforeFailure + 1)
     for (const [filename, mime, initial, edited] of [
       ['Report.pdf', 'application/pdf', '%PDF-1.4\nOriginal', '%PDF-1.4\nEdited'],
       ['Notes.md', 'text/markdown', '# Original\n\nČau!', '# Edited\n\nČau!'],
@@ -88,7 +171,6 @@ databaseTest('external MCP transports opaque file versions and edits wireframes 
     ]) {
       const stored = await fileService.store({ organizationId, uploaderId: userId, filename: filename!, mime: mime!,
         attribution: attributionFromActorContext(actorContext), body: Readable.from([Buffer.from(initial!, 'utf8')]) })
-      createdAttachments.push(stored.attachment.id)
       const page = await provider.createPage({ organizationId, projectId: project.id, spaceId: space.id,
         kind: 'file', title: filename!, attachmentId: stored.attachment.id,
         createdBy: userId, authorId: userId, authorType: 'user' })
@@ -108,7 +190,6 @@ databaseTest('external MCP transports opaque file versions and edits wireframes 
         contentBase64: Buffer.from(edited!, 'utf8').toString('base64') })
       assert.equal(update.persisted, true, JSON.stringify(update))
       const version = update.version as { id: string; attachmentId: string }
-      createdAttachments.push(version.attachmentId)
       const after = await call('nessie_doc_source_read', { pageId: page.id })
       assert.equal(after.attachmentId, version.attachmentId)
       assert.equal(Buffer.from(after.contentBase64 as string, 'base64').toString('utf8'), edited)
@@ -146,10 +227,19 @@ databaseTest('external MCP transports opaque file versions and edits wireframes 
     wireframe.files[paths[2]!] = JSON.stringify({ documentType: 'components', specVersion: '1.1', id: 'footer_components',
       components: { footer: { root: { ...table, id: 'recent_orders_table' } } },
     }, null, 2)
-    const packagePage = await provider.createPage({ organizationId, projectId: project.id, spaceId: space.id,
-      kind: 'package', title: 'Orders', body: JSON.stringify(wireframe),
-      createdBy: userId, authorId: userId, authorType: 'user' })
-    const pageId = packagePage.id
+    const invalidPackage = await createFile({ filename: 'Broken.wf.zip', archiveMode: 'wireframe',
+      contentBase64: unreadableBase64 })
+    assert.equal(invalidPackage.code, 'PACKAGE_INVALID')
+    assert.equal(await prisma.knowledgePage.count({ where: { parentPageId: parent.id, title: 'Broken' } }), 0)
+    const imported = await createFile({ filename: 'Orders.wf.zip', archiveMode: 'wireframe',
+      contentBase64: exportDocumentPackage(wireframe).toString('base64') })
+    assert.equal(imported.kind, 'package', JSON.stringify(imported))
+    assert.equal(imported.parentPageId, parent.id)
+    assert.equal(imported.title, 'Orders')
+    const pageId = imported.pageId as string
+    const packagePage = await provider.getPage(organizationId, pageId)
+    assert.ok(packagePage)
+    assert.equal(imported.versionId, packagePage.latestVersion?.id)
     assert.deepEqual((await readPackage({ pageId })).files, Object.keys(wireframe.files))
     const find = '"_route": "about"'
     const replace = '"_route": "home"'

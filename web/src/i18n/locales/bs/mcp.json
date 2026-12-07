@@ -382,6 +382,7 @@
       "intro": "Koristite <strong>Vaše postavke › Sigurnost › Nessie MCP</strong> da pregledate pristup programa i dodate trenutni tim. <strong>Svi moji timovi</strong> uključuju timove kojima se kasnije pridružite. Koristite <code>nessie_team_list</code> da vidite povezane timove, a <code>nessie_team_target</code> da pronađete tim.",
       "scopeHeader": "Obim",
       "reachesHeader": "Dopire do",
+      "archiveUpload": "Zatražite od povezanog asistenta da otpremi ZIP datoteku u Dokumente. Može sačuvati arhivu, raspakovati je u fasciklu ili uvesti <code>.wf.zip</code> kao skicu sučelja koju možete uređivati.",
       "rows": {
         "boardsRead": "Projekti, table i tiketi, s njihovim komentarima, datotekama, oznakama, tipovima i spiskovima zadataka",
         "boardsWrite": "Kreiranje, uređivanje i pomjeranje tiketa, i sve na njima. Možete i trajno izbrisati tiket u aplikaciji Nessie.",

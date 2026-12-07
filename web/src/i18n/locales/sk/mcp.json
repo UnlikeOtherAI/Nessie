@@ -382,6 +382,7 @@
       "intro": "Pomocou <strong>Vaše nastavenia › Zabezpečenie › Nessie MCP</strong> skontrolujte prístup programu a pridajte aktuálny tím. <strong>Všetky moje tímy</strong> zahŕňa aj tímy, ku ktorým sa pridáte neskôr. Pomocou <code>nessie_team_list</code> zobrazte pripojené tímy a pomocou <code>nessie_team_target</code> vyhľadajte tím.",
       "scopeHeader": "Rozsah",
       "reachesHeader": "Dosiahne",
+      "archiveUpload": "Požiadajte pripojeného asistenta, aby nahral ZIP do Dokumentov. Môže uložiť archív, rozbaliť ho do priečinka alebo importovať <code>.wf.zip</code> ako upraviteľný návrh rozhrania.",
       "rows": {
         "boardsRead": "Projekty, nástenky a tikety, s ich komentármi, súbormi, štítkami, typmi a kontrolnými zoznamami",
         "boardsWrite": "Vytváranie, úprava a presúvanie tiketov a všetko na nich. Tiket v Nessie môžete aj natrvalo odstrániť.",

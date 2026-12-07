@@ -23,6 +23,19 @@ Documents space. Supply the filename, MIME type and complete base64 content,
 and optionally a folder’s page id. The upload uses the same storage and access
 rules as the Documents uploader.
 
+Set `archiveMode` when uploading an archive through a connected MCP client.
+
+| Mode | Result |
+| --- | --- |
+| `keep` (default) | Store the original file. |
+| `extract` | Store the original `.zip` and unpack its files into a sibling folder. The receipt includes `extraction.folderId`. |
+| `wireframe` | Import a `.wf.zip` of up to 8 MiB as a package editable with `nessie_doc_package_edit`. |
+
+All three modes use the connection's `documents_write` grant and selected team.
+If extraction fails after saving the ZIP, the error includes `persisted: true`,
+`pageId`, `versionId` and `attachmentId`. Use the saved archive in Documents
+to retry extraction after resolving the error.
+
 The page assistant's home is the existing document screen, including a standalone
 document window. Its doorway is that screen's shared Help/Chat action. The same
 source tools work for HTML, Markdown, plain text, PDF, Office documents, images

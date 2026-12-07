@@ -3,7 +3,8 @@
 Run `pnpm exec turbo run test:document-agents --filter=@nessie/admin
 --filter=@nessie/api --filter=@nessie/knowledge --filter=@nessie/runtime --concurrency=2` with a dedicated
 migrated `DATABASE_URL` and `TZ=UTC`. The API gate exercises the actual MCP server/client transport,
-original file-version writes and readback, wireframe edits, scope refusal,
+original file-version writes and readback, ZIP upload and extraction receipts,
+editable wireframe imports and edits, scope refusal,
 version conflicts, and the existing upload/package routes. The admin gate
 covers byte-preserving chunk assembly, Unicode, stale observations, read-only
 and retired owners, and the existing live workbook tools. The runtime gate

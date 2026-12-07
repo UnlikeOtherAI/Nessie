@@ -382,6 +382,7 @@
       "intro": "Use <strong>Your settings › Security › Nessie MCP</strong> to review a program’s access and add your current team. <strong>All my teams</strong> includes teams you join later. Use <code>nessie_team_list</code> to see connected teams and <code>nessie_team_target</code> to look up a team.",
       "scopeHeader": "Scope",
       "reachesHeader": "Reaches",
+      "archiveUpload": "Ask your connected assistant to upload a ZIP to Documents. It can keep the archive, unpack it into a folder, or import a <code>.wf.zip</code> as an editable wireframe.",
       "rows": {
         "boardsRead": "Projects, boards and tickets, with their comments, files, labels, types and checklists",
         "boardsWrite": "Creating, editing and moving tickets, and everything on them. You can also delete a Nessie ticket permanently.",
