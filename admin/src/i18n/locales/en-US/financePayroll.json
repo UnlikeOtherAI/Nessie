@@ -109,5 +109,11 @@
   "taxPayOn": "Pay date for UK tax",
   "taxPayHelp": "Enter the date used for PAYE. When a weekend or bank holiday moves the bank transfer, use the regular payday where HMRC’s rules allow it.",
   "outsideDepartments": "People outside your departments: {{count}}",
-  "awaitingApproval": "Another approver still needs to sign this version."
+  "awaitingApproval": "Another approver still needs to sign this version.",
+  "regularItem": "Add a regular pay item",
+  "changes": "What changed",
+  "differenceRule": "Pay received changed by more than {{percent}}%, or a pay item was added or removed, since the previous finished run.",
+  "previousPay": "Previous pay received",
+  "difference": "Difference",
+  "noDifferences": "No changes to show for comparable payments."
 }

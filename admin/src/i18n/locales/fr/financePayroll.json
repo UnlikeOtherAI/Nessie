@@ -109,5 +109,11 @@
   "taxPayOn": "Date de paie pour la fiscalité britannique",
   "taxPayHelp": "Saisissez la date retenue pour le PAYE. Si un week-end ou un jour férié décale le virement, utilisez la date de paie habituelle lorsque les règles de HMRC le permettent.",
   "outsideDepartments": "Personnes hors de vos services : {{count}}",
-  "awaitingApproval": "Une autre personne doit encore approuver cette version."
+  "awaitingApproval": "Une autre personne doit encore approuver cette version.",
+  "regularItem": "Ajouter une rubrique de paie habituelle",
+  "changes": "Ce qui a changé",
+  "differenceRule": "Depuis la dernière paie clôturée, le montant versé a varié de plus de {{percent}} % ou une rubrique a été ajoutée ou supprimée.",
+  "previousPay": "Montant versé précédemment",
+  "difference": "Écart",
+  "noDifferences": "Aucun changement à afficher pour les paiements comparables."
 }

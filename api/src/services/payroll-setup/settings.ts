@@ -10,10 +10,10 @@ type Tx = Prisma.TransactionClient
 const view = { resourceType: 'finance_payroll_setup', action: 'view' } as const
 const admin = { ...view, action: 'admin' } as const
 const dateString = (date: Date) => date.toISOString().slice(0, 10)
-export async function effectivePayrollSettings(tx: Tx, bookId: string, on: Date) {
+export async function datedPayrollSettings(tx: Tx, bookId: string, on: Date) {
   const version = await tx.payrollSetupVersion.findFirst({ where: { bookId, effectiveOn: { lte: on } },
     orderBy: [{ effectiveOn: 'desc' }, { revision: 'desc' }] })
-  return version ? PayrollSettingsSchema.parse(version.settings) : defaultPayrollSettings
+  return { revision: version?.revision ?? 0, settings: version ? PayrollSettingsSchema.parse(version.settings) : defaultPayrollSettings }
 }
 export const effectiveEmployer = async (tx: Tx, bookId: string, id: string, on: Date) => {
   const version = await tx.payrollEmployerVersion.findFirst({ where: { employerId: id,
@@ -45,7 +45,7 @@ export async function readPayrollSetup(db: PrismaClient, actor: AuthorizedAction
       WHERE d.department_id IS NOT NULL GROUP BY d.department_id` : []
     const people = new Map(counts.map(row => [row.id, row.people]))
     return PayrollSetupWorkspaceSchema.parse({ ...scope, canEdit, today,
-      settings: book ? await effectivePayrollSettings(tx, book.id, new Date(today)) : defaultPayrollSettings,
+      settings: book ? (await datedPayrollSettings(tx, book.id, new Date(today))).settings : defaultPayrollSettings,
       revision: book?.settings[0]?.revision ?? 0,
       versions: book?.settings.map(v => ({ ...v, effectiveOn: dateString(v.effectiveOn) })) ?? [],
       employers: book?.employers.map(e => ({ id: e.id, country: e.country, people: e._count.employees,

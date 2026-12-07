@@ -109,5 +109,11 @@
   "taxPayOn": "Zahltag für die britische Lohnsteuer",
   "taxPayHelp": "Geben Sie das Datum für PAYE ein. Verschiebt sich die Überweisung wegen eines Wochenendes oder Feiertags, verwenden Sie den regulären Zahltag, sofern die HMRC-Regeln dies zulassen.",
   "outsideDepartments": "Personen außerhalb Ihrer Abteilungen: {{count}}",
-  "awaitingApproval": "Eine weitere Person muss diese Version noch genehmigen."
+  "awaitingApproval": "Eine weitere Person muss diese Version noch genehmigen.",
+  "regularItem": "Regulären Lohnbestandteil hinzufügen",
+  "changes": "Änderungen",
+  "differenceRule": "Seit der letzten abgeschlossenen Abrechnung hat sich die Auszahlung um mehr als {{percent}} % geändert oder ein Lohnbestandteil ist hinzugekommen oder entfallen.",
+  "previousPay": "Vorherige Auszahlung",
+  "difference": "Differenz",
+  "noDifferences": "Bei den vergleichbaren Zahlungen sind keine Änderungen anzuzeigen."
 }

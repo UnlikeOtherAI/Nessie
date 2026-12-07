@@ -1,3 +1,4 @@
+import { PayrollSettingsSchema } from './finance-payroll-setup.js'
 import { TimeLineSourceSchema } from './finance-payroll-time.js'
 import { z } from 'zod'
 import { FinanceAmountSchema, FINANCE_CURRENCY_PRECISION, FinanceCurrencySchema,
@@ -20,7 +21,7 @@ const terms = z.object({
 const period = z.object({ startOn: date, endOn: date, payOn: date, taxPayOn: date.optional(), currency: PayrollCurrencySchema }).strict()
 const version = z.number().int().min(1).max(2147483646)
 const target = { periodId: id, version }
-const line = z.object({ kind: z.enum(['earning', 'deduction', 'employerLiability']), label: text(120),
+const line = z.object({ kind: z.enum(['earning', 'deduction', 'employerLiability']), label: text(160),
   amount: FinanceAmountSchema }).strict()
 const entry = z.object({ employeeId: id, lines: z.array(line).min(1).max(128), sourceReference: text(250) }).strict()
 
@@ -50,14 +51,19 @@ export const PayrollEntrySchema = entry.extend({ lines: z.array(line.extend({
   time: TimeLineSourceSchema.optional() })).min(1).max(2048), id, termId: id,
   employeeNumber, source, gross: FinanceAmountSchema,
   net: FinanceAmountSchema, employerLiability: FinanceAmountSchema })
-export const PayrollDetailSchema = PayrollPeriodSchema.extend({ entries: z.array(PayrollEntrySchema),
+const reviewEntry = PayrollEntrySchema.extend({ departmentId: id.nullable(), departmentName: text(160).nullable() })
+export const PayrollDetailSchema = PayrollPeriodSchema.extend({
+  entries: z.array(reviewEntry),
+  regularItems: PayrollSettingsSchema.shape.regularItems,
+  differencePercent: PayrollSettingsSchema.shape.differencePercent,
+  differences: z.array(z.object({ employeeId: id, previousNet: FinanceAmountSchema, difference: FinanceAmountSchema,
+    previousEndOn: date, added: z.array(z.string()), removed: z.array(z.string()) })),
   outsideDepartmentCount: z.number().int().nonnegative(), canApprove: z.boolean() })
-export const PayrollAccessSchema = z.object({ organizationId: id, teamId: id,
-  peopleVisible: z.boolean(), runsVisible: z.boolean(),
+export const PayrollAccessSchema = z.object({ organizationId: id, teamId: id, peopleVisible: z.boolean(), runsVisible: z.boolean(),
   actions: z.array(z.enum(PAYROLL_RUN_ACTIONS)), allowedCommands: z.array(z.enum(commandNames)) }).strict()
-export const PayrollHomeSchema = PayrollAccessSchema.extend({ employers: z.array(z.object({ id,
-  country: z.string(), legalName: text(160), departments: z.array(z.object({ id, name: text(160) })) })),
-  employees: z.array(PayrollEmployeeSchema), periods: z.array(PayrollPeriodSchema),
+export const PayrollHomeSchema = PayrollAccessSchema.extend({ employers: z.array(z.object({ id, country: z.string(), legalName: text(160),
+  nextPeriod: z.object({ startOn: date, endOn: date, payOn: date, regularPayOn: date }).nullable(),
+  departments: z.array(z.object({ id, name: text(160) })) })), employees: z.array(PayrollEmployeeSchema), periods: z.array(PayrollPeriodSchema),
   filing: z.literal('unsupported'), payment: z.literal('unsupported') })
 export const PayrollReceiptSchema = z.object({ key: id, id }).strict()
 export type PayrollAccess = z.infer<typeof PayrollAccessSchema>

@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { EmployerDetailsSchema } from '@nessie/schemas/finance-payroll-setup'
+import { nextPayrollPeriod } from '../payroll-setup/schedule.js'
+import { payrollReview } from './review.js'
 import { approvalCoverage, approvalLimits } from '../payroll-setup/approvals.js'
 import { PayrollAccessSchema, PayrollDetailSchema, PayrollHomeSchema } from '@nessie/schemas/finance-payroll-records'
 import { FinanceNativeAccessError, prepareFinanceNativeAccess,
@@ -61,7 +63,9 @@ export async function payrollHome(db: PrismaClient, actor: AuthorizedActionConte
         employers: choices.flatMap(e => {
           const version = e.versions.find(v => v.effectiveOn <= today) ?? e.versions.at(-1)
           return version ? [{ id: e.id, country: e.country, departments: e.departments,
-            legalName: EmployerDetailsSchema.parse(version.details).legalName }] : []
+            legalName: EmployerDetailsSchema.parse(version.details).legalName,
+            nextPeriod: !restricted && grants.has('runCreate') ? nextPayrollPeriod(e.versions,
+              periods.find(p => p.employerId === e.id && !p.correctsPeriodId)?.endOn, today) : null }] : []
         }) }
     }, { isolationLevel: 'RepeatableRead' })
     await recheckLimit(db, actor, limit)
@@ -77,24 +81,30 @@ export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionCon
   return protectFinanceNativeAction(db, actor, readDraft ? [view, payrollRules[readDraft]] : [view], async () => {
     const limit = await approvalLimits(db, bookScope(actor), actor.actor.actorId)
     const visible = limit === null ? {} : { term: { departmentId: { in: limit } } }
-    const period = await db.$transaction(tx => tx.payrollPeriod.findFirst({ where: { id, book: bookScope(actor),
-      ...(!readDraft && { status: 'finalized' }), ...(limit !== null && { entries: { some: visible } }) },
-      include: { entries: { where: visible, orderBy: { id: 'asc' }, include: slipInclude }, _count: { select: { entries: true } },
-        approvals: { select: { groupKey: true, version: true } } } }), { isolationLevel: 'RepeatableRead' })
-    if (!period) return missing()
-    const entries = period.entries.map(entry => {
-      if (period.status !== 'finalized') return entryRecord(entry, period)
-      const slip = payslip(entry, period)
-      if (entry.slipDigest !== digest(slip)) throw new PayrollError('integrity')
-      return slip.entry
-    })
-    const pending = approvalCoverage(period.entries.map(e => e.term.departmentId), limit,
-      period.approvals.filter(a => a.version === period.version).map(a => a.groupKey)).eligible
-    const canApprove = period.status === 'draft' && !!pending.length && grants.has('runApprove')
-      && (!period.secondApprover || !await wasPreparedBy(db, period.bookId, id, actor.actor.actorId))
+    const result = await db.$transaction(async tx => {
+      const period = await tx.payrollPeriod.findFirst({ where: { id, book: bookScope(actor),
+        ...(!readDraft && { status: 'finalized' }), ...(limit !== null && { entries: { some: visible } }) },
+        include: { entries: { where: visible, orderBy: { id: 'asc' }, include: { term: { include: {
+          ...slipInclude.term.include, department: { select: { name: true } },
+        } } } }, _count: { select: { entries: true } }, approvals: { select: { groupKey: true, version: true } } } })
+      if (!period) return missing()
+      const entries = period.entries.map(entry => {
+        const department = { departmentId: entry.term.departmentId, departmentName: entry.term.department?.name ?? null }
+        if (period.status !== 'finalized') return { ...entryRecord(entry, period), ...department }
+        const slip = payslip(entry, period)
+        if (entry.slipDigest !== digest(slip)) throw new PayrollError('integrity')
+        return { ...slip.entry, ...department }
+      })
+      const pending = approvalCoverage(entries.map(e => e.departmentId), limit,
+        period.approvals.filter(a => a.version === period.version).map(a => a.groupKey)).eligible
+      const canApprove = period.status === 'draft' && !!pending.length && grants.has('runApprove')
+        && (!period.secondApprover || !await wasPreparedBy(tx, period.bookId, id, actor.actor.actorId))
+      const review = await payrollReview(tx, period, entries, limit, limit === null && grants.has('runEdit') && grants.has('peopleView'))
+      return PayrollDetailSchema.parse({ ...periodRecord(period), ...(limit !== null && { reason: null }), ...review,
+        entries, outsideDepartmentCount: period._count.entries - entries.length, canApprove })
+    }, { isolationLevel: 'RepeatableRead' })
     await recheckLimit(db, actor, limit)
-    return PayrollDetailSchema.parse({ ...periodRecord(period), ...(limit !== null && { reason: null }),
-      entries, outsideDepartmentCount: period._count.entries - entries.length, canApprove })
+    return result
   })
 }
 export async function readPayslip(db: PrismaClient, actor: AuthorizedActionContext, id: string, download = false) {
