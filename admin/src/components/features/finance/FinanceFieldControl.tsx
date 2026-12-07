@@ -1,6 +1,7 @@
+import { FinanceInput } from './FinanceDateInput'
 import type { FinanceField } from '../../../facades/finance-presentation'
 import { FormField } from '../../shared/FormField'
-import { Input, Select, Textarea } from '../../shared/FormControls'
+import { Select, Textarea } from '../../shared/FormControls'
 
 export function FinanceFieldControl<Id extends string>({ field, change, id, className, minHeight }: {
   field: FinanceField<Id>; change: (id: Id, value: string) => void; id?: string; className?: string; minHeight?: boolean
@@ -11,9 +12,9 @@ export function FinanceFieldControl<Id extends string>({ field, change, id, clas
     {field.control === 'choice' ? <Select {...props} onChange={event => change(field.id, event.target.value)}>
       {field.options.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
     </Select> : field.input === 'multiline' ? <Textarea {...props} onChange={event => change(field.id, event.target.value)} />
-      : <Input {...props} type={field.input ?? 'text'} maxLength={field.maxLength}
+      : <FinanceInput {...props} type={field.input ?? (field.control === 'calendar' ? 'date' : 'text')} maxLength={field.maxLength}
         inputMode={field.control === 'decimal' ? 'decimal'
-          : field.control === 'integer' || (field.control === 'calendar' && !field.input) ? 'numeric' : undefined}
+          : field.control === 'integer' ? 'numeric' : undefined}
         onChange={event => change(field.id, event.target.value)} />}
   </FormField>
 }

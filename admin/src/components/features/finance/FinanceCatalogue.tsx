@@ -1,6 +1,7 @@
+import { FinanceInput } from './FinanceDateInput'
 import type { FinanceFactGroup, FinanceFormField } from '../../../lib/interface/catalogue.generated'
 import { FormField } from '../../shared/FormField'
-import { Input, Select, Textarea } from '../../shared/FormControls'
+import { Select, Textarea } from '../../shared/FormControls'
 
 /** Shared web renderers for translated values and basic catalogue controls. */
 export function FinanceFacts({ group }: { group: FinanceFactGroup }) {
@@ -23,7 +24,7 @@ export function FinanceCatalogueField({ field, disabled, choose, maxLength, onCh
       {choose ? <option value="">{choose}</option> : null}
       {field.options.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
     </Select> : field.control === 'statement' ? <Textarea {...props} rows={4} maxLength={maxLength} />
-      : <Input {...props} type={field.control === 'calendar' ? 'date' : field.control === 'integer' ? 'number' : 'text'}
+      : <FinanceInput {...props} type={field.control === 'calendar' ? 'date' : field.control === 'integer' ? 'number' : 'text'}
         inputMode={field.control === 'decimal' ? 'decimal' : undefined} maxLength={maxLength} />}
   </FormField>
 }

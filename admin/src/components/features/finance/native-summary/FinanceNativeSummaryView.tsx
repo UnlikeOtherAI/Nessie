@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { NativeSummary } from '../../../../facades/finance-native-summary/load'
 import { financeSummaryModel } from '../../../../facades/finance-native-summary/presentation'
+import { KeyValueList } from '../../../shared/KeyValueList'
 import { Section } from '../../../shared/PageBody'
 import { FinanceDataTable } from '../FinanceDataTable'
 
@@ -17,9 +18,9 @@ export const FinanceNativeSummaryView = ({ summary }: { summary: NativeSummary }
       {model.disputeNotice ? <p role="status">{model.disputeNotice}</p> : null}
       {model.scheduleNotice ? <p role="status">{model.scheduleNotice}</p> : null}
       {model.groups.map(group => <Section key={group.id} title={group.title}>
-        <dl className="grid gap-3">{group.facts.map(fact => <div key={fact.label}
-          className="flex flex-wrap justify-between gap-3"><dt>{fact.label}</dt><dd><bdi>{fact.value}</bdi></dd>
-        </div>)}</dl>
+        <KeyValueList className="finance-facts w-full max-w-xl" items={group.facts.map(fact => ({
+          label: fact.label, value: <bdi className="tabular-nums">{fact.value}</bdi>,
+        }))} />
       </Section>)}
     </Section>
   </div>

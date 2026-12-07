@@ -174,3 +174,18 @@ test('explicit namespace review retains edits made while its rejection proof is 
     assert.equal(f.writes.length, 0, 'review does not submit a replacement effect')
   } finally { release(); await f.close() }
 })
+
+test('retrying an unavailable issuer restores the configured form without writing', async () => {
+  const f = await mountIssuerEditor()
+  try {
+    f.failReads(true)
+    await act(async () => { f.editor.refresh() })
+    await f.waitFor(() => f.editor.record.isError)
+    assert.equal(Boolean(f.editor.canDisplay), false)
+    f.failReads(false)
+    await act(async () => { f.editor.refresh() })
+    await f.waitFor(() => Boolean(f.editor.canDisplay))
+    assert.equal(f.editor.draft.draft.form.legalName, 'Fixture Harbour Ltd')
+    assert.equal(f.writes.length, 0)
+  } finally { await f.close() }
+})

@@ -4,7 +4,7 @@ Research checked 7 December 2026. Scope covers ordinary private-sector employees
 
 ## Employment and first pay
 
-Use NAV’s 08E employer notification for insured relationships in 2026. Ordinary registration is due before the person starts work. Record the employment type, registration dates and employment relationship identifier. Simplified employment follows its own rules. [NAV 08E](https://nav.gov.hu/nyomtatvanyok/letoltesek/nyomtatvanykitolto_programok/nyomtatvanykitolto_programok_nav/08E) [Registration and reporting timing](https://nav.gov.hu/pfile/file?path=%2Fugyfeliranytu%2Fnezzen-utana%2Finf_fuz%2F2026%2F04.-Maganszemelyek-kulfoldrol-szarmazo-jovedelme-2026.02.20#page=29)
+Use NAV’s 08E employer notification for insured relationships in 2026. Ordinary registration is due before the person starts work. Record the employment type, registration dates and employment relationship identifier. Simplified employment follows its own rules. [NAV 08E](https://nav.gov.hu/nyomtatvanyok/letoltesek/nyomtatvanykitolto_programok/nyomtatvanykitolto_programok_nav/08E) [Registration and reporting timing (booklet 4, p. 29)](https://nav.gov.hu/ugyfeliranytu/nezzen-utana/inf_fuz/2026)
 
 ## Wages, working time and leave
 
@@ -14,7 +14,7 @@ Eligible employees ordinarily draw up to 15 working days of employer-funded sick
 
 ## Payroll and statutory reporting
 
-The monthly 2608 carries income tax, employee contributions, employer social contribution tax and person-level details. The ordinary deadline is the 12th of the following month. NAV updated the 2026 software and validation fields during the year. Preserve the form revision with every export. [NAV current 2608 and revision history](https://nav.gov.hu/nyomtatvanyok/letoltesek/nyomtatvanykitolto_programok/nyomtatvanykitolto_programok_nav/2608) [NAV monthly reporting rule](https://nav.gov.hu/pfile/file?path=%2Fugyfeliranytu%2Fnezzen-utana%2Finf_fuz%2F2026%2F04.-Maganszemelyek-kulfoldrol-szarmazo-jovedelme-2026.02.20#page=29)
+The monthly 2608 carries income tax, employee contributions, employer social contribution tax and person-level details. The ordinary deadline is the 12th of the following month. NAV updated the 2026 software and validation fields during the year. Preserve the form revision with every export. [NAV current 2608 and revision history](https://nav.gov.hu/nyomtatvanyok/letoltesek/nyomtatvanykitolto_programok/nyomtatvanykitolto_programok_nav/2608) [NAV monthly reporting rule (booklet 4, p. 29)](https://nav.gov.hu/ugyfeliranytu/nezzen-utana/inf_fuz/2026)
 
 NAV identifies 13% as the general social contribution tax rate from January 2022. Determine the applicable base and relief separately from employee insurance and income tax. [NAV employer social contribution tax](https://nav.gov.hu/ugyfeliranytu/adokulcsok_jarulekmertekek/szocialis_hozzajarulasi_ado/a-szocialis-hozzajarulasi-ado-merteke)
 

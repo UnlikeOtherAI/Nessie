@@ -3,39 +3,49 @@
     "title": "Siapkan pemberi kerja dan departemen",
     "text": [
       "Di <strong>Admin › Keuangan › Pemberi kerja dan departemen</strong>, tambahkan pemberi kerja dan pilih negara tersebut sebelum memasukkan detail legalnya. Di <strong>Penggajian</strong>, atur tanggal berlaku dan tentukan apakah orang kedua harus menyetujui. Tambahkan departemen beserta kode biayanya.",
-      "Di Admin › Keuangan › Akses, administrator platform dapat memberikan peran penggajian kepada anggota tim. Untuk pemberi persetujuan, pilih departemen tertentu atau semua departemen. Untuk mencabut peran, pilih opsi tanpa peran lalu simpan perubahan."
+      "Di Admin › Keuangan › Akses, administrator tim yang berwenang atau administrator platform dapat memilih anggota tim dan mencentang peran penggajiannya. Pilih departemen tertentu atau semua departemen untuk pemberi persetujuan. Untuk mencabut peran, hapus centangnya lalu simpan.",
+      "Seorang <strong>Manajer penggajian</strong> menyiapkan penggajian. Seorang <strong>Persetuju penggajian</strong> meninjau departemen yang ditugaskan kepadanya. Berikan kedua peran tersebut saat diperlukan dan berikan izin terpisah untuk tugas seperti mengekspor penggajian. Jika Anda satu-satunya administrator tim, pilih <strong>diri Anda</strong> di Admin › Keuangan › Akses › Peran penggajian. Pilih <strong>Manajer penggajian</strong> untuk menyiapkan proses penggajian dan <strong>Pengaturan penggajian</strong> untuk mengatur pemberi kerja dan preferensi persetujuan. Untuk menyetujui penggajian sendiri, pilih juga <strong>Persetuju penggajian</strong> lalu <strong>Simpan peran</strong>. Sebelum memulai, buka Pengaturan keuangan › Penggajian › Persetujuan dan nonaktifkan <strong>Perlu persetujuan orang kedua</strong>. Tampilnya menu Keuangan tidak memberi akses ke gaji."
     ]
   },
   "financePayrollTime": {
     "title": "Catat jam kerja dan ketidakhadiran",
     "text": [
       "Di <strong>Keuangan › Penggajian › Waktu dan ketidakhadiran</strong>, pilih periode penggajian dan satu orang. Catat jam kerja atau cutinya untuk setiap hari. Periksa dan setujui entri tersebut sebelum menggunakannya dalam penggajian.",
-      "Untuk mencatat jam kerja Anda sendiri, buka <strong>Keuangan › Gaji dan pengeluaran saya › Waktu dan ketidakhadiran</strong>."
+      "Untuk mencatat jam kerja Anda sendiri, buka <strong>Keuangan › Gaji dan pengeluaran saya › Waktu dan ketidakhadiran</strong>.",
+      "Pilih <strong>Masukkan jam kerja</strong> untuk menempelkan baris atau mengunggah file. Cocokkan nomor gaji, tanggal, dan jamnya. Beri nama kolom jam tambahan sesuai tarif yang disepakati. Tinjau setiap baris lalu impor. Temukan file aslinya dan batalkan impor yang belum tersentuh dalam riwayat proses penggajian. Untuk menetapkan tarif, buka kontrak orang tersebut dan pilih <strong>Tarif per jam dan waktu</strong>."
     ]
   },
   "financePayrollImport": {
     "title": "Impor orang atau jumlah gaji",
     "text": [
-      "Di <strong>Orang di penggajian</strong>, pilih <strong>Impor orang</strong>. Untuk jumlah dari penyedia jasa penggajian Anda, buka draf proses penggajian dan pilih <strong>Masukkan jumlah</strong>. Cocokkan kolomnya, periksa barisnya, lalu terapkan impor tersebut."
+      "Di <strong>Orang di penggajian</strong>, pilih <strong>Impor orang</strong>. Untuk jumlah dari penyedia jasa penggajian Anda, buka draf proses penggajian dan pilih <strong>Masukkan jumlah</strong>. Cocokkan kolomnya, periksa barisnya, lalu terapkan impor tersebut.",
+      "Buka <strong>Orang di penggajian › Impor › Impor sebelumnya</strong> untuk menemukan file aslinya atau membatalkan impor orang yang datanya belum digunakan. Setelah impor, buka orang yang diimpor untuk menghubungkannya dengan anggota tim yang dipilih. Untuk mengubah tautan nanti, buka <strong>Kontrak</strong> orang tersebut dan pilih <strong>Ubah anggota tim</strong>.",
+      "Saat meninjau baris impor yang membuat orang baru, Anda dapat memilih anggota tim saat ini untuk menautkan masuk mereka."
     ]
   },
   "financePayrollPayslips": {
     "title": "Temukan slip gaji Anda",
     "text": [
-      "Di <strong>Keuangan › Gaji dan pengeluaran saya › Slip gaji</strong>, konfirmasi identitas Anda untuk melihat dan mengunduh slip gaji yang telah diterbitkan."
+      "Di <strong>Keuangan › Gaji dan pengeluaran saya › Slip gaji</strong>, konfirmasi identitas Anda untuk melihat dan mengunduh slip gaji yang telah diterbitkan.",
+      "Staf penggajian yang berwenang dapat membuka slip gaji yang telah diterbitkan dari proses penggajian yang sudah selesai dan mengonfirmasi identitasnya saat diminta."
     ]
   },
   "financePayroll": {
     "title": "Memproses penggajian",
     "steps": [
-      "Di Keuangan, buka daftar karyawan. Tambahkan nomor karyawan dan ketentuan kontrak beserta tanggal berlakunya.",
+      "Di Keuangan, buka daftar karyawan. Tambahkan nomor karyawan dan ketentuan kontrak beserta tanggal berlakunya. Saat menambahkan seseorang ke penggajian, masukkan namanya sesuai dengan tampilan yang diinginkan pada slip gaji. Menautkan masuk mereka bersifat opsional. Anda dapat memperbaiki namanya nanti dengan menyebutkan alasannya. Slip gaji yang telah diterbitkan menyimpan nama saat diterbitkan.",
       "Di Penggajian, pilih <strong>Mulai proses penggajian</strong> dan tentukan pemberi kerja. Periksa tanggal mingguan atau bulanan yang disarankan, lalu sesuaikan periode dan <strong>Tanggal bayar</strong> aktual bila perlu. Untuk penggajian Inggris, periksa <strong>Tanggal bayar untuk pajak Inggris</strong> terpisah yang digunakan untuk PAYE. Ubah tanggal PAYE jika perlu.",
       "Buka catatan setiap karyawan untuk memeriksa penghasilan, potongan, dan iuran pemberi kerja. Saat memasukkan angka secara manual, catat sumbernya. Untuk menggunakan item reguler yang telah dikonfigurasi, pilih <strong>Tambahkan item gaji reguler</strong>, tentukan itemnya, lalu masukkan jumlahnya.",
       "Buka <strong>Apa yang berubah</strong> untuk membandingkan gaji yang diterima dengan proses penggajian sebelumnya yang sudah selesai untuk pemberi kerja dan mata uang yang sama. Buka <strong>Total</strong> untuk melihat subtotal per departemen. Peninjauan ini hanya mencakup orang dan total yang dapat Anda akses.",
+      "Sebelum persetujuan, sertakan semua orang yang memenuhi syarat untuk proses penggajian tersebut atau catat alasan untuk setiap pengecualian. Saat mengecualikan seseorang dari sebuah proses, tentukan apakah mereka tidak berhak atas bayaran untuk periode tersebut atau akan dibayar nanti, lalu tambahkan catatan.",
       "Ikuti aturan persetujuan proses penggajian tersebut. Selesaikan prosesnya untuk menerbitkan slip gaji. Untuk memperbaiki proses yang sudah selesai, buka proses tersebut dan buat koreksi atas selisihnya."
     ],
     "after": [
-      "Gunakan penyedia jasa penggajian atau proses pelaporan yang biasa Anda pakai untuk mengajukan laporan."
+      "Buka <strong>Perlu perhatian</strong> di halaman Penggajian untuk menemukan proses penggajian yang dapat Anda setujui atau selesaikan. Jika sebuah proses memerlukan persetuju kedua, minta orang lain dengan peran persetujuan penggajian untuk meninjaunya.",
+      "Untuk gaji yang ditangguhkan, buka penggajian lanjutan untuk periode asal dari <strong>Perlu perhatian</strong>. Periksa slip gaji yang sudah diterbitkan untuk tanggal yang tumpang tindih beserta koreksinya. Pilih <strong>Masukkan sisa gaji</strong> atau <strong>Konfirmasi bahwa slip gaji mencakup seluruh gaji</strong> dan catat alasannya. Selesaikan penggajian lanjutan untuk menghapus pengingat.",
+      "Untuk memperbaiki ketentuan sebelumnya, buka <strong>Kontrak</strong> orang tersebut dan pilih <strong>Perbaiki kesalahan</strong>. Pilih versinya, masukkan detail yang benar, dan berikan alasan. Tinjau daftar proses penggajian terkunci yang tercantum di sana. Untuk proses yang sudah selesai, pilih <strong>Siapkan koreksi</strong> untuk membuka draf bagi selisihnya.",
+      "Setelah membayar di luar Nessie, buka <strong>Pembayaran</strong> dalam proses yang sudah selesai dan pilih <strong>Tandai sebagai dibayar</strong>. Hapus centang pada orang yang belum Anda bayar. Masukkan tanggal dan sumber pembayaran, lalu tambahkan referensi pembayaran jika ada dan simpan. Untuk membatalkan catatan, berikan alasannya. Catatan asli tetap tersimpan di Riwayat. Tanggal pembayaran mengikuti zona waktu pelaporan buku keuangan. UTC digunakan sampai zona waktu ditetapkan.",
+      "Untuk 27 negara Uni Eropa dan Britania Raya, ekspor kertas kerja bagi akuntan Anda. Jika ekspor mencakup gaji Anda sendiri, konfirmasikan identitas Anda. Gunakan penyedia jasa penggajian atau proses pelaporan yang biasa Anda pakai untuk mengajukan laporan."
     ]
   },
   "teamFinance": {
@@ -44,6 +54,7 @@
       "Pilih tim Anda lalu buka <strong>Keuangan</strong> di navigasi utama. Setiap tim memiliki catatannya sendiri. Akses Anda dalam tim tersebut menentukan apa yang dapat Anda lihat dan ubah.",
       "Buka Akses di pengaturan Keuangan. Administrator tim yang berwenang dapat memberi anggota peran pembaca buku kas atau pemegang buku.",
       "Buka filter di samping judul daftar untuk mencari atau mempersempit hasil. Angka pada ikon menunjukkan jumlah filter aktif.",
+      "Ketuk atau klik kolom tanggal untuk membuka kalender. Pilih hari untuk tanggal tertentu, atau pilih bulan jika kolom meminta bulan.",
       "Saat penyiapan, pilih <strong>Lihat contoh</strong> untuk melihat data fiktif. Di buku kas tim, Anda mencatat uang yang sudah berpindah. Bahkan entri transfer hanya mencatat perpindahan dalam pembukuan Anda.",
       "Jika program yang terhubung meminta perubahan kepemilikan pembukuan Xero, buka <strong>Aplikasi</strong> › <strong>Xero</strong> › <strong>Ringkasan</strong>. Pilih koneksi tim dan periksa organisasi Xero, lalu konfirmasi atau tolak permintaan. Keuangan Nessie dapat digunakan tanpa Xero."
     ],
@@ -53,6 +64,7 @@
       "<financePayrollTime>Catat jam kerja dan ketidakhadiran</financePayrollTime>",
       "<financePayrollImport>Impor orang atau jumlah gaji</financePayrollImport>",
       "<financePayrollPayslips>Temukan slip gaji Anda</financePayrollPayslips>",
+      "<financePayrollDetails>Periksa rincian penggajian Anda</financePayrollDetails>",
       "<financeClientBalance>Periksa saldo klien</financeClientBalance>",
       "<financeAccounts>Tinjau akun dan koreksi transaksi</financeAccounts>",
       "<financeCategories>Beri kategori dan tag pada transaksi</financeCategories>",
@@ -90,7 +102,7 @@
     "title": "Simpan dan posting kwitansi pengeluaran",
     "steps": [
       "Filter bukti transaksi berdasarkan status. Terapkan rentang tanggal di Transaksi untuk memperbarui daftar.",
-      "Di Keuangan, buka Gaji dan pengeluaran saya, tambahkan bukti pembayaran, sebutkan siapa yang membayar, lalu kirim ke bagian pembukuan. Pantau statusnya di sini. Petugas pembukuan dapat menerima bukti yang menunggu pemeriksaan atau mengembalikannya beserta alasan. Untuk mengunduh slip gaji yang sudah diterbitkan, buka Slip gaji dan konfirmasikan identitas Anda.",
+      "Di Keuangan, buka Gaji dan pengeluaran saya, tambahkan bukti pembayaran, sebutkan siapa yang membayar, lalu kirim ke bagian pembukuan. Pantau statusnya di sini. Petugas pembukuan dapat menerima bukti yang menunggu pemeriksaan atau mengembalikannya beserta alasan. Untuk mengunduh slip gaji yang sudah diterbitkan, buka Slip gaji dan konfirmasikan identitas Anda. Bagian bukti pengeluaran menunjukkan jumlah bukti pengeluaran karyawan yang menunggu pemeriksaan. Setelah menerima salah satunya, Anda dapat membukanya di buku kas. Setelah Anda mengirim ulang tanda terima yang dikembalikan, Anda dan petugas pembukuan dapat membuka <strong>Pengiriman sebelumnya</strong> pada detail tanda terima untuk melihat data sebelumnya dan alasan pengembalian. Berkas asli tetap terlampir.",
       "Buka <strong>Keuangan</strong> › <strong>Kwitansi</strong>. Tambahkan pemasok bila perlu, lalu pilih <strong>Tambah kwitansi</strong> dan lampirkan XML, PDF, JPEG, atau PNG asli, hingga 10 MiB. Masukkan jumlah dan mata uang yang tertera pada kwitansi. Anda juga dapat meminta saran saat menambahkan bukti pembayaran. Anda juga dapat memotret struk dengan ponsel. Sebelum menyimpannya, pastikan tanggal dan jumlah total terbaca di pratinjau. Minta pembacaan nama pedagang, tanggal, mata uang, jumlah total, dan PPN yang tercetak. Periksa hasilnya dan isi data yang belum terbaca sebelum menyimpan.",
       "Buka kwitansi yang tersimpan dan pilih <strong>Catat pengeluaran</strong>. Pilih akun yang aktif dalam mata uang kwitansi lalu masukkan tanggal pembayaran yang sebenarnya. Anda dapat mengunduh berkas asli dari kwitansi.",
       "Untuk mengoreksi kwitansi yang sudah diposting, lepaskan dahulu pencocokan rekening koran bank dari transaksinya. Buka kwitansi, pilih <strong>Batalkan kwitansi</strong>, lalu berikan alasan dan tanggal koreksi. Kwitansi asli dan koreksinya tetap tersimpan di <strong>Riwayat kwitansi</strong>.",
@@ -173,7 +185,8 @@
     ],
     "after": [
       "Ekspor mencakup rincian rekening koran bank yang berakhir pada periode yang dipilih beserta tautan ke dokumen aslinya. Ekspor juga mencakup piutang dan tagihan pemasok hingga tanggal akhir, jika tersedia. Ekspor mencantumkan bagian apa pun yang tidak dapat disertakan. Untuk mengunduh ekspor tersimpan yang berisi piutang, Anda memerlukan akses ke catatan tersebut.",
-      "Untuk tim yang memiliki piutang tercatat, Anda dapat membekukan ekspor sebelum menambahkan akun kas. Anda memerlukan izin untuk melihat dan membuat catatan kas serta membaca piutang tim."
+      "Untuk tim yang memiliki piutang tercatat, Anda dapat membekukan ekspor sebelum menambahkan akun kas. Anda memerlukan izin untuk melihat dan membuat catatan kas serta membaca piutang tim.",
+      "Di <strong>Akhir bulan</strong>, pengguna dengan izin ekspor yang sah dapat mengunduh ZIP penggajian secara terpisah. File penggajian tersebut mencakup total item gaji, daftar pembayaran, dan slip gaji. Jika Anda juga memiliki akses ekspor kas, Anda dapat memilih untuk menyertakan penggajian dalam ZIP kas. Di proses penggajian yang sudah selesai, Unduh untuk akuntan menyimpan CSV berisi item gaji dan orang-orang yang tidak disertakan beserta catatan mereka."
     ]
   },
   "financeAccountingStatements": {
@@ -461,6 +474,13 @@
     "text": [
       "Buka <strong>Admin › Pengaturan keuangan › Pengaturan buku besar</strong>, lalu pilih mata uang dan tanggal awal. Tambahkan akun di sini. Di <strong>Finance › General ledger</strong>, bukukan saldo awal untuk tanggal tersebut. Tinjau catatan dan kurs sebelum membukukan, balik jurnal jika diperlukan, lalu tutup periode yang sudah diperiksa.",
       "Tinjau usulan program di Buku besar. Periksa dokumen yang belum dibukukan sebelum menutup periode dan catat penyesuaian berikutnya dalam periode terbuka."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Periksa rincian penggajian Anda",
+    "text": [
+      "Di <strong>Keuangan › Gaji dan pengeluaran saya › Detail saya</strong>, konfirmasi identitas Anda untuk melihat detail penggajian Anda saat ini. Pilih <strong>Beri tahu penggajian ada yang berubah</strong>, pilih kategori, lalu kirim permintaannya. Periksa hasilnya di <strong>Permintaan perubahan</strong>. Staf penggajian dapat meninjau permintaan tersebut dari <strong>Orang di penggajian</strong>.",
+      "Jelaskan apa yang perlu diubah dalam permintaan dan tambahkan tanggal berlakunya jika diketahui. Anda dapat menarik permintaan selama masih tertunda."
     ]
   }
 }

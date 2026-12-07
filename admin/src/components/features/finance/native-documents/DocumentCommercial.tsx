@@ -44,13 +44,13 @@ export const DocumentCommercial = ({ document }: { document: FinanceNativeDocume
     </Section>
     <Section title={t('lines')}>
       {document.kind === 'credit' ? <p className="text-sm text-[color:var(--tx2)]">{t('credit.lineNote')}</p> : null}
-      <DataTable expandable={false} label={t('lines')} rows={rows} rowKey={line => line.lineId} layout="fixed" stackBelowSm
+      <DataTable viewportClassName="finance-table" expandable={false} label={t('lines')} rows={rows} rowKey={line => line.lineId} layout="fixed" stackBelowSm
         columns={[
           { key: 'description', header: t('description'), render: line => line.description ?? t('missingDescription') },
-          { key: 'net', header: t('net'), render: line => money(line.netAmount) },
-          { key: 'tax', header: t('tax'), render: line => line.taxComponents.length
+          { key: 'net', align: 'right', header: t('net'), render: line => money(line.netAmount) },
+          { key: 'tax', align: 'right', header: t('tax'), render: line => line.taxComponents.length
             ? line.taxComponents.map(component => <div key={component.componentId}>{money(component.amount)}</div>) : t('noTax') },
-          { key: 'gross', header: t(document.kind + '.gross'), render: line => money(line.grossAmount) },
+          { key: 'gross', align: 'right', header: t(document.kind + '.gross'), render: line => money(line.grossAmount) },
         ]} />
       <dl className="grid gap-3 sm:grid-cols-3">
         {(['netAmount', 'taxAmount', 'grossAmount'] as const).map(field => <div key={field}>

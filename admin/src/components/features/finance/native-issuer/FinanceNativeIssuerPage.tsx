@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
 import { useIssuerEditor } from '../../../../facades/finance-native-issuer/useIssuerEditor'
 import { issuerFormPresentation, issuerPagePresentation, issuerTabs } from '../../../../facades/finance-native-issuer/presentation'
-import type { FinanceNativeIssuerGateway } from '../../../../facades/finance-native-issuer/gateway'
+import { issuerFailure, type FinanceNativeIssuerGateway } from '../../../../facades/finance-native-issuer/gateway'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
@@ -25,7 +25,9 @@ const IssuerEditorPage = ({ gateway, embedded }: { gateway: FinanceNativeIssuerG
   const actions = editor.discovery.data?.actions
   const model = issuerPagePresentation({
     buffer, tab, history, state: editor.state, active: editor.active,
-    failed: editor.discovery.isError || editor.record.isError,
+    failure: editor.discovery.isError ? issuerFailure(editor.discovery.error)
+      : editor.record.isError ? issuerFailure(editor.record.error) : null,
+    loadingRecord: Boolean(editor.discovery.data?.ledgerId && editor.record.isLoading),
     canDisplay: Boolean(editor.canDisplay), canConfigure: Boolean(editor.canConfigure),
     canRebase: editor.canRebaseSetup,
     canView: Boolean(actions?.view),
@@ -92,7 +94,7 @@ const IssuerEditorPage = ({ gateway, embedded }: { gateway: FinanceNativeIssuerG
             </> : null}
           </> : null}
         </> : null}
-        {readNotice ? <><p role={readNotice.alert ? 'alert' : 'status'}>{readNotice.message}</p>{refresh}</> : null}
+        {readNotice ? <><p role={readNotice.alert ? 'alert' : 'status'}>{readNotice.message}</p>{readNotice.retry && refresh}</> : null}
       </div>
   return embedded ? content : <div className="flex h-full min-h-0 min-w-0 flex-col">
     <ScreenHeader title={model.title} leading={<Icon name="organisation" size="lg" />} wrapTitle

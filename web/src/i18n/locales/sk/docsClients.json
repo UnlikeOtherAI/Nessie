@@ -3,39 +3,49 @@
     "title": "Nastavenie zamestnávateľov a útvarov",
     "text": [
       "V časti <strong>Správa › Financie › Zamestnávatelia a útvary</strong> pridajte zamestnávateľa a pred zadaním jeho právnych údajov vyberte krajinu. V časti <strong>Mzdy</strong> nastavte dátum účinnosti a to, či musí druhá osoba schváliť. Pridajte oddelenia a ich nákladové kódy.",
-      "V časti Správa › Financie › Prístup môže správca platformy prideliť členovi tímu mzdovú rolu. Pre schvaľovateľa vyberte konkrétne oddelenia alebo všetky oddelenia. Ak chcete rolu odobrať, vyberte možnosť bez roly a uložte zmenu."
+      "V časti Správa › Financie › Prístup môže poverený správca tímu alebo správca platformy vybrať člena tímu a začiarknuť jeho mzdové roly. Pre schvaľovateľa vyberte konkrétne alebo všetky oddelenia. Rolu odoberiete zrušením začiarknutia a uložením zmeny.",
+      "<strong>Správca miezd</strong> pripravuje mzdy. <strong>Schvaľovateľ miezd</strong> kontroluje mzdy pridelených oddelení. Podľa potreby prideľte obe roly a udeľte samostatné oprávnenia na úkony, ako je export miezd. Ak ste jediným správcom tímu, v časti Správa › Financie › Prístup › Mzdové roly vyberte <strong>seba</strong>. Na prípravu výpočtu miezd zvoľte <strong>Správca miezd</strong> a na nastavenie zamestnávateľov a pravidiel schvaľovania <strong>Nastavenie miezd</strong>. Ak chcete výpočet sami schváliť, vyberte tiež <strong>Schvaľovateľ miezd</strong> a zvoľte <strong>Uložiť rolu</strong>. Pred začatím výpočtu v časti Nastavenia financií › Mzdy › Schvaľovanie vypnite možnosť <strong>Musí schváliť druhá osoba</strong>. Samotné zobrazenie sekcie Financie nesprístupní mzdy."
     ]
   },
   "financePayrollTime": {
     "title": "Zaznamenanie hodín a neprítomností",
     "text": [
       "V časti <strong>Financie › Mzdy › Čas a neprítomnosti</strong> vyberte výplatné obdobie a osobu. Zaznamenajte jej hodiny alebo dovolenku za každý deň. Pred použitím záznamov v mzdách ich skontrolujte a schvaľte.",
-      "Ak chcete zaznamenať vlastný pracovný čas, otvorte <strong>Financie › Moja mzda a náklady › Čas a neprítomnosti</strong>."
+      "Ak chcete zaznamenať vlastný pracovný čas, otvorte <strong>Financie › Moja mzda a náklady › Čas a neprítomnosti</strong>.",
+      "Zvoľte <strong>Importovať hodiny</strong> a prilepte riadky alebo nahrajte súbor. Priraďte mzdové číslo, dátum a hodiny. Stĺpce s prácou navyše pomenujte podľa dohodnutých sadzieb. Skontrolujte každý riadok a údaje importujte. V histórii spracovania miezd nájdete pôvodný súbor a môžete vrátiť nezmenený import. Sadzbu nastavíte v zmluve osoby v časti <strong>Hodinové sadzby a čas</strong>."
     ]
   },
   "financePayrollImport": {
     "title": "Import osôb alebo mzdových súm",
     "text": [
-      "V časti <strong>Osoby v mzde</strong> vyberte možnosť <strong>Import osôb</strong>. Ak ide o sumy z vášho poskytovateľa miezd, otvorte koncept spracovania miezd a vyberte možnosť <strong>Načítať sumy</strong>. Spárovaním stĺpcov skontrolujte riadky a import použite."
+      "V časti <strong>Osoby v mzde</strong> vyberte možnosť <strong>Import osôb</strong>. Ak ide o sumy z vášho poskytovateľa miezd, otvorte koncept spracovania miezd a vyberte možnosť <strong>Načítať sumy</strong>. Spárovaním stĺpcov skontrolujte riadky a import použite.",
+      "Otvorte <strong>Osoby na výplatnej listine › Importovať › Predchádzajúce importy</strong> a vyhľadajte pôvodný súbor alebo vráťte import, ktorého záznamy sa ešte nepoužili. Po importe otvorte záznam osoby a prepojte ju s členom vybraného tímu. Neskôr zmeníte prepojenie v časti <strong>Mzda a zmluva</strong> voľbou <strong>Zmeniť člena tímu</strong>.",
+      "Pri kontrole riadku importu, ktorý vytvára novú osobu, môžete vybrať člena aktuálneho tímu a prepojiť jeho prihlásenie."
     ]
   },
   "financePayrollPayslips": {
     "title": "Nájdenie výplatných pások",
     "text": [
-      "V časti <strong>Financie › Moja mzda a náklady › Výplatné pásky</strong> potvrďte svoju identitu, aby ste si mohli zobraziť a prevziať vydané výplatné pásky."
+      "V časti <strong>Financie › Moja mzda a náklady › Výplatné pásky</strong> potvrďte svoju identitu, aby ste si mohli zobraziť a prevziať vydané výplatné pásky.",
+      "Mzdoví pracovníci s oprávnením môžu otvoriť vydané výplatné pásky z dokončenej výplaty. Na výzvu potvrdia svoju totožnosť."
     ]
   },
   "financePayroll": {
     "title": "Spracovanie miezd",
     "steps": [
-      "Vo financiách otvorte zoznam zamestnancov. Pridajte osobné číslo a zmluvné podmienky s dátumom účinnosti.",
+      "Vo financiách otvorte zoznam zamestnancov. Pridajte osobné číslo a zmluvné podmienky s dátumom účinnosti. Keď niekoho pridávate do miezd, zadajte meno tak, ako má vyzerať na výplatných páskach. Prepojenie prihlásenia je voliteľné. Meno môžete neskôr opraviť s uvedením dôvodu. Vydané výplatné pásky si zachovávajú meno, s akým boli vydané.",
       "V mzdovom module vyberte <strong>Začať výplatný cyklus</strong> a vyberte zamestnávateľa. Skontrolujte navrhované týždenné alebo mesačné termíny a podľa potreby upravte obdobie a skutočný termín v poli <strong>Deň výplaty</strong>. Pri britskej mzde skontrolujte samostatný údaj <strong>Dátum výplaty na daňové účely v Spojenom kráľovstve</strong>, ktorý sa používa pre PAYE. V prípade potreby upravte dátum pre PAYE.",
       "Otvorte záznam každej osoby a skontrolujte príjmy, zrážky a odvody platené zamestnávateľom. Pri ručnom zadávaní súm uveďte zdroj. Ak chcete použiť nastavenú bežnú položku, vyberte <strong>Pridať bežnú mzdovú položku</strong>, vyberte položku a zadajte jej sumu.",
       "Otvorte <strong>Čo sa zmenilo</strong> a porovnajte čistú výplatu s predchádzajúcim dokončeným výplatným cyklom pre rovnakého zamestnávateľa a menu. Otvorte <strong>Súhrny</strong> a pozrite si medzisúčty podľa oddelení. Kontrola zahŕňa iba osoby a súhrny, ku ktorým máte prístup.",
+      "Pred schválením zahrňte všetkých, ktorí patria do výplaty, alebo zaznamenajte dôvod každého vylúčenia. Keď niekoho vylúčite z výplaty, uveďte, či mu za obdobie neprináleží žiadna mzda, alebo mu bude vyplatené neskôr, a pridajte poznámku.",
       "Postupujte podľa pravidla na schválenie spracovania miezd. Spracovanie miezd dokončite, aby ste vydali výplatné pásky. Ak chcete opraviť dokončené spracovanie miezd, otvorte ho a vytvorte opravu rozdielu."
     ],
     "after": [
-      "Výkazy podajte prostredníctvom svojho obvyklého poskytovateľa mzdových služieb alebo podľa zaužívaného postupu."
+      "Na stránke miezd otvorte <strong>Vyžaduje pozornosť</strong> a vyhľadajte výplaty, ktoré môžete schváliť alebo dokončiť. Ak treba druhého schvaľovateľa, požiadajte inú osobu s touto rolou.",
+      "Pri odloženej mzde otvorte v časti <strong>Vyžaduje pozornosť</strong> nadväzujúci výpočet za pôvodné obdobie. Skontrolujte už vydané výplatné pásky za prekrývajúce sa dátumy a ich opravy. Zvoľte <strong>Zadať zostávajúcu mzdu</strong> alebo <strong>Potvrdiť, že pásky zahŕňajú celú mzdu</strong>, a uveďte dôvod. Dokončením nadväzujúceho výpočtu odstránite pripomienku.",
+      "Ak chcete opraviť staršie podmienky, otvorte <strong>Mzda a zmluva</strong> a vyberte <strong>Opraviť chybu</strong>. Vyberte verziu, zadajte správne údaje a uveďte dôvod. Skontrolujte uvedené uzamknuté výplaty. Pri dokončenej výplate zvoľte <strong>Pripraviť opravu</strong> a otvorte koncept na zaúčtovanie rozdielu.",
+      "Po platbe mimo Nessie otvorte <strong>Platby</strong> v dokončenej výplate a zvoľte <strong>Označiť ako zaplatené</strong>. Odškrtnite ľudí, ktorých ste ešte nezaplatili. Zadajte dátum a odkiaľ ste platili, potom pridajte referenciu platby, ak ju máte, a uložte. Ak chcete záznam zrušiť, uveďte dôvod. Originál zostáva v Histórii. Pre dátum platby platí časové pásmo výkazov finančnej knihy. Do nastavenia sa používa UTC.",
+      "Pre 27 krajín EÚ a Spojené kráľovstvo exportujte podklady pre účtovníka. Ak export zahŕňa aj vašu mzdu, potvrďte svoju totožnosť. Výkazy podajte prostredníctvom svojho obvyklého poskytovateľa mzdových služieb alebo podľa zaužívaného postupu."
     ]
   },
   "teamFinance": {
@@ -44,6 +54,7 @@
       "Vyberte tím a v hlavnej navigácii otvorte <strong>Financie</strong>. Každý tím má vlastné záznamy. Vaše prístupové práva v danom tíme určujú, čo môžete vidieť a meniť.",
       "V nastaveniach financií otvorte časť Prístup. Oprávnený správca tímu môže členovi prideliť rolu čitateľa peňažného denníka alebo účtovníka.",
       "Pri názve zoznamu otvorte filtre a vyhľadajte položku alebo zúžte výsledky. Číslo na ikone udáva počet aktívnych filtrov.",
+      "Ťuknutím alebo kliknutím na pole dátumu otvoríte kalendár. V poli dátumu vyberte deň, v poli mesiaca vyberte mesiac.",
       "Pri nastavovaní financií zvoľte <strong>Zobraziť príklad</strong> a prezrite si ukážkové záznamy. V pokladničnej knihe tímu zaznamenávate peňažné pohyby, ktoré už prebehli. Aj záznam prevodu len zachytáva pohyb vo vašich účtovných knihách.",
       "Ak pripojený program požiada o zmenu správy účtovníctva v Xero, otvorte <strong>Aplikácie</strong> › <strong>Xero</strong> › <strong>Prehľad</strong>. Vyberte pripojenie tímu a skontrolujte organizáciu v Xero, potom žiadosť potvrďte alebo zamietnite. Financie v Nessie fungujú aj bez Xero."
     ],
@@ -53,6 +64,7 @@
       "<financePayrollTime>Zaznamenanie hodín a neprítomností</financePayrollTime>",
       "<financePayrollImport>Import osôb alebo mzdových súm</financePayrollImport>",
       "<financePayrollPayslips>Nájdenie výplatných pások</financePayrollPayslips>",
+      "<financePayrollDetails>Skontrolujte svoje mzdové údaje</financePayrollDetails>",
       "<financeClientBalance>Skontrolujte zostatok klienta</financeClientBalance>",
       "<financeAccounts>Kontrola účtov a oprava transakcií</financeAccounts>",
       "<financeCategories>Kategorizácia a označovanie transakcií</financeCategories>",
@@ -90,7 +102,7 @@
     "title": "Vytvorenie a zaúčtovanie výdavkového dokladu",
     "steps": [
       "Účtenky môžete filtrovať podľa stavu. Ak chcete aktualizovať zoznam transakcií, použite rozsah dátumov.",
-      "Vo financiách otvorte časť Moja výplata a výdavky, pridajte účtenku, uveďte, kto platil, a odošlite ju do účtárne. Tu uvidíte jej stav. Účtovník ju môže prijať alebo vrátiť s odôvodnením medzi účtenkami na kontrolu. Ak chcete stiahnuť vystavenú výplatnú pásku, otvorte výplatné pásky a potvrďte svoju totožnosť.",
+      "Vo financiách otvorte časť Moja výplata a výdavky, pridajte účtenku, uveďte, kto platil, a odošlite ju do účtárne. Tu uvidíte jej stav. Účtovník ju môže prijať alebo vrátiť s odôvodnením medzi účtenkami na kontrolu. Ak chcete stiahnuť vystavenú výplatnú pásku, otvorte výplatné pásky a potvrďte svoju totožnosť. V prehľade dokladov vidíte, koľko dokladov zamestnancov čaká na kontrolu. Po prijatí môžete doklad otvoriť v pokladničnej knihe. Po opätovnom odoslaní vrátenej účtenky si vy aj účtovník môžete v detaile účtenky otvoriť <strong>Predchádzajúce podania</strong> a pozrieť si pôvodné údaje a dôvod vrátenia. Pôvodný súbor zostáva priložený.",
       "Otvorte <strong>Financie</strong> › <strong>Doklady</strong>. Ak treba, pridajte dodávateľa, potom zvoľte <strong>Pridať doklad</strong> a priložte originál vo formáte XML, PDF, JPEG alebo PNG, najviac 10 MiB. Zadajte sumu a menu uvedené na doklade. O návrh môžete požiadať aj pri pridávaní dokladu. Účtenku môžete aj odfotiť telefónom. Pred uložením v náhľade skontrolujte, či sú dátum a celková suma čitateľné. Môžete načítať obchodníka, dátum, menu, celkovú sumu a uvedenú DPH. Pred uložením skontrolujte hodnoty a chýbajúce údaje doplňte ručne.",
       "Otvorte uložený doklad a zvoľte <strong>Zaznamenať výdavok</strong>. Vyberte aktívny účet v mene dokladu a zadajte skutočný dátum úhrady. Originál si môžete stiahnuť z dokladu.",
       "Ak chcete upraviť zaúčtovaný doklad, najprv odstráňte jeho párovanie s bankovým výpisom v príslušnej transakcii. Otvorte doklad, zvoľte <strong>Stornovať doklad</strong> a uveďte dôvod a dátum opravy. Pôvodný záznam aj oprava zostanú v sekcii <strong>História dokladov</strong>.",
@@ -173,7 +185,8 @@
     ],
     "after": [
       "Export obsahuje údaje o bankových výpisoch končiacich vo vybranom období a odkazy na ich originály. Ak sú k dispozícii, zahŕňa pohľadávky a dodávateľské faktúry až do koncového dátumu. Export uvádza všetky sekcie, ktoré nemohol zahrnúť. Na stiahnutie uloženého exportu s pohľadávkami potrebujete prístup k týmto záznamom.",
-      "Pre tím so zaznamenanými pohľadávkami môžete zmraziť export pred pridaním pokladničného účtu. Potrebujete oprávnenie zobraziť a vytvárať pokladničné záznamy a čítať pohľadávky tímu."
+      "Pre tím so zaznamenanými pohľadávkami môžete zmraziť export pred pridaním pokladničného účtu. Potrebujete oprávnenie zobraziť a vytvárať pokladničné záznamy a čítať pohľadávky tímu.",
+      "V časti <strong>Koniec mesiaca</strong> môžu oprávnení používatelia na export stiahnuť samostatný mzdový súbor ZIP. Súbory obsahujú súčty mzdových položiek, zoznam platieb a výplatné pásky. Ak máte aj prístup na export hotovosti, môžete zahrnúť mzdy do hotovostného súboru ZIP. V dokončenej výplate uloží tlačidlo „Stiahnuť pre účtovníka“ súbor CSV s mzdovými položkami a všetkými vylúčenými osobami spolu s ich poznámkami."
     ]
   },
   "financeAccountingStatements": {
@@ -461,6 +474,13 @@
     "text": [
       "Otvorte <strong>Správa › Nastavenia financií › Nastavenia hlavnej knihy</strong> a vyberte menu a prvý účtovný deň. Tu pridajte účty. V časti <strong>Finance › General ledger</strong> zaúčtujte k tomuto dňu počiatočné zostatky. Pred zaúčtovaním skontrolujte uložené doklady a kurzy, v prípade potreby účtujte storno a uzavrite skontrolované obdobie.",
       "Návrhy programov kontrolujte v hlavnej knihe. Pred uzávierkou skontrolujte nezaúčtované doklady a neskoršie opravy zaúčtujte v otvorenom období."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Skontrolujte svoje mzdové údaje",
+    "text": [
+      "V časti <strong>Financie › Moja mzda a výdavky › Moje údaje</strong> potvrďte totožnosť a zobrazte si aktuálne mzdové údaje. Zvoľte <strong>Oznámiť zmenu mzdovej účtárni</strong>, vyberte kategóriu a pošlite žiadosť. Výsledok si pozrite v časti <strong>Žiadosti o zmenu</strong>. Mzdoví pracovníci môžu žiadosti skontrolovať v časti <strong>Osoby na výplatnej listine</strong>.",
+      "V žiadosti uveďte, čo sa má zmeniť, a doplňte dátum účinnosti, ak ho poznáte. Nevybavenú žiadosť môžete stiahnuť."
     ]
   }
 }

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Review earlier payslips and receipt submissions",
+  "changes": [
+    "When earlier payslips cover part of a deferred pay period, review them in the follow-up run and enter the balance or confirm that the person has received their full pay.",
+    "Payroll exporters can confirm their identity to download working papers that include their own pay.",
+    "When an employee corrects and resends a returned receipt, the employee and the bookkeeper can open Previous submissions to see the earlier amounts and the return reason."
+  ]
+}

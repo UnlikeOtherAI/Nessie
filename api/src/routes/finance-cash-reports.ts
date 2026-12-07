@@ -15,7 +15,9 @@ import type { ReadCashReportPayables } from '../services/finance-cash-reports/se
 import { readMonthEndChecklist } from '../services/finance-accountant-package/checklist.js'
 import { financeClientServiceFor } from './finance-clients.js'
 import { linkPeriodEvidence } from '../services/finance-accountant-package/period-evidence.js'
-import { withAccountantArchive } from '../services/finance-accountant-package/spool.js'
+import { sendAccountantArchive } from './finance-accountant-archive.js'
+import { payrollRules } from '../services/finance-payroll/access.js'
+import { prepareEmployeeAccess } from '../services/finance-employee/access.js'
 import { downloadAccountantPackage } from '../services/finance-accountant-package/service.js'
 import { FinanceCashError } from '../services/finance-cash/values.js'
 import type { RouteDeps } from './types.js'
@@ -64,27 +66,20 @@ export function registerFinanceCashReportRoutes(
       linkPeriodEvidence(deps.prisma, files, actor, params.month, body.attachmentId, body.ticketId))
   }))
   app.get(path + '/accountant-packages/:model/:month', (request, reply) => run(request, reply, false, async (actor, protect) => {
-    if (!parse(empty, request.query, reply)) return
+    const query = parse(z.object({ payroll: z.literal('include').optional() }).strict(), request.query, reply)
+    if (!query) return
     const params = parse(z.object({ model: z.string().max(80), month: accountantMonth }).strict(),
       request.params, reply)
     if (!params) return
     const model = effectiveAccountantModels(params.month).find(item => item.id === params.model)
     if (!model) throw new FinanceCashError('not_found')
-    return withAccountantArchive(async (add, finish) => {
-      await protect([...view, { resourceType: 'finance_cash', action: 'create' }], () =>
+    const payroll = query.payroll === 'include'
+    const requirements = [...view, { resourceType: 'finance_cash', action: 'create' } as const,
+      ...(payroll ? [payrollRules.runView, payrollRules.runExport] : [])]
+    return sendAccountantArchive(reply, request.signal, accountantPackageFilename(model, params.month),
+      work => protect(requirements, work), add =>
         downloadAccountantPackage(deps.prisma, actor, deps.fileService, model, params.month,
-          () => financeClientServiceFor(deps), add))
-      const archive = await finish()
-      try {
-        await reply.type('application/zip')
-          .header('Content-Disposition', fileContentDisposition('attachment', accountantPackageFilename(model, params.month)))
-          .header('Content-Security-Policy', "default-src 'none'; sandbox").header('Referrer-Policy', 'no-referrer')
-          .header('Content-Length', archive.size).send(archive.stream)
-      } finally {
-        archive.stream.destroy()
-      }
-      return reply
-    }, request.signal)
+          () => financeClientServiceFor(deps), add, payroll ? () => prepareEmployeeAccess(request, actor) : undefined))
   }))
   app.post(path + '/exports', (request, reply) => run(request, reply, true, async actor => {
     if (!parse(empty, request.query, reply)) return

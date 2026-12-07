@@ -1,3 +1,4 @@
+import { FinanceInput } from '../FinanceDateInput'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FinanceNativeDispute, FinanceNativeDisputePrefix } from '@nessie/schemas/finance-native-disputes'
@@ -78,7 +79,7 @@ export function DocumentDisputeForm({ invoice, prefix, firstEffectiveDate, resol
         })}</div>
       </fieldset> : null}
       <FormField label={t('date')} required>
-        <Input type="date" min={resolveTarget?.effectiveDate ?? firstEffectiveDate} max={today} required
+        <FinanceInput type="date" min={resolveTarget?.effectiveDate ?? firstEffectiveDate} max={today} required
           value={values.effectiveDate} onChange={event => update('effectiveDate', event.target.value)} />
       </FormField>
       <FormField label={t('reason')} required>

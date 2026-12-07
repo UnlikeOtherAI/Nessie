@@ -17,7 +17,7 @@
   "numberOnlySeries": "Nummern ohne Präfix",
   "supportedInvoice": "Unterstützt werden abgeschlossene inländische Leistungen zwischen Unternehmen im Jahr 2026 durch eine britische Limited in Großbritannien oder eine tschechische s.r.o. Andere Fälle bleiben nicht verfügbar.",
   "supportedCredit": "Unterstützt wird eine vereinbarte Preisminderung mit Bezug auf die ursprüngliche Rechnung. Diese Prüfung erstattet kein Geld und legt keinen Zeitraum für die steuerliche Berichtigung fest.",
-  "rawInputHint": "Daten im Format JJJJ-MM-TT eingeben. Genaue Beträge mit Dezimalpunkt beibehalten. Leere optionale Felder bleiben unerfasst.",
+  "rawInputHint": "Genaue Beträge mit Dezimalpunkt beibehalten. Leere optionale Felder bleiben unerfasst.",
   "reductionLines": "Was wird gemindert?",
   "reductionHint": "Ursprüngliche Positionen auswählen und jeweils Minderung und Menge eingeben. Die Steuer wird anhand der ursprünglichen Belege geprüft.",
   "selectLine": "Diese Position mindern",
