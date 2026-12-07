@@ -46,8 +46,8 @@ enum ChatCardCatalogue {
     "allowed_by_rule": "RuleReceipt",
   ]
   static let known: Set<String> = Set(messageParts.map(\.component)).union(cardKinds.values)
-  /// Components whose authored acknowledgement stays in chat with a link to its web card.
-  static let webHandoff: Set<String> = ["TicketWorkStarted"]
+  /// Components whose authored acknowledgement stays in chat with a link to its card.
+  static let webHandoff: Set<String> = []
 
   /// Components whose drawing replaces the message's own text, because the text is their twin.
   /// The web renderer replaces the text of exactly these (ChatMessageSurface `replacesText`).

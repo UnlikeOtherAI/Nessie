@@ -72,11 +72,11 @@ precondition(plan(message(metadata: ["agentCard": agentCard, "webSearch": search
   == ["AgentCard", "SearchResults"])
 precondition(plan(message(metadata: [:])).components.isEmpty)
 
-// Ticket acknowledgements keep their prose and get a web doorway, even without a graph.
+// Ticket acknowledgements render natively without handing off the conversation to web.
 let started = obj(["schemaVersion": .number(1), "workId": str(otherID), "taskId": str(messageID)])
 let acknowledgement = ["ticketWorkStarted": started]
 let graphlessStarted = plan(message(metadata: acknowledgement))
-precondition(graphlessStarted.components == ["TicketWorkStarted"] && graphlessStarted.hasWebHandoff)
+precondition(graphlessStarted.components == ["TicketWorkStarted"] && !graphlessStarted.hasWebHandoff)
 precondition(plan(message(metadata: acknowledgement, wire: surface(["TicketWorkStarted"]))) == graphlessStarted)
 precondition(plan(message(role: "user", metadata: acknowledgement)).components.isEmpty)
 precondition(plan(message(metadata: ["ticketWorkStarted": obj([

@@ -6,8 +6,10 @@ let reply = thread + "/replies/d18126f4-2451-47ca-8fa4-bd8351b1855b"
 let message = "063d4b0c-2598-42ce-b9aa-01f4b1ce0221"
 let jump = "?message=" + message
 
-for path in ["/threads", "/unread-messages", channel, channel + "/files", channel + "/info",
-             channel + "/search", thread, reply] {
+for path in ["/threads", "/unread-messages", "/unread-messages?channelId=46b2934f-1352-4474-9c10-4342d986b151",
+             "/alerts", channel, channel + "/files", channel + "/info", channel + "/info/members",
+             channel + "/info/members/add", channel + "/search", channel + "/tools/conversations",
+             channel + "?tab=files", channel + "?research=" + message, thread, thread + "/info", reply] {
   precondition(ChatPath.canOpenFromChannels(path), "Expected a native page for " + path)
 }
 for path in [channel, thread, reply] {
@@ -16,7 +18,7 @@ for path in [channel, thread, reply] {
   precondition(ChatPath.parts(address) == ChatPath.parts(path), "The message query changed the conversation path")
   precondition(ChatPath.message(address) == message, "The message target was lost")
 }
-for path in [thread + "#message", channel + "?tab=files", thread + "?message=unknown",
-             reply + jump + "&tab=files", thread + "/info", channel + "/threads/unknown", "/agents/new"] {
+for path in [thread + "#message", thread + "?message=unknown",
+             channel + "/tools/browser", channel + "/threads/unknown", "/agents/new"] {
   precondition(!ChatPath.canOpenFromChannels(path), "Expected the web presenter for " + path)
 }

@@ -117,6 +117,7 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
   private let command: (_ owner: String, _ revision: Int, _ id: String, _ value: String) -> Void
   private var sections = PadColumns.remembered
   private var screen: MenuScreenController?
+  private(set) var homeController: HomeScreenController?
   private var menu: PhoneStackHost.Menu?
   private var listSection: String?
   /// The person went back to the sections; the page still stands where it was.
@@ -195,6 +196,7 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
 
   func paletteChanged() {
     split.view.backgroundColor = UIColor(palette.list)
+    homeController?.updateSurface(UIColor(palette.list))
     rootBar = nil
     listBar = nil
     refreshBars()
@@ -255,6 +257,14 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     if !wide, split.displayMode != .secondaryOnly { split.hide(.primary) }
   }
 
+  func setHome(_ next: HomeScreenController?) {
+    guard homeController !== next else { return }
+    homeController?.dispose()
+    homeController = next
+    listBar = nil
+    settleSoon()
+  }
+
   /// Signed out, loading or between documents.
   func reset() {
     settling?.cancel()
@@ -263,6 +273,8 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     listSection = nil
     browsing = false
     screen = nil
+    homeController?.dispose()
+    homeController = nil
     listBar = nil
     signedIn = false
     wanted = [root]
@@ -295,16 +307,20 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     let showsList = signedIn && listSection != nil && !browsing && sections.selected == sections.current
     var next: [UIViewController] = [root]
     if showsList {
-      if screen == nil || (menu != nil && screen?.menuID != nil && screen?.menuID != menu?.model.id) {
-        screen = MenuScreenController(routeKey: menu?.routeKey ?? "", address: "", palette: palette) {
-          [weak self] owner, revision, id, value in self?.command(owner, revision, id, value)
+      if listSection == "channels", let homeController {
+        next.append(homeController)
+      } else {
+        if screen == nil || (menu != nil && screen?.menuID != nil && screen?.menuID != menu?.model.id) {
+          screen = MenuScreenController(routeKey: menu?.routeKey ?? "", address: "", palette: palette) {
+            [weak self] owner, revision, id, value in self?.command(owner, revision, id, value)
+          }
+          listBar = nil
         }
-        listBar = nil
+        if let menu, let screen, screen.menuID == nil || screen.menuID == menu.model.id {
+          screen.update(owner: menu.owner, routeKey: menu.routeKey, revision: menu.revision, model: menu.model)
+        }
+        if let screen { next.append(screen) }
       }
-      if let menu, let screen, screen.menuID == nil || screen.menuID == menu.model.id {
-        screen.update(owner: menu.owner, routeKey: menu.routeKey, revision: menu.revision, model: menu.model)
-      }
-      if let screen { next.append(screen) }
     }
     refreshBars()
     let current = list.viewControllers
@@ -339,15 +355,21 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
       StackBarBuilder.applyColumn(
         shellBar, title: nil, team: true, extra: nil, to: root, palette: palette, actions: actions)
     }
-    guard let screen else { return }
-    let title = screen.state.snapshot?.model.label ?? sections.items.first { $0.key == sections.current }?.title
+    let target: UIViewController? = (listSection == "channels" && homeController != nil) ? homeController : screen
+    guard let target else { return }
+    let title: String?
+    if target === homeController {
+      title = sections.items.first { $0.key == "channels" }?.title ?? L("Channels")
+    } else {
+      title = screen?.state.snapshot?.model.label ?? sections.items.first { $0.key == sections.current }?.title
+    }
     // New conversations, channels and projects start from the Channels list, as on an iPhone.
     let creation = sections.current == "channels" ? sections.creation : []
     let key = BarKey(bar: shellBar, title: title, creation: creation)
     guard key != listBar else { return }
     listBar = key
     StackBarBuilder.applyColumn(
-      shellBar, title: title, team: false, extra: creationItem(creation), to: screen, palette: palette,
+      shellBar, title: title, team: false, extra: creationItem(creation), to: target, palette: palette,
       actions: actions)
   }
 

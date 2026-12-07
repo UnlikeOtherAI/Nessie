@@ -1,17 +1,18 @@
+import Combine
 import Foundation
 
-/// What the JS side sees of a call.
-struct VoiceCallSnapshot {
-    var ownerKey: String?
-    var phase: String
-    var muted: Bool
-    var error: String?
-    var agentName: String?
-    var startedAt: Double?
-    var liveAssistantText: String
-    var assistantSpeaking: Bool
+/// What the JS side and native UI see of a call.
+public struct VoiceCallSnapshot: Equatable {
+    public var ownerKey: String? = nil
+    public var phase: String
+    public var muted: Bool
+    public var error: String?
+    public var agentName: String?
+    public var startedAt: Double?
+    public var liveAssistantText: String
+    public var assistantSpeaking: Bool
 
-    static let idle = VoiceCallSnapshot(
+    public static let idle = VoiceCallSnapshot(
         phase: "idle",
         muted: false,
         error: nil,
@@ -21,7 +22,7 @@ struct VoiceCallSnapshot {
         assistantSpeaking: false
     )
 
-    var dictionary: [String: Any] {
+    public var dictionary: [String: Any] {
         [
             "ownerKey": ownerKey as Any? ?? NSNull(),
             "phase": phase,
@@ -59,8 +60,10 @@ private let latestVoiceCallSnapshot = VoiceCallSnapshotBox()
 /// microphone are all still running — so the call lives on a singleton the next
 /// module instance can ask, rather than in the module that happened to start it.
 @MainActor
-final class VoiceCallController {
-    static let shared = VoiceCallController()
+public final class VoiceCallController: ObservableObject {
+    public static let shared = VoiceCallController()
+
+    @Published public private(set) var liveSnapshot: VoiceCallSnapshot = .idle
 
     /// Set by whichever module instance is currently alive.
     var onSnapshot: ((VoiceCallSnapshot) -> Void)?
@@ -74,7 +77,7 @@ final class VoiceCallController {
 
     private init() {}
 
-    func start(provisioning: [String: Any]) async throws {
+    public func start(provisioning: [String: Any]) async throws {
         guard let ownerKey = provisioning["ownerKey"] as? String, !ownerKey.isEmpty,
               let credential = Self.credential(from: provisioning) else {
             throw NessieVoiceApiError.notProvisioned
@@ -104,17 +107,17 @@ final class VoiceCallController {
         }
     }
 
-    func end(ownerKey: String) async {
+    public func end(ownerKey: String) async {
         guard self.ownerKey == ownerKey else { return }
         try? await coordinator?.endCall()
     }
 
-    func setMuted(_ muted: Bool, ownerKey: String) async {
+    public func setMuted(_ muted: Bool, ownerKey: String) async {
         guard self.ownerKey == ownerKey else { return }
         try? await coordinator?.setMuted(muted)
     }
 
-    func snapshot() -> VoiceCallSnapshot {
+    public func snapshot() -> VoiceCallSnapshot {
         guard let coordinator, let session else { return .idle }
         let phase: String
         switch coordinator.state {
@@ -139,6 +142,7 @@ final class VoiceCallController {
     private func publish() {
         let snapshot = snapshot()
         latestVoiceCallSnapshot.write(snapshot.dictionary)
+        setLiveSnapshot(snapshot)
         onSnapshot?(snapshot)
         // The call is over and reported; drop the objects so the next call
         // starts clean rather than inheriting a finished coordinator.
@@ -152,11 +156,22 @@ final class VoiceCallController {
         // What a *later* reader must see is that there is no call, so the box
         // goes back to idle rather than keeping a stale error alive.
         latestVoiceCallSnapshot.write(VoiceCallSnapshot.idle.dictionary)
+        setLiveSnapshot(.idle)
         session?.onChange = nil
         coordinator?.onChange = nil
         ownerKey = nil
         session = nil
         coordinator = nil
+    }
+
+    private func setLiveSnapshot(_ next: VoiceCallSnapshot) {
+        if Thread.isMainThread {
+            liveSnapshot = next
+        } else {
+            DispatchQueue.main.async { [weak self] in
+                self?.liveSnapshot = next
+            }
+        }
     }
 
     private static func credential(from provisioning: [String: Any]) -> VoiceDeviceCredential? {
@@ -173,7 +188,9 @@ final class VoiceCallController {
             expiresAt: expiresAt,
             refreshAfter: refreshAfter,
             installationId: installationId,
-            apiBaseUrl: apiBaseUrl.hasSuffix("/") ? String(apiBaseUrl.dropLast()) : apiBaseUrl
+            apiBaseUrl: apiBaseUrl.hasSuffix("/") ? String(apiBaseUrl.dropLast()) : apiBaseUrl,
+            agentId: provisioning["agentId"] as? String,
+            threadId: provisioning["threadId"] as? String
         )
     }
 }

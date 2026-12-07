@@ -89,6 +89,7 @@ struct ChatInbox: View {
   let agents: [ChatValue]
   let mentions: ChatMentions
   let unreadMessages: Bool
+  let channelID: String?
   let navigate: (String) -> Void
   @State private var items: [ChatValue] = []
   @State private var unread = false
@@ -97,22 +98,26 @@ struct ChatInbox: View {
   @State private var loaded = false
   @State private var loadingMore = false
   @State private var markingRead: Set<String> = []
+  @State private var markingAllRead = false
 
   @MainActor private func load(_ append: Bool = false) async {
     guard !append || (!loadingMore && cursor != nil) else { return }
     if append { loadingMore = true }
     defer { if append { loadingMore = false } }
     let unreadFilter = unread
+    let filterChannel = channelID
     var target = URLComponents()
     target.path = unreadMessages ? "/api/channels/unread" : "/api/threads/activity"
-    var query: [URLQueryItem] = unreadFilter ? [.init(name: "unread", value: "true")] : []
+    var query: [URLQueryItem] = []
+    if unreadMessages, let filterChannel { query.append(.init(name: "channelId", value: filterChannel)) }
+    if !unreadMessages, unreadFilter { query.append(.init(name: "unread", value: "true")) }
     if append, let cursor { query.append(.init(name: "cursor", value: cursor)) }
     if !query.isEmpty { target.queryItems = query }
     guard let path = target.string else { return }
     do {
       let result = try await api.get(path)
       try Task.checkCancellation()
-      guard unreadFilter == unread else { return }
+      guard unreadFilter == unread && filterChannel == channelID else { return }
       var seen = Set<String>()
       items = ((append ? items : []) + result["items"].items).filter {
         seen.insert(rowID($0)).inserted
@@ -121,13 +126,46 @@ struct ChatInbox: View {
         ? result["nextCursor"].text : nil
       problem = nil
       loaded = true
-    } catch  where !Task.isCancelled && unreadFilter == unread {
+    } catch where !Task.isCancelled && unreadFilter == unread && filterChannel == channelID {
       problem = error.localizedDescription
     } catch {}
   }
 
   private func rowID(_ item: ChatValue) -> String {
-    unreadMessages ? item["channelId"].text : item["rootMessageId"].text
+    if unreadMessages {
+      return channelID != nil ? item["href"].text : item["channelId"].text
+    }
+    return item["rootMessageId"].text
+  }
+
+  private func markUnreadItemRead(_ item: ChatValue) {
+    let key = rowID(item)
+    guard markingRead.insert(key).inserted else { return }
+    Task {
+      defer { markingRead.remove(key) }
+      do {
+        var body: [String: Any] = ["channelIds": [item["channelId"].text]]
+        let thread = item["threadId"].text
+        if !thread.isEmpty { body["threadId"] = thread }
+        _ = try await api.page("/api/channels/unread/read", "POST", body)
+        NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
+        await load()
+      } catch { problem = error.localizedDescription }
+    }
+  }
+
+  private func markAllUnreadRead() {
+    guard !markingAllRead else { return }
+    markingAllRead = true
+    Task {
+      defer { markingAllRead = false }
+      do {
+        let body: [String: Any] = channelID.map { ["channelIds": [$0]] } ?? [:]
+        _ = try await api.page("/api/channels/unread/read", "POST", body)
+        NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
+        await load()
+      } catch { problem = error.localizedDescription }
+    }
   }
 
   private func markRead(_ item: ChatValue) {
@@ -139,6 +177,7 @@ struct ChatInbox: View {
         try await api.get("/api/threads/" + item["threadId"].text + "/read", "POST", [
           "rootMessageId": root, "lastReadMessageId": item["latestReply"].id,
         ])
+        NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
         await load()
       } catch { problem = error.localizedDescription }
     }
@@ -148,7 +187,16 @@ struct ChatInbox: View {
       ForEach(ActivityListSlot.allCases, id: \.self) { slot in
         switch slot {
         case .filter:
-          if !unreadMessages { Toggle(L("Only unread replies"), isOn: $unread) }
+          if !unreadMessages {
+            Toggle(L("Only unread replies"), isOn: $unread)
+          } else if !items.isEmpty {
+            HStack {
+              Spacer()
+              Button(L("Mark all as read")) { markAllUnreadRead() }
+                .font(.subheadline.weight(.medium))
+                .disabled(markingAllRead)
+            }
+          }
         case .list:
           ForEach(ActivityBodySlot.allCases, id: \.self) { part in
             switch part {
@@ -166,6 +214,12 @@ struct ChatInbox: View {
                 let item = row.item
                 if unreadMessages {
                   UnreadMessageRow(item: item) { navigate(item["href"].text) }
+                    .swipeActions(edge: .trailing) {
+                      Button(L("Mark read")) { markUnreadItemRead(item) }.tint(palette.link)
+                    }
+                    .contextMenu {
+                      Button(L("Mark read"), systemImage: "checkmark.circle") { markUnreadItemRead(item) }
+                    }
                 } else {
                   let conversation = "/channels/" + item["channelId"].text + "/threads/" + item["threadId"].text
                   let replies = conversation + "/replies/" + item["rootMessageId"].text
@@ -216,7 +270,74 @@ struct ChatInbox: View {
     .listRowSeparatorTint(palette.divider)
     .scrollContentBackground(.hidden)
     .background(palette.surface)
-    .task(id: [api.owner, String(unread)]) { await load() }.refreshable { await load() }
+    .task(id: [api.owner, channelID ?? "", String(unread)]) { await load() }.refreshable { await load() }
+  }
+}
+
+/// Bound agents' conversation list opened from `/channels/:id/tools/conversations`, reusing `AgentChatHome`.
+struct RoomConversationsToolView: View {
+  @EnvironmentObject private var palette: ChatPalette
+  @ObservedObject var api: ChatAPI
+  let channel: ChatValue
+  let boundAgents: [ChatValue]
+  let agents: [ChatValue]
+  let mentions: ChatMentions
+  let navigate: (String) -> Void
+  let onChannelUpdated: (ChatValue) -> Void
+  @State private var selectedAgentID = ""
+
+  private var selectedAgent: ChatValue? {
+    boundAgents.first { $0.id == selectedAgentID } ?? boundAgents.first
+  }
+
+  var body: some View {
+    VStack(spacing: 0) {
+      if boundAgents.count > 1 {
+        ScrollView(.horizontal, showsIndicators: false) {
+          HStack(spacing: 8) {
+            ForEach(boundAgents, id: \.id) { agent in
+              let active = selectedAgent?.id == agent.id
+              Button {
+                selectedAgentID = agent.id
+              } label: {
+                HStack(spacing: 6) {
+                  ChatAuthorAvatar(api: api, identity: .agent(agent, name: agent.label), size: 22)
+                  Text(agent.label).font(.subheadline.weight(active ? .semibold : .regular))
+                }
+                .padding(.horizontal, 10).padding(.vertical, 6)
+                .background(active ? palette.selection : palette.surface, in: Capsule())
+              }
+              .buttonStyle(.plain)
+              .foregroundStyle(active ? palette.text : palette.textMuted)
+            }
+          }.padding(.horizontal, 12).padding(.vertical, 8)
+        }
+        .background(palette.controlSurface)
+        Divider().overlay(palette.divider)
+      }
+      if let agent = selectedAgent {
+        AgentChatHome(
+          api: api,
+          channel: channel,
+          agent: agent,
+          agents: agents,
+          mentions: mentions,
+          navigate: navigate,
+          onChannelUpdated: onChannelUpdated
+        )
+        .id(agent.id)
+      } else {
+        ContentUnavailableView(
+          L("No agents are bound to this channel yet."),
+          systemImage: "bubble.left.and.bubble.right"
+        )
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(palette.surface)
+      }
+    }
+    .onAppear {
+      if selectedAgentID.isEmpty, let first = boundAgents.first { selectedAgentID = first.id }
+    }
   }
 }
 
@@ -613,15 +734,56 @@ struct AgentChatHome: View {
     }
   }
 }
+enum ChatChannelSlug {
+  /// Typing-safe channel name filter matching `@nessie/schemas` `toChannelNameInput`.
+  static func editing(_ value: String) -> String {
+    let lower = value.lowercased()
+    var out = ""
+    var prevWasSpace = false
+    for scalar in lower.unicodeScalars {
+      if (scalar.value >= 97 && scalar.value <= 122) || (scalar.value >= 48 && scalar.value <= 57) || scalar == "-" {
+        if prevWasSpace {
+          if !out.isEmpty { out.append("-") }
+          prevWasSpace = false
+        }
+        if scalar == "-" && out.isEmpty { continue }
+        out.unicodeScalars.append(scalar)
+      } else if CharacterSet.whitespacesAndNewlines.contains(scalar) {
+        if !out.isEmpty { prevWasSpace = true }
+      }
+    }
+    if prevWasSpace { out.append("-") }
+    return out
+  }
+
+  /// Canonical channel slug matching `@nessie/schemas` `toChannelSlug`.
+  static func normalize(_ value: String) -> String {
+    let trimmed = value.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+    var collapsed = ""
+    var inWhitespaceOrHyphen = false
+    for scalar in trimmed.unicodeScalars {
+      if (scalar.value >= 97 && scalar.value <= 122) || (scalar.value >= 48 && scalar.value <= 57) {
+        if inWhitespaceOrHyphen && !collapsed.isEmpty { collapsed.append("-") }
+        inWhitespaceOrHyphen = false
+        collapsed.unicodeScalars.append(scalar)
+      } else if scalar == "-" || CharacterSet.whitespacesAndNewlines.contains(scalar) {
+        if !collapsed.isEmpty { inWhitespaceOrHyphen = true }
+      }
+    }
+    return collapsed
+  }
+}
+
 enum ChatNewItem: String, Identifiable {
-  case project, channel, message
+  case project, channel, message, ticket
   var id: String { rawValue }
   var cancelAction: String { self == .message ? "back" : "close" }
   init?(path: String) {
-    switch path {
+    switch ChatPath.pathname(path) {
     case "/channels/new": self = .message
     case "/compose/channel": self = .channel
     case "/compose/project": self = .project
+    case "/compose/ticket": self = .ticket
     default: return nil
     }
   }
@@ -638,8 +800,12 @@ private struct ChatCreationSheet: View {
       isPresented: $presented,
       onDismiss: {
         NativeChatStatusInk.refresh?()
-        if let destination { action("navigate", destination) }
-        else { action(kind.cancelAction, "") }
+        if let destination {
+          NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
+          action("navigate", destination)
+        } else {
+          action(kind.cancelAction, "")
+        }
       }
     ) {
       ChatCreate(api: api, kind: kind, cancel: { presented = false }) { path in
@@ -655,134 +821,111 @@ struct ChatCreate: View {
   @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI
   let kind: ChatNewItem
-  @State private var agents: [ChatValue] = []
   @State private var projects: [ChatValue] = []
   let cancel: () -> Void
   let open: (String) -> Void
-  @State private var people: [ChatValue] = []
-  @State private var selectedPeople: Set<String> = []
-  @State private var selectedAgents: Set<String> = []
   @State private var name = ""
-  @State private var query = ""
   @State private var project = ""
   @State private var visibility = "public"
   @State private var busy = false
   @State private var problem: String?
+  init(api: ChatAPI, kind: ChatNewItem, cancel: @escaping () -> Void, open: @escaping (String) -> Void) {
+    self.api = api
+    self.kind = kind
+    self.cancel = cancel
+    self.open = open
+    let initialProject = ChatPath.query(api.path, "projectId").flatMap { UUID(uuidString: $0) != nil ? $0 : nil } ?? ""
+    _project = State(initialValue: initialProject)
+  }
   private var title: String {
-    L(kind == .message ? "New message" : (kind == .project ? "New project" : "New channel"))
+    L(kind == .project ? "New project" : "New channel")
   }
-  private func choose(_ row: ChatValue, _ set: Binding<Set<String>>) -> some View {
-    Button {
-      if set.wrappedValue.contains(row.id) {
-        set.wrappedValue.remove(row.id)
-      } else {
-        set.wrappedValue.insert(row.id)
-      }
-    } label: {
-      HStack {
-        Text(row.label)
-        Spacer()
-        if set.wrappedValue.contains(row.id) {
-          Image(systemName: "checkmark").foregroundStyle(palette.link)
-        }
-      }
-    }
-  }
+  private var trimmedChannelName: String { ChatChannelSlug.normalize(name) }
   private func create() {
     busy = true
+    problem = nil
     Task {
       defer { busy = false }
       do {
-        if kind == .message {
-          let c = try await api.get(
-            "/api/channels/conversations", "POST",
-            ["agentIds": Array(selectedAgents), "userIds": Array(selectedPeople)])
-          open("/channels/" + c.id)
-        } else if kind == .channel {
-          var body = ["label": name, "teamId": api.teamID, "visibility": visibility]
+        if kind == .channel {
+          let label = trimmedChannelName
+          guard !label.isEmpty else { return }
+          var body: [String: Any] = ["label": label, "teamId": api.teamID, "visibility": visibility]
           if project.isEmpty { body["scope"] = "standalone" } else { body["projectId"] = project }
           let c = try await api.get("/api/channels", "POST", body)
           open("/channels/" + c.id)
         } else {
+          let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+          guard !trimmed.isEmpty else { return }
           let p = try await api.get(
-            "/api/projects", "POST", ["name": name, "teamId": api.teamID, "visibility": visibility])
+            "/api/projects", "POST", ["name": trimmed, "teamId": api.teamID, "visibility": visibility])
           open("/projects/" + p.id)
         }
       } catch { problem = error.localizedDescription }
     }
   }
   var body: some View {
-    NavigationStack {
-      Form {
-        if kind == .message {
-          TextField(L("Search people and agents"), text: $query).listRowBackground(palette.surface)
-          Section(L("People")) {
-            ForEach(
-              people.filter { query.isEmpty || $0.label.localizedCaseInsensitiveContains(query) },
-              id: \.id
-            ) { choose($0, $selectedPeople) }
-          }.listRowBackground(palette.surface)
-          Section(L("Agents")) {
-            ForEach(
-              agents.filter { query.isEmpty || $0.label.localizedCaseInsensitiveContains(query) },
-              id: \.id
-            ) { choose($0, $selectedAgents) }
-          }.listRowBackground(palette.surface)
-        } else {
-          TextField(L("Name"), text: $name).listRowBackground(palette.surface)
+    if kind == .message {
+      ChatNewMessageView(api: api, cancel: cancel, open: open)
+    } else if kind == .ticket {
+      ChatTicketCreateView(api: api, cancel: cancel, open: open)
+    } else {
+      NavigationStack {
+        Form {
           if kind == .channel {
+            TextField(L("Name"), text: $name)
+              .textInputAutocapitalization(.never)
+              .autocorrectionDisabled()
+              .onChange(of: name) { _, next in
+                let filtered = ChatChannelSlug.editing(next)
+                if filtered != next { name = filtered }
+              }
+              .listRowBackground(palette.surface)
             Picker(L("Project"), selection: $project) {
               Text(L("Shared Channels")).tag("")
               ForEach(projects, id: \.id) { Text($0.label).tag($0.id) }
             }.listRowBackground(palette.surface)
+          } else {
+            TextField(L("Name"), text: $name).listRowBackground(palette.surface)
           }
           Picker(L("Visibility"), selection: $visibility) {
             Text(L("Public")).tag("public")
             Text(L("Protected")).tag("protected")
-            if kind == .channel { Text(L("Private")).tag("private") }
           }.listRowBackground(palette.surface)
-        }
-        if let problem {
-          Text(problem).foregroundStyle(palette.danger).listRowBackground(palette.surface)
-        }
-      }
-      .scrollContentBackground(.hidden)
-      .background { palette.groupedSurface }
-      .foregroundStyle(palette.text)
-      .listRowSeparatorTint(palette.divider)
-      .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
-      .toolbarBackground(palette.surface, for: .navigationBar)
-      .toolbarBackground(.visible, for: .navigationBar)
-      .toolbarColorScheme(palette.contentScheme, for: .navigationBar)
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) { Button(L("Cancel"), action: cancel) }
-        ToolbarItem(placement: .confirmationAction) {
-          Button(L(kind == .message ? "Open" : "Create"), action: create)
-            .disabled(
-              busy
-                || (kind == .message
-                  ? selectedPeople.isEmpty && selectedAgents.isEmpty
-                  : name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            )
-        }
-      }.task {
-        if kind == .message {
-          do {
-            async let users = api.get("/api/users")
-            async let roster = api.get("/api/agents?scope=all")
-            (people, agents) = try await (users.items, roster.items)
-          } catch {
-            problem = error.localizedDescription
+          if let problem {
+            Text(problem).foregroundStyle(palette.danger).listRowBackground(palette.surface)
           }
-        } else if kind == .channel {
-          do { projects = try await api.get("/api/projects/directory").items } catch {
-            problem = error.localizedDescription
+        }
+        .scrollContentBackground(.hidden)
+        .background { palette.groupedSurface }
+        .foregroundStyle(palette.text)
+        .listRowSeparatorTint(palette.divider)
+        .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(palette.surface, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarColorScheme(palette.contentScheme, for: .navigationBar)
+        .toolbar {
+          ToolbarItem(placement: .cancellationAction) { Button(L("Cancel"), action: cancel) }
+          ToolbarItem(placement: .confirmationAction) {
+            Button(L("Create"), action: create)
+              .disabled(
+                busy
+                  || (kind == .channel
+                    ? trimmedChannelName.isEmpty
+                    : name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+              )
+          }
+        }.task {
+          if kind == .channel {
+            do { projects = try await api.get("/api/projects").items } catch {
+              problem = error.localizedDescription
+            }
           }
         }
       }
+      .environment(\.colorScheme, palette.contentScheme)
+      .tint(palette.link)
+      .presentationBackground { palette.groupedSurface }
     }
-    .environment(\.colorScheme, palette.contentScheme)
-    .tint(palette.link)
-    .presentationBackground { palette.groupedSurface }
   }
 }

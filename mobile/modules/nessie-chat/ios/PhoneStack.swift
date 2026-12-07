@@ -78,6 +78,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   var route: Route?
   var homeOwner: String?
   var admissions: [String: Admission] = [:]
+  var sessionObservation: AnyCancellable?
   var menus: [String: Menu] = [:]
   var bars: [String: StackBar] = [:]
   var regions: [String: StackRegion] = [:]
@@ -127,6 +128,11 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     navigation.interactivePopGestureRecognizer?.delegate = self
     paletteObservation = palette.$values.sink { [weak self] _ in
       DispatchQueue.main.async { self?.applyPalette() }
+    }
+    if pad != nil {
+      sessionObservation = ChatSessions.shared.$sessions.sink { [weak self] _ in
+        DispatchQueue.main.async { self?.syncPadHome() }
+      }
     }
     applyPalette()
     idle()
@@ -216,6 +222,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
       web.rail = rail
     }
     for case let chat as ChatScreenController in screens { chat.updateSurface(surface, rail: rail) }
+    for case let empty as ChannelsEmptyFloorController in screens { empty.updateSurface(surface, rail: rail) }
     overlay.backgroundColor = surface
   }
 
@@ -239,11 +246,15 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
       reconcile()
     case "home":
       homeOwner = message.owner
+      syncPadHome()
       reconcile()
     case "retire":
       guard let owner = message.owner else { return }
       admissions[owner] = nil
-      if homeOwner == owner { homeOwner = nil }
+      if homeOwner == owner {
+        homeOwner = nil
+        syncPadHome()
+      }
     case "menu":
       guard let owner = message.owner, let generation = message.generation, let key = message.routeKey,
         let revision = message.revision, let model = message.model else { return }
@@ -454,13 +465,28 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     refreshBars()
   }
 
-  func homeScreen(_ api: ChatAPI) -> HomeScreenController {
-    let home = HomeScreenController(api: api, palette: palette) { [weak self] id, value in
+  func homeScreen(_ api: ChatAPI, inSplitColumn: Bool = false) -> HomeScreenController {
+    let home = HomeScreenController(api: api, palette: palette, inSplitColumn: inSplitColumn) { [weak self] id, value in
       self?.send(api.owner, id, value, nil)
     }
     home.homeNavigation.open = { [weak self] path in self?.openFromHome(path) }
     home.homeNavigation.conversation = { [weak self] id, value in self?.conversation(nil, id, value) }
     return home
+  }
+
+  func syncPadHome() {
+    guard let pad else { return }
+    let activeAPI: ChatAPI? = homeOwner.flatMap { owner in
+      guard let api = sessions[owner], api.isActive, api.path == "/channels-home" else { return nil }
+      return api
+    }
+    if let activeAPI {
+      if pad.homeController?.api !== activeAPI {
+        pad.setHome(homeScreen(activeAPI, inSplitColumn: true))
+      }
+    } else if pad.homeController != nil {
+      pad.setHome(nil)
+    }
   }
 
   func menuScreen(_ route: Route) -> MenuScreenController {
@@ -483,7 +509,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     else { return }
     if let index = screens.lastIndex(where: {
       guard let chat = $0 as? ChatScreenController, !chat.homeOwned else { return false }
-      return chat.ledgerKey == route.key || chat.path == route.address
+      return chat.ledgerKey == route.key || samePage(chat.path, route.address)
     }), let chat = screens[index] as? ChatScreenController {
       _ = takeTabSwitch()
       chat.bind(api, ledgerKey: route.key)

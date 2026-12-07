@@ -13,6 +13,26 @@ struct VoiceDeviceCredential {
     let refreshAfter: Date
     let installationId: String
     let apiBaseUrl: String
+    let agentId: String?
+    let threadId: String?
+
+    init(
+        token: String,
+        expiresAt: Date,
+        refreshAfter: Date,
+        installationId: String,
+        apiBaseUrl: String,
+        agentId: String? = nil,
+        threadId: String? = nil
+    ) {
+        self.token = token
+        self.expiresAt = expiresAt
+        self.refreshAfter = refreshAfter
+        self.installationId = installationId
+        self.apiBaseUrl = apiBaseUrl
+        self.agentId = agentId
+        self.threadId = threadId
+    }
 }
 
 enum NessieVoiceApiError: LocalizedError {
@@ -68,9 +88,18 @@ actor NessieVoiceApi {
     // MARK: - Calls
 
     func startSession() async throws -> VoiceSessionCredential {
-        try await post(
+        var body: [String: Any] = [
+            "installationId": credential.installationId,
+            "provider": "gemini",
+        ]
+        if let agentId = credential.agentId, !agentId.isEmpty,
+           let threadId = credential.threadId, !threadId.isEmpty {
+            body["agentId"] = agentId
+            body["threadId"] = threadId
+        }
+        return try await post(
             path: "/api/voice/sessions",
-            body: ["installationId": credential.installationId]
+            body: body
         )
     }
 

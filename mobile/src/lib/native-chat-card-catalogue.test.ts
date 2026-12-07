@@ -49,7 +49,7 @@ test('every catalogue component has one disposition and display cards never chan
   const dispositions = [...displayed, ...mutating, ...handoffs, 'IntegrationResults']
   assert.equal(new Set(dispositions).size, dispositions.length, 'each component has only one disposition')
   assert.deepEqual(new Set(dispositions), all)
-  assert.deepEqual(handoffs, ['TicketWorkStarted'])
+  assert.deepEqual(handoffs, [])
   assert.deepEqual([...interactive].sort(), [...mutating].sort())
 })
 

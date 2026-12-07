@@ -5,23 +5,45 @@ import SwiftUI
 struct ChatPageIdentity {
   let path: String
   let directory: ChatDirectory?
+  var highlightMessageID: String? = nil
 
   var parts: [String] { ChatPath.parts(path) }
   /// The message a link asks the conversation to open at.
-  var targetMessage: String? { ChatPath.message(path) }
+  var targetMessage: String? { ChatPath.message(path) ?? highlightMessageID }
+  var initialTab: String? { ChatPath.tab(path) }
+  var researchRunID: String? {
+    guard let id = ChatPath.research(path), UUID(uuidString: id) != nil else { return nil }
+    return id
+  }
+  var isConversationsTool: Bool { parts.count == 4 && parts[2] == "tools" && parts[3] == "conversations" }
+  var isInfoRoute: Bool {
+    (parts.count >= 3 && parts[2] == "info")
+      || (parts.count >= 5 && parts[2] == "threads" && parts[4] == "info")
+  }
+  var isAddPeopleRoute: Bool {
+    isInfoRoute && parts.last == "add" && parts.dropLast().last == "members"
+  }
+  var initialInfoSection: String {
+    if isInfoRoute && parts.contains("members") { return "people" }
+    return ChatPath.infoSection(path) ?? "general"
+  }
   var channel: ChatValue? { parts.count >= 2 ? directory?.channels.first { $0.id == parts[1] } : nil }
   var roomAgent: ChatValue? { channel.flatMap { directory?.agent(for: $0) } }
-  var thread: String { parts.count > 3 ? parts[3] : channel?["defaultThreadId"].text ?? "" }
-  var root: String? { parts.count > 5 ? parts[5] : nil }
+  var thread: String { parts.count > 3 && parts[2] == "threads" ? parts[3] : channel?["defaultThreadId"].text ?? "" }
+  var root: String? { parts.count > 5 && parts[2] == "threads" && parts[4] == "replies" ? parts[5] : nil }
 
   var title: String {
-    if path == "/threads" { return L("Threads") }
-    if path == "/unread-messages" { return L("Unread messages") }
+    if parts == ["threads"] { return L("Threads") }
+    if parts == ["unread-messages"] { return L("Unread messages") }
+    if parts == ["alerts"] { return L("Alerts") }
+    if isAddPeopleRoute { return L("Add people") }
+    if isInfoRoute { return L("Details") }
+    if isConversationsTool { return L("Conversations") }
     if root != nil { return L("Thread") }
     if parts.count == 3 {
       return L(
         parts[2] == "files"
-          ? "Files" : (parts[2] == "info" ? "Channel information" : "Search messages"))
+          ? "Files" : (parts[2] == "info" ? "Details" : "Search messages"))
     }
     return roomAgent?.label ?? channel?.label ?? L("Messages")
   }
@@ -85,6 +107,8 @@ struct NativeChatPage: View {
   @State private var account = false
   @State private var confirmWebHandoff = false
   @State private var accountExit: (id: String, value: String)?
+  @State private var presentedResearchID: String?
+  @State private var pendingSheetNavigation: String?
   @State private var problem: String?
   @State private var loadedOwner: String?
   @State private var favorites: [ChatValue]
@@ -101,7 +125,9 @@ struct NativeChatPage: View {
     _problem = State(initialValue: api.preparationProblem)
     _loadedOwner = State(initialValue: api.preparedDirectory != nil || api.preparationProblem != nil ? api.owner : nil)
   }
-  private var identity: ChatPageIdentity { ChatPageIdentity(path: path, directory: directory) }
+  private var identity: ChatPageIdentity {
+    ChatPageIdentity(path: path, directory: directory, highlightMessageID: api.highlightMessageID)
+  }
   private var parts: [String] { identity.parts }
   private var channel: ChatValue? { identity.channel }
   private var roomAgent: ChatValue? { identity.roomAgent }
@@ -109,7 +135,7 @@ struct NativeChatPage: View {
   private var root: String? { identity.root }
   private func go(_ path: String) { action("navigate", path) }
   private func openInWeb() {
-    if let channel, parts.count != 3 {
+    if let channel, parts.count != 3, !identity.isInfoRoute {
       let draftThread = roomAgent != nil && parts.count == 2 ? nil : thread
       if api.drafts.hasDraft(channel: channel.id, thread: draftThread, replyRoot: root) {
         confirmWebHandoff = true
@@ -188,16 +214,38 @@ struct NativeChatPage: View {
         Text(problem)
         Button(L("Try again")) { Task { await load() } }
       }
-    } else if let directory, path == "/threads" || path == "/unread-messages" {
+    } else if parts == ["alerts"] {
+      ChatAlertsView(api: api, navigate: go)
+    } else if let directory, parts == ["threads"] || parts == ["unread-messages"] {
       ChatInbox(
         api: api, channels: channels, agents: agents, mentions: directory.mentions,
-        unreadMessages: path == "/unread-messages", navigate: go)
+        unreadMessages: parts == ["unread-messages"], channelID: ChatPath.channelFilter(path), navigate: go)
+    } else if identity.isInfoRoute, let directory {
+      ChannelInfoView(
+        api: api,
+        channelID: parts[1],
+        initialChannel: channel,
+        threadID: thread,
+        directory: directory,
+        initialSection: identity.initialInfoSection,
+        startAddingPeople: identity.isAddPeopleRoute,
+        navigate: go,
+        onChannelUpdated: updateChannel)
+    } else if identity.isConversationsTool, let directory, let channel {
+      RoomConversationsToolView(
+        api: api,
+        channel: channel,
+        boundAgents: agents.filter { $0.servesChannel(channel.id) },
+        agents: agents,
+        mentions: directory.mentions,
+        navigate: go,
+        onChannelUpdated: updateChannel)
     } else if let channel, parts.count == 3 {
       ChannelDetails(api: api, channel: channel, section: parts[2], navigate: go)
     } else if let directory, let context = identity.conversationContext, hasConversation {
       // The section strip and the panels it opens stand around the conversation itself.
-      ConversationChrome(api: api, context: context, navigate: go) {
-        if let agent = roomAgent, parts.count == 2 {
+      ConversationChrome(api: api, context: context, initialTab: identity.initialTab, navigate: go) {
+        if let agent = roomAgent, parts.count == 2, identity.targetMessage == nil {
           AgentChatHome(
             api: api, channel: context.channel, agent: agent, agents: agents,
             mentions: directory.mentions, navigate: go, onChannelUpdated: updateChannel)
@@ -218,9 +266,13 @@ struct NativeChatPage: View {
       if path == "/account-menu" {
         Color.clear.onAppear { account = true }
       } else {
-        content
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
-          .foregroundStyle(palette.text)
+        VStack(spacing: 0) {
+          ChatActiveVoiceCallBanner()
+          content
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .foregroundStyle(palette.text)
           .tint(palette.link)
           .background { palette.surface.ignoresSafeArea(edges: .bottom) }
           .modifier(ConversationBarToolbar(
@@ -274,5 +326,48 @@ struct NativeChatPage: View {
         .background(NativeChatStatusInkObserver())
     }
     .tint(palette.link)
+    .onChange(of: identity.researchRunID, initial: true) { _, next in
+      if let next { presentedResearchID = next }
+    }
+    .sheet(
+      isPresented: Binding(
+        get: { presentedResearchID != nil },
+        set: { if !$0 { presentedResearchID = nil } }
+      ),
+      onDismiss: {
+        NativeChatStatusInk.refresh?()
+        if let next = pendingSheetNavigation {
+          pendingSheetNavigation = nil
+          go(next)
+        } else if identity.researchRunID != nil {
+          let cleaned = strippingResearchQuery(path)
+          if cleaned != path { go(cleaned) }
+        }
+      }
+    ) {
+      if let runID = presentedResearchID {
+        ChatResearchBriefView(
+          api: api,
+          runID: runID,
+          navigate: { target in
+            pendingSheetNavigation = target
+            presentedResearchID = nil
+          },
+          close: { presentedResearchID = nil }
+        )
+        .environment(\.colorScheme, palette.contentScheme)
+        .background(NativeChatStatusInkObserver())
+        .presentationBackground(palette.surface)
+      }
+    }
+  }
+
+  private func strippingResearchQuery(_ raw: String) -> String {
+    guard var components = URLComponents(string: raw), let items = components.queryItems else {
+      return ChatPath.pathname(raw)
+    }
+    let remaining = items.filter { $0.name != "research" }
+    components.queryItems = remaining.isEmpty ? nil : remaining
+    return components.string ?? ChatPath.pathname(raw)
   }
 }

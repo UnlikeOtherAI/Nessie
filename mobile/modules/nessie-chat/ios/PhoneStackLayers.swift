@@ -158,7 +158,17 @@ extension PhoneStackHost {
     webPush?.cancel()
     webPush = nil
     _ = takeTabSwitch()
+    pad?.homeController?.store.selectedPath = route.address
+    let differentChannelFloor: Bool = {
+      guard let firstChat = screens.first as? ChatScreenController else { return false }
+      let oldParts = ChatPath.parts(firstChat.path)
+      let newParts = ChatPath.parts(route.address)
+      return oldParts.count >= 2 && newParts.count >= 2 && oldParts[0] == "channels"
+        && newParts[0] == "channels" && oldParts[1] != newParts[1]
+    }()
     let floor = route.depth <= PadColumns.floorDepth
+      || differentChannelFloor
+      || (screens.first is ChannelsEmptyFloorController)
     if route.kind == "chat" {
       guard let owner = admissions.first(where: {
         $0.value.routeKey == route.key && $0.value.generation == route.generation
@@ -166,7 +176,7 @@ extension PhoneStackHost {
       else { return }
       if let index = screens.lastIndex(where: {
         guard let chat = $0 as? ChatScreenController else { return false }
-        return chat.ledgerKey == route.key || chat.path == route.address
+        return chat.ledgerKey == route.key || samePage(chat.path, route.address)
       }), let chat = screens[index] as? ChatScreenController {
         chat.bind(api, ledgerKey: route.key)
         show(Array(screens[...index]), animated: true)
@@ -182,6 +192,17 @@ extension PhoneStackHost {
         show(Array(screens.dropLast()) + [chat], animated: false, fade: true)
       } else {
         show(screens + [chat], animated: true)
+      }
+      return
+    }
+    if samePage(route.address, "/channels") {
+      if let defaultPath = pad?.homeController?.store.defaultDetailPath {
+        openFromHome(defaultPath)
+      } else {
+        let loading = pad?.homeController?.store.menu == nil
+        if !(screens.count == 1 && screens.first is ChannelsEmptyFloorController) {
+          show([ChannelsEmptyFloorController(palette: palette, loading: loading)], animated: false, fade: !screens.isEmpty)
+        }
       }
       return
     }
@@ -217,17 +238,25 @@ extension PhoneStackHost {
 
   // MARK: - The Channels home
 
-  var home: HomeScreenController? { screens.first as? HomeScreenController }
+  var home: HomeScreenController? { (screens.first as? HomeScreenController) ?? pad?.homeController }
 
   func openFromHome(_ path: String) {
     guard let home, path.hasPrefix("/") else { return }
+    if pad != nil {
+      home.store.selectedPath = path
+      home.store.visited(path)
+      let eventID = ChatPath.canOpenFromChannels(path) ? "navigate" : "present-web"
+      send(home.api.owner, eventID, path, nil)
+      return
+    }
     guard ChatPath.canOpenFromChannels(path) else {
       send(home.api.owner, "present-web", path, nil)
       return
     }
     if let index = screens.lastIndex(where: {
-      ($0 as? ChatScreenController).map { $0.homeOwned && $0.path == path } == true
-    }) {
+      ($0 as? ChatScreenController).map { $0.homeOwned && ChatPath.parts($0.path) == ChatPath.parts(path) } == true
+    }), let existing = screens[index] as? ChatScreenController {
+      if existing.path != path { existing.navigateInPlace(path) }
       if index != screens.count - 1 { show(Array(screens[...index]), animated: true) }
       return
     }

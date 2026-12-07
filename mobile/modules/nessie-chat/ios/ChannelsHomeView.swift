@@ -209,6 +209,10 @@ final class ChannelsHomeStore: ObservableObject {
   var focused = false {
     didSet { if oldValue != focused { compose() } }
   }
+  var selectedPath: String? {
+    didSet { if oldValue != selectedPath { compose() } }
+  }
+  var defaultDetailPath: String? { data?.defaultDetailPath }
 
   private func compose() {
     guard let data else { return }
@@ -225,7 +229,7 @@ final class ChannelsHomeStore: ObservableObject {
         self.compose()
       }
     }
-    var next = data.menu(collapsed: collapsed, now: now)
+    var next = data.menu(collapsed: collapsed, selectedPath: selectedPath, now: now)
     if focused {
       // Focus mode mutes attention cues, as the web menu does.
       next.column = MenuColumn(id: next.column.id, label: next.column.label, entries: next.column.entries.map {
@@ -405,6 +409,7 @@ struct ChannelsHomeView: View {
   @State private var width: CGFloat = 0
   @State private var trailingWidth: CGFloat = 0
   @State private var offline = false
+  var inSplitColumn = false
   let action: (String, String) -> Void
 
   private var bar: ChannelsHomeData.Bar { store.data?.bar ?? .init() }
@@ -429,7 +434,7 @@ struct ChannelsHomeView: View {
       .background(NativeChatStatusInkObserver())
       .navigationTitle("")
       .navigationBarTitleDisplayMode(.inline)
-      .toolbar { if api.isActive { homeBar } }
+      .toolbar { if api.isActive && !inSplitColumn { homeBar } }
       .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
       .tint(palette.railInk)
       .accessibilityIdentifier("nessie.channels.home")
@@ -529,7 +534,7 @@ struct ChannelsHomeView: View {
     HStack(spacing: 8) {
       HStack(spacing: 0) {
         if store.recents.isEmpty {
-          Button { action("present-web", "/alerts") } label: { attentionGlyph("bell") }
+          Button { navigation.open("/alerts") } label: { attentionGlyph("bell") }
             .accessibilityLabel(L("Alerts")).accessibilityValue(alertCount > 0 ? String(alertCount) : "")
         } else {
           Menu {
@@ -538,7 +543,7 @@ struct ChannelsHomeView: View {
                 Button(recent.title, systemImage: "number") { navigation.open("/channels/" + recent.id) }
               }
             } label: { Label(L("Recent channels"), systemImage: "clock.arrow.circlepath") }
-            Button { action("present-web", "/alerts") } label: {
+            Button { navigation.open("/alerts") } label: {
               Label {
                 Text(L("Alerts"))
               } icon: {

@@ -16,11 +16,17 @@ import SwiftUI
   let navigate: (String) -> Void
   let close: () -> Void
   @State private var topic: String
+  @State private var background = ""
   @State private var phase = Phase.loading
   @State private var admin = false
   @State private var actionID = UUID().uuidString
   @State private var starting = false
   @State private var problem: String?
+  @State private var createdRunID: String?
+
+  private var contextValid: Bool {
+    background.trimmingCharacters(in: .whitespacesAndNewlines).count <= 50_000
+  }
 
   init(
     model: ChatComposerModel, context: ChatComposerContext, topic: String, navigate: @escaping (String) -> Void,
@@ -72,19 +78,23 @@ import SwiftUI
   }
 
   private func plan() async {
-    guard valid, !starting else { return }
+    guard valid, contextValid, !starting else { return }
     starting = true
     problem = nil
     defer { starting = false }
     var origin: [String: Any] = ["kind": "thread", "channelId": context.channel.id, "threadId": context.thread]
     if let root = context.root { origin["rootMessageId"] = root }
+    var body: [String: Any] = [
+      "actionId": actionID,
+      "origin": origin,
+      "topic": topic.trimmingCharacters(in: .whitespacesAndNewlines),
+    ]
+    let trimmedBackground = background.trimmingCharacters(in: .whitespacesAndNewlines)
+    if !trimmedBackground.isEmpty { body["context"] = trimmedBackground }
     do {
-      let brief = try await model.api.get(
-        "/api/integrations/products/deep-water/research-runs", "POST",
-        ["actionId": actionID, "origin": origin, "topic": topic.trimmingCharacters(in: .whitespacesAndNewlines)])
+      let brief = try await model.api.get("/api/integrations/products/deep-water/research-runs", "POST", body)
       guard UUID(uuidString: brief.id) != nil else { throw ChatFailure(message: L("Check your connection, then try again.")) }
-      close()
-      navigate("/channels/" + context.channel.id + "?research=" + brief.id)
+      createdRunID = brief.id
     } catch {
       guard model.api.isActive, !(error is CancellationError) else { return }
       problem = model.failureText(error, fallback: L("Check your connection, then try again."))
@@ -106,7 +116,7 @@ import SwiftUI
       if admin && state != "account_not_linked" && state != "unavailable" {
         Button(L("Open DeepWater settings")) {
           close()
-          navigate("/knowledge-base/views/deep-water-research")
+          navigate("/admin/apps/deep-water")
         }
       }
     case .ready:
@@ -120,6 +130,15 @@ import SwiftUI
         Text(L("Enter a research question between 3 and 20,000 characters.")).font(.footnote)
           .foregroundStyle(palette.danger)
       }
+      Text(L("Background")).font(.headline).foregroundStyle(palette.text).padding(.top, 4)
+      Text(L("Optional: who it’s for, what you already know, or what to leave out."))
+        .font(.footnote).foregroundStyle(palette.textMuted)
+      TextEditor(text: $background).frame(minHeight: 88).scrollContentBackground(.hidden).padding(8)
+        .background(palette.controlSurface, in: RoundedRectangle(cornerRadius: 12)).foregroundStyle(palette.text)
+        .disabled(starting)
+      if !contextValid {
+        Text(L("Use 50,000 characters or fewer.")).font(.footnote).foregroundStyle(palette.danger)
+      }
       if let problem { Text(problem).font(.footnote).foregroundStyle(palette.danger) }
     }
   }
@@ -132,25 +151,33 @@ import SwiftUI
   }
 
   var body: some View {
-    NavigationStack {
-      ScrollView { VStack(alignment: .leading, spacing: 12) { content }.padding(16) }
-        .background(palette.surface)
-        .navigationTitle(L("Research with DeepWater")).navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-          ToolbarItem(placement: .cancellationAction) { Button(L("Cancel"), action: close).disabled(starting) }
-          if phase == .ready {
-            ToolbarItem(placement: .confirmationAction) {
-              if starting {
-                ProgressView().tint(palette.link)
-              } else {
-                Button(L("Plan with DeepWater")) { Task { await plan() } }.disabled(!valid)
+    Group {
+      if let createdRunID {
+        ChatResearchBriefView(api: model.api, runID: createdRunID, navigate: navigate, close: close)
+      } else {
+        NavigationStack {
+          ScrollView { VStack(alignment: .leading, spacing: 12) { content }.padding(16) }
+            .background(palette.surface)
+            .navigationTitle(L("Research with DeepWater")).navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+              ToolbarItem(placement: .cancellationAction) { Button(L("Cancel"), action: close).disabled(starting) }
+              if phase == .ready {
+                ToolbarItem(placement: .confirmationAction) {
+                  if starting {
+                    ProgressView().tint(palette.link)
+                  } else {
+                    Button(L("Plan with DeepWater")) { Task { await plan() } }
+                      .disabled(!valid || !contextValid)
+                  }
+                }
               }
             }
-          }
         }
+        .tint(palette.link).task { await load() }
+        .interactiveDismissDisabled(starting)
+      }
     }
-    .tint(palette.link).task { await load() }
-    .interactiveDismissDisabled(starting)
-    .presentationDetents([.medium, .large]).presentationBackground(palette.surface)
+    .presentationDetents(createdRunID == nil ? [.medium, .large] : [.large])
+    .presentationBackground(palette.surface)
   }
 }
