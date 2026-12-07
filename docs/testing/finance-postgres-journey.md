@@ -77,10 +77,11 @@ is unavailable. Use a fresh fixture run to start with untouched terms.
 
 For a read-only desktop and phone keyboard pass, run
 `node admin/e2e/finance-journey/assistive-controls.mjs` with the same ports and
-browser executable. It checks the receipt file-input tab order and cancels the
-upload. It applies a report period and verifies one date form remains, focus
-stays on Apply period, the assistant mode stays in the URL, and Freeze export
-is reachable. The runner blocks and reports any Finance write attempt.
+browser executable. It checks forward and reverse tab navigation from the receipt file input
+and cancels the upload. In Reports it opens Filters, applies a reporting period,
+and checks focus and the assistant query parameter. It checks the Freeze export
+action, opens Month end, changes the native month field with the keyboard and
+checks that the monthly ZIP download is reachable. The runner blocks and reports any Finance write attempt.
 
 ## Employee and payroll checks
 
