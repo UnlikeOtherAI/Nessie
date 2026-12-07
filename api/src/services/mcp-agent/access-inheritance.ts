@@ -1,7 +1,10 @@
 import { AgentAccessScope, type AgentAccessCredential, type PrismaClient } from '@prisma/client'
+import { loadLedgerIdentitySettings } from '@nessie/runtime'
 
 type Credential = Pick<AgentAccessCredential, 'accessScopes' | 'oauthClientId' | 'resourceTeamId'
-  | 'resourceOrigin' | 'scopes' | 'userId'>
+  | 'resourceOrigin' | 'scopes' | 'uoaIdentity' | 'userId'>
+
+const ledgerSigningConfigured = loadLedgerIdentitySettings() !== null
 
 export const isMcpAccessInheritanceEnabled = async (
   prisma: Pick<PrismaClient, 'user'>, userId: string,
@@ -22,8 +25,9 @@ export const readMcpAccessPolicy = async (prisma: Pick<PrismaClient, 'user'>, cr
   // Keep the audience check distinct. It applies to every call regardless of inheritance.
   const canExpandScopes = inheritanceEnabled && !credential.oauthClientId && !credential.resourceOrigin
     && !credential.accessScopes?.length
-  return {
-    inheritanceEnabled,
-    scopes: canExpandScopes ? Object.values(AgentAccessScope) : activeAgentScopes(credential),
-  }
+  const granted = activeAgentScopes(credential)
+  const scopes = canExpandScopes ? Object.values(AgentAccessScope).filter(scope =>
+    granted.includes(scope) || !scope.startsWith('documents_') || !ledgerSigningConfigured || !!credential.uoaIdentity)
+    : granted
+  return { inheritanceEnabled, scopes }
 }

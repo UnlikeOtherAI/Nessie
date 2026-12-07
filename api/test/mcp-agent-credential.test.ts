@@ -12,6 +12,8 @@ import {
   verifyAgentAccessCredential,
 } from '../src/services/mcp-agent/agent-credential.js'
 
+import { readMcpAccessPolicy } from '../src/services/mcp-agent/access-inheritance.js'
+
 // The agent credential is a foothold in somebody's account, so the properties
 // that matter are the ones that take it away again: revocation, expiry, the
 // user's own sign-out generation, and losing the membership it was scoped to.
@@ -56,6 +58,16 @@ test('an agent token is recognisable by its prefix alone', () => {
   // global hook would route a phone's credential to the wrong one.
   assert.equal(isAgentCredentialToken('nvc1_abc'), false)
   assert.equal(isAgentCredentialToken('eyJhbGciOi.jwt.token'), false)
+})
+
+test('inheritance respects the active OAuth access token’s narrower scope', async () => {
+  const db = { user: { findUnique: async () => ({ mcpAccessInheritanceEnabled: true }) } } as unknown as PrismaClient
+  const policy = await readMcpAccessPolicy(db, {
+    userId: randomUUID(), uoaIdentity: null,
+    oauthClientId: randomUUID(), resourceTeamId: null, resourceOrigin: 'https://api.example.test',
+    scopes: ['boards_read', 'boards_write'], accessScopes: ['boards_read'],
+  })
+  assert.deepEqual(policy, { inheritanceEnabled: true, scopes: ['boards_read'] })
 })
 
 runDatabaseTest('a freshly minted credential resolves to its granting human', async () => {
@@ -104,7 +116,7 @@ runDatabaseTest('an existing device credential follows only its own user’s liv
     )
     assert.ok(active.ok && untouched.ok && bound.ok)
     assert.equal(active.inheritanceEnabled, true)
-    assert.ok(active.scopes.includes('documents_write'))
+    assert.ok(active.scopes.includes('boards_write'))
     assert.equal(untouched.inheritanceEnabled, false)
     assert.deepEqual(untouched.scopes, ['boards_read', 'documents_read'])
     assert.equal(bound.inheritanceEnabled, false)

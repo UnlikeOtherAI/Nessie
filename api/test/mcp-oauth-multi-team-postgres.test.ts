@@ -277,7 +277,7 @@ dbTest('cancelling part-way tells the program no and mints nothing', async () =>
   }
 })
 
-dbTest('a team bound to UnlikeOtherAI is admitted only on UOAâ€™s live word, as that team', async () => {
+dbTest('a team bound to UnlikeOtherAI is admitted only on UOA’s live word, as that team', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma, 2)
   try {
@@ -307,11 +307,11 @@ dbTest('a team bound to UnlikeOtherAI is admitted only on UOAâ€™s live word
       return { externalTeamIds: [external[1]!], role: 'admin', status: 'allowed', teamRoles: { [external[1]!]: 'member' } }
     })
     assert.equal(admitted.ok, true)
-    assert.deepEqual(seen, [identityFor(1)], 'UOA is asked with that teamâ€™s own identity')
+    assert.deepEqual(seen, [identityFor(1)], 'UOA is asked with that team’s own identity')
     if (admitted.ok) {
       assert.deepEqual(admitted.actorContext.actionContext.uoaIdentity, identityFor(1))
       assert.deepEqual(admitted.actorContext.actionContext.uoaTeamRoles, { [external[1]!]: 'member' })
-      assert.deepEqual(admitted.actorContext.actor.roles, ['admin'], 'UOAâ€™s live role, not the stored one')
+      assert.deepEqual(admitted.actorContext.actor.roles, ['admin'], 'UOA’s live role, not the stored one')
     }
 
     const notInTeam = await admitAgentTeam(prisma, { base, team: team1 }, async () => ({
@@ -323,7 +323,7 @@ dbTest('a team bound to UnlikeOtherAI is admitted only on UOAâ€™s live word
     assert.equal(!unavailable.ok && unavailable.code, 'UOA_AUTHORIZATION_UNAVAILABLE')
 
     const borrowed = await admitAgentTeam(prisma, { base, team: { ...team1, uoaIdentity: identityFor(0) } },
-      async () => assert.fail('another teamâ€™s identity is never presented'))
+      async () => assert.fail('another team’s identity is never presented'))
     assert.equal(!borrowed.ok && borrowed.code, 'AGENT_TEAM_REVOKED')
   } finally {
     await prisma.organization.delete({ where: { id: s.organizationId } }).catch(() => undefined)

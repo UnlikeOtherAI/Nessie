@@ -276,7 +276,9 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
   app.get('/api/mcp/agent-access/inheritance', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
-    if (request.authenticatedWith !== 'session' || actor.actor.actorType !== 'user') {
+    if (request.authenticatedWith !== 'session' || actor.actor.actorType !== 'user'
+      || actor.actionContext.agentCredentialId
+      || (actor.actionContext.effectiveUserId && actor.actionContext.effectiveUserId !== actor.actor.actorId)) {
       return sendApiError(reply, 403, 'SESSION_REQUIRED', 'Sign in to manage MCP access inheritance.')
     }
     const enabled = await isMcpAccessInheritanceEnabled(prisma, actor.actor.actorId)
@@ -286,7 +288,9 @@ export const registerMcpAgentAuthRoutes = (app: FastifyInstance, deps: RouteDeps
   app.post('/api/mcp/agent-access/inheritance', async (request, reply) => {
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
-    if (request.authenticatedWith !== 'session' || actor.actor.actorType !== 'user') {
+    if (request.authenticatedWith !== 'session' || actor.actor.actorType !== 'user'
+      || actor.actionContext.agentCredentialId
+      || (actor.actionContext.effectiveUserId && actor.actionContext.effectiveUserId !== actor.actor.actorId)) {
       return sendApiError(reply, 403, 'SESSION_REQUIRED', 'Sign in to manage MCP access inheritance.')
     }
     const body = parseInput(z.object({ enabled: z.boolean() }).strict(), request.body, reply)
