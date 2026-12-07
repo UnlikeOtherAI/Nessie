@@ -36,7 +36,7 @@
     "heading": "Hvad du bestemmer, når du forbinder",
     "intro": "På <strong>Forbind et program</strong> skal du kontrollere kontoen, teamet og returadressen. Fortsæt kun, hvis du lige har startet forbindelsen i den app.",
     "items": [
-      "<strong>Hvad den må.</strong> Læse og ændre tavler, læse dokumenter og skrive dem som udkast, læse Clients, arbejde i Clients, skrive til kunder, drive dit teams hjemmeside, læse dine agenter, og oprette og ændre agenter. At skrive til kunder, drive hjemmesiden og oprette og ændre agenter er slået fra, medmindre du slår det til. At udgive et dokument er aldrig en tilladelse: appen kan kun spørge, og du godkender hvert enkelt.",
+      "<strong>Hvad den må.</strong> Alle de ønskede tilladelser er valgt. Fjern markeringen for at vælge dem enkeltvis, eller vælg alle og fjern dem, du ikke vil give. At udgive et dokument er aldrig en tilladelse: appen kan kun spørge, og du godkender hvert enkelt.",
       "<strong>Hvilke teams.</strong> For forbindelser, der giver dig et valg, skal du starte med dit aktuelle team eller vælge <strong>Alle mine teams</strong>. Det omfatter teams, du tilslutter dig senere. Appen arbejder med ét team ad gangen, og hvert teams regler gælder."
     ],
     "lifetime": "En forbindelse varer, indtil du tilbagekalder den, eller indtil appen har været 90 dage uden at bruge den. Hver gang appen bruger den, starter de 90 dage forfra."

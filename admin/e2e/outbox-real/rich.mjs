@@ -27,7 +27,7 @@ export const exerciseRichOutbox = async ({
   await prisma.mailboxConnection.create({ data: {
     organizationId, ownerUserId: userId, createdByUserId: userId, label: 'Robin', status: 'active',
     address: privateAddress, username: privateAddress, imapHost: 'mail.example.test', imapPort: 993,
-    smtpHost: 'mail.example.test', smtpPort: 465,
+    smtpHost: 'mail.example.test', smtpPort: 465, smtpSecurity: 'tls',
     credential: { create: { secretCiphertext: sealSecret(ring, 'private-outbox-fixture',
       AT_REST_SECRET_PURPOSE.mailboxCredential) } },
   } })

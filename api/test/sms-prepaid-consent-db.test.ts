@@ -17,7 +17,9 @@ for (const scenario of ['hold_only', 'grant_only', 'retirement_wins', 'membershi
     try {
       await allocateSmsNumber(f.deps, f.actor, { numberId: f.number.id, revision: 0,
         teamId: team.id, name: 'Support', description: '' })
-      const allocation = await f.prisma.smsAllocation.findFirstOrThrow({ where: { numberId: f.number.id, endedAt: null } })
+      const allocation = await f.prisma.smsAllocation.findFirstOrThrow({
+        where: { numberId: f.number.id, endedAt: null },
+      })
       const delegate = await f.prisma.commsEndpointAgentAccess.create({ data: { organizationId: f.organizationId,
         endpointId: allocation.endpointId, agentId: agent.id, grantedByUserId: user.id } })
       const number = await f.prisma.smsNumber.findUniqueOrThrow({ where: { id: f.number.id } })
@@ -39,9 +41,11 @@ for (const scenario of ['hold_only', 'grant_only', 'retirement_wins', 'membershi
           grant: async (resource, captured, agentDelegate, key) => {
             grants++; assert.equal(captured, allocation.id); assert.equal(agentDelegate, delegate.id)
             if (scenario === 'retirement_wins') {
-              const op = await f.prisma.smsOperation.findUniqueOrThrow({ where: { id: key } })
-              await f.prisma.smsOperation.update({ where: { id: key }, data: { state: 'retiring',
-                input: { ...(op.input as Record<string, unknown>), retireHold: false } as never } })
+              await setSmsPrepaidConsent(f.prisma, actor, number.id, team.id, {
+                revision: number.revision, idempotencyKey: randomUUID(), reserveCredits: null, authorizeAgent: false,
+              }, { assuranceResolver: async () => 'fixture-assurance' })
+              assert.equal((await f.prisma.smsOperation.findUniqueOrThrow({ where: { id: key } })).state, 'retiring')
+              await f.prisma.queueJob.deleteMany({ where: { idempotencyKey: `sms-prepaid-retire:${key}` } })
             }
             if (scenario === 'membership_revoked') {
               await f.prisma.teamMember.deleteMany({ where: { teamId: team.id, userId: user.id } })

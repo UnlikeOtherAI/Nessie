@@ -36,7 +36,7 @@
     "heading": "X’tiddeċiedi meta tikkonnettja",
     "intro": "Fuq <strong>Qabbad programm</strong>, iċċekkja l-kont, it-tim u l-indirizz tar-ritorn. Kompli biss jekk għadek kemm bdejt il-konnessjoni f’dik l-app.",
     "items": [
-      "<strong>X’jista’ jagħmel.</strong> Jaqra u jbiddel boards, jaqra dokumenti u jikteb fihom bħala abbozzi, jaqra Clients, jaħdem f’Clients, jibgħat messaġġi lill-klijenti, jaħdem il-websajt tat-tim tiegħek, jaqra l-aġenti tiegħek, u joħloq u jbiddel aġenti. Il-messaġġi lill-klijenti, il-ħidma fuq il-websajt, u l-ħolqien u t-tibdil tal-aġenti huma mitfija sakemm int ma tixgħelhomx. Il-pubblikazzjoni ta’ dokument qatt mhijiex permess: l-app tista’ biss titlob, u int tapprova kull wieħed.",
+      "<strong>X’jista’ jagħmel.</strong> Il-permessi kollha mitluba jkunu magħżula fil-bidu. Neħħi l-marka biex tagħżilhom wieħed wieħed, jew agħżilhom kollha u neħħi dawk li ma tridx tagħti. Il-pubblikazzjoni ta’ dokument qatt mhijiex permess: l-app tista’ biss titlob, u int tapprova kull wieħed.",
       "<strong>Liema timijiet.</strong> Għal konnessjonijiet li joffru għażla, ibda bit-tim kurrenti tiegħek jew agħżel <strong>It-timijiet kollha tiegħi</strong>. Dan jinkludi timijiet li tingħaqad magħhom aktar tard. L-app taħdem f’tim wieħed kull darba u r-regoli ta’ kull tim japplikaw."
     ],
     "lifetime": "Konnessjoni tibqa’ sakemm titwarrab, jew sakemm l-app tmur 90 ġurnata mingħajr ma tużah. Kull darba li l-app tuża l-konnessjoni, it-90 ġurnata jerġgħu jibdew."

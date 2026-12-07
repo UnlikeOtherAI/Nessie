@@ -12,10 +12,8 @@ import { readCashReportPayables } from '../../services/finance-payables/service.
 import { previewFinanceConversion, readFinanceReporting,
   saveFinanceReporting } from '../../services/finance-reporting/service.js'
 import type { McpToolDefinition } from '../tool-context.js'
-import { admitAtRelease, FINANCE_CASH_VIEW as view, financeTool, guardFinance,
-  PREPARATION } from './finance-access.js'
+import { admitAtRelease, FINANCE_CASH_VIEW as view, financeTool, guardFinance } from './finance-access.js'
 
-const download: FinanceNativeRequirement[] = [...view, { resourceType: 'finance_cash', action: 'create' }]
 /** A report that lists invoices owed also needs the reader's current invoice, credit and settlement views. */
 const receivables: FinanceNativeRequirement[] = [{ resourceType: 'finance_invoice', action: 'view' },
   { resourceType: 'finance_credit', action: 'view' }, { resourceType: 'finance_settlement', action: 'view' }]
@@ -79,14 +77,13 @@ export const financeReportTools = (): McpToolDefinition[] => [
   }),
   financeTool({
     name: 'nessie_finance_report_download', title: 'Read a saved report export', effect: 'read',
-    description: 'Read one of your saved report exports as CSV or JSON. Needs the preparation permission, as '
-      + 'downloading it in Finance does.',
+    description: 'Read one of your saved report exports as CSV or JSON.',
     inputSchema: { exportId: z.string().uuid(), format: z.enum(['csv', 'json']) },
-    scopes: ['finance_read', 'finance_write'],
+    scopes: ['finance_read'],
     run: async (session, input) => {
       const format = input.format as 'csv' | 'json'
-      const snapshot = await guardFinance(session, download, () => readFrozenCashReport(session.context.prisma,
-        session.scope, session.actor, input.exportId as string), PREPARATION)
+      const snapshot = await guardFinance(session, view, () => readFrozenCashReport(session.context.prisma,
+        session.scope, session.actor, input.exportId as string, session.beforeRelease))
       if (snapshot.receivables) admitAtRelease(session, receivables)
       return {
         filename: `cash-report-${snapshot.period.since}--${snapshot.period.until}.${format}`,

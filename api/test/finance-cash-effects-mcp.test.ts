@@ -148,6 +148,11 @@ test('cash effects retain exact human approval and readback over MCP', {
     original: bytes.toString('base64') }
   const receiptId = await direct(upload)
   await direct({ action: 'postReceipt', receiptId, expectedRevision: 1, accountId: fixture.accountId, date: when })
+  const draftOnly = 'nessie_finance_receipt_void_draft'
+  const wrongState = await run(writer, 'write', draftOnly, { key: randomUUID(),
+    command: { action: 'voidReceipt', receiptId, expectedRevision: 2, reason: 'Draft-only attempt' } })
+  assert.equal(wrongState.failed, true)
+  assert.equal((await fixture.prisma.financeCashReceipt.findUniqueOrThrow({ where: { id: receiptId } })).voidedAt, null)
   const voided = await open({ action: 'voidReceipt', receiptId, expectedRevision: 2,
     date: '2026-02-06', reason: 'Duplicate evidence' })
   await list(`${cash}/receipts/${receiptId}/proposals?include=voiding`, voided.row.id)
@@ -174,4 +179,18 @@ test('cash effects retain exact human approval and readback over MCP', {
   const draftId = await direct({ ...upload, original: Buffer.from(`%PDF-1.4\n% ${randomUUID()}\n%%EOF`).toString('base64') })
   const draft = await open({ action: 'voidReceipt', receiptId: draftId, expectedRevision: 1, reason: 'Cancelled draft' })
   assert.deepEqual((await approve(draft.row)).movements, [])
+
+  const unpostedId = await direct({ ...upload, original: Buffer.from(`%PDF-1.4
+% ${randomUUID()}
+%%EOF`).toString('base64') })
+  const countEntries = () => fixture.prisma.financeCashEntry.count({ where: { bookId } })
+  const before = await countEntries()
+  const args = { key: randomUUID(), command: { action: 'voidReceipt', receiptId: unpostedId,
+    expectedRevision: 1, reason: 'Cancelled unposted receipt' } }
+  assert.equal((await run(reader, 'write', draftOnly, args)).failed, true)
+  const saved = await run(writer, 'write', draftOnly, args)
+  assert.deepEqual(saved, { failed: false, data: { key: args.key, resultId: unpostedId } })
+  assert.deepEqual(await run(writer, 'write', draftOnly, args), saved)
+  assert.ok((await fixture.prisma.financeCashReceipt.findUniqueOrThrow({ where: { id: unpostedId } })).voidedAt)
+  assert.equal(await countEntries(), before)
 })

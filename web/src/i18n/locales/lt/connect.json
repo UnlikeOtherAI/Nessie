@@ -36,7 +36,7 @@
     "heading": "Ką nusprendžiate prisijungdami",
     "intro": "Skiltyje <strong>Connect a program</strong> patikrinkite paskyrą, komandą ir grįžimo adresą. Tęskite tik tuo atveju, jei ką tik pradėjote jungimąsi toje programoje.",
     "items": [
-      "<strong>Ką ji gali daryti.</strong> Skaityti ir keisti lentas, skaityti dokumentus ir rašyti juos kaip juodraščius, skaityti Klientus, dirbti Klientuose, rašyti klientams, valdyti jūsų komandos svetainę, skaityti jūsų agentus ir kurti bei keisti agentus. Rašymas klientams, svetainės valdymas ir agentų kūrimas bei keitimas išjungti, kol jų neįjungiate. Dokumento paskelbimas niekada nėra leidimas: programa gali tik paprašyti, o kiekvieną patvirtinate jūs.",
+      "<strong>Ką ji gali daryti.</strong> Iš pradžių pažymėti visi prašomi leidimai. Atžymėkite šią parinktį, jei norite juos rinktis po vieną, arba pažymėkite visus ir atžymėkite tuos, kurių nenorite suteikti. Dokumento paskelbimas niekada nėra leidimas: programa gali tik paprašyti, o kiekvieną patvirtinate jūs.",
       "<strong>Kurios komandos.</strong> Jei ryšiui siūloma rinktis, pradėkite nuo dabartinės komandos arba pasirinkite <strong>Visos mano komandos</strong>. Tai apima ir vėliau prisijungtas komandas. Programa vienu metu veikia vienoje komandoje, o taikomos kiekvienos komandos taisyklės."
     ],
     "lifetime": "Jungtis galioja, kol ją panaikinsite arba kol programa 90 dienų jos nenaudos. Kiekvieną kartą programai ją panaudojus, 90 dienų skaičiavimas prasideda iš naujo."

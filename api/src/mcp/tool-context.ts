@@ -54,6 +54,8 @@ export type McpToolContext = {
   personDisplays?: LivePersonDisplayResolver
   adminOrigin?: string | null
   actorContext: AuthorizedActionContext
+  /** Account preference resolved by credential verification for this request. */
+  mcpAccessInheritanceEnabled?: boolean
   replaceTeamAvatar?: (image: import('../services/uoa-avatar.js').UoaAvatarUpload) =>
     ReturnType<typeof import('../services/mcp-agent/team-avatar.js').replaceAgentTeamAvatar>
   requestMetadata?: { ip: string; userAgent?: string }
@@ -209,6 +211,8 @@ export type McpToolDefinition = {
   openWorld?: boolean
   description: string
   effect: McpToolEffect
+  /** Classify the actual effect of validated arguments for a mixed-effect legacy tool. */
+  effectForInput?: (input: Record<string, unknown>) => McpToolEffect
   /**
    * What a person sees for this tool in a client's tool list and approval
    * prompt — a short sentence-case phrase, never the snake_case name. Claude's

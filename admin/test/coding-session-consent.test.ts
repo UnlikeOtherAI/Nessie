@@ -4,13 +4,13 @@ import test from 'node:test'
 import { createInstance } from 'i18next'
 
 import {
-  describeScopes, SCOPE_ORDER, UNTICKED_SCOPES,
+  describeScopes, SCOPE_ORDER, offeredScopes,
 } from '../src/components/features/paired-agents/paired-agent-presentation.js'
 
-test('coding consent permissions are visible independently and start unchecked', () => {
+test('coding consent permissions are visible independently and can be selected separately', () => {
   for (const scope of ['coding_sessions_read', 'coding_sessions_execute'] as const) {
     assert.equal(SCOPE_ORDER.filter(value => value === scope).length, 1)
-    assert.ok(UNTICKED_SCOPES.includes(scope))
+    assert.deepEqual(offeredScopes([scope], true), [scope])
   }
 })
 

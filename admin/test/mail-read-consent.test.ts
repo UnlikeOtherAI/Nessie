@@ -4,15 +4,15 @@ import test from 'node:test'
 import { createInstance } from 'i18next'
 
 import {
-  describeScopes, SCOPE_ORDER, UNTICKED_SCOPES,
+  describeScopes, SCOPE_ORDER, offeredScopes,
 } from '../src/components/features/paired-agents/paired-agent-presentation.js'
 import { agentAccessKeys } from '../src/facades/agent-access/keys.js'
 
 const source = (path: string) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8')
 
-test('mail reading is offered once and always starts unticked', () => {
+test('mail reading is offered once when requested', () => {
   assert.equal(SCOPE_ORDER.filter((scope) => scope === 'mail_read').length, 1)
-  assert.ok(UNTICKED_SCOPES.includes('mail_read'))
+  assert.deepEqual(offeredScopes(['mail_read'], false), ['mail_read'])
 })
 
 test('mailbox choices are keyed by team and request, and live under the family roots', () => {

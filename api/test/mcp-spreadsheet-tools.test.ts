@@ -12,6 +12,7 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 
 import { buildNessieMcpServer, nessieMcpTools } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
+import { memoryFileService } from './support/memory-file-service.js'
 
 // The MCP mirror, against a real database and a real IronCalc model.
 //
@@ -71,7 +72,7 @@ const seed = async (prisma: PrismaClient): Promise<Seed> => {
   // is about.
   const service = createSpreadsheetService({
     prisma,
-    fileService: {} as never,
+    fileService: memoryFileService(prisma),
     createPage: (input) => provider.createPage(input),
     addFileVersion: (input) => provider.addFileVersion(input),
   })
@@ -130,6 +131,7 @@ runDatabaseTest('every builtin sheet tool has a mirror, and only sheet mirrors e
     'nessie_sheet_filter',
     'nessie_sheet_find',
     'nessie_sheet_format_range',
+    'nessie_sheet_import',
     'nessie_sheet_read_range',
     'nessie_sheet_replace',
     'nessie_sheet_structure',
@@ -513,6 +515,41 @@ runDatabaseTest('a credential reaches a shared spreadsheet exactly as far as the
   } finally {
     await cleanup(s)
     await prisma.user.delete({ where: { id: grantee.id } }).catch(() => undefined)
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('paired spreadsheet import validates uploads and queues the native workbook', async () => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  try {
+    const context = contextFor(s)
+    const importer = tool('nessie_sheet_import')
+    const result = await importer.run(context, {
+      spaceId: s.spaceId,
+      filename: 'legacy.xls',
+      contentBase64: Buffer.concat([
+        Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]), Buffer.alloc(2_048),
+      ]).toString('base64'),
+    }) as { error: string }
+    assert.match(String(result.error), /older \.xls/u)
+    assert.equal(await prisma.knowledgePage.count({ where: { spaceId: s.spaceId } }), 0)
+
+    const accepted = await importer.run(context, {
+      spaceId: s.spaceId,
+      filename: 'regions.csv',
+      contentBase64: Buffer.from('Region,Count\nNorth,2\n').toString('base64'),
+    }) as { pageId: string; status: string }
+    assert.equal(accepted.status, 'importing')
+    const page = await prisma.knowledgePage.findUniqueOrThrow({ where: { id: accepted.pageId } })
+    assert.equal(page.kind, 'spreadsheet')
+    const job = await prisma.queueJob.findFirstOrThrow({
+      where: { topic: 'spreadsheet.import', idempotencyKey: { startsWith: `sheet-import:${page.id}:` } },
+    })
+    assert.equal((job.payload as { pageId: string }).pageId, page.id)
+    await prisma.queueJob.delete({ where: { id: job.id } })
+  } finally {
+    await cleanup(s)
     await prisma.$disconnect()
   }
 })
