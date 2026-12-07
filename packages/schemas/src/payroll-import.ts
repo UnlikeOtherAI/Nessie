@@ -1,10 +1,14 @@
 import { z } from 'zod'
 
 const id = z.string().uuid().toLowerCase()
-export const importTarget = z.union([id, z.literal('people')])
+export const importTarget = z.union([id, z.literal('people'), z.string().startsWith('hours-')
+  .refine(value => id.safeParse(value.slice(6)).success).transform(value => value.toLowerCase())])
+export const hoursTarget = (runId: string) => 'hours-' + runId
+export const hoursPeriod = (target: string) => target.startsWith('hours-') ? target.slice(6) : undefined
+export const hoursFields = ['number', 'date', 'normalHours', 'extraHours', 'ignore'] as const
 export const payFields = ['number', 'currency', 'gross', 'tax', 'insurance', 'employer', 'net', 'earned', 'deducted', 'ignore'] as const
 export const peopleFields = ['number', 'effective', 'job', 'country', 'currency', 'frequency', 'base', 'ignore'] as const
-export const fieldSchema = z.enum([...payFields, 'effective', 'job', 'country', 'frequency', 'base'])
+export const fieldSchema = z.enum([...payFields, 'date', 'normalHours', 'extraHours', 'effective', 'job', 'country', 'frequency', 'base'])
 export type ImportField = z.infer<typeof fieldSchema>
 export const sourceSchema = z.object({
   name: z.string().trim().min(1).max(120).regex(/^[^/\\\p{Cc}\p{Cf}]+$/u),
@@ -24,7 +28,7 @@ export const inspectSchema = z.object({ columns: z.array(z.string()), rows: z.ar
   duplicate: receiptSchema.nullable(), currency: z.string().nullable() })
 export type Inspection = z.infer<typeof inspectSchema>
 export const previewSchema = z.object({ token: z.string().nullable(), rows: z.array(z.object({
-  row, number: z.string(), status: z.enum(['ready','skip','unmatched','repeat','invalid','currency','net','terms','create']),
+  row, number: z.string(), status: z.enum(['ready','skip','unmatched','repeat','invalid','currency','net','terms','create','existingDay','repeatDay']),
   actual: z.string().optional(), expected: z.string().optional(),
 })), totals: z.array(z.object({ column: z.string(), actual: z.string(), expected: z.string() })) })
 export type Preview = z.infer<typeof previewSchema>

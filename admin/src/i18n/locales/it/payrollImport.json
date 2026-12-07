@@ -58,5 +58,12 @@
   "duplicate": "Già importato il {{date}}.",
   "failure": "Modifica non confermata. Verifica la cronologia e la busta paga prima di riprovare.",
   "mapError": "Verifica le colonne abbinate e i campi obbligatori.",
-  "readError": "Impossibile leggere le righe. Verifica formato, dimensioni e accesso."
+  "readError": "Impossibile leggere le righe. Verifica formato, dimensioni e accesso.",
+  "hours": "Importa ore",
+  "hoursMapping": "Associa la matricola e la data (AAAA-MM-GG), poi le ore ordinarie o aggiuntive. Ogni colonna di ore aggiuntive deve avere come intestazione il nome della tariffa concordata.",
+  "f_date": "Data di lavoro",
+  "f_normalHours": "Ore ordinarie",
+  "f_extraHours": "Ore aggiuntive per tariffa",
+  "s_repeatDay": "La persona e la data sono presenti due volte. Correggi o salta una riga.",
+  "s_existingDay": "Esiste già una registrazione per questa data. Modifica la giornata o salta questa riga."
 }

@@ -58,5 +58,12 @@
   "duplicate": "Déjà importé le {{date}}.",
   "failure": "Modification non confirmée. Vérifiez l’historique des imports et la paie avant de réessayer.",
   "mapError": "Vérifiez les colonnes associées et les champs requis.",
-  "readError": "Lecture impossible. Vérifiez le format, la taille et les droits d’accès."
+  "readError": "Lecture impossible. Vérifiez le format, la taille et les droits d’accès.",
+  "hours": "Importer les heures",
+  "hoursMapping": "Associez le matricule et la date (AAAA-MM-JJ), puis les heures normales ou supplémentaires. Chaque colonne d’heures supplémentaires doit porter le nom du taux convenu.",
+  "f_date": "Date de travail",
+  "f_normalHours": "Heures normales",
+  "f_extraHours": "Heures supplémentaires par taux",
+  "s_repeatDay": "Cette personne et cette date apparaissent deux fois. Corrigez ou ignorez une ligne.",
+  "s_existingDay": "Des heures sont déjà enregistrées pour cette date. Modifiez la journée ou ignorez cette ligne."
 }

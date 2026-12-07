@@ -1,11 +1,11 @@
 import type { Prisma } from '@prisma/client'
-import { receiptSchema } from '@nessie/schemas/payroll-import'
+import { hoursPeriod, receiptSchema } from '@nessie/schemas/payroll-import'
 import { z } from 'zod'
 import { missing } from '../finance-payroll/records.js'
 
 type Tx = Prisma.TransactionClient
-export const importAction = (target: string) => target === 'people' ? 'importPeople' as const : 'import' as const
-export const undoAction = (target: string) => target === 'people' ? 'undoPeople' as const : 'undoImport' as const
+export const importAction = (target: string) => hoursPeriod(target) ? 'time_import' as const : target === 'people' ? 'importPeople' as const : 'import' as const
+export const undoAction = (target: string) => hoursPeriod(target) ? 'time_undoImport' as const : target === 'people' ? 'undoPeople' as const : 'undoImport' as const
 export async function history(tx: Tx, bookId: string, target: string, hash?: string, employerId?: string) {
   const rows = await tx.$queryRaw<{ id:string; name:string; at:Date; count:number; canUndo:boolean; undone:boolean }[]>`
     SELECT m.key AS id, m.command->'source'->>'name' AS name, m.created_at AS at,
@@ -32,7 +32,7 @@ export async function previousMapping(tx: Tx, bookId: string,target: string, col
   return saved?.mapping
 }
 export const snapshotSchema = z.object({ employeeId:z.string().uuid(),
-  row:z.number().int(), entryId:z.string().uuid().optional(),
+  row:z.number().int(), entryId:z.string().uuid().optional(), revisionId:z.string().uuid().optional(),
   termId:z.string().uuid().optional(), created:z.boolean().optional(),
     before:z.object({ termId:z.string(), lines:z.any(),
     source:z.any(), sourceReference:z.string(), gross:z.string(), net:z.string(),

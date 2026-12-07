@@ -92,13 +92,15 @@ type Tx = Prisma.TransactionClient
 export async function lockPayrollBook(tx: Tx, { organizationId, teamId }: { organizationId: string; teamId: string }) {
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'payroll:' + organizationId + ':' + teamId},0))`
 }
-type Write = { key: string; action: PayrollCommand['action'] | 'calculate' | 'import' | 'undoImport' | 'importPeople' | 'undoPeople'; intent: Prisma.InputJsonObject;
+type Write = { key: string; action: PayrollCommand['action'] | 'calculate' | 'import' | 'undoImport' | 'importPeople' | 'undoPeople' | 'time_import' | 'time_undoImport'; intent: Prisma.InputJsonObject;
   prepare?: () => Promise<void>;
   run: (tx: Tx, bookId: string, actorId: string) => Promise<{ id: string; audit: Prisma.InputJsonObject }> }
 
 export async function writePayroll(db: PrismaClient, actor: AuthorizedActionContext, write: Write) {
   const { key, action, intent } = write
-  const rules = action === 'importPeople' || action === 'undoPeople'
+  const rules = action === 'time_import' || action === 'time_undoImport'
+    ? [...commandRules.entry, 'peopleEdit' as const]
+    : action === 'importPeople' || action === 'undoPeople'
     ? [...commandRules.employee, 'peopleEdit' as const]
     : commandRules[action === 'calculate' || action === 'import' || action === 'undoImport' ? 'entry' : action]
   const accesses = await Promise.all(rules.map(rule =>

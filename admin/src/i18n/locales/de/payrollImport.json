@@ -58,5 +58,12 @@
   "duplicate": "Bereits am {{date}} importiert.",
   "failure": "Änderung nicht bestätigt. Vor einem neuen Versuch Importverlauf und Abrechnung prüfen.",
   "mapError": "Spaltenzuordnung und Pflichtfelder prüfen.",
-  "readError": "Lohndaten konnten nicht gelesen werden. Format, Größe und Zugriff prüfen."
+  "readError": "Lohndaten konnten nicht gelesen werden. Format, Größe und Zugriff prüfen.",
+  "hours": "Stunden importieren",
+  "hoursMapping": "Ordnen Sie Personalnummer und Datum (JJJJ-MM-TT) sowie reguläre Stunden oder Zusatzstunden zu. Jede Zusatzstundenspalte muss den Namen des vereinbarten Stundensatzes tragen.",
+  "f_date": "Arbeitstag",
+  "f_normalHours": "Reguläre Stunden",
+  "f_extraHours": "Zusatzstunden je Satz",
+  "s_repeatDay": "Person und Datum kommen zweimal vor. Korrigieren oder überspringen Sie eine Zeile.",
+  "s_existingDay": "Für diesen Tag gibt es bereits einen Eintrag. Bearbeiten Sie ihn oder überspringen Sie die Zeile."
 }
