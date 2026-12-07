@@ -63,4 +63,3 @@ class ClientsFixtureCase: XCTestCase {
         add(image)
     }
 }
-

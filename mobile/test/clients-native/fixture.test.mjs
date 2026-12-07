@@ -47,6 +47,17 @@ test('signed-in Clients fixture serves the real shell and API on one loopback or
   assert.equal(me.memberships[0].projects[0].teams[0].teamId, me.context.teamId)
   assert.ok(me.user.preferences.navigationSections[me.context.teamId].includes('comms'))
   const { marker } = await control('reset')
+  const grant = { path: '/comms/dashboard', owner: crypto.randomUUID(), routeKey: 'dashboard',
+    generation: 'fixture-generation', apiOrigin: origin, userId: me.user.id, teamId: me.context.teamId,
+    organizationId: me.context.organizationId, fixtureToken: true }
+  const reportGrant = async entry => {
+    const response = await fetch(origin + '/__clients-grant', { method: 'POST', body: JSON.stringify(entry) })
+    assert.equal(response.status, 204)
+    return (await (await fetch(origin + '/__clients-fixture')).json()).grants
+  }
+  assert.deepEqual(await reportGrant({ ...grant, teamId: crypto.randomUUID() }), [])
+  assert.deepEqual(await reportGrant({ ...grant, apiOrigin: 'https://unrelated.invalid' }), [])
+  assert.deepEqual(await reportGrant(grant), ['/comms/dashboard'])
   const queue = await read('/api/comms/overview/queue')
   const inbox = await read('/api/comms/conversations')
   assert.ok(inbox.conversations.some(row => row.id === queue.rows[0].id))
