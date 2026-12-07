@@ -1,5 +1,6 @@
 import { parseCsv } from '@nessie/spreadsheet/csv-parser'
-import { financeReceiptFileMatches, FINANCE_RECEIPT_MAX_BYTES, FinanceCashCommandSchema, FinanceReceiptMimeSchema, type FinanceCashCommand,
+import { financeReceiptFileMatches, FINANCE_RECEIPT_MAX_BYTES, FinanceCashCommandSchema, FinanceReceiptMimeSchema,
+  type FinanceCashCommand,
   type FinanceCashReceiptDetail, type FinanceCashRow } from '@nessie/schemas/finance-cash'
 import { cashScheduleRecurrenceValues, type CashAction, type CashValues } from './form'
 
