@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Obračun plač",
+    "steps": [
+      "V financah odprite seznam zaposlenih. Vnesite številko zaposlenega in pogodbene pogoje z datumom začetka veljavnosti.",
+      "Začnite obračun plač. Za vsako osebo preverite prejemke, odtegljaje in prispevke delodajalca. Pri ročno vnesenih zneskih navedite vir.",
+      "Zneske potrdi druga oseba. Zaključite obračun, da izdate plačilne liste. Pri zaključenem obračunu vnesite razliko kot popravek."
+    ]
+  },
   "teamFinance": {
     "title": "Delo s financami ekipe",
     "text": [

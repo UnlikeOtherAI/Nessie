@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Kör löner",
+    "steps": [
+      "Öppna personallistan under Ekonomi. Lägg till anställningsnummer och anställningsvillkor med giltighetsdatum.",
+      "Starta en lönekörning. Kontrollera lön, avdrag och arbetsgivaravgifter för varje person. Ange källan till belopp som matas in för hand.",
+      "En annan person godkänner beloppen. Slutför körningen för att utfärda lönebesked. Rätta en avslutad körning genom att registrera mellanskillnaden som en korrigering."
+    ]
+  },
   "teamFinance": {
     "title": "Arbeta med teamets ekonomi",
     "text": [

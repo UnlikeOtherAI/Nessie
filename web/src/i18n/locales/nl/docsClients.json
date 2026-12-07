@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Lonen verwerken",
+    "steps": [
+      "Open in Financiën de lijst met werknemers. Voeg het personeelsnummer en de contractvoorwaarden met ingangsdatum toe.",
+      "Start een loonrun. Controleer per persoon de verdiensten, inhoudingen en werkgeversbijdragen. Vermeld de bron bij handmatig ingevoerde bedragen.",
+      "Een tweede persoon keurt de bedragen goed. Rond de loonrun af om de loonstroken uit te geven. Corrigeer een afgeronde loonrun door het verschil als correctie vast te leggen."
+    ]
+  },
   "teamFinance": {
     "title": "Werken met de financiën van het team",
     "text": [

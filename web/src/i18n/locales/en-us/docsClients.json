@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Run payroll",
+    "steps": [
+      "In Finance, open People on payroll. Add the pay number, then enter the contract terms and the date they take effect.",
+      "Open Payroll and start a pay run. Open each person to review earnings, deductions and employer contributions. Record the source when entering figures by hand.",
+      "A second person approves the figures. Finish the run to issue payslips. To fix a finished run, open it and create a correction for the difference."
+    ]
+  },
   "teamFinance": {
     "title": "Work with team finances",
     "text": [

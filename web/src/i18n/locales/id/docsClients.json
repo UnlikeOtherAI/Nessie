@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Memproses penggajian",
+    "steps": [
+      "Di Keuangan, buka daftar karyawan. Tambahkan nomor karyawan dan ketentuan kontrak beserta tanggal berlakunya.",
+      "Mulai proses penggajian. Periksa penghasilan, potongan, dan iuran pemberi kerja untuk setiap orang. Catat sumber angka yang dimasukkan secara manual.",
+      "Orang lain menyetujui jumlah tersebut. Selesaikan proses untuk menerbitkan slip gaji. Jika proses sudah selesai, catat selisihnya sebagai koreksi."
+    ]
+  },
   "teamFinance": {
     "title": "Mengelola keuangan tim",
     "text": [

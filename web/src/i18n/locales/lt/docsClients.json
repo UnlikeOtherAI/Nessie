@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Skaičiuoti darbo užmokestį",
+    "steps": [
+      "Finansų skiltyje atverkite darbuotojų sąrašą. Įveskite darbuotojo numerį ir sutarties sąlygas su jų įsigaliojimo data.",
+      "Pradėkite atlyginimų skaičiavimą. Patikrinkite kiekvieno darbuotojo uždarbį, išskaitas ir darbdavio įmokas. Įrašydami sumas ranka nurodykite šaltinį.",
+      "Sumas tvirtina kitas asmuo. Užbaikite skaičiavimą, kad būtų išduoti algalapiai. Užbaigto laikotarpio klaidą taisykite įrašydami skirtumą kaip pataisą."
+    ]
+  },
   "teamFinance": {
     "title": "Darbas su komandos finansais",
     "text": [

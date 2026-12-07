@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Zpracování mezd",
+    "steps": [
+      "Ve Financích otevřete Zaměstnance ve mzdové evidenci. Přidejte osobní číslo a zadejte smluvní podmínky s datem účinnosti.",
+      "Otevřete Mzdy a založte výplatní běh. U každého zaměstnance zkontrolujte výdělky, srážky a odvody zaměstnavatele. U ručně zadaných částek uveďte zdroj.",
+      "Částky schvaluje jiná osoba. Dokončením běhu vydáte výplatní pásky. Chybu v dokončeném běhu opravte vytvořením opravy ve výši rozdílu."
+    ]
+  },
   "teamFinance": {
     "title": "Práce s financemi týmu",
     "text": [

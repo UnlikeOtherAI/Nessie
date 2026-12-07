@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Calculul salariilor",
+    "steps": [
+      "În Finanțe, deschideți lista angajaților. Adăugați numărul de angajat și condițiile contractului cu data intrării în vigoare.",
+      "Începeți calculul salariilor. Verificați câștigurile, reținerile și contribuțiile angajatorului pentru fiecare persoană. Indicați sursa sumelor introduse manual.",
+      "O altă persoană aprobă sumele. Finalizați calculul pentru a emite fluturașii de salariu. Pentru o perioadă închisă, înregistrați diferența ca rectificare."
+    ]
+  },
   "teamFinance": {
     "title": "Lucrul cu finanțele echipei",
     "text": [
