@@ -15,6 +15,7 @@ service team's list of facts to accommodate or from model knowledge, and is an e
 | Employer | Employer | The legal business that pays people in one country. A team can have several |
 | Worker | Person on payroll | Somebody an employer pays. May or may not have a Nessie sign-in |
 | Pay number | Pay number | The number payroll and the payslip use for this person at this employer |
+| Legal name | Name on payslips | The name payroll prints. Typed for payroll; never read from a profile and never written to one |
 | Terms (effective-dated) | Pay and contract | Country, currency, how often they are paid, base pay, from a date |
 | Country facts | Tax and insurance details | What the country needs to work out pay: a tax code, an exemption, a pension rate |
 | Starting figures | Earlier this year | Totals from before Nessie or from another employer that the country's sums need |
@@ -61,9 +62,18 @@ Rules that follow from the platform:
 - **The team is the boundary.** A run, a person on payroll and a payslip belong to one team and
   are invisible to every other, to organisation owners and admins as well.
 - **UOA owns identity.** A person on payroll is linked to a team member by UOA subject only.
-  The name shown beside a sign-in is read live from UOA. The legal name, tax identifiers, home
-  address and bank details are payroll evidence, entered for payroll, and are never used to
-  fill or override a profile. Payroll stores no email, avatar or display name.
+  The name on payslips, tax identifiers, home address and bank details are payroll evidence,
+  entered for payroll, and are never used to fill or override a profile. Payroll stores no
+  email, avatar or display name.
+- **One name in payroll.** Lists, runs, payslips and downloads show the name on payslips and
+  the pay number ("Jana Nováková · 014") for everybody, signed in or not, so the screen and
+  the payslip agree. The linked team member's name is read live from UOA and appears in one
+  place: the "Nessie sign-in" row of the person's page.
+- **The link decides who reads the payslips.** A member is linked when the person is added or
+  later, changed or removed by a payroll manager with a reason, and one member links to at
+  most one person per employer. The linked member sees every payslip issued for that pay
+  number, earlier ones included; a member who is unlinked stops seeing them on the next read.
+  Each link, change and removal is in the person's History.
 - **The employer is not the team and not the organisation.** It is commercial configuration,
   like the invoice issuer. Where an issuer already exists for the same legal business the
   employer form offers "Use the details from invoicing", which copies nothing but points at
@@ -186,13 +196,15 @@ New policy resources, using existing actions (`view`, `create`, `edit`, `approve
 
 | Role (on screen) | Grants | Can | Cannot |
 | --- | --- | --- | --- |
-| **Payroll manager** | `finance_payroll_people` view, create, edit; `finance_payroll_run` view, create, edit, export; `finance_payroll_setup` view | Everything except approving their own run and changing setup | Approve a version they prepared; see other teams |
+| **Payroll manager** | `finance_payroll_people` view, create, edit; `finance_payroll_run` view, create, edit, approve, export; `finance_payroll_setup` view | Everything except approving a run they prepared and changing setup | Approve a run they prepared while a second person must approve; see other teams |
 | **Payroll approver** | `finance_payroll_run` view, approve; optionally limited to departments | See and approve the runs, or the departments, they are named for | Edit lines; see people outside their departments |
-| **Payroll setup** | `finance_payroll_setup` view, admin | Employers, departments, pay days, regular items, approval rule, country level | See anybody's pay |
+| **Payroll setup** (held alone or added to any role above or below) | `finance_payroll_setup` view, admin | Employers, departments, pay days, regular items, approval rule, country level | See anybody's pay through this grant |
 | **Accountant (read only)** | `finance_payroll_run` view, export; `finance_payroll_people` view | Read finished runs and download packs | Change anything; see drafts unless shared |
 | **Person on payroll** | none needed; it is their own record | Their own payslips, details and requests under My pay | Anybody else's |
 
 Select one or more roles per person in Finance settings › Access. A team owner or administrator with explicit Payroll setup Bind can assign roles covered by their own unconditional permissions. Platform administrators can also staff the team. Department selections apply to the approver role. A payroll manager can prepare a run and another approver can approve it under the run’s independent-approval rule.
+
+Design proposal pending owner decision: allow a verified single-person team to set up its first payroll operator.
 
 Privacy rules the screens enforce and the service must mirror:
 
@@ -205,8 +217,10 @@ Privacy rules the screens enforce and the service must mirror:
   device, in addition to being signed in. Use the platform's
   [step-up verification](../../step-up-verification-spec.md); if that is not built for this
   action when payroll ships, own payslips stay closed rather than open without it.
-- **Four-eyes by default.** The person who sent a version for approval cannot approve it. A
-  team with one payroll user can switch this off in setup; the switch is recorded on every run.
+- **Four-eyes by default.** The person who prepared a run cannot approve it. A team with one
+  payroll user can switch this off in setup. The rule in force when Approve is pressed is the
+  one that applies, so a run started before the switch is not stranded, and each approval
+  records whether the rule was on.
 - **Sensitive fields are masked until asked for.** Bank account, personal identifier and home
   address show their last characters; "Show" reveals one field and writes who looked to the
   record's history. Sickness and other absence reasons are visible to Payroll manager only.
@@ -216,6 +230,9 @@ Privacy rules the screens enforce and the service must mirror:
   private in full; the shell search does not index them.
 - **Exports are grants and are logged.** Every pack and payslip download records who, when and
   which version.
+- **Pay leaves through Payroll only.** The accountant's payroll role is separate from every
+  bookkeeping role. Month end's package embeds no pay figure; it says "Not included: payroll"
+  and, for somebody who may read finished runs, links to Payroll.
 
 Denied states name the role and the home: "Only a payroll manager can open this. Roles are set
 in Admin › Finance settings › Access." Never a bare "not available".
