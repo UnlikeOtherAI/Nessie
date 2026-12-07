@@ -15,7 +15,9 @@ import { inheritedMicrosoftAccounts, selectedPrivateSources } from './clients-ma
 
 const privateAddressSelection = async (context: McpToolContext): Promise<ReadonlySet<string> | undefined> => {
   if (!context.actorContext.actionContext.agentCredentialId) return undefined
-  const [selected, microsoft] = await Promise.all([selectedPrivateSources(context), inheritedMicrosoftAccounts(context)])
+  const [selected, microsoft] = await Promise.all([
+    selectedPrivateSources(context), inheritedMicrosoftAccounts(context),
+  ])
   return new Set([...selected, ...microsoft.map(id => `microsoft:${id}`)])
 }
 

@@ -75,7 +75,8 @@ test('session discovery scans past newer inaccessible sessions and gives the own
   const empty = await runtime.sessions(context)
   assert.ok('sessions' in empty && 'message' in empty)
   assert.deepEqual(empty.sessions, [])
-  assert.match(empty.message, /select the same team.*chat with themselves.*Open browser.*registered website.*Hand back.*nessie_site_session_list/)
+  assert.match(empty.message, /select the same team.*chat with themselves.*Open browser/)
+  assert.match(empty.message, /Open browser.*registered website.*Hand back.*nessie_site_session_list/)
   assert.doesNotMatch(empty.message, /browser_open|Done/)
 })
 

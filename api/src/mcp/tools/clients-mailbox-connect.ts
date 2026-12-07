@@ -50,7 +50,9 @@ export const clientsMailboxConnectTools = (): McpToolDefinition[] => [
       const actor = context.actorContext
       const credentialId = actor.actionContext.agentCredentialId
       const mailActor = mailActorOf(actor)
-      if (!credentialId || !mailActor || !await isLiveCommsTeamMember(context.prisma, mailActor)) return { connections: [] }
+      if (!credentialId || !mailActor || !await isLiveCommsTeamMember(context.prisma, mailActor)) {
+        return { connections: [] }
+      }
       const receipts = await context.prisma.commsOAuthState.findMany({
         where: { organizationId: mailActor.organizationId, userId: mailActor.userId, provider: selectedProvider,
           expiresAt: { gt: new Date() }, consumedAt: { not: null }, AND: [

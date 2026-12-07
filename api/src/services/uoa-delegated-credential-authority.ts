@@ -67,7 +67,8 @@ export const readDelegatedCredentialAuthority = async (
     } })
     let unavailable = false
     for (const alternative of alternatives) {
-      const checked = await renewAgentConnectionGrant(prisma, input.grant.deps, alternative, false, { connectionOnly: true })
+      const checked = await renewAgentConnectionGrant(prisma, input.grant.deps, alternative, false,
+        { connectionOnly: true })
       if (checked.status === 'allowed') return { status: 'allowed', role: '', teamRoles: {},
         tokenVersion: actorTokenVersion, identity, ...(proof ? { expiresAt: proof.expiresAt } : {}) }
       if (checked.status === 'unavailable') unavailable = true

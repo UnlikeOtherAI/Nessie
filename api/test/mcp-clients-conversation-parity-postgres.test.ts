@@ -280,7 +280,8 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
       assert.equal(reviewPath, '/comms/conversations/' + conversationId)
       assert.equal(preview.approvalId, approval.id)
       assert.deepEqual(preview, await get('/draft-approval'))
-      await prisma.approvalRequest.update({ where: { id: approval.id }, data: { requiredApproverUserId: fixture.outsiderId } })
+      await prisma.approvalRequest.update({ where: { id: approval.id },
+        data: { requiredApproverUserId: fixture.outsiderId } })
       assert.equal((await call('conversation_draft_approval_get', { conversationId, approvalId: approval.id })).code, 'NOT_FOUND')
       assert.equal(await prisma.mailboxSendAction.count({ where: { connectionId: fixture.mailboxId } }), 0)
     } finally {

@@ -17,7 +17,9 @@ for (const scenario of ['hold_only', 'grant_only', 'retirement_wins', 'membershi
     try {
       await allocateSmsNumber(f.deps, f.actor, { numberId: f.number.id, revision: 0,
         teamId: team.id, name: 'Support', description: '' })
-      const allocation = await f.prisma.smsAllocation.findFirstOrThrow({ where: { numberId: f.number.id, endedAt: null } })
+      const allocation = await f.prisma.smsAllocation.findFirstOrThrow({
+        where: { numberId: f.number.id, endedAt: null },
+      })
       const delegate = await f.prisma.commsEndpointAgentAccess.create({ data: { organizationId: f.organizationId,
         endpointId: allocation.endpointId, agentId: agent.id, grantedByUserId: user.id } })
       const number = await f.prisma.smsNumber.findUniqueOrThrow({ where: { id: f.number.id } })

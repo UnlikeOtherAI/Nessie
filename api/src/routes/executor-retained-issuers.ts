@@ -52,7 +52,9 @@ export function registerRetainedIssuerRoutes(app: FastifyInstance, deps: RouteDe
         return sendApiError(reply, 503, 'RETAINED_IMPORT_UNAVAILABLE', 'Current identity authority is unavailable.')
       }
       if (!prepared.actorContext) return sendApiError(reply, 403, 'SCOPE_ENTITLEMENT_DENIED', 'Current admission required.')
-      return createApiResponse(await revokeRetainedIssuerEnrollment(deps.prisma, prepared.actorContext, params.enrollmentId))
+      return createApiResponse(await revokeRetainedIssuerEnrollment(
+        deps.prisma, prepared.actorContext, params.enrollmentId,
+      ))
     }
     catch (error) { if (sendExecutorError(reply, error)) return reply; throw error }
   })
