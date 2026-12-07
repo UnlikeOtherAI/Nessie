@@ -124,5 +124,16 @@
   "changeMember": "Change team member",
   "unlinkMember": "Unlink team member",
   "membersUnavailable": "Team members could not be loaded.",
-  "memberSlipAccess": "The member can see payslips finalized while linked. Removing the link revokes their access."
+  "memberSlipAccess": "The member can see payslips finalized while linked. Removing the link revokes their access.",
+  "payments": "Payments",
+  "paymentsHelp": "Nessie does not send money.",
+  "paymentsProvisional": "Finish the run before downloading or marking employee pay as paid.",
+  "paymentDue": "To pay",
+  "paymentMarked": "Marked paid {{date}}",
+  "paymentDownload": "Download payment list",
+  "markPaid": "Mark as paid",
+  "paymentDate": "Date paid",
+  "paymentReference": "Payment reference",
+  "paymentReferenceHelp": "Use the bank or payroll provider’s reference for the payment batch. Keep account numbers out of this field.",
+  "paymentSave": "Save payment record"
 }

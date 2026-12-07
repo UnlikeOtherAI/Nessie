@@ -153,6 +153,57 @@ requireDb('department approvals expose only assigned pay and sign the same versi
   f.session.actor = await f.addActor(['runView', 'runApprove'])
   await f.write(command)
   assert.equal((await f.app.inject(url)).json().data.status, 'approved')
+  f.session.actor = f.manager
+  await f.write({ action: 'finalize', version: 4, periodId })
+  const mark = { action: 'markPaid' as const, periodId, version: 5, paidOn: '2026-12-01', reference: 'Bank batch' }
+  await f.write(mark)
+  await f.db.payrollApproverLimit.update({ where: { bookId_actorId: limit }, data: { departmentIds: [department.id] } })
+  f.session.actor = scoped
+  assert.equal((await f.post(mark)).statusCode, 403)
+  assert.equal((await f.app.inject(url)).json().data.paymentRecord, null)
+  const csv = await f.app.inject(url + '/payment-list')
+  assert.equal(csv.statusCode, 200, csv.body)
+  assert.match(csv.body, /EMP-42/)
+  assert.doesNotMatch(csv.body, /PRIVATE/)
+})
+
+requireDb('only an unrestricted payroll writer can record external payment for the finished version', async t => {
+  const f = await setup(t)
+  const { periodId, entry } = await f.draft(null, f.seed)
+  const path = base + '/periods/' + periodId
+  const mark = { action: 'markPaid' as const, periodId, version: 4, paidOn: '2026-12-01', reference: 'Batch 1234' }
+  const key = randomUUID()
+  await f.seed(entry)
+  assert.equal((await f.post({ ...mark, version: 2 }, key)).statusCode, 409)
+  assert.equal((await f.app.inject(path + '/payment-list')).statusCode, 404)
+  await f.seed({ action: 'approve', version: 2, periodId })
+  await f.seed({ action: 'finalize', version: 3, periodId })
+  assert.equal((await f.post({ ...mark, version: 3 }, key)).statusCode, 409)
+  assert.equal((await f.post({ ...mark, paidOn: '9999-01-01' }, key)).statusCode, 400)
+  assert.equal((await f.app.inject(path)).json().data.paymentRecord, null)
+  const accountant = await f.addActor(['runView', 'runExport'])
+  const viewer = await f.addActor(['runView'])
+  const anotherTeam = await f.addTeam()
+  const outsider = await f.addActor(['runView', 'runEdit', 'runExport'], anotherTeam.id)
+  f.session.actor = accountant
+  assert.equal((await f.post(mark, key)).statusCode, 403)
+  const csv = await f.app.inject(path + '/payment-list')
+  assert.equal(csv.statusCode, 200, csv.body)
+  assert.equal(csv.body, 'employee_number,net_pay,currency\r\nEMP-42,9007199254740993.05,GBP\r\n')
+  f.session.actor = viewer
+  assert.equal((await f.app.inject(path + '/payment-list')).statusCode, 403)
+  f.session.actor = outsider
+  assert.equal((await f.post(mark, key)).statusCode, 404)
+  assert.equal((await f.app.inject(path + '/payment-list')).statusCode, 404)
+  f.session.actor = f.manager
+  const concurrent = await Promise.all([f.post(mark, key), f.post(mark, key)])
+  assert.deepEqual(concurrent.map(response => response.statusCode), [200, 200])
+  assert.equal((await f.post(mark)).statusCode, 409)
+  assert.equal((await f.post({ ...mark, reference: 'Another batch' }, key)).statusCode, 409)
+  assert.equal(await f.db.payrollMutation.count({ where: { bookId: f.book.id, resultId: periodId, action: 'markPaid' } }), 1)
+  const read = (await f.app.inject(path)).json().data
+  assert.equal(read.version, mark.version)
+  assert.deepEqual(read.paymentRecord, { paidOn: mark.paidOn, reference: mark.reference })
 })
 
 requireDb('unbound historical runs finish and correct without changing the sealed payslip', async t => {

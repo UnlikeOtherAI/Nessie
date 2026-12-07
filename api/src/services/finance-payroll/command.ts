@@ -12,6 +12,7 @@ import { commandRules, payrollRules, wasPreparedBy } from './access.js'
 import { approveDepartments, requireApprovalVisibility, requireUnrestrictedPayroll } from '../payroll-setup/approvals.js'
 import { effectiveEmployer, datedPayrollSettings } from '../payroll-setup/settings.js'
 import { entryTerm, saveEntry } from './entries.js'
+import { validatePayment } from './payments.js'
 
 export async function applyPayrollCommand(tx: Prisma.TransactionClient,
   bookId: string, actorId: string, command: PayrollCommand) {
@@ -65,6 +66,7 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient,
   if (!period) return missing()
   if (period.version !== command.version) return conflict()
   if (command.action === 'entry') return saveEntry(tx, period, command)
+  if (command.action === 'markPaid') return validatePayment(tx, period, command)
   if (command.action === 'correct') {
     if (period.status !== 'finalized') return conflict()
     const { revision: settingsRevision, settings } = await datedPayrollSettings(tx, bookId, period.payOn)

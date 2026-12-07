@@ -124,5 +124,16 @@
   "changeMember": "Teammitglied ändern",
   "unlinkMember": "Verknüpfung aufheben",
   "membersUnavailable": "Teammitglieder konnten nicht geladen werden.",
-  "memberSlipAccess": "Das Mitglied sieht Abrechnungen, die während der Verknüpfung abgeschlossen wurden. Das Aufheben der Verknüpfung entzieht den Zugriff."
+  "memberSlipAccess": "Das Mitglied sieht Abrechnungen, die während der Verknüpfung abgeschlossen wurden. Das Aufheben der Verknüpfung entzieht den Zugriff.",
+  "payments": "Zahlungen",
+  "paymentsHelp": "Nessie überweist kein Geld.",
+  "paymentsProvisional": "Schließen Sie die Abrechnung ab, bevor Sie die Zahlungsliste herunterladen oder Löhne als bezahlt markieren.",
+  "paymentDue": "Zu bezahlen",
+  "paymentMarked": "Als bezahlt markiert am {{date}}",
+  "paymentDownload": "Zahlungsliste herunterladen",
+  "markPaid": "Als bezahlt markieren",
+  "paymentDate": "Zahlungsdatum",
+  "paymentReference": "Zahlungsreferenz",
+  "paymentReferenceHelp": "Verwenden Sie die Referenz der Sammelzahlung von Ihrer Bank oder Ihrem Lohnbüro. Geben Sie hier keine Kontonummern ein.",
+  "paymentSave": "Zahlungsnachweis speichern"
 }

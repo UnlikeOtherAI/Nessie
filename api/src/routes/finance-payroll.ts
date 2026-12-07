@@ -6,6 +6,7 @@ import { PayrollSetupRequestSchema } from '@nessie/schemas/finance-payroll-setup
 import { readPayrollSetup, savePayrollSetup } from '../services/payroll-setup/settings.js'
 import { savePayroll } from '../services/finance-payroll/command.js'
 import { payrollAccess, payrollHome, payrollPeriod, readPayslip } from '../services/finance-payroll/read.js'
+import { paymentCsv } from '../services/finance-payroll/payments.js'
 import { readablePayslip } from '../services/finance-payroll/records.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import { registerPayrollCalculationRoutes } from './finance-payroll-calculation.js'
@@ -41,6 +42,13 @@ export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps) {
   app.get(base + '/periods/:id', (request, reply) => run(request, reply, false, async actor => {
     const path = parse(params, request.params, reply)
     if (path && parse(empty, request.query, reply)) return payrollPeriod(deps.prisma, actor, path.id)
+  }))
+  app.get(base + '/periods/:id/payment-list', (request, reply) => run(request, reply, false, async actor => {
+    const path = parse(params, request.params, reply)
+    if (!path || !parse(empty, request.query, reply)) return
+    const period = await payrollPeriod(deps.prisma, actor, path.id, true)
+    return reply.type('text/csv; charset=utf-8').header('Content-Disposition', 'attachment; filename="payroll-payments.csv"')
+      .send(Buffer.from(paymentCsv(period)))
   }))
   for (const download of [false, true]) {
     app.get(base + '/payslips/:id' + (download ? '/download' : ''), (request, reply) => run(request, reply, false, async actor => {

@@ -9,7 +9,7 @@ export type PayrollCurrency = z.infer<typeof PayrollCurrencySchema>
 export const PAYROLL_PRECISION = FINANCE_CURRENCY_PRECISION
 export const PAYROLL_PEOPLE_ACTIONS = ['view', 'create', 'edit'] as const
 export const PAYROLL_RUN_ACTIONS = ['view', 'create', 'edit', 'approve', 'export'] as const
-const commandNames = ['employee', 'member', 'terms', 'period', 'entry', 'approve', 'finalize', 'correct'] as const
+const commandNames = ['employee', 'member', 'terms', 'period', 'entry', 'approve', 'finalize', 'correct', 'markPaid'] as const
 const id = z.string().uuid().toLowerCase()
 const date = z.string().date()
 const text = (max: number) => z.string().trim().min(1).max(max).regex(/^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+$/u)
@@ -27,6 +27,10 @@ const line = z.object({ kind: z.enum(['earning', 'deduction', 'employerLiability
   amount: FinanceAmountSchema }).strict()
 const entry = z.object({ employeeId: id, lines: z.array(line).min(1).max(128), sourceReference: text(250) }).strict()
 
+export const PayrollPaymentCommandSchema = z.object({ action: z.literal('markPaid'), ...target, paidOn: date,
+  reference: text(120) }).strict()
+const paymentRecord = PayrollPaymentCommandSchema.pick({ paidOn: true, reference: true })
+
 export const PayrollEntryCommandSchema = entry.extend({ action: z.literal('entry'), ...target })
 export const PayrollCommandSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('employee'), employerId: id, employeeNumber, uoaSubject: subject.optional() }).strict(),
@@ -37,6 +41,7 @@ export const PayrollCommandSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('approve'), ...target }).strict(),
   z.object({ action: z.literal('finalize'), ...target }).strict(),
   z.object({ action: z.literal('correct'), ...target, reason: text(250) }).strict(),
+  PayrollPaymentCommandSchema,
 ])
 export type PayrollCommand = z.infer<typeof PayrollCommandSchema>
 export const PayrollRequestSchema = z.object({ key: id, command: PayrollCommandSchema }).strict()
@@ -58,6 +63,7 @@ export const PayrollEntrySchema = entry.extend({ lines: z.array(line.extend({
 const reviewEntry = PayrollEntrySchema.extend({ departmentId: id.nullable(), departmentName: text(160).nullable() })
 export const PayrollDetailSchema = PayrollPeriodSchema.extend({
   entries: z.array(reviewEntry),
+  paymentRecord: paymentRecord.nullable(),
   regularItems: PayrollSettingsSchema.shape.regularItems,
   differencePercent: PayrollSettingsSchema.shape.differencePercent,
   differences: z.array(z.object({ employeeId: id, previousNet: FinanceAmountSchema, difference: FinanceAmountSchema,

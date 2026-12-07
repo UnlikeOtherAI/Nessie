@@ -124,5 +124,16 @@
   "changeMember": "Cambia membro del team",
   "unlinkMember": "Scollega membro",
   "membersUnavailable": "Impossibile caricare i membri del team.",
-  "memberSlipAccess": "Il membro può vedere le buste paga finalizzate durante il collegamento. Scollegandolo, perde l’accesso."
+  "memberSlipAccess": "Il membro può vedere le buste paga finalizzate durante il collegamento. Scollegandolo, perde l’accesso.",
+  "payments": "Pagamenti",
+  "paymentsHelp": "Nessie non invia denaro.",
+  "paymentsProvisional": "Completa l’elaborazione delle paghe prima di scaricare l’elenco dei pagamenti o contrassegnare gli stipendi come pagati.",
+  "paymentDue": "Da pagare",
+  "paymentMarked": "Contrassegnato come pagato il {{date}}",
+  "paymentDownload": "Scarica l’elenco dei pagamenti",
+  "markPaid": "Contrassegna come pagato",
+  "paymentDate": "Data di pagamento",
+  "paymentReference": "Riferimento del pagamento",
+  "paymentReferenceHelp": "Usa il riferimento del lotto fornito dalla banca o dal fornitore delle paghe. Non inserire numeri di conto in questo campo.",
+  "paymentSave": "Salva il pagamento"
 }

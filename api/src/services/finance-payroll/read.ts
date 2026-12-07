@@ -5,6 +5,7 @@ import { EmployerDetailsSchema } from '@nessie/schemas/finance-payroll-setup'
 import { nextPayrollPeriod } from '../payroll-setup/schedule.js'
 import { payrollReview } from './review.js'
 import { approvalCoverage, approvalLimits, payrollVisibilityLimit } from '../payroll-setup/approvals.js'
+import { paymentRecord } from './payments.js'
 import { PayrollAccessSchema, PayrollDetailSchema, PayrollHomeSchema } from '@nessie/schemas/finance-payroll-records'
 import { FinanceNativeAccessError, prepareFinanceNativeAccess,
   protectFinanceNativeAction } from '../finance-native-access.js'
@@ -80,10 +81,12 @@ export async function payrollHome(db: PrismaClient, actor: AuthorizedActionConte
   })
 }
 
-export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionContext, id: string) {
+export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionContext, id: string, exportPayments = false) {
   const grants = await payrollPermissions(db, actor)
-  const readDraft = draftReader(grants)
-  return protectFinanceNativeAction(db, actor, readDraft ? [view, payrollRules[readDraft]] : [view], async () => {
+  const readDraft = !exportPayments && draftReader(grants)
+  const rules = [view, ...(readDraft ? [payrollRules[readDraft]] : []),
+    ...(exportPayments ? [payrollRules.runExport] : [])]
+  return protectFinanceNativeAction(db, actor, rules, async () => {
     const scope = bookScope(actor)
     const finalized = !!await db.payrollPeriod.findFirst({ where: { id, book: scope, status: 'finalized' }, select: { id: true } })
     const limit = await payrollVisibilityLimit(db, scope, actor.actor.actorId, finalized)
@@ -109,8 +112,9 @@ export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionCon
         && (!period.secondApprover || !await wasPreparedBy(tx, period.bookId, id, actor.actor.actorId))
       const mayEdit = limit === null && grants.has('runEdit') && grants.has('peopleView')
       const review = await payrollReview(tx, period, entries, limit, mayEdit)
+      const payment = period.status === 'finalized' ? await paymentRecord(tx, period, limit === null) : null
       return PayrollDetailSchema.parse({ ...periodRecord(period), ...(limit !== null && { reason: null }), ...review,
-        entries, outsideDepartmentCount: period._count.entries - entries.length, canApprove })
+        entries, paymentRecord: payment, outsideDepartmentCount: period._count.entries - entries.length, canApprove })
     }, { isolationLevel: 'RepeatableRead' })
     await recheckLimit(db, actor, limit, finalized)
     return result

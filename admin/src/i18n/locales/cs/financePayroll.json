@@ -124,5 +124,16 @@
   "changeMember": "Změnit člena týmu",
   "unlinkMember": "Odpojit člena týmu",
   "membersUnavailable": "Členy týmu se nepodařilo načíst.",
-  "memberSlipAccess": "Člen uvidí výplatní pásky uzavřené během propojení. Odpojením o přístup přijde."
+  "memberSlipAccess": "Člen uvidí výplatní pásky uzavřené během propojení. Odpojením o přístup přijde.",
+  "payments": "Platby",
+  "paymentsHelp": "Nessie peníze neposílá.",
+  "paymentsProvisional": "Před stažením seznamu nebo označením mezd za vyplacené dokončete výpočet mezd.",
+  "paymentDue": "K výplatě",
+  "paymentMarked": "Označeno jako vyplacené {{date}}",
+  "paymentDownload": "Stáhnout seznam plateb",
+  "markPaid": "Označit jako vyplacené",
+  "paymentDate": "Datum výplaty",
+  "paymentReference": "Reference platby",
+  "paymentReferenceHelp": "Použijte referenci dávky plateb od banky nebo poskytovatele mzdových služeb. Čísla účtů sem nezadávejte.",
+  "paymentSave": "Uložit záznam o výplatě"
 }

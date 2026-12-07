@@ -124,5 +124,16 @@
   "changeMember": "Cambiar miembro del equipo",
   "unlinkMember": "Desvincular miembro",
   "membersUnavailable": "No se pudieron cargar los miembros del equipo.",
-  "memberSlipAccess": "El miembro puede ver las nóminas cerradas mientras estaba vinculado. Al desvincularlo, pierde el acceso."
+  "memberSlipAccess": "El miembro puede ver las nóminas cerradas mientras estaba vinculado. Al desvincularlo, pierde el acceso.",
+  "payments": "Pagos",
+  "paymentsHelp": "Nessie no envía dinero.",
+  "paymentsProvisional": "Finaliza la nómina antes de descargar la lista de pagos o marcar los sueldos como pagados.",
+  "paymentDue": "Por pagar",
+  "paymentMarked": "Marcado como pagado el {{date}}",
+  "paymentDownload": "Descargar lista de pagos",
+  "markPaid": "Marcar como pagado",
+  "paymentDate": "Fecha de pago",
+  "paymentReference": "Referencia del pago",
+  "paymentReferenceHelp": "Usa la referencia del lote que te dio el banco o el proveedor de nóminas. No introduzcas números de cuenta en este campo.",
+  "paymentSave": "Guardar registro de pago"
 }
