@@ -27,11 +27,13 @@ export function CashReceiptOriginal({ file, invalid, canUse, onChange }: {
       </button>
       <input type="file" ref={camera} hidden accept="image/jpeg,image/png" capture="environment"
         onChange={event => {
-          const files = event.currentTarget.files
-          if (!files?.length || !original.current) return
-          // Both pickers feed the same visible, required original field. Cancelling a retake keeps the first photo.
-          original.current.files = files
-          onChange(files[0])
+          const photo = event.currentTarget.files?.[0]
+          if (!photo || !original.current) return
+          // FileList is live. Clearing the camera input must not clear the visible required field.
+          const selection = new DataTransfer()
+          selection.items.add(photo)
+          original.current.files = selection.files
+          onChange(photo)
           event.currentTarget.value = ''
         }} />
     </div>
