@@ -19,7 +19,8 @@ export async function approvalAttention(tx: Prisma.TransactionClient, periods: P
     const participation = await runParticipation(tx, period, view.entries.map(e => e.employeeId))
     const departments = [...view.entries.map(e => e.term), ...participation.excludedPeople].filter(visible)
     const decision = await canSignRun(tx, period, actorId, { limit, departmentIds: departments.map(p => p.departmentId),
-      signed: view.approvals.filter(a => a.version === period.version).map(a => a.groupKey), entryCount: view.entries.length + participation.excludedPeople.length,
+      signed: view.approvals.filter(a => a.version === period.version).map(a => a.groupKey),
+      entryCount: view.entries.length + participation.excludedPeople.length,
       outstanding: participation.outstandingPeople.filter(visible).length, permitted: mayApprove })
     if (decision.canApprove) eligible.add(period.id)
   }

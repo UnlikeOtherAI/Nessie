@@ -78,7 +78,8 @@ export function PayrollRuns({ session, adding }: { session: PayrollSession; addi
       make={form => ({ action: 'period', employerId,
         ...(deferred && { deferredFrom: { periodId: deferred.periodId, employeeId: deferred.employeeId } }), ...(employer?.country === 'GB' && { taxPayOn: stringField(form, 'taxPayOn') }), startOn: stringField(form, 'startOn'), endOn: stringField(form, 'endOn'),
         payOn: stringField(form, 'payOn'), currency: deferred?.currency ?? PayrollCurrencySchema.parse(stringField(form, 'currency')) })}>
-      <EmployerField employers={deferred && employer ? [employer] : employers} value={employerId} onChange={setChosen} />
+      <EmployerField employers={deferred && employer ? [employer] : employers} value={employerId}
+        onChange={setChosen} />
       <RunDates key={employerId} employer={employer} original={deferred} />
       {deferred ? <p>{t('currency')} · {deferred.currency}</p> : <CurrencyField />}
     </CommandForm> : <p>{t('denied')}</p>}
@@ -195,7 +196,10 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
           return <div className="flex flex-wrap items-center gap-2">
             {state ?? (wasExcluded ? t('excluded') : <Pill size="sm" tone="warning">{t('needsDetails')}</Pill>)}
             {person && run.status === 'draft' && allowedCommands.includes('participation') && <button type="button" className="admin-button admin-button-secondary"
-              onClick={event => { event.stopPropagation(); setChoice({ ...person, excluded: !wasExcluded, version: run.version, removesAmounts: !!p.entry }) }}>
+              onClick={event => {
+                event.stopPropagation()
+                setChoice({ ...person, excluded: !wasExcluded, version: run.version, removesAmounts: !!p.entry })
+              }}>
               {t(wasExcluded ? 'includePerson' : 'excludePerson')}
             </button>}
           </div>
