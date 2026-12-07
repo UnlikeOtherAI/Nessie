@@ -6,7 +6,7 @@ import {
   BillingAccessHold, BillingAccessNotice, useBillingAccessReminder,
 } from '../components/shared/BillingAccessNotice'
 import { alertsBadgeCount } from '../facades/billing/access-view'
-import { SectionFeatureGate } from '../navigation/SectionFeatureGate'
+import { SectionFeatureGate } from './SectionFeatureGate'
 import { useSectionFeatures } from '../providers/useSectionFeatures'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useRedirect } from '../navigation/redirect'

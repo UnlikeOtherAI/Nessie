@@ -2,10 +2,10 @@ import { useTranslation } from 'react-i18next'
 import { Notice } from '../components/primitives/Notice'
 import { useAuthSession } from '../providers/auth-session-context'
 import type { ReactNode } from 'react'
-import { useOpenRoute } from './useOpenRoute'
+import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useLocation } from 'react-router-dom'
-import { RedirectRoute } from './RedirectRoute'
-import { matchSurface } from './surfaces'
+import { RedirectRoute } from '../navigation/RedirectRoute'
+import { matchSurface } from '../navigation/surfaces'
 import { useSectionFeatures } from '../providers/useSectionFeatures'
 
 /**
