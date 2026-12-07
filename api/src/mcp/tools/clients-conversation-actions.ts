@@ -1,9 +1,11 @@
 import {
+  APPROVAL_ACTIONS, CommsRecordApprovalContextSchema,
   CommsConversationTicketsSchema, CommsSenderRequestSchema, CommsTicketDraftInputSchema,
   CreateCommsConversationTicketSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
+import { approvalVisibilityWhere } from '../../services/approval-visibility.js'
 import { resumeCommsConversationAutomation } from '../../services/comms/conversation-resume.js'
 import { listConversationTickets } from '../../services/comms/conversation-tickets.js'
 import { retryReceivedCommsAttachments } from '../../services/comms/message-attachment-retry.js'
@@ -167,7 +169,7 @@ export const clientsConversationActionTools = (): McpToolDefinition[] => [
     name: 'nessie_clients_conversation_records_list',
     title: 'Read customer conversation records',
     description: 'Read what the channel agent recorded and the stage or next-step proposals a person can review. '
-      + 'Open the returned reviewPath in Nessie to decide a proposal.',
+      + 'Use nessie_clients_conversation_proposal_review to prepare a specific proposal for human review.',
     effect: 'read',
     inputSchema: { conversationId: ConversationIdSchema },
     run: async (context, input) => {
@@ -178,6 +180,46 @@ export const clientsConversationActionTools = (): McpToolDefinition[] => [
       const records = await list(context.actorContext, conversationId)
       return records ? { ...records, reviewPath: reviewPath(conversationId) }
         : { code: 'NOT_FOUND', error: 'Conversation not found' }
+    },
+  },
+  {
+    name: 'nessie_clients_conversation_proposal_review',
+    title: 'Review an Inbox proposal',
+    description: 'Read the exact stage or follow-up proposal awaiting a decision. Pass its approval id from '
+      + 'nessie_clients_conversation_records_list. Show the frozen proposal and open reviewPath for the person '
+      + 'to approve or decline in Nessie.',
+    effect: 'read',
+    inputSchema: { conversationId: ConversationIdSchema, approvalId: z.string().uuid() },
+    run: async (context, input) => {
+      requireScope(context.scopes, 'clients_read')
+      const list = context.clients?.records
+      if (!list) return CLIENTS_UNAVAILABLE
+      const conversationId = ConversationIdSchema.parse(input.conversationId)
+      const approvalId = z.string().uuid().parse(input.approvalId)
+      const missing = { code: 'NOT_FOUND', error: 'Pending Inbox proposal not found.' }
+      return withClientsPerson(context, async actor => {
+        if (actor.actor.actorType !== 'user' || !actor.tenant.teamId) return missing
+        const records = await list(actor, conversationId)
+        const record = records?.records.find(item => item.approvalId === approvalId && item.canDecide
+          && item.status === 'awaiting_approval' && (item.kind === 'stage' || item.kind === 'follow_up'))
+        if (!record) return missing
+        const approval = await context.prisma.approvalRequest.findFirst({
+          where: {
+            id: approvalId, organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId,
+            action: APPROVAL_ACTIONS.clientsRecordApply, status: 'pending', expiresAt: { gt: new Date() },
+            requesterId: { not: actor.actor.actorId },
+            AND: [approvalVisibilityWhere(actor), {
+              OR: [{ requiredApproverUserId: null }, { requiredApproverUserId: actor.actor.actorId }],
+            }],
+          },
+          select: { context: true },
+        })
+        if (!approval) return missing
+        const frozen = CommsRecordApprovalContextSchema.safeParse(approval.context)
+        if (!frozen.success || frozen.data.clientsRecord.conversationId !== conversationId
+          || frozen.data.clientsRecord.entryId !== record.id || frozen.data.clientsRecord.kind !== record.kind) return missing
+        return { approvalId, proposal: frozen.data.clientsRecord, reviewPath: reviewPath(conversationId) }
+      })
     },
   },
   {

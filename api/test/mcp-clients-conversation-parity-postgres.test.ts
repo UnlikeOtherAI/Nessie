@@ -6,6 +6,7 @@ import test from 'node:test'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { hashJsonValue, type FileService } from '@nessie/runtime'
+import { APPROVAL_ACTIONS } from '@nessie/schemas'
 import { createLivePersonDisplayResolver, encodeClientsReplyToken } from '@nessie/team-admin'
 import type { AgentAccessScope } from '@prisma/client'
 import Fastify from 'fastify'
@@ -246,6 +247,27 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
       assert.equal((await call('conversation_records_list', { conversationId: randomUUID() })).code, 'NOT_FOUND')
 
       const thread = await prisma.thread.findUniqueOrThrow({ where: { id: prepared.threadId } })
+      const clientRecord = { provider: 'deepcrm', teamId, objectId: 'customers', recordId: 'printer' }
+      const proposal = { entryId: record.id, kind: 'stage', conversationId, endpointId,
+        endpointLabel: 'Support', provider: 'email', inboundMessageId: message.id,
+        value: { kind: 'stage', stage: 'Qualified' }, clientRecord }
+      const decision = await prisma.approvalRequest.create({ data: { organizationId, teamId,
+        agentId: agent.id, channelId: thread.channelId, requesterId: agent.id, requiredApproverUserId: memberId,
+        action: APPROVAL_ACTIONS.clientsRecordApply, reason: 'Review the stage', context: { clientsRecord: proposal },
+        continuationToken: randomUUID(), expiresAt: new Date(Date.now() + 120_000) } })
+      await prisma.commsRecordEntry.update({ where: { id: record.id },
+        data: { approvalRequestId: decision.id } })
+      const review = { conversationId, approvalId: decision.id }
+      assert.deepEqual(await ro('conversation_proposal_review', review), {
+        approvalId: decision.id, proposal, reviewPath: '/comms/conversations/' + conversationId,
+      })
+      assert.equal((await noClients('conversation_proposal_review', review)).scope, 'clients_read')
+      assert.equal((await call('conversation_proposal_review', { ...review, conversationId: randomUUID() })).code, 'NOT_FOUND')
+      await prisma.approvalRequest.update({ where: { id: decision.id },
+        data: { requiredApproverUserId: fixture.outsiderId } })
+      assert.equal((await call('conversation_proposal_review', review)).code, 'NOT_FOUND')
+      assert.equal((await prisma.approvalRequest.findUniqueOrThrow({ where: { id: decision.id } })).status, 'pending')
+
       const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id, status: 'waiting_approval' } })
       const args = { replyToken: encodeClientsReplyToken({ c: conversationId, s: streamId, m: message.id,
         r: resumed.revision, f: afterResume.conversation.sendFenceRevision }), text: 'Here is the printer guide.' }
