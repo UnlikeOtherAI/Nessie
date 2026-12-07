@@ -11,7 +11,7 @@ import {
   type NewsletterEmailDocument,
   type NewsletterLeafBlock,
   type NewsletterSectionChild,
-} from '@nessie/schemas'
+} from '@nessie/schemas/newsletter-email'
 
 import { newsletterPlaceholders } from './placeholders'
 

@@ -50,6 +50,7 @@ struct ChatPageIdentity {
       case .mailCompose: return L("New email")
       }
     }
+    if let clients = ClientsRoute(path: path) { return clients.defaultTitle }
     if parts == ["threads"] { return L("Threads") }
     if parts == ["unread-messages"] { return L("Unread messages") }
     if parts == ["alerts"] { return L("Alerts") }

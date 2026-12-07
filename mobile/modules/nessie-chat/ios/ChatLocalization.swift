@@ -21,6 +21,11 @@ struct ChatLocalization {
     strings.localizedString(forKey: key, value: key, table: "NativeChat")
   }
 
+  /// A string from one of the Clients catalogues (`Clients/**/<table>.xcstrings`).
+  func text(_ key: String, table: String) -> String {
+    strings.localizedString(forKey: key, value: key, table: table)
+  }
+
   func replies(_ count: Int) -> String {
     String(format: text("%lld replies"), locale: locale, Int64(count))
   }
