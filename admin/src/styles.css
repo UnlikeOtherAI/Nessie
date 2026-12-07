@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './components/shared/site-agent-product.css';
+@import './components/features/finance/finance-controls.css';
 
 /* A neutral waiting surface while live account/team appearance is resolved.
    Cached theme names never color startup or an account/team transition. The

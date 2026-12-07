@@ -1,4 +1,3 @@
-import './finance-controls.css'
 import type { ReactNode } from 'react'
 import type { FinanceTableModel, FinanceTableRow } from '../../../lib/interface/catalogue.generated'
 import { DataTable } from '../../shared/DataTable'
