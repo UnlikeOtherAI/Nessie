@@ -694,6 +694,7 @@ They run locally on request, never in GitHub Actions; the rules are in
   suite over the sidebar-menus organisation with a UnlikeOtherAI sign-in, so it
   needs the admin server only. The old public image address answers with a
   generated pattern, while a fresh supported `v` answers with the uploaded logo.
+  A persistent Chromium profile restarts with the public image server unavailable and a stale HTTP cache entry. The saved picture must decode without a request, and a new provider version must fetch once.
   Both selected and inactive Hugo_org render yellow at 1280 and 390 px without
   CORS headers. A mutation observer checks that opening and reopening the menu
   neither swaps the trigger image nor removes it. A held team switch verifies that
