@@ -57,6 +57,7 @@ The database regression in `api/test/finance-payroll-roles.test.ts` checks team 
 
 People on payroll → Import → Past imports lists the selected team’s payroll imports, newest first. Opening one shows the original source and row count. Undo checks the receipt under the payroll book lock. A pay run, time record, or later payroll detail that depends on an imported row blocks its removal. Undone imports retain their source and status. Department-limited approvers cannot read this history.
 
+
 ### Payroll people and team member access
 
 In Finance → Payroll → People, open a pay number and use **Change team member**
@@ -79,3 +80,5 @@ recipient-aware employee readers before accepting changes to existing links.
 On **Finance → Payroll → Needs attention**, a run opens from its pay period. A person who can approve sees **Waiting for your approval** for the departments they can still approve. An unrestricted finisher sees **Approved, ready to finish**. The list contains the period and next action without pay amounts or individual pay entries.
 
 Opening a run explains who prepares, approves or finishes it. Someone who prepared a run requiring independent approval must ask a colleague with payroll approval access to review it. A team administrator can invite a colleague and assign approval access. A person who can administer payroll settings can change the second-approver requirement for future runs under **Finance settings → Payroll**. Each existing run keeps the rule recorded when it was created.
+
+In People on payroll → Import, review an unmatched row and choose Create this pay number to optionally select an active team member. Changing the row to Skip or an existing employee clears that choice. The checked import binds the selected subject when it creates the payroll person. Rechecking and applying both consult the active UOA team roster. No profile fields are copied into payroll. A later member-link change also blocks undo of the original person import.

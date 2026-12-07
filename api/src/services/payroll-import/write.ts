@@ -3,6 +3,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { writeImportedHours, undoImportedHours } from '../payroll-time/days.js'
 import { hoursPeriod, type ImportSource, type ImportChoices } from '@nessie/schemas/payroll-import'
 import { z } from 'zod'
+import { requirePayrollTeamSubjects } from '../finance-payroll/member-binding.js'
 import { applyPayrollCommand, writePayroll } from '../finance-payroll/command.js'
 import { saveEntry } from '../finance-payroll/entries.js'
 import { conflict, digest, invalid, missing } from '../finance-payroll/records.js'
@@ -13,13 +14,23 @@ import { readTable } from './source.js'
 
 type Tx = Prisma.TransactionClient
 type Snapshot = z.infer<typeof snapshotSchema>
+export async function validateImportSubjects(db: PrismaClient, actor: AuthorizedActionContext, target: string,
+  choices: ImportChoices, assuranceResolver?: Parameters<typeof requirePayrollTeamSubjects>[3]) {
+  const subjects = choices.decisions.flatMap(row => row.uoaSubject ? [row.uoaSubject] : [])
+  if (!subjects.length) return
+  if (target !== 'people') return invalid()
+  await requirePayrollTeamSubjects(db, actor, subjects, assuranceResolver)
+}
+
 export async function applyImport(db: PrismaClient, actor: AuthorizedActionContext, target:string,
-  input:{ key:string; source:ImportSource; choices:ImportChoices; token:string }) {
+  input:{ key:string; source:ImportSource; choices:ImportChoices; token:string },
+  assuranceResolver?: Parameters<typeof requirePayrollTeamSubjects>[3]) {
   const { key,source,choices,token } = input
   const hoursId = hoursPeriod(target)
   const table = await readTable(source)
   return writePayroll(db, actor, { key, action:importAction(target), intent:{ target,
     name:source.name, hash:table.hash, token, choices },
+    prepare: () => validateImportSubjects(db, actor, target, choices, assuranceResolver),
     run:async (tx,bookId,actorId) => {
       if ((await history(tx,bookId,target,table.hash,choices.employerId)).length) return conflict()
       const context = await importContext(tx,bookId,target,choices.employerId)
@@ -31,7 +42,8 @@ export async function applyImport(db: PrismaClient, actor: AuthorizedActionConte
         let employeeId = item.employeeId
         if (!employeeId) {
           if (target !== 'people' || !context.employerId) return invalid()
-          employeeId = await applyPayrollCommand(tx,bookId,actorId,{ action:'employee',employerId:context.employerId,employeeNumber:item.number })
+          employeeId = await applyPayrollCommand(tx,bookId,actorId,{ action:'employee',employerId:context.employerId,
+            employeeNumber:item.number, ...(item.uoaSubject && { uoaSubject: item.uoaSubject }) })
         }
         const snapshot: Snapshot = { employeeId,row:item.row }
         if (hoursId && item.day) {
