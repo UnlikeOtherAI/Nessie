@@ -37,6 +37,7 @@ export const PayrollEmployeeSchema = z.object({ id, employeeNumber, terms: z.arr
 export const PayrollPeriodSchema = period.extend({ id, version, status: z.enum(['draft', 'approved', 'finalized']),
   correctsPeriodId: id.nullable(), reason: text(250).nullable() })
 const source = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('provider_import'), importId: id, row: z.number().int().positive() }).strict(),
   z.object({ kind: z.literal('staff_entered') }).strict(),
   z.object({ kind: z.literal('calculated'), rulesVersion: text(200), evidenceDigest: z.string().regex(/^[a-f0-9]{64}$/) }).strict(),
 ])
@@ -51,7 +52,7 @@ export const PayrollReceiptSchema = z.object({ key: id, id }).strict()
 export type PayrollAccess = z.infer<typeof PayrollAccessSchema>
 export const PayrollPayslipSchema = z.object({
   schemaVersion: z.literal(1), employeeNumber, period: PayrollPeriodSchema,
-  term: terms.extend({ id }), entry: PayrollEntrySchema, basis: z.enum(['staff_entered', 'calculated']),
+  term: terms.extend({ id }), entry: PayrollEntrySchema, basis: z.enum(['staff_entered', 'calculated', 'provider_import']),
 }).strict()
 export type PayrollPeriod = z.infer<typeof PayrollPeriodSchema>
 export type PayrollLine = z.infer<typeof line>

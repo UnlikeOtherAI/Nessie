@@ -5,6 +5,7 @@ import financeNativeActions from './financeNativeActions.json'
 import financeNativeSettlements from './financeNativeSettlements.json'
 import financeNativeSummary from './financeNativeSummary.json'
 import financeNativeDelivery from './financeNativeDelivery.json'
+import payrollImport from './payrollImport.json'
 import finance from './finance.json'
 import financeHelp from './financeHelp.json'
 import platformSkills from './platformSkills.json'
@@ -161,6 +162,7 @@ export default {
   teamCalendar,
   finance,
   financeHelp,
+  payrollImport,
   tables,
   tablesGrid,
   tablesQuery,

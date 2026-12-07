@@ -1,0 +1,109 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useParams, useSearchParams } from 'react-router-dom'
+import { inspectSchema, previewSchema, payFields, peopleFields, type ImportChoices, type ImportField,
+  type Inspection, type ImportSource, type Preview } from '@nessie/schemas/payroll-import'
+import { useApiClient } from '../../providers/ApiClientProvider'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { Icon } from '../../components/primitives/icons'
+import { Notice } from '../../components/primitives/Notice'
+import { DataTable } from '../../components/shared/DataTable'
+import { PageBody } from '../../components/shared/PageBody'
+import { ScreenHeader } from '../../components/shared/ScreenHeader'
+import { StepStrip } from '../../components/shared/StepStrip'
+import { StepHeading } from '../../components/shared/StepHeading'
+import { Select, Input, Textarea } from '../../components/shared/FormControls'
+import { ImportCheck } from './ImportCheck'
+import { importPath, PayrollImportHistory } from './PayrollImportHistory'
+export { PayrollImportHistory } from './PayrollImportHistory'
+
+async function readSource(file:File | null,paste:string):Promise<ImportSource> {
+  if (file && file.size>262144) throw new Error()
+  const bytes=file ? new Uint8Array(await file.arrayBuffer()) : new TextEncoder().encode(paste)
+  if (!bytes.length || bytes.length>262144) throw new Error()
+  let raw=''
+  for (const b of bytes) raw+=String.fromCharCode(b)
+  return {name:file?.name ?? 'clipboard.tsv',bytes:btoa(raw)}
+}
+export default function PayrollImportPage() {
+  const {runId}=useParams(), [query]=useSearchParams(), {me}=useAuthSession()
+  const selected=query.get('import') ?? undefined
+  return <Flow key={[runId,selected,me?.user.id,me?.context.organizationId,me?.context.teamId,query.get('kind')].join('/')}
+    runId={runId} selected={selected}/>
+}
+function Flow({runId,selected}:{runId?:string;selected?:string}) {
+  const {t}=useTranslation('payrollImport'), api=useApiClient(), open=useOpenRoute()
+  const people=!runId, path='/api/finance/payroll/imports/'+(runId ?? 'people'), route=importPath(runId)
+  const [file,setFile]=useState<File|null>(null),[paste,setPaste]=useState('')
+  const [step,setStep]=useState<'choose'|'map'|'check'|'done'>(selected?'done':'choose')
+  const [source,setSource]=useState<ImportSource>(),[data,setData]=useState<Inspection>()
+  const [choices,setChoices]=useState<ImportChoices>({mapping:[],decisions:[],total:null}),[preview,setPreview]=useState<Preview>()
+  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[key,setKey]=useState(()=>crypto.randomUUID())
+  const back=() => {
+    if (step==='check') {setError('');setStep('map')}
+    else if (step==='map') {setError('');setData(undefined);setStep('choose')}
+    else open(route.slice(0,-7))
+  }
+  const choose=async() => {
+    const s=await readSource(file,paste)
+    const d=inspectSchema.parse(await api.post(path+'/inspect',{source:s}))
+    setSource(s);setData(d);setPreview(undefined);setKey(crypto.randomUUID())
+    setChoices({mapping:d.mapping,decisions:[],total:d.total})
+    if (!d.duplicate) setStep('map')
+  }
+  const check=async() => {
+    const p=previewSchema.parse(await api.post(path+'/check',{source,choices}))
+    setPreview(p);setStep('check')
+  }
+  const apply=async() => {
+    if (!preview?.token) return
+    await api.post(path+'/apply',{source,choices,key,token:preview.token})
+    open(route+'?import='+key)
+  }
+  const act=async(fn:()=>Promise<void>,reason:string) => {
+    setBusy(true);setError('')
+    try {await fn()} catch {setError(reason)} finally {setBusy(false)}
+  }
+  const change=(next:ImportChoices) => {setChoices(next);setPreview(p=>p && {...p,token:null})}
+  const title=t(people?'people':'amounts')
+  return <section data-nessie-private className="flex h-full min-h-0 flex-col">
+    <ScreenHeader title={title} leading={<Icon name="fileSpreadsheet"/>} flowOwnsBack onBack={back}/>
+    <PageBody><StepStrip label={title} current={step} steps={(['choose','map','check','done'] as const).map(id=>({id,label:t(id)}))}/>
+      <fieldset disabled={busy} className="grid min-w-0 gap-4">
+        {step==='choose' && <>
+          <StepHeading title={t('choose')} text={t('limits')}/>
+          <label>{t('file')}<Input type="file" accept=".csv,.tsv,.xlsx" onChange={e=>{setFile(e.target.files?.[0] ?? null);setData(undefined)}}/></label>
+          <label>{t('paste')}<Textarea disabled={!!file} value={paste} onChange={e=>{setPaste(e.target.value);setData(undefined)}}/></label>
+          <button type="button" className="admin-button" disabled={!file && !paste} onClick={()=>void act(choose,'readError')}>{t('map')}</button>
+          {data?.duplicate && <Notice tone="info">{t('duplicate',{date:new Date(data.duplicate.date).toLocaleDateString()})}
+            <button className="admin-button" onClick={()=>open(route+'?import='+data.duplicate!.id)}>{t('open')}</button></Notice>}
+        </>}
+        {step==='map' && data && <>
+          <StepHeading title={t('map')} text={t(people?'peopleMapping':'runMapping',{currency:data.currency})}/>
+          <DataTable expandable={false} label={t('map')} rows={data.columns.map((name,i)=>({name,i}))} rowKey={r=>String(r.i)}
+            columns={[
+              {key:'col',header:t('column'),render:r=><>{r.name}<div>{data.rows.slice(0,3).map(row=>row[r.i]).join(' · ')}</div></>},
+              {key:'field',header:t('field'),render:r=><label><Select aria-label={r.name} value={choices.mapping[r.i]}
+                onChange={e=>change({...choices,mapping:choices.mapping.map((v,i)=>i===r.i?e.target.value as ImportField:v)})}>
+                {(people?peopleFields:payFields).map(f=><option key={f} value={f}>{t('f_'+f)}</option>)}</Select>
+                {choices.mapping[r.i]===data.mapping[r.i] && data.mapping[r.i]!=='ignore' && <small>{t('guess')}</small>}</label>},
+            ]}/>
+          {!people && <label>{t('totalRow')}<Select value={choices.total ?? ''} disabled={!!data.total}
+            onChange={e=>change({...choices,total:e.target.value ? Number(e.target.value) : null})}>
+            <option value="">{t('none')}</option>{data.rows.map((r,i)=><option key={i} value={i+2}>{i+2} · {r.slice(0,2).join(' · ')}</option>)}
+          </Select></label>}
+          <button className="admin-button" onClick={()=>void act(check,'mapError')}>{t('check')}</button>
+        </>}
+        {step==='check' && data && preview && <>
+          <StepHeading title={t('check')} text={source?.name}/>
+          <ImportCheck data={data} choices={choices} preview={preview} people={people} change={change}/>
+          {preview.token ? <button className="admin-button" onClick={()=>void act(apply,'failure')}>{t('apply')}</button>
+            : <button className="admin-button" onClick={()=>void act(check,'mapError')}>{t('recheck')}</button>}
+        </>}
+        {step==='done' && selected && <PayrollImportHistory runId={runId} selected={selected}/>}
+        {error && <Notice role="alert" tone="danger">{t(error)}</Notice>}
+      </fieldset>
+    </PageBody>
+  </section>
+}

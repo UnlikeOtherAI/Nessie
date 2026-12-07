@@ -68,7 +68,7 @@ export function readablePayslip(slip: PayrollPayslip) {
     if (lines.length) rows.push('', title, ...lines.map(line => line.label + '  ' + line.amount))
   }
   rows.push('', 'Gross pay  ' + entry.gross, 'Net pay  ' + entry.net, 'Employer liabilities  ' + entry.employerLiability,
-    '', entry.source.kind === 'calculated' ? 'Calculated under rules ' + entry.source.rulesVersion : 'Amounts entered by payroll staff.',
+    '', entry.source.kind === 'calculated' ? 'Calculated under rules ' + entry.source.rulesVersion : entry.source.kind === 'provider_import' ? 'Amounts from the payroll provider.' : 'Amounts entered by payroll staff.',
     'Source reference  ' + entry.sourceReference, '')
   return rows.join('\n')
 }
