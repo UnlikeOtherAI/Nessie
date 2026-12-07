@@ -4,6 +4,9 @@
     "id": "string",
     "label": "string",
     "role": "string",
-    "disabled": "boolean"
+    "icon": "string?",
+    "danger": "boolean?",
+    "disabled": "boolean",
+    "items": "MenuAction[]?"
   }
 }

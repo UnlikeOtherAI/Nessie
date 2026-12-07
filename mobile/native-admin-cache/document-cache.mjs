@@ -1,6 +1,7 @@
 import '../../admin/public/native-admin-cache-store.js'
 import '../../admin/public/native-admin-cache-controller.js'
 import { renderAdminDocument } from './render-document.mjs'
+import { loadLinkedModuleSources } from './release-resources.mjs'
 
 const HEX = /^[a-f0-9]{64}$/
 
@@ -73,11 +74,18 @@ export const readAcceptedAdmin = async client => {
   const cache = await caches.open(release.cacheName)
   const remaining = [...release.entries]
   const files = []
-  await Promise.all(Array.from({length:4}, async () => {
+  await Promise.all(Array.from({length:16}, async () => {
     while (remaining.length) {
       const entry = remaining.shift()
-      const response = await client.controller.loadFile(entry, release)
-      await cache.put(entry.url, response.clone())
+      let response
+      const cached = await cache.match(entry.url)
+      if (cached) {
+        try { response = await client.controller.verifiedResponse(entry, cached) } catch {}
+      }
+      if (!response) {
+        response = await client.controller.loadFile(entry, release)
+        await cache.put(entry.url, response.clone())
+      }
       files.push({path:entry.url, type:response.headers.get('content-type') || 'application/octet-stream',
         bytes:new Uint8Array(await response.arrayBuffer())})
     }
@@ -89,8 +97,9 @@ export const readAcceptedAdmin = async client => {
 export const openAcceptedAdmin = async () => {
   const client = createDocumentCacheClient()
   const { release, files } = await readAcceptedAdmin(client)
+  const linkedSources = await loadLinkedModuleSources(files, release.cacheName).catch(() => null)
   installDocumentCacheClient(client)
-  renderAdminDocument(files)
+  renderAdminDocument(files, linkedSources)
   // The same cache owner survives document replacement and supports old and new
   // accepted client commands. Authority and credential storage are unchanged.
   void client.controller.collect().catch(() => undefined)

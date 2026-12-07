@@ -233,7 +233,8 @@ final class ChannelsHomeStore: ObservableObject {
           countLabel: $0.countLabel, unread: nil, unreadLabel: nil, badge: $0.badge, badgeLabel: $0.badgeLabel,
           icon: $0.icon, avatar: $0.avatar, glyph: $0.glyph, expanded: $0.expanded, selected: $0.selected,
           ancestor: $0.ancestor, emphasized: $0.emphasized, starred: $0.starred, presence: $0.presence,
-          accessories: $0.accessories, commands: $0.commands, reorder: $0.reorder, reorderGroup: $0.reorderGroup)
+          accessories: $0.accessories, commands: $0.commands, context: $0.context, reorder: $0.reorder,
+          reorderGroup: $0.reorderGroup)
       })
     }
     menu = next
@@ -360,6 +361,7 @@ struct ChannelsHomeView: View {
   @ObservedObject var store: ChannelsHomeStore
   @ObservedObject var navigation: ChannelsHomeNavigation
   @State private var account = false
+  @State private var pendingAccountAction: (String, String)?
   @Environment(\.displayScale) private var displayScale
   @State private var width: CGFloat = 0
   @State private var trailingWidth: CGFloat = 0
@@ -392,11 +394,21 @@ struct ChannelsHomeView: View {
       .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
       .tint(palette.railInk)
       .accessibilityIdentifier("nessie.channels.home")
-      .sheet(isPresented: $account, onDismiss: { action("status-ink", "") }) {
+      .sheet(isPresented: $account, onDismiss: {
+        action("status-ink", "")
+        if let pending = pendingAccountAction {
+          pendingAccountAction = nil
+          navigation.conversation(pending.0, pending.1)
+        }
+      }) {
         ChatAccountMenu(api: api, action: { id, value in
             // The menu asks for other accounts when it opens; only leaving it closes it.
-            if id != "accounts" && id != "switch-account" { account = false }
-            navigation.conversation(id, value)
+            if id == "accounts" || id == "switch-account" {
+              navigation.conversation(id, value)
+            } else {
+              pendingAccountAction = (id, value)
+              account = false
+            }
           }, close: { account = false })
           .background(NativeChatStatusInkObserver())
       }
