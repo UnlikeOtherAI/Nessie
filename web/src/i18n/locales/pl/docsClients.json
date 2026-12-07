@@ -4,7 +4,7 @@
     "text": [
       "W <strong>Admin › Finanse › Pracodawcy i działy</strong> dodaj pracodawcę i wybierz jego kraj, zanim wprowadzisz dane prawne. W module <strong>Płace</strong> ustaw datę obowiązywania oraz określczy druga osoba musi zatwierdzić dane. Dodaj działy i ich kody kosztów.",
       "W sekcji Administracja › Finanse › Dostęp upoważniony administrator zespołu lub administrator platformy może wybrać członka zespołu i zaznaczyć jego role w obsłudze płac. Dla osoby zatwierdzającej wybierz określone lub wszystkie działy. Aby odebrać rolę, odznacz ją i zapisz zmianę.",
-      "<strong>Manager ds. płac</strong> przygotowuje naliczanie płac. <strong>Osoba zatwierdzająca dane</strong> przegląda przydzielone jej działy. W razie potrzeby przypisz obie role i nadaj osobne uprawnienia do zadań, takich jak eksport danych płac. Jeśli samodzielnie administrujesz zespołem, do konfiguracji płac nadaj sobie rolę osoby zarządzającej płacami. Widoczność sekcji Finanse nie daje dostępu do wynagrodzeń."
+      "<strong>Manager ds. płac</strong> przygotowuje naliczanie płac. <strong>Osoba zatwierdzająca dane</strong> przegląda przydzielone jej działy. W razie potrzeby przypisz obie role i nadaj osobne uprawnienia do zadań, takich jak eksport danych płac. Jeśli jesteś jedynym administratorem zespołu, wybierz siebie w sekcji Administracja › Finanse › Dostęp. Wybierz <strong>Manager ds. płac</strong>, aby przygotować listę płac, oraz <strong>Konfiguracja płac</strong>, aby skonfigurować pracodawców i zasady zatwierdzania. Widoczność sekcji Finanse nie daje dostępu do wynagrodzeń."
     ]
   },
   "financePayrollTime": {

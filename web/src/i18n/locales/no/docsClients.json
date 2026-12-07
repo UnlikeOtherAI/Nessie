@@ -4,7 +4,7 @@
     "text": [
       "I <strong>Admin › Økonomi › Arbeidsgivere og avdelinger</strong> legger du til en arbeidsgiver og velger landet før du fyller inn de juridiske opplysningene. I <strong>Lønn</strong> angir du virkningsdato og om en annen person må godkjenne. Legg til avdelingene og kostnadskodene deres.",
       "Under Administrasjon › Økonomi › Tilgang kan en teamadministrator med delegeringsrett eller en plattformadministrator velge et teammedlem og krysse av lønnsrollene. Velg bestemte eller alle avdelinger for godkjenning. Fjern avmerkingen og lagre for å ta bort en rolle.",
-      "En <strong>Lønnsadministrator</strong> forbereder lønnskjøringen. En <strong>Lønns godkjenner</strong> gjennomgår avdelingene vedkommende er tilordnet. Tilordne begge rollene ved behov, og gi separate rettigheter til oppgaver som eksport av lønn. Er du teamets eneste administrator, må du uttrykkelig gi deg selv rollen som lønnsansvarlig for å sette opp lønn. En synlig økonomimeny gir ikke tilgang til lønnsopplysninger."
+      "En <strong>Lønnsadministrator</strong> forbereder lønnskjøringen. En <strong>Lønns godkjenner</strong> gjennomgår avdelingene vedkommende er tilordnet. Tilordne begge rollene ved behov, og gi separate rettigheter til oppgaver som eksport av lønn. Er du teamets eneste administrator, velger du deg selv under Administrasjon › Økonomi › Tilgang. Velg <strong>Lønnsadministrator</strong> for å forberede en lønnskjøring og <strong>Lønnsoppsett</strong> for å konfigurere arbeidsgivere og godkjenningsregler. En synlig økonomimeny gir ikke tilgang til lønnsopplysninger."
     ]
   },
   "financePayrollTime": {

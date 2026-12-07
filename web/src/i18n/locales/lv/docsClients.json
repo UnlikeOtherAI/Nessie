@@ -4,7 +4,7 @@
     "text": [
       "Sadaļā <strong>Administrēšana › Finanšas › Darba devēji un nodaļas</strong> pievienojiet darba devēju un pirms juridisko datu ievadīšanas norādiet tā valsti. Sadaļā <strong>Algu aprēķins</strong> norādiet spēkā stāšanās datumu un to, vai otrs darbiniekam jāapstiprina. Pievienojiet nodaļas un to izmaksu kodus.",
       "Sadaļā Administrēšana › Finanses › Piekļuve pilnvarots komandas administrators vai platformas administrators izvēlas komandas dalībnieku un atzīmē viņa algu uzskaites lomas. Apstiprinātājam izvēlieties konkrētas nodaļas vai visas nodaļas. Lai noņemtu lomu, noņemiet atzīmi un saglabājiet.",
-      "<strong>Algu aprēķina administrators</strong> sagatavo algas aprēķinu. <strong>Algas aprēķina apstiprinātājs</strong> pārskata viņam piešķirtās nodaļas. Piešķiriet abas lomas, kad nepieciešams, un atsevišķas atļaujas tādiem uzdevumiem kā algas eksportēšana. Ja esat vienīgais komandas administrators, algu uzskaites iestatīšanai īpaši piešķiriet sev algu pārvaldnieka lomu. Finanšu sadaļas redzamība nedod piekļuvi algu datiem."
+      "<strong>Algu aprēķina administrators</strong> sagatavo algas aprēķinu. <strong>Algas aprēķina apstiprinātājs</strong> pārskata viņam piešķirtās nodaļas. Piešķiriet abas lomas, kad nepieciešams, un atsevišķas atļaujas tādiem uzdevumiem kā algas eksportēšana. Ja esat vienīgais komandas administrators, sadaļā Administrēšana › Finanses › Piekļuve izvēlieties sevi. Lai sagatavotu algu aprēķinu, izvēlieties <strong>Algu aprēķina administrators</strong>, bet darba devēju un apstiprināšanas iestatījumu konfigurēšanai izvēlieties <strong>Algu aprēķina iestatīšana</strong>. Finanšu sadaļas redzamība nedod piekļuvi algu datiem."
     ]
   },
   "financePayrollTime": {

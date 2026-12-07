@@ -4,7 +4,7 @@
     "text": [
       "Under <strong>Admin › Ekonomi › Arbetsgivare och avdelningar</strong>, lägger du till en arbetsgivare och väljer landet innan du anger dess formella uppgifter. Under <strong>Lön</strong> anger du datum då inställningarna gäller samt om en annan person måste godkänna. Lägg till avdelningarna och deras kostnadskoder.",
       "Under Administration › Ekonomi › Åtkomst kan en behörig teamadministratör eller plattformsadministratör välja en teammedlem och kryssa för löneroller. Välj vissa avdelningar eller alla avdelningar för godkännande. Ta bort en roll genom att avmarkera den och spara.",
-      "En <strong>Lönadministratör</strong> förbereder lönekörningen. En <strong>Lön godkännare</strong> gransker de avdelningar som denne är tilldelad. Tilldela båda rollerna när det behövs och ge separata behörigheter för uppgifter som att exportera lön. Om du är teamets enda administratör måste du uttryckligen ge dig själv rollen som löneansvarig för att ställa in lönerna. Att ekonomimenyn syns ger inte tillgång till löneuppgifter."
+      "En <strong>Lönadministratör</strong> förbereder lönekörningen. En <strong>Lön godkännare</strong> gransker de avdelningar som denne är tilldelad. Tilldela båda rollerna när det behövs och ge separata behörigheter för uppgifter som att exportera lön. Om du är teamets enda administratör väljer du dig själv under Administration › Ekonomi › Åtkomst. Välj <strong>Lönadministratör</strong> för att förbereda en lönekörning och <strong>Löneinställningar</strong> för att ange arbetsgivare och regler för godkännande. Att ekonomimenyn syns ger inte tillgång till löneuppgifter."
     ]
   },
   "financePayrollTime": {

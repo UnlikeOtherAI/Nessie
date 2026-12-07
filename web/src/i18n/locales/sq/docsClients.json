@@ -4,7 +4,7 @@
     "text": [
       "Nën <strong>Admin › Financa › Punëdhënësit dhe departamente</strong>, shtoni një punëdhënës dhe zgjidhni shtetin e tij para se të futni të dhënat ligjore. Në <strong>Pagat</strong>, caktoni datën e hyrjes në fuqi dhe nëse duhet miratimi i një personi të dytë. Shtoni departamentet dhe kodet përkatëse të kostos.",
       "Te Administrimi › Financat › Qasja, një administrator i autorizuar i ekipit ose një administrator i platformës zgjedh anëtarin dhe shënon rolet e tij për pagat. Për miratim, zgjidhni departamente të caktuara ose të gjitha departamentet. Për të hequr një rol, hiqni shenjën dhe ruajeni ndryshimin.",
-      "Një <strong>Përgjegjës i pagave</strong> përgatit llogaritjen e pagave. Një <strong>Autorizues i pagave</strong> shqyrton departamentet që i janë caktuar. Caktoni të dyja rolet kur është e nevojshme dhe jepni leje të veçanta për detyra si eksportimi i pagave. Nëse jeni administratori i vetëm i ekipit, caktojini vetes shprehimisht rolin e menaxherit të pagave për të konfiguruar listëpagesën. Shfaqja e seksionit të financave nuk jep qasje te pagat."
+      "Një <strong>Përgjegjës i pagave</strong> përgatit llogaritjen e pagave. Një <strong>Autorizues i pagave</strong> shqyrton departamentet që i janë caktuar. Caktoni të dyja rolet kur është e nevojshme dhe jepni leje të veçanta për detyra si eksportimi i pagave. Nëse jeni administratori i vetëm i ekipit, zgjidhni veten te Administrimi › Financat › Qasja. Zgjidhni <strong>Përgjegjës i pagave</strong> për të përgatitur një listëpagesë dhe <strong>Konfigurimi i listëpagesës</strong> për të konfiguruar punëdhënësit dhe rregullat e miratimit. Shfaqja e seksionit të financave nuk jep qasje te pagat."
     ]
   },
   "financePayrollTime": {

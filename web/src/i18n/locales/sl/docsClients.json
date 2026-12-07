@@ -4,7 +4,7 @@
     "text": [
       "V razdelku <strong>Skrbnik › Finance › Delodajalci in oddelki</strong> dodajte delodajalca in pred vnosom njegovih zakonskih podatkov izberite njegovo državo. V razdelku <strong>Obračun plač</strong> nastavite datum začetka veljavnosti in določite, ali mora drugo osebo odobriti. Dodajte oddelke in njihove šifre stroškov.",
       "V razdelku Skrbništvo › Finance › Dostop pooblaščeni skrbnik ekipe ali skrbnik platforme izbere člana ekipe in označi njegove vloge za obračun plač. Za odobritve izberite posamezne ali vse oddelke. Za odvzem vloge odstranite kljukico in shranite.",
-      "<strong>Skrbnik obračuna plač</strong> pripravi obračun. <strong>Odobritelj obračuna plač</strong> pregleda plače dodeljenih oddelkov. Po potrebi dodelite obe vlogi in ločena dovoljenja za opravila, kot je izvoz obračuna plač. Če ste edini skrbnik ekipe, si za nastavitev obračuna plač izrecno dodelite vlogo vodje obračuna plač. Vidnost razdelka Finance ne omogoča dostopa do plač."
+      "<strong>Skrbnik obračuna plač</strong> pripravi obračun. <strong>Odobritelj obračuna plač</strong> pregleda plače dodeljenih oddelkov. Po potrebi dodelite obe vlogi in ločena dovoljenja za opravila, kot je izvoz obračuna plač. Če ste edini skrbnik ekipe, v razdelku Skrbništvo › Finance › Dostop izberite sebe. Izberite <strong>Skrbnik obračuna plač</strong> za pripravo obračuna plač in <strong>Nastavitev obračuna plač</strong> za nastavitev delodajalcev in pravil odobritve. Vidnost razdelka Finance ne omogoča dostopa do plač."
     ]
   },
   "financePayrollTime": {
