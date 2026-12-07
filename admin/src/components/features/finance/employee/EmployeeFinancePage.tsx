@@ -120,7 +120,8 @@ export function EmployeeFinancePage({ staff = false }: { staff?: boolean }) {
             ]} />
         </>}
     </div></PageBody>
-    {!creating && !reference && !showingPay && !showingTime && query.data && (page > 1 || query.data.more) && <PageFooter>
+    {!creating && !reference && !showingPay && !showingTime && query.data &&
+      (page > 1 || query.data.more) && <PageFooter>
       <PaginationFooter label="" positionLabel={t('live.pageLabel', { page })} page={page - 1} pageCount={page + Number(query.data.more)}
         canPrevious={page > 1} canNext={query.data.more} pageSize={25} showPageSize={false}
         onPageSizeChange={() => undefined} onPageChange={next => { void open(base + (staff ? '&' : '?') + 'page=' + (next + 1)) }} />

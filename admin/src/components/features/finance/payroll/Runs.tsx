@@ -10,7 +10,8 @@ import { PayrollImportHistory } from '../../../../pages/finance-payroll/PayrollI
 import { PayrollTimeDoorway } from '../payroll-time/PayrollTimePage'
 import { RunDifferences } from './RunDifferences'
 import { RunTotals } from './RunTotals'
-import { CommandForm, CurrencyField, EmployerDoorway, EmployerField, Field, control, Money, PayrollPage, type PayrollSession,
+import { CommandForm, CurrencyField, EmployerDoorway, EmployerField, Field,
+  control, Money, PayrollPage, type PayrollSession,
   stringField, useDateLabel, usePayrollCopy } from './shared'
 
 const tabs = ['runs', 'attention'] as const
@@ -78,7 +79,8 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
   const entered = new Map(run.entries.map(entry => [entry.employeeId, entry]))
   const rows = run.entries.map(entry => ({ id: entry.employeeId, number: entry.employeeNumber, entry }))
   const missing = run.status === 'draft' && !run.correctsPeriodId
-    ? employees.filter(p => p.employerId === (run.employerId ?? null) && !entered.has(p.id) && p.terms.some(term => term.effectiveOn <= run.endOn && term.currency === run.currency))
+    ? employees.filter(p => p.employerId === (run.employerId ?? null) && !entered.has(p.id) &&
+      p.terms.some(term => term.effectiveOn <= run.endOn && term.currency === run.currency))
     : []
   const originalPeople = original.data && original.canUse() ? original.data.entries
     .filter(e => !entered.has(e.employeeId))

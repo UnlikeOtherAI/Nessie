@@ -20,7 +20,8 @@ async function recheckLimit(db: Prisma.TransactionClient, actor: AuthorizedActio
   if (limit !== null && (previous === null || previous.some(id => !limit.includes(id))))
     throw new FinanceNativeAccessError('policy_denied')
 }
-function accessRecord(actor: AuthorizedActionContext, grants: Awaited<ReturnType<typeof payrollPermissions>>, restricted: boolean) {
+function accessRecord(actor: AuthorizedActionContext,
+  grants: Awaited<ReturnType<typeof payrollPermissions>>, restricted: boolean) {
   return PayrollAccessSchema.parse({ ...bookScope(actor), peopleVisible: !restricted && grants.has('peopleView'),
     runsVisible: grants.has('runView'),
     allowedCommands: Object.entries(commandRules).filter(([name, rules]) => (!restricted || name === 'approve') && rules.every(rule =>

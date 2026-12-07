@@ -43,8 +43,10 @@ export const termRecord = (term: Term) => {
   return { id: term.id, effectiveOn: day(term.effectiveOn), jobTitle: term.jobTitle, country: term.country,
     frequency: term.frequency, currency, basePay: normalizePay(currency, term.basePay.toFixed()) }
 }
-export const periodRecord = (p: Period) => PayrollPeriodSchema.parse({ id: p.id, ...(p.employerId && { employerId: p.employerId }), version: p.version, status: p.status,
-  startOn: day(p.startOn), endOn: day(p.endOn), payOn: day(p.payOn), ...(p.taxPayOn && { taxPayOn: day(p.taxPayOn) }), currency: p.currency,
+export const periodRecord = (p: Period) => PayrollPeriodSchema.parse({ id: p.id,
+  ...(p.employerId && { employerId: p.employerId }), version: p.version, status: p.status,
+  startOn: day(p.startOn), endOn: day(p.endOn), payOn: day(p.payOn),
+  ...(p.taxPayOn && { taxPayOn: day(p.taxPayOn) }), currency: p.currency,
   correctsPeriodId: p.correctsPeriodId, reason: p.reason })
 export function entryRecord(e: SlipEntry, period: Period) {
   const currency = PayrollCurrencySchema.parse(period.currency)
