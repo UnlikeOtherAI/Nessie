@@ -378,6 +378,7 @@
       "alias": "Wdrożenie może też odpowiadać pod drugim, krótszym adresem: <code>https://nessie.works/mcp</code> w Nessie Cloud jest przekazywany do API, a klient, który tędy przyszedł, dostaje z powrotem ten adres jako zasób, podczas gdy logowanie pozostaje pod API. Przekierowanie nie wystarczyłoby, bo klient odrzuca metadane wskazujące inny adres niż ten, który mu podano. Operator wymienia te originy w <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
+      "outboxSender": "W Clients › Skrzynka nadawcza › Do sprawdzenia sparowana aplikacja z uprawnieniami do zapisu w Clients może wybrać Twój połączony prywatny adres e-mail w polu Od. Wyślij wersję roboczą samodzielnie ze skrzynki nadawczej.",
       "heading": "Zakresy i narzędzia",
       "intro": "Użyj <strong>Your settings › Security › Nessie MCP</strong>, aby przejrzeć dostęp programu i dodać swój aktualny zespół. <strong>Wszystkie moje zespoły</strong> obejmuje zespoły, do których dołączysz później. Użyj <code>nessie_team_list</code>, aby zobaczyć połączone zespoły, i <code>nessie_team_target</code>, aby wyszukać zespół.",
       "scopeHeader": "Zakres",

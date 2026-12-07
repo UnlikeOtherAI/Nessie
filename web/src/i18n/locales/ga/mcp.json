@@ -378,6 +378,7 @@
       "alias": "Is féidir le imlonnú freagairt ag dara seoladh níos giorra freisin: seoltar <code>https://nessie.works/mcp</code> de Nessie Cloud chuig an API trí sheachfhreastalaí, agus tugtar an seoladh sin ar ais mar an acmhainn do chliant a tháinig ar an mbealach sin, agus fanann an logáil isteach ag an API. Ní leor atreorú, mar diúltaíonn cliant do mheiteashonraí a ainmníonn seoladh ar bith ach an ceann a tugadh dó. Liostálann an t-oibreoir na bunúis seo i <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
+      "outboxSender": "In Clients › Bosca amach › Le hathbhreithniú, is féidir le haip phéireáilte a bhfuil cead scríofa aici in Clients do sheoladh ríomhphoist príobháideach nasctha a roghnú sa réimse Ó. Seol an dréacht tú féin ón mbosca amach.",
       "heading": "Scóipeanna agus uirlisí",
       "intro": "Úsáid <strong>Your settings › Security › Nessie MCP</strong> chun rochtain cláir a athbhreithniú agus d’fhoireann reatha a chur leis. Áiríonn <strong>All my teams</strong> foirne a nglacann tú leo níos déanaí. Úsáid <code>nessie_team_list</code> chun foirne nasctha a fheiceáil agus <code>nessie_team_target</code> chun foireann a chuardach.",
       "scopeHeader": "Scóip",

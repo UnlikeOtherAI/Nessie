@@ -378,6 +378,7 @@
       "alias": "Instalacija može odgovarati i na drugoj, kraćoj adresi: <code>https://nessie.works/mcp</code> Nessie Cloud-a se prosleđuje API-ju, a klijent koji je došao tim putem dobija tu adresu nazad kao resurs, dok se prijava i dalje obavlja na API-ju. Preusmeravanje ne bi radilo, jer klijent odbija metapodatke koji imenuju bilo koju adresu osim one koju je dobio. Operater navodi ove izvore u <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
+      "outboxSender": "U Clients › Odlazno › Za pregled uparena aplikacija sa dozvolom za izmene u Clients može da izabere vašu povezanu privatnu adresu e-pošte u polju Od. Nacrt pošaljite sami iz odlazne pošte.",
       "heading": "Obimi i alati",
       "intro": "U odeljku <strong>Vaše postavke › Sigurnost › Nessie MCP</strong> pregledajte pristup programa i dodajte svoj trenutni tim. <strong>Svi moji timovi</strong> uključuju timove kojima se pridružite kasnije. Koristite <code>nessie_team_list</code> za prikaz povezanih timova, a <code>nessie_team_target</code> za pronalaženje tima.",
       "scopeHeader": "Obim",

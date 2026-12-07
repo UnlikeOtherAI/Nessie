@@ -378,6 +378,7 @@
       "alias": "Diegimas taip pat gali atsakyti antru, trumpesniu adresu: „Nessie Cloud“ <code>https://nessie.works/mcp</code> perduodamas API, o klientas, atėjęs tuo keliu, gauna tą adresą atgal kaip resursą, o prisijungimas lieka API. Peradresavimas nebūtų tinkamas, nes klientas atmeta metaduomenis, nurodančius kitą adresą nei tą, kurį jis gavo. Operatorius šiuos šaltinius išvardija <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
+      "outboxSender": "Skiltyje Clients › Siunčiamieji › Peržiūrėti susieta programa, turinti rašymo teisę Clients, laukelyje „Nuo“ gali pasirinkti jūsų prijungtą privatų el. pašto adresą. Juodraštį išsiųskite patys iš siunčiamųjų.",
       "heading": "Apimtys ir įrankiai",
       "intro": "Naudokite <strong>Jūsų nustatymai › Sauga › Nessie MCP</strong>, kad peržiūrėtumėte programos prieigą ir pridėtumėte dabartinę komandą. <strong>Visos mano komandos</strong> apima ir vėliau prisijungtas komandas. Naudokite <code>nessie_team_list</code>, kad pamatytumėte prijungtas komandas, ir <code>nessie_team_target</code>, kad rastumėte komandą.",
       "scopeHeader": "Apimtis",

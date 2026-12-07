@@ -165,8 +165,8 @@ export const clientsOutboxTools = (): McpToolDefinition[] => [
   },
   {
     name: 'nessie_clients_outbox_email_senders_list', title: 'List Outbox email senders', effect: 'read',
-    description: 'List the selected team’s senders and the owner’s private mailboxes granted to you for drafting. '
-      + 'Pass a mailbox id to nessie_clients_outbox_email_update to change the From address.',
+    description: 'List From addresses for drafts in the selected team, including the paired person’s private senders. '
+      + 'Pass a sender id to nessie_clients_outbox_email_update. The person sends from a private mailbox in the Outbox.',
     inputSchema: {},
     run: async (context) => {
       requireScope(context.scopes, 'clients_read')
