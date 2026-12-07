@@ -7,7 +7,7 @@ import Fastify from 'fastify'
 
 import { clientsWebsiteChatTools } from '../src/mcp/tools/clients-website-chat.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
-import { actor } from './comms-meta-fixture.js'
+import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { registerGlobalAuthHook } from '../src/lib/global-auth-hook.js'
 import { registerMcpEndpointRoutes } from '../src/routes/mcp-endpoint.js'
 import { decideAgentAuthorization } from '../src/services/mcp-agent/authorization-decision.js'
@@ -194,7 +194,10 @@ dbTest('paired credentials manage website chat over HTTP with the same limits as
 dbTest('website chat basic tools work without Documents or Support storage', async () => {
   await withWebsiteChatFixture(async ({ prisma, organizationId, teamId, memberId }) => {
     const context = {
-      prisma, actorContext: actor(organizationId, memberId, teamId),
+      prisma, actorContext: AuthorizedActionContextSchema.parse({
+        actor: { actorType: 'user', actorId: memberId, roles: ['member'] },
+        tenant: { organizationId, teamId }, actionContext: { requestId: randomUUID() },
+      }),
       scopes: ['clients_read', 'clients_write'], publicOrigin: 'https://api.example.test',
     } as McpToolContext
     const tools = clientsWebsiteChatTools()
@@ -205,11 +208,15 @@ dbTest('website chat basic tools work without Documents or Support storage', asy
     const target = { endpointId: created.endpointId }
     const widget = await call('get', target) as { revision: number; snippet: string }
     assert.match(widget.snippet, /chat\.js/)
-    const updated = await call('update', { ...target, patch: { revision: widget.revision, allowedDomains: ['shop.test'] } })
-    assert.deepEqual((updated as { allowedDomains: string[] }).allowedDomains, ['shop.test'])
+    const updated = await call('update', {
+      ...target, patch: { revision: widget.revision, limits: { allowedDomains: ['shop.test'] } },
+    }) as { limits: { allowedDomains: string[] }; revision: number }
+    assert.deepEqual(updated.limits.allowedDomains, ['shop.test'])
+    const rotated = await call('key_rotate', target) as { snippet: string }
+    assert.notEqual(rotated.snippet, widget.snippet)
     assert.equal((await call('folder_candidates', target) as { code: string }).code, 'FOLDER_NOT_AVAILABLE')
     assert.equal((await call('support_enable', target) as { code: string }).code, 'SUPPORT_UNAVAILABLE')
-    await call('remove', { ...target, remove: true })
-    assert.equal((await call('get', target) as { code: string }).code, 'NOT_FOUND')
+    assert.deepEqual(await call('remove', { ...target, remove: true }), { removed: true })
+    assert.equal((await call('key_rotate', target) as { code: string }).code, 'CHANNEL_REMOVED')
   })
 })
