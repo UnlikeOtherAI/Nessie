@@ -5,6 +5,9 @@ import test from 'node:test'
 import type { AgentAccessScope } from '@prisma/client'
 import Fastify from 'fastify'
 
+import { clientsWebsiteChatTools } from '../src/mcp/tools/clients-website-chat.js'
+import type { McpToolContext } from '../src/mcp/tool-context.js'
+import { actor } from './comms-meta-fixture.js'
 import { registerGlobalAuthHook } from '../src/lib/global-auth-hook.js'
 import { registerMcpEndpointRoutes } from '../src/routes/mcp-endpoint.js'
 import { decideAgentAuthorization } from '../src/services/mcp-agent/authorization-decision.js'
@@ -185,5 +188,28 @@ dbTest('paired credentials manage website chat over HTTP with the same limits as
       await prisma.agentAuthorizationRequest.deleteMany({ where: { id: { in: requestIds } } })
       await prisma.agentAccessCredential.deleteMany({ where: { organizationId } })
     }
+  })
+})
+
+dbTest('website chat basic tools work without Documents or Support storage', async () => {
+  await withWebsiteChatFixture(async ({ prisma, organizationId, teamId, memberId }) => {
+    const context = {
+      prisma, actorContext: actor(organizationId, memberId, teamId),
+      scopes: ['clients_read', 'clients_write'], publicOrigin: 'https://api.example.test',
+    } as McpToolContext
+    const tools = clientsWebsiteChatTools()
+    const call = async (name: string, input: Record<string, unknown>) =>
+      tools.find(tool => tool.name === `nessie_clients_website_chat_${name}`)!.run(context, input)
+    const created = await call('create', { label: 'Standalone chat' }) as { endpointId: string }
+    assert.ok(created.endpointId)
+    const target = { endpointId: created.endpointId }
+    const widget = await call('get', target) as { revision: number; snippet: string }
+    assert.match(widget.snippet, /chat\.js/)
+    const updated = await call('update', { ...target, patch: { revision: widget.revision, allowedDomains: ['shop.test'] } })
+    assert.deepEqual((updated as { allowedDomains: string[] }).allowedDomains, ['shop.test'])
+    assert.equal((await call('folder_candidates', target) as { code: string }).code, 'FOLDER_NOT_AVAILABLE')
+    assert.equal((await call('support_enable', target) as { code: string }).code, 'SUPPORT_UNAVAILABLE')
+    await call('remove', { ...target, remove: true })
+    assert.equal((await call('get', target) as { code: string }).code, 'NOT_FOUND')
   })
 })

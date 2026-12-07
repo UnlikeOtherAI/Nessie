@@ -231,13 +231,23 @@ dbTest('newsletter MCP reads a bound team using live UOA membership and rejects 
   const tools = clientsNewsletterTools()
   const list = tools.find(tool => tool.name === 'nessie_newsletter_campaign_list')!
   const create = tools.find(tool => tool.name === 'nessie_newsletter_campaign_create')!
+  const senders = tools.find(tool => tool.name === 'nessie_newsletter_senders_list')!
   const first = await list.run(context as McpToolContext, {}) as { campaigns: { id: string }[] }
   assert.ok(first.campaigns.some(campaign => campaign.id === f.campaign.id))
   const draft = await create.run(context as McpToolContext, { name: 'MCP draft' }) as { id: string; status: string }
   assert.equal(draft.status, 'draft')
   assert.equal((await f.prisma.newsletterCampaign.findUniqueOrThrow({ where: { id: draft.id } })).createdByUserId, f.person.id)
+  const listSenders = () => senders.run(context as McpToolContext, {}) as Promise<{ senders: { connectionId: string }[] }>
+  assert.deepEqual((await listSenders()).senders.map(sender => sender.connectionId), [f.mailbox.id])
+  const coworker = await f.prisma.user.create({ data: { uoaSub: randomUUID() } })
+  t.after(async () => {
+    const prisma = new PrismaClient()
+    try { await prisma.user.delete({ where: { id: coworker.id } }) } finally { await prisma.$disconnect() }
+  })
+  await f.prisma.mailboxConnection.update({ where: { id: f.mailbox.id }, data: { ownerUserId: coworker.id } })
+  assert.deepEqual((await listSenders()).senders, [])
   await f.prisma.uoaAssuranceCredential.update({ where: { id: f.proofIds[0]! }, data: { revokedAt: new Date() } })
-  for (const tool of [list, create]) {
+  for (const tool of [list, create, senders]) {
     assert.equal((await tool.run(context as McpToolContext, { name: 'Revoked draft' }) as { code: string }).code, 'NOT_IN_CLIENTS')
   }
 })
