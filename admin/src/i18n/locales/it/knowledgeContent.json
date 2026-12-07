@@ -175,11 +175,12 @@
     "unsavedVersion": "Modifiche non salvate alla versione {{number}}",
     "discard": "Scarta",
     "agent": {
+      "toggle": "Chat",
       "chat": "Chat della pagina",
       "back": "Torna alla pagina",
       "privacy": "La tua chat è privata. Le modifiche salvate sono condivise con chi può aprire questo file.",
       "placeholder": "Descrivi cosa cambiare",
-      "unsaved": "Prima salva o scarta le tue modifiche. L’agente modifica il file salvato."
+      "unsaved": "Le modifiche non salvate vengono salvate come nuova versione quando scrivi all’agente."
     },
     "find": {
       "find": "Trova",

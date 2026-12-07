@@ -29,11 +29,12 @@ reload it.
 
 ## The designer's conversation
 
-A wireframe package and an HTML file each have **Edit with agent** on their
-screen, for a writer in a browser. It opens that person's own conversation
-with the Wireframe Designer beside the document: one private thread per person
-and document, created by `POST /api/knowledge-base/pages/:pageId/design-conversation`
-after the write check. Each send carries the document it was composed for, and
+A wireframe package and an HTML file each have a conversation with the
+Wireframe Designer beside them, for a writer in a browser. A package opens it
+with **Edit with agent**. An HTML file shows it on the left of the file
+whenever there is room, and **Chat** in the file's bar shows or hides it. It
+is one private thread per person and document, created by
+`POST /api/knowledge-base/pages/:pageId/design-conversation` after the write check. Each send carries the document it was composed for, and
 the designer's tools refuse any other. What it saves is shared with everyone
 who can open the document; the conversation is not
 ([wireframe packages](../plans/2026-11-04-wireframe-packages.md#private-authoring-and-shared-output)).
@@ -56,9 +57,15 @@ Files over 2 MiB and files that are not UTF-8 HTML are refused
 (`readHtmlSource` in `@nessie/knowledge`, shared with `nessie_doc_source_*`).
 
 Any other agent that holds these two tools uses them under its own document
-permissions. The HTML doorway is off while the person has unsaved edits of
-their own, since the designer starts from the saved file and a phone shows
-the conversation in the file's place.
+permissions.
+
+The designer starts from the saved file. Putting the cursor in the chat's
+message box therefore saves the person's own unsaved work as a version first;
+if that save is refused, the bar says so and the draft stays. An open HTML
+file takes the designer's version in place: the page and the code change,
+the chat and the chosen view stay, and unsaved work is never replaced. Opening
+the chat creates the thread, so a writer who opens an HTML file in a wide
+pane has one for that file from then on.
 
 Use `nessie_doc_file_create` (`documents_write`) to upload a file to a writable
 Documents space. Supply the filename, MIME type and complete base64 content,

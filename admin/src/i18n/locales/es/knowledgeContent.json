@@ -175,11 +175,12 @@
     "unsavedVersion": "Cambios sin guardar en la versión {{number}}",
     "discard": "Descartar",
     "agent": {
+      "toggle": "Chat",
       "chat": "Chat de la página",
       "back": "Volver a la página",
       "privacy": "Tu chat es privado. Las ediciones guardadas se comparten con quienes pueden abrir este archivo.",
       "placeholder": "Describe qué hay que cambiar",
-      "unsaved": "Guarda o descarta primero tus propios cambios. El agente edita el archivo guardado."
+      "unsaved": "Tus cambios sin guardar se guardan como una versión nueva cuando escribes al agente."
     },
     "find": {
       "find": "Buscar",

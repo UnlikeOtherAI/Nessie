@@ -30,6 +30,8 @@ export type HtmlWorkbenchProps = {
   baseVersionId: string | undefined
   baseVersionNumber: number | undefined
   canWrite: boolean
+  /** The designer's chat beside the file, where the person may use it. */
+  chat?: { shown: boolean; onToggle: () => void }
   interactive: boolean
   /** Unsaved work began or ended: the owner holds this version while it lasts. */
   onBusyChange: (busy: boolean) => void
@@ -40,6 +42,8 @@ export type HtmlWorkbenchProps = {
   page: KnowledgePageRecord
   pages: KnowledgePageRecord[]
   previewOpen: boolean
+  /** Lets the owner save whatever is unsaved; it does nothing when nothing is. */
+  saveHandle?: { current: (() => Promise<void>) | null }
   token: string | null
 }
 
@@ -49,8 +53,8 @@ export type HtmlWorkbenchProps = {
  * code or on the page itself, is one unsaved draft with one Save.
  */
 export const HtmlWorkbench = ({
-  baseline, baseVersionId, baseVersionNumber, canWrite, interactive, onBusyChange, onClosePreview,
-  onInteractiveChange, onSave, onSaved, page, pages, previewOpen, token,
+  baseline, baseVersionId, baseVersionNumber, canWrite, chat, interactive, onBusyChange, onClosePreview,
+  onInteractiveChange, onSave, onSaved, page, pages, previewOpen, saveHandle, token,
 }: HtmlWorkbenchProps) => {
   const { t } = useTranslation('knowledgeContent')
   const { t: common } = useTranslation('common')
@@ -65,6 +69,16 @@ export const HtmlWorkbench = ({
   const [failed, setFailed] = useState(false)
   const [codeOpened, setCodeOpened] = useState(false)
   const stage = useRef<HtmlPreviewHandle>(null)
+  // Another writer's version arrives as a new baseline, and only when nothing here is unsaved. The
+  // code moves to it; text this viewer saved itself is already what the editor holds.
+  const [seenBaseline, setSeenBaseline] = useState(baseline)
+  if (seenBaseline !== baseline) {
+    setSeenBaseline(baseline)
+    if (draft !== baseline) {
+      setDraft(null)
+      setRevision((count) => count + 1)
+    }
+  }
 
   const showCode = view !== 'preview'
   const showPreview = view !== 'code'
@@ -138,6 +152,14 @@ export const HtmlWorkbench = ({
     }
   }
 
+  const saveNow = useRef(save)
+  saveNow.current = save
+  useEffect(() => {
+    if (!saveHandle) return undefined
+    saveHandle.current = () => saveNow.current()
+    return () => { saveHandle.current = null }
+  }, [saveHandle])
+
   const status = failed ? t('htmlSaveError')
     : dirty ? (baseVersionNumber === undefined ? t('htmlWorkbench.unsaved')
       : t('htmlWorkbench.unsavedVersion', { number: baseVersionNumber }))
@@ -150,6 +172,11 @@ export const HtmlWorkbench = ({
   return (
     <div className="html-workbench" data-nessie-document-editing={busy ? '' : undefined} data-testid="html-workbench">
       <div className="html-workbench-bar" onFocus={HtmlCodeEditor.preload} onPointerEnter={HtmlCodeEditor.preload}>
+        {chat ? <button type="button" aria-pressed={chat.shown} data-testid="html-chat-toggle" onClick={chat.onToggle}
+          title={t('htmlWorkbench.agent.chat')}
+          className={`admin-button admin-button-compact ${chat.shown ? 'admin-button-tinted' : 'admin-button-secondary'}`}>
+          <Icon name="message" size="sm" />{t('htmlWorkbench.agent.toggle')}
+        </button> : null}
         <TabBar ariaLabel={t('htmlWorkbench.view')} role="radiogroup" size="sm" value={view} onChange={changeView}
           items={[
             { icon: <Icon name="eye" size="sm" />, label: t('preview'), testId: 'html-view-preview', value: 'preview' },

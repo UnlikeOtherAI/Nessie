@@ -175,11 +175,12 @@
     "unsavedVersion": "Unsaved changes to version {{number}}",
     "discard": "Discard",
     "agent": {
+      "toggle": "Chat",
       "chat": "Page chat",
       "back": "Back to page",
       "privacy": "Your chat is private. Saved edits are shared with everyone who can open this file.",
       "placeholder": "Describe what to change",
-      "unsaved": "Save or discard your own changes first. The agent edits the saved file."
+      "unsaved": "Your unsaved changes are saved as a new version when you write to the agent."
     },
     "find": {
       "find": "Find",

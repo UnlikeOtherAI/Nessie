@@ -1,42 +1,91 @@
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
+import { chooseHtmlView, htmlCode } from './workbench.mjs'
 
 const HEADING = 'Quarterly report'
+const WIDE = { width: 1720, height: 940 }
+
+const latestVersion = async (call, html) => (await call(`/api/knowledge-base/pages/${html.id}`)).latestVersion
+const versionAfter = async (call, html, before, timeoutMs, what) => {
+  const deadline = Date.now() + timeoutMs
+  for (;;) {
+    const latest = await latestVersion(call, html)
+    if (latest.id !== before.id) return latest
+    assert.ok(Date.now() < deadline, what)
+    await new Promise((done) => setTimeout(done, 1_000))
+  }
+}
 
 /**
- * Asks the designer for one visible change from the chat beside the file and
- * waits for the version it saves. It needs a model that really answers, so it
- * runs only when `NESSIE_MODEL_BASE_URL` names an OpenAI-compatible endpoint
- * (and `NESSIE_MODEL_NAME` its model). A local model can take minutes.
+ * The designer's chat stands to the left of the file in a wide window, and
+ * turning to it saves the person's unsaved work first. Needs no model.
+ */
+export const verifyChatBesideFile = async ({ call, html, page, shots }) => {
+  await page.setViewportSize(WIDE)
+  const chat = page.getByTestId('design-conversation')
+  await chat.getByText(/Your chat is private/).waitFor({ timeout: 180_000 })
+  assert.equal(await page.getByTestId('html-studio').getAttribute('data-chat'), 'beside')
+  const edges = await page.evaluate(() => ({
+    chat: document.querySelector('.html-studio-chat').getBoundingClientRect().right,
+    file: document.querySelector('.html-studio-main').getBoundingClientRect().left,
+  }))
+  assert.ok(edges.chat <= edges.file + 1, 'the chat is to the left of the file')
+
+  // Chat in the bar puts it away and brings it back, and the file takes the room.
+  const toggle = page.getByTestId('html-chat-toggle')
+  await toggle.click()
+  await chat.waitFor({ state: 'detached' })
+  assert.equal(await toggle.getAttribute('aria-pressed'), 'false')
+  await toggle.click()
+  await chat.getByText(/Your chat is private/).waitFor()
+
+  // Unsaved work is saved as the person puts the cursor in the message box.
+  const before = await latestVersion(call, html)
+  await chooseHtmlView(page, 'split')
+  await htmlCode(page).click()
+  await page.keyboard.press('ControlOrMeta+End')
+  await page.keyboard.type('<!-- checked by hand -->')
+  await page.getByText(/^Unsaved changes/).waitFor()
+  await chat.getByText(/saved as a new version/).waitFor()
+  await chat.getByRole('textbox').last().click()
+  const saved = await versionAfter(call, html, before, 30_000, 'turning to the chat saved no version')
+  assert.equal(saved.authorType, 'user')
+  await page.getByText(`Version ${saved.versionNumber}`, { exact: true }).waitFor()
+  assert.equal(await page.getByText(/^Unsaved changes/).count(), 0)
+  await page.screenshot({ path: join(shots, 'pane-chat-beside.png') })
+}
+
+/**
+ * Asks the designer for one visible change and waits for the version it
+ * saves. It needs a model that really answers, so it runs only when
+ * `NESSIE_MODEL_BASE_URL` names an OpenAI-compatible endpoint (and
+ * `NESSIE_MODEL_NAME` its model). A local model can take minutes.
  */
 export const verifyAgentEdit = async ({ call, download, html, page, shots }) => {
-  const before = await call(`/api/knowledge-base/pages/${html.id}`)
-  const original = await download(before.latestVersion.id)
-  await page.getByRole('button', { name: 'Edit with agent' }).click()
+  const before = await latestVersion(call, html)
+  const original = await download(before.id)
   const chat = page.getByTestId('design-conversation')
-  await chat.getByText(/Your chat is private/).waitFor({ timeout: 120_000 })
+  // The workbench that is open now must still be the one showing the designer's version.
+  await page.getByTestId('html-workbench').evaluate((node) => { node.dataset.opened = 'once' })
   const composer = chat.getByRole('textbox').last()
   await composer.fill(`Change the page's main heading to "${HEADING}". Change nothing else.`)
   await composer.press('Enter')
 
-  let latest = before
-  const deadline = Date.now() + Number(process.env.KNOWLEDGE_HTML_AGENT_TIMEOUT_MS ?? 600_000)
-  while (latest.latestVersion.id === before.latestVersion.id) {
-    assert.ok(Date.now() < deadline, 'the designer saved no version in time')
-    await new Promise((done) => setTimeout(done, 2_000))
-    latest = await call(`/api/knowledge-base/pages/${html.id}`)
-  }
-  const bytes = await download(latest.latestVersion.id)
-  assert.equal(latest.latestVersion.authorType, 'agent', 'the version is the designer’s')
+  const timeout = Number(process.env.KNOWLEDGE_HTML_AGENT_TIMEOUT_MS ?? 600_000)
+  const latest = await versionAfter(call, html, before, timeout, 'the designer saved no version in time')
+  const bytes = await download(latest.id)
+  assert.equal(latest.authorType, 'agent', 'the version is the designer’s')
   assert.match(bytes, new RegExp(`<h1>${HEADING}</h1>`), 'the heading is what was asked for')
   // Everything the request did not name is byte for byte what it was.
   const kept = (text) => text.replace(/<h1>[^<]*<\/h1>/, '<h1></h1>')
   assert.equal(kept(bytes), kept(original), 'nothing else in the file changed')
 
-  // The open file follows the saved version without a reload, and the chat says what happened.
+  // The open file moves to that version in place: no reload, same workbench, same chat.
   const detail = page.frameLocator('[data-testid="html-file-detail"]')
   await detail.getByRole('heading', { name: HEADING }).waitFor({ timeout: 60_000 })
-  await page.getByText(`Version ${latest.latestVersion.versionNumber}`, { exact: true }).waitFor()
+  await page.getByText(`Version ${latest.versionNumber}`, { exact: true }).waitFor()
+  assert.equal(await page.getByTestId('html-workbench').getAttribute('data-opened'), 'once')
+  assert.match(await page.locator('.cm-content').innerText(), new RegExp(HEADING), 'the code shows it too')
   await page.screenshot({ path: join(shots, 'pane-agent-edit.png') })
-  console.log(`knowledge-html e2e: the designer saved version ${latest.latestVersion.versionNumber}`)
+  console.log(`knowledge-html e2e: the designer saved version ${latest.versionNumber}`)
 }

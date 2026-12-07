@@ -175,11 +175,12 @@
     "unsavedVersion": "Nicht gespeicherte Änderungen an Version {{number}}",
     "discard": "Verwerfen",
     "agent": {
+      "toggle": "Chat",
       "chat": "Seiten-Chat",
       "back": "Zurück zur Seite",
       "privacy": "Dein Chat ist privat. Gespeicherte Änderungen sehen alle, die diese Datei öffnen können.",
       "placeholder": "Beschreibe, was sich ändern soll",
-      "unsaved": "Speichere oder verwirf zuerst deine eigenen Änderungen. Der Agent bearbeitet die gespeicherte Datei."
+      "unsaved": "Deine nicht gespeicherten Änderungen werden als neue Version gespeichert, sobald du dem Agenten schreibst."
     },
     "find": {
       "find": "Suchen",

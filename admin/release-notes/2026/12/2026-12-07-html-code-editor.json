@@ -7,7 +7,8 @@
     "Preview shows the page at full width or at phone width.",
     "Edit text changes the wording on the page itself, with no code. Changes made either way are one draft, with Discard and Save version in the same bar.",
     "Saving keeps the editor open where you were. A version saved by someone else still waits until your draft is saved or discarded.",
-    "Edit with agent opens a private chat beside the file. Describe a change and the Wireframe Designer edits the HTML; the preview and code follow each version it saves.",
+    "A private chat with the Wireframe Designer sits to the left of the file. Describe a change and it edits the HTML; the page and the code follow each version it saves, with no reload. Chat in the bar hides or shows it.",
+    "Your own unsaved changes are saved as a version when you start writing to the agent, so it works from what you see.",
     "The Wireframe Designer now knows every wireframe element when it writes the YAML pages of a wireframe."
   ],
   "pullRequest": 23

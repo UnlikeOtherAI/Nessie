@@ -716,12 +716,17 @@ file's version, or "Unsaved changes to version N" with **Discard** and
 against the version the draft started from and returns that version, so the
 viewer keeps its editor, cursor, scroll position and undo history; only a
 version somebody else wrote reloads it, and never under an unsaved draft.
-A writer in a browser also has **Edit with agent** in the header: the person's
-own conversation with the Wireframe Designer beside the file
-(`html/HtmlAgentDrawer.tsx`, the same `DesignConversation` a wireframe package
-opens). The designer saves exact text edits as the file's next version and
-the open views follow it; the doorway is off while the person's own draft is
-unsaved, because the designer starts from the saved file
+A writer in a browser has the designer's chat on the left of the file
+(`HtmlFileViewer.tsx`, `.html-studio`): the person's own conversation with the
+Wireframe Designer, the same `DesignConversation` a wireframe package opens.
+It is there whenever the pane is at least 800 px wide, unless the person put
+it away with **Chat** in the bar, which is remembered on that device. In a
+narrower pane **Chat** opens it over the file, which stays mounted underneath.
+The designer saves exact text edits as the file's next version. The viewer
+then moves to that version in place (`html/html-session.ts`): the page and the
+code change without a reload, and the chat is not touched. The person's own
+unsaved work is saved as a version when they put the cursor in the chat's
+message box, so the designer starts from what they see
 ([document agent editing](standards/document-agent-editing.md#the-designers-conversation)).
 Relative CSS, image, font and other file references resolve against the HTML
 file's folder hierarchy, using only readable file nodes in the same space and

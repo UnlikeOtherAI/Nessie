@@ -24,7 +24,6 @@ import { MarkdownFileEditorDialog } from './MarkdownFileEditorDialog'
 import { ArchiveContentsDialog } from './ArchiveContentsDialog'
 import { AttachmentsDrawer } from './AttachmentsDrawer'
 import { HtmlFileViewer } from './HtmlFileViewer'
-import { HtmlAgentDrawer } from './html/HtmlAgentDrawer'
 import { useKnowledge } from './KnowledgeProvider'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { taskSetCreatePath, taskSetSourceFormat } from '../../../navigation/task-sets'
@@ -115,10 +114,6 @@ export const FileNodeViewer = ({
     surface: 'document',
   })
   const [htmlPreviewOpen, setHtmlPreviewOpen] = useState(false)
-  // The designer edits the saved file from a conversation beside it, in a browser only, as for a wireframe.
-  const htmlAgent = htmlPreview && canWrite && Boolean(onSaveHtml) && Boolean(version?.attachmentId) && !isNativeShell()
-  const [htmlAgentOpen, setHtmlAgentOpen] = useState(false)
-  const [htmlUnsaved, setHtmlUnsaved] = useState(false)
   const [markdownEditorOpen, setMarkdownEditorOpen] = useState(false)
   const [archiveOpen, setArchiveOpen] = useState(() => isArchiveFilename(page.title))
   const attachmentPickerRef = useRef<HTMLInputElement>(null)
@@ -162,18 +157,6 @@ export const FileNodeViewer = ({
           onSelect: () => setHtmlPreviewOpen(true),
           priority: 115,
           title: t('htmlPreview'),
-        } satisfies PageHeaderAction]
-      : []),
-    ...(htmlAgent
-      ? [{
-          // The designer starts from the saved file, and a phone shows the chat in the file's place.
-          disabled: htmlUnsaved && !htmlAgentOpen,
-          icon: 'message',
-          id: 'edit-html-with-agent',
-          label: t('wireframe.edit'),
-          onSelect: () => setHtmlAgentOpen(true),
-          priority: 118,
-          title: htmlUnsaved ? t('htmlWorkbench.agent.unsaved') : t('wireframe.edit'),
         } satisfies PageHeaderAction]
       : []),
     ...(canWrite
@@ -281,7 +264,7 @@ export const FileNodeViewer = ({
     },
   ]
 
-  const pane = (
+  return (
     <KnowledgePane
         shareDocument={page ?? undefined}
       bottomActionLabel={t('fileActions')}
@@ -309,7 +292,8 @@ export const FileNodeViewer = ({
               key={page.id}
               canWrite={canWrite && Boolean(onSaveHtml)}
               downloadPath={downloadPath}
-              onBusyChange={setHtmlUnsaved}
+              // The designer's chat stands beside the file for a writer in a browser, as for a wireframe.
+              agent={canWrite && Boolean(onSaveHtml) && !isNativeShell()}
               onClosePreview={() => setHtmlPreviewOpen(false)}
               onSave={onSaveHtml}
               page={page}
@@ -423,10 +407,4 @@ export const FileNodeViewer = ({
       ) : null}
     </KnowledgePane>
   )
-  return htmlAgent ? (
-    <HtmlAgentDrawer onClose={() => setHtmlAgentOpen(false)} open={htmlAgentOpen} pageId={page.id}
-      unsaved={htmlUnsaved}>
-      {pane}
-    </HtmlAgentDrawer>
-  ) : pane
 }
