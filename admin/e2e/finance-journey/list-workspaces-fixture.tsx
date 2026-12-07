@@ -19,8 +19,8 @@ import '../../src/styles.css'
 if (!import.meta.env.DEV || !['localhost', '127.0.0.1'].includes(location.hostname)) throw Error('Local fixture only')
 const me = makeMe()
 me.user.superAdmin = true
-activateTeamContent({ apiOrigin: location.origin, userId: me.user.id, organizationId: me.context.organizationId, teamId: me.context.teamId })
 const scope = { organizationId: me.context.organizationId, teamId: me.context.teamId }
+activateTeamContent({ apiOrigin: location.origin, userId: me.user.id, ...scope })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 const today = '2026-11-03'
 const client = { get: async (path: string) => {
@@ -64,5 +64,9 @@ const router = createHashRouter([{ element: <NavigationFixtureFrame />, children
 ] }])
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(<AuthSessionContext.Provider value={{ me } as AuthSessionContextValue}>
-  <QueryClientProvider client={queries}><ApiClientProvider client={client}><RouterProvider router={router} /></ApiClientProvider></QueryClientProvider>
+  <QueryClientProvider client={queries}>
+    <ApiClientProvider client={client}>
+      <RouterProvider router={router} />
+    </ApiClientProvider>
+  </QueryClientProvider>
 </AuthSessionContext.Provider>)
