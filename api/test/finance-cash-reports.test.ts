@@ -7,7 +7,7 @@ import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { cashDate } from '@nessie/schemas/finance-cash'
 import { FinanceCashExportSnapshotSchema, FinanceCashReportQuerySchema } from '@nessie/schemas/finance-cash-reports'
 import { cashExportCsv, cashCsvText } from '../src/services/finance-cash-reports/csv.js'
-import { cashExportDocument, freezeCashReport, readCashOverview, readCashReport,
+import { cashExportDocument, freezeCashReport, readCashHome, readCashOverview, readCashReport,
   readFrozenCashReport } from '../src/services/finance-cash-reports/service.js'
 import { cashReportEffectiveThrough } from '../src/services/finance-cash-reports/sections.js'
 import { registerFinanceCashReportRoutes } from '../src/routes/finance-cash-reports.js'
@@ -87,6 +87,7 @@ async function cashReportWorld(t: test.TestContext) {
   const otherTeam = await db.team.create({ data: { projectId: project.id } })
   const scope = { organizationId: org.id, teamId: team.id }
   const otherScope = { organizationId: org.id, teamId: otherTeam.id }
+  assert.deepEqual(await readCashHome(db, scope), { ...scope, started: false, awaitingEntry: 0, unmatchedLines: 0 })
   const period = { since: '2024-02-01', until: '2024-02-29', currency: 'GBP' as const }
   const book = await db.financeCashBook.create({ data: { ...scope, reportingTimezone: 'Europe/Prague' } })
   const otherBook = await db.financeCashBook.create({ data: otherScope })
@@ -177,6 +178,13 @@ test('cash reports freeze exact currency exclusions, transfers and original down
     bookId: book.id, accountId: till.id, endOn: cashDate('2024-02-28'), closingAmount: '6', original,
     filename: 'test.csv', contentHash: createHash('sha256').update(original).digest('hex'), importedBy: user.id,
   } })
+  const receipt = { bookId: book.id, label: 'Till slip', issuedOn: openedOn, currency: 'GBP',
+    amount: '1', filename: 'receipt.pdf', mime: 'application/pdf' }
+  await db.financeCashReceipt.createMany({ data: [receipt, { ...receipt, voidedAt: new Date() }] })
+  await db.financeCashStatementLine.create({ data: { bookId: book.id, accountId: till.id, externalId: randomUUID(),
+    bookedOn: openedOn, description: 'Unmatched transfer', amount: '1' } })
+  assert.deepEqual(await readCashHome(db, scope), { ...scope, started: true, awaitingEntry: 1, unmatchedLines: 1 })
+  assert.deepEqual(await readCashHome(db, otherScope), { ...otherScope, started: true, awaitingEntry: 0, unmatchedLines: 0 })
   const overview = await readCashOverview(db, scope, new Date('2024-02-28T23:30:00.000Z'))
   assert.equal(overview.through, '2024-02-29')
   assert.deepEqual(overview.balances, [{ currency: 'EUR', amount: '17.00' },

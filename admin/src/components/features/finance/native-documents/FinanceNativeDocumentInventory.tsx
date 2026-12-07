@@ -30,7 +30,8 @@ export type FinanceNativeDocumentInventoryProps = { reader: FinanceNativeDocumen
   views?: ReactNode; createAction?: PageHeaderAction; storageError?: ReactNode; preparations?: boolean }
 const names = pagedListParamNames('')
 export const FinanceNativeDocumentInventory = ({ reader, kind, snapshot,
-  filter = null, filterContext, preparations, views, createAction, storageError }: FinanceNativeDocumentInventoryProps) => {
+  filter = null, filterContext, preparations, views, createAction, storageError,
+}: FinanceNativeDocumentInventoryProps) => {
   const { t, i18n } = useTranslation('financeNativeDocuments')
   const { t: actions } = useTranslation('financeNativeActions')
   const admission = useFinancePageAdmission(); const open = useOpenRoute()

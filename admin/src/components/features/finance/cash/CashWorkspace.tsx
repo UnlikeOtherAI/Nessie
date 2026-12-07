@@ -90,6 +90,9 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
   if (area === 'transactions' && data && !accountId) headerActions.push({
     id: 'templates', label: cashAreaLabel('templates', t), priority: 80,
     onSelect: () => { if (query.canUse()) void open(cashPagePath('templates')) },
+  }, {
+    id: 'schedules', label: cashAreaLabel('schedules', t), priority: 79,
+    onSelect: () => { if (query.canUse()) void open(cashPagePath('schedules')) },
   })
   if (recovery.data?.available) headerActions.push({
     id: 'operationLookup', label: t('cash.operationLookup'), priority: 25,

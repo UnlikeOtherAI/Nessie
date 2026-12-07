@@ -15,7 +15,7 @@ import { readIdentity, refuseRead } from './boundary.js'
 const id = z.string().uuid().transform(value => value.toLowerCase())
 export const FinancePreparationQuery = z.object({
   ledgerId: id, kind: z.enum(['invoice', 'credit']),
-  draftId: id.optional(), originalInvoiceId: id.optional(),
+  state: z.literal('prepared').optional(), draftId: id.optional(), originalInvoiceId: id.optional(),
   limit: z.coerce.number().int().min(1).max(25).default(10), cursor: z.string().max(2048).optional(),
 }).strict().refine(q => !(q.draftId && q.kind !== 'invoice' || q.originalInvoiceId && q.kind !== 'credit'))
 export const FinancePreparationDetail = z.object({ ledgerId: id, documentId: id, kind: z.enum(['invoice', 'credit']) }).strict()
@@ -32,7 +32,7 @@ export async function listFinancePreparations(db: PrismaClient, ring: Encryption
   if (!teamId) return refuseRead('not_found')
   const organizationId = actor.tenant.organizationId
   const scope = readIdentity({ ledgerId, kind, draftId: draftId ?? null, originalInvoiceId: originalInvoiceId ?? null,
-    teamId, organizationId, ...financeNativeAttribution(actor), limit })
+    teamId, organizationId, ...financeNativeAttribution(actor), limit, ...(query.state && { state: query.state }) })
   let after: string | undefined
   if (query.cursor) {
     try {
@@ -46,7 +46,7 @@ export async function listFinancePreparations(db: PrismaClient, ring: Encryption
   if (!ledger) return refuseRead('not_found')
   const candidates = await db.financeNativeDocument.findMany({ where: { ledgerId, kind,
     sourceDraftId: draftId, originalInvoiceId, id: after ? { gt: after } : undefined,
-    legalPreparation: { isNot: null } },
+    legalPreparation: { isNot: null }, ...(query.state && { legalFinalization: null }) },
     select: { id: true }, orderBy: { id: 'asc' }, take: limit + 1 })
   const preparations: Array<{ documentId: string; number: string; state: 'prepared' | 'issued' }> = []
   // A Finance grant does not convey the original customer's or source file's access.
@@ -54,6 +54,7 @@ export async function listFinancePreparations(db: PrismaClient, ring: Encryption
   for (const row of candidates.slice(0, limit)) {
     try {
       const detail = await read(actor, { ledgerId, kind, documentId: row.id })
+      if (query.state && detail.state.issueOperationId) continue
       preparations.push({ documentId: row.id, number: detail.number,
         state: detail.state.issueOperationId ? 'issued' : 'prepared' })
     } catch (error) {
