@@ -57,7 +57,7 @@ const notFound = () => new CommsChannelError(404, 'ACCOUNT_NOT_FOUND',
   + 'for that program under Your settings › Security › Nessie MCP.')
 
 export const inheritsMailboxAccess = (context: McpToolContext): boolean =>
-  'mcpAccessInheritanceEnabled' in context && context.mcpAccessInheritanceEnabled === true
+  context.mcpAccessInheritanceEnabled === true
   && context.scopes.includes('mail_read')
 
 /** The private sources this program was given: `mailbox:<id>` and `gmail:<id>`. */
