@@ -15,7 +15,8 @@ import { digest, entryRecord, missing, PayrollError, payslip, periodRecord, slip
 const view = payrollRules.runView
 const bookScope = (actor: AuthorizedActionContext) => ({ organizationId: actor.tenant.organizationId,
   teamId: actor.tenant.teamId! })
-async function recheckLimit(db: Prisma.TransactionClient, actor: AuthorizedActionContext, previous: string[] | null, accountant = false) {
+async function recheckLimit(db: Prisma.TransactionClient, actor: AuthorizedActionContext,
+  previous: string[] | null, accountant = false) {
   const limit = await payrollVisibilityLimit(db, bookScope(actor), actor.actor.actorId, accountant)
   if (limit !== null && (previous === null || previous.some(id => !limit.includes(id))))
     throw new FinanceNativeAccessError('policy_denied')
@@ -31,7 +32,8 @@ function accessRecord(actor: AuthorizedActionContext,
 }
 export async function payrollAccess(db: PrismaClient, actor: AuthorizedActionContext) {
   const grants = await payrollPermissions(db, actor)
-  return accessRecord(actor, grants, await payrollVisibilityLimit(db, bookScope(actor), actor.actor.actorId, true) !== null)
+  const limit = await payrollVisibilityLimit(db, bookScope(actor), actor.actor.actorId, true)
+  return accessRecord(actor, grants, limit !== null)
 }
 export async function payrollHome(db: PrismaClient, actor: AuthorizedActionContext) {
   const grants = await payrollPermissions(db, actor)
@@ -103,7 +105,8 @@ export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionCon
         if (entry.slipDigest !== digest(slip)) throw new PayrollError('integrity')
         return { ...slip.entry, ...department }
       })
-      const pending = approvalCoverage(entries.map(e => e.departmentId), await approvalLimits(tx, scope, actor.actor.actorId),
+      const approvalScope = await approvalLimits(tx, scope, actor.actor.actorId)
+      const pending = approvalCoverage(entries.map(e => e.departmentId), approvalScope,
         period.approvals.filter(a => a.version === period.version).map(a => a.groupKey)).eligible
       const canApprove = period.status === 'draft' && !!pending.length && grants.has('runApprove')
         && (!period.secondApprover || !await wasPreparedBy(tx, period.bookId, id, actor.actor.actorId))

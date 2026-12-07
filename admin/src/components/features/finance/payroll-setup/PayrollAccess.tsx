@@ -56,8 +56,10 @@ export function PayrollAccess() {
           <legend>{t('payrollRoles.title')}</legend>{PayrollRoleSchema.options.map(role =>
             <label key={role}><input type="checkbox" checked={selected.roles.includes(role)}
               disabled={!data.available.includes(role)} onChange={event => {
-                const roles = event.target.checked ? [...selected.roles, role] : selected.roles.filter(value => value !== role)
-                update({ roles, departmentIds: role === 'approver' ? event.target.checked ? [] : null : selected.departmentIds })
+                const roles = event.target.checked ? [...selected.roles, role]
+                  : selected.roles.filter(value => value !== role)
+                const departmentIds = role === 'approver' ? event.target.checked ? [] : null : selected.departmentIds
+                update({ roles, departmentIds })
               }}/> {t('payrollRoles.' + role)}</label>)}</fieldset>
           {selected.roles.includes('approver') && <fieldset disabled={!data.available.includes('approver')} className="grid gap-2"><legend>{t('payrollSetup.departments')}</legend>
             <label><input type="checkbox" checked={selected.departmentIds === null} onChange={event =>

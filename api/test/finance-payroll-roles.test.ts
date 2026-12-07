@@ -36,7 +36,8 @@ test('payroll role changes isolate members, scope approvals and revoke only mana
   const change = { ...scope, userId, previous: none, assignment: limited }
   await assert.rejects(payrollRoles(db, member, change))
   await assert.rejects(payrollRoles(db, admin, { ...change, userId: outsider.actor.actorId }))
-  await assert.rejects(payrollRoles(db, admin, { ...change, assignment: { ...limited, departmentIds: [randomUUID()] } }))
+  await assert.rejects(payrollRoles(db, admin, { ...change,
+    assignment: { ...limited, departmentIds: [randomUUID()] } }))
   assert.deepEqual([...(await payrollPermissions(db, admin))], [])
   await payrollRoles(db, admin, change)
   assert.deepEqual([...(await payrollPermissions(db, member))].sort(), ['runApprove', 'runView'])
