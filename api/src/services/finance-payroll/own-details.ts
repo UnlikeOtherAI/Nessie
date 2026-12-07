@@ -17,9 +17,12 @@ const staffRules = ['peopleView', 'peopleEdit'] as const
 const requestFields = { id: true, category: true, requestedAt: true, resolvedAt: true, decision: true,
   correction: true, effectiveOn: true, declineReason: true } as const
 type RequestRow = Prisma.PayrollDetailRequestGetPayload<{ select: typeof requestFields }>
-const requestRecord = ({ id, category, requestedAt, resolvedAt, decision, correction, effectiveOn, declineReason }: RequestRow) =>
-  ({ id, category, requestedAt: requestedAt.toISOString(), resolvedAt: resolvedAt?.toISOString() ?? null, decision,
-    correction, effectiveOn: effectiveOn ? isoDay(effectiveOn) : null, declineReason })
+const requestRecord = (row: RequestRow) => {
+  const { id, category, requestedAt, resolvedAt, decision, correction, effectiveOn, declineReason } = row
+  return { id, category, requestedAt: requestedAt.toISOString(),
+    resolvedAt: resolvedAt?.toISOString() ?? null, decision,
+    correction, effectiveOn: effectiveOn ? isoDay(effectiveOn) : null, declineReason }
+}
 
 export async function readOwnPayrollDetails(db: PrismaClient, access: EmployeeAccess) {
   const where = ownEmployee(access)
@@ -46,7 +49,8 @@ export async function readOwnPayrollDetails(db: PrismaClient, access: EmployeeAc
     let term = null
     if (current) {
       const { effectiveOn, jobTitle, country, frequency, currency, basePay } = termRecord(current)
-      term = { effectiveOn, jobTitle, country, frequency, currency, basePay, departmentName: current.department?.name ?? null }
+      term = { effectiveOn, jobTitle, country, frequency, currency, basePay,
+        departmentName: current.department?.name ?? null }
     }
     const form = current ? (await countryFactsAt(db, current, isoDay(today))).form : null
     const tax = form?.fields.flatMap(field => {
@@ -56,8 +60,9 @@ export async function readOwnPayrollDetails(db: PrismaClient, access: EmployeeAc
       return field.scope === 'employee' && safe && value != null && evidence
         ? [{ key: field.key, label: field.label, value, effectiveOn: evidence.effectiveFrom }] : []
     }) ?? []
-    return { id, employeeNumber, payslipName, employer: version ? EmployerDetailsSchema.parse(version.details).legalName : null,
-      term, tax, requests: detailRequests.map(requestRecord) }
+    const employerName = version ? EmployerDetailsSchema.parse(version.details).legalName : null
+    return { id, employeeNumber, payslipName, employer: employerName, term, tax,
+      requests: detailRequests.map(requestRecord) }
   }))
   const proof = await payslipProof(db, access)
   if (!proof) return hidden
@@ -80,15 +85,18 @@ export async function requestPayrollDetails(db: PrismaClient, access: EmployeeAc
       requesterSubject: access.uoaSubject, category: input.category }
     const prior = await tx.payrollDetailRequest.findUnique({ where: { id: input.key } })
     if (prior) {
+      const priorEffectiveOn = prior.effectiveOn ? isoDay(prior.effectiveOn) : undefined
       if (prior.bookId !== where.bookId || prior.employeeId !== where.employeeId ||
         prior.requesterSubject !== where.requesterSubject || prior.category !== where.category ||
-        prior.correction !== input.correction || (prior.effectiveOn ? isoDay(prior.effectiveOn) : undefined) !== input.effectiveOn) return conflict()
+        prior.correction !== input.correction || priorEffectiveOn !== input.effectiveOn) return conflict()
       return { id: prior.id }
     }
-    const pending = await tx.payrollDetailRequest.findFirst({ where: { ...where, decision: null }, select: { id: true } })
+    const pending = await tx.payrollDetailRequest.findFirst({ where: { ...where, decision: null },
+      select: { id: true } })
     if (pending) return conflict()
-    const request = await tx.payrollDetailRequest.create({ data: { id: input.key, ...where, correction: input.correction,
-      effectiveOn: input.effectiveOn ? new Date(input.effectiveOn) : null }, select: { id: true } })
+    const request = await tx.payrollDetailRequest.create({
+      data: { id: input.key, ...where, correction: input.correction,
+        effectiveOn: input.effectiveOn ? new Date(input.effectiveOn) : null }, select: { id: true } })
     await access.check(tx)
     if (!await payslipProof(tx, access)) return deny()
     return request
@@ -138,7 +146,10 @@ export function decidePayrollDetails(db: PrismaClient, actor: AuthorizedActionCo
       where: { id: requestId, bookId: scope.bookId, employeeId, requesterSubject: employee.uoaSubject },
     })
     if (!request) return missing()
-    if (request.decision) return request.decision === decision && request.declineReason === declineReason ? requestRecord(request) : conflict()
+    if (request.decision) {
+      if (request.decision !== decision || request.declineReason !== declineReason) return conflict()
+      return requestRecord(request)
+    }
     const updated = await tx.payrollDetailRequest.update({ where: { id: requestId },
       data: { decision, declineReason, resolvedBy: scope.actorId, resolvedAt: new Date() }, select: requestFields })
     return requestRecord(updated)
@@ -146,7 +157,8 @@ export function decidePayrollDetails(db: PrismaClient, actor: AuthorizedActionCo
 }
 
 
-export async function withdrawPayrollDetails(db: PrismaClient, access: EmployeeAccess, employeeId: string, requestId: string) {
+export async function withdrawPayrollDetails(db: PrismaClient, access: EmployeeAccess, employeeId: string,
+  requestId: string) {
   const deny = () => { throw new FinanceNativeAccessError('approval_required') }
   if (!await payslipProof(db, access)) return deny()
   const result = await db.$transaction(async tx => {

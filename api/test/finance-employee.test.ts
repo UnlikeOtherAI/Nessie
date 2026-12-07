@@ -117,7 +117,8 @@ test('payroll details and correction history require current employee proof or s
   const book = await db.payrollBook.create({ data: scope })
   const member = async () => {
     const user = await db.user.create({ data: { uoaSub: randomUUID() } })
-    const identity = { organizationId: org.externalOrgId!, teamId: team.externalTeamId!, subject: user.uoaSub!, tokenVersion: 1 }
+    const identity = { organizationId: org.externalOrgId!, teamId: team.externalTeamId!, subject: user.uoaSub!,
+      tokenVersion: 1 }
     const source = AuthorizedActionContextSchema.parse({
       actor: { actorType: 'user', actorId: user.id, roles: ['member'] }, tenant: scope,
       actionContext: { sessionId: randomUUID(), requestId: randomUUID(), uoaIdentity: identity },

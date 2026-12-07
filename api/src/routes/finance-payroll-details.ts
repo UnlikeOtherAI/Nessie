@@ -14,7 +14,9 @@ import type { RouteDeps } from './types.js'
 const ownUrl = '/api/finance/me/details'
 const inboxUrl = '/api/finance/payroll/detail-requests'
 const uuid = z.string().uuid()
-const list = z.object({ employeeId: uuid.optional(), page: z.coerce.number().int().min(1).max(1000000).default(1) }).strict()
+const list = z.object({
+  employeeId: uuid.optional(), page: z.coerce.number().int().min(1).max(1000000).default(1),
+}).strict()
 const item = z.object({ employeeId: uuid, id: uuid }).strict()
 
 export function registerPayrollDetailsRoutes(app: FastifyInstance, deps: RouteDeps) {
@@ -37,7 +39,9 @@ export function registerPayrollDetailsRoutes(app: FastifyInstance, deps: RouteDe
   app.get(inboxUrl, (req, res) => staff(req, res, false, async actor => {
     interactivePresence(req, actor)
     const query = parse(list, req.query, res)
-    if (query) return PayrollDetailInboxSchema.parse(await payrollDetailInbox(deps.prisma, actor, query.employeeId, query.page))
+    if (!query) return
+    const result = await payrollDetailInbox(deps.prisma, actor, query.employeeId, query.page)
+    return PayrollDetailInboxSchema.parse(result)
   }))
   app.post(inboxUrl + '/:employeeId/:id', (req, res) => staff(req, res, true, async actor => {
     interactivePresence(req, actor)
