@@ -48,8 +48,12 @@ struct ClientsInboxSender: View {
             if message["restricted"].yes { Text(L("Restricted message")) }
             else if message["deletedAt"] != .null { Text(L("Message deleted")) }
             else {
-              Text(message["content"].text).textSelection(.enabled)
-              ChatCards(channel: .object(["id": activity["channelId"]]), api: api, message: message, navigate: navigate)
+              let plan = ChatCards.plan(message)
+              if !ChatCards.replacesText(plan) {
+                Text(chatMessageText(message)).textSelection(.enabled)
+              }
+              ChatCards(channel: .object(["id": activity["channelId"]]), api: api, message: message,
+                plan: plan, navigate: navigate, runChanged: { Task { await read() } })
             }
           }
         } else {
