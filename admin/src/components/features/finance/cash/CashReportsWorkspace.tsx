@@ -83,9 +83,9 @@ function CashReportResults({ period, selection, onFilter }: { period: FinanceRep
     finally { setBusy(false); query.refetch() }
   }
   const download = async (id: string, format: 'csv' | 'json') => {
-    if (!canExport() || busy) return
+    if (!query.canUse() || busy) return
     setBusy(true); setStatus('')
-    try { await downloadCashReport(id, format, period, readToken?.() ?? null, canExport) }
+    try { await downloadCashReport(id, format, period, readToken?.() ?? null, query.canUse) }
     catch { setStatus('exportFailed') }
     finally { setBusy(false) }
   }
@@ -118,11 +118,11 @@ function CashReportResults({ period, selection, onFilter }: { period: FinanceRep
         canNext={report.page < pageCount} canPrevious={report.page > 1}
         onPageSizeChange={() => undefined} onPageChange={page => onFilter('page', String(page + 1))} /></PageFooter> : null}
     </section>
-    {report.canExport && <section className="grid gap-3">
+    {(report.canExport || model.exports.length > 0) && <section className="grid gap-3">
       <h2 className="text-base font-semibold">{t('cashReports.accountantExport')}</h2>
-      <p>{t('cashReports.exportHelp')}</p>
-      <button className={secondary + ' justify-self-start'} type="button" disabled={busy}
-        onClick={() => { void freeze() }}>{t('cashReports.freezeExport')}</button>
+      {report.canExport && <p>{t('cashReports.exportHelp')}</p>}
+      {report.canExport && <button className={secondary + ' justify-self-start'} type="button" disabled={busy}
+        onClick={() => { void freeze() }}>{t('cashReports.freezeExport')}</button>}
       {status && <p role="status">{t('cashReports.' + status)}</p>}
       {model.exports.length > 0 && <ul className="grid gap-2" aria-label={t('cashReports.recentExports')}>
         {model.exports.map(row => <li key={row.id} className="flex flex-wrap items-center gap-2">

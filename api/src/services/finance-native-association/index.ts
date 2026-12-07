@@ -63,14 +63,20 @@ export const reviewFinanceNativeAssociationProposal = (db: PrismaClient, actor: 
 /** One selected invoice/credit linkage. The kernel owns action/key/actor replay, atomic receipt and event. */
 export async function remapFinanceNativeAssociation(db: PrismaClient, source: AuthorizedActionContext,
   input: unknown, runtime?: FinanceNativeAssociationRuntime,
-  approval?: FinanceProposalCommit<FinanceNativeReceipt>): Promise<FinanceNativeMutationResult> {
+  approval?: FinanceProposalCommit<FinanceNativeReceipt>, expectedKind?: 'invoice' | 'credit'): Promise<FinanceNativeMutationResult> {
   const command = freezeFinanceNativeIntent(FinanceNativeAssociationRemapSchema.parse(input))
   const query: FinanceNativeAssociationReviewQuery = { contractVersion: command.contractVersion,
     ledgerId: command.ledgerId, documentId: command.documentId, expectedRevision: command.expectedRevision,
     target: command.target, reason: command.reason }
-  const access = await prepareFinanceNativeAccess(db, source, requirement, runtime?.native)
+  const access = await prepareFinanceNativeAccess(db, source, requirement, runtime?.native,
+    { pairedAssociationRemap: true })
   await access.recheckDelivery(db)
   const actor = await access.consume(db)
+  if (expectedKind && !await db.financeNativeDocument.findFirst({
+    where: { id: command.documentId, ledgerId: command.ledgerId, kind: expectedKind,
+      legalFinalization: { isNot: null },
+      operation: { ledger: { organizationId: access.organizationId, teamId: access.teamId } } }, select: { id: true },
+  })) return refuse('target_not_found')
   let admission: FinanceNativeAssociationAdmission | undefined
   let sourceFailure: unknown
   try {

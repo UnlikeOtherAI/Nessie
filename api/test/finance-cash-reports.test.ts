@@ -320,7 +320,14 @@ test('cash export history rechecks access after a receivables grant is revoked',
   assert.equal((await saveExport(freezeKey)).json().data.resultId, first.resultId)
   assert.equal((await download(first.resultId, 'csv')).body, before)
 
-
+  const createGrant = await db.policyRule.findFirstOrThrow({ where: {
+    scopeId: team.id, resourceType: 'finance_cash', action: 'create',
+  } })
+  await deletePolicyRule(db, createGrant.id, org.id)
+  const readOnlyHistory = await readCashReport(db, actor, scope, period, { page: 1 })
+  assert.equal(readOnlyHistory.canExport, false)
+  assert.deepEqual(readOnlyHistory.exports.map(item => item.id), [first.resultId])
+  assert.equal((await download(first.resultId, 'csv')).body, before)
 })
 
 test('a receivables-only team creates its first cash book exactly once', { skip: !process.env.DATABASE_URL }, async t => {

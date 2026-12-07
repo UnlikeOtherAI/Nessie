@@ -1,4 +1,4 @@
-import { FinanceCashCommandSchema, FinanceCashQuerySchema, FinanceCashStatementInputSchema,
+import { FinanceCashBankMatchGroupCommandSchema, FinanceCashVoidReceiptSchema, FinanceCashCommandSchema, FinanceCashQuerySchema, FinanceCashStatementInputSchema,
   type FinanceCashCommand } from '@nessie/schemas/finance-cash'
 import { FinanceCashClassificationCommandSchema,
   FinanceCashLabelCommandSchema } from '@nessie/schemas/finance-cash-classification'
@@ -23,12 +23,11 @@ import type { FinanceNativeRequirement } from '../../services/finance-native-acc
 import { readFinancePayables } from '../../services/finance-payables/service.js'
 import { McpImageResult, type McpToolDefinition } from '../tool-context.js'
 import { admitAtRelease, FINANCE_CASH_VIEW as view, financePageUrl, financeRefusal, financeTool, guardFinance,
-  PREPARATION, type FinanceToolSession } from './finance-access.js'
+  type FinanceToolSession } from './finance-access.js'
 import { financeCashPersonStep, financePersonStep } from './finance-person-steps.js'
 
 const id = z.string().uuid()
 const page = z.number().int().min(1).max(1000000).default(1)
-const viewAndLink: FinanceNativeRequirement[] = [...view, { resourceType: 'finance_cash', action: 'link' }]
 const viewAndEdit: FinanceNativeRequirement[] = [...view, { resourceType: 'finance_cash', action: 'edit' }]
 
 const saveCash = async (session: FinanceToolSession, key: string, command: FinanceCashCommand) => {
@@ -104,6 +103,23 @@ export const financeCashTools = (): McpToolDefinition[] => [
       saveCash(session, input.key as string, FinanceCashCommandSchema.parse(input.command)),
   }),
   financeTool({
+    name: 'nessie_finance_cash_match_group', title: 'Save bank reconciliation links', effect: 'write',
+    description: 'Match or clear a group of existing cash entries on an open bank line. Supply the currently linked '
+      + 'entry IDs as expectedEntryIds and use an empty entryIds list to clear. Use a new key for each change.',
+    inputSchema: { key: id, command: FinanceCashBankMatchGroupCommandSchema },
+    scopes: ['finance_read', 'finance_write'],
+    run: (session, input) => saveFinanceCash(session.context.prisma, session.actor, id.parse(input.key),
+      FinanceCashBankMatchGroupCommandSchema.parse(input.command)),
+  }),
+  financeTool({
+    name: 'nessie_finance_receipt_void_draft', title: 'Void an unposted receipt', effect: 'write',
+    description: 'Void an unposted receipt using its current revision. Use a new key for each change.',
+    inputSchema: { key: id, command: FinanceCashVoidReceiptSchema.omit({ date: true }) },
+    scopes: ['finance_read', 'finance_write'],
+    run: (session, input) => saveFinanceCash(session.context.prisma, session.actor, id.parse(input.key),
+      FinanceCashVoidReceiptSchema.omit({ date: true }).parse(input.command)),
+  }),
+  financeTool({
     name: 'nessie_finance_change_get', title: 'Check a saved change', effect: 'read',
     description: 'After a lost answer, learn whether a change you sent with this `key` was committed, for cash '
       + 'records, categories, tags, movement splits, reporting settings, rates and report exports. Uncommitted is '
@@ -150,28 +166,27 @@ export const financeCashTools = (): McpToolDefinition[] => [
       const receiptId = input.receiptId as string
       await suggestCashReceiptCategory(models, session.actor, receiptId, input.retry === true)
       return readCashReceiptCategory(models, session.actor, receiptId)
-    }, PREPARATION),
+    }),
   }),
   financeTool({
     name: 'nessie_finance_receipt_match_list', title: 'List receipt match candidates', effect: 'read',
     description: 'For an unposted receipt, list the saved movements it could be matched to; for a movement '
-      + '(source "entry"), the receipts. Needs the preparation permission, as matching does.',
+      + '(source "entry"), the receipts.',
     inputSchema: { source: z.enum(['receipt', 'entry']), recordId: id, page },
-    scopes: ['finance_read', 'finance_write'],
-    run: (session, input) => guardFinance(session, viewAndLink, () => readCashReceiptMatches(
+    scopes: ['finance_read'],
+    run: (session, input) => guardFinance(session, view, () => readCashReceiptMatches(
       session.context.prisma, session.scope, input.source as 'receipt' | 'entry', input.recordId as string,
-      input.page as number), PREPARATION),
+      input.page as number)),
   }),
   financeTool({
     name: 'nessie_finance_statement_review', title: 'Check a bank statement file', effect: 'read',
     description: 'Parse a bank CSV (reference, date, description, amount) against one account and report its rows, '
-      + 'duplicates and problems. Nothing is imported: the person imports the file in Finance. Needs the preparation '
-      + 'permission.',
+      + 'duplicates and problems before import.',
     inputSchema: { source: FinanceCashStatementInputSchema },
-    scopes: ['finance_read', 'finance_write'],
+    scopes: ['finance_read'],
     run: async (session, input) => ({
-      review: await guardFinance(session, viewAndLink, () => reviewBankStatement(session.context.prisma,
-        session.scope, FinanceCashStatementInputSchema.parse(input.source)), PREPARATION),
+      review: await guardFinance(session, view, () => reviewBankStatement(session.context.prisma,
+        session.scope, FinanceCashStatementInputSchema.parse(input.source))),
       importPage: await financePageUrl(session, 'reconciliation'),
     }),
   }),
