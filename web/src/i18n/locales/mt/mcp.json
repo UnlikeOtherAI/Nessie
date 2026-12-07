@@ -382,6 +382,7 @@
       "intro": "Uża <strong>Settings tiegħek › Sigurtà › Nessie MCP</strong> biex tirrevedi l-aċċess ta’ programm u żżid it-tim kurrenti tiegħek. <strong>It-timijiet kollha tiegħi</strong> jinkludi timijiet li tingħaqad magħhom aktar tard. Uża <code>nessie_team_list</code> biex tara timijiet konnessi u <code>nessie_team_target</code> biex tfittex tim.",
       "scopeHeader": "Skop",
       "reachesHeader": "Jilħaq",
+      "htmlEdit": "Biex teditja fajl HTML fid-Dokumenti, agħti lill-assistent tiegħek frażi li tidher darba biss fil-fajl u t-test li għandu jieħu postha.",
       "archiveUpload": "Itlob lill-assistent konness tiegħek itella’ fajl ZIP f’Dokumenti. Jista’ jżomm l-arkivju, jiftaħ il-fajls f’folder jew jimporta <code>.wf.zip</code> bħala skizz tal-interfaċċa li tista’ teditja.",
       "rows": {
         "boardsRead": "Proġetti, bordijiet u biljetti, bil-kummenti, il-fajls, it-tikketti, it-tipi u l-checklists tagħhom",

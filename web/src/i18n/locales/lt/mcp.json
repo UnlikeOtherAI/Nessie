@@ -382,6 +382,7 @@
       "intro": "Naudokite <strong>Jūsų nustatymai › Sauga › Nessie MCP</strong>, kad peržiūrėtumėte programos prieigą ir pridėtumėte dabartinę komandą. <strong>Visos mano komandos</strong> apima ir vėliau prisijungtas komandas. Naudokite <code>nessie_team_list</code>, kad pamatytumėte prijungtas komandas, ir <code>nessie_team_target</code>, kad rastumėte komandą.",
       "scopeHeader": "Apimtis",
       "reachesHeader": "Pasiekia",
+      "htmlEdit": "Jei norite redaguoti HTML failą skiltyje „Dokumentai“, pateikite asistentui tik vieną kartą faile pasitaikančią frazę ir tekstą, kuriuo ją pakeisti.",
       "archiveUpload": "Paprašykite prijungto asistento įkelti ZIP failą į Dokumentus. Jis gali išsaugoti archyvą, išskleisti jį į aplanką arba importuoti <code>.wf.zip</code> kaip redaguojamą sąsajos eskizą.",
       "rows": {
         "boardsRead": "Projektai, lentos ir užduotys su jų komentarais, failais, žymomis, tipais ir kontroliniais sąrašais",
