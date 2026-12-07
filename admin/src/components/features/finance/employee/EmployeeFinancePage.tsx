@@ -18,10 +18,11 @@ import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { TabBar } from '../../../primitives/TabBar'
 import { EmployeeReceiptForm } from './EmployeeReceiptForm'
+import { PayrollTimePage, useTime } from '../payroll-time/PayrollTimePage'
 import { OwnPayslips } from './OwnPayslips'
 import { mePath, ownApi, reviewApi, reviewPath, useEmployeeReceipts, useOwnPayslips } from './useEmployeeFinance'
 
-const tabs = ['receipts', 'payslips'] as const
+const tabs = ['receipts', 'payslips', 'time'] as const
 const detailPath = (id: string, staff: boolean) => staff ? reviewPath + '&submission=' + id : mePath + '/receipts/' + id
 
 function EmployeeReceiptDetail({ row, staff, canUse, refresh }: {
@@ -81,19 +82,24 @@ export function EmployeeFinancePage({ staff = false }: { staff?: boolean }) {
   const query = useEmployeeReceipts(staff, reference ? 1 : page, reference)
   const payroll = useOwnPayslips(!staff && !creating && !reference)
   const [tab, setTab] = useTabParam('tab', tabs, 'receipts')
+  const { query: time } = useTime(true, new URLSearchParams(), !staff && !creating && !reference)
+  const timeAvailable = !!(time.canUse() && time.data?.periods.length)
+  const showingTime = !creating && !reference && !staff && tab === 'time'
   const showingPay = !creating && !reference && !staff && tab === 'payslips' && (payroll.data?.available || payroll.isError)
   const detail = reference ? query.data?.rows.find(row => row.id === reference) : undefined
   const base = staff ? reviewPath : mePath
   const title = creating ? t('cash.action.receipt') : reference ? t('cash.receipt') : t(staff ? 'employee.queue' : 'employee.title')
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
     <ScreenHeader title={title} onBack={() => { void open(creating || reference ? base : staff ? '/finance/live/cash/receipts' : '/finance') }}
-      actions={!staff && !reference && !creating && !showingPay && query.data ? [{ id: 'add', label: t('cash.action.receipt'),
+      actions={!staff && !reference && !creating && !showingPay && !showingTime && query.data ? [{ id: 'add', label: t('cash.action.receipt'),
         priority: 100, primary: true, onSelect: () => { if (query.canUse()) void open(mePath + '/receipts/new?draft=' + crypto.randomUUID()) } }] : []} />
     <PageBody><div className="grid gap-4">
-      {!staff && !reference && !creating && (payroll.data?.available || tab === 'payslips' && payroll.isError) &&
+      {!staff && !reference && !creating && (timeAvailable || showingTime || payroll.data?.available || tab === 'payslips' && payroll.isError) &&
         <TabBar ariaLabel={t('employee.title')} value={tab} onChange={setTab}
-          items={[{ value: 'payslips', label: t('employee.payslips') }, { value: 'receipts', label: t('menu.receipts') }]} />}
-      {showingPay ? <OwnPayslips query={payroll} /> : query.isError ? <div role="alert">
+          items={[...(payroll.data?.available || showingPay ? [{ value: 'payslips' as const, label: t('employee.payslips') }] : []),
+            { value: 'receipts', label: t('menu.receipts') },
+            ...(timeAvailable || showingTime ? [{ value: 'time' as const, label: t('payrollTime:title') }] : [])]} />}
+      {showingTime ? <PayrollTimePage own /> : showingPay ? <OwnPayslips query={payroll} /> : query.isError ? <div role="alert">
         <p>{t(cashErrorKey(query.error) === 'denied' ? 'cash.denied' : 'employee.unavailable')}</p>
         <button className="admin-button admin-button-secondary" onClick={query.refetch}>{t('cash.retry')}</button></div>
         : !query.data ? <p role="status">{t('cash.loading')}</p>
@@ -114,7 +120,7 @@ export function EmployeeFinancePage({ staff = false }: { staff?: boolean }) {
             ]} />
         </>}
     </div></PageBody>
-    {!creating && !reference && !showingPay && query.data && (page > 1 || query.data.more) && <PageFooter>
+    {!creating && !reference && !showingPay && !showingTime && query.data && (page > 1 || query.data.more) && <PageFooter>
       <PaginationFooter label="" positionLabel={t('live.pageLabel', { page })} page={page - 1} pageCount={page + Number(query.data.more)}
         canPrevious={page > 1} canNext={query.data.more} pageSize={25} showPageSize={false}
         onPageSizeChange={() => undefined} onPageChange={next => { void open(base + (staff ? '&' : '?') + 'page=' + (next + 1)) }} />

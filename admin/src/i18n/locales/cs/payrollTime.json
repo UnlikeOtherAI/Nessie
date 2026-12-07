@@ -18,7 +18,7 @@
   "reason": "Důvod (pouze pro správce mezd)",
   "entitlement": "Nárok podle zpracovatele mezd (dny, nepovinné)",
   "amount": "Částka od zpracovatele mezd ({{currency}})",
-  "rate": "Hodinová sazba ({{currency}})",
+  "rate": "Sjednaná hodinová sazba ({{currency}})",
   "extraKind": "Druh hodin navíc",
   "remove": "Odebrat",
   "addExtra": "Přidat druh hodin navíc",

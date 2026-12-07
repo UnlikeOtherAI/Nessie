@@ -20,7 +20,7 @@ const state = (person: Person) => {
   if (person.days.some((day) => day.state === 'entered')) return 'entered'
   return person.days.some((day) => day.state === 'confirmed') ? 'confirmed' : 'approved'
 }
-function useTime(own: boolean, params: URLSearchParams) {
+export function useTime(own: boolean, params: URLSearchParams, enabled = true) {
   const api = useApiClient(),
     admission = useFinancePageAdmission()
   const endpoint = own ? '/api/finance/me/time' : '/api/finance/payroll/time'
@@ -41,7 +41,7 @@ function useTime(own: boolean, params: URLSearchParams) {
         throw new Error('Payroll scope mismatch')
       return page
     },
-    true,
+    enabled,
     'keep-current',
     own ? 'employee' : 'books',
   )
@@ -63,7 +63,7 @@ export function PayrollTimeDoorway({ employeeId, periodId }: { employeeId?: stri
   if (
     !query.data ||
     !query.canUse() ||
-    !query.data.people.some((p) => p.terms.some((term) => term.rates) || p.days.length)
+    ((employeeId || periodId) && !query.data.people.length)
   )
     return null
   return (
@@ -277,7 +277,7 @@ function TimeContent({ own }: { own: boolean }) {
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader
         title={person ? person.number : t('title')}
-        onBack={() => (person ? move({ person: null }) : void open('/finance'))}
+        onBack={() => (person ? move({ person: null }) : void open('/finance/live/payroll'))}
         actions={
           page?.manager && period && !period.locked
             ? [

@@ -18,7 +18,7 @@
   "reason": "Grund (nur für die Lohnverwaltung)",
   "entitlement": "Anspruch laut Abrechnungsstelle (Tage, optional)",
   "amount": "Betrag laut Abrechnungsstelle ({{currency}})",
-  "rate": "Stundensatz ({{currency}})",
+  "rate": "Vereinbarter Stundensatz ({{currency}})",
   "extraKind": "Art der Zusatzstunden",
   "remove": "Entfernen",
   "addExtra": "Art der Zusatzstunden hinzufügen",
