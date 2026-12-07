@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { OVERLAY_LAYER } from '../../../navigation/overlay'
 import { Icon } from '../../primitives/icons'
 
 export const MailUndoSendToast = ({
@@ -33,9 +34,10 @@ export const MailUndoSendToast = ({
   return (
     <div
       aria-live="polite"
-      className="fixed bottom-4 right-4 z-40 flex max-w-sm items-center gap-3 rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] px-4 py-3 shadow-lg"
+      className="fixed bottom-4 right-4 flex max-w-sm items-center gap-3 rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] px-4 py-3 shadow-lg"
       data-testid="mail-undo-send-toast"
       role="status"
+      style={{ zIndex: OVERLAY_LAYER.card }}
     >
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium text-[color:var(--tx)]">
