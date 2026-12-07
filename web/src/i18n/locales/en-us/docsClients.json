@@ -343,7 +343,7 @@
   "email": {
     "title": "Write an email",
     "text": [
-      "Use <strong>Insert</strong> in <strong>Clients</strong> › <strong>New email</strong>, an email draft in the <strong>Outbox</strong>, an email opened with <strong>Draft with AI</strong>, or when composing in <strong>Mail</strong> from a connected mailbox. Gmail drafts use plain text."
+      "Use <strong>Insert</strong> in <strong>Clients</strong> › <strong>New email</strong>, an email draft in the <strong>Outbox</strong>, an email opened with <strong>Draft with AI</strong>, or when composing in <strong>Inbox</strong> from a connected mailbox."
     ],
     "steps": [
       "Write the message. The toolbar adds bold, italics, headings, lists, quotes and links.",

@@ -1,0 +1,358 @@
+import { useTranslation } from 'react-i18next'
+import type {
+  ConnectedMailAccountRecord,
+  ConnectedMailConversation,
+  ConnectedMailFolder,
+  ConnectedMailMessage,
+  ConnectedMailOrganiseAction,
+  MailComposeCardRecord,
+  MailReplyMode,
+} from '@nessie/schemas'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
+import type { MailAddress } from '../../../facades/mail/hooks'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { Skeleton } from '../../primitives/Skeleton'
+import { Dialog } from '../../shared/Dialog'
+import { FormError } from '../../shared/FormActions'
+import { ScreenHeader } from '../../shared/ScreenHeader'
+import { ConnectedMailCompose, type MailComposeDraft } from './ConnectedMailCompose'
+import { ConnectedMailComposeDialog } from './ConnectedMailComposeDialog'
+import { ConnectedMailConversationView } from './ConnectedMailConversation'
+import { type FinanceBridgeTarget } from './MailBridgeDialogs'
+import { MailboxProblemPanel } from './MailboxProblemPanel'
+import { type SaveToDocsTarget } from './SaveMailAttachmentToDocsDialog'
+
+/** The open email: its subject, then the conversation, scrolled as one. */
+export const MailReader = ({
+  address,
+  conversation,
+  flagged,
+  heading: Heading,
+  onAskAgent,
+  onForward,
+  onOpenCreateTicket,
+  onOpenSaveToDocs,
+  onOpenSendToFinance,
+  onOpenShareInChannel,
+  onOrganise,
+  onReply,
+  organiseBusy,
+  ownAddress,
+  readError,
+  scopeKey,
+  threadId,
+  unread,
+}: {
+  address?: MailAddress | null
+  conversation: ConnectedMailConversation
+  flagged?: boolean
+  heading: 'h1' | 'h2'
+  onAskAgent?: () => void
+  onForward?: (message: ConnectedMailMessage) => void
+  onOpenCreateTicket?: () => void
+  onOpenSaveToDocs?: (target: SaveToDocsTarget) => void
+  onOpenSendToFinance?: (target: FinanceBridgeTarget) => void
+  onOpenShareInChannel?: () => void
+  onOrganise?: (action: 'archive' | 'flag' | 'mark_read' | 'mark_unread' | 'move' | 'trash' | 'unflag') => void
+  onReply: (message: ConnectedMailMessage, mode?: MailReplyMode) => void
+  organiseBusy?: boolean
+  ownAddress?: string
+  readError?: string
+  scopeKey: string
+  threadId?: string
+  unread?: boolean
+}) => {
+  const { t } = useTranslation('mailConnections')
+  return (
+    <div className="flex min-h-0 min-w-0 flex-col overflow-y-auto px-[var(--page-gutter)] py-4">
+      <Heading className="mb-4 text-lg font-semibold text-[color:var(--tx)]">
+        {conversation.messages[0]?.subject || t('mail.noSubject')}
+      </Heading>
+      <FormError className="mb-4">{readError}</FormError>
+      <ConnectedMailConversationView
+        address={address}
+        conversation={conversation}
+        flagged={flagged}
+        onAskAgent={onAskAgent}
+        onForward={onForward}
+        onOpenCreateTicket={onOpenCreateTicket}
+        onOpenSaveToDocs={onOpenSaveToDocs}
+        onOpenSendToFinance={onOpenSendToFinance}
+        onOpenShareInChannel={onOpenShareInChannel}
+        onOrganise={onOrganise}
+        onReply={onReply}
+        organiseBusy={organiseBusy}
+        ownAddress={ownAddress}
+        scopeKey={scopeKey}
+        threadId={threadId}
+        unread={unread}
+      />
+    </div>
+  )
+}
+
+/** A transport failure is not an entitlement answer: saying "not available to
+ *  you" for a dropped request would misreport why the surface is empty. */
+export const MailAccountsUnreachable = ({ onRetry }: { onRetry: () => void }) => {
+  const { t } = useTranslation('mailConnections')
+  return (
+    <section className="px-[var(--page-gutter)] py-6">
+      <p className="text-sm text-[color:var(--tx2)]">{t('mail.accountsError')}</p>
+      <button className="mt-3 admin-button admin-button-secondary" onClick={onRetry} type="button">
+        {t('mail.tryAgain')}
+      </button>
+    </section>
+  )
+}
+
+/** An account this viewer is not entitled to reads the same as one that never
+ *  existed, so the surface says neither which it was. */
+export const MailAccountMissing = () => {
+  const navigate = useOpenRoute()
+  const { t } = useTranslation('mailConnections')
+  return (
+    <section className="px-[var(--page-gutter)] py-6">
+      <p className="text-sm text-[color:var(--tx2)]">{t('mail.accountMissing')}</p>
+      <button
+        className="mt-3 admin-button admin-button-secondary"
+        onClick={() => navigate('/channels/inbox')}
+        type="button"
+      >
+        {t('mail.chooseAccount')}
+      </button>
+    </section>
+  )
+}
+
+export const MailBatchSelectionPanel = ({
+  busy,
+  onClear,
+  onOrganise,
+  selectedCount,
+}: {
+  busy: boolean
+  onClear: () => void
+  onOrganise: (action: Exclude<ConnectedMailOrganiseAction, 'move' | 'labels'>) => void
+  selectedCount: number
+}) => {
+  const { t } = useTranslation('mailConnections')
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
+      <div>
+        <h2 className="text-lg font-semibold text-[color:var(--tx)]">
+          {t('mail.bulk.selectedCount', { count: selectedCount })}
+        </h2>
+        <p className="mt-1 text-sm text-[color:var(--tx3)]">{t('mail.bulk.summaryHelp')}</p>
+      </div>
+      <div className="flex flex-wrap justify-center gap-2">
+        <button className="admin-button admin-button-secondary" disabled={busy} onClick={() => onOrganise('mark_read')} type="button">
+          {t('mail.actions.markRead')}
+        </button>
+        <button className="admin-button admin-button-secondary" disabled={busy} onClick={() => onOrganise('flag')} type="button">
+          {t('mail.actions.flag')}
+        </button>
+        <button className="admin-button admin-button-secondary" disabled={busy} onClick={() => onOrganise('archive')} type="button">
+          {t('mail.actions.archive')}
+        </button>
+        <button
+          className="admin-button admin-button-secondary text-[color:var(--danger-text)]"
+          disabled={busy}
+          onClick={() => onOrganise('trash')}
+          type="button"
+        >
+          {t('mail.actions.trash')}
+        </button>
+        <button className="admin-button admin-button-secondary" onClick={onClear} type="button">
+          {t('mail.bulk.clearSelection')}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+export const MoveMailToFolderDialog = ({
+  error,
+  folders,
+  isError,
+  isPending,
+  moveFolderId,
+  onClose,
+  onConfirm,
+  onSelectFolder,
+  open,
+}: {
+  error: unknown
+  folders: ConnectedMailFolder[]
+  isError: boolean
+  isPending: boolean
+  moveFolderId: string
+  onClose: () => void
+  onConfirm: () => void
+  onSelectFolder: (folderId: string) => void
+  open: boolean
+}) => {
+  const { t } = useTranslation('mailConnections')
+  return (
+    <Dialog
+      dismissDisabled={isPending}
+      footer={(
+        <>
+          <button
+            className="admin-button admin-button-secondary"
+            disabled={isPending}
+            onClick={onClose}
+            type="button"
+          >
+            {t('compose.cancel')}
+          </button>
+          <button
+            className="admin-button admin-button-primary"
+            disabled={!moveFolderId || isPending}
+            onClick={onConfirm}
+            type="button"
+          >
+            {t('mail.actions.move')}
+          </button>
+        </>
+      )}
+      onClose={onClose}
+      open={open}
+      title={t('mail.actions.moveToFolder')}
+    >
+      <div className="grid gap-3">
+        <label className="grid gap-1 text-sm">
+          <span className="font-medium text-[color:var(--tx)]">{t('mail.actions.destinationFolder')}</span>
+          <select
+            className="admin-input"
+            onChange={(event) => onSelectFolder(event.target.value)}
+            value={moveFolderId}
+          >
+            {folders.map((entry) => (
+              <option key={entry.id} value={entry.id}>
+                {entry.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <FormError>
+          {isError ? formErrorMessage(error, t('mail.actions.organiseFailed')) : undefined}
+        </FormError>
+      </div>
+    </Dialog>
+  )
+}
+
+export const ConnectedMailComposeView = ({
+  account,
+  accounts,
+  address,
+  agentCardError,
+  agentCardFetching,
+  agentCardId,
+  cardReplyReference,
+  closeCompose,
+  completeNewCompose,
+  composeId,
+  forwardMessageId,
+  gmailDraftId,
+  newCompose,
+  onOpenSettings,
+  onStartNewEmail,
+  onSwitchAccount,
+  replyMessageId,
+  replyMode,
+  replyTo,
+  resolvedCardDraft,
+  routedCardDraft,
+}: {
+  account?: ConnectedMailAccountRecord
+  accounts?: ConnectedMailAccountRecord[]
+  address: MailAddress
+  agentCardError: boolean
+  agentCardFetching: boolean
+  agentCardId?: string
+  cardReplyReference?: Pick<MailComposeCardRecord, 'inReplyTo' | 'threadId'>
+  closeCompose: () => void
+  completeNewCompose: () => void
+  composeId?: string
+  forwardMessageId?: string
+  gmailDraftId?: string
+  newCompose: boolean
+  onOpenSettings: (acc: ConnectedMailAccountRecord) => void
+  onStartNewEmail: (id: string) => void
+  onSwitchAccount: (next: MailAddress) => void
+  replyMessageId?: string
+  replyMode: MailReplyMode
+  replyTo?: ConnectedMailMessage
+  resolvedCardDraft?: MailComposeDraft
+  routedCardDraft?: MailComposeDraft
+}) => {
+  const { t } = useTranslation('mailConnections')
+  if (agentCardId && agentCardFetching && !resolvedCardDraft) {
+    return <Skeleton className="px-[var(--page-gutter)] py-6" label={t('mail.draftLoading')} variant="detail" />
+  }
+  if (agentCardId && (!resolvedCardDraft || agentCardError)) {
+    return (
+      <section className="px-[var(--page-gutter)] py-6">
+        <p aria-live="polite" className="text-sm text-[color:var(--danger)]">{t('mail.draftGone')}</p>
+      </section>
+    )
+  }
+  if (account && !account.canCompose) {
+    return (
+      <div className="flex h-full flex-col">
+        <ScreenHeader backLabel={t('mail.back')} onBack={closeCompose} title={t('mail.compose')} />
+        <MailboxProblemPanel
+          message={t('mail.draftUnavailable')}
+          primary={{ label: t('mail.openSettings'), onPress: () => onOpenSettings(account) }}
+        />
+      </div>
+    )
+  }
+  if (account && agentCardId) {
+    return (
+      <ConnectedMailComposeDialog
+        account={account}
+        address={address}
+        composeId={composeId}
+        forwardMessage={forwardMessageId ? replyTo : undefined}
+        gmailDraftId={gmailDraftId}
+        initialDraft={resolvedCardDraft ?? routedCardDraft}
+        onClose={closeCompose}
+        onNewComposeReady={completeNewCompose}
+        onOpenSettings={() => onOpenSettings(account)}
+        onSent={closeCompose}
+        onStartNewEmail={onStartNewEmail}
+        open
+        replyMode={replyMode}
+        replyReference={cardReplyReference}
+        replyTo={replyTo}
+      />
+    )
+  }
+  if (!account) return null
+  return (
+    <div className="flex h-full flex-col">
+      <ScreenHeader backLabel={t('mail.back')} onBack={closeCompose} title={t('mail.compose')} />
+      <ConnectedMailCompose
+        account={account}
+        accounts={accounts}
+        address={address}
+        composeId={composeId}
+        forwardMessage={forwardMessageId ? replyTo : undefined}
+        gmailDraftId={gmailDraftId}
+        initialDraft={resolvedCardDraft ?? routedCardDraft}
+        key={`${composeId ?? 'default'}:${gmailDraftId ?? replyMessageId ?? forwardMessageId ?? 'new'}:${replyMode}`}
+        newCompose={newCompose}
+        onNewComposeReady={completeNewCompose}
+        onOpenSettings={() => onOpenSettings(account)}
+        onSent={closeCompose}
+        onStartNewEmail={onStartNewEmail}
+        onSwitchAccount={onSwitchAccount}
+        replyMode={replyMode}
+        replyReference={cardReplyReference}
+        replyTo={forwardMessageId ? undefined : replyTo}
+      />
+    </div>
+  )
+}

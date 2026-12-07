@@ -1,3 +1,10 @@
+import type {
+  ChannelsInboxMarkReadInput,
+  ChannelsInboxUnreadResponse,
+  ConnectedMailAccountRecord,
+  ConnectedMailAccountSummaryResponse,
+  ConnectedMailSource,
+} from '@nessie/schemas'
 import type { SidebarMenuAction } from '../../../components/shared/sidebar-menu/model'
 import type { BulkReadScope } from '../../../facades/threads/bulk-read'
 import type { TFunction } from 'i18next'
@@ -15,8 +22,39 @@ import type {
   VisibleStarredEntry,
 } from '../types'
 
+export type LiveInboxActiveRoute = {
+  accountId?: string
+  allInboxes: boolean
+  direct?: boolean
+  folder?: string
+  inboxOverview: boolean
+  projectId?: string
+  section?: string
+  shared?: boolean
+  source?: ConnectedMailSource
+  threads: boolean
+  unread: boolean
+}
+
+export type LiveInboxMenuContext = {
+  activeRoute: LiveInboxActiveRoute
+  mailAccounts: ConnectedMailAccountRecord[]
+  mailAccountsError?: boolean
+  mailAccountsPending?: boolean
+  mailSummary: ConnectedMailAccountSummaryResponse | undefined
+  markInboxPending: boolean
+  markInboxScopeRead: (input: ChannelsInboxMarkReadInput) => void
+  onComposeMail: (account: ConnectedMailAccountRecord) => void
+  onOpenMailConnections: () => void
+  onOpenPath: (path: string) => void
+  onReconnectMail: (account: ConnectedMailAccountRecord) => void
+  tMail: TFunction<'mailConnections'>
+  unread: ChannelsInboxUnreadResponse | undefined
+}
+
 /** What the shell knows, as the Channels menu is built from it. */
 export type ChannelsMenuInput = {
+  inbox?: LiveInboxMenuContext
   activeDmChannelId?: string
   attentionCountByProjectId: Map<string, number>
   collapsedProjectIds: ReadonlySet<string>

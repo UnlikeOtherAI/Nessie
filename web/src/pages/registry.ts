@@ -43,6 +43,7 @@ import { EuPage } from './eu'
 import { ExecutorsPage } from './executors'
 import { ExecutorSetupPage } from './executor-setup'
 import { FolderSyncPage } from './folder-sync'
+import { InboxGuidePage } from './inbox-guide'
 import { InstallationPage } from './installation'
 import { LocalAiPage } from './local-ai'
 import { LocalModelsGuidePage } from './local-models-guide'
@@ -409,6 +410,15 @@ export const pages: Page[] = [
     group: 'resources',
     namespaces: ['usingNessie'],
     path: '/docs/using-nessie',
+  },
+  {
+    Component: InboxGuidePage,
+    copy: pageMetaCopy('inboxGuide'),
+    docsCategory: 'connect',
+    docsParent: '/docs/using-nessie',
+    group: 'resources',
+    namespaces: ['inboxGuide'],
+    path: '/docs/inbox',
   },
   {
     Component: PeopleGuidePage,

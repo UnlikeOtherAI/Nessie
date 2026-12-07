@@ -23,7 +23,13 @@
     "loadError": "Nepřečtené zprávy se nepodařilo načíst.",
     "loading": "Načítání nepřečtených zpráv…",
     "allCaughtUp": "Máte vše vyřízené",
-    "emptyDescription": "Nic tu teď nevyžaduje vaši pozornost."
+    "channelsHeading": "Nepřečtené kanály",
+    "emptyDescription": "Nic tu teď nevyžaduje vaši pozornost.",
+    "filterBySection": "Filtrovat nepřečtené kanály",
+    "markRead": "Označit přečtené",
+    "openConversation": "Otevřít konverzaci",
+    "openTriage": "Zobrazit vše nepřečtené",
+    "selectPreview": "Vyberte nepřečtenou konverzaci pro náhled."
   },
   "threads": {
     "title": "Vlákna",

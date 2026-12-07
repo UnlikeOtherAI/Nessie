@@ -33,6 +33,7 @@ export const EmailMessageBody = ({ message, preview = false }: {
   const body = bodyOf(message)
   const imageIdentity = `${message.id}:${body.html ?? ''}`
   const [loadedImageIdentity, setLoadedImageIdentity] = useTranscriptRowState<string | null>('mail:loaded-images', null)
+  const [darkContrast, setDarkContrast] = useTranscriptRowState<boolean>('mail:dark-contrast', false)
   const imagesLoaded = loadedImageIdentity === imageIdentity
   const previewText = useMemo(() => {
     if (!preview) return body.text
@@ -73,7 +74,7 @@ export const EmailMessageBody = ({ message, preview = false }: {
 
   return (
     <div>
-      {hasBlockedImages && !imagesLoaded && (
+      {hasBlockedImages && !imagesLoaded ? (
         <div className="email-remote-images">
           <span>{t('mail.remoteImagesBlocked')}</span>
           <button
@@ -84,8 +85,22 @@ export const EmailMessageBody = ({ message, preview = false }: {
             {t('mail.loadImages')}
           </button>
         </div>
-      )}
-      <EmailHtmlFrame html={html} imagesLoaded={imagesLoaded} title={message.subject || t('compose.conversation')} />
+      ) : null}
+      <div className="mb-1.5 flex justify-end">
+        <button
+          className="text-xs text-[color:var(--tx3)] hover:text-[color:var(--tx)]"
+          onClick={() => setDarkContrast(!darkContrast)}
+          type="button"
+        >
+          {darkContrast ? t('mail.lightPaper') : t('mail.darkContrast')}
+        </button>
+      </div>
+      <EmailHtmlFrame
+        darkContrast={darkContrast}
+        html={html}
+        imagesLoaded={imagesLoaded}
+        title={message.subject || t('compose.conversation')}
+      />
     </div>
   )
 }

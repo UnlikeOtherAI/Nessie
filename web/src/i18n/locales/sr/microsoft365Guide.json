@@ -76,7 +76,7 @@
       "Vaš nalog se koristi samo u vašim razgovorima, kad to zatražite, ili prema rasporedu koji ste sami podesili. Ono što agent iz njega pročita vidite samo vi.",
       "Datoteke se čitaju, ne kopiraju se u Nessie, a datoteka veća od 20 MB se ne čita.",
       "Agenti menjaju samo radne knjige u vašem OneDriveu. Radne knjige u SharePointu mogu se čitati, ali ne i menjati.",
-      "Nessie čita vašu poštu u Outlooku, ali je nikad ne šalje, ne premješta niti briše."
+      "U <strong>Kanali › Premna pošta</strong> možete čitati, razvrstavati i slati Outlook poštu. Agentu treba pristup sandučetu i pita pre slanja."
     ]
   },
   "recovery": {

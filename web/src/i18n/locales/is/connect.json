@@ -70,11 +70,11 @@
   },
   "mail": {
     "heading": "Spurningar um póstinn þinn",
-    "intro": "Forrit getur leitað í og lesið pósthólf sem þú hefur tengt við Nessie, til að svara spurningum eins og „Í hvaða pósthólf mitt barst endurskoðaða tilboðið?“. Opnaðu <strong>Viðskiptavinir › Pósthólf</strong> og veldu <strong>Set up in Your settings › Security › Nessie MCP</strong>. Forritið les engan póst fyrr en þú leyfir það:",
+    "intro": "Forrit getur unnið með pósthólfin sem þú hefur tengt við Nessie og svarað spurningum eins og „Í hvaða innhólf barst endurskoðaða tilboðið?“. Settu það upp undir <strong>Þínar stillingar › Öryggi › Nessie MCP</strong>. Forritið les engan póst fyrr en þú leyfir það:",
     "items": [
       "<strong>Þú hakar við hvert pósthólf.</strong> Á samþykkisskjánum hakarðu við <strong>Lesa valin pósthólf</strong> og síðan við hvert pósthólf sem forritið má lesa. Þú sérð netfang hvers og hvort það er þitt eða deilt með teyminu. Ekkert er hakað í byrjun og hvert viðbótarteymi fær sitt eigið val.",
       "<strong>Breyttu pósthólfslistanum.</strong> Opnaðu <strong>Your settings › Security › Nessie MCP</strong>, afturkallaðu forritið og tengdu það aftur með nýja valinu. Nýlega tengd pósthólf eru ekki hakað við.",
-      "<strong>Það les bara.</strong> Forritið getur leitað í völdum pósthólfum án þess að spyrja þig í hvert skipti. Það getur ekki sent, eytt eða merkt póst sem lesinn.",
+      "<strong>Breytingar og sendingar eru sérstakar heimildir.</strong> Lestur leyfir forritinu að leita í völdum pósthólfum án þess að spyrja í hvert sinn. Það getur aðeins skipulagt, gert drög eða sent ef þú leyfir það líka. Sendingu má afturkalla í 15 sekúndur.",
       "<strong>Tölvupóstrásir Viðskiptavina eru aðskildar.</strong> Forritið les samtöl rásar með heimildinni <strong>Lesa Viðskiptavini</strong>, og aðeins það sem Viðskiptavinir hafa tekið á móti."
     ],
     "retention": "Póstur sem forritið hefur þegar lesið verður eftir hjá því samkvæmt eigin reglum þess um persónuvernd og varðveislu. Afturköllun stöðvar frekari lestur en eyðir ekki því sem forritið geymdi."

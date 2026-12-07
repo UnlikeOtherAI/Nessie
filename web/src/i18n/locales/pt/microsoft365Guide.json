@@ -76,7 +76,7 @@
       "A sua conta só é usada nas suas próprias conversas, quando pede, ou num agendamento que configurou. O que um agente lê dela só é mostrado a si.",
       "Os ficheiros são lidos, não copiados para a Nessie, e um ficheiro com mais de 20 MB não é lido.",
       "Os agentes só alteram livros no seu OneDrive. Os livros no SharePoint podem ser lidos, mas não alterados.",
-      "A Nessie lê o seu correio do Outlook, mas nunca o envia, move ou elimina."
+      "Em <strong>Canais › Caixa de entrada</strong> pode ler, organizar e enviar correio do Outlook. Um agente precisa de acesso à caixa e pergunta antes de enviar."
     ]
   },
   "recovery": {

@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Označi sve kao pročitano",
-    "text": "U meniju Kanali otvorite Niti ili Nepročitane poruke i na vrhu izaberite „Označi sve kao pročitano“. Možete i desnim tasterom kliknuti na stavku menija da biste poništili njen broj nepročitanih poruka."
+    "text": "U meniju Kanali otvorite Premnu poštu, zatim Niti ili red s nepročitanim porukama i na vrhu odaberite Označi sve kao pročitano. Istu radnju nudi i desni klik na stavku u meniju Kanali."
   },
   "intro": "Radite s agentom kao što radite s kolegom: pitate u razgovoru ili u kanalu, on obavlja posao i odgovara tamo. Dok radi, možete ga pratiti, dodati nešto što bi trebalo da zna ili ga zaustaviti. Kada mu zatreba odluka, pita vas na kartici.",
   "where": {
@@ -11,7 +11,7 @@
       "Na iPhoneu su odeljci razgovora, kao što su <strong>Fajlovi</strong>, vidljivi u samom razgovoru. Izaberite jedan da ga otvorite. Za povratak dodirnite dugme za nazad ili prevucite sa levog ivice ekrana.",
       "Na iPhoneu koristite alatke polja za poruku za poslove kao što su prilaganje fajlova, postavljanje cilja ili pokretanje dubinskog istraživanja. Koje se alatke prikazuju, zavisi od agenta, vašeg tima i vaših dozvola.",
       "U meniju poruke kopirajte vezu da biste je otvorili u odgovarajućem timu i razgovoru ili je za sebe označite kao nepročitanu.",
-      "Otvorite <strong>Nepročitane poruke</strong> u prikazu <strong>Kanali</strong> da biste videli poruke koje ulaze u broj na kartici. Dodirnite poruku da biste je otvorili u razgovoru. Броје се само непрочитане поруке у каналима чији сте члан. Када се придружите каналу, број непрочитаних порука почиње од нуле.",
+      "Otvorite <strong>Premnu poštu</strong> na vrhu <strong>Kanala</strong> da vidite nepročitano po projektima te <strong>Direktne</strong> i <strong>Zajedničke</strong>. Dodirnite poruku da je otvorite u razgovoru. Broje se samo kanali kojima pripadate. Pri svakom pridruživanju kanalu brojač kreće od nule.",
       "U prikazu <strong>Kanali</strong> svaka sažeta kategorija prikazuje ukupan broj nepročitanih stavki u njoj.",
       "Na iPhone-u otvorite <strong>Kanali</strong> i dodirnite plutajuće dugme <strong>+</strong> iznad donjih kartica. Izaberite <strong>Poruka</strong>, <strong>Projekat</strong>, <strong>Kanal</strong> ili <strong>Agent</strong>. Opcija <strong>Zadatak</strong> pojavljuje se ako imate projekat u kojem možete da pravite zadatke.",
       "U mobilnoj aplikaciji dodirnite <strong>Više</strong> na donjoj navigacionoj traci. Dugme plus je skriveno dok je meni otvoren.",

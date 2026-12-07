@@ -402,7 +402,11 @@
         "codingSessionsExecute": "Start and control coding work, request retained imports and revoke import grants where permitted. Coding work can change files or run commands. Reading history requires its own permission.",
         "financeRead": "Read the selected team’s Finance records, reports and currency conversion previews within your permissions. Client details also require Read Clients. Preview bank CSVs, find matching receipts and download saved reports.",
         "financeWrite": "Prepare Finance records and save reporting settings, exports and invoice drafts. A person still imports statements and approves financial actions.",
-        "mailRead": "Search and read live mail in mailboxes you approve or that the account access setting makes available."
+        "mailRead": "Search and read live mail in mailboxes you approve or that the account access setting makes available.",
+        "mailWrite": "Organising mail in those mailboxes, preparing drafts and acting on an email",
+        "mailSend": "Sending from those mailboxes, without asking each time. Each email can be undone for 15 seconds",
+        "channelsRead": "Your unread summary, threads, channels and direct messages",
+        "channelsWrite": "Marking conversations as read and posting messages as you"
       },
       "missingScope": "A call without the scope it needs comes back as a tool result naming the scope to ask for, not as a transport error, so the model can report something useful instead of retrying into a wall.",
       "trackers": "There is no separate family of tools for external trackers. A board is a board whether its tasks originate in Nessie or are mirrored from Linear, Jira, GitHub or Trello, so one tool set covers both, and every task says which it is. What differs is writing: a board mirrored from a read-only source refuses a write in words, telling the agent that the other system owns the ticket and that retrying will not help."

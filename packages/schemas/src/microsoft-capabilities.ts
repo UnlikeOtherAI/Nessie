@@ -45,6 +45,26 @@ export const MICROSOFT_CAPABILITIES: readonly MicrosoftCapability[] = [
     workOrSchoolOnly: false,
   },
   {
+    id: 'mail.write',
+    product: 'outlook-mail',
+    scopes: ['Mail.ReadWrite'],
+    label: 'Organise and draft Outlook mail',
+    explains: 'Mark mail read or flagged, move or archive conversations, and prepare Outlook drafts.',
+    risk: 'write',
+    adminConsent: false,
+    workOrSchoolOnly: false,
+  },
+  {
+    id: 'mail.send',
+    product: 'outlook-mail',
+    scopes: ['Mail.Send'],
+    label: 'Send Outlook mail as you',
+    explains: 'Send new Outlook emails and replies from your connected Microsoft 365 account.',
+    risk: 'send',
+    adminConsent: false,
+    workOrSchoolOnly: false,
+  },
+  {
     id: 'calendar.read',
     product: 'outlook-calendar',
     // Calendars.Read rather than ReadBasic: ReadBasic leaves out the details

@@ -64,6 +64,8 @@ export type CreateThreadMessageInput = {
   identityDirectory?: import('./uoa-identity-directory.js').UoaIdentityDirectory
   /** Validated by the Clients request route; never accepted as arbitrary chat metadata. */
   clientsEmailRequest?: import('@nessie/schemas').ClientsEmailRequest
+  /** Server-validated email thread doorway metadata emitted when sharing a conversation into a channel. */
+  mailSurfaceDoorway?: import('@nessie/schemas').MailSurfaceDoorwayMetadata
 
   admitTicketReference?: () => Promise<{
     intent: import('@nessie/schemas').TicketReferenceIntent

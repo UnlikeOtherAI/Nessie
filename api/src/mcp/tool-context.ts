@@ -66,6 +66,10 @@ export type McpToolContext = {
    */
   humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission
   uoaAssuranceResolver?: import('@nessie/runtime').UoaOrgRequestDeps['assuranceResolver']
+  uoaIdentityDirectory?: import('../services/uoa-identity-directory.js').UoaIdentityDirectory
+  buildChannelRealtimeScopes?: import('../routes/types.js').RouteDeps['buildChannelRealtimeScopes']
+  messageMemoryCaptureConfig?: import('../routes/types.js').RouteDeps['messageMemoryCaptureConfig']
+  sharedModelClient?: import('../routes/types.js').RouteDeps['sharedModelClient']
   auditRequest?: { ipAddress: string; userAgent?: string | undefined }
   /** Same admitted gateway as the session routes. Absent until that owner is integrated. */
   codingSessions?: import('@nessie/executor-manage/coding-session-tools').CodingSessionToolGateway

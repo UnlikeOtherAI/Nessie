@@ -370,6 +370,14 @@
       "label": "Ihre Outlook-E-Mails lesen",
       "description": "Neue E-Mails importieren, damit Ihr Assistent sie bei Eingang prüfen kann. Es wird nichts gesendet, verschoben oder gelöscht."
     },
+    "mail.write": {
+      "label": "Outlook-E-Mails organisieren und entwerfen",
+      "description": "Nachrichten als gelesen oder markiert kennzeichnen, Konversationen verschieben oder archivieren und Entwürfe anlegen."
+    },
+    "mail.send": {
+      "label": "Outlook-E-Mails in Ihrem Namen senden",
+      "description": "Neue E-Mails und Antworten über Ihr verbundenes Microsoft-365-Konto senden."
+    },
     "calendar.read": {
       "label": "Ihren Outlook-Kalender lesen",
       "description": "Kalender auflisten und Termindetails lesen."

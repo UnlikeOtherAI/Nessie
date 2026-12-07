@@ -41,7 +41,7 @@ struct NativeDisplayCard: View {
     case "MessageReference": MessageReferenceCard(card: card)
     case "VoiceCall": VoiceCallCard(card: card)
     case "DashboardWidgets": WebDoorwayCard(card: card, title: L("Dashboard widget"), symbol: "chart.xyaxis.line")
-    case "Mail": WebDoorwayCard(card: card, title: L("Mail"), symbol: "envelope")
+    case "Mail": MailDoorwayCard(card: card)
     case "Dashboard": DashboardCard(card: card)
     case "Tickets": TicketsCard(card: card)
     case "RecordList": RecordListCard(card: card)
@@ -182,6 +182,27 @@ private struct RuleReceiptCard: View {
             .background(palette.surface, in: RoundedRectangle(cornerRadius: 8))
         }
       }
+    }
+  }
+}
+
+private struct MailDoorwayCard: View {
+  let card: ChatCardContext
+
+  var body: some View {
+    let doorway = card.metadata["mailSurfaceDoorway"]
+    if let nativePath = MailDoorwayPath.url(from: doorway) {
+      ChatCardShell {
+        ChatCardDoorway(
+          title: L("Mail"),
+          detail: L(doorway["mode"].text == "compose" ? "Open draft" : "Open in Mail"),
+          symbol: "envelope"
+        ) {
+          card.navigate(nativePath)
+        }
+      }
+    } else {
+      WebDoorwayCard(card: card, title: L("Mail"), symbol: "envelope")
     }
   }
 }

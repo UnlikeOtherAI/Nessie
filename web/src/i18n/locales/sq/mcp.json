@@ -402,7 +402,11 @@
         "codingSessionsExecute": "Fillo dhe kontrollo punën e kodimit, kërko imports të ruajtura dhe revoko lejimet e importit aty ku lejohet. Puna e kodimit mund të ndryshojë skedarë ose të ekzekutojë komanda. Leximi i historikut kërkon leje të veçantë.",
         "financeRead": "Lexoni regjistrat, raportet dhe parashikimet e konvertimit valutor të Financave të ekipit të zgjedhur brenda lejeve tuaja. Detajet e klientëve kërkojnë edhe Leximi i Klientëve. Parashikoni skedarët CSV të bankës, gjeni faturat përkatëse dhe shkarkoni raportet e ruajtura.",
         "financeWrite": "Përgatisni regjistrat e Financave dhe ruani cilësimet e raportimit, eksportet dhe draftet e faturave. Një person ende importon extract-et dhe miraton veprimet financiare.",
-        "mailRead": "Kërkoni dhe lexoni email-e në kohë reale në kutitë e postës që ju miratoni ose ato që cilësimi i qasjes në llogari i bën të disponueshme."
+        "mailRead": "Kërkoni dhe lexoni email-e në kohë reale në kutitë e postës që ju miratoni ose ato që cilësimi i qasjes në llogari i bën të disponueshme.",
+        "mailWrite": "Rregullimi i postës në ato kuti, drafte dhe veprime mbi një email",
+        "mailSend": "Dërgimi nga ato kuti pa pyetur çdo herë. Çdo email mund të zhbëhet për 15 sekonda",
+        "channelsRead": "Përmbledhja e të palexuarave, fijet, kanalet dhe mesazhet direkte",
+        "channelsWrite": "Shënimi i bisedave si të lexuara dhe postimi i mesazheve në emrin tuaj"
       },
       "missingScope": "Një thirrje pa fushëveprimin që i duhet kthehet si rezultat mjeti që emëron fushëveprimin që duhet kërkuar, jo si gabim transporti, kështu që modeli mund të raportojë diçka të dobishme në vend që të riprovojë drejt një muri.",
       "trackers": "Nuk ka një familje të veçantë mjetesh për gjurmuesit e jashtëm. Një tabelë është tabelë qoftë se detyrat e saj lindin në Nessie ose pasqyrohen nga Linear, Jira, GitHub ose Trello, kështu që një grup mjetesh mbulon të dyja, dhe çdo detyrë thotë cilës i takon. Ajo që ndryshon është shkrimi: një tabelë e pasqyruar nga një burim vetëm për lexim refuzon një shkrim me fjalë, duke i thënë agjentit se sistemi tjetër e zotëron biletën dhe se riprovimi nuk ndihmon."

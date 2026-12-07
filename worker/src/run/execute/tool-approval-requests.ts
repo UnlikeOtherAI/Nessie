@@ -55,17 +55,20 @@ const describeGatedAction = (
   if (toolName === 'calendar_event_cancel') {
     return { headline: 'Cancel a calendar event', audience: 'Guests on the event will be told it is cancelled' }
   }
-  if (toolName === 'gmail_draft_send') {
+  if (toolName === 'gmail_draft_send' || toolName === 'm365_send') {
     return { headline: 'Send an email as you', audience: 'The recipients will receive it' }
   }
   if (toolName === 'mailbox_send') {
     return { audience: mailboxSendAudience(args), headline: 'Send an email from a connected mailbox' }
   }
+  if (toolName === 'mail_calendar_rsvp') {
+    return { headline: 'Respond to a calendar invitation', audience: 'The organizer will receive your RSVP' }
+  }
   return { headline: `Run ${toolName}`, audience: 'This acts on your account' }
 }
 
 const allowedRuleReceipt = (toolName: string): { headline: string; audience: string } => {
-  if (toolName === 'gmail_draft_send') return { headline: 'Sent an email as you', audience: 'Mail sent' }
+  if (toolName === 'gmail_draft_send' || toolName === 'm365_send') return { headline: 'Sent an email as you', audience: 'Mail sent' }
   if (toolName === 'mailbox_send') return { headline: 'Sent an email from a connected mailbox', audience: 'Mail sent' }
   return { headline: `Ran ${toolName}`, audience: 'Completed under your standing rule' }
 }
@@ -177,7 +180,7 @@ export const createToolApprovalRequest = async (
           ? { mailboxConnectionId: input.contextExtra.mailboxConnectionId }
           : {}),
       }
-    : input.toolName === 'gmail_draft_send'
+    : input.toolName === 'gmail_draft_send' || input.toolName === 'm365_send'
       ? {
           audience: 'The recipients will receive it',
           externalDisclosureSources: Array.isArray(input.contextExtra?.externalDisclosureSources)

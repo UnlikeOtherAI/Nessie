@@ -276,6 +276,11 @@
       "navLabel": "Finanzi tat-tim",
       "title": "Żomm il-kotba tat-tim ma’ Nessie Finance",
       "summary": "Ara kemm għadu jiddovu klijent, sib ir-riċevuta wara spiża u iċċekkja l-kotba kontra l-istqarija bankarja."
+    },
+    "inboxGuide": {
+      "navLabel": "Kaxxa tad-dħul",
+      "title": "Email u mhux moqrija fil-Kaxxa tad-dħul",
+      "summary": "Qabbad il-kaxex, irranġa u wieġeb l-email, ilħaq it-tweġibiet u ibdel messaġġi f’xogħol."
     }
   }
 }

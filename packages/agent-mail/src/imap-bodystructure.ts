@@ -10,6 +10,9 @@ export type ImapBodyPart = {
   filename: string | null
   section: string
   textKind: 'html' | 'plain' | null
+  /** Bare Content-ID, as an HTML `cid:` reference names it. */
+  contentId?: string
+  inline?: boolean
 }
 
 type ImapValue = string | null | ImapValue[]
@@ -134,7 +137,10 @@ const collect = (value: ImapValue, section: string, output: ImapBodyPart[], dept
   const textKind = type === 'text' && subtype === 'plain'
     ? 'plain'
     : type === 'text' && subtype === 'html' ? 'html' : null
+  const contentId = atom(values[3])?.replace(/^<|>$/g, '').slice(0, 500)
   output.push({
+    ...(contentId ? { contentId } : {}),
+    ...(bodyDisposition.kind === 'INLINE' ? { inline: true } : {}),
     bytes: Number.isSafeInteger(bytes) && bytes >= 0 ? bytes : 0,
     charset: params.get('CHARSET') ?? null,
     contentType: `${type}/${subtype}`,

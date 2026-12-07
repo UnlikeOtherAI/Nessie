@@ -70,11 +70,11 @@
   },
   "mail": {
     "heading": "Ceisteanna faoi do ríomhphost",
-    "intro": "Is féidir le haip na boscaí poist a cheangail tú le Nessie a chuardach agus a léamh, chun ceisteanna mar “Cé acu de mo bhoscaí a fuair an meastachán athbhreithnithe?” a fhreagairt. Oscail <strong>Clients › Boscaí poist</strong> agus roghnaigh <strong>Set up in Your settings › Security › Nessie MCP</strong>. Ní léann an aip aon ríomhphost go dtí go gceadaíonn tú é:",
+    "intro": "Is féidir le feidhmchlár oibriú leis na boscaí poist a nasc tú le Nessie, chun ceisteanna a fhreagairt mar “Cén bosca a fuair an luachan leasaithe?”. Socraigh é in <strong>Do shocruithe › Slándáil › Nessie MCP</strong>. Ní léann an feidhmchlár aon phost go dtí go gceadaíonn tú é:",
     "items": [
       "<strong>Is tusa a roghnaíonn gach bosca.</strong> Ar an scáileán ceadaithe, cuir tic le <strong>Léigh na boscaí poist roghnaithe</strong>, agus ansin le gach bosca a bhfuil cead ag an aip é a léamh. Feiceann tú seoladh gach bosca agus cé acu an leatsa é nó an bhfuil sé roinnte leis an bhfoireann. Níl tic le haon cheann ar dtús, agus faigheann gach foireann bhreise a rogha féin.",
       "<strong>Athraigh liosta an bhosca poist.</strong> Oscail <strong>Your settings › Security › Nessie MCP</strong>, cúlghair an clár agus ceangail arís é leis an rogha nua. Fágtar boscaí poist nua-nasctha gan tic.",
-      "<strong>Ní dhéanann sí ach léamh.</strong> Is féidir leis an aip na boscaí roghnaithe a chuardach gan fiafraí díot gach uair. Ní féidir léi ríomhphost a sheoladh, a scriosadh ná a mharcáil mar léite.",
+      "<strong>Is ceadanna ar leith iad athrú agus seoladh.</strong> Ligeann léamh don fheidhmchlár cuardach sna boscaí roghnaithe gan fiafraí gach uair. Ní féidir leis eagrú, dréachtaí a ullmhú ná seoladh ach má cheadaíonn tú sin freisin. Is féidir seoladh a chealú ar feadh 15 soicind.",
       "<strong>Tá cainéil ríomhphoist Clients ar leith.</strong> Léann an aip comhráite cainéil leis an gcead <strong>Léigh Clients</strong>, agus an méid atá faighte ag Clients amháin."
     ],
     "retention": "Fanann ríomhphost atá léite ag an aip cheana léi faoina rialacha príobháideachta agus coinneála féin. Cuireann cúlghairm stop le tuilleadh léite, ach ní scriosann sé an méid a choinnigh an aip."

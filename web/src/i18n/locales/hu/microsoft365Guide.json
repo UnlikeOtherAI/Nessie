@@ -76,7 +76,7 @@
       "A fiókját csak az Ön saját beszélgetéseiben használják, amikor Ön kéri, vagy egy Ön által beállított ütemezés szerint. Amit egy ügynök belőle elolvas, azt csak Ön látja.",
       "A fájlokat elolvassák, nem másolják a Nessie-be, és a 20 MB-nál nagyobb fájlt nem olvassák el.",
       "Az ügynökök csak a OneDrive-ján lévő munkafüzeteket módosítják. A SharePointban lévő munkafüzeteket olvashatják, de nem módosíthatják.",
-      "A Nessie olvassa az Outlook-leveleit, de soha nem küldi el, nem helyezi át és nem törli őket."
+      "A <strong>Csatornák › Beérkezett</strong> alatt olvashat, rendezhet és küldhet Outlook-leveleket. Az ügynöknek hozzáférés kell a postafiókhoz, és küldés előtt kérdez."
     ]
   },
   "recovery": {

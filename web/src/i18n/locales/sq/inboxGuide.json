@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "Për çfarë shërben",
+    "text": [
+      "<strong>Kutia hyrëse</strong> bashkon në një vend email-in dhe bisedat e palexuara në Nessie. Lexoni, rregulloni dhe u përgjigjeni mesazheve, arrini përgjigjet dhe e ktheni një mesazh në punë pa ndërruar mjet."
+    ]
+  },
+  "where": {
+    "title": "Ku ta gjeni",
+    "items": [
+      "Hapni <strong>Kanalet</strong>. <strong>Kutia hyrëse</strong> është seksioni i parë i menusë, mbi <strong>Me yll</strong>, <strong>Projektet</strong>, <strong>Kanalet</strong> dhe <strong>Mesazhet direkte</strong>.",
+      "<strong>Fijet</strong> dhe mesazhet e palexuara tani janë brenda <strong>Kutisë hyrëse</strong>, jo në rreshta më vete në krye të menusë. Lidhjet e vjetra për postën, fijet dhe të palexuarat hapen aty.",
+      "Te <strong>Cilësimet tuaja</strong> → <strong>Llogaritë e lidhura</strong>, ose <strong>Administrimi</strong> → <strong>Adresat e email-it</strong>, zgjidhni <strong>Hap postën</strong>."
+    ]
+  },
+  "connect": {
+    "title": "Lidhja e një llogarie email-i",
+    "steps": [
+      "Pranë <strong>Kutisë hyrëse</strong> shtypni <strong>+</strong> dhe zgjidhni <strong>Lidh kutinë postare</strong>.",
+      "Zgjidhni Gmail, Microsoft 365 ose një adresë tjetër. Gmail dhe Microsoft 365 kërkojnë hyrje te ofruesi. Adresat e tjera përdorin serverat IMAP e SMTP dhe një fjalëkalim.",
+      "Kutia postare shfaqet nën <strong>Kutinë hyrëse</strong>. Menuja e saj <strong>⋯</strong> ka <strong>Cilësimet e kutisë</strong> dhe <strong>Sinkronizo tani</strong>."
+    ]
+  },
+  "privacy": {
+    "title": "Kutitë personale dhe të ekipit",
+    "items": [
+      "Një kuti personale shfaq një dry dhe <strong>Vetëm ju</strong>. Kolegët nuk shohin postën, skedarët, draftet, rezultatet e kërkimit apo numrin e të palexuarave.",
+      "Një kuti e ekipit është e hapur për njerëzit e ekipit të zgjedhur që kanë qasje.",
+      "Një kuti që përdoret si kanal klientësh trajtohet te <clients>Klientët › Kutia hyrëse</clients>, që përgjigjet të caktohen dhe të ndiqen.",
+      "Para se diçka nga një kuti <strong>Vetëm ju</strong> të kopjohet ku e sheh ekipi, Nessie kërkon konfirmim."
+    ]
+  },
+  "organise": {
+    "title": "Leximi dhe rregullimi i postës",
+    "items": [
+      "Me dy ose më shumë kuti, <strong>Të gjitha kutitë</strong> e shfaqin postën bashkë, më e reja e para.",
+      "Shigjeta e një kutie shfaq dosjet: <strong>Hyrëse</strong>, <strong>Me flamur</strong>, <strong>Draftet</strong>, <strong>Të dërguara</strong>, <strong>Arkivi</strong>, <strong>Të padëshiruara</strong>, <strong>Koshi</strong> dhe dosjet ose etiketat tuaja.",
+      "Shfaqni <strong>Të gjitha</strong>, <strong>Të palexuara</strong>, <strong>Me flamur</strong> ose <strong>Skedarë</strong>. Në kërkim, ngushtoni me <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> ose <code>since:2026-01-31</code>.",
+      "Përzgjidhni disa biseda për t’i shënuar si të lexuara, me flamur, për t’i arkivuar, zhvendosur ose hedhur bashkë."
+    ]
+  },
+  "shortcuts": {
+    "title": "Shkurtoret e tastierës",
+    "text": [
+      "Punojnë në kompjuter dhe me tastierë të lidhur me iPad."
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "Biseda tjetër ose e mëparshme"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "Përgjigju, përgjigju të gjithëve, përcill"
+      },
+      {
+        "term": "E, #",
+        "meaning": "Arkivo, zhvendos në kosh"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "Vër flamur, lexuar ose jo, zhvendos në dosje"
+      },
+      {
+        "term": "C, /",
+        "meaning": "Email i ri, kërkim"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "Dërgo"
+      },
+      {
+        "term": "Hapësirë",
+        "meaning": "Parashiko skedarin e zgjedhur"
+      },
+      {
+        "term": "Esc",
+        "meaning": "Pastro përzgjedhjen ose mbyll"
+      }
+    ]
+  },
+  "activity": {
+    "title": "Ndjekja e bisedave në Nessie",
+    "items": [
+      "<strong>Fijet</strong> rendisin fijet e përgjigjeve që ndiqni. Qëndrojnë në menu edhe kur s’ka asgjë të palexuar.",
+      "Shfaqet një rresht për çdo projekt me mesazhe të palexuara dhe për kanalet <strong>Direkte</strong> dhe <strong>të Përbashkëta</strong>. Zhduket kur lexoni gjithçka.",
+      "Hapni një rresht për të parë bisedat e palexuara pranë asaj që po lexoni, nga mesazhi i parë i palexuar. Përgjigjuni aty.",
+      "Me klik të djathtë ose shtypje të gjatë e shënoni rreshtin si të lexuar."
+    ]
+  },
+  "compose": {
+    "title": "Shkrimi dhe dërgimi",
+    "steps": [
+      "Zgjidhni <strong>Email i ri</strong>, ose <strong>Përgjigju</strong>, <strong>Përgjigju të gjithëve</strong> a <strong>Përcill</strong> te një mesazh.",
+      "Kontrolloni <strong>Nga</strong>, shtoni marrësit dhe shkruani. Mund të formatoni, të shtoni figura dhe nënshkrimin, ose të diktoni.",
+      "Për një skedar, tërhiqeni, zgjidheni nga pajisja ose përdorni <strong>Bashkëngjit nga Dokumentet e Nessie</strong>. Mund të bashkëngjitni një kopje ose të vendosni lidhje te dokumenti.",
+      "Shtypni <strong>Dërgo</strong>. Keni 15 sekonda për <strong>Zhbëj</strong>, që e kthen draftin."
+    ]
+  },
+  "files": {
+    "title": "Skedarët dhe figurat e jashtme",
+    "items": [
+      "Hapni një bashkëngjitje për ta parë. Në iPhone e iPad hapet në Quick Look, në Android në shikuesin e sistemit.",
+      "Shkarkojeni skedarin ose zgjidhni <strong>Ruaj te Dokumentet</strong> për të vënë një kopje në një dosje te <documents>Dokumentet</documents>.",
+      "Figurat nga interneti bllokohen, që dërguesi të mos e dijë se e hapët mesazhin. Nëse i besoni, zgjidhni <strong>Ngarko figurat</strong>."
+    ]
+  },
+  "actions": {
+    "title": "Ktheni një email në punë",
+    "terms": [
+      {
+        "term": "Krijo biletë",
+        "meaning": "Krijon një biletë me temën, një përmbledhje, lidhje te email-i dhe skedarët që zgjidhni."
+      },
+      {
+        "term": "Dërgo te Financat",
+        "meaning": "Ia kalon një faturë ose dëftesë Financave për shqyrtim. Ju duhet qasje te Financat në ekip."
+      },
+      {
+        "term": "Prano, Ndoshta, Refuzo",
+        "meaning": "I përgjigjet një ftese kalendari (skedar .ics) dhe tregon nëse përplaset me kalendarin tuaj."
+      },
+      {
+        "term": "Ndaj në kanal",
+        "meaning": "Poston në kanal ose mesazh direkt një lidhje te email-i, ose një pjesë që e konfirmoni."
+      },
+      {
+        "term": "Pyet një agjent",
+        "meaning": "I kërkon një agjenti me qasje te kutia përmbledhje, draft përgjigjeje ose listë veprimesh."
+      }
+    ]
+  },
+  "apps": {
+    "title": "Kutia hyrëse nga Claude ose Codex",
+    "text": [
+      "Një aplikacion AI i lidhur mund të përdorë dy seksione mjetesh, <strong>Mail</strong> dhe <strong>Channels · Inbox</strong>. Arrin vetëm çfarë arrini ju, me lejet dhe kutitë që shënoni te <strong>Cilësimet tuaja</strong> → <strong>Siguria</strong> → <strong>Nessie MCP</strong>. Leximi, ndryshimi dhe dërgimi janë leje të veçanta.",
+      "Një aplikacion që lejohet të dërgojë nuk pyet çdo herë. Çdo email pret 15 sekonda, gjatë të cilave mund të zhbëhet. Shihni <connect>lidhjen e një aplikacioni AI</connect>."
+    ]
+  },
+  "devices": {
+    "title": "Në telefon dhe kompjuter",
+    "items": [
+      "iPhone e iPad: ekrane poste native me rrëshqitje dhe Quick Look. iPad shfaq menunë, listën dhe mesazhin krah për krah.",
+      "Android: ekrane native me rrëshqitje dhe zhbërje, listë e mesazh krah për krah në ekrane të gjera dhe shikimi e ruajtja e skedarëve të sistemit.",
+      "Aplikacioni për kompjuter: menu <strong>Mail</strong> me shkurtore për email të ri, përgjigje, përgjigje të gjithëve, arkivim dhe sinkronizim të të gjitha kutive."
+    ]
+  },
+  "good": {
+    "title": "Mirë të dihet",
+    "items": [
+      "Një agjent e lexon një kuti vetëm pasi i jepet qasje.",
+      "Ajo që lexon agjenti nga një kuti <strong>Vetëm ju</strong> nuk u shfaqet kolegëve.",
+      "Hedhja në kosh mund të zhbëhet nga <strong>Koshi</strong>."
+    ]
+  }
+}

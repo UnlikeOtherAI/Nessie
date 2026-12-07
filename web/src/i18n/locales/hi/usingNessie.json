@@ -29,7 +29,7 @@
         "बचे अलर्ट देखने के लिए <strong>Alerts</strong> पेज पर <strong>Unread only</strong> चुनें। सभी अपठित अलर्ट साथ हटाने के लिए <strong>Mark all read</strong> चुनें।"
       ],
       "after": [
-        "अपठित बातचीत और जवाब के लिए <strong>Channels</strong> में <strong>Unread messages</strong> या <strong>Threads</strong> खोलें। इन नियंत्रणों के लिए <conversations>बातचीत पढ़ना और प्रबंधित करना</conversations> या नोटिफ़िकेशन पसंद के लिए <settings>आपकी सेटिंग्स</settings> देखें।"
+        "अनपढ़ी बातचीत और जवाबों के लिए <strong>चैनल</strong> के ऊपर <inbox>इनबॉक्स</inbox> खोलें। उन नियंत्रणों के लिए <conversations>बातचीत पढ़ें और संभालें</conversations> देखें, या सूचनाओं के लिए <settings>आपकी सेटिंग</settings>।"
       ]
     },
     "teams": {

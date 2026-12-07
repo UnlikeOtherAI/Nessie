@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nessie Channels › Inbox — Incoming Projects &amp; Direct Triage</title>
+<style>
+  :root {
+    --rail: #0b172a; --sb: #232646; --panel: #ffffff; --tx: #0f172a; --tx2: #475569;
+    --tx3: #64748b; --sep: #e2e8f0; --accent: #2563eb; --accent-soft: #eff6ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    background: #eef2f7; color: var(--tx); padding: 24px; -webkit-font-smoothing: antialiased;
+  }
+  .caption { font-size: 13px; font-weight: 600; color: var(--tx2); margin-bottom: 10px; }
+  .window {
+    width: 1280px; height: 760px; border-radius: 14px; overflow: hidden; display: flex;
+    background: #fff; border: 1px solid #cbd5e1; box-shadow: 0 24px 64px rgba(11,23,42,0.22);
+  }
+  .rail { width: 64px; background: var(--rail); flex: none; }
+  .sb {
+    width: 256px; background: var(--sb); color: #e2e8f0; padding: 14px 10px;
+    display: flex; flex-direction: column; gap: 4px; flex: none; font-size: 13px;
+  }
+  .shead { font-size: 11px; font-weight: 700; color: #9aa3bf; text-transform: uppercase; padding: 8px 8px 4px; }
+  .srow { display: flex; align-items: center; gap: 8px; padding: 6px 9px; border-radius: 7px; }
+  .srow.sub { padding-left: 24px; font-size: 12.5px; color: #cbd5e1; }
+  .srow.on { background: var(--accent); color: #fff; font-weight: 600; }
+  .badge { margin-left: auto; background: rgba(255,255,255,0.2); color: #fff; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 99px; }
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .head {
+    height: 46px; border-bottom: 1px solid var(--sep); padding: 0 18px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .split { flex: 1; min-height: 0; display: flex; }
+  .triage-list { width: 330px; border-right: 1px solid var(--sep); overflow-y: auto; flex: none; }
+  .triage-row { padding: 12px 14px; border-bottom: 1px solid var(--sep); }
+  .triage-row.on { background: var(--accent-soft); box-shadow: inset 3px 0 0 var(--accent); }
+  .feed { flex: 1; display: flex; flex-direction: column; padding: 18px 22px; gap: 14px; }
+  .divider {
+    display: flex; align-items: center; gap: 10px; color: var(--accent); font-size: 11.5px; font-weight: 700;
+  }
+  .divider:before, .divider:after { content: ""; flex: 1; height: 1px; background: #bfdbfe; }
+  .msg { display: flex; gap: 11px; align-items: flex-start; }
+  .av { width: 34px; height: 34px; border-radius: 9px; background: #0f766e; color: #fff; font-weight: 700; display: grid; place-items: center; flex: none; }
+  .composer {
+    margin-top: auto; border: 1px solid var(--sep); border-radius: 10px; padding: 11px 14px;
+    display: flex; align-items: center; justify-content: space-between; color: var(--tx3); font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div class="caption">Mockup D — Channels › INBOX: Threads + Dynamic Unread Project &amp; Direct Triage (`top` Slot Retired; Unread Rows Hide at 0)</div>
+<div class="window">
+  <div class="rail"></div>
+  <div class="sb">
+    <div class="shead">▾ INBOX</div>
+    <div class="srow"><span>📥 All Inboxes</span><span class="badge">17</span></div>
+    <div class="srow"><span>G ondrej@unlikeotherai 🔒</span><span class="badge">9</span></div>
+    <div class="srow"><span>M ops@unlikeotherai.com</span><span class="badge">3</span></div>
+    <div class="srow"><span>@ hello@nessie.works</span><span class="badge">5</span></div>
+    <div class="shead" style="margin-top:8px;">Nessie Activity</div>
+    <div class="srow"><span>🧵 Threads</span><span class="badge">2</span></div>
+    <div class="srow on"><span>🚀 Nessie 2.0</span><span class="badge">4</span></div>
+    <div class="srow sub"><span># ios-native</span><span class="badge">3</span></div>
+    <div class="srow sub"><span># design</span><span class="badge">1</span></div>
+    <div class="srow"><span>💬 Direct</span><span class="badge">3</span></div>
+    <div class="srow sub"><span>🤖 Personal Assistant</span><span class="badge">1</span></div>
+    <div class="srow sub"><span>👤 Jakub</span><span class="badge">2</span></div>
+  </div>
+  <div class="main">
+    <div class="head">
+      <strong style="font-size:15px;">🚀 Nessie 2.0 — Unread Messages (4)</strong>
+      <button style="height:30px;padding:0 12px;border-radius:7px;border:1px solid var(--sep);background:#fff;font-size:12.5px;font-weight:600;">✓ Mark project as read</button>
+    </div>
+    <div class="split">
+      <div class="triage-list">
+        <div class="triage-row on">
+          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+            <span># ios-native</span><span style="color:var(--accent);">3 unread</span>
+          </div>
+          <div style="font-size:12px;color:var(--tx2);margin-top:3px;"><strong>Jakub:</strong> Simulator check passed on iOS 26 with QLPreviewController…</div>
+        </div>
+        <div class="triage-row">
+          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+            <span># design</span><span style="color:var(--accent);">1 unread</span>
+          </div>
+          <div style="font-size:12px;color:var(--tx2);margin-top:3px;"><strong>Eva:</strong> Updated the 16px leading status gutter spacing for Dark/Midnight.</div>
+        </div>
+      </div>
+      <div class="feed">
+        <div class="divider">NEW UNREAD MESSAGES</div>
+        <div class="msg">
+          <div class="av">JH</div>
+          <div>
+            <div style="font-size:13px;"><strong>Jakub Horak</strong> <span style="font-size:11.5px;color:var(--tx3);">10:36 in #ios-native</span></div>
+            <div style="font-size:13.5px;line-height:1.55;margin-top:4px;">Simulator check passed on iOS 26 with <code>QLPreviewController</code>. Swiping right marks unread with a light haptic tap and the interactive compose sheet peeks smoothly over the open email.</div>
+          </div>
+        </div>
+        <div class="composer">
+          <span>Reply to #ios-native…</span>
+          <span style="background:var(--accent);color:#fff;padding:5px 12px;border-radius:7px;font-size:12px;font-weight:600;">Send</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

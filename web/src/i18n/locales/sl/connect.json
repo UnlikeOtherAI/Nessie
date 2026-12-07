@@ -70,11 +70,11 @@
   },
   "mail": {
     "heading": "Vprašanja o vaši pošti",
-    "intro": "Aplikacija lahko išče in bere poštne predale, ki ste jih povezali z Nessiejem, da odgovori na vprašanja, kot je »V kateri od mojih predalov je prišla popravljena ponudba?«. Odprite <strong>Clients › Poštni predali</strong> in izberite <strong>Set up in Your settings › Security › Nessie MCP</strong>. Aplikacija ne bere pošte, dokler tega ne dovolite:",
+    "intro": "Aplikacija lahko dela s predali, ki ste jih povezali z Nessie, in odgovarja na vprašanja, kot je »V kateri predal je prišla popravljena ponudba?«. Nastavite v <strong>Vaše nastavitve › Varnost › Nessie MCP</strong>. Aplikacija ne bere pošte, dokler tega ne dovolite:",
     "items": [
       "<strong>Vsak predal označite sami.</strong> Na zaslonu za odobritev označite <strong>Branje izbranih predalov</strong>, nato pa vsak predal, ki ga aplikacija sme brati. Vidite naslov vsakega in ali je vaš ali deljen z ekipo. Na začetku ni označeno nič, vsaka dodatna ekipa pa ima svojo izbiro.",
       "<strong>Spremenite seznam nabiralnikov.</strong> Odprite <strong>Vaše nastavitve › Varnost › Nessie MCP</strong>, prekličite program in ga znova povežite z novo izbiro. Novo povezani nabiralniki ostanejo neoznačeni.",
-      "<strong>Samo bere.</strong> Aplikacija lahko išče po izbranih predalih, ne da bi vas vsakič vprašala. Ne more pošiljati, brisati ali označevati pošte kot prebrane.",
+      "<strong>Spreminjanje in pošiljanje sta ločeni dovoljenji.</strong> Branje aplikaciji omogoča iskanje po izbranih predalih brez vsakokratnega vprašanja. Urejati, pripravljati osnutke ali pošiljati sme le, če tudi to dovolite. Pošiljanje lahko prekličete 15 sekund.",
       "<strong>E-poštni kanali v Clients so ločeni.</strong> Aplikacija bere pogovore kanala z dovoljenjem <strong>Branje Clients</strong>, in le tisto, kar je Clients prejel."
     ],
     "retention": "Pošta, ki jo je aplikacija že prebrala, ostane pri njej po njenih lastnih pravilih o zasebnosti in hrambi. Preklic ustavi nadaljnje branje, ne izbriše pa tega, kar je aplikacija obdržala."

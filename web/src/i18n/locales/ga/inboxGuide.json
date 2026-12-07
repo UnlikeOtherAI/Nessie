@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "Cad chuige é",
+    "text": [
+      "Bailíonn an <strong>Bosca isteach</strong> do ríomhphost agus do chomhráite Nessie neamhléite in aon áit amháin. Léann, eagraíonn agus freagraíonn tú post, tagann tú suas le freagraí agus déanann tú obair de theachtaireacht gan uirlis a athrú."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfaighidh tú é",
+    "items": [
+      "Oscail <strong>Cainéil</strong>. Is é <strong>Bosca isteach</strong> an chéad chuid den roghchlár, os cionn <strong>Réaltaithe</strong>, <strong>Tionscadail</strong>, <strong>Cainéil</strong> agus <strong>Teachtaireachtaí díreacha</strong>.",
+      "Tá <strong>Snáitheanna</strong> agus teachtaireachtaí neamhléite sa <strong>Bhosca isteach</strong> anois, ní i sraitheanna ar leith ag barr an roghchláir. Osclaítear seannaisc chuig post, snáitheanna agus neamhléite ansin.",
+      "In <strong>Do shocruithe</strong> → <strong>Cuntais nasctha</strong>, nó <strong>Riarachán</strong> → <strong>Seoltaí ríomhphoist</strong>, roghnaigh <strong>Oscail post</strong>."
+    ]
+  },
+  "connect": {
+    "title": "Cuntas ríomhphoist a nascadh",
+    "steps": [
+      "In aice le <strong>Bosca isteach</strong>, brúigh <strong>+</strong> agus roghnaigh <strong>Nasc bosca poist</strong>.",
+      "Roghnaigh Gmail, Microsoft 365 nó seoladh eile. Iarrann Gmail agus Microsoft 365 ort síniú isteach leis an soláthraí. Úsáideann seoltaí eile a bhfreastalaithe IMAP agus SMTP agus pasfhocal.",
+      "Feictear an bosca poist faoi <strong>Bosca isteach</strong>. Sa roghchlár <strong>⋯</strong> tá <strong>Socruithe an bhosca</strong> agus <strong>Sioncronaigh anois</strong>."
+    ]
+  },
+  "privacy": {
+    "title": "Boscaí poist pearsanta agus foirne",
+    "items": [
+      "Taispeánann bosca pearsanta glas agus <strong>Tusa amháin</strong>. Ní fheiceann comhghleacaithe a phost, a chomhaid, a dhréachtaí, a thorthaí cuardaigh ná a líon neamhléite.",
+      "Tá bosca foirne ar fáil do dhaoine san fhoireann roghnaithe a bhfuil rochtain acu air.",
+      "Freagraítear bosca a úsáidtear mar chainéal custaiméirí in <clients>Cliaint › Bosca isteach</clients>, ionas go sanntar agus go rianaítear freagraí.",
+      "Sula gcóipeáiltear aon rud ó bhosca <strong>Tusa amháin</strong> go háit a fheiceann d’fhoireann é, iarrann Nessie deimhniú."
+    ]
+  },
+  "organise": {
+    "title": "Post a léamh agus a eagrú",
+    "items": [
+      "Le dhá bhosca nó níos mó, taispeánann <strong>Gach bosca isteach</strong> an post le chéile, an ceann is nuaí ar dtús.",
+      "Taispeánann saighead an bhosca na fillteáin: <strong>Bosca isteach</strong>, <strong>Bratach orthu</strong>, <strong>Dréachtaí</strong>, <strong>Seolta</strong>, <strong>Cartlann</strong>, <strong>Dramhphost</strong>, <strong>Bruscar</strong> agus d’fhillteáin nó lipéid féin.",
+      "Taispeáin <strong>Uile</strong>, <strong>Neamhléite</strong>, <strong>Bratach orthu</strong> nó <strong>Comhaid</strong>. Sa chuardach, cúngaigh le <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> nó <code>since:2026-01-31</code>.",
+      "Roghnaigh roinnt comhráite chun iad a mharcáil léite, bratach a chur orthu, a chartlannú, a bhogadh nó a chaitheamh amach le chéile."
+    ]
+  },
+  "shortcuts": {
+    "title": "Aicearraí méarchláir",
+    "text": [
+      "Oibríonn siad ar ríomhaire agus le méarchlár ceangailte le iPad."
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "An chéad chomhrá eile nó an ceann roimhe"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "Freagair, freagair gach duine, cuir ar aghaidh"
+      },
+      {
+        "term": "E, #",
+        "meaning": "Cartlannaigh, bog go dtí an bruscar"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "Bratach, léite nó neamhléite, bog go fillteán"
+      },
+      {
+        "term": "C, /",
+        "meaning": "Ríomhphost nua, cuardach"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "Seol"
+      },
+      {
+        "term": "Spásbharra",
+        "meaning": "Réamhamharc ar an gcomhad roghnaithe"
+      },
+      {
+        "term": "Esc",
+        "meaning": "Glan an rogha nó dún"
+      }
+    ]
+  },
+  "activity": {
+    "title": "Teacht suas le comhráite Nessie",
+    "items": [
+      "Liostaíonn <strong>Snáitheanna</strong> na snáitheanna freagraí a leanann tú. Fanann sé sa roghchlár fiú gan aon rud neamhléite.",
+      "Feictear sraith do gach tionscadal a bhfuil teachtaireachtaí neamhléite ann, agus do chainéil <strong>Dhíreacha</strong> agus <strong>Chomhroinnte</strong>. Imíonn sí nuair atá gach rud léite.",
+      "Oscail sraith chun na comhráite neamhléite a fheiceáil taobh leis an gceann atá á léamh agat, ón gcéad teachtaireacht neamhléite. Freagair ansin.",
+      "Deaschliceáil nó brúigh go fada ar shraith chun í a mharcáil léite."
+    ]
+  },
+  "compose": {
+    "title": "Scríobh agus seol",
+    "steps": [
+      "Roghnaigh <strong>Ríomhphost nua</strong>, nó <strong>Freagair</strong>, <strong>Freagair gach duine</strong> nó <strong>Cuir ar aghaidh</strong> ar theachtaireacht.",
+      "Seiceáil <strong>Ó</strong>, cuir faighteoirí leis agus scríobh. Is féidir téacs a fhormáidiú, pictiúir agus síniú a chur leis, nó deachtú.",
+      "Chun comhad a chur leis, tarraing é, roghnaigh ód ghléas é nó úsáid <strong>Ceangail ó Cháipéisí Nessie</strong>. Ceangail cóip nó cuir isteach nasc chuig an gcáipéis.",
+      "Brúigh <strong>Seol</strong>. Tá 15 soicind agat chun <strong>Cealaigh</strong> a bhrú, a thugann an dréacht ar ais."
+    ]
+  },
+  "files": {
+    "title": "Comhaid agus íomhánna cianda",
+    "items": [
+      "Oscail ceangaltán chun é a réamhamharc. Ar iPhone agus iPad osclaítear in Quick Look é, ar Android in amharcán an chórais.",
+      "Íoslódáil an comhad, nó roghnaigh <strong>Sábháil i gCáipéisí</strong> chun cóip a chur i bhfillteán sna <documents>Cáipéisí</documents>.",
+      "Blocáiltear pictiúir ón idirlíon ionas nach mbeidh a fhios ag an seoltóir gur oscail tú an teachtaireacht. Má tá muinín agat as, roghnaigh <strong>Lódáil íomhánna</strong>."
+    ]
+  },
+  "actions": {
+    "title": "Déan obair de ríomhphost",
+    "terms": [
+      {
+        "term": "Cruthaigh ticéad",
+        "meaning": "Cruthaíonn sé ticéad leis an ábhar, achoimre, nasc chuig an ríomhphost agus na comhaid a roghnaíonn tú."
+      },
+      {
+        "term": "Seol chuig Airgeadas",
+        "meaning": "Tugann sé sonrasc nó admháil don Airgeadas le hathbhreithniú. Teastaíonn rochtain Airgeadais uait san fhoireann."
+      },
+      {
+        "term": "Glac, B’fhéidir, Diúltaigh",
+        "meaning": "Freagraíonn sé cuireadh féilire (comhad .ics) agus taispeánann an bhfuil sé ag teacht salach ar d’fhéilire."
+      },
+      {
+        "term": "Comhroinn i gcainéal",
+        "meaning": "Postálann sé nasc chuig an ríomhphost, nó sliocht a dheimhníonn tú, i gcainéal nó i dteachtaireacht dhíreach."
+      },
+      {
+        "term": "Fiafraigh de ghníomhaire",
+        "meaning": "Iarrann sé ar ghníomhaire a bhfuil rochtain aige ar an mbosca achoimre, dréachtfhreagra nó liosta gníomhartha."
+      }
+    ]
+  },
+  "apps": {
+    "title": "Do bhosca isteach ó Claude nó Codex",
+    "text": [
+      "Is féidir le feidhmchlár IS nasctha dhá chuid uirlisí a úsáid, <strong>Mail</strong> agus <strong>Channels · Inbox</strong>. Ní shroicheann sé ach a sroicheann tú féin, leis na ceadanna agus na boscaí a thiceálann tú in <strong>Do shocruithe</strong> → <strong>Slándáil</strong> → <strong>Nessie MCP</strong>. Is ceadanna ar leith iad léamh, athrú agus seoladh.",
+      "Ní chuireann feidhmchlár a bhfuil cead seolta aige ceist ort gach uair. Fanann gach ríomhphost 15 soicind, agus is féidir é a chealú sa tréimhse sin. Féach <connect>feidhmchlár IS a nascadh</connect>."
+    ]
+  },
+  "devices": {
+    "title": "Ar fhóin agus ar ríomhaire",
+    "items": [
+      "iPhone agus iPad: scáileáin phoist dhúchasacha le gníomhartha svaidhpeála agus Quick Look. Taispeánann iPad roghchlár, liosta agus teachtaireacht taobh le taobh.",
+      "Android: scáileáin dhúchasacha le svaidhpeáil agus cealú, liosta agus teachtaireacht taobh le taobh ar scáileáin leathana, agus amharc is sábháil comhad an chórais.",
+      "Feidhmchlár deisce: roghchlár <strong>Mail</strong> le haicearraí do ríomhphost nua, freagairt, freagairt do gach duine, cartlannú agus sioncronú gach bosca."
+    ]
+  },
+  "good": {
+    "title": "Fiú a fhios a bheith agat",
+    "items": [
+      "Ní léann gníomhaire bosca poist ach tar éis rochtain a fháil air.",
+      "Ní thaispeántar do chomhghleacaithe a léann gníomhaire ó bhosca <strong>Tusa amháin</strong>.",
+      "Is féidir caitheamh sa bhruscar a chealú ón <strong>mBruscar</strong>."
+    ]
+  }
+}

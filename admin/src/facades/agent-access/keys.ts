@@ -13,6 +13,7 @@ export const agentAccessKeys = {
   // every step that changes it refreshes it too.
   authorizationInProgress: ['agent-access', 'authorization', 'in-progress'] as const,
   credentials: ['agent-access', 'credentials'] as const,
+  credentialInheritance: ['agent-access', 'credentials', 'inheritance'] as const,
   // One credential's mailboxes as its owner sees them in a team. Under the
   // credentials root, so a revoke refreshes it with the list.
   credentialMailboxes: (credentialId: string, teamId: string) =>

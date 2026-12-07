@@ -1,12 +1,23 @@
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
-import { UnreadDirectMessagesResponseSchema } from '@nessie/schemas'
+import {
+  ChannelsInboxMarkReadInputSchema,
+  ChannelsInboxUnreadResponseSchema,
+  UnreadDirectMessagesResponseSchema,
+} from '@nessie/schemas'
 import { z } from 'zod'
 
+import { ListThreadActivityQuerySchema, ThreadActivityResponseSchema } from '../contracts/thread-activity.js'
 import { publishBulkRead } from './publish-bulk-read.js'
-import { createApiResponse, parseInput } from '../lib/api.js'
+import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { listThreadActivity, ThreadActivityReadChangedError } from '../services/thread-activity.js'
 import {
-  listUnreadChannelMessages, listUnreadDirectMessages, markUnreadChannelMessagesRead, UnreadMessagesResponseSchema,
+  listChannelsInboxUnread,
+  listUnreadChannelMessages,
+  listUnreadDirectMessages,
+  markChannelsInboxRead,
+  markUnreadChannelMessagesRead,
+  UnreadMessagesResponseSchema,
 } from '../services/unread-direct-messages.js'
 import type { RouteDeps } from './types.js'
 
@@ -66,5 +77,64 @@ export const registerUnreadDirectMessageRoutes = (app: FastifyInstance, deps: Ro
       userId: actorContext.actor.actorId,
     })
     return createApiResponse(UnreadDirectMessagesResponseSchema.parse({ items }))
+  })
+
+  app.get('/api/channels/inbox/unread', async (request, reply) => {
+    const actorContext = deps.requireActorContext(request, reply)
+    if (!actorContext || !deps.requireUserActor(actorContext, reply)) return reply
+
+    const summary = await listChannelsInboxUnread(deps.prisma, {
+      organizationId: actorContext.tenant.organizationId,
+      sourceActor: actorContext,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+      userId: actorContext.actor.actorId,
+    }, deps.personDisplays)
+    return createApiResponse(ChannelsInboxUnreadResponseSchema.parse(summary))
+  })
+
+  app.get('/api/channels/inbox/threads', async (request, reply) => {
+    const actorContext = deps.requireActorContext(request, reply)
+    if (!actorContext || !deps.requireUserActor(actorContext, reply)) return reply
+    const query = parseInput(ListThreadActivityQuerySchema, request.query ?? {}, reply)
+    if (!query) return reply
+    const { unread, ...pagination } = query
+    try {
+      const result = await listThreadActivity(deps.prisma, {
+        sourceActor: actorContext,
+        personDisplays: deps.personDisplays,
+        organizationId: actorContext.tenant.organizationId,
+        teamId: selectedTeamIdOf(actorContext.tenant),
+        uoaIdentity: actorContext.actionContext.uoaIdentity,
+        userId: actorContext.actor.actorId,
+        ...pagination,
+        unreadOnly: unread === 'true' || unread === '1',
+      })
+      return createApiResponse(ThreadActivityResponseSchema.parse({
+        ...result.data,
+        hasMore: result.meta.hasMore,
+        nextCursor: result.meta.nextCursor ?? undefined,
+      }), result.meta)
+    } catch (error) {
+      if (error instanceof ThreadActivityReadChangedError) return sendApiError(reply, 409, 'CONFLICT', 'Conflict')
+      throw error
+    }
+  })
+
+  app.post('/api/channels/inbox/mark-read', async (request, reply) => {
+    const actorContext = deps.requireActorContext(request, reply)
+    if (!actorContext || !deps.requireUserActor(actorContext, reply)) return reply
+    const body = parseInput(ChannelsInboxMarkReadInputSchema, request.body ?? {}, reply)
+    if (!body) return reply
+
+    const changed = await markChannelsInboxRead(deps.prisma, {
+      organizationId: actorContext.tenant.organizationId,
+      sourceActor: actorContext,
+      teamId: selectedTeamIdOf(actorContext.tenant),
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+      userId: actorContext.actor.actorId,
+    }, body)
+    await publishBulkRead(deps, actorContext, changed)
+    return createApiResponse({ ok: true })
   })
 }

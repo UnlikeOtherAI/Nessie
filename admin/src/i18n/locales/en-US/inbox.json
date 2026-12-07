@@ -23,7 +23,13 @@
     "loadError": "Unread messages could not be loaded.",
     "loading": "Loading unread messages…",
     "allCaughtUp": "You are all caught up",
-    "emptyDescription": "Nothing here needs your attention right now."
+    "channelsHeading": "Unread channels",
+    "emptyDescription": "Nothing here needs your attention right now.",
+    "filterBySection": "Filter unread channels",
+    "markRead": "Mark read",
+    "openConversation": "Open conversation",
+    "openTriage": "See all unread",
+    "selectPreview": "Select an unread conversation to preview it here."
   },
   "threads": {
     "title": "Threads",

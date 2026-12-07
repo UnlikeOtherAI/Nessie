@@ -276,6 +276,11 @@
       "navLabel": "Finansije tima",
       "title": "Vodite knjige tima uz Nessie Finance",
       "summary": "Pogledajte koliko kupac još duguje, pronađite priznanicu za trošak i uskladite knjige sa bankovnim izvodom."
+    },
+    "inboxGuide": {
+      "navLabel": "Premna pošta",
+      "title": "E-pošta i nepročitano u Premnoj pošti",
+      "summary": "Povežite sandučad, razvrstajte i odgovorite na poštu, nadoknadite odgovore i pretvorite poruke u posao."
     }
   }
 }

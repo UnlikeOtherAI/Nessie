@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Marcar tudo como lido",
-    "text": "No menu Canais, abra Conversas ou Mensagens não lidas e escolha «Marcar tudo como lido» no topo. Também pode clicar com o botão direito num item do menu para limpar o respetivo contador de mensagens não lidas."
+    "text": "No menu Canais, abra a Caixa de entrada, depois Tópicos ou uma linha com mensagens por ler, e escolha Marcar tudo como lido no topo. Também pode clicar com o botão direito num item do menu Canais e escolher a mesma ação."
   },
   "intro": "Trabalha com um agente da mesma forma que trabalha com um colega: pergunta numa conversa ou num canal, ele faz o trabalho e responde ali. Enquanto trabalha, pode acompanhá-lo, acrescentar algo que deva saber ou pará-lo. Quando precisa de uma decisão, pergunta-lhe num cartão.",
   "where": {
@@ -11,7 +11,7 @@
       "No iPhone, as secções de uma conversa, como <strong>Ficheiros</strong>, estão visíveis na própria conversa. Escolha uma para a abrir. Para voltar, toque no botão de retroceder ou deslize a partir do limite esquerdo do ecrã.",
       "No iPhone, use as ferramentas da caixa de mensagem para tarefas como anexar ficheiros, definir um objetivo ou iniciar uma pesquisa aprofundada. As ferramentas apresentadas dependem do agente, da sua equipa e das suas permissões.",
       "No menu da mensagem, copie a ligação para a abrir na equipa e na conversa certas ou marque-a como não lida para si.",
-      "Abra <strong>Mensagens por ler</strong> em <strong>Canais</strong> para ver as mensagens incluídas na contagem do separador. Toque numa mensagem para a abrir na conversa. Só são contabilizadas as mensagens não lidas dos canais de que faz parte. Sempre que entra num canal, a contagem de mensagens não lidas começa do zero.",
+      "Abra a <strong>Caixa de entrada</strong> no topo de <strong>Canais</strong> para ver as não lidas por projeto, <strong>Diretas</strong> e <strong>Partilhadas</strong>. Toque numa mensagem para a abrir na conversa. Só contam os canais a que pertence. Sempre que entra num canal, a contagem começa do zero.",
       "Em <strong>Canais</strong>, cada secção recolhida mostra o número total de itens por ler que contém.",
       "No iPhone, abra <strong>Canais</strong> e toque no botão flutuante <strong>+</strong> acima dos separadores inferiores. Escolha <strong>Mensagem</strong>, <strong>Projeto</strong>, <strong>Canal</strong> ou <strong>Agente</strong>. A opção <strong>Tarefa</strong> aparece se tiver um projeto onde pode criar tarefas.",
       "Na aplicação móvel, toque em <strong>Mais</strong> na barra de navegação inferior. O botão mais fica oculto enquanto o menu estiver aberto.",

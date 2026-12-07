@@ -41,7 +41,7 @@ struct ChannelPanel: Codable, Hashable {
 }
 
 enum SectionListSlot: String, CaseIterable {
-  case top, starred, projects, channels, dms
+  case inbox, starred, projects, channels, dms
 }
 
 struct ConversationSummaryModel: Codable, Hashable {
@@ -147,8 +147,66 @@ struct FinanceWorkspaceModel: Codable, Hashable {
   let table: FinanceTableModel
 }
 
+struct InboxTriageRowModel: Codable, Hashable {
+  let id: String
+  let kind: String
+  let title: String
+  let subtitle: String
+  let unreadCount: Int
+  let href: String
+}
+
 enum ActivityListSlot: String, CaseIterable {
   case filter, list, pagination
+}
+
+struct MailAttachmentPillModel: Codable, Hashable {
+  let index: Int
+  let filename: String
+  let mimeType: String
+  let sizeBytes: Int
+  let inline: Bool
+  let downloadPath: String?
+}
+
+struct MailFolderRowModel: Codable, Hashable {
+  let id: String
+  let role: String
+  let title: String
+  let unreadCount: Int
+  let accountId: String
+  let source: String
+}
+
+struct MailMessageCardModel: Codable, Hashable {
+  let id: String
+  let threadId: String
+  let fromLabel: String
+  let toLabels: [String]
+  let ccLabels: [String]
+  let subject: String
+  let receivedAt: String?
+  let body: String
+  let bodyFormat: String
+  let blockedRemoteContent: Bool
+  let attachments: [MailAttachmentPillModel]
+}
+
+struct MailThreadRowModel: Codable, Hashable {
+  let id: String
+  let senderName: String
+  let senderEmail: String?
+  let subject: String
+  let snippet: String
+  let receivedAt: String?
+  let messageCount: Int
+  let unread: Bool
+  let flagged: Bool
+  let replied: Bool
+  let forwarded: Bool
+  let hasAttachments: Bool
+  let accountLabel: String?
+  let accountScope: String?
 }
 
 struct MenuAccessory: Codable, Hashable {

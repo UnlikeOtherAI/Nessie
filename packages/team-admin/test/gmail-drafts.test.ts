@@ -187,20 +187,39 @@ test('a held send does not reach the provider until the window elapses', async (
   assert.deepEqual(state.row.sendAfter, new Date('2026-09-02T10:00:15.000Z'))
 })
 
-test('undo returns a held send to draft', async () => {
+test('undo returns a held send to draft within the hold window and is idempotent on repeat', async () => {
   const { prisma, state } = makePrisma(
     row({ state: 'sending', sendAfter: new Date('2026-09-02T10:00:15.000Z') }),
   )
-  const record = await undoHeldSend(prisma, {
-    organizationId: ORG,
-    userId: USER,
-    draftActionId: ACTION,
-  })
+  const record = await undoHeldSend(
+    prisma,
+    { organizationId: ORG, userId: USER, draftActionId: ACTION },
+    { now: () => new Date('2026-09-02T10:00:05.000Z') },
+  )
   assert.equal(record.state, 'draft')
   assert.equal(state.row.sendAfter, null)
+
+  const repeated = await undoHeldSend(
+    prisma,
+    { organizationId: ORG, userId: USER, draftActionId: ACTION },
+    { now: () => new Date('2026-09-02T10:00:06.000Z') },
+  )
+  assert.equal(repeated.state, 'draft')
 })
 
-test('undo after the send already went out is refused', async () => {
+test('undo after the hold window elapsed or once sent is refused', async () => {
+  const expired = makePrisma(
+    row({ state: 'sending', sendAfter: new Date('2026-09-02T10:00:15.000Z') }),
+  )
+  await assert.rejects(
+    undoHeldSend(
+      expired.prisma,
+      { organizationId: ORG, userId: USER, draftActionId: ACTION },
+      { now: () => new Date('2026-09-02T10:00:15.000Z') },
+    ),
+    (error: unknown) => error instanceof GmailDraftError && error.code === 'DRAFT_NOT_SENDABLE',
+  )
+
   const { prisma } = makePrisma(row({ state: 'sent' }))
   await assert.rejects(
     undoHeldSend(prisma, {

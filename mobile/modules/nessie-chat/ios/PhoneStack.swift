@@ -113,6 +113,10 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
         shell: { [weak self] id, value in self?.send("stack", id, value, nil) },
         command: { [weak self] owner, revision, id, value in self?.send("menu/" + owner, id, value, revision) })
       columns.shellActions = actions(Self.shellLayer)
+      columns.onSupplementaryAvailabilityChanged = { [weak self] _ in
+        guard let self, let route = self.route, ChatPath.inboxRoute(route.address) != nil else { return }
+        self.reconcile()
+      }
       pad = columns
       // Out of sight the document keeps the detail column's size, so nothing in it is laid out twice.
       keeper.parking.frame = navigation.view.bounds
@@ -214,7 +218,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     appearance.backgroundColor = rail
     appearance.shadowColor = .clear
     appearance.titleTextAttributes = [.foregroundColor: ink]
-    for bar in [navigation.navigationBar, pad?.list.navigationBar].compactMap({ $0 }) {
+    for bar in [navigation.navigationBar, pad?.list.navigationBar, pad?.supplementary.navigationBar].compactMap({ $0 }) {
       bar.standardAppearance = appearance
       bar.scrollEdgeAppearance = appearance
       bar.compactAppearance = appearance
@@ -232,7 +236,9 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
       web.rail = rail
     }
     for case let chat as ChatScreenController in screens { chat.updateSurface(surface, rail: rail) }
+    for case let inbox as InboxScreenController in screens { inbox.updateSurface(surface) }
     for case let empty as ChannelsEmptyFloorController in screens { empty.updateSurface(surface, rail: rail) }
+    for case let placeholder as PadInboxPlaceholderController in screens { placeholder.updateSurface(surface) }
     overlay.backgroundColor = surface
   }
 
@@ -385,6 +391,16 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
 
   func reconcile() {
     guard let route, pendingBackKey != route.key else { return }
+    if let inboxRoute = ChatPath.inboxRoute(route.address), let api = activeInboxSession(route) {
+      reconcileInbox(route, inboxRoute: inboxRoute, api: api)
+      return
+    }
+    if let pad, pad.supplementaryController != nil {
+      let keepSupplementary = route.kind == "chat" && (route.parent.flatMap(ChatPath.inboxRoute) != nil)
+      if !keepSupplementary {
+        pad.setSupplementary(nil)
+      }
+    }
     if pad != nil, route.kind != "menu" {
       reconcileDetail(route)
       return
@@ -394,6 +410,22 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     case "chat": reconcileChat(route)
     default: reconcileWeb(route)
     }
+  }
+
+  func activeInboxSession(_ route: Route) -> ChatAPI? {
+    if let owner = admissions.first(where: {
+      $0.value.routeKey == route.key && $0.value.generation == route.generation
+    })?.key, let api = sessions[owner], api.isActive, api.generation == route.generation,
+       samePage(api.path, route.address) {
+      return api.path == route.address ? api : (api.childPage(route.address) ?? api)
+    }
+    if let homeAPI = homeSession(route) {
+      return home?.store.page(route.address) ?? homeAPI.childPage(route.address) ?? homeAPI
+    }
+    if let fallback = sessions.values.first(where: { $0.isActive && $0.generation == route.generation }) {
+      return fallback.path == route.address ? fallback : (fallback.childPage(route.address) ?? fallback)
+    }
+    return nil
   }
 
   /// The person chose another tab a moment ago: what arrives next replaces the stack.
@@ -419,8 +451,12 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     let switching = takeTabSwitch()
     if route.address == "/channels", let api = homeSession(route) {
       if let home = screens.first as? HomeScreenController, home.api === api {
-        // The conversations the home opened are its own; only the page's screens leave.
-        let kept = screens.prefix { $0 is HomeScreenController || ($0 as? ChatScreenController)?.homeOwned == true }
+        // The conversations and inbox views the home opened are its own; only the page's screens leave.
+        let kept = screens.prefix {
+          $0 is HomeScreenController
+            || ($0 as? ChatScreenController)?.homeOwned == true
+            || ($0 as? InboxScreenController)?.homeOwned == true
+        }
         show(Array(kept), animated: true)
       } else {
         replaceRoot(homeScreen(api))

@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Märgi kõik loetuks",
-    "text": "Ava menüüs Kanalid Lõimed või Lugemata sõnumid ja vali ülaosas „Märgi kõik loetuks“. Lugemata sõnumite loenduri nullimiseks võid teha ka menüüüksusel paremklõpsu."
+    "text": "Ava Kanalite menüüs Postkast, siis Lõimed või lugemata sõnumitega rida ja vali üleval Märgi kõik loetuks. Sama toimingu saad ka Kanalite menüü kirjel paremklõpsuga."
   },
   "intro": "Agendiga töötad samamoodi nagu kolleegiga: küsid vestluses või kanalis, ta teeb töö ära ja vastab seal. Selle ajal saad jälgida, lisada midagi, mida ta peaks teadma, või ta peatada. Kui ta vajab otsust, küsib ta sinult kaardil.",
   "where": {
@@ -11,7 +11,7 @@
       "iPhone’is on vestluse jaotised, näiteks <strong>Failid</strong>, nähtavad vestluses endas. Ava jaotis, valides selle. Tagasi pääsed tagasinupuga või pühkides ekraani vasakust servast.",
       "iPhone’is kasuta sõnumiaknas olevaid tööriistu näiteks failide lisamiseks, eesmärgi seadmiseks või põhjaliku uuringu alustamiseks. Millised tööriistad kuvatakse, sõltub agendist, sinu tiimist ja sinu õigustest.",
       "Sõnumi menüüst saad kopeerida lingi, mis avab sõnumi õiges meeskonnas ja vestluses, või märkida sõnumi enda jaoks lugemata sõnumiks.",
-      "Ava vaates <strong>Kanalid</strong> valik <strong>Lugemata sõnumid</strong>, et näha vahekaardi loendurisse arvestatud sõnumeid. Puuduta sõnumit, et avada see vestluses. Arvesse lähevad ainult lugemata sõnumid kanalites, mille liige oled. Kanaliga liitudes algab lugemata sõnumite arv nullist.",
+      "Ava <strong>Postkast</strong> <strong>Kanalite</strong> ülaosas, et näha lugemata sõnumeid projektide, <strong>Otse-</strong> ja <strong>Jagatud</strong> kaupa. Puuduta sõnumit, et avada see vestluses. Arvesse lähevad ainult kanalid, mille liige oled. Iga kord kanaliga liitudes algab loendur nullist.",
       "Vaates <strong>Kanalid</strong> näitab iga ahendatud jaotis selles olevate lugemata üksuste koguarvu.",
       "Avage iPhone’is <strong>Kanalid</strong> ja puudutage alumiste vahelehtede kohal olevat hõljuvat nuppu <strong>+</strong>. Valige <strong>Sõnum</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> või <strong>Agent</strong>. Valik <strong>Ülesanne</strong> ilmub, kui teil on projekt, kus saate ülesandeid luua.",
       "Puudutage mobiilirakenduse alumisel navigeerimisribal valikut <strong>Rohkem</strong>. Plussnupp on menüü avamise ajal peidetud.",

@@ -76,231 +76,120 @@ private struct PadSectionsView: View {
 }
 
 @MainActor
-final class PadColumnSplitterView: UIView, UIPointerInteractionDelegate {
-  private let pill = UIView()
-  private let dots = (0..<3).map { _ in UIView() }
-  var onStep: ((CGFloat) -> Void)?
+private final class PadSecondaryContainer: UIViewController {
+  private static let widthStorageKey = "nessie.pad.mailListWidth"
 
-  private(set) var isActivelyResizing = false
-  private var isRevealed = false
-  private var isHovering = false
-  private var hideWork: DispatchWorkItem?
-  private var panelFill = UIColor.secondarySystemBackground
-  private var restingBorder = UIColor.separator
-  private var restingDots = UIColor.secondaryLabel
-  private var activeColor = UIColor.tintColor
-
-  var isShown: Bool { isRevealed || isActivelyResizing || isHovering }
-
-  override init(frame: CGRect) {
-    super.init(frame: frame)
-    backgroundColor = .clear
-    isExclusiveTouch = true
-
-    pill.isUserInteractionEnabled = false
-    pill.frame = CGRect(origin: .zero, size: PadColumnSizing.pillSize)
-    pill.layer.cornerRadius = PadColumnSizing.pillSize.width / 2
-    pill.layer.cornerCurve = .continuous
-    pill.layer.borderWidth = 1
-    pill.layer.shadowColor = UIColor.black.cgColor
-    pill.layer.shadowOpacity = 0.18
-    pill.layer.shadowRadius = 5
-    pill.layer.shadowOffset = CGSize(width: 0, height: 3)
-
-    let dotSize: CGFloat = 3
-    let dotGap: CGFloat = 4
-    let totalDotsHeight = CGFloat(dots.count) * dotSize + CGFloat(dots.count - 1) * dotGap
-    let dotX = (PadColumnSizing.pillSize.width - dotSize) / 2
-    let startY = (PadColumnSizing.pillSize.height - totalDotsHeight) / 2
-    for (index, dot) in dots.enumerated() {
-      dot.isUserInteractionEnabled = false
-      dot.frame = CGRect(
-        x: dotX,
-        y: startY + CGFloat(index) * (dotSize + dotGap),
-        width: dotSize,
-        height: dotSize
-      )
-      dot.layer.cornerRadius = dotSize / 2
-      pill.addSubview(dot)
-    }
-    addSubview(pill)
-
-    let hover = UIHoverGestureRecognizer(target: self, action: #selector(handleHover(_:)))
-    addGestureRecognizer(hover)
-    addInteraction(UIPointerInteraction(delegate: self))
-
-    isAccessibilityElement = true
-    accessibilityTraits = .adjustable
-    accessibilityIdentifier = "nessie.pad.columnSplitter"
-    accessibilityLabel = L("Resize sidebar")
-
-    updateAppearance(animated: false)
-  }
-
-  @available(*, unavailable)
-  required init?(coder: NSCoder) { nil }
-
-  override var accessibilityFrame: CGRect {
-    get { UIAccessibility.convertToScreenCoordinates(PadColumnSizing.pillHitRect(in: bounds), in: self) }
-    set {}
-  }
-
-  override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
-    PadColumnSizing.splitterClaimsPoint(
-      point,
-      in: bounds,
-      isPillVisible: isShown,
-      isHoverEvent: event?.type == .hover
-    )
-  }
-
-  override func layoutSubviews() {
-    super.layoutSubviews()
-    pill.bounds = CGRect(origin: .zero, size: PadColumnSizing.pillSize)
-    pill.center = CGPoint(x: bounds.midX, y: bounds.midY)
-  }
-
-  func applyPalette(_ palette: ChatPalette) {
-    panelFill = UIColor(palette.color("panel", default: palette.surface))
-    restingBorder = UIColor(palette.color("borderStrong", default: palette.divider))
-    restingDots = UIColor(palette.textMuted)
-    activeColor = UIColor(palette.accent)
-    accessibilityLabel = L("Resize sidebar")
-    updateAppearance(animated: false)
-  }
-
-  func updateAccessibility(width: CGFloat, totalWidth: CGFloat) {
-    let percent = Int(round(PadColumnSizing.fraction(for: width, totalWidth: totalWidth) * 100))
-    accessibilityValue = "\(percent)%"
-  }
-
-  func reveal() {
-    cancelHide()
-    guard !isRevealed else { return }
-    isRevealed = true
-    updateAppearance(animated: true)
-  }
-
-  func revealAndScheduleHide() {
-    reveal()
-    scheduleHide()
-  }
-
-  func beginResize() {
-    cancelHide()
-    isActivelyResizing = true
-    isRevealed = true
-    updateAppearance(animated: true)
-  }
-
-  func endResize(keepRevealedBriefly: Bool) {
-    if keepRevealedBriefly {
-      isActivelyResizing = false
-      updateAppearance(animated: true)
-      scheduleHide()
-    } else {
-      hideImmediately()
+  let supplementary: UINavigationController
+  let detail: UINavigationController
+  let divider = UIView()
+  private let dragHandle = UIView()
+  private var customWidth: CGFloat?
+  private var dragStartWidth: CGFloat = 0
+  private var lastTripleAvailable: Bool?
+  var onTripleColumnChanged: ((Bool) -> Void)?
+  var showsSupplementary = false {
+    didSet {
+      guard oldValue != showsSupplementary else { return }
+      viewIfLoaded?.setNeedsLayout()
     }
   }
 
-  func hideImmediately() {
-    cancelHide()
-    isActivelyResizing = false
-    isHovering = false
-    guard isRevealed || pill.alpha > 0 else { return }
-    isRevealed = false
-    updateAppearance(animated: false)
-  }
-
-  private func scheduleHide() {
-    cancelHide()
-    let work = DispatchWorkItem { [weak self] in
-      guard let self else { return }
-      self.hideWork = nil
-      guard !self.isActivelyResizing else { return }
-      self.isRevealed = false
-      self.updateAppearance(animated: true)
+  init(supplementary: UINavigationController, detail: UINavigationController, palette: ChatPalette) {
+    self.supplementary = supplementary
+    self.detail = detail
+    if let saved = UserDefaults.standard.object(forKey: Self.widthStorageKey) as? Double {
+      self.customWidth = CGFloat(saved)
     }
-    hideWork = work
-    DispatchQueue.main.asyncAfter(deadline: .now() + PadColumnSizing.autoHideDelay, execute: work)
+    super.init(nibName: nil, bundle: nil)
+    divider.backgroundColor = UIColor(palette.divider)
+    dragHandle.backgroundColor = .clear
+    let pan = UIPanGestureRecognizer(target: self, action: #selector(handleSplitterPan(_:)))
+    dragHandle.addGestureRecognizer(pan)
   }
 
-  private func cancelHide() {
-    hideWork?.cancel()
-    hideWork = nil
+  @MainActor required dynamic init?(coder aDecoder: NSCoder) {
+    fatalError("init(coder:) is not supported")
   }
 
-  private func updateAppearance(animated: Bool) {
-    let shown = isShown
-    let border = (isActivelyResizing ? activeColor : restingBorder).resolvedColor(with: traitCollection)
-    let dotColor = (isActivelyResizing ? activeColor : restingDots).resolvedColor(with: traitCollection)
-    let fill = panelFill.resolvedColor(with: traitCollection)
-    let apply = {
-      self.pill.backgroundColor = fill
-      self.pill.layer.borderColor = border.cgColor
-      for dot in self.dots { dot.backgroundColor = dotColor }
-      self.pill.alpha = shown ? 1 : 0
-      self.pill.transform = shown ? .identity : CGAffineTransform(scaleX: 0.8, y: 0.8)
-    }
-    if animated && !UIAccessibility.isReduceMotionEnabled {
-      UIView.animate(
-        withDuration: 0.15,
-        delay: 0,
-        options: [.beginFromCurrentState, .allowUserInteraction],
-        animations: apply
-      )
-    } else {
-      apply()
-    }
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    view.backgroundColor = .clear
+    addChild(supplementary)
+    view.addSubview(supplementary.view)
+    supplementary.didMove(toParent: self)
+    view.addSubview(divider)
+    addChild(detail)
+    view.addSubview(detail.view)
+    detail.didMove(toParent: self)
+    view.addSubview(dragHandle)
   }
 
-  @objc private func handleHover(_ gesture: UIHoverGestureRecognizer) {
+  private func clampedWidth(for totalWidth: CGFloat) -> CGFloat {
+    let minWidth: CGFloat = 280
+    let maxWidth = max(minWidth, min(460, totalWidth - 320))
+    let fallback = min(380, max(320, floor(totalWidth * 0.36)))
+    return min(maxWidth, max(minWidth, customWidth ?? fallback))
+  }
+
+  @objc private func handleSplitterPan(_ gesture: UIPanGestureRecognizer) {
+    let totalWidth = view.bounds.width
+    guard totalWidth >= 620 else { return }
+    let rtl = view.effectiveUserInterfaceLayoutDirection == .rightToLeft
     switch gesture.state {
-    case .began, .changed:
-      if !isHovering {
-        isHovering = true
-        updateAppearance(animated: true)
-      }
-    case .ended, .cancelled:
-      if isHovering {
-        isHovering = false
-        updateAppearance(animated: true)
+    case .began:
+      dragStartWidth = supplementary.view.frame.width > 0 ? supplementary.view.frame.width : clampedWidth(for: totalWidth)
+    case .changed:
+      let rawDelta = gesture.translation(in: view).x
+      let delta = rtl ? -rawDelta : rawDelta
+      let minWidth: CGFloat = 280
+      let maxWidth = max(minWidth, min(460, totalWidth - 320))
+      customWidth = min(maxWidth, max(minWidth, dragStartWidth + delta))
+      view.setNeedsLayout()
+      view.layoutIfNeeded()
+    case .ended, .cancelled, .failed:
+      if let customWidth {
+        UserDefaults.standard.set(Double(customWidth), forKey: Self.widthStorageKey)
       }
     default:
       break
     }
   }
 
-  func pointerInteraction(
-    _ interaction: UIPointerInteraction,
-    styleFor region: UIPointerRegion
-  ) -> UIPointerStyle? {
-    UIPointerStyle(
-      shape: .verticalBeam(length: PadColumnSizing.pillSize.height),
-      constrainedAxes: .horizontal
-    )
-  }
-
-  override func accessibilityIncrement() {
-    reveal()
-    onStep?(PadColumnSizing.accessibilityStep)
-    scheduleHide()
-  }
-
-  override func accessibilityDecrement() {
-    reveal()
-    onStep?(-PadColumnSizing.accessibilityStep)
-    scheduleHide()
+  override func viewDidLayoutSubviews() {
+    super.viewDidLayoutSubviews()
+    let bounds = view.bounds
+    let available = bounds.width >= 620
+    let useTriple = showsSupplementary && available
+    if lastTripleAvailable != available {
+      lastTripleAvailable = available
+      DispatchQueue.main.async { [weak self] in
+        self?.onTripleColumnChanged?(available)
+      }
+    }
+    supplementary.view.isHidden = !useTriple
+    divider.isHidden = !useTriple
+    dragHandle.isHidden = !useTriple
+    if useTriple {
+      let supWidth = clampedWidth(for: bounds.width)
+      supplementary.view.frame = CGRect(x: 0, y: 0, width: supWidth, height: bounds.height)
+      divider.frame = CGRect(x: supWidth, y: 0, width: 1, height: bounds.height)
+      dragHandle.frame = CGRect(x: supWidth - 5.5, y: 0, width: 12, height: bounds.height)
+      detail.view.frame = CGRect(
+        x: supWidth + 1,
+        y: 0,
+        width: max(0, bounds.width - supWidth - 1),
+        height: bounds.height
+      )
+    } else {
+      detail.view.frame = bounds
+    }
   }
 }
 
 /// The iPad's own columns. The leading one is a navigation stack of its own: the app's
 /// sections, and over them the list of the section the page stands in, drawn from the rows
-/// the page publishes. The trailing one is the navigation stack every screen is pushed on
-/// (`PhoneStackHost`), exactly as on an iPhone.
-///
-/// The page still decides where a press leads. It keeps its own two-column layout with its
-/// list column out of sight, so the document shows the detail and nothing else.
+/// the page publishes. For Inbox/Mail, an optional supplementary column (`320–380pt`) sits beside
+/// the trailing detail stack.
 /// Rulebook: docs/navigation/native-stack.md, "iPad".
 @MainActor
 final class PadColumns: NSObject, UINavigationControllerDelegate, UIGestureRecognizerDelegate {
@@ -332,6 +221,9 @@ final class PadColumns: NSObject, UINavigationControllerDelegate, UIGestureRecog
   let splitter = PadColumnSplitterView()
   private unowned let detail: UINavigationController
   var onColumnResize: (() -> Void)?
+  let supplementary = UINavigationController()
+  private let secondaryContainer: PadSecondaryContainer
+  private(set) var supplementaryController: InboxScreenController?
   private let state = PadSectionsState()
   private let root = UIHostingController(rootView: AnyView(EmptyView()))
   private let palette: ChatPalette
@@ -391,6 +283,7 @@ final class PadColumns: NSObject, UINavigationControllerDelegate, UIGestureRecog
     self.palette = palette
     toShell = shell
     self.command = command
+    self.secondaryContainer = PadSecondaryContainer(supplementary: supplementary, detail: detail, palette: palette)
     super.init()
     root.rootView = AnyView(LocalizedChatRoot(
       palette: palette,
@@ -400,7 +293,7 @@ final class PadColumns: NSObject, UINavigationControllerDelegate, UIGestureRecog
     list.setViewControllers([root], animated: false)
     list.delegate = self
     split.setViewController(list, for: .primary)
-    split.setViewController(detail, for: .secondary)
+    split.setViewController(secondaryContainer, for: .secondary)
     split.preferredPrimaryColumnWidth = PadColumnSizing.defaultWidth
     split.minimumPrimaryColumnWidth = PadColumnSizing.minWidth
     split.maximumPrimaryColumnWidth = PadColumnSizing.maxCap
@@ -501,9 +394,10 @@ final class PadColumns: NSObject, UINavigationControllerDelegate, UIGestureRecog
 
   private func seamX(in surface: UIView) -> CGFloat {
     let rtl = split.view.effectiveUserInterfaceLayoutDirection == .rightToLeft
-    let detailFrame = detail.view.isDescendant(of: surface) ? detail.view.convert(detail.view.bounds, to: surface) : .zero
-    if detailFrame.width > 0 {
-      return rtl ? detailFrame.maxX : detailFrame.minX
+    let secondary: UIView = secondaryContainer.view
+    let frame = secondary.isDescendant(of: surface) ? secondary.convert(secondary.bounds, to: surface) : .zero
+    if frame.width > 0 {
+      return rtl ? frame.maxX : frame.minX
     }
     let col = split.primaryColumnWidth > 0 ? split.primaryColumnWidth : activeWidth
     return rtl ? surface.bounds.width - col : col
@@ -597,10 +491,42 @@ final class PadColumns: NSObject, UINavigationControllerDelegate, UIGestureRecog
     splitter.updateAccessibility(width: activeWidth, totalWidth: surface.bounds.width)
   }
 
+  var canShowSupplementary: Bool {
+    let secondaryWidth = secondaryContainer.viewIfLoaded?.bounds.width ?? 0
+    if secondaryWidth > 0 { return secondaryWidth >= 620 }
+    let totalWidth = split.view.bounds.width
+    let primaryWidth = wide ? split.preferredPrimaryColumnWidth : 0
+    return (totalWidth - primaryWidth) >= 620
+  }
+
+  var onSupplementaryAvailabilityChanged: ((Bool) -> Void)? {
+    get { secondaryContainer.onTripleColumnChanged }
+    set { secondaryContainer.onTripleColumnChanged = newValue }
+  }
+
+  func setSupplementary(_ controller: InboxScreenController?) {
+    guard let controller else {
+      supplementaryController = nil
+      secondaryContainer.showsSupplementary = false
+      if !supplementary.viewControllers.isEmpty {
+        supplementary.setViewControllers([], animated: false)
+      }
+      return
+    }
+    if supplementaryController !== controller {
+      supplementaryController = controller
+      supplementary.setViewControllers([controller], animated: false)
+    }
+    secondaryContainer.showsSupplementary = true
+    applyCover()
+  }
+
   func paletteChanged() {
     split.view.backgroundColor = UIColor(palette.list)
     homeController?.updateSurface(UIColor(palette.list))
     splitter.applyPalette(palette)
+    secondaryContainer.divider.backgroundColor = UIColor(palette.divider)
+    supplementaryController?.updateSurface(UIColor(palette.surface))
     rootBar = nil
     listBar = nil
     refreshBars()
@@ -620,6 +546,11 @@ final class PadColumns: NSObject, UINavigationControllerDelegate, UIGestureRecog
     let waits = covered && list.viewControllers.count > 1
     if list.view.isUserInteractionEnabled == waits { list.view.isUserInteractionEnabled = !waits }
     list.view.alpha = waits ? 0.55 : 1
+    let waitsSupplementary = covered && secondaryContainer.showsSupplementary
+    if supplementary.view.isUserInteractionEnabled == waitsSupplementary {
+      supplementary.view.isUserInteractionEnabled = !waitsSupplementary
+    }
+    supplementary.view.alpha = waitsSupplementary ? 0.55 : 1
   }
 
   // MARK: - What the shell and the page say
@@ -701,6 +632,7 @@ final class PadColumns: NSObject, UINavigationControllerDelegate, UIGestureRecog
     homeController = nil
     listBar = nil
     signedIn = false
+    setSupplementary(nil)
     wanted = [root]
     list.setViewControllers([root], animated: false)
     arrange()
