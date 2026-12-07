@@ -261,6 +261,13 @@ path and admitted user, organisation and team. Filters replace the affected
 reads. A replacement grant revalidates protected data within the same scope
 before the page exposes it again.
 
+The API reads the selected team from the signed bearer. After a 401, an
+in-flight native GET can retry once when the signed-in shell supplies a
+replacement for the same grant. Mail and Clients keep their screen state
+while that read recovers. The routed composer asks for renewal through its
+own grant and keeps its fields and draft. A refused write is reported to
+the caller and is never replayed by credential renewal.
+
 The installed shell supplies the admin origin for native previews and public
 links. The Google channel setup return is tied to the admitted document's origin
 and team prefix.
