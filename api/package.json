@@ -265,6 +265,7 @@
     "test:agent-owner-source": "node --test --test-concurrency=1 --import tsx test/agent-create-followup-authority-postgres.test.ts test/private-agent-conversation-db.test.ts test/private-agent-conversation-route-postgres.test.ts",
     "test:website-chat-localization": "node --test --import tsx test/website-chat-localization.test.ts",
     "test:model-ladder": "node --max-old-space-size=512 --test --test-concurrency=1 --import tsx test/inference-model-test.test.ts test/ledger-agent-model-catalog.test.ts test/inference-model-catalog-routes.test.ts test/model-tiers-routes-postgres.test.ts",
+    "test:finance-payroll-records": "node --test --test-concurrency=1 --import tsx test/finance-payroll-records.test.ts",
     "test:finance-money": "node --test --test-concurrency=1 --import tsx \"test/finance-money*.test.ts\"",
     "test:finance-clients": "node --test --test-concurrency=1 --import tsx \"test/finance-clients*.test.ts\" test/comms-crm-records-create-admission.test.ts",
     "test:finance-schedule": "node --test --test-concurrency=1 --import tsx test/finance-schedule.test.ts test/finance-schedule-time.test.ts",

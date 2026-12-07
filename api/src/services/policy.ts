@@ -15,6 +15,7 @@ import {
   resolveDecision,
   type PolicyRuleRow,
 } from '@nessie/team-admin'
+import { isPayrollResource, supportedPayrollConditions } from './finance-payroll/policy.js'
 import { financePolicyActor } from './finance-authority.js'
 import type { FinanceNativeRequirement } from './finance-native-access.js'
 
@@ -47,9 +48,11 @@ const validNativeAction = (check: PolicyCheck) => !isNativeResource(check.resour
 
 const selectedTeamRules = (rows: PolicyRuleRow[], teamId: string | null | undefined) =>
   rows.filter(row => row.scope === 'team' && row.scopeId === teamId)
+    .flatMap(row => !isPayrollResource(row.resourceType) || supportedPayrollConditions(row.conditions) ? [row]
+      : row.effect === 'deny' ? [{ ...row, conditions: null }] : [])
 
 const teamOnly = (resource: PolicyResourceType) =>
-  resource === recovery || resource === 'finance_payroll_people' || resource === 'finance_payroll_run'
+  resource === recovery || isPayrollResource(resource)
 export const checkFinanceCashRecoveryPolicy = (db: Pick<PrismaClient, '$queryRaw'>, actor: AuthorizedActionContext,
   action: PolicyAction = 'view') => checkTeamFinancePolicy(db, actor, recovery, action)
 
