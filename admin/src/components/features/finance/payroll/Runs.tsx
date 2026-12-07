@@ -75,7 +75,7 @@ export function PayrollRuns({ session, adding }: { session: PayrollSession; addi
         { key: 'number', header: t('payNumber'), render: p => p.employeeNumber },
         { key: 'needed', header: t('status'), render: () => <Pill size="sm" tone="warning">{t('needsTerms')}</Pill> },
       ]} empty={<p>{t('noAttention')}</p>} />
-      : <DataTable label={t('runs')} expandable={false} stackBelowSm rows={periods} rowKey={p => p.id}
+      : <DataTable viewportClassName="finance-table" label={t('runs')} expandable={false} stackBelowSm rows={periods} rowKey={p => p.id}
         onRowClick={p => { void open(runPath(p.id)) }} columns={[
           { key: 'period', header: t('period'), render: p => <span className="tabular-nums">{periodName(p)}</span> },
           { key: 'pay', header: t('payOn'), render: p => <time className="tabular-nums" dateTime={p.payOn}>{date(p.payOn)}</time> },
