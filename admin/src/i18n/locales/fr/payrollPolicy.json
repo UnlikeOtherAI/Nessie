@@ -1,0 +1,2340 @@
+{
+  "fields": {
+    "AT": {
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "domesticEmploymentOnly": {
+        "label": "Emploi national et assurance",
+        "help": "L'employé réside, travaille et est assuré uniquement dans ce pays, pour un seul employeur. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "noAdditionalRelief": {
+        "label": "Crédits et allégements d'impôt",
+        "help": "Uniquement le crédit transport standard. Aucune allocation ni aucune exonération familiale, de navette ou autre. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "noPayrollAdjustments": {
+        "label": "Autres ajustements de paie",
+        "help": "Aucun arriéré, absence, correction, règlement annuel, saisie ou autre retenue sur salaire. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "onlyCashSalary": {
+        "label": "Paiements de salaire inclus",
+        "help": "Un seul versement de salaire ordinaire. Aucune prime, rémunération spéciale, avantage en nature ou remboursement. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "ordinaryEmployment": {
+        "label": "Admissibilité du salarié",
+        "help": "Employé régulier du secteur privé, mois complet payé, sans statut de retraité, d'invalidité ou de stagiaire. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "ordinarySalariedEmployee": {
+        "label": "Statut de salarié",
+        "help": "Salarié ASVG de moins de 60 ans, soumis aux cotisations AK et logement, sans prélèvements sectoriels. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "severanceContributionsDue": {
+        "label": "Contributions Abfertigung Neu",
+        "help": "Abfertigung Neu s'applique pour l'ensemble du mois après le premier mois sans cotisation. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "soleEmployeeAtEstablishment": {
+        "label": "Employés de l'établissement",
+        "help": "Seul employé dans la base de paie de l'établissement ce mois-ci pour la DB, la DZ et l'arrondi de l'impôt communal. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "standardEmployerLevies": {
+        "label": "Prélèvements employeur",
+        "help": "Membre WKO versant la DB, la DZ de Salzbourg et l'impôt communal en plein, sans réduction ni exonération. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "withholdingMethod": {
+        "label": "Méthode de retenue à la source",
+        "help": "L'employeur applique le barème d'impôt mensuel du BMF sur la base de salaire réelle au centime près (LStR 813b). Veuillez consulter la fiche d'impôt ou l'avis de retenue à la source en cours.",
+        "choices": {
+          "vBMF_813B": "Je confirme"
+        }
+      },
+      "workState": {
+        "label": "Lieu de travail",
+        "help": "Employé et établissement imposable situés à Salzbourg. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vSalzburg": "Je confirme"
+        }
+      }
+    },
+    "BE": {
+      "accidentInsurance": {
+        "label": "Prime d'assurance accidents de l'employeur",
+        "help": "Prime d'assurance accidents du travail de l'employeur réellement imputée à ce salaire, en EUR. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur."
+      },
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "confirmedCodes": {
+        "label": "Codes de cotisation employeur",
+        "help": "Les codes employeur applicables à ce salaire sont 495/0, 255/0, 256/0, 809/0, 810/0, 831/0, 859/0 et, si sélectionné, 852/0. Aucune autre cotisation, exonération ou réduction employeur ne s'applique. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Emploi national et assurance",
+        "help": "Employé adulte du secteur privé résidant, travaillant et pleinement assuré dans le pays indiqué. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "household": {
+        "label": "Situation du foyer fiscal",
+        "help": "Le conjoint perçoit plus de EUR 290 net/mois en vertu de l'Annexe III §11. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vjoint-assessment-spouse-earned-net-over-290": "Je confirme"
+        }
+      },
+      "noTaxAdjustments": {
+        "label": "Allégements et ajustements fiscaux",
+        "help": "Aucune personne à charge, invalidité, retenue supplémentaire, réduction, assurance collective ou prime au travail. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "ordinaryMonth": {
+        "label": "Mois civil complet",
+        "help": "Un mois civil complet, payé au cours du même mois sous forme de salaire en espèces fixe unique. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "ordinaryPayOnly": {
+        "label": "Paiements de salaire inclus",
+        "help": "Aucune prime, complément de congé payé, heures supplémentaires, salaire de maladie, avantage en nature, frais, retenues nettes, sacrifice de salaire, statut spécial, correction ou paiement exceptionnel dans cette paie. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "owes852": {
+        "label": "Redevance par groupe de risque ONSS 852/0",
+        "help": "La cotisation de groupe de risque 852/0 est-elle due sur ce salaire au titre de la classification ONSS de l'employeur ? Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vtrue": "Oui",
+          "vfalse": "Non"
+        }
+      },
+      "owes859": {
+        "label": "Redevance de chômage ONSS 859/0",
+        "help": "La cotisation ordinaire de chômage temporaire 859/0 s'applique, sans exemption ministérielle. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "regime": {
+        "label": "Régime de paie",
+        "help": "Les codes DmfA 010 et 495 ainsi que la commission paritaire CP 200 s'appliquent. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vdmfa-010-495-cp200": "Je confirme"
+        }
+      },
+      "smallEmployer": {
+        "label": "Taille et classification de l'employeur",
+        "help": "Employeur commercial de moins de 10 employés, FFE de type 809/0 et FFE spécial de type 810/0. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "steadyQuarter": {
+        "label": "Rémunération régulière sur toute la période trimestrielle",
+        "help": "Même salaire brut mensuel ordinaire sur l'ensemble du trimestre. Aucun autre salaire ni régularisation trimestrielle. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      }
+    },
+    "BG": {
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "economicActivity": {
+        "label": "Code d'activité économique de l'employeur",
+        "help": "Code d'activité économique de l'employeur, IT, infrastructure informatique, ou juridique/comptable Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "v62": "62 – Services informatiques",
+          "v63": "63 – Infrastructure informatique",
+          "v69": "69 – Services juridiques et comptables"
+        }
+      },
+      "occupationGroup": {
+        "label": "Groupe de qualification professionnelle",
+        "help": "Groupe de qualification professionnelle 1–9 en Annexe 1/1A Veuillez vérifier le contrat de travail et le dossier de paie de l'employé."
+      },
+      "pensionCoverage": {
+        "label": "Couverture retraite",
+        "help": "Couverture confirmée : caisse universelle de pension pour les naissances postérieures à 1959, ou État uniquement pour les naissances antérieures à 1960 ou l'option visée à l'article 4b Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vuniversal-fund": "Caisse universelle de pension",
+          "vstate-only": "Pension d'État uniquement"
+        }
+      },
+      "profile": {
+        "label": "Éligibilité à l'emploi et à la paie",
+        "help": "Confirmez la résidence bulgare, le contrat de catégorie III du secteur privé national à temps plein pour l'ensemble du mois. Un seul emploi et une seule assiette d'assurance, salaire ordinaire en EUR uniquement, couverture sociale et médicale complète. Aucun allègement, assiette ajustée, autre retenue, congé, avantage, fonds spécial ou régularisation fiscale annuelle. Vérifiez le contrat, les déclarations de l'employé et les registres de paie de l'employeur pour chaque condition.",
+        "choices": {
+          "vresident-private-category-3-full-month": "Je confirme"
+        }
+      }
+    },
+    "CY": {
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "holidayFund": {
+        "label": "Exemption au Central Holiday Fund",
+        "help": "L'employeur bénéficie d'une exemption approuvée du Central Holiday Fund Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vapproved-exemption": "Je confirme"
+        }
+      },
+      "profile": {
+        "label": "Éligibilité à l'emploi et à la paie",
+        "help": "Confirmez la résidence chypriote, l'assujettissement complet à titre d'employé ordinaire du secteur privé d'âge inférieur à l'âge de la pension, un seul employeur, 12 salaires mensuels en espèces égaux pour l'ensemble de l'année 2026. Revenu mondial unique. Aucune prime, aucun avantage, aucun autre fonds, aucune cotisation sectorielle, aucune exemption, aucune interruption, aucune retenue ni ajustement. Vérifiez le contrat, les déclarations de l'employé et les registres de paie de l'employeur pour chaque condition.",
+        "choices": {
+          "vresident-private-fixed-12-salaries": "Je confirme"
+        }
+      },
+      "td59": {
+        "label": "Déclaration TD59 signée",
+        "help": "TD59 actuel signé : salaire uniquement, réclamation des seules cotisations obligatoires à la Social Insurance et au GHS, aucun autre revenu ni allègement",
+        "choices": {
+          "vsalary-si-ghs-only": "Je confirme"
+        }
+      }
+    },
+    "CZ": {
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "basicAllowanceClaimed": {
+        "label": "Déclaration d'allèvement de base",
+        "help": "L'employé a-t-il demandé l'allocation mensuelle de base par déclaration auprès de cet employeur ? Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vtrue": "Oui",
+          "vfalse": "Non"
+        }
+      },
+      "domesticEmploymentOnly": {
+        "label": "Emploi national et assurance",
+        "help": "L'employé réside, travaille et est assuré uniquement dans ce pays, pour un seul employeur. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "noOtherTaxCredits": {
+        "label": "Autres crédits d'impôt",
+        "help": "Non. Aucune allocation pour enfant ni réduction d'impôt au-delà de l'allocation de base déclarée. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "noPayrollAdjustments": {
+        "label": "Autres ajustements de paie",
+        "help": "Aucun arriéré, absence, correction, règlement annuel, saisie ou autre retenue sur salaire. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "onlyCashSalary": {
+        "label": "Paiements de salaire inclus",
+        "help": "Un seul versement de salaire ordinaire. Aucune prime, rémunération spéciale, avantage en nature ou remboursement. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "ordinaryEmployment": {
+        "label": "Admissibilité du salarié",
+        "help": "Employé régulier du secteur privé, mois complet payé, sans statut de retraité, d'invalidité ou de stagiaire. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "priorSocialBase": {
+        "label": "Base d'assurance sociale avant ce versement",
+        "help": "Oui. L'assiette d'évaluation préalable 2026 est déjà comptabilisée dans le plafond annuel d'assurance sociale chez cet employeur. Veuillez consulter le registre de paie de la période."
+      },
+      "soleEmployeeInRateGroup": {
+        "label": "Employés du groupe de cotisation",
+        "help": "Oui. Seul employé du groupe de cotisations employeur ordinaire ce mois-ci ; l'arrondi d'agrégat lui est donc attribuable. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "standardInsurance": {
+        "label": "Couverture en assurance sociale",
+        "help": "Oui. Emploi assuré ordinaire. Aucun travail dangereux, aucune réduction de cotisation, aucun régime saisonnier ou spécial. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      }
+    },
+    "DE": {
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "childlessAge24To59": {
+        "label": "Supplément de garde pour personne sans enfant à charge",
+        "help": "Oui. Âgé de 24 à 59 ans pendant tout le mois et soumis à la majoration de garde pour personnes sans enfant. Veuillez vérifier la date de naissance de l'employé dans le dossier du personnel.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "domesticEmploymentOnly": {
+        "label": "Emploi national et assurance",
+        "help": "L'employé réside, travaille et est assuré uniquement dans ce pays, pour un seul employeur. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "employerLevies": {
+        "label": "Prélèvements employeur",
+        "help": "Oui. L'employeur verse les cotisations standard TK U1, U2 et la taxe d'insolvabilité. Aucune taxe mensuelle sectorielle spécifique. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vTK_STANDARD_U1": "Je confirme"
+        }
+      },
+      "healthFund": {
+        "label": "Caisse d'assurance maladie légale",
+        "help": "Oui. Adhésion obligatoire à la TK au tarif général, y compris les prestations en cas de maladie. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vTK": "Je confirme"
+        }
+      },
+      "noChurchTax": {
+        "label": "Taxe d'Église",
+        "help": "Non. Aucune adhésion à l'impôt ecclésiastique ni aucune retenue à la source. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "noPayrollAdjustments": {
+        "label": "Autres ajustements de paie",
+        "help": "Aucun arriéré, absence, correction, règlement annuel, saisie ou autre retenue sur salaire. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "noTaxAdjustments": {
+        "label": "Allégements et ajustements fiscaux",
+        "help": "Non. Aucune allocation pour enfant, aucun complément ou retenue ELStAM, aucune prestation de pension ni conversion de salaire. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "onlyCashSalary": {
+        "label": "Paiements de salaire inclus",
+        "help": "Un seul versement de salaire ordinaire. Aucune prime, rémunération spéciale, avantage en nature ou remboursement. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "ordinaryEmployment": {
+        "label": "Admissibilité du salarié",
+        "help": "Employé régulier du secteur privé, mois complet payé, sans statut de retraité, d'invalidité ou de stagiaire. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "standardSocialInsurance": {
+        "label": "Couverture en assurance sociale",
+        "help": "Oui. Couverture complète en pension, chômage et soins de longue durée, en dehors de la zone de transition. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "taxClass": {
+        "label": "Classe d'imposition",
+        "help": "Oui. Classe d'imposition ELStAM I pour toute la période. Veuillez consulter la fiche d'impôt ou l'avis de retenue à la source en cours.",
+        "choices": {
+          "vI": "Je confirme"
+        }
+      },
+      "workState": {
+        "label": "Lieu de travail",
+        "help": "Oui. Lieu de travail en Bavière. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vBY": "Je confirme"
+        }
+      }
+    },
+    "DK": {
+      "atpHours": {
+        "label": "Heures comptabilisées pour l'ATP",
+        "help": "Oui. Heures ouvrables ouvrant droit à l'ATP pour le mois, y compris les absences rémunérées. Veuillez vérifier le relevé des horaires et le registre de paie pour cette période."
+      },
+      "availableAllowance": {
+        "label": "Allocation disponible pour ce paiement",
+        "help": "Oui. Allocation disponible pour ce paiement, y compris le report valide. Zéro sur le bikort. Veuillez vérifier l'eSkattekort actuel de l'employé."
+      },
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "birthYear": {
+        "label": "Année de naissance",
+        "help": "Année de naissance. Responsabilité AM de plein droit pour un adulte pendant toute l'année 2026. Veuillez vérifier la date de naissance de l'employé dans le dossier du personnel."
+      },
+      "card": {
+        "label": "Type de fiche d'impôt",
+        "help": "Veuillez utiliser la carte principale (hovedkort) ou la carte secondaire (bikort) indiquée pour cet emploi. Veuillez vérifier l'eSkattekort actuel de l'employé.",
+        "choices": {
+          "vmain": "Carte principale (hovedkort)",
+          "vsecondary": "Carte secondaire (bikort)"
+        }
+      },
+      "cardEffectiveFrom": {
+        "label": "Date de début de la fiche d'impôt",
+        "help": "Début du présent eSkattekort 2026 pour ce contrat de travail. Veuillez vérifier l'eSkattekort actuel de l'employé."
+      },
+      "cashSalaryOnly": {
+        "label": "Paiements de salaire inclus",
+        "help": "Uniquement le salaire brut en espèces. Aucun avantage en nature, rappel de salaire ou paiement exceptionnel. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Emploi national et assurance",
+        "help": "Salarié résident travaillant sur place, relevant du régime national de sécurité sociale. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "employeePension": {
+        "label": "Contribution de l'employé à la retraite",
+        "help": "Part salariale de la pension déductible gérée par l'employeur, à l'exclusion de l'ATP. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé."
+      },
+      "employerAllocations": {
+        "accidentInsurance": {
+          "label": "Prime d'assurance accidents de l'employeur",
+          "help": "Prime d'assurance accidents du travail obligatoire imputée. Veuillez consulter l'état du régime de l'employeur ou la facture d'assurance correspondant à cette période de paie."
+        },
+        "aes": {
+          "label": "Contribution pour maladie professionnelle AES",
+          "help": "Contribution AES aux maladies professionnelles correspondant au code de branche. Veuillez consulter l'état du régime de l'employeur ou la facture d'assurance correspondant à cette période de paie."
+        },
+        "apprenticeshipAub": {
+          "label": "Læreplads-AUB contribution",
+          "help": "Contribution Læreplads-AUB imputée, le cas échéant. Veuillez consulter l'état du régime de l'employeur ou la facture d'assurance correspondant à cette période de paie."
+        },
+        "aub": {
+          "label": "Contribution de formation AUB",
+          "help": "Contribution AUB formation après déduction du nombre de salariés de l'employeur, le cas échéant. Veuillez consulter l'état du régime de l'employeur ou la facture d'assurance correspondant à cette période de paie."
+        },
+        "barsel": {
+          "label": "Contribution au régime de maternité",
+          "help": "Montant du régime privé de maternité, y compris la contribution Barsel.dk applicable. Veuillez consulter l'état du régime de l'employeur ou la facture d'assurance correspondant à cette période de paie."
+        },
+        "feriekontoAdmin": {
+          "label": "FerieKonto administration charge",
+          "help": "Frais d'administration FerieKonto si l'employeur effectue une déclaration pour ce mois. Veuillez consulter l'état du régime de l'employeur ou la facture d'assurance correspondant à cette période de paie."
+        },
+        "financing": {
+          "label": "Finansieringsbidrag",
+          "help": "Finansieringsbidrag relatif à ce paiement. Veuillez consulter l'état du régime de l'employeur ou la facture d'assurance correspondant à cette période de paie."
+        },
+        "holidayFundAdmin": {
+          "label": "Lønmodtagernes Feriemidler administration charge",
+          "help": "Frais d'administration Lønmodtagernes Feriemidler. Veuillez consulter l'état du régime de l'employeur ou la facture d'assurance correspondant à cette période de paie."
+        }
+      },
+      "employerPension": {
+        "label": "Contribution de l'employeur à la retraite",
+        "help": "Part patronale de la pension pour ce paiement, à l'exclusion de l'ATP. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé."
+      },
+      "noOtherDeductions": {
+        "label": "Autres retenues",
+        "help": "Aucune retenue sur paie ni aucune cotisation au-delà des champs fournis. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "privateSectorAtpA": {
+        "label": "Catégorie ATP de l'employeur",
+        "help": "Employeur privé versant l'ATP A pour un salarié payé mensuellement. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "taxRounding": {
+        "label": "Arrondi du bulletin de paie",
+        "help": "L'employeur utilise la méthode de paie à l'øree exacte. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vore": "Je confirme"
+        }
+      },
+      "withholdingPercent": {
+        "label": "Taux de retenue à la source de la fiche d'impôt (%)",
+        "help": "Pourcentage de retenue à la source figurant sur l'eSkattekort en cours. Veuillez vérifier l'eSkattekort actuel de l'employé."
+      }
+    },
+    "EE": {
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "basicExemption": {
+        "label": "Exonération de base demandée",
+        "help": "Exonération de base mensuelle indiquée dans la demande écrite, de 0 EUR à 700. Saisir 0 en l'absence de demande. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs."
+      },
+      "pensionPercent": {
+        "label": "Taux de retraite du deuxième pilier (%)",
+        "help": "Pourcentage du deuxième pilier enregistré, en vigueur à la date de paiement. Saisir 0 si le salarié n'y participe pas. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "v0": "0",
+          "v2": "2",
+          "v4": "4",
+          "v6": "6"
+        }
+      },
+      "profile": {
+        "label": "Éligibilité à l'emploi et à la paie",
+        "help": "Oui, je confirme que ce salarié résident a un seul employeur privé national et un seul versement de salaire en espèces pour un mois complet de travail en 2026. L'emploi, la fiscalité et la sécurité sociale sont nationaux. Le salarié n'atteint pas l'âge de la retraite pendant toute l'année 2026. Il n'y a aucun avantage en nature, aucune absence, aucune réduction spéciale, aucun paiement supplémentaire, aucun rappel de salaire ni aucun taux d'assurance spécial. Cet employeur est redevable de l'impôt social ordinaire avec le plancher mensuel complet et des primes chômage. Vérifiez le contrat, les déclarations de l'employé et les registres de paie de l'employeur pour chaque condition.",
+        "choices": {
+          "vresident-single-employer-full-month": "Je confirme"
+        }
+      }
+    },
+    "ES": {
+      "accidentTariff": {
+        "label": "Taux de cotisation accidents du travail",
+        "help": "Le salarié est affilié au tarif CNAE 62, avec un IT de 0,80 % et un IMS de 0,70 %. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vCNAE-62": "Je confirme"
+        }
+      },
+      "ageAtYearEnd": {
+        "label": "Âge en fin d'année",
+        "help": "Veuillez indiquer l'âge du salarié au 31 décembre 2026 (18–64 ans). Veuillez vérifier la date de naissance de l'employé dans le dossier du personnel."
+      },
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "contract": {
+        "label": "Contrat de travail",
+        "help": "Le salarié est titulaire d'un contrat à durée indéterminée à temps plein. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vpermanent-full-time": "Je confirme"
+        }
+      },
+      "contributionGroup": {
+        "label": "Groupe de cotisation à la sécurité sociale",
+        "help": "Groupe de cotisation au Régime général pour la mensualité. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur."
+      },
+      "contributionRelief": {
+        "label": "Allègement de cotisation",
+        "help": "Aucune cotisation réduite, aucune incitation, aucune bonification et aucune exonération ne s'applique. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vfalse": "Je confirme"
+        }
+      },
+      "disability": {
+        "label": "Situation de handicap du salarié",
+        "help": "Le salarié ne présente aucune situation de handicap au sens de la fiscalité de la paie. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vfalse": "Je confirme"
+        }
+      },
+      "familySituation": {
+        "label": "Situation familiale sur le Modelo 145",
+        "help": "Le salarié a déclaré la situation 3 sur le Modelo 145. Veuillez vérifier le Modelo 145 signé par le salarié.",
+        "choices": {
+          "vmodelo-145-situation-3": "Je confirme"
+        }
+      },
+      "fixedFullYearPay": {
+        "label": "Rémunération régulière sur l'ensemble de l'année",
+        "help": "Un seul employeur sur l'ensemble de l'année 2026, avec 12 paiements en numéraire égaux. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "geographicMobility": {
+        "label": "Allègement pour mobilité géographique",
+        "help": "Aucune réduction pour mobilité géographique ne s'applique. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vfalse": "Je confirme"
+        }
+      },
+      "maintenancePayments": {
+        "label": "Pensions alimentaires versées",
+        "help": "Aucune pension alimentaire versée n'incide sur la retenue à la source. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vfalse": "Je confirme"
+        }
+      },
+      "otherDeductions": {
+        "label": "Autres retenues",
+        "help": "Aucune déduction volontaire, aucune saisie et aucune retenue supplémentaire. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vfalse": "Je confirme"
+        }
+      },
+      "otherPay": {
+        "label": "Paiements supplémentaires et absences",
+        "help": "Aucune prime, aucun avantage en nature, aucune absence, aucune heure supplémentaire, aucun arriéré et aucun ajustement. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vfalse": "Je confirme"
+        }
+      },
+      "payKind": {
+        "label": "Période de paie et type de rémunération",
+        "help": "Un mois complet de salaire ordinaire versé au mois au titre duquel il est dû. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vordinary-same-month": "Je confirme"
+        }
+      },
+      "qualifyingRelatives": {
+        "label": "Enfants et ascendants ouvrant droit à réduction",
+        "help": "Aucun enfant ni ascendant ouvrant droit à réduction. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "v0": "Je confirme"
+        }
+      },
+      "rateRegularisation": {
+        "label": "Ajustement du taux de retenue à la source",
+        "help": "Aucun recalcul du fait d'une modification du salaire, de la situation d'emploi ou de faits personnels. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vfalse": "Je confirme"
+        }
+      },
+      "residence": {
+        "label": "Résidence fiscale",
+        "help": "Le salarié est résident fiscal dans la Communauté de Madrid. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vES-MD": "Je confirme"
+        }
+      },
+      "salarySchedule": {
+        "label": "Calendrier de versement du salaire",
+        "help": "Le salarié perçoit 12 paiements égaux, y compris les versements extraordinaires de salaire. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "v12-equal-including-extras": "Je confirme"
+        }
+      },
+      "sector": {
+        "label": "Secteur de l'employeur",
+        "help": "Employeur immatriculé dans la programmation informatique ou le conseil en technologies de l'information (CNAE 62). Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vCNAE-62": "Je confirme"
+        }
+      },
+      "specialTaxRegime": {
+        "label": "Traitement fiscal spécial",
+        "help": "IRPF résident ordinaire, sans régime spécial ni réduction. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vfalse": "Je confirme"
+        }
+      },
+      "workRegion": {
+        "label": "Lieu de travail",
+        "help": "Le salarié travaille dans la Communauté de Madrid. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vES-MD": "Je confirme"
+        }
+      }
+    },
+    "FI": {
+      "accidentPercent": {
+        "label": "Taux d'assurance accidents de l'employeur (%)",
+        "help": "Taux réel d'accidents du travail et de maladies professionnelles figurant sur la police de l'employeur. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur."
+      },
+      "additionalPercent": {
+        "label": "Taux additionnel de la fiche d'impôt (%)",
+        "help": "Saisissez le taux applicable aux rémunérations dépassant la limite de revenu figurant sur l'attestation fiscale en cours. Veuillez consulter la fiche d'impôt ou l'avis de retenue à la source en cours."
+      },
+      "ageThroughoutMonth": {
+        "label": "Âge durant toute la période de paie",
+        "help": "Âge compris entre 18 et 64 ans pour l'ensemble du mois de paie. Veuillez vérifier la date de naissance de l'employé dans le dossier du personnel."
+      },
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "basePercent": {
+        "label": "Taux de la fiche d'impôt de base (%)",
+        "help": "Saisissez le taux applicable aux rémunérations jusqu'à la limite de revenu figurant sur l'attestation fiscale en cours. Veuillez consulter la fiche d'impôt ou l'avis de retenue à la source en cours."
+      },
+      "cardCeiling": {
+        "label": "Plafond de revenus figurant sur la fiche d'impôt",
+        "help": "Plafond de revenus figurant sur l'attestation de prélèvement à la source des salaires en cours. Veuillez consulter la fiche d'impôt ou l'avis de retenue à la source en cours."
+      },
+      "cardEffectiveFrom": {
+        "label": "Date de début de la fiche d'impôt",
+        "help": "Saisissez la date de début figurant sur l'attestation de prélèvement à la source des salaires en cours du salarié. Veuillez consulter la fiche d'impôt ou l'avis de retenue à la source en cours."
+      },
+      "cashSalaryOnly": {
+        "label": "Paiements de salaire inclus",
+        "help": "Uniquement le salaire brut en espèces. Aucun avantage en nature, rappel de salaire ou paiement exceptionnel. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Emploi national et assurance",
+        "help": "Salarié résident travaillant sur place, relevant du régime national de sécurité sociale. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "employerPensionPercent": {
+        "label": "Taux TyEL de l'employeur (%)",
+        "help": "Taux TyEL réel à la charge exclusive de l'employeur, tel que prévu au contrat d'assurance. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur."
+      },
+      "employerPriorAnnualWages": {
+        "label": "Salaires assurés par l'employeur au cours de l'année écoulée",
+        "help": "Rémunérations ordinaires antérieures assujetties à l'assurance chômage versées par cet employeur en 2026. Veuillez consulter le registre de paie de la période."
+      },
+      "fullMonthlyWage": {
+        "label": "Paiements effectués au cours du mois",
+        "help": "Un seul versement couvre l'intégralité de la rémunération mensuelle soumise à pension. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "groupLifePercent": {
+        "label": "Taux d'assurance-vie collective (%)",
+        "help": "Taux réel d'assurance-vie groupe prévu par l'accord, ou zéro si non applicable. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur."
+      },
+      "noOtherDeductions": {
+        "label": "Autres retenues",
+        "help": "Aucune retenue sur paie ni aucune cotisation au-delà des champs fournis. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "nonOwner": {
+        "label": "Statut de propriétaire et de marin",
+        "help": "Le salarié ne détient aucun intérêt dans l'entreprise et n'est pas marin. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "priorCardWages": {
+        "label": "Salaires déjà versés sous cette fiche d'impôt",
+        "help": "Rémunérations antérieures versées par cet organisme payeur au titre de la période de validité en cours de l'attestation. Veuillez consulter le registre de paie de la période."
+      },
+      "privateSectorTyel": {
+        "label": "Couverture TyEL de l'employeur",
+        "help": "Employeur ordinaire du secteur privé non agricole relevant du régime TyEL. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      }
+    },
+    "FR": {
+      "atMpRate": {
+        "label": "Taux AT/MP (%)",
+        "help": "Taux actuel (%) d'accident du travail / maladie professionnelle notifié pour cet établissement. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur."
+      },
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Emploi national et assurance",
+        "help": "Employé adulte du secteur privé résidant, travaillant et pleinement assuré dans le pays indiqué. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "firstPayrollThisYear": {
+        "label": "Première paie soumise à l'assurance cette année",
+        "help": "Premier bulletin de salaire mensuel assuré chez le seul employeur cette année. Temps plein avec le plafond mensuel social complet. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "healthCover": {
+        "label": "Assurance santé complémentaire",
+        "help": "Renonciation documentée, sans versement santé ni assurance complémentaire. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vvalid-mutuelle-waiver-no-premiums": "Je confirme"
+        }
+      },
+      "location": {
+        "label": "Lieu de travail",
+        "help": "Le salarié travaille en France métropolitaine, hors Alsace-Moselle. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vmetropolitan-outside-alsace-moselle": "Je confirme"
+        }
+      },
+      "noOtherDues": {
+        "label": "Autres cotisations exigibles",
+        "help": "Aucun autre prélèvement sur la fiche de paie, solde annuel d'apprentissage exigible, pension complémentaire ou charge conventionnelle collective. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "noReliefs": {
+        "label": "Allégements et redevances employeur",
+        "help": "Taux standard. Aucune réduction, exonération, imputation apprentissage, taxe de transport ou prélèvement spécifique à un secteur. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "ordinaryMonth": {
+        "label": "Mois civil complet",
+        "help": "Un mois civil complet, payé au cours du même mois sous forme de salaire en espèces fixe unique. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "ordinaryPayOnly": {
+        "label": "Paiements de salaire inclus",
+        "help": "Aucune prime, complément de congé payé, heures supplémentaires, salaire de maladie, avantage en nature, frais, retenues nettes, sacrifice de salaire, statut spécial, correction ou paiement exceptionnel dans cette paie. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "pasRate": {
+        "label": "Taux de retenue PAS (%)",
+        "help": "Taux de prélèvement à la source personnalisé actuel de la DGFiP (%), y compris un taux explicitement notifié à zéro. Veuillez consulter la fiche d'impôt ou l'avis de retenue à la source en cours."
+      },
+      "pension": {
+        "label": "Régime de pension",
+        "help": "Le régime standard Agirc-Arrco s'applique avec la répartition 60/40 entre l'employeur et le salarié. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vagirc-arrco-standard-60-40": "Je confirme"
+        }
+      },
+      "regime": {
+        "label": "Régime de paie",
+        "help": "Le salarié est en contrat à durée indéterminée (CDI) relevant du régime général avec une catégorie non-cadre. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vgeneral-non-cadre-cdi": "Je confirme"
+        }
+      },
+      "smallEmployer": {
+        "label": "Taille et classification de l'employeur",
+        "help": "Moins de 11 salariés, employeur commercial privé ordinaire, assujetti à la TVA et à la taxe d'apprentissage. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      }
+    },
+    "GB": {
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "deductions": {
+        "label": "Types de retenue",
+        "help": "Seul le PAYE et les cotisations National Insurance de classe 1 s'appliquent à ce paiement. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vpayeAndClass1Only": "Je confirme"
+        }
+      },
+      "employment": {
+        "label": "Statut de l'emploi",
+        "help": "L'employé n'est pas administrateur de société. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vnonDirector": "Je confirme"
+        }
+      },
+      "nicCategory": {
+        "label": "Lettre de catégorie National Insurance",
+        "help": "Veuillez utiliser la lettre de catégorie National Insurance enregistrée pour cet employé. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vA": "A",
+          "vB": "B",
+          "vC": "C",
+          "vD": "D",
+          "vE": "E",
+          "vF": "F",
+          "vH": "H",
+          "vI": "I",
+          "vJ": "J",
+          "vK": "K",
+          "vL": "L",
+          "vM": "M",
+          "vN": "N",
+          "vS": "S",
+          "vV": "V",
+          "vZ": "Z"
+        }
+      },
+      "payComposition": {
+        "label": "Type de rémunération",
+        "help": "Ce paiement constitue exclusivement des salaires ordinaires en espèces. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vordinaryCashOnly": "Je confirme"
+        }
+      },
+      "taxBasis": {
+        "label": "Base de retenue",
+        "help": "Veuillez utiliser l'instruction cumulative ou semaine 1 / mois 1 figurant sur l'avis de code fiscal ou le P45.",
+        "choices": {
+          "vcumulative": "Cumulatif",
+          "vweek1Month1": "Semaine 1 / mois 1"
+        }
+      },
+      "taxCode": {
+        "label": "Code fiscal PAYE",
+        "help": "Veuillez utiliser le code PAYE figurant sur l'avis HMRC en cours ou sur le P45 de l'employé."
+      },
+      "taxJurisdiction": {
+        "label": "Juridiction fiscale du revenu",
+        "help": "Veuillez sélectionner la juridiction applicable à la retenue PAYE de cet employé. Veuillez consulter la fiche d'impôt ou l'avis de retenue à la source en cours.",
+        "choices": {
+          "vEngland": "Angleterre",
+          "vNorthernIreland": "Irlande du Nord",
+          "vScotland": "Écosse",
+          "vWales": "Pays de Galles"
+        }
+      },
+      "yearToDateBeforePayment": {
+        "taxPaid": {
+          "label": "PAYE versé avant ce paiement",
+          "help": "Veuillez utiliser le PAYE déjà versé au titre du présent exercice fiscal avant ce paiement. Veuillez consulter le registre de paie de la période."
+        },
+        "taxYearStart": {
+          "label": "Début de l'année fiscale pour les totaux d'ouverture",
+          "help": "Veuillez utiliser le premier jour de l'exercice fiscal couvert par les totaux d'ouverture. Veuillez consulter le registre de paie de la période."
+        },
+        "taxablePay": {
+          "label": "Rémunération imposable avant ce paiement",
+          "help": "Veuillez utiliser le salaire imposable enregistré pour l'exercice fiscal avant ce paiement. Veuillez consulter le registre de paie de la période."
+        }
+      }
+    },
+    "GR": {
+      "ageAtYearEnd": {
+        "label": "Âge en fin d'année",
+        "help": "Veuillez indiquer l'âge de l'employé au 31 décembre 2026 (31–64). Veuillez vérifier la date de naissance de l'employé dans le dossier du personnel."
+      },
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "contract": {
+        "label": "Contrat de travail",
+        "help": "Le salarié est titulaire d'un contrat à durée indéterminée à temps plein. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vpermanent-full-time": "Je confirme"
+        }
+      },
+      "contributionRelief": {
+        "label": "Allègement de cotisation",
+        "help": "Aucune cotisation réduite, aucune incitation, aucune bonification et aucune exonération ne s'applique. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vfalse": "Je confirme"
+        }
+      },
+      "dependentChildren": {
+        "label": "Enfants à charge",
+        "help": "Enfants reconnus comme personnes à charge pour la retenue sur salaire 2026. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs."
+      },
+      "expectedAnnualTaxablePay": {
+        "label": "Rémunération annuelle imposable prévue",
+        "help": "Revenu d'emploi imposable prévisionnel pour 2026, incluant toutes les indemnités de congés et de vacances. Veuillez consulter le registre de paie de la période."
+      },
+      "insurancePackage": {
+        "label": "Couverture d'assurance",
+        "help": "L'APD de l'employeur couvre la protection mixte ordinaire IKA-TEAM, formule 101. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vKPK-101": "Je confirme"
+        }
+      },
+      "oeeInsured": {
+        "label": "Couverture OEE",
+        "help": "L'employé(e) est assuré(e) auprès de l'Organisation du bien-être des travailleurs. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "onlyEmployer": {
+        "label": "Nombre d'employeurs",
+        "help": "Il s'agit du seul employeur de l'employé(e). Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "otherDeductions": {
+        "label": "Autres retenues",
+        "help": "Aucune déduction volontaire, aucune saisie et aucune retenue supplémentaire. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vfalse": "Je confirme"
+        }
+      },
+      "otherPay": {
+        "label": "Paiements supplémentaires et absences",
+        "help": "Aucune prime, aucun avantage en nature, aucune absence, aucune heure supplémentaire, aucun arriéré et aucun ajustement. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vfalse": "Je confirme"
+        }
+      },
+      "payKind": {
+        "label": "Période de paie et type de rémunération",
+        "help": "Un mois complet de salaire ordinaire versé au mois au titre duquel il est dû. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vordinary-same-month": "Je confirme"
+        }
+      },
+      "pensioner": {
+        "label": "Statut de retraité",
+        "help": "L'employé(e) ne perçoit pas de pension. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vfalse": "Je confirme"
+        }
+      },
+      "residence": {
+        "label": "Résidence fiscale",
+        "help": "L'employé(e) est résident fiscal en Grèce. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vGR": "Je confirme"
+        }
+      },
+      "salarySchedule": {
+        "label": "Calendrier de versement du salaire",
+        "help": "Les indemnités de Pâques, de Noël et de vacances sont versées séparément. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "v14-equivalents-separate": "Je confirme"
+        }
+      },
+      "sector": {
+        "label": "Secteur de l'employeur",
+        "help": "L'employé(e) travaille dans un bureau du secteur privé. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vprivate-office": "Je confirme"
+        }
+      },
+      "specialTaxRegime": {
+        "label": "Traitement fiscal spécial",
+        "help": "Aucun régime fiscal spécial ne s'applique à cet employé(e). Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vfalse": "Je confirme"
+        }
+      },
+      "workCountry": {
+        "label": "Pays de travail",
+        "help": "L'employé(e) travaille en Grèce. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vGR": "Je confirme"
+        }
+      }
+    },
+    "HR": {
+      "annualAdjustment": {
+        "label": "Ajustement fiscal annuel",
+        "help": "Ce versement ne nécessite aucun ajustement fiscal annuel. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vnone": "Je confirme"
+        }
+      },
+      "annualPensionCap": {
+        "label": "Plafond annuel de cotisation retraite",
+        "help": "L'assiette totale de cotisation pour ce versement reste inférieure au plafond annuel de pension. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vnot-reached-this-payment": "Je confirme"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "employerRelief": {
+        "label": "Allègement de cotisation employeur",
+        "help": "L'employeur verse l'intégralité des taux de cotisation, sans incitatifs à l'embauche ni exonérations. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vnone": "Je confirme"
+        }
+      },
+      "employment": {
+        "label": "Statut de l'emploi",
+        "help": "Employé(e) adulte résident, pleinement assuré au niveau national, travaillant à temps plein sur l'ensemble du mois. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vresident-domestic-insured-full-time": "Je confirme"
+        }
+      },
+      "otherAdjustments": {
+        "label": "Autres ajustements de paie",
+        "help": "Aucun allégement de retenue à la source supplémentaire, aucune rémunération exonérée, pas de statut de pensionné, aucune saisie ni correction. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vnone": "Je confirme"
+        }
+      },
+      "payType": {
+        "label": "Paiements de salaire mensuels",
+        "help": "Uniquement le salaire du mois de gains et uniquement le versement de salaire du mois de paiement. Un seul emploi principal, salaire de base seul, sans prime, indemnité de congés ni avantages. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vsole-regular-monthly-base-salary": "Je confirme"
+        }
+      },
+      "pensionPillars": {
+        "label": "Piliers de retraite",
+        "help": "L'employé(e) cotise aux deux piliers de pension légaux aux taux ordinaires. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vI-and-II": "Je confirme"
+        }
+      },
+      "taxCard": {
+        "label": "Avantages fiscaux sur le titre fiscal",
+        "help": "L'employeur détient la fiche fiscale et applique l'intégralité de l'abattement de base. Aucun abattement personnel supplémentaire ni réduction fiscale spéciale ne s'applique. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vfull-basic-only": "Je confirme"
+        }
+      },
+      "taxMunicipality": {
+        "label": "Commune de taxation",
+        "help": "Commune de résidence figurant sur la fiche fiscale de paie. Veuillez consulter la fiche d'impôt ou l'avis de retenue à la source en cours.",
+        "choices": {
+          "vZagreb": "Zagreb",
+          "vIvanić-Grad": "Ivanić-Grad"
+        }
+      }
+    },
+    "HU": {
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "employerRegime": {
+        "label": "Régime de cotisation de l'employeur",
+        "help": "L'employeur verse le szocho ordinaire, hors KIVA, et ne doit aucune cotisation de réadaptation. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vordinary-szocho-no-rehabilitation-levy": "Je confirme"
+        }
+      },
+      "employerRelief": {
+        "label": "Allègement de cotisation employeur",
+        "help": "L'employeur verse l'intégralité des taux de cotisation, sans incitatifs à l'embauche ni exonérations. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vnone": "Je confirme"
+        }
+      },
+      "employment": {
+        "label": "Statut de l'emploi",
+        "help": "Employé(e) adulte résident, pleinement assuré au niveau national, travaillant à temps plein sur l'ensemble du mois. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vresident-domestic-insured-full-time": "Je confirme"
+        }
+      },
+      "otherAdjustments": {
+        "label": "Autres ajustements de paie",
+        "help": "Aucun allégement de retenue à la source supplémentaire, aucune rémunération exonérée, pas de statut de pensionné, aucune saisie ni correction. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vnone": "Je confirme"
+        }
+      },
+      "payType": {
+        "label": "Paiements de salaire mensuels",
+        "help": "Uniquement le salaire du mois de gains et uniquement le versement de salaire du mois de paiement. Un seul emploi principal, salaire de base seul, sans prime, indemnité de congés ni avantages. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vsole-regular-monthly-base-salary": "Je confirme"
+        }
+      },
+      "personalRelief": {
+        "label": "Allègement d'impôt personnel",
+        "help": "Aucun allégement de paie applicable, ou pleine éligibilité à l'allégement pour les moins de 25 ans uniquement. Dans ce cas, l'employé(e) est de nationalité hongroise, perçoit ici l'unique revenu, a moins de 25 ans ou les fête au mois ouvrant droit, et dispose de l'intégralité de l'allégement mensuel sans renonciation. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vnone": "Aucun",
+          "vfull-under-25-only": "Allocation minorité de moins de 25 ans uniquement"
+        }
+      },
+      "wageFloor": {
+        "label": "Catégorie de salaire minimum",
+        "help": "Le poste exige-t-il un enseignement secondaire ou une qualification professionnelle ? Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vgeneral": "Salaire minimum général",
+          "vqualified": "Qualification requise"
+        }
+      }
+    },
+    "IE": {
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "cashSalaryOnly": {
+        "label": "Paiements de salaire inclus",
+        "help": "Uniquement le salaire brut en espèces. Aucun avantage en nature, rappel de salaire ou paiement exceptionnel. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Emploi national et assurance",
+        "help": "Salarié résident travaillant sur place, relevant du régime national de sécurité sociale. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "myFutureFund": {
+        "label": "Instruction de cotisation MyFutureFund",
+        "help": "Instruction de paie NAERSA en vigueur à la date de paiement. Veuillez consulter l'instruction de paie NAERSA en vigueur.",
+        "choices": {
+          "vcontribute": "Cotiser",
+          "vno-contribution": "Aucune cotisation"
+        }
+      },
+      "noOtherDeductions": {
+        "label": "Autres retenues",
+        "help": "Aucune retenue sur paie ni aucune cotisation au-delà des champs fournis. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "noPayrolledPension": {
+        "label": "Autres retenues pour retraite",
+        "help": "Aucune pension professionnelle, PRSA ou autre pension de retraite par paie. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "ordinaryClassA": {
+        "label": "Emploi relevant de la classe A PRSI",
+        "help": "Une semaine ordinaire de travail et de cotisation de la classe A, hors régimes. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "payeCutoff": {
+        "label": "Seuil de réduction du taux standard PAYE",
+        "help": "Seuil au taux standard RPN pour cette semaine ou cumulatif jusqu'à cette semaine. Veuillez consulter la RPN en vigueur et le registre de paie avant ce paiement."
+      },
+      "regularPayWeek": {
+        "label": "Semaine de paiement",
+        "help": "Un seul versement ordinaire de salaire sur les semaines fiscales 1 à 52, sans allègement de la semaine 53 ni arriéré. Veuillez vérifier le relevé des horaires et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "rpnEffectiveFrom": {
+        "label": "Date de début du RPN",
+        "help": "Veuillez saisir la date d'entrée en vigueur figurant sur la Revenue Payroll Notification (RPN)."
+      },
+      "taxBasis": {
+        "basis": {
+          "label": "Base de retenue",
+          "help": "Veuillez utiliser la base indiquée sur la RPN en vigueur. Veuillez consulter la RPN en vigueur et le registre de paie avant ce paiement.",
+          "choices": {
+            "vweek-1": "Semaine 1",
+            "vcumulative": "Cumulatif"
+          }
+        },
+        "priorPaye": {
+          "label": "PAYE déjà retenu",
+          "help": "Utilisez le PAYE déjà retenu au cours de l'année 2026, y compris les emplois antérieurs enregistrés sur la RPN. Veuillez consulter la RPN en vigueur et le registre de paie avant ce paiement."
+        },
+        "priorPayePay": {
+          "label": "Rémunération antérieure soumise au PAYE",
+          "help": "Utilisez la rémunération imposable antérieure soumise au PAYE en 2026, y compris les emplois antérieurs enregistrés sur la RPN. Veuillez consulter la RPN en vigueur et le registre de paie avant ce paiement."
+        },
+        "priorUsc": {
+          "label": "USC déjà retenue",
+          "help": "Utilisez l'USC déjà retenue au cours de l'année 2026, y compris les emplois antérieurs enregistrés sur la RPN. Veuillez consulter la RPN en vigueur et le registre de paie avant ce paiement."
+        },
+        "priorUscPay": {
+          "label": "Rémunération antérieure soumise à l'USC",
+          "help": "Utilisez la rémunération antérieure soumise à l'USC en 2026, y compris les emplois antérieurs enregistrés sur la RPN. Veuillez consulter la RPN en vigueur et le registre de paie avant ce paiement."
+        }
+      },
+      "taxCredit": {
+        "label": "Crédit d'impôt alloué",
+        "help": "Crédit d'impôt RPN alloué pour cette semaine ou cumulatif jusqu'à cette semaine. Veuillez consulter la RPN en vigueur et le registre de paie avant ce paiement."
+      },
+      "usc": {
+        "firstCutoff": {
+          "label": "Premier seuil USC",
+          "help": "Utilisez le seuil de USC correspondant figurant sur le RPN pour une semaine ou de manière cumulative jusqu'à cette semaine, selon le mode de retenue à la source. Veuillez consulter la RPN en vigueur et le registre de paie avant ce paiement."
+        },
+        "mode": {
+          "label": "Traitement de l'USC",
+          "help": "Veuillez vérifier le statut USC sur le RPN en cours. Veuillez consulter la RPN en vigueur et le registre de paie avant ce paiement.",
+          "choices": {
+            "vexempt": "Exonéré",
+            "vstandard": "Standard"
+          }
+        },
+        "secondCutoff": {
+          "label": "Deuxième seuil USC",
+          "help": "Utilisez le seuil de USC correspondant figurant sur le RPN pour une semaine ou de manière cumulative jusqu'à cette semaine, selon le mode de retenue à la source. Veuillez consulter la RPN en vigueur et le registre de paie avant ce paiement."
+        },
+        "thirdCutoff": {
+          "label": "Troisième seuil USC",
+          "help": "Utilisez le seuil de USC correspondant figurant sur le RPN pour une semaine ou de manière cumulative jusqu'à cette semaine, selon le mode de retenue à la source. Veuillez consulter la RPN en vigueur et le registre de paie avant ce paiement."
+        }
+      }
+    },
+    "IT": {
+      "additionalContractContributions": {
+        "label": "Cotisations contractuelles",
+        "help": "Seules les cotisations d'assistance contractuelles CCNL standard s'appliquent. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vfalse": "Je confirme"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "collectEmployeeShare": {
+        "label": "Retenues INPS et CAS.SA.COLF du salarié",
+        "help": "Les parts salariales INPS et CAS.SA.COLF sont déduites sur cette fiche de paie. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "contract": {
+        "label": "Contrat de travail",
+        "help": "Le salarié bénéficie d'un contrat à durée indéterminée, hors living-in, dans le cadre du CCNL du travail domestique. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vCCNL-domestic-indefinite-non-live-in": "Je confirme"
+        }
+      },
+      "contributionIncentiveForRetirementDeferral": {
+        "label": "Incitatif au report de la retraite",
+        "help": "Aucune incitation contributive au report de la retraite ne s'applique. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vfalse": "Je confirme"
+        }
+      },
+      "contributionRelief": {
+        "label": "Allègement de cotisation",
+        "help": "Aucune cotisation réduite, aucune incitation, aucune bonification et aucune exonération ne s'applique. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vfalse": "Je confirme"
+        }
+      },
+      "hourlyGross": {
+        "label": "Taux horaire brut",
+        "help": "Rémunération horaire brute ordinaire convenue, à l'exclusion du 13e mois versé séparément. Veuillez vérifier le relevé des horaires et le registre de paie pour cette période."
+      },
+      "insuranceClass": {
+        "label": "Catégorie de sécurité sociale",
+        "help": "Les cotisations INPS incluent la CUAF. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vINPS-with-CUAF": "Je confirme"
+        }
+      },
+      "minimumWeeklyHours": {
+        "label": "Heures hebdomadaires minimales",
+        "help": "Nombre le plus bas d'heures rémunérées pour cet employeur au cours de quelque semaine contributive couverte par la fiche de paie. Veuillez vérifier le relevé des horaires et le registre de paie pour cette période."
+      },
+      "otherDeductions": {
+        "label": "Autres retenues",
+        "help": "Aucune déduction volontaire, aucune saisie et aucune retenue supplémentaire. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vfalse": "Je confirme"
+        }
+      },
+      "otherPay": {
+        "label": "Paiements supplémentaires et absences",
+        "help": "Aucune prime, aucun avantage en nature, aucune absence, aucune heure supplémentaire, aucun arriéré et aucun ajustement. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vfalse": "Je confirme"
+        }
+      },
+      "paidHours": {
+        "label": "Heures payées",
+        "help": "Heures ordinaires complètes rémunérées et soumises aux cotisations INPS et CAS.SA.COLF pour cette fiche de paie. Veuillez vérifier le relevé des horaires et le registre de paie pour cette période."
+      },
+      "payKind": {
+        "label": "Période de paie et type de rémunération",
+        "help": "Un mois complet de salaire ordinaire versé au mois au titre duquel il est dû. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vordinary-same-month": "Je confirme"
+        }
+      },
+      "residence": {
+        "label": "Résidence fiscale",
+        "help": "Le salarié est résident fiscal en Italie. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vIT": "Je confirme"
+        }
+      },
+      "salarySchedule": {
+        "label": "Calendrier de versement du salaire",
+        "help": "Le 13e mois est versé séparément. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "v13-separate": "Je confirme"
+        }
+      },
+      "sector": {
+        "label": "Secteur de l'employeur",
+        "help": "Particulier employant du personnel domestique en dehors de toute activité commerciale ou professionnelle. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vprivate-household": "Je confirme"
+        }
+      },
+      "workCountry": {
+        "label": "Pays de travail",
+        "help": "Le salarié travaille en Italie. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vIT": "Je confirme"
+        }
+      }
+    },
+    "LT": {
+      "accidentGroup": {
+        "label": "Groupe d'assurance accidents de l'employeur",
+        "help": "Groupe d'assurance accidents employeur attribué par Sodra pour le présent mois. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "v1": "1",
+          "v2": "2",
+          "v3": "3",
+          "v4": "4"
+        }
+      },
+      "applyNpd": {
+        "label": "Allocation mensuelle NPD",
+        "help": "Le salarié a-t-il demandé ici l'allocation mensuelle ordinaire NPD complète ? Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vtrue": "Oui",
+          "vfalse": "Non"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "contract": {
+        "label": "Contrat de travail",
+        "help": "Contrat de travail utilisé pour l'assurance chômage. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vpermanent": "Permanent",
+          "vfixed-term": "Durée déterminée"
+        }
+      },
+      "pensionParticipant": {
+        "label": "Cotisation retraite supplémentaire",
+        "help": "La cotisation pension complémentaire de 3 % est-elle due pour le présent mois ? Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vtrue": "Oui",
+          "vfalse": "Non"
+        }
+      },
+      "priorGross": {
+        "label": "Salaire brut perçu précédemment cette année",
+        "help": "Total du salaire brut perçu précédemment en 2026, en EUR. Veuillez consulter le registre de paie de la période."
+      },
+      "profile": {
+        "label": "Éligibilité à l'emploi et à la paie",
+        "help": "Je confirme que ce salarié résident a un seul employeur privé national et un seul paiement de salaire en espèces pour un mois complet de travail en 2026. L'emploi, la fiscalité et l'assurance sociale relèvent du régime national. Le salarié n'a pas atteint l'âge de la pension durant toute l'année 2026. Il n'y a aucune prestation, aucune absence, aucune réduction spéciale, aucun paiement supplémentaire, aucun arriéré ni aucun taux d'assurance spécial. Les deux fonds employeur s'appliquent. Le salarié remplit les conditions ordinaires d'éligibilité à la NPD et n'a effectué aucune option pour une retenue supérieure. Ce salaire constitue le seul revenu pris en compte pour les tranches progressives annuelles. Vérifiez le contrat, les déclarations de l'employé et les registres de paie de l'employeur pour chaque condition.",
+        "choices": {
+          "vresident-single-employer-full-month": "Je confirme"
+        }
+      }
+    },
+    "LU": {
+      "accidentFactor": {
+        "label": "Facteur bonus-malus AAA",
+        "help": "Coefficient multiplicateur bonus-malus AAA en vigueur. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "v0_85": "0.85",
+          "v1": "1",
+          "v1_1": "1.1",
+          "v1_3": "1.3",
+          "v1_5": "1.5"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "cardDeduction": {
+        "label": "Retenues mensuelles figurant sur l'avis d'imposition",
+        "help": "Total des déductions mensuelles portées sur cette fiche, en EUR. Veuillez consulter la fiche d'impôt ou l'avis de retenue à la source en cours."
+      },
+      "domesticEmployment": {
+        "label": "Emploi national et assurance",
+        "help": "Employé adulte du secteur privé résidant, travaillant et pleinement assuré dans le pays indiqué. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "hoursReported": {
+        "label": "Heures déclarées à la CCSS",
+        "help": "Heures CCSS pour le mois. Allocation dépendance complète à partir de 150 heures. Veuillez vérifier le relevé des horaires et le registre de paie pour cette période."
+      },
+      "mutualityClass": {
+        "label": "Classe mutualiste de l'employeur",
+        "help": "Classe de mutuelle de l'employeur en vigueur. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "v1": "1",
+          "v2": "2",
+          "v3": "3",
+          "v4": "4"
+        }
+      },
+      "noAdjustments": {
+        "label": "Ajustements de cotisations",
+        "help": "Uniquement les cotisations ordinaires de santé, pension, dépendance, mutuelle, accidents et STM. Aucun supplément, aucune réduction ni aucune déduction annuelle de la Chambre des employés sur cette fiche de paie. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "noOtherTaxEntries": {
+        "label": "Autres mentions sur le bulletin de salaire",
+        "help": "Aucun CIM, aucun autre crédit sur fiche, aucun ajustement annuel, aucun taux forfaitaire ni aucune retenue supplémentaire. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "occupationalHealth": {
+        "label": "Service de santé au travail",
+        "help": "L'employeur relève du Service de santé multisectoriel (STM). Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vservice-de-sante-multisectoriel": "Je confirme"
+        }
+      },
+      "ordinaryMonth": {
+        "label": "Mois civil complet",
+        "help": "Un mois civil complet, payé au cours du même mois sous forme de salaire en espèces fixe unique. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "ordinaryPayOnly": {
+        "label": "Paiements de salaire inclus",
+        "help": "Aucune prime, complément de congé payé, heures supplémentaires, salaire de maladie, avantage en nature, frais, retenues nettes, sacrifice de salaire, statut spécial, correction ou paiement exceptionnel dans cette paie. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "regime": {
+        "label": "Régime de paie",
+        "help": "Le barème mensuel de la fiche d'impôt principale s'applique. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vprincipal-card-monthly-scale": "Je confirme"
+        }
+      },
+      "taxClass": {
+        "label": "Classe d'imposition",
+        "help": "Classe sur la fiche principale ACD en vigueur, selon le barème mensuel. Veuillez consulter la fiche d'impôt ou l'avis de retenue à la source en cours.",
+        "choices": {
+          "v1": "1",
+          "v1a": "1a",
+          "v2": "2"
+        }
+      }
+    },
+    "LV": {
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "dependants": {
+        "label": "Personnes à charge",
+        "help": "Nombre de personnes à charge enregistrées pour réduction sur cette fiche pour le mois complet. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs."
+      },
+      "priorSocialBase": {
+        "label": "Base d'assurance sociale avant ce versement",
+        "help": "Assiette de sécurité sociale 2026 avant ce paiement, en EUR. Veuillez consulter le registre de paie de la période."
+      },
+      "profile": {
+        "label": "Éligibilité à l'emploi et à la paie",
+        "help": "Je confirme que ce salarié résident a un seul employeur privé national et un seul paiement de salaire en espèces pour un mois complet de travail en 2026. L'emploi, la fiscalité et l'assurance sociale relèvent du régime national. Le salarié n'a pas atteint l'âge de la pension durant toute l'année 2026. Il n'y a aucune prestation, aucune absence, aucune réduction spéciale, aucun paiement supplémentaire, aucun arriéré ni aucun taux d'assurance spécial. L'assurance complète et la cotisation mensuelle relative au risque professionnel s'appliquent. Il n'y a aucune option pour une retenue supérieure ni aucun ajustement de cotisation minimale trimestrielle. Les écritures au livre d'impôt s'appliquent pour l'ensemble du mois. Vérifiez le contrat, les déclarations de l'employé et les registres de paie de l'employeur pour chaque condition.",
+        "choices": {
+          "vresident-single-employer-full-month": "Je confirme"
+        }
+      },
+      "taxBookFiled": {
+        "label": "Livre électronique des salaires et impôts",
+        "help": "Le livre de paie électronique est-il déclaré auprès de cet employeur ? Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vtrue": "Oui",
+          "vfalse": "Non"
+        }
+      }
+    },
+    "MT": {
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "birthDate": {
+        "label": "Date de naissance",
+        "help": "Date de naissance pour la cohorte de Classe 1 et l'éligibilité en matière d'âge Veuillez vérifier la date de naissance de l'employé dans le dossier du personnel."
+      },
+      "categoryBElection": {
+        "label": "Option de catégorie B du travailleur",
+        "help": "Pour un salaire hebdomadaire de base jusqu'à EUR 229,44, sélectionnez l'option Classe B du salarié ; au-delà, sélectionnez sans objet Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vstandard": "Standard",
+          "vpro-rata": "Au prorata",
+          "vnot-applicable": "Sans objet"
+        }
+      },
+      "fs4Band": {
+        "label": "Option FS4 pour revenus principaux",
+        "help": "Option FS4 2026 approuvée pour revenus principaux, cases B1–B7 Cochez les cases B1–B7 sur le FS4 signé.",
+        "choices": {
+          "vsingle": "Célibataire",
+          "vmarried": "Marié",
+          "vmarried-one-child": "Marié, un enfant",
+          "vmarried-two-plus": "Marié, deux enfants ou plus",
+          "vparent": "Parent",
+          "vparent-one-child": "Parent, un enfant",
+          "vparent-two-plus": "Parent, deux enfants ou plus"
+        }
+      },
+      "priorFssWithheld": {
+        "label": "FSS déjà retenu",
+        "help": "Cumul 2026 des cotisations FSS principales effectivement retenues avant cette période Veuillez consulter le registre de paie de la période."
+      },
+      "priorMainEmoluments": {
+        "label": "Émoluments principaux antérieurs",
+        "help": "Émoluments principaux 2026 avant cette période de paie, y compris les éléments imposables additionnels Veuillez consulter le registre de paie de la période."
+      },
+      "profile": {
+        "label": "Éligibilité à l'emploi et à la paie",
+        "help": "Veuillez confirmer : adulte assuré résident, non étudiant, employé depuis le 1er janvier par un seul employeur privé. FSS principale cumulée mensuelle, formulaire FS4 signé en cours, aucun changement de statut. Toute la rémunération est constituée de sommes ordinaires en espèces imposables. Tous les lundis sont travaillés ou assurables, les deux parts de cotisation de Classe 1 et la contribution maternité sont dues, aucun taux spécial, aucune réduction, aucun avantage extra-légal, aucune autre retenue ni aucun ajustement. Vérifiez le contrat, les déclarations de l'employé et les registres de paie de l'employeur pour chaque condition.",
+        "choices": {
+          "vresident-private-monthly-cumulative-fss": "Je confirme"
+        }
+      },
+      "weeklyBasicWage": {
+        "label": "Salaire hebdomadaire de base",
+        "help": "Salaire horaire de base ou équivalent hebdomadaire du salaire mensuel de base, hors éléments additionnels Veuillez vérifier le relevé des horaires et le registre de paie pour cette période."
+      }
+    },
+    "NL": {
+      "aof": {
+        "label": "Classe de cotisation Aof",
+        "help": "Classe Aof applicable selon la classification de l'employeur. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vlow": "Faible",
+          "vhigh": "Élevée"
+        }
+      },
+      "awf": {
+        "label": "Classe de cotisation AWf",
+        "help": "Classe AWf applicable après application des règles contractuelles et de révision. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vlow": "Faible",
+          "vhigh": "Élevée"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Emploi national et assurance",
+        "help": "Employé adulte du secteur privé résidant, travaillant et pleinement assuré dans le pays indiqué. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "firstInsurancePeriod": {
+        "label": "Première période de salaire assurée",
+        "help": "Première période mensuelle complète de salaire assuré de l'année chez cet employeur. Toutes les bases cumulées antérieures sont nulles. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "fullInsurance": {
+        "label": "Couverture d'assurance",
+        "help": "L'impôt néerlandais sur le salaire (loonheffing), les cotisations de sécurité sociale nationales, les cotisations d'assurance salarié et la cotisation employeur Zvw s'appliquent. L'employeur est publiquement assuré au titre de la WGA et de la ZW. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "noAdditionalDues": {
+        "label": "Autres primes et retenues",
+        "help": "Aucune caisse de pension, aucun PAWW, aucune convention collective ni aucune autre cotisation, prestation, exonération ou retenue. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "noWhkRecovery": {
+        "label": "Récupération de la prime Whk par le salarié",
+        "help": "L'employeur supporte l'intégralité de la cotisation Whk. Aucun recouvrement WGA auprès du salarié. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "ordinaryMonth": {
+        "label": "Mois civil complet",
+        "help": "Un mois civil complet, payé au cours du même mois sous forme de salaire en espèces fixe unique. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "ordinaryPayOnly": {
+        "label": "Paiements de salaire inclus",
+        "help": "Aucune prime, complément de congé payé, heures supplémentaires, salaire de maladie, avantage en nature, frais, retenues nettes, sacrifice de salaire, statut spécial, correction ou paiement exceptionnel dans cette paie. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "regime": {
+        "label": "Régime de paie",
+        "help": "Le barème mensuel blanc s'applique à un salarié résident d'âge inférieur à l'âge légal de l'AOW. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vwhite-monthly-resident-under-aow": "Je confirme"
+        }
+      },
+      "wageTaxCredit": {
+        "label": "Crédit d'impôt sur la paie",
+        "help": "Le salarié a-t-il opté pour la loonheffingskorting auprès de cet employeur ? Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vtrue": "Oui",
+          "vfalse": "Non"
+        }
+      },
+      "whkRate": {
+        "label": "Taux Whk de l'employeur (%)",
+        "help": "Pourcentage Whk combiné de l'employeur selon la décision ou la notification en vigueur. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur."
+      }
+    },
+    "PL": {
+      "accidentPercent": {
+        "label": "Taux d'assurance accidents de l'employeur (%)",
+        "help": "Taux d'accident du travail attribué à l'employeur à la date de paie, en pourcentage. La plage non ajustée admise est de 0,67 à 3,33. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur."
+      },
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "expenseAllowance": {
+        "label": "Déduction mensuelle des frais professionnels",
+        "help": "Déduction mensuelle applicable des frais professionnels en PLN (renoncée, ordinaire ou navetteur qualifié). Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "v0": "0",
+          "v250": "250",
+          "v300": "300"
+        }
+      },
+      "pit2Reduction": {
+        "label": "Réduction mensuelle PIT-2",
+        "help": "Réduction d'impôt PIT-2 mensuelle allouée ici en PLN. Saisissez 0 en l'absence d'allocation. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "v0": "0",
+          "v100": "100",
+          "v150": "150",
+          "v300": "300"
+        }
+      },
+      "ppkParticipation": {
+        "label": "Adhésion au PPK",
+        "help": "Aucune cotisation PPK exigible ni revenu PPK de l'employeur imposable ce mois-ci. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vnone": "Je confirme"
+        }
+      },
+      "priorPensionBase": {
+        "label": "Base antérieure de cotisation retraite et invalidité",
+        "help": "Assiette des cotisations pension et invalidité pour 2026 déjà utilisée avant ce paiement (de 0 à 282600 PLN). Veuillez consulter le registre de paie de la période."
+      },
+      "priorTaxableIncome": {
+        "label": "Revenus imposables d'emploi antérieurs",
+        "help": "Revenu imposable d'emploi perçu auprès de cet employeur avant cette fiche de paie en 2026 (PLN). Veuillez consulter le registre de paie de la période."
+      },
+      "profile": {
+        "label": "Éligibilité à l'emploi et à la paie",
+        "help": "Je confirme que ce salarié résident a un seul employeur privé national et un seul versement de salaire en espèces pour un mois complet de travail en 2026. L'emploi, l'impôt et la sécurité sociale relèvent du plan national. Le salarié n'a pas atteint l'âge de la pension durant toute l'année 2026. Il n'y a aucune prestation, absence, allégement spécial, paiement complémentaire, arriéré ni taux de cotisation spécial. Le salarié travaille à plein temps sous contrat d'emploi et acquitte l'impôt PIT ordinaire. Il n'y a aucune exonération de PIT, aucun assessment conjoint préférentiel, aucune retenue majorée, aucune exonération de fonds de pension pont ni de fonds d'employeur. Les cotisations FP, FS et FGŚP sont exigibles à leurs taux ordinaires. Vérifiez le contrat, les déclarations de l'employé et les registres de paie de l'employeur pour chaque condition.",
+        "choices": {
+          "vresident-single-employer-full-month": "Je confirme"
+        }
+      }
+    },
+    "PT": {
+      "accidentInsurancePremium": {
+        "label": "Prime d'assurance accidents de l'employeur",
+        "help": "Prime confirmée par l'assureur de l'employeur, charges comprises, allouée à cette paie. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur."
+      },
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "contributionRelief": {
+        "label": "Allègement de cotisation",
+        "help": "Aucune cotisation réduite, aucune incitation, aucune bonification et aucune exonération ne s'applique. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vfalse": "Je confirme"
+        }
+      },
+      "dependants": {
+        "label": "Personnes à charge",
+        "help": "Saisissez le nombre de personnes à charge qualifiées déclarées pour la retenue à la source (0 à 2). Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs."
+      },
+      "disabilityMultiplier": {
+        "label": "Coefficient de majoration pour handicap",
+        "help": "Allocation ordinaire pour invalidité par personne à charge, sans majoration optionnelle. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "v1": "Je confirme"
+        }
+      },
+      "disabledDependants": {
+        "label": "Personnes à charge en situation de handicap reconnu",
+        "help": "Personnes à charge admissibles présentant une invalidité certifiée d'au moins 60 %. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs."
+      },
+      "employeeDisability": {
+        "label": "Situation de handicap du salarié",
+        "help": "Le salarié ne présente aucune situation de handicap au sens de la fiscalité de la paie. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vfalse": "Je confirme"
+        }
+      },
+      "fgctPaymentDue": {
+        "label": "Paiement du FGCT",
+        "help": "Je confirme que l'employeur ne doit aucun versement FGCT courant pour cette période de paie. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vfalse": "Je confirme"
+        }
+      },
+      "fullTime": {
+        "label": "Emploi à temps plein",
+        "help": "Le salarié travaille à plein temps. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "household": {
+        "label": "Situation du foyer fiscal",
+        "help": "Utilisez la situation familiale déclarée pour la retenue à la source. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vunmarried": "Non marié(e)",
+          "vmarried-two-earners": "Marié(e), deux revenus"
+        }
+      },
+      "insuranceClass": {
+        "label": "Catégorie de sécurité sociale",
+        "help": "Je confirme la catégorie générale Sécurité Social pour salarié. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vgeneral-11-23_75": "Je confirme"
+        }
+      },
+      "otherDeductions": {
+        "label": "Autres retenues",
+        "help": "Aucune déduction volontaire, aucune saisie et aucune retenue supplémentaire. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vfalse": "Je confirme"
+        }
+      },
+      "otherPay": {
+        "label": "Paiements supplémentaires et absences",
+        "help": "Aucune prime, aucun avantage en nature, aucune absence, aucune heure supplémentaire, aucun arriéré et aucun ajustement. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vfalse": "Je confirme"
+        }
+      },
+      "payKind": {
+        "label": "Période de paie et type de rémunération",
+        "help": "Un mois complet de salaire ordinaire versé au mois au titre duquel il est dû. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vordinary-same-month": "Je confirme"
+        }
+      },
+      "residence": {
+        "label": "Résidence fiscale",
+        "help": "Le salarié est résident fiscal au Portugal continental. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vPT-mainland": "Je confirme"
+        }
+      },
+      "salarySchedule": {
+        "label": "Calendrier de versement du salaire",
+        "help": "Les salaires de congés et de Noël sont versés séparément et intégralement. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "v14-separate": "Je confirme"
+        }
+      },
+      "sector": {
+        "label": "Secteur de l'employeur",
+        "help": "L'employeur est une entreprise logicielle privée à but lucratif. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vprivate-for-profit-software": "Je confirme"
+        }
+      },
+      "specialTaxRegime": {
+        "label": "Traitement fiscal spécial",
+        "help": "Aucun traitement fiscal spécial IRS Jovem, résident de retour, résident non habituel ou autre. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vfalse": "Je confirme"
+        }
+      },
+      "workRegion": {
+        "label": "Lieu de travail",
+        "help": "Le salarié travaille au Portugal continental. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vPT-mainland": "Je confirme"
+        }
+      }
+    },
+    "RO": {
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "camBasis": {
+        "label": "Base CAM de l'employeur",
+        "help": "Ce salaire constitue l'assiette complète de la cotisation patronale CAM du mois. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vonly-insured-payroll-base": "Je confirme"
+        }
+      },
+      "employerRelief": {
+        "label": "Allègement de cotisation employeur",
+        "help": "L'employeur verse l'intégralité des taux de cotisation, sans incitatifs à l'embauche ni exonérations. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vnone": "Je confirme"
+        }
+      },
+      "employment": {
+        "label": "Statut de l'emploi",
+        "help": "Employé(e) adulte résident, pleinement assuré au niveau national, travaillant à temps plein sur l'ensemble du mois. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vresident-domestic-insured-full-time": "Je confirme"
+        }
+      },
+      "minimumWageExemption": {
+        "label": "Exonération du salaire minimum",
+        "help": "Exonération au salaire minimum légal pour un mois complet, sans réduction disqualifiante du salaire de base, ou non applicable car le salaire de base dépasse le minimum. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "veligible-full-month": "Admissible pour l'ensemble du mois",
+          "vinapplicable": "Sans objet"
+        }
+      },
+      "otherAdjustments": {
+        "label": "Autres ajustements de paie",
+        "help": "Aucun allégement de retenue à la source supplémentaire, aucune rémunération exonérée, pas de statut de pensionné, aucune saisie ni correction. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vnone": "Je confirme"
+        }
+      },
+      "payType": {
+        "label": "Paiements de salaire mensuels",
+        "help": "Uniquement le salaire du mois de gains et uniquement le versement de salaire du mois de paiement. Un seul emploi principal, salaire de base seul, sans prime, indemnité de congés ni avantages. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vsole-regular-monthly-base-salary": "Je confirme"
+        }
+      },
+      "personalRelief": {
+        "label": "Allègement d'impôt personnel",
+        "help": "L'employé a 27 ans ou plus, sans personnes à charge, sans allocation pour enfant scolarisé, sans cotisation syndicale, sans retraite complémentaire ni autres retenues sur l'emploi principal. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vage-27-plus-no-dependants-or-other-deductions": "Je confirme"
+        }
+      },
+      "workConditions": {
+        "label": "Conditions de travail et assurance",
+        "help": "Emploi ordinaire du secteur privé dans des conditions de travail normales, salaire minimum général, cotisations fiscales et sociales standard, hors régimes sectoriels spécifiques. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vnormal": "Je confirme"
+        }
+      }
+    },
+    "SE": {
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "birthYear": {
+        "label": "Année de naissance",
+        "help": "Employé au taux plein, hors réductions temporaires pour les jeunes. Veuillez vérifier la date de naissance de l'employé dans le dossier du personnel."
+      },
+      "cashSalaryOnly": {
+        "label": "Paiements de salaire inclus",
+        "help": "Uniquement le salaire brut en espèces. Aucun avantage en nature, rappel de salaire ou paiement exceptionnel. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Emploi national et assurance",
+        "help": "Salarié résident travaillant sur place, relevant du régime national de sécurité sociale. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "employerMonthBaseBefore": {
+        "label": "Assiette de cotisation précédente ce mois-ci",
+        "help": "La totalité des SEK se situe déjà dans le groupe de cotisation au taux plein ce mois-ci. Veuillez consulter le registre de paie de la période."
+      },
+      "fullEmployerRate": {
+        "label": "Taux de cotisation de l'employeur",
+        "help": "Responsabilité pleine et entière de 31,42 %, sans allégement régional, recherche ou autre. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "noOccupationalPremiums": {
+        "label": "Retraite complémentaire et autres primes",
+        "help": "Aucune retraite contractuelle, aucune convention ni prime supplémentaire due. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "noOtherDeductions": {
+        "label": "Autres retenues",
+        "help": "Aucune retenue sur paie ni aucune cotisation au-delà des champs fournis. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "noPriorUnassessedPay": {
+        "label": "Rémunération non soumise à cotisation antérieurement",
+        "help": "Aucun rémunération antérieure exonérée ou non soumise à cotisation nécessitant un redressement. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "primaryIncomeColumnOne": {
+        "label": "Colonne de retenue à la source pour les revenus principaux",
+        "help": "Salaire principal, colonne 1, aucune décision spéciale de retenue à la source. Veuillez consulter la fiche d'impôt ou l'avis de retenue à la source en cours.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "taxTable": {
+        "label": "Barème mensuel de retenue à la source",
+        "help": "Barème mensuel général 2026 attribué par Skatteverket. Veuillez consulter la fiche d'impôt ou l'avis de retenue à la source en cours."
+      },
+      "wholeMonthlyWage": {
+        "label": "Paiements effectués au cours du mois",
+        "help": "Cet employé perçoit un seul versement de salaire ce mois-ci. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      }
+    },
+    "SI": {
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "contract": {
+        "label": "Contrat de travail",
+        "help": "Contrat permanent avec cet employeur depuis plus de deux ans. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vindefinite-after-first-two-years": "Je confirme"
+        }
+      },
+      "employerRegime": {
+        "label": "Régime de cotisation de l'employeur",
+        "help": "Employeur privé appliquant les taux standard. Aucune retraite professionnelle, aucune contribution au quota handicap ni assurance spéciale ne s'applique. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vstandard-private": "Je confirme"
+        }
+      },
+      "employerRelief": {
+        "label": "Allègement de cotisation employeur",
+        "help": "L'employeur verse l'intégralité des taux de cotisation, sans incitatifs à l'embauche ni exonérations. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vnone": "Je confirme"
+        }
+      },
+      "employment": {
+        "label": "Statut de l'emploi",
+        "help": "Employé(e) adulte résident, pleinement assuré au niveau national, travaillant à temps plein sur l'ensemble du mois. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vresident-domestic-insured-full-time": "Je confirme"
+        }
+      },
+      "otherAdjustments": {
+        "label": "Autres ajustements de paie",
+        "help": "Aucun allégement de retenue à la source supplémentaire, aucune rémunération exonérée, pas de statut de pensionné, aucune saisie ni correction. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vnone": "Je confirme"
+        }
+      },
+      "ozpPayer": {
+        "label": "Responsabilité de retenue OZP",
+        "help": "Cet employeur principal doit retenir la cotisation santé OZP mensuelle fixe intégrale. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vmain-employer": "Je confirme"
+        }
+      },
+      "payType": {
+        "label": "Paiements de salaire mensuels",
+        "help": "Uniquement le salaire du mois de gains et uniquement le versement de salaire du mois de paiement. Un seul emploi principal, salaire de base seul, sans prime, indemnité de congés ni avantages. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vsole-regular-monthly-base-salary": "Je confirme"
+        }
+      },
+      "personalRelief": {
+        "label": "Allègement d'impôt personnel",
+        "help": "Cet employeur principal applique uniquement la déduction générale intégrale. Aucune allocation pour personnes à charge, handicap, personne âgée, service de secours ou autre allocation de paie. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vgeneral-only": "Je confirme"
+        }
+      }
+    },
+    "SK": {
+      "basePayConfirmed": {
+        "label": "Gains bruts pour ce paiement",
+        "help": "La rémunération de base à la fréquence convenue constitue l'intégralité du salaire brut en espèces pour ce paiement. Veuillez consulter le contrat de travail et le registre de paie pour cette période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "basicAllowanceClaimed": {
+        "label": "Déclaration d'allèvement de base",
+        "help": "L'employé a-t-il demandé l'allocation mensuelle de base par déclaration auprès de cet employeur ? Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vtrue": "Oui",
+          "vfalse": "Non"
+        }
+      },
+      "domesticEmploymentOnly": {
+        "label": "Emploi national et assurance",
+        "help": "L'employé réside, travaille et est assuré uniquement dans ce pays, pour un seul employeur. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "employerFunds": {
+        "label": "Garantie employeur et couverture chômage partiel",
+        "help": "L'employeur est redevable de l'assurance garantie et du financement du soutien en chômage partiel au taux de chômage fractionné. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "noOtherTaxCredits": {
+        "label": "Autres crédits d'impôt",
+        "help": "Aucun avantage fiscal pour enfant ni autre crédit d'impôt sur la paie. Veuillez vérifier la déclaration de l'employé et les registres de paie justificatifs.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "noPayrollAdjustments": {
+        "label": "Autres ajustements de paie",
+        "help": "Aucun arriéré, absence, correction, règlement annuel, saisie ou autre retenue sur salaire. Veuillez consulter le registre de paie de la période.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "onlyCashSalary": {
+        "label": "Paiements de salaire inclus",
+        "help": "Un seul versement de salaire ordinaire. Aucune prime, rémunération spéciale, avantage en nature ou remboursement. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "ordinaryEmployment": {
+        "label": "Admissibilité du salarié",
+        "help": "Employé régulier du secteur privé, mois complet payé, sans statut de retraité, d'invalidité ou de stagiaire. Veuillez vérifier le contrat de travail et le dossier de paie de l'employé.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      },
+      "standardInsurance": {
+        "label": "Couverture en assurance sociale",
+        "help": "Revenu mensuel régulier, assurance sociale et santé ordinaire, aucune allégement, aucun régime de police municipale. Veuillez consulter l'avis d'assurance ou de cotisation en cours de l'employeur.",
+        "choices": {
+          "vtrue": "Je confirme"
+        }
+      }
+    }
+  },
+  "refusals": {
+    "invalid_input": "Veuillez vérifier les informations de paie relatives à ce paiement.",
+    "unsupported_country": "Aucun calcul de paie n'existe pour ce pays.",
+    "unsupported_currency": "Ce calcul ne couvre pas la devise de rémunération.",
+    "unsupported_frequency": "Ce calcul ne couvre pas la fréquence de paiement.",
+    "unsupported_employment": "Ce calcul ne couvre pas le statut d'emploi.",
+    "unsupported_pay_composition": "Ce calcul ne couvre pas cette combinaison de paiements.",
+    "unsupported_deductions": "Ce calcul ne couvre pas ces retenues.",
+    "unsupported_nic_category": "Ce calcul ne couvre pas la catégorie National Insurance.",
+    "unsupported_jurisdiction": "Ce calcul ne couvre pas la juridiction fiscale.",
+    "unsupported_tax_code": "Ce calcul ne couvre pas le code PAYE.",
+    "unsupported_tax_basis": "Ce calcul ne couvre pas le fondement de la retenue à la source.",
+    "unsupported_pay_date": "Aucune règle de paie ne couvre cette date de paiement.",
+    "unsupported_week_53": "Ce calcul ne couvre pas la semaine 53.",
+    "history_tax_year_mismatch": "Les totaux d'ouverture appartiennent à un exercice fiscal différent.",
+    "invalid_history": "Veuillez vérifier la rémunération imposable et l'impôt déjà versé dans les totaux d'ouverture.",
+    "amount_out_of_range": "Un montant dépasse la plage prise en charge.",
+    "missing_facts": "Veuillez saisir les informations de paie manquantes avant de procéder au calcul.",
+    "unsupported_profile": "Les informations de paie ne relèvent pas des conditions couvertes par ce calcul. Veuillez consulter le formulaire du pays.",
+    "invalid_policy_result": "Le calcul n'a pas permis de réconcilier les totaux de la fiche de paie. Veuillez vérifier les montants avant de les utiliser.",
+    "unsupported_policy": "Aucun calcul de paie n'existe pour ce pays à la date de paiement sélectionnée.",
+    "unsupported_period": "Ce calcul ne couvre pas la période de paie sélectionnée.",
+    "missing_details": "Veuillez saisir les informations de paie manquantes avant de procéder au calcul.",
+    "unconfirmed_earnings": "Veuillez confirmer que le salaire de base couvre l'ensemble des gains en espèces bruts pour ce paiement.",
+    "extra_fields": "Des champs de paie supplémentaires requièrent une politique distincte.",
+    "january_opening": "Le premier paiement mensuel de janvier doit présenter des soldes d'ouverture 2026 égaux à zéro.",
+    "lv_minimum": "En dessous du minimum mensuel. Les cotisations minimales trimestrielles nécessitent un examen.",
+    "lv_ceiling": "Plafond annuel de cotisations sociales dépassé.",
+    "lv_tax_book": "La réduction pour personnes à charge requiert un livret fiscal déclaré.",
+    "lt_minimum": "En dessous du minimum mensuel. Le plancher de cotisations sociales nécessite un examen.",
+    "lt_annual_band": "Le cumul annuel des rémunérations dépasse la tranche 36 VDU vérifiée.",
+    "pl_minimum": "En dessous du minimum mensuel à temps plein. Les règles réduites de santé et de fonds nécessitent un examen.",
+    "pl_fractional_pit": "Vérifiez les revenus antérieurs comportant une fraction de zloty pour le mois de franchissement du seuil du PIT.",
+    "invalid_object": "Veuillez fournir un objet de paie.",
+    "central_country": "Le pays doit être AT, CZ, DE ou SK.",
+    "at_november": "La paie des frais de service e-card de novembre relève d'une politique distincte.",
+    "cz_january": "Janvier requiert une base sociale antérieure nulle.",
+    "hu_wage_floor": "Le salaire brut est inférieur au minimum à temps plein pour ce poste.",
+    "si_wage_floor": "Le salaire brut est inférieur au salaire minimum à temps plein 2026.",
+    "si_minimum_base": "Ce paiement requiert des cotisations sur la différence jusqu'à la base d'assurance minimale.",
+    "hr_wage_range": "Cette politique couvre les salaires allant du minimum à temps plein au plafond mensuel de retraite.",
+    "ro_wage_floor": "Le salaire de base est inférieur au minimum général à temps plein pour le mois de gains concerné.",
+    "ro_exemption": "Cette déclaration de salaire minimum et ce salaire de base ne constituent pas un cas d'exemption admise.",
+    "ro_fractional_deduction": "Cette déduction personnelle dégressive requiert une règle d'arrondi fractionnaire du leu.",
+    "danube_country": "Pays de paie non pris en charge.",
+    "danube_pay_date": "Une date de paiement en 2026 est attendue.",
+    "invalid_date": "Date de paiement invalide.",
+    "earnings_month": "Un mois de gains en 2026 est attendu.",
+    "payment_month": "Seul le paiement au mois des gains ou au mois suivant est pris en charge.",
+    "dk_card_date": "La fiche d'impôt danoise n'est pas en vigueur au jour du paiement.",
+    "dk_secondary_allowance": "Une fiche secondaire n'a aucun abattement.",
+    "dk_pension_above_gross": "L'ATP et la pension dépassent le salaire brut.",
+    "fi_tyel_wage": "Gains mensuels inférieurs à la fourchette de rémunération assurée TyEL.",
+    "fi_card_date": "La fiche de salaire finlandaise n'est pas en vigueur au jour du paiement.",
+    "fi_prior_wages": "Les gains figurant sur la fiche dépassent les gains annuels antérieurs de l'employeur.",
+    "fi_annual_wages": "Les gains annuels de l'employeur n'ont pas encore dépassé EUR 1 500.",
+    "fi_premiums": "Des primes TyEL et accidents positives de l'employeur sont requises.",
+    "fi_tax_card_rates": "La fiche ordinaire requiert un taux supplémentaire au moins égal au taux de base.",
+    "ie_rpn_date": "La notification de paie du fisc n'est pas en vigueur.",
+    "ie_week_53": "La semaine 53 requiert une politique de paie distincte.",
+    "ie_class_a_threshold": "Le brut est inférieur au seuil hebdomadaire ordinaire de la classe A.",
+    "ie_usc_cutoffs": "Les seuils USC de la RPN doivent être non décroissants.",
+    "ie_refund": "Ce paiement requiert un remboursement cumulatif.",
+    "negative_net": "Les retenues dépassent le salaire net disponible.",
+    "se_whole_amounts": "La présente politique exige des assises salariales et de cotisation SEK entières.",
+    "se_table_range": "Le champ d'application du barème d'imposition à montant fixe s'étend de 1 000 SEK à 80 000 SEK par mois.",
+    "se_table_row": "Il n'existe aucune entrée de barème pour 2026 correspondant à ce salaire.",
+    "gr_wage_range": "Le salaire mensuel couvert commence à 1 300 EUR et s'achève au plafond d'assurance 2026.",
+    "gr_apd_rounding": "Le calcul de la cotisation APD exige un arrondi à la fraction de centime.",
+    "gr_zero_rate_band": "Tant l'annualisation sur 14 paiements que la projection du salaire imposable sur l'année entière doivent s'inscrire dans les tranches à taux zéro de 20 000 EUR.",
+    "it_weekly_hours": "Les heures ne couvrent pas quatre semaines au minimum hebdomadaire déclaré.",
+    "it_hourly_gross": "La présente politique exige au moins 15 EUR par heure et un brut égal au salaire horaire ordinaire multiplié par les heures rémunérées.",
+    "pt_dependants": "Les personnes à charge handicapées ne peuvent excéder le nombre total de personnes à charge.",
+    "pt_wage_floor": "Le salaire mensuel complet est inférieur au minimum continental 2026 de 920 EUR.",
+    "pt_premium": "Veuillez saisir la prime d'assurance positive de l'employeur allouée à cette rémunération.",
+    "pt_rounding": "La Sécurité sociale exige un arrondi de règlement à la fraction de centime pour cette assise.",
+    "es_wage_range": "La fourchette de brut mensuel vérifiée s'étend de 3 000 EUR à 5 101,20 EUR.",
+    "es_contribution_rounding": "Un composant d'assurance exige un arrondi de règlement à la fraction de centime.",
+    "negative_net_review": "Les retenues dépassent le salaire brut ; une détermination distincte de la paie est requise.",
+    "bg_wage_floor": "En dessous du salaire mensuel minimum à temps plein 2026 de 620,20 EUR.",
+    "bg_rounding": "Les caisses de sécurité sociale bulgares présentent un écart d'un centime entre l'arrondi groupé et l'arrondi détaillé.",
+    "cy_whole_amounts": "Ce profil de salaire fixe exige des gains SIS en euros entiers.",
+    "same_earnings_month": "Le paiement et la période totale de gains doivent se situer dans le même mois calendaire de 2026.",
+    "positive_gross": "Un salaire brut en espèces positif est requis.",
+    "mt_birth_date": "Seuls les salariés nés à partir de 1962 et âgés d'au moins 18 ans pendant l'intégralité du mois de rémunération sont pris en charge.",
+    "mt_basic_wage": "Le salaire de base hebdomadaire doit être d'au moins 0,10 EUR et cohérent avec les gains bruts mensuels.",
+    "mt_opening": "Les gains principaux antérieurs et la retenue à l'euro entier doivent correspondre au profil mensuel cumulatif FSS.",
+    "mt_class_b": "Les salaires de classe B requièrent un choix entre taux normal et taux au prorata. Les autres salaires requièrent la mention sans objet.",
+    "mt_rounding": "L'arrondi FSS à l'euro entier dépasserait la limite de 50 % du salaire en espèces.",
+    "be_quarter": "Les codes de contribution employeur BE sont vérifiés pour le T1 2026 uniquement.",
+    "be_wage_range": "BE prend en charge les salaires mensuels réguliers de 6 500 à 8 000 EUR.",
+    "fr_wage_range": "FR prend en charge les salaires mensuels complets de 6 500 à 10 000 EUR dépassant la limite RGDU.",
+    "fr_risk_rate": "Un taux de contribution au risque professionnel est requis.",
+    "lu_wage_range": "LU prend en charge 6 667 à 10 000 EUR mensuels, en dehors de la plage du salaire-crédit.",
+    "lu_semi_net": "Le salaire mensuel semi-net LU se situe en dehors des lignes de retenue vérifiées.",
+    "lu_table_row": "Aucune ligne vérifiée dans le barème de salaire luxembourgeois.",
+    "nl_wage_range": "NL prend en charge les salaires mensuels imposables et assurés de 2 400 à 6 500 EUR.",
+    "nl_table_row": "Aucune ligne vérifiée dans le barème néerlandais des salaires mensuels blancs.",
+    "withholding_above_wage": "La retenue dépasse le salaire en espèces.",
+    "positive_euro": "Veuillez saisir un salaire positif en euros, à la précision au centime.",
+    "positive_units": "Veuillez saisir un salaire positif en unités entières."
+  }
+}

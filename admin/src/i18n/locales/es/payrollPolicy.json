@@ -1,0 +1,2340 @@
+{
+  "fields": {
+    "AT": {
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "domesticEmploymentOnly": {
+        "label": "Empleo y seguro social en el país",
+        "help": "El empleado reside, trabaja y está asegurado únicamente en este país, con un solo empleador. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "noAdditionalRelief": {
+        "label": "Créditos fiscales y deducciones",
+        "help": "Únicamente crédito de transporte estándar. Sin asignaciones ni exenciones familiares, de desplazamiento ni de otro tipo. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "noPayrollAdjustments": {
+        "label": "Otros ajustes de nómina",
+        "help": "Sin atrasos, ausencias, correcciones, liquidaciones anuales, embargos ni otras deducciones de nómina. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "onlyCashSalary": {
+        "label": "Pagos salariales incluidos",
+        "help": "Únicamente un pago ordinario de salario. Sin bonos, pagos especiales, retribuciones en especie ni reembolsos. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "ordinaryEmployment": {
+        "label": "Elegibilidad del empleado",
+        "help": "Empleado regular del sector privado, mes completo en nómina, sin condición de pensionista, persona con discapacidad o aprendiz. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "ordinarySalariedEmployee": {
+        "label": "Condición de empleado por cuenta ajena",
+        "help": "Empleado por cuenta ajena afiliado a ASVG, menor de 60 años, sujeto a cotizaciones a AK y vivienda, sin recargos sectoriales. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "severanceContributionsDue": {
+        "label": "Aportaciones a Abfertigung Neu",
+        "help": "Abfertigung Neu se aplica durante todo el mes posterior al primer mes sin cotización. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "soleEmployeeAtEstablishment": {
+        "label": "Trabajadores en el centro de trabajo",
+        "help": "Único empleado en la base de nómina del establecimiento este mes para DB, DZ e impuesto municipal con redondeo. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "standardEmployerLevies": {
+        "label": "Cargas del empleador",
+        "help": "Miembro de la WKO que abona la cuota completa de DB, DZ de Salzburgo e impuesto municipal, sin reducciones ni exenciones. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "withholdingMethod": {
+        "label": "Método de retención",
+        "help": "El empleador aplica la tabla mensual de retención del BMF sobre la base salarial real con precisión céntimo (LStR 813b). Verifique la tarjeta fiscal vigente o la notificación de retención.",
+        "choices": {
+          "vBMF_813B": "Confirmo"
+        }
+      },
+      "workState": {
+        "label": "Lugar de trabajo",
+        "help": "Empleado y establecimiento empresarial tributable en Salzburgo. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vSalzburg": "Confirmo"
+        }
+      }
+    },
+    "BE": {
+      "accidentInsurance": {
+        "label": "Prima del seguro de accidentes del empleador",
+        "help": "Prima real de seguro de accidentes de trabajo del empleador asignada a este salario, en EUR. Verifique la comunicación vigente de seguro o de cotización del empleador."
+      },
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "confirmedCodes": {
+        "label": "Códigos de contribución del empleador",
+        "help": "Los códigos de empleador aplicables a este salario son 495/0, 255/0, 256/0, 809/0, 810/0, 831/0, 859/0 y, si se selecciona, 852/0. No se aplica ninguna otra cotización, exención o reducción del empleador. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Empleo y seguro social en el país",
+        "help": "Empleado adulto del sector privado, residente, trabajador y plenamente asegurado en el país indicado. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "household": {
+        "label": "Situación familiar",
+        "help": "El cónyuge percibe más de EUR 290 netos/mes conforme al Anexo III §11. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vjoint-assessment-spouse-earned-net-over-290": "Confirmo"
+        }
+      },
+      "noTaxAdjustments": {
+        "label": "Deducciones y ajustes fiscales",
+        "help": "Sin personas a cargo, discapacidad, retención adicional, reducciones, seguro de grupo ni bono por trabajo. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "ordinaryMonth": {
+        "label": "Mes natural completo",
+        "help": "Un mes natural completo, pagado en ese mismo mes como un único salario fijo en efectivo. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "ordinaryPayOnly": {
+        "label": "Pagos salariales incluidos",
+        "help": "Sin bonos, complemento de vacaciones, horas extra, pagos por enfermedad, retribuciones en especie, gastos, deducciones netas, renuncia salarial, estatus especial, correcciones ni pagos adicionales en esta liquidación. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "owes852": {
+        "label": "Recargo por grupo de riesgo ONSS 852/0",
+        "help": "¿Se aplica el recargo del grupo de riesgo 852/0 a este salario según la clasificación ONSS del empleador? Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vtrue": "Sí",
+          "vfalse": "No"
+        }
+      },
+      "owes859": {
+        "label": "Recargo por desempleo ONSS 859/0",
+        "help": "Se aplica el recargo ordinario por desempleo temporal 859/0, sin exención ministerial. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "regime": {
+        "label": "Régimen de nómina",
+        "help": "Se aplican los códigos DmfA 010 y 495 y la comisión conjunta CP 200. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vdmfa-010-495-cp200": "Confirmo"
+        }
+      },
+      "smallEmployer": {
+        "label": "Tamaño y clasificación del empleador",
+        "help": "Empleador comercial con menos de 10 empleados, FFE tipo 809/0 y FFE especial tipo 810/0. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "steadyQuarter": {
+        "label": "Salario regular durante todo el trimestre",
+        "help": "Mismo salario bruto mensual ordinario durante todo el trimestre completo. Ningún otro salario ni regularización trimestral. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      }
+    },
+    "BG": {
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "economicActivity": {
+        "label": "Código de actividad económica del empleador",
+        "help": "Código de actividad económica del empleador, TI, infraestructura de TI o jurídico/contable Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "v62": "62 – Servicios de TI",
+          "v63": "63 – Infraestructura de TI",
+          "v69": "69 – Servicios jurídicos y contables"
+        }
+      },
+      "occupationGroup": {
+        "label": "Grupo de cualificación profesional",
+        "help": "Grupo de cualificación profesional 1–9 del Anexo 1/1A Consulte el contrato de trabajo y el registro de nómina del empleado."
+      },
+      "pensionCoverage": {
+        "label": "Cobertura de pensión",
+        "help": "Cobertura confirmada: fondo universal de pensiones para nacidos después de 1959, o solo Estado para nacidos antes de 1960 o elección del Artículo 4b Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vuniversal-fund": "Fondo universal de pensiones",
+          "vstate-only": "Solo pensión del Estado"
+        }
+      },
+      "profile": {
+        "label": "Requisitos de empleo y nómina",
+        "help": "Confirme residencia búlgara, contrato de categoría III del sector privado nacional, tiempo completo durante todo el mes. Un único puesto y base de seguro, solo salario ordinario en EUR, cobertura social y sanitaria completa. Sin reducciones, bases ajustadas, otras deducciones, licencias, prestaciones, fondos especiales ni liquidación anual del impuesto. Verifique el contrato, las declaraciones del empleado y los registros de nómina del empleador respecto a cada condición.",
+        "choices": {
+          "vresident-private-category-3-full-month": "Confirmo"
+        }
+      }
+    },
+    "CY": {
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "holidayFund": {
+        "label": "Exención del Fondo de Vacaciones Central",
+        "help": "El empleador cuenta con una exención aprobada del Fondo Central de Vacaciones Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vapproved-exemption": "Confirmo"
+        }
+      },
+      "profile": {
+        "label": "Requisitos de empleo y nómina",
+        "help": "Confirme residencia chipriota, empleado privado ordinario plenamente asegurado e inferior a la edad de jubilación, un único empleador, 12 salarios mensuales en efectivo iguales durante todo 2026. Único ingreso mundial. Sin primas, prestaciones, otros fondos, recargos sectoriales, exenciones, interrupciones, deducciones ni ajustes. Verifique el contrato, las declaraciones del empleado y los registros de nómina del empleador respecto a cada condición.",
+        "choices": {
+          "vresident-private-fixed-12-salaries": "Confirmo"
+        }
+      },
+      "td59": {
+        "label": "Declaración TD59 firmada",
+        "help": "TD59 actual firmado: solo salario, reclamando solo el seguro social obligatorio y GHS, sin otros ingresos ni reducciones",
+        "choices": {
+          "vsalary-si-ghs-only": "Confirmo"
+        }
+      }
+    },
+    "CZ": {
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "basicAllowanceClaimed": {
+        "label": "Declaración de asignación básica",
+        "help": "¿El empleado solicitó la asignación básica mensual mediante declaración ante este empleador? Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vtrue": "Sí",
+          "vfalse": "No"
+        }
+      },
+      "domesticEmploymentOnly": {
+        "label": "Empleo y seguro social en el país",
+        "help": "El empleado reside, trabaja y está asegurado únicamente en este país, con un solo empleador. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "noOtherTaxCredits": {
+        "label": "Otros créditos fiscales",
+        "help": "Sin bono por hijo ni alivio fiscal más allá de la asignación básica declarada. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "noPayrollAdjustments": {
+        "label": "Otros ajustes de nómina",
+        "help": "Sin atrasos, ausencias, correcciones, liquidaciones anuales, embargos ni otras deducciones de nómina. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "onlyCashSalary": {
+        "label": "Pagos salariales incluidos",
+        "help": "Únicamente un pago ordinario de salario. Sin bonos, pagos especiales, retribuciones en especie ni reembolsos. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "ordinaryEmployment": {
+        "label": "Elegibilidad del empleado",
+        "help": "Empleado regular del sector privado, mes completo en nómina, sin condición de pensionista, persona con discapacidad o aprendiz. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "priorSocialBase": {
+        "label": "Base de seguro social antes de este pago",
+        "help": "La base de evaluación previa de 2026 ya se ha computado para el límite anual del seguro social en este empleador. Verifique el registro de nómina correspondiente a este período."
+      },
+      "soleEmployeeInRateGroup": {
+        "label": "Trabajadores en el grupo de cotización",
+        "help": "Único empleado en el grupo de contribución ordinaria del empleador este mes, por lo que el redondeo agregado es atribuible. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "standardInsurance": {
+        "label": "Cobertura de seguro social",
+        "help": "Empleo asegurado ordinario. Sin trabajo peligroso, descuentos de contribución, regímenes estacionales ni especiales. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      }
+    },
+    "DE": {
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "childlessAge24To59": {
+        "label": "Recargo de cuidado por falta de hijos",
+        "help": "Edad de 24 a 59 años durante todo el mes y sujeto al recargo por cuidado sin hijos. Verifique la fecha de nacimiento del empleado en el expediente de personal.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "domesticEmploymentOnly": {
+        "label": "Empleo y seguro social en el país",
+        "help": "El empleado reside, trabaja y está asegurado únicamente en este país, con un solo empleador. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "employerLevies": {
+        "label": "Cargas del empleador",
+        "help": "El empleador abona la cuota estándar de TK U1, U2 y el recargo por insolvencia. Sin recargos mensuales específicos del sector. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vTK_STANDARD_U1": "Confirmo"
+        }
+      },
+      "healthFund": {
+        "label": "Fondo de seguro médico obligatorio",
+        "help": "Membresía obligatoria en TK con carácter legal, a la tarifa general, incluida la prestación por enfermedad. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vTK": "Confirmo"
+        }
+      },
+      "noChurchTax": {
+        "label": "Impuesto eclesiástico",
+        "help": "Sin membresía ni retención de impuesto eclesiástico. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "noPayrollAdjustments": {
+        "label": "Otros ajustes de nómina",
+        "help": "Sin atrasos, ausencias, correcciones, liquidaciones anuales, embargos ni otras deducciones de nómina. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "noTaxAdjustments": {
+        "label": "Deducciones y ajustes fiscales",
+        "help": "Sin asignaciones por hijo, adicionales ni deducciones de ELStAM, pago de pensión ni conversión salarial. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "onlyCashSalary": {
+        "label": "Pagos salariales incluidos",
+        "help": "Únicamente un pago ordinario de salario. Sin bonos, pagos especiales, retribuciones en especie ni reembolsos. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "ordinaryEmployment": {
+        "label": "Elegibilidad del empleado",
+        "help": "Empleado regular del sector privado, mes completo en nómina, sin condición de pensionista, persona con discapacidad o aprendiz. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "standardSocialInsurance": {
+        "label": "Cobertura de seguro social",
+        "help": "Cobertura completa de pensión, desempleo y atención a largo plazo, fuera de la zona de transición. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "taxClass": {
+        "label": "Clase fiscal",
+        "help": "Clase fiscal I de ELStAM durante todo el período. Verifique la tarjeta fiscal vigente o la notificación de retención.",
+        "choices": {
+          "vI": "Confirmo"
+        }
+      },
+      "workState": {
+        "label": "Lugar de trabajo",
+        "help": "Lugar de trabajo en Baviera. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vBY": "Confirmo"
+        }
+      }
+    },
+    "DK": {
+      "atpHours": {
+        "label": "Horas computadas para ATP",
+        "help": "Horas computables para ATP durante el mes, incluidas las ausencias remuneradas. Verifique el registro de horas y el registro de nóminas correspondientes a este período."
+      },
+      "availableAllowance": {
+        "label": "Deducción disponible para este pago",
+        "help": "Asignación disponible para este pago, incluida la arrastre válido. Cero en bikort. Consulte el eSkattekort vigente del empleado."
+      },
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "birthYear": {
+        "label": "Año de nacimiento",
+        "help": "Año de nacimiento. Responsabilidad adulta de AM durante todo 2026. Verifique la fecha de nacimiento del empleado en el expediente de personal."
+      },
+      "card": {
+        "label": "Tipo de tarjeta fiscal",
+        "help": "Utilice la tarjeta principal (hovedkort) o la tarjeta secundaria (bikort) especificada para este empleo. Consulte el eSkattekort vigente del empleado.",
+        "choices": {
+          "vmain": "Tarjeta principal (hovedkort)",
+          "vsecondary": "Tarjeta secundaria (bikort)"
+        }
+      },
+      "cardEffectiveFrom": {
+        "label": "Fecha de inicio de la tarjeta fiscal",
+        "help": "Inicio del actual eSkattekort de 2026 para este empleo. Consulte el eSkattekort vigente del empleado."
+      },
+      "cashSalaryOnly": {
+        "label": "Pagos salariales incluidos",
+        "help": "Únicamente salario en efectivo ordinario. Sin prestaciones, atrasos ni pagos excepcionales. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Empleo y seguro social en el país",
+        "help": "Trabajador residente que presta servicios localmente bajo el régimen nacional de seguro social. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "employeePension": {
+        "label": "Aportación del trabajador a la pensión",
+        "help": "Aportación del trabajador a la pensión deducible gestionada por el empleador, excluida ATP. Consulte el contrato de trabajo y el registro de nómina del empleado."
+      },
+      "employerAllocations": {
+        "accidentInsurance": {
+          "label": "Prima del seguro de accidentes del empleador",
+          "help": "Prima asignada del seguro obligatorio de accidentes laborales. Consulte la declaración del régimen del empleador o la factura del seguro correspondiente a este periodo de pago."
+        },
+        "aes": {
+          "label": "Aportación por enfermedad profesional AES",
+          "help": "Contribución AES por enfermedades profesionales para el código de industria. Consulte la declaración del régimen del empleador o la factura del seguro correspondiente a este periodo de pago."
+        },
+        "apprenticeshipAub": {
+          "label": "Contribución a Læreplads-AUB",
+          "help": "Recargo asignado de Læreplads-AUB si procede. Consulte la declaración del régimen del empleador o la factura del seguro correspondiente a este periodo de pago."
+        },
+        "aub": {
+          "label": "Aportación para la formación AUB",
+          "help": "Contribución de formación AUB tras las deducciones aplicables por plantilla del empleador. Consulte la declaración del régimen del empleador o la factura del seguro correspondiente a este periodo de pago."
+        },
+        "barsel": {
+          "label": "Aportación al régimen de maternidad",
+          "help": "Importe del plan privado de maternidad, incluida la aportación aplicable de Barsel.dk. Consulte la declaración del régimen del empleador o la factura del seguro correspondiente a este periodo de pago."
+        },
+        "feriekontoAdmin": {
+          "label": "Comisión de gestión de FerieKonto",
+          "help": "Gestión de FerieKonto si el empleador declara por este mes. Consulte la declaración del régimen del empleador o la factura del seguro correspondiente a este periodo de pago."
+        },
+        "financing": {
+          "label": "Finansieringsbidrag",
+          "help": "Finansieringsbidrag para este pago. Consulte la declaración del régimen del empleador o la factura del seguro correspondiente a este periodo de pago."
+        },
+        "holidayFundAdmin": {
+          "label": "Comisión de gestión de Lønmodtagernes Feriemidler",
+          "help": "Gestión de Lønmodtagernes Feriemidler. Consulte la declaración del régimen del empleador o la factura del seguro correspondiente a este periodo de pago."
+        }
+      },
+      "employerPension": {
+        "label": "Aportación del empleador a la pensión",
+        "help": "Aportación del empleador a la pensión correspondiente a este pago, excluida ATP. Consulte el contrato de trabajo y el registro de nómina del empleado."
+      },
+      "noOtherDeductions": {
+        "label": "Otras deducciones",
+        "help": "No hay deducciones ni aportaciones de nómina más allá de los campos facilitados. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "privateSectorAtpA": {
+        "label": "Categoría ATP del empleador",
+        "help": "Empleador privado que abona ATP A a un trabajador con salario mensual. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "taxRounding": {
+        "label": "Redondeo de la nómina",
+        "help": "El empleador utiliza el método de nómina al céntimo exacto. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vore": "Confirmo"
+        }
+      },
+      "withholdingPercent": {
+        "label": "Tipo de retención de la tarjeta fiscal (%)",
+        "help": "Porcentaje de retención del eSkattekort vigente. Consulte el eSkattekort vigente del empleado."
+      }
+    },
+    "EE": {
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "basicExemption": {
+        "label": "Exención básica solicitada",
+        "help": "Exención básica mensual en la solicitud escrita, de 0 a 700 EUR. Introduzca 0 si no presenta solicitud. Verifique la declaración del empleado y los registros de nómina de respaldo."
+      },
+      "pensionPercent": {
+        "label": "Tasa de pensión del segundo pilar (%)",
+        "help": "Porcentaje registrado del segundo pilar vigente en la fecha de pago. Introduzca 0 si no es partícipe. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "v0": "0",
+          "v2": "2",
+          "v4": "4",
+          "v6": "6"
+        }
+      },
+      "profile": {
+        "label": "Requisitos de empleo y nómina",
+        "help": "Confirmo que este trabajador residente tiene un único empleador privado nacional y un único pago de salario en efectivo por un mes completo de trabajo de 2026. El empleo, los impuestos y el seguro social son nacionales. El trabajador no alcanza la edad de jubilación durante todo 2026. No existen prestaciones, ausencias, reducciones especiales, pagos complementarios, atrasos ni tipos de seguro especiales. Este empleador adeuda el impuesto social ordinario con el mínimo mensual completo y las primas de desempleo. Verifique el contrato, las declaraciones del empleado y los registros de nómina del empleador respecto a cada condición.",
+        "choices": {
+          "vresident-single-employer-full-month": "Confirmo"
+        }
+      }
+    },
+    "ES": {
+      "accidentTariff": {
+        "label": "Tarifa de accidente de trabajo",
+        "help": "El trabajador está afiliado en el tipo de tarifa CNAE 62, 0,80 % IT y 0,70 % IMS. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vCNAE-62": "Confirmo"
+        }
+      },
+      "ageAtYearEnd": {
+        "label": "Edad a final de año",
+        "help": "Indique la edad del trabajador a 31 de diciembre de 2026 (18–64). Verifique la fecha de nacimiento del empleado en el expediente de personal."
+      },
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "contract": {
+        "label": "Contrato de trabajo",
+        "help": "El trabajador tiene un contrato indefinido a tiempo completo. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vpermanent-full-time": "Confirmo"
+        }
+      },
+      "contributionGroup": {
+        "label": "Grupo de cotización a la Seguridad Social",
+        "help": "Grupo de cotización del Régimen General. Verifique la comunicación vigente de seguro o de cotización del empleador."
+      },
+      "contributionRelief": {
+        "label": "Alivio de aportaciones",
+        "help": "No se aplican reducciones de cotización, incentivos, bonificaciones ni exenciones. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vfalse": "Confirmo"
+        }
+      },
+      "disability": {
+        "label": "Situación de discapacidad del trabajador",
+        "help": "El trabajador no tiene ninguna discapacidad a efectos de cotización a la Seguridad Social. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vfalse": "Confirmo"
+        }
+      },
+      "familySituation": {
+        "label": "Situación familiar en el Modelo 145",
+        "help": "El trabajador declaró la situación 3 en el Modelo 145. Compruebe el Modelo 145 firmado por el trabajador.",
+        "choices": {
+          "vmodelo-145-situation-3": "Confirmo"
+        }
+      },
+      "fixedFullYearPay": {
+        "label": "Salario regular durante todo el año",
+        "help": "Un único empleador durante todo 2026, con 12 pagos mensuales de igual importe. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "geographicMobility": {
+        "label": "Deducción por movilidad geográfica",
+        "help": "No se aplica ninguna reducción por movilidad geográfica. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vfalse": "Confirmo"
+        }
+      },
+      "maintenancePayments": {
+        "label": "Pensiones por alimentos",
+        "help": "No existen pagos por alimentos que afecten a la retención. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vfalse": "Confirmo"
+        }
+      },
+      "otherDeductions": {
+        "label": "Otras deducciones",
+        "help": "No hay deducciones voluntarias, embargos ni retenciones adicionales. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vfalse": "Confirmo"
+        }
+      },
+      "otherPay": {
+        "label": "Pagos adicionales y ausencias",
+        "help": "No hay complementos, retribuciones en especie, ausencias, horas extraordinarias, atrasos ni regularizaciones. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vfalse": "Confirmo"
+        }
+      },
+      "payKind": {
+        "label": "Período de pago y tipo de nómina",
+        "help": "Un mes completo de salario ordinario abonado en el mes devengado. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vordinary-same-month": "Confirmo"
+        }
+      },
+      "qualifyingRelatives": {
+        "label": "Hijos y ascendientes a cargo",
+        "help": "No hay hijos ni ascendientes con derecho a deducción. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "v0": "Confirmo"
+        }
+      },
+      "rateRegularisation": {
+        "label": "Ajuste del tipo de retención",
+        "help": "No se produce recalculación por cambios en el salario, la situación laboral o circunstancias personales. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vfalse": "Confirmo"
+        }
+      },
+      "residence": {
+        "label": "Residencia fiscal",
+        "help": "El trabajador es residente fiscal en la Comunidad de Madrid. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vES-MD": "Confirmo"
+        }
+      },
+      "salarySchedule": {
+        "label": "Calendario de pago del salario",
+        "help": "El trabajador percibe 12 pagos de igual importe, incluidas las pagas extraordinarias. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "v12-equal-including-extras": "Confirmo"
+        }
+      },
+      "sector": {
+        "label": "Sector del empleador",
+        "help": "Empresa dada de alta en programación informática o consultoría TI (CNAE 62). Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vCNAE-62": "Confirmo"
+        }
+      },
+      "specialTaxRegime": {
+        "label": "Tratamiento fiscal especial",
+        "help": "IRPF general de residentes sin régimen especial ni reducciones. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vfalse": "Confirmo"
+        }
+      },
+      "workRegion": {
+        "label": "Lugar de trabajo",
+        "help": "El trabajador presta servicios en la Comunidad de Madrid. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vES-MD": "Confirmo"
+        }
+      }
+    },
+    "FI": {
+      "accidentPercent": {
+        "label": "Tipo de seguro de accidentes del empleador (%)",
+        "help": "Tipo real de contingencias profesionales por accidentes de trabajo y enfermedades profesionales según la póliza del empleador. Verifique la comunicación vigente de seguro o de cotización del empleador."
+      },
+      "additionalPercent": {
+        "label": "Tipo de tarjeta fiscal adicional (%)",
+        "help": "Introduzca el tipo aplicable a los salarios que superen el límite de ingresos indicado en la tarjeta fiscal vigente del empleado. Verifique la tarjeta fiscal vigente o la notificación de retención."
+      },
+      "ageThroughoutMonth": {
+        "label": "Edad durante todo el mes de pago",
+        "help": "Edad comprendida entre 18 y 64 años durante la totalidad del mes de nómina. Verifique la fecha de nacimiento del empleado en el expediente de personal."
+      },
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "basePercent": {
+        "label": "Tipo de tarjeta fiscal básica (%)",
+        "help": "Introduzca el tipo aplicable a los salarios hasta el límite de ingresos indicado en la tarjeta fiscal vigente del empleado. Verifique la tarjeta fiscal vigente o la notificación de retención."
+      },
+      "cardCeiling": {
+        "label": "Límite de ingresos en la tarjeta fiscal",
+        "help": "Techo de ingresos indicado en la tarjeta de retiro de impuestos sobre la nómina vigente. Verifique la tarjeta fiscal vigente o la notificación de retención."
+      },
+      "cardEffectiveFrom": {
+        "label": "Fecha de inicio de la tarjeta fiscal",
+        "help": "Introduzca la fecha de inicio indicada en la tarjeta de retiro de impuestos sobre la nómina vigente del empleado. Verifique la tarjeta fiscal vigente o la notificación de retención."
+      },
+      "cashSalaryOnly": {
+        "label": "Pagos salariales incluidos",
+        "help": "Únicamente salario en efectivo ordinario. Sin prestaciones, atrasos ni pagos excepcionales. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Empleo y seguro social en el país",
+        "help": "Trabajador residente que presta servicios localmente bajo el régimen nacional de seguro social. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "employerPensionPercent": {
+        "label": "Tipo TyEL del empleador (%)",
+        "help": "Tipo real de TyEL exclusivo del empleador, según el contrato de seguro. Verifique la comunicación vigente de seguro o de cotización del empleador."
+      },
+      "employerPriorAnnualWages": {
+        "label": "Salarios asegurados del empleador anteriores de este año",
+        "help": "Salarios ordinarios anteriores asegurados frente al desempleo, acumulados en este empleador durante 2026. Verifique el registro de nómina correspondiente a este período."
+      },
+      "fullMonthlyWage": {
+        "label": "Pagos realizados en el mes",
+        "help": "Un único pago cubre la totalidad del salario mensual cotizable a efectos de pensión. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "groupLifePercent": {
+        "label": "Tasa de seguro de vida grupal (%)",
+        "help": "Tipo real de seguro de vida grupal según el convenio aplicable, o cero si no resulta aplicable. Verifique la comunicación vigente de seguro o de cotización del empleador."
+      },
+      "noOtherDeductions": {
+        "label": "Otras deducciones",
+        "help": "No hay deducciones ni aportaciones de nómina más allá de los campos facilitados. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "nonOwner": {
+        "label": "Condición de titularidad y estatus de tripulante",
+        "help": "El empleado no posee participación en el capital de la empresa y no es trabajador marítimo. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "priorCardWages": {
+        "label": "Salarios ya pagados bajo esta tarjeta fiscal",
+        "help": "Salarios anteriores abonados por este pagador durante el período de validez de la tarjeta actual. Verifique el registro de nómina correspondiente a este período."
+      },
+      "privateSectorTyel": {
+        "label": "Cobertura TyEL del empleador",
+        "help": "Empleador ordinario del sector privado de la península, cubierto por TyEL. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      }
+    },
+    "FR": {
+      "atMpRate": {
+        "label": "Tipo AT/MP (%)",
+        "help": "Tipo actual (%) de accidente laboral / enfermedad profesional notificado para este establecimiento. Verifique la comunicación vigente de seguro o de cotización del empleador."
+      },
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Empleo y seguro social en el país",
+        "help": "Empleado adulto del sector privado, residente, trabajador y plenamente asegurado en el país indicado. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "firstPayrollThisYear": {
+        "label": "Primera nómina asegurada de este año",
+        "help": "Primer salario mensual seguro en el único empleador de este año. A tiempo completo con el techo mensual completo de seguridad social. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "healthCover": {
+        "label": "Seguro médico complementario",
+        "help": "Exención documentada, sin pago sanitario ni seguro complementario. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vvalid-mutuelle-waiver-no-premiums": "Confirmo"
+        }
+      },
+      "location": {
+        "label": "Lugar de trabajo",
+        "help": "El empleado trabaja en la Francia metropolitana, fuera de Alsacia-Mosela. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vmetropolitan-outside-alsace-moselle": "Confirmo"
+        }
+      },
+      "noOtherDues": {
+        "label": "Otras contribuciones adeudadas",
+        "help": "Sin otras retenciones en la nómina, sin saldo anual de aprendizaje pendiente, sin pensión adicional ni cargo de convenio colectivo. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "noReliefs": {
+        "label": "Exenciones y recargos del empleador",
+        "help": "Tipos estándar. Sin reducciones, exenciones, compensación por aprendizaje, ni recargos de transporte o sectoriales. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "ordinaryMonth": {
+        "label": "Mes natural completo",
+        "help": "Un mes natural completo, pagado en ese mismo mes como un único salario fijo en efectivo. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "ordinaryPayOnly": {
+        "label": "Pagos salariales incluidos",
+        "help": "Sin bonos, complemento de vacaciones, horas extra, pagos por enfermedad, retribuciones en especie, gastos, deducciones netas, renuncia salarial, estatus especial, correcciones ni pagos adicionales en esta liquidación. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "pasRate": {
+        "label": "Tipo de retención PAS (%)",
+        "help": "Tipo actual de retención en origen notificado por DGFiP (%), incluido un cero notificado de forma explícita. Verifique la tarjeta fiscal vigente o la notificación de retención."
+      },
+      "pension": {
+        "label": "Régimen de pensiones",
+        "help": "Se aplica el régimen estándar Agirc-Arrco con el reparto 60/40 entre empleador y empleado. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vagirc-arrco-standard-60-40": "Confirmo"
+        }
+      },
+      "regime": {
+        "label": "Régimen de nómina",
+        "help": "El empleado tiene un contrato permanente (CDI) bajo el régimen general con la categoría de no cadre. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vgeneral-non-cadre-cdi": "Confirmo"
+        }
+      },
+      "smallEmployer": {
+        "label": "Tamaño y clasificación del empleador",
+        "help": "Menos de 11 empleados, empleador comercial privado ordinario, sujeto a IVA y a la tasa de aprendizaje. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      }
+    },
+    "GB": {
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "deductions": {
+        "label": "Tipos de deducción",
+        "help": "Solo se aplican PAYE y las Contribuciones Nacionales de Clase 1 a este pago. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vpayeAndClass1Only": "Confirmo"
+        }
+      },
+      "employment": {
+        "label": "Situación laboral",
+        "help": "El empleado no es director de la empresa. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vnonDirector": "Confirmo"
+        }
+      },
+      "nicCategory": {
+        "label": "Letra de categoría de National Insurance",
+        "help": "Utilice la letra de categoría de Contribuciones Nacionales registrada para este empleado. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vA": "A",
+          "vB": "B",
+          "vC": "C",
+          "vD": "D",
+          "vE": "E",
+          "vF": "F",
+          "vH": "H",
+          "vI": "I",
+          "vJ": "J",
+          "vK": "K",
+          "vL": "L",
+          "vM": "M",
+          "vN": "N",
+          "vS": "S",
+          "vV": "V",
+          "vZ": "Z"
+        }
+      },
+      "payComposition": {
+        "label": "Tipo de salario",
+        "help": "Este pago consiste íntegramente en salarios ordinarios en efectivo. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vordinaryCashOnly": "Confirmo"
+        }
+      },
+      "taxBasis": {
+        "label": "Base de retención",
+        "help": "Utilice la instrucción acumulativa o semana 1/mes 1 que figura en la notificación del código fiscal o en el P45.",
+        "choices": {
+          "vcumulative": "Acumulativo",
+          "vweek1Month1": "Semana 1 / mes 1"
+        }
+      },
+      "taxCode": {
+        "label": "Código de impuesto PAYE",
+        "help": "Utilice el código PAYE de la notificación actual de HMRC o del P45 del empleado."
+      },
+      "taxJurisdiction": {
+        "label": "Jurisdicción del impuesto sobre la renta",
+        "help": "Seleccione la jurisdicción aplicada a la retención PAYE de este empleado. Verifique la tarjeta fiscal vigente o la notificación de retención.",
+        "choices": {
+          "vEngland": "Inglaterra",
+          "vNorthernIreland": "Irlanda del Norte",
+          "vScotland": "Escocia",
+          "vWales": "Gales"
+        }
+      },
+      "yearToDateBeforePayment": {
+        "taxPaid": {
+          "label": "PAYE pagado antes de este pago",
+          "help": "Utilice el PAYE ya abonado en el presente año fiscal antes de este pago. Verifique el registro de nómina correspondiente a este período."
+        },
+        "taxYearStart": {
+          "label": "Inicio del año fiscal para totales de apertura",
+          "help": "Utilice el primer día del año fiscal cubierto por los totales de apertura. Verifique el registro de nómina correspondiente a este período."
+        },
+        "taxablePay": {
+          "label": "Salario gravable antes de este pago",
+          "help": "Utilice las retribuciones sujetas a impuesto registradas para el año fiscal antes de este pago. Verifique el registro de nómina correspondiente a este período."
+        }
+      }
+    },
+    "GR": {
+      "ageAtYearEnd": {
+        "label": "Edad a final de año",
+        "help": "Indique la edad del empleado el 31 de diciembre de 2026 (31–64). Verifique la fecha de nacimiento del empleado en el expediente de personal."
+      },
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "contract": {
+        "label": "Contrato de trabajo",
+        "help": "El trabajador tiene un contrato indefinido a tiempo completo. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vpermanent-full-time": "Confirmo"
+        }
+      },
+      "contributionRelief": {
+        "label": "Alivio de aportaciones",
+        "help": "No se aplican reducciones de cotización, incentivos, bonificaciones ni exenciones. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vfalse": "Confirmo"
+        }
+      },
+      "dependentChildren": {
+        "label": "Hijos a cargo",
+        "help": "Menores reconocidos como personas a cargo para la retención salarial de 2026. Verifique la declaración del empleado y los registros de nómina de respaldo."
+      },
+      "expectedAnnualTaxablePay": {
+        "label": "Retribución anual sujeta a cotización prevista",
+        "help": "Rendimiento de empleo gravable proyectado para 2026, incluidos todos los pagos de vacaciones y licencias. Verifique el registro de nómina correspondiente a este período."
+      },
+      "insurancePackage": {
+        "label": "Cobertura de seguro",
+        "help": "El APD del empleador incluye la cobertura mixta ordinaria IKA-TEAM, paquete 101. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vKPK-101": "Confirmo"
+        }
+      },
+      "oeeInsured": {
+        "label": "Cobertura OEE",
+        "help": "El empleado está dado de alta en el seguro del Workers' Welfare Organisation. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "onlyEmployer": {
+        "label": "Número de empleadores",
+        "help": "Este es el único empleador del empleado. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "otherDeductions": {
+        "label": "Otras deducciones",
+        "help": "No hay deducciones voluntarias, embargos ni retenciones adicionales. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vfalse": "Confirmo"
+        }
+      },
+      "otherPay": {
+        "label": "Pagos adicionales y ausencias",
+        "help": "No hay complementos, retribuciones en especie, ausencias, horas extraordinarias, atrasos ni regularizaciones. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vfalse": "Confirmo"
+        }
+      },
+      "payKind": {
+        "label": "Período de pago y tipo de nómina",
+        "help": "Un mes completo de salario ordinario abonado en el mes devengado. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vordinary-same-month": "Confirmo"
+        }
+      },
+      "pensioner": {
+        "label": "Condición de pensionista",
+        "help": "El empleado no percibe pensión. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vfalse": "Confirmo"
+        }
+      },
+      "residence": {
+        "label": "Residencia fiscal",
+        "help": "El empleado es residente fiscal en Grecia. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vGR": "Confirmo"
+        }
+      },
+      "salarySchedule": {
+        "label": "Calendario de pago del salario",
+        "help": "Las gratificaciones de Pascua, Navidad y vacaciones se abonan por separado. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "v14-equivalents-separate": "Confirmo"
+        }
+      },
+      "sector": {
+        "label": "Sector del empleador",
+        "help": "El empleado trabaja en una oficina del sector privado. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vprivate-office": "Confirmo"
+        }
+      },
+      "specialTaxRegime": {
+        "label": "Tratamiento fiscal especial",
+        "help": "A este empleado no le aplica ningún régimen fiscal especial. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vfalse": "Confirmo"
+        }
+      },
+      "workCountry": {
+        "label": "País de trabajo",
+        "help": "El empleado trabaja en Grecia. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vGR": "Confirmo"
+        }
+      }
+    },
+    "HR": {
+      "annualAdjustment": {
+        "label": "Regularización fiscal anual",
+        "help": "Este pago no requiere ajuste anual del impuesto. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vnone": "Confirmo"
+        }
+      },
+      "annualPensionCap": {
+        "label": "Límite anual de cotización a la pensión",
+        "help": "La base de cotización completa de este pago se mantiene por debajo del tope anual de pensión. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vnot-reached-this-payment": "Confirmo"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "employerRelief": {
+        "label": "Alivio de la cotización del empleador",
+        "help": "El empleador abona los tipos de cotización completos, sin incentivos a la contratación ni exenciones. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vnone": "Confirmo"
+        }
+      },
+      "employment": {
+        "label": "Situación laboral",
+        "help": "Empleado adulto residente, plenamente cubierto por el sistema de seguridad social doméstico, con jornada completa durante todo el mes. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vresident-domestic-insured-full-time": "Confirmo"
+        }
+      },
+      "otherAdjustments": {
+        "label": "Otros ajustes de nómina",
+        "help": "Sin reducción adicional de la retención, retribución exenta, condición de pensionista, embargos ni correcciones. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vnone": "Confirmo"
+        }
+      },
+      "payType": {
+        "label": "Pagas mensuales de salario",
+        "help": "Únicamente salario del mes de devengo y único pago de nómina en el mes de abono. Un único puesto principal, solo salario base, sin bonus, pago de vacaciones ni retribuciones en especie. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vsole-regular-monthly-base-salary": "Confirmo"
+        }
+      },
+      "pensionPillars": {
+        "label": "Pilares de pensión",
+        "help": "El empleado cotiza a ambos pilares de la pensión statutory a tipos ordinarios. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vI-and-II": "Confirmo"
+        }
+      },
+      "taxCard": {
+        "label": "Deducciones en la tarjeta fiscal",
+        "help": "El empleador conserva la tax card y aplica la deducción básica completa. No se aplican deducciones personales adicionales ni reducciones fiscales especiales. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vfull-basic-only": "Confirmo"
+        }
+      },
+      "taxMunicipality": {
+        "label": "Municipio con competencia fiscal",
+        "help": "Municipio de residencia indicado en la tax card de nómina. Verifique la tarjeta fiscal vigente o la notificación de retención.",
+        "choices": {
+          "vZagreb": "Zagreb",
+          "vIvanić-Grad": "Ivanić-Grad"
+        }
+      }
+    },
+    "HU": {
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "employerRegime": {
+        "label": "Régimen de cotización del empleador",
+        "help": "El empleador abona el szocho ordinario, fuera de KIVA, y no adeuda recargo de rehabilitación. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vordinary-szocho-no-rehabilitation-levy": "Confirmo"
+        }
+      },
+      "employerRelief": {
+        "label": "Alivio de la cotización del empleador",
+        "help": "El empleador abona los tipos de cotización completos, sin incentivos a la contratación ni exenciones. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vnone": "Confirmo"
+        }
+      },
+      "employment": {
+        "label": "Situación laboral",
+        "help": "Empleado adulto residente, plenamente cubierto por el sistema de seguridad social doméstico, con jornada completa durante todo el mes. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vresident-domestic-insured-full-time": "Confirmo"
+        }
+      },
+      "otherAdjustments": {
+        "label": "Otros ajustes de nómina",
+        "help": "Sin reducción adicional de la retención, retribución exenta, condición de pensionista, embargos ni correcciones. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vnone": "Confirmo"
+        }
+      },
+      "payType": {
+        "label": "Pagas mensuales de salario",
+        "help": "Únicamente salario del mes de devengo y único pago de nómina en el mes de abono. Un único puesto principal, solo salario base, sin bonus, pago de vacaciones ni retribuciones en especie. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vsole-regular-monthly-base-salary": "Confirmo"
+        }
+      },
+      "personalRelief": {
+        "label": "Deducción fiscal personal",
+        "help": "Sin reducción de nómina aplicable, o plena elegibilidad solo para la deducción para menores de 25 años. En este caso, el empleado es ciudadano húngaro, percibe aquí su único rendimiento, tiene menos de 25 años o los cumple en el mes que da derecho a la deducción, y dispone de la deducción mensual completa sin renuncia voluntaria. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vnone": "Ninguno",
+          "vfull-under-25-only": "Únicamente la asignación completa por ser menor de 25 años"
+        }
+      },
+      "wageFloor": {
+        "label": "Categoría de salario mínimo",
+        "help": "¿El puesto requiere educación secundaria o una cualificación profesional? Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vgeneral": "Salario mínimo general",
+          "vqualified": "Cualificación requerida"
+        }
+      }
+    },
+    "IE": {
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "cashSalaryOnly": {
+        "label": "Pagos salariales incluidos",
+        "help": "Únicamente salario en efectivo ordinario. Sin prestaciones, atrasos ni pagos excepcionales. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Empleo y seguro social en el país",
+        "help": "Trabajador residente que presta servicios localmente bajo el régimen nacional de seguro social. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "myFutureFund": {
+        "label": "Instrucción de aportación a MyFutureFund",
+        "help": "Instrucción de nómina NAERSA vigente en la fecha de pago. Consulte la instrucción de nómina NAERSA vigente.",
+        "choices": {
+          "vcontribute": "Contribuir",
+          "vno-contribution": "Sin contribución"
+        }
+      },
+      "noOtherDeductions": {
+        "label": "Otras deducciones",
+        "help": "No hay deducciones ni aportaciones de nómina más allá de los campos facilitados. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "noPayrolledPension": {
+        "label": "Otras deducciones por pensión",
+        "help": "Sin pensión profesional, PRSA u otra pensión por nómina. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "ordinaryClassA": {
+        "label": "Empleo categoría A de PRSI",
+        "help": "Una semana ordinaria de empleo y contribución de Clase A, excluyendo regímenes. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "payeCutoff": {
+        "label": "Límite de la tarifa estándar de PAYE",
+        "help": "Límite de la tarifa estándar del RPN para esta semana o acumulado hasta esta semana. Consulte el RPN vigente y el registro de nómina antes de este pago."
+      },
+      "regularPayWeek": {
+        "label": "Semana de pago",
+        "help": "Un único pago normal en las semanas fiscales 1–52 sin alivio de la Semana 53 ni atrasos. Verifique el registro de horas y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "rpnEffectiveFrom": {
+        "label": "Fecha de inicio del RPN",
+        "help": "Introduzca la fecha de vigencia de la Revenue Payroll Notification (RPN)."
+      },
+      "taxBasis": {
+        "basis": {
+          "label": "Base de retención",
+          "help": "Utilice la base indicada en el RPN vigente. Consulte el RPN vigente y el registro de nómina antes de este pago.",
+          "choices": {
+            "vweek-1": "Semana 1",
+            "vcumulative": "Acumulativo"
+          }
+        },
+        "priorPaye": {
+          "label": "PAYE ya retenido",
+          "help": "Utilice el PAYE retenido anteriormente en 2026, incluidos los empleos anteriores registrados en el RPN. Consulte el RPN vigente y el registro de nómina antes de este pago."
+        },
+        "priorPayePay": {
+          "label": "Pago anterior sujeto a PAYE",
+          "help": "Utilice las retribuciones gravables anteriores a efectos de PAYE en 2026, incluidos los empleos anteriores registrados en el RPN. Consulte el RPN vigente y el registro de nómina antes de este pago."
+        },
+        "priorUsc": {
+          "label": "USC ya retenido",
+          "help": "Utilice la USC retenida anteriormente en 2026, incluidos los empleos anteriores registrados en el RPN. Consulte el RPN vigente y el registro de nómina antes de este pago."
+        },
+        "priorUscPay": {
+          "label": "Pago anterior sujeto a USC",
+          "help": "Utilice las retribuciones anteriores sujetas a USC en 2026, incluidos los empleos anteriores registrados en el RPN. Consulte el RPN vigente y el registro de nómina antes de este pago."
+        }
+      },
+      "taxCredit": {
+        "label": "Crédito fiscal asignado",
+        "help": "Crédito fiscal asignado por RPN para esta semana o acumulado hasta esta semana. Consulte el RPN vigente y el registro de nómina antes de este pago."
+      },
+      "usc": {
+        "firstCutoff": {
+          "label": "Primer límite del USC",
+          "help": "Utilice el límite correspondiente de USC indicado en el RPN para una semana o de forma acumulada hasta esta semana, según el régimen de retención aplicable. Consulte el RPN vigente y el registro de nómina antes de este pago."
+        },
+        "mode": {
+          "label": "Tratamiento del USC",
+          "help": "Consulte la situación de USC en el RPN actual. Consulte el RPN vigente y el registro de nómina antes de este pago.",
+          "choices": {
+            "vexempt": "Exento",
+            "vstandard": "Estándar"
+          }
+        },
+        "secondCutoff": {
+          "label": "Segundo límite del USC",
+          "help": "Utilice el límite correspondiente de USC indicado en el RPN para una semana o de forma acumulada hasta esta semana, según el régimen de retención aplicable. Consulte el RPN vigente y el registro de nómina antes de este pago."
+        },
+        "thirdCutoff": {
+          "label": "Tercer límite del USC",
+          "help": "Utilice el límite correspondiente de USC indicado en el RPN para una semana o de forma acumulada hasta esta semana, según el régimen de retención aplicable. Consulte el RPN vigente y el registro de nómina antes de este pago."
+        }
+      }
+    },
+    "IT": {
+      "additionalContractContributions": {
+        "label": "Cotizaciones contractuales",
+        "help": "Solo se aplican las cuotas contractuales de asistencia del CCNL estándar. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vfalse": "Confirmo"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "collectEmployeeShare": {
+        "label": "Deducciones del trabajador corresponding to INPS y CAS.SA.COLF",
+        "help": "Las cuotas del trabajador correspondientes a INPS y CAS.SA.COLF se descuentan en esta nómina. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "contract": {
+        "label": "Contrato de trabajo",
+        "help": "La persona trabajadora tiene un contrato indefinido y no interno bajo el CCNL del trabajo doméstico. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vCCNL-domestic-indefinite-non-live-in": "Confirmo"
+        }
+      },
+      "contributionIncentiveForRetirementDeferral": {
+        "label": "Incentivo por demora de la jubilación",
+        "help": "No se aplica ningún incentivo a las cotizaciones por aplazamiento de la jubilación. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vfalse": "Confirmo"
+        }
+      },
+      "contributionRelief": {
+        "label": "Alivio de aportaciones",
+        "help": "No se aplican reducciones de cotización, incentivos, bonificaciones ni exenciones. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vfalse": "Confirmo"
+        }
+      },
+      "hourlyGross": {
+        "label": "Salario bruto por hora",
+        "help": "Salario en efectivo ordinario pactado por hora, excluido el 13.º salario por separado. Verifique el registro de horas y el registro de nóminas correspondientes a este período."
+      },
+      "insuranceClass": {
+        "label": "Categoría de la Seguridad Social",
+        "help": "Las cotizaciones de INPS incluyen CUAF. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vINPS-with-CUAF": "Confirmo"
+        }
+      },
+      "minimumWeeklyHours": {
+        "label": "Horas semanales mínimas",
+        "help": "Número mínimo de horas pagadas a este empleador en cualquier semana de cotización cubierta por la nómina. Verifique el registro de horas y el registro de nóminas correspondientes a este período."
+      },
+      "otherDeductions": {
+        "label": "Otras deducciones",
+        "help": "No hay deducciones voluntarias, embargos ni retenciones adicionales. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vfalse": "Confirmo"
+        }
+      },
+      "otherPay": {
+        "label": "Pagos adicionales y ausencias",
+        "help": "No hay complementos, retribuciones en especie, ausencias, horas extraordinarias, atrasos ni regularizaciones. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vfalse": "Confirmo"
+        }
+      },
+      "paidHours": {
+        "label": "Horas pagadas",
+        "help": "Horas ordinarias completas pagadas y sujetas a cotización a INPS y CAS.SA.COLF en esta nómina. Verifique el registro de horas y el registro de nóminas correspondientes a este período."
+      },
+      "payKind": {
+        "label": "Período de pago y tipo de nómina",
+        "help": "Un mes completo de salario ordinario abonado en el mes devengado. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vordinary-same-month": "Confirmo"
+        }
+      },
+      "residence": {
+        "label": "Residencia fiscal",
+        "help": "La persona trabajadora es residente fiscal en Italia. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vIT": "Confirmo"
+        }
+      },
+      "salarySchedule": {
+        "label": "Calendario de pago del salario",
+        "help": "El 13.º salario se abona por separado. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "v13-separate": "Confirmo"
+        }
+      },
+      "sector": {
+        "label": "Sector del empleador",
+        "help": "Particular que emplea a personal doméstico fuera de una actividad empresarial o profesional. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vprivate-household": "Confirmo"
+        }
+      },
+      "workCountry": {
+        "label": "País de trabajo",
+        "help": "La persona trabajadora presta servicios en Italia. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vIT": "Confirmo"
+        }
+      }
+    },
+    "LT": {
+      "accidentGroup": {
+        "label": "Grupo de seguro de accidentes del empleador",
+        "help": "Grupo de seguro de accidentes del empleador asignado por Sodra para el presente mes. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "v1": "1",
+          "v2": "2",
+          "v3": "3",
+          "v4": "4"
+        }
+      },
+      "applyNpd": {
+        "label": "Deducción mensual NPD",
+        "help": "¿Ha solicitado la persona trabajadora la prestación mensual ordinaria completa de NPD en este documento? Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vtrue": "Sí",
+          "vfalse": "No"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "contract": {
+        "label": "Contrato de trabajo",
+        "help": "Contrato de trabajo utilizado para el seguro de desempleo. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vpermanent": "Indefinido",
+          "vfixed-term": "Plazo fijo"
+        }
+      },
+      "pensionParticipant": {
+        "label": "Aportación adicional a la pensión",
+        "help": "¿Se abona la contribución adicional a la pensión del 3 % correspondiente a este mes? Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vtrue": "Sí",
+          "vfalse": "No"
+        }
+      },
+      "priorGross": {
+        "label": "Salario bruto recibido anteriormente este año",
+        "help": "Salario bruto total percibido con anterioridad en 2026, en EUR. Verifique el registro de nómina correspondiente a este período."
+      },
+      "profile": {
+        "label": "Requisitos de empleo y nómina",
+        "help": "Confirmo que este trabajador empleado residente tiene un único empleador privado nacional y un único pago de salario en efectivo por un mes completo de trabajo de 2026. El empleo, los impuestos y la seguridad social son nacionales. El empleado no ha alcanzado la edad de jubilación durante todo 2026. No existen prestaciones, ausencias, reducciones especiales, pagos complementarios, atrasos ni tipos de cotización especiales. Se aplican ambas aportaciones del empleador. El empleado reúne los requisitos ordinarios para la NPD y no ha optado por una retención más alta. Este salario es el único rendimiento computado en los tramos progresivos anuales. Verifique el contrato, las declaraciones del empleado y los registros de nómina del empleador respecto a cada condición.",
+        "choices": {
+          "vresident-single-employer-full-month": "Confirmo"
+        }
+      }
+    },
+    "LU": {
+      "accidentFactor": {
+        "label": "Factor bonus-malus AAA",
+        "help": "Coeficiente multiplicador AAA de malus-bonus vigente. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "v0_85": "0.85",
+          "v1": "1",
+          "v1_1": "1.1",
+          "v1_3": "1.3",
+          "v1_5": "1.5"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "cardDeduction": {
+        "label": "Deducciones mensuales en la tarjeta fiscal",
+        "help": "Total de deducciones mensuales consignadas en dicha tarjeta, en EUR. Verifique la tarjeta fiscal vigente o la notificación de retención."
+      },
+      "domesticEmployment": {
+        "label": "Empleo y seguro social en el país",
+        "help": "Empleado adulto del sector privado, residente, trabajador y plenamente asegurado en el país indicado. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "hoursReported": {
+        "label": "Horas declaradas a la CCSS",
+        "help": "Horas CCSS del mes. Exención completa por dependencia a partir de 150 horas. Verifique el registro de horas y el registro de nóminas correspondientes a este período."
+      },
+      "mutualityClass": {
+        "label": "Clase de mutua del empleador",
+        "help": "Clase de mutua del empleador vigente. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "v1": "1",
+          "v2": "2",
+          "v3": "3",
+          "v4": "4"
+        }
+      },
+      "noAdjustments": {
+        "label": "Ajustes de cotización",
+        "help": "Únicamente cotizaciones ordinarias a la salud, pensión, dependencia, mutua, accidentes y STM. Sin recargo, reducción ni deducción anual de la Cámara de Empleados en esta nómina. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "noOtherTaxEntries": {
+        "label": "Otras anotaciones en la tarjeta fiscal",
+        "help": "Sin CIM, ni otros créditos en tarjeta, ni ajuste anual, ni tipo fijo, ni retención adicional. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "occupationalHealth": {
+        "label": "Servicio de salud ocupacional",
+        "help": "El empleador pertenece al Service de santé multisectoriel (STM). Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vservice-de-sante-multisectoriel": "Confirmo"
+        }
+      },
+      "ordinaryMonth": {
+        "label": "Mes natural completo",
+        "help": "Un mes natural completo, pagado en ese mismo mes como un único salario fijo en efectivo. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "ordinaryPayOnly": {
+        "label": "Pagos salariales incluidos",
+        "help": "Sin bonos, complemento de vacaciones, horas extra, pagos por enfermedad, retribuciones en especie, gastos, deducciones netas, renuncia salarial, estatus especial, correcciones ni pagos adicionales en esta liquidación. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "regime": {
+        "label": "Régimen de nómina",
+        "help": "Se aplica la escala mensual de la tarjeta fiscal principal. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vprincipal-card-monthly-scale": "Confirmo"
+        }
+      },
+      "taxClass": {
+        "label": "Clase fiscal",
+        "help": "Clase en la tarjeta principal ACD vigente utilizando la escala mensual. Verifique la tarjeta fiscal vigente o la notificación de retención.",
+        "choices": {
+          "v1": "1",
+          "v1a": "1a",
+          "v2": "2"
+        }
+      }
+    },
+    "LV": {
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "dependants": {
+        "label": "A cargo",
+        "help": "Número de cargas familiares registradas aquí para la exención durante el mes completo. Verifique la declaración del empleado y los registros de nómina de respaldo."
+      },
+      "priorSocialBase": {
+        "label": "Base de seguro social antes de este pago",
+        "help": "Base de cotización a la seguridad social de 2026 con anterioridad a este pago, en EUR. Verifique el registro de nómina correspondiente a este período."
+      },
+      "profile": {
+        "label": "Requisitos de empleo y nómina",
+        "help": "Confirmo que este trabajador empleado residente tiene un único empleador privado nacional y un único pago de salario en efectivo por un mes completo de trabajo de 2026. El empleo, los impuestos y la seguridad social son nacionales. El empleado no ha alcanzado la edad de jubilación durante todo 2026. No existen prestaciones, ausencias, reducciones especiales, pagos complementarios, atrasos ni tipos de cotización especiales. Se aplican la cotización completa y la cuota mensual por riesgo en el trabajo. No existe opción de retención más alta ni ajuste de contribución mínima trimestral. Las anotaciones del libro fiscal se aplican durante todo el mes. Verifique el contrato, las declaraciones del empleado y los registros de nómina del empleador respecto a cada condición.",
+        "choices": {
+          "vresident-single-employer-full-month": "Confirmo"
+        }
+      },
+      "taxBookFiled": {
+        "label": "Libro electrónico de salarios y retenciones",
+        "help": "¿Se presenta el libro fiscal de salarios electrónico ante este empleador? Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vtrue": "Sí",
+          "vfalse": "No"
+        }
+      }
+    },
+    "MT": {
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "birthDate": {
+        "label": "Fecha de nacimiento",
+        "help": "Fecha de nacimiento para el grupo de la Clase 1 y requisitos de edad Verifique la fecha de nacimiento del empleado en el expediente de personal."
+      },
+      "categoryBElection": {
+        "label": "Elección de Clase B del empleado",
+        "help": "Con salarios semanales básicos de hasta EUR 229,44, seleccione la opción Clase B del empleado; por encima de esta cantidad, seleccione no aplicable Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vstandard": "Estándar",
+          "vpro-rata": "Prorrrate",
+          "vnot-applicable": "No aplicable"
+        }
+      },
+      "fs4Band": {
+        "label": "Opción de retribución principal FS4",
+        "help": "Opción aprobada de rentas principales FS4 2026, casillas B1–B7 Marque las casillas B1–B7 en el FS4 firmado.",
+        "choices": {
+          "vsingle": "Soltero/a",
+          "vmarried": "Casado/a",
+          "vmarried-one-child": "Casado/a, un hijo/a",
+          "vmarried-two-plus": "Casado/a, dos o más hijos/as",
+          "vparent": "Padre/Madre",
+          "vparent-one-child": "Padre/Madre, un hijo/a",
+          "vparent-two-plus": "Padre/Madre, dos o más hijos/as"
+        }
+      },
+      "priorFssWithheld": {
+        "label": "FSS ya retenido",
+        "help": "Total acumulado 2026 de la cotización principal a la FSS efectivamente retenida antes de este periodo Verifique el registro de nómina correspondiente a este período."
+      },
+      "priorMainEmoluments": {
+        "label": "Retribuciones principales anteriores",
+        "help": "Emolumentos principales 2026 antes de este periodo de pago, incluidas las retribuciones sujetas a cotización Verifique el registro de nómina correspondiente a este período."
+      },
+      "profile": {
+        "label": "Requisitos de empleo y nómina",
+        "help": "Le rogamos confirme, por favor, que se trata de un adulto asegurado residente, no estudiante, en activo en un único empleador privado desde el 1 de enero. Cotización mensual acumulada a la FSS por rentas principales, FS4 firmada y vigente, sin cambios de situación. Todas las retribuciones son efectivo ordinario sujeto a cotización. Todos los lunes trabajados o cubiertos por seguro, ambas cuotas de Clase 1 y la cuota de maternidad son exigibles, sin tipos especiales, bonificaciones, retribuciones en especie, otras deducciones ni ajustes. Verifique el contrato, las declaraciones del empleado y los registros de nómina del empleador respecto a cada condición.",
+        "choices": {
+          "vresident-private-monthly-cumulative-fss": "Confirmo"
+        }
+      },
+      "weeklyBasicWage": {
+        "label": "Salario semanal base",
+        "help": "Salario semanal básico o equivalente semanal del salario mensual básico, excluyendo complementos Verifique el registro de horas y el registro de nóminas correspondientes a este período."
+      }
+    },
+    "NL": {
+      "aof": {
+        "label": "Clase de cotización Aof",
+        "help": "Clase de Aof aplicable según la clasificación del empleador. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vlow": "Baja",
+          "vhigh": "Alta"
+        }
+      },
+      "awf": {
+        "label": "Clase de cotización AWf",
+        "help": "Clase de AWf aplicable tras las reglas de contrato y revisión. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vlow": "Baja",
+          "vhigh": "Alta"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Empleo y seguro social en el país",
+        "help": "Empleado adulto del sector privado, residente, trabajador y plenamente asegurado en el país indicado. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "firstInsurancePeriod": {
+        "label": "Primer periodo salarial asegurado",
+        "help": "Primer periodo mensual completo de salario asegurado de este año en este empleador. Todas las bases acumuladas anteriores son cero. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "fullInsurance": {
+        "label": "Cobertura de seguro",
+        "help": "Se aplica la íntegra cotización neerlandesa sobre el salario (loonheffing), la seguridad social nacional, el seguro del trabajador y el Zvw del empleador. El empleador está afiliado públicamente a la WGA y a la ZW. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "noAdditionalDues": {
+        "label": "Otras primas y deducciones",
+        "help": "Sin fondo de pensiones, PAWW, convenio colectivo ni otra cuota, prestación, exención o deducción. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "noWhkRecovery": {
+        "label": "Recuperación de la prima Whk del empleado",
+        "help": "El empleador asume íntegramente la cuota de Whk. Sin recuperación de WGA del trabajador. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "ordinaryMonth": {
+        "label": "Mes natural completo",
+        "help": "Un mes natural completo, pagado en ese mismo mes como un único salario fijo en efectivo. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "ordinaryPayOnly": {
+        "label": "Pagos salariales incluidos",
+        "help": "Sin bonos, complemento de vacaciones, horas extra, pagos por enfermedad, retribuciones en especie, gastos, deducciones netas, renuncia salarial, estatus especial, correcciones ni pagos adicionales en esta liquidación. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "regime": {
+        "label": "Régimen de nómina",
+        "help": "Se aplica la tabla mensual blanca a un trabajador residente de edad inferior a la de AOW. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vwhite-monthly-resident-under-aow": "Confirmo"
+        }
+      },
+      "wageTaxCredit": {
+        "label": "Crédito fiscal de nómina",
+        "help": "¿Ha solicitado el empleado la loonheffingskorting con este empleador? Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vtrue": "Sí",
+          "vfalse": "No"
+        }
+      },
+      "whkRate": {
+        "label": "Tipo Whk del empleador (%)",
+        "help": "Porcentaje combinado de Whk del empleador según la decisión o notificación vigente. Verifique la comunicación vigente de seguro o de cotización del empleador."
+      }
+    },
+    "PL": {
+      "accidentPercent": {
+        "label": "Tipo de seguro de accidentes del empleador (%)",
+        "help": "Tasa asignada de accidente de trabajo del empleador en la fecha de pago, expresada en porcentaje. El rango admitido sin ajuste es de 0,67 a 3,33. Verifique la comunicación vigente de seguro o de cotización del empleador."
+      },
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "expenseAllowance": {
+        "label": "Deducción mensual por gastos de empleo",
+        "help": "Deducción mensual por gastos de trabajo en PLN (sin deducción, ordinaria o por desplazamiento si se cumplen las condiciones). Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "v0": "0",
+          "v250": "250",
+          "v300": "300"
+        }
+      },
+      "pit2Reduction": {
+        "label": "Reducción mensual PIT-2",
+        "help": "Reducción mensual del impuesto PIT-2 asignada aquí en PLN. Indique 0 si no asigna ninguna. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "v0": "0",
+          "v100": "100",
+          "v150": "150",
+          "v300": "300"
+        }
+      },
+      "ppkParticipation": {
+        "label": "Participación en PPK",
+        "help": "No hay cotizaciones PPK devengadas ni rentas PPK del empleador gravables este mes. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vnone": "Confirmo"
+        }
+      },
+      "priorPensionBase": {
+        "label": "Base anterior de cotización a pensión e incapacidad",
+        "help": "Base de cotización a la pensión e invalidez de 2026 ya utilizada antes de este pago (de PLN 0 a 282600). Verifique el registro de nómina correspondiente a este período."
+      },
+      "priorTaxableIncome": {
+        "label": "Rendimientos del trabajo gravables anteriores",
+        "help": "Rendimientos del trabajo gravables con este pagador antes de esta nómina en 2026 (PLN). Verifique el registro de nómina correspondiente a este período."
+      },
+      "profile": {
+        "label": "Requisitos de empleo y nómina",
+        "help": "Confirmo que este empleado residente tiene un único empleador privado nacional y un único pago de salario en efectivo por un mes completo de trabajo de 2026. El empleo, la fiscalidad y la seguridad social son nacionales. El empleado no alcanza la edad de jubilación durante todo 2026. No existen prestaciones, ausencias, reducciones especiales, pagos complementarios, atrasos ni tipos de cotización especiales. El empleado trabaja a tiempo completo bajo contrato de trabajo y tributa por el PIT ordinario. No hay exenciones de PIT, declaración conjunta preferencial, retención incrementada, exenciones de fondo de pensión de transición ni del fondo del empleador. FP, FS y FGŚP son obligatorios a sus tipos ordinarios. Verifique el contrato, las declaraciones del empleado y los registros de nómina del empleador respecto a cada condición.",
+        "choices": {
+          "vresident-single-employer-full-month": "Confirmo"
+        }
+      }
+    },
+    "PT": {
+      "accidentInsurancePremium": {
+        "label": "Prima del seguro de accidentes del empleador",
+        "help": "Prima del empleador confirmada por la aseguradora, incluidos los recargos, asignada a esta nómina. Verifique la comunicación vigente de seguro o de cotización del empleador."
+      },
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "contributionRelief": {
+        "label": "Alivio de aportaciones",
+        "help": "No se aplican reducciones de cotización, incentivos, bonificaciones ni exenciones. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vfalse": "Confirmo"
+        }
+      },
+      "dependants": {
+        "label": "A cargo",
+        "help": "Indique el número de descendientes cualificados declarados para la retención (0–2). Verifique la declaración del empleado y los registros de nómina de respaldo."
+      },
+      "disabilityMultiplier": {
+        "label": "Coeficiente incrementador por discapacidad",
+        "help": "Asignación ordinaria por invalidez por descendiente, sin haber optado por un multiplicador superior. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "v1": "Confirmo"
+        }
+      },
+      "disabledDependants": {
+        "label": "Personas a cargo con discapacidad reconocida",
+        "help": "Descendientes elegibles con invalidez certificada de al menos el 60%. Verifique la declaración del empleado y los registros de nómina de respaldo."
+      },
+      "employeeDisability": {
+        "label": "Situación de discapacidad del trabajador",
+        "help": "El trabajador no tiene ninguna discapacidad a efectos de cotización a la Seguridad Social. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vfalse": "Confirmo"
+        }
+      },
+      "fgctPaymentDue": {
+        "label": "Pago del FGCT",
+        "help": "Confirmo que el empleador no adeuda ninguna cuota FGCT correspondiente a este periodo de pago. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vfalse": "Confirmo"
+        }
+      },
+      "fullTime": {
+        "label": "Jornada completa",
+        "help": "El empleado trabaja a tiempo completo. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "household": {
+        "label": "Situación familiar",
+        "help": "Utilice la situación familiar declarada para la retención. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vunmarried": "Soltero/a",
+          "vmarried-two-earners": "Casado/a, dos perceptores"
+        }
+      },
+      "insuranceClass": {
+        "label": "Categoría de la Seguridad Social",
+        "help": "Confirmo la clase general de trabajador por cuenta ajena de la Segurança Social. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vgeneral-11-23_75": "Confirmo"
+        }
+      },
+      "otherDeductions": {
+        "label": "Otras deducciones",
+        "help": "No hay deducciones voluntarias, embargos ni retenciones adicionales. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vfalse": "Confirmo"
+        }
+      },
+      "otherPay": {
+        "label": "Pagos adicionales y ausencias",
+        "help": "No hay complementos, retribuciones en especie, ausencias, horas extraordinarias, atrasos ni regularizaciones. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vfalse": "Confirmo"
+        }
+      },
+      "payKind": {
+        "label": "Período de pago y tipo de nómina",
+        "help": "Un mes completo de salario ordinario abonado en el mes devengado. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vordinary-same-month": "Confirmo"
+        }
+      },
+      "residence": {
+        "label": "Residencia fiscal",
+        "help": "El empleado es residente fiscal en Portugal continental. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vPT-mainland": "Confirmo"
+        }
+      },
+      "salarySchedule": {
+        "label": "Calendario de pago del salario",
+        "help": "Los salarios de vacaciones y de Navidad se abonan por separado y de forma íntegra. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "v14-separate": "Confirmo"
+        }
+      },
+      "sector": {
+        "label": "Sector del empleador",
+        "help": "El empleador es una empresa privada de software con fines lucrativos. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vprivate-for-profit-software": "Confirmo"
+        }
+      },
+      "specialTaxRegime": {
+        "label": "Tratamiento fiscal especial",
+        "help": "No aplica IRS Jovem, residente regresado, residente no habitual ni ningún otro tratamiento fiscal especial. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vfalse": "Confirmo"
+        }
+      },
+      "workRegion": {
+        "label": "Lugar de trabajo",
+        "help": "El empleado trabaja en Portugal continental. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vPT-mainland": "Confirmo"
+        }
+      }
+    },
+    "RO": {
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "camBasis": {
+        "label": "Base de CAM del empleador",
+        "help": "Este salario constituye la base completa de evaluación del CAM del empleador este mes. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vonly-insured-payroll-base": "Confirmo"
+        }
+      },
+      "employerRelief": {
+        "label": "Alivio de la cotización del empleador",
+        "help": "El empleador abona los tipos de cotización completos, sin incentivos a la contratación ni exenciones. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vnone": "Confirmo"
+        }
+      },
+      "employment": {
+        "label": "Situación laboral",
+        "help": "Empleado adulto residente, plenamente cubierto por el sistema de seguridad social doméstico, con jornada completa durante todo el mes. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vresident-domestic-insured-full-time": "Confirmo"
+        }
+      },
+      "minimumWageExemption": {
+        "label": "Exención por salario mínimo",
+        "help": "Exención por salario mínimo legal aplicable al mes completo, sin reducción de la salario base que cause descalificación, o no aplicable porque el salario base supera el mínimo. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "veligible-full-month": "Elegible durante todo el mes",
+          "vinapplicable": "No aplicable"
+        }
+      },
+      "otherAdjustments": {
+        "label": "Otros ajustes de nómina",
+        "help": "Sin reducción adicional de la retención, retribución exenta, condición de pensionista, embargos ni correcciones. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vnone": "Confirmo"
+        }
+      },
+      "payType": {
+        "label": "Pagas mensuales de salario",
+        "help": "Únicamente salario del mes de devengo y único pago de nómina en el mes de abono. Un único puesto principal, solo salario base, sin bonus, pago de vacaciones ni retribuciones en especie. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vsole-regular-monthly-base-salary": "Confirmo"
+        }
+      },
+      "personalRelief": {
+        "label": "Deducción fiscal personal",
+        "help": "La persona trabajadora tiene 27 años o más, sin personas a cargo, sin asignación por escolarización, sin cuotas sindicales, sin pensión privada ni otras deducciones en el puesto principal. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vage-27-plus-no-dependants-or-other-deductions": "Confirmo"
+        }
+      },
+      "workConditions": {
+        "label": "Condiciones de trabajo y seguro",
+        "help": "Empleo ordinario en el sector privado en condiciones de trabajo normales, salario mínimo general, cotizaciones fiscales y de seguridad social estándar, fuera de regímenes sectoriales específicos. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vnormal": "Confirmo"
+        }
+      }
+    },
+    "SE": {
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "birthYear": {
+        "label": "Año de nacimiento",
+        "help": "Persona trabajadora a tarifa completa, fuera de las reducciones temporales para jóvenes. Verifique la fecha de nacimiento del empleado en el expediente de personal."
+      },
+      "cashSalaryOnly": {
+        "label": "Pagos salariales incluidos",
+        "help": "Únicamente salario en efectivo ordinario. Sin prestaciones, atrasos ni pagos excepcionales. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Empleo y seguro social en el país",
+        "help": "Trabajador residente que presta servicios localmente bajo el régimen nacional de seguro social. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "employerMonthBaseBefore": {
+        "label": "Base de cotización previa de este mes",
+        "help": "Todo el importe en SEK ya se encuentra en el grupo de contribución a tarifa completa este mes. Verifique el registro de nómina correspondiente a este período."
+      },
+      "fullEmployerRate": {
+        "label": "Tipo de contribución del empleador",
+        "help": "Responsabilidad completa del 31,42%, sin alivio regional, de investigación ni otro. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "noOccupationalPremiums": {
+        "label": "Pensiones de empleo y otras primas",
+        "help": "No hay pensión contractual, convenios ni primas suplementarias pendientes de pago. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "noOtherDeductions": {
+        "label": "Otras deducciones",
+        "help": "No hay deducciones ni aportaciones de nómina más allá de los campos facilitados. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "noPriorUnassessedPay": {
+        "label": "Retribuciones no evaluadas previamente",
+        "help": "No hay remuneraciones exentas o no evaluadas previamente que requieran evaluación retroactiva. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "primaryIncomeColumnOne": {
+        "label": "Columna de retención para ingresos principales",
+        "help": "Salario principal, columna 1, sin decisión especial de retención. Verifique la tarjeta fiscal vigente o la notificación de retención.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "taxTable": {
+        "label": "Tabla mensual de retenciones",
+        "help": "Tabla mensual general de 2026 asignada por Skatteverket. Verifique la tarjeta fiscal vigente o la notificación de retención."
+      },
+      "wholeMonthlyWage": {
+        "label": "Pagos realizados en el mes",
+        "help": "Esta persona trabajadora tiene un único pago de salario este mes. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      }
+    },
+    "SI": {
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "contract": {
+        "label": "Contrato de trabajo",
+        "help": "Contrato permanente con este empleador por más de dos años. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vindefinite-after-first-two-years": "Confirmo"
+        }
+      },
+      "employerRegime": {
+        "label": "Régimen de cotización del empleador",
+        "help": "Empleador privado que aplica tarifas estándar. No se aplica pensión ocupacional, cargo por cuota de discapacidad ni seguro especial. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vstandard-private": "Confirmo"
+        }
+      },
+      "employerRelief": {
+        "label": "Alivio de la cotización del empleador",
+        "help": "El empleador abona los tipos de cotización completos, sin incentivos a la contratación ni exenciones. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vnone": "Confirmo"
+        }
+      },
+      "employment": {
+        "label": "Situación laboral",
+        "help": "Empleado adulto residente, plenamente cubierto por el sistema de seguridad social doméstico, con jornada completa durante todo el mes. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vresident-domestic-insured-full-time": "Confirmo"
+        }
+      },
+      "otherAdjustments": {
+        "label": "Otros ajustes de nómina",
+        "help": "Sin reducción adicional de la retención, retribución exenta, condición de pensionista, embargos ni correcciones. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vnone": "Confirmo"
+        }
+      },
+      "ozpPayer": {
+        "label": "Responsabilidad de retención del OZP",
+        "help": "Este empleador principal debe retener la contribución completa y fija mensual de salud OZP. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vmain-employer": "Confirmo"
+        }
+      },
+      "payType": {
+        "label": "Pagas mensuales de salario",
+        "help": "Únicamente salario del mes de devengo y único pago de nómina en el mes de abono. Un único puesto principal, solo salario base, sin bonus, pago de vacaciones ni retribuciones en especie. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vsole-regular-monthly-base-salary": "Confirmo"
+        }
+      },
+      "personalRelief": {
+        "label": "Deducción fiscal personal",
+        "help": "Este empleador principal aplica únicamente la asignación general completa. Sin asignaciones por personas a cargo, discapacidad, edad avanzada, servicios de rescate ni otras asignaciones de nómina. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vgeneral-only": "Confirmo"
+        }
+      }
+    },
+    "SK": {
+      "basePayConfirmed": {
+        "label": "Ingresos brutos para este pago",
+        "help": "El salario base a la frecuencia acordada constituye la totalidad del salario bruto en efectivo para este pago. Consulte el contrato de empleo y el registro de nóminas correspondientes a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "basicAllowanceClaimed": {
+        "label": "Declaración de asignación básica",
+        "help": "¿El empleado solicitó la asignación básica mensual mediante declaración ante este empleador? Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vtrue": "Sí",
+          "vfalse": "No"
+        }
+      },
+      "domesticEmploymentOnly": {
+        "label": "Empleo y seguro social en el país",
+        "help": "El empleado reside, trabaja y está asegurado únicamente en este país, con un solo empleador. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "employerFunds": {
+        "label": "Garantía del empleador y cobertura por ERTE",
+        "help": "El empleador es responsable de la financiación del seguro de garantía y del apoyo por trabajo a tiempo parcial reducido a la tasa de desempleo dividida. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "noOtherTaxCredits": {
+        "label": "Otros créditos fiscales",
+        "help": "Sin bonificación fiscal por hijos ni otros créditos fiscales de nómina. Verifique la declaración del empleado y los registros de nómina de respaldo.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "noPayrollAdjustments": {
+        "label": "Otros ajustes de nómina",
+        "help": "Sin atrasos, ausencias, correcciones, liquidaciones anuales, embargos ni otras deducciones de nómina. Verifique el registro de nómina correspondiente a este período.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "onlyCashSalary": {
+        "label": "Pagos salariales incluidos",
+        "help": "Únicamente un pago ordinario de salario. Sin bonos, pagos especiales, retribuciones en especie ni reembolsos. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "ordinaryEmployment": {
+        "label": "Elegibilidad del empleado",
+        "help": "Empleado regular del sector privado, mes completo en nómina, sin condición de pensionista, persona con discapacidad o aprendiz. Consulte el contrato de trabajo y el registro de nómina del empleado.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      },
+      "standardInsurance": {
+        "label": "Cobertura de seguro social",
+        "help": "Ingresos mensuales regulares, seguro social y de salud ordinario, sin alivio, sin régimen policial municipal. Verifique la comunicación vigente de seguro o de cotización del empleador.",
+        "choices": {
+          "vtrue": "Confirmo"
+        }
+      }
+    }
+  },
+  "refusals": {
+    "invalid_input": "Verifique los detalles de nómina de este pago.",
+    "unsupported_country": "No existe ningún cálculo de nómina para este país.",
+    "unsupported_currency": "Este cálculo no cubre la moneda de pago.",
+    "unsupported_frequency": "Este cálculo no cubre la frecuencia de pago.",
+    "unsupported_employment": "Este cálculo no cubre la situación laboral.",
+    "unsupported_pay_composition": "Este cálculo no cubre esta combinación de pagos.",
+    "unsupported_deductions": "Este cálculo no cubre estas deducciones.",
+    "unsupported_nic_category": "Este cálculo no cubre la categoría de National Insurance.",
+    "unsupported_jurisdiction": "Este cálculo no cubre la jurisdicción fiscal.",
+    "unsupported_tax_code": "Este cálculo no cubre el código PAYE.",
+    "unsupported_tax_basis": "Este cálculo no cubre la base de retención.",
+    "unsupported_pay_date": "Ninguna política de nómina cubre esta fecha de pago.",
+    "unsupported_week_53": "Este cálculo no cubre la semana 53.",
+    "history_tax_year_mismatch": "Los totales de apertura pertenecen a un año fiscal diferente.",
+    "invalid_history": "Verifique el salario gravable y el impuesto ya pagado en los totales de apertura.",
+    "amount_out_of_range": "Un importe supera el intervalo admitido.",
+    "missing_facts": "Introduzca los datos de nómina faltantes antes de calcular.",
+    "unsupported_profile": "Los datos de nómina quedan fuera de las condiciones cubiertas por este cálculo. Consulte el formulario del país.",
+    "invalid_policy_result": "El cálculo no pudo conciliar los totales de la nómina. Revise las cifras antes de utilizarlas.",
+    "unsupported_policy": "No hay ningún cálculo de nómina para este país en la fecha de pago seleccionada.",
+    "unsupported_period": "Este cálculo no cubre el período de pago seleccionado.",
+    "missing_details": "Introduzca los datos de nómina faltantes antes de calcular.",
+    "unconfirmed_earnings": "Confirme que el salario base cubre todas las percepciones en efectivo brutas de este pago.",
+    "extra_fields": "Los campos adicionales de nómina requieren una política aparte.",
+    "january_opening": "El primer pago mensual de enero debe tener saldos de apertura 2026 igual a cero.",
+    "lv_minimum": "Por debajo del mínimo mensual. Las cotizaciones mínimas trimestrales necesitan revisión.",
+    "lv_ceiling": "Se superó el tope anual de cotizaciones sociales.",
+    "lv_tax_book": "La reducción por cargas familiares requiere un libro fiscal presentado.",
+    "lt_minimum": "Por debajo del mínimo mensual. El piso de cotización social necesita revisión.",
+    "lt_annual_band": "Los pagos acumulados del año superan la banda verificada de 36 VDU.",
+    "pl_minimum": "Por debajo del mínimo mensual a tiempo completo. Las reglas reducidas de salud y fondo necesitan revisión.",
+    "pl_fractional_pit": "Revise los ingresos previos con decimales en el mes en que se cruza el umbral del PIT.",
+    "invalid_object": "Proporcione un objeto de nómina.",
+    "central_country": "El país debe ser AT, CZ, DE o SK.",
+    "at_november": "La nómina de la tarifa de servicio de e-card de noviembre queda fuera de esta política.",
+    "cz_january": "Enero requiere una base social previa igual a cero.",
+    "hu_wage_floor": "El salario bruto está por debajo del mínimo a tiempo completo para este puesto.",
+    "si_wage_floor": "El salario bruto está por debajo del salario mínimo a tiempo completo de 2026.",
+    "si_minimum_base": "Este pago requiere cotizaciones sobre la diferencia hasta la base mínima de seguro.",
+    "hr_wage_range": "Esta política cubre salarios desde el mínimo a tiempo completo hasta el tope mensual de pensión.",
+    "ro_wage_floor": "El salario base está por debajo del mínimo general a tiempo completo para el mes de devengo.",
+    "ro_exemption": "Esta declaración de salario mínimo y salario base no establece un caso de exención admitido.",
+    "ro_fractional_deduction": "Esta deducción personal reducida requiere una regla de redondeo de la deducción en fracciones de leu.",
+    "danube_country": "País de nómina no admitido.",
+    "danube_pay_date": "Se esperaba una fecha de pago en 2026.",
+    "invalid_date": "Fecha de pago no válida.",
+    "earnings_month": "Se esperaba un mes de devengos en 2026.",
+    "payment_month": "Solo se admite el pago en el mes de devengos o en el mes siguiente.",
+    "dk_card_date": "La tarjeta fiscal danesa no está vigente en la fecha de pago.",
+    "dk_secondary_allowance": "Una tarjeta secundaria no tiene asignación personal.",
+    "dk_pension_above_gross": "Las cotizaciones a ATP y pensión superan el salario bruto.",
+    "fi_tyel_wage": "Los devengos mensuales están por debajo del rango salarial asegurado de TyEL.",
+    "fi_card_date": "La tarjeta salarial finlandesa no está vigente en la fecha de pago.",
+    "fi_prior_wages": "Los salarios de la tarjeta superan los salarios anuales previos del empleador.",
+    "fi_annual_wages": "Los salarios anuales del empleador aún no han superado EUR 1.500.",
+    "fi_premiums": "Se requieren primas positivas de TyEL y de accidentes a cargo del empleador.",
+    "fi_tax_card_rates": "La tarjeta ordinaria requiere un tipo adicional al menos igual al tipo básico.",
+    "ie_rpn_date": "La Notificación de Nómina de la Administración Tributaria (Revenue Payroll Notification) no está vigente.",
+    "ie_week_53": "La semana 53 requiere una política de nómina independiente.",
+    "ie_class_a_threshold": "El bruto está por debajo del umbral semanal ordinario de la Clase A.",
+    "ie_usc_cutoffs": "Los umbrales de USC en la RPN deben ser no decrecientes.",
+    "ie_refund": "Este pago requiere una devolución acumulada.",
+    "negative_net": "Las deducciones superan el salario en efectivo disponible.",
+    "se_whole_amounts": "Esta política requiere bases de salario y de cotización enteras en SEK.",
+    "se_table_range": "El alcance de la tabla de impuestos de importe fijo es de SEK 1,000–80,000 mensuales.",
+    "se_table_row": "No existe entrada de tabla para 2026 para este salario.",
+    "gr_wage_range": "El salario mensual cubierto comienza en EUR 1,300 y finaliza en el techo de seguro de 2026.",
+    "gr_apd_rounding": "El cálculo de la cotización APD requiere redondeo a la subcéntima.",
+    "gr_zero_rate_band": "Tanto la anualización de 14 pagos como la proyección de salario tributable del año completo deben ajustarse a las bandas de tipo cero de EUR 20,000.",
+    "it_weekly_hours": "Las horas no cubren cuatro semanas al mínimo semanal declarado.",
+    "it_hourly_gross": "Esta política requiere al menos EUR 15 por hora y un bruto igual al salario horario ordinario multiplicado por las horas pagadas.",
+    "pt_dependants": "Los dependientes con discapacidad no pueden superar el número de dependientes.",
+    "pt_wage_floor": "El salario de mes completo está por debajo del mínimo peninsular de 2026 de EUR 920.",
+    "pt_premium": "Indique la prima de seguro positiva del empleador asignada a esta nómina.",
+    "pt_rounding": "La Seguridad Social requiere redondeo de liquidación a la subcéntima para esta base.",
+    "es_wage_range": "El rango bruto mensual verificado es de EUR 3,000 a 5,101.20.",
+    "es_contribution_rounding": "Un componente del seguro requiere redondeo de liquidación a la subcéntima.",
+    "negative_net_review": "Las deducciones superan el salario bruto; se requiere una determinación de nómina separada.",
+    "bg_wage_floor": "Por debajo del salario mínimo mensual a tiempo completo de 2026 de EUR 620.20.",
+    "bg_rounding": "Los fondos de seguro social búlgaros difieren en un céntimo entre el redondeo agrupado y el detallado.",
+    "cy_whole_amounts": "Este perfil de salario fijo requiere rentas SIS en euros enteros.",
+    "same_earnings_month": "El pago y el período completo de rentas deben estar en el mismo mes calendario de 2026.",
+    "positive_gross": "Se requiere un salario bruto en efectivo positivo.",
+    "mt_birth_date": "Solo se admiten empleados nacidos desde 1962 y con al menos 18 años durante todo el mes de nómina.",
+    "mt_basic_wage": "El salario básico semanal debe ser de al menos EUR 0.10 y ser coherente con las rentas brutas mensuales.",
+    "mt_opening": "Los ingresos principales previos y la retención en euros enteros deben coincidir con el perfil mensual acumulado de FSS.",
+    "mt_class_b": "Los salarios de clase B requieren una opción estándar o proporcional. Otros salarios requieren no aplicable.",
+    "mt_rounding": "El redondeo de FSS a euros enteros superaría el límite del 50 % en efectivo.",
+    "be_quarter": "Los códigos de contribución del empleador BE se verifican únicamente para el primer trimestre de 2026.",
+    "be_wage_range": "BE admite salarios mensuales regulares de EUR 6,500–8,000.",
+    "fr_wage_range": "FR admite salarios mensuales completos de EUR 6,500–10,000 por encima del límite RGDU.",
+    "fr_risk_rate": "Se requiere un tipo de contribución por riesgos profesionales.",
+    "lu_wage_range": "LU admite EUR 6,667–10,000 mensuales, fuera del rango de crédito salarial.",
+    "lu_semi_net": "El salario mensual semibruto de LU queda fuera de las filas de retención verificadas.",
+    "lu_table_row": "Ninguna fila verificada en la tabla salarial de Luxemburgo.",
+    "nl_wage_range": "NL admite salarios mensuales gravables y asegurados de EUR 2,400–6,500.",
+    "nl_table_row": "Ninguna fila verificada en la tabla de salarios mensuales brutos de los Países Bajos.",
+    "withholding_above_wage": "La retención supera el salario en efectivo.",
+    "positive_euro": "Introduzca un salario positivo en euros con precisión céntimo.",
+    "positive_units": "Introduzca un salario positivo en unidades enteras."
+  }
+}

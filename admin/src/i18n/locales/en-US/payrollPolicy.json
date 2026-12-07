@@ -1,0 +1,2340 @@
+{
+  "fields": {
+    "AT": {
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "domesticEmploymentOnly": {
+        "label": "Domestic employment and insurance",
+        "help": "Employee lives, works and is insured in this country only, with one employer. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "noAdditionalRelief": {
+        "label": "Tax credits and allowances",
+        "help": "Standard transport credit only. No family, commuter or other allowances or exemptions. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "noPayrollAdjustments": {
+        "label": "Other payroll adjustments",
+        "help": "No arrears, absence, corrections, annual settlements, garnishments or other pay deductions. Check the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "onlyCashSalary": {
+        "label": "Salary payments included",
+        "help": "One ordinary salary payment only. No bonus, special pay, benefits in kind or reimbursements. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "ordinaryEmployment": {
+        "label": "Employee eligibility",
+        "help": "Regular private-sector employee, full month on pay, no pension, disability or trainee status. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "ordinarySalariedEmployee": {
+        "label": "Salaried employee status",
+        "help": "ASVG salaried employee under 60, subject to AK and housing contributions, no sectoral levies. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "severanceContributionsDue": {
+        "label": "Abfertigung Neu contributions",
+        "help": "Abfertigung Neu applies for the entire month after the contribution-free first month. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "soleEmployeeAtEstablishment": {
+        "label": "Employees at the establishment",
+        "help": "Only employee in the establishment payroll base this month for DB, DZ and municipal tax rounding. Check the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "standardEmployerLevies": {
+        "label": "Employer levies",
+        "help": "WKO member paying full DB, Salzburg DZ and municipal tax, without reductions or exemptions. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "withholdingMethod": {
+        "label": "Withholding method",
+        "help": "Employer uses the BMF monthly effective tax table on the actual cent-precise wage base (LStR 813b). Check the current tax card or withholding notice.",
+        "choices": {
+          "vBMF_813B": "I confirm"
+        }
+      },
+      "workState": {
+        "label": "Work location",
+        "help": "Employee and taxable business establishment in Salzburg. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vSalzburg": "I confirm"
+        }
+      }
+    },
+    "BE": {
+      "accidentInsurance": {
+        "label": "Employer’s accident insurance premium",
+        "help": "Actual employer work-accident insurance premium allocated to this wage, in EUR. Check the employer’s current insurance or contribution notice."
+      },
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "confirmedCodes": {
+        "label": "Employer contribution codes",
+        "help": "The applicable employer codes on this wage are 495/0, 255/0, 256/0, 809/0, 810/0, 831/0, 859/0 and, if selected, 852/0. No other employer contribution, exemption or reduction applies. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Domestic employment and insurance",
+        "help": "Adult private-sector employee resident, working and fully insured in the stated country. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "household": {
+        "label": "Household status",
+        "help": "Spouse earns over EUR 290 net/month under Annex III §11. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vjoint-assessment-spouse-earned-net-over-290": "I confirm"
+        }
+      },
+      "noTaxAdjustments": {
+        "label": "Tax allowances and adjustments",
+        "help": "No dependents, disability, additional withholding, reductions, group insurance or work bonus. Check the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "ordinaryMonth": {
+        "label": "Full calendar month",
+        "help": "One complete calendar month, paid in that same month as a single fixed cash wage. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "ordinaryPayOnly": {
+        "label": "Salary payments included",
+        "help": "No bonuses, holiday pay supplement, overtime, sick pay, benefits in kind, expenses, net deductions, salary sacrifice, special status, corrections or extra payments in this run. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "owes852": {
+        "label": "ONSS 852/0 risk-group levy",
+        "help": "Is the 852/0 risk-group levy due on this wage under the employer’s ONSS classification? Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vtrue": "Yes",
+          "vfalse": "No"
+        }
+      },
+      "owes859": {
+        "label": "ONSS 859/0 unemployment levy",
+        "help": "The ordinary 859/0 temporary unemployment levy applies, without a ministerial exemption. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "regime": {
+        "label": "Payroll scheme",
+        "help": "DmfA codes 010 and 495 and joint committee CP 200 apply. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vdmfa-010-495-cp200": "I confirm"
+        }
+      },
+      "smallEmployer": {
+        "label": "Employer size and classification",
+        "help": "Commercial employer under 10 employees, FFE type 809/0 and special FFE type 810/0. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "steadyQuarter": {
+        "label": "Regular pay throughout the quarter",
+        "help": "Same regular monthly gross throughout the full quarter. No other wages or quarterly regularization. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      }
+    },
+    "BG": {
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "economicActivity": {
+        "label": "Employer’s economic activity code",
+        "help": "Employer economic activity code, IT, IT infrastructure, or legal/accounting Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "v62": "62 – IT services",
+          "v63": "63 – IT infrastructure",
+          "v69": "69 – Legal and accounting services"
+        }
+      },
+      "occupationGroup": {
+        "label": "Occupational qualification group",
+        "help": "Occupational qualification group 1–9 in Annex 1/1A Check the employee’s employment contract and payroll record."
+      },
+      "pensionCoverage": {
+        "label": "Pension coverage",
+        "help": "Confirmed coverage: universal pension fund for post-1959 births, or state only for pre-1960 births or Article 4b election Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vuniversal-fund": "Universal pension fund",
+          "vstate-only": "State pension only"
+        }
+      },
+      "profile": {
+        "label": "Employment and payroll eligibility",
+        "help": "Confirm Bulgarian resident, domestic private-sector category III contract, full-time for the whole month. One job and insurance basis, ordinary EUR salary only, full social and health coverage. No reliefs, adjusted bases, other deductions, leave, benefits, special funds or annual tax reconciliation. Check the contract, employee declarations and employer payroll records for every condition.",
+        "choices": {
+          "vresident-private-category-3-full-month": "I confirm"
+        }
+      }
+    },
+    "CY": {
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "holidayFund": {
+        "label": "Central Holiday Fund exemption",
+        "help": "Employer has an approved Central Holiday Fund exemption Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vapproved-exemption": "I confirm"
+        }
+      },
+      "profile": {
+        "label": "Employment and payroll eligibility",
+        "help": "Confirm Cyprus-resident, fully insured ordinary private employee below pension age, one employer, 12 equal monthly cash salaries for all of 2026. Sole worldwide income. No bonuses, benefits, other funds, industry-specific levies, exemptions, interruptions, deductions or adjustments. Check the contract, employee declarations and employer payroll records for every condition.",
+        "choices": {
+          "vresident-private-fixed-12-salaries": "I confirm"
+        }
+      },
+      "td59": {
+        "label": "Signed TD59 declaration",
+        "help": "Current signed TD59: salary only, claiming only mandatory Social Insurance and GHS, no other income or relief",
+        "choices": {
+          "vsalary-si-ghs-only": "I confirm"
+        }
+      }
+    },
+    "CZ": {
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "basicAllowanceClaimed": {
+        "label": "Basic allowance declaration",
+        "help": "Did the employee claim the basic monthly allowance by declaration with this employer? Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vtrue": "Yes",
+          "vfalse": "No"
+        }
+      },
+      "domesticEmploymentOnly": {
+        "label": "Domestic employment and insurance",
+        "help": "Employee lives, works and is insured in this country only, with one employer. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "noOtherTaxCredits": {
+        "label": "Other tax credits",
+        "help": "No child bonus or tax relief beyond the declared basic allowance. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "noPayrollAdjustments": {
+        "label": "Other payroll adjustments",
+        "help": "No arrears, absence, corrections, annual settlements, garnishments or other pay deductions. Check the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "onlyCashSalary": {
+        "label": "Salary payments included",
+        "help": "One ordinary salary payment only. No bonus, special pay, benefits in kind or reimbursements. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "ordinaryEmployment": {
+        "label": "Employee eligibility",
+        "help": "Regular private-sector employee, full month on pay, no pension, disability or trainee status. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "priorSocialBase": {
+        "label": "Social insurance base before this payment",
+        "help": "Prior 2026 assessment base already counted toward the annual social insurance cap at this employer. Check the pay register for this period."
+      },
+      "soleEmployeeInRateGroup": {
+        "label": "Employees in the contribution group",
+        "help": "Only employee in the ordinary employer contribution group this month, so aggregate rounding is attributable. Check the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "standardInsurance": {
+        "label": "Social insurance coverage",
+        "help": "Ordinary insured employment. No hazardous work, contribution discounts, seasonal or special regimes. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      }
+    },
+    "DE": {
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "childlessAge24To59": {
+        "label": "Childless care surcharge",
+        "help": "Aged 24–59 throughout the month and liable for the childless care surcharge. Check the employee’s date of birth in the personnel record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "domesticEmploymentOnly": {
+        "label": "Domestic employment and insurance",
+        "help": "Employee lives, works and is insured in this country only, with one employer. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "employerLevies": {
+        "label": "Employer levies",
+        "help": "Employer pays standard TK U1, U2 and insolvency levy. No sector-specific monthly levies. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vTK_STANDARD_U1": "I confirm"
+        }
+      },
+      "healthFund": {
+        "label": "Statutory health insurance fund",
+        "help": "Compulsory statutory TK membership at the general rate, including sickness benefit. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vTK": "I confirm"
+        }
+      },
+      "noChurchTax": {
+        "label": "Church tax",
+        "help": "No church tax membership or withholding. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "noPayrollAdjustments": {
+        "label": "Other payroll adjustments",
+        "help": "No arrears, absence, corrections, annual settlements, garnishments or other pay deductions. Check the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "noTaxAdjustments": {
+        "label": "Tax allowances and adjustments",
+        "help": "No child allowances, ELStAM additions or deductions, pension pay or salary conversion. Check the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "onlyCashSalary": {
+        "label": "Salary payments included",
+        "help": "One ordinary salary payment only. No bonus, special pay, benefits in kind or reimbursements. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "ordinaryEmployment": {
+        "label": "Employee eligibility",
+        "help": "Regular private-sector employee, full month on pay, no pension, disability or trainee status. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "standardSocialInsurance": {
+        "label": "Social insurance coverage",
+        "help": "Full pension, unemployment and long-term care coverage, outside the transition zone. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "taxClass": {
+        "label": "Tax class",
+        "help": "ELStAM tax class I for the entire period. Check the current tax card or withholding notice.",
+        "choices": {
+          "vI": "I confirm"
+        }
+      },
+      "workState": {
+        "label": "Work location",
+        "help": "Workplace in Bavaria. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vBY": "I confirm"
+        }
+      }
+    },
+    "DK": {
+      "atpHours": {
+        "label": "Hours counted for ATP",
+        "help": "ATP-creditable hours for the month, including paid absences. Check the time record and the pay register for this period."
+      },
+      "availableAllowance": {
+        "label": "Allowance available for this payment",
+        "help": "Allowance available for this payment, including valid carryover. Zero on bikort. Check the employee’s current eSkattekort."
+      },
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "birthYear": {
+        "label": "Year of birth",
+        "help": "Year of birth. Adult AM liability throughout 2026. Check the employee’s date of birth in the personnel record."
+      },
+      "card": {
+        "label": "Tax card type",
+        "help": "Use the main card (hovedkort) or secondary card (bikort) specified for this employment. Check the employee’s current eSkattekort.",
+        "choices": {
+          "vmain": "Main card (hovedkort)",
+          "vsecondary": "Secondary card (bikort)"
+        }
+      },
+      "cardEffectiveFrom": {
+        "label": "Tax card start date",
+        "help": "Start of the current 2026 eSkattekort for this employment. Check the employee’s current eSkattekort."
+      },
+      "cashSalaryOnly": {
+        "label": "Salary payments included",
+        "help": "Regular cash salary only. No benefits, arrears, or exceptional payments. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Domestic employment and insurance",
+        "help": "Resident employee working locally under domestic social insurance. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "employeePension": {
+        "label": "Employee pension contribution",
+        "help": "Employee share of deductible employer-administered pension, excluding ATP. Check the employee’s employment contract and payroll record."
+      },
+      "employerAllocations": {
+        "accidentInsurance": {
+          "label": "Employer’s accident insurance premium",
+          "help": "Allocated compulsory occupational accident insurance premium. Check the employer’s scheme statement or insurance invoice for this pay period."
+        },
+        "aes": {
+          "label": "AES occupational disease contribution",
+          "help": "AES occupational disease contribution for the industry code. Check the employer’s scheme statement or insurance invoice for this pay period."
+        },
+        "apprenticeshipAub": {
+          "label": "Læreplads-AUB contribution",
+          "help": "Allocated Læreplads-AUB charge if applicable. Check the employer’s scheme statement or insurance invoice for this pay period."
+        },
+        "aub": {
+          "label": "AUB training contribution",
+          "help": "AUB training contribution after applicable employer headcount deductions. Check the employer’s scheme statement or insurance invoice for this pay period."
+        },
+        "barsel": {
+          "label": "Maternity scheme contribution",
+          "help": "Private maternity scheme amount, including applicable Barsel.dk charge. Check the employer’s scheme statement or insurance invoice for this pay period."
+        },
+        "feriekontoAdmin": {
+          "label": "FerieKonto administration charge",
+          "help": "FerieKonto administration if the employer reports for this month. Check the employer’s scheme statement or insurance invoice for this pay period."
+        },
+        "financing": {
+          "label": "Finansieringsbidrag",
+          "help": "Finansieringsbidrag for this payment. Check the employer’s scheme statement or insurance invoice for this pay period."
+        },
+        "holidayFundAdmin": {
+          "label": "Lønmodtagernes Feriemidler administration charge",
+          "help": "Lønmodtagernes Feriemidler administration. Check the employer’s scheme statement or insurance invoice for this pay period."
+        }
+      },
+      "employerPension": {
+        "label": "Employer pension contribution",
+        "help": "Employer share of the pension for this payment, excluding ATP. Check the employee’s employment contract and payroll record."
+      },
+      "noOtherDeductions": {
+        "label": "Other deductions",
+        "help": "No payroll deductions or contributions beyond the fields supplied. Check the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "privateSectorAtpA": {
+        "label": "Employer’s ATP category",
+        "help": "Private employer paying ATP A for a monthly-paid employee. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "taxRounding": {
+        "label": "Payslip rounding",
+        "help": "Employer uses the exact-øre payslip method. Check the pay register for this period.",
+        "choices": {
+          "vore": "I confirm"
+        }
+      },
+      "withholdingPercent": {
+        "label": "Tax card withholding rate (%)",
+        "help": "Withholding percentage on the current eSkattekort. Check the employee’s current eSkattekort."
+      }
+    },
+    "EE": {
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "basicExemption": {
+        "label": "Basic exemption claimed",
+        "help": "Monthly basic exemption in the written application, from EUR 0 to 700. Enter 0 without an application. Check the employee’s declaration and supporting payroll records."
+      },
+      "pensionPercent": {
+        "label": "Second-pillar pension rate (%)",
+        "help": "Registered second-pillar percentage effective on the pay date. Enter 0 for a non-participant. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "v0": "0",
+          "v2": "2",
+          "v4": "4",
+          "v6": "6"
+        }
+      },
+      "profile": {
+        "label": "Employment and payroll eligibility",
+        "help": "I confirm this resident employee has one domestic private employer and one cash salary payment for a full month of 2026 work. Employment, tax and social insurance are domestic. The employee is below pension age throughout 2026. There are no benefits, absences, special reliefs, supplementary payments, arrears or special insurance rates. This employer owes ordinary social tax with the full monthly floor and unemployment premiums. Check the contract, employee declarations and employer payroll records for every condition.",
+        "choices": {
+          "vresident-single-employer-full-month": "I confirm"
+        }
+      }
+    },
+    "ES": {
+      "accidentTariff": {
+        "label": "Occupational accident tariff",
+        "help": "The employee is insured at the CNAE 62 tariff, 0.80% IT and 0.70% IMS. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vCNAE-62": "I confirm"
+        }
+      },
+      "ageAtYearEnd": {
+        "label": "Age at year end",
+        "help": "Enter the employee’s age on 31 December 2026 (18–64). Check the employee’s date of birth in the personnel record."
+      },
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "contract": {
+        "label": "Employment contract",
+        "help": "The employee has a permanent, full-time contract. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vpermanent-full-time": "I confirm"
+        }
+      },
+      "contributionGroup": {
+        "label": "Social insurance contribution group",
+        "help": "Monthly General Regime contribution group. Check the employer’s current insurance or contribution notice."
+      },
+      "contributionRelief": {
+        "label": "Contribution relief",
+        "help": "No reduced contributions, incentives, rebates or exemptions apply. Check the pay register for this period.",
+        "choices": {
+          "vfalse": "I confirm"
+        }
+      },
+      "disability": {
+        "label": "Employee disability status",
+        "help": "The employee has no disability for payroll tax purposes. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vfalse": "I confirm"
+        }
+      },
+      "familySituation": {
+        "label": "Family situation on Modelo 145",
+        "help": "The employee declared situation 3 on Modelo 145. Check the employee’s signed Modelo 145.",
+        "choices": {
+          "vmodelo-145-situation-3": "I confirm"
+        }
+      },
+      "fixedFullYearPay": {
+        "label": "Regular pay throughout the year",
+        "help": "One employer throughout 2026, with 12 equal cash payments. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "geographicMobility": {
+        "label": "Geographic mobility relief",
+        "help": "No geographic mobility relief applies. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vfalse": "I confirm"
+        }
+      },
+      "maintenancePayments": {
+        "label": "Maintenance payments",
+        "help": "No maintenance payments affect withholding. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vfalse": "I confirm"
+        }
+      },
+      "otherDeductions": {
+        "label": "Other deductions",
+        "help": "No voluntary deductions, garnishments or additional withholding. Check the pay register for this period.",
+        "choices": {
+          "vfalse": "I confirm"
+        }
+      },
+      "otherPay": {
+        "label": "Additional payments and absences",
+        "help": "No bonuses, benefits in kind, absences, overtime, arrears or adjustments. Check the pay register for this period.",
+        "choices": {
+          "vfalse": "I confirm"
+        }
+      },
+      "payKind": {
+        "label": "Pay period and type of pay",
+        "help": "One full month of regular salary paid in the month earned. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vordinary-same-month": "I confirm"
+        }
+      },
+      "qualifyingRelatives": {
+        "label": "Qualifying children and ascendants",
+        "help": "No eligible children or ascendants. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "v0": "I confirm"
+        }
+      },
+      "rateRegularisation": {
+        "label": "Withholding rate adjustment",
+        "help": "No recalculation due to changes in salary, employment or personal facts. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vfalse": "I confirm"
+        }
+      },
+      "residence": {
+        "label": "Tax residence",
+        "help": "The employee is tax resident in the Community of Madrid. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vES-MD": "I confirm"
+        }
+      },
+      "salarySchedule": {
+        "label": "Salary payment schedule",
+        "help": "The employee receives 12 equal payments, including the extra salary installments. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "v12-equal-including-extras": "I confirm"
+        }
+      },
+      "sector": {
+        "label": "Employer’s sector",
+        "help": "Employer registered for software programming or IT consultancy (CNAE 62). Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vCNAE-62": "I confirm"
+        }
+      },
+      "specialTaxRegime": {
+        "label": "Special tax treatment",
+        "help": "Ordinary resident IRPF with no special regime or reductions. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vfalse": "I confirm"
+        }
+      },
+      "workRegion": {
+        "label": "Work location",
+        "help": "The employee works in the Community of Madrid. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vES-MD": "I confirm"
+        }
+      }
+    },
+    "FI": {
+      "accidentPercent": {
+        "label": "Employer’s accident insurance rate (%)",
+        "help": "Actual occupational accident and disease rate from the employer policy. Check the employer’s current insurance or contribution notice."
+      },
+      "additionalPercent": {
+        "label": "Additional tax card rate (%)",
+        "help": "Enter the rate for wages above the income limit on the current tax card. Check the current tax card or withholding notice."
+      },
+      "ageThroughoutMonth": {
+        "label": "Age throughout the pay month",
+        "help": "Age within 18–64 for the entire pay month. Check the employee’s date of birth in the personnel record."
+      },
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "basePercent": {
+        "label": "Basic tax card rate (%)",
+        "help": "Enter the rate for wages up to the income limit on the current tax card. Check the current tax card or withholding notice."
+      },
+      "cardCeiling": {
+        "label": "Income limit on the tax card",
+        "help": "Income ceiling on the current wage tax card. Check the current tax card or withholding notice."
+      },
+      "cardEffectiveFrom": {
+        "label": "Tax card start date",
+        "help": "Enter the start date on the employee’s current wage tax card. Check the current tax card or withholding notice."
+      },
+      "cashSalaryOnly": {
+        "label": "Salary payments included",
+        "help": "Regular cash salary only. No benefits, arrears, or exceptional payments. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Domestic employment and insurance",
+        "help": "Resident employee working locally under domestic social insurance. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "employerPensionPercent": {
+        "label": "Employer’s TyEL rate (%)",
+        "help": "Actual employer-only TyEL rate from the insurance contract. Check the employer’s current insurance or contribution notice."
+      },
+      "employerPriorAnnualWages": {
+        "label": "Employer’s insured wages earlier this year",
+        "help": "Prior ordinary unemployment-insurable wages across this employer in 2026. Check the pay register for this period."
+      },
+      "fullMonthlyWage": {
+        "label": "Payments in the month",
+        "help": "One payment covers the entire monthly pensionable wage. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "groupLifePercent": {
+        "label": "Group life insurance rate (%)",
+        "help": "Actual group life rate under the agreement, or zero if inapplicable. Check the employer’s current insurance or contribution notice."
+      },
+      "noOtherDeductions": {
+        "label": "Other deductions",
+        "help": "No payroll deductions or contributions beyond the fields supplied. Check the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "nonOwner": {
+        "label": "Ownership and seafarer status",
+        "help": "Employee has no ownership interest and is not a seafarer. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "priorCardWages": {
+        "label": "Wages already paid under this tax card",
+        "help": "Prior wages from this payer during the current card validity period. Check the pay register for this period."
+      },
+      "privateSectorTyel": {
+        "label": "Employer’s TyEL coverage",
+        "help": "Ordinary mainland private-sector contract employer under TyEL. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      }
+    },
+    "FR": {
+      "atMpRate": {
+        "label": "AT/MP rate (%)",
+        "help": "Current occupational accident / disease rate (%) notified for this establishment. Check the employer’s current insurance or contribution notice."
+      },
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Domestic employment and insurance",
+        "help": "Adult private-sector employee resident, working and fully insured in the stated country. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "firstPayrollThisYear": {
+        "label": "First insured payroll this year",
+        "help": "First insured monthly payroll at the sole employer this year. Full-time with the full monthly social ceiling. Check the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "healthCover": {
+        "label": "Supplementary health insurance",
+        "help": "Documented waiver with no health payment or supplementary insurance. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vvalid-mutuelle-waiver-no-premiums": "I confirm"
+        }
+      },
+      "location": {
+        "label": "Work location",
+        "help": "The employee works in metropolitan France outside Alsace-Moselle. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vmetropolitan-outside-alsace-moselle": "I confirm"
+        }
+      },
+      "noOtherDues": {
+        "label": "Other contributions due",
+        "help": "No other payslip levy, annual apprenticeship balance due, additional pension or collective-agreement charge. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "noReliefs": {
+        "label": "Employer reliefs and levies",
+        "help": "Standard rates. No reductions, exemptions, apprenticeship offset, transport or sector-specific levies. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "ordinaryMonth": {
+        "label": "Full calendar month",
+        "help": "One complete calendar month, paid in that same month as a single fixed cash wage. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "ordinaryPayOnly": {
+        "label": "Salary payments included",
+        "help": "No bonuses, holiday pay supplement, overtime, sick pay, benefits in kind, expenses, net deductions, salary sacrifice, special status, corrections or extra payments in this run. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "pasRate": {
+        "label": "PAS withholding rate (%)",
+        "help": "Current personalized DGFiP withholding rate (%), including an explicit notified zero. Check the current tax card or withholding notice."
+      },
+      "pension": {
+        "label": "Pension scheme",
+        "help": "The standard Agirc-Arrco scheme applies with the 60/40 employer and employee split. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vagirc-arrco-standard-60-40": "I confirm"
+        }
+      },
+      "regime": {
+        "label": "Payroll scheme",
+        "help": "The employee has a permanent contract (CDI) under the general scheme with non-cadre status. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vgeneral-non-cadre-cdi": "I confirm"
+        }
+      },
+      "smallEmployer": {
+        "label": "Employer size and classification",
+        "help": "Fewer than 11 employees, ordinary private commercial employer, liable for VAT and apprenticeship tax. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      }
+    },
+    "GB": {
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "deductions": {
+        "label": "Types of deduction",
+        "help": "Only PAYE and Class 1 National Insurance apply to this payment. Check the pay register for this period.",
+        "choices": {
+          "vpayeAndClass1Only": "I confirm"
+        }
+      },
+      "employment": {
+        "label": "Employment status",
+        "help": "The employee is not a company director. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vnonDirector": "I confirm"
+        }
+      },
+      "nicCategory": {
+        "label": "National Insurance category letter",
+        "help": "Use the National Insurance category letter recorded for this employee. Check the pay register for this period.",
+        "choices": {
+          "vA": "A",
+          "vB": "B",
+          "vC": "C",
+          "vD": "D",
+          "vE": "E",
+          "vF": "F",
+          "vH": "H",
+          "vI": "I",
+          "vJ": "J",
+          "vK": "K",
+          "vL": "L",
+          "vM": "M",
+          "vN": "N",
+          "vS": "S",
+          "vV": "V",
+          "vZ": "Z"
+        }
+      },
+      "payComposition": {
+        "label": "Type of pay",
+        "help": "This payment consists entirely of ordinary cash wages. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vordinaryCashOnly": "I confirm"
+        }
+      },
+      "taxBasis": {
+        "label": "Withholding basis",
+        "help": "Use the cumulative or week 1/month 1 instruction on the tax code notice or P45.",
+        "choices": {
+          "vcumulative": "Cumulative",
+          "vweek1Month1": "Week 1 / month 1"
+        }
+      },
+      "taxCode": {
+        "label": "PAYE tax code",
+        "help": "Use the PAYE code from the current HMRC notice or the employee’s P45."
+      },
+      "taxJurisdiction": {
+        "label": "Income tax jurisdiction",
+        "help": "Select the jurisdiction used for this employee’s PAYE withholding. Check the current tax card or withholding notice.",
+        "choices": {
+          "vEngland": "England",
+          "vNorthernIreland": "Northern Ireland",
+          "vScotland": "Scotland",
+          "vWales": "Wales"
+        }
+      },
+      "yearToDateBeforePayment": {
+        "taxPaid": {
+          "label": "PAYE paid before this payment",
+          "help": "Use PAYE already paid in this tax year before this payment. Check the pay register for this period."
+        },
+        "taxYearStart": {
+          "label": "Start of tax year for opening totals",
+          "help": "Use the first day of the tax year covered by the opening totals. Check the pay register for this period."
+        },
+        "taxablePay": {
+          "label": "Taxable pay before this payment",
+          "help": "Use taxable pay recorded for the tax year before this payment. Check the pay register for this period."
+        }
+      }
+    },
+    "GR": {
+      "ageAtYearEnd": {
+        "label": "Age at year end",
+        "help": "Enter the employee’s age on 31 December 2026 (31–64). Check the employee’s date of birth in the personnel record."
+      },
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "contract": {
+        "label": "Employment contract",
+        "help": "The employee has a permanent, full-time contract. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vpermanent-full-time": "I confirm"
+        }
+      },
+      "contributionRelief": {
+        "label": "Contribution relief",
+        "help": "No reduced contributions, incentives, rebates or exemptions apply. Check the pay register for this period.",
+        "choices": {
+          "vfalse": "I confirm"
+        }
+      },
+      "dependentChildren": {
+        "label": "Dependent children",
+        "help": "Children recognised as dependents for 2026 wage withholding. Check the employee’s declaration and supporting payroll records."
+      },
+      "expectedAnnualTaxablePay": {
+        "label": "Expected annual taxable pay",
+        "help": "Projected taxable employment income for 2026 including all holiday and leave payments. Check the pay register for this period."
+      },
+      "insurancePackage": {
+        "label": "Insurance package",
+        "help": "The employer’s APD lists ordinary mixed IKA-TEAM coverage, package 101. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vKPK-101": "I confirm"
+        }
+      },
+      "oeeInsured": {
+        "label": "OEE coverage",
+        "help": "Employee is insured under the Workers’ Welfare Organisation. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "onlyEmployer": {
+        "label": "Number of employers",
+        "help": "This is the employee’s only employer. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "otherDeductions": {
+        "label": "Other deductions",
+        "help": "No voluntary deductions, garnishments or additional withholding. Check the pay register for this period.",
+        "choices": {
+          "vfalse": "I confirm"
+        }
+      },
+      "otherPay": {
+        "label": "Additional payments and absences",
+        "help": "No bonuses, benefits in kind, absences, overtime, arrears or adjustments. Check the pay register for this period.",
+        "choices": {
+          "vfalse": "I confirm"
+        }
+      },
+      "payKind": {
+        "label": "Pay period and type of pay",
+        "help": "One full month of regular salary paid in the month earned. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vordinary-same-month": "I confirm"
+        }
+      },
+      "pensioner": {
+        "label": "Pensioner status",
+        "help": "The employee does not receive a pension. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vfalse": "I confirm"
+        }
+      },
+      "residence": {
+        "label": "Tax residence",
+        "help": "The employee is tax resident in Greece. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vGR": "I confirm"
+        }
+      },
+      "salarySchedule": {
+        "label": "Salary payment schedule",
+        "help": "Easter, Christmas and holiday allowances are paid separately. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "v14-equivalents-separate": "I confirm"
+        }
+      },
+      "sector": {
+        "label": "Employer’s sector",
+        "help": "The employee works in a private-sector office. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vprivate-office": "I confirm"
+        }
+      },
+      "specialTaxRegime": {
+        "label": "Special tax treatment",
+        "help": "No special tax regime applies to this employee. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vfalse": "I confirm"
+        }
+      },
+      "workCountry": {
+        "label": "Country of work",
+        "help": "The employee works in Greece. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vGR": "I confirm"
+        }
+      }
+    },
+    "HR": {
+      "annualAdjustment": {
+        "label": "Annual tax adjustment",
+        "help": "This payment requires no annual tax adjustment. Check the pay register for this period.",
+        "choices": {
+          "vnone": "I confirm"
+        }
+      },
+      "annualPensionCap": {
+        "label": "Annual pension contribution ceiling",
+        "help": "The full contribution base for this payment remains under the annual pension ceiling. Check the pay register for this period.",
+        "choices": {
+          "vnot-reached-this-payment": "I confirm"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "employerRelief": {
+        "label": "Employer contribution relief",
+        "help": "Employer pays the full contribution rates without hiring incentives or exemptions. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vnone": "I confirm"
+        }
+      },
+      "employment": {
+        "label": "Employment status",
+        "help": "Resident adult employee, fully insured domestically, working full time for the whole month. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vresident-domestic-insured-full-time": "I confirm"
+        }
+      },
+      "otherAdjustments": {
+        "label": "Other payroll adjustments",
+        "help": "No additional withholding relief, exempt pay, pensioner status, garnishments or corrections. Check the pay register for this period.",
+        "choices": {
+          "vnone": "I confirm"
+        }
+      },
+      "payType": {
+        "label": "Monthly salary payments",
+        "help": "Only salary for the earnings month and only wage payment in the payment month. One main job, base salary alone, without bonus, leave pay or benefits. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vsole-regular-monthly-base-salary": "I confirm"
+        }
+      },
+      "pensionPillars": {
+        "label": "Pension pillars",
+        "help": "Employee pays into both statutory pension pillars at ordinary rates. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vI-and-II": "I confirm"
+        }
+      },
+      "taxCard": {
+        "label": "Allowances on the tax card",
+        "help": "The employer holds the tax card and applies the full basic allowance. No additional personal allowances or special tax reductions apply. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vfull-basic-only": "I confirm"
+        }
+      },
+      "taxMunicipality": {
+        "label": "Tax municipality",
+        "help": "Municipality of residence on the payroll tax card. Check the current tax card or withholding notice.",
+        "choices": {
+          "vZagreb": "Zagreb",
+          "vIvanić-Grad": "Ivanić-Grad"
+        }
+      }
+    },
+    "HU": {
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "employerRegime": {
+        "label": "Employer’s contribution scheme",
+        "help": "Employer pays ordinary szocho, outside KIVA, and owes no rehabilitation levy. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vordinary-szocho-no-rehabilitation-levy": "I confirm"
+        }
+      },
+      "employerRelief": {
+        "label": "Employer contribution relief",
+        "help": "Employer pays the full contribution rates without hiring incentives or exemptions. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vnone": "I confirm"
+        }
+      },
+      "employment": {
+        "label": "Employment status",
+        "help": "Resident adult employee, fully insured domestically, working full time for the whole month. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vresident-domestic-insured-full-time": "I confirm"
+        }
+      },
+      "otherAdjustments": {
+        "label": "Other payroll adjustments",
+        "help": "No additional withholding relief, exempt pay, pensioner status, garnishments or corrections. Check the pay register for this period.",
+        "choices": {
+          "vnone": "I confirm"
+        }
+      },
+      "payType": {
+        "label": "Monthly salary payments",
+        "help": "Only salary for the earnings month and only wage payment in the payment month. One main job, base salary alone, without bonus, leave pay or benefits. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vsole-regular-monthly-base-salary": "I confirm"
+        }
+      },
+      "personalRelief": {
+        "label": "Personal tax relief",
+        "help": "No applicable payroll relief, or full eligibility for the under-25 allowance alone. For this case the employee is a Hungarian citizen, earns their only income here, is under 25 or turns 25 in the eligible month and has the full monthly allowance available with no opt-out. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vnone": "None",
+          "vfull-under-25-only": "Full under-25 allowance only"
+        }
+      },
+      "wageFloor": {
+        "label": "Minimum wage category",
+        "help": "Does the position require secondary education or a vocational qualification? Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vgeneral": "General minimum wage",
+          "vqualified": "Qualification required"
+        }
+      }
+    },
+    "IE": {
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "cashSalaryOnly": {
+        "label": "Salary payments included",
+        "help": "Regular cash salary only. No benefits, arrears, or exceptional payments. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Domestic employment and insurance",
+        "help": "Resident employee working locally under domestic social insurance. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "myFutureFund": {
+        "label": "MyFutureFund contribution instruction",
+        "help": "Effective NAERSA payroll instruction on pay date. Check the current NAERSA payroll instruction.",
+        "choices": {
+          "vcontribute": "Contribute",
+          "vno-contribution": "No contribution"
+        }
+      },
+      "noOtherDeductions": {
+        "label": "Other deductions",
+        "help": "No payroll deductions or contributions beyond the fields supplied. Check the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "noPayrolledPension": {
+        "label": "Other pension deductions",
+        "help": "No occupational pension, PRSA or other payroll pension. Check the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "ordinaryClassA": {
+        "label": "PRSI Class A employment",
+        "help": "One ordinary Class A employment and contribution week, excluding schemes. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "payeCutoff": {
+        "label": "PAYE standard-rate cut-off",
+        "help": "RPN standard-rate cutoff for this week or cumulative through this week. Check the current RPN and the pay register before this payment."
+      },
+      "regularPayWeek": {
+        "label": "Payment week",
+        "help": "Single normal payday in tax weeks 1–52 with no Week 53 relief or arrears. Check the time record and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "rpnEffectiveFrom": {
+        "label": "RPN start date",
+        "help": "Enter the effective date on the Revenue Payroll Notification (RPN)."
+      },
+      "taxBasis": {
+        "basis": {
+          "label": "Withholding basis",
+          "help": "Use the basis shown on the current RPN. Check the current RPN and the pay register before this payment.",
+          "choices": {
+            "vweek-1": "Week 1",
+            "vcumulative": "Cumulative"
+          }
+        },
+        "priorPaye": {
+          "label": "PAYE already withheld",
+          "help": "Use PAYE deducted earlier in 2026, including earlier employments recorded on the RPN. Check the current RPN and the pay register before this payment."
+        },
+        "priorPayePay": {
+          "label": "Prior pay subject to PAYE",
+          "help": "Use prior taxable pay for PAYE in 2026, including earlier employments recorded on the RPN. Check the current RPN and the pay register before this payment."
+        },
+        "priorUsc": {
+          "label": "USC already withheld",
+          "help": "Use USC deducted earlier in 2026, including earlier employments recorded on the RPN. Check the current RPN and the pay register before this payment."
+        },
+        "priorUscPay": {
+          "label": "Prior pay subject to USC",
+          "help": "Use prior pay subject to USC in 2026, including earlier employments recorded on the RPN. Check the current RPN and the pay register before this payment."
+        }
+      },
+      "taxCredit": {
+        "label": "Allocated tax credit",
+        "help": "RPN allocated tax credit for this week or cumulative through this week. Check the current RPN and the pay register before this payment."
+      },
+      "usc": {
+        "firstCutoff": {
+          "label": "First USC cut-off",
+          "help": "Use the corresponding USC cut-off on the RPN for one week or cumulatively through this week, according to the withholding basis. Check the current RPN and the pay register before this payment."
+        },
+        "mode": {
+          "label": "USC treatment",
+          "help": "Check the USC status on the current RPN. Check the current RPN and the pay register before this payment.",
+          "choices": {
+            "vexempt": "Exempt",
+            "vstandard": "Standard"
+          }
+        },
+        "secondCutoff": {
+          "label": "Second USC cut-off",
+          "help": "Use the corresponding USC cut-off on the RPN for one week or cumulatively through this week, according to the withholding basis. Check the current RPN and the pay register before this payment."
+        },
+        "thirdCutoff": {
+          "label": "Third USC cut-off",
+          "help": "Use the corresponding USC cut-off on the RPN for one week or cumulatively through this week, according to the withholding basis. Check the current RPN and the pay register before this payment."
+        }
+      }
+    },
+    "IT": {
+      "additionalContractContributions": {
+        "label": "Contractual contributions",
+        "help": "Only the standard CCNL contractual assistance charges apply. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vfalse": "I confirm"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "collectEmployeeShare": {
+        "label": "Employee’s INPS and CAS.SA.COLF deductions",
+        "help": "Employee shares of INPS and CAS.SA.COLF are deducted on this payslip. Check the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "contract": {
+        "label": "Employment contract",
+        "help": "The employee has an indefinite, non-live-in contract under the domestic work CCNL. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vCCNL-domestic-indefinite-non-live-in": "I confirm"
+        }
+      },
+      "contributionIncentiveForRetirementDeferral": {
+        "label": "Incentive for deferring retirement",
+        "help": "No contribution incentive for deferring retirement applies. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vfalse": "I confirm"
+        }
+      },
+      "contributionRelief": {
+        "label": "Contribution relief",
+        "help": "No reduced contributions, incentives, rebates or exemptions apply. Check the pay register for this period.",
+        "choices": {
+          "vfalse": "I confirm"
+        }
+      },
+      "hourlyGross": {
+        "label": "Gross hourly wage",
+        "help": "Agreed ordinary cash wage per hour, excluding the separate 13th salary. Check the time record and the pay register for this period."
+      },
+      "insuranceClass": {
+        "label": "Social insurance category",
+        "help": "INPS contributions include CUAF. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vINPS-with-CUAF": "I confirm"
+        }
+      },
+      "minimumWeeklyHours": {
+        "label": "Lowest weekly hours",
+        "help": "Lowest number of paid hours for this employer in any contribution week covered by the payslip. Check the time record and the pay register for this period."
+      },
+      "otherDeductions": {
+        "label": "Other deductions",
+        "help": "No voluntary deductions, garnishments or additional withholding. Check the pay register for this period.",
+        "choices": {
+          "vfalse": "I confirm"
+        }
+      },
+      "otherPay": {
+        "label": "Additional payments and absences",
+        "help": "No bonuses, benefits in kind, absences, overtime, arrears or adjustments. Check the pay register for this period.",
+        "choices": {
+          "vfalse": "I confirm"
+        }
+      },
+      "paidHours": {
+        "label": "Paid hours",
+        "help": "Whole ordinary hours paid and subject to INPS and CAS.SA.COLF for this payslip. Check the time record and the pay register for this period."
+      },
+      "payKind": {
+        "label": "Pay period and type of pay",
+        "help": "One full month of regular salary paid in the month earned. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vordinary-same-month": "I confirm"
+        }
+      },
+      "residence": {
+        "label": "Tax residence",
+        "help": "The employee is tax resident in Italy. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vIT": "I confirm"
+        }
+      },
+      "salarySchedule": {
+        "label": "Salary payment schedule",
+        "help": "The 13th salary is paid separately. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "v13-separate": "I confirm"
+        }
+      },
+      "sector": {
+        "label": "Employer’s sector",
+        "help": "Private individual employing domestic staff outside a trade or profession. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vprivate-household": "I confirm"
+        }
+      },
+      "workCountry": {
+        "label": "Country of work",
+        "help": "The employee works in Italy. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vIT": "I confirm"
+        }
+      }
+    },
+    "LT": {
+      "accidentGroup": {
+        "label": "Employer’s accident insurance group",
+        "help": "Employer accident-insurance group assigned by Sodra for this month. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "v1": "1",
+          "v2": "2",
+          "v3": "3",
+          "v4": "4"
+        }
+      },
+      "applyNpd": {
+        "label": "Monthly NPD allowance",
+        "help": "Has the employee requested the full ordinary monthly NPD allowance here? Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vtrue": "Yes",
+          "vfalse": "No"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "contract": {
+        "label": "Employment contract",
+        "help": "Employment contract used for unemployment insurance. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vpermanent": "Permanent",
+          "vfixed-term": "Fixed term"
+        }
+      },
+      "pensionParticipant": {
+        "label": "Additional pension contribution",
+        "help": "Is the additional 3% pension contribution payable for this month? Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vtrue": "Yes",
+          "vfalse": "No"
+        }
+      },
+      "priorGross": {
+        "label": "Gross pay received earlier this year",
+        "help": "Total gross salary received earlier in 2026, in EUR. Check the pay register for this period."
+      },
+      "profile": {
+        "label": "Employment and payroll eligibility",
+        "help": "I confirm this resident employee has one domestic private employer and one cash salary payment for a full month of 2026 work. Employment, tax and social insurance are domestic. The employee is below pension age throughout 2026. There are no benefits, absences, special reliefs, supplementary payments, arrears or special insurance rates. Both employer funds apply. The employee has standard NPD eligibility and no election for higher withholding. This salary is the only income counted toward the annual progressive bands. Check the contract, employee declarations and employer payroll records for every condition.",
+        "choices": {
+          "vresident-single-employer-full-month": "I confirm"
+        }
+      }
+    },
+    "LU": {
+      "accidentFactor": {
+        "label": "AAA bonus-malus factor",
+        "help": "Current AAA bonus-malus multiplier. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "v0_85": "0.85",
+          "v1": "1",
+          "v1_1": "1.1",
+          "v1_3": "1.3",
+          "v1_5": "1.5"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "cardDeduction": {
+        "label": "Monthly deductions on the tax card",
+        "help": "Total monthly deductions entered on that card, in EUR. Check the current tax card or withholding notice."
+      },
+      "domesticEmployment": {
+        "label": "Domestic employment and insurance",
+        "help": "Adult private-sector employee resident, working and fully insured in the stated country. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "hoursReported": {
+        "label": "Hours reported to CCSS",
+        "help": "CCSS hours for the month. Full dependency allowance from 150 hours. Check the time record and the pay register for this period."
+      },
+      "mutualityClass": {
+        "label": "Employer’s mutuality class",
+        "help": "Current employer mutuality class. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "v1": "1",
+          "v2": "2",
+          "v3": "3",
+          "v4": "4"
+        }
+      },
+      "noAdjustments": {
+        "label": "Contribution adjustments",
+        "help": "Only ordinary health, pension, dependency, mutuality, accident and STM contributions. No surcharge, relief or annual Chamber of Employees deduction on this payslip. Check the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "noOtherTaxEntries": {
+        "label": "Other entries on the tax card",
+        "help": "No CIM, other card credits, annual adjustment, flat rate or additional withholding. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "occupationalHealth": {
+        "label": "Occupational health service",
+        "help": "The employer belongs to the Service de santé multisectoriel (STM). Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vservice-de-sante-multisectoriel": "I confirm"
+        }
+      },
+      "ordinaryMonth": {
+        "label": "Full calendar month",
+        "help": "One complete calendar month, paid in that same month as a single fixed cash wage. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "ordinaryPayOnly": {
+        "label": "Salary payments included",
+        "help": "No bonuses, holiday pay supplement, overtime, sick pay, benefits in kind, expenses, net deductions, salary sacrifice, special status, corrections or extra payments in this run. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "regime": {
+        "label": "Payroll scheme",
+        "help": "The monthly scale on the principal tax card applies. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vprincipal-card-monthly-scale": "I confirm"
+        }
+      },
+      "taxClass": {
+        "label": "Tax class",
+        "help": "Class on current ACD principal card using the monthly scale. Check the current tax card or withholding notice.",
+        "choices": {
+          "v1": "1",
+          "v1a": "1a",
+          "v2": "2"
+        }
+      }
+    },
+    "LV": {
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "dependants": {
+        "label": "Dependents",
+        "help": "Number of dependents registered for relief here for the full month. Check the employee’s declaration and supporting payroll records."
+      },
+      "priorSocialBase": {
+        "label": "Social insurance base before this payment",
+        "help": "2026 social insurance base before this payment, in EUR. Check the pay register for this period."
+      },
+      "profile": {
+        "label": "Employment and payroll eligibility",
+        "help": "I confirm this resident employee has one domestic private employer and one cash salary payment for a full month of 2026 work. Employment, tax and social insurance are domestic. The employee is below pension age throughout 2026. There are no benefits, absences, special reliefs, supplementary payments, arrears or special insurance rates. Full insurance and the monthly business risk duty apply. There is no higher withholding election or quarterly minimum contribution adjustment. Tax-book entries apply for the entire month. Check the contract, employee declarations and employer payroll records for every condition.",
+        "choices": {
+          "vresident-single-employer-full-month": "I confirm"
+        }
+      },
+      "taxBookFiled": {
+        "label": "Electronic salary tax book",
+        "help": "Is the electronic salary tax book filed with this employer? Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vtrue": "Yes",
+          "vfalse": "No"
+        }
+      }
+    },
+    "MT": {
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "birthDate": {
+        "label": "Date of birth",
+        "help": "Date of birth for Class 1 cohort and age eligibility Check the employee’s date of birth in the personnel record."
+      },
+      "categoryBElection": {
+        "label": "Employee’s Class B election",
+        "help": "At basic weekly wages up to EUR 229.44 select the employee’s Class B election; above this select not-applicable Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vstandard": "Standard",
+          "vpro-rata": "Pro rata",
+          "vnot-applicable": "Not applicable"
+        }
+      },
+      "fs4Band": {
+        "label": "FS4 main-income election",
+        "help": "Approved 2026 FS4 main-income election, boxes B1–B7 Check boxes B1–B7 on the signed FS4.",
+        "choices": {
+          "vsingle": "Single",
+          "vmarried": "Married",
+          "vmarried-one-child": "Married, one child",
+          "vmarried-two-plus": "Married, two or more children",
+          "vparent": "Parent",
+          "vparent-one-child": "Parent, one child",
+          "vparent-two-plus": "Parent, two or more children"
+        }
+      },
+      "priorFssWithheld": {
+        "label": "FSS already withheld",
+        "help": "2026 cumulative main FSS actually withheld before this period Check the pay register for this period."
+      },
+      "priorMainEmoluments": {
+        "label": "Earlier main emoluments",
+        "help": "2026 main emoluments before this pay period, including taxable additions Check the pay register for this period."
+      },
+      "profile": {
+        "label": "Employment and payroll eligibility",
+        "help": "Confirm resident insured adult non-student at one private employer since 1 January. Monthly cumulative main-income FSS, current signed FS4, no changes of status. All pay is ordinary taxable cash. All Mondays worked or insurable, both Class 1 shares and maternity levy due, no special rates, rebates, fringe benefits, other deductions or adjustments. Check the contract, employee declarations and employer payroll records for every condition.",
+        "choices": {
+          "vresident-private-monthly-cumulative-fss": "I confirm"
+        }
+      },
+      "weeklyBasicWage": {
+        "label": "Basic weekly wage",
+        "help": "Basic weekly wage or weekly equivalent of basic monthly salary, excluding additions Check the time record and the pay register for this period."
+      }
+    },
+    "NL": {
+      "aof": {
+        "label": "Aof contribution class",
+        "help": "Applicable Aof class from the employer classification. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vlow": "Low",
+          "vhigh": "High"
+        }
+      },
+      "awf": {
+        "label": "AWf contribution class",
+        "help": "Applicable AWf class after contract and revision rules. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vlow": "Low",
+          "vhigh": "High"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Domestic employment and insurance",
+        "help": "Adult private-sector employee resident, working and fully insured in the stated country. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "firstInsurancePeriod": {
+        "label": "First insured pay period",
+        "help": "First full monthly insured wage period this year at this employer. All prior cumulative bases are zero. Check the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "fullInsurance": {
+        "label": "Insurance coverage",
+        "help": "Full Dutch wage tax, national insurance, employee insurance and employer Zvw apply. The employer is publicly insured for WGA and ZW. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "noAdditionalDues": {
+        "label": "Other premiums and deductions",
+        "help": "No pension fund, PAWW, collective agreement or other premium, benefit, exemption or deduction. Check the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "noWhkRecovery": {
+        "label": "Employee recovery of Whk premium",
+        "help": "Employer bears the full Whk premium. No WGA recovery from the employee. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "ordinaryMonth": {
+        "label": "Full calendar month",
+        "help": "One complete calendar month, paid in that same month as a single fixed cash wage. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "ordinaryPayOnly": {
+        "label": "Salary payments included",
+        "help": "No bonuses, holiday pay supplement, overtime, sick pay, benefits in kind, expenses, net deductions, salary sacrifice, special status, corrections or extra payments in this run. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "regime": {
+        "label": "Payroll scheme",
+        "help": "The white monthly table applies to a resident employee below AOW age. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vwhite-monthly-resident-under-aow": "I confirm"
+        }
+      },
+      "wageTaxCredit": {
+        "label": "Payroll tax credit",
+        "help": "Has the employee elected loonheffingskorting at this employer? Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vtrue": "Yes",
+          "vfalse": "No"
+        }
+      },
+      "whkRate": {
+        "label": "Employer’s Whk rate (%)",
+        "help": "Combined employer Whk percentage from the current decision or notice. Check the employer’s current insurance or contribution notice."
+      }
+    },
+    "PL": {
+      "accidentPercent": {
+        "label": "Employer’s accident insurance rate (%)",
+        "help": "Assigned employer accident rate on the pay date, in percent. Supported unadjusted range is 0.67 to 3.33. Check the employer’s current insurance or contribution notice."
+      },
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "expenseAllowance": {
+        "label": "Monthly employment expense deduction",
+        "help": "Applicable monthly employment expense deduction in PLN (waived, ordinary, or qualifying commuter). Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "v0": "0",
+          "v250": "250",
+          "v300": "300"
+        }
+      },
+      "pit2Reduction": {
+        "label": "Monthly PIT-2 reduction",
+        "help": "Monthly PIT-2 tax reduction allocated here in PLN. Enter 0 without an allocation. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "v0": "0",
+          "v100": "100",
+          "v150": "150",
+          "v300": "300"
+        }
+      },
+      "ppkParticipation": {
+        "label": "PPK participation",
+        "help": "No PPK contributions due or employer PPK income taxable this month. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vnone": "I confirm"
+        }
+      },
+      "priorPensionBase": {
+        "label": "Earlier pension and disability contribution base",
+        "help": "2026 pension and disability contribution base already used before this payment (PLN 0 to 282600). Check the pay register for this period."
+      },
+      "priorTaxableIncome": {
+        "label": "Earlier taxable employment income",
+        "help": "Taxable employment income with this payer before this payslip in 2026 (PLN). Check the pay register for this period."
+      },
+      "profile": {
+        "label": "Employment and payroll eligibility",
+        "help": "I confirm this resident employee has one domestic private employer and one cash salary payment for a full month of 2026 work. Employment, tax and social insurance are domestic. The employee is below pension age throughout 2026. There are no benefits, absences, special reliefs, supplementary payments, arrears or special insurance rates. The employee works full time under an employment contract and pays ordinary PIT. There are no PIT exemptions, preferential joint assessment, increased withholding, bridging pension fund or employer fund exemptions. FP, FS and FGŚP are payable at their ordinary rates. Check the contract, employee declarations and employer payroll records for every condition.",
+        "choices": {
+          "vresident-single-employer-full-month": "I confirm"
+        }
+      }
+    },
+    "PT": {
+      "accidentInsurancePremium": {
+        "label": "Employer’s accident insurance premium",
+        "help": "Employer’s insurer-confirmed premium including charges allocated to this pay. Check the employer’s current insurance or contribution notice."
+      },
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "contributionRelief": {
+        "label": "Contribution relief",
+        "help": "No reduced contributions, incentives, rebates or exemptions apply. Check the pay register for this period.",
+        "choices": {
+          "vfalse": "I confirm"
+        }
+      },
+      "dependants": {
+        "label": "Dependents",
+        "help": "Enter the number of qualifying dependents declared for withholding (0–2). Check the employee’s declaration and supporting payroll records."
+      },
+      "disabilityMultiplier": {
+        "label": "Disability allowance multiplier",
+        "help": "Ordinary disability allowance per dependant, with no higher multiplier elected. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "v1": "I confirm"
+        }
+      },
+      "disabledDependants": {
+        "label": "Dependents with a qualifying disability",
+        "help": "Eligible dependents with certified disability of at least 60%. Check the employee’s declaration and supporting payroll records."
+      },
+      "employeeDisability": {
+        "label": "Employee disability status",
+        "help": "The employee has no disability for payroll tax purposes. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vfalse": "I confirm"
+        }
+      },
+      "fgctPaymentDue": {
+        "label": "FGCT payment",
+        "help": "Confirm that the employer owes no current FGCT payment for this pay period. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vfalse": "I confirm"
+        }
+      },
+      "fullTime": {
+        "label": "Full-time employment",
+        "help": "The employee works full time. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "household": {
+        "label": "Household status",
+        "help": "Use the household status declared for withholding. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vunmarried": "Unmarried",
+          "vmarried-two-earners": "Married, two earners"
+        }
+      },
+      "insuranceClass": {
+        "label": "Social insurance category",
+        "help": "Confirm the Segurança Social general employee class. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vgeneral-11-23_75": "I confirm"
+        }
+      },
+      "otherDeductions": {
+        "label": "Other deductions",
+        "help": "No voluntary deductions, garnishments or additional withholding. Check the pay register for this period.",
+        "choices": {
+          "vfalse": "I confirm"
+        }
+      },
+      "otherPay": {
+        "label": "Additional payments and absences",
+        "help": "No bonuses, benefits in kind, absences, overtime, arrears or adjustments. Check the pay register for this period.",
+        "choices": {
+          "vfalse": "I confirm"
+        }
+      },
+      "payKind": {
+        "label": "Pay period and type of pay",
+        "help": "One full month of regular salary paid in the month earned. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vordinary-same-month": "I confirm"
+        }
+      },
+      "residence": {
+        "label": "Tax residence",
+        "help": "The employee is tax resident in mainland Portugal. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vPT-mainland": "I confirm"
+        }
+      },
+      "salarySchedule": {
+        "label": "Salary payment schedule",
+        "help": "Holiday and Christmas salaries are paid separately in full. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "v14-separate": "I confirm"
+        }
+      },
+      "sector": {
+        "label": "Employer’s sector",
+        "help": "The employer is a private, for-profit software business. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vprivate-for-profit-software": "I confirm"
+        }
+      },
+      "specialTaxRegime": {
+        "label": "Special tax treatment",
+        "help": "No IRS Jovem, returning-resident, non-habitual resident or other special tax treatment. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vfalse": "I confirm"
+        }
+      },
+      "workRegion": {
+        "label": "Work location",
+        "help": "The employee works in mainland Portugal. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vPT-mainland": "I confirm"
+        }
+      }
+    },
+    "RO": {
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "camBasis": {
+        "label": "Employer’s CAM base",
+        "help": "This salary accounts for the entire employer CAM assessment base this month. Check the pay register for this period.",
+        "choices": {
+          "vonly-insured-payroll-base": "I confirm"
+        }
+      },
+      "employerRelief": {
+        "label": "Employer contribution relief",
+        "help": "Employer pays the full contribution rates without hiring incentives or exemptions. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vnone": "I confirm"
+        }
+      },
+      "employment": {
+        "label": "Employment status",
+        "help": "Resident adult employee, fully insured domestically, working full time for the whole month. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vresident-domestic-insured-full-time": "I confirm"
+        }
+      },
+      "minimumWageExemption": {
+        "label": "Minimum wage exemption",
+        "help": "Full-month statutory minimum wage exemption eligibility, including no disqualifying base-salary reduction, or inapplicable because base salary exceeds minimum. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "veligible-full-month": "Eligible for the full month",
+          "vinapplicable": "Not applicable"
+        }
+      },
+      "otherAdjustments": {
+        "label": "Other payroll adjustments",
+        "help": "No additional withholding relief, exempt pay, pensioner status, garnishments or corrections. Check the pay register for this period.",
+        "choices": {
+          "vnone": "I confirm"
+        }
+      },
+      "payType": {
+        "label": "Monthly salary payments",
+        "help": "Only salary for the earnings month and only wage payment in the payment month. One main job, base salary alone, without bonus, leave pay or benefits. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vsole-regular-monthly-base-salary": "I confirm"
+        }
+      },
+      "personalRelief": {
+        "label": "Personal tax relief",
+        "help": "Employee is 27 or older, with no dependents, schoolchild allowance, union dues, private pension or other deductions at the main job. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vage-27-plus-no-dependants-or-other-deductions": "I confirm"
+        }
+      },
+      "workConditions": {
+        "label": "Working conditions and insurance",
+        "help": "Ordinary private-sector employment under normal working conditions, general minimum wage, standard tax and insurance, outside sector-specific schemes. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vnormal": "I confirm"
+        }
+      }
+    },
+    "SE": {
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "birthYear": {
+        "label": "Year of birth",
+        "help": "Full-rate employee outside the temporary youth reductions. Check the employee’s date of birth in the personnel record."
+      },
+      "cashSalaryOnly": {
+        "label": "Salary payments included",
+        "help": "Regular cash salary only. No benefits, arrears, or exceptional payments. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Domestic employment and insurance",
+        "help": "Resident employee working locally under domestic social insurance. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "employerMonthBaseBefore": {
+        "label": "Previous contribution base this month",
+        "help": "Whole SEK already in the full-rate contribution group this month. Check the pay register for this period."
+      },
+      "fullEmployerRate": {
+        "label": "Employer contribution rate",
+        "help": "Full 31.42% liability, no regional, research or other relief. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "noOccupationalPremiums": {
+        "label": "Occupational pension and other premiums",
+        "help": "No contractual pension, agreements or supplementary premiums due. Check the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "noOtherDeductions": {
+        "label": "Other deductions",
+        "help": "No payroll deductions or contributions beyond the fields supplied. Check the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "noPriorUnassessedPay": {
+        "label": "Previously unassessed pay",
+        "help": "No earlier exempt or unassessed pay that now needs back assessment. Check the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "primaryIncomeColumnOne": {
+        "label": "Withholding column for main income",
+        "help": "Main wage, column 1, no special withholding decision. Check the current tax card or withholding notice.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "taxTable": {
+        "label": "Monthly withholding table",
+        "help": "2026 general monthly table assigned by Skatteverket. Check the current tax card or withholding notice."
+      },
+      "wholeMonthlyWage": {
+        "label": "Payments in the month",
+        "help": "This employee has one wage payment this month. Check the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      }
+    },
+    "SI": {
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "contract": {
+        "label": "Employment contract",
+        "help": "Permanent contract with this employer for more than two years. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vindefinite-after-first-two-years": "I confirm"
+        }
+      },
+      "employerRegime": {
+        "label": "Employer’s contribution scheme",
+        "help": "Private employer paying standard rates. No occupational pension, disability quota charge or special insurance applies. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vstandard-private": "I confirm"
+        }
+      },
+      "employerRelief": {
+        "label": "Employer contribution relief",
+        "help": "Employer pays the full contribution rates without hiring incentives or exemptions. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vnone": "I confirm"
+        }
+      },
+      "employment": {
+        "label": "Employment status",
+        "help": "Resident adult employee, fully insured domestically, working full time for the whole month. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vresident-domestic-insured-full-time": "I confirm"
+        }
+      },
+      "otherAdjustments": {
+        "label": "Other payroll adjustments",
+        "help": "No additional withholding relief, exempt pay, pensioner status, garnishments or corrections. Check the pay register for this period.",
+        "choices": {
+          "vnone": "I confirm"
+        }
+      },
+      "ozpPayer": {
+        "label": "OZP withholding responsibility",
+        "help": "This main employer must withhold the full fixed monthly OZP health contribution. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vmain-employer": "I confirm"
+        }
+      },
+      "payType": {
+        "label": "Monthly salary payments",
+        "help": "Only salary for the earnings month and only wage payment in the payment month. One main job, base salary alone, without bonus, leave pay or benefits. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vsole-regular-monthly-base-salary": "I confirm"
+        }
+      },
+      "personalRelief": {
+        "label": "Personal tax relief",
+        "help": "This main employer applies the full general allowance only. No dependents, disability, senior, rescue service or other payroll allowances. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vgeneral-only": "I confirm"
+        }
+      }
+    },
+    "SK": {
+      "basePayConfirmed": {
+        "label": "Gross earnings for this payment",
+        "help": "Base pay at the agreed frequency is the entire gross cash wage for this payment. Check the employment contract and the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "basicAllowanceClaimed": {
+        "label": "Basic allowance declaration",
+        "help": "Did the employee claim the basic monthly allowance by declaration with this employer? Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vtrue": "Yes",
+          "vfalse": "No"
+        }
+      },
+      "domesticEmploymentOnly": {
+        "label": "Domestic employment and insurance",
+        "help": "Employee lives, works and is insured in this country only, with one employer. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "employerFunds": {
+        "label": "Employer guarantee and short-time work cover",
+        "help": "Employer is liable for guarantee insurance and short-time work support financing at the split unemployment rate. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "noOtherTaxCredits": {
+        "label": "Other tax credits",
+        "help": "No child tax bonus or other payroll tax credits. Check the employee’s declaration and supporting payroll records.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "noPayrollAdjustments": {
+        "label": "Other payroll adjustments",
+        "help": "No arrears, absence, corrections, annual settlements, garnishments or other pay deductions. Check the pay register for this period.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "onlyCashSalary": {
+        "label": "Salary payments included",
+        "help": "One ordinary salary payment only. No bonus, special pay, benefits in kind or reimbursements. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "ordinaryEmployment": {
+        "label": "Employee eligibility",
+        "help": "Regular private-sector employee, full month on pay, no pension, disability or trainee status. Check the employee’s employment contract and payroll record.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      },
+      "standardInsurance": {
+        "label": "Social insurance coverage",
+        "help": "Regular monthly income, ordinary social and health insurance, no relief, no municipal police scheme. Check the employer’s current insurance or contribution notice.",
+        "choices": {
+          "vtrue": "I confirm"
+        }
+      }
+    }
+  },
+  "refusals": {
+    "invalid_input": "Check the payroll details for this payment.",
+    "unsupported_country": "There is no payroll calculation for this country.",
+    "unsupported_currency": "This calculation does not cover the pay currency.",
+    "unsupported_frequency": "This calculation does not cover the pay frequency.",
+    "unsupported_employment": "This calculation does not cover the employment status.",
+    "unsupported_pay_composition": "This calculation does not cover this combination of payments.",
+    "unsupported_deductions": "This calculation does not cover these deductions.",
+    "unsupported_nic_category": "This calculation does not cover the National Insurance category.",
+    "unsupported_jurisdiction": "This calculation does not cover the tax jurisdiction.",
+    "unsupported_tax_code": "This calculation does not cover the PAYE code.",
+    "unsupported_tax_basis": "This calculation does not cover the withholding basis.",
+    "unsupported_pay_date": "No payroll policy covers this pay date.",
+    "unsupported_week_53": "This calculation does not cover week 53.",
+    "history_tax_year_mismatch": "The opening totals belong to a different tax year.",
+    "invalid_history": "Check the taxable pay and tax already paid in the opening totals.",
+    "amount_out_of_range": "An amount exceeds the supported range.",
+    "missing_facts": "Enter the missing payroll details before calculating.",
+    "unsupported_profile": "The payroll details fall outside the conditions covered by this calculation. Check the country form.",
+    "invalid_policy_result": "The calculation could not reconcile the payslip totals. Review the figures before using them.",
+    "unsupported_policy": "There is no payroll calculation for this country on the selected pay date.",
+    "unsupported_period": "This calculation does not cover the selected pay period.",
+    "missing_details": "Enter the missing payroll details before calculating.",
+    "unconfirmed_earnings": "Confirm that base pay covers all gross cash earnings for this payment.",
+    "extra_fields": "Additional payroll fields require a separate policy.",
+    "january_opening": "The first monthly payment in January must have zero 2026 opening balances.",
+    "lv_minimum": "Below the monthly minimum. Quarterly minimum contributions need review.",
+    "lv_ceiling": "Annual social contribution ceiling exceeded.",
+    "lv_tax_book": "Dependent relief requires a filed tax book.",
+    "lt_minimum": "Below the monthly minimum. Social contribution floor requires review.",
+    "lt_annual_band": "Year-to-date pay exceeds the verified 36 VDU band.",
+    "pl_minimum": "Below the full-time monthly minimum. Reduced health and fund rules need review.",
+    "pl_fractional_pit": "Fractional prior income in the PIT threshold-crossing month needs review.",
+    "invalid_object": "Supply a payroll object.",
+    "central_country": "Country must be AT, CZ, DE or SK.",
+    "at_november": "November e-card service fee payroll is outside this policy.",
+    "cz_january": "January requires a zero prior social base.",
+    "hu_wage_floor": "Gross salary is below the full-time minimum for this position.",
+    "si_wage_floor": "Gross salary is below the 2026 full-time minimum wage.",
+    "si_minimum_base": "This payment requires contributions on the difference up to the minimum insurance base.",
+    "hr_wage_range": "This policy covers salaries from the full-time minimum to the monthly pension ceiling.",
+    "ro_wage_floor": "Base salary is below the general full-time minimum for the earnings month.",
+    "ro_exemption": "This minimum-wage declaration and base salary do not establish an admitted exemption case.",
+    "ro_fractional_deduction": "This tapered personal deduction requires a fractional-leu deduction rounding rule.",
+    "danube_country": "Unsupported payroll country.",
+    "danube_pay_date": "Expected a payment date in 2026.",
+    "invalid_date": "Invalid payment date.",
+    "earnings_month": "Expected an earnings month in 2026.",
+    "payment_month": "Only payment in the earnings month or following month is supported.",
+    "dk_card_date": "The Danish tax card is not effective on payday.",
+    "dk_secondary_allowance": "A secondary card has no allowance.",
+    "dk_pension_above_gross": "ATP and pension exceed gross pay.",
+    "fi_tyel_wage": "Monthly earnings below the insured TyEL pay range.",
+    "fi_card_date": "The Finnish wage card is not effective on payday.",
+    "fi_prior_wages": "Card wages exceed the employer’s prior annual wages.",
+    "fi_annual_wages": "Annual employer wages have not yet exceeded EUR 1,500.",
+    "fi_premiums": "Positive employer TyEL and accident premiums are required.",
+    "fi_tax_card_rates": "Ordinary card requires additional rate at least equal to base rate.",
+    "ie_rpn_date": "The Revenue Payroll Notification is not effective.",
+    "ie_week_53": "Week 53 needs a separate payroll policy.",
+    "ie_class_a_threshold": "Gross is below the ordinary Class A weekly threshold.",
+    "ie_usc_cutoffs": "RPN USC cutoffs must be nondecreasing.",
+    "ie_refund": "This payment requires a cumulative refund.",
+    "negative_net": "Deductions exceed the available cash salary.",
+    "se_whole_amounts": "This policy requires whole SEK salary and contribution bases.",
+    "se_table_range": "Fixed-amount tax table scope is SEK 1,000–80,000 monthly.",
+    "se_table_row": "There is no 2026 table entry for this salary.",
+    "gr_wage_range": "Covered monthly salary starts at EUR 1,300 and ends at the 2026 insurance ceiling.",
+    "gr_apd_rounding": "The APD contribution calculation requires sub-cent rounding.",
+    "gr_zero_rate_band": "Both the 14-pay annualization and the full-year taxable pay projection must fit the EUR 20,000 zero-rate bands.",
+    "it_weekly_hours": "Hours do not cover four weeks at the declared weekly minimum.",
+    "it_hourly_gross": "This policy requires at least EUR 15 per hour and gross equal to ordinary hourly pay times paid hours.",
+    "pt_dependants": "Disabled dependents cannot exceed the number of dependents.",
+    "pt_wage_floor": "Full-month salary is below the mainland 2026 minimum of EUR 920.",
+    "pt_premium": "Enter the employer’s positive insurance premium allocated to this pay.",
+    "pt_rounding": "Social Security requires sub-cent settlement rounding for this base.",
+    "es_wage_range": "The verified monthly gross range is EUR 3,000 to 5,101.20.",
+    "es_contribution_rounding": "An insurance component requires sub-cent settlement rounding.",
+    "negative_net_review": "Deductions exceed gross pay; a separate payroll determination is required.",
+    "bg_wage_floor": "Below the 2026 full-time monthly minimum wage of EUR 620.20.",
+    "bg_rounding": "Bulgarian social-insurance funds differ by a cent under grouped and itemized rounding.",
+    "cy_whole_amounts": "This fixed-salary profile requires whole-euro SIS earnings.",
+    "same_earnings_month": "Payment and full earnings period must be in the same calendar month of 2026.",
+    "positive_gross": "A positive gross cash salary is required.",
+    "mt_birth_date": "Only employees born from 1962 and aged at least 18 throughout this pay month are supported.",
+    "mt_basic_wage": "Weekly basic wage must be at least EUR 0.10 and consistent with gross monthly earnings.",
+    "mt_opening": "Prior main earnings and whole-euro withholding must match the monthly cumulative FSS profile.",
+    "mt_class_b": "Class B wages require a standard or pro-rata election. Other wages require not-applicable.",
+    "mt_rounding": "Whole-euro FSS rounding would exceed the 50% cash limit.",
+    "be_quarter": "BE employer contribution codes are verified for 2026 Q1 only.",
+    "be_wage_range": "BE supports regular monthly wages of EUR 6,500–8,000.",
+    "fr_wage_range": "FR supports full monthly wages of EUR 6,500–10,000 above the RGDU limit.",
+    "fr_risk_rate": "An occupational-risk contribution rate is required.",
+    "lu_wage_range": "LU supports EUR 6,667–10,000 monthly, outside the salary-credit range.",
+    "lu_semi_net": "LU monthly semi-net wage falls outside the verified withholding rows.",
+    "lu_table_row": "No verified Luxembourg salary table row.",
+    "nl_wage_range": "NL supports monthly taxable and insured wages of EUR 2,400–6,500.",
+    "nl_table_row": "No verified Dutch white monthly wage table row.",
+    "withholding_above_wage": "Withholding exceeds the cash wage.",
+    "positive_euro": "Enter a positive euro salary to cent precision.",
+    "positive_units": "Enter a positive whole-unit salary."
+  }
+}
