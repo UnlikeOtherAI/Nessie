@@ -1,6 +1,6 @@
 ---
 name: finance-accounting-bg
-description: Prepare a Bulgarian monthly accountant handoff across the lev-to-euro changeover, VAT journals, VIES and applicable SAF-T reporting.
+description: Prepare a Bulgarian monthly accountant handoff across the lev-to-euro changeover, VAT journals, VIES and applicable SAF-T reporting. Includes employment and payroll guidance for Bulgaria.
 ---
 
 # Bulgaria · monthly accountant handoff
@@ -31,6 +31,10 @@ Close with totals by currency, links to source documents, missing items, the per
 
 ## Exported working papers
 
-The package includes `bg-currency-bridge-working-paper.csv` and `bg-sales-journal-evidence.json`. Use the movement schedule to find conversions for review. Obtain the changeover balance bridge from the accounting system. The sales sample also needs the complete purchase journal, tax-event dates and official VAT treatment.
+The package includes `bg-currency-bridge-working-paper.csv` and `bg-sales-journal-evidence.json`. Use the movement schedule to find conversions for review. Obtain the last BGN closing and first EUR opening trial balances plus the account-level conversion and rounding differences from the accounting system. An empty movement schedule cannot establish a zero balance. The sales sample also needs the complete purchase journal, tax-event dates and official VAT treatment.
 
 Authority guidance reviewed 7 December 2026. Recheck the rules for the period being prepared.
+
+## Employment and payroll
+
+For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)

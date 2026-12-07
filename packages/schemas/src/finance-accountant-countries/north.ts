@@ -15,7 +15,7 @@ export const northAccountantProfiles = [
         id: 'moms',
         appliesWhen: 'Ordinary Danish VAT registration covers the period',
         records: 'Reconcile sales and purchases, including unpaid invoices, to output and deductible input moms.'
-          + ' Confirm tax point, entitlement and any restricted share from the original vouchers.',
+          + ' Include qualifying unbilled prepayments in the payment period and reconcile them to the later invoice. Confirm deduction and any restricted share from the vouchers.',
         authorityUrl: 'https://skat.dk/en-us/businesses/vat/vat-what-to-do/how-to-do-your-business-vat-accounts',
       },
       {
@@ -199,6 +199,12 @@ export const northAccountantProfiles = [
           + ' VAT. Normally file and pay by the 20th following the month. Verify registration type and any'
           + ' different approved period.',
         authorityUrl: 'https://emta.ee/en/business-client/taxes-and-payment/value-added-tax/filing-vat-returns-and-reports',
+      },
+      {
+        id: 'cash-basis-rate-transition',
+        appliesWhen: 'An Estonian cash-basis taxpayer receives payment for accommodation or press publications through 31 December 2026.',
+        records: 'Check the invoice and accommodation or electronic publication supply date, or printed publication dispatch date. If both predate 1 January 2025, the eligible rates are 9% for accommodation and 5% for press.',
+        authorityUrl: 'https://www.emta.ee/en/business-client/taxes-and-payment/value-added-tax',
       },
       {
         id: 'kmd-inf-a',

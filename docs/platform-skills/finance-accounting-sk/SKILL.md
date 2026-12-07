@@ -1,6 +1,6 @@
 ---
 name: finance-accounting-sk
-description: Prepare Slovak bookkeeping and DPH working papers for the VAT return, kontrolný výkaz and applicable súhrnný výkaz, including period-specific corrections.
+description: Prepare Slovak bookkeeping and DPH working papers for the VAT return, kontrolný výkaz and applicable súhrnný výkaz, including period-specific corrections. Includes employment and payroll guidance for Slovakia.
 ---
 
 # Slovakia · monthly accountant handoff
@@ -27,3 +27,7 @@ For the 2026 close, retain any actual structured invoices and delivery receipts.
 Keep financial statements, accounting books, vouchers, inventories and chart of accounts for ten years following the year concerned. Preserve the original or a lawful transformation with integrity and readability, and check special cases before destruction. [Accounting-document retention](https://podpora.financnasprava.sk/263497-Uchov%C3%A1vanie-a-ochrana-%C3%BA%C4%8Dtovnej-dokument%C3%A1cie)
 
 **Reviewed 7 December 2026.** Record any unknown KV exception, VAT election or missing invoice number as an open question with the source voucher. Select the form effective for the month. Report filing only when an acknowledgement identifies the taxpayer and period.
+
+## Employment and payroll
+
+For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)

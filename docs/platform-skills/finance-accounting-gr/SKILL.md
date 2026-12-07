@@ -1,6 +1,6 @@
 ---
 name: finance-accounting-gr
-description: Prepare the Greek monthly accountant handoff from the applicable books, VAT return period, myDATA records and e-invoicing evidence.
+description: Prepare the Greek monthly accountant handoff from the applicable books, VAT return period, myDATA records and e-invoicing evidence. Includes employment and payroll guidance for Greece.
 ---
 
 # Greece · monthly accountant handoff
@@ -27,3 +27,7 @@ For in-scope e-invoicing obtain the 2023 income-tax return’s gross revenue, tr
 The package includes `gr-mydata-invoice-reconciliation.json` and `gr-mydata-credit-links.csv`. Use the issued invoice and credit rows to match documents by issuer, number, date and amount. Obtain the actual MARK, classification, cancellation and provider response from AADE or the issuer.
 
 Authority guidance reviewed 7 December 2026. Recheck the rules for the period being prepared.
+
+## Employment and payroll
+
+For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)

@@ -1,6 +1,6 @@
 ---
 name: finance-accounting-de
-description: Prepare German bookkeeping and VAT advance-return working papers, including GoBD records and the phased domestic B2B structured invoice rules.
+description: Prepare German bookkeeping and VAT advance-return working papers, including GoBD records and the phased domestic B2B structured invoice rules. Includes employment and payroll guidance for Germany.
 ---
 
 # Germany · monthly accountant handoff
@@ -27,3 +27,7 @@ Domestic businesses must be able to receive in-scope e-invoices from 1 January 2
 Under AO § 147 the ordinary categories are ten years for books, inventories and accounts, eight for booking vouchers and six for business correspondence. Invoices generally carry an eight-year VAT period. Determine the starting calendar year for the record under the applicable rule. Pending tax matters and special regimes can extend the period. Preserve electronic originals, change history and machine readability for inspection. [AO § 147](https://www.gesetze-im-internet.de/ao_1977/__147.html) · [BMF invoice retention](https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html)
 
 **Reviewed 7 December 2026.** Record any unconfirmed extension, special retention rule or 2027 issuer status for the accountant. Show a dated filing receipt only if supplied. A completed ledger import proves receipt of working papers only.
+
+## Employment and payroll
+
+For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)

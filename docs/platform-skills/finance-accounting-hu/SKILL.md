@@ -1,6 +1,6 @@
 ---
 name: finance-accounting-hu
-description: Reconcile Hungarian books, NAV Online Számla invoice reports, receipt data and the entity’s 2665 or eÁFA return for a monthly accountant review.
+description: Reconcile Hungarian books, NAV Online Számla invoice reports, receipt data and the entity’s 2665 or eÁFA return for a monthly accountant review. Includes employment and payroll guidance for Hungary.
 ---
 
 # Hungary · monthly accountant handoff
@@ -26,3 +26,7 @@ For 2026 the form route uses 2665. The alternative eÁFA web or machine-to-machi
 For entities covered by the Accounting Act, retain statements, inventory, trial balance, ledgers and supporting vouchers for at least eight years in readable form, retrievable by posting reference. Preserve the electronic original and its links when the invoice originated electronically. A NAV report proves transmission of data and is insufficient by itself to demonstrate preservation of the original invoice. [Accounting Act § 169](https://allamhaztartas.kormany.hu/download/3/9e/63000/ahsz_kapcsolodo_egyseges_%2020250701.pdf#page=75) · [NAV invoice preservation](https://nav.gov.hu/pfile/file?path=%2Fen%2Ftaxation%2FBooklets%2F18---basic-rules-of-issuing-invoices-and-receipts#page=12)
 
 **Reviewed 7 December 2026.** Confirm an individual exemption, cash-accounting election, receipt exception or book-currency election with the accountant where evidence is absent. Mark missing NAV acceptance as unresolved and list the affected invoice numbers.
+
+## Employment and payroll
+
+For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)

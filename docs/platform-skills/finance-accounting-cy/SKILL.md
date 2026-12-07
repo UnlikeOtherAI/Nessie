@@ -1,6 +1,6 @@
 ---
 name: finance-accounting-cy
-description: Prepare the Republic of Cyprus monthly accountant pack and reconcile the assigned VAT period, Tax For All evidence and monthly VIES where applicable.
+description: Prepare the Republic of Cyprus monthly accountant pack and reconcile the assigned VAT period, Tax For All evidence and monthly VIES where applicable. Includes employment and payroll guidance for Cyprus.
 ---
 
 # Cyprus · monthly accountant handoff
@@ -12,7 +12,7 @@ Ask for the entity’s Cyprus tax ID, VAT registration certificate, assigned per
 | Monthly books | Every pack | Entity, period, account, dated posting, document ID, debit/credit or receipts/payments, source currency, recorded EUR and FX rate/date. Match bank and cash balances to statements, and identify open receivables and payables. |
 | VAT account | VAT registered or required to register | Invoice number, supplier/customer tax ID, supply and invoice dates, net, VAT rate, output/input VAT, recoverable share and adjustment. Link invoices, credit notes and business purpose. Bridge to the assigned period and VAT boxes, retaining unrounded amounts. |
 | Imports, EU acquisitions or reverse charges | Relevant transaction present | Counterparty country and VAT ID, goods or services, customs or supply evidence, self-assessed output tax and separately eligible deduction. |
-| VIES schedule | Qualifying EU transactions or an active periodic VIES obligation | Month, destination Member State, verified customer VAT ID, value, goods/services/triangulation category and dispatch evidence. Check the TFA obligation for a nil month. |
+| VIES schedule | Qualifying EU transactions or an active periodic VIES obligation | Month, destination Member State, verified customer VAT ID, value, goods/services/triangulation category and dispatch evidence. If a statement was due for the immediately preceding month, submit a nil statement for a month without qualifying supplies unless the Commissioner is satisfied the supplies have ceased or the taxpayer has notified cessation in writing. Confirm the last supply and effective month. [VAT Law, article 42Γ(3)](https://cylaw.org/nomoi/enop/ind/2000_1_95/section-sc8c0e4ec5-9e6a-1a28-0fd0-4a092d223176.html) |
 | Public procurement e-invoice | Supply under a covered public contract | Obtain the contract reference, authority’s receiving channel, structured invoice and delivery outcome. The Republic has accepted compliant e-invoices under Law 89(I)/2019 since 18 April 2019. [Government guidance](https://www.gov.cy/media/sites/14/2024/03/DPA_Factsheets_2022_Cyprus_vFinal_0.pdf#page=24) |
 | Correction | Earlier filed period affected | Filed return ID, affected boxes, original and revised figures, source note, reason and TFA amendment status. |
 
@@ -27,3 +27,7 @@ Keep the VAT evidence for the ordinary six-year period. Record the period end, d
 The package includes `cy-vies-customer-review.csv` and `cy-input-vat-evidence.json`. Check each customer in the VIES candidate list against the EU transaction rules. Obtain the verified VAT ID, dispatch evidence and TFA obligation. Receipt lines need the deductible portion and business purpose from the accountant.
 
 Authority guidance reviewed 7 December 2026. Recheck the rules for the period being prepared.
+
+## Employment and payroll
+
+For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)

@@ -1,6 +1,6 @@
 ---
 name: finance-accounting-at
-description: Prepare Austrian month-end working papers using the entity’s books, VAT advance-return period, federal invoice evidence and retention rules.
+description: Prepare Austrian month-end working papers using the entity’s books, VAT advance-return period, federal invoice evidence and retention rules. Includes employment and payroll guidance for Austria.
 ---
 
 # Austria · monthly accountant handoff
@@ -26,3 +26,7 @@ For a regular taxable business, prior-year turnover above EUR 100,000 generally 
 Keep vouchers, books and electronic accounting data accessible for seven years from the end of the relevant calendar year. Property records can require 12 or 22 years, and pending tax or court proceedings extend retention. Attach working copies or archive references and check that each reference opens. For electronic bookkeeping retain data that can be supplied for inspection. [USP retention](https://www.usp.gv.at/themen/steuern-finanzen/steuerliche-gewinnermittlung/weitere-informationen-zur-steuerlichen-gewinnermittlung/betriebliches-rechnungswesen/aufbewahrungspflicht.html)
 
 **Reviewed 7 December 2026.** If the VAT election, property classification or contract terms are missing, name the affected records and ask the accountant to classify them. Agree the practice's import layout separately. Mark any proposed UVA or ZM as a draft unless an actual filing receipt is supplied.
+
+## Employment and payroll
+
+For hiring, pay, leave, reporting or termination, check the worker’s employment jurisdiction and period. [Employment and payroll guidance](employment.md)

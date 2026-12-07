@@ -1,5 +1,5 @@
 import {
-  FINANCE_CURRENCY_CATALOGUE_VERSION, FINANCE_MONEY_POLICY_VERSION, FinanceInvoiceCalculationInputSchema,
+  financeCurrencyCatalogueFor, FINANCE_MONEY_POLICY_VERSION, FinanceInvoiceCalculationInputSchema,
   type FinanceAcceptedLine, type FinanceCurrency, type FinanceInvoiceCalculation, type FinanceInvoiceCalculationInput,
   type FinanceLineInput,
 } from '@nessie/schemas/finance-money'
@@ -49,7 +49,7 @@ export function calculateFinanceInvoice(input: FinanceInvoiceCalculationInput): 
   }
   return {
     policyVersion: FINANCE_MONEY_POLICY_VERSION,
-    currencyCatalogueVersion: FINANCE_CURRENCY_CATALOGUE_VERSION,
+    currencyCatalogueVersion: financeCurrencyCatalogueFor(parsed.currency),
     currency: parsed.currency,
     precision: getFinanceCurrencyPrecision(parsed.currency),
     lines,
