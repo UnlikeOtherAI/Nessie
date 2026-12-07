@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState } from 'react'
-import { AccessibilityInfo, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
+import { AccessibilityInfo, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import Svg, { Path } from 'react-native-svg'
-import { SCREEN_BAR_ICONS, type ScreenBar, type ScreenBarItem } from '@nessie/screen-bar'
+import { SCREEN_BAR_ICONS, type ScreenBar, type ScreenBarIcon, type ScreenBarItem, type ScreenBarMenuEntry } from '@nessie/screen-bar'
 import { IpadNativeAccountButton, type IpadNativeAccount } from './IpadNativeAccountMenu'
 import { NativeFocusModeButton } from './NativeFocusModeButton'
 import { NativeTeamAvatar, NativeTeamName } from './NativeTeamAvatar'
@@ -40,15 +40,53 @@ const BackChevron = ({ color }: { color: string }) => (
   </Svg>
 )
 
+type NativeMenuEntry =
+  | { kind: 'separator'; key: string }
+  | { kind: 'note'; key: string; label: string }
+  | {
+    kind: 'action'
+    key: string
+    label: string
+    detail?: string | null
+    icon: ScreenBarIcon | null
+    checked?: boolean | null
+    disabled?: boolean
+    danger?: boolean
+    hasSubmenu?: boolean
+    onPress: () => void
+  }
+
+const fromMenuEntries = (
+  layerKey: string, menuId: string, entries: readonly ScreenBarMenuEntry[],
+  onAction: NativeScreenBarRowProps['onAction'], close: () => void,
+): NativeMenuEntry[] => entries.map((entry, index) => {
+  if (entry.kind === 'separator') return { kind: 'separator', key: `${entry.id}-${index}` }
+  if (entry.kind === 'note') return { kind: 'note', key: `${entry.id}-${index}`, label: entry.label }
+  return {
+    kind: 'action',
+    key: `${entry.id}-${index}`,
+    label: entry.label,
+    detail: entry.detail,
+    icon: entry.icon,
+    checked: entry.checked,
+    disabled: entry.disabled,
+    onPress: () => {
+      close()
+      onAction(layerKey, menuId, entry.id)
+    },
+  }
+})
+
 /** One set of native item controls, shared by phone layers and tablet shell chrome. */
 export const NativeScreenBarRow = ({
   bar, layerKey, slotBudget, showLeading = true, showTeamName, accentColor, account, dark,
   headerSurface, headerText, onAccentColor, dangerColor,
-  onAction, onBack, onMenu, teamAvatarUrl, teamName,
+  onAction, onBack, teamAvatarUrl, teamName,
 }: NativeScreenBarRowProps): React.JSX.Element => {
   const copy = useNativeCopy()
   const teamTrigger = useRef<View>(null)
   const [teamWidth, setTeamWidth] = useState(0)
+  const [nativeMenu, setNativeMenu] = useState<{ title: string; entries: NativeMenuEntry[] } | null>(null)
   const { visible, overflow } = useMemo(
     () => partitionNativeScreenBarItems(bar?.items ?? [], slotBudget), [bar, slotBudget],
   )
@@ -63,11 +101,49 @@ export const NativeScreenBarRow = ({
     backgroundColor: dark ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.9)',
     borderColor: dark ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.06)',
   }
+  const openOverflowMenu = (activeLayer: string): void => {
+    setNativeMenu({
+      title: copy.toolbar.moreActions,
+      entries: overflow.map((item, index): NativeMenuEntry => ({
+        kind: 'action',
+        key: `${item.id}-${index}`,
+        label: item.accessibilityLabel ?? item.label,
+        icon: item.icon,
+        checked: item.kind === 'toggle' ? item.checked : item.selected,
+        disabled: item.disabled,
+        danger: item.tone === 'danger',
+        hasSubmenu: item.kind === 'menu' && item.entries.length > 0,
+        onPress: () => {
+          if (item.kind === 'menu' && item.entries.length > 0) {
+            setNativeMenu({
+              title: item.accessibilityLabel ?? item.label,
+              entries: fromMenuEntries(activeLayer, item.id, item.entries, onAction, () => setNativeMenu(null)),
+            })
+            return
+          }
+          setNativeMenu(null)
+          onAction(activeLayer, item.id)
+        },
+      })),
+    })
+  }
   const pressItem = (item: ScreenBarItem): void => {
     if (item.disabled || layerKey === null) return
-    if (item.kind === 'menu') onMenu(layerKey, item.id)
-    else onAction(layerKey, item.id)
+    if (item.kind === 'menu') {
+      if (item.entries.length > 0) {
+        setNativeMenu({
+          title: item.accessibilityLabel ?? item.label,
+          entries: fromMenuEntries(layerKey, item.id, item.entries, onAction, () => setNativeMenu(null)),
+        })
+      }
+      return
+    }
+    onAction(layerKey, item.id)
   }
+  const menuBg = dark ? '#1f1f23' : '#ffffff'
+  const menuInk = dark ? '#f5f5f5' : '#1a1a1a'
+  const menuMuted = dark ? 'rgba(245,245,245,0.68)' : 'rgba(26,26,26,0.65)'
+  const menuDivider = dark ? 'rgba(255,255,255,0.14)' : 'rgba(0,0,0,0.12)'
   const alertBadge = overflow.find(item => item.id === 'alerts')?.badge ?? 0
   const renderBadge = (value: number, active: boolean) => (
     <View style={[styles.badge, onAccentColor ? { backgroundColor: active ? onAccentColor : accentColor } : null]}>
@@ -167,7 +243,7 @@ export const NativeScreenBarRow = ({
         {overflow.length ? <View style={styles.slot}>
           <Pressable accessibilityLabel={copy.toolbar.moreActions} accessibilityRole="button"
             accessibilityValue={alertBadge <= 0 ? undefined : { text: String(alertBadge) }}
-            onPress={() => layerKey && onMenu(layerKey, null, overflow.map((item) => item.id))}
+            onPress={() => layerKey && openOverflowMenu(layerKey)}
             style={({ pressed }) => [styles.circle, circle,
               pressed ? { opacity: 0.55 } : null]}>
             <MaterialIcons color={headerText} name="more-horiz" size={20} />
@@ -176,6 +252,46 @@ export const NativeScreenBarRow = ({
         </View> : null}
         {visible.filter((item) => item.kind === 'focus' || item.kind === 'account').map(renderItem)}
       </View>
+      <Modal animationType="fade" onRequestClose={() => setNativeMenu(null)} transparent visible={nativeMenu !== null && layerKey !== null}>
+        <View style={styles.menuBackdrop}>
+          <Pressable accessible={false} onPress={() => setNativeMenu(null)} style={StyleSheet.absoluteFill} />
+          <View accessibilityLabel={nativeMenu?.title} accessibilityRole="menu" accessibilityViewIsModal
+            style={[styles.menuCard, { backgroundColor: menuBg, borderColor: menuDivider }]}>
+            <ScrollView keyboardShouldPersistTaps="handled">
+              {nativeMenu?.entries.map((entry) => {
+                if (entry.kind === 'separator') {
+                  return <View key={entry.key} style={[styles.menuSeparator, { backgroundColor: menuDivider }]} />
+                }
+                if (entry.kind === 'note') {
+                  return <Text key={entry.key} style={[styles.menuNote, { color: menuMuted }]}>{entry.label}</Text>
+                }
+                const glyph = entry.icon ? SCREEN_BAR_ICONS[entry.icon] : null
+                const tint = entry.danger ? (dangerColor ?? (dark ? '#ffb4ad' : '#c33232')) : menuInk
+                return (
+                  <Pressable accessibilityLabel={entry.label} accessibilityRole="menuitem"
+                    accessibilityState={{ disabled: entry.disabled, selected: Boolean(entry.checked) }}
+                    disabled={entry.disabled} key={entry.key} onPress={entry.onPress}
+                    style={({ pressed }) => [
+                      styles.menuRow,
+                      entry.disabled ? { opacity: 0.45 } : pressed ? { backgroundColor: withOpacity(menuInk, 0.08) } : null,
+                    ]}>
+                    {glyph ? <MaterialIcons color={tint} name={glyph} size={19} /> : null}
+                    <View style={styles.menuLabelColumn}>
+                      <Text numberOfLines={2} style={[styles.menuLabel, { color: tint }]}>{entry.label}</Text>
+                      {entry.detail ? <Text numberOfLines={2} style={[styles.menuDetail, { color: menuMuted }]}>
+                        {entry.detail}
+                      </Text> : null}
+                    </View>
+                    {entry.checked ? <MaterialIcons color={accentColor} name="check" size={18} />
+                      : entry.hasSubmenu ? <MaterialIcons color={menuMuted} name="chevron-right" size={18} />
+                        : null}
+                  </Pressable>
+                )
+              })}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
     </View>
   )
 }
@@ -195,4 +311,14 @@ const styles = StyleSheet.create({
   teamName: { flexShrink: 1, fontSize: 17, fontWeight: '700' },
   badge: { backgroundColor: '#c33232', borderRadius: 10, right: 0, top: 0, position: 'absolute', paddingHorizontal: 4 },
   badgeText: { color: '#fff', fontSize: 10, fontWeight: '700' },
+  menuBackdrop: { backgroundColor: 'rgba(0,0,0,0.28)', flex: 1, justifyContent: 'flex-start', alignItems: 'flex-end',
+    paddingTop: 56, paddingHorizontal: 12 },
+  menuCard: { borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, maxHeight: 420, minWidth: 220, maxWidth: 320,
+    paddingVertical: 6, shadowColor: '#000', shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 8 } },
+  menuRow: { alignItems: 'center', flexDirection: 'row', gap: 10, minHeight: 44, paddingHorizontal: 14, paddingVertical: 8 },
+  menuLabelColumn: { flex: 1, minWidth: 0 },
+  menuLabel: { fontSize: 15, fontWeight: '500' },
+  menuDetail: { fontSize: 12, marginTop: 2 },
+  menuSeparator: { height: StyleSheet.hairlineWidth, marginVertical: 4 },
+  menuNote: { fontSize: 12, paddingHorizontal: 14, paddingVertical: 6 },
 })

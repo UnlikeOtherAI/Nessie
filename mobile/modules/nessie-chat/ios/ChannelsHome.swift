@@ -316,26 +316,28 @@ extension ChannelsHomeData {
       // A row is one tap target: it opens, or a group row opens and closes.
       var commands: [MenuCommand] = []
       if let destination {
-        commands.append(MenuCommand(id: id + "#open", label: title, role: "select", disabled: false))
+        commands.append(MenuCommand(id: id + "#open", label: title, role: "select", icon: nil, danger: nil,
+          disabled: false, items: nil))
         actions[id + "#open"] = .open(destination)
       }
       if let disclosure {
         let label = String(format: L(disclosure ? "Collapse %@" : "Expand %@"), title)
-        commands.append(MenuCommand(id: id + "#toggle", label: label, role: "disclosure", disabled: false))
+        commands.append(MenuCommand(id: id + "#toggle", label: label, role: "disclosure", icon: nil, danger: nil,
+          disabled: false, items: nil))
         actions[id + "#toggle"] = .toggle(id)
       }
       let (text, label) = badge(count)
       return MenuEntry(id: id, kind: "row", depth: depth, title: title, hint: hint, count: nil, countLabel: nil,
         unread: text, unreadLabel: label, badge: nil, badgeLabel: nil, icon: icon, avatar: avatar, glyph: glyph,
         expanded: disclosure, selected: nil, ancestor: nil, emphasized: emphasized ? true : nil,
-        starred: nil, presence: presence, accessories: accessories, commands: commands, reorder: nil,
+        starred: nil, presence: presence, accessories: accessories, commands: commands, context: nil, reorder: nil,
         reorderGroup: nil)
     }
     func note(_ id: String, _ text: String, depth: Int) -> MenuEntry {
       MenuEntry(id: id, kind: "note", depth: depth, title: text, hint: nil, count: nil, countLabel: nil, unread: nil,
         unreadLabel: nil, badge: nil, badgeLabel: nil, icon: nil, avatar: nil, glyph: nil, expanded: nil,
         selected: nil, ancestor: nil, emphasized: nil, starred: nil, presence: nil, accessories: nil, commands: [],
-        reorder: nil, reorderGroup: nil)
+        context: nil, reorder: nil, reorderGroup: nil)
     }
     /// The actions a long press offers on a row or header: mark what is waiting read, star or
     /// unstar, and a project's settings. Nothing is offered that would do nothing.
@@ -469,15 +471,17 @@ extension ChannelsHomeData {
       let (text, label) = open ? (nil, nil) : badge(count)
       let toggle = String(format: L(open ? "Collapse %@" : "Expand %@"), title)
       actions[id + "#toggle"] = .toggle(id)
-      var commands = [MenuCommand(id: id + "#toggle", label: toggle, role: "disclosure", disabled: false)]
+      var commands = [MenuCommand(id: id + "#toggle", label: toggle, role: "disclosure", icon: nil, danger: nil,
+        disabled: false, items: nil)]
       if let (kind, label) = create {
-        commands.append(MenuCommand(id: id + "#create", label: label, role: "action", disabled: false))
+        commands.append(MenuCommand(id: id + "#create", label: label, role: "action", icon: nil, danger: nil,
+          disabled: false, items: nil))
         actions[id + "#create"] = .create(kind)
       }
       return MenuEntry(id: id, kind: "header", depth: 0, title: title, hint: nil, count: nil, countLabel: nil,
         unread: text, unreadLabel: label, badge: nil, badgeLabel: nil, icon: icon, avatar: nil, glyph: nil,
         expanded: open, selected: nil, ancestor: nil, emphasized: nil, starred: nil, presence: nil,
-        accessories: nil, commands: commands, reorder: nil, reorderGroup: nil)
+        accessories: nil, commands: commands, context: nil, reorder: nil, reorderGroup: nil)
     }
     func section(_ id: String, _ title: String, unread count: Int, icon: String? = nil,
       create: (String, String)? = nil, read: HomeReadScope? = nil, rows: [MenuEntry])

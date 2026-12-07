@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useSyncExternalStore, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
+import { readNativeShellInfo } from '../../../lib/native-shell'
 import { nativeChromeSuspended, subscribeNativeChromeSuspended } from '../../../navigation/full-bleed-layers'
 import { siteAgentPageRoots } from '../../../lib/site-agent-page'
 import { isCurrentTeamContent, readTeamContentContext, subscribeTeamContent } from '../../../lib/team-content-context'
@@ -13,10 +14,12 @@ function catalogueFrame(root: HTMLElement) {
   if (nativeChromeSuspended() || !root.isConnected || root.closest('[inert],[hidden],[aria-hidden="true"]')
     || box.width <= 0 || box.height <= 0) return null
   const ownColumn = inOwnColumn(root)
-  if (!ownColumn
+  const contextualStack = Boolean(readNativeShellInfo()?.nativeStack && root.closest('.phone-contextual-root'))
+  if (!ownColumn && !contextualStack
     && (box.top < -1 || box.left < -1 || box.right > innerWidth + 1 || box.bottom > innerHeight + 1)) return null
   if (!siteAgentPageRoots(document).some(layer => layer.contains(root))) return null
   if (ownColumn) return { left: 0, top: 0, width: box.width, height: box.height }
+  if (contextualStack) return { left: box.left, top: box.top, width: box.width, height: box.height }
   const points = [[.5, .5], [.25, .25], [.25, .75], [.75, .25], [.75, .75]] as const
   if (points.some(([x, y]) => {
     const target = document.elementFromPoint(box.left + box.width * x, box.top + box.height * y)
@@ -36,7 +39,7 @@ function observeDocument(schedule: () => void) {
     documentObserver.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true,
       attributeFilter: ['hidden', 'inert', 'aria-hidden', 'role', 'aria-modal', 'aria-expanded', 'aria-disabled', 'disabled',
         'open', 'popover', 'class', 'style', 'data-menu-state', 'data-menu-expanded', 'data-nessie-private',
-        'data-nessie-site-agent-ignore'] })
+        'data-nessie-site-agent-ignore', 'data-phone-navigation-layer', 'data-phone-navigation-phase'] })
   }
   return () => {
     observers.delete(schedule)
@@ -162,6 +165,8 @@ export function useNativeCatalogue(root: RefObject<HTMLElement | null>, nav: Ref
     if (kind === 'panel') document.addEventListener('scroll', schedule, true)
     window.addEventListener('resize', schedule)
     window.addEventListener('transitionend', schedule, true)
+    document.addEventListener('animationend', schedule, true)
+    document.addEventListener('animationcancel', schedule, true)
     publish()
     return () => {
       refresh.current = null
@@ -177,6 +182,8 @@ export function useNativeCatalogue(root: RefObject<HTMLElement | null>, nav: Ref
       if (kind === 'panel') document.removeEventListener('scroll', schedule, true)
       window.removeEventListener('resize', schedule)
       window.removeEventListener('transitionend', schedule, true)
+      document.removeEventListener('animationend', schedule, true)
+      document.removeEventListener('animationcancel', schedule, true)
     }
   }, [root, nav, routeKey, scope, kind, enabled, read])
 }

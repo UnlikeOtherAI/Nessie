@@ -2,8 +2,47 @@ import { installReleaseDOM } from './release-dom.mjs'
 import { prepareReleaseFrame, serializeReleaseDocument } from './release-frame.mjs'
 import { linkReleaseModule } from './release-modules.mjs'
 
+export const loadLinkedModuleSources = async (files, cacheName, origin = location.origin) => {
+  const linkedSources = new Map()
+  if (typeof caches === 'undefined' || !cacheName) return linkedSources
+  const filePaths = new Set(files.map(file => file.path))
+  const moduleFiles = files.filter(file => /\.m?js$/.test(file.path))
+  if (!moduleFiles.length) return linkedSources
+  const resolve = (value, base = '/index.html') => {
+    if (typeof value !== 'string' || !value || value.trim() !== value || /^[?#]/.test(value)) return null
+    try {
+      const url = new URL(value, new URL(base, origin))
+      return url.origin === origin && filePaths.has(url.pathname) ? url.pathname : null
+    } catch { return null }
+  }
+  const moduleId = path => new URL(path, origin).href
+  const linkedCache = await caches.open(cacheName + '-linked-v1')
+  const decoder = new TextDecoder()
+  const remaining = [...moduleFiles]
+  const writes = []
+  await Promise.all(Array.from({ length: 16 }, async () => {
+    while (remaining.length) {
+      const file = remaining.shift()
+      let source
+      const cached = await linkedCache.match(file.path).catch(() => undefined)
+      if (cached) {
+        try { source = await cached.text() } catch {}
+      }
+      if (typeof source !== 'string') {
+        source = linkReleaseModule(decoder.decode(file.bytes), file.path, resolve, moduleId).source
+        writes.push(linkedCache.put(file.path, new Response(source, {
+          headers: { 'content-type': 'text/javascript', 'cache-control': 'no-store' },
+        })).catch(() => undefined))
+      }
+      linkedSources.set(file.path, source)
+    }
+  }))
+  if (writes.length) void Promise.allSettled(writes)
+  return linkedSources
+}
+
 /** Receives verified bytes from the accepted release, never API responses or a newer deployment. */
-export const createReleaseResources = (files, origin = location.origin) => {
+export const createReleaseResources = (files, origin = location.origin, linkedSources = null) => {
   if (HTMLScriptElement.supports?.('importmap') !== true) throw new Error('Native admin cache requires iOS 16.4 or later')
   const imports = {}
   const moduleSources = new Map()
@@ -31,7 +70,7 @@ export const createReleaseResources = (files, origin = location.origin) => {
     return url
   }
   for (const [path, file] of resources) {
-    if (!path.endsWith('.css') && !path.endsWith('.html')) remember(path, file.bytes, file.type)
+    if (!path.endsWith('.css') && !path.endsWith('.html') && !/\.m?js$/.test(path)) remember(path, file.bytes, file.type)
   }
   const css = (source, base = '/index.html', ancestors = new Set()) => source.replace(
     /url\(\s*(?:"([^"\n]*)"|'([^'\n]*)'|([^)]*?))\s*\)/g,
@@ -68,14 +107,16 @@ export const createReleaseResources = (files, origin = location.origin) => {
     Object.defineProperty(response, 'url', {value:new URL(path, origin).href})
     return response
   }
-  const rawURLs = Object.fromEntries(urls)
   const moduleId = path => new URL(path, origin).href
+  const decoder = new TextDecoder()
   for (const [path, file] of resources) {
     if (!/\.m?js$/.test(path)) continue
-    const linked = linkReleaseModule(new TextDecoder().decode(file.bytes), path, resolve, moduleId)
-    moduleSources.set(path, linked.source)
-    imports[moduleId(path)] = remember(path, linked.source, 'text/javascript')
+    const source = linkedSources?.get(path)
+      ?? linkReleaseModule(decoder.decode(file.bytes), path, resolve, moduleId).source
+    moduleSources.set(path, source)
+    imports[moduleId(path)] = remember(path, source, 'text/javascript')
   }
+  const rawURLs = Object.fromEntries(urls)
   const importModule = (value, base, options) => {
     const path = resolve(value, base)
     let target = new URL(value, new URL(base, origin)).href

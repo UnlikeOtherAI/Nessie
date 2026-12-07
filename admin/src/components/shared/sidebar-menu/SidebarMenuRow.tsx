@@ -8,7 +8,7 @@ import { prewarmRowHandlers } from '../../../navigation/prewarm'
 import { Icon, type IconName } from '../../primitives/icons'
 import { sidebarAriaCurrent } from '../row-a11y'
 import { rowHasDisclosure, rowHasStartDisclosure, type SidebarMenuListShape, useSidebarMenu } from './context'
-import type { SidebarMenuAction, SidebarMenuRow } from './model'
+import { sidebarActionToControlItem, type SidebarMenuAction, type SidebarMenuRow } from './model'
 import { useContextAction } from '../../overlays/useContextAction'
 import { SidebarRowMenu, SidebarRowMenuTrigger } from './SidebarRowMenu'
 
@@ -72,7 +72,7 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
   const unread = unreadCount > 0
   const badge = row.badge && row.badge.count > 0 ? row.badge : undefined
   // Starred already names the state. Keep its removal action in the row menu.
-  const starInMenu = starActionsInMenu && (!row.menu || 'items' in row.menu)
+  const starInMenu = starActionsInMenu && (!row.menu || !('onOpen' in row.menu))
   const menu = starInMenu && row.star ? {
     items: [
       ...(row.menu && 'items' in row.menu ? row.menu.items : []),
@@ -80,6 +80,7 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
     ],
     label: row.menu?.label ?? row.star.label,
   } : row.menu
+  const menuActions = menu ? ('onOpen' in menu ? menu.nativeItems : menu.items) : undefined
 
   const toggle = () => {
     if (row.expansion?.mode === 'toggle') expansion.toggle(row.expansion.id ?? row.id, expanded)
@@ -103,9 +104,26 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
   if (hasDisclosure) controls.push({ role: 'disclosure', label: (expanded ? labels?.collapse : labels?.expand) ?? row.label,
     selector: '[data-menu-part="disclosure"]' })
   if (row.star && !starInMenu) controls.push({ role: 'star', label: row.star.label, selector: '[data-menu-part="star"]' })
-  for (const [index, action] of (row.actions ?? []).entries()) controls.push({ role: 'action', label: action.label,
-    selector: '[data-interface-action="' + index + '"]', disabled: action.disabled })
-  if (menu) controls.push({ role: 'menu', label: menu.label, selector: '[data-menu-part="menu"]' })
+  for (const [index, action] of (row.actions ?? []).entries()) controls.push({
+    role: 'action',
+    label: action.label,
+    icon: action.icon,
+    danger: action.tone === 'danger' ? true : undefined,
+    selector: '[data-interface-action="' + index + '"]',
+    disabled: action.disabled,
+  })
+  if (menu) controls.push({
+    role: 'menu',
+    label: menu.label,
+    selector: '[data-menu-part="menu"]',
+    items: menuActions?.map(sidebarActionToControlItem),
+  })
+  const contextItems = [
+    ...(row.contextAction && !menuActions?.some((action) => action.id === row.contextAction?.id)
+      ? [sidebarActionToControlItem(row.contextAction)]
+      : []),
+    ...(menuActions?.map(sidebarActionToControlItem) ?? []),
+  ]
   const content = (
     <ScreenSlots layout={MenuRowContent}>{{
       leading: (
@@ -187,7 +205,7 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
   return (
     <div
       className="sidebar-menu-row"
-      ref={bindMenuEntry(entry, controls)}
+      ref={bindMenuEntry(entry, controls, contextItems.length ? contextItems : undefined)}
       data-disabled={row.disabled ? 'true' : undefined}
       data-emphasis={row.emphasis}
       data-lead-in-slot={leadInSlot ? 'true' : undefined}
@@ -224,9 +242,9 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
       ) : null}
       {row.actions?.map((action, index) => <InlineAction action={action} index={index} key={action.id} />)}
       {menu ? (
-        'items' in menu
-          ? <SidebarRowMenu items={menu.items} label={menu.label} rowId={row.id} />
-          : <SidebarRowMenuTrigger label={menu.label} onOpen={menu.onOpen} />
+        'onOpen' in menu
+          ? <SidebarRowMenuTrigger label={menu.label} onOpen={menu.onOpen} />
+          : <SidebarRowMenu items={menu.items} label={menu.label} rowId={row.id} />
       ) : null}
       {contextAction.menu}
       {dragHandle}

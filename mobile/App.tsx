@@ -527,6 +527,7 @@ const Shell = (): React.JSX.Element => {
       flushExternalAuthDelivery,
       lastKnownScreen: screenRef.current,
       markBooted: bootRecovery.markBooted,
+      noteEntryReady: bootRecovery.noteEntryReady,
       noteBackState: phoneBack.noteBackState,
       noteTransientMenu: active => {
         phoneBack.noteTransientMenu(active)
@@ -665,6 +666,7 @@ const Shell = (): React.JSX.Element => {
       navigationTabs={navigationTabs} blurTargetRef={blurTargetRef} currentPath={currentPath}
       connectionRecoveryVisible={connectionRecoveryVisible}
       dismissCreationMenuVersion={dismissCreationMenuVersion} display={display} index={index}
+      entryReady={bootRecovery.entryReady}
       initialLoadPending={bootRecovery.initialLoadPending}
       lastKnownScreen={lastKnownScreen} nativeActions={nativeActions} nativeCopy={nativeCopy}
       onIndexChange={onIndexChange} onScreenBarTransitionEnd={onScreenBarTransitionEnd}

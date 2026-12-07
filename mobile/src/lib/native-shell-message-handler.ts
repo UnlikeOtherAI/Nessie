@@ -44,6 +44,7 @@ type Input = {
   flushExternalAuthDelivery: () => void
   lastKnownScreen: LastKnownScreen
   markBooted: () => void
+  noteEntryReady?: () => void
   noteBackState: (hasBackDepth: boolean) => void
   noteTransientMenu: (active: boolean) => void
   openConnectorAuthorization: (url: string) => Promise<ConnectorAuthorizationOpenResult>
@@ -191,6 +192,10 @@ export const handleNativeShellMessage = (message: NativeShellMessage, input: Inp
     // consumption; a plain nessie:back-state kept around during the
     // transition no longer overrides it.
     if (!input.screenActiveRef.current) input.noteBackState(Boolean(message.hasBackDepth))
+    return
+  }
+  if (message.type === 'nessie:entry-ready') {
+    input.noteEntryReady?.()
     return
   }
   if (isHapticMessage(message)) {

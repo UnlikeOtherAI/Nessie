@@ -402,6 +402,31 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     // The list is published a moment after its route. Returning to a list this stack still
     // holds does not wait for that: it is there already, and takes the newer rows when they come.
     let published = menus[route.key].flatMap { $0.generation == route.generation ? $0 : nil }
+    let idleRoot = screens.count == 1
+      && (screens.first as? WebScreenController).map { $0.ledgerKey == nil && $0.layerKey == nil } == true
+    if !switching && !screens.isEmpty && !idleRoot && samePage(route.address, "/settings") {
+      if let index = screens.lastIndex(where: {
+        ($0 as? MenuScreenController).map {
+          samePage($0.address, "/settings") || ($0.menuID != nil && $0.menuID == published?.model.id)
+        } == true
+      }), let target = screens[index] as? MenuScreenController {
+        if let published {
+          target.update(owner: published.owner, routeKey: published.routeKey, revision: published.revision, model: published.model)
+        }
+        target.routeKey = route.key
+        target.address = route.address
+        if target.layerKey == nil { target.layerKey = layer }
+        show(Array(screens[...index]), animated: index != screens.count - 1)
+      } else {
+        let pushed = menuScreen(route)
+        if let published {
+          pushed.update(owner: published.owner, routeKey: published.routeKey, revision: published.revision, model: published.model)
+        }
+        show(screens + [pushed], animated: true)
+      }
+      refreshBars()
+      return
+    }
     if !switching, let root = screens.first as? MenuScreenController,
       samePage(root.address, route.address) || (root.menuID != nil && root.menuID == published?.model.id) {
       if let published {

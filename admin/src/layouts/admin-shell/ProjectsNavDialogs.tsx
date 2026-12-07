@@ -3,6 +3,8 @@ import { Suspense, useEffect } from 'react'
 import type { BoardRecord } from '../../facades/boards/hooks'
 import { CreateProjectDialog } from '../../components/shared/CreateProjectDialog'
 import { lazyDoorway, preloadWhenIdle } from '../../hooks/lazy-doorway'
+import { readNativeShellInfo } from '../../lib/native-shell'
+import { NativePhoneChat } from './NativePhoneChat'
 
 // The dialog Settings › Boards opens too. Its code stays out of the first
 // download (docs/standards/admin/first-load.md) and is mounted only while open.
@@ -36,9 +38,12 @@ export const ProjectsNavDialogs = ({
   // the press finds it loaded.
   useEffect(() => { preloadWhenIdle(BoardCreateDialog) }, [])
 
+  const native = readNativeShellInfo()?.menuColumns === 1
   return (
     <>
-      <CreateProjectDialog onClose={onCloseCreate} open={createOpen} />
+      {native && createOpen
+        ? <NativePhoneChat path="/compose/project" close={onCloseCreate} />
+        : <CreateProjectDialog onClose={onCloseCreate} open={createOpen} />}
       {boardCreateProjectId ? (
         <Suspense fallback={null}>
           <BoardCreateDialog

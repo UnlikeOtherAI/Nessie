@@ -42,7 +42,7 @@ public final class NessieAdminCacheModule: Module {
             let file = try FileHandle(forReadingFrom: url)
             defer { try? file.close() }
             try file.seek(toOffset: UInt64(offset))
-            return try file.read(upToCount: 512 * 1024)?.base64EncodedString() ?? ""
+            return try file.read(upToCount: 4 * 1024 * 1024)?.base64EncodedString() ?? ""
         }
     }
 }

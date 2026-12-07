@@ -140,6 +140,7 @@ export const documentsTreePages = (input: DocumentsTreePagesInput) => {
           gestures: input.menus.rowProps(page).gestures,
           menu: {
             label: t('rowActions', { name: page.title }),
+            nativeItems: input.menus?.rowActions(page),
             onOpen: (button: HTMLElement) => input.menus?.rowMenuButton(page).onPress(button),
           },
         }
@@ -265,6 +266,7 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
       gestures: input.menus.rowProps({ kind: 'root', row }).gestures,
       menu: {
         label: t('rowActions', { name: label }),
+        nativeItems: input.menus?.rowActions({ kind: 'root', row }),
         onOpen: (button: HTMLElement) => input.menus?.rowMenuButton({ kind: 'root', row }).onPress(button),
       },
     }

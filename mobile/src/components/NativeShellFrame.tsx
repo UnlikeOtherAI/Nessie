@@ -77,6 +77,7 @@ type Props = PropsWithChildren<{
   dismissCreationMenuVersion: number
   display: NativeShellDisplay
   index: number
+  entryReady?: boolean
   initialLoadPending: boolean
   lastKnownScreen: LastKnownScreen
   nativeActions: ReturnType<typeof createNativeWebviewActions>
@@ -97,6 +98,7 @@ export const NativeShellFrame = ({
   creationOverlayOpen,
   onMore, blurTargetRef, children, currentPath,
   dismissCreationMenuVersion, display, index,
+  entryReady = false,
   initialLoadPending, lastKnownScreen,
   nativeActions, nativeCopy, connectionRecoveryVisible, onIndexChange, onScreenBarTransitionEnd,
   presentation, runScript, screenBarState, navigationTabs, statusInkRevision,
@@ -239,8 +241,9 @@ export const NativeShellFrame = ({
     : isDark(bg)
 
   const barStyle = statusBarStyleForNativeBackdrop(hasNativeStatusBackdrop, nativeStatusBackdropIsDark, statusBarStyle)
+  const launchPending = initialLoadPending && !entryReady && !nativeHome && !stackShowing
   useEffect(() => {
-    if (!chatPreviewEnabled || (initialLoadPending && !nativeHome) || !hasNativeStatusBackdrop) return
+    if (!chatPreviewEnabled || launchPending || !hasNativeStatusBackdrop) return
     // UIKit can restore its default ink when a sheet or navigation controller leaves.
     // RN deduplicates identical StatusBar props, even across that handoff.
     const restore = () => setStatusBarStyle(barStyle, false)
@@ -253,7 +256,7 @@ export const NativeShellFrame = ({
       subscription.remove()
     }
   }, [
-    barStyle, currentPath, hasNativeStatusBackdrop, initialLoadPending, nativeChatActive, nativeHome, statusInkRevision,
+    barStyle, currentPath, hasNativeStatusBackdrop, launchPending, nativeChatActive, statusInkRevision,
     nativeStack?.top.kind, nativeStack?.top.depth,
   ])
 
@@ -395,7 +398,7 @@ export const NativeShellFrame = ({
         />
       ) : null}
       {!connectionRecoveryVisible && renderNativeSheets(focusedPresentation)}
-      <NativeLaunchArtwork pending={initialLoadPending && !nativeHome} />
+      <NativeLaunchArtwork pending={launchPending} />
     </View>
     </NativeCopyProvider>
   )
