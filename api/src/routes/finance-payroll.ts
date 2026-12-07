@@ -1,3 +1,4 @@
+import { registerPayrollTimeRoutes } from './finance-payroll-time.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { PayrollRequestSchema } from '@nessie/schemas/finance-payroll-records'
@@ -8,6 +9,7 @@ import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse 
 import type { RouteDeps } from './types.js'
 
 export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps) {
+  registerPayrollTimeRoutes(app, deps)
   const run = createFinanceNativeRouteBoundary(deps)
   const base = '/api/finance/payroll'
   const empty = z.object({}).strict(), params = z.object({ id: z.string().uuid() }).strict()
