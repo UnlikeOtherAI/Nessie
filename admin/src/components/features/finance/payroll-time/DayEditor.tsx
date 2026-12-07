@@ -269,7 +269,6 @@ export function DayEditor(context: Context) {
       <label className={field}>
         {t('date')}
         <FinanceInput
-          className={input}
           type="date"
           required
           value={date}

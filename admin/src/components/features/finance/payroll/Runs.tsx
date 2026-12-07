@@ -1,5 +1,5 @@
 import { FinanceInput } from '../FinanceDateInput'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { PayrollCurrencySchema } from '@nessie/schemas/finance-payroll-records'
 import type { PayrollDetail, PayrollPeriod } from '@nessie/schemas/finance-payroll-records'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
@@ -16,6 +16,31 @@ import { CommandForm, CurrencyField, EmployerDoorway, EmployerField, Field,
   stringField, useDateLabel, usePayrollCopy } from './shared'
 
 const tabs = ['runs', 'attention'] as const
+function RunDates({ employer }: { employer?: PayrollSession['home']['employers'][number] }) {
+  const { t } = usePayrollCopy()
+  const help = useId()
+  const [start, setStart] = useState(employer?.nextPeriod?.startOn ?? '')
+  const [end, setEnd] = useState(employer?.nextPeriod?.endOn ?? '')
+  const uk = employer?.country === 'GB'
+  return <>
+    <fieldset className="finance-date-row">
+      <legend className="sr-only">{t('period')}</legend>
+      <Field label={t('startOn')}><FinanceInput type="date" required name="startOn" value={start}
+        max={end || undefined} onChange={event => setStart(event.target.value)} /></Field>
+      <Field label={t('endOn')}><FinanceInput type="date" required name="endOn" value={end}
+        min={start || undefined} onChange={event => setEnd(event.target.value)} /></Field>
+    </fieldset>
+    <div className="grid gap-1.5">
+      <div className="finance-date-row">
+        <Field label={t('payOn')}><FinanceInput type="date" required name="payOn" defaultValue={employer?.nextPeriod?.payOn} /></Field>
+        {uk && <Field label={t('taxPayOn')}><FinanceInput type="date" required name="taxPayOn"
+          aria-describedby={help} defaultValue={employer.nextPeriod?.regularPayOn} /></Field>}
+      </div>
+      {uk && <small id={help} className="text-[color:var(--tx2)]">{t('taxPayHelp')}</small>}
+    </div>
+  </>
+}
+
 export function PayrollRuns({ session, adding }: { session: PayrollSession; adding?: boolean }) {
   const { t } = usePayrollCopy()
   const date = useDateLabel()
@@ -29,15 +54,11 @@ export function PayrollRuns({ session, adding }: { session: PayrollSession; addi
   const missing = employees.filter(p => !p.terms.length)
   const periodName = (p: PayrollPeriod) => [p.correctsPeriodId && t('correction'), date(p.startOn), '–', date(p.endOn)].filter(Boolean).join(' ')
   if (adding) return <PayrollPage title={t('startRun')} back={payrollPath}>
-    {canAdd && !employers.length ? <EmployerDoorway /> : canAdd ? <CommandForm session={session} submit={t('startRun')} saved={id => { void open(runPath(id)) }}
+    {canAdd && !employers.length ? <EmployerDoorway /> : canAdd ? <CommandForm className="finance-pay-run-form" session={session} submit={t('startRun')} saved={id => { void open(runPath(id)) }}
       make={form => ({ action: 'period', employerId, ...(employer?.country === 'GB' && { taxPayOn: stringField(form, 'taxPayOn') }), startOn: stringField(form, 'startOn'), endOn: stringField(form, 'endOn'),
         payOn: stringField(form, 'payOn'), currency: PayrollCurrencySchema.parse(stringField(form, 'currency')) })}>
       <EmployerField employers={employers} value={employerId} onChange={setChosen} />
-      {(['startOn', 'endOn', 'payOn'] as const).map(key => <Field key={employerId + key} label={t(key)}>
-        <FinanceInput type="date" required className={control} name={key} defaultValue={employer?.nextPeriod?.[key]} /></Field>)}
-      {employer?.country === 'GB' && <Field key={employerId} label={t('taxPayOn')}>
-        <FinanceInput type="date" required className={control} name="taxPayOn" defaultValue={employer.nextPeriod?.regularPayOn} /><small>{t('taxPayHelp')}</small>
-      </Field>}
+      <RunDates key={employerId} employer={employer} />
       <CurrencyField />
     </CommandForm> : <p>{t('denied')}</p>}
   </PayrollPage>
