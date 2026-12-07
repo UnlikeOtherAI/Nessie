@@ -16,7 +16,7 @@ import { searchKnowledgePagesByKeyword } from '../../services/knowledge-keyword-
 import { createKnowledgePageWithReceipt } from '../../services/knowledge-page-creations.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
-import { admitMcpDocument } from './document-access.js'
+import { admitMcpDocument, documentViewer } from './document-access.js'
 import { requestMcpDocumentPublication } from './document-publish.js'
 
 const listInput = SearchKnowledgePagesBodySchema.pick({ cursor: true, query: true }).extend({
@@ -43,11 +43,13 @@ const pageUrl = (context: McpToolContext, page: KnowledgePageRecord) =>
 const teamSpace = async (context: McpToolContext, spaceId: string, mode: 'read' | 'write') => {
   const { actorContext: actor, knowledge } = context
   if (!knowledge || !actor.tenant.teamId) return null
-  const viewer = await knowledge.buildViewer(actor)
+  const admitted = await documentViewer(context, knowledge)
+  if (!admitted.viewer) return null
+  const { viewer, actor: person } = admitted
   const space = await knowledge.provider.getSpace(actor.tenant.organizationId, spaceId)
   if (!space || space.teamId !== actor.tenant.teamId) return null
   const canUse = mode === 'read' ? canReadSpace : canWriteSpace
-  return canUse(space, viewer) ? { space, viewer } : null
+  return canUse(space, viewer) ? { space, viewer, actor: person } : null
 }
 
 const policyDenied = (reasonCode: string) => ({
@@ -55,13 +57,14 @@ const policyDenied = (reasonCode: string) => ({
 })
 
 const createSavedReply = async (context: McpToolContext, input: z.infer<typeof createInput>) => {
-  const { actorContext: actor, knowledge, prisma } = context
+  const { knowledge, prisma } = context
   if (!knowledge) return unavailable
-  const decision = await context.checkPolicy(prisma, actor, 'knowledge_page', 'create')
-  if (!decision.allowed) return policyDenied(decision.reasonCode)
   const { spaceId, creationKey, ...fields } = input
   const destination = await teamSpace(context, spaceId, 'write')
   if (!destination) return spaceNotFound
+  const { actor } = destination
+  const decision = await context.checkPolicy(prisma, actor, 'knowledge_page', 'create')
+  if (!decision.allowed) return policyDenied(decision.reasonCode)
   const { provider } = knowledge
   const body = { ...fields, labels: [SAVED_REPLY_LABEL] }
   const write = {
@@ -114,17 +117,51 @@ const createSavedReply = async (context: McpToolContext, input: z.infer<typeof c
 
 export const clientsSavedReplyTools = (): McpToolDefinition[] => [
   {
+    name: 'nessie_clients_saved_reply_spaces_list', title: 'Find saved reply spaces', effect: 'read',
+    description: 'List readable Knowledge spaces in the selected team and show where you can draft saved replies. '
+      + 'Pass nextCursor as cursor to continue.',
+    inputSchema: SearchKnowledgePagesBodySchema.pick({ cursor: true }).shape,
+    run: async (context, input) => {
+      requireScope(context.scopes, 'clients_read')
+      const { knowledge, prisma } = context
+      if (!knowledge) return unavailable
+      const teamId = context.actorContext.tenant.teamId
+      if (!teamId) return spaceNotFound
+      const admitted = await documentViewer(context, knowledge)
+      if (!admitted.viewer) return { code: 'KNOWLEDGE_ACCESS_UNAVAILABLE', error: admitted.error }
+      const { actor, viewer } = admitted
+      const read = await context.checkPolicy(prisma, actor, 'knowledge_page', 'search')
+      if (!read.allowed) return policyDenied(read.reasonCode)
+      const write = context.scopes.includes('clients_write')
+        && (await context.checkPolicy(prisma, actor, 'knowledge_page', 'create')).allowed
+      const { cursor } = SearchKnowledgePagesBodySchema.pick({ cursor: true }).parse(input)
+      const result = await knowledge.provider.listSpaces({
+        organizationId: actor.tenant.organizationId, teamId, viewer, cursor, limit: 50, includePersonal: true,
+      })
+      return {
+        spaces: result.data.filter(space => space.teamId === teamId && canReadSpace(space, viewer))
+          .map(space => ({ id: space.id, name: space.name, canWrite: write && canWriteSpace(space, viewer) })),
+        nextCursor: result.meta.cursor,
+      }
+    },
+  },
+  {
     name: 'nessie_clients_saved_reply_import', title: 'Import saved reply drafts', effect: 'write',
-    description: 'Import a saved-reply JSON export into a writable team Knowledge space from nessie_space_list. '
+    description: 'Import a saved-reply JSON export into a writable space from nessie_clients_saved_reply_spaces_list. '
       + 'The export contains sourceId, title, body and topic per reply. Review and publish drafts in Knowledge.',
     inputSchema: { spaceId: z.string().uuid(), ...SavedReplyImportBodySchema.shape },
     run: async (context, { spaceId, exportJson }) => {
       requireScope(context.scopes, 'clients_write')
-      const { prisma, actorContext, knowledge, checkPolicy } = context
+      const { prisma, knowledge, checkPolicy } = context
       if (!knowledge) return unavailable
+      const admitted = await documentViewer(context, knowledge)
+      if (!admitted.viewer) return { code: 'KNOWLEDGE_ACCESS_UNAVAILABLE', error: admitted.error }
+      const { actor, viewer } = admitted
       try {
-        return await importSavedReplyDrafts({ prisma, knowledge, checkPolicy, auditRequest: context.auditRequest },
-          actorContext, spaceId as string, exportJson as string)
+        return await importSavedReplyDrafts({
+          prisma, knowledge: { provider: knowledge.provider, buildViewer: async () => viewer },
+          checkPolicy, auditRequest: context.auditRequest,
+        }, actor, spaceId as string, exportJson as string)
       } catch (error) {
         if (error instanceof SavedReplyImportError) return { code: error.code, error: error.message }
         throw error
@@ -134,18 +171,19 @@ export const clientsSavedReplyTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_clients_saved_reply_list', title: 'List saved replies', effect: 'read',
     description: 'Search a selected team’s Knowledge space for saved replies. Use a space ID from '
-      + 'nessie_space_list and pass nextCursor as cursor for the next page.',
+      + 'nessie_clients_saved_reply_spaces_list and pass nextCursor as cursor for the next page.',
     inputSchema: listInput.shape,
     run: async (context, input) => {
       requireScope(context.scopes, 'clients_read')
-      const { actorContext: actor, knowledge, prisma } = context
+      const { knowledge, prisma } = context
       if (!knowledge) return unavailable
-      const decision = await context.checkPolicy(prisma, actor, 'knowledge_page', 'search')
-      if (!decision.allowed) return policyDenied(decision.reasonCode)
       const { spaceId, cursor, query } = listInput.parse(input)
       const destination = await teamSpace(context, spaceId, 'read')
       if (!destination) return spaceNotFound
-      const result = await searchKnowledgePagesByKeyword(knowledge, actor, destination.viewer, {
+      const { actor, viewer } = destination
+      const decision = await context.checkPolicy(prisma, actor, 'knowledge_page', 'search')
+      if (!decision.allowed) return policyDenied(decision.reasonCode)
+      const result = await searchKnowledgePagesByKeyword(knowledge, actor, viewer, {
         spaceId, cursor, query: query?.trim() || undefined, labels: [SAVED_REPLY_LABEL], mode: 'keyword', limit: 50,
       })
       return { hits: result.data.filter(({ page }) => isSavedReply(page)), nextCursor: result.meta.cursor }
@@ -153,7 +191,8 @@ export const clientsSavedReplyTools = (): McpToolDefinition[] => [
   },
   {
     name: 'nessie_clients_saved_reply_create', title: 'Draft a saved reply', effect: 'write',
-    description: 'Create a labelled saved reply draft in a writable team Knowledge space. Write the body in Markdown. '
+    description: 'Create a labelled saved reply draft in a writable space from nessie_clients_saved_reply_spaces_list. '
+      + 'Write the body in Markdown. '
       + 'Returns the page address and asks the granting person to publish before the reply appears in the composer. '
       + 'Use the same creationKey UUID to retry a submission.',
     inputSchema: createInput.shape,

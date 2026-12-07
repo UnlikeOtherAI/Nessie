@@ -27,7 +27,7 @@ export type TableImportSourceDeps = {
 
 /** The Documents seam a person's surface already has: the routes' knowledge access, or an MCP call's. */
 export type TableImportKnowledge = {
-  buildViewer: (actor: AuthorizedActionContext) => Promise<SpaceViewer>
+  buildViewer: (actor: AuthorizedActionContext) => Promise<SpaceViewer | null>
   buildDisclosureViewer: (viewer: SpaceViewer) => DisclosureViewer | null
 }
 
@@ -47,6 +47,7 @@ export const tableImportSourceDeps = (input: {
   knowledgeAccessFor: async (actor) => {
     if (!input.knowledge || !(await input.mayReadDocuments(actor))) throw missing()
     const viewer = await input.knowledge.buildViewer(actor)
+    if (!viewer) throw missing()
     const disclosureViewer = input.knowledge.buildDisclosureViewer(viewer)
     if (!disclosureViewer) throw missing()
     return { prisma: input.prisma, organizationId: actor.tenant.organizationId, actorType: 'user', viewer,

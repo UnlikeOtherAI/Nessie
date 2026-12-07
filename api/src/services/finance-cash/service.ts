@@ -64,6 +64,7 @@ const receiptReviewActions: ReadonlySet<FinanceCashCommand['action']> = new Set(
 ])
 function cashCommandActions(command: FinanceCashCommand): CashAction[] {
   if (command.action === 'categoriseReceipt') return command.entryId ? ['view', 'edit', 'create'] : ['view', 'edit']
+  if (command.action === 'matchGroup') return ['view', 'link']
   if (receiptEditActions.has(command.action)) return ['view', 'edit']
   if (receiptReviewActions.has(command.action) || (command.action === 'entry' && command.receiptId)) {
     if (command.action === 'voidReceipt') return ['view', 'revoke']
@@ -80,9 +81,10 @@ export async function saveFinanceCash(
     complete: (tx: Prisma.TransactionClient, bookId: string, resultId: string) => Promise<void>
   },
 ) {
-  if (pairedFinanceCredentialId(actor) && !isFinanceProgramCashAction(command.action))
+  const draftVoid = command.action === 'voidReceipt' && !command.date
+  if (pairedFinanceCredentialId(actor) && !isFinanceProgramCashAction(command.action) && !draftVoid && command.action !== 'matchGroup')
     throw new FinanceNativeAccessError('person_required')
-  const accesses = await prepareCashActions(db, actor, cashCommandActions(command))
+  const accesses = await prepareCashActions(db, actor, cashCommandActions(command), { draftVoid })
   try {
     if (command.action === 'receipt') {
       if (!files) throw new Error('Receipt file storage is unavailable')

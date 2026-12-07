@@ -250,13 +250,7 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
       const ungroup = { ...group, entryIds: [], expectedEntryIds: group.entryIds }
       const line = async () => (await ok('nessie_finance_cash_list', {
         query: { area: 'reconciliation', lineId, lineHistoryPage: 1 } })).rows[0]
-      const groupStep = await refused('nessie_finance_cash_save', { key: randomUUID(), command: group },
-        'FINANCE_PERSON_REQUIRED')
-      assert.equal(groupStep.handoff, 'navigation_only')
-      assert.ok(groupStep.page.endsWith('/finance/live/cash/reconciliation/' + lineId))
-      assert.equal(groupStep.review.id, lineId)
-      assert.equal((await line()).matched, false)
-      await personCash(group)
+      assert.equal((await ok('nessie_finance_cash_match_group', { key: randomUUID(), command: group })).resultId, lineId)
       assert.deepEqual((await line()).matchedEntries.map((row: Json) => row.amount).sort(), ['-100.00', '-2.00'])
 
       const closing = await propose({ action: 'statementClose', statementId, expectedRevision: 1 })
@@ -273,9 +267,8 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
       assert.equal(programDecision.status, 403)
       assert.equal((await decide({ ...closing.proposal, intentHash: '0'.repeat(64) }, 'approved')).status, 409)
       // The person approves what was reviewed: a line unmatched since then stops the sign-off.
-      await refused('nessie_finance_cash_save', { key: randomUUID(), command: ungroup }, 'FINANCE_PERSON_REQUIRED')
       assert.equal((await line()).matched, true)
-      await personCash(ungroup)
+      assert.equal((await ok('nessie_finance_cash_match_group', { key: randomUUID(), command: ungroup })).resultId, lineId)
       assert.equal((await line()).matchHistory.total, 2)
       const cashLink = await prisma.policyRule.findFirstOrThrow({ where: { scopeId: teamId,
         resourceType: 'finance_cash', action: 'link' } })
@@ -428,8 +421,9 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
       await ok('nessie_finance_overview', {}, reader)
       await ok('nessie_finance_cash_list', { query: { area: 'receipts' } }, reader)
       await refused('nessie_finance_cash_save', { key: randomUUID(), command: receipt }, 'finance_write', reader)
-      await refused('nessie_finance_statement_review', { source: { accountId, endDate: today,
-        closingAmount: '0.00', filename: null, original: 'cmVm' } }, 'finance_write', reader)
+      await ok('nessie_finance_statement_review', { source: { accountId, endDate: today,
+        closingAmount: '0.00', filename: null,
+        original: Buffer.from('reference,date,description,amount\r\n').toString('base64') } }, reader)
       await refused('nessie_finance_client_capability_get', {}, 'clients_read', reader)
       const none = await connect('noFinance')
       await refused('nessie_finance_overview', {}, 'finance_read', none)
@@ -456,8 +450,7 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
       const denied = await prisma.policyRule.findFirstOrThrow({ where: { scopeId: teamId,
         resourceType: 'finance_cash', action: 'link' } })
       await prisma.policyRule.update({ where: { id: denied.id }, data: { effect: 'deny' } })
-      await refused('nessie_finance_receipt_match_list', { source: 'receipt', recordId: receiptId },
-        'FINANCE_NATIVE_POLICY_DENIED')
+      await ok('nessie_finance_receipt_match_list', { source: 'receipt', recordId: receiptId }, reader)
       assert.equal((await ok('nessie_finance_cash_list', { query: { area: 'accounts' } })).reconcile, false)
       await prisma.policyRule.update({ where: { id: denied.id }, data: { effect: 'allow' } })
 

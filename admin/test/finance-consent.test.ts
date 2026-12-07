@@ -24,7 +24,7 @@ test('only a platform superuser is offered Finance, and a held permission stays 
 })
 
 for (const locale of ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it']) {
-  test(`${locale}: Finance consent copy is complete and the summary names the wider permission`, async () => {
+  test(`${locale}: Finance consent describes read and write permissions separately`, async () => {
     const settings = JSON.parse(readFileSync(
       new URL(`../src/i18n/locales/${locale}/settings.json`, import.meta.url), 'utf8'))
     const paired = settings.pairedAgents
@@ -35,6 +35,8 @@ for (const locale of ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it']) {
     await i18n.init({ lng: locale, fallbackLng: false, resources: { [locale]: { settings } } })
     const t = i18n.getFixedT(locale, 'settings')
     assert.equal(describeScopes(['finance_read'], t), paired.scopeSummary.financeRead)
-    assert.equal(describeScopes(['finance_read', 'finance_write'], t), paired.scopeSummary.financeWrite)
+    assert.equal(describeScopes(['finance_write'], t), paired.scopeSummary.financeWrite)
+    assert.equal(describeScopes(['finance_read', 'finance_write'], t),
+      [paired.scopeSummary.financeRead, paired.scopeSummary.financeWrite].join(paired.scopeSummary.separator))
   })
 }

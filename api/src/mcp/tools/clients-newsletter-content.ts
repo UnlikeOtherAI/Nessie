@@ -56,13 +56,15 @@ export const clientsNewsletterContentTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_newsletter_pictures_list', title: 'List newsletter pictures', effect: 'read',
     description: 'List the pictures in the newsletter’s Documents folder you may read, newest first, by name and '
-      + 'picture id. To add one, upload it with nessie_doc_file_create into the folder nessie_newsletter_settings_get '
-      + 'names (picturesFolder: its spaceId, and its pageId as parentPageId).',
+      + 'picture id. To add one from Clients, open a draft in Newsletter and use the picture picker in its email editor. '
+      + 'With documents_write and access to the folder, use nessie_doc_file_create with the picturesFolder spaceId '
+      + 'and pageId (as parentPageId) from nessie_newsletter_settings_get.',
     inputSchema: {},
     run: (context) => withNewsletter(context, 'clients_read', async (scope) => {
       const folder = await readNewsletterPicturesFolder(context.prisma, scope)
       if (!folder) return { pictures: [] }
-      const { actorContext, knowledge, prisma } = context
+      const { knowledge, prisma } = context
+      const { actorContext } = scope
       const policy = await context.checkPolicy(prisma, actorContext, 'knowledge_page', 'view')
       if (!policy.allowed) {
         return { code: 'POLICY_DENIED', error: `Knowledge base access denied: ${policy.reasonCode}` }
@@ -125,7 +127,7 @@ export const clientsNewsletterContentTools = (): McpToolDefinition[] => [
       const edited = await editNewsletterContent(context.prisma, scope, campaignId, { baseRevision, calls })
       // The subject and preview text are the campaign's own fields, changed by its own route's update.
       const updated = Object.keys(edited.meta).length > 0
-        ? await updateCampaign(context.prisma, context.actorContext, scope, campaignId, edited.meta)
+        ? await updateCampaign(context.prisma, scope.actorContext, scope, campaignId, edited.meta)
         : edited.campaign
       return { contentRevision: edited.contentRevision, notes: edited.notes,
         previewText: updated.previewText, subject: updated.subject }

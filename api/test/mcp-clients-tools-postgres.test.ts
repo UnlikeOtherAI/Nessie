@@ -125,8 +125,8 @@ databaseTest('a program reads and works the inbox as its person, inside their te
 
 test('newsletter delivery tools require the standalone send grant', async () => {
   const newsletter = nessieMcpTools().filter((tool) =>
-    /^nessie_newsletter_campaign_(send|schedule|test_send|resend|resume)$/.test(tool.name))
-  assert.equal(newsletter.length, 5)
+    /^nessie_newsletter_campaign_(send|schedule|test_send|resume)$/.test(tool.name))
+  assert.equal(newsletter.length, 4)
   const context = { scopes: ['clients_read', 'clients_write'] } as McpToolContext
   for (const tool of newsletter) {
     assert.equal(tool.effect, 'write', tool.name)
@@ -326,7 +326,7 @@ test('customer messages, calls, SMS purchases and paid settlement require client
       'nessie_clients_sms_number_purchase',
       'nessie_clients_sms_payment_continue', 'nessie_clients_sms_start',
       'nessie_clients_telephone_profile_verification_start',
-      'nessie_newsletter_campaign_resend', 'nessie_newsletter_campaign_resume',
+      'nessie_newsletter_campaign_resume',
       'nessie_newsletter_campaign_schedule', 'nessie_newsletter_campaign_send',
       'nessie_newsletter_campaign_test_send', 'nessie_newsletter_signup_resend'])
 })

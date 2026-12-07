@@ -151,8 +151,13 @@ export const createRealtimeDeliveryEntitlements = (
       role = await localTeamRole(prisma, scope)
       if (!role) return false
     }
-    return await prisma.approvalRequest.count({ where: { id: input.approvalId,
-      organizationId: scope.organizationId, AND: [approvalAudienceWhere(scope.userId, scope.teamId, isAdminRole(role))] } }) === 1
+    return await prisma.approvalRequest.count({
+      where: {
+        id: input.approvalId,
+        organizationId: scope.organizationId,
+        AND: [approvalAudienceWhere(scope.userId, scope.teamId, isAdminRole(role))],
+      },
+    }) === 1
   },
   canAccessExecutorSessionEvent: async (input) => {
     if (!isSelectedTeam(input.teamId)) return false

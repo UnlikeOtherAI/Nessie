@@ -13,10 +13,18 @@ import { isAdminActor, type AuthorizedActionContext } from '@nessie/schemas'
 export const approvalVisibilityWhere = (
   actorContext: AuthorizedActionContext,
 ): Prisma.ApprovalRequestWhereInput => {
-  return approvalAudienceWhere(actorContext.actor.actorId, selectedTeamIdOf(actorContext.tenant), isAdminActor(actorContext))
+  return approvalAudienceWhere(
+    actorContext.actor.actorId,
+    selectedTeamIdOf(actorContext.tenant),
+    isAdminActor(actorContext),
+  )
 }
 
-export const approvalAudienceWhere = (userId: string, teamId: string, admin: boolean): Prisma.ApprovalRequestWhereInput => {
+export const approvalAudienceWhere = (
+  userId: string,
+  teamId: string,
+  admin: boolean,
+): Prisma.ApprovalRequestWhereInput => {
   const ordinaryVisibility: Prisma.ApprovalRequestWhereInput =
     admin
       ? {}

@@ -1,42 +1,35 @@
 import type { AgentAccessScope } from '@prisma/client'
-import { prepareActorHumanAuthority } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { NewsletterError, type NewsletterScope } from '@nessie/team-admin'
+import { NewsletterError } from '@nessie/team-admin'
 
 import { PublicOriginConfigError, toPublicOrigin } from '../../lib/public-origin.js'
 import type { ContactServiceDeps } from '../../services/comms/contacts/deps.js'
 import { CLIENTS_UNAVAILABLE, NOT_IN_CLIENTS, clientsCall, clientsRefusal, newsletterScope } from '../clients-runtime.js'
 import { requireScope } from '../scopes.js'
+import { marketingActor, type MarketingNewsletterScope } from './clients-newsletter-runtime.js'
 import type { McpToolContext } from '../tool-context.js'
 
 export const withPublicFormScope = async <T>(
   context: McpToolContext,
   permission: AgentAccessScope,
-  work: (scope: NewsletterScope) => Promise<T>,
+  work: (scope: MarketingNewsletterScope) => Promise<T>,
 ) => {
   requireScope(context.scopes, permission)
   return clientsCall(async () => {
-    const scope = await newsletterScope(context.prisma, context.actorContext)
-    return scope ? work({ ...scope, actorContext: context.actorContext }) : NOT_IN_CLIENTS
+    const actor = await marketingActor(context)
+    const scope = actor && await newsletterScope(context.prisma, actor)
+    return scope && actor ? work({ ...scope, actorContext: actor }) : NOT_IN_CLIENTS
   })
 }
 
 /** The mailbox reader consumes current human authority on UOA teams. */
 export const withPublicFormSettings = <T>(
   context: McpToolContext,
-  checksMailbox: boolean,
-  work: (contacts: ContactServiceDeps, actor: AuthorizedActionContext, scope: NewsletterScope) => Promise<T>,
+  work: (contacts: ContactServiceDeps, actor: AuthorizedActionContext, scope: MarketingNewsletterScope) => Promise<T>,
 ) => withPublicFormScope(context, 'clients_write', async (scope) => {
   const contacts = context.clients?.contacts
   if (!contacts) return CLIENTS_UNAVAILABLE
-  const actor = context.actorContext
-  if (!checksMailbox || !actor.actionContext.uoaIdentity) return work(contacts, actor, scope)
-  const prepared = context.humanAuthority && await prepareActorHumanAuthority(context.humanAuthority, actor)
-  if (prepared?.decision.status === 'unavailable') {
-    return { code: 'AUTHORIZATION_UNAVAILABLE', error: 'Your team access could not be verified. Please retry.' }
-  }
-  if (!prepared?.actorContext) return NOT_IN_CLIENTS
-  return work(contacts, prepared.actorContext, { ...scope, actorContext: prepared.actorContext })
+  return work(contacts, scope.actorContext, scope)
 })
 
 export const publicFormOrigins = (context: McpToolContext) => {

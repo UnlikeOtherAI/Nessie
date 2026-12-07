@@ -239,6 +239,8 @@ export const registerCommsOAuthRoutes = (
         }, payload.mailboxTransferId, result) : undefined
         const connectionId = await persistConnectedAccount(prisma, {
           ...(cutover ? { cutover } : {}),
+          ...(!payload.targetConnectionId && !cutover && payload.authorizationOrigin?.actionContext.agentCredentialId
+            ? { discovery: { token: stateRow.token, payload } } : {}),
           sourceActor: original.actorContext,
           encryptionSecret: encryptionKeyRing,
           organizationId: stateRow.organizationId,
