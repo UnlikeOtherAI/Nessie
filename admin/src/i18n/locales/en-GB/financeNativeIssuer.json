@@ -111,7 +111,7 @@
   "noPrefix": "No prefix",
   "createSeries": "Create numbering series",
   "seriesHint": "Choose invoice or credit note, a prefix using A–Z, 0–9, / or -, and the first positive whole number. Numbers are never reused.",
-  "seriesDenied": "Creating a series requires current issuer administration permission.",
+  "seriesDenied": "Creating a series requires current issuer administration permission. Ask a team administrator about Finance settings › Access.",
   "configureFirst": "Save issuer details before creating a series.",
   "loading": "Loading issuer details…",
   "unavailable": "Issuer details are unavailable. Try loading them again.",
@@ -121,7 +121,7 @@
   "retryStorage": "Retry saving on this device",
   "pendingHint": "The original request is retained. Check its outcome or retry that exact request before starting another.",
   "viewOnly": "You can read these details. Editing them requires a separate permission.",
-  "readDenied": "You do not have current access to read issuer details. Retained requests remain on this device.",
+  "readDenied": "You do not have current access to read issuer details. Retained requests remain on this device. Ask a team administrator about Finance settings › Access.",
   "changedTitle": "Review the current details",
   "changedHint": "Your changes are still here. Review them against the latest saved details before saving again.",
   "reviewLatest": "Review my changes on the latest version",
@@ -148,7 +148,7 @@
     "collision": "The request reference belongs to different content. The original request is retained; do not repeat it with a new reference.",
     "storage": "This device could not retain the request safely. Retry local storage before sending it.",
     "unavailable": "The outcome could not be confirmed. Your original request and later edits are retained.",
-    "denied": "Current permission does not allow this action. The original request remains available for recovery.",
+    "denied": "Current permission does not allow this action. The original request remains available for recovery. Ask a team administrator about Finance settings › Access.",
     "invalid": "Check the highlighted fields. Missing facts may be left unrecorded.",
     "review": "Review your retained changes against the latest version before saving."
   }

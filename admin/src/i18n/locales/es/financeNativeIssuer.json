@@ -111,7 +111,7 @@
   "noPrefix": "Sin prefijo",
   "createSeries": "Crear serie de numeración",
   "seriesHint": "Elige factura o nota de crédito, un prefijo con A–Z, 0–9, / o -, y el primer número entero positivo. Los números nunca se reutilizan.",
-  "seriesDenied": "Crear una serie requiere permiso actual para administrar el emisor.",
+  "seriesDenied": "Crear una serie requiere permiso actual para administrar el emisor. Consulta con un administrador del equipo la sección Acceso de los ajustes de Finanzas.",
   "configureFirst": "Guarda primero los datos del emisor.",
   "loading": "Cargando datos del emisor…",
   "unavailable": "Los datos del emisor no están disponibles. Intenta cargarlos de nuevo.",
@@ -121,7 +121,7 @@
   "retryStorage": "Reintentar el guardado en este dispositivo",
   "pendingHint": "La solicitud original está conservada. Comprueba su resultado o repite la misma solicitud antes de iniciar otra.",
   "viewOnly": "Puedes leer estos datos. Editarlos requiere un permiso independiente.",
-  "readDenied": "No tienes acceso actual para leer los datos del emisor. Las solicitudes conservadas permanecen en este dispositivo.",
+  "readDenied": "No tienes acceso actual para leer los datos del emisor. Las solicitudes conservadas permanecen en este dispositivo. Consulta con un administrador del equipo la sección Acceso de los ajustes de Finanzas.",
   "changedTitle": "Revisa los datos actuales",
   "changedHint": "Tus cambios se conservan. Revísalos frente a los últimos datos guardados antes de volver a guardar.",
   "reviewLatest": "Revisar mis cambios sobre la última versión",
@@ -148,7 +148,7 @@
     "collision": "La referencia de la solicitud pertenece a otro contenido. La solicitud original se conserva; no la repitas con otra referencia.",
     "storage": "Este dispositivo no pudo conservar la solicitud de forma segura. Reintenta el guardado local antes de enviarla.",
     "unavailable": "No se pudo confirmar el resultado. Tu solicitud original y los cambios posteriores se conservan.",
-    "denied": "El permiso actual no permite esta acción. La solicitud original sigue disponible para recuperar su resultado.",
+    "denied": "El permiso actual no permite esta acción. La solicitud original sigue disponible para recuperar su resultado. Consulta con un administrador del equipo la sección Acceso de los ajustes de Finanzas.",
     "invalid": "Revisa los campos resaltados. Los datos que falten pueden quedar sin registrar.",
     "review": "Revisa los cambios conservados frente a la última versión antes de guardar."
   }

@@ -37,7 +37,7 @@
   },
   "states": {
     "pending": "Caricamento delle informazioni registrate…",
-    "denied": "Non puoi leggere queste informazioni. Richiedi l’accesso finanziario pertinente in questo team.",
+    "denied": "Non puoi leggere queste informazioni. Richiedi l’accesso finanziario pertinente in questo team. Chiedi a un amministratore del team informazioni sulla sezione Accesso delle impostazioni di Finanze.",
     "notFound": "Questa registrazione non è disponibile nel team selezionato in questo momento della cronologia.",
     "invalidRoute": "Il riferimento alla pagina o il filtro non è più valido. Riparti dall’inizio dell’elenco.",
     "history": "Non è stato possibile riconciliare la cronologia registrata. Riprova o chiedi una verifica all’amministratore finanziario.",

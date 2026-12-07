@@ -125,11 +125,11 @@ for (const mode of ['viewDenied', 'adminDenied', 'private', 'missing', 'provider
       if (mode === 'viewDenied') assert.equal(ui.text().includes('Synthetic studio books'), false)
     } finally { await ui.close() }
   })
-test('pilot retirement and principal changes unmount the current books and checked form', async () => {
+test('team retirement and principal changes unmount the current books and checked form', async () => {
   const ui = await mount()
   try {
     await ui.render(); await ui.waitFor(() => ui.text().includes('Synthetic studio books'))
-    await ui.render({ ...ui.me, user: { ...ui.me.user, superAdmin: false } })
+    await ui.render({ ...ui.me, context: { ...ui.me.context, teamId: null } })
     assert.equal(ui.text().includes('Synthetic studio books'), false)
     await ui.render(); await ui.waitFor(() => ui.text().includes('Synthetic studio books'))
     await ui.click('Review ownership'); await ui.waitFor(() => Boolean(ui.dom.window.document.querySelector('input[type=checkbox]')))

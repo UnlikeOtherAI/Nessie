@@ -44,7 +44,7 @@ dbTest('canonical native read needs a real consumed source; no JSON receipt, emp
   await assert.rejects(withFinanceNativeRead(f.prisma, f.actor, 'finance_issuer', async () => 'wrong source',
     { ...f.runtime, sourceDelivery: real.delivery }, snapshot(f)), { reason: 'mismatch' })
   await f.prisma.user.update({ where: { id: f.user.id }, data: { superAdmin: false } })
-  await assert.rejects(prepare(f), { reason: 'pilot_denied' })
+  await prepare(f)
 })
 
 for (const changed of ['team', 'organization', 'principal', 'destination', 'thread', 'run', 'tool'] as const)

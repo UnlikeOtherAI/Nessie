@@ -1,3 +1,4 @@
+import { FinanceAccessDoorway } from '../FinanceTeamAccess'
 import { financeSettingsPath } from '../../../../navigation/finance-settings-paths'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -208,7 +209,7 @@ export function GeneralLedgerWorkspace() {
   const historySearch = ledgerHistoryParams(new URLSearchParams(search)).toString()
   const back = journalId ? generalLedgerPath + '/history' + (historySearch ? '?' + historySearch : '')
     : '/finance'
-  const denied = <p role="status">{t('ledger.errors.denied')}</p>
+  const denied = <><p role="status">{t('ledger.errors.denied')}</p><FinanceAccessDoorway /></>
   const showJournal = ({ id }: { id: string }) => { void open(journalPath(id)) }
   const openTab = (value: LedgerTab) => {
     if (query.canUse()) void open(value === 'accounts' ? generalLedgerPath : generalLedgerPath + '/' + value)

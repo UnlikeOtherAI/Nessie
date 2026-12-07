@@ -17,7 +17,7 @@
   "state": {
     "loading": "Leyendo documentos financieros internos…",
     "noLedger": "Configure el emisor y la numeración para emitir la primera factura de este equipo.",
-    "denied": "Tus permisos actuales no permiten acceder a estos documentos financieros.",
+    "denied": "Tus permisos actuales no permiten acceder a estos documentos financieros. Consulta con un administrador del equipo la sección Acceso de los ajustes de Finanzas.",
     "unavailable": "No se pudieron leer los documentos financieros. Reinténtalo.",
     "tooMany": "La selección supera las 1.000 facturas. Elige un cliente o abre la lista de facturas. No se muestra ningún total parcial.",
     "invalid": "Este enlace financiero o su filtro exacto de cliente no es válido. Abre Finanzas y vuelve a elegir el documento."

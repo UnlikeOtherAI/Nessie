@@ -184,7 +184,7 @@ dbTest('admitted create policy with absent writer remains unavailable and writes
   assert.equal(await f.prisma.financeNativeDocument.count({ where: { ledgerId: f.ledgerId } }), 0)
 })
 
-dbTest('current pilot refusal and approval-required policy stay distinct from native availability', async t => {
+dbTest('a team member sees admitted actions and still needs approval to issue', async t => {
   const f = await createFinanceNativeCoreFixture(); t.after(f.close); await f.initialize()
   await f.grant({ resourceType: 'finance_invoice', action: 'create' }, f.actor.actor.actorId,
     { requiresApproval: true })
@@ -193,8 +193,10 @@ dbTest('current pilot refusal and approval-required policy stay distinct from na
   const approval = await app.inject({ method: 'POST', url: '/api/finance/native/invoices', headers, payload: command })
   assert.equal(approval.statusCode, 403); assert.equal(approval.json().error.code, 'FINANCE_NATIVE_APPROVAL_REQUIRED')
   await f.prisma.user.update({ where: { id: f.actor.actor.actorId }, data: { superAdmin: false } })
-  const pilot = await app.inject('/api/finance/native/context')
-  assert.equal(pilot.statusCode, 403); assert.equal(pilot.json().error.code, 'FINANCE_NATIVE_PILOT_DENIED')
+  const response = await app.inject('/api/finance/native/context')
+  assert.equal(response.statusCode, 200)
+  assert.ok(!response.json().data.admittedActions.some((pair: { resourceType: string; action: string }) =>
+    pair.resourceType === 'finance_invoice' && pair.action === 'create'))
 })
 
 dbTest('operation-id read uses its own action view and preserves exact snapshot absence, never key substitution', async t => {

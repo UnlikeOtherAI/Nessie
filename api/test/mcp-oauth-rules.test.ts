@@ -38,7 +38,8 @@ test('a code goes only to https, or to http on this machine', () => {
 
 test('a scope request names Nessie scopes, and foreign names are ignored, not fatal', () => {
   const defaults = Object.keys(AgentAccessScope).filter(scope =>
-    scope !== 'coding_sessions_read' && scope !== 'coding_sessions_execute')
+    scope !== 'coding_sessions_read' && scope !== 'coding_sessions_execute'
+    && scope !== 'finance_read' && scope !== 'finance_write')
   assert.deepEqual(requestedScopesOf('boards_read documents_write'), ['boards_read', 'documents_write'])
   // Clients add these on their own; refusing them would refuse the client.
   assert.deepEqual(requestedScopesOf('openid offline_access boards_read'), ['boards_read'])

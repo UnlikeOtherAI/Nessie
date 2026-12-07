@@ -176,17 +176,16 @@ dbTest('selection is a reference only; save and byte acquisition recheck source 
   assert.deepEqual((await f.drafts.evidence(f.state.actor, input)).files, [])
 })
 
-dbTest('pilot and original authority expiry retire a held metadata response', async t => {
-  for (const retirement of ['pilot', 'expiry']) {
+dbTest('policy and original authority expiry retire a held metadata response', async t => {
+  for (const retirement of ['policy', 'expiry']) {
     const f = await createFinanceDraftFixture(); t.after(f.close)
     const own = await f.linkedFile(), held = holdInventory(f.prisma)
     const service = createFinanceDraftService({ ...f.deps, prisma: held.db })
     const pending = assert.rejects(service.evidence(f.state.actor, queryFor(own.attachment)),
-      { code: retirement === 'pilot' ? 'FINANCE_DRAFT_PILOT_DENIED' : 'FINANCE_DRAFT_AUTHORITY_UNAVAILABLE' })
+      { code: retirement === 'policy' ? 'FINANCE_DRAFT_POLICY_DENIED' : 'FINANCE_DRAFT_AUTHORITY_UNAVAILABLE' })
     await held.entering.promise
     try {
-      if (retirement === 'pilot') await f.prisma.user.update({ where: { id: f.state.actor.actor.actorId },
-        data: { superAdmin: false } })
+      if (retirement === 'policy') await f.prisma.policyRule.delete({ where: { id: f.grants.find(rule => rule.action === 'view')!.id } })
       else f.human.state.now = Date.now() + 120000
     } finally { held.resume.release() }
     try { await pending } finally { f.human.state.now = null }

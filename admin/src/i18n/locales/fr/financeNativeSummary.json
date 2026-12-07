@@ -17,7 +17,7 @@
   "state": {
     "loading": "Lecture des documents financiers internes…",
     "noLedger": "Configurez l’émetteur et la numérotation pour émettre la première facture de cette équipe.",
-    "denied": "Vos droits actuels ne permettent pas d’accéder à ces documents financiers.",
+    "denied": "Vos droits actuels ne permettent pas d’accéder à ces documents financiers. Renseignez-vous auprès d’un administrateur de l’équipe sur la rubrique Accès des paramètres financiers.",
     "unavailable": "Les documents financiers n’ont pas pu être lus. Réessayez.",
     "tooMany": "Cette sélection dépasse 1 000 factures. Choisissez un client ou ouvrez la liste des factures. Aucun total partiel n’est affiché.",
     "invalid": "Ce lien financier ou son filtre client exact est invalide. Ouvrez Finances et sélectionnez à nouveau le document."

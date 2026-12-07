@@ -249,7 +249,7 @@
     "retry": "Reintentar",
     "loading": "Cargando registros…",
     "saved": "Guardado en el libro de caja del equipo.",
-    "denied": "No tiene acceso a este libro de caja.",
+    "denied": "No tiene acceso a este libro de caja. Consulta con un administrador del equipo la sección Acceso de los ajustes de Finanzas.",
     "invalid": "Compruebe las fechas, los importes y los registros seleccionados.",
     "conflict": "El registro ha cambiado. Vuelva a abrirlo y compruebe los datos.",
     "unavailable": "No se pudo acceder al libro de caja. Vuelva a intentarlo.",
@@ -1293,7 +1293,7 @@
       "pending": "Comprobando el acceso…",
       "unconfigured": "Los registros de clientes no están configurados para este equipo.",
       "unsupported": "Esta fuente de registros de clientes no es compatible.",
-      "denied": "No tienes acceso a estos registros de clientes.",
+      "denied": "No tienes acceso a estos registros de clientes. Consulta con un administrador del equipo la sección Acceso de los ajustes de Finanzas.",
       "unavailable": "No se pudieron cargar los registros de clientes. Inténtalo de nuevo.",
       "schema_mismatch": "La estructura de los registros de clientes es incompatible. Comprueba la configuración.",
       "binding_changed": "Este enlace usa una fuente anterior de registros de clientes. Elija el cliente de la fuente actual.",
@@ -1422,7 +1422,7 @@
       "saving": "Guardando en Finanzas…",
       "retry": "Aún no hay recibo disponible. Puedes reintentar la operación original sin modificarla.",
       "writeDenied": "Puedes comprobar el resultado anterior, pero tus permisos actuales no permiten repetir esta escritura.",
-      "denied": "Actualmente no tienes acceso a estos borradores financieros.",
+      "denied": "Actualmente no tienes acceso a estos borradores financieros. Consulta con un administrador del equipo la sección Acceso de los ajustes de Finanzas.",
       "notFound": "Este borrador no está disponible o no tienes acceso.",
       "gone": "Este borrador se ha eliminado. Se conserva su historial.",
       "conflict": "Este borrador cambió en otro lugar. Sus cambios sin guardar no han reemplazado la versión guardada.",
@@ -1771,7 +1771,7 @@
       "unbalanced": "Los totales del debe y el haber deben coincidir.",
       "closed": "Elige una fecha de un período abierto.",
       "conflict": "El registro ya existe o los libros cambiaron. Actualiza la página y revisa los datos de nuevo.",
-      "denied": "La regla de acceso del equipo no permite esta acción.",
+      "denied": "La regla de acceso del equipo no permite esta acción. Consulta con un administrador del equipo la sección Acceso de los ajustes de Finanzas.",
       "missing": "Este registro no está disponible en el equipo seleccionado.",
       "unmapped": "Revisa el registro y su tipo de cambio antes de contabilizar.",
       "unavailable": "El libro mayor no está disponible temporalmente. Vuelve a intentarlo con los mismos datos."
@@ -1783,7 +1783,8 @@
       "reporting": "Informes",
       "labels": "Categorías y etiquetas",
       "issuer": "Emisor y numeración",
-      "ledger": "Configuración del libro mayor"
+      "ledger": "Configuración del libro mayor",
+      "access": "Acceso"
     },
     "settings": "Ajustes de finanzas",
     "intro": "Las conexiones bancarias dan al equipo acceso de solo lectura a saldos y movimientos.",
@@ -1819,5 +1820,19 @@
     "empty": "Todavía no hay bancos conectados.",
     "accounts": "Cuentas conectadas",
     "state": "Estado"
+  },
+  "access": {
+    "title": "Acceso a Finanzas",
+    "about": "Finanzas contiene las cuentas, los recibos y los informes del equipo. Pide el rol que necesitas a un administrador del equipo que gestione el acceso a Finanzas. Un administrador de la plataforma gestiona los permisos de facturas, borradores y emisores en las reglas de acceso.",
+    "person": "Miembro del equipo",
+    "choose": "Elige una persona",
+    "role": "Rol en el libro de caja",
+    "none": "Sin rol asignado",
+    "reader": "Lector del libro de caja",
+    "bookkeeper": "Contable",
+    "scope": "Los lectores pueden consultar el libro de caja. Los contables también pueden registrar transacciones, editar recibos y conciliar asientos. Las demás reglas de acceso siguen vigentes.",
+    "save": "Guardar rol",
+    "saved": "Rol guardado.",
+    "failed": "No se pudo guardar el rol. Comprueba la asignación actual e inténtalo de nuevo."
   }
 }

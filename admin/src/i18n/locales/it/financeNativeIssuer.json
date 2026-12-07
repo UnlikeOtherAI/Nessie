@@ -111,7 +111,7 @@
   "noPrefix": "Senza prefisso",
   "createSeries": "Crea serie di numerazione",
   "seriesHint": "Scegli fattura o nota di credito, un prefisso con A–Z, 0–9, / o -, e il primo numero intero positivo. I numeri non vengono mai riutilizzati.",
-  "seriesDenied": "Per creare una serie serve il permesso attuale di amministrare l’emittente.",
+  "seriesDenied": "Per creare una serie serve il permesso attuale di amministrare l’emittente. Chiedi a un amministratore del team informazioni sulla sezione Accesso delle impostazioni di Finanze.",
   "configureFirst": "Salva prima i dati dell’emittente.",
   "loading": "Caricamento dei dati dell’emittente…",
   "unavailable": "I dati dell’emittente non sono disponibili. Prova a ricaricarli.",
@@ -121,7 +121,7 @@
   "retryStorage": "Riprova il salvataggio sul dispositivo",
   "pendingHint": "La richiesta originale è conservata. Verifica l’esito o ripeti la stessa richiesta prima di avviarne un’altra.",
   "viewOnly": "Puoi leggere questi dati. Per modificarli serve un permesso separato.",
-  "readDenied": "Non hai accesso attuale alla lettura dei dati dell’emittente. Le richieste conservate restano sul dispositivo.",
+  "readDenied": "Non hai accesso attuale alla lettura dei dati dell’emittente. Le richieste conservate restano sul dispositivo. Chiedi a un amministratore del team informazioni sulla sezione Accesso delle impostazioni di Finanze.",
   "changedTitle": "Controlla i dati attuali",
   "changedHint": "Le tue modifiche sono conservate. Confrontale con gli ultimi dati salvati prima di salvare di nuovo.",
   "reviewLatest": "Rivedi le mie modifiche sulla versione più recente",
@@ -148,7 +148,7 @@
     "collision": "Il riferimento della richiesta appartiene a contenuti diversi. La richiesta originale è conservata; non ripeterla con un nuovo riferimento.",
     "storage": "Il dispositivo non ha potuto conservare la richiesta in sicurezza. Riprova il salvataggio locale prima dell’invio.",
     "unavailable": "Non è stato possibile confermare l’esito. La richiesta originale e le modifiche successive sono conservate.",
-    "denied": "Il permesso attuale non consente questa azione. La richiesta originale resta disponibile per recuperarne l’esito.",
+    "denied": "Il permesso attuale non consente questa azione. La richiesta originale resta disponibile per recuperarne l’esito. Chiedi a un amministratore del team informazioni sulla sezione Accesso delle impostazioni di Finanze.",
     "invalid": "Controlla i campi evidenziati. I dati mancanti possono restare non registrati.",
     "review": "Confronta le modifiche conservate con l’ultima versione prima di salvare."
   }

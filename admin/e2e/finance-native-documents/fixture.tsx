@@ -44,7 +44,7 @@ activateTeamContent({ apiOrigin: location.origin, userId: data.me.user.id,
 const Fixture = () => {
   const [me, setMe] = useState(data.me)
   Object.assign(window, { __financeNativeDocumentsFixture: { ...data, router,
-    retire: retireTeamContent, retirePilot: () => setMe({ ...me, user: { ...me.user, superAdmin: false } }) } })
+    retire: retireTeamContent, retirePilot: () => setMe({ ...me, context: { ...me.context, teamId: null } }) } })
   return <QueryClientProvider client={queries}>
     <AuthSessionContext.Provider value={{ me } as AuthSessionContextValue}>
       <RouterProvider router={router} /></AuthSessionContext.Provider>

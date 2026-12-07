@@ -17,7 +17,7 @@
   "state": {
     "loading": "Načítání vlastní finanční evidence…",
     "noLedger": "Před vystavením první faktury týmu nastavte vystavovatele a číslování.",
-    "denied": "S aktuálními oprávněními nemáte k této finanční evidenci přístup.",
+    "denied": "S aktuálními oprávněními nemáte k této finanční evidenci přístup. Požádejte správce týmu o pomoc v nastavení financí v části Přístup.",
     "unavailable": "Finanční evidenci se nepodařilo načíst. Zkuste to znovu.",
     "tooMany": "Výběr obsahuje více než 1 000 faktur. Vyberte klienta nebo otevřete seznam faktur. Dílčí součet se nezobrazuje.",
     "invalid": "Odkaz na finance nebo jeho přesný filtr klienta není platný. Otevřete Finance a vyberte záznam znovu."

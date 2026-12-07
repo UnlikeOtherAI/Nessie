@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { useRedirect } from '../../../../navigation/redirect'
 import { useFinanceClientAdmission } from '../../../../facades/finance-clients/hooks'
 
-/** Reciprocal tabs use the server pilot predicate before any Finance source mounts. */
+/** Reciprocal tabs use selected-team admission before any Finance source mounts. */
 export const useClientFinanceSection = () => {
   const admission = useFinanceClientAdmission()
   const location = useLocation()

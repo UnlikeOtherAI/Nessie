@@ -29,12 +29,9 @@ export const SCOPE_ORDER: AgentAccessScope[] = [
   'finance_write',
 ]
 
-/** Finance is a platform superuser's pilot: only they are offered its permissions. */
-export const FINANCE_SCOPES: readonly AgentAccessScope[] = ['finance_read', 'finance_write']
-
 /** The displayed and submitted permissions share the same eligibility filter. */
-export const offeredScopes = (requested: readonly AgentAccessScope[], superUser: boolean): AgentAccessScope[] =>
-  SCOPE_ORDER.filter((scope) => requested.includes(scope) && (superUser || !FINANCE_SCOPES.includes(scope)))
+export const offeredScopes = (requested: readonly AgentAccessScope[]): AgentAccessScope[] =>
+  SCOPE_ORDER.filter((scope) => requested.includes(scope))
 
 export type CredentialLifecycle = 'active' | 'expired' | 'revoked'
 
