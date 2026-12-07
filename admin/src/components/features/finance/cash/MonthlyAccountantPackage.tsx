@@ -8,7 +8,7 @@ import { accountantMonth, accountantPeriod, previousAccountantMonth,
 import { useSearchParams } from 'react-router-dom'
 import { cashErrorKey } from '../../../../facades/finance-cash/api'
 import { downloadMonthlyPackage, useCashOverview, useMonthEndChecklist } from '../../../../facades/finance-cash-reports/api'
-import { generalLedgerError, useGeneralLedgerCloseReview } from '../../../../facades/finance-general-ledger'
+import { generalLedgerError, generalLedgerPath, useGeneralLedgerCloseReview } from '../../../../facades/finance-general-ledger'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Icon } from '../../../primitives/icons'
@@ -89,6 +89,8 @@ export function MonthlyAccountantPackage() {
       <p role={ledgerError === 'unavailable' ? 'alert' : 'status'}>
         {t(ledgerError === 'missing' ? 'cashReports.noLedger' : 'ledger.errors.' + ledgerError)}
       </p>
+      {ledgerError === 'missing' && <button type="button" className="admin-button admin-button-secondary"
+        onClick={() => { void open(generalLedgerPath) }}>{t('ledger.title')}</button>}
       {ledgerError === 'unavailable' && <button type="button" className="admin-button admin-button-secondary"
         onClick={close.refetch}>{t('cash.retry')}</button>}
     </div>}

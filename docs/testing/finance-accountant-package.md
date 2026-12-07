@@ -1,6 +1,6 @@
 # Monthly accountant packages
 
-Open **Finance → Reports → Month end**. The initial selection is the last complete calendar month in the cash book’s reporting time zone. The checklist shows unentered receipts and unmatched bank lines dated in that month. Unposted sources use the ledger’s close-review interval through the selected month end. Each available check opens the related workspace. A missing cash book or general ledger leaves its counts unavailable. A refused ledger read explains the access rule. A temporary ledger failure offers a retry. The ZIP download requires cash view and creation grants. Finance Reports also offers its existing frozen CSV and JSON reports.
+Open **Finance → Reports → Month end**. The initial selection is the last complete calendar month in the cash book’s reporting time zone. The checklist shows unentered receipts and unmatched bank lines dated in that month. Unposted sources use the ledger’s close-review interval through the selected month end. Each available check opens the related workspace. A missing cash book or general ledger leaves its counts unavailable. A missing ledger links to its setup guidance. A refused ledger read explains the access rule. A temporary ledger failure offers a retry. The ZIP download requires cash view and creation grants. Finance Reports also offers its existing frozen CSV and JSON reports.
 
 ## Reading a package
 
