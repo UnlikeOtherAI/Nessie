@@ -18,14 +18,18 @@ export async function applyImport(db: PrismaClient, actor: AuthorizedActionConte
   const table = await readTable(source)
   return writePayroll(db, actor, { key, action:importAction(target), intent:{ target, name:source.name, hash:table.hash, token, choices },
     run:async (tx,bookId,actorId) => {
-      if ((await history(tx,bookId,target,table.hash)).length) return conflict()
-      const context = await importContext(tx,bookId,target)
+      if ((await history(tx,bookId,target,table.hash,choices.employerId)).length) return conflict()
+      const context = await importContext(tx,bookId,target,choices.employerId)
       const { planned, preview } = planImport(table,choices,context)
       if (!preview.token || preview.token !== token) return conflict()
       const snapshots: Snapshot[] = []
       const period = target === 'people' ? null : await tx.payrollPeriod.findFirstOrThrow({ where:{ id:target,bookId } })
       for (const item of planned) {
-        const employeeId = item.employeeId ?? await applyPayrollCommand(tx,bookId,actorId,{ action:'employee',employeeNumber:item.number })
+        let employeeId = item.employeeId
+        if (!employeeId) {
+          if (target !== 'people' || !context.employerId) return invalid()
+          employeeId = await applyPayrollCommand(tx,bookId,actorId,{ action:'employee',employerId:context.employerId,employeeNumber:item.number })
+        }
         const snapshot: Snapshot = { employeeId,row:item.row }
         if (target === 'people') {
           snapshot.created = !item.employeeId

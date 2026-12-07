@@ -8,7 +8,7 @@ import { TabBar } from '../../../primitives/TabBar'
 import { DataTable } from '../../../shared/DataTable'
 import { PayrollImportHistory } from '../../../../pages/finance-payroll/PayrollImportPage'
 import { RunTotals } from './RunTotals'
-import { CommandForm, CurrencyField, Field, control, Money, PayrollPage, type PayrollSession,
+import { CommandForm, CurrencyField, EmployerDoorway, EmployerField, Field, control, Money, PayrollPage, type PayrollSession,
   stringField, useDateLabel, usePayrollCopy } from './shared'
 
 const tabs = ['runs', 'attention'] as const
@@ -17,19 +17,27 @@ export function PayrollRuns({ session, adding }: { session: PayrollSession; addi
   const date = useDateLabel()
   const open = useOpenRoute()
   const [tab, select] = useTabParam('tab', tabs, 'runs')
-  const { periods, allowedCommands, employees } = session.home
+  const { periods, allowedCommands, employees, employers } = session.home
+  const [chosen, setChosen] = useState<string | undefined>()
+  const employerId = chosen ?? (employers.length === 1 ? employers[0]!.id : '')
+  const employer = employers.find(e => e.id === employerId)
   const canAdd = allowedCommands.includes('period')
   const missing = employees.filter(p => !p.terms.length)
   const periodName = (p: PayrollPeriod) => [p.correctsPeriodId && t('correction'), date(p.startOn), '–', date(p.endOn)].filter(Boolean).join(' ')
   if (adding) return <PayrollPage title={t('startRun')} back={payrollPath}>
-    {canAdd ? <CommandForm session={session} submit={t('startRun')} saved={id => { void open(runPath(id)) }}
-      make={form => ({ action: 'period', startOn: stringField(form, 'startOn'), endOn: stringField(form, 'endOn'),
+    {canAdd && !employers.length ? <EmployerDoorway /> : canAdd ? <CommandForm session={session} submit={t('startRun')} saved={id => { void open(runPath(id)) }}
+      make={form => ({ action: 'period', employerId, ...(employer?.country === 'GB' && { taxPayOn: stringField(form, 'taxPayOn') }), startOn: stringField(form, 'startOn'), endOn: stringField(form, 'endOn'),
         payOn: stringField(form, 'payOn'), currency: PayrollCurrencySchema.parse(stringField(form, 'currency')) })}>
+      <EmployerField employers={employers} value={employerId} onChange={setChosen} />
       {['startOn', 'endOn', 'payOn'].map(key => <Field key={key} label={t(key)}>
         <input type="date" required className={control} name={key} /></Field>)}
+      {employer?.country === 'GB' && <Field label={t('taxPayOn')}>
+        <input type="date" required className={control} name="taxPayOn" /><small>{t('taxPayHelp')}</small>
+      </Field>}
       <CurrencyField />
     </CommandForm> : <p>{t('denied')}</p>}
   </PayrollPage>
+  if (canAdd && !employers.length && !periods.length) return <PayrollPage title={t('payroll')} back="/finance"><EmployerDoorway /></PayrollPage>
   return <PayrollPage title={t('payroll')} back="/finance" actions={canAdd ? [{ id: 'new', label: t('startRun'),
     primary: true, priority: 1, onSelect: () => { void open(runPath('new')) } }] : []}>
     <TabBar ariaLabel={t('payroll')} items={tabs.map(value => ({ value, label: t(value),
@@ -42,6 +50,7 @@ export function PayrollRuns({ session, adding }: { session: PayrollSession; addi
       : <DataTable label={t('runs')} expandable={false} rows={periods} rowKey={p => p.id}
         onRowClick={p => { void open(runPath(p.id)) }} columns={[
           { key: 'period', header: t('period'), render: periodName },
+          { key: 'employer', header: t('employer'), render: p => employers.find(e => e.id === p.employerId)?.legalName ?? '—' },
           { key: 'state', header: t('status'), render: p => t(p.status) },
           { key: 'pay', header: t('payOn'), render: p => date(p.payOn) },
         ]} empty={<p>{t('noRuns')}</p>} />}
@@ -65,7 +74,7 @@ export function RunReview({ session, run, correct }: { session: PayrollSession; 
   const entered = new Map(run.entries.map(entry => [entry.employeeId, entry]))
   const rows = run.entries.map(entry => ({ id: entry.employeeId, number: entry.employeeNumber, entry }))
   const missing = run.status === 'draft' && !run.correctsPeriodId
-    ? employees.filter(p => !entered.has(p.id) && p.terms.some(term => term.effectiveOn <= run.endOn && term.currency === run.currency))
+    ? employees.filter(p => p.employerId === (run.employerId ?? null) && !entered.has(p.id) && p.terms.some(term => term.effectiveOn <= run.endOn && term.currency === run.currency))
     : []
   const originalPeople = original.data && original.canUse() ? original.data.entries.filter(e => !entered.has(e.employeeId))
     .map(entry => ({ id: entry.employeeId, number: entry.employeeNumber, entry: undefined })) : []
@@ -85,10 +94,12 @@ export function RunReview({ session, run, correct }: { session: PayrollSession; 
     ...(run.status === 'draft' && allowedCommands.includes('entry') ? [{ id: 'import', label: t('import'), priority: 2,
       onSelect: () => { void open(route + '/import') } }] : []),
   ]}>
+    {run.outsideDepartmentCount > 0 && <p>{t('outsideDepartments', { count: run.outsideDepartmentCount })}</p>}
     <p>{t(run.status)} · {t('payOn')} {date(run.payOn)} · {t('version', { version: run.version })}</p>
+    {run.taxPayOn && run.taxPayOn !== run.payOn && <p>{t('taxPayOn')} · {date(run.taxPayOn)}</p>}
     {run.correctsPeriodId && <div><p>{run.reason}</p><button className="admin-button admin-button-secondary"
       onClick={() => { void open(runPath(run.correctsPeriodId!)) }}>{t('openOriginal')}</button></div>}
-    {run.status === 'draft' && !run.canApprove && allowedCommands.includes('approve') && run.entries.length > 0 && <p>{t('secondApprover')}</p>}
+    {run.status === 'draft' && !run.canApprove && allowedCommands.includes('approve') && run.entries.length > 0 && <p>{t('awaitingApproval')}</p>}
     {review && (review.action !== eligible || run.version !== review.version ? <p role="alert">{t('changed')}</p> :
       <CommandForm session={session} submit={t(review.action)} make={() => ({ ...review, periodId: run.id })}
         saved={() => { setReview(null); session.refresh() }}>
@@ -96,7 +107,7 @@ export function RunReview({ session, run, correct }: { session: PayrollSession; 
         <button type="button" className="admin-button admin-button-secondary" onClick={() => setReview(null)}>{t('cancel')}</button>
       </CommandForm>)}
     <TabBar ariaLabel={t('period')} items={reviewTabs.map(value => ({ value, label: t(value) }))} value={tab} onChange={select} />
-    {tab === 'history' ? <PayrollImportHistory runId={run.id} /> : tab === 'totals' ? <RunTotals run={run} /> :
+    {tab === 'history' ? (allowedCommands.includes('entry') ? <PayrollImportHistory runId={run.id} /> : <p>{t('denied')}</p>) : tab === 'totals' ? <RunTotals run={run} /> :
     <DataTable expandable={false} label={t('peopleInRun')} rows={allRows} rowKey={p => p.id}
       onRowClick={p => { void open(route + '/people/' + encodeURIComponent(p.id)) }} columns={[
         { key: 'person', header: t('payNumber'), render: p => p.number },

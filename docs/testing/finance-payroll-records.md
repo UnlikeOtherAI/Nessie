@@ -1,6 +1,6 @@
 # Team payroll records
 
-Payroll staff use Finance › Payroll to keep pay numbers, dated pay terms and pay runs. A pay number identifies an employment record in the selected team. A person can have an employment record without a Nessie account. When staff link a UOA subject, the server checks the active roster for that exact team. Payroll keeps the subject reference. UOA remains responsible for identity, sign-in and membership.
+Payroll staff use Finance › Payroll to keep pay numbers, dated pay terms and pay runs. Choose the employer when adding a person, importing a staff list or starting a run. A pay number identifies an employment within that employer. Employers in the same team can use the same pay number. A person can have an employment record without a Nessie account. When staff link a UOA subject, the server checks the active roster for that exact team. Payroll keeps the subject reference. UOA remains responsible for identity, sign-in and membership.
 
 ## Access
 
@@ -18,6 +18,8 @@ The staff API uses the Finance pilot and current human membership checks. The po
 | Finish an approved run | Run view and edit |
 | Download a staff payslip | Run view and export |
 
+An approver limited to departments sees the entries in those departments and a count of other entries. Each department signs the current version independently. An unrestricted approver signs for people without a department. A change to run amounts creates a new version and requires fresh signatures. A person with an approval limit cannot use staff imports, edit people or runs, or read tax details even if they hold an overlapping payroll role.
+
 The staff route sends a linked employee to the separately authenticated self-service flow for their own payslip. The self-service storage projection requires the confirmed UOA subject and selected organisation and team from its caller. It filters every query by those three values and only returns finished runs. Paired credentials and agents cannot use the staff reader or writer.
 
 ## Commands and amounts
@@ -27,6 +29,8 @@ The shared wire contract is `@nessie/schemas/finance-payroll-records`. The acces
 A write sends a UUID retry key. The receipt, preparer's identifier, command and effect commit together under the team payroll lock and Finance policy fences. A retry with the same actor, key and intent returns the first result. A different command or actor with that key conflicts. Competing edits against one version can advance it only once.
 
 Staff-entered lines require a source reference. Only the trusted calculation service can write a calculated entry and pin its rules version and evidence digest. Amounts are decimal strings in one currency for the whole run. Gross pay is the sum of earnings, net pay subtracts deductions, and employer liabilities are summed separately. A withholding refund has a negative deduction. The record service supplies no statutory rates, files no returns and initiates no payment.
+
+Employment records and runs created before employer setup keep their original scope. Staff can complete an existing run or correct one that was finished. New runs and new people require an employer. Sealed legacy payslips keep their original content and digest.
 
 Entry creation selects the contract in effect throughout the period. A change during a pay period requires staff to review the dates. Approval checks the terms again. Overlapping ordinary periods cannot contain the same employee. Approval freezes all amounts, and finishing seals each payslip with its own SHA-256 digest. Read and download verify that digest and the totals. Staff downloads record the actor, payslip and version. Corrections create a linked run of signed changes. The first payslip remains readable as issued.
 
