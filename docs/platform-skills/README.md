@@ -12,6 +12,7 @@ always-present system prompt. They import no scripts or executable assets.
 | Browser | [browser/SKILL.md](browser/SKILL.md) |
 | Navigate Nessie | [navigate-nessie/SKILL.md](navigate-nessie/SKILL.md) |
 | Clients | [clients/SKILL.md](clients/SKILL.md) |
+| Monthly accountant handoff | [finance-month-end/SKILL.md](finance-month-end/SKILL.md) |
 | Set up Clients | [setup-clients/SKILL.md](setup-clients/SKILL.md) |
 | Wireframe authoring | [wireframe-authoring/SKILL.md](wireframe-authoring/SKILL.md) |
 | Author skills | [author-skills/SKILL.md](author-skills/SKILL.md) |
