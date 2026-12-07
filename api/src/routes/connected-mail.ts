@@ -53,15 +53,11 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
   const { actor, fail, serviceDeps, noStore } = subDeps
   const findActionStatus = async (
     mailActor: NonNullable<ReturnType<typeof actor>>['mailActor'],
-    source: 'gmail' | 'microsoft' | 'mailbox' | 'any',
+    source: 'microsoft' | 'any',
     actionId: string,
     accountId?: string,
   ) => {
-    if (source === 'mailbox') {
-      if (!accountId) return null
-      return readMailboxSendAction(prisma, mailActor, accountId, actionId)
-    }
-    if (source === 'gmail' || source === 'any') {
+    if (source === 'any') {
       const gmail = await prisma.gmailDraftAction?.findFirst?.({
         where: {
           id: actionId,
@@ -90,7 +86,10 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
         where: { id: actionId, organizationId: mailActor.organizationId, ownerUserId: mailActor.userId },
         select: { id: true, state: true, sendAfter: true, connectionId: true, messageId: true },
       })
-      if (mb) return { ...mb, source: 'mailbox' as const }
+      if (mb) {
+        await readMailboxSendAction(prisma, mailActor, mb.connectionId, actionId)
+        return { ...mb, source: 'mailbox' as const }
+      }
     }
     return null
   }
@@ -294,9 +293,11 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     const params = parseInput(FlatActionParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     noStore(reply)
-    const found = await findActionStatus(resolved.mailActor, 'any', params.actionId)
-    if (!found) return sendApiError(reply, 404, 'NOT_FOUND', 'Send action not found')
-    return createApiResponse(found)
+    try {
+      const found = await findActionStatus(resolved.mailActor, 'any', params.actionId)
+      if (!found) return sendApiError(reply, 404, 'NOT_FOUND', 'Send action not found')
+      return createApiResponse(found)
+    } catch (error) { return fail(reply, error) }
   })
 
   app.get('/api/mail/accounts/:source/:accountId/send-actions/:actionId', async (request, reply) => {
@@ -335,9 +336,11 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     const params = parseInput(FlatActionParamsSchema, request.params, reply, 'params')
     if (!params) return reply
     noStore(reply)
-    const found = await findActionStatus(resolved.mailActor, 'any', params.actionId)
-    if (!found) return sendApiError(reply, 404, 'NOT_FOUND', 'Send action not found')
-    return runUndo(resolved.mailActor, found.source, found.connectionId, params.actionId, reply)
+    try {
+      const found = await findActionStatus(resolved.mailActor, 'any', params.actionId)
+      if (!found) return sendApiError(reply, 404, 'NOT_FOUND', 'Send action not found')
+      return runUndo(resolved.mailActor, found.source, found.connectionId, params.actionId, reply)
+    } catch (error) { return fail(reply, error) }
   })
 
   registerConnectedMailComposeRoutes(app, deps, subDeps)
