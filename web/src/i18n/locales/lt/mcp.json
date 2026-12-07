@@ -370,7 +370,7 @@
         "Asmuo, prisijungęs, atveria tą URI <code>/settings/security</code>. Jis mato, kuris agentas klausia, kieno paskyra jis veiks, iki kada, ir tiksliai, ką jis galės daryti — ir pasirenka <strong>Leisti</strong> arba <strong>Neleisti</strong>.",
         "Agentas apklausia <code>POST /mcp/auth/token</code> su <code>deviceCode</code>, laikydamasis <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> ir <code>access_denied</code>. Sėkmės atveju gauna <code>{ access_token, token_type, scope, expires_at }</code>. Agentas, pradėjęs su <code>\"refresh\": true</code>, taip pat gauna <code>refresh_token</code> ir <code>expires_in</code>, atnaujina per tą patį maršrutą ir išlaiko jungtį, kol ji naudojama."
       ],
-      "humanStep": "Vienu ar kitu būdu yra žmogaus žingsnis, nes kredencialas perima asmens teises, todėl asmuo turi pasirinkti jas paskolinti. Čia niekas nekuria prieigos iš nieko. Prisijungimą visai organizacijai galima išjungti <code>/admin/security?tab=programs</code>, ir tas atsakymas tikrinamas, kai kas nors leidžia jungtį, o ne tada, kai agentas ją pradeda."
+      "humanStep": "Iš pradžių pažymėti visi prašomi leidimai. Atžymėkite šią parinktį, jei norite juos rinktis po vieną, arba pažymėkite visus ir atžymėkite tuos, kurių nenorite suteikti. Pasirinkus leidimus po vieną, iš pradžių nepažymėtas nė vienas leidimas. Vienu ar kitu būdu yra žmogaus žingsnis, nes kredencialas perima asmens teises, todėl asmuo turi pasirinkti jas paskolinti. Čia niekas nekuria prieigos iš nieko. Prisijungimą visai organizacijai galima išjungti <code>/admin/security?tab=programs</code>, ir tas atsakymas tikrinamas, kai kas nors leidžia jungtį, o ne tada, kai agentas ją pradeda."
     },
     "discovery": {
       "heading": "Atradimas",
@@ -388,17 +388,17 @@
         "documentsRead": "Skaityti pasiekiamas žinių erdves, dokumentus, skaičiuokles ir lenteles.",
         "documentsWrite": "Kurti komandos dokumentų erdves ir redaguoti dokumentus bei skaičiuokles. Keisti lenteles ir trinti eilutes, stulpelius ar lenteles. Tvarkytis bendrinimo politiką ir atšaukti viešas nuorodas, kur tai leidžiama.",
         "clientsRead": "Skaityti pokalbius, kontaktus, naujienlaiškius, pristatymo ataskaitas ir kanalų nustatymus, kuriuos galite pasiekti.",
-        "clientsWrite": "Tvarkyti pokalbius, kontaktus, išsaugotus atsakymus, kanalus, kanalų agentus ir el. pašto parašus. Ruošti importą ir naujienlaiškius, trinti juodraščius ir atšaukti suplanuotą siuntimą.",
-        "clientsSend": "Siųsti žinutes ir peržiūrėtą išorinę komunikaciją. Siųsti, planuoti, tikrinti arba tęsti naujienlaiškius arba kurti pakartotinio siuntimo juodraštį. Prieš siunčiant ar planuojant nurodyti gavėjų auditoriją.",
-        "websiteTools": "Jūsų komandos registruotos svetainės puslapio įrankiai, veikiantys valdomoje debesies naršyklėje. Niekada nepažymima, nebent žmogus pažymi",
+        "clientsWrite": "Tvarkyti pokalbius, kontaktus, išsaugotus atsakymus, kanalus, kanalų agentus ir el. pašto parašus. Ruošti importą ir naujienlaiškius, trinti juodraščius ir atšaukti suplanuotą siuntimą. Rengti naujienlaiškių pakartotinio siuntimo juodraščius.",
+        "clientsSend": "Siųsti žinutes ir peržiūrėtą išorinę komunikaciją. Siųsti, planuoti, tikrinti arba tęsti naujienlaiškius. Prieš siunčiant ar planuojant nurodyti gavėjų auditoriją.",
+        "websiteTools": "Jūsų komandos registruotos svetainės puslapio įrankiai, veikiantys valdomoje debesies naršyklėje.",
         "agentsRead": "Agentai, kuriuos matote, kaip kiekvienas nustatytas ir kuriems pagalbininkams jis perduoda darbą",
-        "agentsWrite": "Kurti ir tvarkyti agentus, įskaitant įgūdžius, subagentus, kanalus, trigerius ir įrankius. Pagrindiniai failų redagavimai naudoja dokumentų rašymo apimtį ir reikalauja įgaliojimų redaguoti tą agentą. Publikavimui reikia patvirtinimo.",
+        "agentsWrite": "Kurti ir tvarkyti agentus, įskaitant įgūdžius, subagentus, kanalus, trigerius ir įrankius. Redaguoti agentų, kuriuos šiuo metu leidžiama redaguoti, <code>AGENTS.md</code> ir <code>personality.md</code> failus. Publikavimui reikia patvirtinimo.",
         "calendarRead": "Jūsų komandos kalendorius, kaip kiekvienas žmogus jį rodo, kada žmonės laisvi kartu, ir jūsų darbo laikas bei atostogos",
         "calendarWrite": "Keisti pasiekiamumą ir matomumą, planuoti susitikimus, į kuriuos kviečiami svečiai, kurti, redaguoti arba trinti kalendorius ir įvykius, saugomus Nessie.",
         "codingSessionsRead": "Skaityti kodavimo pokalbius ir leidžiamus failus prijungtuose kompiuteriuose, jei turite prieigą prie atitinkamo pokalbio.",
         "codingSessionsExecute": "Pradėti ir valdyti kodavimo darbą, paprašyti išlaikomo importo ir atšaukti importo leidimus, kur tai leidžiama. Kodavimo darbas gali keisti failus arba vykdyti komandas. Istorijai skaityti reikia atskiros leidimo.",
-        "financeRead": "Skaityti pasirinktos komandos Finansų įrašus, ataskaitas ir valiutos konversijos peržiūras pagal jūsų teises. Kliento duomenims taip pat reikia Skaityti klientus.",
-        "financeWrite": "Rengti Finansų įrašus ir išsaugoti ataskaitų nustatymus, eksportus bei sąskaitų faktūrų projektus. Banko CSV failų peržiūrai ir išsaugotų ataskaitų eksportų skaitymui reikia abiejų Finansų apimčių. Asmuo vis tiek importuoja išrašus ir patvirtina finansinius veiksmus.",
+        "financeRead": "Skaityti pasirinktos komandos Finansų įrašus, ataskaitas ir valiutos konversijos peržiūras pagal jūsų teises. Kliento duomenims taip pat reikia Skaityti klientus. Peržiūrėti banko CSV failus, rasti atitinkančius kvitus ir atsisiųsti išsaugotas ataskaitas.",
+        "financeWrite": "Rengti Finansų įrašus ir išsaugoti ataskaitų nustatymus, eksportus bei sąskaitų faktūrų projektus. Asmuo vis tiek importuoja išrašus ir patvirtina finansinius veiksmus.",
         "mailRead": "Ieškokite ir skaitykite gyvus laiškus pašto dėžutėse, kurias patvirtinate arba kurias prieinamas daryti paskyros prieigos nustatymas."
       },
       "missingScope": "Kvietimas be reikalingos apimties grįžta kaip įrankio rezultatas, kuriame nurodoma apimtis, kurios reikia paprašyti, o ne kaip transporto klaida, todėl modelis gali pateikti naudingą atsakymą, o ne kartoti į sieną.",
@@ -426,7 +426,7 @@
       "intro": "Kai kuriems veiksmams taikomi atskiri reikalavimai.",
       "items": [
         "Privatūs trigeriai matomi tik jų savininkui ir įprastai veikia kaip tas asmuo. Komandos lygio trigeriai įprastai veikia kaip agentas. Sentry webhooks ir darbo eigų trigeriai turi savo įgaliojimus. MCP trigerių keitimui taip pat reikia organizacijos savininko arba administratoriaus prieigos.",
-        "Naujienlaiškių ataskaitos yra tik skaitymo. Pakartotinis siuntimas sukuria projektą. Prieš pristatymą išspręskite naują auditoriją.",
+        "Naujienlaiškių ataskaitos yra tik skaitymo. Prieš pristatymą išspręskite naują auditoriją.",
         "Patvirtinti dokumentų publikavimą Nessie. Tokius Finansų veiksmus, kaip pinigų fiksavimas, ataskaitų patvirtinimas, sąskaitų faktūrų išrašymas ar siuntimas, vis tiek reikia atlikti žmogui."
       ]
     }

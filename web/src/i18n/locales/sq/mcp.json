@@ -370,7 +370,7 @@
         "Një person e hap atë URI ndërsa është i kyçur, te <code>/settings/security</code>. Ai sheh cili agjent pyet, me llogarinë e cilit do të punonte, deri kur, dhe saktësisht çfarë do të mund të bënte — dhe zgjedh <strong>Lejo</strong> ose <strong>Mos lejo</strong>.",
         "Agjenti sondon <code>POST /mcp/auth/token</code> me <code>deviceCode</code>, duke respektuar <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> dhe <code>access_denied</code>. Me sukses merr <code>{ access_token, token_type, scope, expires_at }</code>. Agjenti që filloi me <code>\"refresh\": true</code> merr gjithashtu <code>refresh_token</code> dhe <code>expires_in</code>, rinovohet në të njëjtën rrugë dhe e ruan lidhjen ndërsa përdoret."
       ],
-      "humanStep": "Në të dyja rastet ekziston një hap njerëzor, sepse kredenciali trashëgon të drejtat e personit, kështu që një person duhet të zgjedhë ta huazojë. Asgjë këtu nuk krijon qasje nga e asgjëja. Lidhja mund të çaktivizohet edhe për një organizatë të tërë te <code>/admin/security?tab=programs</code>, dhe kjo përgjigje kontrollohet kur dikush lejon një lidhje, jo kur një agjent e nis një të tillë."
+      "humanStep": "Në fillim janë zgjedhur të gjitha lejet e kërkuara. Hiqni shenjën për t’i zgjedhur një nga një, ose zgjidhini të gjitha dhe hiqni ato që nuk doni të jepni. Kur i zgjidhni lejet një nga një, në fillim nuk është shënuar asnjë leje. Në të dyja rastet ekziston një hap njerëzor, sepse kredenciali trashëgon të drejtat e personit, kështu që një person duhet të zgjedhë ta huazojë. Asgjë këtu nuk krijon qasje nga e asgjëja. Lidhja mund të çaktivizohet edhe për një organizatë të tërë te <code>/admin/security?tab=programs</code>, dhe kjo përgjigje kontrollohet kur dikush lejon një lidhje, jo kur një agjent e nis një të tillë."
     },
     "discovery": {
       "heading": "Zbulimi",
@@ -388,17 +388,17 @@
         "documentsRead": "Lexoni hapësirat e njohuriesë, dokumentet, fletët e llogaritjeve dhe tabelat me të cilat keni qasje.",
         "documentsWrite": "Krijoni hapësira dokumentesh për ekipin dhe përpiloni dokumente e flete llogaritjeje. Ndryshoni tabelat dhe fshini rreshta, kolona ose tabela. Menaxhoni politikën e ndarjes dhe tërhiqni lidhjet publike atje ku lejohet.",
         "clientsRead": "Lexo bisedat, kontaktet, buletinet informative, raportet e dërgimit dhe cilësimet e kanaleve me qasje.",
-        "clientsWrite": "Menaxho bisedat, kontaktet, përgjigjet e ruajtura, kanalet, agjentët e kanaleve dhe nënshkrimet e email-eve. Përgatir imports dhe buletine informative, fshi draftet dhe anuloni dërgimet e planifikuara.",
-        "clientsSend": "Dërgo mesazhe dhe outreach të rishikuar. Dërgo, planifiko, testo ose vazhdo buletinet informative, ose krijo një draft për dërgim të ri. Përcaktoni audiencën para se të dërgoni ose planifikoni.",
-        "websiteTools": "Mjetet e faqes së regjistruar të ekipit tuaj, të operuara në një shfletues të hostuar që mund ta kontrolloni. Kurrë nuk shënohet përveç nëse e shënon vetë personi",
+        "clientsWrite": "Menaxho bisedat, kontaktet, përgjigjet e ruajtura, kanalet, agjentët e kanaleve dhe nënshkrimet e email-eve. Përgatir imports dhe buletine informative, fshi draftet dhe anuloni dërgimet e planifikuara. Përgatitni drafte për ridërgimin e buletineve.",
+        "clientsSend": "Dërgo mesazhe dhe outreach të rishikuar. Dërgo, planifiko, testo ose vazhdo buletinet informative. Përcaktoni audiencën para se të dërgoni ose planifikoni.",
+        "websiteTools": "Mjetet e faqes së regjistruar të ekipit tuaj, të operuara në një shfletues të hostuar që mund ta kontrolloni.",
         "agentsRead": "Agjentët që mund të shihni, si është konfiguruar secili dhe cilëve nën-agjentë u jep punë secili",
-        "agentsWrite": "Krijoni dhe menaxhoni agjentë, përfshirë aftësitë, nën-agjentët, kanalet, nxitësit dhe mjetet. Ndryshimet thelbësore të skedarëve përdorin fushën e shkrimit të dokumenteve dhe kërkojnë të drejtën për të përpiluar atë agjent. Publikimi kërkon miratim.",
+        "agentsWrite": "Krijoni dhe menaxhoni agjentë, përfshirë aftësitë, nën-agjentët, kanalet, nxitësit dhe mjetet. Redaktoni <code>AGENTS.md</code> dhe <code>personality.md</code> për agjentët që keni aktualisht leje të redaktoni. Publikimi kërkon miratim.",
         "calendarRead": "Kalendari i ekipit tuaj sa shihet nga secili person, kur njerëzit janë të lirë bashkë, dhe orari juaj i punës dhe mungesat",
         "calendarWrite": "Ndrysho disponueshmërinë dhe dukshmërinë, planifiko takime që ftojnë mysafirë, si dhe krijo, përpuno ose fshi kalendari dhe ngjarje të ruajtura në Nessie.",
         "codingSessionsRead": "Lexo bisedat e kodimit dhe skedarët e lejuar në kompjuterat e lidhur, në përputhje me qasjen në secilën bisedë.",
         "codingSessionsExecute": "Fillo dhe kontrollo punën e kodimit, kërko imports të ruajtura dhe revoko lejimet e importit aty ku lejohet. Puna e kodimit mund të ndryshojë skedarë ose të ekzekutojë komanda. Leximi i historikut kërkon leje të veçantë.",
-        "financeRead": "Lexoni regjistrat, raportet dhe parashikimet e konvertimit valutor të Financave të ekipit të zgjedhur brenda lejeve tuaja. Detajet e klientëve kërkojnë edhe Leximi i Klientëve.",
-        "financeWrite": "Përgatisni regjistrat e Financave dhe ruani cilësimet e raportimit, eksportet dhe draftet e faturave. Shqyrtimi i CSV-ve bankare dhe leximi i eksporteve të ruajtura të raporteve kërkon të dyja fushat e Financave. Një person ende importon extract-et dhe miraton veprimet financiare.",
+        "financeRead": "Lexoni regjistrat, raportet dhe parashikimet e konvertimit valutor të Financave të ekipit të zgjedhur brenda lejeve tuaja. Detajet e klientëve kërkojnë edhe Leximi i Klientëve. Parashikoni skedarët CSV të bankës, gjeni faturat përkatëse dhe shkarkoni raportet e ruajtura.",
+        "financeWrite": "Përgatisni regjistrat e Financave dhe ruani cilësimet e raportimit, eksportet dhe draftet e faturave. Një person ende importon extract-et dhe miraton veprimet financiare.",
         "mailRead": "Kërkoni dhe lexoni email-e në kohë reale në kutitë e postës që ju miratoni ose ato që cilësimi i qasjes në llogari i bën të disponueshme."
       },
       "missingScope": "Një thirrje pa fushëveprimin që i duhet kthehet si rezultat mjeti që emëron fushëveprimin që duhet kërkuar, jo si gabim transporti, kështu që modeli mund të raportojë diçka të dobishme në vend që të riprovojë drejt një muri.",
@@ -426,7 +426,7 @@
       "intro": "Disa veprime kanë kërkesa të veçanta.",
       "items": [
         "Nxitësit privatë janë të dukshëm vetëm për pronarin e tyre dhe zakonisht ekzekutohen si ai person. Nxitësit në nivel ekipi zakonisht ekzekutohen si agjenti. Sentry webhooks dhe nxitësit e rrjedhave punore kanë autoritetin e tyre. Ndryshimet e nxitësve MCP kërkojnë gjithashtu qasje të pronarit ose administratorit të organizatës.",
-        "Raportet e buletinit elektronik janë vetëm për lexim. Rëdërgimi krijon një draft. Zgjidhni audiencën e re përpara dërgimit.",
+        "Raportet e buletinit elektronik janë vetëm për lexim. Zgjidhni audiencën e re përpara dërgimit.",
         "Miratoi publikimin e dokumenteve në Nessie. Veprimet Finance si regjistrimi i parave, miratimi i raporteve dhe lëshimi ose dërgimi i faturave ende kërkojnë një person."
       ]
     }

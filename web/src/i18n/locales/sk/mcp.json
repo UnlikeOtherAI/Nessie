@@ -370,7 +370,7 @@
         "Osoba otvorí toto URI prihlásená na <code>/settings/security</code>. Vidí, ktorý agent sa pýta, za čí účet by pracoval, dokedy, a presne čo by mohol robiť — a vyberie <strong>Povoliť</strong> alebo <strong>Nepovoliť</strong>.",
         "Agent dotazuje <code>POST /mcp/auth/token</code> s <code>deviceCode</code> a rešpektuje <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> a <code>access_denied</code>. Pri úspechu dostane <code>{ access_token, token_type, scope, expires_at }</code>. Agent, ktorý začal s <code>\"refresh\": true</code>, dostane aj <code>refresh_token</code> a <code>expires_in</code>, obnovuje sa na tej istej trase a pripojenie si ponecháva, kým ho používa."
       ],
-      "humanStep": "Tak či tak tu je ľudský krok, pretože poverenie preberá oprávnenia osoby, takže sa osoba musí rozhodnúť, že ich požičia. Nič tu nevytvára prístup z ničoho. Pripájanie sa dá tiež vypnúť pre celú organizáciu na <code>/admin/security?tab=programs</code> a táto odpoveď sa kontroluje, keď niekto pripojenie povoľuje, nie keď agent pripojenie začína."
+      "humanStep": "Na začiatku sú vybraté všetky požadované povolenia. Zrušte začiarknutie a vyberte ich jednotlivo alebo označte všetky a zrušte tie, ktoré nechcete udeliť. Pri individuálnom výbere nie je na začiatku označené žiadne povolenie. Tak či tak tu je ľudský krok, pretože poverenie preberá oprávnenia osoby, takže sa osoba musí rozhodnúť, že ich požičia. Nič tu nevytvára prístup z ničoho. Pripájanie sa dá tiež vypnúť pre celú organizáciu na <code>/admin/security?tab=programs</code> a táto odpoveď sa kontroluje, keď niekto pripojenie povoľuje, nie keď agent pripojenie začína."
     },
     "discovery": {
       "heading": "Objavovanie",
@@ -388,17 +388,17 @@
         "documentsRead": "Čítať dostupné znalostné priestory, dokumenty, tabuľky a dátové tabuľky.",
         "documentsWrite": "Vytvárať tímové dokumentové priestory a upravovať dokumenty a tabuľky. Meniť tabuľky a odstraňovať riadky, stĺpce alebo tabuľky. Spravovať zásady zdieľania a odobrať verejné odkazy tam, kde je to povolené.",
         "clientsRead": "Číta konverzácie, kontakty, newslettre, doručovacie reporty a nastavenia kanálov, ku ktorým máte prístup.",
-        "clientsWrite": "Spravuje konverzácie, kontakty, uložené odpovede, kanály, agentov kanálov a emailové podpisy. Pripravuje importy a newslettre, maže koncepty a ruší naplánované odosielania.",
-        "clientsSend": "Odosielava správy a kontrolovanú外 kavú komunikáciu. Odosie, naplánuje, otestuje alebo obnoví newslettery alebo vytvorí koncept opätovného odoslania. Pred odoslaním alebo naplánovaním must určiť cieľovú skupinu.",
-        "websiteTools": "Nástroje stránky registrovanej webovej stránky vášho tímu, ovládané v hostovanom prehliadači, ktorý môžete riadiť. Nikdy nezaškrtnuté, pokiaľ osoba nezaškrtne",
+        "clientsWrite": "Spravuje konverzácie, kontakty, uložené odpovede, kanály, agentov kanálov a emailové podpisy. Pripravuje importy a newslettre, maže koncepty a ruší naplánované odosielania. Pripravovať koncepty na opätovné odoslanie newsletterov.",
+        "clientsSend": "Odosielať správy a skontrolované oslovenia. Odosielať, plánovať, testovať alebo obnovovať rozosielanie newsletterov. Pred odoslaním alebo naplánovaním určiť cieľovú skupinu.",
+        "websiteTools": "Nástroje stránky registrovanej webovej stránky vášho tímu, ovládané v hostovanom prehliadači, ktorý môžete riadiť.",
         "agentsRead": "Agenti, ktorých vidíte, ako je každý nastavený a ktorým podagentom každý odovzdáva prácu",
-        "agentsWrite": "Vytvárať a spravovať agentov vrátane zručností, subagentov, kanálov, spúšťačov a nástrojov. Zákonné úpravy súborov používajú rozsah zápisu dokumentov a vyžadujú oprávnenie na úpravu daného agenta. Publikovanie vyžaduje schválenie.",
+        "agentsWrite": "Vytvárať a spravovať agentov vrátane zručností, subagentov, kanálov, spúšťačov a nástrojov. Upravovať <code>AGENTS.md</code> a <code>personality.md</code> agentov, ktorých máte aktuálne právo upravovať. Publikovanie vyžaduje schválenie.",
         "calendarRead": "Kalendár vášho tímu podľa toho, čo každý človek ukazuje, kedy sú ľudia spolu voľní, a vaše vlastné pracovné hodiny a voľno",
         "calendarWrite": "Mení dostupnosť a viditeľnosť, naplánuje schôdzky s pozvanými hosťami a vytvára, upravuje alebo maže kalendáre a udalosti uchovávané v Nessie.",
         "codingSessionsRead": "Číta konverzácie o programátorskej práci a povolené súbory na prepojených počítačoch v závislosti od prístupu k jednotlivým konverzáciám.",
         "codingSessionsExecute": "Spúšťa a riadi programátorskú prácu, žiada uchované importy a odoberá povolenia na import tam, kde je to povolené. Programátorská práca môže meniť súbory alebo spúšťať príkazy. Čítanie histórie si vyžaduje vlastné povolenie.",
-        "financeRead": "V rámci svojich oprávnení čítať finančné záznamy, výkazy a náhľady prevodov mien zvoleného tímu. Podrobnosti o klientoch si okrem toho vyžadujú Čítať klientov.",
-        "financeWrite": "Pripravovať finančné záznamy a ukladať nastavenia výkazov, exporty a koncepty faktúr. Kontrolovanie bankových súborov CSV a čítanie uložených exportov výkazov vyžaduje oba finančné rozsahy. Osoba stále importuje výpisy a schvaľuje finančné akcie.",
+        "financeRead": "V rámci svojich oprávnení čítať finančné záznamy, výkazy a náhľady prevodov mien zvoleného tímu. Podrobnosti o klientoch si okrem toho vyžadujú Čítať klientov. Zobrazovať náhľady bankových CSV, vyhľadávať zodpovedajúce doklady a sťahovať uložené výkazy.",
+        "financeWrite": "Pripravovať finančné záznamy a ukladať nastavenia výkazov, exporty a koncepty faktúr. Osoba stále importuje výpisy a schvaľuje finančné akcie.",
         "mailRead": "Vyhľadávanie a čítanie aktívnej pošty v schránkach, ktoré schválite, alebo ktoré sprístupní nastavenie prístupu k účtu."
       },
       "missingScope": "Volanie bez rozsahu, ktorý potrebuje, sa vráti ako výsledok nástroja pomenúvajúci rozsah, o ktorý treba požiadať, a nie ako chyba prenosu, takže model môže nahlásiť niečo užitočné namiesto toho, aby sa opakovane pokúšal o tú istú stenu.",
@@ -426,7 +426,7 @@
       "intro": "Niektoré akcie majú samostatné požiadavky.",
       "items": [
         "Súkromné spúšťače sú viditeľné iba ich vlastníkovi a bežne sa spúšťajú v jeho mene. Spúšťače v rozsahu celého tímu sa bežne spúšťajú v mene agenta. Sentry webhooky a spúšťače workflow majú svoje vlastné oprávnenia. Zmeny spúšťačov MCP okrem toho vyžadujú prístup vlastníka alebo správcu organizácie.",
-        "Výkazy o newsletteroch sú len na čítanie. Opätovné odoslanie vytvorí koncept. Pred doručením vyriešte nové publikum.",
+        "Výkazy o newsletteroch sú len na čítanie. Pred doručením vyriešte nové publikum.",
         "Schvaľuje publikovanie dokumentov v Nessie. Finančné akcie ako zachytávanie peňazí, schvaľovanie výkazov a vystavovanie alebo odosielanie faktúr aj naďalej vyžadujú človeka."
       ]
     }

@@ -370,7 +370,7 @@
         "Bir kişi, oturum açmışken o URI’yi <code>/settings/security</code> adresinde açar. Hangi ajanın istediğini, hangi hesap olarak çalışacağını, ne zamana kadar ve tam olarak neler yapabileceğini görür — ve <strong>İzin ver</strong> ya da <strong>İzin verme</strong>’yi seçer.",
         "Ajan, <code>deviceCode</code> ile <code>POST /mcp/auth/token</code>’ı yoklar; <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> ve <code>access_denied</code>’a uyar. Başarıda <code>{ access_token, token_type, scope, expires_at }</code> alır. <code>\"refresh\": true</code> ile başlatılan bir ajan ayrıca <code>refresh_token</code> ve <code>expires_in</code> alır, yenilemeyi aynı rotadan yapar ve kullanıldığı sürece bağlantısını korur."
       ],
-      "humanStep": "Her iki durumda da bir insan adımı vardır, çünkü kimlik bilgisi bir kişinin yetkilerini devralır; bu yüzden bir kişinin onları ödünç vermeyi seçmesi gerekir. Burada hiçbir şey hiçlikten erişim üretmez. Bağlanma, <code>/admin/security?tab=programs</code> adresinde tüm bir kuruluş için de kapatılabilir ve bu yanıt, bir bağlantıya birisi izin verirken denetlenir; bir ajan bir bağlantı başlattığında değil."
+      "humanStep": "Başlangıçta istenen tüm izinler seçilidir. İzinleri tek tek seçmek için işareti kaldırın veya tümünü seçip vermek istemediklerinizin işaretini kaldırın. Tek tek seçim moduna geçildiğinde başlangıçta hiçbir izin işaretli değildir. Her iki durumda da bir insan adımı vardır, çünkü kimlik bilgisi bir kişinin yetkilerini devralır; bu yüzden bir kişinin onları ödünç vermeyi seçmesi gerekir. Burada hiçbir şey hiçlikten erişim üretmez. Bağlanma, <code>/admin/security?tab=programs</code> adresinde tüm bir kuruluş için de kapatılabilir ve bu yanıt, bir bağlantıya birisi izin verirken denetlenir; bir ajan bir bağlantı başlattığında değil."
     },
     "discovery": {
       "heading": "Keşif",
@@ -388,17 +388,17 @@
         "documentsRead": "Erişilebilir bilgi alanlarını, belgeleri,电子 sayfaları ve tabloları okur.",
         "documentsWrite": "Ekip belge alanları oluşturur; belgeleri ve电子 sayfalarını düzenler. Tabloları değiştirir, satır, sütun veya tablo siler. Paylaşım politikasını yönetir ve izin verilen yerlerde herkese açık bağlantıları iptal eder.",
         "clientsRead": "Erişebildiğiniz sohbetleri, kişileri, bültenleri, teslimat raporlarını ve kanal ayarlarını okuyun.",
-        "clientsWrite": "Sohbetleri, kişileri, kayıtlı yanıtları, kanalları, kanal ajanlarını ve e-posta imzalarını yönetin. İçe aktarmaları ve bültenleri hazırlayın, taslakları silin ve zamanlanmış gönderimleri iptal edin.",
-        "clientsSend": "Mesajlar ve gözden geçirilmiş dış iletişim gönderin. Bültenleri gönderin, zamanlayın, test edin veya sürdürün ya da yeniden gönderme taslağı oluşturun. Göndermeden veya zamanlamadan önce kitleyi netleştirin.",
-        "websiteTools": "Ekibinizin kayıtlı web sitesinin sayfa araçları, kontrol edebileceğiniz barındırılan bir tarayıcıda işletilir. Kişi işaretlemedikçe asla işaretlenmez",
+        "clientsWrite": "Sohbetleri, kişileri, kayıtlı yanıtları, kanalları, kanal ajanlarını ve e-posta imzalarını yönetin. İçe aktarmaları ve bültenleri hazırlayın, taslakları silin ve zamanlanmış gönderimleri iptal edin. Bültenleri yeniden göndermek için taslak hazırlayın.",
+        "clientsSend": "Mesajlar ve gözden geçirilmiş dış iletişim gönderin. Bültenleri gönderin, zamanlayın, test edin veya sürdürün. Göndermeden veya zamanlamadan önce kitleyi netleştirin.",
+        "websiteTools": "Ekibinizin kayıtlı web sitesinin sayfa araçları, kontrol edebileceğiniz barındırılan bir tarayıcıda işletilir.",
         "agentsRead": "Görebildiğiniz ajanlar, her birinin nasıl kurulduğu ve hangi alt ajanlara iş devrettiği",
-        "agentsWrite": "Ajanları, beceriler, alt ajanlar, kanallar, tetikleyiciler ve araçlar dahil olmak üzere oluşturur ve yönetir. Çekirdek dosya düzenlemeleri belge yazma kapsamını kullanır ve ilgili ajanı düzenleme yetkisi gerektirir. Yayımlama onay gerektirir.",
+        "agentsWrite": "Ajanları, beceriler, alt ajanlar, kanallar, tetikleyiciler ve araçlar dahil olmak üzere oluşturur ve yönetir. Şu anda düzenleme yetkiniz olan ajanların <code>AGENTS.md</code> ve <code>personality.md</code> dosyalarını düzenleyin. Yayımlama onay gerektirir.",
         "calendarRead": "Ekibinizin takvimi, her kişinin gösterdiği ölçüde, insanların birlikte boş olduğu zamanlar ve sizin çalışma saatleriniz ile izinleriniz",
         "calendarWrite": "Uygunluk ve görünürlüğü değiştirin, davetlileri çağıran toplantılar zamanlayın ve Nessie'de tutulan takvimleri ile etkinlikleri oluşturun, düzenleyin veya silin.",
         "codingSessionsRead": "Bağlı bilgisayarlardaki kodlama sohbetlerini ve izin verilen dosyaları, her bir sohbete erişime tabi olarak okuyun.",
         "codingSessionsExecute": "Kodlama çalışmalarını başlatın ve yönetin, saklanan içe aktarımları isteyin ve izin verilen yerlerde içe aktarma yetkilerini iptal edin. Kodlama çalışmaları dosyaları değiştirebilir veya komutlar çalıştırabilir. Geçmişi okumak kendi iznini gerektirir.",
-        "financeRead": "İzinleriniz kapsamında seçilen ekibin Finans kayıtlarını, raporlarını ve para birimi dönüşümü ön izlemelerini okur. Müşteri ayrıntıları için ayrıca Müşterileri Oku gereklidir.",
-        "financeWrite": "Finans kayıtları hazırlar; raporlama ayarlarını, dışa aktarımları ve fatura taslaklarını kaydeder. Banka CSV'lerini gözden geçirmek ve kaydedilmiş rapor dışa aktarımlarını okumak her iki Finans kapsamını da gerektirir. Bir kişi yine de ekstreları içe aktarır ve finansal işlemleri onaylar.",
+        "financeRead": "İzinleriniz kapsamında seçilen ekibin Finans kayıtlarını, raporlarını ve para birimi dönüşümü ön izlemelerini okur. Müşteri ayrıntıları için ayrıca Müşterileri Oku gereklidir. Banka CSV dosyalarını önizleyin, eşleşen makbuzları bulun ve kaydedilmiş raporları indirin.",
+        "financeWrite": "Finans kayıtları hazırlar; raporlama ayarlarını, dışa aktarımları ve fatura taslaklarını kaydeder. Bir kişi yine de ekstreları içe aktarır ve finansal işlemleri onaylar.",
         "mailRead": "Onayladığınız posta kutularında veya hesap erişimi ayarının kullanımınıza açtığı postalarda canlı arama yapın ve okuyun."
       },
       "missingScope": "Gereken kapsam olmadan yapılan bir çağrı, bir aktarım hatası olarak değil, istenecek kapsamı adlandıran bir araç sonucu olarak döner; böylece model bir duvara çarpıp yeniden denemek yerine yararlı bir şey bildirebilir.",
@@ -426,7 +426,7 @@
       "intro": "Bazı işlemlerin ayrı gereksinimleri vardır.",
       "items": [
         "Özel tetikleyiciler yalnızca sahibine görünür ve genellikle o kişi adına çalışır. Ekip genelindeki tetikleyiciler genellikle ajan adına çalışır. Sentry webhook'larının ve iş akışı tetikleyicilerinin kendi yetkileri vardır. MCP tetikleyici değişiklikleri ayrıca organisation owner veya admin erişimi gerektirir.",
-        "Bülten raporları salt okunurdur. Yeniden gönderim bir taslak oluşturur. Gönderimden önce yeni kitleyi netleştirin.",
+        "Bülten raporları salt okunurdur. Gönderimden önce yeni kitleyi netleştirin.",
         "Nessie'de belge yayımlamayı onaylayın. Para kaydetme, beyanname onaylama ve fatura düzenleme veya gönderme gibi Finans işlemleri yine bir insan gerektirir."
       ]
     }

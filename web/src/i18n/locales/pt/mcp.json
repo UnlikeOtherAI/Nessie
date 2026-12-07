@@ -370,7 +370,7 @@
         "Uma pessoa abre esse URI com sessão iniciada, em <code>/settings/security</code>. Vê qual agente está a pedir, em nome de que conta trabalharia, até quando, e exatamente o que poderia fazer — e escolhe <strong>Permitir</strong> ou <strong>Não permitir</strong>.",
         "O agente consulta <code>POST /mcp/auth/token</code> com o <code>deviceCode</code>, respeitando <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> e <code>access_denied</code>. Em caso de sucesso, recebe <code>{ access_token, token_type, scope, expires_at }</code>. Um agente que começou com <code>\"refresh\": true</code> recebe também <code>refresh_token</code> e <code>expires_in</code>, renova na mesma rota e mantém a ligação enquanto for usada."
       ],
-      "humanStep": "De qualquer forma existe um passo humano, porque a credencial herda os direitos de uma pessoa, por isso uma pessoa tem de escolher emprestá-los. Nada aqui cria acesso a partir do nada. Ligar pode também ser desativado para uma organização inteira em <code>/admin/security?tab=programs</code>, e essa resposta é verificada quando alguém permite uma ligação, e não quando um agente a inicia."
+      "humanStep": "Todas as permissões solicitadas estão selecionadas. Desmarque a opção para escolhê-las individualmente ou selecione todas e remova as que não quiser conceder. No modo de seleção individual, nenhuma permissão está marcada de início. De qualquer forma existe um passo humano, porque a credencial herda os direitos de uma pessoa, por isso uma pessoa tem de escolher emprestá-los. Nada aqui cria acesso a partir do nada. Ligar pode também ser desativado para uma organização inteira em <code>/admin/security?tab=programs</code>, e essa resposta é verificada quando alguém permite uma ligação, e não quando um agente a inicia."
     },
     "discovery": {
       "heading": "Descoberta",
@@ -388,17 +388,17 @@
         "documentsRead": "Ler espaços de conhecimento, documentos, planilhas e tabelas acessíveis.",
         "documentsWrite": "Criar espaços de documentos da equipe e editar documentos e planilhas. Alterar tabelas e excluir linhas, colunas ou tabelas. Gerenciar a política de compartilhamento e revogar links públicos quando permitido.",
         "clientsRead": "Ler conversas, contatos, newsletters, relatórios de entrega e configurações de canal aos quais você tem acesso.",
-        "clientsWrite": "Gerenciar conversas, contatos, respostas salvas, canais, agentes de canal e assinaturas de e-mail. Preparar importações e newsletters, excluir rascunhos e cancelar envios agendados.",
-        "clientsSend": "Enviar mensagens e contatos externos revisados. Enviar, agendar, testar ou retomar newsletters, ou criar um rascunho de reenvio. Defina o público antes de enviar ou agendar.",
-        "websiteTools": "As ferramentas de página do site registado da sua equipa, operadas num navegador alojado que pode controlar. Nunca marcado a não ser que a pessoa o marque",
+        "clientsWrite": "Gerenciar conversas, contatos, respostas salvas, canais, agentes de canal e assinaturas de e-mail. Preparar importações e newsletters, excluir rascunhos e cancelar envios agendados. Preparar rascunhos para reenviar newsletters.",
+        "clientsSend": "Enviar mensagens e contatos externos revisados. Enviar, agendar, testar ou retomar newsletters. Defina o público antes de enviar ou agendar.",
+        "websiteTools": "As ferramentas de página do site registado da sua equipa, operadas num navegador alojado que pode controlar.",
         "agentsRead": "Os agentes que vê, como está configurado cada um e a quais subagentes entrega trabalho",
-        "agentsWrite": "Criar e gerenciar agentes, incluindo habilidades, subagentes, canais, gatilhos e ferramentas. As edições principais de arquivos usam o escopo de escrita de documentos e exigem autoridade para editar aquele agente. A publicação requer aprovação.",
+        "agentsWrite": "Criar e gerenciar agentes, incluindo habilidades, subagentes, canais, gatilhos e ferramentas. Editar <code>AGENTS.md</code> e <code>personality.md</code> dos agentes que tem atualmente permissão para editar. A publicação requer aprovação.",
         "calendarRead": "O calendário da sua equipa, tal como cada pessoa o mostra, quando as pessoas estão livres em conjunto, e o seu próprio horário de trabalho e as suas ausências",
         "calendarWrite": "Alterar disponibilidade e visibilidade, agendar reuniões que convidam participantes e criar, editar ou excluir calendários e eventos mantidos no Nessie.",
         "codingSessionsRead": "Ler conversas de codificação e arquivos permitidos em computadores conectados, conforme o acesso a cada conversa.",
         "codingSessionsExecute": "Iniciar e controlar trabalho de codificação, solicitar importações retidas e revogar concessões de importação quando permitido. O trabalho de codificação pode alterar arquivos ou executar comandos. Ler o histórico requer sua própria permissão.",
-        "financeRead": "Ler os registros financeiros, relatórios e prévias de conversão de moeda da equipe selecionada dentro das suas permissões. Os detalhes do cliente também exigem Ler Clientes.",
-        "financeWrite": "Preparar registros financeiros e salvar configurações de relatórios, exportações e rascunhos de faturas. Revisar CSVs bancários e ler exportações de relatórios salvos exige ambos os escopos de Finanças. Uma pessoa ainda importa extratos e aprova ações financeiras.",
+        "financeRead": "Ler os registros financeiros, relatórios e prévias de conversão de moeda da equipe selecionada dentro das suas permissões. Os detalhes do cliente também exigem Ler Clientes. Pré-visualizar ficheiros CSV bancários, encontrar recibos correspondentes e descarregar relatórios guardados.",
+        "financeWrite": "Preparar registros financeiros e salvar configurações de relatórios, exportações e rascunhos de faturas. Uma pessoa ainda importa extratos e aprova ações financeiras.",
         "mailRead": "Pesquise e leia e-mails em tempo real nas caixas de correio que você aprovar ou que a configuração de acesso à conta tornar disponíveis."
       },
       "missingScope": "Uma chamada sem o âmbito de que precisa volta como resultado de ferramenta a indicar o âmbito que deve pedir, e não como erro de transporte, para que o modelo possa reportar algo útil em vez de insistir contra uma parede.",
@@ -426,7 +426,7 @@
       "intro": "Algumas ações têm requisitos separados.",
       "items": [
         "Gatilhos privados são visíveis apenas para seu proprietário e normalmente são executados como essa pessoa. Gatilhos de equipe normalmente são executados como o agente. Webhooks do Sentry e gatilhos de fluxo de trabalho têm autoridade própria. Alterações de gatilhos do MCP também exigem acesso de proprietário ou administrador da organização.",
-        "Os relatórios de newsletter são somente leitura. Um reenvio cria um rascunho. Resolva o novo público antes do envio.",
+        "Os relatórios de newsletter são somente leitura. Resolva o novo público antes do envio.",
         "Aprovar a publicação de documentos no Nessie. Ações Financeiras, como registrar dinheiro, aprovar extratos e emitir ou enviar faturas, ainda exigem uma pessoa."
       ]
     }

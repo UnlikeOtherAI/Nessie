@@ -370,7 +370,7 @@
         "Oseba, prijavljena, odpre ta URI na <code>/settings/security</code>. Vidi, kateri agent sprašuje, v čigavem imenu bi deloval, do kdaj in natančno, kaj bi lahko počel – in izbere <strong>Dovoli</strong> ali <strong>Ne dovoli</strong>.",
         "Agent anketira <code>POST /mcp/auth/token</code> z <code>deviceCode</code>, pri čemer upošteva <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> in <code>access_denied</code>. Ob uspehu prejme <code>{ access_token, token_type, scope, expires_at }</code>. Agent, ki je začel z <code>\"refresh\": true</code>, prejme tudi <code>refresh_token</code> in <code>expires_in</code>, se osvežuje na isti poti in ohrani povezavo, dokler jo uporablja."
       ],
-      "humanStep": "Vedno obstaja človeški korak, ker poverilnica podeduje upravičenja osebe, zato se mora oseba odločiti, da jih posodi. Tukaj nič ne ustvari dostopa iz nič. Povezovanje lahko za celo organizacijo izklopite na <code>/admin/security?tab=programs</code>, ta odgovor pa se preveri, ko nekdo dovoli povezavo, ne ko agent začne eno."
+      "humanStep": "Sprva so izbrana vsa zahtevana dovoljenja. Odstranite kljukico, če jih želite izbrati posamično, ali označite vsa in nato odstranite neželena. Pri posameznem izbiranju sprva ni označeno nobeno dovoljenje. Vedno obstaja človeški korak, ker poverilnica podeduje upravičenja osebe, zato se mora oseba odločiti, da jih posodi. Tukaj nič ne ustvari dostopa iz nič. Povezovanje lahko za celo organizacijo izklopite na <code>/admin/security?tab=programs</code>, ta odgovor pa se preveri, ko nekdo dovoli povezavo, ne ko agent začne eno."
     },
     "discovery": {
       "heading": "Odkrivanje",
@@ -388,17 +388,17 @@
         "documentsRead": "Branje dostopnih prostotov znanja, dokumentov, preglednic in tabel.",
         "documentsWrite": "Ustvarjanje dokumentnih prostorov ekipe ter urejanje dokumentov in preglednic. Spreminjanje tabel ter brisanje vrstic, stolpcev ali tabel. Upravljanje politike souporabe in preklic javnih povezav, kjer je to dovoljeno.",
         "clientsRead": "Preberite pogovore, stike, novice, poročila o dostavi in nastavitve kanalov, do katerih imate dostop.",
-        "clientsWrite": "Upravljajte pogovore, stike, shranjene odgovore, kanale, agente kanalov in e-poštnih podpise. Pripravite uvoze in novice, izbrišite osnutke ter prekinite načrtovana pošiljanja.",
-        "clientsSend": "Pošiljajte sporočila in pregledane obvestila. Pošiljajte, načrtujte, preizkušajte ali nadaljujete novice ter ustvarite osnutek za ponovno pošiljanje. Zastopstvo prejemnikov je treba razrešiti pred pošiljanjem ali načrtovanjem.",
-        "websiteTools": "Orodja strani registriranega spletnega mesta vaše ekipe, upravljana v gostovanem brskalniku, ki ga lahko nadzirate. Nikoli ni označeno, dokler ga oseba ne označi",
+        "clientsWrite": "Upravljajte pogovore, stike, shranjene odgovore, kanale, agente kanalov in e-poštnih podpise. Pripravite uvoze in novice, izbrišite osnutke ter prekinite načrtovana pošiljanja. Priprava osnutkov za ponovno pošiljanje novičnikov.",
+        "clientsSend": "Pošiljajte sporočila in pregledane obvestila. Pošiljajte, načrtujte, preizkušajte ali nadaljujete novice. Zastopstvo prejemnikov je treba razrešiti pred pošiljanjem ali načrtovanjem.",
+        "websiteTools": "Orodja strani registriranega spletnega mesta vaše ekipe, upravljana v gostovanem brskalniku, ki ga lahko nadzirate.",
         "agentsRead": "Agenti, ki jih vidite, kako je vsak nastavljen in katerim podagentom vsak preda delo",
-        "agentsWrite": "Ustvarjanje in upravljanje agentov, vključno z veščinami, podagenti, kanali, sprožilci in orodji. Osnovni popravki datotek uporabijo obseg pisanja dokumentov in zahtevajo pooblastilo za urejanje tega agenta. Objava zahteva odobritev.",
+        "agentsWrite": "Ustvarjanje in upravljanje agentov, vključno z veščinami, podagenti, kanali, sprožilci in orodji. Urejanje datotek <code>AGENTS.md</code> in <code>personality.md</code> za agente, ki jih trenutno smete urejati. Objava zahteva odobritev.",
         "calendarRead": "Koledar vaše ekipe, kakor ga vsaka oseba prikazuje, kdaj so ljudje skupaj prosti ter vaš lastni delovni čas in dopust",
         "calendarWrite": "Spremenite razpoložljivost in vidnost, načrtujte sestanke s povabljenimi gosti ter ustvarjajte, urejajte ali brišite koledarje in dogodke, shranjene v Nessie.",
         "codingSessionsRead": "Preberite programske pogovore in dovoljene datoteke na povezanih računalnikih, odvisno od dostopa do vsakega pogovora.",
         "codingSessionsExecute": "Začnite in vodite programsko delo, zahtevajte ohranjene uvoze in prekličite dovoljenja za uvoz tam, kjer je to dovoljeno. Programsko delo lahko spreminja datoteke ali izvaja ukaze. Za branje zgodovine je potrebno ločeno dovoljenje.",
-        "financeRead": "Branje financek, poročil in predogledov pretvorbe valute izbrane ekipe v okviru vaših dovoljenj. Podrobnosti o strankah zahtevajo tudi Read Clients (Branje strank).",
-        "financeWrite": "Priprava financek in shranjevanje nastavitev poročanja, izvozov ter osnutkov računov. Pregled bančnih CSV-ja in branje shranjenih izvozov poročil zahteva oba finance obsega. Oseba še vedno uvozi izpiske in odobri finančna dejanja.",
+        "financeRead": "Branje financek, poročil in predogledov pretvorbe valute izbrane ekipe v okviru vaših dovoljenj. Podrobnosti o strankah zahtevajo tudi Read Clients (Branje strank). Predogled bančnih datotek CSV, iskanje ujemajočih se potrdil in prenos shranjenih poročil.",
+        "financeWrite": "Priprava financek in shranjevanje nastavitev poročanja, izvozov ter osnutkov računov. Oseba še vedno uvozi izpiske in odobri finančna dejanja.",
         "mailRead": "Iskanje in branje e-pošte v živo v poštnih predalih, ki jih odobrite ali ki jih omogoči nastavitev dostopa do računa."
       },
       "missingScope": "Klic brez obsega, ki ga potrebuje, se vrne kot rezultat orodja, ki imenuje obseg, ki ga je treba zahtevati, ne kot napaka prenosa, zato lahko model poroča o nečem uporabnem, namesto da bi se ponavljal ob zid.",
@@ -426,7 +426,7 @@
       "intro": "Nekatera dejanja imajo ločene zahteve.",
       "items": [
         "Zasebni sprožilci so vidni samo njihovemu lastniku in se običajno izvajajo v imenu te osebe. Sprožilci na ravni ekipe se običajno izvajajo v imenu agenta. Sentryjevi webhooki in delovni sprožilci imajo svoja pooblastila. Spremembe MCP sprožilcev zahtevajo tudi dostavo lastnika ali skrbnika organizacije.",
-        "Poročila novičnikov so samo za branje. Ponovno pošiljanje ustvari osnutek. Najprej razrešite novo publiko, šele nato je dostava mogoča.",
+        "Poročila novičnikov so samo za branje. Najprej razrešite novo publiko, šele nato je dostava mogoča.",
         "Odobrite objavo dokumentov v Nessie. Dejanja Finance, kot so evidentiranje denarja, potrditev izpiskov ter izdaja ali pošiljanje računov, še vedno zahtevajo osebo."
       ]
     }
