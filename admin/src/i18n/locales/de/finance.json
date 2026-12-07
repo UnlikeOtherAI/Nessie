@@ -201,8 +201,17 @@
     "statement": "Kontoauszugszeilen",
     "statementHint": "Bis zu 1.000 CSV-Zeilen mit der Kopfzeile reference,date,description,amount einfügen. Datum als JJJJ-MM-TT und Beträge mit Vorzeichen angeben.",
     "signedHint": "Einnahmen positiv und Ausgaben negativ eingeben.",
+    "merchant": "Händler",
+    "vatAmount": "Ausgewiesener Mehrwertsteuerbetrag",
+    "scanDetails": "Belegdaten auslesen",
+    "scanConsent": "Das Modell Ihres Teams liest den Beleg bei Bedarf mit dem zugelassenen OCR-Dienst. Es können Kosten entstehen.",
+    "scanState": {
+      "reading": "Beleg wird gelesen…",
+      "review": "Vergleichen Sie die Angaben vor dem Speichern mit dem Original.",
+      "manual": "Die Angaben konnten nicht gelesen werden. Geben Sie sie selbst ein oder versuchen Sie es erneut."
+    },
     "photographReceipt": "Beleg fotografieren",
-    "originalHint": "PDF, JPEG oder PNG, bis zu 5 MiB.",
+    "originalHint": "PDF, JPEG oder PNG, bis zu 10 MiB.",
     "interval": "Wiederholen alle",
     "unit": "Zeiteinheit",
     "day": "Tage",
@@ -385,7 +394,7 @@
       "source": "Gewählt aus",
       "fromSuggestion": "Vorschlag"
     },
-    "receiptFile": "Wählen Sie eine PDF-, JPEG- oder PNG-Datei mit höchstens 5 MiB.",
+    "receiptFile": "Wählen Sie eine PDF-, JPEG- oder PNG-Datei mit höchstens 10 MiB.",
     "storageQuota": "Der Speicher des Teams ist voll, daher wurde der Beleg nicht gespeichert. Geben Sie Speicher frei oder bitten Sie einen Administrator, das Limit zu erhöhen, und fügen Sie den Beleg erneut hinzu.",
     "receiptCredits": "Das Team hat keine KI-Credits mehr, daher wurde kein Vorschlag erstellt.",
     "receiptHistory": {

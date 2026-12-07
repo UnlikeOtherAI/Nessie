@@ -1,6 +1,16 @@
 import { FinanceCashReceiptLegacyDetailSchema, type FinanceCashReceiptDetail } from '@nessie/schemas/finance-cash'
 import { FinanceCashError } from './values.js'
 
+function omitPrinted<T extends { merchant?: string | null; vatAmount?: string | null }>(facts: T) {
+  const { merchant: _merchant, vatAmount: _vatAmount, ...earlier } = facts
+  return earlier
+}
+
+export function omitPrintedDetails(detail: FinanceCashReceiptDetail): FinanceCashReceiptDetail {
+  return { ...omitPrinted(detail), history: detail.history.map(event =>
+    event.kind === 'edited' ? { ...event, previous: omitPrinted(event.previous) } : event) }
+}
+
 function legacyLines(lines: NonNullable<FinanceCashReceiptDetail['lines']>) {
   const rows = lines.rows.map(({ priceBasis, taxAmount: _taxAmount, ...line }) => {
     if (priceBasis === 'inclusive') throw new FinanceCashError('receipt_upgrade_required')

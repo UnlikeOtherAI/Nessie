@@ -70,7 +70,7 @@
   },
   "receipts": {
     "summary": "Ausgabenbelege: die Originaldatei und ob die Ausgabe gebucht ist.",
-    "add": "Wählen Sie „{{original}}“ (PDF, JPEG oder PNG bis 5 MiB) und geben Sie „{{description}}“, „{{date}}“, „{{currency}}“ und „{{amount}}“ ein. „{{number}}“ und „{{supplier}}“ sind optional.",
+    "add": "Wählen Sie „{{original}}“ (PDF, JPEG oder PNG bis 10 MiB) und geben Sie „{{description}}“, „{{date}}“, „{{currency}}“ und „{{amount}}“ ein. „{{number}}“ und „{{supplier}}“ sind optional.",
     "suggestion": "Im Formular ist „{{skip}}“ vorausgewählt. Wählen Sie „{{suggest}}“, um nach dem Speichern des Belegs einen Vorschlag anzufordern. Öffnen Sie den gespeicherten Beleg, um die Kategorie zu prüfen und zu bestätigen.",
     "open": "Ausgabe buchen, Beleg bearbeiten, verknüpfen oder ungültig machen.",
     "clientPayments": "Diese Belege sind Ausgaben. Von Kunden erhaltenes Geld wird unter „{{settlements}}“ erfasst.",

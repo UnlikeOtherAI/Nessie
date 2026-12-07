@@ -1,5 +1,5 @@
 {
   "schema": 1,
   "title": "Photograph an expense receipt",
-  "changes": ["In Finance → Receipts, choose Add receipt to photograph a receipt on a supported phone or attach a scan. Check the photo before saving it to your team."]
+  "changes": ["In Finance → Receipts, choose Add receipt to photograph a receipt on a supported phone or attach a scan. Choose Read receipt details to fill in the printed merchant, date, total, currency and VAT. Review the fields before saving."]
 }
