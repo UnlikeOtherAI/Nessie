@@ -12,11 +12,11 @@ export const programHandoffLocation = ({ origin, pathname, search }: Pick<Locati
   const request = params.get('authorize')
   if (!request || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(request) || params.has('browser')) return null
   const path = `${pathname}?authorize=${request}`
-  return { launch: origin === webOrigin, appUrl: appOrigin + path, browserUrl: webOrigin + path + '&browser=1' }
+  return { launch: origin === webOrigin, appUrl: appOrigin + path, retryUrl: webOrigin + path, browserUrl: webOrigin + path + '&browser=1' }
 }
 
-export const ProgramAppHandoff = ({ launch, appUrl, browserUrl }: {
-  launch: boolean; appUrl: string; browserUrl: string
+export const ProgramAppHandoff = ({ launch, appUrl, retryUrl, browserUrl }: {
+  launch: boolean; appUrl: string; retryUrl: string; browserUrl: string
 }) => {
   const { t } = useTranslation('settings')
   const opened = useRef(false)
@@ -29,7 +29,7 @@ export const ProgramAppHandoff = ({ launch, appUrl, browserUrl }: {
     <h1 className="team-opening__name">{t(launch ? 'pairedAgents.openingApp' : 'pairedAgents.authorizeTitle')}</h1>
     <p className="team-opening__detail">{t('pairedAgents.reviewInApp')}</p>
     <EntryCardActions>
-      {launch && <a className="admin-button admin-button-primary" href={appUrl}>{t('pairedAgents.openApp')}</a>}
+      <a className="admin-button admin-button-primary" href={launch ? appUrl : retryUrl}>{t('pairedAgents.openApp')}</a>
       <a className="admin-button admin-button-secondary" href={browserUrl}>{t('pairedAgents.useBrowser')}</a>
     </EntryCardActions>
   </EntryCard>
