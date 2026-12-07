@@ -6,7 +6,7 @@ import { useFinancePageAdmission, useFinancePageRead } from '../../../../facades
 import { payrollError } from '../../../../facades/finance-payroll/api'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { Skeleton } from '../../../primitives/Skeleton'
-import { Textarea } from '../../../shared/FormControls'
+import { Select, Textarea } from '../../../shared/FormControls'
 import { FinanceInput } from '../FinanceDateInput'
 import { FormField } from '../../../shared/FormField'
 import { KeyValueList } from '../../../shared/KeyValueList'
@@ -129,13 +129,13 @@ function RequestForm({ employmentId, categories: available, canUse, close, refre
   }
   return <form className="grid max-w-xl justify-items-start gap-3" onSubmit={event => { event.preventDefault(); void submit() }}>
     <FormField label={t('details.whatChanged')}>
-      <select className="admin-input" value={category} required disabled={busy} onChange={event => {
+      <Select value={category} required disabled={busy} onChange={event => {
         setCategory(event.currentTarget.value as Category | '')
         setKey(crypto.randomUUID())
       }}>
         <option value="">{t('choose')}</option>
         {available.map(value => <option key={value} value={value}>{t('details.category.' + value)}</option>)}
-      </select>
+      </Select>
     </FormField>
     <FormField label={t('details.correction')}>
       <Textarea required maxLength={500} value={correction} disabled={busy} onChange={event => {
