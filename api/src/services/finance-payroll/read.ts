@@ -3,7 +3,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { EmployerDetailsSchema } from '@nessie/schemas/finance-payroll-setup'
 import { nextPayrollPeriod } from '../payroll-setup/schedule.js'
-import { payrollReview } from './review.js'
+import { payrollReview, staleTermEmployees } from './review.js'
 import { approvalCoverage, approvalLimits } from '../payroll-setup/approvals.js'
 import { PayrollAccessSchema, PayrollDetailSchema, PayrollHomeSchema } from '@nessie/schemas/finance-payroll-records'
 import { FinanceNativeAccessError, prepareFinanceNativeAccess,
@@ -46,7 +46,7 @@ export async function payrollHome(db: PrismaClient, actor: AuthorizedActionConte
     const snapshot = await db.$transaction(async tx => {
       const restricted = limit !== null
       const employees = peopleVisible && !restricted ? await tx.payrollEmployee.findMany({ where: { book },
-        orderBy: { employeeNumber: 'asc' }, include: { terms: { orderBy: { effectiveOn: 'desc' },
+        orderBy: { employeeNumber: 'asc' }, include: { terms: { orderBy: [{ effectiveOn: 'desc' }, { supersededAt: { sort: 'desc', nulls: 'first' } }],
           include: { department: { select: { name: true } } } } } }) : []
       const periods = runsVisible ? await tx.payrollPeriod.findMany({ where: { book, ...(!readDraft && { status: 'finalized' }),
         ...(restricted && { entries: { some: { term: { departmentId: { in: limit } } } } }) },
@@ -60,7 +60,8 @@ export async function payrollHome(db: PrismaClient, actor: AuthorizedActionConte
       const today = new Date()
       return { employees: employees.map(employee => ({ id: employee.id, employerId: employee.employerId,
         employeeNumber: employee.employeeNumber, terms: employee.terms.map(term => ({ ...termRecord(term),
-          departmentId: term.departmentId, departmentName: term.department?.name ?? null })) })),
+          departmentId: term.departmentId, departmentName: term.department?.name ?? null,
+          replacesTermId: term.replacesTermId, reason: term.reason, superseded: !!term.supersededAt })) })),
         periods: periods.map(p => ({ ...periodRecord(p), ...(restricted && { reason: null }) })),
         employers: choices.flatMap(e => {
           const version = e.versions.find(v => v.effectiveOn <= today) ?? e.versions.at(-1)
@@ -100,12 +101,13 @@ export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionCon
       })
       const pending = approvalCoverage(entries.map(e => e.departmentId), limit,
         period.approvals.filter(a => a.version === period.version).map(a => a.groupKey)).eligible
-      const canApprove = period.status === 'draft' && !!pending.length && grants.has('runApprove')
+      const staleTermEmployeeIds = await staleTermEmployees(tx, period, entries)
+      const canApprove = !staleTermEmployeeIds.length && period.status === 'draft' && !!pending.length && grants.has('runApprove')
         && (!period.secondApprover || !await wasPreparedBy(tx, period.bookId, id, actor.actor.actorId))
       const mayEdit = limit === null && grants.has('runEdit') && grants.has('peopleView')
       const review = await payrollReview(tx, period, entries, limit, mayEdit)
       return PayrollDetailSchema.parse({ ...periodRecord(period), ...(limit !== null && { reason: null }), ...review,
-        entries, outsideDepartmentCount: period._count.entries - entries.length, canApprove })
+        entries, staleTermEmployeeIds, outsideDepartmentCount: period._count.entries - entries.length, canApprove })
     }, { isolationLevel: 'RepeatableRead' })
     await recheckLimit(db, actor, limit)
     return result

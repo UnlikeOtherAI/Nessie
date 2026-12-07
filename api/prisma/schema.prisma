@@ -20513,6 +20513,12 @@ model PayrollTerm {
   bookId      String @map("book_id") @db.Uuid
   employeeId  String @map("employee_id") @db.Uuid
   effectiveOn DateTime @map("effective_on") @db.Date
+  supersededAt DateTime? @map("superseded_at") @db.Timestamptz(3)
+  replacesTermId String? @map("replaces_term_id") @db.Uuid
+  affectedPeriodIds String[] @default([]) @map("affected_period_ids") @db.Uuid
+  reason      String? @db.VarChar(250)
+  replaces    PayrollTerm? @relation("PayrollTermCorrections", fields: [bookId, employeeId, replacesTermId], references: [bookId, employeeId, id], onDelete: Restrict, onUpdate: NoAction, map: "payroll_terms_replacement_fkey")
+  replacements PayrollTerm[] @relation("PayrollTermCorrections")
   jobTitle    String @map("job_title")
   country     String @db.Char(2)
   currency    String @db.VarChar(3)
@@ -20522,7 +20528,7 @@ model PayrollTerm {
   entries     PayrollEntry[]
   timeRates   PayrollTimeRate[]
   days        PayrollTimeDay[]
-  @@unique([bookId, employeeId, effectiveOn])
+  @@index([bookId, employeeId, effectiveOn])
   @@unique([bookId, employeeId, id])
   @@map("payroll_terms")
 }

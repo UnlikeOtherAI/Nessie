@@ -29,11 +29,12 @@ export function writeTime(db: PrismaClient, viewer: TimeWriter, key: string, com
               bookId,
               employerId: period.employerId,
               id: employeeId,
-              ...(owns && { uoaSubject: subject, terms: { some: { timeRates: { some: {} } } } }),
+              ...(owns && { uoaSubject: subject, terms: { some: { supersededAt: null, timeRates: { some: {} } } } }),
             },
           ],
         },
         select: { id: true, employerId: true, terms: {
+          where: { supersededAt: null },
           orderBy: { effectiveOn: 'desc' },
           select: { id: true, effectiveOn: true, departmentId: true,
             currency: true, timeRates: { select: { termId: true } } },

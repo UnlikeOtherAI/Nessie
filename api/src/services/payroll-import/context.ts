@@ -15,7 +15,7 @@ export async function importContext(tx: Prisma.TransactionClient, bookId: string
   if (employerId && !employer) return missing()
   const people = await tx.payrollEmployee.findMany({ where:{ bookId,
     employerId: employerId ?? null }, select:{ id:true, employeeNumber:true,
-    terms:{ where:period ? { effectiveOn:{ lte:period.endOn } } : {}, orderBy:{ effectiveOn:'desc' },
+    terms:{ where:{ supersededAt:null, ...(period && { effectiveOn:{ lte:period.endOn } }) }, orderBy:{ effectiveOn:'desc' },
       ...(period && { take:1 }), select:{ currency:true, effectiveOn:true } } } })
   const overlaps = period ? new Set((await tx.payrollEntry.findMany({ where:{ bookId,
     period:{ correctsPeriodId:null, id:{ not:period.id }, startOn:{ lte:period.endOn },endOn:{ gte:period.startOn } } },

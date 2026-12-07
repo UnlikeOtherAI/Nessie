@@ -13,6 +13,8 @@ The staff API uses the Finance pilot and current human membership checks. The po
 | Read a finished run or its payslips | Run view |
 | Read drafts | Run view and one of run create, edit or approve |
 | Start a run or correction | Run view and create |
+| Review affected runs from a contract | People view and run view |
+| Prepare a correction from a contract | People view, run view and run create |
 | Enter or calculate figures | People view, run view and run edit |
 | Approve the current version | Run view and approve, by a person who did not prepare it |
 | Finish an approved run | Run view and edit |
@@ -47,3 +49,25 @@ Run `pnpm exec turbo run test:finance-payroll-records --filter=@nessie/api` with
 Admin › Finance › Access uses the platform policy administrator gate and the selected team's live membership. The role assignment and its approval departments commit together through the payroll book lock. Each update carries the previous assignment. Changing a person's role preserves separately authored policy rules. The team roster comes from UOA on bound teams. The roles response contains member references, display names and department choices only.
 
 The database regression in `api/test/finance-payroll-roles.test.ts` checks team boundaries, stale assignments, department limits, role removal and loss of administrator authority.
+
+### Dated changes and historical term corrections
+
+Open **Payroll → People**, choose the person, then open **Pay and contract**.
+**Change pay or contract** adds a new version from a new effective date.
+**Fix a mistake** replaces the selected version and requires a reason. You can
+correct its date between the surrounding versions. A correction that affects an
+approved run must wait until that run is finished. The contract history shows the replaced and corrected
+versions. Read access to pay runs is required to see the affected runs.
+
+A dated change that would affect an approved or finished run is refused. When
+the terms change in an open draft, its version advances and its entries need
+review before approval. Time evidence in that interval gets new draft revisions
+for review. A currency or department transfer with recorded time must be resolved
+before changing its terms.
+
+Saving a corrected term preserves the locked terms, entries and payslip digests.
+From the affected runs list, choose **Review run**, **Open correction** or
+**Prepare correction**. Preparing opens or reuses a draft for that finished run.
+When several runs need an adjustment, **Prepare all corrections** opens a draft for each.
+Enter any signed payroll difference there and follow the existing approval path.
+The prepared draft and its link remain available from the corrected contract.

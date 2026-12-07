@@ -16,6 +16,7 @@ type Rule = keyof typeof payrollRules
 export const commandRules = {
   employee: ['peopleView', 'peopleCreate'], terms: ['peopleView', 'peopleEdit'],
   period: ['runView', 'runCreate'], entry: ['runView', 'runEdit', 'peopleView'],
+  prepareTermCorrection: ['peopleView', 'runView', 'runCreate'],
   approve: ['runView', 'runApprove'], finalize: ['runView', 'runEdit'], correct: ['runView', 'runCreate'],
 } as const satisfies Record<PayrollCommand['action'], readonly Rule[]>
 export async function payrollPermissions(db: PrismaClient, source: AuthorizedActionContext) {
@@ -35,6 +36,6 @@ export const draftReader = (grants: Set<Rule>) => (['runEdit', 'runApprove', 'ru
 export const wasPreparedBy = async (tx: import('@prisma/client').Prisma.TransactionClient, bookId: string,
   periodId: string, actorId: string) =>
   !!await tx.payrollMutation.findFirst({ where: { bookId, actorId, OR: [
-    { action: { in: ['period', 'correct'] }, resultId: periodId },
+    { action: { in: ['period', 'correct', 'prepareTermCorrection'] }, resultId: periodId },
     { action: { in: ['entry', 'calculate', 'import', 'undoImport', 'time_prepare', 'time_day', 'time_rates', 'time_import', 'time_undoImport'] }, command: { path: ['periodId'], equals: periodId } },
   ] }, select: { key: true } })

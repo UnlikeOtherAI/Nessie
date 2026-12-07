@@ -105,7 +105,7 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
   const rows = run.entries.map(entry => ({ id: entry.employeeId, number: entry.employeeNumber, entry }))
   const missing = run.status === 'draft' && !run.correctsPeriodId
     ? employees.filter(p => p.employerId === (run.employerId ?? null) && !entered.has(p.id) &&
-      p.terms.some(term => term.effectiveOn <= run.endOn && term.currency === run.currency))
+      p.terms.some(term => !term.superseded && term.effectiveOn <= run.endOn && term.currency === run.currency))
     : []
   const originalPeople = original.data && original.canUse() ? original.data.entries
     .filter(e => !entered.has(e.employeeId))
@@ -133,7 +133,9 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
     {run.taxPayOn && run.taxPayOn !== run.payOn && <p>{t('taxPayOn')} · {date(run.taxPayOn)}</p>}
     {run.correctsPeriodId && <div><p>{run.reason}</p><button className="admin-button admin-button-secondary"
       onClick={() => { void open(runPath(run.correctsPeriodId!)) }}>{t('openOriginal')}</button></div>}
-    {run.status === 'draft' && !run.canApprove && allowedCommands.includes('approve') && run.entries.length > 0 && <p>{t('awaitingApproval')}</p>}
+    {!!run.staleTermEmployeeIds?.length && <p role="status">{t('staleRunTermsHelp')}</p>}
+    {run.status === 'draft' && !run.staleTermEmployeeIds?.length && !run.canApprove &&
+      allowedCommands.includes('approve') && run.entries.length > 0 && <p>{t('awaitingApproval')}</p>}
     {review && (review.action !== eligible || run.version !== review.version ? <p role="alert">{t('changed')}</p> :
       <CommandForm session={session} submit={t(review.action)} make={() => ({ ...review, periodId: run.id })}
         saved={() => { setReview(null); session.refresh() }}>
@@ -154,7 +156,9 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
           p.entry ? <Money amount={p.entry.gross} currency={run.currency} /> : missingAmount },
         { key: 'net', align: 'right', header: t('net'), render: p =>
           p.entry ? <Money amount={p.entry.net} currency={run.currency} /> : missingAmount },
-        { key: 'state', header: t('status'), render: p => p.entry ? t(p.entry.source.kind === 'calculated' ? 'calculated' : 'entered')
+        { key: 'state', header: t('status'), render: p => run.staleTermEmployeeIds?.includes(p.id)
+          ? <Pill size="sm" tone="warning">{t('staleRunTerms')}</Pill> :
+            p.entry ? t(p.entry.source.kind === 'calculated' ? 'calculated' : 'entered')
           : <Pill size="sm" tone="warning">{t('needsDetails')}</Pill> },
       ]} empty={<p>{t('noEntries')}</p>} />}
   </PayrollPage>
