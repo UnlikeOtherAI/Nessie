@@ -8,6 +8,7 @@ import {
   ChannelsInboxUnreadResponseSchema,
   redactDetectedSecrets,
   type ChannelsInboxMarkReadInput,
+  type ChannelsInboxUnreadResponse,
 } from '@nessie/schemas'
 import {
   buildAccessibleThreadWhere,
@@ -145,6 +146,7 @@ export const runChannelsInboxUnreadTool = async (
     where: {
       ...buildVisibleChannelWhere(organizationId, userId, teamId),
       archivedAt: null,
+      members: { some: { userId } },
     },
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     select: {
@@ -164,9 +166,8 @@ export const runChannelsInboxUnreadTool = async (
         },
       },
       threads: {
-        where: { deletedAt: null },
+        where: buildAccessibleThreadWhere({ organizationId, teamId, userId }),
         orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
-        take: 1,
         select: {
           id: true,
           updatedAt: true,
@@ -189,14 +190,7 @@ export const runChannelsInboxUnreadTool = async (
   })
 
   recordChannelDirectoryRead(context, channels)
-  const threadToChannel = new Map<string, string>()
-  const threadIds: string[] = []
-  for (const channel of channels) {
-    for (const thread of channel.threads) {
-      threadIds.push(thread.id)
-      threadToChannel.set(thread.id, channel.id)
-    }
-  }
+  const threadIds = channels.flatMap((channel) => channel.threads.map((thread) => thread.id))
 
   const [unreadByThread, viewer, follows] = await Promise.all([
     (deps.loadThreadUnreadCounts ?? loadUnreadCountsByThread)(context.prisma, threadIds, userId),
@@ -224,24 +218,10 @@ export const runChannelsInboxUnreadTool = async (
     threadsUnreadTotal += count
   }
 
-  const projectsMap = new Map<string, {
-    projectId: string
-    name: string
-    icon: string | null
-    pictureUrl: string | null
-    unreadCount: number
-    channels: Array<{
-      channelId: string
-      threadId?: string
-      label: string
-      preview: string
-      unreadCount: number
-      lastMessageAt: string
-      href: string
-    }>
-  }>()
-  const direct: typeof projectsMap extends Map<string, infer T> ? T['channels'] : never = []
-  const shared: typeof direct = []
+  type UnreadProject = ChannelsInboxUnreadResponse['projects'][number]
+  const projectsMap = new Map<string, UnreadProject>()
+  const direct: ChannelsInboxUnreadResponse['direct'] = []
+  const shared: ChannelsInboxUnreadResponse['shared'] = []
   const previewChannels: Array<{ id: string; visibility: string }> = []
 
   for (const channel of channels) {
@@ -251,7 +231,7 @@ export const runChannelsInboxUnreadTool = async (
     }
     if (unreadCount <= 0) continue
 
-    const latestThread = channel.threads[0]
+    const latestThread = channel.threads.find((thread) => (unreadByThread.get(thread.id) ?? 0) > 0)
     const latestMsg = latestThread?.messages[0]
     const preview = isReadablePreviewMessage(latestMsg, viewer)
       ? truncate(redactDetectedSecrets(latestMsg!.content), 140)
@@ -273,7 +253,7 @@ export const runChannelsInboxUnreadTool = async (
     if (channel.type === 'dm') {
       direct.push(item)
     } else if (channel.project && !channel.project.archivedAt && !channel.project.channelRoot) {
-      const existing = projectsMap.get(channel.project.id) ?? {
+      const existing: UnreadProject = projectsMap.get(channel.project.id) ?? {
         projectId: channel.project.id,
         name: channel.project.name,
         icon: channel.project.avatarEmoji ?? null,
@@ -443,23 +423,24 @@ export const runChannelsMarkReadTool = async (
     })
     rootMessageIds = follows.map((row) => row.rootMessageId)
   } else {
-    const channelFilter = args.scope === 'channel'
+    const channelFilter: Prisma.ChannelWhereInput = args.scope === 'channel'
       ? { id: args.channelId }
       : args.scope === 'project'
         ? { projectId: args.projectId, archivedAt: null }
         : args.scope === 'direct'
           ? { type: 'dm', archivedAt: null }
-          : { type: { not: 'dm' }, projectId: null, archivedAt: null }
+          : { type: { not: 'dm' }, OR: [{ projectId: null }, { project: { channelRoot: true } }] }
 
     const channels = await context.prisma.channel.findMany({
       where: {
-        ...buildVisibleChannelWhere(organizationId, userId, teamId),
-        ...channelFilter,
+        AND: [buildVisibleChannelWhere(organizationId, userId, teamId), channelFilter],
+        archivedAt: null,
+        members: { some: { userId } },
       },
       select: {
         id: true,
         threads: {
-          where: { deletedAt: null },
+          where: buildAccessibleThreadWhere({ organizationId, teamId, userId }),
           select: { id: true },
         },
       },

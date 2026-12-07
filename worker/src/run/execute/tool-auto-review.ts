@@ -1,10 +1,16 @@
 import type { PrismaClient } from '@prisma/client'
-import type { ToolAuthorizationContext, ToolAuthorizationDecision, ToolAuthorizationHooks } from './tool-authorization-contract.js'
+import type {
+  ToolActorContext,
+  ToolAuthorizationAuditEmitter,
+  ToolAuthorizationContext,
+  ToolAuthorizationDecision,
+  ToolAuthorizationHooks,
+} from './tool-authorization-contract.js'
 import { recordAutoReview, reviewableToolSurface, runAutoReview } from './auto-review.js'
 import { approvalInputFor } from './gmail-send-approval.js'
 import { toolDeniedResult } from './policy.js'
 import { createToolApprovalRequest } from './tool-approval-requests.js'
-import type { RunContext, ToolActorContext } from './types.js'
+import type { RunContext } from './types.js'
 
 type AutoReviewApprovalPrepare = Parameters<typeof createToolApprovalRequest>[1]['prepare']
 
@@ -12,12 +18,9 @@ type AutoReviewCheckInput = {
   args: Record<string, unknown>
   auth: ToolAuthorizationContext
   context: RunContext
-  emailApprover?: string
+  emailApprover?: string | null
   emailPreparation?: AutoReviewApprovalPrepare
-  emitAudit: (
-    actorContext: ToolActorContext,
-    input: { outcome?: string; policyRuleId?: string; reason?: string; source?: string; toolName?: string },
-  ) => Promise<void>
+  emitAudit: ToolAuthorizationAuditEmitter
   hooks: Pick<ToolAuthorizationHooks, 'reviewProposedAction'>
   policyDecision: {
     policyRuleId?: string
