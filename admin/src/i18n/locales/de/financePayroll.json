@@ -117,5 +117,16 @@
   "differenceRule": "Seit der letzten abgeschlossenen Abrechnung hat sich die Auszahlung um mehr als {{percent}} % geändert oder ein Lohnbestandteil ist hinzugekommen oder entfallen.",
   "previousPay": "Vorherige Auszahlung",
   "difference": "Differenz",
-  "noDifferences": "Bei den vergleichbaren Zahlungen sind keine Änderungen anzuzeigen."
+  "noDifferences": "Bei den vergleichbaren Zahlungen sind keine Änderungen anzuzeigen.",
+  "payments": "Zahlungen",
+  "paymentsHelp": "Nessie überweist kein Geld.",
+  "paymentsProvisional": "Schließen Sie die Abrechnung ab, bevor Sie die Zahlungsliste herunterladen oder Löhne als bezahlt markieren.",
+  "paymentDue": "Zu bezahlen",
+  "paymentMarked": "Als bezahlt markiert am {{date}}",
+  "paymentDownload": "Zahlungsliste herunterladen",
+  "markPaid": "Als bezahlt markieren",
+  "paymentDate": "Zahlungsdatum",
+  "paymentReference": "Zahlungsreferenz",
+  "paymentReferenceHelp": "Verwenden Sie die Referenz der Sammelzahlung von Ihrer Bank oder Ihrem Lohnbüro. Geben Sie hier keine Kontonummern ein.",
+  "paymentSave": "Zahlungsnachweis speichern"
 }

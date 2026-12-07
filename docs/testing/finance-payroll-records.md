@@ -16,7 +16,8 @@ The staff API uses the Finance pilot and current human membership checks. The po
 | Enter or calculate figures | People view, run view and run edit |
 | Approve the current version | Run view and approve, by a person who did not prepare it |
 | Finish an approved run | Run view and edit |
-| Download a staff payslip | Run view and export |
+| Download a staff payslip or employee payment list | Run view and export |
+| Record external payment for a finished run | Run view and edit, with unrestricted department access |
 
 An approver limited to departments sees the entries in those departments and a count of other entries. Each department signs the current version independently. An unrestricted approver signs for people without a department. A change to run amounts creates a new version and requires fresh signatures. A person with an approval limit cannot use staff imports, edit people or runs, or read tax details even if they hold an overlapping payroll role.
 
@@ -38,9 +39,15 @@ Employment records and runs created before employer setup keep their original sc
 
 Entry creation selects the contract in effect throughout the period. A change during a pay period requires staff to review the dates. Approval checks the terms again. Overlapping ordinary periods cannot contain the same employee. Approval freezes all amounts, and finishing seals each payslip with its own SHA-256 digest. Read and download verify that digest and the totals. Staff downloads record the actor, payslip and version. Corrections create a linked run of signed changes. The first payslip remains readable as issued.
 
+## External payment record
+
+Open a finished run and select **Payments**. The list and CSV contain employee pay numbers and the net figures from the sealed payslips. The CSV includes the currency on each row. Department limits still apply to both the list and the export.
+
+After paying outside Nessie, a payroll manager enters the date paid and the bank or provider’s payment reference. The existing immutable team payroll audit log records the actor, date, reference and finished run version under the payroll lock. The same command and retry key return the existing receipt. Another receipt for that run conflicts. Recording payment leaves the approved figures, payslips and version intact. A department-limited user cannot record whole-run payment or read its reference. This record covers employee pay. The cash book and any statutory remittance are separate.
+
 ## Focused check
 
-Run `pnpm exec turbo run test:finance-payroll-records --filter=@nessie/api` with `DATABASE_URL` set to a migrated, isolated PostgreSQL database. The check exercises the HTTP commands, selected-team and cross-organisation isolation, competing writes, independent approvals, readable payslip downloads, immutable originals, calculated-source admission and exact amounts.
+Run `pnpm exec turbo run test:finance-payroll-records --filter=@nessie/api` with `DATABASE_URL` set to a migrated, isolated PostgreSQL database. The check exercises the HTTP commands, selected-team and cross-organisation isolation, competing writes, independent approvals, readable payslip downloads, immutable originals, calculated-source admission, exact amounts and external payment recording.
 
 ## Payroll role assignment
 

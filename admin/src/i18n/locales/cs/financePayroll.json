@@ -117,5 +117,16 @@
   "differenceRule": "Od poslední uzavřené výplaty se čistá mzda změnila o více než {{percent}} % nebo přibyla či ubyla složka mzdy.",
   "previousPay": "Předchozí čistá mzda",
   "difference": "Rozdíl",
-  "noDifferences": "U srovnatelných výplat nejsou žádné změny."
+  "noDifferences": "U srovnatelných výplat nejsou žádné změny.",
+  "payments": "Platby",
+  "paymentsHelp": "Nessie peníze neposílá.",
+  "paymentsProvisional": "Před stažením seznamu nebo označením mezd za vyplacené dokončete výpočet mezd.",
+  "paymentDue": "K výplatě",
+  "paymentMarked": "Označeno jako vyplacené {{date}}",
+  "paymentDownload": "Stáhnout seznam plateb",
+  "markPaid": "Označit jako vyplacené",
+  "paymentDate": "Datum výplaty",
+  "paymentReference": "Reference platby",
+  "paymentReferenceHelp": "Použijte referenci dávky plateb od banky nebo poskytovatele mzdových služeb. Čísla účtů sem nezadávejte.",
+  "paymentSave": "Uložit záznam o výplatě"
 }

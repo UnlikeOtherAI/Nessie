@@ -117,5 +117,16 @@
   "differenceRule": "Pay received changed by more than {{percent}}%, or a pay item was added or removed, since the previous finished run.",
   "previousPay": "Previous pay received",
   "difference": "Difference",
-  "noDifferences": "No changes to show for comparable payments."
+  "noDifferences": "No changes to show for comparable payments.",
+  "payments": "Payments",
+  "paymentsHelp": "Nessie does not send money.",
+  "paymentsProvisional": "Finish the run before downloading or marking employee pay as paid.",
+  "paymentDue": "To pay",
+  "paymentMarked": "Marked paid {{date}}",
+  "paymentDownload": "Download payment list",
+  "markPaid": "Mark as paid",
+  "paymentDate": "Date paid",
+  "paymentReference": "Payment reference",
+  "paymentReferenceHelp": "Use the bank or payroll provider’s reference for the payment batch. Keep account numbers out of this field.",
+  "paymentSave": "Save payment record"
 }

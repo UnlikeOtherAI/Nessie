@@ -117,5 +117,16 @@
   "differenceRule": "Depuis la dernière paie clôturée, le montant versé a varié de plus de {{percent}} % ou une rubrique a été ajoutée ou supprimée.",
   "previousPay": "Montant versé précédemment",
   "difference": "Écart",
-  "noDifferences": "Aucun changement à afficher pour les paiements comparables."
+  "noDifferences": "Aucun changement à afficher pour les paiements comparables.",
+  "payments": "Paiements",
+  "paymentsHelp": "Nessie n’envoie pas d’argent.",
+  "paymentsProvisional": "Finalisez la paie avant de télécharger la liste des paiements ou de marquer les salaires comme payés.",
+  "paymentDue": "À payer",
+  "paymentMarked": "Marqué comme payé le {{date}}",
+  "paymentDownload": "Télécharger la liste des paiements",
+  "markPaid": "Marquer comme payé",
+  "paymentDate": "Date du paiement",
+  "paymentReference": "Référence du paiement",
+  "paymentReferenceHelp": "Utilisez la référence du lot fournie par la banque ou le prestataire de paie. Ne saisissez aucun numéro de compte dans ce champ.",
+  "paymentSave": "Enregistrer le paiement"
 }

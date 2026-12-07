@@ -17,6 +17,7 @@ export const commandRules = {
   employee: ['peopleView', 'peopleCreate'], terms: ['peopleView', 'peopleEdit'],
   period: ['runView', 'runCreate'], entry: ['runView', 'runEdit', 'peopleView'],
   approve: ['runView', 'runApprove'], finalize: ['runView', 'runEdit'], correct: ['runView', 'runCreate'],
+  markPaid: ['runView', 'runEdit'],
 } as const satisfies Record<PayrollCommand['action'], readonly Rule[]>
 export async function payrollPermissions(db: PrismaClient, source: AuthorizedActionContext) {
   if (source.actor.actorType !== 'user' || source.actionContext.agentCredentialId || source.actionContext.agentId ||
