@@ -7,7 +7,7 @@ import { PayrollCurrencySchema, PAYROLL_PRECISION, type PayrollCurrency, Payroll
   type PayrollLine, type PayrollPayslip } from '@nessie/schemas/finance-payroll-records'
 import { decimalUnits, formatFinanceUnits } from '../finance-money/exact.js'
 
-type PayrollFailure = 'not_found' | 'incomplete' | 'invalid' | 'conflict' | 'integrity' | 'second_approver' | 'time_department_change'
+type PayrollFailure = 'not_found' | 'incomplete' | 'exclusion_has_time' | 'invalid' | 'conflict' | 'integrity' | 'second_approver' | 'time_department_change'
 export class PayrollError extends Error {
   constructor(readonly reason: PayrollFailure) { super(reason) }
 }

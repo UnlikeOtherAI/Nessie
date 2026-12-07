@@ -126,5 +126,6 @@
   "restored": "Incluida de nuevo",
   "participationHistory": "Historial de inclusión",
   "noAdjustment": "Sin ajuste",
+  "exclusionHasTime": "Revisa el tiempo registrado de esta persona antes de excluirla.",
   "incomplete": "Revisa las personas con datos pendientes antes de aprobar la nómina."
 }

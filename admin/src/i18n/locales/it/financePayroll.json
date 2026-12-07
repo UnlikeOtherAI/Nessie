@@ -126,5 +126,6 @@
   "restored": "Inclusa di nuovo",
   "participationHistory": "Cronologia delle inclusioni",
   "noAdjustment": "Nessuna rettifica",
+  "exclusionHasTime": "Verifica le ore registrate per questa persona prima di escluderla.",
   "incomplete": "Controlla le persone con dati mancanti prima di approvare questa elaborazione."
 }

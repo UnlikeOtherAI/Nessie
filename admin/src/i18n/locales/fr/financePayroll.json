@@ -126,5 +126,6 @@
   "restored": "Réintégrée",
   "participationHistory": "Historique des inclusions",
   "noAdjustment": "Aucun ajustement",
+  "exclusionHasTime": "Vérifiez le temps enregistré pour cette personne avant de l’exclure.",
   "incomplete": "Vérifiez les personnes dont les données sont incomplètes avant de valider cette paie."
 }

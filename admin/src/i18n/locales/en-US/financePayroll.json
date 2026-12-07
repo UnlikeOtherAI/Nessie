@@ -126,5 +126,6 @@
   "restored": "Included again",
   "participationHistory": "Inclusion history",
   "noAdjustment": "No adjustment",
+  "exclusionHasTime": "Resolve the recorded time for this person before excluding them.",
   "incomplete": "Review the people who still need details before approving this run."
 }

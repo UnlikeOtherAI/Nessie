@@ -126,5 +126,6 @@
   "restored": "Wieder aufgenommen",
   "participationHistory": "Änderungen der Teilnahme",
   "noAdjustment": "Keine Korrektur",
+  "exclusionHasTime": "Klären Sie die erfassten Zeiten dieser Person, bevor Sie sie ausschließen.",
   "incomplete": "Prüfen Sie vor der Freigabe die Personen mit fehlenden Angaben."
 }

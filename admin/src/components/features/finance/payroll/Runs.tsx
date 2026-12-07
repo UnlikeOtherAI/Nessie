@@ -167,7 +167,7 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
           const wasExcluded = excluded.has(p.id)
           return <div className="flex flex-wrap items-center gap-2">
             {wasExcluded ? t('excluded') : <Pill size="sm" tone="warning">{t('needsDetails')}</Pill>}
-            {person && allowedCommands.includes('participation') && <button type="button" className="admin-button admin-button-secondary"
+            {person && run.status === 'draft' && allowedCommands.includes('participation') && <button type="button" className="admin-button admin-button-secondary"
               onClick={event => { event.stopPropagation(); setChoice({ ...person, excluded: !wasExcluded, version: run.version }) }}>
               {t(wasExcluded ? 'includePerson' : 'excludePerson')}
             </button>}
