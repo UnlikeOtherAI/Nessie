@@ -40,7 +40,7 @@ test('payroll directories keep the employer column for legacy, unknown and mixed
       const headings = await render(dir, ['North', 'North'])
       assert.ok(!headings.includes('Employer'))
       if (dir === 'runs') {
-        assert.deepEqual(headings, ['Pay period', 'Pay day', 'Status'])
+        assert.deepEqual(headings, ['Period', 'Payday', 'Status'])
         assert.equal(doc.querySelector('table')?.dataset.stack, 'sm')
       } else {
         assert.ok(headings.includes('Job title'))

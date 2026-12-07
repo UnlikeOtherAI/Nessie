@@ -29,6 +29,8 @@
   "noMatches": "Žádné odpovídající osobní číslo.",
   "noAttention": "Žádné chybějící smlouvy ke kontrole.",
   "period": "Výplatní období",
+  "periodColumn": "Období",
+  "paydayColumn": "Výplatní den",
   "startOn": "Začátek období",
   "endOn": "Konec období",
   "payOn": "Výplatní den",

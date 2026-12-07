@@ -29,6 +29,8 @@
   "noMatches": "Keine passenden Personalnummern.",
   "noAttention": "Keine fehlenden Verträge zu prüfen.",
   "period": "Abrechnungszeitraum",
+  "periodColumn": "Zeitraum",
+  "paydayColumn": "Zahltag",
   "startOn": "Beginn des Zeitraums",
   "endOn": "Ende des Zeitraums",
   "payOn": "Zahltag",
