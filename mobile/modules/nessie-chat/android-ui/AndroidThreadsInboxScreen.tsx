@@ -5,7 +5,7 @@ import {
 } from 'react-native'
 import { AndroidConversation } from './Conversation'
 import {
-  byId, label, number, record, records, roomThreadPath, string as text, urlId, type ChatRecord,
+  label, number, record, records, roomThreadPath, string as text, type ChatRecord,
 } from './conversation-model'
 import { ChatForeground } from './foreground'
 import { hapticSelection } from './mail/mailAttachmentBridge'
@@ -16,7 +16,7 @@ import { waitForChatRetry } from './useTranscript'
 import {
   ChatButton, colors, workspaceDivider, WorkspaceIconButton, WorkspaceStatus, WorkspaceText,
 } from './WorkspacePrimitives'
-import type { Directory } from './workspace-data'
+import { byId, urlId, type Directory } from './workspace-data'
 
 type SelectedThread = {
   channelId: string

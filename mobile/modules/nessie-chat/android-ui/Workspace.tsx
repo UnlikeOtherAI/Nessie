@@ -17,7 +17,7 @@ import {
 import { AndroidChannelDetails, ConversationAccessory } from './WorkspaceLists'
 import {
   ChatButton, colors, workspaceDivider, WorkspaceGroup, WorkspaceIconButton, WorkspaceInput,
-  WorkspaceSheet, WorkspaceStatus, workspaceStyles,
+  WorkspaceRow, WorkspaceSheet, WorkspaceStatus, workspaceStyles,
 } from './WorkspacePrimitives'
 import { AndroidAccountSheet, AndroidCreationSheet } from './WorkspaceSheets'
 
