@@ -378,6 +378,7 @@
       "alias": "Een implementatie kan ook op een tweede, kortere adres antwoorden: <code>https://nessie.works/mcp</code> van Nessie Cloud wordt doorgestuurd naar de API, en een client die zo binnenkomt, krijgt dat adres als resource teruggegeven, terwijl het aanmelden bij de API blijft. Een redirect zou niet werken, omdat een client metadata weigert die een ander adres noemt dan het adres waarmee hij is begonnen. De beheerder vermeldt deze oorsprongen in <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
+      "outboxSender": "In Clients › Postvak UIT › Te beoordelen kan een gekoppelde app met schrijftoegang tot Clients je verbonden privé-e-mailadres kiezen in het veld Van. Verzend het concept zelf vanuit Postvak UIT.",
       "heading": "Bereiken en tools",
       "intro": "Gebruik <strong>Je instellingen › Beveiliging › Nessie MCP</strong> om de toegang van een programma te controleren en je huidige team toe te voegen. <strong>Al mijn teams</strong> bevat teams waarvan je later lid wordt. Gebruik <code>nessie_team_list</code> om verbonden teams te zien en <code>nessie_team_target</code> om een team op te zoeken.",
       "scopeHeader": "Bereik",

@@ -378,6 +378,7 @@
       "alias": "A deployment can also answer at a second, shorter address: Nessie Cloud’s <code>https://nessie.works/mcp</code> is proxied to the API, and a client that came in that way is given that address back as the resource, while signing in stays at the API. A redirect would not do, because a client refuses metadata naming any address but the one it was given. The operator lists these origins in <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
+      "outboxSender": "In Clients › Outbox › To review, a paired app with Clients write access can choose your connected private email address in From. Send the draft yourself from the Outbox.",
       "heading": "Scopes and tools",
       "intro": "Use <strong>Your settings › Security › Nessie MCP</strong> to review a program’s access and add your current team. <strong>All my teams</strong> includes teams you join later. Use <code>nessie_team_list</code> to see connected teams and <code>nessie_team_target</code> to look up a team.",
       "scopeHeader": "Scope",

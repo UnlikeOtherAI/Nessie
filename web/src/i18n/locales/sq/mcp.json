@@ -378,6 +378,7 @@
       "alias": "Një vendosje mund t’i përgjigjet edhe një adrese të dytë, më të shkurtër: <code>https://nessie.works/mcp</code> i Nessie Cloud përcillet te API-ja, dhe një klient që ka ardhur kështu merr përsëri atë adresë si burim, ndërsa hyrja mbetet te API-ja. Një ridrejtim nuk do të mjaftonte, sepse një klient refuzon metadata që emërojnë çdo adresë tjetër përveç asaj që i është dhënë. Operatori i liston këto origjina te <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
+      "outboxSender": "Te Clients › Kutia dalëse › Për shqyrtim, një aplikacion i çiftuar me leje shkrimi në Clients mund të zgjedhë adresën tuaj private të lidhur në fushën Nga. Dërgojeni vetë draftin nga kutia dalëse.",
       "heading": "Fushëveprimet dhe mjetet",
       "intro": "Përdorni <strong>Cilësimet tuaja › Siguria › Nessie MCP</strong> për të rishikuar qasjen e një programi dhe për të shtuar ekipin tuaj aktual. <strong>Të gjithë ekipet e mi</strong> përfshin ekipet ku bashkoheni më vonë. Përdorni <code>nessie_team_list</code> për të parë ekipet e lidhura dhe <code>nessie_team_target</code> për të kërkuar një ekip.",
       "scopeHeader": "Fushëveprimi",

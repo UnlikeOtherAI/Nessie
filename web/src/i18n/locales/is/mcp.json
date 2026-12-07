@@ -378,6 +378,7 @@
       "alias": "Uppsetning getur líka svarað á annarri, styttri vefslóð: <code>https://nessie.works/mcp</code> Nessie Cloud er framsend á API-ið, og biðlari sem kom þannig inn fær þá vefslóð til baka sem auðlind, á meðan innskráning er áfram á API-inu. Endurbeining myndi ekki duga, því biðlari hafnar lýsigögnum sem nefna aðra vefslóð en þá sem honum var gefin. Rekstraraðilinn skráir þessa uppruna í <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
+      "outboxSender": "Í Clients › Úthólf › Til yfirferðar getur parað forrit með skrifaðgang að Clients valið tengt einkanetfang þitt í reitnum Frá. Sendu drögin sjálf úr úthólfinu.",
       "heading": "Umfang og verkfæri",
       "intro": "Notaðu <strong>Your settings › Security › Nessie MCP</strong> til að fara yfir aðgang forrits og bæta við núverandi teymi. <strong>All my teams</strong> nær yfir teymi sem þú gengur í síðar. Notaðu <code>nessie_team_list</code> til að sjá tengd teymi og <code>nessie_team_target</code> til að fletta upp teymi.",
       "scopeHeader": "Umfang",
