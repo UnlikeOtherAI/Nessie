@@ -137,3 +137,5 @@ ticket writer. `FINANCE_JOURNEY_EVIDENCE` reports the ticket ID, attachment ID a
 SHA-256. Select that ticket and original in the Finance evidence form and
 complete the actual product action through the browser. When supplying lines
 over a private pipe, pass `--evidence-stdin` to the companion.
+
+The signed employee receipt journey checks that acceptance reduces the reviewer’s pending count and links to the resulting cash receipt after reload. It also checks that an employee cannot read the team review count or follow that bookkeeping link from their submission.
