@@ -92,6 +92,9 @@ test('pay schedule suggestions observe revisions, month ends and weekend bank da
     monthOffset: 1, weekend: 'previous' } }
   assert.deepEqual(nextPayrollPeriod([version], new Date('2026-12-31'), new Date('2027-01-01')),
     { startOn: '2027-01-01', endOn: '2027-01-31', payOn: '2027-02-26', regularPayOn: '2027-02-28' })
+  assert.deepEqual(nextPayrollPeriod([{ ...version, effectiveOn: new Date('2026-12-07'),
+    details: { ...version.details, payDay: 1, monthOffset: 0 } }], undefined, new Date('2026-12-07')),
+    { startOn: '2027-01-01', endOn: '2027-01-31', payOn: '2027-01-01', regularPayOn: '2027-01-01' })
   const changed = { ...version, revision: 2, effectiveOn: new Date('2027-02-01'),
     details: { ...version.details, payDay: 6, weekend: 'next' } }
   assert.deepEqual(nextPayrollPeriod([version, changed], new Date('2026-12-31'), new Date('2027-01-01')),
