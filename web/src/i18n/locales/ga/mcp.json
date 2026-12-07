@@ -382,6 +382,7 @@
       "intro": "Úsáid <strong>Your settings › Security › Nessie MCP</strong> chun rochtain cláir a athbhreithniú agus d’fhoireann reatha a chur leis. Áiríonn <strong>All my teams</strong> foirne a nglacann tú leo níos déanaí. Úsáid <code>nessie_team_list</code> chun foirne nasctha a fheiceáil agus <code>nessie_team_target</code> chun foireann a chuardach.",
       "scopeHeader": "Scóip",
       "reachesHeader": "Sroicheann",
+      "archiveUpload": "Iarr ar do chúntóir nasctha comhad ZIP a uaslódáil chuig Doiciméid. Is féidir leis an chartlann a choinneáil, í a dhíphacáil i bhfillteán nó <code>.wf.zip</code> a iompórtáil mar sceitse comhéadain ar féidir é a chur in eagar.",
       "rows": {
         "boardsRead": "Tionscadail, clár agus ticéid, lena dtuairimí, comhaid, lipéid, cineálacha agus liostaí seiceála",
         "boardsWrite": "Ticéid a chruthú, a chur in eagar agus a bhogadh, agus gach rud orthu. Is féidir ticéad Nessie a scriosadh go buan freisin.",

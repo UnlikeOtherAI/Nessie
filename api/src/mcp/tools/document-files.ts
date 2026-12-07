@@ -4,9 +4,12 @@ import { coreDocumentFilename, isAgentCoreDocumentPage, isKnowledgeConflictError
 import { collectStream } from '@nessie/runtime'
 import { z } from 'zod'
 import { emitAuditEvent } from '../../services/audit.js'
+import { PACKAGE_ZIP_MAX_BYTES } from '../../services/document-package-archive.js'
+import { extractKnowledgeArchive } from '../../services/knowledge-archive-extract.js'
 import { createKnowledgeFilePage } from '../../services/knowledge-file-create.js'
 import { KnowledgeFileRowError } from '../../services/knowledge-file-store.js'
 import { writeKnowledgeFileVersion } from '../../services/knowledge-file-version.js'
+import { createKnowledgePackageFromArchive, KnowledgePackageImportError } from '../../services/knowledge-package-create.js'
 import { resolveKnowledgeSpaceWrite } from '../../services/knowledge-space-write.js'
 import { clientsCall } from '../clients-runtime.js'
 import { requireScope } from '../scopes.js'
@@ -22,11 +25,15 @@ export const documentFileTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_doc_file_create', title: 'Upload a file to Documents', effect: 'write',
     description: 'Create a Documents file page from a complete base64 file up to 10 MiB. '
-      + 'Use nessie_space_list to find the destination and optionally give a folder page id as parentPageId.',
+      + 'Use nessie_space_list to find the destination and optionally give a folder page id as parentPageId. '
+      + 'Set archiveMode to keep (default) to store the original file, extract to also unpack a .zip into a sibling '
+      + 'folder, or wireframe to import a .wf.zip up to 8 MiB as an editable package. If extraction fails after upload, '
+      + 'the error includes persisted: true and the saved pageId and versionId. Retry extraction from that file in Documents.',
     inputSchema: { spaceId: z.string().uuid(), parentPageId: z.string().uuid().optional(),
       filename: z.string().trim().min(1).max(255)
         .refine(value => !/[/\\\p{Cc}]/u.test(value), 'Supply a filename without a path or control characters.'),
       mime: z.string().trim().max(255).regex(/^[\w!#$&^.+-]+\/[\w!#$&^.+-]+$/),
+      archiveMode: z.enum(['keep', 'extract', 'wireframe']).optional(),
       contentBase64: base64 },
     run: async (context, input) => {
       requireScope(context.scopes, 'documents_write')
@@ -50,27 +57,56 @@ export const documentFileTools = (): McpToolDefinition[] => [
       if (bytes.length > MCP_ATTACHMENT_MAX_BYTES) {
         return { code: 'FILE_TOO_LARGE', error: 'Files sent through MCP are limited to 10 MiB.' }
       }
+      const filename = input.filename as string
+      const parentPageId = input.parentPageId as string | undefined
+      const archiveMode = input.archiveMode ?? 'keep'
+      if (archiveMode === 'extract' && !/\.zip$/iu.test(filename)) {
+        return { code: 'VALIDATION_ERROR', error: 'Extract mode requires a .zip filename.' }
+      }
+      if (archiveMode === 'wireframe' && !/\.wf\.zip$/iu.test(filename)) {
+        return { code: 'VALIDATION_ERROR', error: 'Wireframe mode requires a .wf.zip filename.' }
+      }
+      if (archiveMode === 'wireframe' && bytes.length > PACKAGE_ZIP_MAX_BYTES) {
+        return { code: 'FILE_TOO_LARGE', error: 'Wireframe packages are limited to 8 MiB.' }
+      }
+      const space = destination.space
       return clientsCall(async () => {
         try {
+          if (archiveMode === 'wireframe') {
+            const page = await createKnowledgePackageFromArchive({ prisma, provider }, {
+              actor, space, parentPageId: parentPageId ?? null, filename, bytes, auditRequest: context.auditRequest,
+            })
+            return { pageId: page.id, spaceId: page.spaceId, parentPageId: page.parentPageId, title: page.title,
+              versionId: page.latestVersion?.id ?? null, attachmentId: null, kind: page.kind, revision: page.revision }
+          }
           const outcome = await createKnowledgeFilePage({ prisma, provider, fileService }, {
-            actor, space: destination.space, filename: input.filename as string, mime: input.mime as string,
+            actor, space, filename, mime: archiveMode === 'extract' ? 'application/zip' : input.mime as string,
             body: Object.assign(Readable.from([bytes]), { truncated: false }),
-            parentPageId: input.parentPageId as string | undefined, auditRequest: context.auditRequest,
+            parentPageId, auditRequest: context.auditRequest,
           })
           if (outcome.kind === 'truncated') return { code: 'FILE_TOO_LARGE', error: 'File exceeds the upload limit.' }
-          const { id, spaceId, parentPageId, title, latestVersion } = outcome.row
-          return { pageId: id, spaceId, parentPageId, title, versionId: latestVersion?.id ?? null,
-            attachmentId: outcome.attachmentId }
+          const page = outcome.row
+          const receipt = { pageId: page.id, spaceId: page.spaceId, parentPageId: page.parentPageId,
+            title: page.title, versionId: page.latestVersion?.id ?? null, attachmentId: outcome.attachmentId }
+          if (archiveMode !== 'extract') return receipt
+          const extraction = await extractKnowledgeArchive({ prisma, provider, fileService },
+            { actor, space, parentPageId: page.parentPageId, filename, bytes })
+          if ('error' in extraction) {
+            return { ...receipt, persisted: true, code: extraction.code, error: extraction.error }
+          }
+          return { ...receipt, extraction }
         } catch (error) {
           if (error instanceof KnowledgeInferenceOriginError) {
             return {
               code: error.code, error: 'Knowledge indexing requires an originating user and active team context.',
             }
           }
-          if (!(error instanceof KnowledgeFileRowError)) throw error
-          if (isKnowledgeConflictError(error.cause)) {
-            return { code: 'KNOWLEDGE_MUTATION_CONFLICT', error: error.cause.message }
+          if (error instanceof KnowledgePackageImportError) return { code: 'PACKAGE_INVALID', error: error.message }
+          const cause = error instanceof KnowledgeFileRowError ? error.cause : error
+          if (isKnowledgeConflictError(cause)) {
+            return { code: 'KNOWLEDGE_MUTATION_CONFLICT', error: cause.message }
           }
+          if (!(error instanceof KnowledgeFileRowError)) throw error
           return { code: 'KNOWLEDGE_PAGE_INVALID', error: 'File node could not be created.' }
         }
       })

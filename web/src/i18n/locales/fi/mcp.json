@@ -382,6 +382,7 @@
       "intro": "Tarkista ohjelman käyttöoikeudet ja lisää nykyinen tiimisi valitsemalla <strong>Asetuksesi › Suojaus › Nessie MCP</strong>. <strong>Kaikki tiimini</strong> sisältää joukkueet, joihin liityt myöhemmin. Käytä <code>nessie_team_list</code>-komentoa nähdäksesi yhdistetyt tiimit ja <code>nessie_team_target</code>-työkalun avulla voit etsiä joukkueita.",
       "scopeHeader": "Laajuus",
       "reachesHeader": "Ulottuu",
+      "archiveUpload": "Pyydä yhdistettyä avustajaa lataamaan ZIP-tiedosto Asiakirjoihin. Se voi säilyttää arkiston, purkaa sen kansioon tai tuoda <code>.wf.zip</code>-tiedoston muokattavaksi käyttöliittymäluonnokseksi.",
       "rows": {
         "boardsRead": "Projektit, taulut ja tiketit kommentteineen, tiedostoineen, tunnisteineen, tyyppeineen ja tarkistuslistoineen",
         "boardsWrite": "Tiketit luodaan, muokataan ja siirretään, ja kaikki niihin liittyvä. Voit myös poistaa Nessie-tiketin pysyvästi.",

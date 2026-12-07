@@ -382,6 +382,7 @@
       "intro": "Fes servir <strong>La teva configuració › Seguretat › Nessie MCP</strong> per revisar l’accés d’un programa i afegir-hi l’equip actual. <strong>Tots els meus equips</strong> inclou els equips als quals t’uneixis més endavant. Fes servir <code>nessie_team_list</code> per veure els equips connectats i <code>nessie_team_target</code> per buscar un equip.",
       "scopeHeader": "Àmbit",
       "reachesHeader": "Arriba a",
+      "archiveUpload": "Demaneu a l’assistent connectat que pugi un ZIP a Documents. Pot conservar l’arxiu, descomprimir-lo en una carpeta o importar un <code>.wf.zip</code> com a esquema d’interfície editable.",
       "rows": {
         "boardsRead": "Projectes, taulers i tiquets, amb els seus comentaris, fitxers, etiquetes, tipus i llistes de comprovació",
         "boardsWrite": "Crear, editar i moure tiquets, i tot el que hi ha en ells. També podeu suprimir definitivament un tiquet de Nessie.",

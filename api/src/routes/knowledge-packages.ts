@@ -8,6 +8,7 @@ import { PackageDeltaSchema, parseDocumentPackage } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { exportDocumentPackage, importDocumentPackage, PACKAGE_ZIP_MAX_BYTES } from '../services/document-package-archive.js'
 import { emitAuditEvent } from '../services/audit.js'
+import { createKnowledgePackageFromArchive } from '../services/knowledge-package-create.js'
 import { actorAuthorType, attachPageEnvelope, createKnowledgeAccess, requireKnowledgePolicy,
   requestIds, type KnowledgeRouteDeps } from './knowledge-base-access.js'
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js'
@@ -50,17 +51,10 @@ export const registerKnowledgePackageRoutes = (app: FastifyInstance, deps: Knowl
     const file = await readPackageUpload(request, reply)
     if (!file) return reply
     try {
-      const content = importDocumentPackage(file.bytes)
-      const page = await access.provider.createPage({
-        organizationId: actor.tenant.organizationId, projectId: space.projectId, spaceId,
-        parentPageId: query.parentPageId ?? null, kind: 'package',
-        title: (query.title ?? file.filename ?? 'wireframe').replace(/\.wf\.zip$/iu, ''),
-        body: JSON.stringify(content), authorId: actor.actor.actorId, authorType: actorAuthorType(actor),
-        createdBy: actor.actor.actorId,
+      const page = await createKnowledgePackageFromArchive({ prisma: deps.prisma, provider: access.provider }, {
+        actor, space, parentPageId: query.parentPageId ?? null, title: query.title,
+        filename: file.filename ?? 'wireframe', bytes: file.bytes, auditRequest: requestIds(request),
       })
-      await emitAuditEvent(deps.prisma, { actorContext: actor, action: 'kb.page.created',
-        resourceType: 'knowledge_page', resourceId: page.id, outcome: 'success',
-        metadata: { spaceId, kind: 'package', importedFrom: 'wf.zip' }, ...requestIds(request) })
       return reply.code(201).send(createApiResponse(attachPageEnvelope(page, decision)))
     } catch (error) {
       return sendKnowledgeMutationError(request, reply, error, {

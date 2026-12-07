@@ -382,6 +382,7 @@
       "intro": "Gunakan <strong>Pengaturan Anda › Keamanan › Nessie MCP</strong> untuk meninjau akses program dan menambahkan tim saat ini. <strong>Semua tim saya</strong> menyertakan tim yang Anda ikuti nanti. Gunakan <code>nessie_team_list</code> untuk melihat tim yang terhubung dan <code>nessie_team_target</code> untuk mencari tim.",
       "scopeHeader": "Cakupan",
       "reachesHeader": "Menjangkau",
+      "archiveUpload": "Minta asisten yang terhubung untuk mengunggah ZIP ke Dokumen. Asisten dapat menyimpan arsip, mengekstraknya ke dalam folder, atau mengimpor <code>.wf.zip</code> sebagai kerangka antarmuka yang dapat diedit.",
       "rows": {
         "boardsRead": "Proyek, papan, dan tiket, beserta komentar, berkas, label, jenis, dan daftar periksanya",
         "boardsWrite": "Membuat, mengedit, dan memindahkan tiket, serta semua yang ada di dalamnya. Anda juga dapat menghapus tiket Nessie secara permanen.",

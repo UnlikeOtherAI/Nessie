@@ -382,6 +382,7 @@
       "intro": "<strong>自分の設定 › セキュリティ › Nessie MCP</strong>で、プログラムのアクセスを確認し、現在のチームを追加します。<strong>すべてのチーム</strong>には後で参加するチームも含まれます。<code>nessie_team_list</code>で接続済みチームを確認し、<code>nessie_team_target</code>でチームを検索します。",
       "scopeHeader": "スコープ",
       "reachesHeader": "届く範囲",
+      "archiveUpload": "接続済みのアシスタントに、ドキュメントへの ZIP ファイルのアップロードを依頼できます。ZIP のまま保存したり、フォルダーに展開したり、<code>.wf.zip</code> を編集可能なワイヤーフレームとして取り込んだりできます。",
       "rows": {
         "boardsRead": "プロジェクト、ボード、チケット。そのコメント、ファイル、ラベル、タイプ、チェックリストを含みます。",
         "boardsWrite": "チケットの作成、編集、移動、およびそれらに関するすべての操作。 Nessie のチケットを完全に削除することもできます。",
