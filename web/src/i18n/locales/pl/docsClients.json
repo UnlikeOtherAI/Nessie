@@ -3,7 +3,7 @@
     "title": "Skonfiguruj pracodawców i działy",
     "text": [
       "W <strong>Admin › Finanse › Pracodawcy i działy</strong> dodaj pracodawcę i wybierz jego kraj, zanim wprowadzisz dane prawne. W module <strong>Płace</strong> ustaw datę obowiązywania oraz określczy druga osoba musi zatwierdzić dane. Dodaj działy i ich kody kosztów.",
-      "W sekcji Administracja › Finanse › Dostęp administrator platformy może przypisać członkowi zespołu rolę w obsłudze płac. Dla osoby zatwierdzającej wybierz określone działy lub wszystkie działy. Aby usunąć przypisanie, wybierz opcję bez roli i zapisz zmianę."
+      "W sekcji Administracja › Finanse › Dostęp upoważniony administrator zespołu lub administrator platformy może wybrać członka zespołu i zaznaczyć jego role w obsłudze płac. Dla osoby zatwierdzającej wybierz określone lub wszystkie działy. Aby odebrać rolę, odznacz ją i zapisz zmianę."
     ]
   },
   "financePayrollTime": {

@@ -3,7 +3,7 @@
     "title": "Nastavite delodajalce in oddelke",
     "text": [
       "V razdelku <strong>Skrbnik › Finance › Delodajalci in oddelki</strong> dodajte delodajalca in pred vnosom njegovih zakonskih podatkov izberite njegovo državo. V razdelku <strong>Obračun plač</strong> nastavite datum začetka veljavnosti in določite, ali mora drugo osebo odobriti. Dodajte oddelke in njihove šifre stroškov.",
-      "V razdelku Skrbništvo › Finance › Dostop lahko skrbnik platforme članu ekipe dodeli vlogo za obračun plač. Za osebo, ki odobrava, izberite posamezne oddelke ali vse oddelke. Za odvzem vloge izberite možnost brez vloge in shranite spremembo."
+      "V razdelku Skrbništvo › Finance › Dostop pooblaščeni skrbnik ekipe ali skrbnik platforme izbere člana ekipe in označi njegove vloge za obračun plač. Za odobritve izberite posamezne ali vse oddelke. Za odvzem vloge odstranite kljukico in shranite."
     ]
   },
   "financePayrollTime": {

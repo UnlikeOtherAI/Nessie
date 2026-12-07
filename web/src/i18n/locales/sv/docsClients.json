@@ -3,7 +3,7 @@
     "title": "Ställ in arbetsgivare och avdelningar",
     "text": [
       "Under <strong>Admin › Ekonomi › Arbetsgivare och avdelningar</strong>, lägger du till en arbetsgivare och väljer landet innan du anger dess formella uppgifter. Under <strong>Lön</strong> anger du datum då inställningarna gäller samt om en annan person måste godkänna. Lägg till avdelningarna och deras kostnadskoder.",
-      "Under Administration › Ekonomi › Åtkomst kan en plattformsadministratör ge en teammedlem en löneroll. Välj vissa avdelningar eller alla avdelningar för den som ska godkänna. För att ta bort rollen väljer du alternativet utan tilldelad roll och sparar ändringen."
+      "Under Administration › Ekonomi › Åtkomst kan en behörig teamadministratör eller plattformsadministratör välja en teammedlem och kryssa för löneroller. Välj vissa avdelningar eller alla avdelningar för godkännande. Ta bort en roll genom att avmarkera den och spara."
     ]
   },
   "financePayrollTime": {

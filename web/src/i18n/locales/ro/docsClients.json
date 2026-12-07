@@ -3,7 +3,7 @@
     "title": "Configurați angajatorii și departamentele",
     "text": [
       "În <strong>Admin › Finanțe › Angajatori și departamente</strong>, adăugați un angajator și alegeți țara acestuia înainte de a introduce detaliile sale legale. În <strong>Salarii</strong>, setați data intrării în vigoare și dacă o a doua persoană trebuie să approveze. Adăugați departamentele și codurile de cost aferente.",
-      "În Administrare › Finanțe › Acces, un administrator al platformei poate atribui unui membru al echipei un rol pentru salarizare. Pentru persoana care aprobă, selectați anumite departamente sau toate departamentele. Pentru a retrage rolul, alegeți opțiunea fără rol și salvați modificarea."
+      "În Administrare › Finanțe › Acces, un administrator de echipă autorizat sau un administrator al platformei poate selecta un membru al echipei și bifa rolurile de salarizare. Pentru aprobări, selectați anumite departamente sau toate departamentele. Pentru a retrage un rol, debifați-l și salvați."
     ]
   },
   "financePayrollTime": {

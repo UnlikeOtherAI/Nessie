@@ -3,7 +3,7 @@
     "title": "Tööandjate ja osakondade seadistamine",
     "text": [
       "Lisage jaotises <strong>Haldus › Finantsid › Tööandjad ja osakonnad</strong> tööandja. Valige riik enne juriidiliste andmete sisestamist. Määrake jaotises <strong>Palgaarvestus</strong> jõustumiskuupäev ja otsustage, kas kinnitama peab ka teine inimene. Lisage osakonnad ja nende kulukoodid.",
-      "Jaotises Haldus › Rahandus › Juurdepääs saab platvormi administraator määrata meeskonnaliikmele palgaarvestuse rolli. Valige kinnitajale konkreetsed osakonnad või kõik osakonnad. Rolli eemaldamiseks valige rollita jätmise valik ja salvestage muudatus."
+      "Jaotises Haldus › Rahandus › Juurdepääs saab volitatud meeskonnaadministraator või platvormi administraator valida meeskonnaliikme ja märkida tema palgaarvestuse rollid. Valige kinnitajale üksikud või kõik osakonnad. Rolli eemaldamiseks eemaldage märge ja salvestage."
     ]
   },
   "financePayrollTime": {

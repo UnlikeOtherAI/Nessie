@@ -1941,11 +1941,12 @@
     "sensitive": "Este rol puede permitir ver lo que cobran otras personas."
   },
   "payrollRoles": {
-    "title": "Rol de nóminas",
+    "title": "Roles de nóminas",
     "manager": "Responsable de nóminas",
     "approver": "Aprobación de nóminas",
     "setup": "Configuración de nóminas",
     "accountant": "Contabilidad (solo lectura)",
-    "all": "Todos los departamentos, incluidas las personas sin departamento"
+    "all": "Todos los departamentos, incluidas las personas sin departamento",
+    "help": "Pida ayuda a un administrador del equipo autorizado para asignar roles de nóminas o a un administrador de la plataforma."
   }
 }

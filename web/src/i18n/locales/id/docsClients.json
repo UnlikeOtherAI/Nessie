@@ -3,7 +3,7 @@
     "title": "Siapkan pemberi kerja dan departemen",
     "text": [
       "Di <strong>Admin › Keuangan › Pemberi kerja dan departemen</strong>, tambahkan pemberi kerja dan pilih negara tersebut sebelum memasukkan detail legalnya. Di <strong>Penggajian</strong>, atur tanggal berlaku dan tentukan apakah orang kedua harus menyetujui. Tambahkan departemen beserta kode biayanya.",
-      "Di Admin › Keuangan › Akses, administrator platform dapat memberikan peran penggajian kepada anggota tim. Untuk pemberi persetujuan, pilih departemen tertentu atau semua departemen. Untuk mencabut peran, pilih opsi tanpa peran lalu simpan perubahan."
+      "Di Admin › Keuangan › Akses, administrator tim yang berwenang atau administrator platform dapat memilih anggota tim dan mencentang peran penggajiannya. Pilih departemen tertentu atau semua departemen untuk pemberi persetujuan. Untuk mencabut peran, hapus centangnya lalu simpan."
     ]
   },
   "financePayrollTime": {

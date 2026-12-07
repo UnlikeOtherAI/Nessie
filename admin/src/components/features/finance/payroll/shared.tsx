@@ -9,6 +9,7 @@ import { payrollError, usePayrollWriter } from '../../../../facades/finance-payr
 import { Skeleton } from '../../../primitives/Skeleton'
 import { Icon } from '../../../primitives/icons'
 import { ScreenHeader, type ScreenHeaderProps } from '../../../shared/ScreenHeader'
+import { FinanceAccessDoorway } from '../FinanceTeamAccess'
 import { SetupDoorway } from '../../../shared/SetupDoorway'
 import { PageBody } from '../../../shared/PageBody'
 
@@ -39,6 +40,7 @@ export function PayrollReadState({ error, retry, denied = false }: { error?: unk
   if (!denied && !error) return <Skeleton variant="list" />
   return <div role="alert" className="grid justify-items-start gap-3">
     <p>{t(denied || payrollError(error) === 'denied' ? 'denied' : 'unavailable')}</p>
+    {(denied || payrollError(error) === 'denied') && <FinanceAccessDoorway />}
     {retry && <button className={button} onClick={retry}>{t('retry')}</button>}
   </div>
 }

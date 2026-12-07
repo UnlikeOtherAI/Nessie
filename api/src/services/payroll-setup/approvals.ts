@@ -1,5 +1,6 @@
 import type { PayrollPeriod, Prisma } from '@prisma/client'
 import { FinanceNativeAccessError } from '../finance-native-access.js'
+import { assignedRoles, rolePrefix } from './role-grants.js'
 import { conflict, missing } from '../finance-payroll/records.js'
 
 type Tx = Prisma.TransactionClient
@@ -9,8 +10,19 @@ export async function approvalLimits(tx: Tx, team: Team, actorId: string) {
     book: { organizationId: team.organizationId, teamId: team.teamId } }, select: { departmentIds: true } })
   return limit?.departmentIds ?? null
 }
+/** Only explicit, intact role bundles can broaden a scoped approver's other payroll duties.
+ * Legacy or independently authored grants keep the existing department boundary. */
+export async function payrollVisibilityLimit(tx: Tx, team: Team, actorId: string, allowAccountant = false) {
+  const limit = await approvalLimits(tx, team, actorId)
+  if (limit === null) return null
+  const prefix = rolePrefix(team.teamId, actorId)
+  const owned = await tx.policyRule.findMany({ where: { organizationId: team.organizationId, scope: 'team',
+    scopeId: team.teamId, seedKey: { startsWith: prefix } }, include: { bindings: true } })
+  const roles = assignedRoles(owned, prefix, actorId)
+  return roles?.includes('manager') || allowAccountant && roles?.includes('accountant') ? null : limit
+}
 export async function requireUnrestrictedPayroll(tx: Tx, team: Team, actorId: string) {
-  if (await approvalLimits(tx, team, actorId) !== null) throw new FinanceNativeAccessError('policy_denied')
+  if (await payrollVisibilityLimit(tx, team, actorId) !== null) throw new FinanceNativeAccessError('policy_denied')
 }
 export async function requireApprovalVisibility(tx: Tx, team: Team, actorId: string, periodId: string) {
   const limit = await approvalLimits(tx, team, actorId)

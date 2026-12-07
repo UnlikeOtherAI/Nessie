@@ -192,6 +192,8 @@ New policy resources, using existing actions (`view`, `create`, `edit`, `approve
 | **Accountant (read only)** | `finance_payroll_run` view, export; `finance_payroll_people` view | Read finished runs and download packs | Change anything; see drafts unless shared |
 | **Person on payroll** | none needed; it is their own record | Their own payslips, details and requests under My pay | Anybody else's |
 
+Select one or more roles per person in Finance settings › Access. A team owner or administrator with explicit Payroll setup Bind can assign roles covered by their own unconditional permissions. Platform administrators can also staff the team. Department selections apply to the approver role. A payroll manager can prepare a run and another approver can approve it under the run’s independent-approval rule.
+
 Privacy rules the screens enforce and the service must mirror:
 
 - **Department scope.** An approver limited to departments sees only those people and their

@@ -91,7 +91,7 @@
   "employerContributions": "Cotisations patronales",
   "employerCost": "Coût total employeur",
   "apply": "Utiliser ces montants",
-  "denied": "Demandez l’accès à la paie de cette équipe à la personne qui gère les accès Finance.",
+  "denied": "Adressez-vous à un administrateur d’équipe autorisé à attribuer les rôles de paie ou à un administrateur de la plateforme.",
   "unavailable": "Impossible de lire la paie. Réessayez.",
   "changed": "Le dossier a changé. Vérifiez les derniers montants avant d’enregistrer.",
   "notFound": "Ce dossier de paie est indisponible.",

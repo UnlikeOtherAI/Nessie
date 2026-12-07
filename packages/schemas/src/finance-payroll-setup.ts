@@ -38,12 +38,16 @@ export type PayrollSetupWorkspace = z.infer<typeof PayrollSetupWorkspaceSchema>
 export const PayrollRoleSchema = z.enum(['manager', 'approver', 'setup', 'accountant'])
 export type PayrollRole = z.infer<typeof PayrollRoleSchema>
 const departments = z.array(id).max(1000).refine(ids => new Set(ids).size === ids.length).nullable()
-export const PayrollAssignmentSchema = z.object({ role: PayrollRoleSchema.nullable(),
-  departmentIds: departments }).strict()
-  .refine(value => value.role === 'approver' || value.departmentIds === null)
+const roleSet = z.array(PayrollRoleSchema).max(4).refine(values => new Set(values).size === values.length)
+export const PayrollAssignmentSchema = z.object({ roles: roleSet, departmentIds: departments }).strict()
+  .refine(value => value.roles.includes('approver') || value.departmentIds === null)
+const assignmentInput = z.union([PayrollAssignmentSchema,
+  z.object({ role: PayrollRoleSchema.nullable(), departmentIds: departments }).strict()
+    .refine(value => value.role === 'approver' || value.departmentIds === null)
+    .transform(value => ({ roles: value.role ? [value.role] : [], departmentIds: value.departmentIds }))])
 export const PayrollRoleChangeSchema = z.object({ organizationId: id, teamId: id, userId: id,
-  previous: PayrollAssignmentSchema, assignment: PayrollAssignmentSchema }).strict()
-export const PayrollRolesWorkspaceSchema = z.object({ organizationId: id, teamId: id,
+  previous: assignmentInput, assignment: assignmentInput }).strict()
+export const PayrollRolesWorkspaceSchema = z.object({ organizationId: id, teamId: id, available: roleSet,
   departments: z.array(z.object({ id, name: z.string() }).strict()),
   members: z.array(z.object({ userId: id, displayName: z.string().nullable(),
     assignment: PayrollAssignmentSchema }).strict()),

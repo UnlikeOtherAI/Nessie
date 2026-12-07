@@ -91,7 +91,7 @@
   "employerContributions": "Employer contributions",
   "employerCost": "Total employer cost",
   "apply": "Use these amounts",
-  "denied": "You need payroll access for this team. Ask the person who manages Finance access.",
+  "denied": "Ask a team administrator with permission to assign payroll roles, or a platform administrator.",
   "unavailable": "Payroll could not be read. Try again.",
   "changed": "The record has changed. Review the latest figures before saving.",
   "notFound": "This payroll record is unavailable.",

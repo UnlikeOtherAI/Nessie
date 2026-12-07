@@ -3,7 +3,7 @@
     "title": "İşverenleri ve departmanları kurun",
     "text": [
       "<strong>Yönetim › Finans › İşverenler ve departmanlar</strong> bölümünde bir işveren ekleyin ve yasal bilgileri girmeden önce ülkesini seçin. <strong>Bordro</strong> bölümünde yürürlük tarihini ve ikinci bir kişinin onay vermesi gerekip gerekmediğini belirleyin. Departmanları ve maliyet kodlarını ekleyin.",
-      "Yönetim › Finans › Erişim bölümünde platform yöneticisi bir ekip üyesine bordro rolü atayabilir. Onaylayacak kişi için belirli departmanları veya tüm departmanları seçin. Rolü kaldırmak için rol atanmamış seçeneğini seçip değişikliği kaydedin."
+      "Yönetim › Finans › Erişim bölümünde yetkili bir ekip yöneticisi veya platform yöneticisi bir ekip üyesini seçip bordro rollerini işaretleyebilir. Onaylar için belirli departmanları veya tüm departmanları seçin. Bir rolü kaldırmak için işaretini kaldırıp kaydedin."
     ]
   },
   "financePayrollTime": {

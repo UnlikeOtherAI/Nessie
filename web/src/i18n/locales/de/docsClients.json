@@ -3,7 +3,7 @@
     "title": "Arbeitgeber und Abteilungen",
     "text": [
       "Öffnen Sie unter Verwaltung › Finanzen die <strong>Arbeitgeber und Abteilungen</strong>. Wählen Sie das Land, geben Sie die Firmendaten und den Zahltag ein und fügen Sie Abteilungen mit Kostenstellen hinzu. Unter <strong>Lohnabrechnung</strong> legen Sie fest, ab wann Änderungen gelten und ob eine zweite Person zustimmen muss. Jeder Abrechnungslauf behält seine Freigaberegel.",
-      "Unter Admin › Finanzen › Zugriff kann ein Plattformadministrator einem Teammitglied eine Rolle für die Lohnabrechnung zuweisen. Wählen Sie für die Freigabe einzelne oder alle Abteilungen aus. Um die Zuweisung zu entfernen, wählen Sie keine Rolle und speichern Sie."
+      "Wählen Sie unter Verwaltung › Finanzen › Zugriff ein Teammitglied und dessen Lohnabrechnungsrollen aus. Ein dafür berechtigter Teamadministrator oder ein Plattformadministrator kann die Auswahl speichern. Wählen Sie für die Freigabe einzelne oder alle Abteilungen. Zum Entziehen einer Rolle entfernen Sie den Haken und speichern die Änderung."
     ]
   },
   "financePayrollTime": {
