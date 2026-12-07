@@ -83,7 +83,7 @@ async function termsInterval(tx: Tx, bookId: string, employeeId: string, effecti
 export async function createPayrollCorrection(tx: Tx, period: PayrollPeriod, reason: string) {
   if (period.status !== 'finalized') return conflict()
   const { bookId } = period
-  const existing = await tx.payrollPeriod.findFirst({ where: { bookId, correctsPeriodId: period.id, status: 'draft' },
+  const existing = await tx.payrollPeriod.findFirst({ where: { bookId, correctsPeriodId: period.id, status: { in: ['draft', 'approved'] } },
     orderBy: { id: 'asc' }, select: { id: true } })
   if (existing) return existing.id
   const { revision: settingsRevision, settings } = await datedPayrollSettings(tx, bookId, period.payOn)
