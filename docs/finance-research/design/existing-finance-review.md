@@ -247,10 +247,11 @@ confirm focus order.
 each change to the address at once. Typing a year by keyboard fires a read per digit and can
 show an error for a half-typed date. Fix: apply on blur or with the period form Reports uses.
 
-**F24. Live Finance has no page in the product documentation.** (A) `web/src/i18n/locales/en-GB`
-holds a marketing page (`teamFinance.json`) and guides for billing, boards, projects and
-others, but no Finance guide. The repository standard is that a change a person can see ships
-its docs section. Fix: write the guide with the first tranche that changes these screens.
+**F24. Finance guidance is filed under Clients.** Integration review corrected the original
+finding: `web/src/i18n/locales/en-gb/docsClients.json` already documents live Finance, and
+`/docs/clients` serves the Finance sections. Preserve the existing anchors and translations.
+Give Finance its own documentation doorway backed by those sections, and update the affected
+workflows where they are documented.
 
 ### P3
 
