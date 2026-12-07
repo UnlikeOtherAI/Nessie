@@ -49,6 +49,10 @@ dbTest('package edits serialize, invalid edits roll back, and restoring advances
   assert.equal(saved.revision, page.revision + 1)
   const count = () => prisma.knowledgePageVersion.count({ where: { pageId: page.id } })
   assert.equal(await count(), 2, 'the losing edit must not append a version')
+  const exact = await provider.listVersions(organization.id, page.id, firstVersionId)
+  assert.deepEqual(exact.map(version => version.id), [firstVersionId])
+  assert.deepEqual(await provider.listVersions(randomUUID(), page.id, firstVersionId), [])
+  assert.deepEqual(await provider.listVersions(organization.id, randomUUID(), firstVersionId), [])
   await assert.rejects(editDocumentPackage(provider, saved, { ...author,
     delta: { revision: saved.revision, operations: [{ type: 'delete_file', path: 'content/templates.yaml' }] },
   }), /templates/)

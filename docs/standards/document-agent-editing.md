@@ -57,6 +57,20 @@ A server version conflict refreshes the document metadata before returning a
 structured refusal, so a fresh read can amend the newer source without losing it.
 
 Wireframe operations use the shared `PackageDeltaSchema` and package writer.
+For an external MCP edit, call `nessie_doc_package_read` with `reads` to
+inspect up to 16 named files at once. Give each entry a `path`, a literal
+`find` and a small `maxChars` to see the surrounding YAML. When several files
+need the same change, send one `edit_files` operation to
+`nessie_doc_package_edit` with `paths`, `find` and `replace`. Each selected
+file must contain the text exactly once. A package has its own revision;
+changes in different packages need separate saves.
+
+For a local HTML mockup, keep editing the original HTML and upload a new
+version of the same page. Keep the version ID from the previous receipt so
+a conflicting edit is detected. Source reads are for retrieving bytes the
+editor needs. A local editor that already has the file and its base version
+can send the replacement directly.
+
 WebMCP requires reading an existing file before editing or deleting it. Package
 revisions refuse concurrent edits; exact replacements must match once and all
 operations commit together. The normal query invalidation refreshes the preview
