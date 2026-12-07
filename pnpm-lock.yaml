@@ -50,6 +50,9 @@ patchedDependencies:
   react-native-webview@13.16.0:
     hash: 4b9f685578a764ee5ab053fcbf44f5acf618544e927d9c6514210e2faa6d1442
     path: mobile/patches/react-native-webview@13.16.0.patch
+  wireframes@1.0.0:
+    hash: b24291c6af7a2e09bbdf6484a2f7ca1d775cc2884da0db2b1a6d2d4f8695ca16
+    path: packages/wireframes/patches/wireframes@1.0.0.patch
   zod@3.25.76:
     hash: aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6
     path: api/patches/zod@3.25.76.patch
@@ -1918,7 +1921,7 @@ importers:
         version: 4.3.2
       wireframes:
         specifier: github:UnlikeOtherAI/wireframes#e47bc449dc220b088a00985b3faf7d446e3255bb
-        version: https://codeload.github.com/UnlikeOtherAI/wireframes/tar.gz/e47bc449dc220b088a00985b3faf7d446e3255bb
+        version: https://codeload.github.com/UnlikeOtherAI/wireframes/tar.gz/e47bc449dc220b088a00985b3faf7d446e3255bb(patch_hash=b24291c6af7a2e09bbdf6484a2f7ca1d775cc2884da0db2b1a6d2d4f8695ca16)
     devDependencies:
       esbuild:
         specifier: ^0.28.2
@@ -22794,7 +22797,7 @@ snapshots:
       siginfo: 2.0.0
       stackback: 0.0.2
 
-  wireframes@https://codeload.github.com/UnlikeOtherAI/wireframes/tar.gz/e47bc449dc220b088a00985b3faf7d446e3255bb: {}
+  wireframes@https://codeload.github.com/UnlikeOtherAI/wireframes/tar.gz/e47bc449dc220b088a00985b3faf7d446e3255bb(patch_hash=b24291c6af7a2e09bbdf6484a2f7ca1d775cc2884da0db2b1a6d2d4f8695ca16): {}
 
   word-extractor@1.0.4:
     dependencies:

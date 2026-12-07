@@ -229,6 +229,8 @@ export const McpPage = () => {
       <p>{inbound.scopes.outboxSender}</p>
       <p>{inbound.scopes.missingScope}</p>
       <p>{inbound.scopes.trackers}</p>
+      <p><Rich text={inbound.scopes.archiveUpload} /></p>
+      <p>{inbound.scopes.htmlEdit}</p>
 
       <h3 id="paired-app-access">{inbound.inheritance.heading}</h3>
       <p>{inbound.inheritance.body}</p>
