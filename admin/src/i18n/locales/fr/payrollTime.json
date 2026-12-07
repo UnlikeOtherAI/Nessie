@@ -18,7 +18,7 @@
   "reason": "Motif (responsables de paie uniquement)",
   "entitlement": "Droits selon le prestataire (jours, facultatif)",
   "amount": "Montant fourni par le prestataire ({{currency}})",
-  "rate": "Taux horaire ({{currency}})",
+  "rate": "Taux horaire convenu ({{currency}})",
   "extraKind": "Type d’heures en plus",
   "remove": "Retirer",
   "addExtra": "Ajouter un type d’heures en plus",

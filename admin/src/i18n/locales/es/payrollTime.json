@@ -18,7 +18,7 @@
   "reason": "Motivo (solo para responsables de nóminas)",
   "entitlement": "Días reconocidos por el proveedor (opcional)",
   "amount": "Importe del proveedor ({{currency}})",
-  "rate": "Tarifa por hora ({{currency}})",
+  "rate": "Tarifa por hora acordada ({{currency}})",
   "extraKind": "Tipo de horas adicionales",
   "remove": "Quitar",
   "addExtra": "Añadir un tipo de horas adicionales",

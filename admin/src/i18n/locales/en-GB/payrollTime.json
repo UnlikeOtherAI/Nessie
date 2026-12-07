@@ -18,7 +18,7 @@
   "reason": "Reason (payroll managers only)",
   "entitlement": "Entitlement from provider (days, optional)",
   "amount": "Amount from provider ({{currency}})",
-  "rate": "Hourly rate ({{currency}})",
+  "rate": "Agreed hourly rate ({{currency}})",
   "extraKind": "Type of extra hours",
   "remove": "Remove",
   "addExtra": "Add a type of extra hours",
