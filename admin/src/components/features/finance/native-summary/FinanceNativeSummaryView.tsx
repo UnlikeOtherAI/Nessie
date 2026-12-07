@@ -17,8 +17,9 @@ export const FinanceNativeSummaryView = ({ summary }: { summary: NativeSummary }
       {model.disputeNotice ? <p role="status">{model.disputeNotice}</p> : null}
       {model.scheduleNotice ? <p role="status">{model.scheduleNotice}</p> : null}
       {model.groups.map(group => <Section key={group.id} title={group.title}>
-        <dl className="grid gap-3">{group.facts.map(fact => <div key={fact.label}
-          className="flex flex-wrap justify-between gap-3"><dt>{fact.label}</dt><dd><bdi>{fact.value}</bdi></dd>
+        <dl className="grid w-full max-w-xl divide-y divide-[color:var(--sep)]">{group.facts.map(fact => <div key={fact.label}
+          className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-4 py-2">
+          <dt>{fact.label}</dt><dd className="text-end tabular-nums"><bdi>{fact.value}</bdi></dd>
         </div>)}</dl>
       </Section>)}
     </Section>

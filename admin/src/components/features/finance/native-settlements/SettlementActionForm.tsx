@@ -106,7 +106,7 @@ export const SettlementActionForm = ({ mode, context, current, source, invoiceId
         </div></FormField>
         <FinanceFieldControl field={model.parties.description} change={changeField} />
       </> : null}
-      {model.amount ? <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+      {model.amount ? <div className="grid min-w-0 max-w-sm grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-4">
         <FinanceFieldControl field={model.amount.value} change={changeField} />
         {typeof model.amount.currency === 'object' ? <FinanceFieldControl field={model.amount.currency}
           change={changeField} />
