@@ -52,14 +52,14 @@ export function PayrollImportPage() {
   const {runId}=useParams(), [query]=useSearchParams(), {me}=useAuthSession()
   const selected=query.get('import') ?? undefined
   return <Flow key={[runId,selected,me?.user.id,me?.context.organizationId,me?.context.teamId,query.get('kind')].join('/')}
-    runId={runId} selected={selected} hours={!!runId && query.get('kind') === 'hours'}/>
+    runId={runId} selected={selected} history={!runId && !selected && query.get('view') === 'history'} hours={!!runId && query.get('kind') === 'hours'}/>
 }
-function Flow({runId,selected,hours}:{runId?:string;selected?:string;hours:boolean}) {
+function Flow({runId,selected,hours,history}:{runId?:string;selected?:string;hours:boolean;history:boolean}) {
   const {t}=useTranslation('payrollImport'), api=useApiClient(), open=useOpenRoute()
   const people=!runId, target = hours && runId ? hoursTarget(runId) : runId ?? 'people'
   const path='/api/finance/payroll/imports/'+target, route=importPath(runId)
   const receiptRoute = (id:string) => route + '?import=' + id + (hours ? '&kind=hours' : '')
-  const home = usePayrollHome(people && !selected)
+  const home = usePayrollHome(people && !selected && !history)
   const employers = home.canUse() ? home.data?.employers ?? [] : []
   const [chosen,setChosen] = useState<string | undefined>()
   const employerId = chosen ?? (employers.length === 1 ? employers[0]!.id : '')
@@ -71,7 +71,9 @@ function Flow({runId,selected,hours}:{runId?:string;selected?:string;hours:boole
   const [preview, setPreview] = useState<Preview>()
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[key,setKey]=useState(()=>crypto.randomUUID())
   const back=() => {
-    if (step==='check') {setError('');setStep('map')}
+    if (people && selected) void open(route+'?view=history')
+    else if (history) void open(route)
+    else if (step==='check') {setError('');setStep('map')}
     else if (step==='map') {setError('');setData(undefined);setStep('choose')}
     else open(hours ? '/finance/live/payroll/time?period=' + runId : route.slice(0,-7))
   }
@@ -98,8 +100,10 @@ function Flow({runId,selected,hours}:{runId?:string;selected?:string;hours:boole
   const change=(next:ImportChoices) => {setChoices(next);setPreview(p=>p && {...p,token:null})}
   const title=t(hours?'hours':people?'people':'amounts')
   return <section data-nessie-private className="flex h-full min-h-0 flex-col">
-    <ScreenHeader title={title} leading={<Icon name="fileSpreadsheet"/>} flowOwnsBack onBack={back}/>
-    <PageBody><StepStrip label={title} current={step} steps={(['choose','map','check','done'] as const).map(id=>({id,label:t(id)}))}/>
+    <ScreenHeader title={history ? t('history') : title} leading={<Icon name="fileSpreadsheet"/>} flowOwnsBack onBack={back}
+      actions={people && step==='choose' && !history ? [{id:'import-history',label:t('history'),
+        onSelect:()=>{void open(route+'?view=history')}}] : []}/>
+    <PageBody>{history ? <PayrollImportHistory /> : <><StepStrip label={title} current={step} steps={(['choose','map','check','done'] as const).map(id=>({id,label:t(id)}))}/>
       <fieldset disabled={busy} className="grid min-w-0 gap-4">
         {step==='choose' && people && home.data && home.canUse() && !employers.length ? <EmployerDoorway /> : step==='choose' && <>
           {people && <EmployerField employers={employers} value={employerId}
@@ -138,7 +142,7 @@ function Flow({runId,selected,hours}:{runId?:string;selected?:string;hours:boole
         </>}
         {step==='done' && selected && <PayrollImportHistory runId={runId} selected={selected} hours={hours}/>}
         {error && <Notice role="alert" tone="danger">{t(error)}</Notice>}
-      </fieldset>
+      </fieldset></>}
     </PageBody>
   </section>
 }

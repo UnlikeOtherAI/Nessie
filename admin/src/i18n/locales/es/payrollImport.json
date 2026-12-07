@@ -65,5 +65,13 @@
   "f_normalHours": "Horas normales",
   "f_extraHours": "Horas adicionales por tarifa",
   "s_repeatDay": "Esta persona y fecha aparecen dos veces. Corrige u omite una fila.",
-  "s_existingDay": "Ya hay horas registradas para esta fecha. Edita el día u omite esta fila."
+  "s_existingDay": "Ya hay horas registradas para esta fecha. Edita el día u omite esta fila.",
+  "history": "Importaciones anteriores",
+  "noHistory": "Aún no hay importaciones.",
+  "loadingHistory": "Cargando importaciones anteriores…",
+  "reload": "Volver a cargar el historial",
+  "usedInRun": "Una nómina utiliza estas condiciones laborales. No se puede deshacer la importación.",
+  "laterRecords": "Hay registros de nómina posteriores que usan datos de esta importación. No se puede deshacer.",
+  "runClosed": "Esta nómina ya no es un borrador. No se puede deshacer la importación.",
+  "entryChanged": "Se ha modificado una partida de nómina importada. No se puede deshacer la importación."
 }

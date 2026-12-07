@@ -97,7 +97,8 @@ async function undoRows(tx:Tx, bookId:string, target:string, id:string, snapshot
 export function undoImport(db:PrismaClient, actor:AuthorizedActionContext, target:string, key:string,id:string) {
   return writePayroll(db,actor,{ key,action:undoAction(target),intent:{target,id},run:async(tx,bookId,actorId) => {
     const record = await evidence(tx,bookId,target,id)
-    if (await tx.payrollMutation.findFirst({where:{bookId,resultId:id,action:undoAction(target)}})) return conflict()
+    const [receipt] = await history(tx,bookId,target,undefined,undefined,id)
+    if (!receipt?.canUndo) return conflict()
     await undoRows(tx,bookId,target,id,z.object({snapshots:z.array(snapshotSchema)}).parse(record).snapshots,actorId)
     return {id,audit:{target,id,...(target !== 'people' && {periodId:hoursPeriod(target) ?? target})} as Prisma.InputJsonObject}
   } })

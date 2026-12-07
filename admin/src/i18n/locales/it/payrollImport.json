@@ -65,5 +65,13 @@
   "f_normalHours": "Ore ordinarie",
   "f_extraHours": "Ore aggiuntive per tariffa",
   "s_repeatDay": "La persona e la data sono presenti due volte. Correggi o salta una riga.",
-  "s_existingDay": "Esiste già una registrazione per questa data. Modifica la giornata o salta questa riga."
+  "s_existingDay": "Esiste già una registrazione per questa data. Modifica la giornata o salta questa riga.",
+  "history": "Importazioni precedenti",
+  "noHistory": "Nessuna importazione finora.",
+  "loadingHistory": "Caricamento delle importazioni precedenti…",
+  "reload": "Ricarica cronologia",
+  "usedInRun": "Un’elaborazione delle paghe utilizza queste condizioni di impiego. Impossibile annullare l’importazione.",
+  "laterRecords": "Registrazioni paga successive utilizzano dati di questa importazione. Impossibile annullarla.",
+  "runClosed": "Questa elaborazione delle paghe non è più una bozza. Impossibile annullare l’importazione.",
+  "entryChanged": "Una voce paga importata è stata modificata. Impossibile annullare l’importazione."
 }

@@ -65,5 +65,13 @@
   "f_normalHours": "Reguläre Stunden",
   "f_extraHours": "Zusatzstunden je Satz",
   "s_repeatDay": "Person und Datum kommen zweimal vor. Korrigieren oder überspringen Sie eine Zeile.",
-  "s_existingDay": "Für diesen Tag gibt es bereits einen Eintrag. Bearbeiten Sie ihn oder überspringen Sie die Zeile."
+  "s_existingDay": "Für diesen Tag gibt es bereits einen Eintrag. Bearbeiten Sie ihn oder überspringen Sie die Zeile.",
+  "history": "Frühere Importe",
+  "noHistory": "Noch keine Importe.",
+  "loadingHistory": "Frühere Importe werden geladen…",
+  "reload": "Verlauf neu laden",
+  "usedInRun": "Ein Abrechnungslauf verwendet diese Beschäftigungsbedingungen. Der Import kann nicht rückgängig gemacht werden.",
+  "laterRecords": "Spätere Abrechnungsdaten verwenden Angaben aus diesem Import. Er kann nicht rückgängig gemacht werden.",
+  "runClosed": "Dieser Abrechnungslauf ist kein Entwurf mehr. Der Import kann nicht rückgängig gemacht werden.",
+  "entryChanged": "Ein importierter Abrechnungseintrag wurde inzwischen geändert. Der Import kann nicht rückgängig gemacht werden."
 }
