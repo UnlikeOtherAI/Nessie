@@ -16,6 +16,7 @@ struct ChannelsHomeData {
   enum Destination: Hashable {
     case path(String)
     case person(userID: String)
+    case agent(agentID: String)
     case assistant
   }
 
@@ -428,7 +429,7 @@ extension ChannelsHomeData {
       return known.state == "online" ? "online" : known.state == "offline" ? "unavailable" : "unknown"
     }
     func agentRow(_ room: ChatValue, prefix: String = "") -> MenuEntry? {
-      if let agent = agents.first(where: { $0["channelIds"].items.contains(.string(room.id)) }) {
+      if let agent = agents.first(where: { $0.servesChannel(room.id) }) {
         let title = agentName(agent)
         let picture = agentPicture(agent)
         return contextual(row(prefix + "agent:" + agent.id, title: title, depth: 1, icon: picture.icon,
@@ -551,12 +552,12 @@ extension ChannelsHomeData {
         if agent.id == assistantAgent.id {
           starredOrder.append(.rows([assistantRow(prefix: "starred:")]))
         } else {
-          let room = channels.first { agent["channelIds"].items.contains(.string($0.id)) && $0["type"].text == "dm" }
+          let room = channels.first { $0["type"].text == "dm" && agent.servesChannel($0.id) }
           let picture = agentPicture(agent)
           starredOrder.append(.rows([contextual(row("starred:agent:" + agent.id, title: agentName(agent), depth: 1,
             icon: picture.icon, avatar: picture.avatar, glyph: picture.glyph, unread: unread(room),
             presence: agentPresence(agent),
-            to: room.map { Destination.path("/channels/" + $0.id) } ?? Destination.path("/agents/" + agent.id)),
+            to: room.map { Destination.path("/channels/" + $0.id) } ?? Destination.agent(agentID: agent.id)),
             read: room.map { HomeReadScope.messages(channels: [$0.id], projects: []) }, star: ("agent", agent.id, room?.id))]))
         }
       default:
@@ -609,7 +610,7 @@ extension ChannelsHomeData {
     }
     let agentRows = agentRooms.filter { room in
       !starredChannels.contains(room.id)
-        && !agents.contains { starredAgents.contains($0.id) && $0["channelIds"].items.contains(.string(room.id)) }
+        && !agents.contains { starredAgents.contains($0.id) && $0.servesChannel(room.id) }
     }.compactMap { agentRow($0) }
     let groupRows = channels.filter { $0["isGroupDm"].yes && !starredChannels.contains($0.id) }.map { groupRow($0) }
     let others = people.dropFirst().filter { person in

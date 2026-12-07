@@ -209,13 +209,31 @@ final class ChatScreenController: UIHostingController<AnyView> {
     }
   }
 
+  private let topBackdrop = UIView()
+
   override func viewDidLoad() {
     super.viewDidLoad()
     view.backgroundColor = UIColor(palette.surface)
+    topBackdrop.backgroundColor = UIColor(palette.rail)
+    topBackdrop.isUserInteractionEnabled = false
+    topBackdrop.translatesAutoresizingMaskIntoConstraints = false
+    view.insertSubview(topBackdrop, at: 0)
+    NSLayoutConstraint.activate([
+      topBackdrop.topAnchor.constraint(equalTo: view.topAnchor),
+      topBackdrop.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+      topBackdrop.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+      topBackdrop.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+    ])
   }
 
-  func updateSurface(_ color: UIColor) {
+  override func viewDidLayoutSubviews() {
+    super.viewDidLayoutSubviews()
+    if topBackdrop.superview === view { view.sendSubviewToBack(topBackdrop) }
+  }
+
+  func updateSurface(_ color: UIColor, rail: UIColor) {
     viewIfLoaded?.backgroundColor = color
+    topBackdrop.backgroundColor = rail
   }
 
   override func viewDidAppear(_ animated: Bool) {

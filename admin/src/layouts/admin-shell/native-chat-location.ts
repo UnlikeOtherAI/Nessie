@@ -7,6 +7,6 @@ export function canPresentNativeChatLocation(path: string, location: {
   if (navigationType === 'REPLACE' && previousWebPath === location.pathname) return false
   if (typeof location.state !== 'object' || location.state === null) return true
   const state = location.state as Record<string, unknown>
-  return state.interfaceChatPresenter !== 'web' && state.focusComposer !== true
+  return state.interfaceChatPresenter !== 'web'
     && typeof state.highlightMessageId !== 'string' && typeof state.highlightCallId !== 'string'
 }

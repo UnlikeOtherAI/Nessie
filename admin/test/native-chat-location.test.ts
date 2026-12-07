@@ -19,7 +19,7 @@ test('the iPhone preview admits plain chat navigation and leaves compose and arr
   assert.equal(native({ hash: '#message' }), false)
   assert.equal(native({ state: { highlightMessageId: 'message' } }), false)
   assert.equal(native({ state: { highlightCallId: 'call' } }), false)
-  assert.equal(native({ state: { focusComposer: true } }), false)
+  assert.equal(native({ state: { focusComposer: true } }), true)
   assert.equal(native({ state: { interfaceChatPresenter: 'web' } }), false)
 })
 

@@ -139,18 +139,21 @@ struct NativeChatPage: View {
   private var barState: ChatPageBarState {
     identity.bar(me: me, favorites: favorites, extras: conversation.extras)
   }
+  private func updateChannel(_ fresh: ChatValue) {
+    guard let current = directory else { return }
+    let updated = current.replacing(channel: fresh)
+    directory = updated
+    ChatSeeds.shared.remember(updated, generation: api.generation)
+    NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
+  }
+
   /// What the header's controls need from the page: its identity, where to go and what a change means.
   private func wireConversation() {
     conversation.identity = { identity }
     conversation.navigate = go
     conversation.openWeb = openInWeb
     conversation.toggleStar = toggleStar
-    conversation.channelChanged = { fresh in
-      guard let current = directory else { return }
-      let updated = current.replacing(channel: fresh)
-      directory = updated
-      ChatSeeds.shared.remember(updated, generation: api.generation)
-    }
+    conversation.channelChanged = updateChannel
   }
   private var hasConversation: Bool { (roomAgent != nil && parts.count == 2) || !thread.isEmpty }
   @ViewBuilder private func transcript(_ channel: ChatValue, _ directory: ChatDirectory) -> some View {
@@ -195,7 +198,9 @@ struct NativeChatPage: View {
       // The section strip and the panels it opens stand around the conversation itself.
       ConversationChrome(api: api, context: context, navigate: go) {
         if let agent = roomAgent, parts.count == 2 {
-          AgentChatHome(api: api, channel: context.channel, agent: agent, navigate: go)
+          AgentChatHome(
+            api: api, channel: context.channel, agent: agent, agents: agents,
+            mentions: directory.mentions, navigate: go, onChannelUpdated: updateChannel)
         } else {
           transcript(context.channel, directory)
         }
@@ -217,7 +222,7 @@ struct NativeChatPage: View {
           .frame(maxWidth: .infinity, maxHeight: .infinity)
           .foregroundStyle(palette.text)
           .tint(palette.link)
-          .background { palette.surface.ignoresSafeArea() }
+          .background { palette.surface.ignoresSafeArea(edges: .bottom) }
           .modifier(ConversationBarToolbar(
             enabled: bar == nil, state: barState, perform: { conversation.perform($0) }))
           .modifier(ConversationPresentations(controller: conversation, api: api, identity: identity))
