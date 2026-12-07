@@ -7,12 +7,10 @@ final class PhoneChannelsToolbarTests: XCTestCase {
         let app = XCUIApplication(bundleIdentifier: "com.unlikeotherai.nessie")
         app.launch()
 
+        let channels = app.tabBars.buttons["Channels"].firstMatch
+        XCTAssertTrue(channels.waitForExistence(timeout: 30), app.debugDescription)
+        if !channels.isSelected { channels.tap() }
         let team = app.buttons["nessie.channels.team"]
-        if !team.waitForExistence(timeout: 5) {
-            let channels = app.tabBars.buttons["Channels"].firstMatch
-            XCTAssertTrue(channels.waitForExistence(timeout: 30), app.debugDescription)
-            channels.tap()
-        }
         XCTAssertTrue(team.waitForExistence(timeout: 15), app.debugDescription)
         XCTAssertTrue(team.isHittable)
         XCTAssertGreaterThanOrEqual(team.frame.height, 44)
