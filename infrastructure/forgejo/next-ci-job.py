@@ -9,11 +9,11 @@ from uuid import UUID
 
 DATA = "/srv/forgejo/data"
 REPO = DATA + "/git/repositories/unlikeotherai/nessie.git"
-PRIORITY_MAIN = Path("/run/nessie-ci-priority-main")
+PRIORITY = Path("/run/nessie-ci-priority")
 WAITING = 5  # Forgejo 15 models/actions.StatusWaiting
 
 
-def next_job(db, refs, reserved=(), branch_tips=()):
+def next_job(db, refs, reserved=(), branch_tips=(), requested_pr=None):
     open_prs = dict(db.execute("""
         SELECT p.'index', p.head_branch FROM pull_request p
         JOIN issue i ON i.id = p.issue_id
@@ -23,6 +23,12 @@ def next_job(db, refs, reserved=(), branch_tips=()):
     """))
     pr_heads = {("refs/heads/" + open_prs[number], sha)
                 for number, sha in refs.items() if number in open_prs}
+    requested_head = None
+    if requested_pr:
+        number, sha = requested_pr
+        if number not in open_prs or refs.get(number) != sha:
+            return None
+        requested_head = ("refs/heads/" + open_prs[number], sha)
     current = pr_heads.union(branch_tips)
     current_refs = {ref for ref, _ in current}
     dispatched, = db.execute("""
@@ -50,6 +56,8 @@ def next_job(db, refs, reserved=(), branch_tips=()):
     waiting = []
     for handle, ref, sha, status, task, updated in rows:
         head = (ref, sha)
+        if requested_head and head != requested_head:
+            continue
         if task and ref in current_refs:
             last_activity[ref] = max(last_activity.get(ref, 0), updated)
         if status == 6 or handle in reserved:
@@ -109,11 +117,29 @@ def unpublished_main():
     return history[:history.index(published)] if published in history else history
 
 
+def pull_heads():
+    refs = subprocess.check_output([
+        "git", "-c", "safe.directory=" + REPO, "--git-dir=" + REPO,
+        "for-each-ref", "--format=%(refname) %(objectname)", "refs/pull/*/head",
+    ], text=True)
+    return {int(ref.split("/")[2]): sha
+            for ref, sha in (line.split() for line in refs.splitlines())}
+
+
 def select(db, lane, reserved):
     try:
-        requested = PRIORITY_MAIN.read_text().strip()
+        request = PRIORITY.read_text().split()
     except FileNotFoundError:
-        requested = None
+        request = []
+    heads = None
+    requested = None
+    if len(request) == 3 and request[0] == "pr" and request[1].isascii() and request[1].isdecimal():
+        heads = pull_heads()
+        handle = next_job(db, heads, reserved, requested_pr=(int(request[1]), request[2]))
+        if handle:
+            return handle
+    elif len(request) == 2 and request[0] == "main":
+        requested = request[1]
     if requested or lane == "main":
         candidates = unpublished_main()
         if requested in candidates:
@@ -123,12 +149,8 @@ def select(db, lane, reserved):
         handle = main_job(db, candidates, reserved) if lane == "main" else None
         if handle:
             return handle
-    refs = subprocess.check_output([
-        "git", "-c", "safe.directory=" + REPO, "--git-dir=" + REPO,
-        "for-each-ref", "--format=%(refname) %(objectname)", "refs/pull/*/head",
-    ], text=True)
-    heads = {int(ref.split("/")[2]): sha
-             for ref, sha in (line.split() for line in refs.splitlines())}
+    if heads is None:
+        heads = pull_heads()
     # An ordinary push queues CI immediately, including component branches
     # whose head is incorporated in a PR on a different branch.
     branches = subprocess.check_output([

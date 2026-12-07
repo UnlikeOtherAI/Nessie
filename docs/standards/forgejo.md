@@ -72,11 +72,13 @@ prefers a current revision with no check in progress and gives older requests
 a turn as branches are served. An empty queue lends its turn to another queue.
 Release and deployment have separate owners. Windows jobs need a Windows runner.
 
-For an operator-requested production build after a batch of merges, write the
-full main commit SHA to `/run/nessie-ci-priority-main` on build-1. As each slot
-becomes free it can take an eligible job from that revision's trusted main
-push. The regular rotation resumes when that run has no eligible work.
-Remove the file after qualification. The publisher still requires successful
+For an operator-requested production build after a batch of merges, write
+`main <full-commit-sha>` to `/run/nessie-ci-priority` on build-1. As each slot
+becomes free it can take an eligible job from that revision's trusted main push.
+If CI uncovers a release blocker, `pr <number> <full-head-sha>` prioritizes
+checks for that open, same-repository repair PR. A new head requires a new
+request. The regular rotation resumes when the selected revision has no eligible
+work. Remove the file after qualification. The publisher still requires successful
 CI and the verified image artifacts.
 
 Open **Details** beside a check to see its steps and log. A yellow job can

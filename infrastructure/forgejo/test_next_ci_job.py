@@ -144,18 +144,26 @@ class QueueSelection(unittest.TestCase):
         select = selectors["select"]
         with TemporaryDirectory() as tmp:
             request = Path(tmp) / "priority"
-            with patch.dict(select.__globals__, PRIORITY_MAIN=request, unpublished_main=lambda: ["1", "2"]), \
+            with patch.dict(select.__globals__, PRIORITY=request, unpublished_main=lambda: ["1", "2"]), \
                     patch("subprocess.check_output", side_effect=lambda argv, **kw:
                           "refs/pull/6/head 3\n" if "refs/pull/*/head" in argv else ""):
-                request.write_text("2\n")
+                request.write_text("main 2\n")
                 self.assertEqual(select(self.db, "extra", ()), target)
                 self.assertEqual(select(self.db, "main", {str(target)}), other)
                 self.assertEqual(select(self.db, "extra", {str(target)}), pr)
-                request.write_text("3\n")
+                request.write_text("main 3\n")
                 self.assertEqual(select(self.db, "main", ()), other)
-                request.write_text("2\n")
+                request.write_text("main 2\n")
                 self.db.execute("UPDATE action_run_job SET status=2 WHERE id=2")
                 self.assertEqual(select(self.db, "extra", ()), pr)
+                request.write_text("pr 6 3\n")
+                self.assertEqual(select(self.db, "main", ()), pr)
+                self.assertEqual(select(self.db, "main", {str(pr)}), other)
+                request.write_text("pr 6 1\n")
+                self.assertEqual(select(self.db, "main", ()), other)
+                request.write_text("pr 6 3\n")
+                self.db.execute("UPDATE issue SET is_closed=1")
+                self.assertEqual(select(self.db, "main", ()), other)
 
 
 if __name__ == "__main__":
