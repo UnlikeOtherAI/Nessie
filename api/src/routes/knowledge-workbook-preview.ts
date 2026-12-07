@@ -21,7 +21,7 @@ export const registerKnowledgeWorkbookPreviewRoutes = (app: FastifyInstance, dep
     if (!page) return sendApiError(reply, 404, 'KNOWLEDGE_PAGE_NOT_FOUND', 'Page not found')
     const viewer = await buildViewer(actor)
     if (!await accessPageSpace(actor, page, viewer, 'read', reply)) return reply
-    const version = (await provider.listVersions(organizationId, pageId)).find(candidate => candidate.id === versionId)
+    const version = (await provider.listVersions(organizationId, pageId, versionId)).find(candidate => candidate.id === versionId)
     if (!version?.attachmentId || !await canReadVersion(viewer, version)) {
       return sendApiError(reply, 404, 'VERSION_FILE_NOT_FOUND', 'Version has no file')
     }
