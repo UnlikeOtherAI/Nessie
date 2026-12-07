@@ -124,6 +124,7 @@
   "paymentDue": "To pay",
   "paymentMarked": "Marked paid {{date}}",
   "paymentDownload": "Download payment list",
+  "paymentDownloadFailed": "The payment list could not be downloaded. Try again.",
   "markPaid": "Mark as paid",
   "paymentDate": "Date paid",
   "paymentReference": "Payment reference",

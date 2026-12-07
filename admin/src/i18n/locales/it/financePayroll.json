@@ -124,6 +124,7 @@
   "paymentDue": "Da pagare",
   "paymentMarked": "Contrassegnato come pagato il {{date}}",
   "paymentDownload": "Scarica l’elenco dei pagamenti",
+  "paymentDownloadFailed": "Impossibile scaricare l’elenco dei pagamenti. Riprova.",
   "markPaid": "Contrassegna come pagato",
   "paymentDate": "Data di pagamento",
   "paymentReference": "Riferimento del pagamento",
