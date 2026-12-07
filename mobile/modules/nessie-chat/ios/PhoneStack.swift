@@ -127,6 +127,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     surface.addSubview(overlay)
     if let pad {
       surface.insertSubview(pad.splitter, belowSubview: overlay)
+      pad.attachGestures(to: surface)
       pad.onColumnResize = { [weak self] in
         guard let self, let surface = self.surface else { return }
         self.pad?.layoutSplitter(in: surface)

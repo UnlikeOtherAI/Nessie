@@ -42,4 +42,107 @@ expect(PadColumnSizing.storageKey(section: "admin") != PadColumnSizing.storageKe
 expect(PadColumnSizing.storageKey(section: nil) == "nessie.pad.sidebarFraction.channels", "nil section default")
 expect(PadColumnSizing.storageKey(section: "  ") == "nessie.pad.sidebarFraction.channels", "blank section default")
 
+// Splitter hit-testing: pass through touches when resting so edge back-swipes and row taps are not stolen.
+let splitterBounds = CGRect(x: 0, y: 0, width: PadColumnSizing.hitWidth, height: 800)
+let centerPoint = CGPoint(x: splitterBounds.midX, y: splitterBounds.midY)
+let topSeamPoint = CGPoint(x: splitterBounds.midX, y: 40)
+expect(
+  !PadColumnSizing.splitterClaimsPoint(centerPoint, in: splitterBounds, isPillVisible: false, isHoverEvent: false),
+  "hidden splitter must not intercept touches"
+)
+expect(
+  !PadColumnSizing.splitterClaimsPoint(topSeamPoint, in: splitterBounds, isPillVisible: true, isHoverEvent: false),
+  "visible pill only intercepts touches inside its centered pill hit rect"
+)
+expect(
+  PadColumnSizing.splitterClaimsPoint(centerPoint, in: splitterBounds, isPillVisible: true, isHoverEvent: false),
+  "visible pill claims touches on the pill itself"
+)
+expect(
+  PadColumnSizing.splitterClaimsPoint(topSeamPoint, in: splitterBounds, isPillVisible: false, isHoverEvent: true),
+  "trackpad hover along the seam still claims hover events"
+)
+
+// Gesture arbitration: defer detail edge back-swipe and vertical list scroll, allow resize in non-pop direction or on revealed pill.
+expect(
+  !PadColumnSizing.shouldBeginSeamPan(
+    translation: CGPoint(x: 2, y: 24), velocity: .zero,
+    startedOnVisiblePill: false, startedInDetail: false, canDetailPop: false, isRTL: false
+  ),
+  "vertical drag near seam must scroll rather than resize"
+)
+expect(
+  !PadColumnSizing.shouldBeginSeamPan(
+    translation: CGPoint(x: 16, y: 1), velocity: .zero,
+    startedOnVisiblePill: false, startedInDetail: true, canDetailPop: true, isRTL: false
+  ),
+  "LTR rightward drag from pushed detail leading edge defers to interactivePopGestureRecognizer"
+)
+expect(
+  !PadColumnSizing.shouldBeginSeamPan(
+    translation: CGPoint(x: -16, y: 1), velocity: .zero,
+    startedOnVisiblePill: false, startedInDetail: true, canDetailPop: true, isRTL: true
+  ),
+  "RTL leftward drag from pushed detail leading edge defers to interactivePopGestureRecognizer"
+)
+expect(
+  PadColumnSizing.shouldBeginSeamPan(
+    translation: CGPoint(x: -16, y: 1), velocity: .zero,
+    startedOnVisiblePill: false, startedInDetail: true, canDetailPop: true, isRTL: false
+  ),
+  "LTR leftward drag into primary column still resizes even when detail can pop"
+)
+expect(
+  PadColumnSizing.shouldBeginSeamPan(
+    translation: CGPoint(x: 16, y: 1), velocity: .zero,
+    startedOnVisiblePill: false, startedInDetail: true, canDetailPop: false, isRTL: false
+  ),
+  "root detail without back stack allows rightward column widening"
+)
+expect(
+  PadColumnSizing.shouldBeginSeamPan(
+    translation: CGPoint(x: 16, y: 1), velocity: .zero,
+    startedOnVisiblePill: true, startedInDetail: true, canDetailPop: true, isRTL: false
+  ),
+  "dragging an already revealed pill works in both directions"
+)
+
+// Section-bound resize session prevents committing under a different section after a mid-drag switch or cancel.
+let session = PadColumnResizeSession(section: "projects", startWidth: 320)
+expect(
+  session.commitStorageKey(endedNormally: true, currentSection: "projects") == "nessie.pad.sidebarFraction.projects",
+  "commit saves to the section captured when drag began"
+)
+expect(
+  session.commitStorageKey(endedNormally: true, currentSection: "admin") == nil,
+  "mid-drag section switch must not overwrite the destination section"
+)
+expect(
+  session.commitStorageKey(endedNormally: false, currentSection: "projects") == nil,
+  "cancelled drag must not commit"
+)
+
+// Unrestricted Apple SF Symbols for Meta/Facebook channels and cross-platform icon lane parity.
+expect(menuSymbols["facebook-messenger"] == "bubble.left", "facebook-messenger uses unrestricted bubble.left")
+expect(menuSymbols["facebook"] == "bubble.left", "facebook uses unrestricted bubble.left")
+
+let laneFixtureJSON = """
+[
+  {"id":"h1","kind":"header","depth":0,"title":"Outbox","commands":[]},
+  {"id":"o1","kind":"row","depth":0,"title":"To review","commands":[]},
+  {"id":"o2","kind":"row","depth":0,"title":"Scheduled","icon":"clock","commands":[]},
+  {"id":"o3","kind":"fold","depth":0,"title":"More","commands":[]},
+  {"id":"o4","kind":"row","depth":1,"title":"Nested no icon","commands":[]},
+  {"id":"h2","kind":"header","depth":0,"title":"Lists","commands":[]},
+  {"id":"l1","kind":"row","depth":0,"title":"All lists","commands":[]},
+  {"id":"l2","kind":"row","depth":0,"title":"Custom","commands":[]},
+  {"id":"l3","kind":"row","depth":0,"title":"Folder","commands":[]},
+  {"id":"l4","kind":"row","depth":1,"title":"Board","icon":"columns","commands":[]},
+  {"id":"l5","kind":"row","depth":1,"title":"Plain child","commands":[]}
+]
+"""
+let entries = try JSONDecoder().decode([MenuEntry].self, from: Data(laneFixtureJSON.utf8))
+let lanes = menuIconLanes(entries)
+expect(lanes == Set(["o1", "o2", "l4", "l5"]), "unexpected iOS icon lanes: \(lanes)")
+
 print("pad-column-sizing: all checks passed")

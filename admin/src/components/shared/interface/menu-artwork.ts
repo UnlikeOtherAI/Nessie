@@ -33,7 +33,7 @@ export function menuPresence(element: HTMLElement): string | undefined {
   const agent = lead?.querySelector<HTMLElement>('[data-local-model-state]')?.dataset.localModelState
   if (agent) return agent === 'online' ? 'online' : agent === 'offline' ? 'unavailable' : 'unknown'
   const computer = lead?.querySelector<HTMLElement>('[data-computer-presence]')?.dataset.computerPresence
-  if (computer) return computer === 'online' ? 'online' : computer === 'offline' ? 'unavailable' : 'unknown'
+  if (computer) return computer === 'online' ? 'online' : computer === 'offline' ? 'computer-offline' : 'computer-unknown'
   const person = lead?.querySelector<HTMLElement>('[data-presence]')?.dataset.presence
   return person === 'online' || person === 'away' || person === 'offline' || person === 'unknown' ? person : undefined
 }

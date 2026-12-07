@@ -9,6 +9,8 @@ import {
   MenuRowContent, type ChannelControl, type ChannelPanel, type MenuAction, type MenuColumn, type MenuCommand,
   type MenuEntry,
 } from '../catalogue.generated'
+import { hasMenuLeading, iconLanes, menuDepth } from './menu-lanes'
+import { chatText } from './strings'
 
 type Action = (id: string, value?: string, revision?: number) => void
 type Palette = Record<string, string>
@@ -101,7 +103,7 @@ const isMenu = (model: unknown): boolean =>
   hasStrings(model, ['id', 'label']) && Array.isArray(model.entries) && model.entries.every(entry =>
     hasStrings(entry, ['id', 'kind', 'title']) && Number.isInteger(entry.depth)
     && optionalFields(entry, 'string', ['hint', 'count', 'countLabel', 'unread', 'unreadLabel',
-      'badge', 'badgeLabel', 'icon', 'avatar', 'glyph', 'reorderGroup'])
+      'badge', 'badgeLabel', 'icon', 'avatar', 'glyph', 'presence', 'reorderGroup'])
     && optionalFields(entry, 'boolean', ['expanded', 'selected', 'ancestor', 'emphasized', 'starred'])
     && Array.isArray(entry.commands) && entry.commands.every(command => hasStrings(command, ['id', 'role', 'label'])
       && typeof command.disabled === 'boolean'
@@ -193,33 +195,25 @@ function useArtwork(value: string | undefined) {
   return { image, onError: image ? () => setFailed(image.uri) : undefined }
 }
 
-const menuDepth = (entry: MenuEntry) => Math.min(12, Math.max(0, entry.depth))
-const isHeading = (entry: MenuEntry) => entry.kind === 'header' || entry.kind === 'heading'
-const hasLeading = (entry: MenuEntry) => Boolean(symbolFor(entry.icon)) || entry.glyph != null || !!entry.avatar
+const hasLeading = (entry: MenuEntry) => hasMenuLeading(entry, name => Boolean(symbolFor(name)))
 
-/** Reserve the icon lane for actual siblings, including the rows without a mark. */
-function iconLanes(entries: readonly MenuEntry[]) {
-  const sections = new Map<string, { ids: string[]; withIcon: boolean }>()
-  const parents: string[] = []
-  let group = ''
-  for (const entry of entries) {
-    if (entry.kind === 'header') {
-      parents.length = 0
-      group = entry.id
-      continue
-    }
-    const depth = menuDepth(entry)
-    parents.length = depth
-    const key = JSON.stringify([group, ...parents])
-    parents[depth] = entry.id
-    if (entry.kind !== 'row') continue
-    const section = sections.get(key) ?? { ids: [], withIcon: false }
-    section.ids.push(entry.id)
-    section.withIcon ||= hasLeading(entry)
-    sections.set(key, section)
-  }
-  return new Set([...sections.values()].flatMap(section => section.withIcon ? section.ids : []))
+const presenceLabels: Readonly<Record<string, string>> = {
+  online: 'Online',
+  active: 'Online',
+  away: 'Away',
+  offline: 'Offline',
+  unavailable: 'Local model offline',
+  unknown: 'Local model availability unknown',
+  'computer-offline': 'Computer offline',
+  'computer-unknown': 'Computer availability unknown',
 }
+
+const presenceText = (language: string | undefined, state: string | undefined): string | undefined => {
+  const key = state ? presenceLabels[state] : undefined
+  return key ? chatText(language ? { language } : {}, key) : undefined
+}
+
+const isHeading = (entry: MenuEntry) => entry.kind === 'header' || entry.kind === 'heading'
 
 function headingText(text: string, language: string | undefined): string {
   try { return text.toLocaleUpperCase(language || undefined) } catch { return text.toUpperCase() }
@@ -495,8 +489,15 @@ function MenuRow({
   const primaryDisclosureLeading = primary?.role === 'disclosure' && !hasLeading(entry)
   const heading = isHeading(entry)
   const unreadLabel = tint.focus ? undefined : entry.unreadLabel ?? entry.unread
-  const details = [entry.hint, entry.countLabel ?? entry.count, unreadLabel, entry.badgeLabel ?? entry.badge,
-    ...(entry.accessories?.map(accessory => accessory.label) ?? [])].filter(Boolean).join(', ')
+  const presenceLabel = presenceText(language, entry.presence)
+  const details = [
+    entry.hint,
+    presenceLabel,
+    entry.countLabel ?? entry.count,
+    unreadLabel,
+    entry.badgeLabel ?? entry.badge,
+    ...(entry.accessories?.map(accessory => accessory.label) ?? []),
+  ].filter(Boolean).join(', ')
   const contents = <MenuRowContentView entry={entry} iconLane={iconLane && !disclosureLeading}
     tint={tint} language={language} />
   const chevron = primary?.role === 'disclosure'
@@ -563,7 +564,7 @@ export function AndroidMenuColumn({ snapshot, palette, action }: Props) {
   const onLayout = usePresentation(value?.revision, value?.model.id, action)
   const tint = useColors(palette)
   const entries = value?.model.entries
-  const lanes = useMemo(() => iconLanes(entries ?? []), [entries])
+  const lanes = useMemo(() => iconLanes(entries ?? [], name => Boolean(symbolFor(name))), [entries])
   const revision = value?.revision
   const clearance = Math.max(0, Number(palette.clearance) || 0)
   const nodes = useRef(new Map<string, View>())
