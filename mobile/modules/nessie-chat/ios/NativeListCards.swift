@@ -62,10 +62,17 @@ private struct TicketRows: View {
       ChatCardHeader(title: L("Tickets"))
       ForEach(rows, id: \.id) { task in
         let title = [task["title"].text, task["purpose"].text].first { !$0.isEmpty } ?? L("Untitled")
+        let project = task["projectId"].text
         ChatCardDoorway(
           title: title, detail: status(task["status"].text) + " · " + priority(task["priority"].text),
-          action: { card.openInWeb?() }
-        ).disabled(card.openInWeb == nil)
+          action: {
+            if !project.isEmpty, UUID(uuidString: project) != nil, UUID(uuidString: task.id) != nil {
+              card.navigate("/projects/" + project + "/board?task=" + task.id)
+            } else {
+              card.openInWeb?()
+            }
+          }
+        )
       }
       if rows.count < ids.count {
         Text(L("Some tickets here are not shown because you do not have access to them."))

@@ -95,6 +95,10 @@ func canonical(_ body: [String: Any]) -> String {
 let first = attempt()
 let restored = try! JSONDecoder().decode(ChatSendAttempt.self, from: JSONEncoder().encode(first))
 check(restored == first, "an attempt survives being stored")
+var opening = first
+opening.targetThreadId = project
+let restoredOpening = try! JSONDecoder().decode(ChatSendAttempt.self, from: JSONEncoder().encode(opening))
+check(restoredOpening.targetThreadId == project, "opening target thread survives restart")
 check(
   canonical(ChatSendReconciliation.requestBody(first)) == canonical(ChatSendReconciliation.requestBody(restored)),
   "a retry after a restart repeats the same request")

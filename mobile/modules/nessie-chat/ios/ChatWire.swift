@@ -48,6 +48,9 @@ enum ChatValue: Hashable, Decodable {
       !$0.isEmpty
     } ?? ""
   }
+  func servesChannel(_ channelID: String) -> Bool {
+    self["homeChannelId"].text == channelID || self["channelIds"].items.contains { $0.text == channelID }
+  }
 }
 
 final class ChatRedirects: NSObject, URLSessionTaskDelegate, @unchecked Sendable {

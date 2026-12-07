@@ -197,11 +197,15 @@ final class WebScreenController: UIViewController {
   private let cover = UIView()
   private var waitTimer: Timer?
   private var regions: [String: WebRegionHost] = [:]
+  private let topBackdrop = UIView()
   var surface: UIColor = .systemBackground {
     didSet {
       cover.backgroundColor = surface
       viewIfLoaded?.backgroundColor = surface
     }
+  }
+  var rail: UIColor = .systemBackground {
+    didSet { topBackdrop.backgroundColor = rail }
   }
   /// Told when UIKit starts taking this screen away (an edge swipe, a pop).
   var leaving: ((WebScreenController) -> Void)?
@@ -210,12 +214,20 @@ final class WebScreenController: UIViewController {
   override func viewDidLoad() {
     super.viewDidLoad()
     view.backgroundColor = surface
+    topBackdrop.backgroundColor = rail
+    topBackdrop.isUserInteractionEnabled = false
+    topBackdrop.translatesAutoresizingMaskIntoConstraints = false
+    view.insertSubview(topBackdrop, at: 0)
     content.translatesAutoresizingMaskIntoConstraints = false
     content.clipsToBounds = true
     view.addSubview(content)
     // The page ends at the keyboard's top edge and runs beneath the tab bar otherwise.
     view.keyboardLayoutGuide.usesBottomSafeArea = false
     NSLayoutConstraint.activate([
+      topBackdrop.topAnchor.constraint(equalTo: view.topAnchor),
+      topBackdrop.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+      topBackdrop.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+      topBackdrop.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
       content.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
       content.leadingAnchor.constraint(equalTo: view.leadingAnchor),
       content.trailingAnchor.constraint(equalTo: view.trailingAnchor),

@@ -30,7 +30,7 @@ struct NativeDisplayCard: View {
   static let handles: Set<String> = [
     "SelectedEvidence", "MessageReference", "VoiceCall", "DashboardWidgets", "Dashboard", "Tickets",
     "RecordList", "Mail", "Specialists", "SearchResults", "Progress", "Handoff", "Conversation",
-    "Outbox", "Table", "WorkflowPreview", "TicketWorkEvent", "RuleReceipt"
+    "Outbox", "Table", "WorkflowPreview", "TicketWorkEvent", "TicketWorkStarted", "RuleReceipt"
   ]
   let card: ChatCardContext
   let component: String
@@ -53,6 +53,7 @@ struct NativeDisplayCard: View {
     case "Outbox": OutboxCard(card: card)
     case "Table": TableCard(card: card)
     case "WorkflowPreview": WorkflowPreviewCard(card: card)
+    case "TicketWorkStarted": TicketWorkStartedCard(card: card)
     case "RuleReceipt": RuleReceiptCard(card: card)
     default: EmptyView()
     }
@@ -266,5 +267,95 @@ private struct SearchResultsCard: View {
         Text(date + result["snippet"].text).font(.caption).foregroundStyle(palette.textMuted)
       }
     }.frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine)
+  }
+}
+
+/// Started-work acknowledgement rendered natively from `/api/tasks?ids=` and `/api/tasks/:id/work`.
+private struct TicketWorkStartedCard: View {
+  @EnvironmentObject private var palette: ChatPalette
+  let card: ChatCardContext
+  @State private var task: ChatValue?
+  @State private var record: ChatValue?
+  @State private var loaded = false
+  @State private var failed = false
+  @State private var attempt = 0
+
+  private var started: ChatValue { card.metadata["ticketWorkStarted"] }
+  private var taskID: String { started["taskId"].text }
+  private var workID: String { started["workId"].text }
+
+  private func statusLabel(_ status: String) -> String {
+    switch status {
+    case "queued": return L("Queued")
+    case "active": return L("Working")
+    case "parked": return L("Paused")
+    case "waiting_machine": return L("Blocked")
+    case "done": return L("Completed")
+    case "cancelled": return L("Cancelled")
+    case "failed": return L("Failed")
+    default: return status
+    }
+  }
+
+  @MainActor private func load() async {
+    guard !taskID.isEmpty, !workID.isEmpty else {
+      loaded = true
+      return
+    }
+    failed = false
+    do {
+      async let listed = card.api.get("/api/tasks?ids=" + taskID)
+      async let work = card.api.get("/api/tasks/" + taskID + "/work")
+      let (tasksResult, workResult) = try await (listed, work)
+      try Task.checkCancellation()
+      task = tasksResult.items.first { $0.id == taskID }
+      record = workResult["records"].items.first { $0.id == workID }
+      loaded = true
+    } catch where !Task.isCancelled {
+      failed = true
+      loaded = true
+    } catch {}
+  }
+
+  var body: some View {
+    ChatCardShell {
+      ChatCardHeader(title: L("Started work"))
+      if !loaded {
+        ProgressView().frame(maxWidth: .infinity)
+      } else if failed {
+        Text(L("Could not load this card.")).font(.caption).foregroundStyle(palette.textMuted)
+        ChatCardLink(title: L("Try again")) { attempt += 1 }
+      } else if let task {
+        let title = [task["title"].text, task["purpose"].text].first { !$0.isEmpty } ?? L("Untitled")
+        let projectID = task["projectId"].text
+        ChatCardDoorway(title: title) {
+          if !projectID.isEmpty, UUID(uuidString: projectID) != nil {
+            card.navigate("/projects/" + projectID + "/board?task=" + task.id)
+          } else {
+            card.openInWeb?()
+          }
+        }
+      } else {
+        Text(L("This ticket isn’t available to you.")).font(.caption).foregroundStyle(palette.textMuted)
+      }
+      if let record {
+        let status = record["status"].text
+        let channelID = record["thread"]["channelId"].text
+        let threadID = record["thread"]["id"].text
+        if !status.isEmpty {
+          HStack(spacing: 6) {
+            Circle().fill(status == "failed" ? palette.danger : status == "active" ? palette.contentAccent : palette.textMuted)
+              .frame(width: 8, height: 8)
+            Text(statusLabel(status)).font(.caption).foregroundStyle(palette.textMuted)
+          }
+        }
+        if !channelID.isEmpty, !threadID.isEmpty {
+          ChatCardLink(title: L("Open the work thread")) {
+            card.navigate("/channels/" + channelID + "/threads/" + threadID)
+          }
+        }
+      }
+    }
+    .task(id: taskID + "/" + workID + "#" + String(attempt)) { await load() }
   }
 }

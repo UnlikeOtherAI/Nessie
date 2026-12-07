@@ -16,17 +16,22 @@ import { holdNativeInterfaceForeground } from '../../navigation/native-interface
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 
+import { NATIVE_INFO_RE, NATIVE_ROOM_RE, NATIVE_UUID_RE } from './native-chat-location'
+
 const NativeConversationSections = lazy(() => import('../../components/features/channels/NativeConversationSections')
   .then(module => ({ default: module.NativeConversationSections })))
 
-const uuid = '[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}'
-const uuidPattern = new RegExp('^' + uuid + '$', 'i')
-const room = new RegExp('^/channels/' + uuid + '(?:/threads/' + uuid + '(?:/replies/' + uuid + ')?)?/?$', 'i')
-const roomSection = new RegExp('^/channels/' + uuid + '/(?:files|info|search)/?$', 'i')
+const uuidBody = NATIVE_UUID_RE.source.slice(1, -1)
+const uuidPattern = NATIVE_UUID_RE
+const room = NATIVE_ROOM_RE
+const roomSection = new RegExp(`^/channels/${uuidBody}/(?:files|search)/?$`, 'i')
+const roomInfo = NATIVE_INFO_RE
+const roomTools = new RegExp(`^/channels/${uuidBody}/tools/conversations/?$`, 'i')
 export function isNativePhoneChatRoute(path: string) {
-  if (readNativeShellInfo()?.channelPanels === 1 && path.endsWith('/info')) return false
-  return supportsNativeChat() && (path === '/channels/new' || path === '/threads'
-    || path === '/unread-messages' || room.test(path) || roomSection.test(path))
+  const clean = path.split('?')[0] ?? ''
+  return supportsNativeChat() && (clean === '/channels/new' || clean === '/threads'
+    || clean === '/unread-messages' || clean === '/alerts'
+    || room.test(clean) || roomSection.test(clean) || roomInfo.test(clean) || roomTools.test(clean))
 }
 
 const draftScopes = new WeakSet<AbortSignal>()
@@ -87,11 +92,17 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb }: {
   const navigation = usePhoneNavigation()
   const location = useLocation()
   const home = path === '/channels-home'
-  const isRoute = location.pathname === path
+  const cleanPath = path.split('?')[0] ?? ''
+  const isRoute = location.pathname === cleanPath
   // A sheet opened over the current route keeps its grant across changes to
   // the underlying location. Its own close handler still owns dismissal.
-  const routeKey = !home && isRoute ? location.key : path
+  const routeKey = !home && isRoute ? location.key : cleanPath
   const routeAddress = isRoute ? location.pathname + location.search + location.hash : undefined
+  const routeStateObj = location.state && typeof location.state === 'object' && !Array.isArray(location.state)
+    ? location.state as Record<string, unknown> : null
+  const highlightMessageId = isRoute && typeof routeStateObj?.highlightMessageId === 'string'
+    && uuidPattern.test(routeStateObj.highlightMessageId)
+    ? routeStateObj.highlightMessageId : undefined
   const teams = teamsFromMe(me, 'work')
   const { select } = useTeamSelect({ activeTeamId: me?.context.teamId ?? null, onDone: close ?? (() => {}) })
   const current = useRef({ sections, open, close, logout, refreshAccessToken, navigation, routeKey,
@@ -208,7 +219,7 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb }: {
       }
       if (info.id === 'navigate' && info.value !== routeAddress
         && /^\/(?!\/)/.test(info.value) && !/[\\\u0000-\u001f]/.test(info.value)) {
-        if (path === '/channels/new') void open(info.value, { replace: true })
+        if (cleanPath === '/channels/new') void open(info.value, { replace: true })
         else {
           close?.()
           void open(info.value, isRoute ? { state: { interfaceChatOriginKey: routeKey } } : undefined)
@@ -220,6 +231,7 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb }: {
     sendToken.current = credential => {
       if (isCurrentOwner()) post({ owner, path, routeKey, generation: scope.generation, token: credential,
         userId, organizationId, teamId, apiOrigin, sections: current.current.sections,
+        ...(highlightMessageId ? { highlightMessageId } : {}),
         messageLinkEntry: new URL(currentAppFolder() + '/login', sharedBrowserOrigin() ?? window.location.origin).href,
         teams: JSON.stringify(current.current.teams.map(({ teamId: id, label, avatarImageUrl: image }) =>
           ({ id, label, image }))) })
@@ -237,12 +249,15 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb }: {
       scope.signal.removeEventListener('abort', retire)
       retire()
     }
-  }, [path, routeKey, isRoute, signedIn, userId, teamId, organizationId, sessionMode, home, scope])
+  }, [
+    path, cleanPath, routeKey, isRoute, signedIn, userId, teamId, organizationId,
+    sessionMode, home, scope, highlightMessageId,
+  ])
   useEffect(() => {
     if (token) sendToken.current?.(token)
-  }, [path, routeKey, token, userId, teamId, organizationId, sessionMode, sections])
-  return readNativeShellInfo()?.channelPanels === 1 && room.test(path) && !path.includes('/replies/')
+  }, [path, routeKey, token, userId, teamId, organizationId, sessionMode, sections, highlightMessageId])
+  return readNativeShellInfo()?.channelPanels === 1 && room.test(cleanPath) && !cleanPath.includes('/replies/')
     ? <Suspense fallback={null}>
-        <NativeConversationSections key={path} path={path} publish={setSections} />
+        <NativeConversationSections key={cleanPath} path={cleanPath} publish={setSections} />
       </Suspense> : null
 }

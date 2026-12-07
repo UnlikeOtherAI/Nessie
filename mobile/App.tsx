@@ -290,7 +290,7 @@ const Shell = (): React.JSX.Element => {
   // layout without relying on a reload.
   useEffect(() => {
     runScript(nativeShellInfoScript({
-      channelsHome: nativeChannelsHomeEnabled && nativeFormFactor !== 'ipad', teamPicker: nativeTeamPickerAvailable,
+      channelsHome: nativeChannelsHomeEnabled, teamPicker: nativeTeamPickerAvailable,
       chatPreview: chatPreviewEnabled && nativeFormFactor !== 'tablet', chatApiOrigin,
       nativeStack: nativeStack,
       appIcon,

@@ -2,23 +2,43 @@ import SwiftUI
 
 /// The platform owns spacing and gestures. The screen binds each leaf and accessory.
 private struct CatalogueActionRow<Accessories: View>: View {
+  @EnvironmentObject private var palette: ChatPalette
   let title: String
   let preview: String
   let emphasis: Bool
+  let running: Bool
+  let failed: Bool
   let open: () -> Void
   @ViewBuilder let accessories: () -> Accessories
 
   var body: some View {
     Button(action: open) {
-      HStack {
-        VStack(alignment: .leading) {
-          CatalogueTitle(value: title, emphasis: emphasis)
-          if !preview.isEmpty { CataloguePreview(value: preview) }
+      HStack(alignment: .top, spacing: 12) {
+        VStack(alignment: .leading, spacing: 3) {
+          HStack(spacing: 6) {
+            CatalogueTitle(value: title, emphasis: emphasis)
+              .foregroundStyle(palette.text)
+            if running {
+              ProgressView().controlSize(.mini).tint(palette.link)
+            } else if failed {
+              Image(systemName: "exclamationmark.circle.fill")
+                .font(.caption)
+                .foregroundStyle(palette.danger)
+            }
+          }
+          if !preview.isEmpty {
+            CataloguePreview(value: preview)
+              .foregroundStyle(palette.textMuted)
+          }
         }
-        Spacer()
-        VStack(alignment: .trailing, content: accessories)
+        Spacer(minLength: 8)
+        VStack(alignment: .trailing, spacing: 4, content: accessories)
+          .foregroundStyle(palette.textMuted)
       }
+      .padding(.vertical, 4)
+      .contentShape(Rectangle())
     }
+    .buttonStyle(.plain)
   }
 }
 
@@ -47,7 +67,8 @@ struct UnreadMessageRow: View {
 
   var body: some View {
     CatalogueActionRow(title: model[keyPath: UnreadMessageBindings.rowTitle],
-      preview: model[keyPath: UnreadMessageBindings.rowPreview], emphasis: true, open: openConversation) {
+      preview: model[keyPath: UnreadMessageBindings.rowPreview], emphasis: true,
+      running: false, failed: false, open: openConversation) {
       ForEach(UnreadAccessoriesSlot.allCases, id: \.self) { accessory in
         switch accessory {
         case .relativeTime: CatalogueRelativeTime(timestamp: model[keyPath: UnreadMessageBindings.relativeTime])
@@ -61,6 +82,8 @@ struct UnreadMessageRow: View {
 struct ConversationSummaryRow: View {
   let model: ConversationSummaryModel
   let lastActivityAt: String
+  let running: Bool
+  let failed: Bool
   let openConversation: () -> Void
 
   init(item: ChatValue, openConversation: @escaping () -> Void) {
@@ -71,13 +94,15 @@ struct ConversationSummaryRow: View {
       preview: preview.isEmpty ? L("No messages yet") : preview,
       unreadCount: item["unreadCount"].count)
     lastActivityAt = item["lastActivityAt"].text
+    running = item["activeRun"] != .null
+    failed = !running && item["lastRunOutcome"].text == "failed"
     self.openConversation = openConversation
   }
 
   var body: some View {
     CatalogueActionRow(title: model[keyPath: ConversationSummaryBindings.rowTitle],
       preview: model[keyPath: ConversationSummaryBindings.rowPreview], emphasis: model.unreadCount > 0,
-      open: openConversation) {
+      running: running, failed: failed, open: openConversation) {
       CatalogueRelativeTime(timestamp: lastActivityAt)
       ForEach(ConversationAccessoriesSlot.allCases, id: \.self) { accessory in
         switch accessory {
