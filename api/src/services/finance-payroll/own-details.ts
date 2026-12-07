@@ -57,7 +57,8 @@ export async function readOwnPayrollDetails(db: PrismaClient, access: EmployeeAc
       const value = form.values[field.key], evidence = form.evidence[field.key]
       const safe = typeof value === 'boolean' && (field.kind === 'confirmation' || field.kind === 'boolean')
         || field.kind === 'choice' && field.options?.some(option => option === value)
-      return field.scope === 'employee' && safe && value != null && evidence
+      const applicable = !field.when || form.values[field.when.key] === field.when.equals
+      return field.scope === 'employee' && applicable && safe && value != null && evidence
         ? [{ key: field.key, label: field.label, value, effectiveOn: evidence.effectiveFrom }] : []
     }) ?? []
     const employerName = version ? EmployerDetailsSchema.parse(version.details).legalName : null
