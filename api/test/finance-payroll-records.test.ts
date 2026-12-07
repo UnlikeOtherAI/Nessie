@@ -22,7 +22,7 @@ const lines = [{ kind: 'earning', label: 'Base pay', amount: '9007199254740993.1
     amount: '0.25' }] as const
 const dates = { startOn: '2027-01-01', endOn: '2027-01-31', payOn: '2027-02-05', taxPayOn: '2027-02-06', currency: 'GBP' } as const
 const requireDb = process.env.DATABASE_URL ? test : test.skip
-async function setup(t: TestContext) {
+async function setup(t: TestContext, managerGrants = Object.keys(payrollRules) as (keyof typeof payrollRules)[]) {
   const db = new PrismaClient()
   t.after(() => db.$disconnect())
   const org = await db.organization.create({ data: {} })
@@ -40,7 +40,7 @@ async function setup(t: TestContext) {
       actorId: person.id },
       tenant: { organizationId: org.id, teamId }, actionContext: { requestId: randomUUID() } }))
   }
-  const manager = await addActor(Object.keys(payrollRules) as (keyof typeof payrollRules)[])
+  const manager = await addActor(managerGrants)
   const book = await db.payrollBook.create({ data: { organizationId: org.id, teamId: team.id } })
   const { id: employerId } = await db.payrollEmployer.create({ data: { bookId: book.id, country: 'GB', versions: {
     create: { revision: 1, effectiveOn: new Date('2026-01-01'), details: { legalName: 'Test employer', registration: '',
@@ -439,7 +439,7 @@ requireDb('daily hours use dated rates and provider leave pay, stay private and 
 })
 
 requireDb('changing a payroll member never transfers a sealed payslip to the replacement', async t => {
-  const f = await setup(t)
+  const f = await setup(t, [])
   const { employeeId, entry, periodId } = await f.draft(null, f.seed)
   const subject = randomUUID(), replacement = randomUUID()
   const binding = { organizationId: f.org.id, teamId: f.team.id, uoaSubject: subject }
