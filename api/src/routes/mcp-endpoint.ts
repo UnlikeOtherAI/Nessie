@@ -176,7 +176,7 @@ export const registerMcpEndpointRoutes = (
       reply.raw.once('close', () => disconnected.abort())
       // One tool context per team a call runs in: the same predicates every
       // time, each closed over that team's actor rather than the approving one.
-      const inheritMailboxAccess = 'mcpAccessInheritanceEnabled' in request && request.mcpAccessInheritanceEnabled === true
+      const inheritMailboxAccess = request.mcpAccessInheritanceEnabled === true
         && credential.scopes.includes('mail_read')
       const contextFor = (teamActor: AuthorizedActionContext): McpToolContext => ({
         mail: mailFor(teamActor, inheritMailboxAccess, async () => {
@@ -187,13 +187,13 @@ export const registerMcpEndpointRoutes = (
           const { resourceOrigin, resourceTeamId } = current.credential
           if ((resourceOrigin && resourceOrigin !== resolveMcpResourceOrigin(request, deps.config))
             || (resourceTeamId && resourceTeamId !== request.params.teamId)) return null
-          const inherit = 'inheritanceEnabled' in current && current.inheritanceEnabled === true
+          const inheritanceEnabled = current.inheritanceEnabled && current.scopes.includes('mail_read')
           if (current.credential.allTeams) {
             const id = teamActor.actionContext.uoaIdentity?.teamId ?? teamActor.tenant.teamId
             if (!id) return null
             for (const team of await standingPathTeam(prisma, current.credential, authority, id)) {
               const admitted = await admitStandingTeam(deps, authority, current.actorContext, team)
-              if (admitted) return { actor: admitted, inheritMailboxAccess: inherit }
+              if (admitted) return { actorContext: admitted, inheritanceEnabled }
             }
             return null
           }
@@ -202,7 +202,7 @@ export const registerMcpEndpointRoutes = (
           if (!team) return null
           const admitted = await admitAgentTeam(prisma, { base: current.actorContext, team },
             deps.authorizeUoa, authority)
-          return admitted.ok ? { actor: admitted.actorContext, inheritMailboxAccess: inherit } : null
+          return admitted.ok ? { actorContext: admitted.actorContext, inheritanceEnabled } : null
         }, disconnected.signal),
         adminOrigin: resolveAdminOrigin(deps.config),
         personDisplays: deps.personDisplays, humanAuthority: deps.humanAuthority,
