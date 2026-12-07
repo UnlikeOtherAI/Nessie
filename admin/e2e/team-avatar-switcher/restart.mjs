@@ -50,32 +50,34 @@ try {
     await page.waitForFunction(() => !!navigator.serviceWorker.controller)
     return page
   }
-  const draw = (page, version) => page.evaluate(async (src) => {
+  const draw = (page, version, index = 0) => page.evaluate(async (src) => {
     const image = new Image()
     image.src = src
     document.body.append(image)
     await image.decode()
     navigator.serviceWorker.controller.postMessage({ type: 'nessie.team-picture.loaded', url: image.currentSrc })
     return image.naturalWidth
-  }, teamDirectoryImageUrl(`${directory}/teams/team/avatar?size=128&v=${version}`))
+  }, teamDirectoryImageUrl(`${directory}/teams/team-${index}/avatar?size=128${version ? '&v=' + version : ''}`))
 
+  const teams = Array.from({ length: 14 }, (_, index) => index)
+  const drawList = (page) => Promise.all(teams.map(index => draw(page, index % 2 ? '' : 'first', index)))
   const first = await launch()
-  assert.equal(await draw(first, 'first'), 32)
-  assert.equal(requests.length, 1)
-  await first.waitForFunction(async () => {
-    const cached = await caches.match(document.images[0].currentSrc, { cacheName: 'nessie-public-team-pictures-v1' })
-    return Boolean(cached)
-  })
+  assert.deepEqual(await drawList(first), teams.map(() => 32))
+  assert.equal(requests.length, teams.length)
+  await first.waitForFunction(async count =>
+    (await (await caches.open('nessie-public-team-pictures-v1')).keys()).length === count, teams.length)
   await context.close()
   available = false
   const restarted = await launch()
-  assert.equal(await draw(restarted, 'first'), 32)
-  assert.equal(requests.length, 1, 'a restart paints the saved icon without contacting the provider')
+  const start = performance.now()
+  assert.deepEqual(await drawList(restarted), teams.map(() => 32))
+  const elapsed = Math.round(performance.now() - start)
+  assert.equal(requests.length, teams.length, 'a restart paints the saved icons without contacting the provider')
   await assert.rejects(draw(restarted, 'updated'), /EncodingError|decode|Loading error/i)
   available = true
   assert.equal(await draw(restarted, 'updated'), 32)
-  assert.equal(requests.length, 3, 'a provider revision retries a failed image and fetches the replacement')
-  console.log('Team icon decoded after process restart with zero image requests. Updated version fetched once.')
+  assert.equal(requests.length, teams.length + 2, 'a provider revision retries a failed image and fetches the replacement')
+  console.log(`${teams.length} team icons decoded in ${elapsed} ms after restart with zero image requests. Updated image recovered on retry.`)
 } finally {
   await context?.close()
   images.close()
