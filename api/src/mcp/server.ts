@@ -55,7 +55,8 @@ const inputJsonSchema = (tool: RegisteredTool): Tool['inputSchema'] => {
 }
 
 const runTool = async (
-  section: ConfigurableTeamSection | null, connection: McpConnection, tool: McpToolDefinition, input: Record<string, unknown>,
+  section: ConfigurableTeamSection | null, connection: McpConnection,
+  tool: McpToolDefinition, input: Record<string, unknown>,
 ) => {
   const { teamId, ...toolInput } = input
   if (connection.requireTeamId && !teamId) return toolResult({ code: 'TEAM_REQUIRED', error: 'Choose a team from nessie_team_list.' }, true)
@@ -145,7 +146,9 @@ export const buildNessieMcpServer = (
   const sections = nessieMcpToolSections(codingSessions, catalogServices, { tables: connection.tablesEnabled === true })
   const teamInput = connection.pathTeamId
     ? { teamId: z.literal(connection.pathTeamId).optional() } : teamIdInput()
-  const sectionTools = new Map<string, { access: ConfigurableTeamSection | null; tool: McpToolDefinition; registered: RegisteredTool }>()
+  const sectionTools = new Map<string, {
+    access: ConfigurableTeamSection | null; tool: McpToolDefinition; registered: RegisteredTool
+  }>()
   for (const { access, tools } of sections) {
     for (const tool of tools) {
       const registered = registerTool(server, { ...tool, inputSchema: { ...tool.inputSchema, ...teamInput } },
