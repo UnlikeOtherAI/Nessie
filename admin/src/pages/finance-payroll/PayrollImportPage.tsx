@@ -5,6 +5,8 @@ import { inspectSchema, previewSchema, payFields, peopleFields, type ImportChoic
   type Inspection, type ImportSource, type Preview } from '@nessie/schemas/payroll-import'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { EmployerField, EmployerDoorway } from '../../components/features/finance/payroll/shared'
+import { usePayrollHome } from '../../facades/finance-payroll/api'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { Icon } from '../../components/primitives/icons'
 import { Notice } from '../../components/primitives/Notice'
@@ -35,6 +37,11 @@ export default function PayrollImportPage() {
 function Flow({runId,selected}:{runId?:string;selected?:string}) {
   const {t}=useTranslation('payrollImport'), api=useApiClient(), open=useOpenRoute()
   const people=!runId, path='/api/finance/payroll/imports/'+(runId ?? 'people'), route=importPath(runId)
+  const home = usePayrollHome(people && !selected)
+  const employers = home.canUse() ? home.data?.employers ?? [] : []
+  const [chosen,setChosen] = useState<string | undefined>()
+  const employerId = chosen ?? (employers.length === 1 ? employers[0]!.id : '')
+  const employerChoice = people ? { employerId } : {}
   const [file,setFile]=useState<File|null>(null),[paste,setPaste]=useState('')
   const [step,setStep]=useState<'choose'|'map'|'check'|'done'>(selected?'done':'choose')
   const [source,setSource]=useState<ImportSource>(),[data,setData]=useState<Inspection>()
@@ -47,9 +54,9 @@ function Flow({runId,selected}:{runId?:string;selected?:string}) {
   }
   const choose=async() => {
     const s=await readSource(file,paste)
-    const d=inspectSchema.parse(await api.post(path+'/inspect',{source:s}))
+    const d=inspectSchema.parse(await api.post(path+'/inspect',{source:s,...employerChoice}))
     setSource(s);setData(d);setPreview(undefined);setKey(crypto.randomUUID())
-    setChoices({mapping:d.mapping,decisions:[],total:d.total})
+    setChoices({...employerChoice,mapping:d.mapping,decisions:[],total:d.total})
     if (!d.duplicate) setStep('map')
   }
   const check=async() => {
@@ -71,11 +78,12 @@ function Flow({runId,selected}:{runId?:string;selected?:string}) {
     <ScreenHeader title={title} leading={<Icon name="fileSpreadsheet"/>} flowOwnsBack onBack={back}/>
     <PageBody><StepStrip label={title} current={step} steps={(['choose','map','check','done'] as const).map(id=>({id,label:t(id)}))}/>
       <fieldset disabled={busy} className="grid min-w-0 gap-4">
-        {step==='choose' && <>
+        {step==='choose' && people && home.data && home.canUse() && !employers.length ? <EmployerDoorway /> : step==='choose' && <>
+          {people && <EmployerField employers={employers} value={employerId} onChange={id => { setChosen(id);setData(undefined) }} />}
           <StepHeading title={t('choose')} text={t('limits')}/>
           <label>{t('file')}<Input type="file" accept=".csv,.tsv,.xlsx" onChange={e=>{setFile(e.target.files?.[0] ?? null);setData(undefined)}}/></label>
           <label>{t('paste')}<Textarea disabled={!!file} value={paste} onChange={e=>{setPaste(e.target.value);setData(undefined)}}/></label>
-          <button type="button" className="admin-button" disabled={!file && !paste} onClick={()=>void act(choose,'readError')}>{t('map')}</button>
+          <button type="button" className="admin-button" disabled={(!file && !paste) || (people && !employerId)} onClick={()=>void act(choose,'readError')}>{t('map')}</button>
           {data?.duplicate && <Notice tone="info">{t('duplicate',{date:new Date(data.duplicate.date).toLocaleDateString()})}
             <button className="admin-button" onClick={()=>open(route+'?import='+data.duplicate!.id)}>{t('open')}</button></Notice>}
         </>}

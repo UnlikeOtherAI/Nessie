@@ -100,5 +100,14 @@
   "member": "Teammitglied verknüpfen (optional)",
   "findMember": "Teammitglied suchen",
   "totals": "Summen",
-  "history": "Verlauf"
+  "history": "Verlauf",
+  "employer": "Arbeitgeber",
+  "department": "Abteilung",
+  "unassigned": "Keine Abteilung",
+  "employerRequired": "Arbeitgeber einrichten",
+  "employerHelp": "Fügen Sie vor der ersten Abrechnung das Unternehmen hinzu, das die Löhne zahlt.",
+  "taxPayOn": "Zahltag für die britische Lohnsteuer",
+  "taxPayHelp": "Geben Sie das Datum für PAYE ein. Verschiebt sich die Überweisung wegen eines Wochenendes oder Feiertags, verwenden Sie den regulären Zahltag, sofern die HMRC-Regeln dies zulassen.",
+  "outsideDepartments": "Personen außerhalb Ihrer Abteilungen: {{count}}",
+  "awaitingApproval": "Eine weitere Person muss diese Version noch genehmigen."
 }

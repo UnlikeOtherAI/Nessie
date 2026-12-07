@@ -20,6 +20,7 @@ export function calculateUK2026(raw: unknown) {
   if (!parsed.success) return invalidInput(parsed.error.issues[0])
   const input = parsed.data
   const policy = UK_PAYROLL_2026_27
+  if (input.payDate < policy.effectiveFrom || input.payDate > policy.effectiveThrough) return unsupported('unsupported_pay_date')
   if (input.yearToDateBeforePayment.taxYearStart !== policy.effectiveFrom) return unsupported('history_tax_year_mismatch')
   const period = taxPeriod(input)
   if (period > 52) return unsupported('unsupported_week_53')

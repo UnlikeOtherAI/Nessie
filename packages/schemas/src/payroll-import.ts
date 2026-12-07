@@ -14,7 +14,7 @@ export type ImportSource = z.infer<typeof sourceSchema>
 const row = z.number().int().min(2).max(202)
 const decision = z.object({ row, skip: z.boolean().optional(), create: z.boolean().optional(), employee: id.optional(),
   cells: z.record(z.string().regex(/^(0|[1-9][0-9]?)$/), z.string().max(250)).optional() }).strict()
-export const choicesSchema = z.object({ mapping: z.array(fieldSchema).min(1).max(32),
+export const choicesSchema = z.object({ employerId: id.optional(), mapping: z.array(fieldSchema).min(1).max(32),
   decisions: z.array(decision).max(200), total: row.nullable() }).strict()
 export type ImportChoices = z.infer<typeof choicesSchema>
 export const receiptSchema = z.object({ id, name: z.string(), date: z.string(), count: z.number(), undone: z.boolean(), canUndo:z.boolean() })

@@ -12,7 +12,10 @@ import { conflict, digest, missing } from './records.js'
 
 async function evaluate(tx: Prisma.TransactionClient, period:PayrollPeriod, term:PayrollTerm, actorId:string) {
   const { country, currency, frequency, employeeId } = term
-  const payment = { country,currency,frequency,payDate:isoDay(period.payOn),startOn:isoDay(period.startOn),
+  if (country === 'GB' && !period.taxPayOn) {
+    return { preview: { status: 'unsupported' as const, reason: 'unsupported_pay_date' } }
+  }
+  const payment = { country,currency,frequency,payDate:isoDay(country === 'GB' ? period.taxPayOn! : period.payOn),startOn:isoDay(period.startOn),
     endOn:isoDay(period.endOn),gross:term.basePay.toFixed() }
   const { form, factIds } = await countryFactsAt(tx,term,payment.payDate)
   const result = computePayrollPayment(payment,form.values)

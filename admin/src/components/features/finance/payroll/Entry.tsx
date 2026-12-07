@@ -38,7 +38,7 @@ export function PersonRun({ run, workerId, session }: { run: PayrollDetail; work
   const open = useOpenRoute()
   const [editing, setEditing] = useState(false)
   const entry = run.entries.find(e => e.employeeId === workerId)
-  const person = session.home.employees.find(p => p.id === workerId)
+  const person = session.home.employees.find(p => p.id === workerId && p.employerId === (run.employerId ?? null))
   const original = usePayrollRun(run.correctsPeriodId ?? undefined, !!run.correctsPeriodId && !entry)
   const prior = original.canUse() ? original.data?.entries.find(e => e.employeeId === workerId) : undefined
   const number = entry?.employeeNumber ?? prior?.employeeNumber ?? (!run.correctsPeriodId && person?.employeeNumber)

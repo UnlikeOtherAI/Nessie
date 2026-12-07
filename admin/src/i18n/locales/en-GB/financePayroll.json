@@ -100,5 +100,14 @@
   "member": "Link a team member (optional)",
   "findMember": "Find a team member",
   "totals": "Totals",
-  "history": "History"
+  "history": "History",
+  "employer": "Employer",
+  "department": "Department",
+  "unassigned": "No department",
+  "employerRequired": "Set up an employer",
+  "employerHelp": "Add the business that pays these people before starting payroll.",
+  "taxPayOn": "Pay date for UK tax",
+  "taxPayHelp": "Enter the date used for PAYE. When a weekend or bank holiday moves the bank transfer, use the regular payday where HMRC’s rules allow it.",
+  "outsideDepartments": "People outside your departments: {{count}}",
+  "awaitingApproval": "Another approver still needs to sign this version."
 }

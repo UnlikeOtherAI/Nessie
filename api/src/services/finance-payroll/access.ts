@@ -36,5 +36,5 @@ export const wasPreparedBy = async (tx: import('@prisma/client').Prisma.Transact
   periodId: string, actorId: string) =>
   !!await tx.payrollMutation.findFirst({ where: { bookId, actorId, OR: [
     { action: { in: ['period', 'correct'] }, resultId: periodId },
-    { action: { in: ['entry', 'calculate', 'import', 'undoImport', 'time_prepare'] }, command: { path: ['periodId'], equals: periodId } },
+    { action: { in: ['entry', 'calculate', 'import', 'undoImport', 'time_prepare', 'time_day', 'time_rates', 'time_import', 'time_undoImport'] }, command: { path: ['periodId'], equals: periodId } },
   ] }, select: { key: true } })

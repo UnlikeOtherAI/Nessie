@@ -6,7 +6,7 @@ import { missing } from '../finance-payroll/records.js'
 type Tx = Prisma.TransactionClient
 export const importAction = (target: string) => target === 'people' ? 'importPeople' as const : 'import' as const
 export const undoAction = (target: string) => target === 'people' ? 'undoPeople' as const : 'undoImport' as const
-export async function history(tx: Tx, bookId: string, target: string, hash?: string) {
+export async function history(tx: Tx, bookId: string, target: string, hash?: string, employerId?: string) {
   const rows = await tx.$queryRaw<{ id:string; name:string; at:Date; count:number; canUndo:boolean; undone:boolean }[]>`
     SELECT m.key AS id, m.command->'source'->>'name' AS name, m.created_at AS at,
       (m.command->>'count')::integer AS count,
@@ -14,7 +14,9 @@ export async function history(tx: Tx, bookId: string, target: string, hash?: str
         AND p.id::text=m.command->>'periodId' AND p.status='draft')) AS "canUndo", EXISTS (SELECT 1 FROM payroll_mutations u WHERE
         u.book_id=m.book_id AND u.action=${undoAction(target)} AND u.result_id=m.key) AS undone
     FROM payroll_mutations m WHERE m.book_id=${bookId}::uuid AND m.action=${importAction(target)}
-      AND m.command->>'target'=${target} AND (${hash ?? null}::text IS NULL OR m.command->>'hash'=${hash ?? null}::text)
+      AND m.command->>'target'=${target}
+      AND (${employerId ?? null}::text IS NULL OR m.command->'choices'->>'employerId'=${employerId ?? null}::text)
+      AND (${hash ?? null}::text IS NULL OR m.command->>'hash'=${hash ?? null}::text)
     ORDER BY m.created_at DESC`
   return rows.map(r => receiptSchema.parse({ ...r, date:r.at.toISOString() }))
 }

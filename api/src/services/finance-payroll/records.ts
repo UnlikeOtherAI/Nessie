@@ -43,7 +43,7 @@ export const termRecord = (term: Term) => {
     frequency: term.frequency, currency, basePay: normalizePay(currency, term.basePay.toFixed()) }
 }
 export const periodRecord = (p: Period) => PayrollPeriodSchema.parse({ id: p.id, ...(p.employerId && { employerId: p.employerId }), version: p.version, status: p.status,
-  startOn: day(p.startOn), endOn: day(p.endOn), payOn: day(p.payOn), currency: p.currency,
+  startOn: day(p.startOn), endOn: day(p.endOn), payOn: day(p.payOn), ...(p.taxPayOn && { taxPayOn: day(p.taxPayOn) }), currency: p.currency,
   correctsPeriodId: p.correctsPeriodId, reason: p.reason })
 export function entryRecord(e: SlipEntry, period: Period) {
   const currency = PayrollCurrencySchema.parse(period.currency)
@@ -69,7 +69,7 @@ export function readablePayslip(slip: PayrollPayslip) {
   const rows = [period.correctsPeriodId ? 'Payroll adjustment' : 'Payslip', '', 'Employee number  ' + employeeNumber,
     'Job title  ' + term.jobTitle, 'Period  ' + period.startOn + ' to ' + period.endOn, 'Pay date  ' + period.payOn,
     'Currency  ' + period.currency, 'Payslip ID  ' + entry.id]
-  if (period.correctsPeriodId) rows.push('Original period  ' + period.correctsPeriodId, 'Reason  ' + period.reason)
+  if (period.correctsPeriodId) rows.push('Original period  ' + period.correctsPeriodId, ...(period.reason ? ['Reason  ' + period.reason] : []))
   for (const [kind, title] of [['earning', 'Earnings'], ['deduction', 'Deductions'], ['employerLiability',
     'Employer liabilities']] as const) {
     const lines = entry.lines.filter(line => line.kind === kind)

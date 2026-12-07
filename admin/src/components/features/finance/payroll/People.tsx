@@ -11,7 +11,7 @@ import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvide
 import type { Recipient } from '../../../../lib/channel-compose-recipients'
 import { RecipientBar } from '../../../shared/RecipientBar'
 import { CountryFacts } from './CountryFacts'
-import { CommandForm, control, CurrencyField, type Employee, Field, Money, PayrollPage, type PayrollSession,
+import { CommandForm, control, CurrencyField, EmployerDoorway, EmployerField, type Employee, Field, Money, PayrollPage, type PayrollSession,
   stringField, useDateLabel, usePayrollCopy } from './shared'
 
 const tabs = ['contract', 'tax'] as const
@@ -28,10 +28,11 @@ export function PayrollPeople({ session, person, adding = false }: { session: Pa
   const [recipient, setRecipient] = useState<Recipient[]>([])
   const auth = useOptionalAuthSession()
   if (adding) return <PayrollPage title={t('addPerson')} back={list}>
-    {canAdd ? <CommandForm session={session} submit={t('addPerson')}
-      make={form => ({ action: 'employee', employeeNumber: stringField(form, 'number'),
+    {canAdd && !session.home.employers.length ? <EmployerDoorway /> : canAdd ? <CommandForm session={session} submit={t('addPerson')}
+      make={form => ({ action: 'employee', employerId: stringField(form, 'employerId'), employeeNumber: stringField(form, 'number'),
         ...(recipient[0] && { uoaSubject: recipient[0].id }) })}
       saved={id => { void open(personPath(id)) }}>
+      <EmployerField employers={session.home.employers} />
       {roster.data && <RecipientBar single closeAfterSelection agents={[]} token={auth?.token ?? null}
         users={roster.data.filter(member => member.displayName || member.email).map(member => ({ id: member.uoaSub,
           displayName: member.displayName || member.email || '', email: member.email }))} recipients={recipient}
@@ -47,6 +48,7 @@ export function PayrollPeople({ session, person, adding = false }: { session: Pa
     <DataTable label={t('people')} expandable={false} rows={session.home.employees.filter(p => p.employeeNumber.includes(search))}
       rowKey={p => p.id} onRowClick={p => { void open(personPath(p.id)) }} columns={[
         { key: 'number', header: t('payNumber'), render: p => p.employeeNumber },
+        { key: 'employer', header: t('employer'), render: p => session.home.employers.find(e => e.id === p.employerId)?.legalName ?? '—' },
         { key: 'contract', header: t('contract'), render: p => p.terms[0]?.jobTitle ?? t('needsDetails') },
       ]} empty={<p>{t(search ? 'noMatches' : 'noPeople')}</p>} />
   </PayrollPage>
@@ -73,15 +75,21 @@ export function PayrollPeople({ session, person, adding = false }: { session: Pa
 function TermsForm({ person, session, close }: { person: Employee; session: PayrollSession; close: () => void }) {
   const { t } = usePayrollCopy()
   const last = person.terms[0]
+  const employer = session.home.employers.find(e => e.id === person.employerId)
   return <CommandForm session={session} submit={t('saveTerms')} saved={() => { close(); session.refresh() }}
     make={form => ({ action: 'terms', employeeId: person.id, jobTitle: stringField(form, 'title'),
-      effectiveOn: stringField(form, 'from'), country: stringField(form, 'country').toUpperCase(),
+      effectiveOn: stringField(form, 'from'), country: employer?.country ?? stringField(form, 'country').toUpperCase(),
+      departmentId: stringField(form, 'department') || null,
       currency: PayrollCurrencySchema.parse(stringField(form, 'currency')),
       frequency: stringField(form, 'frequency') === 'weekly' ? 'weekly' : 'monthly', basePay: stringField(form, 'amount') })}>
     <Field label={t('from')}><input className={control} required type="date" name="from" /></Field>
     <Field label={t('jobTitle')}><input className={control} required name="title" maxLength={150} defaultValue={last?.jobTitle} /></Field>
     <Field label={t('countryCode')}><input className={control} required name="country" pattern="[a-zA-Z]{2}"
-      maxLength={2} defaultValue={last?.country} /></Field>
+      maxLength={2} readOnly={!!employer} defaultValue={employer?.country ?? last?.country} /></Field>
+    {employer && <Field label={t('department')}><select name="department" className={control} defaultValue={last?.departmentId ?? ''}>
+      <option value="">{t('unassigned')}</option>
+      {employer.departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+    </select></Field>}
     <CurrencyField value={last?.currency} />
     <Field label={t('frequency')}><select className={control} name="frequency" required defaultValue={last?.frequency ?? ''}>
       <option value="">{t('choose')}</option>{['weekly', 'monthly'].map(f => <option key={f} value={f}>{t(f)}</option>)}

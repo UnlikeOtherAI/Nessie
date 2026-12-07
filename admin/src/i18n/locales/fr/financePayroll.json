@@ -100,5 +100,14 @@
   "member": "Associer un membre de l’équipe (facultatif)",
   "findMember": "Chercher un membre de l’équipe",
   "totals": "Totaux",
-  "history": "Historique"
+  "history": "Historique",
+  "employer": "Employeur",
+  "department": "Service",
+  "unassigned": "Aucun service",
+  "employerRequired": "Configurer un employeur",
+  "employerHelp": "Ajoutez l’entreprise qui verse les salaires avant de préparer la paie.",
+  "taxPayOn": "Date de paie pour la fiscalité britannique",
+  "taxPayHelp": "Saisissez la date retenue pour le PAYE. Si un week-end ou un jour férié décale le virement, utilisez la date de paie habituelle lorsque les règles de HMRC le permettent.",
+  "outsideDepartments": "Personnes hors de vos services : {{count}}",
+  "awaitingApproval": "Une autre personne doit encore approuver cette version."
 }

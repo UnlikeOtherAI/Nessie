@@ -100,5 +100,14 @@
   "member": "Propojit člena týmu (volitelné)",
   "findMember": "Najít člena týmu",
   "totals": "Součty",
-  "history": "Historie"
+  "history": "Historie",
+  "employer": "Zaměstnavatel",
+  "department": "Oddělení",
+  "unassigned": "Bez oddělení",
+  "employerRequired": "Nastavte zaměstnavatele",
+  "employerHelp": "Než začnete zpracovávat mzdy, přidejte zaměstnavatele, který je vyplácí.",
+  "taxPayOn": "Výplatní den pro britskou daň",
+  "taxPayHelp": "Zadejte datum pro výpočet PAYE. Pokud se bankovní převod posune kvůli víkendu nebo svátku, použijte obvyklý výplatní den, pokud to pravidla HMRC dovolují.",
+  "outsideDepartments": "Počet lidí mimo vaše oddělení: {{count}}",
+  "awaitingApproval": "Tuto verzi ještě musí schválit další schvalovatel."
 }

@@ -1,12 +1,20 @@
 import type { PayrollPeriod, Prisma } from '@prisma/client'
 import { FinanceNativeAccessError } from '../finance-native-access.js'
-import { conflict } from '../finance-payroll/records.js'
+import { conflict, missing } from '../finance-payroll/records.js'
 
 type Tx = Prisma.TransactionClient
 type Team = { organizationId: string; teamId: string }
 export async function approvalLimits(tx: Tx, team: Team, actorId: string) {
   const limit = await tx.payrollApproverLimit.findFirst({ where: { book: team, actorId }, select: { departmentIds: true } })
   return limit?.departmentIds ?? null
+}
+export async function requireUnrestrictedPayroll(tx: Tx, team: Team, actorId: string) {
+  if (await approvalLimits(tx, team, actorId) !== null) throw new FinanceNativeAccessError('policy_denied')
+}
+export async function requireApprovalVisibility(tx: Tx, team: Team, actorId: string, periodId: string) {
+  const limit = await approvalLimits(tx, team, actorId)
+  if (limit !== null && !await tx.payrollEntry.findFirst({ where: { periodId, period: { book: team },
+    term: { departmentId: { in: limit } } }, select: { id: true } })) return missing()
 }
 // An unassigned person needs an unrestricted approver. An empty limit sees and approves nothing.
 export function approvalCoverage(departments: (string | null)[], allowed: string[] | null, signed: string[]) {

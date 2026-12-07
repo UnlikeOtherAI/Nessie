@@ -20531,6 +20531,7 @@ model PayrollPeriod {
   startOn         DateTime @map("start_on") @db.Date
   endOn           DateTime @map("end_on") @db.Date
   payOn           DateTime @map("pay_on") @db.Date
+  taxPayOn        DateTime? @map("tax_pay_on") @db.Date
   currency        String @db.VarChar(3)
   version         Int @default(1)
   status          String @default("draft")
