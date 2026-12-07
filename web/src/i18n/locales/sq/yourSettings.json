@@ -43,7 +43,7 @@
         "Hapni <strong>Cilësimet tuaja</strong> → <strong>Njoftimet</strong>. Të njëjtat kontrolle janë te <strong>Profili</strong>. Ndryshimet ruhen ndërsa i bëni."
       ],
       "items": [
-        "Te <strong>Push</strong>, përdorni <strong>Push-i aktiv</strong> për të kontrolluar dërgimin. Te <strong>Njoftomë për</strong>, zgjidhni llojet që dëshironi, si <strong>Mesazhet e kanalit</strong> ose <strong>Përmendjet</strong>. Çaktivizoni <strong>Shfaq tekstin e mesazhit</strong> për ta mbajtur tekstin jashtë njoftimeve push.",
+        "Te <strong>Push</strong>, përdorni <strong>Push-i aktiv</strong> për të kontrolluar dërgimin. Te <strong>Njoftomë për</strong>, zgjidhni llojet që dëshironi, si <strong>Mesazhet e kanalit</strong> ose <strong>Përmendjet</strong>. Çaktivizoni <strong>Shfaq tekstin e mesazhit</strong> për ta mbajtur tekstin jashtë njoftimeve push. Në njoftimet për mesazhet e drejtpërdrejta, emri i bisedës shfaqet vetëm nëse ndryshon nga emri i dërguesit.",
         "Aktivizoni <strong>Orët e qeta</strong> dhe zgjidhni <strong>Fillimi</strong>, <strong>Fundi</strong> dhe <strong>Zona kohore</strong> për ta qetësuar dërgimin sipas një orari.",
         "Për një pauzë në të gjitha pajisjet tuaja Nessie, përdorni <strong>Modaliteti i fokusit</strong> → <strong>Ndalo shpërqendrimet</strong>. Ai pezullon njoftimet push, shenjat e aplikacionit dhe theksimin e të palexuarave derisa ta çaktivizoni.",
         "Në një shfletues të mbështetur, aktivizoni <strong>Njoftimet e shfletuesit</strong> dhe lejoni njoftimet kur shfletuesi pyet. Nëse i bllokuat më parë, ndryshoni lejen në cilësimet e shfletuesit."

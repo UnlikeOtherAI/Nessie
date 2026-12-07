@@ -43,7 +43,7 @@
         "Відкрийте <strong>Your settings</strong> → <strong>Notifications</strong>. Ті самі елементи керування доступні в розділі <strong>Profile</strong>. Зміни зберігаються в міру внесення."
       ],
       "items": [
-        "У розділі <strong>Push</strong> використовуйте <strong>Push enabled</strong>, щоб керувати доставкою. У розділі <strong>Notify me about</strong> виберіть потрібні типи, наприклад <strong>Channel messages</strong> або <strong>Mentions</strong>. Вимкніть <strong>Show message text</strong>, щоб текст повідомлень не потрапляв у push-сповіщення.",
+        "У розділі <strong>Push</strong> використовуйте <strong>Push enabled</strong>, щоб керувати доставкою. У розділі <strong>Notify me about</strong> виберіть потрібні типи, наприклад <strong>Channel messages</strong> або <strong>Mentions</strong>. Вимкніть <strong>Show message text</strong>, щоб текст повідомлень не потрапляв у push-сповіщення. У сповіщеннях про особисті повідомлення назва розмови відображається, лише якщо вона відрізняється від імені відправника.",
         "Увімкніть <strong>Quiet hours</strong> і виберіть <strong>Start</strong>, <strong>End</strong> та <strong>Time zone</strong>, щоб за розкладом призупиняти доставку.",
         "Щоб призупинити сповіщення на всіх пристроях Nessie, скористайтеся <strong>Focus mode</strong> → <strong>Pause distractions</strong>. Це призупиняє push-сповіщення, значки застосунку та виділення непрочитаних елементів, доки ви не вимкнете режим.",
         "У підтримуваному браузері увімкніть <strong>Browser notifications</strong> і дозвольте сповіщення, коли браузер запитає. Якщо ви раніше їх заблокували, змініть дозвіл у налаштуваннях браузера."
