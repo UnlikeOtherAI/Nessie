@@ -4,6 +4,7 @@ import { isAdminRole, parseAgentId, parseProjectId } from '@nessie/schemas'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import {
   allKnowledgePageVersionsReadable,
+  filterReadableKnowledgePages,
   readableKnowledgePage,
   readablePageTree,
   buildNativeSourceRef,
@@ -438,11 +439,8 @@ export const createKnowledgeAccess = (deps: KnowledgeRouteDeps) => {
     pages: readonly KnowledgePageRecord[],
     publishedProjection = false,
   ): Promise<KnowledgePageRecord[]> => {
-    const disclosureViewer = disclosureViewerFor(viewer)
-    const readable = await Promise.all(pages.map(async page => publishedProjection
-      ? readableKnowledgePage(provider, page, disclosureViewer)
-      : await canReadPageVersionsWithViewer(page, disclosureViewer) ? page : null))
-    return readablePageTree(readable.filter((page): page is KnowledgePageRecord => page !== null))
+    const readable = await filterReadableKnowledgePages(provider, pages, disclosureViewerFor(viewer), publishedProjection)
+    return readablePageTree(readable)
   }
 
   const projectPageParent = async (page: KnowledgePageRecord, space: KnowledgeSpaceRecord, viewer: SpaceViewer) => {
