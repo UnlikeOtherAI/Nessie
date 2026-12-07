@@ -20,12 +20,13 @@ const page = z.object({ id: z.string().uuid().optional(),
 const revision = z.number().int().positive().max(2147483647)
 const review = z.object({ revision, reason: z.string().trim().min(1).max(500).optional() }).strict()
 const edit = z.object({ revision, facts: EmployeeReceiptFactsSchema }).strict()
-export const employeeBoundary = (deps: RouteDeps) => async (request: FastifyRequest, reply: FastifyReply,
+export const employeeBoundary = (deps: RouteDeps, options: { emptyBody?: boolean } = {}) =>
+  async (request: FastifyRequest, reply: FastifyReply,
   work: (access: EmployeeAccess) => Promise<unknown>) => {
   reply.header('Cache-Control', 'private, no-store').header('X-Content-Type-Options', 'nosniff')
   const source = deps.requireActorContext(request, reply)
   if (!source || !deps.requireUserActor(source, reply)) return reply
-  if (request.method !== 'GET' && !requireMailMutationRequest(request, reply, deps)) return reply
+  if (request.method !== 'GET' && !requireMailMutationRequest(request, reply, deps, options)) return reply
   try {
     const access = await prepareEmployeeAccess(request, source)
     await access.check(deps.prisma)
