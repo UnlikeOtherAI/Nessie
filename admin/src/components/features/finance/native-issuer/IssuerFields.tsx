@@ -39,7 +39,8 @@ const IssuerFormSection = ({ model, change }: { model: Model['tax'][number]; cha
   <Section title={model.title} description={model.description}>
     <div className="grid min-w-0 max-w-3xl gap-4 sm:grid-cols-2">
       {model.fields.map(field => <FinanceFieldControl key={field.id} field={field}
-        className={['country', 'currency', 'establishedCountry'].includes(field.id) ? 'w-full max-w-40' : undefined}
+        className={['country', 'currency', 'establishedCountry', 'addressCountry', 'postalCode'].includes(field.id)
+          ? '[&_.admin-input]:max-w-40' : undefined}
         id={'native-issuer-' + field.id} minHeight change={change} />)}
     </div>
     {model.notice ? <p className="text-sm text-[color:var(--tx2)]">{model.notice}</p> : null}
