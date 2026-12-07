@@ -7,7 +7,8 @@ import type { z } from 'zod'
 import { prepareFinanceHumanAuthority, requireFinanceHumanAccess } from '../finance-authority.js'
 import { FinanceNativeAccessError } from '../finance-native-access.js'
 import { lockPayrollBook } from '../finance-payroll/command.js'
-import { assignedRoles, grants, lockPayrollGrantChanges, payrollDelegation, payrollSelfAssignable, payrollTeamAdmin, rolePrefix } from './role-grants.js'
+import { assignedRoles, grants, lockPayrollGrantChanges, payrollDelegation, payrollSelfAssignable,
+  payrollTeamAdmin, rolePrefix } from './role-grants.js'
 import { createPolicyRule, deletePolicyRule } from '../policy-rules.js'
 
 const denied = (): never => { throw new FinanceNativeAccessError('policy_denied') }
@@ -21,7 +22,8 @@ export async function payrollRoles(db: PrismaClient, actor: AuthorizedActionCont
   const scope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
   const author = actor.actor.actorId
   if (!scope.teamId || actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId ||
-    actor.actionContext.agentId || actor.actionContext.toolId || change && (change.organizationId !== scope.organizationId || change.teamId !== scope.teamId)) return denied()
+    actor.actionContext.agentId || actor.actionContext.toolId ||
+    change && (change.organizationId !== scope.organizationId || change.teamId !== scope.teamId)) return denied()
   actor = await prepareFinanceHumanAuthority(actor, true, denied)
   const current = await requireFinanceHumanAccess(db, actor, denied)
   const teamAdmin = await payrollTeamAdmin(db, current)
@@ -67,7 +69,8 @@ export async function payrollRoles(db: PrismaClient, actor: AuthorizedActionCont
     const departments = book && available.length ? await tx.payrollDepartment.findMany({ where: { bookId: book.id, archived: false },
       select: { id: true, name: true }, orderBy: { name: 'asc' } }) : []
     const limits = book ? await tx.payrollApproverLimit.findMany({ where: { bookId: book.id } }) : []
-    const assignments = members.filter(m => m.userId === author ? soleAdmin : available.length > 0).flatMap(m => {
+    const eligible = members.filter(m => m.userId === author ? soleAdmin : available.length > 0)
+    const assignments = eligible.flatMap(m => {
       const owned = rules.filter(r => r.seedKey?.startsWith(prefix + m.userId + ':'))
       const roles = assignedRoles(owned, rolePrefix(scope.teamId, m.userId), m.userId)
       const departmentIds = limits.find(l => l.actorId === m.userId)?.departmentIds ?? null
@@ -83,6 +86,8 @@ export async function payrollRoles(db: PrismaClient, actor: AuthorizedActionCont
     const desired = change.assignment
     const permitted = editingSelf ? selfAssignable : available
     if (!member || !permitted.length || !sameDepartments(member.assignment.roles, change.previous.roles) ||
+      editingSelf && desired.roles.includes('approver') &&
+        !sameDepartments(desired.departmentIds, member.assignment.departmentIds) ||
       !sameDepartments(member.assignment.departmentIds, change.previous.departmentIds) ||
       [...new Set([...desired.roles, ...member.assignment.roles])].some(role =>
         (desired.roles.includes(role) !== member.assignment.roles.includes(role) || role === 'approver' &&

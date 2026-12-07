@@ -4,7 +4,6 @@ import { isAdminRole } from '@nessie/schemas'
 import { PayrollRoleSchema, type PayrollRole } from '@nessie/schemas/finance-payroll-setup'
 import { buildScopeChain, loadRulesForChecks, resolveDecision } from '@nessie/team-admin'
 import { financePolicyActor } from '../finance-authority.js'
-import { checkPolicyBatch } from '../policy.js'
 import { supportedPayrollConditions } from '../finance-payroll/policy.js'
 
 const people = 'finance_payroll_people', run = 'finance_payroll_run', setup = 'finance_payroll_setup'
@@ -57,18 +56,23 @@ export async function payrollTeamAdmin(tx: Prisma.TransactionClient, actor: Auth
   return isAdminRole(role)
 }
 
-// The same permission decisions used by payroll itself apply to self-assignment. The sole
-// administrator may bootstrap a missing allow, never override a denial or an approval requirement.
+// Bootstrap missing allows only. An unconditional self-grant would outlive a time window or
+// bypass an approval condition, so preserve every applicable restriction, even outside its window.
 export async function payrollSelfAssignable(tx: Prisma.TransactionClient, actor: AuthorizedActionContext,
   existing: PayrollRole[], departmentLimited: boolean) {
-  const roles: PayrollRole[] = ['manager', 'setup']
-  const requirements = [{ resourceType: setup, action: 'bind' } as const,
-    ...roles.flatMap(role => grants[role].map(([resourceType, action]) => ({ resourceType, action })))]
-  const checks = await checkPolicyBatch(tx, actor, requirements)
-  const blocked = new Set(requirements.flatMap(({ resourceType, action }, i) =>
-    checks[i]?.allowed || checks[i]?.reasonCode === 'NO_MATCHING_ALLOW' ? [] : [resourceType + ':' + action]))
-  return roles.filter(role => existing.includes(role) || (!blocked.has(setup + ':bind')
-    && !(role === 'manager' && departmentLimited) && grants[role].every(([r, a]) => !blocked.has(r + ':' + a))))
+  const { organizationId, teamId } = actor.tenant
+  const roles: PayrollRole[] = ['manager', 'approver', 'setup']
+  const actions = [...new Set<PolicyAction>(['bind', ...roles.flatMap(role => grants[role].map(([, action]) => action))])]
+  const rows = await loadRulesForChecks(tx, organizationId, [teamId!], [setup, people, run], actions)
+  const chain = buildScopeChain(financePolicyActor(actor))
+  function unrestricted(resource: Resource, action: PolicyAction) {
+    const restrictions = (rows.get(resource + '|' + action) ?? []).filter(r =>
+      r.scope === 'team' && r.scopeId === teamId && (r.effect === 'deny' || r.conditions))
+      .map(r => ({ ...r, effect: 'deny', conditions: null }))
+    return resolveDecision(restrictions, chain).reasonCode === 'NO_MATCHING_ALLOW'
+  }
+  return roles.filter(role => existing.includes(role) || (unrestricted(setup, 'bind')
+    && (!departmentLimited || role === 'setup') && grants[role].every(([r, a]) => unrestricted(r, a))))
 }
 
 export async function payrollDelegation(tx: Prisma.TransactionClient, actor: AuthorizedActionContext) {

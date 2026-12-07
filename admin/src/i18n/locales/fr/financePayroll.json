@@ -147,7 +147,7 @@
     "prepare": "Sélectionnez une personne pour saisir sa paie ou importez les montants de votre prestataire de paie.",
     "waitPrepare": "Un gestionnaire de paie doit terminer la préparation des écritures de cette paie.",
     "approve": "Vérifiez les écritures, puis approuvez cette paie.",
-    "otherApprover": "Vous avez préparé cette paie. Demandez à une autre personne habilitée à approuver la paie de la vérifier. Si vous travaillez seul, demandez à un administrateur de l’équipe d’inviter quelqu’un et de lui donner le droit d’approuver la paie.",
+    "otherApprover": "Vous avez préparé cette paie. Une autre personne doit la valider. Si vous travaillez seul, invitez quelqu’un dans l’équipe. Un administrateur de l’équipe habilité à attribuer les rôles de paie ou un administrateur de la plateforme peut lui donner le rôle de validation.",
     "waitApprove": "Une personne habilitée à approuver la paie doit vérifier les écritures restantes.",
     "finish": "Clôturez la paie approuvée pour émettre les bulletins de paie.",
     "waitFinish": "Un gestionnaire de paie doit clôturer cette paie approuvée et émettre les bulletins.",

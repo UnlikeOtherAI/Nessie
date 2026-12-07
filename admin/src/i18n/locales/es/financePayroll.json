@@ -147,7 +147,7 @@
     "prepare": "Selecciona a una persona para introducir su salario o importa los importes de tu proveedor de nóminas.",
     "waitPrepare": "Un responsable de nóminas debe terminar de preparar los conceptos de esta nómina.",
     "approve": "Revisa los conceptos y aprueba esta nómina.",
-    "otherApprover": "Tú preparaste esta nómina. Pide a otra persona con permiso de aprobación que la revise. Si trabajas por tu cuenta, pide a un administrador del equipo que invite a alguien y le conceda permiso para aprobar nóminas.",
+    "otherApprover": "Has preparado esta nómina. Debe aprobarla otra persona. Si trabajas sin ayuda, invita a alguien al equipo. Un administrador del equipo con permiso para asignar roles de nómina o un administrador de la plataforma puede darle el rol de aprobación.",
     "waitApprove": "Una persona con permiso de aprobación debe revisar los conceptos restantes.",
     "finish": "Finaliza la nómina aprobada para emitir los recibos de sueldo.",
     "waitFinish": "Un responsable de nóminas debe finalizar esta nómina aprobada y emitir los recibos de sueldo.",
