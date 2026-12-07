@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
+  claimsNativeClientsStack,
   nativeAndroidDockClearanceScript,
   nativeChatShellCapabilities,
   nativePhoneTabBarClearanceScript,
@@ -242,8 +243,8 @@ test('a regular iOS build advertises Clients independently of the full preview',
     return runShellScript(nativeShellInfoScript({ ...base, app, formFactor: capability.formFactor,
       ...nativeChatShellCapabilities(capability) })).window.__nessieNativeShell as Record<string, unknown>
   }
-  for (const formFactor of ['phone', 'ipad'] as const) {
-    const shell = readShell({ formFactor })
+  for (const formFactor of ['phone', 'ipad', 'large-phone-landscape'] as const) {
+    const shell = readShell({ formFactor, hasClientsLandscape: true })
     assert.deepEqual(shell.nativeClients, ['outbox', 'calendar'])
     assert.equal(shell.chatApiOrigin, 'https://api.example')
     assert.equal(shell.navigation, formFactor === 'ipad' ? 'sidebar' : 'tabs')
@@ -260,6 +261,32 @@ test('a regular iOS build advertises Clients independently of the full preview',
   assert.equal(preview.nativeStack, 1)
   assert.equal(preview.chatPreview, 2)
   assert.equal(preview.navigation, 'tabs')
+  const landscapePreview = readShell({
+    formFactor: 'large-phone-landscape', hasClientsLandscape: true, chatPreview: true,
+  })
+  assert.deepEqual(landscapePreview.nativeClients, ['outbox', 'calendar'])
+  assert.equal(landscapePreview.chatPreview, 2)
+  assert.equal(landscapePreview.nativeStack, undefined)
+})
+
+test('a Clients destination carries across phone rotation only for the configured API and supported form', () => {
+  const input = { hasNativeStack: true, hasClientsLandscape: true, nativeClients: ['dashboard'],
+    chatApiOrigin: 'https://api.example' }
+  const destination = { clientsStack: true, apiOrigin: input.chatApiOrigin }
+  for (const chatPreview of [false, true]) {
+    const portrait = nativeChatShellCapabilities({ ...input, chatPreview, formFactor: 'phone' })
+    const landscape = nativeChatShellCapabilities({ ...input, chatPreview, formFactor: 'large-phone-landscape' })
+    assert.equal(portrait.nativeStack, chatPreview)
+    assert.equal(landscape.nativeStack, false)
+    for (const shape of [portrait, landscape, portrait]) {
+      assert.equal(claimsNativeClientsStack(shape, destination), true)
+      assert.equal(claimsNativeClientsStack(shape, { ...destination, clientsStack: false }), false)
+      assert.equal(claimsNativeClientsStack(shape, { ...destination, apiOrigin: 'https://other.example' }), false)
+    }
+  }
+  const legacy = nativeChatShellCapabilities({ ...input, hasClientsLandscape: false, chatPreview: true,
+    formFactor: 'large-phone-landscape' })
+  assert.equal(claimsNativeClientsStack(legacy, destination), false)
 })
 
 test('only well-formed Clients section names leave the module', () => {

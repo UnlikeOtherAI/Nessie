@@ -106,6 +106,12 @@ export const useNativeStack = (): boolean => useNativeStackForm() !== null
 /** True on an iPad whose shell draws the list column and the detail stack itself. */
 export const useNativePadStack = (): boolean => useNativeStackForm() === 'pad'
 
+/** The installed shell draws the contextual list beside the detail. */
+export const useNativeSplitStack = (): boolean => {
+  const form = useNativeStackForm()
+  return form === 'pad' || form === 'phone-split'
+}
+
 /**
  * Whether the section the page stands in has a list of its own, and which
  * section that is. The iPad's list column shows it, or returns to the sections

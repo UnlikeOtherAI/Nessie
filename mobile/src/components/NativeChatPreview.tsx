@@ -9,7 +9,9 @@ import { installNativeChatDictation } from '../lib/native-chat-dictation-install
 import type { NativeShellPresentation } from './native-shell-presentation'
 import { nativeChatApiOrigin, nativeChatGrant } from '../lib/native-chat-origin'
 import { ADMIN_URL, APP_VARIANT } from '../app-variant'
-import { nativeChatShellCapabilities, readNativeClientsSections, type NativeShellInfo } from '../lib/native-shell'
+import {
+  claimsNativeClientsStack, nativeChatShellCapabilities, readNativeClientsSections, type NativeShellInfo,
+} from '../lib/native-shell'
 import { nativeReadableForeground } from '../lib/native-readable-foreground'
 import {
   NATIVE_STACK_IDLE, parseNativeStackTop, type NativeStackMessage, type NativeStackTop,
@@ -52,7 +54,9 @@ const nativeClientsSections = hasNativeStack
   ? readNativeClientsSections(installedChat?.clientsSections) : []
 const chatModule = chatPreviewEnabled || nativeClientsSections.length ? installedChat : null
 export const nativeChatCapabilities = (formFactor: NativeShellInfo['formFactor']) => nativeChatShellCapabilities({
-  formFactor, chatPreview: chatPreviewEnabled, hasNativeStack, nativeClients: nativeClientsSections, chatApiOrigin,
+  formFactor, chatPreview: chatPreviewEnabled, hasNativeStack,
+  hasClientsLandscape: installedChat?.clientsLandscapeVersion === 1 && typeof installedChat.admitClients === 'function',
+  nativeClients: nativeClientsSections, chatApiOrigin,
 })
 export const sendNativeStack = (message: NativeStackMessage): void => {
   if (hasNativeStack) chatModule?.stackMessage?.(JSON.stringify(message))
@@ -78,7 +82,6 @@ export function useNativeChatPreview(
   formFactor: NativeShellInfo['formFactor'],
 ) {
   const capabilities = nativeChatCapabilities(formFactor)
-  const scopedClients = !chatPreviewEnabled && capabilities.nativeClients.length > 0
   const sendAction = useCallback((event: NativeChatAction) => {
     runScript(`window.dispatchEvent(new CustomEvent('nessie:native-chat-navigation',{detail:${JSON.stringify(event)}}))`)
   }, [runScript])
@@ -109,7 +112,9 @@ export function useNativeChatPreview(
   const liveColumns = useRef<Column[]>([])
   const liveAdmissions = useRef<Admission[]>([])
   const clientsStackGeneration = useRef<string | null>(null)
-  const stackActive = () => capabilities.nativeStack || (scopedClients && clientsStackGeneration.current !== null)
+  const canUseClientsStack = capabilities.nativeClients.length > 0
+  const clientsStackActive = () => canUseClientsStack && clientsStackGeneration.current !== null
+  const stackActive = () => capabilities.nativeStack || clientsStackActive()
   const setColumns = (change: (current: Column[]) => Column[]) => {
     liveColumns.current = change(liveColumns.current)
     setColumnState(liveColumns.current)
@@ -162,7 +167,9 @@ export function useNativeChatPreview(
     setStackTop(NATIVE_STACK_IDLE)
     setWebMenuOpen(false)
   }, [])
-  useEffect(() => { if (!scopedClients) leaveClientsStack() }, [leaveClientsStack, scopedClients])
+  useEffect(() => {
+    if (!canUseClientsStack && !capabilities.nativeStack) leaveClientsStack()
+  }, [canUseClientsStack, capabilities.nativeStack, leaveClientsStack])
   const receiveColumn = (raw: unknown, source: string) => {
     if (!chatModule || (!chatPreviewEnabled && !stackActive())
       || !isNativeFileExportSource(source, ADMIN_URL) || !raw || typeof raw !== 'object') return
@@ -173,7 +180,8 @@ export function useNativeChatPreview(
       model?: { entries?: unknown[]; controls?: unknown[] }; revision: number
     }
     const kind = type === 'nessie:channel-panel' ? 'panel' : 'menu'
-    if (kind === 'panel' && !chatPreviewEnabled) return
+    const scopedClients = !capabilities.nativeStack && clientsStackActive()
+    if (kind === 'panel' && (!chatPreviewEnabled || scopedClients)) return
     if (scopedClients && (generation !== clientsStackGeneration.current || typeof routeKey !== 'string')) return
     if (typeof owner !== 'string' || !/^[a-f0-9-]{36}$/i.test(owner)) return
     if (!epoch.current || sourceEpoch !== epoch.current || !Number.isSafeInteger(revision)
@@ -184,7 +192,7 @@ export function useNativeChatPreview(
       return Number.isFinite(value) && value >= -1 && value <= 16384
     }) || !Array.isArray(kind === 'panel' ? model?.controls : model?.entries)) {
       if (kind === 'menu' && routeKey && !departing) unavailableMenus.current.add(routeKey)
-      sendNativeStack({ t: 'regionGone', owner })
+      if (stackActive()) sendNativeStack({ t: 'regionGone', owner })
       setColumns(current => current.filter(column => column.owner !== owner))
       return
     }
@@ -192,11 +200,12 @@ export function useNativeChatPreview(
       unavailableMenus.current.delete(routeKey)
       drawnScope.current = generation
     }
-    if (kind === 'panel') sendNativeStack({ t: 'panel', owner, revision, bounds, panel: model })
-    else if (routeKey && generation) {
-      sendNativeStack({ t: 'menu', owner, generation, routeKey, revision, model, bounds, own: ownColumn === true })
+    if (stackActive()) {
+      if (kind === 'panel') sendNativeStack({ t: 'panel', owner, revision, bounds, panel: model })
+      else if (routeKey && generation) {
+        sendNativeStack({ t: 'menu', owner, generation, routeKey, revision, model, bounds, own: ownColumn === true })
+      } else sendNativeStack({ t: 'column', owner, revision, model, bounds })
     }
-    else sendNativeStack({ t: 'column', owner, revision, model, bounds })
     const column: Column = { kind, owner, generation, routeKey, epoch: sourceEpoch, revision, bounds,
       json: JSON.stringify({ model, revision }) }
     setColumns(current => [...current.filter(other => other.owner !== owner), column])
@@ -214,18 +223,21 @@ export function useNativeChatPreview(
       if (['menu', 'chat', 'web'].includes(next.kind) && typeof next.generation === 'string'
         && typeof next.key === 'string' && typeof next.address === 'string' && next.address.startsWith('/')
         && (next.parent === null || typeof next.parent === 'string')) {
-        if (!chatPreviewEnabled) {
-          if (!scopedClients || next.apiOrigin !== chatApiOrigin) return
-          if (next.clientsStack !== true) {
-            leaveClientsStack()
-            return
-          }
+        const clients = claimsNativeClientsStack(capabilities, next)
+        if (clients) {
           clientsStackGeneration.current = next.generation
+        } else if (capabilities.nativeStack) {
+          clientsStackGeneration.current = null
+        } else {
+          if (!chatPreviewEnabled && next.apiOrigin !== chatApiOrigin) return
+          leaveClientsStack()
         }
+        if (!chatPreviewEnabled && !clients) return
         if (next.kind === 'web' || drawnScope.current !== next.generation) drawnScope.current = undefined
         for (const key of unavailableMenus.current) if (key !== next.key) unavailableMenus.current.delete(key)
-        sendNativeStack({ t: 'destination', kind: next.kind, key: next.key, address: next.address,
+        if (stackActive()) sendNativeStack({ t: 'destination', kind: next.kind, key: next.key, address: next.address,
           parent: next.parent, generation: next.generation,
+          clientsSplit: clients && formFactor === 'large-phone-landscape',
           depth: typeof next.depth === 'number' && Number.isSafeInteger(next.depth) && next.depth > 0 ? next.depth : 0 })
         setDestination(next)
       }
@@ -233,10 +245,13 @@ export function useNativeChatPreview(
     }
     if (typeof data.retireScope === 'string' && data.retireScope.length > 0) {
       const scope = data.retireScope
-      if (clientsStackGeneration.current === scope) leaveClientsStack()
+      if (clientsStackGeneration.current === scope) {
+        if (capabilities.nativeStack) clientsStackGeneration.current = null
+        else leaveClientsStack()
+      }
       if (drawnScope.current === scope) drawnScope.current = undefined
       unavailableMenus.current.clear()
-      if (chatPreviewEnabled) sendNativeStack({ t: 'retireScope', generation: scope })
+      if (capabilities.nativeStack) sendNativeStack({ t: 'retireScope', generation: scope })
       chatModule.retireScope(scope)
       setScreens(current => current.filter(screen => screen.generation !== scope))
       setColumns(current => current.filter(column => column.generation !== scope))
@@ -249,25 +264,29 @@ export function useNativeChatPreview(
       return
     }
     if (data.retire) {
-      if (scopedClients && !liveAdmissions.current.some(screen => screen.owner === data.owner)) return
+      if (!chatPreviewEnabled && !liveAdmissions.current.some(screen => screen.owner === data.owner)) return
       if (data.denied) setDestination(current => current?.key === data.routeKey ? null : current)
-      sendNativeStack({ t: 'retire', owner: data.owner })
+      if (stackActive()) sendNativeStack({ t: 'retire', owner: data.owner })
       chatModule.retire(data.owner)
       setScreens(prev => prev.filter(item => item.owner !== data.owner))
     } else if (chatApiOrigin) {
       const grant = nativeChatGrant(data, ADMIN_URL, chatApiOrigin, source)
       if (!grant) return
-      if (scopedClients) {
+      const previewGrant = chatPreviewEnabled && (capabilities.nativeStack
+        || !clientsStackActive() || data.path === '/account-menu')
+      if (!previewGrant) {
         if (clientsStackGeneration.current !== data.generation
           || !chatModule.admitClients?.(grant, chatApiOrigin)) return
-      } else if (chatPreviewEnabled) chatModule.admit(grant, chatApiOrigin)
-      else return
+      } else chatModule.admit(grant, chatApiOrigin)
       if (data.path !== '/channels-home' && !presentsSheet(data.path)) drawnScope.current = data.generation
       // The grant first: the stack looks a conversation's session up by the owner it is told here.
-      if (data.path === '/channels-home') sendNativeStack({ t: 'home', owner: data.owner, generation: data.generation })
-      else if (!presentsSheet(data.path)) {
-        sendNativeStack({ t: 'admit', owner: data.owner, path: data.path,
-          routeKey: typeof data.routeKey === 'string' ? data.routeKey : null, generation: data.generation })
+      if (stackActive()) {
+        if (data.path === '/channels-home') {
+          sendNativeStack({ t: 'home', owner: data.owner, generation: data.generation })
+        } else if (!presentsSheet(data.path)) {
+          sendNativeStack({ t: 'admit', owner: data.owner, path: data.path,
+            routeKey: typeof data.routeKey === 'string' ? data.routeKey : null, generation: data.generation })
+        }
       }
       const screen = { owner: data.owner, path: data.path, routeKey: data.routeKey, generation: data.generation }
       setScreens(prev => [...prev.filter(item => item.owner !== data.owner), screen])

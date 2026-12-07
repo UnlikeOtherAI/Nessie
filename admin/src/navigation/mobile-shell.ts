@@ -7,7 +7,7 @@ import {
   type NativeShellInfo,
 } from '../lib/native-shell'
 import { deriveNavigationLayout, type NavigationLayout } from './layout'
-import { useNativePadStack } from './native-stack'
+import { useNativePadStack, useNativeSplitStack } from './native-stack'
 
 export const useNativeShellInfo = (): NativeShellInfo | null => {
   const [info, setInfo] = useState<NativeShellInfo | null>(() => readNativeShellInfo())
@@ -147,6 +147,6 @@ export const usePhoneLayout = (): boolean => useNavigationLayout() === 'single'
 export const useNativeScreenBar = (): boolean => {
   const nativePhone = useNativePhoneApp()
   const layout = useNavigationLayout()
-  const padStack = useNativePadStack()
-  return padStack || (nativePhone && layout === 'single')
+  const splitStack = useNativeSplitStack()
+  return splitStack || (nativePhone && layout === 'single')
 }

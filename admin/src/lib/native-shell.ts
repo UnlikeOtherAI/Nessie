@@ -128,9 +128,13 @@ export const supportsNativeChat = (info = readNativeShellInfo()): boolean =>
  * (`navigation/native-stack.ts`). A phone has one stack for everything. An
  * iPad has the section's list in a column of its own and a stack beside it.
  */
-export const nativeStackForm = (info = readNativeShellInfo(), inClients = false): 'phone' | 'pad' | null => {
-  if (!info || (!(info.nativeStack === 1 && supportsNativeChat(info))
-    && !(inClients && supportsNativeClientsStack(info)))) return null
+export const nativeStackForm = (
+  info = readNativeShellInfo(), inClients = false,
+): 'phone' | 'pad' | 'phone-split' | null => {
+  if (!info) return null
+  const clients = inClients && supportsNativeClientsStack(info)
+  if (info.formFactor === 'large-phone-landscape') return clients ? 'phone-split' : null
+  if (!(info.nativeStack === 1 && supportsNativeChat(info)) && !clients) return null
   return info.formFactor === 'phone' ? 'phone' : info.formFactor === 'ipad' ? 'pad' : null
 }
 
@@ -138,7 +142,8 @@ export const supportsNativeStack = (info = readNativeShellInfo()): boolean => na
 
 /** Regular iOS builds can hand over Clients without enabling the chat preview. */
 export const supportsNativeClientsStack = (info = readNativeShellInfo()): boolean =>
-  info?.app === 'nessie' && info.platform === 'ios' && (info.formFactor === 'phone' || info.formFactor === 'ipad')
+  info?.app === 'nessie' && info.platform === 'ios'
+  && (info.formFactor === 'phone' || info.formFactor === 'ipad' || info.formFactor === 'large-phone-landscape')
   && Array.isArray(info.nativeClients) && info.nativeClients.some(section => typeof section === 'string')
   && matchesNativeApi(info)
 

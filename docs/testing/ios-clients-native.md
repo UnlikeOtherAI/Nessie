@@ -21,7 +21,8 @@ Generate one runner that includes both device classes.
 node mobile/test/tablet-native/create-ios-project.mjs /tmp/clients-ui \
   mobile/test/clients-native/ClientsFixtureCase.swift \
   mobile/test/clients-native/NativeClientsTests.swift \
-  mobile/test/clients-native/NativeClientsPadTests.swift
+  mobile/test/clients-native/NativeClientsPadTests.swift \
+  mobile/test/clients-native/NativeClientsLandscapeTests.swift
 ```
 
 Submit verification through Builderella on the appropriate macOS worker. With Builderella unavailable, run on the simulator host. Supply the existing simulator identifier and a fresh result-bundle path.
@@ -36,6 +37,8 @@ xcodebuild test -project /tmp/clients-ui/NativeTabletTests.xcodeproj \
 ```
 
 On iPad use `-only-testing:NativeTabletTests/NativeClientsPadTests/testSplitDashboard` in place of the test selectors above. On the base revision select only `testBeforeDashboard` and `testBeforeInbox` on iPhone or `testBeforeSplitDashboard` on iPad. Use matching devices, viewports and appearances for captures.
+
+For large-phone landscape use `-only-testing:NativeTabletTests/NativeClientsLandscapeTests` on an iPhone display with a short edge of at least 600 logical points. Run it with the regular build and the direct build with the chat preview flag enabled. The tests use the menu beside the conversation, check that the same conversation survives a rotation in both directions and return to Channels in the WebView.
 
 The iPhone journeys cover Dashboard, an Inbox reply, first-email recovery after sender revocation, contacts, forms and a denied read with retry, calendar, connected mailbox folders and attachment preview, location pagination and Back, a conflicting Outbox edit, read-only channel activity and its reply thread, record-linked follow-up and rescheduling, newsletter draft persistence and preview, and lifecycle settings. The iPad journey checks that the Clients and Dashboard columns remain usable while a conversation occupies the detail column.
 

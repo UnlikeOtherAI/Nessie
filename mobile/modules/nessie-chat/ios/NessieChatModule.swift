@@ -65,6 +65,7 @@ public final class NessieChatModule: Module {
     // The Clients sections this build draws natively (Clients/ClientsRoute.swift). The shell
     // advertises them to the page, which routes only those addresses to native screens.
     Constant("clientsSections") { ClientsSection.nativeSections }
+    Constant("clientsLandscapeVersion") { 1 }
     Function("stackMessage") { (json: String) in
       DispatchQueue.main.async { PhoneStackHost.receive(json) }
     }

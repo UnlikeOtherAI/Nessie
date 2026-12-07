@@ -105,17 +105,22 @@ test('regular iOS builds hand over only Clients routes on the signed-in API audi
   try {
     const shell = { app: 'nessie', platform: 'ios', chatApiOrigin: 'https://app.example', formFactor: 'phone',
       nativeClients: ['dashboard', 'inbox', 'calendar', 'mail'] }
+    const landscape = { ...shell, formFactor: 'large-phone-landscape' }
+    const landscapePreview = { ...landscape, chatPreview: 2 as const }
     assert.deepEqual(nativeClientsSections(shell), new Set(shell.nativeClients))
     assert.equal(supportsNativeChat(shell), false)
     for (const route of ['/comms', '/comms/dashboard', '/comms/conversations/case', '/calendar', '/mail']) {
       assert.equal(nativeStackForm(shell, isClientsStackRoute(route)), 'phone', route)
       assert.equal(nativeStackForm({ ...shell, formFactor: 'ipad' }, isClientsStackRoute(route)), 'pad', route)
+      assert.equal(nativeStackForm(landscape, isClientsStackRoute(route)), 'phone-split', route)
+      assert.equal(nativeStackForm(landscapePreview, isClientsStackRoute(route)), 'phone-split', route)
     }
     for (const route of ['/channels', '/threads', '/admin', '/finance', '/projects']) {
       assert.equal(nativeStackForm(shell, isClientsStackRoute(route)), null, route)
+      assert.equal(nativeStackForm(landscapePreview, isClientsStackRoute(route)), null, route)
     }
     for (const change of [{ chatApiOrigin: 'https://other.example' }, { nativeClients: [] },
-      { platform: 'android' }, { app: 'family' }, { formFactor: 'large-phone-landscape' }]) {
+      { platform: 'android' }, { app: 'family' }, { formFactor: 'tablet' }]) {
       assert.deepEqual(nativeClientsSections({ ...shell, ...change }), new Set())
       assert.equal(nativeStackForm({ ...shell, ...change }, true), null)
     }
