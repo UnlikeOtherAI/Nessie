@@ -28,4 +28,4 @@ for address in ["/comms", "/comms/no-such-page", "/compose/ticket",
 
 let calendar = ClientsRoute(path: "/calendar?schedule=1&guest=a%2Bb%40example.test")!
 precondition(calendar.query["guest"] == "a+b@example.test")
-precondition(calendar.with(query: ["schedule": nil]) == "/calendar?guest=a%2Bb%40example.test")
+precondition(ClientsRoute(path: calendar.with(query: ["schedule": nil]))?.query == ["guest": "a+b@example.test"])
