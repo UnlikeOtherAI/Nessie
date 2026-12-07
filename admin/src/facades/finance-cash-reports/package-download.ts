@@ -33,6 +33,15 @@ export async function* nativeArchiveParts(response: Response, limit: number) {
   }
 }
 
+class ArchiveAccessError extends Error {
+  constructor(readonly approval: boolean) { super('Archive access denied') }
+}
+
+export function archiveErrorKey(error: unknown) {
+  if (error instanceof ArchiveAccessError) return error.approval ? 'cashReports.payrollApproval' : 'cash.denied'
+  return 'cashReports.exportFailed'
+}
+
 export async function saveMonthlyArchive(path: string, filename: string, token: string | null,
   context: TeamContentContext, canUse: () => boolean, onSplit: () => void) {
   const check = () => {
@@ -44,6 +53,10 @@ export async function saveMonthlyArchive(path: string, filename: string, token: 
   const headers = new Headers()
   if (token) headers.set('authorization', 'Bearer ' + token)
   const response = await fetch(getBaseUrl() + path, { headers, signal: context.signal })
+  if (response.status === 401 || response.status === 403) {
+    const failure = await response.json().catch(() => null)
+    throw new ArchiveAccessError(failure?.error?.code === 'FINANCE_NATIVE_APPROVAL_REQUIRED')
+  }
   if (!response.ok) throw new Error(response.status + ' ' + response.statusText)
   if (!native) {
     const archive = await response.blob()

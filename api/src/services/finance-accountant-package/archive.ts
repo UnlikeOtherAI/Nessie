@@ -35,7 +35,7 @@ export function accountantOriginalIndex(add: AddMember) {
 }
 
 export async function renderAccountantPackage(model: AccountantPackageModel, data: PackageEvidence,
-  readOriginal: ReadOriginal, add: AddMember, originals: IndexEntry[] = []) {
+  readOriginal: ReadOriginal, add: AddMember, originals: IndexEntry[] = [], includePayroll = false) {
   const used = new Set<AccountantSource>(model.parts.map(p => p.source))
   const gaps: Gap[] = data.gaps.filter(g => g.source === 'period' || used.has(g.source))
   for (const { id: requirement, source, field } of model.requirements) {
@@ -75,6 +75,8 @@ export async function renderAccountantPackage(model: AccountantPackageModel, dat
       payables: 'issued_or_voided_in_month_or_outstanding_at_month_end' }, coverage: 'recorded_team_evidence_only', knownGaps: gaps,
     accountantReview: model.accountantReview ?? [], requirements: model.requirements, parts, originals,
     originalCoverage: model.originals ? 'listed_receipts_statements_and_authorized_document_sources' : 'not_requested',
+    payroll: includePayroll ? { status: 'included', manifest: 'payroll/manifest.json' }
+      : { status: 'prepared_separately' },
     statutoryFiling: false }
   await add('manifest.json', Buffer.from(JSON.stringify(manifest, null, 2) + '\n'))
 }

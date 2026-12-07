@@ -15,7 +15,7 @@ import { digest, entryRecord, missing, PayrollError, payslip, periodRecord, slip
 const view = payrollRules.runView
 const bookScope = (actor: AuthorizedActionContext) => ({ organizationId: actor.tenant.organizationId,
   teamId: actor.tenant.teamId! })
-async function recheckLimit(db: Prisma.TransactionClient, actor: AuthorizedActionContext, previous: string[] | null) {
+export async function recheckPayrollLimit(db: Prisma.TransactionClient, actor: AuthorizedActionContext, previous: string[] | null) {
   const limit = await approvalLimits(db, bookScope(actor), actor.actor.actorId)
   if (limit !== null && (previous === null || previous.some(id => !limit.includes(id))))
     throw new FinanceNativeAccessError('policy_denied')
@@ -70,7 +70,7 @@ export async function payrollHome(db: PrismaClient, actor: AuthorizedActionConte
               periods.find(p => p.employerId === e.id && !p.correctsPeriodId)?.endOn, today) : null }] : []
         }) }
     }, { isolationLevel: 'RepeatableRead' })
-    await recheckLimit(db, actor, limit)
+    await recheckPayrollLimit(db, actor, limit)
     return PayrollHomeSchema.parse({ ...snapshot, ...accessRecord(actor, grants, limit !== null),
       filing: 'unsupported', payment: 'unsupported',
     })
@@ -107,7 +107,7 @@ export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionCon
       return PayrollDetailSchema.parse({ ...periodRecord(period), ...(limit !== null && { reason: null }), ...review,
         entries, outsideDepartmentCount: period._count.entries - entries.length, canApprove })
     }, { isolationLevel: 'RepeatableRead' })
-    await recheckLimit(db, actor, limit)
+    await recheckPayrollLimit(db, actor, limit)
     return result
   })
 }
@@ -141,7 +141,7 @@ export async function readPayslip(db: PrismaClient, actor: AuthorizedActionConte
       return limit !== null ? { ...slip, period: { ...slip.period, reason: null } } : slip
     }, { isolationLevel: 'ReadCommitted', timeout: 15000 })
     await recheck()
-    await recheckLimit(db, actor, limit)
+    await recheckPayrollLimit(db, actor, limit)
     return result
   } catch (error) {
     await recheck()

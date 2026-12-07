@@ -47,3 +47,5 @@ Run `pnpm exec turbo run test:finance-payroll-records --filter=@nessie/api` with
 Admin › Finance › Access uses the platform policy administrator gate and the selected team's live membership. The role assignment and its approval departments commit together through the payroll book lock. Each update carries the previous assignment. Changing a person's role preserves separately authored policy rules. The team roster comes from UOA on bound teams. The roles response contains member references, display names and department choices only.
 
 The database regression in `api/test/finance-payroll-roles.test.ts` checks team boundaries, stale assignments, department limits, role removal and loss of administrator authority.
+
+Finalized run and monthly ZIP downloads share the scoped [accountant working papers](finance-accountant-package.md#finalized-payroll) export.

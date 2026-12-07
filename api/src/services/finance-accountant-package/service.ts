@@ -13,13 +13,14 @@ import { collectPeriodFiles } from './period-evidence.js'
 import { collectCash } from './cash.js'
 import { collectJournal, collectNativeDocuments } from './ledgers.js'
 import { emptyEvidence } from './evidence.js'
+import { stagePayrollPapers } from './payroll.js'
 import type { AddMember } from './spool.js'
 import { accountantOriginalIndex, renderAccountantPackage } from './archive.js'
 
 /** Caller protects cash view and export creation through delivery. Every original is located by its scoped parent. */
 export async function downloadAccountantPackage(db: PrismaClient, actor: AuthorizedActionContext,
   files: FileService | null | undefined,
-  model: AccountantPackageModel, month: string, clients: () => ArtifactSourceDeps['clients'], add: AddMember) {
+  model: AccountantPackageModel, month: string, clients: () => ArtifactSourceDeps['clients'], add: AddMember, includePayroll = false) {
   const scope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
   const period = accountantPeriod(month)
   const included = new Set(model.parts.map(part => part.source))
@@ -44,6 +45,7 @@ export async function downloadAccountantPackage(db: PrismaClient, actor: Authori
     const documents = await collectDocumentFiles(db, actor, model, data, clients, originals.stage)
     const linked = model.originals ? await collectPeriodFiles(db, actor, month, originals.stage) : undefined
     if (linked?.unavailable) data.gaps.push({ source: 'period', reason: 'period_evidence_unavailable' })
+    const payroll = includePayroll ? await stagePayrollPapers(db, actor, { month }, add) : null
     await renderAccountantPackage(model, data, async original => {
       try {
         if (original.source === 'statements') {
@@ -54,9 +56,10 @@ export async function downloadAccountantPackage(db: PrismaClient, actor: Authori
         return entry.mime === original.mime && cashOriginalSha256(entry.original) === original.hash
           ? entry.original : null
       } catch { return null }
-    }, add, originals.entries)
+    }, add, originals.entries, includePayroll)
     await documents.recheck()
     await linked?.recheck()
+    await payroll?.()
   } finally {
     for (const access of native ?? []) await access.recheckDelivery(db)
   }

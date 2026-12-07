@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { FinanceInput } from '../FinanceDateInput'
 import { useId, useState } from 'react'
 import { PayrollCurrencySchema } from '@nessie/schemas/finance-payroll-records'
@@ -11,6 +12,7 @@ import { DataTable } from '../../../shared/DataTable'
 import { PayrollImportHistory } from '../../../../pages/finance-payroll/PayrollImportPage'
 import { PayrollTimeDoorway } from '../payroll-time/PayrollTimePage'
 import { RunDifferences } from './RunDifferences'
+import { PayrollWorkingPapers } from './WorkingPapers'
 import { RunTotals } from './RunTotals'
 import { CommandForm, CurrencyField, EmployerDoorway, EmployerField, Field,
   control, Money, PayrollPage, type PayrollSession,
@@ -89,6 +91,7 @@ export function PayrollRuns({ session, adding }: { session: PayrollSession; addi
 export function RunReview({ session, run, correct }: { session: PayrollSession;
   run: PayrollDetail; correct?: boolean }) {
   const { t } = usePayrollCopy()
+  const { t: finance } = useTranslation('finance')
   const date = useDateLabel()
   const open = useOpenRoute()
   const [review, setReview] = useState<{ action: 'approve' | 'finalize'; version: number } | null>(null)
@@ -130,6 +133,9 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
   ]}>
     {run.outsideDepartmentCount > 0 && <p>{t('outsideDepartments', { count: run.outsideDepartmentCount })}</p>}
     <p>{t(run.status)} · {t('payOn')} {date(run.payOn)} · {t('version', { version: run.version })}</p>
+    {session.home.actions.includes('export') && run.status === 'finalized' &&
+      <PayrollWorkingPapers selection={{ runId: run.id }} canUse={session.canUse} />}
+    {session.home.actions.includes('export') && run.status !== 'finalized' && <p>{finance('cashReports.payrollPending')}</p>}
     {run.taxPayOn && run.taxPayOn !== run.payOn && <p>{t('taxPayOn')} · {date(run.taxPayOn)}</p>}
     {run.correctsPeriodId && <div><p>{run.reason}</p><button className="admin-button admin-button-secondary"
       onClick={() => { void open(runPath(run.correctsPeriodId!)) }}>{t('openOriginal')}</button></div>}
