@@ -15,6 +15,9 @@ export type ChannelPanelProps = {
 export const ChannelPresentation = createContext<ComponentType<ChannelPanelProps> | null>(null)
 export const useChannelPresentation = () => useContext(ChannelPresentation)
 
+export const CollapsedPickerPresentation = createContext<ComponentType<ChannelPanelProps> | null>(null)
+export const useCollapsedPickerPresentation = () => useContext(CollapsedPickerPresentation)
+
 export function ChannelPanelHost(props: ChannelPanelProps) {
   const Presenter = useChannelPresentation()
   return Presenter ? <Presenter {...props} /> : props.children

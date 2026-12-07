@@ -159,6 +159,15 @@ struct MenuAccessory: Codable, Hashable {
   let progress: Bool?
 }
 
+struct MenuAction: Codable, Hashable {
+  let id: String
+  let label: String
+  let icon: String?
+  let danger: Bool?
+  let disabled: Bool
+  let items: [MenuAction]?
+}
+
 struct MenuColumn: Codable, Hashable {
   let id: String
   let label: String
@@ -169,7 +178,10 @@ struct MenuCommand: Codable, Hashable {
   let id: String
   let label: String
   let role: String
+  let icon: String?
+  let danger: Bool?
   let disabled: Bool
+  let items: [MenuAction]?
 }
 
 struct MenuEntry: Codable, Hashable {
@@ -195,6 +207,7 @@ struct MenuEntry: Codable, Hashable {
   let presence: String?
   let accessories: [MenuAccessory]?
   let commands: [MenuCommand]
+  let context: [MenuAction]?
   let reorder: MenuReorder?
   let reorderGroup: String?
 }
