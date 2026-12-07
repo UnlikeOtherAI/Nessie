@@ -43,7 +43,7 @@
         "Atveriet <strong>Your settings</strong> → <strong>Notifications</strong>. Tās pašas vadīklas ir arī sadaļā <strong>Profile</strong>. Izmaiņas tiek saglabātas uzreiz."
       ],
       "items": [
-        "Sadaļā <strong>Push</strong> izmantojiet <strong>Push enabled</strong>, lai kontrolētu piegādi. Sadaļā <strong>Notify me about</strong> izvēlieties vajadzīgos veidus, piemēram, <strong>Channel messages</strong> vai <strong>Mentions</strong>. Izslēdziet <strong>Show message text</strong>, lai ziņu teksts neparādītos push paziņojumos.",
+        "Sadaļā <strong>Push</strong> izmantojiet <strong>Push enabled</strong>, lai kontrolētu piegādi. Sadaļā <strong>Notify me about</strong> izvēlieties vajadzīgos veidus, piemēram, <strong>Channel messages</strong> vai <strong>Mentions</strong>. Izslēdziet <strong>Show message text</strong>, lai ziņu teksts neparādītos push paziņojumos. Tiešo ziņojumu paziņojumos sarunas nosaukums ir redzams tikai tad, ja tas atšķiras no sūtītāja vārda.",
         "Ieslēdziet <strong>Quiet hours</strong> un izvēlieties <strong>Start</strong>, <strong>End</strong> un <strong>Time zone</strong>, lai pēc grafika apklusinātu piegādi.",
         "Lai apturētu paziņojumus visās Nessie ierīcēs, izmantojiet <strong>Focus mode</strong> → <strong>Pause distractions</strong>. Tas aptur push paziņojumus, lietotnes emblēmas un neizlasīto izcelšanu, līdz to izslēdzat.",
         "Atbalstītā pārlūkprogrammā ieslēdziet <strong>Browser notifications</strong> un atļaujiet paziņojumus, kad pārlūkprogramma to lūdz. Ja iepriekš tos bloķējāt, mainiet atļauju pārlūkprogrammas iestatījumos."

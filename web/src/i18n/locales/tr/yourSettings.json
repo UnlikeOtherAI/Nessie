@@ -43,7 +43,7 @@
         "Açın <strong>Sizin ayarlar</strong> → <strong>Notifications</strong>. The same controls olur üzerinde <strong>Profile</strong>. Changes save as siz make them."
       ],
       "items": [
-        "Under <strong>Push</strong>, use <strong>Push enabled</strong> içiçinde control delivery. Under <strong>Notify me about</strong>, choose kinds siz want, such as <strong>kanal mesajlar</strong> veya <strong>Mentions</strong>. Kapatın <strong>göster mesaj metin</strong> içiçinde keep mesaj metin out of push notifications.",
+        "Under <strong>Push</strong>, use <strong>Push enabled</strong> içiçinde control delivery. Under <strong>Notify me about</strong>, choose kinds siz want, such as <strong>kanal mesajlar</strong> veya <strong>Mentions</strong>. Kapatın <strong>göster mesaj metin</strong> içiçinde keep mesaj metin out of push notifications. Doğrudan mesaj bildirimlerinde sohbet adı yalnızca gönderenin adından farklıysa gösterilir.",
         "Açın <strong>Quiet hours</strong> ve choose <strong>başlat</strong>, <strong>End</strong> ve <strong>saat zone</strong> içiçinde quiet delivery üzerinde bir schedule.",
         "İçiçinde bir pause across sizin Nessie devices, use <strong>Focus mode</strong> → <strong>Pause distractions</strong>. It pauses push notifications, app badges ve unread emphasis until siz turn it off.",
         "On bir supported browser, turn üzerinde <strong>Browser notifications</strong> ve allow notifications when browser asks. Eğer siz previously blocked them, change permission içinde sizin browser ayarlar."
