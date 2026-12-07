@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Obračun plata",
+    "steps": [
+      "U Finansijama otvorite spisak zaposlenih. Dodajte broj zaposlenog i uslove ugovora s datumom početka važenja.",
+      "Pokrenite obračun plata. Za svaku osobu provjerite zaradu, odbitke i doprinose poslodavca. Za ručno unesene iznose navedite izvor.",
+      "Druga osoba odobrava iznose. Završite obračun da izdate platne liste. Za ispravku završenog obračuna evidentirajte razliku."
+    ]
+  },
   "teamFinance": {
     "title": "Rad s finansijama tima",
     "text": [

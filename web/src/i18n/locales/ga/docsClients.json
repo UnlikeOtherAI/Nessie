@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Rith an párolla",
+    "steps": [
+      "Faoi Airgeadas, oscail liosta na bhfostaithe. Cuir isteach uimhir phá an fhostaí agus téarmaí an chonartha leis an dáta tosaithe.",
+      "Tosaigh rith párolla. Seiceáil tuilleamh, asbhaintí agus ranníocaíochtaí an fhostóra do gach duine. Luaigh foinse na suimeanna a iontrálann tú de láimh.",
+      "Ceadaíonn duine eile na suimeanna. Críochnaigh an rith chun duillíní pá a eisiúint. Le rith críochnaithe a cheartú, taifead an difríocht mar cheartúchán."
+    ]
+  },
   "teamFinance": {
     "title": "Oibrigh le hairgeadas na foirne",
     "text": [

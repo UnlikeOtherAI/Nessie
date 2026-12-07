@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Ipproċessa l-pagi",
+    "steps": [
+      "Fit-taqsima tal-finanzi, iftaħ il-lista tal-impjegati. Żid in-numru tal-impjegat u l-kundizzjonijiet tal-kuntratt bid-data li fiha jidħlu fis-seħħ.",
+      "Ibda perjodu tal-pagi. Iċċekkja l-qligħ, it-tnaqqis u l-kontribuzzjonijiet ta’ min iħaddem għal kull persuna. Indika s-sors tal-ammonti li ddaħħal bl-idejn.",
+      "Persuna oħra tapprova l-ammonti. Agħlaq il-perjodu biex toħroġ ir-rendikonti tal-pagi. Għal perjodu magħluq, irreġistra d-differenza bħala korrezzjoni."
+    ]
+  },
   "teamFinance": {
     "title": "Naħdmu bil-finanzi tat-tim",
     "text": [

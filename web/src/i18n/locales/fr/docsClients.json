@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Préparer la paie",
+    "steps": [
+      "Dans Finance, ouvrez Personnel rémunéré. Ajoutez le matricule, puis les conditions du contrat avec leur date d’effet.",
+      "Dans Paie, commencez un cycle. Vérifiez pour chaque personne les gains, les retenues et les cotisations patronales. Indiquez la source des montants saisis à la main.",
+      "Une autre personne approuve les montants. Terminez le cycle pour émettre les bulletins. Pour rectifier un cycle terminé, créez une correction du montant de l’écart."
+    ]
+  },
   "teamFinance": {
     "title": "Gérer les finances de l’équipe",
     "text": [

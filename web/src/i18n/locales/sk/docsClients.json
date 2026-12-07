@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Spracovanie miezd",
+    "steps": [
+      "Vo financiách otvorte zoznam zamestnancov. Pridajte osobné číslo a zmluvné podmienky s dátumom účinnosti.",
+      "Spustite spracovanie miezd. Pri každom zamestnancovi skontrolujte zárobok, zrážky a odvody zamestnávateľa. Pri ručne zadaných sumách uveďte zdroj.",
+      "Sumy schvaľuje iná osoba. Ukončením spracovania vystavíte výplatné pásky. V uzavretom období zaznamenajte rozdiel ako opravu."
+    ]
+  },
   "teamFinance": {
     "title": "Práca s financiami tímu",
     "text": [

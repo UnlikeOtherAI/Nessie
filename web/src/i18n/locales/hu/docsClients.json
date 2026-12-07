@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Bérszámfejtés",
+    "steps": [
+      "A Pénzügyekben nyissa meg a bérjegyzéken szereplők listáját. Adja meg a dolgozó azonosítóját, a szerződési feltételeket és hatályuk kezdetét.",
+      "Indítson bérszámfejtést. Ellenőrizze személyenként a keresetet, a levonásokat és a munkáltatói járulékokat. A kézzel megadott összegeknél tüntesse fel a forrást.",
+      "Az összegeket egy másik személy hagyja jóvá. A bérjegyzékek kiadásához zárja le a számfejtést. Lezárt időszak javításakor a különbözetet rögzítse korrekcióként."
+    ]
+  },
   "teamFinance": {
     "title": "Csapatpénzügyek kezelése",
     "text": [

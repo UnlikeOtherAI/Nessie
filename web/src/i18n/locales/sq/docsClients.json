@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Përpunimi i pagave",
+    "steps": [
+      "Te Financat hapni listën e punonjësve. Shtoni numrin e punonjësit dhe kushtet e kontratës me datën e hyrjes në fuqi.",
+      "Nisni llogaritjen e pagave. Kontrolloni të ardhurat, ndalesat dhe kontributet e punëdhënësit për çdo person. Shënoni burimin e shumave që futni me dorë.",
+      "Një person tjetër miraton shumat. Përfundoni llogaritjen për të lëshuar fletëpagesat. Për një periudhë të mbyllur regjistroni diferencën si korrigjim."
+    ]
+  },
   "teamFinance": {
     "title": "Punoni me financat e ekipit",
     "text": [

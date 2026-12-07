@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Preparar la nòmina",
+    "steps": [
+      "A Finances, obriu la llista del personal en nòmina. Afegiu el número de personal i les condicions del contracte amb la data de vigència.",
+      "Inicieu una nòmina. Reviseu les retribucions, les deduccions i les aportacions de l’empresa de cada persona. Indiqueu la font dels imports introduïts a mà.",
+      "Una altra persona aprova els imports. Tanqueu la nòmina per emetre els rebuts. Si cal corregir-la després, introduïu la diferència en una correcció."
+    ]
+  },
   "teamFinance": {
     "title": "Treballar amb les finances de l’equip",
     "text": [

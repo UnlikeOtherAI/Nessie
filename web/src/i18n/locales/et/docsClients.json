@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Palgaarvestus",
+    "steps": [
+      "Avage rahanduse jaotises töötajate nimekiri. Lisage töötaja number ja lepingutingimused koos jõustumiskuupäevaga.",
+      "Alustage palgaarvestust. Kontrollige iga töötaja töötasu, kinnipidamisi ja tööandja makseid. Käsitsi sisestatud summade juurde märkige allikas.",
+      "Teine inimene kinnitab summad. Palgateatiste väljastamiseks lõpetage arvestus. Lõpetatud arvestuse parandamiseks sisestage vahe eraldi parandusena."
+    ]
+  },
   "teamFinance": {
     "title": "Meeskonna rahanduse haldamine",
     "text": [

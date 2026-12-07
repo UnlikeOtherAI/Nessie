@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Aprēķināt darba algu",
+    "steps": [
+      "Finanšu sadaļā atveriet darbinieku sarakstu. Ievadiet darbinieka numuru un līguma nosacījumus ar to spēkā stāšanās datumu.",
+      "Sāciet algu aprēķinu. Pārbaudiet katra darbinieka ienākumus, ieturējumus un darba devēja iemaksas. Manuāli ievadītām summām norādiet avotu.",
+      "Summas apstiprina cita persona. Pabeidziet aprēķinu, lai izsniegtu algas lapiņas. Pabeigta perioda labojumam reģistrējiet starpību."
+    ]
+  },
   "teamFinance": {
     "title": "Darbs ar komandas finansēm",
     "text": [

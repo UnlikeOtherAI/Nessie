@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Bordro hazırlama",
+    "steps": [
+      "Finans bölümünde bordrolu çalışanlar listesini açın. Sicil numarasını ve sözleşme koşullarını yürürlük tarihiyle birlikte girin.",
+      "Bir bordro dönemi başlatın. Her çalışanın kazançlarını, kesintilerini ve işveren katkılarını inceleyin. Elle girdiğiniz tutarların kaynağını belirtin.",
+      "Tutarları başka bir kişi onaylar. Ücret pusulalarını düzenlemek için dönemi tamamlayın. Tamamlanmış bir dönemi düzeltirken farkı düzeltme olarak kaydedin."
+    ]
+  },
   "teamFinance": {
     "title": "Ekip finanslarıyla çalışma",
     "text": [

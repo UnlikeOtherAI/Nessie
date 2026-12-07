@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Procesar la nómina",
+    "steps": [
+      "En Finanzas, abra Personal en nómina. Añada el número de empleado y las condiciones del contrato con su fecha de vigencia.",
+      "En Nómina, inicie un proceso. Abra el detalle de cada persona y revise los devengos, las deducciones y las cotizaciones empresariales. Indique la procedencia de las cifras introducidas a mano.",
+      "Otra persona aprueba los importes. Finalice la nómina para emitir los recibos. Si detecta un error después, cree una corrección por la diferencia."
+    ]
+  },
   "teamFinance": {
     "title": "Trabajar con las finanzas del equipo",
     "text": [
