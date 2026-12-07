@@ -10,7 +10,7 @@ import { FinanceInput } from '../FinanceDateInput'
 import { FormField } from '../../../shared/FormField'
 import { KeyValueList } from '../../../shared/KeyValueList'
 import { Section } from '../../../shared/PageBody'
-import { Money, useDateLabel, usePayrollCopy } from '../payroll/shared'
+import { Money, useDateLabel } from '../payroll/shared'
 import { PayrollIdentityConfirmation } from './PayrollIdentityConfirmation'
 import { DetailRequestTable } from './PayrollDetailRequests'
 
@@ -53,7 +53,7 @@ export function OwnPayrollDetails({ query }: { query: ReturnType<typeof useOwnPa
 function EmploymentDetails({ employment, canUse, refresh }: {
   employment: Employment; canUse: () => boolean; refresh: () => void
 }) {
-  const { t } = usePayrollCopy()
+  const { t } = useTranslation('financePayroll')
   const date = useDateLabel()
   const { term, requests, employer, employeeNumber } = employment
   const available = categories.filter(category => !requests.some(request => request.category === category && !request.decision))
@@ -92,7 +92,7 @@ function EmploymentDetails({ employment, canUse, refresh }: {
 function RequestForm({ employmentId, categories: available, canUse, close, refresh }: {
   employmentId: string; categories: Category[]; canUse: () => boolean; close: () => void; refresh: () => void
 }) {
-  const { t } = usePayrollCopy()
+  const { t } = useTranslation('financePayroll')
   const api = useApiClient()
   const [category, setCategory] = useState<Category | ''>('')
   const [correction, setCorrection] = useState('')
@@ -155,7 +155,7 @@ function RequestForm({ employmentId, categories: available, canUse, close, refre
 function WithdrawRequest({ employeeId, requestId, canUse, refresh }: {
   employeeId: string; requestId: string; canUse: () => boolean; refresh: () => void
 }) {
-  const { t } = usePayrollCopy()
+  const { t } = useTranslation('financePayroll')
   const api = useApiClient()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
