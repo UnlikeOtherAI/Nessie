@@ -16,7 +16,7 @@ const GOOGLE_PROVIDER_TIMEOUT_MS = 15_000
 // the only production callers.
 export const calendarFetch = async (
   url: string,
-  init?: { method?: string; headers?: Record<string, string>; body?: string },
+  init?: { method?: string; headers?: Record<string, string>; body?: string | ArrayBuffer },
   timeoutMs: number = GOOGLE_PROVIDER_TIMEOUT_MS,
 ) => {
   const response = await safeFetch(url, {
