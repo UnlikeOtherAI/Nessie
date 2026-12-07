@@ -199,6 +199,10 @@
     "./finance-native-settlement": {
       "types": "./src/finance-native-settlement.ts",
       "default": "./dist/finance-native-settlement.js"
+    },
+    "./finance-payroll-setup": {
+      "types": "./src/finance-payroll-setup.ts",
+      "default": "./dist/finance-payroll-setup.js"
     }
   },
   "scripts": {
