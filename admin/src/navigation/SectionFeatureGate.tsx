@@ -20,6 +20,7 @@ export const SectionFeatureGate = ({ children }: { children: ReactNode }) => {
   const open = useOpenRoute()
   const { me } = useAuthSession()
   const { t } = useTranslation('settings')
+  const { t: tCommon } = useTranslation('common')
   const { pathname, search } = useLocation()
   const { enabled, landingFor } = useSectionFeatures()
   // React Router accepts case-insensitive and percent-encoded static segments.
@@ -33,7 +34,7 @@ export const SectionFeatureGate = ({ children }: { children: ReactNode }) => {
   if (me?.context.teamInterface !== 'family' && me?.context.allowedSections && surface && !surface.section.startsWith('family-') && !enabled(surface.section)) {
     return <main className="mx-auto grid max-w-lg gap-3 p-4"><Notice tone="danger">{t('sectionAccess.denied')}</Notice>
       <button type="button" className="admin-button admin-button-secondary" onClick={() => void open('/channels')}>
-        {t('shell:navigation.channels')}
+        {tCommon('screenRoots.channels')}
       </button>
     </main>
   }
