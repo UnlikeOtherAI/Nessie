@@ -102,6 +102,8 @@
     "internalPackage": "Internal review",
     "includePayroll": "Include finalized payroll",
     "payrollApproval": "Ask another authorized payroll exporter to prepare a package that requires separate approval.",
+    "payrollForAccountant": "Download for accountant",
+    "payrollDownloaded": "Accountant working papers downloaded · {{date}}",
     "payrollPapers": "Download payroll working papers",
     "payrollIncluded": "Payroll includes totals by pay item, the payment list and payslips for finalized runs ending in this month, within your access.",
     "payrollSeparate": "Payroll is excluded. A payroll manager with export access prepares it separately.",

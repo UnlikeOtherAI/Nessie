@@ -102,6 +102,8 @@
     "internalPackage": "Revisión interna",
     "includePayroll": "Incluir nóminas cerradas",
     "payrollApproval": "Si el paquete requiere aprobación aparte, pide a otra persona con permiso para exportar nóminas que lo prepare.",
+    "payrollForAccountant": "Descargar para contabilidad",
+    "payrollDownloaded": "Documentación para contabilidad descargada · {{date}}",
     "payrollPapers": "Descargar documentación de nóminas",
     "payrollIncluded": "La documentación incluye totales por concepto, la lista de pagos y los recibos de los períodos cerrados que terminan este mes y a los que tienes acceso.",
     "payrollSeparate": "Las nóminas quedan excluidas. Un responsable de nóminas con permiso de exportación las prepara por separado.",

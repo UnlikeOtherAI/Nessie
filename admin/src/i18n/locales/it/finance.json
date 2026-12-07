@@ -102,6 +102,8 @@
     "internalPackage": "Verifica interna",
     "includePayroll": "Includi le paghe chiuse",
     "payrollApproval": "Se il pacchetto richiede un’approvazione separata, chiedi a un’altra persona autorizzata a esportare le paghe di prepararlo.",
+    "payrollForAccountant": "Scarica per il commercialista",
+    "payrollDownloaded": "Documenti per il commercialista scaricati · {{date}}",
     "payrollPapers": "Scarica i documenti delle paghe",
     "payrollIncluded": "I documenti comprendono i totali per voce, la lista dei pagamenti e i cedolini dei periodi chiusi che terminano questo mese e ai quali hai accesso.",
     "payrollSeparate": "Le paghe sono escluse. Un responsabile paghe con il permesso di esportazione le prepara separatamente.",

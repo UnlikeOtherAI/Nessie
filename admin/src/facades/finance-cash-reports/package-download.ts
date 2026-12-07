@@ -26,7 +26,8 @@ export async function* nativeArchiveParts(response: Response, limit: number) {
         size += length
       }
     }
-    yield { blob: new Blob(chunks, { type: 'application/zip' }), last: true }
+    const type = response.headers.get('content-type')?.split(';')[0] || 'application/zip'
+    yield { blob: new Blob(chunks, { type }), last: true }
   } finally {
     await reader.cancel()
     reader.releaseLock()
@@ -55,7 +56,8 @@ export async function saveMonthlyArchive(path: string, filename: string, token: 
   const response = await fetch(getBaseUrl() + path, { headers, signal: context.signal })
   if (response.status === 401 || response.status === 403) {
     const failure = await response.json().catch(() => null)
-    throw new ArchiveAccessError(failure?.error?.code === 'FINANCE_NATIVE_APPROVAL_REQUIRED')
+    const approval = ['FINANCE_NATIVE_APPROVAL_REQUIRED', 'FINANCE_PAYROLL_OWN_PAYSLIP'].includes(failure?.error?.code)
+    throw new ArchiveAccessError(approval)
   }
   if (!response.ok) throw new Error(response.status + ' ' + response.statusText)
   if (!native) {
@@ -82,6 +84,7 @@ export async function saveMonthlyArchive(path: string, filename: string, token: 
     size += blob.size
   }
   check()
-  const index = JSON.stringify({ format: 'split-zip', filename, size, parts }, null, 2) + '\n'
+  const format = filename.endsWith('.zip') ? 'split-zip' : 'split-file'
+  const index = JSON.stringify({ format, filename, size, parts }, null, 2) + '\n'
   await saveDownloadBlob(new Blob([index], { type: 'application/json' }), filename + '.index.json', context)
 }

@@ -31,11 +31,22 @@ export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps) {
       const selection = kind === 'periods' ? { runId: path.id } : { month: path.id }
       return sendAccountantArchive(reply, request.signal, 'payroll-' + path.id + '.zip', add =>
         protect([payrollRules.runView, payrollRules.runExport], async () => {
-          const recheck = await stagePayrollPapers(deps.prisma, actor, selection, add)
-          await recheck()
+          const papers = await stagePayrollPapers(deps.prisma, actor, selection, add)
+          await papers.recheck()
         }))
     }))
   }
+  app.get(base + '/periods/:id/working-paper.csv', (request, reply) => run(request, reply, false, async (actor, protect) => {
+    const path = parse(params, request.params, reply)
+    if (!path || !parse(empty, request.query, reply)) return
+    const csv = await protect([payrollRules.runView, payrollRules.runExport], async () => {
+      const papers = await stagePayrollPapers(deps.prisma, actor, { runId: path.id })
+      await papers.recheck()
+      return papers.csv!
+    })
+    return reply.type('text/csv; charset=utf-8')
+      .header('Content-Disposition', 'attachment; filename="payroll-' + path.id + '.csv"').send(csv)
+  }))
   app.get(base + '/setup', (request, reply) => run(request, reply, false, async actor => {
     if (parse(empty, request.query, reply)) return readPayrollSetup(deps.prisma, actor)
   }))

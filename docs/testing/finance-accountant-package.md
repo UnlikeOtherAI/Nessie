@@ -16,11 +16,11 @@ For an external filing acknowledgement, attach the original to a team ticket. In
 
 ## Finalized payroll
 
-In **Finance → Reports → Month end**, people with payroll run view and export grants can download payroll working papers. A person who can also export cash can select **Include finalized payroll** for a combined ZIP or clear it to send the cash papers alone. A payroll-only accountant downloads payroll without cash, invoices or receipts. **Finance → Payroll → Pay runs** also offers the working papers on each finalized run.
+In **Finance → Reports → Month end**, people with payroll run view and export grants can download payroll working papers. The ordinary cash ZIP excludes payroll. A person who can also export cash can select **Include finalized payroll** for a combined ZIP or clear it to send the cash papers alone. A payroll-only accountant downloads payroll without cash, invoices or receipts. **Finance → Payroll → Pay runs** also offers the working papers on each finalized run.
 
-Month selection uses the run end date, including finalized corrections. A run ending in January and paid in February belongs to the January export. Each run has pay-item totals in its own currency, a payment list and the existing payslip text files. The payroll manifest records the selection, run IDs, authorized scope and SHA-256 of every member. Department-limited exporters see only authorized entries. Existing payslip digest, own-slip approval and download audit checks also apply to packages. Payroll exports never execute payments or file returns.
+Month selection uses the run end date, including finalized corrections. A run ending in January and paid in February belongs to the January export. Each run has an itemized CSV, pay-item totals in its own currency, a payment list and the existing payslip text files. On the finalized run, **Download for accountant** saves the CSV directly. Each authorized download is recorded in the run History. The CSV includes exclusion notes without amounts and the name recorded on each sealed payslip, when available. The payroll manifest records the selection, run IDs, authorized scope and SHA-256 of every member. Whole-run working papers require unrestricted payroll export access. Existing payslip digest, own-slip approval and download audit checks also apply to packages. Payroll exports never execute payments or file returns.
 
-Cash requests opt in through `?payroll=include`, which requires both sets of grants. The payroll-only routes are `GET /api/finance/payroll/months/:month/working-papers` and `GET /api/finance/payroll/periods/:id/working-papers`.
+Cash requests opt in through `?payroll=include`, which requires both sets of grants. For one CSV use `GET /api/finance/payroll/periods/:id/working-paper.csv`. The payroll-only ZIP routes are `GET /api/finance/payroll/months/:month/working-papers` and `GET /api/finance/payroll/periods/:id/working-papers`.
 
 ## Extending the model
 

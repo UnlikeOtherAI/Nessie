@@ -32,6 +32,7 @@ function accessRecord(actor: AuthorizedActionContext,
   grants: Awaited<ReturnType<typeof payrollPermissions>>, restricted: boolean, peopleRestricted = restricted) {
   return PayrollAccessSchema.parse({ ...bookScope(actor), peopleVisible: !peopleRestricted && grants.has('peopleView'),
     runsVisible: grants.has('runView'),
+    canExportPapers: !peopleRestricted && grants.has('runView') && grants.has('runExport'),
     allowedCommands: Object.entries(commandRules).filter(([name, rules]) => (!restricted || name === 'approve') && rules.every(rule =>
       grants.has(rule))).map(([name]) => name),
     actions: [...grants].map(k => payrollRules[k]).filter(rule => rule.resourceType === view.resourceType && (!restricted || ['view','approve','export'].includes(rule.action))).map(rule =>
@@ -137,6 +138,10 @@ export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionCon
       const payments = await payrollPaymentState(tx, period, entries.map(entry => entry.id), limit === null)
       return { ...periodRecord(period), ...(limit !== null && { reason: null }), ...review,
         ...decision, entries, payments, outstandingPeople, excludedPeople, participationHistory,
+        paperDownloads: limit === null && period.status === 'finalized' ? (await tx.payrollMutation.findMany({
+          where: { bookId: period.bookId, resultId: period.id, action: 'working_papers_download' },
+          orderBy: [{ createdAt: 'desc' }, { key: 'asc' }], select: { key: true, createdAt: true },
+        })).map(row => ({ id: row.key, at: row.createdAt.toISOString() })) : [],
         canManageApprovalSettings: limit === null && grants.has('setupView') && grants.has('setupAdmin'),
         outsideDepartmentCount: period._count.entries - entries.length }
     }, { isolationLevel: 'RepeatableRead' })

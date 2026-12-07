@@ -102,6 +102,8 @@
     "internalPackage": "Interne Prüfung",
     "includePayroll": "Abgeschlossene Lohnläufe einbeziehen",
     "payrollApproval": "Bitten Sie bei einer gesonderten Freigabe eine andere zum Lohnexport berechtigte Person, das Paket zu erstellen.",
+    "payrollForAccountant": "Für die Buchhaltung herunterladen",
+    "payrollDownloaded": "Unterlagen für die Buchhaltung heruntergeladen · {{date}}",
     "payrollPapers": "Lohnunterlagen herunterladen",
     "payrollIncluded": "Die Lohnunterlagen enthalten Summen nach Lohnart, die Zahlungsliste und Abrechnungen für abgeschlossene, in diesem Monat endende Läufe, auf die Sie Zugriff haben.",
     "payrollSeparate": "Lohndaten sind ausgenommen. Eine für die Lohnabrechnung zuständige Person mit Exportrecht stellt sie gesondert bereit.",
