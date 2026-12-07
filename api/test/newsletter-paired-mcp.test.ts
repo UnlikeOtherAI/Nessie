@@ -73,7 +73,7 @@ dbTest('paired uploads and saved reply imports use the real Documents and Client
 
 dbTest('paired newsletter tools share the route’s audience, mailbox, content revision and team boundaries', async (t) => {
   const f = await newsletterWorld(t)
-  const { call, acrossTeam } = await connect(f)
+  const { asWriter, call, acrossTeam } = await connect(f)
   f.person('r1', 'One')
   f.person('r2', 'Two')
   const list = await f.list('Subscribers', ['r1', 'r2'])
@@ -206,10 +206,12 @@ dbTest('paired newsletter tools share the route’s audience, mailbox, content r
   const report = await call('report_read', id)
   assert.equal((await call('recipients_list', id)).rows.length, 2)
   assert.equal(report.resendAudience.unopened, 1)
-  const resend = await call('campaign_resend', { ...id, subject: 'Try again', newPeople: false, unopened: true })
+  const resend = await asWriter('campaign_resend', { ...id, subject: 'Try again', newPeople: false, unopened: true })
   assert.equal(resend.status, 'draft', JSON.stringify(resend))
   assert.equal(await audience({ campaignId: resend.id }), 1)
-  const sentAgain = await call('campaign_send', { campaignId: resend.id, ...language })
+  const resendInput = { campaignId: resend.id, ...language }
+  assert.equal((await asWriter('campaign_send', resendInput)).scope, 'clients_send')
+  const sentAgain = await call('campaign_send', resendInput)
   assert.equal(sentAgain.status, 'sending', JSON.stringify(sentAgain))
   await deliver(resend.id, ['r2@example.test'])
 

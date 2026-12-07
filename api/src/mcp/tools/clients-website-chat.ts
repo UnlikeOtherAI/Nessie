@@ -9,7 +9,8 @@ import { z } from 'zod'
 import { PublicOriginConfigError } from '../../lib/public-origin.js'
 import { createWebsiteChatAccess, websiteChatRefusal,
   type ManagedWebsiteChat } from '../../services/comms/website-chat/access.js'
-import { CLIENTS_UNAVAILABLE, clientsCall } from '../clients-runtime.js'
+import { NOT_IN_CLIENTS, clientsCall } from '../clients-runtime.js'
+import { marketingActor } from './clients-newsletter-runtime.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 
@@ -19,15 +20,15 @@ const endpointId = z.string().uuid()
 const withWebsiteChat = async <T>(
   context: McpToolContext,
   scope: 'clients_read' | 'clients_write',
-  work: (access: ReturnType<typeof createWebsiteChatAccess>) => Promise<T>,
+  work: (access: ReturnType<typeof createWebsiteChatAccess>, actor: McpToolContext['actorContext']) => Promise<T>,
 ) => {
   requireScope(context.scopes, scope)
   const { prisma, knowledge, fileService } = context
-  if (!knowledge || !fileService) return CLIENTS_UNAVAILABLE
 
   return clientsCall(async () => {
     try {
-      return await work(createWebsiteChatAccess({ prisma, knowledge, fileService }))
+      const actor = await marketingActor(context)
+      return actor ? await work(createWebsiteChatAccess({ prisma, knowledge, fileService }), actor) : NOT_IN_CLIENTS
     } catch (error) {
       const { code, error: message, details } = websiteChatRefusal(error)
       return { code, error: message, ...(details ? { details } : {}) }
@@ -40,8 +41,8 @@ const withManagedChat = <T>(
   scope: 'clients_read' | 'clients_write',
   id: unknown,
   work: (chat: ManagedWebsiteChat) => Promise<T>,
-) => withWebsiteChat(context, scope, async (access) =>
-  work(await access.managed(context.actorContext, endpointId.parse(id))))
+) => withWebsiteChat(context, scope, async (access, actor) =>
+  work(await access.managed(actor, endpointId.parse(id))))
 
 const publicOrigin = (context: McpToolContext) => () => {
   if (!context.publicOrigin) throw new PublicOriginConfigError('Missing public API origin')
@@ -51,11 +52,11 @@ const publicOrigin = (context: McpToolContext) => () => {
 export const clientsWebsiteChatTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_clients_website_chat_create', title: 'Create a website chat', effect: 'write',
-    description: 'Create a website chat in the selected team as an organization administrator. '
+    description: 'Create a website chat in the selected team as a member of that team. '
       + 'Pass the channel name and optionally its first allowed hostname, then use nessie_clients_website_chat_get to read the embed snippet.',
     inputSchema: WebsiteChatCreateInputSchema.shape,
-    run: (context, input) => withWebsiteChat(context, 'clients_write', (access) => {
-      const create = access.creator(context.actorContext)
+    run: (context, input) => withWebsiteChat(context, 'clients_write', (access, actor) => {
+      const create = access.creator(actor)
       return create(WebsiteChatCreateInputSchema.parse(input))
     }),
   },
