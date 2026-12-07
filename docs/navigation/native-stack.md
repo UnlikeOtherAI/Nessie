@@ -47,9 +47,10 @@ SwiftUI team picture, name and chevron share that button's bounds. The button
 forwards the existing team-picker action to the shell. Its touch region stays
 inside the navigation bar, below the system status region.
 
-For a coordinate regression on an installed, signed-in iPhone development build,
-open Channels before launching the test. Generate the standalone XCTest project
-from the repository root with the existing UI runner generator.
+For a coordinate regression, use a signed-in iPhone development build with
+`EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1`, which enables the native Channels toolbar.
+The test opens Channels from the tab bar if the app starts in another section.
+Generate the standalone XCTest project from the repository root.
 
 ```sh
 node mobile/test/tablet-native/create-ios-project.mjs \
