@@ -38,7 +38,7 @@ async function signedPage(context, doorway, clock = false) {
 }
 
 async function confirmWithUi(page, incorrectEmail) {
-  const content = page.locator('main')
+  const content = page.getByRole('main')
   await content.getByRole('button', { name: 'Send a code' }).click()
   const email = content.getByLabel('Six-digit code', { exact: true })
   const factor = content.getByLabel('Authenticator code', { exact: true })
@@ -74,7 +74,7 @@ try {
       if (expectedId) assert.equal((await page.request.get(origin + slips + '/' + expectedId + '/detail', { headers })).status(), 403)
       await page.goto(origin + '/finance/live/me?tab=payslips', { waitUntil: 'commit' })
       await confirmWithUi(page, desktop)
-      const content = page.locator('main')
+      const content = page.getByRole('main')
       console.log(viewport.width + 'px: signed proof accepted')
       const row = content.getByRole('button', { name: /Oct 2026.*Oct 2026/ })
       await row.waitFor().catch(async error => {
