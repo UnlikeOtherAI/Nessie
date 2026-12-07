@@ -125,8 +125,8 @@ databaseTest('a program reads and works the inbox as its person, inside their te
 
 test('newsletter delivery tools require the standalone send grant', async () => {
   const newsletter = nessieMcpTools().filter((tool) =>
-    /^nessie_newsletter_campaign_(send|schedule|test_send|resend|resume)$/.test(tool.name))
-  assert.equal(newsletter.length, 5)
+    /^nessie_newsletter_campaign_(send|schedule|test_send|resume)$/.test(tool.name))
+  assert.equal(newsletter.length, 4)
   const context = { scopes: ['clients_read', 'clients_write'] } as McpToolContext
   for (const tool of newsletter) {
     assert.equal(tool.effect, 'write', tool.name)

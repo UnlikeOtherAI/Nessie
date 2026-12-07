@@ -246,7 +246,8 @@ dbTest('newsletter MCP reads a bound team using live UOA membership and rejects 
     const prisma = new PrismaClient()
     try { await prisma.user.delete({ where: { id: coworker.id } }) } finally { await prisma.$disconnect() }
   })
-  await f.prisma.mailboxConnection.update({ where: { id: f.mailbox.id }, data: { ownerUserId: coworker.id } })
+  await f.prisma.mailboxConnection.update({ where: { id: f.mailbox.id },
+    data: { ownerUserId: coworker.id, teamId: null } })
   assert.deepEqual((await listSenders()).senders, [])
   await f.prisma.uoaAssuranceCredential.update({ where: { id: f.proofIds[0]! }, data: { revokedAt: new Date() } })
   for (const tool of [list, create, senders]) {

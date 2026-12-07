@@ -24,7 +24,7 @@ import type { FinanceNativeRequirement } from '../../services/finance-native-acc
 import { readFinancePayables } from '../../services/finance-payables/service.js'
 import { McpImageResult, type McpToolDefinition } from '../tool-context.js'
 import { admitAtRelease, FINANCE_CASH_VIEW as view, financePageUrl, financeRefusal, financeTool, guardFinance,
-  type FinanceToolSession } from './finance-access.js'
+  PREPARATION, type FinanceToolSession } from './finance-access.js'
 import { financeCashPersonStep, financePersonStep } from './finance-person-steps.js'
 
 const id = z.string().uuid()
@@ -167,7 +167,7 @@ export const financeCashTools = (): McpToolDefinition[] => [
       const receiptId = input.receiptId as string
       await suggestCashReceiptCategory(models, session.actor, receiptId, input.retry === true)
       return readCashReceiptCategory(models, session.actor, receiptId)
-    }),
+    }, PREPARATION),
   }),
   financeTool({
     name: 'nessie_finance_receipt_match_list', title: 'List receipt match candidates', effect: 'read',
