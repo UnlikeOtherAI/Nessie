@@ -152,7 +152,7 @@ export function RunPayments({ session, run }: { session: PayrollSession; run: Pa
         onClick={start}>{t(payables.length ? 'markPaid' : 'markRecovered')}</button>}
     </div>
     <DataTable label={t('payments')} viewportClassName="finance-table" rows={run.entries} rowKey={entry => entry.id}
-      stackBelowSm onRowClick={entry => setOpen(id => id === entry.id ? null : entry.id)}
+      expandable={false} stackBelowSm onRowClick={entry => setOpen(id => id === entry.id ? null : entry.id)}
       isRowExpanded={entry => open === entry.id}
       rowActionLabel={entry => t('paymentDetails', { number: payrollPersonLabel(entry) })}
       renderRowDetails={entry => {

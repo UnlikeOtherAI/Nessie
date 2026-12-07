@@ -101,7 +101,7 @@ function Flow({runId,selected,hours,history}:{runId?:string;selected?:string;hou
   const title=t(hours?'hours':people?'people':'amounts')
   return <section data-nessie-private className="flex h-full min-h-0 flex-col">
     <ScreenHeader title={history ? t('history') : title} leading={<Icon name="fileSpreadsheet"/>} flowOwnsBack onBack={back}
-      actions={people && step==='choose' && !history ? [{id:'import-history',label:t('history'),
+      actions={people && step==='choose' && !history ? [{id:'import-history',label:t('history'),priority:2,
         onSelect:()=>{void open(route+'?view=history')}}] : []}/>
     <PageBody>{history ? <PayrollImportHistory /> : <><StepStrip label={title} current={step} steps={(['choose','map','check','done'] as const).map(id=>({id,label:t(id)}))}/>
       <fieldset disabled={busy} className="grid min-w-0 gap-4">
