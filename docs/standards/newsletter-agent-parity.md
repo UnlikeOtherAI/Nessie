@@ -10,6 +10,11 @@ function the button calls, with that route's authorization
 [paired agents](paired-agents.md)). The owning standard is
 [newsletter](newsletter.md).
 
+Paired newsletter, outreach and form tools check the person's current UOA
+membership and roles in the selected team. Mailbox and CRM checks use that
+same person and team. Preparing a resend draft uses `clients_write`.
+Sending, scheduling and test delivery require `clients_send`.
+
 How to read the page-tool column: every ordinary control (a button, a field, a
 select, a tab, a dialog) is operated by the browser SDK's generic page tools
 (`page_inspect`, `page_click`, `page_fill`, `page_select`, `page_blur`,

@@ -989,12 +989,6 @@ fingerprint while the seven semantic definitions remain stable.
   suite on one the real API would refuse; the record page and the contact
   list's door run on the routed admin.
 
-Paired marketing MCP calls resolve the selected team's live UOA membership and
-roles before using the newsletter, outreach or form services. Mailbox admission
-and CRM access use the same person and selected team. Resend preparation only
-creates a draft and uses `clients_write`. Send, schedule and test delivery
-require `clients_send`.
-
 ### Original authority for scheduled sending and subscriber alerts
 
 Send and Schedule capture the exact original human source with the campaign. Every scheduled start, mailbox use and recipient handover re-admits that source through the worker application and consumes its local custody under the existing database locks. A replacement login cannot revive an earlier send. An admitted source is immutable. A held send resumes only when a current person explicitly reviews its remaining recipients and mailbox, creating a successor epoch without replacing history. Legacy bound sends without a captured source remain held for that review. Unattached personal mailboxes are usable only by their owner; enrolled Clients endpoints use their explicit grants.
