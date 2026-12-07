@@ -83,7 +83,9 @@ export function createNativeClientsFixture() {
       return { ...me, context: { ...me.context, teamInterface: 'work' },
         user: { ...me.user, preferences: { navigationSections: { [teamId]: ['comms', 'channels', 'admin'] } } },
         memberships: [{ organizationId, organizationName: 'Example Studio', role: 'owner',
-          projects: [{ projectId, projectName: 'Launch', teams: [{ teamId, teamName: 'Support', interface: 'work' }] }] }] }
+          projects: [{ projectId, projectName: 'Launch', teams: [
+            { teamId, teamName: 'Support and Studio Operations', interface: 'work' },
+          ] }] }] }
     })
     if (pathname === '/api/statuses') return json([])
     if (pathname === '/api/comms/outbox/lifecycle' && method === 'GET') return json({

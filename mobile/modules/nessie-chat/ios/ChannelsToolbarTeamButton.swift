@@ -8,11 +8,26 @@ struct ChannelsToolbarTeamButton: View {
   let open: () -> Void
 
   var body: some View {
-    ChannelsTeamLabel(name: name, photo: photo)
-      .frame(minWidth: 44, maxWidth: maximumWidth, minHeight: 44, maxHeight: 44, alignment: .leading)
-      .fixedSize()
+    TeamButtonLayout(maximumWidth: maximumWidth) {
+      ChannelsTeamLabel(name: name, photo: photo)
+    }
       .accessibilityHidden(true)
       .overlay { TeamPickerHitTarget(name: name, open: open) }
+  }
+}
+
+/// Size a short name to its content and let ViewThatFits abbreviate a long one within the bar.
+private struct TeamButtonLayout: Layout {
+  let maximumWidth: CGFloat
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let ideal = subviews.first?.sizeThatFits(.unspecified).width ?? 44
+    return CGSize(width: max(44, min(ideal, maximumWidth, proposal.width ?? maximumWidth)), height: 44)
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    subviews.first?.place(at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading,
+                          proposal: ProposedViewSize(bounds.size))
   }
 }
 
