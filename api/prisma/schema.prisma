@@ -20486,6 +20486,7 @@ model PayrollEmployee {
   employeeNumber String @map("employee_number") @db.VarChar(64)
   uoaSubject     String? @map("uoa_subject") @db.VarChar(160)
   book           PayrollBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  countryFacts   PayrollCountryFact[]
   terms          PayrollTerm[]
   @@unique([bookId, id])
   @@unique([bookId, employeeNumber])
@@ -20562,4 +20563,21 @@ model PayrollMutation {
   book        PayrollBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
   @@id([bookId, key])
   @@map("payroll_mutations")
+}
+
+model PayrollCountryFact {
+  seq           BigInt @id @default(autoincrement())
+  bookId        String @map("book_id") @db.Uuid
+  employeeId    String @map("employee_id") @db.Uuid
+  country       String @db.Char(2)
+  policyVersion String @map("policy_version") @db.VarChar(100)
+  fieldKey      String @map("field_key") @db.VarChar(128)
+  effectiveFrom DateTime @map("effective_from") @db.Date
+  value         Json
+  source        String @db.VarChar(250)
+  actorId       String @map("actor_id") @db.Uuid
+  recordedAt    DateTime @default(now()) @map("recorded_at")
+  employee      PayrollEmployee @relation(fields: [bookId, employeeId], references: [bookId, id], onDelete: Restrict)
+  @@index([bookId, employeeId, country, policyVersion, fieldKey, effectiveFrom(sort: Desc), seq(sort: Desc)], map: "payroll_country_facts_latest")
+  @@map("payroll_country_facts")
 }

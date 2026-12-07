@@ -188,3 +188,53 @@ requireDb('revoking the binding denies a retry and unrepresentable payroll condi
   await assert.rejects(f.db.payrollMutation.update({ where: { bookId_key: { bookId: receipt.bookId, key } },
     data: { actorId: randomUUID() } }))
 })
+
+requireDb('dated facts fence a computed draft, retain their source and expire payment details', async t => {
+  const f = await setup(t), { employeeId, periodId } = await f.draft()
+  const url = base + '/people/' + employeeId + '/country-facts'
+  const calculate = base + '/runs/' + periodId + '/people/' + employeeId + '/calculation/'
+  const post = (url:string, payload:Record<string, unknown>) => f.app.inject({ method:'POST', url, payload,
+    headers:{ origin:'https://test.nessie.test' } })
+  const read = (day:string) => f.app.inject(url + '?asOf=' + day)
+  const asOf = dates.payOn
+  const before = (await read(asOf)).json().data
+  assert.equal(before.country, 'GB')
+  assert.equal(before.fields.find((field: {key:string}) => field.key === 'employment').kind, 'confirmation')
+  const facts = { basePayConfirmed:true,taxJurisdiction:'England',taxCode:'1257L',taxBasis:'week1Month1',
+    nicCategory:'A',employment:'nonDirector',payComposition:'ordinaryCashOnly',deductions:'payeAndClass1Only',
+    'yearToDateBeforePayment.taxYearStart':'2026-04-06','yearToDateBeforePayment.taxablePay':'0',
+    'yearToDateBeforePayment.taxPaid':'0' }
+  const write = { country:'GB',policyVersion:before.policyVersion,effectiveFrom:asOf,expectedRevision:before.revision,
+    source:'Payroll notice',values:facts }
+  const absent = (await post(calculate + 'preview',{ expectedVersion:1 })).json().data
+  assert.equal(absent.reason,'missing_details')
+  assert.equal(Object.hasOwn(absent,'gross'),false)
+  assert.equal((await post(url,{ ...write,values:{ employment:'director' } })).statusCode,400)
+  const saved = await post(url,write)
+  assert.equal(saved.statusCode,200,saved.body)
+  const preview = async () => (await post(calculate + 'preview',{ expectedVersion:1 })).json().data
+  const stale = await preview()
+  assert.equal(stale.status,'calculated')
+  assert.equal(stale.gross,'5123.12')
+  const changed = { ...write,values:{ taxCode:'BR' },source:'Revised payroll notice',expectedRevision:saved.json().data.revision }
+  assert.equal((await post(url,changed)).statusCode,200)
+  assert.equal((await post(url,write)).statusCode,409)
+  const apply = (previewToken:string,key = randomUUID()) => post(calculate + 'apply',{ expectedVersion:1,previewToken,key })
+  assert.equal((await apply(stale.previewToken)).statusCode,409)
+  const current = await preview(), key = randomUUID()
+  const receipt = await apply(current.previewToken,key)
+  assert.equal(receipt.statusCode,200,receipt.body)
+  assert.deepEqual((await apply(current.previewToken,key)).json().data,receipt.json().data)
+  const entry = (await f.app.inject(base + '/periods/' + periodId)).json().data.entries[0]
+  assert.equal(entry.source.kind,'calculated')
+  assert.equal(entry.source.rulesVersion,before.policyVersion)
+  assert.equal(entry.net,current.net)
+  const future = (await read('2027-02-01')).json().data
+  assert.equal(future.values.taxCode,'BR')
+  assert.equal(future.evidence.taxCode.source,'Revised payroll notice')
+  assert.equal(Object.hasOwn(future.values,'basePayConfirmed'),false)
+  const sibling = await f.addTeam()
+  f.session.actor = await f.addActor(['peopleView','runView','runEdit'],sibling.id)
+  assert.equal((await read(asOf)).statusCode,404)
+  assert.equal((await apply(current.previewToken,key)).statusCode,404)
+})

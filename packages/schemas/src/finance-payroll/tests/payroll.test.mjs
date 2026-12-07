@@ -84,7 +84,7 @@ test('uses the tax date and HMRC pay periods across calendar boundaries', () => 
 
 test('refuses unsupported cases and out-of-contract money without returning amounts', () => {
   for (const [input, reason] of [
-    [{ country: 'IE' }, 'unsupported_country'], [{ payDate: '2026-04-05' }, 'unsupported_pay_date'],
+    [{ country: 'XX' }, 'unsupported_country'], [{ payDate: '2026-04-05' }, 'unsupported_pay_date'],
     [{ payDate: '2027-04-06' }, 'unsupported_pay_date'], [{ payDate: '2027-04-05' }, 'unsupported_week_53'],
     [{ frequency: 'fortnightly' }, 'unsupported_frequency'], [{ payDate: '2026-02-30' }, 'invalid_input'],
     [{ employment: 'director' }, 'unsupported_employment'], [{ nicCategory: 'X' }, 'unsupported_nic_category'],
