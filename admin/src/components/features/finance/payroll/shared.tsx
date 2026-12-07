@@ -49,7 +49,10 @@ export function Field({ label, children }: { label: string; children: ReactNode 
 export function EmployerField({ employers, onChange, value }: { employers: PayrollHome['employers']
   value?: string; onChange?: (id: string) => void }) {
   const { t } = usePayrollCopy()
-  const selected = value === undefined ? { defaultValue: employers.length === 1 ? employers[0]?.id : '' } : { value }
+  if (employers.length === 1) return <Field label={t('employer')}>
+    <input type="hidden" name="employerId" value={employers[0]!.id} /><span>{employers[0]!.legalName}</span>
+  </Field>
+  const selected = value === undefined ? { defaultValue: '' } : { value }
   return <Field label={t('employer')}><select name="employerId" className={control} required {...selected}
     onChange={event => onChange?.(event.target.value)}>
     <option value="">{t('choose')}</option>{employers.map(e => <option key={e.id} value={e.id}>{e.legalName}</option>)}
