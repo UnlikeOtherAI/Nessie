@@ -143,10 +143,14 @@ requireDb('people imports match pay numbers within one employer and can be undon
 requireDb('payroll next steps separate preparer, independent approver, viewer and finisher', async t => {
   const f = await setup(t)
   const { periodId, entry } = await f.draft()
-  await f.write(entry)
   const detail = async () => (await f.app.inject(base + '/periods/' + periodId)).json().data
   const attention = async () => (await f.app.inject(base)).json().data.periods
     .find((p: { id: string }) => p.id === periodId)?.attention
+  f.session.actor = await f.addActor(['runView', 'runEdit', 'peopleView'])
+  await f.write(entry)
+  assert.equal((await detail()).needsOtherApprover, true)
+  assert.equal((await detail()).canManageApprovalSettings, false)
+  f.session.actor = f.manager
   const prepared = await detail()
   assert.equal(prepared.canApprove, false)
   assert.equal(prepared.needsOtherApprover, true)
