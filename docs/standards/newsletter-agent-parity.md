@@ -43,7 +43,7 @@ column; "gap" marks one that is not deliberate.
 | Send a test to my inbox | `POST …/test` | `nessie_newsletter_campaign_test_send` (`clients_send`) | — | generic | Deliberate for builtins: nothing a builtin does sends |
 | Send, Schedule (`SendDialogs`, after the audience is read) | `POST …/audience`, `…/send`, `…/schedule` | `nessie_newsletter_campaign_audience_resolve` (`clients_write`), then `nessie_newsletter_campaign_send` or `nessie_newsletter_campaign_schedule` (`clients_send`): a send needs both scopes. `at` takes Z or an offset; `language` is the footer's | — | generic | Deliberate for builtins: sending reads the CRM as a signed-in person |
 | Back to draft (scheduled) | `POST …/unschedule` | `nessie_newsletter_campaign_unschedule` | — | generic | Deliberate for builtins |
-| Resend to who missed it (`ResendDialog`): prepare the resend draft | `POST …/resend`, `createNewsletterResend` | `nessie_newsletter_campaign_resend` (`clients_send`) | `newsletter_campaign_resend` | generic | Preparing makes a draft; it is sent like any other |
+| Resend to who missed it (`ResendDialog`): prepare the resend draft | `POST …/resend`, `createNewsletterResend` | `nessie_newsletter_campaign_resend` (`clients_write`) | `newsletter_campaign_resend` | generic | Preparing makes a draft; it is sent like any other |
 | Review and resume a held send (`ResumeDialog`) | send authorization + `…/resume` | `nessie_newsletter_campaign_send_authorization_get`, `nessie_newsletter_campaign_resume` (`expectedEpochId` is the authorization's `epochId`); `campaign_get` says a send is held | — | generic | Deliberate for builtins |
 
 ## The email builder

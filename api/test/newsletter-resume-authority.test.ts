@@ -6,6 +6,8 @@ import { createUoaHumanAdmission, createUoaAssuranceResolver, encryptWithKeyRing
   prepareActorHumanAuthority } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, NewsletterCampaignSchema, emptyNewsletterDocument } from '@nessie/schemas'
 import { createNewsletterSendAuthority, readNewsletterSendAuthorization, loadNewsletterCampaign, newsletterCampaignView } from '@nessie/team-admin'
+import { clientsNewsletterTools } from '../src/mcp/tools/clients-newsletter.js'
+import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { resumeNewsletterCampaign } from '../src/services/comms/newsletter/resume.js'
 import { createContactServiceDeps } from '../src/services/comms/contacts/deps.js'
 import { crmRecord, stubCrm } from './comms-contacts-fixture.js'
@@ -218,4 +220,24 @@ dbTest('another person’s private unattached mailbox cannot authorize or resume
   await f.prisma.mailboxConnection.update({ where: { id: f.mailbox.id },
     data: { ownerUserId: null, teamId: f.team.id } })
   assert.equal((await f.resume()).complete, true, 'the permitted team mailbox can be explicitly confirmed after restoring its scope')
+})
+
+dbTest('newsletter MCP reads a bound team using live UOA membership and rejects revoked custody', async t => {
+  const f = await fixture(t, 0)
+  const context = {
+    prisma: f.prisma, humanAuthority: f.admission, scopes: ['clients_read', 'clients_write'],
+    actorContext: f.actor(f.proofIds[0]!),
+  } satisfies Pick<McpToolContext, 'prisma' | 'humanAuthority' | 'scopes' | 'actorContext'>
+  const tools = clientsNewsletterTools()
+  const list = tools.find(tool => tool.name === 'nessie_newsletter_campaign_list')!
+  const create = tools.find(tool => tool.name === 'nessie_newsletter_campaign_create')!
+  const first = await list.run(context as McpToolContext, {}) as { campaigns: { id: string }[] }
+  assert.ok(first.campaigns.some(campaign => campaign.id === f.campaign.id))
+  const draft = await create.run(context as McpToolContext, { name: 'MCP draft' }) as { id: string; status: string }
+  assert.equal(draft.status, 'draft')
+  assert.equal((await f.prisma.newsletterCampaign.findUniqueOrThrow({ where: { id: draft.id } })).createdByUserId, f.person.id)
+  await f.prisma.uoaAssuranceCredential.update({ where: { id: f.proofIds[0]! }, data: { revokedAt: new Date() } })
+  for (const tool of [list, create]) {
+    assert.equal((await tool.run(context as McpToolContext, { name: 'Revoked draft' }) as { code: string }).code, 'NOT_IN_CLIENTS')
+  }
 })

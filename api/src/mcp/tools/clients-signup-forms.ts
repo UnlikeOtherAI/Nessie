@@ -89,7 +89,7 @@ export const clientsSignupFormTools = (): McpToolDefinition[] => [
     openWorld: true,
     inputSchema: {},
     run: (context) => withPublicFormScope(context, 'clients_read', async (scope) => context.clients
-      ? { properties: await listSignupProperties(context.clients.contacts, context.actorContext, scope) }
+      ? { properties: await listSignupProperties(context.clients.contacts, scope.actorContext, scope) }
       : CLIENTS_UNAVAILABLE),
   },
   {
@@ -101,7 +101,7 @@ export const clientsSignupFormTools = (): McpToolDefinition[] => [
     effect: 'write',
     openWorld: true,
     inputSchema: NewsletterSignupFormCreateSchema.shape,
-    run: (context, input) => withPublicFormSettings(context, true, (contacts, actor, scope) =>
+    run: (context, input) => withPublicFormSettings(context, (contacts, actor, scope) =>
       createSignupForm(contacts, actor, scope, NewsletterSignupFormCreateSchema.parse(input))),
   },
   {
@@ -113,7 +113,6 @@ export const clientsSignupFormTools = (): McpToolDefinition[] => [
     inputSchema: { formId: FormId, changes: Changes },
     run: (context, { formId, changes }) => withPublicFormSettings(
       context,
-      Boolean((changes as { senderConnectionId?: string } | undefined)?.senderConnectionId),
       (contacts, actor, scope) => updatePublicForm(context, () => updateSignupForm(
         contacts, actor, scope, formId as string, NewsletterSignupFormUpdateSchema.parse(changes),
       )),
@@ -126,7 +125,7 @@ export const clientsSignupFormTools = (): McpToolDefinition[] => [
     effect: 'delete',
     inputSchema: { formId: FormId },
     run: (context, { formId }) => withPublicFormScope(context, 'clients_write', async (scope) => {
-      await deleteSignupForm(context.prisma, context.actorContext, scope, formId as string)
+      await deleteSignupForm(context.prisma, scope.actorContext, scope, formId as string)
       return { deleted: true }
     }),
   },
@@ -141,7 +140,7 @@ export const clientsSignupFormTools = (): McpToolDefinition[] => [
       limit: z.number().int().min(1).max(100).optional(),
     },
     run: (context, { formId, ...query }) => withPublicFormScope(context, 'clients_read', (scope) =>
-      listSignups(context.prisma, context.actorContext, scope, formId as string,
+      listSignups(context.prisma, scope.actorContext, scope, formId as string,
         NewsletterSignupQuerySchema.parse(query))),
   },
   {
@@ -152,7 +151,7 @@ export const clientsSignupFormTools = (): McpToolDefinition[] => [
     openWorld: true,
     inputSchema: { formId: FormId, signupId: SignupId },
     run: (context, { formId, signupId }) => withPublicFormScope(context, 'clients_send', (scope) =>
-      resendSignup(context.prisma, context.actorContext, scope, formId as string, signupId as string)),
+      resendSignup(context.prisma, scope.actorContext, scope, formId as string, signupId as string)),
   },
   {
     name: 'nessie_newsletter_signup_delete',
@@ -161,7 +160,7 @@ export const clientsSignupFormTools = (): McpToolDefinition[] => [
     effect: 'delete',
     inputSchema: { formId: FormId, signupId: SignupId },
     run: (context, { formId, signupId }) => withPublicFormScope(context, 'clients_write', async (scope) => {
-      await deleteSignup(context.prisma, context.actorContext, scope, formId as string, signupId as string)
+      await deleteSignup(context.prisma, scope.actorContext, scope, formId as string, signupId as string)
       return { deleted: true }
     }),
   },

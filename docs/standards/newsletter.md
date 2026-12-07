@@ -685,7 +685,7 @@ The same selected-team services back those screens and the following
 | `campaign_audience_resolve` | `clients_write` | Resolve the audience as the caller until ready, with recipient and skip counts |
 | `campaign_test_send`, `campaign_send`, `campaign_schedule` | `clients_send` | Send a test to the caller’s own email, send now or schedule for later (`at` with Z or an offset). A send also needs `clients_write` for its audience |
 | `campaign_unschedule` | `clients_write` | Return a scheduled campaign to draft and discard the resolved audience |
-| `campaign_resend` | `clients_send` | Create a draft for unopened recipients, new list members or both |
+| `campaign_resend` | `clients_write` | Create a draft for unopened recipients, new list members or both |
 | `campaign_send_authorization_get` | `clients_read` | Read the held-send authorization and review inputs |
 | `campaign_resume` | `clients_send` | Review and resume a held send at the exact authorization epoch and content revision |
 | `report_read`, `recipients_list` | `clients_read` | Read delivery, tracking, resend counts and recipient details |
@@ -988,6 +988,12 @@ fingerprint while the seven semantic definitions remain stable.
   mocked API reads each request with the contract's schemas and fails the
   suite on one the real API would refuse; the record page and the contact
   list's door run on the routed admin.
+
+Paired marketing MCP calls resolve the selected team's live UOA membership and
+roles before using the newsletter, outreach or form services. Mailbox admission
+and CRM access use the same person and selected team. Resend preparation only
+creates a draft and uses `clients_write`. Send, schedule and test delivery
+require `clients_send`.
 
 ### Original authority for scheduled sending and subscriber alerts
 
