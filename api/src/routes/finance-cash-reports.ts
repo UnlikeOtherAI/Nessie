@@ -17,7 +17,6 @@ const path = '/api/finance/cash/reports'
 const empty = z.object({}).strict()
 const exportParams = z.object({ id: z.string().uuid(), format: z.enum(['csv', 'json']) }).strict()
 const view = [{ resourceType: 'finance_cash', action: 'view' }] as const
-const download = [...view, { resourceType: 'finance_cash', action: 'create' }] as const
 const scope = (tenant: { organizationId: string; teamId?: string | null }) =>
   ({ organizationId: tenant.organizationId, teamId: tenant.teamId! })
 export function registerFinanceCashReportRoutes(
@@ -46,7 +45,7 @@ export function registerFinanceCashReportRoutes(
     if (!parse(empty, request.query, reply)) return
     const params = parse(exportParams, request.params, reply)
     if (!params) return
-    const snapshot = await protect(download,
+    const snapshot = await protect(view,
       () => readFrozenCashReport(deps.prisma, scope(actor.tenant), actor, params.id))
     const filename = 'cash-report-' + snapshot.period.since + '--' + snapshot.period.until + '.' + params.format
     const content = params.format === 'csv'

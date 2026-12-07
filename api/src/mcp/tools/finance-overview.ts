@@ -76,6 +76,9 @@ export const financeOperations = (): Operation[] => [
         && { proposalTool: 'nessie_finance_cash_save' }) }),
   ...entries(FINANCE_LABEL_COMMAND_BOUNDARIES).map(([action]) =>
     program('label.' + action, 'nessie_finance_label_save', 'preferences')),
+  program('cash.matchGroup.save', 'nessie_finance_cash_match_group', 'bankLine'),
+  program('cash.voidReceipt.draft', 'nessie_finance_receipt_void_draft', 'receipt'),
+  program('association.remap.save', 'nessie_finance_association_save', 'invoice'),
   program('classification.save', 'nessie_finance_classification_save', 'transaction'),
   program('receipt.category.suggest', 'nessie_finance_receipt_category_suggest', 'receipt'),
   ...entries(FINANCE_REPORTING_COMMAND_BOUNDARIES).map(([action]) =>
