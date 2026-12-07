@@ -19,6 +19,7 @@ import { formatNativeSummaryAmount } from '../../../../facades/finance-native-su
 import { Input, Select, Textarea } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 import { Section } from '../../../shared/PageBody'
+import { CashReceiptScan } from './CashReceiptScan'
 import { CashReceiptOriginal } from './CashReceiptOriginal'
 import { CashRecordPicker } from './CashRecordPicker'
 
@@ -57,6 +58,10 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
       ...cashTemplateValues(defaults) }
   })
   const [file, setFile] = useState<File>()
+  const [scanning, setScanning] = useState(false)
+  const [sourceVersion, setSourceVersion] = useState(0)
+  const edited = useRef(new Set<string>())
+  const priorScanValues = useRef<CashValues>({})
   const [fileError, setFileError] = useState<ReceiptFileError>()
   const [error, setError] = useState('')
   const [duplicate, setDuplicate] = useState<string>()
@@ -70,13 +75,40 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
   const context = scheduleFormContext(action, i18n.language, t, selection)
   const preview = scheduleFormPreview(action, values, i18n.language, t, selection)
   const change = (key: string, value: string) => {
+    if (action === 'receipt') edited.current.add(key)
+    delete priorScanValues.current[key]
     setValues(v => ({ ...v, [key]: value }))
+    setError('')
+    setDuplicate(undefined)
+  }
+  const fillFromScan = (facts: CashValues) => {
+    const updates: CashValues = {}
+    const preserveMoney = Boolean(values.currency && values.currency !== facts.currency
+      && ['currency', 'amount', 'vatAmount'].some(key => edited.current.has(key)))
+    for (const [key, value] of Object.entries(facts)) {
+      if (edited.current.has(key)) continue
+      if (preserveMoney && ['amount', 'currency', 'vatAmount'].includes(key)) continue
+      priorScanValues.current[key] = values[key] ?? ''
+      updates[key] = value
+    }
+    setValues(current => ({ ...current, ...updates }))
+    setError('')
+    setDuplicate(undefined)
+  }
+  const selectOriginal = (selected?: File) => {
+    const restore = priorScanValues.current
+    priorScanValues.current = {}
+    setValues(current => ({ ...current, ...restore, suggestCategory: 'no' }))
+    setScanning(false)
+    setSourceVersion(version => version + 1)
+    setFile(selected)
+    setFileError(selected ? receiptFileError(selected) : undefined)
     setError('')
     setDuplicate(undefined)
   }
   const submit = async (event: FormEvent) => {
     event.preventDefault()
-    if (pending.current || !canUse()) return
+    if (pending.current || scanning || !canUse()) return
     const uploadScope = readTeamContentContext()
     pending.current = true; setBusy(true); setError('')
     try {
@@ -136,12 +168,11 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
               disabled={f.id === 'suggestCategory' && (!file || Boolean(fileError))} onChange={e => change(f.id, e.target.value)}>
               {f.id !== 'suggestCategory' ? <option value="">{t('cash.choose')}</option> : null}
               {f.options.map(o => <option value={o.id} key={o.id}>{o.label}</option>)}
-            </Select> : f.control === 'attachment' ? <CashReceiptOriginal file={file} invalid={Boolean(fileError)}
-              canUse={canUse} onChange={selected => {
-                setFile(selected)
-                change('suggestCategory', 'no')
-                setFileError(selected ? receiptFileError(selected) : undefined)
-              }} /> : f.control === 'statement' ?
+            </Select> : f.control === 'attachment' ? <>
+              <CashReceiptOriginal file={file} invalid={Boolean(fileError)} canUse={canUse} onChange={selectOriginal} />
+              {file && !fileError && <CashReceiptScan key={sourceVersion} file={file} scope={scope}
+                canUse={canUse} onBusy={setScanning} onRead={fillFromScan} />}
+            </> : f.control === 'statement' ?
               <Textarea rows={6} value={f.value} required onChange={e => change(f.id, e.target.value)} /> :
               <Input type={f.control === 'calendar' ? 'date' : f.control === 'integer' ? 'number' : 'text'}
                 inputMode={f.control === 'decimal' ? 'decimal' : undefined} required={f.required} value={f.value}
@@ -165,7 +196,7 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
               onClick={() => { if (canUse()) { onCancel(); void open(cashRecordPath('suppliers', duplicate)) } }}>
               {t('cash.openExistingSupplier')}
             </button> : null}
-          <button type="submit" className="admin-button admin-button-primary" disabled={!canUse() || Boolean(fileError)}>{model.submitLabel}</button>
+          <button type="submit" className="admin-button admin-button-primary" disabled={!canUse() || scanning || Boolean(fileError)}>{model.submitLabel}</button>
           <button type="button" className="admin-button admin-button-secondary" onClick={onCancel}>{common('cancel')}</button>
         </div>
       </fieldset>

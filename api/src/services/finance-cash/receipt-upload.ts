@@ -22,13 +22,14 @@ async function keptReceipt(tx: Prisma.TransactionClient, bookId: string, origina
   details: Details, actorId: string) {
   const kept = await tx.financeCashReceipt.findFirst({ where: { bookId, originalSha256, voidedAt: null },
     orderBy: { id: 'asc' }, select: { id: true, label: true, currency: true, amount: true, issuedOn: true,
-      supplierId: true, receiptNumber: true,
+      supplierId: true, receiptNumber: true, merchant: true, vatAmount: true,
       changes: { where: { revision: 1, kind: 'saved' }, select: { actorId: true }, take: 1 } } })
   if (!kept) return null
   if (kept.changes[0]?.actorId !== actorId) throw new FinanceCashError('duplicate_receipt')
   if (kept.label === details.label && kept.currency === details.currency && kept.amount.equals(details.amount)
     && kept.issuedOn.getTime() === details.issuedOn.getTime() && kept.supplierId === details.supplierId
-    && kept.receiptNumber === details.receiptNumber) return kept.id
+    && kept.receiptNumber === details.receiptNumber && kept.merchant === details.merchant
+    && (details.vatAmount === null ? kept.vatAmount === null : kept.vatAmount?.equals(details.vatAmount))) return kept.id
   throw new FinanceCashError('duplicate_receipt', kept.id)
 }
 

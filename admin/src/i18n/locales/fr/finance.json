@@ -201,8 +201,17 @@
     "statement": "Lignes du relevé",
     "statementHint": "Collez jusqu’à 1 000 lignes CSV avec l’en-tête reference,date,description,amount. Utilisez le format AAAA-MM-JJ et des montants signés.",
     "signedHint": "Saisissez un montant positif pour une entrée et négatif pour une sortie.",
+    "merchant": "Commerçant",
+    "vatAmount": "Montant de TVA indiqué",
+    "scanDetails": "Lire les données du reçu",
+    "scanConsent": "Le modèle de votre équipe lira cet original avec son service de reconnaissance de texte agréé si nécessaire. Des frais peuvent s’appliquer.",
+    "scanState": {
+      "reading": "Lecture de l’original…",
+      "review": "Vérifiez les données sur l’original avant d’enregistrer.",
+      "manual": "La lecture n’a pas abouti. Saisissez les données ou réessayez."
+    },
     "photographReceipt": "Photographier le reçu",
-    "originalHint": "PDF, JPEG ou PNG, jusqu’à 5 Mio.",
+    "originalHint": "PDF, JPEG ou PNG, jusqu’à 10 Mio.",
     "interval": "Répéter tous les",
     "unit": "Fréquence",
     "day": "Jours",
@@ -385,7 +394,7 @@
       "source": "Choisie à partir de",
       "fromSuggestion": "Suggestion"
     },
-    "receiptFile": "Choisissez un fichier PDF, JPEG ou PNG de 5 Mio au maximum.",
+    "receiptFile": "Choisissez un fichier PDF, JPEG ou PNG de 10 Mio au maximum.",
     "storageQuota": "L’espace de stockage de l’équipe est plein, le reçu n’a donc pas été enregistré. Libérez de l’espace ou demandez à un administrateur d’augmenter la limite, puis ajoutez-le à nouveau.",
     "receiptCredits": "L’équipe n’a plus de crédits IA, aucune suggestion n’a donc été faite.",
     "receiptHistory": {
