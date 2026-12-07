@@ -36,7 +36,7 @@ import {
 } from './trigger-document-config.js'
 import { mergeTicketConfigPatch, resolveTicketChangedTrigger, ticketChangedConfigAsInput } from './trigger-ticket-config.js'
 import { acquireAgentTodoAgentLock } from './agent-todo-lock.js'
-import { ensureWebhookConfig, extractWebhookApiKey, isJsonRecord, mapTriggerRecord, normalizeNextRunAt, resolveExecutionTarget, TRIGGER_ADMIN_AUDIENCE } from './trigger-core.js'
+import { ensureWebhookConfig, extractWebhookApiKey, generateWebhookApiKey, isJsonRecord, mapTriggerRecord, normalizeNextRunAt, resolveExecutionTarget, TRIGGER_ADMIN_AUDIENCE } from './trigger-core.js'
 import { validateTodoTemplateTriggerConfig } from './trigger-create.js'
 import type { StandingPolicyActor } from '@nessie/executor-manage'
 import {
@@ -143,6 +143,47 @@ export const getAgentTrigger = async (
       { deliveries: { none: { source: EXPLICIT_START_DELIVERY } } }] },
   })
   return trigger ? mapTriggerRecord(trigger) : null
+}
+
+export type WebhookSecretIssue =
+  | { kind: 'issued'; replaced: boolean; secret: string }
+  | { kind: 'missing' }
+  | { kind: 'unavailable' }
+  | { kind: 'conflict' }
+
+/** Mint or replace an unsigned webhook's bearer secret. Returned once, never on the record. */
+export const issueWebhookSecret = async (
+  prisma: PrismaClient,
+  scope: AgentTriggerScope,
+): Promise<WebhookSecretIssue> => {
+  const existing = await prisma.agentTrigger.findFirst({
+    where: agentTriggerScopeWhere(scope, true),
+    select: { config: true, signingSecret: true, type: true },
+  })
+  if (!existing) return { kind: 'missing' }
+  if (existing.type !== 'webhook' || existing.signingSecret
+    || (isJsonRecord(existing.config) && existing.config.sentry != null)) {
+    return { kind: 'unavailable' }
+  }
+  const current = isJsonRecord(existing.config) ? existing.config : {}
+  const secret = generateWebhookApiKey()
+  const wrote = await prisma.agentTrigger.updateMany({
+    where: {
+      AND: [
+        agentTriggerScopeWhere(scope, true),
+        {
+          config: {
+            equals: existing.config === null
+              ? Prisma.JsonNull
+              : existing.config as Prisma.InputJsonValue,
+          },
+        },
+      ],
+    },
+    data: { config: { ...current, apiKey: secret } },
+  })
+  if (wrote.count !== 1) return { kind: 'conflict' }
+  return { kind: 'issued', replaced: extractWebhookApiKey(current) !== undefined, secret }
 }
 
 /**
@@ -444,7 +485,7 @@ export const updateAgentTrigger = async (
   }
   if (existing.type === 'scheduled' && input.config !== undefined && !parseScheduledCronConfig(normalizedConfig)) return null
   if (existing.type === 'interval' && input.config !== undefined && !parseIntervalMinutes(normalizedConfig)) return null
-  const shouldPersistConfig = reidentified !== null || (existing.type === 'webhook' ? input.config !== undefined || !extractWebhookApiKey(existing.config) : input.config !== undefined)
+  const shouldPersistConfig = reidentified !== null || input.config !== undefined
   const timingKeys = existing.type === 'interval' ? ['interval_minutes', 'until'] : ['cron', 'timezone', 'until']
   const previousConfig = isJsonRecord(existing.config) ? existing.config : {}
   const configRecord = isJsonRecord(normalizedConfig) ? normalizedConfig : {}

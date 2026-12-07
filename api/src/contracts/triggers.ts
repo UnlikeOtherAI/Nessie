@@ -28,6 +28,10 @@ export const CreateAgentTriggerBodySchema = BaseCreateAgentTriggerBodySchema.ext
   webhookSigningSecret: z.string().trim().min(16).max(2048).optional(),
 })
 
+export const IssuedWebhookSecretSchema = z.object({
+  secret: z.string().regex(/^ntk_[a-f0-9]{32}$/),
+})
+
 export const AgentTriggerDeliveryStatusSchema = z.enum([
   'pending',
   'delivered',
