@@ -1,3 +1,4 @@
+import { sanitizeComposedEmailHtml } from '@nessie/agent-mail'
 import { fileContentDisposition } from '@nessie/runtime'
 /**
  * Outbound RFC 5322 message construction.
@@ -16,8 +17,15 @@ export type OutboundMessage = {
   subject: string
   /** Plain-text body. Markdown is sent as-is; Gmail renders it literally. */
   body: string
-  /** Optional HTML alternative. When present the message is multipart/alternative. */
+  /**
+   * HTML Nessie rendered itself, sent as written beside `body`. When present the
+   * message is multipart/alternative.
+   */
   bodyHtml?: string
+  /** Composed rich HTML; sanitized here. Use instead of `bodyHtml`. */
+  html?: string
+  /** Pictures the HTML names as `cid:`; requires `html` or `bodyHtml`. */
+  inlineImages?: OutboundInlineImage[]
   /** RFC 5322 `In-Reply-To` / `References` for a reply into an existing thread. */
   inReplyTo?: string
   references?: string[]
@@ -30,6 +38,14 @@ export type OutboundAttachment = {
   mimeType: string
   /** Raw bytes. The caller has already proved access and applied size limits. */
   content: Buffer
+}
+
+export type OutboundInlineImage = {
+  /** The bare Content-ID, without angle brackets. */
+  cid: string
+  contentType: string
+  content: Buffer
+  filename?: string
 }
 
 export class MimeBuildError extends Error {
@@ -98,14 +114,14 @@ const foldBase64 = (base64: string): string =>
 const randomBoundary = (seed: string, index: number): string =>
   `----nessie-${seed}-${index}`
 
-const bodyPart = (message: OutboundMessage): string[] => {
+const alternativePart = (message: OutboundMessage, html: string | undefined): string[] => {
   const text = [
     'Content-Type: text/plain; charset="UTF-8"',
     'Content-Transfer-Encoding: base64',
     '',
     foldBase64(Buffer.from(message.body, 'utf8').toString('base64')),
   ]
-  if (!message.bodyHtml) {
+  if (!html) {
     return text
   }
   const boundary = randomBoundary('alt', 1)
@@ -118,7 +134,42 @@ const bodyPart = (message: OutboundMessage): string[] => {
     'Content-Type: text/html; charset="UTF-8"',
     'Content-Transfer-Encoding: base64',
     '',
-    foldBase64(Buffer.from(message.bodyHtml, 'utf8').toString('base64')),
+    foldBase64(Buffer.from(html, 'utf8').toString('base64')),
+    `--${boundary}--`,
+  ]
+}
+
+const inlineImagePart = (image: OutboundInlineImage): string[] => {
+  assertHeaderSafe('Inline image type', image.contentType)
+  const filename = image.filename ?? image.cid
+  assertHeaderSafe('Inline image filename', filename)
+  if (!/^[^\s<>"]+$/.test(image.cid)) throw new MimeBuildError('inline image Content-ID is invalid')
+  return [
+    `Content-Type: ${image.contentType}`,
+    `Content-ID: <${image.cid}>`,
+    `Content-Disposition: ${fileContentDisposition('inline', filename)}`,
+    'Content-Transfer-Encoding: base64',
+    '',
+    foldBase64(image.content.toString('base64')),
+  ]
+}
+
+/** RFC 2387: HTML and the pictures it names by Content-ID are one related whole. */
+const bodyPart = (message: OutboundMessage): string[] => {
+  if (message.html !== undefined && message.bodyHtml !== undefined) {
+    throw new MimeBuildError('give html or bodyHtml, not both')
+  }
+  const html = message.html === undefined ? message.bodyHtml : sanitizeComposedEmailHtml(message.html)
+  const images = message.inlineImages ?? []
+  if (images.length === 0) return alternativePart(message, html)
+  if (!html) throw new MimeBuildError('inline images need an HTML part')
+  const boundary = randomBoundary('rel', 2)
+  return [
+    `Content-Type: multipart/related; type="multipart/alternative"; boundary="${boundary}"`,
+    '',
+    `--${boundary}`,
+    ...alternativePart(message, html),
+    ...images.flatMap((image) => [`--${boundary}`, ...inlineImagePart(image)]),
     `--${boundary}--`,
   ]
 }
@@ -205,6 +256,9 @@ export const canonicalDraftFingerprintInput = (message: {
   references?: readonly string[]
   threadId?: string
   attachmentIds?: readonly string[]
+  /** Present only on a rich draft, so a plain draft's fingerprint is unchanged. */
+  html?: string
+  inlineImageIds?: readonly string[]
 }): string => {
   const addresses = (values: readonly string[] | undefined): string[] =>
     [...new Set((values ?? []).map((value) => value.trim().toLowerCase()))].sort()
@@ -218,5 +272,7 @@ export const canonicalDraftFingerprintInput = (message: {
     references: (message.references ?? []).map(canonicalMessageId),
     threadId: message.threadId ?? '',
     attachmentIds: [...(message.attachmentIds ?? [])].sort(),
+    ...(message.html === undefined ? {} : { html: message.html }),
+    ...(message.inlineImageIds?.length ? { inlineImageIds: [...message.inlineImageIds].sort() } : {}),
   })
 }

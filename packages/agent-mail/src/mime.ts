@@ -1,8 +1,10 @@
 import { fileContentDisposition } from '@nessie/runtime'
+import type { ConnectedMailCalendarInvite } from '@nessie/schemas'
 import { simpleParser, type AddressObject, type ParsedMail } from 'mailparser'
 
 import { normalizeAddress, normalizeMessageId, normalizeOutboundAddress, parseReferences } from './address.js'
 import { classifyInboundEmail, type EmailClassification } from './classification.js'
+import { isCalendarPart, MAX_CALENDAR_BYTES, parseCalendarInvite } from './ics.js'
 import { buildSnippet, emailPlainText, htmlToText, sanitizeEmailHtml } from './sanitize-html.js'
 
 /**
@@ -40,6 +42,8 @@ export type ParsedEmail = {
   classification: EmailClassification
   attachments: ParsedAttachment[]
   date: Date | null
+  /** The first readable invitation among the attachments. */
+  calendarInvite?: ConnectedMailCalendarInvite
 }
 
 const addressList = (value: AddressObject | AddressObject[] | undefined): string[] => {
@@ -102,7 +106,12 @@ export const parseInboundEmail = async (
     inline: attachment.contentDisposition === 'inline',
   }))
 
+  const calendar = attachments.find((file) => isCalendarPart(file.contentType, file.filename)
+    && file.content.byteLength <= MAX_CALENDAR_BYTES)
+  const calendarInvite = calendar ? parseCalendarInvite(calendar.content.toString('utf8')) : null
+
   return {
+    ...(calendarInvite ? { calendarInvite } : {}),
     attachments,
     blockedRemoteContent: sanitized.blockedRemoteContent,
     ccAddresses: addressList(parsed.cc),
