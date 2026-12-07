@@ -70,7 +70,7 @@ requireDb('hours undo rolls back the entire batch when a later row has been conf
         source:{ previous:recorded.id } } })
     }
     await tx.payrollMutation.create({ data:{ bookId, key:id, resultId:id, actorId, action:'time_import',
-      inputHash:'0'.repeat(64), command:{target,periodId,snapshots} } })
+      inputHash:'0'.repeat(64), command:{target,periodId,source:{name:'a.csv'},count:snapshots.length,snapshots} } })
   })
   const request = await f.app.inject({ method:'POST', url:base + '/imports/' + target + '/undo',
     headers:{origin:'https://test.nessie.test'}, payload:{id,key:randomUUID()} })
