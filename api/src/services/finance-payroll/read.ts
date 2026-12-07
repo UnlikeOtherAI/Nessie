@@ -11,7 +11,8 @@ import { digest, entryRecord, missing, PayrollError, payslip, periodRecord, slip
   termRecord } from './records.js'
 
 const view = payrollRules.runView
-const bookScope = (actor: AuthorizedActionContext) => ({ organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! })
+const bookScope = (actor: AuthorizedActionContext) => ({ organizationId: actor.tenant.organizationId,
+  teamId: actor.tenant.teamId! })
 async function recheckLimit(db: Prisma.TransactionClient, actor: AuthorizedActionContext, previous: string[] | null) {
   const limit = await approvalLimits(db, bookScope(actor), actor.actor.actorId)
   if (limit !== null && (previous === null || previous.some(id => !limit.includes(id))))
@@ -46,11 +47,13 @@ export async function payrollHome(db: PrismaClient, actor: AuthorizedActionConte
         ...(restricted && { entries: { some: { term: { departmentId: { in: limit } } } } }) },
         orderBy: [{ endOn: 'desc' }, { id: 'asc' }] }) : []
       const choices = !restricted && (grants.has('peopleCreate') || grants.has('peopleEdit') || grants.has('runCreate'))
-        ? await tx.payrollEmployer.findMany({ where: { book }, include: { versions: { where: { effectiveOn: { lte: new Date() } },
+        ? await tx.payrollEmployer.findMany({ where: { book },
+          include: { versions: { where: { effectiveOn: { lte: new Date() } },
           orderBy: [{ effectiveOn: 'desc' }, { revision: 'desc' }], take: 1 }, departments: { where: { archived: false },
           select: { id: true, name: true } } } }) : []
       return { employees: employees.map(employee => ({ id: employee.id, employerId: employee.employerId,
-        employeeNumber: employee.employeeNumber, terms: employee.terms.map(term => ({ ...termRecord(term), departmentId: term.departmentId })) })),
+        employeeNumber: employee.employeeNumber, terms: employee.terms.map(term =>
+          ({ ...termRecord(term), departmentId: term.departmentId })) })),
         periods: periods.map(p => ({ ...periodRecord(p), ...(restricted && { reason: null }) })),
         employers: choices.flatMap(e => e.versions[0] ? [{ id: e.id, country: e.country, departments: e.departments,
           legalName: EmployerDetailsSchema.parse(e.versions[0].details).legalName }] : []) }

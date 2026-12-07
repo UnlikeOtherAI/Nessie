@@ -13,14 +13,17 @@ import { approveDepartments } from '../payroll-setup/approvals.js'
 import { effectiveEmployer, effectivePayrollSettings } from '../payroll-setup/settings.js'
 import { entryTerm, saveEntry } from './entries.js'
 
-export async function applyPayrollCommand(tx: Prisma.TransactionClient, bookId: string, actorId: string, command: PayrollCommand) {
+export async function applyPayrollCommand(tx: Prisma.TransactionClient,
+  bookId: string, actorId: string, command: PayrollCommand) {
   if (command.action === 'employee') {
     if (!await tx.payrollEmployer.findFirst({ where: { id: command.employerId, bookId } })) return missing()
-    return (await tx.payrollEmployee.create({ data: { bookId, employerId: command.employerId, employeeNumber: command.employeeNumber, uoaSubject: command.uoaSubject ?? null } })).id
+    return (await tx.payrollEmployee.create({ data: { bookId, employerId: command.employerId,
+      employeeNumber: command.employeeNumber, uoaSubject: command.uoaSubject ?? null } })).id
   }
   if (command.action === 'terms') {
     const { employeeId, currency, jobTitle, country, frequency } = command
-    const person = await tx.payrollEmployee.findFirst({ where: { bookId, id: employeeId }, include: { employer: true } })
+    const person = await tx.payrollEmployee.findFirst({ where: { bookId,
+      id: employeeId }, include: { employer: true } })
     if (!person?.employer || person.employer.country !== country) return invalid()
     if (command.departmentId && !await tx.payrollDepartment.findFirst({
       where: { id: command.departmentId, bookId, employerId: person.employer.id, archived: false } })) return missing()
@@ -33,14 +36,16 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient, bookId: 
         { startOn: { lt: next.effectiveOn } }) } },
     select: { id: true } })) return conflict()
     const basePay = normalizePay(currency, command.basePay)
-    return (await tx.payrollTerm.create({ data: { bookId, employeeId, departmentId: command.departmentId, effectiveOn, currency, jobTitle, country, frequency, basePay } })).id
+    return (await tx.payrollTerm.create({ data: { bookId, employeeId, departmentId: command.departmentId,
+      effectiveOn, currency, jobTitle, country, frequency, basePay } })).id
   }
   if (command.action === 'period') {
     if (command.startOn > command.endOn) return invalid()
     const payOn = new Date(command.payOn)
     await effectiveEmployer(tx, bookId, command.employerId, payOn)
     const settings = await effectivePayrollSettings(tx, bookId, payOn)
-    return (await tx.payrollPeriod.create({ data: { bookId, employerId: command.employerId, secondApprover: settings.secondApprover, currency: command.currency, startOn: new Date(command.startOn),
+    return (await tx.payrollPeriod.create({ data: { bookId, employerId: command.employerId,
+      secondApprover: settings.secondApprover, currency: command.currency, startOn: new Date(command.startOn),
       endOn: new Date(command.endOn), payOn: new Date(command.payOn) } })).id
   }
   const period = await tx.payrollPeriod.findFirst({ where: { id: command.periodId, bookId } })
@@ -49,7 +54,9 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient, bookId: 
   if (command.action === 'entry') return saveEntry(tx, period, command)
   if (command.action === 'correct') {
     if (period.status !== 'finalized') return conflict()
-    return (await tx.payrollPeriod.create({ data: { bookId, employerId: period.employerId, secondApprover: (await effectivePayrollSettings(tx, bookId, period.payOn)).secondApprover, correctsPeriodId: period.id, reason: command.reason,
+    return (await tx.payrollPeriod.create({ data: { bookId, employerId: period.employerId,
+      secondApprover: (await effectivePayrollSettings(tx, bookId, period.payOn)).secondApprover,
+      correctsPeriodId: period.id, reason: command.reason,
       currency: period.currency, startOn: period.startOn, endOn: period.endOn, payOn: period.payOn } })).id
   }
   const approving = command.action === 'approve'
@@ -62,13 +69,15 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient, bookId: 
   for (const entry of entries) {
     if (approving) {
       const verified = entryRecord(entry, period)
-      if (entry.termId !== await entryTerm(tx, period, entry.employeeId, verified.lines.every(line => !!line.time))) return conflict()
+      if (entry.termId !== await entryTerm(tx, period, entry.employeeId,
+        verified.lines.every(line => !!line.time))) return conflict()
     } else {
       const slipDigest = digest(payslip(entry, { ...period, ...transition }))
       await tx.payrollEntry.update({ where: { id: entry.id }, data: { slipDigest } })
     }
   }
-  if (approving && !await approveDepartments(tx, period, actorId, entries.map(e => e.term.departmentId))) return period.id
+  if (approving && !await approveDepartments(tx, period, actorId,
+    entries.map(e => e.term.departmentId))) return period.id
   await tx.payrollPeriod.update({ where: { id: period.id }, data: transition })
   return period.id
 }
@@ -136,7 +145,8 @@ export async function savePayroll(db: PrismaClient, actor: AuthorizedActionConte
     const roster = await withUoaRosterSubjectAssertion(team, identity, { assuranceResolver })
     const page = await listTeamMembers(team, { status: 'ACTIVE', limit: 1, subjectIds: [command.uoaSubject] }, roster)
     if (!page.items.some(member => member.uoaSub === command.uoaSubject)) return missing()
-  }, run: async (tx, bookId, actorId) => ({ id: await applyPayrollCommand(tx, bookId, actorId, command), audit: command }) })
+  }, run: async (tx, bookId, actorId) => ({ id: await applyPayrollCommand(tx,
+    bookId, actorId, command), audit: command }) })
 }
 
 type CalculationRequest = { key: string; periodId: string; employeeId: string; version: number;

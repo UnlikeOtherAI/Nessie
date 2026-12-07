@@ -39,7 +39,8 @@ export function registerPayrollImport(app:FastifyInstance,deps:RouteDeps) {
             organizationId:actor.tenant.organizationId,teamId:actor.tenant.teamId!}},select:{id:true}})
           const ctx = await importContext(tx,book?.id,target)
           if ('choices' in input) return planImport(table,choicesSchema.parse(input.choices),ctx).preview
-          const remembered = book && choicesSchema.shape.mapping.safeParse(await previousMapping(tx,book.id,target,digest(table.columns)))
+          const remembered = book && choicesSchema.shape.mapping.safeParse(await previousMapping(tx,
+            book.id,target,digest(table.columns)))
           return inspectSchema.parse({columns:table.columns,rows:table.rows, total:target === 'people' ? null : defaultTotal(table),
             currency:ctx.currency, people:ctx.people.map(p => ({id:p.id,number:p.number})),
             mapping:remembered?.success ? remembered.data : guessMapping(table.columns,target === 'people'),
@@ -49,7 +50,8 @@ export function registerPayrollImport(app:FastifyInstance,deps:RouteDeps) {
     }))
   }
   app.get(base+'/history',(req,reply) => run(req,reply,false,async(actor,protect) => {
-    const target = parse(params,req.params,reply)?.target, query = parse(z.object({id:uuid.optional()}).strict(),req.query,reply)
+    const target = parse(params,req.params,reply)?.target,
+      query = parse(z.object({id:uuid.optional()}).strict(),req.query,reply)
     if (!target || !query) return
     return protect(rules(target),async() => {
       const book = await deps.prisma.payrollBook.findUnique({where:{organizationId_teamId:{

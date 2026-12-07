@@ -16,7 +16,8 @@ const statusLabels = {
   terms: 's_terms',
 } as const satisfies Record<Preview['rows'][number]['status'], string>
 
-type Props = { data:Inspection; choices:ImportChoices; preview:Preview; people:boolean; change:(choices:ImportChoices)=>void }
+type Props = { data:Inspection; choices:ImportChoices; preview:Preview;
+  people:boolean; change:(choices:ImportChoices)=>void }
 export function ImportCheck({data,choices,preview,people,change}:Props) {
   const {t} = useTranslation('payrollImport')
   const modify = (row:number, patch:Partial<ImportChoices['decisions'][number]>) => {

@@ -21,7 +21,8 @@ export function CountryFacts({ person, session }: { person: Employee; session: P
 }
 
 type FactValue = PayrollFactValues[string]
-function FactControl({ field, value, change }: { field: ReturnType<typeof localizePayrollField>; value: FactValue; change: (value: FactValue) => void }) {
+function FactControl({ field, value, change }: { field: ReturnType<typeof localizePayrollField>;
+  value: FactValue; change: (value: FactValue) => void }) {
   const { t } = usePayrollCopy()
   const options = field.options ?? (field.kind === 'boolean' ? [true, false] : undefined)
   if (options) return <select className={control} value={value === null ? '' : JSON.stringify(value)}
@@ -60,7 +61,8 @@ function FactEditor({ facts, workerId, editable, refresh, canUse }: { facts: Pay
     try {
       const visible = new Set(fields.map(field => field.key))
       await write({ effectiveFrom: initial.asOf, country: initial.country, policyVersion: initial.policyVersion, source,
-        expectedRevision: initial.revision, values: Object.fromEntries(Object.entries(changes).filter(([key]) => visible.has(key))) })
+        expectedRevision: initial.revision, values: Object.fromEntries(Object.entries(changes)
+          .filter(([key]) => visible.has(key))) })
       if (canUse()) refresh()
     } catch (failure) { setError(payrollError(failure)) }
     finally { setBusy(false) }

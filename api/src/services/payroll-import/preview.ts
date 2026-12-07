@@ -15,7 +15,8 @@ const labels: Record<string, ImportField> = { 'pay number':'number', 'employee n
 const moneyFields = new Set<ImportField>(['gross','tax','insurance','employer','net','earned','deducted'])
 const totalLabels = new Set(['total','totals','celkem','gesamt','summe','totale','totaal'])
 export function defaultTotal(table: Table) {
-  const totals = table.rows.flatMap((cells, i) => cells.some(v => totalLabels.has(v.trim().toLowerCase())) ? [i + 2] : [])
+  const totals = table.rows.flatMap((cells, i) => cells.some(v =>
+    totalLabels.has(v.trim().toLowerCase())) ? [i + 2] : [])
   if (totals.length > 1) return invalid()
   return totals[0] ?? null
 }
@@ -80,7 +81,8 @@ export function planImport(table: Table, choices: ImportChoices, context: Contex
         if (!employee?.eligible) { result.status = 'terms'; continue }
         if (mapping.includes('currency') && get('currency') !== currency) { result.status = 'currency'; continue }
         const precision = PAYROLL_PRECISION[currency]
-        const units = cells.map((v,c) => moneyFields.has(mapping[c]!) ? decimalUnits(normalizePay(currency,v), precision) : 0n)
+        const units = cells.map((v,c) => moneyFields.has(mapping[c]!) ? decimalUnits(normalizePay(currency,
+          v), precision) : 0n)
         const extra = units.reduce((n,v,c) => n + (mapping[c] === 'earned' ? v : 0n), 0n)
         item.lines = mapping.flatMap((field,c): PayrollLine[] => {
           const kind = field === 'employer' ? 'employerLiability' : ['gross','earned'].includes(field) ? 'earning' : 'deduction'
@@ -106,6 +108,7 @@ export function planImport(table: Table, choices: ImportChoices, context: Contex
   })
   if (total && !mapping.some((field,c) => moneyFields.has(field) && table.rows[total-2]![c]?.trim())) blocked = true
   const ok = planned.length && !blocked && !totals.length && rows.every(r => ['skip','ready','create'].includes(r.status))
-  return { planned, preview:{ rows, totals, token:ok ? digest({ hash:table.hash, choices, planned, target:context.target,
+  return { planned, preview:{ rows, totals, token:ok ? digest({ hash:table.hash,
+    choices, planned, target:context.target,
     currency:context.currency, version:context.version }) : null } }
 }

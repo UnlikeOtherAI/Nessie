@@ -41,7 +41,8 @@ export function CashReceiptScan({ file, scope, path = '/api/finance/cash/receipt
       signal.throwIfAborted()
       // The scan response has its own server-side delivery check. A long model call can outlive
       // the list read that opened this draft. Keep its result only for the same file and team.
-      if (latest.current.file !== file || result.organizationId !== scope.organizationId || result.teamId !== scope.teamId)
+      if (latest.current.file !== file || result.organizationId !== scope.organizationId ||
+        result.teamId !== scope.teamId)
         throw new Error('unavailable')
       const facts = result.facts
       if (!facts || !(facts.supplier || facts.date || facts.money)) { setStatus('manual'); return }

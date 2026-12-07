@@ -17,7 +17,8 @@ const decision = z.object({ row, skip: z.boolean().optional(), create: z.boolean
 export const choicesSchema = z.object({ mapping: z.array(fieldSchema).min(1).max(32),
   decisions: z.array(decision).max(200), total: row.nullable() }).strict()
 export type ImportChoices = z.infer<typeof choicesSchema>
-export const receiptSchema = z.object({ id, name: z.string(), date: z.string(), count: z.number(), undone: z.boolean(), canUndo:z.boolean() })
+export const receiptSchema = z.object({ id, name: z.string(), date: z.string(),
+  count: z.number(), undone: z.boolean(), canUndo:z.boolean() })
 export const inspectSchema = z.object({ columns: z.array(z.string()), rows: z.array(z.array(z.string())),
   mapping: choicesSchema.shape.mapping, total: row.nullable(), people: z.array(z.object({ id, number: z.string() })),
   duplicate: receiptSchema.nullable(), currency: z.string().nullable() })

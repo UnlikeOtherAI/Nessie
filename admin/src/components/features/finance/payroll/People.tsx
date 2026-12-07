@@ -15,7 +15,8 @@ import { CommandForm, control, CurrencyField, type Employee, Field, Money, Payro
   stringField, useDateLabel, usePayrollCopy } from './shared'
 
 const tabs = ['contract', 'tax'] as const
-export function PayrollPeople({ session, person, adding = false }: { session: PayrollSession; person?: Employee; adding?: boolean }) {
+export function PayrollPeople({ session, person, adding = false }: { session: PayrollSession;
+  person?: Employee; adding?: boolean }) {
   const { t } = usePayrollCopy()
   const open = useOpenRoute()
   const [search, setSearch] = useState('')

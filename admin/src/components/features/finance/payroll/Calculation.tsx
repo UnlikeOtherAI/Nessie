@@ -8,7 +8,8 @@ import { useCalculatePay } from '../../../../facades/finance-payroll/calculation
 import { Section } from '../../../shared/PageBody'
 import { button, Money, primary, usePayrollCopy, type PayrollSession } from './shared'
 
-export function Calculation({ run, workerId, session }: { run: PayrollDetail; workerId: string; session: PayrollSession }) {
+export function Calculation({ run, workerId, session }: { run: PayrollDetail;
+  workerId: string; session: PayrollSession }) {
   const { t } = usePayrollCopy()
   const { t: policy } = useTranslation('payrollPolicy')
   const terms = session.home.employees.find(person => person.id === workerId)?.terms

@@ -14,7 +14,8 @@ export async function entryTerm(tx: Tx, period: PayrollPeriod, employeeId: strin
     if (!original?.slipDigest) return missing()
     return original.termId
   }
-  const employee = await tx.payrollEmployee.findFirst({ where: { bookId, employerId: period.employerId, id: employeeId }, select: { id: true } })
+  const employee = await tx.payrollEmployee.findFirst({ where: { bookId,
+    employerId: period.employerId, id: employeeId }, select: { id: true } })
   if (!employee) return missing()
   const term = await tx.payrollTerm.findFirst({ where: { bookId, employeeId, effectiveOn: { lte: period.endOn } },
     orderBy: { effectiveOn: 'desc' } })
@@ -26,9 +27,11 @@ export async function saveEntry(tx: Tx, period: PayrollPeriod, command: Omit<Ent
   source: Prisma.InputJsonObject = { kind: 'staff_entered' }) {
   if (period.status !== 'draft') return conflict()
   const { bookId } = period, { employeeId, sourceReference } = command
-  const termId = await entryTerm(tx, period, employeeId, command.lines.length > 0 && command.lines.every(line => !!line.time))
+  const termId = await entryTerm(tx, period, employeeId,
+    command.lines.length > 0 && command.lines.every(line => !!line.time))
   if (!period.correctsPeriodId && await tx.payrollEntry.findFirst({ where: { bookId, employeeId,
-    periodId: { not: period.id }, period: { employerId: period.employerId, correctsPeriodId: null, startOn: { lte: period.endOn },
+    periodId: { not: period.id }, period: { employerId: period.employerId,
+      correctsPeriodId: null, startOn: { lte: period.endOn },
       endOn: { gte: period.startOn } } }, select: { id: true } })) return conflict()
   const data = { termId, source, sourceReference, ...payrollAmounts(PayrollCurrencySchema.parse(period.currency),
     command.lines, !!period.correctsPeriodId) }

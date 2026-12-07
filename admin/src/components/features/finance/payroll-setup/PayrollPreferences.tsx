@@ -19,14 +19,17 @@ export function PayrollPreferences({ data, save }: { data: PayrollSetupWorkspace
   return <>
     <Section title={label('approval')}>
       <label className="flex min-h-11 items-center gap-2"><input type="checkbox" role="switch" checked={data.settings.secondApprover}
-        disabled={!data.canEdit} onChange={e => void update({ ...data.settings, secondApprover: e.target.checked }, data.today)}/>
+        disabled={!data.canEdit} onChange={e => void update({ ...data.settings,
+          secondApprover: e.target.checked }, data.today)}/>
         {label('secondApprover')}</label>
     </Section>
     <form className="grid max-w-lg gap-4" onSubmit={e => { e.preventDefault(); void update(settings) }}>
       <FormField label={label('difference')}><Input type="number" min="0" max="100" required disabled={!data.canEdit}
-        value={settings.differencePercent} onChange={e => setSettings({ ...settings, differencePercent: Number(e.target.value) })}/></FormField>
+        value={settings.differencePercent} onChange={e => setSettings({ ...settings,
+          differencePercent: Number(e.target.value) })}/></FormField>
       <Section title={label('regularItems')}>{settings.regularItems.map((item, index) => {
-        const set = (value: typeof item) => setSettings({ ...settings, regularItems: settings.regularItems.map((v, i) => i === index ? value : v) })
+        const set = (value: typeof item) => setSettings({ ...settings,
+          regularItems: settings.regularItems.map((v, i) => i === index ? value : v) })
         return <div className="grid gap-2 sm:grid-cols-3" key={index}>
           <FormField label={label('name')}><Input value={item.name} disabled={!data.canEdit} required onChange={e => set({ ...item, name: e.target.value })}/></FormField>
           <FormField label={label('itemType')}><Select disabled={!data.canEdit} value={item.kind}

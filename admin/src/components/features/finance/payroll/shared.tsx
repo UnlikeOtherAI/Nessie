@@ -31,7 +31,8 @@ export function PayrollPage({ title, back, children, actions }: {
   </div>
 }
 
-export function PayrollReadState({ error, retry, denied = false }: { error?: unknown; retry?: () => void; denied?: boolean }) {
+export function PayrollReadState({ error, retry, denied = false }: { error?: unknown;
+  retry?: () => void; denied?: boolean }) {
   const { t } = usePayrollCopy()
   if (!denied && !error) return <Skeleton variant="list" />
   return <div role="alert" className="grid justify-items-start gap-3">

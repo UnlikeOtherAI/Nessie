@@ -25,7 +25,8 @@ export const PayrollSetupCommandSchema = z.discriminatedUnion('action', [
 export const PayrollSetupRequestSchema = z.object({ key: id, command: PayrollSetupCommandSchema }).strict()
 export const PayrollSetupWorkspaceSchema = z.object({
   organizationId: id, teamId: id, today: date, canEdit: z.boolean(),
-  revision, settings: PayrollSettingsSchema, versions: z.array(z.object({ revision, effectiveOn: date, settings: PayrollSettingsSchema })),
+  revision, settings: PayrollSettingsSchema, versions: z.array(z.object({ revision,
+    effectiveOn: date, settings: PayrollSettingsSchema })),
   employers: z.array(z.object({ id, country: z.string(), people: z.number(), revision,
     versions: z.array(z.object({ revision, effectiveOn: date, details: EmployerDetailsSchema })),
     departments: z.array(z.object({ id, name, costCode: z.string(), people: z.number() })),

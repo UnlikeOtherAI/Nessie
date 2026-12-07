@@ -18,7 +18,8 @@ export function usePayrollFacts(workerId: string, asOf: string, enabled: boolean
 export function useSaveFacts(workerId: string) {
   const api = useApiClient()
   return (facts: { effectiveFrom: string; country: string; policyVersion: string; source: string;
-    expectedRevision: string; values: PayrollFactValues }) => api.post(factsPath(workerId), PayrollCountryFactsWriteSchema.parse(facts))
+    expectedRevision: string; values: PayrollFactValues }) => api.post(factsPath(workerId),
+      PayrollCountryFactsWriteSchema.parse(facts))
 }
 export function useCalculatePay(runId: string, workerId: string) {
   const api = useApiClient()

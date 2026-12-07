@@ -10,7 +10,8 @@ export function registerFinanceTeamAccessRoutes(app: FastifyInstance, deps: Rout
   const path = '/api/finance/access'
   const empty = z.object({}).strict()
   app.get(path, (request, reply) => run(request, reply, false, async actor => {
-    if (parse(empty, request.query, reply)) return FinanceTeamAccessSchema.parse(await financeTeamAccess(deps.prisma, actor))
+    if (parse(empty, request.query, reply)) return FinanceTeamAccessSchema.parse(
+      await financeTeamAccess(deps.prisma, actor))
   }))
   app.put(path, (request, reply) => run(request, reply, true, async actor => {
     if (!parse(empty, request.query, reply)) return
