@@ -131,8 +131,11 @@ class Forgejo:
         try:
             self.call("POST", f"/pulls/{number}/merge", {"Do": "manually-merged", "MergeCommitID": commit})
         except urllib.error.HTTPError as error:
-            if error.code != 405:  # 405: Forgejo already recorded the merge when main moved
-                raise
+            # 405: Forgejo already recorded the merge when main moved. Anything
+            # else leaves the pull request open, for example with a commit
+            # pushed after the candidate was composed; it queues again by itself.
+            if error.code != 405:
+                print(f"#{number} stays open after its merge as {commit[:10]}: {error.code}")
 
 
 class Repository:
