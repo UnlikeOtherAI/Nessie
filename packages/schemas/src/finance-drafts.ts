@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import { FinanceClientRefSchema, type FinanceClientRef } from './finance-clients.js'
 import { FinanceCurrencySchema, FinanceLineInputSchema, FinanceAcceptedLineSchema,
-  FINANCE_MONEY_POLICY_VERSION, FinanceCurrencyCatalogueVersionSchema, financeCurrencyCatalogueFor, type FinanceCurrency,
+  FINANCE_MONEY_POLICY_VERSION, FinanceCurrencyCatalogueVersionSchema,
+  financeCurrencyCatalogueFor, type FinanceCurrency,
   type FinanceLineInput } from './finance-money.js'
 
 export const FINANCE_DRAFT_CONTRACT_VERSION = 1 as const

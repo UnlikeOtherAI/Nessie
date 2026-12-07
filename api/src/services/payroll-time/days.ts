@@ -25,7 +25,8 @@ export const latestDays = async (tx: Tx, where: Prisma.PayrollTimeDayWhereInput)
 export async function dayTerm(tx: Tx, period: PayrollPeriod, employeeId: string, date: Date) {
   if (!period.employerId || period.correctsPeriodId || date < period.startOn || date > period.endOn) return invalid()
   const term = await tx.payrollTerm.findFirst({
-    where: { bookId: period.bookId, employeeId, employee: { employerId: period.employerId }, effectiveOn: { lte: date } },
+    where: { bookId: period.bookId, employeeId, employee: { employerId: period.employerId },
+      effectiveOn: { lte: date } },
     orderBy: { effectiveOn: 'desc' },
     include: { timeRates: true },
   })

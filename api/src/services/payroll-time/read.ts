@@ -42,7 +42,8 @@ export async function readTime(db: PrismaClient, viewer: TimeViewer, query: Time
           employeeNumber: true,
           employerId: true,
           terms: {
-            select: { id: true, departmentId: true, effectiveOn: true, currency: true, timeRates: { select: { rates: true } } },
+            select: { id: true, departmentId: true, effectiveOn: true,
+              currency: true, timeRates: { select: { rates: true } } },
             orderBy: { effectiveOn: 'desc' },
           },
         },

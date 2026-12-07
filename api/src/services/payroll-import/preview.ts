@@ -5,7 +5,8 @@ import { digest, invalid, normalizePay, payrollAmounts } from '../finance-payrol
 import type { Table } from './source.js'
 
 type Employee = { id: string; number: string; eligible: boolean; termDates: string[] }
-export type Context = { employerId: string | null; country: string | null; people: Employee[]; target: string; currency: PayrollCurrency | null; version: number }
+export type Context = { employerId: string | null; country: string | null; people: Employee[];
+  target: string; currency: PayrollCurrency | null; version: number }
 type Planned = { row: number; number: string; employeeId?: string; lines?: PayrollLine[]; terms?: Extract<PayrollCommand, {action:'terms'}> }
 const termFields = ['effective', 'job', 'country', 'currency', 'frequency', 'base'] as const
 const labels: Record<string, ImportField> = { 'pay number':'number', 'employee number':'number', currency:'currency',

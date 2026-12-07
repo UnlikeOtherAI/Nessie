@@ -98,7 +98,8 @@ function Flow({runId,selected}:{runId?:string;selected?:string}) {
     <PageBody><StepStrip label={title} current={step} steps={(['choose','map','check','done'] as const).map(id=>({id,label:t(id)}))}/>
       <fieldset disabled={busy} className="grid min-w-0 gap-4">
         {step==='choose' && people && home.data && home.canUse() && !employers.length ? <EmployerDoorway /> : step==='choose' && <>
-          {people && <EmployerField employers={employers} value={employerId} onChange={id => { setChosen(id);setData(undefined) }} />}
+          {people && <EmployerField employers={employers} value={employerId}
+            onChange={id => { setChosen(id);setData(undefined) }} />}
           <StepHeading title={t('choose')} text={t('limits')}/>
           <label>{t('file')}<Input type="file" accept=".csv,.tsv,.xlsx" onChange={e=>{setFile(e.target.files?.[0] ?? null);setData(undefined)}}/></label>
           <label>{t('paste')}<Textarea disabled={!!file} value={paste} onChange={e=>{setPaste(e.target.value);setData(undefined)}}/></label>
