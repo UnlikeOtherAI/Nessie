@@ -16,7 +16,7 @@ export type AddMember = (name: string, bytes: Buffer) => Promise<void>
 
 /** The anonymous file survives only while its handle is open, including when the server exits. */
 export async function withAccountantArchive<T>(
-  work: (add: AddMember, finish: () => Promise<{ size: number; stream: Readable }>) => Promise<T>,
+  work: (add: AddMember, finish: () => Promise<{ size: number; openStream: () => Readable }>) => Promise<T>,
   signal?: AbortSignal,
 ) {
   const filename = join(tmpdir(), 'finance-' + randomUUID())
@@ -50,7 +50,7 @@ export async function withAccountantArchive<T>(
         if (writeError) throw writeError
         zip.finalize()
         await writing
-        return { size: (await file.stat()).size, stream: file.createReadStream({ start: 0 }) }
+        return { size: (await file.stat()).size, openStream: () => file.createReadStream({ start: 0 }) }
       })
     } finally {
       zip.destroy()

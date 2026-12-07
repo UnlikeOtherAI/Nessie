@@ -77,6 +77,7 @@
   "openSlip": "Visualizza il cedolino",
   "payslipWorkerName": "Nome sul cedolino",
   "payslipFromProvider": "Importi del fornitore del servizio paghe",
+  "recipientChanged": "Il destinatario registrato all’emissione del cedolino è diverso dalla persona attualmente associata. Chiedi all’ufficio paghe di verificare il collegamento.",
   "ownSlipHelp": "Conferma la tua identità per aprire il tuo cedolino.",
   "ownSlipOpen": "Apri il mio cedolino",
   "download": "Scarica il cedolino",

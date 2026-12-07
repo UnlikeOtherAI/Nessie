@@ -1,3 +1,5 @@
+import type { EmployeeAccess } from '../finance-employee/access.js'
+import { isOwnPayslip, requireExportProof } from './recipient-access.js'
 import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -165,8 +167,9 @@ export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionCon
     })
   })
 }
-export async function readPayslip(db: PrismaClient, actor: AuthorizedActionContext, id: string, download = false) {
-  const requirements = download ? [view, payrollRules.runExport] : [view]
+export async function readPayslip(db: PrismaClient, actor: AuthorizedActionContext, id: string, download = false,
+  workingPapers?: { own: EmployeeAccess | null; receipts: Prisma.PayrollMutationCreateManyInput[] }) {
+  const requirements = download || workingPapers ? [view, payrollRules.runExport] : [view]
   const admissions = await Promise.all(requirements.map(rule => prepareFinanceNativeAccess(db, actor, rule)))
   const recheck = async () => { for (const access of admissions) await access.recheckDelivery(db) }
   try {
@@ -181,17 +184,19 @@ export async function readPayslip(db: PrismaClient, actor: AuthorizedActionConte
           term: { include: { employee: { select: { employeeNumber: true, uoaSubject: true } } } } } })
       if (!entry) return missing()
       const subject = actor.actionContext.uoaIdentity?.subject
-      // Neither the live binding nor a sealed recipient can take the staff route around fresh proof.
-      if (subject && (entry.recipient?.uoaSubject === subject || entry.term.employee.uoaSubject === subject))
-        throw new PayrollError('own_payslip')
+      if (isOwnPayslip(subject, entry)) {
+        if (!workingPapers) throw new PayrollError('own_payslip')
+        await requireExportProof(tx, actor, workingPapers.own)
+      }
       const slip = payslip(entry, entry.period)
       if (!entry.slipDigest || digest(slip) !== entry.slipDigest) throw new PayrollError('integrity')
       if (download) {
         const command = { entryId: id, periodId: entry.periodId, version: entry.period.version,
           digest: entry.slipDigest }
-        await tx.payrollMutation.create({ data: { bookId: entry.bookId, key: randomUUID(),
-          actorId: admissions[0]!.sponsorUserId,
-          inputHash: digest(command), resultId: id, action: 'download', command } })
+        const receipt = { bookId: entry.bookId, key: randomUUID(), actorId: admissions[0]!.sponsorUserId,
+          inputHash: digest(command), resultId: id, action: 'download', command }
+        if (workingPapers) workingPapers.receipts.push(receipt)
+        else await tx.payrollMutation.create({ data: receipt })
       }
       const presentation = await payslipView(tx, slip, bookScope(actor))
       for (const access of admissions) await access.consume(tx)

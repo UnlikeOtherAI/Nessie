@@ -44,7 +44,7 @@ export async function setup(t: TestContext, { signed = false, workingPapers = fa
     const source = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user',
       actorId: person.id },
       tenant: { organizationId: org.id, teamId }, actionContext: { requestId: randomUUID(),
-        ...(signed && {uoaIdentity:{ subject:person.uoaSub!, organizationId:org.externalOrgId!,
+        ...(signed && {sessionId: randomUUID(), uoaIdentity:{ subject:person.uoaSub!, organizationId:org.externalOrgId!,
           teamId:selected.externalTeamId!, tokenVersion:1 }}) } })
     if (!signed) return admitLocalFinanceHuman(db, source)
     const authority = await createFinanceHumanAuthority(db, source, [selected.externalTeamId!])
