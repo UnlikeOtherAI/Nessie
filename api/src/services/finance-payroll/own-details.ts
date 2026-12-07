@@ -35,7 +35,7 @@ export async function readOwnPayrollDetails(db: PrismaClient, access: EmployeeAc
     include: {
       employer: { select: { versions: { where: { effectiveOn: { lte: today } },
         orderBy: [{ effectiveOn: 'desc' }, { revision: 'desc' }], take: 1, select: { details: true } } } },
-      terms: { where: { effectiveOn: { lte: today } }, orderBy: { effectiveOn: 'desc' }, take: 1,
+      terms: { where: { supersededAt: null, effectiveOn: { lte: today } }, orderBy: { effectiveOn: 'desc' }, take: 1,
         include: { department: { select: { name: true } } } },
       detailRequests: { where: { requesterSubject: access.uoaSubject }, orderBy: [{ requestedAt: 'desc' }, { id: 'desc' }],
         select: requestFields },

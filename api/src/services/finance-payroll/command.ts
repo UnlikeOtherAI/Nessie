@@ -6,16 +6,16 @@ import { PayrollEntryCommandSchema, PayrollEntrySchema, PayrollRequestSchema, ty
 import type { UoaAssuranceResolver } from '@nessie/runtime'
 import { requirePayrollTeamSubjects, requireUnusedPayrollSubject } from './member-binding.js'
 import { prepareFinanceNativeAccess } from '../finance-native-access.js'
-import { conflict, digest, normalizePay, PayrollError, entryRecord, invalid, missing, payslip,
+import { conflict, digest, PayrollError, entryRecord, invalid, missing, payslip,
   slipInclude } from './records.js'
 import { commandRules, payrollRules, wasPreparedBy } from './access.js'
 import { approveDepartments, requireApprovalVisibility, requireUnrestrictedPayroll } from '../payroll-setup/approvals.js'
 import { effectiveEmployer, datedPayrollSettings } from '../payroll-setup/settings.js'
 import { runParticipation, updateParticipation } from './participation.js'
 import { validateRunDates } from './deferred.js'
-import { reviseDraftRoster } from './roster-revisions.js'
 import { entryTerm, saveEntry } from './entries.js'
 import { validatePayment, normalizePaymentCommand } from './payments.js'
+import { createPayrollCorrection, prepareTermCorrection, saveTerms } from './terms.js'
 
 export async function applyPayrollCommand(tx: Prisma.TransactionClient,
   bookId: string, actorId: string, command: PayrollCommand) {
@@ -23,51 +23,30 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient,
     if (!await tx.payrollEmployer.findFirst({ where: { id: command.employerId, bookId } })) return missing()
     await requireUnusedPayrollSubject(tx, bookId, command.employerId, command.uoaSubject)
     return (await tx.payrollEmployee.create({ data: { bookId, employerId: command.employerId,
-      employeeNumber: command.employeeNumber, payslipName: command.payslipName, uoaSubject: command.uoaSubject ?? null } })).id
+      employeeNumber: command.employeeNumber, payslipName: command.payslipName,
+      uoaSubject: command.uoaSubject ?? null } })).id
   }
   if (command.action === 'payslipName') {
     if (command.expectedName === command.payslipName || (command.expectedName && !command.reason)) return invalid()
-    const changed = await tx.payrollEmployee.updateMany({ where: { bookId, id: command.employeeId, payslipName: command.expectedName },
+    const changed = await tx.payrollEmployee.updateMany({
+      where: { bookId, id: command.employeeId, payslipName: command.expectedName },
       data: { payslipName: command.payslipName } })
     if (!changed.count) return conflict()
     return command.employeeId
   }
   if (command.action === 'member') {
     if (command.expectedSubject === command.uoaSubject || (command.expectedSubject && !command.reason)) return invalid()
-    const person = await tx.payrollEmployee.findFirst({ where: { bookId, id: command.employeeId }, select: { id: true, employerId: true } })
+    const person = await tx.payrollEmployee.findFirst({
+      where: { bookId, id: command.employeeId }, select: { id: true, employerId: true } })
     if (!person) return missing()
     await requireUnusedPayrollSubject(tx, bookId, person.employerId, command.uoaSubject, person.id)
-    const changed = await tx.payrollEmployee.updateMany({ where: { bookId, id: person.id, uoaSubject: command.expectedSubject },
+    const changed = await tx.payrollEmployee.updateMany({
+      where: { bookId, id: person.id, uoaSubject: command.expectedSubject },
       data: { uoaSubject: command.uoaSubject } })
     if (!changed.count) return conflict()
     return person.id
   }
-  if (command.action === 'terms') {
-    const { employeeId, currency, jobTitle, country, frequency } = command
-    const person = await tx.payrollEmployee.findFirst({ where: { bookId,
-      id: employeeId }, include: { employer: true } })
-    if (!person || (person.employer && person.employer.country !== country)) return invalid()
-    if (command.departmentId && (!person.employer || !await tx.payrollDepartment.findFirst({
-      where: { id: command.departmentId, bookId, employerId: person.employer.id, archived: false } }))) return missing()
-    const effectiveOn = new Date(command.effectiveOn)
-    // Earlier terms may be recorded for unused dates. A signed-off entry retains the terms used to approve it.
-    const next = await tx.payrollTerm.findFirst({ where: { bookId, employeeId, effectiveOn: { gt: effectiveOn } },
-      orderBy: { effectiveOn: 'asc' }, select: { effectiveOn: true } })
-    if (await tx.payrollEntry.findFirst({ where: { bookId, employeeId, period: { correctsPeriodId: null,
-      status: { in: ['approved', 'finalized'] }, endOn: { gte: effectiveOn }, ...(next &&
-        { startOn: { lt: next.effectiveOn } }) } },
-    select: { id: true } })) return conflict()
-    const previous = command.departmentId === undefined ? await tx.payrollTerm.findFirst({
-      where: { bookId, employeeId, effectiveOn: { lt: effectiveOn } }, orderBy: { effectiveOn: 'desc' },
-      select: { departmentId: true },
-    }) : null
-    const departmentId = command.departmentId === undefined ? previous?.departmentId : command.departmentId
-    const basePay = normalizePay(currency, command.basePay)
-    const term = await tx.payrollTerm.create({ data: { bookId, employeeId, departmentId, effectiveOn,
-      currency, jobTitle, country, frequency, basePay } })
-    await reviseDraftRoster(tx, actorId, term, person.employerId)
-    return term.id
-  }
+  if (command.action === 'terms') return saveTerms(tx, bookId, actorId, command)
   if (command.action === 'period') {
     if (command.startOn > command.endOn) return invalid()
     await validateRunDates(tx, bookId, command)
@@ -84,14 +63,8 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient,
   if (command.action === 'participation') return invalid() // savePayroll also records the term and version in the mutation.
   if (command.action === 'entry') return saveEntry(tx, period, command)
   if (command.action === 'markPaid' || command.action === 'undoPayment') return validatePayment(tx, period, command)
-  if (command.action === 'correct') {
-    if (period.status !== 'finalized') return conflict()
-    const { revision: settingsRevision, settings } = await datedPayrollSettings(tx, bookId, period.payOn)
-    return (await tx.payrollPeriod.create({ data: { bookId, employerId: period.employerId, settingsRevision,
-      secondApprover: settings.secondApprover, correctsPeriodId: period.id, reason: command.reason,
-      currency: period.currency, startOn: period.startOn, endOn: period.endOn,
-      payOn: period.payOn, taxPayOn: period.taxPayOn } })).id
-  }
+  if (command.action === 'correct') return createPayrollCorrection(tx, period, command.reason)
+  if (command.action === 'prepareTermCorrection') return prepareTermCorrection(tx, period, command)
   const approving = command.action === 'approve'
   if (period.status !== (approving ? 'draft' : 'approved')) return conflict()
   if (approving && period.secondApprover && await wasPreparedBy(tx, bookId, period.id, actorId)) throw new PayrollError('second_approver')

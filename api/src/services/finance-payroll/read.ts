@@ -6,7 +6,7 @@ import { nextPayrollPeriod } from '../payroll-setup/schedule.js'
 import { deferredPayroll } from './deferred.js'
 import { departmentPeriods } from './participation-scope.js'
 import { canSignRun, runParticipation } from './participation.js'
-import { payrollReview } from './review.js'
+import { payrollReview, staleTermEmployees } from './review.js'
 import { approvalLimits, payrollVisibilityLimit } from '../payroll-setup/approvals.js'
 import { approvalAttention } from './run-attention.js'
 import { payslipView } from './payslip-view.js'
@@ -59,7 +59,8 @@ export async function payrollHome(db: PrismaClient, actor: AuthorizedActionConte
     const snapshot = await db.$transaction(async tx => {
       const restricted = limit !== null
       const employees = peopleVisible && finalLimit === null ? await tx.payrollEmployee.findMany({ where: { book },
-        orderBy: { employeeNumber: 'asc' }, include: { terms: { orderBy: { effectiveOn: 'desc' },
+        orderBy: { employeeNumber: 'asc' }, include: { terms: { orderBy: [{ effectiveOn: 'desc' },
+          { supersededAt: { sort: 'desc', nulls: 'first' } }],
           include: { department: { select: { name: true } } } } } }) : []
       const periods = runsVisible ? await tx.payrollPeriod.findMany({ where: { book, ...(!readDraft && { status: 'finalized' }),
         ...(restricted && { OR: [...(finalLimit === null ? [{ status: 'finalized' as const }] : []),
@@ -76,8 +77,10 @@ export async function payrollHome(db: PrismaClient, actor: AuthorizedActionConte
       const deferredPeople = choose && grants.has('runCreate') && grants.has('peopleView') && periods[0]
         ? await deferredPayroll(tx, periods[0].bookId) : []
       return { deferredPeople, employees: employees.map(employee => ({ id: employee.id, employerId: employee.employerId,
-        employeeNumber: employee.employeeNumber, uoaSubject: employee.uoaSubject, payslipName: employee.payslipName, terms: employee.terms.map(term => ({ ...termRecord(term),
-          departmentId: term.departmentId, departmentName: term.department?.name ?? null })) })),
+        employeeNumber: employee.employeeNumber, uoaSubject: employee.uoaSubject, payslipName: employee.payslipName,
+        terms: employee.terms.map(term => ({ ...termRecord(term),
+          departmentId: term.departmentId, departmentName: term.department?.name ?? null,
+          replacesTermId: term.replacesTermId, reason: term.reason, superseded: !!term.supersededAt })) })),
         periods: periods.map(p => ({ ...periodRecord(p), ...(restricted && { reason: null }),
           attention: approvalRuns.has(p.id) ? 'approve' : p.status === 'approved' && !restricted && grants.has('runEdit')
             ? 'finish' : undefined })),
@@ -123,21 +126,26 @@ export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionCon
         if (entry.slipDigest !== digest(slip)) throw new PayrollError('integrity')
         return { ...slip.entry, ...department }
       })
-      const participation = await runParticipation(tx, period, limit === null ? entries.map(e => e.employeeId)
-        : (await tx.payrollEntry.findMany({ where: { periodId: id }, select: { employeeId: true } })).map(e => e.employeeId))
-      const canSee = (p: { departmentId: string | null }) => limit === null || (!!p.departmentId && limit.includes(p.departmentId))
+      const runEmployees = limit === null ? entries : await tx.payrollEntry.findMany({
+        where: { periodId: id }, select: { employeeId: true },
+      })
+      const participation = await runParticipation(tx, period, runEmployees.map(e => e.employeeId))
+      const canSee = (p: { departmentId: string | null }) =>
+        limit === null || (!!p.departmentId && limit.includes(p.departmentId))
       const outstandingPeople = participation.outstandingPeople.filter(canSee)
       const excludedPeople = participation.excludedPeople.filter(canSee)
       const participationHistory = participation.participationHistory.filter(canSee)
-      const decision = await canSignRun(tx, period, actor.actor.actorId, { limit: await approvalLimits(tx, scope, actor.actor.actorId),
+      const staleTermEmployeeIds = await staleTermEmployees(tx, period, entries)
+      const approvalLimit = await approvalLimits(tx, scope, actor.actor.actorId)
+      const decision = await canSignRun(tx, period, actor.actor.actorId, { limit: approvalLimit,
         departmentIds: [...entries, ...excludedPeople].map(e => e.departmentId),
         signed: period.approvals.filter(a => a.version === period.version).map(a => a.groupKey),
-        outstanding: outstandingPeople.length, entryCount: period._count.entries + excludedPeople.length, permitted: grants.has('runApprove') })
+        staleTerms: staleTermEmployeeIds.length, outstanding: outstandingPeople.length, entryCount: period._count.entries + excludedPeople.length, permitted: grants.has('runApprove') })
       const mayEdit = limit === null && grants.has('runEdit') && grants.has('peopleView')
       const review = await payrollReview(tx, period, entries, limit, mayEdit)
       const payments = await payrollPaymentState(tx, period, entries.map(entry => entry.id), limit === null)
       return { ...periodRecord(period), ...(limit !== null && { reason: null }), ...review,
-        ...decision, entries, payments, outstandingPeople, excludedPeople, participationHistory,
+        ...decision, entries, staleTermEmployeeIds, payments, outstandingPeople, excludedPeople, participationHistory,
         paperDownloads: limit === null && period.status === 'finalized' ? (await tx.payrollMutation.findMany({
           where: { bookId: period.bookId, resultId: period.id, action: 'working_papers_download' },
           orderBy: [{ createdAt: 'desc' }, { key: 'asc' }], select: { key: true, createdAt: true },

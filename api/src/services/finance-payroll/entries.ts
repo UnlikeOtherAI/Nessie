@@ -17,7 +17,8 @@ export async function entryTerm(tx: Tx, period: PayrollPeriod, employeeId: strin
   const employee = await tx.payrollEmployee.findFirst({ where: { bookId,
     employerId: period.employerId, id: employeeId }, select: { id: true } })
   if (!employee) return missing()
-  const term = await tx.payrollTerm.findFirst({ where: { bookId, employeeId, effectiveOn: { lte: period.endOn } },
+  const term = await tx.payrollTerm.findFirst({
+    where: { bookId, employeeId, supersededAt: null, effectiveOn: { lte: period.endOn } },
     orderBy: { effectiveOn: 'desc' } })
   if (!term || term.currency !== period.currency) return invalid()
   if (!datedLines && term.effectiveOn > period.startOn) {

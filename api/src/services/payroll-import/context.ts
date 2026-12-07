@@ -19,7 +19,7 @@ export async function importContext(tx: Prisma.TransactionClient, bookId: string
   if (employerId && !employer) return missing()
   const people = await tx.payrollEmployee.findMany({ where:{ bookId,
     employerId: employerId ?? null }, select:{ id:true, employeeNumber:true, uoaSubject:true,
-    terms:{ where:period ? { effectiveOn:{ lte:period.endOn } } : {}, orderBy:{ effectiveOn:'desc' },
+    terms:{ where:{ supersededAt:null, ...(period && { effectiveOn:{ lte:period.endOn } }) }, orderBy:{ effectiveOn:'desc' },
       ...(period && !hoursId && { take:1 }), select:{ id:true,currency:true, effectiveOn:true,
         ...(hoursId && { timeRates:{select:{rates:true}} }) } } } })
   const occupied = hoursId ? await latestDays(tx, { bookId, periodId:hoursId }) : []

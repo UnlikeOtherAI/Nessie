@@ -68,7 +68,8 @@ export function PayrollRuns({ session, adding }: { session: PayrollSession; addi
   const missing = employees.filter(p => !p.terms.length)
   const periodName = (p: PayrollPeriod) => [p.correctsPeriodId && t('correction'), date(p.startOn), '–', date(p.endOn)].filter(Boolean).join(' ')
   const attention = [
-    ...periods.flatMap(p => p.attention ? [{ title: [periodName(p), !singleEmployer && employers.find(e => e.id === p.employerId)?.legalName]
+    ...periods.flatMap(p => p.attention ? [{
+      title: [periodName(p), !singleEmployer && employers.find(e => e.id === p.employerId)?.legalName]
         .filter(Boolean).join(' · '),
       status: t(p.attention === 'approve' ? 'attentionApprove' : 'attentionFinish'), path: runPath(p.id) }] : []),
     ...(session.home.deferredPeople ?? []).map(p => ({
@@ -164,7 +165,9 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
     {run.taxPayOn && run.taxPayOn !== run.payOn && <p>{t('taxPayOn')} · {date(run.taxPayOn)}</p>}
     {run.correctsPeriodId && <div><p>{run.reason}</p><button className="admin-button admin-button-secondary"
       onClick={() => { void open(runPath(run.correctsPeriodId!)) }}>{t('openOriginal')}</button></div>}
-    <RunGuidance run={run} commands={allowedCommands} needsPreparation={run.outstandingPeople.length > 0} />
+    {!!run.staleTermEmployeeIds?.length && <p role="status">{t('staleRunTermsHelp')}</p>}
+    <RunGuidance run={run} commands={allowedCommands}
+      needsPreparation={run.outstandingPeople.length > 0 || !!run.staleTermEmployeeIds?.length} />
     {run.excludedPeople.length > 0 && <p>{t('runPeopleCount', { count: allRows.length })} · {t('leftOutCount', { count: run.excludedPeople.length })}</p>}
     {run.status === 'finalized' && tab !== 'payments' && <div className="flex flex-wrap items-center gap-2">
       <RunPaymentSummary run={run} />
@@ -203,6 +206,7 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
         { key: 'net', align: 'right', header: t('net'), render: p =>
           p.entry ? <Money amount={p.entry.net} currency={run.currency} /> : missingAmount },
         { key: 'state', header: t('status'), render: p => {
+          if (run.staleTermEmployeeIds?.includes(p.id)) return <Pill size="sm" tone="warning">{t('staleRunTerms')}</Pill>
           const state = p.entry ? t(p.entry.source.kind === 'calculated' ? 'calculated' : 'entered') : null
           if (run.correctsPeriodId) return state ?? t('noAdjustment')
           const person = p.entry ?? outstanding.get(p.id) ?? excluded.get(p.id)

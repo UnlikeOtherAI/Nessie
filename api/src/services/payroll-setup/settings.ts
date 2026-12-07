@@ -42,7 +42,7 @@ export async function readPayrollSetup(db: PrismaClient, actor: AuthorizedAction
     // Count only the term in force for each person. Never load pay or personal details into the setup response.
     const counts = book ? await tx.$queryRaw<{ id: string; people: number }[]>`
       SELECT d.department_id AS id, count(*)::int AS people FROM
-        (SELECT DISTINCT ON (employee_id) department_id FROM payroll_terms WHERE book_id = ${book.id}::uuid
+        (SELECT DISTINCT ON (employee_id) department_id FROM payroll_terms WHERE book_id = ${book.id}::uuid AND superseded_at IS NULL
          AND effective_on <= ${today}::date ORDER BY employee_id, effective_on DESC) d
       WHERE d.department_id IS NOT NULL GROUP BY d.department_id` : []
     const people = new Map(counts.map(row => [row.id, row.people]))
@@ -65,19 +65,21 @@ async function archiveDepartment(tx: Tx, bookId: string, actorId: string, id: st
   if (replacementId && (replacementId === id || !await tx.payrollDepartment.findFirst({
     where: { bookId, employerId: department.employerId, id: replacementId, archived: false } }))) return conflict()
   const today = new Date(dateString(new Date()))
-  const current = await tx.payrollTerm.findMany({ where: { bookId, effectiveOn: { lte: today },
+  const current = await tx.payrollTerm.findMany({ where: { bookId, supersededAt: null, effectiveOn: { lte: today },
     employee: { employerId: department.employerId } },
     orderBy: [{ employeeId: 'asc' }, { effectiveOn: 'desc' }], distinct: ['employeeId'] })
   const assigned = current.filter(term => term.departmentId === id)
   // A scheduled immutable term must be resolved before its department can be retired.
-  if (await tx.payrollTerm.count({ where: { bookId, departmentId: id, effectiveOn: { gt: today } } })
+  if (await tx.payrollTerm.count({ where: { bookId, supersededAt: null, departmentId: id,
+    effectiveOn: { gt: today } } })
     || assigned.length && !replacementId) return conflict()
   for (const term of assigned) {
     if (term.effectiveOn.getTime() === today.getTime() || await tx.payrollEntry.findFirst({ where: {
       employeeId: term.employeeId, period: { endOn: { gte: today }, status: { in: ['approved', 'finalized'] } },
     }, select: { id: true } })) return conflict()
     const { employeeId, jobTitle, country, currency, frequency, basePay } = term
-    const replacement = await tx.payrollTerm.create({ data: { bookId, employeeId, jobTitle, country, currency, frequency, basePay,
+    const replacement = await tx.payrollTerm.create({ data: {
+      bookId, employeeId, jobTitle, country, currency, frequency, basePay,
       effectiveOn: today, departmentId: replacementId } })
     await reviseDraftRoster(tx, actorId, replacement, department.employerId)
   }

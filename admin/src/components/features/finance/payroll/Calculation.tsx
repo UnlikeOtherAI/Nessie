@@ -12,7 +12,7 @@ export function Calculation({ run, workerId, session }: { run: PayrollDetail;
   workerId: string; session: PayrollSession }) {
   const { t } = usePayrollCopy()
   const { t: policy } = useTranslation('payrollPolicy')
-  const terms = session.home.employees.find(person => person.id === workerId)?.terms
+  const terms = session.home.employees.find(person => person.id === workerId)?.terms.filter(term => !term.superseded)
   const country = terms?.find(term => term.effectiveOn <= run.endOn)?.country ?? ''
   const calc = useCalculatePay(run.id, workerId)
   const [result, setResult] = useState<{ preview: PayrollPreview; version: number; key: string } | null>(null)
