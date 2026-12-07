@@ -33,5 +33,5 @@ export const draftReader = (grants: Set<Rule>) => (['runEdit', 'runApprove', 'ru
 export const wasPreparedBy = async (tx: import('@prisma/client').Prisma.TransactionClient, bookId: string, periodId: string, actorId: string) =>
   !!await tx.payrollMutation.findFirst({ where: { bookId, actorId, OR: [
     { action: { in: ['period', 'correct'] }, resultId: periodId },
-    { action: { in: ['entry', 'calculate'] }, command: { path: ['periodId'], equals: periodId } },
+    { action: { in: ['entry', 'calculate', 'import', 'undoImport'] }, command: { path: ['periodId'], equals: periodId } },
   ] }, select: { key: true } })

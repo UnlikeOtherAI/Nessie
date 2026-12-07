@@ -191,18 +191,18 @@ try {
     'http://schemas.microsoft.com/office/excel/2006/main',
     'http://schemas.microsoft.com/office/excel/2006/2',
   ]);
-  const xmlEvents = (xml, onOpen, onClose) => {
+  const xmlEvents = (xml, onOpen, onClose, onText) => {
     const parser = new SaxesParser({ xmlns: true });
     parser.on('doctype', () => fail('INVALID_SOURCE', 'Workbook XML document types are unsupported.'));
     parser.on('error', () => fail('INVALID_SOURCE', 'Workbook XML is malformed.'));
+    if (onText) parser.on('text', onText);
     parser.on('opentag', onOpen); if (onClose) parser.on('closetag', onClose);
     const encoding = xml[0] === 0xff && xml[1] === 0xfe ? 'utf-16le'
       : xml[0] === 0xfe && xml[1] === 0xff ? 'utf-16be' : 'utf-8';
     parser.write(new TextDecoder(encoding, { fatal: true }).decode(xml)).close();
   };
-  const hasSavedEmptyCache = (name, address) => {
-    if (!emptyFormulaCaches.has(name)) {
-      const present = new Set(), metadata = workbook.Workbook?.Sheets?.find(sheet => sheet.name === name);
+  const worksheetXml = name => {
+      const metadata = workbook.Workbook?.Sheets?.find(sheet => sheet.name === name);
       const relationships = archiveXml.get('xl/_rels/workbook.xml.rels');
       let target;
       if (relationships && metadata?.id) xmlEvents(relationships, tag => {
@@ -211,7 +211,11 @@ try {
           && tag.attributes.TargetMode?.value !== 'External') target = tag.attributes.Target?.value;
       });
       const path = typeof target === 'string' ? posix.normalize(target.startsWith('/') ? target.slice(1) : 'xl/' + target) : null;
-      const xml = path ? archiveXml.get(path) : null;
+      return path ? archiveXml.get(path) : null;
+  };
+  const hasSavedEmptyCache = (name, address) => {
+    if (!emptyFormulaCaches.has(name)) {
+      const present = new Set(), xml = worksheetXml(name);
       if (xml) {
         const needed = new Set(Object.entries(workbook.Sheets[name]).flatMap(([key, cell]) =>
           cell && typeof cell === 'object' && (cell.f || cell.F) && cell.v === '' ? [key] : []));
@@ -230,6 +234,21 @@ try {
   const sheets = workbook.SheetNames.map(name => {
     const sheet = workbook.Sheets[name];
     if (!sheet) fail('INVALID_SOURCE', 'A worksheet could not be read.');
+    // Payroll must use the saved decimal literal before SheetJS converts it to binary64.
+    const literals = new Map();
+    if (workerData.exactXlsxValues) {
+      const xml = worksheetXml(name);
+      if (!xml) fail('INVALID_SOURCE', 'The worksheet XML is missing.');
+      let address, reading = false;
+      xmlEvents(xml, tag => {
+        if (!spreadsheetNamespaces.has(tag.uri)) return;
+        if (tag.local === 'c') address = tag.attributes.r?.value;
+        if (tag.local === 'v' && address) { reading = true; literals.set(address, ''); }
+      }, tag => {
+        if (tag.local === 'v') reading = false;
+        if (tag.local === 'c') address = null;
+      }, text => { if (reading) literals.set(address, literals.get(address) + text); });
+    }
     let lastRow = -1, lastColumn = -1;
     for (const address of Object.keys(sheet)) {
       if (address.startsWith('!')) continue;
@@ -263,6 +282,13 @@ try {
         if (typeof value === 'number' && !Number.isFinite(value)) fail('INVALID_SOURCE', 'A worksheet has an invalid number.');
         if (typeof value === 'string' && value.length > limits.cellCharacters)
           fail('CELL_LIMIT', 'A worksheet cell exceeds the 4,000 character limit.');
+        if (workerData.exactXlsxValues && cell) {
+          if (cell.f || cell.F) fail('INVALID_SOURCE', 'Save formulas as values before importing.');
+          if (cell.t === 'n') {
+            value = literals.get(XLSX.utils.encode_cell({ r, c }));
+            if (typeof value !== 'string') fail('INVALID_SOURCE', 'Missing saved numeric value.');
+          }
+        }
         values.push(value);
       }
       rows.push({ ordinal: r + 1, values, issues });
