@@ -178,7 +178,6 @@ export const registerMcpEndpointRoutes = (
       const inheritMailboxAccess = 'mcpAccessInheritanceEnabled' in request && request.mcpAccessInheritanceEnabled === true
         && credential.scopes.includes('mail_read')
       const contextFor = (teamActor: AuthorizedActionContext): McpToolContext => ({
-        inheritMailboxAccess,
         mail: mailFor(teamActor, inheritMailboxAccess, async () => {
           const token = request.headers.authorization?.slice('Bearer '.length).trim()
           if (!token) return null

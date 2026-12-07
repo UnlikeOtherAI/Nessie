@@ -7,7 +7,7 @@ import { listCommsConnectionsForActor } from '../../services/comms/owned-connect
 import { startCommsOAuth } from '../../services/comms/oauth-start.js'
 import { listGrantedMailboxes } from '../../services/mcp-agent/mailbox-grants.js'
 import { mailActorOf } from '../../services/mcp-agent/mailbox-selection.js'
-import { inheritedMicrosoftAccounts } from './clients-mail-accounts.js'
+import { inheritedMicrosoftAccounts, inheritsMailboxAccess } from './clients-mail-accounts.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
 import { requireChannelPublicOrigin, withChannelManagement } from './clients-channels.js'
@@ -64,7 +64,7 @@ export const clientsMailboxConnectTools = (): McpToolDefinition[] => [
         return id.success ? [id.data.createdConnectionId] : []
       }))
       const selected = selectedProvider === 'google'
-        ? (context.scopes.includes('mail_read') ? (await listGrantedMailboxes(context.prisma, actor, context.inheritMailboxAccess))
+        ? (context.scopes.includes('mail_read') ? (await listGrantedMailboxes(context.prisma, actor, inheritsMailboxAccess(context)))
           .filter(row => row.source === 'gmail').map(row => row.accountId) : [])
         : await inheritedMicrosoftAccounts(context)
       return listCommsConnectionsForActor(context.prisma, actor, {
