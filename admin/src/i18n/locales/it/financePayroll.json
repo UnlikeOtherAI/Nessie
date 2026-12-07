@@ -7,7 +7,7 @@
   "addPerson": "Aggiungi una persona",
   "payNumber": "Matricola",
   "personNumber": "Matricola {{number}}",
-  "searchNumber": "Cerca per matricola",
+  "searchNumber": "Cerca per nome o matricola",
   "contract": "Retribuzione e contratto",
   "tax": "Dati fiscali e previdenziali",
   "changeTerms": "Modifica retribuzione o contratto",
@@ -117,5 +117,12 @@
   "differenceRule": "Dall’ultima elaborazione conclusa, l’importo percepito è cambiato di oltre il {{percent}} % oppure è stata aggiunta o rimossa una voce.",
   "previousPay": "Importo percepito in precedenza",
   "difference": "Differenza",
-  "noDifferences": "Nessuna variazione da mostrare per i pagamenti confrontabili."
+  "noDifferences": "Nessuna variazione da mostrare per i pagamenti confrontabili.",
+  "personAndNumber": "Nome e matricola",
+  "linkedMember": "Membro del team collegato",
+  "noLinkedMember": "Nessun membro collegato",
+  "changeMember": "Cambia membro del team",
+  "unlinkMember": "Scollega membro",
+  "membersUnavailable": "Impossibile caricare i membri del team.",
+  "memberSlipAccess": "Il membro può vedere le buste paga finalizzate durante il collegamento. Scollegandolo, perde l’accesso."
 }

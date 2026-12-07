@@ -4,7 +4,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { PayrollEntryCommandSchema, PayrollEntrySchema, PayrollRequestSchema, type PayrollCommand,
   type PayrollLine } from '@nessie/schemas/finance-payroll-records'
 import type { UoaAssuranceResolver } from '@nessie/runtime'
-import { listTeamMembers, resolveUoaRosterTeam, withUoaRosterSubjectAssertion } from '@nessie/team-admin'
+import { requirePayrollTeamSubjects } from './member-binding.js'
 import { prepareFinanceNativeAccess } from '../finance-native-access.js'
 import { conflict, digest, normalizePay, PayrollError, entryRecord, invalid, missing, payslip,
   slipInclude } from './records.js'
@@ -19,6 +19,14 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient,
     if (!await tx.payrollEmployer.findFirst({ where: { id: command.employerId, bookId } })) return missing()
     return (await tx.payrollEmployee.create({ data: { bookId, employerId: command.employerId,
       employeeNumber: command.employeeNumber, uoaSubject: command.uoaSubject ?? null } })).id
+  }
+  if (command.action === 'member') {
+    const person = await tx.payrollEmployee.findFirst({ where: { bookId, id: command.employeeId }, select: { id: true } })
+    if (!person) return missing()
+    const changed = await tx.payrollEmployee.updateMany({ where: { bookId, id: person.id, uoaSubject: command.expectedSubject },
+      data: { uoaSubject: command.uoaSubject } })
+    if (!changed.count) return conflict()
+    return person.id
   }
   if (command.action === 'terms') {
     const { employeeId, currency, jobTitle, country, frequency } = command
@@ -152,14 +160,9 @@ export async function savePayroll(db: PrismaClient, actor: AuthorizedActionConte
   if (!parsed.success) return invalid()
   const { key, command } = parsed.data
   return writePayroll(db, actor, { key, action: command.action, intent: command, prepare: async () => {
-    if (command.action !== 'employee' || !command.uoaSubject) return
-    const identity = actor.actionContext.uoaIdentity
-    const team = await resolveUoaRosterTeam(db, { organizationId: actor.tenant.organizationId,
-      teamId: actor.tenant.teamId! })
-    if (!team || !identity) return missing()
-    const roster = await withUoaRosterSubjectAssertion(team, identity, { assuranceResolver })
-    const page = await listTeamMembers(team, { status: 'ACTIVE', limit: 1, subjectIds: [command.uoaSubject] }, roster)
-    if (!page.items.some(member => member.uoaSub === command.uoaSubject)) return missing()
+    if ((command.action === 'employee' || command.action === 'member') && command.uoaSubject) {
+      await requirePayrollTeamSubjects(db, actor, [command.uoaSubject], assuranceResolver)
+    }
   }, run: async (tx, bookId, actorId) => ({ id: await applyPayrollCommand(tx,
     bookId, actorId, command), audit: command }) })
 }

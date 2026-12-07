@@ -7,7 +7,7 @@
   "addPerson": "Añadir una persona",
   "payNumber": "Número de empleado",
   "personNumber": "Número de empleado {{number}}",
-  "searchNumber": "Buscar por número de empleado",
+  "searchNumber": "Buscar por nombre o número de empleado",
   "contract": "Retribución y contrato",
   "tax": "Datos fiscales y de seguros",
   "changeTerms": "Cambiar retribución o contrato",
@@ -117,5 +117,12 @@
   "differenceRule": "Desde la última nómina finalizada, el importe percibido ha cambiado más de un {{percent}} % o se ha añadido o eliminado un concepto.",
   "previousPay": "Importe percibido anterior",
   "difference": "Diferencia",
-  "noDifferences": "No hay cambios que mostrar en los pagos comparables."
+  "noDifferences": "No hay cambios que mostrar en los pagos comparables.",
+  "personAndNumber": "Nombre y número de empleado",
+  "linkedMember": "Miembro del equipo vinculado",
+  "noLinkedMember": "Ningún miembro vinculado",
+  "changeMember": "Cambiar miembro del equipo",
+  "unlinkMember": "Desvincular miembro",
+  "membersUnavailable": "No se pudieron cargar los miembros del equipo.",
+  "memberSlipAccess": "El miembro puede ver las nóminas cerradas mientras estaba vinculado. Al desvincularlo, pierde el acceso."
 }

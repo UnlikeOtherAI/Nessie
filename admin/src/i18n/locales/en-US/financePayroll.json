@@ -7,7 +7,7 @@
   "addPerson": "Add a person",
   "payNumber": "Pay number",
   "personNumber": "Pay number {{number}}",
-  "searchNumber": "Search by pay number",
+  "searchNumber": "Search by name or pay number",
   "contract": "Pay and contract",
   "tax": "Tax and insurance details",
   "changeTerms": "Change pay or contract",
@@ -117,5 +117,12 @@
   "differenceRule": "Pay received changed by more than {{percent}}%, or a pay item was added or removed, since the previous finished run.",
   "previousPay": "Previous pay received",
   "difference": "Difference",
-  "noDifferences": "No changes to show for comparable payments."
+  "noDifferences": "No changes to show for comparable payments.",
+  "personAndNumber": "Person and pay number",
+  "linkedMember": "Linked team member",
+  "noLinkedMember": "No team member linked",
+  "changeMember": "Change team member",
+  "unlinkMember": "Unlink team member",
+  "membersUnavailable": "Team members could not be loaded.",
+  "memberSlipAccess": "The member can see payslips finalized while linked. Removing the link revokes their access."
 }

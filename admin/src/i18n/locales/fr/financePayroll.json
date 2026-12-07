@@ -7,7 +7,7 @@
   "addPerson": "Ajouter une personne",
   "payNumber": "Matricule",
   "personNumber": "Matricule {{number}}",
-  "searchNumber": "Rechercher par matricule",
+  "searchNumber": "Rechercher par nom ou matricule",
   "contract": "Rémunération et contrat",
   "tax": "Informations fiscales et sociales",
   "changeTerms": "Modifier la rémunération ou le contrat",
@@ -117,5 +117,12 @@
   "differenceRule": "Depuis la dernière paie clôturée, le montant versé a varié de plus de {{percent}} % ou une rubrique a été ajoutée ou supprimée.",
   "previousPay": "Montant versé précédemment",
   "difference": "Écart",
-  "noDifferences": "Aucun changement à afficher pour les paiements comparables."
+  "noDifferences": "Aucun changement à afficher pour les paiements comparables.",
+  "personAndNumber": "Nom et matricule",
+  "linkedMember": "Membre de l’équipe associé",
+  "noLinkedMember": "Aucun membre associé",
+  "changeMember": "Changer de membre",
+  "unlinkMember": "Dissocier le membre",
+  "membersUnavailable": "Impossible de charger les membres de l’équipe.",
+  "memberSlipAccess": "Le membre peut voir les bulletins de paie finalisés pendant son association. La dissociation révoque son accès."
 }

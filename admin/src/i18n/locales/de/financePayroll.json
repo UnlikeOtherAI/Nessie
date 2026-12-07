@@ -7,7 +7,7 @@
   "addPerson": "Person hinzufügen",
   "payNumber": "Personalnummer",
   "personNumber": "Personalnummer {{number}}",
-  "searchNumber": "Nach Personalnummer suchen",
+  "searchNumber": "Nach Name oder Personalnummer suchen",
   "contract": "Vergütung und Vertrag",
   "tax": "Steuer- und Versicherungsangaben",
   "changeTerms": "Vergütung oder Vertrag ändern",
@@ -117,5 +117,12 @@
   "differenceRule": "Seit der letzten abgeschlossenen Abrechnung hat sich die Auszahlung um mehr als {{percent}} % geändert oder ein Lohnbestandteil ist hinzugekommen oder entfallen.",
   "previousPay": "Vorherige Auszahlung",
   "difference": "Differenz",
-  "noDifferences": "Bei den vergleichbaren Zahlungen sind keine Änderungen anzuzeigen."
+  "noDifferences": "Bei den vergleichbaren Zahlungen sind keine Änderungen anzuzeigen.",
+  "personAndNumber": "Name und Personalnummer",
+  "linkedMember": "Verknüpftes Teammitglied",
+  "noLinkedMember": "Kein Teammitglied verknüpft",
+  "changeMember": "Teammitglied ändern",
+  "unlinkMember": "Verknüpfung aufheben",
+  "membersUnavailable": "Teammitglieder konnten nicht geladen werden.",
+  "memberSlipAccess": "Das Mitglied sieht Abrechnungen, die während der Verknüpfung abgeschlossen wurden. Das Aufheben der Verknüpfung entzieht den Zugriff."
 }
