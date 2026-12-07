@@ -148,5 +148,7 @@
   "paymentDetails": "Payment details for {{number}}",
   "paymentStaff": "Payroll staff",
   "paymentRecordedBy": "Recorded by {{name}} on {{date}}",
-  "paymentUndoneBy": "Undone by {{name}} on {{date}}"
+  "paymentUndoneBy": "Undone by {{name}} on {{date}}",
+  "paymentPerson": "Person",
+  "paymentUndoReason": "Reason for undoing"
 }

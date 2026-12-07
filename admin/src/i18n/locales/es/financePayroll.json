@@ -148,5 +148,7 @@
   "paymentDetails": "Detalles del pago de {{number}}",
   "paymentStaff": "Personal de nóminas",
   "paymentRecordedBy": "Registrado por {{name}} el {{date}}",
-  "paymentUndoneBy": "Anulado por {{name}} el {{date}}"
+  "paymentUndoneBy": "Anulado por {{name}} el {{date}}",
+  "paymentPerson": "Persona",
+  "paymentUndoReason": "Motivo para deshacer"
 }

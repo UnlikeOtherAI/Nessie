@@ -148,5 +148,7 @@
   "paymentDetails": "Podrobnosti platby pro {{number}}",
   "paymentStaff": "Mzdová účtárna",
   "paymentRecordedBy": "Záznam zadal/a {{name}} dne {{date}}",
-  "paymentUndoneBy": "Záznam zrušil/a {{name}} dne {{date}}"
+  "paymentUndoneBy": "Záznam zrušil/a {{name}} dne {{date}}",
+  "paymentPerson": "Osoba",
+  "paymentUndoReason": "Důvod zrušení"
 }

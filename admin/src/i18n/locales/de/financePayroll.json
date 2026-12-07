@@ -148,5 +148,7 @@
   "paymentDetails": "Zahlungsdetails für {{number}}",
   "paymentStaff": "Lohnbuchhaltung",
   "paymentRecordedBy": "Erfasst von {{name}} am {{date}}",
-  "paymentUndoneBy": "Rückgängig gemacht von {{name}} am {{date}}"
+  "paymentUndoneBy": "Rückgängig gemacht von {{name}} am {{date}}",
+  "paymentPerson": "Person",
+  "paymentUndoReason": "Grund für die Rücknahme"
 }

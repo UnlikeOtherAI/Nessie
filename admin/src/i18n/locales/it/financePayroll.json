@@ -148,5 +148,7 @@
   "paymentDetails": "Dettagli del pagamento per {{number}}",
   "paymentStaff": "Ufficio paghe",
   "paymentRecordedBy": "Registrato da {{name}} il {{date}}",
-  "paymentUndoneBy": "Annullato da {{name}} il {{date}}"
+  "paymentUndoneBy": "Annullato da {{name}} il {{date}}",
+  "paymentPerson": "Persona",
+  "paymentUndoReason": "Motivo dell’annullamento"
 }

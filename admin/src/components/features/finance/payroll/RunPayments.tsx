@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import type { PayrollDetail } from '@nessie/schemas/finance-payroll-records'
-import { PAYROLL_PRECISION } from '@nessie/schemas/finance-payroll-records'
+import { PAYROLL_PRECISION, type PayrollDetail } from '@nessie/schemas/finance-payroll-records'
 import { payrollPersonLabel } from '../../../../facades/finance-payroll/person-label'
 import { formatExactCurrency } from '../../../../facades/finance-display-money'
 import { DataTable } from '../../../shared/DataTable'
@@ -112,7 +111,7 @@ function PaymentHistory({ session, run, canUndo }: { session?: PayrollSession; r
         batchId: undo.batch.id, reason: stringField(form, 'reason'),
       })} saved={() => { setUndo(null); session.refresh() }}>
         <p>{t('paymentUndoHelp', { count: undo.batch.entryIds.length, date: date(undo.batch.paidOn) })}</p>
-        <Field label={t('reason')}><input className={control} name="reason" required maxLength={250} /></Field>
+        <Field label={t('paymentUndoReason')}><input className={control} name="reason" required maxLength={250} /></Field>
         <div><button type="button" className={button} onClick={() => setUndo(null)}>{t('cancel')}</button></div>
       </CommandForm>)}
   </Section>
@@ -173,7 +172,7 @@ export function RunPayments({ session, run }: { session: PayrollSession; run: Pa
             && <input type="checkbox" checked={selected.includes(entry.id)} disabled={reviewVersion !== version}
               aria-label={t('paymentSelectPerson', { number: payrollPersonLabel(entry) })} onChange={() => toggle(entry.id)} />,
         }] : []),
-        { key: 'recipient', header: t('person'), render: payrollPersonLabel },
+        { key: 'recipient', header: t('paymentPerson'), render: payrollPersonLabel },
         { key: 'net', header: t('net'), align: 'right', render: entry => <Money amount={entry.net} currency={run.currency} /> },
         { key: 'state', header: t('status'), render: entry => {
           const batch = active.get(entry.id)
