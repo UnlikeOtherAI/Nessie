@@ -125,6 +125,14 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     overlay.isHidden = true
     overlay.clipsToBounds = true
     surface.addSubview(overlay)
+    if let pad {
+      surface.insertSubview(pad.splitter, belowSubview: overlay)
+      pad.onColumnResize = { [weak self] in
+        guard let self, let surface = self.surface else { return }
+        self.pad?.layoutSplitter(in: surface)
+        self.layoutOverlay()
+      }
+    }
     navigation.interactivePopGestureRecognizer?.delegate = self
     paletteObservation = palette.$values.sink { [weak self] _ in
       DispatchQueue.main.async { self?.applyPalette() }
@@ -172,6 +180,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   func layout(_ bounds: CGRect) {
     if let pad {
       pad.layout(bounds)
+      if let surface { pad.layoutSplitter(in: surface) }
     } else {
       if navigation.view.frame != bounds { navigation.view.frame = bounds }
       if keeper.parking.frame != bounds { keeper.parking.frame = bounds }

@@ -102,7 +102,69 @@ private let menuSymbols = [
   "pricing": "tag", "telemetry": "chart.xyaxis.line", "tools": "wrench.and.screwdriver", "zap": "bolt",
   "rocket": "paperplane", "note": "note.text", "paperclip": "paperclip", "bookmark": "bookmark",
   "filter": "line.3.horizontal.decrease.circle", "gauge": "gauge.medium",
+  "arrowDown": "arrow.down", "arrowLeft": "arrow.left", "arrowRight": "arrow.right", "arrowUp": "arrow.up",
+  "arrowDownAZ": "arrow.up.arrow.down", "arrowDownWideNarrow": "line.3.horizontal.decrease",
+  "chevronDown": "chevron.down", "chevronLeft": "chevron.left", "chevronRight": "chevron.right", "chevronUp": "chevron.up",
+  "columns": "rectangle.split.2x1", "columnsTwo": "rectangle.split.2x1", "conversations": "bubble.left.and.bubble.right",
+  "debug": "ladybug", "expand": "arrow.up.left.and.arrow.down.right", "flaskConical": "testtube.2",
+  "grip": "line.3.horizontal", "reorder": "line.3.horizontal", "hand": "hand.raised", "health": "waveform.path.ecg",
+  "lifecycleStage": "flag", "listTree": "list.bullet.indent", "loader": "arrow.triangle.2.circlepath",
+  "merge": "arrow.triangle.merge", "minus": "minus", "moon": "moon",
+  "button": "capsule", "heading": "textformat.size", "image": "photo", "newsletter": "newspaper",
+  "spacer": "arrow.up.and.down", "textBlock": "text.alignleft",
+  "play": "play", "packageCheck": "shippingbox", "pointer": "cursorarrow", "redo": "arrow.uturn.forward",
+  "reply": "arrowshape.turn.up.left", "ruler": "ruler", "squareCheck": "checkmark.square",
+  "thumbsUp": "hand.thumbsup", "trendingUp": "chart.line.uptrend.xyaxis", "x": "xmark",
+  "flag": "flag", "user": "person", "handshake": "hands.sparkles", "heart": "heart",
+  "circle-check": "checkmark.circle", "bolt": "bolt", "seedling": "leaf", "trophy": "trophy",
+  "briefcase": "briefcase", "box-archive": "archivebox", "tag": "tag",
+  "face-smile": "face.smiling", "face-meh": "face.dashed", "face-grin-wink": "face.smiling",
+  "face-grin-beam": "face.smiling", "face-frown": "exclamationmark.circle", "face-sad-tear": "drop",
+  "face-meh-blank": "circle.dashed", "facebook-messenger": "message", "facebook": "message",
+  "instagram": "camera", "whatsapp": "phone.bubble", "icloud": "icloud",
 ]
+
+private func menuHasLeading(_ entry: MenuEntry) -> Bool {
+  if entry.glyph != nil { return true }
+  if let avatar = entry.avatar, !avatar.isEmpty { return true }
+  if let icon = entry.icon, menuSymbols[icon] != nil { return true }
+  return false
+}
+
+/// Reserve the icon lane for sibling rows in a group that contains at least one leading icon/avatar.
+private func menuIconLanes(_ entries: [MenuEntry]) -> Set<String> {
+  var sections: [String: (ids: [String], withIcon: Bool)] = [:]
+  var order: [String] = []
+  var parents: [String] = []
+  var group = ""
+  for entry in entries {
+    if entry.kind == "header" {
+      parents.removeAll()
+      group = entry.id
+      continue
+    }
+    let depth = min(12, max(0, entry.depth))
+    if parents.count > depth { parents.removeSubrange(depth..<parents.count) }
+    while parents.count < depth { parents.append("") }
+    let key = ([group] + parents).joined(separator: "\u{1f}")
+    parents.append(entry.id)
+    guard entry.kind == "row" else { continue }
+    var section = sections[key] ?? {
+      order.append(key)
+      return (ids: [], withIcon: false)
+    }()
+    section.ids.append(entry.id)
+    if menuHasLeading(entry) { section.withIcon = true }
+    sections[key] = section
+  }
+  var lanes = Set<String>()
+  for key in order {
+    if let section = sections[key], section.withIcon {
+      lanes.formUnion(section.ids)
+    }
+  }
+  return lanes
+}
 
 private struct MenuActionButtons: View {
   let items: [MenuAction]
@@ -236,6 +298,7 @@ extension EnvironmentValues {
 private struct MenuEntryContents: View {
   @EnvironmentObject private var palette: ChatPalette
   let entry: MenuEntry
+  var iconLane = false
   /// The chevron drawn right after the title, when the row itself is the disclosure.
   var inlineChevron: Bool? = nil
   /// Whether the person is around, or the computer an agent runs on answers.
@@ -264,6 +327,8 @@ private struct MenuEntryContents: View {
           } else if let icon = entry.icon, let symbol = menuSymbols[icon] {
             Image(systemName: symbol).frame(width: 24).accessibilityHidden(true)
               .overlay(alignment: .bottomTrailing) { presenceDot }
+          } else if iconLane {
+            Color.clear.frame(width: 24, height: 20).accessibilityHidden(true)
           }
         case .title:
           VStack(alignment: .leading, spacing: 2) {
@@ -329,6 +394,7 @@ private struct DisclosureChevron: View {
 private struct MenuColumnEntry: View {
   @Environment(\.menuDisclosureInline) private var inline
   let entry: MenuEntry
+  var iconLane = false
   let press: (String) -> Void
   let move: (String) -> Void
   @ScaledMetric(relativeTo: .body) private var rowHeight: CGFloat = 38
@@ -373,6 +439,7 @@ private struct MenuColumnEntry: View {
         } label: {
           HStack {
             MenuEntryContents(entry: entry,
+              iconLane: iconLane,
               inlineChevron: inline && primary.role == "disclosure" ? entry.expanded == true : nil)
             if primary.role == "disclosure" && !inline { DisclosureChevron(expanded: entry.expanded == true) }
           }.frame(minHeight: rowHeight).contentShape(Rectangle())
@@ -383,7 +450,7 @@ private struct MenuColumnEntry: View {
         .accessibilityAddTraits(entry.selected == true ? .isSelected : [])
         .accessibilityAddTraits(heading ? .isHeader : [])
       } else {
-        MenuEntryContents(entry: entry)
+        MenuEntryContents(entry: entry, iconLane: iconLane)
           .accessibilityElement(children: .ignore)
           .accessibilityLabel(entry.title)
           .accessibilityValue(accessibilityState)
@@ -441,11 +508,13 @@ struct MenuColumnView: View {
   let command: (Int, String, String) -> Void
   var body: some View {
     if let snapshot = state.snapshot {
+      let lanes = menuIconLanes(snapshot.model.entries)
       List {
         ForEach(snapshot.model.entries, id: \.id) { entry in
           let selected = palette.color("selection", default: palette.accent.opacity(0.16))
           let fill = entry.selected == true ? selected : entry.ancestor == true ? selected.opacity(0.5) : .clear
           let row = MenuColumnEntry(entry: entry,
+            iconLane: lanes.contains(entry.id),
             press: { command(snapshot.revision, $0, "") },
             move: { target in
               if let position = entry.reorder?.position { pendingMove = (entry.id, position) }

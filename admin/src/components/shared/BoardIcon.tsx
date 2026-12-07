@@ -30,7 +30,8 @@ export const BoardIcon = ({ className, iconEmoji, size = 'sm' }: BoardIconProps)
       BOX[size],
       className,
     ].filter(Boolean).join(' ')}
+    data-interface-identity={iconEmoji ?? undefined}
   >
-    {iconEmoji ?? <BOARD_ICON aria-hidden="true" className="h-full w-full" strokeWidth={1.8} />}
+    {iconEmoji ?? <BOARD_ICON aria-hidden="true" className="h-full w-full" data-icon="columns" strokeWidth={1.8} />}
   </span>
 )
