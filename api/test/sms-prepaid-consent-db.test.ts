@@ -39,9 +39,11 @@ for (const scenario of ['hold_only', 'grant_only', 'retirement_wins', 'membershi
           grant: async (resource, captured, agentDelegate, key) => {
             grants++; assert.equal(captured, allocation.id); assert.equal(agentDelegate, delegate.id)
             if (scenario === 'retirement_wins') {
-              const op = await f.prisma.smsOperation.findUniqueOrThrow({ where: { id: key } })
-              await f.prisma.smsOperation.update({ where: { id: key }, data: { state: 'retiring',
-                input: { ...(op.input as Record<string, unknown>), retireHold: false } as never } })
+              await setSmsPrepaidConsent(f.prisma, actor, number.id, team.id, {
+                revision: number.revision, idempotencyKey: randomUUID(), reserveCredits: null, authorizeAgent: false,
+              }, { assuranceResolver: async () => 'fixture-assurance' })
+              assert.equal((await f.prisma.smsOperation.findUniqueOrThrow({ where: { id: key } })).state, 'retiring')
+              await f.prisma.queueJob.deleteMany({ where: { idempotencyKey: `sms-prepaid-retire:${key}` } })
             }
             if (scenario === 'membership_revoked') {
               await f.prisma.teamMember.deleteMany({ where: { teamId: team.id, userId: user.id } })
