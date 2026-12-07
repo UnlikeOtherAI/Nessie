@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict'
 import { withDocumentMcpWriter } from '../../../api/test/document-window-mcp-writer.mjs'
 import { verifyRemoteWindow } from './remote-window.mjs'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { ADMIN_URL as adminUrl, API_URL as apiUrl, REPO_ROOT as root } from '../navigation/lib/config.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
@@ -14,10 +15,13 @@ const databaseUrl = process.env.DATABASE_URL
 if (!databaseUrl) throw new Error('DATABASE_URL is required')
 
 const main = async () => {
-  const api = await startApi({ reuseExisting: false })
+  const storage = await mkdtemp(resolve(tmpdir(), 'nessie-document-window-'))
+  process.env.NESSIE_STORAGE_LOCAL_PATH = storage
+  let api
   let admin
   let browser
   try {
+    api = await startApi({ reuseExisting: false })
     admin = await startAdmin({ reuseExisting: false })
     const { project, token } = await seedTeam(api)
     const call = async (path, init = {}) => {
@@ -78,6 +82,7 @@ const main = async () => {
     await browser?.close()
     await stopProcess(admin)
     await stopProcess(api)
+    await rm(storage, { recursive: true, force: true })
   }
 }
 await main()
