@@ -40,7 +40,7 @@ import { getIphoneTabBarHostHeight } from './src/lib/iphone-tab-bar'
 import { nativeTeamPickerAvailable, useNativeTeamPicker } from './src/components/NativeTeamPicker'
 import { androidDockGeometry } from './src/lib/android-tablet-dock'
 import {
-  chatApiOrigin, chatPreviewEnabled, nativeChatPalette, nativeStackEnabled, sendNativeStack, useNativeChatPreview,
+  chatPreviewEnabled, nativeChatCapabilities, nativeChatPalette, sendNativeStack, useNativeChatPreview,
 } from './src/components/NativeChatPreview'
 import {
   isNativeCreationAction, nativeStackBar, nativeStackSections, PAD_DETAIL_BAR_SLOTS, PAD_LIST_BAR_SLOTS,
@@ -192,11 +192,9 @@ const Shell = (): React.JSX.Element => {
   useEffect(() => {
     if (nativeMoreEnabled) updateNativeMorePalette(morePalette)
   }, [morePalette])
-  const chatPreview = useNativeChatPreview(runScript, nativeLocale, refreshStatusInk)
-  // One system navigation stack draws every phone screen. An iPad has the sections and a
-  // section's list in a column of its own beside that stack. Other layouts keep the page's own.
-  const padStack = nativeStackEnabled && nativeFormFactor === 'ipad'
-  const nativeStack = (nativeStackEnabled && nativeFormFactor === 'phone') || padStack
+  const chatPreview = useNativeChatPreview(runScript, nativeLocale, refreshStatusInk, nativeFormFactor)
+  const nativeStack = chatPreview.stackActive()
+  const padStack = nativeStack && nativeFormFactor === 'ipad'
   const stackOverlay = nativeStack && chatPreview.webOverlay(presentation.creationSuspended)
   useEffect(() => {
     if (nativeStack) sendNativeStack({ t: 'overlay', open: stackOverlay })
@@ -291,8 +289,7 @@ const Shell = (): React.JSX.Element => {
   useEffect(() => {
     runScript(nativeShellInfoScript({
       channelsHome: nativeChannelsHomeEnabled, teamPicker: nativeTeamPickerAvailable,
-      chatPreview: chatPreviewEnabled && nativeFormFactor !== 'tablet', chatApiOrigin,
-      nativeStack: nativeStack,
+      ...nativeChatCapabilities(nativeFormFactor),
       appIcon,
       bottomInset: insets.bottom,
       clientId: pushSurfaceClientId.current,
@@ -306,7 +303,7 @@ const Shell = (): React.JSX.Element => {
       authCallbackUrl: AUTH_CALLBACK_URL,
       app: APP_VARIANT.id,
     }))
-  }, [appIcon, insets.bottom, nativeFormFactor, pendingPushPath, nativeStack, runScript, sideTabs])
+  }, [appIcon, insets.bottom, nativeFormFactor, pendingPushPath, runScript, sideTabs])
   const sourceUri = bootRecovery.reloadNonce === 0
     ? ADMIN_URL
     : (() => {
@@ -454,7 +451,7 @@ const Shell = (): React.JSX.Element => {
       chatPreview.receive(msg, event.nativeEvent.url)
       return
     }
-    if (nativeStack && isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) {
+    if (chatPreview.stackActive() && isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) {
       // The navigation stack hears the page's layer changes and bars in the order they came.
       const layer = parseNativeStackMessage(msg)
       if (layer) {
@@ -463,7 +460,7 @@ const Shell = (): React.JSX.Element => {
       }
       const bar = msg?.type === 'nessie:screen-bar' ? parseScreenBarMessage(msg) : null
       if (bar?.layerKey) {
-        const slots = !padStack ? undefined
+        const slots = nativeFormFactor !== 'ipad' ? undefined
           : bar.layerKey === SHELL_LAYER_KEY ? PAD_LIST_BAR_SLOTS : PAD_DETAIL_BAR_SLOTS
         sendNativeStack({ t: 'bar', layerKey: bar.layerKey,
           bar: bar.bar ? nativeStackBar(bar.bar, display.windowWidth, slots) : null })
@@ -531,7 +528,8 @@ const Shell = (): React.JSX.Element => {
       noteBackState: phoneBack.noteBackState,
       noteTransientMenu: active => {
         phoneBack.noteTransientMenu(active)
-        if (chatPreviewEnabled && isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) {
+        if ((chatPreviewEnabled || chatPreview.stackActive())
+          && isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) {
           chatPreview.setWebMenuOpen(active && !msg.nativePicker)
         }
       },
@@ -673,6 +671,7 @@ const Shell = (): React.JSX.Element => {
       presentation={presentation} runScript={runScript} screenBarState={screenBarState}>
         <MobileAdminWebView chatActive={nativeStack
           ? chatPreview.stackTop.kind !== 'web' && chatPreview.stackTop.kind !== 'none' : chatPreview.coversWeb}
+          nativeStack={nativeStack}
           appIcon={appIcon}
           backgroundColor={presentation.background}
           bottomInset={insets.bottom}

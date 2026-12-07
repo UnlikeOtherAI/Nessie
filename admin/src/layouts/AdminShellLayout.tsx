@@ -510,8 +510,8 @@ const AuthenticatedAdminShellLayout = () => {
             <ShellStateProvider value={shellState}>
                 {(phoneLayout || padStack) && nativeChannelsHome &&
                   <NativePhoneChat path="/channels-home" logout={shell.logoutAndRedirect} />}
-                {supportsNativeChat() && <NativePhoneDestination
-                  kind={showNativeChat ? 'chat' : phoneRootUsesListAsPage ? 'menu' : 'web'} />}
+                {nativeShell && <NativePhoneDestination
+                  kind={showNativeChat ? 'chat' : phoneRootUsesListAsPage && !billingAccess.held ? 'menu' : 'web'} />}
                 <SiteAgentFallbackRail />
                 {nativeShell ? <NativeScreenBarMenu key={`${me?.user.id}:${me?.context.teamId}`} /> : null}
                 {nativePhoneApp ? <><NativeTabMenu /><NativeProjectShortcuts /></> : null}

@@ -13,7 +13,10 @@ export function nativeChatApiOrigin(adminUrl: string, configured?: string): stri
 }
 
 /** Expo's admit function accepts a string dictionary. Bridge sequencing stays in JavaScript. */
-export function nativeChatGrant(payload: Record<string, unknown>): Record<string, string> | undefined {
+export function nativeChatGrant(
+  payload: Record<string, unknown>, adminUrl: string, apiOrigin: string, source: string,
+): Record<string, string> | undefined {
+  if (payload.apiOrigin !== apiOrigin) return undefined
   const grant: Record<string, string> = {}
   for (const key of ['owner', 'path', 'generation', 'userId', 'token', 'teamId', 'organizationId']) {
     const value = payload[key]
@@ -23,6 +26,11 @@ export function nativeChatGrant(payload: Record<string, unknown>): Record<string
   for (const key of ['teams', 'messageLinkEntry', 'sections', 'highlightMessageId']) {
     if (typeof payload[key] === 'string') grant[key] = payload[key]
   }
+  try { grant.adminOrigin = new URL(adminUrl).origin } catch { return undefined }
+  const review = nativeTeamGoogleReviewURL(
+    payload.teamGoogleReviewURL, payload.routeBase, source, adminUrl, grant.path ?? '',
+  )
+  if (review) grant.teamGoogleReviewURL = review
   return grant
 }
 

@@ -40,6 +40,13 @@ final class ChatSessions: ObservableObject {
 }
 
 public final class NessieChatModule: Module {
+  private func admit(_ grant: [String: String], origin: String) {
+    DispatchQueue.main.async {
+      ChatSessions.shared.admit(grant, origin: origin)
+      ChatCreationPresenter.dismissIfRetired()
+    }
+  }
+
   public func definition() -> ModuleDefinition {
     Name("NessieChat")
     Function("isSharedSessionPrepared") { (origin: String) -> Bool in
@@ -62,10 +69,12 @@ public final class NessieChatModule: Module {
       DispatchQueue.main.async { PhoneStackHost.receive(json) }
     }
     Function("admit") { (grant: [String: String], origin: String) in
-      DispatchQueue.main.async {
-        ChatSessions.shared.admit(grant, origin: origin)
-        ChatCreationPresenter.dismissIfRetired()
-      }
+      self.admit(grant, origin: origin)
+    }
+    Function("admitClients") { (grant: [String: String], origin: String) -> Bool in
+      guard let path = grant["path"], ClientsRoute(path: path) != nil else { return false }
+      self.admit(grant, origin: origin)
+      return true
     }
     Function("accounts") { (owner: String, data: String) in
       guard let accounts = try? JSONDecoder().decode([ChatValue].self, from: Data(data.utf8)) else {
