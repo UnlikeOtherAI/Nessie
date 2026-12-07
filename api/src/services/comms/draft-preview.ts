@@ -6,7 +6,7 @@ import { prepareCommsMailboxAgentAuthority, type CommsSourceAuthorityDeps,
   readCommsEmailCoverage } from '@nessie/team-admin'
 import { z } from 'zod'
 import { approvalVisibilityWhere } from '../approvals.js'
-import { loadMailSendFiles } from '../mail-send-files.js'
+import { loadUploadedMailFiles } from '../mail-send-files.js'
 import { loadCommsConversationAccess } from './access.js'
 
 const FrozenReplySchema = z.object({ replyToken: z.string().max(32_768),
@@ -71,7 +71,7 @@ export const readClientsDraftPreview = async (
   if (args.data.attachmentIds?.length) {
     if (!files) return null
     try {
-      const loaded = await loadMailSendFiles({ prisma, fileService: files }, actor, args.data.attachmentIds)
+      const loaded = await loadUploadedMailFiles({ prisma, fileService: files }, actor, args.data.attachmentIds)
       attachments = loaded.map(file => ({ kind: 'file' as const, id: file.id, name: file.filename,
         contentType: file.mime, sizeBytes: String(file.bytes.length), downloadUrl: `/api/attachments/${file.id}`,
         thumbnailUrl: null, width: null, height: null, fetch: null }))

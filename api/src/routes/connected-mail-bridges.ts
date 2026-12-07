@@ -153,7 +153,7 @@ export const registerConnectedMailBridgeRoutes = (
               body: Readable.from([file.content]),
               scope: { projectId: body.projectId, teamId: resolved.mailActor.teamId },
             })
-            attachmentIds.push(stored.id)
+            attachmentIds.push(stored.attachment.id)
           }
         }
       }
@@ -320,6 +320,7 @@ export const registerConnectedMailBridgeRoutes = (
       const channel = await prisma.channel.findFirst({
         where: {
           id: body.channelId,
+          teamId: resolved.mailActor.teamId,
           organizationId: resolved.mailActor.organizationId,
           archivedAt: null,
           OR: [
@@ -330,6 +331,8 @@ export const registerConnectedMailBridgeRoutes = (
         select: {
           id: true,
           visibility: true,
+          systemChannelType: true,
+          type: true,
           members: { select: { userId: true } },
           threads: {
             where: {
@@ -379,7 +382,7 @@ export const registerConnectedMailBridgeRoutes = (
         authorship: PERSON_MESSAGE_AUTHORSHIP,
         content,
         mailSurfaceDoorway: doorway,
-        embedding: messageEmbeddingForSender(resolved.context, deps.sharedModelClient?.embeddingModel),
+        embedding: messageEmbeddingForSender(deps.sharedModelClient, resolved.context),
       })
       if (created.kind !== 'created') {
         return sendApiError(reply, 409, 'CHANNEL_SHARE_CONFLICT', 'Could not share email to channel')
@@ -391,6 +394,7 @@ export const registerConnectedMailBridgeRoutes = (
         messageMemoryCaptureConfig: deps.messageMemoryCaptureConfig,
       }, {
         result: created,
+        thread: { id: targetThreadId, channel },
         actorContext: resolved.context,
         log: request.log,
       })

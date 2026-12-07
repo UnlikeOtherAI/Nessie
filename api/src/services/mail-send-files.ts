@@ -52,7 +52,7 @@ const loadKnowledgeDocumentAttachments = async (
       throw new EmailAttachmentError('ATTACHMENTS_UNAVAILABLE')
     }
     const version = page.publishedReadOnly ? page.publishedVersion : (page.latestVersion ?? page.publishedVersion)
-    if (!version || !(await access.canReadVersion(viewer, page, version))) {
+    if (!version || !access.canReadVersion(viewer, version)) {
       throw new EmailAttachmentError('ATTACHMENTS_UNAVAILABLE')
     }
     if (page.kind === 'file' && version.attachmentId) {
@@ -103,6 +103,27 @@ const loadForwardedEmailAttachments = async (
   return files
 }
 
+export const loadUploadedMailFiles = (
+  deps: Pick<RouteDeps, 'prisma' | 'fileService'>,
+  actor: AuthorizedActionContext,
+  attachmentIds: readonly string[],
+) => loadEmailAttachments({ prisma: deps.prisma, files: deps.fileService }, {
+  organizationId: actor.tenant.organizationId,
+  attachmentIds,
+  authorize: async (attachment) => {
+    const allowed = await canAccessAttachment(deps.prisma, attachment, {
+      sourceActor: actor,
+      isOrganizationAdmin: isAdminActor(actor),
+      organizationId: actor.tenant.organizationId,
+      teamId: selectedTeamIdOf(actor.tenant),
+      userId: actor.actor.actorId,
+      uoaIdentity: actor.actionContext.uoaIdentity,
+      uoaTeamRoles: actor.actionContext.uoaTeamRoles,
+    })
+    if (!allowed) throw new EmailAttachmentError('ATTACHMENTS_UNAVAILABLE')
+  },
+})
+
 export const loadMailSendFiles = async (
   deps: RouteDeps,
   actor: AuthorizedActionContext,
@@ -119,22 +140,7 @@ export const loadMailSendFiles = async (
   if (totalCount > MESSAGE_ATTACHMENT_LIMIT) {
     throw new EmailAttachmentError('ATTACHMENTS_UNAVAILABLE')
   }
-  const uploaded = await loadEmailAttachments({ prisma: deps.prisma, files: deps.fileService }, {
-    organizationId: actor.tenant.organizationId,
-    attachmentIds,
-    authorize: async (attachment) => {
-      const allowed = await canAccessAttachment(deps.prisma, attachment, {
-        sourceActor: actor,
-        isOrganizationAdmin: isAdminActor(actor),
-        organizationId: actor.tenant.organizationId,
-        teamId: selectedTeamIdOf(actor.tenant),
-        userId: actor.actor.actorId,
-        uoaIdentity: actor.actionContext.uoaIdentity,
-        uoaTeamRoles: actor.actionContext.uoaTeamRoles,
-      })
-      if (!allowed) throw new EmailAttachmentError('ATTACHMENTS_UNAVAILABLE')
-    },
-  })
+  const uploaded = await loadUploadedMailFiles(deps, actor, attachmentIds)
   const documents = documentIds.length
     ? await loadKnowledgeDocumentAttachments(deps, actor, documentIds)
     : []

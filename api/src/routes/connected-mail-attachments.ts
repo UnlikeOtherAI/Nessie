@@ -22,6 +22,8 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { createKnowledgeFilePage } from '../services/knowledge-file-create.js'
 import { resolveKnowledgeSpaceWrite } from '../services/knowledge-space-write.js'
 import { createKnowledgeAccess, requireKnowledgePolicy } from './knowledge-base-access.js'
+import { KnowledgeFileRowError } from '../services/knowledge-file-store.js'
+import { sendFileServiceError } from './uploads.js'
 import { sendKnowledgeMutationError } from './knowledge-base-errors.js'
 import type { RouteDeps } from './types.js'
 
@@ -43,7 +45,7 @@ const FolderQuerySchema = z.object({
 }).strict()
 
 const isPersonalOnlySpace = (
-  space: { visibility: string; userId?: string | null; memberUserIds: string[]; memberAgentIds: string[] },
+  space: { visibility?: string; userId?: string | null; memberUserIds: string[]; memberAgentIds: string[] },
   userId: string,
 ): boolean =>
   space.visibility === 'private'
@@ -152,7 +154,12 @@ export const registerConnectedMailAttachmentRoutes = (
           attachmentId: outcome.attachmentId,
         })))
       } catch (error) {
-        if (sendKnowledgeMutationError(reply, error)) return reply
+        if (error instanceof KnowledgeFileRowError) {
+          return sendKnowledgeMutationError(request, reply, error.cause, {
+            code: 'KNOWLEDGE_PAGE_INVALID', message: 'File node could not be created', statusCode: 400,
+          })
+        }
+        if (sendFileServiceError(reply, error)) return reply
         return fail(reply, error)
       }
     },

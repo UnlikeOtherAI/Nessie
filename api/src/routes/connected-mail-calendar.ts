@@ -5,7 +5,6 @@ import { isSelectedTeam } from '@nessie/db'
 import { ConnectedMailConversationParamsSchema, MailCalendarRsvpInputSchema } from '@nessie/schemas'
 import {
   listConnectedMailAccounts,
-  listUserCalendarAccounts,
   loadUserCalendarCredential,
   microsoftClient,
   readConnectedMailConversation,
@@ -77,26 +76,20 @@ export const registerConnectedMailCalendarRoutes = (
         if (week.ok) {
           const selfRow = week.week.people.find((person) => person.userId === resolved.mailActor.userId)
           for (const event of selfRow?.events ?? []) {
-            if (!event.declined) {
-              conflicts.push({ title: event.title, start: event.start, end: event.end })
+            if (!event.free && Date.parse(event.start) < endMs && Date.parse(event.end) > startMs) {
+              conflicts.push({ title: event.title ?? '', start: event.start, end: event.end })
             }
           }
         }
       }
       let dispatchedVia: 'microsoft' | 'google' | 'imip' | null = null
-      const calAccounts = isSelectedTeam(resolved.mailActor.teamId)
-        ? await listUserCalendarAccounts(prisma, resolved.mailActor)
-        : []
-      const preferredOrder = params.source === 'microsoft' ? ['microsoft', 'google'] : ['google', 'microsoft']
-      for (const provider of preferredOrder) {
-        const match = calAccounts.find((candidate) => candidate.provider === provider && candidate.state === 'connected')
-        if (!match) continue
+      if (isSelectedTeam(resolved.mailActor.teamId)) {
+        let submitting = false
         try {
           const credential = await loadUserCalendarCredential(prisma, {
             organizationId: resolved.mailActor.organizationId,
             teamId: resolved.mailActor.teamId,
             userId: resolved.mailActor.userId,
-            connectionId: match.id,
             capabilityId: 'calendar.write',
             encryptionSecret: deps.encryptionKeyRing,
           })
@@ -108,12 +101,12 @@ export const registerConnectedMailCalendarRoutes = (
             )
             const eventId = found.value?.[0]?.id
             if (eventId) {
+              submitting = true
               await respondToMicrosoftEvent(calendarFetch, credential.credential.accessToken, {
                 eventId,
                 response: GOOGLE_RESPONSE[body.response],
               })
               dispatchedVia = 'microsoft'
-              break
             }
           } else {
             const events = await listEvents(calendarFetch, credential.credential.accessToken, {
@@ -121,19 +114,19 @@ export const registerConnectedMailCalendarRoutes = (
               timeMax: new Date(Date.parse(invite.endsAt ?? invite.startsAt) + 24 * 60 * 60 * 1000).toISOString(),
               query: invite.summary,
             })
-            const event = events.find((candidate) => candidate.iCalUid === invite.uid) ?? events[0]
+            const event = events.find((candidate) => candidate.uid === invite.uid)
             if (event) {
+              submitting = true
               await respondToEvent(calendarFetch, credential.credential.accessToken, {
                 eventId: event.id,
                 response: GOOGLE_RESPONSE[body.response],
                 selfEmail: credential.externalUserId,
               })
               dispatchedVia = 'google'
-              break
             }
           }
-        } catch {
-          // Fall back cleanly if the calendar provider could not match the invitation event.
+        } catch (error) {
+          if (submitting) throw error
         }
       }
       if (!dispatchedVia && invite.organizer && params.source === 'mailbox') {
