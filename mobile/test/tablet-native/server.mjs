@@ -88,10 +88,11 @@ const server = createServer(async (incoming, response) => {
       const request = { url: () => url.href, method: () => incoming.method,
         headers: () => incoming.headers, postData: () => body,
         postDataJSON: () => body ? JSON.parse(body) : null }
-      const route = { request: () => request, fulfill: ({ status = 200, json, body: output, contentType, headers }) => {
+      const fulfill = async ({ status = 200, json, body: output, contentType, headers }) => {
         response.writeHead(status, { 'content-type': contentType || 'application/json', ...headers })
         response.end(json !== undefined ? JSON.stringify(json) : output)
-      } }
+      }
+      const route = { request: () => request, fulfill }
       await fixtures.respond(route, request)
       if (!response.writableEnded) route.fulfill({ json: { data: [] } })
       return

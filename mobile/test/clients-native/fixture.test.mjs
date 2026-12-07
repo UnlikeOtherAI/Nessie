@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 import { checkDirectory, checkFirstEmail, checkMailbox, checkOutbox } from './journeys.check.mjs'
 import { checkActivity, checkNewsletterDraft, checkRecordTask } from './families.check.mjs'
+import { CUSTOMER_PICTURE_URL } from '../../../admin/e2e/comms/customer-pictures.mjs'
 
 test('signed-in Clients fixture serves the real shell and API on one loopback origin', { timeout: 30000 }, async t => {
   const assets = createServer((request, response) => {
@@ -44,6 +45,14 @@ test('signed-in Clients fixture serves the real shell and API on one loopback or
   }
   assert.equal((await fetch(origin + '/api/auth/me')).status, 401)
   const me = await read('/api/auth/me')
+  await t.test('serves the Inbox portrait once and keeps accepting requests', async () => {
+    const picture = await fetch(origin + CUSTOMER_PICTURE_URL)
+    assert.equal(picture.status, 200)
+    assert.equal(picture.headers.get('content-type'), 'image/jpeg')
+    const bytes = Buffer.from(await picture.arrayBuffer())
+    assert.deepEqual([...bytes.subarray(0, 2)], [0xff, 0xd8])
+    assert.equal((await read('/api/auth/me')).context.teamId, me.context.teamId)
+  })
   assert.equal(me.memberships[0].projects[0].teams[0].teamId, me.context.teamId)
   assert.ok(me.user.preferences.navigationSections[me.context.teamId].includes('comms'))
   const { marker } = await control('reset')
