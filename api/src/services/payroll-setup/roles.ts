@@ -66,8 +66,9 @@ export async function payrollRoles(db: PrismaClient, actor: AuthorizedActionCont
     const rules = await tx.policyRule.findMany({ where: { organizationId: scope.organizationId, scope: 'team',
       scopeId: scope.teamId, seedKey: { startsWith: prefix } }, include: { bindings: true } })
     const book = await tx.payrollBook.findUnique({ where: { organizationId_teamId: scope }, select: { id: true } })
-    const departments = book && available.length ? await tx.payrollDepartment.findMany({ where: { bookId: book.id, archived: false },
-      select: { id: true, name: true }, orderBy: { name: 'asc' } }) : []
+    const departments = book && available.length ? await tx.payrollDepartment.findMany({
+      where: { bookId: book.id, archived: false }, select: { id: true, name: true }, orderBy: { name: 'asc' },
+    }) : []
     const limits = book ? await tx.payrollApproverLimit.findMany({ where: { bookId: book.id } }) : []
     const eligible = members.filter(m => m.userId === author ? soleAdmin : available.length > 0)
     const assignments = eligible.flatMap(m => {
