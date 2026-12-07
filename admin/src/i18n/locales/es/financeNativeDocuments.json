@@ -37,7 +37,7 @@
   },
   "states": {
     "pending": "Cargando información registrada…",
-    "denied": "No puedes leer esta información. Solicita el acceso financiero correspondiente en este equipo.",
+    "denied": "No puedes leer esta información. Solicita el acceso financiero correspondiente en este equipo. Consulta con un administrador del equipo la sección Acceso de los ajustes de Finanzas.",
     "notFound": "Este registro no está disponible en el equipo seleccionado en este momento del historial.",
     "invalidRoute": "Esta referencia de página o filtro ya no es válida. Vuelve al inicio de la lista.",
     "history": "No se pudo conciliar el historial registrado. Reinténtalo o solicita una revisión al administrador financiero.",

@@ -229,7 +229,7 @@
     "retry": "Réessayer",
     "loading": "Chargement des écritures…",
     "saved": "Enregistré dans le livre de trésorerie de l’équipe.",
-    "denied": "Vous n’avez pas accès à ce livre de trésorerie.",
+    "denied": "Vous n’avez pas accès à ce livre de trésorerie. Renseignez-vous auprès d’un administrateur de l’équipe sur la rubrique Accès des paramètres financiers.",
     "invalid": "Vérifiez les dates, les montants et les écritures sélectionnées.",
     "conflict": "L’écriture a changé. Rouvrez-la et vérifiez les détails.",
     "unavailable": "Le livre de trésorerie est inaccessible. Réessayez.",
@@ -1273,7 +1273,7 @@
       "pending": "Vérification de l’accès…",
       "unconfigured": "Les fiches clients ne sont pas configurées pour cette équipe.",
       "unsupported": "Cette source de fiches clients n’est pas prise en charge.",
-      "denied": "Vous n’avez pas accès à ces fiches clients.",
+      "denied": "Vous n’avez pas accès à ces fiches clients. Renseignez-vous auprès d’un administrateur de l’équipe sur la rubrique Accès des paramètres financiers.",
       "unavailable": "Impossible de charger les fiches clients. Réessayez.",
       "schema_mismatch": "La structure des fiches clients est incompatible. Vérifiez les paramètres.",
       "binding_changed": "Ce lien utilise une ancienne source de fiches clients. Choisissez le client dans la source actuelle.",
@@ -1402,7 +1402,7 @@
       "saving": "Enregistrement dans Finances…",
       "retry": "Aucun reçu n’est encore disponible. Vous pouvez réessayer la tentative d’origine sans la modifier.",
       "writeDenied": "Vous pouvez vérifier le résultat précédent, mais vos droits actuels ne permettent pas de réessayer cette écriture.",
-      "denied": "Vous n’avez pas actuellement accès à ces brouillons financiers.",
+      "denied": "Vous n’avez pas actuellement accès à ces brouillons financiers. Renseignez-vous auprès d’un administrateur de l’équipe sur la rubrique Accès des paramètres financiers.",
       "notFound": "Ce brouillon est indisponible ou vous n’y avez pas accès.",
       "gone": "Ce brouillon a été supprimé. Son historique est conservé.",
       "conflict": "Ce brouillon a changé ailleurs. Vos modifications non enregistrées n’ont pas remplacé la version enregistrée.",
@@ -1749,7 +1749,7 @@
       "unbalanced": "Les totaux au débit et au crédit doivent être égaux.",
       "closed": "Choisissez une date dans une période ouverte.",
       "conflict": "La pièce existe déjà ou la comptabilité a changé. Actualisez la page et vérifiez à nouveau.",
-      "denied": "La règle d’accès de votre équipe bloque cette action.",
+      "denied": "La règle d’accès de votre équipe bloque cette action. Renseignez-vous auprès d’un administrateur de l’équipe sur la rubrique Accès des paramètres financiers.",
       "missing": "Cette pièce est indisponible dans l’équipe sélectionnée.",
       "unmapped": "Vérifiez la pièce et son taux enregistré avant de comptabiliser.",
       "unavailable": "Le grand livre est temporairement indisponible. Réessayez avec les mêmes informations."
@@ -1761,7 +1761,8 @@
       "reporting": "Rapports",
       "labels": "Catégories et étiquettes",
       "issuer": "Émetteur et numérotation",
-      "ledger": "Configuration du grand livre"
+      "ledger": "Configuration du grand livre",
+      "access": "Accès"
     },
     "settings": "Paramètres financiers",
     "intro": "Les connexions bancaires donnent à cette équipe un accès en lecture seule aux soldes et aux opérations.",
@@ -1797,5 +1798,19 @@
     "empty": "Aucune banque connectée.",
     "accounts": "Comptes connectés",
     "state": "Statut"
+  },
+  "access": {
+    "title": "Accès aux finances",
+    "about": "La rubrique Finances regroupe les comptes, les reçus et les rapports de cette équipe. Demandez le rôle nécessaire à un administrateur de l’équipe qui gère les accès financiers. Un administrateur de la plateforme gère les droits sur les factures, les brouillons et les émetteurs dans les règles d’accès.",
+    "person": "Membre de l’équipe",
+    "choose": "Choisir une personne",
+    "role": "Rôle dans le livre de caisse",
+    "none": "Aucun rôle attribué",
+    "reader": "Lecture du livre de caisse",
+    "bookkeeper": "Comptable",
+    "scope": "Les lecteurs peuvent consulter le livre de caisse. Les comptables peuvent aussi enregistrer des transactions, modifier les reçus et rapprocher les écritures. Les autres règles d’accès restent applicables.",
+    "save": "Enregistrer le rôle",
+    "saved": "Rôle enregistré.",
+    "failed": "Impossible d’enregistrer le rôle. Vérifiez l’attribution actuelle et réessayez."
   }
 }

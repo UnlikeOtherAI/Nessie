@@ -11,7 +11,7 @@ Source: [finance-native-access.ts](../../api/src/services/finance-native-access.
 - PreparedFinanceNativeAccess exposes readonly organizationId, teamId, sponsorUserId and requirement. consume(prismaOrTx) returns the original AuthorizedActionContext with current canonical human roles, or no roles for an agent actor. recheckDelivery(prismaOrTx) returns void after current admission and output checks.
 - withFinanceNativeRead(prisma, originalActor, resourceType, work, runtime?) returns work's typed result after a view admission and a fresh consumption at success/error delivery. Agent source delivery refuses before work. A held attempt never refreshes its receipt to release an old result.
 - requireFinanceNativeSourceDelivery(actor, delivery?) is an additional fail-closed disclosure guard, not an admission API. Structured agent output requires the exact process-local source receipt consumed by the real sink; a stamp or caller object grants nothing.
-- FinanceNativeAccessError has reason, status (not_found/denied/unavailable), statusCode (404/403/503) and structural FINANCE_NATIVE_… message. scope_not_found is 404; authority_unavailable/disclosure_unrepresentable are 503; authority_denied, pilot_denied, policy_denied, approval_required, delegation_denied and tool_grant_denied are 403. No protected error payload is attached.
+- FinanceNativeAccessError has reason, status (not_found/denied/unavailable), statusCode (404/403/503) and structural FINANCE_NATIVE_… message. scope_not_found is 404; authority_unavailable/disclosure_unrepresentable are 503; authority_denied, policy_denied, approval_required, delegation_denied and tool_grant_denied are 403. No protected error payload is attached.
 
 The preparation snapshots the original's authority and routing fields and retains only the existing opaque carrier. JSON/Zod parsing cannot supply it. prepareSavedActorHumanAuthority re-admits this same original before I/O. A delegated agent's sponsor is derived only through prepareDerivedActorHumanAuthority with the identical human scope. Consumption checks both original and sponsor, then reuses requireFinanceHumanAccess for canonical membership/role and the unchanged platform gate. UOA-bound calls require no local membership/profile mirror. Local installations retain their existing active local org/team checks.
 
@@ -36,7 +36,7 @@ The existing approval evaluator still reports approval_required for an unsatisfi
 Authored cases cover:
 
 - Native create without view or Xero/books prerequisites; unrelated operation grants refuse independently.
-- Canonical UOA roles replacing copied owner claims, equal owner/admin bindings and independent pilot admission.
+- Canonical UOA roles replacing copied owner claims, equal owner/admin bindings and current team membership.
 - Ambient project grants ignored; canonical deny/approval conditions preserved; native source outage differs from denied selected-team membership.
 - Human-actor runtime delegates and agent-actor delegates retain their identities and need original sponsor, exact agent policy and current explicit tool grant.
 - Missing/cancelled/mismatched run, missing sponsor, serialized carrier and forged team refuse.

@@ -13,33 +13,31 @@ const now = new Date('2026-11-27T09:00:00.000Z')
 
 const actorContext = (actorType: 'user' | 'agent'): AuthorizedActionContext => ({
   actor: { actorType, actorId: PERSON, roles: ['member'] },
-  tenant: { organizationId: '0f100000-0000-4000-8000-000000000003' },
+  tenant: { teamId: PERSON, organizationId: '0f100000-0000-4000-8000-000000000003' },
   actionContext: { requestId: 'finance-routing' },
 } as unknown as AuthorizedActionContext)
 
-const fakePrisma = (input: { superAdmin: boolean; siteAgent?: boolean }) => ({
-  user: { findUnique: async () => ({ superAdmin: input.superAdmin }) },
+const fakePrisma = (input: { siteAgent?: boolean }) => ({
   agent: { findUnique: async () => ({ siteAgentInstallation: input.siteAgent ? { id: 'installation' } : null }) },
-}) as unknown as Pick<PrismaClient, 'agent' | 'user'>
+}) as unknown as Pick<PrismaClient, 'agent'>
 
-const load = (input: { superAdmin: boolean; siteAgent?: boolean; actor?: 'user' | 'agent'; tools?: string[] }) =>
+const load = (input: { siteAgent?: boolean; actor?: 'user' | 'agent'; tools?: string[] }) =>
   loadFinanceRoutingFacts(fakePrisma(input), {
     actorContext: actorContext(input.actor ?? 'user'), agentId: AGENT, toolIds: new Set(input.tools ?? []),
   })
 
-test('the Finance rollout includes the report doorway without granting access', async () => {
-  assert.deepEqual(await load({ superAdmin: true, tools: ['attachment_read'] }), { canReadAttachments: true })
-  assert.deepEqual(await load({ superAdmin: true }), { canReadAttachments: false })
-  assert.equal(await load({ superAdmin: false }), null)
+test('a team member sees the report doorway without granting access', async () => {
+  assert.deepEqual(await load({ tools: ['attachment_read'] }), { canReadAttachments: true })
+  assert.deepEqual(await load({}), { canReadAttachments: false })
 })
 
 test('an agent-initiated run and a website assistant keep their own instructions', async () => {
-  assert.equal(await load({ superAdmin: true, actor: 'agent' }), null)
-  assert.equal(await load({ superAdmin: true, siteAgent: true }), null)
+  assert.equal(await load({ actor: 'agent' }), null)
+  assert.equal(await load({ siteAgent: true }), null)
 })
 
 test('a Finance tool name does not establish direct access to the selected team’s records', async () => {
-  assert.deepEqual(await load({ superAdmin: true, tools: ['finance_invoice_lookup', 'attachment_read'] }),
+  assert.deepEqual(await load({ tools: ['finance_invoice_lookup', 'attachment_read'] }),
     { canReadAttachments: true })
 })
 

@@ -4,23 +4,17 @@ import test from 'node:test'
 import { createInstance } from 'i18next'
 
 import {
-  describeScopes, FINANCE_SCOPES, SCOPE_ORDER, offeredScopes,
+  describeScopes, SCOPE_ORDER, offeredScopes,
 } from '../src/components/features/paired-agents/paired-agent-presentation.js'
 
-const source = (path: string) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8')
+const FINANCE_SCOPES = ['finance_read', 'finance_write'] as const
 
-test('both Finance permissions are offered once for the superuser', () => {
-  assert.deepEqual([...FINANCE_SCOPES], ['finance_read', 'finance_write'])
+test('Finance permissions are offered independently and only when requested', () => {
+  assert.deepEqual(offeredScopes(['boards_read']), ['boards_read'])
   for (const scope of FINANCE_SCOPES) {
-    assert.equal(SCOPE_ORDER.filter((value) => value === scope).length, 1)
-    assert.deepEqual(offeredScopes([scope], true), [scope])
+    assert.equal(SCOPE_ORDER.filter(value => value === scope).length, 1)
+    assert.deepEqual(offeredScopes([scope]), [scope])
   }
-})
-
-test('only a platform superuser is offered Finance, and a held permission stays visible', () => {
-  assert.deepEqual(offeredScopes(['boards_read', ...FINANCE_SCOPES], false), ['boards_read'])
-  assert.match(source('components/features/paired-agents/PairedAgentDetail.tsx'),
-    /superUser \|\| !FINANCE_SCOPES\.includes\(scope\)\s*\|\| credential\.scopes\.includes\(scope\)/u)
 })
 
 for (const locale of ['en-GB', 'en-US', 'cs', 'de', 'es', 'fr', 'it']) {

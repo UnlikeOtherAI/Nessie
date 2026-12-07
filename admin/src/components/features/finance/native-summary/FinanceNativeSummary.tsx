@@ -9,6 +9,8 @@ import { Icon } from '../../../primitives/icons'
 import { FinanceNativeSummaryView } from './FinanceNativeSummaryView'
 import { useFinanceNativeIntegration } from './integration'
 
+import { FinanceAccessDoorway } from '../FinanceTeamAccess'
+
 /** Same selected-team view at Finance home and an explicit client reference in Clients. */
 export const FinanceNativeSummary = ({ reference }: { reference?: FinanceClientRef }) => {
   const { t } = useTranslation('financeNativeSummary')
@@ -34,6 +36,7 @@ export const FinanceNativeSummary = ({ reference }: { reference?: FinanceClientR
     </RowList> : null}
     {state ? <div className="grid justify-items-start gap-3">
       <p role="status">{t('state.' + state)}</p>
+      {state === 'denied' && <FinanceAccessDoorway />}
       {context.isError || query.isError ? <button type="button"
         className="admin-button admin-button-secondary admin-button-wrap min-h-11"
         onClick={() => { context.refetch(); query.refetch() }}>{t('retry')}</button> : null}

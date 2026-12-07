@@ -10,7 +10,6 @@ const failure = (route, state) => route.fulfill({ status: state === 'not_found' 
 export const createClientsFinanceFixture = () => {
   const base = createWatchFixture()
   const calls = []
-  let pilot = true
   let failureState = null
   let capabilitiesState = null
   const roleFailures = new Map()
@@ -33,7 +32,7 @@ export const createClientsFinanceFixture = () => {
   const token = () => 'fixture.' + Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600 }))
     .toString('base64url') + '.fixture'
   const applyViewer = me => {
-    me.user.superAdmin = pilot
+    me.user.superAdmin = false
     me.user.roleIds = [role]
     me.user.preferences = { ...me.user.preferences, language: locale }
     if (changedTeam) me.context.teamId = base.ids.otherTeam
@@ -65,7 +64,7 @@ export const createClientsFinanceFixture = () => {
     setPaging: value => { paged = value },
     setRoleFailure: (role, state) => { if (state) roleFailures.set(role, state); else roleFailures.delete(role) },
     expireNextCursor: () => { invalidCursor = true },
-    setEmpty: value => { empty = value }, setLong: value => { long = value }, setPilot: value => { pilot = value },
+    setEmpty: value => { empty = value }, setLong: value => { long = value },
     setBusinessName: value => {
       businessName = value; base.records.businesses.displayName = value; base.records.businesses.values.name = value
     },

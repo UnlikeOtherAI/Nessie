@@ -9,7 +9,6 @@ import { pairedFinanceCredentialId, pairedFinanceScopes } from '../finance-paire
 const reject: FinanceAuthorityReject = failure => {
   if (failure === 'not_found') return draftFailure(404, 'FINANCE_DRAFT_NOT_FOUND')
   if (failure === 'unavailable') return draftFailure(503, 'FINANCE_DRAFT_AUTHORITY_UNAVAILABLE')
-  if (failure === 'pilot_denied') return draftFailure(403, 'FINANCE_DRAFT_PILOT_DENIED')
   return draftFailure(403, 'FINANCE_DRAFT_AUTHORITY_DENIED')
 }
 /** Same canonical policy evaluator; only explicit org/team/principal scopes belong to this resource. */

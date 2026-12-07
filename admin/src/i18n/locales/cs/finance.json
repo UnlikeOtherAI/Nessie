@@ -229,7 +229,7 @@
     "retry": "Zkusit znovu",
     "loading": "Načítání záznamů…",
     "saved": "Uloženo do pokladní knihy týmu.",
-    "denied": "K této pokladní knize nemáte přístup.",
+    "denied": "K této pokladní knize nemáte přístup. Požádejte správce týmu o pomoc v nastavení financí v části Přístup.",
     "invalid": "Zkontrolujte data, částky a vybrané záznamy.",
     "conflict": "Záznam se změnil. Otevřete jej znovu a zkontrolujte údaje.",
     "unavailable": "Pokladní kniha není dostupná. Zkuste to znovu.",
@@ -1273,7 +1273,7 @@
       "pending": "Ověřování přístupu…",
       "unconfigured": "Zákaznické záznamy nejsou pro tento tým nastavené.",
       "unsupported": "Tento zdroj zákaznických záznamů není podporován.",
-      "denied": "K těmto zákaznickým záznamům nemáte přístup.",
+      "denied": "K těmto zákaznickým záznamům nemáte přístup. Požádejte správce týmu o pomoc v nastavení financí v části Přístup.",
       "unavailable": "Zákaznické záznamy se nepodařilo načíst. Zkuste to znovu.",
       "schema_mismatch": "Struktura zákaznických záznamů není kompatibilní. Zkontrolujte jejich nastavení.",
       "binding_changed": "Tento odkaz používá předchozí zdroj zákaznických záznamů. Vyberte klienta z aktuálního zdroje.",
@@ -1402,7 +1402,7 @@
       "saving": "Ukládání do Financí…",
       "retry": "Potvrzení zatím není dostupné. Můžete zopakovat původní nezměněný pokus.",
       "writeDenied": "Předchozí výsledek můžete ověřit, ale současný přístup neumožňuje zápis zopakovat.",
-      "denied": "K těmto konceptům nyní nemáte přístup.",
+      "denied": "K těmto konceptům nyní nemáte přístup. Požádejte správce týmu o pomoc v nastavení financí v části Přístup.",
       "notFound": "Koncept není dostupný nebo k němu nemáte přístup.",
       "gone": "Tento koncept byl smazán. Jeho historie zůstala zachována.",
       "conflict": "Tento koncept se změnil jinde. Vaše neuložené změny nenahradily uloženou verzi.",
@@ -1750,7 +1750,7 @@
       "unbalanced": "Součty stran Má dáti a Dal se musí rovnat.",
       "closed": "Vyberte datum v otevřeném období.",
       "conflict": "Záznam už existuje nebo se účetnictví změnilo. Obnovte stránku a údaje zkontrolujte.",
-      "denied": "Přístupové pravidlo týmu tuto akci nepovoluje.",
+      "denied": "Přístupové pravidlo týmu tuto akci nepovoluje. Požádejte správce týmu o pomoc v nastavení financí v části Přístup.",
       "missing": "Záznam není ve vybraném týmu k dispozici.",
       "unmapped": "Před zaúčtováním zkontrolujte doklad a zadaný kurz.",
       "unavailable": "Hlavní kniha je dočasně nedostupná. Zkuste to znovu se stejnými údaji."
@@ -1762,7 +1762,8 @@
       "reporting": "Výkaznictví",
       "labels": "Kategorie a štítky",
       "issuer": "Vystavitel a číslování",
-      "ledger": "Nastavení hlavní knihy"
+      "ledger": "Nastavení hlavní knihy",
+      "access": "Přístup"
     },
     "settings": "Nastavení financí",
     "intro": "Bankovní připojení umožňují týmu číst zůstatky a transakce.",
@@ -1798,5 +1799,19 @@
     "empty": "Zatím není připojena žádná banka.",
     "accounts": "Připojené účty",
     "state": "Stav"
+  },
+  "access": {
+    "title": "Přístup k financím",
+    "about": "Ve Financích najdete účty, účtenky a přehledy týmu. O potřebnou roli požádejte správce týmu, který spravuje přístup k financím. Oprávnění k fakturám, konceptům a vystavovatelům spravuje správce platformy v pravidlech přístupu.",
+    "person": "Člen týmu",
+    "choose": "Vyberte osobu",
+    "role": "Role v peněžním deníku",
+    "none": "Bez přiřazené role",
+    "reader": "Čtenář peněžního deníku",
+    "bookkeeper": "Účetní",
+    "scope": "Čtenáři mohou nahlížet do peněžního deníku. Účetní mohou také zapisovat transakce, upravovat účtenky a párovat položky. Ostatní pravidla přístupu platí i nadále.",
+    "save": "Uložit roli",
+    "saved": "Role byla uložena.",
+    "failed": "Roli se nepodařilo uložit. Zkontrolujte aktuální přiřazení a zkuste to znovu."
   }
 }

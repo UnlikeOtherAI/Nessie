@@ -10,7 +10,7 @@ import {
 test('coding consent permissions are visible independently and can be selected separately', () => {
   for (const scope of ['coding_sessions_read', 'coding_sessions_execute'] as const) {
     assert.equal(SCOPE_ORDER.filter(value => value === scope).length, 1)
-    assert.deepEqual(offeredScopes([scope], true), [scope])
+    assert.deepEqual(offeredScopes([scope]), [scope])
   }
 })
 

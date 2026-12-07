@@ -8,6 +8,7 @@ import { createCommsPage } from '../comms/page.mjs'
 import { settled } from '../deepcrm-tools/helpers.mjs'
 import { createClientsFinanceFixture } from './fixtures.mjs'
 import { mainJourney, failureJourney, freshnessJourney, chooseSection } from './journeys.mjs'
+import { accessJourney } from './access.mjs'
 import { inspectFinancePrivacy } from './privacy.mjs'
 
 process.env.NESSIE_CRM_PERSON_E2E_FIXTURE = '1'
@@ -27,6 +28,7 @@ const admin = await startAdmin()
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
 try {
   await warmAdmin(browser, '/finance')
+  await accessJourney(browser, adminUrl)
   for (const width of [1280, 390]) {
     const fixture = createClientsFinanceFixture()
     const { page, context } = await createCommsPage(browser, fixture, width, 900)
@@ -68,21 +70,18 @@ try {
       assert.deepEqual(fixture.unhandled, [], 'Every read must have an explicit fixture contract')
     } finally { fixture.release(); await context.close() }
   }
-  // Direct reciprocal bookmarks must not fetch Finance for nonpilot owners/admins/members.
+  // Direct reciprocal bookmarks can open Finance for ordinary owners, admins and members.
   for (const role of ['member', 'owner', 'admin']) for (const alias of ['business', 'person', 'generic-person']) {
-    const fixture = createClientsFinanceFixture(); fixture.setPilot(false); fixture.setRole(role)
+    const fixture = createClientsFinanceFixture(); fixture.setRole(role)
     const { page, context } = await createCommsPage(browser, fixture, 390, 900)
     try {
       const path = alias === 'business' ? '/comms/businesses/deepcrm/' + fixture.binding.teamId + '/record-1'
         : alias === 'person' ? '/comms/customers/deepcrm/' + fixture.binding.teamId + '/record-1'
           : '/comms/records/deepcrm/' + fixture.binding.teamId + '/obj-person/record-1'
       await page.goto(adminUrl + path + '?section=finance')
-      await page.waitForURL(url => !url.searchParams.has('section'))
-      await page.getByText('Finance is not available for this account.', { exact: true }).waitFor()
-      assert.equal(fixture.calls.some(call => call.pathname.startsWith('/api/finance/')), false)
-      assert.equal(await page.getByRole('tab', { name: 'Finance', exact: true }).count(), 0)
-      if (role === 'owner') await page.screenshot({ path: resolve(shots, '390-nonpilot-' + alias + '.png'), fullPage: true })
-      evidence.push({ width: 390, name: 'nonpilot-' + role + '-' + alias, url: page.url() })
+      await page.locator('[data-client-finance-context]').waitFor()
+      assert.ok(fixture.calls.some(call => call.pathname.startsWith('/api/finance/')))
+      evidence.push({ width: 390, name: role + '-' + alias, url: page.url() })
     } finally { await context.close() }
   }
   // The same DOM input, value and cursor survive the actual 25-second capability renewal.
@@ -110,7 +109,7 @@ try {
     } finally { await context.close() }
   }
   // Renew through the production session coordinator while a protected read is held.
-  for (const change of ['pilot', 'team', 'principal']) {
+  for (const change of ['team', 'principal']) {
     const fixture = createClientsFinanceFixture()
     const { page, context } = await createCommsPage(browser, fixture, 390, 900)
     await context.addInitScript(token => localStorage.setItem('nessie.admin.token', token), fixture.token())
@@ -122,8 +121,7 @@ try {
       await page.evaluate(() => window.dispatchEvent(new Event('focus')))
       await fixture.waitForHeld()
       fixture.setFailure('denied')
-      if (change === 'pilot') fixture.setPilot(false)
-      else if (change === 'team') fixture.setTeam(true)
+      if (change === 'team') fixture.setTeam(true)
       else fixture.setPrincipal(true)
       await page.clock.setSystemTime(Date.now() + 3_700_000)
       const renewal = page.waitForResponse(response => response.url().includes('/api/auth/refresh'))

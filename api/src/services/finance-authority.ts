@@ -5,7 +5,7 @@ import { isLiveCommsTeamMember } from '@nessie/team-admin'
 import { mapUoaMemberRole } from './uoa-roles.js'
 import { pairedFinanceCredentialId, pairedFinanceScopes } from './finance-paired-access.js'
 
-export type FinanceAuthorityFailure = 'not_found' | 'unavailable' | 'denied' | 'pilot_denied'
+export type FinanceAuthorityFailure = 'not_found' | 'unavailable' | 'denied'
 export type FinanceAuthorityReject = (failure: FinanceAuthorityFailure) => never
 
 /** Finance resources use only explicit org/team/principal policy scopes. Spreads retain the original carrier. */
@@ -47,8 +47,6 @@ export const requireFinanceHumanAccess = async (db: PrismaClient | Prisma.Transa
     uoaTeamRoles: entitlements.kind === 'uoa' ? { ...entitlements.teamRoles } : undefined } }
   if (!await isLiveCommsTeamMember(db, { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId!,
     userId: actor.actor.actorId, uoaTeamRoles: canonical.actionContext.uoaTeamRoles })) return reject('not_found')
-  const user = await db.user.findUnique({ where: { id: actor.actor.actorId }, select: { superAdmin: true } })
-  if (!user?.superAdmin) return reject('pilot_denied')
   // A paired program reaches Finance only while its live credential holds a Finance permission the
   // person chose. Which operations each permission admits is decided by the owning admission.
   if (pairedFinanceCredentialId(actor) && !(await pairedFinanceScopes(db, actor))?.length) return reject('denied')

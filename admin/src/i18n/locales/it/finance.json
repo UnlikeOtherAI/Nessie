@@ -229,7 +229,7 @@
     "retry": "Riprova",
     "loading": "Caricamento delle registrazioni…",
     "saved": "Salvato nel libro di cassa del team.",
-    "denied": "Non hai accesso a questo libro di cassa.",
+    "denied": "Non hai accesso a questo libro di cassa. Chiedi a un amministratore del team informazioni sulla sezione Accesso delle impostazioni di Finanze.",
     "invalid": "Verifica le date, gli importi e le registrazioni selezionate.",
     "conflict": "La registrazione è cambiata. Riaprila e controlla i dettagli.",
     "unavailable": "Il libro di cassa non è raggiungibile. Riprova.",
@@ -1273,7 +1273,7 @@
       "pending": "Verifica dell’accesso…",
       "unconfigured": "I record clienti non sono configurati per questo team.",
       "unsupported": "Questa origine dei record clienti non è supportata.",
-      "denied": "Non hai accesso a questi record clienti.",
+      "denied": "Non hai accesso a questi record clienti. Chiedi a un amministratore del team informazioni sulla sezione Accesso delle impostazioni di Finanze.",
       "unavailable": "Impossibile caricare i record clienti. Riprova.",
       "schema_mismatch": "La struttura dei record clienti non è compatibile. Controlla le impostazioni.",
       "binding_changed": "Questo link usa una fonte precedente di record cliente. Scegli il cliente dalla fonte attuale.",
@@ -1402,7 +1402,7 @@
       "saving": "Salvataggio in Finanza…",
       "retry": "Nessuna ricevuta ancora disponibile. Puoi ripetere il tentativo originale senza modificarlo.",
       "writeDenied": "Puoi verificare l’esito precedente, ma i tuoi diritti attuali non consentono di ripetere questa scrittura.",
-      "denied": "Non hai attualmente accesso a queste bozze finanziarie.",
+      "denied": "Non hai attualmente accesso a queste bozze finanziarie. Chiedi a un amministratore del team informazioni sulla sezione Accesso delle impostazioni di Finanze.",
       "notFound": "Questa bozza non è disponibile o non hai accesso.",
       "gone": "Questa bozza è stata eliminata. La cronologia viene conservata.",
       "conflict": "Questa bozza è stata modificata altrove. Le tue modifiche non salvate non hanno sostituito la versione salvata.",
@@ -1749,7 +1749,7 @@
       "unbalanced": "I totali del dare e dell’avere devono coincidere.",
       "closed": "Scegli una data in un periodo aperto.",
       "conflict": "Il documento esiste già o i libri sono cambiati. Aggiorna la pagina e ricontrolla.",
-      "denied": "La regola di accesso del team non consente questa azione.",
+      "denied": "La regola di accesso del team non consente questa azione. Chiedi a un amministratore del team informazioni sulla sezione Accesso delle impostazioni di Finanze.",
       "missing": "Il documento non è disponibile nel team selezionato.",
       "unmapped": "Controlla il documento e il tasso registrato prima di contabilizzare.",
       "unavailable": "Il libro mastro non è disponibile temporaneamente. Riprova con gli stessi dati."
@@ -1761,7 +1761,8 @@
       "reporting": "Report",
       "labels": "Categorie e tag",
       "issuer": "Emittente e numerazione",
-      "ledger": "Configurazione della contabilità"
+      "ledger": "Configurazione della contabilità",
+      "access": "Accesso"
     },
     "settings": "Impostazioni finanziarie",
     "intro": "I collegamenti bancari permettono al team di consultare saldi e movimenti in sola lettura.",
@@ -1797,5 +1798,19 @@
     "empty": "Nessuna banca collegata.",
     "accounts": "Conti collegati",
     "state": "Stato"
+  },
+  "access": {
+    "title": "Accesso alle finanze",
+    "about": "Finanze contiene i conti, le ricevute e i report del team. Chiedi il ruolo necessario a un amministratore del team che gestisce gli accessi a Finanze. Un amministratore della piattaforma gestisce i permessi per fatture, bozze ed emittenti nelle regole di accesso.",
+    "person": "Membro del team",
+    "choose": "Scegli una persona",
+    "role": "Ruolo nel libro di cassa",
+    "none": "Nessun ruolo assegnato",
+    "reader": "Lettore del libro di cassa",
+    "bookkeeper": "Contabile",
+    "scope": "I lettori possono consultare il libro di cassa. I contabili possono anche registrare operazioni, modificare ricevute e riconciliare movimenti. Restano valide le altre regole di accesso.",
+    "save": "Salva ruolo",
+    "saved": "Ruolo salvato.",
+    "failed": "Impossibile salvare il ruolo. Controlla l’assegnazione attuale e riprova."
   }
 }

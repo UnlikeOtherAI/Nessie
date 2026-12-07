@@ -747,11 +747,11 @@ Nessie calendar tools. Both run in the
 through the `finance` section; the inventory, classes and checks are in
 [Finance through MCP](../testing/finance-mcp.md).
 
-- **Only a platform superuser is offered the Finance permissions.** A request naming no
-  scope lists them like every other workspace scope; the person confirms the selection with Allow.
+- A program must request each Finance scope by name. A person can grant either scope in consent.
+  Omitting scopes or enabling access inheritance grants neither Finance permission.
 - **A scope adds nothing to the person.** Each call runs the Finance route's
   own service as the person who approved the credential, and still needs their
-  superuser standing, selected-team membership and exact Finance Access rule.
+  selected-team membership and exact Finance Access rule.
   `requireFinanceHumanAccess` and `prepareFinanceNativeAccess` read the live
   credential row, so revocation, expiry or a removed scope ends reach at once.
   An in-house agent, tool or delegation carrying a credential id is not a paired

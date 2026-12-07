@@ -110,9 +110,11 @@ export const createPolicyRule = async (
     createdBy: string
     bindings?: Array<{ actorType: string; actorId: string }>
   },
+  seedKey?: string,
 ) => {
   const rule = await prisma.policyRule.create({
     data: {
+      seedKey,
       organizationId: input.organizationId,
       scope: input.scope,
       scopeId: input.scopeId,
@@ -161,7 +163,7 @@ export const updatePolicyRule = async (
 }
 
 export const deletePolicyRule = async (
-  prisma: PrismaClient,
+  prisma: Pick<PrismaClient, 'policyRule'>,
   ruleId: string,
   organizationId: string,
 ) => {

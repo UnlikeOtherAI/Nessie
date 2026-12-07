@@ -21,7 +21,7 @@ export const AppFinanceBooks = ({ app, onOpenAccounts, onOpenConnect }: {
 }) => {
   const me = useOptionalAuthSession()?.me
   const context = useTeamContentContext()
-  if (app.slug !== 'xero' || !me?.context.teamId || me.user.superAdmin !== true) return null
+  if (app.slug !== 'xero' || !me?.context.teamId || me.context.teamInterface === 'family') return null
   const identity = JSON.stringify([context.generation, me.user.id, me.session.sessionId,
     me.context.organizationId, me.context.teamId])
   return <BooksSetup app={app} identity={identity} key={identity} onOpenAccounts={onOpenAccounts}

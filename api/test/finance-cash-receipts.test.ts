@@ -27,7 +27,6 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
 }, async () => {
   const db = new PrismaClient()
   const owner = await db.user.create({ data: { superAdmin: true } })
-  // The reader joins the pilot after the first denied read. Their cash policy stays view-only.
   const viewer = await db.user.create({ data: {} })
   const capturer = await db.user.create({ data: { superAdmin: true } })
   const poster = await db.user.create({ data: { superAdmin: true, displayName: 'Receipt reviewer' } })
@@ -141,10 +140,6 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     assert.notEqual(independent, receiptId)
 
     principal = reader
-    const pilotDenied = await app.inject(base + '/receipts/' + receiptId)
-    assert.equal(pilotDenied.statusCode, 403)
-    assert.equal(pilotDenied.json().error.code, 'FINANCE_NATIVE_PILOT_DENIED')
-    await db.user.update({ where: { id: viewer.id }, data: { superAdmin: true } })
     const readable = await detail(receiptId)
     assert.equal(readable.write, false)
     assert.equal(readable.originalMime, 'image/png')

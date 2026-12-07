@@ -229,7 +229,7 @@
     "retry": "Try again",
     "loading": "Loading records…",
     "saved": "Saved to the team cash book.",
-    "denied": "You do not have access to this cash book.",
+    "denied": "You do not have access to this cash book. Ask a team administrator about Finance settings › Access.",
     "invalid": "Check the dates, amounts and selected records.",
     "conflict": "This record changed. Reopen it and check the details.",
     "unavailable": "The cash book could not be reached. Try again.",
@@ -1273,7 +1273,7 @@
       "pending": "Checking access…",
       "unconfigured": "Customer records are not configured for this team.",
       "unsupported": "This customer record source is not supported.",
-      "denied": "You do not have access to these customer records.",
+      "denied": "You do not have access to these customer records. Ask a team administrator about Finance settings › Access.",
       "unavailable": "Customer records could not be loaded. Try again.",
       "schema_mismatch": "The customer record structure is incompatible. Check Customer records settings.",
       "binding_changed": "This link uses a previous customer record source. Choose the client from the current source.",
@@ -1402,7 +1402,7 @@
       "saving": "Saving to Finance…",
       "retry": "No receipt is available yet. You may retry the original unchanged attempt.",
       "writeDenied": "You can check the previous outcome, but cannot retry this write with your current access.",
-      "denied": "You do not have current access to these Finance drafts.",
+      "denied": "You do not have current access to these Finance drafts. Ask a team administrator about Finance settings › Access.",
       "notFound": "This draft is unavailable or you do not have access.",
       "gone": "This draft was deleted. Its history is retained.",
       "conflict": "This draft changed elsewhere. Your unsaved changes have not replaced the saved version.",
@@ -1749,7 +1749,7 @@
       "unbalanced": "Debit and credit totals must match.",
       "closed": "Choose a date in an open period.",
       "conflict": "The record already exists or the books changed. Refresh and review again.",
-      "denied": "Your team access rule does not allow this action.",
+      "denied": "Your team access rule does not allow this action. Ask a team administrator about Finance settings › Access.",
       "missing": "This record is unavailable in the selected team.",
       "unmapped": "Review the source and its recorded rate before posting.",
       "unavailable": "The ledger is temporarily unavailable. Retry with the same details."
@@ -1761,7 +1761,8 @@
       "reporting": "Reporting",
       "labels": "Categories and tags",
       "issuer": "Issuer and numbering",
-      "ledger": "Ledger setup"
+      "ledger": "Ledger setup",
+      "access": "Access"
     },
     "settings": "Finance settings",
     "intro": "Bank connections give this team read-only access to balances and transactions.",
@@ -1797,5 +1798,19 @@
     "empty": "No banks connected yet.",
     "accounts": "Connected accounts",
     "state": "Status"
+  },
+  "access": {
+    "title": "Finance access",
+    "about": "Finance holds this team’s accounts, receipts and reports. Ask a team administrator who manages Finance access for the role you need. A platform administrator manages permissions for invoices, drafts and issuers in Access rules.",
+    "person": "Team member",
+    "choose": "Choose a person",
+    "role": "Cash book role",
+    "none": "No assigned role",
+    "reader": "Cash book reader",
+    "bookkeeper": "Bookkeeper",
+    "scope": "Readers can view the cash book. Bookkeepers can also record transactions, edit receipts and reconcile entries. Other access rules still apply.",
+    "save": "Save role",
+    "saved": "Role saved.",
+    "failed": "The role could not be saved. Check the current assignment and try again."
   }
 }

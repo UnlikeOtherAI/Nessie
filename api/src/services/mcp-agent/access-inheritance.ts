@@ -26,8 +26,11 @@ export const readMcpAccessPolicy = async (prisma: Pick<PrismaClient, 'user'>, cr
   const canExpandScopes = inheritanceEnabled && !credential.oauthClientId && !credential.resourceOrigin
     && !credential.accessScopes?.length
   const granted = activeAgentScopes(credential)
-  const scopes = canExpandScopes ? Object.values(AgentAccessScope).filter(scope =>
-    granted.includes(scope) || !scope.startsWith('documents_') || !ledgerSigningConfigured || !!credential.uoaIdentity)
+  const scopes = canExpandScopes ? Object.values(AgentAccessScope).filter(scope => {
+    if (granted.includes(scope)) return true
+    if (scope === 'finance_read' || scope === 'finance_write') return false
+    return !scope.startsWith('documents_') || !ledgerSigningConfigured || !!credential.uoaIdentity
+  })
     : granted
   return { inheritanceEnabled, scopes }
 }

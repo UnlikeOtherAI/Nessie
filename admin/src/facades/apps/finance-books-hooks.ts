@@ -17,7 +17,7 @@ export const booksErrorKey = (error: unknown): string => {
   const reasons: Record<string, string> = {
     FINANCE_BOOKS_POLICY_VIEW_DENIED: 'viewDenied', FINANCE_BOOKS_POLICY_ADMIN_DENIED: 'adminDenied',
     FINANCE_BOOKS_AUTHORITY_DENIED: 'authorityDenied', FINANCE_BOOKS_AUTHORITY_UNAVAILABLE: 'authorityUnavailable',
-    FINANCE_BOOKS_AUTHORITY_NOT_FOUND: 'authorityDenied', FINANCE_BOOKS_AUTHORITY_PILOT_DENIED: 'pilotDenied',
+    FINANCE_BOOKS_AUTHORITY_NOT_FOUND: 'authorityDenied',
     FINANCE_BOOKS_CONNECTION_MISSING: 'connectionMissing', FINANCE_BOOKS_CONNECTION_INACTIVE: 'connectionInactive',
     FINANCE_BOOKS_PROVIDER_UNSUPPORTED: 'providerUnsupported', FINANCE_BOOKS_BOOKS_MISSING: 'booksMissing',
     FINANCE_BOOKS_CREDENTIAL_MISSING: 'credentialMissing', FINANCE_BOOKS_CREDENTIAL_REJECTED: 'credentialRejected',

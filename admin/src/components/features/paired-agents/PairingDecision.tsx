@@ -18,7 +18,7 @@ export type PairingMailSelection = {
 
 /** An absent custom selection means all permissions in this offer. */
 export const useGrantedScopes = (requested: AgentAccessScope[], requestKey: string) => {
-  const eligible = offeredScopes(requested, useIsSuperAdmin())
+  const eligible = offeredScopes(requested)
   const [custom, setCustom] = useState<{ key: string; scopes: AgentAccessScope[] } | null>(null)
   const individual = custom !== null && custom.key === requestKey
   const granted = individual ? eligible.filter((scope) => custom.scopes.includes(scope)) : eligible

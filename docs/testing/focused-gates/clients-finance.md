@@ -94,3 +94,6 @@ The bounded test:finance-native-setup --filter=@nessie/api gate selects core com
 issuer/series, first-setup reconciliation and actual two-waiter UUID/team-scope cases.
 Run the document, credit, authority and finalization gates separately from setup. Use an
 exclusive clients_finance database with the current Prisma migrations applied.
+
+The API native-access gate also exercises selected-team cash role assignment, operation limits,
+independent denials, cross-team and self-assignment refusal, and withdrawal on PostgreSQL.

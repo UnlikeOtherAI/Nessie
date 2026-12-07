@@ -26,7 +26,7 @@ export const registerFinanceBooksRoutes = (app: FastifyInstance, deps: RouteDeps
   const context = async (request: FastifyRequest, reply: FastifyReply, mutation = false) => {
     reply.header('Cache-Control', 'private, no-store')
     const actor = deps.requireActorContext(request, reply)
-    if (!actor || !deps.requireUserActor(actor, reply) || !await deps.requireSuperAdmin(actor, reply)) return null
+    if (!actor || !deps.requireUserActor(actor, reply)) return null
     if (mutation && !requireMailMutationRequest(request, reply, deps, { emptyBody: true })) return null
     const params = parseInput(Params, request.params, reply, 'params')
     if (!params || !parseInput(Empty, request.query, reply, 'query')) return null
@@ -55,7 +55,7 @@ export const registerFinanceBooksRoutes = (app: FastifyInstance, deps: RouteDeps
   app.get(Base + '/generations/:generationId', async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store')
     const actor = deps.requireActorContext(request, reply)
-    if (!actor || !deps.requireUserActor(actor, reply) || !await deps.requireSuperAdmin(actor, reply)) return reply
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(Params.extend({ generationId: z.string().uuid() }).strict(), request.params, reply, 'params')
     if (!params || !parseInput(Empty, request.query, reply, 'query')) return reply
     return answer(reply, async () => FinanceBooksSetupSchema.parse(
