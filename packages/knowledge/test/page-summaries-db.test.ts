@@ -59,10 +59,17 @@ dbTest('Finder summaries batch every historical source proof, preserve safe capt
       } } } : {}),
     } })
   const folder = await create('Folder', null, 'folder')
-  for (let index = 0; index < 24; index += 1) {
-    const row = await create(`Public ${String(index).padStart(2, '0')}`, folder.id)
-    for (let version = 1; version <= 8; version += 1) await revision(row.id, version)
-  }
+  const publicIds = Array.from({ length: 24 }, () => randomUUID())
+  await prisma.knowledgePage.createMany({ data: publicIds.map((id, index) => ({
+    id, organizationId: organization.id, projectId: project.id, spaceId: space.id,
+    title: `Public ${String(index).padStart(2, '0')}`, createdBy: 'fixture', parentPageId: folder.id,
+  })) })
+  await prisma.knowledgePageVersion.createMany({ data: publicIds.flatMap(pageId =>
+    Array.from({ length: 8 }, (_, index) => ({
+      pageId, versionNumber: index + 1, body, authorType: 'user' as const, authorId: 'fixture',
+      changeComment: 'A comment must never enter a listing',
+    }))) })
+  pages.push(...publicIds)
   const hidden = await create('Secret draft name', folder.id)
   await revision(hidden.id, 1, true)
   const captioned = await create('Private pending title', folder.id)
