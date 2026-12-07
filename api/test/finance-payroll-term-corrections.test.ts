@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { base, dates, requireDb, setup } from './finance-payroll-records.fixture.js'
+import { base, dates, requireDb, setup } from './finance-payroll.fixture.js'
 requireDb('historical term correction preserves sealed pay and requires an explicit adjustment', async t => {
   const f = await setup(t), { periodId, entry, termId, employeeId } = await f.draft()
   const approver = await f.addActor(['runView', 'runApprove'])
