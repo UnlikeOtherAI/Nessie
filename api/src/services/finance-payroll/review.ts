@@ -42,7 +42,8 @@ export async function payrollReview(tx: Prisma.TransactionClient, period: Payrol
     const magnitude = change < 0n ? -change : change
     if (!added.length && !removed.length && magnitude * 100n <= before * BigInt(differencePercent)) continue
     review.differences.push({ employeeId: stored.employeeId, previousNet: slip.entry.net,
-      previousEndOn: previous.endOn.toISOString().slice(0, 10), difference: formatFinanceUnits(precision, change), added, removed })
+      previousEndOn: previous.endOn.toISOString().slice(0, 10),
+      difference: formatFinanceUnits(precision, change), added, removed })
   }
   return review
 }

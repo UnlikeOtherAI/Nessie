@@ -10,9 +10,11 @@ const month = (date: Date, offset: number, dateOfMonth = 1) =>
 /** Only suggest dates. Staff check holidays and confirm the tax-effective payday before creating a run. */
 export function nextPayrollPeriod(versions: PayrollEmployerVersion[], previousEnd: Date | undefined, today: Date) {
   if (!versions.length) return null
-  const ordered = [...versions].sort((a, b) => b.effectiveOn.getTime() - a.effectiveOn.getTime() || b.revision - a.revision)
+  const ordered = [...versions].sort((a, b) =>
+    b.effectiveOn.getTime() - a.effectiveOn.getTime() || b.revision - a.revision)
   const first = ordered[ordered.length - 1]!.effectiveOn
-  const anchor = previousEnd ? shift(previousEnd, 1) : new Date(Math.max(new Date(day(today)).getTime(), first.getTime()))
+  const current = new Date(day(today))
+  const anchor = previousEnd ? shift(previousEnd, 1) : new Date(Math.max(current.getTime(), first.getTime()))
   for (const version of ordered) {
     const { frequency, payDay, monthOffset, weekend } = EmployerDetailsSchema.parse(version.details)
     let start: Date, end: Date, regular: Date
