@@ -9,6 +9,7 @@ from uuid import UUID
 
 DATA = "/srv/forgejo/data"
 REPO = DATA + "/git/repositories/unlikeotherai/nessie.git"
+PRIORITY_MAIN = Path("/run/nessie-ci-priority-main")
 WAITING = 5  # Forgejo 15 models/actions.StatusWaiting
 
 
@@ -109,8 +110,17 @@ def unpublished_main():
 
 
 def select(db, lane, reserved):
-    if lane == "main":
-        handle = main_job(db, unpublished_main(), reserved)
+    try:
+        requested = PRIORITY_MAIN.read_text().strip()
+    except FileNotFoundError:
+        requested = None
+    if requested or lane == "main":
+        candidates = unpublished_main()
+        if requested in candidates:
+            handle = main_job(db, [requested], reserved)
+            if handle:
+                return handle
+        handle = main_job(db, candidates, reserved) if lane == "main" else None
         if handle:
             return handle
     refs = subprocess.check_output([

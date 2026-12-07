@@ -2,6 +2,8 @@ import runpy
 import sqlite3
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from uuid import UUID
 
 selectors = runpy.run_path(str(Path(__file__).with_name("next-ci-job.py")))
@@ -134,6 +136,26 @@ class QueueSelection(unittest.TestCase):
         self.assertEqual(next_job(self.db, {6: "3"}, branch_tips=tips), pr)
         self.db.execute("INSERT INTO action_task VALUES (3,1,2)")
         self.assertEqual(next_job(self.db, {6: "3"}, branch_tips=tips), branch)
+
+    def test_release_request_only_selects_eligible_unpublished_main_work(self):
+        other, target, pr = [self.enqueue(i) for i in range(1, 4)]
+        self.db.execute("UPDATE action_run SET ref='refs/heads/main' WHERE id IN (1,2)")
+        self.db.execute("UPDATE action_run SET started=1 WHERE id=1")
+        select = selectors["select"]
+        with TemporaryDirectory() as tmp:
+            request = Path(tmp) / "priority"
+            with patch.dict(select.__globals__, PRIORITY_MAIN=request, unpublished_main=lambda: ["1", "2"]), \
+                    patch("subprocess.check_output", side_effect=lambda argv, **kw:
+                          "refs/pull/6/head 3\n" if "refs/pull/*/head" in argv else ""):
+                request.write_text("2\n")
+                self.assertEqual(select(self.db, "extra", ()), target)
+                self.assertEqual(select(self.db, "main", {str(target)}), other)
+                self.assertEqual(select(self.db, "extra", {str(target)}), pr)
+                request.write_text("3\n")
+                self.assertEqual(select(self.db, "main", ()), other)
+                request.write_text("2\n")
+                self.db.execute("UPDATE action_run_job SET status=2 WHERE id=2")
+                self.assertEqual(select(self.db, "extra", ()), pr)
 
 
 if __name__ == "__main__":

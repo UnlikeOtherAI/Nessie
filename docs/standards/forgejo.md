@@ -72,6 +72,13 @@ prefers a current revision with no check in progress and gives older requests
 a turn as branches are served. An empty queue lends its turn to another queue.
 Release and deployment have separate owners. Windows jobs need a Windows runner.
 
+For an operator-requested production build after a batch of merges, write the
+full main commit SHA to `/run/nessie-ci-priority-main` on build-1. As each slot
+becomes free it can take an eligible job from that revision's trusted main
+push. The regular rotation resumes when that run has no eligible work.
+Remove the file after qualification. The publisher still requires successful
+CI and the verified image artifacts.
+
 Open **Details** beside a check to see its steps and log. A yellow job can
 be waiting for a runner or for a prerequisite. A successful image check lists
 the paths it evaluated and skips compilation when the image has no changed
