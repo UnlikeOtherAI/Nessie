@@ -323,6 +323,7 @@ export const registerMcpEndpointRoutes = (
         },
         listTeams: async () => {
           const visible = []
+          let unavailable = false
           for (const team of target ? [target] : connected.filter(team => !runnerTarget
             || team.teamId === runnerTarget || team.publicId === runnerTarget)) {
             if (team.standing || (pathContext && team === connected[0])) {
@@ -331,8 +332,9 @@ export const registerMcpEndpointRoutes = (
             }
             const admitted = await admitAgentTeam(prisma, { base: actorContext, team }, deps.authorizeUoa, authority, false)
             if (admitted.ok) visible.push(team)
-            else if (admitted.code === 'UOA_AUTHORIZATION_UNAVAILABLE') throw new TeamDirectoryError(true)
+            else if (admitted.code === 'UOA_AUTHORIZATION_UNAVAILABLE') unavailable = true
           }
+          if (!visible.length && unavailable) throw new TeamDirectoryError(true)
           return visible
         },
         teams: target ? [target] : connected,
