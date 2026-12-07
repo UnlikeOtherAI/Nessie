@@ -5,7 +5,7 @@
     "title": "Facture {{number}}",
     "gross": "Montant brut enregistré",
     "balance": "Solde de facture enregistré",
-    "payments": "Encaissements enregistrés affectés",
+    "payments": "Paiements affectés",
     "credits": "Avoirs affectés",
     "due": "Reste à payer",
     "balanceNote": "Seules les affectations natives enregistrées réduisent ce solde. Un avoir non affecté ne règle pas une facture."

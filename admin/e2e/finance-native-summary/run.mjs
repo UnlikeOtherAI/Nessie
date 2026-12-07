@@ -38,6 +38,7 @@ try {
       throughSequence: '0', knownThrough: '2026-11-08T12:00:00.000Z', effectiveThrough: '2026-11-08T12:00:00.000Z' }
     const admittedActions = ['finance_issuer', 'finance_invoice', 'finance_credit', 'finance_settlement']
       .map(resourceType => ({ resourceType, action: 'view' }))
+    admittedActions.push({ resourceType: 'finance_issuer', action: 'admin' })
     const calls = []
     const fixture = { ...base, async respond(route, request) {
       const url = new URL(request.url())
@@ -70,15 +71,16 @@ try {
       page.on('pageerror', error => errors.push(String(error)))
       const home = await openFinanceHome(page, width)
       await home.getByText(state === 'empty' ? 'No invoices are recorded in Nessie for this selection.'
-        : state === 'unconfigured' ? 'Set up the issuer and numbering to issue this team’s first invoice.'
-          : state === 'denied' ? 'Finance records are not available with your current access.'
+        : state === 'unconfigured' ? 'Set up invoicing when you are ready to bill a client'
+          : state === 'denied' ? 'Invoice drafts'
             : 'Finance records could not be read. Try again.', { exact: true }).waitFor()
       await settled(page)
       assert.equal(await home.locator('table').count(), 0, 'No invented zero balances')
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false)
       await page.screenshot({ path: resolve(target, width + '-' + state + '.png'), fullPage: true })
       if (state === 'empty') {
-        await home.getByRole('button', { name: 'Invoices', exact: true }).click()
+        await page.goto(adminUrl + '/finance')
+        await page.locator('[data-nessie-finance-navigation]:visible').getByRole('link', { name: 'Invoices', exact: true }).click()
         await page.waitForURL(url => url.pathname === '/finance/live/invoices')
         assert.equal(await page.locator('[data-finance-screen]').count(), 0, 'Native inventory must never use demo')
         await page.getByRole('button', { name: 'Filters', exact: true }).click()
@@ -90,8 +92,8 @@ try {
         await page.getByRole('button', { name: 'Filters (1)', exact: true }).click()
         await page.getByRole('dialog', { name: 'Filters' }).getByRole('button', { name: 'Clear filters' }).click()
         await page.waitForURL(url => !url.searchParams.has('client'))
-        await openFinanceHome(page, width)
-        await home.getByRole('button', { name: 'Choose client', exact: true }).click()
+        await page.goto(adminUrl + '/finance')
+        await page.locator('[data-nessie-finance-navigation]:visible').getByRole('link', { name: 'Clients', exact: true }).click()
         await page.getByRole('button', { name: /^Filters(?: \(\d+\))?$/ }).click()
         await page.getByRole('searchbox').waitFor()
       }

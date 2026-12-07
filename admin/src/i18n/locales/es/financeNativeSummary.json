@@ -7,12 +7,12 @@
   "issuer": "Emisor y numeración",
   "invoices": "Facturas",
   "credits": "Notas de abono",
-  "settlements": "Cobros y reembolsos registrados",
+  "settlements": "Pagos recibidos",
   "retry": "Reintentar",
   "more": "Más funciones financieras",
   "drafts": "Borradores de facturas",
   "clients": "Elegir cliente",
-  "demo": "Demo con registros de ejemplo",
+  "demo": "Estos registros de ejemplo contienen datos ficticios.",
   "allFinance": "Ver todos los documentos financieros",
   "state": {
     "loading": "Leyendo documentos financieros internos…",
@@ -43,5 +43,32 @@
   "bucket": "Del {{start}} al {{end}}",
   "scheduleEmpty": "No hay importes contractuales pendientes en esta selección registrada.",
   "scheduleUnavailable": "Los vencimientos contractuales no están disponibles. La falta de pruebas no se considera cero.",
-  "returnToFinance": "Volver a las finanzas del equipo"
+  "returnToFinance": "Volver a las finanzas del equipo",
+  "myDesk": "Mi nómina y mis gastos",
+  "suppliersAndBills": "Proveedores y facturas pendientes",
+  "settingsDoor": "Configurar en Admin › Ajustes de finanzas",
+  "groups": {
+    "cash": "Ingresos y gastos",
+    "sales": "Ventas",
+    "people": "Personal y nóminas",
+    "books": "Contabilidad"
+  },
+  "stages": {
+    "issued": "Todas las emitidas",
+    "drafts": "Borradores",
+    "prepared": "Listas para emitir"
+  },
+  "setup": {
+    "account": "Añade la cuenta desde la que pagas",
+    "expense": "Registra tu primer recibo o importa un extracto bancario",
+    "invoice": "Configura la facturación cuando vayas a facturar a un cliente"
+  },
+  "example": "Ver un ejemplo",
+  "ownOnly": "Puedes entregar recibos y consultar tu nómina. Tu equipo decide quién puede trabajar con sus libros.",
+  "pilot": "Algunos equipos están probando Finanzas. Todavía no tienes acceso a los libros de tu equipo.",
+  "toDo": "Pendiente",
+  "awaitingEntry": "Recibos pendientes de registro ({{count}})",
+  "unmatchedLines": "Movimientos bancarios sin conciliar ({{count}})",
+  "cashClear": "Los recibos y los movimientos bancarios están al día.",
+  "pageMissing": "Esta página de Finanzas no existe."
 }

@@ -145,7 +145,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   },
   {
     id: 'finance', heading: 'Finance', leading: { icon: 'credits' },
-    items: [{ path: '/admin/finance', label: 'Finance', leading: { icon: 'credits' }, scopeHint: 'team' }],
+    items: [{ path: '/admin/finance', label: 'Finance settings', leading: { icon: 'credits' }, scopeHint: 'team' }],
   },
   {
     id: 'billing',

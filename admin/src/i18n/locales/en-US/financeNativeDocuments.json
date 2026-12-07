@@ -5,7 +5,7 @@
     "title": "Invoice {{number}}",
     "gross": "Recorded gross",
     "balance": "Recorded invoice balance",
-    "payments": "Allocated recorded receipts",
+    "payments": "Applied payments",
     "credits": "Allocated credits",
     "due": "Outstanding",
     "balanceNote": "Only recorded native allocations reduce this balance. An unallocated credit does not pay an invoice."

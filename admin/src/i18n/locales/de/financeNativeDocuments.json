@@ -5,7 +5,7 @@
     "title": "Rechnung {{number}}",
     "gross": "Erfasster Bruttobetrag",
     "balance": "Erfasster Rechnungssaldo",
-    "payments": "Zugeordnete erfasste Zahlungseingänge",
+    "payments": "Zugeordnete Zahlungen",
     "credits": "Zugeordnete Gutschriften",
     "due": "Offen",
     "balanceNote": "Nur erfasste native Zuordnungen mindern diesen Saldo. Eine nicht zugeordnete Gutschrift begleicht keine Rechnung."
