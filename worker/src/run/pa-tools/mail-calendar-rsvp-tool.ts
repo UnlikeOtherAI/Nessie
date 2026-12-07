@@ -44,7 +44,7 @@ const IMIP_PARTSTAT: Record<'accept' | 'tentative' | 'decline', string> = {
 const formatIcsTimestamp = (date: Date): string =>
   date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')
 
-const extractEmailAddress = (raw: string | undefined): string | null => {
+const extractEmailAddress = (raw: string | null | undefined): string | null => {
   if (!raw) return null
   const bracketed = raw.match(/<([^>\s]+@[^>\s]+)>/)
   if (bracketed?.[1]) return bracketed[1].trim()
