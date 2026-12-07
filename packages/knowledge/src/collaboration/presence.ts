@@ -216,7 +216,8 @@ export const requestCollabPresence = async (
  * saves exactly this way, `kb_document_edit` edits only these, and the admin
  * renders them as a document by the same rule (a canonical markdown
  * projection, or a markdown filename). The test is the file's type, never its
- * content. Every other file node (a PDF, an image, an archive) has none.
+ * content. HTML files also use the document lane so an open prototype can
+ * refresh after a local editor uploads a new version.
  */
 export const collabSurfaceForPage = (
   page: Pick<KnowledgePageRecord, 'kind' | 'title'> & {
@@ -226,5 +227,6 @@ export const collabSurfaceForPage = (
   if (page.kind === 'spreadsheet') return 'spreadsheet'
   if (page.kind === 'package') return 'wireframe'
   if (page.kind !== 'file') return 'document'
-  return page.latestVersion?.sourceContentHash || isMarkdownFilename(page.title) ? 'document' : null
+  return page.latestVersion?.sourceContentHash || isMarkdownFilename(page.title) || /\.html?$/iu.test(page.title)
+    ? 'document' : null
 }

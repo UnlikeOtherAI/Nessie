@@ -36,6 +36,7 @@ export const writeKnowledgeFileVersion = async (input: {
       organizationId: actor.tenant.organizationId, pageId: page.id, attachmentId,
       authorId: actor.actor.actorId, authorType: actor.actor.actorType === 'agent' ? 'agent' : 'user',
       expectedLatestVersionId: input.expectedLatestVersionId,
+      invalidateHtmlPreview: page.kind === 'file' && /\.html?$/iu.test(page.title),
       ...(input.versionIntent ? { versionIntent: input.versionIntent } : {}),
     })
     if (!version) throw new FileVersionPageNotFound()

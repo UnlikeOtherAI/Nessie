@@ -43,7 +43,10 @@ databaseTest('external MCP transports opaque file versions and edits wireframes 
       readRanges.push(range)
       return openStream(id, org, range)
     }
-    const provider = createNativeKnowledgeProvider(prisma, { readMarkdownAttachment: async (id, org) => {
+    const invalidations: string[] = []
+    const provider = createNativeKnowledgeProvider(prisma, { onFileChanged: async ({ pageId }) => {
+      invalidations.push(pageId)
+    }, readMarkdownAttachment: async (id, org) => {
       const opened = await fileService.openStream(id, org)
       return opened?.stream ?? null
     } })
@@ -112,6 +115,7 @@ databaseTest('external MCP transports opaque file versions and edits wireframes 
       const conflict = await call('nessie_doc_source_update', { pageId: page.id, baseVersionId: read.versionId,
         contentBase64: Buffer.from('stale').toString('base64') })
       assert.equal(conflict.retryable, true)
+      assert.equal(invalidations.filter(id => id === page.id).length, filename === 'Page.html' ? 1 : 0)
       const persisted = await prisma.knowledgePageVersion.findUnique({ where: { id: version.id } })
       if (filename === 'Notes.md') assert.match(persisted!.body!, /<h1>Edited<\/h1>/)
       const savedAttachment = await prisma.attachment.findUnique({ where: { id: version.attachmentId } })

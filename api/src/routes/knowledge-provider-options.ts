@@ -25,6 +25,9 @@ export const apiKnowledgeProviderOptions = (
   deps: Pick<RouteDeps, 'fileService' | 'sharedModelClient' | 'realtimeHub'>,
 ): NativeKnowledgeProviderOptions => ({
   importDocxOnCreate: true,
+  onFileChanged: async ({ pageId, organizationId }) => {
+    await deps.realtimeHub.publishDocumentEphemeral(pageId, organizationId, 'file.changed', { pageId })
+  },
   onPackageChanged: async event => {
     await deps.realtimeHub.publishDocumentEphemeral(event.pageId, event.organizationId, 'package.changed', {
       pageId: event.pageId, revision: event.revision,

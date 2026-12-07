@@ -1,4 +1,4 @@
-import { notifyPackageChange } from './version-events.js'
+import { notifyDocumentChange } from './version-events.js'
 import { releasedPublishedPage } from './project-body-projection.js'
 import { createHash } from 'node:crypto'
 import { createPageInTransaction } from './native-page-create.js'
@@ -318,13 +318,13 @@ export const createNativeKnowledgeProvider = (
   listVersionsInTransaction: listVersions,
   movePage: (input) => movePage(prisma, input),
   publishPage: (input) => publishPage(prisma, options, input),
-  restoreVersion: (input) => restoreVersion(prisma, options, input).then(page => notifyPackageChange(page, options)),
+  restoreVersion: (input) => restoreVersion(prisma, options, input).then(page => notifyDocumentChange(page, options)),
   restoreArchivedPage: (organizationId, pageId, restoreOptions) =>
     restoreArchivedPage(prisma, organizationId, pageId, restoreOptions),
   searchPages: (input) => searchNativePages(prisma, input),
   searchPagesHybrid: (input) => searchNativePagesHybrid(prisma, input),
   updatePage: (pageId, input) => updatePage(prisma, options, pageId, input)
-    .then(page => notifyPackageChange(page, options)),
+    .then(page => notifyDocumentChange(page, options)),
   updatePageInTransaction: (tx, pageId, input) => updatePageInTransaction(tx, options, pageId, input),
   updateSpace: (organizationId, spaceId, input, spaceOptions) =>
     updateSpace(prisma, organizationId, spaceId, input, spaceOptions),
