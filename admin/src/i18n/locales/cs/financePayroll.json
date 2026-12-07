@@ -109,5 +109,11 @@
   "taxPayOn": "Výplatní den pro britskou daň",
   "taxPayHelp": "Zadejte datum pro výpočet PAYE. Pokud se bankovní převod posune kvůli víkendu nebo svátku, použijte obvyklý výplatní den, pokud to pravidla HMRC dovolují.",
   "outsideDepartments": "Počet lidí mimo vaše oddělení: {{count}}",
-  "awaitingApproval": "Tuto verzi ještě musí schválit další schvalovatel."
+  "awaitingApproval": "Tuto verzi ještě musí schválit další schvalovatel.",
+  "regularItem": "Přidat pravidelnou složku mzdy",
+  "changes": "Co se změnilo",
+  "differenceRule": "Od poslední uzavřené výplaty se čistá mzda změnila o více než {{percent}} % nebo přibyla či ubyla složka mzdy.",
+  "previousPay": "Předchozí čistá mzda",
+  "difference": "Rozdíl",
+  "noDifferences": "U srovnatelných výplat nejsou žádné změny."
 }

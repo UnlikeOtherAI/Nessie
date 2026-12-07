@@ -10,7 +10,7 @@ import { conflict, digest, normalizePay, PayrollError, entryRecord, invalid, mis
   slipInclude } from './records.js'
 import { commandRules, payrollRules, wasPreparedBy } from './access.js'
 import { approveDepartments, requireApprovalVisibility, requireUnrestrictedPayroll } from '../payroll-setup/approvals.js'
-import { effectiveEmployer, effectivePayrollSettings } from '../payroll-setup/settings.js'
+import { effectiveEmployer, datedPayrollSettings } from '../payroll-setup/settings.js'
 import { entryTerm, saveEntry } from './entries.js'
 
 export async function applyPayrollCommand(tx: Prisma.TransactionClient,
@@ -46,8 +46,9 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient,
     if (command.startOn > command.endOn) return invalid()
     const payOn = new Date(command.payOn)
     await effectiveEmployer(tx, bookId, command.employerId, payOn)
-    const settings = await effectivePayrollSettings(tx, bookId, payOn)
-    return (await tx.payrollPeriod.create({ data: { bookId, employerId: command.employerId, secondApprover: settings.secondApprover, currency: command.currency, startOn: new Date(command.startOn),
+    const { revision: settingsRevision, settings } = await datedPayrollSettings(tx, bookId, payOn)
+    return (await tx.payrollPeriod.create({ data: { bookId, employerId: command.employerId, settingsRevision,
+      secondApprover: settings.secondApprover, currency: command.currency, startOn: new Date(command.startOn),
       endOn: new Date(command.endOn), payOn, taxPayOn: command.taxPayOn ? new Date(command.taxPayOn) : null } })).id
   }
   const period = await tx.payrollPeriod.findFirst({ where: { id: command.periodId, bookId } })
@@ -56,7 +57,9 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient,
   if (command.action === 'entry') return saveEntry(tx, period, command)
   if (command.action === 'correct') {
     if (period.status !== 'finalized') return conflict()
-    return (await tx.payrollPeriod.create({ data: { bookId, employerId: period.employerId, secondApprover: (await effectivePayrollSettings(tx, bookId, period.payOn)).secondApprover, correctsPeriodId: period.id, reason: command.reason,
+    const { revision: settingsRevision, settings } = await datedPayrollSettings(tx, bookId, period.payOn)
+    return (await tx.payrollPeriod.create({ data: { bookId, employerId: period.employerId, settingsRevision,
+      secondApprover: settings.secondApprover, correctsPeriodId: period.id, reason: command.reason,
       currency: period.currency, startOn: period.startOn, endOn: period.endOn, payOn: period.payOn, taxPayOn: period.taxPayOn } })).id
   }
   const approving = command.action === 'approve'

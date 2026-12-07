@@ -109,5 +109,11 @@
   "taxPayOn": "Fecha de pago a efectos fiscales en el Reino Unido",
   "taxPayHelp": "Introduce la fecha utilizada para PAYE. Si la transferencia cambia por un fin de semana o festivo, usa la fecha habitual de pago cuando lo permitan las normas de HMRC.",
   "outsideDepartments": "Personas fuera de tus departamentos: {{count}}",
-  "awaitingApproval": "Otra persona aún debe aprobar esta versión."
+  "awaitingApproval": "Otra persona aún debe aprobar esta versión.",
+  "regularItem": "Añadir un concepto de pago habitual",
+  "changes": "Qué ha cambiado",
+  "differenceRule": "Desde la última nómina finalizada, el importe percibido ha cambiado más de un {{percent}} % o se ha añadido o eliminado un concepto.",
+  "previousPay": "Importe percibido anterior",
+  "difference": "Diferencia",
+  "noDifferences": "No hay cambios que mostrar en los pagos comparables."
 }

@@ -109,5 +109,11 @@
   "taxPayOn": "Data di pagamento ai fini fiscali nel Regno Unito",
   "taxPayHelp": "Inserisci la data usata per il PAYE. Se il bonifico viene spostato per un fine settimana o un giorno festivo, usa la normale data di pagamento quando le regole di HMRC lo consentono.",
   "outsideDepartments": "Persone al di fuori dei tuoi reparti: {{count}}",
-  "awaitingApproval": "Un’altra persona deve ancora approvare questa versione."
+  "awaitingApproval": "Un’altra persona deve ancora approvare questa versione.",
+  "regularItem": "Aggiungi una voce ricorrente",
+  "changes": "Che cosa è cambiato",
+  "differenceRule": "Dall’ultima elaborazione conclusa, l’importo percepito è cambiato di oltre il {{percent}} % oppure è stata aggiunta o rimossa una voce.",
+  "previousPay": "Importo percepito in precedenza",
+  "difference": "Differenza",
+  "noDifferences": "Nessuna variazione da mostrare per i pagamenti confrontabili."
 }

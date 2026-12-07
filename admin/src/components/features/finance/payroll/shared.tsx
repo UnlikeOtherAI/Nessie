@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PayrollCommand, PayrollHome } from '@nessie/schemas/finance-payroll-records'
 import { PAYROLL_PRECISION, PayrollCurrencySchema, type PayrollCurrency } from '@nessie/schemas/finance-payroll-records'
+import { financeSettingsPath } from '../../../../navigation/finance-settings-paths'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { formatExactCurrency } from '../../../../facades/finance-display-money'
 import { payrollError, usePayrollWriter } from '../../../../facades/finance-payroll/api'
@@ -58,7 +59,7 @@ export function EmployerDoorway() {
   const { t } = usePayrollCopy()
   const { t: finance } = useTranslation('finance')
   return <SetupDoorway title={t('employerRequired')} mark={<Icon name="settings" />}
-    home={{ to: '/admin/finance?section=employers', place: [finance('bankSettings.settings'), finance('payrollSetup.employers')] }}>
+    home={{ to: financeSettingsPath('employers'), place: [finance('bankSettings.settings'), finance('payrollSetup.employers')] }}>
     {t('employerHelp')}
   </SetupDoorway>
 }

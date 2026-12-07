@@ -80,7 +80,7 @@ function EntryForm({ run, employeeId, entry, session, close }: { run: PayrollDet
       <Field label={t('kind')}><select className={control} value={line.kind}
         onChange={e => change(key, { kind: e.target.value as PayrollLine['kind'] })}>
         {kinds.map(k => <option key={k} value={k}>{t(k)}</option>)}</select></Field>
-      <Field label={t('item')}><input className={control} required maxLength={120} value={line.label}
+      <Field label={t('item')}><input className={control} required maxLength={160} value={line.label}
         onChange={e => change(key, { label: e.target.value })} /></Field>
       <Field label={t('amount') + ' (' + run.currency + ')'}><input className={control} required inputMode="decimal"
         value={line.amount} onChange={e => change(key, { amount: e.target.value })} /></Field>
@@ -89,6 +89,17 @@ function EntryForm({ run, employeeId, entry, session, close }: { run: PayrollDet
     </fieldset>)}
     <button className={button} type="button" disabled={lines.length >= 128}
       onClick={() => setLines(old => [...old, { key: crypto.randomUUID(), line: blank() }])}>{t('addLine')}</button>
+    {run.regularItems.length > 0 && <Field label={t('regularItem')}>
+      <select className={control} value="" disabled={lines.length >= 128} onChange={event => {
+        const item = run.regularItems[Number(event.target.value)]
+        if (!item || event.target.value === '') return
+        const row = { key: crypto.randomUUID(), line: { kind: item.kind, label: item.name, amount: '' } }
+        setLines(old => old.length === 1 && !old[0]!.line.label && !old[0]!.line.amount ? [row] : [...old, row])
+      }}>
+        <option value="">{t('choose')}</option>{run.regularItems.map((item, i) =>
+          <option key={i} value={i}>{item.name} · {t(item.kind)}</option>)}
+      </select>
+    </Field>}
     <Field label={t('source')}><input className={control} required maxLength={250} name="source"
       defaultValue={entry?.source.kind === 'staff_entered' ? entry.sourceReference : ''} /></Field>
     {version !== run.version && <p role="alert">{t('changed')}</p>}
