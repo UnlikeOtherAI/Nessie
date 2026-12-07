@@ -51,10 +51,10 @@ export async function updateParticipation(tx: Tx, bookId: string,
 export async function canSignRun(tx: Tx, period: PayrollPeriod, actorId: string,
   input: { limit: string[] | null; departmentIds: (string | null)[]; signed: string[];
     outstanding: number; entryCount: number; permitted: boolean }) {
-  const ready = period.status === 'draft' && input.permitted && input.entryCount > 0 && !input.outstanding
+  const ready = period.status === 'draft' && input.entryCount > 0 && !input.outstanding
     && approvalCoverage(input.departmentIds, input.limit, input.signed).eligible.length > 0
   const needsOtherApprover = ready && period.secondApprover && await wasPreparedBy(tx, period.bookId, period.id, actorId)
-  return { canApprove: ready && !needsOtherApprover, needsOtherApprover }
+  return { canApprove: ready && input.permitted && !needsOtherApprover, needsOtherApprover }
 }
 
 export async function requireIncluded(tx: Tx, period: PayrollPeriod, employeeId: string, termId: string) {
