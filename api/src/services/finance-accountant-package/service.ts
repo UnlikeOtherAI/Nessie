@@ -20,7 +20,9 @@ export async function downloadAccountantPackage(db: PrismaClient, actor: Authori
   model: AccountantPackageModel, month: string, clients: () => ArtifactSourceDeps['clients']) {
   const scope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
   const period = accountantPeriod(month)
-  const native = await prepareReceivableExport(db, actor)
+  const included = new Set(model.parts.map(part => part.source))
+  const documentsIncluded = included.has('invoices') || included.has('credits')
+  const native = documentsIncluded ? await prepareReceivableExport(db, actor) : null
   try {
     const data = await db.$transaction(async tx => {
       const book = await tx.financeCashBook.findUnique({ where: { organizationId_teamId: scope },
@@ -28,12 +30,12 @@ export async function downloadAccountantPackage(db: PrismaClient, actor: Authori
       const now = new Date()
       const result = emptyEvidence(scope, period, now, book?.reportingTimezone ?? 'UTC')
       if (cashBusinessDate(now, result.timezone) <= period.until) result.gaps.push({ source: 'period', reason: 'month_not_finished' })
-      if (book) await collectCash(tx, book, result)
+      if (book) await collectCash(tx, book, result, included)
       else for (const source of ['accounts', 'movements', 'receipts', 'statements', 'bankLines', 'payables'] as const)
         result.gaps.push({ source, reason: 'no_cash_book' })
-      await collectJournal(tx, result)
+      if (included.has('journal') || included.has('trialBalance')) await collectJournal(tx, result, included)
       for (const access of native ?? []) await access.consume(tx)
-      await collectNativeDocuments(tx, result, Boolean(native))
+      if (documentsIncluded) await collectNativeDocuments(tx, result, Boolean(native), included)
       return result
     }, { isolationLevel: 'RepeatableRead', timeout: 30000 })
     const documents = await collectDocumentFiles(db, actor, model, data, clients)

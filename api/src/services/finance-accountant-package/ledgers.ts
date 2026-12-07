@@ -1,3 +1,4 @@
+import type { AccountantSource } from '@nessie/schemas/finance-cash-reports'
 import { cashAmount, cashDate, dayString, FinanceCashError } from '../finance-cash/values.js'
 import { cashReportEffectiveThrough } from '../finance-cash-reports/sections.js'
 import { readFinanceLedgerStatement } from '../finance-general-ledger-statements/statement.js'
@@ -7,7 +8,7 @@ import { loadDocuments } from '../finance-native-read/documents.js'
 import { readInvoiceBalance } from '../finance-native-read/balances.js'
 import type { PackageEvidence, ReadDb } from './evidence.js'
 
-export async function collectJournal(tx: ReadDb, result: PackageEvidence) {
+export async function collectJournal(tx: ReadDb, result: PackageEvidence, included: Set<AccountantSource>) {
   const { scope, period, rows } = result
   const report = await readFinanceLedgerStatement(tx, scope, { from: period.since, until: period.until })
   if (!report) {
@@ -17,6 +18,7 @@ export async function collectJournal(tx: ReadDb, result: PackageEvidence) {
   const { bookId, throughSequence, currency } = report
   Object.assign(result.boundaries, { generalLedger: { bookId, throughSequence, currency, coverage: report.coverage } })
   rows.trialBalance = report.accounts.map(a => ({ ...a, bookId, currency, throughSequence }))
+  if (!included.has('journal')) return
   const entries = await tx.financeGeneralLedgerLine.findMany({ where: { bookId, operation: {
     effectiveOn: { gte: cashDate(period.since), lte: cashDate(period.until) },
     sequence: { lte: BigInt(throughSequence) } } },
@@ -31,7 +33,8 @@ export async function collectJournal(tx: ReadDb, result: PackageEvidence) {
   }))
 }
 
-export async function collectNativeDocuments(tx: ReadDb, result: PackageEvidence, admitted: boolean) {
+export async function collectNativeDocuments(tx: ReadDb, result: PackageEvidence, admitted: boolean,
+  included: Set<AccountantSource>) {
   const { period, scope } = result
   const ledger = admitted && await tx.financeNativeLedger.findUnique({ where: { organizationId_teamId: scope },
     select: { id: true, lastSequence: true } })
@@ -47,6 +50,7 @@ export async function collectNativeDocuments(tx: ReadDb, result: PackageEvidence
     effectiveThrough: point.effectiveThrough }
   for (const kind of ['invoice', 'credit'] as const) {
     const source = kind === 'invoice' ? 'invoices' : 'credits'
+    if (!included.has(source)) continue
     const docs = await loadDocuments(tx, point, { kind, issued: period, limit: 1001 })
     if (docs.length > 1000) { result.gaps.push({ source, reason: 'population_limit' }); continue }
     for (const { value: d, event, dueDate } of docs) {
