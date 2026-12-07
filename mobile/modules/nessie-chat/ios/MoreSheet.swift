@@ -130,7 +130,7 @@ struct MoreSheet: View {
 
   private func group(_ title: String, _ items: [MoreSection]) -> some View {
     VStack(alignment: .leading, spacing: 10) {
-      Text(title.uppercased()).font(.footnote.weight(.semibold)).foregroundStyle(palette.muted)
+      Text(title.uppercased()).font(.caption.weight(.bold)).foregroundStyle(palette.muted)
       LazyVGrid(columns: columns, spacing: 14) {
         ForEach(items) { section in tile(section) }
       }

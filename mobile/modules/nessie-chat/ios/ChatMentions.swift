@@ -47,6 +47,7 @@ struct ChatMentions {
       guard !label.isEmpty, UUID(uuidString: entry.id) != nil else { return nil }
       return Candidate(id: entry.id, label: label, isAgent: isAgent)
     }
+    var presenceTargets: [(String, Target)] = []
     for presence in presences {
       let agent = presence["agentId"].text
       let principal = presence["principalUserId"].text
@@ -61,6 +62,8 @@ struct ChatMentions {
         Candidate(
           id: key, label: own ? ownAssistant : (shown.isEmpty ? written : shown), isAgent: true, agentID: agent,
           principalUserID: principal, insertion: written))
+      presenceTargets.append((written.lowercased(), Target(id: agent, kind: "agent")))
+      if !shown.isEmpty { presenceTargets.append((shown.lowercased(), Target(id: agent, kind: "agent"))) }
     }
     candidates = listed
     for (kind, entries) in [("user", active), ("agent", ordinary)] {
@@ -72,16 +75,19 @@ struct ChatMentions {
         targets[label, default: []].insert(Target(id: entry.id, kind: kind))
       }
     }
+    for (name, target) in presenceTargets {
+      targets[name, default: []].insert(target)
+    }
     self.targets = targets
     self.identities = identities
     names = targets.keys.sorted { $0.utf16.count > $1.utf16.count }
   }
 
-  private func matches(in text: String, message: ChatValue) -> [(Range<String.Index>, String)] {
+  private func matches(in text: String, message: ChatValue) -> [(Range<String.Index>, Target)] {
     let mentions = message["editedAt"] == .null ? message["metadata"]["mentions"] : .null
     let userIDs = Set(mentions["userIds"].items.map(\.text))
     let agentIDs = Set(mentions["agentIds"].items.map(\.text))
-    var matches: [(Range<String.Index>, String)] = []
+    var matches: [(Range<String.Index>, Target)] = []
     var cursor = text.startIndex
 
     while let markerIndex = text[cursor...].firstIndex(of: "@") {
@@ -107,9 +113,12 @@ struct ChatMentions {
         let group = targets[name] ?? []
         let confirmed = group.filter { ($0.kind == "user" ? userIDs : agentIDs).contains($0.id) }
         let target = confirmed.count == 1 ? confirmed.first
-          : group.count == 1 && group.first?.kind == "user" && userIDs.isEmpty ? group.first : nil
-        if let target, target.kind == "user" {
-          matches.append((markerIndex..<found.upperBound, target.id))
+          : group.count == 1 && (
+            (group.first?.kind == "user" && userIDs.isEmpty)
+            || (group.first?.kind == "agent" && agentIDs.isEmpty)
+          ) ? group.first : nil
+        if let target {
+          matches.append((markerIndex..<found.upperBound, target))
         }
         break
       }
@@ -153,11 +162,12 @@ struct ChatMentions {
       content[run.range].link = nil
     }
     guard !names.isEmpty else { return content }
-    for (range, user) in matches(in: text, message: message) {
+    for (range, target) in matches(in: text, message: message) {
       guard let start = AttributedString.Index(range.lowerBound, within: original),
         let end = AttributedString.Index(range.upperBound, within: original),
         !protected.contains(where: { $0.overlaps(start..<end) }),
-        let link = URL(string: Self.scheme + "://person/" + user)
+        let link = URL(
+          string: Self.scheme + "://" + (target.kind == "agent" ? "agent" : "person") + "/" + target.id)
       else { continue }
       content[start..<end].link = link
     }

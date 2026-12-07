@@ -202,3 +202,6 @@ export const parseNativeStackTop = (value: string): NativeStackTop | null => {
     return { kind, depth, bar: bar === true }
   } catch { return null }
 }
+
+/** A section list is navigation-coloured; a conversation or a page is the work surface. */
+export const nativeStackTopIsList = (top: NativeStackTop): boolean => top.kind === 'home' || top.kind === 'menu'

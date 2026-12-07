@@ -5,6 +5,7 @@ struct ChatMarkdown: View {
   var mentions = ChatMentions()
   var message: ChatValue = .null
   var openMention: ((String) -> Void)?
+  var openAgentMention: ((String) -> Void)?
 
   var body: some View {
     ChatMarkdownBlocks(
@@ -13,7 +14,13 @@ struct ChatMarkdown: View {
       .environment(\.openURL, OpenURLAction { url in
         guard url.scheme == ChatMentions.scheme else { return .systemAction }
         let id = url.lastPathComponent
-        guard let openMention, UUID(uuidString: id) != nil else { return .discarded }
+        guard UUID(uuidString: id) != nil else { return .discarded }
+        if url.host == "agent" {
+          guard let openAgentMention else { return .discarded }
+          openAgentMention(id)
+          return .handled
+        }
+        guard let openMention else { return .discarded }
         openMention(id)
         return .handled
       })
@@ -34,9 +41,10 @@ private struct ChatMarkdownBlocks: View {
     var content = mentions.markedUp(parsed, message: message)
     for run in content.runs {
       if run.link?.scheme == ChatMentions.scheme {
-        content[run.range].foregroundColor = palette.text
-        content[run.range].backgroundColor = palette.controlSurface
-        content[run.range].underlineStyle = .single
+        content[run.range].foregroundColor = palette.link
+        content[run.range].backgroundColor = palette.contentSelection
+        content[run.range].inlinePresentationIntent =
+          (run.inlinePresentationIntent ?? []).union(.stronglyEmphasized)
       } else if run.link != nil {
         content[run.range].foregroundColor = palette.link
       }

@@ -242,6 +242,7 @@ private struct MenuEntryContents: View {
   @ViewBuilder private var presenceDot: some View {
     if let state = entry.presence { MenuPresenceDot(state: state).offset(x: 3, y: 3) }
   }
+  private var heading: Bool { entry.kind == "header" || entry.kind == "heading" }
   /// What the web's row colours say: a row nobody is waiting on is quiet; one with something
   /// unread, the one on screen and a group's heading take the full ink.
   private var titleColor: Color {
@@ -270,11 +271,11 @@ private struct MenuEntryContents: View {
               CatalogueTitle(
                 value: entry.title, emphasis: entry.selected == true || entry.ancestor == true
                   || entry.emphasized == true || entry.unread != nil,
-                bold: entry.unread != nil)
+                bold: heading || entry.unread != nil)
                 .foregroundStyle(titleColor)
-                .textCase(entry.kind == "header" || entry.kind == "heading" ? .uppercase : nil)
+                .textCase(heading ? .uppercase : nil)
               if let inlineChevron {
-                DisclosureChevron(expanded: inlineChevron).font(.footnote.weight(.semibold))
+                DisclosureChevron(expanded: inlineChevron).font(.footnote.weight(.bold))
                   .foregroundStyle(palette.muted).accessibilityHidden(true)
               }
             }
@@ -331,6 +332,7 @@ private struct MenuColumnEntry: View {
   let press: (String) -> Void
   let move: (String) -> Void
   @ScaledMetric(relativeTo: .body) private var rowHeight: CGFloat = 38
+  @ScaledMetric(relativeTo: .subheadline) private var headerFontSize: CGFloat = 14
   private var primary: MenuCommand? {
     entry.commands.first { $0.role == "select" }
       ?? entry.commands.first { $0.role == "disclosure" && (inline || entry.kind != "row") }
@@ -424,8 +426,7 @@ private struct MenuColumnEntry: View {
     }.buttonStyle(.plain).padding(
       .leading, CGFloat(min(12, max(0, entry.depth))) * 14 + (entry.kind == "row" ? 8 : 0)
     )
-    .font(
-      entry.kind == "header" || entry.kind == "heading" ? .subheadline.weight(.semibold) : .body)
+    .font(heading ? .system(size: headerFontSize, weight: .bold) : .body)
   }
 }
 

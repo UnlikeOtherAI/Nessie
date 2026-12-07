@@ -5,7 +5,22 @@ import UIKit
 /// The room every native screen leaves for the tab bar that floats over the stack.
 private struct StackBottomClearance: View {
   @EnvironmentObject private var palette: ChatPalette
-  var body: some View { Color.clear.frame(height: palette.clearance) }
+  @State private var keyboardVisible = false
+  private var clearance: CGFloat {
+    guard !keyboardVisible, palette.clearance > 0 else { return 0 }
+    let windowBottom = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+      .flatMap(\.windows).first(where: \.isKeyWindow)?.safeAreaInsets.bottom ?? 0
+    return max(0, palette.clearance - windowBottom)
+  }
+  var body: some View {
+    Color.clear.frame(height: clearance)
+      .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+        keyboardVisible = true
+      }
+      .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+        keyboardVisible = false
+      }
+  }
 }
 
 /// The Channels tab's root. It owns the home's data for as long as the home is in the stack,
@@ -14,10 +29,12 @@ final class HomeScreenController: UIHostingController<AnyView> {
   let api: ChatAPI
   let store: ChannelsHomeStore
   let homeNavigation = ChannelsHomeNavigation()
+  private let palette: ChatPalette
   private var starting: Task<Void, Never>?
 
   init(api: ChatAPI, palette: ChatPalette, action: @escaping (String, String) -> Void) {
     self.api = api
+    self.palette = palette
     store = ChannelsHomeStore(api: api)
     super.init(rootView: AnyView(EmptyView()))
     rootView = AnyView(LocalizedChatRoot(
@@ -29,6 +46,15 @@ final class HomeScreenController: UIHostingController<AnyView> {
   }
 
   @MainActor required dynamic init?(coder aDecoder: NSCoder) { fatalError("init(coder:) is not supported") }
+
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    view.backgroundColor = UIColor(palette.list)
+  }
+
+  func updateSurface(_ color: UIColor) {
+    viewIfLoaded?.backgroundColor = color
+  }
 
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
@@ -55,6 +81,7 @@ final class MenuScreenController: UIHostingController<AnyView> {
   var address: String
   /// The row the person pressed last: the name of the screen it opens, before that screen says so.
   private(set) var pressedTitle: String?
+  private let palette: ChatPalette
 
   init(
     routeKey: String, address: String, palette: ChatPalette,
@@ -62,6 +89,7 @@ final class MenuScreenController: UIHostingController<AnyView> {
   ) {
     self.routeKey = routeKey
     self.address = address
+    self.palette = palette
     super.init(rootView: AnyView(EmptyView()))
     let list = MenuColumnView(state: state) { [weak self] revision, id, value in
       guard let self, let owner = self.menuOwner else { return }
@@ -81,6 +109,15 @@ final class MenuScreenController: UIHostingController<AnyView> {
     self.routeKey = routeKey
     menuID = model.id
     state.snapshot = MenuColumnSnapshot(revision: revision, model: model, owner: owner)
+  }
+
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    view.backgroundColor = UIColor(palette.list)
+  }
+
+  func updateSurface(_ color: UIColor) {
+    viewIfLoaded?.backgroundColor = color
   }
 
   override func viewDidAppear(_ animated: Bool) {
@@ -170,6 +207,15 @@ final class ChatScreenController: UIHostingController<AnyView> {
     navigationItem.rightBarButtonItems = ConversationBarButtons.items(layout) { [bar] command in
       bar.perform(command)
     }
+  }
+
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    view.backgroundColor = UIColor(palette.surface)
+  }
+
+  func updateSurface(_ color: UIColor) {
+    viewIfLoaded?.backgroundColor = color
   }
 
   override func viewDidAppear(_ animated: Bool) {

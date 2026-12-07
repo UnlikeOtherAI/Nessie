@@ -34,8 +34,9 @@ import { chatPreviewEnabled } from './NativeChatPreview'
 import { NativeCreationMenu } from './NativeCreationMenu'
 import { NativeLaunchArtwork } from './NativeLaunchArtwork'
 import { IphoneNativeTabBar } from './IphoneNativeTabBar'
+import { resolveIphoneTabBarTintColors } from '../lib/iphone-tab-bar'
 import { withProjectShortcutPictures } from '../lib/project-shortcuts'
-import type { NativeStackTop } from '../lib/native-stack'
+import { nativeStackTopIsList, type NativeStackTop } from '../lib/native-stack'
 import { NativeScreenBar } from './NativeScreenBar'
 import type { TabDef } from '../lib/tabs'
 
@@ -151,6 +152,9 @@ export const NativeShellFrame = ({
     duoLayout.right, insets.right, showDuoRail ? DUO_TAB_RAIL_WIDTH + 2 * DUO_TAB_RAIL_GAP : 0,
   ) : 0
   const isTabRoot = lastKnownScreen.type === 'root'
+  const dockOverList = nativeStack && nativeStack.top.kind !== 'none'
+    ? nativeStackTopIsList(nativeStack.top)
+    : nativeHome || isTabRoot
   const showNativeScreenBar = !nativeStack && !nativeChatActive && !nativeHome
     && shouldShowNativeScreenBar({ isIpad: IS_IPAD, pastAuthGate })
   // The web owns layout: its shell descriptor is the authoritative split row.
@@ -326,6 +330,7 @@ export const NativeShellFrame = ({
           navigationState={navigationState}
           onIndexChange={onIndexChange}
           onMore={onMore ?? nativeActions.toggleTabMenu}
+          {...resolveIphoneTabBarTintColors({ dockOverList, ...focusedPresentation })}
         />
       ) : null}
 

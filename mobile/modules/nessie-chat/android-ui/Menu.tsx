@@ -6,7 +6,8 @@ import {
 } from 'react-native'
 import Svg, { Polyline } from 'react-native-svg'
 import {
-  MenuRowContent, type ChannelControl, type ChannelPanel, type MenuAction, type MenuColumn, type MenuCommand, type MenuEntry,
+  MenuRowContent, type ChannelControl, type ChannelPanel, type MenuAction, type MenuColumn, type MenuCommand,
+  type MenuEntry,
 } from '../catalogue.generated'
 
 type Action = (id: string, value?: string, revision?: number) => void
@@ -277,7 +278,9 @@ function Choices({ anchor, choices, close, label, select, tint }: {
                 android_ripple={{ color: tint.controlPressed }}
                 style={[styles.option, choice.selected && { backgroundColor: tint.selection },
                   choice.disabled && styles.disabled]}>
-                {choice.icon ? <GlyphMark name={choice.icon} ink={choice.danger ? tint.danger : tint.quiet} size={18} /> : null}
+                {choice.icon ? (
+                  <GlyphMark name={choice.icon} ink={choice.danger ? tint.danger : tint.quiet} size={18} />
+                ) : null}
                 <Text style={[styles.wrap, { color: choice.danger ? tint.danger : tint.ink }]}>{choice.label}</Text>
                 {choice.selected ? <GlyphMark name="check" ink={tint.accent} />
                   : choice.items?.length ? <GlyphMark name="chevron-right" ink={tint.quiet} size={18} /> : null}
@@ -429,7 +432,8 @@ function MenuCommandButton({ command, entry, revision, action, tint, leading = f
     [command.items],
   )
   const star = command.role === 'star'
-  const ink = command.danger ? tint.danger : star && entry.starred ? tint.warning : entry.selected ? tint.ink : tint.quiet
+  const ink = command.danger ? tint.danger : star && entry.starred ? tint.warning
+    : entry.selected ? tint.ink : tint.quiet
   const glyph = (command.icon && !(command.role === 'menu' && command.icon === 'ellipsis') && symbolFor(command.icon))
     || commandMark(command.role, entry)
   const isNativeMenu = command.role === 'menu' && menuChoices.length > 0
@@ -438,7 +442,8 @@ function MenuCommandButton({ command, entry, revision, action, tint, leading = f
       <Pressable ref={anchorRef} accessibilityRole={star ? 'togglebutton' : 'button'} accessibilityLabel={command.label}
         accessibilityState={{ disabled: command.disabled, checked: star ? entry.starred : undefined,
           expanded: isNativeMenu ? Boolean(anchor) : command.role === 'disclosure' ? entry.expanded : undefined }}
-        disabled={command.disabled} focusable onPress={() => (isNativeMenu ? open() : action(command.id, undefined, revision))}
+        disabled={command.disabled} focusable
+        onPress={() => (isNativeMenu ? open() : action(command.id, undefined, revision))}
         android_ripple={{ color: tint.controlPressed }}
         style={[styles.iconButton, leading && styles.disclosureButton, command.disabled && styles.disabled]}>
         {entry.kind === 'note' || entry.kind === 'error'
@@ -751,8 +756,8 @@ const styles = StyleSheet.create({
   content: { alignItems: 'center', flex: 1, flexDirection: 'row', gap: 8, minWidth: 0 },
   wrap: { flex: 1, minWidth: 0 },
   title: { fontSize: 15 },
-  heading: { fontSize: 13, letterSpacing: 0.5 },
-  subheading: { fontSize: 11 },
+  heading: { fontSize: 12, fontWeight: '700', letterSpacing: 0.5 },
+  subheading: { fontSize: 11, fontWeight: '700' },
   bold: { fontWeight: '600' },
   caption: { fontSize: 12 },
   count: { fontSize: 13, fontVariant: ['tabular-nums'] },

@@ -18,7 +18,7 @@ import type {
 import { sidebarBranch } from '../../../shared/sidebar-menu'
 import { WireframeFileBranch } from '../wireframe/WireframeFileBranch'
 import { agentDocumentsSpaceDisplayName } from '../../../../lib/document-name'
-import type { FinderMenus } from './finder-menu-types'
+import type { FinderRowMenus } from './finder-menu-types'
 import type { FinderRootRow } from './FinderRootColumn'
 import { documentsTreeIcon, found, namedWith, openOnTreePress } from './documents-tree-rows'
 import { NewFolderRow } from './NewFolderRow'
@@ -41,7 +41,7 @@ export type DocumentsTreeInput = {
    * long press. Absent where the host has no menus (a project's Docs row in
    * the Projects menu).
    */
-  menus?: Pick<FinderMenus, 'rowMenuButton' | 'rowProps'>
+  menus?: FinderRowMenus
   onCancelFolder: () => void
   /** Closes the open space by hand, or opens the one named. */
   onCloseSpace: (spaceId: string) => void
@@ -140,7 +140,7 @@ export const documentsTreePages = (input: DocumentsTreePagesInput) => {
           gestures: input.menus.rowProps(page).gestures,
           menu: {
             label: t('rowActions', { name: page.title }),
-            nativeItems: input.menus?.rowActions(page),
+            nativeItems: input.menus?.rowActions?.(page),
             onOpen: (button: HTMLElement) => input.menus?.rowMenuButton(page).onPress(button),
           },
         }
@@ -266,7 +266,7 @@ export const buildDocumentsTreeModel = (input: DocumentsTreeInput): SidebarMenuM
       gestures: input.menus.rowProps({ kind: 'root', row }).gestures,
       menu: {
         label: t('rowActions', { name: label }),
-        nativeItems: input.menus?.rowActions({ kind: 'root', row }),
+        nativeItems: input.menus?.rowActions?.({ kind: 'root', row }),
         onOpen: (button: HTMLElement) => input.menus?.rowMenuButton({ kind: 'root', row }).onPress(button),
       },
     }

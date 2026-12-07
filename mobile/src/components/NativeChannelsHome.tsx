@@ -8,7 +8,8 @@ const homeModule = chatPreviewEnabled && process.env.EXPO_PUBLIC_NATIVE_CHANNELS
 export const nativeChannelsHomeEnabled = homeModule?.sharedChannelsHomeVersion === 1 && Boolean(chatApiOrigin)
 export function useSharedSessionReady() {
   const [ready, setReady] = useState(
-    () => !nativeChannelsHomeEnabled || homeModule?.isSharedSessionPrepared?.(chatApiOrigin) === true,
+    () => !nativeChannelsHomeEnabled || !chatApiOrigin
+      || homeModule?.isSharedSessionPrepared?.(chatApiOrigin) === true,
   )
   useEffect(() => {
     if (ready) return

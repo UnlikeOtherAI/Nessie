@@ -3,6 +3,7 @@ import SwiftUI
 /// The alerts and sheets the conversation's bar opens: rename, leave and archive questions, a
 /// started call, a refusal, and the People, Reminders and Agent sheets.
 struct ConversationPresentations: ViewModifier {
+  @EnvironmentObject private var palette: ChatPalette
   @ObservedObject var controller: ConversationController
   let api: ChatAPI
   let identity: ChatPageIdentity
@@ -92,6 +93,7 @@ struct ConversationPresentations: ViewModifier {
         }
       ) { sheet in
         sheetContent(sheet)
+          .environment(\.colorScheme, palette.contentScheme)
       }
   }
 }

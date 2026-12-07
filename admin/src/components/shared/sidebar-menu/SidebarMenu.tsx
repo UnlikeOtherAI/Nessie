@@ -91,6 +91,7 @@ const Header = ({
     danger: header.action.tone === 'danger' ? true : undefined,
     selector: '[data-menu-part="action"]',
     disabled: header.action.disabled,
+    onPress: header.action.onPress,
   })
   const contextItems = [
     ...(header.contextAction && !header.menu?.items.some((item) => item.id === header.contextAction?.id)

@@ -103,7 +103,9 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
   ]
   if (hasDisclosure) controls.push({ role: 'disclosure', label: (expanded ? labels?.collapse : labels?.expand) ?? row.label,
     selector: '[data-menu-part="disclosure"]' })
-  if (row.star && !starInMenu) controls.push({ role: 'star', label: row.star.label, selector: '[data-menu-part="star"]' })
+  if (row.star && !starInMenu) controls.push({
+    role: 'star', label: row.star.label, selector: '[data-menu-part="star"]', onPress: row.star.onToggle,
+  })
   for (const [index, action] of (row.actions ?? []).entries()) controls.push({
     role: 'action',
     label: action.label,
@@ -111,6 +113,7 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
     danger: action.tone === 'danger' ? true : undefined,
     selector: '[data-interface-action="' + index + '"]',
     disabled: action.disabled,
+    onPress: action.onPress,
   })
   if (menu) controls.push({
     role: 'menu',
@@ -118,10 +121,14 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
     selector: '[data-menu-part="menu"]',
     items: menuActions?.map(sidebarActionToControlItem),
   })
+  const starContextItem = row.star && !starInMenu && !menuActions?.some((action) => action.id === 'toggle-star')
+    ? [{ id: 'toggle-star', label: row.star.label, icon: 'star', onPress: row.star.onToggle }]
+    : []
   const contextItems = [
     ...(row.contextAction && !menuActions?.some((action) => action.id === row.contextAction?.id)
       ? [sidebarActionToControlItem(row.contextAction)]
       : []),
+    ...starContextItem,
     ...(menuActions?.map(sidebarActionToControlItem) ?? []),
   ]
   const content = (
