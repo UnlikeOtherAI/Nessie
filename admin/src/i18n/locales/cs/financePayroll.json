@@ -277,5 +277,13 @@
   "staleRunTermsHelp": "Před schválením zkontrolujte označené položky a znovu je uložte podle opravených podmínek.",
   "prepareAllTermCorrections": "Připravit všechny opravy",
   "overlapAmounts": "Částky v jiném zpracování mezd",
-  "overlapReview": "Tato osoba má zadané částky v jiném zpracování mezd za překrývající se období. Než ji zde vynecháte, zkontrolujte druhé zpracování."
+  "overlapReview": "Tato osoba má zadané částky v jiném zpracování mezd za překrývající se období. Než ji zde vynecháte, zkontrolujte druhé zpracování.",
+  "enterRemaining": "Zadat zbývající mzdu",
+  "reviewDeferredBalance": "Porovnejte vydané výplatní pásky se mzdou za toto období. Zadejte zbývající částku nebo potvrďte, že pásky pokrývají celou mzdu.",
+  "deferredElsewhere": "Část mzdy této osoby byla odložena za překrývající se období. Otevřete původní zpracování mezd a nejprve mzdu zaevidujte tam.",
+  "finishOverlap": "Otevřete zpracování mezd za překrývající se období. Pokud jsou částky správné, dokončete ho. Jinak před zadáním mzdy zde odeberte částky této osoby z konceptu.",
+  "coveredBySlips": "Potvrdit, že pásky pokrývají celou mzdu",
+  "confirmRemaining": "Po kontrole výplatních pásek potvrzuji, že zadávám pouze zbývající mzdu.",
+  "reviewedSlip": "Zkontrolovaná výplatní páska {{number}}",
+  "payFullyCovered": "Mzdu pokrývají vydané výplatní pásky"
 }

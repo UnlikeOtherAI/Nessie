@@ -271,5 +271,13 @@
   "staleRunTermsHelp": "Review and save the marked entries again using the corrected terms before approval.",
   "prepareAllTermCorrections": "Prepare all corrections",
   "overlapAmounts": "Amounts in another run",
-  "overlapReview": "This person has amounts in another run for overlapping dates. Check that run before leaving them out here."
+  "overlapReview": "This person has amounts in another run for overlapping dates. Check that run before leaving them out here.",
+  "enterRemaining": "Enter remaining pay",
+  "reviewDeferredBalance": "Review the issued payslips against the pay owed for this period. Enter the amount still owed, or confirm that the payslips cover it in full.",
+  "deferredElsewhere": "This person has deferred pay for overlapping dates. Open the original run to record that pay first.",
+  "finishOverlap": "Open the overlapping run. Finish it if its amounts are correct, or remove this person’s draft amounts before entering pay here.",
+  "coveredBySlips": "Confirm payslips cover all pay",
+  "confirmRemaining": "I have checked the payslips and entered only the pay still owed.",
+  "reviewedSlip": "Reviewed payslip {{number}}",
+  "payFullyCovered": "Pay covered by issued payslips"
 }

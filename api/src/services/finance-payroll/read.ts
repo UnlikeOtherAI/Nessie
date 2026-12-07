@@ -5,7 +5,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { EmployerDetailsSchema } from '@nessie/schemas/finance-payroll-setup'
 import { nextPayrollPeriod } from '../payroll-setup/schedule.js'
-import { deferredPayroll, overlappingPay } from './deferred.js'
+import { deferredPayroll, payConflicts } from './deferred.js'
 import { departmentPeriods } from './participation-scope.js'
 import { canSignRun, runParticipation } from './participation.js'
 import { payrollReview, staleTermEmployees } from './review.js'
@@ -144,12 +144,13 @@ export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionCon
         signed: period.approvals.filter(a => a.version === period.version).map(a => a.groupKey),
         staleTerms: staleTermEmployeeIds.length, outstanding: outstandingPeople.length, entryCount: period._count.entries + excludedPeople.length, permitted: grants.has('runApprove') })
       const mayEdit = limit === null && grants.has('runEdit') && grants.has('peopleView')
-      const overlaps = mayEdit ? await overlappingPay(tx, period, outstandingPeople.map(p => p.employeeId)) : []
+      const conflicts = mayEdit && period.status === 'draft'
+        ? await payConflicts(tx, period, [...outstandingPeople, ...entries].map(p => p.employeeId)) : {}
       const review = await payrollReview(tx, period, entries, limit, mayEdit)
       const payments = await payrollPaymentState(tx, period, entries.map(entry => entry.id), limit === null)
       return { ...periodRecord(period), ...(limit !== null && { reason: null }), ...review,
         ...decision, entries, staleTermEmployeeIds, payments, outstandingPeople, excludedPeople, participationHistory,
-        overlappingPay: overlaps,
+        overlappingPay: [], ...conflicts,
         paperDownloads: limit === null && period.status === 'finalized' ? (await tx.payrollMutation.findMany({
           where: { bookId: period.bookId, resultId: period.id, action: 'working_papers_download' },
           orderBy: [{ createdAt: 'desc' }, { key: 'asc' }], select: { key: true, createdAt: true },

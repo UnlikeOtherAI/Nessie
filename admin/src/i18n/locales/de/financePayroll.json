@@ -271,5 +271,13 @@
   "staleRunTermsHelp": "Prüfen Sie die markierten Einträge und speichern Sie sie vor der Freigabe erneut mit den korrigierten Bedingungen.",
   "prepareAllTermCorrections": "Alle Korrekturen vorbereiten",
   "overlapAmounts": "Beträge in einem anderen Lauf",
-  "overlapReview": "Für diese Person sind in einem anderen Lohnlauf für einen überlappenden Zeitraum Beträge erfasst. Prüfen Sie diesen Lauf, bevor Sie die Person hier ausnehmen."
+  "overlapReview": "Für diese Person sind in einem anderen Lohnlauf für einen überlappenden Zeitraum Beträge erfasst. Prüfen Sie diesen Lauf, bevor Sie die Person hier ausnehmen.",
+  "enterRemaining": "Restlichen Lohn erfassen",
+  "reviewDeferredBalance": "Vergleichen Sie die ausgestellten Abrechnungen mit dem Lohnanspruch für diesen Zeitraum. Erfassen Sie den offenen Betrag oder bestätigen Sie, dass die Abrechnungen den gesamten Lohn abdecken.",
+  "deferredElsewhere": "Für diese Person steht noch Lohn für einen überlappenden Zeitraum aus. Öffnen Sie den ursprünglichen Abrechnungslauf und erfassen Sie diesen Lohn zuerst.",
+  "finishOverlap": "Öffnen Sie den überlappenden Abrechnungslauf. Schließen Sie ihn ab, wenn die Beträge stimmen, oder entfernen Sie die Entwurfsbeträge dieser Person, bevor Sie hier Lohn erfassen.",
+  "coveredBySlips": "Vollständige Abdeckung durch Abrechnungen bestätigen",
+  "confirmRemaining": "Ich habe die Abrechnungen geprüft und nur den ausstehenden Lohn erfasst.",
+  "reviewedSlip": "Geprüfte Abrechnung {{number}}",
+  "payFullyCovered": "Lohn durch ausgestellte Abrechnungen abgedeckt"
 }

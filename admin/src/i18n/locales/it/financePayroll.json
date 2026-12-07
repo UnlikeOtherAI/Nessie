@@ -271,5 +271,13 @@
   "staleRunTermsHelp": "Prima dell’approvazione, controlla le voci contrassegnate e salvale di nuovo con le condizioni corrette.",
   "prepareAllTermCorrections": "Prepara tutte le correzioni",
   "overlapAmounts": "Importi in un’altra elaborazione",
-  "overlapReview": "Per questa persona sono presenti importi in un’altra elaborazione che copre parte dello stesso periodo. Verifica quell’elaborazione prima di escludere la persona da questa."
+  "overlapReview": "Per questa persona sono presenti importi in un’altra elaborazione che copre parte dello stesso periodo. Verifica quell’elaborazione prima di escludere la persona da questa.",
+  "enterRemaining": "Inserisci la retribuzione residua",
+  "reviewDeferredBalance": "Confronta i cedolini emessi con la retribuzione dovuta per questo periodo. Inserisci l’importo residuo oppure conferma che i cedolini coprono l’intera retribuzione.",
+  "deferredElsewhere": "Questa persona ha una retribuzione rinviata per un periodo che si sovrappone. Apri l’elaborazione originale e registra prima quella retribuzione.",
+  "finishOverlap": "Apri l’elaborazione del periodo che si sovrappone. Completala se gli importi sono corretti oppure rimuovi gli importi in bozza di questa persona prima di inserire qui la retribuzione.",
+  "coveredBySlips": "Conferma che i cedolini coprono tutta la retribuzione",
+  "confirmRemaining": "Ho verificato i cedolini e inserito solo la retribuzione ancora dovuta.",
+  "reviewedSlip": "Cedolino verificato {{number}}",
+  "payFullyCovered": "Retribuzione coperta dai cedolini emessi"
 }

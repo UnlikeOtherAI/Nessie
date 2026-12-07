@@ -271,5 +271,13 @@
   "staleRunTermsHelp": "Antes de aprobar la nómina, revisa los registros marcados y vuelve a guardarlos con las condiciones corregidas.",
   "prepareAllTermCorrections": "Preparar todas las correcciones",
   "overlapAmounts": "Importes en otra nómina",
-  "overlapReview": "Esta persona tiene importes en otra nómina que abarca parte de este período. Revise esa nómina antes de dejarla fuera de esta."
+  "overlapReview": "Esta persona tiene importes en otra nómina que abarca parte de este período. Revise esa nómina antes de dejarla fuera de esta.",
+  "enterRemaining": "Introducir el salario pendiente",
+  "reviewDeferredBalance": "Compara las nóminas emitidas con el salario que corresponde a este período. Introduce el importe pendiente o confirma que las nóminas cubren todo el salario.",
+  "deferredElsewhere": "Esta persona tiene salario aplazado en un período que se solapa. Abre el proceso de nómina original y registra primero ese salario.",
+  "finishOverlap": "Abre el proceso de nómina que se solapa. Si los importes son correctos, finalízalo. Si no, retira los importes en borrador de esta persona antes de introducir el salario aquí.",
+  "coveredBySlips": "Confirmar que las nóminas cubren todo el salario",
+  "confirmRemaining": "He revisado las nóminas y solo he introducido el salario pendiente.",
+  "reviewedSlip": "Nómina revisada {{number}}",
+  "payFullyCovered": "Salario cubierto por las nóminas emitidas"
 }
