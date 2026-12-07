@@ -131,6 +131,18 @@ struct ChatConversation: View {
     let record = agents.first { $0.id == agentID } ?? mentions.identities[agentID] ?? .null
     author = ChatIdentity.agent(record, name: record.label.isEmpty ? L("Assistant") : record.label)
   }
+  @MainActor private func openAgentConversation(_ agentID: String) {
+    guard !openingMention else { return }
+    openingMention = true
+    Task {
+      defer { openingMention = false }
+      do {
+        navigate(try await api.agentConversationPath(for: agentID))
+      } catch {
+        if api.isActive { self.error = error.localizedDescription }
+      }
+    }
+  }
   private var scopedMentions: ChatMentions {
     let me = (api.preparedDirectory ?? ChatSeeds.shared.directory(api.generation))?.me ?? .null
     return mentions.scoped(
@@ -722,7 +734,7 @@ struct ChatConversation: View {
       }
     }
     .foregroundStyle(palette.text).tint(palette.link)
-    .background { palette.surface.ignoresSafeArea() }
+    .background { palette.surface.ignoresSafeArea(edges: .bottom) }
     .environment(\.chatCardRevisions, cardRevisions)
     .task(id: [api.owner, thread, root ?? ""]) {
       if !store.fresh { store.requestRefresh() }
@@ -763,7 +775,7 @@ struct ChatConversation: View {
     .sheet(item: $author) { identity in
       ChatAuthorSheet(
         api: api, identity: identity, message: { openMention(identity.userID) },
-        openRoom: { navigate("/channels/" + $0) })
+        openAgent: { openAgentConversation($0) }, openRoom: { navigate("/channels/" + $0) })
         .environment(\.colorScheme, palette.contentScheme)
         .presentationBackground(palette.surface)
     }

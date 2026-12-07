@@ -80,12 +80,46 @@ struct ConversationChrome<Content: View>: View {
     self.content = content()
   }
 
-  /// Where the shell published no sections, the two every conversation has.
+  /// Native section tabs matching web `channel-tabs` so pages opened from `ChannelsHome`
+  /// keep Conversations, To-dos, Triggers, Automations and Agents without mounting a WebView.
+  private var nativeTabs: [ConversationTab] {
+    var items: [ConversationTab] = []
+    if context.isDirect && context.agent != nil && !context.thread.isEmpty {
+      items.append(ConversationTab(id: "conversations", label: L("Conversations")))
+    }
+    items.append(ConversationTab(id: "messages", label: L("Messages")))
+    items.append(ConversationTab(id: "files", label: L("Files")))
+    if let agent = context.agent {
+      if context.channel["dashboardId"].text.isEmpty && agent["todosEnabled"].yes {
+        items.append(ConversationTab(id: "to-dos", label: L("To-dos")))
+      }
+      let triggersAllowed = !context.channel["dashboardId"].text.isEmpty
+        || ((!agent["systemManaged"].yes || agent["agentKind"].text == "personal_assistant")
+          && context.isOrganizationAdmin)
+      if triggersAllowed {
+        items.append(ConversationTab(id: "triggers", label: L("Triggers")))
+      }
+    }
+    if !context.isDirect && !context.isAssistant {
+      items.append(ConversationTab(id: "automations", label: L("Automations")))
+    }
+    if context.agent == nil && !context.isAssistant
+      && (!context.isDirect || !context.boundAgents.isEmpty
+        || !context.channel["personalAssistantPresences"].items.isEmpty)
+    {
+      items.append(ConversationTab(id: "agents", label: L("Agents")))
+    }
+    return items
+  }
+
   private var tabs: [ConversationTab] {
     if let choices = api.sections, !choices.controls.isEmpty {
-      return choices.controls.map { ConversationTab(id: $0.id, label: $0.label) }
+      let mapped = choices.controls
+        .filter { !($0.id == "conversations" && context.thread.isEmpty) }
+        .map { ConversationTab(id: $0.id, label: $0.label) }
+      if !mapped.isEmpty { return mapped }
     }
-    return [ConversationTab(id: "messages", label: L("Messages")), ConversationTab(id: "files", label: L("Files"))]
+    return nativeTabs
   }
 
   private func select(_ id: String) {

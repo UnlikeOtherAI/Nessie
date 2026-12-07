@@ -211,8 +211,11 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     let list = UIColor(palette.list)
     for case let home as HomeScreenController in screens { home.updateSurface(list) }
     for case let menu as MenuScreenController in screens { menu.updateSurface(list) }
-    for case let web as WebScreenController in screens { web.surface = surface }
-    for case let chat as ChatScreenController in screens { chat.updateSurface(surface) }
+    for case let web as WebScreenController in screens {
+      web.surface = surface
+      web.rail = rail
+    }
+    for case let chat as ChatScreenController in screens { chat.updateSurface(surface, rail: rail) }
     overlay.backgroundColor = surface
   }
 

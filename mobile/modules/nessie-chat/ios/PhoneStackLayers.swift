@@ -120,6 +120,7 @@ extension PhoneStackHost {
       screen.address = route?.address
     }
     screen.surface = UIColor(palette.surface)
+    screen.rail = UIColor(palette.rail)
     screen.navigationItem.title = title
     screen.navigationItem.backButtonDisplayMode = .minimal
     screen.leaving = { [weak self] web in
@@ -224,8 +225,13 @@ extension PhoneStackHost {
       send(home.api.owner, "present-web", path, nil)
       return
     }
+    if let index = screens.lastIndex(where: {
+      ($0 as? ChatScreenController).map { $0.homeOwned && $0.path == path } == true
+    }) {
+      if index != screens.count - 1 { show(Array(screens[...index]), animated: true) }
+      return
+    }
     guard let api = home.store.page(path) else { return }
-    if (screens.last as? ChatScreenController)?.path == path { return }
     let chat = ChatScreenController(
       api: api, path: path, ledgerKey: nil, titleHint: nil, palette: palette
     ) { [weak self] screen, id, value in self?.conversation(screen, id, value) }

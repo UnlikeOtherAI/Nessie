@@ -52,7 +52,7 @@ struct ConversationContext {
   var isArchived: Bool { !channel["archivedAt"].text.isEmpty }
   var canOpenDetails: Bool { channel["scope"].text != "clients" && !isAssistant }
   var boundAgents: [ChatValue] {
-    directory.agents.filter { agent in agent["channelIds"].items.contains { $0.text == channel.id } }
+    directory.agents.filter { $0.servesChannel(channel.id) }
   }
 
   /// The one agent this conversation is with (`resolveConversationAgent`): none in a room.

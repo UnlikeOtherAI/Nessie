@@ -207,6 +207,14 @@ final class ChatAPI: ObservableObject {
     }
     return "/channels/" + room.id
   }
+  func agentConversationPath(for agent: String) async throws -> String {
+    guard UUID(uuidString: agent) != nil else { throw ChatFailure(message: L("Conversation unavailable")) }
+    let room = try await get("/api/channels/conversations", "POST", ["agentIds": [agent], "userIds": [String]()])
+    guard isActive, UUID(uuidString: room.id) != nil else {
+      throw ChatFailure(message: L("Conversation unavailable"))
+    }
+    return "/channels/" + room.id
+  }
   func bytes(_ path: String) async throws -> Data {
     let (data, response) = try await session.data(for: request(path, "GET"))
     try check(response)

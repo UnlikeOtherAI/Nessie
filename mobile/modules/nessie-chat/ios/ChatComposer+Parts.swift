@@ -314,11 +314,13 @@ extension ChatComposerView {
           send(goal: true)
         })
     }
-    rows.append(
-      ChatComposerAction(
-        id: "research", symbol: "magnifyingglass.circle", title: L("Research with DeepWater"), enabled: editable
-      ) { sheet = .research })
-    if top {
+    if !context.thread.isEmpty {
+      rows.append(
+        ChatComposerAction(
+          id: "research", symbol: "magnifyingglass.circle", title: L("Research with DeepWater"), enabled: editable
+        ) { sheet = .research })
+    }
+    if top && !context.thread.isEmpty {
       if !context.boundAgents.isEmpty {
         rows.append(
           ChatComposerAction(id: "computer", symbol: "terminal", title: L("Run on a computer"), enabled: editable) {
