@@ -10,6 +10,8 @@ import { downloadMonthlyPackage, useCashOverview, useMonthEndChecklist } from '.
 import { useGeneralLedgerCloseReview } from '../../../../facades/finance-general-ledger'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { Icon } from '../../../primitives/icons'
+import { Row, RowList } from '../../../shared/RowList'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { PageBody } from '../../../shared/PageBody'
 import { FormField } from '../../../shared/FormField'
@@ -71,11 +73,14 @@ export function MonthlyAccountantPackage() {
       <button className="admin-button admin-button-secondary" type="button"
         onClick={failure.refetch}>{t('cash.retry')}</button></div>
       : (!month || period && checklist.isLoading) && <p role="status">{t('cash.loading')}</p>}
-    {period && <ul className="grid gap-2">{checks.map(check => <li key={check.key}>
-      <button type="button" className="admin-button admin-button-secondary" onClick={() => { void open(check.path) }}>
-        {t('cashReports.' + check.key)} · {check.value ?? t('cashReports.checkUnavailable')}
-      </button>
-    </li>)}</ul>}
+    {period && <RowList className="w-full max-w-2xl">{checks.map(check => {
+      const label = t('cashReports.' + check.key)
+      const value = check.value ?? t('cashReports.checkUnavailable')
+      return <Row key={check.key} wrapTitle title={label} ariaLabel={label + ' · ' + value}
+        onClick={() => { void open(check.path) }}
+        trailing={<><span className="text-sm tabular-nums text-[color:var(--tx2)]">{value}</span>
+          <Icon name="chevronRight" size="sm" /></>} />
+    })}</RowList>}
     <CashRecoveryAttention />
     {period && <button className="admin-button admin-button-secondary justify-self-start" type="button"
       onClick={() => { void open('/finance/live/general-ledger/close') }}>{t('ledger.close')}</button>}
