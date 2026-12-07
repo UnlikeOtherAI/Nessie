@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "HTML mockups save as you type and show who is editing",
+  "changes": [
+    "Whatever you change in an HTML file, on the page or in the code, saves by itself as you type. There is no Save version or Discard any more, and Ctrl+S or Cmd+S saves at once.",
+    "Everyone with the file open sees each other in the bar above it, along with who is changing it, the agent included.",
+    "Changes saved by a colleague, the agent or another app appear in place with no reload, and what you were typing at the same moment is kept.",
+    "What you just typed is saved the moment you start writing to the agent, so it works from what you see."
+  ],
+  "pullRequest": 35
+}
