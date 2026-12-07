@@ -7,7 +7,7 @@ import {
 } from '@nessie/schemas/finance-cash-reports'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import {
-  cashExportDocument, freezeCashReport, readCashOverview, readCashReport, readFrozenCashReport,
+  cashExportDocument, freezeCashReport, readCashHome, readCashOverview, readCashReport, readFrozenCashReport,
 } from '../services/finance-cash-reports/service.js'
 import { cashExportCsv } from '../services/finance-cash-reports/csv.js'
 import type { ReadCashReportPayables } from '../services/finance-cash-reports/sections.js'
@@ -23,6 +23,10 @@ export function registerFinanceCashReportRoutes(
   app: FastifyInstance, deps: RouteDeps, readPayables?: ReadCashReportPayables,
 ) {
   const run = createFinanceNativeRouteBoundary(deps)
+  app.get(path + '/home', (request, reply) => run(request, reply, false, async (actor, protect) => {
+    if (!parse(empty, request.query, reply)) return
+    return protect(view, () => readCashHome(deps.prisma, scope(actor.tenant)))
+  }))
   app.get(path + '/overview', (request, reply) => run(request, reply, false, async (actor, protect) => {
     if (!parse(empty, request.query, reply)) return
     return protect(view, () => readCashOverview(deps.prisma, scope(actor.tenant)))

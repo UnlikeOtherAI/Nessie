@@ -7,12 +7,12 @@
   "issuer": "Issuer and numbering",
   "invoices": "Invoices",
   "credits": "Credit notes",
-  "settlements": "Recorded receipts and refunds",
+  "settlements": "Payments received",
   "retry": "Try again",
   "more": "More Finance",
   "drafts": "Invoice drafts",
   "clients": "Choose client",
-  "demo": "Demo with example records",
+  "demo": "These are example records. They contain fictional data.",
   "allFinance": "View all Finance records",
   "state": {
     "loading": "Reading Finance records…",
@@ -43,5 +43,32 @@
   "bucket": "{{start}} to {{end}}",
   "scheduleEmpty": "No contractual amounts are due in this recorded selection.",
   "scheduleUnavailable": "The contractual schedule is unavailable. Missing evidence is not treated as zero.",
-  "returnToFinance": "Back to team finances"
+  "returnToFinance": "Back to your Finance",
+  "myDesk": "My pay and expenses",
+  "suppliersAndBills": "Suppliers and bills",
+  "settingsDoor": "Set up in Admin › Finance settings",
+  "groups": {
+    "cash": "Money in and out",
+    "sales": "Sales",
+    "people": "People and pay",
+    "books": "Books"
+  },
+  "stages": {
+    "issued": "All issued",
+    "drafts": "Drafts",
+    "prepared": "Ready to issue"
+  },
+  "setup": {
+    "account": "Add the account you pay from",
+    "expense": "Record your first receipt or import a bank statement",
+    "invoice": "Set up invoicing when you are ready to bill a client"
+  },
+  "example": "See an example",
+  "ownOnly": "You can hand in receipts and see your own pay. Your team decides who can work with its books.",
+  "pilot": "Finance is being tried out with a few teams. Your team’s books aren’t open to you yet.",
+  "toDo": "To do",
+  "awaitingEntry": "Receipts awaiting entry ({{count}})",
+  "unmatchedLines": "Unmatched bank lines ({{count}})",
+  "cashClear": "Your receipts and bank lines are up to date.",
+  "pageMissing": "This Finance page does not exist."
 }

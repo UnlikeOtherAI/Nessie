@@ -7,12 +7,12 @@
   "issuer": "Aussteller und Nummerierung",
   "invoices": "Rechnungen",
   "credits": "Gutschriften",
-  "settlements": "Erfasste Zahlungseingänge und Erstattungen",
+  "settlements": "Erhaltene Zahlungen",
   "retry": "Erneut versuchen",
   "more": "Weitere Finanzbereiche",
   "drafts": "Rechnungsentwürfe",
   "clients": "Kunden auswählen",
-  "demo": "Demo mit Beispieldaten",
+  "demo": "Sie sehen Beispieldatensätze mit fiktiven Angaben.",
   "allFinance": "Alle Finanzbelege anzeigen",
   "state": {
     "loading": "Eigene Finanzbelege werden gelesen…",
@@ -43,5 +43,32 @@
   "bucket": "{{start}} bis {{end}}",
   "scheduleEmpty": "In dieser erfassten Auswahl sind keine vertraglichen Beträge fällig.",
   "scheduleUnavailable": "Die vertraglichen Fälligkeiten sind nicht verfügbar. Fehlende Belege werden nicht als null gewertet.",
-  "returnToFinance": "Zurück zu den Teamfinanzen"
+  "returnToFinance": "Zurück zu den Teamfinanzen",
+  "myDesk": "Meine Vergütung und Ausgaben",
+  "suppliersAndBills": "Lieferanten und Eingangsrechnungen",
+  "settingsDoor": "In Admin › Finanzeinstellungen einrichten",
+  "groups": {
+    "cash": "Einnahmen und Ausgaben",
+    "sales": "Verkauf",
+    "people": "Personal und Vergütung",
+    "books": "Buchhaltung"
+  },
+  "stages": {
+    "issued": "Alle ausgestellten Rechnungen",
+    "drafts": "Entwürfe",
+    "prepared": "Zur Ausstellung bereit"
+  },
+  "setup": {
+    "account": "Fügen Sie das Konto hinzu, von dem Sie bezahlen",
+    "expense": "Erfassen Sie den ersten Beleg oder importieren Sie einen Kontoauszug",
+    "invoice": "Richten Sie die Rechnungsstellung ein, wenn Sie einem Kunden eine Rechnung stellen möchten"
+  },
+  "example": "Beispiel ansehen",
+  "ownOnly": "Sie können Belege einreichen und Ihre eigene Vergütung einsehen. Ihr Team entscheidet, wer die Bücher führen darf.",
+  "pilot": "Einige Teams erproben die Finanzfunktionen. Sie haben noch keinen Zugriff auf die Bücher Ihres Teams.",
+  "toDo": "Zu erledigen",
+  "awaitingEntry": "Zu erfassende Belege ({{count}})",
+  "unmatchedLines": "Nicht zugeordnete Kontoauszugspositionen ({{count}})",
+  "cashClear": "Ihre Belege und Kontoauszugspositionen sind bearbeitet.",
+  "pageMissing": "Diese Finanzseite existiert nicht."
 }

@@ -50,11 +50,12 @@ try {
         await open('/finance/live')
         const home = page.locator('[data-finance-live="home"]')
         await home.getByRole('status').filter({
-          hasText: 'Finance records are not available with your current access.',
+          hasText: 'Finance is being tried out with a few teams.',
         }).waitFor()
         assert.equal(await home.getByText('Choose client', { exact: true }).count(), 0)
-        await home.getByRole('button', { name: 'Demo with example records' }).click()
-        await page.locator('main[data-pathname="/finance/overview"]').waitFor()
+        assert.equal(await home.getByRole('button', { name: 'See an example' }).count(), 0)
+        await home.getByRole('button', { name: 'My pay and expenses' }).click()
+        await page.locator('main[data-pathname="/finance/live/me"]').waitFor()
       }
       for (const path of ['/finance', '/finance/overview', '/dev', '/dev/computers/preview', '/dev/preview/session',
         '/Finance/', '/DEV/computers/preview', '/%66inance', '/%64ev/preview/session']) {

@@ -1,5 +1,5 @@
 import { FinanceCashResultSchema } from '@nessie/schemas/finance-cash'
-import { FinanceCashOverviewSchema, FinanceCashReportPageSchema,
+import { FinanceCashHomeSchema, FinanceCashOverviewSchema, FinanceCashReportPageSchema,
   type FinanceReportPeriod } from '@nessie/schemas/finance-cash-reports'
 import type { ApiClient } from '@nessie/client-core'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -8,6 +8,17 @@ import { readTeamContentContext, runInAdmittedTeamContent } from '../../lib/team
 import { readExportBytes, saveDownloadBlob } from '../../lib/uploads'
 
 const base = '/api/finance/cash/reports'
+export function useCashHome(enabled: boolean) {
+  const api = useApiClient()
+  const admission = useFinancePageAdmission()
+  return useFinancePageRead(['cash', 'home'], async () => {
+    const result = FinanceCashHomeSchema.parse(await api.get(base + '/home'))
+    if (result.organizationId !== admission.organizationId || result.teamId !== admission.teamId)
+      throw new Error('Cash home scope mismatch')
+    return result
+  }, enabled)
+}
+
 export function useCashOverview() {
   const api = useApiClient()
   const admission = useFinancePageAdmission()

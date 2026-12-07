@@ -4,7 +4,7 @@
     "text": [
       "Vyberte tím a v hlavnej navigácii otvorte <strong>Financie</strong>. Každý tím má vlastné záznamy. Vaše prístupové práva v danom tíme určujú, čo môžete vidieť a meniť.",
       "Pri názve zoznamu otvorte filtre a vyhľadajte položku alebo zúžte výsledky. Číslo na ikone udáva počet aktívnych filtrov.",
-      "<strong>Demo s príkladovými záznamami</strong> je prehliadka s 547 obrazovkami a fiktívnymi údajmi. V pokladničnej knihe tímu zaznamenávate peňažné pohyby, ktoré už prebehli. Aj záznam prevodu len zachytáva pohyb vo vašich účtovných knihách.",
+      "<strong>Demo s príkladovými záznamami</strong> («Zobraziť príklad») je prehliadka s 547 obrazovkami a fiktívnymi údajmi. V pokladničnej knihe tímu zaznamenávate peňažné pohyby, ktoré už prebehli. Aj záznam prevodu len zachytáva pohyb vo vašich účtovných knihách.",
       "Ak pripojený program požiada o zmenu správy účtovníctva v Xero, otvorte <strong>Aplikácie</strong> › <strong>Xero</strong> › <strong>Prehľad</strong>. Vyberte pripojenie tímu a skontrolujte organizáciu v Xero, potom žiadosť potvrďte alebo zamietnite. Financie v Nessie fungujú aj bez Xero."
     ],
     "items": [
@@ -36,7 +36,7 @@
   "financeCategories": {
     "title": "Kategorizácia a označovanie transakcií",
     "steps": [
-      "Otvorte <strong>Správa › Financie</strong> › <strong>Kategórie a značky</strong>, kde môžete pridať, premenovať, archivovať alebo obnoviť kategóriu či štítok. Archivované položky zostávajú pri existujúcich transakciách a nedajú sa priradiť k novým. Otvorte kategóriu alebo štítok, aby ste zobrazili zodpovedajúce transakcie.",
+      "Otvorte <strong>Správa › Nastavenia financií</strong> › <strong>Kategórie a značky</strong>, kde môžete pridať, premenovať, archivovať alebo obnoviť kategóriu či štítok. Archivované položky zostávajú pri existujúcich transakciách a nedajú sa priradiť k novým. Otvorte kategóriu alebo štítok, aby ste zobrazili zodpovedajúce transakcie.",
       "V časti <strong>Transakcie</strong> otvorte položku, ktorej chcete priradiť kategórie a štítky. Ak ju chcete rozdeliť medzi kategórie, zadajte sumy, ktorých súčet sa rovná pôvodnej sume vrátane znamienka v mene transakcie. Položka uchováva históriu týchto zmien.",
       "História kategórií a štítkov zobrazuje ID používateľa pri každej novej zmene."
     ]
@@ -79,7 +79,7 @@
   "financeBank": {
     "title": "Párovanie bankového výpisu",
     "steps": [
-      "V časti <strong>Správa › Financie › Bankové pripojenia</strong> pridajte prvé bankové pripojenie. Vyhľadajte banku vo všetkých podporovaných krajinách alebo si vyberte krajinu a prezrite si jej banky. Zvoľte banku a vo finAPI povoľte prístup iba na čítanie. Po návrate sa banka a jej účty zobrazia v tabuľke.",
+      "V časti <strong>Správa › Nastavenia financií › Bankové pripojenia</strong> pridajte prvé bankové pripojenie. Vyhľadajte banku vo všetkých podporovaných krajinách alebo si vyberte krajinu a prezrite si jej banky. Zvoľte banku a vo finAPI povoľte prístup iba na čítanie. Po návrate sa banka a jej účty zobrazia v tabuľke.",
       "Otvorte <strong>Financie</strong> › <strong>Bankové párovanie</strong> › <strong>Importovať výpis</strong>. Zvoľte účet, zadajte dátum konca výpisu a konečný zostatok podľa banky a priložte originálny súbor CSV v kódovaní UTF-8. Účet môžete otvoriť aj v časti <strong>Účty</strong> a potom zvoliť <strong>Bankové párovanie</strong>. Rovnaký účet zostane vybraný pri importe aj po návrate späť.",
       "Použite stĺpce <code>reference,date,description,amount</code>, dátumy vo formáte <code>YYYY-MM-DD</code> a sumy s desatinnou bodkou. Kladné sumy používajte pre príjmy a záporné sumy pre výdavky.",
       "Ak v období nebol na účte žiadny pohyb, nahrajte súbor CSV iba s uvedenými hlavičkami stĺpcov. Zadajte dátum konca v otvorenom období, ku ktorému pre tento účet ešte nie je uložený výpis. Zadajte konečný zostatok predchádzajúceho výpisu alebo počiatočný zostatok účtu pri prvom výpise. Vyberte <strong>Skontrolovať import</strong> a potom <strong>Importovať výpis</strong>.",
@@ -136,7 +136,7 @@
   "financeReporting": {
     "title": "Nastavenie predvolieb výkazov a výmenných kurzov",
     "steps": [
-      "V časti <strong>Správa › Financie</strong> › <strong>Výkazníctvo</strong> nastavte výkaznú menu, časové pásmo a začiatok finančného roka.",
+      "V časti <strong>Správa › Nastavenia financií</strong> › <strong>Výkazníctvo</strong> nastavte výkaznú menu, časové pásmo a začiatok finančného roka.",
       "Ak chcete uložiť kurz prepočtu, zvoľte <strong>Pridať kurz</strong> v časti <strong>Výkazníctvo</strong>. Zadajte zdrojovú a cieľovú menu, dátum kurzu, kurz a zdroj. Pomocou tlačidla <strong>Opraviť kurz</strong> nahradíte uloženú hodnotu. Jej predchádzajúce verzie zostanú v histórii.",
       "Použite <strong>Zobraziť náhľad prepočtu</strong> na overenie dvojice mien, dátumu a sumy. Nessie prepočítava iba vtedy, ak uložený kurz zodpovedá tomuto smeru a dátumu. Pôvodná suma a mena zostanú v zaznamenanom stave."
     ]
@@ -144,7 +144,7 @@
   "financeInvoices": {
     "title": "Príprava a vystavenie faktúry alebo dobropisu",
     "steps": [
-      "V sekcii <strong>Správa › Financie</strong> nastavte <strong>Vystaviteľ a číslovanie</strong>. Otvorte <strong>Koncepty faktúr</strong>, zvoľte uložený tímový klient, ktorého chcete fakturovať, doplňte doklad a uložte ho. Ak chcete pripraviť dobropis, otvorte vystavenú faktúru a zvoľte <strong>Skontrolovať dobropis</strong>.",
+      "V sekcii <strong>Správa › Nastavenia financií</strong> nastavte <strong>Vystaviteľ a číslovanie</strong>. Otvorte <strong>Faktúry › Nová faktúra</strong>, zvoľte uložený tímový klient, ktorého chcete fakturovať, doplňte doklad a uložte ho. Ak chcete pripraviť dobropis, otvorte vystavenú faktúru a zvoľte <strong>Skontrolovať dobropis</strong>.",
       "Otvorte uložený koncept a zvoľte <strong>Skontrolovať uloženú faktúru</strong>. Overte údaje a zvoľte <strong>Pripraviť očíslovaný doklad</strong>. Použite <strong>Otvoriť prípravu očíslovaného dokladu</strong> alebo ho nájdite v sekcii <strong>Pripravené doklady</strong>, kde zvoľte <strong>Stiahnuť pevné PDF</strong>.",
       "V príprave zvoľte <strong>Priložiť originálny dôkaz</strong> a vyberte originálny JSON z tímového tiketu, ktorý môžete čítať. Skontrolujte, že zaznamenáva, kedy bol príjemcovi odoslaný presne tento PDF súbor alebo kedy mal k nemu prístup. Overte údaje a zvoľte <strong>Zaznamenať tento dôkaz</strong>.",
       "Pri českých dokladoch, ktoré vyžadujú vyhlásenia, môže každá zodpovedná osoba zvoliť <strong>Stiahnuť moje vyhlásenie</strong>, potom priložiť svoj originálny JSON k tímovému tiketu a zaznamenať vlastné potvrdenie. Obe role pokrývajú dve samostatné povinnosti: zodpovednosť za transakciu a zodpovednosť za účtovný záznam.",
@@ -410,7 +410,7 @@
   "financeGeneralLedger": {
     "title": "Hlavná kniha",
     "text": [
-      "Otvorte <strong>Správa › Financie › Nastavenia hlavnej knihy</strong> a vyberte menu a prvý účtovný deň. Tu pridajte účty. V časti <strong>Finance › General ledger</strong> zaúčtujte k tomuto dňu počiatočné zostatky. Pred zaúčtovaním skontrolujte uložené doklady a kurzy, v prípade potreby účtujte storno a uzavrite skontrolované obdobie.",
+      "Otvorte <strong>Správa › Nastavenia financií › Nastavenia hlavnej knihy</strong> a vyberte menu a prvý účtovný deň. Tu pridajte účty. V časti <strong>Finance › General ledger</strong> zaúčtujte k tomuto dňu počiatočné zostatky. Pred zaúčtovaním skontrolujte uložené doklady a kurzy, v prípade potreby účtujte storno a uzavrite skontrolované obdobie.",
       "Návrhy programov kontrolujte v hlavnej knihe. Pred uzávierkou skontrolujte nezaúčtované doklady a neskoršie opravy zaúčtujte v otvorenom období."
     ]
   }

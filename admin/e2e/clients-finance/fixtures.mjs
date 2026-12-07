@@ -89,9 +89,12 @@ export const createClientsFinanceFixture = () => {
         return json(route, { token: token(), me: currentMe })
       }
       calls.push({ pathname, query: Object.fromEntries(url.searchParams), method: request.method() })
-      if (request.method() === 'GET' && (pathname === '/api/finance/cash' || pathname === '/api/finance/cash/reports/overview'))
+      if (pathname === '/api/finance/drafts' && request.method() === 'GET')
+        return json(route, { drafts: [], nextAfterId: null, coverage: 'exhausted', financialMeaning: 'draft_intent_only' })
+      if (request.method() === 'GET' && ['/api/finance/cash', '/api/finance/cash/reports/overview',
+        '/api/finance/general-ledger', '/api/finance/payroll/access'].includes(pathname))
         return route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({
-          error: { code: 'FINANCE_CASH_DENIED', message: 'Cash access is disabled for this fixture' },
+          error: { code: 'FINANCE_CASH_DENIED', message: 'This resource is outside the fixture grants' },
         }) })
       if (pathname === '/api/finance/native/context' && request.method() === 'GET')
         return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({
