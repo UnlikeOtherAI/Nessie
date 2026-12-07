@@ -159,6 +159,7 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
     <p>{t(run.status)} · {t('payOn')} {date(run.payOn)} · {t('version', { version: run.version })}</p>
     {session.home.canExportPapers && run.status === 'finalized' &&
       <PayrollWorkingPapers selection={{ runId: run.id }} canUse={session.canUse} onSaved={session.refresh} />}
+    {!session.home.canExportPapers && run.status === 'finalized' && <p>{finance('cashReports.payrollPermission')}</p>}
     {session.home.canExportPapers && run.status !== 'finalized' && <p>{finance('cashReports.payrollPending')}</p>}
     {run.taxPayOn && run.taxPayOn !== run.payOn && <p>{t('taxPayOn')} · {date(run.taxPayOn)}</p>}
     {run.correctsPeriodId && <div><p>{run.reason}</p><button className="admin-button admin-button-secondary"
