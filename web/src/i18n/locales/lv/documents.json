@@ -126,9 +126,10 @@
     "htmlMockups": {
       "title": "HTML maketi",
       "text": [
-        "Augšupielādējiet atsevišķu HTML failu, ja vēlaties priekšskatīt jau noformētu lapu. Izvēlieties rediģējamu karkasu, ja vēlaties, lai aģents mainītu tā lapas un kopīgos komponentus. Karkasa lapas ir rakstītas YAML formātā.",
+        "Augšupielādējiet atsevišķu HTML failu, ja jums jau ir noformēta lapa. Izvēlieties wireframe, lai uzskicētu vairākas lapas, kas kopīgo komponentus; tās lapas ir rakstītas YAML formātā. Aģents var jūsu vietā rediģēt jebkuru no tiem.",
         "Dokumentos HTML maketi un karkasi tiek rādīti iegultā priekšskatījuma rāmī. HTML failam ir trīs skati: <strong>Preview</strong> rāda lapu, <strong>Code</strong> rāda tās HTML kodu redaktorā, bet <strong>Side by side</strong> rāda abus kopā, un lapa atjaunojas, kamēr rakstāt. Izvēlieties <strong>Phone</strong>, lai redzētu lapu tālruņa platumā.",
         "Lai mainītu tekstu, neskarot kodu, nospiediet <strong>Edit text</strong> režīmā Preview un rakstiet tieši lapā. <strong>Save version</strong> saglabā jūsu izmaiņas kā jaunu versiju, bet <strong>Discard</strong> tās atmet. JavaScript paliek izslēgts, līdz ieslēdzat <strong>Interactive preview</strong>, kas palaiž pašpietiekamu HTML failu, lai varētu izmēģināt tā vadīklas.",
+        "Lai aģents mainītu lapu, uzrakstiet, ko vēlaties, tās blakus esošajā tērzēšanā. Platā ekrānā tērzēšana ir atvērta pa kreisi; <strong>Chat</strong> to paslēpj vai parāda. Saruna ir privāta jums. Aģents katru izmaiņu saglabā kā jaunu versiju, un ikviens, kas var atvērt failu, to redz. Jūsu nesaglabātās izmaiņas vispirms tiek saglabātas, lai aģents strādātu ar to, ko redzat.",
         "Lai atjauninātu esošu maketu, faila izvēlnē izvēlieties <strong>Upload new version…</strong> un atlasiet laboto HTML failu. Saite un versiju vēsture tiek saglabāta."
       ]
     },

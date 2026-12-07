@@ -126,9 +126,10 @@
     "htmlMockups": {
       "title": "Maquetes en HTML",
       "text": [
-        "Puja un fitxer HTML independent si ja tens una pàgina maquetada i en vols veure el resultat. Tria un wireframe editable si vols que un agent pugui modificar-ne les pàgines i els components compartits. Les pàgines del wireframe s’escriuen en YAML.",
+        "Puja un fitxer HTML independent si ja tens una pàgina maquetada. Tria un wireframe per esbossar diverses pàgines que comparteixen components; les seves pàgines s’escriuen en YAML. Un agent pot editar-ne qualsevol dels dos per tu.",
         "Documents mostra maquetes HTML i wireframes dins d’un marc de previsualització. Un fitxer HTML té tres vistes: <strong>Preview</strong> mostra la pàgina, <strong>Code</strong> mostra el seu HTML en un editor, i <strong>Side by side</strong> les mostra totes dues, amb la pàgina que s’actualitza mentre escrius. Tria <strong>Phone</strong> per veure la pàgina a l’amplada d’un telèfon.",
         "Per canviar el text sense tocar el codi, prem <strong>Edit text</strong> a Preview i escriu a la pàgina. <strong>Save version</strong> desa els canvis com a nova versió, i <strong>Discard</strong> els descarta. El JavaScript queda desactivat fins que activis la <strong>Interactive preview</strong>, que executa un fitxer HTML autocontingut perquè puguis provar els seus controls.",
+        "Per fer que un agent canviï la pàgina, escriu el que vols al xat que hi ha al costat. En pantalla ampla, el xat és obert a l’esquerra; <strong>Chat</strong> l’amaga o el mostra. La conversa és privada per a tu. L’agent desa cada canvi com una versió nova, i tothom qui pugui obrir el fitxer ho veu. Els teus propis canvis no desats es desen primer, perquè l’agent treballi a partir del que veus.",
         "Per actualitzar una maqueta existent, tria <strong>Upload new version…</strong> al menú del fitxer i selecciona l’HTML revisat. L’enllaç i l’historial de versions es conserven."
       ]
     },

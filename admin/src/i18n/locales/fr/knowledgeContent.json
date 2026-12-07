@@ -174,6 +174,15 @@
     "unsaved": "Modifications non enregistrées",
     "unsavedVersion": "Modifications non enregistrées de la version {{number}}",
     "discard": "Ignorer",
+    "agent": {
+      "toggle": "Discussion",
+      "chat": "Discussion de la page",
+      "back": "Retour à la page",
+      "privacy": "Votre discussion est privée. Les modifications enregistrées sont partagées avec les personnes qui peuvent ouvrir ce fichier.",
+      "placeholder": "Décrivez ce qu’il faut changer",
+      "empty": "Dites ce qu’il faut changer et l’agent modifie la page. Il enregistre chaque modification dans une nouvelle version.",
+      "unsaved": "Vos modifications non enregistrées sont enregistrées dans une nouvelle version dès que vous écrivez à l’agent."
+    },
     "find": {
       "find": "Rechercher",
       "replaceWith": "Remplacer",

@@ -7113,6 +7113,41 @@ select.admin-input.admin-input-compact {
   line-height: 1.6;
 }
 
+/* An HTML file with the designer's chat: the conversation on the left and the
+   file on the right. Where both do not fit, the chat covers the file, which
+   stays mounted underneath so nothing unsaved is lost. */
+.html-studio {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+
+.html-studio-chat {
+  border-right: 1px solid var(--sep);
+  display: flex;
+  flex: 0 0 clamp(20rem, 36%, 28rem);
+  min-height: 0;
+  min-width: 0;
+  /* A long message wraps inside the column rather than widening it. */
+  overflow: hidden;
+}
+
+.html-studio-main {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+}
+
+.html-studio[data-chat='cover'] .html-studio-chat {
+  border-right: 0;
+  flex: 1 1 auto;
+}
+
+.html-studio[data-chat='cover'] .html-studio-main {
+  display: none;
+}
+
 /* An HTML file in Documents: one bar over the page, its code, or both. The
    panes sit side by side when the workbench itself is wide enough and stack
    when it is not, so a narrow pane on a wide screen stacks too. */

@@ -126,9 +126,10 @@
     "htmlMockups": {
       "title": "Makete HTML",
       "text": [
-        "Naložite samostojno datoteko HTML, če si želite ogledati že oblikovano stran. Izberite žični model, ki ga je mogoče urejati, če želite, da agent spreminja njegove strani in skupne komponente. Strani žičnega modela so zapisane v obliki YAML.",
+        "Naložite samostojno datoteko HTML, če že imate oblikovano stran. Izberite žični model, da skicirate več strani, ki delijo komponente; njegove strani so zapisane v obliki YAML. Agent lahko za vas ureja eno ali drugo.",
         "Dokumenti prikazujejo makete HTML in ogrodja v vdelanem predogledu. Datoteka HTML ima tri poglede: <strong>Preview</strong> prikaže stran, <strong>Code</strong> prikaže njen HTML v urejevalniku, <strong>Side by side</strong> pa prikaže oboje, pri čemer se stran posodablja, medtem ko tipkate. Izberite <strong>Phone</strong>, da si stran ogledate v širini telefona.",
         "Če želite besedilo spremeniti brez dotikanja kode, v pogledu Preview pritisnite <strong>Edit text</strong> in pišite kar na strani. <strong>Save version</strong> shrani vaše spremembe kot novo različico, <strong>Discard</strong> pa jih zavrže. JavaScript ostane izklopljen, dokler ne vklopite <strong>Interactive preview</strong>, ki zažene samostojno datoteko HTML, da lahko preizkusite njene kontrolnike.",
+        "Da agent spremeni stran, v klepetu ob njej napišite, kaj želite. Na širokem zaslonu je klepet odprt levo; <strong>Chat</strong> ga skrije ali pokaže. Pogovor je zaseben za vas. Agent vsako spremembo shrani kot novo različico, vsi, ki lahko odprejo datoteko, pa jo vidijo. Najprej se shranijo tudi vaše neshranjene spremembe, zato agent dela s tem, kar vidite.",
         "Če želite posodobiti obstoječo maketo, v meniju datoteke izberite <strong>Upload new version…</strong> in nato spremenjeno datoteko HTML. Povezava in zgodovina različic se ohranita."
       ]
     },

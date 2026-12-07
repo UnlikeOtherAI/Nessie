@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { downloadAuthedPath } from '../../../lib/uploads'
+import { isNativeShell } from '../../../lib/tenant-navigation'
 import { useAuthedObjectUrlStateFromPath } from '../../../hooks/useAuthedFile'
 import { useCollaborationPresence } from '../../shared/presence/useCollaborationPresence'
 import { versionDownloadPath } from '../../../facades/knowledge/file-hooks'
@@ -291,6 +292,8 @@ export const FileNodeViewer = ({
               key={page.id}
               canWrite={canWrite && Boolean(onSaveHtml)}
               downloadPath={downloadPath}
+              // The designer's chat stands beside the file for a writer in a browser, as for a wireframe.
+              agent={canWrite && Boolean(onSaveHtml) && !isNativeShell()}
               onClosePreview={() => setHtmlPreviewOpen(false)}
               onSave={onSaveHtml}
               page={page}

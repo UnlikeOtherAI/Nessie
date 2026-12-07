@@ -1,18 +1,31 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useCallback, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useRef, useState, type FocusEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { KnowledgePageRecord } from '../../../facades/knowledge/hooks'
 import { refreshKnowledgeDirectory } from '../../../facades/knowledge/directory-realtime'
 import { useDocumentLiveLane } from '../../../facades/knowledge/presence-lane'
 import { useAuthedTextFromPath } from '../../../hooks/useAuthedFile'
+import { lazyDoorway } from '../../../hooks/lazy-doorway'
+import { readStored, writeStored } from '../../../lib/draft-storage'
+import { useLocalBack } from '../../../navigation/LocalBackContext'
+import { useOptionalColumnFit } from '../../../navigation/useOptionalColumnFit'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { Skeleton } from '../../primitives/Skeleton'
 import { usePanePresent } from '../../shared/presence/usePanePresent'
 import { HtmlWorkbench, type SavedHtmlVersion } from './html/HtmlWorkbench'
+import { adoptHtmlVersion, emptyHtmlSession, ownHtmlVersion, type HtmlVersionText } from './html/html-session'
 
 const MAX_HTML_BYTES = 8 * 1024 * 1024
+/** The chat stands beside the file only where both stay usable; narrower, it covers the file. */
+const CHAT_BESIDE_MIN_WIDTH = 800
+const CHAT_BESIDE_KEY = 'nessie.htmlFileChat'
+
+// The conversation brings the whole channel workspace with it, so it loads with the first chat shown.
+const DesignConversation = lazyDoorway(() => import('./DesignConversation').then((module) => module.DesignConversation))
 
 type Props = {
+  /** The person may ask the designer to edit this file: a writer, in a browser. */
+  agent?: boolean
   canWrite: boolean
   downloadPath: string
   onClosePreview: () => void
@@ -27,16 +40,15 @@ type Props = {
 type Base = Pick<Props, 'downloadPath' | 'page' | 'pages'>
 
 /**
- * The versions this viewer saved itself. Its editor already holds that text,
- * so those versions arriving in the listing must not reload it: a save keeps
- * the cursor, the scroll position and the undo history where they were.
+ * An HTML file as a place to work on it: the designer's chat on the left and
+ * the page, its code or both on the right. The chat belongs to the file, not
+ * to one version of it, so it stays as it is while versions come and go.
  */
-type OwnSaves = { known: ReadonlySet<string>; latest: SavedHtmlVersion; sessionPath: string; text: string }
-
 export const HtmlFileViewer = (props: Props) => {
+  const { t } = useTranslation('knowledgeContent')
   const [interactive, setInteractive] = useState(false)
   const [editBase, setEditBase] = useState<Base | null>(null)
-  const [own, setOwn] = useState<OwnSaves | null>(null)
+  const [busy, setBusy] = useState(false)
   const cache = useQueryClient()
   const api = useApiClient()
   const [host, setHost] = useState<HTMLDivElement | null>(null)
@@ -51,53 +63,113 @@ export const HtmlFileViewer = (props: Props) => {
     onEvent: event => { if (event.event === 'file.changed') refresh() },
   })
 
-  // Unsaved work keeps the version it started from: another writer's save
-  // waits in the listing until the draft is saved or discarded.
+  // Unsaved work keeps the listing it started from as well as its version.
   const latest = useRef(props)
   latest.current = props
-  const holdVersion = useCallback((busy: boolean) => {
+  const holdVersion = useCallback((held: boolean) => {
     const { downloadPath, page, pages } = latest.current
-    setEditBase(busy ? { downloadPath, page, pages } : null)
+    setEditBase(held ? { downloadPath, page, pages } : null)
+    setBusy(held)
   }, [])
   const current = editBase ? { ...props, ...editBase } : props
-  const versionId = current.page.latestVersion?.id
-  const kept = own && versionId && own.known.has(versionId) ? own : null
-  const sessionPath = kept?.sessionPath ?? current.downloadPath
 
-  return <div className="h-full min-h-0" ref={setHost}>
-    <HtmlFileSession key={sessionPath} {...current} downloadPath={sessionPath}
-      interactive={interactive} onBusyChange={holdVersion} onInteractiveChange={setInteractive}
-      onSaved={(latest, text) => setOwn({
-        known: new Set([...(kept?.known ?? (versionId ? [versionId] : [])), latest.id]),
-        latest, sessionPath, text,
-      })}
-      saved={kept} />
+  // Beside the file the chat is there unless the person put it away, and that choice is
+  // remembered. Where it would cover the file it opens only when asked for.
+  const { fits, ref: fitRef } = useOptionalColumnFit(CHAT_BESIDE_MIN_WIDTH)
+  const beside = fits === true
+  const [besideChoice, setBesideChoice] = useState(() => readStored(CHAT_BESIDE_KEY) !== false)
+  const [coverOpen, setCoverOpen] = useState(false)
+  const chatShown = Boolean(props.agent) && fits !== null && (beside ? besideChoice : coverOpen)
+  const showChat = (shown: boolean) => {
+    if (!beside) return setCoverOpen(shown)
+    setBesideChoice(shown)
+    writeStored(CHAT_BESIDE_KEY, shown)
+  }
+  useLocalBack({ active: chatShown && !beside, id: 'overlay:html-agent', label: t('htmlWorkbench.agent.back'),
+    onBack: () => setCoverOpen(false), priority: 40 })
+  // The designer starts from the saved file, so work in progress is saved as the person turns to ask.
+  const save = useRef<(() => Promise<void>) | null>(null)
+  const saveBeforeAsking = (event: FocusEvent<HTMLElement>) => {
+    if (event.target.matches('textarea, input, [contenteditable="true"], [role="textbox"]')) void save.current?.()
+  }
+  const setRoot = useCallback((element: HTMLDivElement | null) => { setHost(element); fitRef(element) }, [fitRef])
+
+  return <div className="html-studio" data-chat={chatShown ? (beside ? 'beside' : 'cover') : 'off'}
+    data-testid="html-studio" ref={setRoot}>
+    {chatShown ? <aside className="html-studio-chat" onFocusCapture={saveBeforeAsking}>
+      <Suspense fallback={<Skeleton className="p-4" label={t('wireframe.openingChat')} variant="feed" />}>
+        <DesignConversation html pageId={props.page.id} onClose={() => showChat(false)}
+          notice={busy ? t('htmlWorkbench.agent.unsaved') : undefined} />
+      </Suspense>
+    </aside> : null}
+    <div className="html-studio-main">
+      <HtmlFileSession {...current} interactive={interactive} onBusyChange={holdVersion}
+        chat={props.agent ? { shown: chatShown, onToggle: () => showChat(!chatShown) } : undefined}
+        onInteractiveChange={setInteractive} saveHandle={save} />
+    </div>
   </div>
 }
 
 type SessionProps = Props & {
+  chat?: { shown: boolean; onToggle: () => void }
   interactive: boolean
   onBusyChange: (busy: boolean) => void
   onInteractiveChange: (interactive: boolean) => void
-  onSaved: (version: SavedHtmlVersion, html: string) => void
-  saved: OwnSaves | null
+  saveHandle: { current: (() => Promise<void>) | null }
 }
 
-/** One opening of the file: the version it loaded, then whatever it saves. */
-function HtmlFileSession({ downloadPath, saved, ...props }: SessionProps) {
+/**
+ * The file while it is open. It shows one version's text and moves to the next
+ * when that has arrived: the page and the code change in place, with no
+ * reload, and never under unsaved work (`html-session.ts`).
+ */
+function HtmlFileSession({ downloadPath, onBusyChange, ...props }: SessionProps) {
   const { t } = useTranslation('knowledgeContent')
-  const source = useAuthedTextFromPath(downloadPath, props.token, MAX_HTML_BYTES)
-  // A version's bytes never change. Once they are here the workbench keeps
-  // them, so a later reread (a renewed sign-in) cannot unmount unsaved work.
-  const [loaded, setLoaded] = useState<string | null>(null)
-  if (loaded === null && source.text !== null && !source.truncated) setLoaded(source.text)
+  const [session, setSession] = useState(emptyHtmlSession)
+  const [failed, setFailed] = useState(false)
+  const busy = useRef(false)
+  const head = props.page.latestVersion
+  const arrive = useCallback((arrived: HtmlVersionText) => {
+    setFailed(false)
+    setSession((now) => adoptHtmlVersion(now, arrived, busy.current))
+  }, [])
+  // A version that arrived under unsaved work is taken up when that work is saved or discarded.
+  const waiting = useRef<HtmlVersionText | null>(null)
+  const report = useCallback((next: boolean) => {
+    busy.current = next
+    onBusyChange(next)
+    const held = waiting.current
+    if (!next && held) setSession((now) => adoptHtmlVersion(now, held, false))
+  }, [onBusyChange])
 
-  if (loaded === null) {
-    return source.loading
-      ? <Skeleton className="p-4" label={t('loadingPreview')} variant="detail" />
-      : <p className="py-12 text-center text-sm text-[color:var(--danger-text)]" role="alert">{t('htmlLoadError')}</p>
-  }
-  const version = saved?.latest ?? props.page.latestVersion
-  return <HtmlWorkbench {...props} baseline={saved?.text ?? loaded}
-    baseVersionId={version?.id} baseVersionNumber={version?.versionNumber} />
+  const { shown } = session
+  return <>
+    {head ? <HtmlVersionLoader key={downloadPath} path={downloadPath} token={props.token}
+      onFailed={() => setFailed(true)}
+      onText={(text) => {
+        const arrived = { id: head.id, versionNumber: head.versionNumber, text }
+        waiting.current = arrived
+        arrive(arrived)
+      }} /> : null}
+    {shown ? <HtmlWorkbench {...props} baseline={shown.text} baseVersionId={shown.id}
+      baseVersionNumber={shown.versionNumber} onBusyChange={report}
+      onSaved={(version, text) => setSession((now) => ownHtmlVersion(now, { ...version, text }))} />
+      : failed || !head
+        ? <p className="py-12 text-center text-sm text-[color:var(--danger-text)]" role="alert">{t('htmlLoadError')}</p>
+        : <Skeleton className="p-4" label={t('loadingPreview')} variant="detail" />}
+  </>
+}
+
+/** Downloads one version's text. Keyed by its path, so what it reports is always that version's. */
+function HtmlVersionLoader({ onFailed, onText, path, token }: {
+  onFailed: () => void; onText: (text: string) => void; path: string; token: string | null
+}) {
+  const source = useAuthedTextFromPath(path, token, MAX_HTML_BYTES)
+  const handlers = useRef({ onFailed, onText })
+  handlers.current = { onFailed, onText }
+  useEffect(() => {
+    if (source.text !== null && !source.truncated) handlers.current.onText(source.text)
+    else if (!source.loading) handlers.current.onFailed()
+  }, [source])
+  return null
 }

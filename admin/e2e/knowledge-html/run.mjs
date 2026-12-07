@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict'
 import { withDocumentMcpWriter } from '../../../api/test/document-window-mcp-writer.mjs'
+import { verifyAgentEdit, verifyChatBesideFile } from './agent-edit.mjs'
 import { verifyRemoteWindow } from './remote-window.mjs'
 import { chooseHtmlView, htmlCode } from './workbench.mjs'
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
@@ -112,6 +113,16 @@ const main = async () => {
     await page.screenshot({ path: join(shots, 'pane-after-save.png') })
     await withDocumentMcpWriter(apiUrl, call, mcp =>
       verifyRemoteWindow({ browser, adminUrl, call, token, space, html, saved, bytes, mcp }))
+    await page.reload({ waitUntil: 'commit' })
+    await detail.locator('h1').waitFor({ timeout: 180_000 })
+    await verifyChatBesideFile({ call, html, page, shots })
+    // Asking the designer needs a model that answers; nothing above does.
+    if (process.env.NESSIE_MODEL_BASE_URL) {
+      const download = async versionId => (await fetch(
+        `${apiUrl}/api/knowledge-base/pages/${html.id}/versions/${versionId}/download`,
+        { headers: { authorization: `Bearer ${token}` } })).text()
+      await verifyAgentEdit({ call, download, html, page, shots })
+    }
     console.log('knowledge-html e2e: passed')
   } finally {
     await browser?.close()

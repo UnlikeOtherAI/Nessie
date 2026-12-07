@@ -41,6 +41,23 @@ checks. None runs in CI.
   in the real Documents pane against an API and a migrated `DATABASE_URL`, and
   checks the stored bytes of each saved version.
 
+The designer's chat beside an HTML file has these, the first two without a browser:
+
+- `pnpm exec turbo run test:wireframe-packages --filter=@nessie/worker --filter=@nessie/knowledge --concurrency=1`
+  covers the designer's HTML edits (one match per edit, edits applied in
+  order, nothing saved when one misses, search in non-English text) and the
+  shared source reader (UTF-8 only, a kept byte order mark, the size limit, a
+  short read). The knowledge half needs `DATABASE_URL` for its package tests.
+- `pnpm --filter @nessie/admin exec node scripts/run-tests.mjs unit test/html-session.test.ts`
+  covers which version an open file shows: another writer's version is taken,
+  never under unsaved work, and never one the viewer has saved past.
+- `test:e2e:knowledge-html` also asks the designer for a change when
+  `NESSIE_MODEL_BASE_URL` names an OpenAI-compatible endpoint and
+  `NESSIE_MODEL_NAME` its model. It sends one request from the chat, waits for
+  the designer's version, checks that only the requested text changed and
+  that the open page shows it without a reload. A local model can take
+  minutes; `KNOWLEDGE_HTML_AGENT_TIMEOUT_MS` sets the wait.
+
 ## Local file upload command
 
 Run `node --test scripts/nessie-doc-upload.test.mjs` through Builderella.

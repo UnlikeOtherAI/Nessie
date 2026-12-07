@@ -126,9 +126,10 @@
     "htmlMockups": {
       "title": "Maquettes HTML",
       "text": [
-        "Importez un fichier HTML autonome si vous avez déjà une page mise en forme à prévisualiser. Choisissez un wireframe modifiable si vous souhaitez qu’un agent en modifie les pages et les composants partagés. Les pages du wireframe sont écrites en YAML.",
+        "Importez un fichier HTML autonome si vous avez déjà une page mise en forme. Choisissez un wireframe pour esquisser plusieurs pages qui partagent des composants. Ses pages sont écrites en YAML. Un agent peut modifier l’un comme l’autre pour vous.",
         "Documents affiche les maquettes HTML et les wireframes dans un cadre d’aperçu intégré. Un fichier HTML a trois affichages : <strong>Aperçu</strong> montre la page, <strong>Code</strong> montre son HTML dans un éditeur et <strong>Côte à côte</strong> montre les deux, la page se mettant à jour pendant que vous tapez. Choisissez <strong>Téléphone</strong> pour voir la page à la largeur d’un téléphone.",
         "Pour modifier un texte sans toucher au code, appuyez sur <strong>Modifier le texte</strong> dans Aperçu et tapez sur la page. <strong>Enregistrer la version</strong> conserve vos modifications dans une nouvelle version et <strong>Ignorer</strong> les abandonne. JavaScript reste désactivé tant que vous n’activez pas <strong>Aperçu interactif</strong>, qui exécute un fichier HTML autonome pour vous permettre d’essayer ses commandes.",
+        "Pour qu’un agent modifie la page, écrivez ce que vous voulez dans la discussion à côté d’elle. Sur un écran large, la discussion est ouverte à gauche. <strong>Discussion</strong> la masque ou l’affiche. La conversation est privée pour vous. L’agent enregistre chaque modification dans une nouvelle version, visible par tous ceux qui peuvent ouvrir le fichier. Vos propres modifications non enregistrées sont enregistrées d’abord, pour que l’agent travaille à partir de ce que vous voyez.",
         "Pour mettre à jour une maquette existante, choisissez <strong>Importer une nouvelle version…</strong> dans le menu du fichier et sélectionnez le fichier HTML révisé. Le lien et l’historique des versions sont conservés."
       ]
     },
