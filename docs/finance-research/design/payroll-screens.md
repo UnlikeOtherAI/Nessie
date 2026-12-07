@@ -290,8 +290,8 @@ listed with the state "Not finished".
   Link a team member (or, when linked, Change the linked team member · Remove the link).
 - **Nessie sign-in**: a row that reads the linked member's live name, or "None. Payroll hands
   payslips over." Linking asks for the member; changing or removing also asks for a reason.
-  The confirmation states who gains and who loses the payslips ("Marek Bureš will no longer
-  see these payslips. Jana Nováková will see all of them."), and the answer "{member} is
+  The confirmation explains that Marek loses access immediately and Jana can open future
+  payslips issued to her after the change, and the answer "{member} is
   already linked to pay number 014" refuses a second link at the same employer.
 - **A request from the person** (see screen 13) shows as a panel above the tabs.
 - **Below the rule**: state pill; "Monthly salary · Northwind s.r.o. · since 1 March 2025";

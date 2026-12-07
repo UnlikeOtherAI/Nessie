@@ -71,8 +71,8 @@ Rules that follow from the platform:
   place: the "Nessie sign-in" row of the person's page.
 - **The link decides who reads the payslips.** A member is linked when the person is added or
   later, changed or removed by a payroll manager with a reason, and one member links to at
-  most one person per employer. The linked member sees every payslip issued for that pay
-  number, earlier ones included; a member who is unlinked stops seeing them on the next read.
+  most one person per employer. A payslip records its recipient when it is issued. Both that recipient and the current
+  sign-in must match before an employee can open it. Removing the link revokes access.
   Each link, change and removal is in the person's History.
 - **The employer is not the team and not the organisation.** It is commercial configuration,
   like the invoice issuer. Where an issuer already exists for the same legal business the
