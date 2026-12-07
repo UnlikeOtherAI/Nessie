@@ -6,7 +6,12 @@ the same dedicated API and admin ports. The companion starts the real Finance
 and ticket route handlers. It issues a short-lived synthetic session through the
 normal signed session and UOA admission path. The CRM adapter reads synthetic
 records. Draft reads and writes use PostgreSQL, and originals use the ordinary
-FileService with a new filesystem directory per run.
+FileService with a new filesystem directory per run. In Finance settings, open
+Access to inspect the employee’s cash and payroll role assignments as the fixture team administrator.
+The loopback companion supplies a signed UOA roster for that team. The employee
+session can open its own desk and receives a refusal on staff payroll routes.
+
+Run `node admin/e2e/finance-journey/payroll-people-import.mjs` with the companion’s admin port in `NESSIE_ADMIN_PORT`. The check imports a new pay number linked to an active team member, verifies the declared payslip name and selected subject, then reopens the receipt from Past imports and undoes it.
 
 On Maxis, the reserved journey ports are 56440 and 56441. Set these
 environment variables in both shells and build the workspace prerequisites
@@ -77,10 +82,11 @@ is unavailable. Use a fresh fixture run to start with untouched terms.
 
 For a read-only desktop and phone keyboard pass, run
 `node admin/e2e/finance-journey/assistive-controls.mjs` with the same ports and
-browser executable. It checks the receipt file-input tab order and cancels the
-upload. It applies a report period and verifies one date form remains, focus
-stays on Apply period, the assistant mode stays in the URL, and Freeze export
-is reachable. The runner blocks and reports any Finance write attempt.
+browser executable. It checks forward and reverse tab navigation from the receipt file input
+and cancels the upload. In Reports it opens Filters, applies a reporting period,
+and checks focus and the assistant query parameter. It checks the Freeze export
+action, opens Month end, changes the native month field with the keyboard and
+checks that the monthly ZIP download is reachable. The runner blocks and reports any Finance write attempt.
 
 ## Employee and payroll checks
 
@@ -90,15 +96,34 @@ team as the operator and has no bookkeeping or payroll management grants.
 Open **Finance → My pay and expenses**. Submit a synthetic receipt and record its
 description. In the operator partition, open **Finance → Receipts → Receipts
 to check**, return that receipt with a reason, and check that the employee
-can read the reason and resubmit. Accept the edited submission as the
+can read the reason and resubmit. The signed browser regression edits the returned description, reloads
+the employee page, resends the correction and checks the saved description from both accounts. Accept the edited submission as the
 operator and check the latest state in both partitions.
 
 Open **Payslips** in the employee partition. The companion seeds an issued
-October payslip for that employee so the tab is present. Confirm that the
-initial screen requires identity verification before it shows any period or
-amount. The synthetic sign-in does not provide an external UOA verification
-challenge. The operator can inspect the issued run through **Finance →
-Payroll → Pay runs** and review the employer in Payroll setup.
+October payslip for that employee so the tab is present. The initial screen
+requires identity verification before it shows any period or amount. After
+verifying, select a pay period to see **Pay received**, employer, pay number,
+dates and the lines. The download uses the pay-period dates in its filename.
+The fixture does not contact external UOA. To exercise the real verification
+route with a synthetic sign-in service, start a fresh isolated companion with
+`FINANCE_JOURNEY_SYNTHETIC_VERIFICATION=1` and `NESSIE_RATE_LIMIT_STEP_UP_ACCOUNT_MAX=8`.
+The two browser sessions make six challenge requests for the same employee,
+which exceeds the default account limit of five. The IP counter persists across
+fixture restarts. If reusing the test database for repeated runs, allow the IP
+window to expire or set `NESSIE_RATE_LIMIT_STEP_UP_IP_MAX=24` on that companion. Run
+`node admin/e2e/finance-journey/payslip-verification.mjs` from the repository root
+with the same `DATABASE_URL` and `NESSIE_ADMIN_PORT`. Use only the dedicated
+fixture database. The journey covers wrong codes, the optional authenticator,
+two distinct employee sessions, document and download readback, audit entries,
+expiry and a verified operator's refused cross-subject access. It captures the
+verified synthetic document at desktop and phone widths.
+
+The operator can inspect the issued run through **Finance → Payroll → Pay
+runs**. Open a worker's entry and choose **See the payslip**. An authorised
+operator can read another person's issued slip within their payroll remit.
+When the operator opens their own slip, **Open my payslip** takes them to the
+same identity check used by **My pay and expenses**.
 
 ## Prepare, deliver and allocate
 
@@ -134,3 +159,5 @@ ticket writer. `FINANCE_JOURNEY_EVIDENCE` reports the ticket ID, attachment ID a
 SHA-256. Select that ticket and original in the Finance evidence form and
 complete the actual product action through the browser. When supplying lines
 over a private pipe, pass `--evidence-stdin` to the companion.
+
+The signed employee receipt journey checks that acceptance reduces the reviewer’s pending count and links to the resulting cash receipt after reload. It also checks that an employee cannot read the team review count or follow that bookkeeping link from their submission.

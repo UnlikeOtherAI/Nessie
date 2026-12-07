@@ -39,5 +39,8 @@
   "error": "Změnu se nepodařilo potvrdit. Před dalším pokusem zkontrolujte aktuální záznamy.",
   "refresh": "Zkontrolovat záznamy",
   "import": "Importovat hodiny",
-  "departmentChange": "Tyto hodiny patří jinému oddělení než mzdová položka. Zkontrolujte datum přeřazení v údajích o smlouvě a použijte pro každé oddělení samostatné mzdové období."
+  "departmentChange": "Tyto hodiny patří jinému oddělení než mzdová položka. Zkontrolujte datum přeřazení v údajích o smlouvě a použijte pro každé oddělení samostatné mzdové období.",
+  "contractTime": "Hodinové sazby a pracovní doba",
+  "missingManagerRates": "Nastavte výše hodinovou sazbu nebo zadejte nepřítomnost. Pak můžete den uložit.",
+  "missingRates": "Požádejte mzdovou účetní o nastavení hodinové sazby pro tento den."
 }

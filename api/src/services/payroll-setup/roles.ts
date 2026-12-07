@@ -1,29 +1,23 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { writeAuditEntryInTransaction } from '@nessie/db'
-import type { AuthorizedActionContext, PolicyAction } from '@nessie/schemas'
-import { PayrollRoleSchema, type PayrollRole, type PayrollRoleChangeSchema } from '@nessie/schemas/finance-payroll-setup'
+import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { PayrollRoleChangeSchema } from '@nessie/schemas/finance-payroll-setup'
 import { consumeTeamMembershipSnapshot, prepareTeamMembershipSnapshot } from '@nessie/team-admin'
 import type { z } from 'zod'
 import { prepareFinanceHumanAuthority, requireFinanceHumanAccess } from '../finance-authority.js'
 import { FinanceNativeAccessError } from '../finance-native-access.js'
 import { lockPayrollBook } from '../finance-payroll/command.js'
+import { assignedRoles, grants, lockPayrollGrantChanges, payrollDelegation, rolePrefix } from './role-grants.js'
 import { createPolicyRule, deletePolicyRule } from '../policy-rules.js'
 
-const people = 'finance_payroll_people', run = 'finance_payroll_run', setup = 'finance_payroll_setup'
-type Grant = readonly [typeof people | typeof run | typeof setup, PolicyAction]
-const grants: Record<PayrollRole, readonly Grant[]> = {
-  manager: [[people, 'view'], [people, 'create'], [people, 'edit'], [run, 'view'], [run, 'create'], [run, 'edit'],
-    [run, 'export'], [setup, 'view']],
-  approver: [[run, 'view'], [run, 'approve']], setup: [[setup, 'view'], [setup, 'admin']],
-  accountant: [[people, 'view'], [run, 'view'], [run, 'export']],
-}
 const denied = (): never => { throw new FinanceNativeAccessError('policy_denied') }
 type Change = z.infer<typeof PayrollRoleChangeSchema>
 const sameDepartments = (a: string[] | null, b: string[] | null) =>
   a === null || b === null ? a === b : a.length === b.length && a.every(id => b.includes(id))
 
 /** Called by the same human policy administrator gate as the individual payroll rule writer. */
-export async function payrollRoles(db: PrismaClient, actor: AuthorizedActionContext, change?: Change) {
+export async function payrollRoles(db: PrismaClient, actor: AuthorizedActionContext, change?: Change,
+  roster?: Parameters<typeof prepareTeamMembershipSnapshot>[3]) {
   const scope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
   const author = actor.actor.actorId
   if (!scope.teamId || actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId ||
@@ -31,11 +25,14 @@ export async function payrollRoles(db: PrismaClient, actor: AuthorizedActionCont
       change.organizationId !== scope.organizationId || change.teamId !== scope.teamId)) return denied()
   actor = await prepareFinanceHumanAuthority(actor, true, denied)
   const current = await requireFinanceHumanAccess(db, actor, denied)
-  const snapshot = current.actionContext.uoaTeamRoles ? await prepareTeamMembershipSnapshot(db, actor) : null
+  if (!(await payrollDelegation(db, current)).length) return denied()
+  const snapshot = current.actionContext.uoaTeamRoles
+    ? await prepareTeamMembershipSnapshot(db, actor, undefined, roster) : null
   const prefix = 'payroll-role:' + scope.teamId + ':'
   return db.$transaction(async tx => {
     if (change) {
       await lockPayrollBook(tx, scope)
+      await lockPayrollGrantChanges(tx, scope.organizationId)
       if (!snapshot) {
         const ids = [author, change.userId].sort()
         await tx.$queryRaw(Prisma.sql`SELECT id FROM organization_members WHERE organization_id = ${scope.organizationId}::uuid
@@ -44,9 +41,8 @@ export async function payrollRoles(db: PrismaClient, actor: AuthorizedActionCont
           AND user_id::text IN (${Prisma.join(ids)}) ORDER BY user_id FOR SHARE`)
       }
     }
-    const admins = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM users WHERE id = ${author}::uuid AND super_admin FOR SHARE`
-    if (!admins.length) return denied()
-    await requireFinanceHumanAccess(tx, actor, denied)
+    const available = await payrollDelegation(tx, await requireFinanceHumanAccess(tx, actor, denied))
+    if (!available.length) return denied()
     const members = snapshot ? await consumeTeamMembershipSnapshot(tx, snapshot, scope)
       : (await tx.teamMember.findMany({ where: { teamId: scope.teamId, user: { organizationMembers: {
         some: { organizationId: scope.organizationId, deactivatedAt: null } } } },
@@ -60,28 +56,37 @@ export async function payrollRoles(db: PrismaClient, actor: AuthorizedActionCont
     const limits = book ? await tx.payrollApproverLimit.findMany({ where: { bookId: book.id } }) : []
     const assignments = members.filter(m => m.userId !== author).flatMap(m => {
       const owned = rules.filter(r => r.seedKey?.startsWith(prefix + m.userId + ':'))
-      const role = PayrollRoleSchema.options.find(name => grants[name].length === owned.length && grants[name].every(
-        ([resource, action]) => owned.some(r => r.resourceType === resource && r.action === (action === 'export' ? 'export_action' : action)
-          && r.seedKey === [prefix + m.userId, resource, action].join(':') && r.effect === 'allow' && !r.conditions
-          && r.priority === 0 && r.bindings.length === 1 && r.bindings[0]?.actorType === 'user' && r.bindings[0].actorId === m.userId))) ?? null
+      const roles = assignedRoles(owned, rolePrefix(scope.teamId, m.userId), m.userId)
       const departmentIds = limits.find(l => l.actorId === m.userId)?.departmentIds ?? null
-      if (owned.length && (!role || departmentIds !== null && role !== 'approver')) return []
-      return [{ userId: m.userId, displayName: m.displayName ?? null, assignment: { role, departmentIds: role === 'approver' ? departmentIds : null } }]
+      if (!roles) return []
+      return [{ userId: m.userId, displayName: m.displayName ?? null, assignment: { roles, departmentIds: roles.includes('approver') ? departmentIds : null } }]
     })
-    if (!change) return { ...scope, departments, members: assignments }
+    if (!change) return { ...scope, available, departments, members: assignments }
     const member = assignments.find(m => m.userId === change.userId)
     const desired = change.assignment
-    if (!member || member.assignment.role !== change.previous.role ||
+    if (!member || !sameDepartments(member.assignment.roles, change.previous.roles) ||
       !sameDepartments(member.assignment.departmentIds, change.previous.departmentIds) ||
+      [...new Set([...desired.roles, ...member.assignment.roles])].some(role =>
+        (desired.roles.includes(role) !== member.assignment.roles.includes(role) || role === 'approver' &&
+          !sameDepartments(desired.departmentIds, member.assignment.departmentIds)) && !available.includes(role)) ||
       desired.departmentIds?.some(id => !departments.some(d => d.id === id))) return denied()
-    for (const rule of rules.filter(r => r.seedKey?.startsWith(prefix + member.userId + ':')))
-      await deletePolicyRule(tx, rule.id, scope.organizationId)
-    if (desired.role) for (const [resourceType, action] of grants[desired.role])
-      await createPolicyRule(tx, { organizationId: scope.organizationId, scope: 'team', scopeId: scope.teamId,
-        resourceType, action, effect: 'allow', createdBy: author, bindings: [{ actorType: 'user', actorId: member.userId }] },
-      [prefix + member.userId, resourceType, action].join(':'))
+    const memberPrefix = rolePrefix(scope.teamId, member.userId)
+    const existing = rules.filter(r => r.seedKey?.startsWith(memberPrefix))
+    const legacy = existing.filter(r => r.seedKey?.startsWith(memberPrefix + 'finance_payroll_'))
+    const oldRole = assignedRoles(legacy, memberPrefix, member.userId)?.[0]
+    const keep = new Set<string>()
+    for (const role of desired.roles) {
+      for (const [resourceType, action] of grants[role]) {
+        const key = memberPrefix + (role === oldRole ? '' : role + ':') + resourceType + ':' + action
+        keep.add(key)
+        if (!existing.some(r => r.seedKey === key)) await createPolicyRule(tx, { organizationId: scope.organizationId,
+          scope: 'team', scopeId: scope.teamId, resourceType, action, effect: 'allow', createdBy: author,
+          bindings: [{ actorType: 'user', actorId: member.userId }] }, key)
+      }
+    }
+    for (const rule of existing) if (!keep.has(rule.seedKey!)) await deletePolicyRule(tx, rule.id, scope.organizationId)
     // Removing a scoped assignment must never expand an independently authored view or approval grant.
-    const retainedLimit = !desired.role && limits.some(l => l.actorId === member.userId) ? [] : desired.departmentIds
+    const retainedLimit = !desired.roles.includes('approver') && limits.some(l => l.actorId === member.userId) ? [] : desired.departmentIds
     if (retainedLimit !== null) {
       const record = book ?? await tx.payrollBook.create({ data: scope })
       const where = { bookId: record.id, actorId: member.userId }
@@ -92,6 +97,7 @@ export async function payrollRoles(db: PrismaClient, actor: AuthorizedActionCont
     await writeAuditEntryInTransaction(tx, { ...scope, actorId: author, actorType: 'user', resourceType: 'policy',
       resourceId: member.userId, requestId: actor.actionContext.requestId, action: 'policy.updated', outcome: 'success',
       metadata: { operation: 'payroll.role', previous: change.previous, assignment: desired } })
-    return { ...scope, departments: [], members: [] }
-  }, { isolationLevel: 'Serializable', timeout: 15000 })
+    await requireFinanceHumanAccess(tx, actor, denied)
+    return { ...scope, available, departments: [], members: [] }
+  }, { isolationLevel: 'ReadCommitted', timeout: 15000 })
 }

@@ -1,3 +1,4 @@
+import { FinanceInput } from '../FinanceDateInput'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FinanceCashCommandSchema } from '@nessie/schemas/finance-cash'
@@ -9,7 +10,6 @@ import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvide
 import { Icon } from '../../../primitives/icons'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { FormField } from '../../../shared/FormField'
-import { Input } from '../../../shared/FormControls'
 import { PageBody, Section } from '../../../shared/PageBody'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { FinanceDataTable } from '../FinanceDataTable'
@@ -106,7 +106,7 @@ export function BankStatementDetails({ id, accountId, proposalId }: {
       body={decision && form ? <div className="grid gap-3" data-nessie-private>
         <p>{t('bank.actionHelp.' + decision, { date: statement ? bankDate(statement.endDate, locale) : '' })}</p>
         {form.fields.map(field => <FormField key={field.id} label={field.label} required>
-          <Input type={field.control === 'calendar' ? 'date' : 'text'} inputMode={field.control === 'decimal' ? 'decimal' : undefined}
+          <FinanceInput type={field.control === 'calendar' ? 'date' : 'text'} inputMode={field.control === 'decimal' ? 'decimal' : undefined}
             maxLength={field.id === 'reason' ? 240 : undefined} value={field.value} disabled={mutation.busy}
             onChange={event => {
               setProblem(undefined)

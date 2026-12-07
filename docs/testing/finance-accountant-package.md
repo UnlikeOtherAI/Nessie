@@ -1,6 +1,6 @@
 # Monthly accountant packages
 
-Open **Finance → Reports → Month end**. The initial selection is the last complete calendar month in the cash book’s reporting time zone. The checklist shows unentered receipts and unmatched bank lines dated in that month. Unposted sources use the ledger’s close-review interval through the selected month end. Each check opens the related workspace. The ZIP download requires cash view and creation grants. Finance Reports also offers its existing frozen CSV and JSON reports.
+Open **Finance → Reports → Month end**. The initial selection is the last complete calendar month in the cash book’s reporting time zone. The checklist shows unentered receipts and unmatched bank lines dated in that month. Unposted sources use the ledger’s close-review interval through the selected month end. Each available check opens the related workspace. A missing cash book or general ledger leaves its counts unavailable. A missing ledger links to its setup guidance. A refused ledger read explains the access rule. A temporary ledger failure offers a retry. The ZIP download requires cash view and creation grants. Finance Reports also offers its existing frozen CSV and JSON reports.
 
 ## Reading a package
 
@@ -13,6 +13,14 @@ Files in `originals/` retain their bytes. The manifest lists original names, MIM
 For a supplier e-invoice, open **Finance → Receipts → Add receipt**, choose the original XML and enter its printed facts. The XML remains opaque and can be downloaded from the receipt. The package retains its name, MIME type, checksum and original bytes.
 
 For an external filing acknowledgement, attach the original to a team ticket. In **Month end**, select its reporting month, choose **Link filing evidence from a ticket**, then select and confirm the attachment. This adds the original to the month without making a cash entry. Linking requires cash view and create grants plus access to the ticket. The archive rechecks the ticket and records unavailable evidence as a gap. The package records the file as evidence supplied for the month without certifying its contents or acceptance by an authority.
+
+## Finalized payroll
+
+In **Finance → Reports → Month end**, people with payroll run view and export grants can download payroll working papers. The ordinary cash ZIP excludes payroll. A person who can also export cash can select **Include finalized payroll** for a combined ZIP or clear it to send the cash papers alone. A payroll-only accountant downloads payroll without cash, invoices or receipts. **Finance → Payroll → Pay runs** also offers the working papers on each finalized run.
+
+Month selection uses the run end date, including finalized corrections. A run ending in January and paid in February belongs to the January export. Each run has an itemized CSV, pay-item totals in its own currency, a payment list and the existing payslip text files. On the finalized run, **Download for accountant** saves the CSV directly. Each authorized download is recorded in the run History. The CSV includes exclusion notes without amounts and the name recorded on each sealed payslip, when available. The payroll manifest records the selection, run IDs, authorized scope and SHA-256 of every member. Whole-run working papers require unrestricted payroll export access. Existing payslip digest, own-slip approval and download audit checks also apply to packages. Payroll exports never execute payments or file returns.
+
+Cash requests opt in through `?payroll=include`, which requires both sets of grants. For one CSV use `GET /api/finance/payroll/periods/:id/working-paper.csv`. The payroll-only ZIP routes are `GET /api/finance/payroll/months/:month/working-papers` and `GET /api/finance/payroll/periods/:id/working-papers`.
 
 ## Extending the model
 

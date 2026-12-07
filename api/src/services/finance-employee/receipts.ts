@@ -22,7 +22,8 @@ export async function listEmployeeReceipts(db: Db, scope: Scope, subject: string
   page: number, id?: string) {
   const rows = await db.financeEmployeeReceipt.findMany({
     where: { ...receiptScope(scope, subject), ...(subject === undefined && !id && { state: 'sent' }), ...(id && { id }) },
-    orderBy: [{ reason: { sort: 'asc', nulls: 'last' } }, { submittedAt: 'desc' }, { id: 'asc' }], skip: 25 * (page - 1), take: 26, select,
+    orderBy: [{ reason: { sort: 'asc', nulls: 'last' } }, { submittedAt: 'desc' }, { id: 'asc' }], skip: 25 * (page - 1), take: 26,
+    select: { ...select, receiptId: subject === undefined },
   })
   return EmployeeReceiptPageSchema.parse({ ...scope, more: rows.length > 25,
     rows: rows.slice(0, 25).map(row => ({ ...row, submittedAt: row.submittedAt.toISOString() })) })

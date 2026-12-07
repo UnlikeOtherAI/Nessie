@@ -23,7 +23,7 @@ export const IssuerSeries = ({ editor }: { editor: IssuerEditor }) => {
     </Section> : null}
     {create ? <Section title={create.title} description={create.description}>
       <form className="grid min-w-0 gap-4" noValidate onSubmit={event => { event.preventDefault(); void editor.perform('series') }}>
-        <fieldset className="grid min-w-0 gap-4 sm:grid-cols-2">
+        <fieldset className="grid min-w-0 max-w-2xl gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))]">
           {create.fields.map(field => <FinanceFieldControl key={field.id} field={field} minHeight
             change={(id, value) => editor.changeSeries({ ...form, [id]: value })} />)}
         </fieldset>

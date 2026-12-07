@@ -3,38 +3,47 @@
     "title": "Configureu les entitats patronals i els departaments",
     "text": [
       "A <strong>Admin › Finances › Entitats patronals i departaments</strong>, afegiu una entitat patronal i trieu-ne el país abans d'introduir-hi les dades legals. A <strong>Nòmina</strong>, indiqueu la data d'efectes i si una segona persona l'ha d'aprovar. Afegiu els departaments i els seus codis de cost.",
-      "A Administració › Finances › Accés, un administrador de la plataforma pot assignar un rol de nòmines a un membre de l’equip. Per a qui aprova, trieu departaments concrets o tots els departaments. Per retirar el rol, trieu l’opció sense rol i deseu el canvi."
+      "A Administració › Finances › Accés, un administrador de l’equip autoritzat o un administrador de la plataforma selecciona un membre i marca els seus rols de nòmines. Per a l’aprovació, trieu alguns departaments o tots. Per retirar un rol, desmarqueu-lo i deseu el canvi.",
+      "Un <strong>gestor de nòmines</strong> prepara la nòmina. Un <strong>aprovador de nòmines</strong> revisa els departaments als quals se l'ha assignat. Assigneu tots dos rols quan calguin i doneu permisos separats per a tascom com ara exportar la nòmina."
     ]
   },
   "financePayrollTime": {
     "title": "Registreu hores i absències",
     "text": [
       "A <strong>Finances › Nòmina › Temps i absències</strong>, seleccioneu un període de nòmina i una persona. Registreu les hores o els permisos de cada dia. Reviseu i aproveu les entrades abans d'utilitzar-les a la nòmina.",
-      "Per registrar les vostres hores, obriu <strong>Finances › La meva nòmina i despeses › Temps i absències</strong>."
+      "Per registrar les vostres hores, obriu <strong>Finances › La meva nòmina i despeses › Temps i absències</strong>.",
+      "Trieu <strong>Introduïu hores</strong> per enganxar files o carregar un fitxer. Feu coincidir el número de personal, la data i les hores. Anomenau les columnes d'hores extres segons les tarifes acordades. Reviseu cada fila i importeu. Trobareu el fitxer original i podreu desfer una importació intacta a l'historial de nòmines. Per definir una tarifa, obriu el contracte de la persona i trieu <strong>Tarifes per hora i temps</strong>."
     ]
   },
   "financePayrollImport": {
     "title": "Importeu persones o imports de nòmina",
     "text": [
-      "A <strong>Persones a la nòmina</strong>, trieu <strong>Importar persones</strong>. Per als imports del vostre proveïdor de nòmina, obriu una nòmina en esborrany i trieu <strong>Introduir imports</strong>. Feu coincidir les columnes, reviseu les files i apliqueu la importació."
+      "A <strong>Persones a la nòmina</strong>, trieu <strong>Importar persones</strong>. Per als imports del vostre proveïdor de nòmina, obriu una nòmina en esborrany i trieu <strong>Introduir imports</strong>. Feu coincidir les columnes, reviseu les files i apliqueu la importació.",
+      "Obriu <strong>Persones a la nòmina › Importació › Importacions anteriors</strong> per trobar el fitxer original o desfer una importació de persones els registres de la qual encara no s'hagin fet servir. Després d'importar, obriu la persona importada per enllaçar-la amb un membre de l'equip seleccionat. Per canviar l'enllaç més endavant, obriu el seu <strong>Contracte</strong> i trieu <strong>Canvieu el membre de l'equip</strong>.",
+      "Quan reviseu una fila d'importació que crea una persona nova, podeu seleccionar un membre de l'equip actual per vincular-hi el seu inici de sessió."
     ]
   },
   "financePayrollPayslips": {
     "title": "Consulteu els vostres rebuts de nòmina",
     "text": [
-      "A <strong>Finances › La meva nòmina i despeses › Rebuts de nòmina</strong>, confirmeu la vostra identitat per consultar i baixar els rebuts de nòmina emesos."
+      "A <strong>Finances › La meva nòmina i despeses › Rebuts de nòmina</strong>, confirmeu la vostra identitat per consultar i baixar els rebuts de nòmina emesos.",
+      "El personal autoritzat de nòmines pot obrir els rebuts de nòmina emesos des de la nòmina finalitzada i confirmar la seva identitat quan el sistema li ho demani."
     ]
   },
   "financePayroll": {
     "title": "Preparar la nòmina",
     "steps": [
-      "A Finances, obriu la llista del personal en nòmina. Afegiu el número de personal i les condicions del contracte amb la data de vigència.",
+      "A Finances, obriu la llista del personal en nòmina. Afegiu el número de personal i les condicions del contracte amb la data de vigència. Quan afegiu algú a la nòmina, introduïu el nom tal com hauria d'aparèixer a les nòmines. Vincular-hi el seu inici de sessió és opcional. Podeu corregir el nom més endavant amb un motiu. Les nòmines emeses conserven el nom amb què es van emetre.",
       "A Nòmina, trieu <strong>Inicieu una nòmina</strong> i seleccioneu l’empresa. Reviseu les dates setmanals o mensuals suggerides i, si cal, ajusteu el període i la data real de <strong>pagament</strong>. Per a la nòmina del Regne Unit, comproveu la <strong>Data de pagament a efectes fiscals del Regne Unit</strong> independent que s’utilitza per al PAYE. Si cal, modifiqueu la data del PAYE.",
       "Obriu la fitxa de cada persona per revisar les retribucions, les deduccions i les aportacions de l’empresa. Quan introduïu imports a mà, indiqueu-ne la font. Per fer servir un element periòdic configurat, trieu <strong>Afegeix un concepte retributiu periòdic</strong>, seleccioneu l’element i introduïu-ne l’import.",
       "Obriu <strong>Què ha canviat</strong> per comparar la nòmina neta amb la nòmina finalitzada anterior de la mateixa empresa i de la mateixa moneda. Obriu <strong>Totals</strong> per veure els subtotals per departament. La revisió inclou només les persones i els totals als quals teniu accés.",
+      "Abans de l'aprovació, inclou tothom que sigui elegible per a la nòmina o bé registreu un motiu per a cada exclusió. Quan deixeu algú fora d'una execució, indiqueu si no se li deu cap paga pel període o se li pagarà més endavant, i afegiu una nota. La nòmina ajornada queda a Requereix atenció fins que una execució finalitzada cobreixi aquestes dates i inclogui aquesta persona.",
       "Seguiu la regla d'aprovació de la nòmina. Finalitzeu la nòmina per emetre els rebuts de nòmina. Per corregir una nòmina finalitzada, obriu-la i creeu una correcció per la diferència."
     ],
     "after": [
+      "Obriu <strong>Requereix atenció</strong> a la pàgina Nòmina per trobar les nòmines que podeu aprovar o finalitzar. Quan una nòmina requereixi un segon aprovador, demaneu a una altra persona amb el rol d'aprovació de nòmines que la revisi.",
+      "Per corregir condicions anteriors, obriu el <strong>Contracte</strong> de la persona i trieu <strong>Corregiu un error</strong>. Seleccioneu la versió, introduïu les dades correctes i indiqueu-ne un motiu. Reviseu les nòmines bloquejades que hi figuren. Per a una nòmina finalitzada, trieu <strong>Preparau una correcció</strong> per obrir un esborrany de la diferència.",
+      "Després de pagar fora del Nessie, obriu <strong>Pagaments</strong> a la nòmina finalitzada i trieu <strong>Marqueu com a pagat</strong>. Traieu les persones que encara no heu pagat. Introduïu la data i des d'on heu pagat, i afegiu una referència de pagament si en teniu, i deseu. Per desfer el registre, indiqueu un motiu. L'original es conserva a l'Historial.",
       "Feu servir el vostre proveïdor de nòmina habitual o el procés de declaració habitual per presentar les declaracions."
     ]
   },
@@ -44,6 +53,7 @@
       "Seleccioneu l’equip i obriu <strong>Finances</strong> a la navegació principal. Cada equip té els seus propis registres. El vostre accés en aquest equip determina què podeu veure i modificar.",
       "Obriu Accés a la configuració de Finances. Un administrador autoritzat de l’equip pot assignar a un membre el rol de lector del llibre de caixa o de comptable.",
       "Obriu els filtres al costat del títol de la llista per cercar o limitar els resultats. El número de la icona indica quants filtres hi ha actius.",
+      "Toqueu o feu clic al camp de data per obrir el calendari. Trieu un dia per a una data concreta o un mes si el camp us demana el mes.",
       "Quan configureu les finances, trieu <strong>Vegeu un exemple</strong> per veure registres ficticis. Al llibre de caixa de l’equip registreu els diners que ja s’han mogut. Fins i tot un assentament de transferència només registra el moviment als vostres llibres.",
       "Si un programa connectat demana canviar la titularitat dels llibres de Xero, obre <strong>Aplicacions</strong> › <strong>Xero</strong> › <strong>Visió general</strong>. Selecciona la connexió de l’equip, comprova l’organització de Xero i confirma o rebutja la sol·licitud. Les finances de Nessie funcionen sense Xero."
     ],
@@ -53,6 +63,7 @@
       "<financePayrollTime>Registreu hores i absències</financePayrollTime>",
       "<financePayrollImport>Importeu persones o imports de nòmina</financePayrollImport>",
       "<financePayrollPayslips>Consulteu els vostres rebuts de nòmina</financePayrollPayslips>",
+      "<financePayrollDetails>Revisa les teves dades de nòmina</financePayrollDetails>",
       "<financeClientBalance>Consulta el saldo d’un client</financeClientBalance>",
       "<financeAccounts>Revisa els comptes i corregeix les transaccions</financeAccounts>",
       "<financeCategories>Categoritzar i etiquetar transaccions</financeCategories>",
@@ -90,7 +101,7 @@
     "title": "Arxiva i comptabilitza un justificant de despesa",
     "steps": [
       "Filtra els rebuts per estat. A Transaccions, aplica un interval de dates per actualitzar la llista.",
-      "A Finances › La meva nòmina i les meves despeses, afegeix un rebut, indica qui ha pagat i envia’l a comptabilitat. Aquí en pots consultar l’estat. A Rebuts pendents de revisar, comptabilitat pot acceptar-lo o tornar-lo indicant-ne el motiu. Per baixar una nòmina emesa, obre Nòmines i confirma la teva identitat.",
+      "A Finances › La meva nòmina i les meves despeses, afegeix un rebut, indica qui ha pagat i envia’l a comptabilitat. Aquí en pots consultar l’estat. A Rebuts pendents de revisar, comptabilitat pot acceptar-lo o tornar-lo indicant-ne el motiu. Per baixar una nòmina emesa, obre Nòmines i confirma la teva identitat. L’apartat de rebuts mostra quants rebuts del personal estan pendents de revisió. Després d’acceptar-ne un, el podeu obrir al llibre de caixa.",
       "Obriu <strong>Finances</strong> › <strong>Justificants</strong>. Si cal, afegiu el proveïdor. Després trieu <strong>Afegeix justificant</strong> i adjunteu el XML, PDF, JPEG o PNG original, de fins a 10 MiB. Introduïu l’import i la moneda que apareixen al justificant. També pots demanar un suggeriment quan afegeixes el rebut. També podeu fotografiar el rebut amb el mòbil. Abans de desar-lo, comproveu a la previsualització que la data i el total es llegeixen bé. Podeu demanar que es llegeixin el comerç, la data, la moneda, el total i l’IVA indicat. Reviseu les dades abans de desar-les i introduïu manualment les que faltin.",
       "Obriu el justificant desat i trieu <strong>Registra la despesa</strong>. Seleccioneu un compte actiu en la moneda del justificant i introduïu la data real del pagament. Podeu descarregar l’original des del justificant.",
       "Per corregir un justificant ja comptabilitzat, primer elimineu-ne la vinculació amb l’extracte bancari a la transacció corresponent. Obriu el justificant, trieu <strong>Anul·la el justificant</strong> i indiqueu el motiu i la data de la correcció. L’original i la correcció es mantenen a <strong>Historial de justificants</strong>.",
@@ -173,7 +184,8 @@
     ],
     "after": [
       "L'exportació inclou els detalls dels extractes bancaris que finalitzen dins del període seleccionat, amb enllaços als seus originals. Inclou els comptes a cobrar i les factures de proveïdors fins a la data de finalització, quan n'hi ha. L'exportació indica les seccions que no ha pogut incloure. Per descarregar una exportació desada que inclogui comptes a cobrar, cal tenir accés a aquests registres.",
-      "Per a un equip amb comptes a cobrar registrats, es pot desar una exportació abans d'afegir un compte de caixa. Cal tenir permís per veure i crear registres comptables de caixa i per llegir els comptes a cobrar de l'equip."
+      "Per a un equip amb comptes a cobrar registrats, es pot desar una exportació abans d'afegir un compte de caixa. Cal tenir permís per veure i crear registres comptables de caixa i per llegir els comptes a cobrar de l'equip.",
+      "Els exportadors autoritzats poden baixar un ZIP de nòmines separat a <strong>tancament de mes</strong>. Els fitxers de nòmina inclouen els totals per concepte retributiu, la llista de pagaments i els rebuts de nòmina. Si també teniu accés a l'exportació d'efectiu, podeu triar incloure les nòmines al ZIP d'efectiu. En una nòmina finalitzada, Download for accountant desa un CSV amb els conceptes retributius i qualsevol persona exclosa, amb les seves notes."
     ]
   },
   "financeAccountingStatements": {
@@ -461,6 +473,13 @@
     "text": [
       "Obre <strong>Administració › Configuració financera › Configuració del llibre major</strong> i tria la moneda i la data inicial. Afegeix els comptes aquí. A <strong>Finance › General ledger</strong>, registra els saldos d’obertura amb aquella data. Revisa els registres i els tipus de canvi abans de comptabilitzar, reverteix els assentaments quan calgui i tanca el període revisat.",
       "Revisa les propostes dels programes al llibre major. Comprova els documents pendents abans del tancament i registra els ajustos tardans en un període obert."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Revisa les teves dades de nòmina",
+    "text": [
+      "A <strong>Finances › La meva nòmina i despeses › Les meves dades</strong>, confirmeu la vostra identitat per consultar les vostres dades de nòmina actuals. Trieu <strong>Informeu el personal de nòmines d'un canvi</strong>, seleccioneu una categoria i envieu la sol·licitud. Comproveu el resultat a <strong>Sol·licituds de canvi</strong>. El personal de nòmines pot revisar aquestes sol·licituds des de <strong>Persones a la nòmina</strong>.",
+      "Indica a la sol·licitud què ha de canviar i afegeix-hi la data d’efecte si la saps. Pots retirar-la mentre estigui pendent."
     ]
   }
 }

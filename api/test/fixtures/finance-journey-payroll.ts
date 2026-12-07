@@ -9,10 +9,13 @@ type Fixture = Awaited<ReturnType<typeof createFinanceClientFixture>>
 
 export async function createJourneyEmployee(f: Fixture) {
   const user = await f.prisma.user.create({ data: { uoaSub: 'finance-fixture-employee-' + randomUUID() } })
-  const original = { ...f.state.actor, actor: { ...f.state.actor.actor, actorId: user.id },
-    actionContext: { requestId: randomUUID(), uoaIdentity: { ...f.human.identity, subject: user.uoaSub! } } }
-  const human = await createFinanceHumanAuthority(f.prisma, original, [f.team.externalTeamId!], 2 * 60 * 60)
-  return { userId: user.id, human }
+  return { userId: user.id, human: await createJourneyEmployeeAuthority(f, user.id, user.uoaSub!) }
+}
+
+export async function createJourneyEmployeeAuthority(f: Fixture, userId: string, subject: string) {
+  const original = { ...f.state.actor, actor: { ...f.state.actor.actor, actorId: userId },
+    actionContext: { requestId: randomUUID(), uoaIdentity: { ...f.human.identity, subject } } }
+  return createFinanceHumanAuthority(f.prisma, original, [f.team.externalTeamId!], 2 * 60 * 60)
 }
 
 export async function seedJourneyPayroll(f: Fixture, employee: Awaited<ReturnType<typeof createJourneyEmployee>>) {
@@ -27,7 +30,7 @@ export async function seedJourneyPayroll(f: Fixture, employee: Awaited<ReturnTyp
   })
   return f.prisma.$transaction(async tx => {
     const write = (command: PayrollCommand) => applyPayrollCommand(tx, book.id, operator.actor.actorId, command)
-    const employeeId = await write({ action: 'employee', employerId, employeeNumber: 'DEMO-104',
+    const employeeId = await write({ action: 'employee', employerId, employeeNumber: 'DEMO-104', payslipName: 'Morgan Blake',
       uoaSubject: employee.human.identity.subject })
     await write({ action: 'terms', employeeId, effectiveOn: '2026-01-01', jobTitle: 'Studio coordinator',
       country: 'GB', currency: 'GBP', frequency: 'monthly', basePay: '2800.00' })

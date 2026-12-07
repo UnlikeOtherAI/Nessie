@@ -27,10 +27,9 @@ export const createFinanceHumanAuthority = async (prisma: PrismaClient, original
   const state = { role: 'member', teamIds: [...externalTeamIds],
     teamRoles: Object.fromEntries(externalTeamIds.map(id => [id, 'member'])),
     unavailable: false, active: true, now: null as number | null, signedRequests: 0 }
-  const fetchImpl: PinnedFetch = async (url, init) => {
+  const verifyRequest = (url: URL, init?: RequestInit) => {
     const target = new URL(String(url)), headers = new Headers(init?.headers)
     assert.equal(target.origin, settings.authBaseUrl)
-    assert.ok(['/org/me', '/org/assurance/validate'].includes(target.pathname))
     assert.equal(target.searchParams.get('domain'), settings.sourceDomain)
     assert.equal(target.searchParams.get('config_url'), settings.configUrl)
     assert.equal(headers.get('authorization'), 'Bearer ' + createHash('sha256')
@@ -51,6 +50,11 @@ export const createFinanceHumanAuthority = async (prisma: PrismaClient, original
     assert.equal(claims.exp, claims.iat + 60)
     assert.deepEqual(claims.active, { orgId: identity.organizationId, teamId: identity.teamId })
     state.signedRequests++
+    return target
+  }
+  const fetchImpl: PinnedFetch = async (url, init) => {
+    const target = verifyRequest(url, init)
+    assert.ok(['/org/me', '/org/assurance/validate'].includes(target.pathname))
     if (state.unavailable) return new Response('{}', { status: 503 })
     if (target.pathname === '/org/assurance/validate') {
       assert.equal(init?.method, 'POST')
@@ -71,7 +75,8 @@ export const createFinanceHumanAuthority = async (prisma: PrismaClient, original
     assert.ok(prepared.actorContext, 'Finance original authority must be admitted by the actual factory')
     return prepared.actorContext
   }
-  return { state, identity, admit, admission, encryption, proof, configUrl: settings.configUrl, close: async () => {
+  return { state, identity, admit, admission, encryption, proof, settings, resolver, verifyRequest,
+    configUrl: settings.configUrl, close: async () => {
     await prisma.uoaAssuranceCredential.deleteMany({ where: { id: identity.assuranceCredentialId } })
   } }
 }

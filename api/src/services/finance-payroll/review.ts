@@ -11,6 +11,17 @@ function lineKinds(entry: PayrollEntry) {
   }))
 }
 
+export async function staleTermEmployees(tx: Prisma.TransactionClient, period: PayrollPeriod,
+  entries: Pick<PayrollEntry, 'employeeId' | 'termId'>[]) {
+  if (period.status !== 'draft' || period.correctsPeriodId || !entries.length) return []
+  const active = await tx.payrollTerm.findMany({ where: { bookId: period.bookId,
+    employeeId: { in: entries.map(e => e.employeeId) }, supersededAt: null, effectiveOn: { lte: period.endOn },
+  }, orderBy: [{ employeeId: 'asc' }, { effectiveOn: 'desc' }], distinct: ['employeeId'],
+  select: { id: true, employeeId: true } })
+  const terms = new Map(active.map(term => [term.employeeId, term.id]))
+  return entries.filter(entry => entry.termId !== terms.get(entry.employeeId)).map(entry => entry.employeeId)
+}
+
 export async function payrollReview(tx: Prisma.TransactionClient, period: PayrollPeriod, entries: PayrollEntry[],
   departments: string[] | null, mayEdit: boolean) {
   const revision = period.settingsRevision

@@ -65,7 +65,8 @@ const roleOf = (rules?: Map<string, string>): FinanceCashRole | null =>
   operations.every(action => rules?.has(action)) ? 'bookkeeper' : rules?.has('view') ? 'reader' : null
 
 export async function financeTeamAccess(db: PrismaClient, source: AuthorizedActionContext,
-  change?: z.infer<typeof FinanceRoleChangeSchema>) {
+  change?: z.infer<typeof FinanceRoleChangeSchema>,
+  roster?: Parameters<typeof prepareTeamMembershipSnapshot>[3]) {
   if (source.actionContext.agentCredentialId || source.actionContext.agentId || source.actionContext.toolId) deny()
   const actor = await prepareFinanceHumanAuthority(source, true, reject)
   const { organizationId } = actor.tenant
@@ -78,7 +79,8 @@ export async function financeTeamAccess(db: PrismaClient, source: AuthorizedActi
     return { teamId, roles: [], members: [] }
   }
   const currentActor = await requireFinanceHumanAccess(db, actor, reject)
-  const snapshot = currentActor.actionContext.uoaTeamRoles ? await prepareTeamMembershipSnapshot(db, actor) : null
+  const snapshot = currentActor.actionContext.uoaTeamRoles
+    ? await prepareTeamMembershipSnapshot(db, actor, undefined, roster) : null
   return db.$transaction(async tx => {
     if (change) {
       // Use the policy writer's own exclusive keys in stable order, including insertion of a new deny.

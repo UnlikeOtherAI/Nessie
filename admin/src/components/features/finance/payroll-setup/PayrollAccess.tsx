@@ -10,7 +10,7 @@ import { Select } from '../../../shared/FormControls'
 import { Section } from '../../../shared/PageBody'
 
 const path = '/api/finance/access/payroll'
-type Assignment = { role: PayrollRole | null; departmentIds: string[] | null }
+type Assignment = { roles: PayrollRole[]; departmentIds: string[] | null }
 
 export function PayrollAccess() {
   const { t } = useTranslation('finance')
@@ -42,7 +42,8 @@ export function PayrollAccess() {
     } catch { if (query.canUse()) setNotice('failed') }
     finally { setSaving(false); edit(undefined); query.refetch() }
   }
-  if (query.isError && query.error instanceof ApiClientError && query.error.status === 403) return null
+  if (query.isError && query.error instanceof ApiClientError && query.error.status === 403)
+    return <Section title={t('payrollRoles.title')}><p>{t('payrollRoles.help')}</p></Section>
   return <Section title={t('payrollRoles.title')}>
     {query.isError ? <button type="button" onClick={query.refetch}>{t('cash.retry')}</button>
       : !data ? <p role="status">{t('cash.loading')}</p> : <fieldset disabled={saving} className="grid max-w-lg gap-3">
@@ -51,12 +52,16 @@ export function PayrollAccess() {
         }}><option value="">{t('access.choose')}</option>
           {data.members.map(m => <option key={m.userId} value={m.userId}>{m.displayName || m.userId}</option>)}
         </Select></FormField>
-        {selected && <><p>{t('payrollSetup.sensitive')}</p><FormField label={t('payrollRoles.title')}><Select value={selected.role ?? ''} onChange={event =>
-          update({ role: event.target.value ? PayrollRoleSchema.parse(event.target.value) : null,
-            departmentIds: event.target.value === 'approver' ? [] : null })}>
-          <option value="">{t('access.none')}</option>{PayrollRoleSchema.options.map(role =>
-            <option key={role} value={role}>{t('payrollRoles.' + role)}</option>)}</Select></FormField>
-          {selected.role === 'approver' && <fieldset className="grid gap-2"><legend>{t('payrollSetup.departments')}</legend>
+        {selected && <><p>{t('payrollSetup.sensitive')}</p><fieldset className="grid gap-2">
+          <legend>{t('payrollRoles.title')}</legend>{PayrollRoleSchema.options.map(role =>
+            <label key={role}><input type="checkbox" checked={selected.roles.includes(role)}
+              disabled={!data.available.includes(role)} onChange={event => {
+                const roles = event.target.checked ? [...selected.roles, role]
+                  : selected.roles.filter(value => value !== role)
+                const departmentIds = role === 'approver' ? event.target.checked ? [] : null : selected.departmentIds
+                update({ roles, departmentIds })
+              }}/> {t('payrollRoles.' + role)}</label>)}</fieldset>
+          {selected.roles.includes('approver') && <fieldset disabled={!data.available.includes('approver')} className="grid gap-2"><legend>{t('payrollSetup.departments')}</legend>
             <label><input type="checkbox" checked={selected.departmentIds === null} onChange={event =>
               update({ ...selected, departmentIds: event.target.checked ? null : [] })}/> {t('payrollRoles.all')}</label>
             {selected.departmentIds !== null && data.departments.map(d => <label key={d.id}><input type="checkbox"

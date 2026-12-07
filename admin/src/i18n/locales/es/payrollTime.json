@@ -39,5 +39,8 @@
   "error": "No se pudo confirmar el cambio. Comprueba los registros antes de volver a intentarlo.",
   "refresh": "Consultar registros",
   "import": "Importar horas",
-  "departmentChange": "Estas horas corresponden a un departamento distinto del que figura en la nómina. Comprueba la fecha del traslado en los datos del contrato y utiliza un período de nómina distinto para cada departamento."
+  "departmentChange": "Estas horas corresponden a un departamento distinto del que figura en la nómina. Comprueba la fecha del traslado en los datos del contrato y utiliza un período de nómina distinto para cada departamento.",
+  "contractTime": "Tarifas por hora y jornada",
+  "missingManagerRates": "Indica la tarifa por hora arriba o registra una ausencia para guardar el día.",
+  "missingRates": "Pide al responsable de nóminas que indique la tarifa por hora para esta fecha."
 }

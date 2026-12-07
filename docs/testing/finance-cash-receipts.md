@@ -195,6 +195,8 @@ Dictator's browser was unavailable for this walkthrough.
 A member opens Finance → My pay and expenses → Add receipt. The signed UOA subject and selected
 team own the submission. A bookkeeper opens Finance → Receipts → Receipts to check. Returning a
 receipt requires a reason. The employee can amend and resend a returned receipt with its original.
+Corrections survive a focus check or page reload within the same sign-in. A newer returned revision starts
+from its saved facts. Sending reads the form fields as displayed and clears the local draft on success.
 Accepting creates one unposted cash receipt and its recovery record under the cash book lock. It
 references the same FileService attachment and stored digest. Posting or reimbursing an expense is a
 separate decision. Employee endpoints accept neither a subject nor a team selector.

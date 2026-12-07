@@ -20,12 +20,13 @@ const page = z.object({ id: z.string().uuid().optional(),
 const revision = z.number().int().positive().max(2147483647)
 const review = z.object({ revision, reason: z.string().trim().min(1).max(500).optional() }).strict()
 const edit = z.object({ revision, facts: EmployeeReceiptFactsSchema }).strict()
-export const employeeBoundary = (deps: RouteDeps) => async (request: FastifyRequest, reply: FastifyReply,
+export const employeeBoundary = (deps: RouteDeps, options: { emptyBody?: boolean } = {}) =>
+  async (request: FastifyRequest, reply: FastifyReply,
   work: (access: EmployeeAccess) => Promise<unknown>) => {
   reply.header('Cache-Control', 'private, no-store').header('X-Content-Type-Options', 'nosniff')
   const source = deps.requireActorContext(request, reply)
   if (!source || !deps.requireUserActor(source, reply)) return reply
-  if (request.method !== 'GET' && !requireMailMutationRequest(request, reply, deps)) return reply
+  if (request.method !== 'GET' && !requireMailMutationRequest(request, reply, deps, options)) return reply
   try {
     const access = await prepareEmployeeAccess(request, source)
     await access.check(deps.prisma)
@@ -87,6 +88,14 @@ export function registerEmployeeReceiptRoutes(app: FastifyInstance, deps: RouteD
     const query = parse(page, req.query, res)
     if (query) return protect(grants, () => listEmployeeReceipts(deps.prisma,
       { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }, undefined, query.page, query.id))
+  }))
+  app.get(queue + '/count', (req, res) => staff(req, res, false, async (actor, protect) => {
+    interactivePresence(req, actor)
+    if (!parse(noFields, req.query, res)) return
+    const scope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
+    return protect(grants, async () => ({ ...scope, pending: await deps.prisma.financeEmployeeReceipt.count({
+      where: { book: scope, state: 'sent' },
+    }) }))
   }))
   app.get(queue + '/:id/original', (req, res) => staff(req, res, false, async (actor, protect) => {
     interactivePresence(req, actor)

@@ -17,7 +17,7 @@ Sample names and amounts are fictional. Evidence level C throughout; country exa
 | A person in a run | Ready · Needs details · Entered by hand · Left out | Needs details: something the country needs is missing. Entered by hand: amounts typed or read from a file, not worked out |
 | A person on payroll | Starts {date} · Active · Leaving {date} · Left · Needs details | — |
 | Hours for a period | Not entered · Entered · Confirmed · Locked | Locked: the pay run using them was sent for approval |
-| Payment | To pay · Marked paid {date} | Nessie does not send money. Somebody pays from the bank and marks it here |
+| Payment | To pay · Marked paid {date} · Nothing to pay · To take back · Marked taken back {date} | Nessie does not send money. Somebody pays from the bank and marks it here |
 | Country | Amounts from your payroll provider · Worked out by Nessie · Not available yet | The three levels |
 
 A status is always a word with a mark, never colour alone.
@@ -54,7 +54,7 @@ A status is always a word with a mark, never colour alone.
    May"). Employer chooser only when there is more than one.
 2. **Who is in it?** Everybody active in the period, pre-ticked, with the changes since last
    time listed first: "2 people start", "1 person leaves on 14 April", "Jana's pay changes
-   from 1 April". Untick to leave somebody out, with a reason.
+   from 1 April". Untick to leave somebody out; it asks the two things screen 4 asks.
 3. **Where do the amounts come from?** One choice, worded for the employer's level:
    - Recorded: "I will send the details to our payroll provider and bring their figures back"
      (default) · "I already have their figures" · "I will type them in".
@@ -115,11 +115,26 @@ Tabs (`tab`):
 - **Totals**: per currency, no mixing: Pay before deductions; Deductions by kind; Pay received;
   Paid by the employer by kind; Total cost. Then the same by department. At the Recorded level
   only the kinds the provider's file contained are shown, and a line says so.
-- **Payments**: who is owed what (each person's pay received; each authority's amount when
-  known), a **Download bank file** button (the format the employer's country and bank setting
-  supports, otherwise a spreadsheet), and **Mark as paid** which asks for the date and the
-  account and offers "Record in the cash book" as a proposal on Transactions. A sentence under
-  the heading: "Nessie does not send money."
+- **Payments**: a record of money that was really paid, never an instruction to a bank. A
+  sentence under the tab: "Nessie does not send money. Pay from your bank, then record it
+  here." Before the run is finished the tab says only "Payments are recorded after the run is
+  finished."
+  - Table: Person, Pay received, State (To pay · Marked paid {date} · Nothing to pay; on a
+    correction with a negative amount, To take back · Marked taken back {date}). Under it:
+    "Tax and insurance owed to the authorities are not recorded here yet."
+  - **Mark as paid** ticks every To pay row (untick a transfer that failed) and asks for Date
+    paid (today by default, never in the future), Paid from (words, such as "Fio business
+    account ending 4471", because a payroll manager may hold no cash book access) and an
+    optional Reference. There is no amount field: each ticked person is recorded as paid their
+    pay received in full, and a different amount is a correction.
+  - The confirmation says "Record that 13 people were paid 39 644.80 EUR in total on 10 May
+    2027 from {Paid from}? This does not move any money." Afterwards a row expands to Paid
+    from, Reference, who recorded it and when, and the status line reads "Paid 10 May 2027" or
+    "11 of 14 paid".
+  - **Undo "marked paid"** on the recorded payment asks for a reason; the record and the undo
+    both stay in History. A payroll manager records and undoes; approvers and accountants read.
+  - Later, not in the first version: a bank file, a payment list, "Record in the cash book",
+    and what is owed to each authority.
 - **History**: versions with who sent, who approved (and for which departments), imports with
   their files, corrections that point here. Version 2 against version 1 opens a comparison of
   changed lines only.
@@ -130,6 +145,18 @@ people who may, chosen with the shared recipient control. Department approvers a
 **Approver limited to a department** sees: their department's rows and totals; one line "9
 other people in this run are approved by others"; Approve reads "Approve Studio (5 people)".
 The pill for everybody reads "Waiting for approval · 1 of 3 departments approved".
+
+**The preparer and the rule.** While a second person must approve, the person who prepared
+the run needs a colleague with the approver role to approve it. The run keeps the rule it
+started with. The Access page lists the people who can approve. An administrator needs the
+payroll delegation grant to assign another approver.
+
+**Download for accountant** gives one spreadsheet file (CSV) for the run, one row per line:
+employer, country, period, pay day, pay run or correction (with the period it corrects and
+why), pay number, name on payslips, department, cost code, kind of line, label, amount,
+currency, where it came from, and the day it was marked paid. Somebody left out is one row
+that says so, with the note and no amount. It is offered to a payroll manager or accountant
+who is not limited to departments, and each download is listed in History.
 
 **Changed elsewhere**: if a detail or contract that this version used is changed after it was
 sent, the affected rows show "Changed since this version" and Approve is replaced by "Take
@@ -161,6 +188,19 @@ Details used   Tax and insurance details as of 30 April 2027                    
   rules version, in words.
 - ⋯ menu: **Enter amounts by hand for this period** (replaces calculated lines; asks for a
   reason; sets the state Entered by hand), **Leave out of this run**, **Open their page**.
+- **Leave out of this run** (draft only) asks: Why? "Not owed pay for this period" or "Will be
+  paid later", and a note. It removes any amounts entered for them, after saying so. The row
+  stays on People as Left out, the status line reads "13 people · 1 left out", What changed
+  lists it with the choice and note, and the person no longer holds up approval. **Put back in
+  this run** undoes it while the run is a draft.
+- What happens next: nothing is carried forward and no payslip is issued for that period.
+  "Will be paid later" stays under Payroll › Needs attention until a finished run for those
+  dates includes them; the row opens this page, whose one button is **Start a pay run for this
+  period**. The run expects each person with applicable terms for that employer and
+  currency. A finished ordinary run for the same work dates satisfies that requirement for the
+  people it paid. When another ordinary run already contains amounts for overlapping dates,
+  People opens that run for review. The preparer records a reason to leave the person out of
+  this run, or resolves the other draft first. A correction cannot add somebody who was left out.
 - **Needs details** state replaces the lines with a list: "To work out Marek's pay we need:
   HMRC tax code · National Insurance category" and two buttons: **Enter the details** (opens
   the form at those fields) and **Enter amounts by hand**.
@@ -207,10 +247,11 @@ through the same approval. Its ⋯ menu, once finished, has **Undo this correcti
 `/finance/live/payroll/people`.
 
 - **Header**: "People on payroll", actions **Add a person** (primary), **Import**.
-- **Table**: Person (identity tile; the live name for a team member, the legal name otherwise),
-  Pay number, Employer (only with more than one), Department, How they are paid (Monthly
-  salary / Hourly / Per piece), State. **No amounts.** Filters in the address: employer,
-  department, state; search by name or pay number.
+- **Table**: Person (the name on payslips, for everybody), Pay number, Employer (only with
+  more than one), Department, How they are paid (Monthly salary / Hourly / Per piece), Nessie
+  sign-in (Linked · None), State. **No amounts.** Filters in the address: employer,
+  department, state; search by name or pay number. A record with no name yet is titled "Pay
+  number 022" and needs details.
 - A "Needs details" filter chip appears with its count when any exist.
 - **First time**: two `SetupStep`s side by side in words, not cards in cards: "Add one person"
   and "Bring in everybody from a spreadsheet".
@@ -219,9 +260,10 @@ through the same approval. Its ⋯ menu, once finished, has **Undo this correcti
 
 `/finance/live/payroll/people/new`. Steps shown in a `StepStrip`:
 
-1. **Who is it?** "Somebody in this team" (the shared people chooser) or "Somebody without a
-   Nessie sign-in". Then the name as it appears on official documents, with the sentence "Used
-   on payslips and tax papers. It does not change their Nessie profile."
+1. **Who is it?** The name on payslips, as it appears on official documents, always typed and
+   never filled in from a profile, with the sentence "Used on payslips and tax papers. It does
+   not change their Nessie profile." Then "Does this person sign in to Nessie?" with the
+   shared people chooser, which may be left empty.
 2. **Their contract.** Employer, start date, kind of contract, department, pay number
    (suggested: the next free one, editable).
 3. **Their pay.** "A salary" (amount per month or per year; hours per week) or "By the hour"
@@ -244,7 +286,14 @@ listed with the state "Not finished".
 `/finance/live/payroll/people/:workerId`.
 
 - **Header**: Back, identity tile, name, actions **Change pay or contract** (primary); ⋯:
-  Fix a mistake · Record that they are leaving · Ask them for details · Download their file.
+  Fix a mistake · Record that they are leaving · Ask them for details · Download their file ·
+  Link a team member (or, when linked, Change the linked team member · Remove the link).
+- **Nessie sign-in**: a row that reads the linked member's live name, or "None. Payroll hands
+  payslips over." Linking asks for the member; changing or removing also asks for a reason.
+  The confirmation explains that Marek loses access immediately and Jana can open future
+  payslips issued to her after the change, and the answer "{member} is
+  already linked to pay number 014" refuses a second link at the same employer.
+- **A request from the person** (see screen 13) shows as a panel above the tabs.
 - **Below the rule**: state pill; "Monthly salary · Northwind s.r.o. · since 1 March 2025";
   tabs **Contract · Tax and insurance · Regular items · Time · Payslips · History** (`tab`).
 - **Contract**: the terms in force as a list of facts (pay, hours, kind of contract,
@@ -271,10 +320,19 @@ The first question separates the two cases that effective dates confuse:
 
 - **Changes from a date**: What is changing? → the new value → From when? → "April's run is
   already a draft and will use this." or "March is finished and is not affected." → Save.
-- **Entered wrongly**: pick the value → the right value → "This was used in 3 finished pay
-  runs: January, February, March 2027." → **Prepare corrections for them** (default; creates
-  draft corrections, one per run) or **Only fix the record** (asks for a reason, for when the
-  provider has already corrected it outside Nessie).
+- **Entered wrongly**: pick the value → the right value and a reason → "This was used in 3
+  finished pay runs: January, February, March 2027. Payslips already issued stay as they
+  were." → **Prepare corrections for them** (one draft correction per run, its reason filled
+  in; preselected when pay or how often it is paid changed) or **Only fix the record**
+  (preselected for a job title or a department). At the Recorded level the drafts hold no
+  amounts until somebody enters them.
+- A date that reaches into an approved or finished run under "Changes from a date" is refused
+  at the field: "March 2027 is already approved with the earlier terms. Choose a date after 31
+  March 2027, or pick 'Something was entered wrongly'." A fix that touches a run which is
+  approved and not finished is refused too: "Finish it, then fix this." A draft run takes the
+  corrected terms and marks the person "Changed since these amounts were entered".
+- The wrong contract row is kept. Changes carry a state, In force · Not yet in force ·
+  Replaced, and a replaced row opens to who, when and why.
 
 Both end on the person's page with a Notice that says what was saved and links to anything
 created.
@@ -300,16 +358,20 @@ created.
 `/finance/live/payroll/payslips/:payslipId`. Readable on the page; the file is a convenience.
 
 - **Header**: "Payslip · April 2027", action **Download** (PDF).
-- **Body**, in this order: employer and person (legal names, pay number); pay period and pay
-  day; Earned; Deducted; **Pay received** (the largest figure on the page); Paid by your
+- **Body**, in this order: **Pay received** (the largest figure on the page); employer and person
+  (legal names, pay number); pay period and pay
+  day; Earned; Deducted; Paid by your
   employer; This year so far; one line "Amounts from your payroll provider" or "Worked out by
   Nessie with the rules of {date}".
 - A corrected payslip keeps its figures and gains a Notice at the top: "Corrected on 2 June
   2027. See the correction." A reversed one says "Reversed".
 - Language: the person's document language where one is set, statutory labels in the
   employer country's language.
-- Opening one's own asks to confirm identity first (once per session). Opening somebody
-  else's needs the payroll role and is written to that person's History.
+- Opening one's own asks to confirm identity first, and again when the few minutes it lasts
+  have passed; the payslip leaves the screen at that moment and returns after confirming.
+  Opening somebody else's needs the payroll role and is written to that person's History. A
+  payroll manager's own payslip is refused on this page with "This is your own payslip. Open
+  it in My pay."
 
 ## 13. My pay and expenses
 
@@ -319,14 +381,19 @@ Payslips and My details only for somebody on payroll).
 
 - **Not on payroll**: the page opens on Receipts with one sentence: "Hand in receipts for
   things you paid for at work." (see [receipts](finance-structure-receipts-month-end.md)).
-- **Payslips**: a "Confirm it is you" step, then the list, newest first: Pay period, Pay
-  received, state. The newest is marked "New" until opened.
-- **My details**: what payroll holds about them, masked the same way, read only. One action:
-  **Tell payroll something changed** → What changed? (Bank account · Address · Tax or
-  insurance details · Something else) → the new value and a picture of the proof → Send. It
-  arrives as a request at the top of their page for the payroll manager, with Accept (which
-  runs "Changes from a date") and Decline with a reason. The person sees "Sent on 3 May ·
-  Waiting for payroll" and then the outcome.
+- **Payslips**: a "Confirm it is you" step, then the list, newest first: Pay period, Pay day,
+  and "Correction" where it is one. No amounts in the list. A row opens the payslip on the
+  page at `/finance/live/me/payslips/:payslipId`; Download is in its header.
+- **My details**: what payroll holds about them, behind the same confirmation, read only:
+  employer, pay number, name on payslips, job title, department, pay and how often, in force
+  from, then their tax and insurance details. One action: **Tell payroll something changed** →
+  What changed? (Name on payslips · Tax or insurance details · Something else) → What should
+  it be? → From when? (optional) → Send. It arrives as a panel at the top of their page for
+  the payroll manager, who opens the ordinary form to make the change and presses **Mark as
+  done**, or **Decline** with a reason. A request changes nothing by itself. The person sees
+  "Sent on 3 May · Waiting for payroll" with Withdraw, then "Done by payroll on 4 May" or the
+  reason. Bank account and address join the list, with a picture of the proof, when payroll
+  stores them.
 - **Time**: this period's days; **Confirm my hours**.
 
 ## 14. Settings › Employers and departments
@@ -349,8 +416,8 @@ Payslips and My details only for somebody on payroll).
 
 `/admin/finance?section=payroll`. Vertical sections, each a `Section`:
 
-- **Approval**: "A second person must approve" (on by default; a switch that saves when
-  pressed); the threshold for "Different from last time".
+- **Approval**. Payroll setup controls whether a second person must approve new runs.
+  Independent approval is on by default. Each run retains the setting it started with.
 - **Regular items**: the list of allowance, deduction and benefit names the team uses, each
   marked Earned, Deducted or Paid by the employer.
 - **Country rules** (read only): Country, Level, Rules in force from, Next rules from, Runs
@@ -368,7 +435,10 @@ Payslips and My details only for somebody on payroll).
 - Rows are roles in words (Bookkeeper, Invoicing, Read only, Payroll manager, Payroll
   approver, Payroll setup, Accountant), each with what it allows in one sentence and the
   people who hold it, edited with the shared recipient control.
+- Select one or more payroll roles per person. Setup is a separate role and can be held alone.
 - Payroll approver has "Limit to departments" under each person.
+- A team administrator with explicit payroll delegation can assign roles within their own
+  permissions to other current team members. The role change is audited.
 - Saving writes the same policy grants the access rules page shows; that page stays the
   advanced view for super users.
 - A team admin may open this page. The pay roles carry a line: "Giving this role lets a person

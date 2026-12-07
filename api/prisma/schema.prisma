@@ -20491,6 +20491,7 @@ model PayrollBook {
 }
 
 model PayrollEmployee {
+  payslipName String? @map("payslip_name") @db.VarChar(160)
   employerId String? @map("employer_id") @db.Uuid
   employer PayrollEmployer? @relation(fields: [bookId, employerId], references: [bookId, id], onDelete: Restrict, onUpdate: NoAction)
   id             String @id @default(uuid()) @db.Uuid
@@ -20498,12 +20499,32 @@ model PayrollEmployee {
   employeeNumber String @map("employee_number") @db.VarChar(64)
   uoaSubject     String? @map("uoa_subject") @db.VarChar(160)
   book           PayrollBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  detailRequests PayrollDetailRequest[]
   countryFacts   PayrollCountryFact[]
   terms          PayrollTerm[]
   @@unique([bookId, id])
   @@unique([employerId, employeeNumber])
   @@index([bookId, uoaSubject])
   @@map("payroll_employees")
+}
+
+model PayrollDetailRequest {
+  id                 String @id @db.Uuid
+  bookId             String @map("book_id") @db.Uuid
+  employeeId         String @map("employee_id") @db.Uuid
+  requesterSubject   String @map("requester_subject") @db.VarChar(160)
+  category           String @db.VarChar(24)
+  correction         String @db.VarChar(500)
+  effectiveOn        DateTime? @map("effective_on") @db.Date
+  declineReason      String? @map("decline_reason") @db.VarChar(500)
+  requestedAt        DateTime @default(now()) @map("requested_at")
+  resolvedAt         DateTime? @map("resolved_at")
+  resolvedBy         String? @map("resolved_by") @db.Uuid
+  decision           String? @db.VarChar(24)
+  employee           PayrollEmployee @relation(fields: [bookId, employeeId], references: [bookId, id], onDelete: Restrict)
+
+  @@index([bookId, employeeId, requestedAt(sort: Desc)], map: "payroll_detail_requests_history_idx")
+  @@map("payroll_detail_requests")
 }
 
 model PayrollTerm {
@@ -20513,6 +20534,12 @@ model PayrollTerm {
   bookId      String @map("book_id") @db.Uuid
   employeeId  String @map("employee_id") @db.Uuid
   effectiveOn DateTime @map("effective_on") @db.Date
+  supersededAt DateTime? @map("superseded_at") @db.Timestamptz(3)
+  replacesTermId String? @map("replaces_term_id") @db.Uuid
+  affectedPeriodIds String[] @default([]) @map("affected_period_ids") @db.Uuid
+  reason      String? @db.VarChar(250)
+  replaces    PayrollTerm? @relation("PayrollTermCorrections", fields: [bookId, employeeId, replacesTermId], references: [bookId, employeeId, id], onDelete: Restrict, onUpdate: NoAction, map: "payroll_terms_replacement_fkey")
+  replacements PayrollTerm[] @relation("PayrollTermCorrections")
   jobTitle    String @map("job_title")
   country     String @db.Char(2)
   currency    String @db.VarChar(3)
@@ -20522,7 +20549,7 @@ model PayrollTerm {
   entries     PayrollEntry[]
   timeRates   PayrollTimeRate[]
   days        PayrollTimeDay[]
-  @@unique([bookId, employeeId, effectiveOn])
+  @@index([bookId, employeeId, effectiveOn])
   @@unique([bookId, employeeId, id])
   @@map("payroll_terms")
 }
@@ -20555,6 +20582,8 @@ model PayrollPeriod {
 }
 
 model PayrollEntry {
+  slipName PayrollSlipName?
+  recipient PayrollSlipRecipient?
   id                String @id @default(uuid()) @db.Uuid
   bookId            String @map("book_id") @db.Uuid
   periodId          String @map("period_id") @db.Uuid
@@ -20572,6 +20601,23 @@ model PayrollEntry {
   @@unique([bookId, periodId, employeeId])
   @@index([bookId, employeeId])
   @@map("payroll_entries")
+}
+
+/// Immutable self-service recipient captured when the payslip is sealed.
+model PayrollSlipRecipient {
+  entryId String @id @map("entry_id") @db.Uuid
+  uoaSubject String @map("uoa_subject") @db.VarChar(160)
+  entry PayrollEntry @relation(fields: [entryId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  @@index([uoaSubject])
+  @@map("payroll_slip_recipients")
+}
+
+/// Payroll-owned name on the issued document, independent of any UOA profile or self-service link.
+model PayrollSlipName {
+  entryId String @id @map("entry_id") @db.Uuid
+  workerName String @map("worker_name") @db.VarChar(160)
+  entry PayrollEntry @relation(fields: [entryId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  @@map("payroll_slip_names")
 }
 
 model PayrollMutation {

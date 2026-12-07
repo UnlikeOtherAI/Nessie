@@ -24,6 +24,7 @@ import { registerTaskAttachmentRoutes } from '../../src/routes/task-attachments.
 import { linkTaskAttachments } from '../../src/services/task-attachments.js'
 import { taskActorFromContext } from '../../src/services/task-labels.js'
 import { registerFinanceCashRoutes } from '../../src/routes/finance-cash.js'
+import { registerFinanceTeamAccessRoutes } from '../../src/routes/finance-team-access.js'
 import { registerGeneralLedgerRoutes } from '../../src/routes/finance-general-ledger.js'
 import { registerFinanceClientRoutes } from '../../src/routes/finance-clients.js'
 import { registerFinanceDraftRoutes } from '../../src/routes/finance-drafts.js'
@@ -32,8 +33,11 @@ import { openFinanceJourneyMailbox, journeyRecipient } from './finance-journey-m
 import { registerFinanceNativeRoutes } from '../../src/routes/finance-native.js'
 import type { RouteDeps } from '../../src/routes/types.js'
 import { installJourneySession, journeyLifetime } from './finance-journey-session.js'
-import { createJourneyEmployee, seedJourneyPayroll } from './finance-journey-payroll.js'
+import { registerTeamMembersRoutes } from '../../src/routes/team-members.js'
+import { openJourneyRoster } from './finance-journey-roster.js'
+import { createJourneyEmployee, createJourneyEmployeeAuthority, seedJourneyPayroll } from './finance-journey-payroll.js'
 import { createRateLimiter } from '../../src/services/rate-limit.js'
+import { installJourneyVerification } from './finance-journey-verification.js'
 import { installJourneyAssistant } from './finance-journey-assistant.js'
 
 const repo = fileURLToPath(new URL('../../..', import.meta.url))
@@ -71,19 +75,25 @@ const openFinanceJourney = async () => {
     journeyContact: contact })
   const { app, prisma, org, team, state } = f
   let employee: Awaited<ReturnType<typeof createJourneyEmployee>> | undefined
+  let repeatHuman: Awaited<ReturnType<typeof createJourneyEmployeeAuthority>> | undefined
+  let roster: ReturnType<typeof openJourneyRoster> | undefined
   let mailbox: Awaited<ReturnType<typeof openFinanceJourneyMailbox>> | undefined
   const close = async () => {
     try { await app.close() } finally {
+      roster?.close()
       try { await mailbox?.close() } finally {
-        try { await employee?.human.close() } finally {
-          try { await f.human.close() } finally { await prisma.$disconnect() }
+        try { await repeatHuman?.close() } finally {
+          try { await employee?.human.close() } finally {
+            try { await f.human.close() } finally { await prisma.$disconnect() }
+          }
         }
       }
     }
     // Keep immutable Finance history and its original bytes available to inspect after the journey.
   }
   try {
-    const actor = state.actor
+    f.human.state.teamRoles[team.externalTeamId!] = 'admin'
+    const actor = await f.human.admit()
     const userId = actor.actor.actorId
     const fileService = createFileService({ prisma, storage: getStorage({ provider: 'filesystem', localPath }),
       maxUploadBytes: FINANCE_RECEIPT_MAX_BYTES })
@@ -97,11 +107,18 @@ const openFinanceJourney = async () => {
       },
     }
     employee = await createJourneyEmployee(f)
-    const session = await installJourneySession(app, f, new Set([adminOrigin, browserOrigin]), employee)
+    roster = openJourneyRoster(f.human, employee.human)
+    const syntheticVerification = process.env.FINANCE_JOURNEY_SYNTHETIC_VERIFICATION === '1'
+    if (syntheticVerification)
+      repeatHuman = await createJourneyEmployeeAuthority(f, employee.userId, employee.human.identity.subject)
+    const session = await installJourneySession(app, f, new Set([adminOrigin, browserOrigin]), employee, repeatHuman)
+    const verification = repeatHuman ? await installJourneyVerification(f, employee, repeatHuman) : undefined
     // Receipt suggestions call whichever real model the environment names, and report none when it names none.
     const runtime = loadConfig()
     const mode = process.env.NESSIE_MODE === 'local' ? runtime.mode : session.config.mode
-    const deps = { ...session, config: { ...session.config, api: runtime.api, model: runtime.model, mode }, fileService,
+    const deps = { ...session, uoaAssuranceResolver: f.human.resolver, ...verification,
+      payrollRosterTransport: roster.transport, fileService,
+      config: { ...session.config, api: runtime.api, model: runtime.model, mode },
       rateLimiter: createRateLimiter(prisma),
       ...createRequestHelpers(prisma, f.human.admission), humanAuthority: f.human.admission,
       ledgerIdentity: null, sharedModelClient: null, personDisplays } as RouteDeps
@@ -109,6 +126,8 @@ const openFinanceJourney = async () => {
       crmEndpoint: f.serviceDeps.deepCrm.mcpUrl })
     registerFinanceClientRoutes(app, deps, f.service)
     registerFinanceDraftRoutes(app, deps, draftService)
+    registerTeamMembersRoutes(app, deps, roster.transport)
+    registerFinanceTeamAccessRoutes(app, deps, roster.transport)
     mailbox = await openFinanceJourneyMailbox({ prisma, organizationId: org.id, teamId: team.id, localPath,
       encryption: f.serviceDeps.encryptionKeyRing })
     const finance = financeReviewedFor(f.serviceDeps, fileService, mailbox.mail)
@@ -122,7 +141,7 @@ const openFinanceJourney = async () => {
       { f, browserOrigin, modelOrigin: process.env.FINANCE_JOURNEY_MODEL_ORIGIN, localPath }) : undefined
 
     const permissions = {
-      finance_cash: ['view', 'create', 'edit', 'link', 'revoke'],
+      finance_cash: ['view', 'create', 'edit', 'link', 'revoke', 'bind'],
       finance_draft: ['view', 'create', 'edit', 'revoke', 'admin'],
       finance_issuer: ['view', 'admin'],
       finance_invoice: ['view', 'create', 'edit', 'assign'],

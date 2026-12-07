@@ -3,38 +3,47 @@
     "title": "Konfigurējiet darba devējus un nodaļas",
     "text": [
       "Sadaļā <strong>Administrēšana › Finanšas › Darba devēji un nodaļas</strong> pievienojiet darba devēju un pirms juridisko datu ievadīšanas norādiet tā valsti. Sadaļā <strong>Algu aprēķins</strong> norādiet spēkā stāšanās datumu un to, vai otrs darbiniekam jāapstiprina. Pievienojiet nodaļas un to izmaksu kodus.",
-      "Sadaļā Administrēšana › Finanses › Piekļuve platformas administrators var piešķirt komandas dalībniekam algu uzskaites lomu. Apstiprinātājam izvēlieties konkrētas nodaļas vai visas nodaļas. Lai noņemtu lomu, izvēlieties iespēju bez lomas un saglabājiet izmaiņas."
+      "Sadaļā Administrēšana › Finanses › Piekļuve pilnvarots komandas administrators vai platformas administrators izvēlas komandas dalībnieku un atzīmē viņa algu uzskaites lomas. Apstiprinātājam izvēlieties konkrētas nodaļas vai visas nodaļas. Lai noņemtu lomu, noņemiet atzīmi un saglabājiet.",
+      "<strong>Algu aprēķina administrators</strong> sagatavo algas aprēķinu. <strong>Algas aprēķina apstiprinātājs</strong> pārskata viņam piešķirtās nodaļas. Piešķiriet abas lomas, kad nepieciešams, un atsevišķas atļaujas tādiem uzdevumiem kā algas eksportēšana."
     ]
   },
   "financePayrollTime": {
     "title": "Reģistrējiet nostrādātās stundas un prombūtnes",
     "text": [
       "Sadaļā <strong>Finanšas › Algu aprēķins › Laiks un prombūtnes</strong> atlasiet algas periodu un personu. Reģistrējiet katrai dienai tās nostrādātās stundas vai atvaļinājumu. Pirms ierakstu izmantošanas algu aprēķinā pārbaudiet un apstipriniet ierakstus.",
-      "Lai reģistrētu savu darba laiku, atveriet sadaļu <strong>Finanšas › Mana alga un izdevumi › Laiks un prombūtnes</strong>."
+      "Lai reģistrētu savu darba laiku, atveriet sadaļu <strong>Finanšas › Mana alga un izdevumi › Laiks un prombūtnes</strong>.",
+      "Izvēlieties <strong>Ienesest stundas</strong>, lai ielīmētu rindas vai augšupielādētu failu. Salāgojiet algas numuru, datumu un stundas. Papildstundu kolonnām piešķiriet nosaukumus saskaņotajiem tarifam. Pārskatiet katru rindu un importējiet. Atrodiet sākotnējo failu un atceltu neizmantojušu importu algas aprēķinu vēsturē. Lai iestatītu tarifu, atveriet personas līgumu un izvēlieties <strong>Stundu tarifam un laikam</strong>."
     ]
   },
   "financePayrollImport": {
     "title": "Importējiet personas vai algas summas",
     "text": [
-      "Sadaļā <strong>Algu aprēķina personas</strong> izvēlieties <strong>Importēt personas</strong>. Lai importētu summas no jūsu algo pakalpojumu sniedzēja, atveriet melnraksta algas aprēķinu un izvēlieties <strong>Ienesest summas</strong>. Savelciet kolonnas atbilstoši, pārbaudiet rindas un piemērojiet importu."
+      "Sadaļā <strong>Algu aprēķina personas</strong> izvēlieties <strong>Importēt personas</strong>. Lai importētu summas no jūsu algo pakalpojumu sniedzēja, atveriet melnraksta algas aprēķinu un izvēlieties <strong>Ienesest summas</strong>. Savelciet kolonnas atbilstoši, pārbaudiet rindas un piemērojiet importu.",
+      "Atveriet <strong>Algu aprēķina personas › Imports › iepriekšējie importi</strong>, lai atrastu sākotnējo failu vai atceltu personu importu, kura ieraksti vēl nav izmantoti. Pēc importa atveriet importēto personu, lai saistītu viņu ar izvēlētās komandas dalībnieku. Lai vēlāk mainītu saisti, atveriet viņa <strong>Līgumu</strong> un izvēlieties <strong>Mainīt komandas dalībnieku</strong>.",
+      "Pārlūkojot importēšanas rindu, kas izveido jaunu personu, varat izvēlēties pašreizējās komandas dalībnieku, lai saistītu viņa pieteikšanos."
     ]
   },
   "financePayrollPayslips": {
     "title": "Atradiet savas algas lapas",
     "text": [
-      "Sadaļā <strong>Finanšas › Mana alga un izdevumi › Algas lapas</strong> apstipriniet savu personību, lai skatītu un lejupielādētu izsniegtās algas lapas."
+      "Sadaļā <strong>Finanšas › Mana alga un izdevumi › Algas lapas</strong> apstipriniet savu personību, lai skatītu un lejupielādētu izsniegtās algas lapas.",
+      "Pilnvarots algas personāls var atvērt izsniegtās algas lapas no pabeigta algas aprēķina un apstiprināt savu personību, kad to prasa."
     ]
   },
   "financePayroll": {
     "title": "Aprēķināt darba algu",
     "steps": [
-      "Finanšu sadaļā atveriet darbinieku sarakstu. Ievadiet darbinieka numuru un līguma nosacījumus ar to spēkā stāšanās datumu.",
+      "Finanšu sadaļā atveriet darbinieku sarakstu. Ievadiet darbinieka numuru un līguma nosacījumus ar to spēkā stāšanās datumu. Pievienojot cilvēku algām, ievadiet viņa vārdu tā, kādam tam jāparādās algas lapās. Saistīt pieteikšanos ir neobligāti. Vārdu vēlāk varat labot ar pamatojumu. Izdotās algas lapas saglabā vārdu, ar kuru tika izdotas.",
       "Algas sadaļā izvēlieties <strong>Sākt algu aprēķinu</strong> un atlasiet darba devēju. Pārbaudiet ieteiktos nedēļas vai mēneša datumus un pēc nepieciešamības noregulējiet periodu un faktisko izmaksas datumu laukā <strong>Algas izmaksas diena</strong>. Apvienotās Karalistes algas aprēķina gadījumā pārbaudiet atsevišķo datumu <strong>Algas izmaksas datums Lielbritānijas nodokļiem</strong>, ko izmanto PAYE. Ja nepieciešams, mainiet PAYE datumu.",
       "Atveriet katra darbinieka ierakstu, lai pārskatītu ienākumus, ieturējumus un darba devēja iemaksas. Manuāli ievadītām summām norādiet avotu. Lai izmantotu konfigurētu regulāru pozīciju, izvēlieties <strong>Pievienot regulāru algas pozīciju</strong>, atlasiet pozīciju un ievadiet tās summu.",
       "Atveriet <strong>Kas mainījās</strong>, lai salīdzinātu algas izmaksu pēc nodokļiem ar iepriekšējo pabeigto aprēķinu tam pašam darba devējam un valūtai. Atveriet <strong>Kopsummas</strong>, lai redzētu apakšsummas pa nodaļām. Pārskatā ir iekļautas tikai tās personas un kopsummas, kurām jums ir piekļuve.",
+      "Pirms apstiprināšanas iekļaujiet visus, kas atbilst algas aprēķina periodam, vai reģistrējiet iemeslu katrai izslēgtai personai. Kad izslēdzat cilvēku no aprēķina, norādiet, vai viņam par šo periodu nav pienākošas algas, vai arī viņam tiks samaksāts vēlāk, un pievienojiet piezīmi. Atliktā alga paliek Nepieciešama uzmanība, kamēr pabeigts aprēķins neaptver tos datumus un neietver šo personu.",
       "Ievērojiet algas aprēķina apstiprināšanas noteikumu. Pabeidziet algas aprēķinu, lai izsniegtu algas lapas. Lai labotu pabeigtu algas aprēķinu, atveriet to un izveidojiet korekciju starpībai."
     ],
     "after": [
+      "Atveriet <strong>Nepieciešama uzmanība</strong> lapā Algas aprēķins, lai atrastu algas aprēķinus, kurus varat apstiprināt vai pabeigt. Ja aprēķins prasa otru apstiprinātāju, lūdziet citai personai ar algu apstiprināšanas lomu to pārskatīt.",
+      "Lai labotu iepriekšējus nosacījumus, atveriet personas <strong>Līgumu</strong> un izvēlieties <strong>Labot kļūdu</strong>. Atlasiet versiju, ievadiet pareizos datus un norādiet iemeslu. Pārskatiet tur uzskaitītos fiksētos algas aprēķinus. Pabeigtam algas aprēķinam izvēlieties <strong>Sagatavot korekciju</strong>, lai atvērtu melnrakstu starpībai.",
+      "Pēc izmaksas ārpus Nessie atveriet cilni <strong>Izmaksas</strong> pabeigtā aprēķina un izvēlieties <strong>Atzīmēt kā apmaksātu</strong>. Noņemiet atzīmes pie cilvēkiem, kurus vēl neesat apmaksājuši. Ievadiet datumu un vietu, no kuras veikāt maksājumu, pēc tam pievienojiet maksājuma atsauci, ja tāda ir, un saglabājiet. Lai atceltu ierakstu, norādiet iemeslu. Oriģināls paliks vēsturē.",
       "Izmantojiet parasto algas pakalpojumu sniedzēju vai iesniegšanas kārtību, lai iesniegtu atskaites."
     ]
   },
@@ -44,6 +53,7 @@
       "Izvēlieties savu komandu un galvenajā navigācijā atveriet <strong>Finanses</strong>. Katrai komandai ir savi ieraksti. Jūsu piekļuve šai komandai nosaka, ko varat redzēt un mainīt.",
       "Finanšu iestatījumos atveriet sadaļu Piekļuve. Pilnvarots komandas administrators dalībniekam var piešķirt kases grāmatas lasītāja vai grāmatveža lomu.",
       "Lai meklētu vai sašaurinātu rezultātus, atveriet filtrus blakus saraksta nosaukumam. Skaitlis uz ikonas norāda aktīvo filtru skaitu.",
+      "Pieskarieties datuma laukam vai noklikšķiniet uz tā, lai atvērtu kalendāru. Datuma laukā izvēlieties dienu, bet mēneša laukā izvēlieties mēnesi.",
       "Iestatīšanas laikā izvēlieties <strong>Skatīt piemēru</strong>, lai apskatītu izdomātus ierakstus. Komandas kasē reģistrējat naudu, kas jau ir pārvietota. Pat pārskaitījuma ieraksts tikai atspoguļo kustību jūsu grāmatās.",
       "Ja pievienota programma pieprasa mainīt Xero grāmatvedības īpašumtiesības, atveriet <strong>Lietotnes</strong> › <strong>Xero</strong> › <strong>Pārskats</strong>. Atlasiet komandas savienojumu, pārbaudiet Xero organizāciju un apstipriniet vai noraidiet pieprasījumu. Nessie finanses darbojas arī bez Xero."
     ],
@@ -53,6 +63,7 @@
       "<financePayrollTime>Reģistrējiet nostrādātās stundas un prombūtnes</financePayrollTime>",
       "<financePayrollImport>Importējiet personas vai algas summas</financePayrollImport>",
       "<financePayrollPayslips>Atradiet savas algas lapas</financePayrollPayslips>",
+      "<financePayrollDetails>Pārbaudiet savus algas datus</financePayrollDetails>",
       "<financeClientBalance>Pārbaudiet klienta atlikumu</financeClientBalance>",
       "<financeAccounts>Pārskatīt kontus un labot darījumus</financeAccounts>",
       "<financeCategories>Darījumu kategorizēšana un atzīmēšana</financeCategories>",
@@ -90,7 +101,7 @@
     "title": "Ievadīt un reģistrēt izdevumu čeku",
     "steps": [
       "Filtrējiet kvītis pēc statusa. Lai atjauninātu darījumu sarakstu, lietojiet datumu diapazonu.",
-      "Finanšu sadaļā atveriet savu algu un izdevumus, pievienojiet čeku, norādiet maksātāju un nosūtiet čeku grāmatvedībai. Šeit varat sekot tā statusam. Grāmatvedis pārbaudāmo čeku var pieņemt vai atdot atpakaļ, norādot iemeslu. Lai lejupielādētu izsniegto algas lapiņu, atveriet algas lapiņas un apstipriniet savu identitāti.",
+      "Finanšu sadaļā atveriet savu algu un izdevumus, pievienojiet čeku, norādiet maksātāju un nosūtiet čeku grāmatvedībai. Šeit varat sekot tā statusam. Grāmatvedis pārbaudāmo čeku var pieņemt vai atdot atpakaļ, norādot iemeslu. Lai lejupielādētu izsniegto algas lapiņu, atveriet algas lapiņas un apstipriniet savu identitāti. Čeku sadaļā redzams, cik darbinieku čeku vēl jāpārbauda. Pēc čeka apstiprināšanas varat to atvērt kases grāmatā.",
       "Atveriet <strong>Finanses</strong> › <strong>Čeki</strong>. Vajadzības gadījumā pievienojiet piegādātāju, pēc tam izvēlieties <strong>Pievienot čeku</strong> un pievienojiet oriģinālo XML, PDF, JPEG vai PNG failu, līdz 10 MiB. Ievadiet čekā norādīto summu un valūtu. Ieteikumu varat pieprasīt arī čeka pievienošanas laikā. Čeku var arī nofotografēt ar tālruni. Pirms saglabāšanas priekšskatījumā pārbaudiet, vai datums un kopsumma ir salasāmi. Varat nolasīt tirgotāju, datumu, valūtu, kopsummu un norādīto PVN. Pirms saglabāšanas pārbaudiet datus un trūkstošos ievadiet manuāli.",
       "Atveriet saglabāto čeku un izvēlieties <strong>Reģistrēt izdevumu</strong>. Izvēlieties aktīvo kontu čeka valūtā un ievadiet faktisko maksājuma datumu. Oriģinālu varat lejupielādēt no čeka.",
       "Lai labotu reģistrētu čeku, vispirms noņemiet bankas izraksta sasaisti no tā darījuma. Atveriet čeku, izvēlieties <strong>Anulēt čeku</strong> un norādiet iemeslu un labojuma datumu. Oriģināls un labojums paliek <strong>Čeku vēsturē</strong>.",
@@ -173,7 +184,8 @@
     ],
     "after": [
       "Eksportā ir informācija par bankas izrakstiem, kas beidzas izvēlētajā periodā, un saites uz to oriģinālajiem ierakstiem. Ja tie ir pieejami, eksportā iekļauti debitoru parādi un piegādātāju rēķini līdz beigu datumam. Eksportā norādītas visas sadaļas, kuras nevarēja iekļaut. Lai lejupielādētu saglabātu eksportu ar debitoru parādiem, jums nepieciešama piekļuve šiem ierakstiem.",
-      "Komandai, kurai ir reģistrēti debitoru parādi, pirms naudas konta pievienošanas var iesaldēt eksportu. Nepieciešama atļauja skatīt un izveidot kases ierakstus un lasīt komandas debitoru parādus."
+      "Komandai, kurai ir reģistrēti debitoru parādi, pirms naudas konta pievienošanas var iesaldēt eksportu. Nepieciešama atļauja skatīt un izveidot kases ierakstus un lasīt komandas debitoru parādus.",
+      "Sadaļā <strong>Mēneša beigās</strong> pilnvarotie eksportētāji var lejupielādēt atsevišķu algas ZIP. Algas failos ir algas pozīciju kopsummas, izmaksu saraksts un algas lapas. Ja jums ir arī naudas līdzekļu eksportēšanas piekļuve, varat izvēlēties iekļaut algas naudas līdzekļu ZIP. Pabeigtā algas aprēķina izmaksā pogas Lejupielādēt grāmatvedim CSV saglabā algas pozīcijas un jebkuras neiekļautās personas ar to piezīmēm."
     ]
   },
   "financeAccountingStatements": {
@@ -461,6 +473,13 @@
     "text": [
       "Atveriet <strong>Administrācija › Finanšu iestatījumi › Virsgrāmatas iestatīšana</strong> un izvēlieties valūtu un sākuma datumu. Šeit pievienojiet kontus. Sadaļā <strong>Finance › General ledger</strong> iegrāmatojiet sākuma atlikumus šajā datumā. Pārbaudiet saglabātos ierakstus un valūtas kursus pirms grāmatošanas, pēc vajadzības veiciet pretgrāmatojumu un slēdziet pārbaudīto periodu.",
       "Programmu priekšlikumus pārskatiet virsgrāmatā. Pirms perioda slēgšanas pārbaudiet neiegrāmatotos dokumentus un vēlākus labojumus iegrāmatojiet atvērtā periodā."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Pārbaudiet savus algas datus",
+    "text": [
+      "Sadaļā <strong>Finanšas › Mana alga un izdevumi › Mani dati</strong> apstipriniet savu personību, lai skatītu savus pašreizējos algas datus. Izvēlieties <strong>Paziņot algai par izmaiņām</strong>, atlasiet kategoriju un nosūtiet pieprasījumu. Pārbaudiet rezultātu sadaļā <strong>Izmaiņu pieprasījumi</strong>. Algas personāls var pārskatīt šos pieprasījumus no sadaļas <strong>Algu aprēķina personas</strong>.",
+      "Pieprasījumā aprakstiet vajadzīgo labojumu un norādiet spēkā stāšanās datumu, ja tas ir zināms. Neizskatītu pieprasījumu var atsaukt."
     ]
   }
 }

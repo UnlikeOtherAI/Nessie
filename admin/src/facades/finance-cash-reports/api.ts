@@ -75,11 +75,12 @@ export async function downloadCashReport(id: string, format: 'csv' | 'json', per
 }
 
 export async function downloadMonthlyPackage(model: AccountantPackageModel, month: string,
-  token: string | null, canUse: () => boolean, onSplit: () => void) {
+  token: string | null, canUse: () => boolean, onSplit: () => void, payroll = false) {
   const context = readTeamContentContext()
   await runInAdmittedTeamContent(context, async () => {
     if (!canUse()) throw new Error('Report unavailable')
     const path = base + '/accountant-packages/' + encodeURIComponent(model.id) + '/' + encodeURIComponent(month)
+      + (payroll ? '?payroll=include' : '')
     await saveMonthlyArchive(path, accountantPackageFilename(model, month), token, context, canUse, onSplit)
   })
 }
