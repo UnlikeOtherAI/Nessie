@@ -134,7 +134,7 @@ export const createRealtimeHub = async (input: {
   }
   const directoryRecovery = createWsDirectoryRecovery({ connections: wsConnections,
     invalidateDisplays,
-    canReadTeam: connection => connection.teamId
+    canReadTeam: async connection => await sessions.admits(connection) && connection.teamId
       ? entitlements.canAccessTeamEvent?.({ organizationId: connection.organizationId,
         selectedTeamId: connection.teamId, teamId: connection.teamId,
         userId: connection.userId, uoaIdentity: connection.uoaIdentity }) ?? Promise.resolve(false)
@@ -236,6 +236,7 @@ export const createRealtimeHub = async (input: {
       request: {
         pageId: string
         spaceId: string
+        sessionId?: string
         organizationId: string
         userId: string
         teamId?: string
@@ -250,6 +251,7 @@ export const createRealtimeHub = async (input: {
       // is discarded and a gap is filled from the catch-up route).
       const connection: DocumentSseConnection = {
         kind: 'document',
+        sessionId: request.sessionId,
         pageId: request.pageId,
         spaceId: request.spaceId,
         organizationId: request.organizationId,
@@ -360,10 +362,12 @@ export const createRealtimeHub = async (input: {
         ts?: string
       },
     ): Promise<WsEventMessage> => transport.publishWs(scopes, input),
+    admitsWsSession: (connection: WsConnection) => sessions.admits(connection),
     registerWsConnection: (
       input: {
         close: (code: number, reason: string) => void
         organizationId: string
+        sessionId?: string
         send: (message: WsEventMessage) => void
         teamId?: string
         uoaIdentity?: UoaSessionIdentity
@@ -372,6 +376,7 @@ export const createRealtimeHub = async (input: {
     ): WsConnection => {
       const connection: WsConnection = {
         close: input.close,
+        sessionId: input.sessionId,
         organizationId: input.organizationId,
         scopes: [],
         send: input.send,
