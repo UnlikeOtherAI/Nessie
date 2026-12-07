@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { deferredPayroll } from '../src/services/finance-payroll/deferred.js'
 import { base, dates, requireDb, setup } from './finance-payroll.fixture.js'
 
 requireDb('a deferred worker is paid in a second ordinary run without repeating issued pay', async t => {
@@ -17,39 +18,40 @@ requireDb('a deferred worker is paid in a second ordinary run without repeating 
   }
   const home = async () => (await f.app.inject(base)).json().data
   const overlap = await f.seed({ action: 'period', employerId, ...dates, startOn: '2027-01-02' })
-  const overlapping = async () => (await read(overlap)).outstandingPeople
-    .map((p: { employeeId: string }) => p.employeeId)
-  assert.deepEqual(new Set(await overlapping()), new Set([worker, paid]))
-  const overlapRows = (await read(overlap)).overlappingPay
-  assert.deepEqual(new Set(overlapRows.map((e: { employeeId: string }) => e.employeeId)), new Set([worker, paid]))
-  assert.ok(overlapRows.every((e: { periodId: string }) => e.periodId === periodId))
+  const ids = (rows: { employeeId: string }[]) => rows.map(row => row.employeeId)
+  const firstReview = await read(overlap)
+  assert.deepEqual(new Set(ids(firstReview.outstandingPeople)), new Set([worker, paid]))
+  assert.deepEqual(new Set(ids(firstReview.overlappingPay)), new Set([worker, paid]))
+  assert.ok(firstReview.overlappingPay.every((e: { periodId: string }) => e.periodId === periodId))
   const exclude = { action: 'participation', periodId, version: 3, employeeId: worker, termId,
     excluded: true, category: 'later', reason: 'Provider statement follows next week' } as const
   await f.write(exclude)
-  assert.deepEqual((await read(periodId)).entries.map((e: { employeeId: string }) => e.employeeId), [paid])
+  const remaining = await f.db.payrollEntry.findMany({ where: { periodId }, select: { employeeId: true } })
+  assert.deepEqual(ids(remaining), [paid])
   const approver = await f.addActor(['runView', 'runApprove'])
   f.session.actor = approver
   assert.deepEqual((await read(overlap)).overlappingPay, [])
   await f.write({ action: 'approve', periodId, version: 4 })
   await f.seed({ action: 'finalize', periodId, version: 5 })
   f.session.actor = f.manager
-  assert.deepEqual(new Set(await overlapping()), new Set([worker, paid]))
-  const original = await read(periodId)
+  const [overlapping, original, afterExclusion] = await Promise.all([read(overlap), read(periodId), home()])
+  assert.deepEqual(new Set(ids(overlapping.outstandingPeople)), new Set([worker, paid]))
   assert.equal(original.excludedPeople[0].payslipName, 'Marek Novák')
   assert.equal(original.participationHistory[0].category, 'later')
-  assert.equal((await home()).deferredPeople[0].employeeId, worker)
+  assert.equal(afterExclusion.deferredPeople[0].employeeId, worker)
   assert.equal((await f.post({ action: 'period', employerId, ...dates })).statusCode, 409)
   const next = await f.write({ action: 'period', employerId, ...dates, payOn: '2027-02-15', taxPayOn: '2027-02-15',
     deferredFrom: { periodId, employeeId: worker } })
-  assert.deepEqual((await read(next)).outstandingPeople.map((p: { employeeId: string }) => p.employeeId), [worker])
+  assert.deepEqual(ids((await read(next)).outstandingPeople), [worker])
   assert.equal((await f.post({ ...entry, periodId: next, employeeId: paid })).statusCode, 409)
   await f.seed({ ...entry, periodId: next, employeeId: worker })
-  assert.equal((await home()).deferredPeople.length, 1)
+  assert.equal((await deferredPayroll(f.db, f.book.id)).length, 1)
   f.session.actor = approver
   await f.write({ action: 'approve', periodId: next, version: 2 })
   await f.seed({ action: 'finalize', periodId: next, version: 3 })
   f.session.actor = f.manager
-  assert.deepEqual((await home()).deferredPeople, [])
-  assert.equal((await read(next)).entries[0].payslipName, 'Marek Novák')
-  assert.deepEqual((await read(periodId)).excludedPeople, original.excludedPeople)
+  const [afterPayment, issued, frozen] = await Promise.all([home(), read(next), read(periodId)])
+  assert.deepEqual(afterPayment.deferredPeople, [])
+  assert.equal(issued.entries[0].payslipName, 'Marek Novák')
+  assert.deepEqual(frozen.excludedPeople, original.excludedPeople)
 })
