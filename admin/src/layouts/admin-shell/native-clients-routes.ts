@@ -93,3 +93,9 @@ export function isNativeClientsRoute(path: string, sections: ReadonlySet<string>
   const section = nativeClientsSectionOf(path)
   return section !== null && sections.has(section)
 }
+
+/** Native filters and editor query changes replace the current history entry. */
+export function replacesNativeClientsLocation(current: string, target: string): boolean {
+  const pathname = current.split(/[?#]/, 1)[0] ?? ''
+  return nativeClientsSectionOf(pathname) !== null && target.split(/[?#]/, 1)[0] === pathname
+}

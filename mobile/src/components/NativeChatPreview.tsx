@@ -7,7 +7,7 @@ import type { NativeLocale } from '../i18n/native'
 import { isNativeFileExportSource } from '../lib/native-file-export'
 import { installNativeChatDictation } from '../lib/native-chat-dictation-install'
 import type { NativeShellPresentation } from './native-shell-presentation'
-import { nativeChatApiOrigin, nativeChatGrant } from '../lib/native-chat-origin'
+import { nativeChatApiOrigin, nativeChatGrant, nativeTeamGoogleReviewURL } from '../lib/native-chat-origin'
 import { ADMIN_URL, APP_VARIANT } from '../app-variant'
 import { readNativeClientsSections } from '../lib/native-shell'
 import { nativeReadableForeground } from '../lib/native-readable-foreground'
@@ -173,6 +173,7 @@ export function useNativeChatPreview(
     if (!chatModule || !isNativeFileExportSource(source, ADMIN_URL) || !raw || typeof raw !== 'object') return
     const data = raw as Grant & {
       epoch?: number; destination?: Destination; routeKey?: string
+      routeBase?: string; teamGoogleReviewURL?: string
       retireScope?: string; retire?: boolean; denied?: boolean; accounts?: unknown[]
     }
     if (!epoch.current || data.epoch !== epoch.current) return
@@ -211,6 +212,11 @@ export function useNativeChatPreview(
     } else if (chatApiOrigin && data.apiOrigin === chatApiOrigin) {
       const grant = nativeChatGrant(data)
       if (!grant) return
+      if (nativeClientsSections.length && typeof data.routeBase === 'string') {
+        grant.adminOrigin = new URL(ADMIN_URL).origin
+        const reviewURL = nativeTeamGoogleReviewURL(data.teamGoogleReviewURL, data.routeBase, source, ADMIN_URL, data.path)
+        if (reviewURL) grant.teamGoogleReviewURL = reviewURL
+      }
       if (data.path !== '/channels-home' && !presentsSheet(data.path)) drawnScope.current = data.generation
       chatModule.admit(grant, chatApiOrigin)
       // The grant first: the stack looks a conversation's session up by the owner it is told here.

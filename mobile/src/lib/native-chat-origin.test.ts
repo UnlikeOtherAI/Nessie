@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { nativeChatApiOrigin, nativeChatGrant } from './native-chat-origin'
+import { nativeChatApiOrigin, nativeChatGrant, nativeTeamGoogleReviewURL } from './native-chat-origin'
 
 test('uses the installed API audience for hosted, same-origin and self-hosted chat', () => {
   assert.equal(nativeChatApiOrigin('https://app.nessie.works/channels'), 'https://api.nessie.works')
@@ -17,4 +17,16 @@ test('the Expo grant contains only the admitted Swift string fields', () => {
     token: 'fixture', teamId: 'team', organizationId: 'org', teams: '[]', messageLinkEntry: 'https://admin.test/login' }
   assert.deepEqual(nativeChatGrant({ ...fields, epoch: 1, apiOrigin: 'https://api.test' }), fields)
   assert.equal(nativeChatGrant({ ...fields, generation: 1 }), undefined)
+})
+
+test('the Clients Google return is bound to the installed document origin and team', () => {
+  const site = 'https://admin.test'
+  const source = site + '/work/comms/accounts/connect'
+  const route = '/comms/accounts/connect?provider=gmail'
+  const review = site + '/work/settings/google?reviewChannel=team'
+  assert.equal(nativeTeamGoogleReviewURL(review, '/work', source, site, route), review)
+  assert.equal(nativeTeamGoogleReviewURL(review, '/work', 'https://other.test/work/', site, route), undefined)
+  assert.equal(nativeTeamGoogleReviewURL(review, '/work', site + '/other/', site, route), undefined)
+  assert.equal(nativeTeamGoogleReviewURL(review.replace('/work/', '/other/'), '/work', source, site, route), undefined)
+  assert.equal(nativeTeamGoogleReviewURL(review + '&redirect=elsewhere', '/work', source, site, route), undefined)
 })

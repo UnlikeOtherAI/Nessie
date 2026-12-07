@@ -203,3 +203,15 @@ Signed out, the page has the whole window, as on an iPhone.
   The stack logs what it was told and what it showed at debug level, kinds and
   counts only: `xcrun simctl spawn <udid> log stream --level debug --predicate
   'category == "stack"'`.
+
+### Native Clients addresses
+
+The installed iOS stack advertises Clients support per section. The admin sends
+the complete address, including editor and picker query parameters, through the
+same destination and credential grants on phone and iPad. Changes from a native
+Clients page to its own query replace the current history entry. Links to other
+pages use the standard route action.
+
+The installed shell supplies the admin origin for native previews and public
+links. The Google channel setup return is tied to the admitted document's origin
+and team prefix.
