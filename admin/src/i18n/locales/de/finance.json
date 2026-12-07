@@ -95,6 +95,7 @@
     "packageMonth": "Monat",
     "packageCountry": "Paket für",
     "internalPackage": "Interne Prüfung",
+    "packageVolumes": "Speichern Sie alle nummerierten Dateien und den Index im selben Ordner. Öffnen Sie die Datei .001 mit 7-Zip.",
     "monthlyPackage": "Monatspaket als ZIP herunterladen",
     "accountantExport": "Export für die Buchhaltung",
     "exportHelp": "Speichern Sie für diesen Zeitraum eine feste Kopie der Kontostände, Buchungen, Wechselkurse, Kontoauszugsdaten und Quelllinks. Forderungen und Lieferantenrechnungen erscheinen, wenn Sie darauf zugreifen können. Die Datei listet ausgeschlossene Abschnitte auf.",

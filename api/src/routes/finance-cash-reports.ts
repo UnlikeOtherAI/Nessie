@@ -15,6 +15,7 @@ import type { ReadCashReportPayables } from '../services/finance-cash-reports/se
 import { readMonthEndChecklist } from '../services/finance-accountant-package/checklist.js'
 import { financeClientServiceFor } from './finance-clients.js'
 import { linkPeriodEvidence } from '../services/finance-accountant-package/period-evidence.js'
+import { withAccountantArchive } from '../services/finance-accountant-package/spool.js'
 import { downloadAccountantPackage } from '../services/finance-accountant-package/service.js'
 import { FinanceCashError } from '../services/finance-cash/values.js'
 import type { RouteDeps } from './types.js'
@@ -53,7 +54,8 @@ export function registerFinanceCashReportRoutes(
   app.post(path + '/month-end/:month/evidence', (request, reply) => run(request, reply, true, async (actor, protect) => {
     if (!parse(empty, request.query, reply)) return
     const params = parse(z.object({ month: accountantMonth }).strict(), request.params, reply)
-    const body = parse(z.object({ attachmentId: z.string().uuid(), ticketId: z.string().uuid() }).strict(), request.body, reply)
+    const body = parse(z.object({ attachmentId: z.string().uuid(), ticketId: z.string().uuid() }).strict(),
+      request.body, reply)
     if (!params || !body) return
     const files = deps.fileService
     if (!files) throw new FinanceCashError('not_found')
@@ -67,13 +69,21 @@ export function registerFinanceCashReportRoutes(
     if (!params) return
     const model = effectiveAccountantModels(params.month).find(item => item.id === params.model)
     if (!model) throw new FinanceCashError('not_found')
-    const bytes = await protect([...view, { resourceType: 'finance_cash', action: 'create' }], () =>
-      downloadAccountantPackage(deps.prisma, actor, deps.fileService, model, params.month,
-        () => financeClientServiceFor(deps)))
-    return reply.type('application/zip')
-      .header('Content-Disposition', fileContentDisposition('attachment', accountantPackageFilename(model, params.month)))
-      .header('Content-Security-Policy', "default-src 'none'; sandbox").header('Referrer-Policy', 'no-referrer')
-      .send(bytes)
+    return withAccountantArchive(async (add, finish) => {
+      await protect([...view, { resourceType: 'finance_cash', action: 'create' }], () =>
+        downloadAccountantPackage(deps.prisma, actor, deps.fileService, model, params.month,
+          () => financeClientServiceFor(deps), add))
+      const archive = await finish()
+      try {
+        await reply.type('application/zip')
+          .header('Content-Disposition', fileContentDisposition('attachment', accountantPackageFilename(model, params.month)))
+          .header('Content-Security-Policy', "default-src 'none'; sandbox").header('Referrer-Policy', 'no-referrer')
+          .header('Content-Length', archive.size).send(archive.stream)
+      } finally {
+        archive.stream.destroy()
+      }
+      return reply
+    }, request.signal)
   }))
   app.post(path + '/exports', (request, reply) => run(request, reply, true, async actor => {
     if (!parse(empty, request.query, reply)) return

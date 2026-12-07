@@ -95,6 +95,7 @@
     "packageMonth": "Mese",
     "packageCountry": "Pacchetto per",
     "internalPackage": "Verifica interna",
+    "packageVolumes": "Salva tutti i file numerati e l’indice nella stessa cartella. Apri il file .001 con 7-Zip.",
     "monthlyPackage": "Scarica lo ZIP mensile",
     "accountantExport": "Esportazione per la contabilità",
     "exportHelp": "Salva una copia fissa di saldi, movimenti, tassi, dati degli estratti conto e collegamenti alle fonti del periodo. I crediti verso clienti e le fatture dei fornitori compaiono se hai accesso. Il file elenca le sezioni escluse.",

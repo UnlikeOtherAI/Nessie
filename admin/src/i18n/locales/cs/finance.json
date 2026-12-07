@@ -95,6 +95,7 @@
     "packageMonth": "Měsíc",
     "packageCountry": "Balíček pro",
     "internalPackage": "Interní kontrola",
+    "packageVolumes": "Uložte všechny očíslované soubory a index do stejné složky. Soubor .001 otevřete v programu 7-Zip.",
     "monthlyPackage": "Stáhnout měsíční balíček ZIP",
     "accountantExport": "Export pro účetní",
     "exportHelp": "Uložte pevnou kopii zůstatků, pohybů, kurzů, údajů o výpisech a odkazů na zdroje za dané období. Pohledávky a dodavatelské faktury jsou součástí exportu, pokud k nim máte přístup. Soubor uvádí vynechané části.",

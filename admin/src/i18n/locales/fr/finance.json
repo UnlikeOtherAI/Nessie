@@ -95,6 +95,7 @@
     "packageMonth": "Mois",
     "packageCountry": "Dossier pour",
     "internalPackage": "Contrôle interne",
+    "packageVolumes": "Enregistrez tous les fichiers numérotés et l’index dans le même dossier. Ouvrez le fichier .001 avec 7-Zip.",
     "monthlyPackage": "Télécharger le dossier mensuel (ZIP)",
     "accountantExport": "Export pour la comptabilité",
     "exportHelp": "Enregistrez une copie figée des soldes, écritures, taux, données des relevés et liens sources de la période. Les créances et factures fournisseurs sont incluses si vous y avez accès. Le fichier indique les sections exclues.",
