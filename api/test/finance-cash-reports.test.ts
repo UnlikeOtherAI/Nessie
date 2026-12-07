@@ -185,7 +185,9 @@ test('cash reports freeze exact currency exclusions, transfers and original down
     bookId: book.id, accountId: till.id, endOn: cashDate('2024-02-28'), closingAmount: '6', original,
     filename: 'test.csv', contentHash: createHash('sha256').update(original).digest('hex'), importedBy: user.id,
   } })
-  const receipt = { bookId: book.id, label: 'Till slip', issuedOn: openedOn, currency: 'GBP',
+  const receiptBytes = Buffer.from('%PDF-1.7\nTill slip')
+  const receipt = { bookId: book.id, original: receiptBytes, originalSha256: createHash('sha256').update(receiptBytes).digest('hex'),
+    label: 'Till slip', issuedOn: openedOn, currency: 'GBP',
     amount: '1', filename: 'receipt.pdf', mime: 'application/pdf' }
   await db.financeCashReceipt.createMany({ data: [receipt, { ...receipt, voidedAt: new Date() }] })
   await db.financeCashStatementLine.create({ data: { bookId: book.id, accountId: till.id, externalId: randomUUID(),
@@ -439,7 +441,7 @@ test('every researched country downloads its own monthly working papers through 
   const { app, basePath, scope } = await cashReportWorld(t)
   const models = effectiveAccountantModels('2026-11').filter(model => model.country)
   assert.equal(models.length, 28)
-  for (const model of models) {
+  for (const model of models) await t.test(model.id, async () => {
     const response = await app.inject(basePath + '/accountant-packages/' + model.id + '/2026-11')
     assert.equal(response.statusCode, 200, model.id)
     const zip = new AdmZip(response.rawPayload)
@@ -448,7 +450,7 @@ test('every researched country downloads its own monthly working papers through 
     assert.deepEqual(manifest.accountantReview, model.accountantReview)
     assert.equal(manifest.statutoryFiling, false)
     for (const part of model.parts) assert.ok(zip.getEntry(part.filename), part.filename)
-  }
+  })
   assert.equal((await app.inject(basePath + '/accountant-packages/accountant-gb/2025-11')).statusCode, 404)
 })
 
