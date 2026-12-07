@@ -47,7 +47,11 @@ const symbols: Readonly<Record<string, Glyph>> = {
   mobilePush: 'smartphone', pricing: 'sell', telemetry: 'show-chart', tools: 'build', zap: 'bolt',
   rocket: 'rocket-launch', note: 'edit-note', paperclip: 'attach-file', bookmark: 'bookmark-border',
   filter: 'filter-list', gauge: 'speed', automations: 'account-tree', apps: 'apps', aiModels: 'memory',
-  download: 'file-download',
+  download: 'file-download', flag: 'outlined-flag', flagged: 'flag', send: 'send', sent: 'send',
+  drafts: 'drafts', junk: 'report-gmailerrorred', spam: 'report-gmailerrorred', gmail: 'mail-outline',
+  outlook: 'apps', imap: 'alternate-email', reply: 'reply', forward: 'forward', warning: 'warning-amber',
+  alertTriangle: 'warning-amber', conversations: 'forum', squareCheck: 'check-box', doneAll: 'done-all',
+  allInbox: 'all-inbox', tag: 'tag', lockClosed: 'lock-outline',
 }
 const symbolFor = (name: string | undefined): Glyph | undefined =>
   name && Object.hasOwn(symbols, name) ? symbols[name] : undefined
@@ -458,6 +462,22 @@ function MenuCommandButton({ command, entry, revision, action, tint, leading = f
   )
 }
 
+const filterInboxMenuEntries = (entries: readonly MenuEntry[]): MenuEntry[] => entries.filter(entry => {
+  if (entry.kind === 'header' && entry.id === 'top') return false
+  if (entry.id.startsWith('inbox:project:') || entry.id === 'inbox:direct' || entry.id === 'inbox:shared') {
+    const unread = Number(entry.unread ?? 0)
+    if (!Number.isFinite(unread) || unread <= 0) return false
+  }
+  return true
+})
+
+const hasInboxMarkRead = (entry: MenuEntry) => {
+  if (!entry.id.startsWith('inbox:') && entry.id !== 'threads' && entry.id !== 'unread-messages') return undefined
+  return entry.context?.find(item => !item.disabled && (item.id.endsWith('#read') || item.id.includes('mark-read')))
+}
+
+export { AndroidChannelsInboxMenu, useChannelsInboxData } from './mail/AndroidInboxMenuSection'
+
 function MenuRow({
   entry, revision, action, tint, iconLane, language, first, register, move, finishDrag, setDragging,
 }: {
@@ -490,6 +510,7 @@ function MenuRow({
     register(entry.id, node)
   }, [anchorRef, entry.id, register])
   const commands = entry.commands.filter(command => command.id !== primary?.id && command.id !== disclosure?.id)
+  const quickRead = hasInboxMarkRead(entry)
   const top = !first && heading ? entry.kind === 'header' ? 10 : 6 : 0
   const backgroundColor = entry.selected ? tint.selection : entry.ancestor ? tint.ancestor : undefined
   return (
@@ -523,6 +544,13 @@ function MenuRow({
       )}
       {commands.map(command => <MenuCommandButton key={command.id} command={command} entry={entry}
         action={action} revision={revision} tint={tint} />)}
+      {quickRead ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={quickRead.label} focusable
+          onPress={() => action(quickRead.id, undefined, revision)}
+          android_ripple={{ color: tint.controlPressed }} style={styles.iconButton}>
+          <GlyphMark name="done-all" ink={tint.quiet} size={17} />
+        </Pressable>
+      ) : null}
       {entry.reorder?.actions.length ? (
         <ReorderControl entry={entry} revision={revision} move={move} tint={tint}
           finishDrag={finishDrag} setDragging={setDragging} />
@@ -541,8 +569,8 @@ export function AndroidMenuColumn({ snapshot, palette, action }: Props) {
   const value = useMemo(() => decode<MenuColumn>(snapshot, isMenu), [snapshot])
   const onLayout = usePresentation(value?.revision, value?.model.id, action)
   const tint = useColors(palette)
-  const entries = value?.model.entries
-  const lanes = useMemo(() => iconLanes(entries ?? []), [entries])
+  const entries = useMemo(() => filterInboxMenuEntries(value?.model.entries ?? []), [value])
+  const lanes = useMemo(() => iconLanes(entries), [entries])
   const revision = value?.revision
   const clearance = Math.max(0, Number(palette.clearance) || 0)
   const nodes = useRef(new Map<string, View>())
@@ -591,7 +619,7 @@ export function AndroidMenuColumn({ snapshot, palette, action }: Props) {
     <View onLayout={onLayout} style={[styles.fill, { backgroundColor: tint.surface }]}
       testID={`nessie.interface.menu.${value.model.id}`}>
       <FlatList accessibilityRole="list" accessibilityLabel={value.model.label}
-        scrollEnabled={dragRevision !== value.revision} keyboardShouldPersistTaps="handled" data={value.model.entries}
+        scrollEnabled={dragRevision !== value.revision} keyboardShouldPersistTaps="handled" data={entries}
         keyExtractor={entry => entry.id} contentContainerStyle={{ paddingBottom: clearance }}
         renderItem={({ item, index }) => <MenuRow entry={item} revision={value.revision} action={action}
           iconLane={lanes.has(item.id)} language={palette.language} first={index === 0}
