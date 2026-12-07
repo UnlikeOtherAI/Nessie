@@ -49,12 +49,13 @@ export const verifyTwoPeople = async ({ browser, ownerToken, projectId, shots, s
     return { ...page.latestVersion, text: await response.text() }
   }
   const savedWhen = async (test, what) => {
+    let last
     for (let attempt = 0; attempt < 120; attempt += 1) {
-      const current = await latest()
+      const current = last = await latest()
       if (test(current.text)) return current
       await new Promise((done) => setTimeout(done, 250))
     }
-    throw new Error(`never saved: ${what}`)
+    throw new Error(`never saved: ${what}; the newest version reads ${JSON.stringify(last?.text)}`)
   }
 
   const danas = await open(browser, dana, spaceId, file.id)
