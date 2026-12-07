@@ -431,3 +431,5 @@ for checkpoint-expiry limits and focused verification.
 
 Deployment prerequisites and focused verification are in
 [mail arrival events](testing/mail-arrival-events.md).
+
+On iOS, you can select and copy text from an HTML email, open an email link in the mailbox composer, and use **Load Remote Images** to show blocked images for that message.

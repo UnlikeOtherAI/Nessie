@@ -269,7 +269,8 @@ final class NativeClientsTests: ClientsFixtureCase {
         app.buttons["nessie.native.mail.folders"].firstMatch.waitAndTap()
         app.buttons["Studio reviews"].firstMatch.waitAndTap()
         mailRow("November colour proof").waitAndTap()
-        _ = content("Please review the proof.", in: app)
+        let message = app.textViews.matching(NSPredicate(format: "value CONTAINS %@", "Please review the proof.")).firstMatch
+        XCTAssertTrue(message.waitForExistence(timeout: 15), app.debugDescription)
         let file = app.buttons["nessie.native.mail.attachment.0"].firstMatch
         reveal(file, in: app)
         file.tap()
