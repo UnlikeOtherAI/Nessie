@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { getStoredJson, setStoredJson } from '../../../../lib/storage'
 import { ColumnEdgeResizer } from '../../../shared/ColumnEdgeResizer'
 import { FinderTreeDetail } from './FinderTreeDetail'
-import type { FinderMenus } from './finder-menu-types'
+import type { FinderRowMenus } from './finder-menu-types'
 import { FinderTreeSidebar } from './FinderTreeSidebar'
 import { FinderTreeVirtualDetail } from './FinderTreeVirtualDetail'
 import { ProjectDocumentsMenuPublisher } from './ProjectDocumentsMenuPublisher'
@@ -18,7 +18,7 @@ type FinderTreePaneProps = {
   createFolderColumnKey: string | null
   createFolderPending: boolean
   /** The Finder's one menu, for the tree's document and folder rows. */
-  menus?: Pick<FinderMenus, 'rowMenuButton' | 'rowProps'>
+  menus?: FinderRowMenus
   onCancelFolder: () => void
   onCreateSpace?: () => void
   onSubmitFolder: (name: string) => void

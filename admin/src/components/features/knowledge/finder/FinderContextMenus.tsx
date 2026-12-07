@@ -4,15 +4,13 @@ import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import type { KnowledgeAccessSummary } from '@nessie/schemas'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { useReindexPage, useRenamePage } from '../../../../facades/knowledge/finder-hooks'
 import { openFinderMenuTarget } from './openFinderMenuTarget'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useToasts } from '../../../../providers/ToastProvider'
-import { ContextMenu, type ContextMenuItem } from '../../../overlays/ContextMenu'
+import { ContextMenu } from '../../../overlays/ContextMenu'
 import { useContextMenu } from '../../../overlays/useContextMenu'
-import { ICONS, type IconName } from '../../../primitives/icons'
 import type { SidebarMenuAction } from '../../../shared/sidebar-menu/model'
 import { knowledgeKeys } from '../../../../facades/knowledge/keys'
 import { projectSettingsPath } from '../../../../navigation/project-sections'
@@ -43,7 +41,11 @@ import type {
   FinderRowMenuProps,
   UseFinderMenusOptions,
 } from './finder-menu-types'
-import { spaceAccessSummary } from './finder-menu-context'
+import {
+  contextMenuToSidebarActions,
+  finderTargetAccessSummary,
+  resolveFinderSpaceTarget,
+} from './finder-menu-context'
 export type {
   FinderMenuActiveTarget, FinderMenuColumnRef, FinderMenuRowRef,
 } from './finder-menu-target'
@@ -131,23 +133,9 @@ export const useFinderMenus = ({
   // ── What the current target is, in the builder's terms ───────────────────
   const menuTarget = useMemo(() => finderMenuTargetFor(active), [active])
 
-  const accessForTarget = useCallback((target: FinderMenuActiveTarget | null): KnowledgeAccessSummary | null => {
-    if (target?.kind === 'virtual' && target.row.access) {
-      return {
-        access: target.row.access,
-        mode: 'shared_to_me',
-        sharedByUserId: target.row.sharedByUserId ?? '',
-      }
-    }
-    const targetSpace = target?.kind === 'root' && target.row.kind === 'space' ? target.row.space : space
-    const targetPersonal = targetSpace?.metadata?.personal === true && targetSpace?.userId === me?.user.id
-    return targetSpace ? spaceAccessSummary(targetSpace, targetPersonal) : null
-  }, [me?.user.id, space])
-
   const openSharingFor = useCallback((target: FinderMenuActiveTarget | null) => {
-    const targetSpace = target?.kind === 'root' && target.row.kind === 'space' ? target.row.space : space
-    const targetPersonal = targetSpace?.metadata?.personal === true && targetSpace?.userId === me?.user.id
-    const access = accessForTarget(target)
+    const targetSpace = resolveFinderSpaceTarget(target, space, ownPersonal)
+    const access = finderTargetAccessSummary(target, space, ownPersonal)
     const mode = access?.mode ?? 'unknown'
     const page = target?.kind === 'pages'
       ? target.pages[0]
@@ -156,11 +144,11 @@ export const useFinderMenus = ({
         : undefined
     // The one branch the owner asked for: a document he may grant, or a
     // read-out of who is already in there.
-    if (page && sharingSurfaceFor(mode, targetPersonal) === 'grant') {
+    if (page && sharingSurfaceFor(mode, targetSpace?.personal ?? false) === 'grant') {
       setDialog({
         kind: 'share',
         pageId: page.id,
-        spaceId: targetSpace?.id,
+        spaceId: targetSpace?.spaceId,
         subjectKind: page.kind === 'folder'
           ? 'folder'
           : page.kind === 'file'
@@ -178,10 +166,10 @@ export const useFinderMenus = ({
         title: page?.title,
         subjectKind: page?.kind,
         projectName: targetSpace?.name ?? null,
-        spaceId: targetSpace?.id,
+        spaceId: targetSpace?.spaceId,
       })
     }
-  }, [accessForTarget, me?.user.id, space])
+  }, [ownPersonal, space])
 
   const openSharing = useCallback(() => openSharingFor(active), [active, openSharingFor])
 
@@ -191,11 +179,11 @@ export const useFinderMenus = ({
     const first = pages[0]
     const virtualRow = target?.kind === 'virtual' ? target.row : undefined
     const rootRow = target?.kind === 'root' ? target.row : undefined
-    const targetSpace = rootRow?.kind === 'space' ? rootRow.space : space
+    const targetSpace = resolveFinderSpaceTarget(target, space, ownPersonal)
     const parentPageId = target?.kind === 'background' && target.column.kind === 'folder'
       ? target.column.parentPageId
       : first?.parentPageId ?? null
-    const spaceId = first?.spaceId ?? targetSpace?.id ?? ''
+    const spaceId = first?.spaceId ?? targetSpace?.spaceId ?? ''
 
     return {
       copyLink: () => {
@@ -209,13 +197,13 @@ export const useFinderMenus = ({
       download: () => virtualRow ? pageActions.downloadPage(virtualRow.id)
         : pageActions.selectAction('download', pages),
       getInfo: () => {
-        const info = infoTargetFor({ first, rootRow, space: targetSpace, virtualRow })
+        const info = infoTargetFor({ first, rootRow, space, virtualRow })
         if (info) {
           setDialog({
             indexing: first?.indexing ?? virtualRow?.indexing,
             kind: 'info',
             pageId: first?.id ?? virtualRow?.id,
-            spaceId: targetSpace?.id,
+            spaceId: targetSpace?.spaceId,
             target: info,
           })
         }
@@ -285,8 +273,8 @@ export const useFinderMenus = ({
         void queryClient.invalidateQueries({ queryKey: knowledgeKeys.root })
         void queryClient.invalidateQueries({ queryKey: knowledgeKeys.latest() })
         void queryClient.invalidateQueries({ queryKey: knowledgeKeys.sharedWithMe })
-        if (targetSpace?.id) {
-          void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pages(targetSpace.id) })
+        if (targetSpace?.spaceId) {
+          void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pages(targetSpace.spaceId) })
         }
       },
       remove: () => pageActions.selectAction('delete', pages),
@@ -332,14 +320,14 @@ export const useFinderMenus = ({
     documentTriggerFor, failed, knowledge, me?.user.id, navigate, onConvertToSpreadsheet,
     onCreateRootFolder, onCreateWireframe, onCreateSpreadsheet, onImportSpreadsheet, onNewFolderIn, onOpenArchive,
     onCreateTable, onOpenRoot, onRefresh, onUploadFiles,
-    openDocument, openSharingFor, pushToast, t,
+    openDocument, openSharingFor, ownPersonal, pushToast, t,
     queryClient, reindex, removeShare, renderMoveTo, space, onUnarchive, pageActions,
   ])
 
   const items = useMemo(() => (menuTarget
     ? buildFinderMenu({
       capabilities: {
-        accessMode: accessForTarget(active)?.mode ?? 'unknown',
+        accessMode: finderTargetAccessSummary(active, space, ownPersonal)?.mode ?? 'unknown',
         actorIsPerson: true,
         canCreateDocumentTriggers: offersDocumentTrigger,
         canManageAccess: space?.canManageAccess ?? false,
@@ -349,7 +337,7 @@ export const useFinderMenus = ({
       handlers: handlersForTarget(active),
       target: menuTarget,
     })
-    : []), [accessForTarget, active, handlersForTarget, menuTarget, offersDocumentTrigger, ownPersonal, space])
+    : []), [active, handlersForTarget, menuTarget, offersDocumentTrigger, ownPersonal, space])
 
   const renameProps = useCallback((pageId: string): FinderRowRename | undefined => {
     if (renamingId !== pageId) return undefined
@@ -408,38 +396,21 @@ export const useFinderMenus = ({
     const target = targetFor(input)
     const builtTarget = finderMenuTargetFor(target)
     if (!builtTarget) return []
-    const targetSpace = target.kind === 'root' && target.row.kind === 'space' ? target.row.space : space
-    const targetPersonal = targetSpace?.metadata?.personal === true && targetSpace?.userId === me?.user.id
+    const targetSpace = resolveFinderSpaceTarget(target, space, ownPersonal)
     const menuItems = buildFinderMenu({
       capabilities: {
-        accessMode: accessForTarget(target)?.mode ?? 'unknown',
+        accessMode: finderTargetAccessSummary(target, space, ownPersonal)?.mode ?? 'unknown',
         actorIsPerson: true,
         canCreateDocumentTriggers: target.kind === 'pages' ? offersDocumentTrigger : false,
         canManageAccess: targetSpace?.canManageAccess ?? false,
-        canShare: targetPersonal,
+        canShare: targetSpace?.personal ?? false,
         canWrite: targetSpace?.canWrite ?? false,
       },
       handlers: handlersForTarget(target),
       target: builtTarget,
     })
-    const convert = (entry: ContextMenuItem): SidebarMenuAction | null => {
-      if (entry.kind === 'separator' || entry.kind === 'heading') return null
-      if (entry.kind === 'submenu') {
-        const subItems = entry.items.map(convert).filter((value): value is SidebarMenuAction => value !== null)
-        if (!subItems.length) return null
-        return { id: entry.id, label: entry.label, icon: entryIconName(entry), items: subItems, onPress: () => undefined }
-      }
-      return {
-        id: entry.id,
-        label: entry.label,
-        icon: entryIconName(entry),
-        disabled: entry.kind === 'item' ? entry.disabled : false,
-        tone: entry.kind === 'item' && entry.destructive ? 'danger' : 'default',
-        onPress: entry.onSelect,
-      }
-    }
-    return menuItems.map(convert).filter((value): value is SidebarMenuAction => value !== null)
-  }, [accessForTarget, handlersForTarget, me?.user.id, offersDocumentTrigger, space, targetFor])
+    return contextMenuToSidebarActions(menuItems)
+  }, [handlersForTarget, offersDocumentTrigger, ownPersonal, space, targetFor])
 
   const backgroundProps = useCallback(
     (column: FinderMenuColumnRef): FinderBackgroundMenuProps => ({
@@ -536,24 +507,4 @@ export const useFinderMenus = ({
   return { backgroundProps, dialogs, rowActions, rowMenuButton, rowProps,
     selectAction: pageActions.selectAction, downloadPending: pageActions.downloadPending,
     pageActionOpen: pageActions.pageActionOpen }
-}
-
-const lucideNames = new Map(Object.entries(ICONS).map(([name, component]) => [component, name]))
-
-const entryIconName = (
-  entry: Extract<ContextMenuItem, { kind: 'item' } | { kind: 'radio' } | { kind: 'submenu' }>,
-): IconName => {
-  if (entry.iconName) return entry.iconName
-  if (entry.kind === 'item') {
-    if (entry.outlineIcon) {
-      const match = lucideNames.get(entry.outlineIcon as never)
-      if (match) return match as IconName
-    }
-    if (entry.icon) {
-      const match = lucideNames.get(entry.icon as never)
-      if (match) return match as IconName
-      return entry.icon.iconName as IconName
-    }
-  }
-  return 'ellipsis'
 }

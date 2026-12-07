@@ -293,6 +293,39 @@ check(
   gate([:])?.ticketPath == "/projects/" + project + "/board?task=TASK%201/x",
   "the notice points at the ticket on its board")
 
+let mentionMarked = inA.markedUp(
+  ChatMentions.markdown("Ask @Me Myself, @Helper and @Me Myself – PA"),
+  message: .null
+)
+let mentionTargets = mentionMarked.runs.compactMap { run -> String? in
+  guard let link = run.link, link.scheme == ChatMentions.scheme else { return nil }
+  return link.absoluteString
+}
+check(
+  mentionTargets == [
+    "nessie-chat-mention://person/\(me)",
+    "nessie-chat-mention://agent/\(helper)",
+    "nessie-chat-mention://agent/\(paAgent)",
+  ],
+  "unambiguous person, agent and PA mentions link with their chat schemes"
+)
+
+let disambiguatedMarked = inA.markedUp(
+  ChatMentions.markdown("Ask @Alex Example"),
+  message: object([
+    "metadata": object(["mentions": object(["userIds": .array([text(alex)])])]),
+    "editedAt": .null,
+  ])
+)
+let disambiguatedTargets = disambiguatedMarked.runs.compactMap { run -> String? in
+  guard let link = run.link, link.scheme == ChatMentions.scheme else { return nil }
+  return link.absoluteString
+}
+check(
+  disambiguatedTargets == ["nessie-chat-mention://person/\(alex)"],
+  "duplicate person names disambiguate through message mention metadata"
+)
+
 if failures > 0 {
   print("\(failures) composer contract check(s) failed")
   exit(1)

@@ -114,10 +114,14 @@ enum ChatComposerSheet: String, Identifiable {
       fileRows
       inputBar
     }
-    .padding(.horizontal, 12).padding(.vertical, 6)
+    .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, composing ? 10 : 8)
     .sheet(
       item: presented, onDismiss: { NativeChatStatusInk.refresh?() },
-      content: { destination in sheetContent(destination).background(NativeChatStatusInkObserver()) })
+      content: { destination in
+        sheetContent(destination)
+          .environment(\.colorScheme, palette.contentScheme)
+          .background(NativeChatStatusInkObserver())
+      })
     .fileImporter(isPresented: $showFiles, allowedContentTypes: [.item], allowsMultipleSelection: true) { result in
       guard case .success(let urls) = result else { return }
       Task { await model.attach(urls: urls) }

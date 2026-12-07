@@ -217,7 +217,7 @@ struct NativeChatPage: View {
           .frame(maxWidth: .infinity, maxHeight: .infinity)
           .foregroundStyle(palette.text)
           .tint(palette.link)
-          .background(palette.surface)
+          .background { palette.surface.ignoresSafeArea() }
           .modifier(ConversationBarToolbar(
             enabled: bar == nil, state: barState, perform: { conversation.perform($0) }))
           .modifier(ConversationPresentations(controller: conversation, api: api, identity: identity))
@@ -265,6 +265,7 @@ struct NativeChatPage: View {
           }
         },
         close: { account = false })
+        .environment(\.colorScheme, palette.contentScheme)
         .background(NativeChatStatusInkObserver())
     }
     .tint(palette.link)

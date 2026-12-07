@@ -208,7 +208,11 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     }
     pad?.paletteChanged()
     let surface = UIColor(palette.surface)
+    let list = UIColor(palette.list)
+    for case let home as HomeScreenController in screens { home.updateSurface(list) }
+    for case let menu as MenuScreenController in screens { menu.updateSurface(list) }
     for case let web as WebScreenController in screens { web.surface = surface }
+    for case let chat as ChatScreenController in screens { chat.updateSurface(surface) }
     overlay.backgroundColor = surface
   }
 

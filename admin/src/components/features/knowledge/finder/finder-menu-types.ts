@@ -56,6 +56,9 @@ export type FinderMenus = {
   dialogs: ReactNode
 }
 
+export type FinderRowMenus = Pick<FinderMenus, 'rowMenuButton' | 'rowProps'>
+  & Partial<Pick<FinderMenus, 'rowActions'>>
+
 /**
  * Everything the host contributes. All of it is optional, and an item whose
  * doorway is missing is **absent from the menu** rather than inert — so a host

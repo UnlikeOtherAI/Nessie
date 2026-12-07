@@ -479,7 +479,9 @@ const AuthenticatedAdminShellLayout = () => {
     .join(' ');
 
   return (
-    <CollapsedPickerPresentation.Provider value={readNativeShellInfo()?.channelPanels === 1 ? NativeChannelPanel : null}>
+    <CollapsedPickerPresentation.Provider
+      value={readNativeShellInfo()?.channelPanels === 1 ? NativeChannelPanel : null}
+    >
     <DashboardRealtimeProvider>
     <AgentIdentityProvider>
     <PresenceProvider>

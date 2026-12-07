@@ -273,7 +273,8 @@ export const NativeScreenBarRow = ({
                     disabled={entry.disabled} key={entry.key} onPress={entry.onPress}
                     style={({ pressed }) => [
                       styles.menuRow,
-                      entry.disabled ? { opacity: 0.45 } : pressed ? { backgroundColor: withOpacity(menuInk, 0.08) } : null,
+                      entry.disabled ? { opacity: 0.45 }
+                        : pressed ? { backgroundColor: withOpacity(menuInk, 0.08) } : null,
                     ]}>
                     {glyph ? <MaterialIcons color={tint} name={glyph} size={19} /> : null}
                     <View style={styles.menuLabelColumn}>
