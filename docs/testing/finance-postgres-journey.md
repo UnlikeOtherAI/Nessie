@@ -11,6 +11,8 @@ Access to inspect the employee’s cash and payroll role assignments as the fixt
 The loopback companion supplies a signed UOA roster for that team. The employee
 session can open its own desk and receives a refusal on staff payroll routes.
 
+Run `node admin/e2e/finance-journey/payroll-people-import.mjs` with the companion’s admin port in `NESSIE_ADMIN_PORT`. The check imports a new pay number linked to an active team member, verifies the declared payslip name and selected subject, then reopens the receipt from Past imports and undoes it.
+
 On Maxis, the reserved journey ports are 56440 and 56441. Set these
 environment variables in both shells and build the workspace prerequisites
 before starting the companion.

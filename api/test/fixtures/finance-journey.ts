@@ -33,6 +33,7 @@ import { openFinanceJourneyMailbox, journeyRecipient } from './finance-journey-m
 import { registerFinanceNativeRoutes } from '../../src/routes/finance-native.js'
 import type { RouteDeps } from '../../src/routes/types.js'
 import { installJourneySession, journeyLifetime } from './finance-journey-session.js'
+import { registerTeamMembersRoutes } from '../../src/routes/team-members.js'
 import { openJourneyRoster } from './finance-journey-roster.js'
 import { createJourneyEmployee, createJourneyEmployeeAuthority, seedJourneyPayroll } from './finance-journey-payroll.js'
 import { createRateLimiter } from '../../src/services/rate-limit.js'
@@ -115,7 +116,8 @@ const openFinanceJourney = async () => {
     // Receipt suggestions call whichever real model the environment names, and report none when it names none.
     const runtime = loadConfig()
     const mode = process.env.NESSIE_MODE === 'local' ? runtime.mode : session.config.mode
-    const deps = { ...session, ...verification, fileService,
+    const deps = { ...session, uoaAssuranceResolver: f.human.resolver, ...verification,
+      payrollRosterTransport: roster.transport, fileService,
       config: { ...session.config, api: runtime.api, model: runtime.model, mode },
       rateLimiter: createRateLimiter(prisma),
       ...createRequestHelpers(prisma, f.human.admission), humanAuthority: f.human.admission,
@@ -124,6 +126,7 @@ const openFinanceJourney = async () => {
       crmEndpoint: f.serviceDeps.deepCrm.mcpUrl })
     registerFinanceClientRoutes(app, deps, f.service)
     registerFinanceDraftRoutes(app, deps, draftService)
+    registerTeamMembersRoutes(app, deps, roster.transport)
     registerFinanceTeamAccessRoutes(app, deps, roster.transport)
     mailbox = await openFinanceJourneyMailbox({ prisma, organizationId: org.id, teamId: team.id, localPath,
       encryption: f.serviceDeps.encryptionKeyRing })

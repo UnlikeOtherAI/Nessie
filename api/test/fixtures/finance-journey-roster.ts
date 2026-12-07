@@ -30,7 +30,8 @@ export function openJourneyRoster(operator: Human, employee: Human) {
       if (caller.human.state.unavailable) return new Response(null, { status: 503 })
       caller.human.verifyRequest(url, init)
     } catch { return new Response(null, { status: 403 }) }
-    const data = people.filter(({ human }) => current(human)).map(({ human, name }) => ({
+    const subjects = url.searchParams.get('subject_ids')?.split(',')
+    const data = people.filter(({ human }) => current(human) && (!subjects || subjects.includes(human.identity.subject))).map(({ human, name }) => ({
       subject: human.identity.subject, orgRole: human.state.role, teamRole: human.state.teamRoles[teamId],
       status: 'ACTIVE', displayName: name,
     }))
