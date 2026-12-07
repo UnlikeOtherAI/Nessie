@@ -303,9 +303,10 @@ export const FileNodeViewer = ({
           ) : (previewKind === 'audio' || previewKind === 'video') && downloadPath ? (
             <StreamingMediaPreview key={downloadPath} path={downloadPath} token={token}
               kind={previewKind} filename={page.title} fallback={unavailablePreview(commonT('textPreview.unavailable'))} />
-          ) : htmlPreview && downloadPath && onSaveHtml ? (
+          ) : htmlPreview && downloadPath ? (
             <HtmlFileViewer
-              canWrite={canWrite}
+              key={page.id}
+              canWrite={canWrite && Boolean(onSaveHtml)}
               downloadPath={downloadPath}
               onClosePreview={() => setHtmlPreviewOpen(false)}
               onSave={onSaveHtml}

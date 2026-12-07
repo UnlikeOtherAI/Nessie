@@ -155,6 +155,8 @@
   "openAsSpreadsheet": "Als Spreadsheet öffnen",
   "editTextFile": "Textdatei bearbeiten",
   "htmlPreview": "HTML-Vorschau",
+  "interactiveHtml": "Interaktive Vorschau",
+  "editHtmlSource": "HTML-Quelltext bearbeiten",
   "editHtml": "HTML bearbeiten",
   "htmlLoadError": "Die HTML-Datei konnte nicht geladen werden. Laden Sie sie herunter, um sie vollständig anzusehen.",
   "htmlSaveError": "HTML konnte nicht gespeichert werden.",
