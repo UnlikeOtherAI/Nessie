@@ -43,7 +43,7 @@
         "<strong>내 설정</strong> → <strong>알림</strong>을 여세요. 같은 제어 기능은 <strong>프로필</strong>에도 있습니다. 변경 사항은 변경하는 즉시 저장됩니다."
       ],
       "items": [
-        "<strong>푸시</strong>에서 <strong>푸시 사용</strong>을 사용해 전달을 제어하세요. <strong>알림 받을 항목</strong>에서 <strong>채널 메시지</strong> 또는 <strong>멘션</strong>과 같이 원하는 종류를 선택하세요. 푸시 알림에 메시지 텍스트가 표시되지 않게 하려면 <strong>메시지 텍스트 표시</strong>를 끄세요.",
+        "<strong>푸시</strong>에서 <strong>푸시 사용</strong>을 사용해 전달을 제어하세요. <strong>알림 받을 항목</strong>에서 <strong>채널 메시지</strong> 또는 <strong>멘션</strong>과 같이 원하는 종류를 선택하세요. 푸시 알림에 메시지 텍스트가 표시되지 않게 하려면 <strong>메시지 텍스트 표시</strong>를 끄세요. 다이렉트 메시지 알림에는 대화 이름이 보낸 사람의 이름과 다를 때만 대화 이름이 표시됩니다.",
         "<strong>방해 금지 시간</strong>을 켜고 <strong>시작</strong>, <strong>종료</strong> 및 <strong>시간대</strong>를 선택해 일정에 따라 전달을 조용히 하세요.",
         "Nessie 기기 전체에서 일시중지하려면 <strong>집중 모드</strong> → <strong>방해 요소 일시중지</strong>를 사용하세요. 끌 때까지 푸시 알림, 앱 배지 및 읽지 않음 강조 표시가 일시중지됩니다.",
         "지원되는 브라우저에서 <strong>브라우저 알림</strong>을 켜고 브라우저가 요청하면 알림을 허용하세요. 이전에 차단했다면 브라우저 설정에서 권한을 변경하세요."
