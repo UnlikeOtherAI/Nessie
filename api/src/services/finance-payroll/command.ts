@@ -9,17 +9,21 @@ import { prepareFinanceNativeAccess } from '../finance-native-access.js'
 import { conflict, digest, normalizePay, PayrollError, entryRecord, invalid, missing, payslip,
   slipInclude } from './records.js'
 import { commandRules, payrollRules, wasPreparedBy } from './access.js'
+import { approveDepartments } from '../payroll-setup/approvals.js'
+import { effectiveEmployer, effectivePayrollSettings } from '../payroll-setup/settings.js'
 import { entryTerm, saveEntry } from './entries.js'
 
 export async function applyPayrollCommand(tx: Prisma.TransactionClient, bookId: string, actorId: string, command: PayrollCommand) {
   if (command.action === 'employee') {
-    return (await tx.payrollEmployee.create({ data: { bookId, employeeNumber: command.employeeNumber,
-      uoaSubject: command.uoaSubject ?? null } })).id
+    if (!await tx.payrollEmployer.findFirst({ where: { id: command.employerId, bookId } })) return missing()
+    return (await tx.payrollEmployee.create({ data: { bookId, employerId: command.employerId, employeeNumber: command.employeeNumber, uoaSubject: command.uoaSubject ?? null } })).id
   }
   if (command.action === 'terms') {
     const { employeeId, currency, jobTitle, country, frequency } = command
-    if (!await tx.payrollEmployee.findFirst({ where: { bookId, id: employeeId },
-      select: { id: true } })) return missing()
+    const person = await tx.payrollEmployee.findFirst({ where: { bookId, id: employeeId }, include: { employer: true } })
+    if (!person?.employer || person.employer.country !== country) return invalid()
+    if (command.departmentId && !await tx.payrollDepartment.findFirst({
+      where: { id: command.departmentId, bookId, employerId: person.employer.id, archived: false } })) return missing()
     const effectiveOn = new Date(command.effectiveOn)
     // Earlier terms may be recorded for unused dates. A signed-off entry retains the terms used to approve it.
     const next = await tx.payrollTerm.findFirst({ where: { bookId, employeeId, effectiveOn: { gt: effectiveOn } },
@@ -29,27 +33,28 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient, bookId: 
         { startOn: { lt: next.effectiveOn } }) } },
     select: { id: true } })) return conflict()
     const basePay = normalizePay(currency, command.basePay)
-    return (await tx.payrollTerm.create({ data: { bookId, employeeId, effectiveOn, currency, jobTitle, country,
-      frequency, basePay } })).id
+    return (await tx.payrollTerm.create({ data: { bookId, employeeId, departmentId: command.departmentId, effectiveOn, currency, jobTitle, country, frequency, basePay } })).id
   }
   if (command.action === 'period') {
     if (command.startOn > command.endOn) return invalid()
-    return (await tx.payrollPeriod.create({ data: { bookId, currency: command.currency,
-      startOn: new Date(command.startOn),
+    const payOn = new Date(command.payOn)
+    await effectiveEmployer(tx, bookId, command.employerId, payOn)
+    const settings = await effectivePayrollSettings(tx, bookId, payOn)
+    return (await tx.payrollPeriod.create({ data: { bookId, employerId: command.employerId, secondApprover: settings.secondApprover, currency: command.currency, startOn: new Date(command.startOn),
       endOn: new Date(command.endOn), payOn: new Date(command.payOn) } })).id
   }
   const period = await tx.payrollPeriod.findFirst({ where: { id: command.periodId, bookId } })
-  if (!period) return missing()
+  if (!period?.employerId) return missing()
   if (period.version !== command.version) return conflict()
   if (command.action === 'entry') return saveEntry(tx, period, command)
   if (command.action === 'correct') {
     if (period.status !== 'finalized') return conflict()
-    return (await tx.payrollPeriod.create({ data: { bookId, correctsPeriodId: period.id, reason: command.reason,
+    return (await tx.payrollPeriod.create({ data: { bookId, employerId: period.employerId, secondApprover: (await effectivePayrollSettings(tx, bookId, period.payOn)).secondApprover, correctsPeriodId: period.id, reason: command.reason,
       currency: period.currency, startOn: period.startOn, endOn: period.endOn, payOn: period.payOn } })).id
   }
   const approving = command.action === 'approve'
   if (period.status !== (approving ? 'draft' : 'approved')) return conflict()
-  if (approving && await wasPreparedBy(tx, bookId, period.id, actorId)) throw new PayrollError('second_approver')
+  if (approving && period.secondApprover && await wasPreparedBy(tx, bookId, period.id, actorId)) throw new PayrollError('second_approver')
   if (approving) await checkPreparedTime(tx, period)
   const entries = await tx.payrollEntry.findMany({ where: { bookId, periodId: period.id }, include: slipInclude })
   if (!entries.length) return invalid()
@@ -63,6 +68,7 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient, bookId: 
       await tx.payrollEntry.update({ where: { id: entry.id }, data: { slipDigest } })
     }
   }
+  if (approving && !await approveDepartments(tx, period, actorId, entries.map(e => e.term.departmentId))) return period.id
   await tx.payrollPeriod.update({ where: { id: period.id }, data: transition })
   return period.id
 }
@@ -146,7 +152,7 @@ export async function saveCalculatedPayrollEntry(db: PrismaClient, actor: Author
   return writePayroll(db, actor, { key, action: 'calculate', intent: { periodId, employeeId, version, intent },
     run: async (tx, bookId) => {
       const period = await tx.payrollPeriod.findFirst({ where: { id: periodId, bookId } })
-      if (!period) return missing()
+      if (!period?.employerId) return missing()
       if (period.version !== version || period.status !== 'draft' || period.correctsPeriodId) return conflict()
       const termId = await entryTerm(tx, period, employeeId)
       const term = await tx.payrollTerm.findUniqueOrThrow({ where: { bookId_employeeId_id: { bookId, employeeId,

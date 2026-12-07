@@ -2,6 +2,8 @@ import { registerPayrollTimeRoutes } from './finance-payroll-time.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { PayrollRequestSchema } from '@nessie/schemas/finance-payroll-records'
+import { PayrollSetupRequestSchema } from '@nessie/schemas/finance-payroll-setup'
+import { readPayrollSetup, savePayrollSetup } from '../services/payroll-setup/settings.js'
 import { savePayroll } from '../services/finance-payroll/command.js'
 import { payrollAccess, payrollHome, payrollPeriod, readPayslip } from '../services/finance-payroll/read.js'
 import { readablePayslip } from '../services/finance-payroll/records.js'
@@ -17,6 +19,14 @@ export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps) {
   const run = createFinanceNativeRouteBoundary(deps)
   const base = '/api/finance/payroll'
   const empty = z.object({}).strict(), params = z.object({ id: z.string().uuid() }).strict()
+  app.get(base + '/setup', (request, reply) => run(request, reply, false, async actor => {
+    if (parse(empty, request.query, reply)) return readPayrollSetup(deps.prisma, actor)
+  }))
+  app.post(base + '/setup', (request, reply) => run(request, reply, true, async actor => {
+    if (!parse(empty, request.query, reply)) return
+    const input = parse(PayrollSetupRequestSchema, request.body, reply)
+    if (input) return savePayrollSetup(deps.prisma, actor, input.key, input.command)
+  }))
   app.get(base + '/access', (request, reply) => run(request, reply, false, async actor => {
     if (parse(empty, request.query, reply)) return payrollAccess(deps.prisma, actor)
   }))

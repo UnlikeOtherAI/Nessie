@@ -4,6 +4,7 @@ import { ConnectedFinanceNativeProvider } from '../../components/features/financ
 import { useFinanceNativeIntegration } from '../../components/features/finance/native-summary/integration'
 import { FinanceNativeIssuerPage } from '../../components/features/finance/native-issuer'
 import { FinanceLiveHelp } from '../../components/features/finance/help/FinanceLiveHelp'
+import PayrollSetupPanel from '../../components/features/finance/payroll-setup/PayrollSetupPanel'
 import { BankConnections } from '../../components/features/finance/bank/BankConnections'
 import { CashReportingPreferences } from '../../components/features/finance/cash/CashReportingPreferences'
 import { CashLabelPreferences } from '../../components/features/finance/cash/CashLabelPreferences'
@@ -51,7 +52,7 @@ function SettingsContent() {
   const { pathname } = useLocation()
   const open = useOpenRoute()
   const [section, setSection] = useTabParam('section', financeSettingsTabs, 'banks',
-    { clears: ['tab', 'ratePage', 'rateFrom', 'rateTo', 'rateDate', 'proposal', 'bankReturn', 'add'] })
+    { clears: ['tab', 'ratePage', 'rateFrom', 'rateTo', 'rateDate', 'proposal', 'bankReturn', 'add', 'employer'] })
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
     <ScreenHeader title={t('bankSettings.settings')} onBack={() => { void open('/admin') }} leading={<Icon name="settings" size="lg" />} />
     <PageBody>{enabled ? <>
@@ -64,6 +65,7 @@ function SettingsContent() {
         {section === 'reporting' && <CashReportingPreferences />}
         {section === 'labels' && <CashLabelPreferences />}
         {section === 'issuer' && <FinanceNativeIssuerPage {...issuer} embedded />}
+        {(section === 'payroll' || section === 'employers') && <PayrollSetupPanel section={section}/>}
         {section === 'ledger' && <LedgerSettings />}
       </div>
     </> : <p role="status">{t('cash.denied')}</p>}</PageBody>
