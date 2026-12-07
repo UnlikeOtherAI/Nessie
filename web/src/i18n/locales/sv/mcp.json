@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Starta och styra kodningsarbete, begära behållna importer och dra tillbaka importbehörigheter där detta tillåts. Kodningsarbete kan ändra filer eller köra komandon. Att läsa historik kräver en egen behörighet.",
         "financeRead": "Läs teamets Finance-poster, rapporter och förhandsvisningar av valutasomställningar inom dina behörigheter. Kunduppgifter kräver dessutom Read Clients.",
         "financeWrite": "Förbered Finance-poster och spara rapportinställningar, exporter och utkast till fakturor. Granskning av bank-CSV-filer och läsning av sparade rapportexporter kräver båda Finance-behörigheterna. En person importerar fortfarande utdrag och godkänner finansiella åtgärder.",
-        "mailRead": "Söka och läsa aktiv post i de brevlådor du godkänner separat."
+        "mailRead": "Sök och läs livepost i brevlådor som du godkänner eller som kontoinställningen för åtkomst gör tillgänglig."
       },
       "missingScope": "Ett anrop utan den omfattning det behöver kommer tillbaka som ett verktygsresultat som anger vilken omfattning som ska efterfrågas, inte som ett transportfel, så att modellen kan rapportera något användbart i stället för att försöka igen mot en vägg.",
       "trackers": "Det finns ingen separat familj av verktyg för externa spårare. En tavla är en tavla oavsett om dess uppgifter har sitt ursprung i Nessie eller speglas från Linear, Jira, GitHub eller Trello, så en verktygsuppsättning täcker båda, och varje uppgift säger vilken den är. Det som skiljer är skrivningen: en tavla som speglas från en skrivskyddad källa vägrar en skrivning med ord, och säger till agenten att det andra systemet äger ärendet och att ett nytt försök inte hjälper."
+    },
+    "inheritance": {
+      "heading": "Åtkomst för parkopplade appar (Let paired apps use my access)",
+      "body": "Aktivera detta i Inställningar ‡ Säkerhet ‡ Nessie MCP. Befintliga och framtida appar som är parade med en enhet utan token- eller resursbegränsningar kan använda dina aktuella behörigheter i de team som de behörigen har tillgång till. OAuth-appar behåller de scopes som finns på sin aktuella token och för den endpoint som den utfärdades för. Appar som är parade till en specifik teamendpoint behåller sina ursprungliga behörigheter.",
+      "limits": "Teammedlemskap och åtkomst till varje resurs gäller fortfarande. Med <code>mail_read</code> kan behöriga appar läsa din egen anslutna brevlåda samt alla gemensamma brevlådor som du har läsbehörighet till i det behöriga teamet. Stäng av inställningen här för att återställa varje apps ursprungliga scopes och brevlådaval, eller åsidosätt enskilda appar."
     },
     "publishing": {
       "heading": "Att publicera ett dokument är ett godkännande, aldrig en omfattning",

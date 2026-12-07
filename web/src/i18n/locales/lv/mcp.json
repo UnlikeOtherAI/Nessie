@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Sākt un vadīt kodēšanas darbu, pieprasīt saglabātos importus un atsaukt importu piešķīrumus, kur tas ir atļauts. Kodēšanas darbs var mainīt datnes vai izpildīt komandas. Vēstures lasīšanai ir nepieciešama atsevišķa atļauja.",
         "financeRead": "Lasīt izvēlētās komandas Finanšu ierakstus, atskaites un valūtas konversijas priekšskatījumus saskaņā ar jūsu tiesībām. Klientu detaļām ir nepieciešama arī Lasīt klientus.",
         "financeWrite": "Sagatavot Finanšu ierakstus un saglabāt atskaišu iestatījumus, eksportus un rēķinu melnrakstus. Bankas CSV datņu pārskatīšanai un saglabāto atskaišu eksportu lasīšanai ir nepieciešami abi Finanšu tvērumi. Persona joprojām importē izrakstus un apstiprina finanšu darbības.",
-        "mailRead": "Meklēt un lasīt reāllaika pasta ziņas kastēs, ko jūs atsevišķi esat apstiprinājis."
+        "mailRead": "Meklējiet lasiet reāllaika e-pastu pasta kastītēs, kuras esat apstiprinājuši vai kuras piekļuves konta iestatījums padara pieejamu."
       },
       "missingScope": "Izsaukums bez nepieciešamās darbības jomas atgriežas kā rīka rezultāts, kas nosauc darbības jomu, kas jāprasa, nevis kā transporta kļūda, tāpēc modelis var ziņot par noderīgu lietu, nevis mēģināt atkārtoti līdz sienai.",
       "trackers": "Ārējiem izsekotājiem nav atsevišķas rīku saimes. Dēlis ir dēlis neatkarīgi no tā, vai tā uzdevumi radušies Nessie vai atspoguļoti no Linear, Jira, GitHub vai Trello, tāpēc viena rīku kopa aptver abus, un katrs uzdevums norāda, kas tas ir. Atšķiras rakstīšana: dēlis, kas atspoguļots no tikai lasāma avota, noraida rakstīšanu vārdos, aģentam sakot, ka uzdevumu pieder cita sistēma un ka atkārtošana nepalīdzēs."
+    },
+    "inheritance": {
+      "heading": "Savienoto lietotņu piekļuve (Let paired apps use my access)",
+      "body": "Ieslēdziet to savos iestatījumos ‹ Drošība › Nessie MCP. Līdzšinējām un turpmākajām ierīcēm sapārotajām lietotnēm, kurām nav pilnvaru vai resursu ierobežojumu, var izmantot jūsu pašreizējās atļaujas tās komandās, kurās tām ir piešķirtas pilnvaras. OAuth lietotnes saglabā savā pašreizējā marķierī noteiktos apjomus (scopes) un galapunktu, kuram tas izdots. Lietotnēm, kas sapārotas ar konkrētu komandas galapunktu, saglabājas to sākotnējās piešķirtās pilnvaras.",
+      "limits": "Vēl ir jāievēro dalība komandā un piekļuve katram resursam. Ar <code>mail_read</code> atbilstošās lietotnes var lasīt jūsu pašu savienoto pasta kastīti un jebkuru koplietoto pasta kastīti, kuru varat lasīt pilnvarotajā komandā. Izslēdziet šo iestatījumu šeit, lai atjaunotu katras lietotnes sākotnējos apjomus (scopes) un pasta kastīšu izvēli, vai atsaukt atsevišķu lietotni."
     },
     "publishing": {
       "heading": "Dokumenta publicēšana ir apstiprinājums, nekad darbības joma",
