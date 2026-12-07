@@ -890,6 +890,26 @@ test('paired debt adjustments retain document scope, late review and original re
   assert.deepEqual(issuedCredit.document.value.economicDebtor, fixture.debtorReference)
   assert.deepEqual(issuedCredit.document.value.association.client, target)
 
+  const directQuery = { ...grouping, expectedRevision: 2, target: fixture.debtorReference }
+  const directReview = await reviewGrouping(directQuery)
+  assert.equal(directReview.isError, false, JSON.stringify(directReview.data))
+  const directCommand = { ...directQuery, documentKind: 'invoice', key: randomUUID(),
+    reviewHash: directReview.data.reviewHash }
+  const saveGrouping = 'nessie_finance_association_save'
+  await refusal(run(reader, 'write', saveGrouping, { command: directCommand }), { scope: 'finance_write' })
+  assert.equal((await run(writer, 'write', saveGrouping,
+    { command: { ...directCommand, documentKind: 'credit' } })).isError, true)
+  const beforeGrouping = await balance()
+  const direct = await run(writer, 'write', saveGrouping, { command: directCommand })
+  assert.equal(direct.isError, false, JSON.stringify(direct.data))
+  assert.deepEqual((await run(writer, 'write', saveGrouping, { command: directCommand })).data.receipt,
+    direct.data.receipt)
+  const regrouped = await read('nessie_finance_document_get', { snapshot, kind: 'invoice', documentId: invoiceId })
+  assert.deepEqual(regrouped.document.value.economicDebtor, fixture.debtorReference)
+  assert.equal(regrouped.document.value.association.id, direct.data.receipt.resultId)
+  assert.equal(regrouped.document.value.association.revision, 3)
+  assert.equal((await balance()).outstanding.amount, beforeGrouping.outstanding.amount)
+
   const last = await history()
   const withdrawn = await proposals(disputeTool, { dispute: {
     ...record.dispute, command: { ...record.dispute.command, key: randomUUID(), disputeId: randomUUID(),

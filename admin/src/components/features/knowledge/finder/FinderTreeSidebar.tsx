@@ -5,7 +5,7 @@ import { isReactNativeWebView } from '../../../../lib/native-shell'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { SidebarMenu } from '../../../shared/sidebar-menu'
 import { buildDocumentsTreeModel } from './buildDocumentsTreeModel'
-import type { FinderMenus } from './finder-menu-types'
+import type { FinderRowMenus } from './finder-menu-types'
 import type { FinderRootRow } from './FinderRootColumn'
 import { useDocumentsTreeExpansion } from '../../../shared/useDocumentsTreeExpansion'
 import { useTablesEnabled } from '../../tables/useTablesEnabled'
@@ -17,7 +17,7 @@ type FinderTreeSidebarProps = {
   createFolderColumnKey: string | null
   createFolderPending: boolean
   /** The Finder's one menu, for the tree's document and folder rows. */
-  menus?: Pick<FinderMenus, 'rowMenuButton' | 'rowProps'>
+  menus?: FinderRowMenus
   onCancelFolder: () => void
   onCreateSpace?: () => void
   onSubmitFolder: (name: string) => void

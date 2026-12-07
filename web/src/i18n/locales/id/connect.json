@@ -36,7 +36,7 @@
     "heading": "Apa yang Anda putuskan saat menghubungkan",
     "intro": "Di <strong>Hubungkan program</strong>, periksa akun, tim, dan alamat kembali. Lanjutkan hanya jika Anda baru saja memulai koneksi di aplikasi tersebut.",
     "items": [
-      "<strong>Apa yang boleh dilakukannya.</strong> Membaca dan mengubah papan, membaca dokumen dan menuliskannya sebagai draf, membaca Klien, bekerja di Klien, mengirim pesan kepada pelanggan, mengoperasikan situs web tim Anda, membaca agen Anda, serta membuat dan mengubah agen. Mengirim pesan kepada pelanggan, mengoperasikan situs web, serta membuat dan mengubah agen dimatikan kecuali Anda mengaktifkannya. Menerbitkan dokumen tidak pernah menjadi izin: aplikasi hanya dapat meminta, dan Anda menyetujui setiap dokumen.",
+      "<strong>Apa yang boleh dilakukannya.</strong> Semua izin yang diminta sudah dipilih. Hapus centang untuk memilih satu per satu, atau pilih semua lalu hapus izin yang tidak ingin Anda berikan. Menerbitkan dokumen tidak pernah menjadi izin: aplikasi hanya dapat meminta, dan Anda menyetujui setiap dokumen.",
       "<strong>Tim mana.</strong> Untuk koneksi yang menawarkan pilihan, mulai dengan tim saat ini atau pilih <strong>Semua tim saya</strong>. Ini mencakup tim yang Anda ikuti nanti. Aplikasi bekerja dalam satu tim pada satu waktu dan aturan setiap tim berlaku."
     ],
     "lifetime": "Koneksi berlaku sampai Anda mencabutnya, atau sampai aplikasi tidak menggunakannya selama 90 hari. Setiap kali aplikasi menggunakannya, hitungan 90 hari dimulai lagi."

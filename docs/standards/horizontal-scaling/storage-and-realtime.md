@@ -273,6 +273,12 @@ the one hydration path a fresh connection takes
 (`api/src/realtime/connection-hydration.ts`); one still hydrating is skipped, a
 WebSocket has no watermark, a failure is logged not rethrown.
 
+Approval notifications use the same selected-team and named-approver checks as
+the approval reader. The hub checks each recipient before WebSocket delivery,
+live user SSE and replay. Revoking a login closes its activity WebSocket,
+document pane, thread stream and user stream. Each also checks the login during
+delivery in case its replica missed the revocation broadcast.
+
 **A silent replay cap is a gap the client cannot detect** (2.9): `Last-Event-ID`
 moves on, later live events carry it past what was withheld, and replay is `id >
 watermark`. Ask for `MAX_REPLAY_EVENTS + 1` — "returned exactly `MAX`" cannot

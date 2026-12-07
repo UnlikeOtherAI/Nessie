@@ -22,8 +22,6 @@ import { listVisibleCustomerAuthorities } from '../../services/comms/customer-au
 import {
   createCampaign, deleteCampaign, duplicateCampaign, updateCampaign,
 } from '../../services/comms/newsletter/service.js'
-import { NOT_IN_CLIENTS, clientsCall, newsletterScope } from '../clients-runtime.js'
-import { requireScope } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
 import { clientsNewsletterContentTools } from './clients-newsletter-content.js'
 import { clientsNewsletterDesignTools } from './clients-newsletter-designs.js'
@@ -43,12 +41,9 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
     inputSchema: {},
     title: 'List newsletter campaigns',
     name: 'nessie_newsletter_campaign_list',
-    run: async (context) => {
-      requireScope(context.scopes, 'clients_read')
-      const scope = await newsletterScope(context.prisma, context.actorContext)
-      if (!scope) return NOT_IN_CLIENTS
+    run: (context) => withNewsletter(context, 'clients_read', async (scope) => {
       return { campaigns: await listNewsletterCampaigns(context.prisma, scope) }
-    },
+    }),
   },
   {
     description: 'Read one newsletter campaign as the newsletter page shows it, email included: `needs` lists what a '
@@ -58,23 +53,18 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
     inputSchema: { campaignId: CampaignIdSchema },
     title: 'Read a newsletter campaign',
     name: 'nessie_newsletter_campaign_get',
-    run: async (context, input) => {
-      requireScope(context.scopes, 'clients_read')
-      const scope = await newsletterScope(context.prisma, context.actorContext)
-      if (!scope) return NOT_IN_CLIENTS
-      return clientsCall(async () => {
-        const campaign = await readNewsletterCampaign(context.prisma, scope, input.campaignId as string)
-        return {
-          ...campaign,
-          designer: newsletterDesignerView({
-            document: campaign.content, subject: campaign.subject, previewText: campaign.previewText,
-          }),
-          needs: campaign.status === 'draft' ? newsletterMissingSteps(campaign) : [],
-          ...(campaign.status === 'sending'
-            ? { sendAuthorization: await readNewsletterSendAuthorization(context.prisma, scope, campaign.id) } : {}),
-        }
-      })
-    },
+    run: (context, input) => withNewsletter(context, 'clients_read', async (scope) => {
+      const campaign = await readNewsletterCampaign(context.prisma, scope, input.campaignId as string)
+      return {
+        ...campaign,
+        designer: newsletterDesignerView({
+          document: campaign.content, subject: campaign.subject, previewText: campaign.previewText,
+        }),
+        needs: campaign.status === 'draft' ? newsletterMissingSteps(campaign) : [],
+        ...(campaign.status === 'sending'
+          ? { sendAuthorization: await readNewsletterSendAuthorization(context.prisma, scope, campaign.id) } : {}),
+      }
+    }),
   },
   {
     description:
@@ -90,8 +80,7 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
     },
     title: 'Start a newsletter campaign',
     name: 'nessie_newsletter_campaign_create',
-    run: async (context, input) => {
-      requireScope(context.scopes, 'clients_write')
+    run: (context, input) => withNewsletter(context, 'clients_write', async (scope) => {
       if (input.templateId && input.fromCampaignId) {
         return { code: 'VALIDATION_ERROR', error: 'Name one starting point: templateId or fromCampaignId.' }
       }
@@ -100,15 +89,13 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
         : typeof input.fromCampaignId === 'string'
           ? { campaignId: input.fromCampaignId, kind: 'campaign' }
           : { kind: 'blank' }
-      const scope = await newsletterScope(context.prisma, context.actorContext)
-      if (!scope) return NOT_IN_CLIENTS
-      return clientsCall(() => createCampaign(context.prisma, context.actorContext,
-        { ...scope, actorContext: context.actorContext }, {
+      return createCampaign(context.prisma, scope.actorContext,
+        scope, {
           listId: (input.listId as string | null | undefined) ?? null,
           name: input.name as string,
           start,
-        }))
-    },
+        })
+    }),
   },
   {
     name: 'nessie_newsletter_campaign_duplicate',
@@ -118,7 +105,7 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
     effect: 'write',
     inputSchema: { campaignId: CampaignIdSchema, ...NewsletterDuplicateSchema.shape },
     run: (context, { campaignId, ...input }) => withNewsletter(context, 'clients_write', (scope) =>
-      duplicateCampaign(context.prisma, context.actorContext, scope, campaignId as string,
+      duplicateCampaign(context.prisma, scope.actorContext, scope, campaignId as string,
         NewsletterDuplicateSchema.parse(input).name)),
   },
   {
@@ -136,17 +123,14 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
     },
     title: 'Update a newsletter campaign',
     name: 'nessie_newsletter_campaign_update',
-    run: async (context, input) => {
-      requireScope(context.scopes, 'clients_write')
+    run: (context, input) => withNewsletter(context, 'clients_write', async (scope) => {
       const { campaignId, ...fields } = input
       // The route's own schema, so the limits are the designer's.
       const patch = NewsletterCampaignUpdateSchema.safeParse(fields)
       if (!patch.success) return { code: 'VALIDATION_ERROR', error: patch.error.issues[0]?.message ?? 'Invalid change.' }
-      const scope = await newsletterScope(context.prisma, context.actorContext)
-      if (!scope) return NOT_IN_CLIENTS
-      return clientsCall(() => updateCampaign(context.prisma, context.actorContext,
-        { ...scope, actorContext: context.actorContext }, campaignId as string, patch.data))
-    },
+      return updateCampaign(context.prisma, scope.actorContext,
+        scope, campaignId as string, patch.data)
+    }),
   },
   {
     description:
@@ -156,15 +140,12 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
     inputSchema: { campaignId: CampaignIdSchema },
     title: 'Read a newsletter report',
     name: 'nessie_newsletter_report_read',
-    run: async (context, input) => {
-      requireScope(context.scopes, 'clients_read')
-      const scope = await newsletterScope(context.prisma, context.actorContext)
-      if (!scope) return NOT_IN_CLIENTS
-      const authority = (await listVisibleCustomerAuthorities(context.prisma, context.actorContext))
+    run: (context, input) => withNewsletter(context, 'clients_read', async (scope) => {
+      const authority = (await listVisibleCustomerAuthorities(context.prisma, scope.actorContext))
         .find((row) => row.teamId === scope.teamId)
-      return clientsCall(() => readNewsletterReport(context.prisma, scope, input.campaignId as string,
-        authority?.id ?? null))
-    },
+      return readNewsletterReport(context.prisma, scope, input.campaignId as string,
+        authority?.id ?? null)
+    }),
   },
   {
     description:
@@ -180,21 +161,18 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
     },
     title: 'List newsletter recipients',
     name: 'nessie_newsletter_recipients_list',
-    run: async (context, input) => {
-      requireScope(context.scopes, 'clients_read')
+    run: (context, input) => withNewsletter(context, 'clients_read', async (scope) => {
       const { campaignId, ...query } = input
-      const scope = await newsletterScope(context.prisma, context.actorContext)
-      if (!scope) return NOT_IN_CLIENTS
-      return clientsCall(() => listNewsletterRecipients(context.prisma, scope, campaignId as string,
-        NewsletterRecipientQuerySchema.parse(query)))
-    },
+      return listNewsletterRecipients(context.prisma, scope, campaignId as string,
+        NewsletterRecipientQuerySchema.parse(query))
+    }),
   },
   {
     name: 'nessie_newsletter_campaign_delete', title: 'Delete a newsletter draft', effect: 'delete',
     description: 'Delete a draft campaign by id from nessie_newsletter_campaign_list.',
     inputSchema: { campaignId: CampaignIdSchema },
     run: (context, { campaignId }) => withNewsletter(context, 'clients_write', async (scope) => {
-      await deleteCampaign(context.prisma, context.actorContext, scope, CampaignIdSchema.parse(campaignId))
+      await deleteCampaign(context.prisma, scope.actorContext, scope, CampaignIdSchema.parse(campaignId))
       return { deleted: true }
     }),
   },
@@ -208,11 +186,9 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
     inputSchema: {},
     title: 'List contact forms',
     name: 'nessie_contactform_list',
-    run: async (context) => {
-      requireScope(context.scopes, 'clients_read')
-      const scope = await newsletterScope(context.prisma, context.actorContext)
-      return { forms: scope ? await listContactForms(context.prisma, scope) : [] }
-    },
+    run: (context) => withNewsletter(context, 'clients_read', async (scope) => {
+      return { forms: await listContactForms(context.prisma, scope) }
+    }),
   },
   {
     description:
@@ -226,14 +202,11 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
     },
     title: 'List form submissions',
     name: 'nessie_contactform_submission_list',
-    run: async (context, input) => {
-      requireScope(context.scopes, 'clients_read')
+    run: (context, input) => withNewsletter(context, 'clients_read', async (scope) => {
       const { formId, ...query } = input
-      const scope = await newsletterScope(context.prisma, context.actorContext)
-      if (!scope) return NOT_IN_CLIENTS
-      return clientsCall(() => listSubmissions(context.prisma, context.actorContext, scope, formId as string,
-        ContactFormSubmissionQuerySchema.parse(query)))
-    },
+      return listSubmissions(context.prisma, scope.actorContext, scope, formId as string,
+        ContactFormSubmissionQuerySchema.parse(query))
+    }),
   },
   {
     description: 'Read one contact form submission.',
@@ -241,13 +214,10 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
     inputSchema: { formId: FormIdSchema, submissionId: z.string().uuid() },
     title: 'Read a form submission',
     name: 'nessie_contactform_submission_get',
-    run: async (context, input) => {
-      requireScope(context.scopes, 'clients_read')
-      const scope = await newsletterScope(context.prisma, context.actorContext)
-      if (!scope) return NOT_IN_CLIENTS
-      return clientsCall(() => readSubmission(context.prisma, context.actorContext, scope,
-        input.formId as string, input.submissionId as string))
-    },
+    run: (context, input) => withNewsletter(context, 'clients_read', async (scope) => {
+      return readSubmission(context.prisma, scope.actorContext, scope,
+        input.formId as string, input.submissionId as string)
+    }),
   },
   {
     description: 'Mark a contact form submission as read.',
@@ -255,12 +225,9 @@ export const clientsNewsletterTools = (): McpToolDefinition[] => [
     inputSchema: { formId: FormIdSchema, submissionId: z.string().uuid() },
     title: 'Mark a form submission read',
     name: 'nessie_contactform_submission_acknowledge',
-    run: async (context, input) => {
-      requireScope(context.scopes, 'clients_write')
-      const scope = await newsletterScope(context.prisma, context.actorContext)
-      if (!scope) return NOT_IN_CLIENTS
-      return clientsCall(() => markSubmissionRead(context.prisma, context.actorContext, scope,
-        input.formId as string, input.submissionId as string))
-    },
+    run: (context, input) => withNewsletter(context, 'clients_write', async (scope) => {
+      return markSubmissionRead(context.prisma, scope.actorContext, scope,
+        input.formId as string, input.submissionId as string)
+    }),
   },
 ]

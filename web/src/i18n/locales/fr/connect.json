@@ -36,7 +36,7 @@
     "heading": "Ce que vous décidez lors de la connexion",
     "intro": "Sur <strong>Connecter un programme</strong>, vérifiez le compte, l’équipe et l’adresse de retour. Continuez uniquement si vous avez juste commencé la connexion dans cette application.",
     "items": [
-      "<strong>Ce qu’elle peut faire.</strong> Lire et modifier des tableaux, lire des documents et les écrire sous forme de brouillons, lire Clients, travailler dans Clients, écrire à des clients, gérer le site web de votre équipe, lire vos agents, et créer et modifier des agents. Écrire à des clients, gérer le site web et créer ou modifier des agents sont désactivés, sauf si vous les activez. Publier un document n’est jamais une autorisation : l’application peut seulement le demander, et vous approuvez chaque publication.",
+      "<strong>Ce qu’elle peut faire.</strong> Toutes les autorisations demandées sont sélectionnées. Décochez cette option pour les choisir une par une, ou cochez tout puis retirez celles que vous ne souhaitez pas accorder. Publier un document n’est jamais une autorisation : l’application peut seulement le demander, et vous approuvez chaque publication.",
       "<strong>Quelles équipes.</strong> Pour les connexions qui offrent un choix, commencez avec votre équipe actuelle ou sélectionnez <strong>Toutes mes équipes</strong>. Cela inclut les équipes auxquelles vous rejoignez plus tard. L’application fonctionne dans une équipe à la fois et les règles de chaque équipe s’appliquent."
     ],
     "lifetime": "Une connexion reste valable jusqu’à ce que vous la révoquiez, ou jusqu’à ce que l’application ne l’utilise pas pendant 90 jours. Chaque utilisation par l’application relance le décompte de 90 jours."

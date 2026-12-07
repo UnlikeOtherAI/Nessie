@@ -242,7 +242,7 @@ test('an agent\'s instruction files keep the agent page\'s authority and their f
         provider: { getPage: async () => page, getSpace: async () => ({ id: 'agent-home' }) },
       } as never,
       prisma: prisma as never,
-      scopes: ['documents_read', 'documents_write'],
+      scopes: ['documents_read', 'agents_write'],
     })
     const read = await tool('nessie_doc_get').run(context, { pageId }) as Record<string, unknown>
     assert.deepEqual(read.agentInstructions, { agentId, role: 'identity', filename: 'AGENTS.md' })

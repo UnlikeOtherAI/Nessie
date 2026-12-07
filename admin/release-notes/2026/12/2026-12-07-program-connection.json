@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Choose how a program connects to Nessie",
+  "changes": [
+    "Open the connection in the Nessie app, or continue in a browser and choose the team.",
+    "Allow all requested permissions or select them individually. Mailboxes and additional teams have their own controls.",
+    "After you allow or decline a program, Nessie opens its return address outside the app."
+  ]
+}

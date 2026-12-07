@@ -36,7 +36,7 @@
     "heading": "Mitä päätät yhdistäessäsi",
     "intro": "Tarkista tili, tiimi ja palautusosoite kohdassa <strong>Yhdistä ohjelma</strong>. Jatka vain, jos olet juuri aloittanut yhteyden kyseisessä sovelluksessa.",
     "items": [
-      "<strong>Mitä se saa tehdä.</strong> Lukea ja muuttaa tauluja, lukea dokumentteja ja kirjoittaa niitä luonnoksina, lukea Clientsia, työskennellä Clientsissa, viestiä asiakkaille, hoitaa tiimisi verkkosivustoa, lukea agenttejasi sekä luoda ja muuttaa agentteja. Asiakkaiden viestittely, verkkosivuston hoitaminen sekä agenttien luominen ja muuttaminen ovat pois päältä, ellet kytke niitä päälle. Dokumentin julkaiseminen ei ole koskaan lupa: sovellus voi vain pyytää, ja hyväksyt jokaisen erikseen.",
+      "<strong>Mitä se saa tehdä.</strong> Kaikki pyydetyt oikeudet on valittu. Poista valinta, jos haluat valita oikeudet yksitellen, tai valitse kaikki ja poista ne, joita et halua antaa. Dokumentin julkaiseminen ei ole koskaan lupa: sovellus voi vain pyytää, ja hyväksyt jokaisen erikseen.",
       "<strong>Mitkä tiimit.</strong> Jos haluat valita yhteyksiä, aloita nykyisestä tiimistäsi tai valitse <strong>Kaikki tiimini</strong>. Tämä sisältää joukkueet, joihin liityt myöhemmin. Sovellus toimii yhdessä tiimissä kerrallaan ja jokaisen joukkueen säännöt ovat voimassa."
     ],
     "lifetime": "Yhteys on voimassa, kunnes peruutat sen tai kunnes sovellus on 90 päivää käyttämättä sitä. Jokainen sovelluksen käyttökerta aloittaa 90 päivän laskennan alusta."

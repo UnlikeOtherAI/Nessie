@@ -42,6 +42,9 @@ struct ChatComposerActionsSheet: View {
         }.padding(16)
       }
       .background(palette.surface)
+      .toolbarBackground(palette.surface, for: .navigationBar)
+      .toolbarBackground(.visible, for: .navigationBar)
+      .toolbarColorScheme(palette.contentScheme, for: .navigationBar)
       .navigationTitle(L("Add to message")).navigationBarTitleDisplayMode(.inline)
       .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("Done"), action: close) } }
     }
@@ -95,6 +98,9 @@ struct ChatComposerActionsSheet: View {
         }
       }
       .scrollContentBackground(.hidden).background(palette.surface).tint(palette.link)
+      .toolbarBackground(palette.surface, for: .navigationBar)
+      .toolbarBackground(.visible, for: .navigationBar)
+      .toolbarColorScheme(palette.contentScheme, for: .navigationBar)
       .navigationTitle(L("Nessie detected a credential")).navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
@@ -168,6 +174,9 @@ struct ChatComposerActionsSheet: View {
         }.padding(16)
       }
       .background(palette.surface)
+      .toolbarBackground(palette.surface, for: .navigationBar)
+      .toolbarBackground(.visible, for: .navigationBar)
+      .toolbarColorScheme(palette.contentScheme, for: .navigationBar)
       .navigationTitle(L("Message audience")).navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {

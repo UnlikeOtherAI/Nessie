@@ -36,7 +36,7 @@
     "heading": "Bağlanırken neye karar verirsiniz",
     "intro": "On <strong>Connect bir program</strong>, check hesap, ekip ve return address. Continue only if siz just başladı connection içinde that app.",
     "items": [
-      "<strong>Neler yapabilir.</strong> Panoları okuyup değiştirmek, belgeleri okuyup taslak olarak yazmak, Clients’ı okuyup üzerinde çalışmak, müşterilere mesaj göndermek, ekibinizin web sitesini yönetmek, ajanlarınızı okumak ve ajan oluşturup değiştirmek. Müşterilere mesaj göndermek, web sitesini yönetmek ile ajan oluşturup değiştirmek, siz açmadıkça kapalıdır. Bir belgeyi yayınlamak asla bir izin değildir: uygulama yalnızca sorabilir ve her birini siz onaylarsınız.",
+      "<strong>Neler yapabilir.</strong> Başlangıçta istenen tüm izinler seçilidir. İzinleri tek tek seçmek için işareti kaldırın veya tümünü seçip vermek istemediklerinizin işaretini kaldırın. Bir belgeyi yayınlamak asla bir izin değildir: uygulama yalnızca sorabilir ve her birini siz onaylarsınız.",
       "<strong>Hangi teams.</strong> İçiçinde connections that offer bir choice, başlat ile sizin geçerli ekip veya select <strong>Tümü my teams</strong>. Şu includes teams siz join later. The app works içinde one ekip at bir saat ve each ekip’s rules apply."
     ],
     "lifetime": "Bir bağlantı, siz iptal edene kadar ya da uygulama onu 90 gün kullanmazsa sona erene kadar geçerlidir. Uygulama her kullandığında 90 gün yeniden başlar."

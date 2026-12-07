@@ -36,7 +36,7 @@
     "heading": "Šta odlučujete kad se povezujete",
     "intro": "Na <strong>Poveži program</strong> provjerite nalog, tim i adresu povratka. Nastavite samo ako ste upravo započeli povezivanje u toj aplikaciji.",
     "items": [
-      "<strong>Šta sme raditi.</strong> Čitati i mijenjati table, čitati dokumente i pisati ih kao nacrte, čitati Klijente, raditi u Klijentima, slati poruke kupcima, upravljati web stranicom vašeg tima, čitati vaše agente, i kreirati i mijenjati agente. Slanje poruka kupcima, upravljanje web stranicom i kreiranje i mijenjanje agenata isključeni su dok ih ne uključite. Objavljivanje dokumenta nikad nije dozvola: aplikacija može samo tražiti, a vi odobravate svaki pojedinačno.",
+      "<strong>Šta sme raditi.</strong> U početku su označene sve tražene dozvole. Uklonite kvačicu da ih odaberete pojedinačno ili označite sve pa uklonite one koje ne želite dati. Objavljivanje dokumenta nikad nije dozvola: aplikacija može samo tražiti, a vi odobravate svaki pojedinačno.",
       "<strong>Koji timovi.</strong> Za veze koje nude izbor počnite s trenutnim timom ili izaberite <strong>Svi moji timovi</strong>. To uključuje timove kojima se kasnije pridružite. Aplikacija radi u jednom timu odjednom i pravila svakog tima se primjenjuju."
     ],
     "lifetime": "Veza traje dok je ne opozovete ili dok aplikacija ne ostane 90 dana bez korištenja. Svako korištenje aplikacije ponovo pokreće 90 dana."

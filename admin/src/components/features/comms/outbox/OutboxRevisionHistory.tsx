@@ -39,8 +39,18 @@ const PreviousMessage = ({ id, version }: { id: string; version: number }) => {
 export const OutboxRevisionHistory = ({ item }: { item: OutboxItem }) => {
   const { t } = useTranslation('commsOutbox')
   const [open, setOpen] = useState(false)
+  const rewriteNote = item.rewritten && item.sentBack && item.agent && (
+    <div className="mb-2">
+      <p>{t('notice.rewritten', { agent: item.agent.name })}</p>
+      <blockquote className="mt-1 whitespace-pre-wrap break-words">{item.sentBack.note}</blockquote>
+    </div>
+  )
+  const hasVersions = (item.contentVersion ?? 1) > 1 || item.status === 'sent'
+    || item.status === 'sending' || item.status === 'scheduled'
+  if (!rewriteNote && !hasVersions) return null
   return <section className="border-t border-[color:var(--sep)] px-[var(--page-gutter)] py-3 text-sm">
     <Disclosure label={t('history.title')} onOpenChange={setOpen} open={open}>
+      {open && rewriteNote}
       {open && <VersionList item={item} />}
     </Disclosure>
   </section>

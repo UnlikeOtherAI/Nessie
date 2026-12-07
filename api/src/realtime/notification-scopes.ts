@@ -60,7 +60,10 @@ export const shouldDeliverWsNotification = async (
       const owns = input.connectionScopes.some((scope) => scope.kind === 'user'
         && target.userId === scope.userId && target.organizationId === scope.organizationId)
       if (!owns) continue
-      if (!target.teamId) return true
+      if (!target.teamId) {
+        if (await input.canAccessOrganization(target.organizationId)) return true
+        continue
+      }
       const selected = input.connectionScopes.some((scope) => scope.kind === 'team'
         && scope.organizationId === target.organizationId && scope.teamId === target.teamId)
       if (selected && input.canAccessTeam

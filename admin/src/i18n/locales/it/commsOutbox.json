@@ -210,7 +210,7 @@
   },
   "sendBack": {
     "title": "Rimanda a {{agent}}",
-    "lead": "Di' cosa cambiare. {{agent}} riscrive il messaggio, che torna in Da controllare con la tua nota accanto.",
+    "lead": "Indica cosa cambiare. {{agent}} riscriverà il messaggio e lo riporterà in Da controllare.",
     "note": "Cosa deve cambiare?",
     "noteHelp": "Per esempio: «Non indicare il prezzo: invitali piuttosto a una degustazione.»",
     "everyHelp": "Ognuno viene riscritto e torna qui perché tu lo controlli.",

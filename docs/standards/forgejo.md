@@ -11,23 +11,19 @@ GitHub still receives every push as a second copy. When the new
 
 ## Remotes
 
-`origin` fetches from GitHub and pushes to both hosts:
+Set `origin` to fetch from build1. Push branches to build1 first and to
+the GitHub mirror second. Each developer registers their own public SSH key on
+build1 and checks the Forgejo username in the SSH greeting. Use your configured
+SSH alias if your computer has keys for multiple Forgejo accounts.
 
 ```sh
+git remote set-url origin ssh://git@195.242.153.21:2222/UnlikeOtherAI/Nessie.git
+git config --local --replace-all remote.origin.pushurl "$(git remote get-url origin)"
+git remote set-url --add --push origin git@github.com:UnlikeOtherAI/Nessie.git
 git remote -v
-# origin  https://github.com/UnlikeOtherAI/Nessie.git (fetch)
-# origin  https://github.com/UnlikeOtherAI/Nessie.git (push)
-# origin  ssh://git@195.242.153.21:2222/UnlikeOtherAI/Nessie.git (push)
 ```
 
-dictator, Maxis, Minis, ROG and umac are already set up. On a clone with only
-one push line, add the second one. Set the GitHub push URL first, because the
-first `--add --push` otherwise replaces pushing to GitHub:
-
-```sh
-git remote set-url --push origin "$(git config --get remote.origin.url)"
-git remote set-url --add --push origin ssh://git@195.242.153.21:2222/UnlikeOtherAI/Nessie.git
-```
+Use your existing authenticated GitHub URL if the mirror uses HTTPS.
 
 `nessie-computer` uses the same layout with its own repository path. When either
 host refuses a push, `git push` exits non-zero even if the other host accepted
@@ -35,9 +31,8 @@ it. Read both results before you retry.
 
 ## Pull requests with `fj`
 
-`fj` (forgejo-cli 0.7.0) is installed on every development machine and signed in
-as the `uoa-agent` account, with a separate token for each machine. Always pass
-the host and the repository, because `origin` still fetches from GitHub:
+Use `fj` with the explicit host and repository. Check which Forgejo account
+your CLI uses before opening or merging a pull request.
 
 ```sh
 fj -H build1.unlikeotherai.com pr create -r UnlikeOtherAI/Nessie \
@@ -54,16 +49,22 @@ A merge on Forgejo exists only on Forgejo until someone pushes it. After you
 merge, copy `main` to GitHub:
 
 ```sh
-git fetch ssh://git@195.242.153.21:2222/UnlikeOtherAI/Nessie.git main
-git push origin FETCH_HEAD:refs/heads/main
+git fetch origin refs/heads/main
+git push git@github.com:UnlikeOtherAI/Nessie.git FETCH_HEAD:refs/heads/main
 ```
+
+## Handoff and ownership
+
+- **Hand off the PR at ready for review.** Open the Forgejo PR ready for review after self-review. Record scoped verification on the PR as results arrive, leave it linked, and stop any active PR watch before handoff. In T3 Code, stop the watch with `unwatch_pull_request`. The assigned integration owner handles hosted checks, review, and merge. Monitor after handoff only when the user explicitly asks for monitoring or assigns integration. A ready PR is available to any reviewer or integration owner, subject to the `orchestrator` ownership rule below. Required CI checks must pass and review findings must be resolved before merge.
+- **The `orchestrator` label transfers ownership.** Adding this label hands the PR from its author to the orchestrator taking it over. The claiming orchestrator leaves a PR comment identifying itself and the head it is taking over. The original author and every other agent must leave the PR, its branch and its verification runs alone while that ownership is active; do not push, edit, merge or start duplicate checks on it.
+- **Reclaim only after three hours without activity.** Another orchestrator may take over a labelled PR only after at least three hours without PR changes or verification activity, counted from the label/ownership claim or the latest activity, whichever is later. Commits, PR updates, comments, reviews, check results and verification progress reset that clock. A queued or running CI or verification job is active work even when no new commit has appeared. Check for that work and announce the new ownership in a PR comment before making changes; do not interrupt an active owner or discard unfinished work.
 
 ## Checks
 
-No GitHub check runs or reports. Run the focused checks for your change through
-Bella, as [testing](testing.md#verification-scope) describes, and list what ran
-and what did not in the pull request. Nothing blocks a merge automatically, so
-a pull request is ready only when its description shows its verification.
+GitHub Actions is disabled. Run the [focused checks](testing.md#verification-scope)
+through Builderella, or run them locally when it is unavailable. Record results
+in the pull request as they arrive. The integration owner checks the evidence
+and resolves review findings before merging.
 
 ## Deploying production
 
@@ -85,3 +86,10 @@ the production host pulls them from Forgejo's container registry:
 The host keeps its secrets in its own `.env`. The promotion is still the
 health-gated rollout in [redeploying](../deployment/redeploying.md), including
 its migration drain and public endpoint gate.
+
+## Historical GitHub checks and merge workflow
+
+The following describes the workflow before 6 December 2026. The command
+`gh workflow enable <name>` restores an individual workflow.
+
+**`main` is protected: every change lands through a pull request, and only a green one can merge.** Nothing pushes to `main` directly — the branch rejects it, for admins too. Push the branch and use a draft PR (`gh pr create --draft`) while work or verification remains; mark it ready for review only when it meets the readiness rule above. Twelve check names are required — Lint, Type Check, Build, Test, Upgrade Path, Mock-LLM Smoke, Multi-Instance Smoke and the three-leg `Production Image {app,admin,web}` matrix from the CI workflow, and Linux Desktop Bundle and Windows Native from the Desktop CI workflow (`desktop-ci.yml`, split out so a desktop build never holds a server deploy) — and both workflows run on the branch push, so the checks are already reporting by the time the PR exists. They run **in parallel** — the API shards share one preparation job and the required `Test` check waits for all test legs (API in twenty shards, worker unit, worker database in two shards, the executor packages, every other package; `scripts/ci-tests.mjs`) — so a red Lint no longer hides whether the tests passed, and the merge gate is the required-check list rather than job ordering. Build decides the admin's size: a branch fails only when it is over a budget and larger than `main`'s saved measurement, while `main` reports an overage in a GitHub issue and the admin image only prints its sizes, so a size never holds a deploy ([hosted admin delivery](build-and-release.md#hosted-admin-delivery-and-the-bundle-budget)). **`Production Image` builds only changed image inputs on branches and `main`, without pushing them; main reuses verified unchanged images with updated revision metadata; every run that builds an image saves it (main for three days, a branch for one, and the hourly `Purge Artifacts` workflow checks out only its policy from main with submodules disabled and deletes what Deploy can no longer use well before that), and Deploy publishes the exact images after the gate passes — an identical-tree branch run can promote immediately when it saved all three** (see [redeploying](../deployment/redeploying.md)), because every other check compiles the workspace on the runner with the whole repo on disk, while the images build from a partial context each Dockerfile assembles by hand — so anything a context omits used to surface only in Deploy, after merge. An import of `scripts/dev-ports.mjs` added to `admin/vite.config.ts` passed all nine checks, merged, and then broke production promotion. **Browser UI suites do not run in GitHub Actions.** Explicit admin test selections fail closed when empty. Run relevant headless suites locally through the existing `@nessie/admin` `test:e2e:*` commands when UI verification is needed; see [the testing standard](testing.md). Each job resolves its own scope through `scripts/ci-scope.mjs`: on branches and main, Turbo tasks are narrowed by changed packages (main compares against a successful ancestor run of the same workflow); test legs, smoke and upgrade suites, desktop bundles, and each production image build skip their expensive steps when their inputs did not change. Required check names still report. Shared workspace build inputs widen workspace checks only; unrelated root scripts and workflow files use their own checks. Root and package Turbo configuration files never select CI checks or automatic releases; native bundles and installers follow their own changed inputs. Automated nightly audits and an unavailable verified baseline retain the CI full-run policy; they do not require unrelated local builds by an agent. Main does not force a full run merely because it is main. Required checks still report explicit skips, and main saves all three built or reused image artifacts for Deploy; see [the testing standard](testing.md). Turbo's cache is shared per task across jobs and runs, and a test pass on unchanged inputs is replayed in CI only ([testing](testing.md#turbos-cache-in-ci)), which is what keeps the serial `^typecheck` chain cheap — do not remove that chain to parallelise it, as it is also what puts a package's dependencies into its typecheck cache hash. **Integration owners merge review-ready PRs once required checks pass and review findings are resolved.** Enable `gh pr merge --auto --merge` when permitted, respecting orchestrator ownership and explicit holds. No human approval is required by default. Then in the main checkout run `git switch main && git pull --ff-only`, remove the worktree (`git worktree remove …`), and delete the merged branch. **Removing a worktree deletes everything inside it, so nothing durable may live there** — the local database once did, as a bind mount under `.nessie/docker/postgres`, and a routine removal destroyed the entire local install without one loud failure. The rule and the one-time migration are in [docs/standards/local-state.md](local-state.md); `pnpm lint` enforces it. Branches are not required to be up to date with `main` before merging: merge traffic is heavy and forcing a re-sync per merge would serialise everything. This gate exists because a stale test once kept `main`'s CI red for 25 consecutive merges while the separate Deploy workflow shipped every one of them.
