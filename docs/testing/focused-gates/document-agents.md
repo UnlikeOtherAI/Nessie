@@ -21,3 +21,11 @@ and HTTP persistence are controlled; no live model or production write is claime
 Run the existing `test:e2e:site-agent-editors` and workbook journey for their
 shared owners. These headless browser journeys stay local and never run in CI.
 See [the document contract](../../standards/document-agent-editing.md).
+
+## Local file upload command
+
+Run `node --test scripts/nessie-doc-upload.test.mjs` through Builderella.
+The checks invoke the command as a subprocess against a loopback HTTP fixture.
+They cover multipart bytes and file types, ZIP keep and extract, retry receipts,
+same-page Markdown, HTML, wireframe ZIP and YAML writes, stale versions, and
+publication of the exact acknowledged version.
