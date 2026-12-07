@@ -108,3 +108,22 @@ test('the page and the iOS build use the same section names', () => {
   const cases = [...declared.matchAll(/^\s+case (\w+)$/gm)].map(match => match[1])
   assert.deepEqual(cases, [...NATIVE_CLIENTS_SECTIONS])
 })
+
+test('the native matchers cover every declared Clients, mail and calendar route', () => {
+  const read = (file: string) => readFileSync(join(import.meta.dirname, file), 'utf8')
+  const routes = (file: string) => [...read(file).matchAll(/\bpath:\s*'([^']+)'/g)].map(match => match[1])
+  const declared = [
+    ...routes('../src/router-clients-routes.tsx'),
+    ...routes('../src/router.tsx').filter(path => path === '/calendar' || /^\/mail(?:\/|$)/.test(path)),
+  ]
+  const swift = read('../../mobile/modules/nessie-chat/ios/Clients/ClientsRoute.swift')
+  const patterns = [...swift.matchAll(/\(\.(\w+), "(\/[^"]+)"\),/g)]
+  const shape = (path: string) => path.replace(/:\w+/g, ':id')
+  assert.deepEqual(
+    patterns.map(match => shape(match[2])).filter(path => !path.startsWith('/compose/')).sort(),
+    declared.map(shape).sort(),
+  )
+  for (const [, section, path] of patterns) {
+    assert.equal(nativeClientsSectionOf(path.replace(/:\w+/g, id)), section, path)
+  }
+})

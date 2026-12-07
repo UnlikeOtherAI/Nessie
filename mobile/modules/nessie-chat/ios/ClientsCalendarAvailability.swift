@@ -130,7 +130,6 @@ struct ClientsCalendarAvailability: View {
       entries = setting(Self.offKey)["entries"].items.map { ["id": $0.id, "start": $0["start"].text, "end": $0["end"].text] }
       problem = nil
       ready = true
-      if hours == .null { save(Self.hoursKey, hoursValue) {} }
     } catch { if !Task.isCancelled { problem = error.localizedDescription } }
   }
   private func saveEntries(_ next: [[String: String]]) {

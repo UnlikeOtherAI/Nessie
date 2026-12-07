@@ -176,9 +176,11 @@ struct ContactsDirectory: View {
       }
     }
     .sheet(isPresented: $importing) {
-      ContactsImport(api: api, location: location, lists: lists, authority:authority ?? .null) { route in
-        importing = false
-        if route != location.updating([:], paging: true) { navigate(route) }
+      NavigationStack {
+        ContactsImport(api: api, location: location, lists: lists, authority:authority ?? .null) { route in
+          importing = false
+          if route != location.updating([:], paging: true) { navigate(route) }
+        }
       }
     }
     .alert(contactsText(editingList == "new" ? "lists.new.title" : "lists.rename.label"), isPresented: Binding(get: { !editingList.isEmpty }, set: { if !$0 { editingList = "" } })) {
@@ -263,12 +265,12 @@ struct ContactsDirectory: View {
             ForEach(lists, id: \.id) { group in Button(group.label) { membership(group.id, key, true) } }
             Button(contactsText("lists.new.title")) { member = key; name = ""; editingList = "new" }
           }
-        } label: { Image(systemName: "list.bullet").accessibilityLabel(contactsText("lists.addOne.action")) }
+        } label: { Image(systemName: "list.bullet").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()).accessibilityLabel(contactsText("lists.addOne.action")) }
       } else if row["kind"].text == "contact" && authority != nil {
         Menu {
           Button(contactsText("unlinked.create")) { navigate(target + "?create=person") }
           Button(contactsText("unlinked.link")) { navigate(target + "?link=1") }
-        } label: { Image(systemName: "ellipsis.circle").accessibilityLabel(contactsText("contact.title")) }
+        } label: { Image(systemName: "ellipsis.circle").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()).accessibilityLabel(contactsText("contact.title")) }
       }
     }.buttonStyle(.borderless)
   }

@@ -43,7 +43,7 @@ struct AccountsAdd: View {
   let api: ChatAPI
   let mailboxes: [ChatValue]
   let navigate: (String) -> Void
-  @Environment(\.dismiss) private var dismiss
+  let cancel: () -> Void
   @StateObject private var action = AccountsAction()
   @State private var name = ""
   @State private var domain = ""
@@ -59,56 +59,55 @@ struct AccountsAdd: View {
   }
 
   var body: some View {
-    NavigationStack {
-      Form {
-        Section(accountsText("accounts.add.meta")) {
-          AccountsMetaStart(api: api, label: "accounts.add.connect", navigate: navigate)
-        }
-        Section(accountsText("accounts.add.web")) {
-          TextField(accountsText("web.add.nameLabel"), text: $name)
-          TextField(accountsText("web.add.domainLabel"), text: $domain).textInputAutocapitalization(.never)
-          Button(accountsText("accounts.add.webAction")) {
-            var payload = ["label": name]
-            if !domain.isEmpty { payload["domain"] = domain }
-            connect("/api/comms/website-chat", payload)
-          }.disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || name.count > 80)
-        }
-        Section(accountsText("accounts.add.mailbox")) {
-          NavigationLink(accountsText("accounts.add.mailboxConnect")) {
-            AccountsMail(api: api, mailboxes: mailboxes, navigate: navigate)
-          }
-        }
-        Section(accountsText("accounts.add.whatsapp")) {
-          AccountsLoad(load: { try await api.get("/api/comms/whatsapp/status") }) { status in
-            if status["configured"].yes {
-              AccountsWhatsApp(api: api, audience: nil, navigate: navigate)
-            } else { Text(accountsText("accounts.add.whatsappUnavailable")) }
-          }
-        }
-        Section(accountsText("accounts.add.sms")) {
-          AccountsLoad(load: { try await api.get("/api/sms/status") }) { status in
-            if status["configured"].yes {
-              Picker(accountsText("audience.question"), selection: $audience) {
-                Text(accountsText("audience.personal")).tag("personal")
-                Text(accountsText("audience.team")).tag("team")
-              }
-              AccountsLoad(load: { try await api.get("/api/comms/sms/numbers?audience=" + audience) }) { numbers in
-                if numbers.items.isEmpty { Text(accountsText("sms.channel.adminOnly")) }
-                ForEach(numbers.items, id: \.id) { number in
-                  Button(number["address"].text) {
-                    connect("/api/comms/sms/connect", ["audience": audience, "id": number.id, "revision": number["revision"].count])
-                  }
-                }
-              }.id(audience)
-            } else { Text(accountsText("sms.channel.notConfigured")) }
-          }
-        }
-        if let error = action.error { Text(error) }
+    Form {
+      Section(accountsText("accounts.add.meta")) {
+        AccountsMetaStart(api: api, label: "accounts.add.connect", navigate: navigate)
       }
-      .disabled(action.busy)
-      .navigationTitle(accountsText("accounts.add.title"))
-      .toolbar { Button(accountsText("common.cancel")) { dismiss() } }
-    }.onDisappear { action.cancel() }
+      Section(accountsText("accounts.add.web")) {
+        TextField(accountsText("web.add.nameLabel"), text: $name)
+        TextField(accountsText("web.add.domainLabel"), text: $domain).textInputAutocapitalization(.never)
+        Button(accountsText("accounts.add.webAction")) {
+          var payload = ["label": name]
+          if !domain.isEmpty { payload["domain"] = domain }
+          connect("/api/comms/website-chat", payload)
+        }.disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || name.count > 80)
+      }
+      Section(accountsText("accounts.add.mailbox")) {
+        NavigationLink(accountsText("accounts.add.mailboxConnect")) {
+          AccountsMail(api: api, mailboxes: mailboxes, navigate: navigate)
+        }
+      }
+      Section(accountsText("accounts.add.whatsapp")) {
+        AccountsLoad(load: { try await api.get("/api/comms/whatsapp/status") }) { status in
+          if status["configured"].yes {
+            AccountsWhatsApp(api: api, audience: nil, navigate: navigate)
+          } else { Text(accountsText("accounts.add.whatsappUnavailable")) }
+        }
+      }
+      Section(accountsText("accounts.add.sms")) {
+        AccountsLoad(load: { try await api.get("/api/sms/status") }) { status in
+          if status["configured"].yes {
+            Picker(accountsText("audience.question"), selection: $audience) {
+              Text(accountsText("audience.personal")).tag("personal")
+              Text(accountsText("audience.team")).tag("team")
+            }
+            AccountsLoad(load: { try await api.get("/api/comms/sms/numbers?audience=" + audience) }) { numbers in
+              if numbers.items.isEmpty { Text(accountsText("sms.channel.adminOnly")) }
+              ForEach(numbers.items, id: \.id) { number in
+                Button(number["address"].text) {
+                  connect("/api/comms/sms/connect", ["audience": audience, "id": number.id, "revision": number["revision"].count])
+                }
+              }
+            }.id(audience)
+          } else { Text(accountsText("sms.channel.notConfigured")) }
+        }
+      }
+      if let error = action.error { Text(error) }
+    }
+    .disabled(action.busy)
+    .navigationTitle(accountsText("accounts.add.title"))
+    .toolbar { Button(accountsText("common.cancel")) { cancel() } }
+    .onDisappear { action.cancel() }
   }
 }
 

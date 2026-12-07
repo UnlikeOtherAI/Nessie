@@ -181,6 +181,7 @@ struct RecordsDirectory: View {
   let location: Bool
   let address: RecordsAddress
   let navigate: (String) -> Void
+  @State private var searchDraft = ""
   private var search: String { address["q"] }
   private var state: String { address["state"] == "deleted" ? "deleted" : "active" }
   private var paging: RecordsPaging {
@@ -204,7 +205,15 @@ struct RecordsDirectory: View {
   }
   var body: some View {
     List {
-      TextField(recordsText("profiles.searchRecords"), text: Binding(get: { search }, set: { navigate(paging.filtering(["q":$0])) })).textFieldStyle(.roundedBorder)
+      TextField(recordsText("profiles.searchRecords"), text: $searchDraft)
+        .textFieldStyle(.roundedBorder)
+        .onChange(of: search, initial: true) { _, value in searchDraft = value }
+        .task(id: searchDraft) {
+          guard searchDraft != search else { return }
+          do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
+          guard api.isActive else { return }
+          navigate(paging.filtering(["q": searchDraft]))
+        }
       Picker(recordsText("recordLifecycle.show"), selection: Binding(get: { state }, set: { navigate(paging.filtering(["state":$0])) })) {
         Text(recordsText("recordLifecycle.active")).tag("active")
         Text(recordsText("recordLifecycle.deleted")).tag("deleted")
@@ -293,13 +302,13 @@ struct RecordsPager: View {
   var body: some View {
     HStack {
       Button { navigate(paging.backward()) } label: {
-        Image(systemName: "chevron.left")
+        Image(systemName: "chevron.left").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
       }.disabled(paging.page == 0).accessibilityLabel(recordsText("previous"))
       Picker(recordsText("pageSize"), selection: Binding(get: { paging.limit }, set: { navigate(paging.resizing($0)) })) {
         ForEach([10,25,50,100], id: \.self) { Text(String($0)).tag($0) }
       }.pickerStyle(.menu)
       Button { navigate(paging.forward(next)) } label: {
-        Image(systemName: "chevron.right")
+        Image(systemName: "chevron.right").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
       }.disabled(next.isEmpty).accessibilityLabel(recordsText("next"))
     }.buttonStyle(.borderless)
   }

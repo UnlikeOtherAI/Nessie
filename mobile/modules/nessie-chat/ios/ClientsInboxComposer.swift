@@ -432,7 +432,7 @@ import UniformTypeIdentifiers
     } catch {
       self.error = error.localizedDescription
       if let problem = error as? ChatFailure, pending != nil {
-        let code = problem.code ?? ""
+        let code = problem.code
         let definite = (400..<500).contains(problem.status ?? 0) && code != "DELIVERY_UNKNOWN"
         creditUnconfirmed = stream["provider"].text == "sms" && ["PREPAID_UNAVAILABLE", "UOA_BILLING_UNCONFIGURED"].contains(code)
         creditRefused = (problem.status == 402 && code == "BILLING_SMS_INSUFFICIENT_CREDITS") || creditUnconfirmed

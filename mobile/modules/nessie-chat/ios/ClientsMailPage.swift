@@ -131,7 +131,7 @@ private struct ClientsMailScreen: View {
           Button(mailText("mail.refresh")) { revision += 1 }
           Button(mailText("mail.openSettings")) { navigate(settings(account)) }
           if account["canRead"].yes { programs }
-        } label: { Image(systemName: "ellipsis.circle") }
+        } label: { Label(L("More actions"), systemImage: "ellipsis.circle") }
       }
     }
     .confirmationDialog(mailText("connect.question"), isPresented: $connecting, titleVisibility: .visible) {

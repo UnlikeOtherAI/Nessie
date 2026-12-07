@@ -148,11 +148,11 @@ import SwiftUI
     } catch {
       self.error = error.localizedDescription
       if let problem = error as? ChatFailure {
-        creditRefused = problem.code == "BILLING_SMS_INSUFFICIENT_CREDITS" || ["PREPAID_UNAVAILABLE", "UOA_BILLING_UNCONFIGURED"].contains(problem.code ?? "")
+        creditRefused = problem.code == "BILLING_SMS_INSUFFICIENT_CREDITS" || ["PREPAID_UNAVAILABLE", "UOA_BILLING_UNCONFIGURED"].contains(problem.code)
         unconfirmedCredit = problem.status == 503
         // A replay can lose sender access before the API looks up the original delivery.
         let refused = (400..<500).contains(problem.status ?? 0)
-          && !["DELIVERY_UNKNOWN", "SEND_KEY_REUSED"].contains(problem.code ?? "")
+          && !["DELIVERY_UNKNOWN", "SEND_KEY_REUSED"].contains(problem.code)
         if !checking, draft.pendingMessage.isEmpty, refused || creditRefused {
           do { try receipt.clear(); draft.pending = nil; draft.key = UUID() }
           catch { self.error = error.localizedDescription }

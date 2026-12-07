@@ -9,7 +9,7 @@ struct ClientsComposePage: View {
     Group {
       switch route.part(1) {
       case "clients-contacts":
-        AccountsLoad(load: loadImport) { data in
+        AccountsLoad(load: loadImport, cancelLoading: { action("back", "") }) { data in
           if data["authority"] == .null {
             Form {
               Text(clientsComposeText("create.noCrm"))
@@ -21,6 +21,7 @@ struct ClientsComposePage: View {
                 Text(clientsComposeText("create.askAdmin"))
               }
             }
+            .toolbar { cancelButton }
           } else {
             ContactsImport(
               api: api, location: ContactsRoute(contactsPath), lists: data["lists"].items,
@@ -32,23 +33,19 @@ struct ClientsComposePage: View {
                 action("navigate", path)
               }
             }
-            .toolbar(.hidden, for: .navigationBar)
           }
         }
         .navigationTitle(route.defaultTitle)
-        .toolbar { cancelButton }
       case "clients-list":
         ClientsComposeList(api: api, deleteID: route.query["delete"], action: action)
       case "clients-channel":
-        AccountsLoad(load: { try await api.get("/api/comms/endpoints") }) { data in
+        AccountsLoad(load: { try await api.get("/api/comms/endpoints") }, cancelLoading: { action("back", "") }) { data in
           AccountsAdd(
             api: api, mailboxes: data["availableMailboxes"].items.filter { $0["teamId"].text == api.teamID },
-            navigate: { action("navigate", $0) }
+            navigate: { action("navigate", $0) }, cancel: { action("back", "") }
           )
-          .toolbar(.hidden, for: .navigationBar)
         }
         .navigationTitle(route.defaultTitle)
-        .toolbar { cancelButton }
       case "clients-intro":
         ClientsComposeIntro(action: action)
       default:

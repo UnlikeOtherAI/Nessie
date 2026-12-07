@@ -46,38 +46,36 @@ struct ContactsImport: View {
   var terminal: Bool { ["completed","expired","cancelled"].contains(state) }
   var started: Bool { ["ready","importing"].contains(state) || batch["counts"]["pending"].count < batch["counts"]["total"].count && !batch["rows"].items.isEmpty }
   var body: some View {
-    NavigationStack {
-      Form {
-        if batch == .null && location["importId"].isEmpty { sources }
-        else if batch != .null {
-          Text(batch["source"]["filename"].text.isEmpty ? batch["source"]["label"].text : batch["source"]["filename"].text)
-          if !batch["notice"]["message"].text.isEmpty { Text(batch["notice"]["message"].text) }
-          if ["approval_required","input_required","denied","blocked","expired","cancelled"].contains(state) {
-            Text(contactsText("import.states." + state))
-          }
-          if terminal { receipts }
-          else if started || state == "blocked" {
-            Text(contactsText("add.adding.progress").replacingOccurrences(of:"{{added}}",with:String(batch["counts"]["total"].count - batch["counts"]["pending"].count)).replacingOccurrences(of:"{{total}}",with:String(batch["counts"]["total"].count)))
-            if busy { Button(contactsText("import.pause")) { pause = true } }
-            else { Button(contactsText("import.resume")) { run { try await execute() } } }
-          } else if state == "reading" || state == "source" {
-            Button(contactsText("import.retry")) { run { try await prepare() } }.disabled(busy)
-          } else if mapping || batch["mappingHash"].text.isEmpty { columns }
-          else { review }
-          if !terminal && !busy { Button(contactsText("add.adding.discard"), role: .destructive) { discard = true } }
+    Form {
+      if batch == .null && location["importId"].isEmpty { sources }
+      else if batch != .null {
+        Text(batch["source"]["filename"].text.isEmpty ? batch["source"]["label"].text : batch["source"]["filename"].text)
+        if !batch["notice"]["message"].text.isEmpty { Text(batch["notice"]["message"].text) }
+        if ["approval_required","input_required","denied","blocked","expired","cancelled"].contains(state) {
+          Text(contactsText("import.states." + state))
         }
-        if busy { ProgressView() }
-        if !error.isEmpty {
-          Text(error).foregroundStyle(.red)
-          if !location["importId"].isEmpty { Button(contactsText("import.retry")) { run { try await restore() } }.disabled(busy) }
-        }
+        if terminal { receipts }
+        else if started || state == "blocked" {
+          Text(contactsText("add.adding.progress").replacingOccurrences(of:"{{added}}",with:String(batch["counts"]["total"].count - batch["counts"]["pending"].count)).replacingOccurrences(of:"{{total}}",with:String(batch["counts"]["total"].count)))
+          if busy { Button(contactsText("import.pause")) { pause = true } }
+          else { Button(contactsText("import.resume")) { run { try await execute() } } }
+        } else if state == "reading" || state == "source" {
+          Button(contactsText("import.retry")) { run { try await prepare() } }.disabled(busy)
+        } else if mapping || batch["mappingHash"].text.isEmpty { columns }
+        else { review }
+        if !terminal && !busy { Button(contactsText("add.adding.discard"), role: .destructive) { discard = true } }
       }
-      .navigationTitle(contactsText("add.title"))
-      .toolbar { Button(contactsText("add.done.close")) {
-        pause = true
-        navigate(location.updating(["importId": terminal ? "" : batch.id, "add":"", "pauseImport": terminal || batch.id.isEmpty ? "" : "1"]))
-      }.disabled(busy && !started) }
+      if busy { ProgressView() }
+      if !error.isEmpty {
+        Text(error).foregroundStyle(.red)
+        if !location["importId"].isEmpty { Button(contactsText("import.retry")) { run { try await restore() } }.disabled(busy) }
+      }
     }
+    .navigationTitle(contactsText("add.title"))
+    .toolbar { Button(contactsText("add.done.close")) {
+      pause = true
+      navigate(location.updating(["importId": terminal ? "" : batch.id, "add":"", "pauseImport": terminal || batch.id.isEmpty ? "" : "1"]))
+    }.disabled(busy && !started) }
     .interactiveDismissDisabled()
     .sheet(isPresented:$byHand) {
       ContactsRecordEditor(api:api,authority:authority,contact:.null,listID:location["list"]) { path in

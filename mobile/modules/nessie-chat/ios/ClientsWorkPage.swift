@@ -96,12 +96,12 @@ struct WorkPager: View {
   var body: some View {
     if count > 1 {
       HStack {
-        Button { change(page - 1) } label: { Image(systemName: "chevron.left") }
+        Button { change(page - 1) } label: { Image(systemName: "chevron.left").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()) }
           .accessibilityLabel(workText("common.pagination.previous")).disabled(page <= 1)
         Spacer()
         Text(workText("common.pagination.pageOf", ["page": String(page), "total": String(count)]))
         Spacer()
-        Button { change(page + 1) } label: { Image(systemName: "chevron.right") }
+        Button { change(page + 1) } label: { Image(systemName: "chevron.right").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()) }
           .accessibilityLabel(workText("common.pagination.next")).disabled(page >= count)
       }.buttonStyle(.borderless)
     }

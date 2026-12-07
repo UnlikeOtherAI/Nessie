@@ -6,47 +6,24 @@ struct WorkDashboard: View {
   let route: WorkRoute
   let navigate: (String) -> Void
   @State private var revision = 0
-  @AppStorage("nessie.clients.trial-started") private var trial = false
-  @Environment(\.dismiss) private var dismiss
-  @Environment(\.isPresented) private var isPresented
-
   var body: some View {
     List {
       WorkRead(api: api, path: "/api/comms/endpoints", errorKey: "accounts.error") { data in
-        let endpoints = data["endpoints"].items
+        let endpoints = data["endpoints"].items.filter { $0["teamId"].text == api.teamID }
         let waiting = endpoints.filter {
           $0["provider"].text == "web" && $0["activatedAt"] == .null && $0["status"].text != "disconnected"
         }
         if endpoints.count == waiting.count {
-          if trial {
-            WorkSetup(api: api, waiting: waiting, mailboxes: data["availableMailboxes"].items, navigate: navigate)
-            WorkRead(api: api, path: "/api/comms/crm-authorities", errorKey: "dashboard.lifecycle.error") { authority in
-              if authority["teams"].items.contains(where: { $0.id == api.teamID && $0["canConfigure"].yes }) {
-                Button(workText("sales.edit")) { navigate("/comms/sales-lifecycle") }
-              }
-            }
-          } else {
-            Section(workText("setup.intro.title")) {
-              Text(workText("setup.intro.lead"))
-              ForEach(["inbox","agents","records"], id: \.self) { point in
-                VStack(alignment: .leading, spacing: 4) {
-                  Text(workText("setup.intro." + point + ".title")).font(.headline)
-                  Text(workText("setup.intro." + point + ".body"))
-                }
-              }
-              Text(workText("setup.intro.trialNote")).font(.footnote)
-              Button(workText("setup.intro.trial")) { trial = true }
-              Button(workText("setup.intro.back")) {
-                if isPresented { dismiss() } else { navigate("/") }
-              }
+          WorkSetup(api: api, waiting: waiting, mailboxes: data["availableMailboxes"].items.filter { $0["teamId"].text == api.teamID }, navigate: navigate)
+          WorkRead(api: api, path: "/api/comms/crm-authorities", errorKey: "dashboard.lifecycle.error") { authority in
+            if authority["teams"].items.contains(where: { $0.id == api.teamID && $0["canConfigure"].yes }) {
+              Button(workText("sales.edit")) { navigate("/comms/sales-lifecycle") }
             }
           }
         } else {
           WorkRead(api: api, path: "/api/comms/crm-authorities", errorKey: "dashboard.lifecycle.error") { authority in
-            let owners = Set(endpoints.map { $0["teamId"].text })
-            let teams = authority["teams"].items.filter { owners.contains($0.id) }
             let configure = authority["teams"].items.contains { $0.id == api.teamID && $0["canConfigure"].yes }
-            WorkDashboardCards(api: api, route: route, teams: teams, configure: configure, navigate: navigate)
+            WorkDashboardCards(api: api, route: route, configure: configure, navigate: navigate)
             if configure {
               Button(workText("sales.edit")) { navigate("/comms/sales-lifecycle") }
             }
@@ -67,35 +44,19 @@ struct WorkDashboard: View {
 private struct WorkDashboardCards: View {
   let api: ChatAPI
   let route: WorkRoute
-  let teams: [ChatValue]
   let configure: Bool
   let navigate: (String) -> Void
-  private func known(_ key: String) -> String {
-    teams.contains { $0.id == route.value(key) } ? route.value(key) : ""
-  }
-  private var team: String { known("team") }
-  private var memberTeam: String { team.isEmpty ? known("memberTeam") : team }
+  private var team: String { api.teamID }
   private var tab: String { ["assigned","unassigned"].contains(route.value("tab")) ? route.value("tab") : "open" }
   private var range: String { ["7","30"].contains(route.value("range")) ? route.value("range") : "14" }
   private func update(_ values: [String: String]) { navigate(route.updating(values)) }
   private func scope(_ path: String, _ fields: [String: String] = [:]) -> String {
     WorkRoute(path).updating(fields.merging(["teamId": team]) { value, _ in value })
   }
-  private func teamPicker(_ key: String) -> some View {
-    Picker(workText("dashboard.teamLabel"), selection: Binding(get: { known(key) }, set: { next in
-      update(key == "team" ? ["team": next, "memberTeam": "", "memberPage": "", "inboxPage": "", "suggestionPage": "", "review": ""]
-        : ["memberTeam": next, "memberPage": ""])
-    })) {
-      Text(workText("dashboard.allTeams")).tag("")
-      ForEach(teams, id: \.id) { Text($0.label).tag($0.id) }
-    }
-  }
   var body: some View {
-    if teams.count > 1 { teamPicker("team") }
     Section(workText("dashboard.lifecycle.title")) {
       WorkRead(api: api, path: scope("/api/comms/overview/lifecycle"), errorKey: "dashboard.lifecycle.error") { value in
         WorkLifecycle(value: value, configure: configure, navigate: navigate)
-        if value["state"].text == "needs_team" && teams.count <= 1 { teamPicker("team") }
       }
     }
     WorkSuggestions(api: api, path: scope("/api/comms/contact-suggestions", ["status":"open","limit":"5","page":String(route.page("suggestionPage"))]),
@@ -132,10 +93,9 @@ private struct WorkDashboardCards: View {
       }
     }
     Section(workText("dashboard.members.title")) {
-      if team.isEmpty && teams.count > 1 { teamPicker("memberTeam") }
-      WorkRead(api: api, path: scope("/api/comms/overview/team", ["teamId": memberTeam]), errorKey: "dashboard.members.error") { value in
+      WorkRead(api: api, path: scope("/api/comms/overview/team"), errorKey: "dashboard.members.error") { value in
         WorkRead(api: api, path: "/api/presence", errorKey: "dashboard.members.error") { presence in
-          WorkMembers(members: value["members"].items, presence: presence["users"].items, route: route, team: memberTeam, navigate: navigate)
+          WorkMembers(members: value["members"].items, presence: presence["users"].items, route: route, team: team, navigate: navigate)
         }
       }
     }

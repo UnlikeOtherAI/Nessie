@@ -79,13 +79,13 @@ struct ClientsCalendarPage: View {
         Text(calendarText("view.week")).tag(true)
       }.pickerStyle(.segmented)
       HStack {
-        Button { step(-1) } label: { Image(systemName: "chevron.left") }
+        Button { step(-1) } label: { Image(systemName: "chevron.left").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()) }
           .accessibilityLabel(calendarText(address.week ? "previousWeek" : "previousDay"))
         Spacer()
         DatePicker(calendarText("view.label"), selection: Binding(get: { address.day }, set: selectDay), displayedComponents: .date)
           .labelsHidden()
         Spacer()
-        Button { step(1) } label: { Image(systemName: "chevron.right") }
+        Button { step(1) } label: { Image(systemName: "chevron.right").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()) }
           .accessibilityLabel(calendarText(address.week ? "nextWeek" : "nextDay"))
       }.buttonStyle(.borderless)
       if !address.week {

@@ -10,25 +10,15 @@ struct SettingsFields: View {
   let navigate: (String) -> Void
   @StateObject private var request = SettingsRequest()
   @State private var authorities = ChatValue.null
-  @State private var selection = ""
-  @State private var initialObject = ""
-  private var teams: [ChatValue] {
-    authorities["teams"].items.filter { team in authorities["authorities"].items.contains { $0["teamId"].text == team.id } }
-  }
   var body: some View {
     Form {
       SettingsStatus(request: request) { Task { await load() } }
       if authorities != .null {
-        Picker(crmSettingsText("settings.team"), selection: Binding(get: { selection }, set: { selection = $0; initialObject = "" })) {
-          Text(crmSettingsText("fields.chooseTeam")).tag("")
-          ForEach(teams, id: \.id) { Text($0.label).tag($0.id) }
-        }
-        if teams.contains(where: { $0.id == selection }),
-          let authority = authorities["authorities"].items.first(where: { $0["teamId"].text == selection }) {
-          SettingsTeamFields(api: api, team: selection, provider: authority["provider"].text, kind: kind,
-            initialObject: initialObject, navigate: navigate).id(selection)
+        if let authority = authorities["authorities"].items.first(where: { $0["teamId"].text == api.teamID }) {
+          SettingsTeamFields(api: api, team: api.teamID, provider: authority["provider"].text, kind: kind,
+            initialObject: team.isEmpty || team == api.teamID ? object : "", navigate: navigate)
         } else {
-          Text(crmSettingsText(teams.isEmpty ? "create.noCrm" : "fields.chooseTeam"))
+          Text(crmSettingsText("create.noCrm"))
           Button(crmSettingsText("create.configure")) { navigate("/admin/apps/deep-crm") }
         }
       }
@@ -38,8 +28,6 @@ struct SettingsFields: View {
   private func load() async {
     await request.run {
       authorities = try await api.get("/api/comms/crm-authorities")
-      selection = !team.isEmpty ? team : teams.count == 1 ? teams[0].id : ""
-      initialObject = object
     }
   }
 }

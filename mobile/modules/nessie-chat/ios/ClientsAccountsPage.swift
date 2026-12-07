@@ -39,14 +39,16 @@ final class AccountsAction: ObservableObject {
 struct AccountsLoad<Content: View>: View {
   let load: () async throws -> ChatValue
   let recovery: (() -> Void)?
+  let cancelLoading: (() -> Void)?
   @ViewBuilder let content: (ChatValue) -> Content
   @State private var data: ChatValue?
   @State private var failure: String?
 
-  init(load: @escaping () async throws -> ChatValue, recovery: (() -> Void)? = nil,
+  init(load: @escaping () async throws -> ChatValue, recovery: (() -> Void)? = nil, cancelLoading: (() -> Void)? = nil,
     @ViewBuilder content: @escaping (ChatValue) -> Content) {
     self.load = load
     self.recovery = recovery
+    self.cancelLoading = cancelLoading
     self.content = content
   }
 
@@ -67,6 +69,11 @@ struct AccountsLoad<Content: View>: View {
             data = value
           } catch { if !Task.isCancelled { failure = error.localizedDescription } }
         }
+      }
+    }
+    .toolbar {
+      if data == nil, let cancelLoading {
+        ToolbarItem(placement: .cancellationAction) { Button(L("Cancel"), action: cancelLoading) }
       }
     }
   }
@@ -174,9 +181,11 @@ struct AccountsList: View {
         if !api.teamID.isEmpty {
           Button(accountsText("accounts.add.action")) { adding = true }
             .sheet(isPresented: $adding) {
-              AccountsAdd(api: api, mailboxes: data["availableMailboxes"].items) { route in
-                adding = false
-                navigate(route)
+              NavigationStack {
+                AccountsAdd(api: api, mailboxes: data["availableMailboxes"].items.filter { $0["teamId"].text == api.teamID }, navigate: { route in
+                  adding = false
+                  navigate(route)
+                }, cancel: { adding = false })
               }
             }
         }
