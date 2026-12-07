@@ -819,6 +819,18 @@
     }
   },
   "pairedAgents": {
+    "allRequested": "Todos los permisos solicitados",
+    "chooseIndividually": "Desmarca esta casilla para elegir los permisos uno a uno.",
+    "tickAll": "Marcar todos",
+    "clearAll": "Desmarcar todos",
+    "openingApp": "Abriendo Nessie…",
+    "reviewInApp": "Revisa la conexión en la aplicación de Nessie o continúa en el navegador.",
+    "openApp": "Abrir Nessie",
+    "useBrowser": "Continuar en el navegador",
+    "chooseTeam": "¿Qué equipo quieres conectar?",
+    "returnFailed": "Nessie guardó tu decisión, pero no pudo abrir {{host}}.",
+    "returnSent": "Tu decisión se ha guardado. Vuelve al programa para terminar.",
+    "openCallback": "Abrir {{host}}",
     "teamAvatar": {
       "label": "Sustituir el avatar del equipo",
       "detail": "Permite que {{program}} sustituya el avatar de {{team}} en {{organization}} mientras esta conexión esté activa."
@@ -930,11 +942,11 @@
       },
       "clients_send": {
         "label": "Escribir a clientes",
-        "detail": "Responder o iniciar conversaciones por correo/SMS y enviar o reanudar envíos colectivos revisados en tu nombre. Los clientes los reciben. Desactivado hasta que lo actives."
+        "detail": "Responder o iniciar conversaciones por correo/SMS y enviar o reanudar envíos colectivos revisados en tu nombre. Los clientes los reciben."
       },
       "mail_read": {
         "label": "Leer los buzones elegidos",
-        "detail": "Buscar y leer los buzones que marques abajo, directamente desde Gmail o tu servidor de correo, sin preguntarte cada vez. No puede enviar, borrar ni marcar correo como leído. Desactivado hasta que lo actives."
+        "detail": "Buscar y leer los buzones que marques abajo, directamente desde Gmail o tu servidor de correo, sin preguntarte cada vez. No puede enviar, borrar ni marcar correo como leído."
       },
       "website_tools": {
         "label": "Usar herramientas de sitios web",
@@ -954,7 +966,7 @@
       },
       "agents_write": {
         "label": "Crear y cambiar agentes",
-        "detail": "Crear agentes que serán tuyos. En los agentes que puedes editar, cambiar su configuración, AGENTS.md y personality.md, habilidades, subagentes, recuerdos, canales, disparadores, herramientas, navegador en la nube y ordenadores, dentro de tus propios permisos. Desactivado hasta que lo actives."
+        "detail": "Crear agentes que serán tuyos. En los agentes que puedes editar, cambiar su configuración, AGENTS.md y personality.md, habilidades, subagentes, recuerdos, canales, disparadores, herramientas, navegador en la nube y ordenadores, dentro de tus propios permisos."
       },
       "calendar_read": {
         "label": "Leer el calendario del equipo",
@@ -962,15 +974,15 @@
       },
       "calendar_write": {
         "label": "Cambiar tu calendario",
-        "detail": "Cambiar tu horario de trabajo, tus ausencias y lo que tu equipo ve de tu calendario, y programar reuniones en tu calendario. Los invitados reciben invitaciones. Desactivado hasta que lo actives."
+        "detail": "Cambiar tu horario de trabajo, tus ausencias y lo que tu equipo ve de tu calendario, y programar reuniones en tu calendario. Los invitados reciben invitaciones."
       },
       "finance_read": {
         "label": "Leer Finanzas",
-        "detail": "Ver el libro de caja, los recibos, los extractos bancarios, los informes, los borradores de factura, las facturas, los abonos y los cobros del equipo seleccionado según tus permisos de Finanzas. Los datos de clientes requieren además Leer Clientes. Desactivado hasta que lo actives."
+        "detail": "Ver el libro de caja, los recibos, los extractos bancarios, los informes, los borradores de factura, las facturas, los abonos y los cobros del equipo seleccionado según tus permisos de Finanzas. Los datos de clientes requieren además Leer Clientes."
       },
       "finance_write": {
         "label": "Preparar registros financieros",
-        "detail": "Guardar en tu nombre recibos, proveedores, categorías, movimientos programados, conciliaciones, ajustes y exportaciones de informes y borradores de factura. Registrar dinero, cerrar extractos, emitir facturas y abonos y enviarlos sigue siendo cosa tuya. Desactivado hasta que lo actives."
+        "detail": "Guardar en tu nombre recibos, proveedores, categorías, movimientos programados, conciliaciones, ajustes y exportaciones de informes y borradores de factura. Registrar dinero, cerrar extractos, emitir facturas y abonos y enviarlos sigue siendo cosa tuya."
       }
     },
     "revokedAt": "revocado el {{date}}",

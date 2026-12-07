@@ -42,6 +42,11 @@ try {
           assert.equal(await page.locator('pre code.language-mermaid').count(), 1)
         }
         if (state === 'permissions') {
+          const all = page.getByRole('checkbox', { name: 'All requested permissions' })
+          assert.equal(await all.isChecked(), true)
+          await all.uncheck()
+          await page.getByRole('button', { name: /^(Tick|Check) all$/ }).click()
+          await page.getByRole('button', { name: 'Clear all' }).click()
           const website = page.getByRole('checkbox', { name: 'Use website tools' })
           await website.waitFor()
           assert.equal(await website.isChecked(), false)

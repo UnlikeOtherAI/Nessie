@@ -199,7 +199,7 @@ adds both enum values without changing existing requests or credentials.
 OAuth clients must name each scope; absent or foreign-only scope requests retain
 the previous defaults and include neither coding scope. Device and consent
 schemas and resource metadata use the existing Prisma enum allowlist. Both
-permissions start unchecked in the shared `PairingDecision` panel, with labels
+permissions can be selected individually in the shared `PairingDecision` panel, with labels
 and explanations in all seven locales. Approval still intersects the original
 request with the person's choices; refresh cannot widen that grant.
 This source is authored, not migrated or exercised against a running service.

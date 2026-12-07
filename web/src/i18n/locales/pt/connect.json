@@ -36,7 +36,7 @@
     "heading": "O que decide ao ligar",
     "intro": "Em <strong>Conectar um programa</strong>, confira a conta, a equipe e o endereço de retorno. Continue apenas se você tiver acabado de iniciar a conexão nesse aplicativo.",
     "items": [
-      "<strong>O que pode fazer.</strong> Ler e alterar quadros, ler documentos e escrevê-los como rascunhos, ler os Clientes, trabalhar nos Clientes, enviar mensagens a clientes, gerir o site da sua equipa, ler os seus agentes, e criar e alterar agentes. O envio de mensagens a clientes, a gestão do site e a criação e alteração de agentes ficam desativados, a menos que os ative. Publicar um documento nunca é uma permissão: a aplicação só pode pedir, e você aprova cada um.",
+      "<strong>O que pode fazer.</strong> Todas as permissões solicitadas estão selecionadas. Desmarque a opção para escolhê-las individualmente ou selecione todas e remova as que não quiser conceder. Publicar um documento nunca é uma permissão: a aplicação só pode pedir, e você aprova cada um.",
       "<strong>Quais equipes.</strong> Para conexões que oferecem uma escolha, comece com sua equipe atual ou selecione <strong>Todas as minhas equipes</strong>. Isso inclui equipes às quais você entrar mais tarde. O aplicativo funciona em uma equipe por vez e as regras de cada equipe se aplicam."
     ],
     "lifetime": "Uma ligação dura até a revogar, ou até a aplicação ficar 90 dias sem a usar. Cada vez que a aplicação a usa, os 90 dias recomeçam."

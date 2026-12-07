@@ -36,7 +36,7 @@
     "heading": "Cosa decidi quando ti colleghi",
     "intro": "In <strong>Connect a program</strong>, controlla l'account, il team e l'indirizzo di ritorno. Continua solo se hai appena iniziato la connessione in quella app.",
     "items": [
-      "<strong>Cosa può fare.</strong> Leggere e modificare le bacheche, leggere i documenti e scriverli come bozze, leggere Clienti, lavorare in Clienti, scrivere ai clienti, gestire il sito web del team, leggere i tuoi agenti e creare e modificare agenti. Scrivere ai clienti, gestire il sito e creare o modificare agenti sono disattivati finché non li attivi. Pubblicare un documento non è mai un permesso: l’app può solo chiederlo, e tu approvi ciascuno.",
+      "<strong>Cosa può fare.</strong> Tutti i permessi richiesti sono selezionati. Deseleziona la casella per sceglierli singolarmente, oppure selezionali tutti e rimuovi quelli che non vuoi concedere. Pubblicare un documento non è mai un permesso: l’app può solo chiederlo, e tu approvi ciascuno.",
       "<strong>Quali team.</strong> Per le connessioni che offrono una scelta, inizia con il tuo team attuale o seleziona <strong>All my teams</strong>. Questo include i team a cui ti unisci in seguito. L'app funziona in un team alla volta e le regole di ogni team si applicano."
     ],
     "lifetime": "Un collegamento dura finché non lo revochi, o finché l’app non lo usa per 90 giorni. Ogni volta che l’app lo usa, i 90 giorni ricominciano da capo."

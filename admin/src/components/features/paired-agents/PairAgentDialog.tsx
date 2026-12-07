@@ -54,7 +54,8 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
     () => pending.data?.requestedScopes ?? [],
     [pending.data?.requestedScopes],
   )
-  const [granted, setGranted] = useGrantedScopes(requested)
+  const selection = useGrantedScopes(requested, code)
+  const { granted } = selection
   // A device pairing covers the one team it is approved in.
   const [mailboxes, setMailboxes] = useMailboxSelection(`device:${code}`)
 
@@ -166,14 +167,12 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
             clientName={pending.data.clientName}
             credentialExpiresAt={pending.data.credentialExpiresAt}
             lastsWhileUsed={pending.data.lastsWhileUsed === true}
-            granted={granted}
+            {...selection}
             mail={{ onSelectedChange: setMailboxes, requestKey: `device:${code}`, selected: mailboxes }}
             // The old copy said "Untrusted — this name is whatever the agent
             // calls itself", which is exactly right and reads as jargon. The
             // fact survives; the word does not.
             note={t('pairedAgents.verifyClient')}
-            onGrantedChange={setGranted}
-            requested={requested}
             teamAvatar={teamAvatar.choice}
           />
           </>

@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useTranslation } from 'react-i18next'
 import { fetchTeamHostUrl, useTenantHost } from '../../facades/team/tenant-host'
 import { createApiClient } from '../../lib/api-client'
 import { isNativeShell } from '../../lib/tenant-navigation'
 import { readTenantReturn } from '../../lib/tenant-return'
 import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handoff'
+import { teamsFromMe } from '../../lib/teams'
 import { teamAddressPath } from '../../lib/team-path'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { EntryRefusal } from '../../components/primitives/EntryCard'
+import { EntryCard, EntryCardActions, EntryRefusal } from '../../components/primitives/EntryCard'
 import { openingTeamIdentity } from '../../lib/opening-team'
 import { selectedTeamInterface } from '../../facades/team/interface'
 import { EntryHold, useEntryDeparture } from '../../providers/EntryStageProvider'
@@ -26,6 +28,7 @@ export const HostedBrowserEntry = ({ children }: { children: ReactNode }) => {
   const { data: host } = useTenantHost()
   const { me, token } = useAuthSession()
   const location = useLocation()
+  const navigate = useOpenRoute()
   const { t } = useTranslation('shell')
   const [failed, setFailed] = useState(false)
   const [retry, setRetry] = useState(0)
@@ -37,9 +40,12 @@ export const HostedBrowserEntry = ({ children }: { children: ReactNode }) => {
   const shared = host?.kind === null && Boolean(host.teamHostBaseDomain) && !isNativeShell() && !livesHere
   const teamId = me?.uoaTeams?.find((entry) => entry.active)?.teamId
   const route = `${location.pathname}${location.search}${location.hash}`
+  const request = location.pathname === '/settings/security' && new URLSearchParams(location.search).get('authorize')
+  const chooseTeam = shared && Boolean(request)
+  const [choosing, setChoosing] = useState(false)
   const returnPending = Boolean(readTenantReturn())
   useEffect(() => {
-    if (!shared || !teamId || !token || returnPending) return
+    if (!shared || chooseTeam || !teamId || !token || returnPending) return
     let abandoned = false
     setFailed(false)
     // StrictMode replays effects and the navigation ledger can replace the
@@ -59,8 +65,37 @@ export const HostedBrowserEntry = ({ children }: { children: ReactNode }) => {
       .then((href) => { if (!abandoned) depart(href, { replace: true }) })
       .catch(() => { if (!abandoned) setFailed(true) })
     return () => { abandoned = true }
-  }, [depart, shared, teamId, token, returnPending, route, retry])
+  }, [depart, shared, chooseTeam, teamId, token, returnPending, route, retry])
   if (!shared) return <>{children}</>
+  if (chooseTeam && request) {
+    const choose = async (id: string) => {
+      setChoosing(true)
+      setFailed(false)
+      try {
+        const address = await fetchTeamHostUrl(createApiClient(token), id, { throwOnError: true })
+        if (!address) throw new Error('Team address unavailable')
+        const target = new URL(address)
+        target.pathname = teamAddressPath(target, '/settings/security')
+        target.search = new URLSearchParams({ authorize: request }).toString()
+        // TenantReturnHandoff verifies membership and carries this request through sign-in.
+        const login = new URL('/login', window.location.origin)
+        login.searchParams.set('return', target.href)
+        await navigate(login.pathname + login.search)
+      } catch {
+        setFailed(true)
+        setChoosing(false)
+      }
+    }
+    const teams = teamsFromMe(me, 'work')
+    return <EntryCard>
+      <h1 className="team-opening__name">{t('pairedAgents.chooseTeam', { ns: 'settings' })}</h1>
+      {(failed || teams.length === 0) && <p role="alert">{t('tenantPortal.addressUnavailable')}</p>}
+      <EntryCardActions>{teams.map((team) => <button key={team.teamId} className="admin-button"
+        disabled={choosing} type="button" onClick={() => void choose(team.teamId)}>
+        {[team.orgName, team.label].filter(Boolean).join(' · ')}
+      </button>)}</EntryCardActions>
+    </EntryCard>
+  }
   if (!failed && teamId) return <EntryHold identity={opening} />
   // An unavailable address is a recovery state, not a waiting one.
   return (
