@@ -276,6 +276,11 @@
       "navLabel": "Obsługa klienta",
       "title": "Obsługa klienta, która odpowiada na podstawie tego, co wiesz",
       "summary": "Wszystkie kanały klientów w jednej skrzynce. Agent odpowiada na podstawie wybranych przez ciebie dokumentów, w języku klienta, a gdy nie jest pewny, przekazuje rozmowę człowiekowi."
+    },
+    "inboxGuide": {
+      "navLabel": "Skrzynka odbiorcza",
+      "title": "Poczta i nieprzeczytane w Skrzynce odbiorczej",
+      "summary": "Podłącz skrzynki, porządkuj i obsługuj pocztę, nadrabiaj odpowiedzi i zamieniaj wiadomości w zadania."
     }
   }
 }

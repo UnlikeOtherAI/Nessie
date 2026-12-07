@@ -342,7 +342,7 @@
   "email": {
     "title": "E-mail írása",
     "text": [
-      "A <strong>Beszúrás</strong> gomb elérhető a <strong>Clients</strong> › <strong>Új e-mail</strong> menüpontban, a <strong>Kimenő üzenetek</strong> piszkozataiban, a <strong>Piszkozat MI-vel</strong> gombbal megnyitott e-mailekben, illetve a <strong>Levelezés</strong>ben, ha csatlakoztatott postafiókból ír. A Gmail-piszkozatok egyszerű szöveget használnak."
+      "A <strong>Beszúrás</strong> gomb elérhető a <strong>Clients</strong> › <strong>Új e-mail</strong> menüpontban, a <strong>Kimenő üzenetek</strong> piszkozataiban, a <strong>Piszkozat MI-vel</strong> gombbal megnyitott e-mailekben, illetve a <strong>Beérkezett</strong>ben, ha csatlakoztatott postafiókból ír."
     ],
     "steps": [
       "Írja meg az üzenetet. Az eszköztár félkövér és dőlt betűt, címsorokat, listákat, idézeteket és hivatkozásokat ad hozzá.",

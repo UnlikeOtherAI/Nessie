@@ -342,7 +342,7 @@
   "email": {
     "title": "Napišite e-mail",
     "text": [
-      "Koristite <strong>Umetni</strong> u <strong>Klijenti</strong> › <strong>Novi e-mail</strong>, nacrt e-maila u <strong>Izlaznom sandučetu</strong>, e-mail otvoren sa <strong>Napiši nacrt uz AI</strong>, ili pri sastavljanju u <strong>Pošti</strong> iz povezanog sandučeta. Gmail nacrti koriste običan tekst."
+      "Koristite <strong>Umetni</strong> u <strong>Klijenti</strong> › <strong>Novi e-mail</strong>, nacrt e-maila u <strong>Izlaznom sandučetu</strong>, e-mail otvoren sa <strong>Napiši nacrt uz AI</strong>, ili pri sastavljanju u <strong>Primljenoj pošti</strong> iz povezanog sandučeta."
     ],
     "steps": [
       "Napišite poruku. Traka s alatima dodaje podebljano, kurziv, naslove, liste, citate i linkove.",

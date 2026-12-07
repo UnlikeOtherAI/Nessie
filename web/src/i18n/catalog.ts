@@ -50,6 +50,7 @@ import type executorSetup from './locales/en-gb/executorSetup.json'
 import type folderSync from './locales/en-gb/folderSync.json'
 import type hero from './locales/en-gb/hero.json'
 import type home from './locales/en-gb/home.json'
+import type inboxGuide from './locales/en-gb/inboxGuide.json'
 import type industries from './locales/en-gb/industries.json'
 import type industryIndex from './locales/en-gb/industryIndex.json'
 import type installation from './locales/en-gb/installation.json'
@@ -118,6 +119,7 @@ export type Catalogs = {
   folderSync: typeof folderSync
   hero: typeof hero
   home: typeof home
+  inboxGuide: typeof inboxGuide
   industries: typeof industries
   industryIndex: typeof industryIndex
   installation: typeof installation

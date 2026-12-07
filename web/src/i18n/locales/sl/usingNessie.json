@@ -29,7 +29,7 @@
         "Na strani <strong>Opozorila</strong> izberite <strong>Samo neprebrano</strong>, da vidite, kaj je ostalo. Izberite <strong>Označi vse kot prebrano</strong>, da skupaj počistite neprebrana opozorila."
       ],
       "after": [
-        "Pri neprebranih pogovorih in odgovorih odprite <strong>Neprebrana sporočila</strong> ali <strong>Niti</strong> v <strong>Kanali</strong>. Za te kontrolnike glejte <conversations>branje in upravljanje pogovorov</conversations> ali <settings>Vaše nastavitve</settings> za nastavitve obvestil."
+        "Neprebrane pogovore in odgovore najdete v <inbox>Prejetem</inbox> na vrhu <strong>Kanalov</strong>. Za upravljanje glejte <conversations>branje in upravljanje pogovorov</conversations>, za obvestila pa <settings>Vaše nastavitve</settings>."
       ]
     },
     "teams": {

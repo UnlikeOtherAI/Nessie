@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "Hva den brukes til",
+    "text": [
+      "<strong>Innboks</strong> samler e-posten din og uleste Nessie-samtaler. Du leser, sorterer og besvarer post, tar igjen svar og gjør en melding til arbeid uten å bytte verktøy."
+    ]
+  },
+  "where": {
+    "title": "Hvor du finner den",
+    "items": [
+      "Åpne <strong>Kanaler</strong>. <strong>Innboks</strong> er første del av menyen, over <strong>Stjernemerket</strong>, <strong>Prosjekter</strong>, <strong>Kanaler</strong> og <strong>Direktemeldinger</strong>.",
+      "<strong>Tråder</strong> og uleste meldinger ligger nå i <strong>Innboks</strong>, ikke i egne rader øverst i menyen. Gamle lenker til e-post, tråder og uleste åpnes der.",
+      "Velg <strong>Åpne e-post</strong> under <strong>Dine innstillinger</strong> → <strong>Tilkoblede kontoer</strong> eller <strong>Administrasjon</strong> → <strong>E-postadresser</strong>."
+    ]
+  },
+  "connect": {
+    "title": "Koble til en e-postkonto",
+    "steps": [
+      "Trykk <strong>+</strong> ved <strong>Innboks</strong>, og velg <strong>Koble til postboks</strong>.",
+      "Velg Gmail, Microsoft 365 eller en annen adresse. For Gmail og Microsoft 365 logger du på hos leverandøren. Andre adresser bruker sine IMAP- og SMTP-servere og et passord.",
+      "Postboksen vises under <strong>Innboks</strong>. I menyen <strong>⋯</strong> finner du <strong>Postboksinnstillinger</strong> og <strong>Synkroniser nå</strong>."
+    ]
+  },
+  "privacy": {
+    "title": "Personlige postbokser og teampostbokser",
+    "items": [
+      "En personlig postboks viser en lås og <strong>Bare deg</strong>. Kolleger ser verken post, filer, utkast, søketreff eller antall uleste.",
+      "En teampostboks er åpen for dem i det valgte teamet som har tilgang.",
+      "En postboks som brukes som kundekanal, besvares i <clients>Kunder › Innboks</clients>, slik at svar tildeles og følges opp.",
+      "Før noe fra en <strong>Bare deg</strong>-postboks kopieres dit teamet kan se det, ber Nessie om bekreftelse."
+    ]
+  },
+  "organise": {
+    "title": "Les og sorter e-post",
+    "items": [
+      "Med to eller flere postbokser viser <strong>Alle innbokser</strong> posten samlet, nyeste først.",
+      "Pilen ved en postboks viser mappene: <strong>Innboks</strong>, <strong>Flagget</strong>, <strong>Utkast</strong>, <strong>Sendt</strong>, <strong>Arkiv</strong>, <strong>Søppelpost</strong>, <strong>Papirkurv</strong> og egne mapper eller etiketter.",
+      "Vis <strong>Alle</strong>, <strong>Uleste</strong>, <strong>Flagget</strong> eller <strong>Filer</strong>. Avgrens søk med <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> eller <code>since:2026-01-31</code>.",
+      "Velg flere samtaler for å merke dem som lest, flagge, arkivere, flytte eller slette dem samtidig."
+    ]
+  },
+  "shortcuts": {
+    "title": "Hurtigtaster",
+    "text": [
+      "De virker på datamaskin og med tastatur koblet til en iPad."
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "Neste eller forrige samtale"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "Svar, svar alle, videresend"
+      },
+      {
+        "term": "E, #",
+        "meaning": "Arkiver, flytt til papirkurven"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "Flagg, merk lest eller ulest, flytt til mappe"
+      },
+      {
+        "term": "C, /",
+        "meaning": "Ny e-post, søk"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "Send"
+      },
+      {
+        "term": "Mellomrom",
+        "meaning": "Forhåndsvis valgt fil"
+      },
+      {
+        "term": "Esc",
+        "meaning": "Fjern markeringen eller lukk"
+      }
+    ]
+  },
+  "activity": {
+    "title": "Ta igjen Nessie-samtaler",
+    "items": [
+      "<strong>Tråder</strong> viser svartrådene du følger. Den blir i menyen selv når ingenting er ulest.",
+      "Det vises en rad for hvert prosjekt med uleste meldinger, og for <strong>Direkte</strong> og <strong>Delte</strong> kanaler. Den forsvinner når alt er lest.",
+      "Åpne en rad for å se de uleste samtalene ved siden av den du leser, fra første uleste melding. Svar der.",
+      "Høyreklikk eller hold på en rad for å merke den som lest."
+    ]
+  },
+  "compose": {
+    "title": "Skriv og send",
+    "steps": [
+      "Velg <strong>Ny e-post</strong>, eller <strong>Svar</strong>, <strong>Svar alle</strong> eller <strong>Videresend</strong> på en melding.",
+      "Sjekk <strong>Fra</strong>, legg til mottakere og skriv. Du kan formatere tekst, sette inn bilder og signatur eller diktere.",
+      "Legg til en fil ved å dra den inn, velge den på enheten eller bruke <strong>Legg ved fra Nessie-dokumenter</strong>. Legg ved en kopi, eller sett inn en lenke til dokumentet.",
+      "Trykk <strong>Send</strong>. Du har 15 sekunder på å trykke <strong>Angre</strong>, som henter utkastet tilbake."
+    ]
+  },
+  "files": {
+    "title": "Filer og eksterne bilder",
+    "items": [
+      "Åpne et vedlegg for å forhåndsvise det. På iPhone og iPad åpnes det i Hurtigvisning, på Android i systemets visning.",
+      "Last ned filen, eller velg <strong>Lagre i Dokumenter</strong> for å legge en kopi i en mappe i <documents>Dokumenter</documents>.",
+      "Bilder fra internett blokkeres, slik at avsenderen ikke ser at du åpnet meldingen. Stoler du på den, velg <strong>Last inn bilder</strong>."
+    ]
+  },
+  "actions": {
+    "title": "Gjør en e-post til arbeid",
+    "terms": [
+      {
+        "term": "Opprett sak",
+        "meaning": "Lager en sak med emnet, et sammendrag, lenke til e-posten og filene du velger."
+      },
+      {
+        "term": "Send til Økonomi",
+        "meaning": "Sender en faktura eller kvittering til Økonomi for kontroll. Du trenger tilgang til Økonomi i teamet."
+      },
+      {
+        "term": "Godta, Kanskje, Avslå",
+        "meaning": "Svarer på en kalenderinvitasjon (.ics-fil) og viser om den kolliderer med kalenderen din."
+      },
+      {
+        "term": "Del i kanal",
+        "meaning": "Legger ut en lenke til e-posten, eller et utdrag du bekrefter, i en kanal eller direktemelding."
+      },
+      {
+        "term": "Spør en agent",
+        "meaning": "Ber en agent med tilgang til postboksen om sammendrag, svarutkast eller en liste over oppgaver."
+      }
+    ]
+  },
+  "apps": {
+    "title": "Bruk innboksen fra Claude eller Codex",
+    "text": [
+      "En tilkoblet KI-app kan bruke to verktøydeler, <strong>Mail</strong> og <strong>Channels · Inbox</strong>. Den når bare det du selv når, med tillatelsene og postboksene du krysser av under <strong>Dine innstillinger</strong> → <strong>Sikkerhet</strong> → <strong>Nessie MCP</strong>. Lesing, endring og sending er egne tillatelser.",
+      "En app som får sende, spør ikke hver gang. Hver e-post venter 15 sekunder og kan angres i den tiden. Se <connect>koble til en KI-app</connect>."
+    ]
+  },
+  "devices": {
+    "title": "På telefon og datamaskin",
+    "items": [
+      "iPhone og iPad: egne e-postskjermer med sveipehandlinger og Hurtigvisning. iPad viser meny, liste og melding side om side.",
+      "Android: egne skjermer med sveip og angre, liste og melding side om side på brede skjermer, og systemets filvisning og lagring.",
+      "Datamaskinappen: en meny <strong>Mail</strong> med snarveier for ny e-post, svar, svar alle, arkiver og synkronisering av alle postbokser."
+    ]
+  },
+  "good": {
+    "title": "Greit å vite",
+    "items": [
+      "En agent leser en postboks først etter at den har fått tilgang til den.",
+      "Det en agent leser fra en <strong>Bare deg</strong>-postboks, vises ikke for kolleger.",
+      "Sletting kan angres fra <strong>Papirkurv</strong>."
+    ]
+  }
+}

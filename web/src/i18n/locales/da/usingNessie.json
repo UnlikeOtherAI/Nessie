@@ -29,7 +29,7 @@
         "Vælg <strong>Kun ulæste</strong> på siden <strong>Underretninger</strong> for at se, hvad der er tilbage. Vælg <strong>Markér alle som læst</strong> for at rydde de ulæste underretninger på én gang."
       ],
       "after": [
-        "For ulæste samtaler og svar skal du åbne <strong>Ulæste beskeder</strong> eller <strong>Tråde</strong> i <strong>Kanaler</strong>. Se <conversations>læs og administrer samtaler</conversations> for disse kontroller eller <settings>Dine indstillinger</settings> for underretningsindstillinger."
+        "Ulæste samtaler og svar finder du i <inbox>Indbakke</inbox> øverst i <strong>Kanaler</strong>. Se <conversations>læs og administrer samtaler</conversations> om betjeningen, eller <settings>Dine indstillinger</settings> om notifikationer."
       ]
     },
     "teams": {

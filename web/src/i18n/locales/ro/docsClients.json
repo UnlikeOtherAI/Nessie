@@ -342,7 +342,7 @@
   "email": {
     "title": "Scrieți un e-mail",
     "text": [
-      "Folosiți <strong>Inserare</strong> în <strong>Clienți</strong> › <strong>E-mail nou</strong>, o ciornă de e-mail din <strong>Cutia de ieșire</strong>, un e-mail deschis cu <strong>Redactează cu AI</strong> sau când compuneți în <strong>Mail</strong> dintr-o căsuță conectată. Ciornele Gmail folosesc text simplu."
+      "Folosiți <strong>Inserare</strong> în <strong>Clienți</strong> › <strong>E-mail nou</strong>, o ciornă de e-mail din <strong>Cutia de ieșire</strong>, un e-mail deschis cu <strong>Redactează cu AI</strong> sau când compuneți în <strong>Mesaje primite</strong> dintr-o căsuță conectată."
     ],
     "steps": [
       "Scrieți mesajul. Bara de instrumente adaugă aldine, cursive, titluri, liste, citate și linkuri.",

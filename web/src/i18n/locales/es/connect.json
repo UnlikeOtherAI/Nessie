@@ -70,11 +70,11 @@
   },
   "mail": {
     "heading": "Preguntar por tu correo",
-    "intro": "Una app puede buscar y leer los buzones que has conectado a Nessie, para responder preguntas como «¿Cuál de mis buzones recibió el presupuesto revisado?». Abre <strong>Clientes › Buzones</strong> y elige <strong>Configurar en Tus ajustes › Seguridad › Nessie MCP</strong>. La app no lee ningún correo hasta que lo permitas:",
+    "intro": "Una aplicación puede trabajar con los buzones que has conectado a Nessie, para responder preguntas como «¿En qué bandeja llegó el presupuesto revisado?». Configúralo en <strong>Tus ajustes › Seguridad › Nessie MCP</strong>. La aplicación no lee correo hasta que lo permitas:",
     "items": [
       "<strong>Tú marcas cada buzón.</strong> En la pantalla de aprobación, marca <strong>Leer los buzones elegidos</strong> y después cada buzón que la app puede leer. Ves la dirección de cada uno y si es tuyo o compartido con el equipo. Al principio no hay ninguno marcado, y cada equipo adicional tiene su propia elección.",
       "<strong>Cambiar la lista de buzones.</strong> Abre <strong>Tus ajustes › Seguridad › Nessie MCP</strong>, revoca el programa y vuelve a conectarlo con la nueva selección. Los buzones conectados recientemente quedan sin marcar.",
-      "<strong>Solo lee.</strong> La app puede buscar en los buzones elegidos sin preguntarte cada vez. No puede enviar, borrar ni marcar correo como leído.",
+      "<strong>Cambiar y enviar son permisos aparte.</strong> Leer permite a la aplicación buscar en los buzones elegidos sin preguntarte cada vez. Solo puede organizar, preparar borradores o enviar si también lo permites. Un envío se puede deshacer durante 15 segundos.",
       "<strong>Los canales de correo de Clientes van aparte.</strong> La app lee las conversaciones de un canal con el permiso <strong>Leer Clientes</strong>, y solo lo que Clientes ha recibido."
     ],
     "retention": "El correo que la app ya ha leído se queda en esa app según sus propias normas de privacidad y conservación. Revocar detiene las lecturas siguientes, pero no borra lo que haya guardado."

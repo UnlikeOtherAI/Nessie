@@ -29,7 +29,7 @@
         "Na stránke <strong>Upozornenia</strong> vyberte <strong>Iba neprečítané</strong> a pozrite si, čo zostáva. Výberom možnosti <strong>Označiť všetky ako prečítané</strong> naraz vymažete neprečítané upozornenia."
       ],
       "after": [
-        "Pri neprečítaných konverzáciách a odpovediach otvorte v časti <strong>Kanály</strong> <strong>Ne prečítané správy</strong> alebo <strong>Vlákna</strong>. Tieto ovládacie prvky nájdete v časti <conversations>čítať a spravovať konverzácie</conversations> alebo v <settings>Vaše nastavenia</settings> pre nastavenia upozornení."
+        "Neprečítané konverzácie a odpovede nájdete v časti <inbox>Doručená pošta</inbox> navrchu v <strong>Kanáloch</strong>. Ovládanie opisuje stránka <conversations>čítanie a správa konverzácií</conversations>, upozornenia nastavíte vo <settings>Vašich nastaveniach</settings>."
       ]
     },
     "teams": {

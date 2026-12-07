@@ -70,11 +70,11 @@
   },
   "mail": {
     "heading": "Preguntar pel teu correu",
-    "intro": "Una aplicació pot cercar i llegir les bústies que has connectat a Nessie, per respondre preguntes com «Quina de les meves bústies va rebre el pressupost revisat?». Obre <strong>Clients › Bústies</strong> i tria <strong>Set up in Your settings › Security › Nessie MCP</strong>. L’aplicació no llegeix cap correu fins que ho permets:",
+    "intro": "Una aplicació pot treballar amb les bústies que has connectat a Nessie, per respondre preguntes com «A quina safata ha arribat el pressupost revisat?». Configura-ho a <strong>La teva configuració › Seguretat › Nessie MCP</strong>. L’aplicació no llegeix correu fins que ho permetis:",
     "items": [
       "<strong>Tu marques cada bústia.</strong> A la pantalla d’aprovació, marca <strong>Llegir les bústies escollides</strong> i després cada bústia que l’aplicació pot llegir. Veus l’adreça de cadascuna i si és teva o compartida amb l’equip. Al principi no n’hi ha cap de marcada, i cada equip addicional té la seva pròpia elecció.",
       "<strong>Canvia la llista de bústies.</strong> Obre <strong>La teva configuració › Seguretat › Nessie MCP</strong>, revoca el programa i torna'l a connectar amb la nova selecció. Les bústies connectades noves queden desmarcades.",
-      "<strong>Només llegeix.</strong> L’aplicació pot cercar a les bústies escollides sense preguntar-te cada vegada. No pot enviar, esborrar ni marcar correu com a llegit.",
+      "<strong>Canviar i enviar són permisos a part.</strong> Llegir permet a l’aplicació cercar a les bústies triades sense preguntar cada vegada. Només pot organitzar, preparar esborranys o enviar si també ho permets. Un enviament es pot desfer durant 15 segons.",
       "<strong>Els canals de correu de Clients són a part.</strong> L’aplicació llegeix les converses d’un canal amb el permís <strong>Llegir Clients</strong>, i només el que Clients ha rebut."
     ],
     "retention": "El correu que l’aplicació ja ha llegit es queda en aquesta aplicació segons les seves pròpies normes de privadesa i conservació. Revocar atura les lectures següents, però no esborra el que ha guardat."

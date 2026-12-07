@@ -342,7 +342,7 @@
   "email": {
     "title": "Napsat e-mail",
     "text": [
-      "Použijte <strong>Vložit</strong> v <strong>Klienti</strong> › <strong>Nový e-mail</strong>, u konceptu e-mailu v <strong>K odeslání</strong>, u e-mailu otevřeného přes <strong>Navrhnout s AI</strong>, nebo při psaní v <strong>Pošta</strong> z připojené schránky. Koncepty v Gmailu používají prostý text."
+      "Použijte <strong>Vložit</strong> v <strong>Klienti</strong> › <strong>Nový e-mail</strong>, u konceptu e-mailu v <strong>K odeslání</strong>, u e-mailu otevřeného přes <strong>Navrhnout s AI</strong>, nebo při psaní v <strong>Doručená pošta</strong> z připojené schránky."
     ],
     "steps": [
       "Napište zprávu. Panel nástrojů přidá tučné písmo, kurzívu, nadpisy, seznamy, citace a odkazy.",

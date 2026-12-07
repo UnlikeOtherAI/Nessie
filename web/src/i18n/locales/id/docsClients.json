@@ -342,7 +342,7 @@
   "email": {
     "title": "Menulis email",
     "text": [
-      "Gunakan <strong>Sisipkan</strong> di <strong>Clients</strong> › <strong>Email baru</strong>, draf email di <strong>Outbox</strong>, email yang dibuka dengan <strong>Susun dengan AI</strong>, atau saat menulis di <strong>Mail</strong> dari kotak surat yang terhubung. Draf Gmail memakai teks biasa."
+      "Gunakan <strong>Sisipkan</strong> di <strong>Clients</strong> › <strong>Email baru</strong>, draf email di <strong>Outbox</strong>, email yang dibuka dengan <strong>Susun dengan AI</strong>, atau saat menulis di <strong>Kotak Masuk</strong> dari kotak surat yang terhubung."
     ],
     "steps": [
       "Tulis pesannya. Bilah alat menambahkan tebal, miring, judul, daftar, kutipan, dan tautan.",

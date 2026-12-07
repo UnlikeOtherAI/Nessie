@@ -276,6 +276,11 @@
       "navLabel": "Assistenza clienti",
       "title": "Assistenza clienti che risponde con ciò che sai già",
       "summary": "Ogni canale dei clienti in un’unica casella. Un agente risponde dai documenti che hai scelto, nella lingua del cliente, e passa la conversazione a una persona quando non è sicuro."
+    },
+    "inboxGuide": {
+      "navLabel": "Posta in arrivo",
+      "title": "Email e non letti in Posta in arrivo",
+      "summary": "Collega le caselle, ordina e rispondi alle email, recupera le risposte e trasforma i messaggi in lavoro."
     }
   }
 }

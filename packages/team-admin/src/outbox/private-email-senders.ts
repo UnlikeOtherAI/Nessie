@@ -26,14 +26,16 @@ const binding = (scope: OutboxScope, source: Source, accountId: string, revision
 
 export const privateOutboxEmailSenders = async (db: OutboxDb, scope: OutboxScope) => {
   const access = scope.privateSenders
-  if (!access) return []
+  if (!access || (access.kind === 'selected' && !access.accounts.length)) return []
+  const allowed = (source: Source) => access.kind === 'selected'
+    ? { id: { in: access.accounts.filter(a => a.source === source).map(a => a.accountId) } } : {}
   const owner = { organizationId: scope.organizationId, ownerUserId: scope.userId, status: 'active' as const }
   const [mailboxes, gmail] = await Promise.all([
-    db.mailboxConnection.findMany({ where: { ...owner, teamId: null,
+    db.mailboxConnection.findMany({ where: { ...owner, teamId: null, ...allowed('mailbox'),
       ...(access.kind === 'agent' ?
         { agentAccess: { some: { agentId: access.agentId, grantedByUserId: scope.userId } } } : {}) },
       select: { id: true, label: true, address: true, ownershipRevision: true } }),
-    db.commsConnection.findMany({ where: { ...owner, teamId: scope.teamId, provider: 'google',
+    db.commsConnection.findMany({ where: { ...owner, ...allowed('gmail'), teamId: scope.teamId, provider: 'google',
       transferredAt: null, providerAccountId: { not: null }, sharedClientsEndpoint: null,
       ...(access.kind === 'agent' ?
         { mailboxAgentAccess: { some: { agentId: access.agentId, ownerUserId: scope.userId } } } : {}) },

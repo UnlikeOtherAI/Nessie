@@ -29,7 +29,7 @@
         "Choisissez <strong>Non lus uniquement</strong> sur la page <strong>Alertes</strong> pour voir ce qui reste. Choisissez <strong>Tout marquer comme lu</strong> pour effacer les alertes non lues ensemble."
       ],
       "after": [
-        "Pour les conversations et réponses non lues, ouvrez <strong>Messages non lus</strong> ou <strong>Fils</strong> dans <strong>Canaux</strong>. Voir <conversations>lire et gérer les conversations</conversations> pour ces contrôles, ou <settings>Vos paramètres</settings> pour les préférences de notification."
+        "Pour les conversations et réponses non lues, ouvrez la <inbox>Boîte de réception</inbox> en haut de <strong>Canaux</strong>. Voir <conversations>lire et gérer les conversations</conversations> pour ces commandes, ou <settings>Vos réglages</settings> pour les notifications."
       ]
     },
     "teams": {

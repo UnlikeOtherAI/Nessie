@@ -76,7 +76,7 @@
       "Ditt konto används bara i dina egna konversationer, när du ber om det, eller enligt ett schema du själv har satt upp. Det en agent läser därifrån ser bara du.",
       "Filer läses, de kopieras inte till Nessie, och en fil över 20 MB läses inte.",
       "Agenter ändrar bara arbetsböcker i din OneDrive. Arbetsböcker i SharePoint kan läsas men inte ändras.",
-      "Nessie läser din Outlook-e-post men skickar, flyttar eller raderar den aldrig."
+      "I <strong>Kanaler › Inkorg</strong> kan du läsa, sortera och skicka Outlook-post. En agent behöver åtkomst till brevlådan och frågar innan den skickar."
     ]
   },
   "recovery": {

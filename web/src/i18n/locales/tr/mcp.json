@@ -402,7 +402,11 @@
         "codingSessionsExecute": "Kodlama çalışmalarını başlatın ve yönetin, saklanan içe aktarımları isteyin ve izin verilen yerlerde içe aktarma yetkilerini iptal edin. Kodlama çalışmaları dosyaları değiştirebilir veya komutlar çalıştırabilir. Geçmişi okumak kendi iznini gerektirir.",
         "financeRead": "İzinleriniz kapsamında seçilen ekibin Finans kayıtlarını, raporlarını ve para birimi dönüşümü ön izlemelerini okur. Müşteri ayrıntıları için ayrıca Müşterileri Oku gereklidir. Banka CSV dosyalarını önizleyin, eşleşen makbuzları bulun ve kaydedilmiş raporları indirin.",
         "financeWrite": "Finans kayıtları hazırlar; raporlama ayarlarını, dışa aktarımları ve fatura taslaklarını kaydeder. Bir kişi yine de ekstreları içe aktarır ve finansal işlemleri onaylar.",
-        "mailRead": "Onayladığınız posta kutularında veya hesap erişimi ayarının kullanımınıza açtığı postalarda canlı arama yapın ve okuyun."
+        "mailRead": "Onayladığınız posta kutularında veya hesap erişimi ayarının kullanımınıza açtığı postalarda canlı arama yapın ve okuyun.",
+        "mailWrite": "Bu kutulardaki postayı düzenleme, taslak hazırlama ve e-posta üzerinde işlem yapma",
+        "mailSend": "Bu kutulardan her seferinde sormadan gönderme. Her e-posta 15 saniye içinde geri alınabilir",
+        "channelsRead": "Okunmamış özeti, ileti dizileri, kanallar ve doğrudan mesajlar",
+        "channelsWrite": "Konuşmaları okundu yapma ve sizin adınıza mesaj gönderme"
       },
       "missingScope": "Gereken kapsam olmadan yapılan bir çağrı, bir aktarım hatası olarak değil, istenecek kapsamı adlandıran bir araç sonucu olarak döner; böylece model bir duvara çarpıp yeniden denemek yerine yararlı bir şey bildirebilir.",
       "trackers": "Harici izleyiciler için ayrı bir araç ailesi yoktur. Bir pano, görevlerinin Nessie’den mi geldiğine yoksa Linear, Jira, GitHub ya da Trello’dan mı yansıtıldığına bakılmaksızın bir panodur; bu nedenle tek bir araç kümesi ikisini de kapsar ve her görev hangisinden geldiğini söyler. Fark yazmadadır: salt okunur bir kaynaktan yansıtılan bir pano, bir yazmayı sözcüklerle reddeder; ajana diğer sistemin görevin sahibi olduğunu ve yeniden denemenin işe yaramayacağını söyler."

@@ -402,7 +402,11 @@
         "codingSessionsExecute": "Inițiați și controlați activitatea de programare, solicitați importuri reținute și revocați acordurile de import unde este permis. Activitatea de programare poate modifica fișiere sau poate rula comenzi. Citirea istoricului necesită propria permisiune.",
         "financeRead": "Citește înregistrările financiare, rapoartele și previzualizările de conversie valutară ale echipei selectate, în limitele permisiunilor tale. Detaliile despre clienți necesită și citirea clienților. Previzualizați fișierele CSV bancare, căutați chitanțele corespunzătoare și descărcați rapoartele salvate.",
         "financeWrite": "Pregătește înregistrările financiare și salvează setările de raportare, exporturile și ciornele de factură. O persoană totuși importă extrasele și aprobă acțiunile financiare.",
-        "mailRead": "Căutați și citiți mesaje de poștă electronică în timp real în căsuțele poștale pe care le aprobați sau pe care setarea de acces la cont le pune la dispoziție."
+        "mailRead": "Căutați și citiți mesaje de poștă electronică în timp real în căsuțele poștale pe care le aprobați sau pe care setarea de acces la cont le pune la dispoziție.",
+        "mailWrite": "Organizarea e-mailului din aceste căsuțe, ciorne și acțiuni asupra unui e-mail",
+        "mailSend": "Trimiterea din aceste căsuțe fără întrebare de fiecare dată. Fiecare e-mail poate fi anulat 15 secunde",
+        "channelsRead": "Rezumatul necititelor, firele, canalele și mesajele directe",
+        "channelsWrite": "Marcarea conversațiilor drept citite și publicarea de mesaje în numele dvs."
       },
       "missingScope": "Un apel fără scope-ul de care are nevoie revine ca rezultat de instrument care numește scope-ul de cerut, nu ca eroare de transport, astfel încât modelul poate raporta ceva util în loc să reîncerce într-un zid.",
       "trackers": "Nu există o familie separată de instrumente pentru urmăritoarele externe. Un panou este un panou indiferent dacă sarcinile sale provin din Nessie sau sunt oglindite din Linear, Jira, GitHub sau Trello, deci un singur set de instrumente acoperă ambele, iar fiecare sarcină spune din ce provine. Diferența este scrierea: un panou oglindit dintr-o sursă doar pentru citire refuză o scriere în cuvinte, spunându-i agentului că celălalt sistem deține tichetul și că reîncercarea nu va ajuta."

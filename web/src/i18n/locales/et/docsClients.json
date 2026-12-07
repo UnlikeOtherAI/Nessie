@@ -342,7 +342,7 @@
   "email": {
     "title": "Kirjuta e-kiri",
     "text": [
-      "<strong>Lisa</strong> on saadaval kohas <strong>Kliendid</strong> › <strong>Uus e-kiri</strong>, <strong>Väljuvas kastis</strong> oleval e-kirja mustandil, <strong>Koosta tehisintellektiga</strong> avatud e-kirjas või siis, kui kirjutad <strong>Postis</strong> ühendatud postkastist. Gmaili mustandid kasutavad lihtteksti."
+      "<strong>Lisa</strong> on saadaval kohas <strong>Kliendid</strong> › <strong>Uus e-kiri</strong>, <strong>Väljuvas kastis</strong> oleval e-kirja mustandil, <strong>Koosta tehisintellektiga</strong> avatud e-kirjas või siis, kui kirjutad <strong>Postkastis</strong> ühendatud postkastist."
     ],
     "steps": [
       "Kirjuta sõnum. Tööriistariba lisab paksu ja kaldkirja, pealkirjad, loendid, tsitaadid ja lingid.",

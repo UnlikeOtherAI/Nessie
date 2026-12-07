@@ -342,7 +342,7 @@
   "email": {
     "title": "Napisz e-mail",
     "text": [
-      "Użyj <strong>Wstaw</strong> w <strong>Clients</strong> › <strong>Nowy e-mail</strong>, przy szkicu e-maila w <strong>Skrzynce wychodzącej</strong>, przy e-mailu otwartym przez <strong>Napisz szkic z AI</strong> albo podczas pisania w <strong>Poczcie</strong> z podłączonej skrzynki. Szkice Gmaila używają zwykłego tekstu."
+      "Użyj <strong>Wstaw</strong> w <strong>Clients</strong> › <strong>Nowy e-mail</strong>, przy szkicu e-maila w <strong>Skrzynce wychodzącej</strong>, przy e-mailu otwartym przez <strong>Napisz szkic z AI</strong> albo podczas pisania w <strong>Skrzynce odbiorczej</strong> z podłączonej skrzynki."
     ],
     "steps": [
       "Napisz wiadomość. Pasek narzędzi dodaje pogrubienie, kursywę, nagłówki, listy, cytaty i linki.",

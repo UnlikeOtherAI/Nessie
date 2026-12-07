@@ -276,6 +276,11 @@
       "navLabel": "Teamøkonomi",
       "title": "Før teamets bøger med Nessie Økonomi",
       "summary": "Se hvad en kunde stadig skylder, find kvitteringen bag en udgift, og afstem bøgerne med en kontoudskrift."
+    },
+    "inboxGuide": {
+      "navLabel": "Indbakke",
+      "title": "E-mail og ulæste samtaler i Indbakke",
+      "summary": "Forbind postkasser, sortér og besvar e-mail, indhent svar, og gør beskeder til arbejde."
     }
   }
 }

@@ -29,7 +29,7 @@
         "Wählen Sie auf der Seite <strong>Benachrichtigungen</strong> <strong>Nur ungelesene</strong>, um zu sehen, was noch offen ist. Mit <strong>Alle als gelesen markieren</strong> markieren Sie alle ungelesenen Benachrichtigungen auf einmal als gelesen."
       ],
       "after": [
-        "Bei ungelesenen Unterhaltungen und Antworten öffnen Sie in <strong>Kanäle</strong> <strong>Ungelesene Nachrichten</strong> oder <strong>Threads</strong>. Unter <conversations>Unterhaltungen lesen und verwalten</conversations> finden Sie diese Steuerelemente, unter <settings>Ihren Einstellungen</settings> die Benachrichtigungseinstellungen."
+        "Ungelesene Unterhaltungen und Antworten finden Sie im <inbox>Posteingang</inbox> oben in <strong>Kanäle</strong>. Zur Bedienung siehe <conversations>Unterhaltungen lesen und verwalten</conversations>, für Benachrichtigungen <settings>Ihre Einstellungen</settings>."
       ]
     },
     "teams": {

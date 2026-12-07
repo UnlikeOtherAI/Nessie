@@ -402,7 +402,11 @@
         "codingSessionsExecute": "Začnite in vodite programsko delo, zahtevajte ohranjene uvoze in prekličite dovoljenja za uvoz tam, kjer je to dovoljeno. Programsko delo lahko spreminja datoteke ali izvaja ukaze. Za branje zgodovine je potrebno ločeno dovoljenje.",
         "financeRead": "Branje financek, poročil in predogledov pretvorbe valute izbrane ekipe v okviru vaših dovoljenj. Podrobnosti o strankah zahtevajo tudi Read Clients (Branje strank). Predogled bančnih datotek CSV, iskanje ujemajočih se potrdil in prenos shranjenih poročil.",
         "financeWrite": "Priprava financek in shranjevanje nastavitev poročanja, izvozov ter osnutkov računov. Oseba še vedno uvozi izpiske in odobri finančna dejanja.",
-        "mailRead": "Iskanje in branje e-pošte v živo v poštnih predalih, ki jih odobrite ali ki jih omogoči nastavitev dostopa do računa."
+        "mailRead": "Iskanje in branje e-pošte v živo v poštnih predalih, ki jih odobrite ali ki jih omogoči nastavitev dostopa do računa.",
+        "mailWrite": "Urejanje pošte v teh predalih, osnutki in dejanja na e-pošti",
+        "mailSend": "Pošiljanje iz teh predalov brez vsakokratnega vprašanja. Vsako sporočilo lahko prekličete 15 sekund",
+        "channelsRead": "Povzetek neprebranega, niti, kanali in neposredna sporočila",
+        "channelsWrite": "Označevanje pogovorov kot prebranih in objavljanje sporočil v vašem imenu"
       },
       "missingScope": "Klic brez obsega, ki ga potrebuje, se vrne kot rezultat orodja, ki imenuje obseg, ki ga je treba zahtevati, ne kot napaka prenosa, zato lahko model poroča o nečem uporabnem, namesto da bi se ponavljal ob zid.",
       "trackers": "Za zunanje sledilnike ni ločene družine orodij. Tabla je tabla, ne glede na to, ali njene naloge izvirajo v Nessie ali se zrcalijo iz Linearja, Jire, GitHuba ali Trella, zato en nabor orodij pokriva oboje, vsaka naloga pa pove, katera je. Razlika je pri pisanju: tabla, zrcaljena iz vira samo za branje, zavrne pisanje z besedami in agentu sporoči, da ima drugi sistem nalogo v lasti in da ponovni poskus ne bo pomagal."

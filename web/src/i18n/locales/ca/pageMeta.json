@@ -276,6 +276,11 @@
       "navLabel": "Atenció al client",
       "title": "Atenció al client que respon amb el que saps",
       "summary": "Tots els canals de clients en una sola safata d’entrada. Un agent respon a partir dels documents que has triat, en l’idioma del client, i passa la conversa a una persona quan té dubtes."
+    },
+    "inboxGuide": {
+      "navLabel": "Safata d’entrada",
+      "title": "Correu i no llegits a la Safata d’entrada",
+      "summary": "Connecta les bústies, ordena i contesta el correu, posa’t al dia i converteix missatges en feina."
     }
   }
 }
