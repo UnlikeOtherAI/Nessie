@@ -2,16 +2,22 @@ import { randomUUID } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { PayrollAccessSchema, PayrollDetailSchema, PayrollHomeSchema } from '@nessie/schemas/finance-payroll-records'
-import { FinanceNativeAccessError, prepareFinanceNativeAccess, protectFinanceNativeAction } from '../finance-native-access.js'
+import { FinanceNativeAccessError, prepareFinanceNativeAccess,
+  protectFinanceNativeAction } from '../finance-native-access.js'
 import { commandRules, draftReader, payrollPermissions, payrollRules, wasPreparedBy } from './access.js'
-import { digest, entryRecord, missing, PayrollError, payslip, periodRecord, slipInclude, termRecord } from './records.js'
+import { digest, entryRecord, missing, PayrollError, payslip, periodRecord, slipInclude,
+  termRecord } from './records.js'
 
 const view = payrollRules.runView
-const bookScope = (actor: AuthorizedActionContext) => ({ organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! })
+const bookScope = (actor: AuthorizedActionContext) => ({ organizationId: actor.tenant.organizationId,
+  teamId: actor.tenant.teamId! })
 function accessRecord(actor: AuthorizedActionContext, grants: Awaited<ReturnType<typeof payrollPermissions>>) {
-  return PayrollAccessSchema.parse({ ...bookScope(actor), peopleVisible: grants.has('peopleView'), runsVisible: grants.has('runView'),
-    allowedCommands: Object.entries(commandRules).filter(([, rules]) => rules.every(rule => grants.has(rule))).map(([name]) => name),
-    actions: [...grants].map(k => payrollRules[k]).filter(rule => rule.resourceType === view.resourceType).map(rule => rule.action) })
+  return PayrollAccessSchema.parse({ ...bookScope(actor), peopleVisible: grants.has('peopleView'),
+    runsVisible: grants.has('runView'),
+    allowedCommands: Object.entries(commandRules).filter(([, rules]) => rules.every(rule =>
+      grants.has(rule))).map(([name]) => name),
+    actions: [...grants].map(k => payrollRules[k]).filter(rule => rule.resourceType === view.resourceType).map(rule =>
+      rule.action) })
 }
 export async function payrollAccess(db: PrismaClient, actor: AuthorizedActionContext) {
   return accessRecord(actor, await payrollPermissions(db, actor))
@@ -44,7 +50,8 @@ export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionCon
   const readDraft = draftReader(grants)
   return protectFinanceNativeAction(db, actor, readDraft ? [view, payrollRules[readDraft]] : [view], async () => {
     const period = await db.$transaction(tx => tx.payrollPeriod.findFirst({ where: { id, book: bookScope(actor),
-      ...(!readDraft && { status: 'finalized' }) }, include: { entries: { orderBy: { id: 'asc' }, include: slipInclude } } }),
+      ...(!readDraft && { status: 'finalized' }) }, include: { entries: { orderBy: { id: 'asc' },
+        include: slipInclude } } }),
     { isolationLevel: 'RepeatableRead' })
     if (!period) return missing()
     const entries = period.entries.map(entry => {
@@ -53,7 +60,8 @@ export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionCon
       if (entry.slipDigest !== digest(slip)) throw new PayrollError('integrity')
       return slip.entry
     })
-    return PayrollDetailSchema.parse({ ...periodRecord(period), entries, canApprove: period.status === 'draft' && !!entries.length
+    return PayrollDetailSchema.parse({ ...periodRecord(period), entries, canApprove: period.status === 'draft' &&
+      !!entries.length
       && grants.has('runApprove') && !await wasPreparedBy(db, period.bookId, id, actor.actor.actorId) })
   })
 }
@@ -67,14 +75,20 @@ export async function readPayslip(db: PrismaClient, actor: AuthorizedActionConte
         if (download) await access.lockForCommit(tx)
         await access.consume(tx)
       }
-      const entry = await tx.payrollEntry.findFirst({ where: { id, period: { status: 'finalized', book: bookScope(actor) } },
+      const entry = await tx.payrollEntry.findFirst({ where: { id, period: { status: 'finalized',
+        book: bookScope(actor) } },
         include: { period: true, ...slipInclude } })
       if (!entry) return missing()
+      const subject = actor.actionContext.uoaIdentity?.subject
+      if (subject && await tx.payrollEmployee.findFirst({ where: { bookId: entry.bookId, id: entry.employeeId,
+        uoaSubject: subject }, select: { id: true } })) throw new FinanceNativeAccessError('approval_required')
       const slip = payslip(entry, entry.period)
       if (!entry.slipDigest || digest(slip) !== entry.slipDigest) throw new PayrollError('integrity')
       if (download) {
-        const command = { entryId: id, periodId: entry.periodId, version: entry.period.version, digest: entry.slipDigest }
-        await tx.payrollMutation.create({ data: { bookId: entry.bookId, key: randomUUID(), actorId: admissions[0]!.sponsorUserId,
+        const command = { entryId: id, periodId: entry.periodId, version: entry.period.version,
+          digest: entry.slipDigest }
+        await tx.payrollMutation.create({ data: { bookId: entry.bookId, key: randomUUID(),
+          actorId: admissions[0]!.sponsorUserId,
           inputHash: digest(command), resultId: id, action: 'download', command } })
       }
       for (const access of admissions) await access.consume(tx)
