@@ -12,7 +12,7 @@ import { commandRules, payrollRules, wasPreparedBy } from './access.js'
 import { approveDepartments, requireApprovalVisibility, requireUnrestrictedPayroll } from '../payroll-setup/approvals.js'
 import { effectiveEmployer, datedPayrollSettings } from '../payroll-setup/settings.js'
 import { runParticipation, updateParticipation } from './participation.js'
-import { validateRunDates } from './deferred.js'
+import { checkPayConflicts, validateRunDates } from './deferred.js'
 import { entryTerm, saveEntry } from './entries.js'
 import { validatePayment, normalizePaymentCommand } from './payments.js'
 import { createPayrollCorrection, prepareTermCorrection, saveTerms } from './terms.js'
@@ -74,6 +74,11 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient,
   let completeRoster = true
   if (!period.correctsPeriodId && (approving || !entries.length)) {
     const coverage = await runParticipation(tx, period, entries.map(e => e.employeeId))
+    if (approving) {
+      for (const person of coverage.excludedPeople) {
+        if (person.reviewedPay) await checkPayConflicts(tx, period, person.employeeId, person.reviewedPay)
+      }
+    }
     const limit = await tx.payrollApproverLimit.findUnique({ where: { bookId_actorId: { bookId, actorId } } })
     const outstanding = coverage.outstandingPeople
     completeRoster = !outstanding.length
@@ -87,6 +92,9 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient,
   for (const entry of entries) {
     if (approving) {
       const verified = entryRecord(entry, period)
+      if (verified.source.kind === 'staff_entered' && verified.source.reviewedPay) {
+        await checkPayConflicts(tx, period, entry.employeeId, verified.source.reviewedPay)
+      }
       if (entry.termId !== await entryTerm(tx, period, entry.employeeId,
         verified.lines.every(line => !!line.time), verified.source.kind !== 'calculated')) return conflict()
     } else {
