@@ -83,7 +83,7 @@ const main = async () => {
       body: JSON.stringify({ title: 'assets', kind: 'folder' }),
     })
     await upload(space.id, 'report.css', 'text/css', 'h1 { color: rgb(20, 100, 30); }', folder.id)
-    const original = '<!DOCTYPE html><html><head><title>Report</title><link rel="stylesheet" href="assets/report.css"><script>parent.document.body.dataset.injected="yes"</script></head><body><h1>Report title</h1><p>Original text</p></body></html>'
+    const original = '<!DOCTYPE html><html><head><title>Report</title><link rel="stylesheet" href="assets/report.css"><script>parent.document.body.dataset.injected="yes"</script></head><body><h1>Report title</h1><p>Original text</p><button onclick="counter()">Count</button><script>function counter(){document.querySelector("button").textContent="1"}</script></body></html>'
     const html = await upload(space.id, 'report.html', 'text/html', original)
     browser = await chromium.launch({ headless: true })
     const page = await browser.newPage({ viewport: { width: 1280, height: 665 } })
@@ -108,6 +108,8 @@ const main = async () => {
     assert.notEqual(saved.latestVersion.id, html.latestVersion.id, 'visual edit appends a version')
     const bytes = await (await fetch(`${apiUrl}/api/knowledge-base/pages/${html.id}/versions/${saved.latestVersion.id}/download`, { headers: { authorization: `Bearer ${token}` } })).text()
     assert.match(bytes, /assets\/report\.css/, 'stylesheet link survives save')
+    assert.match(bytes, /onclick="counter\(\)"/)
+    assert.match(bytes, /function counter\(\)/)
     assert.match(bytes, /Edited visually/, 'edited body survives save')
     await mkdir(resolve(root, 'e2e', 'screenshots', 'knowledge-html'), { recursive: true })
     await page.screenshot({ path: screenshot })
