@@ -36,7 +36,7 @@
     "heading": "Co rozhodujete při připojení",
     "intro": "Na obrazovce <strong>Připojit program</strong> zkontrolujte účet, tým a návratovou adresu. Pokračujte jen tehdy, pokud jste právě v této aplikaci připojení zahájili.",
     "items": [
-      "<strong>Co smí dělat.</strong> Číst a měnit nástěnky, číst dokumenty a psát je jako koncepty, číst Klienty, pracovat v Klientech, psát zákazníkům, obsluhovat web vašeho týmu, číst vaše agenty a vytvářet a měnit agenty. Psaní zákazníkům, obsluha webu a vytváření a změny agentů jsou vypnuté, dokud je nezapnete. Zveřejnění dokumentu nikdy není oprávnění: aplikace jen může požádat a každé zveřejnění schvalujete vy.",
+      "<strong>Co smí dělat.</strong> Ve výchozím nastavení jsou vybrána všechna požadovaná oprávnění. Zrušte zaškrtnutí této možnosti a vyberte jednotlivá oprávnění, nebo zaškrtněte všechna a některá odeberte. Zveřejnění dokumentu nikdy není oprávnění: aplikace jen může požádat a každé zveřejnění schvalujete vy.",
       "<strong>Které týmy.</strong> U připojení, která nabízejí výběr, začněte aktuálním týmem nebo zvolte <strong>Všechny moje týmy</strong>. Zahrne to i týmy, ke kterým se připojíte později. Aplikace pracuje vždy s jedním týmem a platí pravidla daného týmu."
     ],
     "lifetime": "Připojení platí, dokud je nezrušíte, nebo dokud je aplikace 90 dní nepoužije. Každé použití aplikací počítá 90 dní znovu od začátku."

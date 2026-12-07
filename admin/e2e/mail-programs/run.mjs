@@ -41,16 +41,12 @@ try {
     page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()) })
     await page.emulateMedia({ reducedMotion: 'reduce' })
 
-    // Device pairing: the mail permission starts off, ticking it lists this
-    // team's mailboxes with none ticked, and only the ticked one is sent.
+    // All requested permissions include mail, but each mailbox still needs a choice.
     await open(page, 'device')
     const dialog = page.getByRole('dialog')
     const mail = dialog.getByRole('checkbox', { name: 'Read selected mailboxes', exact: true })
-    await mail.waitFor({ timeout: 120_000 })
-    assert.equal(await mail.isChecked(), false, 'mail starts unticked')
-    assert.equal(await dialog.getByTestId('mailbox-choices').count(), 0, 'no picker before mail is ticked')
-    assert.equal((await calls(page, '/api/mcp/agent-access/mailboxes')).length, 0, 'no mailbox read before mail is ticked')
-    await mail.check()
+    const all = dialog.getByRole('checkbox', { name: 'All requested permissions' })
+    assert.equal(await all.isChecked(), true)
     const work = dialog.getByRole('checkbox', { name: 'Work', exact: true })
     const support = dialog.getByRole('checkbox', { name: 'Support', exact: true })
     await work.waitFor()
@@ -71,8 +67,9 @@ try {
 
     // Unticking mail after choosing a mailbox sends no mailbox at all.
     await open(page, 'device')
-    await mail.waitFor()
-    await mail.check()
+    await all.uncheck()
+    assert.equal(await mail.isChecked(), false)
+    await dialog.getByRole('button', { name: /^(Tick|Check) all$/ }).click()
     await work.check()
     await mail.uncheck()
     assert.equal(await dialog.getByTestId('mailbox-choices').count(), 0)
@@ -84,8 +81,7 @@ try {
 
     // OAuth consent: the same panel, and the choice travels with Allow.
     await open(page, 'oauth')
-    await mail.waitFor()
-    await mail.check()
+    assert.equal(await all.isChecked(), true)
     await support.check()
     await dialog.getByText('claude.ai', { exact: false }).first().waitFor()
     const allTeams = dialog.getByRole('switch', { name: 'All my teams' })
@@ -99,6 +95,30 @@ try {
     assert.equal(decision.allTeams, true)
     assert.deepEqual(decision.additionalTeams ?? [], [], 'account-wide consent never queues team switches')
     assert.deepEqual(decision.mailboxSelections, ['token-sales-support'])
+
+    // A desktop opener failure retries the recorded callback, never the decision.
+    await open(page, 'oauth')
+    await all.waitFor()
+    await page.evaluate(() => {
+      window.openedProgramUrls = []
+      window.__TAURI_INTERNALS__ = { invoke: async (command, args) => {
+        if (command !== 'plugin:opener|open_url') throw new Error('Unexpected native command')
+        window.openedProgramUrls.push(args.url)
+        if (window.openedProgramUrls.length === 1) throw new Error('Browser unavailable')
+      } }
+    })
+    const consentUrl = page.url()
+    await dialog.getByRole('button', { name: 'Allow', exact: true }).click()
+    await dialog.getByText(/saved your decision, but could not open/).waitFor()
+    await dialog.getByRole('button', { name: /^Open / }).click()
+    await dialog.getByText(/Return to the program to finish/).waitFor()
+    assert.equal(page.url(), consentUrl)
+    const opened = await page.evaluate(() => window.openedProgramUrls)
+    assert.equal(opened.length, 2)
+    assert.equal(opened[0], opened[1])
+    assert.equal((await calls(page, '/api/mcp/agent-access/authorization/decide')).length, 1)
+    await dialog.getByRole('button', { name: 'Done' }).click()
+    await dialog.waitFor({ state: 'hidden' })
 
     // Avatar approval belongs to the displayed team and stays off by default.
     await open(page, 'oauth', '&avatar=1')

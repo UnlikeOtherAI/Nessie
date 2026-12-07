@@ -36,7 +36,7 @@
     "heading": "Mida otsustad ühendamisel",
     "intro": "Kontrolli lehel <strong>Connect a program</strong> kontot, meeskonda ja tagasiaadressi. Jätka ainult siis, kui alustasid just selles rakenduses ühendust.",
     "items": [
-      "<strong>Mida see tohib teha.</strong> Lugeda ja muuta tahvleid, lugeda dokumente ja kirjutada neid mustanditena, lugeda Kliente, töötada Klientidega, kirjutada klientidele, hallata oma meeskonna veebilehte, lugeda oma agente ning luua ja muuta agente. Klientidele kirjutamine, veebilehe haldamine ning agentide loomine ja muutmine on välja lülitatud, kuni need sisse lülitad. Dokumendi avaldamine ei ole kunagi luba: rakendus saab ainult paluda, ja kinnitad iga avaldamise eraldi.",
+      "<strong>Mida see tohib teha.</strong> Alguses on valitud kõik küsitud õigused. Ükshaaval valimiseks eemaldage märge või valige kõik ja eemaldage õigused, mida te anda ei soovi. Dokumendi avaldamine ei ole kunagi luba: rakendus saab ainult paluda, ja kinnitad iga avaldamise eraldi.",
       "<strong>Millised meeskonnad.</strong> Kui ühendus pakub valikut, alusta praegusest meeskonnast või vali <strong>All my teams</strong>. See hõlmab ka hiljem liitutavaid meeskondi. Rakendus töötab korraga ühes meeskonnas ja iga meeskonna reeglid kehtivad seal."
     ],
     "lifetime": "Ühendus kehtib, kuni selle tühistad või kuni rakendus on 90 päeva kasutamata. Iga kord, kui rakendus seda kasutab, algavad 90 päeva otsast."
