@@ -5,5 +5,7 @@ Requires=docker.service
 
 [Service]
 Type=oneshot
+RuntimeDirectory=nessie-main-ci
+RuntimeDirectoryMode=0700
 ExecStart=/bin/bash /srv/forgejo/nessie-pr-runner/run-ci-job.sh main
 TimeoutStartSec=infinity

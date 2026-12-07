@@ -1,0 +1,9 @@
+[Unit]
+Description=Expire idle Nessie Forgejo Actions caches
+After=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /srv/forgejo/nessie-pr-runner/prune-ci-cache.py
+Nice=10
+IOSchedulingClass=idle
