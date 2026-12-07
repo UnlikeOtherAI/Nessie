@@ -10,7 +10,8 @@
     "title": "Enregistrer les heures et les absences",
     "text": [
       "Dans <strong>Finance › Paie › Temps de travail et absences</strong>, sélectionnez une période de paie et une personne. Enregistrez ses heures ou ses congés pour chaque jour. Vérifiez puis approuvez les saisies avant de les utiliser dans la paie.",
-      "Pour saisir vos propres heures, ouvrez <strong>Finance › Ma paie et mes frais › Temps de travail et absences</strong>."
+      "Pour saisir vos propres heures, ouvrez <strong>Finance › Ma paie et mes frais › Temps de travail et absences</strong>.",
+      "Choisissez <strong>Importer les heures</strong> pour coller les lignes ou charger un fichier. Associez le matricule, la date et les heures. Nommez les colonnes d’heures supplémentaires selon les taux convenus. Vérifiez les lignes avant de les importer. L’historique de paie conserve le fichier original et permet d’annuler un import encore intact. Pour définir un taux, ouvrez le contrat puis <strong>Taux horaires et temps de travail</strong>."
     ]
   },
   "financePayrollImport": {

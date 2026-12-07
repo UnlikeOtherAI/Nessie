@@ -10,7 +10,8 @@
     "title": "Record hours and absences",
     "text": [
       "In <strong>Finance › Payroll › Time and absences</strong>, select a pay period and a person. Record their hours or leave for each day. Review and approve the entries before using them in payroll.",
-      "To record your own time, open <strong>Finance › My pay and expenses › Time and absences</strong>."
+      "To record your own time, open <strong>Finance › My pay and expenses › Time and absences</strong>.",
+      "Choose <strong>Bring in hours</strong> to paste rows or upload a file. Match pay number, date and hours. Name extra-hours columns after the agreed rates. Review each row and import. Find the original file and undo an untouched import in pay run history. To set a rate, open the person’s contract and choose <strong>Hourly rates and time</strong>."
     ]
   },
   "financePayrollImport": {
