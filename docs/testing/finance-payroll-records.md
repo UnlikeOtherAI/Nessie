@@ -47,7 +47,7 @@ Entry creation selects the contract in effect throughout the period. A change du
 
 ## External payment record
 
-Open a finished run and select **Payments**. After settling employee pay outside Nessie, choose **Mark as paid**. Untick anyone whose transfer failed, then confirm the date, the source account label and an optional reference. A run with negative corrections can also record money taken back. Zero amounts require no action. The submitted amount for each selected person is their complete net amount from the sealed payslip.
+Open a finished run and select **Payments**. After settling employee pay outside Nessie, choose **Mark as paid**. The payment date defaults to today in the selected team’s Finance reporting time zone (UTC until configured). The server uses the same calendar to reject future dates. Untick anyone whose transfer failed, then confirm the date, the source account label and an optional reference. A run with negative corrections can also record money taken back. Zero amounts require no action. The submitted amount for each selected person is their complete net amount from the sealed payslip.
 
 The immutable payroll audit log records each batch and undo reason under the payroll lock. Its recording and undo events carry actor references, timestamps, the sealed run version and a separate payment revision. A retry for the same actor, key and intent returns the first result. Different actions against the same payment revision conflict. Undo reopens just the entries in the selected batch, and leaves the original payment record in History. Recorded dates do not change the approved figures or rewrite the payslips.
 

@@ -110,6 +110,7 @@
     "payrollPermission": "Un responsable de nóminas o contable con permiso de exportación sin restricciones puede descargar el período completo.",
     "payrollPending": "La documentación estará disponible cuando se cierre el período de nómina.",
     "packageVolumes": "Guarda todos los archivos numerados y el índice en la misma carpeta. Abre el archivo .001 con 7-Zip.",
+    "accountantCoverage": "El archivo ZIP contiene documentación de trabajo basada en los registros de este equipo. Tu contable presenta por separado las declaraciones obligatorias.",
     "monthlyPackage": "Descargar ZIP mensual",
     "accountantExport": "Exportación para contabilidad",
     "exportHelp": "Guarda una copia fija de los saldos, movimientos, tipos de cambio, datos de extractos y enlaces de origen del periodo. Las cuentas por cobrar y las facturas de proveedores se incluyen si tienes acceso. El archivo enumera las secciones excluidas.",

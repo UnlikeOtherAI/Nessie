@@ -110,6 +110,7 @@
     "payrollPermission": "A payroll manager or accountant with unrestricted payroll export access can download the full run.",
     "payrollPending": "Working papers are available after the pay run is finalized.",
     "packageVolumes": "Save each numbered file and the index in the same folder. Open the .001 file in 7-Zip.",
+    "accountantCoverage": "The ZIP contains working papers from this team’s records. Your accountant files any required returns separately.",
     "monthlyPackage": "Download monthly ZIP",
     "accountantExport": "Accountant export",
     "exportHelp": "Freeze this period to keep balances, cash entries, rates, bank statement details and source links. Receivables and supplier bills appear when available to you. The file lists excluded sections.",

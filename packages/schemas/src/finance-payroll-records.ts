@@ -1,3 +1,4 @@
+import { FinanceReportingTimezoneSchema } from './finance-reporting.js'
 import { PayrollSettingsSchema } from './finance-payroll-setup.js'
 import { TimeLineSourceSchema } from './finance-payroll-time.js'
 import { z } from 'zod'
@@ -94,7 +95,8 @@ const participant = z.object({ employeeId: id, employeeNumber,
 export const PayrollParticipationEventSchema = participant.extend({ version, excluded: z.boolean(), category: z.enum(['notOwed','later']).optional(), reason: text(250) })
 export const PayrollDetailSchema = PayrollPeriodSchema.extend({
   entries: z.array(reviewEntry),
-  payments: z.object({ version: paymentVersion.nullable(), batches: z.array(paymentBatch) }).strict(),
+  payments: z.object({ reportingTimezone: FinanceReportingTimezoneSchema, version: paymentVersion.nullable(),
+    batches: z.array(paymentBatch) }).strict(),
   overlappingPay: z.array(z.object({ employeeId: id, periodId: id, startOn: date, endOn: date })).optional(),
   paperDownloads: z.array(z.object({ id, at: z.string().datetime() })).optional(),
   outstandingPeople: z.array(participant), excludedPeople: z.array(participant),

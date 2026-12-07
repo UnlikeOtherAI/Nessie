@@ -110,6 +110,7 @@
     "payrollPermission": "Un responsabile paghe o un contabile con diritti di esportazione delle paghe senza restrizioni può scaricare il periodo completo.",
     "payrollPending": "I documenti sono disponibili dopo la chiusura del periodo paga.",
     "packageVolumes": "Salva tutti i file numerati e l’indice nella stessa cartella. Apri il file .001 con 7-Zip.",
+    "accountantCoverage": "Il file ZIP contiene i documenti di lavoro ricavati dalle registrazioni di questo team. Il commercialista presenta separatamente le dichiarazioni obbligatorie.",
     "monthlyPackage": "Scarica lo ZIP mensile",
     "accountantExport": "Esportazione per la contabilità",
     "exportHelp": "Salva una copia fissa di saldi, movimenti, tassi, dati degli estratti conto e collegamenti alle fonti del periodo. I crediti verso clienti e le fatture dei fornitori compaiono se hai accesso. Il file elenca le sezioni escluse.",

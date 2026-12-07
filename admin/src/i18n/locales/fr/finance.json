@@ -110,6 +110,7 @@
     "payrollPermission": "Un gestionnaire de paie ou un comptable disposant du droit d’export sans restriction peut télécharger la paie complète.",
     "payrollPending": "Les documents sont disponibles après la clôture de la paie.",
     "packageVolumes": "Enregistrez tous les fichiers numérotés et l’index dans le même dossier. Ouvrez le fichier .001 avec 7-Zip.",
+    "accountantCoverage": "Le fichier ZIP contient les documents de travail issus des écritures de cette équipe. Votre comptable dépose séparément les déclarations obligatoires.",
     "monthlyPackage": "Télécharger le dossier mensuel (ZIP)",
     "accountantExport": "Export pour la comptabilité",
     "exportHelp": "Enregistrez une copie figée des soldes, écritures, taux, données des relevés et liens sources de la période. Les créances et factures fournisseurs sont incluses si vous y avez accès. Le fichier indique les sections exclues.",

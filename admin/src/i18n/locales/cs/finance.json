@@ -110,6 +110,7 @@
     "payrollPermission": "Celé mzdové období může stáhnout správce mezd nebo účetní s neomezeným oprávněním k exportu mezd.",
     "payrollPending": "Podklady lze stáhnout po uzavření mzdového období.",
     "packageVolumes": "Uložte všechny očíslované soubory a index do stejné složky. Soubor .001 otevřete v programu 7-Zip.",
+    "accountantCoverage": "Soubor ZIP obsahuje účetní podklady ze záznamů tohoto týmu. Případná povinná přiznání podává účetní zvlášť.",
     "monthlyPackage": "Stáhnout měsíční balíček ZIP",
     "accountantExport": "Export pro účetní",
     "exportHelp": "Uložte pevnou kopii zůstatků, pohybů, kurzů, údajů o výpisech a odkazů na zdroje za dané období. Pohledávky a dodavatelské faktury jsou součástí exportu, pokud k nim máte přístup. Soubor uvádí vynechané části.",

@@ -118,6 +118,9 @@ export function MonthlyAccountantPackage() {
     </p>}
     {period && canExportPay && <PayrollWorkingPapers
       key={month} selection={{ month }} canUse={access.canUse} />}
+    {checklist.data?.canDownload && <p className="max-w-2xl text-sm text-[color:var(--tx2)]">
+      {t('cashReports.accountantCoverage')}
+    </p>}
     {checklist.data?.canDownload && <button className="admin-button admin-button-primary justify-self-start" type="button"
         disabled={busy || !model} onClick={() => { void save() }}>{t('cashReports.monthlyPackage')}</button>}
     {split && <p role="status">{t('cashReports.packageVolumes')}</p>}

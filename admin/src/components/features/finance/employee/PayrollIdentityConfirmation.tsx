@@ -45,8 +45,8 @@ export function PayrollIdentityConfirmation({ canUse, onVerified }: { canUse: ()
       <Input style={{ maxWidth: '9rem' }} mono inputMode="numeric" pattern="[0-9]{6}" maxLength={6}
         required value={second} onChange={e => setSecond(e.target.value)} />
     </FormField>}
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-      <button disabled={busy} style={{ minHeight: 44 }} className="admin-button admin-button-primary max-[400px]:w-full">
+    <div className="@container flex flex-wrap items-center gap-x-4 gap-y-1">
+      <button disabled={busy} style={{ minHeight: 44 }} className="admin-button admin-button-primary @max-[25rem]:w-full">
         {t(challenge ? 'employee.verify' : 'employee.sendCode')}
       </button>
       {challenge && <button type="button" disabled={busy}

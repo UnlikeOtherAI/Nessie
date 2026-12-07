@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { cashBusinessDate } from '@nessie/schemas/finance-cash'
 import { PAYROLL_PRECISION, type PayrollDetail } from '@nessie/schemas/finance-payroll-records'
 import { payrollPersonLabel } from '../../../../facades/finance-payroll/person-label'
 import { formatExactCurrency } from '../../../../facades/finance-display-money'
@@ -41,7 +42,7 @@ function PaymentForm({ session, run, entries, version, close }: {
   session: PayrollSession; run: PayrollDetail; entries: Entry[]; version: number; close: () => void
 }) {
   const { t } = usePayrollCopy()
-  const today = new Date().toISOString().slice(0, 10)
+  const today = cashBusinessDate(new Date(), run.payments.reportingTimezone)
   const date = useDateLabel()
   const [paidOn, setPaidOn] = useState(today)
   const [account, setAccount] = useState('')
