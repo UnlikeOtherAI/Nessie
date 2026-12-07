@@ -327,7 +327,7 @@ databaseTest('external MCP imports wireframes and edits several package files at
   assert.deepEqual(parseDocumentPackage(packagePage.latestVersion!.body!), wireframe)
   const importedPaths = (await readPackage({ pageId })).files
   assert.ok(Array.isArray(importedPaths))
-  assert.deepEqual(importedPaths.toSorted(), Object.keys(wireframe.files).sort())
+  assert.deepEqual([...importedPaths].sort(), Object.keys(wireframe.files).sort())
   const find = '"_route": "about"'
   const replace = '"_route": "home"'
   const reads = paths.map(path => ({ path, find, maxChars: 300 }))
