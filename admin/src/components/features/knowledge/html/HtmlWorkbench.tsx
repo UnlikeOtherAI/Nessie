@@ -160,11 +160,14 @@ export const HtmlWorkbench = ({
     return () => { saveHandle.current = null }
   }, [saveHandle])
 
+  // One row: where to look on the left, what to do about it on the right. The buttons already
+  // say that something is unsaved, so the sentence is kept for a screen reader and the tooltip.
+  const unsaved = baseVersionNumber === undefined ? t('htmlWorkbench.unsaved')
+    : t('htmlWorkbench.unsavedVersion', { number: baseVersionNumber })
   const status = failed ? t('htmlSaveError')
-    : dirty ? (baseVersionNumber === undefined ? t('htmlWorkbench.unsaved')
-      : t('htmlWorkbench.unsavedVersion', { number: baseVersionNumber }))
-      : textEdit ? t('htmlWorkbench.editTextHint')
-        : baseVersionNumber === undefined ? null : t('versionNumber', { number: baseVersionNumber })
+    : dirty ? null : baseVersionNumber === undefined ? null : t('versionNumber', { number: baseVersionNumber })
+  // What the page is doing differently just now, said on the page rather than in the bar.
+  const pageNote = textEdit ? t('htmlWorkbench.editTextHint') : interactive ? t('htmlWorkbench.interactiveNote') : null
   const stageProps = {
     errorLabel: t('htmlLoadError'), interactive, loadingLabel: t('loadingPreview'),
     page, pages, source: previewSource, title: page.title, token, width,
@@ -188,22 +191,20 @@ export const HtmlWorkbench = ({
         {showPreview ? <>
           <div className="html-workbench-width">
             <TabBar ariaLabel={t('htmlWorkbench.width')} role="radiogroup" size="sm" value={width} onChange={setWidth}
-              collapse="never" items={[
+              collapse="never" iconOnly items={[
                 { value: 'full', label: t('htmlWorkbench.fullWidth'), icon: <Icon name="computer" size="sm" /> },
                 { value: 'phone', label: t('htmlWorkbench.phone'), icon: <Icon name="mobilePush" size="sm" /> },
               ]} />
           </div>
           <label className="html-workbench-switch" title={t('htmlWorkbench.interactiveHint')}>
-            <span>{t('interactiveHtml')}</span>
+            <span>{t('htmlWorkbench.interactive')}</span>
             <Switch checked={interactive} label={t('interactiveHtml')} onChange={changeInteractive} />
           </label>
-          {interactive ? <span className="html-workbench-status">{t('htmlWorkbench.interactiveNote')}</span> : null}
         </> : null}
         <div className="html-workbench-save">
-          <span className="html-workbench-status" data-state={failed ? 'failed' : dirty ? 'unsaved' : undefined}
-            role={failed ? 'alert' : undefined}>
-            {status}
-          </span>
+          {status ? <span className="html-workbench-status" data-state={failed ? 'failed' : undefined}
+            role={failed ? 'alert' : undefined}>{status}</span> : null}
+          {dirty && !failed ? <span className="sr-only" role="status">{unsaved}</span> : null}
           {canEdit && showPreview && !interactive ? <>
             {textEdit ? <>
               <button className="admin-button admin-button-secondary admin-button-compact" type="button"
@@ -224,7 +225,9 @@ export const HtmlWorkbench = ({
             <button className="admin-button admin-button-secondary admin-button-compact" type="button"
               disabled={saving} onClick={discard}>{t('htmlWorkbench.discard')}</button>
             <button className="admin-button admin-button-primary admin-button-compact" type="button"
-              disabled={saving} onClick={() => void save()}>{saving ? t('saving') : t('saveVersion')}</button>
+              disabled={saving} title={unsaved} onClick={() => void save()}>
+              {saving ? t('saving') : t('saveVersion')}
+            </button>
           </> : null}
         </div>
       </div>
@@ -236,8 +239,11 @@ export const HtmlWorkbench = ({
               readOnly={!canEdit || saving} revision={revision} value={current} />
           </Suspense>
         </div> : null}
-        {showPreview ? <HtmlPreviewStage {...stageProps} held={textEdit} ref={stage} testId="html-file-detail"
-          onTextInput={textEdit ? () => setTextEdited(true) : undefined} /> : null}
+        {showPreview ? <div className="html-workbench-page">
+          <HtmlPreviewStage {...stageProps} held={textEdit} ref={stage} testId="html-file-detail"
+            onTextInput={textEdit ? () => setTextEdited(true) : undefined} />
+          {pageNote ? <p className="html-workbench-note" role="status">{pageNote}</p> : null}
+        </div> : null}
       </div>
       {previewOpen ? <Dialog onClose={onClosePreview} open size="full" title={t('htmlPreview')}>
         <div className="h-[calc(100dvh-8rem)]">

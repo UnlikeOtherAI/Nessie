@@ -699,8 +699,15 @@ views kept in the address (`htmlView`): **Preview** draws the page, **Code**
 shows its source in a code editor, and **Side by side** shows both, with the
 page drawn again 350 ms after the typing stops and scrolled back to where it
 was. The two panes stack when the workbench is narrower than 46rem. Preview
-draws at the pane's full width or at 390 px (`htmlWidth`), and the header's eye
-action opens the same preview in a full-size dialog. The editor is CodeMirror,
+draws edge to edge at the pane's full width, or as a 390 px phone on a stage
+(`htmlWidth`, an icon-only choice), and the header's eye action opens the same
+preview in a full-size dialog. The file is worked on in the whole pane, so its
+actions sit in the screen header, as a wireframe's do, rather than in the
+floating bar other files use; **Comments** there scrolls to the comments below
+the workbench. The bar is one row: **Chat**, the three views, the width and
+the **Interactive** switch on the left; the version, **Edit text** and the
+save buttons on the right. A note about the page itself, such as the Edit
+text hint, is shown on the page. The editor is CodeMirror,
 loaded when Code is first opened: line numbers, colours for HTML, CSS and
 JavaScript taken from the palette in use, find and replace, undo, tag
 completion and Ctrl/Cmd+S. It draws only the lines on screen, so a file near
@@ -711,17 +718,22 @@ the page itself editable in Preview. A page edit replaces the inside of the
 source's `<body>` and leaves every other byte as written, scripts and event
 attributes included (`replaceHtmlBody`); a file whose body tags cannot be found
 in its text is written whole from the parsed document. The bar shows the
-file's version, or "Unsaved changes to version N" with **Discard** and
-**Save version**. A save appends a file version
+file's version, or **Discard** and **Save version** once something is unsaved,
+with "Unsaved changes to version N" as the save button's tooltip and for a
+screen reader. A save appends a file version
 against the version the draft started from and returns that version, so the
 viewer keeps its editor, cursor, scroll position and undo history; only a
 version somebody else wrote reloads it, and never under an unsaved draft.
 A writer in a browser has the designer's chat on the left of the file
 (`HtmlFileViewer.tsx`, `.html-studio`): the person's own conversation with the
 Wireframe Designer, the same `DesignConversation` a wireframe package opens.
-It is there whenever the pane is at least 800 px wide, unless the person put
-it away with **Chat** in the bar, which is remembered on that device. In a
-narrower pane **Chat** opens it over the file, which stays mounted underneath.
+It has no header of its own: the file's screen already has the title and the
+one Back. It is there whenever the pane is at least 800 px wide, unless the
+person put it away with **Chat** in the bar, which is remembered on that
+device. It starts 336 px wide and is dragged between 280 px and 560 px, never
+past 45% of the pane (`ColumnEdgeResizer`), which is remembered too. In a
+narrower pane **Chat** opens it over the file, which stays mounted
+underneath, with a close button of its own.
 The designer saves exact text edits as the file's next version. The viewer
 then moves to that version in place (`html/html-session.ts`): the page and the
 code change without a reload, and the chat is not touched. The person's own
