@@ -57,10 +57,16 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
     await toggle.click()
     await page.getByRole('button', { name: 'Edit HTML' }).click()
     await visual.locator('p').fill('Local draft')
-    const changed = page.waitForResponse(response => response.ok()
-      && new URL(response.url()).pathname === `/api/knowledge-base/pages/${html.id}`)
+    const changed = page.waitForResponse(async response => {
+      if (!response.ok() || new URL(response.url()).pathname !== `/api/knowledge-base/directory/pages/${html.id}`) {
+        return false
+      }
+      const latest = (await response.json()).data.page.latestVersion?.id
+      return Boolean(latest && latest !== version.id)
+    })
     const contentBase64 = Buffer.from(bytes.replace('Edited visually', 'Second remote edit')).toString('base64')
-    const [, second] = await Promise.all([changed, save(version.id, { contentBase64 })])
+    const [metadata, second] = await Promise.all([changed, save(version.id, { contentBase64 })])
+    assert.equal((await metadata.json()).data.page.latestVersion.id, second.id)
     assert.equal(await visual.locator('p').innerText(), 'Local draft')
     await page.getByRole('button', { name: 'Cancel', exact: true }).click()
     await visual.getByText('Second remote edit', { exact: true }).waitFor()
