@@ -59,7 +59,7 @@ export async function downloadAccountantPackage(db: PrismaClient, actor: Authori
     }, add, originals.entries, includePayroll)
     await documents.recheck()
     await linked?.recheck()
-    await payroll?.()
+    await payroll?.recheck()
   } finally {
     for (const access of native ?? []) await access.recheckDelivery(db)
   }

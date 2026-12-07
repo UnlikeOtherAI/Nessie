@@ -81,6 +81,7 @@ export const PayrollParticipationEventSchema = participant.extend({ version, exc
 export const PayrollDetailSchema = PayrollPeriodSchema.extend({
   entries: z.array(reviewEntry),
   payments: z.object({ version: paymentVersion.nullable(), batches: z.array(paymentBatch) }).strict(),
+  paperDownloads: z.array(z.object({ id, at: z.string().datetime() })).optional(),
   outstandingPeople: z.array(participant), excludedPeople: z.array(participant),
   participationHistory: z.array(PayrollParticipationEventSchema),
   regularItems: PayrollSettingsSchema.shape.regularItems,
@@ -90,7 +91,7 @@ export const PayrollDetailSchema = PayrollPeriodSchema.extend({
   outsideDepartmentCount: z.number().int().nonnegative(), canApprove: z.boolean(),
   needsOtherApprover: z.boolean(), canManageApprovalSettings: z.boolean().optional() })
 export const PayrollAccessSchema = z.object({ organizationId: id, teamId: id,
-  peopleVisible: z.boolean(), runsVisible: z.boolean(),
+  peopleVisible: z.boolean(), runsVisible: z.boolean(), canExportPapers: z.boolean().optional(),
   actions: z.array(z.enum(PAYROLL_RUN_ACTIONS)), allowedCommands: z.array(z.enum(commandNames)) }).strict()
 const employerChoice = z.object({ id, country: z.string(), legalName: text(160),
   nextPeriod: z.object({ startOn: date, endOn: date, payOn: date, regularPayOn: date }).nullable(),

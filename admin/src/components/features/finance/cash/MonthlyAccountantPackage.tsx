@@ -28,7 +28,7 @@ export function MonthlyAccountantPackage() {
   const [params, setParams] = useSearchParams()
   const overview = useCashOverview()
   const access = usePayrollAccess()
-  const canExportPay = Boolean(access.canUse() && access.data?.runsVisible && access.data.actions.includes('export'))
+  const canExportPay = Boolean(access.canUse() && access.data?.canExportPapers)
   const payrollOnly = canExportPay && overview.isError && cashErrorKey(overview.error) === 'denied'
   const month = params.get('month') ?? (overview.data ? previousAccountantMonth(overview.data.through)
     : payrollOnly ? previousAccountantMonth(new Date().toISOString().slice(0, 10)) : '')
@@ -40,7 +40,7 @@ export function MonthlyAccountantPackage() {
   const [busy, setBusy] = useState(false)
   const [split, setSplit] = useState(false)
   const [error, setError] = useState('')
-  const [includePay, setIncludePay] = useState(true)
+  const [includePay, setIncludePay] = useState(false)
   const payroll = canExportPay && includePay
   const models = effectiveAccountantModels(month)
   const model = models.find(m => m.id === selected)
@@ -116,7 +116,7 @@ export function MonthlyAccountantPackage() {
     {period && (checklist.data?.canDownload || canExportPay) && <p>
       {t((payroll || (canExportPay && !checklist.data?.canDownload)) ? 'cashReports.payrollIncluded' : 'cashReports.payrollSeparate')}
     </p>}
-    {period && canExportPay && !checklist.data?.canDownload && <PayrollWorkingPapers
+    {period && canExportPay && <PayrollWorkingPapers
       key={month} selection={{ month }} canUse={access.canUse} />}
     {checklist.data?.canDownload && <button className="admin-button admin-button-primary justify-self-start" type="button"
         disabled={busy || !model} onClick={() => { void save() }}>{t('cashReports.monthlyPackage')}</button>}

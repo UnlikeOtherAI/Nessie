@@ -102,6 +102,8 @@
     "internalPackage": "Contrôle interne",
     "includePayroll": "Inclure les paies clôturées",
     "payrollApproval": "Si le dossier nécessite une approbation distincte, demandez à une autre personne habilitée à exporter la paie de le préparer.",
+    "payrollForAccountant": "Télécharger pour le comptable",
+    "payrollDownloaded": "Documents pour le comptable téléchargés · {{date}}",
     "payrollPapers": "Télécharger les documents de paie",
     "payrollIncluded": "Les documents comprennent les totaux par rubrique, la liste des paiements et les bulletins des périodes clôturées qui se terminent ce mois-ci et auxquelles vous avez accès.",
     "payrollSeparate": "La paie est exclue. Un gestionnaire de paie disposant du droit d’export la prépare séparément.",

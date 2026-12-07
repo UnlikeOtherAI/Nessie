@@ -143,9 +143,9 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
   ]}>
     {run.outsideDepartmentCount > 0 && <p>{t('outsideDepartments', { count: run.outsideDepartmentCount })}</p>}
     <p>{t(run.status)} · {t('payOn')} {date(run.payOn)} · {t('version', { version: run.version })}</p>
-    {session.home.actions.includes('export') && run.status === 'finalized' &&
-      <PayrollWorkingPapers selection={{ runId: run.id }} canUse={session.canUse} />}
-    {session.home.actions.includes('export') && run.status !== 'finalized' && <p>{finance('cashReports.payrollPending')}</p>}
+    {session.home.canExportPapers && run.status === 'finalized' &&
+      <PayrollWorkingPapers selection={{ runId: run.id }} canUse={session.canUse} onSaved={session.refresh} />}
+    {session.home.canExportPapers && run.status !== 'finalized' && <p>{finance('cashReports.payrollPending')}</p>}
     {run.taxPayOn && run.taxPayOn !== run.payOn && <p>{t('taxPayOn')} · {date(run.taxPayOn)}</p>}
     {run.correctsPeriodId && <div><p>{run.reason}</p><button className="admin-button admin-button-secondary"
       onClick={() => { void open(runPath(run.correctsPeriodId!)) }}>{t('openOriginal')}</button></div>}
@@ -162,9 +162,12 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
     }))} value={tab} onChange={select} />
     {tab === 'changes' && <RunDifferences run={run} />}
     {tab === 'history' && <>
+      {run.paperDownloads?.map(item => <p key={item.id}>{finance('cashReports.payrollDownloaded', {
+        date: new Date(item.at).toLocaleString(),
+      })}</p>)}
       <ParticipationHistory run={run} />
       {allowedCommands.includes('entry') ? <><PayrollImportHistory runId={run.id} /><PayrollImportHistory runId={run.id} hours /></>
-        : !run.participationHistory.length && <p>{t('denied')}</p>}
+        : !run.paperDownloads?.length && !run.participationHistory.length && <p>{t('denied')}</p>}
     </>}
     {tab === 'totals' && <RunTotals run={run} />}
     {tab === 'payments' && <RunPayments run={run} session={session} />}

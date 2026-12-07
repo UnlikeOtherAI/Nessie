@@ -102,6 +102,8 @@
     "internalPackage": "Interní kontrola",
     "includePayroll": "Zahrnout uzavřená mzdová období",
     "payrollApproval": "Pokud balíček vyžaduje samostatné schválení, požádejte o jeho přípravu jinou osobu s oprávněním exportovat mzdy.",
+    "payrollForAccountant": "Stáhnout pro účetní",
+    "payrollDownloaded": "Podklady pro účetní staženy · {{date}}",
     "payrollPapers": "Stáhnout mzdové podklady",
     "payrollIncluded": "Mzdové podklady obsahují součty podle mzdových složek, seznam plateb a výplatní pásky za uzavřená období končící v tomto měsíci, ke kterým máte přístup.",
     "payrollSeparate": "Mzdy nejsou zahrnuty. Připraví je samostatně mzdová účetní s oprávněním k exportu.",
