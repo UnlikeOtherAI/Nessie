@@ -1,7 +1,7 @@
 import { hasEmailBodyMedia } from './email-body-media.js'
 import { createHash, randomUUID } from 'node:crypto'
 
-import type { Prisma, PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import {
   buildOutboundMime,
   normalizeOutboundAddress,
@@ -19,7 +19,6 @@ import {
 } from './connected-mail.js'
 import {
   MailboxCredentialMissingError,
-  mailboxDialOptions,
   mailboxEndpointsFor,
   type MailboxConnectionRow,
 } from './mailbox-connection-endpoints.js'

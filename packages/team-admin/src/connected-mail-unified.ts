@@ -113,7 +113,7 @@ export const listUnifiedConnectedMailThreads = async (
 ): Promise<ConnectedMailUnifiedPage> => {
   refuseExternalRead(deps)
   const cursors = decodeCursor(query.cursor)
-  const { cursor: _cursor, ...filters } = query
+  const filters = { ...query, cursor: undefined }
   const accounts = await listConnectedMailAccounts(prisma, actor)
   const degraded: ConnectedMailDegradedAccount[] = []
   const report = (account: ConnectedMailAccountRecord, reason: ConnectedMailDegradedAccount['reason']) =>

@@ -122,28 +122,7 @@ export * from './call-push-jobs.js'
 export * from './call-realtime.js'
 export * from './call-start.js'
 export * from './comms.js'
-export * from './connected-mail.js'
-export * from './mailbox-send-actions.js'
-export {
-  dispatchHeldMailboxSend,
-  MAILBOX_UNDO_MAX_MS,
-  MAILBOX_UNDO_MIN_MS,
-  sweepDueMailboxSends,
-  undoHeldMailboxSend,
-  type HeldMailboxSendDeps,
-  type HeldMailboxSendOutcome,
-} from './mailbox-held-sends.js'
-export {
-  listConnectedMailFolders,
-  organiseConnectedMailThreads,
-  type ConnectedMailOrganiseResult,
-} from './connected-mail-organise.js'
-export {
-  listUnifiedConnectedMailThreads,
-  type ConnectedMailDegradedAccount,
-  type ConnectedMailUnifiedPage,
-} from './connected-mail-unified.js'
-export * from './microsoft-drafts.js'
+export * from './connected-mail-surface.js'
 export * from './ledger-agent-model-catalog.js'
 export * from './policy-check.js'
 export * from './board-structure.js'
@@ -500,12 +479,10 @@ export * from './program-mailbox-grants.js'
 
 export { authorizeMailEvents } from './mail-event-authority.js'
 
-export { markConnectedMailConversationRead } from './connected-mail-read-state.js'
 export { mailAutomationAgentAuthorized } from './mail-automation-authority.js'
 
 
 export * from './personal-inference.js'
-export { readConnectedMailAttachment } from './connected-mail-attachments.js'
 
 export { mailAutomationSettings } from './mail-automation-settings.js'
 
