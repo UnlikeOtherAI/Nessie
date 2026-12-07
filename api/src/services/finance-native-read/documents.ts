@@ -26,6 +26,7 @@ export function filterScope(point: FinanceNativeReadPoint, filter: FinanceNative
 }
 export async function loadDocuments(tx: ReadDb, point: FinanceNativeReadPoint, options: {
   kind: 'invoice' | 'credit'; filter?: FinanceNativeReadFilter | null; after?: string; id?: string; limit: number;
+  issued?: { since: string; until: string };
 }): Promise<RecordedDocument[]> {
   filterScope(point, options.filter ?? null)
   const client = options.filter ? JSON.stringify(options.filter.client) : null
@@ -56,7 +57,8 @@ export async function loadDocuments(tx: ReadDb, point: FinanceNativeReadPoint, o
       WHERE a.ledger_id=d.ledger_id AND a.document_id=d.id AND ${eventWindow(point, 're')}
       ORDER BY a.revision DESC LIMIT 1) a ON true
     WHERE ${eventWindow(point)} AND d.kind=${options.kind} ${selected}
-      ${options.after ? Prisma.sql`AND d.id > ${options.after}::uuid` : Prisma.empty}
+      ${options.issued ? Prisma.sql`AND d.issue_date BETWEEN ${options.issued.since}::date AND ${options.issued.until}::date` : Prisma.empty}
+    ${options.after ? Prisma.sql`AND d.id > ${options.after}::uuid` : Prisma.empty}
       ${options.id ? Prisma.sql`AND d.id = ${options.id}::uuid` : Prisma.empty}
     ORDER BY d.id LIMIT ${options.limit}`)
   return rows.map(row => ({ value: stored(FinanceNativeDocumentSchema, row.value),

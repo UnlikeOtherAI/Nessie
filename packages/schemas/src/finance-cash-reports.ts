@@ -78,3 +78,4 @@ export type FinanceReportPeriod = z.infer<typeof FinanceReportPeriodSchema>
 export type FinanceCashReport = z.infer<typeof FinanceCashReportPageSchema>
 export type FinanceCashReportSource = z.infer<typeof source>
 export type FinanceCashExportSnapshot = z.infer<typeof FinanceCashExportSnapshotSchema>
+export * from './finance-accountant-package.js'
