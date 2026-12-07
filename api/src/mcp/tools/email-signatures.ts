@@ -11,6 +11,14 @@ import { CLIENTS_UNAVAILABLE, clientsCall, type McpClientsRuntime } from '../cli
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
 
+import { inheritedMicrosoftAccounts, selectedPrivateSources } from './clients-mail-accounts.js'
+
+const privateAddressSelection = async (context: McpToolContext): Promise<ReadonlySet<string> | undefined> => {
+  if (!context.actorContext.actionContext.agentCredentialId) return undefined
+  const [selected, microsoft] = await Promise.all([selectedPrivateSources(context), inheritedMicrosoftAccounts(context)])
+  return new Set([...selected, ...microsoft.map(id => `microsoft:${id}`)])
+}
+
 const fieldId = z.string().uuid().describe('A field id from nessie_clients_signature_get.')
 const userId = z.string().uuid().optional().describe('Defaults to the signed-in person.')
 const valuesWrite = UpdateSignatureValuesBodySchema.extend({ userId })
@@ -128,17 +136,19 @@ export const emailSignatureTools = (): McpToolDefinition[] => [
     description: 'Read an address’s signature switch and rendered HTML. The preview uses your details for connected '
       + 'accounts and Clients email channels, and the configured agent identity for hosted mailboxes.',
     inputSchema: address.shape,
-    run: (context, input) => withSignature(context, 'clients_read', (services) =>
-      services.addresses.get(context.actorContext, address.parse(input))),
+    run: (context, input) => withSignature(context, 'clients_read', async (services) => {
+      const target = address.parse(input)
+      return services.addresses.get(context.actorContext, target, await privateAddressSelection(context))
+    }),
   },
   {
     name: 'nessie_clients_signature_address_set', title: 'Set an email address’s signature', effect: 'write',
     description: 'Set the switch for an address you manage. Call nessie_clients_signature_address_get first. '
       + 'Use null to follow the company setting, true to turn it on, or false to turn it off.',
     inputSchema: addressWrite.shape,
-    run: (context, input) => withSignature(context, 'clients_write', (services) => {
+    run: (context, input) => withSignature(context, 'clients_write', async (services) => {
       const { enabled, ...target } = addressWrite.parse(input)
-      return services.addresses.set(context.actorContext, target, { enabled })
+      return services.addresses.set(context.actorContext, target, { enabled }, await privateAddressSelection(context))
     }),
   },
 ]

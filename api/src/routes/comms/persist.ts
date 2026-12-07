@@ -1,3 +1,4 @@
+import type { CommsOAuthStatePayload } from '../../services/comms/oauth-start.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
   captureCommsSourceAuthority, grantOwnerAssistantMailboxAccess, hasGmailMailboxScopes, recordCommsConnectionHealth,
@@ -26,6 +27,7 @@ import { GmailTransferError, type prepareGmailCutover } from './gmail-transfer.j
  * key) and re-activates a previously disconnected connection.
  */
 export type PersistConnectedAccountInput = {
+  discovery?: { token: string; payload: CommsOAuthStatePayload }
   cutover?: Awaited<ReturnType<typeof prepareGmailCutover>>
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
   organizationId: string
@@ -188,6 +190,14 @@ export const persistConnectedAccount = async (
     // Connecting again is the explicit recovery: the account works again.
     await recordCommsConnectionHealth(tx, { connectionId: connection.id, reason: null })
     await input.cutover?.finish(tx, connection.id)
+    // A program can discover its own newly created connection during the OAuth
+    // receipt window. Reauthorizing an existing account cannot reveal it.
+    if (input.discovery && connection.authorizationRevision === 1) {
+      await tx.commsOAuthState.update({
+        where: { token: input.discovery.token },
+        data: { payload: toInputJson({ ...input.discovery.payload, createdConnectionId: connection.id }) },
+      })
+    }
     return connection.id
   })
 }

@@ -50,11 +50,11 @@ const ownedWhere = (input: {
 /** Every provider connection owned by this person in the selected team. */
 export const listOwnedCommsConnections = async (
   prisma: PrismaClient,
-  input: { organizationId: string; teamId: string; userId: string },
+  input: { organizationId: string; teamId: string; userId: string; selection?: Prisma.CommsConnectionWhereInput },
 ): Promise<OwnedCommsConnection[]> => {
   const connections = await prisma.commsConnection.findMany({
     orderBy: { createdAt: 'desc' },
-    where: ownedWhere(input),
+    where: { ...ownedWhere(input), ...(input.selection ? { AND: [input.selection] } : {}) },
   })
   const ids = connections.map((connection) => connection.id)
   if (ids.length === 0) return []
