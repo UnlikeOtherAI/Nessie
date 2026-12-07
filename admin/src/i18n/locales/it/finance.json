@@ -64,6 +64,8 @@
     }
   },
   "cashReports": {
+    "linkPeriodEvidence": "Collega una ricevuta di presentazione da un ticket",
+    "periodEvidenceSaved": "Il file {{filename}} è stato collegato a questo mese.",
     "cashBalances": "Saldi di cassa",
     "balanceDate": "Al {{date}}",
     "noAccounts": "Nessun conto di cassa per questa data.",
@@ -250,7 +252,7 @@
     },
     "photographReceipt": "Fotografa la ricevuta",
     "receiptTooLarge": "L’originale supera 10 MiB. Scatta una foto a risoluzione inferiore o scegli un file più piccolo.",
-    "originalHint": "PDF, JPEG o PNG fino a 10 MiB.",
+    "originalHint": "XML, PDF, JPEG o PNG fino a 10 MiB.",
     "interval": "Ripeti ogni",
     "unit": "Frequenza",
     "day": "Giorni",
@@ -433,7 +435,7 @@
       "source": "Scelta da",
       "fromSuggestion": "Suggerimento"
     },
-    "receiptFile": "Scegli un file PDF, JPEG o PNG di massimo 10 MiB.",
+    "receiptFile": "Scegli un file XML, PDF, JPEG o PNG di massimo 10 MiB.",
     "storageQuota": "Lo spazio di archiviazione del team è pieno, quindi la ricevuta non è stata salvata. Libera spazio o chiedi a un amministratore di aumentare il limite, poi aggiungila di nuovo.",
     "receiptCredits": "Il team non ha più crediti IA, quindi non è stato fatto alcun suggerimento.",
     "receiptHistory": {

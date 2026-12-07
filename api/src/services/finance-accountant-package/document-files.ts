@@ -1,8 +1,7 @@
+import { readRetainedTicket } from './retained-ticket.js'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { AccountantPackageModel } from '@nessie/schemas/finance-cash-reports'
-import { cashOriginalSha256 } from '../finance-cash/original.js'
-import { fenceFinanceLegalOriginal, requireRetainedOriginal } from '../finance-native-legal/custody.js'
 import { prepareSmtpReceiptEvidence, readSmtpReceiptEvidence, fenceSmtpReceiptEvidence } from '../finance-native-delivery/evidence.js'
 import { loadArtifactInput, recheckArtifactSources, type ArtifactSourceDeps } from '../finance-native-artifacts/source.js'
 import { FinanceCashError } from '../finance-cash/values.js'
@@ -28,27 +27,9 @@ export async function collectDocumentFiles(db: PrismaClient, actor: AuthorizedAc
   }
   const ticket = async (source: Source, id: string, attachmentId: string, holderId: string, expected?: string,
     pin?: { storageKey: string; sizeBytes: string }) => {
-    const ref = { attachmentId, source: { kind: 'ticket' as const, id: holderId } }
-    const check = () => db.$transaction(async tx => {
-      await fenceFinanceLegalOriginal({ tx, ...data.scope, actor }, ref)
-      const file = await tx.financeRetainedFile.findUnique({ where: { attachmentId },
-        select: { sha256: true,
-          attachment: { select: { mime: true, filename: true, sizeBytes: true, storageKey: true } } } })
-      if (!file || expected && file.sha256 !== expected || pin && (file.attachment.storageKey !== pin.storageKey
-        || file.attachment.sizeBytes.toString() !== pin.sizeBytes)) throw new FinanceCashError('not_found')
-      await requireRetainedOriginal(tx, actor, { ...ref, sha256: file.sha256 })
-      return file
-    })
-    const file = await check()
-    if (model.originals) {
-      const retained = await db.financeRetainedFile.findFirst({ where: { attachmentId, sha256: file.sha256,
-        storageKey: file.attachment.storageKey, kind: 'ticket', holderId }, select: { bytes: true } })
-      if (!retained || BigInt(retained.bytes.length) !== file.attachment.sizeBytes
-        || cashOriginalSha256(retained.bytes) !== file.sha256) throw new FinanceCashError('not_found')
-      add({ source, id, attachmentId, filename: file.attachment.filename, mime: file.attachment.mime,
-        bytes: Buffer.from(retained.bytes) })
-    }
-    checks.push(async () => { await check() })
+    const original = await readRetainedTicket(db, actor, data.scope, attachmentId, holderId, model.originals, expected, pin)
+    if (original.file) add({ source, id, ...original.file })
+    checks.push(async () => { await original.recheck() })
   }
   const includes = (source: Source) => model.parts.some(p => p.source === source)
   const admitted = new Set<string>()
