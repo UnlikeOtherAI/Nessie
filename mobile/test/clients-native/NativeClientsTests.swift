@@ -222,7 +222,7 @@ final class NativeClientsTests: ClientsFixtureCase {
         // Reopen from the real Inbox so the final check must read the saved receipt.
         _ = try fixture("restore-first-email-" + marker)
         app.terminate()
-        app.launch()
+        launchApp()
         if !newMessage.waitForExistence(timeout: 5) { open("All") }
         XCTAssertTrue(newMessage.waitForExistence(timeout: 15))
         newMessage.tap()

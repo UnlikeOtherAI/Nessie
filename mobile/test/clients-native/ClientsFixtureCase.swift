@@ -58,6 +58,10 @@ class ClientsFixtureCase: XCTestCase {
         _ = try fixture("reset")
         XCUIDevice.shared.orientation = orientation
         app.launchArguments = ["-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB", "-AppleInterfaceStyle", "Light"]
+        launchApp()
+    }
+
+    func launchApp() {
         app.launch()
         if ProcessInfo.processInfo.environment["CLIENTS_UNSIGNED_SIMULATOR"] == "1" {
             let warning = app.staticTexts["redbox-error"]
