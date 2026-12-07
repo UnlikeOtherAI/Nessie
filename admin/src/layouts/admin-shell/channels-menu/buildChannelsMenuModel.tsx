@@ -111,8 +111,8 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
   const directUnread = directMessages.reduce((sum, row) => sum + (row.unread ?? 0), 0)
 
   const sections: Record<typeof SectionList[number], SidebarMenuGroup | undefined> = {
-    top: {
-      id: 'top',
+    inbox: {
+      id: 'inbox',
       items: {
         items: [
           {
@@ -121,7 +121,7 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
             kind: 'row',
             label: t.shell('sidebar.threads'),
             onSelect: () => input.onNavigateThreads(),
-            selection: input.pathname === '/threads' ? 'current' : undefined,
+            selection: input.pathname === '/threads' || input.pathname === '/channels/inbox/threads' ? 'current' : undefined,
             unread: input.threadsUnreadCount,
           },
           {
@@ -130,7 +130,7 @@ export const buildChannelsMenuModel = (input: ChannelsMenuInput): SidebarMenuMod
             kind: 'row',
             label: t.shell('sidebar.unreadMessages'),
             onSelect: () => input.onNavigateUnreadMessages(),
-            selection: input.pathname === '/unread-messages' ? 'current' : undefined,
+            selection: input.pathname === '/unread-messages' || input.pathname === '/channels/inbox/unread' ? 'current' : undefined,
             unread: input.unreadMessageCount,
           },
         ],

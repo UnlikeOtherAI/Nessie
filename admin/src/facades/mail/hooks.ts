@@ -147,7 +147,7 @@ export type ConnectedMailDraftResult = {
 }
 export type MailboxSendActionStatus = {
   id: string
-  state: 'ready' | 'dispatching' | 'sent' | 'delivery_unknown'
+  state: 'ready' | 'held' | 'dispatching' | 'sent' | 'delivery_unknown' | 'cancelled'
 }
 
 const mailMutationUrl = ({ accountId, source }: MailAddress, suffix: string): string =>

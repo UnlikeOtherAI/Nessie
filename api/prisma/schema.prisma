@@ -2043,6 +2043,7 @@ model Organization {
 
   agentCards              AgentCard[]
   gmailDraftActions       GmailDraftAction[]
+  microsoftDraftActions   MicrosoftDraftAction[]
   sendAuthorizationGrants SendAuthorizationGrant[]
 
   cloudBrowserConnections     CloudBrowserConnection[]
@@ -11819,6 +11820,7 @@ model CommsConnection {
   credential            CommsConnectionCredential?
   healthAlerts          UserAlert[]           @relation("ConnectionHealthAlert")
   draftActions          GmailDraftAction[]
+  microsoftDraftActions MicrosoftDraftAction[]
   mailboxAgentAccess    GmailMailboxAgentAccess[]
   programMailboxGrants  AgentAccessCredentialMailbox[]
   programMailboxStaging AgentAuthorizationMailbox[]
@@ -11945,6 +11947,39 @@ model GmailDraftAction {
   @@index([organizationId, ownerUserId, state])
   @@index([state, sendAfter])
   @@map("gmail_draft_actions")
+}
+
+/// Microsoft 365 Graph draft/held-send tracking matching GmailDraftAction so
+/// held sends (15s Undo window) and approved dispatches remain exactly once
+/// without storing email bodies in Nessie's database.
+model MicrosoftDraftAction {
+  id                       String                @id @default(uuid()) @db.Uuid
+  organizationId           String                @map("organization_id") @db.Uuid
+  ownerUserId              String                @map("owner_user_id") @db.Uuid
+  connectionId             String                @map("connection_id") @db.Uuid
+  providerDraftId          String?               @map("provider_draft_id")
+  clientRequestId          String?               @map("client_request_id") @db.Uuid
+  providerThreadId         String?               @map("provider_thread_id")
+  contentFingerprint       String                @map("content_fingerprint")
+  revision                 Int                   @default(1)
+  state                    GmailDraftActionState @default(draft)
+  messageId                String?               @map("message_id") @db.Uuid
+  sendAfter                DateTime?             @map("send_after")
+  heldHumanSendFingerprint String?               @map("held_human_send_fingerprint")
+  claimedAt                DateTime?             @map("claimed_at")
+  sentAt                   DateTime?             @map("sent_at")
+  sentMessageId            String?               @map("sent_message_id")
+  createdAt                DateTime              @default(now()) @map("created_at")
+  updatedAt                DateTime              @updatedAt @map("updated_at")
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  connection   CommsConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@unique([connectionId, providerDraftId])
+  @@unique([connectionId, clientRequestId])
+  @@index([organizationId, ownerUserId, state])
+  @@index([state, sendAfter])
+  @@map("microsoft_draft_actions")
 }
 
 enum GmailDraftActionState {
@@ -14235,6 +14270,9 @@ model MailboxSendAction {
   contentFingerprint String                 @map("content_fingerprint")
   messageId          String                 @map("message_id")
   state              MailboxSendActionState @default(ready)
+  sendAfter          DateTime?              @map("send_after")
+  cancelledAt        DateTime?              @map("cancelled_at")
+  heldCiphertext     String?                @map("held_ciphertext")
   claimedAt          DateTime?              @map("claimed_at")
   sentAt             DateTime?              @map("sent_at")
   createdAt          DateTime               @default(now()) @map("created_at")
@@ -14246,13 +14284,16 @@ model MailboxSendAction {
   @@unique([connectionId, clientRequestId])
   @@unique([connectionId, messageId])
   @@index([organizationId, ownerUserId, state])
+  @@index([state, sendAfter])
   @@map("mailbox_send_actions")
 }
 
 enum MailboxSendActionState {
   ready
+  held
   dispatching
   sent
+  cancelled
   delivery_unknown
 }
 
@@ -14549,6 +14590,14 @@ enum AgentAccessScope {
   /// one explicit selection per team (`AgentAccessCredentialMailbox`). Never
   /// granted unless the person ticks it (docs/plans/2026-11-23-mailbox-mcp.md).
   mail_read
+  /// Organise threads, manage folders/labels, and prepare synced email drafts.
+  mail_write
+  /// Send email through selected granted mailboxes (held under universal Undo Send).
+  mail_send
+  /// Read Channels Inbox internal activity (`Threads`, unread `Projects`, `Direct`, `Shared`).
+  channels_read
+  /// Mark internal Channels Inbox items read or post replies inside entitled rooms.
+  channels_write
   /// Read the selected team's Finance as the person's own Finance permissions
   /// allow. Never granted unless the person ticks it
   /// (docs/standards/paired-agents.md, "Finance").
@@ -14565,6 +14614,8 @@ enum AgentMailboxSource {
   gmail
   /// An SMTP/IMAP connection (`MailboxConnection`), personal or team-shared.
   mailbox
+  /// A person's or team's Microsoft 365 Outlook connection (`CommsConnection`).
+  microsoft
 }
 
 enum AgentAuthorizationStatus {

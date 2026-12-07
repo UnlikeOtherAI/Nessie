@@ -14,7 +14,7 @@ export const deriveMailSendOutcome = ({
   mailboxActionId: string | undefined
   mailboxNeedsCheck: boolean | undefined
   sent: SendResult
-  source: 'gmail' | 'mailbox'
+  source: 'gmail' | 'mailbox' | 'microsoft'
 }): GmailSendOutcome | null => {
   if (source === 'mailbox' && mailboxNeedsCheck) return { id: mailboxActionId ?? '', kind: 'delivery_unknown' }
   const mailboxSent = source === 'mailbox' && sent?.status === 'sent' ? sent

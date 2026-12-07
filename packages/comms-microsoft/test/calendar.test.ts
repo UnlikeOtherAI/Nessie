@@ -48,7 +48,8 @@ type Call = { url: string; method?: string; headers?: Record<string, string>; bo
 const recorder = (answers: Array<{ status: number; body?: unknown }>) => {
   const calls: Call[] = []
   const fetch: FetchLike = async (url, init) => {
-    calls.push({ url, ...init })
+    assert.ok(init?.body === undefined || typeof init.body === 'string')
+    calls.push({ url, ...init, body: init?.body })
     const answer = answers.shift() ?? { status: 500, body: { error: { code: 'unexpected' } } }
     return {
       ok: answer.status >= 200 && answer.status < 300,

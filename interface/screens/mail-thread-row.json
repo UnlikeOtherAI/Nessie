@@ -1,0 +1,19 @@
+{
+  "component": "MailThreadRowModel",
+  "fields": {
+    "id": "string",
+    "senderName": "string",
+    "senderEmail": "string?",
+    "subject": "string",
+    "snippet": "string",
+    "receivedAt": "string?",
+    "messageCount": "integer",
+    "unread": "boolean",
+    "flagged": "boolean",
+    "replied": "boolean",
+    "forwarded": "boolean",
+    "hasAttachments": "boolean",
+    "accountLabel": "string?",
+    "accountScope": "string?"
+  }
+}

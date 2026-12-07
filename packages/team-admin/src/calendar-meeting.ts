@@ -14,7 +14,8 @@ import type { CalendarCredential } from './calendar-connections.js'
  * It is never retried here: an unclear answer may mean the event exists.
  */
 
-type CalendarFetch = Parameters<typeof createEvent>[0]
+/** One transport serves both providers, so it takes the wider request body, Microsoft's. */
+type CalendarFetch = Parameters<typeof createMicrosoftEvent>[0]
 
 export type CalendarEventCreateInput = {
   calendarId?: string

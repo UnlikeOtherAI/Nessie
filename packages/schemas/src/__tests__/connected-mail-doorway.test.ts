@@ -77,4 +77,23 @@ test('an account doorway may carry a bounded structural review selection', () =>
     }).success,
     false,
   )
+  assert.equal(
+    MailSurfaceDoorwayMetadataSchema.safeParse({
+      accountId: account,
+      draftId: 'draft-1',
+      mode: 'compose',
+      source: 'microsoft',
+    }).success,
+    true,
+  )
+  assert.equal(
+    MailSurfaceDoorwayMetadataSchema.safeParse({
+      accountId: account,
+      folder: 'Inbox',
+      mode: 'thread',
+      source: 'microsoft',
+      threadId: 'thread-1',
+    }).success,
+    true,
+  )
 })

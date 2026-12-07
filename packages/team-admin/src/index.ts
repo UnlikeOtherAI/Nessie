@@ -122,8 +122,7 @@ export * from './call-push-jobs.js'
 export * from './call-realtime.js'
 export * from './call-start.js'
 export * from './comms.js'
-export * from './connected-mail.js'
-export * from './mailbox-send-actions.js'
+export * from './connected-mail-surface.js'
 export * from './ledger-agent-model-catalog.js'
 export * from './policy-check.js'
 export * from './board-structure.js'
@@ -481,12 +480,10 @@ export * from './program-mailbox-grants.js'
 
 export { authorizeMailEvents } from './mail-event-authority.js'
 
-export { markConnectedMailConversationRead } from './connected-mail-read-state.js'
 export { mailAutomationAgentAuthorized } from './mail-automation-authority.js'
 
 
 export * from './personal-inference.js'
-export { readConnectedMailAttachment } from './connected-mail-attachments.js'
 
 export { mailAutomationSettings } from './mail-automation-settings.js'
 

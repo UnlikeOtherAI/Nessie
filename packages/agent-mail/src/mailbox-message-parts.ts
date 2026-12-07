@@ -54,7 +54,14 @@ const readWholeSection = async (
  */
 export const readMailboxMessageParts = async (
   endpoints: MailboxEndpoints,
-  input: { folder?: string; uid: number; uidValidity: number | null; indexes: readonly number[]; maxBytes: number },
+  input: {
+    folder?: string; uid: number; uidValidity: number | null; indexes: readonly number[]; maxBytes: number
+    /**
+     * The MIME section of the one requested file, when the caller already has it.
+     * It wins over the position; an unknown section falls back to `indexes`.
+     */
+    partId?: string
+  },
   options: MailboxClientOptions,
 ): Promise<MailboxMessagePart[] | null> => withImap(endpoints, options, async (session) => {
   const selected = await session.selectFolder(input.folder?.trim() || DEFAULT_FOLDER)
@@ -64,8 +71,10 @@ export const readMailboxMessageParts = async (
   const parts = imapAttachmentParts(structure.bodyStructure).slice(0, MAX_ATTACHMENTS)
   const limit = encodedBound(input.maxBytes)
   const result: MailboxMessagePart[] = []
+  const named = input.indexes.length === 1 && input.partId
+    ? parts.find((candidate) => candidate.section === input.partId) : undefined
   for (const index of input.indexes) {
-    const part = parts[index]
+    const part = named ?? parts[index]
     if (!part) {
       result.push({ index, status: 'missing' })
       continue

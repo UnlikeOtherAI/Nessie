@@ -5,6 +5,10 @@ import { createApiEmailDocumentLinks, emailMediaPersonForRequest, prepareActorEm
 import { selectedTeamIdOf } from '@nessie/db'
 import {
   ConnectedMailMarkReadInputSchema,
+  ConnectedMailOrganiseInputSchema,
+  ConnectedMailFoldersResponseSchema,
+  ConnectedMailMicrosoftDraftSendInputSchema,
+  ConnectedMailUnifiedThreadsQuerySchema,
   CommsMailDirectoryEntrySchema,
   isAdminActor,
   ConnectedMailAccountIdSchema,
@@ -17,20 +21,33 @@ import {
   ConnectedMailThreadsQuerySchema,
 } from '@nessie/schemas'
 import {
-  markConnectedMailConversationRead,
   composeDraftForUser,
+  composeMicrosoftDraftForUser,
   ConnectedMailError,
+  discardMicrosoftDraftForUser,
+  getMicrosoftDraftForUser,
   GmailDraftError,
   listConnectedMailAccounts,
+  listConnectedMailFolders,
   listConnectedMailThreads,
-  readMailboxSendAction,
-  readConnectedMailConversation,
+  listUnifiedConnectedMailThreads,
+  markConnectedMailConversationRead,
+  MicrosoftDraftError,
+  organiseConnectedMailThreads,
   readConnectedMailAttachment,
+  readConnectedMailConversation,
+  readDraftForUser,
+  readMailboxSendAction,
   sendConnectedMailboxMail,
   sendDraftForUser,
+  sendMicrosoftDraftForUser,
+  undoHeldMailboxSend,
+  undoHeldMicrosoftSend,
+  undoHeldSend,
   updateDraftForUser,
+  updateMicrosoftDraftForUser,
 } from '@nessie/team-admin'
-import type { FastifyInstance, FastifyRequest } from 'fastify'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import { EmailAttachmentError, fileContentDisposition } from '@nessie/runtime'
 
@@ -38,7 +55,15 @@ import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
 import { visibleCommsTeamIds } from '../services/comms/access.js'
 import { emitAuditEvent } from '../services/audit.js'
+import {
+  getConnectedMailSummary,
+  invalidateConnectedMailSummary,
+  publishMailAccountUpdated,
+  publishMailSendSettled,
+} from '../services/connected-mail-summary-cache.js'
 import { loadMailSendFiles } from '../services/mail-send-files.js'
+import { registerConnectedMailAttachmentRoutes } from './connected-mail-attachments.js'
+import { registerConnectedMailBridgeRoutes } from './connected-mail-bridges.js'
 import type { RouteDeps } from './types.js'
 
 const AccountParamsSchema = z.object({
@@ -48,6 +73,7 @@ const AccountParamsSchema = z.object({
 
 const DraftParamsSchema = AccountParamsSchema.extend({ draftId: z.string().uuid() }).strict()
 const SendActionParamsSchema = AccountParamsSchema.extend({ actionId: z.string().uuid() }).strict()
+const FlatActionParamsSchema = z.object({ actionId: z.string().uuid() }).strict()
 const UNDO_WINDOW_MS = Number(process.env.NESSIE_GMAIL_UNDO_WINDOW_MS ?? 15_000)
 
 const noStore = (reply: { header: (name: string, value: string) => unknown }): void => {
@@ -56,15 +82,27 @@ const noStore = (reply: { header: (name: string, value: string) => unknown }): v
 
 const connectedMailStatus = (error: ConnectedMailError): number => {
   if (error.code === 'NOT_FOUND') return 404
-  if (error.code === 'CAPABILITY_UNSUPPORTED') return 409
-  if (error.code === 'INVALID_RECIPIENT') return 400
+  if (error.code === 'CAPABILITY_UNSUPPORTED' || error.code === 'STALE_CURSOR' || error.code === 'DELIVERY_UNKNOWN') {
+    return 409
+  }
+  if (error.code === 'INVALID_RECIPIENT' || error.code === 'UNSUPPORTED_FILTER') return 400
   if (error.code === 'DELIVERY_REJECTED') return 422
-  if (error.code === 'DELIVERY_UNKNOWN') return 409
+  if (error.code === 'RESPONSE_TOO_LARGE') return 413
+  if (error.code === 'ABORTED') return 408
   // Not 401: the shared client treats every 401 as an expired session, rotates
   // the single-use refresh cookie and replays the request once — which would
   // re-issue a send. 401 stays reserved for session authentication.
   if (error.code === 'NEEDS_REAUTHORIZATION') return 409
   return 502
+}
+
+const draftErrorStatus = (code: string): number => {
+  if (code === 'DRAFT_NOT_FOUND' || code === 'MICROSOFT_NOT_CONNECTED' || code === 'GMAIL_NOT_CONNECTED') return 404
+  if (code === 'DRAFT_CHANGED' || code === 'DRAFT_NOT_SENDABLE' || code === 'DELIVERY_UNKNOWN'
+    || code === 'NEEDS_REAUTHORIZATION' || code === 'SCOPE_MISSING' || code === 'CAPABILITY_BLOCKED'
+    || code === 'AMBIGUOUS_ACCOUNT') return 409
+  if (code === 'PROVIDER_FAILED') return 502
+  return 400
 }
 
 /** Cookie-authenticated provider writes reject cross-site and simple-form requests. */
@@ -73,7 +111,7 @@ export const requireMailMutationRequest = (
   reply: Parameters<typeof sendApiError>[0],
   deps: RouteDeps,
   /**
-   * `emptyBody`: the action carries no input (starting a sign-in), so no body,
+   * `emptyBody`: the action carries no input (starting a sign-in or undo), so no body,
    * or an empty JSON object, is accepted. The origin check is unchanged.
    */
   options: { emptyBody?: boolean } = {},
@@ -144,14 +182,117 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
       return reply
     }
     if (error instanceof GmailDraftError) {
-      const status = error.code === 'DRAFT_NOT_FOUND' ? 404
-        : error.code === 'DRAFT_CHANGED' || error.code === 'DRAFT_NOT_SENDABLE'
-          || error.code === 'DELIVERY_UNKNOWN' ? 409
-          : error.code === 'PROVIDER_FAILED' ? 502 : 400
-      sendApiError(reply, status, error.code, 'Gmail draft is unavailable')
+      sendApiError(reply, draftErrorStatus(error.code), error.code, 'Gmail draft is unavailable')
+      return reply
+    }
+    if (error instanceof MicrosoftDraftError) {
+      sendApiError(reply, draftErrorStatus(error.code), error.code, 'Outlook draft is unavailable')
       return reply
     }
     throw error
+  }
+
+  const formatFiles = async (
+    resolved: NonNullable<ReturnType<typeof actor>>,
+    body: {
+      attachmentIds?: readonly string[]
+      documentIds?: readonly string[]
+      forwardedAttachments?: z.infer<typeof ConnectedMailComposeInputSchema>['forwardedAttachments']
+    },
+  ) => loadMailSendFiles(deps, resolved.context, {
+    attachmentIds: body.attachmentIds,
+    documentIds: body.documentIds,
+    forwardedAttachments: body.forwardedAttachments,
+    mailActor: resolved.mailActor,
+    serviceDeps,
+  })
+
+  const findActionStatus = async (
+    mailActor: NonNullable<ReturnType<typeof actor>>['mailActor'],
+    source: 'gmail' | 'microsoft' | 'mailbox' | 'any',
+    actionId: string,
+    accountId?: string,
+  ) => {
+    if (source === 'mailbox') {
+      if (!accountId) return null
+      return readMailboxSendAction(prisma, mailActor, accountId, actionId)
+    }
+    if (source === 'gmail' || source === 'any') {
+      const gmail = await prisma.gmailDraftAction?.findFirst?.({
+        where: {
+          id: actionId,
+          organizationId: mailActor.organizationId,
+          ownerUserId: mailActor.userId,
+          ...(accountId ? { connectionId: accountId } : {}),
+        },
+        select: { id: true, state: true, sendAfter: true, sentAt: true, sentMessageId: true, connectionId: true },
+      })
+      if (gmail) return { ...gmail, source: 'gmail' as const }
+    }
+    if (source === 'microsoft' || source === 'any') {
+      const ms = await prisma.microsoftDraftAction?.findFirst?.({
+        where: {
+          id: actionId,
+          organizationId: mailActor.organizationId,
+          ownerUserId: mailActor.userId,
+          ...(accountId ? { connectionId: accountId } : {}),
+        },
+        select: { id: true, state: true, sendAfter: true, sentAt: true, sentMessageId: true, connectionId: true },
+      })
+      if (ms) return { ...ms, source: 'microsoft' as const }
+    }
+    if (source === 'any') {
+      const mb = await prisma.mailboxSendAction?.findFirst?.({
+        where: { id: actionId, organizationId: mailActor.organizationId, ownerUserId: mailActor.userId },
+        select: { id: true, state: true, sendAfter: true, connectionId: true, messageId: true },
+      })
+      if (mb) return { ...mb, source: 'mailbox' as const }
+    }
+    return null
+  }
+
+  const runUndo = async (
+    mailActor: NonNullable<ReturnType<typeof actor>>['mailActor'],
+    source: 'gmail' | 'microsoft' | 'mailbox',
+    accountId: string,
+    actionId: string,
+    reply: FastifyReply,
+  ) => {
+    try {
+      if (source === 'gmail') {
+        const result = await undoHeldSend(prisma, {
+          organizationId: mailActor.organizationId,
+          userId: mailActor.userId,
+          draftActionId: actionId,
+        })
+        await publishMailSendSettled(deps, mailActor, { actionId, accountId, source, status: 'cancelled' })
+        return createApiResponse({ state: result.state, actionId })
+      }
+      if (source === 'microsoft') {
+        const result = await undoHeldMicrosoftSend(prisma, {
+          organizationId: mailActor.organizationId,
+          userId: mailActor.userId,
+          draftActionId: actionId,
+        })
+        await publishMailSendSettled(deps, mailActor, { actionId, accountId, source, status: 'cancelled' })
+        return createApiResponse({ state: result.state, actionId })
+      }
+      const result = await undoHeldMailboxSend(prisma, {
+        organizationId: mailActor.organizationId,
+        userId: mailActor.userId,
+        connectionId: accountId,
+        actionId,
+      })
+      await publishMailSendSettled(deps, mailActor, { actionId, accountId, source, status: 'cancelled' })
+      return createApiResponse({ state: result.state, actionId: result.id })
+    } catch (error) {
+      if ((error instanceof ConnectedMailError && error.code === 'STALE_CURSOR')
+        || ((error instanceof GmailDraftError || error instanceof MicrosoftDraftError)
+          && error.code === 'DRAFT_NOT_SENDABLE')) {
+        return sendApiError(reply, 409, 'ALREADY_SENT', 'Mail has already been sent and can no longer be undone.')
+      }
+      return fail(reply, error)
+    }
   }
 
   app.get('/api/mail/accounts', async (request, reply) => {
@@ -159,6 +300,26 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     if (!resolved) return reply
     noStore(reply)
     return createApiResponse(await listConnectedMailAccounts(prisma, resolved.mailActor))
+  })
+
+  app.get('/api/mail/accounts/summary', async (request, reply) => {
+    const resolved = actor(request, reply)
+    if (!resolved) return reply
+    noStore(reply)
+    return createApiResponse(await getConnectedMailSummary(deps, resolved.mailActor, serviceDeps))
+  })
+
+  app.get('/api/mail/inbox/threads', async (request, reply) => {
+    const resolved = actor(request, reply)
+    if (!resolved) return reply
+    const query = parseInput(ConnectedMailUnifiedThreadsQuerySchema, request.query, reply, 'query')
+    if (!query) return reply
+    noStore(reply)
+    try {
+      return createApiResponse(await listUnifiedConnectedMailThreads(prisma, resolved.mailActor, query, serviceDeps))
+    } catch (error) {
+      return fail(reply, error)
+    }
   })
 
   app.get('/api/mail/accounts/:source/:accountId', async (request, reply) => {
@@ -179,6 +340,20 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     return createApiResponse(CommsMailDirectoryEntrySchema.parse({ account: rows[0] ?? null, availableMailbox }))
   })
 
+  app.get('/api/mail/accounts/:source/:accountId/folders', async (request, reply) => {
+    const resolved = actor(request, reply)
+    if (!resolved) return reply
+    const params = parseInput(AccountParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    noStore(reply)
+    try {
+      const folders = await listConnectedMailFolders(prisma, resolved.mailActor, params, serviceDeps)
+      return createApiResponse(ConnectedMailFoldersResponseSchema.parse({ folders }))
+    } catch (error) {
+      return fail(reply, error)
+    }
+  })
+
   app.get('/api/mail/accounts/:source/:accountId/threads', async (request, reply) => {
     const resolved = actor(request, reply)
     if (!resolved) return reply
@@ -193,6 +368,23 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
         pageSize: query.pageSize ?? 25,
         unreadOnly: query.unreadOnly === true ? true : query.unreadOnly === false ? false : undefined,
       }, serviceDeps))
+    } catch (error) {
+      return fail(reply, error)
+    }
+  })
+
+  app.post('/api/mail/accounts/:source/:accountId/threads/organise', async (request, reply) => {
+    const resolved = actor(request, reply)
+    if (!resolved || !requireMailMutationRequest(request, reply, deps)) return reply
+    const params = parseInput(AccountParamsSchema, request.params, reply, 'params')
+    const body = parseInput(ConnectedMailOrganiseInputSchema, request.body, reply)
+    if (!params || !body) return reply
+    noStore(reply)
+    try {
+      const result = await organiseConnectedMailThreads(prisma, resolved.mailActor, { ...params, ...body }, serviceDeps)
+      invalidateConnectedMailSummary(resolved.mailActor)
+      await publishMailAccountUpdated(deps, resolved.mailActor, { accountId: params.accountId, source: params.source })
+      return createApiResponse(result)
     } catch (error) {
       return fail(reply, error)
     }
@@ -224,6 +416,8 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     noStore(reply)
     try {
       await markConnectedMailConversationRead(prisma, resolved.mailActor, { ...params, ...body }, serviceDeps)
+      invalidateConnectedMailSummary(resolved.mailActor)
+      await publishMailAccountUpdated(deps, resolved.mailActor, { accountId: params.accountId, source: params.source })
       return createApiResponse({ markedRead: true })
     } catch (error) { return fail(reply, error) }
   })
@@ -250,24 +444,56 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
       } catch (error) { return fail(reply, error) }
     })
 
+  app.get('/api/mail/send-actions/:actionId', async (request, reply) => {
+    const resolved = actor(request, reply)
+    if (!resolved) return reply
+    const params = parseInput(FlatActionParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    noStore(reply)
+    const found = await findActionStatus(resolved.mailActor, 'any', params.actionId)
+    if (!found) return sendApiError(reply, 404, 'NOT_FOUND', 'Send action not found')
+    return createApiResponse(found)
+  })
+
   app.get('/api/mail/accounts/:source/:accountId/send-actions/:actionId', async (request, reply) => {
     const resolved = actor(request, reply)
     if (!resolved) return reply
     const params = parseInput(SendActionParamsSchema, request.params, reply, 'params')
     if (!params) return reply
-    if (params.source !== 'mailbox') {
+    if (params.source === 'gmail') {
       sendApiError(reply, 409, 'CAPABILITY_UNSUPPORTED', 'Only SMTP mailboxes have send actions')
       return reply
     }
     try {
-      const action = await readMailboxSendAction(
-        prisma, resolved.mailActor, params.accountId, params.actionId,
-      )
+      const action = params.source === 'microsoft'
+        ? await findActionStatus(resolved.mailActor, 'microsoft', params.actionId, params.accountId)
+        : await readMailboxSendAction(prisma, resolved.mailActor, params.accountId, params.actionId)
+      if (!action) return sendApiError(reply, 404, 'NOT_FOUND', 'Send action not found')
       noStore(reply)
       return createApiResponse(action)
     } catch (error) {
       return fail(reply, error)
     }
+  })
+
+  app.post('/api/mail/accounts/:source/:accountId/send-actions/:actionId/undo', async (request, reply) => {
+    const resolved = actor(request, reply)
+    if (!resolved || !requireMailMutationRequest(request, reply, deps, { emptyBody: true })) return reply
+    const params = parseInput(SendActionParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    noStore(reply)
+    return runUndo(resolved.mailActor, params.source, params.accountId, params.actionId, reply)
+  })
+
+  app.post('/api/mail/send-actions/:actionId/undo', async (request, reply) => {
+    const resolved = actor(request, reply)
+    if (!resolved || !requireMailMutationRequest(request, reply, deps, { emptyBody: true })) return reply
+    const params = parseInput(FlatActionParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    noStore(reply)
+    const found = await findActionStatus(resolved.mailActor, 'any', params.actionId)
+    if (!found) return sendApiError(reply, 404, 'NOT_FOUND', 'Send action not found')
+    return runUndo(resolved.mailActor, found.source, found.connectionId, params.actionId, reply)
   })
 
   app.post('/api/mail/accounts/:source/:accountId/drafts', async (request, reply) => {
@@ -276,31 +502,53 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     const params = parseInput(AccountParamsSchema, request.params, reply, 'params')
     const body = parseInput(ConnectedMailDraftCreateInputSchema, request.body, reply)
     if (!params || !body) return reply
-    if (params.source !== 'gmail') {
-      sendApiError(reply, 409, 'CAPABILITY_UNSUPPORTED', 'Only Gmail has provider drafts')
+    if (params.source === 'mailbox') {
+      sendApiError(reply, 409, 'CAPABILITY_UNSUPPORTED', 'SMTP mailboxes do not store provider drafts')
       return reply
     }
     try {
-      const action = await composeDraftForUser(prisma, {
-        connectionId: params.accountId,
-        signatureAuthor: { kind: 'person', include: body.includeSignature },
-        message: {
-          attachments: (await loadMailSendFiles(deps, resolved.context, body.attachmentIds))
-            .map((file) => ({ filename: file.filename, mimeType: file.mime, content: file.bytes })),
-          bcc: body.bcc,
-          body: body.body,
-          cc: body.cc,
-          inReplyTo: body.inReplyTo,
-          ...(body.inReplyTo ? { references: [body.inReplyTo] } : {}),
-          subject: body.subject,
-          to: body.to,
-        },
-        organizationId: resolved.mailActor.organizationId,
-        teamId: resolved.mailActor.teamId,
-        idempotencyKey: body.idempotencyKey,
-        providerThreadId: body.providerThreadId,
-        userId: resolved.mailActor.userId,
-      }, serviceDeps)
+      const files = await formatFiles(resolved, body)
+      const attachments = files.map((file) => ({ filename: file.filename, mimeType: file.mime, content: file.bytes }))
+      const action = params.source === 'microsoft'
+        ? await composeMicrosoftDraftForUser(prisma, {
+            connectionId: params.accountId,
+            includeSignature: body.includeSignature,
+            message: {
+              attachments,
+              bcc: body.bcc,
+              body: body.body,
+              cc: body.cc,
+              format: body.format,
+              inReplyTo: body.inReplyTo,
+              subject: body.subject,
+              to: body.to,
+            },
+            organizationId: resolved.mailActor.organizationId,
+            teamId: resolved.mailActor.teamId,
+            idempotencyKey: body.idempotencyKey,
+            providerThreadId: body.providerThreadId,
+            userId: resolved.mailActor.userId,
+          }, serviceDeps)
+        : await composeDraftForUser(prisma, {
+            connectionId: params.accountId,
+            signatureAuthor: { kind: 'person', include: body.includeSignature },
+            message: {
+              attachments,
+              bcc: body.bcc,
+              body: body.body,
+              cc: body.cc,
+              format: body.format,
+              inReplyTo: body.inReplyTo,
+              ...(body.inReplyTo ? { references: [body.inReplyTo] } : {}),
+              subject: body.subject,
+              to: body.to,
+            },
+            organizationId: resolved.mailActor.organizationId,
+            teamId: resolved.mailActor.teamId,
+            idempotencyKey: body.idempotencyKey,
+            providerThreadId: body.providerThreadId,
+            userId: resolved.mailActor.userId,
+          }, serviceDeps)
       noStore(reply)
       return createApiResponse({
         id: action.id, revision: action.revision, contentFingerprint: action.contentFingerprint,
@@ -316,34 +564,102 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
     const params = parseInput(DraftParamsSchema, request.params, reply, 'params')
     const body = parseInput(ConnectedMailComposeInputSchema, request.body, reply)
     if (!params || !body) return reply
-    if (params.source !== 'gmail') {
-      sendApiError(reply, 409, 'CAPABILITY_UNSUPPORTED', 'Only Gmail has provider drafts')
+    if (params.source === 'mailbox') {
+      sendApiError(reply, 409, 'CAPABILITY_UNSUPPORTED', 'SMTP mailboxes do not store provider drafts')
       return reply
     }
     try {
-      const action = await updateDraftForUser(prisma, {
-        connectionId: params.accountId,
-        draftActionId: params.draftId,
-        retainedAttachmentFingerprints: body.retainedAttachmentFingerprints,
-        message: {
-          attachments: (await loadMailSendFiles(deps, resolved.context, body.attachmentIds))
-            .map((file) => ({ filename: file.filename, mimeType: file.mime, content: file.bytes })),
-          bcc: body.bcc,
-          body: body.body,
-          cc: body.cc,
-          inReplyTo: body.inReplyTo,
-          ...(body.inReplyTo ? { references: [body.inReplyTo] } : {}),
-          subject: body.subject,
-          to: body.to,
-        },
-        organizationId: resolved.mailActor.organizationId,
-        teamId: resolved.mailActor.teamId,
-        userId: resolved.mailActor.userId,
-      }, serviceDeps)
+      const files = await formatFiles(resolved, body)
+      const attachments = files.map((file) => ({ filename: file.filename, mimeType: file.mime, content: file.bytes }))
+      const action = params.source === 'microsoft'
+        ? await updateMicrosoftDraftForUser(prisma, {
+            connectionId: params.accountId,
+            draftActionId: params.draftId,
+            message: {
+              attachments,
+              bcc: body.bcc,
+              body: body.body,
+              cc: body.cc,
+              format: body.format,
+              inReplyTo: body.inReplyTo,
+              subject: body.subject,
+              to: body.to,
+            },
+            organizationId: resolved.mailActor.organizationId,
+            teamId: resolved.mailActor.teamId,
+            userId: resolved.mailActor.userId,
+          }, serviceDeps)
+        : await updateDraftForUser(prisma, {
+            connectionId: params.accountId,
+            draftActionId: params.draftId,
+            retainedAttachmentFingerprints: body.retainedAttachmentFingerprints,
+            message: {
+              attachments,
+              bcc: body.bcc,
+              body: body.body,
+              cc: body.cc,
+              format: body.format,
+              inReplyTo: body.inReplyTo,
+              ...(body.inReplyTo ? { references: [body.inReplyTo] } : {}),
+              subject: body.subject,
+              to: body.to,
+            },
+            organizationId: resolved.mailActor.organizationId,
+            teamId: resolved.mailActor.teamId,
+            userId: resolved.mailActor.userId,
+          }, serviceDeps)
       noStore(reply)
       return createApiResponse({
         id: action.id, revision: action.revision, contentFingerprint: action.contentFingerprint,
       })
+    } catch (error) {
+      return fail(reply, error)
+    }
+  })
+
+  app.get('/api/mail/accounts/:source/:accountId/drafts/:draftId', async (request, reply) => {
+    const resolved = actor(request, reply)
+    if (!resolved) return reply
+    const params = parseInput(DraftParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    if (params.source === 'mailbox') {
+      return sendApiError(reply, 409, 'CAPABILITY_UNSUPPORTED', 'SMTP mailboxes do not store provider drafts')
+    }
+    noStore(reply)
+    try {
+      const draft = params.source === 'microsoft'
+        ? await getMicrosoftDraftForUser(prisma, {
+            organizationId: resolved.mailActor.organizationId,
+            teamId: resolved.mailActor.teamId,
+            userId: resolved.mailActor.userId,
+            draftActionId: params.draftId,
+          }, serviceDeps)
+        : await readDraftForUser(prisma, {
+            organizationId: resolved.mailActor.organizationId,
+            userId: resolved.mailActor.userId,
+            draftActionId: params.draftId,
+          }, serviceDeps)
+      return createApiResponse(draft)
+    } catch (error) {
+      return fail(reply, error)
+    }
+  })
+
+  app.delete('/api/mail/accounts/:source/:accountId/drafts/:draftId', async (request, reply) => {
+    const resolved = actor(request, reply)
+    if (!resolved || !requireMailMutationRequest(request, reply, deps, { emptyBody: true })) return reply
+    const params = parseInput(DraftParamsSchema, request.params, reply, 'params')
+    if (!params) return reply
+    if (params.source !== 'microsoft') {
+      return sendApiError(reply, 409, 'CAPABILITY_UNSUPPORTED', 'Provider draft deletion is available for Microsoft 365')
+    }
+    noStore(reply)
+    try {
+      return createApiResponse(await discardMicrosoftDraftForUser(prisma, {
+        organizationId: resolved.mailActor.organizationId,
+        userId: resolved.mailActor.userId,
+        draftActionId: params.draftId,
+      }, serviceDeps))
     } catch (error) {
       return fail(reply, error)
     }
@@ -362,7 +678,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
           connectionId: params.accountId,
           draftActionId: body.draftId,
           expectedFingerprint: body.expectedFingerprint,
-          holdMs: UNDO_WINDOW_MS,
+          holdMs: body.holdMs ?? UNDO_WINDOW_MS,
           organizationId: resolved.mailActor.organizationId,
           teamId: resolved.mailActor.teamId,
           userId: resolved.mailActor.userId,
@@ -375,25 +691,92 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
         })
         noStore(reply)
         return createApiResponse(result.status === 'held'
-          ? { status: 'sending', sendAfter: result.sendAfter.toISOString() }
-          : { status: 'sent', sentMessageId: result.sentMessageId })
+          ? { status: 'sending', actionId: result.action.id, sendAfter: result.sendAfter.toISOString() }
+          : { status: 'sent', actionId: result.action.id, sentMessageId: result.sentMessageId })
+      }
+      if (params.source === 'microsoft') {
+        let result
+        if (request.body && typeof request.body === 'object' && 'draftId' in request.body) {
+          const body = parseInput(ConnectedMailMicrosoftDraftSendInputSchema, request.body, reply)
+          if (!body) return reply
+          result = await sendMicrosoftDraftForUser(prisma, {
+            connectionId: params.accountId,
+            draftActionId: body.draftId,
+            expectedFingerprint: body.expectedFingerprint,
+            holdMs: body.holdMs ?? UNDO_WINDOW_MS,
+            organizationId: resolved.mailActor.organizationId,
+            teamId: resolved.mailActor.teamId,
+            userId: resolved.mailActor.userId,
+          }, serviceDeps)
+        } else {
+          const body = parseInput(ConnectedMailboxSendInputSchema, request.body, reply)
+          if (!body) return reply
+          const files = await formatFiles(resolved, body)
+          const draft = await composeMicrosoftDraftForUser(prisma, {
+            connectionId: params.accountId,
+            includeSignature: body.includeSignature,
+            idempotencyKey: body.idempotencyKey,
+            providerThreadId: body.providerThreadId,
+            organizationId: resolved.mailActor.organizationId,
+            teamId: resolved.mailActor.teamId,
+            userId: resolved.mailActor.userId,
+            message: {
+              attachments: files.map((file) => ({ filename: file.filename, mimeType: file.mime, content: file.bytes })),
+              bcc: body.bcc,
+              body: body.body,
+              cc: body.cc,
+              format: body.format,
+              inReplyTo: body.inReplyTo,
+              subject: body.subject,
+              to: body.to,
+            },
+          }, serviceDeps)
+          result = await sendMicrosoftDraftForUser(prisma, {
+            connectionId: params.accountId,
+            draftActionId: draft.id,
+            expectedFingerprint: draft.contentFingerprint,
+            holdMs: body.holdMs ?? UNDO_WINDOW_MS,
+            organizationId: resolved.mailActor.organizationId,
+            teamId: resolved.mailActor.teamId,
+            userId: resolved.mailActor.userId,
+          }, serviceDeps)
+        }
+        if (result.status === 'sent') {
+          await emitAuditEvent(prisma, {
+            action: 'email.sent', actorContext: resolved.context, outcome: 'success',
+            metadata: { source: params.source, status: 'sent' }, resourceId: result.action.id,
+            resourceType: 'microsoft_draft_action',
+          })
+          await publishMailSendSettled(deps, resolved.mailActor, {
+            actionId: result.action.id, accountId: params.accountId, source: params.source, status: 'sent',
+          })
+        }
+        noStore(reply)
+        return createApiResponse(result.status === 'held'
+          ? { status: 'held', actionId: result.action.id, sendAfter: result.sendAfter.toISOString() }
+          : { status: 'sent', actionId: result.action.id, sentMessageId: result.sentMessageId })
       }
       const body = parseInput(ConnectedMailboxSendInputSchema, request.body, reply)
       if (!body) return reply
+      const files = await formatFiles(resolved, body)
       const result = await sendConnectedMailboxMail(
-        prisma, resolved.mailActor, params.accountId, body,
+        prisma, resolved.mailActor, params.accountId, { ...body, holdMs: body.holdMs ?? UNDO_WINDOW_MS },
         { ...serviceDeps, emailDocumentLinks: createApiEmailDocumentLinks(),
           emailMediaAuthority: emailPictureAuthorityForPerson(prisma, resolved.context, resolved.mailActor.teamId) },
-        undefined, (await loadMailSendFiles(deps, resolved.context, body.attachmentIds))
-          .map((file) => ({ filename: file.filename, contentType: file.mime, content: file.bytes })),
+        undefined, files.map((file) => ({ filename: file.filename, contentType: file.mime, content: file.bytes })),
         () => prepareActorEmailMedia({ ...deps, publicAssetUrl: deps.config?.storage?.publicAssetUrl },
           resolved.context, body.body, emailMediaPersonForRequest(resolved.context)),
       )
-      if (result.status === 'sent') await emitAuditEvent(prisma, {
-        action: 'email.sent', actorContext: resolved.context, outcome: 'success',
-        metadata: { source: params.source, status: 'sent' }, resourceId: params.accountId,
-        resourceType: 'connected_mail_account',
-      })
+      if (result.status === 'sent') {
+        await emitAuditEvent(prisma, {
+          action: 'email.sent', actorContext: resolved.context, outcome: 'success',
+          metadata: { source: params.source, status: 'sent' }, resourceId: params.accountId,
+          resourceType: 'connected_mail_account',
+        })
+        await publishMailSendSettled(deps, resolved.mailActor, {
+          actionId: result.actionId, accountId: params.accountId, source: params.source, status: 'sent',
+        })
+      }
       noStore(reply)
       return createApiResponse(result)
     } catch (error) {
@@ -409,4 +792,14 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
       return fail(reply, error)
     }
   })
+
+  const subDeps = {
+    actor,
+    requireMutation: (request: FastifyRequest, reply: FastifyReply) => requireMailMutationRequest(request, reply, deps),
+    fail,
+    serviceDeps,
+    noStore,
+  }
+  registerConnectedMailAttachmentRoutes(app, deps, subDeps)
+  registerConnectedMailBridgeRoutes(app, deps, subDeps)
 }

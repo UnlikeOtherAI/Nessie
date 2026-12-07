@@ -3,12 +3,22 @@ import test from 'node:test'
 import { EmailDraftPreviewSchema } from '../agent-email.js'
 
 import {
+  ChannelsInboxMarkReadInputSchema,
+  ChannelsInboxUnreadResponseSchema,
   ConnectedMailComposeInputSchema,
   ConnectedMailDraftCreateInputSchema,
   ConnectedMailboxSendInputSchema,
+  ConnectedMailFolderSchema,
   ConnectedMailMessageSchema,
+  ConnectedMailOrganiseInputSchema,
+  ConnectedMailSaveToDocsInputSchema,
   ConnectedMailThreadsQuerySchema,
+  CreateTicketFromMailInputSchema,
+  MailCalendarRsvpInputSchema,
+  SendMailAttachmentToFinanceInputSchema,
+  ShareMailToChannelInputSchema,
 } from '../connected-mail.js'
+import { reviewUrlForMailPresentation } from '../mail-surface-path.js'
 
 test('connected mail compose input refuses a client-supplied sender', () => {
   const result = ConnectedMailComposeInputSchema.safeParse({
@@ -107,4 +117,113 @@ test('frozen mail previews keep the older shape and bound authorized attachment 
     'The complete preview retains coverage context and bounded file descriptors together')
   const oversized = { ...draft, attachments: Array.from({ length: 11 }, () => file) }
   assert.equal(EmailDraftPreviewSchema.safeParse(oversized).success, false)
+})
+
+test('Wave 1 Channels Inbox, Microsoft, folder, organise, rich compose, Docs and bridge schemas validate cleanly', () => {
+  assert.equal(
+    reviewUrlForMailPresentation({
+      accountId: 'acc-1',
+      folder: 'Work/2026',
+      mode: 'thread',
+      source: 'microsoft',
+      threadId: 'thr-1',
+    }),
+    '/channels/inbox/mail/microsoft/acc-1/threads/thr-1?folder=Work%2F2026',
+  )
+  const query = ConnectedMailThreadsQuerySchema.parse({
+    filter: 'flagged',
+    folder: 'Inbox',
+    from: 'sender@example.test',
+    pageSize: 10,
+  })
+  assert.equal(query.filter, 'flagged')
+  assert.equal(
+    ConnectedMailComposeInputSchema.safeParse({
+      body: '<p>Hello</p>',
+      documentIds: ['11111111-1111-4111-8111-111111111111'],
+      format: 'rich',
+      forwardedAttachments: [{
+        accountId: '11111111-1111-4111-8111-111111111112',
+        attachmentIndex: 0,
+        messageId: 'm-1',
+        source: 'microsoft',
+        threadId: 't-1',
+      }],
+      holdMs: 15_000,
+      subject: 'Rich',
+      to: ['to@example.test'],
+    }).success,
+    true,
+  )
+  assert.equal(
+    ConnectedMailFolderSchema.safeParse({
+      id: 'inbox',
+      name: 'Inbox',
+      role: 'inbox',
+      totalCount: 12,
+      unreadCount: 3,
+    }).success,
+    true,
+  )
+  assert.equal(
+    ConnectedMailOrganiseInputSchema.safeParse({
+      action: 'move',
+      targetFolder: 'Archive',
+      threadIds: ['t-1', 't-2'],
+    }).success,
+    true,
+  )
+  assert.equal(
+    ConnectedMailSaveToDocsInputSchema.safeParse({
+      confirmSharedSpace: true,
+      spaceId: '11111111-1111-4111-8111-111111111111',
+      title: 'Invoice.pdf',
+    }).success,
+    true,
+  )
+  assert.equal(
+    ChannelsInboxUnreadResponseSchema.safeParse({
+      direct: [],
+      directUnreadTotal: 0,
+      projects: [],
+      projectsUnreadTotal: 0,
+      shared: [],
+      sharedUnreadTotal: 0,
+      threadsUnreadTotal: 2,
+    }).success,
+    true,
+  )
+  assert.equal(
+    ChannelsInboxMarkReadInputSchema.safeParse({ scope: 'threads' }).success,
+    true,
+  )
+  assert.equal(
+    CreateTicketFromMailInputSchema.safeParse({
+      confirmSharedProject: false,
+      projectId: '11111111-1111-4111-8111-111111111111',
+      title: 'Follow up',
+    }).success,
+    true,
+  )
+  assert.equal(
+    SendMailAttachmentToFinanceInputSchema.safeParse({
+      attachmentIndex: 0,
+      messageId: 'm-1',
+    }).success,
+    true,
+  )
+  assert.equal(
+    MailCalendarRsvpInputSchema.safeParse({
+      messageId: 'm-1',
+      response: 'accept',
+    }).success,
+    true,
+  )
+  assert.equal(
+    ShareMailToChannelInputSchema.safeParse({
+      channelId: '11111111-1111-4111-8111-111111111111',
+      note: 'FYI',
+    }).success,
+    true,
+  )
 })

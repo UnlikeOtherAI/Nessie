@@ -51,9 +51,14 @@ class NessieChatModule : Module() {
                 else if (existing.scope == scope && existing.origin == url) existing.token = data.getValue("token")
             }
         }
-        Function("retire") { owner: String -> synchronized(grants) {
-            if (owner.isEmpty()) grants.keys.toList().forEach(::retire) else retire(owner)
-        } }
+        Function("retire") { owner: String ->
+            synchronized(grants) {
+                if (owner.isEmpty()) grants.keys.toList().forEach(::retire) else retire(owner)
+            }
+            if (owner.isEmpty()) {
+                (appContext.registry.getModule("NessieMailAttachment") as? NessieMailAttachmentModule)?.retireCache()
+            }
+        }
         Function("cancel") { owner: String, id: String -> synchronized(grants) { grants[owner]?.calls?.get(id)?.cancel() }; Unit }
         OnDestroy { synchronized(grants) { grants.keys.toList().forEach(::retire) } }
         AsyncFunction("perform") { owner: String, id: String, options: Map<String, String>, promise: Promise ->
