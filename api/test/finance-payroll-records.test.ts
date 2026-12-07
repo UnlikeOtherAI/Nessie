@@ -147,7 +147,8 @@ requireDb('people imports match pay numbers within one employer and can be undon
   assert.equal(inspected.statusCode, 200, inspected.body)
   const inspection = inspected.json().data
   assert.deepEqual(inspection.people, [])
-  const choices = { employerId: other.id, mapping: inspection.mapping, total: null, decisions: [{ row: 2, create: true }] }
+  const choices = { employerId: other.id, mapping: inspection.mapping, total: null,
+    decisions: [{ row: 2, create: true }] }
   const preview = (await post('check', { source, choices })).json().data
   assert.equal(preview.rows[0].status, 'create')
   const key = randomUUID()
