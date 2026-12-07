@@ -162,10 +162,12 @@ try {
     assert.equal((await execute('document_file_read', { encoding: 'utf8' })).value.reason, 'document_edit_in_progress')
     await page.getByRole('button', { name: 'Save version' }).click()
     await unsaved.waitFor({ state: 'detached' })
-    await prototype.getByRole('button', { name: 'Start' }).waitFor()
     assert.equal(uploads.at(-1).toString('utf8'), prototypeHtml)
-    // The editor stays open on what it saved, and the next edit builds on that version.
+    // A save reloads nothing: the running prototype keeps the state it was in,
+    // the editor stays open, and the next edit builds on the saved version.
+    assert.equal(await prototype.getByRole('button', { name: 'Running' }).count(), 1)
     await draft.fill(prototypeHtml.replace('Start', 'Draft'))
+    await prototype.getByRole('button', { name: 'Draft' }).waitFor()
     conflictNextUpload = true
     await page.getByRole('button', { name: 'Save version' }).click()
     await page.getByText('HTML could not be saved.').waitFor()
