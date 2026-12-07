@@ -82,7 +82,7 @@ export const admitAtRelease = (session: FinanceToolSession, requirements: readon
   options?: FinanceNativeAdmissionOptions) =>
   session.beforeRelease(() => protectFinanceNativeAction(session.context.prisma, session.actor, requirements,
     async () => undefined, options))
-/** Matching, statement checks and export downloads are preparation, and their routes require its action. */
+/** Statement proposals require live preparation authority. */
 export const PREPARATION: FinanceNativeAdmissionOptions = { pairedPreparation: true }
 export const FINANCE_CASH_VIEW: readonly FinanceNativeRequirement[] = [
   { resourceType: 'finance_cash', action: 'view' }]

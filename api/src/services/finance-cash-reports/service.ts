@@ -69,7 +69,7 @@ export async function readCashReport(db: PrismaClient, actor: AuthorizedActionCo
     const book = await bookFor(tx, scope)
     const balances = book ? (await cashBalances(tx, book.id, period.until)).balances : []
     const sources = book ? await cashPeriodSources(tx, book.id, period, filter) : emptyPeriod(period)
-    const exports = book && canCreate ? await tx.financeCashReportExport.findMany({
+    const exports = book ? await tx.financeCashReportExport.findMany({
       where: { bookId: book.id, actorId: actor.actor.actorId, periodKey: cashReportPeriodKey(period),
         ...(canReadReceivables ? {} : cashOnlyExports) },
       orderBy: [{ savedAt: 'desc' }, { id: 'asc' }], take: 10, select: { id: true, savedAt: true },

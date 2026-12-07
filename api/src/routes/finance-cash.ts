@@ -92,14 +92,11 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
       }
     }))
   app.post(base + '/statements/review', { bodyLimit: 1024 * 1024 }, (request, reply) =>
-    run(request, reply, true, async (actor, protect) => {
+    run(request, reply, false, async (actor, protect) => {
       if (!parse(empty, request.query, reply)) return
       const input = parse(FinanceCashStatementInputSchema, request.body, reply)
       if (!input) return
-      return protect([
-        { resourceType: 'finance_cash', action: 'view' },
-        { resourceType: 'finance_cash', action: 'link' },
-      ], () => reviewBankStatement(deps.prisma, bookScope(actor.tenant), input))
+      return protect(receiptReadAccess, () => reviewBankStatement(deps.prisma, bookScope(actor.tenant), input))
     }))
   app.get(base + '/statements/:id/original', (request, reply) => run(request, reply, false, async (actor, protect) => {
     if (!parse(empty, request.query, reply)) return
@@ -116,7 +113,7 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
     if (!params) return
     const query = parse(historyQuery, request.query, reply)
     if (!query) return
-    return protect([...receiptReadAccess, { resourceType: 'finance_cash', action: 'link' }], async () =>
+    return protect(receiptReadAccess, async () =>
       readCashReceiptMatches(deps.prisma, bookScope(actor.tenant), params.source, params.id, query.page))
   }))
   app.get(base + '/receipts/:id', (request, reply) => run(request, reply, false, async (actor, protect) => {

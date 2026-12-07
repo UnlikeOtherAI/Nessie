@@ -174,4 +174,19 @@ test('cash effects retain exact human approval and readback over MCP', {
   const draftId = await direct({ ...upload, original: Buffer.from(`%PDF-1.4\n% ${randomUUID()}\n%%EOF`).toString('base64') })
   const draft = await open({ action: 'voidReceipt', receiptId: draftId, expectedRevision: 1, reason: 'Cancelled draft' })
   assert.deepEqual((await approve(draft.row)).movements, [])
+
+  const unpostedId = await direct({ ...upload, original: Buffer.from(`%PDF-1.4
+% ${randomUUID()}
+%%EOF`).toString('base64') })
+  const countEntries = () => fixture.prisma.financeCashEntry.count({ where: { bookId } })
+  const before = await countEntries()
+  const args = { key: randomUUID(), command: { action: 'voidReceipt', receiptId: unpostedId,
+    expectedRevision: 1, reason: 'Cancelled unposted receipt' } }
+  const tool = 'nessie_finance_receipt_void_draft'
+  assert.equal((await run(reader, 'write', tool, args)).failed, true)
+  const saved = await run(writer, 'write', tool, args)
+  assert.deepEqual(saved, { failed: false, data: { key: args.key, resultId: unpostedId } })
+  assert.deepEqual(await run(writer, 'write', tool, args), saved)
+  assert.ok((await fixture.prisma.financeCashReceipt.findUniqueOrThrow({ where: { id: unpostedId } })).voidedAt)
+  assert.equal(await countEntries(), before)
 })

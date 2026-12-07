@@ -12,9 +12,9 @@ export const cashCommandHash = (command: FinanceCashCommand) =>
 
 export type OpenCashCommand = { bookId: string; replayed: string | undefined }
 export type CashAction = Extract<FinanceNativeRequirement, { resourceType: 'finance_cash' }>['action']
-export const prepareCashActions = (db: PrismaClient, actor: AuthorizedActionContext, actions: readonly CashAction[]) =>
+export const prepareCashActions = (db: PrismaClient, actor: AuthorizedActionContext, actions: readonly CashAction[], { draftVoid = false } = {}) =>
   Promise.all(actions.map(action => prepareFinanceNativeAccess(db, actor, { resourceType: 'finance_cash', action },
-    undefined, { pairedPreparation: true })))
+    undefined, { pairedPreparation: true, pairedDraftVoid: draftVoid })))
 
 export async function lockFinanceCashBook(tx: Prisma.TransactionClient, { organizationId, teamId }: {
   organizationId: string; teamId: string;
