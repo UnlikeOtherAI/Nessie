@@ -4,7 +4,8 @@ import { ensureUoaPrincipalReference } from '@nessie/runtime'
 import { ConfigurableTeamSectionSchema } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { listTeamMembers, withUoaRosterSubjectAssertion } from '../services/uoa-org-roster.js'
-import { readTeamInterface, readTeamSectionPolicy, resolveSelectedTeamManagement } from '@nessie/team-admin'
+import { readTeamSectionPolicy } from '@nessie/db'
+import { readTeamInterface, resolveSelectedTeamManagement } from '@nessie/team-admin'
 import { sendMemberManagementError } from './member-management-errors.js'
 import { requireTeamAdministrator } from './automatic-membership-access.js'
 import type { RouteDeps } from './types.js'
@@ -61,8 +62,10 @@ export function registerTeamSectionAccess(app: FastifyInstance, deps: RouteDeps)
       do {
         const page = await listTeamMembers(team, { status: 'ACTIVE', limit: 100, cursor }, read)
         if (page.items.some(member => member.uoaSub === target.subject)) {
-          const principal = await ensureUoaPrincipalReference(deps.prisma, target.subject)
-          return { ...target, subject: principal.id }
+          const principal = request.method === 'GET'
+            ? await deps.prisma.user.findUnique({ where: { uoaSub: target.subject }, select: { id: true } })
+            : await ensureUoaPrincipalReference(deps.prisma, target.subject)
+          return { ...target, subject: principal?.id }
         }
         if (!page.meta.hasMore) break
         cursor = page.meta.nextCursor ?? undefined

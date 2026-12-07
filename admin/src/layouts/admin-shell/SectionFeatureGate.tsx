@@ -1,12 +1,21 @@
+import { useTeamSectionPolicy } from '../../facades/users/section-access'
 import { useTranslation } from 'react-i18next'
-import { Notice } from '../components/primitives/Notice'
-import { useAuthSession } from '../providers/auth-session-context'
+import { Notice } from '../../components/primitives/Notice'
+import { useAuthSession } from '../../providers/auth-session-context'
 import type { ReactNode } from 'react'
-import { useOpenRoute } from './useOpenRoute'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useLocation } from 'react-router-dom'
-import { RedirectRoute } from './RedirectRoute'
-import { matchSurface } from './surfaces'
-import { useSectionFeatures } from '../providers/useSectionFeatures'
+import { RedirectRoute } from '../../navigation/RedirectRoute'
+import { matchSurface } from '../../navigation/surfaces'
+import { useSectionFeatures } from '../../providers/useSectionFeatures'
+
+function PeopleManagementAccess({ teamId, denied, children }: {
+  teamId: string; denied: ReactNode; children: ReactNode
+}) {
+  const { policy } = useTeamSectionPolicy(teamId)
+  if (policy.isPending) return null
+  return policy.isSuccess ? <>{children}</> : <>{denied}</>
+}
 
 /**
  * Gate the whole section, including contextual phone roots and retained pages.
@@ -20,6 +29,7 @@ export const SectionFeatureGate = ({ children }: { children: ReactNode }) => {
   const open = useOpenRoute()
   const { me } = useAuthSession()
   const { t } = useTranslation('settings')
+  const { t: shell } = useTranslation('shell')
   const { pathname, search } = useLocation()
   const { enabled, landingFor } = useSectionFeatures()
   // React Router accepts case-insensitive and percent-encoded static segments.
@@ -28,14 +38,18 @@ export const SectionFeatureGate = ({ children }: { children: ReactNode }) => {
   try { routePath = decodeURI(pathname) } catch { /* Malformed escapes cannot name a registered route. */ }
   const path = routePath.toLowerCase().replace(/\/$/, '')
   const surface = matchSurface(path)?.surface
-  if (me?.context.teamInterface !== 'family' && surface?.section === 'admin'
-    && (surface.root === '/settings' || path === '/admin/people')) return <>{children}</>
-  if (me?.context.teamInterface !== 'family' && me?.context.allowedSections && surface && !surface.section.startsWith('family-') && !enabled(surface.section)) {
-    return <main className="mx-auto grid max-w-lg gap-3 p-4"><Notice tone="danger">{t('sectionAccess.denied')}</Notice>
+  if (me?.context.teamInterface !== 'family' && surface?.root === '/settings') return <>{children}</>
+  if (me?.context.teamInterface !== 'family' && me?.context.allowedSections && surface
+    && !surface.section.startsWith('family-') && !enabled(surface.section)) {
+    const denied = <main className="mx-auto grid max-w-lg gap-3 p-4"><Notice tone="danger">{t('sectionAccess.denied')}</Notice>
       <button type="button" className="admin-button admin-button-secondary" onClick={() => void open('/channels')}>
-        {t('shell:navigation.channels')}
+        {shell('navigation.channels')}
       </button>
     </main>
+    if (path === '/admin/people' && me.context.teamId) {
+      return <PeopleManagementAccess teamId={me.context.teamId} denied={denied}>{children}</PeopleManagementAccess>
+    }
+    return denied
   }
   return enabled(surface?.section)
     ? <>{children}</> : <RedirectRoute to={landingFor({ pathname, search })} />

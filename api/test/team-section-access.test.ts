@@ -4,7 +4,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { allowedTeamSections, configurableTeamSections, type AuthorizedActionContext } from '@nessie/schemas'
-import { readTeamSectionPolicy } from '@nessie/team-admin'
+import { readTeamSectionPolicy } from '@nessie/db'
 import { registerTeamSectionAccess } from '../src/routes/team-section-access.js'
 import { registerTeamSectionHook } from '../src/lib/team-section-hook.js'
 import type { RouteDeps } from '../src/routes/types.js'
@@ -38,7 +38,8 @@ dbTest('team administrator sets live defaults and independent overrides without 
     }), payload: { section, allowed } })
   const finance = () => app.inject({ method: 'GET', url: '/api/finance/test-record' })
   try {
-    assert.deepEqual(allowedTeamSections(await readTeamSectionPolicy(prisma, a.id, member.id)), configurableTeamSections)
+    const initial = await readTeamSectionPolicy(prisma, a.id, member.id)
+    assert.deepEqual(allowedTeamSections(initial), configurableTeamSections)
     for (const fixed of ['channels', 'knowledge']) assert.equal((await edit(fixed, false)).statusCode, 400)
     assert.equal((await edit('finance', false, undefined, b.id)).statusCode, 409)
     assert.equal((await edit('finance', true, newcomer.id)).statusCode, 404)

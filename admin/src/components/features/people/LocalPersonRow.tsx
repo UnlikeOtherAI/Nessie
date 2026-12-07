@@ -58,7 +58,8 @@ type LocalPersonRowProps = {
  * team's the row says their role in that team.
  */
 export const LocalPersonRow = ({
-  sectionTeamId, canManage, canSupervise = false, canTransferOwnership = false, isSelf, ownedAgents, person, scope, token,
+  sectionTeamId, canManage, canSupervise = false, canTransferOwnership = false,
+  isSelf, ownedAgents, person, scope, token,
 }: LocalPersonRowProps) => {
   const { t } = useTranslation('settings')
   const updateRole = useUpdateUserRole()

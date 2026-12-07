@@ -14,7 +14,6 @@ import {
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import {
   findOrganizationTeam,
-  isLocalTeamMember,
   listBoundOrganizationTeams,
   listLocalOrganizationPeople,
   listLocalTeamPeople,
@@ -179,9 +178,11 @@ export const registerPeopleRoutes = (
     const status = query.status ?? 'ACTIVE'
     if (team) {
       if (!team.name) throw new Error('The unbound team has no local name.')
-      const allowed = isAdminActor(actorContext)
-        || await isLocalTeamMember(prisma, team.id, actorContext.actor.actorId)
-      if (!allowed) {
+      const orgAdmin = isAdminActor(actorContext)
+      const membership = orgAdmin ? null : await prisma.teamMember.findUnique({
+        where: { teamId_userId: { teamId: team.id, userId: actorContext.actor.actorId } }, select: { role: true },
+      })
+      if (!orgAdmin && !membership) {
         sendApiError(
           reply,
           403,
@@ -193,10 +194,7 @@ export const registerPeopleRoutes = (
       const page = await listLocalTeamPeople(prisma, organizationId, team.id, { status, ...pageQuery(query) })
       return createApiResponse({
         items: page.items,
-        permissions: { ...localPermissions(actorContext, 'team'), manageSections: isAdminActor(actorContext)
-          || isAdminRole((await prisma.teamMember.findUnique({
-            where: { teamId_userId: { teamId: team.id, userId: actorContext.actor.actorId } }, select: { role: true },
-          }))?.role) },
+        permissions: { ...localPermissions(actorContext, 'team'), manageSections: orgAdmin || isAdminRole(membership?.role) },
         source: 'local' as const,
         team: { id: team.id, name: team.name },
       }, page.meta)

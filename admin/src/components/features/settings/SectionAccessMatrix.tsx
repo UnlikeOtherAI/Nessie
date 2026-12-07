@@ -10,7 +10,7 @@ export function SectionAccessMatrix({ teamId, subject }: { teamId: string; subje
   const { t: shell } = useTranslation('shell')
   const { policy, update } = useTeamSectionPolicy(teamId, subject)
   return <fieldset className="grid gap-3" disabled={update.isPending}>
-    <legend className="mb-2 font-medium">{t(subject ? 'sectionAccess.personal' : 'sectionAccess.defaults')}</legend>
+    <legend className={subject ? "mb-2 font-medium" : "sr-only"}>{t(subject ? 'sectionAccess.personal' : 'sectionAccess.defaults')}</legend>
     {policy.isLoading ? <span>{t('common.loading')}</span> : null}
     {policy.isError || update.isError ? <Notice tone="danger">{t('members.details.saveFailed')}</Notice> : null}
     {policy.data && NAV_ITEMS.map(({ id }) => {

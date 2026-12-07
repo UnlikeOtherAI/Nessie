@@ -1,3 +1,4 @@
+import { useAuthSession } from '../../providers/auth-session-context'
 import { useMemo } from 'react'
 import { useAgents } from '../../facades/agents/hooks'
 import { useAgentMenu } from '../../facades/agents/menu-navigation'
@@ -13,7 +14,8 @@ import type { AgentNavigationRecord } from '../../lib/navigation-read-projection
 /** Canonical reads keep their authority; the shell's display projections can paint first. */
 export const useShellDirectoryReads = () => {
   const channelQuery = useChannels()
-  const projectsQuery = useProjects()
+  const projectsAllowed = useAuthSession().me?.context.allowedSections?.includes('projects') !== false
+  const projectsQuery = useProjects(projectsAllowed)
   const { data: teams = [] } = useTeams()
   const { data: agents = [] } = useAgents()
   const { data: allScopeAgents = [] } = useAgents({ scope: 'all' })
@@ -29,7 +31,7 @@ export const useShellDirectoryReads = () => {
     channels: channelQuery.data ?? [],
     navigationChannels: navigationChannels ?? [],
     projectsQuery,
-    projects: projectsQuery.data ?? [],
+    projects: projectsAllowed ? projectsQuery.data ?? [] : [],
     teams, agents, systemAgents, favorites,
     navigationUsers: navigationUsers ?? [],
     navigationAgents: navigationAgents ?? [],

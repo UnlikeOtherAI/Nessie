@@ -283,7 +283,7 @@ given a different section list and frame:
 - **The gate.** `SectionFeatureGate` asks `useSectionFeatures()`, which answers
   for the selected team's interface: in a family only the family sections the
   person may open (Safe and Parents are for the team's admins), with family Home
-  as `home`; in a work team every work section and no family one, with
+  as `home`; in a work team the sections allowed for that member, with
   `/channels` as `home`. A route outside the list is replaced by `home` before
   any of its pages mounts, so a work address in a family lands on family Home
   and a family address in a work team on the work home. Before Home, the gate

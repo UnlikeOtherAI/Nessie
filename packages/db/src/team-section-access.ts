@@ -6,7 +6,11 @@ import {
 
 // The empty key holds the defaults. Personal rules name the stable Nessie principal reference.
 
-export async function readTeamSectionPolicy(prisma: PrismaClient, teamId: string, subject?: string): Promise<TeamSectionPolicy> {
+type SectionReader = Pick<PrismaClient, 'teamSectionRule'>
+
+export async function readTeamSectionPolicy(
+  prisma: SectionReader, teamId: string, subject?: string,
+): Promise<TeamSectionPolicy> {
   const rules = await prisma.teamSectionRule.findMany({
     where: { teamId, subject: { in: subject ? ['', subject] : [''] } },
   })
@@ -21,10 +25,10 @@ export async function readTeamSectionPolicy(prisma: PrismaClient, teamId: string
   return { defaults: [...defaults], overrides }
 }
 
-export async function canUseTeamSection(prisma: PrismaClient, actor: AuthorizedActionContext, section: ConfigurableTeamSection,
+export async function canUseTeamSection(
+  prisma: SectionReader, actor: AuthorizedActionContext, section: ConfigurableTeamSection,
   teamId: string | undefined | null = actor.tenant.teamId ?? actor.actionContext.teamId) {
-  const userId = actor.actionContext.effectiveUserId ?? (actor.actor.actorType === 'user' ? actor.actor.actorId : null)
-  if (!userId) return true
-  if (!teamId) return true
+  const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId
+  if (!userId || !teamId) return true
   return allowedTeamSections(await readTeamSectionPolicy(prisma, teamId, userId)).includes(section)
 }

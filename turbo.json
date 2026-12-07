@@ -129,6 +129,7 @@
     "test:super-users": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:executor-owner-confirmation": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:executor-team-names": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
+    "test:team-section-access": { "dependsOn": ["@nessie/db#build", "@nessie/team-admin#build", "@nessie/runtime#build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:finance-native-setup": { "dependsOn": ["^build"], "cache": false,
       "env": ["DATABASE_URL", "TZ", "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION", "NESSIE_ENCRYPTION_KEY_RING"] },
     "test:finance-native-issue": { "dependsOn": ["^build"], "cache": false,
