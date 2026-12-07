@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useDocumentLiveLane } from '../../../facades/knowledge/presence-lane'
-import { refreshWrittenKnowledgePage } from '../../../facades/knowledge/written-directory'
+import { refreshKnowledgeDirectory } from '../../../facades/knowledge/directory-realtime'
 import { usePanePresent } from '../../shared/presence/usePanePresent'
 import { Skeleton } from '../../primitives/Skeleton'
 import { useEffect, useRef, useState } from 'react'
@@ -34,7 +34,9 @@ export const HtmlFileViewer = (props: Props) => {
   const [host, setHost] = useState<HTMLDivElement | null>(null)
   const present = usePanePresent(host)
   const [clientId] = useState(() => crypto.randomUUID())
-  const refresh = () => { void refreshWrittenKnowledgePage(cache, api, props.page, true) }
+  const refresh = () => { void refreshKnowledgeDirectory(cache, api, {
+    kind: 'knowledge-page', id: props.page.id, spaceId: props.page.spaceId,
+  }).catch(() => undefined) }
   useDocumentLiveLane({
     clientId, enabled: (present || props.previewOpen) && !props.page.publishedReadOnly,
     pageId: props.page.id, onOpen: refresh, onClose: () => {},
