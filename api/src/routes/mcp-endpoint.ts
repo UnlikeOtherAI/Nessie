@@ -244,6 +244,7 @@ export const registerMcpEndpointRoutes = (
       })
       const targetId = request.params.teamId
       let pathContext: AuthorizedActionContext | null = null
+      let runnerTarget: string | undefined
       let connected: AgentConnectionTeam[]
       try {
         const rpc = request.body as {
@@ -251,18 +252,26 @@ export const registerMcpEndpointRoutes = (
         } | null
         const call = rpc?.method === 'tools/call' ? rpc.params : undefined
         const directoryTool = call?.name === 'nessie_team_list' || call?.name === 'nessie_team_target'
-        const runnerTarget = !directoryTool && typeof call?.arguments?.teamId === 'string'
+        runnerTarget = typeof call?.arguments?.teamId === 'string'
           ? call.arguments.teamId : undefined
         const exactTarget = targetId ?? runnerTarget
         if (credential.allTeams && exactTarget) {
           connected = []
+          let targetUnavailable = false
           for (const candidate of await standingPathTeam(prisma, credential, authority, exactTarget)) {
-            pathContext = await admitStandingTeam(deps, authority, actorContext, candidate)
+            try {
+              pathContext = await admitStandingTeam(deps, authority, actorContext, candidate, !!call && !directoryTool)
+            } catch (error) {
+              if (!(error instanceof TeamDirectoryError) || !error.retryable) throw error
+              targetUnavailable = true
+              continue
+            }
             if (pathContext) {
               connected.push(candidate)
               break
             }
           }
+          if (!pathContext && targetUnavailable) throw new TeamDirectoryError(true)
         } else if (credential.allTeams) {
           connected = directoryTool ? await standingTeams(prisma, credential, authority) : []
         } else {
@@ -306,12 +315,13 @@ export const registerMcpEndpointRoutes = (
         },
         listTeams: async () => {
           const visible = []
-          for (const team of target ? [target] : connected) {
-            if (team.standing || (pathContext && team === target)) {
+          for (const team of target ? [target] : connected.filter(team => !runnerTarget
+            || team.teamId === runnerTarget || team.publicId === runnerTarget)) {
+            if (team.standing || (pathContext && team === connected[0])) {
               visible.push(team)
               continue
             }
-            const admitted = await admitAgentTeam(prisma, { base: actorContext, team }, deps.authorizeUoa, authority)
+            const admitted = await admitAgentTeam(prisma, { base: actorContext, team }, deps.authorizeUoa, authority, false)
             if (admitted.ok) visible.push(team)
             else if (admitted.code === 'UOA_AUTHORIZATION_UNAVAILABLE') throw new TeamDirectoryError(true)
           }

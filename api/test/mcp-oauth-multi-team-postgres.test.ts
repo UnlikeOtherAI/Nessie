@@ -79,6 +79,41 @@ const buildApp = async (prisma: PrismaClient, session: { actor: AuthorizedAction
   return app
 }
 
+dbTest('MCP inheritance accepts only a direct session and updates only its own account', async () => {
+  const prisma = new PrismaClient()
+  const owner = await seed(prisma, 1)
+  const other = await seed(prisma, 1)
+  const session = { actor: actorIn(owner, 0) }
+  const app = Fastify()
+  app.addHook('preHandler', async request => {
+    if (request.headers.authorization === 'Bearer test-session') request.authenticatedWith = 'session'
+  })
+  registerMcpAgentAuthRoutes(app, { prisma, requireActorContext: () => session.actor } as never)
+  const url = '/api/mcp/agent-access/inheritance'
+  const headers = { authorization: 'Bearer test-session' }
+  try {
+    const blocked = await app.inject({ method: 'POST', url, payload: { enabled: true },
+      headers: { authorization: 'Bearer nag1_test-credential' } })
+    assert.equal(blocked.statusCode, 403)
+    assert.equal((await app.inject({ method: 'GET', url })).statusCode, 403)
+    assert.equal((await app.inject({ method: 'POST', url, headers,
+      payload: { enabled: true, userId: other.userId } })).statusCode, 400)
+    assert.equal((await app.inject({ method: 'POST', url, headers, payload: { enabled: true } })).statusCode, 200)
+    const selected = await prisma.user.findUniqueOrThrow({ where: { id: owner.userId } })
+    const untouched = await prisma.user.findUniqueOrThrow({ where: { id: other.userId } })
+    assert.equal(selected.mcpAccessInheritanceEnabled, true)
+    assert.equal(untouched.mcpAccessInheritanceEnabled, false)
+    assert.equal((await app.inject({ method: 'POST', url, headers, payload: { enabled: false } })).statusCode, 200)
+    const disabled = await prisma.user.findUniqueOrThrow({ where: { id: owner.userId } })
+    assert.equal(disabled.mcpAccessInheritanceEnabled, false)
+  } finally {
+    await app.close()
+    await cleanup(prisma, owner, [])
+    await cleanup(prisma, other, [])
+    await prisma.$disconnect()
+  }
+})
+
 const form = (fields: Record<string, string>) => ({
   headers: { 'content-type': 'application/x-www-form-urlencoded' },
   payload: new URLSearchParams(fields).toString(),
@@ -242,7 +277,7 @@ dbTest('cancelling part-way tells the program no and mints nothing', async () =>
   }
 })
 
-dbTest('a team bound to UnlikeOtherAI is admitted only on UOA’s live word, as that team', async () => {
+dbTest('a team bound to UnlikeOtherAI is admitted only on UOAâ€™s live word, as that team', async () => {
   const prisma = new PrismaClient()
   const s = await seed(prisma, 2)
   try {
@@ -272,11 +307,11 @@ dbTest('a team bound to UnlikeOtherAI is admitted only on UOA’s live word, as 
       return { externalTeamIds: [external[1]!], role: 'admin', status: 'allowed', teamRoles: { [external[1]!]: 'member' } }
     })
     assert.equal(admitted.ok, true)
-    assert.deepEqual(seen, [identityFor(1)], 'UOA is asked with that team’s own identity')
+    assert.deepEqual(seen, [identityFor(1)], 'UOA is asked with that teamâ€™s own identity')
     if (admitted.ok) {
       assert.deepEqual(admitted.actorContext.actionContext.uoaIdentity, identityFor(1))
       assert.deepEqual(admitted.actorContext.actionContext.uoaTeamRoles, { [external[1]!]: 'member' })
-      assert.deepEqual(admitted.actorContext.actor.roles, ['admin'], 'UOA’s live role, not the stored one')
+      assert.deepEqual(admitted.actorContext.actor.roles, ['admin'], 'UOAâ€™s live role, not the stored one')
     }
 
     const notInTeam = await admitAgentTeam(prisma, { base, team: team1 }, async () => ({
@@ -288,7 +323,7 @@ dbTest('a team bound to UnlikeOtherAI is admitted only on UOA’s live word, as 
     assert.equal(!unavailable.ok && unavailable.code, 'UOA_AUTHORIZATION_UNAVAILABLE')
 
     const borrowed = await admitAgentTeam(prisma, { base, team: { ...team1, uoaIdentity: identityFor(0) } },
-      async () => assert.fail('another team’s identity is never presented'))
+      async () => assert.fail('another teamâ€™s identity is never presented'))
     assert.equal(!borrowed.ok && borrowed.code, 'AGENT_TEAM_REVOKED')
   } finally {
     await prisma.organization.delete({ where: { id: s.organizationId } }).catch(() => undefined)

@@ -169,7 +169,11 @@ export const registerGlobalAuthHook = (
         )
         return
       }
-      const verified = await verifyAgentAccessCredential(prisma, presented, authorizeUoaRequest, agentGrantDeps)
+      const rpc = request.body as { method?: string; params?: { arguments?: { teamId?: unknown } } } | undefined
+      const argumentTeam = rpc?.method === 'tools/call' ? rpc.params?.arguments?.teamId : undefined
+      const targetTeam = (request.params as { teamId?: string })?.teamId
+        ?? (typeof argumentTeam === 'string' ? argumentTeam : undefined)
+      const verified = await verifyAgentAccessCredential(prisma, presented, authorizeUoaRequest, agentGrantDeps, targetTeam)
       if (!verified.ok) {
         const status = verified.code === 'UOA_AUTHORIZATION_UNAVAILABLE' ? 503 : 401
         // RFC 6750 §3.1: a token that was presented and refused says so, which

@@ -86,7 +86,7 @@ export const refreshAgentAccessCredential = async (
     userId: credential.userId, organizationId: credential.organizationId, teamId: credential.teamId,
     identity: credential.uoaIdentity, tokenVersion: credential.tokenVersion,
     ...connectionAuthorityOptions(prisma, credential),
-    ...(grantDeps ? { grant: { deps: grantDeps, touch: true } } : {}),
+    ...(grantDeps ? { grant: { deps: grantDeps, touch: credential.allTeams || credential._count.teams === 0 } } : {}),
   }, authorize)
   if (authority.status === 'unavailable') return { kind: 'temporarily_unavailable' }
   if (authority.status !== 'allowed') return { kind: 'invalid_grant' }

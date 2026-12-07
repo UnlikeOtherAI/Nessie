@@ -184,15 +184,19 @@ export const replayableUoaIdentity = (
 /** Independently approved team proofs can establish liveness for a session-bound device. */
 export function connectionAuthorityOptions(prisma: PrismaClient, credential: AgentAccessCredential & {
   _count?: { teams: number }
-}) {
+}, targetTeamId?: string) {
   const expanded = (credential._count?.teams ?? 0) > 0
   return {
     connectionOnly: credential.allTeams || expanded,
     readAdditionalGrantIds: expanded && !credential.allTeams ? async () => {
       const rows = await prisma.agentAccessCredentialTeam.findMany({
-        where: { credentialId: credential.id }, select: { uoaIdentity: true },
+        where: { credentialId: credential.id }, select: { teamId: true, uoaIdentity: true },
       })
-      return rows.flatMap(row => replayableUoaIdentity(row.uoaIdentity)?.assuranceCredentialId ?? [])
+      return rows.flatMap(row => {
+        const identity = replayableUoaIdentity(row.uoaIdentity)
+        if (targetTeamId && row.teamId !== targetTeamId && identity?.teamId !== targetTeamId) return []
+        return identity?.assuranceCredentialId ?? []
+      })
     } : undefined,
   }
 }
@@ -225,6 +229,7 @@ export const verifyAgentAccessCredential = async (
   token: string,
   authorize = authorizeUoaRequest,
   grantDeps?: AgentGrantDeps,
+  targetTeamId?: string,
 ): Promise<AgentCredentialVerification> => {
   const presented = hashAgentCredential(token)
   const credential = await prisma.agentAccessCredential.findUnique({
@@ -276,8 +281,8 @@ export const verifyAgentAccessCredential = async (
   const authority = await readDelegatedCredentialAuthority(prisma, {
     userId: credential.userId, organizationId: credential.organizationId, teamId: credential.teamId,
     identity: credential.uoaIdentity, tokenVersion: credential.tokenVersion,
-    ...connectionAuthorityOptions(prisma, credential),
-    ...(grantDeps ? { grant: { deps: grantDeps, touch: true } } : {}),
+    ...connectionAuthorityOptions(prisma, credential, targetTeamId),
+    ...(grantDeps ? { grant: { deps: grantDeps, touch: false } } : {}),
   }, authorize)
   if (authority.status !== 'allowed') {
     return { code: authority.status === 'unavailable' ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'AGENT_CREDENTIAL_REVOKED',

@@ -431,7 +431,7 @@
   },
   "pairedAgents": {
     "inheritanceTitle": "Permitir que las apps vinculadas usen mi acceso",
-    "inheritanceDescription": "Se aplica a las apps vinculadas actuales y futuras. Las apps usan tus permisos actuales dentro del equipo autorizado y de los límites de OAuth.",
+    "inheritanceDescription": "Las apps vinculadas actuales y futuras pueden usar tus permisos actuales dentro de sus equipos autorizados y los límites de OAuth. Desactiva esta opción aquí o revoca el acceso de una app en la lista inferior.",
     "inheritanceError": "No se pudo cargar o guardar la herencia de acceso a MCP.",
     "allowPairing": "Permitir emparejamiento",
     "saveFailed": "Esa configuración no se pudo guardar. Nada cambió.",
