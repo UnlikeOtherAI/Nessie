@@ -38,7 +38,7 @@ export const createAddressSignatureService = (deps: Pick<RouteDeps, 'prisma' | '
       select: { mailboxConnectionId: true },
     }) : undefined
     const id = target.kind === 'channel' ? endpoint?.mailboxConnectionId : target.id
-    const result = id && await mailConnectionSignatureSettings(prisma, accountViewer(actor),
+    const result = id && await mailConnectionSignatureSettings(prisma, accountViewer(actor, deps),
       { id, kind: target.kind === 'channel' ? 'mailbox' : target.kind }, write, actor, privateSelection)
     if (!result) throw new SignatureActionError(404, 'ACCOUNT_NOT_FOUND', 'That account could not be found.')
     if (result === 'forbidden') throw new SignatureActionError(403, 'ACCOUNT_NOT_MANAGEABLE',
