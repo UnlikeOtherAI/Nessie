@@ -126,9 +126,10 @@
     "htmlMockups": {
       "title": "Múnlaí HTML",
       "text": [
-        "Uaslódáil comhad HTML neamhspleách má tá leathanach deartha agat cheana féin ar mhaith leat a réamhamharc. Roghnaigh sreangfhráma in-eagarthóireachta más mian leat go n-athródh gníomhaire a leathanaigh agus a chomhpháirteanna comhroinnte. Scríobhtar leathanaigh an tsreangfhráma in YAML.",
+        "Uaslódáil comhad HTML neamhspleách má tá leathanach deartha agat cheana. Roghnaigh sreangfhráma chun roinnt leathanach a sceitseáil a roinneann comhpháirteanna; scríobhtar leathanaigh an tsreangfhráma in YAML. Is féidir le gníomhaire ceann acu a chur in eagar duit.",
         "Taispeánann Doiciméid múnlaí HTML agus sreangfhrámaí i bhfráma réamhamhairc. Tá trí radharc ag comhad HTML: taispeánann <strong>Preview</strong> an leathanach, taispeánann <strong>Code</strong> a HTML in eagarthóir, agus taispeánann <strong>Side by side</strong> an dá cheann, agus nuashonraítear an leathanach de réir mar a scríobhann tú. Roghnaigh <strong>Phone</strong> chun an leathanach a fheiceáil ar leithead gutháin.",
         "Chun focail a athrú gan baint leis an gcód, brúigh <strong>Edit text</strong> in Preview agus clóscríobh ar an leathanach. Coinníonn <strong>Save version</strong> d’athruithe mar leagan nua, agus caitheann <strong>Discard</strong> uaidh iad. Fanann JavaScript as feidhm go dtí go gcasann tú <strong>Interactive preview</strong> air, a ritheann comhad HTML neamhspleách ionas gur féidir leat a rialtáin a thriail.",
+        "Chun go n-athródh gníomhaire an leathanach, brúigh <strong>Edit with agent</strong> agus abair cad atá le hathrú. Is príobháideach duit an comhrá. Sábhálann an gníomhaire gach athrú mar leagan nua, agus feiceann gach duine a bhfuil rochtain acu ar an gcomhad é. Sábháil nó caith uait d’athruithe féin ar dtús, mar oibríonn an gníomhaire ón gcomhad sábháilte.",
         "Chun múnla atá ann cheana a nuashonrú, roghnaigh <strong>Upload new version…</strong> ó roghchlár an chomhaid agus roghnaigh an comhad HTML leasaithe. Coinnítear an nasc agus stair na leaganacha."
       ]
     },

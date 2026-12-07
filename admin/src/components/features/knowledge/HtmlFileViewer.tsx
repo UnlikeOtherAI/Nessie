@@ -15,6 +15,8 @@ const MAX_HTML_BYTES = 8 * 1024 * 1024
 type Props = {
   canWrite: boolean
   downloadPath: string
+  /** Whether the person has unsaved edits, for a surface beside the file that needs to know. */
+  onBusyChange?: (busy: boolean) => void
   onClosePreview: () => void
   /** Saves the text as the file's next version and resolves to that version. */
   onSave?: (html: string, baseVersionId: string) => Promise<SavedHtmlVersion>
@@ -58,6 +60,7 @@ export const HtmlFileViewer = (props: Props) => {
   const holdVersion = useCallback((busy: boolean) => {
     const { downloadPath, page, pages } = latest.current
     setEditBase(busy ? { downloadPath, page, pages } : null)
+    latest.current.onBusyChange?.(busy)
   }, [])
   const current = editBase ? { ...props, ...editBase } : props
   const versionId = current.page.latestVersion?.id

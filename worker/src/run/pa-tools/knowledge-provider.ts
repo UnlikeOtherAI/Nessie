@@ -72,6 +72,10 @@ export const createWorkerKnowledgeProvider = (
         pageId: event.pageId, revision: event.revision,
       })
     },
+    // An agent's saved HTML reaches the windows that have the file open, as a person's upload does.
+    onFileChanged: async ({ pageId, organizationId }) => {
+      await context.realtimeTransport.publishDocumentEphemeral(pageId, organizationId, 'file.changed', { pageId })
+    },
     readMarkdownAttachment: async (attachmentId, organizationId) => {
       const opened = await fileServiceFor(context.prisma).openStream(attachmentId, organizationId)
       return opened?.stream ?? null

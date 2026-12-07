@@ -41,6 +41,17 @@ checks. None runs in CI.
   in the real Documents pane against an API and a migrated `DATABASE_URL`, and
   checks the stored bytes of each saved version.
 
+**Edit with agent** on an HTML file has two more, which run without a browser:
+
+- `pnpm exec turbo run test:wireframe-packages --filter=@nessie/worker --filter=@nessie/knowledge --concurrency=1`
+  covers the designer's HTML edits (one match per edit, edits applied in
+  order, nothing saved when one misses, search in non-English text) and the
+  shared source reader (UTF-8 only, a kept byte order mark, the size limit, a
+  short read). The knowledge half needs `DATABASE_URL` for its package tests.
+- The conversation itself is checked by hand in the real app: open an HTML
+  file, press **Edit with agent**, ask for a visible change and watch the
+  preview follow the saved version.
+
 ## Local file upload command
 
 Run `node --test scripts/nessie-doc-upload.test.mjs` through Builderella.

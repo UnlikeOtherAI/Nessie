@@ -716,6 +716,13 @@ file's version, or "Unsaved changes to version N" with **Discard** and
 against the version the draft started from and returns that version, so the
 viewer keeps its editor, cursor, scroll position and undo history; only a
 version somebody else wrote reloads it, and never under an unsaved draft.
+A writer in a browser also has **Edit with agent** in the header: the person's
+own conversation with the Wireframe Designer beside the file
+(`html/HtmlAgentDrawer.tsx`, the same `DesignConversation` a wireframe package
+opens). The designer saves exact text edits as the file's next version and
+the open views follow it; the doorway is off while the person's own draft is
+unsaved, because the designer starts from the saved file
+([document agent editing](standards/document-agent-editing.md#the-designers-conversation)).
 Relative CSS, image, font and other file references resolve against the HTML
 file's folder hierarchy, using only readable file nodes in the same space and
 authenticated version downloads, fetched once per folder listing.

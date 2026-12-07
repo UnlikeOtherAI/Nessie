@@ -27,6 +27,39 @@ started from. If another writer saves first, discard the draft to see their
 version or copy your edits before reconciling. The viewer's own save does not
 reload it.
 
+## The designer's conversation
+
+A wireframe package and an HTML file each have **Edit with agent** on their
+screen, for a writer in a browser. It opens that person's own conversation
+with the Wireframe Designer beside the document: one private thread per person
+and document, created by `POST /api/knowledge-base/pages/:pageId/design-conversation`
+after the write check. Each send carries the document it was composed for, and
+the designer's tools refuse any other. What it saves is shared with everyone
+who can open the document; the conversation is not
+([wireframe packages](../plans/2026-11-04-wireframe-packages.md#private-authoring-and-shared-output)).
+
+| Document | The designer reads with | and saves with |
+| --- | --- | --- |
+| Wireframe package | `wireframe_package_read` | `wireframe_package_edit` |
+| HTML file | `html_file_read` | `html_file_edit` |
+
+`html_file_read` returns the saved text in slices of up to 16,000 characters
+with its `versionId`, or every place a literal text occurs. `html_file_edit`
+takes that `versionId` and up to 32 find-and-replace pairs. Each `find` must
+occur exactly once in the text the pairs before it left. The pairs save
+together as one version or not at all, and every byte outside the matches
+stays as written, a byte order mark included. `content` replaces the whole
+file instead. A newer version refuses the save and asks for a fresh read. The
+saved version goes through the same `addFileVersion` writer as an upload, is
+queued for text extraction, and reaches open windows as `file.changed`.
+Files over 2 MiB and files that are not UTF-8 HTML are refused
+(`readHtmlSource` in `@nessie/knowledge`, shared with `nessie_doc_source_*`).
+
+Any other agent that holds these two tools uses them under its own document
+permissions. The HTML doorway is off while the person has unsaved edits of
+their own, since the designer starts from the saved file and a phone shows
+the conversation in the file's place.
+
 Use `nessie_doc_file_create` (`documents_write`) to upload a file to a writable
 Documents space. Supply the filename, MIME type and complete base64 content,
 and optionally a folder’s page id. The upload uses the same storage and access

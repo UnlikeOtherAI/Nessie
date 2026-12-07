@@ -126,9 +126,10 @@
     "htmlMockups": {
       "title": "HTML-mallit",
       "text": [
-        "Lataa erillinen HTML-tiedosto, jos haluat esikatsella valmiiksi suunniteltua sivua. Valitse muokattava rautalankamalli, jos haluat agentin muuttavan sen sivuja ja yhteisiä komponentteja. Rautalankamallin sivut kirjoitetaan YAML-muodossa.",
+        "Lataa erillinen HTML-tiedosto, jos sinulla on jo suunniteltu sivu. Valitse rautalankamalli, jos haluat hahmotella useita sivuja, joilla on yhteisiä komponentteja; sen sivut kirjoitetaan YAML-muodossa. Agentti voi muokata kumpaa tahansa puolestasi.",
         "Dokumentit näyttää HTML-mallit ja rautalankamallit upotetussa esikatselussa. HTML-tiedostolla on kolme näkymää: <strong>Preview</strong> näyttää sivun, <strong>Code</strong> näyttää sen HTML-koodin editorissa ja <strong>Side by side</strong> näyttää molemmat, ja sivu päivittyy kirjoittaessasi. Valitse <strong>Phone</strong> nähdäksesi sivun puhelimen leveydellä.",
         "Jos haluat muuttaa sanamuotoja koskematta koodiin, paina Preview-näkymässä <strong>Edit text</strong> -painiketta ja kirjoita suoraan sivulle. <strong>Save version</strong> tallentaa muutoksesi uutena versiona ja <strong>Discard</strong> hylkää ne. JavaScript on pois päältä, kunnes kytket päälle <strong>Interactive preview</strong> -tilan, joka suorittaa itsenäisen HTML-tiedoston, jotta voit kokeilla sen toimintoja.",
+        "Jos haluat agentin muuttavan sivua, paina <strong>Muokkaa agentin kanssa</strong> ja kerro, mitä haluat. Keskustelu on sinulle yksityinen. Agentti tallentaa jokaisen muutoksen uutena versiona, ja kaikki, jotka voivat avata tiedoston, näkevät sen. Tallenna tai hylkää omat muutoksesi ensin, koska agentti työskentelee tallennetun tiedoston pohjalta.",
         "Päivitä olemassa oleva malli valitsemalla tiedoston valikosta <strong>Upload new version…</strong> ja sitten muokattu HTML-tiedosto. Linkki ja versiohistoria säilyvät."
       ]
     },

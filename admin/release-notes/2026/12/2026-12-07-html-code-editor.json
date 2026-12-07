@@ -6,7 +6,9 @@
     "Code is an editor with line numbers, colours for HTML, CSS and JavaScript, find and replace, undo and tag completion. Ctrl+S or Cmd+S saves.",
     "Preview shows the page at full width or at phone width.",
     "Edit text changes the wording on the page itself, with no code. Changes made either way are one draft, with Discard and Save version in the same bar.",
-    "Saving keeps the editor open where you were. A version saved by someone else still waits until your draft is saved or discarded."
+    "Saving keeps the editor open where you were. A version saved by someone else still waits until your draft is saved or discarded.",
+    "Edit with agent opens a private chat beside the file. Describe a change and the Wireframe Designer edits the HTML; the preview and code follow each version it saves.",
+    "The Wireframe Designer now knows every wireframe element when it writes the YAML pages of a wireframe."
   ],
   "pullRequest": 23
 }

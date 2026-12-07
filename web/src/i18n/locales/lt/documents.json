@@ -126,9 +126,10 @@
     "htmlMockups": {
       "title": "HTML maketai",
       "text": [
-        "Įkelkite atskirą HTML failą, jei norite peržiūrėti jau sukurtą puslapį. Rinkitės redaguojamą karkasą, jei norite, kad agentas keistų jo puslapius ir bendrus komponentus. Karkaso puslapiai rašomi YAML formatu.",
+        "Įkelkite atskirą HTML failą, jei jau turite sukurtą puslapį. Pasirinkite maketą, kad nubraižytumėte kelis puslapius, turinčius bendrų komponentų; jo puslapiai rašomi YAML formatu. Agentas gali redaguoti bet kurį iš jų už jus.",
         "Dokumentuose HTML maketai ir karkasai rodomi įterptame peržiūros lange. HTML failas turi tris rodinius: <strong>Preview</strong> rodo puslapį, <strong>Code</strong> rodo jo HTML kodą rengyklėje, o <strong>Side by side</strong> rodo abu kartu – puslapis atsinaujina, kai rašote. Pasirinkite <strong>Phone</strong>, kad pamatytumėte puslapį telefono pločio ekrane.",
         "Norėdami pakeisti tekstą nekeisdami kodo, paspauskite <strong>Edit text</strong> Preview rodinyje ir rašykite tiesiai puslapyje. <strong>Save version</strong> išsaugo pakeitimus kaip naują versiją, o <strong>Discard</strong> juos atmeta. „JavaScript“ lieka išjungtas, kol neįjungsite <strong>Interactive preview</strong>, kuris paleidžia savarankišką HTML failą, kad galėtumėte išbandyti jo valdiklius.",
+        "Kad agentas pakeistų puslapį, paspauskite <strong>Redaguoti su agentu</strong> ir pasakykite, ką norite pakeisti. Pokalbis yra privatus jums. Agentas kiekvieną pakeitimą išsaugo kaip naują versiją, o visi, kurie gali atidaryti failą, ją mato. Pirma išsaugokite arba atmeskite savo pakeitimus, nes agentas dirba su išsaugotu failu.",
         "Norėdami atnaujinti esamą maketą, failo meniu pasirinkite <strong>Upload new version…</strong> ir nurodykite pakeistą HTML failą. Nuoroda ir versijų istorija išlieka."
       ]
     },
