@@ -18,8 +18,7 @@ import { StepStrip } from '../../components/shared/StepStrip'
 import { StepHeading } from '../../components/shared/StepHeading'
 import { Select, Input, Textarea } from '../../components/shared/FormControls'
 import { ImportCheck } from './ImportCheck'
-import { importPath, PayrollImportHistory } from './PayrollImportHistory'
-export { PayrollImportHistory } from './PayrollImportHistory'
+import { importPath, PayrollImportHistory } from '../../components/features/finance/payroll/PayrollImportHistory'
 
 const fieldLabels = {
   date:'f_date', normalHours:'f_normalHours', extraHours:'f_extraHours',

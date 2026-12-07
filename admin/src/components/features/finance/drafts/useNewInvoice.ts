@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FinanceClientRef } from '@nessie/schemas'
-import { writeStored } from '../../lib/draft-storage'
-import { useOpenRoute } from '../../navigation/useOpenRoute'
-import { emptyBuffer, draftPath } from './model'
-import type { useFinanceDraftCapabilities } from './reads'
-import { financeDraftStorageKey } from './useDraftEditor'
+import { writeStored } from '../../../../lib/draft-storage'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { emptyBuffer, draftPath } from '../../../../facades/finance-drafts/model'
+import type { useFinanceDraftCapabilities } from '../../../../facades/finance-drafts/reads'
+import { financeDraftStorageKey } from '../../../../facades/finance-drafts/useDraftEditor'
 
 export function useNewInvoice(
   capabilities: ReturnType<typeof useFinanceDraftCapabilities>, client?: FinanceClientRef | null,

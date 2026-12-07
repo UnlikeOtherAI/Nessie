@@ -11,7 +11,7 @@ import { payrollPath, personPath, runPath, usePayrollRun } from '../../../../fac
 import { TabBar } from '../../../primitives/TabBar'
 import { Pill } from '../../../primitives/Pill'
 import { DataTable } from '../../../shared/DataTable'
-import { PayrollImportHistory } from '../../../../pages/finance-payroll/PayrollImportPage'
+import { PayrollImportHistory } from './PayrollImportHistory'
 import { PayrollTimeDoorway } from '../payroll-time/PayrollTimePage'
 import { RunGuidance } from './RunGuidance'
 import { ParticipationForm, ParticipationHistory, type ParticipationChoice } from './RunParticipation'
