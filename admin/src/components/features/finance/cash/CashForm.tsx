@@ -19,6 +19,7 @@ import { formatNativeSummaryAmount } from '../../../../facades/finance-native-su
 import { Input, Select, Textarea } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 import { Section } from '../../../shared/PageBody'
+import { CashReceiptOriginal } from './CashReceiptOriginal'
 import { CashRecordPicker } from './CashRecordPicker'
 
 export function CashForm({ action, selection, receipt, template, preferredCurrency, visible = true, suspended, canUse,
@@ -135,9 +136,8 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
               disabled={f.id === 'suggestCategory' && (!file || Boolean(fileError))} onChange={e => change(f.id, e.target.value)}>
               {f.id !== 'suggestCategory' ? <option value="">{t('cash.choose')}</option> : null}
               {f.options.map(o => <option value={o.id} key={o.id}>{o.label}</option>)}
-            </Select> : f.control === 'attachment' ? <Input type="file" accept="application/pdf,image/jpeg,image/png" required
-              onChange={e => {
-                const selected = e.target.files?.[0]
+            </Select> : f.control === 'attachment' ? <CashReceiptOriginal file={file} invalid={Boolean(fileError)}
+              canUse={canUse} onChange={selected => {
                 setFile(selected)
                 change('suggestCategory', 'no')
                 setFileError(selected ? receiptFileError(selected) : undefined)
@@ -165,7 +165,7 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
               onClick={() => { if (canUse()) { onCancel(); void open(cashRecordPath('suppliers', duplicate)) } }}>
               {t('cash.openExistingSupplier')}
             </button> : null}
-          <button type="submit" className="admin-button admin-button-primary" disabled={!canUse()}>{model.submitLabel}</button>
+          <button type="submit" className="admin-button admin-button-primary" disabled={!canUse() || Boolean(fileError)}>{model.submitLabel}</button>
           <button type="button" className="admin-button admin-button-secondary" onClick={onCancel}>{common('cancel')}</button>
         </div>
       </fieldset>

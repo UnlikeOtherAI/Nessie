@@ -201,6 +201,7 @@
     "statement": "Řádky výpisu",
     "statementHint": "Vložte až 1 000 řádků CSV se záhlavím reference,date,description,amount. Použijte datum RRRR-MM-DD a částky se znaménkem.",
     "signedHint": "Příjem zadejte kladně a výdaj záporně.",
+    "photographReceipt": "Vyfotit účtenku",
     "originalHint": "PDF, JPEG nebo PNG, nejvýše 5 MiB.",
     "interval": "Opakovat každých",
     "unit": "Četnost",

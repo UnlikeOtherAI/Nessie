@@ -201,6 +201,7 @@
     "statement": "Líneas del extracto",
     "statementHint": "Pegue hasta 1.000 filas CSV con la cabecera reference,date,description,amount. Use fechas AAAA-MM-DD e importes con signo.",
     "signedHint": "Introduzca un importe positivo para ingresos y negativo para gastos.",
+    "photographReceipt": "Fotografiar el recibo",
     "originalHint": "PDF, JPEG o PNG de hasta 5 MiB.",
     "interval": "Repetir cada",
     "unit": "Frecuencia",
