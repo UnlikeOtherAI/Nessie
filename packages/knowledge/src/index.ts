@@ -330,6 +330,7 @@ export { canReadKnowledgePageVersion } from './version-disclosure-access.js'
 export { publishedPageProjection, knowledgeVersionCaption } from './published-page-projection.js'
 export {
   allKnowledgePageVersionsReadable,
+  filterReadableKnowledgePages,
   readableKnowledgePage,
   readableKnowledgePageFromVersions,
   projectReadableKnowledgePage,
