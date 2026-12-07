@@ -1,11 +1,17 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { JSDOM } from 'jsdom'
 import { fileURLToPath } from 'node:url'
 
 import * as React from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { adminQueryClient, QueryProvider } from '../src/providers/QueryProvider'
+import { authKeys } from '../src/facades/auth/keys'
+import { AuthSessionContext, type AuthSessionContextValue } from '../src/providers/auth-session-context'
+import { ApiClientProvider } from '../src/providers/ApiClientProvider'
+import { ThemeProvider } from '../src/providers/ThemeProvider'
 
 // The production Vite transform injects the JSX runtime. Node's lightweight
 // tsx loader uses the classic transform for imported TSX modules.
@@ -14,7 +20,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 // The tenant frame prints the address the visitor typed, which it reads off
 // `window`. There is no DOM here, so give it just that.
 ;(globalThis as typeof globalThis & { window: unknown }).window = {
-  location: { hostname: 'design.acme.nessie.works', href: 'https://design.acme.nessie.works/' },
+  location: new URL('https://design.acme.nessie.works/'),
 }
 
 const { TeamHostSignIn } = await import('../src/layouts/tenant/TeamHostSignIn.js')
@@ -29,10 +35,25 @@ const ORGANISATION = {
   slug: 'acme',
 }
 
+const renderSignedOut = (organisation: React.ComponentProps<typeof TeamHostSignIn>['organisation']) => {
+  adminQueryClient.setQueryData(authKeys.signedInAccounts, [])
+  const session = {
+    me: null, token: null, sessionState: 'unauthenticated', startupSettled: true,
+    listSignedInAccounts: async () => [],
+  } as AuthSessionContextValue
+  const entry = createElement(TeamHostSignIn, { organisation, signInOrigin: 'https://app.nessie.works' })
+  // Static rendering cannot run the effect that paints the theme. Render the entry in its themed slot.
+  try {
+    return renderToStaticMarkup(createElement(QueryProvider, null,
+      createElement(AuthSessionContext.Provider, { value: session }, createElement(ApiClientProvider, null,
+        createElement(ThemeProvider, { renderPending: () => entry }, entry)))))
+  } finally {
+    adminQueryClient.clear()
+  }
+}
+
 test("a team address signed out shows the tenant's brand and a way in", () => {
-  const html = renderToStaticMarkup(
-    createElement(TeamHostSignIn, { organisation: ORGANISATION, signInOrigin: 'https://app.nessie.works' }),
-  )
+  const html = renderSignedOut(ORGANISATION)
 
   assert.match(html, /Acme Industries/)
   assert.match(html, /design\.acme\.nessie\.works/)
@@ -46,12 +67,14 @@ test("a team address signed out shows the tenant's brand and a way in", () => {
 })
 
 test('an organisation logo takes precedence over the Nessie fallback', () => {
-  const html = renderToStaticMarkup(createElement(TeamHostSignIn, {
-    organisation: { ...ORGANISATION, iconUrl: 'https://images.example/acme.png' },
-    signInOrigin: 'https://app.nessie.works',
-  }))
-  assert.ok(html.includes('src="https://images.example/acme.png"'))
-  assert.ok(!html.includes('src="/icon-1024.png"'))
+  const html = renderSignedOut({ ...ORGANISATION, iconUrl: 'https://images.example/acme.png' })
+  const mark = JSDOM.fragment(html).querySelector('img[alt="Acme Industries"]')
+  assert.ok(mark)
+  assert.equal(mark.getAttribute('src'), 'https://images.example/acme.png')
+  const fallback = mark.nextElementSibling
+  assert.ok(fallback)
+  assert.ok(fallback.classList.contains('peer-data-[loaded]:invisible'))
+  assert.equal(fallback.querySelector('img')?.getAttribute('src'), '/icon-1024.png')
 })
 
 test('it never names the team behind the address', () => {

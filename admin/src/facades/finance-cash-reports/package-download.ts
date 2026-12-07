@@ -51,7 +51,7 @@ export async function saveMonthlyArchive(path: string, filename: string, token: 
     await saveDownloadBlob(archive, filename, context)
     return
   }
-  const parts = []
+  const parts: { filename: string; size: number; sha256: string }[] = []
   let size = 0
   for await (const { blob, last } of nativeArchiveParts(response, NATIVE_FILE_MAX_BYTES)) {
     check()

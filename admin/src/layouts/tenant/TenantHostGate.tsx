@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -12,7 +12,6 @@ import { accessTokenTiming } from '../../lib/access-token-timing'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTheme } from '../../providers/ThemeProvider'
 import { startTeamSwitchReauthorization } from '../../lib/external-auth'
-import { OrgPortal } from './OrgPortal'
 import { TeamHostSignIn } from './TeamHostSignIn'
 import { TenantSignInButton } from './tenant-brand'
 import { classifyTeamSwitchFailure } from '../../lib/team-switch-recovery'
@@ -25,6 +24,13 @@ import { currentTeamPath, teamAddressPath } from '../../lib/team-path'
 import { prepareTenantDocumentNavigation } from '../../lib/tenant-session-handoff'
 import { teamArchiveReceiptBasename } from '../../lib/team-archive'
 import { EntryHold, useEntryDeparting, useEntryDeparture } from '../../providers/EntryStageProvider'
+
+const LazyOrgPortal = lazy(() => import('./OrgPortal').then(module => ({ default: module.OrgPortal })))
+const OrgPortal = (props: ComponentProps<typeof LazyOrgPortal>) => (
+  <Suspense fallback={<EntryHold wordless hasDeadline />}>
+    <LazyOrgPortal {...props} />
+  </Suspense>
+)
 
 /**
  * An organisation root is its portal; /<team> selects a membership-checked

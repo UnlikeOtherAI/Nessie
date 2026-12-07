@@ -1,4 +1,3 @@
-import { ProgramAppHandoff, programHandoffLocation } from '../layouts/tenant/ProgramAppHandoff'
 import { RouterProvider } from 'react-router-dom'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { TenantHostGate } from '../layouts/tenant/TenantHostGate'
@@ -24,6 +23,10 @@ import { ThemeProvider } from './ThemeProvider'
 import { AppearancePending } from '../layouts/AppearancePending'
 import { teamArchiveReceiptBasename } from '../lib/team-archive'
 import { isSharedDocumentLocation } from '../lib/shared-document-location'
+import { programHandoffLocation } from '../lib/program-handoff-location'
+
+const ProgramAppHandoff = lazy(() =>
+  import('../layouts/tenant/ProgramAppHandoff').then(module => ({ default: module.ProgramAppHandoff })))
 
 /** The page a document's public link opens: never part of what a signed-in screen downloads. */
 const SharedDocumentEntry = lazy(() =>
@@ -58,7 +61,7 @@ export const AppProvider = () => {
     window.history.replaceState(window.history.state, '', path)
   }, [])
   const handoff = !isNativeShell() && programHandoffLocation(window.location)
-  if (handoff) return <ProgramAppHandoff {...handoff} />
+  if (handoff) return <Suspense fallback={null}><ProgramAppHandoff {...handoff} /></Suspense>
   if (isSharedDocumentLocation(window.location.pathname)) {
     return <Suspense fallback={null}><SharedDocumentEntry /></Suspense>
   }
