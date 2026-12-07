@@ -3,39 +3,47 @@
     "title": "Sette opp arbeidsgivere og avdelinger",
     "text": [
       "I <strong>Admin › Økonomi › Arbeidsgivere og avdelinger</strong> legger du til en arbeidsgiver og velger landet før du fyller inn de juridiske opplysningene. I <strong>Lønn</strong> angir du virkningsdato og om en annen person må godkjenne. Legg til avdelingene og kostnadskodene deres.",
-      "Under Administrasjon › Økonomi › Tilgang kan en teamadministrator med delegeringsrett eller en plattformadministrator velge et teammedlem og krysse av lønnsrollene. Velg bestemte eller alle avdelinger for godkjenning. Fjern avmerkingen og lagre for å ta bort en rolle."
+      "Under Administrasjon › Økonomi › Tilgang kan en teamadministrator med delegeringsrett eller en plattformadministrator velge et teammedlem og krysse av lønnsrollene. Velg bestemte eller alle avdelinger for godkjenning. Fjern avmerkingen og lagre for å ta bort en rolle.",
+      "En <strong>Lønnsadministrator</strong> forbereder lønnskjøringen. En <strong>Lønns godkjenner</strong> gjennomgår avdelingene vedkommende er tilordnet. Tilordne begge rollene ved behov, og gi separate rettigheter til oppgaver som eksport av lønn."
     ]
   },
   "financePayrollTime": {
     "title": "Registrere timer og fravær",
     "text": [
       "I <strong>Økonomi › Lønn › Tid og fravær</strong> velger du en lønnsperiode og en person. Registrer timene eller permisjonen vedkommende har for hver dag. Se gjennom og godkjenn føringene før du bruker dem i lønnskjøringen.",
-      "For å registrere din egen arbeidstid åpner du <strong>Økonomi › Min lønn og utgifter › Tid og fravær</strong>."
+      "For å registrere din egen arbeidstid åpner du <strong>Økonomi › Min lønn og utgifter › Tid og fravær</strong>.",
+      "Velg <strong>Hent inn timer</strong> for å lime inn rader eller laste opp en fil. Match ansattnummer, dato og timer. Navngi kolonnene for overtid etter de avtalte satsene. Se gjennom hver rad og importer. Finn originalfilen og angre en ubrukt import i historikken over lønnskjøringer. For å angi en sats åpner du personens avtalevilkår og velger <strong>Timepriser og tid</strong>."
     ]
   },
   "financePayrollImport": {
     "title": "Importere personer eller lønnsbeløp",
     "text": [
-      "I <strong>Personer i lønn</strong> velger du <strong>Importér personer</strong>. For beløp fra lønnsleverandøren din åpner du et utkast til lønnskjøring og velger <strong>Hent inn beløp</strong>. Match kolonnene, se gjennom radene og gjennomfør importen."
+      "I <strong>Personer i lønn</strong> velger du <strong>Importér personer</strong>. For beløp fra lønnsleverandøren din åpner du et utkast til lønnskjøring og velger <strong>Hent inn beløp</strong>. Match kolonnene, se gjennom radene og gjennomfør importen.",
+      "Åpne <strong>Personer i lønn › Importér › Tidligere importer</strong> for å finne originalfilen eller angre en personimport der postene fortsatt er ubrukte. Etter importen åpner du den importerte personen og knytter den til et medlem av det valgte teamet. For å endre koblingen senere åpner du <strong>Avtalevilkår</strong> og velger <strong>Endre teammedlem</strong>.",
+      "Når du gjennomgår en importrad som oppretter en ny person, kan du velge et medlem av det nåværende teamet for å koble vedkommendes pålogging."
     ]
   },
   "financePayrollPayslips": {
     "title": "Finne lønnsslippene dine",
     "text": [
       "I <strong>Økonomi › Min lønn og utgifter › Lønnsslipper</strong> bekrefter du identiteten din for å se og laste ned lønnsslippene som er utstedt til deg.",
-      "Velg en lønnsperiode for å åpne lønnsslippen."
+      "Autorisert lønnspersonale kan åpne utstedte lønnsslipper fra den fullførte lønnskjøringen og bekrefte identiteten sin når systemet ber om det."
     ]
   },
   "financePayroll": {
     "title": "Kjør lønn",
     "steps": [
-      "Åpne ansattlisten under Økonomi. Legg inn ansattnummer og avtalevilkår med virkningsdato.",
+      "Åpne ansattlisten under Økonomi. Legg inn ansattnummer og avtalevilkår med virkningsdato. Når du legger til noen i lønnsadministrasjonen, skriver du navnet vedkommende slik det skal vises på lønnsslippene. Å koble vedkommendes pålogging er valgfritt. Du kan rette navnet senere med en årsak. Utstedte lønnsslipper beholder navnet de ble utstedt med.",
       "I lønn, velg <strong>Start en lønnskjøring</strong> og velg arbeidsgiver. Se gjennom de foreslåtte ukentlige eller månedlige datoene og juster perioden og faktisk <strong>Lønnsdato</strong> ved behov. For britisk lønn, kontroller den separate <strong>Lønnsdato for britisk skatt</strong> som brukes for PAYE. Endre PAYE-datoen ved behov.",
       "Åpne oppføringen for hver person for å gjennomgå inntekt, trekk og arbeidsgiverbidrag. Når du legger inn tall manuelt, fører du kilden til beløpet. For å bruke en konfigurert fast post, velg <strong>Legg til en fast lønnspost</strong>, velg posten og angi beløpet.",
       "Åpne <strong>Hva endret seg</strong> for å sammenligne utbetalt lønn med den forrige avsluttede kjøringen for samme arbeidsgiver og valuta. Åpne <strong>Summer</strong> for delsummer per avdeling. Gjennomgangen omfatter bare de personene og summene du har tilgang til.",
+      "Før godkjenning fører du opp alle som er berettiget for kjøringen, eller registrerer en grunn til hver utelatelse. Når du utelater noen fra en kjøring, angi om vedkommende ikke har krav på lønn for perioden eller blir betalt senere, og legg til en merknad. Utsatt lønn forblir i Krever oppmerksomhet til en fullført kjøring dekker disse datoene og inkluderer den personen.",
       "Følg godkjenningsregelen for lønnskjøringen. Fullfør kjøringen for å utstede lønnsslipper. For å rette en fullført kjøring åpner du den og oppretter en korrigering for differansen."
     ],
     "after": [
+      "Åpne <strong>Krever oppmerksomhet</strong> på siden Lønn for å finne lønnskjøringer du kan godkjenne eller fullføre. Når en kjøring krever en annen godkjenner, ber du en person med rollen for lønnsgodkjenning om å gjennomgå den.",
+      "For å rette tidligere avtalevilkår åpner du personens <strong>Avtalevilkår</strong> og velger <strong>Rette en feil</strong>. Velg versjonen, angi korrekte opplysninger og oppgi en grunn. Se gjennom de låste lønnskjøringene som er listet der. For en fullført kjøring velger du <strong>Forbered korrigering</strong> for å åpne et utkast til differansen.",
+      "Etter at du har betalt utenfor Nessie, åpner du <strong>Betninger</strong> i den fullførte kjøringen og velger <strong>Merk som betalt</strong>. Fjern personene du ennå ikke har betalt. Angi datoen og hvor du betalte fra, legg deretter til en betalingsreferanse hvis du har en, og lagre. For å angre registreringen, oppgi en årsak. Originalen blir værende i Historikk.",
       "Bruk din vanlige lønnsleverandør eller innleveringsprosess til å sende inn rapportering."
     ]
   },
@@ -55,6 +63,7 @@
       "<financePayrollTime>Registrere timer og fravær</financePayrollTime>",
       "<financePayrollImport>Importere personer eller lønnsbeløp</financePayrollImport>",
       "<financePayrollPayslips>Finne lønnsslippene dine</financePayrollPayslips>",
+      "<financePayrollDetails>Sjekk lønnsopplysningene dine</financePayrollDetails>",
       "<financeClientBalance>Sjekk saldoen til en kunde</financeClientBalance>",
       "<financeAccounts>Gjennomgå kontoer og korriger transaksjoner</financeAccounts>",
       "<financeCategories>Kategoriser og merk transaksjoner</financeCategories>",
@@ -175,7 +184,8 @@
     ],
     "after": [
       "Eksporten inkluderer detaljer om kontoutskrifter som slutter i den valgte perioden, og lenker til originalene. Den inkluderer kundefordringer og leverandørfakturaer til og med sluttdatoen, når de er tilgjengelige. Eksporten viser alle deler den ikke kunne ta med. For å laste ned en lagret eksport med kundefordringer trenger du tilgang til disse postene.",
-      "For et team med registrerte kundefordringer kan du fryse en eksport før du legger til en kontantkonto. Du trenger tillatelse til å se og opprette kontantposter og lese teamets kundefordringer."
+      "For et team med registrerte kundefordringer kan du fryse en eksport før du legger til en kontantkonto. Du trenger tillatelse til å se og opprette kontantposter og lese teamets kundefordringer.",
+      "Med rettigheter til å eksportere lønn kan du ta med fullførte lønnskjøringer som slutter i den valgte måneden, i ZIP-filen for <strong>Månedsavslutning</strong>. Lønnsfilene inneholder summerte lønnsposter, betalingslisten og lønnsslipper. Åpne en fullført kjøring for å laste ned lønns-ZIP-filen for den separat."
     ]
   },
   "financeAccountingStatements": {
@@ -463,6 +473,13 @@
     "text": [
       "Åpne <strong>Administrasjon › Økonomiinnstillinger › Hovedbokoppsett</strong>, og velg valuta og startdato. Legg til kontoene her. Bokfør inngående saldoer på denne datoen under <strong>Finance › General ledger</strong>. Kontroller lagrede poster og valutakurser før bokføring, reverser ved behov og lukk den gjennomgåtte perioden.",
       "Gå gjennom forslag fra programmer i hovedboken. Kontroller ubokførte bilag før stenging, og bokfør senere korrigeringer i en åpen periode."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Sjekk lønnsopplysningene dine",
+    "text": [
+      "I <strong>Økonomi › Min lønn og utgifter › Mine opplysninger</strong> bekrefter du identiteten din for å se dine gjeldende lønnsopplysninger. Velg <strong>Meld fra om at noe har endret seg i lønnen</strong>, velg en kategori og send forespørselen. Følg med på resultatet under <strong>Endringsforespørsler</strong>. Lønnspersonalet kan gjennomgå disse forespørslene fra <strong>Personer i lønn</strong>.",
+      "Beskriv hva som må endres, og legg til virkningsdato hvis du kjenner den. Du kan trekke en forespørsel så lenge den venter på behandling."
     ]
   }
 }

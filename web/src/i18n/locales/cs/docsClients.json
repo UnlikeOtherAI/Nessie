@@ -3,7 +3,8 @@
     "title": "Zaměstnavatelé a oddělení",
     "text": [
       "V nabídce Správa › Finance otevřete <strong>Zaměstnavatelé a oddělení</strong>. Nejprve vyberte zemi, pak zadejte údaje zaměstnavatele a výplatní den. Přidejte oddělení s nákladovými kódy. V části <strong>Mzdy</strong> nastavte platnost změn a zda musí schválit druhá osoba. Každá uzávěrka si ponechá své pravidlo schvalování.",
-      "Ve správě otevřete Finance › Přístup, vyberte člena týmu a zaškrtněte jeho mzdové role. Uložit je může pověřený správce týmu nebo správce platformy. U schvalovatele vyberte konkrétní či všechna oddělení. Roli odeberete zrušením zaškrtnutí a uložením."
+      "Ve správě otevřete Finance › Přístup, vyberte člena týmu a zaškrtněte jeho mzdové role. Uložit je může pověřený správce týmu nebo správce platformy. U schvalovatele vyberte konkrétní či všechna oddělení. Roli odeberete zrušením zaškrtnutí a uložením.",
+      "<strong>Správce mezd</strong> připravuje mzdy. <strong>Schvalovatel mezd</strong> kontroluje mzdy v přidělených odděleních. Podle potřeby přidělte obě role a udělte samostatná oprávnění k dalším úkonům, například k exportu mezd."
     ]
   },
   "financePayrollTime": {
@@ -17,26 +18,32 @@
   "financePayrollImport": {
     "title": "Importovat zaměstnance nebo částky",
     "text": [
-      "V části <strong>Zaměstnanci ve mzdové evidenci</strong> zvolte <strong>Importovat zaměstnance</strong>. U částek od vašeho mzdového poskytovatele otevřete rozpracovaný výplatní běh a zvolte <strong>Importovat částky</strong>. Spárujte sloupce, zkontrolujte řádky a proveďte import."
+      "V části <strong>Zaměstnanci ve mzdové evidenci</strong> zvolte <strong>Importovat zaměstnance</strong>. U částek od vašeho mzdového poskytovatele otevřete rozpracovaný výplatní běh a zvolte <strong>Importovat částky</strong>. Spárujte sloupce, zkontrolujte řádky a proveďte import.",
+      "V části <strong>Zaměstnanci ve mzdové evidenci › Importovat zaměstnance › Předchozí importy</strong> najdete původní soubor a můžete vrátit import, jehož záznamy se ještě nepoužily. Po importu otevřete záznam zaměstnance a propojte jej se členem vybraného týmu. Pozdější změny uděláte v části <strong>Mzda a smlouva</strong> volbou <strong>Změnit člena týmu</strong>.",
+      "Při kontrole řádku importu, který zakládá novou osobu, můžete vybrat člena aktuálního týmu a propojit jeho přihlášení."
     ]
   },
   "financePayrollPayslips": {
     "title": "Zobrazení výplatních pásek",
     "text": [
       "V <strong>Finance › Moje výplaty a výdaje › Výplatní pásky</strong> potvrďte svou identitu a zobrazte si vydané výplatní pásky nebo je stáhněte.",
-      "Vyberte výplatní období a otevřete výplatní pásku."
+      "Mzdoví pracovníci s oprávněním mohou otevřít vydané výplatní pásky z dokončené výplaty. Na výzvu potvrdí svou totožnost."
     ]
   },
   "financePayroll": {
     "title": "Zpracování mezd",
     "steps": [
-      "Ve Financích otevřete Zaměstnance ve mzdové evidenci. Přidejte osobní číslo a zadejte smluvní podmínky s datem účinnosti.",
+      "Ve Financích otevřete Zaměstnance ve mzdové evidenci. Přidejte osobní číslo a zadejte smluvní podmínky s datem účinnosti. Při přidávání osoby do mezd zadejte její jméno tak, jak má vypadat na výplatních páskách. Propojení přihlášení je nepovinné. Jméno můžete opravit později s uvedením důvodu. Vydané výplatní pásky si ponechávají jméno, s nímž byly vydány.",
       "V části Mzdy vyberte <strong>Založit výplatní běh</strong> a zvolte zaměstnavatele. Zkontrolujte navrhovaná týdenní nebo měsíční data a v případě potřeby upravte období a skutečný <strong>Výplatní den</strong>. U zpracování mezd ve Spojeném království zkontrolujte samostatný <strong>Výplatní den pro britskou daň</strong>, který se používá pro PAYE. V případě potřeby datum pro PAYE upravte.",
       "Otevřete jednotlivé osoby a zkontrolujte výdělky, srážky a odvody zaměstnavatele. Při ručním zadávání částek uveďte zdroj. Chcete-li využít nakonfigurovanou pravidelnou složku mzdy, vyberte <strong>Přidat pravidelnou složku mzdy</strong>, zvolte složku a zadejte její částku.",
       "Otevřete <strong>Co se změnilo</strong> a porovnejte čistou mzdu s předchozím dokončeným během pro stejného zaměstnavatele a měnu. Otevřete <strong>Součty</strong> a zobrazte dílčí součty podle oddělení. Při kontrole uvidíte pouze osoby a součty, ke kterým máte přístup.",
+      "Před schválením zahrňte všechny zaměstnance, kteří do výplaty patří, nebo u každého vynechaného uveďte důvod. Pokud někoho vynecháte z výpočtu mezd, uveďte, zda mu za dané období nenáleží mzda, nebo bude vyplacen později, a přidejte poznámku. Odložená mzda zůstává v části Vyžaduje pozornost, dokud dokončený výpočet mezd nezahrne tato data a tuto osobu.",
       "Postupujte podle schvalovacího pravidla výplatního běhu. Běh dokončete a vydáte tak výplatní pásky. Chcete-li opravit dokončený běh, otevřete jej a vytvořite opravu rozdílu."
     ],
     "after": [
+      "Na stránce mezd otevřete <strong>Vyžaduje pozornost</strong>. Najdete tam výplaty, které můžete schválit nebo dokončit. Pokud je nutné druhé schválení, požádejte jiného schvalovatele mezd.",
+      "Chcete-li opravit dřívější podmínky, otevřete u zaměstnance část <strong>Mzda a smlouva</strong> a zvolte <strong>Opravit chybu</strong>. Vyberte verzi, zadejte správné údaje a uveďte důvod. Zkontrolujte uvedené uzamčené výplaty. U dokončené výplaty zvolte <strong>Připravit opravu</strong> a otevře se koncept pro rozdíl.",
+      "Po zaplacení mimo Nessie otevřete u dokončené výplaty kartu <strong>Platby</strong> a zvolte <strong>Označit jako vyplacené</strong>. Zrušte výběr zaměstnanců, kterým jste ještě nezaplatili. Zadejte datum a označení použitého účtu, případně přidejte referenci platby, a uložte záznam. Chcete-li záznam vrátit zpět, uveďte důvod. Původní záznam zůstane v historii plateb.",
       "Přiznání odešlete pomocí svého obvyklého poskytovatele mzdových služeb nebo běžného procesu podávání přiznání."
     ]
   },
@@ -56,6 +63,7 @@
       "<financePayrollTime>Pracovní doba a nepřítomnost</financePayrollTime>",
       "<financePayrollImport>Importovat zaměstnance nebo částky</financePayrollImport>",
       "<financePayrollPayslips>Zobrazení výplatních pásek</financePayrollPayslips>",
+      "<financePayrollDetails>Kontrola vlastních mzdových údajů</financePayrollDetails>",
       "<financeClientBalance>Zkontrolujte zůstatek klienta</financeClientBalance>",
       "<financeAccounts>Kontrola účtů a oprava transakcí</financeAccounts>",
       "<financeCategories>Zařazení a označení transakcí</financeCategories>",
@@ -176,7 +184,8 @@
     ],
     "after": [
       "Export obsahuje podrobnosti o výpisech z bankovních účtů končících ve zvoleném období a odkazy na jejich originály. Pokud jsou k dispozici, zahrnuje také pohledávky a dodavatelské faktury až do koncového data. V exportu jsou uvedeny případné oddíly, které se nepodařilo zahrnout. Pro stažení uloženého exportu s pohledávkami potřebujete přístup k těmto záznamům.",
-      "Pokud tým už eviduje pohledávky, můžete uložit pevnou kopii exportu ještě před přidáním peněžního účtu. Potřebujete oprávnění zobrazovat a vytvářet peněžní záznamy a číst pohledávky týmu."
+      "Pokud tým už eviduje pohledávky, můžete uložit pevnou kopii exportu ještě před přidáním peněžního účtu. Potřebujete oprávnění zobrazovat a vytvářet peněžní záznamy a číst pohledávky týmu.",
+      "Máte-li oprávnění k exportu mezd, můžete do ZIP souboru v části <strong>Měsíční uzávěrka</strong> zahrnout dokončené výplaty, jejichž období končí ve vybraném měsíci. Soubory obsahují součty mzdových položek, seznam plateb a výplatní pásky. Otevřením dokončené výplaty stáhnete její mzdový ZIP samostatně."
     ]
   },
   "financeAccountingStatements": {
@@ -464,6 +473,13 @@
     "text": [
       "Otevřete <strong>Správa › Nastavení financí › Nastavení hlavní knihy</strong> a vyberte měnu a první účetní den. Zde přidejte účty. V části <strong>Finance › Hlavní kniha</strong> zaúčtujte k tomuto dni počáteční zůstatky. Před zaúčtováním zkontrolujte uložené doklady a kurzy. Po kontrole období uzavřete a případný opravný zápis zaúčtujte do otevřeného období.",
       "Návrhy programů kontrolujte v hlavní knize. Před uzávěrkou zkontrolujte nezaúčtované doklady a případné pozdější opravy zaúčtujte v otevřeném období."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Kontrola vlastních mzdových údajů",
+    "text": [
+      "V části <strong>Finance › Moje výplaty a výdaje › Moje údaje</strong> potvrďte totožnost a zobrazte si aktuální mzdové údaje. Zvolte <strong>Nahlásit změnu mzdové účtárně</strong>, vyberte kategorii a odešlete žádost. Výsledek najdete v části <strong>Žádosti o změnu</strong>. Mzdoví pracovníci mohou žádosti zkontrolovat v části <strong>Zaměstnanci ve mzdové evidenci</strong>.",
+      "V žádosti uveďte, co se má změnit, a přidejte datum účinnosti, pokud ho znáte. Nevyřízenou žádost můžete vzít zpět."
     ]
   }
 }

@@ -3,7 +3,8 @@
     "title": "Employers and departments",
     "text": [
       "In Admin › Finance, open <strong>Employers and departments</strong>. Choose the country before entering the employer’s legal details and pay day. Add departments with their cost codes. In <strong>Payroll</strong>, set when changes apply and whether a second person must approve. Each pay run keeps its approval rule.",
-      "In Admin › Finance › Access, choose a team member and tick their payroll roles. A team administrator with payroll delegation or a platform administrator can save the assignment. Select departments for approvers, or choose all departments. Clear a role and save to remove it."
+      "In Admin › Finance › Access, choose a team member and tick their payroll roles. A team administrator with payroll delegation or a platform administrator can save the assignment. Select departments for approvers, or choose all departments. Clear a role and save to remove it.",
+      "A <strong>Payroll manager</strong> prepares payroll. A <strong>Payroll approver</strong> reviews the departments they are assigned. Assign both roles when needed and give separate permissions for tasks such as exporting payroll."
     ]
   },
   "financePayrollTime": {
@@ -17,26 +18,32 @@
   "financePayrollImport": {
     "title": "Import people or pay amounts",
     "text": [
-      "In <strong>People on payroll</strong>, choose <strong>Import people</strong>. For amounts from your payroll provider, open a draft pay run and choose <strong>Bring in amounts</strong>. Match the columns, review the rows and apply the import."
+      "In <strong>People on payroll</strong>, choose <strong>Import people</strong>. For amounts from your payroll provider, open a draft pay run and choose <strong>Bring in amounts</strong>. Match the columns, review the rows and apply the import.",
+      "Open <strong>People on payroll › Import people › Past imports</strong> to find the original file or undo a people import whose records are still unused. After import, open the imported person to link them to a member of the selected team. To change the link later, open their <strong>Pay and contract</strong> and choose <strong>Change team member</strong>.",
+      "When reviewing an import row that creates a new person, you can select a member of the current team to link their sign-in."
     ]
   },
   "financePayrollPayslips": {
     "title": "Find your payslips",
     "text": [
       "In <strong>Finance › My pay and expenses › Payslips</strong>, confirm your identity to view and download your issued payslips.",
-      "Select a pay period to open the payslip."
+      "Authorized payroll staff can open issued payslips from the finished pay run and confirm their identity when prompted."
     ]
   },
   "financePayroll": {
     "title": "Run payroll",
     "steps": [
-      "In Finance, open People on payroll. Add the pay number, then enter the contract terms and the date they take effect.",
+      "In Finance, open People on payroll. Add the pay number, then enter the contract terms and the date they take effect. When adding someone to payroll, enter their name as it should appear on payslips. Linking their sign-in is optional. You can correct the name later with a reason. Issued payslips keep the name they were issued with.",
       "In Payroll, choose <strong>Start a pay run</strong> and select the employer. Review the suggested weekly or monthly dates and adjust the period and actual <strong>Pay day</strong> if needed. For UK payroll, check the separate <strong>Pay date for UK tax</strong> used for PAYE. Adjust the PAYE date if needed.",
       "Open each person to review earnings, deductions and employer contributions. When entering figures by hand, record the source. To use a configured regular item, choose <strong>Add a regular pay item</strong>, select the item and enter its amount.",
       "Open <strong>What changed</strong> to compare take-home pay with the previous finished run for the same employer and currency. Open <strong>Totals</strong> for department subtotals. The review includes only the people and totals you can access.",
+      "Before approval, include everyone eligible for the run or record a reason for each exclusion. When you leave someone out of a run, say whether they are owed no pay for the period or will be paid later, and add a note. Deferred pay stays in Needs attention until a finished run covers those dates and includes that person.",
       "Follow the pay run’s approval rule. Finish the run to issue payslips. To fix a finished run, open it and create a correction for the difference."
     ],
     "after": [
+      "Open <strong>Needs attention</strong> on the Payroll page to find the pay runs you can approve or finish. When a run requires a second approver, ask another person with the payroll approval role to review it.",
+      "To correct earlier terms, open the person’s <strong>Pay and contract</strong> and choose <strong>Fix a mistake</strong>. Select the version, enter the correct details and give a reason. Review the locked pay runs listed there. For a finished run, choose <strong>Prepare correction</strong> to open a draft for the difference.",
+      "After paying outside Nessie, open <strong>Payments</strong> in the finished run and choose <strong>Mark as paid</strong>. Uncheck anyone you have yet to pay. Enter the date and a label for the account you used. Add the payment reference if you have one, then save. To undo a payment record, give a reason. The original stays in Payment history.",
       "Use your usual payroll provider or filing process to submit returns."
     ]
   },
@@ -56,6 +63,7 @@
       "<financePayrollTime>Record hours and absences</financePayrollTime>",
       "<financePayrollImport>Import people or pay amounts</financePayrollImport>",
       "<financePayrollPayslips>Find your payslips</financePayrollPayslips>",
+      "<financePayrollDetails>Check your payroll details</financePayrollDetails>",
       "<financeClientBalance>Check a client’s balance</financeClientBalance>",
       "<financeAccounts>Review accounts and correct transactions</financeAccounts>",
       "<financeCategories>Categorize and tag transactions</financeCategories>",
@@ -176,7 +184,8 @@
     ],
     "after": [
       "The export includes details of bank statements that end in the selected period, along with links to their originals. It includes receivables and supplier bills through the end date, when available. The export lists any sections it could not include. To download a saved export that includes receivables, you need access to those records.",
-      "For a team with recorded receivables, you can freeze an export before adding a cash account. You need permission to view and create cash records and read the team’s receivables."
+      "For a team with recorded receivables, you can freeze an export before adding a cash account. You need permission to view and create cash records and read the team’s receivables.",
+      "With payroll export access, you can include finished pay runs that end in the selected month in the <strong>Month end</strong> ZIP. The payroll files include pay-item totals, the payment list and payslips. Open a finished run to download its payroll ZIP separately."
     ]
   },
   "financeAccountingStatements": {
@@ -464,6 +473,13 @@
     "text": [
       "Open <strong>Admin › Finance settings › Ledger setup</strong> and choose the book currency and first accounting date. Add the accounts here. In <strong>Finance › General ledger</strong>, post the opening balances for that date. Use Source review to choose accounts and check dated exchange rates for saved Finance records. Open a journal to reverse it in an open period. Review the accounting reports and pending records before using Period close to lock dates.",
       "Review requests from connected programs in General ledger. Check unposted sources before closing and record any later adjustment in an open period."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Check your payroll details",
+    "text": [
+      "In <strong>Finance › My pay and expenses › My details</strong>, confirm your identity to view your current payroll details. Choose <strong>Tell payroll something changed</strong>, select a category and send the request. Check the outcome under <strong>Change requests</strong>. Payroll staff can review these requests from <strong>People on payroll</strong>.",
+      "Describe what should change and add an effective date if you know it. You can withdraw a request while it is pending."
     ]
   }
 }

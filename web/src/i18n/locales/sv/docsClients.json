@@ -3,39 +3,47 @@
     "title": "Ställ in arbetsgivare och avdelningar",
     "text": [
       "Under <strong>Admin › Ekonomi › Arbetsgivare och avdelningar</strong>, lägger du till en arbetsgivare och väljer landet innan du anger dess formella uppgifter. Under <strong>Lön</strong> anger du datum då inställningarna gäller samt om en annan person måste godkänna. Lägg till avdelningarna och deras kostnadskoder.",
-      "Under Administration › Ekonomi › Åtkomst kan en behörig teamadministratör eller plattformsadministratör välja en teammedlem och kryssa för löneroller. Välj vissa avdelningar eller alla avdelningar för godkännande. Ta bort en roll genom att avmarkera den och spara."
+      "Under Administration › Ekonomi › Åtkomst kan en behörig teamadministratör eller plattformsadministratör välja en teammedlem och kryssa för löneroller. Välj vissa avdelningar eller alla avdelningar för godkännande. Ta bort en roll genom att avmarkera den och spara.",
+      "En <strong>Lönadministratör</strong> förbereder lönekörningen. En <strong>Lön godkännare</strong> gransker de avdelningar som denne är tilldelad. Tilldela båda rollerna när det behövs och ge separata behörigheter för uppgifter som att exportera lön."
     ]
   },
   "financePayrollTime": {
     "title": "Registrera arbetstid och frånvaro",
     "text": [
       "Under <strong>Ekonomi › Lön › Tid och frånvaro</strong> väljer du en löneperiod och en person. Registrera personens arbetstimmar eller ledighet för varje dag. Granska och godkänn uppgifterna innan de används i lönekörningen.",
-      "Öppna <strong>Ekonomi › Min lön och mina utgifter › Tid och frånvaro</strong> för att registrera din egen arbetstid."
+      "Öppna <strong>Ekonomi › Min lön och mina utgifter › Tid och frånvaro</strong> för att registrera din egen arbetstid.",
+      "Välj <strong>Hämta in timmar</strong> för att klistra in rader eller ladda upp en fil. Matcha anställningsnummer, datum och timmar. Namnge kolumner för övertid efter de överenskomna taxorna. Granska varje rad och importera. Hitta originalfilen och ångra en opåverkad import i historiken över lönekörningar. För att ange en taxa öppnar du personens anställning och väljer <strong>Timtaxor och tid</strong>."
     ]
   },
   "financePayrollImport": {
     "title": "Importera personer eller belopp",
     "text": [
-      "Under <strong>Personer i löneunderlaget</strong> väljer du <strong>Importera personer</strong>. För belopp från din löneleverantör öppnar du ett utkast till en lönekörning och väljer <strong>Hämta in belopp</strong>. Matcha kolumnerna, granska raderna och genomför importen."
+      "Under <strong>Personer i löneunderlaget</strong> väljer du <strong>Importera personer</strong>. För belopp från din löneleverantör öppnar du ett utkast till en lönekörning och väljer <strong>Hämta in belopp</strong>. Matcha kolumnerna, granska raderna och genomför importen.",
+      "Öppna <strong>Personer i löneunderlaget › Importera › Tidigare importer</strong> för att hitta originalfilen eller ångra en personimport vars poster inte har använts ännu. Öppna den importerade personen efter importen för att koppla den till en teammedlem i den valda teamet. För att ändra kopplingen senare öppnar du personens <strong>Anställning</strong> och väljer <strong>Ändra teammedlem</strong>.",
+      "När du granskar en importrad som skapar en ny person kan du välja en medlem i det aktuella teamet för att koppla deras inloggning."
     ]
   },
   "financePayrollPayslips": {
     "title": "Hitta dina lönespecifikationer",
     "text": [
       "Under <strong>Ekonomi › Min lön och mina utgifter › Lönespecifikationer</strong> bekräftar du din identitet för att visa och ladda ner dina utfärdade lönespecifikationer.",
-      "Välj en löneperiod för att öppna lönebeskedet."
+      "Behörig lönepersonal kan öppna utfärdade lönespecifikationer från den avslutade lönekörningen och bekräfta sin identitet när de uppmanas."
     ]
   },
   "financePayroll": {
     "title": "Kör löner",
     "steps": [
-      "Öppna personallistan under Ekonomi. Lägg till anställningsnummer och anställningsvillkor med giltighetsdatum.",
+      "Öppna personallistan under Ekonomi. Lägg till anställningsnummer och anställningsvillkor med giltighetsdatum. När du lägger till någon i lönen anger du deras namn så som det ska visas på lönespecifikationerna. Att koppla deras inloggning är valfritt. Du kan korrigera namnet senare med ett skäl. Utgivna lönespecifikationer behåller det namn de gavs ut med.",
       "I Lön väljer du <strong>Starta en lönekörning</strong> och markerar arbetsgivaren. Granska de förslagna vecko- eller månatliga datumen och justera perioden och det faktiska datumet i fältet <strong>Lönedag</strong> vid behov. För brittisk lön kontrollerar du det separata <strong>Betalningsdatum för skatt i Storbritannien</strong> som används för PAYE. Ändra datumet för PAYE vid behov.",
       "Öppna varje persons uppgifter för att granska inkomster, avdrag och arbetsgivaravgifter. När du anger belopp för hand registrerar du källan. För att använda en förinställd återkommande lönepost väljer du <strong>Lägg till en återkommande lönepost</strong>, väljer posten och anger beloppet.",
       "Öppna <strong>Vad har ändrats</strong> för att jämföra utbetald lön med den föregående avslutade körningen för samma arbetsgivare och valuta. Öppna <strong>Summor</strong> för delsummor per avdelning. Granskningen omfattar endast de personer och summor som du har tillgång till.",
+      "Före godkännande omfattar du alla som är berättigade till körningen eller anger ett skäl för varje undantag. När du lämnar bort någon från en körning anger du om de inte har rätt till lön för perioden eller kommer att betalas senare, och lägg till en anteckning. Uppskjuten lön finns kvar under Kräver uppmärksamhet tills en avslutad körning täcker dessa datum och inkluderar den personen.",
       "Följ godkännanderegeln för lönekörningen. Avsluta körningen för att utfärda lönespecifikationer. Om du vill rätta i en avslutad körning öppnar du den och skapar en korrigering för skillnaden."
     ],
     "after": [
+      "Öppna <strong>Kräver uppmärksamhet</strong> på sidan Lön för att hitta de lönekörningar du kan godkänna eller avsluta. Om en körning kräver en andra godkännare ber du en annan person med rollen för lönegodkännande att granska den.",
+      "För att korrigera tidigare villkor öppnar du personens <strong>Anställning</strong> och väljer <strong>Rätta ett misstag</strong>. Välj versionen, ange de korrekta uppgifterna och ange ett skäl. Granska de låsta lönekörningar som listas där. För en avslutad körning väljer du <strong>Förbered korrigering</strong> för att öppna ett utkast för skillnaden.",
+      "Efter betalning utanför Nessie öppnar du <strong>Betalningar</strong> i den avslutade körningen och väljer <strong>Markera som betald</strong>. Rensa bort de personer du inte har betalat än. Ange datumet och varifrån du betalade, lägg sedan till en betalningsreferens om du har en och spara. För att ångra registreringen anger du ett skäl. Originalposten finns kvar i Historik.",
       "Använd din vanliga leverantör för lön eller din vanliga process för att skicka in uppgifter."
     ]
   },
@@ -55,6 +63,7 @@
       "<financePayrollTime>Registrera arbetstid och frånvaro</financePayrollTime>",
       "<financePayrollImport>Importera personer eller belopp</financePayrollImport>",
       "<financePayrollPayslips>Hitta dina lönespecifikationer</financePayrollPayslips>",
+      "<financePayrollDetails>Kontrollera dina löneuppgifter</financePayrollDetails>",
       "<financeClientBalance>Kontrollera kundens saldo</financeClientBalance>",
       "<financeAccounts>Granska konton och korrigera transaktioner</financeAccounts>",
       "<financeCategories>Kategorisera och tagga transaktioner</financeCategories>",
@@ -175,7 +184,8 @@
     ],
     "after": [
       "Exporten innehåller uppgifter om kontoutdrag som slutar i den valda perioden och länkar till originalen. Den innehåller kundfordringar och leverantörsfakturor till och med slutdatumet, när sådana finns tillgängliga. Exporten listar de avsnitt som den inte kunde ta med. För att ladda ner en sparad export med kundfordringar behöver du åtkomst till dessa poster.",
-      "För ett team med registrerade kundfordringar kan du frysa en export innan du lägger till ett kassakonto. Du behöver behörighet att visa och skapa kassaposter och läsa teamets kundfordringar."
+      "För ett team med registrerade kundfordringar kan du frysa en export innan du lägger till ett kassakonto. Du behöver behörighet att visa och skapa kassaposter och läsa teamets kundfordringar.",
+      "Med behörighet att exportera lön kan du ta med avslutade lönekörningar som slutar under den valda månaden i ZIP-filen <strong>Månadsslut</strong>. Lönefilerna innehåller summor per lönepost, betalningslistan och lönespecifikationer. Öppna en avslutad körning för att ladda ner dess löne-ZIP separat."
     ]
   },
   "financeAccountingStatements": {
@@ -463,6 +473,13 @@
     "text": [
       "Öppna <strong>Administration › Ekonomiinställningar › Inställningar för huvudboken</strong> och välj valuta och startdatum. Lägg till kontona här. Bokför ingående balanser på det datumet under <strong>Finance › General ledger</strong>. Granska sparade poster och växelkurser före bokföring, återför vid behov och stäng den granskade perioden.",
       "Granska programmens förslag i huvudboken. Kontrollera obokförda underlag före stängning och bokför senare korrigeringar i en öppen period."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Kontrollera dina löneuppgifter",
+    "text": [
+      "Under <strong>Ekonomi › Min lön och mina utgifter › Mina uppgifter</strong> bekräftar du din identitet för att visa dina aktuella löneuppgifter. Välj <strong>Meddela lön att något har ändrats</strong>, välj en kategori och skicka begäran. Kontrollera resultatet under <strong>Ändringsbegäran</strong>. Lönepersonal kan granska dessa begäranden från <strong>Personer i löneunderlaget</strong>.",
+      "Beskriv vad som ska ändras och ange från vilket datum ändringen ska gälla om du vet det. Du kan dra tillbaka en begäran som väntar på behandling."
     ]
   }
 }

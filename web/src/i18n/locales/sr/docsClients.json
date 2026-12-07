@@ -3,39 +3,47 @@
     "title": "Podešavanje poslodavaca i odeljenja",
     "text": [
       "U odeljku <strong>Administracija › Finansije › Poslodavci i odeljenja</strong> dodajte poslodavca. Izaberite državu pre unosa pravnih podataka. U odeljku <strong>Obračun zarada</strong> podesite datum početka primene i odredite da li je potrebno odobrenje druge osobe. Dodajte odeljenja i njihove šifre troškova.",
-      "У одељку Администрација › Финансије › Приступ овлашћени администратор тима или администратор платформе бира члана и означава његове улоге за обрачун зарада. За одобравање изаберите поједина или сва одељења. Да бисте уклонили улогу, уклоните ознаку и сачувајте."
+      "У одељку Администрација › Финансије › Приступ овлашћени администратор тима или администратор платформе бира члана и означава његове улоге за обрачун зарада. За одобравање изаберите поједина или сва одељења. Да бисте уклонили улогу, уклоните ознаку и сачувајте.",
+      "<strong>Menadžer za obračun zarada</strong> priprema obračun zarada. <strong>Odobravač obračuna zarada</strong> pregleda odeljenja koja su mu dodeljena. Po potrebi dodelite obe uloge i odvojena ovlašćenja za zadatke kao što je izvoz obračuna zarada."
     ]
   },
   "financePayrollTime": {
     "title": "Evidentiranje radnog vremena i odsustva",
     "text": [
       "U odeljku <strong>Finansije › Obračun zarada › Radno vreme i odsustva</strong> izaberite obračunski period i osobu. Za svaki dan evidentirajte radne sate ili odsustvo. Pregledajte i odobrite unose pre obračuna zarada.",
-      "Da biste evidentirali sopstvene radne sate, otvorite <strong>Finansije › Moja zarada i troškovi › Radno vreme i odsustva</strong>."
+      "Da biste evidentirali sopstvene radne sate, otvorite <strong>Finansije › Moja zarada i troškovi › Radno vreme i odsustva</strong>.",
+      "Izaberite <strong>Unesi sate</strong> da biste nalepili redove ili otpremili datoteku. Uskladite broj zaposlenog, datum i sate. Nazovite kolone za dodatne sate prema dogovorenim stopama. Pregledajte svaki red i uvezite ih. Originalnu datoteku pronađite i nedoradjeni uvoz poništite u istoriji obračuna zarada. Da biste odredili stopu, otvorite ugovor osobe i izaberite <strong>Satnice i vreme</strong>."
     ]
   },
   "financePayrollImport": {
     "title": "Uvoz zaposlenih ili iznosa zarade",
     "text": [
-      "U odeljku <strong>Zaposleni na platnom spisku</strong> izaberite <strong>Uvezi zaposlene</strong>. Za iznose iz servisa za obračun zarada otvorite nacrt obračuna i izaberite <strong>Uvezi iznose</strong>. Uparite kolone, pregledajte redove i potvrdite uvoz."
+      "U odeljku <strong>Zaposleni na platnom spisku</strong> izaberite <strong>Uvezi zaposlene</strong>. Za iznose iz servisa za obračun zarada otvorite nacrt obračuna i izaberite <strong>Uvezi iznose</strong>. Uparite kolone, pregledajte redove i potvrdite uvoz.",
+      "Otvorite <strong>Zaposleni na platnom spisku › Uvoz › Prethodni uvozi</strong> da biste pronašli originalnu datoteku ili poništili uvoz zaposlenih čiji zapisi još nisu iskorišćeni. Nakon uvoza otvorite unetu osobu da biste je povezali s članom izabranog tima. Da biste kasnije promenili tu vezu, otvorite njen <strong>Ugovor</strong> i izaberite <strong>Promeni člana tima</strong>.",
+      "Prilikom pregleda reda uvoza koji kreira novu osobu, možete izabrati člana aktuelnog tima kako biste povezali njegovo prijavljivanje."
     ]
   },
   "financePayrollPayslips": {
     "title": "Pregled obračunskih listića",
     "text": [
       "U odeljku <strong>Finansije › Moja zarada i troškovi › Obračunski listići</strong> potvrdite identitet da biste videli i preuzeli izdate obračunske listiće.",
-      "Изаберите обрачунски период да бисте отворили платни листић."
+      "Ovlašćeno osoblje za obračun zarada može otvoriti izdate obračunske listiće iz završenog obračuna zarada i potvrditi identitet kada se zatraži."
     ]
   },
   "financePayroll": {
     "title": "Обрачун зарада",
     "steps": [
-      "У Финансијама отворите списак запослених. Унесите број запосленог и услове уговора са датумом почетка примене.",
+      "У Финансијама отворите списак запослених. Унесите број запосленог и услове уговора са датумом почетка примене. Kada dodajete nekoga u obračun zarada, unesite njegovo ime tako kako bi trebalo da se prikazuje na obračunima zarada. Povezivanje naloga za prijavljivanje je opciono. Ime možete ispraviti kasnije uz navođenje razloga. Izdati obračuni zarada zadržavaju ime sa kojim su izdati.",
       "U odeljku za obračun zarada izaberite <strong>Pokreni obračun zarada</strong> i odaberite poslodavca. Proverite predložene nedeljne ili mesečne datume i po potrebi prilagodite period i stvarni <strong>Datum isplate</strong>. Za zarade u Ujedinjenom Kraljevstvu proverite posebno polje <strong>Datum isplate za poreske svrhe u Ujedinjenom Kraljevstvu</strong> koje se koristi za PAYE. Po potrebi promenite datum za PAYE.",
       "Otvorite evidenciju za svaku osobu da biste proverili zarade, odbitke i doprinose poslodavca. Ako iznose unosite ručno, navedite izvor. Da biste upotrebili redovnu stavku koja je već podešena, izaberite <strong>Dodaj redovnu stavku zarade</strong>, odaberite stavku i unesite iznos.",
       "Otvorite <strong>Šta se promenilo</strong> da biste uporedili neto zaradu s prethodnim završenim obračunom za istog poslodavca i istu valutu. U odeljku <strong>Ukupno</strong> prikazani su međuzbirovi po odeljenjima. Pregled obuhvata samo osobe i iznose kojima imate pristup.",
+      "Pre odobravanja uključite sve koji ispunjavaju uslove za taj obračun ili zabeležite razlog za svako isključenje. Kada nekoga izostavite iz obračuna, navedite da li za taj period ne pripada nikakva zarada ili će biti plaćen kasnije, i dodajte napomenu. Odložena zarada ostaje u Potrebna pažnja dok završen obračun ne pokrije te datume i ne uključi tu osobu.",
       "Pratite pravilo odobravanja za taj obračun. Završite obračun da biste izdali obračunske listiće. Da biste ispravili završen obračun, otvorite ga i unesite ispravku za razliku."
     ],
     "after": [
+      "Otvorite <strong>Potrebna pažnja</strong> na stranici Obračun zarada da biste pronašli obračune zarada koje možete odobriti ili završiti. Kada obračun zahteva drugog odobravača, zamolite drugu osobu sa ulogom za odobravanje obračuna zarada da ga pregleda.",
+      "Da biste ispravili ranije uslove, otvorite <strong>Ugovor</strong> osobe i izaberite <strong>Ispravi grešku</strong>. Izaberite verziju, unesite tačne podatke i navedite razlog. Pregledajte tu navedene zaključane obračune zarada. Za završen obračun izaberite <strong>Priprevi ispravku</strong> da biste otvorili nacrt za razliku.",
+      "Nakon isplate izvan Nessija otvorite <strong>Isplate</strong> u završenom obračunu i izaberite <strong>Označi kao isplaćeno</strong>. Obrišite ljude koje još niste isplatili. Unesite datum i mesto odakle ste platili, zatim dodajte poziv na broj isplate ako ga imate i sačuvajte. Da biste poništili zapis, navedite razlog. Original ostaje u Istoriji.",
       "Podnesite prijave preko uobičajenog pružaoca usluga obračuna zarada ili na način koji inače koristite za podnošenje."
     ]
   },
@@ -55,6 +63,7 @@
       "<financePayrollTime>Evidentiranje radnog vremena i odsustva</financePayrollTime>",
       "<financePayrollImport>Uvoz zaposlenih ili iznosa zarade</financePayrollImport>",
       "<financePayrollPayslips>Pregled obračunskih listića</financePayrollPayslips>",
+      "<financePayrollDetails>Proverite svoje podatke za obračun plate</financePayrollDetails>",
       "<financeClientBalance>Proverite stanje klijenta</financeClientBalance>",
       "<financeAccounts>Pregled računa i ispravljanje transakcija</financeAccounts>",
       "<financeCategories>Kategorizujte i označite transakcije</financeCategories>",
@@ -175,7 +184,8 @@
     ],
     "after": [
       "Izvoz obuhvata detalje bankovnih izvoda koji se završavaju u izabranom periodu i veze ka njihovim originalima. Uključuje potraživanja i račune dobavljača zaključno sa krajnjim datumom, kada je dostupan. Izvoz navodi sve odeljke koje nije mogao da uključi. Da biste preuzeli sačuvani izvoz sa potraživanjima, potreban vam je pristup tim zapisima.",
-      "Za tim sa zabeleženim potraživanjima možete zamrznuti izvoz pre dodavanja računa za gotovinu. Potrebna su vam dopuštenja da pregledate i kreirate zapise o gotovini i da čitate potraživanja tima."
+      "Za tim sa zabeleženim potraživanjima možete zamrznuti izvoz pre dodavanja računa za gotovinu. Potrebna su vam dopuštenja da pregledate i kreirate zapise o gotovini i da čitate potraživanja tima.",
+      "Sa ovlašćenjem za izvoz obračuna zarada možete uključiti završene obračune zarada koji se završavaju u izabranom mesecu u ZIP arhivu <strong>Kraj meseca</strong>. Datoteke obračuna zarada sadrže ukupne iznose po stavkama zarade, listu isplata i obračunske listiće. Otvorite završen obračun da biste njegovo ZIP arhivu sa obračunom zarada preuzeli odvojeno."
     ]
   },
   "financeAccountingStatements": {
@@ -463,6 +473,13 @@
     "text": [
       "Отворите <strong>Administracija › Finansijska podešavanja › Podešavanje glavne knjige</strong> и изаберите валуту и датум почетка. Овде додајте рачуне. У одељку <strong>Finance › General ledger</strong> прокњижите почетна стања на тај датум. Проверите записе и курсеве пре књижења, по потреби сторнирајте записе и затворите прегледани период.",
       "Прегледајте предлоге програма у главној књизи. Пре затварања проверите непрокњижена документа и накнадне исправке евидентирајте у отвореном периоду."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Proverite svoje podatke za obračun plate",
+    "text": [
+      "U odeljku <strong>Finansije › Moja zarada i troškovi › Moji podaci</strong> potvrdite identitet da biste videli svoje aktuelne podatke za obračun zarada. Izaberite <strong>Prijavi promenu u obračunu zarada</strong>, izaberite kategoriju i pošaljite zahtev. Ishod proverite pod <strong>Zahtevi za promenu</strong>. Osoblje za obračun zarada može pregledati te zahteve u odeljku <strong>Zaposleni na platnom spisku</strong>.",
+      "U zahtevu opišite šta treba promeniti i navedite datum stupanja na snagu ako ga znate. Zahtev možete povući dok je na čekanju."
     ]
   }
 }

@@ -3,39 +3,47 @@
     "title": "Uppsetning vinnuveitenda og deilda",
     "text": [
       "Undir <strong>Stjórnun › Fjármál › Vinnuveitendur og deildir</strong> skaltu bæta við vinnuveitanda og velja land hans áður en þú skráir lögformlegar upplýsingar. Undir <strong>Laun</strong> stillirðu gildistökudag og velur hvort annar aðili þurfi að samþykkja. Bættu við deildum og kostnaðarkóðum þeirra.",
-      "Í Stjórnun › Fjármál › Aðgangur getur viðurkenndur stjórnandi teymis eða kerfisstjóri valið liðsmann og merkt við hlutverk hans í launavinnslu. Veldu einstakar deildir eða allar deildir fyrir þann sem samþykkir. Fjarlægðu hakið og vistaðu til að taka hlutverk af viðkomandi."
+      "Í Stjórnun › Fjármál › Aðgangur getur viðurkenndur stjórnandi teymis eða kerfisstjóri valið liðsmann og merkt við hlutverk hans í launavinnslu. Veldu einstakar deildir eða allar deildir fyrir þann sem samþykkir. Fjarlægðu hakið og vistaðu til að taka hlutverk af viðkomandi.",
+      "<strong>Launastjóri</strong> vinnur fyrir launavinnslu. <strong>Samþykkjandi launa</strong> fer yfir deildirnar sem hann er úthlutuð. Úthlutaðu báðum hlutverkum þegar þarf og gefdu aðskilin heimili fyrir verk eins og útflutning launavinnslu."
     ]
   },
   "financePayrollTime": {
     "title": "Skráning vinnutíma og fjarveru",
     "text": [
       "Undir <strong>Fjármál › Laun › Vinnutími og fjarvera</strong> velurðu launatímabil og starfsmann. Skráðu vinnustundir eða leyfi fyrir hvern dag. Farðu yfir færslurnar og samþykktu þær fyrir launavinnsluna.",
-      "Til að skrá eigin vinnutíma skaltu opna <strong>Fjármál › Launin mín og útgjöld › Vinnutími og fjarvera</strong>."
+      "Til að skrá eigin vinnutíma skaltu opna <strong>Fjármál › Launin mín og útgjöld › Vinnutími og fjarvera</strong>.",
+      "Velurðu <strong>Færa inn tíma</strong> til að líma inn raðir eða hlaða upp skrá. Passaðu launanúmer, dagsetningu og tíma. Kallaðu dálka fyrir aukatíma eftir samþykktum tekjuálagstakmörkum. Farðu yfir hverja röð og flyttu inn. Finndu upprunalegu skrána og afturkallaðu óóttan innflutning í sögu launauppgjörspassanna. Til að stilla tekjuálag takmark opnarðu samning viðkomandi og velur <strong>Tekjuálagstakmörk og tími</strong>."
     ]
   },
   "financePayrollImport": {
     "title": "Innflutningur starfsmanna eða launafjárhæða",
     "text": [
-      "Undir <strong>Starfsmenn á launaskrá</strong> velurðu <strong>Flytja inn starfsmenn</strong>. Til að flytja inn fjárhæðir frá launaþjónustu skaltu opna drög að launavinnslu og velja <strong>Flytja inn fjárhæðir</strong>. Tengdu dálkana, farðu yfir línurnar og staðfestu innflutninginn."
+      "Undir <strong>Starfsmenn á launaskrá</strong> velurðu <strong>Flytja inn starfsmenn</strong>. Til að flytja inn fjárhæðir frá launaþjónustu skaltu opna drög að launavinnslu og velja <strong>Flytja inn fjárhæðir</strong>. Tengdu dálkana, farðu yfir línurnar og staðfestu innflutninginn.",
+      "Opnaðu <strong>Starfsmenn á launaskrá › Flytja inn › Tidligere innførslur</strong> til að finna upprunalegu skrána eða afturkalla innflutning starfsmanna sem enn er óóttur í færslum. Eftir innflutning opnarðu innfluttan starfsmann til að tengja hann við liðsmann í valdu teymi. Til að breyta tengingunni síðar opnarðu <strong>Samning</strong> hans og velur <strong>Breyta liðsmanni í teymi</strong>.",
+      "Þegar þú ferð yfir importröð sem bú til nýja persónu geturðu valið meðlim núverandi teams til að tengja innskráningu þeirra."
     ]
   },
   "financePayrollPayslips": {
     "title": "Skoða launaseðla",
     "text": [
       "Undir <strong>Fjármál › Launin mín og útgjöld › Launaseðlar</strong> staðfestirðu auðkenni þitt til að skoða útgefna launaseðla og sækja þá.",
-      "Veldu launatímabil til að opna launaseðilinn."
+      "Viðurkenndur launastjóri getur opnað útgefna launaseðla úr lokuðu launauppgjörspassanum og staðfest auðkenni sitt þegar beðið er um."
     ]
   },
   "financePayroll": {
     "title": "Launavinnsla",
     "steps": [
-      "Opnaðu starfsmannalistann í fjármálahlutanum. Skráðu starfsmannanúmer og samningskjör ásamt gildistökudegi.",
+      "Opnaðu starfsmannalistann í fjármálahlutanum. Skráðu starfsmannanúmer og samningskjör ásamt gildistökudegi. Þegar þú bætir einhverjum við laun, skrtu inn nafn þess eins og það ætti að birtast á lausljum. Að tengja innskráningu er valkvætt. Þú getur leiðrétt nafnið síðar með ástæðu. Útgáfuf lausljar halda því nafni sem þeim var gefið út með.",
       "Undir Laun velurðu <strong>Hefja launavinnslu</strong> og velur vinnuveitanda. Farðu yfir dagsetningar fyrir viku- eða mánaðartímabilið og breyttu tímabilinu eða reitnum <strong>Launadagur</strong> ef þörf er á. Fyrir laun í Bretlandi skaltu athuga sérstaka reitinn <strong>Launadagur vegna breskra skatta</strong> sem gildir fyrir PAYE. Breyttu PAYE-dagsetningunni ef þess þarf.",
       "Opnaðu færslu hvers starfsmanns til að fara yfir tekjur, frádrátt og framlög vinnuveitanda. Skráðu upprunann ef þú slærð inn fjárhæðir handvirkt. Til að nota fyrirfram skilgreindan lið velurðu <strong>Bæta við reglulegum launalið</strong>, velur liðinn og slærð inn fjárhæðina.",
       "Opnaðu <strong>Hvað breyttist</strong> til að bera útborguð laun saman við síðustu loknu vinnslu sama vinnuveitanda í sama gjaldmiðli. Undir <strong>Samtölur</strong> sérðu millisamtölur eftir deildum. Yfirlitið sýnir aðeins þá starfsmenn og samtölur sem þú hefur aðgang að.",
+      "Fyrir samþykki skaltu taka með alla sem eiga rétt á uppgjörinu eða skrá ástæðu fyrir hverri undantekningu. Þegar þú sleppir einhverjum af keyrslu, segðu hvort þeir eigi ekki laun fyrir tímabilið eða munu fá greitt síðar, og bættu við athugasemd. Útsafnað laun eru í Þarf athygli þar til lokið keyrsla nær þessum dagsetningum og inniheldur viðkomandi persónu.",
       "Fylgdu samþykktarreglu launavinnslunnar. Ljúktu vinnslunni til að gefa út launaseðla. Til að leiðrétta lokið launauppgjör skaltu opna það og færa inn mismuninn sem leiðréttingu."
     ],
     "after": [
+      "Opnaðu <strong>Þarf athygli</strong> á launasíðunni til að finna launauppgjörin sem þú getur samþykkt lokið. Þegar uppgjör þarf annan samþykkjandi skaltu biðja annað persónu með hlutverk samþykkjanda launa um að fara yfir það.",
+      "Til að leiðrétta eldri kjör opnarðu <strong>Samning</strong> viðkomandi og velur <strong>Laga á villu</strong>. Velurútgáfu, slærðu inn réttar upplýsingar og gefst ástæðu. Farðu yfir læstu launauppgjörin sem listast þar. Fyrir lokað uppgjör velurðu <strong>Fylgja leiðréttingu</strong> til að opna drög fyrir mismuninn.",
+      "Eftir að hafa greitt utan Nessie opnarðu <strong>Greiðslur</strong> í lokaða passanum og velur <strong>Merkja sem greitt</strong>. Hreinsaðu þau sem þú hefur enn ekki greitt. Sláðu inn dagsetninguna og hvar þú greiddir frá, bættu svo við greiðsluupplýsingar ef þú hefur þær og vistaðu. Til að afturkalla skráninguna slærðu inn ástæðu. Upprunalega skráningin helst í sögunni.",
       "Skilaðu framtölum í gegnum venjulega launaþjónustu eða eftir hefðbundnu skilaferli."
     ]
   },
@@ -55,6 +63,7 @@
       "<financePayrollTime>Skráning vinnutíma og fjarveru</financePayrollTime>",
       "<financePayrollImport>Innflutningur starfsmanna eða launafjárhæða</financePayrollImport>",
       "<financePayrollPayslips>Skoða launaseðla</financePayrollPayslips>",
+      "<financePayrollDetails>Athugaðu launaupplýsingarnar þínar</financePayrollDetails>",
       "<financeClientBalance>Athugaðu stöðu viðskiptavinar</financeClientBalance>",
       "<financeAccounts>Yfirfara reikninga og leiðrétta færslur</financeAccounts>",
       "<financeCategories>Flokkið og merkið færslur</financeCategories>",
@@ -175,7 +184,8 @@
     ],
     "after": [
       "Útflutningurinn inniheldur upplýsingar um bankayfirlit sem ná yfir valið tímabil og tengla á frumritin. Hann nær til krafna og reikninga birgja fram til lokadagsetningar, þegar þeir liggja fyrir. Í útflutningnum er listi yfir hluta sem ekki var hægt að taka með. Til að sækja vistaðan útflutning með kröfum þarf aðgang að þeim skjölum.",
-      "Fyrir teymi með skráðar kröfur er hægt að frysta útflutning áður en peningareikningi er bætt við. Til þess þarf heimild til að skoða og búa til kassafærslur og til að lesa kröfur teymisins."
+      "Fyrir teymi með skráðar kröfur er hægt að frysta útflutning áður en peningareikningi er bætt við. Til þess þarf heimild til að skoða og búa til kassafærslur og til að lesa kröfur teymisins.",
+      "Með aðgang að útflutningi launavinnslu geturðu tekið með lokuð launauppgjör sem enda í valdu mánuði í <strong>Mánaðarlok</strong> ZIP-skrána. Launaskrárnar innihalda samtöl launalína, greiðslulistann og launaseðlana. Opnaðu lokað uppgjör til að sækja launa-ZIP þess sérstaklega."
     ]
   },
   "financeAccountingStatements": {
@@ -463,6 +473,13 @@
     "text": [
       "Opnaðu <strong>Stjórnun › Fjármálastillingar › Uppsetning aðalbókar</strong> og veldu gjaldmiðil og upphafsdag. Bættu reikningunum við hér. Bókaðu upphafsstöðurnar á þeirri dagsetningu í <strong>Finance › General ledger</strong>. Yfirfarðu færslur og gengi fyrir bókun, bakfærðu eftir þörfum og lokaðu yfirförnu tímabili.",
       "Farðu yfir tillögur forrita í aðalbók. Yfirfarðu óbókuð fylgiskjöl fyrir lokun og bókaðu síðari leiðréttingar á opnu tímabili."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Athugaðu launaupplýsingarnar þínar",
+    "text": [
+      "Í <strong>Fjármál › Launin mín og útgjöld › Mínar upplýsingar</strong> staðfestirðu auðkenni þitt til að skoða núverandi launaupplýsingar þínar. Velurðu <strong>Tella launum að eitthvað hefur breyst</strong>, velur flokk og sendir beiðnina. Athugarðu útkomu undir <strong>Breiðslubeiðnir</strong>. Launastjórar geta farið yfir þessar beiðnir frá <strong>Starfsmenn á launaskrá</strong>.",
+      "Lýstu í beiðninni hverju þarf að breyta og bættu við gildistökudegi ef þú veist hann. Þú getur dregið beiðni til baka á meðan hún bíður afgreiðslu."
     ]
   }
 }

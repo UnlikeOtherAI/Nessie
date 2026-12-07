@@ -3,7 +3,8 @@
     "title": "Arbeitgeber und Abteilungen",
     "text": [
       "Öffnen Sie unter Verwaltung › Finanzen die <strong>Arbeitgeber und Abteilungen</strong>. Wählen Sie das Land, geben Sie die Firmendaten und den Zahltag ein und fügen Sie Abteilungen mit Kostenstellen hinzu. Unter <strong>Lohnabrechnung</strong> legen Sie fest, ab wann Änderungen gelten und ob eine zweite Person zustimmen muss. Jeder Abrechnungslauf behält seine Freigaberegel.",
-      "Wählen Sie unter Verwaltung › Finanzen › Zugriff ein Teammitglied und dessen Lohnabrechnungsrollen aus. Ein dafür berechtigter Teamadministrator oder ein Plattformadministrator kann die Auswahl speichern. Wählen Sie für die Freigabe einzelne oder alle Abteilungen. Zum Entziehen einer Rolle entfernen Sie den Haken und speichern die Änderung."
+      "Wählen Sie unter Verwaltung › Finanzen › Zugriff ein Teammitglied und dessen Lohnabrechnungsrollen aus. Ein dafür berechtigter Teamadministrator oder ein Plattformadministrator kann die Auswahl speichern. Wählen Sie für die Freigabe einzelne oder alle Abteilungen. Zum Entziehen einer Rolle entfernen Sie den Haken und speichern die Änderung.",
+      "Ein <strong>Leitung der Lohnabrechnung</strong> bereitet die Lohnabrechnung vor. Ein <strong>Freigabe der Lohnabrechnung</strong> prüft die ihm zugewiesenen Abteilungen. Weisen Sie beide Rollen bei Bedarf zu und vergeben Sie separate Berechtigungen für Aufgaben wie den Export der Lohnabrechnung."
     ]
   },
   "financePayrollTime": {
@@ -17,26 +18,32 @@
   "financePayrollImport": {
     "title": "Beschäftigte oder Beträge importieren",
     "text": [
-      "Wählen Sie unter <strong>Beschäftigte</strong> die Option <strong>Beschäftigte importieren</strong>. Für Beträge von Ihrem Lohnabrechnungsdienstleister öffnen Sie einen Abrechnungslauf im Entwurf und wählen <strong>Beträge importieren</strong>. Ordnen Sie die Spalten zu, prüfen Sie die Zeilen und führen Sie den Import aus."
+      "Wählen Sie unter <strong>Beschäftigte</strong> die Option <strong>Beschäftigte importieren</strong>. Für Beträge von Ihrem Lohnabrechnungsdienstleister öffnen Sie einen Abrechnungslauf im Entwurf und wählen <strong>Beträge importieren</strong>. Ordnen Sie die Spalten zu, prüfen Sie die Zeilen und führen Sie den Import aus.",
+      "Öffnen Sie unter <strong>Beschäftigte › Beschäftigte importieren › Frühere Importe</strong> die Originaldatei oder machen Sie einen Beschäftigtenimport rückgängig, dessen Datensätze noch nicht verwendet werden. Öffnen Sie nach dem Import die importierte Person, um sie mit einem Teammitglied aus dem ausgewählten Team zu verknüpfen. Um die Verknüpfung später zu ändern, öffnen Sie den <strong>Vergütung und Vertrag</strong> der Person und wählen <strong>Teammitglied ändern</strong>.",
+      "Wenn Sie eine Importzeile prüfen, durch die eine neue Person angelegt wird, können Sie ein Mitglied des aktuellen Teams auswählen und die Anmeldung verknüpfen."
     ]
   },
   "financePayrollPayslips": {
     "title": "Ihre Gehaltsabrechnungen finden",
     "text": [
       "Bestätigen Sie unter <strong>Finanzen › Mein Gehalt und meine Auslagen › Gehaltsabrechnungen</strong> Ihre Identität, um Ihre ausgestellten Gehaltsabrechnungen anzuzeigen und herunterzuladen.",
-      "Wählen Sie einen Abrechnungszeitraum aus, um die Gehaltsabrechnung zu öffnen."
+      "Berechtigtes Personal der Lohnabrechnung kann ausgestellte Gehaltsabrechnungen aus dem abgeschlossenen Abrechnungslauf öffnen und bei Aufforderung seine Identität bestätigen."
     ]
   },
   "financePayroll": {
     "title": "Löhne abrechnen",
     "steps": [
-      "Öffnen Sie in Finanzen die Beschäftigten. Erfassen Sie die Personalnummer und die Vertragsbedingungen mit Gültigkeitsdatum.",
+      "Öffnen Sie in Finanzen die Beschäftigten. Erfassen Sie die Personalnummer und die Vertragsbedingungen mit Gültigkeitsdatum. Geben Sie beim Hinzufügen einer Person zur Lohnabrechnung den Namen so ein, wie er auf den Abrechnungen erscheinen soll. Das Verknüpfen der Anmeldung ist optional. Sie können den Namen später mit einer Begründung korrigieren. Ausgestellte Abrechnungen behalten den Namen bei, mit dem sie ausgestellt wurden.",
       "Wählen Sie in der Lohnabrechnung <strong>Abrechnungslauf starten</strong> und geben Sie den Arbeitgeber an. Prüfen Sie die vorgeschlagenen wöchentlichen oder monatlichen Termine und passen Sie bei Bedarf den Zeitraum sowie den tatsächlichen <strong>Zahltag</strong> an. Für die britische Lohnabrechnung überprüfen Sie den separaten <strong>Zahltag für die britische Lohnsteuer</strong>, der für PAYE verwendet wird. Ändern Sie das PAYE-Datum bei Bedarf.",
       "Öffnen Sie den Eintrag der jeweiligen Person, um Bezüge, Abzüge und Arbeitgeberbeiträge zu prüfen. Geben Sie bei manueller Eingabe die Quelle an. Um einen konfigurierten regulären Lohnbestandteil zu verwenden, wählen Sie <strong>Regulären Lohnbestandteil hinzufügen</strong>, wählen Sie den Bestandteil aus und geben Sie dessen Betrag ein.",
       "Öffnen Sie <strong>Änderungen</strong>, um den Auszahlungsbetrag mit dem vorherigen abgeschlossenen Lauf für denselben Arbeitgeber und dieselbe Währung zu vergleichen. Öffnen Sie <strong>Summen</strong>, um Zwischensummen nach Abteilung anzuzeigen. Die Prüfung umfasst nur die Personen und Summen, auf die Sie zugreifen können.",
+      "Beziehen Sie vor der Freigabe alle Personen ein, die für den Abrechnungslauf in Frage kommen, oder erfassen Sie für jeden Ausschluss eine Begründung. Wenn Sie jemanden von einem Lauf ausschließen, geben Sie an, ob für die Person für diesen Zeitraum keine Lohnzahlung zusteht oder ob sie später bezahlt wird, und fügen Sie eine Notiz hinzu. Ausgesetzte Lohnzahlungen bleiben in Handlungsbedarf, bis ein abgeschlossener Lauf diese Daten abdeckt und die Person enthält.",
       "Befolgen Sie die Freigaberegel des Abrechnungslaufs. Schließen Sie den Lauf ab, um die Gehaltsabrechnungen auszustellen. Um einen abgeschlossenen Lauf zu korrigieren, öffnen Sie ihn und erstellen eine Korrektur für die Differenz."
     ],
     "after": [
+      "Öffnen Sie auf der Seite Lohnabrechnung <strong>Handlungsbedarf</strong>, um die Abrechnungsläufe zu finden, die Sie freigeben oder abschließen können. Wenn ein Lauf eine zweite Person zur Freigabe erfordert, bitten Sie eine andere Person mit der Rolle zur Freigabe der Lohnabrechnung, ihn zu prüfen.",
+      "Um frühere Vertragsbedingungen zu korrigieren, öffnen Sie den <strong>Vergütung und Vertrag</strong> der Person und wählen <strong>Einen Fehler korrigieren</strong>. Wählen Sie die Version aus, geben Sie die korrekten Angaben ein und nennen Sie eine Begründung. Prüfen Sie dort die aufgeführten gesperrten Abrechnungsläufe. Wählen Sie für einen abgeschlossenen Lauf <strong>Korrektur vorbereiten</strong>, um einen Entwurf für die Differenz zu öffnen.",
+      "Öffnen Sie nach der Auszahlung außerhalb von Nessie im abgeschlossenen Abrechnungslauf <strong>Zahlungen</strong> und wählen Sie <strong>Als bezahlt markieren</strong>. Entfernen Sie das Häkchen bei Personen, die Sie noch nicht bezahlt haben. Geben Sie das Datum und eine Bezeichnung für das verwendete Konto ein. Ergänzen Sie die Zahlungsreferenz, falls vorhanden, und speichern Sie den Eintrag. Zum Rückgängigmachen geben Sie einen Grund an. Der ursprüngliche Eintrag bleibt im Zahlungsverlauf erhalten.",
       "Verwenden Sie Ihren üblichen Lohnabrechnungsdienstleister oder Ihr Meldeverfahren, um Meldungen einzureichen."
     ]
   },
@@ -56,6 +63,7 @@
       "<financePayrollTime>Arbeitszeit und Abwesenheiten erfassen</financePayrollTime>",
       "<financePayrollImport>Beschäftigte oder Beträge importieren</financePayrollImport>",
       "<financePayrollPayslips>Ihre Gehaltsabrechnungen finden</financePayrollPayslips>",
+      "<financePayrollDetails>Eigene Lohndaten prüfen</financePayrollDetails>",
       "<financeClientBalance>Den Saldo eines Kunden prüfen</financeClientBalance>",
       "<financeAccounts>Konten prüfen und Buchungen korrigieren</financeAccounts>",
       "<financeCategories>Transaktionen kategorisieren und mit Tags versehen</financeCategories>",
@@ -176,7 +184,8 @@
     ],
     "after": [
       "Der Export enthält Details der Kontoauszüge, die im ausgewählten Zeitraum enden, sowie Links zu deren Originalen. Er umfasst Forderungen und Lieferantenrechnungen bis zum Enddatum, soweit verfügbar. Der Export listet alle Abschnitte auf, die nicht aufgenommen werden konnten. Um einen gespeicherten Export mit Forderungen herunterzuladen, benötigen Sie Zugriff auf diese Datensätze.",
-      "Für ein Team mit erfassten Forderungen können Sie einen Export einfrieren, bevor Sie ein Kassenkonto hinzufügen. Sie benötigen die Berechtigung, Kassenbuchungen anzuzeigen und zu erstellen, und die Berechtigung, die Forderungen des Teams zu lesen."
+      "Für ein Team mit erfassten Forderungen können Sie einen Export einfrieren, bevor Sie ein Kassenkonto hinzufügen. Sie benötigen die Berechtigung, Kassenbuchungen anzuzeigen und zu erstellen, und die Berechtigung, die Forderungen des Teams zu lesen.",
+      "Mit einer Berechtigung für den Export der Lohnabrechnung können Sie abgeschlossene Abrechnungsläufe, die im ausgewählten Monat enden, in die ZIP-Datei <strong>Monatsabschluss</strong> aufnehmen. Die Dateien zur Lohnabrechnung enthalten Summen der Lohnbestandteile, die Zahlungsliste und die Gehaltsabrechnungen. Öffnen Sie einen abgeschlossenen Lauf, um seine ZIP-Datei zur Lohnabrechnung separat herunterzuladen."
     ]
   },
   "financeAccountingStatements": {
@@ -464,6 +473,13 @@
     "text": [
       "Öffnen Sie <strong>Administration › Finanzeinstellungen › Hauptbuch einrichten</strong> und wählen Sie Währung und ersten Buchungstag. Legen Sie hier die Konten an. Buchen Sie unter <strong>Finanzen › Hauptbuch</strong> die Anfangsbestände zu diesem Datum. Prüfen Sie Belege und Kurse vor dem Buchen. Schließen Sie die geprüfte Periode ab und erfassen Sie nötige Stornos in einer offenen Periode.",
       "Prüfen Sie Vorschläge von Programmen im Hauptbuch. Kontrollieren Sie vor dem Abschluss die noch nicht gebuchten Belege und erfassen Sie spätere Korrekturen in einer offenen Periode."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Eigene Lohndaten prüfen",
+    "text": [
+      "Bestätigen Sie unter <strong>Finanzen › Mein Gehalt und meine Auslagen › Meine Angaben</strong> Ihre Identität, um Ihre aktuellen Daten zur Lohnabrechnung anzuzeigen. Wählen Sie <strong>Änderung an die Lohnbuchhaltung melden</strong>, wählen Sie eine Kategorie aus und senden Sie die Anfrage ab. Prüfen Sie das Ergebnis unter <strong>Änderungsanfragen</strong>. Das Personal der Lohnabrechnung prüft diese Anfragen unter <strong>Beschäftigte</strong>.",
+      "Beschreiben Sie im Antrag, was sich ändern soll, und geben Sie, falls bekannt, das Gültigkeitsdatum an. Einen offenen Antrag können Sie zurückziehen."
     ]
   }
 }

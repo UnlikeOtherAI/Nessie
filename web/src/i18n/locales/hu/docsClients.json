@@ -3,39 +3,47 @@
     "title": "Munkáltatók és osztályok beállítása",
     "text": [
       "A <strong>Admin › Pénzügy › Munkáltatók és osztályok</strong> menüpontban adjon hozzá egy munkáltatót, és mielőtt megadja annak jogi adatait, válassza ki az országát. A <strong>Bérszámfejtés</strong>ben állítsa be a hatályosság kezdetének időpontját, valamint azt, hogy szükség van-e egy második személy jóváhagyására. Adja hozzá a részlegeket és a hozzájuk tartozó költségkódokat.",
-      "Az Adminisztráció › Pénzügy › Hozzáférés alatt a felhatalmazott csapatadminisztrátor vagy a platform rendszergazdája kiválasztja a csapattagot és bejelöli a bérszámfejtési szerepköreit. A jóváhagyóhoz válasszon egyes részlegeket vagy minden részleget. Szerepkör eltávolításához törölje a jelölést, majd mentse a módosítást."
+      "Az Adminisztráció › Pénzügy › Hozzáférés alatt a felhatalmazott csapatadminisztrátor vagy a platform rendszergazdája kiválasztja a csapattagot és bejelöli a bérszámfejtési szerepköreit. A jóváhagyóhoz válasszon egyes részlegeket vagy minden részleget. Szerepkör eltávolításához törölje a jelölést, majd mentse a módosítást.",
+      "A <strong>Bérszámfejtő</strong> készíti elő a bérszámfejtést. A <strong>Bérszámfejtési jóváhagyó</strong> az őt kiosztott részlegeket tekinti át. Szükség esetén rendelje hozzá mindkét szerepkört, és adjon külön engedélyeket olyan feladatokhoz, mint a bérszámfejtés exportálása."
     ]
   },
   "financePayrollTime": {
     "title": "Munkaidők és hiányzások rögzítése",
     "text": [
       "A <strong>Pénzügy › Bérszámfejtés › Munkaidő és hiányzások</strong> menüpontban válasszon ki egy béridőszakot és egy személyt. Naponta rögzítse a munkaidőt vagy a szabadságot. A bérszámfejtésben való felhasználás előtt ellenőrizze és hagyja jóvá a bejegyzéseket.",
-      "Saját munkaideje rögzítéséhez nyissa meg a(z) <strong>Pénzügy › Bérjem és kiadásaim › Munkaidő és hiányzások</strong> menüpontot."
+      "Saját munkaideje rögzítéséhez nyissa meg a(z) <strong>Pénzügy › Bérjem és kiadásaim › Munkaidő és hiányzások</strong> menüpontot.",
+      "A <strong>Órák behozása</strong> lehetőséggel illesztheti be a sorokat vagy tölthet fel fájlt. Egységesítse a bérszámot, a dátumot és az óraszámot. A rendkívüli munkaidő oszlopait nevezzze el a megállapított díjak szerint. Nézze át minden sort, majd importáljon. A bérfizetés előzményeiben találja meg az eredeti fájlt, és vonja vissza egy érintetlen importot. Díj beállításához nyissa meg a személy szerződését, és válassza a(z) <strong>Óradíjak és idő</strong> lehetőséget."
     ]
   },
   "financePayrollImport": {
     "title": "Személyek vagy bérösszegek importálása",
     "text": [
-      "A <strong>Bérszámfejtett személyek</strong> menüpontban válassza a <strong>Személyek importálása</strong> lehetőséget. A bérszámfejtő szolgáltatótól származó összegekhez nyisson meg egy piszkozat állapotú bérfizetést, és válassza a <strong>Összegek behozása</strong> opciót. Rendelje hozzá az oszlopokat, ellenőrizze a sorokat, majd végezze el az importálást."
+      "A <strong>Bérszámfejtett személyek</strong> menüpontban válassza a <strong>Személyek importálása</strong> lehetőséget. A bérszámfejtő szolgáltatótól származó összegekhez nyisson meg egy piszkozat állapotú bérfizetést, és válassza a <strong>Összegek behozása</strong> opciót. Rendelje hozzá az oszlopokat, ellenőrizze a sorokat, majd végezze el az importálást.",
+      "A <strong>Bérszámfejtett személyek › Import › Korábbi importok</strong> menüpontban találja meg az eredeti fájlt, vagy vonja vissza annak a személyimportnak a végrehajtását, amelynek adatai még nem lettek felhasználva. Az import után nyissa meg a behozott személyt, és kapcsolja őt a kiválasztott csapat valamelyik tagjához. A kapcsolat későbbi módosításához nyissa meg a(z) <strong>Szerződés</strong> adatlapját, és válassza a <strong>Csapattag módosítása</strong> lehetőséget.",
+      "Amikor olyan import sort ellenőriz, amely új személyt hoz létre, kiválaszthatja a jelenlegi csapat egyik tagját, hogy összekapcsolja a bejelentkezését."
     ]
   },
   "financePayrollPayslips": {
     "title": "Bérjegyzékeinek megtalálása",
     "text": [
       "A <strong>Pénzügy › Bérjem és kiadásaim › Bérjegyzékek</strong> menüpontban igazolja személyazonosságát a kiadott bérjegyzékek megtekintéséhez és letöltéséhez.",
-      "A bérjegyzék megnyitásához válasszon bérfizetési időszakot."
+      "A felhatalmazott bérszámfejtési munkatársak a befejezett bérfizetésből nyithatják meg a kiadott bérjegyzékeket, és kérésre igazolhatják személyazonosságukat."
     ]
   },
   "financePayroll": {
     "title": "Bérszámfejtés",
     "steps": [
-      "A Pénzügyekben nyissa meg a bérjegyzéken szereplők listáját. Adja meg a dolgozó azonosítóját, a szerződési feltételeket és hatályuk kezdetét.",
+      "A Pénzügyekben nyissa meg a bérjegyzéken szereplők listáját. Adja meg a dolgozó azonosítóját, a szerződési feltételeket és hatályuk kezdetét. Amikor valakit a bérszámfejtéshez ad, írja be a nevét úgy, ahogy a bérjegyzékeken meg kell jelennie. A bejelentkezés összekapcsolása nem kötelező. A nevet később indoklással kijavíthatja. A kiadott bérjegyzések a kiadásukkor használt nevet tartják meg.",
       "A Bérszámfejtésben válassza a <strong>Bérszámfejtés indítása</strong> lehetőséget, és jelölje ki a munkáltatót. Nézze át a javasolt heti vagy havi dátumokat, és ha szükséges, módosítsa az időszaki és a tényleges <strong>Fizetés napja</strong> mezőket. Egyesült Királyságbeli bérszámfejtésnél ellenőrizze a PAYE szempontjából használt külön <strong>Fizetési dátum az adóhatóság számára</strong> értéket. Szükség esetén módosítsa a PAYE dátumát.",
       "Nyissa meg az egyes munkavállalók adatlapját a keresetek, a levonások és a munkáltatói járulékok áttekintéséhez. Kézzel megadott összegek esetén jegyezze fel a forrást. Ha konfigurált rendszeres tételt szeretne használni, válassza a <strong>Rendszeres bérelem hozzáadása</strong> lehetőséget, jelölje ki a tételt, és adja meg annak összegét.",
       "Nyissa meg a <strong>Változások</strong> panelt, hogy összehasonlítsa a kifizetett nettó bért azonos munkáltatóra és pénznemre vonatkozó előző, lezárt bérszámfejtéssel. A <strong>Összesítők</strong> panelen tekintheti meg az osztályonkénti részösszegeket. Az áttekintés csak azokat a személyeket és összegeket tartalmazza, amelyekhez hozzáférése van.",
+      "A jóváhagyás előtt vegye fel mindenkit, aki jogosult a bérfizetésre, vagy jegyezzen fel indokot minden kizáráshoz. Ha valakit kihagy egy bérfizetésből, jelezze, hogy nem jár-e物理 fizetés az adott időszakra, vagy később kapja meg a fizetését, és adjon hozzá megjegyzést. A felfüggesztett bérfizetés a Jóváhagyást igényel listán marad, amíg egy befejezett bérfizetés le nem fedi ezeket a dátumokat és nem tartalmazza ezt a személyt.",
       "Kvesse a bérfizetés jóváhagyási szabályzatát. A bérfizetés befejezésével bocsáthatja ki a bérjegyzékeket. Befejezett bérfizetés javításához nyissa meg azt, és hozzon létre egy korrekciót a különbözet erejéig."
     ],
     "after": [
+      "A Bérszámfejtés oldalon a <strong>Jóváhagyást igényel</strong> menüpontban találja meg azokat a bérfizetéseket, amelyeket jóváhagyhat vagy befejezhet. Ha egy bérfizetés második jóváhagyót igényel, kérjen meg egy másik, bérszámfejtési jóváhagyási szerepkörrel rendelkező személyt az áttekintésére.",
+      "Korábbi feltételek javításához nyissa meg a személy <strong>Szerződés</strong> adatlapját, és válassza a <strong>Hiba javítása</strong> lehetőséget. Válassza ki a verziót, adja meg a helyes adatokat, és jelölje meg az okot. Tekintse át itt felsorolt, zárolt bérfizetéseket. Befejezett bérfizetés esetén válassza a <strong>Korrekció előkészítése</strong> lehetőséget a különbözet erejéig létrehozott piszkozat megnyitásához.",
+      "Ha Nessie-n kívül fizetnek ki, nyissa meg a <strong>Fizetések</strong> lapját a befejezett futamban, és válassza a <strong>Fizetettként jelölés</strong> lehetőséget. Törölje azokat a személyeket, akiknek még nem fizetett. Adja meg a dátumot és a fizetés helyét, majd adjon hozzá fizetési hivatkozást, ha van, és mentse. A rekord visszavonásához adjon meg okot. Az eredeti rekord a Előzményben marad.",
       "A bevallások benyújtásához használja a szokásos bérszámfejtési szolgáltatót vagy beadási eljárást."
     ]
   },
@@ -55,6 +63,7 @@
       "<financePayrollTime>Munkaidők és hiányzások rögzítése</financePayrollTime>",
       "<financePayrollImport>Személyek vagy bérösszegek importálása</financePayrollImport>",
       "<financePayrollPayslips>Bérjegyzékeinek megtalálása</financePayrollPayslips>",
+      "<financePayrollDetails>Ellenőrizze béradatait</financePayrollDetails>",
       "<financeClientBalance>Ellenőrizze az ügyfél egyenlegét</financeClientBalance>",
       "<financeAccounts>Számlák áttekintése és tranzakciók javítása</financeAccounts>",
       "<financeCategories>Tranzakciók kategorizálása és címkézése</financeCategories>",
@@ -175,7 +184,8 @@
     ],
     "after": [
       "Az exportálás tartalmazza a kiválasztott időszakban záruló banki kivonatok adatait, valamint hivatkozásokat az eredeti példányokra. Elérhetőség esetén tartalmazza a követeléseket és a szállítói számlákat a záró dátumig. Az export felsorolja azokat a szakaszokat, amelyeket nem tudott beépíteni. A követeléseket tartalmazó mentett exportot csak akkor tudja letölteni, ha hozzáfér ezekhez a nyilvántartásokhoz.",
-      "Olyan csapat számára, amelynek rögzített követelései vannak, a pénztárszámla hozzáadása előtt exportot fagyaszthat be. A pénztári bejegyzések megtekintéséhez és létrehozásához, valamint a csapat követeléseinek olvasásához engedélyre van szüksége."
+      "Olyan csapat számára, amelynek rögzített követelései vannak, a pénztárszámla hozzáadása előtt exportot fagyaszthat be. A pénztári bejegyzések megtekintéséhez és létrehozásához, valamint a csapat követeléseinek olvasásához engedélyre van szüksége.",
+      "A bérszámfejtés exportálásához való hozzáféréssel beleveheti a <strong>Hónap vége</strong> ZIP-be azokat a befejezett bérfizetéseket, amelyek a kiválasztott hónapban zárulnak. A bérszámfejtési fájlok tartalmazzák a bérelemek összegzését, a fizetési listát és a bérjegyzékeket. Egy befejezett bérfizetés megnyitásával külön is letöltheti annak bérszámfejtési ZIP-jét."
     ]
   },
   "financeAccountingStatements": {
@@ -463,6 +473,13 @@
     "text": [
       "Nyissa meg a <strong>Adminisztráció › Pénzügyi beállítások › Főkönyvi beállítások</strong> oldalt, és válassza ki a pénznemet és a kezdőnapot. Itt adja hozzá a számlákat. A <strong>Finance › General ledger</strong> menüpontban könyvelje a nyitóegyenlegeket erre a dátumra. Könyvelés előtt ellenőrizze a bizonylatokat és az árfolyamokat, szükség esetén sztornózzon, majd zárja le az ellenőrzött időszakot.",
       "A főkönyvben nézze át a programok javaslatait. Zárás előtt ellenőrizze a még nem könyvelt bizonylatokat, és a későbbi korrekciókat nyitott időszakban könyvelje."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Ellenőrizze béradatait",
+    "text": [
+      "A <strong>Pénzügy › Bérjem és kiadásaim › Az adataim</strong> menüpontban igazolja személyazonosságát aktuális bérszámfejtési adatai megtekintéséhez. Válassza a <strong>Értesítem a bérszámfejtést, hogy változás van</strong> lehetőséget, jelöljön ki egy kategóriát, és küldje el a kérelmet. Az eredményt a <strong>Változási kérelmek</strong> alatt ellenőrizheti. A bérszámfejtési munkatársak ezeket a kérelmeket a <strong>Bérszámfejtett személyek</strong> menüpontból tekinthetik át.",
+      "A kérelemben írja le, mit kell módosítani, és adja meg a hatálybalépés dátumát, ha tudja. A függőben lévő kérelmet visszavonhatja."
     ]
   }
 }

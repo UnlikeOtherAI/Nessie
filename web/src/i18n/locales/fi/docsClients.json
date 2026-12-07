@@ -3,39 +3,47 @@
     "title": "Määritä työnantajat ja osastot",
     "text": [
       "Lisää kohdassa <strong>Ylläpito › Talous › Työnantajat ja osastot</strong> työnantaja ja valitse sen maa ennen oikeudellisten tietojen syöttämistä. Määritä kohtassa <strong>Palkka</strong> voimaantulopäivä ja valitse, vaaditaanko toisen henkilön hyväksyntä. Lisää osastot ja niiden kustannuskoodit.",
-      "Kohdassa Hallinta › Talous › Käyttöoikeudet valtuutettu tiimin ylläpitäjä tai alustan ylläpitäjä voi valita tiimin jäsenen ja merkitä hänen palkanlaskennan roolinsa. Valitse hyväksyjälle tietyt tai kaikki osastot. Poista rooli poistamalla valinta ja tallentamalla."
+      "Kohdassa Hallinta › Talous › Käyttöoikeudet valtuutettu tiimin ylläpitäjä tai alustan ylläpitäjä voi valita tiimin jäsenen ja merkitä hänen palkanlaskennan roolinsa. Valitse hyväksyjälle tietyt tai kaikki osastot. Poista rooli poistamalla valinta ja tallentamalla.",
+      "<strong>Palkanlaskennan johtaja</strong> valmistlee palkanlaskennan. <strong>Palkanlaskennan hyväksyjä</strong> tarkistaa hänelle määrätyt osastot. Määrää molemmat roolit tarvittaessa ja myönnä erilliset käyttöoikeudet, kuten palkanlaskennan vientiin."
     ]
   },
   "financePayrollTime": {
     "title": "Kirjaa työtunnit ja poissaolot",
     "text": [
       "Valitse kohdassa <strong>Talous › Palkka › Työaika ja poissaolot</strong> palkkakausi ja henkilö. Kirjaa työtunnit tai poissaolot päivittäin. Tarkista ja hyväksy tiedot ennen kuin käytät niitä palkassa.",
-      "Kirjaa omat työtuntisi kohdassa <strong>Talous › Oma palkka ja kulut › Työaika ja poissaolot</strong>."
+      "Kirjaa omat työtuntisi kohdassa <strong>Talous › Oma palkka ja kulut › Työaika ja poissaolot</strong>.",
+      "Valitse <strong>Tuo tunnit</strong>, liitä rivit tai lataa tiedosto. Varmista, että palkanumero, päivämäärä ja tunnit täsmäävät. Nimeä ylityösarakkeet sovittujen korvausten mukaan. Tarkista jokainen rivi ja tuo tiedot. Löydä alkuperäinen tiedosto ja peruuta koskematon tuonti palkka-ajojen historiasta. Asettaaksesi korvauksen avaa henkilön sopimus ja valitse <strong>Tuntikorvaukset ja aika</strong>."
     ]
   },
   "financePayrollImport": {
     "title": "Tuo työntekijöitä tai palkkasummia",
     "text": [
-      "Valitse kohdasta <strong>Palkan saajat</strong> <strong>Tuo työntekijöitä</strong>. Summille, jotka saat palkkapalveluntarjoajaltasi, avaa luonnos palkka-ajosta ja valitse <strong>Tuo summat</strong>. Yhdistä sarakkeet, tarkista rivit ja ota tuonti käyttöön."
+      "Valitse kohdasta <strong>Palkan saajat</strong> <strong>Tuo työntekijöitä</strong>. Summille, jotka saat palkkapalveluntarjoajaltasi, avaa luonnos palkka-ajosta ja valitse <strong>Tuo summat</strong>. Yhdistä sarakkeet, tarkista rivit ja ota tuonti käyttöön.",
+      "Avaa kohdassa <strong>Palkan saajat › Tuo › Aiemmat tuonnit</strong> alkuperäinen tiedosto tai peruuta henkilötuonti, jonka tietueita ei ole vielä käytetty. Yhdistä tuotu henkilö tiimin jäsenen kanssa sen jälkeen, kun olet tuonut hänet. Muuta linkkiä myöhemmin avaamalla hänen <strong>Sopimus</strong>-tietonsa ja valitsemalla <strong>Vaihda tiimin jäsentä</strong>.",
+      "Kun tarkistat tuontirivin, joka luo uuden henkilön, voit valita nykyisen tiimin jäsenen linkittääksesi hänen kirjautumisensa."
     ]
   },
   "financePayrollPayslips": {
     "title": "Löydä omat palkkakuitit",
     "text": [
       "Vahvista henkilöllisyytesi kohdassa <strong>Talous › Oma palkka ja kulut › Palkkakuitit</strong>, niin näet ja lataat myönnetyt palkkakuitisi.",
-      "Avaa palkkalaskelma valitsemalla palkkakausi."
+      "Valtuutettu palkanlaskennan henkilöstö voi avaa myönnetyt palkkakuitit viimeistellystä palkka-ajosta ja vahvistaa henkilöllisyytensä, kun sitä pyydetään."
     ]
   },
   "financePayroll": {
     "title": "Palkanlaskenta",
     "steps": [
-      "Avaa talousosiossa palkansaajien luettelo. Lisää henkilönumero ja työsopimuksen ehdot voimaantulopäivineen.",
+      "Avaa talousosiossa palkansaajien luettelo. Lisää henkilönumero ja työsopimuksen ehdot voimaantulopäivineen. Kun lisäät jonkun palkanlaskentaan, syötä nimi niin kuin sen pitäisi näkyä palkkakuiteilla. Hänen kirjautumisensa linkittäminen on valinnaista. Nimen voi korjata myöhemmin perustein. Jaetut palkkakuitteet säilyttävät nimen, millä ne jaettiin.",
       "Valitse palkanlaskennassa <strong>Aloita palkka-ajo</strong> ja valitse työnantaja. Tarkista ehdotetut viikko- tai kuukausijakson päivämäärät ja muuta tarvittaessa jaksoa ja todellista maksupäivää kohdassa <strong>Palkanmaksupäivä</strong>. Tarkista Ison-Britannian palkanlaskennassa lisäksi PAYE-ilmoituksissa käytettävä <strong>Ison-Britannian verotuksen maksupäivä</strong>. Muuta tarvittaessa PAYE-päivämäärää.",
       "Avaa kunkin henkilön tiedot ja tarkista ansiot, vähennykset ja työnantajamaksut. Merkitse lähde, kun syötät summia käsin. Voit käyttää käyttöönotettua erää valitsemalla <strong>Lisää säännöllinen palkkaerä</strong> ja syöttämällä erän summan.",
       "Avaa <strong>Mitä muuttui</strong> ja vertaa nettopalkkaa saman työnantajan edelliseen päättyneeseen palkka-ajoon samassa valuutassa. Kohdassa <strong>Yhteensä</strong> näet osastokohtaiset välisummat. Näet vain ne henkilöt ja summat, joihin sinulla on käyttöoikeus.",
+      "Ennen hyväksyntää sisällytä kaikki, jotka ovat oikeutettuja palkka-ajoon, tai kirjaa syy jokaiselle poissulkemiselle. Kun jätät jonkun pois ajosta, kerro, maksetaanko hänelle ei mitään tältä jaksolta vai maksetaanko hänelle myöhemmin, ja lisää muistiinpanon. Siirretty palkka pysyy kohtassa Kiinniotettavaa, kunnes valmis ajo kattaa nämä päivämäärät ja sisältää kyseisen henkilön.",
       " Noudata palkka-ajon hyväksyntäsääntöä. Viimeistele ajo, jotta palkkakuitit myönnetään. Korjataksesi viimeistellyn ajon avaa se ja luo korjaus erotukselle."
     ],
     "after": [
+      "Avaa kohdassa <strong>Kiinniotettavaa</strong> Palkanlaskenta-sivulla nähdäksesi palkka-ajot, jotka voit hyväksyä tai viimeistellä. Kun ajo vaatii toisen hyväksyjän, pyydä toista henkilöllistä, jolla on palkanlaskennan hyväksymisrooli, tarkistamaan se.",
+      "Korjataksesi aiemmat ehdot avaa henkilön <strong>Sopimus</strong> ja valitse <strong>Korjaa virhe</strong>. Valitse versio, syötä oikeat tiedot ja anna syy. Tarkista siellä listatut lukitut palkka-ajot. Viimeistellylle ajolle valitse <strong>Valmistele korjaus</strong>, jotta saat luonnoksen erotukselle.",
+      "Kun olet maksanut Nessien ulkopuolella, avaa valmiin palkka-ajon <strong>Maksut</strong> ja valitse <strong>Merkitse maksetuksi</strong>. Poista valinnasta henkilöt, joille et ole vielä maksanut. Anna maksupäivä ja käytetyn tilin tunniste. Lisää maksuviite, jos sinulla on sellainen, ja tallenna. Anna syy, jos perut kirjauksen. Alkuperäinen kirjaus säilyy maksuhistoriassa.",
       "Toimita ilmoitukset tavanomaisen palkanlaskentapalvelusi kautta tai käytä tavallista ilmoitusmenettelyäsi."
     ]
   },
@@ -55,6 +63,7 @@
       "<financePayrollTime>Kirjaa työtunnit ja poissaolot</financePayrollTime>",
       "<financePayrollImport>Tuo työntekijöitä tai palkkasummia</financePayrollImport>",
       "<financePayrollPayslips>Löydä omat palkkakuitit</financePayrollPayslips>",
+      "<financePayrollDetails>Tarkista palkkatietosi</financePayrollDetails>",
       "<financeClientBalance>Tarkista asiakkaan saldo</financeClientBalance>",
       "<financeAccounts>Tarkista tilit ja korjaa tapahtumat</financeAccounts>",
       "<financeCategories>Tapahtumien luokittelu ja tunnisteet</financeCategories>",
@@ -175,7 +184,8 @@
     ],
     "after": [
       "Vienti sisältää valitulla jaksolla päättyvien pankkitiliotteiden tiedot ja linkit niiden alkuperäiskappaleisiin. Se sisältää saatavat ja toimittajalaskut loppupäivään asti, jos ne ovat saatavilla. Vienti luettelee kaikki osiot, joita se ei voinut sisällyttää. Tallennetun viennin lataaminen, joka sisältää saatavat, edellyttää pääsyä näihin tietueisiin.",
-      "Tiimille, jolla on kirjattuja saatavia, voi jäädyttää viennin ennen kassatilin lisäämistä. Tarvitaan oikeus nähdä ja luoda kassakirjauksia sekä lukea tiimin saatavat."
+      "Tiimille, jolla on kirjattuja saatavia, voi jäädyttää viennin ennen kassatilin lisäämistä. Tarvitaan oikeus nähdä ja luoda kassakirjauksia sekä lukea tiimin saatavat.",
+      "Palkanlaskennan vientioikeudella voit sisällyttää valitussa kuukaudessa päättyvät viimeistellyt palkka-ajot <strong>Kuukauden loppu</strong> ZIP-tiedostoon. Palkanlaskennan tiedostot sisältävät palkkojen välisummat, maksulistan ja palkkakuitit. Avaa viimeistelty ajo ja lataa sen palkanlaskennan ZIP erikseen."
     ]
   },
   "financeAccountingStatements": {
@@ -463,6 +473,13 @@
     "text": [
       "Avaa <strong>Ylläpito › Talousasetukset › Pääkirjan asetukset</strong> ja valitse valuutta ja aloituspäivä. Lisää tilit tässä. Kirjaa alkusaldot kyseiselle päivälle kohdassa <strong>Finance › General ledger</strong>. Tarkista tallennetut tapahtumat ja valuuttakurssit ennen kirjaamista, tee tarvittaessa vastakirjaus ja sulje tarkastettu kausi.",
       "Tarkista ohjelmien ehdotukset pääkirjassa. Tarkista kirjaamattomat tositteet ennen sulkemista ja kirjaa myöhemmät oikaisut avoimelle kaudelle."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Tarkista palkkatietosi",
+    "text": [
+      "Kohtassa <strong>Talous › Oma palkka ja kulut › Omat tiedot</strong> vahvista henkilöllisyytesi nähdäksesi nykyiset palkanlaskennan tietosi. Valitse <strong>Kerro palkanlaskennalle, että tiedoissa on muutos</strong>, valitse luokka ja lähetä pyyntö. Tarkista tulos kohdasta <strong>Muutospyynnöt</strong>. Palkanlaskennan henkilöstö tarkistaa nämä pyynnöt kohdasta <strong>Palkan saajat</strong>.",
+      "Kerro pyynnössä, mitä pitäisi muuttaa, ja lisää voimaantulopäivä, jos tiedät sen. Voit perua pyynnön sen ollessa vireillä."
     ]
   }
 }

@@ -3,39 +3,47 @@
     "title": "Tööandjate ja osakondade seadistamine",
     "text": [
       "Lisage jaotises <strong>Haldus › Finantsid › Tööandjad ja osakonnad</strong> tööandja. Valige riik enne juriidiliste andmete sisestamist. Määrake jaotises <strong>Palgaarvestus</strong> jõustumiskuupäev ja otsustage, kas kinnitama peab ka teine inimene. Lisage osakonnad ja nende kulukoodid.",
-      "Jaotises Haldus › Rahandus › Juurdepääs saab volitatud meeskonnaadministraator või platvormi administraator valida meeskonnaliikme ja märkida tema palgaarvestuse rollid. Valige kinnitajale üksikud või kõik osakonnad. Rolli eemaldamiseks eemaldage märge ja salvestage."
+      "Jaotises Haldus › Rahandus › Juurdepääs saab volitatud meeskonnaadministraator või platvormi administraator valida meeskonnaliikme ja märkida tema palgaarvestuse rollid. Valige kinnitajale üksikud või kõik osakonnad. Rolli eemaldamiseks eemaldage märge ja salvestage.",
+      "<strong>Palgaarvestuse haldur</strong> valmistab palgaarvestuse ette. <strong>Palgaarvestuse kinnitaja</strong> vaatab üle talle määratud osakonnad. Määrake mõlemad rollid vajaduse korral ja andke eraldi load sellisteks tegevusteks nagu palgaarvestuse eksportimine."
     ]
   },
   "financePayrollTime": {
     "title": "Töötundide ja puudumiste märkimine",
     "text": [
       "Valige jaotises <strong>Finantsid › Palgaarvestus › Tööaeg ja puudumised</strong> palgaperiood ja töötaja. Sisestage iga päeva töötunnid või puudumine. Vaadake kanded üle ja kinnitage need enne palgaarvestust.",
-      "Enda töötundide sisestamiseks avage <strong>Finantsid › Minu palk ja kulud › Tööaeg ja puudumised</strong>."
+      "Enda töötundide sisestamiseks avage <strong>Finantsid › Minu palk ja kulud › Tööaeg ja puudumised</strong>.",
+      "Valige <strong>Too tunnid sisse</strong>, et kleepida read või laadida fail üles. Vastavus peab olema töötaja numbri, kuupäeva ja tundide osas. Nimetage lisatundide veerud kokkulepitud tasude järgi. Vaadake iga rida üle ja importige. Leivage algne fail ja tagasi võtmata imping palgaarvestuse ajaloos. Tasu määramiseks avage inimese leping ja valige <strong>Tasumäärad ja aeg</strong>."
     ]
   },
   "financePayrollImport": {
     "title": "Töötajate või palgasummade importimine",
     "text": [
-      "Valige jaotises <strong>Palgaarvestuse töötajad</strong> käsk <strong>Impordi töötajad</strong>. Palgaarvestuse teenusepakkuja summade jaoks avage palgaarvestuse mustand ja valige <strong>Impordi summad</strong>. Sobitage veerud, kontrollige read ja kinnitage import."
+      "Valige jaotises <strong>Palgaarvestuse töötajad</strong> käsk <strong>Impordi töötajad</strong>. Palgaarvestuse teenusepakkuja summade jaoks avage palgaarvestuse mustand ja valige <strong>Impordi summad</strong>. Sobitage veerud, kontrollige read ja kinnitage import.",
+      "Avage <strong>Palgaarvestuse töötajad › Import › Varasemad importimised</strong>, et leida algne fail või tagasi võtta inimeste import, mille kanded on veel kasutamata. Pärast importimist avage impitud inimene ja siduge ta valitud meeskonna liikmega. Lingi muutmiseks hiljem avage tema <strong>Leping</strong> ja valige <strong>Vaheta meeskonnaliiget</strong>.",
+      "Kui vaatate läbi impordi rida, mis loob uue inimese, saate valida praeguse meeskonna liikme, et siduda tema sisselogimine."
     ]
   },
   "financePayrollPayslips": {
     "title": "Palgalehtede vaatamine",
     "text": [
       "Kinnitage oma isik jaotises <strong>Finantsid › Minu palk ja kulud › Palgalehed</strong>, et näha ja alla laadida väljastatud palgalehed.",
-      "Palgalehe avamiseks vali palgaperiood."
+      "Volitatud palgaarvestuse personal saab avada väljastatud palgalehed lõpetatud palgaarvestusest ja kinnitada oma isiksust, kui seda küsitakse."
     ]
   },
   "financePayroll": {
     "title": "Palgaarvestus",
     "steps": [
-      "Avage rahanduse jaotises töötajate nimekiri. Lisage töötaja number ja lepingutingimused koos jõustumiskuupäevaga.",
+      "Avage rahanduse jaotises töötajate nimekiri. Lisage töötaja number ja lepingutingimused koos jõustumiskuupäevaga. Kui lisate kellegi palgaarvestusesse, sisestage tema nimi nii, nagu see peaks palgaarvelehtedel ilmuma. Tema sisselogimise side on valikuline. Nime saab hiljem põhjendusega parandada. Välja antud palgaarvelehed säilitavad nimelise, millega need väljastati.",
       "Valige palgaarvestuses <strong>Alusta palgaarvestust</strong> ja määrake tööandja. Vaadake soovitatud nädala- või kuupäevad üle ning kohandage vajaduse korral perioodi ja tegelikku <strong>Palgapäeva</strong>. Ühendkuningriigis kontrollige eraldi välja <strong>Ühendkuningriigi maksuarvestuse palgapäev</strong>, mida kasutatakse PAYE jaoks. Vajaduse korral muutke PAYE kuupäeva.",
       "Avage iga töötaja andmed, et vaadata töötasu, kinnipidamisi ja tööandja makseid. Summade käsitsi sisestamisel märkige allikas. Seadistatud regulaarse palgakomponendi kasutamiseks valige <strong>Lisa regulaarne palgakomponent</strong>, valige sobiv komponent ja sisestage summa.",
       "Avage <strong>Mis muutus</strong>, et võrrelda netopalka sama tööandja eelmise lõpetatud arvestusega samas vääringus. Osakondade vahesummad leiate jaotisest <strong>Summad</strong>. Kuvatakse ainult isikud ja summad, millele teil on ligipääs.",
+      "Enne kinnitamist lisage kõik arvestuse jaoks sobivad inimesed või kandke iga välistamise põhjus. Kui jätate kellegi ühest arvestusest välja, öelge, kas talle ei maksta selle perioodi eest midagi või ta makseta hiljem, ja lisage märkus. Lükkaudne palk jääb jaotisse Vajab tähelepanu, kuni lõpetatud arvestus hõlmab neid kuupäevi ja sisaldab seda inimest.",
       "Järgige selle palgaarvestuse kinnitamise reeglit. Palgalehtede väljastamiseks lõpetage arvestus. Lõpetatud palgaarvestuse parandamiseks avage see ja koostage vahe kohta paranduskirje."
     ],
     "after": [
+      "Avage palgaarvestuse lehel <strong>Vajab tähelepanu</strong>, et leida palgaarvestused, mille te saate kinnitada või lõpetada. Kui arvestus vajab teist kinnitajat, pöörduge palgaarvestuse kinnitamise rolliga teise inimese poole.",
+      "Varasemate tingimuste parandamiseks avage inimese <strong>Leping</strong> ja valige <strong>Kommenteeri viga</strong>. Valige versioon, sisestage õpped andmed ja esitage põhjus. Vaadake üle seal loetletud lukustatud palgaarvestused. Lõpetatud arvestuse jaoks valige <strong>Koostage parandus</strong>, et avada vahelehtede parandamise mustand.",
+      "Pärast maksmist väljaspool Nessiet avage lõpetatud arvestuses <strong>Maksed</strong> ja valige <strong>Märgi makstuks</strong>. Eemaldage inimesed, keda te veel pole maksnud. Sisestage kuupäev ja see, kust te maksite, lisage makse viitenumber, kui teil on see olemas, ja salvestage. Kande tühistamiseks andke põhjus. Originaal jääb ajaloosse.",
       "Esitage deklaratsioonid oma tavapärase palgaarvestuse teenusepakkuja kaudu või harilikul viisil."
     ]
   },
@@ -55,6 +63,7 @@
       "<financePayrollTime>Töötundide ja puudumiste märkimine</financePayrollTime>",
       "<financePayrollImport>Töötajate või palgasummade importimine</financePayrollImport>",
       "<financePayrollPayslips>Palgalehtede vaatamine</financePayrollPayslips>",
+      "<financePayrollDetails>Kontrolli oma palgaandmeid</financePayrollDetails>",
       "<financeClientBalance>Kontrolli kliendi saldot</financeClientBalance>",
       "<financeAccounts>Kontode ülevaatamine ja tehingute parandamine</financeAccounts>",
       "<financeCategories>Tehingute kategoriseerimine ja märgendamine</financeCategories>",
@@ -175,7 +184,8 @@
     ],
     "after": [
       "Eksport sisaldab valitud perioodi lõppevate pangaväljavõtete andmeid ja linke nende originaalidele. Kui andmed on saadaval, sisaldab eksport nõudeid ja tarnijate arveid kuni lõppkuupäevani. Eksport loetleb kõik jaotised, mida ei õnnestunud lisada. Salvestatud ekspordi allalaadimiseks, mis sisaldab nõudeid, peate omama juurdepääsu nendele kirjetele.",
-      "Meeskonnale, kellel on salvestatud nõuded, saab enne kassakonto lisamist eksporti külmutada. Vaja on luba kassakirjete vaatamiseks ja loomiseks ning meeskonna nõuete lugemiseks."
+      "Meeskonnale, kellel on salvestatud nõuded, saab enne kassakonto lisamist eksporti külmutada. Vaja on luba kassakirjete vaatamiseks ja loomiseks ning meeskonna nõuete lugemiseks.",
+      "Kui teil on palgaarvestuse eksportimise luba, saate kaasata lõpetatud palgaarvestused, mis lõppevad valitud kuus, <strong>Kuu lõpp</strong> ZIP-faili. Palgaarvestuse failid sisaldavad palgakomponentide summasid, makse nimekirja ja palgalehti. Avage lõpetatud arvestus ja laadige selle palgaarvestuse ZIP eraldi alla."
     ]
   },
   "financeAccountingStatements": {
@@ -463,6 +473,13 @@
     "text": [
       "Ava <strong>Haldus › Rahanduse seaded › Pearaamatu seadistus</strong> ning vali valuuta ja alguskuupäev. Lisa kontod siin. Kirjenda avasaldod selle kuupäevaga vaates <strong>Finance › General ledger</strong>. Vaata salvestatud kanded ja vahetuskursid enne kirjendamist üle, vajadusel tühista kanne vastukandega ja sulge kontrollitud periood.",
       "Vaata programmide ettepanekud üle pearaamatus. Kontrolli enne sulgemist kirjendamata dokumente ja kirjenda hilisemad parandused avatud perioodil."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Kontrolli oma palgaandmeid",
+    "text": [
+      "Jaotises <strong>Finantsid › Minu palk ja kulud › Minu andmed</strong> kinnitage oma isik, et näha praeguseid palgaarvestuse andmeid. Valige <strong>Teata palgaarvestusele muudatusest</strong>, valige kategooria ja saatke päring. Vaadake tulemust jaotises <strong>Muudatusetaotlused</strong>. Palgaarvestuse personal saab neid taotlusi vaadata jaotisest <strong>Palgaarvestuse töötajad</strong>.",
+      "Kirjelda taotluses, mida tuleb muuta, ja lisa jõustumiskuupäev, kui see on teada. Ootel taotluse saad tagasi võtta."
     ]
   }
 }

@@ -3,39 +3,47 @@
     "title": "Fostóirí agus rannóga a shocrú",
     "text": [
       "Faoi <strong>Riarachán › Airgeadas › Fostóirí agus rannóga</strong>, cuir fostóir leis agus roghnaigh a thír sula gcuireann tú a shonraí dlíthiúla isteach. Faoi <strong>Párolla</strong>, socraigh an dáta éifeachta agus cinntigh an gá do dhuine eile ceadú a thabhairt. Cuir na rannóga agus a gcóid chostais leis.",
-      "Faoi Riarachán › Airgeadas › Rochtain, roghnaíonn riarthóir foirne údaraithe nó riarthóir ardáin ball foirne agus cuireann sé tic lena róil phárolla. Roghnaigh ranna ar leith nó gach roinn don té a thugann ceadú. Chun ról a bhaint, bain an tic agus sábháil."
+      "Faoi Riarachán › Airgeadas › Rochtain, roghnaíonn riarthóir foirne údaraithe nó riarthóir ardáin ball foirne agus cuireann sé tic lena róil phárolla. Roghnaigh ranna ar leith nó gach roinn don té a thugann ceadú. Chun ról a bhaint, bain an tic agus sábháil.",
+      "Ullmhaíonn <strong>Bainisteoir párolla</strong> an ríomh pá. Déanann <strong>Duine ceadaithe párolla</strong> athbhreithniú ar na rannóga a sanntar dó. Sann an dá ról nuair is gá agus tabhair ceadanna ar leith do thascanna mar onnmhairiú phárolla."
     ]
   },
   "financePayrollTime": {
     "title": "Uaireanta oibre agus asláithreachtaí a thaifeadadh",
     "text": [
       "Faoi <strong>Airgeadas › Párolla › Am oibre agus asláithreachtaí</strong>, roghnaigh tréimhse pá agus duine. Taifead uaireanta oibre nó saoire gach lá. Seiceáil agus ceadaigh na hiontrálacha sula n-úsáideann tú iad sa phárolla.",
-      "Chun d’uaireanta féin a thaifeadadh, oscail <strong>Airgeadas › Mo phá agus mo chostais › Am oibre agus asláithreachtaí</strong>."
+      "Chun d’uaireanta féin a thaifeadadh, oscail <strong>Airgeadas › Mo phá agus mo chostais › Am oibre agus asláithreachtaí</strong>.",
+      "Roghnaigh <strong>Tabhair uaireanta isteach</strong> chun sraitheanna a ghreamú nó comhad a uaslódáil. Meaitseáil uimhir phá, dáta agus uaireanta. Tabhair ainmneacha ar cholúin for-uaire mar atá na rátaí cónaithe. Athbhreithnigh gach sraith agus iompórtáil. Aimsigh an bunfhaisnéis agus cealaigh iompórtáil nach bhfuil touchte ag í in stair na rithí pá. Chun ráta a shocrú, oscail conradh an duine agus roghnaigh <strong>Rátaí uaireanta agus am</strong>."
     ]
   },
   "financePayrollImport": {
     "title": "Fostaithe nó suimeanna pá a iompórtáil",
     "text": [
-      "Faoi <strong>Daoine ar an bpárolla</strong>, roghnaigh <strong>Iompórtáil fostaithe</strong>. Chun suimeanna ó do sholáthraí párolla a thabhairt isteach, oscail dréacht den ríomh pá agus roghnaigh <strong>Iompórtáil suimeanna</strong>. Meaitseáil na colúin, seiceáil na rónna agus cuir an t-iompórtáil i bhfeidhm."
+      "Faoi <strong>Daoine ar an bpárolla</strong>, roghnaigh <strong>Iompórtáil fostaithe</strong>. Chun suimeanna ó do sholáthraí párolla a thabhairt isteach, oscail dréacht den ríomh pá agus roghnaigh <strong>Iompórtáil suimeanna</strong>. Meaitseáil na colúin, seiceáil na rónna agus cuir an t-iompórtáil i bhfeidhm.",
+      "Oscail <strong>Daoine ar an bpárolla › Iompórtáil › Iompórtálacha roimhe seo</strong> chun an bunfhaisnéis a aimsiú nó iompórtáil daoine a chealú nach bhfuil a taifid in úsáid fós. Tar éis an iompórtála, oscail an duine iompórtáilte chun é a nascadh le ball de thiomna an fhoirne roghnaithe. Chun an nasc a athrú níos déanaí, oscail a <strong>Conradh</strong> agus roghnaigh <strong>Baill foirne a athrú</strong>.",
+      "Nuair a bhíonn tú ag athbhreithniú ró inallmhairithe a chruthaíonn duine nua, is féidir leat ball den reatha a roghnú chun a logáil isteach a nascadh leis."
     ]
   },
   "financePayrollPayslips": {
     "title": "Do dhuillíní pá a fheiceáil",
     "text": [
       "Faoi <strong>Airgeadas › Mo phá agus mo chostais › Duillíní pá</strong>, deimhnigh d’aitheantas chun na duillíní pá a eisíodh duit a fheiceáil agus a íoslódáil.",
-      "Roghnaigh tréimhse pá chun an duillín pá a oscailt."
+      "Is féidir le foirne párolla údaraithe duillíní pá a eisíodh a oscailt ón rith pá chríochnaithe agus a n-aitheantas a dheimhniú nuair a iarrtar orthu."
     ]
   },
   "financePayroll": {
     "title": "Rith an párolla",
     "steps": [
-      "Faoi Airgeadas, oscail liosta na bhfostaithe. Cuir isteach uimhir phá an fhostaí agus téarmaí an chonartha leis an dáta tosaithe.",
+      "Faoi Airgeadas, oscail liosta na bhfostaithe. Cuir isteach uimhir phá an fhostaí agus téarmaí an chonartha leis an dáta tosaithe. Nuair a chuireann tú duine leis an bpárolla, iontráil a ainm mar ba cheart dó/aici feiceáil ar na rithí pá. Níl sé riachtanach logáil isteach a nascadh leis. Is féidir leat an t-ainm a cheartú níos déanaí le cúis. Coinníonn rithí pá a eisiodh an t-ainm lena n-eisíodh iad.",
       "Faoi Phárolla, roghnaigh <strong>Tosaigh ríomh pá</strong> agus roghnaigh an fostóir. Seiceáil na dátaí seachtainiúla nó míosúla molta. Coigeartaigh an tréimhse agus an <strong>Lá íocaíochta</strong> iarbhír más gá. Má tá párolla na Ríochta Aontaithe á rith agat, seiceáil an <strong>Dáta pá do cháin na Ríochta Aontaithe</strong> ar leith a úsáidtear le haghaidh PAYE. Athraigh dáta PAYE más gá.",
       "Oscail taifead gach duine chun tuilleamh, asbhaintí agus ranníocaíochtaí an fhostóra a sheiceáil. Má chuireann tú suimeanna isteach de láimh, taifead an fhoinse. Chun mír rialta a socraíodh roimh ré a úsáid, roghnaigh <strong>Cuir mír phá rialta leis</strong>, roghnaigh an mhír agus cuir isteach an tsuim.",
       "Oscail <strong>Cad a d’athraigh</strong> chun glanphá a chur i gcomparáid leis an ríomh pá críochnaithe roimhe seo don fhostóir céanna agus san airgeadra céanna. Oscail <strong>Iomláin</strong> chun na fo-iomláin de réir rannóige a fheiceáil. Ní fheicfidh tú ach na daoine agus na hiomláin a bhfuil rochtain agat orthu.",
+      "Sula gceadaítear é, cuir isteach gach duine atá incháilithe don rith nó taifead cúis do gach eisiaimh. Nuair a fhágann tú duine amach as rith, ráigh an bhfuil pá íoctha mar cheart dó/aici don tréimhse nó an íocfar níos déanaí é, agus cuir nóta leis. Fanann pá ar ceal i dTeastaíonn aird go dtí go gclúdaíonn rith críochnaithe na dátaí sin agus go mbíonn an duine sin san áireamh.",
       "Lean riail cheadaithe an ríofa pá. Críochnaigh an ríomh chun na duillíní pá a eisiúint. Chun ríomh críochnaithe a cheartú, oscail é agus cruthaigh ceartúchán don difríocht."
     ],
     "after": [
+      "Oscail <strong>Teastaíonn aird</strong> ar an leathanach Párolla chun na rithí pá is féidir leat a cheadú nó a chríochnú a aimsiú. Nuair a theastaíonn dara duine ceadaithe ó rith, iarr ar dhuine eile leis an ról ceadaithe párolla é a athbhreithniú.",
+      "Chun téarmaí níos luaithe a cheartú, oscail <strong>Conradh</strong> an duine agus roghnaigh <strong>Earráid a cheartú</strong>. Roghnaigh an leagan, cuir na sonraí cearta isteach agus tabhair cúis. Athbhreithnigh na rithí pá faoi ghlas atá liostaithe ann. Do rith chríochnaithe, roghnaigh <strong>Ceartúchán a ullmhú</strong> chun dréacht don difríocht a oscailt.",
+      "Tar éis duit íoc lasmuigh de Nessie, oscail <strong>Íocaíochtaí</strong> sa rith párolla críochnaithe agus roghnaigh <strong>Marcáil mar íoctha</strong>. Bain an tic de na daoine nach bhfuil íoctha agat fós. Cuir isteach an dáta agus lipéad don chuntas a d’úsáid tú. Cuir tagairt íocaíochta isteach má tá ceann agat agus sábháil. Chun an taifead a chealú, tabhair cúis. Fanann an taifead bunaidh i stair na n-íocaíochtaí.",
       "Cuir na tuairisceáin isteach trí do ghnáthsholáthraí párolla nó trí do ghnáthphróiseas comhdaithe."
     ]
   },
@@ -55,6 +63,7 @@
       "<financePayrollTime>Uaireanta oibre agus asláithreachtaí a thaifeadadh</financePayrollTime>",
       "<financePayrollImport>Fostaithe nó suimeanna pá a iompórtáil</financePayrollImport>",
       "<financePayrollPayslips>Do dhuillíní pá a fheiceáil</financePayrollPayslips>",
+      "<financePayrollDetails>Seiceáil do shonraí párolla</financePayrollDetails>",
       "<financeClientBalance>Seiceáil iarmhéid cliaint</financeClientBalance>",
       "<financeAccounts>Athbhreithnigh cuntais agus ceartaigh idirbhearta</financeAccounts>",
       "<financeCategories>Catagóiriú agus lipéadú idirbhearta</financeCategories>",
@@ -175,7 +184,8 @@
     ],
     "after": [
       "Cuimsíonn an t-easpórt sonraí ráitis bhainc a chríochnaíonn laistigh den tréimhse roghnaithe, agus naisc chuig a mbunchóipeanna. Cuimsíonn sé fáltais agus billí soláthraithe suas go dtí an dáta deiridh, nuair a bhíonn siad ar fáil. Liostaíonn an t-easpórt aon roinn nach raibh sé in ann a chur san áireamh. Chun easpórt sábháilte ina bhfuil fáltais a íoslódáil, ní mór duit rochtain ar na taifeadtaí sin.",
-      "Má tá cuntais infhaighte taifeadta ag d’fhoireann, is féidir leat cóip sheasta den easpórtáil a shábháil sula gcuireann tú cuntas airgid leis. Teastaíonn cead uait chun taifid airgid a fheiceáil agus a chruthú, agus chun cuntais infhaighte na foirne a léamh."
+      "Má tá cuntais infhaighte taifeadta ag d’fhoireann, is féidir leat cóip sheasta den easpórtáil a shábháil sula gcuireann tú cuntas airgid leis. Teastaíonn cead uait chun taifid airgid a fheiceáil agus a chruthú, agus chun cuntais infhaighte na foirne a léamh.",
+      "Le rochtain onnmhairiúcháin phárolla, is féidir leat rithí pá críochnaithe a chríochnaigh sa mhí roghnaithe a chur san ZIP <strong>Deireadh na míosa</strong>. Tá iomláin míreanna pá, an liosta íocaíochta agus na duillíní pá san áireamh sna comhaid phárolla. Oscail rith chríochnaithe chun a ZIP párolla a íoslódáil ar leith."
     ]
   },
   "financeAccountingStatements": {
@@ -463,6 +473,13 @@
     "text": [
       "Oscail <strong>Riarachán › Socruithe airgeadais › Socrú an mhórleabhair</strong> agus roghnaigh airgeadra agus dáta tosaithe. Cuir na cuntais leis anseo. In <strong>Finance › General ledger</strong>, breac na hiarmhéideanna tosaigh don dáta sin. Seiceáil na taifid agus na rátaí malairte sula bpostálann tú. Aisiompaigh iontrálacha de réir mar is gá agus dún an tréimhse a ndearnadh athbhreithniú uirthi.",
       "Déan athbhreithniú ar mholtaí ó chláir sa mhórleabhar ginearálta. Seiceáil taifid foinse nár postáladh roimh an dúnadh agus taifead aon choigeartú níos déanaí i dtréimhse oscailte."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Seiceáil do shonraí párolla",
+    "text": [
+      "I <strong>Airgeadas › Mo phá agus mo chostais › Mo shonraí</strong>, deimhnigh d’aitheantas chun do shonraí párolla reatha a fheiceáil. Roghnaigh <strong>Inis do phárolla gur athraigh rud éigin</strong>, roghnaigh catagóir agus seol an t-iarratas. Seiceáil an toradh faoi <strong>Iarratais athraithe</strong>. Is féidir le foirne párolla na hiarratais seo a athbhreithniú ó <strong>Daoine ar an bpárolla</strong>.",
+      "Sa hiarratas, mínigh cad ba cheart a athrú agus cuir an dáta éifeachta leis más eol duit é. Is féidir leat an t-iarratas a tharraingt siar fad atá sé ar feitheamh."
     ]
   }
 }

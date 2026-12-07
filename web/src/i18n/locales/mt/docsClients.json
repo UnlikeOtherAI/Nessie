@@ -3,39 +3,47 @@
     "title": "Waqqaf l-impjegaturi u d-dipartimenti",
     "text": [
       "Taħt <strong>Amministrazzjoni › Finanzi › Impjegaturi u dipartimenti</strong>, żid impjegatur u agħżel il-pajjiż tiegħu qabel iddaħħal id-dettalji legali. Taħt <strong>Pagi</strong>, agħżel id-data tad-dħul fis-seħħ u indika jekk hemmx bżonn l-approvazzjoni ta’ persuna oħra. Żid id-dipartimenti u l-kodiċijiet tal-ispejjeż tagħhom.",
-      "F’Amministrazzjoni › Finanzi › Aċċess, amministratur tat-tim awtorizzat jew amministratur tal-pjattaforma jagħżel membru tat-tim u jimmarka r-rwoli tiegħu fil-pagi. Għal min japprova, agħżel dipartimenti speċifiċi jew id-dipartimenti kollha. Biex tneħħi rwol, neħħi l-marka u ssejvja."
+      "F’Amministrazzjoni › Finanzi › Aċċess, amministratur tat-tim awtorizzat jew amministratur tal-pjattaforma jagħżel membru tat-tim u jimmarka r-rwoli tiegħu fil-pagi. Għal min japprova, agħżel dipartimenti speċifiċi jew id-dipartimenti kollha. Biex tneħħi rwol, neħħi l-marka u ssejvja.",
+      "<strong>Maniġer tal-pagi</strong> jipprepara l-pagi. <strong>Approvatur tal-pagi</strong> jerġa’ jirrevedi d-dipartimenti li ġew assinjati lilu. Agħżel iż-żewġ rwoli meta jkun meħtieġ u agħti permessi separati għal tasks bħal esportazzjoni tal-pagi."
     ]
   },
   "financePayrollTime": {
     "title": "Irreġistra s-sigħat tax-xogħol u l-assenzi",
     "text": [
       "Taħt <strong>Finanzi › Pagi › Ħin tax-xogħol u assenzi</strong>, agħżel perjodu tal-pagi u persuna. Irreġistra s-sigħat jew il-leave għal kull ġurnata. Iċċekkja u approva r-reġistrazzjonijiet qabel tużahom fil-kalkolu tal-pagi.",
-      "Biex tirreġistra s-sigħat tiegħek, iftaħ <strong>Finanzi › Il-paga u l-ispejjeż tiegħi › Ħin tax-xogħol u assenzi</strong>."
+      "Biex tirreġistra s-sigħat tiegħek, iftaħ <strong>Finanzi › Il-paga u l-ispejjeż tiegħi › Ħin tax-xogħol u assenzi</strong>.",
+      "Agħżel <strong>Dħol sigħat</strong> biex teħheġ ringieli jew tgħella’ fajl. Qabbel in-numru tal-impjegat, id-data u s-sigħat. Sejjem il-kolonni ta’ sigħat żejda skont ir-rati mqabbaħla. Irrevedi kull ringiela u importja. Sib il-fornizzinali u ħassar import li ma ġiex immiss mill-idejn fl-istorja tal-kalkoli tal-pagi. Biex tissettja rata, iftaħ il-kuntratt tal-impjegat agħżel <strong>Rati sigħat u ħin</strong>."
     ]
   },
   "financePayrollImport": {
     "title": "Importa impjegati jew ammonti tal-pagi",
     "text": [
-      "Taħt <strong>Impjegati fuq il-lista tal-pagi</strong>, agħżel <strong>Importa impjegati</strong>. Biex iġġib l-ammonti mingħand il-fornitur tal-pagi, iftaħ abbozz tal-kalkolu tal-pagi u agħżel <strong>Importa ammonti</strong>. Qabbel il-kolonni, iċċekkja r-ringieli u applika l-importazzjoni."
+      "Taħt <strong>Impjegati fuq il-lista tal-pagi</strong>, agħżel <strong>Importa impjegati</strong>. Biex iġġib l-ammonti mingħand il-fornitur tal-pagi, iftaħ abbozz tal-kalkolu tal-pagi u agħżel <strong>Importa ammonti</strong>. Qabbel il-kolonni, iċċekkja r-ringieli u applika l-importazzjoni.",
+      "Iftaħ <strong>Impjegati fuq il-lista tal-pagi › Importa › Importi preċedenti</strong> biex issib il-fornizzinali jew tħassar import ta’ impjegati li r-rekords tagħhom għadhom mhux użati. Wara l-import, iftaħ l-impjegat importat biex tgħaqqdu ma’ membru tat-tim magħżul. Biex tibdel il-link aktar tard, iftaħ <strong>Kuntratt</strong> tiegħu agħżel <strong>Bdel membru tat-tim</strong>.",
+      "Meta tirrevedi ringiela ta’ import li toħloq persuna ġdida, tista’ tagħżel membru tal-preswa tim biex tgħaqqad is-sign-in tiegħu."
     ]
   },
   "financePayrollPayslips": {
     "title": "Ara r-rendikonti tal-paga tiegħek",
     "text": [
       "Taħt <strong>Finanzi › Il-paga u l-ispejjeż tiegħi › Rendikonti tal-paga</strong>, ikkonferma l-identità tiegħek biex tara u tniżżel ir-rendikonti tal-paga li nħarġu għalik.",
-      "Agħżel perjodu tal-paga biex tiftaħ ir-rendikont tal-paga."
+      "Persunal awtorizzat tal-pagi jista’ jiftaħ ir-rendikonti tal-paga maħruġa mill-kalkolu temm u jikkonferma l-identità tiegħu meta jitlabih."
     ]
   },
   "financePayroll": {
     "title": "Ipproċessa l-pagi",
     "steps": [
-      "Fit-taqsima tal-finanzi, iftaħ il-lista tal-impjegati. Żid in-numru tal-impjegat u l-kundizzjonijiet tal-kuntratt bid-data li fiha jidħlu fis-seħħ.",
+      "Fit-taqsima tal-finanzi, iftaħ il-lista tal-impjegati. Żid in-numru tal-impjegat u l-kundizzjonijiet tal-kuntratt bid-data li fiha jidħlu fis-seħħ. Meta żżid xi ħadd mal-pagi, daħħal l-isem tiegħu kif għandu jidher fuq il-payslips. Li tgħaqqad is-sign-in tiegħu huwa fakultattiv. Tista’ tikkoreġi l-isem aktar tard b’reaġun. Il-payslips li ġew maħruġa jżommu l-isem li bih ġew maħruġa.",
       "Fil-Pagi agħżel <strong>Ibda kalkolu tal-pagi</strong> u agħżel l-impjegatur. Iċċekkja d-dati suġġeriti għall-ġimgħa jew għax-xahar. Jekk hemm bżonn, aġġusta l-perjodu u d-data effettiva f’<strong>Jum il-ħlas</strong>. Għall-pagi fir-Renju Unit iċċekkja wkoll id-<strong>Data tal-ħlas għat-taxxa tar-Renju Unit</strong> li tintuża għall-PAYE. Ibdel id-data tal-PAYE jekk hemm bżonn.",
       "Iftaħ ir-rekord ta’ kull persuna biex tiċċekkja l-qligħ, it-tnaqqis u l-kontribuzzjonijiet tal-impjegatur. Irreġistra s-sors meta ddaħħal l-ammonti manwalment. Biex tuża entrata regolari diġà ssettjata, agħżel <strong>Żid entrata regolari tal-paga</strong>, agħżel l-entrata u daħħal l-ammont.",
       "Iftaħ <strong>X’inbidel</strong> biex tqabbel il-paga netta mal-aħħar kalkolu komplut għall-istess impjegatur fl-istess munita. F’<strong>Totali</strong> tara s-subtotali skont id-dipartiment. Ir-rieżami juri biss il-persuni u t-totali li għandek aċċess għalihom.",
+      "Qabel l-approvazzjoni, oħloq lil kulħadd li huwa eliġibbli għall-kalkolu jew irreġistra raġuni għal kull esklużjoni. Meta tneħħi xi ħadd minn run, indika jekk huwiex dovut lura mingħajr ħlas għal dak il-perjodu jew jekk jiġix imħallas aktar tard, u żid nota. Il-ħlas iddifferit jibqa’ f’Jeħtieġ attenzjoni sakemm run imlest jkopri dawk id-data u jinkludi dik il-persuna.",
       "Segwi r-regola tal-approvazzjoni tal-kalkolu tal-pagi. Lesti l-kalkolu biex toħroġ ir-rendikonti tal-paga. Biex tikkoreġi kalkolu lest, iftħu u oħloq korrezzjoni għad-differenza."
     ],
     "after": [
+      "Iftaħ <strong>Jeħtieġ attenzjoni</strong> fuq il-paġna tal-Pagi biex issib il-kalkoli tal-pagi li tista’ tapprova jew temmi. Meta kalkolu jeħtieġ approvatur ieħor, staqsi persuna oħra bir-rwol ta’ approvazzjoni tal-pagi biex jerġa’ jirrevedih.",
+      "Biex tikkoreġi kundizzjonijiet ta’ qabel, iftaħ <strong>Kuntratt</strong> tal-impjegat agħżel <strong>Issewwi żball</strong>. Agħżel il-verżjoni, daħħal id-dettalji korretti u agħti raġuni. Irrevedi l-kalkoli tal-pagi mblukkati elenkati hemm. Għal kalkolu temm, agħżel <strong>Waqqaf korrezzjoni</strong> biex tiftaħ abbozz għad-differenza.",
+      "Wara li ħallsu barra minn Nessie, iftaħ <strong>Ħlasijiet</strong> fil-kalkolu temm u agħżel <strong>Marka bħala mħallsa</strong>. Neħħi l-persuni li għadhom ma ħallsithom. Daħħal id-data u minn fejn ħallsu, imbagħad żid referenza tal-ħlas jekk għandek waħda u żomm. Biex tħassar ir-rekord, agħti raġuni. L-oriġinal jibqa’ fit-Tarix.",
       "Ibgħat id-dikjarazzjonijiet permezz tal-fornitur tal-pagi li tuża s-soltu jew segwi l-proċedura normali tiegħek."
     ]
   },
@@ -55,6 +63,7 @@
       "<financePayrollTime>Irreġistra s-sigħat tax-xogħol u l-assenzi</financePayrollTime>",
       "<financePayrollImport>Importa impjegati jew ammonti tal-pagi</financePayrollImport>",
       "<financePayrollPayslips>Ara r-rendikonti tal-paga tiegħek</financePayrollPayslips>",
+      "<financePayrollDetails>Iċċekkja d-dettalji tal-paga tiegħek</financePayrollDetails>",
       "<financeClientBalance>Iċċekkja l-bilanċ ta’ klijent</financeClientBalance>",
       "<financeAccounts>Irrevedi l-kontijiet u ikkoreġi t-tranżazzjonijiet</financeAccounts>",
       "<financeCategories>Ikkategorizza u ittikketta t-tranżazzjonijiet</financeCategories>",
@@ -175,7 +184,8 @@
     ],
     "after": [
       "L-esportazzjoni tinkludi dettalji tad-dikjarazzjonijiet bankarji li jispiċċaw fil-perjodu magħżul u links għall-oriġinali tagħhom. Tinkludi wkoll il-krediti u l-fatturi tal-fornituri sad-data tat-tmiem, meta jkunu disponibbli. L-esportazzjoni telenka kwalunkwe taqsima li ma setgħetx tinkludi. Biex tniżżel esportazzjoni salvata li fiha krediti, għandek bżonn aċċess għal dawk ir-rekords.",
-      "Jekk it-tim għandu ammonti dovuti mill-klijenti li diġà ġew irreġistrati, tista’ tiffriża esportazzjoni qabel ma żżid kont tal-flus kontanti. Għandek bżonn permess biex tara u toħloq rekords tal-flus kontanti u biex taqra l-ammonti dovuti lit-tim."
+      "Jekk it-tim għandu ammonti dovuti mill-klijenti li diġà ġew irreġistrati, tista’ tiffriża esportazzjoni qabel ma żżid kont tal-flus kontanti. Għandek bżonn permess biex tara u toħloq rekords tal-flus kontanti u biex taqra l-ammonti dovuti lit-tim.",
+      "B’aċċess għall-esportazzjoni tal-pagi, tista’ tinkludi kalkoli tal-pagi temmi li jispiċċaw fil-xahar magħżul fiż-<strong>ZIP tat-tmiem tax-xahar</strong>. Il-fajls tal-pagi jinkludu t-totali tal-elementi tal-paga, il-lista tal-ħlasijiet u r-rendikonti tal-paga. Iftaħ kalkolu temm biex tniżżel iż-ŻIP tal-pagi tiegħu separatament."
     ]
   },
   "financeAccountingStatements": {
@@ -463,6 +473,13 @@
     "text": [
       "Iftaħ <strong>Amministrazzjoni › Settings tal-finanzi › Konfigurazzjoni tar-reġistru ġenerali</strong> u agħżel il-munita u d-data tal-bidu. Żid il-kontijiet hawn. F’<strong>Finance › General ledger</strong> irreġistra l-bilanċi tal-ftuħ għal dik id-data. Iċċekkja r-rekords u r-rati tal-kambju qabel tirreġistra, aqleb l-entrati meta jkun meħtieġ u agħlaq il-perjodu li tkun ivverifikajt.",
       "Irrevedi l-proposti tal-programmi fil-ktieb ġenerali. Iċċekkja d-dokumenti mhux irreġistrati qabel l-għeluq u rreġistra l-aġġustamenti sussegwenti f’perjodu miftuħ."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Iċċekkja d-dettalji tal-paga tiegħek",
+    "text": [
+      "Taħt <strong>Finanzi › Il-paga u l-ispejjeż tiegħi › Id-dettalji tiegħi</strong>, ikkonferma l-identità tiegħek biex tara d-dettalji tal-pagi attwali tiegħek. Agħżel <strong>Għid lill-pagi li xi ħaġa nbidlet</strong>, agħżel kategorija ubgħat it-talba. Iċċekkja r-riżultat taħt <strong>Talbiet għal bidliet</strong>. Persunal tal-pagi jista’ jerġa’ jirrevedi dawn it-talbiet minn <strong>Impjegati fuq il-lista tal-pagi</strong>.",
+      "Spjega fit-talba x’għandu jinbidel u żid id-data ta’ meta tidħol fis-seħħ il-bidla jekk tafha. Tista’ tirtira talba li għadha pendenti."
     ]
   }
 }
