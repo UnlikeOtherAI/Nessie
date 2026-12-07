@@ -11,7 +11,8 @@ import { digest, entryRecord, missing, PayrollError, payslip, periodRecord, slip
   termRecord } from './records.js'
 
 const view = payrollRules.runView
-const bookScope = (actor: AuthorizedActionContext) => ({ organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! })
+const bookScope = (actor: AuthorizedActionContext) => ({ organizationId: actor.tenant.organizationId,
+  teamId: actor.tenant.teamId! })
 async function recheckLimit(db: Prisma.TransactionClient, actor: AuthorizedActionContext, previous: string[] | null) {
   const limit = await approvalLimits(db, bookScope(actor), actor.actor.actorId)
   if (limit !== null && (previous === null || previous.some(id => !limit.includes(id))))
@@ -54,7 +55,8 @@ export async function payrollHome(db: PrismaClient, actor: AuthorizedActionConte
             select: { id: true, name: true }, orderBy: { name: 'asc' } } } })
       const today = new Date()
       return { employees: employees.map(employee => ({ id: employee.id, employerId: employee.employerId,
-        employeeNumber: employee.employeeNumber, terms: employee.terms.map(term => ({ ...termRecord(term), departmentId: term.departmentId })) })),
+        employeeNumber: employee.employeeNumber, terms: employee.terms.map(term =>
+          ({ ...termRecord(term), departmentId: term.departmentId })) })),
         periods: periods.map(p => ({ ...periodRecord(p), ...(restricted && { reason: null }) })),
         employers: choices.flatMap(e => {
           const version = e.versions.find(v => v.effectiveOn <= today) ?? e.versions.at(-1)

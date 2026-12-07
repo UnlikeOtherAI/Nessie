@@ -52,7 +52,8 @@ export const financeHelpModel = (pageId: FinanceHelpPageId, t: FinanceHelpText):
   const content = financeHelpContent[pageId]
   return {
     pageId, title: t(content.title), summary: t(content.summary),
-    groups: [...content.groups, ...(glossaryPages.has(pageId) ? [statusGlossary] : []), accessGroup].map(source => factGroup(t, source)),
+    groups: [...content.groups, ...(glossaryPages.has(pageId) ? [statusGlossary] : []),
+      accessGroup].map(source => factGroup(t, source)),
   }
 }
 

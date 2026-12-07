@@ -16,7 +16,8 @@ export async function applyImport(db: PrismaClient, actor: AuthorizedActionConte
   input:{ key:string; source:ImportSource; choices:ImportChoices; token:string }) {
   const { key,source,choices,token } = input
   const table = await readTable(source)
-  return writePayroll(db, actor, { key, action:importAction(target), intent:{ target, name:source.name, hash:table.hash, token, choices },
+  return writePayroll(db, actor, { key, action:importAction(target), intent:{ target,
+    name:source.name, hash:table.hash, token, choices },
     run:async (tx,bookId,actorId) => {
       if ((await history(tx,bookId,target,table.hash,choices.employerId)).length) return conflict()
       const context = await importContext(tx,bookId,target,choices.employerId)
@@ -37,14 +38,16 @@ export async function applyImport(db: PrismaClient, actor: AuthorizedActionConte
         } else {
           if (!period || !item.lines || !item.employeeId) return invalid()
           const old = await tx.payrollEntry.findFirst({ where:{ bookId, periodId:target, employeeId } })
-          snapshot.before = old ? { termId:old.termId, source:old.source, lines:old.lines, sourceReference:old.sourceReference,
+          snapshot.before = old ? { termId:old.termId, source:old.source,
+            lines:old.lines, sourceReference:old.sourceReference,
             gross:old.gross.toFixed(), net:old.net.toFixed(), employerLiability:old.employerLiability.toFixed() } : null
           snapshot.entryId = await saveEntry(tx,period,{ action:'entry', employeeId,periodId:target,version:context.version,
             sourceReference:source.name + ' #' + item.row, lines:item.lines },{ kind:'provider_import', importId:key,row:item.row })
         }
         snapshots.push(snapshot)
       }
-      const audit = { target, ...(period && { periodId:target }), source, hash:table.hash, columnsKey:digest(table.columns),
+      const audit = { target, ...(period && { periodId:target }), source,
+        hash:table.hash, columnsKey:digest(table.columns),
         choices, count:planned.length,snapshots }
       return { id:key, audit }
     } })
@@ -70,7 +73,8 @@ async function undoRows(tx:Tx, bookId:string, target:string, id:string, snapshot
   if (!period) return missing()
   if (period.status !== 'draft') return conflict()
   for (const s of snapshots) {
-    const current = await tx.payrollEntry.findFirst({ where:{ bookId,periodId:target,id:s.entryId,employeeId:s.employeeId,
+    const current = await tx.payrollEntry.findFirst({ where:{ bookId,
+      periodId:target,id:s.entryId,employeeId:s.employeeId,
       source:{ path:['importId'], equals:id } } })
     if (!current || !s.entryId) return conflict()
     if (s.before) await tx.payrollEntry.update({ where:{id:current.id},data:s.before })

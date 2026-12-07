@@ -20,6 +20,7 @@ export async function importContext(tx: Prisma.TransactionClient, bookId: string
     select:{ employeeId:true } })).map(e => e.employeeId)) : new Set<string>()
   return { target, employerId: employer?.id ?? null, country: employer?.country ?? null, version:period?.version ?? 0, currency:period ? PayrollCurrencySchema.parse(period.currency) : null,
     people:people.map(({ id, employeeNumber:number, terms }) => ({ id,number,
-      eligible:!period || (!!terms[0] && terms[0].currency === period.currency && terms[0].effectiveOn <= period.startOn && !overlaps.has(id)),
+      eligible:!period || (!!terms[0] && terms[0].currency === period.currency &&
+        terms[0].effectiveOn <= period.startOn && !overlaps.has(id)),
       termDates:terms.map(t => t.effectiveOn.toISOString().slice(0,10)) })) }
 }

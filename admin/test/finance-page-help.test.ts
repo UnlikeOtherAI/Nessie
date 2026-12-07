@@ -79,7 +79,7 @@ test('every live Finance route and tab variant resolves to its own help page', (
   }
   assert.deepEqual([...new Set(addresses.map(([, , page]) => page))].sort(), [...FINANCE_HELP_PAGES].sort())
 
-  const router = readFileSync(new URL('../src/router.tsx', import.meta.url), 'utf8')
+  const router = readFileSync(new URL('../src/router-finance-routes.tsx', import.meta.url), 'utf8')
   const routes = [...router.matchAll(/path: '(\/finance[^']*)'/g)].map(match => match[1]!)
     .filter(path => path !== '/finance/:screen' && path !== '/finance/live/*')
   assert.ok(routes.length >= 18, 'The router still declares the live Finance routes')

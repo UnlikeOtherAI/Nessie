@@ -36,7 +36,8 @@ async function keptReceipt(tx: Prisma.TransactionClient, bookId: string, origina
 
 /** An uploaded file and an accepted employee submission both become the same unposted receipt. */
 export async function keepReceiptOriginal(tx: Prisma.TransactionClient, bookId: string, details: Details,
-  original: { filename: string; mime: string; originalSha256: string; originalAttachmentId: string; storedSha256: string },
+  original: { filename: string; mime: string; originalSha256: string;
+    originalAttachmentId: string; storedSha256: string },
   actorId: string) {
   const receipt = await tx.financeCashReceipt.create({ data: { bookId, ...details, ...original,
     changes: { create: { kind: 'saved', revision: 1, actorId } } }, select: { id: true } })
@@ -80,7 +81,8 @@ export async function uploadCashReceipt(db: PrismaClient, files: FileService, ac
         // Saved by another request while the bytes were written: these are discarded.
         if (receiptId || !details) throw new AlreadyKept()
         resultId = await keepReceiptOriginal(writer, book.bookId, details, { originalAttachmentId: attachment.id,
-          storedSha256: written.contentDigest!, originalSha256, filename: command.filename, mime: command.mime }, sponsorUserId)
+          storedSha256: written.contentDigest!, originalSha256,
+            filename: command.filename, mime: command.mime }, sponsorUserId)
         await closeCashCommand(writer, accesses, book, key, inputHash, resultId, 'receipt')
       } })
   } catch (error) {

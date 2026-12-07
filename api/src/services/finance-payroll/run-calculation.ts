@@ -25,23 +25,28 @@ async function evaluate(tx: Prisma.TransactionClient, period:PayrollPeriod, term
   return { preview:{ ...result,previewToken:digest(evidence) },evidence }
 }
 
-export function previewPayroll(db:PrismaClient,actor:AuthorizedActionContext,periodId:string,employeeId:string,version:number) {
+export function previewPayroll(db:PrismaClient,actor:AuthorizedActionContext,
+  periodId:string,employeeId:string,version:number) {
   return withStaffPayroll(db,actor,employeeId,commandRules.entry,async (tx,{bookId,actorId}) => {
     const period = await tx.payrollPeriod.findFirst({ where:{ bookId,id:periodId } })
     if (!period) return missing()
     if (period.status !== 'draft' || period.version !== version || period.correctsPeriodId) return conflict()
     const termId = await entryTerm(tx,period,employeeId)
-    const term = await tx.payrollTerm.findUniqueOrThrow({ where:{ bookId_employeeId_id:{ bookId,employeeId,id:termId } } })
+    const term = await tx.payrollTerm.findUniqueOrThrow({ where:{ bookId_employeeId_id:{ bookId,
+      employeeId,id:termId } } })
     return PayrollPreviewSchema.parse((await evaluate(tx,period,term,actorId)).preview)
   })
 }
-export function applyPayrollPreview(db:PrismaClient,actor:AuthorizedActionContext,periodId:string,employeeId:string,raw:unknown) {
+export function applyPayrollPreview(db:PrismaClient,actor:AuthorizedActionContext,
+  periodId:string,employeeId:string,raw:unknown) {
   if (actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId || actor.actionContext.agentId || actor.actionContext.toolId) {
     throw new FinanceNativeAccessError('person_required')
   }
   const { key,expectedVersion:version,previewToken } = PayrollApplyRequestSchema.parse(raw)
-  return saveCalculatedPayrollEntry(db,actor,{ key,periodId,employeeId,version,intent:{ previewToken } },async (tx,period,term) => {
-    const employee = await tx.payrollEmployee.findFirstOrThrow({ where:{ id:employeeId,bookId:period.bookId },select:{uoaSubject:true} })
+  return saveCalculatedPayrollEntry(db,actor,{ key,periodId,employeeId,version,
+    intent:{ previewToken } },async (tx,period,term) => {
+    const employee = await tx.payrollEmployee.findFirstOrThrow({ where:{ id:employeeId,
+      bookId:period.bookId },select:{uoaSubject:true} })
     if (employee.uoaSubject && employee.uoaSubject === actor.actionContext.uoaIdentity?.subject) throw new FinanceNativeAccessError('authority_denied')
     const { preview,evidence } = await evaluate(tx,period,term,actor.actor.actorId)
     if (preview.status !== 'calculated' || !evidence || preview.previewToken !== previewToken) return conflict()

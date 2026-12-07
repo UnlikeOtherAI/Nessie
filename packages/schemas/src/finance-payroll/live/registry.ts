@@ -27,13 +27,16 @@ function add(country: string, version: string, calculate: Calculate, fields: Fac
   const earnings = field('basePayConfirmed','confirmation',
     'Check the pay and contract record. The base pay at this frequency is the full gross cash earnings for this payment.',
     value => value === true,[true])
-  policies.push({ country, version, calculate, fields:[earnings,...fields], baseKeys: keys.filter(k => baseKeys.includes(k)),
+  policies.push({ country, version, calculate, fields:[earnings,...fields],
+    baseKeys: keys.filter(k => baseKeys.includes(k)),
     frequency: country === 'GB' ? 'both' : country === 'IE' ? 'weekly' : 'monthly', from, through })
 }
 function fromSchema(schema: z.AnyZodObject, version: string, calculate: Calculate, from?: string, through?: string) {
-  add(schema.shape.country.value, version, calculate, schemaFields(schema.shape), Object.keys(schema.shape), from, through)
+  add(schema.shape.country.value, version, calculate, schemaFields(schema.shape),
+    Object.keys(schema.shape), from, through)
 }
-fromSchema(PayrollInputSchema, UK_PAYROLL_2026_27.version, calculateUK2026, UK_PAYROLL_2026_27.effectiveFrom, UK_PAYROLL_2026_27.effectiveThrough)
+fromSchema(PayrollInputSchema, UK_PAYROLL_2026_27.version, calculateUK2026,
+  UK_PAYROLL_2026_27.effectiveFrom, UK_PAYROLL_2026_27.effectiveThrough)
 for (const country of Object.keys(euBalticPayrollInputSchemas) as (keyof typeof euBalticPayrollInputSchemas)[]) {
   add(country, country + '-2026-monthly-v1', calculateEuBalticPayroll, balticFields(country), ['country','currency','gross','payDate'])
 }
@@ -66,7 +69,8 @@ for (const country of Object.keys(centralVersions) as (keyof typeof centralVersi
     if (f.type === 'literal') return field(key,'confirmation',f.description,v => v === f.value,[f.value])
     if (f.type === 'money') return field(key,'money',f.description,v => {
       const n = parseMoney(v)
-      return n !== undefined && n >= parseMoney(f.minimum)! && n <= parseMoney(f.maximum)! && (!f.wholeUnits || n % 100n === 0n)
+      return n !== undefined && n >= parseMoney(f.minimum)! &&
+        n <= parseMoney(f.maximum)! && (!f.wholeUnits || n % 100n === 0n)
     })
     if (f.type !== 'boolean') throw new Error('Unmapped Central European payroll field ' + key)
     return field(key,'boolean',f.description,v => typeof v === 'boolean')

@@ -32,7 +32,8 @@ export function PayLines({ entry, currency }: { entry: PayrollEntry; currency: P
   </>
 }
 
-export function PersonRun({ run, workerId, session }: { run: PayrollDetail; workerId: string; session: PayrollSession }) {
+export function PersonRun({ run, workerId, session }: { run: PayrollDetail;
+  workerId: string; session: PayrollSession }) {
   const { t } = usePayrollCopy()
   const date = useDateLabel()
   const open = useOpenRoute()
@@ -60,12 +61,14 @@ export function PersonRun({ run, workerId, session }: { run: PayrollDetail; work
   </PayrollPage>
 }
 
-function EntryForm({ run, employeeId, entry, session, close }: { run: PayrollDetail; employeeId: string; entry?: PayrollEntry
+function EntryForm({ run, employeeId, entry, session, close }: { run: PayrollDetail;
+  employeeId: string; entry?: PayrollEntry
   session: PayrollSession; close: () => void }) {
   const { t } = usePayrollCopy()
   const [version] = useState(run.version)
   const blank = (): PayrollLine => ({ kind: 'earning', label: '', amount: '' })
-  const [lines, setLines] = useState(() => (entry?.lines ?? [blank()]).map(line => ({ line, key: crypto.randomUUID() })))
+  const [lines, setLines] = useState(() => (entry?.lines ?? [blank()])
+    .map(line => ({ line, key: crypto.randomUUID() })))
   const change = (key: string, patch: Partial<PayrollLine>) => setLines(old =>
     old.map(row => row.key === key ? { ...row, line: { ...row.line, ...patch } } : row))
   return <CommandForm session={session} submit={t('saveAmounts')} saved={() => { close(); session.refresh() }}

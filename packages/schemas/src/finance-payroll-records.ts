@@ -36,7 +36,8 @@ export const PayrollCommandSchema = z.discriminatedUnion('action', [
 ])
 export type PayrollCommand = z.infer<typeof PayrollCommandSchema>
 export const PayrollRequestSchema = z.object({ key: id, command: PayrollCommandSchema }).strict()
-export const PayrollEmployeeSchema = z.object({ id, employerId: id.nullable(), employeeNumber, terms: z.array(terms.extend({ id, departmentId: id.nullable().optional() })) }).strict()
+export const PayrollEmployeeSchema = z.object({ id, employerId: id.nullable(), employeeNumber,
+  terms: z.array(terms.extend({ id, departmentId: id.nullable().optional() })) }).strict()
 export const PayrollPeriodSchema = period.extend({ id, employerId: id.optional(), version, status: z.enum(['draft', 'approved', 'finalized']),
   correctsPeriodId: id.nullable(), reason: text(250).nullable() })
 const source = z.discriminatedUnion('kind', [
@@ -45,12 +46,18 @@ const source = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('calculated'), rulesVersion: text(200),
     evidenceDigest: z.string().regex(/^[a-f0-9]{64}$/) }).strict(),
 ])
-export const PayrollEntrySchema = entry.extend({ lines: z.array(line.extend({ time: TimeLineSourceSchema.optional() })).min(1).max(2048), id, termId: id, employeeNumber, source, gross: FinanceAmountSchema,
+export const PayrollEntrySchema = entry.extend({ lines: z.array(line.extend({
+  time: TimeLineSourceSchema.optional() })).min(1).max(2048), id, termId: id,
+  employeeNumber, source, gross: FinanceAmountSchema,
   net: FinanceAmountSchema, employerLiability: FinanceAmountSchema })
-export const PayrollDetailSchema = PayrollPeriodSchema.extend({ entries: z.array(PayrollEntrySchema), outsideDepartmentCount: z.number().int().nonnegative(), canApprove: z.boolean() })
-export const PayrollAccessSchema = z.object({ organizationId: id, teamId: id, peopleVisible: z.boolean(), runsVisible: z.boolean(),
+export const PayrollDetailSchema = PayrollPeriodSchema.extend({ entries: z.array(PayrollEntrySchema),
+  outsideDepartmentCount: z.number().int().nonnegative(), canApprove: z.boolean() })
+export const PayrollAccessSchema = z.object({ organizationId: id, teamId: id,
+  peopleVisible: z.boolean(), runsVisible: z.boolean(),
   actions: z.array(z.enum(PAYROLL_RUN_ACTIONS)), allowedCommands: z.array(z.enum(commandNames)) }).strict()
-export const PayrollHomeSchema = PayrollAccessSchema.extend({ employers: z.array(z.object({ id, country: z.string(), legalName: text(160), departments: z.array(z.object({ id, name: text(160) })) })), employees: z.array(PayrollEmployeeSchema), periods: z.array(PayrollPeriodSchema),
+export const PayrollHomeSchema = PayrollAccessSchema.extend({ employers: z.array(z.object({ id,
+  country: z.string(), legalName: text(160), departments: z.array(z.object({ id, name: text(160) })) })),
+  employees: z.array(PayrollEmployeeSchema), periods: z.array(PayrollPeriodSchema),
   filing: z.literal('unsupported'), payment: z.literal('unsupported') })
 export const PayrollReceiptSchema = z.object({ key: id, id }).strict()
 export type PayrollAccess = z.infer<typeof PayrollAccessSchema>
