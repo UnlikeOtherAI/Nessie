@@ -122,7 +122,9 @@ test('payroll details and correction history require current employee proof or s
   t.after(() => db.$disconnect())
   const org = await db.organization.create({ data: { externalOrgId: randomUUID() } })
   const project = await db.project.create({ data: { organizationId: org.id, name: 'Payroll details fixture' } })
-  const team = await db.team.create({ data: { projectId: project.id, externalOrgId: org.externalOrgId, externalTeamId: randomUUID() } })
+  const team = await db.team.create({
+    data: { projectId: project.id, externalOrgId: org.externalOrgId, externalTeamId: randomUUID() },
+  })
   const scope = { organizationId: org.id, teamId: team.id }
   const book = await db.payrollBook.create({ data: scope })
   const member = async () => {
