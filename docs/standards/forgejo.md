@@ -116,9 +116,10 @@ Windows runner exists.
 
 ## Checks
 
-Build-1 runs six Linux jobs at once. They belong to the candidate being
-checked. When the queue is idle, four of the six slots also take the nightly
-run on `main`, which runs every check with nothing replayed from a cache.
+Build-1 runs one Linux job in each enabled slot. Three slots are enabled and
+six are registered. The jobs belong to the candidate being checked. When the
+queue is idle, every slot after the first two also takes the nightly run on
+`main`, which runs every check with nothing replayed from a cache.
 Nothing else is run: a job queued for any other branch waits until Forgejo
 cancels it as abandoned, after a day.
 
@@ -182,8 +183,12 @@ CPUs and 16 GiB of RAM, and is rebuilt by its slot when it stops answering.
    ```bash
    systemctl daemon-reload
    systemctl enable --now nessie-ci-cache.service nessie-ci-cache-limit.timer
-   systemctl enable --now nessie-ci@{1,2,3,4,5,6}.timer
+   systemctl enable --now nessie-ci@{1,2,3}.timer
    ```
+
+   Enable `nessie-ci@4.timer` to `nessie-ci@6.timer` as well to run more jobs
+   at once. A slot may use four CPUs and 16 GiB, and build-1 has 12 CPUs and
+   60 GiB, so watch memory during a full run before keeping more than three.
 
    Each slot's journal (`journalctl -u nessie-ci@3.service`) records dispatch
    errors. The cache lives in `/var/cache/nessie-forgejo/shared`. The daily
