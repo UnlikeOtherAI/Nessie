@@ -538,7 +538,7 @@ requireDb('daily hours use dated rates and provider leave pay, stay private and 
 })
 
 requireDb('changing a payroll member never transfers a sealed payslip to the replacement', async t => {
-  const f = await setup(t)
+  const f = await setup(t, [])
   const { employeeId, entry, periodId } = await f.draft(null, f.seed)
   const subject = randomUUID(), replacement = randomUUID()
   const binding = { organizationId: f.org.id, teamId: f.team.id, uoaSubject: subject }
