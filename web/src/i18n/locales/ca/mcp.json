@@ -370,7 +370,7 @@
         "Una persona obre aquella URI amb la sessió iniciada, a <code>/settings/security</code>. Veu quin agent ho demana, com a quin compte treballaria, fins quan, i exactament què podria fer —i tria <strong>Permet</strong> o <strong>No permetis</strong>.",
         "L'agent sondeja <code>POST /mcp/auth/token</code> amb el <code>deviceCode</code>, respectant <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> i <code>access_denied</code>. En cas d'èxit, rep <code>{ access_token, token_type, scope, expires_at }</code>. Un agent que ha començat amb <code>\"refresh\": true</code> rep també <code>refresh_token</code> i <code>expires_in</code>, es renova a la mateixa ruta i manté la connexió mentre s'usa."
       ],
-      "humanStep": "En qualsevol cas hi ha un pas humà, perquè la credencial hereta els drets d'una persona, de manera que una persona ha de triar deixar-los. Aquí no es crea accés de la nada. Connectar també es pot desactivar per a tota una organització a <code>/admin/security?tab=programs</code>, i aquesta resposta es comprova quan algú permet una connexió, no quan un agent en comença una."
+      "humanStep": "Tots els permisos sol·licitats estan seleccionats. Desmarca la casella per triar-los un per un, o marca’ls tots i treu els que no vulguis concedir. En el mode de selecció individual no hi ha cap permís marcat al principi. En qualsevol cas hi ha un pas humà, perquè la credencial hereta els drets d'una persona, de manera que una persona ha de triar deixar-los. Aquí no es crea accés de la nada. Connectar també es pot desactivar per a tota una organització a <code>/admin/security?tab=programs</code>, i aquesta resposta es comprova quan algú permet una connexió, no quan un agent en comença una."
     },
     "discovery": {
       "heading": "Descoberta",
@@ -388,17 +388,17 @@
         "documentsRead": "Llegeix espais de coneixement, documents, fulls de càlcul i taules accessibles.",
         "documentsWrite": "Crea espais de documents d'equip i edita documents i fulls de càlcul. Canvia taules i elimina files, columnes o taules. Gestiona la política d'acompartiment i revoca enllaços públics quan sigui permès.",
         "clientsRead": "Llegeix converses, contactes, butlletins informatius, informes d'entrega i configuracions de canal als quals pots accedir.",
-        "clientsWrite": "Gestiona converses, contactes, respostes desades, canals, agents de canal i signatures de correu electrònic. Prepara imports i butlletins informatius, elimina esborranys i cancel·la enviaments programats.",
-        "clientsSend": "Envia missatges i sortides revisades. Envia, programa, prova o reprèn butlletins informatius, o crea un esborrany de reenviament. Resol l'audiència abans d'enviar o programar.",
-        "websiteTools": "Les eines de pàgina del lloc web registrat de l'equip, operades en un navegador allotjat que pots controlar. Mai no es marca tret que la persona el marqui",
+        "clientsWrite": "Gestiona converses, contactes, respostes desades, canals, agents de canal i signatures de correu electrònic. Prepara imports i butlletins informatius, elimina esborranys i cancel·la enviaments programats. Prepara esborranys per reenviar butlletins.",
+        "clientsSend": "Envia missatges i sortides revisades. Envia, programa, prova o reprèn butlletins informatius. Resol l'audiència abans d'enviar o programar.",
+        "websiteTools": "Les eines de pàgina del lloc web registrat de l'equip, operades en un navegador allotjat que pots controlar.",
         "agentsRead": "Els agents que pots veure, com està configurat cadascun i a quins subagents delega feina",
-        "agentsWrite": "Crea i gestiona agents, incloent-hi habilitats, subagents, canals, disparadors i eines. Les edicions bàsiques de fitxers utilitzen l'àmbit d'escriptura de documents i requereixen autorització per editar aquest agent. La publicació requereix aprovació.",
+        "agentsWrite": "Crea i gestiona agents, incloent-hi habilitats, subagents, canals, disparadors i eines. Edita <code>AGENTS.md</code> i <code>personality.md</code> dels agents que tens permís per editar en aquell moment. La publicació requereix aprovació.",
         "calendarRead": "El calendari de l’equip tal com el mostra cadascú, quan les persones estan lliures alhora, i el teu propi horari laboral i les teves absències",
         "calendarWrite": "Canvia disponibilitat i visibilitat, programa reunions que conviden assistents, i crea, edita o elimina calendaris i esdeveniments desats a Nessie.",
         "codingSessionsRead": "Llegeix converses de codificació i fitxers permesos en ordinadors connectats, subjecte a l'accés a cada conversa.",
         "codingSessionsExecute": "Inicia i controla feines de codificació, sol·licita imports retinguts i revoca autoritzacions d'import quan sigui permès. La feina de codificació pot modificar fitxers o executar ordres. Llegir l'historial requereix el seu propi permís.",
-        "financeRead": "Llegeix els registres financers, els informes i les previsualitzacions de conversió de moneda de l'equip seleccionat dins dels teus permisos. Els detalls dels clients també requereixen Llegar clients.",
-        "financeWrite": "Prepara registres financers i desa la configuració d'informes, les exportacions i els esborranys de factures. Revisar CSV bancaris i llegir exportacions d'informes desades requereix tots dos àmbits financers. Una persona igualment importa els extractes i aprova les accions financeres.",
+        "financeRead": "Llegeix els registres financers, els informes i les previsualitzacions de conversió de moneda de l'equip seleccionat dins dels teus permisos. Els detalls dels clients també requereixen Llegar clients. Previsualitza CSV bancaris, cerca rebuts coincidents i descarrega informes desats.",
+        "financeWrite": "Prepara registres financers i desa la configuració d'informes, les exportacions i els esborranys de factures. Una persona igualment importa els extractes i aprova les accions financeres.",
         "mailRead": "Cerca i llegeix correus en directe als bucs de correu que tu aprovis o que l'opció d'accés al compte posa a la teva disposició."
       },
       "missingScope": "Una crida sense l'àmbit que necessita torna com a resultat d'eina que nomena l'àmbit que cal demanar, no com a error de transport, perquè el model pugui informar de quelcom útil en lloc de tornar a intentar-ho contra una paret.",
@@ -426,7 +426,7 @@
       "intro": "Algunes accions tenen requisits separats.",
       "items": [
         "Els disparadors privats només són visibles per al seu propietari i habitualment s'executen com a aquesta persona. Els disparadors d'equip habitualment s'executen com a l'agent. Els webhooks de Sentry i els disparadors de flux de treball tenen la seva pròpia autorització. Els canvis de disparadors MCP també requereixen accés de propietari o administrador de l'organització.",
-        "Els informes del butlletí són només de lectura. Un reenviament crea un esborrany. Resol la nova audiència abans del lliurament.",
+        "Els informes del butlletí són només de lectura. Resol la nova audiència abans del lliurament.",
         "Aprova la publicació de documents a Nessie. Les accions Financeres com registrar diners, validar extractes i emetre o enviar factures encara requereixen una persona."
       ]
     }

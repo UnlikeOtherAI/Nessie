@@ -370,7 +370,7 @@
         "Osclaíonn duine an URI sin agus é logáilte isteach, ag <code>/settings/security</code>. Feiceann siad cén gníomhaire atá ag iarraidh, cé a chuntas a oibreodh sé mar, go dtí cathain, agus go díreach cad a bheidh sé in ann a dhéanamh — agus roghnaíonn siad <strong>Ceadaigh</strong> nó <strong>Ná ceadaigh</strong>.",
         "Vótálann an gníomhaire <code>POST /mcp/auth/token</code> leis an <code>deviceCode</code>, ag urramú <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> agus <code>access_denied</code>. Ar an rath faigheann sé <code>{ access_token, token_type, scope, expires_at }</code>. Faigheann gníomhaire a thosaigh le <code>\"refresh\": true</code> <code>refresh_token</code> agus <code>expires_in</code> freisin, athnuaíonn sé ag an gcéanna críochphointe, agus coinníonn sé a nasc fad a úsáidtear é."
       ],
-      "humanStep": "Ar aon chuma tá céim dhaonna ann, mar tagann an dintiúr le cearta duine, mar sin caithfidh duine a roghnú iad a thabhairt ar iasacht. Ní chruthaíonn rud ar bith anseo rochtain as nialas. Is féidir nascadh a chasadh as go hiomlán d’eagraíocht ar fad ag <code>/admin/security?tab=programs</code>, agus seiceáiltear an freagra sin nuair a cheadaíonn duine nasc, ní nuair a thosaíonn gníomhaire ar cheann."
+      "humanStep": "Bíonn gach cead a iarrtar roghnaithe ar dtús. Bain an tic chun iad a roghnú ceann ar cheann, nó roghnaigh iad go léir agus bain na cinn nach mian leat a thabhairt. Nuair a roghnaíonn tú ceadanna ceann ar cheann, níl aon chead roghnaithe ar dtús. Ar aon chuma tá céim dhaonna ann, mar tagann an dintiúr le cearta duine, mar sin caithfidh duine a roghnú iad a thabhairt ar iasacht. Ní chruthaíonn rud ar bith anseo rochtain as nialas. Is féidir nascadh a chasadh as go hiomlán d’eagraíocht ar fad ag <code>/admin/security?tab=programs</code>, agus seiceáiltear an freagra sin nuair a cheadaíonn duine nasc, ní nuair a thosaíonn gníomhaire ar cheann."
     },
     "discovery": {
       "heading": "Aimsiú",
@@ -388,17 +388,17 @@
         "documentsRead": "Léigh spásanna eolais, doiciméid, leathanaigh oibre agus táblaithe atá inrochtana.",
         "documentsWrite": "Cruthaigh spásanna doiciméad foirne agus cuir doiciméid agus leathanaigh oibre in eagar. Athraigh táblaithe agus scrios róga, colún nó tábla. Bainistigh polasaí comhroinnte agus cealaigh naisc phoiblí áit a cheadaítear é.",
         "clientsRead": "Léigh comhráite, teagmhálaithe, nuachtlitreacha, tuairiscí seachadta agus socruithe chainéal is féidir leat teacht orthu.",
-        "clientsWrite": "Bainistigh comhráite, teagmhálaithe, freagraí sábháilta, chainéil, gníomhairí chainéil agus síniúcháin ríomhphoist. Ullmhaigh onnmhairiúcháin agus nuachtlitreacha, scrios dréachtaí agus cealaigh seolta sceidealta.",
-        "clientsSend": "Seol teachtaireachtaí agus amachrocht a rinneadh athbhreithniú air. Seol, sceideal, tástáil nó lean ar aghaidh le nuachtlitreacha, nó cruthaigh dréacht atsheolta. Réitigh an spóirlíon sula seoltar é nó sula sceidilítear é.",
-        "websiteTools": "Uirlisí leathanaigh shuíomh clárúcháin do fhoirne, a oibrítear i mbrabhsálaí óstáilte is féidir leat a rialú. Ní chliceáiltear riamh é mura gcliceálann an duine é",
+        "clientsWrite": "Bainistigh comhráite, teagmhálaithe, freagraí sábháilta, chainéil, gníomhairí chainéil agus síniúcháin ríomhphoist. Ullmhaigh onnmhairiúcháin agus nuachtlitreacha, scrios dréachtaí agus cealaigh seolta sceidealta. Ullmhaigh dréachtaí chun nuachtlitreacha a athsheoladh.",
+        "clientsSend": "Seol teachtaireachtaí agus amachrocht a rinneadh athbhreithniú air. Seol, sceideal, tástáil nó lean ar aghaidh le nuachtlitreacha. Réitigh an spóirlíon sula seoltar é nó sula sceidilítear é.",
+        "websiteTools": "Uirlisí leathanaigh shuíomh clárúcháin do fhoirne, a oibrítear i mbrabhsálaí óstáilte is féidir leat a rialú.",
         "agentsRead": "Na gníomhairí a fheiceann tú, conas atá gach ceann socraithe, agus na fo-ghníomhairí a thugann obair dóibh",
-        "agentsWrite": "Cruthaigh agus bainistigh gníomhairí, lena n-áirítear scileanna, fho-ghníomhairí, chainéil, treisrithe agus uirlisí. Úsáidtear raon scríofa an doiciméid le haghaidh bunathruithe comhaid, agus teastaíonn údarú chun an gníomhaire sin a chur in eagar. Teastaíonn formheas le haghaidh foilsithe.",
+        "agentsWrite": "Cruthaigh agus bainistigh gníomhairí, lena n-áirítear scileanna, fho-ghníomhairí, chainéil, treisrithe agus uirlisí. Cuir <code>AGENTS.md</code> agus <code>personality.md</code> in eagar do ghníomhairí a bhfuil cead agat iad a chur in eagar faoi láthair. Teastaíonn formheas le haghaidh foilsithe.",
         "calendarRead": "Féilire d'fhoirne mar a thaispeánann gach duine é, na hamanna ina bhfuil daoine saor le chéile, agus d'uaireanta oibre féin agus d'am saoire",
         "calendarWrite": "Athraigh infhaighteacht agus infheictheacht, sceideal comhtháthuithe a ionfhabhtaíonn aistirí, agus cruthaigh, cuir in eagar nó scrios féilireacha agus imeachtaí atá coinnithe i Nessie.",
         "codingSessionsRead": "Léigh comhráite códála agus comhaid ceadaithe ar ríomhairí nasctha, de réir rochtana ar gach comhrá ar leith.",
         "codingSessionsExecute": "Tosaigh agus rialaigh obair chódála, iarr onnmhairiúcháin choinnithe agus cealaigh deontais onnmhairithe má cheadaítear é. Is féidir le hobair chódála comhaid a athrú nó treoracha a rith. Teastaíonn cead ar leith chun stair a léamh.",
-        "financeRead": "Léigh taifid Airgeadais, tuairiscí agus réamhamharcí tiontaithe airgid an fhoirne roghnaithe laistigh de do ceadanna. Teastaíonn Léamh Cliant chun sonraí cliant a léamh freisin.",
-        "financeWrite": "Ullmhaigh taifid Airgeadais agus sábháil socruithe tuairiscithe, onnmhairtí agus dréachtaí sonrasc. Teastaíonn an dá raon Airgeadais chun CSVanna bainc a athbhreithniú agus onnmhairtí tuairiscí sábháilte a léamh. Fósain duine a onnmhairíonn ráitis agus a fheicheann gníomhartha airgeadais.",
+        "financeRead": "Léigh taifid Airgeadais, tuairiscí agus réamhamharcí tiontaithe airgid an fhoirne roghnaithe laistigh de do ceadanna. Teastaíonn Léamh Cliant chun sonraí cliant a léamh freisin. Réamhamharc ar CSVanna bainc, aimsigh admhálacha meaitseála agus íoslódáil tuairiscí sábháilte.",
+        "financeWrite": "Ullmhaigh taifid Airgeadais agus sábháil socruithe tuairiscithe, onnmhairtí agus dréachtaí sonrasc. Fósain duine a onnmhairíonn ráitis agus a fheicheann gníomhartha airgeadais.",
         "mailRead": "Cuardaigh agus léam ríomhphoist bheo i mboscaí poist a cheadaí tú nó a bhíonn ar fáil ag an socrú rochtana cuntais."
       },
       "missingScope": "Tagann glao gan an scóip a theastaíonn uaidh ar ais mar thoradh uirlise a ainmníonn an scóip le hiarraidh, in ionad earráid iompair, ionas gur féidir leis an tsamhail rud úsáideach a thuairisciú in ionad athiarraidh i mballa.",
@@ -426,7 +426,7 @@
       "intro": "Tá ceannacha ar leith ag baint le roinnt gníomhartha.",
       "items": [
         "Ní fheictear treisrithe príobháideacha ach dá n-úinéir agus de ghnáth ritheadar mar an duine sin. De ghnáth rithear treisrithe ar fud an fhoirne mar an gníomhaire. Tá údarú féin ag webhooks Sentry agus ag treisrithe sreabhadh oibre. Teastaíonn rochtain ar úinéir nó ar bhainisteoir an eagraíochta chun athruithe treisrithe MCP a dhéanamh freisin.",
-        "Tá tuairiscí nuachtlitir le léamh amháin. Cruthaigh athsheoladh dréacht. Réitigh an lucht éisteachta nua sula seoltar.",
+        "Tá tuairiscí nuachtlitir le léamh amháin. Réitigh an lucht éisteachta nua sula seoltar.",
         "Ceadaigh poiblíú doiciméad i Nessie. Teastaíonn duine fós le haghaidh gníomhartha Airgeadais ar nós airgead a thaifeadadh, ráitis a shíníú, agus sonraí a eisiúint nó a sheoladh."
       ]
     }

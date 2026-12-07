@@ -370,7 +370,7 @@
         "Seseorang membuka URI itu saat sudah masuk, di <code>/settings/security</code>. Mereka melihat agen mana yang meminta, sebagai akun siapa ia akan bekerja, sampai kapan, dan persis apa yang dapat dilakukannya — lalu mereka memilih <strong>Izinkan</strong> atau <strong>Jangan izinkan</strong>.",
         "Agen melakukan polling ke <code>POST /mcp/auth/token</code> dengan <code>deviceCode</code>, menghormati <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code>, dan <code>access_denied</code>. Saat berhasil, ia menerima <code>{ access_token, token_type, scope, expires_at }</code>. Agen yang dimulai dengan <code>\"refresh\": true</code> juga menerima <code>refresh_token</code> dan <code>expires_in</code>, memperbarui di rute yang sama, dan mempertahankan koneksinya selama masih digunakan."
       ],
-      "humanStep": "Dalam kedua cara, ada langkah manusia, karena kredensial mewarisi hak seseorang, sehingga seseorang harus memilih untuk meminjamkannya. Tidak ada yang di sini menciptakan akses dari ketiadaan. Penghubungan juga dapat dimatikan untuk seluruh organisasi di <code>/admin/security?tab=programs</code>, dan jawaban itu diperiksa ketika seseorang mengizinkan sebuah koneksi, bukan ketika agen memulainya."
+      "humanStep": "Semua izin yang diminta sudah dipilih. Hapus centang untuk memilih satu per satu, atau pilih semua lalu hapus izin yang tidak ingin Anda berikan. Dalam mode pilihan satu per satu, tidak ada izin yang dicentang pada awalnya. Dalam kedua cara, ada langkah manusia, karena kredensial mewarisi hak seseorang, sehingga seseorang harus memilih untuk meminjamkannya. Tidak ada yang di sini menciptakan akses dari ketiadaan. Penghubungan juga dapat dimatikan untuk seluruh organisasi di <code>/admin/security?tab=programs</code>, dan jawaban itu diperiksa ketika seseorang mengizinkan sebuah koneksi, bukan ketika agen memulainya."
     },
     "discovery": {
       "heading": "Penemuan",
@@ -388,17 +388,17 @@
         "documentsRead": "Lire les espaces de connaissances, documents, tableurs et tableaux accessibles.",
         "documentsWrite": "Créer des espaces de documents d'équipe et modifier les documents et les tableurs. Modifier les tableaux et supprimer des lignes, des colonnes ou des tableaux. Gérer la politique de partage et révoquer les liens publics lorsque cela est autorisé.",
         "clientsRead": "Lire les conversations, les contacts, les newsletters, les rapports de diffusion et les paramètres de canal auxquels vous avez accès.",
-        "clientsWrite": "Gérer les conversations, les contacts, les réponses enregistrées, les canaux, les agents de canal et les signatures d'e-mail. Préparer les imports et les newsletters, supprimer les brouillons et annuler des envois programmés.",
-        "clientsSend": "Envoyer des messages et des campagnes validées. Envoyer, programmer, tester ou reprendre des newsletters, ou créer un brouillon de réenvoi. Déterminez le public cible avant l'envoi ou la programmation.",
-        "websiteTools": "Alat halaman dari situs web tim Anda yang terdaftar, dioperasikan di peramban yang di-host yang boleh Anda kendalikan. Tidak pernah dicentang kecuali orang itu mencentangnya",
+        "clientsWrite": "Kelola percakapan, kontak, balasan tersimpan, kanal, agen kanal, dan tanda tangan email. Impor kontak, siapkan buletin, hapus draf, dan batalkan pengiriman terjadwal. Siapkan draf untuk mengirim ulang buletin.",
+        "clientsSend": "Kirim pesan dan kampanye yang sudah ditinjau. Kirim, jadwalkan, uji, atau lanjutkan pengiriman buletin. Tentukan penerima sebelum mengirim atau menjadwalkan.",
+        "websiteTools": "Alat halaman dari situs web tim Anda yang terdaftar, dioperasikan di peramban yang di-host yang boleh Anda kendalikan.",
         "agentsRead": "Agen yang dapat Anda lihat, cara pengaturannya, dan sub-agen yang diberinya pekerjaan",
-        "agentsWrite": "Créer et gérer des agents, y compris les compétences, les sous-agents, les canaux, les déclencheurs et les outils. Les modifications principales de fichiers utilisent la portée d'écriture de documents et requièrent l'autorisation de modifier cet agent. La publication requiert une approbation.",
+        "agentsWrite": "Buat dan kelola agen, termasuk keahlian, subagen, kanal, pemicu, dan alat. Edit <code>AGENTS.md</code> dan <code>personality.md</code> milik agen yang saat ini boleh Anda edit. Publikasi memerlukan persetujuan.",
         "calendarRead": "Kalender tim Anda sejauh yang dibagikan tiap orang, kapan orang-orang bebas bersama, serta jam kerja dan waktu libur Anda sendiri",
         "calendarWrite": "Modifier la disponibilité et la visibilité, programmer des réunions qui invitent des invités, et créer, modifier ou supprimer des calendriers et des événements conservés dans Nessie.",
         "codingSessionsRead": "Lire les conversations de codage et les fichiers autorisés sur les ordinateurs connectés, sous réserve de l'accès à chaque conversation.",
         "codingSessionsExecute": "Lancer et contrôler le travail de codage, demander des imports conservés et révoquer les autorisations d'import lorsque cela est autorisé. Le travail de codage peut modifier des fichiers ou exécuter des commandes. La lecture de l'historique nécessite sa propre autorisation.",
-        "financeRead": "Lire les enregistrements financiers, les rapports et les aperçus de conversion de devises de l'équipe sélectionnée dans le cadre de vos autorisations. Les coordonnées des clients requièrent également la lecture des Clients.",
-        "financeWrite": "Préparer les enregistrements financiers et enregistrer les paramètres de reporting, les exports et les brouillons de factures. La révision des CSV bancaires et la lecture des exports de rapports enregistrés requièrent les deux portées Financières. Une personne importe toujours les relevés et approuve les actions financières.",
+        "financeRead": "Baca catatan keuangan, laporan, dan pratinjau konversi mata uang dari tim yang dipilih sesuai izin Anda. Informasi klien juga memerlukan izin baca Klien. Pratinjau CSV bank, cari kuitansi yang cocok, dan unduh laporan tersimpan.",
+        "financeWrite": "Siapkan catatan keuangan serta simpan pengaturan laporan, ekspor, dan draf faktur. Pengguna tetap harus mengimpor rekening koran dan menyetujui tindakan keuangan.",
         "mailRead": "Live-Nachrichten in den Postfächern durchsuchen und lesen, die Sie freigeben oder auf die die Kontozugriffseinstellung Zugriff gewährt."
       },
       "missingScope": "Pemanggilan tanpa cakupan yang dibutuhkannya dikembalikan sebagai hasil alat yang menyebut cakupan yang harus diminta, bukan sebagai galat transport, sehingga model dapat melaporkan sesuatu yang berguna alih-alih mencoba ulang sampai menabrak tembok.",
@@ -426,7 +426,7 @@
       "intro": "Certaines actions ont des exigences distinctes.",
       "items": [
         "Les déclencheurs privés ne sont visibles que par leur propriétaire et s'exécutent habituellement en son nom. Les déclencheurs d'équipe s'exécutent habituellement au nom de l'agent. Les webhooks Sentry et les déclencheurs de flux de travail ont leur propre autorité. Les modifications de déclencheurs MCP requièrent également un accès de propriétaire ou d'administrateur de l'organisation.",
-        "Les rapports d'infolettre sont en lecture seule. Un renvoi crée un brouillon. Résolvez le nouveau public avant l'envoi.",
+        "Laporan buletin hanya dapat dibaca. Tentukan penerima baru sebelum mengirim.",
         "Approuver la publication de documents dans Nessie. Les actions financières telles que l'enregistrement de montants, la validation de relevés et l'émission ou l'envoi de factures nécessitent toujours une personne."
       ]
     }

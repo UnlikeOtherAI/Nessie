@@ -370,7 +370,7 @@
         "En person öppnar den URI:n medan de är inloggade, på <code>/settings/security</code>. De ser vilken agent som frågar, vars konto den skulle arbeta som, till när, och exakt vad den skulle kunna göra — och väljer <strong>Tillåt</strong> eller <strong>Tillåt inte</strong>.",
         "Agenten pollar <code>POST /mcp/auth/token</code> med <code>deviceCode</code>, och respekterar <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> och <code>access_denied</code>. Vid lyckat resultat får den <code>{ access_token, token_type, scope, expires_at }</code>. En agent som startade med <code>\"refresh\": true</code> får också <code>refresh_token</code> och <code>expires_in</code>, förnyar via samma rutt och behåller sin anslutning så länge den används."
       ],
-      "humanStep": "Hur som helst finns ett mänskligt steg, eftersom autentiseringsuppgiften ärver en persons rättigheter, så en person måste välja att låna ut dem. Ingenting här skapar åtkomst från ingenting. Anslutning kan också stängas av för en hel organisation på <code>/admin/security?tab=programs</code>, och det svaret kontrolleras när någon godkänner en anslutning, inte när en agent startar en."
+      "humanStep": "Alla begärda behörigheter är valda från början. Avmarkera rutan för att välja dem en i taget, eller markera alla och ta bort dem du inte vill ge. Vid individuellt val är inga behörigheter markerade från början. Hur som helst finns ett mänskligt steg, eftersom autentiseringsuppgiften ärver en persons rättigheter, så en person måste välja att låna ut dem. Ingenting här skapar åtkomst från ingenting. Anslutning kan också stängas av för en hel organisation på <code>/admin/security?tab=programs</code>, och det svaret kontrolleras när någon godkänner en anslutning, inte när en agent startar en."
     },
     "discovery": {
       "heading": "Upptäckt",
@@ -388,17 +388,17 @@
         "documentsRead": "Läs tillgängliga kunskapsutrymmen, dokument, kalkylark och tabeller.",
         "documentsWrite": "Skapa teamdokumentutrymmen och redigera dokument och kalkylark. Ändra tabeller och ta bort rader, kolumner eller tabeller. Hantera delningspolicy och dra tillbaka publika länkar där detta är tillåtet.",
         "clientsRead": "Läsa konversationer, kontakter, nyhetsbrev, leveransrapporter och kanalinställningar som du har tillgång till.",
-        "clientsWrite": "Hantera konversationer, kontakter, sparade svar, kanaler, kanalagenter och e-postsignaturer. Förbered importer och nyhetsbrev, ta bort utkast och avbryta schemalagda sändningar.",
-        "clientsSend": "Skicka meddelanden och granskad outreach. Skicka, schemalägg, testa eller återuppta nyhetsbrev, eller skapa ett utkast för omsändning. Avgör mottagargruppen innan du skickar eller schemalägger.",
-        "websiteTools": "Sidverktygen på ditt teams registrerade webbplats, som används i en webbläsare i molnet som du kan styra. Aldrig ikryssat om inte personen kryssar i det",
+        "clientsWrite": "Hantera konversationer, kontakter, sparade svar, kanaler, kanalagenter och e-postsignaturer. Förbered importer och nyhetsbrev, ta bort utkast och avbryta schemalagda sändningar. Förbered utkast för att skicka om nyhetsbrev.",
+        "clientsSend": "Skicka meddelanden och granskad outreach. Skicka, schemalägg, testa eller återuppta nyhetsbrev. Avgör mottagargruppen innan du skickar eller schemalägger.",
+        "websiteTools": "Sidverktygen på ditt teams registrerade webbplats, som används i en webbläsare i molnet som du kan styra.",
         "agentsRead": "Agenterna du kan se, hur var och en är inställd och vilka underagenter den lämnar arbete till",
-        "agentsWrite": "Skapa och hantera agenter, inklusive färdigheter, underagenter, kanaler, utlösare och verktyg. Grundläggande filredigering använder skrivbehörigheten för dokument och kräver behörighet att redigera den agenten. Publicering kräver godkännande.",
+        "agentsWrite": "Skapa och hantera agenter, inklusive färdigheter, underagenter, kanaler, utlösare och verktyg. Redigera <code>AGENTS.md</code> och <code>personality.md</code> för agenter som du har behörighet att redigera just nu. Publicering kräver godkännande.",
         "calendarRead": "Ditt teams kalender så långt var och en visar den, när personer är lediga tillsammans, och dina egna arbetstider och ledighet",
         "calendarWrite": "Ändra tillgänglighet och synlighet, schemalägg möten som bjuder in gäster, samt skapa, redigera eller ta bort kalendrar och händelser som förvaras i Nessie.",
         "codingSessionsRead": "Läsa kodningskonversationer och tillåtna filer på anslutna datorer, beroende på åtkomst till varje konversation.",
         "codingSessionsExecute": "Starta och styra kodningsarbete, begära behållna importer och dra tillbaka importbehörigheter där detta tillåts. Kodningsarbete kan ändra filer eller köra komandon. Att läsa historik kräver en egen behörighet.",
-        "financeRead": "Läs teamets Finance-poster, rapporter och förhandsvisningar av valutasomställningar inom dina behörigheter. Kunduppgifter kräver dessutom Read Clients.",
-        "financeWrite": "Förbered Finance-poster och spara rapportinställningar, exporter och utkast till fakturor. Granskning av bank-CSV-filer och läsning av sparade rapportexporter kräver båda Finance-behörigheterna. En person importerar fortfarande utdrag och godkänner finansiella åtgärder.",
+        "financeRead": "Läs teamets Finance-poster, rapporter och förhandsvisningar av valutasomställningar inom dina behörigheter. Kunduppgifter kräver dessutom Read Clients. Förhandsgranska bankens CSV-filer, hitta matchande kvitton och ladda ned sparade rapporter.",
+        "financeWrite": "Förbered Finance-poster och spara rapportinställningar, exporter och utkast till fakturor. En person importerar fortfarande utdrag och godkänner finansiella åtgärder.",
         "mailRead": "Sök och läs livepost i brevlådor som du godkänner eller som kontoinställningen för åtkomst gör tillgänglig."
       },
       "missingScope": "Ett anrop utan den omfattning det behöver kommer tillbaka som ett verktygsresultat som anger vilken omfattning som ska efterfrågas, inte som ett transportfel, så att modellen kan rapportera något användbart i stället för att försöka igen mot en vägg.",
@@ -426,7 +426,7 @@
       "intro": "Vissa åtgärder har separata krav.",
       "items": [
         "Privata utlösare är endast synliga för sin ägare och körs vanligtvis som denna person. Utlösare för hela teamet körs vanligtvis som agenten. Sentry-webbplatser och arbetsflödesutlösare har sin egen behörighet. Ändringar av MCP-utlösare kräver också åtkomst som ägare eller administratör i organisationen.",
-        "Rapporter för nyhetsbrev är skrivskyddade. En sändning på nytt skapar ett utkast. Löse den nya målgruppen före leverans.",
+        "Rapporter för nyhetsbrev är skrivskyddade. Löse den nya målgruppen före leverans.",
         "Godkänn publicering av dokument i Nessie. Finance-åtgärder som att bokföra medel, godkänna rapporter samt utfärda eller skicka fakturor kräver fortfarande en person."
       ]
     }

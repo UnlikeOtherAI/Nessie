@@ -370,7 +370,7 @@
         "Una persona abre esa URI con la sesión iniciada, en <code>/settings/security</code>. Ve qué agente lo pide, con qué cuenta actuaría, hasta cuándo y exactamente qué podría hacer, y elige <strong>Permitir</strong> o <strong>No permitir</strong>.",
         "El agente sondea <code>POST /mcp/auth/token</code> con el <code>deviceCode</code>, respetando <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> y <code>access_denied</code>. Si tiene éxito, recibe <code>{ access_token, token_type, scope, expires_at }</code>. Si el agente empezó con <code>\"refresh\": true</code>, también recibe <code>refresh_token</code> y <code>expires_in</code>, se renueva en la misma ruta y mantiene su conexión mientras se use."
       ],
-      "humanStep": "En cualquier caso hay un paso humano, porque la credencial hereda los derechos de una persona, así que una persona tiene que decidir prestarlos. Aquí nada genera acceso de la nada. Conectar también puede desactivarse para toda una organización en <code>/admin/security?tab=programs</code>, y esa respuesta se comprueba cuando alguien permite una conexión, no cuando un agente la inicia."
+      "humanStep": "Todos los permisos solicitados están seleccionados. Desmarca la casilla para elegirlos uno a uno, o marca todos y quita los que no quieras. En cualquier caso hay un paso humano, porque la credencial hereda los derechos de una persona, así que una persona tiene que decidir prestarlos. Aquí nada genera acceso de la nada. Conectar también puede desactivarse para toda una organización en <code>/admin/security?tab=programs</code>, y esa respuesta se comprueba cuando alguien permite una conexión, no cuando un agente la inicia."
     },
     "discovery": {
       "heading": "Descubrimiento",
@@ -388,17 +388,17 @@
         "documentsRead": "Lee los espacios de conocimiento, documentos, hojas de cálculo y tablas a los que tienes acceso.",
         "documentsWrite": "Crea espacios de documentos del equipo y edita documentos y hojas de cálculo. Modifica tablas y elimina filas, columnas o tablas. Gestiona la política de uso compartido y revoca los enlaces públicos cuando esté permitido.",
         "clientsRead": "Leer conversaciones, contactos, boletines, informes de entrega y configuraciones de canal a las que puedas acceder.",
-        "clientsWrite": "Gestionar conversaciones, contactos, respuestas guardadas, canales, sus agentes y firmas de correo. Importar contactos, preparar boletines, eliminar borradores y cancelar envíos programados.",
-        "clientsSend": "Enviar mensajes y campañas de contacto revisadas. Enviar, programar, probar o reanudar boletines y crear borradores para reenviarlos. Determinar los destinatarios antes de enviar o programar un boletín.",
-        "websiteTools": "Las herramientas de página del sitio web registrado de tu equipo, que se manejan en un navegador alojado que puedes controlar. Nunca se marca salvo que la persona lo marque",
+        "clientsWrite": "Gestionar conversaciones, contactos, respuestas guardadas, canales, sus agentes y firmas de correo. Importar contactos, preparar boletines, eliminar borradores y cancelar envíos programados. Preparar borradores para reenviar boletines.",
+        "clientsSend": "Enviar mensajes y campañas de contacto revisadas. Enviar, programar, probar o reanudar boletines. Determinar los destinatarios antes de enviar o programar un boletín.",
+        "websiteTools": "Las herramientas de página del sitio web registrado de tu equipo, que se manejan en un navegador alojado que puedes controlar.",
         "agentsRead": "Los agentes que puedes ver, cómo está configurado cada uno y a qué subagentes pasa trabajo",
-        "agentsWrite": "Crear y gestionar agentes, incluidas sus habilidades, subagentes, canales, desencadenantes y herramientas. Para modificar los archivos principales de un agente, se necesitan permisos para escribir documentos y editar ese agente. Una persona aprueba la publicación.",
+        "agentsWrite": "Crear y gestionar agentes, incluidas sus habilidades, subagentes, canales, desencadenantes y herramientas. Modificar <code>AGENTS.md</code> y <code>personality.md</code> de los agentes que tienes permiso para editar en ese momento. Una persona aprueba la publicación.",
         "calendarRead": "El calendario de tu equipo en la medida en que cada persona lo muestra, cuándo están libres a la vez, y tu propio horario de trabajo y tus ausencias",
         "calendarWrite": "Cambiar disponibilidad y visibilidad, programar reuniones que inviten a invitados y crear, editar o eliminar calendarios y eventos guardados en Nessie.",
         "codingSessionsRead": "Leer conversaciones de programación y archivos permitidos en ordenadores conectados, según el acceso a cada conversación.",
         "codingSessionsExecute": "Iniciar y controlar el trabajo de programación, solicitar importaciones retenidas y revocar concesiones de importación cuando esté permitido. El trabajo de programación puede cambiar archivos o ejecutar comandos. Leer el historial requiere su propio permiso.",
-        "financeRead": "Lee los registros financieros, los informes y las vistas previas de conversión de divisas del equipo seleccionado dentro de tus permisos. Los datos de los clientes también requieren Leer clientes.",
-        "financeWrite": "Prepara registros financieros y guarda la configuración de informes, las exportaciones y los borradores de facturas. Revisar CSV bancarios y leer exportaciones de informes guardados requiere ambos alcances de Finanzas. Una persona sigue importando extractos y aprobando las acciones financieras.",
+        "financeRead": "Lee los registros financieros, los informes y las vistas previas de conversión de divisas del equipo seleccionado dentro de tus permisos. Los datos de los clientes también requieren Leer clientes. Previsualizar CSV bancarios, buscar justificantes que coincidan y descargar informes guardados.",
+        "financeWrite": "Prepara registros financieros y guarda la configuración de informes, las exportaciones y los borradores de facturas. Una persona sigue importando extractos y aprobando las acciones financieras.",
         "mailRead": "Busca y lee correo en directo en los buzones que apruebes o que la configuración de acceso a la cuenta ponga a disposición."
       },
       "missingScope": "Una llamada sin el ámbito que necesita se devuelve como resultado de herramienta que nombra el ámbito que debe pedirse, no como error de transporte, para que el modelo pueda informar de algo útil en lugar de reintentar contra un muro.",
@@ -426,7 +426,7 @@
       "intro": "Algunas acciones tienen requisitos aparte.",
       "items": [
         "Los desencadenantes privados son visibles solo para su propietario y normalmente se ejecutan como esa persona. Los desencadenantes de todo el equipo normalmente se ejecutan como el agente. Los webhooks de Sentry y los desencadenantes de flujo de trabajo tienen su propia autoridad. Los cambios en los desencadenantes de MCP también requieren acceso de propietario o administrador de la organización.",
-        "Los informes de boletines son de solo lectura. Un reenvío crea un borrador. Determina los nuevos destinatarios antes del envío.",
+        "Los informes de boletines son de solo lectura. Determina los nuevos destinatarios antes del envío.",
         "Aprobar la publicación de documentos en Nessie. Las acciones financieras como registrar dinero, aprobar estados y emitir o enviar facturas siguen requiriendo a una persona."
       ]
     }
