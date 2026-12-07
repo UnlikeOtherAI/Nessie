@@ -140,6 +140,36 @@ requireDb('people imports match pay numbers within one employer and can be undon
   assert.equal(await f.db.payrollEmployee.count({ where: { bookId: f.book.id, employeeNumber: 'EMP-42' } }), 1)
 })
 
+requireDb('payroll next steps separate preparer, independent approver, viewer and finisher', async t => {
+  const f = await setup(t)
+  const { periodId, entry } = await f.draft()
+  await f.write(entry)
+  const detail = async () => (await f.app.inject(base + '/periods/' + periodId)).json().data
+  const attention = async () => (await f.app.inject(base)).json().data.periods
+    .find((p: { id: string }) => p.id === periodId)?.attention
+  const prepared = await detail()
+  assert.equal(prepared.canApprove, false)
+  assert.equal(prepared.needsOtherApprover, true)
+  assert.equal(prepared.canManageApprovalSettings, true)
+  assert.equal(await attention(), undefined)
+
+  f.session.actor = await f.addActor(['runView'])
+  assert.equal((await f.app.inject(base + '/periods/' + periodId)).statusCode, 404)
+  assert.equal(await attention(), undefined)
+  f.session.actor = await f.addActor(['runView', 'runApprove'])
+  assert.equal((await detail()).canManageApprovalSettings, false)
+  assert.equal(await attention(), 'approve')
+  await f.write({ action: 'approve', periodId, version: 2 })
+  assert.equal(await attention(), undefined)
+
+  f.session.actor = f.manager
+  assert.equal(await attention(), 'finish')
+  await f.write({ action: 'finalize', periodId, version: 3 })
+  assert.equal(await attention(), undefined)
+  f.session.actor = await f.addActor(['runView'])
+  assert.equal((await detail()).status, 'finalized')
+})
+
 requireDb('department approvals expose only assigned pay and sign the same version independently', async t => {
   const f = await setup(t)
   const department = await f.db.payrollDepartment.create({ data: { bookId: f.book.id, employerId: f.employerId,
