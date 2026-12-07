@@ -107,6 +107,7 @@ export async function writeImportedHours(
     date: string
     normalHours: string
     extraHours?: TimeHours['extraHours']
+    importId: string
     filename: string
     row: number
   },
@@ -117,7 +118,7 @@ export async function writeImportedHours(
     actorId: input.actorId,
     date: input.date,
     hours: { normalHours: input.normalHours, extraHours: input.extraHours ?? [] },
-    source: { filename: input.filename, row: input.row },
+    source: { importId: input.importId, filename: input.filename, row: input.row },
     importOnly: true,
   })
   await tx.payrollPeriod.update({ where: { id: period.id }, data: { version: { increment: 1 } } })

@@ -39,5 +39,8 @@
   "error": "Die Änderung konnte nicht bestätigt werden. Prüfen Sie vor einem erneuten Versuch den aktuellen Stand.",
   "refresh": "Einträge prüfen",
   "import": "Stunden importieren",
-  "departmentChange": "Diese Stunden gehören zu einer anderen Abteilung als der Abrechnungseintrag. Prüfen Sie das Wechseldatum unter „Gehalt und Vertrag“ und verwenden Sie für jede Abteilung einen eigenen Abrechnungszeitraum."
+  "departmentChange": "Diese Stunden gehören zu einer anderen Abteilung als der Abrechnungseintrag. Prüfen Sie das Wechseldatum unter „Gehalt und Vertrag“ und verwenden Sie für jede Abteilung einen eigenen Abrechnungszeitraum.",
+  "contractTime": "Stundensätze und Arbeitszeit",
+  "missingManagerRates": "Legen Sie oben den Stundensatz fest oder erfassen Sie eine Abwesenheit, um den Tag zu speichern.",
+  "missingRates": "Bitten Sie die Lohnbuchhaltung, einen Stundensatz für diesen Tag festzulegen."
 }

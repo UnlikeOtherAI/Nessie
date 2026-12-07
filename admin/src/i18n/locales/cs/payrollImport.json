@@ -58,5 +58,12 @@
   "duplicate": "Importováno dne {{date}}.",
   "failure": "Změnu nelze potvrdit. Před dalším pokusem ověřte historii importů a stav výplaty.",
   "mapError": "Zkontrolujte přiřazení sloupců a povinná pole.",
-  "readError": "Mzdové řádky nelze načíst. Ověřte formát, velikost a přístup."
+  "readError": "Mzdové řádky nelze načíst. Ověřte formát, velikost a přístup.",
+  "hours": "Importovat hodiny",
+  "hoursMapping": "Přiřaďte osobní číslo a datum (RRRR-MM-DD). Přiřaďte běžné nebo další hodiny. Sloupec dalších hodin pojmenujte podle sjednané sazby.",
+  "f_date": "Datum práce",
+  "f_normalHours": "Běžné hodiny",
+  "f_extraHours": "Další hodiny podle sazby",
+  "s_repeatDay": "Osoba a datum se opakují. Jeden řádek opravte nebo přeskočte.",
+  "s_existingDay": "Pro tento den už existuje záznam. Upravte ho nebo řádek přeskočte."
 }
