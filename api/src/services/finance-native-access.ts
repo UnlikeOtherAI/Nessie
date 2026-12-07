@@ -23,7 +23,7 @@ export type FinanceNativeRequirement =
   | { resourceType: 'finance_credit'; action: 'view' | 'create' }
   | { resourceType: 'finance_settlement'; action: 'view' | 'create' | 'link' | 'revoke' }
   | { resourceType: 'finance_forecast'; action: 'view' | 'create' }
-  | { resourceType: 'finance_payroll_setup'; action: 'view' | 'admin' }
+  | { resourceType: 'finance_payroll_setup'; action: 'view' | 'admin' | 'bind' }
   | { resourceType: 'finance_payroll_people'; action: typeof PAYROLL_PEOPLE_ACTIONS[number] }
   | { resourceType: 'finance_payroll_run'; action: typeof PAYROLL_RUN_ACTIONS[number] }
   | { resourceType: 'finance_cash'; action: typeof FINANCE_CASH_POLICY_ACTIONS[number] }
@@ -49,7 +49,7 @@ const actions = {
   finance_draft: ['view'],
   finance_credit: ['view', 'create'], finance_settlement: ['view', 'create', 'link', 'revoke'],
   finance_forecast: ['view', 'create'], finance_cash: FINANCE_CASH_POLICY_ACTIONS,
-  finance_payroll_setup: ['view', 'admin'],
+  finance_payroll_setup: ['view', 'admin', 'bind'],
   finance_payroll_people: PAYROLL_PEOPLE_ACTIONS, finance_payroll_run: PAYROLL_RUN_ACTIONS,
 } as const
 export type FinanceNativeAccessReason = 'scope_not_found' | 'authority_denied' | 'authority_unavailable'

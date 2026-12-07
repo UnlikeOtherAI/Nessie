@@ -14,7 +14,6 @@ import { FinanceRecordRows } from './FinanceRecordRows'
 import { financeNodeText, isFinanceRecord, isFinanceRecordGroup } from './finance-collections'
 import { MockFields } from './MockFields'
 import { financeActionTone } from './finance-structure'
-import './finance-controls.css'
 import { useTranslation } from 'react-i18next'
 import { boundProps, mockText, visibleNode, type MockNode, type MockRuntime } from './mock-types'
 

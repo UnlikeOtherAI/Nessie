@@ -3,39 +3,49 @@
     "title": "Nastavite delodajalce in oddelke",
     "text": [
       "V razdelku <strong>Skrbnik › Finance › Delodajalci in oddelki</strong> dodajte delodajalca in pred vnosom njegovih zakonskih podatkov izberite njegovo državo. V razdelku <strong>Obračun plač</strong> nastavite datum začetka veljavnosti in določite, ali mora drugo osebo odobriti. Dodajte oddelke in njihove šifre stroškov.",
-      "V razdelku Skrbništvo › Finance › Dostop lahko skrbnik platforme članu ekipe dodeli vlogo za obračun plač. Za osebo, ki odobrava, izberite posamezne oddelke ali vse oddelke. Za odvzem vloge izberite možnost brez vloge in shranite spremembo."
+      "V razdelku Skrbništvo › Finance › Dostop pooblaščeni skrbnik ekipe ali skrbnik platforme izbere člana ekipe in označi njegove vloge za obračun plač. Za odobritve izberite posamezne ali vse oddelke. Za odvzem vloge odstranite kljukico in shranite.",
+      "<strong>Skrbnik obračuna plač</strong> pripravi obračun. <strong>Odobritelj obračuna plač</strong> pregleda plače dodeljenih oddelkov. Po potrebi dodelite obe vlogi in ločena dovoljenja za opravila, kot je izvoz obračuna plač. Če ste edini skrbnik ekipe, v razdelku Skrbništvo › Finance › Dostop › Vloge za obračun plač izberite <strong>sebe</strong>. Izberite <strong>Skrbnik obračuna plač</strong> za pripravo obračuna plač in <strong>Nastavitev obračuna plač</strong> za nastavitev delodajalcev in pravil odobritve. Če želite obračun sami odobriti, izberite tudi <strong>Odobritelj obračuna plač</strong> in nato <strong>Shrani vlogo</strong>. Pred začetkom obračuna v razdelku Finančne nastavitve › Plače › Odobritev izklopite <strong>Potrebna je odobritev druge osebe</strong>. Vidnost razdelka Finance ne omogoča dostopa do plač."
     ]
   },
   "financePayrollTime": {
     "title": "Evidirajte ure in odsotnosti",
     "text": [
       "V razdelku <strong>Finance › Obračun plač › Ure in odsotnosti</strong> izberite obračunsko obdobje in osebo. Za vsak dan zabeležite njene ure ali dopust. Vnose preverite in odobrite, šele nato jih uporabite v obračunu plač.",
-      "Če želite vnesti svoj delovni čas, odprite <strong>Finance › Moja plača in stroški › Ure in odsotnosti</strong>."
+      "Če želite vnesti svoj delovni čas, odprite <strong>Finance › Moja plača in stroški › Ure in odsotnosti</strong>.",
+      "Izberite <strong>Uvozi ure</strong> in prilepite vrstice ali naložite datoteko. Povežite številko zaposlenega, datum in ure. Stolpce za dodatne ure poimenujte po dogovorjenih postavkah. Pred uvozom preglejte vsako vrstico. V zgodovini obračuna poiščite izvirno datoteko ali razveljavite nespremenjeni uvoz. Postavko nastavite v pogodbi osebe pod <strong>Urne postavke in čas</strong>."
     ]
   },
   "financePayrollImport": {
     "title": "Uvozite osebe ali zneske za plačo",
     "text": [
-      "V razdelku <strong>Osebe v obračunu plač</strong> izberite <strong>Uvozi osebe</strong>. Če želite uvoziti zneske iz svojega ponudnika obračunov plač, odprite osnutek obračuna plač in izberite <strong>Prevzemi zneske</strong>. Ujemite stolpce, preverite vrstice in uporabite uvoz."
+      "V razdelku <strong>Osebe v obračunu plač</strong> izberite <strong>Uvozi osebe</strong>. Če želite uvoziti zneske iz svojega ponudnika obračunov plač, odprite osnutek obračuna plač in izberite <strong>Prevzemi zneske</strong>. Ujemite stolpce, preverite vrstice in uporabite uvoz.",
+      "Odprite <strong>Osebe v obračunu plač › Uvoz › Pretekli uvozi</strong>, da najdete izvirno datoteko ali razveljavite uvoz oseb, katerih zapisi še niso bili uporabljeni. Po uvozu odprite zapis osebe in jo povežite s članom izbrane ekipe. Povezavo pozneje spremenite v razdelku <strong>Plača in pogodba</strong> z možnostjo <strong>Spremeni člana ekipe</strong>.",
+      "Ko pregledujete vrstico uvoza, ki ustvari novo osebo, lahko izberete člana trenutne ekipe in nanjo povežete njeno prijavo."
     ]
   },
   "financePayrollPayslips": {
     "title": "Poiščite svoje plačilne liste",
     "text": [
-      "V razdelku <strong>Finance › Moja plača in stroški › Plačilne liste</strong> potrdite svojo identiteto, da si ogledate in prenesete izdane plačilne liste."
+      "V razdelku <strong>Finance › Moja plača in stroški › Plačilne liste</strong> potrdite svojo identiteto, da si ogledate in prenesete izdane plačilne liste.",
+      "Pooblaščeno osebje lahko v dokončanem obračunu odpre izdane plačilne liste. Na poziv potrdi identiteto."
     ]
   },
   "financePayroll": {
     "title": "Obračun plač",
     "steps": [
-      "V financah odprite seznam zaposlenih. Vnesite številko zaposlenega in pogodbene pogoje z datumom začetka veljavnosti.",
+      "V financah odprite seznam zaposlenih. Vnesite številko zaposlenega in pogodbene pogoje z datumom začetka veljavnosti. Ko koga dodajate v obračun plač, vnesite njegovo ime tako, kot naj bi se prikazalo na obračunih plač. Povezava prijave ni obvezna. Ime lahko pozneje popravite z navedbo razloga. Izdani obračuni plač ohranijo ime, s katerim so bili izdani.",
       "V modulu Obračun plač izberite <strong>Začni obračun plač</strong> in izberite delodajalca. Preverite predlagane tedenske ali mesečne datume ter po potrebi prilagodite obdobje in dejanski <strong>datum izplačila</strong>. Za obračun plač za Veliko Britanijo preverite ločen <strong>datum izplačila za davke v Združenem kraljestvu</strong>, ki se uporablja za PAYE. Po potrebi spremenite datum za PAYE.",
       "Odprite evidenco vsake osebe in preverite prejemke, odtegljaje ter prispevke delodajalca. Pri ročnem vnašanju zneskov navedite vir. Če želite uporabiti nastavljen redni element, izberite <strong>Dodaj redni element plače</strong>, izberite element in vnesite njegov znesek.",
       "Odprite <strong>Kaj se je spremenilo</strong> za primerjavo neto plače s predhodnim zaključenim obračunom za istega delodajalca in valuto. Odprite <strong>Skupne vsote</strong> za vmesne seštevke po oddelkih. Pregled zajema le osebe in skupne vsote, do katerih imate dostop.",
+      "Pred odobritvijo vključite vse upravičene osebe ali zabeležite razlog za vsako izključitev. Ko koga izpustite iz obračuna, navedite, ali za to obdobje ne pripada nobena plača ali mu bo plačano pozneje, ter dodajte opombo.",
       "Upoštevajte pravilo odobravanja obračuna plač. Obračun zaključite, da izdate plačilne liste. Če želite popraviti zaključen obračun, ga odprite in ustvarite popravek za razliko."
     ],
     "after": [
-      "Za oddajo prijav uporabite svojega običajnega ponudnika obračuna plač ali postopek oddaje."
+      "Na strani za plače odprite <strong>Zahteva pozornost</strong> in poiščite obračune, ki jih lahko odobrite ali dokončate. Če mora obračun odobriti še nekdo, prosite osebo z vlogo odobritelja.",
+      "Pri odloženem izplačilu v razdelku <strong>Zahteva pozornost</strong> odprite naknadni obračun za prvotno obdobje. Preglejte že izdane plačilne liste za datume, ki se prekrivajo, in njihove popravke. Izberite <strong>Vnesi preostalo plačo</strong> ali <strong>Potrdi, da plačilne liste zajemajo celotno plačo</strong> in zapišite razlog. Dokončajte naknadni obračun, da odstranite opomnik.",
+      "Za popravek prejšnjih pogojev odprite razdelek <strong>Plača in pogodba</strong> in izberite <strong>Popravi napako</strong>. Izberite različico, vnesite pravilne podatke in navedite razlog. Preglejte navedene zaklenjene obračune. V dokončanem obračunu izberite <strong>Pripravi popravek</strong> in odprite osnutek za razliko.",
+      "Po izplačilu zunaj Nessie odprite <strong>Plačila</strong> v dokončanem obračunu in izberite <strong>Označi kot plačano</strong>. Odstranite osebe, ki jih še niste plačali. Vnesite datum in kraj, od koder ste plačali, nato dodajte sklic plačila, če ga imate, in shranite. Če želite razveljaviti zapis, navedite razlog. Izvirnik ostane v Zgodovini. Za datum plačila velja časovni pas poročanja finančne knjige. Do nastavitve se uporablja UTC.",
+      "Za 27 držav EU in Združeno kraljestvo izvozite delovno dokumentacijo za računovodjo. Če izvoz zajema tudi vašo plačo, potrdite svojo identiteto. Za oddajo prijav uporabite svojega običajnega ponudnika obračuna plač ali postopek oddaje."
     ]
   },
   "teamFinance": {
@@ -44,6 +54,7 @@
       "Izberite ekipo in v glavni navigaciji odprite <strong>Finance</strong>. Vsaka ekipa ima svoje zapise. Vaš dostop v ekipi določa, kaj lahko vidite in spreminjate.",
       "V finančnih nastavitvah odprite Dostop. Pooblaščeni skrbnik ekipe lahko članu dodeli pravico do branja blagajniške knjige ali vlogo knjigovodje.",
       "Za iskanje ali zožitev rezultatov odprite filtre ob naslovu seznama. Številka na ikoni prikazuje število aktivnih filtrov.",
+      "Tapnite ali kliknite polje za datum, da odprete koledar. Za konkreten datum izberite dan, v polju za mesec pa izberite mesec.",
       "Med nastavitvijo izberite <strong>Oglejte si primer</strong> za ogled izmišljenih zapisov. V blagajniški knjigi ekipe beležite denar, ki se je že premaknil. Tudi vnos prenosa le beleži premik v vaših knjigah.",
       "Če povezani program zahteva spremembo lastništva poslovnih knjig v Xero, odprite <strong>Aplikacije</strong> › <strong>Xero</strong> › <strong>Pregled</strong>. Izberite povezavo ekipe, preverite organizacijo v Xero in zahtevo potrdite ali zavrnite. Finance v Nessie delujejo tudi brez Xero."
     ],
@@ -53,6 +64,7 @@
       "<financePayrollTime>Evidirajte ure in odsotnosti</financePayrollTime>",
       "<financePayrollImport>Uvozite osebe ali zneske za plačo</financePayrollImport>",
       "<financePayrollPayslips>Poiščite svoje plačilne liste</financePayrollPayslips>",
+      "<financePayrollDetails>Preverite svoje podatke za obračun plače</financePayrollDetails>",
       "<financeClientBalance>Preverite stanje stranke</financeClientBalance>",
       "<financeAccounts>Pregled računov in popravljanje transakcij</financeAccounts>",
       "<financeCategories>Razvrstite in označite transakcije</financeCategories>",
@@ -90,7 +102,7 @@
     "title": "Vložitev in knjiženje potrdila o stroških",
     "steps": [
       "Filtrirajte račune po stanju. Za osvežitev seznama transakcij uporabite datumski razpon.",
-      "V financah odprite svojo plačo in stroške, dodajte račun, navedite, kdo je plačal, in ga pošljite v računovodstvo. Tukaj lahko spremljate njegovo stanje. Računovodja lahko račun, ki čaka na pregled, sprejme ali vrne z obrazložitvijo. Če želite prenesti izdano plačilno listo, odprite plačilne liste in potrdite svojo identiteto.",
+      "V financah odprite svojo plačo in stroške, dodajte račun, navedite, kdo je plačal, in ga pošljite v računovodstvo. Tukaj lahko spremljate njegovo stanje. Računovodja lahko račun, ki čaka na pregled, sprejme ali vrne z obrazložitvijo. Če želite prenesti izdano plačilno listo, odprite plačilne liste in potrdite svojo identiteto. V pregledu računov vidite, koliko računov zaposlenih čaka na pregled. Ko račun sprejmete, ga lahko odprete v blagajniški knjigi. Ko vrnjeni račun ponovno oddate, lahko vi in knjigovodja v podrobnostih računa odprete <strong>Prejšnje oddaje</strong> ter si ogledate prejšnje podatke in razlog za vrnitev. Izvirna datoteka ostane priložena.",
       "Odprite <strong>Finance</strong> › <strong>Potrdila</strong>. Po potrebi dodajte dobavitelja, nato izberite <strong>Dodaj potrdilo</strong> in priložite izvirnik v formatu XML, PDF, JPEG ali PNG, do 10 MiB. Vnesite znesek in valuto, navedeni na potrdilu. Predlog lahko zahtevate tudi ob dodajanju računa. Račun lahko tudi fotografirate s telefonom. Pred shranjevanjem v predogledu preverite, ali sta datum in skupni znesek čitljiva. Preberete lahko podatke o trgovcu, datumu, valuti, skupnem znesku in navedenem DDV. Pred shranjevanjem preverite vrednosti in ročno dopolnite manjkajoče podatke.",
       "Odprite shranjeno potrdilo in izberite <strong>Knjiži strošek</strong>. Izberite aktiven račun v valuti potrdila in vnesite dejanski datum plačila. Izvirnik lahko prenesete iz potrdila.",
       "Za popravek knjiženega potrdila najprej odstranite morebitno ujemanje z bančnim izpiskom pri njegovi transakciji. Odprite potrdilo, izberite <strong>Razveljavi potrdilo</strong> ter navedite razlog in datum popravka. Izvirnik in popravek ostaneta v razdelku <strong>Zgodovina potrdil</strong>.",
@@ -173,7 +185,8 @@
     ],
     "after": [
       "Izvoz vključuje podrobnosti bančnih izpiskov, ki se končajo v izbranem obdobju, in povezave do njihovih izvirnikov. Vključuje terjatve in račune dobaviteljev do končnega datuma, kadar so na voljo. Izvoz navaja vse razdelke, ki jih ni bilo mogoče vključiti. Za prenos shranjenega izvoza s terjatvami potrebujete dostop do teh zapisov.",
-      "Za ekipo z zabeleženimi terjatvami lahko izvoz zamrznete, preden dodate denarni račun. Potrebujete dovoljenje za ogled in ustvarjanje denarnih zapisov ter za branje terjatev ekipe."
+      "Za ekipo z zabeleženimi terjatvami lahko izvoz zamrznete, preden dodate denarni račun. Potrebujete dovoljenje za ogled in ustvarjanje denarnih zapisov ter za branje terjatev ekipe.",
+      "V razdelku <strong>Konec meseca</strong> lahko upravičeni izvozniki prenesejo samostojno datoteko ZIP s plačami. Datoteke vključujejo seštevke po plačnih postavkah, seznam plačil in plačilne liste. Če imate tudi dostop do izvoza gotovine, lahko plače vključite v datoteko ZIP z gotovino. V dokončanem obračunu gumb „Prenesi za računovodjo“ shrani datoteko CSV z plačnimi postavkami in vsemi izločenimi osebami skupaj z njihovimi opombami."
     ]
   },
   "financeAccountingStatements": {
@@ -461,6 +474,13 @@
     "text": [
       "Odprite <strong>Skrbništvo › Finančne nastavitve › Nastavitve glavne knjige</strong> ter izberite valuto in začetni datum. Tukaj dodajte konte. V razdelku <strong>Finance › General ledger</strong> na ta datum knjižite začetna stanja. Pred knjiženjem preverite shranjene zapise in menjalne tečaje, po potrebi stornirajte knjižbe in zaključite pregledano obdobje.",
       "Predloge programov preglejte v glavni knjigi. Pred zaprtjem preverite neknjižene listine in poznejše popravke knjižite v odprtem obdobju."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Preverite svoje podatke za obračun plače",
+    "text": [
+      "V razdelku <strong>Finance › Moja plača in stroški › Moji podatki</strong> potrdite svojo identiteto in si oglejte trenutne podatke za obračun plače. Izberite <strong>Sporoči spremembo obračunu plač</strong> in kategorijo ter pošljite zahtevo. Izid preverite v razdelku <strong>Zahteve za spremembe</strong>. Osebje lahko zahteve pregleda v razdelku <strong>Osebe v obračunu plač</strong>.",
+      "V zahtevi opišite, kaj je treba spremeniti, in dodajte datum začetka veljavnosti, če ga poznate. Zahtevo lahko umaknete, dokler čaka na obravnavo."
     ]
   }
 }

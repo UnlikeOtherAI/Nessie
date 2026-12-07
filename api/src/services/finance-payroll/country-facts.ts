@@ -65,7 +65,7 @@ export async function countryFactsAt(tx: Tx, term: PayrollTerm, asOf: string) {
   return { form, factIds }
 }
 const datedTerm = async (tx:Tx, {bookId,employeeId}:Scope, day:string) =>
-  await tx.payrollTerm.findFirst({ where:{ bookId, employeeId, effectiveOn:{ lte:new Date(day) } },orderBy:{ effectiveOn:'desc' } }) ?? missing()
+  await tx.payrollTerm.findFirst({ where:{ bookId, employeeId, supersededAt: null, effectiveOn:{ lte:new Date(day) } },orderBy:{ effectiveOn:'desc' } }) ?? missing()
 
 export function readPayrollFacts(db:PrismaClient,actor:AuthorizedActionContext,employeeId:string,day:string) {
   return withStaffPayroll(db,actor,employeeId,['peopleView'],async (tx,scope) =>

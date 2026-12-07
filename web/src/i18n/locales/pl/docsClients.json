@@ -3,39 +3,49 @@
     "title": "Skonfiguruj pracodawców i działy",
     "text": [
       "W <strong>Admin › Finanse › Pracodawcy i działy</strong> dodaj pracodawcę i wybierz jego kraj, zanim wprowadzisz dane prawne. W module <strong>Płace</strong> ustaw datę obowiązywania oraz określczy druga osoba musi zatwierdzić dane. Dodaj działy i ich kody kosztów.",
-      "W sekcji Administracja › Finanse › Dostęp administrator platformy może przypisać członkowi zespołu rolę w obsłudze płac. Dla osoby zatwierdzającej wybierz określone działy lub wszystkie działy. Aby usunąć przypisanie, wybierz opcję bez roli i zapisz zmianę."
+      "W sekcji Administracja › Finanse › Dostęp upoważniony administrator zespołu lub administrator platformy może wybrać członka zespołu i zaznaczyć jego role w obsłudze płac. Dla osoby zatwierdzającej wybierz określone lub wszystkie działy. Aby odebrać rolę, odznacz ją i zapisz zmianę.",
+      "<strong>Manager ds. płac</strong> przygotowuje naliczanie płac. <strong>Osoba zatwierdzająca dane</strong> przegląda przydzielone jej działy. W razie potrzeby przypisz obie role i nadaj osobne uprawnienia do zadań, takich jak eksport danych płac. Jeśli jesteś jedynym administratorem zespołu, wybierz <strong>siebie</strong> w sekcji Administracja › Finanse › Dostęp › Role płacowe. Wybierz <strong>Manager ds. płac</strong>, aby przygotować listę płac, oraz <strong>Konfiguracja płac</strong>, aby skonfigurować pracodawców i zasady zatwierdzania. Aby samodzielnie zatwierdzić listę płac, wybierz również <strong>Osoba zatwierdzająca dane</strong> i kliknij <strong>Zapisz rolę</strong>. Przed rozpoczęciem naliczania w sekcji Ustawienia finansów › Płace › Zatwierdzanie wyłącz opcję <strong>Wymagane zatwierdzenie przez drugą osobę</strong>. Widoczność sekcji Finanse nie daje dostępu do wynagrodzeń."
     ]
   },
   "financePayrollTime": {
     "title": "Ewidencjonuj godziny i nieobecności",
     "text": [
       "W <strong>Finanse › Płace › Czas i nieobecności</strong> wybierz okres rozliczeniowy oraz osobę. Zapisz jej godziny lub urlop za każdy dzień. Sprawdź i zatwierdź wpisy, zanim wykorzystasz je w naliczaniu płac.",
-      "Aby zapisać własny czas pracy, otwórz <strong>Finanse › Moje wynagrodzenie i koszty › Czas i nieobecności</strong>."
+      "Aby zapisać własny czas pracy, otwórz <strong>Finanse › Moje wynagrodzenie i koszty › Czas i nieobecności</strong>.",
+      "Wybierz <strong>Wczytaj godziny</strong>, aby wkleić wiersze lub przesłać plik. Dopasuj numer pracownika, datę i godziny. Nazwij kolumny nadgodzin zgodnie z uzgodnionymi stawkami. Sprawdź każdy wiersz i zaimportuj dane. Oryginalny plik znajdziesz, a nietknięty import cofniesz w historii naliczeń płac. Aby ustawić stawkę, otwórz umowę osoby i wybierz <strong>Stawki godzinowe i czas</strong>."
     ]
   },
   "financePayrollImport": {
     "title": "Importuj osoby lub kwoty wynagrodzeń",
     "text": [
-      "W sekcji <strong>Osoby na liście płac</strong> wybierz <strong>Importuj osoby</strong>. Aby zaimportować kwoty z dostawcy usług kadrowo-płacowych, otwórz wersję roboczą naliczania płac i wybierz <strong>Wczytaj kwoty</strong>. Dopasuj kolumny, sprawdź wiersze i zastosuj import."
+      "W sekcji <strong>Osoby na liście płac</strong> wybierz <strong>Importuj osoby</strong>. Aby zaimportować kwoty z dostawcy usług kadrowo-płacowych, otwórz wersję roboczą naliczania płac i wybierz <strong>Wczytaj kwoty</strong>. Dopasuj kolumny, sprawdź wiersze i zastosuj import.",
+      "Otwórz <strong>Osoby na liście płac › Importuj › Poprzednie importy</strong>, aby znaleźć oryginalny plik lub cofnąć import osób, którego rekordów jeszcze nie wykorzystano. Po imporcie otwórz zaimportowaną osobę i powiąż ją z członkiem wybranego zespołu. Aby później zmienić to powiązanie, otwórz jej <strong>Umowę</strong> i wybierz <strong>Zmień członka zespołu</strong>.",
+      "Przeglądając wiersz importu, który tworzy nową osobę, możesz wybrać członka bieżącego zespołu, aby powiązać jego logowanie."
     ]
   },
   "financePayrollPayslips": {
     "title": "Znajdź swoje paski wynagrodzeń",
     "text": [
-      "W <strong>Finanse › Moje wynagrodzenie i koszty › Paski wynagrodzeń</strong> potwierdź swoją tożsamość, aby wyświetlić i pobrać wydane paski wynagrodzeń."
+      "W <strong>Finanse › Moje wynagrodzenie i koszty › Paski wynagrodzeń</strong> potwierdź swoją tożsamość, aby wyświetlić i pobrać wydane paski wynagrodzeń.",
+      "Autoryzowani pracownicy obsługi płac mogą otwierać wydane paski wynagrodzeń z zakończonego naliczania i potwierdzać swoją tożsamość, gdy system o to poprosi."
     ]
   },
   "financePayroll": {
     "title": "Rozliczanie wynagrodzeń",
     "steps": [
-      "W Finansach otwórz listę pracowników. Dodaj numer pracownika i warunki umowy z datą obowiązywania.",
+      "W Finansach otwórz listę pracowników. Dodaj numer pracownika i warunki umowy z datą obowiązywania. Dodając kogoś do płac, wpisz imię i nazwisko tak, jak ma ono appearować na paskach płacowych. Powiązanie jego logowania jest opcjonalne. Później możesz poprawić nazwę podając powód. Wydane paski płacowe zachowują nazwę, z którą zostały wydane.",
       "W sekcji płac wybierz <strong>Rozpocznij naliczanie płac</strong> i zaznacz pracodawcę. Przejrzyj proponowane daty tygodniowe lub miesięczne i w razie potrzeby dostosuj okres oraz rzeczywistą datę w polu <strong>Dzień wypłaty</strong>. Dla płac w Wielkiej Brytanii sprawdź osobne pole <strong>Data wypłaty do celów podatkowych w Wielkiej Brytanii</strong>, używane w systemie PAYE. W razie potrzeby zmień datę dla PAYE.",
       "Otwórz dane każdego pracownika, aby sprawdzić zarobki, potrącenia i składki pracodawcy. Podając kwoty ręcznie, zapisz ich źródło. Aby użyć skonfigurowanego stałego składnika wynagrodzenia, wybierz <strong>Dodaj stały składnik wynagrodzenia</strong>, zaznacz składnik i wpisz jego kwotę.",
       "Otwórz <strong>Co się zmieniło</strong>, aby porównać kwotę na rękę z poprzednim zakończonym naliczaniem dla tego samego pracodawcy i waluty. Otwórz <strong>Sumy</strong>, aby zobaczyć podsumowania według działów. Przegląd obejmuje tylko te osoby i sumy, do których masz dostęp.",
+      "Przed zatwierdzeniem uwzględnij wszystkich uprawnionych do danego naliczania albo zapisz powód każdego wykluczenia. Gdy pomijasz kogoś w naliczeniu, wskaż, czy za dany okres nie przysługuje mu żadne wynagrodzenie, czy też zostanie wypłacony później, i dodaj notatkę.",
       "Postępuj zgodnie z regułą zatwierdzania naliczania płac. Zakończ naliczanie, aby wydać paski wynagrodzeń. Aby poprawić zakończone naliczanie, otwórz je i utwórz korektę różnicy."
     ],
     "after": [
-      "Skorzystaj ze swojego zwykłego dostawcy obsługi płac lub procesu składania deklaracji, aby przesłać rozliczenia."
+      "Otwórz <strong>Wymaga uwagi</strong> na stronie Płace, aby znaleźć naliczenia płac, które możesz zatwierdzić lub zakończyć. Gdy naliczanie wymaga drugiej osoby zatwierdzającej, poproś inną osobę z rolą zatwierdzania danych płac o jego przegląd.",
+      "W przypadku odroczonej wypłaty otwórz w sekcji <strong>Wymaga uwagi</strong> naliczenie uzupełniające za pierwotny okres. Sprawdź wydane już paski płacowe za pokrywające się daty oraz ich korekty. Wybierz <strong>Wprowadź pozostałe wynagrodzenie</strong> lub <strong>Potwierdź, że paski obejmują całe wynagrodzenie</strong> i podaj powód. Zakończ naliczenie uzupełniające, aby usunąć przypomnienie.",
+      "Aby poprawić wcześniejsze warunki, otwórz <strong>Umowę</strong> osoby i wybierz <strong>Popraw błąd</strong>. Wybierz wersję, wprowadź poprawne dane i podaj powód. Sprawdź zablokowane naliczenia płac wymienione w tym miejscu. Dla zakończonego naliczania wybierz <strong>Przygotuj korektę</strong>, aby otworzyć wersję roboczą różnicy.",
+      "Po wypłacie poza systemem Nessie otwórz <strong>Płatności</strong> w zakończonym naliczaniu i wybierz <strong>Oznacz jako wypłacone</strong>. Odznacz osoby, które nie zostały jeszcze opłacone. Wpisz datę oraz miejsce, z którego dokonałeś płatności, a następnie dodaj numer referencyjny płatności, jeśli go masz, i zapisz. Aby cofnąć zapis, podaj powód. Oryginał pozostaje w Historii. Dla daty płatności obowiązuje strefa czasowa raportów księgi finansowej. Do czasu konfiguracji jest to UTC.",
+      "Dla 27 państw UE i Wielkiej Brytanii wyeksportuj dokumenty robocze dla księgowości. Jeśli eksport obejmuje Twoje wynagrodzenie, potwierdź swoją tożsamość. Skorzystaj ze swojego zwykłego dostawcy obsługi płac lub procesu składania deklaracji, aby przesłać rozliczenia."
     ]
   },
   "teamFinance": {
@@ -44,6 +54,7 @@
       "Wybierz zespół i otwórz <strong>Finanse</strong> w głównej nawigacji. Każdy zespół ma własne rekordy. Twój dostęp w tym zespole określa, co możesz zobaczyć i zmienić.",
       "Otwórz sekcję Dostęp w ustawieniach finansów. Upoważniony administrator zespołu może nadać członkowi uprawnienie do odczytu księgi kasowej lub rolę księgowego.",
       "Otwórz filtry obok tytułu listy, aby wyszukać pozycję lub zawęzić wyniki. Liczba na ikonie wskazuje liczbę aktywnych filtrów.",
+      "Dotknij lub kliknij pole daty, aby otworzyć kalendarz. Wybierz dzień, aby ustawić konkretną datę, lub miesiąc, jeśli pole tego wymaga.",
       "Podczas konfiguracji wybierz <strong>Zobacz przykład</strong>, aby przejrzeć przykładowe dane. W księdze kasowej zespołu rejestrujesz pieniądze, które już się przemieściły. Nawet wpis przelewu odnotowuje jedynie przepływ w Twoich księgach.",
       "Jeśli połączony program prosi o zmianę własności ksiąg w Xero, otwórz <strong>Aplikacje</strong> › <strong>Xero</strong> › <strong>Przegląd</strong>. Wybierz połączenie zespołu, sprawdź organizację w Xero, a następnie potwierdź lub odrzuć wniosek. Finanse Nessie działają także bez Xero."
     ],
@@ -53,6 +64,7 @@
       "<financePayrollTime>Ewidencjonuj godziny i nieobecności</financePayrollTime>",
       "<financePayrollImport>Importuj osoby lub kwoty wynagrodzeń</financePayrollImport>",
       "<financePayrollPayslips>Znajdź swoje paski wynagrodzeń</financePayrollPayslips>",
+      "<financePayrollDetails>Sprawdź swoje dane płacowe</financePayrollDetails>",
       "<financeClientBalance>Sprawdź saldo klienta</financeClientBalance>",
       "<financeAccounts>Przeglądanie kont i korygowanie transakcji</financeAccounts>",
       "<financeCategories>Kategoryzuj i oznaczaj transakcje</financeCategories>",
@@ -90,7 +102,7 @@
     "title": "Rejestrowanie i księgowanie rachunku za wydatek",
     "steps": [
       "Filtruj paragony według statusu. Aby odświeżyć listę transakcji, zastosuj zakres dat.",
-      "W Finansach otwórz Moje wynagrodzenie i wydatki, dodaj paragon, wskaż, kto zapłacił, i wyślij go do księgowości. Tutaj sprawdzisz jego status. Księgowa lub księgowy może zaakceptować paragon oczekujący na sprawdzenie albo zwrócić go z uzasadnieniem. Aby pobrać wystawiony pasek płacowy, otwórz paski płacowe i potwierdź swoją tożsamość.",
+      "W Finansach otwórz Moje wynagrodzenie i wydatki, dodaj paragon, wskaż, kto zapłacił, i wyślij go do księgowości. Tutaj sprawdzisz jego status. Księgowa lub księgowy może zaakceptować paragon oczekujący na sprawdzenie albo zwrócić go z uzasadnieniem. Aby pobrać wystawiony pasek płacowy, otwórz paski płacowe i potwierdź swoją tożsamość. W widoku paragonów widać, ile paragonów pracowników czeka na sprawdzenie. Po zaakceptowaniu paragonu można go otworzyć w księdze kasowej. Po ponownym przesłaniu zwróconego paragonu pracownik i osoba prowadząca księgowość mogą otworzyć <strong>Poprzednie zgłoszenia</strong> w szczegółach paragonu, aby sprawdzić wcześniejsze dane i powód zwrotu. Oryginalny plik pozostaje w załączniku.",
       "Otwórz <strong>Finanse</strong> › <strong>Rachunki</strong>. W razie potrzeby dodaj dostawcę, następnie wybierz <strong>Dodaj rachunek</strong> i załącz oryginalny plik XML, PDF, JPEG lub PNG o wielkości do 10 MiB. Wpisz kwotę i walutę podane na rachunku. Możesz też poprosić o sugestię podczas dodawania paragonu. Możesz też zrobić zdjęcie paragonu telefonem. Przed zapisaniem sprawdź na podglądzie, czy data i łączna kwota są czytelne. Możesz odczytać nazwę sprzedawcy, datę, walutę, sumę i podany VAT. Przed zapisaniem sprawdź wartości i uzupełnij brakujące dane.",
       "Otwórz zapisany rachunek i wybierz <strong>Zaksięguj wydatek</strong>. Wybierz aktywne konto w walucie rachunku i wpisz rzeczywistą datę płatności. Oryginał możesz pobrać z rachunku.",
       "Aby poprawić zaksięgowany rachunek, najpierw usuń dopasowanie do wyciągu bankowego z jego transakcji. Otwórz rachunek, wybierz <strong>Unieważnij rachunek</strong> i podaj powód oraz datę korekty. Oryginał i korekta pozostają w <strong>Historia rachunków</strong>.",
@@ -173,7 +185,8 @@
     ],
     "after": [
       "Eksport zawiera szczegóły wyciągów bankowych kończących się w wybranym okresie oraz linki do ich oryginałów. Gdy dane są dostępne, obejmuje też należności i rachunki dostawców do daty końcowej. Eksport wymienia sekcje, których nie udało się uwzględnić. Aby pobrać zapisany eksport zawierający należności, potrzebujesz dostępu do tych rekordów.",
-      "Dla zespołu z zapisanymi należnościami możesz zamrozić eksport przed dodaniem konta kasowego. Potrzebujesz uprawnień do przeglądania i tworzenia zapisów kasowych oraz do odczytu należności zespołu."
+      "Dla zespołu z zapisanymi należnościami możesz zamrozić eksport przed dodaniem konta kasowego. Potrzebujesz uprawnień do przeglądania i tworzenia zapisów kasowych oraz do odczytu należności zespołu.",
+      "W <strong>Koniec miesiąca</strong> upoważnieni użytkownicy z dostępem do eksportu mogą pobrać osobny plik ZIP z danymi płac. Pliki płac zawierają sumy składników wynagrodzenia, listę płatności i paski wynagrodzeń. Jeśli masz także dostęp do eksportu gotówki, możesz zdecydować o dołączeniu danych płac do pliku ZIP z gotówką. W zakończonej naliczeniu płac opcja Download for accountant zapisuje plik CSV ze składnikami wynagrodzenia i wszystkimi pominiętymi osobami wraz z ich notatkami."
     ]
   },
   "financeAccountingStatements": {
@@ -461,6 +474,13 @@
     "text": [
       "Otwórz <strong>Administracja › Ustawienia finansów › Konfiguracja księgi głównej</strong> i wybierz walutę oraz datę rozpoczęcia. Tutaj dodaj konta. W sekcji <strong>Finance › General ledger</strong> zaksięguj salda otwarcia na ten dzień. Przed księgowaniem sprawdź zapisane dokumenty i kursy walut, w razie potrzeby odwróć zapisy i zamknij sprawdzony okres.",
       "Przejrzyj propozycje programów w księdze głównej. Przed zamknięciem sprawdź niezaksięgowane dokumenty, a późniejsze korekty zaksięguj w otwartym okresie."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Sprawdź swoje dane płacowe",
+    "text": [
+      "W sekcji <strong>Finanse › Moje wynagrodzenie i koszty › Moje dane</strong> potwierdź swoją tożsamość, aby wyświetlić aktualne dane płacowe. Wybierz <strong>Zgłoś pracownikowi płac zmianę</strong>, wybierz kategorię i wyślij prośbę. Wynik sprawdzisz w sekcji <strong>Prośby o zmianę</strong>. Pracownicy obsługi płac mogą przeglądać takie prośby w sekcji <strong>Osoby na liście płac</strong>.",
+      "Opisz we wniosku, co trzeba zmienić, i podaj datę obowiązywania zmiany, jeśli ją znasz. Oczekujący wniosek możesz wycofać."
     ]
   }
 }

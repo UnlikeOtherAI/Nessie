@@ -1,7 +1,8 @@
+import { FinanceInput } from '../FinanceDateInput'
 import type { FormEvent, ReactNode } from 'react'
 import type { FinanceFormModel } from '../../../../lib/interface/catalogue.generated'
 import { FormField } from '../../../shared/FormField'
-import { Input, Select } from '../../../shared/FormControls'
+import { Select } from '../../../shared/FormControls'
 
 export function ReportingForm({ model, onChange, onSubmit, blank, busy, locked = [], children }: {
   model: FinanceFormModel
@@ -21,7 +22,7 @@ export function ReportingForm({ model, onChange, onSubmit, blank, busy, locked =
           disabled={locked.includes(field.id)} onChange={event => onChange(field.id, event.target.value)}>
           {!field.value && !field.options.some(option => !option.id) && <option value="">{blank}</option>}
           {field.options.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
-        </Select> : <Input value={field.value} onChange={event => onChange(field.id, event.target.value)}
+        </Select> : <FinanceInput value={field.value} onChange={event => onChange(field.id, event.target.value)}
           required={field.required} readOnly={locked.includes(field.id)} type={field.control === 'calendar' ? 'date' : 'text'}
           inputMode={field.control === 'decimal' ? 'decimal' : undefined}
           maxLength={field.id === 'source' ? 240 : field.id === 'rate' ? 23 : undefined} />}

@@ -8,6 +8,7 @@ export const createFinanceRoutes = (
 ): RouteObject[] => [
   { path: '/finance', element: lazyElement(FinancePage, 'list') },
   { path: '/finance/live/me', element: lazyElement(FinancePage, 'list') },
+  { path: '/finance/live/me/payslips/:ownPayslipId', element: lazyElement(FinancePage, 'detail') },
   { path: '/finance/live/me/receipts/new', element: lazyElement(FinancePage, 'detail') },
   { path: '/finance/live/me/receipts/:submissionId', element: lazyElement(FinancePage, 'detail') },
   { path: '/finance/live/payroll', element: lazyElement(StaffPayrollPage, 'list') },

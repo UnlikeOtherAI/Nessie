@@ -5,6 +5,22 @@ import { createUoaAssuranceResolver, type PinnedFetch, type UoaDelegatedIdentity
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import { persistUoaAssurance } from '../../src/services/uoa-assurance.js'
 
+export const installFixtureUoaEnvironment = (settings: UoaDelegatedIdentitySettings) => {
+  const environment = { UOA_BASE_URL: settings.authBaseUrl, UOA_DOMAIN: settings.sourceDomain,
+    UOA_CONFIG_URL: settings.configUrl, UOA_CLIENT_SECRET: settings.clientSecret,
+    UOA_CONFIG_JWT_KID: settings.kid,
+    UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(settings.privateKeyPem).toString('base64'),
+    UOA_JWKS_URL: `https://${settings.sourceDomain}/jwks`, UOA_REDIRECT_URL: `https://${settings.sourceDomain}/callback` }
+  const previous = new Map(Object.keys(environment).map(key => [key, process.env[key]]))
+  Object.assign(process.env, environment)
+  return () => {
+    for (const [key, value] of previous) {
+      if (value === undefined) delete process.env[key]
+      else process.env[key] = value
+    }
+  }
+}
+
 /** Real encrypted original custody and signed HTTP boundary for canonical display/role fixtures. */
 export const createUoaAssuranceFixture = async (
   original: Omit<UoaSessionIdentity, 'assuranceCredentialId'>, settings: UoaDelegatedIdentitySettings,
@@ -18,13 +34,7 @@ export const createUoaAssuranceFixture = async (
     expiresAt: new Date(Date.now() + 600_000) }, encryption)
   const resolver = createUoaAssuranceResolver(prisma, encryption)
   const publicKey = createPublicKey(settings.privateKeyPem)
-  const environment = { UOA_BASE_URL: settings.authBaseUrl, UOA_DOMAIN: settings.sourceDomain,
-    UOA_CONFIG_URL: settings.configUrl, UOA_CLIENT_SECRET: settings.clientSecret,
-    UOA_CONFIG_JWT_KID: settings.kid,
-    UOA_CONFIG_JWT_PRIVATE_KEY_B64: Buffer.from(settings.privateKeyPem).toString('base64'),
-    UOA_JWKS_URL: `https://${settings.sourceDomain}/jwks`, UOA_REDIRECT_URL: `https://${settings.sourceDomain}/callback` }
-  const previous = new Map(Object.keys(environment).map(key => [key, process.env[key]]))
-  Object.assign(process.env, environment)
+  const restoreEnvironment = installFixtureUoaEnvironment(settings)
   return {
     identity, resolver,
     depsFor: (body: unknown | ((url: URL, init?: RequestInit) => unknown), status = 200) => ({
@@ -71,10 +81,7 @@ export const createUoaAssuranceFixture = async (
     close: async () => {
       await prisma.uoaAssuranceCredential.deleteMany({ where: { id: identity.assuranceCredentialId } })
       await prisma.$disconnect()
-      for (const [key, value] of previous) {
-        if (value === undefined) delete process.env[key]
-        else process.env[key] = value
-      }
+      restoreEnvironment()
     },
   }
 }

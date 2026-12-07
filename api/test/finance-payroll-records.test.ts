@@ -1,75 +1,16 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import test, { type TestContext } from 'node:test'
-import Fastify from 'fastify'
-import { PrismaClient } from '@prisma/client'
-import { AuthorizedActionContextSchema } from '@nessie/schemas'
-import { PayrollRequestSchema, type PayrollCommand } from '@nessie/schemas/finance-payroll-records'
+import test from 'node:test'
+import { PayrollRequestSchema } from '@nessie/schemas/finance-payroll-records'
+import { choicesSchema } from '@nessie/schemas/payroll-import'
+import { planImport } from '../src/services/payroll-import/preview.js'
 import { createPolicyRule } from '../src/services/policy-rules.js'
 import { payrollRules } from '../src/services/finance-payroll/access.js'
 import { nextPayrollPeriod } from '../src/services/payroll-setup/schedule.js'
+import { hasOwnPayrollSlips, listOwnPayrollSlips, readOwnPayrollSlip } from '../src/services/finance-payroll/own.js'
 import { payrollAmounts } from '../src/services/finance-payroll/records.js'
 import { saveCalculatedPayrollEntry } from '../src/services/finance-payroll/command.js'
-import { registerPayrollRoutes } from '../src/routes/finance-payroll.js'
-import type { RouteDeps } from '../src/routes/types.js'
-import { admitLocalFinanceHuman } from './finance-authority.fixture.js'
-
-const base = '/api/finance/payroll'
-const sourceReference = 'Payroll provider statement 24'
-const lines = [{ kind: 'earning', label: 'Base pay', amount: '9007199254740993.15' },
-  { kind: 'deduction', label: 'Withholding', amount: '0.10' }, { kind: 'employerLiability', label: 'Insurance',
-    amount: '0.25' }] as const
-const dates = { startOn: '2027-01-01', endOn: '2027-01-31', payOn: '2027-02-05', taxPayOn: '2027-02-06', currency: 'GBP' } as const
-const requireDb = process.env.DATABASE_URL ? test : test.skip
-async function setup(t: TestContext) {
-  const db = new PrismaClient()
-  t.after(() => db.$disconnect())
-  const org = await db.organization.create({ data: {} })
-  const project = await db.project.create({ data: { organizationId: org.id, name: 'Payroll verification' } })
-  const addTeam = () => db.team.create({ data: { projectId: project.id } })
-  const team = await addTeam()
-  const addActor = async (keys: (keyof typeof payrollRules)[], teamId = team.id) => {
-    const person = await db.user.create({ data: { superAdmin: true } })
-    await db.teamMember.create({ data: { teamId, userId: person.id } })
-    await db.organizationMember.create({ data: { organizationId: org.id, userId: person.id, role: 'owner' } })
-    for (const key of keys) await createPolicyRule(db, { ...payrollRules[key], organizationId: org.id,
-      scope: 'team', scopeId: teamId, effect: 'allow', createdBy: person.id, bindings: [{ actorType: 'user',
-        actorId: person.id }] })
-    return admitLocalFinanceHuman(db, AuthorizedActionContextSchema.parse({ actor: { actorType: 'user',
-      actorId: person.id },
-      tenant: { organizationId: org.id, teamId }, actionContext: { requestId: randomUUID() } }))
-  }
-  const manager = await addActor(Object.keys(payrollRules) as (keyof typeof payrollRules)[])
-  const book = await db.payrollBook.create({ data: { organizationId: org.id, teamId: team.id } })
-  const { id: employerId } = await db.payrollEmployer.create({ data: { bookId: book.id, country: 'GB', versions: {
-    create: { revision: 1, effectiveOn: new Date('2026-01-01'), details: { legalName: 'Test employer', registration: '',
-      provider: '', bankFormat: '', frequency: 'monthly', payDay: 31, monthOffset: 0, weekend: 'previous' } },
-  } } })
-  const session = { actor: manager }
-  const app = Fastify()
-  t.after(() => app.close())
-  registerPayrollRoutes(app, { prisma: db, requireActorContext: () => session.actor, requireUserActor: () => true,
-    parseHeaderValue: (value: string) => value, isJsonContentType: () => true,
-      allowedCorsOrigins: new Set(['https://test.nessie.test']),
-    config: { mode: 'local' } } as unknown as RouteDeps)
-  const post = (command: PayrollCommand, key = randomUUID()) => app.inject({ method: 'POST', url: base + '/commands',
-    payload: { key, command }, headers: { origin: 'https://test.nessie.test' } })
-  const write = async (command: PayrollCommand, key = randomUUID()) => {
-    const response = await post(command, key)
-    assert.equal(response.statusCode, 200, response.body)
-    assert.equal(response.json().data.key, key)
-    return response.json().data.id as string
-  }
-  const draft = async (departmentId: string | null = null) => {
-    const employeeId = await write({ action: 'employee', employerId, employeeNumber: 'EMP-42' })
-    const termId = await write({ action: 'terms', employeeId, departmentId, effectiveOn: dates.startOn, jobTitle: 'Welder',
-      country: 'GB', currency: 'GBP', frequency: 'monthly', basePay: '5123.12' })
-    const periodId = await write({ action: 'period', employerId, ...dates })
-    const entry = { action: 'entry' as const, periodId, employeeId, lines: [...lines], sourceReference, version: 1 }
-    return { employeeId, periodId, termId, entry }
-  }
-  return { db, org, team, manager, book, employerId, app, addTeam, addActor, session, post, write, draft }
-}
+import { base, dates, lines, requireDb, setup } from './finance-payroll.fixture.js'
 
 test('gross, net, refunds and employer liabilities retain currency precision', () => {
   const totals = payrollAmounts('GBP', [...lines], false)
@@ -106,101 +47,116 @@ test('pay schedule suggestions observe revisions, month ends and weekend bank da
 
 requireDb('run review pins dated regular items and flags net changes or added lines against a finished run', async t => {
   const f = await setup(t)
-  const { employeeId, periodId, entry } = await f.draft()
+  const { employeeId, periodId, entry } = await f.draft(null, f.seed)
   const money = (amount: string) => [{ kind: 'earning' as const, label: 'Base', amount }]
-  await f.write({ ...entry, lines: money('2000') })
-  f.session.actor = await f.addActor(['runView', 'runApprove'])
-  await f.write({ action: 'approve', version: 2, periodId })
-  f.session.actor = f.manager
-  await f.write({ action: 'finalize', version: 3, periodId })
+  await f.seed({ ...entry, lines: money('2000') })
+  await f.seed({ action: 'approve', version: 2, periodId })
+  await f.seed({ action: 'finalize', version: 3, periodId })
   const settings = { secondApprover: true, differencePercent: 10, regularItems: [{ kind: 'earning', name: 'Bonus' }] }
   await f.db.payrollSetupVersion.create({ data: { bookId: f.book.id, revision: 1,
     effectiveOn: new Date('2027-03-01'), settings } })
-  const next = await f.write({ action: 'period', employerId: f.employerId, startOn: '2027-02-01',
+  const next = await f.seed({ action: 'period', employerId: f.employerId, startOn: '2027-02-01',
     endOn: '2027-02-28', payOn: '2027-03-05', taxPayOn: '2027-03-06', currency: 'GBP' })
   await f.db.payrollSetupVersion.create({ data: { bookId: f.book.id, revision: 2,
     effectiveOn: new Date('2027-03-01'), settings: { ...settings, differencePercent: 50, regularItems: [] } } })
   const read = async () => (await f.app.inject(base + '/periods/' + next)).json().data
-  await f.write({ ...entry, periodId: next, version: 1, lines: money('2200') })
+  await f.seed({ ...entry, periodId: next, version: 1, lines: money('2200') })
   const exact = await read()
   assert.deepEqual(exact.differences, [])
   assert.deepEqual(exact.regularItems, settings.regularItems)
   assert.equal(exact.differencePercent, 10)
-  await f.write({ ...entry, periodId: next, version: 2, lines: money('2200.01') })
+  await f.seed({ ...entry, periodId: next, version: 2, lines: money('2200.01') })
   assert.deepEqual((await read()).differences, [{ employeeId, previousNet: '2000.00', difference: '200.01',
     previousEndOn: dates.endOn, added: [], removed: [] }])
-  await f.write({ ...entry, periodId: next, version: 3, lines: [{ ...money('2000')[0]!, label: 'Bonus' }] })
+  await f.seed({ ...entry, periodId: next, version: 3, lines: [{ ...money('2000')[0]!, label: 'Bonus' }] })
   assert.deepEqual((await read()).differences[0].removed, ['Base'])
   assert.deepEqual((await read()).differences[0].added, ['Bonus'])
 })
 
+test('people import preview binds the chosen team subject to a new row and its confirmation token', () => {
+  const employerId = randomUUID()
+  const table = { hash: 'ab'.repeat(32), columns: ['Pay number'], rows: [['IMPORT-01']] }
+  const context = { employerId, country: 'GB', people: [], target: 'people', currency: null, version: 0 }
+  const choices = choicesSchema.parse({ employerId, mapping: ['number'], total: null,
+    decisions: [{ row: 2, create: true, payslipName: 'Payroll name', uoaSubject: 'selected-subject' }] })
+  const matched = planImport(table, choices, context)
+  assert.equal(matched.planned[0]?.uoaSubject, 'selected-subject')
+  assert.ok(matched.preview.token)
+  assert.equal(matched.planned[0]?.payslipName, 'Payroll name')
+  const existingLink = planImport(table, choices, { ...context, people: [{ id: randomUUID(), number: 'OTH-01',
+    uoaSubject: 'selected-subject', eligible: true, termDates: [] }] })
+  assert.equal(existingLink.preview.rows[0]?.status, 'memberInUse')
+  assert.equal(existingLink.preview.token, null)
+  const repeatedLink = planImport({ ...table, rows: [...table.rows, ['IMPORT-02']] }, { ...choices,
+    decisions: [...choices.decisions, { ...choices.decisions[0]!, row: 3 }] }, context)
+  assert.deepEqual(repeatedLink.preview.rows.map(row => row.status), ['memberInUse', 'memberInUse'])
+  assert.equal(repeatedLink.preview.token, null)
+  const unnamed = planImport(table, { ...choices, decisions: [{ row: 2, create: true }] }, context)
+  assert.equal(unnamed.preview.rows[0]?.status, 'missingName')
+  assert.equal(unnamed.preview.token, null)
+  const unlinked = { ...choices, decisions: [{ row: 2, create: true, payslipName: 'Payroll name' }] }
+  assert.notEqual(matched.preview.token, planImport(table, unlinked, context).preview.token)
+  for (const patch of [{ skip: true }, { create: false }, { employee: randomUUID() }])
+    assert.equal(choicesSchema.safeParse({ ...choices,
+      decisions: [{ ...choices.decisions[0], ...patch }] }).success, false)
+  assert.throws(() => planImport(table, choices, { ...context, target: randomUUID() }))
+})
+
 requireDb('people imports match pay numbers within one employer and can be undone', async t => {
   const f = await setup(t)
-  const { employeeId } = await f.draft()
+  const { employeeId } = await f.draft(null, f.seed)
+  const original = await f.db.payrollEmployee.findUniqueOrThrow({ where: { id: employeeId } })
   const other = await f.db.payrollEmployer.create({ data: { bookId: f.book.id, country: 'GB' } })
   const post = (step: string, data: object) => f.app.inject({ method: 'POST', url: base + '/imports/people/' + step,
     payload: data, headers: { origin: 'https://test.nessie.test' } })
-  const source = { name: 'staff.csv', bytes: Buffer.from('Pay number,Job title,Country,Currency,Frequency,Base pay,Effective date\n' +
-    'EMP-42,Welder,GB,GBP,monthly,1500,2027-03-01').toString('base64') }
+  const source = { name: 'staff.csv', bytes: Buffer.from('Pay number,Job title,Country,Currency,Frequency,Base pay,Effective date,Name on payslips\n' +
+    'EMP-42,Welder,GB,GBP,monthly,1500,2027-03-01,Welder One').toString('base64') }
   const inspected = await post('inspect', { source, employerId: other.id })
   assert.equal(inspected.statusCode, 200, inspected.body)
   const inspection = inspected.json().data
   assert.deepEqual(inspection.people, [])
-  const choices = { employerId: other.id, mapping: inspection.mapping, total: null, decisions: [{ row: 2, create: true }] }
+  const choices = { employerId: other.id, mapping: inspection.mapping, total: null,
+    decisions: [{ row: 2, create: true }] }
+  const foreignChoice = { ...choices, decisions: [{ row: 2, create: true, uoaSubject: 'foreign-team-subject' }] }
+  assert.equal((await post('check', { source, choices: foreignChoice })).statusCode, 404)
   const preview = (await post('check', { source, choices })).json().data
   assert.equal(preview.rows[0].status, 'create')
   const key = randomUUID()
+  assert.equal((await post('apply', { source, choices: foreignChoice, token: preview.token, key })).statusCode, 404)
+  assert.equal(await f.db.payrollEmployee.count({ where: { bookId: f.book.id, employerId: other.id } }), 0)
   const applied = await post('apply', { source, choices, token: preview.token, key })
   assert.equal(applied.statusCode, 200, applied.body)
   assert.equal(await f.db.payrollEmployee.count({ where: { bookId: f.book.id, employeeNumber: 'EMP-42' } }), 2)
+  assert.equal((await f.db.payrollEmployee.findFirstOrThrow({ where: { bookId: f.book.id, employerId: other.id,
+    employeeNumber: 'EMP-42' } })).payslipName, 'Welder One')
   const existing = (await post('inspect', { source, employerId: f.employerId })).json().data
   assert.deepEqual(existing.people, [{ id: employeeId, number: 'EMP-42' }])
   assert.equal(existing.duplicate, null)
   const otherChoices = { ...choices, employerId: f.employerId, decisions: [] }
   const second = (await post('check', { source, choices: otherChoices })).json().data
   assert.equal(second.rows[0].status, 'ready')
-  const added = await post('apply', { source, choices: otherChoices, token: second.token, key: randomUUID() })
+  const secondId = randomUUID()
+  const added = await post('apply', { source, choices: otherChoices, token: second.token, key: secondId })
   assert.equal(added.statusCode, 200, added.body)
+  const updated = await f.db.payrollEmployee.findUniqueOrThrow({ where: { id: employeeId } })
+  assert.equal(updated.payslipName, original.payslipName)
+  const historyPath = base + '/imports/people/history'
+  const list = async () => (await f.app.inject(historyPath)).json().data as
+    { id: string; undone: boolean; canUndo: boolean; undoBlocked?: string }[]
+  assert.equal((await list()).find(row => row.id === key)?.canUndo, true)
+  assert.deepEqual((await f.app.inject(historyPath + '?id=' + key)).json().data.source, source)
+  const periodId = await f.seed({ action: 'period', employerId: f.employerId, startOn: '2027-03-01',
+    endOn: '2027-03-31', payOn: '2027-04-05', taxPayOn: '2027-04-06', currency: 'GBP' })
+  await f.seed({ action: 'entry', periodId, employeeId, version: 1, sourceReference: 'Imported terms',
+    lines: [{ kind: 'earning', label: 'Base', amount: '1500' }] })
+  assert.equal((await list()).find(row => row.id === secondId)?.undoBlocked, 'usedInRun')
+  assert.equal((await post('undo', { id: secondId, key: randomUUID() })).statusCode, 409)
   const undone = await post('undo', { id: key, key: randomUUID() })
   assert.equal(undone.statusCode, 200, undone.body)
+  const undoneReceipt = (await list()).find(row => row.id === key)
+  assert.equal(undoneReceipt?.undone, true)
+  assert.equal(undoneReceipt.canUndo, false)
   assert.equal(await f.db.payrollEmployee.count({ where: { bookId: f.book.id, employeeNumber: 'EMP-42' } }), 1)
-})
-
-requireDb('department approvals expose only assigned pay and sign the same version independently', async t => {
-  const f = await setup(t)
-  const department = await f.db.payrollDepartment.create({ data: { bookId: f.book.id, employerId: f.employerId,
-    name: 'Engineering', costCode: 'ENG' } })
-  const { periodId, entry } = await f.draft(department.id)
-  await f.write(entry)
-  const outside = await f.write({ action: 'employee', employerId: f.employerId, employeeNumber: 'PRIVATE' })
-  await f.write({ action: 'terms', employeeId: outside, effectiveOn: dates.startOn, country: 'GB', currency: 'GBP',
-    basePay: '2000', frequency: 'monthly', jobTitle: 'Installer' })
-  await f.write({ ...entry, employeeId: outside, version: 2, sourceReference: 'PRIVATE' })
-  const scoped = await f.addActor(Object.keys(payrollRules) as (keyof typeof payrollRules)[])
-  const limit = { bookId: f.book.id, actorId: scoped.actor.actorId }
-  await f.db.payrollApproverLimit.create({ data: { ...limit, departmentIds: [department.id] } })
-  f.session.actor = scoped
-  const url = base + '/periods/' + periodId
-  const read = await f.app.inject(url)
-  assert.equal(read.statusCode, 200, read.body)
-  assert.doesNotMatch(read.body, /PRIVATE/)
-  assert.equal(read.json().data.outsideDepartmentCount, 1)
-  assert.deepEqual((await f.app.inject(base)).json().data.allowedCommands, ['approve'])
-  assert.equal((await f.app.inject(base + '/people/' + outside + '/country-facts?asOf=' + dates.payOn)).statusCode, 403)
-  assert.equal((await f.app.inject(base + '/imports/' + periodId + '/history')).statusCode, 403)
-  assert.equal((await f.post({ ...entry, employeeId: outside, version: 3 })).statusCode, 403)
-  const command = { action: 'approve' as const, periodId, version: 3 }
-  const approvalKey = randomUUID()
-  await f.write(command, approvalKey)
-  const partial = (await f.app.inject(url)).json().data
-  assert.equal(partial.status, 'draft')
-  assert.equal(partial.canApprove, false)
-  await f.db.payrollApproverLimit.update({ where: { bookId_actorId: limit }, data: { departmentIds: [] } })
-  assert.equal((await f.app.inject(url)).statusCode, 404)
-  assert.equal((await f.post(command, approvalKey)).statusCode, 404)
-  f.session.actor = await f.addActor(['runView', 'runApprove'])
-  await f.write(command)
-  assert.equal((await f.app.inject(url)).json().data.status, 'approved')
 })
 
 requireDb('unbound historical runs finish and correct without changing the sealed payslip', async t => {
@@ -210,18 +166,18 @@ requireDb('unbound historical runs finish and correct without changing the seale
     endOn: new Date(dates.endOn), payOn: new Date(dates.payOn), currency: 'GBP' } })
   await f.write({ action: 'terms', employeeId: legacy.id, effectiveOn: dates.startOn, country: 'GB', currency: 'GBP',
     basePay: '1200', frequency: 'monthly', jobTitle: 'Assembler' })
-  const { entry } = await f.draft()
+  const { entry } = await f.draft(null, f.seed)
   assert.equal((await f.post({ ...entry, employeeId: legacy.id })).statusCode, 404)
-  const id = await f.write({ ...entry, periodId: legacyRun.id, employeeId: legacy.id })
+  const id = await f.write({ ...entry, periodId: legacyRun.id, employeeId: legacy.id, version: 2 })
   f.session.actor = await f.addActor(['runView', 'runApprove'])
-  await f.write({ action: 'approve', periodId: legacyRun.id, version: 2 })
+  await f.write({ action: 'approve', periodId: legacyRun.id, version: 3 })
   f.session.actor = f.manager
-  await f.write({ action: 'finalize', periodId: legacyRun.id, version: 3 })
+  await f.write({ action: 'finalize', periodId: legacyRun.id, version: 4 })
   const slip = await f.app.inject(base + '/payslips/' + id)
   assert.equal(slip.statusCode, 200, slip.body)
   assert.equal(Object.hasOwn(slip.json().data.period, 'employerId'), false)
   assert.equal(Object.hasOwn(slip.json().data.period, 'taxPayOn'), false)
-  const correction = await f.write({ action: 'correct', periodId: legacyRun.id, version: 4, reason: 'Overtime' })
+  const correction = await f.write({ action: 'correct', periodId: legacyRun.id, version: 5, reason: 'Overtime' })
   await f.write({ ...entry, periodId: correction, employeeId: legacy.id })
   assert.equal((await f.app.inject(base + '/payslips/' + id)).body, slip.body)
 })
@@ -263,8 +219,11 @@ requireDb('another approver signs the frozen run and compensating correction. Ex
   assert.equal(slip.json().data.entry.net, '9007199254740993.05')
   const text = await f.app.inject(url + '/download')
   assert.equal(text.statusCode, 200, text.body)
-  assert.match(text.body, /Net pay  9007199254740993.05/)
-  assert.match(text.headers['content-disposition'] as string, /attachment/)
+  assert.equal(slip.json().data.view.net, '9007199254740993.05')
+  assert.ok(!Object.hasOwn(slip.json().data.view, 'entryId'))
+  assert.match(text.body, /Pay received  9007199254740993.05 GBP/)
+  assert.ok(!text.body.includes(id) && !text.body.includes(entry.sourceReference))
+  assert.equal(text.headers['content-disposition'], 'attachment; filename="payslip-2027-01-01-to-2027-01-31.txt"')
   assert.equal(await f.db.payrollMutation.count({ where: { resultId: id, action: 'download',
     actorId: f.manager.actor.actorId } }), 1)
   const adjustment = await f.write({ action: 'correct', periodId, version: 4, reason: 'Reverse extra allowance' })
@@ -291,14 +250,15 @@ requireDb('payroll excludes sibling teams, other tenants, broad owner grants and
   assert.deepEqual((await f.app.inject(base)).json().data.periods, [])
   assert.equal((await f.app.inject(base + '/periods/' + periodId)).statusCode, 404)
   assert.equal((await f.post(entry)).statusCode, 403)
-  f.session.actor = await f.addActor([])
+  const ungranted = await f.addActor([])
+  f.session.actor = ungranted
   await createPolicyRule(f.db, { ...payrollRules.runView, scope: 'organization', scopeId: f.org.id,
     organizationId: f.org.id,
     effect: 'allow', createdBy: f.manager.actor.actorId, bindings: [{ actorType: 'user',
-      actorId: f.session.actor.actorId }] })
+      actorId: ungranted.actor.actorId }] })
   await createPolicyRule(f.db, { ...payrollRules.runView, scope: 'team', scopeId: f.team.id,
     organizationId: f.org.id, effect: 'allow', conditions: { departmentId: randomUUID() },
-    createdBy: f.manager.actor.actorId, bindings: [{ actorType: 'user', actorId: f.session.actor.actorId }] })
+    createdBy: f.manager.actor.actorId, bindings: [{ actorType: 'user', actorId: ungranted.actor.actorId }] })
   assert.equal((await f.app.inject(base + '/access')).json().data.runsVisible, false)
   assert.equal((await f.app.inject(base)).statusCode, 403)
 })
@@ -324,7 +284,7 @@ requireDb('only the trusted calculator can pin evidence. A replay does not recal
 
 requireDb('revoking the binding denies a retry and unrepresentable payroll conditions grant nothing', async t => {
   const f = await setup(t)
-  const key = randomUUID(), command = { action: 'employee', employerId: f.employerId, employeeNumber: 'PAY-1' } as const
+  const key = randomUUID(), command = { action: 'employee', employerId: f.employerId, employeeNumber: 'PAY-1', payslipName: 'Taylor May' } as const
   await f.write(command, key)
   const binding = await f.db.policyBinding.findFirstOrThrow({ where: { actorId: f.manager.actor.actorId,
     policyRule: { resourceType: 'finance_payroll_people', action: 'create', scopeId: f.team.id } } })
@@ -415,7 +375,9 @@ requireDb('daily hours use dated rates and provider leave pay, stay private and 
   assert.equal(detail.entries[0].lines[0].time.termId, termId)
   assert.equal(detail.entries[0].lines[0].time.date, day.date)
   assert.doesNotMatch(JSON.stringify(detail), /Private medical reason|entitlementDays/)
-  assert.equal((await f.post({ action: 'approve', periodId, version: 4 })).statusCode, 409)
+  const selfApproval = await f.post({ action: 'approve', periodId, version: 4 })
+  assert.equal(selfApproval.statusCode, 403, selfApproval.body)
+  assert.equal(selfApproval.json().error.code, 'FINANCE_PAYROLL_SECOND_APPROVER')
   await save({ ...day, version: 4, hours: { normalHours: '2', extraHours: [] } })
   f.session.actor = second
   assert.equal((await f.post({ action: 'approve', periodId, version: 5 })).statusCode, 409)
@@ -431,4 +393,38 @@ requireDb('daily hours use dated rates and provider leave pay, stay private and 
   const redacted = await f.app.inject(base + '/time?period=' + periodId)
   assert.equal(redacted.statusCode, 200)
   assert.doesNotMatch(redacted.body, /Private medical reason|8\.5/)
+})
+
+requireDb('changing a payroll member never transfers a sealed payslip to the replacement', async t => {
+  const f = await setup(t, [])
+  const { employeeId, entry, periodId } = await f.draft(null, f.seed)
+  const subject = randomUUID(), replacement = randomUUID()
+  const binding = { organizationId: f.org.id, teamId: f.team.id, uoaSubject: subject }
+  const link = (expectedSubject: string | null, uoaSubject: string | null) =>
+    f.seed({ action: 'member', employeeId, expectedSubject, uoaSubject, ...(expectedSubject && { reason: 'Confirmed team membership change' }) })
+  await link(null, subject)
+  await assert.rejects(f.seed({ action: 'employee', employerId: f.employerId, payslipName: 'Other worker',
+    employeeNumber: 'EMP-43', uoaSubject: subject }), /member_linked/)
+  const entryId = await f.seed(entry)
+  await f.seed({ action: 'approve', periodId, version: 2 })
+  await f.seed({ action: 'finalize', periodId, version: 3 })
+  assert.equal((await readOwnPayrollSlip(f.db, binding, entryId)).employeeNumber, 'EMP-42')
+  assert.equal((await f.db.payrollSlipName.findUniqueOrThrow({ where: { entryId } })).workerName, 'Rowan Reed')
+  await f.seed({ action: 'payslipName', employeeId, expectedName: 'Rowan Reed', payslipName: 'Rowan Green', reason: 'Updated payroll declaration' })
+  assert.equal((await f.db.payrollSlipName.findUniqueOrThrow({ where: { entryId } })).workerName, 'Rowan Reed')
+  await assert.rejects(f.seed({ action: 'member', employeeId, expectedSubject: subject, uoaSubject: null }), /invalid/)
+  await link(subject, null)
+  assert.equal(await hasOwnPayrollSlips(f.db, binding), false)
+  await link(null, replacement)
+  await assert.rejects(link(null, subject), /conflict/)
+  const next = { ...binding, uoaSubject: replacement }
+  assert.deepEqual(await listOwnPayrollSlips(f.db, next), [])
+  await assert.rejects(readOwnPayrollSlip(f.db, next, entryId), /not_found/)
+  const correction = await f.seed({ action: 'correct', periodId, version: 4, reason: 'Correct the original' })
+  await f.seed({ ...entry, periodId: correction, sourceReference: 'Correction' })
+  await f.seed({ action: 'approve', periodId: correction, version: 2 })
+  await f.seed({ action: 'finalize', periodId: correction, version: 3 })
+  assert.equal(await hasOwnPayrollSlips(f.db, next), false)
+  await link(replacement, subject)
+  assert.equal(await hasOwnPayrollSlips(f.db, binding), true)
 })

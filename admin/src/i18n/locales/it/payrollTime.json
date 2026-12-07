@@ -39,5 +39,8 @@
   "error": "Impossibile confermare la modifica. Controlla i registri aggiornati prima di riprovare.",
   "refresh": "Controlla registri",
   "import": "Importa ore",
-  "departmentChange": "Queste ore appartengono a un reparto diverso da quello della voce in busta paga. Verifica la data del trasferimento nei dati del contratto e usa un periodo di paga distinto per ciascun reparto."
+  "departmentChange": "Queste ore appartengono a un reparto diverso da quello della voce in busta paga. Verifica la data del trasferimento nei dati del contratto e usa un periodo di paga distinto per ciascun reparto.",
+  "contractTime": "Tariffe orarie e presenze",
+  "missingManagerRates": "Imposta la tariffa oraria sopra o inserisci un’assenza per salvare la giornata.",
+  "missingRates": "Chiedi al responsabile paghe di impostare una tariffa oraria per questa data."
 }

@@ -3,39 +3,49 @@
     "title": "İşverenleri ve departmanları kurun",
     "text": [
       "<strong>Yönetim › Finans › İşverenler ve departmanlar</strong> bölümünde bir işveren ekleyin ve yasal bilgileri girmeden önce ülkesini seçin. <strong>Bordro</strong> bölümünde yürürlük tarihini ve ikinci bir kişinin onay vermesi gerekip gerekmediğini belirleyin. Departmanları ve maliyet kodlarını ekleyin.",
-      "Yönetim › Finans › Erişim bölümünde platform yöneticisi bir ekip üyesine bordro rolü atayabilir. Onaylayacak kişi için belirli departmanları veya tüm departmanları seçin. Rolü kaldırmak için rol atanmamış seçeneğini seçip değişikliği kaydedin."
+      "Yönetim › Finans › Erişim bölümünde yetkili bir ekip yöneticisi veya platform yöneticisi bir ekip üyesini seçip bordro rollerini işaretleyebilir. Onaylar için belirli departmanları veya tüm departmanları seçin. Bir rolü kaldırmak için işaretini kaldırıp kaydedin.",
+      "<strong>Bordro yöneticisi</strong> bordroyu hazırlar. <strong>Bordro onaylayıcısı</strong> kendisine atanan departmanları inceler. Gerektiğinde her iki rolü birlikte verin ve bordroyu dışa aktarma gibi görevler için ayrı yetkiler tanımlayın. Ekibin tek yöneticisiyseniz Yönetim › Finans › Erişim › Bordro rolleri bölümünde <strong>kendinizi</strong> seçin. Bordroyu hazırlamak için <strong>Bordro yöneticisi</strong>, işverenleri ve onay tercihlerini yapılandırmak için <strong>Bordro kurulumu</strong> rolünü seçin. Bordroyu kendiniz onaylamak için <strong>Bordro onaylayıcısı</strong> rolünü de seçip <strong>Rolü kaydet</strong> seçeneğine basın. Bordroyu başlatmadan önce Finans ayarları › Bordro › Onay bölümünde <strong>İkinci bir kişi onaylamalı</strong> seçeneğini kapatın. Finans bölümünün görünmesi maaşlara erişim sağlamaz."
     ]
   },
   "financePayrollTime": {
     "title": "Çalışma saatlerini ve devamsızlıkları kaydedin",
     "text": [
       "<strong>Finans › Bordro › Saatler ve devamsızlıklar</strong> bölümünde bir bordro dönemi ve bir kişi seçin. Her gün için çalışma saatlerini veya izni kaydedin. Kayıtları bordroda kullanmadan önce inceleyin ve onaylayın.",
-      "Kendi çalışma saatlerinizi kaydetmek için <strong>Finans › Maaşım ve giderlerim › Saatler ve devamsızlıklar</strong> bölümünü açın."
+      "Kendi çalışma saatlerinizi kaydetmek için <strong>Finans › Maaşım ve giderlerim › Saatler ve devamsızlıklar</strong> bölümünü açın.",
+      "Satırları yapıştırmak veya bir dosya yüklemek için <strong>Saatleri getir</strong> seçeneğini seçin. Sicil numarasını, tarihi ve saatleri eşleştirin. Ekstra saat sütunlarını anlaşılan oranlara göre adlandırın. Her satırı inceleyin ve içe aktarın. Orijinal dosyayı bulun ve bordro dönemi geçmişinde dokunulmamış bir içe aktarmayı geri alın. Bir oran belirlemek için kişinin sözleşmesini açıp <strong>Saatlik oranlar ve süre</strong> seçeneğini seçin."
     ]
   },
   "financePayrollImport": {
     "title": "Kişileri veya bordro tutarlarını içe aktarın",
     "text": [
-      "<strong>Bordrodaki kişiler</strong> bölümünde <strong>Kişileri içe aktar</strong> seçeneğini seçin. Bordro sağlayıcınızdan gelen tutarlar için bir taslak bordro çalışması açın ve <strong>Tutarları getir</strong> seçeneğini seçin. Sütunları eşleştirin, satırları inceleyin ve içe aktarmayı uygulayın."
+      "<strong>Bordrodaki kişiler</strong> bölümünde <strong>Kişileri içe aktar</strong> seçeneğini seçin. Bordro sağlayıcınızdan gelen tutarlar için bir taslak bordro çalışması açın ve <strong>Tutarları getir</strong> seçeneğini seçin. Sütunları eşleştirin, satırları inceleyin ve içe aktarmayı uygulayın.",
+      "Orijinal dosyayı bulmak veya kayıtları hâlâ kullanılmayan bir kişi içe aktarmasını geri almak için <strong>Bordrodaki kişiler › İçe aktar › Geçmiş içe aktarmalar</strong> bölümünü açın. İçe aktardıktan sonra içe aktarılan kişiyi açıp seçtiğiniz ekipten bir üyeyle ilişkilendirin. Bu bağı daha sonra değiştirmek için kişinin <strong>Sözleşme</strong>sini açıp <strong>Ekip üyesini değiştir</strong> seçeneğini seçin.",
+      "Yeni bir kişi oluşturan bir içe aktarma satırını incelerken, oturum açmalarını bağlamak için mevcut ekipten bir üye seçebilirsiniz."
     ]
   },
   "financePayrollPayslips": {
     "title": "Bordrolarınızı bulun",
     "text": [
-      "<strong>Finans › Maaşım ve giderlerim › Bordrolar</strong> bölümünde kimliğinizi doğrulayarak düzenlenmiş bordrolarınızı görüntüleyin ve indirin."
+      "<strong>Finans › Maaşım ve giderlerim › Bordrolar</strong> bölümünde kimliğinizi doğrulayarak düzenlenmiş bordrolarınızı görüntüleyin ve indirin.",
+      "Yetkili bordro personeli, düzenlenmiş bordroları tamamlanmış bordro döneminden açabilir ve istendiğinde kimliğini doğrulayabilir."
     ]
   },
   "financePayroll": {
     "title": "Bordro hazırlama",
     "steps": [
-      "Finans bölümünde bordrolu çalışanlar listesini açın. Sicil numarasını ve sözleşme koşullarını yürürlük tarihiyle birlikte girin.",
+      "Finans bölümünde bordrolu çalışanlar listesini açın. Sicil numarasını ve sözleşme koşullarını yürürlük tarihiyle birlikte girin. Birini bordroya eklerken, adını bordrolarda görünmesi gerektiği şekilde girin. Oturum açmalarını bağlama isteğe bağlıdır. Adı daha sonra gerekçe belirterek düzeltebilirsiniz. Düzenlenen bordrolar düzenlendiği adla kalır.",
       "Bordroda <strong>Bordro dönemi başlat</strong> seçeneğini seçin ve işvereni belirleyin. Önerilen haftalık veya aylık tarihleri inceleyin; gerekiyorsa dönemi ve gerçek <strong>Ödeme günü</strong>nü ayarlayın. Birleşik Krallık bordrosu için PAYE'de kullanılan ayrı <strong>Birleşik Krallık vergilendirme ödeme tarihi</strong>ni kontrol edin. Gerekirse PAYE tarihini değiştirin.",
       "Her çalışanın kaydını açarak kazançları, kesintileri ve işveren katkılarını inceleyin. Tutarları elle girerken kaynağını belirtin. Yapılandırılmış düzenli bir kalem kullanmak için <strong>Düzenli bordro kalemi ekle</strong> seçeneğini seçin, kalemi belirleyin ve tutarını girin.",
       "Aynı işverene ve aynı para birimine ait önceki tamamlanmış bordro dönemiyle alınan net ödemeyi karşılaştırmak için <strong>Neler değişti</strong> bölümünü açın. Departman ara toplamlarını görmek için <strong>Toplamlar</strong> bölümünü açın. İnceleme yalnızca erişiminiz olan kişileri ve toplamları içerir.",
+      "Onaydan önce döneme dahil edilmesi gereken herkesi ekleyin veya her çıkarma için bir gerekçe kaydedin. Birini bir ödemeden çıkarırken, o dönem için ücret ödenmemesi gerektiğini mi yoksa daha sonra ödeneceğini mi belirtin ve bir not ekleyin.",
       "Bordro çalışmasının onay kuralına uyun. Bordroları düzenlemek için çalışmayı tamamlayın. Tamamlanmış bir çalışmayı düzeltmek için onu açın ve fark için bir düzeltme oluşturun."
     ],
     "after": [
-      "Beyannameleri göndermek için kullandığınız bordro hizmeti sağlayıcısını veya beyan sürecini kullanın."
+      "Onaylayabileceğiniz veya tamamlayabileceğiniz bordro dönemlerini bulmak için Bordro sayfasında <strong>Dikkat gerektiriyor</strong> bölümünü açın. Bir dönem ikinci bir onaylayıcı gerektiriyorsa, bordro onaylama rolüne sahip başka bir kişiden incelemesini isteyin.",
+      "Ertelenen ücret için <strong>Dikkat gerektiriyor</strong> bölümünden asıl dönemin takip bordrosunu açın. Çakışan tarihler için daha önce düzenlenen ücret pusulalarını ve düzeltmelerini inceleyin. <strong>Kalan ücreti gir</strong> veya <strong>Pusulaların ücretin tamamını kapsadığını onayla</strong> seçeneğini seçip gerekçeyi kaydedin. Hatırlatmayı kaldırmak için takip bordrosunu tamamlayın.",
+      "Önceki koşulları düzeltmek için kişinin <strong>Sözleşme</strong>sini açıp <strong>Bir hatayı düzelt</strong> seçeneğini seçin. Sürümü seçin, doğru bilgileri girin ve bir gerekçe belirtin. Orada listelenen kilitli bordro dönemlerini inceleyin. Tamamlanmış bir dönem için farkı içeren taslak açmak üzere <strong>Düzeltme hazırla</strong> seçeneğini seçin.",
+      "Nessie dışında ödeme yaptıktan sonra tamamlanmış dönemin <strong>Ödemeler</strong> sekmesini açın ve <strong>Ödendi olarak işaretle</strong> seçeneğini kullanın. Henüz ödeme yapmadığınız kişileri temizleyin. Tarihi ve ödemenin yapıldığı hesabı girin, ardından bir ödeme referansınız varsa ekleyip kaydedin. Kaydı geri almak isterseniz bir gerekçe belirtin. Orijinal kayıt Geçmiş'te kalır. Ödeme tarihi için finans defterinin raporlama saat dilimi geçerlidir. Ayarlanana kadar UTC kullanılır.",
+      "27 AB ülkesi ve Birleşik Krallık için çalışma belgelerini muhasebecinize iletmek üzere dışa aktarın. Aktarıma kendi ücretiniz de dâhilse kimliğinizi doğrulayın. Beyannameleri göndermek için kullandığınız bordro hizmeti sağlayıcısını veya beyan sürecini kullanın."
     ]
   },
   "teamFinance": {
@@ -44,6 +54,7 @@
       "Ekibinizi seçin ve ana gezinmede <strong>Finans</strong> bölümünü açın. Her ekibin kendi kayıtları vardır. Bu ekipteki erişiminiz, neleri görebileceğinizi ve değiştirebileceğinizi belirler.",
       "Finans ayarlarında Erişim bölümünü açın. Yetkili bir ekip yöneticisi bir üyeye kasa defterini okuma yetkisi veya muhasebeci rolü verebilir.",
       "Arama yapmak veya sonuçları daraltmak için liste başlığının yanındaki filtreleri açın. Simgedeki sayı etkin filtre sayısını gösterir.",
+      "Takvimi açmak için tarih alanına dokunun veya tıklayın. Tarih alanında bir gün, ay alanında ise bir ay seçin.",
       "Kurulum sırasında örnek kayıtları görmek için <strong>Örneği görüntüle</strong> seçeneğini açın. Ekip kasa defterinde, zaten hareket etmiş parayı kaydedersiniz. Bir transfer kaydı bile yalnızca hareketi kendi defterlerinize işler.",
       "Bağlı bir program Xero hesap defterlerinin sahipliğini değiştirmeyi isterse <strong>Uygulamalar</strong> › <strong>Xero</strong> › <strong>Genel bakış</strong> yolunu açın. Ekibin bağlantısını seçip Xero kuruluşunu kontrol edin, ardından talebi onaylayın veya reddedin. Nessie Finans, Xero olmadan da çalışır."
     ],
@@ -53,6 +64,7 @@
       "<financePayrollTime>Çalışma saatlerini ve devamsızlıkları kaydedin</financePayrollTime>",
       "<financePayrollImport>Kişileri veya bordro tutarlarını içe aktarın</financePayrollImport>",
       "<financePayrollPayslips>Bordrolarınızı bulun</financePayrollPayslips>",
+      "<financePayrollDetails>Bordro bilgilerinizi kontrol edin</financePayrollDetails>",
       "<financeClientBalance>Müşteri bakiyesini kontrol edin</financeClientBalance>",
       "<financeAccounts>Hesapları gözden geçirin ve işlemleri düzeltin</financeAccounts>",
       "<financeCategories>İşlemleri kategorilere ayırma ve etiketleme</financeCategories>",
@@ -90,7 +102,7 @@
     "title": "Bir gider makbuzunu dosyalayın ve kaydedin",
     "steps": [
       "Makbuzları duruma göre filtreleyin. İşlem listesini güncellemek için bir tarih aralığı uygulayın.",
-      "Finans bölümünde Maaşım ve harcamalarım sayfasını açın, fişi ekleyin, kimin ödediğini belirtin ve muhasebeye gönderin. Durumunu buradan izleyebilirsiniz. Muhasebeci kontrol bekleyen fişi kabul edebilir veya gerekçe belirterek iade edebilir. Düzenlenmiş bir maaş bordrosunu indirmek için Bordrolar bölümünü açıp kimliğinizi doğrulayın.",
+      "Finans bölümünde Maaşım ve harcamalarım sayfasını açın, fişi ekleyin, kimin ödediğini belirtin ve muhasebeye gönderin. Durumunu buradan izleyebilirsiniz. Muhasebeci kontrol bekleyen fişi kabul edebilir veya gerekçe belirterek iade edebilir. Düzenlenmiş bir maaş bordrosunu indirmek için Bordrolar bölümünü açıp kimliğinizi doğrulayın. Makbuzlar bölümünde kaç çalışan makbuzunun incelenmeyi beklediğini görebilirsiniz. Bir makbuzu kabul ettikten sonra kasa defterinde açabilirsiniz. İade edilen makbuzu yeniden gönderdiğinizde hem siz hem de muhasebeci makbuz ayrıntılarında <strong>Önceki gönderimler</strong> bölümünü açarak önceki bilgileri ve iade nedenini görebilirsiniz. Özgün dosya ekli kalır.",
       "<strong>Finans</strong> › <strong>Makbuzlar</strong> bölümünü açın. Gerekirse tedarikçiyi ekleyin, ardından <strong>Makbuz ekle</strong> seçeneğini seçip özgün XML, PDF, JPEG veya PNG dosyasını ekleyin (en fazla 10 MiB). Makbuzda gösterilen tutarı ve para birimini girin. Makbuzu eklerken de öneri isteyebilirsiniz. Makbuzun fotoğrafını telefonunuzla da çekebilirsiniz. Kaydetmeden önce önizlemede tarihin ve toplam tutarın okunabildiğini kontrol edin. Satıcının adını, tarihi, para birimini, toplam tutarı ve belirtilen KDV’yi okutabilirsiniz. Kaydetmeden önce değerleri kontrol edin ve eksik bilgileri kendiniz girin.",
       "Kaydedilmiş makbuzu açın ve <strong>Gideri kaydet</strong> seçeneğini seçin. Makbuzun para birimindeki etkin bir hesabı seçin ve gerçek ödeme tarihini girin. Özgün dosyayı makbuzdan indirebilirsiniz.",
       "Kaydedilmiş bir makbuzu düzeltmek için önce işlemindeki banka ekstresi eşleşmesini kaldırın. Makbuzu açın, <strong>Makbuzu geçersiz kıl</strong> seçeneğini seçin ve neden ile düzeltme tarihini girin. Özgün kayıt ve düzeltme, <strong>Makbuz geçmişi</strong> içinde kalır.",
@@ -173,7 +185,8 @@
     ],
     "after": [
       "Dışa aktarım, seçilen dönemde sona eren banka ekstrelerinin ayrıntılarını ve bunların asıl nüshalarına bağlantıları içerir. Mevcut olduğunda, bitiş tarihine kadar olan alacakları ve tedarikçi faturalarını da kapsar. Dışa aktarım, dahil edilemeyen bölümleri listeler. Alacakları içeren kaydedilmiş bir dışa aktarımı indirmek için bu kayıtlara erişiminizin olması gerekir.",
-      "Kayıtlı alacakları olan bir ekip için, bir nakit hesabı eklemeden önce bir dışa aktarımı dondurabilirsiniz. Nakit kayıtlarını görüntüleme ve oluşturma ile ekibin alacaklarını okuma iznine ihtiyacınız vardır."
+      "Kayıtlı alacakları olan bir ekip için, bir nakit hesabı eklemeden önce bir dışa aktarımı dondurabilirsiniz. Nakit kayıtlarını görüntüleme ve oluşturma ile ekibin alacaklarını okuma iznine ihtiyacınız vardır.",
+      "Bordro dışa aktarma erişiminizle <strong>Ay sonu</strong> bölümünde ayrı bir bordro ZIP dosyası indirebilirsiniz. Bordro dosyaları bordro kalemi toplamlarını, ödeme listesini ve bordroları içerir. Kasa dışa aktarma erişiminiz de varsa, bordroyu kasa ZIP dosyasına dahil etmeyi seçebilirsiniz. Tamamlanmış bir bordro döneminde Download for accountant, bordro kalemlerini ve hariç tutulan kişileri notlarıyla birlikte içeren bir CSV kaydeder."
     ]
   },
   "financeAccountingStatements": {
@@ -461,6 +474,13 @@
     "text": [
       "<strong>Yönetim › Finans ayarları › Defter ayarları</strong> bölümünü açın ve para birimini ve başlangıç tarihini seçin. Hesapları burada ekleyin. O tarihe ait açılış bakiyelerini <strong>Finance › General ledger</strong> bölümünde kaydedin. Muhasebeleştirmeden önce kayıtları ve döviz kurlarını inceleyin, gerektiğinde ters kayıt yapın ve incelenen dönemi kapatın.",
       "Program önerilerini genel defterde inceleyin. Kapanıştan önce kaydedilmemiş kaynak belgelerini kontrol edin ve sonradan gereken düzeltmeleri açık bir döneme kaydedin."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Bordro bilgilerinizi kontrol edin",
+    "text": [
+      "<strong>Finans › Maaşım ve giderlerim › Detaylarım</strong> bölümünde kimliğinizi doğrulayarak güncel bordro bilgilerinizi görüntüleyin. <strong>Bordroya bir değişiklik bildir</strong> seçeneğini seçin, bir kategori belirleyin ve isteği gönderin. Sonucu <strong>Değişiklik talepleri</strong> altında kontrol edin. Bordro personeli bu talepleri <strong>Bordrodaki kişiler</strong> bölümünden inceleyebilir.",
+      "Talepte neyin değişmesi gerektiğini açıklayın ve biliyorsanız yürürlük tarihini ekleyin. Bekleyen bir talebi geri çekebilirsiniz."
     ]
   }
 }

@@ -1,5 +1,7 @@
 @import 'tailwindcss';
+@import './components/features/finance/finance-date-input.css';
 @import './components/shared/site-agent-product.css';
+@import './components/features/finance/finance-controls.css';
 
 /* A neutral waiting surface while live account/team appearance is resolved.
    Cached theme names never color startup or an account/team transition. The
@@ -10561,6 +10563,13 @@ select.admin-input:disabled {
     border-color 120ms ease,
     color 120ms ease,
     opacity 120ms ease;
+}
+
+/* The original filename can occupy several lines at phone width. */
+.admin-button.employee-receipt-download {
+  height: auto;
+  min-height: 44px;
+  padding-block: .5rem;
 }
 
 /* Body actions keep their full label at narrow widths and enlarged text. */

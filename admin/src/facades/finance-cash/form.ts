@@ -99,6 +99,7 @@ export function cashFormModel(action: CashAction, values: CashValues, t: CashTex
       ? t('cash.signedHint') : id === 'original' ? t('cash.originalHint') : id === 'timeZone' ? t('cash.schedule.timeZoneHint') : undefined
     const key = id === 'date' && action === 'postReceipt' ? 'paidDate' : id === 'date' && action === 'voidReceipt'
       ? 'correctionDate' : id === 'description' && action === 'reverseEntry' ? 'reversalReason' : id === 'date' && action === 'editSchedule' ? 'nextDate' :
+      id === 'supplier' && (action === 'receipt' || action === 'editReceipt') ? 'savedSupplier' :
       ['shortMonth', 'missed', 'timeZone', 'endRule'].includes(id) ? 'schedule.' + id : id
     const currency = id === 'receivedAmount' ? context?.destinationCurrency
       : id === 'feeAmount' || (id === 'amount' && (transferForm || templateEditor)) ? context?.sourceCurrency : undefined

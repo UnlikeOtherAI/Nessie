@@ -166,11 +166,31 @@ test('issuer presentation keeps dated controls and excludes unverified command m
   const buffer = { ...emptyIssuerBuffer(issuerIds), initialized: true,
     attempt: { action: 'issuer.configure' as const, command: issuerSetup(issuerIds, null, issuerForm(null), key) } }
   const page = issuerPagePresentation({
-    buffer, tab: 'identity', history: false, state: 'collision', active: true, failed: false,
+    buffer, tab: 'identity', history: false, state: 'collision', active: true, failure: null, loadingRecord: false,
     canDisplay: true, canConfigure: true, canRebase: false, canView: true, canRetry: true,
     receiptVerified: false, conflict: false, absent: false, busy: true, errors: {}, currentName: undefined,
   }, key => key)
   assert.deepEqual(page.pending?.actions, [{ id: 'check', label: 'check', disabled: true }])
   assert.ok(page.current?.submit?.disabled)
   assert.equal(JSON.stringify(page).includes(key), false)
+})
+
+test('issuer shows loading until the configured record arrives and offers refresh after a failed read', () => {
+  const base = fixtureIssuerState()
+  const input: Parameters<typeof issuerPagePresentation>[0] = {
+    buffer: emptyIssuerBuffer(issuerIds), tab: 'identity', history: false, state: '', active: true,
+    failure: null, loadingRecord: true, canDisplay: false, canConfigure: true, canRebase: false, canView: true,
+    canRetry: true, receiptVerified: false, conflict: false, absent: false, busy: false, errors: {},
+    currentName: undefined,
+  }
+  const present = (patch: Partial<typeof input> = {}) => issuerPagePresentation({ ...input, ...patch }, key => key)
+  assert.deepEqual(present().readNotice, { message: 'loading', alert: false, retry: false })
+  assert.equal(present({ loadingRecord: false, canDisplay: true }).readNotice?.message, 'loading')
+  assert.deepEqual(present({ failure: 'unavailable' }).readNotice, { message: 'unavailable', alert: true, retry: true })
+  assert.equal(present({ failure: 'denied' }).readNotice?.message, 'readDenied')
+  assert.equal(present({ canView: false }).readNotice?.message, 'readDenied')
+  const configured = present({ loadingRecord: false, canDisplay: true, currentName: base.configuration.business.legalName ?? undefined,
+    buffer: { ...input.buffer, base, initialized: true, form: issuerForm(base) } })
+  assert.equal(configured.readNotice, null)
+  assert.ok(configured.current?.submit)
 })

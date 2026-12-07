@@ -39,5 +39,8 @@
   "error": "Could not confirm the change. Check the latest records before trying again.",
   "refresh": "Check records",
   "import": "Bring in hours",
-  "departmentChange": "These hours belong to a different department from the pay entry. Check the transfer date in Pay and contract and use separate pay periods for each department."
+  "departmentChange": "These hours belong to a different department from the pay entry. Check the transfer date in Pay and contract and use separate pay periods for each department.",
+  "contractTime": "Hourly rates and time",
+  "missingManagerRates": "Set the hourly rate above or enter an absence to save this day.",
+  "missingRates": "Ask your payroll manager to set an hourly rate for this date."
 }

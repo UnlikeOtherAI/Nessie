@@ -1,3 +1,4 @@
+import { FinanceInput } from '../FinanceDateInput'
 import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FinancePayableEntry } from '@nessie/schemas/finance-payables'
@@ -6,7 +7,7 @@ import { submitPayable } from '../../../../facades/finance-payables/api'
 import { payableCommand, payableFormModel, type PayableEditor } from '../../../../facades/finance-payables/form'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { FormField } from '../../../shared/FormField'
-import { Input, Select } from '../../../shared/FormControls'
+import { Select } from '../../../shared/FormControls'
 import { CashRecordPicker } from '../cash/CashRecordPicker'
 import { PayableEntryPicker } from './PayableEntryPicker'
 
@@ -63,7 +64,7 @@ export function PayableForm({ supplierId, editor, visible, stale, canUse, onCanc
           disabled={busy} onChange={event => change(field.id, event.target.value)}>
           <option value="">{t('cash.choose')}</option>
           {field.options.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
-        </Select> : <Input type={field.control === 'calendar' ? 'date' : 'text'}
+        </Select> : <FinanceInput type={field.control === 'calendar' ? 'date' : 'text'}
           inputMode={field.control === 'decimal' ? 'decimal' : undefined} value={field.value}
           min={field.minDate} maxLength={field.maxLength} required={field.required} disabled={busy}
           onChange={event => change(field.id, event.target.value)} />}
