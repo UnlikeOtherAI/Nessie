@@ -31,7 +31,7 @@
       "Öffnen Sie ein Konto, um seine Transaktionen zu prüfen. Stellen Sie <strong>Bis</strong> ein, um den Saldo zum jeweiligen Buchungsdatum anzuzeigen. Wählen Sie <strong>Konto verwalten</strong>, um es umzubenennen, zu archivieren oder wieder zu aktivieren. Beenden Sie vor dem Archivieren alle verbleibenden Zeitpläne. Das Konto behält seinen Verlauf und seinen Saldo.",
       "Öffnen Sie die gewünschte Buchung über das Konto oder über <strong>Transaktionen</strong> und korrigieren Sie sie. Heben Sie zuerst jede Zuordnung zu einem Kontoauszug auf und prüfen Sie bei einer Umbuchung beide Konten. Wählen Sie <strong>Buchung stornieren</strong> oder <strong>Umbuchung stornieren</strong> und geben Sie Datum und Grund ein. Die Stornierung einer Umbuchung gleicht beide Buchungen durch gegenläufige Einträge aus. Stammt die Transaktion aus einem Beleg, öffnen Sie den Beleg, um ihn zu korrigieren.",
       "Prüfen Sie Anfragen verbundener Programme unter <strong>Freigaben für das Kassenbuch</strong>.",
-      "Öffnen Sie <strong>Finanzen</strong> › <strong>Transaktionen</strong> › <strong>Finanzvorgang nachschlagen</strong> und geben Sie den ursprünglichen Vorgangsschlüssel ein. Sie brauchen die Berechtigung zum Nachschlagen im ausgewählten Team und Leserechte für den zugehörigen Datensatz."
+      "Öffnen Sie <strong>Finanzen</strong> › <strong>Monatsabschluss</strong> › <strong>Finanzvorgang nachschlagen</strong> und geben Sie den ursprünglichen Vorgangsschlüssel ein. Sie brauchen die Berechtigung zum Nachschlagen im ausgewählten Team und Leserechte für den zugehörigen Datensatz."
     ]
   },
   "financeCategories": {
@@ -39,12 +39,13 @@
     "steps": [
       "Öffnen Sie <strong>Administration › Finanzen</strong> › <strong>Kategorien und Tags</strong>, um eine Kategorie oder ein Tag hinzuzufügen, umzubenennen, zu archivieren oder wiederherzustellen. Archivierte Einträge bleiben bei bestehenden Transaktionen erhalten, können aber nicht mehr neu zugewiesen werden. Öffnen Sie eine Kategorie oder ein Tag, um die zugehörigen Transaktionen anzuzeigen.",
       "Öffnen Sie unter <strong>Transaktionen</strong> einen Eintrag, um Kategorien und Tags zuzuweisen. Um ihn auf mehrere Kategorien aufzuteilen, geben Sie Beträge ein, die in der Währung der Transaktion in Summe dem ursprünglichen Betrag mit Vorzeichen entsprechen. Der Eintrag protokolliert diese Änderungen.",
-      "Der Verlauf der Kategorien und Tags zeigt die Benutzer-ID für jede neue Änderung."
+      "Im Verlauf sehen Sie, wer eine Kategorie oder ein Tag geändert hat, sofern der Name verfügbar ist."
     ]
   },
   "financeReceipts": {
     "title": "Einen Ausgabenbeleg ablegen und verbuchen",
     "steps": [
+      "Filtern Sie Belege nach Status. Wenden Sie unter Transaktionen einen Zeitraum an, um die Liste zu aktualisieren.",
       "Öffnen Sie <strong>Finanzen</strong> › <strong>Belege</strong>. Fügen Sie bei Bedarf den Lieferanten hinzu, wählen Sie dann <strong>Beleg hinzufügen</strong> und hängen Sie das Originaldokument als PDF, JPEG oder PNG mit bis zu 10 MiB an. Geben Sie den auf dem Beleg angegebenen Betrag und die Währung ein. Sie können auch beim Hinzufügen des Belegs einen Vorschlag anfordern. Sie können den Beleg auch mit dem Handy fotografieren. Prüfen Sie vor dem Speichern in der Vorschau, ob Datum und Gesamtbetrag lesbar sind. Mit „Belegdaten auslesen“ übernehmen Sie Händler, Datum, Währung, Gesamtbetrag und ausgewiesene Mehrwertsteuer. Prüfen Sie die Werte vor dem Speichern und ergänzen Sie fehlende Angaben.",
       "Öffnen Sie den gespeicherten Beleg und wählen Sie <strong>Ausgabe erfassen</strong>. Wählen Sie ein aktives Konto in der Währung des Belegs und geben Sie das tatsächliche Zahlungsdatum ein. Das Original können Sie über den Beleg herunterladen.",
       "Um einen verbuchten Beleg zu korrigieren, heben Sie zuerst jede Zuordnung zum Kontoauszug für die zugehörige Transaktion auf. Öffnen Sie den Beleg, wählen Sie <strong>Beleg stornieren</strong> und geben Sie einen Grund und das Korrekturdatum an. Das Original und die Korrektur bleiben im <strong>Belegverlauf</strong> erhalten.",

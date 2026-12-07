@@ -31,7 +31,7 @@
       "Nyisson meg egy számlát a tranzakcióinak áttekintéséhez. Az <strong>Eddig</strong> mezőben beállíthatja, hogy az egyenleg az adott könyvelési dátumig látszódjon. A <strong>Számla kezelése</strong> lehetőséggel átnevezheti, archiválhatja vagy visszaaktiválhatja a számlát. Archiválás előtt fejezze be a hátralévő ütemezéseket. A számla megtartja az előzményeit és az egyenlegét.",
       "A számláról vagy a <strong>Tranzakciók</strong> menüpontból nyissa meg a javítandó tételt. Először távolítsa el a banki kivonat párosítását, és átutalás esetén ellenőrizze mindkét számlát. Válassza a <strong>Tranzakció stornózása</strong> vagy az <strong>Átutalás stornózása</strong> lehetőséget, majd adja meg a dátumot és az okot. Az átutalás stornózása mindkét tételt ellensúlyozó könyvelési tétel. Ha a tranzakció bizonylatból származik, a javításhoz nyissa meg a bizonylatot.",
       "A csatlakoztatott programok kérelmeit a <strong>Pénztárkönyvi jóváhagyások</strong> részen ellenőrizze.",
-      "Mentett művelet ellenőrzéséhez nyissa meg a <strong>Pénzügyek</strong> › <strong>Tranzakciók</strong> › <strong>Pénzügyi művelet keresése</strong> menüpontot, és adja meg az eredeti műveleti kulcsot. A kiválasztott csapat művelet-visszakeresési engedélye és a kapcsolódó rekord megtekintési joga is szükséges."
+      "Mentett művelet ellenőrzéséhez nyissa meg a <strong>Pénzügyek</strong> › <strong>Havi zárás</strong> › <strong>Pénzügyi művelet keresése</strong> menüpontot, és adja meg az eredeti műveleti kulcsot. A kiválasztott csapat művelet-visszakeresési engedélye és a kapcsolódó rekord megtekintési joga is szükséges."
     ]
   },
   "financeCategories": {
@@ -39,12 +39,13 @@
     "steps": [
       "Nyissa meg a <strong>Adminisztráció › Pénzügyek</strong> › <strong>Kategóriák és címkék</strong> menüt kategória vagy címke hozzáadásához, átnevezéséhez, archiválásához vagy visszaállításához. Az archivált elemek a meglévő tranzakciókon maradnak, de új hozzárendelésre nem használhatók. Kategória vagy címke megnyitásával megtekintheti a hozzá tartozó tranzakciókat.",
       "A <strong>Tranzakciók</strong> menüben nyisson meg egy tételt kategóriák és címkék hozzárendeléséhez. Ha több kategória között szeretné felosztani, adjon meg olyan összegeket, amelyek a tranzakció pénznemében összesen kiadják az eredeti előjeles összeget. A tétel megőrzi ezeknek a módosításoknak az előzményeit.",
-      "A kategória- és címkeelőzmények minden új módosításnál megjelenítik a felhasználói azonosítót."
+      "Az előzményekben látható, ki módosított egy kategóriát vagy címkét, ha a neve elérhető."
     ]
   },
   "financeReceipts": {
     "title": "Kiadási bizonylat rögzítése és könyvelése",
     "steps": [
+      "Szűrje a bizonylatokat állapot szerint. A tranzakciók listájának frissítéséhez alkalmazza a dátumtartományt.",
       "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Bizonylatok</strong> menüpontot. Szükség esetén adja hozzá a szállítót, majd válassza a <strong>Bizonylat hozzáadása</strong> lehetőséget, és csatolja az eredeti PDF, JPEG vagy PNG fájlt, legfeljebb 10 MiB méretben. Adja meg a bizonylaton szereplő összeget és pénznemet. A nyugta hozzáadásakor is kérhet javaslatot. A nyugtát telefonnal is lefényképezheti. Mentés előtt ellenőrizze az előnézetben, hogy olvasható-e a dátum és a végösszeg. Kérheti a kereskedő, a dátum, a pénznem, a végösszeg és a feltüntetett áfa beolvasását. Mentés előtt ellenőrizze az értékeket, és pótolja a hiányzó adatokat.",
       "Nyissa meg a mentett bizonylatot, és válassza a <strong>Kiadás rögzítése</strong> lehetőséget. Válasszon egy aktív számlát, amelynek pénzneme megegyezik a bizonylat pénznemével, majd adja meg a tényleges fizetés dátumát. Az eredeti fájl a bizonylatról tölthető le.",
       "Egy könyvelt bizonylat javításához először távolítsa el a tranzakcióhoz tartozó banki kivonat-párosítást. Nyissa meg a bizonylatot, válassza a <strong>Bizonylat érvénytelenítése</strong> lehetőséget, majd adjon meg okot és a javítás dátumát. Az eredeti bejegyzés és a javítás is megmarad a <strong>Bizonylat előzmények</strong> között.",

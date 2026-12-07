@@ -31,7 +31,7 @@
       "Åpne en konto for å gjennomgå transaksjonene. Sett <strong>Til og med</strong> for å se saldoen per bokføringsdato. Velg <strong>Administrer konto</strong> for å gi nytt navn til, arkivere eller aktivere kontoen på nytt. Avslutt gjenværende planer før du arkiverer. Kontoen beholder historikken og saldoen.",
       "Fra kontoen eller <strong>Transaksjoner</strong> åpner du posten du vil korrigere. Fjern først eventuell kobling til kontoutskriften, og kontroller begge kontoene hvis det gjelder en overføring. Velg <strong>Reverser transaksjon</strong> eller <strong>Reverser overføring</strong>, og skriv inn dato og årsak. En reversering av overføring motposterer begge postene. Hvis transaksjonen kom fra en kvittering, åpner du kvitteringen for å korrigere den.",
       "Gjennomgå forespørsler fra tilkoblede programmer under <strong>Godkjenninger i kasseboken</strong>.",
-      "Åpne <strong>Økonomi</strong> › <strong>Transaksjoner</strong> › <strong>Slå opp en økonomihandling</strong>, og angi den opprinnelige handlingsnøkkelen. Du trenger tillatelse til oppslag i valgt team og tilgang til å se den tilknyttede posten."
+      "Åpne <strong>Økonomi</strong> › <strong>Månedsavslutning</strong> › <strong>Slå opp en økonomihandling</strong>, og angi den opprinnelige handlingsnøkkelen. Du trenger tillatelse til oppslag i valgt team og tilgang til å se den tilknyttede posten."
     ]
   },
   "financeCategories": {
@@ -39,12 +39,13 @@
     "steps": [
       "Åpne <strong>Administrasjon › Økonomi</strong> › <strong>Kategorier og etiketter</strong> for å legge til, gi nytt navn til, arkivere eller gjenopprette en kategori eller merkelapp. Arkiverte elementer forblir på eksisterende transaksjoner og kan ikke tilordnes på nytt. Åpne en kategori eller merkelapp for å se de tilhørende transaksjonene.",
       "Under <strong>Transaksjoner</strong> åpner du en post for å tilordne kategorier og merkelapper. For å fordele den på flere kategorier angir du beløp som summerer til det opprinnelige beløpet med fortegn i transaksjonens valuta. Posten beholder en historikk over disse endringene.",
-      "Kategori- og tagghistorikken viser bruker-ID-en for hver nye endring."
+      "Historikken viser hvem som endret en kategori eller etikett, hvis navnet er tilgjengelig."
     ]
   },
   "financeReceipts": {
     "title": "Arkiver og bokfør en utgiftskvittering",
     "steps": [
+      "Filtrer kvitteringer etter status. Bruk et datointervall under transaksjoner for å oppdatere listen.",
       "Åpne <strong>Økonomi</strong> › <strong>Kvitteringer</strong>. Legg til leverandøren ved behov, velg deretter <strong>Legg til kvittering</strong> og legg ved originalfilen som PDF, JPEG eller PNG, opptil 10 MiB. Skriv inn beløpet og valutaen som vises på kvitteringen. Du kan også be om et forslag når du legger til kvitteringen. Du kan også fotografere kvitteringen med telefonen. Sjekk i forhåndsvisningen at datoen og totalbeløpet er leselige før du lagrer. Be om å få lest av forhandler, dato, valuta, totalbeløp og oppgitt merverdiavgift. Kontroller verdiene og fyll ut det som mangler før du lagrer.",
       "Åpne den lagrede kvitteringen og velg <strong>Registrer utgift</strong>. Velg en aktiv konto i kvitteringens valuta, og skriv inn den faktiske betalingsdatoen. Du kan laste ned originalen fra kvitteringen.",
       "For å korrigere en bokført kvittering fjerner du først eventuell kobling til kontoutskriften fra transaksjonen. Åpne kvitteringen, velg <strong>Annuller kvittering</strong>, og oppgi årsak og korrigeringsdato. Originalen og korrigeringen blir værende i <strong>Kvitteringshistorikk</strong>.",

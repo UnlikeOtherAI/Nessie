@@ -31,7 +31,7 @@
       "Avaa tili nähdäksesi sen tapahtumat. Aseta <strong>Päivään asti</strong> nähdäksesi tilin saldon kyseisenä kirjauspäivänä. Valitse <strong>Hallinnoi tiliä</strong> nimetäksesi, arkistoidaksesi tai aktivoidaksesi tilin uudelleen. Lopeta tilin jäljellä olevat ajastukset ennen arkistointia. Tili säilyttää historiansa ja saldonsa.",
       "Avaa korjattava kirjaus tililtä tai kohdasta <strong>Tapahtumat</strong>. Poista ensin mahdollinen pankkitiliotteen yhdistäminen ja tarkista molemmat tilit, jos kyseessä on siirto. Valitse <strong>Vastakirjaa tapahtuma</strong> tai <strong>Vastakirjaa siirto</strong> ja anna päivämäärä ja syy. Siirron vastakirjaus kumoaa molemmat kirjaukset. Jos tapahtuma on peräisin kuitista, avaa kuitti ja korjaa se siellä.",
       "Tarkista yhdistettyjen ohjelmien pyynnöt kohdassa <strong>Kassakirjan hyväksynnät</strong>.",
-      "Tarkista tallennettu toiminto valitsemalla <strong>Talous</strong> › <strong>Tapahtumat</strong> › <strong>Hae taloustoiminto</strong> ja syöttämällä alkuperäinen toimintoavain. Tarvitset valitun tiimin palautusoikeuden sekä oikeuden tarkastella liittyvää tietuetta."
+      "Tarkista tallennettu toiminto valitsemalla <strong>Talous</strong> › <strong>Kuukauden päätös</strong> › <strong>Hae taloustoiminto</strong> ja syöttämällä alkuperäinen toimintoavain. Tarvitset valitun tiimin palautusoikeuden sekä oikeuden tarkastella liittyvää tietuetta."
     ]
   },
   "financeCategories": {
@@ -39,12 +39,13 @@
     "steps": [
       "Avaa <strong>Ylläpito › Talous</strong> › <strong>Luokat ja tunnisteet</strong>, jos haluat lisätä, nimetä uudelleen, arkistoida tai palauttaa luokan tai tunnisteen. Arkistoidut kohteet pysyvät olemassa olevissa tapahtumissa, mutta niitä ei voi enää liittää uusiin tapahtumiin. Avaa luokka tai tunniste nähdäksesi siihen liittyvät tapahtumat.",
       "Avaa <strong>Tapahtumat</strong>-näkymässä merkintä liittääksesi siihen luokkia ja tunnisteita. Jos haluat jakaa merkinnän useiden luokkien kesken, syötä summat, jotka yhteensä vastaavat alkuperäistä etumerkillistä summaa tapahtuman valuutassa. Merkintä säilyttää historian näistä muutoksista.",
-      "Luokka- ja tunnistehistoria näyttää jokaisen uuden muutoksen käyttäjätunnisteen."
+      "Historiasta näet luokan tai tunnisteen muuttajan, jos nimi on saatavilla."
     ]
   },
   "financeReceipts": {
     "title": "Arkistoi ja kirjaa menokuitti",
     "steps": [
+      "Suodata kuitit tilan mukaan. Päivitä tapahtumaluettelo ottamalla päivämääräväli käyttöön.",
       "Avaa <strong>Talous</strong> › <strong>Kuitit</strong>. Lisää tarvittaessa toimittaja, valitse sitten <strong>Lisää kuitti</strong> ja liitä alkuperäinen PDF, JPEG tai PNG enintään 10 MiB:n kokoisena. Anna kuitissa näkyvä summa ja valuutta. Voit pyytää ehdotusta myös kuittia lisätessäsi. Voit myös kuvata kuitin puhelimella. Tarkista esikatselusta ennen tallentamista, että päivämäärä ja loppusumma erottuvat selvästi. Voit pyytää lukemaan kuitista kauppiaan, päivämäärän, valuutan, loppusumman ja merkityn arvonlisäveron. Tarkista tiedot ja täytä puuttuvat kohdat ennen tallentamista.",
       "Avaa tallennettu kuitti ja valitse <strong>Kirjaa meno</strong>. Valitse aktiivinen tili, jonka valuutta on kuitin valuutta, ja anna todellinen maksupäivä. Voit ladata alkuperäisen kuitista.",
       "Korjataksesi kirjatun kuitin poista ensin mahdollinen pankkitiliotteen yhdistäminen sen tapahtumasta. Avaa kuitti, valitse <strong>Mitätöi kuitti</strong> ja anna syy sekä korjauspäivä. Alkuperäinen kuitti ja korjaus säilyvät kohdassa <strong>Kuittihistoria</strong>.",

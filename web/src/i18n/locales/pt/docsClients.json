@@ -31,7 +31,7 @@
       "Abra uma conta para rever as suas transações. Defina <strong>Até</strong> para ver o saldo à data de lançamento indicada. Escolha <strong>Gerir conta</strong> para mudar o nome, arquivar ou reativar a conta. Termine os agendamentos restantes antes de arquivar. A conta mantém o histórico e o saldo.",
       "A partir da conta ou de <strong>Transações</strong>, abra o lançamento que pretende corrigir. Remova primeiro qualquer associação com o extrato bancário, verificando ambas as contas no caso de uma transferência. Escolha <strong>Estornar transação</strong> ou <strong>Estornar transferência</strong> e introduza a data e o motivo. O estorno de uma transferência anula ambos os lançamentos. Se a transação provier de um recibo, abra o recibo para o corrigir.",
       "Analise os pedidos de programas ligados em <strong>Aprovações do livro de caixa</strong>.",
-      "Para verificar uma operação guardada, abra <strong>Finanças</strong> › <strong>Transações</strong> › <strong>Consultar uma operação financeira</strong> e introduza a chave original. Precisa da permissão para recuperar operações da equipa selecionada e da permissão para ver o registo correspondente."
+      "Para verificar uma operação guardada, abra <strong>Finanças</strong> › <strong>Fecho do mês</strong> › <strong>Consultar uma operação financeira</strong> e introduza a chave original. Precisa da permissão para recuperar operações da equipa selecionada e da permissão para ver o registo correspondente."
     ]
   },
   "financeCategories": {
@@ -39,12 +39,13 @@
     "steps": [
       "Abra <strong>Administração › Finanças</strong> › <strong>Categorias e etiquetas</strong> para adicionar, renomear, arquivar ou restaurar uma categoria ou etiqueta. Os itens arquivados mantêm-se nas transações existentes e deixam de estar disponíveis para novas atribuições. Abra uma categoria ou etiqueta para ver as transações correspondentes.",
       "Em <strong>Transações</strong>, abra um registo para atribuir categorias e etiquetas. Para o dividir entre categorias, introduza montantes cuja soma seja igual ao montante original com sinal, na moeda da transação. O registo mantém um histórico destas alterações.",
-      "O histórico de categorias e etiquetas mostra o ID do utilizador para cada nova alteração."
+      "O histórico indica quem alterou uma categoria ou etiqueta, se o nome estiver disponível."
     ]
   },
   "financeReceipts": {
     "title": "Registar e lançar um recibo de despesa",
     "steps": [
+      "Filtre os recibos por estado. Em Transações, aplique um intervalo de datas para atualizar a lista.",
       "Abra <strong>Finanças</strong> › <strong>Recibos</strong>. Adicione o fornecedor, se necessário, e escolha <strong>Adicionar recibo</strong>. Anexe o PDF, JPEG ou PNG original, até 10 MiB. Introduza o valor e a moeda indicados no recibo. Também pode pedir uma sugestão ao adicionar o recibo. Também pode fotografar o recibo com o telemóvel. Antes de guardar, verifique na pré-visualização se a data e o valor total estão legíveis. Pode pedir a leitura do comerciante, da data, da moeda, do total e do IVA indicado. Antes de guardar, verifique os valores e preencha os dados em falta.",
       "Abra o recibo guardado e escolha <strong>Registar despesa</strong>. Selecione uma conta ativa na moeda do recibo e introduza a data real do pagamento. Pode transferir o original a partir do recibo.",
       "Para corrigir um recibo já lançado, remova primeiro qualquer associação ao extrato bancário na respetiva transação. Abra o recibo, escolha <strong>Anular recibo</strong> e indique o motivo e a data da correção. O original e a correção ficam em <strong>Histórico de recibos</strong>.",

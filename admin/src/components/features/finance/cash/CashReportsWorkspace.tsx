@@ -15,8 +15,8 @@ import { downloadCashReport, freezeCashReport, useCashOverview, useCashReport } 
 import {
   cashBalancesModel, cashReportCurrencyOptions, cashReportFormModel, cashReportModel, reportFlows,
 } from '../../../../facades/finance-cash-reports/model'
-import { PageBody, PageFooter } from '../../../shared/PageBody'
-import { TabBar } from '../../../primitives/TabBar'
+import { FinanceListLayout, FinanceListFooter } from '../FinanceListLayout'
+import { FinanceViewTabs } from '../FinanceViewTabs'
 import { FinanceFilterHeader } from '../FinanceFilterHeader'
 import { FormField } from '../../../shared/FormField'
 import { Select } from '../../../shared/FormControls'
@@ -113,10 +113,10 @@ function CashReportResults({ period, selection, onFilter }: { period: FinanceRep
     <section className="grid gap-3">
       <h2 className="text-base font-semibold">{model.sources.title}</h2>
       <FinanceDataTable model={model.sources} onOpen={path => { if (query.canUse()) void open(path) }} />
-      {pageCount > 1 || report.page > 1 ? <PageFooter><PaginationFooter page={report.page - 1}
+      {pageCount > 1 || report.page > 1 ? <FinanceListFooter><PaginationFooter page={report.page - 1}
         pageSize={FINANCE_CASH_PAGE_SIZE} pageCount={pageCount} label="" showPageSize={false}
         canNext={report.page < pageCount} canPrevious={report.page > 1}
-        onPageSizeChange={() => undefined} onPageChange={page => onFilter('page', String(page + 1))} /></PageFooter> : null}
+        onPageSizeChange={() => undefined} onPageChange={page => onFilter('page', String(page + 1))} /></FinanceListFooter> : null}
     </section>
     <section className="grid gap-3">
       <h2 className="text-base font-semibold">{t('cashReports.accountantExport')}</h2>
@@ -190,18 +190,13 @@ export function CashReportsWorkspace() {
   }
   const periodKey = JSON.stringify(period)
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
-    <FinanceFilterHeader count={[view !== 'cash', params.has(view === 'cash' ? 'since' : 'from') || params.has('until'),
-      params.has('currency'), params.has('sourceCurrency'), params.has('flow'), params.has('account'),
-      params.get('statement') && params.get('statement') !== 'trial_balance'].filter(Boolean).length}
+    <FinanceFilterHeader count={[params.has(view === 'cash' ? 'since' : 'from') || params.has('until'),
+      params.has('currency'), params.has('sourceCurrency'), params.has('flow'), params.has('account')].filter(Boolean).length}
       onClear={() => {
         const next = new URLSearchParams(params)
-        for (const key of ['view', ...filterParams]) next.delete(key)
+        for (const key of filterParams) if (key !== 'statement') next.delete(key)
         setParams(next, { replace: true })
       }} filters={<>
-        <TabBar role="radiogroup" ariaLabel={t('menu.reports')} value={view} onChange={setView} items={[
-          { value: 'cash', label: t('ledgerStatements.cash') },
-          { value: 'accounting', label: t('ledgerStatements.title') },
-        ]} />
         {view === 'accounting' && through && <LedgerReportFilters through={through} />}
         {view === 'cash' && active && <>
           <CashPeriodForm periodKey={periodKey} selection={active} onApply={value => {
@@ -225,13 +220,17 @@ export function CashReportsWorkspace() {
           </div>
         </>}
     </>} title={t('menu.reports')} onBack={() => { void open('/finance') }} />
-    <PageBody>
+    <FinanceListLayout>
+      <FinanceViewTabs label={t('menu.reports')} value={view} onChange={setView} items={[
+        { value: 'cash', label: t('ledgerStatements.cash') }, { value: 'accounting', label: t('ledgerStatements.title') },
+      ]}>
       {overview.isError ? <div><p role="alert">{t('cash.' + cashErrorKey(overview.error))}</p>
         <button type="button" className={secondary} onClick={overview.refetch}>{t('cash.retry')}</button></div>
         : view === 'accounting' && through ? <LedgerStatementsWorkspace through={through} />
           : view === 'cash' && active && period
             ? <CashReportResults key={periodKey} period={period} selection={active} onFilter={onFilter} />
             : <p role="status">{t('cash.loading')}</p>}
-    </PageBody>
+      </FinanceViewTabs>
+    </FinanceListLayout>
   </div>
 }

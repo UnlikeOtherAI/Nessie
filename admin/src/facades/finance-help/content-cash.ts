@@ -59,11 +59,6 @@ export const cashHelp: Record<CashHelpPage, FinanceHelpPageContent> = {
       openRow('receipts.open'), searchEntry,
       entry(own('terms.clientPayments'), 'receipts.clientPayments', { settlements: summaryKey('settlements') }),
     ]),
-    group('words', [
-      entry(fin('cash.unposted'), 'receipts.unposted'),
-      entry(fin('cash.posted'), 'receipts.posted'),
-      entry(fin('cash.voided'), 'receipts.voided'),
-    ]),
   ] },
   receipt: { title: fin('cash.receipt'), summary: own('receipt.summary'), groups: [group('here', [
     entry(fin('cash.receiptCategory.suggest'), 'receipt.categorySuggest', { choose: fin('cash.receiptCategory.choose') }),

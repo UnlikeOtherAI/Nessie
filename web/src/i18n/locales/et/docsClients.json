@@ -31,7 +31,7 @@
       "Avage konto, et vaadata selle tehinguid. Määrake <strong>Kuni</strong>, et näha saldot selle kandekuupäeva seisuga. Konto nime muutmiseks, arhiveerimiseks või uuesti aktiveerimiseks valige <strong>Halda kontot</strong>. Enne arhiveerimist lõpetage selle alles jäänud ajastused. Konto säilitab oma ajaloo ja saldo.",
       "Kontolt või jaotisest <strong>Tehingud</strong> avage kanne, mida soovite parandada. Eemaldage esmalt kõik pangaväljavõtte seosed, kontrollides ülekande puhul mõlemat kontot. Valige <strong>Storneeri tehing</strong> või <strong>Storneeri ülekanne</strong> ning sisestage kuupäev ja põhjus. Ülekande storno kompenseerib mõlemad kanded. Kui tehing pärineb kviitungist, parandage see kviitungi avamisega.",
       "Vaata ühendatud programmide taotlused üle jaotises <strong>Kassaraamatu kinnitused</strong>.",
-      "Salvestatud toimingu kontrollimiseks ava <strong>Finantsid</strong> › <strong>Tehingud</strong> › <strong>Otsi finantstoimingut</strong> ja sisesta toimingu algne võti. Vajad valitud tiimi toimingute taastamise õigust ja seotud kirje vaatamise õigust."
+      "Salvestatud toimingu kontrollimiseks ava <strong>Finantsid</strong> › <strong>Kuu sulgemine</strong> › <strong>Otsi finantstoimingut</strong> ja sisesta toimingu algne võti. Vajad valitud tiimi toimingute taastamise õigust ja seotud kirje vaatamise õigust."
     ]
   },
   "financeCategories": {
@@ -39,12 +39,13 @@
     "steps": [
       "Ava <strong>Haldus › Rahandus</strong> › <strong>Kategooriad ja sildid</strong>, et lisada, nimetada ümber, arhiveerida või taastada kategooria või silt. Arhiveeritud üksused jäävad olemasolevatele tehingutele alles, kuid neid ei saa uute määramiste jaoks kasutada. Ava kategooria või silt, et näha sellega seotud tehinguid.",
       "Ava <strong>Tehingud</strong> ja ava kirje, et määrata kategooriad ja sildid. Kui soovid tehingut kategooriate vahel jaotada, sisesta summad, mille kokkuvõte on võrdne tehingu valuutas algse märgiga summaga. Kirje säilitab nende muudatuste ajaloo.",
-      "Kategooriate ja siltide ajalugu näitab iga uue muudatuse kasutaja ID-d."
+      "Ajalugu näitab, kes muutis kategooriat või silti, kui nimi on saadaval."
     ]
   },
   "financeReceipts": {
     "title": "Kulukviitungi lisamine ja kandmine",
     "steps": [
+      "Filtreeri kviitungeid oleku järgi. Tehingute loendi värskendamiseks rakenda kuupäevavahemik.",
       "Avage <strong>Rahandus</strong> › <strong>Kviitungid</strong>. Vajadusel lisage tarnija, seejärel valige <strong>Lisa kviitung</strong> ja lisage originaal PDF-, JPEG- või PNG-failina, kuni 10 MiB. Sisestage kviitungil näidatud summa ja valuuta. Soovitust saab küsida ka kviitungi lisamisel. Kviitungist saab ka telefoniga pilti teha. Enne salvestamist kontrollige eelvaates, kas kuupäev ja kogusumma on loetavad. Laske lugeda kaupmehe nime, kuupäeva, valuutat, kogusummat ja märgitud käibemaksu. Kontrollige enne salvestamist andmeid ja sisestage puuduvad väärtused käsitsi.",
       "Avage salvestatud kviitung ja valige <strong>Kanna kulu</strong>. Valige kviitungi valuutas aktiivne konto ja sisestage tegelik makse kuupäev. Originaali saate kviitungilt alla laadida.",
       "Kantud kviitungi parandamiseks eemaldage esmalt selle tehingu pangaväljavõtte seos. Avage kviitung, valige <strong>Tühista kviitung</strong> ja märkige põhjus ning parandamise kuupäev. Algne kviitung ja parandus jäävad jaotisse <strong>Kviitungite ajalugu</strong>.",
