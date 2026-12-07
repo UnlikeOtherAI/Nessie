@@ -87,7 +87,8 @@ export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionCon
         } } } }, _count: { select: { entries: true } }, approvals: { select: { groupKey: true, version: true } } } })
       if (!period) return missing()
       const entries = period.entries.map(entry => {
-        const department = { departmentId: entry.term.departmentId, departmentName: entry.term.department?.name ?? null }
+        const department = { departmentId: entry.term.departmentId,
+          departmentName: entry.term.department?.name ?? null }
         if (period.status !== 'finalized') return { ...entryRecord(entry, period), ...department }
         const slip = payslip(entry, period)
         if (entry.slipDigest !== digest(slip)) throw new PayrollError('integrity')
@@ -97,7 +98,8 @@ export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionCon
         period.approvals.filter(a => a.version === period.version).map(a => a.groupKey)).eligible
       const canApprove = period.status === 'draft' && !!pending.length && grants.has('runApprove')
         && (!period.secondApprover || !await wasPreparedBy(tx, period.bookId, id, actor.actor.actorId))
-      const review = await payrollReview(tx, period, entries, limit, limit === null && grants.has('runEdit') && grants.has('peopleView'))
+      const mayEdit = limit === null && grants.has('runEdit') && grants.has('peopleView')
+      const review = await payrollReview(tx, period, entries, limit, mayEdit)
       return PayrollDetailSchema.parse({ ...periodRecord(period), ...(limit !== null && { reason: null }), ...review,
         entries, outsideDepartmentCount: period._count.entries - entries.length, canApprove })
     }, { isolationLevel: 'RepeatableRead' })

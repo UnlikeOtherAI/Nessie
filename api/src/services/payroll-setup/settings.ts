@@ -13,7 +13,8 @@ const dateString = (date: Date) => date.toISOString().slice(0, 10)
 export async function datedPayrollSettings(tx: Tx, bookId: string, on: Date) {
   const version = await tx.payrollSetupVersion.findFirst({ where: { bookId, effectiveOn: { lte: on } },
     orderBy: [{ effectiveOn: 'desc' }, { revision: 'desc' }] })
-  return { revision: version?.revision ?? 0, settings: version ? PayrollSettingsSchema.parse(version.settings) : defaultPayrollSettings }
+  const settings = version ? PayrollSettingsSchema.parse(version.settings) : defaultPayrollSettings
+  return { revision: version?.revision ?? 0, settings }
 }
 export const effectiveEmployer = async (tx: Tx, bookId: string, id: string, on: Date) => {
   const version = await tx.payrollEmployerVersion.findFirst({ where: { employerId: id, employer: { bookId }, effectiveOn: { lte: on } },
