@@ -151,6 +151,7 @@ final class ChatScreenController: UIHostingController<AnyView> {
   private let palette: ChatPalette
   private let action: (ChatScreenController, String, String) -> Void
   private var observation: AnyCancellable?
+  private var isClients: Bool { ClientsRoute(path: path) != nil }
 
   var homeOwned: Bool { ledgerKey == nil }
 
@@ -171,11 +172,15 @@ final class ChatScreenController: UIHostingController<AnyView> {
       state.title = titleHint
     }
     bar = ChatPageBar(state)
+    let clientsRoute = ClientsRoute(path: path)
     super.init(rootView: AnyView(EmptyView()))
     navigationItem.backButtonDisplayMode = .minimal
     render()
-    apply(state)
-    observation = bar.$state.dropFirst().sink { [weak self] next in self?.apply(next) }
+    if let clientsRoute { navigationItem.title = clientsRoute.defaultTitle } else { apply(state) }
+    observation = bar.$state.dropFirst().sink { [weak self] next in
+      guard let self, !self.isClients else { return }
+      self.apply(next)
+    }
   }
 
   @MainActor required dynamic init?(coder aDecoder: NSCoder) { fatalError("init(coder:) is not supported") }
@@ -203,6 +208,14 @@ final class ChatScreenController: UIHostingController<AnyView> {
       guard let self else { return }
       self.action(self, id, value)
     }
+    if isClients {
+      // A Clients address is drawn by its section; it reads no conversation directory.
+      let page = ClientsPage(api: api, path: path, action: send)
+        .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
+      rootView = AnyView(LocalizedChatRoot(palette: palette, content: page))
+      api.authorizationFailed = { send("renew", "") }
+      return
+    }
     let page = NativeChatPage(api: api, path: path, action: send, bar: bar)
       .environment(\.channelSectionAction, { send("channel-section", $0) })
       .environment(\.openMessagePresenter, { send("present-message", $0) })
@@ -210,6 +223,7 @@ final class ChatScreenController: UIHostingController<AnyView> {
     rootView = AnyView(LocalizedChatRoot(palette: palette, content: page))
     api.authorizationFailed = { send("renew", "") }
   }
+
 
   /// The bar from the page's items: what fits is drawn, the rest folds into More, as the web header does.
   private func apply(_ state: ChatPageBarState) {

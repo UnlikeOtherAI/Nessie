@@ -8,11 +8,14 @@ swiped the same way. The page still decides where a route leads. An iPad build
 that advertises it keeps that stack for the detail and draws the sections and a
 section's list in a column of its own ([iPad](#ipad)).
 
-Status: implemented for the iPhone and iPad preview build
-(`EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1`). The pull request that introduced it says
-what was exercised on a simulator and what was not.
-Android, Android tablets, the large-phone landscape layout and store builds keep
-the shell described in [the native shell contract](native-shell.md).
+The iPhone and iPad preview (`EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1`) uses the native
+stack throughout the signed-in app. Regular Nessie iOS builds use it in Clients,
+including Mail and Calendar. On those builds, the hosted admin uses the
+surface registry to request the handoff as the person enters Clients and returns
+the WebView to the regular shell when they leave. The installed app accepts that
+request from its configured admin origin, for the current document and API
+audience. Other sections, Android, Nessie Family and large-phone landscape use
+the presenters described in [the native shell contract](native-shell.md).
 
 ## What changed
 
@@ -33,6 +36,29 @@ Now `PhoneStackHost` (`mobile/modules/nessie-chat/ios/PhoneStack.swift`) owns a
 
 The bar has one appearance for every screen, set on the bar itself. A control
 never arrives in one colour and settles in another.
+
+On iPhone Channels, the leading toolbar item hosts a UIKit button with a
+44-point height and the width reserved beside the trailing controls. The
+SwiftUI team picture, name and chevron share that button's bounds. The button
+forwards the existing team-picker action to the shell. Its touch region stays
+inside the navigation bar, below the system status region.
+
+For a coordinate regression on an installed, signed-in iPhone development build,
+open Channels before launching the test. Generate the standalone XCTest project
+from the repository root with the existing UI runner generator.
+
+```sh
+node mobile/test/tablet-native/create-ios-project.mjs \
+  .native-verification/phone-channels-toolbar \
+  mobile/test/phone-channels-toolbar/PhoneChannelsToolbarTests.swift
+```
+
+Run `NativeTabletTests` on the iPhone simulator. The test opens and closes the
+picker from the upper and lower portions of the leading, middle and trailing
+parts of the button. In the app, also tap the picture, the first and last
+letters of the visible name and the chevron. Check that the adjacent
+Alerts or More, Focus and account controls open or act independently and that a
+swipe from the system status region still opens the system panel.
 
 ## A web page is a screen
 
@@ -207,3 +233,15 @@ Signed out, the page has the whole window, as on an iPhone.
   The stack logs what it was told and what it showed at debug level, kinds and
   counts only: `xcrun simctl spawn <udid> log stream --level debug --predicate
   'category == "stack"'`.
+
+### Native Clients addresses
+
+The installed iOS stack advertises Clients support per section. The admin sends
+the complete address, including editor and picker query parameters, through the
+same destination and credential grants on phone and iPad. Changes from a native
+Clients page to its own query replace the current history entry. Links to other
+pages use the standard route action.
+
+The installed shell supplies the admin origin for native previews and public
+links. The Google channel setup return is tied to the admitted document's origin
+and team prefix.

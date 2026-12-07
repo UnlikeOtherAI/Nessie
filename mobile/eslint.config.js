@@ -9,6 +9,7 @@ module.exports = [
       '.expo/**',
       'ios/**',
       'android/**',
+      'modules/nessie-chat/ios/ClientsRenderer.generated.js',
       'node_modules/**',
       'babel.config.js',
       'metro.config.js',

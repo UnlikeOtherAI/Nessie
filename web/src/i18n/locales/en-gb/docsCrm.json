@@ -47,7 +47,7 @@
   "record": {
     "title": "Work on a person's record",
     "text": [
-      "Open someone from <strong>People</strong>. <strong>Overview</strong> shows who they are, their follow-ups, the latest note and their relationships. <strong>Timeline</strong> is the history: press <strong>Add note</strong>, or <strong>Log interaction</strong> for a call, meeting or email. <strong>Conversations</strong> lists every conversation with them across channels, and <strong>Details</strong> holds their fields.",
+      "Open someone from <strong>People</strong>. <strong>Overview</strong> shows who they are, their follow-ups, the latest note and their relationships. <strong>Timeline</strong> is the history: press <strong>Add note</strong>, or <strong>Log interaction</strong> for a call, meeting or email. <strong>Conversations</strong> lists every conversation with them across channels, and <strong>Details</strong> holds their fields. On iPhone, tap <strong>Edit</strong> to change the fields, then tap <strong>Save</strong>.",
       "Press <strong>Add follow-up</strong> for something to do later. It appears in <strong>Clients</strong> › <strong>Tasks</strong>."
     ],
     "figure": {

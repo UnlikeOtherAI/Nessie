@@ -17,6 +17,11 @@ export type NativeShellInfo = {
    * of them on a phone, the detail beside its own list column on an iPad.
    */
   nativeStack?: boolean
+  /**
+   * The Clients sections this build draws natively (`ClientsSection` in
+   * modules/nessie-chat/ios/Clients/ClientsRoute.swift). The page routes only these.
+   */
+  nativeClients?: string[]
   appIcon: AppIconVariant | null
   bottomInset: number
   clientId: string
@@ -47,6 +52,27 @@ export type NativeShellInfo = {
  * sentinel on its own line: a builder may end in an expression or IIFE without
  * a terminator, where a space would change the JavaScript grammar.
  */
+const CLIENTS_SECTION = /^[a-zA-Z][a-zA-Z0-9]{0,31}$/
+
+/** The module's advertised Clients sections, kept to well-formed names and at most 32 of them. */
+export const readNativeClientsSections = (value: unknown): string[] => Array.isArray(value)
+  ? [...new Set(value.filter((item): item is string => typeof item === 'string' && CLIENTS_SECTION.test(item)))]
+    .slice(0, 32)
+  : []
+
+/** Both the initial document and later display updates advertise the same capabilities. */
+export const nativeChatShellCapabilities = ({ formFactor, chatPreview, hasNativeStack, nativeClients, chatApiOrigin }: {
+  formFactor: NativeShellInfo['formFactor']; chatPreview: boolean; hasNativeStack: boolean
+  nativeClients: string[]; chatApiOrigin?: string
+}) => {
+  const hasStackLayout = hasNativeStack && (formFactor === 'phone' || formFactor === 'ipad')
+  return {
+    chatPreview: chatPreview && formFactor !== 'tablet', chatApiOrigin,
+    nativeStack: chatPreview && hasStackLayout,
+    nativeClients: hasStackLayout ? nativeClients : [],
+  }
+}
+
 export const wrapNativeWebViewScript = (script: string): string => `${script}\ntrue;`
 
 export const createNativePushSurfaceClientId = (): string => {
@@ -64,10 +90,19 @@ export const nativeShellInfoScript = (info: NativeShellInfo): string => {
   // An iPad that draws its own sections and list column needs neither the page's rail nor its toolbar.
   const padStack = info.nativeStack === true && info.formFactor === 'ipad'
   const sidebar = !padStack && (info.formFactor === 'ipad' || info.formFactor === 'tablet')
+  const sections = readNativeClientsSections(info.nativeClients)
+  const clients = info.platform === 'ios' && info.app === 'nessie'
+    && (info.formFactor === 'phone' || info.formFactor === 'ipad') && sections.length > 0 && info.chatApiOrigin
+  const chatCapabilities = {
+    ...(info.nativeStack ? { nativeStack: 1 } : {}),
+    ...(info.chatPreview ? { chatPreview: 2, menuColumns: 1, channelPanels: 1 } : {}),
+    ...(info.chatPreview || clients ? { chatApiOrigin: info.chatApiOrigin } : {}),
+    ...(clients ? { nativeClients: sections } : {}),
+  }
   return `
 window.__nessieLocalDictation = true;
 window.__nessieNativeDictationControls = true;
-window.__nessieNativeShell = { ${info.nativeStack ? 'nativeStack: 1, ' : ''}${info.channelsHome ? 'channelsHome: 1, ' : ''}${info.teamPicker ? 'teamPicker: 1, ' : ''}${info.chatPreview ? `chatPreview: 2, menuColumns: 1, channelPanels: 1, chatApiOrigin: ${JSON.stringify(info.chatApiOrigin)}, ` : ''}appIcon: ${JSON.stringify(info.appIcon !== null)}, ${info.sideTabs ? 'sideTabs: true, ' : ''}bottomInset: ${
+window.__nessieNativeShell = { ...${JSON.stringify(chatCapabilities)}, ${info.channelsHome ? 'channelsHome: 1, ' : ''}${info.teamPicker ? 'teamPicker: 1, ' : ''}appIcon: ${JSON.stringify(info.appIcon !== null)}, ${info.sideTabs ? 'sideTabs: true, ' : ''}bottomInset: ${
   JSON.stringify(info.bottomInset)
 }, tabletToolbar: ${JSON.stringify(sidebar)}, navigation: ${JSON.stringify(sidebar ? 'sidebar' : 'tabs')}, platform: ${JSON.stringify(info.platform)}, formFactor: ${JSON.stringify(info.formFactor)}, voiceCall: false, scopedVoiceCall: ${JSON.stringify(info.voiceCall)}, connectorAuthorizationAcknowledgement: ${JSON.stringify(info.connectorAuthorizationAcknowledgement)}, fileExport: ${JSON.stringify(info.fileExport)}, authCallbackUrl: ${JSON.stringify(info.authCallbackUrl)}, app: ${JSON.stringify(info.app)}, consentReturn: true, linkShare: true, projectShortcuts: true, navigationTabs: true, screenSections: ${JSON.stringify(SCREEN_SECTIONS)} };
 window.__nessieNativeAppForeground = true;
