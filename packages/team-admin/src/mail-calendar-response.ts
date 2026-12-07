@@ -2,8 +2,9 @@ import { listEvents, respondToEvent } from '@nessie/comms-google'
 import { respondToMicrosoftEvent } from '@nessie/comms-microsoft'
 import { isSelectedTeam } from '@nessie/db'
 import type { ConnectedMailCalendarInvite } from '@nessie/schemas'
-import { loadUserCalendarCredential, microsoftClient, type Actor, type ConnectedMailDeps } from '@nessie/team-admin'
-import { calendarFetch } from '@nessie/team-admin/google-calendar-transport'
+import { loadUserCalendarCredential } from './calendar-connections.js'
+import { microsoftClient, type Actor, type ConnectedMailDeps } from './connected-mail-core.js'
+import { calendarFetch } from './google-calendar-transport.js'
 import type { PrismaClient } from '@prisma/client'
 
 export const respondToMailCalendarEvent = async (

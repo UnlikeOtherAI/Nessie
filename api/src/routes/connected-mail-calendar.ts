@@ -4,11 +4,11 @@ import { ConnectedMailConversationParamsSchema, MailCalendarRsvpInputSchema } fr
 import {
   listConnectedMailAccounts,
   readConnectedMailConversation,
+  respondToMailCalendarEvent,
   sendConnectedMailboxMail,
 } from '@nessie/team-admin'
 import type { FastifyInstance } from 'fastify'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { respondToMailCalendarEvent } from '../services/mail-calendar-response.js'
 import { readTeamWeekForPerson } from '../services/team-calendar.js'
 import type { RouteDeps } from './types.js'
 import type { ConnectedMailBridgeOptions } from './connected-mail-bridges.js'

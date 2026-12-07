@@ -99,7 +99,7 @@ export const mailBridgeTools = (): McpToolDefinition[] => [
                 body: Readable.from([file.content]),
                 scope: { projectId: input.projectId as string, teamId: mail.teamId },
               })
-              attachmentIds.push(stored.id)
+              attachmentIds.push(stored.attachment.id)
             }
           }
         }
@@ -125,13 +125,13 @@ export const mailBridgeTools = (): McpToolDefinition[] => [
           origin: context.taskEventOrigin,
         } as Parameters<typeof createHumanTask>[1])
         if ('error' in created) return describeWriteFailure(created)
-        await publishTaskUpdated(context.realtime, [await taskTeamScope(context.prisma, {
+        if (context.realtime) await publishTaskUpdated(context.realtime, [await taskTeamScope(context.prisma, {
           organizationId: context.actorContext.tenant.organizationId,
           taskId: created.id,
           fallbackTeamId: mail.teamId,
         })], created.id, created.status).catch(() => undefined)
         const ticketUrl = await mail.threadUrl(
-          `/projects/${encodeURIComponent(created.projectId)}?taskId=${created.id}`,
+          `/projects/${encodeURIComponent(project.id)}?taskId=${created.id}`,
         )
         return {
           taskId: created.id,

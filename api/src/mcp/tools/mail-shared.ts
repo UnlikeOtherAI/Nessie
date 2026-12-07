@@ -63,7 +63,7 @@ export const withMailOp = async (
   required: readonly AgentAccessScope[],
   work: (mail: McpMailRuntime) => Promise<object>,
 ): Promise<object> => {
-  requireScopes(context.scopes, required)
+  requireScopes(context.scopes, ...required)
   const started = Date.now()
   let outcome: 'returned' | 'refused' | 'limited' = 'refused'
   try {
