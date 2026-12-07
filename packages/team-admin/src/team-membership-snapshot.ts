@@ -7,7 +7,7 @@ import { withUoaRosterSubjectAssertion, UoaRosterRejectedError,
 import { listTeamMembers } from './uoa-org-roster-pages.js'
 
 export type TeamMembershipSnapshotMember = {
-  userId: string; role: string; uoaMembershipVerified: true; displayName?: string | null
+  userId: string; role: string; teamRole?: string; uoaMembershipVerified: true; displayName?: string | null
 }
 export class TeamMembershipSnapshotError extends Error {
   readonly statusCode: number
@@ -26,6 +26,7 @@ const prepared = new WeakMap<PreparedTeamMembershipSnapshot, Prepared>()
 export const prepareTeamMembershipSnapshot = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, resolver?: UoaAssuranceResolver,
   transport: Pick<UoaRosterDeps, 'fetchImpl' | 'resolveHost'> = {},
+  requireCompleteRoster = false,
 ): Promise<PreparedTeamMembershipSnapshot> => {
   const organizationId = actor.tenant.organizationId
   const teamId = actor.tenant.teamId ?? actor.actionContext.teamId
@@ -49,7 +50,7 @@ export const prepareTeamMembershipSnapshot = async (
     let cursor: string | undefined
     const cursors = new Set<string>()
     for (let pageNumber = 0; pageNumber < 50; pageNumber++) {
-      const page = await listTeamMembers(target, { status: 'ACTIVE', limit: 100, ...(cursor ? { cursor } : {}) }, deps)
+      const page = await listTeamMembers(target, { status: 'ACTIVE', limit: 100, ...(cursor ? { cursor } : {}) }, deps, requireCompleteRoster)
       for (const member of page.items) {
         if (subjects.has(member.uoaSub)) throw new TeamMembershipSnapshotError('unavailable')
         subjects.add(member.uoaSub)
@@ -64,9 +65,12 @@ export const prepareTeamMembershipSnapshot = async (
         if (isAuthor) authorActive = true
         const reference = await ensureUoaPrincipalReference(prisma, member.uoaSub)
         members.push({ userId: reference.id, role: member.orgRole, uoaMembershipVerified: true,
+          ...(requireCompleteRoster && member.status === 'ACTIVE' ? { teamRole: member.teamRole } : {}),
           displayName: member.displayName ?? null })
       }
       if (!page.meta.hasMore) {
+        if (requireCompleteRoster && page.meta.total !== undefined && page.meta.total !== subjects.size)
+          throw new TeamMembershipSnapshotError('unavailable')
         if (!authorActive) throw new TeamMembershipSnapshotError('denied')
         const receipt = Object.freeze(Object.create(null)) as PreparedTeamMembershipSnapshot
         prepared.set(receipt, { actor, organizationId, teamId, members })

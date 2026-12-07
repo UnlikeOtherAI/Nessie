@@ -50,5 +50,5 @@ export const PayrollRoleChangeSchema = z.object({ organizationId: id, teamId: id
 export const PayrollRolesWorkspaceSchema = z.object({ organizationId: id, teamId: id, available: roleSet,
   departments: z.array(z.object({ id, name: z.string() }).strict()),
   members: z.array(z.object({ userId: id, displayName: z.string().nullable(),
-    assignment: PayrollAssignmentSchema }).strict()),
+    selfAssignable: roleSet.optional(), assignment: PayrollAssignmentSchema }).strict()),
 }).strict()

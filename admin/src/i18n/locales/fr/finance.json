@@ -1950,6 +1950,7 @@
     "sensitive": "Ce rôle peut donner accès à la rémunération d’autres personnes."
   },
   "payrollRoles": {
+    "yourself": "Vous-même",
     "title": "Rôles de paie",
     "manager": "Gestionnaire de paie",
     "approver": "Approbateur de paie",

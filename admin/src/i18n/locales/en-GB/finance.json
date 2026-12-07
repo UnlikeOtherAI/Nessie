@@ -1950,6 +1950,7 @@
     "sensitive": "Giving a pay role can let this person see what other people are paid."
   },
   "payrollRoles": {
+    "yourself": "Yourself",
     "title": "Payroll roles",
     "manager": "Payroll manager",
     "approver": "Payroll approver",

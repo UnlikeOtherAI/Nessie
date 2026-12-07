@@ -4,6 +4,7 @@ import { isAdminRole } from '@nessie/schemas'
 import { PayrollRoleSchema, type PayrollRole } from '@nessie/schemas/finance-payroll-setup'
 import { buildScopeChain, loadRulesForChecks, resolveDecision } from '@nessie/team-admin'
 import { financePolicyActor } from '../finance-authority.js'
+import { checkPolicyBatch } from '../policy.js'
 import { supportedPayrollConditions } from '../finance-payroll/policy.js'
 
 const people = 'finance_payroll_people', run = 'finance_payroll_run', setup = 'finance_payroll_setup'
@@ -45,22 +46,47 @@ export async function lockPayrollGrantChanges(tx: Prisma.TransactionClient, orga
   }
 }
 
-export async function payrollDelegation(tx: Prisma.TransactionClient, actor: AuthorizedActionContext) {
+export async function payrollTeamAdmin(tx: Prisma.TransactionClient, actor: AuthorizedActionContext) {
   const { organizationId, teamId } = actor.tenant, userId = actor.actor.actorId
-  const admins = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM users WHERE id = ${userId}::uuid AND super_admin FOR SHARE`
-  if (admins.length) return [...PayrollRoleSchema.options]
   const team = await tx.team.findFirst({ where: { id: teamId!, project: { organizationId } },
     select: { externalTeamId: true } })
-  if (!team) return []
+  if (!team) return false
   const role = team.externalTeamId ? actor.actionContext.uoaTeamRoles?.[team.externalTeamId]
     : (await tx.teamMember.findUnique({ where: { teamId_userId: { teamId: teamId!, userId } },
       select: { role: true } }))?.role
-  if (!isAdminRole(role)) return []
+  return isAdminRole(role)
+}
+
+// The same permission decisions used by payroll itself apply to self-assignment. The sole
+// administrator may bootstrap a missing allow, never override a denial or an approval requirement.
+export async function payrollSelfAssignable(tx: Prisma.TransactionClient, actor: AuthorizedActionContext,
+  existing: PayrollRole[], departmentLimited: boolean) {
+  const roles: PayrollRole[] = ['manager', 'setup']
+  const requirements = [{ resourceType: setup, action: 'bind' } as const,
+    ...roles.flatMap(role => grants[role].map(([resourceType, action]) => ({ resourceType, action })))]
+  const checks = await checkPolicyBatch(tx, actor, requirements)
+  const blocked = new Set(requirements.flatMap(({ resourceType, action }, i) =>
+    checks[i]?.allowed || checks[i]?.reasonCode === 'NO_MATCHING_ALLOW' ? [] : [resourceType + ':' + action]))
+  return roles.filter(role => existing.includes(role) || (!blocked.has(setup + ':bind')
+    && !(role === 'manager' && departmentLimited) && grants[role].every(([r, a]) => !blocked.has(r + ':' + a))))
+}
+
+export async function payrollDelegation(tx: Prisma.TransactionClient, actor: AuthorizedActionContext) {
+  const { organizationId, teamId } = actor.tenant, userId = actor.actor.actorId
+  const admins = await tx.$queryRaw<{ id: string }[]`SELECT id FROM users WHERE id = ${userId}::uuid AND super_admin FOR SHARE`
+  if (admins.length) return [...PayrollRoleSchema.options]
+  if (!await payrollTeamAdmin(tx, actor)) return []
   const chain = buildScopeChain(financePolicyActor(actor))
   const rows = await loadRulesForChecks(tx, organizationId, [teamId!], [setup, people, run],
     ['bind', 'view', 'create', 'edit', 'approve', 'export', 'admin'])
+  // A role the administrator gave themselves supplies payroll access only. Even an existing
+  // Bind cannot use those new rules as the basis for delegating to another person.
+  const selfGranted = new Set((await tx.policyRule.findMany({ where: { organizationId, scope: 'team',
+    scopeId: teamId!, createdBy: userId, seedKey: { startsWith: rolePrefix(teamId!, userId) } },
+    select: { id: true } })).map(rule => rule.id))
   function allowed(resource: Resource, action: PolicyAction) {
-    const rules = (rows.get(resource + '|' + action) ?? []).filter(r => r.scope === 'team' && r.scopeId === teamId)
+    const rules = (rows.get(resource + '|' + action) ?? []).filter(r => r.scope === 'team' && r.scopeId === teamId
+      && !(r.effect === 'allow' && selfGranted.has(r.id)))
       .flatMap(r => supportedPayrollConditions(r.conditions) ? [r] : r.effect === 'deny' ? [{ ...r, conditions: null }] : [])
     return resolveDecision(rules, chain).allowed && resolveDecision(rules.filter(r => !r.conditions &&
       (action !== 'bind' || r.actorId !== '*' && ['user', 'role'].includes(r.actorType))), chain).allowed
