@@ -23,7 +23,8 @@ export const DesignConversation = ({ pageId, path, html = false, onClose }: {
 }) => {
   const { t } = useTranslation('knowledgeContent')
   const conversation = useDesignConversation(pageId)
-  const header = (actions: PageHeaderAction[] = []) => html ? null : <ScreenHeader role="panel"
+  // An empty header, not none: with none the workspace draws its own, with a second title and Back.
+  const header = (actions: PageHeaderAction[] = []) => html ? <></> : <ScreenHeader role="panel"
     title={t('wireframe.chat')} actions={actions} flowOwnsBack onBack={onClose} backLabel={t('wireframe.back')}
     below={<p className="px-3 py-2 text-xs text-[color:var(--tx3)]">{t('wireframe.privacy')}</p>} />
   return <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col" data-testid="design-conversation">

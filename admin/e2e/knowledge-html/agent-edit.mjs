@@ -32,6 +32,7 @@ export const verifyChatBesideFile = async ({ call, html, page, shots }) => {
   assert.ok(edges.chat <= edges.file + 1, 'the chat is to the left of the file')
   // The file's screen has one title and one Back; the chat adds neither, and takes a slim column.
   assert.equal(await chat.getByRole('button', { name: /back/i }).count(), 0, 'the chat has no Back of its own')
+  assert.equal(await chat.getByRole('heading').count(), 0, 'and no title of its own')
   const layout = await page.evaluate(() => {
     const box = (selector) => document.querySelector(selector).getBoundingClientRect()
     return { bar: box('.html-workbench-bar').height, chat: box('.html-studio-chat').width,
