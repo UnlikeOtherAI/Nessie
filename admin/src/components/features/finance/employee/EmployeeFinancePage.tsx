@@ -5,7 +5,7 @@ import { z } from 'zod'
 import type { EmployeeReceiptRow } from '@nessie/schemas/finance-cash'
 import { formatFinanceDisplayMoney } from '../../../../facades/finance-display-money'
 import { cashReceiptPath } from '../../../../facades/finance-cash/receipts'
-import { bankDate } from '../../../../facades/finance-cash/bank-model'
+import { bankDate, bankInstant } from '../../../../facades/finance-cash/bank-model'
 import { Icon } from '../../../primitives/icons'
 import { Pill, type PillTone } from '../../../primitives/Pill'
 import { cashErrorKey } from '../../../../facades/finance-cash/api'
@@ -41,6 +41,18 @@ function ReceiptStatus({ row }: { row: EmployeeReceiptRow }) {
   </div>
 }
 
+function ReceiptFacts({ facts }: { facts: EmployeeReceiptRow['facts'] }) {
+  const { t, i18n } = useTranslation('finance')
+  const { label, date, money, paidBy, merchant, vatAmount } = facts
+  return <KeyValueList className="w-full min-w-0 [overflow-wrap:anywhere]" items={[
+    [t('cash.description'), label], [t('cash.merchant'), merchant],
+    [t('cash.amount'), formatFinanceDisplayMoney(money, i18n.language, 'symbol')],
+    [t('cash.date'), bankDate(date, i18n.language)],
+    [t('cash.vatAmount'), vatAmount && formatFinanceDisplayMoney({ ...money, amount: vatAmount }, i18n.language, 'symbol')],
+    [t('employee.whoPaid'), t(paidBy === 'company' ? 'employee.company' : 'employee.personal')],
+  ].filter(([, value]) => value).map(([name, value]) => ({ label: name, value }))} />
+}
+
 function EmployeeReceiptDetail({ row, staff, canUse, refresh }: {
   row: EmployeeReceiptRow; staff: boolean; canUse: () => boolean; refresh: () => void
 }) {
@@ -62,16 +74,22 @@ function EmployeeReceiptDetail({ row, staff, canUse, refresh }: {
     } catch (failure) { setError(cashErrorKey(failure)) }
     finally { setBusy(false) }
   }
-  const { label, date, money, paidBy, merchant, vatAmount } = row.facts
+  const pastReturns = row.returns
+  // A return and its resend advance the revision twice. Earlier cycles may predate the archive.
+  const missingReturns = pastReturns !== undefined && pastReturns.length < Math.floor((row.revision - 1) / 2)
   return <section className="grid min-w-0 max-w-xl justify-items-start gap-3">
     <ReceiptStatus row={row} />
-    <KeyValueList className="w-full min-w-0 [overflow-wrap:anywhere]" items={[
-      [t('cash.description'), label], [t('cash.merchant'), merchant],
-      [t('cash.amount'), formatFinanceDisplayMoney(money, i18n.language, 'symbol')],
-      [t('cash.date'), bankDate(date, i18n.language)],
-      [t('cash.vatAmount'), vatAmount && formatFinanceDisplayMoney({ ...money, amount: vatAmount }, i18n.language, 'symbol')],
-      [t('employee.whoPaid'), t(paidBy === 'company' ? 'employee.company' : 'employee.personal')],
-    ].filter(([, value]) => value).map(([name, value]) => ({ label: name, value }))} />
+    <ReceiptFacts facts={row.facts} />
+    {pastReturns && (pastReturns.length > 0 || missingReturns) && <details className="w-full min-w-0">
+      <summary className="cursor-pointer py-2">{t('employee.previousSubmissions')}</summary>
+      <ol className="grid gap-4">{pastReturns.map(entry => <li key={entry.revision} className="grid gap-2">
+        <h3 className="font-medium">{t('employee.submittedOn', { when: bankInstant(entry.submittedAt, i18n.language) })}</h3>
+        <ReceiptFacts facts={entry.facts} />
+        <p className="[overflow-wrap:anywhere]">{entry.reviewedAt &&
+          <span>{t('employee.returnedOn', { when: bankInstant(entry.reviewedAt, i18n.language) })} · </span>}{entry.reason}</p>
+      </li>)}</ol>
+      {missingReturns && <p>{t('employee.earlierUnavailable')}</p>}
+    </details>}
     <button className="admin-button admin-button-secondary admin-button-wrap employee-receipt-download" onClick={() => {
       if (canUse()) void downloadAuthedPath((staff ? reviewApi : ownApi) + '/' + row.id + '/original', row.filename,
         session?.token ?? null).catch(() => setError('unavailable'))

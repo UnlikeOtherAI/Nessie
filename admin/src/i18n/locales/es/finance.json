@@ -1,5 +1,9 @@
 {
   "employee": {
+    "previousSubmissions": "Envíos anteriores",
+    "earlierUnavailable": "Los datos de envíos anteriores no están disponibles.",
+    "submittedOn": "Enviado el {{when}}",
+    "returnedOn": "Devuelto el {{when}}",
     "check": "Comprobar",
     "deviceDraft": "No se pudo guardar el borrador en este dispositivo. Mantén esta página abierta hasta enviar el recibo.",
     "title": "Mi nómina y mis gastos",

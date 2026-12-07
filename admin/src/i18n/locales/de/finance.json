@@ -1,5 +1,9 @@
 {
   "employee": {
+    "previousSubmissions": "Frühere Einreichungen",
+    "earlierUnavailable": "Die Angaben aus früheren Einreichungen sind nicht verfügbar.",
+    "submittedOn": "Eingereicht am {{when}}",
+    "returnedOn": "Zurückgegeben am {{when}}",
     "check": "Prüfen",
     "deviceDraft": "Der Entwurf konnte auf diesem Gerät nicht gespeichert werden. Lassen Sie diese Seite offen, bis Sie den Beleg gesendet haben.",
     "title": "Mein Gehalt und meine Auslagen",

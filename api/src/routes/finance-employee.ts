@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { fileContentDisposition } from '@nessie/runtime'
-import { EmployeeReceiptFactsSchema, EmployeeReceiptSubmitSchema, FinanceReceiptOriginalSchema } from '@nessie/schemas/finance-cash'
+import { EMPLOYEE_RECEIPT_HISTORY_HEADER, EmployeeReceiptFactsSchema, EmployeeReceiptSubmitSchema, FinanceReceiptOriginalSchema } from '@nessie/schemas/finance-cash'
 import { z } from 'zod'
 import { createApiResponse } from '../lib/api.js'
 import { prepareEmployeeAccess, type EmployeeAccess } from '../services/finance-employee/access.js'
@@ -51,7 +51,8 @@ export function registerEmployeeReceiptRoutes(app: FastifyInstance, deps: RouteD
   const upload = { bodyLimit: 14 * 1024 * 1024 + 1024 }
   app.get(me, (req, res) => own(req, res, async access => {
     const query = parse(page, req.query, res)
-    if (query) return listEmployeeReceipts(deps.prisma, access.scope, access.uoaSubject, query.page, query.id)
+    if (query) return listEmployeeReceipts(deps.prisma, access.scope, access.uoaSubject, query.page, query.id,
+      req.headers[EMPLOYEE_RECEIPT_HISTORY_HEADER] === '1')
   }))
   app.post(me, upload, (req, res) => own(req, res, async access => {
     if (!parse(noFields, req.query, res)) return
@@ -87,7 +88,8 @@ export function registerEmployeeReceiptRoutes(app: FastifyInstance, deps: RouteD
     interactivePresence(req, actor)
     const query = parse(page, req.query, res)
     if (query) return protect(grants, () => listEmployeeReceipts(deps.prisma,
-      { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }, undefined, query.page, query.id))
+      { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }, undefined, query.page, query.id,
+      req.headers[EMPLOYEE_RECEIPT_HISTORY_HEADER] === '1'))
   }))
   app.get(queue + '/count', (req, res) => staff(req, res, false, async (actor, protect) => {
     interactivePresence(req, actor)
