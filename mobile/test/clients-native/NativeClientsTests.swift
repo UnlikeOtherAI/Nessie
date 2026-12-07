@@ -428,8 +428,9 @@ final class NativeClientsTests: ClientsFixtureCase {
         let reminder = page.switches["Set a reminder"].firstMatch
         reveal(reminder, in: page)
         XCTAssertEqual(reminder.value as? String, "1")
-        reminder.tap()
-        let reason = named("Reason (optional)", in: page)
+        reminder.coordinate(withNormalizedOffset: CGVector(dx: 0.90, dy: 0.5)).tap()
+        XCTAssertEqual(reminder.value as? String, "0")
+        let reason = page.textFields["Reason (optional)"].firstMatch
         reveal(reason, in: page)
         reason.tap()
         reason.typeText("Printed proof received")
