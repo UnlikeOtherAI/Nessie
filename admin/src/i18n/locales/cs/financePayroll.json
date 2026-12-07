@@ -124,5 +124,10 @@
   "changeMember": "Změnit člena týmu",
   "unlinkMember": "Odpojit člena týmu",
   "membersUnavailable": "Členy týmu se nepodařilo načíst.",
-  "memberSlipAccess": "Člen uvidí výplatní pásky uzavřené během propojení. Odpojením o přístup přijde."
+  "memberSlipAccess": "Člen uvidí výplatní pásky uzavřené během propojení. Odpojením o přístup přijde.",
+  "payslipName": "Jméno na výplatních páskách",
+  "changeReason": "Důvod změny",
+  "payslipNameHelp": "Toto jméno se objeví na budoucích výplatních páskách. Vydané pásky si ponechají původní jméno.",
+  "nameMissing": "Jméno není zadáno",
+  "editPayslipName": "Upravit jméno na výplatních páskách"
 }

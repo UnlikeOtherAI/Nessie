@@ -124,5 +124,10 @@
   "changeMember": "Cambia membro del team",
   "unlinkMember": "Scollega membro",
   "membersUnavailable": "Impossibile caricare i membri del team.",
-  "memberSlipAccess": "Il membro può vedere le buste paga finalizzate durante il collegamento. Scollegandolo, perde l’accesso."
+  "memberSlipAccess": "Il membro può vedere le buste paga finalizzate durante il collegamento. Scollegandolo, perde l’accesso.",
+  "payslipName": "Nome in busta paga",
+  "changeReason": "Motivo della modifica",
+  "payslipNameHelp": "Questo nome comparirà sulle prossime buste paga. Quelle già emesse mantengono il nome originale.",
+  "nameMissing": "Nessun nome registrato",
+  "editPayslipName": "Modifica il nome in busta paga"
 }

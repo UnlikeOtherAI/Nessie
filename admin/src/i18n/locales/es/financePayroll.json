@@ -124,5 +124,10 @@
   "changeMember": "Cambiar miembro del equipo",
   "unlinkMember": "Desvincular miembro",
   "membersUnavailable": "No se pudieron cargar los miembros del equipo.",
-  "memberSlipAccess": "El miembro puede ver las nóminas cerradas mientras estaba vinculado. Al desvincularlo, pierde el acceso."
+  "memberSlipAccess": "El miembro puede ver las nóminas cerradas mientras estaba vinculado. Al desvincularlo, pierde el acceso.",
+  "payslipName": "Nombre en las nóminas",
+  "changeReason": "Motivo del cambio",
+  "payslipNameHelp": "Este nombre aparecerá en las próximas nóminas. Las ya emitidas conservan el nombre original.",
+  "nameMissing": "Sin nombre registrado",
+  "editPayslipName": "Editar el nombre de la nómina"
 }

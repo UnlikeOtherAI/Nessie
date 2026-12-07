@@ -18,9 +18,17 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient,
   if (command.action === 'employee') {
     if (!await tx.payrollEmployer.findFirst({ where: { id: command.employerId, bookId } })) return missing()
     return (await tx.payrollEmployee.create({ data: { bookId, employerId: command.employerId,
-      employeeNumber: command.employeeNumber, uoaSubject: command.uoaSubject ?? null } })).id
+      employeeNumber: command.employeeNumber, payslipName: command.payslipName, uoaSubject: command.uoaSubject ?? null } })).id
+  }
+  if (command.action === 'payslipName') {
+    if (command.expectedName === command.payslipName || (command.expectedName && !command.reason)) return invalid()
+    const changed = await tx.payrollEmployee.updateMany({ where: { bookId, id: command.employeeId, payslipName: command.expectedName },
+      data: { payslipName: command.payslipName } })
+    if (!changed.count) return conflict()
+    return command.employeeId
   }
   if (command.action === 'member') {
+    if (command.expectedSubject === command.uoaSubject || (command.expectedSubject && !command.reason)) return invalid()
     const person = await tx.payrollEmployee.findFirst({ where: { bookId, id: command.employeeId }, select: { id: true } })
     if (!person) return missing()
     const changed = await tx.payrollEmployee.updateMany({ where: { bookId, id: person.id, uoaSubject: command.expectedSubject },

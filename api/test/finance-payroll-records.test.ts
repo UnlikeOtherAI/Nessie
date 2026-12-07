@@ -65,7 +65,7 @@ async function setup(t: TestContext) {
     applyPayrollCommand(tx, book.id, manager.actor.actorId, command))
   const draft = async (departmentId: string | null = null,
     create: (command: PayrollCommand) => Promise<string> = write) => {
-    const employeeId = await create({ action: 'employee', employerId, employeeNumber: 'EMP-42' })
+    const employeeId = await create({ action: 'employee', employerId, employeeNumber: 'EMP-42', payslipName: 'Rowan Reed' })
     const termId = await create({ action: 'terms', employeeId, departmentId, effectiveOn: dates.startOn, jobTitle: 'Welder',
       country: 'GB', currency: 'GBP', frequency: 'monthly', basePay: '5123.12' })
     const periodId = await create({ action: 'period', employerId, ...dates })
@@ -154,7 +154,7 @@ requireDb('people imports match pay numbers within one employer and can be undon
   const key = randomUUID()
   const applied = await post('apply', { source, choices, token: preview.token, key })
   assert.equal(applied.statusCode, 200, applied.body)
-  assert.equal(await f.db.payrollEmployee.count({ where: { bookId: f.book.id, employeeNumber: 'EMP-42' } }), 2)
+  assert.equal(await f.db.payrollEmployee.count({ where: { bookId: f.book.id, employeeNumber: 'EMP-42', payslipName: 'Rowan Reed' } }), 2)
   const existing = (await post('inspect', { source, employerId: f.employerId })).json().data
   assert.deepEqual(existing.people, [{ id: employeeId, number: 'EMP-42' }])
   assert.equal(existing.duplicate, null)
@@ -165,7 +165,7 @@ requireDb('people imports match pay numbers within one employer and can be undon
   assert.equal(added.statusCode, 200, added.body)
   const undone = await post('undo', { id: key, key: randomUUID() })
   assert.equal(undone.statusCode, 200, undone.body)
-  assert.equal(await f.db.payrollEmployee.count({ where: { bookId: f.book.id, employeeNumber: 'EMP-42' } }), 1)
+  assert.equal(await f.db.payrollEmployee.count({ where: { bookId: f.book.id, employeeNumber: 'EMP-42', payslipName: 'Rowan Reed' } }), 1)
 })
 
 requireDb('department approvals expose only assigned pay and sign the same version independently', async t => {
@@ -174,7 +174,7 @@ requireDb('department approvals expose only assigned pay and sign the same versi
     name: 'Engineering', costCode: 'ENG' } })
   const { periodId, entry } = await f.draft(department.id, f.seed)
   await f.seed(entry)
-  const outside = await f.seed({ action: 'employee', employerId: f.employerId, employeeNumber: 'PRIVATE' })
+  const outside = await f.seed({ action: 'employee', employerId: f.employerId, employeeNumber: 'PRIVATE', payslipName: 'Separate employee' })
   await f.seed({ action: 'terms', employeeId: outside, effectiveOn: dates.startOn, country: 'GB', currency: 'GBP',
     basePay: '2000', frequency: 'monthly', jobTitle: 'Installer' })
   await f.seed({ ...entry, employeeId: outside, version: 2, sourceReference: 'PRIVATE' })
@@ -327,7 +327,7 @@ requireDb('only the trusted calculator can pin evidence. A replay does not recal
 
 requireDb('revoking the binding denies a retry and unrepresentable payroll conditions grant nothing', async t => {
   const f = await setup(t)
-  const key = randomUUID(), command = { action: 'employee', employerId: f.employerId, employeeNumber: 'PAY-1' } as const
+  const key = randomUUID(), command = { action: 'employee', employerId: f.employerId, employeeNumber: 'PAY-1', payslipName: 'Taylor May' } as const
   await f.write(command, key)
   const binding = await f.db.policyBinding.findFirstOrThrow({ where: { actorId: f.manager.actor.actorId,
     policyRule: { resourceType: 'finance_payroll_people', action: 'create', scopeId: f.team.id } } })
@@ -444,12 +444,16 @@ requireDb('changing a payroll member never transfers a sealed payslip to the rep
   const subject = randomUUID(), replacement = randomUUID()
   const binding = { organizationId: f.org.id, teamId: f.team.id, uoaSubject: subject }
   const link = (expectedSubject: string | null, uoaSubject: string | null) =>
-    f.seed({ action: 'member', employeeId, expectedSubject, uoaSubject })
+    f.seed({ action: 'member', employeeId, expectedSubject, uoaSubject, ...(expectedSubject && { reason: 'Confirmed team membership change' }) })
   await link(null, subject)
   const entryId = await f.seed(entry)
   await f.seed({ action: 'approve', periodId, version: 2 })
   await f.seed({ action: 'finalize', periodId, version: 3 })
   assert.equal((await readOwnPayrollSlip(f.db, binding, entryId)).employeeNumber, 'EMP-42')
+  assert.equal((await f.db.payrollSlipName.findUniqueOrThrow({ where: { entryId } })).workerName, 'Rowan Reed')
+  await f.seed({ action: 'payslipName', employeeId, expectedName: 'Rowan Reed', payslipName: 'Rowan Green', reason: 'Updated payroll declaration' })
+  assert.equal((await f.db.payrollSlipName.findUniqueOrThrow({ where: { entryId } })).workerName, 'Rowan Reed')
+  await assert.rejects(f.seed({ action: 'member', employeeId, expectedSubject: subject, uoaSubject: null }), /invalid/)
   await link(subject, null)
   assert.equal(await hasOwnPayrollSlips(f.db, binding), false)
   await link(null, replacement)
