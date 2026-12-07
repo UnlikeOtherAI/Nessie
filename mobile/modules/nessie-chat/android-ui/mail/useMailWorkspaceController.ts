@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BackHandler } from 'react-native'
+import { record, string as text } from '../conversation-model'
 import type { ChatSession } from '../session'
 import { waitForChatRetry } from '../useTranscript'
 import { newMailIdempotencyKey } from './mailAttachmentBridge'
