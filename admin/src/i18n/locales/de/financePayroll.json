@@ -27,7 +27,7 @@
   "needsTerms": "Vertragsbedingungen mit Gültigkeitsdatum ergänzen.",
   "noPeople": "Es sind noch keine Beschäftigten erfasst.",
   "noMatches": "Keine passenden Personalnummern.",
-  "noAttention": "Es ist nichts zu erledigen.",
+  "noAttention": "Keine Abrechnungsläufe oder Beschäftigungsbedingungen erfordern eine Prüfung.",
   "period": "Abrechnungszeitraum",
   "periodColumn": "Zeitraum",
   "paydayColumn": "Zahltag",
@@ -151,7 +151,7 @@
     "waitApprove": "Eine freigabeberechtigte Person muss die übrigen Einträge prüfen.",
     "finish": "Schließen Sie den freigegebenen Lauf ab, um die Lohnabrechnungen auszustellen.",
     "waitFinish": "Die Lohnbuchhaltung muss den freigegebenen Lauf abschließen und die Lohnabrechnungen ausstellen.",
-    "finished": "Dieser Lauf ist abgeschlossen. Öffnen Sie den Eintrag einer Person, um ihre Lohnabrechnung anzusehen.",
+    "finished": "Die Abrechnungen wurden ausgestellt. Öffnen Sie einen Personeneintrag für die Abrechnung oder Zahlungen für die Zahlungsnachweise.",
     "futureSettings": "Für künftige Läufe können Sie die zweite Freigabe in den Abrechnungseinstellungen ändern. Diesen Lauf muss weiterhin eine andere Person freigeben.",
     "settings": "Abrechnungseinstellungen"
   },

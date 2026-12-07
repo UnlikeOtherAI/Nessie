@@ -27,7 +27,7 @@
   "needsTerms": "Añada las condiciones del contrato y su fecha de vigencia.",
   "noPeople": "Todavía no hay nadie en nómina.",
   "noMatches": "Ningún número coincide.",
-  "noAttention": "No hay asuntos pendientes.",
+  "noAttention": "Ninguna nómina ni condición de empleo requiere atención.",
   "period": "Período de nómina",
   "periodColumn": "Período",
   "paydayColumn": "Día de pago",
@@ -151,7 +151,7 @@
     "waitApprove": "Una persona con permiso de aprobación debe revisar los conceptos restantes.",
     "finish": "Finaliza la nómina aprobada para emitir los recibos de sueldo.",
     "waitFinish": "Un responsable de nóminas debe finalizar esta nómina aprobada y emitir los recibos de sueldo.",
-    "finished": "La nómina ha finalizado. Abre la entrada de una persona para ver su recibo de sueldo.",
+    "finished": "Se han emitido los recibos de nómina. Abre la ficha de una persona para ver su recibo o Pagos para consultar los pagos registrados.",
     "futureSettings": "Puedes cambiar el requisito de una segunda aprobación para futuras nóminas en la configuración de nóminas. Esta nómina sigue necesitando la aprobación de otra persona.",
     "settings": "Configuración de nóminas"
   },

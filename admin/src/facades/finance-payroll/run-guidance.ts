@@ -5,7 +5,8 @@ export function runGuidance(run: Pick<PayrollDetail, 'status' | 'entries' | 'can
   commands: PayrollCommands, needsPreparation: boolean) {
   if (run.status === 'finalized') return 'finished'
   if (run.status === 'approved') return commands.includes('finalize') ? 'finish' : 'waitFinish'
-  if (needsPreparation || !run.entries.length) return commands.includes('entry') ? 'prepare' : 'waitPrepare'
   if (run.canApprove && commands.includes('approve')) return 'approve'
-  return run.needsOtherApprover ? 'otherApprover' : 'waitApprove'
+  if (!needsPreparation && run.needsOtherApprover) return 'otherApprover'
+  if (needsPreparation || !run.entries.length) return commands.includes('entry') ? 'prepare' : 'waitPrepare'
+  return 'waitApprove'
 }

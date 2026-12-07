@@ -27,7 +27,7 @@
   "needsTerms": "Ajoutez les conditions du contrat et leur date d’effet.",
   "noPeople": "Aucune personne sur la paie pour le moment.",
   "noMatches": "Aucun matricule correspondant.",
-  "noAttention": "Aucune intervention nécessaire.",
+  "noAttention": "Aucun cycle de paie ni aucune condition d’emploi ne nécessite votre attention.",
   "period": "Période de paie",
   "periodColumn": "Période",
   "paydayColumn": "Date de paie",
@@ -151,7 +151,7 @@
     "waitApprove": "Une personne habilitée à approuver la paie doit vérifier les écritures restantes.",
     "finish": "Clôturez la paie approuvée pour émettre les bulletins de paie.",
     "waitFinish": "Un gestionnaire de paie doit clôturer cette paie approuvée et émettre les bulletins.",
-    "finished": "Cette paie est clôturée. Ouvrez l’écriture d’une personne pour consulter son bulletin de paie.",
+    "finished": "Les bulletins ont été émis. Ouvrez la fiche d’une personne pour consulter son bulletin, ou Paiements pour consulter les règlements enregistrés.",
     "futureSettings": "Pour les paies futures, vous pouvez modifier l’obligation d’une seconde approbation dans les paramètres de paie. Cette paie doit toujours être approuvée par une autre personne.",
     "settings": "Paramètres de paie"
   },

@@ -27,7 +27,7 @@
   "needsTerms": "Add dated contract terms.",
   "noPeople": "Nobody is on payroll yet.",
   "noMatches": "No matching pay numbers.",
-  "noAttention": "Nothing needs attention.",
+  "noAttention": "No pay runs or employment terms need attention.",
   "period": "Pay period",
   "periodColumn": "Period",
   "paydayColumn": "Payday",
@@ -151,7 +151,7 @@
     "waitApprove": "A payroll approver needs to review the remaining entries.",
     "finish": "Finish the approved run to issue payslips.",
     "waitFinish": "A payroll manager needs to finish this approved run and issue payslips.",
-    "finished": "This run is finished. Open a person’s entry to view their payslip.",
+    "finished": "Payslips have been issued. Open a person’s entry to view their payslip, or open Payments to review payment records.",
     "futureSettings": "For future runs, you can change the requirement for a second approver in payroll settings. This run still needs a different approver.",
     "settings": "Payroll settings"
   },

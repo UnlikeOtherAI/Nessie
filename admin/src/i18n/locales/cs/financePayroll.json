@@ -27,7 +27,7 @@
   "needsTerms": "Doplňte smluvní podmínky s datem účinnosti.",
   "noPeople": "Ve mzdové evidenci zatím nikdo není.",
   "noMatches": "Žádné odpovídající osobní číslo.",
-  "noAttention": "Nic nevyžaduje pozornost.",
+  "noAttention": "Žádné mzdové období ani pracovní podmínky nevyžadují pozornost.",
   "period": "Výplatní období",
   "periodColumn": "Období",
   "paydayColumn": "Výplatní den",
@@ -151,7 +151,7 @@
     "waitApprove": "Zbývající položky musí zkontrolovat schvalovatel mezd.",
     "finish": "Dokončením schváleného období vystavíte výplatní pásky.",
     "waitFinish": "Správce mezd musí schválené období dokončit a vystavit výplatní pásky.",
-    "finished": "Období je dokončeno. Výplatní pásku zobrazíte otevřením položky příslušné osoby.",
+    "finished": "Výplatní pásky byly vystaveny. Pásku najdete v záznamu zaměstnance, evidenci plateb v části Platby.",
     "futureSettings": "Požadavek na druhého schvalovatele můžete pro budoucí období změnit v nastavení mezd. Toto období stále musí schválit někdo jiný.",
     "settings": "Nastavení mezd"
   },
