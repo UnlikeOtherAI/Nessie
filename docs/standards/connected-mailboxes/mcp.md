@@ -33,11 +33,14 @@ opens. Reads need `clients_read`, changes `clients_write`.
 | `nessie_clients_mail_account_sync_get`, `_sync_set` | Reads or sets the recovery check, 1 to 1440 minutes, for `mailbox:<id>` or `comms:<id>`. |
 | `nessie_clients_mail_account_actions_get`, `_actions_set` | Reads or replaces Incoming mail actions for the selected team. |
 
-**A private mailbox is a program's only once its owner selected it for that
-program** (Your settings › Security › Nessie MCP, the selection `mail_read`
-uses; see below). Clients scopes say nothing about a person's own mail, so
-without that selection every tool above answers `ACCOUNT_NOT_FOUND` for a
-private mailbox or Google account, and the list leaves it out. A team's
+**Private mailbox access follows the account owner's MCP settings.** By
+default, the owner selects mailboxes for each program in Your settings ›
+Security › Nessie MCP. With **Let paired apps use my access** enabled, an
+eligible program with effective `mail_read` can also use the owner's supported
+private accounts in the selected team. Provider permissions and live account
+ownership still apply. The connection-result tool can identify a newly
+connected account from the program's own, time-limited connection attempt.
+See [account access for paired apps](../paired-agents.md#account-access-for-paired-apps). A team's
 mailbox follows the team's rules: its members read its recovery check, an
 owner or admin changes it, and an address a member connected for Clients only
 is its connector's and its channel managers' alone, settings and folder names

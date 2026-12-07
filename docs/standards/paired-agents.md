@@ -10,6 +10,22 @@ program (ChatGPT, Claude, Claude Code, Codex, any MCP client) calling *in* on
 `POST /mcp`, holding a credential a person deliberately lent it. How a person
 connects each client is in [connecting MCP clients](../connecting-mcp-clients.md).
 
+## Account access for paired apps
+
+In **Your settings › Security › Nessie MCP**, a person can turn on **Let
+paired apps use my access** for their own existing and future connections.
+Only their signed-in session can change the setting. Ordinary device-paired
+credentials can then use their current permissions within the connected team.
+Each operation checks the person's live role and access to the resource.
+
+OAuth tokens retain the scopes issued to them, including any narrower scopes
+requested on refresh. Tokens bound to a specific team resource keep their
+existing grants. Eligible connections with effective `mail_read` can use the
+person's supported private mailboxes under the account setting. Mail reads
+recheck the credential, team, account setting and mailbox before returning data.
+Switching inheritance off restores the original grants on the next call.
+Revoking a connection ends that program's access.
+
 ## Coding conversation permissions
 
 `coding_sessions_read` and `coding_sessions_execute` are separate opt-in scopes
