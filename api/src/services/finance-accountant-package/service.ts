@@ -9,16 +9,17 @@ import { readCashReceiptOriginal } from '../finance-cash/receipts.js'
 import { cashOriginalSha256 } from '../finance-cash/original.js'
 import type { ArtifactSourceDeps } from '../finance-native-artifacts/source.js'
 import { collectDocumentFiles } from './document-files.js'
-import { collectPeriodFiles, type PeriodOriginal } from './period-evidence.js'
+import { collectPeriodFiles } from './period-evidence.js'
 import { collectCash } from './cash.js'
 import { collectJournal, collectNativeDocuments } from './ledgers.js'
 import { emptyEvidence } from './evidence.js'
-import { renderAccountantPackage } from './archive.js'
+import type { AddMember } from './spool.js'
+import { accountantOriginalIndex, renderAccountantPackage } from './archive.js'
 
 /** Caller protects cash view and export creation through delivery. Every original is located by its scoped parent. */
 export async function downloadAccountantPackage(db: PrismaClient, actor: AuthorizedActionContext,
   files: FileService | null | undefined,
-  model: AccountantPackageModel, month: string, clients: () => ArtifactSourceDeps['clients']) {
+  model: AccountantPackageModel, month: string, clients: () => ArtifactSourceDeps['clients'], add: AddMember) {
   const scope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
   const period = accountantPeriod(month)
   const included = new Set(model.parts.map(part => part.source))
@@ -39,11 +40,11 @@ export async function downloadAccountantPackage(db: PrismaClient, actor: Authori
       if (documentsIncluded) await collectNativeDocuments(tx, result, Boolean(native), included)
       return result
     }, { isolationLevel: 'RepeatableRead', timeout: 30000 })
-    const documents = await collectDocumentFiles(db, actor, model, data, clients)
-    const periodOriginals: PeriodOriginal[] = []
-    const linked = model.originals ? await collectPeriodFiles(db, actor, month, async file => { periodOriginals.push(file) }) : undefined
+    const originals = accountantOriginalIndex(add)
+    const documents = await collectDocumentFiles(db, actor, model, data, clients, originals.stage)
+    const linked = model.originals ? await collectPeriodFiles(db, actor, month, originals.stage) : undefined
     if (linked?.unavailable) data.gaps.push({ source: 'period', reason: 'period_evidence_unavailable' })
-    const archive = await renderAccountantPackage(model, data, async original => {
+    await renderAccountantPackage(model, data, async original => {
       try {
         if (original.source === 'statements') {
           const entry = await readBankStatementOriginal(db, scope, original.id, files)
@@ -53,10 +54,9 @@ export async function downloadAccountantPackage(db: PrismaClient, actor: Authori
         return entry.mime === original.mime && cashOriginalSha256(entry.original) === original.hash
           ? entry.original : null
       } catch { return null }
-    }, documents.originals, periodOriginals)
+    }, add, originals.entries)
     await documents.recheck()
     await linked?.recheck()
-    return archive
   } finally {
     for (const access of native ?? []) await access.recheckDelivery(db)
   }

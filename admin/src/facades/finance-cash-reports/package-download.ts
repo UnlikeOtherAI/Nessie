@@ -1,0 +1,74 @@
+import { getBaseUrl } from '../../lib/api-client'
+import { NATIVE_FILE_MAX_BYTES, usesNativeFileDownload } from '../../lib/native-file-download'
+import { assertCurrentTeamContent, type TeamContentContext } from '../../lib/team-content-context'
+import { saveDownloadBlob } from '../../lib/uploads'
+
+/** One piece of lookahead preserves a single ZIP at the exact bridge limit, even without Content-Length. */
+export async function* nativeArchiveParts(response: Response, limit: number) {
+  if (!response.body) throw new Error('Report unavailable')
+  const reader = response.body.getReader()
+  let chunks: BlobPart[] = []
+  let size = 0
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      for (let offset = 0; offset < value.length;) {
+        if (size === limit) {
+          const blob = new Blob(chunks, { type: 'application/octet-stream' })
+          chunks = []
+          size = 0
+          yield { blob, last: false }
+        }
+        const length = Math.min(value.length - offset, limit - size)
+        chunks.push(value.slice(offset, offset + length))
+        offset += length
+        size += length
+      }
+    }
+    yield { blob: new Blob(chunks, { type: 'application/zip' }), last: true }
+  } finally {
+    await reader.cancel()
+    reader.releaseLock()
+  }
+}
+
+export async function saveMonthlyArchive(path: string, filename: string, token: string | null,
+  context: TeamContentContext, canUse: () => boolean, onSplit: () => void) {
+  const check = () => {
+    assertCurrentTeamContent(context)
+    if (!canUse()) throw new Error('Report unavailable')
+  }
+  check()
+  const native = usesNativeFileDownload()
+  const headers = new Headers()
+  if (token) headers.set('authorization', 'Bearer ' + token)
+  const response = await fetch(getBaseUrl() + path, { headers, signal: context.signal })
+  if (!response.ok) throw new Error(response.status + ' ' + response.statusText)
+  if (!native) {
+    const archive = await response.blob()
+    check()
+    await saveDownloadBlob(archive, filename, context)
+    return
+  }
+  const parts = []
+  let size = 0
+  for await (const { blob, last } of nativeArchiveParts(response, NATIVE_FILE_MAX_BYTES)) {
+    check()
+    if (!parts.length && last) {
+      await saveDownloadBlob(blob, filename, context)
+      return
+    }
+    if (!parts.length) onSplit()
+    const name = filename + '.' + String(parts.length + 1).padStart(3, '0')
+    const digest = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer())
+    const sha256 = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
+    check()
+    await saveDownloadBlob(blob.slice(0, blob.size, 'application/octet-stream'), name, context)
+    parts.push({ filename: name, size: blob.size, sha256 })
+    size += blob.size
+  }
+  check()
+  const index = JSON.stringify({ format: 'split-zip', filename, size, parts }, null, 2) + '\n'
+  await saveDownloadBlob(new Blob([index], { type: 'application/json' }), filename + '.index.json', context)
+}

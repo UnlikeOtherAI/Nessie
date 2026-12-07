@@ -348,6 +348,7 @@
     "@prisma/client": "^6.19.3",
     "@unlikeotherai/billing-statement-protocol": "workspace:*",
     "adm-zip": "^0.6.1",
+    "zip-stream": "4.1.1",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "altcha-lib": "^2.10.0",

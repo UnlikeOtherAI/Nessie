@@ -1,13 +1,11 @@
-import AdmZip from 'adm-zip'
+import type { AddMember } from './spool.js'
 import { createHash } from 'node:crypto'
 import { accountantFields, type AccountantPackageModel, type AccountantSource } from '@nessie/schemas/finance-cash-reports'
 import { cashCsvText } from '../finance-cash-reports/csv-text.js'
-import { FinanceCashError } from '../finance-cash/values.js'
 import type { PeriodOriginal } from './period-evidence.js'
 import type { DocumentOriginal } from './document-files.js'
 import type { Gap, Original, PackageEvidence } from './evidence.js'
 
-const bytesLimit = 32 * 1024 * 1024
 const numeric = new Set(['amount', 'periodOpening', 'opening', 'balance', 'closingAmount', 'net', 'tax', 'gross',
   'outstanding', 'credits', 'payments', 'reportAmount', 'rate', 'periodDebit', 'periodCredit', 'closingDebit', 'closingCredit'])
 const cell = (key: string, value: unknown) => {
@@ -21,16 +19,23 @@ const suffix: Record<string, string> = { 'application/pdf': 'pdf', 'image/png': 
 const empty = (value: unknown) => value == null || value === '' || Array.isArray(value) && !value.length
 type ReadOriginal = (original: Original) => Promise<Buffer | null>
 
-export async function renderAccountantPackage(model: AccountantPackageModel, data: PackageEvidence,
-  readOriginal: ReadOriginal,
-  documentOriginals: DocumentOriginal[] = [], periodOriginals: PeriodOriginal[] = []) {
-  const zip = new AdmZip()
-  let size = 0
-  const add = (name: string, bytes: Buffer) => {
-    size += bytes.length
-    if (size > bytesLimit) throw new FinanceCashError('invalid')
-    zip.addFile(name, bytes).header.time = new Date(2000, 0, 1)
+type IndexEntry = { source: string; id: string; filename: string; originalFilename: string;
+  mime: string; bytes: number; sha256: string }
+
+export function accountantOriginalIndex(add: AddMember) {
+  const entries: IndexEntry[] = []
+  const stage = async (file: DocumentOriginal | PeriodOriginal) => {
+    const prefix = 'originals/' + file.source + '/' + (file.source === 'period' ? '' : file.id + '/')
+    const filename = prefix + file.attachmentId + '.' + (suffix[file.mime] ?? 'bin')
+    await add(filename, file.bytes)
+    entries.push({ source: file.source, id: file.id, filename, originalFilename: file.filename,
+      mime: file.mime, bytes: file.bytes.length, sha256: sha256(file.bytes) })
   }
+  return { entries, stage }
+}
+
+export async function renderAccountantPackage(model: AccountantPackageModel, data: PackageEvidence,
+  readOriginal: ReadOriginal, add: AddMember, originals: IndexEntry[] = []) {
   const used = new Set<AccountantSource>(model.parts.map(p => p.source))
   const gaps: Gap[] = data.gaps.filter(g => g.source === 'period' || used.has(g.source))
   for (const { id: requirement, source, field } of model.requirements) {
@@ -39,38 +44,25 @@ export async function renderAccountantPackage(model: AccountantPackageModel, dat
     else if (!model.parts.some(p => p.source === source && p.fields.includes(field))) gaps.push({ ...fact, reason: 'field_not_exported' })
     else for (const row of data.rows[source]) if (empty(row[field])) gaps.push({ ...fact, id: row.id, reason: 'missing_value' })
   }
-  const parts = model.parts.map(p => {
+  const parts = []
+  for (const p of model.parts) {
     const records = data.rows[p.source].map(row => Object.fromEntries(p.fields.map(key => [key, row[key] ?? null])))
     const text = p.format === 'json' ? JSON.stringify(records, null, 2) + '\n'
       : '\ufeff' + [p.fields.join(','), ...records.map(row => p.fields.map(key => cell(key, row[key])).join(','))].join('\r\n') + '\r\n'
     const bytes = Buffer.from(text)
-    add(p.filename, bytes)
+    await add(p.filename, bytes)
     const omitted = gaps.some(g => g.source === p.source && (!g.field && !g.id
       || g.reason === 'document_sources_unavailable'))
     const coverage = omitted ? (records.length ? 'partial' : 'unavailable') : records.length ? 'recorded' : 'no_records'
-    return { ...p, records: records.length, coverage,
-      sha256: sha256(bytes) }
-  })
-  const originals = []
+    parts.push({ ...p, records: records.length, coverage, sha256: sha256(bytes) })
+  }
   if (model.originals) for (const original of data.originals.filter(o => used.has(o.source))) {
     const bytes = await readOriginal(original)
     if (!bytes) { gaps.push({ source: original.source, id: original.id, reason: 'original_unavailable' }); continue }
     const filename = 'originals/' + original.source + '/' + original.id + '.' + (suffix[original.mime] ?? 'bin')
-    add(filename, bytes)
+    await add(filename, bytes)
     originals.push({ source: original.source, id: original.id, filename, originalFilename: original.filename,
       mime: original.mime, bytes: bytes.length, sha256: sha256(bytes) })
-  }
-  for (const f of documentOriginals) {
-    const filename = 'originals/' + f.source + '/' + f.id + '/' + f.attachmentId + '.' + (suffix[f.mime] ?? 'bin')
-    add(filename, f.bytes)
-    originals.push({ source: f.source, id: f.id, filename, originalFilename: f.filename,
-      mime: f.mime, bytes: f.bytes.length, sha256: sha256(f.bytes) })
-  }
-  for (const file of periodOriginals) {
-    const filename = 'originals/period/' + file.attachmentId + '.' + (suffix[file.mime] ?? 'bin')
-    add(filename, file.bytes)
-    originals.push({ source: 'period', id: file.attachmentId, filename, originalFilename: file.filename,
-      mime: file.mime, bytes: file.bytes.length, sha256: sha256(file.bytes) })
   }
   const manifest = { schemaVersion: 1, purpose: 'internal_accountant_review', model: model.id, version: model.version,
     country: model.country, effectiveFrom: model.effectiveFrom, effectiveUntil: model.effectiveUntil ?? null,
@@ -84,8 +76,5 @@ export async function renderAccountantPackage(model: AccountantPackageModel, dat
     accountantReview: model.accountantReview ?? [], requirements: model.requirements, parts, originals,
     originalCoverage: model.originals ? 'listed_receipts_statements_and_authorized_document_sources' : 'not_requested',
     statutoryFiling: false }
-  add('manifest.json', Buffer.from(JSON.stringify(manifest, null, 2) + '\n'))
-  const bytes = zip.toBuffer()
-  if (bytes.length > bytesLimit) throw new FinanceCashError('invalid')
-  return bytes
+  await add('manifest.json', Buffer.from(JSON.stringify(manifest, null, 2) + '\n'))
 }

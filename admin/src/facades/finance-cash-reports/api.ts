@@ -8,6 +8,8 @@ import { useFinancePageAdmission, useFinancePageRead } from '../finance-page-rea
 import { readTeamContentContext, runInAdmittedTeamContent } from '../../lib/team-content-context'
 import { readExportBytes, saveDownloadBlob } from '../../lib/uploads'
 
+import { saveMonthlyArchive } from './package-download'
+
 const base = '/api/finance/cash/reports'
 export function useCashHome(enabled: boolean) {
   const api = useApiClient()
@@ -73,14 +75,12 @@ export async function downloadCashReport(id: string, format: 'csv' | 'json', per
 }
 
 export async function downloadMonthlyPackage(model: AccountantPackageModel, month: string,
-  token: string | null, canUse: () => boolean) {
+  token: string | null, canUse: () => boolean, onSplit: () => void) {
   const context = readTeamContentContext()
   await runInAdmittedTeamContent(context, async () => {
     if (!canUse()) throw new Error('Report unavailable')
     const path = base + '/accountant-packages/' + encodeURIComponent(model.id) + '/' + encodeURIComponent(month)
-    const bytes = Uint8Array.from(await readExportBytes(path, token, 32 * 1024 * 1024, context))
-    if (!canUse()) throw new Error('Report unavailable')
-    await saveDownloadBlob(new Blob([bytes], { type: 'application/zip' }), accountantPackageFilename(model, month), context)
+    await saveMonthlyArchive(path, accountantPackageFilename(model, month), token, context, canUse, onSplit)
   })
 }
 
