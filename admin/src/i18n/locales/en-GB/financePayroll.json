@@ -124,5 +124,10 @@
   "changeMember": "Change team member",
   "unlinkMember": "Unlink team member",
   "membersUnavailable": "Team members could not be loaded.",
-  "memberSlipAccess": "The member can see payslips finalised while linked. Removing the link revokes their access."
+  "memberSlipAccess": "The member can see payslips finalised while linked. Removing the link revokes their access.",
+  "payslipName": "Name on payslips",
+  "changeReason": "Reason for this change",
+  "payslipNameHelp": "This name appears on future payslips. Issued payslips keep their original name.",
+  "nameMissing": "No name recorded",
+  "editPayslipName": "Edit payslip name"
 }

@@ -1,0 +1,442 @@
+import { z } from 'zod';
+export declare const AgentRunNoticeSchema: z.ZodDiscriminatedUnion<"key", [z.ZodObject<{
+    key: z.ZodLiteral<"budget">;
+    reason: z.ZodEnum<["iteration_limit", "tool_call_limit", "time_limit", "token_limit", "cost_limit", "org_budget_blocked", "repeated_tool_calls", "root_allowance"]>;
+    iterations: z.ZodNumber;
+    toolCalls: z.ZodNumber;
+    seconds: z.ZodNumber;
+    tokens: z.ZodNumber;
+    rootInputAllowanceDenied: z.ZodBoolean;
+    continuation: z.ZodEnum<["auto", "reply", "none"]>;
+    part: z.ZodOptional<z.ZodNumber>;
+    version: z.ZodLiteral<1>;
+    partial: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    reason: "iteration_limit" | "tool_call_limit" | "time_limit" | "token_limit" | "cost_limit" | "org_budget_blocked" | "repeated_tool_calls" | "root_allowance";
+    partial: boolean;
+    version: 1;
+    iterations: number;
+    key: "budget";
+    toolCalls: number;
+    seconds: number;
+    tokens: number;
+    rootInputAllowanceDenied: boolean;
+    continuation: "none" | "reply" | "auto";
+    part?: number | undefined;
+}, {
+    reason: "iteration_limit" | "tool_call_limit" | "time_limit" | "token_limit" | "cost_limit" | "org_budget_blocked" | "repeated_tool_calls" | "root_allowance";
+    partial: boolean;
+    version: 1;
+    iterations: number;
+    key: "budget";
+    toolCalls: number;
+    seconds: number;
+    tokens: number;
+    rootInputAllowanceDenied: boolean;
+    continuation: "none" | "reply" | "auto";
+    part?: number | undefined;
+}>, z.ZodObject<{
+    key: z.ZodLiteral<"paused">;
+    continuable: z.ZodBoolean;
+    version: z.ZodLiteral<1>;
+    partial: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    partial: boolean;
+    version: 1;
+    key: "paused";
+    continuable: boolean;
+}, {
+    partial: boolean;
+    version: 1;
+    key: "paused";
+    continuable: boolean;
+}>, z.ZodObject<{
+    key: z.ZodLiteral<"cancelled">;
+    version: z.ZodLiteral<1>;
+    partial: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    partial: boolean;
+    version: 1;
+    key: "cancelled";
+}, {
+    partial: boolean;
+    version: 1;
+    key: "cancelled";
+}>, z.ZodObject<{
+    key: z.ZodLiteral<"approval_tool">;
+    toolName: z.ZodString;
+    version: z.ZodLiteral<1>;
+    partial: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    partial: boolean;
+    version: 1;
+    key: "approval_tool";
+    toolName: string;
+}, {
+    partial: boolean;
+    version: 1;
+    key: "approval_tool";
+    toolName: string;
+}>, z.ZodObject<{
+    key: z.ZodLiteral<"email_review_closed">;
+    outcome: z.ZodLiteral<"expired">;
+    version: z.ZodLiteral<1>;
+    partial: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    outcome: "expired";
+    partial: boolean;
+    version: 1;
+    key: "email_review_closed";
+}, {
+    outcome: "expired";
+    partial: boolean;
+    version: 1;
+    key: "email_review_closed";
+}>, z.ZodObject<{
+    key: z.ZodLiteral<"approval_review">;
+    toolName: z.ZodString;
+    reason: z.ZodString;
+    version: z.ZodLiteral<1>;
+    partial: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    reason: string;
+    partial: boolean;
+    version: 1;
+    key: "approval_review";
+    toolName: string;
+}, {
+    reason: string;
+    partial: boolean;
+    version: 1;
+    key: "approval_review";
+    toolName: string;
+}>, z.ZodObject<{
+    key: z.ZodLiteral<"approval_review_unavailable">;
+    toolName: z.ZodString;
+    version: z.ZodLiteral<1>;
+    partial: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    partial: boolean;
+    version: 1;
+    key: "approval_review_unavailable";
+    toolName: string;
+}, {
+    partial: boolean;
+    version: 1;
+    key: "approval_review_unavailable";
+    toolName: string;
+}>, z.ZodObject<{
+    key: z.ZodLiteral<"approval_review_unreliable">;
+    toolName: z.ZodString;
+    version: z.ZodLiteral<1>;
+    partial: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    partial: boolean;
+    version: 1;
+    key: "approval_review_unreliable";
+    toolName: string;
+}, {
+    partial: boolean;
+    version: 1;
+    key: "approval_review_unreliable";
+    toolName: string;
+}>, z.ZodObject<{
+    key: z.ZodLiteral<"approval_ticket">;
+    version: z.ZodLiteral<1>;
+    partial: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    partial: boolean;
+    version: 1;
+    key: "approval_ticket";
+}, {
+    partial: boolean;
+    version: 1;
+    key: "approval_ticket";
+}>, z.ZodObject<{
+    key: z.ZodLiteral<"deepcrm_approval">;
+    toolName: z.ZodString;
+    version: z.ZodLiteral<1>;
+    partial: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    partial: boolean;
+    version: 1;
+    key: "deepcrm_approval";
+    toolName: string;
+}, {
+    partial: boolean;
+    version: 1;
+    key: "deepcrm_approval";
+    toolName: string;
+}>, z.ZodObject<{
+    key: z.ZodLiteral<"deepcrm_confirm">;
+    toolName: z.ZodString;
+    version: z.ZodLiteral<1>;
+    partial: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    partial: boolean;
+    version: 1;
+    key: "deepcrm_confirm";
+    toolName: string;
+}, {
+    partial: boolean;
+    version: 1;
+    key: "deepcrm_confirm";
+    toolName: string;
+}>, z.ZodObject<{
+    key: z.ZodLiteral<"access">;
+    resourceRef: z.ZodString;
+    operation: z.ZodString;
+    version: z.ZodLiteral<1>;
+    partial: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    partial: boolean;
+    version: 1;
+    key: "access";
+    resourceRef: string;
+    operation: string;
+}, {
+    partial: boolean;
+    version: 1;
+    key: "access";
+    resourceRef: string;
+    operation: string;
+}>]>;
+export type AgentRunNotice = z.infer<typeof AgentRunNoticeSchema>;
+export declare const AgentMessageNoticeSchema: z.ZodUnion<[z.ZodObject<{
+    key: z.ZodEnum<["skill_unavailable", "skill_context_limit", "skill_parent_policy", "credentials_missing", "credentials_scope", "auth_permanent", "auth", "provider_forbidden", "rate_limit", "root_usage_unknown", "requester_identity", "identity_authority_unavailable", "billing", "billing_configuration", "provider_connection_unavailable", "context_overflow", "transient", "overloaded", "model_not_found", "content_filter", "private_agent_placement", "global_agent_placement", "format", "empty_response", "provider_output_limit", "unknown", "provider_rejected", "image_rejected", "timeout", "credits_exhausted", "root_allowance_exhausted", "root_input_allowance", "local_inference", "local_source_permission", "local_configuration", "local_endpoint_unavailable", "local_endpoint_protocol", "local_response_too_large", "local_context_overflow", "local_receipt_missing", "local_connection_lost", "local_pickup_deadline", "local_generation_deadline", "local_cli_signed_out", "local_cli_not_installed", "local_cli_unsupported", "local_cli_stopped", "local_cli_incomplete", "local_cli_changed", "work_idle", "context_evidence_capacity"]>;
+    provider: z.ZodOptional<z.ZodString>;
+    model: z.ZodOptional<z.ZodString>;
+    agent: z.ZodOptional<z.ZodString>;
+    subject: z.ZodOptional<z.ZodString>;
+    minutes: z.ZodOptional<z.ZodNumber>;
+    computer: z.ZodOptional<z.ZodString>;
+    command: z.ZodOptional<z.ZodString>;
+}, "strip", z.ZodTypeAny, {
+    key: "unknown" | "skill_unavailable" | "skill_context_limit" | "skill_parent_policy" | "credentials_missing" | "credentials_scope" | "auth_permanent" | "auth" | "provider_forbidden" | "rate_limit" | "root_usage_unknown" | "requester_identity" | "identity_authority_unavailable" | "billing" | "billing_configuration" | "provider_connection_unavailable" | "context_overflow" | "transient" | "overloaded" | "model_not_found" | "content_filter" | "private_agent_placement" | "global_agent_placement" | "format" | "empty_response" | "provider_output_limit" | "provider_rejected" | "image_rejected" | "timeout" | "credits_exhausted" | "root_allowance_exhausted" | "root_input_allowance" | "local_inference" | "local_source_permission" | "local_configuration" | "local_endpoint_unavailable" | "local_endpoint_protocol" | "local_response_too_large" | "local_context_overflow" | "local_receipt_missing" | "local_connection_lost" | "local_pickup_deadline" | "local_generation_deadline" | "local_cli_signed_out" | "local_cli_not_installed" | "local_cli_unsupported" | "local_cli_stopped" | "local_cli_incomplete" | "local_cli_changed" | "work_idle" | "context_evidence_capacity";
+    provider?: string | undefined;
+    agent?: string | undefined;
+    model?: string | undefined;
+    subject?: string | undefined;
+    computer?: string | undefined;
+    minutes?: number | undefined;
+    command?: string | undefined;
+}, {
+    key: "unknown" | "skill_unavailable" | "skill_context_limit" | "skill_parent_policy" | "credentials_missing" | "credentials_scope" | "auth_permanent" | "auth" | "provider_forbidden" | "rate_limit" | "root_usage_unknown" | "requester_identity" | "identity_authority_unavailable" | "billing" | "billing_configuration" | "provider_connection_unavailable" | "context_overflow" | "transient" | "overloaded" | "model_not_found" | "content_filter" | "private_agent_placement" | "global_agent_placement" | "format" | "empty_response" | "provider_output_limit" | "provider_rejected" | "image_rejected" | "timeout" | "credits_exhausted" | "root_allowance_exhausted" | "root_input_allowance" | "local_inference" | "local_source_permission" | "local_configuration" | "local_endpoint_unavailable" | "local_endpoint_protocol" | "local_response_too_large" | "local_context_overflow" | "local_receipt_missing" | "local_connection_lost" | "local_pickup_deadline" | "local_generation_deadline" | "local_cli_signed_out" | "local_cli_not_installed" | "local_cli_unsupported" | "local_cli_stopped" | "local_cli_incomplete" | "local_cli_changed" | "work_idle" | "context_evidence_capacity";
+    provider?: string | undefined;
+    agent?: string | undefined;
+    model?: string | undefined;
+    subject?: string | undefined;
+    computer?: string | undefined;
+    minutes?: number | undefined;
+    command?: string | undefined;
+}>, z.ZodDiscriminatedUnion<"key", [z.ZodObject<{
+    key: z.ZodLiteral<"budget">;
+    reason: z.ZodEnum<["iteration_limit", "tool_call_limit", "time_limit", "token_limit", "cost_limit", "org_budget_blocked", "repeated_tool_calls", "root_allowance"]>;
+    iterations: z.ZodNumber;
+    toolCalls: z.ZodNumber;
+    seconds: z.ZodNumber;
+    tokens: z.ZodNumber;
+    rootInputAllowanceDenied: z.ZodBoolean;
+    continuation: z.ZodEnum<["auto", "reply", "none"]>;
+    part: z.ZodOptional<z.ZodNumber>;
+    version: z.ZodLiteral<1>;
+    partial: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    reason: "iteration_limit" | "tool_call_limit" | "time_limit" | "token_limit" | "cost_limit" | "org_budget_blocked" | "repeated_tool_calls" | "root_allowance";
+    partial: boolean;
+    version: 1;
+    iterations: number;
+    key: "budget";
+    toolCalls: number;
+    seconds: number;
+    tokens: number;
+    rootInputAllowanceDenied: boolean;
+    continuation: "none" | "reply" | "auto";
+    part?: number | undefined;
+}, {
+    reason: "iteration_limit" | "tool_call_limit" | "time_limit" | "token_limit" | "cost_limit" | "org_budget_blocked" | "repeated_tool_calls" | "root_allowance";
+    partial: boolean;
+    version: 1;
+    iterations: number;
+    key: "budget";
+    toolCalls: number;
+    seconds: number;
+    tokens: number;
+    rootInputAllowanceDenied: boolean;
+    continuation: "none" | "reply" | "auto";
+    part?: number | undefined;
+}>, z.ZodObject<{
+    key: z.ZodLiteral<"paused">;
+    continuable: z.ZodBoolean;
+    version: z.ZodLiteral<1>;
+    partial: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    partial: boolean;
+    version: 1;
+    key: "paused";
+    continuable: boolean;
+}, {
+    partial: boolean;
+    version: 1;
+    key: "paused";
+    continuable: boolean;
+}>, z.ZodObject<{
+    key: z.ZodLiteral<"cancelled">;
+    version: z.ZodLiteral<1>;
+    partial: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    partial: boolean;
+    version: 1;
+    key: "cancelled";
+}, {
+    partial: boolean;
+    version: 1;
+    key: "cancelled";
+}>, z.ZodObject<{
+    key: z.ZodLiteral<"approval_tool">;
+    toolName: z.ZodString;
+    version: z.ZodLiteral<1>;
+    partial: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    partial: boolean;
+    version: 1;
+    key: "approval_tool";
+    toolName: string;
+}, {
+    partial: boolean;
+    version: 1;
+    key: "approval_tool";
+    toolName: string;
+}>, z.ZodObject<{
+    key: z.ZodLiteral<"email_review_closed">;
+    outcome: z.ZodLiteral<"expired">;
+    version: z.ZodLiteral<1>;
+    partial: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    outcome: "expired";
+    partial: boolean;
+    version: 1;
+    key: "email_review_closed";
+}, {
+    outcome: "expired";
+    partial: boolean;
+    version: 1;
+    key: "email_review_closed";
+}>, z.ZodObject<{
+    key: z.ZodLiteral<"approval_review">;
+    toolName: z.ZodString;
+    reason: z.ZodString;
+    version: z.ZodLiteral<1>;
+    partial: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    reason: string;
+    partial: boolean;
+    version: 1;
+    key: "approval_review";
+    toolName: string;
+}, {
+    reason: string;
+    partial: boolean;
+    version: 1;
+    key: "approval_review";
+    toolName: string;
+}>, z.ZodObject<{
+    key: z.ZodLiteral<"approval_review_unavailable">;
+    toolName: z.ZodString;
+    version: z.ZodLiteral<1>;
+    partial: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    partial: boolean;
+    version: 1;
+    key: "approval_review_unavailable";
+    toolName: string;
+}, {
+    partial: boolean;
+    version: 1;
+    key: "approval_review_unavailable";
+    toolName: string;
+}>, z.ZodObject<{
+    key: z.ZodLiteral<"approval_review_unreliable">;
+    toolName: z.ZodString;
+    version: z.ZodLiteral<1>;
+    partial: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    partial: boolean;
+    version: 1;
+    key: "approval_review_unreliable";
+    toolName: string;
+}, {
+    partial: boolean;
+    version: 1;
+    key: "approval_review_unreliable";
+    toolName: string;
+}>, z.ZodObject<{
+    key: z.ZodLiteral<"approval_ticket">;
+    version: z.ZodLiteral<1>;
+    partial: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    partial: boolean;
+    version: 1;
+    key: "approval_ticket";
+}, {
+    partial: boolean;
+    version: 1;
+    key: "approval_ticket";
+}>, z.ZodObject<{
+    key: z.ZodLiteral<"deepcrm_approval">;
+    toolName: z.ZodString;
+    version: z.ZodLiteral<1>;
+    partial: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    partial: boolean;
+    version: 1;
+    key: "deepcrm_approval";
+    toolName: string;
+}, {
+    partial: boolean;
+    version: 1;
+    key: "deepcrm_approval";
+    toolName: string;
+}>, z.ZodObject<{
+    key: z.ZodLiteral<"deepcrm_confirm">;
+    toolName: z.ZodString;
+    version: z.ZodLiteral<1>;
+    partial: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    partial: boolean;
+    version: 1;
+    key: "deepcrm_confirm";
+    toolName: string;
+}, {
+    partial: boolean;
+    version: 1;
+    key: "deepcrm_confirm";
+    toolName: string;
+}>, z.ZodObject<{
+    key: z.ZodLiteral<"access">;
+    resourceRef: z.ZodString;
+    operation: z.ZodString;
+    version: z.ZodLiteral<1>;
+    partial: z.ZodBoolean;
+}, "strip", z.ZodTypeAny, {
+    partial: boolean;
+    version: 1;
+    key: "access";
+    resourceRef: string;
+    operation: string;
+}, {
+    partial: boolean;
+    version: 1;
+    key: "access";
+    resourceRef: string;
+    operation: string;
+}>]>]>;
+export type AgentMessageNotice = z.infer<typeof AgentMessageNoticeSchema>;
+/** Only the explicit new notice envelope opts historical stop/card rows into localization. */
+export declare const readAgentMessageNotice: (metadata: unknown) => AgentMessageNotice | null;
+export declare const agentNoticePreservesContent: (notice: AgentMessageNotice) => boolean;
+/** Delegated owner posts retain attribution, but ordinary human content never opts in. */
+export declare const readAgentMessageNoticeForMessage: (message: {
+    role: string;
+    metadata?: unknown;
+}) => AgentMessageNotice | null;

@@ -27,7 +27,7 @@ export async function seedJourneyPayroll(f: Fixture, employee: Awaited<ReturnTyp
   })
   return f.prisma.$transaction(async tx => {
     const write = (command: PayrollCommand) => applyPayrollCommand(tx, book.id, operator.actor.actorId, command)
-    const employeeId = await write({ action: 'employee', employerId, employeeNumber: 'DEMO-104',
+    const employeeId = await write({ action: 'employee', employerId, employeeNumber: 'DEMO-104', payslipName: 'Morgan Blake',
       uoaSubject: employee.human.identity.subject })
     await write({ action: 'terms', employeeId, effectiveOn: '2026-01-01', jobTitle: 'Studio coordinator',
       country: 'GB', currency: 'GBP', frequency: 'monthly', basePay: '2800.00' })

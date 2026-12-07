@@ -124,5 +124,10 @@
   "changeMember": "Changer de membre",
   "unlinkMember": "Dissocier le membre",
   "membersUnavailable": "Impossible de charger les membres de l’équipe.",
-  "memberSlipAccess": "Le membre peut voir les bulletins de paie finalisés pendant son association. La dissociation révoque son accès."
+  "memberSlipAccess": "Le membre peut voir les bulletins de paie finalisés pendant son association. La dissociation révoque son accès.",
+  "payslipName": "Nom sur les bulletins de paie",
+  "changeReason": "Motif de la modification",
+  "payslipNameHelp": "Ce nom figurera sur les prochains bulletins de paie. Les bulletins déjà émis conservent le nom d’origine.",
+  "nameMissing": "Aucun nom enregistré",
+  "editPayslipName": "Modifier le nom sur les bulletins"
 }

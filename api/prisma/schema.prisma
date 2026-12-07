@@ -20491,6 +20491,7 @@ model PayrollBook {
 }
 
 model PayrollEmployee {
+  payslipName String? @map("payslip_name") @db.VarChar(160)
   employerId String? @map("employer_id") @db.Uuid
   employer PayrollEmployer? @relation(fields: [bookId, employerId], references: [bookId, id], onDelete: Restrict, onUpdate: NoAction)
   id             String @id @default(uuid()) @db.Uuid
@@ -20555,6 +20556,7 @@ model PayrollPeriod {
 }
 
 model PayrollEntry {
+  slipName PayrollSlipName?
   recipient PayrollSlipRecipient?
   id                String @id @default(uuid()) @db.Uuid
   bookId            String @map("book_id") @db.Uuid
@@ -20582,6 +20584,14 @@ model PayrollSlipRecipient {
   entry PayrollEntry @relation(fields: [entryId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   @@index([uoaSubject])
   @@map("payroll_slip_recipients")
+}
+
+/// Payroll-owned name on the issued document, independent of any UOA profile or self-service link.
+model PayrollSlipName {
+  entryId String @id @map("entry_id") @db.Uuid
+  workerName String @map("worker_name") @db.VarChar(160)
+  entry PayrollEntry @relation(fields: [entryId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  @@map("payroll_slip_names")
 }
 
 model PayrollMutation {

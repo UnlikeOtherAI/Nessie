@@ -124,5 +124,10 @@
   "changeMember": "Teammitglied ändern",
   "unlinkMember": "Verknüpfung aufheben",
   "membersUnavailable": "Teammitglieder konnten nicht geladen werden.",
-  "memberSlipAccess": "Das Mitglied sieht Abrechnungen, die während der Verknüpfung abgeschlossen wurden. Das Aufheben der Verknüpfung entzieht den Zugriff."
+  "memberSlipAccess": "Das Mitglied sieht Abrechnungen, die während der Verknüpfung abgeschlossen wurden. Das Aufheben der Verknüpfung entzieht den Zugriff.",
+  "payslipName": "Name auf der Abrechnung",
+  "changeReason": "Grund der Änderung",
+  "payslipNameHelp": "Dieser Name steht auf künftigen Abrechnungen. Bereits ausgestellte Abrechnungen behalten den ursprünglichen Namen.",
+  "nameMissing": "Kein Name erfasst",
+  "editPayslipName": "Abrechnungsnamen ändern"
 }
