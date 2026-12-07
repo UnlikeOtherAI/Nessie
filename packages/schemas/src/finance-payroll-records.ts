@@ -118,7 +118,7 @@ export const PayrollHomeSchema = PayrollAccessSchema.extend({
   employers: z.array(employerChoice),
   employees: z.array(PayrollEmployeeSchema),
   periods: z.array(PayrollPeriodSchema.extend({ attention: z.enum(['approve', 'finish']).optional() })),
-  filing: z.literal('unsupported'), payment: z.literal('unsupported') })
+  filing: z.literal('unsupported'), payment: z.enum(['unsupported', 'recorded']) })
 export const PayrollReceiptSchema = z.object({ key: id, id }).strict()
 export type PayrollAccess = z.infer<typeof PayrollAccessSchema>
 export const PayrollPayslipSchema = z.object({

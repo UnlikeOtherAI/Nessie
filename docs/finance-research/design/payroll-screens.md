@@ -147,11 +147,9 @@ other people in this run are approved by others"; Approve reads "Approve Studio 
 The pill for everybody reads "Waiting for approval · 1 of 3 departments approved".
 
 **The preparer and the rule.** While a second person must approve, the person who prepared
-the run reads "You prepared this run, so somebody else must approve it." with the buttons they
-can use: "Choose an approver" (Access, for a team administrator) and "I run payroll alone"
-(Settings › Payroll, for somebody who can change setup); with neither, "Ask a team
-administrator." With the rule off, Approve asks "You prepared this run and are approving it
-yourself. Second approval is off." and History keeps that sentence.
+the run needs a colleague with the approver role to approve it. The run keeps the rule it
+started with. The Access page lists the people who can approve. An administrator needs the
+payroll delegation grant to assign another approver.
 
 **Download for accountant** gives one spreadsheet file (CSV) for the run, one row per line:
 employer, country, period, pay day, pay run or correction (with the period it corrects and
@@ -416,9 +414,8 @@ Payslips and My details only for somebody on payroll).
 
 `/admin/finance?section=payroll`. Vertical sections, each a `Section`:
 
-- **Approval**: "A second person must approve" (on by default; a switch that saves when
-  pressed), with "Switch this off only if one person runs payroll alone. Every pay run records
-  whether it was on when it was approved."; the threshold for "Different from last time".
+- **Approval**. Payroll setup controls whether a second person must approve new runs.
+  Independent approval is on by default. Each run retains the setting it started with.
 - **Regular items**: the list of allowance, deduction and benefit names the team uses, each
   marked Earned, Deducted or Paid by the employer.
 - **Country rules** (read only): Country, Level, Rules in force from, Next rules from, Runs
@@ -436,11 +433,10 @@ Payslips and My details only for somebody on payroll).
 - Rows are roles in words (Bookkeeper, Invoicing, Read only, Payroll manager, Payroll
   approver, Payroll setup, Accountant), each with what it allows in one sentence and the
   people who hold it, edited with the shared recipient control.
-- For payroll a person holds one of Payroll manager, Payroll approver or Accountant, and
-  "Can change payroll setup" is a separate tick that goes with any of them or with none.
+- Select one or more payroll roles per person. Setup is a separate role and can be held alone.
 - Payroll approver has "Limit to departments" under each person.
-- A team administrator may give a payroll role to themselves. Their own row says "You are
-  giving yourself access to what everybody is paid. This is recorded."
+- A team administrator with explicit payroll delegation can assign roles within their own
+  permissions to other current team members. The role change is audited.
 - Saving writes the same policy grants the access rules page shows; that page stays the
   advanced view for super users.
 - A team admin may open this page. The pay roles carry a line: "Giving this role lets a person

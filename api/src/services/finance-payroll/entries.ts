@@ -25,7 +25,7 @@ export async function entryTerm(tx: Tx, period: PayrollPeriod, employeeId: strin
   if (!datedLines && term.effectiveOn > period.startOn) {
     // Provider figures may cover a starter’s part period. A later change of terms needs dated lines.
     if (!allowStarter || await tx.payrollTerm.findFirst({ where: { bookId, employeeId,
-      effectiveOn: { lt: term.effectiveOn } }, select: { id: true } })) return invalid()
+      supersededAt: null, effectiveOn: { lt: term.effectiveOn } }, select: { id: true } })) return invalid()
   }
   return term.id
 }

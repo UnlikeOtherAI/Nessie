@@ -196,7 +196,7 @@ New policy resources, using existing actions (`view`, `create`, `edit`, `approve
 
 | Role (on screen) | Grants | Can | Cannot |
 | --- | --- | --- | --- |
-| **Payroll manager** | `finance_payroll_people` view, create, edit; `finance_payroll_run` view, create, edit, approve, export; `finance_payroll_setup` view | Everything except approving a run they prepared and changing setup | Approve a run they prepared while a second person must approve; see other teams |
+| **Payroll manager** | `finance_payroll_people` view, create, edit; `finance_payroll_run` view, create, edit, export; `finance_payroll_setup` view | Prepare and finish runs | Approve through the manager role alone; see other teams |
 | **Payroll approver** | `finance_payroll_run` view, approve; optionally limited to departments | See and approve the runs, or the departments, they are named for | Edit lines; see people outside their departments |
 | **Payroll setup** (held alone or added to any role above or below) | `finance_payroll_setup` view, admin | Employers, departments, pay days, regular items, approval rule, country level | See anybody's pay through this grant |
 | **Accountant (read only)** | `finance_payroll_run` view, export; `finance_payroll_people` view | Read finished runs and download packs | Change anything; see drafts unless shared |
@@ -217,10 +217,9 @@ Privacy rules the screens enforce and the service must mirror:
   device, in addition to being signed in. Use the platform's
   [step-up verification](../../step-up-verification-spec.md); if that is not built for this
   action when payroll ships, own payslips stay closed rather than open without it.
-- **Four-eyes by default.** The person who prepared a run cannot approve it. A team with one
-  payroll user can switch this off in setup. The rule in force when Approve is pressed is the
-  one that applies, so a run started before the switch is not stranded, and each approval
-  records whether the rule was on.
+- **Independent approval.** The run keeps the approval rule in force when it starts. With
+  independent approval enabled, another person with the approver grant must approve it.
+  Changes in Payroll setup apply to future runs.
 - **Sensitive fields are masked until asked for.** Bank account, personal identifier and home
   address show their last characters; "Show" reveals one field and writes who looked to the
   record's history. Sickness and other absence reasons are visible to Payroll manager only.

@@ -33,7 +33,7 @@ and Marek (on payroll), Olga (organisation owner with no payroll role), Ivan (ac
 | A17 | Team switch and sign-out | A payslip is open; the person switches team, or signs out on a shared computer | The payslip is gone before anything else is drawn; Back does not bring it back; the next person must confirm identity | A cached amount on screen |
 | A18 | A lost answer on Finish | The connection drops as Petra presses Finish | "We could not confirm this was finished. Check"; Check shows Finished once | Two sets of payslips |
 | A19 | The accountant | Ivan has Accountant (read only) and no bookkeeping role | He opens finished runs and downloads each run's file; History lists the download | Drafts; any edit control; a pay figure in Month end's package |
-| A24 | One person runs everything | Olga, a team administrator and the only member, gives herself Payroll manager with setup, switches second approval off, runs and approves April | Her own row warns what the role exposes; the run finishes; History says she prepared and approved it with second approval off | A super user being needed; pay visible to her before she took the role |
+| A24 | First payroll operator (proposal) | A verified single-member team needs its first operator | Product decision pending on audited self-assignment. The current flow requires another authorized grantor | Salary access through ordinary team administration alone |
 | A25 | Somebody is left out | Petra leaves Marek out of April as "Will be paid later", finishes April, then starts a run for the same period with him alone | April reads "13 people · 1 left out"; Marek has no April payslip until the second run finishes; Needs attention lists him until then | Approval blocked by the people already paid in April; Marek silently missing |
 | A26 | A sign-in linked later | Marek, added without a sign-in, joins the team; Petra links him | He confirms his identity and reads slips issued to him. Removing his link closes his access. A replacement can read only slips issued to that replacement | A payslip visible to both members; a name or amount in any notice |
 | A27 | Paid outside Nessie | Petra pays April from the bank and marks 13 of 14 people paid, then the last one a day later | Rows read Marked paid with their dates; the status line goes from "13 of 14 paid" to "Paid"; undo keeps both records | Any wording that Nessie sent money; an amount typed by hand |
@@ -163,8 +163,8 @@ Tranches 1 and 2 need no payroll calculation and no payslip; they can start now.
 | Who can see a draft run | Payroll manager and, once sent, the named approvers; the accountant only when finished |
 | Deleting a person on payroll | Only while "Not finished". Afterwards they are recorded as left and kept |
 | Which name payroll shows | The name on payslips with the pay number, for everybody. The live profile name appears only beside "Nessie sign-in" on the person's page |
-| Who gives payroll roles | A team administrator, to anybody in the team and to themselves. Never a platform super user by necessity |
-| When the second-approval rule is read | When Approve is pressed, and stored on the approval |
+| Who gives payroll roles | A platform administrator, or a selected-team administrator with payroll delegation. They grant permitted roles to other current team members |
+| When the second-approval rule is read | When the run starts. The stored rule applies throughout that run |
 | Somebody left out of a run | No payslip and nothing carried forward. "Will be paid later" stays under Needs attention until a run for those dates includes them |
 | What marking paid records | The date, where it was paid from in words, an optional reference, and each ticked person's pay received in full |
 | Pay in Month end's package | None. The accountant downloads each finished run from Payroll with the payroll role |

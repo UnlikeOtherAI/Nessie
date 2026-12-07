@@ -95,7 +95,7 @@ export async function payrollHome(db: PrismaClient, actor: AuthorizedActionConte
     await recheckPayrollLimit(db, actor, limit)
     await recheckPayrollLimit(db, actor, finalLimit, true)
     return PayrollHomeSchema.parse({ ...snapshot, ...accessRecord(actor, grants, limit !== null, finalLimit !== null),
-      filing: 'unsupported', payment: 'unsupported',
+      filing: 'unsupported', payment: 'recorded',
     })
   })
 }

@@ -107,6 +107,7 @@ requireDb('department approvals expose only assigned pay and sign the same versi
 
 requireDb('recording selected pay and undoing a batch leave the finalized run intact', async t => {
   const f = await setup(t)
+  assert.equal((await f.app.inject(base)).json().data.payment, 'recorded')
   const { periodId, entry } = await f.draft(null, f.seed)
   const path = base + '/periods/' + periodId
   const seeded = await f.seed(entry)
