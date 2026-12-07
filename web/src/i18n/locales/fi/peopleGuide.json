@@ -111,6 +111,7 @@
     "accessLevels": {
       "title": "Valitse oikea käyttöoikeustaso",
       "text": [
+        "Valitse kohdassa Hallinta → Henkilöt tiimin oletusarvoisesti käytettävissä olevat osiot. Avaa jäsenen tiedot ja salli tai estä osio hänelle erikseen. Oletukset koskevat myös uusia jäseniä. Asiakirjat ja kanavat ovat aina käytettävissä. Talousosiossa on erilliset käyttöoikeudet.",
         "Käytä <strong>Roolia</strong> <strong>Jäsenissä</strong> muuttaaksesi käyttöoikeuksia tässä tiimissä. Käytä <strong>Organisaatioroolia</strong> kohdassa <strong>Kaikki organisaation jäsenet</strong> organisaationlaajuisiin velvollisuuksiin. Käytettävissä olevat roolit ja toiminnot riippuvat käyttöoikeuksistasi."
       ],
       "items": [

@@ -111,6 +111,7 @@
     "accessLevels": {
       "title": "Roghnaigh an leibhéal rochtana ceart",
       "text": [
+        "Faoi Riarachán → Daoine, roghnaigh na rannóga atá ar fáil don fhoireann de réir réamhshocraithe. Oscail próifíl baill chun rochtain ar rannóg a cheadú nó a dhiúltú dó. Baineann na réamhshocruithe le baill nua freisin. Bíonn doiciméid agus cainéil ar fáil i gcónaí. Tá ceadanna ar leith ag an rannóg airgeadais.",
         "Úsáid <strong>Role</strong> ar <strong>Members</strong> chun rochtain san fhoireann seo a athrú. Úsáid <strong>Organisation role</strong> ar <strong>Everyone in the organisation</strong> le haghaidh freagrachtaí ar fud na heagraíochta. Braitheann na róil agus na gníomhartha atá ar fáil ar do cheadanna."
       ],
       "items": [

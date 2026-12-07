@@ -46,6 +46,7 @@ const fake = (local = false, sub = identity.subject): PrismaClient => ({
   // No standing lookup is needed for unrelated announcement alerts in this fixture.
   productAccountLink: { findUnique: async () => null },
   organizationMember: { findFirst: async () => ({ id: 'local-membership' }) },
+  teamSectionRule: { findMany: async () => [] },
   teamMember: { findMany: async () => [{ teamId }] },
   announcementDelivery: { findMany: async () => [] },
 }) as unknown as PrismaClient

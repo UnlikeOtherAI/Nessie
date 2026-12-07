@@ -111,6 +111,7 @@
     "accessLevels": {
       "title": "Agħżel il-livell it-tajjeb ta’ aċċess",
       "text": [
+        "F’Amministrazzjoni → Nies, agħżel it-taqsimiet disponibbli għat-tim b’mod awtomatiku. Iftaħ il-profil ta’ membru biex tippermettilu jew tiċħadlu l-aċċess għal taqsima. Is-settings awtomatiċi japplikaw ukoll għal membri ġodda. Id-dokumenti u l-kanali huma dejjem disponibbli. Il-finanzi għandhom permessi separati.",
         "Uża <strong>Rwol</strong> fuq <strong>Membri</strong> biex tibdel l-aċċess f’dan it-tim. Uża <strong>Rwol fl-organizzazzjoni</strong> fuq <strong>Kulħadd fl-organizzazzjoni</strong> għar-responsabbiltajiet mal-organizzazzjoni kollha. Ir-rwoli u l-azzjonijiet disponibbli jiddependu mill-permessi tiegħek."
       ],
       "items": [

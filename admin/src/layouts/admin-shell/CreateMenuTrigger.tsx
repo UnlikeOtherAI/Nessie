@@ -1,3 +1,4 @@
+import { useAuthSession } from '../../providers/auth-session-context'
 import { useRef, useState, type RefObject } from 'react'
 import {
   faFolderPlus,
@@ -48,6 +49,7 @@ const CreateMenuPopover = ({
   open,
 }: CreateMenuPopoverProps) => {
   const { t } = useTranslation('shell')
+  const allowed = useAuthSession().me?.context.allowedSections
   const select = (action: () => void) => {
     onClose()
     action()
@@ -74,7 +76,7 @@ const CreateMenuPopover = ({
           <span className="block text-xs text-[color:var(--tx3)]">{t('create.messageDescription')}</span>
         </span>
       </button>
-      {onCreateTicket ? (
+      {allowed?.includes('projects') !== false && onCreateTicket ? (
         <button className={actionRowClassName} onClick={() => select(onCreateTicket)} type="button">
           <span className="create-menu-icon create-menu-icon-ticket" aria-hidden="true">
             <FontAwesomeIcon icon={faTicket} />
@@ -94,7 +96,7 @@ const CreateMenuPopover = ({
           <span className="block text-xs text-[color:var(--tx3)]">{t('create.channelDescription')}</span>
         </span>
       </button>
-      <button className={actionRowClassName} onClick={() => select(onCreateProject)} type="button">
+      {allowed?.includes('projects') !== false && <button className={actionRowClassName} onClick={() => select(onCreateProject)} type="button">
         <span className="create-menu-icon create-menu-icon-project" aria-hidden="true">
           <FontAwesomeIcon icon={faFolderPlus} />
         </span>
@@ -102,8 +104,8 @@ const CreateMenuPopover = ({
           <span className="block text-sm font-semibold text-[color:var(--tx)]">{t('create.project')}</span>
           <span className="block text-xs text-[color:var(--tx3)]">{t('create.projectDescription')}</span>
         </span>
-      </button>
-      <button className={actionRowClassName} onClick={() => select(onCreateAgent)} type="button">
+      </button>}
+      {allowed?.includes('admin') !== false && <button className={actionRowClassName} onClick={() => select(onCreateAgent)} type="button">
         <span className="create-menu-icon create-menu-icon-agent" aria-hidden="true">
           <FontAwesomeIcon icon={faRobot} />
         </span>
@@ -111,7 +113,7 @@ const CreateMenuPopover = ({
           <span className="block text-sm font-semibold text-[color:var(--tx)]">{t('create.agent')}</span>
           <span className="block text-xs text-[color:var(--tx3)]">{t('create.agentDescription')}</span>
         </span>
-      </button>
+      </button>}
     </Popover>
   )
 }

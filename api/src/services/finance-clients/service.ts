@@ -1,3 +1,4 @@
+import { canUseTeamSection } from '@nessie/db'
 import type { AuthorizedActionContext, CrmRecord, FinanceClientCapabilities, FinanceClientRef,
   FinanceClientRole, FinanceClientRoleCapability, FinanceClientSearchQuery } from '@nessie/schemas'
 import { FinanceClientRefSchema, FinanceClientSearchQuerySchema, FinanceClientCreateAdmissionQuerySchema,
@@ -35,6 +36,7 @@ export const createFinanceClientService = (deps: CrmProfileDeps) => {
   }
   const authorityFor = async (actor: AuthorizedActionContext) => {
     const canonical = await requireFinanceHumanAccess(deps.prisma, actor, financeClientAuthorityFailure)
+    if (!await canUseTeamSection(deps.prisma, canonical, 'comms')) return financeClientAuthorityFailure('denied')
     const teamId = canonical.tenant.teamId!
     const authority = await loadVisibleCustomerAuthority(deps.prisma, canonical, teamId, async tx => {
       await requireFinanceHumanAccess(tx, actor, financeClientAuthorityFailure)

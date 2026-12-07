@@ -1,3 +1,4 @@
+import { SectionAccessMatrix } from './SectionAccessMatrix'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import i18n from '../../../i18n/i18n'
@@ -220,6 +221,11 @@ export const MembersRosterPanel = ({
       title={t('members.title')}
     >
       <div className="grid w-full gap-8 py-4">
+        {tab === 'active' && teamId && teamId === me?.context.teamId && me.context.teamInterface !== 'family'
+          && permissions?.addMember === true ? <details>
+            <summary className="cursor-pointer font-medium">{t('sectionAccess.defaults')}</summary>
+            <SectionAccessMatrix teamId={teamId} />
+          </details> : null}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
           {/* One tab is no choice: a roster with only its members shows no strip. */}
           {tabs.length > 1 ? (

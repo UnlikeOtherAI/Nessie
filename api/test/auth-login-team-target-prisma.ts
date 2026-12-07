@@ -216,6 +216,7 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
     // team's interface setting the same way.
     auditLog: { findFirst: async () => (record('auditLog.findFirst'), null) },
     // Nobody here was invited as a supervised member, so entry marks nobody.
+    teamSectionRule: { findMany: async () => [] },
     scopedSetting: { findFirst: async () => null, findMany: async () => (record('scopedSetting.findMany'), []) },
     uoaAssuranceCredential: {
       upsert: async ({ where, create }: { where: { id: string }; create: Row }) => {
@@ -420,6 +421,7 @@ export const makePrisma = (spy: Spy, input: SeedInput) => {
       createMany: async ({ data }: { data: unknown[] }) => (record('taskType.createMany'), { count: data.length }),
     },
     // The team interface read; nothing stored means work.
+    teamSectionRule: { findMany: async () => [] },
     scopedSetting: { findFirst: async () => null, findMany: async () => [] },
     team: {
       create: async ({ data }: { data: Row }) => {

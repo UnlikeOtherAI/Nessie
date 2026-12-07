@@ -111,6 +111,7 @@
     "accessLevels": {
       "title": "Izaberite odgovarajuću razinu pristupa",
       "text": [
+        "У одељку Администрација → Људи изаберите подразумеване одељке тима. Отворите профил члана да бисте му дозволили или забранили приступ одељку. Подразумеване поставке важе и за нове чланове. Документи и канали су увек доступни. Финансије имају посебне дозволе.",
         "Koristite <strong>Ulogu</strong> u odeljku <strong>Članovi</strong> za promjenu pristupa u ovom timu. Koristite <strong>Ulogu u organizaciji</strong> u odeljku <strong>Svi u organizaciji</strong> za odgovornosti na razini organizacije. Dostupne uloge i radnje ovise o vašim dozvolama."
       ],
       "items": [
