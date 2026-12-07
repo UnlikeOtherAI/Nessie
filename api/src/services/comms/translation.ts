@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 
 import type { Prisma, PrismaClient } from '@prisma/client'
+import { emailPlainText, looksLikeEmailHtml } from '@nessie/agent-mail'
 import type { ModelConfig } from '@nessie/config'
 import { resolveOrganisationModel } from '@nessie/team-admin'
 import {
@@ -205,7 +206,8 @@ export const translateCommsMessage = async (
   if (!message) {
     throw new CommsTranslationError(404, 'NOT_FOUND', 'Message not found.')
   }
-  const sourceHash = createHash('sha256').update(message.body).digest('hex')
+  const sourceText = looksLikeEmailHtml(message.body) ? emailPlainText(message.body) : message.body
+  const sourceHash = createHash('sha256').update(sourceText).digest('hex')
   const cacheKey = {
     messageId: message.id,
     targetLanguage: input.targetLanguage,
@@ -231,7 +233,7 @@ export const translateCommsMessage = async (
     ...input,
     attribution: attributionFromActorContext(input.actor, { systemComponent: 'clients-translation' }),
     prisma,
-    sourceText: message.body,
+    sourceText,
     effort: policy.effort,
     model: policy.model,
     provider: policy.provider,

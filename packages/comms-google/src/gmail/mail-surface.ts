@@ -1,4 +1,4 @@
-import { sanitizeEmailHtml, buildSnippet, normalizeMessageId } from '@nessie/agent-mail'
+import { sanitizeEmailHtml, buildSnippet, emailPlainText, normalizeMessageId } from '@nessie/agent-mail'
 
 import { GMAIL_API_BASE, encodeForm, requestJson, type FetchLike } from '../http.js'
 import {
@@ -246,9 +246,9 @@ const metadataSummary = (
     id: threadId,
     messageCount: messages.length,
     receivedAt: date(newest.internalDate),
-    snippet: buildSnippet(typeof newest.snippet === 'string'
+    snippet: buildSnippet(emailPlainText(typeof newest.snippet === 'string'
       ? newest.snippet
-      : typeof listedSnippet === 'string' ? listedSnippet : ''),
+      : typeof listedSnippet === 'string' ? listedSnippet : '')),
     subject: bounded(header(newest.payload?.headers, 'Subject') || '(no subject)', MAX_HEADER_CHARS),
     unread: messages.some((message) => Array.isArray(message.labelIds) && message.labelIds.includes('UNREAD')),
   }

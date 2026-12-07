@@ -40,7 +40,10 @@ export {
 
 export {
   buildSnippet,
+  decodeHtmlEntities,
+  emailPlainText,
   htmlToText,
+  looksLikeEmailHtml,
   sanitizeEmailHtml,
   type SanitizeEmailHtmlOptions,
   type SanitizeResult,

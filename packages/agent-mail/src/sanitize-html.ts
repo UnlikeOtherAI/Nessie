@@ -63,12 +63,12 @@ const SAFE_URL = new RegExp(`^(?:${ALLOWED_SCHEMES.join('|')}):`, 'i')
 const stripDangerousElements = (html: string): string => {
   let out = html
   for (const tag of [...NON_TEXT_TAGS, 'style', 'head']) {
-    out = out.replace(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?<\\/${tag}\\s*>`, 'gi'), '')
-    // An unclosed dangerous element would otherwise survive as a bare tag.
+    // Strip unclosed trailing style/head/dangerous blocks too, not just complete pairs.
+    out = out.replace(new RegExp(`<${tag}\\b[^>]*>[\\s\\S]*?(?:<\\/${tag}\\s*>|$)`, 'gi'), ' ')
     out = out.replace(new RegExp(`<\\/?${tag}\\b[^>]*>`, 'gi'), '')
   }
-  // Comments can hide conditional markup that some clients still evaluate.
-  return out.replace(/<!--[\s\S]*?-->/g, '')
+  // Comments (including truncated conditional comments) must never leak CSS or text.
+  return out.replace(/<!--[\s\S]*?(?:-->|$)/g, '')
 }
 
 export type SanitizeResult = {
@@ -170,25 +170,75 @@ export const sanitizeEmailHtml = (
   return { blockedRemoteContent, html: styles + html }
 }
 
-/** Plain-text fallback used for the snippet when a message carries only HTML. */
+const HTML_MARKUP_TAG = /<(?:!doctype|html|head|body|style|table|tbody|thead|tfoot|tr|td|th|div|p|br|span|a|img|ul|ol|li|h[1-6]|blockquote|hr|center|font|section|article|header|footer)\b[^>]*>/i
+const UNCLOSED_HTML_ELEMENT = /(?:^|\s)<(?:!doctype|html|head|body|style|table|tbody|thead|tfoot|tr|td|th|div)\b\s+[a-z-]+\s*=/i
+
+const NAMED_ENTITIES: Record<string, string> = {
+  amp: '&',
+  apos: "'",
+  gt: '>',
+  hellip: '…',
+  ldquo: '“',
+  lsquo: '‘',
+  lt: '<',
+  mdash: '—',
+  nbsp: ' ',
+  ndash: '–',
+  quot: '"',
+  rdquo: '”',
+  rsquo: '’',
+}
+
+/** Decode named and numeric HTML entities in one pass without double-unescaping. */
+export const decodeHtmlEntities = (value: string): string =>
+  value.replace(
+    /&(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));/gi,
+    (match, dec?: string, hex?: string, named?: string) => {
+      if (dec) {
+        const code = Number.parseInt(dec, 10)
+        return code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match
+      }
+      if (hex) {
+        const code = Number.parseInt(hex, 16)
+        return code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : match
+      }
+      const mapped = named ? NAMED_ENTITIES[named.toLowerCase()] : undefined
+      return mapped ?? match
+    },
+  )
+
+/** True when a stored body or snippet contains HTML markup rather than plain text. */
+export const looksLikeEmailHtml = (value: string | null | undefined): boolean => {
+  if (!value) return false
+  return value.includes('text/x-nessie-email')
+    || HTML_MARKUP_TAG.test(value)
+    || UNCLOSED_HTML_ELEMENT.test(value)
+}
+
+/** Plain-text fallback used for the snippet when a message carries HTML. */
 export const htmlToText = (html: string | null | undefined): string => {
   if (!html) return ''
-  return stripDangerousElements(html)
+  const stripped = stripDangerousElements(html)
     .replace(/<\s*br\s*\/?\s*>/gi, '\n')
-    .replace(/<\s*\/\s*(p|div|tr|li|h[1-6])\s*>/gi, '\n')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;/gi, "'")
+    .replace(/<\s*\/\s*(?:p|div|tr|li|h[1-6]|blockquote)\s*>/gi, '\n')
+    .replace(/<\s*\/\s*(?:td|th)\s*>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    // Strip an incomplete trailing HTML opening tag created when an upstream preview slice cuts mid-attribute.
+    .replace(/<(?:!doctype|html|head|body|style|table|tbody|thead|tfoot|tr|td|th|div|p|span|a|img)\b[^>]*$/i, '')
+  return decodeHtmlEntities(stripped)
+    .replace(/[ \t]{2,}/g, ' ')
     .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n[ \t]+/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
 }
 
+export const emailPlainText = (body: string | null | undefined): string => {
+  if (!body) return ''
+  return looksLikeEmailHtml(body) ? htmlToText(body) : decodeHtmlEntities(body)
+}
+
 export const buildSnippet = (text: string, limit = 240): string => {
-  const collapsed = text.replace(/\s+/g, ' ').trim()
+  const collapsed = emailPlainText(text).replace(/\s+/g, ' ').trim()
   return collapsed.length <= limit ? collapsed : `${collapsed.slice(0, limit - 1)}…`
 }

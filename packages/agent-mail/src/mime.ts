@@ -3,7 +3,7 @@ import { simpleParser, type AddressObject, type ParsedMail } from 'mailparser'
 
 import { normalizeAddress, normalizeMessageId, normalizeOutboundAddress, parseReferences } from './address.js'
 import { classifyInboundEmail, type EmailClassification } from './classification.js'
-import { buildSnippet, htmlToText, sanitizeEmailHtml } from './sanitize-html.js'
+import { buildSnippet, emailPlainText, htmlToText, sanitizeEmailHtml } from './sanitize-html.js'
 
 /**
  * One MIME parser, shared by ingest and by the outbound builder's round-trip
@@ -91,7 +91,8 @@ export const parseInboundEmail = async (
   }
 
   const sanitized = sanitizeEmailHtml(parsed.html || null)
-  const textBody = (parsed.text ?? '').trim() || htmlToText(parsed.html || null)
+  const rawText = (parsed.text ?? '').trim()
+  const textBody = rawText ? emailPlainText(rawText) : htmlToText(parsed.html || null)
 
   const attachments: ParsedAttachment[] = (parsed.attachments ?? []).map((attachment) => ({
     content: attachment.content,
