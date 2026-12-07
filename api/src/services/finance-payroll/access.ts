@@ -7,6 +7,8 @@ import { prepareFinanceHumanAuthority, requireFinanceHumanAccess } from '../fina
 
 const people = 'finance_payroll_people', run = 'finance_payroll_run'
 export const payrollRules = {
+  setupView: { resourceType: 'finance_payroll_setup', action: 'view' },
+  setupAdmin: { resourceType: 'finance_payroll_setup', action: 'admin' },
   peopleView: { resourceType: people, action: 'view' }, peopleCreate: { resourceType: people, action: 'create' },
   peopleEdit: { resourceType: people, action: 'edit' }, runView: { resourceType: run, action: 'view' },
   runCreate: { resourceType: run, action: 'create' }, runEdit: { resourceType: run, action: 'edit' },

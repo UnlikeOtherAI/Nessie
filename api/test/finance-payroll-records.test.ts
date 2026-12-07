@@ -137,7 +137,11 @@ requireDb('department approvals expose only assigned pay and sign the same versi
   assert.equal(read.statusCode, 200, read.body)
   assert.doesNotMatch(read.body, /PRIVATE/)
   assert.equal(read.json().data.outsideDepartmentCount, 1)
-  assert.deepEqual((await f.app.inject(base)).json().data.allowedCommands, ['approve'])
+  const home = (await f.app.inject(base)).json().data
+  assert.deepEqual(home.allowedCommands, ['approve'])
+  assert.equal(home.periods.find((p: { id: string }) => p.id === periodId)?.attention, 'approve')
+  assert.equal(home.employees.length, 0)
+  assert.doesNotMatch(JSON.stringify(home.periods), /PRIVATE|sourceReference|gross|employeeNumber/)
   assert.equal((await f.app.inject(base + '/people/' + outside + '/country-facts?asOf=' + dates.payOn)).statusCode, 403)
   assert.equal((await f.app.inject(base + '/imports/' + periodId + '/history')).statusCode, 403)
   assert.equal((await f.post({ ...entry, employeeId: outside, version: 3 })).statusCode, 403)
@@ -147,13 +151,16 @@ requireDb('department approvals expose only assigned pay and sign the same versi
   const partial = (await f.app.inject(url)).json().data
   assert.equal(partial.status, 'draft')
   assert.equal(partial.canApprove, false)
+  assert.equal((await f.app.inject(base)).json().data.periods[0].attention, undefined)
   await f.db.payrollApproverLimit.update({ where: { bookId_actorId: limit }, data: { departmentIds: [] } })
   assert.equal((await f.app.inject(url)).statusCode, 404)
   assert.equal((await f.post(command, approvalKey)).statusCode, 404)
   f.session.actor = await f.addActor(['runView', 'runApprove'])
   await f.write(command)
   assert.equal((await f.app.inject(url)).json().data.status, 'approved')
+  assert.equal((await f.app.inject(base)).json().data.periods[0].attention, undefined)
   f.session.actor = f.manager
+  assert.equal((await f.app.inject(base)).json().data.periods[0].attention, 'finish')
   await f.write({ action: 'finalize', version: 4, periodId })
   const mark = { action: 'markPaid' as const, periodId, version: 5, paidOn: '2026-12-01', reference: 'Bank batch' }
   await f.write(mark)

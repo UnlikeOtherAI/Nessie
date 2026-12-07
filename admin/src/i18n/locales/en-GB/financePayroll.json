@@ -27,7 +27,7 @@
   "needsTerms": "Add dated contract terms.",
   "noPeople": "Nobody is on payroll yet.",
   "noMatches": "No matching pay numbers.",
-  "noAttention": "No missing contracts to review.",
+  "noAttention": "Nothing needs attention.",
   "period": "Pay period",
   "periodColumn": "Period",
   "paydayColumn": "Payday",
@@ -135,5 +135,19 @@
   "paymentDate": "Date paid",
   "paymentReference": "Payment reference",
   "paymentReferenceHelp": "Use the bank or payroll provider’s reference for the payment batch. Keep account numbers out of this field.",
-  "paymentSave": "Save payment record"
+  "paymentSave": "Save payment record",
+  "attentionApprove": "Waiting for your approval",
+  "attentionFinish": "Approved, ready to finish",
+  "nextStep": {
+    "prepare": "Choose a person to enter their pay, or import amounts from your payroll provider.",
+    "waitPrepare": "A payroll manager needs to finish preparing the entries for this run.",
+    "approve": "Review the entries, then approve this pay run.",
+    "otherApprover": "You prepared this run. Ask another payroll approver to review it. If you work alone, ask a team administrator to invite someone and grant them payroll approval access.",
+    "waitApprove": "A payroll approver needs to review the remaining entries.",
+    "finish": "Finish the approved run to issue payslips.",
+    "waitFinish": "A payroll manager needs to finish this approved run and issue payslips.",
+    "finished": "This run is finished. Open a person’s entry to view their payslip.",
+    "futureSettings": "For future runs, you can change the requirement for a second approver in payroll settings. This run still needs a different approver.",
+    "settings": "Payroll settings"
+  }
 }

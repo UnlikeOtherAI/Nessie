@@ -73,3 +73,9 @@ binding. An unlinked slip stays private to payroll staff. A correction cannot
 send an original recipient's history to a replacement. Existing sealed slips
 inherit the binding that was immutable before this migration. Deploy the
 recipient-aware employee readers before accepting changes to existing links.
+
+### Run guidance and Needs attention
+
+On **Finance → Payroll → Needs attention**, a run opens from its pay period. A person who can approve sees **Waiting for your approval** for the departments they can still approve. An unrestricted finisher sees **Approved, ready to finish**. The list contains the period and next action without pay amounts or individual pay entries.
+
+Opening a run explains who prepares, approves or finishes it. Someone who prepared a run requiring independent approval must ask a colleague with payroll approval access to review it. A team administrator can invite a colleague and assign approval access. A person who can administer payroll settings can change the second-approver requirement for future runs under **Finance settings → Payroll**. Each existing run keeps the rule recorded when it was created.
