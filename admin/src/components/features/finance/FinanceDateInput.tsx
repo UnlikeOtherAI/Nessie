@@ -1,22 +1,34 @@
-import type { ComponentProps } from 'react'
+import { useRef, type ComponentProps } from 'react'
+import { z } from 'zod'
 import { Icon } from '../../primitives/icons/Icon'
 import { Input } from '../../shared/FormControls'
 
+const day = z.string().date()
+
+function openPicker(input: HTMLInputElement) {
+  if (input.readOnly || input.matches(':disabled')) return
+  // Cross-origin frames can forbid showPicker. The browser still owns activation there.
+  try { input.showPicker?.() } catch (error) {
+    if (!(error instanceof DOMException)) throw error
+  }
+}
+
 /** Schema-driven forms use the same input for calendar, numeric and text fields. */
 export function FinanceInput({ type, onClick, ...props }: ComponentProps<typeof Input>) {
+  const replacement = useRef<HTMLInputElement>(null)
   if (type !== 'date' && type !== 'month' && type !== 'datetime-local') {
     return <Input {...props} type={type} onClick={onClick} />
   }
+  // A saved, unfinished draft can contain text the date input would silently erase.
+  const raw = type === 'date' && typeof props.value === 'string' && props.value !== '' && !day.safeParse(props.value).success
   return <span className="finance-date-input" data-kind={type}>
-    <Input {...props} type={type} onClick={event => {
+    <Input {...props} type={raw ? 'text' : type} onClick={event => {
       onClick?.(event)
-      const input = event.currentTarget
-      if (event.defaultPrevented || input.readOnly || input.disabled) return
-      // Embedded cross-origin pages can forbid showPicker; native activation still works there.
-      try { input.showPicker?.() } catch (error) {
-        if (!(error instanceof DOMException)) throw error
-      }
+      if (!event.defaultPrevented) openPicker(replacement.current ?? event.currentTarget)
     }} />
+    {raw && !props.readOnly && !props.disabled && <input ref={replacement} type="date"
+      className="finance-date-replacement" tabIndex={-1} aria-hidden="true"
+      min={props.min} max={props.max} step={props.step} onChange={props.onChange} />}
     <Icon name="calendar" />
   </span>
 }
