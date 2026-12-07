@@ -370,7 +370,7 @@
         "Persuna tiftaħ dak l-URI waqt li tkun mdaħħla, f’<code>/settings/security</code>. Jaraw liema aġent qed jitlob, f’liema kont jaħdem, sa meta, u eżattament x’jista’ jagħmel — u jagħżlu <strong>Ippermetti</strong> jew <strong>Tippermettix</strong>.",
         "L-aġent jagħmel poll ta’ <code>POST /mcp/auth/token</code> bil-<code>deviceCode</code>, u josserva <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> u <code>access_denied</code>. Meta jirnexxi, jirċievi <code>{ access_token, token_type, scope, expires_at }</code>. Aġent li beda b’<code>\"refresh\": true</code> jirċievi wkoll <code>refresh_token</code> u <code>expires_in</code>, jirrifrexka fl-istess route, u jżomm il-konnessjoni tiegħu sakemm jintuża."
       ],
-      "humanStep": "F’kull każ hemm pass uman, għax il-kredenzjal tiggerixxi d-drittijiet ta’ persuna, għalhekk persuna trid tagħżel li tagħtiha. Xejn hawn ma joħloq aċċess minn xejn. Il-konnessjoni tista’ wkoll titfi għal organizzazzjoni kollha f’<code>/admin/security?tab=programs</code>, u dik it-tweġiba tiġi ċċekkjata meta xi ħadd jippermetti konnessjoni, mhux meta aġent jibdiha."
+      "humanStep": "Il-permessi kollha mitluba jkunu magħżula fil-bidu. Neħħi l-marka biex tagħżilhom wieħed wieħed, jew agħżilhom kollha u neħħi dawk li ma tridx tagħti. Meta tagħżel il-permessi wieħed wieħed, għall-bidu ma jkun magħżul l-ebda permess. F’kull każ hemm pass uman, għax il-kredenzjal tiggerixxi d-drittijiet ta’ persuna, għalhekk persuna trid tagħżel li tagħtiha. Xejn hawn ma joħloq aċċess minn xejn. Il-konnessjoni tista’ wkoll titfi għal organizzazzjoni kollha f’<code>/admin/security?tab=programs</code>, u dik it-tweġiba tiġi ċċekkjata meta xi ħadd jippermetti konnessjoni, mhux meta aġent jibdiha."
     },
     "discovery": {
       "heading": "Skoperta",
@@ -388,17 +388,17 @@
         "documentsRead": "Aqra l-ispazji tal-għarfien, id-dokumenti, l-istreadmills u t-tabelli aċċessibbli.",
         "documentsWrite": "Oħloq spazji dokmentari tal-firqa u editja d-dokumenti u l-istreadmills. Ibdel it-tabelli u aħdem ringieli, kolonni jew tabelli. Ġestixxi l-politika ta' kondiviżjoni u neħħi links pubbliċi fejn huwa permess.",
         "clientsRead": "Aqra konversazzjonijiet, kuntatti, newsletters, reports ta' konklużjoni u settings tal-channel li tista' t-aċċedi.",
-        "clientsWrite": "Iġgestixxi konversazzjonijiet, kuntatti, tweġibiet salvati, channels, channel agents u firmi tal-email. Ipprepara imports u newsletters, aħħal drafts u ikkanċella sħubiji pprogrammati.",
-        "clientsSend": "Ibgħat messaġġi u outreach irreżenjat. Ibgħat, ipproġramma, ttestja jewkompli newsletters, jew oħloq draft ta' resend. Solvi l-awdjenza qabel ma tibgħat jew tipproġramma.",
-        "websiteTools": "L-għodod tal-paġna tal-websajt reġistrat tat-tim tiegħek, imħaddma f’browser ospitat li tista’ tikkontrolla. Qatt ma tiġi immarkata sakemm il-persuna ma timmarkahiex",
+        "clientsWrite": "Iġgestixxi konversazzjonijiet, kuntatti, tweġibiet salvati, channels, channel agents u firmi tal-email. Ipprepara imports u newsletters, aħħal drafts u ikkanċella sħubiji pprogrammati. Ipprepara abbozzi biex terġa’ tibgħat in-newsletters.",
+        "clientsSend": "Ibgħat messaġġi u outreach irreżenjat. Ibgħat, ipproġramma, ttestja jewkompli newsletters. Solvi l-awdjenza qabel ma tibgħat jew tipproġramma.",
+        "websiteTools": "L-għodod tal-paġna tal-websajt reġistrat tat-tim tiegħek, imħaddma f’browser ospitat li tista’ tikkontrolla.",
         "agentsRead": "L-aġenti li tista’ tara, kif kull wieħed huwa ssettjat, u s-sub-aġenti li lilhom jgħaddi xogħol",
-        "agentsWrite": "Oħloq u ġestixxi aġenti, inkluż skills, sub-aġenti, kanali, triggers għodod. Editjar tal-files prinċipali juża l-iskop document write u jeħtieġ awtorità biex teditja dak l-aġent. Il-pubblikazzjoni teħtieġ approvazzjoni.",
+        "agentsWrite": "Oħloq u ġestixxi aġenti, inkluż skills, sub-aġenti, kanali, triggers għodod. Editja <code>AGENTS.md</code> u <code>personality.md</code> tal-aġenti li bħalissa għandek permess teditja. Il-pubblikazzjoni teħtieġ approvazzjoni.",
         "calendarRead": "Il-kalendarju tat-tim tiegħek kif juru n-nies, meta kulħadd ikun liberu flimkien, u l-ħinijiet tax-xogħol tiegħek u l-assenzi tiegħek",
         "calendarWrite": "Ibdel id-disponibbiltà u l-viżibbiltà, ipproġramma laqgħat li jistednu ospiti, u oħloq, editja jew aħħal kalendari u events imżammamin Nessie.",
         "codingSessionsRead": "Aqra konversazzjonijiet ta' coding u files permessi fuq kompjuters konnessi, suġġett għall-aċċess għal kull konversazzjoni.",
         "codingSessionsExecute": "Ibda u ikkontrolla xogħol ta' coding,itolb imports miżmuma u ċaħdel grants ta' import fejn huwa permess. Ix-xogħol ta' coding jista' jbiddel files jew jwettaq kmandi. Li taqra l-istorja jeħtieġ permess separat.",
-        "financeRead": "Aqra r-rekords, ir-rapporti u l-anteprevisti tal-konverżjoni tal-valuta Finance tal-firqa magħżula fil-permessi tiegħek. Id-dettalji tal-klijenti jeħtieġu wkoll Read Clients.",
-        "financeWrite": "Ipprepara r-rekords Finance u aħżen settings tar-rappurtaġġ, exports u drafts ta' invoices. Ir-reviżjoni ta' CSVs bankarji u l-qraja ta' exports ta' rapparti salvati jeħtieġu ż-żewġ skops Finance. Xejn x'jaħdem statements u japprova azzjonijiet finanzjarji.",
+        "financeRead": "Aqra r-rekords, ir-rapporti u l-anteprevisti tal-konverżjoni tal-valuta Finance tal-firqa magħżula fil-permessi tiegħek. Id-dettalji tal-klijenti jeħtieġu wkoll Read Clients. Ara previżjoni tal-fajls CSV tal-bank, sib irċevuti li jaqblu u niżżel rapporti ssejvjati.",
+        "financeWrite": "Ipprepara r-rekords Finance u aħżen settings tar-rappurtaġġ, exports u drafts ta' invoices. Xejn x'jaħdem statements u japprova azzjonijiet finanzjarji.",
         "mailRead": "Fittex u aqra it-posta f'tajjeb fi kaxxi postali li tipprova jew li s-setting tal-aċċess tal-kont jagħmel disponibbli."
       },
       "missingScope": "Sejħa mingħajr l-iskop li teħtieġ tirritorna bħala riżultat tal-għodda li jisemmi l-iskop li għandu jintalab, mhux bħala żball tat-transport, sabiex il-mudell ikun jista’ jirrapporta xi ħaġa utli minflok ma jerġa’ jipprova kontra ħajt.",
@@ -426,7 +426,7 @@
       "intro": "Xi azzjonijiet għandhom rekwiżiti separati.",
       "items": [
         "Triggers privati huma viżibbli biss għal dawk li jsostnu u normalment jaħdmu bħala dawk il-persuni. Triggers tal-firqa kollha normalment jaħdmu bħala l-aġent. Webhooks Sentry u triggers tal-workflow għandhom l-awtorità tagħhom. Bidliet fil-trigger MCP jeħtieġu wkoll aċċess ta' owner jew admin tal-organizzazzjoni.",
-        "Ir-rapporti tan-newsletter huma read-only. Resend oħra toħloq draft. Solvi l-udjenza ġdida qabel il-konsegna.",
+        "Ir-rapporti tan-newsletter huma read-only. Solvi l-udjenza ġdida qabel il-konsegna.",
         "Approva l-pubblikazzjoni ta' dokumenti f'Nessie. Azzjonijiet tal-Finanzi bħar-reġistrazzjoni ta' flus, l-iffirmar ta' statements, u l-ħruġ jew it-tbgħat ta' invoices għadhom jeħtieġu persuna."
       ]
     }

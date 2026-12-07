@@ -370,7 +370,7 @@
         "Een persoon opent die URI terwijl hij is aangemeld, op <code>/settings/security</code>. Die ziet welke agent vraagt, namens welk account hij zou werken, tot wanneer, en precies wat hij zou kunnen doen — en kiest <strong>Toestaan</strong> of <strong>Niet toestaan</strong>.",
         "De agent pollt <code>POST /mcp/auth/token</code> met de <code>deviceCode</code>, en respecteert <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> en <code>access_denied</code>. Bij succes ontvangt hij <code>{ access_token, token_type, scope, expires_at }</code>. Een agent die is gestart met <code>\"refresh\": true</code> ontvangt ook <code>refresh_token</code> en <code>expires_in</code>, vernieuwt op dezelfde route en behoudt zijn verbinding zolang die wordt gebruikt."
       ],
-      "humanStep": "In beide gevallen is er een menselijke stap, omdat het credential de rechten van een persoon erft, dus een persoon moet kiezen om ze uit te lenen. Hier wordt niets uit het niets gecreëerd. Koppelen kan ook voor een hele organisatie worden uitgeschakeld op <code>/admin/security?tab=programs</code>, en dat antwoord wordt gecontroleerd wanneer iemand een verbinding toestaat, niet wanneer een agent er een start."
+      "humanStep": "Alle gevraagde rechten zijn geselecteerd. Haal het vinkje weg om ze afzonderlijk te kiezen, of selecteer alles en vink uit wat je niet wilt toestaan. Bij afzonderlijk kiezen is eerst geen enkel recht aangevinkt. In beide gevallen is er een menselijke stap, omdat het credential de rechten van een persoon erft, dus een persoon moet kiezen om ze uit te lenen. Hier wordt niets uit het niets gecreëerd. Koppelen kan ook voor een hele organisatie worden uitgeschakeld op <code>/admin/security?tab=programs</code>, en dat antwoord wordt gecontroleerd wanneer iemand een verbinding toestaat, niet wanneer een agent er een start."
     },
     "discovery": {
       "heading": "Ontdekking",
@@ -388,17 +388,17 @@
         "documentsRead": "Lees toegankelijke kennisruimtes, documenten, spreadsheets en tabellen.",
         "documentsWrite": "Maak documentruimtes voor teams en bewerk documenten en spreadsheets. Wijzig tabellen en verwijder rijen, kolommen of tabellen. Beheer het deelbeleid en trek openbare links in waar dit is toegestaan.",
         "clientsRead": "Gesprekken, contacten, nieuwsbrieven, leveringsrapporten en kanaalinstellingen lezen waartoe u toegang hebt.",
-        "clientsWrite": "Gesprekken, contacten, opgeslagen antwoorden, kanalen, kanaalagents en e-mailhandtekeningen beheren. Imports en nieuwsbrieven voorbereiden, concepten verwijderen en geplande verzendingen annuleren.",
-        "clientsSend": "Berichten en beoordeelde outreach verzenden. Nieuwsbrieven verzenden, inplannen, testen of hervatten, of een concept voor het opnieuw versturen aanmaken. Bepaal de doelgroep voordat u verzendt of inplant.",
-        "websiteTools": "De paginatools van de geregistreerde website van je team, bediend in een gehoste browser die je mag beheren. Nooit aangevinkt tenzij de persoon het aanvinkt",
+        "clientsWrite": "Gesprekken, contacten, opgeslagen antwoorden, kanalen, kanaalagents en e-mailhandtekeningen beheren. Imports en nieuwsbrieven voorbereiden, concepten verwijderen en geplande verzendingen annuleren. Bereid concepten voor om nieuwsbrieven opnieuw te versturen.",
+        "clientsSend": "Berichten en beoordeelde outreach verzenden. Nieuwsbrieven verzenden, inplannen, testen of hervatten. Bepaal de doelgroep voordat u verzendt of inplant.",
+        "websiteTools": "De paginatools van de geregistreerde website van je team, bediend in een gehoste browser die je mag beheren.",
         "agentsRead": "De agents die je kunt zien, hoe elk is ingesteld en aan welke subagents het werk doorgeeft",
-        "agentsWrite": "Maak en beheer agents, inclusief skills, sub-agents, kanalen, triggers en tools. Core-bewerkingen aan bestanden gebruiken de schrijfscope voor documenten en vereisen bevoegdheid om die agent te bewerken. Publiceren vereist goedkeuring.",
+        "agentsWrite": "Maak en beheer agents, inclusief skills, sub-agents, kanalen, triggers en tools. Bewerk <code>AGENTS.md</code> en <code>personality.md</code> van agents die je momenteel mag bewerken. Publiceren vereist goedkeuring.",
         "calendarRead": "De agenda van je team, voor zover elke persoon die toont, wanneer mensen samen vrij zijn, en je eigen werktijden en verlof",
         "calendarWrite": "Beschikbaarheid en zichtbaarheid wijzigen, vergaderingen inplannen met genodigden, en agenda's en evenementen aanmaken, bewerken of verwijderen die in Nessie worden bewaard.",
         "codingSessionsRead": "Codinggesprekken en toegestane bestanden op verbonden computers lezen, afhankelijk van de toegang tot elk gesprek afzonderlijk.",
         "codingSessionsExecute": "Codingwerk starten en aansturen, vastgehouden imports aanvragen en importrechten intrekken waar dit is toegestaan. Codingwerk kan bestanden wijzigen of opdrachten uitvoeren. Het lezen van de geschiedenis vereist een aparte rechteninstelling.",
-        "financeRead": "Lees de Finance-records, rapporten en voorbeeldberekeningen voor valutaconversie van het geselecteerde team binnen je machtigingen. Klantgegevens vereisen ook Lees klanten.",
-        "financeWrite": "Stel Finance-records op en sla rapportage-instellingen, exports en conceptfacturen op. Het beoordelen van bank-CSV's en het lezen van opgeslagen rapportexports vereist beide Finance-scopes. Een persoon importeert nog steeds afschriften en keurt financiële acties goed.",
+        "financeRead": "Lees de Finance-records, rapporten en voorbeeldberekeningen voor valutaconversie van het geselecteerde team binnen je machtigingen. Klantgegevens vereisen ook Lees klanten. Bekijk een voorbeeld van bank-CSV’s, zoek bijpassende bonnen en download opgeslagen rapporten.",
+        "financeWrite": "Stel Finance-records op en sla rapportage-instellingen, exports en conceptfacturen op. Een persoon importeert nog steeds afschriften en keurt financiële acties goed.",
         "mailRead": "Zoek in en lees live mail in mailboxen die u goedkeurt of die door de accounttoegangsinstelling beschikbaar worden gesteld."
       },
       "missingScope": "Een aanroep zonder het bereik dat hij nodig heeft, komt terug als toolresultaat met het bereik dat moet worden gevraagd, niet als transportfout, zodat het model iets nuttigs kan melden in plaats van tegen een muur op te lopen.",
@@ -426,7 +426,7 @@
       "intro": "Sommige acties hebben aparte vereisten.",
       "items": [
         "Privé-triggers zijn alleen zichtbaar voor hun eigenaar en draaien doorgaans als die persoon. Triggers voor het hele team draaien doorgaans als de agent. Sentry-webhooks en workflow-triggers hebben hun eigen bevoegdheid. Wijzigingen aan MCP-triggers vereisen ook toegang als organisatie-eigenaar of beheerder.",
-        "Nieuwsbriefrapporten zijn alleen-lezen. Een verzending opnieuw creëert een concept. Bepaal de nieuwe doelgroep vast voor aflevering.",
+        "Nieuwsbriefrapporten zijn alleen-lezen. Bepaal de nieuwe doelgroep vast voor aflevering.",
         "Documentpublicatie in Nessie goedkeuren. Finance-acties zoals het vastleggen van geld, het goedkeuren van statements en het uitgeven of verzenden van facturen vereisen nog steeds een persoon."
       ]
     }

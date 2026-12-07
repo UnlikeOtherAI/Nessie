@@ -370,7 +370,7 @@
         "Manneskja opnar þá vefslóð á meðan hún er innskráð, á <code>/settings/security</code>. Hún sér hvaða umboðsmaður biður, undir hvaða reikningi hann myndi vinna, til hvenær, og nákvæmlega hvað hann gæti gert — og velur <strong>Leyfa</strong> eða <strong>Ekki leyfa</strong>.",
         "Umboðsmaðurinn kannar <code>POST /mcp/auth/token</code> með <code>deviceCode</code>, og virðir <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> og <code>access_denied</code>. Við árangur fær hann <code>{ access_token, token_type, scope, expires_at }</code>. Umboðsmaðurinn sem byrjaði með <code>\"refresh\": true</code> fær einnig <code>refresh_token</code> og <code>expires_in</code>, endurnýjar á sömu leið og heldur tengingu sinni meðan hún er í notkun."
       ],
-      "humanStep": "Hvort sem er er mannlegt skref, því skilríkið erfir réttindi manneskju, þannig að manneskja þarf að velja að lána þau. Ekkert hér býr til aðgang úr engu. Tengingar má líka slökkva fyrir heilt fyrirtæki á <code>/admin/security?tab=programs</code>, og það svar er athugað þegar einhver samþykkir tengingu, ekki þegar umboðsmaður byrjar hana."
+      "humanStep": "Allar umbeðnar heimildir eru valdar í upphafi. Taktu hakið úr til að velja þær hverja fyrir sig eða veldu allar og fjarlægðu þær sem þú vilt ekki veita. Þegar heimildir eru valdar hver fyrir sig er engin heimild valin í upphafi. Hvort sem er er mannlegt skref, því skilríkið erfir réttindi manneskju, þannig að manneskja þarf að velja að lána þau. Ekkert hér býr til aðgang úr engu. Tengingar má líka slökkva fyrir heilt fyrirtæki á <code>/admin/security?tab=programs</code>, og það svar er athugað þegar einhver samþykkir tengingu, ekki þegar umboðsmaður byrjar hana."
     },
     "discovery": {
       "heading": "Uppgötvun",
@@ -388,17 +388,17 @@
         "documentsRead": "Lesa aðgengileg þekkingarsvæði, gögn, töflureikna og taflna.",
         "documentsWrite": "Býr til gögnumssvæði teymis og breytir gögnum og töflureiknum. Breytir töflum og eyðir línum, dálkum eða töflum. Sýslar deilistefnu og afturkallar opnar tenglar þar sem leyft er.",
         "clientsRead": "Lesa spjallsumræður, tengiliði, fréttabréf, afhendingarskýrslur og rásastillinga sem þú hefur aðgang að.",
-        "clientsWrite": "Stjórna spjallsumræðum, tengiliðum, vistuðum svörum, rásunum, rásarþjónum og netfangsskrásetningum. Undirbúa innflutning og fréttabréf, eyða drögum og hætta skipulögðu sendingu.",
-        "clientsSend": "Senda skilaboð og yfirfarn útvarpssendingu. Senda, skipuleggja, prófa eða halda áfram með fréttabréf, eða búa til endursendingardrög. Aðskilja viðtakendur áður en sent er eða skipulagt er.",
-        "websiteTools": "Síðuverkfæri skráðrar vefsíðu teymisins þíns, keyrð í hýstum vafra sem þú mátt stjórna. Aldrei hakað við nema manneskjan geri það",
+        "clientsWrite": "Stjórna spjallsumræðum, tengiliðum, vistuðum svörum, rásunum, rásarþjónum og netfangsskrásetningum. Undirbúa innflutning og fréttabréf, eyða drögum og hætta skipulögðu sendingu. Undirbúðu drög að endursendingu fréttabréfa.",
+        "clientsSend": "Senda skilaboð og yfirfarn útvarpssendingu. Senda, skipuleggja, prófa eða halda áfram með fréttabréf. Aðskilja viðtakendur áður en sent er eða skipulagt er.",
+        "websiteTools": "Síðuverkfæri skráðrar vefsíðu teymisins þíns, keyrð í hýstum vafra sem þú mátt stjórna.",
         "agentsRead": "Umboðsmenn sem þú sérð, hvernig hver þeirra er uppsettur og hvaða undirmönnum þeir fela vinnu",
-        "agentsWrite": "Býr til og sýslir umboðsmenn, þar með talin færni, undirumboðsmenn, rafrásir, virkjarar og verkfæri. Grunnbreytingar á skrám nota svigað gögnum-skrifheimild og krefjaþess að heimilt sé að breyta viðkomandi umboðsmanni. Útgáfa krefst samþykktar.",
+        "agentsWrite": "Býr til og sýslir umboðsmenn, þar með talin færni, undirumboðsmenn, rafrásir, virkjarar og verkfæri. Breyttu <code>AGENTS.md</code> og <code>personality.md</code> hjá fulltrúum sem þú hefur heimild til að breyta núna. Útgáfa krefst samþykktar.",
         "calendarRead": "Dagatal teymisins eins og hver manneskja sýnir það, hvenær fólk er laust saman, og þinn eigin vinnutími og frí",
         "calendarWrite": "Breyta tiltækni og sýnileika, skipuleggja fundi sem bjóða gestum vel komið, og búa til, breyta eða eyða dagatali og viðburðum geymdum í Nessie.",
         "codingSessionsRead": "Lesa forritunarsamtöl og leyfdar skrár á tengdum tölvum, háð aðgangi að hverju samtali.",
         "codingSessionsExecute": "Ræsa og stýra forritunarvinnu, óska eftir varðveittum innflutningi og afturkalla innflutningsleyfi þar sem leyft er. Forritunarvinna getur breytt skrám eða keyrt skipanir. Lesningarsaga krefst sinnar eigin heimildar.",
-        "financeRead": "Ler fjármálaskrár, skýrslur og forsýnir á gjaldmiðlabreytingum valds teymis innan þinna heimilda. Viðurlýsingar viðskiptavina krefja einnig Lesa viðskiptavini.",
-        "financeWrite": "Undirbýr fjármálaskrár og vistar skýrslustillinga, útflyttinga og drög að reikningum. Yfirferð á CSV-skjölum banka og lestur vistaðra skýrslugjöfna krefst beggja fjármálasviganna. Einstaklingur flytur enn inn yfirlit og samþykkir fjárhagsáætlanir.",
+        "financeRead": "Ler fjármálaskrár, skýrslur og forsýnir á gjaldmiðlabreytingum valds teymis innan þinna heimilda. Viðurlýsingar viðskiptavina krefja einnig Lesa viðskiptavini. Forskoðaðu CSV-skrár frá banka, finndu samsvarandi kvittanir og sæktu vistaðar skýrslur.",
+        "financeWrite": "Undirbýr fjármálaskrár og vistar skýrslustillinga, útflyttinga og drög að reikningum. Einstaklingur flytur enn inn yfirlit og samþykkir fjárhagsáætlanir.",
         "mailRead": "Leitaðu og lesdu póst í rauntíma í póstkössum sem þú samþykkir eða sem aðgangsstillingin gerir aðgengilega."
       },
       "missingScope": "Kall án þess umfangs sem það þarf kemur til baka sem niðurstaða verkfæris sem nefnir umfangið sem á að biðja um, ekki sem flutningsvilla, þannig að líkanið geti skilað einhverju gagnlegu í stað þess að reyna aftur á vegg.",
@@ -426,7 +426,7 @@
       "intro": "Sumar aðgerðir hafa sérstakar kröfur.",
       "items": [
         "Einkavirkjarar eru sýnilegir einungis eiganda sínum og keyra venjulega sem viðkomandi. Teymisvíðvísir virkjarar keyra venjulega sem umboðsmannið. Sentry-tenglivíranir og vinnsluþátavirkjarar hafa eigin heimild. Breytingar á MCP-virkjurum krefja einnig aðgangsstýringaraðila eða kerfisstjóra stofnunar.",
-        "Tíðindabréfaskýrslur eru lesningar. Endursending skapar drög. Leystu nýjan markhóp áður en afhending fer fram.",
+        "Tíðindabréfaskýrslur eru lesningar. Leystu nýjan markhóp áður en afhending fer fram.",
         "Samþykkja skjöl birtingu í Nessie. Fjármálaaðgerðir eins og skráning peninga, staðfesting yfirlita og útgáfa eða sending reikninga krefja enn manns."
       ]
     }

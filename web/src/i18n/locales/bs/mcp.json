@@ -370,7 +370,7 @@
         "Osoba otvara taj URI dok je prijavljena, na <code>/settings/security</code>. Vidi koji agent traži, čiji nalog bi koristio, dokle, i tačno šta bi mogao uraditi — i bira <strong>Dozvoli</strong> ili <strong>Ne dozvoli</strong>.",
         "Agent anketira <code>POST /mcp/auth/token</code> s <code>deviceCode</code>, poštujući <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> i <code>access_denied</code>. Po uspjehu dobija <code>{ access_token, token_type, scope, expires_at }</code>. Agent koji je počeo s <code>\"refresh\": true</code> dobija i <code>refresh_token</code> i <code>expires_in</code>, obnavlja na istoj ruti i zadržava vezu dok se koristi."
       ],
-      "humanStep": "Ni u jednom slučaju nema ljudskog koraka, jer vjerodajnica nasljeđuje ovlašćenja osobe, pa osoba mora odlučiti da ih posudi. Ovdje ništa ne proizvodi pristup iz ničega. Povezivanje se takođe može isključiti za cijelu organizaciju na <code>/admin/security?tab=programs</code>, a taj odgovor se provjerava kad neko odobri vezu, a ne kad agent pokrene jednu."
+      "humanStep": "U početku su označene sve tražene dozvole. Uklonite kvačicu da ih odaberete pojedinačno ili označite sve pa uklonite one koje ne želite dati. Pri pojedinačnom odabiru nijedna dozvola nije označena na početku. Ni u jednom slučaju nema ljudskog koraka, jer vjerodajnica nasljeđuje ovlašćenja osobe, pa osoba mora odlučiti da ih posudi. Ovdje ništa ne proizvodi pristup iz ničega. Povezivanje se takođe može isključiti za cijelu organizaciju na <code>/admin/security?tab=programs</code>, a taj odgovor se provjerava kad neko odobri vezu, a ne kad agent pokrene jednu."
     },
     "discovery": {
       "heading": "Otkrivanje",
@@ -388,17 +388,17 @@
         "documentsRead": "Čitajte pristupne prostote znanja, dokumente, proračunske tablice i tabele.",
         "documentsWrite": "Kreirajte teamske dokumentne prostore te uređujte dokumente i proračunske tablice. Mijenjajte tabele te brišite redove, kolone ili tabele. Upravljajte politikom dijeljenja i opozivite javne linkove gdje je to dopušteno.",
         "clientsRead": "Čitajte razgovore, kontakte, biltene, izvještaje o dostavi i postavke kanala kojima možete pristupiti.",
-        "clientsWrite": "Upravljajte razgovorima, kontaktima, spremljenim odgovorima, kanalima, agentima kanala i potpisima e-pošte. Pripremajte uvoze i biltene, brišite skice i otkažite zakazano slanje.",
-        "clientsSend": "Šaljite poruke i pregledane outreach poruke. Šaljite, zakazujte, testirajte ili nastavite biltene, ili kreirajte skicu za ponovno slanje. Odredite publiku prije slanja ili zakazivanja.",
-        "websiteTools": "Alati stranica registrovane web stranice vašeg tima, rade u hostovanom pregledaču kojim možete upravljati. Nikad se ne štrikira osim ako to osoba ne uradi",
+        "clientsWrite": "Upravljajte razgovorima, kontaktima, spremljenim odgovorima, kanalima, agentima kanala i potpisima e-pošte. Pripremajte uvoze i biltene, brišite skice i otkažite zakazano slanje. Pripremite nacrte za ponovno slanje biltena.",
+        "clientsSend": "Šaljite poruke i pregledane outreach poruke. Šaljite, zakazujte, testirajte ili nastavite biltene. Odredite publiku prije slanja ili zakazivanja.",
+        "websiteTools": "Alati stranica registrovane web stranice vašeg tima, rade u hostovanom pregledaču kojim možete upravljati.",
         "agentsRead": "Agenti koje vidite, kako je podešen svaki od njih i kojim pod-agentima predaje posao",
-        "agentsWrite": "Kreirajte i upravljajte agentima, uključujući vještine, pod-agente, kanale, okidače i alate. Osnovne izmjene datoteka koriste opseg pisanja dokumenata i zahtijevaju ovlast za uređivanje tog agenta. Objavljivanje zahtijeva odobrenje.",
+        "agentsWrite": "Kreirajte i upravljajte agentima, uključujući vještine, pod-agente, kanale, okidače i alate. Uredite <code>AGENTS.md</code> i <code>personality.md</code> agenata koje trenutno smijete uređivati. Objavljivanje zahtijeva odobrenje.",
         "calendarRead": "Kalendar vašeg tima onoliko koliko ga svaka osoba prikazuje, vrijeme kada su ljudi slobodni zajedno, te vaše radno vrijeme i odsustva",
         "calendarWrite": "Mijenjajte dostupnost i vidljivost, zakazujte sastanke koji uključuju goste te kreirajte, uređujte ili brišite kalendare i događaje pohranjene u Nessieju.",
         "codingSessionsRead": "Čitajte coding razgovore i dopuštene datoteke na povezanim računalima, uz uvjet pristupa svakom pojedinom razgovoru.",
         "codingSessionsExecute": "Pokrenite i kontrolirajte coding rad, zatražite sačuvane uvoze i opozovite dopuštenja za uvoz gdje je to dopušteno. Coding rad može mijenjati datoteke ili pokretati naredbe. Za čitanje povijesti potrebna je posebna dozvola.",
-        "financeRead": "Čitajte finansijske evidencije, izvještaje i preglede konverzije valuta odabranog tima unutar svojih dozvola. Detalji klijenata također zahtijevaju Čitanje klijenata.",
-        "financeWrite": "Pripremajte finansijske evidencije te spremajte postavke izvještavanja, izvoze i nacrtе faktura. Pregledavanje bankovnih CSV datoteka i čitanje spremljenih izvoza izvještaja zahtijeva oba finansijska opsega. Osoba i dalje uvozi izvatke i odobrava finansijske radnje.",
+        "financeRead": "Čitajte finansijske evidencije, izvještaje i preglede konverzije valuta odabranog tima unutar svojih dozvola. Detalji klijenata također zahtijevaju Čitanje klijenata. Pregledajte bankovne CSV datoteke, pronađite odgovarajuće račune i preuzmite spremljene izvještaje.",
+        "financeWrite": "Pripremajte finansijske evidencije te spremajte postavke izvještavanja, izvoze i nacrtе faktura. Osoba i dalje uvozi izvatke i odobrava finansijske radnje.",
         "mailRead": "Pretražujte i čitajte aktivnu poštu u sanditima koje odobrite ili koje podešavanje pristupa računu učini dostupnim."
       },
       "missingScope": "Poziv bez obima koji mu treba vraća se kao rezultat alata koji imenuje obim koji treba zatražiti, a ne kao greška transporta, pa model može prijaviti nešto korisno umjesto da ponavlja pokušaje u zid.",
@@ -426,7 +426,7 @@
       "intro": "Neke radnje imaju posebne uvjete.",
       "items": [
         "Privatni okidači vidljivi su samo svom vlasniku i uobičajeno se izvode kao ta osoba. Okidači na nivou tima uobičajeno se izvode kao agent. Sentry webhooks i okidači tokova imaju svoju vlastitu ovlast. Promjene MCP okidača također zahtijevaju pristup vlasnika ili administratora organizacije.",
-        "Izvještaji biltena su samo za čitanje. Ponovno slanje kreira nacrt. Riješite novu publiku prije isporuke.",
+        "Izvještaji biltena su samo za čitanje. Riješite novu publiku prije isporuke.",
         "Odobravajte objavljivanje dokumenata u Nessieju. Radnje odjela Finance, kao što su knjiženje novca, potvrđivanje iskaza te izdavanje ili slanje računa, i dalje zahtijevaju osobu."
       ]
     }

@@ -370,7 +370,7 @@
         "O persoană deschide acel URI autentificată, la <code>/settings/security</code>. Vede ce agent întreabă, în al cui cont ar lucra, până când, și exact ce ar putea face — și alege <strong>Permite</strong> sau <strong>Don’t allow</strong>.",
         "Agentul sondează <code>POST /mcp/auth/token</code> cu <code>deviceCode</code>, respectând <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> și <code>access_denied</code>. La succes primește <code>{ access_token, token_type, scope, expires_at }</code>. Un agent care a pornit cu <code>\"refresh\": true</code> primește și <code>refresh_token</code> și <code>expires_in</code>, se reîmprospătează pe aceeași rută și își păstrează conexiunea câtă vreme este folosit."
       ],
-      "humanStep": "În ambele cazuri există un pas uman, pentru că o credențială moștenește drepturile unei persoane, deci o persoană trebuie să aleagă să le împrumute. Nimic de aici nu creează acces din nimic. Conectarea poate fi oprită și pentru o întreagă organizație la <code>/admin/security?tab=programs</code>, iar acest răspuns este verificat când cineva permite o conexiune, nu când un agent pornește una."
+      "humanStep": "Inițial sunt selectate toate permisiunile solicitate. Debifați opțiunea pentru a le alege individual sau bifați-le pe toate și eliminați-le pe cele pe care nu doriți să le acordați. În modul de selecție individuală, la început nu este bifată nicio permisiune. În ambele cazuri există un pas uman, pentru că o credențială moștenește drepturile unei persoane, deci o persoană trebuie să aleagă să le împrumute. Nimic de aici nu creează acces din nimic. Conectarea poate fi oprită și pentru o întreagă organizație la <code>/admin/security?tab=programs</code>, iar acest răspuns este verificat când cineva permite o conexiune, nu când un agent pornește una."
     },
     "discovery": {
       "heading": "Descoperirea",
@@ -388,17 +388,17 @@
         "documentsRead": "Citește spațiile de cunoștințe accesibile, documentele, foițele de calcul și tabelele.",
         "documentsWrite": "Creează spații de documente pentru echipă și editează documente și foițe de calcul. Modifică tabelele și șterge rânduri, coloane sau tabele. Gestionează politica de partajare și retrage linkurile publice unde este permis.",
         "clientsRead": "Citiți conversațiile, contactele, buletinele informative, rapoartele de livrare și setările de canal la care aveți acces.",
-        "clientsWrite": "Gestionați conversațiile, contactele, răspunsurile salvate, canalele, agenții de canal și semnăturile de e-mail. Pregătiți importuri și buletine informative, ștergeți ciornele și anulați trimiterea programată.",
-        "clientsSend": "Trimiteți mesaje și acțiuni de contact revizuite. Trimiteți, programați, testați sau reluați buletine informative sau creați o ciorncă de retrimitere. Determinați publicul înainte de a trimite sau programa.",
-        "websiteTools": "Instrumentele de pagină ale site-ului înregistrat al echipei dvs., operate într-un browser găzduit pe care îl puteți controla. Nu se bifează niciodată decât dacă persoana îl bifează",
+        "clientsWrite": "Gestionați conversațiile, contactele, răspunsurile salvate, canalele, agenții de canal și semnăturile de e-mail. Pregătiți importuri și buletine informative, ștergeți ciornele și anulați trimiterea programată. Pregătiți ciorne pentru retrimiterea buletinelor informative.",
+        "clientsSend": "Trimiteți mesaje și acțiuni de contact revizuite. Trimiteți, programați, testați sau reluați buletine informative. Determinați publicul înainte de a trimite sau programa.",
+        "websiteTools": "Instrumentele de pagină ale site-ului înregistrat al echipei dvs.",
         "agentsRead": "Agenții pe care îi vedeți, modul în care este configurat fiecare și subagenții cărora le dă lucru",
-        "agentsWrite": "Creează și gestionează agenți, inclusiv abilități, sub-agenți, canale, declanșatoare și instrumente. Editările de bază ale fișierelor folosesc domeniul de scriere în documente și necesită drepturi de editare pentru agentul respectiv. Publicarea necesită aprobare.",
+        "agentsWrite": "Creează și gestionează agenți, inclusiv abilități, sub-agenți, canale, declanșatoare și instrumente. Editați <code>AGENTS.md</code> și <code>personality.md</code> pentru agenții pe care aveți în prezent dreptul să îi editați. Publicarea necesită aprobare.",
         "calendarRead": "Calendarul echipei dvs., așa cum îl arată fiecare persoană, când sunt liberi toți împreună, precum și programul dvs. de lucru și concediile dvs",
         "calendarWrite": "Modificați disponibilitatea și vizibilitatea, programa întâlniri care invită invitați și creați, editați sau ștergeți calendare și evenimente păstrate în Nessie.",
         "codingSessionsRead": "Citiți conversațiile de programare și fișierele permise de pe calculatoarele conectate, în funcție de accesul la fiecare conversație.",
         "codingSessionsExecute": "Inițiați și controlați activitatea de programare, solicitați importuri reținute și revocați acordurile de import unde este permis. Activitatea de programare poate modifica fișiere sau poate rula comenzi. Citirea istoricului necesită propria permisiune.",
-        "financeRead": "Citește înregistrările financiare, rapoartele și previzualizările de conversie valutară ale echipei selectate, în limitele permisiunilor tale. Detaliile despre clienți necesită și citirea clienților.",
-        "financeWrite": "Pregătește înregistrările financiare și salvează setările de raportare, exporturile și ciornele de factură. Verificarea fișierelor CSV ale băncii și citirea exporturilor de rapoarte salvate necesită ambele domenii de acces financiar. O persoană totuși importă extrasele și aprobă acțiunile financiare.",
+        "financeRead": "Citește înregistrările financiare, rapoartele și previzualizările de conversie valutară ale echipei selectate, în limitele permisiunilor tale. Detaliile despre clienți necesită și citirea clienților. Previzualizați fișierele CSV bancare, căutați chitanțele corespunzătoare și descărcați rapoartele salvate.",
+        "financeWrite": "Pregătește înregistrările financiare și salvează setările de raportare, exporturile și ciornele de factură. O persoană totuși importă extrasele și aprobă acțiunile financiare.",
         "mailRead": "Căutați și citiți mesaje de poștă electronică în timp real în căsuțele poștale pe care le aprobați sau pe care setarea de acces la cont le pune la dispoziție."
       },
       "missingScope": "Un apel fără scope-ul de care are nevoie revine ca rezultat de instrument care numește scope-ul de cerut, nu ca eroare de transport, astfel încât modelul poate raporta ceva util în loc să reîncerce într-un zid.",
@@ -426,7 +426,7 @@
       "intro": "Unele acțiuni au cerințe separate.",
       "items": [
         "Declanșatoarele private sunt vizibile doar proprietarului lor și, în mod normal, rulează în numele acelei persoane. Declanșatoarele la nivel de echipă rulează, în mod normal, în numele agentului. Webhook-urile Sentry și declanșatoarele de flux de lucru au propria autoritate. Modificările declanșatoarelor MCP necesită și acces de proprietar sau administrator al organizației.",
-        "Rapoartele despre buletinele de știri sunt doar pentru citire. Un retrimitere creează o ciorină. Rezolvă publicul nou înainte de livrare.",
+        "Rapoartele despre buletinele de știri sunt doar pentru citire. Rezolvă publicul nou înainte de livrare.",
         "Aprobați publicarea documentelor în Nessie. Acțiunile financiare, cum ar fi înregistrarea banilor, validarea extraselor și emiterea sau trimiterea facturilor, continuă să necesite o persoană."
       ]
     }

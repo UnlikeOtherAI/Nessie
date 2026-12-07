@@ -370,7 +370,7 @@
         "Henkilö avaa tuon osoitteen kirjautuneena sisään osoitteessa <code>/settings/security</code>. He näkevät, mikä agentti pyytää, minkä tilin nimissä se toimisi, kuinka kauan, ja tarkalleen, mitä se voisi tehdä — ja valitsevat <strong>Salli</strong> tai <strong>Älä salli</strong>.",
         "Agentti kysyy <code>POST /mcp/auth/token</code> -päätepistettä <code>deviceCode</code>-koodilla ja noudattaa tilojen <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> ja <code>access_denied</code> ohjeita. Onnistuessaan se saa <code>{ access_token, token_type, scope, expires_at }</code>. Agentti, joka aloitti asetuksella <code>\"refresh\": true</code>, saa lisäksi <code>refresh_token</code>- ja <code>expires_in</code>-arvot, uusii yhteytensä samassa päätepisteessä ja pitää sen voimassa niin kauan kuin sitä käytetään."
       ],
-      "humanStep": "Kummassakin tapauksessa on ihmisen vaihe, koska tunnistetieto perii henkilön oikeudet, joten henkilön on valittava lainata ne. Mikään tässä ei luo pääsyä tyhjästä. Yhdistäminen voidaan myös kytkeä pois koko organisaatiolta osoitteessa <code>/admin/security?tab=programs</code>, ja tuo vastaus tarkistetaan, kun joku sallii yhteyden, ei kun agentti aloittaa sen."
+      "humanStep": "Kaikki pyydetyt oikeudet on valittu. Poista valinta, jos haluat valita oikeudet yksitellen, tai valitse kaikki ja poista ne, joita et halua antaa. Yksittäisvalinnassa mitään oikeutta ei ole aluksi valittu. Kummassakin tapauksessa on ihmisen vaihe, koska tunnistetieto perii henkilön oikeudet, joten henkilön on valittava lainata ne. Mikään tässä ei luo pääsyä tyhjästä. Yhdistäminen voidaan myös kytkeä pois koko organisaatiolta osoitteessa <code>/admin/security?tab=programs</code>, ja tuo vastaus tarkistetaan, kun joku sallii yhteyden, ei kun agentti aloittaa sen."
     },
     "discovery": {
       "heading": "Löytäminen",
@@ -388,17 +388,17 @@
         "documentsRead": "Lue käytettävissä olevat tietämysavaruudet, asiakirjat, taulukkolaskennat ja taulukot.",
         "documentsWrite": "Luo tiimin asiakirja-avaruuksia ja muokkaa asiakirjoja sekä taulukkolaskentoja. Muokkaa taulukoita ja poista rivejä, sarakkeita tai taulukoita. Hallitse jakamiskäytäntöä ja peru julkiset linkit siinä sallituissa rajoissa.",
         "clientsRead": "Lue keskustelut, yhteystiedot, uutiskirjeet, toimitusraportit ja kanava-asetukset, joihin sinulla on pääsy.",
-        "clientsWrite": "Hallitse keskusteluja, yhteystietoja, tallennettuja vastauksia, kanavia, kanava-agentteja ja sähköpostin allekirjoituksia. Valmista tuontia ja uutiskirjeitä, poista luonnoksia ja peru ajoitettua lähetystä.",
-        "clientsSend": "Lähetä viestejä ja tarkastettuja yhteydenottoja. Lähetä, ajoita, testaa tai jatka uutiskirjeitä tai luo uudelleenlähetysluonnos. Selvitä yleisö ennen lähettämistä tai ajoittamista.",
-        "websiteTools": "Tiimisi rekisteröidyn verkkosivuston sivutyökalut, joita käytetään isännöidyssä selaimessa, jota saat hallita. Ei koskaan valittuna, ellei henkilö itse valitse sitä",
+        "clientsWrite": "Hallitse keskusteluja, yhteystietoja, tallennettuja vastauksia, kanavia, kanava-agentteja ja sähköpostin allekirjoituksia. Valmista tuontia ja uutiskirjeitä, poista luonnoksia ja peru ajoitettua lähetystä. Valmistele uutiskirjeiden uudelleenlähetysluonnoksia.",
+        "clientsSend": "Lähetä viestejä ja tarkastettuja yhteydenottoja. Lähetä, ajoita, testaa tai jatka uutiskirjeitä. Selvitä yleisö ennen lähettämistä tai ajoittamista.",
+        "websiteTools": "Tiimisi rekisteröidyn verkkosivuston sivutyökalut, joita käytetään isännöidyssä selaimessa, jota saat hallita.",
         "agentsRead": "Agentit, jotka näet, miten kukin on asetettu ja mille aliagenteille se antaa työtä",
-        "agentsWrite": "Luo ja hallinnoi agenteja, mukaan lukien taidot, alagentit, kanavat, laukaisut ja työkalut. Kriittiset tiedostomuokkaukset käyttävät asiakirjojen kirjoitusvaltuutta ja edellyttävät valtuutta muokata kyseistä agenttia. Julkaiseminen vaatii hyväksynnän.",
+        "agentsWrite": "Luo ja hallinnoi agenteja, mukaan lukien taidot, alagentit, kanavat, laukaisut ja työkalut. Muokkaa niiden agenttien <code>AGENTS.md</code>- ja <code>personality.md</code>-tiedostoja, joita sinulla on tällä hetkellä oikeus muokata. Julkaiseminen vaatii hyväksynnän.",
         "calendarRead": "Tiimisi kalenteri niin pitkälle kuin kukin sen näyttää, ajat, jolloin ihmiset ovat yhdessä vapaana, sekä oma työaika ja vapaa-aika",
         "calendarWrite": "Muuta saatavuutta ja näkyvyyttä, ajoita kokouksia, joihin kutsutaan vieraita, sekä luo, muokkaa tai poista Nessiessä säilytettävää kalentereja ja tapahtumia.",
         "codingSessionsRead": "Lue koodaamiseen liittyvät keskustelut ja sallitut tiedostojärjestelmät yhdistetyiltä tietokoneilta edellyttäen, että sinulla on pääsy kuhunkin keskusteluun.",
         "codingSessionsExecute": "Käynnistä ja hallitse koodaustyötä, pyydä tallennettuja tuonteja ja peru tuonto-oikeudet, jos se on sallittua. Koodaustyö voi muuttaa tiedostoja tai suorittaa komentoja. Historiaan tutustumiseen tarvitaan oma lupansa.",
-        "financeRead": "Lue valitun tiimin rahoitustiedot, raportit ja valuutanmuunnosten esikatselut omien käyttöoikeuksiesi puitteissa. Asiakastiedot edellyttävät myös lisäksi asiakaslukuoikeutta.",
-        "financeWrite": "Valmistele rahoitustiedot ja tallenna raportointiasetukset, vientitiedostot ja luonnosten luonnokset. Pankki-CSV-tiedostojen tarkasteleminen ja tallennettujen raporttivientien lukeminen edellyttävät molempia rahoitusvaltuuksia. Henkilö tuo tositteet edelleen itse ja hyväksyy taloudelliset toimet.",
+        "financeRead": "Lue valitun tiimin rahoitustiedot, raportit ja valuutanmuunnosten esikatselut omien käyttöoikeuksiesi puitteissa. Asiakastiedot edellyttävät myös lisäksi asiakaslukuoikeutta. Esikatsele pankin CSV-tiedostoja, etsi vastaavia kuitteja ja lataa tallennettuja raportteja.",
+        "financeWrite": "Valmistele rahoitustiedot ja tallenna raportointiasetukset, vientitiedostot ja luonnosten luonnokset. Henkilö tuo tositteet edelleen itse ja hyväksyy taloudelliset toimet.",
         "mailRead": "Etsi ja lue live-postia postilaatikoista, jotka hyväksyt tai jotka tilin käyttöoikeusasetus tekee saataville."
       },
       "missingScope": "Kutsu ilman tarvitsemaansa laajuutta palautuu työkalun tuloksena, joka nimeää laajuuden, joka pitää pyytää, eikä siirtovirheenä, joten malli voi raportoida jotakin hyödyllistä sen sijaan, että yrittäisi uudelleen seinään.",
@@ -426,7 +426,7 @@
       "intro": "Joissakin toimissa on omat vaatimuksensa.",
       "items": [
         "Yksityiset laukaisut näkyvät vain omistajalleen ja suoritetaan tyypillisesti tämän henkilön puolesta. Tiimikohtaiset laukaisut suoritetaan tyypillisesti agentin puolesta. Sentry-webhook-eilla ja työnkulkulaukaisuilla on omat valtuutensa. MCP-laukaisujen muuttaminen edellyttää lisäksi organisaation omistajan tai pääkäyttäjän käyttöoikeutta.",
-        "Uutiskirjeraportit ovat vain luku -tilassa. Uudelleenlähetys luo luonnoksen. Ratkaise uusi yleisö ennen toimitusta.",
+        "Uutiskirjeraportit ovat vain luku -tilassa. Ratkaise uusi yleisö ennen toimitusta.",
         "Hyväksy dokumenttien julkaiseminen Nessiessä. Rahoitustoimet, kuten rahan kirjaaminen, tositteiden kuittaus sekä laskujen myöntäminen tai lähettäminen, edellyttävät silti ihmistä."
       ]
     }

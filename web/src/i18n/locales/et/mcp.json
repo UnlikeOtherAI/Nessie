@@ -370,7 +370,7 @@
         "Inimene avab selle URI-i sisse logituna aadressil <code>/settings/security</code>. Nad näevad, milline agent küsib, kelle konto nime all see töötaks, kuni millal, ja täpselt, mida see suudaks teha — ja valivad <strong>Luba</strong> või <strong>Ära luba</strong>.",
         "Agent küsitleb <code>POST /mcp/auth/token</code> koos <code>deviceCode</code>-iga, arvestades <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> ja <code>access_denied</code>. Edukalt saab ta <code>{ access_token, token_type, scope, expires_at }</code>. Agent, kes alustas valikuga <code>\"refresh\": true</code>, saab ka <code>refresh_token</code> ja <code>expires_in</code>, värskendab samal marsruudil ning säilitab ühenduse, kuni seda kasutatakse."
       ],
-      "humanStep": "Igal juhul on inimese samm, sest volitus pärib inimese õigused, seega peab inimene valima, et neid laenata. Siin ei teki juurdepääsu nullist. Ühendamise saab organisatsiooni jaoks terviklikult välja lülitada aadressil <code>/admin/security?tab=programs</code>, ja seda vastust kontrollitakse siis, kui keegi ühendust lubab, mitte siis, kui agent selle alustab."
+      "humanStep": "Alguses on valitud kõik küsitud õigused. Ükshaaval valimiseks eemaldage märge või valige kõik ja eemaldage õigused, mida te anda ei soovi. Ükshaaval valides pole alguses ükski õigus märgitud. Igal juhul on inimese samm, sest volitus pärib inimese õigused, seega peab inimene valima, et neid laenata. Siin ei teki juurdepääsu nullist. Ühendamise saab organisatsiooni jaoks terviklikult välja lülitada aadressil <code>/admin/security?tab=programs</code>, ja seda vastust kontrollitakse siis, kui keegi ühendust lubab, mitte siis, kui agent selle alustab."
     },
     "discovery": {
       "heading": "Avastamine",
@@ -388,17 +388,17 @@
         "documentsRead": "Loeb ligipääsetavad teadmisruumid, dokumendid, arvutitableid ja tabelid.",
         "documentsWrite": "Loo meeskonna dokumendiruumid ning muuda dokumente ja arvutitableid. Muuda tabeleid ning kustuta read, veerud või tabelid. Halda jagamispoliitikat ja tühistada avalikud lingid, kui see on lubatud.",
         "clientsRead": "Loe vestlusi, kontakte, uudiskirju, tarnearuandeid ja kanai seadeid, mida saad kasutada.",
-        "clientsWrite": "Halda vestlusi, kontakte, salvestatud vastuseid, kanaleid, kanai agente ja e-posti allkirju. Valmista impordte ja uudiskirju, kustuta mustandid ja tühista planeeritud saatmine.",
-        "clientsSend": "Saada sõnumeid ja vaadatud väljasaatmist. Saada, planeeri, testida või jätka uudiskirjade saatmist või loo uuestisaatmise mustand. Määra sihtgrupp enne saatmist või planeerimist.",
-        "websiteTools": "Sinu meeskonna registreeritud veebilehe lehetööriistad, mida käitatakse hostitud brauseris, mida sa võid juhtida. Ei ole kunagi märgitud, kui inimene seda ei märgi",
+        "clientsWrite": "Halda vestlusi, kontakte, salvestatud vastuseid, kanaleid, kanai agente ja e-posti allkirju. Valmista impordte ja uudiskirju, kustuta mustandid ja tühista planeeritud saatmine. Koosta uudiskirjade uuesti saatmise mustandeid.",
+        "clientsSend": "Saada sõnumeid ja vaadatud väljasaatmist. Saada, planeeri, testida või jätka uudiskirjade saatmist. Määra sihtgrupp enne saatmist või planeerimist.",
+        "websiteTools": "Sinu meeskonna registreeritud veebilehe lehetööriistad, mida käitatakse hostitud brauseris, mida sa võid juhtida.",
         "agentsRead": "Agendid, keda näed, kuidas iga agent on seadistatud ja millised alamagendid talle tööd annavad",
-        "agentsWrite": "Loo ja halda agente, sealhulgas oskusi, alagentesid, kanaleid, käivitajaid ja tööriistu. Tõsised failimuudatused kasutavad dokumendi kirjutamise ulatust ja nõuavad volitust muuta seda agenti. Avaldamine nõuab heakskiitu.",
+        "agentsWrite": "Loo ja halda agente, sealhulgas oskusi, alagentesid, kanaleid, käivitajaid ja tööriistu. Muuda nende agentide <code>AGENTS.md</code> ja <code>personality.md</code> faile, keda sul on praegu õigus muuta. Avaldamine nõuab heakskiitu.",
         "calendarRead": "Sinu meeskonna kalender niivõrd, kui iga inimene seda näitab, ajad, mil inimesed on koos vabad, ning sinu enda tööajad ja puhkus",
         "calendarWrite": "Muuda saadavust ja nähtavust, planeeri kohtumisi, kuhu kutsutakse külalisi, ning loo, muuda või kustuta kalendreid ja üritusi, mis on salvestatud Nessiesse.",
         "codingSessionsRead": "Loe programmeerimisvestlusi ja lubatud faile ühendatud arvutites, lähtudes juurdepääsust vestluse kaupa.",
         "codingSessionsExecute": "Käivita ja juhi programmeerimistööd, taotle säilitatud impordte ja tühistada impordiõigused, kui see on lubatud. Programmeerimistöö võib muuta faile või käskida käske. Ajaloo lugemiseks on vaja eraldi load.",
-        "financeRead": "Loe valitud meeskonna finantskandeid, aruandeid ja valuutateisenduse eelvaateid vastavalt sinu õigustele. Kliendi andmete lugemiseks on lisaks vaja luba „Loe kliente”.",
-        "financeWrite": "Koonda finantskanded ning salvesta aruandlusseaded, eksportimised ja arveparandused. Panga CSV-failide läbivaatamine ja salvestatud aruandeeksportide lugemine nõuab mõlemat finantsulatust. Inimene impordib siiski väljavõtted heaks kiidab finantstegevused.",
+        "financeRead": "Loe valitud meeskonna finantskandeid, aruandeid ja valuutateisenduse eelvaateid vastavalt sinu õigustele. Kliendi andmete lugemiseks on lisaks vaja luba „Loe kliente”. Vaata panga CSV-failide eelvaadet, leia sobivaid kviitungeid ja laadi alla salvestatud aruandeid.",
+        "financeWrite": "Koonda finantskanded ning salvesta aruandlusseaded, eksportimised ja arveparandused. Inimene impordib siiski väljavõtted heaks kiidab finantstegevused.",
         "mailRead": "Otsi ja loe otsepostkiri postkastides, mille heaks kiidad või mille kontoseadistus muudab kättesaadavaks."
       },
       "missingScope": "Kutse ilma vajaliku ulatuseta tuleb tagasi tööriista tulemusena, mis nimetab küsitava ulatuse, mitte transpordivigana, nii et mudel saab teatada kasulikku asja, selle asemel et uuesti proovides seina vastu joosta.",
@@ -426,7 +426,7 @@
       "intro": "Mõned toimingud on eraldi tingimustega.",
       "items": [
         "Privaatsed käivitajad on nähtavad ainult oma omanikule ja tavaliselt töötavad tema nimel. Meeskonna ulatuses käivitajad töötavad tavaliselt agendi nimel. Sentry veebisilmukad ja töövoogude käivitajad omavad oma volitusi. MCP käivitajate muutmine nõuab ka organisatsiooni omaniku või administraatori juurdepääsu.",
-        "Uudiskirja aruanded on ainult lugemiseks. Uuesti saatmine loob paranduse. Enne kohaletoimetamist lahenda uus sihtrühm.",
+        "Uudiskirja aruanded on ainult lugemiseks. Enne kohaletoimetamist lahenda uus sihtrühm.",
         "Kiida dokumentide avaldamine Nessies heaks. Rahandustoimingud, nagu rahaliste tehingute registreerimine, aruannete kinnitamine ning arvete või krediitde väljastamine ja saatmine, nõuavad endiselt inimest."
       ]
     }
