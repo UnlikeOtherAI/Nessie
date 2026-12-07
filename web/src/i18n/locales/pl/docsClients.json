@@ -192,7 +192,7 @@
     "after": [
       "Eksport zawiera szczegóły wyciągów bankowych kończących się w wybranym okresie oraz linki do ich oryginałów. Gdy dane są dostępne, obejmuje też należności i rachunki dostawców do daty końcowej. Eksport wymienia sekcje, których nie udało się uwzględnić. Aby pobrać zapisany eksport zawierający należności, potrzebujesz dostępu do tych rekordów.",
       "Dla zespołu z zapisanymi należnościami możesz zamrozić eksport przed dodaniem konta kasowego. Potrzebujesz uprawnień do przeglądania i tworzenia zapisów kasowych oraz do odczytu należności zespołu.",
-      "Mając dostęp do eksportu danych płac, możesz dołączyć do pliku ZIP <strong>Koniec miesiąca</strong> zakończone naliczenia płac, które kończą się w wybranym miesiącu. Pliki płac zawierają sumy składników wynagrodzenia, listę płatności i paski wynagrodzeń. Otwórz zakończone naliczanie, aby pobrać jego plik ZIP z danymi płac osobno."
+      "W <strong>Koniec miesiąca</strong> upoważnieni użytkownicy z dostępem do eksportu mogą pobrać osobny plik ZIP z danymi płac. Pliki płac zawierają sumy składników wynagrodzenia, listę płatności i paski wynagrodzeń. Jeśli masz także dostęp do eksportu gotówki, możesz zdecydować o dołączeniu danych płac do pliku ZIP z gotówką. W zakończonej naliczeniu płac opcja Download for accountant zapisuje plik CSV ze składnikami wynagrodzenia i wszystkimi pominiętymi osobami wraz z ich notatkami."
     ]
   },
   "financeAccountingStatements": {

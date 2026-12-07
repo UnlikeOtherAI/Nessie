@@ -192,7 +192,7 @@
     "after": [
       "Export obsahuje podrobnosti o výpisech z bankovních účtů končících ve zvoleném období a odkazy na jejich originály. Pokud jsou k dispozici, zahrnuje také pohledávky a dodavatelské faktury až do koncového data. V exportu jsou uvedeny případné oddíly, které se nepodařilo zahrnout. Pro stažení uloženého exportu s pohledávkami potřebujete přístup k těmto záznamům.",
       "Pokud tým už eviduje pohledávky, můžete uložit pevnou kopii exportu ještě před přidáním peněžního účtu. Potřebujete oprávnění zobrazovat a vytvářet peněžní záznamy a číst pohledávky týmu.",
-      "Máte-li oprávnění k exportu mezd, můžete do ZIP souboru v části <strong>Měsíční uzávěrka</strong> zahrnout dokončené výplaty, jejichž období končí ve vybraném měsíci. Soubory obsahují součty mzdových položek, seznam plateb a výplatní pásky. Otevřením dokončené výplaty stáhnete její mzdový ZIP samostatně."
+      "Oprávnění exportéři mohou v části <strong>Měsíční uzávěrka</strong> stáhnout samostatný mzdový ZIP. Soubory obsahují součty mzdových položek, seznam plateb a výplatní pásky. Pokud máte také oprávnění k exportu hotovosti, můžete zvolit zahrnutí mezd do hotovostního ZIP. U dokončené výplaty uloží Download for accountant CSV soubor s mzdovými položkami a případně vyloučenými osobami včetně jejich poznámek."
     ]
   },
   "financeAccountingStatements": {

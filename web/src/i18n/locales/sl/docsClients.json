@@ -192,7 +192,7 @@
     "after": [
       "Izvoz vključuje podrobnosti bančnih izpiskov, ki se končajo v izbranem obdobju, in povezave do njihovih izvirnikov. Vključuje terjatve in račune dobaviteljev do končnega datuma, kadar so na voljo. Izvoz navaja vse razdelke, ki jih ni bilo mogoče vključiti. Za prenos shranjenega izvoza s terjatvami potrebujete dostop do teh zapisov.",
       "Za ekipo z zabeleženimi terjatvami lahko izvoz zamrznete, preden dodate denarni račun. Potrebujete dovoljenje za ogled in ustvarjanje denarnih zapisov ter za branje terjatev ekipe.",
-      "Z dovoljenjem za izvoz plač lahko v datoteko ZIP v razdelku <strong>Konec meseca</strong> vključite dokončane obračune za obdobja, ki se končajo v izbranem mesecu. Datoteke vključujejo seštevke po plačnih postavkah, seznam plačil in plačilne liste. V dokončanem obračunu lahko posebej prenesete njegov ZIP."
+      "V razdelku <strong>Konec meseca</strong> lahko upravičeni izvozniki prenesejo samostojno datoteko ZIP s plačami. Datoteke vključujejo seštevke po plačnih postavkah, seznam plačil in plačilne liste. Če imate tudi dostop do izvoza gotovine, lahko plače vključite v datoteko ZIP z gotovino. V dokončanem obračunu gumb „Prenesi za računovodjo“ shrani datoteko CSV z plačnimi postavkami in vsemi izločenimi osebami skupaj z njihovimi opombami."
     ]
   },
   "financeAccountingStatements": {

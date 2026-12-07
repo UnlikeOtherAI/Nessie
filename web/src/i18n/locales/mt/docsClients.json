@@ -192,7 +192,7 @@
     "after": [
       "L-esportazzjoni tinkludi dettalji tad-dikjarazzjonijiet bankarji li jispiċċaw fil-perjodu magħżul u links għall-oriġinali tagħhom. Tinkludi wkoll il-krediti u l-fatturi tal-fornituri sad-data tat-tmiem, meta jkunu disponibbli. L-esportazzjoni telenka kwalunkwe taqsima li ma setgħetx tinkludi. Biex tniżżel esportazzjoni salvata li fiha krediti, għandek bżonn aċċess għal dawk ir-rekords.",
       "Jekk it-tim għandu ammonti dovuti mill-klijenti li diġà ġew irreġistrati, tista’ tiffriża esportazzjoni qabel ma żżid kont tal-flus kontanti. Għandek bżonn permess biex tara u toħloq rekords tal-flus kontanti u biex taqra l-ammonti dovuti lit-tim.",
-      "B’aċċess għall-esportazzjoni tal-pagi, tista’ tinkludi kalkoli tal-pagi temmi li jispiċċaw fil-xahar magħżul fiż-<strong>ZIP tat-tmiem tax-xahar</strong>. Il-fajls tal-pagi jinkludu t-totali tal-elementi tal-paga, il-lista tal-ħlasijiet u r-rendikonti tal-paga. Iftaħ kalkolu temm biex tniżżel iż-ŻIP tal-pagi tiegħu separatament."
+      "Fit-<strong>ZIP tat-tmiem tax-xahar</strong>, dawk awtorizzati għall-esportazzjoni jistgħu jniżżlu ZIP separat tal-pagi. Il-fajls tal-pagi jinkludu t-totali tal-elementi tal-paga, il-lista tal-ħlasijiet u r-rendikonti tal-paga. Jekk għandek wkoll aċċess għall-esportazzjoni tal-flus kontanti, tista’ tagħżel tinkludi l-pagi fiż-ŻIP tal-flus kontanti. F’kalkolu tal-pagi temm, Niżżel għall-kontabilista jsaiva CSV bl-elementi tal-paga u kwalunkwe persuna utesa, flimkien man-noti tagħha."
     ]
   },
   "financeAccountingStatements": {

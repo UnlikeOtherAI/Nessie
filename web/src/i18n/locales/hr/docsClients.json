@@ -192,7 +192,7 @@
     "after": [
       "Izvoz uključuje pojedinosti izvoda banke koji završavaju u odabranom razdoblju te poveznice na njihove izvornike. Uključuje potraživanja i račune dobavljača do datuma završetka, kada su dostupni. Izvoz navodi sve odjeljke koje nije mogao uključiti. Za preuzimanje spremljenog izvoza s potraživanjima potreban vam je pristup tim zapisima.",
       "Za tim s evidentiranim potraživanjima možete zamrznuti izvoz prije dodavanja gotovinskog računa. Potrebno vam je dopuštenje za pregled i izradu gotovinskih zapisa te za čitanje potraživanja tima.",
-      "S pristupom izvozu obračuna plaća možete uključiti završene obračunske serije koje se završavaju u odabranom mjesecu u ZIP datoteku <strong>Kraj mjeseca</strong>. Datoteke obračuna plaća sadrže ukupne iznose stavki plaće, popis plaćanja i obračunske listiće. Otvorite završenu obračunsku seriju da njezin ZIP s obračunom plaća preuzete zasebno."
+      "Ovlašteni izvoznici mogu preuzeti zasebnu ZIP datoteku s obračunom plaća u <strong>Kraj mjeseca</strong>. Datoteke obračuna plaća sadrže ukupne iznose stavki plaće, popis plaćanja i obračunske listiće. Ako također imate pristup izvozu gotovine, možete odabrati uključivanje obračuna plaća u ZIP gotovine. U završenoj obračunskoj seriji, Preuzmi za računovoču sprema CSV datoteku sa stavkama plaće i svim osobama koje su ispuštene, uz njihove bilješke."
     ]
   },
   "financeAccountingStatements": {

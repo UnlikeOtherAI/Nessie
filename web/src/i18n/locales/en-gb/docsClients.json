@@ -192,7 +192,7 @@
     "after": [
       "The export includes details of bank statements ending in the selected period and links to their originals. It includes receivables and supplier bills through the end date when available. The export lists any sections it could not include. To download a saved export with receivables, you need access to those records.",
       "For a team with recorded receivables, you can freeze an export before adding a cash account. You need permission to view and create cash records and read the team’s receivables.",
-      "With payroll export access, you can include finished pay runs that end in the selected month in the <strong>Month end</strong> ZIP. The payroll files include pay-item totals, the payment list and payslips. Open a finished run to download its payroll ZIP separately."
+      "In <strong>Month end</strong>, authorised exporters can download a separate payroll ZIP. The payroll files include pay-item totals, the payment list and payslips. If you also have cash export access, you can choose to include payroll in the cash ZIP. In a finished pay run, Download for accountant saves a CSV with pay items and any people left out, with their notes."
     ]
   },
   "financeAccountingStatements": {

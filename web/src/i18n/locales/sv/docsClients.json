@@ -192,7 +192,7 @@
     "after": [
       "Exporten innehåller uppgifter om kontoutdrag som slutar i den valda perioden och länkar till originalen. Den innehåller kundfordringar och leverantörsfakturor till och med slutdatumet, när sådana finns tillgängliga. Exporten listar de avsnitt som den inte kunde ta med. För att ladda ner en sparad export med kundfordringar behöver du åtkomst till dessa poster.",
       "För ett team med registrerade kundfordringar kan du frysa en export innan du lägger till ett kassakonto. Du behöver behörighet att visa och skapa kassaposter och läsa teamets kundfordringar.",
-      "Med behörighet att exportera lön kan du ta med avslutade lönekörningar som slutar under den valda månaden i ZIP-filen <strong>Månadsslut</strong>. Lönefilerna innehåller summor per lönepost, betalningslistan och lönespecifikationer. Öppna en avslutad körning för att ladda ner dess löne-ZIP separat."
+      "Med behörighet att exportera lön kan du ladda ner en separat löne-ZIP i <strong>Månadsslut</strong>. Lönefilerna innehåller summor per lönepost, betalningslistan och lönespecifikationer. Om du också har behörighet att exportera kassa kan du välja att inkludera lönen i kassa-ZIP-filen. I en avslutad lönekörning sparar Download for accountant en CSV med löneposter och alla personer som utelämnats, tillsammans med deras anteckningar."
     ]
   },
   "financeAccountingStatements": {

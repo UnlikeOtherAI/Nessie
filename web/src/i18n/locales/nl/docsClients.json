@@ -192,7 +192,7 @@
     "after": [
       "De export bevat details van bankafschriften die in de geselecteerde periode eindigen, met links naar de originelen. Indien beschikbaar bevat de export ook debiteuren en leveranciersfacturen tot en met de einddatum. In de export staat welke onderdelen niet konden worden opgenomen. Om een opgeslagen export met debiteuren te downloaden, heb je toegang nodig tot die gegevens.",
       "Heeft je team vorderingen op klanten vastgelegd, dan kun je een export vastzetten voordat je een kasrekening toevoegt. Je hebt rechten nodig om kasboekingen te bekijken en aan te maken en om de vorderingen van het team in te zien.",
-      "Met toegang tot het exporteren van de loonadministratie kunt u afgeronde loonrunnen die in de geselecteerde maand eindigen opnemen in het ZIP-bestand <strong>Eind van de maand</strong>. De loonbestanden bevatten totalen per loonbestanddeel, de betalingslijst en loonstroken. Open een afgeronde run om het loonbestanden-ZIP apart te downloaden."
+      "In <strong>Eind van de maand</strong> kunnen gebruikers met exportbevoegdheid een apart loonbestanden-ZIP downloaden. De loonbestanden bevatten totalen per loonbestanddeel, de betalingslijst en loonstroken. Heeft u ook toegang tot cash-export, dan kunt u ervoor kiezen de loongegevens in de cash-ZIP op te nemen. In een afgeronde loonrun slaat Download voor de accountant een CSV-bestand op met loonbestanddelen en eventuele uitgeslotene personen, inclusief hun notities."
     ]
   },
   "financeAccountingStatements": {

@@ -192,7 +192,7 @@
     "after": [
       "Az exportálás tartalmazza a kiválasztott időszakban záruló banki kivonatok adatait, valamint hivatkozásokat az eredeti példányokra. Elérhetőség esetén tartalmazza a követeléseket és a szállítói számlákat a záró dátumig. Az export felsorolja azokat a szakaszokat, amelyeket nem tudott beépíteni. A követeléseket tartalmazó mentett exportot csak akkor tudja letölteni, ha hozzáfér ezekhez a nyilvántartásokhoz.",
       "Olyan csapat számára, amelynek rögzített követelései vannak, a pénztárszámla hozzáadása előtt exportot fagyaszthat be. A pénztári bejegyzések megtekintéséhez és létrehozásához, valamint a csapat követeléseinek olvasásához engedélyre van szüksége.",
-      "A bérszámfejtés exportálásához való hozzáféréssel beleveheti a <strong>Hónap vége</strong> ZIP-be azokat a befejezett bérfizetéseket, amelyek a kiválasztott hónapban zárulnak. A bérszámfejtési fájlok tartalmazzák a bérelemek összegzését, a fizetési listát és a bérjegyzékeket. Egy befejezett bérfizetés megnyitásával külön is letöltheti annak bérszámfejtési ZIP-jét."
+      "<strong>Hónap vége</strong> alatt a jogosult exportálók letölthetnek egy külön bérszámfejtési ZIP-et. A bérszámfejtési fájlok tartalmazzák a bérelemek összegzését, a fizetési listát és a bérjegyzékeket. Ha pénzügyi export hozzáférése is van, választhatja, hogy a bérszámfejtést is beleveszi a pénzügyi ZIP-be. Egy befejezett bérfizetésben a Pénzügyi könyvelőnek letöltés egy CSV-t ment a bérjegyzékekről és a kimaradt emberekről, a hozzájuk fűzött jegyzetekkel együtt."
     ]
   },
   "financeAccountingStatements": {

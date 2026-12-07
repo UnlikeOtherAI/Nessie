@@ -192,7 +192,7 @@
     "after": [
       "Dışa aktarım, seçilen dönemde sona eren banka ekstrelerinin ayrıntılarını ve bunların asıl nüshalarına bağlantıları içerir. Mevcut olduğunda, bitiş tarihine kadar olan alacakları ve tedarikçi faturalarını da kapsar. Dışa aktarım, dahil edilemeyen bölümleri listeler. Alacakları içeren kaydedilmiş bir dışa aktarımı indirmek için bu kayıtlara erişiminizin olması gerekir.",
       "Kayıtlı alacakları olan bir ekip için, bir nakit hesabı eklemeden önce bir dışa aktarımı dondurabilirsiniz. Nakit kayıtlarını görüntüleme ve oluşturma ile ekibin alacaklarını okuma iznine ihtiyacınız vardır.",
-      "Bordro dışa aktarma erişiminizle, seçtiğiniz ayda biten tamamlanmış bordro dönemlerini <strong>Ay sonu</strong> ZIP dosyasına dahil edebilirsiniz. Bordro dosyaları bordro kalemi toplamlarını, ödeme listesini ve bordroları içerir. Bir dönemi ayrı olarak indirmek için tamamlanmış dönemin bordro ZIP dosyasını açın."
+      "Bordro dışa aktarma erişiminizle <strong>Ay sonu</strong> bölümünde ayrı bir bordro ZIP dosyası indirebilirsiniz. Bordro dosyaları bordro kalemi toplamlarını, ödeme listesini ve bordroları içerir. Kasa dışa aktarma erişiminiz de varsa, bordroyu kasa ZIP dosyasına dahil etmeyi seçebilirsiniz. Tamamlanmış bir bordro döneminde Download for accountant, bordro kalemlerini ve hariç tutulan kişileri notlarıyla birlikte içeren bir CSV kaydeder."
     ]
   },
   "financeAccountingStatements": {

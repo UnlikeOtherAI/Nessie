@@ -192,7 +192,7 @@
     "after": [
       "Eksporti përfshin detajet e pasqyrave bankare që përfundojnë brenda periudhës së zgjedhur, si dhe lidhje me origjinalet e tyre. Përfshin llogaritë e arkëtueshme dhe faturat e furnitorëve deri në datën e përfundimit, kur ato janë të disponueshme. Eksporti liston çdo seksion që nuk mundi të përfshihej. Për të shkarkuar një eksport të ruajtur me llogaritë e arkëtueshme, ju duhet akses te ato regjistrime.",
       "Për një ekip me llogari të arkëtueshme të regjistruara, mund të ngrini një eksport përpara shtimit të një llogarie arke. Ju duhet leje për të parë dhe krijuar regjistrime arke, si dhe për të lexuar llogaritë e arkëtueshme të ekipit.",
-      "Me qasje në eksportimin e pagave, mund të përfshini llogaritjet e pagave të përfunduara që mbarojnë në muajin e përzgjedhur te ZIP-i i <strong>Mbarimit të muajit</strong>. Skedarët e pagave përfshijnë totalet e artikujve të pagesës, listën e pagesave dhe fletët e pagës. Hapni një llogaritje të përfunduar për të shkarkuar ZIP-in e pagave të saj veçmas."
+      "Te <strong>Mbarimit të muajit</strong>, përdoruesit e autorizuar për eksport mund të shkarkojnë veçmas një skedar ZIP me pagat. Skedarët e pagave përfshijnë totalet e artikujve të pagesës, listën e pagesave dhe fletët e pagës. Nëse keni qasje edhe në eksportimin e parave të gatshme, mund t'i përfshini pagat në skedarin ZIP me para të gatshme. Në një llogaritje pagash të përfunduar, butoni \"Shkarko për kontabilistin\" ruan një CSV me artikujt e pagesës dhe çdo person të përjashtuar, bashkë me shënimet e tyre."
     ]
   },
   "financeAccountingStatements": {

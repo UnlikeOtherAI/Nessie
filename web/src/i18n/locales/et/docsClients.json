@@ -192,7 +192,7 @@
     "after": [
       "Eksport sisaldab valitud perioodi lõppevate pangaväljavõtete andmeid ja linke nende originaalidele. Kui andmed on saadaval, sisaldab eksport nõudeid ja tarnijate arveid kuni lõppkuupäevani. Eksport loetleb kõik jaotised, mida ei õnnestunud lisada. Salvestatud ekspordi allalaadimiseks, mis sisaldab nõudeid, peate omama juurdepääsu nendele kirjetele.",
       "Meeskonnale, kellel on salvestatud nõuded, saab enne kassakonto lisamist eksporti külmutada. Vaja on luba kassakirjete vaatamiseks ja loomiseks ning meeskonna nõuete lugemiseks.",
-      "Kui teil on palgaarvestuse eksportimise luba, saate kaasata lõpetatud palgaarvestused, mis lõppevad valitud kuus, <strong>Kuu lõpp</strong> ZIP-faili. Palgaarvestuse failid sisaldavad palgakomponentide summasid, makse nimekirja ja palgalehti. Avage lõpetatud arvestus ja laadige selle palgaarvestuse ZIP eraldi alla."
+      "Kui teil on palgaarvestuse eksportimise luba, saavad volitatud eksportijad alla laadida eraldi palgaarvestuse ZIP-faili. Palgaarvestuse failid sisaldavad palgakomponentide summasid, makse nimekirja ja palgalehti. Kui teil on ka sularahaeksordi ligipääs, saate valida, et palgaarvestus lisataks sularaha ZIP-faili. Lõpetatud palgaarvestuses salvestab nupp <strong>Kuu lõpp</strong> CSV-faili palgakomponentide ja võimalikest välistatud inimeste koos nende märkustega."
     ]
   },
   "financeAccountingStatements": {

@@ -192,7 +192,7 @@
     "after": [
       "Izvoz obuhvata detalje bankovnih izvoda koji se završavaju u izabranom periodu i veze ka njihovim originalima. Uključuje potraživanja i račune dobavljača zaključno sa krajnjim datumom, kada je dostupan. Izvoz navodi sve odeljke koje nije mogao da uključi. Da biste preuzeli sačuvani izvoz sa potraživanjima, potreban vam je pristup tim zapisima.",
       "Za tim sa zabeleženim potraživanjima možete zamrznuti izvoz pre dodavanja računa za gotovinu. Potrebna su vam dopuštenja da pregledate i kreirate zapise o gotovini i da čitate potraživanja tima.",
-      "Sa ovlašćenjem za izvoz obračuna zarada možete uključiti završene obračune zarada koji se završavaju u izabranom mesecu u ZIP arhivu <strong>Kraj meseca</strong>. Datoteke obračuna zarada sadrže ukupne iznose po stavkama zarade, listu isplata i obračunske listiće. Otvorite završen obračun da biste njegovo ZIP arhivu sa obračunom zarada preuzeli odvojeno."
+      "U odeljku <strong>Kraj meseca</strong>, ovlašćeni korisnici za izvoz mogu preuzeti zasebnu ZIP arhivu sa obračunom zarada. Datoteke obračuna zarada sadrže ukupne iznose po stavkama zarade, listu isplata i obračunske listiće. Ako takođe imate pristup izvozu gotovine, možete uključiti obračune zarada u ZIP arhivu sa gotovinom. U završenom obračunu zarada, dugme „Preuzmi za računovođu“ čuva CSV fajl sa stavkama zarade i svim izostavljenim osobama, zajedno sa njihovim beleškama."
     ]
   },
   "financeAccountingStatements": {

@@ -192,7 +192,7 @@
     "after": [
       "Eksportuojami bankinių išrašų, kurie baigiasi pasirinktu laikotarpiu, duomenys ir nuorodos į jų originalus. Kai įmanoma, eksportas apima gautinas sumas ir tiekėjų sąskaitas iki pabaigos datos. Eksporte nurodomos visos skiltys, kurių nepavyko įtraukti. Norint atsisiųsti išsaugotą eksportą su gautinomis sumomis, reikia turėti prieigą prie tų įrašų.",
       "Komandai, turinčiai įrašytas gautinas sumas, prieš pridedant pinigų sąskaitą galima užšaldyti eksportą. Reikia leidimo peržiūrėti ir kurti kasos įrašus bei skaityti komandos gautinas sumas.",
-      "Turėdami atlyginimų eksporto prieigą galite įtraukti į <strong>Mėnesio pabaigos</strong> ZIP failą tuos baigtus atlyginimo skaičiavimus, kurie baigiasi pasirinktą mėnesį. Atlyginimo failuose yra atlyginimo elementų sumos, mokėjimų sąrašas ir atlyginimo lapai. Atverkite baigtą skaičiavimą, kad atsisiųstumėte jo atlyginimo ZIP failą atskirai."
+      "Skiltyje <strong>Mėnesio pabaigos</strong> darbo užmokesčio eksportavimo teisę turintys naudotojai gali atsisiųsti atskirą darbo užmokesčio ZIP failą. Atlyginimo failuose yra atlyginimo elementų sumos, mokėjimų sąrašas ir atlyginimo lapai. Jei galite eksportuoti ir pinigų apskaitos duomenis, galite įtraukti darbo užmokestį į pinigų apskaitos ZIP failą. Užbaigtame darbo užmokesčio skaičiavime pasirinkę „Atsisiųsti buhalteriui“, gausite CSV failą su darbo užmokesčio elementais ir į skaičiavimą neįtrauktų asmenų pastabomis."
     ]
   },
   "financeAccountingStatements": {

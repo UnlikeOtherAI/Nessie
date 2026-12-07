@@ -192,7 +192,7 @@
     "after": [
       "Eksporten indeholder oplysninger om kontoudtog, der slutter i den valgte periode, samt links til originalerne. Den omfatter tilgodehavender og leverandørfakturaer frem til slutdatoen, når de er tilgængelige. Eksporten viser de afsnit, den ikke kunne medtage. For at downloade en gemt eksport med tilgodehavender skal du have adgang til disse poster.",
       "For et team med registrerede tilgodehavender kan du gemme en eksport, før du tilføjer en kontantkonto. Du skal have tilladelse til at se og oprette bogføringsposter for kontanter og til at læse teamets tilgodehavender.",
-      "Med adgang til løseksport kan du medtage afsluttede lønkørsler, der slutter i den valgte måned, i ZIP-filen <strong>Månedsafslutning</strong>. Lørfilerne indeholder summer pr. lønpost, betalingslisten og lønsedler. Åbn en afsluttet kørsel for at downloade dens løn-ZIP separat."
+      "Med adgang til løseksport kan autoriserede eksportører downloade en separat løn-ZIP. Lønfilerne indeholder summer pr. Hvis du også har adgang til kontanteksport, kan du vælge at medtage løn i kontant-ZIP-filen. I en afsluttet lønkørsel gemmer knappen <strong>Månedsafslutning</strong> en CSV med lønposter og eventuelle personer, der er blevet udeladt, sammen med deres noter."
     ]
   },
   "financeAccountingStatements": {
