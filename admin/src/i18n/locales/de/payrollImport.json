@@ -58,5 +58,13 @@
   "duplicate": "Bereits am {{date}} importiert.",
   "failure": "Änderung nicht bestätigt. Vor einem neuen Versuch Importverlauf und Abrechnung prüfen.",
   "mapError": "Spaltenzuordnung und Pflichtfelder prüfen.",
-  "readError": "Lohndaten konnten nicht gelesen werden. Format, Größe und Zugriff prüfen."
+  "readError": "Lohndaten konnten nicht gelesen werden. Format, Größe und Zugriff prüfen.",
+  "history": "Frühere Importe",
+  "noHistory": "Noch keine Importe.",
+  "loadingHistory": "Frühere Importe werden geladen…",
+  "reload": "Verlauf neu laden",
+  "usedInRun": "Ein Abrechnungslauf verwendet diese Beschäftigungsbedingungen. Der Import kann nicht rückgängig gemacht werden.",
+  "laterRecords": "Spätere Abrechnungsdaten verwenden Angaben aus diesem Import. Er kann nicht rückgängig gemacht werden.",
+  "runClosed": "Dieser Abrechnungslauf ist kein Entwurf mehr. Der Import kann nicht rückgängig gemacht werden.",
+  "entryChanged": "Ein importierter Abrechnungseintrag wurde inzwischen geändert. Der Import kann nicht rückgängig gemacht werden."
 }

@@ -160,10 +160,24 @@ requireDb('people imports match pay numbers within one employer and can be undon
   const otherChoices = { ...choices, employerId: f.employerId, decisions: [] }
   const second = (await post('check', { source, choices: otherChoices })).json().data
   assert.equal(second.rows[0].status, 'ready')
-  const added = await post('apply', { source, choices: otherChoices, token: second.token, key: randomUUID() })
+  const secondId = randomUUID()
+  const added = await post('apply', { source, choices: otherChoices, token: second.token, key: secondId })
   assert.equal(added.statusCode, 200, added.body)
+  const historyPath = base + '/imports/people/history'
+  const list = async () => (await f.app.inject(historyPath)).json().data as
+    { id: string; undone: boolean; canUndo: boolean; undoBlocked?: string }[]
+  assert.equal((await list()).find(row => row.id === key)?.canUndo, true)
+  assert.deepEqual((await f.app.inject(historyPath + '?id=' + key)).json().data.source, source)
+  const periodId = await f.seed({ action: 'period', employerId: f.employerId, startOn: '2027-03-01',
+    endOn: '2027-03-31', payOn: '2027-04-05', taxPayOn: '2027-04-06', currency: 'GBP' })
+  await f.seed({ action: 'entry', periodId, employeeId, version: 1, sourceReference,
+    lines: [{ kind: 'earning', label: 'Base', amount: '1500' }] })
+  assert.equal((await list()).find(row => row.id === secondId)?.undoBlocked, 'usedInRun')
+  assert.equal((await post('undo', { id: secondId, key: randomUUID() })).statusCode, 409)
   const undone = await post('undo', { id: key, key: randomUUID() })
   assert.equal(undone.statusCode, 200, undone.body)
+  assert.equal((await list()).find(row => row.id === key)?.undone, true)
+  assert.equal((await list()).find(row => row.id === key)?.canUndo, false)
   assert.equal(await f.db.payrollEmployee.count({ where: { bookId: f.book.id, employeeNumber: 'EMP-42' } }), 1)
 })
 

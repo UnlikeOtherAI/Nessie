@@ -58,5 +58,13 @@
   "duplicate": "Ya se importó el {{date}}.",
   "failure": "No se pudo confirmar el cambio. Revise el historial y la nómina antes de reintentar.",
   "mapError": "Revise las columnas asignadas y los campos obligatorios.",
-  "readError": "No se pudieron leer las filas. Revise el formato, tamaño y acceso."
+  "readError": "No se pudieron leer las filas. Revise el formato, tamaño y acceso.",
+  "history": "Importaciones anteriores",
+  "noHistory": "Aún no hay importaciones.",
+  "loadingHistory": "Cargando importaciones anteriores…",
+  "reload": "Volver a cargar el historial",
+  "usedInRun": "Una nómina utiliza estas condiciones laborales. No se puede deshacer la importación.",
+  "laterRecords": "Hay registros de nómina posteriores que usan datos de esta importación. No se puede deshacer.",
+  "runClosed": "Esta nómina ya no es un borrador. No se puede deshacer la importación.",
+  "entryChanged": "Se ha modificado una partida de nómina importada. No se puede deshacer la importación."
 }

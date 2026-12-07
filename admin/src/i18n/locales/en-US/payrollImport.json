@@ -58,5 +58,13 @@
   "duplicate": "Already imported on {{date}}.",
   "failure": "Could not confirm the change. Check import history and the current run before trying again.",
   "mapError": "Check the column assignments and required fields.",
-  "readError": "Could not read these payroll rows. Check file format, size and access."
+  "readError": "Could not read these payroll rows. Check file format, size and access.",
+  "history": "Past imports",
+  "noHistory": "No imports yet.",
+  "loadingHistory": "Loading past imports…",
+  "reload": "Reload history",
+  "usedInRun": "A pay run uses these employment terms. This import cannot be undone.",
+  "laterRecords": "Later payroll records use details from this import. This import cannot be undone.",
+  "runClosed": "This pay run is no longer a draft. Its import cannot be undone.",
+  "entryChanged": "An imported pay entry has since changed. This import cannot be undone."
 }
