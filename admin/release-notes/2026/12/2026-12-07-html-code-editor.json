@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "title": "Edit HTML mockups in a code editor beside their preview",
+  "title": "Edit HTML mockups with an agent chat, a code editor and a live preview",
   "changes": [
     "An HTML file in Documents opens with three views: Preview, Code and Side by side. Side by side shows the page updating as you type.",
     "Code is an editor with line numbers, colours for HTML, CSS and JavaScript, find and replace, undo and tag completion. Ctrl+S or Cmd+S saves.",
