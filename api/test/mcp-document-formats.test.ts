@@ -193,7 +193,9 @@ databaseTest('external MCP retains the uploaded ZIP when extraction fails', asyn
 })
 
 databaseTest('a compact literal edit preserves a 4.75 MB HTML original', async (t) => {
-  const { prisma, organizationId, userId, actorContext, fileService, provider, project, space, call } = await documentFixture(t)
+  const {
+    prisma, organizationId, userId, actorContext, fileService, provider, project, space, call,
+  } = await documentFixture(t)
   const find = '<p>Draft</p>'
   const replace = '<p>Approved ✓</p>'
   const head = '\uFEFF<!doctype html>\r\n'
