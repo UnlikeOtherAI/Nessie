@@ -59,3 +59,13 @@ The focused gate is `pnpm exec turbo run test:finance-payroll --filter=@nessie/s
 ## Adding a jurisdiction or tax year
 
 Register a country calculator with a `PayrollPolicyPeriod` containing the ISO country, currency, inclusive effective dates and immutable version. The entry point requires exactly one policy matching country and pay date. Each calculator owns its eligibility schema, calculation order, local tables, precision rules and official reference cases. Preserve older versions and introduce a new effective period when the rules change. An EU country can supply its own payroll calendar, social insurance and withholding rules through the same registration point. Only GB has a registered policy.
+
+## Staff calculation and country details
+
+Finance › People on payroll › Tax and insurance details shows the fields from the country rules in force on the selected date. An explicit confirmation is required for each eligibility condition. The source and effective date stay with each recorded value. Staff can leave a value unknown. Enter opening balances and payment-specific conditions for the actual pay date. A later pay date requires fresh evidence for those fields.
+
+In a draft run, preview uses the selected employee’s dated terms, the pay period, pay date and saved details. Confirm the base pay is the full gross amount for this payment. A pay change within the period, an unsupported profile or missing details prevents calculation. Use the provider’s figures when the rule does not cover the payment. A completed calculation shows employee deductions and employer costs separately. Allowances that already reduced taxable pay appear as information.
+
+The staff HTTP contract is exported from `@nessie/schemas/finance-payroll-live`. Read and append employee details at `/api/finance/payroll/people/:workerId/country-facts`. The read takes `asOf`; the append requires the revision for its effective date, the country, rules version, source and changed fields. Saving another value for the same date keeps the earlier evidence. Every read and write checks current payroll grants inside the selected team. The staff route declines access to a person's own linked tax record pending a purpose-specific self-service identity check.
+
+Preview and apply use `/api/finance/payroll/runs/:runId/people/:workerId/calculation/preview` and `/apply` under the same calculation path. Both require the displayed draft version. Apply also takes the preview token and a UUID retry key. The server recomputes under the run lock and checks the employee, actor, pay terms, dated evidence and calculated result before saving. The run audit records the rules version, source fact revisions and the amounts used. A change after preview requires a new preview.
