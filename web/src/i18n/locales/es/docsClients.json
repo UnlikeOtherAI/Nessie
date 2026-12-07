@@ -185,7 +185,7 @@
     "after": [
       "La exportación incluye el detalle de los extractos bancarios que finalizan en el periodo seleccionado, así como enlaces a sus originales. Incluye las cuentas por cobrar y las facturas de proveedor hasta la fecha de fin, cuando estén disponibles. La exportación indica las secciones que no ha podido incluir. Para descargar una exportación guardada con cuentas por cobrar, necesita tener acceso a esos registros.",
       "Para un equipo con cuentas por cobrar registradas, puede congelar una exportación antes de añadir una cuenta de caja. Necesita permiso para ver y crear registros de caja, y para leer las cuentas por cobrar del equipo.",
-      "Con acceso a la exportación de nóminas, puede incluir en el ZIP de <strong>Cierre mensual</strong> los procesos de pago finalizados que terminen en el mes seleccionado. Los archivos de nómina incluyen los totales por concepto de pago, la lista de pagos y las nóminas. Abra un proceso finalizado para descargar su ZIP de nóminas por separado."
+      "Con acceso a la exportación de nóminas, los usuarios autorizados para exportar pueden descargar un ZIP de nóminas por separado. Los archivos de nómina incluyen los totales por concepto de pago, la lista de pagos y las nóminas. Si también tiene acceso a la exportación de efectivo, puede elegir incluir la nómina en el ZIP de efectivo. En un proceso de pago finalizado, <strong>Cierre mensual</strong> guarda un CSV con los conceptos de pago y las personas excluidas junto con sus notas."
     ]
   },
   "financeAccountingStatements": {

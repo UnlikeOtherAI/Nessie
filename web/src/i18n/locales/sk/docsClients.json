@@ -185,7 +185,7 @@
     "after": [
       "Export obsahuje údaje o bankových výpisoch končiacich vo vybranom období a odkazy na ich originály. Ak sú k dispozícii, zahŕňa pohľadávky a dodávateľské faktúry až do koncového dátumu. Export uvádza všetky sekcie, ktoré nemohol zahrnúť. Na stiahnutie uloženého exportu s pohľadávkami potrebujete prístup k týmto záznamom.",
       "Pre tím so zaznamenanými pohľadávkami môžete zmraziť export pred pridaním pokladničného účtu. Potrebujete oprávnenie zobraziť a vytvárať pokladničné záznamy a čítať pohľadávky tímu.",
-      "S oprávnením na export miezd môžete do súboru ZIP v časti <strong>Koniec mesiaca</strong> zahrnúť dokončené výplaty za obdobia končiace vo vybranom mesiaci. Súbory obsahujú súčty mzdových položiek, zoznam platieb a výplatné pásky. Otvorte dokončenú výplatu a stiahnite jej mzdový ZIP samostatne."
+      "V časti <strong>Koniec mesiaca</strong> môžu oprávnení používatelia na export stiahnuť samostatný mzdový súbor ZIP. Súbory obsahujú súčty mzdových položiek, zoznam platieb a výplatné pásky. Ak máte aj prístup na export hotovosti, môžete zahrnúť mzdy do hotovostného súboru ZIP. V dokončenej výplate uloží tlačidlo „Stiahnuť pre účtovníka“ súbor CSV s mzdovými položkami a všetkými vylúčenými osobami spolu s ich poznámkami."
     ]
   },
   "financeAccountingStatements": {

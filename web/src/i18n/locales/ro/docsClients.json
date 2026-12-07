@@ -185,7 +185,7 @@
     "after": [
       "Exportul include detaliile extraselor bancare încheiate în perioada selectată și legăturile către originalele acestora. Include creanțele și facturile furnizorilor până la data de încheiere, atunci când sunt disponibile. Exportul enumeră secțiunile pe care nu le-a putut include. Pentru a descărca un export salvat care conține creanțe, aveți nevoie de acces la aceste înregistrări.",
       "Pentru o echipă cu creanțe înregistrate, puteți îngheța un export înainte de adăugarea unui cont de numerar. Aveți nevoie de permisiunea de a vedea și de a crea înregistrări de numerar și de a citi creanțele echipei.",
-      "Cu acces la exportul salariilor, puteți include în arhiva ZIP <strong>Sfârșitul lunii</strong> execuțiile de salarizare finalizate care se termină în luna selectată. Fișierele de salarizare includ totalurile pe elemente salariale, lista de plăți și fluturașii de salariu. Deschideți o execuție finalizată pentru a îi descărca separat arhiva ZIP de salarizare."
+      "În <strong>Sfârșitul lunii</strong>, utilizatorii cu drepturi de export pot descărca o arhivă ZIP separată de salarizare. Fișierele de salarizare includ totalurile pe elemente salariale, lista de plăți și fluturașii de salariu. Dacă aveți și acces la exportul de numerar, puteți alege să includeți salarizarea în arhiva ZIP de numerar. Într-o execuție de salarizare finalizată, Download for accountant salvează un CSV cu elementele de salarizare și orice persoane excluse, împreună cu notele acestora."
     ]
   },
   "financeAccountingStatements": {

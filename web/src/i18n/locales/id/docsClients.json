@@ -185,7 +185,7 @@
     "after": [
       "Ekspor mencakup rincian rekening koran bank yang berakhir pada periode yang dipilih beserta tautan ke dokumen aslinya. Ekspor juga mencakup piutang dan tagihan pemasok hingga tanggal akhir, jika tersedia. Ekspor mencantumkan bagian apa pun yang tidak dapat disertakan. Untuk mengunduh ekspor tersimpan yang berisi piutang, Anda memerlukan akses ke catatan tersebut.",
       "Untuk tim yang memiliki piutang tercatat, Anda dapat membekukan ekspor sebelum menambahkan akun kas. Anda memerlukan izin untuk melihat dan membuat catatan kas serta membaca piutang tim.",
-      "Dengan akses ekspor penggajian, Anda dapat menyertakan proses penggajian selesai yang berakhir pada bulan yang dipilih dalam ZIP <strong>Akhir bulan</strong>. File penggajian tersebut mencakup total item gaji, daftar pembayaran, dan slip gaji. Buka proses penggajian yang sudah selesai untuk mengunduh ZIP penggajiannya secara terpisah."
+      "Di <strong>Akhir bulan</strong>, pengguna dengan izin ekspor yang sah dapat mengunduh ZIP penggajian secara terpisah. File penggajian tersebut mencakup total item gaji, daftar pembayaran, dan slip gaji. Jika Anda juga memiliki akses ekspor kas, Anda dapat memilih untuk menyertakan penggajian dalam ZIP kas. Di proses penggajian yang sudah selesai, Unduh untuk akuntan menyimpan CSV berisi item gaji dan orang-orang yang tidak disertakan beserta catatan mereka."
     ]
   },
   "financeAccountingStatements": {

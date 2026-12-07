@@ -185,7 +185,7 @@
     "after": [
       "Eksportā ir informācija par bankas izrakstiem, kas beidzas izvēlētajā periodā, un saites uz to oriģinālajiem ierakstiem. Ja tie ir pieejami, eksportā iekļauti debitoru parādi un piegādātāju rēķini līdz beigu datumam. Eksportā norādītas visas sadaļas, kuras nevarēja iekļaut. Lai lejupielādētu saglabātu eksportu ar debitoru parādiem, jums nepieciešama piekļuve šiem ierakstiem.",
       "Komandai, kurai ir reģistrēti debitoru parādi, pirms naudas konta pievienošanas var iesaldēt eksportu. Nepieciešama atļauja skatīt un izveidot kases ierakstus un lasīt komandas debitoru parādus.",
-      "Ja jums ir algas eksportēšanas piekļuve, <strong>Mēneša beigās</strong> ZIP varat iekļaut pabeigtus algas aprēķinus, kas beidzas izvēlētajā mēnesī. Algas failos ir algas pozīciju kopsummas, izmaksu saraksts un algas lapas. Atveriet pabeigtu algas aprēķinu, lai atsevišķi lejupielādētu tā algas ZIP."
+      "Sadaļā <strong>Mēneša beigās</strong> pilnvarotie eksportētāji var lejupielādēt atsevišķu algas ZIP. Algas failos ir algas pozīciju kopsummas, izmaksu saraksts un algas lapas. Ja jums ir arī naudas līdzekļu eksportēšanas piekļuve, varat izvēlēties iekļaut algas naudas līdzekļu ZIP. Pabeigtā algas aprēķina izmaksā pogas Lejupielādēt grāmatvedim CSV saglabā algas pozīcijas un jebkuras neiekļautās personas ar to piezīmēm."
     ]
   },
   "financeAccountingStatements": {

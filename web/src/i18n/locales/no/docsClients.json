@@ -185,7 +185,7 @@
     "after": [
       "Eksporten inkluderer detaljer om kontoutskrifter som slutter i den valgte perioden, og lenker til originalene. Den inkluderer kundefordringer og leverandørfakturaer til og med sluttdatoen, når de er tilgjengelige. Eksporten viser alle deler den ikke kunne ta med. For å laste ned en lagret eksport med kundefordringer trenger du tilgang til disse postene.",
       "For et team med registrerte kundefordringer kan du fryse en eksport før du legger til en kontantkonto. Du trenger tillatelse til å se og opprette kontantposter og lese teamets kundefordringer.",
-      "Med rettigheter til å eksportere lønn kan du ta med fullførte lønnskjøringer som slutter i den valgte måneden, i ZIP-filen for <strong>Månedsavslutning</strong>. Lønnsfilene inneholder summerte lønnsposter, betalingslisten og lønnsslipper. Åpne en fullført kjøring for å laste ned lønns-ZIP-filen for den separat."
+      "I <strong>Månedsavslutning</strong> kan brukere med eksportrettigheter laste ned en egen lønns-ZIP-fil. Lønnsfilene inneholder summerte lønnsposter, betalingslisten og lønnsslipper. Har du også tilgang til kontanteksport, kan du velge å inkludere lønn i kontant-ZIP-filen. I en fullført lønnskjøring lagrer Download for accountant en CSV med lønnsposter og eventuelle utelatte personer, med notatene deres."
     ]
   },
   "financeAccountingStatements": {

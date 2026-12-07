@@ -185,7 +185,7 @@
     "after": [
       "Der Export enthält Details der Kontoauszüge, die im ausgewählten Zeitraum enden, sowie Links zu deren Originalen. Er umfasst Forderungen und Lieferantenrechnungen bis zum Enddatum, soweit verfügbar. Der Export listet alle Abschnitte auf, die nicht aufgenommen werden konnten. Um einen gespeicherten Export mit Forderungen herunterzuladen, benötigen Sie Zugriff auf diese Datensätze.",
       "Für ein Team mit erfassten Forderungen können Sie einen Export einfrieren, bevor Sie ein Kassenkonto hinzufügen. Sie benötigen die Berechtigung, Kassenbuchungen anzuzeigen und zu erstellen, und die Berechtigung, die Forderungen des Teams zu lesen.",
-      "Mit einer Berechtigung für den Export der Lohnabrechnung können Sie abgeschlossene Abrechnungsläufe, die im ausgewählten Monat enden, in die ZIP-Datei <strong>Monatsabschluss</strong> aufnehmen. Die Dateien zur Lohnabrechnung enthalten Summen der Lohnbestandteile, die Zahlungsliste und die Gehaltsabrechnungen. Öffnen Sie einen abgeschlossenen Lauf, um seine ZIP-Datei zur Lohnabrechnung separat herunterzuladen."
+      "Mit einer Berechtigung für den Export der Lohnabrechnung können autorisierte Exportierende eine separate ZIP-Datei zur Lohnabrechnung herunterladen. Die Dateien zur Lohnabrechnung enthalten Summen der Lohnbestandteile, die Zahlungsliste und die Gehaltsabrechnungen. Wenn Sie zusätzlich Zugriff auf den Export der Kasse haben, können Sie auswählen, ob die Lohnabrechnung in die Kassen-ZIP-Datei aufgenommen werden soll. In einem abgeschlossenen Abrechnungslauf speichert die Schaltfläche <strong>Monatsabschluss</strong> eine CSV mit den Lohnbestandteilen und allen ausgeschlossenen Personen inklusive ihrer Notizen."
     ]
   },
   "financeAccountingStatements": {

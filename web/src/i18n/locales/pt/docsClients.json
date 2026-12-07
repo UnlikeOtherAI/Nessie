@@ -185,7 +185,7 @@
     "after": [
       "A exportação inclui os detalhes dos extratos bancários que terminam no período selecionado, com ligações para os respetivos originais. Inclui as contas a receber e as faturas de fornecedores até à data de fim, quando disponíveis. A exportação indica as secções que não foi possível incluir. Para transferir uma exportação guardada com contas a receber, é necessário ter acesso a esses registos.",
       "Para uma equipa com contas a receber registadas, pode congelar uma exportação antes de adicionar uma conta de caixa. É necessário ter permissão para ver e criar registos de caixa e ler as contas a receber da equipa.",
-      "Com acesso à exportação do processamento salarial, pode incluir no ZIP de <strong>Fim de mês</strong> os processamentos salariais concluídos que terminam no mês selecionado. Os ficheiros de processamento salarial incluem os totais por item salarial, a lista de pagamentos e os recibos de vencimento. Abra um processamento concluído para transferir separadamente o seu ZIP de processamento salarial."
+      "Em <strong>Fim de mês</strong>, os utilizadores com permissão de exportação podem transferir um ZIP de processamento salarial separado. Os ficheiros de processamento salarial incluem os totais por item salarial, a lista de pagamentos e os recibos de vencimento. Se também tiver acesso à exportação de numerário, pode optar por incluir o processamento salarial no ZIP de numerário. Num processamento salarial concluído, Download for accountant guarda um CSV com os itens salariais e quaisquer pessoas excluídas, com as respetivas notas."
     ]
   },
   "financeAccountingStatements": {

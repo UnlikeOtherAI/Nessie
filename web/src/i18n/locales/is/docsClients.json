@@ -185,7 +185,7 @@
     "after": [
       "Útflutningurinn inniheldur upplýsingar um bankayfirlit sem ná yfir valið tímabil og tengla á frumritin. Hann nær til krafna og reikninga birgja fram til lokadagsetningar, þegar þeir liggja fyrir. Í útflutningnum er listi yfir hluta sem ekki var hægt að taka með. Til að sækja vistaðan útflutning með kröfum þarf aðgang að þeim skjölum.",
       "Fyrir teymi með skráðar kröfur er hægt að frysta útflutning áður en peningareikningi er bætt við. Til þess þarf heimild til að skoða og búa til kassafærslur og til að lesa kröfur teymisins.",
-      "Með aðgang að útflutningi launavinnslu geturðu tekið með lokuð launauppgjör sem enda í valdu mánuði í <strong>Mánaðarlok</strong> ZIP-skrána. Launaskrárnar innihalda samtöl launalína, greiðslulistann og launaseðlana. Opnaðu lokað uppgjör til að sækja launa-ZIP þess sérstaklega."
+      "Í <strong>Mánaðarlok</strong> geta heimilaðir útflutningsaðilar sókt launa-ZIP-skrá sérstaklega. Launaskrárnar innihalda samtöl launalína, greiðslulistann og launaseðlana. Ef þú hefur einnig aðgang að útflutningur á gjaldeyri geturðu valið að taka með launavinnslunni í gjaldeyris-ZIP-skrána. Í lokuðum launakynningum vistar Sækja fyrir endurskoðanda CSV-skrá með launalínum og öllum þeim sem voru slepptir, ásamt athugasemdum þeirra."
     ]
   },
   "financeAccountingStatements": {

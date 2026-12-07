@@ -185,7 +185,7 @@
     "after": [
       "L'esportazione include i dettagli degli estratti conto bancari che terminano nel periodo selezionato e i collegamenti ai relativi originali. Comprende i crediti e le fatture dei fornitori fino alla data di fine, quando disponibili. L'esportazione elenca le sezioni che non è stato possibile includere. Per scaricare un'esportazione salvata con i crediti è necessario avere accesso a tali registrazioni.",
       "Per un team con crediti registrati, è possibile congelare un'esportazione prima di aggiungere un conto di cassa. Sono necessarie le autorizzazioni per visualizzare e creare registrazioni di cassa e per leggere i crediti del team.",
-      "Con l’accesso all’esportazione delle paghe, puoi includere nell’archivio ZIP di <strong>Chiusura mensile</strong> le elaborazioni concluse che terminano nel mese selezionato. I file delle paghe includono i totali per voce di paga, l’elenco pagamenti e le buste paga. Apri un’elaborazione conclusa per scaricarne separatamente lo ZIP delle paghe."
+      "In <strong>Chiusura mensile</strong>, gli esportatori autorizzati possono scaricare uno ZIP delle paghe separatamente. I file delle paghe includono i totali per voce di paga, l’elenco pagamenti e le buste paga. Se hai anche l’accesso all’esportazione dei dati di cassa, puoi scegliere di includere le paghe nello ZIP di cassa. In un’elaborazione conclusa, Scarica per il commercialista salva un CSV con le voci di paga e le eventuali persone escluse, insieme alle loro note."
     ]
   },
   "financeAccountingStatements": {
