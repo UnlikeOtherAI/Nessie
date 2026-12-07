@@ -357,7 +357,7 @@
     "credential": {
       "heading": "Hva en paret legitimasjon faktisk er",
       "intro": "Dette er delen du må få riktig, fordi den åpenbare mentale modellen – en API-nøkkel med tillatelser festet på – er feil.",
-      "notIdentity": "<strong>En paret legitimasjon er aldri en identitet.</strong> Den navngir et menneske, og hvert verktøykall kjører som det mennesket, mot de samme tjenestefunksjonene som HTTP-rutene kaller. En agent kan derfor ikke nå noe personen som lånte den, ikke kunne nå ved å klikke. Omfang snevrer bare inn denne rekkevidden; det finnes ikke noe omfang som utvider den.",
+      "notIdentity": "Et paret legitimasjon identifiserer personen som godkjente den. Hvert kall kontrollerer de tildelte områdene og personens nåværende tilgang. Noen handlinger krever også at et menneske godkjenner.",
       "liveness": "Levende status leses på nytt for hvert eneste kall, og stoles aldri på fra tokenet: tilbakekalling, utløp, brukerens tokenversjon, medlemskapet i organisasjonen og gjeldende rolle. En nedgradering, en deaktivering eller et «logg meg ut overalt» treffer agentens neste kall i stedet for ved legitimasjonens utløp.",
       "token": "Tokenet er ugjennomsiktig, med prefikset <code>nag1_</code>, og lagres bare som en SHA-256-hash. En kobling som fornyes, varer til den tilbakekalles eller ikke brukes på 90 dager; en som ikke fornyes, varer til innloggingen til den som godkjente den, avsluttes. Det avvises med en spesifikk <code>403</code> på enhver rute annet enn MCP-endepunktet – å legge det frem et annet sted er ikke en delvis suksess å prøve igjen, og det er det som gjør at «jeg lånte en agent tavlene mine» ikke betyr «jeg lånte den kontoen min»."
     },
@@ -384,26 +384,31 @@
       "reachesHeader": "Når",
       "rows": {
         "boardsRead": "Prosjekter, tavler og saker, med deres kommentarer, filer, etiketter, typer og sjekklister",
-        "boardsWrite": "Opprette, redigere og flytte saker, og alt på dem. Du kan også slette en Nessie-sak permanent.",
-        "documentsRead": "Kunnskapsområder, dokumenter og spreadsheets. Be om tabellene i et prosjekt eller et celleområde i et regneark.",
-        "documentsWrite": "Utarbeide og redigere dem, og be om å publisere ett",
-        "clientsRead": "Kundeinnboksen, kontakter, kontaktlister, nyhetsbrev og kontaktskjemaer",
-        "clientsWrite": "Notater, å ta, tildele og lukke samtaler, kontaktlister og forberede nyhetsbrev",
-        "clientsSend": "Alt en kunde mottar: et svar, en første e-post eller en tekst. Aldri avkrysset med mindre personen krysser det av",
+        "boardsWrite": "Opprett, rediger og flytt saker. Slett Nessie-saker permanent og fjern sjekkpunkt eller hele sjekklister.",
+        "documentsRead": "Les tilgjengelige kunnskapsrom, dokumenter, regneark og tabeller.",
+        "documentsWrite": "Opprett teamdokumentrom og rediger dokumenter og regneark. Endre tabeller og slett rader, kolonner eller tabeller. Administrer delingspolicy og opphev offentlige lenker der dette er tillatt.",
+        "clientsRead": "Les samtaler, kontakter, nyhetsbrev, leveringsrapporter og kanalinnstillinger du har tilgang til.",
+        "clientsWrite": "Håndter samtaler, kontakter, lagrede svar, kanaler, kanalagenter og e-postsignaturer. Forbered importer og nyhetsbrev, slett utkast og avbryt planlagte sendinger.",
+        "clientsSend": "Send meldinger og gjennomgått utadkommunikasjon. Send, planlegg, test eller gjenoppta nyhetsbrev, eller opprett et udkast for utsendelse på nytt. Avklar målgruppen før sending eller planlegging.",
         "websiteTools": "Sideverktøyene på teamets registrerte nettsted, betjent i en hostet nettleser du kan kontrollere. Aldri avkrysset med mindre personen krysser det av",
         "agentsRead": "Agentene du kan se, hvordan hver er satt opp, og hvilke underagenter den gir arbeid til",
-        "agentsWrite": "Opprette agenter og endre dem du har lov til å redigere: innstillingene deres, instruksjoner, skills, underagenter, minner, teamrom, utløsere, verktøy, skybrowser og datamaskiner. Krysses aldri av med mindre personen krysser det av",
+        "agentsWrite": "Opprett og administrer agenter, inkludert ferdigheter, underagenter, kanaler, utløsere og verktøy. Redigering av kjernefiler bruker dokumentet-skrivetilgangsområdet og krever myndighet til å redigere den agenten. Publisering krever godkjenning.",
         "calendarRead": "Teamets kalender slik hver person viser den, når folk er ledige sammen, og din egen arbeidstid og fravær",
-        "calendarWrite": "Din egen arbeidstid, fravær og hva teamet ser av kalenderen din, og å planlegge et møte i kalenderen din, som inviterer gjestene. Aldri avkrysset med mindre personen krysser det av"
+        "calendarWrite": "Endre tilgjengelighet og synlighet, planlegg møter som inviterer gjester, og opprett, rediger eller slett kalendere og avtaler som lagres i Nessie.",
+        "codingSessionsRead": "Les kodesamtaler og tillatte filer på tilkoblede datamaskiner, avhengig av tilgang til hver enkelt samtale.",
+        "codingSessionsExecute": "Start og kontroller kodingsarbeid, be om beholde importer og opphev importtilganger der dette er tillatt. Kodingsarbeid kan endre filer eller kjøre kommandoer. Lesing av historikk krever egen tilgang.",
+        "financeRead": "Les teamets økonomiposter, rapporter og forhåndsvisninger av valutaomregning innenfor dine tillatelser. Kundedetaljer krever også Les kunder.",
+        "financeWrite": "Forbered økonomiposter og lagre rapportinnstillinger, eksporter og utkast til fakturaer. Gjennomgang av bank-CSV-filer og lesing av lagrede rapporteksporter krever begge de to økonomiområdene. Et menneske importerer fortsatt utskrifter og godkjenner økonomiske handlinger.",
+        "mailRead": "Søk i og les sanntids e-post i postkassene du godkjenner separat."
       },
       "missingScope": "Et kall uten omfanget det trenger, kommer tilbake som et verktøyresultat som navngir omfanget å be om, ikke som en transportfeil, slik at modellen kan rapportere noe nyttig i stedet for å prøve igjen mot en vegg.",
       "trackers": "Det finnes ingen egen familie av verktøy for eksterne sporingssystemer. En tavle er en tavle enten oppgavene har opphav i Nessie eller er speilet fra Linear, Jira, GitHub eller Trello, så ett verktøysett dekker begge, og hver oppgave sier hvilken den er. Det som skiller seg, er skriving: en tavle speilet fra en skrivebeskyttet kilde avviser en skriving med ord, og forteller agenten at det andre systemet eier saken, og at et nytt forsøk ikke hjelper."
     },
     "publishing": {
       "heading": "Å publisere et dokument er en godkjenning, aldri et omfang",
-      "rule": "Agenter utarbeider; en person publiserer. Den regelen håndheves for Nessies egne agenter ved å avvise en agentaktør rett ut – men en paret legitimasjon løses som et <em>menneske</em>, så den avvisningen kan ikke fange den. Porten må ligge et annet sted.",
-      "approval": "Så <code>nessie_doc_publish</code> publiserer ikke. Den åpner en <code>knowledge.page.publish</code>-godkjenning – den samme som en Nessie-agent åpner – og returnerer <code>{ status: \"awaiting_approval\", approvalId }</code>. Polling returnerer den samme forespørselen i stedet for å åpne en andre. Avgjørelsen tas slik alle andre publiseringsavgjørelser i Nessie tas: av en person, om det dokumentet, i det øyeblikket det finnes.",
-      "noScope": "<strong>Det finnes med vilje ikke noe publiseringsomfang.</strong> Det fantes et – en avkrysning ved paring som sa at denne agenten kan publisere – og det ble trukket tilbake. Det avgjorde, én gang og for nitti dager, et spørsmål produktet stiller per dokument overalt ellers, og det avgjorde det før dokumentet fantes, så personen som krysset det av, ikke kunne vite hva de samtykket til å publisere. <code>nessie_doc_publish</code> krever <code>documents_write</code>, fordi å spørre ikke er gratis – det leser siden og legger en avgjørelse foran noen – men det omfanget gir ingenting om publisering.",
+      "rule": "Et menneske godkjenner dokumentet og versjonen før det publiseres.",
+      "approval": "<code>nessie_doc_publish</code> åpner en godkjenning og returnerer <code>{ status: \"awaiting_approval\", approvalId }</code>. En gjentatt forespørsel om det samme utkastet returnerer den eksisterende godkjenningen.",
+      "noScope": "<code>nessie_doc_publish</code> krever <code>documents_write</code> for å be om godkjenning.",
       "identities": "To identiteter registreres på forespørselen, og skillet bærer last. <strong>Forespørselens avsender er legitimasjonen</strong>, aldri mennesket den handler som. <strong>Den påkrevde godkjenneren er det mennesket</strong>, og bare de kan svare. Hvis forespørselen navnga personen som avsender, ville regelen som hindrer at noen godkjenner sin egen forespørsel, diskvalifisert den ene personen som har rett til å avgjøre."
     },
     "revoking": {
@@ -412,13 +417,12 @@
       "audit": "Skrivinger gjort gjennom en legitimasjon tilskrives mennesket som låner den, og bærer legitimasjonens id i revisjonsmetadataene, slik at loggen kan skille en persons egen redigering fra en som agenten gjorde for dem."
     },
     "gaps": {
-      "heading": "Hva som ikke er tilgjengelig ennå",
-      "intro": "Eksplisitt, fordi gapet mellom en protokolls evner og en gitt servers er der dokumentasjon vanligvis forteller usannheter:",
+      "heading": "Tilganger og godkjenninger",
+      "intro": "Noen handlinger har separate krav.",
       "items": [
-        "Bruk Nessie selv til å administrere kanaler og innstillingene deres.",
-        "Et program forbereder et nyhetsbrev, og en person sender det: ingenting sender, planlegger eller sletter en kampanje, og selve e-posten skrives i designverktøyet.",
-        "Å koble sammen og slå sammen kontakter, endringer i CRM-skjemaet, import og kanaloppsett forblir hos en person i nettleseren.",
-        "Bryteren for tilkobling er en innstilling på organisasjonsnivå. Overstyringer på team- og personnivå er ikke noe et team eller en person kan sette i dag."
+        "Private utløsere er bare synlige for eieren og kjører vanligvis som denne personen. Utløsere for hele teamet kjeller vanligvis som agenten. Sentry-webhooks og arbeidsflytutløsende har sin egen myndighet. Endringer av MCP-utløsende krever også tilgang som organisasjonseier eller administrator.",
+        "Nyhetsbrevrapporter er skrivebeskyttede. En videresending oppretter et utkast. Løs det nye målgruppen før distribusjon.",
+        "Godkjenn publisering av dokumenter i Nessie. Økonomihandlinger som registrering av penger, signering av erklæringer og utstedelse eller sending av fakturaer krever fortsatt et menneske."
       ]
     }
   }

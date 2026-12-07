@@ -357,7 +357,7 @@
     "credential": {
       "heading": "Wat een gekoppeld credential werkelijk is",
       "intro": "Dit is het deel dat je goed moet begrijpen, want het voor de hand liggende mentale model — een API-sleutel met rechten eraan — is het verkeerde.",
-      "notIdentity": "<strong>Een gekoppeld credential is nooit een identiteit.</strong> Het noemt een mens, en elke toolaanroep draait als die mens, tegen dezelfde servicefuncties die de HTTP-routes aanroepen. Een agent kan dus niets bereiken wat de persoon die hem leende niet zelf kon bereiken door te klikken. Bereiken worden alleen ooit ingeperkt; er is geen bereik dat ze verruimt.",
+      "notIdentity": "Een gekoppelde referentie identificeert de persoon die deze heeft gemachtigd. Elke aanroep controleert de verleende scopes en de huidige toegang van die persoon. Voor sommige acties is ook goedkeuring van een persoon vereist.",
       "liveness": "De geldigheid wordt bij elke afzonderlijke aanroep opnieuw gelezen, nooit uit het token vertrouwd: intrekking, vervaldatum, de tokenversie van de gebruiker, zijn lidmaatschap van de organisatie en zijn actuele rol. Een degradatie, een deactivering of een ‘meld me overal af’ komt bij de volgende aanroep van de agent aan, niet pas bij de vervaldatum van het credential.",
       "token": "Het token is ondoorzichtig, begint met <code>nag1_</code> en wordt alleen als SHA-256-hash opgeslagen. Een verbinding die vernieuwt, duurt tot ze wordt ingetrokken of 90 dagen niet gebruikt is; een verbinding die niet vernieuwt, duurt tot de aanmelding van wie haar heeft goedgekeurd eindigt. Het wordt op elke route buiten het MCP-eindpunt geweigerd met een specifieke <code>403</code> — het elders aanbieden is geen gedeeltelijk succes om opnieuw te proberen, en dat is wat voorkomt dat “ik heb een agent mijn borden geleend” betekent “ik heb hem mijn account geleend”."
     },
@@ -384,26 +384,31 @@
       "reachesHeader": "Bereikt",
       "rows": {
         "boardsRead": "Projecten, borden en tickets, met hun opmerkingen, bestanden, labels, typen en checklists",
-        "boardsWrite": "Tickets aanmaken, bewerken en verplaatsen, en alles eraan. Je kunt een Nessie-ticket ook definitief verwijderen.",
-        "documentsRead": "Kennisruimten, documenten en spreadsheets. Vraag naar de tabellen van een project of een celbereik in een spreadsheet.",
-        "documentsWrite": "Ze opstellen en bewerken, en vragen om een publicatie",
-        "clientsRead": "De klantinbox, contacten, contactlijsten, nieuwsbrieven en contactformulieren",
-        "clientsWrite": "Notities, gesprekken aannemen, toewijzen en sluiten, contactlijsten en nieuwsbrieven voorbereiden",
-        "clientsSend": "Alles wat een klant ontvangt: een antwoord, een eerste e-mail of een sms. Nooit aangevinkt tenzij de persoon het aanvinkt",
+        "boardsWrite": "Tickets aanmaken, bewerken en verplaatsen. Nessie-tickets permanent verwijderen en checklistitems of volledige checklists verwijderen.",
+        "documentsRead": "Lees toegankelijke kennisruimtes, documenten, spreadsheets en tabellen.",
+        "documentsWrite": "Maak documentruimtes voor teams en bewerk documenten en spreadsheets. Wijzig tabellen en verwijder rijen, kolommen of tabellen. Beheer het deelbeleid en trek openbare links in waar dit is toegestaan.",
+        "clientsRead": "Gesprekken, contacten, nieuwsbrieven, leveringsrapporten en kanaalinstellingen lezen waartoe u toegang hebt.",
+        "clientsWrite": "Gesprekken, contacten, opgeslagen antwoorden, kanalen, kanaalagents en e-mailhandtekeningen beheren. Imports en nieuwsbrieven voorbereiden, concepten verwijderen en geplande verzendingen annuleren.",
+        "clientsSend": "Berichten en beoordeelde outreach verzenden. Nieuwsbrieven verzenden, inplannen, testen of hervatten, of een concept voor het opnieuw versturen aanmaken. Bepaal de doelgroep voordat u verzendt of inplant.",
         "websiteTools": "De paginatools van de geregistreerde website van je team, bediend in een gehoste browser die je mag beheren. Nooit aangevinkt tenzij de persoon het aanvinkt",
         "agentsRead": "De agents die je kunt zien, hoe elk is ingesteld en aan welke subagents het werk doorgeeft",
-        "agentsWrite": "Agents maken en de agents wijzigen die je mag bewerken: hun instellingen, instructies, skills, sub-agents, geheugen, teamruimtes, triggers, tools, cloudbrowser en computers. Nooit aangevinkt tenzij de persoon dat aanvinkt",
+        "agentsWrite": "Maak en beheer agents, inclusief skills, sub-agents, kanalen, triggers en tools. Core-bewerkingen aan bestanden gebruiken de schrijfscope voor documenten en vereisen bevoegdheid om die agent te bewerken. Publiceren vereist goedkeuring.",
         "calendarRead": "De agenda van je team, voor zover elke persoon die toont, wanneer mensen samen vrij zijn, en je eigen werktijden en verlof",
-        "calendarWrite": "Je eigen werktijden, verlof en wat je team van je agenda ziet, en een vergadering inplannen in je agenda, die de gasten uitnodigt. Nooit aangevinkt tenzij de persoon het aanvinkt"
+        "calendarWrite": "Beschikbaarheid en zichtbaarheid wijzigen, vergaderingen inplannen met genodigden, en agenda's en evenementen aanmaken, bewerken of verwijderen die in Nessie worden bewaard.",
+        "codingSessionsRead": "Codinggesprekken en toegestane bestanden op verbonden computers lezen, afhankelijk van de toegang tot elk gesprek afzonderlijk.",
+        "codingSessionsExecute": "Codingwerk starten en aansturen, vastgehouden imports aanvragen en importrechten intrekken waar dit is toegestaan. Codingwerk kan bestanden wijzigen of opdrachten uitvoeren. Het lezen van de geschiedenis vereist een aparte rechteninstelling.",
+        "financeRead": "Lees de Finance-records, rapporten en voorbeeldberekeningen voor valutaconversie van het geselecteerde team binnen je machtigingen. Klantgegevens vereisen ook Lees klanten.",
+        "financeWrite": "Stel Finance-records op en sla rapportage-instellingen, exports en conceptfacturen op. Het beoordelen van bank-CSV's en het lezen van opgeslagen rapportexports vereist beide Finance-scopes. Een persoon importeert nog steeds afschriften en keurt financiële acties goed.",
+        "mailRead": "Live mail zoeken en lezen in de mailboxen die u apart goedkeurt."
       },
       "missingScope": "Een aanroep zonder het bereik dat hij nodig heeft, komt terug als toolresultaat met het bereik dat moet worden gevraagd, niet als transportfout, zodat het model iets nuttigs kan melden in plaats van tegen een muur op te lopen.",
       "trackers": "Er is geen aparte familie van tools voor externe trackers. Een bord is een bord, of zijn taken nu in Nessie zijn ontstaan of zijn gespiegeld uit Linear, Jira, GitHub of Trello, dus één toolset dekt beide, en elke taak zegt welke het is. Het verschil zit in schrijven: een bord dat is gespiegeld uit een alleen-lezen bron, weigert een schrijfactie met woorden en vertelt de agent dat het andere systeem het ticket bezit en dat opnieuw proberen niet helpt."
     },
     "publishing": {
       "heading": "Een document publiceren is een goedkeuring, nooit een bereik",
-      "rule": "Agents stellen op; een persoon publiceert. Die regel wordt voor de eigen agents van Nessie afgedwongen door een agent-actor botweg te weigeren — maar een gekoppeld credential wordt als <em>persoon</em> opgelost, dus die weigering kan het niet tegenhouden. De poort moet ergens anders zitten.",
-      "approval": "Dus <code>nessie_doc_publish</code> publiceert niet. Het opent een goedkeuring <code>knowledge.page.publish</code> — dezelfde die een eigen agent van Nessie opent — en geeft <code>{ status: \"awaiting_approval\", approvalId }</code> terug. Pollen geeft hetzelfde verzoek terug in plaats van een tweede te openen. De beslissing wordt genomen zoals elke andere publicatiebeslissing in Nessie wordt genomen: door een persoon, over dat document, op het moment dat het bestaat.",
-      "noScope": "<strong>Er is bewust geen publicatiebereik.</strong> Er was er wel een — een vinkje bij het koppelen dat zei dat deze agent mag publiceren — en dat is afgeschaft. Het besliste eens en voor negentig dagen een vraag die het product overal elders per document stelt, en het besliste die vóór het document bestond, zodat de persoon die het aanvinkte niet kon weten wat hij toestemde te publiceren. <code>nessie_doc_publish</code> heeft <code>documents_write</code> nodig, omdat vragen niet gratis is — het leest de pagina en zet een beslissing voor iemand neer — maar dat bereik verleent niets over publicatie.",
+      "rule": "Een persoon keurt het document en de versie goed voordat deze wordt gepubliceerd.",
+      "approval": "<code>nessie_doc_publish</code> opent een goedkeuringsverzoek en geeft <code>{ status: \"awaiting_approval\", approvalId }</code> terug. Een herhaald verzoek voor hetzelfde concept geeft de bestaande goedkeuring terug.",
+      "noScope": "<code>nessie_doc_publish</code> vereist <code>documents_write</code> om goedkeuring aan te vragen.",
       "identities": "Twee identiteiten worden bij het verzoek vastgelegd, en het onderscheid draagt het gewicht. De <strong>aanvrager is het credential</strong>, nooit de mens namens wie het handelt. De <strong>vereiste goedkeurder is die mens</strong>, en alleen die mag antwoorden. Als het verzoek de persoon als aanvrager noemde, zou de regel die voorkomt dat iemand zijn eigen verzoek goedkeurt, precies de enige persoon uitsluiten die bevoegd is om te beslissen."
     },
     "revoking": {
@@ -412,13 +417,12 @@
       "audit": "Schrijfacties die via een credential worden gedaan, worden toegeschreven aan de lenende mens en dragen de id van het credential in de auditmetadata, zodat het logboek een eigen wijziging van een persoon kan onderscheiden van een wijziging die hun agent voor hen maakte."
     },
     "gaps": {
-      "heading": "Wat nog niet beschikbaar is",
-      "intro": "Expliciet, omdat de kloof tussen de mogelijkheden van een protocol en die van een bepaalde server de plek is waar documentatie meestal tekortschiet:",
+      "heading": "Machtigingen en goedkeuringen",
+      "intro": "Sommige acties hebben aparte vereisten.",
       "items": [
-        "Gebruik Nessie zelf om kanalen en hun instellingen te beheren.",
-        "Een programma stelt een nieuwsbrief op en een persoon verstuurt hem: niets verstuurt, plant in of verwijdert een campagne, en de e-mail zelf wordt in de ontwerper geschreven.",
-        "Contacten koppelen en samenvoegen, wijzigingen aan het CRM-schema, imports en het instellen van kanalen blijven bij een persoon in de browser.",
-        "De koppelingsschakelaar is een instelling op organisatieniveau. Overschrijvingen op teamniveau en persoonlijk niveau kunnen een team of een persoon vandaag niet instellen."
+        "Privé-triggers zijn alleen zichtbaar voor hun eigenaar en draaien doorgaans als die persoon. Triggers voor het hele team draaien doorgaans als de agent. Sentry-webhooks en workflow-triggers hebben hun eigen bevoegdheid. Wijzigingen aan MCP-triggers vereisen ook toegang als organisatie-eigenaar of beheerder.",
+        "Nieuwsbriefrapporten zijn alleen-lezen. Een verzending opnieuw creëert een concept. Bepaal de nieuwe doelgroep vast voor aflevering.",
+        "Documentpublicatie in Nessie goedkeuren. Finance-acties zoals het vastleggen van geld, het goedkeuren van statements en het uitgeven of verzenden van facturen vereisen nog steeds een persoon."
       ]
     }
   }

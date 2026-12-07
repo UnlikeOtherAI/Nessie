@@ -93,45 +93,26 @@ export const describeScopes = (
   scopes: AgentAccessScope[],
   t: TFunction<'settings'>,
 ): string => {
-  const boards = scopes.includes('boards_write')
-    ? t('pairedAgents.scopeSummary.boardsWrite')
-    : scopes.includes('boards_read')
-      ? t('pairedAgents.scopeSummary.boardsRead')
-      : null
-  const documents = scopes.includes('documents_write')
-    ? t('pairedAgents.scopeSummary.documentsWrite')
-    : scopes.includes('documents_read')
-      ? t('pairedAgents.scopeSummary.documentsRead')
-      : null
-  const clients = scopes.includes('clients_write')
-    ? t('pairedAgents.scopeSummary.clientsWrite')
-    : scopes.includes('clients_read')
-      ? t('pairedAgents.scopeSummary.clientsRead')
-      : null
-  const send = scopes.includes('clients_send') ? t('pairedAgents.scopeSummary.clientsSend') : null
-  const mail = scopes.includes('mail_read') ? t('pairedAgents.scopeSummary.mailRead') : null
-  const website = scopes.includes('website_tools') ? t('pairedAgents.scopeSummary.websiteTools') : null
-  const codingRead = scopes.includes('coding_sessions_read') ? t('pairedAgents.scopeSummary.codingSessionsRead') : null
-  const codingExecute = scopes.includes('coding_sessions_execute') ? t('pairedAgents.scopeSummary.codingSessionsExecute') : null
-  const agents = scopes.includes('agents_write')
-    ? t('pairedAgents.scopeSummary.agentsWrite')
-    : scopes.includes('agents_read')
-      ? t('pairedAgents.scopeSummary.agentsRead')
-      : null
-  const calendar = scopes.includes('calendar_write')
-    ? t('pairedAgents.scopeSummary.calendarWrite')
-    : scopes.includes('calendar_read')
-      ? t('pairedAgents.scopeSummary.calendarRead')
-      : null
-  const finance = scopes.includes('finance_write')
-    ? t('pairedAgents.scopeSummary.financeWrite')
-    : scopes.includes('finance_read')
-      ? t('pairedAgents.scopeSummary.financeRead')
-      : null
-  const labels = [
-    boards, documents, clients, send, mail, website, codingRead, codingExecute, agents, calendar, finance,
-  ]
-    .filter((part): part is string => part !== null)
+  const summaryKeys = {
+    boards_read: 'pairedAgents.scopeSummary.boardsRead',
+    boards_write: 'pairedAgents.scopes.boards_write.label',
+    documents_read: 'pairedAgents.scopeSummary.documentsRead',
+    documents_write: 'pairedAgents.scopes.documents_write.label',
+    clients_read: 'pairedAgents.scopeSummary.clientsRead',
+    clients_write: 'pairedAgents.scopeSummary.clientsWrite',
+    clients_send: 'pairedAgents.scopeSummary.clientsSend',
+    mail_read: 'pairedAgents.scopeSummary.mailRead',
+    website_tools: 'pairedAgents.scopeSummary.websiteTools',
+    coding_sessions_read: 'pairedAgents.scopeSummary.codingSessionsRead',
+    coding_sessions_execute: 'pairedAgents.scopeSummary.codingSessionsExecute',
+    agents_read: 'pairedAgents.scopeSummary.agentsRead',
+    agents_write: 'pairedAgents.scopeSummary.agentsWrite',
+    calendar_read: 'pairedAgents.scopeSummary.calendarRead',
+    calendar_write: 'pairedAgents.scopeSummary.calendarWrite',
+    finance_read: 'pairedAgents.scopeSummary.financeRead',
+    finance_write: 'pairedAgents.scopeSummary.financeWrite',
+  } as const satisfies Record<AgentAccessScope, string>
+  const labels = SCOPE_ORDER.filter(scope => scopes.includes(scope)).map(scope => t(summaryKeys[scope]))
   return labels.length === 0
     ? t('pairedAgents.scopeSummary.none')
     : labels.join(t('pairedAgents.scopeSummary.separator'))

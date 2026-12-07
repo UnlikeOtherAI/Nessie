@@ -835,9 +835,7 @@
     "scopeSummary": {
       "none": "Nessun accesso concesso",
       "boardsRead": "Leggere le bacheche",
-      "boardsWrite": "Leggere e modificare le bacheche",
       "documentsRead": "Leggere i documenti",
-      "documentsWrite": "Creare bozze di documenti",
       "clientsRead": "Leggere Clienti",
       "clientsWrite": "Lavorare in Clienti",
       "clientsSend": "Scrivere ai clienti",
@@ -859,7 +857,7 @@
     "back": "Torna agli agenti associati",
     "nothingPaired": "Nessun agente associato",
     "range": "{{start}}–{{end}} di {{count}}",
-    "description": "Claude Code, Codex e gli altri client MCP usano Nessie per tuo conto. Un agente associato accede esattamente a ciò a cui accedi tu, senza andare oltre. Non può pubblicare documenti da solo: serve la tua approvazione. Puoi revocare qui ogni accesso concesso.",
+    "description": "I programmi MCP connessi operano come te entro le autorizzazioni che concedi. Rivedi o revoca l'accesso qui.",
     "empty": "Non è ancora associato alcun agente. Nessun programma possiede una credenziale per il tuo account.",
     "revokeFailed": "Impossibile revocare la credenziale. È ancora attiva.",
     "notFound": "Credenziale non trovata. Potrebbe essere già stata rimossa.",
@@ -910,15 +908,15 @@
       },
       "boards_write": {
         "label": "Modificare le board",
-        "detail": "Creare e modificare attività e spostarle tra le colonne. Puoi anche eliminare definitivamente un ticket di Nessie."
+        "detail": "Crea, modifica e sposta ticket. Elimina definitivamente i ticket di Nessie e rimuove voci della checklist o intere checklist."
       },
       "documents_read": {
         "label": "Leggere i documenti",
-        "detail": "Leggere gli spazi di conoscenza e i documenti a cui hai accesso."
+        "detail": "Legge gli spazi di conoscenza, i documenti, i fogli di calcolo e le tabelle accessibili."
       },
       "documents_write": {
-        "label": "Creare bozze di documenti",
-        "detail": "Creare e modificare bozze. La pubblicazione richiede comunque la tua approvazione: l’agente può chiederla, ma non pubblicare."
+        "label": "Gestisci documenti, tabelle e condivisione",
+        "detail": "Crea spazi documentali del team e modifica documenti e fogli di calcolo. Modifica le tabelle ed elimina righe, colonne o tabelle. Gestisce la policy di condivisione e revoca i link pubblici dove consentito. Una persona approva il documento e la versione prima che venga pubblicato."
       },
       "clients_read": {
         "label": "Leggere Clienti",
@@ -926,11 +924,11 @@
       },
       "clients_write": {
         "label": "Lavorare in Clienti",
-        "detail": "Gestire conversazioni ed elenchi di contatti, preparare newsletter e invii collettivi e gestire modelli di messaggi e servizi dei canali. Ogni newsletter viene comunque inviata da una persona."
+        "detail": "Gestire conversazioni, contatti, risposte salvate, canali, relativi agenti e firme email. Importare contatti, preparare newsletter, eliminare bozze e annullare invii programmati."
       },
       "clients_send": {
         "label": "Scrivere ai clienti",
-        "detail": "Rispondere o avviare conversazioni via e-mail/SMS e inviare o riprendere invii collettivi verificati a tuo nome. I clienti li ricevono. Disattivato finché non lo attivi."
+        "detail": "Inviare messaggi e campagne di contatto già verificate. Inviare, programmare, testare o riprendere le newsletter e preparare bozze per un nuovo invio. Determinare i destinatari prima di inviare o programmare una newsletter."
       },
       "mail_read": {
         "label": "Leggere le caselle scelte",
@@ -946,7 +944,7 @@
       },
       "coding_sessions_execute": {
         "label": "Controllare i lavori di programmazione",
-        "detail": "Creare conversazioni di programmazione, inviare istruzioni e controllare i lavori per cui hai l’autorizzazione. Questo può modificare file o eseguire comandi. La lettura della cronologia richiede un’autorizzazione separata."
+        "detail": "Avvia e controlla il lavoro di coding, richiede importazioni archiviate e revoca le concessioni di importazione dove consentito. Il lavoro di coding può modificare file o eseguire comandi. La lettura della cronologia richiede un'autorizzazione propria."
       },
       "agents_read": {
         "label": "Leggere gli agenti",
@@ -954,7 +952,7 @@
       },
       "agents_write": {
         "label": "Creare e modificare agenti",
-        "detail": "Creare agenti di tua proprietà. Per gli agenti che puoi modificare, cambiare impostazioni, AGENTS.md e personality.md, competenze, sottoagenti, ricordi, canali, trigger, strumenti, browser cloud e computer, nei limiti dei tuoi permessi. Disattivato finché non lo attivi."
+        "detail": "Crea e gestisce agenti, incluse competenze, sub-agenti, canali, trigger e strumenti. Le modifiche principali ai file usano l'ambito di scrittura dei documenti e richiedono l'autorità a modificare quell'agente. La pubblicazione richiede approvazione."
       },
       "calendar_read": {
         "label": "Leggere il calendario del team",
@@ -962,15 +960,15 @@
       },
       "calendar_write": {
         "label": "Modificare il tuo calendario",
-        "detail": "Modificare il tuo orario di lavoro, le tue assenze e ciò che il team vede del tuo calendario, e pianificare riunioni nel tuo calendario. Gli invitati ricevono gli inviti. Disattivato finché non lo attivi."
+        "detail": "Cambia disponibilità e visibilità, programma riunioni che invitano ospiti, e crea, modifica o elimina calendari ed eventi conservati in Nessie."
       },
       "finance_read": {
         "label": "Leggere le Finanze",
-        "detail": "Vedere il libro cassa, le ricevute, gli estratti conto, i report, le bozze di fattura, le fatture, le note di credito e gli incassi del team selezionato secondo le tue autorizzazioni Finanze. I dati dei clienti richiedono anche Leggere Clienti. Disattivato finché non lo attivi."
+        "detail": "Legge i record finanziari, i report e le anteprime di conversione valutaria del team selezionato entro le tue autorizzazioni. I dettagli dei clienti richiedono anche Leggi clienti."
       },
       "finance_write": {
         "label": "Preparare registrazioni finanziarie",
-        "detail": "Salvare a tuo nome ricevute, fornitori, categorie, movimenti pianificati, abbinamenti, impostazioni ed esportazioni dei report e bozze di fattura. Registrare denaro, chiudere gli estratti conto, emettere fatture e note di credito e inviarle resta a te. Disattivato finché non lo attivi."
+        "detail": "Prepara i record finanziari e salva impostazioni di reportistica, export e bozze di fattura. La revisione dei CSV bancari e la lettura degli export di report salvati richiedono entrambi gli ambiti Finanza. Una persona importa comunque gli estratti conto e approva le azioni finanziarie."
       }
     },
     "revokedAt": "revocato il {{date}}",

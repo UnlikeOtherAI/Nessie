@@ -357,7 +357,7 @@
     "credential": {
       "heading": "X’inhi verament kredenzjal imħallta",
       "intro": "Din hija l-parti li għandek tifhem tajjeb, għax il-mudell mentali ovvju — ċavetta tal-API b’permessi mgħoddija miegħha — huwa l-ħażin.",
-      "notIdentity": "<strong>Kredenzjal imħallta qatt ma tkun identità.</strong> Tisma’ isem persuna, u kull sejħa tal-għodda taħdem bħala dik il-persuna, kontra l-istess funzjonijiet tas-servizz li jsejħu r-routes tal-HTTP. Aġent għalhekk ma jistax jilħaq xejn li l-persuna li tiegħu ma setgħetx tilħaq billi tikklikkja. L-iskopijiet jillimitaw biss dik il-kapaċità; m’hemm l-ebda skop li jiwessagħha.",
+      "notIdentity": "Kredenzjali parjata tidentifika l-persuna li awtorizzatha. Kull sejħa tivverifika l-iskops mogħtija u l-aċċess attwali ta' dik il-persuna. Xi azzjonijiet jeħtieġu wkoll approvazzjoni ta' persuna.",
       "liveness": "Il-ħajja tiġi rilettra f’kull sejħa waħda, qatt ma tkun fdata mit-token: ir-revoka, l-iskadenza, il-verżjoni tat-token tal-utent, il-membership tal-organizzazzjoni tagħhom u r-rwol attwali. Degradazzjoni, diżattivazzjoni jew “ħarrġni mill-kontijiet kollha” jaslu fis-sejħa li jmiss tal-aġent minflok fl-iskadenza tal-kredenzjal.",
       "token": "It-token huwa opaku, bil-prefiss <code>nag1_</code>, u jinħażen biss bħala hash SHA-256. Konnessjoni li tiġi rrifrexkata tibqa’ sakemm tiġi revokata jew sakemm tmur 90 ġurnata mingħajr użu; waħda li ma tiġix rrifrexkata tibqa’ sa tmiem il-login tal-approvatur. Jiġi miċħud b’<code>403</code> speċifiku fuq kwalunkwe route għajr l-endpoint tal-MCP — li tippreżentah f’post ieħor mhuwiex success parzjali li wieħed jerġa’ jipprova, u dan huwa dak li jżomm “tajt lil aġent il-bordijiet tiegħi” milli jfisser “tajtu l-kont tiegħi”."
     },
@@ -384,26 +384,31 @@
       "reachesHeader": "Jilħaq",
       "rows": {
         "boardsRead": "Proġetti, bordijiet u biljetti, bil-kummenti, il-fajls, it-tikketti, it-tipi u l-checklists tagħhom",
-        "boardsWrite": "Ħolqien, editjar u tqegħid ta’ biljetti, u kull ma hemm fuqhom. Tista’ wkoll tħassar biljett ta’ Nessie b’mod permanenti.",
-        "documentsRead": "Spazji tal-għarfien, dokumenti u spreadsheets. Itlob it-tabelli ta’ proġett jew firxa ta’ ċelloli fi spreadsheet.",
-        "documentsWrite": "Abbozzi u editjar tagħhom, u talba biex wieħed jiġi ppubblikat",
-        "clientsRead": "L-inbox tal-klijenti, il-kuntatti, il-listi tal-kuntatti, in-newsletters u l-formoli tal-kuntatt",
-        "clientsWrite": "Noti, ħadd, assenjar u għeluq ta’ konversazzjonijiet, il-listi tal-kuntatti u tħejjija ta’ newsletters",
-        "clientsSend": "Kull ħaġa li tirċievi klijent: tweġiba, l-ewwel email jew test. Qatt ma tiġi immarkata sakemm il-persuna ma timmarkahx",
+        "boardsWrite": "Oħloq, editja u ċaqliqa tickets. Immaħ kummerċjalment tickets ta' Nessie u neħħi elementi tal-checklist jew checklists sħaħ.",
+        "documentsRead": "Aqra l-ispazji tal-għarfien, id-dokumenti, l-istreadmills u t-tabelli aċċessibbli.",
+        "documentsWrite": "Oħloq spazji dokmentari tal-firqa u editja d-dokumenti u l-istreadmills. Ibdel it-tabelli u aħdem ringieli, kolonni jew tabelli. Ġestixxi l-politika ta' kondiviżjoni u neħħi links pubbliċi fejn huwa permess.",
+        "clientsRead": "Aqra konversazzjonijiet, kuntatti, newsletters, reports ta' konklużjoni u settings tal-channel li tista' t-aċċedi.",
+        "clientsWrite": "Iġgestixxi konversazzjonijiet, kuntatti, tweġibiet salvati, channels, channel agents u firmi tal-email. Ipprepara imports u newsletters, aħħal drafts u ikkanċella sħubiji pprogrammati.",
+        "clientsSend": "Ibgħat messaġġi u outreach irreżenjat. Ibgħat, ipproġramma, ttestja jewkompli newsletters, jew oħloq draft ta' resend. Solvi l-awdjenza qabel ma tibgħat jew tipproġramma.",
         "websiteTools": "L-għodod tal-paġna tal-websajt reġistrat tat-tim tiegħek, imħaddma f’browser ospitat li tista’ tikkontrolla. Qatt ma tiġi immarkata sakemm il-persuna ma timmarkahiex",
         "agentsRead": "L-aġenti li tista’ tara, kif kull wieħed huwa ssettjat, u s-sub-aġenti li lilhom jgħaddi xogħol",
-        "agentsWrite": "Il-ħolqien ta’ aġenti u t-tibdil ta’ dawk li tista’ teditja: is-settings tagħhom, l-istruzzjonijiet, il-ħiliet, is-sub-aġenti, il-memorji, il-kmamar tat-tim, it-trigger, l-għodod, il-browser fuq il-cloud u l-kompjuters. Qatt ma jiġi mmarkat sakemm il-persuna ma timmarkahx",
+        "agentsWrite": "Oħloq u ġestixxi aġenti, inkluż skills, sub-aġenti, kanali, triggers għodod. Editjar tal-files prinċipali juża l-iskop document write u jeħtieġ awtorità biex teditja dak l-aġent. Il-pubblikazzjoni teħtieġ approvazzjoni.",
         "calendarRead": "Il-kalendarju tat-tim tiegħek kif juru n-nies, meta kulħadd ikun liberu flimkien, u l-ħinijiet tax-xogħol tiegħek u l-assenzi tiegħek",
-        "calendarWrite": "Il-ħinijiet tax-xogħol tiegħek, l-assenzi tiegħek u dak li jara t-tim tiegħek mill-kalendarju tiegħek, u l-ippjanar ta’ laqgħa fuq il-kalendarju tiegħek, li tibgħat l-istedini lill-mistiedna tagħha. Qatt ma tiġi mmarkata sakemm il-persuna ma timmarkahiex"
+        "calendarWrite": "Ibdel id-disponibbiltà u l-viżibbiltà, ipproġramma laqgħat li jistednu ospiti, u oħloq, editja jew aħħal kalendari u events imżammamin Nessie.",
+        "codingSessionsRead": "Aqra konversazzjonijiet ta' coding u files permessi fuq kompjuters konnessi, suġġett għall-aċċess għal kull konversazzjoni.",
+        "codingSessionsExecute": "Ibda u ikkontrolla xogħol ta' coding,itolb imports miżmuma u ċaħdel grants ta' import fejn huwa permess. Ix-xogħol ta' coding jista' jbiddel files jew jwettaq kmandi. Li taqra l-istorja jeħtieġ permess separat.",
+        "financeRead": "Aqra r-rekords, ir-rapporti u l-anteprevisti tal-konverżjoni tal-valuta Finance tal-firqa magħżula fil-permessi tiegħek. Id-dettalji tal-klijenti jeħtieġu wkoll Read Clients.",
+        "financeWrite": "Ipprepara r-rekords Finance u aħżen settings tar-rappurtaġġ, exports u drafts ta' invoices. Ir-reviżjoni ta' CSVs bankarji u l-qraja ta' exports ta' rapparti salvati jeħtieġu ż-żewġ skops Finance. Xejn x'jaħdem statements u japprova azzjonijiet finanzjarji.",
+        "mailRead": "Fittex u aqra mail f'tul fil-mailboxes li tipprova separatament."
       },
       "missingScope": "Sejħa mingħajr l-iskop li teħtieġ tirritorna bħala riżultat tal-għodda li jisemmi l-iskop li għandu jintalab, mhux bħala żball tat-transport, sabiex il-mudell ikun jista’ jirrapporta xi ħaġa utli minflok ma jerġa’ jipprova kontra ħajt.",
       "trackers": "M’hemm l-ebda familja separata ta’ għodod għal trackers esterni. Bord huwa bord kemm jekk it-taskijiet tiegħu jibdew f’Nessie kif jekk jiġu rrifletti minn Linear, Jira, GitHub jew Trello, għalhekk sett wieħed ta’ għodod jkopri t-tnejn, u kull task jgħid minn fejn ġie. Dak li jvarja huwa l-kitba: bord rifless minn sors read-only jiċħad kitba bil-kliem, u jgħid lill-aġent li s-sistema l-oħra tiggerixxi l-biljett u li l-irtirar ma jgħinx."
     },
     "publishing": {
       "heading": "Il-pubblikazzjoni ta’ dokument hija approvazzjoni, qatt mhijiex scope",
-      "rule": "L-aġenti jabbozzaw; persuna tippubblika. Dik ir-regola tiġi infurzata għall-aġenti proprji ta’ Nessie billi jiġi miċħud attur aġent direttament — imma kredenzjal imħallta jirriżolvi bħala <em>persuna</em>, għalhekk dak ir-rifjut ma jistax jaqbadha. Il-bieb irid ikun fi triq oħra.",
-      "approval": "Għalhekk <code>nessie_doc_publish</code> ma jippubblikax. Jiftaħ approvazzjoni <code>knowledge.page.publish</code> — l-istess waħda li jiftaħ aġent ta’ Nessie — u jirritorna <code>{ status: \"awaiting_approval\", approvalId }</code>. Il-poll jirritorna l-istess talba minflok ma jiftaħ waħda oħra. Id-deċiżjoni ssir bl-istess mod li bih isiru d-deċiżjonijiet kollha ta’ pubblikazzjoni f’Nessie: minn persuna, dwar dak id-dokument, fil-mument li jeżisti.",
-      "noScope": "<strong>Intenzjonalment m’hemm l-ebda scope ta’ pubblikazzjoni.</strong> Kien hemm wieħed — tick fil-mument tal-pairing li jgħid li dan l-aġent jista’ jippubblika — u tneħħa. Kien jiddeċiedi, darba u għal disgħin ġurnata, mistoqsija li l-prodott jistaqsi b’mod individwali f’kull mkien ieħor, u kien jiddeċiedha qabel ma jeżisti d-dokument, għalhekk il-persuna li tikklikkjaha ma setgħetx tkun taf x’qed taqbel tippubblika. <code>nessie_doc_publish</code> jeħtieġ <code>documents_write</code>, għax it-talba mhijiex xi ħaġa bla spiża — taqra l-paġna u tqiegħed deċiżjoni quddiem xi ħadd — imma dak l-iskop ma jagħti xejn dwar il-pubblikazzjoni.",
+      "rule": "Persuna tapprova d-dokument u l-verżjoni qabel ma jiġi ppubblikat.",
+      "approval": "<code>nessie_doc_publish</code> jiftaħ approvazzjoni u jerġa' lura <code>{ status: \"awaiting_approval\", approvalId }</code>. Talba ripetuta għall-istess draft terġa' lura l-approvazzjoni eżistenti.",
+      "noScope": "<code>nessie_doc_publish</code> jeħtieġ <code>documents_write</code> biex jitlob approvazzjoni.",
       "identities": "Żewġ identitajiet jinżammu fuq it-talba, u d-distinzjoni hija essenzjali. <strong>Ir-rikjedenti huwa l-kredenzjal</strong>, qatt il-bniedem li jaġixxi bħalu. <strong>L-approvatur meħtieġ huwa dik il-persuna</strong>, u hija biss tista’ twieġeb. Kieku t-talba semmiet il-persuna bħala r-rikjedenti tagħha, ir-regola li tipprevjeni li ħadd japprova t-talba tiegħu stess tiskwalifika l-uniku persuna intitolata tiddeċiedi."
     },
     "revoking": {
@@ -412,13 +417,12 @@
       "audit": "Kittiebet magħmula permezz ta’ kredenzjal jiġu attribwiti lill-persuna li tissellef u jġorru l-id tal-kredenzjal fil-metadata tal-audit, sabiex il-log jista’ jgħid il-modifika ta’ persuna minn dik li l-aġent tagħha għamel għaliha."
     },
     "gaps": {
-      "heading": "Dak li għadu m’huwiex disponibbli",
-      "intro": "Espliċitament, għax id-distakk bejn il-kapaċitajiet ta’ protokoll u dawk ta’ server partikolari huwa fejn id-dokumentazzjoni normalment tiġġarraf:",
+      "heading": "Permessi u approvazzjonijiet",
+      "intro": "Xi azzjonijiet għandhom rekwiżiti separati.",
       "items": [
-        "Uża Nessie nnifisha biex timmaniġġja l-kanali u s-settings tagħhom.",
-        "Programm iħejji newsletter u persuna tibgħatha: xejn ma jibgħat, jiskedalha jew iħassar kampanja, u l-email innifsu jinkiteb fid-designer.",
-        "Il-konnessjoni u l-għaqda ta’ kuntatti, bidliet fl-iskema tas-CRM, importazzjonijiet u issettjar tal-kanali jibqgħu ma’ persuna fil-browser.",
-        "L-iswiċċ tal-konnessjoni huwa issettjar fil-livell tal-organizzazzjoni. Overrides fil-livell tat-tim u personali ma humiex xi ħaġa li tim jew persuna tista’ tissettja llum."
+        "Triggers privati huma viżibbli biss għal dawk li jsostnu u normalment jaħdmu bħala dawk il-persuni. Triggers tal-firqa kollha normalment jaħdmu bħala l-aġent. Webhooks Sentry u triggers tal-workflow għandhom l-awtorità tagħhom. Bidliet fil-trigger MCP jeħtieġu wkoll aċċess ta' owner jew admin tal-organizzazzjoni.",
+        "Ir-rapporti tan-newsletter huma read-only. Resend oħra toħloq draft. Solvi l-udjenza ġdida qabel il-konsegna.",
+        "Approva l-pubblikazzjoni ta' dokumenti f'Nessie. Azzjonijiet tal-Finanzi bħar-reġistrazzjoni ta' flus, l-iffirmar ta' statements, u l-ħruġ jew it-tbgħat ta' invoices għadhom jeħtieġu persuna."
       ]
     }
   }

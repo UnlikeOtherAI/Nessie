@@ -357,7 +357,7 @@
     "credential": {
       "heading": "Mi valójában a párosított hitelesítő adat",
       "intro": "Ezt helyesen kell érteni, mert a kézenfekvő mentális modell — egy API-kulcs, amelyhez jogosultságok vannak csatolva — a rossz.",
-      "notIdentity": "<strong>Egy párosított hitelesítő adat soha nem identitás.</strong> Egy embert nevez meg, és minden eszközhívás annak az embernek a nevében fut, ugyanazokkal a szolgáltatásfüggvényekkel, amelyeket a HTTP-útvonalak hívnak. Egy ügynök ezért nem érhet el olyat, amit az a személy, aki kölcsönadta, kattintással nem érne el. A hatókörök csak szűkíthetik ezt az elérést; nincs olyan hatókör, amely bővítené.",
+      "notIdentity": "Egy párosított hitelesítő adat azonosítja azt a személyt, aki engedélyezte. Minden hívás ellenőrzi a megadott hatóköröket és a személy jelenlegi hozzáférését. Egyes műveletekhez egy személy jóváhagyása is szükséges.",
       "liveness": "Az élő állapotot minden egyes hívásnál újra olvassák, és sosem a tokenből veszik: visszavonás, lejárat, a felhasználó tokenverziója, szervezeti tagsága és aktuális szerepe. Egy visszaminősítés, egy deaktiválás vagy egy „jelentkeztess ki mindenhol” az ügynök következő hívásán érvényesül, nem a hitelesítő adat lejártakor.",
       "token": "A token átlátszatlan, <code>nag1_</code> előtaggal, és csak SHA-256 hash-ként tárolódik. A frissíthető kapcsolat addig érvényes, amíg vissza nem vonják, vagy amíg 90 napig nem használják; a nem frissíthető kapcsolat az engedélyező bejelentkezésének végéig él. Minden olyan útvonalon, amely nem az MCP-végpont, egy konkrét <code>403</code> válasszal utasítják el — másutt való bemutatása nem részleges siker, amelyet újra kellene próbálni, ettől nem jelent „kölcsönadtam egy ügynöknek a tábláimat” azt, hogy „kölcsönadtam neki a fiókomat”."
     },
@@ -384,26 +384,31 @@
       "reachesHeader": "Elér",
       "rows": {
         "boardsRead": "Projektek, táblák és jegyek a megjegyzéseikkel, fájljaikkal, címkéikkel, típusaikkal és ellenőrzőlistáikkal",
-        "boardsWrite": "Jegyek létrehozása, szerkesztése és áthelyezése, és minden rajtuk lévő. A Nessie-jegyek véglegesen is törölhetők.",
-        "documentsRead": "Tudásterek, dokumentumok és spreadsheetek. Kérje egy projekt tábláinak listáját vagy egy munkalap cellatartományát.",
-        "documentsWrite": "Piszkozatok írása és szerkesztése, valamint közzétételi kérés",
-        "clientsRead": "Az ügyfél-postafiók, a kapcsolatok, a kapcsolattartási listák, a hírlevelek és a kapcsolatfelvételi űrlapok",
-        "clientsWrite": "Jegyzetek, beszélgetések átvétele, hozzárendelése és lezárása, kapcsolattartási listák, és hírlevelek előkészítése",
-        "clientsSend": "Minden, amit egy ügyfél kap: válasz, első e-mail vagy SMS. Soha nincs bejelölve, hacsak a személy be nem jelöli",
+        "boardsWrite": "Jegyzetek létrehozása, szerkesztése és áthelyezése. Nessie jegyzetek végleges törlése, ellenőrzőlisták pontjainak vagy teljes ellenőrzőlistáknak az eltávolítása.",
+        "documentsRead": "Hozzáférhető tudásterek, dokumentumok, táblázatok és táblázatok olvasása.",
+        "documentsWrite": "Csapat dokumentumterek létrehozása, valamint dokumentumok és táblázatok szerkesztése. Táblázatok módosítása, sorok, oszlopok vagy táblázatok törlése. A megosztási szabályzat kezelése és a nyilvános hivatkozások visszavonása ott, ahol ez engedélyezett.",
+        "clientsRead": "Hozzáféréseddel rendelkező beszélgetések, névjegyzékek, hírlevelek, kézbesítési jelentések és csatornabeállítások olvasása.",
+        "clientsWrite": "Beszélgetések, névjegyzékek, mentett válaszok, csatornák, csatorna-ügynökök és e-mail-aláírások kezelése. Importok és hírlevelek előkészítése, piskozatok törlése és ütemezett küldések megszüntetése.",
+        "clientsSend": "Üzenetek és ellenőrzött kapcsolatfelvételek küldése. Hírlevelek küldése, ütemezése, tesztelése vagy újraindítása, illetve újraküldési piszoat létrehozása. A célközönséget a küldés vagy ütemezés előtt meg kell határozni.",
         "websiteTools": "A csapata regisztrált weboldalának oldaleszközei, egy felhőböngészőben működtetve, amelyet Ön irányíthat. Soha nincs bejelölve, hacsak a személy be nem jelöli",
         "agentsRead": "Az Ön által látható ügynökök, azok beállításai és az, hogy melyik al-ügynöknek adnak munkát",
-        "agentsWrite": "Ügynökök létrehozása, valamint a szerkeszthető ügynökök módosítása: beállításaik, utasításaik, képességeik, al-ügynökeik, emlékeik, csapatszobáik, indítóik, eszközeik, felhőböngészőjük és számítógépeik. Soha nincs bejelölve, hacsak a személy be nem jelöli",
+        "agentsWrite": "Ügynökök létrehozása és kezelése, készségek, alügynökök, csatornák, kiváltók és eszközök beleértve. A fő fájl-szerkesztések a dokumentum írási hatókört használják, és jogosultságot igényelnek az adott ügynök szerkesztéséhez. A közzététel jóváhagyást igényel.",
         "calendarRead": "A csapat naptára annyiban, amennyit mindenki megmutat belőle, a közös szabad idősávok, valamint az Ön munkaideje és szabadsága",
-        "calendarWrite": "Az Ön munkaideje, szabadsága és az, hogy a csapata mit lát a naptárából, valamint megbeszélés ütemezése az Ön naptárában a vendégek meghívásával. Soha nincs bejelölve, hacsak a személy be nem jelöli"
+        "calendarWrite": "Elérhetőség és láthatóság módosítása, vendégek meghívásával járó meetingek ütemezése, valamint Nessie-ben tárolt naptárak és események létrehozása, szerkesztése vagy törlése.",
+        "codingSessionsRead": "Kódolási beszélgetések és engedélyezett fájlok olvasása csatlakoztatott számítógépeken, az egyes beszélgetésekhez való hozzáférés feltételeivel.",
+        "codingSessionsExecute": "Kódolási munkálatok indítása és irányítása, megőrzött importok kérése以及 import-engedélyek visszavonása, ahol ez engedélyezett. A kódolási munkálatok fájlokat módosíthatnak vagy parancsokat futtathatnak. Az előzmények olvasásához saját engedély szükséges.",
+        "financeRead": "A kiválasztott csapat Pénzügyi nyilvántartásainak, jelentéseinek és pénznemváltási előnézeteinek olvasása a saját engedélyein belül. Az ügyfél-adatokhoz az Ügyfelek olvasása jogosultság szükséges.",
+        "financeWrite": "Pénzügyi nyilvántartások elkészítése, valamint jelentési beállítások, exportok és számlapiszkozatok mentése. Banki CSV-k áttekintése és mentett jelentés-exportok olvasása mindkét Pénzügyi hatókört igényli. Egy személy továbbra is importálja a kivonatokat, és jóváhagyja a pénzügyi műveleteket.",
+        "mailRead": "Élő levelek keresése és olvasása azokon a postaládákon, amelyeket külön jóváhagytál."
       },
       "missingScope": "Egy hívás, amelyhez nincs meg a szükséges hatókör, eszközeredményként érkezik vissza, amely megnevezi a kérendő hatókört, nem átviteli hibaként, így a modell hasznos dolgot jelenthet ahelyett, hogy egy falba ütközve újrapróbálkozna.",
       "trackers": "Külső követőkhöz nincs külön eszközcsalád. Egy tábla akkor is tábla, ha a feladatai a Nessie-ben keletkeztek, vagy a Linearből, a Jiráról, a GitHubról vagy a Trellóról tükröződnek, így egy eszközkészlet mindkettőt lefedi, és minden feladat megmondja, melyik. Az írás az, ami különbözik: egy csak olvasható forrásból tükrözött tábla szavakban elutasít egy írást, megmondva az ügynöknek, hogy a jegyet a másik rendszer birtokolja, és az újrapróbálkozás nem segít."
     },
     "publishing": {
       "heading": "Dokumentum közzététele jóváhagyás, nem hatókör",
-      "rule": "Az ügynökök piszkozatot írnak; a közzétételt egy személy végzi. Ezt a szabályt a Nessie saját ügynökeinél úgy érvényesítik, hogy egy ügynök-szereplőt egyszerűen elutasítanak — de egy párosított hitelesítő adat <em>személyként</em> oldódik fel, így ez az elutasítás nem foghatja meg. A kapunak máshol kell lennie.",
-      "approval": "Így a <code>nessie_doc_publish</code> nem tesz közzé. Egy <code>knowledge.page.publish</code> jóváhagyást nyit — ugyanazt, amelyet egy Nessie-ügynök nyit — és a <code>{ status: \"awaiting_approval\", approvalId }</code> értéket adja vissza. A lekérdezés ugyanazt a kérést adja vissza, nem nyit másodikat. A döntés ugyanúgy születik, mint a Nessie minden más közzétételi döntése: egy személy hozza meg, az adott dokumentumról, abban a pillanatban, amikor az létezik.",
-      "noScope": "<strong>Szándékosan nincs közzétételi hatókör.</strong> Volt egy — egy pipa párosításkor, amely azt mondta, hogy ez az ügynök közzétehet —, és azt visszavonták. Egyszer és kilencven napra eldöntött egy kérdést, amelyet a termék mindenhol máshol dokumentumonként tesz fel, és a dokumentum létezése előtt döntötte el, így a pipát bejelölő személy nem tudhatta, mit hagy jóvá közzétenni. A <code>nessie_doc_publish</code>-hoz <code>documents_write</code> kell, mert a kérés nem ingyenes — olvassa az oldalt, és döntést tesz egy személy elé —, de ez a hatókör semmit sem ad a közzétételhez.",
+      "rule": "Egy személy jóváhagyja a dokumentumot és a verziót, mielőtt azt közzétennék.",
+      "approval": "A <code>nessie_doc_publish</code> jóváhagyást indít, és a <code>{ status: \"awaiting_approval\", approvalId }</code> választ adja vissza. Az azonos piszkozatra vonatkozó ismételt kérés a meglévő jóváhagyást adja vissza.",
+      "noScope": "A <code>nessie_doc_publish</code> jóváhagyás kérelmezéséhez <code>documents_write</code> szükséges.",
       "identities": "Két szereplő rögzül a kérésen, és a különbség teherhordó. A <strong>kérelmező a hitelesítő adat</strong>, soha nem az az ember, akinek a nevében cselekszik. A <strong>szükséges jóváhagyó az az ember</strong>, és csak ő válaszolhat. Ha a kérés a személyt nevezte volna meg kérelmezőként, az a szabály, amely megakadályozza, hogy valaki a saját kérését hagyja jóvá, kizárná az egyetlen személyt, aki jogosult dönteni."
     },
     "revoking": {
@@ -412,13 +417,12 @@
       "audit": "Egy hitelesítő adaton keresztül végzett írásokat a kölcsönvevő emberhez rendelik, és a hitelesítő adat azonosítóját az audit-metaadatokban hordozzák, így a napló meg tudja különböztetni a személy saját szerkesztését attól, amelyet az ügynöke végzett helyette."
     },
     "gaps": {
-      "heading": "Mi még nem elérhető",
-      "intro": "Kifejezetten, mert a protokoll képességei és egy adott kiszolgáló képességei közötti rés az, ahol a dokumentáció általában hazudik:",
+      "heading": "Engedélyek és jóváhagyások",
+      "intro": "Néhány műveletnek külön követelményei vannak.",
       "items": [
-        "A csatornák és beállításaik kezeléséhez használd magát a Nessie-t.",
-        "Egy program előkészít egy hírlevelet, és egy személy küldi el: semmi sem küld, ütemez vagy töröl kampányt, maga az e-mail pedig a szerkesztőben íródik.",
-        "A kapcsolatok összekapcsolása és összevonása, a CRM-séma módosításai, az importok és a csatornabeállítás a böngészőben egy személynél maradnak.",
-        "A csatlakozási kapcsoló egy szervezeti szintű beállítás. Csapat- vagy személyes felülbírálatot ma még sem egy csapat, sem egy személy nem állíthat be."
+        "A privát kiváltók csak a tulajdonosuknak láthatók, és általában annak a személynek a nevében futnak. A csapatra kiterjedő kiváltók általában az ügynök nevében futnak. A Sentry webhookoknak és a munkafolyamat-kiváltóknak saját jogosultságai vannak. Az MCP-kiváltók módosítása emellett organisation owner vagy admin hozzáférést is igényel.",
+        "A hírlevél-jelentések csak olvashatók. Újraküldés piszkozatot hoz létre. Az újraküldés előtt oldja meg az új célközönséget.",
+        "Dokumentumok Nessie-ben történő közzétételének jóváhagyása. A Pénzügyi műveletek, mint a pénz könyvelése, kimutatások jóváhagyása, valamint számlák kiállítása vagy elküldése, továbbra is személyt igényelnek."
       ]
     }
   }

@@ -357,7 +357,7 @@
     "credential": {
       "heading": "Czym naprawdę jest sparowane poświadczenie",
       "intro": "To część, którą trzeba zrozumieć dobrze, bo oczywisty model mentalny — klucz API z dołączonymi uprawnieniami — jest błędny.",
-      "notIdentity": "<strong>Sparowane poświadczenie nigdy nie jest tożsamością.</strong> Nazywa człowieka, a każde wywołanie narzędzia działa jako ten człowiek, wobec tych samych funkcji serwisowych, które wywołują trasy HTTP. Agent nie może więc sięgnąć po nic, po co osoba, która go użyczyła, nie mogłaby sięgnąć, klikając. Zakresy mogą tylko zawężać ten zasięg; nie istnieje zakres, który by go poszerzał.",
+      "notIdentity": "Parowane poświadczenie identyfikuje osobę, która je autoryzowała. Każde wywołanie sprawdza przyznane zakresy oraz bieżący dostęp tej osoby. Niektóre działania wymagają również zatwierdzenia przez osobę.",
       "liveness": "Żywotność jest odczytywana ponownie przy każdym pojedynczym wywołaniu, nigdy nie jest brana z tokenu: unieważnienie, wygaśnięcie, wersja tokenu użytkownika, jego członkostwo w organizacji i bieżąca rola. Degradacja, dezaktywacja albo „wyloguj mnie wszędzie” działa przy następnym wywołaniu agenta, a nie dopiero przy wygaśnięciu poświadczenia.",
       "token": "Token jest nieprzezroczysty, z prefiksem <code>nag1_</code>, przechowywany wyłącznie jako skrót SHA-256. Połączenie, które się odświeża, trwa, dopóki nie zostanie cofnięte albo przez 90 dni nieużywane; połączenie, które się nie odświeża, trwa do zakończenia logowania osoby zatwierdzającej. Jest odrzucany z konkretnym <code>403</code> na każdej trasie poza punktem końcowym MCP — przedstawienie go gdzie indziej nie jest częściowym sukcesem, który należy ponowić; to właśnie sprawia, że „użyczyłem agentowi moich tablic” nie znaczy „użyczyłem mu swojego konta”."
     },
@@ -384,26 +384,31 @@
       "reachesHeader": "Sięga do",
       "rows": {
         "boardsRead": "Projektów, tablic i zgłoszeń wraz z ich komentarzami, plikami, etykietami, typami i listami kontrolnymi",
-        "boardsWrite": "Tworzenia, edycji i przenoszenia zgłoszeń oraz wszystkiego, co na nich jest. Możesz też trwale usunąć zgłoszenie w Nessie.",
-        "documentsRead": "Przestrzeni wiedzy, dokumentów i spreadsheetów. Poproś o tabele projektu lub zakres komórek arkusza kalkulacyjnego.",
-        "documentsWrite": "Pisania i edycji dokumentów oraz proszenia o opublikowanie jednego z nich",
-        "clientsRead": "Skrzynki klienta, kontaktów, list kontaktów, newsletterów i formularzy kontaktowych",
-        "clientsWrite": "Notatek, przejmowania, przydzielania i zamykania rozmów, list kontaktów oraz przygotowywania newsletterów",
-        "clientsSend": "Wszystkiego, co otrzymuje klient: odpowiedzi, pierwszego e-maila albo SMS-a. Nigdy nie jest zaznaczane, dopóki osoba tego nie zaznaczy",
+        "boardsWrite": "Tworzenie, edytowanie i przenoszenie zgłoszeń. Trwałe usuwanie zgłoszeń w Nessie oraz usuwanie pozycji z list kontrolnych lub całych list.",
+        "documentsRead": "Odczytywanie dostępnych przestrzeni wiedzy, dokumentów, arkuszy kalkulacyjnych i tabel.",
+        "documentsWrite": "Tworzenie zespołowych przestrzeni dokumentów oraz edycja dokumentów i arkuszy kalkulacyjnych. Zmiana tabel oraz usuwanie wierszy, kolumn lub tabel. Zarządzanie polityką udostępniania i cofanie publicznych linków tam, gdzie jest to dozwolone.",
+        "clientsRead": "Odczytywanie rozmów, kontaktów, biuletynów, raportów dostarczenia i ustawień kanałów, do których masz dostęp.",
+        "clientsWrite": "Zarządzanie rozmowami, kontaktami, zapisanymi odpowiedziami, kanałami, agentami kanałów i podpisami e-mail. Przygotowywanie importów i biuletynów, usuwanie wersji roboczych oraz anulowanie zaplanowanych wysyłek.",
+        "clientsSend": "Wysyłanie wiadomości i zatwierdzonych komunikatów do klientów. Wysyłanie, planowanie, testowanie lub wznawianie biuletynów albo tworzenie wersji roboczej ponownej wysyłki. Najpierw należy ustalić odbiorców przed wysłaniem lub zaplanowaniem wysyłki.",
         "websiteTools": "Narzędzia stron zarejestrowanej witryny twojego zespołu, obsługiwane w przeglądarce hostowanej, którą możesz kontrolować. Nigdy nie jest zaznaczane, dopóki osoba tego nie zaznaczy",
         "agentsRead": "Agentów, które widzisz, sposób konfiguracji każdego z nich i podagentów, którym przekazuje pracę",
-        "agentsWrite": "Tworzenie agentów i zmiana tych, których możesz edytować: ich ustawień, instrukcji, umiejętności, podagentów, wspomnień, pokojów zespołu, wyzwalaczy, narzędzi, przeglądarki w chmurze i komputerów. Nigdy nie zaznaczone, dopóki osoba tego nie zaznaczy",
+        "agentsWrite": "Tworzenie i zarządzanie agentami, w tym umiejętnościami, sub-agentami, kanałami, wyzwalaczami i narzędziami. Podstawowa edycja plików korzysta z zakresu zapisu dokumentów i wymaga uprawnień do edycji danego agenta. Opublikowanie wymaga zatwierdzenia.",
         "calendarRead": "Kalendarza zespołu w zakresie, jaki każda osoba udostępnia, terminów, w których wszyscy są wolni razem, oraz twoich godzin pracy i nieobecności",
-        "calendarWrite": "Twoich godzin pracy, nieobecności i tego, co zespół widzi z twojego kalendarza, oraz planowania spotkań w twoim kalendarzu wraz z zapraszaniem gości. Nigdy nie jest zaznaczane, dopóki osoba tego nie zaznaczy"
+        "calendarWrite": "Zmiana dostępności i widoczności, planowanie spotkań z zapraszaniem gości oraz tworzenie, edytowanie lub usuwanie kalendarzy i wydarzeń przechowywanych w Nessie.",
+        "codingSessionsRead": "Odczytywanie rozmów programistycznych i dozwolonych plików na podłączonych komputerach, w zależności od dostępu do każdej rozmowy.",
+        "codingSessionsExecute": "Uruchamianie i kontrolowanie prac programistycznych, żądanie zachowanych importów i cofanie uprawnień do importu tam, gdzie jest to dozwolone. Prace programistyczne mogą zmieniać pliki lub uruchamiać polecenia. Odczytywanie historii wymaga osobnego uprawnienia.",
+        "financeRead": "Odczytywanie rekordów finansowych, raportów i podglądów przeliczeń walut wybranego zespołu w ramach Twoich uprawnień. Szczegóły klientów wymagają również uprawnienia Odczytywanie klientów.",
+        "financeWrite": "Przygotowywanie rekordów finansowych oraz zapisywanie ustawień raportowania, eksportów i wersji roboczych faktur. Przeglądanie plików CSV banku i odczytywanie zapisanych eksportów raportów wymaga obu zakresów finansowych. Osoba nadal importuje wyciągi i zatwierdza operacje finansowe.",
+        "mailRead": "Wyszukiwanie i odczytywanie bieżącej poczty w skrzynkach pocztowych, które zatwierdzasz osobno."
       },
       "missingScope": "Wywołanie bez zakresu, którego potrzebuje, wraca jako wynik narzędzia wskazujący zakres do zażądania, a nie jako błąd transportu, dzięki czemu model może zgłosić coś użytecznego zamiast ponawiać w ścianę.",
       "trackers": "Nie ma osobnej rodziny narzędzi dla zewnętrznych trackerów. Tablica jest tablicą niezależnie od tego, czy jej zadania powstały w Nessie, czy są odzwierciedlane z Linear, Jira, GitHub lub Trello, więc jeden zestaw narzędzi obejmuje oba, a każde zadanie mówi, skąd pochodzi. Różni się zapis: tablica odzwierciedlona ze źródła tylko do odczytu odrzuca zapis słowami, mówiąc agentowi, że zgłoszenie należy do innego systemu i ponawianie nic nie da."
     },
     "publishing": {
       "heading": "Publikacja dokumentu to zatwierdzenie, nigdy zakres",
-      "rule": "Agenci piszą szkice; publikuje osoba. Ta zasada jest egzekwowana dla agentów Nessie przez odmowę aktorowi-agentowi wprost — ale sparowane poświadczenie rozwiązuje się jako <em>osoba</em>, więc ta odmowa nie może go złapać. Bramka musi być gdzie indziej.",
-      "approval": "Dlatego <code>nessie_doc_publish</code> nie publikuje. Otwiera zatwierdzenie <code>knowledge.page.publish</code> — to samo, które otwiera agent Nessie — i zwraca <code>{ status: \"awaiting_approval\", approvalId }</code>. Odpytywanie zwraca to samo żądanie zamiast otwierać drugie. Decyzja zapada tak jak każda inna decyzja o publikacji w Nessie: przez osobę, o tym dokumencie, w chwili, gdy on istnieje.",
-      "noScope": "<strong>Celowo nie ma zakresu publikacji.</strong> Kiedyś był — zaznaczenie przy parowaniu, że ten agent może publikować — i został wycofany. Rozstrzygał raz na dziewięćdziesiąt dni pytanie, które produkt zadaje wszędzie indziej dla każdego dokumentu, i rozstrzygał je przed powstaniem dokumentu, więc osoba zaznaczająca nie mogła wiedzieć, na publikację czego się zgadza. <code>nessie_doc_publish</code> wymaga <code>documents_write</code>, bo pytanie nie jest darmowe — czyta stronę i stawia decyzję przed kimś — ale ten zakres niczego nie przyznaje w kwestii publikacji.",
+      "rule": "Osoba zatwierdza dokument i wersję przed ich opublikowaniem.",
+      "approval": "<code>nessie_doc_publish</code> otwiera proces zatwierdzania i zwraca <code>{ status: \"awaiting_approval\", approvalId }</code>. Ponowne żądanie dla tego samego wersji roboczej zwraca istniejące zatwierdzenie.",
+      "noScope": "<code>nessie_doc_publish</code> wymaga <code>documents_write</code>, aby zażądać zatwierdzenia.",
       "identities": "Na żądaniu rejestrowane są dwie tożsamości i to rozróżnienie jest istotne. <strong>Żądającym jest poświadczenie</strong>, nigdy człowiek, w imieniu którego działa. <strong>Wymaganym zatwierdzającym jest ten człowiek</strong> i tylko on może odpowiedzieć. Gdyby żądanie wskazywało osobę jako żądającego, reguła zabraniająca komukolwiek zatwierdzać własne żądanie wykluczyłaby jedyną osobę uprawnioną do decyzji."
     },
     "revoking": {
@@ -412,13 +417,12 @@
       "audit": "Zapisy wykonane przez poświadczenie są przypisywane pożyczającemu je człowiekowi i niosą identyfikator poświadczenia w metadanych audytu, więc dziennik potrafi odróżnić własną edycję osoby od tej, którą wykonał za nią jej agent."
     },
     "gaps": {
-      "heading": "Czego jeszcze nie ma",
-      "intro": "Mówimy to wprost, bo luka między możliwościami protokołu a możliwościami danego serwera to miejsce, w którym dokumentacja zwykle kłamie:",
+      "heading": "Uprawnienia i zatwierdzenia",
+      "intro": "Niektóre czynności mają osobne wymagania.",
       "items": [
-        "Użyj Nessie, aby zarządzać kanałami i ich ustawieniami.",
-        "Program przygotowuje newsletter, a wysyła go osoba: nic nie wysyła, nie planuje ani nie usuwa kampanii, a sam e-mail pisze się w kreatorze.",
-        "Łączenie i scalanie kontaktów, zmiany schematu CRM, importy i konfiguracja kanałów pozostają po stronie osoby w przeglądarce.",
-        "Przełącznik łączenia jest ustawieniem na poziomie organizacji. Nadpisania na poziomie zespołu i osobiste nie są czymś, co zespół lub osoba może dziś ustawić."
+        "Prywatne wyzwalacze są widoczne tylko dla ich właściciela i na co dzień działają w jego imieniu. Wyzwalacze zespołowe na co dzień działają w imieniu agenta. Webhooki Sentry'ego i wyzwalacze przepływów pracy mają własne uprawnienia. Zmiany wyzwalaczy MCP wymagają również dostępu właściciela lub administratora organizacji.",
+        "Raporty newsletterów mają charakter tylko do odczytu. Ponowne wysłanie tworzy wersję roboczą. Ustal nową grupę odbiorców przed dostarczeniem.",
+        "Zatwierdzanie publikowania dokumentów w Nessie. Czynności Finance, takie jak ewidencjonowanie środków, zatwierdzanie zestawień oraz wystawianie lub wysyłanie faktur, nadal wymagają udziału osoby."
       ]
     }
   }

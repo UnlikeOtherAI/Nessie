@@ -835,9 +835,7 @@
     "scopeSummary": {
       "none": "Aucun accès accordé",
       "boardsRead": "Lire les tableaux",
-      "boardsWrite": "Lire et modifier les tableaux",
       "documentsRead": "Lire les documents",
-      "documentsWrite": "Rédiger des brouillons de documents",
       "clientsRead": "Lire Clients",
       "clientsWrite": "Travailler dans Clients",
       "clientsSend": "Écrire aux clients",
@@ -859,7 +857,7 @@
     "back": "Retour aux agents associés",
     "nothingPaired": "Aucun agent associé",
     "range": "{{start}}–{{end}} sur {{count}}",
-    "description": "Claude Code, Codex et les autres clients MCP utilisent Nessie en votre nom. Un agent associé accède exactement aux mêmes éléments que vous, sans aller au-delà. Il ne peut pas publier de document seul : votre approbation est requise. Vous pouvez révoquer ici tout accès accordé.",
+    "description": "Les programmes MCP connectés agissent en votre nom dans le cadre des autorisations que vous accordez. Examinez ou révoquez l’accès ici.",
     "empty": "Aucun agent n’est encore associé. Aucun programme ne détient d’identifiant pour votre compte.",
     "revokeFailed": "Impossible de révoquer cet identifiant. Il est toujours actif.",
     "notFound": "Identifiant introuvable. Il a peut-être déjà été supprimé.",
@@ -910,15 +908,15 @@
       },
       "boards_write": {
         "label": "Modifier les tableaux",
-        "detail": "Créer et modifier des tâches, puis les déplacer entre les colonnes. Vous pouvez aussi supprimer définitivement un ticket Nessie."
+        "detail": "Créer, modifier et déplacer des tickets. Supprimer définitivement des tickets Nessie et retirer des éléments de checklist ou des checklists entières."
       },
       "documents_read": {
         "label": "Lire les documents",
-        "detail": "Lire les espaces de connaissances et les documents auxquels vous avez accès."
+        "detail": "Lire les espaces de connaissances, documents, tableurs et tableaux accessibles."
       },
       "documents_write": {
-        "label": "Rédiger des documents",
-        "detail": "Créer et modifier des brouillons. Toute publication nécessite votre approbation : l’agent peut la demander, mais ne peut pas publier lui-même."
+        "label": "Gérer les documents, les tableaux et le partage",
+        "detail": "Créer des espaces de documents d’équipe et modifier des documents et des tableurs. Modifier des tableaux et supprimer des lignes, des colonnes ou des tableaux. Gérer la politique de partage et révoquer les liens publics lorsque cela est autorisé. Une personne approuve le document et la version avant qu’ils ne soient publiés."
       },
       "clients_read": {
         "label": "Lire Clients",
@@ -926,11 +924,11 @@
       },
       "clients_write": {
         "label": "Travailler dans Clients",
-        "detail": "Gérer les conversations et listes de contacts, préparer des newsletters et envois groupés, et gérer les modèles de messages et services des canaux. Une personne envoie toujours chaque newsletter."
+        "detail": "Gérer les conversations, les contacts, les réponses enregistrées, les canaux, leurs agents et les signatures d’e-mail. Importer des contacts, préparer des newsletters, supprimer les brouillons et annuler les envois programmés."
       },
       "clients_send": {
         "label": "Écrire aux clients",
-        "detail": "Répondre ou commencer des conversations par e-mail/SMS, et envoyer ou reprendre des envois groupés vérifiés en votre nom. Les clients les reçoivent. Désactivé tant que vous ne l’activez pas."
+        "detail": "Envoyer des messages et lancer des campagnes de prospection vérifiées. Envoyer, programmer, tester ou reprendre des newsletters et préparer un brouillon de réenvoi. Déterminer les destinataires avant l’envoi ou la programmation."
       },
       "mail_read": {
         "label": "Lire les boîtes mail choisies",
@@ -946,7 +944,7 @@
       },
       "coding_sessions_execute": {
         "label": "Contrôler les travaux de programmation",
-        "detail": "Créer des conversations de programmation, envoyer des instructions et contrôler les travaux que vous êtes autorisé à gérer. Cela peut modifier des fichiers ou exécuter des commandes. La lecture de l’historique nécessite une autorisation distincte."
+        "detail": "Lancer et contrôler le travail de codage, demander des imports conservés et révoquer les autorisations d'import lorsque cela est autorisé. Le travail de codage peut modifier des fichiers ou exécuter des commandes. La lecture de l'historique requiert sa propre autorisation."
       },
       "agents_read": {
         "label": "Lire les agents",
@@ -954,7 +952,7 @@
       },
       "agents_write": {
         "label": "Créer et modifier des agents",
-        "detail": "Créer des agents qui vous appartiennent. Pour les agents que vous pouvez modifier, changer leurs paramètres, AGENTS.md et personality.md, compétences, sous-agents, souvenirs, canaux, déclencheurs, outils, navigateur cloud et ordinateurs, dans la limite de vos propres autorisations. Désactivé tant que vous ne l’activez pas."
+        "detail": "Créer et gérer des agents, leurs compétences, sous-agents, canaux, déclencheurs et outils. Modifier les fichiers de base d’un agent exige le droit d’écrire dans les documents et celui de modifier cet agent. Une personne approuve la publication."
       },
       "calendar_read": {
         "label": "Lire le calendrier de l’équipe",
@@ -962,15 +960,15 @@
       },
       "calendar_write": {
         "label": "Modifier votre calendrier",
-        "detail": "Modifier vos horaires de travail, vos absences et ce que votre équipe voit de votre calendrier, et planifier des réunions dans votre calendrier. Les invités reçoivent des invitations. Désactivé tant que vous ne l’activez pas."
+        "detail": "Modifier la disponibilité et la visibilité, programmer des réunions qui invitent des invités, et créer, modifier ou supprimer des calendriers et des événements conservés dans Nessie."
       },
       "finance_read": {
         "label": "Lire les Finances",
-        "detail": "Voir le livre de caisse, les reçus, les relevés bancaires, les rapports, les brouillons de facture, les factures, les avoirs et les règlements de l’équipe sélectionnée selon vos droits Finances. Les données clients nécessitent aussi Lire Clients. Désactivé tant que vous ne l’activez pas."
+        "detail": "Lire les enregistrements financiers, les rapports et les aperçus de conversion de devises de l’équipe sélectionnée dans le cadre de vos autorisations. Les coordonnées clients requièrent également la portée Lire les clients."
       },
       "finance_write": {
         "label": "Préparer les écritures financières",
-        "detail": "Enregistrer en votre nom des reçus, des fournisseurs, des catégories, des écritures planifiées, des rapprochements, des réglages et exports de rapports et des brouillons de facture. Vous seul comptabilisez l’argent, clôturez les relevés, émettez les factures et avoirs et les envoyez. Désactivé tant que vous ne l’activez pas."
+        "detail": "Préparer des enregistrements financiers et enregistrer les paramètres de reporting, les exports et les brouillons de factures. La révision des relevés bancaires CSV et la lecture des exports de rapports enregistrés requièrent les deux portées Finance. Une personne continue d’importer les relevés et d’approuver les actions financières."
       }
     },
     "revokedAt": "révoqué le {{date}}",

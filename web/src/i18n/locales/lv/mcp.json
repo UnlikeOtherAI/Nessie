@@ -357,7 +357,7 @@
     "credential": {
       "heading": "Kas patiesībā ir sapārota akreditācija",
       "intro": "To jāsaprot pareizi, jo acīmredzamais mentālais modelis — API atslēga ar piešķirtām tiesībām — ir nepareizs.",
-      "notIdentity": "<strong>Sapārota akreditācija nekad nav identitāte.</strong> Tā nosauc cilvēku, un katrs rīka izsaukums darbojas kā šis cilvēks, pret tiem pašiem servisa funkcijām, ko izsauc HTTP maršruti. Aģents tādēļ nevar sasniegt neko, ko persona, kas to aizdeva, nevarētu sasniegt, nospiežot pogas. Darbības jomas vienmēr tikai sašaurina šo sasniedzamību; nav nevienas darbības jomas, kas to paplašinātu.",
+      "notIdentity": "Sapārotas atļaujas liecība identificē personu, kas to pilnvarojošusi. Katrs izsaukums pārbauda piešķirtos tvērumus un personas pašreizējo piekļuvi. Dažām darbībām ir nepieciešama arī personas apstiprināšana.",
       "liveness": "Dzīvotspēja tiek pārlasīta katrā atsevišķā izsaukumā un nekad netiek uzticēta no marķiera: atsaukums, derīguma termiņš, lietotāja marķiera versija, viņa dalība organizācijā un pašreizējā loma. Pazemināšana, deaktivizēšana vai “izrakstīt mani visur” nonāk aģenta nākamajā izsaukumā, nevis pie akreditācijas derīguma termiņa beigām.",
       "token": "Marķieris ir necaurspīdīgs, ar priedēkli <code>nag1_</code>, un glabāts tikai kā SHA-256 jaukājs. Savienojums, kas tiek atjaunots, ilgst līdz tā atsaukšanai vai līdz 90 dienām bez lietošanas; savienojums, kas netiek atjaunots, ilgst līdz apstiprinātāja pierakstīšanās beigām. Tas tiek noraidīts ar specifisku <code>403</code> jebkurā maršrutā, izņemot MCP galapunktu — ieskaitot, ka to uzrādot citur, nav daļējs panākums, ko mēģināt atkārtoti; tieši tas neļauj “es aizdevu aģentam savus dēļus” nozīmēt “es aizdevu tam savu kontu”."
     },
@@ -384,26 +384,31 @@
       "reachesHeader": "Sasniedz",
       "rows": {
         "boardsRead": "Projektus, dēļus un uzdevumus, ar to komentāriem, failiem, etiķetēm, veidiem un kontrolsaraksti",
-        "boardsWrite": "Uzdevumu izveide, rediģēšana un pārvietošana un viss, kas tajos ir. Varat arī neatgriezeniski dzēst Nessie pieteikumu.",
-        "documentsRead": "Zināšanu telpas, dokumenti un spreadsheets. Pieprasiet projekta tabulas vai izklājlapas šūnu diapazonu.",
-        "documentsWrite": "To melnrakstu sagatavošana un rediģēšana, un lūgums publicēt vienu",
-        "clientsRead": "Klientu iesūtne, kontakti, kontaktu saraksti, jaunumu vēstules un kontaktveidlapas",
-        "clientsWrite": "Piezīmes, sarunu pārņemšana, piešķiršana un aizvēršana, kontaktu saraksti un jaunumu vēstuļu sagatavošana",
-        "clientsSend": "Viss, ko saņem klients: atbilde, pirmais e-pasts vai īsziņa. Nekad neatzīmēts, ja persona to neatzīmē",
+        "boardsWrite": "Izveidot, rediģēt un pārvietot biļetes. Paliegti dzēst Nessie biļetes un noņemt kontrolsaraksta vienumus vai visus kontrolsarakstus.",
+        "documentsRead": "Lasīt pieejamās zināšanu telpas, dokumentus, izklājlapas un tabulas.",
+        "documentsWrite": "Izveidot komandas dokumentu telpas un rediģēt dokumentus un izklājlapas. Mainīt tabulas un dzēst rindas, kolonnas vai tabulas. Pārvaldīt koplietošanas politiku un atsaukt publiskās saites, kur tas ir atļauts.",
+        "clientsRead": "Lasīt sarunas, kontaktus, ziņu izlaidumus, piegādes pārskatus un kanālu iestatījumus, kuriem jums ir piekļuve.",
+        "clientsWrite": "Pārvaldīt sarunas, kontaktus, saglabātās atbildes, kanālus, kanālu aģentus un e-pasta parakstus. Sagatavot importu un ziņu izlaidumus, dzēst melnrakstus un atcelt ieplānotas nosūtīšanas.",
+        "clientsSend": "Nosūtīt ziņas un pārskatītos izejošos ziņojumus. Nosūtīt, ieplānot, testēt vai atsākt ziņu izlaidumus vai izveidot atkārtotas nosūtīšanas melnrakstu. Pirms nosūtīšanas vai ieplānošanas nosakiet auditoriju.",
         "websiteTools": "Jūsu komandas reģistrētās tīmekļa vietnes lapas rīki, ko darbina mitināta pārlūkprogramma, kuru varat kontrolēt. Nekad neatzīmēts, ja persona to neatzīmē",
         "agentsRead": "Aģenti, ko redzat, to iestatījumi un apakšaģenti, kuriem tie nodod darbu",
-        "agentsWrite": "Aģentu veidošana un to mainīšana, kurus drīkstat rediģēt: viņu iestatījumi, norādījumi, prasmes, apakšaģenti, atmiņas, komandu telpas, palaidēji, rīki, mākoņa pārlūkprogramma un datori. Nekad netiek atzīmēts, ja persona to neatzīmē",
+        "agentsWrite": "Izveidot un pārvaldīt aģentus, tostarp iemaņas, apakšagentus, kanālus, trigerus un rīkus. Pamata datņu rediģēšanai tiek izmantots dokumentu rakstīšanas tvērumam un ir nepieciešamas pilnvaras rediģēt šo aģentu. Publicēšanai ir nepieciešama apstiprināšana.",
         "calendarRead": "Jūsu komandas kalendārs, cik katrs cilvēks to rāda, laiki, kad cilvēki ir kopā brīvi, un jūsu pašu darba laiks un prombūtne",
-        "calendarWrite": "Jūsu pašu darba laiks, prombūtne un tas, ko jūsu komanda redz no jūsu kalendāra, kā arī sapulces ieplānošana jūsu kalendārā, kas nosūta uzaicinājumus viesiem. Nekad netiek atzīmēts, ja persona to neatzīmē"
+        "calendarWrite": "Mainīt pieejamību un redzamību, ieplānot sapulces, kurās aicināti viesi, kā arī izveidot, rediģēt vai dzēst Nessie glabātās kalendārus un notikumus.",
+        "codingSessionsRead": "Lasīt kodēšanas sarunas un atļautās datnes savienotajos datoros, ievērojot piekļuvi katrai sarunai atsevišķi.",
+        "codingSessionsExecute": "Sākt un vadīt kodēšanas darbu, pieprasīt saglabātos importus un atsaukt importu piešķīrumus, kur tas ir atļauts. Kodēšanas darbs var mainīt datnes vai izpildīt komandas. Vēstures lasīšanai ir nepieciešama atsevišķa atļauja.",
+        "financeRead": "Lasīt izvēlētās komandas Finanšu ierakstus, atskaites un valūtas konversijas priekšskatījumus saskaņā ar jūsu tiesībām. Klientu detaļām ir nepieciešama arī Lasīt klientus.",
+        "financeWrite": "Sagatavot Finanšu ierakstus un saglabāt atskaišu iestatījumus, eksportus un rēķinu melnrakstus. Bankas CSV datņu pārskatīšanai un saglabāto atskaišu eksportu lasīšanai ir nepieciešami abi Finanšu tvērumi. Persona joprojām importē izrakstus un apstiprina finanšu darbības.",
+        "mailRead": "Meklēt un lasīt reāllaika pasta ziņas kastēs, ko jūs atsevišķi esat apstiprinājis."
       },
       "missingScope": "Izsaukums bez nepieciešamās darbības jomas atgriežas kā rīka rezultāts, kas nosauc darbības jomu, kas jāprasa, nevis kā transporta kļūda, tāpēc modelis var ziņot par noderīgu lietu, nevis mēģināt atkārtoti līdz sienai.",
       "trackers": "Ārējiem izsekotājiem nav atsevišķas rīku saimes. Dēlis ir dēlis neatkarīgi no tā, vai tā uzdevumi radušies Nessie vai atspoguļoti no Linear, Jira, GitHub vai Trello, tāpēc viena rīku kopa aptver abus, un katrs uzdevums norāda, kas tas ir. Atšķiras rakstīšana: dēlis, kas atspoguļots no tikai lasāma avota, noraida rakstīšanu vārdos, aģentam sakot, ka uzdevumu pieder cita sistēma un ka atkārtošana nepalīdzēs."
     },
     "publishing": {
       "heading": "Dokumenta publicēšana ir apstiprinājums, nekad darbības joma",
-      "rule": "Aģenti sagatavo melnrakstus; publicē persona. Šo noteikumu Nessie pašu aģentiem ievieš, pilnībā noraidot aģenta dalībnieku, bet sapārota akreditācija tiek atrisināta kā <em>persona</em>, tāpēc šis noraidījums to nevar notvert. Vārtiem jābūt citur.",
-      "approval": "Tāpēc <code>nessie_doc_publish</code> nepublicē. Tas atver <code>knowledge.page.publish</code> apstiprinājumu — to pašu, ko atver Nessie aģents — un atgriež <code>{ status: \"awaiting_approval\", approvalId }</code>. Aptaujājot atgriežas tas pats pieprasījums, nevis atver otru. Lēmums tiek pieņemts tā, kā tiek pieņemts jebkurš cits publicēšanas lēmums Nessie: cilvēka, par šo dokumentu, brīdī, kad tas pastāv.",
-      "noScope": "<strong>Apzināti nav publicēšanas darbības jomas.</strong> Tāda bija — atzīme savienošanas laikā, ka šis aģents drīkst publicēt —, un tā tika atsaukta. Tā vienreiz un deviņdesmit dienām izlēma jautājumu, ko produkts visur citur jautā katram dokumentam atsevišķi, un to izlēma pirms dokumenta pastāvēšanas, tāpēc persona, kas to atzīmēja, nevarēja zināt, ko tā apstiprina publicēt. <code>nessie_doc_publish</code> prasa <code>documents_write</code>, jo jautāt nav bez maksas — tas nolasa lapu un liek lēmumu kāda priekšā —, bet šī darbības joma nedod nekādas tiesības uz publicēšanu.",
+      "rule": "Persona apstiprina dokumentu un versiju pirms tā publicēšanas.",
+      "approval": "<code>nessie_doc_publish</code> atver apstiprinājumu un atgriež <code>{ status: \"awaiting_approval\", approvalId }</code>. Atkārtots pieprasījums tam pašam melnrakstam atgriež esošo apstiprinājumu.",
+      "noScope": "<code>nessie_doc_publish</code> prasa <code>documents_write</code>, lai pieprasītu apstiprinājumu.",
       "identities": "Pieprasījumā tiek ierakstītas divas identitātes, un atšķirība ir nesošā. <strong>Pieprasītājs ir akreditācija</strong>, nekad cilvēks, kura vārdā tā darbojas. <strong>Nepieciešamais apstiprinātājs ir šis cilvēks</strong>, un tikai viņš drīkst atbildēt. Ja pieprasījumā par pieprasītāju būtu nosaukta persona, noteikums, kas aptur kādu apstiprināt savu pašu pieprasījumu, diskvalificētu vienīgo personu, kam ir tiesības lemt."
     },
     "revoking": {
@@ -412,13 +417,12 @@
       "audit": "Rakstījumi, kas veikti caur akreditāciju, tiek pierakstīti aizņemtajam cilvēkam un nes akreditācijas id revīzijas metadatos, tāpēc žurnāls var atšķirt personas paša rediģēšanu no tās, ko viņas aģents veica viņas vietā."
     },
     "gaps": {
-      "heading": "Kas vēl nav pieejams",
-      "intro": "Esam skaidri, jo starpība starp protokola iespējām un konkrēta servera iespējām ir vieta, kur dokumentācija parasti melo:",
+      "heading": "Atļaujas un apstiprinājumi",
+      "intro": "Dažām darbībām ir atsevišķas prasības.",
       "items": [
-        "Izmantojiet pašu Nessie, lai pārvaldītu kanālus un to iestatījumus.",
-        "Programma sagatavo jaunumu vēstuli, un persona to nosūta: nekas nenosūta, neieplāno vai nedzēš kampaņu, un pats e-pasts tiek rakstīts dizainerī.",
-        "Kontaktu saistīšana un apvienošana, CRM shēmas izmaiņas, importi un kanālu iestatīšana paliek personai pārlūkprogrammā.",
-        "Savienošanas slēdzis ir organizācijas līmeņa iestatījums. Komanda vai persona šodien nevar iestatīt komandas līmeņa vai personīgus pārrakstus."
+        "Privātie trigeri ir redzami tikai to īpašniekam un parasti darbojas no šīs personas vārda. Komandas mēroga trigeri parasti darbojas no aģenta vārda. Sentry tīmekļa āķiem un darba plūsmas trigeriem ir savas pilnvaras. MCP trigeru izmaiņām ir nepieciešama arī organizācijas īpašnieka vai administratora piekļuve.",
+        "Ziņošanas vēstules ir tikai lasāmas. Atkārtota nosūtīšana izveido melnrakstu. Pirms piegādes atrisiniet jauno auditoriju.",
+        "Apstiprināt dokumentu publicēšanu Nessie. Finanšu darbības, piemēram, naudas reģistrēšana, apstiprinājumu parakstīšana un rēķinu izsniegšana vai nosūtīšana, joprojām prasa personu."
       ]
     }
   }

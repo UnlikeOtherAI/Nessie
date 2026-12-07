@@ -835,9 +835,7 @@
     "scopeSummary": {
       "none": "Ningún permiso concedido",
       "boardsRead": "Leer tableros",
-      "boardsWrite": "Leer y modificar tableros",
       "documentsRead": "Leer documentos",
-      "documentsWrite": "Crear borradores de documentos",
       "clientsRead": "Leer Clientes",
       "clientsWrite": "Trabajar en Clientes",
       "clientsSend": "Escribir a clientes",
@@ -859,7 +857,7 @@
     "back": "Volver a los agentes vinculados",
     "nothingPaired": "No hay agentes vinculados",
     "range": "{{start}}–{{end}} de {{count}}",
-    "description": "Claude Code, Codex y otros clientes MCP trabajan en Nessie como tú. Un agente vinculado accede exactamente a lo mismo que tú, nunca a más. No puede publicar documentos por su cuenta: te pide aprobación. Puedes retirar aquí todo acceso que concedas.",
+    "description": "Los programas MCP conectados funcionan en tu nombre dentro de los permisos que les concedas. Revisa o revoca el acceso aquí.",
     "empty": "Aún no hay agentes vinculados. Ningún programa tiene credenciales de tu cuenta.",
     "revokeFailed": "No se pudieron revocar las credenciales. Siguen activas.",
     "notFound": "No se encontró esta credencial. Es posible que ya se haya eliminado.",
@@ -910,15 +908,15 @@
       },
       "boards_write": {
         "label": "Modificar tableros",
-        "detail": "Crear y editar tareas, y moverlas entre columnas. También puedes eliminar definitivamente un ticket de Nessie."
+        "detail": "Crear, editar y mover tickets. Eliminar permanentemente tickets de Nessie y quitar elementos de la lista de verificación o listas de verificación completas."
       },
       "documents_read": {
         "label": "Leer documentos",
-        "detail": "Leer los espacios de conocimiento y documentos a los que tienes acceso."
+        "detail": "Lee los espacios de conocimiento, documentos, hojas de cálculo y tablas a los que tienes acceso."
       },
       "documents_write": {
-        "label": "Crear borradores de documentos",
-        "detail": "Crear y editar borradores. La publicación sigue requiriendo tu aprobación: el agente puede solicitarla, pero no publicar por su cuenta."
+        "label": "Administrar documentos, tablas y uso compartido",
+        "detail": "Crea espacios de documentos del equipo y edita documentos y hojas de cálculo. Modifica tablas y elimina filas, columnas o tablas. Gestiona la política de uso compartido y revoca los enlaces públicos cuando esté permitido. Una persona aprueba el documento y la versión antes de que se publique."
       },
       "clients_read": {
         "label": "Leer Clientes",
@@ -926,11 +924,11 @@
       },
       "clients_write": {
         "label": "Trabajar en Clientes",
-        "detail": "Gestionar conversaciones y listas de contactos, preparar boletines y envíos colectivos, y gestionar plantillas de mensajes y servicios de los canales. Cada boletín sigue enviándolo una persona."
+        "detail": "Gestionar conversaciones, contactos, respuestas guardadas, canales, sus agentes y firmas de correo. Importar contactos, preparar boletines, eliminar borradores y cancelar envíos programados."
       },
       "clients_send": {
         "label": "Escribir a clientes",
-        "detail": "Responder o iniciar conversaciones por correo/SMS y enviar o reanudar envíos colectivos revisados en tu nombre. Los clientes los reciben. Desactivado hasta que lo actives."
+        "detail": "Enviar mensajes y campañas de contacto revisadas. Enviar, programar, probar o reanudar boletines y crear borradores para reenviarlos. Determinar los destinatarios antes de enviar o programar un boletín."
       },
       "mail_read": {
         "label": "Leer los buzones elegidos",
@@ -946,7 +944,7 @@
       },
       "coding_sessions_execute": {
         "label": "Controlar trabajos de programación",
-        "detail": "Crear conversaciones de programación, enviar instrucciones y controlar trabajos para los que tienes permiso. Esto puede modificar archivos o ejecutar comandos. Leer el historial requiere un permiso independiente."
+        "detail": "Iniciar y controlar el trabajo de programación, solicitar importaciones retenidas y revocar concesiones de importación cuando esté permitido. El trabajo de programación puede cambiar archivos o ejecutar comandos. Leer el historial requiere su propio permiso."
       },
       "agents_read": {
         "label": "Leer agentes",
@@ -954,7 +952,7 @@
       },
       "agents_write": {
         "label": "Crear y cambiar agentes",
-        "detail": "Crear agentes que serán tuyos. En los agentes que puedes editar, cambiar su configuración, AGENTS.md y personality.md, habilidades, subagentes, recuerdos, canales, disparadores, herramientas, navegador en la nube y ordenadores, dentro de tus propios permisos. Desactivado hasta que lo actives."
+        "detail": "Crear y gestionar agentes, incluidas sus habilidades, subagentes, canales, desencadenantes y herramientas. Para modificar los archivos principales de un agente, se necesitan permisos para escribir documentos y editar ese agente. Una persona aprueba la publicación."
       },
       "calendar_read": {
         "label": "Leer el calendario del equipo",
@@ -962,15 +960,15 @@
       },
       "calendar_write": {
         "label": "Cambiar tu calendario",
-        "detail": "Cambiar tu horario de trabajo, tus ausencias y lo que tu equipo ve de tu calendario, y programar reuniones en tu calendario. Los invitados reciben invitaciones. Desactivado hasta que lo actives."
+        "detail": "Cambiar disponibilidad y visibilidad, programar reuniones que inviten a invitados y crear, editar o eliminar calendarios y eventos guardados en Nessie."
       },
       "finance_read": {
         "label": "Leer Finanzas",
-        "detail": "Ver el libro de caja, los recibos, los extractos bancarios, los informes, los borradores de factura, las facturas, los abonos y los cobros del equipo seleccionado según tus permisos de Finanzas. Los datos de clientes requieren además Leer Clientes. Desactivado hasta que lo actives."
+        "detail": "Lee los registros financieros, los informes y las vistas previas de conversión de divisas del equipo seleccionado dentro de tus permisos. Los datos de los clientes también requieren Leer clientes."
       },
       "finance_write": {
         "label": "Preparar registros financieros",
-        "detail": "Guardar en tu nombre recibos, proveedores, categorías, movimientos programados, conciliaciones, ajustes y exportaciones de informes y borradores de factura. Registrar dinero, cerrar extractos, emitir facturas y abonos y enviarlos sigue siendo cosa tuya. Desactivado hasta que lo actives."
+        "detail": "Prepara registros financieros y guarda la configuración de informes, las exportaciones y los borradores de facturas. Revisar CSV bancarios y leer exportaciones de informes guardados requiere ambos alcances de Finanzas. Una persona sigue importando extractos y aprobando las acciones financieras."
       }
     },
     "revokedAt": "revocado el {{date}}",
