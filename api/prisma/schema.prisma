@@ -782,6 +782,8 @@ enum PolicyResourceType {
   finance_forecast
   finance_cash
   finance_cash_recovery
+  finance_payroll_people
+  finance_payroll_run
 }
 
 enum PolicyAction {
@@ -1811,6 +1813,7 @@ model UoaTeamSwitchIntent {
 model Organization {
   inboundEmailSendClaims InboundEmailSendClaim[]
   financeCashBooks FinanceCashBook[]
+  payrollBooks PayrollBook[]
   financeGeneralLedgerBooks FinanceGeneralLedgerBook[]
   mandatoryActions MandatoryActionRequirement[]
   nessieCalendars NessieCalendar[]
@@ -3161,6 +3164,7 @@ model Team {
   namedEmailSignatures NamedEmailSignature[]
   emailSignatureChoices EmailSignatureChoice[]
   financeCashBooks FinanceCashBook[]
+  payrollBooks PayrollBook[]
   financeGeneralLedgerBooks FinanceGeneralLedgerBook[]
   nessieCalendars NessieCalendar[]
   mailboxShareRequests MailboxShareRequest[]
@@ -20418,4 +20422,101 @@ model IndependentRunAdmissionReceipt {
 
   @@index([triggerDeliveryIds], type: Gin, map: "independent_run_admission_receipts_trigger_delivery_ids_idx")
   @@map("independent_run_admission_receipts")
+}
+
+model PayrollBook {
+  id             String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId         String @map("team_id") @db.Uuid
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  team           Team @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  employees      PayrollEmployee[]
+  periods        PayrollPeriod[]
+  mutations      PayrollMutation[]
+  @@unique([organizationId, teamId])
+  @@map("payroll_books")
+}
+
+model PayrollEmployee {
+  id             String @id @default(uuid()) @db.Uuid
+  bookId         String @map("book_id") @db.Uuid
+  employeeNumber String @map("employee_number") @db.VarChar(64)
+  uoaSubject     String? @map("uoa_subject") @db.VarChar(160)
+  book           PayrollBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  terms          PayrollTerm[]
+  @@unique([bookId, id])
+  @@unique([bookId, employeeNumber])
+  @@index([bookId, uoaSubject])
+  @@map("payroll_employees")
+}
+
+model PayrollTerm {
+  id          String @id @default(uuid()) @db.Uuid
+  bookId      String @map("book_id") @db.Uuid
+  employeeId  String @map("employee_id") @db.Uuid
+  effectiveOn DateTime @map("effective_on") @db.Date
+  jobTitle    String @map("job_title")
+  country     String @db.Char(2)
+  currency    String @db.VarChar(3)
+  frequency   String
+  basePay     Decimal @map("base_pay") @db.Decimal(21,3)
+  employee    PayrollEmployee @relation(fields: [bookId, employeeId], references: [bookId,id], onDelete: Restrict)
+  entries     PayrollEntry[]
+  @@unique([bookId, employeeId, effectiveOn])
+  @@unique([bookId, employeeId, id])
+  @@map("payroll_terms")
+}
+
+model PayrollPeriod {
+  id              String @id @default(uuid()) @db.Uuid
+  bookId          String @map("book_id") @db.Uuid
+  startOn         DateTime @map("start_on") @db.Date
+  endOn           DateTime @map("end_on") @db.Date
+  payOn           DateTime @map("pay_on") @db.Date
+  currency        String @db.VarChar(3)
+  version         Int @default(1)
+  status          String @default("draft")
+  correctsPeriodId String? @map("corrects_period_id") @db.Uuid
+  reason          String?
+  book            PayrollBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  original        PayrollPeriod? @relation("PayrollCorrections", fields: [bookId, correctsPeriodId], references: [bookId, id], onDelete: NoAction, onUpdate: NoAction)
+  corrections     PayrollPeriod[] @relation("PayrollCorrections")
+  entries         PayrollEntry[]
+  @@unique([bookId, id])
+  @@index([bookId, endOn])
+  @@map("payroll_periods")
+}
+
+model PayrollEntry {
+  id                String @id @default(uuid()) @db.Uuid
+  bookId            String @map("book_id") @db.Uuid
+  periodId          String @map("period_id") @db.Uuid
+  employeeId        String @map("employee_id") @db.Uuid
+  termId            String @map("term_id") @db.Uuid
+  lines             Json
+  sourceReference   String @map("source_reference")
+  gross             Decimal @db.Decimal(21,3)
+  net               Decimal @db.Decimal(21,3)
+  employerLiability Decimal @map("employer_liability") @db.Decimal(21,3)
+  source            Json
+  slipDigest        String? @map("slip_digest") @db.Char(64)
+  period            PayrollPeriod @relation(fields: [bookId, periodId], references: [bookId, id], onDelete: Restrict)
+  term              PayrollTerm @relation(fields: [bookId, employeeId, termId], references: [bookId, employeeId, id], onDelete: Restrict)
+  @@unique([bookId, periodId, employeeId])
+  @@index([bookId, employeeId])
+  @@map("payroll_entries")
+}
+
+model PayrollMutation {
+  bookId      String @map("book_id") @db.Uuid
+  key         String @db.Uuid
+  actorId     String @map("actor_id") @db.Uuid
+  inputHash   String @map("input_hash") @db.Char(64)
+  resultId    String @map("result_id") @db.Uuid
+  action      String
+  command     Json
+  createdAt   DateTime @default(now()) @map("created_at")
+  book        PayrollBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  @@id([bookId, key])
+  @@map("payroll_mutations")
 }

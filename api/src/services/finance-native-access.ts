@@ -7,6 +7,7 @@ import { createFinanceNativeSourceDelivery, financeNativeSourceBinding, hasConsu
   recheckFinanceNativeSourceDelivery, retireFinanceNativeSourceDelivery, matchesConsumedFinanceNativeSourceSelection,
   type FinanceNativeSourceDelivery } from '@nessie/runtime/finance-native-source'
 import type { FinanceNativeSourceSelection } from '@nessie/schemas/finance-native-source'
+import { PAYROLL_PEOPLE_ACTIONS, PAYROLL_RUN_ACTIONS } from '@nessie/schemas/finance-payroll-records'
 import { FINANCE_CASH_POLICY_ACTIONS } from '@nessie/schemas/finance-cash'
 import { checkPolicy } from './policy.js'
 import { lockFinanceNativeCommitAuthority } from './finance-native-commit-fence.js'
@@ -22,6 +23,8 @@ export type FinanceNativeRequirement =
   | { resourceType: 'finance_credit'; action: 'view' | 'create' }
   | { resourceType: 'finance_settlement'; action: 'view' | 'create' | 'link' | 'revoke' }
   | { resourceType: 'finance_forecast'; action: 'view' | 'create' }
+  | { resourceType: 'finance_payroll_people'; action: typeof PAYROLL_PEOPLE_ACTIONS[number] }
+  | { resourceType: 'finance_payroll_run'; action: typeof PAYROLL_RUN_ACTIONS[number] }
   | { resourceType: 'finance_cash'; action: typeof FINANCE_CASH_POLICY_ACTIONS[number] }
 
 /** The only non-view admissions a paired program may ever hold, and only where the writer declares it. */
@@ -45,6 +48,7 @@ const actions = {
   finance_draft: ['view'],
   finance_credit: ['view', 'create'], finance_settlement: ['view', 'create', 'link', 'revoke'],
   finance_forecast: ['view', 'create'], finance_cash: FINANCE_CASH_POLICY_ACTIONS,
+  finance_payroll_people: PAYROLL_PEOPLE_ACTIONS, finance_payroll_run: PAYROLL_RUN_ACTIONS,
 } as const
 export type FinanceNativeAccessReason = 'scope_not_found' | 'authority_denied' | 'authority_unavailable'
   | 'pilot_denied' | 'policy_denied' | 'approval_required' | 'delegation_denied' | 'tool_grant_denied'
@@ -116,6 +120,8 @@ export const prepareFinanceNativeAccess = async (db: PrismaClient, source: Autho
     actionContext: { ...source.actionContext,
       ...(source.actionContext.uoaIdentity ? { uoaIdentity: { ...source.actionContext.uoaIdentity } } : {}) } }
   const selected = scope(source)
+  if (input.resourceType.startsWith('finance_payroll_') && (source.actor.actorType !== 'user' || source.actionContext.agentId
+    || source.actionContext.agentCredentialId || source.actionContext.toolId)) return fail('person_required')
   if (!Object.hasOwn(actions, input.resourceType)
     || !(actions[input.resourceType] as readonly string[]).includes(input.action)) return fail('policy_denied')
   const requirement = Object.freeze({
@@ -197,7 +203,8 @@ export const prepareFinanceNativeAccess = async (db: PrismaClient, source: Autho
           requireFinanceNativeSourceDelivery(original)
           return
         }
-        if (requirement.resourceType === 'finance_cash' || requirement.resourceType === 'finance_draft'
+        if (requirement.resourceType === 'finance_payroll_people' || requirement.resourceType === 'finance_payroll_run'
+          || requirement.resourceType === 'finance_cash' || requirement.resourceType === 'finance_draft'
           || requirement.resourceType === 'finance_books')
           return fail('disclosure_unrepresentable')
         requireFinanceNativeSourceDelivery(original, delivery)
