@@ -10,7 +10,8 @@
     "title": "Registre horas y ausencias",
     "text": [
       "En <strong>Finanzas › Nómina › Horas y ausencias</strong>, seleccione un periodo de pago y una persona. Registre sus horas o permisos para cada día. Revise y apruebe los registros antes de usarlos en nómina.",
-      "Para registrar tus propias horas, abre <strong>Finanzas › Mi nómina y mis gastos › Horas y ausencias</strong>."
+      "Para registrar tus propias horas, abre <strong>Finanzas › Mi nómina y mis gastos › Horas y ausencias</strong>.",
+      "Elige <strong>Importar horas</strong> y pega las filas o sube un archivo. Asigna el número de nómina, la fecha y las horas. Nombra las columnas de horas adicionales con sus tarifas acordadas. Revisa las filas e importa. En el historial de la nómina puedes descargar el original y deshacer una importación sin cambios. Para indicar una tarifa, abre el contrato y elige <strong>Tarifas por hora y jornada</strong>."
     ]
   },
   "financePayrollImport": {

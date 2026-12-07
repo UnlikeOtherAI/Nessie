@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, useSearchParams } from 'react-router-dom'
-import { inspectSchema, previewSchema, payFields, peopleFields, hoursFields, hoursTarget, type ImportChoices, type ImportField,
+import { inspectSchema, previewSchema, payFields, peopleFields, hoursFields, hoursTarget,
+  type ImportChoices, type ImportField,
   type Inspection, type ImportSource, type Preview } from '@nessie/schemas/payroll-import'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'

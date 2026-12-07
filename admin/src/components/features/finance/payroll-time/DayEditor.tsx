@@ -104,6 +104,14 @@ function DayFields({ context, date }: { context: Context; date: string }) {
   const period = page.period!
   return (
     <>
+      {term.rates && (
+        <dl className="grid gap-1 text-sm">
+          <div><dt>{t('rate', { currency: period.currency })}</dt><dd>{term.rates.normal}</dd></div>
+          {term.rates.extra.map(({ kind, rate }) => (
+            <div key={kind}><dt>{kind}</dt><dd>{rate} {period.currency}</dd></div>
+          ))}
+        </dl>
+      )}
       {page.manager && !term.rates && (
         <details>
           <summary className="cursor-pointer py-2">{t('setRates')}</summary>

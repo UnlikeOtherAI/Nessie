@@ -10,7 +10,8 @@
     "title": "Arbeitszeit und Abwesenheiten erfassen",
     "text": [
       "Wählen Sie unter <strong>Finanzen › Lohnabrechnung › Arbeitszeit und Abwesenheiten</strong> einen Abrechnungszeitraum und eine Person aus. Erfassen Sie deren Stunden oder Urlaub für jeden einzelnen Tag. Prüfen Sie die Einträge und geben Sie sie frei, bevor Sie sie in der Lohnabrechnung verwenden.",
-      "Öffnen Sie <strong>Finanzen › Mein Gehalt und meine Auslagen › Arbeitszeit und Abwesenheiten</strong>, um Ihre eigenen Stunden zu erfassen."
+      "Öffnen Sie <strong>Finanzen › Mein Gehalt und meine Auslagen › Arbeitszeit und Abwesenheiten</strong>, um Ihre eigenen Stunden zu erfassen.",
+      "Wählen Sie <strong>Stunden importieren</strong> und fügen Sie Zeilen ein oder laden Sie eine Datei hoch. Ordnen Sie Personalnummer, Datum und Stunden zu. Benennen Sie Zusatzstundenspalten nach den vereinbarten Sätzen. Prüfen und importieren Sie die Zeilen. Im Abrechnungsverlauf finden Sie die Quelldatei und können einen unveränderten Import rückgängig machen. Die Stundensätze erreichen Sie im Vertrag über <strong>Stundensätze und Arbeitszeit</strong>."
     ]
   },
   "financePayrollImport": {

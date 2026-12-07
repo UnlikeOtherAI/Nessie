@@ -436,3 +436,54 @@ requireDb('daily hours use dated rates and provider leave pay, stay private and 
   assert.equal(redacted.statusCode, 200)
   assert.doesNotMatch(redacted.body, /Private medical reason|8\.5/)
 })
+
+requireDb('signed hours import previews dated rates, commits once and retains original source and undo history', async t => {
+  const f = await setup(t), { employeeId, periodId, termId } = await f.draft(null, f.seed)
+  const root = base + '/imports/hours-' + periodId
+  const source = { name:'clock.tsv', bytes:Buffer.from('Pay number\tDate\tNormal hours\tNight\n' +
+    'EMP-42\t2027-01-03\t2.5\t1\nEMP-42\t2027-01-04\t3\t').toString('base64') }
+  const post = (step:string, payload:object) => f.app.inject({ method:'POST', url:root + '/' + step,
+    headers:{ origin:'https://test.nessie.test' }, payload })
+  const checked = async (step:string, payload:object) => {
+    const response = await post(step, payload)
+    assert.equal(response.statusCode, 200, response.body)
+    return response.json().data
+  }
+  const inspected = await checked('inspect', { source })
+  assert.deepEqual(inspected.mapping, ['number','date','normalHours','ignore'])
+  const choices = { mapping:['number','date','normalHours','extraHours'], decisions:[], total:null }
+  const preview = () => checked('check', { source, choices })
+  assert.deepEqual((await preview()).rows.map((r:{ status:string }) => r.status), ['terms','terms'])
+  await f.db.payrollTimeRate.create({ data:{ bookId:f.book.id, employeeId, termId,
+    rates:{ normal:'12', extra:[{kind:'Night',rate:'17'}] } } })
+  const plan = await preview(), key = randomUUID()
+  assert.ok(plan.token)
+  const input = { choices, source, token:plan.token, key }
+  assert.equal((await checked('apply', input)).id, key)
+  assert.equal((await checked('apply', input)).id, key)
+  const rows = await f.db.payrollTimeDay.findMany({ where:{ periodId }, orderBy:{ workedOn:'asc' } })
+  assert.deepEqual(rows.map(r => r.source), [2,3].map(row => ({ importId:key, filename:source.name, row })))
+  assert.deepEqual(rows[0]!.hours, { normalHours:'2.5', extraHours:[{kind:'Night',hours:'1'}] })
+  assert.equal((await preview()).token, null)
+  const historic = await f.app.inject(root + '/history?id=' + key)
+  assert.deepEqual(historic.json().data.source, source)
+  await checked('undo', { key:randomUUID(), id:key })
+  assert.equal((await f.app.inject(root + '/history')).json().data[0].undone, true)
+  assert.equal(await f.db.payrollTimeDay.count({ where:{periodId,state:'void'} }), 2)
+})
+
+requireDb('staff hours import refuses restricted managers, missing grants and frozen periods', async t => {
+  const f = await setup(t), { periodId } = await f.draft(null, f.seed)
+  const url = base + '/imports/hours-' + periodId + '/inspect'
+  const inspect = () => f.app.inject({ method:'POST', url, headers:{origin:'https://test.nessie.test'},
+    payload:{ source:{ name:'hours.csv',bytes:Buffer.from('Pay number,Date,Hours\nEMP-42,2027-01-06,1').toString('base64') } } })
+  f.session.actor = await f.addActor(['runView','runEdit','peopleView'])
+  assert.equal((await inspect()).statusCode, 403)
+  f.session.actor = f.manager
+  const where = { bookId:f.book.id, actorId:f.manager.actor.actorId }
+  await f.db.payrollApproverLimit.create({ data:{ ...where, departmentIds:[] } })
+  assert.equal((await inspect()).statusCode, 403)
+  await f.db.payrollApproverLimit.delete({ where:{ bookId_actorId:where } })
+  await f.db.payrollPeriod.update({ where:{id:periodId}, data:{status:'approved',version:{increment:1}} })
+  assert.equal((await inspect()).statusCode, 409)
+})

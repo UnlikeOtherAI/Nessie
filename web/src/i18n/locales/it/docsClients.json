@@ -10,7 +10,8 @@
     "title": "Registra ore e assenze",
     "text": [
       "In <strong>Finanza › Paghe › Ore e assenze</strong>, seleziona un periodo di paga e una persona. Registra le ore o i permessi per ciascun giorno. Controlla e approva le voci prima di usarle nelle paghe.",
-      "Per registrare le tue ore di lavoro, apri <strong>Finanza › Le mie buste paga e spese › Ore e assenze</strong>."
+      "Per registrare le tue ore di lavoro, apri <strong>Finanza › Le mie buste paga e spese › Ore e assenze</strong>.",
+      "Scegli <strong>Importa ore</strong> e incolla le righe o carica un file. Associa matricola, data e ore. Assegna alle colonne delle ore aggiuntive il nome della tariffa concordata. Verifica le righe e importa. Nella cronologia delle paghe puoi scaricare il file originale e annullare un’importazione ancora invariata. Per impostare una tariffa, apri il contratto e scegli <strong>Tariffe orarie e presenze</strong>."
     ]
   },
   "financePayrollImport": {

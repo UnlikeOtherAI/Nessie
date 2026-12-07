@@ -10,7 +10,8 @@
     "title": "Pracovní doba a nepřítomnost",
     "text": [
       "V <strong>Finance › Mzdy › Pracovní doba a nepřítomnost</strong> vyberte výplatní období a osobu. Zaznamenejte odpracované hodiny nebo nepřítomnost za každý den. Před použitím záznamů ve mzdovém běhu je zkontrolujte a schvalte.",
-      "Vlastní pracovní dobu zaznamenáte v části <strong>Finance › Moje výplaty a výdaje › Pracovní doba a nepřítomnost</strong>."
+      "Vlastní pracovní dobu zaznamenáte v části <strong>Finance › Moje výplaty a výdaje › Pracovní doba a nepřítomnost</strong>.",
+      "Zvolte <strong>Importovat hodiny</strong> a vložte řádky nebo nahrajte soubor. Přiřaďte osobní číslo, datum a hodiny. Sloupce dalších hodin pojmenujte podle sjednaných sazeb. Zkontrolujte řádky a potvrďte import. V historii výplatního období najdete původní soubor a můžete vrátit import, pokud se údaje nezměnily. Sazbu nastavíte ve smlouvě zaměstnance pod <strong>Hodinové sazby a pracovní doba</strong>."
     ]
   },
   "financePayrollImport": {

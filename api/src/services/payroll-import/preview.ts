@@ -8,9 +8,11 @@ import type { Table } from './source.js'
 
 type Employee = { id: string; number: string; eligible: boolean; termDates: string[];
   hourlyTerms?: { id:string; start:string; currency:string; rates:TimeRates | null }[] }
-export type Context = { hours?:{ start:string; end:string; occupied:Set<string> }; employerId: string | null; country: string | null; people: Employee[];
+export type Context = { hours?:{ start:string; end:string; occupied:Set<string> };
+  employerId: string | null; country: string | null; people: Employee[];
   target: string; currency: PayrollCurrency | null; version: number }
-type Planned = { row: number; number: string; employeeId?: string; day?:{ date:string; hours:TimeHours; termId:string }; lines?: PayrollLine[]; terms?: Extract<PayrollCommand, {action:'terms'}> }
+type Planned = { row: number; number: string; employeeId?: string; day?:{ date:string; hours:TimeHours; termId:string };
+  lines?: PayrollLine[]; terms?: Extract<PayrollCommand, {action:'terms'}> }
 const termFields = ['effective', 'job', 'country', 'currency', 'frequency', 'base'] as const
 const labels: Record<string, ImportField> = { 'pay number':'number', 'employee number':'number', currency:'currency',
   'pay before deductions':'gross', gross:'gross', 'income tax':'tax', 'employee insurance':'insurance',
@@ -36,7 +38,8 @@ export function guessMapping(columns: string[], people: boolean, hours = false) 
 const newEmployeePlaceholder = '00000000-0000-4000-8000-000000000000'
 export function planImport(table: Table, choices: ImportChoices, context: Context) {
   const { mapping, decisions, total } = choices
-  const hours = context.hours, people = context.target === 'people', allowed = new Set<ImportField>(hours ? hoursFields : people ? peopleFields : payFields)
+  const hours = context.hours, people = context.target === 'people'
+  const allowed = new Set<ImportField>(hours ? hoursFields : people ? peopleFields : payFields)
   if (mapping.length !== table.columns.length || mapping.some(f => !allowed.has(f))) return invalid()
   const unique = mapping.filter(f => !['ignore','earned','deducted','extraHours'].includes(f))
   if (new Set(unique).size !== unique.length || !mapping.includes('number')
@@ -45,7 +48,8 @@ export function planImport(table: Table, choices: ImportChoices, context: Contex
   const hasTerms = people && mapping.some(f => termFields.some(k => k === f))
   if (hasTerms && !termFields.every(f => mapping.includes(f))) return invalid()
   const detected = hours ? null : defaultTotal(table)
-  if ((detected && detected !== total) || (total && (people || hours || total > table.rows.length + 1))) return invalid()
+  if ((detected && detected !== total) || (total && (people || hours || total > table.rows.length + 1)))
+    return invalid()
   const edits = new Map(decisions.map(d => [d.row, d]))
   if (edits.size !== decisions.length || decisions.some(d => d.row === total || d.row > table.rows.length + 1
     || Object.keys(d.cells ?? {}).some(k => Number(k) >= mapping.length))) return invalid()
@@ -77,6 +81,9 @@ export function planImport(table: Table, choices: ImportChoices, context: Contex
         const term = employee.hourlyTerms?.find(t => t.start <= date)
         if (!term?.rates || term.currency !== context.currency) { result.status = 'terms'; continue }
         if (hours.occupied.has(employee.id + ':' + date)) { result.status = 'existingDay'; continue }
+        if (!get('normalHours') && !mapping.some((f,c) => f === 'extraHours' && cells[c])) {
+          result.status = 'invalid'; continue
+        }
         const extraHours = mapping.flatMap((f,c) => f === 'extraHours' && cells[c]
           ? [{ kind:table.columns[c]!.trim(), hours:cells[c]! }] : [])
         if (extraHours.some(h => !term.rates!.extra.some(rate => rate.kind === h.kind))) {
