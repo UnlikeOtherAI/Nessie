@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 
 /// The room every native screen leaves for the tab bar that floats over the stack.
-private struct StackBottomClearance: View {
+struct StackBottomClearance: View {
   @EnvironmentObject private var palette: ChatPalette
   @State private var keyboardVisible = false
   private var clearance: CGFloat {

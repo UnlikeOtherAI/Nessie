@@ -75,13 +75,67 @@ private struct PadSectionsView: View {
   }
 }
 
+@MainActor
+private final class PadSecondaryContainer: UIViewController {
+  let supplementary: UINavigationController
+  let detail: UINavigationController
+  let divider = UIView()
+  var showsSupplementary = false {
+    didSet {
+      guard oldValue != showsSupplementary else { return }
+      viewIfLoaded?.setNeedsLayout()
+    }
+  }
+
+  init(supplementary: UINavigationController, detail: UINavigationController, palette: ChatPalette) {
+    self.supplementary = supplementary
+    self.detail = detail
+    super.init(nibName: nil, bundle: nil)
+    divider.backgroundColor = UIColor(palette.divider)
+  }
+
+  @MainActor required dynamic init?(coder aDecoder: NSCoder) {
+    fatalError("init(coder:) is not supported")
+  }
+
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    view.backgroundColor = .clear
+    addChild(supplementary)
+    view.addSubview(supplementary.view)
+    supplementary.didMove(toParent: self)
+    view.addSubview(divider)
+    addChild(detail)
+    view.addSubview(detail.view)
+    detail.didMove(toParent: self)
+  }
+
+  override func viewDidLayoutSubviews() {
+    super.viewDidLayoutSubviews()
+    let bounds = view.bounds
+    let useTriple = showsSupplementary && bounds.width >= 620
+    supplementary.view.isHidden = !useTriple
+    divider.isHidden = !useTriple
+    if useTriple {
+      let supWidth = min(380, max(320, floor(bounds.width * 0.36)))
+      supplementary.view.frame = CGRect(x: 0, y: 0, width: supWidth, height: bounds.height)
+      divider.frame = CGRect(x: supWidth, y: 0, width: 1, height: bounds.height)
+      detail.view.frame = CGRect(
+        x: supWidth + 1,
+        y: 0,
+        width: max(0, bounds.width - supWidth - 1),
+        height: bounds.height
+      )
+    } else {
+      detail.view.frame = bounds
+    }
+  }
+}
+
 /// The iPad's own columns. The leading one is a navigation stack of its own: the app's
 /// sections, and over them the list of the section the page stands in, drawn from the rows
-/// the page publishes. The trailing one is the navigation stack every screen is pushed on
-/// (`PhoneStackHost`), exactly as on an iPhone.
-///
-/// The page still decides where a press leads. It keeps its own two-column layout with its
-/// list column out of sight, so the document shows the detail and nothing else.
+/// the page publishes. For Inbox/Mail, an optional supplementary column (`320–380pt`) sits beside
+/// the trailing detail stack.
 /// Rulebook: docs/navigation/native-stack.md, "iPad".
 @MainActor
 final class PadColumns: NSObject, UINavigationControllerDelegate {
@@ -110,6 +164,9 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
 
   let split = UISplitViewController(style: .doubleColumn)
   let list = UINavigationController()
+  let supplementary = UINavigationController()
+  private let secondaryContainer: PadSecondaryContainer
+  private(set) var supplementaryController: InboxScreenController?
   private let state = PadSectionsState()
   private let root = UIHostingController(rootView: AnyView(EmptyView()))
   private let palette: ChatPalette
@@ -143,6 +200,7 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     self.palette = palette
     toShell = shell
     self.command = command
+    self.secondaryContainer = PadSecondaryContainer(supplementary: supplementary, detail: detail, palette: palette)
     super.init()
     root.rootView = AnyView(LocalizedChatRoot(
       palette: palette,
@@ -152,7 +210,7 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     list.setViewControllers([root], animated: false)
     list.delegate = self
     split.setViewController(list, for: .primary)
-    split.setViewController(detail, for: .secondary)
+    split.setViewController(secondaryContainer, for: .secondary)
     split.preferredPrimaryColumnWidth = 320
     split.minimumPrimaryColumnWidth = 280
     split.maximumPrimaryColumnWidth = 360
@@ -194,9 +252,34 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     if split.presentsWithGesture != gesture { split.presentsWithGesture = gesture }
   }
 
+  var canShowSupplementary: Bool {
+    let totalWidth = split.view.bounds.width
+    let primaryWidth = wide ? split.preferredPrimaryColumnWidth : 0
+    return (totalWidth - primaryWidth) >= 620
+  }
+
+  func setSupplementary(_ controller: InboxScreenController?) {
+    guard let controller else {
+      supplementaryController = nil
+      secondaryContainer.showsSupplementary = false
+      if !supplementary.viewControllers.isEmpty {
+        supplementary.setViewControllers([], animated: false)
+      }
+      return
+    }
+    if supplementaryController !== controller {
+      supplementaryController = controller
+      supplementary.setViewControllers([controller], animated: false)
+    }
+    secondaryContainer.showsSupplementary = true
+    applyCover()
+  }
+
   func paletteChanged() {
     split.view.backgroundColor = UIColor(palette.list)
     homeController?.updateSurface(UIColor(palette.list))
+    secondaryContainer.divider.backgroundColor = UIColor(palette.divider)
+    supplementaryController?.updateSurface(UIColor(palette.surface))
     rootBar = nil
     listBar = nil
     refreshBars()
@@ -214,6 +297,11 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     let waits = covered && list.viewControllers.count > 1
     if list.view.isUserInteractionEnabled == waits { list.view.isUserInteractionEnabled = !waits }
     list.view.alpha = waits ? 0.55 : 1
+    let waitsSupplementary = covered && secondaryContainer.showsSupplementary
+    if supplementary.view.isUserInteractionEnabled == waitsSupplementary {
+      supplementary.view.isUserInteractionEnabled = !waitsSupplementary
+    }
+    supplementary.view.alpha = waitsSupplementary ? 0.55 : 1
   }
 
   // MARK: - What the shell and the page say
@@ -277,6 +365,7 @@ final class PadColumns: NSObject, UINavigationControllerDelegate {
     homeController = nil
     listBar = nil
     signedIn = false
+    setSupplementary(nil)
     wanted = [root]
     list.setViewControllers([root], animated: false)
     arrange()

@@ -15,6 +15,12 @@ final class ChannelsHomeStore: ObservableObject {
       compose()
     }
   }
+  @Published var expandedInbox: Set<String> = [] {
+    didSet {
+      saveExpandedInbox()
+      compose()
+    }
+  }
   /// What the menu column draws; each composition is a new revision.
   let column = MenuColumnState()
   let api: ChatAPI
@@ -23,16 +29,21 @@ final class ChannelsHomeStore: ObservableObject {
   private var readiness: Task<Void, Never>?
   private var peoplePresence: Task<Void, Never>?
   private var availabilityExpiry: Task<Void, Never>?
+  private var mailMutationObserver: NSObjectProtocol?
   private var availabilityRequest = UUID()
   private var candidateIDs: Set<String> = []
+  private var mailOrder: [String] = []
   private var lastEventID = ""
   private var retryDelay: Duration = .seconds(1)
   private var pending: Task<Void, Never>?
   init(api: ChatAPI) {
     self.api = api
+    mailOrder = UserDefaults.standard.stringArray(forKey: "nessie.channels.mailOrder." + [api.userID, api.drafts.scope.organization, api.teamID].joined(separator: ":")) ?? []
     data = api.cachedHome
+    if !mailOrder.isEmpty { data?.mailOrder = mailOrder }
     candidateIDs = Set(data?.availabilityCandidates.map(\.id) ?? [])
     collapsed = Set(UserDefaults.standard.stringArray(forKey: "nessie.channels.collapsed." + scope) ?? [])
+    expandedInbox = Set(UserDefaults.standard.stringArray(forKey: "nessie.channels.expandedInbox." + scope) ?? [])
     recents = readRecents()
     compose()
   }
@@ -57,10 +68,18 @@ final class ChannelsHomeStore: ObservableObject {
 
   func start() async {
     guard api.isActive else { return }
+    if mailMutationObserver == nil {
+      mailMutationObserver = NotificationCenter.default.addObserver(
+        forName: .nessieMailDidMutate, object: nil, queue: .main
+      ) { [weak self] _ in
+        Task { @MainActor in self?.scheduleReload(after: .milliseconds(150)) }
+      }
+    }
     await reload()
     if !Task.isCancelled {
       listen()
       watchReadiness()
+      await refreshExpandedMailFolders()
     }
   }
 
@@ -130,9 +149,21 @@ final class ChannelsHomeStore: ObservableObject {
   /// Mark what is waiting read, then read the home again so every count follows.
   func markRead(_ scope: HomeReadScope) async {
     guard api.isActive else { return }
+    UISelectionFeedbackGenerator().selectionChanged()
+    data?.applyOptimisticMarkRead(scope)
+    if let current = data { api.cachedHome = current }
+    compose()
     switch scope {
     case .threads:
-      _ = try? await api.page("/api/threads/activity/read", "POST", [:])
+      _ = try? await api.page("/api/channels/inbox/mark-read", "POST", ["scope": "threads"])
+    case .inboxProject(let projectID):
+      _ = try? await api.page("/api/channels/inbox/mark-read", "POST", ["scope": "project", "projectId": projectID])
+    case .inboxDirect:
+      _ = try? await api.page("/api/channels/inbox/mark-read", "POST", ["scope": "direct"])
+    case .inboxShared:
+      _ = try? await api.page("/api/channels/inbox/mark-read", "POST", ["scope": "shared"])
+    case .inboxChannel(let channelID):
+      _ = try? await api.page("/api/channels/inbox/mark-read", "POST", ["scope": "channel", "channelId": channelID])
     case .messages(let channels, let projects):
       var body: [String: Any] = [:]
       if !channels.isEmpty { body["channelIds"] = channels }
@@ -140,6 +171,69 @@ final class ChannelsHomeStore: ObservableObject {
       _ = try? await api.page("/api/channels/unread/read", "POST", body)
     }
     await reload()
+  }
+
+  func toggleInbox(_ id: String) {
+    if expandedInbox.contains(id) {
+      expandedInbox.remove(id)
+    } else {
+      expandedInbox.insert(id)
+      if id.hasPrefix("inbox:mail:") {
+        let key = String(id.dropFirst("inbox:mail:".count))
+        Task { await loadMailFolders(accountKey: key) }
+      }
+    }
+  }
+
+  private func loadMailFolders(accountKey: String) async {
+    let parts = accountKey.split(separator: ":", maxSplits: 1).map(String.init)
+    guard parts.count == 2, api.isActive else { return }
+    let encodedSource = parts[0].addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? parts[0]
+    let encodedID = parts[1].addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? parts[1]
+    guard let result = try? await api.get("/api/mail/accounts/" + encodedSource + "/" + encodedID + "/folders") else {
+      return
+    }
+    guard api.isActive, !Task.isCancelled, data != nil else { return }
+    data?.mailFolders[accountKey] = result["folders"].items
+    if let current = data { api.cachedHome = current }
+    compose()
+  }
+
+  private func refreshExpandedMailFolders() async {
+    for rowID in expandedInbox where rowID.hasPrefix("inbox:mail:") {
+      await loadMailFolders(accountKey: String(rowID.dropFirst("inbox:mail:".count)))
+    }
+  }
+
+  func refreshMail() async {
+    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+    await reload()
+    await refreshExpandedMailFolders()
+  }
+
+  func reorderMail(source: String, target: String) {
+    guard source.hasPrefix("inbox:mail:"), target.hasPrefix("inbox:mail:"), let current = data else { return }
+    let sourceKey = String(source.dropFirst("inbox:mail:".count))
+    let targetKey = String(target.dropFirst("inbox:mail:".count))
+    var keys = current.mailAccounts.map { $0["source"].text + ":" + $0.id }
+    if !mailOrder.isEmpty {
+      let existing = Set(keys)
+      let ordered = mailOrder.filter { existing.contains($0) }
+      let appended = keys.filter { !ordered.contains($0) }
+      keys = ordered + appended
+    }
+    guard let fromIndex = keys.firstIndex(of: sourceKey), let toIndex = keys.firstIndex(of: targetKey),
+          fromIndex != toIndex else { return }
+    let moved = keys.remove(at: fromIndex)
+    keys.insert(moved, at: toIndex)
+    mailOrder = keys
+    if !scope.isEmpty {
+      UserDefaults.standard.set(keys, forKey: "nessie.channels.mailOrder." + scope)
+    }
+    data?.mailOrder = keys
+    if let updated = data { api.cachedHome = updated }
+    UISelectionFeedbackGenerator().selectionChanged()
+    compose()
   }
 
   /// Star or unstar as the conversation's own bar does: a favourite, with an older preference
@@ -157,6 +251,10 @@ final class ChannelsHomeStore: ObservableObject {
   }
 
   func stop() {
+    if let mailMutationObserver {
+      NotificationCenter.default.removeObserver(mailMutationObserver)
+      self.mailMutationObserver = nil
+    }
     events?.cancel()
     events = nil
     readiness?.cancel()
@@ -183,9 +281,11 @@ final class ChannelsHomeStore: ObservableObject {
     do {
       var fresh = try await ChannelsHomeData.read(api)
       guard api.isActive, !Task.isCancelled else { return }
-      // What is known about the agents' computers outlives a re-read of the menu.
+      // What is known about the agents' computers and mail state outlives a re-read of the menu.
       let candidates = Set(fresh.availabilityCandidates.map(\.id))
       fresh.availability = data?.availability.filter { candidates.contains($0.key) } ?? [:]
+      fresh.mailFolders = data?.mailFolders ?? [:]
+      fresh.mailOrder = mailOrder
       api.cachedHome = fresh
       data = fresh
       problem = nil
@@ -229,7 +329,7 @@ final class ChannelsHomeStore: ObservableObject {
         self.compose()
       }
     }
-    var next = data.menu(collapsed: collapsed, selectedPath: selectedPath, now: now)
+    var next = data.menu(collapsed: collapsed, expandedInbox: expandedInbox, selectedPath: selectedPath, now: now)
     if focused {
       // Focus mode mutes attention cues, as the web menu does.
       next.column = MenuColumn(id: next.column.id, label: next.column.label, entries: next.column.entries.map {
@@ -258,6 +358,7 @@ final class ChannelsHomeStore: ObservableObject {
   private static let refreshing: Set<String> = [
     "message.new", "message.reply", "message.deleted", "thread.read", "directory.updated", "agent.updated",
     "agent.spawned", "alert.created", "alert.read", "channel.updated", "channel.created",
+    "mail.account.updated", "mail.send.settled",
   ]
 
   private func listen() {
@@ -293,6 +394,11 @@ final class ChannelsHomeStore: ObservableObject {
   private func saveCollapsed() {
     guard !scope.isEmpty else { return }
     UserDefaults.standard.set(Array(collapsed), forKey: "nessie.channels.collapsed." + scope)
+  }
+
+  private func saveExpandedInbox() {
+    guard !scope.isEmpty else { return }
+    UserDefaults.standard.set(Array(expandedInbox), forKey: "nessie.channels.expandedInbox." + scope)
   }
 
   // History: the eight channels opened most recently on this device, newest first.
@@ -500,7 +606,7 @@ struct ChannelsHomeView: View {
       if let menu = store.menu {
         let creationClearance = CGFloat(Double(palette.values["creationClearance"] ?? "") ?? 0)
         MenuColumnView(state: store.column, additionalBottomClearance: creationClearance,
-          context: menu.context) { _, id, _ in press(id, in: menu) }
+          context: menu.context) { _, id, value in press(id, value: value, in: menu) }
           .environment(\.menuDisclosureInline, true)
           .tint(palette.accent)
           .frame(maxWidth: .infinity, maxHeight: .infinity).background(palette.list)
@@ -613,11 +719,25 @@ struct ChannelsHomeView: View {
     .accessibilityIdentifier("nessie.channels.account")
   }
 
-  private func press(_ id: String, in menu: ChannelsHomeMenu) {
+  private func press(_ id: String, value: String, in menu: ChannelsHomeMenu) {
+    if !value.isEmpty, id.hasPrefix("inbox:mail:"), value.hasPrefix("inbox:mail:") {
+      store.reorderMail(source: id, target: value)
+      return
+    }
     switch menu.actions[id] {
     case .open(let destination): open(destination)
     case .toggle(let target): store.toggle(target)
-    case .create(let kind): action("create", kind)
+    case .toggleInbox(let target): store.toggleInbox(target)
+    case .create(let kind):
+      if kind == "mail-compose" {
+        navigation.open("/channels/inbox/mail/compose")
+      } else if kind == "mail-connect" {
+        action("present-web", "/settings/connections")
+      } else {
+        action("create", kind)
+      }
+    case .refreshMail: Task { await store.refreshMail() }
+    case .reorderMail(let source, let target): store.reorderMail(source: source, target: target)
     case .markRead(let scope): Task { await store.markRead(scope) }
     case .star(let type, let id, let room, let on): Task { await store.setStar(type: type, id: id, room: room, on: on) }
     case .web(let path): action("present-web", path)
