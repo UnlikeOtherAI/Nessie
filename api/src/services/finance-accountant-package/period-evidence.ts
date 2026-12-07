@@ -20,8 +20,6 @@ export async function linkPeriodEvidence(db: PrismaClient, files: FileService, a
       create: scope, select: { id: true } })
     const where = { bookId: book.id, month }
     const ref = { attachmentId, source: { kind: 'ticket' as const, id: ticketId } }
-    const exists = await tx.financePeriodEvidence.findUnique({ where: { bookId_month_attachmentId: { ...where, attachmentId } } })
-    if (!exists && await tx.financePeriodEvidence.count({ where }) >= 50) throw new FinanceCashError('invalid')
     await retainTicketBytes({ tx, actor, ...scope }, files, ref)
     await tx.financePeriodEvidence.upsert({ where: { bookId_month_attachmentId: { ...where, attachmentId } },
       create: { ...where, attachmentId }, update: {} })
@@ -38,7 +36,6 @@ export async function collectPeriodFiles(db: PrismaClient, actor: AuthorizedActi
     select: { attachmentId: true, retained: { select: { holderId: true, sha256: true } } } })
   const checks: Array<() => Promise<unknown>> = []
   let unavailable = false
-  let bytes = 0
   for (const link of links) {
     let read: Awaited<ReturnType<typeof readRetainedTicket>>
     try {
@@ -48,8 +45,6 @@ export async function collectPeriodFiles(db: PrismaClient, actor: AuthorizedActi
       unavailable = true
       continue
     }
-    bytes += read.file.bytes.length
-    if (bytes > 32 * 1024 * 1024) throw new FinanceCashError('invalid')
     await stageOriginal({ ...read.file, source: 'period', id: link.attachmentId })
     checks.push(read.recheck)
   }
