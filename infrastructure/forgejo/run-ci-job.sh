@@ -1,91 +1,126 @@
 #!/usr/bin/env bash
-# Each systemd slot owns one runner identity and one disposable engine.
+# Each systemd slot owns one runner identity and one job engine that it keeps
+# between jobs. Every slot shares the Actions cache server and its network.
 set -euo pipefail
 cd /srv/forgejo/nessie-pr-runner
-lane=${1:-linux}
-case "$lane" in
-  linux) identity=. ;;
-  extra|main) identity=$lane ;;
-  *) exit 2 ;;
-esac
-prefix=nessie-$lane-ci
+slot=${1:?slot number}
+[[ $slot =~ ^[1-9][0-9]?$ && -s slots/$slot/uuid && -s slots/$slot/runner-token ]] || exit 2
+prefix=nessie-ci-$slot
 runner=$prefix-worker
 engine=$prefix-engine
-socket=$prefix-socket
-network=$prefix-network
+network=nessie-ci
 runner_image=data.forgejo.org/forgejo/runner@sha256:89b58bbed7d829a0a9f50044440c6d7139df656fdb0e47767c1d7b46e48da3ac
 engine_image=docker@sha256:5e9c9ba41ba85de700f2b27e8fca05e85c05c68a5412ac7fd790b07fe039262f
+inner=(docker exec -i "$engine" docker -H unix:///run/user/1000/docker.sock)
+# A slot's engine runs on four CPUs, and each CPU serves two slots. A job then
+# sizes itself for four CPUs: Node runs three test files at once, where it ran
+# eleven in every slot when it saw the whole machine.
+cpus=$(nproc)
+row=$(( cpus >= 4 ? cpus / 4 : 1 ))
+first=$(( ((slot - 1) * 4 + (slot - 1) / row * 2) % cpus ))
+cpuset=$(( first % cpus )),$(( (first + 1) % cpus )),$(( (first + 2) % cpus )),$(( (first + 3) % cpus ))
+# The engine is replaced when what it should be started with changes.
+spec="$engine_image cpuset=$cpuset memory=16g"
 
 # A restarted supervisor can reattach to a job it already launched.
 if [[ $(docker inspect -f '{{.State.Running}}' "$runner" 2>/dev/null || true) == true ]]; then
   docker wait "$runner" >/dev/null
 fi
-cleanup() {
-  docker rm -fv "$runner" "$engine" >/dev/null 2>&1 || true
-  docker volume rm "$socket" >/dev/null 2>&1 || true
-  docker network rm "$network" >/dev/null 2>&1 || true
-}
-cleanup
+docker rm -fv "$runner" >/dev/null 2>&1 || true
+
 claim=/run/$prefix/claim
 exec 8>/run/lock/nessie-ci-dispatch
 flock -x 8
 reserved=()
-for other in /run/nessie-{linux,extra,main}-ci/claim; do
+for other in /run/nessie-ci-*/claim; do
   if [[ $other != "$claim" && -s $other ]]; then reserved+=("$(<"$other")"); fi
 done
-selection=$(python3 next-ci-job.py "$lane" "${reserved[@]}")
-[[ -n $selection ]] || exit 0
-read -r handle scope <<< "$selection"
+handle=$(python3 next-ci-job.py "$slot" "${reserved[@]}")
+[[ -n $handle ]] || exit 0
 printf '%s\n' "$handle" > "$claim"
 flock -u 8
-trap cleanup EXIT
-cache_options=()
-if [[ $scope != cold ]]; then
-  cache_root=/var/cache/nessie-forgejo
-  install -d -m 0700 "$cache_root" "$cache_root/locks"
-  # Each runner opens its own Bolt database. Reuse the first available shard
-  # for this ref, including when a subsequent check moves to a different slot.
-  for shard in 0 1 2; do
-    key=$scope.$shard
-    exec 9>"$cache_root/locks/$key"
-    flock -n 9 || continue
-    # A supervisor can restart while its Docker job is still alive.
-    [[ -z $(docker ps -q --filter "label=nessie.ci.cache=$key") ]] || continue
-    install -d -m 0700 "$cache_root/$key" "$cache_root/$key/action-sources"
-    touch "$cache_root/$key"
-    cache_options=(
-      --label "nessie.ci.cache=$key"
-      --mount "type=bind,src=$cache_root/$key,dst=/data/.cache/actcache"
-      --mount "type=bind,src=$cache_root/$key/action-sources,dst=/data/.cache/act"
-    )
-    break
+
+# The engine is an unprivileged Docker daemon of this slot's own. Its job
+# containers can use Buildx and published service ports without reaching the
+# host daemon, and its images survive from one job to the next.
+start_engine() {
+  docker rm -fv "$engine" >/dev/null 2>&1 || true
+  docker network inspect "$network" >/dev/null 2>&1 || docker network create "$network" >/dev/null
+  docker volume create "$prefix-socket" >/dev/null
+  # A daemon that stopped uncleanly leaves its socket and lock files behind.
+  docker run --rm --network none --user 0 --entrypoint sh -v "$prefix-socket:/socket" "$engine_image" \
+    -c 'find /socket -mindepth 1 -delete && chown 1000:1000 /socket'
+  docker run -d --name "$engine" --label "nessie-ci-spec=$spec" --privileged \
+    --security-opt apparmor=rootlesskit --network "$network" --memory=16g \
+    --cpuset-cpus="$cpuset" --pids-limit=8192 --oom-score-adj=500 \
+    -e DOCKER_TLS_CERTDIR= -v "$prefix-socket:/run/user/1000" \
+    -v "$prefix-data:/home/rootless/.local/share/docker" \
+    "$engine_image" dockerd --host=unix:///run/user/1000/docker.sock >/dev/null
+  for ((i=0; i<60; i++)); do
+    if "${inner[@]}" info >/dev/null 2>&1; then return 0; fi
+    sleep 1
   done
-  # A pruning operation can briefly hold the last shard. The job can run cold.
+  return 1
+}
+started_with=$(docker inspect -f '{{index .Config.Labels "nessie-ci-spec"}}' "$engine" 2>/dev/null || true)
+if { [[ $started_with != "$spec" ]] || ! "${inner[@]}" info >/dev/null 2>&1; } && ! start_engine; then
+  # Its stored images are a cache. A store the daemon cannot open is rebuilt.
+  docker rm -fv "$engine" >/dev/null 2>&1 || true
+  docker volume rm "$prefix-data" >/dev/null
+  start_engine
 fi
-docker network create "$network" >/dev/null
-docker volume create "$socket" >/dev/null
-docker run --rm --network none --user 0 --entrypoint chown \
-  -v "$socket:/socket" "$engine_image" 1000:1000 /socket
-# Each job gets a fresh, unprivileged Docker daemon. Its containers can use
-# Buildx and published service ports without access to the host Docker daemon.
-docker run -d --name "$engine" --privileged --security-opt apparmor=rootlesskit \
-  --network "$network" --memory=16g --cpus=4 --pids-limit=4096 \
-  -e DOCKER_TLS_CERTDIR= -v "$socket:/run/user/1000" \
-  "$engine_image" dockerd --host=unix:///run/user/1000/docker.sock >/dev/null
-inner=(docker exec -i "$engine" docker -H unix:///run/user/1000/docker.sock)
-for ((i=0; i<30; i++)); do
-  if "${inner[@]}" info >/dev/null 2>&1; then break; fi
-  sleep 1
-done
-"${inner[@]}" load < job-image.tar
-docker run --name "$runner" --user 0 --network "$network" "${cache_options[@]}" \
+
+# A job's containers, volumes, networks and build cache go when it ends, and
+# again before the next job in case the slot stopped part-way. The images a
+# job pulls stay for the next one: the job image, its database and BuildKit.
+clean_engine() {
+  local leftover
+  leftover=$("${inner[@]}" ps -aq)
+  if [[ -n $leftover ]]; then
+    # shellcheck disable=SC2086
+    "${inner[@]}" rm -fv $leftover >/dev/null
+  fi
+  "${inner[@]}" volume prune -af >/dev/null
+  "${inner[@]}" network prune -f >/dev/null
+  "${inner[@]}" image prune -f >/dev/null
+  "${inner[@]}" builder prune -af >/dev/null
+}
+clean_engine
+stamp=$(stat -c '%s-%Y' job-image.tar)
+loaded=$(docker exec "$engine" cat /home/rootless/.local/share/docker/job-image-stamp 2>/dev/null || true)
+if [[ $loaded != "$stamp" ]] || ! "${inner[@]}" image inspect nessie-ci-job:24.04 >/dev/null 2>&1; then
+  "${inner[@]}" load < job-image.tar
+  docker exec "$engine" sh -c "printf '%s' '$stamp' > /home/rootless/.local/share/docker/job-image-stamp"
+fi
+
+# A job of a candidate the queue has moved past is stopped. Nobody wants its
+# result, and its slot is needed by the candidate that replaced it. The runner
+# does not end a job when asked to, so it is killed; Forgejo fails the job
+# when it stops reporting.
+(
+  while sleep 20; do
+    if [[ $(python3 next-ci-job.py --superseded "$handle" 2>/dev/null) == superseded ]]; then
+      docker kill "$runner" >/dev/null 2>&1 || true
+      break
+    fi
+  done
+) &
+watch=$!
+status=0
+docker run --name "$runner" --user 0 --network "$network" \
   -e DOCKER_HOST=unix:///run/user/1000/docker.sock \
   -e GIT_CONFIG_GLOBAL=/settings/runner.gitconfig \
-  -v "$socket:/run/user/1000:ro" \
+  -v "$prefix-socket:/run/user/1000:ro" \
+  -v "$prefix-actions:/data/.cache/act" \
   -v "$PWD/config.yml:/settings/config.yml:ro" \
   -v "$PWD/runner.gitconfig:/settings/runner.gitconfig:ro" \
-  -v "$PWD/$identity/runner-token:/settings/runner-token:ro" \
+  -v "$PWD/cache-secret:/settings/cache-secret:ro" \
+  -v "$PWD/slots/$slot/runner-token:/settings/runner-token:ro" \
   "$runner_image" forgejo-runner -c /settings/config.yml one-job \
-  --url https://build1.unlikeotherai.com --uuid "$(cat "$identity/uuid")" \
+  --url https://build1.unlikeotherai.com --uuid "$(cat "slots/$slot/uuid")" \
   --token-url file:/settings/runner-token \
-  --label ubuntu-latest:docker://nessie-ci-job:24.04 --handle "$handle"
+  --label ubuntu-latest:docker://nessie-ci-job:24.04 --handle "$handle" || status=$?
+kill "$watch" 2>/dev/null || true
+docker rm -fv "$runner" >/dev/null 2>&1 || true
+clean_engine || true
+exit "$status"

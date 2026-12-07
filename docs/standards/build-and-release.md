@@ -352,6 +352,13 @@ applying workspace filters. Keep `api/patches/`, `packages/knowledge/patches/` a
 the standalone gateway image. Mobile source and dependencies remain excluded
 from server images; the patch files are install inputs even when mobile is not.
 
+The Claude Agent SDK uses Zod 4 for its published types. The workspace gives
+SDK 0.3.316 the patched Zod 4.6.7 as a direct dependency and removes its
+Zod peer requirement for this install. This keeps the executor on Zod 3 while
+both NodeNext and Bundler consumers can compile the SDK declarations. Run
+`pnpm --filter @nessie/executor-protocol test:t3-session-contracts` after
+building the protocol when changing this dependency resolution.
+
 Dependency patching and lifecycle builds use `childConcurrency: 1` in
 `pnpm-workspace.yaml`. The pinned pnpm 10 installer passes relative hoisted-copy
 paths to worker threads while patch application temporarily changes the process
