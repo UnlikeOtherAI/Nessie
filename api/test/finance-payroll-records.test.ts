@@ -59,9 +59,9 @@ async function setup(t: TestContext) {
     assert.equal(response.json().data.key, key)
     return response.json().data.id as string
   }
-  const draft = async () => {
+  const draft = async (departmentId: string | null = null) => {
     const employeeId = await write({ action: 'employee', employerId, employeeNumber: 'EMP-42' })
-    const termId = await write({ action: 'terms', employeeId, effectiveOn: dates.startOn, jobTitle: 'Welder',
+    const termId = await write({ action: 'terms', employeeId, departmentId, effectiveOn: dates.startOn, jobTitle: 'Welder',
       country: 'GB', currency: 'GBP', frequency: 'monthly', basePay: '5123.12' })
     const periodId = await write({ action: 'period', employerId, ...dates })
     const entry = { action: 'entry' as const, periodId, employeeId, lines: [...lines], sourceReference, version: 1 }
@@ -82,6 +82,98 @@ test('gross, net, refunds and employer liabilities retain currency precision', (
   assert.equal(payrollAmounts('EUR', [{ ...lines[0], amount: '-100.05' }], true).net, '-100.05')
   assert.equal(PayrollRequestSchema.safeParse({ key: randomUUID(), command: { action: 'employee',
     employeeNumber: 'X', displayName: 'Untrusted copy' } }).success, false)
+})
+
+requireDb('people imports match pay numbers within one employer and can be undone', async t => {
+  const f = await setup(t)
+  const { employeeId } = await f.draft()
+  const other = await f.db.payrollEmployer.create({ data: { bookId: f.book.id, country: 'GB' } })
+  const post = (step: string, data: object) => f.app.inject({ method: 'POST', url: base + '/imports/people/' + step,
+    payload: data, headers: { origin: 'https://test.nessie.test' } })
+  const source = { name: 'staff.csv', bytes: Buffer.from('Pay number,Job title,Country,Currency,Frequency,Base pay,Effective date\n' +
+    'EMP-42,Welder,GB,GBP,monthly,1500,2027-03-01').toString('base64') }
+  const inspected = await post('inspect', { source, employerId: other.id })
+  assert.equal(inspected.statusCode, 200, inspected.body)
+  const inspection = inspected.json().data
+  assert.deepEqual(inspection.people, [])
+  const choices = { employerId: other.id, mapping: inspection.mapping, total: null, decisions: [{ row: 2, create: true }] }
+  const preview = (await post('check', { source, choices })).json().data
+  assert.equal(preview.rows[0].status, 'create')
+  const key = randomUUID()
+  const applied = await post('apply', { source, choices, token: preview.token, key })
+  assert.equal(applied.statusCode, 200, applied.body)
+  assert.equal(await f.db.payrollEmployee.count({ where: { bookId: f.book.id, employeeNumber: 'EMP-42' } }), 2)
+  const existing = (await post('inspect', { source, employerId: f.employerId })).json().data
+  assert.deepEqual(existing.people, [{ id: employeeId, number: 'EMP-42' }])
+  assert.equal(existing.duplicate, null)
+  const otherChoices = { ...choices, employerId: f.employerId, decisions: [] }
+  const second = (await post('check', { source, choices: otherChoices })).json().data
+  assert.equal(second.rows[0].status, 'ready')
+  const added = await post('apply', { source, choices: otherChoices, token: second.token, key: randomUUID() })
+  assert.equal(added.statusCode, 200, added.body)
+  const undone = await post('undo', { id: key, key: randomUUID() })
+  assert.equal(undone.statusCode, 200, undone.body)
+  assert.equal(await f.db.payrollEmployee.count({ where: { bookId: f.book.id, employeeNumber: 'EMP-42' } }), 1)
+})
+
+requireDb('department approvals expose only assigned pay and sign the same version independently', async t => {
+  const f = await setup(t)
+  const department = await f.db.payrollDepartment.create({ data: { bookId: f.book.id, employerId: f.employerId,
+    name: 'Engineering', costCode: 'ENG' } })
+  const { periodId, entry } = await f.draft(department.id)
+  await f.write(entry)
+  const outside = await f.write({ action: 'employee', employerId: f.employerId, employeeNumber: 'PRIVATE' })
+  await f.write({ action: 'terms', employeeId: outside, effectiveOn: dates.startOn, country: 'GB', currency: 'GBP',
+    basePay: '2000', frequency: 'monthly', jobTitle: 'Installer' })
+  await f.write({ ...entry, employeeId: outside, version: 2, sourceReference: 'PRIVATE' })
+  const scoped = await f.addActor(Object.keys(payrollRules) as (keyof typeof payrollRules)[])
+  const limit = { bookId: f.book.id, actorId: scoped.actor.actorId }
+  await f.db.payrollApproverLimit.create({ data: { ...limit, departmentIds: [department.id] } })
+  f.session.actor = scoped
+  const url = base + '/periods/' + periodId
+  const read = await f.app.inject(url)
+  assert.equal(read.statusCode, 200, read.body)
+  assert.doesNotMatch(read.body, /PRIVATE/)
+  assert.equal(read.json().data.outsideDepartmentCount, 1)
+  assert.deepEqual((await f.app.inject(base)).json().data.allowedCommands, ['approve'])
+  assert.equal((await f.app.inject(base + '/people/' + outside + '/country-facts?asOf=' + dates.payOn)).statusCode, 403)
+  assert.equal((await f.app.inject(base + '/imports/' + periodId + '/history')).statusCode, 403)
+  assert.equal((await f.post({ ...entry, employeeId: outside, version: 3 })).statusCode, 403)
+  const command = { action: 'approve' as const, periodId, version: 3 }
+  const approvalKey = randomUUID()
+  await f.write(command, approvalKey)
+  const partial = (await f.app.inject(url)).json().data
+  assert.equal(partial.status, 'draft')
+  assert.equal(partial.canApprove, false)
+  await f.db.payrollApproverLimit.update({ where: { bookId_actorId: limit }, data: { departmentIds: [] } })
+  assert.equal((await f.app.inject(url)).statusCode, 404)
+  assert.equal((await f.post(command, approvalKey)).statusCode, 404)
+  f.session.actor = await f.addActor(['runView', 'runApprove'])
+  await f.write(command)
+  assert.equal((await f.app.inject(url)).json().data.status, 'approved')
+})
+
+requireDb('unbound historical runs finish and correct without changing the sealed payslip', async t => {
+  const f = await setup(t)
+  const legacy = await f.db.payrollEmployee.create({ data: { bookId: f.book.id, employeeNumber: 'OLD-1' } })
+  const legacyRun = await f.db.payrollPeriod.create({ data: { bookId: f.book.id, startOn: new Date(dates.startOn),
+    endOn: new Date(dates.endOn), payOn: new Date(dates.payOn), currency: 'GBP' } })
+  await f.write({ action: 'terms', employeeId: legacy.id, effectiveOn: dates.startOn, country: 'GB', currency: 'GBP',
+    basePay: '1200', frequency: 'monthly', jobTitle: 'Assembler' })
+  const { entry } = await f.draft()
+  assert.equal((await f.post({ ...entry, employeeId: legacy.id })).statusCode, 404)
+  const id = await f.write({ ...entry, periodId: legacyRun.id, employeeId: legacy.id })
+  f.session.actor = await f.addActor(['runView', 'runApprove'])
+  await f.write({ action: 'approve', periodId: legacyRun.id, version: 2 })
+  f.session.actor = f.manager
+  await f.write({ action: 'finalize', periodId: legacyRun.id, version: 3 })
+  const slip = await f.app.inject(base + '/payslips/' + id)
+  assert.equal(slip.statusCode, 200, slip.body)
+  assert.equal(Object.hasOwn(slip.json().data.period, 'employerId'), false)
+  assert.equal(Object.hasOwn(slip.json().data.period, 'taxPayOn'), false)
+  const correction = await f.write({ action: 'correct', periodId: legacyRun.id, version: 4, reason: 'Overtime' })
+  await f.write({ ...entry, periodId: correction, employeeId: legacy.id })
+  assert.equal((await f.app.inject(base + '/payslips/' + id)).body, slip.body)
 })
 
 requireDb('retry keys and competing edits produce one receipt and one version', async t => {
