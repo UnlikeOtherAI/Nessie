@@ -117,5 +117,7 @@
   "differenceRule": "Seit der letzten abgeschlossenen Abrechnung hat sich die Auszahlung um mehr als {{percent}} % geändert oder ein Lohnbestandteil ist hinzugekommen oder entfallen.",
   "previousPay": "Vorherige Auszahlung",
   "difference": "Differenz",
-  "noDifferences": "Bei den vergleichbaren Zahlungen sind keine Änderungen anzuzeigen."
+  "noDifferences": "Bei den vergleichbaren Zahlungen sind keine Änderungen anzuzeigen.",
+  "deniedRuns": "Für Abrechnungsläufe benötigen Sie eine Rolle für Lohnabrechnungsleitung, Freigabe oder Buchhaltung. Wenden Sie sich an den Administrator, der die Lohnabrechnungsrollen für Ihr Team vergibt.",
+  "deniedPeople": "Für die Personalübersicht benötigen Sie eine Rolle für Lohnabrechnungsleitung oder Buchhaltung. Wenden Sie sich an den Administrator, der die Lohnabrechnungsrollen für Ihr Team vergibt."
 }

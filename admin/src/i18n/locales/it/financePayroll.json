@@ -117,5 +117,7 @@
   "differenceRule": "Dall’ultima elaborazione conclusa, l’importo percepito è cambiato di oltre il {{percent}} % oppure è stata aggiunta o rimossa una voce.",
   "previousPay": "Importo percepito in precedenza",
   "difference": "Differenza",
-  "noDifferences": "Nessuna variazione da mostrare per i pagamenti confrontabili."
+  "noDifferences": "Nessuna variazione da mostrare per i pagamenti confrontabili.",
+  "deniedRuns": "Per consultare le elaborazioni paghe serve il ruolo di responsabile paghe, approvatore o contabile. Chiedilo all’amministratore che assegna i ruoli per le paghe del team.",
+  "deniedPeople": "Per vedere le persone a libro paga serve il ruolo di responsabile paghe o contabile. Chiedilo all’amministratore che assegna i ruoli per le paghe del team."
 }

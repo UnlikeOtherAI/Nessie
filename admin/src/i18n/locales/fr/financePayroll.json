@@ -117,5 +117,7 @@
   "differenceRule": "Depuis la dernière paie clôturée, le montant versé a varié de plus de {{percent}} % ou une rubrique a été ajoutée ou supprimée.",
   "previousPay": "Montant versé précédemment",
   "difference": "Écart",
-  "noDifferences": "Aucun changement à afficher pour les paiements comparables."
+  "noDifferences": "Aucun changement à afficher pour les paiements comparables.",
+  "deniedRuns": "Pour consulter les cycles de paie, il faut un rôle de gestionnaire de paie, d’approbateur ou de comptable. Adressez-vous à l’administrateur qui attribue les rôles de paie de votre équipe.",
+  "deniedPeople": "Pour voir les personnes sur la paie, il faut un rôle de gestionnaire de paie ou de comptable. Adressez-vous à l’administrateur qui attribue les rôles de paie de votre équipe."
 }

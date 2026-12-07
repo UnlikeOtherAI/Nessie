@@ -34,12 +34,12 @@ export function PayrollPage({ title, back, children, actions }: {
   </div>
 }
 
-export function PayrollReadState({ error, retry, denied = false }: { error?: unknown;
-  retry?: () => void; denied?: boolean }) {
+export function PayrollReadState({ error, retry, denied = false, deniedHeading = 'denied' }: { error?: unknown;
+  retry?: () => void; denied?: boolean; deniedHeading?: 'denied' | 'deniedRuns' | 'deniedPeople' }) {
   const { t } = usePayrollCopy()
   if (!denied && !error) return <Skeleton variant="list" />
   return <div role="alert" className="grid justify-items-start gap-3">
-    <p>{t(denied || payrollError(error) === 'denied' ? 'denied' : 'unavailable')}</p>
+    <p>{t(denied || payrollError(error) === 'denied' ? deniedHeading : 'unavailable')}</p>
     {(denied || payrollError(error) === 'denied') && <FinanceAccessDoorway />}
     {retry && <button className={button} onClick={retry}>{t('retry')}</button>}
   </div>

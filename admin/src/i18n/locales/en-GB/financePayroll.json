@@ -117,5 +117,7 @@
   "differenceRule": "Pay received changed by more than {{percent}}%, or a pay item was added or removed, since the previous finished run.",
   "previousPay": "Previous pay received",
   "difference": "Difference",
-  "noDifferences": "No changes to show for comparable payments."
+  "noDifferences": "No changes to show for comparable payments.",
+  "deniedRuns": "Pay runs require a payroll manager, payroll approver or accountant role. Ask the administrator who assigns payroll access for this team.",
+  "deniedPeople": "People on payroll requires a payroll manager or accountant role. Ask the administrator who assigns payroll access for this team."
 }

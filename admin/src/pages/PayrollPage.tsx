@@ -26,7 +26,7 @@ function PayrollContents() {
   if (!admission.enabled || !allowed || !home.data || !home.canUse() || (detail && !detail.canUse())) {
     const failed = [access, home, detail].find(q => q?.error)
     return statePage(<PayrollReadState denied={!admission.enabled || !!access.data && access.canUse() && !allowed}
-      error={failed?.error} retry={failed?.refetch} />)
+      deniedHeading={people ? 'deniedPeople' : 'deniedRuns'} error={failed?.error} retry={failed?.refetch} />)
   }
   const session = { home: home.data, canUse: () => access.canUse() && home.canUse() && (!detail || detail.canUse()),
     refresh: () => { home.refetch(); detail?.refetch() } }

@@ -117,5 +117,7 @@
   "differenceRule": "Desde la última nómina finalizada, el importe percibido ha cambiado más de un {{percent}} % o se ha añadido o eliminado un concepto.",
   "previousPay": "Importe percibido anterior",
   "difference": "Diferencia",
-  "noDifferences": "No hay cambios que mostrar en los pagos comparables."
+  "noDifferences": "No hay cambios que mostrar en los pagos comparables.",
+  "deniedRuns": "Para consultar los ciclos de nómina necesita un rol de responsable de nóminas, aprobación o contabilidad. Pídaselo al administrador que asigna el acceso a nóminas en su equipo.",
+  "deniedPeople": "Para ver las personas en nómina necesita un rol de responsable de nóminas o contabilidad. Pídaselo al administrador que asigna el acceso a nóminas en su equipo."
 }
