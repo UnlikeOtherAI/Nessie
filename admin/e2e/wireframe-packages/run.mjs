@@ -139,6 +139,15 @@ try {
       const home = JSON.parse(state.content.files['content/pages/home.yaml'])
       home.page.slots[0].content.push({ id: 'home_menu', component: 'menu',
         props: { items: [{ label: 'Open Sklad module', route: 'sklad' }] } })
+      home.page.slots[0].content.push({ id: 'home_table', component: 'table', props: {
+        columns: [{ key: 'name', label: 'Page', kind: 'link' }],
+        rows: [
+          [{ text: 'About from table', route: 'about' }],
+          { name: 'Sklad from table', _links: { name: 'sklad' } },
+          { name: { text: 'Unavailable page', route: 'missing' } },
+          { name: 'Plain cell', _route: 'about' },
+        ],
+      } })
       state.content.files['content/pages/home.yaml'] = JSON.stringify(home)
       state.page.latestVersion.body = JSON.stringify(state.content); state.page.revision++
       state.pages.push(page)
@@ -146,9 +155,27 @@ try {
       for (const listing of state.listings) listing.push(state.sibling)
       await page.reload()
       await selectFile('content/pages/home.yaml')
+      const aboutCell = preview(page).getByRole('link', { name: 'About from table', exact: true })
+      assert.equal(await aboutCell.getAttribute('href'), '#')
+      if (width < 1024) await aboutCell.tap()
+      else await aboutCell.press('Enter')
+      await page.waitForURL(url => url.searchParams.get('wfFile') === 'content/pages/about.yaml')
+      await preview(page).getByRole('heading', { name: 'About', exact: true }).waitFor()
+      await page.goBack()
+      await preview(page).getByRole('heading', { name: 'Home', exact: true }).waitFor()
+      for (const text of ['Unavailable page', 'Plain cell']) {
+        await expectText(page, text)
+        assert.equal(await preview(page).getByRole('link', { name: text, exact: true }).count(), 0)
+      }
+      const beforeSibling = page.url()
+      await preview(page).getByRole('link', { name: 'Sklad from table', exact: true }).click()
+      await page.waitForURL(url => url.pathname.endsWith(`/${siblingId}`)
+        && url.searchParams.get('wfFile') === 'content/pages/sklad.yaml')
+      await preview(page).getByRole('heading', { name: 'Sklad module', exact: true }).waitFor()
+      await page.goto(beforeSibling)
+      await preview(page).getByRole('heading', { name: 'Home', exact: true }).waitFor()
       const stockLink = preview(page).getByRole('link', { name: 'Open Sklad module', exact: true })
       await stockLink.waitFor()
-      const beforeSibling = page.url()
       await stockLink.click()
       await page.waitForURL(url => url.pathname.endsWith(`/${siblingId}`))
       await preview(page).getByRole('heading', { name: 'Sklad module', exact: true }).waitFor()
