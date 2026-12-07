@@ -119,3 +119,10 @@ Automatic selection prefers awaiting entries in the searched period. All filteri
 Classification requests opt into live actor names with `attribution=names`. Month end shows unconfirmed cash
 operations from this viewer and team on this device. Looking up a key rechecks recovery and target access and
 preserves the command's replay key.
+
+
+### Payroll policy translations
+
+Run `node --import tsx --test scripts/payroll-policy-localization.test.mjs` from the repository root.
+The check applies each admin locale to the dated EU and UK country forms. It checks conditional fields,
+explicit confirmations, typed option values and refusal messages with language fallback disabled.
