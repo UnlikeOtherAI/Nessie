@@ -124,6 +124,26 @@ export * from './call-start.js'
 export * from './comms.js'
 export * from './connected-mail.js'
 export * from './mailbox-send-actions.js'
+export {
+  dispatchHeldMailboxSend,
+  MAILBOX_UNDO_MAX_MS,
+  MAILBOX_UNDO_MIN_MS,
+  sweepDueMailboxSends,
+  undoHeldMailboxSend,
+  type HeldMailboxSendDeps,
+  type HeldMailboxSendOutcome,
+} from './mailbox-held-sends.js'
+export {
+  listConnectedMailFolders,
+  organiseConnectedMailThreads,
+  type ConnectedMailOrganiseResult,
+} from './connected-mail-organise.js'
+export {
+  listUnifiedConnectedMailThreads,
+  type ConnectedMailDegradedAccount,
+  type ConnectedMailUnifiedPage,
+} from './connected-mail-unified.js'
+export * from './microsoft-drafts.js'
 export * from './ledger-agent-model-catalog.js'
 export * from './policy-check.js'
 export * from './board-structure.js'

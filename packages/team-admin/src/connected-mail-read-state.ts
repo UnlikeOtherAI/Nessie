@@ -1,26 +1,41 @@
 import type { PrismaClient } from '@prisma/client'
 import { markMailboxMessagesRead, parseMailboxThreadToken } from '@nessie/agent-mail'
 import { GmailApiError, markGmailMessagesRead } from '@nessie/comms-google'
+import { organiseMicrosoftThreads } from '@nessie/comms-microsoft'
 import { getGoogleCapability } from '@nessie/schemas/google-capabilities'
 import { safeFetch } from '@nessie/runtime'
 
-import { ConnectedMailError, mailboxForActor, readConnectedMailConversation,
+import { ConnectedMailError, mailboxForActor, microsoftClient, microsoftCredential, readConnectedMailConversation,
   type Actor, type ConnectedMailDeps } from './connected-mail.js'
+import { microsoftFailure } from './connected-mail-core.js'
 import { CommsCredentialCoordinatorError } from './comms-credential-coordinator.js'
 import { loadUserGoogleCommsCredential } from './comms-account-selection.js'
 import { mailboxDialOptions, mailboxEndpointsFor } from './mailbox-connection-endpoints.js'
 
-/** Only the messages the human actually opened are marked; later arrivals remain unread. */
+/**
+ * Gmail and IMAP mark exactly the messages the human opened, so later arrivals
+ * remain unread. Outlook is marked by conversation, once the opened messages
+ * are proven to belong to it.
+ */
 export const markConnectedMailConversationRead = async (
   prisma: PrismaClient,
   actor: Actor,
   input: { source: 'gmail' | 'mailbox' | 'microsoft'; accountId: string; threadId: string; messageIds: string[]; folder?: string },
   deps: ConnectedMailDeps,
 ): Promise<void> => {
-  if (input.source === 'microsoft') throw new ConnectedMailError('NOT_FOUND')
   const conversation = await readConnectedMailConversation(prisma, actor, input, deps)
   const visible = new Set(conversation.messages.map((message) => message.id))
   if (input.messageIds.some((id) => !visible.has(id))) throw new ConnectedMailError('NOT_FOUND')
+  if (input.source === 'microsoft') {
+    const credential = await microsoftCredential(prisma, actor, input.accountId, deps, 'mail.write')
+    try {
+      await organiseMicrosoftThreads(microsoftClient(deps), credential.credential.accessToken,
+        { folder: input.folder, threadIds: [input.threadId], action: 'mark_read' })
+    } catch (error) {
+      throw await microsoftFailure(prisma, credential.id, error)
+    }
+    return
+  }
   if (input.source === 'gmail') {
     const credential = await loadUserGoogleCommsCredential(prisma, {
       capabilityId: 'gmail.modify', connectionId: input.accountId,
