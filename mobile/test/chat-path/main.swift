@@ -27,4 +27,48 @@ precondition(ChatPath.tab(room + "?tab=files") == "files")
 precondition(ChatPath.infoSection(room + "/info?section=webhooks") == "webhooks")
 precondition(ChatPath.research(room + "?research=" + thread) == thread)
 precondition(ChatPath.channelFilter("/unread-messages?channelId=" + channel) == channel)
+let inboxProjectID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+let inboxAccountID = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+let inboxChannelID = "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
+let inboxCardMessageID = "dddddddd-dddd-4ddd-8ddd-dddddddddddd"
+
+for path in [
+  "/channels/inbox",
+  "/channels/inbox/all",
+  "/channels/inbox/threads",
+  "/channels/inbox/unread",
+  "/channels/inbox/unread?section=direct",
+  "/channels/inbox/direct",
+  "/channels/inbox/shared",
+  "/channels/inbox/projects/" + inboxProjectID,
+  "/channels/inbox/mail/gmail/" + inboxAccountID + "/msg-thread-1",
+  "/channels/inbox/mail/compose?mode=reply_all",
+] {
+  precondition(ChatPath.canOpenFromChannels(path), path)
+}
+
+precondition(ChatPath.inboxRoute("/channels/inbox") == .mailInbox(account: nil, folder: nil, filter: nil))
+precondition(ChatPath.inboxRoute("/channels/inbox/direct") == .unread(.direct))
+precondition(ChatPath.inboxRoute("/channels/inbox/shared") == .unread(.shared))
+precondition(ChatPath.inboxRoute("/channels/inbox/projects/" + inboxProjectID) == .unread(.project(inboxProjectID)))
+if case .mailThread(let account, let threadID, let folder)? =
+  ChatPath.inboxRoute("/channels/inbox/mail/gmail/" + inboxAccountID + "/thread-99?folder=INBOX")
+{
+  precondition(account.source == "gmail" && account.accountID == inboxAccountID)
+  precondition(threadID == "thread-99" && folder == "INBOX")
+  precondition(
+    ChatPath.canonicalPath(for: .mailThread(account: account, threadID: threadID, folder: folder))
+      == "/channels/inbox/mail/gmail/\(inboxAccountID)/threads/thread-99?folder=INBOX"
+  )
+} else {
+  preconditionFailure("3-segment mail thread route should parse")
+}
+if case .mailCompose(let target)? = ChatPath.inboxRoute("/channels/inbox/mail/compose?mode=reply_all") {
+  precondition(target.mode == "replyAll")
+} else {
+  preconditionFailure("compose mode=reply_all should normalize to replyAll")
+}
+precondition(!ChatPath.canOpenFromChannels("/channels/inbox/unread?channelId=" + inboxChannelID))
+precondition(!ChatPath.canOpenFromChannels("/channels/inbox/mail/gmail/" + inboxAccountID + "/compose?agentCard=" + inboxCardMessageID))
+
 print("Channels preserves message jumps, research, alerts, info and tool addresses natively")
