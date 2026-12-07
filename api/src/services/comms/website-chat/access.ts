@@ -37,8 +37,8 @@ export const websiteChatRefusal = (error: unknown): {
   throw error
 }
 
-type WebsiteChatAccessDeps = Pick<WebsiteChatSupportDeps, 'prisma' | 'fileService'> & {
-  knowledge: { provider: KnowledgeProvider; buildViewer: (actor: AuthorizedActionContext) => Promise<SpaceViewer> }
+type WebsiteChatAccessDeps = Pick<WebsiteChatSupportDeps, 'prisma'> & Partial<Pick<WebsiteChatSupportDeps, 'fileService'>> & {
+  knowledge?: { provider: KnowledgeProvider; buildViewer: (actor: AuthorizedActionContext) => Promise<SpaceViewer> }
 }
 
 const actorIds = (actor: AuthorizedActionContext) => ({
@@ -65,9 +65,11 @@ export const createWebsiteChatAccess = ({ prisma, knowledge, fileService }: Webs
     const readInput = (getOrigin: () => string) => ({
       scriptUrl: websiteChatScriptUrl(getOrigin()), now: new Date(),
     })
-    const folderViewer = async () => ({
-      organizationId: target.organizationId, viewer: await knowledge.buildViewer(actor),
-    })
+    const folderAccess = async () => {
+      if (!knowledge) throw new WebsiteChatError(503, 'FOLDER_NOT_AVAILABLE', 'Answer folders are unavailable')
+      return { provider: knowledge.provider, organizationId: target.organizationId,
+        viewer: await knowledge.buildViewer(actor) }
+    }
     return {
       async read(getOrigin: () => string) {
         const widget = await readWebsiteChatWidget(prisma, { endpointId: target.endpointId, ...readInput(getOrigin) })
@@ -75,11 +77,15 @@ export const createWebsiteChatAccess = ({ prisma, knowledge, fileService }: Webs
         return widget
       },
       async update(patch: WebsiteChatWidgetPatch, getOrigin: () => string) {
-        const answerSpaceIds = patch.answerSources
-          ? await admitWebsiteChatAnswerSources(knowledge.provider, {
-            ...await folderViewer(), spaceIds: patch.answerSources.map((source) => source.spaceId),
+        let answerSpaceIds: string[] | undefined
+        if (patch.answerSources?.length) {
+          const { provider, ...viewer } = await folderAccess()
+          answerSpaceIds = await admitWebsiteChatAnswerSources(provider, {
+            ...viewer, spaceIds: patch.answerSources.map((source) => source.spaceId),
           })
-          : undefined
+        } else if (patch.answerSources) {
+          answerSpaceIds = []
+        }
         return patchWebsiteChat(prisma, {
           ...target, ...readInput(getOrigin), actorContext: actor, patch,
           ...(answerSpaceIds ? { answerSpaceIds } : {}),
@@ -92,9 +98,13 @@ export const createWebsiteChatAccess = ({ prisma, knowledge, fileService }: Webs
       },
       remove: () => removeWebsiteChat(prisma, target),
       async folderCandidates() {
-        return { spaces: await listWebsiteChatFolderCandidates(knowledge.provider, await folderViewer()) }
+        const { provider, ...viewer } = await folderAccess()
+        return { spaces: await listWebsiteChatFolderCandidates(provider, viewer) }
       },
       async enableSupport() {
+        if (!knowledge || !fileService) {
+          throw new WebsiteChatError(503, 'SUPPORT_UNAVAILABLE', 'Support setup is unavailable')
+        }
         const enabled = await enableWebsiteChatSupport(
           { prisma, knowledge: knowledge.provider, fileService }, actor, endpoint.id,
         )

@@ -555,7 +555,10 @@ test('approval visibility gates both live transports and durable replay', async 
 
 test('logout closes the activity socket and document stream belonging to that login', async () => {
   const ended: string[] = []
-  const delivery = createWsNotificationDelivery({ isSessionActive: async () => true, onSessionRevoked: () => undefined })
+  const delivery = createWsNotificationDelivery({
+    isSessionActive: async () => true,
+    onSessionRevoked: () => undefined,
+  })
   for (const sessionId of ['first', 'second']) {
     delivery.wsConnections.add({ organizationId: ORGANIZATION_ID, userId: USER_ID, sessionId, scopes: [],
       close: () => ended.push('ws-' + sessionId), send: () => undefined })

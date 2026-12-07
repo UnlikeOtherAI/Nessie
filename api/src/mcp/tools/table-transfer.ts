@@ -8,6 +8,7 @@ import { z } from 'zod'
 
 import { resolveTableImportSource, tableImportSourceDeps } from '../../services/tables/import-source.js'
 import type { McpToolContext } from '../tool-context.js'
+import { documentViewer } from './document-access.js'
 import { MCP_ATTACHMENT_MAX_BYTES } from './task-activity.js'
 
 // What `nessie_table_import` and `nessie_table_export` add to the shared
@@ -26,10 +27,13 @@ export const inlineTableFileSchema = z.object({
 /** The person's file reader for an import: their uploads, and the Documents they may read. */
 export const mcpTableTransfer = (context: McpToolContext, actor: AuthorizedActionContext, teamId: string,
 ): TableToolTransfer | undefined => {
-  const fileService = context.fileService
+  const { fileService, knowledge } = context
   if (!fileService) return undefined
   const deps = tableImportSourceDeps({
-    prisma: context.prisma, fileService, knowledge: context.knowledge,
+    prisma: context.prisma, fileService, knowledge: knowledge && {
+      buildDisclosureViewer: knowledge.buildDisclosureViewer,
+      buildViewer: async () => (await documentViewer(context, knowledge)).viewer ?? null,
+    },
     mayReadDocuments: async (person) =>
       (await context.checkPolicy(context.prisma, person, 'knowledge_page', 'read')).allowed,
   })
