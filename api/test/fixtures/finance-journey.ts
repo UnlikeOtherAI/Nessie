@@ -32,6 +32,8 @@ import { openFinanceJourneyMailbox, journeyRecipient } from './finance-journey-m
 import { registerFinanceNativeRoutes } from '../../src/routes/finance-native.js'
 import type { RouteDeps } from '../../src/routes/types.js'
 import { installJourneySession, journeyLifetime } from './finance-journey-session.js'
+import { createJourneyEmployee, seedJourneyPayroll } from './finance-journey-payroll.js'
+import { createRateLimiter } from '../../src/services/rate-limit.js'
 import { installJourneyAssistant } from './finance-journey-assistant.js'
 
 const repo = fileURLToPath(new URL('../../..', import.meta.url))
@@ -68,11 +70,14 @@ const openFinanceJourney = async () => {
   const f = await createFinanceClientFixture({ mountRoutes: false, authorityLifetimeSeconds: journeyLifetime,
     journeyContact: contact })
   const { app, prisma, org, team, state } = f
+  let employee: Awaited<ReturnType<typeof createJourneyEmployee>> | undefined
   let mailbox: Awaited<ReturnType<typeof openFinanceJourneyMailbox>> | undefined
   const close = async () => {
     try { await app.close() } finally {
       try { await mailbox?.close() } finally {
-        try { await f.human.close() } finally { await prisma.$disconnect() }
+        try { await employee?.human.close() } finally {
+          try { await f.human.close() } finally { await prisma.$disconnect() }
+        }
       }
     }
     // Keep immutable Finance history and its original bytes available to inspect after the journey.
@@ -91,11 +96,13 @@ const openFinanceJourney = async () => {
           email: 'operator@finance.fixture.invalid', avatarUrl: null, lifecycle: 'active' }]
       },
     }
-    const session = await installJourneySession(app, f, new Set([adminOrigin, browserOrigin]))
+    employee = await createJourneyEmployee(f)
+    const session = await installJourneySession(app, f, new Set([adminOrigin, browserOrigin]), employee)
     // Receipt suggestions call whichever real model the environment names, and report none when it names none.
     const runtime = loadConfig()
     const mode = process.env.NESSIE_MODE === 'local' ? runtime.mode : session.config.mode
-    const deps = { ...session, config: { ...session.config, model: runtime.model, mode }, fileService,
+    const deps = { ...session, config: { ...session.config, api: runtime.api, model: runtime.model, mode }, fileService,
+      rateLimiter: createRateLimiter(prisma),
       ...createRequestHelpers(prisma, f.human.admission), humanAuthority: f.human.admission,
       ledgerIdentity: null, sharedModelClient: null, personDisplays } as RouteDeps
     const draftService = createFinanceDraftService({ prisma, fileService, clients: f.service,
@@ -122,6 +129,10 @@ const openFinanceJourney = async () => {
       finance_credit: ['view', 'create'],
       finance_settlement: ['view', 'create', 'link', 'revoke'],
       finance_forecast: ['view', 'create'],
+      finance_cash_recovery: ['view'],
+      finance_payroll_setup: ['view', 'admin'],
+      finance_payroll_people: ['view', 'create', 'edit'],
+      finance_payroll_run: ['view', 'create', 'edit', 'approve', 'export'],
     } as const
     for (const resourceType of Object.keys(permissions) as (keyof typeof permissions)[]) {
       for (const action of permissions[resourceType]) await createPolicyRule(prisma, {
@@ -129,6 +140,7 @@ const openFinanceJourney = async () => {
         effect: 'allow', createdBy: userId, bindings: [{ actorType: 'user', actorId: userId }],
       })
     }
+    await seedJourneyPayroll(f, employee)
     const ledgerId = randomUUID()
     const issuer = nativeReadIssuer({ organizationId: org.id, teamId: team.id, issuerId: randomUUID(),
       configurationVersion: 1 })
