@@ -41,7 +41,7 @@ export async function readCashClassification(db: PrismaClient, actor: Authorized
   }
   try {
     const write = await canWrite()
-    const result = await db.$transaction<FinanceCashLabels | FinanceCashClassification>(async tx => {
+    const result = await db.$transaction<FinanceCashClassification | FinanceCashLabels>(async tx => {
       const book = await tx.financeCashBook.findUnique({ where: { organizationId_teamId: { organizationId, teamId } },
         select: { id: true } })
       const scope = { organizationId, teamId, write }

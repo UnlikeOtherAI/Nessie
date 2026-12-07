@@ -235,8 +235,14 @@ Every signed-in work team member can open Finance (`/finance`) and Dev (`/dev`)
 from the main navigation or a direct link. On phones, the section order
 determines which destinations appear under More. Older native shells also offer
 Finance from Clients. The Finance demo is available to work team members. Live
-Finance reads require current team membership and the relevant grants. A team administrator with delegated cash-book permissions can assign roles in Finance settings › Access. Dev shows the
-computers and sessions the person may access.
+Finance reads require current team membership and the relevant grants. Its
+sidebar shows Clients when the selected team's reader has access to customer
+records or can configure their source, and shows Finance settings when a
+settings section is available. A team administrator with delegated cash-book
+permissions can assign roles in Finance settings › Access. Settings reached
+from a payroll setup doorway returns to that payroll screen, while the direct
+Admin address retains Admin as its cold-start parent. Dev shows the computers
+and sessions the person may access.
 
 Customer Credits and billing has one organisation home at `/admin/billing`, entered through current UOA manager capability or the in-context manager credit-shortage recovery. Personal Usage is no longer a member billing menu; retained deep links reach the same manager gate. Cycles and invoices are detail doorways and carry an explicit read-only mode when selected. Ordinary members use the nonfinancial Ask control in their work. See [organisation billing](../standards/organisation-billing.md).
 

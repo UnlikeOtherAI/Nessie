@@ -17,7 +17,7 @@
   "numberOnlySeries": "Números sin prefijo",
   "supportedInvoice": "Se admiten operaciones nacionales completadas entre empresas en 2026, emitidas por una sociedad británica limited en Gran Bretaña o una s.r.o. checa. Los demás casos siguen sin estar disponibles.",
   "supportedCredit": "Se admite una reducción de precio acordada y vinculada a la factura original. Esta revisión no devuelve dinero ni determina el período de la rectificación fiscal.",
-  "rawInputHint": "Introduce las fechas como AAAA-MM-DD. Mantén los importes exactos con punto decimal. Los campos opcionales vacíos seguirán sin registrarse.",
+  "rawInputHint": "Mantén los importes exactos con punto decimal. Los campos opcionales vacíos seguirán sin registrarse.",
   "reductionLines": "¿Qué se reduce?",
   "reductionHint": "Selecciona las líneas originales e introduce cada reducción y su cantidad. El impuesto se comprueba con las pruebas originales.",
   "selectLine": "Reducir esta línea",

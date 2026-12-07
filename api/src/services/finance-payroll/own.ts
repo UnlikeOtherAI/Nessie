@@ -5,7 +5,7 @@ import { digest, missing, PayrollError, payslip, slipInclude } from './records.j
 type OwnScope = { organizationId: string; teamId: string; uoaSubject: string }
 const ownEntries = ({ organizationId, teamId, uoaSubject }: OwnScope) => {
   if (!organizationId || !teamId || !uoaSubject) return missing()
-  return { period: { status: 'finalized', book: { organizationId, teamId } }, term: { employee: { uoaSubject } } }
+  return { recipient: { uoaSubject }, period: { status: 'finalized', book: { organizationId, teamId } }, term: { employee: { uoaSubject } } }
 }
 
 export async function hasOwnPayrollSlips(db: PrismaClient, scope: OwnScope) {

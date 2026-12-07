@@ -3,39 +3,49 @@
     "title": "Konfiguroni punëdhënësit dhe departamentet",
     "text": [
       "Nën <strong>Admin › Financa › Punëdhënësit dhe departamente</strong>, shtoni një punëdhënës dhe zgjidhni shtetin e tij para se të futni të dhënat ligjore. Në <strong>Pagat</strong>, caktoni datën e hyrjes në fuqi dhe nëse duhet miratimi i një personi të dytë. Shtoni departamentet dhe kodet përkatëse të kostos.",
-      "Te Administrimi › Financat › Qasja, një administrator i platformës mund t’i caktojë një anëtari të ekipit një rol për pagat. Për personin që miraton, zgjidhni departamente të caktuara ose të gjitha departamentet. Për ta hequr rolin, zgjidhni opsionin pa rol dhe ruajeni ndryshimin."
+      "Te Administrimi › Financat › Qasja, një administrator i autorizuar i ekipit ose një administrator i platformës zgjedh anëtarin dhe shënon rolet e tij për pagat. Për miratim, zgjidhni departamente të caktuara ose të gjitha departamentet. Për të hequr një rol, hiqni shenjën dhe ruajeni ndryshimin.",
+      "Një <strong>Përgjegjës i pagave</strong> përgatit llogaritjen e pagave. Një <strong>Autorizues i pagave</strong> shqyrton departamentet që i janë caktuar. Caktoni të dyja rolet kur është e nevojshme dhe jepni leje të veçanta për detyra si eksportimi i pagave. Nëse jeni administratori i vetëm i ekipit, zgjidhni <strong>veten</strong> te Administrimi › Financat › Qasja › Rolet e pagave. Zgjidhni <strong>Përgjegjës i pagave</strong> për të përgatitur një listëpagesë dhe <strong>Konfigurimi i listëpagesës</strong> për të konfiguruar punëdhënësit dhe rregullat e miratimit. Për ta miratuar vetë listëpagesën, zgjidhni edhe <strong>Autorizues i pagave</strong>, pastaj <strong>Ruaj rolin</strong>. Para se ta nisni, hapni Cilësimet financiare › Pagat › Miratimi dhe çaktivizoni <strong>Duhet të miratojë një person i dytë</strong>. Shfaqja e seksionit të financave nuk jep qasje te pagat."
     ]
   },
   "financePayrollTime": {
     "title": "Regjistroni orët dhe mungesat",
     "text": [
       "Nën <strong>Financa › Pagat › Koha dhe mungesat</strong>, zgjidhni një periudhë pagimi dhe një person. Regjistroni orët ose pushimin e tij për çdo ditë. Shqyrtoni dhe miratoni regjistrimet para t'i përdorni ato në llogaritjen e pagave.",
-      "Për të regjistruar orët tuaja të punës, hapni <strong>Financa › Paga dhe shpenzimet e mia › Koha dhe mungesat</strong>."
+      "Për të regjistruar orët tuaja të punës, hapni <strong>Financa › Paga dhe shpenzimet e mia › Koha dhe mungesat</strong>.",
+      "Zgjidhni <strong>Shto orët</strong> për të ngjitur rreshta ose ngarkuar një skedar. Përputhni numrin e pagës, datën dhe orët. Emërtoni kolonat e orëve shtesë sipas tarifave të dakorduara. Shqyrtoni çdo rresht dhe importoni. Gjeni skedarin origjinal dhe zhbëni një import të paprekur në historikun e llogaritjeve të pagave. Për të caktuar një tarifë, hapni kontratën e personit dhe zgjidhni <strong>Tarifat orare dhe koha</strong>."
     ]
   },
   "financePayrollImport": {
     "title": "Importoni persona ose shuma pagese",
     "text": [
-      "Nën <strong>Persona në pagat</strong>, zgjidhni <strong>Importo persona</strong>. Për shumat nga ofruesi juaj i pagave, hapni një projektllogaritje të pagave dhe zgjidhni <strong>Shto shuma</strong>. Përshtatni kolonat, shqyrtoni rreshtat dhe aplikoni importin."
+      "Nën <strong>Persona në pagat</strong>, zgjidhni <strong>Importo persona</strong>. Për shumat nga ofruesi juaj i pagave, hapni një projektllogaritje të pagave dhe zgjidhni <strong>Shto shuma</strong>. Përshtatni kolonat, shqyrtoni rreshtat dhe aplikoni importin.",
+      "Hapni <strong>Persona në pagat › Importo › Importet e mëparshme</strong> për të gjetur skedarin origjinal ose për të zhbërë një import personash të regjistrimet e të cilit janë ende të papërdorura. Pas importit, hapni personin e importuar për t'e lidhur me një anëtar të ekipit të përzgjedhur. Për ta ndryshuar lidhjen më vonë, hapni <strong>Kontraktën</strong> e tij dhe zgjidhni <strong>Ndrysho anëtarin e ekipit</strong>.",
+      "Kur shqyrtoni një rresht importimi që krijon një person të ri, mund të zgjidhni një anëtar të ekipit aktual për të lidhur hyrjen e tij në sistem."
     ]
   },
   "financePayrollPayslips": {
     "title": "Gjeni fletët e pagës tuaja",
     "text": [
-      "Nën <strong>Financa › Paga dhe shpenzimet e mia › Fletët e pagës</strong>, konfirmoni identitetin tuaj për të parë dhe shkarkuar fletët e pagës së lëshuara."
+      "Nën <strong>Financa › Paga dhe shpenzimet e mia › Fletët e pagës</strong>, konfirmoni identitetin tuaj për të parë dhe shkarkuar fletët e pagës së lëshuara.",
+      "Personeli i autorizuar i pagave mund të hapë fletët e pagës së lëshuara nga llogaritja e përfunduar e pagës dhe të konfirmojë identitetin kur i kërkohet."
     ]
   },
   "financePayroll": {
     "title": "Përpunimi i pagave",
     "steps": [
-      "Te Financat hapni listën e punonjësve. Shtoni numrin e punonjësit dhe kushtet e kontratës me datën e hyrjes në fuqi.",
+      "Te Financat hapni listën e punonjësve. Shtoni numrin e punonjësit dhe kushtet e kontratës me datën e hyrjes në fuqi. Kur shtoni dikë në llogaritjen e pagave, shkruani emrin e tij ashtu siç duhet të shfaqet në fletët e pagës. Lidhja e hyrjes në sistem është opsionale. Mund të korrigjoni emrin më vonë me një arsye. Fletët e pagës së lëshuara ruajnë emrin me të cilën u lëshuan.",
       "Në Pagat, zgjidhni <strong>Fillo llogaritjen e pagave</strong> dhe përzgjidhni punëdhënësin. Shqyrtoni datat e sugjeruara javore ose mujore dhe rregulloni periudhën dhe datën reale të <strong>Pagesës</strong> nëse është e nevojshme. Për pagat e Mbretërisë së Bashkuar, kontrolloni fushën e veçantë <strong>Data e pagesës për taksat në Mbretërinë e Bashkuar</strong> që përdoret për PAYE. Nëse është e nevojshme, ndryshoni datën për PAYE.",
       "Hapni të dhënat e secilit punonjës për të shqyrtuar të ardhurat, ndalesat dhe kontributet e punëdhënësit. Kur futni shuma me dorë, regjistroni burimin. Për të përdorur një artikull të rregullt të konfiguruar, zgjidhni <strong>Shtoni një artikull pagese të rregullt</strong>, përzgjidhni artikullin dhe futni shumën e tij.",
       "Hapni <strong>Çfarë u ndryshua</strong> për të krahasuar pagën neto me llogaritjen e mëparshme të përfunduar për të njëjtin punëdhënës dhe monedhë. Hapni <strong>Totale</strong> për nëntotalet e departamenteve. Shqyrtimi përfshin vetëm personat dhe totalet tek të cilat keni qasje.",
+      "Përpara miratimit, përfshini të gjithë ata që janë të drejtë për llogaritjen ose regjistroni një arsye për secilën përjashtim. Kur lini dikë jashtë një vlerësimi, thoni nëse i takon pagë për atë periudhë ose do të paguhet më vonë dhe shtoni një shënim.",
       "Ndiqni rregullin e miratimit të llogaritjes së pagave. Përfundoni llogaritjen për të lëshuar fletët e pagës. Për të korrigjuar një llogaritje të përfunduar, hapni atë dhe krijoni një korrigjim për diferencën."
     ],
     "after": [
-      "Përdorni ofruesin tuaj të zakonshëm të shërbimeve të pagave ose procesin e dorëzimit për të paraqitur deklaratat."
+      "Hapni <strong>Konsumon vëmendje</strong> në faqen e Pagave për të gjetur llogaritjet e pagave që mund t'i miratoni ose t'i përfundoni. Kur një llogaritje kërkon një autorizues të dytë, kërkoni nga një person tjetër me rolin e miratimit të pagave ta shqyrtojë atë.",
+      "Për pagesën e shtyrë, hapni te <strong>Konsumon vëmendje</strong> përllogaritjen pasuese për periudhën fillestare. Kontrolloni fletëpagesat e lëshuara për data që mbivendosen dhe korrigjimet e tyre. Zgjidhni <strong>Vendos pagën e mbetur</strong> ose <strong>Konfirmo se fletëpagesat mbulojnë gjithë pagën</strong> dhe shënoni arsyen. Përfundoni përllogaritjen pasuese për të hequr kujtesën.",
+      "Për të korrigjuar kushte të mëparshme, hapni <strong>Kontraktën</strong> e personit dhe zgjidhni <strong>Korrigjo një gabim</strong>. Përzgjidhni versionin, futni të dhënat e sakta dhe jepni një arsye. Shqyrtoni llogaritjet e pagave të kyçura të listuara atje. Për një llogaritje të përfunduar, zgjidhni <strong>Përgatit korrigjimin</strong> për të hapur një draft për diferencën.",
+      "Pasi paguani jashtë Nessie-s, hapni <strong>Pagesat</strong> në llogaritjen e përfunduar dhe zgjidh <strong>Shëno si të paguar</strong>. Hiq personat që nuk i ke paguar ende. Shëno datën dhe nga ku u bë pagesa, shto një referencë pagese nëse ke një dhe ruaj. Për të zhbëur regjistrimin, jep një arsye.origjinali mbetet në Historik. Për datën e pagesës vlen zona kohore e raportimit të librit financiar. Derisa të caktohet, përdoret UTC.",
+      "Për 27 vendet e BE-së dhe Mbretërinë e Bashkuar, eksportoni dokumentet e punës për kontabilistin. Nëse eksporti përfshin pagën tuaj, konfirmoni identitetin tuaj. Përdorni ofruesin tuaj të zakonshëm të shërbimeve të pagave ose procesin e dorëzimit për të paraqitur deklaratat."
     ]
   },
   "teamFinance": {
@@ -44,6 +54,7 @@
       "Zgjidhni ekipin tuaj dhe hapni <strong>Financat</strong> në navigimin kryesor. Çdo ekip ka regjistrimet e veta. Roli juaj në atë ekip përcakton çfarë mund të shihni dhe ndryshoni.",
       "Hapni Qasjen te cilësimet e financave. Një administrator i autorizuar i ekipit mund t’i caktojë një anëtari rolin e lexuesit të librit të arkës ose të kontabilistit.",
       "Hapni filtrat pranë titullit të listës për të kërkuar ose për të ngushtuar rezultatet. Numri në ikonë tregon sa filtra janë aktivë.",
+      "Prekni ose klikoni fushën e datës për të hapur kalendarin. Zgjidhni një ditë për një datë të caktuar, ose një muaj nëse fusha kërkon muajin.",
       "Gjatë konfigurimit, zgjidhni <strong>Shihni një shembull</strong> për të parë regjistrime fiktive. Në librin e arkës të ekipit regjistroni para që tashmë kanë lëvizur. Edhe një hyrje transferimi regjistron vetëm lëvizjen në librat tuaj.",
       "Nëse një program i lidhur kërkon ndryshimin e pronësisë së librave kontabël në Xero, hapni <strong>Aplikacionet</strong> › <strong>Xero</strong> › <strong>Përmbledhje</strong>. Zgjidhni lidhjen e ekipit, kontrolloni organizatën në Xero dhe konfirmoni ose refuzoni kërkesën. Financat e Nessie funksionojnë edhe pa Xero."
     ],
@@ -53,6 +64,7 @@
       "<financePayrollTime>Regjistroni orët dhe mungesat</financePayrollTime>",
       "<financePayrollImport>Importoni persona ose shuma pagese</financePayrollImport>",
       "<financePayrollPayslips>Gjeni fletët e pagës tuaja</financePayrollPayslips>",
+      "<financePayrollDetails>Kontrolloni të dhënat e pagës suaj</financePayrollDetails>",
       "<financeClientBalance>Kontrolloni gjendjen e një klienti</financeClientBalance>",
       "<financeAccounts>Shqyrto llogaritë dhe korrigjo transaksionet</financeAccounts>",
       "<financeCategories>Kategorizoni dhe etiketoni transaksionet</financeCategories>",
@@ -90,7 +102,7 @@
     "title": "Arkivo dhe kontabilizo një dëftesë shpenzimi",
     "steps": [
       "Filtroni faturat sipas statusit. Te transaksionet, zbatoni një interval datash për të përditësuar listën.",
-      "Te Financat hapni pagën dhe shpenzimet tuaja, shtoni një faturë, tregoni kush pagoi dhe dërgojeni te kontabiliteti. Këtu mund të ndiqni gjendjen e saj. Kontabilisti mund ta pranojë faturën në shqyrtim ose ta kthejë duke dhënë arsyen. Për të shkarkuar një fletëpage të lëshuar, hapni fletëpagat dhe konfirmoni identitetin tuaj.",
+      "Te Financat hapni pagën dhe shpenzimet tuaja, shtoni një faturë, tregoni kush pagoi dhe dërgojeni te kontabiliteti. Këtu mund të ndiqni gjendjen e saj. Kontabilisti mund ta pranojë faturën në shqyrtim ose ta kthejë duke dhënë arsyen. Për të shkarkuar një fletëpage të lëshuar, hapni fletëpagat dhe konfirmoni identitetin tuaj. Te faturat shihni sa fatura të punonjësve presin për shqyrtim. Pasi ta pranoni një faturë, mund ta hapni në librin e arkës. Pasi ta ridërgoni një faturë të kthyer, ju dhe kontabilisti mund të hapni <strong>Dorëzimet e mëparshme</strong> te hollësitë e faturës për të parë të dhënat e mëparshme dhe arsyen e kthimit. Skedari origjinal mbetet i bashkëngjitur.",
       "Hapni <strong>Financat</strong> › <strong>Dëftesat</strong>. Shtoni furnitorin nëse nevojitet, pastaj zgjidhni <strong>Shto dëftesë</strong> dhe bashkëngjitni dokumentin origjinal XML, PDF, JPEG ose PNG, deri në 10 MiB. Shkruani shumën dhe monedhën siç shfaqen në dëftesë. Mund të kërkoni një sugjerim edhe kur shtoni faturën. Faturën mund ta fotografoni edhe me telefon. Para se ta ruani, kontrolloni në pamjen paraprake nëse data dhe shuma totale lexohen qartë. Kërkoni leximin e emrit të tregtarit, datës, monedhës, shumës totale dhe TVSH-së së shënuar. Para ruajtjes, kontrolloni vlerat dhe plotësoni ato që mungojnë.",
       "Hapni dëftesën e ruajtur dhe zgjidhni <strong>Regjistro shpenzimin</strong>. Zgjidhni një llogari aktive në monedhën e dëftesës dhe shkruani datën aktuale të pagesës. Dokumentin origjinal mund ta shkarkoni nga dëftesa.",
       "Për të korrigjuar një dëftesë të kontabilizuar, hiqni fillimisht çdo përputhje me pasqyrën bankare nga transaksioni i saj. Hapni dëftesën, zgjidhni <strong>Anulo dëftesën</strong> dhe jepni një arsye dhe datën e korrigjimit. Origjinali dhe korrigjimi mbeten në <strong>Historiku i dëftesave</strong>.",
@@ -173,7 +185,8 @@
     ],
     "after": [
       "Eksporti përfshin detajet e pasqyrave bankare që përfundojnë brenda periudhës së zgjedhur, si dhe lidhje me origjinalet e tyre. Përfshin llogaritë e arkëtueshme dhe faturat e furnitorëve deri në datën e përfundimit, kur ato janë të disponueshme. Eksporti liston çdo seksion që nuk mundi të përfshihej. Për të shkarkuar një eksport të ruajtur me llogaritë e arkëtueshme, ju duhet akses te ato regjistrime.",
-      "Për një ekip me llogari të arkëtueshme të regjistruara, mund të ngrini një eksport përpara shtimit të një llogarie arke. Ju duhet leje për të parë dhe krijuar regjistrime arke, si dhe për të lexuar llogaritë e arkëtueshme të ekipit."
+      "Për një ekip me llogari të arkëtueshme të regjistruara, mund të ngrini një eksport përpara shtimit të një llogarie arke. Ju duhet leje për të parë dhe krijuar regjistrime arke, si dhe për të lexuar llogaritë e arkëtueshme të ekipit.",
+      "Te <strong>Mbarimit të muajit</strong>, përdoruesit e autorizuar për eksport mund të shkarkojnë veçmas një skedar ZIP me pagat. Skedarët e pagave përfshijnë totalet e artikujve të pagesës, listën e pagesave dhe fletët e pagës. Nëse keni qasje edhe në eksportimin e parave të gatshme, mund t'i përfshini pagat në skedarin ZIP me para të gatshme. Në një llogaritje pagash të përfunduar, butoni \"Shkarko për kontabilistin\" ruan një CSV me artikujt e pagesës dhe çdo person të përjashtuar, bashkë me shënimet e tyre."
     ]
   },
   "financeAccountingStatements": {
@@ -461,6 +474,13 @@
     "text": [
       "Hap <strong>Administrimi › Cilësimet financiare › Konfigurimi i librit të madh</strong> dhe zgjidh monedhën dhe datën e fillimit. Shto llogaritë këtu. Te <strong>Finance › General ledger</strong>, regjistro gjendjet fillestare për atë datë. Kontrollo dokumentet dhe kurset para regjistrimit, anulo me regjistrim të kundërt kur duhet dhe mbyll periudhën e kontrolluar.",
       "Shqyrtoni propozimet e programeve në librin kryesor. Para mbylljes kontrolloni dokumentet e paregjistruara dhe regjistroni rregullimet e mëvonshme në një periudhë të hapur."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Kontrolloni të dhënat e pagës suaj",
+    "text": [
+      "Nën <strong>Financa › Paga dhe shpenzimet e mia › Të dhënat e mia</strong>, konfirmoni identitetin tuaj për të parë të dhënat tuaja aktuale të pagave. Zgjidhni <strong>Njofto pagat për një ndryshim</strong>, përzgjidhni një kategori dhe dërgoni kërkesën. Kontrolloni rezultatin nën <strong>Kërkesat e ndryshimit</strong>. Personeli i pagave mund t'i shqyrtojë këto kërkesa nga <strong>Persona në pagat</strong>.",
+      "Përshkruani në kërkesë çfarë duhet ndryshuar dhe shtoni datën e hyrjes në fuqi, nëse e dini. Mund ta tërhiqni kërkesën ndërsa është në pritje."
     ]
   }
 }

@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Review past payroll terms and prepare corrections",
+  "changes": [
+    "Record a dated change or correct an earlier contract record from Payroll → People. The contract history keeps the earlier version and shows which locked runs used it. Open a finished run to review it or prepare an adjustment with the appropriate access."
+  ]
+}

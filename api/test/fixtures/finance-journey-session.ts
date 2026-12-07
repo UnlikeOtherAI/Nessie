@@ -41,33 +41,37 @@ export const issueJourneySession = async (f: Fixture, options: {
 /** Register the browser doorway and shell reads for an already-issued fixture session. */
 export function registerFinanceJourneyBrowser(app: FastifyInstance, f: Fixture,
   session: Awaited<ReturnType<typeof issueSessionToken>>, port: string | number | undefined,
-  employeeSession?: Awaited<ReturnType<typeof issueSessionToken>>) {
+  employeeSession?: Awaited<ReturnType<typeof issueSessionToken>>,
+  repeatSession?: Awaited<ReturnType<typeof issueSessionToken>>) {
   const fixtureHost = '127.0.0.1:' + port
   const canStart = (request: FastifyRequest) => request.ip === '127.0.0.1'
     && request.headers.host === fixtureHost
     && ['none', 'same-origin'].includes(String(request.headers['sec-fetch-site']))
-  const browserDoorway = (path: string, selected: typeof session) => app.get(path, { config: { public: true } }, (request, reply) => {
-    if (!canStart(request)) return reply.code(404).send()
-    const token = JSON.stringify(selected.token)
-    const mode = JSON.stringify(JSON.stringify({ mode: 'imported', token: selected.token }))
-    return reply.header('Cache-Control', 'no-store')
-      .header('Content-Security-Policy', "default-src 'none'; script-src 'unsafe-inline'; frame-ancestors 'none'")
-      .header('X-Content-Type-Options', 'nosniff').type('text/html').send(
-        `<!doctype html><meta charset="utf-8"><title>Finance fixture</title><script>
-          localStorage.setItem('nessie.admin.token', ${token});
-          localStorage.setItem('nessie.admin.token-mode', ${mode});
-          location.replace('/finance');
-        </script>`)
-  })
+  const browserDoorway = (path: string, selected: typeof session) => app.get(path, { config: { public: true } },
+    (request, reply) => {
+      if (!canStart(request)) return reply.code(404).send()
+      const token = JSON.stringify(selected.token)
+      const mode = JSON.stringify(JSON.stringify({ mode: 'imported', token: selected.token }))
+      return reply.header('Cache-Control', 'no-store')
+        .header('Content-Security-Policy', "default-src 'none'; script-src 'unsafe-inline'; frame-ancestors 'none'")
+        .header('X-Content-Type-Options', 'nosniff').type('text/html').send(
+          `<!doctype html><meta charset="utf-8"><title>Finance fixture</title><script>
+            localStorage.setItem('nessie.admin.token', ${token});
+            localStorage.setItem('nessie.admin.token-mode', ${mode});
+            location.replace('/finance');
+          </script>`)
+    })
   browserDoorway('/api/finance-journey/start', session)
   if (employeeSession) browserDoorway('/api/finance-journey/employee', employeeSession)
+  if (repeatSession) browserDoorway('/api/finance-journey/employee-repeat', repeatSession)
   // The Vite entry point mounts the real shell; these thin shell readbacks only describe its synthetic sign-in.
   app.get('/api/auth/me', async (request, reply) => {
     const actor = request.actorContext
     if (!actor) return sendApiError(reply, 401, 'AUTH_REQUIRED', 'Authentication required')
     const current = await f.prisma.user.findUniqueOrThrow({ where: { id: actor.actor.actorId } })
-    const signedIn = employeeSession?.claims.sub === current.id ? employeeSession : session
-    const employee = signedIn === employeeSession
+    const employee = employeeSession?.claims.sub === current.id
+    const signedIn = repeatSession && repeatSession.sessionId === actor.actionContext.sessionId ? repeatSession
+      : employee && employeeSession ? employeeSession : session
     return createApiResponse({
       auth: { autoRedirectToSso: false, providerId: session.claims.providerId, providerType: 'uoa' },
       context: { bootstrapMode: false, channelId: null, organizationId: f.org.id,
@@ -88,16 +92,20 @@ export function registerFinanceJourneyBrowser(app: FastifyInstance, f: Fixture,
 
 /** Admit all Finance requests through the normal bearer, session registry and signed UOA decision. */
 export const installJourneySession = async (app: FastifyInstance, f: Fixture, allowedCorsOrigins: Set<string>,
-  employee: { userId: string; human: Fixture['human'] }) => {
+  employee: { userId: string; human: Fixture['human'] }, repeatHuman?: Fixture['human']) => {
   const { secret, session, authenticate } = await issueJourneySession(f)
 
   const employeeSession = await issueJourneySession(f, { ...employee, secret })
-  registerFinanceJourneyBrowser(app, f, session, process.env.NESSIE_API_PORT, employeeSession.session)
+  const repeat = repeatHuman
+    ? await issueJourneySession(f, { userId: employee.userId, human: repeatHuman, secret }) : undefined
+  registerFinanceJourneyBrowser(app, f, session, process.env.NESSIE_API_PORT, employeeSession.session, repeat?.session)
 
   app.addHook('preHandler', async (request, reply) => {
     if (request.routeOptions.config.public === true
       || request.url === '/api/health' || request.url === '/api/finance-journey/start') return
-    const admit = getAuthorizationToken(request) === employeeSession.session.token ? employeeSession.authenticate : authenticate
+    const token = getAuthorizationToken(request)
+    const admit = token === employeeSession.session.token ? employeeSession.authenticate
+      : repeat && token === repeat.session.token ? repeat.authenticate : authenticate
     if (!await admit(request, reply)) return
     request.authenticatedWith = 'session'
     if (request.url.startsWith('/api/tasks') && !['GET', 'HEAD'].includes(request.method)) {

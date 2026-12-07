@@ -12,7 +12,7 @@ import { CashLabelPreferences } from '../../components/features/finance/cash/Cas
 import { LedgerAccountForm, LedgerDrafts, LedgerSetupForm } from '../../components/features/finance/general-ledger/LedgerForms'
 import { useGeneralLedger } from '../../facades/finance-general-ledger'
 import { useFinancePageAdmission } from '../../facades/finance-page-read'
-import { financeSettingsTabs } from '../../navigation/finance-settings-paths'
+import { financeSettingsPayrollOrigin, financeSettingsTabs } from '../../navigation/finance-settings-paths'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useTabParam } from '../../navigation/useTabParam'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
@@ -33,12 +33,17 @@ function LedgerSettings() {
     else value.delete('add')
     return value
   }, { replace: true })
-  if (query.isError) return <p role="alert">{t('cash.unavailable')} <button type="button" onClick={query.refetch}>{t('cash.retry')}</button></p>
+  if (query.isError) return <div role="alert" className="grid justify-items-start gap-2">
+    <p>{t('cash.unavailable')}</p><button type="button" className="admin-button admin-button-secondary min-h-11"
+      onClick={query.refetch}>{t('cash.retry')}</button>
+  </div>
   const data = query.data
   if (!data || !query.canUse()) return <p role="status">{t('cash.loading')}</p>
   return <LedgerDrafts>{data.book ? <section className="grid justify-items-start gap-3">
-    <dl><dt>{t('ledger.currency')}</dt><dd>{data.book.currency}</dd>
-      <dt>{t('ledger.opensOn')}</dt><dd>{data.book.opensOn}</dd></dl>
+    <dl className="flex flex-wrap gap-x-8 gap-y-3">
+      <div><dt className="text-sm text-[color:var(--tx2)]">{t('ledger.currency')}</dt><dd>{data.book.currency}</dd></div>
+      <div><dt className="text-sm text-[color:var(--tx2)]">{t('ledger.opensOn')}</dt><dd>{data.book.opensOn}</dd></div>
+    </dl>
     {data.canWrite && (editing ? <LedgerAccountForm canUse={query.canUse}
       onSaved={() => { setEditing(false); query.refetch() }} />
       : <button type="button" className="admin-button admin-button-secondary min-h-11" onClick={() => setEditing(true)}>{t('ledger.addAccount')}</button>)}
@@ -50,12 +55,13 @@ function SettingsContent() {
   const { t } = useTranslation('finance')
   const { issuer } = useFinanceNativeIntegration()
   const { enabled, identity } = useFinancePageAdmission()
-  const { pathname } = useLocation()
+  const { pathname, state } = useLocation()
   const open = useOpenRoute()
   const [section, setSection] = useTabParam('section', financeSettingsTabs, 'banks',
     { clears: ['tab', 'ratePage', 'rateFrom', 'rateTo', 'rateDate', 'proposal', 'bankReturn', 'add', 'employer'] })
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
-    <ScreenHeader title={t('bankSettings.settings')} onBack={() => { void open('/admin') }} leading={<Icon name="settings" size="lg" />} />
+    <ScreenHeader title={t('bankSettings.settings')} leading={<Icon name="settings" size="lg" />}
+      onBack={() => { void open(financeSettingsPayrollOrigin(state) ?? '/admin', { replace: true }) }} />
     <PageBody>{enabled ? <>
       <TabBar ariaLabel={t('bankSettings.settings')} value={section} touchTarget role="tablist" idPrefix="finance-settings" onChange={setSection}
         items={financeSettingsTabs.map(value => ({ value, label: t('bankSettings.tabs.' + value) }))} />

@@ -3,39 +3,49 @@
     "title": "Nustatykite darbdavius ir skyrius",
     "text": [
       "Skiltyje <strong>Admin › Finansai › Darbdaviai ir skyriai</strong> pridėkite darbdavį ir prieš įvesdami jo teisinius duomenis pasirinkite jo šalį. Skiltyje <strong>Atlyginimai</strong> nurodykite įsigaliojimo datą ir tai, ar antrasis asmuo turi patvirtinti. Pridėkite skyrius ir jų sąnaudų kodus.",
-      "Skiltyje Administravimas › Finansai › Prieiga platformos administratorius gali komandos nariui priskirti darbo užmokesčio apskaitos vaidmenį. Tvirtinančiam asmeniui pasirinkite konkrečius arba visus skyrius. Norėdami panaikinti priskyrimą, pasirinkite parinktį be vaidmens ir išsaugokite."
+      "Skiltyje Administravimas › Finansai › Prieiga įgaliotas komandos administratorius arba platformos administratorius pasirenka komandos narį ir pažymi jo darbo užmokesčio apskaitos vaidmenis. Tvirtinančiam asmeniui pasirinkite konkrečius arba visus skyrius. Norėdami panaikinti vaidmenį, nuimkite žymą ir išsaugokite.",
+      "<strong>Atlyginimų tvarkytojas</strong> paruošia atlyginimo skaičiavimą. <strong>Atlyginimų tvirtintojas</strong> peržiūri jam priskirtus skyrius. Kai reikia, priskirkite abu vaidmenis ir suteikite atskirus leidimus tokioms užduotims kaip atlyginimų eksportavimas. Jei esate vienintelis komandos administratorius, skiltyje Administravimas › Finansai › Prieiga › Darbo užmokesčio vaidmenys pasirinkite <strong>save</strong>. Norėdami paruošti darbo užmokesčio skaičiavimą, pasirinkite <strong>Atlyginimų tvarkytojas</strong>, o norėdami nustatyti darbdavius ir tvirtinimo nuostatas – <strong>Darbo užmokesčio nustatymai</strong>. Jei skaičiavimą tvirtinsite patys, taip pat pasirinkite <strong>Atlyginimų tvirtintojas</strong> ir <strong>Išsaugoti vaidmenį</strong>. Prieš pradėdami skaičiavimą skiltyje Finansų nustatymai › Darbo užmokestis › Tvirtinimas išjunkite <strong>Turi patvirtinti antras asmuo</strong>. Matomas finansų skyrius nesuteikia prieigos prie atlyginimų."
     ]
   },
   "financePayrollTime": {
     "title": "Fiksuokite darbo valandas ir nebuvimus",
     "text": [
       "Skiltyje <strong>Finansai › Atlyginimai › Laikas ir nebuvimai</strong> pasirinkite mokėjimo laikotarpį ir asmenį. Fiksuokite jo valandas ar atostogas pagal kiekvieną dieną. Peržiūrėkite ir patvirtinkite įrašus prieš juos naudodami atlyginimų skaičiavime.",
-      "Norėdami įrašyti savo darbo valandas, atverkite <strong>Finansai › Mano atlyginimas ir išlaidos › Laikas ir nebuvimai</strong>."
+      "Norėdami įrašyti savo darbo valandas, atverkite <strong>Finansai › Mano atlyginimas ir išlaidos › Laikas ir nebuvimai</strong>.",
+      "Pasirinkite <strong>Įkelti valandas</strong>, kad įklijuotumėte eilutes arba įkeltumėte failą. Suraskite atlyginimo numerį, datą ir valandas. Papildomų valandų stulpelius pavadinkite pagal sutartus tarifus. Peržiūrėkite kiekvieną eilutę ir importuokite. Raskite originalų failą ir atšalinti nei liestą importą atlyginimo skaičiavimų istorijoje. Norėdami nustatyti tarifą, atverkite asmens sutartį ir pasirinkite <strong>Valandiniai tarифai ir laikas</strong>."
     ]
   },
   "financePayrollImport": {
     "title": "Importuokite asmenis arba atlyginimo sumas",
     "text": [
-      "Skiltyje <strong>Asmenys, gaunantys atlyginimą</strong> pasirinkite <strong>Importuoti asmenis</strong>. Jei importuojate sumas iš savo atlyginimų teikėjo, atverkite atlyginimų skaičiavimo juodraštį ir pasirinkite <strong>Įkelti sumas</strong>. Sutaupinkite stulpelius, peržiūrėkite eilutes ir taikykite importą."
+      "Skiltyje <strong>Asmenys, gaunantys atlyginimą</strong> pasirinkite <strong>Importuoti asmenis</strong>. Jei importuojate sumas iš savo atlyginimų teikėjo, atverkite atlyginimų skaičiavimo juodraštį ir pasirinkite <strong>Įkelti sumas</strong>. Sutaupinkite stulpelius, peržiūrėkite eilutes ir taikykite importą.",
+      "Atverkite <strong>Asmenys, gaunantys atlyginimą › Importas › Ankstesni importai</strong>, kad rastumėte originalų failą arba atšalintumėte asmenų importą, kurio įrašai dar nenaudojami. Po importo atverkite importuotą asmenį ir susiekite jį su pasirinktos komandos nariu. Norėdami vėliau pakeisti šį ryšį, atverkite jo <strong>Sutartį</strong> ir pasirinkite <strong>Pakeisti komandos narį</strong>.",
+      "Peržiūrėdami importavimo eilutę, kuri sukuria naują asmenį, galite pasirinkti dabartinės komandos narį, kad susietumėte jo prisijungimą."
     ]
   },
   "financePayrollPayslips": {
     "title": "Raskite savo atlyginimo lapus",
     "text": [
-      "Skiltyje <strong>Finansai › Mano atlyginimas ir išlaidos › Atlyginimo lapai</strong> patvirtinkite savo tapatybę, kad galėtumėte peržiūrėti ir atsisiųsti išduotus atlyginimo lapus."
+      "Skiltyje <strong>Finansai › Mano atlyginimas ir išlaidos › Atlyginimo lapai</strong> patvirtinkite savo tapatybę, kad galėtumėte peržiūrėti ir atsisiųsti išduotus atlyginimo lapus.",
+      "Įgalioti atlyginimų tarnautojai gali atverti išduotus atlyginimo lapus iš baigto atlyginimo skaičiavimo ir patvirtinti savo tapatybę, kai jų paprašoma."
     ]
   },
   "financePayroll": {
     "title": "Skaičiuoti darbo užmokestį",
     "steps": [
-      "Finansų skiltyje atverkite darbuotojų sąrašą. Įveskite darbuotojo numerį ir sutarties sąlygas su jų įsigaliojimo data.",
+      "Finansų skiltyje atverkite darbuotojų sąrašą. Įveskite darbuotojo numerį ir sutarties sąlygas su jų įsigaliojimo data. Kai pridedate žmogų prie atlyginimų, įveskite jo vardą taip, kaip jis turi būti rodomas atlyginimo lapeliuose. Prisieti prisijungimą yra neprivaloma. Vardą vėliau galite pataisyti nurodydami priežastį. Išleisti atlyginimo lapeliai išlaiko vardą, kuriuo buvo išleisti.",
       "Skyriuje „Atlyginimai“ pasirinkite <strong>Pradėti atlyginimų skaičiavimą</strong> ir nurodykite darbdavį. Peržiūrėkite siūlomas savaitines ar mėnesines datas ir, jei reikia, pakoreguokite laikotarpį bei faktinę datą laukelyje <strong>Atlyginimo išmokėjimo data</strong>. Jungtinės Karalystės atlyginimams patikrinkite atskirą laukelį <strong>Išmokėjimo data JK mokesčiams</strong>, naudojamą PAYE sistemoje. Jei reikia, pakeiskite PAYE datą.",
       "Atidarykite kiekvieno darbuotojo įrašą ir peržiūrėkite uždarbį, išskaitas bei darbdavio įmokas. Įrašydami sumas ranka nurodykite šaltinį. Jei norite naudoti sukonfigūruotą reguliarų elementą, pasirinkite <strong>Pridėti reguliarų atlyginimo elementą</strong>, pasirinkite elementą ir įveskite jo sumą.",
       "Atidarykite <strong>Kas pasikeitė</strong>, kad palygintumėte grynąjį atlyginimą su ankstesnio užbaigto to paties darbdavio skaičiavimo suma ta pačia valiuta. Atidarykite <strong>Sumos</strong>, kad matytumėte padalinių posumas. Peržiūroje rodomi tik tie darbuotojai ir sumos, prie kurių turite prieigą.",
+      "Prieš tvirtinimą įtraukite visus, kurie turi teisę dalyvauti šiame skaičiavime, arba nurodykite priežastį dėl kiekvieno išbraukto asmens. Kai paliekate žmogų už skaičiavimo ribų, nurodykite, ar jam nieko nemokama už tą laikotarpį, ar bus sumokėta vėliau, ir pridėkite pastabą.",
       "Vykdykite atlyginimų skaičiavimo patvirtinimo tvarką. Baigę skaičiavimą išleiskite atlyginimo lapus. Norėdami pataisyti baigtą skaičiavimą, atverkite jį ir sukurkite pataisą dėl skirto sumos."
     ],
     "after": [
-      "Naudodami įprastą atlyginimų teikėjo paslaugą ar įprastą ataskaitų teikimo tvarką pateikite ataskaitas."
+      "Atlyginimų puslapyje atverkite <strong>Reikia dėmesio</strong>, kad rastumėte atlyginimo skaičiavimus, kuriuos galite tvirtinti arba baigti. Kai skaičiavimui reikia antrojo tvirtinančio asmens, paprašykite kito asmens, turinčio atlyginimų tvirtinimo vaidmenį, jį peržiūrėti.",
+      "Jei atlyginimas atidėtas, skiltyje <strong>Reikia dėmesio</strong> atverkite pradinio laikotarpio papildomą skaičiavimą. Peržiūrėkite už persidengiančias datas jau išduotus algalapius ir jų pataisymus. Pasirinkite <strong>Įvesti likusį atlyginimą</strong> arba <strong>Patvirtinti, kad algalapiai apima visą atlyginimą</strong> ir įrašykite priežastį. Užbaikite papildomą skaičiavimą, kad priminimas dingtų.",
+      "Norėdami pataisyti ankstesnes sąlygas, atverkite asmens <strong>Sutartį</strong> ir pasirinkite <strong>Pataisyti klaidą</strong>. Pasirinkite versiją, įveskite teisingus duomenis ir nurodykite priežastį. Peržiūrėkite ten išvardytus užrakintus atlyginimo skaičiavimus. Baigtam skaičiavimui pasirinkite <strong>Ruošti pataisą</strong>, kad atvertumėte juodraštį dėl skirto sumos.",
+      "Jei sumokėjote už Nessie ribų, atverkite baigto skaičiavimo <strong>Mokėjimai</strong> skirtuką ir pasirinkite <strong>Pažymėti kaip apmokėtą</strong>. Pažymėkite dar neapmokėtus žmones. Nurodykite datą ir iš kur sumokėjote, pridėkite mokėjimo nuorodą, jei turite, ir išsaugokite. Norėdami atšaukti įrašą, nurodykite priežastį. Originalus įrašas lieka Istorijoje. Mokėjimo datai taikoma finansų knygos ataskaitų laiko juosta. Kol ji nenustatyta, naudojama UTC.",
+      "27 ES šalių ir Jungtinės Karalystės darbo dokumentus eksportuokite buhalteriui. Jei eksportuojami ir jūsų atlyginimo duomenys, patvirtinkite savo tapatybę. Naudodami įprastą atlyginimų teikėjo paslaugą ar įprastą ataskaitų teikimo tvarką pateikite ataskaitas."
     ]
   },
   "teamFinance": {
@@ -44,6 +54,7 @@
       "Pasirinkite komandą ir pagrindinėje navigacijoje atidarykite <strong>Finansai</strong>. Kiekviena komanda turi savo įrašus. Jūsų prieigos teisės toje komandoje lemia, ką galite matyti ir keisti.",
       "Finansų nustatymuose atverkite prieigos skiltį. Įgaliotas komandos administratorius gali suteikti nariui teisę skaityti kasos knygą arba priskirti buhalterio vaidmenį.",
       "Norėdami ieškoti arba susiaurinti rezultatus, šalia sąrašo pavadinimo atverkite filtrus. Skaičius ant piktogramos rodo aktyvių filtrų skaičių.",
+      "Bakstelėkite arba spustelėkite datos lauką, kad atidarytumėte kalendorių. Datos lauke pasirinkite dieną, o mėnesio lauke pasirinkite mėnesį.",
       "Atlikdami pradinę sąranką pasirinkite <strong>Peržiūrėti pavyzdį</strong>, jei norite peržiūrėti išgalvotus įrašus. Komandos kasos knygoje įrašote jau įvykusius pinigų judėjimus. Net ir pervedimo įrašas tik fiksuoja judėjimą jūsų apskaitos knygose.",
       "Jei prijungta programa prašo pakeisti „Xero“ apskaitos knygų nuosavybę, atverkite <strong>Programos</strong> › <strong>Xero</strong> › <strong>Apžvalga</strong>. Pasirinkite komandos ryšį ir patikrinkite „Xero“ organizaciją, tada patvirtinkite arba atmeskite prašymą. „Nessie“ finansai veikia ir be „Xero“."
     ],
@@ -53,6 +64,7 @@
       "<financePayrollTime>Fiksuokite darbo valandas ir nebuvimus</financePayrollTime>",
       "<financePayrollImport>Importuokite asmenis arba atlyginimo sumas</financePayrollImport>",
       "<financePayrollPayslips>Raskite savo atlyginimo lapus</financePayrollPayslips>",
+      "<financePayrollDetails>Patikrinkite savo darbo užmokesčio duomenis</financePayrollDetails>",
       "<financeClientBalance>Patikrinkite kliento likutį</financeClientBalance>",
       "<financeAccounts>Peržiūrėti sąskaitas ir taisyti operacijas</financeAccounts>",
       "<financeCategories>Priskirkite operacijoms kategorijas ir žymas</financeCategories>",
@@ -90,7 +102,7 @@
     "title": "Įkelti ir įregistruoti išlaidų kvitą",
     "steps": [
       "Filtruokite kvitus pagal būseną. Operacijų sąrašą atnaujinkite pritaikę datų intervalą.",
-      "Finansų skiltyje atverkite savo atlyginimą ir išlaidas, pridėkite kvitą, nurodykite, kas mokėjo, ir nusiųskite buhalterijai. Čia matysite jo būseną. Buhalteris gali priimti tikrintiną kvitą arba grąžinti jį nurodęs priežastį. Norėdami atsisiųsti išduotą algalapį, atverkite algalapius ir patvirtinkite savo tapatybę.",
+      "Finansų skiltyje atverkite savo atlyginimą ir išlaidas, pridėkite kvitą, nurodykite, kas mokėjo, ir nusiųskite buhalterijai. Čia matysite jo būseną. Buhalteris gali priimti tikrintiną kvitą arba grąžinti jį nurodęs priežastį. Norėdami atsisiųsti išduotą algalapį, atverkite algalapius ir patvirtinkite savo tapatybę. Kvitų skiltyje matysite, kiek darbuotojų kvitų dar reikia patikrinti. Priimtą kvitą galite atverti kasos knygoje. Pakartotinai pateikę grąžintą kvitą, jūs ir buhalteris kvito kortelėje galite atverti <strong>Ankstesni pateikimai</strong> ir peržiūrėti ankstesnius duomenis bei grąžinimo priežastį. Pradinis failas lieka pridėtas.",
       "Atidarykite <strong>Finansai</strong> › <strong>Kvitai</strong>. Prireikus pridėkite tiekėją, tada pasirinkite <strong>Pridėti kvitą</strong> ir prikabinkite originalų XML, PDF, JPEG arba PNG failą, iki 10 MiB. Įveskite kvite nurodytą sumą ir valiutą. Pasiūlymo galite paprašyti ir pridėdami kvitą. Kvitą taip pat galite nufotografuoti telefonu. Prieš išsaugodami peržiūroje patikrinkite, ar aiškiai matyti data ir bendra suma. Galite nuskaityti pardavėją, datą, valiutą, bendrą sumą ir nurodytą PVM. Prieš išsaugodami patikrinkite duomenis ir trūkstamus įveskite patys.",
       "Atidarykite išsaugotą kvitą ir pasirinkite <strong>Įregistruoti išlaidas</strong>. Pasirinkite aktyvią sąskaitą kvito valiuta ir įveskite faktinę mokėjimo datą. Originalą galite atsisiųsti iš kvito.",
       "Norėdami ištaisyti įregistruotą kvitą, pirma pašalinkite banko išrašo atitikimą iš jo operacijos. Atidarykite kvitą, pasirinkite <strong>Anuliuoti kvitą</strong> ir nurodykite priežastį bei korekcijos datą. Originalas ir korekcija lieka skiltyje <strong>Kvitų istorija</strong>.",
@@ -173,7 +185,8 @@
     ],
     "after": [
       "Eksportuojami bankinių išrašų, kurie baigiasi pasirinktu laikotarpiu, duomenys ir nuorodos į jų originalus. Kai įmanoma, eksportas apima gautinas sumas ir tiekėjų sąskaitas iki pabaigos datos. Eksporte nurodomos visos skiltys, kurių nepavyko įtraukti. Norint atsisiųsti išsaugotą eksportą su gautinomis sumomis, reikia turėti prieigą prie tų įrašų.",
-      "Komandai, turinčiai įrašytas gautinas sumas, prieš pridedant pinigų sąskaitą galima užšaldyti eksportą. Reikia leidimo peržiūrėti ir kurti kasos įrašus bei skaityti komandos gautinas sumas."
+      "Komandai, turinčiai įrašytas gautinas sumas, prieš pridedant pinigų sąskaitą galima užšaldyti eksportą. Reikia leidimo peržiūrėti ir kurti kasos įrašus bei skaityti komandos gautinas sumas.",
+      "Skiltyje <strong>Mėnesio pabaigos</strong> darbo užmokesčio eksportavimo teisę turintys naudotojai gali atsisiųsti atskirą darbo užmokesčio ZIP failą. Atlyginimo failuose yra atlyginimo elementų sumos, mokėjimų sąrašas ir atlyginimo lapai. Jei galite eksportuoti ir pinigų apskaitos duomenis, galite įtraukti darbo užmokestį į pinigų apskaitos ZIP failą. Užbaigtame darbo užmokesčio skaičiavime pasirinkę „Atsisiųsti buhalteriui“, gausite CSV failą su darbo užmokesčio elementais ir į skaičiavimą neįtrauktų asmenų pastabomis."
     ]
   },
   "financeAccountingStatements": {
@@ -461,6 +474,13 @@
     "text": [
       "Atidarykite <strong>Administravimas › Finansų nustatymai › Didžiosios knygos sąranka</strong> ir pasirinkite valiutą bei pradžios datą. Čia pridėkite sąskaitas. Skiltyje <strong>Finance › General ledger</strong> užregistruokite tos dienos pradinius likučius. Prieš registruodami patikrinkite įrašus ir valiutų kursus, prireikus atšaukite įrašą atvirkštiniu įrašu ir uždarykite patikrintą laikotarpį.",
       "Programų pasiūlymus peržiūrėkite didžiojoje knygoje. Prieš uždarydami laikotarpį patikrinkite neįregistruotus dokumentus, o vėlesnius koregavimus registruokite atvirame laikotarpyje."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Patikrinkite savo darbo užmokesčio duomenis",
+    "text": [
+      "Skiltyje <strong>Finansai › Mano atlyginimas ir išlaidos › Mano duomenys</strong> patvirtinkite savo tapatybę, kad peržiūrėtumėte savo dabartinius atlyginimo duomenis. Pasirinkite <strong>Pranešti atlyginimų tarnybai, kad kas nors pasikeitė</strong>, pasirinkite kategoriją ir išsiųskite prašymą. Rezultatą patikrinkite skiltyje <strong>Pakeitimo prašymai</strong>. Atlyginimų tarnautojai gali peržiūrėti šiuos prašymus skiltyje <strong>Asmenys, gaunantys atlyginimą</strong>.",
+      "Prašyme nurodykite, ką reikia pakeisti, ir, jei žinote, įsigaliojimo datą. Dar neišnagrinėtą prašymą galite atšaukti."
     ]
   }
 }

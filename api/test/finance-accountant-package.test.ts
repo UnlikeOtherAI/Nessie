@@ -14,7 +14,7 @@ type Render = Parameters<typeof renderAccountantPackage>
 const archiveBytes = (...args: [Render[0], Render[1], Render[2]]) => withAccountantArchive(async (add, finish) => {
   await renderAccountantPackage(...args, add)
   const archive = await finish()
-  return buffer(archive.stream)
+  return buffer(archive.openStream())
 })
 
 test('periods, field lists, file names and effective versions constrain the package', () => {

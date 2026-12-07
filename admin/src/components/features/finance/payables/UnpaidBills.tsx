@@ -1,3 +1,4 @@
+import { FinanceInput } from '../FinanceDateInput'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { FINANCE_PAYABLE_PAGE_SIZE } from '@nessie/schemas/finance-payables'
@@ -7,7 +8,6 @@ import { useUnpaidBills } from '../../../../facades/finance-payables/api'
 import { payableBalances, payableListTable, payablePath } from '../../../../facades/finance-payables/model'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { FormField } from '../../../shared/FormField'
-import { Input } from '../../../shared/FormControls'
 import { PageBody, PageFooter, Section } from '../../../shared/PageBody'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { CashFacts } from '../cash/CashFacts'
@@ -36,10 +36,10 @@ export function UnpaidBills() {
     <FinanceFilterHeader title={t('menu.suppliers')} onBack={() => { void open(cashPagePath('suppliers')) }}
       tabs={<SupplierTabs value="bills" />} count={Number(Boolean(since || until))}
       onClear={() => setParams({}, { replace: true })} filters={
-        <fieldset className="flex flex-wrap gap-3"><legend>{t('payables.dueOn')}</legend>
-          <FormField label={t('cash.from')}><Input type="date" value={since} max={until || undefined}
+        <fieldset className="finance-date-row"><legend>{t('payables.dueOn')}</legend>
+          <FormField label={t('cash.from')}><FinanceInput type="date" value={since} max={until || undefined}
             onChange={event => update('since', event.target.value)} /></FormField>
-          <FormField label={t('cash.to')}><Input type="date" value={until} min={since || undefined}
+          <FormField label={t('cash.to')}><FinanceInput type="date" value={until} min={since || undefined}
             onChange={event => update('until', event.target.value)} /></FormField>
         </fieldset>} />
     <PageBody>

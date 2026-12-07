@@ -4,6 +4,7 @@ import { financeAction, financeDestination, financeField, type FinanceField, typ
 import type { SeriesForm } from './attempts'
 import type { IssuerBuffer } from './buffer'
 import type { IssuerForm } from './model'
+import type { IssuerFailure } from './gateway'
 
 export const issuerTabs = ['identity', 'tax', 'series'] as const
 type IssuerTab = typeof issuerTabs[number]
@@ -101,7 +102,8 @@ export function issuerSeriesPresentation(input: {
 }
 
 export function issuerPagePresentation(input: {
-  buffer: IssuerBuffer; tab: IssuerTab; history: boolean; state: string; active: boolean; failed: boolean
+  buffer: IssuerBuffer; tab: IssuerTab; history: boolean; state: string; active: boolean
+  failure: IssuerFailure | null; loadingRecord: boolean
   canDisplay: boolean; canConfigure: boolean; canRebase: boolean; canView: boolean; canRetry: boolean
   receiptVerified: boolean; conflict: boolean; absent: boolean; busy: boolean; errors: Record<string, boolean>
   currentName: string | undefined
@@ -117,8 +119,14 @@ export function issuerPagePresentation(input: {
   const refresh = financeAction('refresh', t('refresh'))
   const rebase = financeAction('reviewLatest', t('reviewLatest'), busy)
   const errorTabs = Object.keys(errors)
-  const readNotice = !input.active ? { message: t(input.failed ? 'unavailable' : 'loading'), alert: input.failed }
-    : !showCurrent ? { message: t(input.canView ? 'unavailable' : 'readDenied'), alert: false } : null
+  const readState = input.failure ? input.failure === 'denied' ? 'readDenied' : 'unavailable'
+    : !input.active ? 'loading'
+      : showCurrent ? null
+        : !input.canView ? 'readDenied'
+          : input.loadingRecord || input.canDisplay ? 'loading' : 'unavailable'
+  const readNotice = readState && {
+    message: t(readState), alert: readState === 'unavailable', retry: readState !== 'loading',
+  }
   return {
     title: t('title'), back: financeDestination('back', t('title'), '/finance/live'),
     intro: input.active ? t('intro') : null,

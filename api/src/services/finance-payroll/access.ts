@@ -7,6 +7,8 @@ import { prepareFinanceHumanAuthority, requireFinanceHumanAccess } from '../fina
 
 const people = 'finance_payroll_people', run = 'finance_payroll_run'
 export const payrollRules = {
+  setupView: { resourceType: 'finance_payroll_setup', action: 'view' },
+  setupAdmin: { resourceType: 'finance_payroll_setup', action: 'admin' },
   peopleView: { resourceType: people, action: 'view' }, peopleCreate: { resourceType: people, action: 'create' },
   peopleEdit: { resourceType: people, action: 'edit' }, runView: { resourceType: run, action: 'view' },
   runCreate: { resourceType: run, action: 'create' }, runEdit: { resourceType: run, action: 'edit' },
@@ -14,9 +16,12 @@ export const payrollRules = {
 } as const satisfies Record<string, FinanceNativeRequirement>
 type Rule = keyof typeof payrollRules
 export const commandRules = {
-  employee: ['peopleView', 'peopleCreate'], terms: ['peopleView', 'peopleEdit'],
+  employee: ['peopleView', 'peopleCreate'], member: ['peopleView', 'peopleEdit'], payslipName: ['peopleView', 'peopleEdit'], terms: ['peopleView', 'peopleEdit'],
   period: ['runView', 'runCreate'], entry: ['runView', 'runEdit', 'peopleView'],
+  participation: ['runView', 'runEdit', 'peopleView'],
+  prepareTermCorrection: ['peopleView', 'runView', 'runCreate'],
   approve: ['runView', 'runApprove'], finalize: ['runView', 'runEdit'], correct: ['runView', 'runCreate'],
+  markPaid: ['runView', 'runEdit'], undoPayment: ['runView', 'runEdit'],
 } as const satisfies Record<PayrollCommand['action'], readonly Rule[]>
 export async function payrollPermissions(db: PrismaClient, source: AuthorizedActionContext) {
   if (source.actor.actorType !== 'user' || source.actionContext.agentCredentialId || source.actionContext.agentId ||
@@ -35,6 +40,6 @@ export const draftReader = (grants: Set<Rule>) => (['runEdit', 'runApprove', 'ru
 export const wasPreparedBy = async (tx: import('@prisma/client').Prisma.TransactionClient, bookId: string,
   periodId: string, actorId: string) =>
   !!await tx.payrollMutation.findFirst({ where: { bookId, actorId, OR: [
-    { action: { in: ['period', 'correct'] }, resultId: periodId },
-    { action: { in: ['entry', 'calculate', 'import', 'undoImport', 'time_prepare', 'time_day', 'time_rates', 'time_import', 'time_undoImport'] }, command: { path: ['periodId'], equals: periodId } },
+    { action: { in: ['period', 'correct', 'prepareTermCorrection'] }, resultId: periodId },
+    { action: { in: ['entry', 'participation', 'roster_change', 'calculate', 'import', 'undoImport', 'time_prepare', 'time_day', 'time_rates', 'time_import', 'time_undoImport'] }, command: { path: ['periodId'], equals: periodId } },
   ] }, select: { key: true } })

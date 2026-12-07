@@ -31,7 +31,7 @@ export const NativeFactsForm = ({ context, buffer, step, disabled, change }: Pro
     <div className="grid min-w-0 gap-4 sm:grid-cols-2">
       {fields.map(field => <FinanceCatalogueField key={field.key} disabled={disabled}
         field={{ id: field.key, label: t('fields.' + field.key), value: buffer.fields[field.key] ?? '',
-          control: field.options ? 'choice' : 'text', required: !field.optional,
+          control: field.options ? 'choice' : field.control ?? 'text', required: !field.optional,
           options: field.options?.map(id => ({ id, label: t('options.' + id) })) ?? [] }}
         choose={field.optional ? t('notRecorded') : t('choose')} maxLength={field.key === 'reason' ? 500 : 4000}
         onChange={value => edit(field.key, value)} />)}

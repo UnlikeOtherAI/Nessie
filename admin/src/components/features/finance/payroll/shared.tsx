@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router-dom'
 import type { PayrollCommand, PayrollHome } from '@nessie/schemas/finance-payroll-records'
 import { PAYROLL_PRECISION, PayrollCurrencySchema, type PayrollCurrency } from '@nessie/schemas/finance-payroll-records'
 import { financeSettingsPath } from '../../../../navigation/finance-settings-paths'
@@ -9,6 +10,7 @@ import { payrollError, usePayrollWriter } from '../../../../facades/finance-payr
 import { Skeleton } from '../../../primitives/Skeleton'
 import { Icon } from '../../../primitives/icons'
 import { ScreenHeader, type ScreenHeaderProps } from '../../../shared/ScreenHeader'
+import { FinanceAccessDoorway } from '../FinanceTeamAccess'
 import { SetupDoorway } from '../../../shared/SetupDoorway'
 import { PageBody } from '../../../shared/PageBody'
 
@@ -33,12 +35,13 @@ export function PayrollPage({ title, back, children, actions }: {
   </div>
 }
 
-export function PayrollReadState({ error, retry, denied = false }: { error?: unknown;
-  retry?: () => void; denied?: boolean }) {
+export function PayrollReadState({ error, retry, denied = false, deniedHeading = 'denied' }: { error?: unknown;
+  retry?: () => void; denied?: boolean; deniedHeading?: 'denied' | 'deniedRuns' | 'deniedPeople' }) {
   const { t } = usePayrollCopy()
   if (!denied && !error) return <Skeleton variant="list" />
   return <div role="alert" className="grid justify-items-start gap-3">
-    <p>{t(denied || payrollError(error) === 'denied' ? 'denied' : 'unavailable')}</p>
+    <p>{t(denied || payrollError(error) === 'denied' ? deniedHeading : 'unavailable')}</p>
+    {(denied || payrollError(error) === 'denied') && <FinanceAccessDoorway />}
     {retry && <button className={button} onClick={retry}>{t('retry')}</button>}
   </div>
 }
@@ -61,8 +64,10 @@ export function EmployerField({ employers, onChange, value }: { employers: Payro
 export function EmployerDoorway() {
   const { t } = usePayrollCopy()
   const { t: finance } = useTranslation('finance')
+  const { pathname, search, hash } = useLocation()
   return <SetupDoorway title={t('employerRequired')} mark={<Icon name="settings" />}
-    home={{ to: financeSettingsPath('employers'), place: [finance('bankSettings.settings'), finance('payrollSetup.employers')] }}>
+    home={{ to: financeSettingsPath('employers'), place: [finance('bankSettings.settings'), finance('payrollSetup.employers')],
+      state: { financeSettingsPayrollOrigin: pathname + search + hash } }}>
     {t('employerHelp')}
   </SetupDoorway>
 }
@@ -80,9 +85,9 @@ export function useDateLabel() {
   const { i18n } = usePayrollCopy()
   return (date: string) => new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(date))
 }
-export function CommandForm({ session, make, saved, submit, children }: {
+export function CommandForm({ session, make, saved, submit, children, className, submitDisabled }: {
   session: PayrollSession; make: (data: FormData) => PayrollCommand; saved: (id: string) => void
-  submit: string; children?: ReactNode
+  submit: string; children?: ReactNode; className?: string; submitDisabled?: boolean
 }) {
   const { t } = usePayrollCopy()
   const write = usePayrollWriter()
@@ -91,7 +96,7 @@ export function CommandForm({ session, make, saved, submit, children }: {
   const busy = useRef(false)
   const send = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (busy.current || !session.canUse()) return
+    if (busy.current || submitDisabled || !session.canUse()) return
     busy.current = true
     setPending(true)
     setError('')
@@ -103,10 +108,10 @@ export function CommandForm({ session, make, saved, submit, children }: {
     } catch (failure) { setError(payrollError(failure)) }
     finally { busy.current = false; setPending(false) }
   }
-  return <form className="grid max-w-2xl gap-4" onSubmit={send}>
+  return <form className={className ?? 'grid max-w-2xl gap-4'} onSubmit={send}>
     <fieldset disabled={pending} className="grid gap-4">{children}</fieldset>
     {error && <p role="alert">{t(error)}</p>}
-    <div><button type="submit" className={primary} disabled={pending}>{submit}</button></div>
+    <div><button type="submit" className={primary} disabled={pending || submitDisabled}>{submit}</button></div>
   </form>
 }
 export const stringField = (form: FormData, key: string) => String(form.get(key) ?? '').trim()

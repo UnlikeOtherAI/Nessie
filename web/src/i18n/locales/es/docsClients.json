@@ -3,39 +3,49 @@
     "title": "Empleadores y departamentos",
     "text": [
       "En Administración › Finanzas, abra <strong>Empleadores y departamentos</strong>. Elija el país antes de introducir los datos legales y el día de pago. Añada departamentos con sus códigos de coste. En <strong>Nóminas</strong>, indique desde cuándo se aplican los cambios y si debe aprobar una segunda persona. Cada nómina conserva su regla de aprobación.",
-      "En Administración › Finanzas › Acceso, un administrador de la plataforma puede asignar un rol de nóminas a un miembro del equipo. Para la aprobación, seleccione departamentos concretos o todos los departamentos. Para retirar la asignación, seleccione la opción sin rol y guarde."
+      "En Administración › Finanzas › Acceso, seleccione un miembro del equipo y marque sus roles de nóminas. Puede guardar la asignación un administrador del equipo autorizado para delegarlos o un administrador de la plataforma. Para la aprobación, elija departamentos concretos o todos. Para retirar un rol, desmárquelo y guarde el cambio.",
+      "Un <strong>Responsable de nóminas</strong> prepara la nómina. Un <strong>Aprobación de nóminas</strong> revisa los departamentos a los que se le ha asignado. Asigne ambos roles cuando haga falta y conceda permisos aparte para tareas como exportar la nómina. Si es la única persona que administra el equipo, seleccione <strong>Tú</strong> en Administración › Finanzas › Acceso › Roles de nóminas. Elija <strong>Responsable de nóminas</strong> para preparar una nómina y <strong>Configuración de nóminas</strong> para configurar los empleadores y las preferencias de aprobación. Para aprobar la nómina personalmente, seleccione también <strong>Aprobación de nóminas</strong> y pulse <strong>Guardar rol</strong>. Antes de iniciarla, abra Configuración de Finanzas › Nóminas › Aprobación y desactive <strong>Debe aprobar una segunda persona</strong>. Ver la sección Finanzas no da acceso a los salarios."
     ]
   },
   "financePayrollTime": {
     "title": "Registre horas y ausencias",
     "text": [
       "En <strong>Finanzas › Nómina › Horas y ausencias</strong>, seleccione un periodo de pago y una persona. Registre sus horas o permisos para cada día. Revise y apruebe los registros antes de usarlos en nómina.",
-      "Para registrar tus propias horas, abre <strong>Finanzas › Mi nómina y mis gastos › Horas y ausencias</strong>."
+      "Para registrar tus propias horas, abre <strong>Finanzas › Mi nómina y mis gastos › Horas y ausencias</strong>.",
+      "Elige <strong>Importar horas</strong> y pega las filas o sube un archivo. Asigna el número de nómina, la fecha y las horas. Nombra las columnas de horas adicionales con sus tarifas acordadas. Revisa las filas e importa. En el historial de la nómina puedes descargar el original y deshacer una importación sin cambios. Para indicar una tarifa, abre el contrato y elige <strong>Tarifas por hora y jornada</strong>."
     ]
   },
   "financePayrollImport": {
     "title": "Importe personal o importes",
     "text": [
-      "En <strong>Personal en nómina</strong>, elija <strong>Importar personal</strong>. Para los importes de su proveedor de nómina, abra un proceso de nómina en borrador y elija <strong>Importar importes</strong>. Empareje las columnas, revise las filas y aplique la importación."
+      "En <strong>Personal en nómina</strong>, elija <strong>Importar personal</strong>. Para los importes de su proveedor de nómina, abra un proceso de nómina en borrador y elija <strong>Importar importes</strong>. Empareje las columnas, revise las filas y aplique la importación.",
+      "Abra <strong>Personal en nómina › Importar personal › Importaciones anteriores</strong> para encontrar el archivo original o deshacer una importación de personal cuyos registros sigan sin usarse. Tras importar, abra a la persona importada para vincularla con un miembro del equipo seleccionado. Para cambiar el vínculo más adelante, abra su <strong>Retribución y contrato</strong> y elija <strong>Cambiar miembro del equipo</strong>.",
+      "Cuando revise una fila de importación que crea una persona nueva, puede seleccionar a un miembro del equipo actual para vincular su inicio de sesión."
     ]
   },
   "financePayrollPayslips": {
     "title": "Encuentre sus nóminas",
     "text": [
-      "En <strong>Finanzas › Mi nómina y mis gastos › Nóminas</strong>, confirme su identidad para ver y descargar las nóminas emitidas."
+      "En <strong>Finanzas › Mi nómina y mis gastos › Nóminas</strong>, confirme su identidad para ver y descargar las nóminas emitidas.",
+      "El personal de nóminas autorizado puede abrir las nóminas emitidas del proceso de pago finalizado y confirmar su identidad cuando se le solicite."
     ]
   },
   "financePayroll": {
     "title": "Procesar la nómina",
     "steps": [
-      "En Finanzas, abra Personal en nómina. Añada el número de empleado y las condiciones del contrato con su fecha de vigencia.",
+      "En Finanzas, abra Personal en nómina. Añada el número de empleado y las condiciones del contrato con su fecha de vigencia. Cuando agregue a alguien a la nómina, escriba su nombre tal como debe aparecer en los recibos de nómina. Vincular su inicio de sesión es opcional. Puede corregir el nombre más tarde e indicar un motivo. Los recibos de nómina emitidos conservan el nombre con el que se emitieron.",
       "En Nómina, elija <strong>Iniciar un proceso</strong> y seleccione al empleador. Revise las fechas semanales o mensuales sugeridas y ajuste el período y el <strong>Día de pago</strong> real si es necesario. Para la nómina del Reino Unido, compruebe el campo separado <strong>Fecha de pago a efectos fiscales en el Reino Unido</strong> que se utiliza para PAYE. Ajuste la fecha para PAYE si es necesario.",
       "Abra el detalle de cada persona para revisar los devengos, las deducciones y las cotizaciones empresariales. Al introducir cifras a mano, registre la procedencia. Para usar un concepto habitual configurado, elija <strong>Añadir un concepto de pago habitual</strong>, seleccione el concepto e introduzca su importe.",
       "Abra <strong>Qué ha cambiado</strong> para comparar el salario neto con el del proceso anterior finalizado para el mismo empleador y la misma divisa. Abra <strong>Totales</strong> para ver los subtotales por departamento. La revisión incluye solo las personas y los totales a los que puede acceder.",
+      "Antes de aprobar, incluya a todas las personas con derecho al proceso o registre un motivo por cada exclusión. Cuando deje a alguien fuera de un proceso, indique si no se le debe ningún pago por el período o si se le pagará más adelante, y agregue una nota.",
       "Siga la regla de aprobación del proceso de nómina. Finalice el proceso para emitir las nóminas. Para corregir un proceso finalizado, ábralo y cree una corrección por la diferencia."
     ],
     "after": [
-      "Utilice su proveedor habitual de nóminas o su procedimiento de presentación habitual para enviar las declaraciones."
+      "Abra <strong>Requiere atención</strong> en la página Nómina para ver los procesos de pago que puede aprobar o finalizar. Cuando un proceso requiera un segundo aprobador, pida a otra persona con el rol de aprobación de nóminas que lo revise.",
+      "Para un pago aplazado, abra desde <strong>Requiere atención</strong> el seguimiento del periodo original. Revise las nóminas ya emitidas para fechas que se solapen y sus correcciones. Elija <strong>Introducir el salario pendiente</strong> o <strong>Confirmar que las nóminas cubren todo el salario</strong> y anote el motivo. Finalice el seguimiento para quitar el recordatorio.",
+      "Para corregir condiciones anteriores, abra el <strong>Retribución y contrato</strong> de la persona y elija <strong>Corregir un error</strong>. Seleccione la versión, introduzca los datos correctos e indique un motivo. Revise los procesos de pago bloqueados que se listan allí. Para un proceso finalizado, elija <strong>Preparar corrección</strong> para abrir un borrador por la diferencia.",
+      "Tras pagar fuera de Nessie, abre <strong>Pagos</strong> en la nómina finalizada y elige <strong>Marcar como pagado</strong>. Desmarca a quienes aún no hayas pagado. Indica la fecha y un nombre para la cuenta que usaste. Añade la referencia si la tienes y guarda el registro. Si necesitas deshacerlo, indica el motivo. El registro original queda en el historial de pagos. La fecha de pago se rige por la zona horaria de los informes del libro financiero. Hasta que se configure, se usa UTC.",
+      "Para los 27 países de la UE y el Reino Unido, exporta los documentos de trabajo para tu contable. Si la exportación incluye tu propio sueldo, confirma tu identidad. Utilice su proveedor habitual de nóminas o su procedimiento de presentación habitual para enviar las declaraciones."
     ]
   },
   "teamFinance": {
@@ -44,6 +54,7 @@
       "Seleccione su equipo y abra <strong>Finanzas</strong> en la navegación principal. Cada equipo tiene sus propios registros. Su acceso en dicho equipo determina qué puede ver y modificar.",
       "Abre Acceso en los ajustes de Finanzas. Un administrador autorizado del equipo puede asignar a un miembro el rol de lector del libro de caja o de contable.",
       "Abra los filtros junto al título de la lista para buscar o acotar los resultados. El número del icono indica cuántos filtros están activos.",
+      "Toca o haz clic en el campo de fecha para abrir el calendario. Selecciona un día para una fecha concreta o un mes si el campo pide un mes.",
       "Durante la configuración, selecciona <strong>Ver un ejemplo</strong> para explorar registros ficticios. En el libro de caja del equipo se registra el dinero que ya se ha movido. Incluso un asiento de transferencia solo registra el movimiento en sus libros.",
       "Si un programa conectado solicita cambiar la titularidad de los libros de Xero, abre <strong>Aplicaciones</strong> › <strong>Xero</strong> › <strong>Resumen</strong>. Selecciona la conexión del equipo, comprueba la organización de Xero y confirma o rechaza la solicitud. Finanzas de Nessie funciona sin Xero."
     ],
@@ -53,6 +64,7 @@
       "<financePayrollTime>Registre horas y ausencias</financePayrollTime>",
       "<financePayrollImport>Importe personal o importes</financePayrollImport>",
       "<financePayrollPayslips>Encuentre sus nóminas</financePayrollPayslips>",
+      "<financePayrollDetails>Consulta tus datos de nómina</financePayrollDetails>",
       "<financeClientBalance>Consulta el saldo de un cliente</financeClientBalance>",
       "<financeAccounts>Revisar cuentas y corregir movimientos</financeAccounts>",
       "<financeCategories>Clasificar y etiquetar transacciones</financeCategories>",
@@ -90,7 +102,7 @@
     "title": "Archivar y contabilizar un justificante de gasto",
     "steps": [
       "Filtra los recibos por estado. En Transacciones, aplica un intervalo de fechas para actualizar la lista.",
-      "En Finanzas › Mi nómina y mis gastos, añade un recibo, indica quién pagó y envíalo a contabilidad. Consulta su estado aquí. En Recibos por revisar, contabilidad puede aceptarlo o devolverlo indicando el motivo. Para descargar una nómina emitida, abre Nóminas y confirma tu identidad.",
+      "En Finanzas › Mi nómina y mis gastos, añade un recibo, indica quién pagó y envíalo a contabilidad. Consulta su estado aquí. En Recibos por revisar, contabilidad puede aceptarlo o devolverlo indicando el motivo. Para descargar una nómina emitida, abre Nóminas y confirma tu identidad. La sección de recibos muestra cuántos recibos del personal están pendientes de revisión. Tras aceptar uno, puedes abrirlo en el libro de caja. Tras reenviar un recibo devuelto, tanto usted como la persona responsable de la contabilidad pueden abrir <strong>Envíos anteriores</strong> en el recibo para ver los datos anteriores y el motivo de devolución. El archivo original sigue adjunto.",
       "Abra <strong>Finanzas</strong> › <strong>Recibos</strong>. Añada al proveedor si es necesario, elija <strong>Añadir justificante</strong> y adjunte el XML, PDF, JPEG o PNG original, de hasta 10 MiB. Introduzca el importe y la moneda que aparecen en el justificante. También puedes pedir una sugerencia al añadir el recibo. También puede fotografiar el recibo con el móvil. Antes de guardarlo, compruebe en la vista previa que se leen bien la fecha y el total. Elija Leer los datos del recibo para rellenar el comercio, la fecha, la moneda, el total y el IVA indicado. Revise los valores y complete los que falten antes de guardar.",
       "Abra el justificante guardado y elija <strong>Registrar gasto</strong>. Seleccione una cuenta activa en la moneda del justificante e introduzca la fecha real del pago. Puede descargar el original desde el justificante.",
       "Para corregir un justificante ya contabilizado, elimine primero cualquier conciliación con un extracto bancario del movimiento asociado. Abra el justificante, elija <strong>Anular recibo</strong> e indique un motivo y la fecha de corrección. El original y la corrección se conservan en el <strong>Historial del recibo</strong>.",
@@ -173,7 +185,8 @@
     ],
     "after": [
       "La exportación incluye el detalle de los extractos bancarios que finalizan en el periodo seleccionado, así como enlaces a sus originales. Incluye las cuentas por cobrar y las facturas de proveedor hasta la fecha de fin, cuando estén disponibles. La exportación indica las secciones que no ha podido incluir. Para descargar una exportación guardada con cuentas por cobrar, necesita tener acceso a esos registros.",
-      "Para un equipo con cuentas por cobrar registradas, puede congelar una exportación antes de añadir una cuenta de caja. Necesita permiso para ver y crear registros de caja, y para leer las cuentas por cobrar del equipo."
+      "Para un equipo con cuentas por cobrar registradas, puede congelar una exportación antes de añadir una cuenta de caja. Necesita permiso para ver y crear registros de caja, y para leer las cuentas por cobrar del equipo.",
+      "Con acceso a la exportación de nóminas, los usuarios autorizados para exportar pueden descargar un ZIP de nóminas por separado. Los archivos de nómina incluyen los totales por concepto de pago, la lista de pagos y las nóminas. Si también tiene acceso a la exportación de efectivo, puede elegir incluir la nómina en el ZIP de efectivo. En un proceso de pago finalizado, <strong>Cierre mensual</strong> guarda un CSV con los conceptos de pago y las personas excluidas junto con sus notas."
     ]
   },
   "financeAccountingStatements": {
@@ -461,6 +474,13 @@
     "text": [
       "Abre <strong>Administración › Ajustes de finanzas › Configuración del libro mayor</strong> y elige la moneda y la primera fecha contable. Añade las cuentas aquí. En <strong>Finanzas › Libro mayor</strong>, contabiliza los saldos iniciales con esa fecha. Revisa los registros y los tipos de cambio antes de contabilizar. Tras la revisión, cierra el período y registra cualquier reversión en un período abierto.",
       "Revisa las propuestas de los programas en el libro mayor. Comprueba los registros sin contabilizar antes del cierre y contabiliza los ajustes posteriores en un período abierto."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Consulta tus datos de nómina",
+    "text": [
+      "En <strong>Finanzas › Mi nómina y mis gastos › Mis datos</strong>, confirme su identidad para ver sus datos de nómina actuales. Elija <strong>Informar de un cambio a nóminas</strong>, seleccione una categoría y envíe la solicitud. Compruebe el resultado en <strong>Solicitudes de cambio</strong>. El personal de nóminas puede revisar estas solicitudes desde <strong>Personal en nómina</strong>.",
+      "Indica en la solicitud qué debe cambiar y la fecha de efecto si la conoces. Puedes retirar la solicitud mientras esté pendiente."
     ]
   }
 }

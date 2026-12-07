@@ -1,3 +1,4 @@
+import { FinanceInput } from '../FinanceDateInput'
 import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
@@ -16,17 +17,17 @@ import { cashRecordPath } from '../../../../facades/finance-cash/presentation'
 import { startCashReceiptUploadSuggestion } from '../../../../facades/finance-cash/receipt-category'
 import { assertCurrentTeamContent, readTeamContentContext } from '../../../../lib/team-content-context'
 import { formatNativeSummaryAmount } from '../../../../facades/finance-native-summary/presentation'
-import { Input, Select, Textarea } from '../../../shared/FormControls'
+import { Select, Textarea } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 import { Section } from '../../../shared/PageBody'
 import { CashReceiptScan } from './CashReceiptScan'
 import { CashReceiptOriginal } from './CashReceiptOriginal'
 import { CashRecordPicker } from './CashRecordPicker'
 
-export function CashForm({ action, selection, receipt, template, preferredCurrency, visible = true, suspended, canUse,
-  onSaved, onCancel, onConflict, onDirty }: {
+export function CashForm({ action, selection, receipt, template, preferredCurrency, visible = true, suspended,
+  canUse, pageTitle, onSaved, onCancel, onConflict, onDirty }: {
   action: CashAction; selection?: FinanceCashRow; receipt?: FinanceCashReceiptDetail
-  preferredCurrency: string | null
+  preferredCurrency: string | null; pageTitle?: string
   template?: FinanceCashRow; visible?: boolean; suspended?: boolean; canUse: () => boolean
   onSaved: (resultId: string) => void; onCancel: () => void
   onDirty?: () => void; onConflict?: () => void
@@ -147,10 +148,10 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
   const option = (row?: FinanceCashRow) => row ? { id: row.id, label: row.title } : undefined
   const receiptSupplier = receipt?.supplierId && receipt.supplier
     ? { id: receipt.supplierId, label: receipt.supplier } : undefined
-  return <Section title={model.title} description={description}>
+  const content = <>
     {model.notice ? <p>{model.notice}</p> : null}
     <form onSubmit={e => { void submit(e) }} data-nessie-private>
-      <fieldset disabled={busy} className="grid min-w-0 gap-4">
+      <fieldset disabled={busy} className="flex min-w-0 max-w-2xl flex-wrap items-start gap-4 [&>*]:min-w-0 [&>*]:max-w-full [&>:not(.cash-short-field)]:basis-full">
         {model.fields.map(f => f.control === 'record' ? <CashRecordPicker key={f.id === 'destination' ? f.id + (account?.id ?? '') : f.id} field={f}
           currency={action === 'postReceipt' ? receipt?.money.currency : undefined}
           selectedOption={f.id === 'supplier' ? receiptSupplier ?? option(supplier)
@@ -164,7 +165,9 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
             if (f.id === 'supplier') setSupplier(row)
             change(f.id, value)
           }} /> :
-          <FormField key={f.id} label={f.label} help={f.hint} required={f.required}
+          <FormField key={f.id}
+            className={['calendar', 'integer', 'decimal'].includes(f.control) || f.id === 'currency'
+              ? 'cash-short-field basis-full sm:basis-48' : undefined} label={f.label} help={f.hint} required={f.required}
             error={f.control === 'attachment' && fileError
               ? t(fileError === 'oversized' ? 'cash.receiptTooLarge' : fileError === 'unsupported' ? 'cash.receiptFile' : 'intakeFiles.' + fileError)
               : undefined}>
@@ -178,7 +181,7 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
                 canUse={canUse} onBusy={setScanning} onRead={fillFromScan} />}
             </> : f.control === 'statement' ?
               <Textarea rows={6} value={f.value} required onChange={e => change(f.id, e.target.value)} /> :
-              <Input type={f.control === 'calendar' ? 'date' : f.control === 'integer' ? 'number' : 'text'}
+              <FinanceInput type={f.control === 'calendar' ? 'date' : f.control === 'integer' ? 'number' : 'text'}
                 inputMode={f.control === 'decimal' ? 'decimal' : undefined} required={f.required} value={f.value}
                 min={f.control === 'integer' ? 1 : action === 'reverseEntry' && f.id === 'date' ? selection?.date
                   : action === 'voidReceipt' && f.id === 'date' ? receipt?.movement?.date : undefined} onChange={e => change(f.id, e.target.value)} />}
@@ -205,5 +208,9 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
         </div>
       </fieldset>
     </form>
-  </Section>
+  </>
+  return pageTitle === model.title ? <div className="grid min-w-0 gap-3">
+    {description && <p className="text-sm text-[color:var(--tx2)]">{description}</p>}
+    {content}
+  </div> : <Section title={model.title} description={description}>{content}</Section>
 }

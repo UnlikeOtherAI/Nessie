@@ -126,3 +126,17 @@ preserves the command's replay key.
 Run `node --import tsx --test scripts/payroll-policy-localization.test.mjs` from the repository root.
 The check applies each admin locale to the dated EU and UK country forms. It checks conditional fields,
 explicit confirmations, typed option values and refusal messages with language fallback disabled.
+
+### Finance date entry
+
+Finance date, month and date-time fields retain the native input inside a compact
+control. Press anywhere in the field to open the system picker. The browser
+handles keyboard editing, locale formatting, dismissing the picker and
+day/month selection. Form values stay calendar strings, including on daylight
+saving boundaries. A calendar field without an explicit input type defaults to
+a date. Read-only fields keep their value and do not open a picker.
+
+The admin UI test `finance-date-input.test.tsx` covers labelled controls,
+optional blanks, date constraints and form values for a leap day and a local
+date-time. The Finance recurrence browser journey exercises changing a date and
+returning to the saved schedule field.
