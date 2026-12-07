@@ -72,12 +72,17 @@ test('own receipt goes to review, returns, then becomes one unposted receipt wit
   actor = person
   assert.equal((await app.inject(me)).json().data.rows[0].reason, 'Which journey?')
   assert.equal((await post(me + '/' + id + '/resend', { revision: 2, facts: { ...facts, label: 'Client visit' } })).statusCode, 200)
+  const resent = (await app.inject(me + '?id=' + id)).json().data.rows[0]
+  assert.equal(resent.facts.label, 'Client visit')
+  assert.equal(resent.revision, 3)
   actor = accountant
+  assert.equal((await app.inject(queue)).json().data.rows[0].facts.label, 'Client visit')
   const accepted = await post(queue + '/' + id, { revision: 3 })
   assert.equal(accepted.statusCode, 200, accepted.body)
   assert.equal((await post(queue + '/' + id, { revision: 3 })).json().data.receiptId, accepted.json().data.receiptId)
   const row = await db.financeEmployeeReceipt.findUniqueOrThrow({ where: { id },
     include: { receipt: { include: { entries: true } } } })
+  assert.equal(row.receipt?.label, 'Client visit')
   assert.equal(row.originalAttachmentId, row.receipt?.originalAttachmentId)
   assert.equal(row.receipt?.entries.length, 0)
   assert.equal((await app.inject(queue)).json().data.rows.length, 0)
