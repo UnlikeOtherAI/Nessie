@@ -94,6 +94,8 @@
     "categoryChange": "Scegli una nuova categoria e seleziona «{{save}}». Se la spesa è suddivisa tra più categorie, apri la sua transazione e usa «{{edit}}»."
   },
   "suppliers": {
+    "unpaid": "Consulta le fatture da pagare di tutti i fornitori del team in ordine di scadenza.",
+    "dueRange": "Filtra per data di scadenza per vedere il totale dovuto in ogni valuta nel periodo.",
     "summary": "Le persone e le aziende che il team paga.",
     "add": "Inserisci «{{name}}» e, se serve, «{{reference}}».",
     "open": "Mostra le fatture del fornitore e quanto resta da pagare."

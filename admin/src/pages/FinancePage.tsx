@@ -2,6 +2,8 @@ import { FinanceSettingsRedirect } from '../navigation/FinanceSettingsRedirect'
 import { z } from 'zod'
 import { FinanceCashAreaSchema } from '@nessie/schemas/finance-cash'
 import { BankWorkspace } from '../components/features/finance/bank/BankWorkspace'
+import { UnpaidBills } from '../components/features/finance/payables/UnpaidBills'
+import { unpaidBillsPath } from '../facades/finance-payables/model'
 import { CashWorkspace } from '../components/features/finance/cash/CashWorkspace'
 import { CashTemplates } from '../components/features/finance/cash/CashTemplates'
 import { CashSchedules } from '../components/features/finance/cash/CashSchedules'
@@ -40,6 +42,7 @@ const FinancePageContent = () => {
   if (pathname === '/finance' || pathname === '/finance/live') return <FinanceNativeHome />
   if (pathname === generalLedgerPath || pathname.startsWith(generalLedgerPath + '/'))
     return <GeneralLedgerWorkspace key={admission.identity + pathname + (pathname.endsWith('/sources') ? search : '')} />
+  if (pathname === unpaidBillsPath) return <UnpaidBills key={admission.identity} />
   if (params.cashArea === 'operations' && !params.cashRecordId) return <CashOperationLookup key={admission.identity} />
   const cash = FinanceCashAreaSchema.safeParse(params.cashArea)
   if (cash.success && cash.data === 'templates') return <CashTemplates

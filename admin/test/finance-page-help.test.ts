@@ -31,6 +31,7 @@ const addresses: [path: string, search: string, page: FinanceHelpPageId][] = [
   [`/finance/live/cash/transactions/${record}`, '', 'transaction'],
   ['/finance/live/cash/receipts', '', 'receipts'], [`/finance/live/cash/receipts/${record}`, '', 'receipt'],
   ['/finance/live/cash/suppliers', '', 'suppliers'], [`/finance/live/cash/suppliers/${record}`, '', 'supplier'],
+  ['/finance/live/cash/suppliers/bills', '?since=2026-01-02', 'unpaidBills'],
   [`/finance/live/cash/suppliers/${record}`, '?bill=' + record, 'supplierBill'],
   ['/finance/live/cash/reconciliation', '', 'reconciliation'],
   ['/finance/live/cash/reconciliation', '?tab=statements', 'reconciliation'],
