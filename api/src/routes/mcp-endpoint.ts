@@ -17,6 +17,7 @@ import type { AgentMemoriesDeps } from '../services/agent-memories.js'
 import { createAgentTelephoneVoice } from '../services/voice/telephony/agent-telephone-voice.js'
 import { readMcpTaskAssignees } from '../mcp/task-assignees.js'
 import { buildNessieMcpServer } from '../mcp/server.js'
+import { hasAnyMailAccessScope } from '../mcp/scopes.js'
 import { createT3CodingSessionToolGateway } from '@nessie/executor-manage'
 import { resolveMcpResourceOrigin, resolvePublicOrigin } from '../lib/public-origin.js'
 import { createMcpCalendarRuntime } from '../mcp/calendar-runtime.js'
@@ -178,17 +179,19 @@ export const registerMcpEndpointRoutes = (
       // One tool context per team a call runs in: the same predicates every
       // time, each closed over that team's actor rather than the approving one.
       const inheritMailboxAccess = request.mcpAccessInheritanceEnabled === true
-        && credential.scopes.includes('mail_read')
+        && hasAnyMailAccessScope(credential.scopes)
       const contextFor = (teamActor: AuthorizedActionContext): McpToolContext => ({
         mail: mailFor(teamActor, inheritMailboxAccess, async () => {
           const token = request.headers.authorization?.slice('Bearer '.length).trim()
           if (!token) return null
           const current = await verifyAgentAccessCredential(prisma, token, deps.authorizeUoa, authority)
-          if (!current.ok || current.credential.id !== credential.id || !current.scopes.includes('mail_read')) return null
+          if (!current.ok || current.credential.id !== credential.id || !hasAnyMailAccessScope(current.scopes)) {
+            return null
+          }
           const { resourceOrigin, resourceTeamId } = current.credential
           if ((resourceOrigin && resourceOrigin !== resolveMcpResourceOrigin(request, deps.config))
             || (resourceTeamId && resourceTeamId !== request.params.teamId)) return null
-          const inheritanceEnabled = current.inheritanceEnabled && current.scopes.includes('mail_read')
+          const inheritanceEnabled = current.inheritanceEnabled && hasAnyMailAccessScope(current.scopes)
           if (current.credential.allTeams) {
             const id = teamActor.actionContext.uoaIdentity?.teamId ?? teamActor.tenant.teamId
             if (!id) return null
@@ -208,6 +211,10 @@ export const registerMcpEndpointRoutes = (
         adminOrigin: resolveAdminOrigin(deps.config),
         personDisplays: deps.personDisplays, humanAuthority: deps.humanAuthority,
         uoaAssuranceResolver: deps.uoaAssuranceResolver,
+        uoaIdentityDirectory: deps.uoaIdentityDirectory,
+        buildChannelRealtimeScopes: deps.buildChannelRealtimeScopes,
+        messageMemoryCaptureConfig: deps.messageMemoryCaptureConfig,
+        sharedModelClient: deps.sharedModelClient,
         auditRequest: { ipAddress: request.ip, userAgent: request.headers['user-agent'] },
         taskAssignees: () => readMcpTaskAssignees(prisma, teamActor, deps.uoaIdentityDirectory),
         actorContext: teamActor,

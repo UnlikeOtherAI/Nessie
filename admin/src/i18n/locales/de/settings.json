@@ -861,7 +861,13 @@
       "calendarRead": "Kalender lesen",
       "calendarWrite": "Ihren Kalender ändern",
       "financeRead": "Finanzen lesen",
-      "financeWrite": "Finanzdaten vorbereiten"
+      "financeWrite": "Finanzdaten vorbereiten",
+      "boardsWrite": "Boards lesen und ändern",
+      "documentsWrite": "Dokumententwürfe erstellen",
+      "mailWrite": "Post ordnen und entwerfen",
+      "mailSend": "Post senden",
+      "channelsRead": "Kanäle · Posteingang lesen",
+      "channelsWrite": "In Kanäle · Posteingang antworten"
     },
     "pair": "Agent koppeln",
     "title": "Gekoppelte Agenten",
@@ -869,7 +875,7 @@
     "back": "Zurück zu gekoppelten Agenten",
     "nothingPaired": "Nichts gekoppelt",
     "range": "{{start}}–{{end}} von {{count}}",
-    "description": "Verbundene MCP-Programme arbeiten in deinem Namen innerhalb der Berechtigungen, die du gewährst. Prüfe oder entziehe hier den Zugriff.",
+    "description": "Claude Code, Codex und andere MCP-Clients arbeiten in Nessie für Sie. Ein gekoppelter Agent erreicht genau das, worauf Sie Zugriff haben, und nichts darüber hinaus. Er kann kein Dokument selbst veröffentlichen; dafür benötigen Sie eine Freigabe. Alles, was Sie hier freigeben, können Sie hier wieder entziehen.",
     "empty": "Noch nichts gekoppelt. Kein Programm besitzt eine Anmeldeinformation für Ihr Konto.",
     "revokeFailed": "Die Anmeldeinformation konnte nicht widerrufen werden und ist weiterhin aktiv.",
     "notFound": "Diese Anmeldeinformation wurde nicht gefunden. Sie wurde möglicherweise bereits entfernt.",
@@ -920,15 +926,15 @@
       },
       "boards_write": {
         "label": "Boards ändern",
-        "detail": "Tickets erstellen, bearbeiten und verschieben. Nessie-Tickets dauerhaft löschen sowie Checklistenpunkte oder ganze Checklisten entfernen. Je nach Berechtigung auch Kommentare, Anhänge und Board-Labels entfernen."
+        "detail": "Aufgaben erstellen und bearbeiten sowie zwischen Spalten verschieben. Sie können ein Nessie-Ticket auch dauerhaft löschen."
       },
       "documents_read": {
         "label": "Dokumente lesen",
-        "detail": "Auf zugängliche Wissensbereiche, Dokumente, Tabellen und Datenbanken lesen."
+        "detail": "Wissensbereiche und Dokumente lesen, auf die Sie Zugriff haben."
       },
       "documents_write": {
-        "label": "Dokumente, Tabellen und Freigaben verwalten",
-        "detail": "Dokumentbereiche für Teams erstellen und Dokumente und Tabellenblätter bearbeiten. Tabellen ändern und Zeilen, Spalten oder ganze Tabellen löschen. Freigaberichtlinien verwalten und öffentliche Links entziehen, sofern erlaubt. Eine Person genehmigt das Dokument und die Version, bevor es veröffentlicht wird."
+        "label": "Dokumententwürfe erstellen",
+        "detail": "Dokumente als Entwurf erstellen und bearbeiten. Zum Veröffentlichen ist weiterhin Ihre Freigabe erforderlich. Der Agent kann sie anfragen, aber nicht selbst veröffentlichen."
       },
       "clients_read": {
         "label": "Klienten lesen",
@@ -936,15 +942,15 @@
       },
       "clients_write": {
         "label": "In Klienten arbeiten",
-        "detail": "Unterhaltungen, Kontakte, gespeicherte Antworten, Kanäle, Kanal-Agenten und E-Mail-Signaturen verwalten. Kontakte importieren, Newsletter vorbereiten, Entwürfe löschen und geplante Versände abbrechen. Mit entsprechender Berechtigung den Zugriff auf Kanäle, Einstellungen für gemeinsame Postfächer und Firmensignaturen ändern. Für den erneuten Versand einen neuen Entwurf anlegen."
+        "detail": "Gespräche und Kontaktlisten verwalten, Newsletter und Nachrichtenserien vorbereiten sowie Nachrichtenvorlagen und Kanaldienste verwalten. Jeden Newsletter sendet weiterhin eine Person."
       },
       "clients_send": {
         "label": "Kunden schreiben",
-        "detail": "Nachrichten und geprüfte Kampagnen senden, Anrufe tätigen und Newsletter senden, planen, testen oder den Versand fortsetzen. Beim Kauf von Rufnummern und bei der Reservierung von Prepaid-Guthaben können Kosten entstehen."
+        "detail": "In deinem Namen antworten, E-Mail-/SMS-Gespräche beginnen und geprüfte Nachrichtenserien senden oder fortsetzen. Kunden erhalten diese Nachrichten."
       },
       "mail_read": {
         "label": "Ausgewählte Postfächer lesen",
-        "detail": "Aktuelle E-Mails in den für diese App ausgewählten Postfächern suchen und lesen. Wenn dein Konto der App erlaubt, deinen Postfachzugriff zu übernehmen, kann sie auch die von dieser Einstellung erfassten Postfächer lesen."
+        "detail": "Threads, Anhänge und Ordner in den unten angekreuzten Postfächern live in Gmail, Microsoft 365 und auf deinem Mailserver durchsuchen und lesen sowie Anhänge in Dokumente oder Finanzen übernehmen. Ohne Schreibrechte werden keine E-Mails geändert oder gesendet."
       },
       "website_tools": {
         "label": "Website-Werkzeuge verwenden",
@@ -956,7 +962,7 @@
       },
       "coding_sessions_execute": {
         "label": "Programmierarbeiten steuern",
-        "detail": "Coding-Arbeiten starten und steuern, behaltene Importe anfordern und Importfreigaben widerrufen, sofern gestattet. Coding-Arbeiten können Dateien verändern oder Befehle ausführen. Das Lesen des Verlaufs erfordert eine eigene Berechtigung."
+        "detail": "Programmiergespräche erstellen, Anweisungen senden und Arbeiten steuern, für die Sie berechtigt sind. Dabei können Dateien geändert oder Befehle ausgeführt werden. Zum Lesen des Verlaufs ist eine eigene Berechtigung erforderlich."
       },
       "agents_read": {
         "label": "Agenten lesen",
@@ -964,7 +970,7 @@
       },
       "agents_write": {
         "label": "Agenten erstellen und ändern",
-        "detail": "Agenten erstellen, die Ihnen gehören. Bei Agenten, die Sie bearbeiten dürfen, Einstellungen, AGENTS.md und personality.md, Skills, Unteragenten, Erinnerungen, Kanäle, Auslöser, Tools, Cloud-Browser und Computer ändern, im Rahmen Ihrer eigenen Berechtigungen. Unter wessen Identität ein Trigger läuft, lässt sich in seinem Editor in Nessie ändern."
+        "detail": "Agenten erstellen, die Ihnen gehören. Bei Agenten, die Sie bearbeiten dürfen, Einstellungen, AGENTS.md und personality.md, Skills, Unteragenten, Erinnerungen, Kanäle, Auslöser, Tools, Cloud-Browser und Computer ändern, im Rahmen Ihrer eigenen Berechtigungen."
       },
       "calendar_read": {
         "label": "Teamkalender lesen",
@@ -972,15 +978,31 @@
       },
       "calendar_write": {
         "label": "Ihren Kalender ändern",
-        "detail": "Verfügbarkeit und Sichtbarkeit ändern, Meetings planen, bei denen Gäste eingeladen werden, sowie Kalender und Ereignisse in Nessie erstellen, bearbeiten oder löschen."
+        "detail": "Ihre Arbeitszeiten, Abwesenheiten und was Ihr Team von Ihrem Kalender sieht ändern und Termine in Ihrem Kalender planen. Gäste erhalten Einladungen."
       },
       "finance_read": {
         "label": "Finanzen lesen",
-        "detail": "Die Finanzdaten, Berichte und Währungsumrechnungs-Vorschauen des ausgewählten Teams innerhalb deiner Berechtigungen lesen. Kundendaten erfordern zusätzlich „Kunden lesen“. Bank-CSV-Dateien in der Vorschau ansehen, passende Belege finden und gespeicherte Kassenberichte herunterladen."
+        "detail": "Kassenbuch, Belege, Kontoauszüge, Berichte, Rechnungsentwürfe, Rechnungen, Gutschriften und Zahlungen des ausgewählten Teams im Rahmen Ihrer Finanzberechtigungen ansehen. Kundendaten brauchen zusätzlich „Klienten lesen“."
       },
       "finance_write": {
         "label": "Finanzdaten vorbereiten",
         "detail": "In Ihrem Namen Belege, Lieferanten, Kategorien, geplante Buchungen, Zuordnungen, Berichtseinstellungen und -exporte sowie Rechnungsentwürfe speichern. Geld buchen, Kontoauszüge abschließen, Rechnungen und Gutschriften ausstellen und versenden bleibt bei Ihnen."
+      },
+      "mail_write": {
+        "label": "Postfächer ordnen und Entwürfe verfassen",
+        "detail": "Threads als gelesen oder ungelesen markieren, kennzeichnen, archivieren, verschieben, in den Papierkorb legen und Entwürfe in Gmail oder Microsoft 365 vorbereiten. Sendet keine E-Mails."
+      },
+      "mail_send": {
+        "label": "E-Mails mit Widerrufsfrist senden",
+        "detail": "Ausgehende E-Mails aus den unten angekreuzten Postfächern über Nessies 15-Sekunden-Widerrufsfrist über Gmail, Microsoft 365 und SMTP in die Warteschlange stellen."
+      },
+      "channels_read": {
+        "label": "Kanäle › Posteingang lesen",
+        "detail": "Ungelesene Nachrichten, verfolgte Threads, Teamkanäle und Direktnachrichten im ausgewählten Team lesen, auf die du Zugriff hast."
+      },
+      "channels_write": {
+        "label": "In Kanäle › Posteingang schreiben",
+        "detail": "Antworten in freigegebenen Kanälen, Threads und Direktnachrichten senden sowie Einträge in Kanäle › Posteingang als gelesen markieren."
       }
     },
     "revokedAt": "widerrufen {{date}}",
@@ -1029,12 +1051,18 @@
       "credentialTitle": "Postfächer, die es in {{team}} lesen darf",
       "credentialNone": "Es kann in {{team}} kein Postfach lesen.",
       "credentialEnded": "Diese Verbindung ist beendet, daher kann es kein Postfach lesen.",
-      "credentialChange": "Um diese Postfächer zu ändern, widerrufe die Verbindung unten und verbinde die App erneut. Später verbundene Postfächer kommen nie hinzu."
+      "credentialChange": "Um diese Postfächer zu ändern, widerrufe die Verbindung unten und verbinde die App erneut. Später verbundene Postfächer kommen nie hinzu.",
+      "providers": {
+        "gmail": "Gmail",
+        "microsoft": "Microsoft 365",
+        "mailbox": "IMAP / SMTP"
+      }
     },
     "mailDoorway": {
       "title": "Frag eine KI-App nach deinen E-Mails",
       "mailbox": "Claude, ChatGPT oder Codex können die Postfächer durchsuchen, die du beim Verbinden mit Nessie auswählst. Ein hier hinzugefügtes Postfach gibt keiner App Zugriff.",
-      "channel": "Eine mit Nessie verbundene KI-App liest die Gespräche dieses Kanals mit der Berechtigung „Klienten lesen“, und nur das, was Klienten empfangen hat. Das Postfach selbst kann sie nicht lesen."
+      "channel": "Eine mit Nessie verbundene KI-App liest die Gespräche dieses Kanals mit der Berechtigung „Klienten lesen“, und nur das, was Klienten empfangen hat. Das Postfach selbst kann sie nicht lesen.",
+      "inbox": "Claude, ChatGPT oder Codex können deine ausgewählten Gmail-, Microsoft-365- und IMAP-Postfächer durchsuchen und Kanäle › Posteingang gemäß deinen Freigaben bei der Verbindung mit Nessie lesen oder beantworten. Ein hier verbundenes Konto gewährt noch keinen App-Zugriff."
     }
   },
   "settingsGate": {

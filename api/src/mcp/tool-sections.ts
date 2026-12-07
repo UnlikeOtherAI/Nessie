@@ -11,6 +11,7 @@ import { agentTools } from './tools/agents.js'
 import { deleteTicketTool } from './tools/task-delete.js'
 import { boardTools } from './tools/boards.js'
 import { calendarTools } from './tools/calendar.js'
+import { channelsInboxTools } from './tools/channels-inbox.js'
 import { clientsChannelAccessTools } from './tools/clients-channel-access.js'
 import { clientsChannelAgentTools } from './tools/clients-channel-agents.js'
 import { clientsChannelTools } from './tools/clients-channels.js'
@@ -170,8 +171,17 @@ export const nessieMcpToolSections = (
   {
     id: 'mail',
     title: 'Mail',
-    summary: 'Search and read live IMAP and Gmail mailboxes selected for this program.',
+    summary:
+      'Search, read, organise, draft, and send across Gmail, Microsoft 365, and IMAP mailboxes, plus save '
+      + 'attachments to Documents or Finance, create project tickets, and answer calendar invites.',
     tools: mailTools(),
+  },
+  {
+    id: 'channels-inbox',
+    title: 'Channels · Inbox',
+    summary:
+      'Read team Channels › Inbox unreads and followed threads, read channels and DMs, mark read, and reply.',
+    tools: channelsInboxTools(),
   },
   {
     id: 'clients-inbox',

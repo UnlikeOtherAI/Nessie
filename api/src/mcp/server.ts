@@ -126,8 +126,11 @@ export const buildNessieMcpServer = (
       maxToolInputElements: 10_000,
       instructions: [
         'Nessie is a team workspace for projects and tickets, documents, agents, the team calendar, coding sessions, websites, Finance and customer work. Tables are available where enabled.',
-        'Use nessie_tool_section_list to find a tool. Clients has sections for Inbox, Outbox and email, People and CRM, Campaigns, Channels and Phone.',
-        'Mail searches live personal and shared mailboxes available to this connection through mailbox selection or the account’s access setting. Clients · Inbox searches customer channel history.',
+        'Use nessie_tool_section_list to find a tool. Clients has sections for Inbox, Outbox and email, '
+        + 'People and CRM, Campaigns, Channels and Phone.',
+        'Mail works with live Gmail, Microsoft 365, and IMAP mailboxes available to this connection through '
+        + 'mailbox selection or the account’s access setting. Channels · Inbox reads unreads, followed threads, '
+        + 'channels and DMs. Clients · Inbox searches customer channel history.',
         'Call nessie_tool_section_get for one section or a list of tool names to read their effects and input schemas.',
         'Pass the tool name and its arguments to nessie_tool_run_read, nessie_tool_run_write or nessie_tool_run_delete, according to its effect.',
         'Use nessie_team_list to find connected teams and nessie_team_target for a team endpoint.' + (multiTeam ? ' Pass teamId alongside name and arguments on every runner call.' : ''),

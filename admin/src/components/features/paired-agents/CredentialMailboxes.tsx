@@ -6,6 +6,7 @@ import { Card } from '../../shared/Card'
 import { QueryState } from '../../shared/QueryState'
 import { Row, RowList } from '../../shared/RowList'
 import { SectionLabel } from '../../primitives/SectionLabel'
+import { mailboxProviderLabel } from './paired-agent-presentation'
 
 /**
  * Which mailboxes one of your own programs may read in the team you are in.
@@ -39,6 +40,7 @@ export const CredentialMailboxes = ({ active, credentialId }: { active: boolean;
                   <Row
                     key={`${mailbox.source}:${mailbox.accountId}`}
                     subtitle={[
+                      mailboxProviderLabel(mailbox.source, t),
                       mailbox.address !== mailbox.label ? mailbox.address : null,
                       t(mailbox.scope === 'personal' ? 'pairedAgents.mail.personal' : 'pairedAgents.mail.shared'),
                     ].filter(Boolean).join(' · ')}

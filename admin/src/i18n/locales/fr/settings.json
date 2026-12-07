@@ -861,7 +861,13 @@
       "calendarRead": "Lire le calendrier",
       "calendarWrite": "Modifier votre calendrier",
       "financeRead": "Lire les Finances",
-      "financeWrite": "Préparer les écritures financières"
+      "financeWrite": "Préparer les écritures financières",
+      "boardsWrite": "Lire et modifier les tableaux",
+      "documentsWrite": "Rédiger des brouillons de documents",
+      "mailWrite": "Organiser et rédiger les e-mails",
+      "mailSend": "Envoyer des e-mails",
+      "channelsRead": "Lire Canaux · Boîte de réception",
+      "channelsWrite": "Répondre dans Canaux · Boîte de réception"
     },
     "pair": "Associer un agent",
     "title": "Agents associés",
@@ -869,7 +875,7 @@
     "back": "Retour aux agents associés",
     "nothingPaired": "Aucun agent associé",
     "range": "{{start}}–{{end}} sur {{count}}",
-    "description": "Les programmes MCP connectés agissent en votre nom dans le cadre des autorisations que vous accordez. Examinez ou révoquez l’accès ici.",
+    "description": "Claude Code, Codex et les autres clients MCP utilisent Nessie en votre nom. Un agent associé accède exactement aux mêmes éléments que vous, sans aller au-delà. Il ne peut pas publier de document seul : votre approbation est requise. Vous pouvez révoquer ici tout accès accordé.",
     "empty": "Aucun agent n’est encore associé. Aucun programme ne détient d’identifiant pour votre compte.",
     "revokeFailed": "Impossible de révoquer cet identifiant. Il est toujours actif.",
     "notFound": "Identifiant introuvable. Il a peut-être déjà été supprimé.",
@@ -920,15 +926,15 @@
       },
       "boards_write": {
         "label": "Modifier les tableaux",
-        "detail": "Créer, modifier et déplacer des tickets. Supprimer définitivement des tickets Nessie et retirer des éléments de checklist ou des checklists entières. Supprimer des commentaires, des pièces jointes et des étiquettes du tableau selon vos droits."
+        "detail": "Créer et modifier des tâches, puis les déplacer entre les colonnes. Vous pouvez aussi supprimer définitivement un ticket Nessie."
       },
       "documents_read": {
         "label": "Lire les documents",
-        "detail": "Lire les espaces de connaissances, documents, tableurs et tableaux accessibles."
+        "detail": "Lire les espaces de connaissances et les documents auxquels vous avez accès."
       },
       "documents_write": {
-        "label": "Gérer les documents, les tableaux et le partage",
-        "detail": "Créer des espaces de documents d’équipe et modifier des documents et des tableurs. Modifier des tableaux et supprimer des lignes, des colonnes ou des tableaux. Gérer la politique de partage et révoquer les liens publics lorsque cela est autorisé. Une personne approuve le document et la version avant qu’ils ne soient publiés."
+        "label": "Rédiger des documents",
+        "detail": "Créer et modifier des brouillons. Toute publication nécessite votre approbation : l’agent peut la demander, mais ne peut pas publier lui-même."
       },
       "clients_read": {
         "label": "Lire Clients",
@@ -936,15 +942,15 @@
       },
       "clients_write": {
         "label": "Travailler dans Clients",
-        "detail": "Gérer les conversations, les contacts, les réponses enregistrées, les canaux, leurs agents et les signatures d’e-mail. Importer des contacts, préparer des newsletters, supprimer les brouillons et annuler les envois programmés. Modifier l’accès aux canaux, les réglages des boîtes partagées et les signatures de l’entreprise selon vos droits. Préparer un nouvel envoi sous forme de brouillon."
+        "detail": "Gérer les conversations et listes de contacts, préparer des newsletters et envois groupés, et gérer les modèles de messages et services des canaux. Une personne envoie toujours chaque newsletter."
       },
       "clients_send": {
         "label": "Écrire aux clients",
-        "detail": "Envoyer des messages et des campagnes relues, passer des appels et envoyer, planifier, tester ou reprendre des newsletters. L’achat de numéros et la réservation de crédits prépayés peuvent entraîner des frais."
+        "detail": "Répondre ou commencer des conversations par e-mail/SMS, et envoyer ou reprendre des envois groupés vérifiés en votre nom. Les clients les reçoivent."
       },
       "mail_read": {
         "label": "Lire les boîtes mail choisies",
-        "detail": "Rechercher et lire les messages des boîtes sélectionnées pour cette application. Si votre compte autorise l’application à hériter de votre accès aux boîtes mail, elle peut aussi lire celles couvertes par ce réglage."
+        "detail": "Rechercher et lire fils, pièces jointes et dossiers dans les boîtes cochées ci-dessous, en direct sur Gmail, Microsoft 365 et votre serveur mail, et envoyer des pièces jointes vers Documents ou Finances. Sans droit d’écriture, aucun e-mail n’est modifié ni envoyé."
       },
       "website_tools": {
         "label": "Utiliser les outils des sites web",
@@ -956,7 +962,7 @@
       },
       "coding_sessions_execute": {
         "label": "Contrôler les travaux de programmation",
-        "detail": "Lancer et contrôler le travail de codage, demander des imports conservés et révoquer les autorisations d'import lorsque cela est autorisé. Le travail de codage peut modifier des fichiers ou exécuter des commandes. La lecture de l'historique requiert sa propre autorisation."
+        "detail": "Créer des conversations de programmation, envoyer des instructions et contrôler les travaux que vous êtes autorisé à gérer. Cela peut modifier des fichiers ou exécuter des commandes. La lecture de l’historique nécessite une autorisation distincte."
       },
       "agents_read": {
         "label": "Lire les agents",
@@ -964,7 +970,7 @@
       },
       "agents_write": {
         "label": "Créer et modifier des agents",
-        "detail": "Créer des agents qui vous appartiennent. Pour les agents que vous pouvez modifier, changer leurs paramètres, AGENTS.md et personality.md, compétences, sous-agents, souvenirs, canaux, déclencheurs, outils, navigateur cloud et ordinateurs, dans la limite de vos propres autorisations. L’identité utilisée par un déclencheur se modifie dans son éditeur dans Nessie."
+        "detail": "Créer des agents qui vous appartiennent. Pour les agents que vous pouvez modifier, changer leurs paramètres, AGENTS.md et personality.md, compétences, sous-agents, souvenirs, canaux, déclencheurs, outils, navigateur cloud et ordinateurs, dans la limite de vos propres autorisations."
       },
       "calendar_read": {
         "label": "Lire le calendrier de l’équipe",
@@ -972,15 +978,31 @@
       },
       "calendar_write": {
         "label": "Modifier votre calendrier",
-        "detail": "Modifier la disponibilité et la visibilité, programmer des réunions qui invitent des invités, et créer, modifier ou supprimer des calendriers et des événements conservés dans Nessie."
+        "detail": "Modifier vos horaires de travail, vos absences et ce que votre équipe voit de votre calendrier, et planifier des réunions dans votre calendrier. Les invités reçoivent des invitations."
       },
       "finance_read": {
         "label": "Lire les Finances",
-        "detail": "Lire les enregistrements financiers, les rapports et les aperçus de conversion de devises de l’équipe sélectionnée dans le cadre de vos autorisations. Les coordonnées clients requièrent également la portée Lire les clients. Prévisualiser des fichiers CSV bancaires, trouver les reçus correspondants et télécharger les rapports de caisse enregistrés."
+        "detail": "Voir le livre de caisse, les reçus, les relevés bancaires, les rapports, les brouillons de facture, les factures, les avoirs et les règlements de l’équipe sélectionnée selon vos droits Finances. Les données clients nécessitent aussi Lire Clients."
       },
       "finance_write": {
         "label": "Préparer les écritures financières",
         "detail": "Enregistrer en votre nom des reçus, des fournisseurs, des catégories, des écritures planifiées, des rapprochements, des réglages et exports de rapports et des brouillons de facture. Vous seul comptabilisez l’argent, clôturez les relevés, émettez les factures et avoirs et les envoyez."
+      },
+      "mail_write": {
+        "label": "Organiser et rédiger des brouillons",
+        "detail": "Marquer des fils comme lus ou non lus, signaler, archiver, déplacer, libeller, mettre à la corbeille et préparer des brouillons Gmail ou Microsoft 365 sur les boîtes choisies. N’envoie pas d’e-mail."
+      },
+      "mail_send": {
+        "label": "Envoyer des e-mails avec annulation",
+        "detail": "Mettre en file les e-mails sortants depuis les boîtes cochées ci-dessous via le délai d’annulation de 15 secondes de Nessie sur Gmail, Microsoft 365 et SMTP."
+      },
+      "channels_read": {
+        "label": "Lire Canaux › Boîte de réception",
+        "detail": "Lire les messages non lus, fils suivis, canaux d’équipe et messages directs accessibles dans l’équipe sélectionnée."
+      },
+      "channels_write": {
+        "label": "Publier et marquer lu dans Canaux › Boîte de réception",
+        "detail": "Envoyer des réponses dans les canaux, fils et messages directs autorisés, et marquer les éléments de Canaux › Boîte de réception comme lus."
       }
     },
     "revokedAt": "révoqué le {{date}}",
@@ -1029,12 +1051,18 @@
       "credentialTitle": "Boîtes mail qu’il peut lire dans {{team}}",
       "credentialNone": "Il ne peut lire aucune boîte mail dans {{team}}.",
       "credentialEnded": "Cette connexion a pris fin, il ne peut donc lire aucune boîte mail.",
-      "credentialChange": "Pour changer ces boîtes mail, révoquez cette connexion ci-dessous et connectez de nouveau l’application. Les boîtes mail connectées plus tard ne sont jamais ajoutées."
+      "credentialChange": "Pour changer ces boîtes mail, révoquez cette connexion ci-dessous et connectez de nouveau l’application. Les boîtes mail connectées plus tard ne sont jamais ajoutées.",
+      "providers": {
+        "gmail": "Gmail",
+        "microsoft": "Microsoft 365",
+        "mailbox": "IMAP / SMTP"
+      }
     },
     "mailDoorway": {
       "title": "Interrogez une application d’IA sur vos e-mails",
       "mailbox": "Claude, ChatGPT ou Codex peuvent rechercher dans les boîtes mail que vous choisissez en les connectant à Nessie. Ajouter une boîte mail ici ne donne accès à aucune application.",
-      "channel": "Une application d’IA connectée à Nessie lit les conversations de ce canal avec l’autorisation Lire Clients, et seulement ce que Clients a reçu. Elle ne peut pas lire la boîte mail elle-même."
+      "channel": "Une application d’IA connectée à Nessie lit les conversations de ce canal avec l’autorisation Lire Clients, et seulement ce que Clients a reçu. Elle ne peut pas lire la boîte mail elle-même.",
+      "inbox": "Claude, ChatGPT ou Codex peuvent rechercher dans vos boîtes Gmail, Microsoft 365 et IMAP sélectionnées et lire ou répondre dans Canaux › Boîte de réception selon les autorisations choisies lors de la connexion à Nessie. Ajouter un compte ici ne donne aucun accès."
     }
   },
   "settingsGate": {

@@ -861,7 +861,13 @@
       "calendarRead": "Read the calendar",
       "calendarWrite": "Change your calendar",
       "financeRead": "Read Finance",
-      "financeWrite": "Prepare Finance records"
+      "financeWrite": "Prepare Finance records",
+      "boardsWrite": "Read and change boards",
+      "documentsWrite": "Draft documents",
+      "mailWrite": "Organize and draft mail",
+      "mailSend": "Send mail",
+      "channelsRead": "Read Channels · Inbox",
+      "channelsWrite": "Reply and mark Channels · Inbox read"
     },
     "pair": "Pair an agent",
     "title": "Paired agents",
@@ -869,7 +875,7 @@
     "back": "Back to Paired agents",
     "nothingPaired": "Nothing paired",
     "range": "{{start}}–{{end}} of {{count}}",
-    "description": "Connected MCP programs work as you within the permissions you grant. Review or revoke access here.",
+    "description": "Claude Code, Codex and other MCP clients, working in Nessie as you. A paired agent reaches exactly what you reach and never more, and it cannot publish a document on its own — that comes back to you as an approval. Everything you lend here you can take back here.",
     "empty": "Nothing paired yet. No program is holding a credential for your account.",
     "revokeFailed": "That credential could not be revoked. It is still live.",
     "notFound": "This credential could not be found. It may already have been removed.",
@@ -920,15 +926,15 @@
       },
       "boards_write": {
         "label": "Change boards",
-        "detail": "Create, edit and move tickets. Permanently delete Nessie tickets and remove checklist items or whole checklists. Remove comments, attachments and board labels where you have permission."
+        "detail": "Create tasks, edit them, and move them between columns. You can also delete a Nessie ticket permanently."
       },
       "documents_read": {
         "label": "Read documents",
-        "detail": "Read accessible knowledge spaces, documents, spreadsheets and tables."
+        "detail": "Read the knowledge spaces and documents you can read."
       },
       "documents_write": {
-        "label": "Manage documents, tables and sharing",
-        "detail": "Create team document spaces and edit documents and spreadsheets. Change tables and delete rows, columns or tables. Manage sharing policy and revoke public links where permitted. A person approves the document and version before it is published."
+        "label": "Write documents as drafts",
+        "detail": "Create and edit documents as drafts. Publishing one still comes to you as an approval — an agent can ask, but it cannot publish."
       },
       "clients_read": {
         "label": "Read Clients",
@@ -936,15 +942,15 @@
       },
       "clients_write": {
         "label": "Work in Clients",
-        "detail": "Manage conversations, contacts, saved replies, channels, channel agents and email signatures. Import contacts, prepare newsletters, delete drafts and cancel scheduled sends. Change channel access, shared mailbox settings and company signatures where permitted. Prepare a resend as a new draft."
+        "detail": "Manage conversations and contact lists, prepare newsletters and outreach batches, and manage message templates and channel services. A person still sends every newsletter."
       },
       "clients_send": {
         "label": "Message customers",
-        "detail": "Send messages and reviewed outreach, place calls, and send, schedule, test or resume newsletters. Number purchases and prepaid credit reservations can incur charges."
+        "detail": "Reply or start email/SMS conversations, and send or resume reviewed outreach batches as you. Customers receive these."
       },
       "mail_read": {
         "label": "Read selected mailboxes",
-        "detail": "Search and read live mail in the mailboxes selected for this app. If your account lets eligible apps inherit mailbox access, the app can also read the mailboxes covered by that setting."
+        "detail": "Search and read threads, attachments, and folders on the mailboxes you tick below, live across Gmail, Microsoft 365, and your mail server, and bridge attachments to Documents or Finance with your permission. Never sends or modifies mail without write permissions."
       },
       "website_tools": {
         "label": "Use website tools",
@@ -956,7 +962,7 @@
       },
       "coding_sessions_execute": {
         "label": "Control coding work",
-        "detail": "Start and control coding work, request retained imports and revoke import grants where permitted. Coding work can change files or run commands. Reading history requires its own permission."
+        "detail": "Create coding conversations, send instructions and control work you may operate. This can change files or run commands. Reading history requires its own permission."
       },
       "agents_read": {
         "label": "Read agents",
@@ -964,7 +970,7 @@
       },
       "agents_write": {
         "label": "Create and change agents",
-        "detail": "Create agents you own. For agents you can edit, change their settings, AGENTS.md and personality.md, skills, sub-agents, memories, channels, triggers, tools, cloud browser and computers, within your own permissions. Change who a trigger runs as from its editor in Nessie."
+        "detail": "Create agents you own. For agents you can edit, change their settings, AGENTS.md and personality.md, skills, sub-agents, memories, channels, triggers, tools, cloud browser and computers, within your own permissions."
       },
       "calendar_read": {
         "label": "Read the team calendar",
@@ -972,15 +978,31 @@
       },
       "calendar_write": {
         "label": "Change your calendar",
-        "detail": "Change availability and visibility, schedule meetings that invite guests, and create, edit or delete calendars and events kept in Nessie."
+        "detail": "Change your working hours, time off and what your team sees of your calendar, and schedule meetings on your calendar. Guests receive invitations."
       },
       "finance_read": {
         "label": "Read Finance",
-        "detail": "Read the selected team’s Finance records, reports and currency conversion previews within your permissions. Client details also require Read Clients. Preview bank CSVs, find matching receipts and download saved cash reports."
+        "detail": "See the selected team’s cash book, receipts, bank statements, reports, invoice drafts, invoices, credits and settlements as your Finance permissions allow. Client details also need Read Clients."
       },
       "finance_write": {
         "label": "Prepare Finance records",
         "detail": "Save receipts, suppliers, categories, scheduled entries, matches, report settings and exports, and invoice drafts as you. You still record money, sign off statements, issue invoices and credits and send them yourself."
+      },
+      "mail_write": {
+        "label": "Organize and draft mail",
+        "detail": "Mark threads read or unread, flag, archive, move, label, or move to trash, and prepare rich Gmail or Microsoft 365 drafts on the mailboxes you tick below. Cannot send mail."
+      },
+      "mail_send": {
+        "label": "Send mail with Undo Send",
+        "detail": "Queue outgoing emails from the mailboxes you tick below through Nessie’s 15-second Undo Send hold across Gmail, Microsoft 365, and SMTP."
+      },
+      "channels_read": {
+        "label": "Read Channels › Inbox",
+        "detail": "Read unread counts, followed threads, team channels, and direct messages you can access in the selected team."
+      },
+      "channels_write": {
+        "label": "Post and mark read in Channels › Inbox",
+        "detail": "Send replies in entitled team channels, threads, and direct messages, and mark Channels › Inbox items as read."
       }
     },
     "revokedAt": "revoked {{date}}",
@@ -1029,12 +1051,18 @@
       "credentialTitle": "Mailboxes it can read in {{team}}",
       "credentialNone": "It can’t read any mailbox in {{team}}.",
       "credentialEnded": "This connection has ended, so it can’t read any mailbox.",
-      "credentialChange": "To change these mailboxes, revoke this connection below and connect the app again. Mailboxes you connect later are never added."
+      "credentialChange": "To change these mailboxes, revoke this connection below and connect the app again. Mailboxes you connect later are never added.",
+      "providers": {
+        "gmail": "Gmail",
+        "microsoft": "Microsoft 365",
+        "mailbox": "IMAP / SMTP"
+      }
     },
     "mailDoorway": {
       "title": "Ask an AI app about your mail",
       "mailbox": "Claude, ChatGPT or Codex can search the mailboxes you choose when you connect one of them to Nessie. Adding a mailbox here gives no app access.",
-      "channel": "An AI app connected to Nessie reads this channel’s conversations with the Read Clients permission, and only what Clients has received. It can’t read the inbox itself."
+      "channel": "An AI app connected to Nessie reads this channel’s conversations with the Read Clients permission, and only what Clients has received. It can’t read the inbox itself.",
+      "inbox": "Claude, ChatGPT, or Codex can search your selected Gmail, Microsoft 365, and IMAP mailboxes and read or reply in Channels › Inbox using the permissions you choose when connecting to Nessie. Adding an account here gives no app access."
     }
   },
   "settingsGate": {
