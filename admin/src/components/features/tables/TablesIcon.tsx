@@ -4,7 +4,7 @@
  * row that opens the list, and a conversation's table card.
  */
 export const TablesIcon = ({ className = 'h-5 w-5' }: { className?: string }) => (
-  <svg className={className} fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+  <svg className={className} data-icon="spreadsheet" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
     <rect height="16" rx="2" width="18" x="3" y="4" />
     <path d="M3 9h18M3 13.5h18M3 17.5h18M9 9v11M15 9v11" strokeLinecap="round" />
     <path d="M3 6.5h18" strokeWidth="3.2" />

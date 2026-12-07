@@ -32,6 +32,8 @@ export function menuPresence(element: HTMLElement): string | undefined {
   const lead = element.querySelector('.sidebar-menu-lead')
   const agent = lead?.querySelector<HTMLElement>('[data-local-model-state]')?.dataset.localModelState
   if (agent) return agent === 'online' ? 'online' : agent === 'offline' ? 'unavailable' : 'unknown'
+  const computer = lead?.querySelector<HTMLElement>('[data-computer-presence]')?.dataset.computerPresence
+  if (computer) return computer === 'online' ? 'online' : computer === 'offline' ? 'unavailable' : 'unknown'
   const person = lead?.querySelector<HTMLElement>('[data-presence]')?.dataset.presence
   return person === 'online' || person === 'away' || person === 'offline' || person === 'unknown' ? person : undefined
 }
@@ -43,9 +45,14 @@ export function menuArtwork(element: HTMLElement) {
     const image = identity.querySelector('img')
     const avatar = image ? thumbnail(image) : undefined
     const glyph = identity.dataset.interfaceIdentity
-    const icon = identity.querySelector<SVGElement>('[data-icon]')?.dataset.icon
+    const icon = identity.querySelector<HTMLElement | SVGElement>('[data-icon]')?.dataset.icon
     if (!avatar && !glyph && icon) return { icon }
     return { avatar, glyph }
   }
-  return { icon: lead?.querySelector<SVGElement>('[data-icon]')?.dataset.icon }
+  const mail = lead?.querySelector<HTMLElement>('[data-mail-provider]')?.dataset.mailProvider
+  const provider = lead?.querySelector<HTMLElement>('[data-provider]')?.dataset.provider
+  return {
+    icon: lead?.querySelector<HTMLElement | SVGElement>('[data-icon]')?.dataset.icon
+      ?? (mail ? (mail === 'icloud' ? 'icloud' : 'mail') : provider === 'email' ? 'mail' : provider),
+  }
 }
