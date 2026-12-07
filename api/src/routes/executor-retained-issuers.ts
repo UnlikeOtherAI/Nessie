@@ -46,7 +46,14 @@ export function registerRetainedIssuerRoutes(app: FastifyInstance, deps: RouteDe
     if (!actor || !deps.requireUserActor(actor, reply)) return reply
     const params = parseInput(Params, request.params, reply)
     if (!params) return reply
-    try { return createApiResponse(await revokeRetainedIssuerEnrollment(deps.prisma, actor, params.enrollmentId)) }
+    try {
+      const prepared = await prepareActorHumanAuthority(deps.humanAuthority, actor, { fresh: true })
+      if (prepared.decision.status === 'unavailable') {
+        return sendApiError(reply, 503, 'RETAINED_IMPORT_UNAVAILABLE', 'Current identity authority is unavailable.')
+      }
+      if (!prepared.actorContext) return sendApiError(reply, 403, 'SCOPE_ENTITLEMENT_DENIED', 'Current admission required.')
+      return createApiResponse(await revokeRetainedIssuerEnrollment(deps.prisma, prepared.actorContext, params.enrollmentId))
+    }
     catch (error) { if (sendExecutorError(reply, error)) return reply; throw error }
   })
   // These two endpoints are interactive-human only. Do not register them with
