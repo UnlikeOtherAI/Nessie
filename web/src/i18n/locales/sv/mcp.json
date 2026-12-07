@@ -382,6 +382,7 @@
       "intro": "Använd <strong>Dina inställningar › Säkerhet › Nessie MCP</strong> för att granska ett programs åtkomst och lägga till ditt aktuella team. <strong>Alla mina team</strong> omfattar team du går med i senare. Använd <code>nessie_team_list</code> för att se anslutna team och <code>nessie_team_target</code> för att slå upp ett team.",
       "scopeHeader": "Omfattning",
       "reachesHeader": "Når",
+      "archiveUpload": "Be din anslutna assistent att ladda upp en ZIP-fil till Dokument. Den kan behålla arkivet, packa upp det i en mapp eller importera en <code>.wf.zip</code> som en redigerbar gränssnittsskiss.",
       "rows": {
         "boardsRead": "Projekt, tavlor och ärenden, med deras kommentarer, filer, etiketter, typer och checklistor",
         "boardsWrite": "Att skapa, redigera och flytta ärenden, och allt på dem. Du kan också radera ett Nessie-ärende permanent.",

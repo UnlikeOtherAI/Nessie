@@ -382,6 +382,7 @@
       "intro": "Użyj <strong>Your settings › Security › Nessie MCP</strong>, aby przejrzeć dostęp programu i dodać swój aktualny zespół. <strong>Wszystkie moje zespoły</strong> obejmuje zespoły, do których dołączysz później. Użyj <code>nessie_team_list</code>, aby zobaczyć połączone zespoły, i <code>nessie_team_target</code>, aby wyszukać zespół.",
       "scopeHeader": "Zakres",
       "reachesHeader": "Sięga do",
+      "archiveUpload": "Poproś połączonego asystenta o przesłanie pliku ZIP do Dokumentów. Może zachować archiwum, rozpakować je do folderu lub zaimportować plik <code>.wf.zip</code> jako edytowalny szkic interfejsu.",
       "rows": {
         "boardsRead": "Projektów, tablic i zgłoszeń wraz z ich komentarzami, plikami, etykietami, typami i listami kontrolnymi",
         "boardsWrite": "Tworzenia, edycji i przenoszenia zgłoszeń oraz wszystkiego, co na nich jest. Możesz też trwale usunąć zgłoszenie w Nessie.",

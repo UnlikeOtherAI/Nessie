@@ -382,6 +382,7 @@
       "intro": "A <strong>Saját beállítások › Biztonság › Nessie MCP</strong> menüben tekintsd át egy program hozzáférését, és add hozzá az aktuális csapatodat. Az <strong>Összes csapatom</strong> a később csatlakozó csapatokat is tartalmazza. A <code>nessie_team_list</code> segítségével megtekintheted a kapcsolt csapatokat, a <code>nessie_team_target</code> segítségével pedig megkereshetsz egy csapatot.",
       "scopeHeader": "Hatókör",
       "reachesHeader": "Elér",
+      "archiveUpload": "Kérje meg a csatlakoztatott asszisztenst, hogy töltsön fel egy ZIP-fájlt a Dokumentumok közé. Megőrizheti az archívumot, kibonthatja egy mappába, vagy szerkeszthető drótvázként importálhat egy <code>.wf.zip</code>-fájlt.",
       "rows": {
         "boardsRead": "Projektek, táblák és jegyek a megjegyzéseikkel, fájljaikkal, címkéikkel, típusaikkal és ellenőrzőlistáikkal",
         "boardsWrite": "Jegyek létrehozása, szerkesztése és áthelyezése, és minden rajtuk lévő. A Nessie-jegyek véglegesen is törölhetők.",
