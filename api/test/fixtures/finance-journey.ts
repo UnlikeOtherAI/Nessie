@@ -24,6 +24,7 @@ import { registerTaskAttachmentRoutes } from '../../src/routes/task-attachments.
 import { linkTaskAttachments } from '../../src/services/task-attachments.js'
 import { taskActorFromContext } from '../../src/services/task-labels.js'
 import { registerFinanceCashRoutes } from '../../src/routes/finance-cash.js'
+import { registerFinanceTeamAccessRoutes } from '../../src/routes/finance-team-access.js'
 import { registerGeneralLedgerRoutes } from '../../src/routes/finance-general-ledger.js'
 import { registerFinanceClientRoutes } from '../../src/routes/finance-clients.js'
 import { registerFinanceDraftRoutes } from '../../src/routes/finance-drafts.js'
@@ -109,6 +110,7 @@ const openFinanceJourney = async () => {
       crmEndpoint: f.serviceDeps.deepCrm.mcpUrl })
     registerFinanceClientRoutes(app, deps, f.service)
     registerFinanceDraftRoutes(app, deps, draftService)
+    registerFinanceTeamAccessRoutes(app, deps)
     mailbox = await openFinanceJourneyMailbox({ prisma, organizationId: org.id, teamId: team.id, localPath,
       encryption: f.serviceDeps.encryptionKeyRing })
     const finance = financeReviewedFor(f.serviceDeps, fileService, mailbox.mail)
