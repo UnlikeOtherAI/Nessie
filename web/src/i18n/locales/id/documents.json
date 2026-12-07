@@ -113,7 +113,7 @@
         "<strong>Berkas spreadsheet.</strong> Berkas .xlsx, .csv, atau .tsv yang diunggah menjadi spreadsheet yang dapat Anda edit di sini. Lihat <spreadsheets>Spreadsheet</spreadsheets>.",
         "<strong>Berkas teks.</strong> Berkas Markdown, HTML, dan teks biasa dapat diedit langsung dengan <strong>Sunting Markdown</strong>, <strong>Sunting HTML</strong>, atau <strong>Sunting berkas teks</strong>.",
         "<strong>Versi baru file.</strong> Jika Anda mengedit file di aplikasi lain, pilih <strong>Unggah versi baru…</strong> dari menu file lalu pilih file yang telah direvisi. Tautan dan riwayat versinya tetap bersamanya.",
-        "<strong>Arsip.</strong> Berkas .zip atau arsip lain menampilkan isinya dengan <strong>Lihat isi arsip</strong>. <strong>Ekstrak arsip</strong> memasukkannya ke folder baru di sampingnya."
+        "<strong>Arsip.</strong> Berkas .zip atau arsip lain menampilkan isinya dengan <strong>View archive contents</strong>. <strong>Unarchive</strong> memasukkannya ke folder baru di sampingnya. Anda dapat menyimpan ZIP untuk diunduh nanti. Arsip asli tetap berada di tempatnya setelah diekstrak."
       ]
     },
     "saveAttachment": {
@@ -123,12 +123,25 @@
         "Pilih folder yang dapat Anda tulisi. File tersimpan mengikuti aturan akses folder tersebut, jadi periksa siapa yang dapat membacanya sebelum menyimpan."
       ]
     },
+    "htmlMockups": {
+      "title": "Maket HTML",
+      "text": [
+        "Unggah file HTML mandiri jika Anda sudah memiliki halaman yang dirancang dan ingin melihat tampilannya. Pilih wireframe yang dapat diedit jika Anda ingin agen mengubah halaman dan komponen bersamanya. Halaman wireframe ditulis dalam YAML.",
+        "Dokumen menampilkan maket HTML dan wireframe dalam bingkai pratinjau. Editor HTML tidak menjalankan JavaScript. Gunakan pratinjau interaktif untuk mencoba kontrol yang memakai JavaScript yang disematkan langsung di file HTML mandiri.",
+        "Untuk memperbarui maket yang sudah ada, pilih <strong>Upload new version…</strong> dari menu file lalu pilih file HTML yang telah direvisi. Tautan dan riwayat versi tetap tersimpan."
+      ]
+    },
     "wireframes": {
       "title": "Wireframe",
       "text": [
         "Pilih <strong>Baru</strong> → <strong>Wireframe</strong> untuk membuat sketsa situs web atau aplikasi. Ikuti tautan di pratinjau atau gunakan <strong>File</strong> untuk melompat ke halaman. Mengubah <strong>Gaya wireframe</strong> menjadi <strong>Kartu</strong> atau <strong>Garis</strong> mengubahnya bagi setiap orang yang membuka wireframe.",
-        "Tekan <strong>Edit dengan agen</strong> lalu katakan apa yang harus diubah. Percakapan ini bersifat pribadi untuk Anda. Editan yang disimpan terlihat bagi semua orang yang dapat membuka wireframe.",
-        "Untuk memindahkan salinan, pilih <strong>Unduh .wf.zip</strong>. Di folder tujuan pilih <strong>Baru</strong> → <strong>Unggah…</strong> lalu pilih paketnya. Wireframe yang diimpor dapat diedit dan menyertakan komponen bersamanya."
+        "Tekan <strong>Edit dengan agen</strong> lalu katakan apa yang harus diubah. Percakapan ini bersifat pribadi untuk Anda. Editan yang disimpan terlihat bagi semua orang yang dapat membuka wireframe."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Mengimpor paket wireframe",
+      "text": [
+        "Untuk memindahkan salinan, pilih <strong>Download .wf.zip</strong>. Di folder tujuan pilih <strong>New</strong> → <strong>Upload…</strong> lalu pilih paketnya. Wireframe yang diimpor dapat diedit dan menyertakan komponen bersamanya."
       ]
     },
     "versions": {

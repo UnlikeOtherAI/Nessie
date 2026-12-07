@@ -113,7 +113,7 @@
         "<strong>Spreadsheet-Dateien.</strong> Eine hochgeladene .xlsx-, .csv- oder .tsv-Datei wird hier zu einem Spreadsheet, das Sie bearbeiten können. Siehe <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Textdateien.</strong> Markdown-, HTML- und reine Textdateien lassen sich direkt mit <strong>Markdown bearbeiten</strong>, <strong>HTML bearbeiten</strong> oder <strong>Textdatei bearbeiten</strong> ändern.",
         "<strong>Eine neue Dateiversion.</strong> Wenn Sie eine Datei in einer anderen App bearbeiten, wählen Sie im Dateimenü <strong>Neue Version hochladen…</strong> und dann die überarbeitete Datei. Link und Versionsverlauf bleiben erhalten.",
-        "<strong>Archive.</strong> Eine .zip-Datei oder ein anderes Archiv zeigt seinen Inhalt mit <strong>Archivinhalt anzeigen</strong>. <strong>Entpacken</strong> legt den Inhalt in einen neuen Ordner daneben."
+        "<strong>Archive.</strong> Eine .zip-Datei oder ein anderes Archiv zeigt seinen Inhalt mit <strong>Archivinhalt anzeigen</strong>. <strong>Entpacken</strong> legt den Inhalt in einen neuen Ordner daneben. Sie können die ZIP-Datei für einen späteren Download aufbewahren. Das ursprüngliche Archiv bleibt auch nach dem Entpacken erhalten."
       ]
     },
     "saveAttachment": {
@@ -123,11 +123,24 @@
         "Wählen Sie einen Ordner aus, in den Sie schreiben dürfen. Die gespeicherte Datei übernimmt die Zugriffsregeln dieses Ordners. Prüfen Sie daher vor dem Speichern, wer sie lesen kann."
       ]
     },
+    "htmlMockups": {
+      "title": "HTML-Mockups",
+      "text": [
+        "Laden Sie eine eigenständige HTML-Datei hoch, wenn Sie eine bereits gestaltete Seite ansehen möchten. Wählen Sie ein bearbeitbares Wireframe, wenn ein Agent Seiten und gemeinsam genutzte Komponenten ändern soll. Die Seiten des Wireframes sind in YAML geschrieben.",
+        "Dokumente zeigt HTML-Mockups und Wireframes in einem Vorschaufenster. Der HTML-Editor führt kein JavaScript aus. In der interaktiven Vorschau können Sie Bedienelemente testen, deren JavaScript direkt in einer eigenständigen HTML-Datei steht.",
+        "Um ein vorhandenes Mockup zu aktualisieren, wählen Sie im Dateimenü <strong>Neue Version hochladen…</strong> und dann die überarbeitete HTML-Datei. Link und Versionsverlauf bleiben erhalten."
+      ]
+    },
     "wireframes": {
       "title": "Wireframes",
       "text": [
         "Wählen Sie <strong>Neu</strong> → <strong>Wireframe</strong>, um eine Website oder App zu skizzieren. Folgen Sie Links in der Vorschau oder verwenden Sie <strong>Dateien</strong>, um zu einer Seite zu springen. Wenn Sie den <strong>Wireframe-Stil</strong> in <strong>Karten</strong> oder <strong>Linien</strong> ändern, gilt das für alle, die das Wireframe öffnen.",
-        "Wählen Sie <strong>Mit Agent bearbeiten</strong> und beschreiben Sie die gewünschte Änderung. Die Unterhaltung ist nur für Sie sichtbar. Gespeicherte Änderungen werden allen angezeigt, die das Wireframe öffnen können.",
+        "Wählen Sie <strong>Mit Agent bearbeiten</strong> und beschreiben Sie die gewünschte Änderung. Die Unterhaltung ist nur für Sie sichtbar. Gespeicherte Änderungen werden allen angezeigt, die das Wireframe öffnen können."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Ein Wireframe-Paket importieren",
+      "text": [
         "Um eine Kopie zu verschieben, wählen Sie <strong>.wf.zip herunterladen</strong>. Wählen Sie im Zielordner <strong>Neu</strong> → <strong>Hochladen…</strong> und dann das Paket aus. Das importierte Wireframe kann bearbeitet werden und enthält seine gemeinsam genutzten Komponenten."
       ]
     },

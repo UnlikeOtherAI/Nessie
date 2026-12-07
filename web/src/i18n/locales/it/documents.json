@@ -113,7 +113,7 @@
         "<strong>File di spreadsheet.</strong> Un file .xlsx, .csv o .tsv caricato diventa uno spreadsheet che puoi modificare qui. Vedi <spreadsheets>Spreadsheet</spreadsheets>.",
         "<strong>File di testo.</strong> I file Markdown, HTML e di testo semplice si possono modificare sul posto con <strong>Modifica Markdown</strong>, <strong>Modifica HTML</strong> o <strong>Modifica file di testo</strong>.",
         "<strong>Una nuova versione di un file.</strong> Se modifichi un file in un'altra app, scegli <strong>Carica nuova versione…</strong> dal menu del file e seleziona il file revisionato. Il suo collegamento e la cronologia delle versioni restano con esso.",
-        "<strong>Archivi.</strong> Uno .zip o un altro archivio mostra il suo contenuto con <strong>Visualizza contenuto dell’archivio</strong>. <strong>Estrai</strong> li mette in una nuova cartella accanto."
+        "<strong>Archivi.</strong> Uno .zip o un altro archivio mostra il suo contenuto con <strong>Mostra il contenuto dell’archivio</strong>. <strong>Estrai</strong> li mette in una nuova cartella accanto. Puoi conservare lo ZIP per scaricarlo in seguito. L’archivio originale rimane al suo posto dopo l’estrazione."
       ]
     },
     "saveAttachment": {
@@ -123,12 +123,25 @@
         "Scegli una cartella in cui puoi scrivere. Il file salvato assume le regole di accesso di quella cartella, quindi verifica chi può leggerlo prima di salvarlo."
       ]
     },
+    "htmlMockups": {
+      "title": "Mockup HTML",
+      "text": [
+        "Carica un file HTML autonomo se hai già una pagina impaginata da visualizzare. Scegli un wireframe modificabile se vuoi che un agente ne cambi le pagine e i componenti condivisi. Le pagine del wireframe sono scritte in YAML.",
+        "Documenti mostra i mockup HTML e i wireframe in un riquadro di anteprima integrato. L’editor HTML non esegue JavaScript. Usa l’anteprima interattiva per provare i comandi che usano JavaScript incorporato in un file HTML autonomo.",
+        "Per aggiornare un mockup esistente, scegli <strong>Carica nuova versione…</strong> dal menu del file e seleziona il file HTML aggiornato. Il link e la cronologia delle versioni vengono conservati."
+      ]
+    },
     "wireframes": {
       "title": "Wireframe",
       "text": [
         "Scegli <strong>Nuovo</strong> → <strong>Wireframe</strong> per tracciare un sito o un'app. Segui i collegamenti nella preview o usa <strong>Files</strong> per saltare a una pagina. Cambiare <strong>Stile wireframe</strong> in <strong>Cards</strong> o <strong>Lines</strong> lo cambia per tutti quelli che aprono il wireframe.",
-        "Premi <strong>Modifica con agente</strong> e indica cosa cambiare. La conversazione è privata per te. Le modifiche salvate appaiono per tutti quelli che possono aprire il wireframe.",
-        "Per spostare una copia, scegli <strong>Download .wf.zip</strong>. Nella cartella di destinazione scegli <strong>Nuovo</strong> → <strong>Carica…</strong> e seleziona il pacchetto. Il wireframe importato è modificabile e include i suoi componenti condivisi."
+        "Premi <strong>Modifica con agente</strong> e indica cosa cambiare. La conversazione è privata per te. Le modifiche salvate appaiono per tutti quelli che possono aprire il wireframe."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Importare un pacchetto wireframe",
+      "text": [
+        "Per spostare una copia, scegli <strong>Scarica .wf.zip</strong>. Nella cartella di destinazione scegli <strong>Nuovo</strong> → <strong>Carica…</strong> e seleziona il pacchetto. Il wireframe importato è modificabile e include i suoi componenti condivisi."
       ]
     },
     "versions": {

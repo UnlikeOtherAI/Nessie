@@ -113,7 +113,7 @@
         "<strong>Spreadsheet-tiedostot.</strong> Ladattu .xlsx-, .csv- tai .tsv-tiedosto muuttuu spreadsheetiksi, jota voit muokata täällä. Katso <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Tekstitiedostot.</strong> Markdown-, HTML- ja pelkkä teksti -tiedostoja voi muokata paikan päällä painikkeilla <strong>Muokkaa Markdownia</strong>, <strong>Muokkaa HTML:ää</strong> tai <strong>Muokkaa tekstitiedostoa</strong>.",
         "<strong>Tiedoston uusi versio.</strong> Jos muokkaat tiedostoa toisessa sovelluksessa, valitse tiedoston valikosta <strong>Lähetä uusi versio…</strong> ja valitse tarkistettu tiedosto. Sen linkki ja versiohistoria pysyvät mukana.",
-        "<strong>Arkistot.</strong> .zip- tai muu arkisto näyttää sisältönsä kohdalla <strong>Näytä arkiston sisältö</strong>. <strong>Pura arkisto</strong> asettaa sisällön uuteen kansioon sen viereen."
+        "<strong>Arkistot.</strong> .zip- tai muu arkisto näyttää sisältönsä kohdalla <strong>View archive contents</strong>. <strong>Unarchive</strong> asettaa sisällön uuteen kansioon sen viereen. Voit säilyttää ZIP-tiedoston myöhempää lataamista varten. Alkuperäinen arkisto säilyy paikallaan purkamisen jälkeen."
       ]
     },
     "saveAttachment": {
@@ -123,12 +123,25 @@
         "Valitse kansio, johon voit kirjoittaa. Tallennettu tiedosto ottaa kyseisen kansion käyttöoikeussäännöt, joten tarkista, kuka voi lukea sen ennen tallentamista."
       ]
     },
+    "htmlMockups": {
+      "title": "HTML-mallit",
+      "text": [
+        "Lataa erillinen HTML-tiedosto, jos haluat esikatsella valmiiksi suunniteltua sivua. Valitse muokattava rautalankamalli, jos haluat agentin muuttavan sen sivuja ja yhteisiä komponentteja. Rautalankamallin sivut kirjoitetaan YAML-muodossa.",
+        "Dokumentit näyttää HTML-mallit ja rautalankamallit upotetussa esikatselussa. HTML-editori ei suorita JavaScriptiä. Kokeile vuorovaikutteisessa esikatselussa toimintoja, joiden JavaScript on sisällytetty suoraan erilliseen HTML-tiedostoon.",
+        "Päivitä olemassa oleva malli valitsemalla tiedoston valikosta <strong>Upload new version…</strong> ja sitten muokattu HTML-tiedosto. Linkki ja versiohistoria säilyvät."
+      ]
+    },
     "wireframes": {
       "title": "Wireframe-mallit",
       "text": [
         "Valitse <strong>Uusi</strong> → <strong>Wireframe</strong> luonnostellaksesi verkkosivuston tai sovelluksen. Seuraa esikatselussa olevia linkkejä tai siirry sivulle käyttämällä <strong>Tiedostot</strong>. Kun muutat <strong>Wireframe style</strong> -tyylin <strong>Cards</strong>- tai <strong>Lines</strong>-muotoon, se muuttaa sen kaikille, jotka avaavat metallikehyksen.",
-        "Paina <strong>Muokkaa agentin kanssa</strong> ja sano, mitä haluat muuttaa. Keskustelu on sinulle yksityinen. Tallennetut muokkaukset näkyvät kaikille, jotka voivat avata rautalankakehyksen.",
-        "Siirrä kopio valitsemalla <strong>Lataa .wf.zip</strong>. Valitse kohdekansiosta <strong>Uusi</strong> → <strong>Lähetä…</strong> ja valitse paketti. Tuotu teräskehys on muokattavissa ja sisältää sen jaetut komponentit."
+        "Paina <strong>Muokkaa agentin kanssa</strong> ja sano, mitä haluat muuttaa. Keskustelu on sinulle yksityinen. Tallennetut muokkaukset näkyvät kaikille, jotka voivat avata rautalankakehyksen."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Tuo rautalankamallipaketti",
+      "text": [
+        "Siirrä kopio valitsemalla <strong>Download .wf.zip</strong>. Valitse kohdekansiosta <strong>New</strong> → <strong>Upload…</strong> ja valitse paketti. Tuotu teräskehys on muokattavissa ja sisältää sen jaetut komponentit."
       ]
     },
     "versions": {
