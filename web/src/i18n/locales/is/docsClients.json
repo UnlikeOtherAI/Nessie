@@ -30,7 +30,7 @@
       "Opnið reikning til að yfirfara færslur hans. Stillið <strong>Fram til</strong> til að sjá stöðu hans á þeirri dagsetningu bókunar. Veljið <strong>Stjórna reikningi</strong> til að endurnefna, setja í geymslu eða virkja hann aftur. Ljúkið öllum eftirstandandi áætlunum áður en reikningurinn er settur í geymslu. Reikningurinn heldur sögu sinni og stöðu.",
       "Opnið færsluna sem þið viljið leiðrétta úr reikningnum eða úr <strong>Færslur</strong>. Fjarlægið fyrst allar paranir við bankayfirlit og athugið bæði reikninga vegna millifærslu. Veljið <strong>Mótfæra færslu</strong> eða <strong>Mótfæra millifærslu</strong> og skráið dagsetningu og ástæðu. Mótfærsla millifærslu jafnar báðar færslurnar út. Ef færslan kemur úr kvittun skal opna kvittunina til að leiðrétta hana.",
       "Farðu yfir beiðnir tengdra forrita í <strong>Samþykktum í sjóðbók</strong>.",
-      "Til að athuga vistaða aðgerð skaltu opna <strong>Fjármál</strong> › <strong>Færslur</strong> › <strong>Fletta upp fjárhagsaðgerð</strong> og slá inn upprunalegan aðgerðarlykil. Þú þarft heimild valda teymisins til að fletta upp aðgerðum og heimild til að skoða tengda færslu."
+      "Til að athuga vistaða aðgerð skaltu opna <strong>Fjármál</strong> › <strong>Mánaðarlok</strong> › <strong>Fletta upp fjárhagsaðgerð</strong> og slá inn upprunalegan aðgerðarlykil. Þú þarft heimild valda teymisins til að fletta upp aðgerðum og heimild til að skoða tengda færslu."
     ]
   },
   "financeCategories": {
@@ -38,12 +38,13 @@
     "steps": [
       "Opnið <strong>Stjórnun › Fjármál</strong> › <strong>Flokkar og merki</strong> til að bæta við, endurnefna, geyma eða endurheimta flokk eða merki. Geymd atriði haldast á fyrirliggjandi færslum en er ekki hægt að úthluta á nýjar færslur. Opnið flokk eða merki til að sjá færslur sem tengjast því.",
       "Í <strong>Færslur</strong> opnið þið færslu til að úthluta flokkum og merkjum. Til að skipta henni milli flokka skal slá inn fjárhæðir sem leggjast saman í upphaflegu fjárhæðina með sama formerki í gjaldmiðli færslunnar. Færslan heldur skrá yfir þessar breytingar.",
-      "Ferill flokka og merkja sýnir auðkenni notandans fyrir hverja nýja breytingu."
+      "Sagan sýnir hver breytti flokki eða merki ef nafnið er tiltækt."
     ]
   },
   "financeReceipts": {
     "title": "Skrá og bóka kostnaðarkvittun",
     "steps": [
+      "Síaðu kvittanir eftir stöðu. Veldu tímabil í færslum og staðfestu til að uppfæra listann.",
       "Opnið <strong>Fjármál</strong> › <strong>Kvittanir</strong>. Bætið við birgja ef þörf er á, veljið síðan <strong>Bæta við kvittun</strong> og hengið við upprunalega PDF-, JPEG- eða PNG-skrá, allt að 5 MiB. Skráið upphæðina og gjaldmiðilinn sem sýndur er á kvittuninni. Þú getur líka beðið um tillögu þegar þú bætir kvittuninni við. Þú getur líka tekið mynd af kvittuninni með símanum. Áður en þú vistar skaltu ganga úr skugga um að dagsetningin og heildarupphæðin séu læsilegar í forskoðuninni.",
       "Opnið vistuðu kvittunina og veljið <strong>Skrá kostnað</strong>. Veljið virkan reikning í gjaldmiðli kvittunarinnar og skráið raunverulega greiðsludagsetningu. Þið getið sótt upprunalegu kvittunina úr henni.",
       "Til að leiðrétta bókaða kvittun skal fyrst fjarlægja allar paranir við bankayfirlit úr færslunni. Opnið kvittunina, veljið <strong>Ógilda kvittun</strong> og skráið ástæðu og dagsetningu leiðréttingar. Upprunalega kvittunin og leiðréttingin haldast í <strong>Saga kvittana</strong>.",

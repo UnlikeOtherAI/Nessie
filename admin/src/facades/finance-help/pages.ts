@@ -86,7 +86,7 @@ export const financeHelpPage = (pathname: string, search = ''): FinanceHelpPageI
   if (root !== 'finance' || (live !== undefined && live !== 'live')) return 'unknown'
   if (!section) return 'home'
   const query = new URLSearchParams(search)
-  if (section === 'cash') return cashPage(rest, query)
+  if (section === 'cash') return cashPage(rest.at(-2) === 'edit' ? rest.slice(0, -2) : rest, query)
   if (section === 'general-ledger') return !rest.length && query.get('proposal') ? 'ledgerProposal' : ledgerPage(rest)
   if (section === 'invoices') return documentPage('invoice', rest)
   if (section === 'credits') return documentPage('credit', rest)

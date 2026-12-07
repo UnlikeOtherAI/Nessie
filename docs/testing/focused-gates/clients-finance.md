@@ -94,3 +94,17 @@ The bounded test:finance-native-setup --filter=@nessie/api gate selects core com
 issuer/series, first-setup reconciliation and actual two-waiter UUID/team-scope cases.
 Run the document, credit, authority and finalization gates separately from setup. Use an
 exclusive clients_finance database with the current Prisma migrations applied.
+
+
+The cash list workspace journey runs with `node admin/e2e/finance-journey/list-workspaces.mjs` on dictator.
+It drives the production router with a synthetic team at 1280 and 390 pixels. It covers editor links, reload,
+Stay and Discard, unapplied date changes, receipt status, bank and report panels, and cursor paging across a reload.
+Set `NAV_E2E_ADMIN_PORT` to an unused worktree port and `FINANCE_LIST_SHOTS_DIR` to capture the bank and report views.
+
+Cash editor links end in `/edit/:cashAction` under their owning list or account, schedule or template.
+The current team read determines which actions can open and submit. Private form values stay in memory.
+Receipt inventory accepts `receiptStatus=auto|unposted|posted|voided`; an omitted status reads every receipt.
+Automatic selection prefers awaiting entries in the searched period. All filtering precedes pagination.
+Classification requests opt into live actor names with `attribution=names`. Month end shows unconfirmed cash
+operations from this viewer and team on this device. Looking up a key rechecks recovery and target access and
+preserves the command's replay key.

@@ -1,8 +1,11 @@
 import { financeSettingsPath } from '../../../../navigation/finance-settings-paths'
-import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FinanceCashRecoveryKeySchema, type FinanceCashRecoveryReference } from '@nessie/schemas/finance-cash-recovery'
-import { cashPagePath, cashRecordPath } from '../../../../facades/finance-cash/presentation'
+import { readTeamContentContext } from '../../../../lib/team-content-context'
+import { markCashOperation } from '../../../../facades/finance-cash/uncertain-operations'
+import { cashRecordPath } from '../../../../facades/finance-cash/presentation'
 import { useCashRecoveryCapability, useCashRecoveryOperation } from '../../../../facades/finance-cash/recovery'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Input } from '../../../shared/FormControls'
@@ -29,19 +32,24 @@ function recordPath(target: FinanceCashRecoveryReference['target']) {
 export function CashOperationLookup() {
   const { t, i18n } = useTranslation('finance')
   const open = useOpenRoute()
-  const [input, setInput] = useState('')
-  const [key, setKey] = useState<string>()
+  const [params] = useSearchParams()
+  const initialKey = FinanceCashRecoveryKeySchema.safeParse(params.get('key')).data
+  const [input, setInput] = useState(initialKey ?? '')
+  const [key, setKey] = useState<string | undefined>(initialKey)
   const [invalid, setInvalid] = useState(false)
   const capability = useCashRecoveryCapability()
   const available = Boolean(capability.data?.available)
   const lookup = useCashRecoveryOperation(key, available)
   const result = available ? lookup.data : undefined
+  useEffect(() => {
+    if (result) markCashOperation(readTeamContentContext(), result.key, false)
+  }, [result])
   const path = result && recordPath(result.effect.target)
   const date = result && new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })
     .format(new Date(result.committedAt))
 
   return <div className="flex min-h-0 flex-1 flex-col" data-nessie-private>
-    <ScreenHeader title={t('cash.operationLookup')} onBack={() => { void open(cashPagePath('transactions')) }} />
+    <ScreenHeader title={t('cash.operationLookup')} onBack={() => { void open('/finance/live/month-end') }} />
     <PageBody>
       {capability.isLoading ? <p role="status">{t('cash.loading')}</p>
         : !available ? <p role="status">{t('cash.operationUnavailable')}</p> : <>

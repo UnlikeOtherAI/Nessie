@@ -69,7 +69,7 @@
     "invalidPeriod": "Choose a start date on or before the end date."
   },
   "cashLabels": {
-    "actor": "User ID",
+    "actor": "Changed by",
     "actorUnavailable": "Unavailable for this revision",
     "categories": "Categories",
     "tags": "Tags",
@@ -1717,7 +1717,7 @@
     "noSources": "No saved records of this type.",
     "reviewSource": "Review for posting",
     "backToSources": "Back to source review",
-    "posted": "Posted",
+    "posted": "In the books",
     "unposted": "Ready for review",
     "unmapped": "Needs an exact rate",
     "beforeOpening": "Before opening date",

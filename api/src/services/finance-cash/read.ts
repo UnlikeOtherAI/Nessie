@@ -24,13 +24,21 @@ export async function cashRows(db: Db, bookId: string, q: FinanceCashQuery): Pro
       rows: items.map(s => ({ id: s.id, title: s.name, reference: s.reference })) }
   }
   if (q.area === 'receipts') {
-    const where = { bookId, issuedOn: dates,
+    const criteria = { bookId, issuedOn: dates,
       ...(text && { OR: [{ label: text }, { receiptNumber: text }, { supplier: { name: text } }] }) }
+    const awaiting = { voidedAt: null, entries: { none: {} } }
+    const selectedReceiptStatus = q.receiptStatus === 'auto'
+      ? (await db.financeCashReceipt.findFirst({ where: { ...criteria, ...awaiting }, select: { id: true } }) ? 'unposted' : undefined)
+      : q.receiptStatus
+    const state = selectedReceiptStatus === 'voided' ? { voidedAt: { not: null } }
+      : selectedReceiptStatus === 'posted' ? { voidedAt: null, entries: { some: {} } }
+        : selectedReceiptStatus === 'unposted' ? awaiting : {}
+    const where = { ...criteria, ...state }
     const items = await db.financeCashReceipt.findMany({ where, ...page, orderBy: [{ issuedOn: 'desc' }, { id: 'asc' }],
       select: { id: true, label: true, issuedOn: true, amount: true, currency: true, filename: true, voidedAt: true,
         supplier: { select: { name: true } }, entries: { select: { id: true }, take: 1 },
         payableBill: { select: { id: true, supplierId: true } } } })
-    return { total: await db.financeCashReceipt.count({ where }), rows: items.map(r => ({ id: r.id, title: r.label,
+    return { selectedReceiptStatus, total: await db.financeCashReceipt.count({ where }), rows: items.map(r => ({ id: r.id, title: r.label,
       date: dayString(r.issuedOn), filename: r.filename, reference: r.supplier?.name, matched: r.entries.length > 0,
       payableBill: r.payableBill ?? undefined,
       receiptStatus: r.voidedAt ? 'voided' : r.entries.length ? 'posted' : 'unposted',
@@ -49,7 +57,11 @@ export async function cashRows(db: Db, bookId: string, q: FinanceCashQuery): Pro
     return account ? { ...result, selectedAccount: { id: account.id, title: account.name,
       archived: Boolean(account.archivedAt) } } : result
   }
-  if (q.area === 'schedules') return readCashSchedules(db, bookId, q, page)
+  if (q.area === 'schedules') {
+    const result = await readCashSchedules(db, bookId, q, page)
+    const account = q.accountId && await loadCashAccount(db, bookId, q.accountId)
+    return account ? { ...result, selectedAccount: { id: account.id, title: account.name } } : result
+  }
   if (q.area === 'reports') {
     // Keep net arithmetic in PostgreSQL numeric to retain all minor units.
     // A reversal reduces the original flow category on its own booking date.

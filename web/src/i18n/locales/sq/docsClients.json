@@ -30,7 +30,7 @@
       "Hapni një llogari për të shqyrtuar transaksionet e saj. Vendosni <strong>Deri më</strong> për ta parë gjendjen sipas asaj date kontabilizimi. Zgjidhni <strong>Menaxho llogarinë</strong> për ta riemërtuar, arkivuar ose riaktivizuar. Mbyllni planifikimet që i mbeten përpara arkivimit. Llogaria ruan historikun dhe gjendjen e saj.",
       "Nga llogaria ose nga <strong>Transaksionet</strong>, hapni regjistrimin që dëshironi të korrigjoni. Hiqni fillimisht çdo përputhje me pasqyrën bankare, duke kontrolluar të dyja llogaritë për një transfer. Zgjidhni <strong>Storno transaksionin</strong> ose <strong>Storno transfertën</strong>, dhe shkruani datën dhe arsyen. Storno krijon një regjistrim kompensues. Storno e transfertës kompenson të dy hyrjet. Nëse transaksioni vjen nga një dëftesë, hapeni dëftesën për ta korrigjuar.",
       "Shqyrtoni kërkesat nga programet e lidhura te <strong>Miratimet e librit të arkës</strong>.",
-      "Për të kontrolluar një veprim të ruajtur, hapni <strong>Financat</strong> › <strong>Transaksionet</strong> › <strong>Kërko një veprim financiar</strong> dhe vendosni çelësin origjinal. Ju duhet leja për rikuperimin e veprimeve në ekipin e zgjedhur dhe leja për të parë regjistrimin përkatës."
+      "Për të kontrolluar një veprim të ruajtur, hapni <strong>Financat</strong> › <strong>Mbyllja e muajit</strong> › <strong>Kërko një veprim financiar</strong> dhe vendosni çelësin origjinal. Ju duhet leja për rikuperimin e veprimeve në ekipin e zgjedhur dhe leja për të parë regjistrimin përkatës."
     ]
   },
   "financeCategories": {
@@ -38,12 +38,13 @@
     "steps": [
       "Hapni <strong>Administrimi › Financat</strong> › <strong>Kategoritë dhe etiketat</strong> për të shtuar, riemërtuar, arkivuar ose rikthyer një kategori ose etiketë. Elementët e arkivuar mbeten te transaksionet ekzistuese dhe nuk mund të caktohen për transaksione të reja. Hapni një kategori ose etiketë për të parë transaksionet përkatëse.",
       "Te <strong>Transaksionet</strong>, hapni një regjistrim për të caktuar kategoritë dhe etiketat. Për ta ndarë mes kategorive, shkruani shuma që mblidhen në shumën origjinale, duke ruajtur shenjën plus ose minus të transaksionit, në monedhën e transaksionit. Regjistrimi mban historikun e këtyre ndryshimeve.",
-      "Historiku i kategorive dhe etiketave tregon ID-në e përdoruesit për çdo ndryshim të ri."
+      "Historiku tregon se kush e ndryshoi një kategori ose etiketë, nëse emri është i disponueshëm."
     ]
   },
   "financeReceipts": {
     "title": "Arkivo dhe kontabilizo një dëftesë shpenzimi",
     "steps": [
+      "Filtroni faturat sipas statusit. Te transaksionet, zbatoni një interval datash për të përditësuar listën.",
       "Hapni <strong>Financat</strong> › <strong>Dëftesat</strong>. Shtoni furnitorin nëse nevojitet, pastaj zgjidhni <strong>Shto dëftesë</strong> dhe bashkëngjitni dokumentin origjinal PDF, JPEG ose PNG, deri në 5 MiB. Shkruani shumën dhe monedhën siç shfaqen në dëftesë. Mund të kërkoni një sugjerim edhe kur shtoni faturën. Faturën mund ta fotografoni edhe me telefon. Para se ta ruani, kontrolloni në pamjen paraprake nëse data dhe shuma totale lexohen qartë.",
       "Hapni dëftesën e ruajtur dhe zgjidhni <strong>Regjistro shpenzimin</strong>. Zgjidhni një llogari aktive në monedhën e dëftesës dhe shkruani datën aktuale të pagesës. Dokumentin origjinal mund ta shkarkoni nga dëftesa.",
       "Për të korrigjuar një dëftesë të kontabilizuar, hiqni fillimisht çdo përputhje me pasqyrën bankare nga transaksioni i saj. Hapni dëftesën, zgjidhni <strong>Anulo dëftesën</strong> dhe jepni një arsye dhe datën e korrigjimit. Origjinali dhe korrigjimi mbeten në <strong>Historiku i dëftesave</strong>.",

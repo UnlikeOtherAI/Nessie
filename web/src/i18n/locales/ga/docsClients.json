@@ -30,7 +30,7 @@
       "Oscail cuntas chun a idirbhearta a athbhreithniú. Socraigh <strong>Go dtí</strong> chun a iarmhéid ar dháta na hiontrála sin a fheiceáil. Roghnaigh <strong>Bainistigh cuntas</strong> chun é a athainmniú, a chartlannú nó a athghníomhachtú. Cuir deireadh leis na sceidil atá fágtha sula gcartlannaítear é. Coinníonn an cuntas a stair agus a iarmhéid.",
       "Ón gcuntas nó ó <strong>Idirbhearta</strong>, oscail an iontráil ba mhaith leat a cheartú. Bain aon mheaitseáil ráitis bainc ar dtús, agus seiceáil an dá chuntas le haghaidh aistrithe. Roghnaigh <strong>Aisiompaigh idirbheart</strong> nó <strong>Aisiompaigh aistriú</strong> agus cuir isteach an dáta agus an chúis. Cruthaíonn aisiompú iontráil chúitimh. Cruthaíonn aisiompú aistrithe ceann do gach ceann den dá iontráil. Má tháinig an idirbheart ó admháil, oscail an admháil chun é a cheartú.",
       "Déan athbhreithniú ar iarratais ó chláir nasctha i <strong>gCeaduithe an leabhair airgid</strong>.",
-      "Chun oibríocht shábháilte a sheiceáil, oscail <strong>Airgeadas</strong> › <strong>Idirbhearta</strong> › <strong>Aimsigh oibríocht airgeadais</strong> agus cuir isteach eochair bhunaidh na hoibríochta. Teastaíonn cead aisghabhála ón bhfoireann roghnaithe agus cead an taifead gaolmhar a fheiceáil."
+      "Chun oibríocht shábháilte a sheiceáil, oscail <strong>Airgeadas</strong> › <strong>Deireadh na míosa</strong> › <strong>Aimsigh oibríocht airgeadais</strong> agus cuir isteach eochair bhunaidh na hoibríochta. Teastaíonn cead aisghabhála ón bhfoireann roghnaithe agus cead an taifead gaolmhar a fheiceáil."
     ]
   },
   "financeCategories": {
@@ -38,12 +38,13 @@
     "steps": [
       "Oscail <strong>Riarachán › Airgeadas</strong> › <strong>Catagóirí agus clibeanna</strong> chun catagóir nó lipéad a chur leis, a athainmniú, a chartlannú nó a athchóiriú. Fanann míreanna cartlannaithe ar idirbhearta atá ann cheana, ach níl siad ar fáil le haghaidh sannadh nua. Oscail catagóir nó lipéad chun na hidirbhearta comhoiriúnacha a fheiceáil.",
       "In <strong>Idirbhearta</strong>, oscail iontráil chun catagóirí agus lipéid a shannadh. Chun í a roinnt idir catagóirí, cuir isteach méideanna a bhfuil a suim comhionann leis an mbunmhéid agus a chomhartha móide nó lúide in airgeadra an idirbhirt. Coinníonn an iontráil stair na n-athruithe seo.",
-      "Taispeánann stair na gcatagóirí agus na gclibeanna aitheantas an úsáideora do gach athrú nua."
+      "Taispeánann an stair cé a d’athraigh catagóir nó clib má tá an t-ainm ar fáil."
     ]
   },
   "financeReceipts": {
     "title": "Comhdaigh agus postáil admháil chaiteachais",
     "steps": [
+      "Scag admhálacha de réir stádais. Cuir raon dátaí i bhfeidhm sna hidirbhearta chun an liosta a nuashonrú.",
       "Oscail <strong>Airgeadas</strong> › <strong>Admhálacha</strong>. Cuir an soláthraí leis más gá, ansin roghnaigh <strong>Cuir admháil leis</strong> agus ceangail an bunchóip PDF, JPEG nó PNG, suas le 5 MiB. Cuir isteach an méid agus an t-airgeadra atá ar an admháil. Is féidir leat moladh a iarraidh agus an admháil á cur leis agat freisin. Is féidir leat grianghraf den admháil a ghlacadh le do ghuthán freisin. Sula sábhálann tú é, seiceáil sa réamhamharc go bhfuil an dáta agus an t-iomlán inléite.",
       "Oscail an admháil shábháilte agus roghnaigh <strong>Taifead caiteachas</strong>. Roghnaigh cuntas gníomhach san airgeadra céanna leis an admháil agus cuir isteach an dáta íocaíochta iarbhír. Is féidir leat an bunchóip a íoslódáil ón admháil.",
       "Chun admháil phostáilte a cheartú, bain aon mheaitseáil ráitis bainc óna idirbheart ar dtús. Oscail an admháil, roghnaigh <strong>Neamhbhailigh admháil</strong>, agus tabhair cúis agus dáta an cheartaithe. Fanann an bunchóip agus an ceartú i <strong>Stair na n-admhálacha</strong>.",

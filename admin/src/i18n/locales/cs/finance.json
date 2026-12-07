@@ -69,7 +69,7 @@
     "invalidPeriod": "Počáteční datum musí být nejpozději v den koncového data."
   },
   "cashLabels": {
-    "actor": "ID uživatele",
+    "actor": "Změnil(a)",
     "actorUnavailable": "U této revize není k dispozici",
     "categories": "Kategorie",
     "tags": "Štítky",

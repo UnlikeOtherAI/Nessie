@@ -30,7 +30,7 @@
       "Open an account to review its transactions. Set <strong>Through</strong> to see its balance as of that booking date. Choose <strong>Manage account</strong> to rename, archive or reactivate it. End its remaining schedules before archiving. The account keeps its history and balance.",
       "From the account or <strong>Transactions</strong>, open the entry you want to correct. Remove any bank statement match first, checking both accounts for a transfer. Choose <strong>Reverse transaction</strong> or <strong>Reverse transfer</strong> and enter the date and reason. A transfer reversal offsets both entries. If the transaction came from a receipt, open the receipt to correct it.",
       "Review requests from connected programs in <strong>Cash book approvals</strong>.",
-      "To check a saved operation, open <strong>Finance</strong> › <strong>Transactions</strong> › <strong>Look up a Finance operation</strong> and enter the original operation key. You need the selected team’s Finance operation recovery grant and permission to view the underlying record."
+      "To check a saved operation, open <strong>Finance</strong> › <strong>Month end</strong> › <strong>Look up a Finance operation</strong> and enter the original operation key. You need the selected team’s Finance operation recovery grant and permission to view the underlying record."
     ]
   },
   "financeCategories": {
@@ -38,12 +38,13 @@
     "steps": [
       "Open <strong>Admin › Finance</strong> › <strong>Categories and tags</strong> to add, rename, archive or restore a category or tag. Archived items stay on existing transactions and are unavailable for new assignments. Open a category or tag to see the matching transactions.",
       "In <strong>Transactions</strong>, open an entry to assign categories and tags. To split it between categories, enter amounts that add up to the original signed amount in the transaction’s currency. The entry keeps a history of these changes.",
-      "Open the category and tag history to see the user ID for each new change."
+      "The history shows who changed a category or tag when their name is available."
     ]
   },
   "financeReceipts": {
     "title": "File and post an expense receipt",
     "steps": [
+      "Filter receipts by status. Apply a date range in Transactions to update the list.",
       "Open <strong>Finance</strong> › <strong>Receipts</strong>. Add the supplier if needed, then choose <strong>Add receipt</strong> and attach the original PDF, JPEG or PNG, up to 5 MiB. Enter the amount and currency shown on the receipt. You can also request a suggestion when you add the receipt. On a phone, you can also take a receipt photo. Check that the date and total are legible in the preview before saving.",
       "Open the saved receipt and choose <strong>Record expense</strong>. Select an active account in the receipt’s currency and enter the actual payment date. You can download the original from the receipt.",
       "To correct a posted receipt, remove any bank statement match from its transaction first. Open the receipt, choose <strong>Void receipt</strong> and give a reason and correction date. The original and the correction stay in <strong>Receipt history</strong>.",

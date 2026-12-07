@@ -30,7 +30,7 @@
       "Iftaħ kont biex tirrevedi t-tranżazzjonijiet tiegħu. Issettja <strong>Sa</strong> biex tara l-bilanċ sa dik id-data tar-reġistrazzjoni. Agħżel <strong>Immaniġġja l-kont</strong> biex tbiddel l-isem, tarkivja jew terġa' tattiva. Qabel tarkivja, ittemm l-iskedi li jibqgħu. Il-kont iżomm l-istorja u l-bilanċ tiegħu.",
       "Mill-kont jew mit-<strong>Tranżazzjonijiet</strong>, iftaħ l-entrata li trid tikkoreġi. Qabel xejn, neħħi kwalunkwe qbil ma' dikjarazzjoni bankarja, u iċċekkja ż-żewġ kontijiet għal trasferiment. Agħżel <strong>Ibbilanċja t-tranżazzjoni</strong> jew <strong>Ibbilanċja t-trasferiment</strong> u daħħal id-data u r-raġuni. Ibbilanċjar ifisser kontro-entrata li tikkanċella l-effett tal-entrata oriġinali, u ibbilanċjar ta' trasferiment jagħmel dan għaż-żewġ entrati. Jekk it-tranżazzjoni ġejja minn riċevuta, iftaħ ir-riċevuta biex tikkoreġiha.",
       "Irrevedi t-talbiet mill-programmi konnessi f’<strong>Approvazzjonijiet tal-ktieb tal-flus</strong>.",
-      "Biex tiċċekkja operazzjoni ssejvjata, iftaħ <strong>Finanzi</strong> › <strong>Tranżazzjonijiet</strong> › <strong>Fittex operazzjoni finanzjarja</strong> u daħħal iċ-ċavetta oriġinali. Jeħtieġlek permess għall-irkupru ta’ operazzjonijiet fit-tim magħżul u permess biex tara r-rekord relatat."
+      "Biex tiċċekkja operazzjoni ssejvjata, iftaħ <strong>Finanzi</strong> › <strong>Għeluq tax-xahar</strong> › <strong>Fittex operazzjoni finanzjarja</strong> u daħħal iċ-ċavetta oriġinali. Jeħtieġlek permess għall-irkupru ta’ operazzjonijiet fit-tim magħżul u permess biex tara r-rekord relatat."
     ]
   },
   "financeCategories": {
@@ -38,12 +38,13 @@
     "steps": [
       "Iftaħ <strong>Amministrazzjoni › Finanzi</strong> › <strong>Kategoriji u tikketti</strong> biex iżżid, tbiddel isem, tarkivja jew terġa' tirkupra kategorija jew tikketta. L-oġġetti mtarkivjati jibqgħu fuq it-tranżazzjonijiet eżistenti u ma jkunux disponibbli għal assenjazzjonijiet ġodda. Iftaħ kategorija jew tikketta biex tara t-tranżazzjonijiet korrispondenti.",
       "Fi <strong>Tranżazzjonijiet</strong>, iftaħ ir-rekord biex tassenja kategoriji u tikketti. Biex tqassam ir-rekord bejn kategoriji, daħħal ammonti li jammontaw sal-ammont oriġinali bis-sinjal tiegħu fil-munita tat-tranżazzjoni. Ir-rekord iżomm storja ta' dawn il-bidliet.",
-      "L-istorja tal-kategoriji u t-tikketti turi l-ID tal-utent għal kull bidla ġdida."
+      "L-istorja turi min biddel kategorija jew tikketta jekk l-isem ikun disponibbli."
     ]
   },
   "financeReceipts": {
     "title": "Ħażen u ipposta riċevuta ta' spiża",
     "steps": [
+      "Iffiltra l-irċevuti skont l-istatus. Applika medda ta’ dati fit-tranżazzjonijiet biex taġġorna l-lista.",
       "Iftaħ <strong>Finanzi</strong> › <strong>Riċevuti</strong>. Żid il-fornitur jekk ikun meħtieġ, imbagħad agħżel <strong>Żid riċevuta</strong> u eħmeż il-PDF, JPEG jew PNG oriġinali, sa 5 MiB. Daħħal l-ammont u l-munita kif jidhru fuq ir-riċevuta. Tista’ titlob suġġeriment ukoll meta żżid l-irċevuta. Tista’ wkoll tieħu ritratt tal-irċevuta bit-telefon. Qabel issalvah, iċċekkja fil-previżjoni li d-data u l-ammont totali jinqraw sew.",
       "Iftaħ ir-riċevuta mħażna u agħżel <strong>Irrekord spiża</strong>. Agħżel kont attiv fl-istess munita tar-riċevuta u daħħal id-data attwali tal-ħlas. Tista' tniżżel l-oriġinal mir-riċevuta.",
       "Biex tikkoreġi riċevuta ppostjata, neħħi l-ebda qbil ma' dikjarazzjoni bankarja mit-tranżazzjoni tagħha qabel xejn. Iftaħ ir-riċevuta, agħżel <strong>Annulla riċevuta</strong> u agħti raġuni u data tal-korrezzjoni. Kemm l-oriġinal kif ukoll il-korrezzjoni jibqgħu fl-<strong>Istorja tar-riċevuti</strong>.",

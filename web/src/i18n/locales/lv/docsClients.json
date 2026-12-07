@@ -30,7 +30,7 @@
       "Atveriet kontu, lai pārskatītu tā darījumus. Iestatiet <strong>Līdz</strong>, lai redzētu tā atlikumu uz norādīto ieraksta datumu. Izvēlieties <strong>Pārvaldīt kontu</strong>, lai to pārdēvētu, arhivētu vai atkal aktivizētu. Pirms arhivēšanas izbeidziet visus tā atlikušos grafikus. Kontā saglabājas tā vēsture un atlikums.",
       "No konta vai no <strong>Darījumi</strong> atveriet ierakstu, kuru vēlaties labot. Vispirms noņemiet jebkādu sasaisti ar bankas izrakstu, pārbaudot abus kontus, ja tas ir pārskaitījums. Izvēlieties <strong>Stornēt darījumu</strong> vai <strong>Stornēt pārskaitījumu</strong> un ievadiet datumu un iemeslu. Pārskaitījuma storno ar pretējiem ierakstiem kompensē abus ierakstus. Ja darījums radies no čeka, atveriet čeku, lai to labotu.",
       "Pievienoto programmu pieprasījumus pārskatiet sadaļā <strong>Kases grāmatas apstiprinājumi</strong>.",
-      "Lai pārbaudītu saglabātu darbību, atveriet <strong>Finanses</strong> › <strong>Darījumi</strong> › <strong>Atrast finanšu darbību</strong> un ievadiet sākotnējo darbības atslēgu. Vajadzīga atlasītās komandas darbību atgūšanas atļauja un tiesības skatīt saistīto ierakstu."
+      "Lai pārbaudītu saglabātu darbību, atveriet <strong>Finanses</strong> › <strong>Mēneša slēgšana</strong> › <strong>Atrast finanšu darbību</strong> un ievadiet sākotnējo darbības atslēgu. Vajadzīga atlasītās komandas darbību atgūšanas atļauja un tiesības skatīt saistīto ierakstu."
     ]
   },
   "financeCategories": {
@@ -38,12 +38,13 @@
     "steps": [
       "Atveriet <strong>Administrācija › Finanses</strong> › <strong>Kategorijas un atzīmes</strong>, lai pievienotu, pārdēvētu, arhivētu vai atjaunotu kategoriju vai atzīmi. Arhivētie vienumi paliek esošajos darījumos un nav pieejami jaunām piešķiršanām. Atveriet kategoriju vai atzīmi, lai redzētu atbilstošos darījumus.",
       "Sadaļā <strong>Darījumi</strong> atveriet ierakstu, lai piešķirtu kategorijas un atzīmes. Lai to sadalītu starp kategorijām, ievadiet summas, kuru kopsumma atbilst sākotnējai summai ar zīmi darījuma valūtā. Ierakstā tiek saglabāta šo izmaiņu vēsture.",
-      "Kategoriju un birku vēsturē katrai jaunai izmaiņai ir redzams lietotāja ID."
+      "Vēsturē ir redzams, kurš mainīja kategoriju vai atzīmi, ja vārds ir pieejams."
     ]
   },
   "financeReceipts": {
     "title": "Ievadīt un reģistrēt izdevumu čeku",
     "steps": [
+      "Filtrējiet kvītis pēc statusa. Lai atjauninātu darījumu sarakstu, lietojiet datumu diapazonu.",
       "Atveriet <strong>Finanses</strong> › <strong>Čeki</strong>. Vajadzības gadījumā pievienojiet piegādātāju, pēc tam izvēlieties <strong>Pievienot čeku</strong> un pievienojiet oriģinālo PDF, JPEG vai PNG failu, līdz 5 MiB. Ievadiet čekā norādīto summu un valūtu. Ieteikumu varat pieprasīt arī čeka pievienošanas laikā. Čeku var arī nofotografēt ar tālruni. Pirms saglabāšanas priekšskatījumā pārbaudiet, vai datums un kopsumma ir salasāmi.",
       "Atveriet saglabāto čeku un izvēlieties <strong>Reģistrēt izdevumu</strong>. Izvēlieties aktīvo kontu čeka valūtā un ievadiet faktisko maksājuma datumu. Oriģinālu varat lejupielādēt no čeka.",
       "Lai labotu reģistrētu čeku, vispirms noņemiet bankas izraksta sasaisti no tā darījuma. Atveriet čeku, izvēlieties <strong>Anulēt čeku</strong> un norādiet iemeslu un labojuma datumu. Oriģināls un labojums paliek <strong>Čeku vēsturē</strong>.",

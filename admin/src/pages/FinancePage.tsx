@@ -2,6 +2,7 @@ import { FinanceSettingsRedirect } from '../navigation/FinanceSettingsRedirect'
 import { z } from 'zod'
 import { FinanceCashAreaSchema } from '@nessie/schemas/finance-cash'
 import { BankWorkspace } from '../components/features/finance/bank/BankWorkspace'
+import { CashListEditor } from '../components/features/finance/cash/CashListEditor'
 import { CashWorkspace } from '../components/features/finance/cash/CashWorkspace'
 import { CashTemplates } from '../components/features/finance/cash/CashTemplates'
 import { CashSchedules } from '../components/features/finance/cash/CashSchedules'
@@ -30,7 +31,7 @@ import { useOpenRoute } from '../navigation/useOpenRoute'
 
 const FinancePageContent = () => {
   const params = useParams()
-  const { pathname, search } = useLocation()
+  const { pathname } = useLocation()
   const { t } = useTranslation('finance')
   const admission = useFinanceClientAdmission()
   const open = useOpenRoute()
@@ -39,8 +40,9 @@ const FinancePageContent = () => {
   if (pathname === generalLedgerPath + '/accounts/new') return <FinanceSettingsRedirect section="ledger" add="account" />
   if (pathname === '/finance' || pathname === '/finance/live') return <FinanceNativeHome />
   if (pathname === generalLedgerPath || pathname.startsWith(generalLedgerPath + '/'))
-    return <GeneralLedgerWorkspace key={admission.identity + pathname + (pathname.endsWith('/sources') ? search : '')} />
+    return <GeneralLedgerWorkspace key={admission.identity + (params.journalId ?? 'ledger-views')} />
   if (params.cashArea === 'operations' && !params.cashRecordId) return <CashOperationLookup key={admission.identity} />
+  if (params.cashAction) return <CashListEditor key={admission.identity + pathname} />
   const cash = FinanceCashAreaSchema.safeParse(params.cashArea)
   if (cash.success && cash.data === 'templates') return <CashTemplates
     key={admission.identity + (params.cashRecordId ?? '')} recordId={params.cashRecordId} />
