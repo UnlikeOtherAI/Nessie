@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { ensureUoaPrincipalReference } from '@nessie/runtime'
 import { ConfigurableTeamSectionSchema } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
-import { listTeamMembers, withUoaRosterSubjectAssertion } from '../services/uoa-org-roster.js'
+import { listTeamMembers, withUoaRosterSubjectAssertion, type UoaRosterDeps } from '../services/uoa-org-roster.js'
 import { readTeamSectionPolicy } from '@nessie/db'
 import { readTeamInterface, resolveSelectedTeamManagement } from '@nessie/team-admin'
 import { sendMemberManagementError } from './member-management-errors.js'
@@ -13,7 +13,8 @@ import type { RouteDeps } from './types.js'
 const targetSchema = z.object({ teamId: z.string().uuid(), subject: z.string().min(1).max(200).optional() }).strict()
 const changeSchema = z.object({ section: ConfigurableTeamSectionSchema, allowed: z.boolean().nullable() }).strict()
 
-export function registerTeamSectionAccess(app: FastifyInstance, deps: RouteDeps) {
+export function registerTeamSectionAccess(app: FastifyInstance, deps: RouteDeps, transport: UoaRosterDeps = {}) {
+  const rosterDeps = { ...transport, assuranceResolver: transport.assuranceResolver ?? deps.uoaAssuranceResolver }
   const readTarget = async (request: FastifyRequest, reply: FastifyReply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return
@@ -27,7 +28,6 @@ export function registerTeamSectionAccess(app: FastifyInstance, deps: RouteDeps)
       sendApiError(reply, 409, 'TEAM_CHANGED', 'Select this team before managing section access.')
       return
     }
-    const rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver }
     if (await readTeamInterface(deps.prisma, target.teamId) === 'family') {
       sendApiError(reply, 400, 'WORK_TEAM_REQUIRED', 'Choose a work team to manage section access.')
       return
@@ -61,7 +61,7 @@ export function registerTeamSectionAccess(app: FastifyInstance, deps: RouteDeps)
       const cursors = new Set<string>()
       do {
         const page = await listTeamMembers(team, { status: 'ACTIVE', limit: 100, cursor }, read)
-        if (page.items.some(member => member.uoaSub === target.subject)) {
+        if (page.items.some(member => member.status === 'ACTIVE' && member.uoaSub === target.subject)) {
           const principal = request.method === 'GET'
             ? await deps.prisma.user.findUnique({ where: { uoaSub: target.subject }, select: { id: true } })
             : await ensureUoaPrincipalReference(deps.prisma, target.subject)
