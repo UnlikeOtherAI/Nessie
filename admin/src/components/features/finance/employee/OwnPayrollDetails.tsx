@@ -55,6 +55,7 @@ function EmploymentDetails({ employment, canUse, refresh }: {
   employment: Employment; canUse: () => boolean; refresh: () => void
 }) {
   const { t } = useTranslation('financePayroll')
+  const { t: policy } = useTranslation('payrollPolicy')
   const date = useDateLabel()
   const { term, requests, employer, employeeNumber } = employment
   const available = categories.filter(category =>
@@ -76,11 +77,14 @@ function EmploymentDetails({ employment, canUse, refresh }: {
       ] : []),
     ]} />
     {!term && <p>{t('needsTerms')}</p>}
-    {employment.tax.length > 0 && <Section title={t('details.tax')}>
-      <KeyValueList items={employment.tax.map(fact => ({
-        label: fact.label, value: <span>{typeof fact.value === 'boolean' ? t(fact.value ? 'details.yes' : 'details.no') :
-          String(fact.value)} · {date(fact.effectiveOn)}</span>,
-      }))} />
+    {term && employment.tax.length > 0 && <Section title={t('details.tax')}>
+      <KeyValueList items={employment.tax.map(fact => {
+        const key = `fields.${term.country}.${fact.key}`
+        const fallback = typeof fact.value === 'boolean' ? t(fact.value ? 'details.yes' : 'details.no') : String(fact.value)
+        const value = policy(`${key}.choices.v${String(fact.value).replaceAll('.', '_')}`, { defaultValue: fallback })
+        return { label: policy(`${key}.label`, { defaultValue: fact.label }),
+          value: <span>{value} · {date(fact.effectiveOn)}</span> }
+      })} />
     </Section>}
     {requesting && available.length > 0 && <RequestForm employmentId={employment.id} categories={available}
       canUse={canUse} refresh={refresh} close={() => setRequesting(false)} />}
