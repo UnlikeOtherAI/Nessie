@@ -6,7 +6,7 @@ import { PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider, type KnowledgePageRecord, type SpaceViewer } from '@nessie/knowledge'
 import { attributionFromActorContext, consumeActorHumanAuthority, type HumanAuthorityAdmission,
   type HumanAuthorityDecision, type HumanAuthorityReceipt } from '@nessie/runtime'
-import { AuthorizedActionContextSchema, starterWireframe } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, parseDocumentPackage, starterWireframe } from '@nessie/schemas'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { openPage } from '../src/mcp/tools/spreadsheet-access.js'
@@ -18,7 +18,7 @@ import { memoryFileService } from './support/memory-file-service.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
-databaseTest('external MCP transports opaque file versions and edits wireframes with source conflicts', async () => {
+databaseTest('external MCP transports opaque file versions and edits wireframes with source conflicts', async (t) => {
   const prisma = new PrismaClient()
   const organizationId = randomUUID()
   const userId = randomUUID()
@@ -65,6 +65,12 @@ databaseTest('external MCP transports opaque file versions and edits wireframes 
       const first = (result.content as Array<{ type: string; text?: string }>)[0]!
       return JSON.parse(first.text!) as Record<string, unknown>
     }
+    const readPackage = (args: Record<string, unknown>) => call('nessie_tool_run_read', {
+      name: 'nessie_doc_package_read', arguments: args,
+    })
+    const editPackage = (args: Record<string, unknown>) => call('nessie_tool_run_write', {
+      name: 'nessie_doc_package_edit', arguments: args,
+    })
     for (const [filename, mime, initial, edited] of [
       ['Report.pdf', 'application/pdf', '%PDF-1.4\nOriginal', '%PDF-1.4\nEdited'],
       ['Notes.md', 'text/markdown', '# Original\n\nČau!', '# Edited\n\nČau!'],
@@ -118,19 +124,85 @@ databaseTest('external MCP transports opaque file versions and edits wireframes 
       assert.ok(old, 'The previous version remains available')
       old.stream.destroy()
     }
+    const wireframe = starterWireframe({ title: 'Orders', home: 'Orders', about: 'Order detail', footer: 'ERP' })
+    const paths = ['content/pages/home.yaml', 'content/pages/about.yaml', 'content/components/footer.yaml']
+    const table = { id: 'orders_table', component: 'table', props: {
+      columns: [{ key: 'number', label: 'Order' }, { key: 'customer', label: 'Customer' },
+        { key: 'status', label: 'Status' }],
+      rows: [{ number: '2600145', customer: 'Print and Design', status: 'Ready', _route: 'about' },
+        ...Array.from({ length: 28 }, (_, index) => ({ number: String(2600146 + index),
+          customer: `Customer ${index + 1}`, status: 'In production', _route: 'home' }))],
+    } }
+    // Pages own their order tables. The shared module owns the footer's recent orders table.
+    for (const id of ['home', 'about']) {
+      wireframe.files[`content/pages/${id}.yaml`] = JSON.stringify({ documentType: 'page', specVersion: '1.1', id,
+        page: { id, template: 'main', viewport: { device: 'web' }, slots: [{ slotId: 'main', content: [table] }] },
+      }, null, 2)
+    }
+    wireframe.files[paths[2]!] = JSON.stringify({ documentType: 'components', specVersion: '1.1', id: 'footer_components',
+      components: { footer: { root: { ...table, id: 'recent_orders_table' } } },
+    }, null, 2)
     const packagePage = await provider.createPage({ organizationId, projectId: project.id, spaceId: space.id,
-      kind: 'package', title: 'Website', body: JSON.stringify(starterWireframe({
-        title: 'Website', home: 'Home', about: 'About', footer: 'Footer',
-      })), createdBy: userId, authorId: userId, authorType: 'user' })
-    const before = await call('nessie_doc_package_read', { pageId: packagePage.id })
-    const changed = await call('nessie_doc_package_edit', { pageId: packagePage.id, revision: before.revision,
-      operations: [{ type: 'set_mode', mode: 'line' }] })
+      kind: 'package', title: 'Orders', body: JSON.stringify(wireframe),
+      createdBy: userId, authorId: userId, authorType: 'user' })
+    const pageId = packagePage.id
+    assert.deepEqual((await readPackage({ pageId })).files, Object.keys(wireframe.files))
+    const find = '"_route": "about"'
+    const replace = '"_route": "home"'
+    const reads = paths.map(path => ({ path, find, maxChars: 300 }))
+    const legacy = await Promise.all(paths.map(path => readPackage({ pageId, path })))
+    const before = await readPackage({ pageId, reads })
+    assert.equal(before.revision, packagePage.revision)
+    const excerpts = before.reads as Array<{ path: string; offset: number; content: string; nextOffset: number }>
+    assert.deepEqual(excerpts.map(entry => entry.path), paths)
+    for (const excerpt of excerpts) {
+      assert.ok(excerpt.content.includes(find))
+      assert.equal(excerpt.content, wireframe.files[excerpt.path]!.slice(excerpt.offset, excerpt.nextOffset))
+    }
+    const continuation = { path: paths[0], offset: excerpts[0]!.nextOffset, maxChars: 300 }
+    assert.ok((await readPackage({ pageId, reads: [continuation] })).error)
+    const continued = await readPackage({ pageId, revision: before.revision, reads: [continuation,
+      { path: 'content/pages/missing.yaml' }, { path: paths[0], find: 'no such text' }] })
+    assert.deepEqual(continued.reads, [{ path: paths[0], offset: continuation.offset,
+      content: wireframe.files[paths[0]!]!.slice(continuation.offset, continuation.offset + 300),
+      nextOffset: continuation.offset + 300 }, { path: 'content/pages/missing.yaml', error: 'Package file not found.' },
+    { path: paths[0], error: 'Search text not found.' }])
+    const full = await readPackage({ pageId, reads: Array.from({ length: 16 }, (_, index) => ({ path: paths[index % 3] })) })
+    assert.equal((full.reads as Array<{ content: string }>).reduce((sum, read) => sum + read.content.length, 0), 24_000)
+
+    const sharedOperation = { type: 'edit_files', paths, find, replace }
+    const operations = [sharedOperation]
+    const legacyOperations = paths.map(path => ({ type: 'edit_file', path, find, replace }))
+    const expandedOverLimit = Array.from({ length: 22 }, () => sharedOperation)
+    assert.match(String((await editPackage({ pageId, revision: before.revision, operations: expandedOverLimit })).error), /64/)
+    assert.ok((await editPackage({ pageId, revision: before.revision, operations: [
+      ...operations, { type: 'edit_files', paths, find: replace, replace: find },
+    ] })).error, 'A repeated match aborts the whole edit')
+    assert.equal((await provider.getPage(organizationId, pageId))?.revision, before.revision)
+
+    const showBytes = (value: unknown) => Buffer.byteLength(JSON.stringify(value, null, 2))
+    const changed = await editPackage({ pageId, revision: before.revision, operations })
     assert.equal(changed.persisted, true, JSON.stringify(changed))
-    assert.equal((await call('nessie_doc_package_edit', { pageId: packagePage.id, revision: before.revision,
-      operations: [{ type: 'set_mode', mode: 'card' }] })).retryable, true)
+    const savedRevision = (changed.page as { revision: number }).revision
+    assert.equal(savedRevision, packagePage.revision + 1)
+    assert.equal((await editPackage({ pageId, revision: before.revision, operations })).retryable, true)
+    assert.equal((await readPackage({ pageId, revision: before.revision, reads })).retryable, true)
+    const after = await readPackage({ pageId, revision: savedRevision,
+      reads: reads.map(read => ({ ...read, find: '"customer": "Print and Design"' })) })
+    const saved = (await provider.getPage(organizationId, pageId))!.latestVersion!.body!
+    const expectedFiles = { ...wireframe.files }
+    for (const path of paths) expectedFiles[path] = expectedFiles[path]!.replace(find, replace)
+    assert.deepEqual(parseDocumentPackage(saved).files, expectedFiles)
+    assert.ok((after.reads as Array<{ content: string }>).every(entry => entry.content.includes(replace)))
+    const legacyAfter = await Promise.all(paths.map(path => readPackage({ pageId, path })))
+    const legacyBytes = [...legacy, ...legacyAfter].reduce((sum, read) => sum + showBytes(read), 0)
+    const batchBytes = showBytes(before) + showBytes(after)
+    assert.ok(batchBytes * 4 < legacyBytes)
+    assert.ok(showBytes(operations) < showBytes(legacyOperations))
+    t.diagnostic(`Three table files, read/edit/verify: 7 → 3 tool calls, ${legacyBytes} → ${batchBytes} read-response bytes, `
+      + `${showBytes(legacyOperations)} → ${showBytes(operations)} edit-operation bytes`)
     context.scopes = ['documents_read']
-    assert.ok((await call('nessie_doc_package_edit', { pageId: packagePage.id,
-      revision: 0, operations: [{ type: 'set_mode', mode: 'card' }] })).error)
+    assert.ok((await editPackage({ pageId, revision: savedRevision, operations })).error)
     context.scopes = ['documents_read', 'documents_write']
     const inaccessible = context.knowledge!.filterReadablePages
     const native = await provider.createPage({ organizationId, projectId: project.id, spaceId: space.id,
@@ -139,9 +211,12 @@ databaseTest('external MCP transports opaque file versions and edits wireframes 
       ({ ...page, publishedReadOnly: true }))
     assert.ok((await call('nessie_doc_update', { pageId: native.id, expectedRevision: native.revision,
       body: '<p>Forbidden</p>' })).error)
+    assert.ok((await editPackage({ pageId, revision: savedRevision, operations })).error)
     assert.equal((await provider.getPage(organizationId, native.id))?.latestVersion?.body, '<p>Original</p>')
     context.knowledge!.filterReadablePages = async () => []
-    assert.ok((await call('nessie_doc_package_read', { pageId: packagePage.id })).error)
+    const denied = await readPackage({ pageId, reads })
+    assert.ok(denied.error)
+    assert.equal(denied.reads, undefined)
     context.knowledge!.filterReadablePages = inaccessible
   } finally {
     await Promise.allSettled([client.close(), server.close()])
