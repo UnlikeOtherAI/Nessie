@@ -45,22 +45,37 @@ export function OwnPayslips({ query }: { query: ReturnType<typeof useOwnPayslips
   if (!query.data) return <p role="status">{t(query.isError ? 'employee.unavailable' : 'cash.loading')}</p>
   if (until > Date.now()) return <>
     <DataTable expandable={false} label={t('employee.payslips')} rows={query.data.rows} rowKey={row => row.id}
-      columns={[{ key: 'period', header: t('employee.period'), render: row =>
-        date.format(new Date(row.startOn)) + ' – ' + date.format(new Date(row.endOn)) },
-      { key: 'open', header: t('employee.payslips'), render: row => <button className="admin-button admin-button-secondary"
+      columns={[{ key: 'period', header: t('employee.period'), render: row => <span className="tabular-nums">
+        {date.format(new Date(row.startOn))} – {date.format(new Date(row.endOn))}</span> },
+      { key: 'open', align: 'right', headerSrOnly: true, header: t('common:attachment.download'),
+        render: row => <button className="admin-button admin-button-secondary"
         onClick={() => { if (query.canUse() && until > Date.now()) void downloadAuthedPath(payslipApi + '/' + row.id,
           'payslip.txt', session?.token ?? null).catch(() => setFailed(true)) }}>{t('employee.download')}</button> }]} />
     {failed && <p role="alert">{t('employee.unavailable')}</p>}
   </>
   return <form className="grid max-w-sm gap-4" onSubmit={e => { e.preventDefault(); void confirm(!challenge) }}>
-    <p>{t('employee.confirm')}</p>
-    {challenge && <FormField label={t('employee.code')}><Input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}"
-      required value={code} onChange={e => setCode(e.target.value)} /></FormField>}
-    {challenge?.twoFactorRequired && <FormField label={t('employee.second')}><Input inputMode="numeric" required pattern="[0-9]{6}"
-      value={second} onChange={e => setSecond(e.target.value)} /></FormField>}
-    <button disabled={busy} className="admin-button admin-button-primary">{t(challenge ? 'employee.verify' : 'employee.sendCode')}</button>
-    {challenge && <button type="button" disabled={busy} className="admin-button admin-button-secondary"
-      onClick={() => { void confirm(true) }}>{t('employee.sendCode')}</button>}
+    <div className="grid gap-1">
+      <h2 className="text-lg font-semibold">{t('employee.confirm')}</h2>
+      <p className="text-sm text-[color:var(--tx2)]">{t('employee.codeHelp')}</p>
+    </div>
+    {challenge && <>
+      <p role="status" className="text-sm">{!busy && !failed && t('employee.codeSent')}</p>
+      <FormField label={t('employee.code')}>
+        <Input style={{ maxWidth: '9rem' }} mono inputMode="numeric" autoComplete="one-time-code"
+          pattern="[0-9]{6}" maxLength={6} required value={code} onChange={e => setCode(e.target.value)} />
+      </FormField>
+    </>}
+    {challenge?.twoFactorRequired && <FormField label={t('employee.second')}>
+      <Input style={{ maxWidth: '9rem' }} mono inputMode="numeric" pattern="[0-9]{6}" maxLength={6}
+        required value={second} onChange={e => setSecond(e.target.value)} />
+    </FormField>}
+    <button disabled={busy} style={{ minHeight: 44 }}
+      className="admin-button admin-button-primary justify-self-start max-[399px]:w-full">
+      {t(challenge ? 'employee.verify' : 'employee.sendCode')}
+    </button>
+    {challenge && <button type="button" disabled={busy}
+      className="justify-self-start text-sm text-[color:var(--accent)] underline underline-offset-2"
+      onClick={() => { void confirm(true) }}>{t('employee.resend')}</button>}
     {failed && <p role="alert">{t('employee.verificationError')}</p>}
   </form>
 }
