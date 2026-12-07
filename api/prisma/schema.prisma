@@ -11311,6 +11311,7 @@ model McpOAuthClient {
 // message is a nullable scalar `messageId` set after upload when the message
 // is created; integrity is enforced at the application layer.
 model Attachment {
+  employeeReceiptOriginal FinanceEmployeeReceipt?
   financeCashReceiptOriginal FinanceCashReceipt?
   financeCashStatementOriginal FinanceCashStatement?
   financeRetainedFile FinanceRetainedFile?
@@ -19385,6 +19386,7 @@ model FinanceCashBook {
   templates      FinanceCashTemplate[]
   accounts       FinanceCashAccount[]
   suppliers      FinanceCashSupplier[]
+  employeeReceipts FinanceEmployeeReceipt[]
   receipts       FinanceCashReceipt[]
   operations     FinanceCashMutation[]
   reportingTimezone String @default("UTC") @map("reporting_timezone") @db.VarChar(30)
@@ -19510,7 +19512,48 @@ model FinanceCashSupplier {
   @@map("finance_cash_suppliers")
 }
 
+model FinancePayslipVerification {
+  sessionId String @id @map("session_id")
+  scopeHash String @map("scope_hash") @db.VarChar(64)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("finance_payslip_verifications")
+}
+
+model FinanceEmployeeReceipt {
+  id String @id @default(uuid()) @db.Uuid
+  bookId String @map("book_id") @db.Uuid
+  book FinanceCashBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  uoaSubject String @map("uoa_subject")
+  requestKey String @map("request_key") @db.Uuid
+  requestHash String @map("request_hash") @db.VarChar(64)
+  facts Json
+  state String @default("sent")
+  revision Int @default(1)
+  reason String?
+  reviewerId String? @map("reviewer_id") @db.Uuid
+  reviewedAt DateTime? @map("reviewed_at") @db.Timestamptz(3)
+  submittedAt DateTime @default(now()) @map("submitted_at") @db.Timestamptz(3)
+  filename String
+  mime String
+  originalSha256 String @map("original_sha256") @db.VarChar(64)
+  storedSha256 String @map("stored_sha256") @db.VarChar(71)
+  originalAttachmentId String @unique @map("original_attachment_id") @db.Uuid
+  originalAttachment Attachment @relation(fields: [originalAttachmentId], references: [id], onDelete: Restrict)
+  receiptId String? @map("receipt_id") @db.Uuid
+  receipt FinanceCashReceipt? @relation(fields: [bookId, receiptId], references: [bookId, id], onDelete: Restrict)
+
+  @@unique([bookId, uoaSubject, requestKey], map: "employee_receipt_request_key")
+  @@unique([bookId, uoaSubject, originalSha256], map: "employee_receipt_own_original")
+  @@unique([bookId, receiptId])
+  @@index([bookId, state, submittedAt])
+  @@map("finance_employee_receipts")
+}
+
 model FinanceCashReceipt {
+  employeeSubmission FinanceEmployeeReceipt?
+
   merchant   String?
   vatAmount  Decimal? @map("vat_amount") @db.Decimal(21, 3)
   id         String @id @default(uuid()) @db.Uuid
@@ -20462,6 +20505,8 @@ model PayrollTerm {
   basePay     Decimal @map("base_pay") @db.Decimal(21,3)
   employee    PayrollEmployee @relation(fields: [bookId, employeeId], references: [bookId,id], onDelete: Restrict)
   entries     PayrollEntry[]
+  timeRates   PayrollTimeRate[]
+  days        PayrollTimeDay[]
   @@unique([bookId, employeeId, effectiveOn])
   @@unique([bookId, employeeId, id])
   @@map("payroll_terms")
@@ -20482,6 +20527,7 @@ model PayrollPeriod {
   original        PayrollPeriod? @relation("PayrollCorrections", fields: [bookId, correctsPeriodId], references: [bookId, id], onDelete: NoAction, onUpdate: NoAction)
   corrections     PayrollPeriod[] @relation("PayrollCorrections")
   entries         PayrollEntry[]
+  days            PayrollTimeDay[]
   @@unique([bookId, id])
   @@index([bookId, endOn])
   @@map("payroll_periods")
@@ -20519,4 +20565,33 @@ model PayrollMutation {
   book        PayrollBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
   @@id([bookId, key])
   @@map("payroll_mutations")
+}
+
+model PayrollTimeRate {
+  termId     String @id @map("term_id") @db.Uuid
+  bookId     String @map("book_id") @db.Uuid
+  employeeId String @map("employee_id") @db.Uuid
+  rates      Json
+  term       PayrollTerm @relation(fields: [bookId, employeeId, termId], references: [bookId, employeeId, id], onDelete: Restrict)
+  @@map("payroll_time_rates")
+}
+
+model PayrollTimeDay {
+  id         String @id @default(uuid()) @db.Uuid
+  bookId     String @map("book_id") @db.Uuid
+  periodId   String @map("period_id") @db.Uuid
+  employeeId String @map("employee_id") @db.Uuid
+  termId     String @map("term_id") @db.Uuid
+  workedOn   DateTime @map("worked_on") @db.Date
+  revision   Int
+  hours      Json
+  leave      Json?
+  state      String
+  actorId    String @map("actor_id") @db.Uuid
+  source     Json
+  changedAt  DateTime @default(now()) @map("changed_at")
+  period     PayrollPeriod @relation(fields: [bookId, periodId], references: [bookId,id], onDelete: Restrict)
+  term       PayrollTerm @relation(fields: [bookId,employeeId,termId], references: [bookId,employeeId,id], onDelete: Restrict)
+  @@unique([bookId, periodId, employeeId, workedOn, revision])
+  @@map("payroll_time_days")
 }

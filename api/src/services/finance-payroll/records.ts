@@ -24,13 +24,13 @@ export const normalizePay = (currency: PayrollCurrency, amount: string) =>
   formatFinanceUnits(PAYROLL_PRECISION[currency], unitsOf(currency, amount))
 export function payrollAmounts(currency: PayrollCurrency, supplied: PayrollLine[], adjustment: boolean) {
   let earnings = 0n, deductions = 0n, liabilities = 0n
-  const lines = supplied.map(({ kind, label, amount }) => {
+  const lines = supplied.map(({ kind, label, amount, time }) => {
     const units = unitsOf(currency, amount)
     if (!adjustment && units < 0n && kind !== 'deduction') invalid()
     if (kind === 'earning') earnings += units
     else if (kind === 'deduction') deductions += units
     else liabilities += units
-    return { kind, label, amount: formatFinanceUnits(PAYROLL_PRECISION[currency], units) }
+    return { kind, label, ...(time && { time }), amount: formatFinanceUnits(PAYROLL_PRECISION[currency], units) }
   })
   if (!adjustment && deductions > earnings) invalid()
   return { lines, gross: formatFinanceUnits(PAYROLL_PRECISION[currency], earnings),
