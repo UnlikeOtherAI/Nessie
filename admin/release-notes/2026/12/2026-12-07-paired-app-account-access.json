@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Let paired apps use your current Nessie access",
+  "changes": [
+    "In Your settings › Security › Nessie MCP, turn on Let paired apps use my access for eligible existing and future connections. You can turn it off or revoke one app. Connected teams, OAuth token scopes and provider permissions still apply.",
+    "Paired apps can find saved-reply folders in Clients, prepare newsletter resends with draft permission and edit agent instructions with agent-edit permission.",
+    "Paired apps can import a workbook into Sheets. Finance readers can download a saved cash report, find receipt matches and preview a bank CSV.",
+    "The connection screen now shows read and write permissions separately and explains newsletter delivery, table edits, channel management and calendar changes."
+  ]
+}
