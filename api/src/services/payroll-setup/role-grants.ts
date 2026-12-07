@@ -49,10 +49,12 @@ export async function payrollDelegation(tx: Prisma.TransactionClient, actor: Aut
   const { organizationId, teamId } = actor.tenant, userId = actor.actor.actorId
   const admins = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM users WHERE id = ${userId}::uuid AND super_admin FOR SHARE`
   if (admins.length) return [...PayrollRoleSchema.options]
-  const team = await tx.team.findFirst({ where: { id: teamId!, project: { organizationId } }, select: { externalTeamId: true } })
+  const team = await tx.team.findFirst({ where: { id: teamId!, project: { organizationId } },
+    select: { externalTeamId: true } })
   if (!team) return []
   const role = team.externalTeamId ? actor.actionContext.uoaTeamRoles?.[team.externalTeamId]
-    : (await tx.teamMember.findUnique({ where: { teamId_userId: { teamId: teamId!, userId } }, select: { role: true } }))?.role
+    : (await tx.teamMember.findUnique({ where: { teamId_userId: { teamId: teamId!, userId } },
+      select: { role: true } }))?.role
   if (!isAdminRole(role)) return []
   const chain = buildScopeChain(financePolicyActor(actor))
   const rows = await loadRulesForChecks(tx, organizationId, [teamId!], [setup, people, run],

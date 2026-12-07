@@ -17,7 +17,8 @@ import { digest, entryRecord, missing, PayrollError, payslip, periodRecord, slip
 const view = payrollRules.runView
 const bookScope = (actor: AuthorizedActionContext) => ({ organizationId: actor.tenant.organizationId,
   teamId: actor.tenant.teamId! })
-async function recheckLimit(db: Prisma.TransactionClient, actor: AuthorizedActionContext, previous: string[] | null, accountant = false) {
+async function recheckLimit(db: Prisma.TransactionClient, actor: AuthorizedActionContext,
+  previous: string[] | null, accountant = false) {
   const limit = await payrollVisibilityLimit(db, bookScope(actor), actor.actor.actorId, accountant)
   if (limit !== null && (previous === null || previous.some(id => !limit.includes(id))))
     throw new FinanceNativeAccessError('policy_denied')
@@ -33,7 +34,8 @@ function accessRecord(actor: AuthorizedActionContext,
 }
 export async function payrollAccess(db: PrismaClient, actor: AuthorizedActionContext) {
   const grants = await payrollPermissions(db, actor)
-  return accessRecord(actor, grants, await payrollVisibilityLimit(db, bookScope(actor), actor.actor.actorId, true) !== null)
+  const limit = await payrollVisibilityLimit(db, bookScope(actor), actor.actor.actorId, true)
+  return accessRecord(actor, grants, limit !== null)
 }
 export async function payrollHome(db: PrismaClient, actor: AuthorizedActionContext) {
   const grants = await payrollPermissions(db, actor)
