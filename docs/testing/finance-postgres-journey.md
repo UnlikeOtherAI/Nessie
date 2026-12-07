@@ -87,9 +87,9 @@ is reachable. The runner blocks and reports any Finance write attempt.
 Open `/api/finance-journey/employee` on the same browser origin in a second,
 isolated Kelpie partition. The synthetic employee belongs to the same
 team as the operator and has no bookkeeping or payroll management grants.
-Open **Finance → My finance**. Submit a synthetic receipt and record its
-description. In the operator partition, open **Finance → Receipts → Expense
-review**, return that receipt with a reason, and check that the employee
+Open **Finance → My pay and expenses**. Submit a synthetic receipt and record its
+description. In the operator partition, open **Finance → Receipts → Receipts
+to check**, return that receipt with a reason, and check that the employee
 can read the reason and resubmit. Accept the edited submission as the
 operator and check the latest state in both partitions.
 
@@ -98,7 +98,7 @@ October payslip for that employee so the tab is present. Confirm that the
 initial screen requires identity verification before it shows any period or
 amount. The synthetic sign-in does not provide an external UOA verification
 challenge. The operator can inspect the issued run through **Finance →
-Payroll → Payroll runs** and review the employer in Payroll setup.
+Payroll → Pay runs** and review the employer in Payroll setup.
 
 ## Prepare, deliver and allocate
 
