@@ -19,6 +19,7 @@ import { readCashReceipt, readCashReceiptOriginal } from '../services/finance-ca
 import { legacyReceiptDetail, omitPrintedDetails } from '../services/finance-cash/receipt-contract.js'
 import { registerFinanceReportingRoutes } from './finance-reporting.js'
 import { registerFinanceCashReportRoutes } from './finance-cash-reports.js'
+import { registerPayrollRoutes } from './finance-payroll.js'
 import { registerFinancePayableRoutes } from './finance-payables.js'
 import { readCashReportPayables } from '../services/finance-payables/service.js'
 import type { RouteDeps } from './types.js'
@@ -52,6 +53,7 @@ export function registerFinanceCashRoutes(app: FastifyInstance, deps: RouteDeps,
   registerFinanceReportingRoutes(app, deps)
   registerFinanceCashReportRoutes(app, deps, readCashReportPayables)
   registerFinancePayableRoutes(app, deps)
+  registerPayrollRoutes(app, deps)
   registerFinanceCashClassificationRoutes(app, deps)
   registerFinanceCashEffectRoutes(app, deps)
   registerFinanceCashRecoveryRoutes(app, deps)
