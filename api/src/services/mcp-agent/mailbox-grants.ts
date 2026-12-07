@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto'
+import { isLiveCommsTeamMember } from '@nessie/runtime'
 import type { AgentAccessScope, Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
@@ -92,6 +94,11 @@ const credentialReaches = (
   teamId: string,
 ): boolean => credential.teamId === teamId || credential.teams.some((team) => team.teamId === teamId)
 
+/** This admission-only flag is refreshed when MCP rechecks the credential. */
+export const inheritsPersonalAccess = (actor: AuthorizedActionContext): boolean =>
+  actor.actor.actorType === 'user' && Boolean(actor.actionContext.agentCredentialId)
+  && (actor.actionContext as { inheritPersonalAccess?: boolean }).inheritPersonalAccess === true
+
 /**
  * The live mailboxes the calling program may read in the actor's selected
  * team. The actor is the admitted context of an MCP call, so it carries the
@@ -113,8 +120,21 @@ export const listGrantedMailboxes = async (
       userId: mailActor.userId,
     },
   })
-  if (!credential?.scopes.includes('mail_read') || (!credential.allTeams && !credentialReaches(credential, mailActor.teamId))) return []
-  return liveGrants(prisma, { actor: mailActor, credentialId, teamId: mailActor.teamId })
+  if (!credential || (!credential.allTeams && !credentialReaches(credential, mailActor.teamId))) return []
+  const explicit = credential.scopes.includes('mail_read')
+    ? await liveGrants(prisma, { actor: mailActor, credentialId, teamId: mailActor.teamId }) : []
+  if (!inheritsPersonalAccess(actor) || !await isLiveCommsTeamMember(prisma, mailActor)) return explicit
+  const selected = new Set(explicit.map(({ source, accountId }) => `${source}:${accountId}`))
+  const inherited = (await readableMailboxBindings(prisma, mailActor)).flatMap(binding => {
+    if (selected.has(`${binding.source}:${binding.accountId}`)) return []
+    const grantId = createHash('sha256').update(JSON.stringify([
+      credentialId, mailActor.organizationId, mailActor.teamId, binding.source, binding.accountId,
+      binding.sourceRevision, binding.ownerUserId, binding.providerAccountId,
+    ])).digest('base64url')
+    const { accountId, address, label, scope, source } = binding
+    return [{ accountId, address, grantId, label, scope, source }]
+  })
+  return [...explicit, ...inherited]
 }
 
 /**

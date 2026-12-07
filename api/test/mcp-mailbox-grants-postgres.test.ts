@@ -24,6 +24,8 @@ import {
   startDeviceAuthorization,
 } from '../src/services/mcp-agent/device-authorization.js'
 import { refreshAgentAccessCredential } from '../src/services/mcp-agent/oauth-tokens.js'
+import { clientsMailboxConnectTools } from '../src/mcp/tools/clients-mailbox-connect.js'
+import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { listCredentialMailboxesForOwner, listGrantedMailboxes } from '../src/services/mcp-agent/mailbox-grants.js'
 import {
   listSelectableMailboxes,
@@ -359,4 +361,48 @@ dbTest('OAuth requests mail_read on omitted scope, narrows explicit scope, and g
   const narrowed = await refreshAgentAccessCredential(f.prisma, { client,
     refreshToken: refreshed.kind === 'issued' ? refreshed.credential.refreshToken! : '', scope: 'mail_read calendar_write' })
   assert.equal(narrowed.kind, 'invalid_scope')
+})
+
+dbTest('account inheritance follows current mail rights, membership and credential revocation', async t => {
+  const f = await fixture(t)
+  const issued = await pairDevice(f, { approved: ['clients_read'], requested: ['clients_read'] })
+  const restricted = f.actorIn(f.owner.id, f.team.id, f.project.id, issued.credential.id)
+  const inherited = { ...restricted, actionContext: { ...restricted.actionContext, inheritPersonalAccess: true } }
+  const ids = async () => new Set((await listGrantedMailboxes(f.prisma, inherited)).map(row => row.accountId))
+  assert.deepEqual(await listGrantedMailboxes(f.prisma, restricted), [])
+  assert.deepEqual(await ids(), new Set([f.personal.id, f.shared.id, f.gmail.id]))
+  await f.prisma.commsConnection.update({ where: { id: f.gmail.id }, data: { disabledCapabilities: ['gmail.read'] } })
+  await f.prisma.mailboxConnection.update({ where: { id: f.personal.id }, data: { status: 'disabled' } })
+  assert.deepEqual(await ids(), new Set([f.shared.id]))
+  const membership = { teamId: f.team.id, userId: f.owner.id }
+  await f.prisma.teamMember.deleteMany({ where: membership })
+  assert.deepEqual(await ids(), new Set())
+  await f.prisma.teamMember.create({ data: { ...membership, role: 'member' } })
+  assert.deepEqual(await ids(), new Set([f.shared.id]))
+  await f.prisma.agentAccessCredential.update({ where: { id: issued.credential.id }, data: { revokedAt: new Date() } })
+  assert.deepEqual(await ids(), new Set())
+})
+
+dbTest('OAuth result discovery is specific to the initiating program and live receipt', async t => {
+  const f = await fixture(t)
+  const issued = await pairDevice(f, { approved: ['clients_read'], requested: ['clients_read'] })
+  const actorContext = f.actorIn(f.owner.id, f.team.id, f.project.id, issued.credential.id)
+  const result = clientsMailboxConnectTools().find(tool => tool.name.endsWith('_result_get'))!
+  const call = () => result.run({ prisma: f.prisma, actorContext, scopes: ['clients_read'] } as McpToolContext,
+    { provider: 'google' }) as Promise<{ connections: { id: string }[] }>
+  const ids = async () => (await call()).connections.map(connection => connection.id)
+  assert.deepEqual(await ids(), [])
+  const token = randomUUID()
+  const payload = { teamId: f.team.id, createdConnectionId: f.gmail.id,
+    authorizationOrigin: { actionContext: { agentCredentialId: randomUUID() } } }
+  await f.prisma.commsOAuthState.create({ data: {
+    token, organizationId: f.organization.id, userId: f.owner.id, provider: 'google',
+    consumedAt: new Date(), expiresAt: new Date(Date.now() + 60_000), payload,
+  } })
+  assert.deepEqual(await ids(), [])
+  payload.authorizationOrigin.actionContext.agentCredentialId = issued.credential.id
+  await f.prisma.commsOAuthState.update({ where: { token }, data: { payload } })
+  assert.deepEqual(await ids(), [f.gmail.id])
+  await f.prisma.commsConnection.update({ where: { id: f.gmail.id }, data: { authorizationRevision: { increment: 1 } } })
+  assert.deepEqual(await ids(), [])
 })

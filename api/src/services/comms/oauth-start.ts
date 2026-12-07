@@ -35,6 +35,7 @@ const OAUTH_STATE_TTL_MS = 10 * 60 * 1000
  */
 export type CommsOAuthStatePayload = {
   mailboxTransferId?: string
+  createdConnectionId?: string
   authorizationOrigin?: AuthorizedActionContext
   redirectUri?: string
   /** The team the flow was started in: the account becomes that team's. */
