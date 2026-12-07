@@ -113,7 +113,7 @@
         "<strong>Spreadsheeti failid.</strong> Üleslaaditud fail .xlsx, .csv või .tsv muutub spreadsheetiks, mida saad siin muuta. Vaata <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Tekstifailid.</strong> Markdowni, HTML-i ja lihttekstifaile saab muuta kohapeal nuppudega <strong>Muuda Markdowni</strong>, <strong>Muuda HTML-i</strong> või <strong>Muuda tekstifaili</strong>.",
         "<strong>Faili uus versioon.</strong> Kui muudad faili mõnes teises rakenduses, vali faili menüüst <strong>Upload new version…</strong> ja vali muudetud fail. Selle link ja versiooniajalugu jäävad alles.",
-        "<strong>Arhiivid.</strong> .zip või muu arhiiv näitab oma sisu nupuga <strong>Vaata arhiivi sisu</strong>. <strong>Paki lahti</strong> paneb need uude kausta selle kõrvale."
+        "<strong>Arhiivid.</strong> .zip või muu arhiiv näitab oma sisu nupuga <strong>View archive contents</strong>. <strong>Unarchive</strong> paneb need uude kausta selle kõrvale. Võid ZIP-faili alles hoida ja hiljem alla laadida. Algne arhiiv jääb alles ka pärast lahtipakkimist."
       ]
     },
     "saveAttachment": {
@@ -123,11 +123,24 @@
         "Vali kaust, kuhu saad kirjutada. Salvestatud fail võtab selle kausta juurdepääsureeglid, seega kontrolli enne salvestamist, kes seda lugeda saab."
       ]
     },
+    "htmlMockups": {
+      "title": "HTML-maketid",
+      "text": [
+        "Laadi üles eraldiseisev HTML-fail, kui sul on juba kujundatud leht, mida soovid vaadata. Vali muudetav sõrestikmudel, kui soovid, et agent muudaks selle lehti ja ühiseid komponente. Sõrestikmudeli lehed on YAML-vormingus.",
+        "Dokumendid kuvab HTML-makette ja sõrestikmudeleid eelvaateraamis. HTML-redaktor JavaScripti ei käivita. Kasuta interaktiivset eelvaadet, et proovida juhtelemente, mille JavaScript on eraldiseisvasse HTML-faili sisse kirjutatud.",
+        "Olemasoleva maketi uuendamiseks vali faili menüüst <strong>Upload new version…</strong> ja seejärel muudetud HTML-fail. Link ja versiooniajalugu säilivad."
+      ]
+    },
     "wireframes": {
       "title": "Vaateraamid",
       "text": [
         "Veebisaidi või rakenduse visandamiseks vali <strong>New</strong> → <strong>Wireframe</strong>. Järgi eelvaate linke või kasuta lehele hüppamiseks <strong>Files</strong>. <strong>Wireframe style</strong>-i muutmine väärtuseks <strong>Cards</strong> või <strong>Lines</strong> muudab seda kõigi jaoks, kes traatraami avavad.",
-        "Vajuta <strong>Edit with agent</strong> ja ütle, mida muuta. Vestlus on ainult sinule nähtav. Salvestatud muudatused ilmuvad kõigile, kes saavad traatraami avada.",
+        "Vajuta <strong>Edit with agent</strong> ja ütle, mida muuta. Vestlus on ainult sinule nähtav. Salvestatud muudatused ilmuvad kõigile, kes saavad traatraami avada."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Sõrestikmudeli paketi importimine",
+      "text": [
         "Koopia teisaldamiseks vali <strong>Download .wf.zip</strong>. Sihtkaustas vali <strong>New</strong> → <strong>Upload…</strong> ja vali pakett. Imporditud traatraam on muudetav ja sisaldab jagatud komponente."
       ]
     },

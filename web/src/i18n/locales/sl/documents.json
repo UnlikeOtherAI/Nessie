@@ -113,7 +113,7 @@
         "<strong>Datoteke spreadsheetov.</strong> Naložena datoteka .xlsx, .csv ali .tsv postane spreadsheet, ki ga tu lahko urejate. Glejte <spreadsheets>Spreadsheeti</spreadsheets>.",
         "<strong>Besedilne datoteke.</strong> Datoteke Markdown, HTML in navadnega besedila je mogoče urejati na mestu z <strong>Uredi Markdown</strong>, <strong>Uredi HTML</strong> ali <strong>Uredi besedilno datoteko</strong>.",
         "<strong>Nova različica datoteke.</strong> Če datoteko uredite v drugi aplikaciji, v njenem meniju izberite <strong>Naloži novo različico…</strong> in izberite popravljeno datoteko. Njena povezava in zgodovina različic ostaneta z njo.",
-        "<strong>Arhivi.</strong> Datoteka .zip ali drug arhiv pokaže svojo vsebino z <strong>Poglej vsebino arhiva</strong>. <strong>Razarhiviraj</strong> jo da v novo mapo ob njem."
+        "<strong>Arhivi.</strong> Datoteka .zip ali drug arhiv pokaže svojo vsebino z <strong>View archive contents</strong>. <strong>Unarchive</strong> jo da v novo mapo ob njem. Datoteko ZIP lahko obdržite za poznejši prenos. Izvirni arhiv po razširitvi ostane na mestu."
       ]
     },
     "saveAttachment": {
@@ -123,12 +123,25 @@
         "Izberite mapo, v katero lahko pišete. Shranjena datoteka prevzame pravila dostopa te mape, zato pred shranjevanjem preverite, kdo jo lahko bere."
       ]
     },
+    "htmlMockups": {
+      "title": "Makete HTML",
+      "text": [
+        "Naložite samostojno datoteko HTML, če si želite ogledati že oblikovano stran. Izberite žični model, ki ga je mogoče urejati, če želite, da agent spreminja njegove strani in skupne komponente. Strani žičnega modela so zapisane v obliki YAML.",
+        "Dokumenti prikazujejo makete HTML in žične modele v vdelanem predogledu. Urejevalnik HTML ne izvaja JavaScripta. Z interaktivnim predogledom preizkusite kontrolnike, ki uporabljajo JavaScript, vdelan neposredno v samostojno datoteko HTML.",
+        "Če želite posodobiti obstoječo maketo, v meniju datoteke izberite <strong>Upload new version…</strong> in nato spremenjeno datoteko HTML. Povezava in zgodovina različic se ohranita."
+      ]
+    },
     "wireframes": {
       "title": "Ogrodja",
       "text": [
         "Izberite <strong>Nova</strong> → <strong>Žični model</strong>, da skicirate spletno mesto ali aplikacijo. Sledite povezavam v predogledu ali uporabite <strong>Datoteke</strong>, da skočite na stran. Če <strong>Slog žičnega modela</strong> spremenite v <strong>Kartice</strong> ali <strong>Črte</strong>, se sprememba prikaže vsem, ki odprejo žični model.",
-        "Pritisnite <strong>Uredi z agentom</strong> in povejte, kaj želite spremeniti. Pogovor je zaseben za vas. Shranjene spremembe se prikažejo vsem, ki lahko odprejo žični model.",
-        "Če želite premakniti kopijo, izberite <strong>Prenesi .wf.zip</strong>. V ciljni mapi izberite <strong>Nova</strong> → <strong>Naloži…</strong> in izberite paket. Uvoženi žični model je mogoče urejati in vključuje njegove skupne komponente."
+        "Pritisnite <strong>Uredi z agentom</strong> in povejte, kaj želite spremeniti. Pogovor je zaseben za vas. Shranjene spremembe se prikažejo vsem, ki lahko odprejo žični model."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Uvoz paketa žičnega modela",
+      "text": [
+        "Če želite premakniti kopijo, izberite <strong>Download .wf.zip</strong>. V ciljni mapi izberite <strong>New</strong> → <strong>Upload…</strong> in izberite paket. Uvoženi žični model je mogoče urejati in vključuje njegove skupne komponente."
       ]
     },
     "versions": {

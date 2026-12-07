@@ -113,7 +113,7 @@
         "<strong>Spreadsheet-fájlok.</strong> A feltöltött .xlsx-, .csv- vagy .tsv-fájl itt szerkeszthető spreadsheetté válik. Lásd: <spreadsheets>Spreadsheetek</spreadsheets>.",
         "<strong>Szövegfájlok.</strong> A Markdown-, HTML- és egyszerű szövegfájlok helyben szerkeszthetők a <strong>Markdown szerkesztése</strong>, <strong>HTML szerkesztése</strong> vagy <strong>Szövegfájl szerkesztése</strong> gombbal.",
         "<strong>Egy fájl új verziója.</strong> Ha másik alkalmazásban szerkesztesz egy fájlt, válaszd a fájl menüjében az <strong>Új verzió feltöltése…</strong> lehetőséget, és válaszd ki a módosított fájlt. A hivatkozása és verzióelőzményei megmaradnak.",
-        "<strong>Archívumok.</strong> Egy .zip vagy más archívum az <strong>Archívum tartalmának megtekintése</strong> gombbal mutatja a tartalmát. A <strong>Kicsomagolás</strong> egy új mappába teszi mellé."
+        "<strong>Archívumok.</strong> Egy .zip vagy más archívum az <strong>View archive contents</strong> gombbal mutatja a tartalmát. A <strong>Unarchive</strong> egy új mappába teszi mellé. A ZIP-fájlt megtarthatod későbbi letöltéshez. Az eredeti archívum kicsomagolás után is a helyén marad."
       ]
     },
     "saveAttachment": {
@@ -123,12 +123,25 @@
         "Válassz egy írható mappát. A mentett fájl átveszi a mappa hozzáférési szabályait, ezért mentés előtt ellenőrizd, ki olvashatja."
       ]
     },
+    "htmlMockups": {
+      "title": "HTML-makettek",
+      "text": [
+        "Tölts fel önálló HTML-fájlt, ha egy már megtervezett oldalt szeretnél megnézni. Válassz szerkeszthető drótvázat, ha azt szeretnéd, hogy egy ügynök módosíthassa az oldalakat és a közös komponenseket. A drótváz oldalai YAML-formátumban készülnek.",
+        "A Dokumentumok előnézeti keretben jeleníti meg a HTML-maketteket és a drótvázakat. A HTML-szerkesztő nem futtat JavaScriptet. Az interaktív előnézetben próbálhatod ki az önálló HTML-fájlba beágyazott JavaScriptet használó vezérlőelemeket.",
+        "Meglévő makett frissítéséhez válaszd a fájl menüjében a(z) <strong>Upload new version…</strong> lehetőséget, majd jelöld ki a módosított HTML-fájlt. A hivatkozás és a verzióelőzmények megmaradnak."
+      ]
+    },
     "wireframes": {
       "title": "Wireframe-ek",
       "text": [
         "Válaszd az <strong>Új</strong> → <strong>Drótváz</strong> lehetőséget egy webhely vagy alkalmazás vázlatának elkészítéséhez. Kövesd az előnézet hivatkozásait, vagy az oldalra ugráshoz használd a <strong>Fájlok</strong> lehetőséget. A <strong>Drótváz stílusa</strong> <strong>Kártyák</strong> vagy <strong>Vonalak</strong> értékre állítása minden megnyitónál módosítja a megjelenést.",
-        "Nyomd meg a <strong>Szerkesztés ügynökkel</strong> gombot, és írd le, mit kell módosítani. A beszélgetés csak neked privát. A mentett módosítások mindenki számára megjelennek, aki meg tudja nyitni a drótvázat.",
-        "Másolat áthelyezéséhez válaszd a <strong>.wf.zip letöltése</strong> lehetőséget. A célmappában válaszd az <strong>Új</strong> → <strong>Feltöltés…</strong> lehetőséget, majd válaszd ki a csomagot. Az importált drótváz szerkeszthető, és tartalmazza a megosztott komponenseit."
+        "Nyomd meg a <strong>Szerkesztés ügynökkel</strong> gombot, és írd le, mit kell módosítani. A beszélgetés csak neked privát. A mentett módosítások mindenki számára megjelennek, aki meg tudja nyitni a drótvázat."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Drótvázcsomag importálása",
+      "text": [
+        "Másolat áthelyezéséhez válaszd a <strong>Download .wf.zip</strong> lehetőséget. A célmappában válaszd az <strong>New</strong> → <strong>Upload…</strong> lehetőséget, majd válaszd ki a csomagot. Az importált drótváz szerkeszthető, és tartalmazza a megosztott komponenseit."
       ]
     },
     "versions": {

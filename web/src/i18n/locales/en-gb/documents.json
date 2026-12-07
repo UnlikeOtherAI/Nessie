@@ -113,7 +113,7 @@
         "<strong>Spreadsheet files.</strong> An uploaded .xlsx, .csv or .tsv file becomes a spreadsheet you can edit here. See <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Text files.</strong> Markdown, HTML and plain text files can be edited in place with <strong>Edit Markdown</strong>, <strong>Edit HTML</strong> or <strong>Edit text file</strong>.",
         "<strong>A new version of a file.</strong> If you edit a file in another app, choose <strong>Upload new version…</strong> from the file’s menu and select the revised file. Its link and version history stay with it.",
-        "<strong>Archives.</strong> A .zip or other archive shows its contents with <strong>View archive contents</strong>. <strong>Unarchive</strong> puts them in a new folder beside it."
+        "<strong>Archives.</strong> Upload a .zip to keep the files together for later download. Choose <strong>View archive contents</strong> to see what it contains. To extract the files into a new folder beside the original archive, choose <strong>Unarchive</strong>."
       ]
     },
     "saveAttachment": {
@@ -123,12 +123,25 @@
         "Choose a folder you can write to. The saved file takes that folder’s access rules, so check who can read it before saving."
       ]
     },
+    "htmlMockups": {
+      "title": "HTML mockups",
+      "text": [
+        "Upload a standalone HTML file if you already have a designed page to preview. Choose an editable wireframe if you want an agent to change its pages and shared components. Wireframe pages are written in YAML.",
+        "Documents shows HTML mockups and wireframes in an embedded preview. The HTML editor keeps JavaScript off. Use the interactive preview to try controls that use JavaScript embedded in a self-contained HTML file.",
+        "To update an existing mockup, choose <strong>Upload new version…</strong> from its file menu and select the revised HTML file. The link and version history stay with the file."
+      ]
+    },
     "wireframes": {
       "title": "Wireframes",
       "text": [
         "Choose <strong>New</strong> → <strong>Wireframe</strong> to sketch a website or app. Follow links in the preview or use <strong>Files</strong> to jump to a page. Changing <strong>Wireframe style</strong> to <strong>Cards</strong> or <strong>Lines</strong> changes it for everyone who opens the wireframe.",
-        "Press <strong>Edit with agent</strong> and say what to change. The conversation is private to you. Saved edits appear for everyone who can open the wireframe.",
-        "To move a copy, choose <strong>Download .wf.zip</strong>. In the destination folder choose <strong>New</strong> → <strong>Upload…</strong> and select the package. The imported wireframe is editable and includes its shared components."
+        "Press <strong>Edit with agent</strong> and say what to change. The conversation is private to you. Saved edits appear for everyone who can open the wireframe."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Import a wireframe package",
+      "text": [
+        "To copy an existing wireframe, open it and choose <strong>Download .wf.zip</strong>. In the destination folder, choose <strong>New</strong> → <strong>Upload…</strong> and select the .wf.zip file. The imported wireframe is editable and includes its shared components."
       ]
     },
     "versions": {

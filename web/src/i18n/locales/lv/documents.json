@@ -113,7 +113,7 @@
         "<strong>Spreadsheet faili.</strong> Augšupielādēts .xlsx, .csv vai .tsv fails kļūst par spreadsheet, ko var rediģēt šeit. Skatiet <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Teksta faili.</strong> Markdown, HTML un vienkārša teksta failus var rediģēt vietā ar <strong>Rediģēt Markdown</strong>, <strong>Rediģēt HTML</strong> vai <strong>Rediģēt teksta failu</strong>.",
         "<strong>Jauna faila versija.</strong> Ja rediģējat failu citā lietotnē, faila izvēlnē izvēlieties <strong>Upload new version…</strong> un atlasiet pārskatīto failu. Tā saite un versiju vēsture paliek kopā ar to.",
-        "<strong>Arhīvi.</strong> .zip vai cits arhīvs rāda savu saturu ar <strong>Skatīt arhīva saturu</strong>. <strong>Izpakot</strong> ievieto tos jaunā mapē blakus."
+        "<strong>Arhīvi.</strong> .zip vai cits arhīvs rāda savu saturu ar <strong>View archive contents</strong>. <strong>Unarchive</strong> ievieto tos jaunā mapē blakus. ZIP failu varat paturēt vēlākai lejupielādei. Pēc izpakošanas sākotnējais arhīvs paliek savā vietā."
       ]
     },
     "saveAttachment": {
@@ -123,11 +123,24 @@
         "Izvēlieties mapi, kurā varat rakstīt. Saglabātais fails pārņem šīs mapes piekļuves noteikumus, tāpēc pirms saglabāšanas pārbaudiet, kas to var lasīt."
       ]
     },
+    "htmlMockups": {
+      "title": "HTML maketi",
+      "text": [
+        "Augšupielādējiet atsevišķu HTML failu, ja vēlaties priekšskatīt jau noformētu lapu. Izvēlieties rediģējamu karkasu, ja vēlaties, lai aģents mainītu tā lapas un kopīgos komponentus. Karkasa lapas ir rakstītas YAML formātā.",
+        "Dokumentos HTML maketi un karkasi tiek rādīti iegultā priekšskatījuma rāmī. HTML redaktors nepalaiž JavaScript. Lai izmēģinātu vadīklas, ko darbina tieši atsevišķā HTML failā iegults JavaScript, izmantojiet interaktīvo priekšskatījumu.",
+        "Lai atjauninātu esošu maketu, faila izvēlnē izvēlieties <strong>Upload new version…</strong> un atlasiet laboto HTML failu. Saite un versiju vēsture tiek saglabāta."
+      ]
+    },
     "wireframes": {
       "title": "Maketi",
       "text": [
         "Izvēlieties <strong>New</strong> → <strong>Wireframe</strong>, lai ieskicētu vietni vai lietotni. Sekojiet saitēm priekšskatījumā vai izmantojiet <strong>Files</strong>, lai pārietu uz lapu. Mainot <strong>Wireframe style</strong> uz <strong>Cards</strong> vai <strong>Lines</strong>, tas mainās visiem, kas atver stiepļu modeli.",
-        "Nospiediet <strong>Edit with agent</strong> un pasakiet, ko mainīt. Saruna ir privāta jums. Saglabātās izmaiņas redz visi, kas var atvērt stiepļu modeli.",
+        "Nospiediet <strong>Edit with agent</strong> un pasakiet, ko mainīt. Saruna ir privāta jums. Saglabātās izmaiņas redz visi, kas var atvērt stiepļu modeli."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Importēt karkasa pakotni",
+      "text": [
         "Lai pārvietotu kopiju, izvēlieties <strong>Download .wf.zip</strong>. Mērķa mapē izvēlieties <strong>New</strong> → <strong>Upload…</strong> un atlasiet pakotni. Importētais stiepļu modelis ir rediģējams un ietver koplietotos komponentus."
       ]
     },
