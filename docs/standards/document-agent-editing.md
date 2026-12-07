@@ -18,6 +18,13 @@ editing path. Import behaviour and bounds are documented in
 | Wireframe package | `document_package_read` and `document_package_edit` | `nessie_doc_package_read` and `nessie_doc_package_edit` |
 | Uploaded file, of any format | `document_file_read`, `document_file_stage`, `document_file_save` | `nessie_doc_source_read` and `nessie_doc_source_update` |
 
+An open Documents pane or standalone window follows saved HTML and wireframe
+YAML changes. The authenticated activity WebSocket signals directory changes,
+and the document stream also signals a saved file or package. The window reads
+the current version with the viewer’s permissions and catches up on reconnect.
+An active HTML edit keeps its original version and draft. If another writer saves
+first, cancel the draft to see their version or copy your edits before reconciling.
+
 Use `nessie_doc_file_create` (`documents_write`) to upload a file to a writable
 Documents space. Supply the filename, MIME type and complete base64 content,
 and optionally a folderâ€™s page id. The upload uses the same storage and access
