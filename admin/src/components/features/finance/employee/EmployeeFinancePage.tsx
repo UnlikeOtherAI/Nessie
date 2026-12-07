@@ -95,6 +95,7 @@ export function EmployeeFinancePage({ staff = false }: { staff?: boolean }) {
   const page = z.coerce.number().int().positive().max(1000000).catch(1).parse(params.get('page'))
   const open = useOpenRoute()
   const { t, i18n } = useTranslation('finance')
+  const { t: timeCopy } = useTranslation('payrollTime')
   const creating = pathname === mePath + '/receipts/new'
   const reference = (staff ? params.get('submission') : route.submissionId) ?? undefined
   const query = useEmployeeReceipts(staff, reference ? 1 : page, reference)
@@ -116,7 +117,7 @@ export function EmployeeFinancePage({ staff = false }: { staff?: boolean }) {
         <TabBar ariaLabel={t('employee.title')} value={tab} onChange={setTab}
           items={[...(payroll.data?.available || showingPay ? [{ value: 'payslips' as const, label: t('employee.payslips') }] : []),
             { value: 'receipts', label: t('menu.receipts') },
-            ...(timeAvailable || showingTime ? [{ value: 'time' as const, label: t('payrollTime:title') }] : [])]} />}
+            ...(timeAvailable || showingTime ? [{ value: 'time' as const, label: timeCopy('title') }] : [])]} />}
       {showingTime ? <PayrollTimePage own /> : showingPay ? <OwnPayslips query={payroll} /> : query.isError ? <div role="alert">
         <p>{t(cashErrorKey(query.error) === 'denied' ? 'cash.denied' : 'employee.unavailable')}</p>
         <button className="admin-button admin-button-secondary" onClick={query.refetch}>{t('cash.retry')}</button></div>
