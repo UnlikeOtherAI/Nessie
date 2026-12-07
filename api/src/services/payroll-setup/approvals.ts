@@ -5,7 +5,8 @@ import { conflict, missing } from '../finance-payroll/records.js'
 type Tx = Prisma.TransactionClient
 type Team = { organizationId: string; teamId: string }
 export async function approvalLimits(tx: Tx, team: Team, actorId: string) {
-  const limit = await tx.payrollApproverLimit.findFirst({ where: { book: team, actorId }, select: { departmentIds: true } })
+  const limit = await tx.payrollApproverLimit.findFirst({ where: { actorId,
+    book: { organizationId: team.organizationId, teamId: team.teamId } }, select: { departmentIds: true } })
   return limit?.departmentIds ?? null
 }
 export async function requireUnrestrictedPayroll(tx: Tx, team: Team, actorId: string) {
@@ -13,7 +14,8 @@ export async function requireUnrestrictedPayroll(tx: Tx, team: Team, actorId: st
 }
 export async function requireApprovalVisibility(tx: Tx, team: Team, actorId: string, periodId: string) {
   const limit = await approvalLimits(tx, team, actorId)
-  if (limit !== null && !await tx.payrollEntry.findFirst({ where: { periodId, period: { book: team },
+  if (limit !== null && !await tx.payrollEntry.findFirst({ where: { periodId,
+    period: { book: { organizationId: team.organizationId, teamId: team.teamId } },
     term: { departmentId: { in: limit } } }, select: { id: true } })) return missing()
 }
 // An unassigned person needs an unrestricted approver. An empty limit sees and approves nothing.
