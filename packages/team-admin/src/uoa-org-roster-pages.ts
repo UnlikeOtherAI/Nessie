@@ -11,6 +11,7 @@ import {
   requireSettings,
   rosterRequest,
   teamPath,
+  UoaRosterUnavailableError,
   type UoaRosterDeps,
   type UoaRosterTeam,
 } from './uoa-org-request.js'
@@ -46,6 +47,7 @@ export const listTeamMembers = async (
   team: UoaRosterTeam,
   query: UoaRosterListQuery = {},
   deps: UoaRosterDeps = {},
+  requireCompletePage = false,
 ): Promise<UoaRosterPage<TeamMemberRecord, MemberRosterPermissions>> => {
   const payload = await rosterRequest(
     requireSettings(),
@@ -54,8 +56,15 @@ export const listTeamMembers = async (
       ...(query.subjectIds ? { subject_ids: [...new Set(query.subjectIds)].sort().join(',') } : {}) } },
     deps,
   )
+  const items = parseTeamRosterMembers(payload)
+  if (requireCompletePage) {
+    const body = asRecord(payload), meta = asRecord(body?.meta)
+    if (!Array.isArray(body?.data) || body.data.length !== items.length || typeof meta?.hasMore !== 'boolean'
+      || (!meta.hasMore && (meta.nextCursor || body.next_cursor)))
+      throw new UoaRosterUnavailableError('The complete team roster could not be verified')
+  }
   return {
-    items: parseTeamRosterMembers(payload),
+    items,
     meta: parseUoaPaginationMeta(payload),
     permissions: parseUoaRosterPermissions(payload),
   }

@@ -1,7 +1,8 @@
 import { payrollPersonLabel } from '../../../../facades/finance-payroll/person-label'
-import { ParticipationForm, type ParticipationChoice } from './RunParticipation'
+import { ParticipationForm, ReviewedPayslips, type ParticipationChoice } from './RunParticipation'
 import { useState } from 'react'
-import type { PayrollDetail, PayrollEntry, PayrollLine } from '@nessie/schemas/finance-payroll-records'
+import type { PayrollDetail, PayrollEntry, PayrollLine,
+  PayrollOverlapReview } from '@nessie/schemas/finance-payroll-records'
 import type { PayrollCurrency } from '@nessie/schemas/finance-payroll-records'
 import { payrollPath, personPath, runPath, usePayrollRun } from '../../../../facades/finance-payroll/api'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
@@ -44,19 +45,29 @@ export function PersonRun({ run, workerId, session }: { run: PayrollDetail;
   const prior = original.canUse() ? original.data?.entries.find(e => e.employeeId === workerId) : undefined
   const outstanding = run.outstandingPeople.find(p => p.employeeId === workerId)
   const excluded = run.excludedPeople.find(p => p.employeeId === workerId)
+  const exclusionDecision = excluded && run.participationHistory.filter(p => p.employeeId === workerId).at(-1)
   const participant = entry ?? outstanding ?? excluded
   const display = participant ?? prior
   const number = display ? payrollPersonLabel(display) : undefined
   const [choice, setChoice] = useState<ParticipationChoice | null>(null)
   const overlaps = run.overlappingPay?.filter(p => p.employeeId === workerId) ?? []
+  const offer = run.overlapReviews?.find(p => p.employeeId === workerId)
+  const reviewedPay = offer && { periodId: offer.periodId, entryIds: offer.entryIds }
+  const reserved = overlaps.some(other => other.reserved)
   const editable = session.home.allowedCommands.includes('entry') && run.status === 'draft'
-    && !excluded && !overlaps.length
+    && !excluded && (!overlaps.length || !!reviewedPay)
   const openFollowUp = session.home.periods.find(p => !p.correctsPeriodId && p.status !== 'finalized'
     && p.employerId === run.employerId && p.startOn === run.startOn && p.endOn === run.endOn
     && p.currency === run.currency)
+  const awaitingOverlap = session.home.deferredPeople?.some(p => p.employeeId === workerId
+    && p.employerId === run.employerId && p.currency === run.currency
+    && p.startOn === run.startOn && p.endOn === run.endOn)
+  const overlapHint = reviewedPay ? 'reviewDeferredBalance' : reserved ? 'deferredElsewhere'
+    : awaitingOverlap ? 'finishOverlap' : 'overlapReview'
   const deferred = session.home.deferredPeople?.some(p => p.periodId === run.id && p.employeeId === workerId)
   return <PayrollPage back={runPath(run.id)} title={number ?? t('peopleInRun')} actions={[
-    ...(editable && number && !editing ? [{ id: 'manual', priority: 1, label: t('enterAmounts'), onSelect: () => setEditing(true) }] : []),
+    ...(editable && number && !editing ? [{ id: 'manual', priority: 1,
+      label: t(reviewedPay ? 'enterRemaining' : 'enterAmounts'), onSelect: () => setEditing(true) }] : []),
     ...(participant && !run.correctsPeriodId && run.status === 'draft' && session.home.allowedCommands.includes('participation')
       ? [{ id: 'participation', priority: 2, label: t(excluded ? 'includePerson' : 'excludePerson'),
         onSelect: () => setChoice({ ...participant, version: run.version, excluded: !excluded,
@@ -68,16 +79,29 @@ export function PersonRun({ run, workerId, session }: { run: PayrollDetail;
     {!number ? <p>{t('notFound')}</p> : <>
       <p>{date(run.startOn)} – {date(run.endOn)} · {t(run.status)}</p>
       {prior && <Section title={t('openOriginal')}><PayLines entry={prior} currency={run.currency} /></Section>}
+      {exclusionDecision?.reviewedPay && <>
+        <p>{t('payFullyCovered')} · {exclusionDecision.reason}</p>
+        <ReviewedPayslips review={exclusionDecision.reviewedPay} />
+      </>}
+      {!!overlaps.length && <>
+        <p>{t(overlapHint)}</p>
+        {overlaps.map(other => <button key={other.periodId} className={button}
+          onClick={() => { void open(other.entryId ? payrollPath + '/payslips/' + encodeURIComponent(other.entryId)
+            : runPath(other.periodId) + '/people/' + encodeURIComponent(workerId)) }}>
+          {other.adjustment && t('correction') + ' · '}{date(other.startOn)} – {date(other.endOn)}
+        </button>)}
+        {reviewedPay && participant && !choice && !editing && session.home.allowedCommands.includes('participation') &&
+          <button className={button} onClick={() => setChoice({ ...participant, version: run.version, excluded: true,
+            removesAmounts: !!entry, reviewedPay })}>{t('coveredBySlips')}</button>}
+      </>}
       {editing && editable ? <EntryForm run={run} entry={entry} employeeId={workerId} session={session}
-        close={() => setEditing(false)} /> : <>
-        {entry ? <PayLines entry={entry} currency={run.currency} /> : overlaps.length ? <>
-          <p>{t('overlapReview')}</p>
-          {overlaps.map(other => <button key={other.periodId} className={button}
-            onClick={() => { void open(runPath(other.periodId) + '/people/' + encodeURIComponent(workerId)) }}>
-            {date(other.startOn)} – {date(other.endOn)}
-          </button>)}
-        </> : <p>{t(excluded ? 'excluded' : 'needsAmounts')}</p>}
-        {editable && !run.correctsPeriodId && <Calculation run={run} workerId={workerId} session={session} />}
+        reviewedPay={reviewedPay} close={() => setEditing(false)} /> : <>
+        {entry?.source.kind === 'staff_entered' && entry.source.reviewedPay &&
+          <ReviewedPayslips review={entry.source.reviewedPay} />}
+        {entry ? <PayLines entry={entry} currency={run.currency} />
+          : !overlaps.length && <p>{t(excluded ? 'excluded' : 'needsAmounts')}</p>}
+        {editable && !reviewedPay && !run.correctsPeriodId &&
+          <Calculation run={run} workerId={workerId} session={session} />}
       </>}
       {person && <button className={button} onClick={() => { void open(personPath(workerId) + '?tab=tax') }}>{t('tax')}</button>}
       {entry && run.status === 'finalized' && <button className={button}
@@ -86,11 +110,12 @@ export function PersonRun({ run, workerId, session }: { run: PayrollDetail;
   </PayrollPage>
 }
 
-function EntryForm({ run, employeeId, entry, session, close }: { run: PayrollDetail;
+function EntryForm({ run, employeeId, entry, session, close, reviewedPay }: { run: PayrollDetail;
   employeeId: string; entry?: PayrollEntry
-  session: PayrollSession; close: () => void }) {
+  session: PayrollSession; close: () => void; reviewedPay?: PayrollOverlapReview }) {
   const { t } = usePayrollCopy()
   const [version] = useState(run.version)
+  const [review] = useState(reviewedPay)
   const blank = (): PayrollLine => ({ kind: 'earning', label: '', amount: '' })
   const [lines, setLines] = useState(() => (entry?.lines ?? [blank()])
     .map(line => ({ line, key: crypto.randomUUID() })))
@@ -98,7 +123,7 @@ function EntryForm({ run, employeeId, entry, session, close }: { run: PayrollDet
     old.map(row => row.key === key ? { ...row, line: { ...row.line, ...patch } } : row))
   return <CommandForm session={session} submit={t('saveAmounts')} saved={() => { close(); session.refresh() }}
     make={form => ({ action: 'entry', periodId: run.id, version, employeeId, lines: lines.map(row => row.line),
-      sourceReference: stringField(form, 'source') })}>
+      ...(review && { reviewedPay: review }), sourceReference: stringField(form, 'source') })}>
     <p>{t(run.correctsPeriodId ? 'adjustmentHelp' : 'manualHelp')}</p>
     {lines.map(({ line, key }) => <fieldset key={key} className="grid gap-2 border-b border-[var(--sep)] pb-4">
       <legend>{t('item')}</legend>
@@ -125,6 +150,7 @@ function EntryForm({ run, employeeId, entry, session, close }: { run: PayrollDet
           <option key={i} value={i}>{item.name} · {t(item.kind)}</option>)}
       </select>
     </Field>}
+    {review && <label><input type="checkbox" required /> {t('confirmRemaining')}</label>}
     <Field label={t('source')}><input className={control} required maxLength={250} name="source"
       defaultValue={entry?.source.kind === 'staff_entered' ? entry.sourceReference : ''} /></Field>
     {version !== run.version && <p role="alert">{t('changed')}</p>}

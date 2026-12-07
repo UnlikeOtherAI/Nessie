@@ -27,13 +27,15 @@ function PayrollContents() {
   const invalid = [workerId, runId, payslipId].some(id => id !== undefined && !payrollId(id))
   const statePage = (body: React.ReactNode) => <PayrollPage back="/finance" title={t(people ? 'people' : 'payroll')}>{body}</PayrollPage>
   if (invalid) return statePage(<p>{t('notFound')}</p>)
-  if (payslipId && admission.enabled && allowed && ownPayrollSlipRefusal(slip.error)) {
+  const refusal = ownPayrollSlipRefusal(slip.error)
+  if (payslipId && admission.enabled && allowed && refusal) {
     return <PayrollPage title={t('payslip')} back={payrollPath}>
       <div className="grid justify-items-start gap-3">
-        <p>{t('ownSlipHelp')}</p>
-        <button className={button} type="button" onClick={() => { void open(ownPayslipPath(payslipId)) }}>
+        <p>{t(refusal === 'own' ? 'ownSlipHelp' : 'recipientChanged')}</p>
+        {refusal === 'own' && <button className={button} type="button"
+          onClick={() => { void open(ownPayslipPath(payslipId)) }}>
           {t('ownSlipOpen')}
-        </button>
+        </button>}
       </div>
     </PayrollPage>
   }

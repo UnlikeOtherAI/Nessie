@@ -6,8 +6,10 @@ import type { RouteDeps } from '../../routes/types.js'
 import { FinanceNativeAccessError } from '../finance-native-access.js'
 import type { EmployeeAccess } from './access.js'
 
+type PayslipIdentity = Pick<EmployeeAccess, 'actor' | 'scope' | 'uoaSubject'>
+
 /** The provider signs this particular action for the exact team, session and identity generation. */
-export const payslipDigest = (access: EmployeeAccess) => createHash('sha256').update(JSON.stringify([
+export const payslipDigest = (access: PayslipIdentity) => createHash('sha256').update(JSON.stringify([
   'nessie.own-payroll-records.v1', access.scope.organizationId, access.scope.teamId, access.uoaSubject,
   access.actor.actor.actorId, access.actor.actionContext.sessionId,
   access.actor.actionContext.uoaIdentity?.tokenVersion,
@@ -38,7 +40,7 @@ export async function verifyPayslipAccess(deps: RouteDeps, access: EmployeeAcces
   }
 }
 
-export async function payslipProof(db: PrismaClient | Prisma.TransactionClient, access: EmployeeAccess) {
+export async function payslipProof(db: PrismaClient | Prisma.TransactionClient, access: PayslipIdentity) {
   const proof = await db.financePayslipVerification.findFirst({ where: {
     sessionId: access.actor.actionContext.sessionId!,
     scopeHash: payslipDigest(access), expiresAt: { gt: new Date() } }, select: { expiresAt: true } })

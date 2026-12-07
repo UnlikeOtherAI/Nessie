@@ -2,6 +2,7 @@ import type { Prisma, PayrollPeriod } from '@prisma/client'
 import { PayrollParticipationEventSchema, type PayrollCommand } from '@nessie/schemas/finance-payroll-records'
 import { approvalCoverage } from '../payroll-setup/approvals.js'
 import { latestDays } from '../payroll-time/days.js'
+import { checkPayConflicts } from './deferred.js'
 import { wasPreparedBy } from './access.js'
 import { conflict, missing, PayrollError } from './records.js'
 
@@ -53,8 +54,10 @@ export async function runParticipation(tx: Tx, period: PayrollPeriod, enteredEmp
     const decision = active.get(p.employeeId)
     return decision?.excluded === true && decision.termId === p.termId
   }
-  return { outstandingPeople: eligible.filter(p => !excluded(p)), excludedPeople: eligible.filter(excluded),
-    participationHistory }
+  const excludedPeople = eligible.filter(excluded).map(person => ({
+    ...person, reviewedPay: active.get(person.employeeId)?.reviewedPay,
+  }))
+  return { outstandingPeople: eligible.filter(p => !excluded(p)), excludedPeople, participationHistory }
 }
 
 export async function updateParticipation(tx: Tx, bookId: string,
@@ -64,6 +67,10 @@ export async function updateParticipation(tx: Tx, bookId: string,
   if (!period) return missing()
   if (period.version !== command.version || period.status !== 'draft' || period.correctsPeriodId) return conflict()
   if (command.excluded !== Boolean(command.category)) return conflict()
+  if (command.reviewedPay) {
+    if (!command.excluded || command.category !== 'notOwed') return conflict()
+    await checkPayConflicts(tx, period, command.employeeId, command.reviewedPay)
+  }
   const otherEntries = period.entries.filter(e => e.employeeId !== command.employeeId)
   const coverage = await runParticipation(tx, period, otherEntries.map(e => e.employeeId))
   const candidate = (command.excluded ? coverage.outstandingPeople : coverage.excludedPeople)
@@ -78,7 +85,8 @@ export async function updateParticipation(tx: Tx, bookId: string,
   if (removed) await tx.payrollEntry.delete({ where: { id: removed.id } })
   const version = period.version + 1
   await tx.payrollPeriod.update({ where: { id: period.id }, data: { version } })
-  return { id: period.id, audit: { ...command, ...candidate, version,
+  return { id: period.id, audit: { ...command, employeeNumber: candidate.employeeNumber,
+    payslipName: candidate.payslipName, departmentId: candidate.departmentId, version,
     ...(removed && { removedEntryId: removed.id, removedGross: removed.gross.toFixed(),
       removedNet: removed.net.toFixed() }) } }
 }

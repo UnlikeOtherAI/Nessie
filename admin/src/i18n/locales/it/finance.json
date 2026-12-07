@@ -1,5 +1,9 @@
 {
   "employee": {
+    "previousSubmissions": "Invii precedenti",
+    "earlierUnavailable": "I dettagli degli invii precedenti non sono disponibili.",
+    "submittedOn": "Inviata il {{when}}",
+    "returnedOn": "Restituita il {{when}}",
     "check": "Verifica",
     "deviceDraft": "Non è stato possibile salvare la bozza su questo dispositivo. Lascia aperta la pagina finché non invii la ricevuta.",
     "title": "Le mie buste paga e spese",
@@ -101,6 +105,9 @@
     "packageCountry": "Pacchetto per",
     "internalPackage": "Verifica interna",
     "includePayroll": "Includi le paghe chiuse",
+    "confirmPayrollDownload": "Il download include i tuoi dati retributivi. Conferma la tua identità per proseguire con il download.",
+    "payrollRecipientChanged": "Il destinatario originale di un cedolino incluso nel download è diverso dalla persona attualmente associata. Chiedi a un’altra persona autorizzata a esportare le paghe di preparare i file.",
+    "runZip": "Scarica lo ZIP del periodo paga",
     "payrollApproval": "Se il pacchetto richiede un’approvazione separata, chiedi a un’altra persona autorizzata a esportare le paghe di prepararlo.",
     "payrollForAccountant": "Scarica per il commercialista",
     "payrollDownloaded": "Documenti per il commercialista scaricati · {{date}}",
@@ -110,6 +117,7 @@
     "payrollPermission": "Un responsabile paghe o un contabile con diritti di esportazione delle paghe senza restrizioni può scaricare il periodo completo.",
     "payrollPending": "I documenti sono disponibili dopo la chiusura del periodo paga.",
     "packageVolumes": "Salva tutti i file numerati e l’indice nella stessa cartella. Apri il file .001 con 7-Zip.",
+    "accountantCoverage": "Il file ZIP contiene i documenti di lavoro ricavati dalle registrazioni di questo team. Il commercialista presenta separatamente le dichiarazioni obbligatorie.",
     "monthlyPackage": "Scarica lo ZIP mensile",
     "accountantExport": "Esportazione per la contabilità",
     "exportHelp": "Salva una copia fissa di saldi, movimenti, tassi, dati degli estratti conto e collegamenti alle fonti del periodo. I crediti verso clienti e le fatture dei fornitori compaiono se hai accesso. Il file elenca le sezioni escluse.",
@@ -1950,6 +1958,7 @@
     "sensitive": "Un ruolo paghe può consentire la visualizzazione delle retribuzioni di altre persone."
   },
   "payrollRoles": {
+    "yourself": "Te stesso",
     "title": "Ruoli per le paghe",
     "manager": "Responsabile paghe",
     "approver": "Approvatore paghe",

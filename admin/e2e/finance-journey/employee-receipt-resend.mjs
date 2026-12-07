@@ -59,6 +59,14 @@ export async function verifyReturnedReceipt(browser, origin) {
     await review.reload()
     await review.locator('main dd').filter({ hasText: corrected }).waitFor()
 
+    for (const viewer of [page, review]) {
+      const history = viewer.locator('main details').filter({ has: viewer.getByText('Previous submissions', { exact: true }) })
+      await history.locator('summary').click()
+      await history.getByText(label, { exact: true }).waitFor()
+      await history.getByText('Specify the journey.', { exact: false }).waitFor()
+      await history.locator('summary').click()
+    }
+
     const reviewCount = () => review.evaluate(async () => {
       const response = await fetch('/api/finance/expense-review/count', { headers: {
         Authorization: 'Bearer ' + localStorage.getItem('nessie.admin.token'),

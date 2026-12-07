@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { PAYROLL_REPORTING_TIMEZONE_HEADER } from '@nessie/schemas/finance-payroll-records'
 import { payrollRules } from '../src/services/finance-payroll/access.js'
 import { base, dates, requireDb, setup } from './finance-payroll.fixture.js'
 
@@ -135,10 +136,21 @@ requireDb('recording selected pay and undoing a batch leave the finalized run in
   f.session.actor = outsider
   assert.equal((await f.post(mark, key)).statusCode, 404)
   f.session.actor = f.manager
+  assert.equal((await f.app.inject(path)).json().data.payments.reportingTimezone, undefined)
+  const read = async () => (await f.app.inject({ method: 'GET', url: path,
+    headers: { [PAYROLL_REPORTING_TIMEZONE_HEADER]: '1' } })).json().data
+  assert.equal((await read()).payments.reportingTimezone, 'UTC')
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-11-30T23:30:00Z') })
+  assert.equal((await f.post(mark, key)).statusCode, 400)
+  await f.db.financeCashBook.create({ data: { organizationId: f.org.id, teamId: f.team.id,
+    reportingTimezone: 'Europe/Prague' } })
+  assert.equal((await f.post({ ...mark, paidOn: '2026-12-02' }, key)).statusCode, 400)
   const concurrent = await Promise.all([f.post(mark, key), f.post(mark, key)])
+  t.mock.timers.reset()
   assert.deepEqual(concurrent.map(response => response.statusCode), [200, 200])
-  const read = async () => (await f.app.inject(path)).json().data
   const partial = await read()
+  assert.equal(partial.payments.reportingTimezone, 'Europe/Prague')
+  assert.equal(partial.payments.batches[0].paidOn, '2026-12-01')
   assert.deepEqual(partial.payments.batches[0].entryIds, [seeded])
   assert.equal((await f.post({ ...mark, paymentVersion: 1 })).statusCode, 409)
   assert.equal((await f.post({ ...mark, entryIds: [unpaid] })).statusCode, 409)

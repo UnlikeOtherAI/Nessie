@@ -204,7 +204,7 @@ New policy resources, using existing actions (`view`, `create`, `edit`, `approve
 
 Select one or more roles per person in Finance settings › Access. A team owner or administrator with explicit Payroll setup Bind can assign roles covered by their own unconditional permissions. Platform administrators can also staff the team. Department selections apply to the approver role. A payroll manager can prepare a run and another approver can approve it under the run’s independent-approval rule.
 
-Design proposal pending owner decision: allow a verified single-person team to set up its first payroll operator.
+The sole active team administrator can select **Yourself**, choose Payroll manager, Payroll approver and Payroll setup as needed, and save. This works when the team also has ordinary members. The audit records each change. Pay runs keep the approval rule in force for their pay day at creation.
 
 Privacy rules the screens enforce and the service must mirror:
 

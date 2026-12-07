@@ -436,7 +436,8 @@ Payslips and My details only for somebody on payroll).
   approver, Payroll setup, Accountant), each with what it allows in one sentence and the
   people who hold it, edited with the shared recipient control.
 - Select one or more payroll roles per person. Setup is a separate role and can be held alone.
-- Payroll approver has "Limit to departments" under each person.
+- Payroll approver has "Limit to departments" when assigning another person.
+- The only active team administrator can choose **Yourself** for manager, approver and setup. Existing department restrictions stay in force.
 - A team administrator with explicit payroll delegation can assign roles within their own
   permissions to other current team members. The role change is audited.
 - Saving writes the same policy grants the access rules page shows; that page stays the

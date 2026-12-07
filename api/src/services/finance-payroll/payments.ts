@@ -1,3 +1,5 @@
+import { cashBusinessDate } from '@nessie/schemas/finance-cash'
+import { FinanceReportingTimezoneSchema } from '@nessie/schemas/finance-reporting'
 import type { PayrollPeriod, Prisma, PrismaClient } from '@prisma/client'
 import { PayrollPaymentCommandSchema, type PayrollCommand, type PayrollDetail } from '@nessie/schemas/finance-payroll-records'
 import type { LivePersonDisplayInput, LivePersonDisplayResolver } from '@nessie/team-admin'
@@ -49,6 +51,13 @@ async function readBatches(tx: Prisma.TransactionClient, period: PayrollPeriod) 
   return { batches, settled, version: events.length }
 }
 
+export async function paymentTimezone(tx: Prisma.TransactionClient, scope: { organizationId: string; teamId: string }) {
+  const book = await tx.financeCashBook.findUnique({ where: { organizationId_teamId: {
+    organizationId: scope.organizationId, teamId: scope.teamId,
+  } }, select: { reportingTimezone: true } })
+  return FinanceReportingTimezoneSchema.parse(book?.reportingTimezone ?? 'UTC')
+}
+
 export async function validatePayment(tx: Prisma.TransactionClient, period: PayrollPeriod, command: PaymentCommand) {
   if (period.status !== 'finalized') return conflict()
   const { batches, settled, version } = await readBatches(tx, period)
@@ -58,7 +67,9 @@ export async function validatePayment(tx: Prisma.TransactionClient, period: Payr
     if (!batch || batch.undone) return conflict()
     return period.id
   }
-  if (command.paidOn > new Date().toISOString().slice(0, 10)) return invalid()
+  const scope = await tx.payrollBook.findUniqueOrThrow({ where: { id: period.bookId },
+    select: { organizationId: true, teamId: true } })
+  if (command.paidOn > cashBusinessDate(new Date(), await paymentTimezone(tx, scope))) return invalid()
   if (command.entryIds.some(id => settled.has(id))) return conflict()
   const entries = await tx.payrollEntry.findMany({
     where: { bookId: period.bookId, periodId: period.id, id: { in: command.entryIds } }, include: slipInclude,

@@ -1,5 +1,9 @@
 {
   "employee": {
+    "previousSubmissions": "Předchozí podání",
+    "earlierUnavailable": "Údaje ze starších podání nejsou k dispozici.",
+    "submittedOn": "Odesláno {{when}}",
+    "returnedOn": "Vráceno {{when}}",
     "check": "Zkontrolovat",
     "deviceDraft": "Koncept se do zařízení nepodařilo uložit. Nechte stránku otevřenou, dokud účtenku neodešlete.",
     "title": "Moje výplaty a výdaje",
@@ -101,6 +105,9 @@
     "packageCountry": "Balíček pro",
     "internalPackage": "Interní kontrola",
     "includePayroll": "Zahrnout uzavřená mzdová období",
+    "confirmPayrollDownload": "Soubor obsahuje i vaše mzdové údaje. Pro pokračování ve stahování potvrďte svou totožnost.",
+    "payrollRecipientChanged": "U jedné výplatní pásky v tomto souboru se původní příjemce liší od osoby aktuálně propojené se mzdovým záznamem. Požádejte o přípravu souborů někoho dalšího s oprávněním exportovat mzdy.",
+    "runZip": "Stáhnout mzdy za období jako ZIP",
     "payrollApproval": "Pokud balíček vyžaduje samostatné schválení, požádejte o jeho přípravu jinou osobu s oprávněním exportovat mzdy.",
     "payrollForAccountant": "Stáhnout pro účetní",
     "payrollDownloaded": "Podklady pro účetní staženy · {{date}}",
@@ -110,6 +117,7 @@
     "payrollPermission": "Celé mzdové období může stáhnout správce mezd nebo účetní s neomezeným oprávněním k exportu mezd.",
     "payrollPending": "Podklady lze stáhnout po uzavření mzdového období.",
     "packageVolumes": "Uložte všechny očíslované soubory a index do stejné složky. Soubor .001 otevřete v programu 7-Zip.",
+    "accountantCoverage": "Soubor ZIP obsahuje účetní podklady ze záznamů tohoto týmu. Případná povinná přiznání podává účetní zvlášť.",
     "monthlyPackage": "Stáhnout měsíční balíček ZIP",
     "accountantExport": "Export pro účetní",
     "exportHelp": "Uložte pevnou kopii zůstatků, pohybů, kurzů, údajů o výpisech a odkazů na zdroje za dané období. Pohledávky a dodavatelské faktury jsou součástí exportu, pokud k nim máte přístup. Soubor uvádí vynechané části.",
@@ -1951,6 +1959,7 @@
     "sensitive": "Mzdová role může této osobě umožnit zobrazit výdělky dalších lidí."
   },
   "payrollRoles": {
+    "yourself": "Vy",
     "title": "Mzdové role",
     "manager": "Správce mezd",
     "approver": "Schvalovatel mezd",

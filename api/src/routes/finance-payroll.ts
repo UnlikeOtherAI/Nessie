@@ -1,7 +1,9 @@
+import { prepareEmployeeAccess } from '../services/finance-employee/access.js'
 import { registerPayrollTimeRoutes } from './finance-payroll-time.js'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { payrollPayslipFileName, PayrollRequestSchema } from '@nessie/schemas/finance-payroll-records'
+import { PAYROLL_REPORTING_TIMEZONE_HEADER, payrollPayslipFileName,
+  PayrollRequestSchema } from '@nessie/schemas/finance-payroll-records'
 import { PayrollSetupRequestSchema } from '@nessie/schemas/finance-payroll-setup'
 import { readPayrollSetup, savePayrollSetup } from '../services/payroll-setup/settings.js'
 import { savePayroll } from '../services/finance-payroll/command.js'
@@ -30,23 +32,23 @@ export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps) {
       const path = parse(schema, request.params, reply)
       if (!path || !parse(empty, request.query, reply)) return
       const selection = kind === 'periods' ? { runId: path.id } : { month: path.id }
-      return sendAccountantArchive(reply, request.signal, 'payroll-' + path.id + '.zip', add =>
-        protect([payrollRules.runView, payrollRules.runExport], async () => {
-          const papers = await stagePayrollPapers(deps.prisma, actor, selection, add)
-          await papers.recheck()
-        }))
+      const requirements = [payrollRules.runView, payrollRules.runExport]
+      return sendAccountantArchive(reply, request.signal, 'payroll-' + path.id + '.zip',
+        work => protect(requirements, work), async add => {
+          const papers = await stagePayrollPapers(deps.prisma, actor, selection,
+            () => prepareEmployeeAccess(request, actor), add)
+          return papers.recheck
+        })
     }))
   }
   app.get(base + '/periods/:id/working-paper.csv', (request, reply) => run(request, reply, false, async (actor, protect) => {
     const path = parse(params, request.params, reply)
     if (!path || !parse(empty, request.query, reply)) return
-    const csv = await protect([payrollRules.runView, payrollRules.runExport], async () => {
-      const papers = await stagePayrollPapers(deps.prisma, actor, { runId: path.id })
-      await papers.recheck()
-      return papers.csv!
-    })
+    const papers = await protect([payrollRules.runView, payrollRules.runExport], () =>
+      stagePayrollPapers(deps.prisma, actor, { runId: path.id }, () => prepareEmployeeAccess(request, actor)))
+    await papers.recheck()
     return reply.type('text/csv; charset=utf-8')
-      .header('Content-Disposition', 'attachment; filename="payroll-' + path.id + '.csv"').send(csv)
+      .header('Content-Disposition', 'attachment; filename="payroll-' + path.id + '.csv"').send(papers.csv!)
   }))
   app.get(base + '/setup', (request, reply) => run(request, reply, false, async actor => {
     if (parse(empty, request.query, reply)) return readPayrollSetup(deps.prisma, actor)
@@ -83,7 +85,8 @@ export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps) {
   app.get(base + '/periods/:id', (request, reply) => run(request, reply, false, async actor => {
     const path = parse(params, request.params, reply)
     if (path && parse(empty, request.query, reply))
-      return payrollPeriod(deps.prisma, actor, path.id, deps.personDisplays)
+      return payrollPeriod(deps.prisma, actor, path.id, deps.personDisplays,
+        request.headers[PAYROLL_REPORTING_TIMEZONE_HEADER] === '1')
   }))
   for (const download of [false, true]) {
     app.get(base + '/payslips/:id' + (download ? '/download' : ''), (request, reply) => run(request, reply, false, async actor => {

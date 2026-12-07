@@ -77,6 +77,7 @@
   "openSlip": "Abrechnung ansehen",
   "payslipWorkerName": "Name auf der Gehaltsabrechnung",
   "payslipFromProvider": "Beträge vom Lohnabrechnungsdienstleister",
+  "recipientChanged": "Der bei Ausstellung dieser Abrechnung erfasste Empfänger weicht von der aktuell zugeordneten Person ab. Bitten Sie die Lohnbuchhaltung, die Zuordnung zu prüfen.",
   "ownSlipHelp": "Bestätigen Sie Ihre Identität, um Ihre eigene Gehaltsabrechnung zu öffnen.",
   "ownSlipOpen": "Meine Gehaltsabrechnung öffnen",
   "download": "Abrechnung herunterladen",
@@ -147,7 +148,7 @@
     "prepare": "Wählen Sie eine Person aus, um ihre Bezüge zu erfassen, oder importieren Sie die Beträge Ihres Abrechnungsdienstleisters.",
     "waitPrepare": "Die Lohnbuchhaltung muss die Einträge für diesen Abrechnungslauf fertigstellen.",
     "approve": "Prüfen Sie die Einträge und geben Sie den Abrechnungslauf frei.",
-    "otherApprover": "Sie haben diesen Lauf vorbereitet. Bitten Sie eine andere freigabeberechtigte Person um Prüfung. Wenn Sie allein arbeiten, bitten Sie die Teamverwaltung, jemanden einzuladen und zur Freigabe zu berechtigen.",
+    "otherApprover": "Sie haben diesen Abrechnungslauf vorbereitet. Eine andere Person muss ihn freigeben. Wenn Sie allein arbeiten, laden Sie jemanden ins Team ein. Ein Teamadministrator mit der Berechtigung zur Vergabe von Lohnrollen oder ein Plattformadministrator kann dieser Person die Freigaberolle zuweisen.",
     "waitApprove": "Eine freigabeberechtigte Person muss die übrigen Einträge prüfen.",
     "finish": "Schließen Sie den freigegebenen Lauf ab, um die Lohnabrechnungen auszustellen.",
     "waitFinish": "Die Lohnbuchhaltung muss den freigegebenen Lauf abschließen und die Lohnabrechnungen ausstellen.",
@@ -270,5 +271,13 @@
   "staleRunTermsHelp": "Prüfen Sie die markierten Einträge und speichern Sie sie vor der Freigabe erneut mit den korrigierten Bedingungen.",
   "prepareAllTermCorrections": "Alle Korrekturen vorbereiten",
   "overlapAmounts": "Beträge in einem anderen Lauf",
-  "overlapReview": "Für diese Person sind in einem anderen Lohnlauf für einen überlappenden Zeitraum Beträge erfasst. Prüfen Sie diesen Lauf, bevor Sie die Person hier ausnehmen."
+  "overlapReview": "Für diese Person sind in einem anderen Lohnlauf für einen überlappenden Zeitraum Beträge erfasst. Prüfen Sie diesen Lauf, bevor Sie die Person hier ausnehmen.",
+  "enterRemaining": "Restlichen Lohn erfassen",
+  "reviewDeferredBalance": "Vergleichen Sie die ausgestellten Abrechnungen mit dem Lohnanspruch für diesen Zeitraum. Erfassen Sie den offenen Betrag oder bestätigen Sie, dass die Abrechnungen den gesamten Lohn abdecken.",
+  "deferredElsewhere": "Für diese Person steht noch Lohn für einen überlappenden Zeitraum aus. Öffnen Sie den ursprünglichen Abrechnungslauf und erfassen Sie diesen Lohn zuerst.",
+  "finishOverlap": "Öffnen Sie den überlappenden Abrechnungslauf. Schließen Sie ihn ab, wenn die Beträge stimmen, oder entfernen Sie die Entwurfsbeträge dieser Person, bevor Sie hier Lohn erfassen.",
+  "coveredBySlips": "Vollständige Abdeckung durch Abrechnungen bestätigen",
+  "confirmRemaining": "Ich habe die Abrechnungen geprüft und nur den ausstehenden Lohn erfasst.",
+  "reviewedSlip": "Geprüfte Abrechnung {{number}}",
+  "payFullyCovered": "Lohn durch ausgestellte Abrechnungen abgedeckt"
 }

@@ -77,6 +77,7 @@
   "openSlip": "Ver el recibo",
   "payslipWorkerName": "Nombre en la nómina",
   "payslipFromProvider": "Importes del proveedor de nóminas",
+  "recipientChanged": "El destinatario registrado al emitir esta nómina es distinto de la persona vinculada actualmente. Pide al equipo de nóminas que revise el vínculo.",
   "ownSlipHelp": "Confirma tu identidad para abrir tu propia nómina.",
   "ownSlipOpen": "Abrir mi nómina",
   "download": "Descargar recibo",
@@ -147,7 +148,7 @@
     "prepare": "Selecciona a una persona para introducir su salario o importa los importes de tu proveedor de nóminas.",
     "waitPrepare": "Un responsable de nóminas debe terminar de preparar los conceptos de esta nómina.",
     "approve": "Revisa los conceptos y aprueba esta nómina.",
-    "otherApprover": "Tú preparaste esta nómina. Pide a otra persona con permiso de aprobación que la revise. Si trabajas por tu cuenta, pide a un administrador del equipo que invite a alguien y le conceda permiso para aprobar nóminas.",
+    "otherApprover": "Has preparado esta nómina. Debe aprobarla otra persona. Si trabajas sin ayuda, invita a alguien al equipo. Un administrador del equipo con permiso para asignar roles de nómina o un administrador de la plataforma puede darle el rol de aprobación.",
     "waitApprove": "Una persona con permiso de aprobación debe revisar los conceptos restantes.",
     "finish": "Finaliza la nómina aprobada para emitir los recibos de sueldo.",
     "waitFinish": "Un responsable de nóminas debe finalizar esta nómina aprobada y emitir los recibos de sueldo.",
@@ -270,5 +271,13 @@
   "staleRunTermsHelp": "Antes de aprobar la nómina, revisa los registros marcados y vuelve a guardarlos con las condiciones corregidas.",
   "prepareAllTermCorrections": "Preparar todas las correcciones",
   "overlapAmounts": "Importes en otra nómina",
-  "overlapReview": "Esta persona tiene importes en otra nómina que abarca parte de este período. Revise esa nómina antes de dejarla fuera de esta."
+  "overlapReview": "Esta persona tiene importes en otra nómina que abarca parte de este período. Revise esa nómina antes de dejarla fuera de esta.",
+  "enterRemaining": "Introducir el salario pendiente",
+  "reviewDeferredBalance": "Compara las nóminas emitidas con el salario que corresponde a este período. Introduce el importe pendiente o confirma que las nóminas cubren todo el salario.",
+  "deferredElsewhere": "Esta persona tiene salario aplazado en un período que se solapa. Abre el proceso de nómina original y registra primero ese salario.",
+  "finishOverlap": "Abre el proceso de nómina que se solapa. Si los importes son correctos, finalízalo. Si no, retira los importes en borrador de esta persona antes de introducir el salario aquí.",
+  "coveredBySlips": "Confirmar que las nóminas cubren todo el salario",
+  "confirmRemaining": "He revisado las nóminas y solo he introducido el salario pendiente.",
+  "reviewedSlip": "Nómina revisada {{number}}",
+  "payFullyCovered": "Salario cubierto por las nóminas emitidas"
 }

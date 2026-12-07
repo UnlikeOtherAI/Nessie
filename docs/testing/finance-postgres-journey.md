@@ -97,7 +97,8 @@ Open **Finance → My pay and expenses**. Submit a synthetic receipt and record 
 description. In the operator partition, open **Finance → Receipts → Receipts
 to check**, return that receipt with a reason, and check that the employee
 can read the reason and resubmit. The signed browser regression edits the returned description, reloads
-the employee page, resends the correction and checks the saved description from both accounts. Accept the edited submission as the
+the employee page and resends the correction. On both accounts, check the new description and open
+**Previous submissions** to compare the original description and return reason. Accept the edited submission as the
 operator and check the latest state in both partitions.
 
 Open **Payslips** in the employee partition. The companion seeds an issued

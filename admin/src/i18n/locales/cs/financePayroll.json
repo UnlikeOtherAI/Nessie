@@ -77,6 +77,7 @@
   "openSlip": "Zobrazit výplatní pásku",
   "payslipWorkerName": "Jméno na výplatní pásce",
   "payslipFromProvider": "Částky od poskytovatele mzdových služeb",
+  "recipientChanged": "Příjemce zaznamenaný při vystavení výplatní pásky se liší od osoby aktuálně propojené se mzdovým záznamem. Požádejte mzdovou účtárnu o kontrolu propojení.",
   "ownSlipHelp": "Ověřte svou totožnost a otevřete si vlastní výplatní pásku.",
   "ownSlipOpen": "Otevřít moji výplatní pásku",
   "download": "Stáhnout výplatní pásku",
@@ -147,7 +148,7 @@
     "prepare": "Vyberte osobu a zadejte její mzdu nebo importujte částky od zpracovatele mezd.",
     "waitPrepare": "Položky tohoto mzdového období musí dokončit správce mezd.",
     "approve": "Zkontrolujte položky a poté schvalte mzdy za toto období.",
-    "otherApprover": "Toto období jste připravili vy. Požádejte o kontrolu jiného schvalovatele mezd. Pokud pracujete sami, požádejte správce týmu, aby někoho pozval a udělil mu oprávnění schvalovat mzdy.",
+    "otherApprover": "Tuto výplatu jste připravili vy. Schválit ji musí někdo jiný. Pokud pracujete sami, pozvěte do týmu další osobu. Roli pro schvalování mezd jí může přidělit správce týmu s oprávněním přidělovat mzdové role nebo správce platformy.",
     "waitApprove": "Zbývající položky musí zkontrolovat schvalovatel mezd.",
     "finish": "Dokončením schváleného období vystavíte výplatní pásky.",
     "waitFinish": "Správce mezd musí schválené období dokončit a vystavit výplatní pásky.",
@@ -276,5 +277,13 @@
   "staleRunTermsHelp": "Před schválením zkontrolujte označené položky a znovu je uložte podle opravených podmínek.",
   "prepareAllTermCorrections": "Připravit všechny opravy",
   "overlapAmounts": "Částky v jiném zpracování mezd",
-  "overlapReview": "Tato osoba má zadané částky v jiném zpracování mezd za překrývající se období. Než ji zde vynecháte, zkontrolujte druhé zpracování."
+  "overlapReview": "Tato osoba má zadané částky v jiném zpracování mezd za překrývající se období. Než ji zde vynecháte, zkontrolujte druhé zpracování.",
+  "enterRemaining": "Zadat zbývající mzdu",
+  "reviewDeferredBalance": "Porovnejte vydané výplatní pásky se mzdou za toto období. Zadejte zbývající částku nebo potvrďte, že pásky pokrývají celou mzdu.",
+  "deferredElsewhere": "Část mzdy této osoby byla odložena za překrývající se období. Otevřete původní zpracování mezd a nejprve mzdu zaevidujte tam.",
+  "finishOverlap": "Otevřete zpracování mezd za překrývající se období. Pokud jsou částky správné, dokončete ho. Jinak před zadáním mzdy zde odeberte částky této osoby z konceptu.",
+  "coveredBySlips": "Potvrdit, že pásky pokrývají celou mzdu",
+  "confirmRemaining": "Po kontrole výplatních pásek potvrzuji, že zadávám pouze zbývající mzdu.",
+  "reviewedSlip": "Zkontrolovaná výplatní páska {{number}}",
+  "payFullyCovered": "Mzdu pokrývají vydané výplatní pásky"
 }

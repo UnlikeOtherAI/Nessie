@@ -4,7 +4,9 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { accountantPeriod } from '@nessie/schemas/finance-cash-reports'
 import { EmployerDetailsSchema } from '@nessie/schemas/finance-payroll-setup'
 import { PAYROLL_PRECISION, PayrollCurrencySchema } from '@nessie/schemas/finance-payroll-records'
-import { FinanceNativeAccessError } from '../finance-native-access.js'
+import type { EmployeeAccess } from '../finance-employee/access.js'
+import { lockPayrollBook } from '../finance-payroll/command.js'
+import { isOwnPayslip, requireExportProof } from '../finance-payroll/recipient-access.js'
 import { decimalUnits, formatFinanceUnits } from '../finance-money/exact.js'
 import { renderAccountantPart } from './part.js'
 import { runParticipation } from '../finance-payroll/participation.js'
@@ -25,7 +27,7 @@ const sha256 = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex
 
 /** The route holds payroll view and export. Whole-run papers also require unrestricted payroll visibility. */
 export async function stagePayrollPapers(db: PrismaClient, actor: AuthorizedActionContext, selection: PayrollSelection,
-  add?: AddMember) {
+  prepareOwn: () => Promise<EmployeeAccess>, add?: AddMember) {
   const scope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
   await recheckPayrollLimit(db, actor, null, true)
   const period = 'month' in selection ? accountantPeriod(selection.month) : undefined
@@ -46,7 +48,26 @@ export async function stagePayrollPapers(db: PrismaClient, actor: AuthorizedActi
     await add(filename, bytes)
     members.push({ filename, bytes: bytes.length, sha256: sha256(bytes) })
   }
-  const employees = new Set<string>()
+  const subject = actor.actionContext.uoaIdentity?.subject
+  const runIds = runs.map(run => run.id)
+  const exclusions = new Set<string>()
+  let own: EmployeeAccess | null = null
+  const includesOwn = async (client: Prisma.TransactionClient) => {
+    if (!subject || !runIds.length) return false
+    const employee = { uoaSubject: subject }
+    const matches = await client.payrollEntry.findMany({ where: { periodId: { in: runIds }, period: { book: scope },
+      OR: [{ recipient: employee }, { term: { employee } }] },
+      select: { recipient: { select: { uoaSubject: true } },
+        term: { select: { employee: { select: { uoaSubject: true } } } } } })
+    // Check every sealed/current pair before offering confirmation for any of them.
+    for (const row of matches) isOwnPayslip(subject, row)
+    return matches.length > 0 || exclusions.size > 0 && !!await client.payrollEmployee.findFirst({
+      where: { book: scope, id: { in: [...exclusions] }, uoaSubject: subject }, select: { id: true } })
+  }
+  if (await includesOwn(db)) {
+    own = await prepareOwn()
+    await requireExportProof(db, actor, own)
+  }
   const receipts: Prisma.PayrollMutationCreateManyInput[] = []
   let csv: Buffer | undefined
   for (const run of runs) {
@@ -64,8 +85,7 @@ export async function stagePayrollPapers(db: PrismaClient, actor: AuthorizedActi
     const totals = new Map<string, { kind: string; label: string; units: bigint }>()
     const scale = PAYROLL_PRECISION[PayrollCurrencySchema.parse(run.currency)]
     for (const { id, term } of run.entries) {
-      const slip = await readPayslip(db, actor, id, Boolean(add))
-      employees.add(slip.entry.employeeId)
+      const slip = await readPayslip(db, actor, id, Boolean(add), { own, receipts })
       payments.push({ employeeNumber: slip.employeeNumber, entryId: id, gross: slip.entry.gross,
         net: slip.entry.net, employerLiability: slip.entry.employerLiability,
         sourceReference: slip.entry.sourceReference })
@@ -90,7 +110,7 @@ export async function stagePayrollPapers(db: PrismaClient, actor: AuthorizedActi
       select: { id: true, country: true, department: { select: { name: true, costCode: true } } } })
     const byId = new Map(terms.map(term => [term.id, term]))
     for (const person of excludedPeople) {
-      employees.add(person.employeeId)
+      exclusions.add(person.employeeId)
       const term = byId.get(person.termId)
       rows.push({ ...context, country: term?.country ?? run.employer?.country, employeeNumber: person.employeeNumber,
         department: term?.department?.name, costCode: term?.department?.costCode,
@@ -109,13 +129,16 @@ export async function stagePayrollPapers(db: PrismaClient, actor: AuthorizedActi
       inputHash: digest(command), resultId: run.id, action: 'working_papers_download', command })
   }
   await write('payroll/manifest.json', json({ schemaVersion: 1, purpose: 'finalized_payroll_working_papers',
-    scope, selection, periodBasis: 'run_end_date', coverage: 'selected_team', runIds: runs.map(run => run.id),
+    scope, selection, periodBasis: 'run_end_date', coverage: 'selected_team', runIds,
     members, paymentExecution: false, statutoryFiling: false }))
   return { csv, recheck: async () => {
-    await recheckPayrollLimit(db, actor, null, true)
-    const subject = actor.actionContext.uoaIdentity?.subject
-    if (subject && employees.size && await db.payrollEmployee.findFirst({ where: { book: scope, uoaSubject: subject,
-      id: { in: [...employees] } }, select: { id: true } })) throw new FinanceNativeAccessError('approval_required')
-    if (receipts.length) await db.payrollMutation.createMany({ data: receipts })
+    // Exclusions have no sealed slip. Prepare interactive authority outside the book lock.
+    if (!own && exclusions.size && await includesOwn(db)) own = await prepareOwn()
+    await db.$transaction(async tx => {
+      await lockPayrollBook(tx, scope)
+      await recheckPayrollLimit(tx, actor, null, true)
+      if (await includesOwn(tx)) await requireExportProof(tx, actor, own)
+      if (receipts.length) await tx.payrollMutation.createMany({ data: receipts })
+    })
   } }
 }

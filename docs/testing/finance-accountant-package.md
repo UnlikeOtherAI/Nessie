@@ -20,6 +20,8 @@ In **Finance → Reports → Month end**, people with payroll run view and expor
 
 Month selection uses the run end date, including finalized corrections. A run ending in January and paid in February belongs to the January export. Each run has an itemized CSV, pay-item totals in its own currency, a payment list and the existing payslip text files. On the finalized run, **Download for accountant** saves the CSV directly. Each authorized download is recorded in the run History. The CSV includes exclusion notes without amounts and the name recorded on each sealed payslip, when available. The payroll manifest records the selection, run IDs, authorized scope and SHA-256 of every member. Whole-run working papers require unrestricted payroll export access. Existing payslip digest, own-slip approval and download audit checks also apply to packages. Payroll exports never execute payments or file returns.
 
+If a run includes your pay, choose **Download for accountant** for the CSV or **Download run ZIP** for the full papers. Confirm your identity when prompted. The selected download resumes after confirmation. The same check applies to monthly payroll downloads and combined cash and payroll packages. If the sign-in linked to a payslip has changed since issue, another authorized exporter can prepare the package. Payroll can review the link separately.
+
 Cash requests opt in through `?payroll=include`, which requires both sets of grants. For one CSV use `GET /api/finance/payroll/periods/:id/working-paper.csv`. The payroll-only ZIP routes are `GET /api/finance/payroll/months/:month/working-papers` and `GET /api/finance/payroll/periods/:id/working-papers`.
 
 ## Extending the model

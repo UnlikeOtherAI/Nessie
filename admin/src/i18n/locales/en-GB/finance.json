@@ -1,5 +1,9 @@
 {
   "employee": {
+    "previousSubmissions": "Previous submissions",
+    "earlierUnavailable": "Earlier submitted details are unavailable.",
+    "submittedOn": "Submitted {{when}}",
+    "returnedOn": "Returned {{when}}",
     "check": "Check",
     "deviceDraft": "This device could not keep a draft. Leave this page open until you send the receipt.",
     "title": "My pay and expenses",
@@ -101,6 +105,9 @@
     "packageCountry": "Package for",
     "internalPackage": "Internal review",
     "includePayroll": "Include finalized payroll",
+    "confirmPayrollDownload": "This download includes your payroll information. Confirm your identity to continue the download.",
+    "payrollRecipientChanged": "A payslip in this download has a different recipient from the current payroll link. Ask another authorised payroll exporter to prepare the files.",
+    "runZip": "Download run ZIP",
     "payrollApproval": "Ask another authorized payroll exporter to prepare a package that requires separate approval.",
     "payrollForAccountant": "Download for accountant",
     "payrollDownloaded": "Accountant working papers downloaded · {{date}}",
@@ -110,6 +117,7 @@
     "payrollPermission": "A payroll manager or accountant with unrestricted payroll export access can download the full run.",
     "payrollPending": "Working papers are available after the pay run is finalized.",
     "packageVolumes": "Save each numbered file and the index in the same folder. Open the .001 file in 7-Zip.",
+    "accountantCoverage": "The ZIP contains working papers from this team’s records. Your accountant files any required returns separately.",
     "monthlyPackage": "Download monthly ZIP",
     "accountantExport": "Accountant export",
     "exportHelp": "Freeze this period to keep balances, cash entries, rates, bank statement details and source links. Receivables and supplier bills appear when available to you. The file lists excluded sections.",
@@ -1950,6 +1958,7 @@
     "sensitive": "Giving a pay role can let this person see what other people are paid."
   },
   "payrollRoles": {
+    "yourself": "Yourself",
     "title": "Payroll roles",
     "manager": "Payroll manager",
     "approver": "Payroll approver",

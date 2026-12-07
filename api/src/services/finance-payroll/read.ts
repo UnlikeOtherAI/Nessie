@@ -1,9 +1,11 @@
+import type { EmployeeAccess } from '../finance-employee/access.js'
+import { isOwnPayslip, requireExportProof } from './recipient-access.js'
 import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { EmployerDetailsSchema } from '@nessie/schemas/finance-payroll-setup'
 import { nextPayrollPeriod } from '../payroll-setup/schedule.js'
-import { deferredPayroll, overlappingPay } from './deferred.js'
+import { deferredPayroll, payConflicts } from './deferred.js'
 import { departmentPeriods } from './participation-scope.js'
 import { canSignRun, runParticipation } from './participation.js'
 import { payrollReview, staleTermEmployees } from './review.js'
@@ -11,7 +13,7 @@ import { approvalLimits, payrollVisibilityLimit } from '../payroll-setup/approva
 import { approvalAttention } from './run-attention.js'
 import { payslipView } from './payslip-view.js'
 import type { LivePersonDisplayResolver } from '@nessie/team-admin'
-import { displayPayrollPaymentState, payrollPaymentState } from './payments.js'
+import { displayPayrollPaymentState, payrollPaymentState, paymentTimezone } from './payments.js'
 import { PayrollAccessSchema, PayrollDetailSchema, PayrollHomeSchema } from '@nessie/schemas/finance-payroll-records'
 import { FinanceNativeAccessError, prepareFinanceNativeAccess,
   protectFinanceNativeAction } from '../finance-native-access.js'
@@ -101,7 +103,7 @@ export async function payrollHome(db: PrismaClient, actor: AuthorizedActionConte
 }
 
 export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionContext, id: string,
-  personDisplays?: LivePersonDisplayResolver) {
+  personDisplays?: LivePersonDisplayResolver, includeReportingTimezone = false) {
   const grants = await payrollPermissions(db, actor)
   const readDraft = draftReader(grants)
   return protectFinanceNativeAction(db, actor, readDraft ? [view, payrollRules[readDraft]] : [view], async () => {
@@ -142,12 +144,13 @@ export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionCon
         signed: period.approvals.filter(a => a.version === period.version).map(a => a.groupKey),
         staleTerms: staleTermEmployeeIds.length, outstanding: outstandingPeople.length, entryCount: period._count.entries + excludedPeople.length, permitted: grants.has('runApprove') })
       const mayEdit = limit === null && grants.has('runEdit') && grants.has('peopleView')
-      const overlaps = mayEdit ? await overlappingPay(tx, period, outstandingPeople.map(p => p.employeeId)) : []
+      const conflicts = mayEdit && period.status === 'draft'
+        ? await payConflicts(tx, period, [...outstandingPeople, ...entries].map(p => p.employeeId)) : {}
       const review = await payrollReview(tx, period, entries, limit, mayEdit)
       const payments = await payrollPaymentState(tx, period, entries.map(entry => entry.id), limit === null)
       return { ...periodRecord(period), ...(limit !== null && { reason: null }), ...review,
         ...decision, entries, staleTermEmployeeIds, payments, outstandingPeople, excludedPeople, participationHistory,
-        overlappingPay: overlaps,
+        overlappingPay: [], ...conflicts,
         paperDownloads: limit === null && period.status === 'finalized' ? (await tx.payrollMutation.findMany({
           where: { bookId: period.bookId, resultId: period.id, action: 'working_papers_download' },
           orderBy: [{ createdAt: 'desc' }, { key: 'asc' }], select: { key: true, createdAt: true },
@@ -158,12 +161,16 @@ export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionCon
     const payments = await displayPayrollPaymentState(db, result.payments, {
       ...bookScope(actor), identity: actor.actionContext.uoaIdentity,
     }, personDisplays)
+    const reportingTimezone = includeReportingTimezone ? await paymentTimezone(db, bookScope(actor)) : undefined
     await recheckPayrollLimit(db, actor, limit, finalized)
-    return PayrollDetailSchema.parse({ ...result, payments })
+    return PayrollDetailSchema.parse({ ...result,
+      payments: { ...payments, ...(reportingTimezone && { reportingTimezone }) },
+    })
   })
 }
-export async function readPayslip(db: PrismaClient, actor: AuthorizedActionContext, id: string, download = false) {
-  const requirements = download ? [view, payrollRules.runExport] : [view]
+export async function readPayslip(db: PrismaClient, actor: AuthorizedActionContext, id: string, download = false,
+  workingPapers?: { own: EmployeeAccess | null; receipts: Prisma.PayrollMutationCreateManyInput[] }) {
+  const requirements = download || workingPapers ? [view, payrollRules.runExport] : [view]
   const admissions = await Promise.all(requirements.map(rule => prepareFinanceNativeAccess(db, actor, rule)))
   const recheck = async () => { for (const access of admissions) await access.recheckDelivery(db) }
   try {
@@ -178,17 +185,19 @@ export async function readPayslip(db: PrismaClient, actor: AuthorizedActionConte
           term: { include: { employee: { select: { employeeNumber: true, uoaSubject: true } } } } } })
       if (!entry) return missing()
       const subject = actor.actionContext.uoaIdentity?.subject
-      // Neither the live binding nor a sealed recipient can take the staff route around fresh proof.
-      if (subject && (entry.recipient?.uoaSubject === subject || entry.term.employee.uoaSubject === subject))
-        throw new PayrollError('own_payslip')
+      if (isOwnPayslip(subject, entry)) {
+        if (!workingPapers) throw new PayrollError('own_payslip')
+        await requireExportProof(tx, actor, workingPapers.own)
+      }
       const slip = payslip(entry, entry.period)
       if (!entry.slipDigest || digest(slip) !== entry.slipDigest) throw new PayrollError('integrity')
       if (download) {
         const command = { entryId: id, periodId: entry.periodId, version: entry.period.version,
           digest: entry.slipDigest }
-        await tx.payrollMutation.create({ data: { bookId: entry.bookId, key: randomUUID(),
-          actorId: admissions[0]!.sponsorUserId,
-          inputHash: digest(command), resultId: id, action: 'download', command } })
+        const receipt = { bookId: entry.bookId, key: randomUUID(), actorId: admissions[0]!.sponsorUserId,
+          inputHash: digest(command), resultId: id, action: 'download', command }
+        if (workingPapers) workingPapers.receipts.push(receipt)
+        else await tx.payrollMutation.create({ data: receipt })
       }
       const presentation = await payslipView(tx, slip, bookScope(actor))
       for (const access of admissions) await access.consume(tx)

@@ -1,5 +1,9 @@
 {
   "employee": {
+    "previousSubmissions": "Envíos anteriores",
+    "earlierUnavailable": "Los datos de envíos anteriores no están disponibles.",
+    "submittedOn": "Enviado el {{when}}",
+    "returnedOn": "Devuelto el {{when}}",
     "check": "Comprobar",
     "deviceDraft": "No se pudo guardar el borrador en este dispositivo. Mantén esta página abierta hasta enviar el recibo.",
     "title": "Mi nómina y mis gastos",
@@ -101,6 +105,9 @@
     "packageCountry": "Paquete para",
     "internalPackage": "Revisión interna",
     "includePayroll": "Incluir nóminas cerradas",
+    "confirmPayrollDownload": "La descarga incluye tus propios datos de nómina. Confirma tu identidad para continuar con la descarga.",
+    "payrollRecipientChanged": "El destinatario original de una nómina incluida en esta descarga es distinto de la persona vinculada actualmente. Pide a otra persona con permiso para exportar nóminas que prepare los archivos.",
+    "runZip": "Descargar el ZIP del periodo de nómina",
     "payrollApproval": "Si el paquete requiere aprobación aparte, pide a otra persona con permiso para exportar nóminas que lo prepare.",
     "payrollForAccountant": "Descargar para contabilidad",
     "payrollDownloaded": "Documentación para contabilidad descargada · {{date}}",
@@ -110,6 +117,7 @@
     "payrollPermission": "Un responsable de nóminas o contable con permiso de exportación sin restricciones puede descargar el período completo.",
     "payrollPending": "La documentación estará disponible cuando se cierre el período de nómina.",
     "packageVolumes": "Guarda todos los archivos numerados y el índice en la misma carpeta. Abre el archivo .001 con 7-Zip.",
+    "accountantCoverage": "El archivo ZIP contiene documentación de trabajo basada en los registros de este equipo. Tu contable presenta por separado las declaraciones obligatorias.",
     "monthlyPackage": "Descargar ZIP mensual",
     "accountantExport": "Exportación para contabilidad",
     "exportHelp": "Guarda una copia fija de los saldos, movimientos, tipos de cambio, datos de extractos y enlaces de origen del periodo. Las cuentas por cobrar y las facturas de proveedores se incluyen si tienes acceso. El archivo enumera las secciones excluidas.",
@@ -1950,6 +1958,7 @@
     "sensitive": "Este rol puede permitir ver lo que cobran otras personas."
   },
   "payrollRoles": {
+    "yourself": "Tú",
     "title": "Roles de nóminas",
     "manager": "Responsable de nóminas",
     "approver": "Aprobación de nóminas",

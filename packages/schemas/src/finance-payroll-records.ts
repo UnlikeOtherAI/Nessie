@@ -1,3 +1,4 @@
+import { FinanceReportingTimezoneSchema } from './finance-reporting.js'
 import { PayrollSettingsSchema } from './finance-payroll-setup.js'
 import { TimeLineSourceSchema } from './finance-payroll-time.js'
 import { z } from 'zod'
@@ -41,7 +42,10 @@ const paymentBatch = z.object({ id, entryIds: z.array(id), paidOn: date, paidFro
   undone: z.boolean(), undoReason: text(250).nullable(), undoneAt: z.string().datetime().nullable(),
   undoneBy: z.string().nullable() }).strict()
 
-export const PayrollEntryCommandSchema = entry.extend({ action: z.literal('entry'), ...target })
+const reviewedPay = z.object({ periodId: id, entryIds: z.array(id).min(1) }).strict()
+export type PayrollOverlapReview = z.infer<typeof reviewedPay>
+export const PayrollEntryCommandSchema = entry.extend({ action: z.literal('entry'), ...target,
+  reviewedPay: reviewedPay.optional() })
 export const PayrollCommandSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('employee'), employerId: id, employeeNumber, payslipName: PayrollPayslipNameSchema, uoaSubject: subject.optional() }).strict(),
   z.object({ action: z.literal('member'), employeeId: id, expectedSubject: subject.nullable(),
@@ -53,7 +57,7 @@ export const PayrollCommandSchema = z.discriminatedUnion('action', [
   period.extend({ action: z.literal('period'), employerId: id, deferredFrom: z.object({ periodId: id, employeeId: id }).optional() }),
   PayrollEntryCommandSchema,
   z.object({ action: z.literal('participation'), ...target, employeeId: id, termId: id,
-    excluded: z.boolean(), category: z.enum(['notOwed','later']).optional(), reason: text(250) }).strict(),
+    excluded: z.boolean(), category: z.enum(['notOwed','later']).optional(), reviewedPay: reviewedPay.optional(), reason: text(250) }).strict(),
   z.object({ action: z.literal('approve'), ...target }).strict(),
   z.object({ action: z.literal('finalize'), ...target }).strict(),
   z.object({ action: z.literal('prepareTermCorrection'), employeeId: id, termId: id, ...target }).strict(),
@@ -79,7 +83,7 @@ export const PayrollDatedTermsImpactSchema = z.object({
 }).strict()
 const source = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('provider_import'), importId: id, row: z.number().int().positive() }).strict(),
-  z.object({ kind: z.literal('staff_entered') }).strict(),
+  z.object({ kind: z.literal('staff_entered'), reviewedPay: reviewedPay.optional() }).strict(),
   z.object({ kind: z.literal('calculated'), rulesVersion: text(200),
     evidenceDigest: z.string().regex(/^[a-f0-9]{64}$/) }).strict(),
 ])
@@ -91,11 +95,15 @@ const reviewEntry = PayrollEntrySchema.extend({ payslipName: PayrollPayslipNameS
   departmentId: id.nullable(), departmentName: text(160).nullable() })
 const participant = z.object({ employeeId: id, employeeNumber,
   payslipName: PayrollPayslipNameSchema.nullable().optional(), termId: id, departmentId: id.nullable() })
-export const PayrollParticipationEventSchema = participant.extend({ version, excluded: z.boolean(), category: z.enum(['notOwed','later']).optional(), reason: text(250) })
+export const PayrollParticipationEventSchema = participant.extend({ version, excluded: z.boolean(), category: z.enum(['notOwed','later']).optional(), reviewedPay: reviewedPay.optional(), reason: text(250) })
+export const PAYROLL_REPORTING_TIMEZONE_HEADER = 'x-nessie-payroll-reporting-timezone'
 export const PayrollDetailSchema = PayrollPeriodSchema.extend({
   entries: z.array(reviewEntry),
-  payments: z.object({ version: paymentVersion.nullable(), batches: z.array(paymentBatch) }).strict(),
-  overlappingPay: z.array(z.object({ employeeId: id, periodId: id, startOn: date, endOn: date })).optional(),
+  payments: z.object({ reportingTimezone: FinanceReportingTimezoneSchema.optional(), version: paymentVersion.nullable(),
+    batches: z.array(paymentBatch) }).strict(),
+  overlappingPay: z.array(z.object({ employeeId: id, periodId: id, startOn: date, endOn: date,
+    reserved: z.literal(true).optional(), entryId: id.optional(), adjustment: z.literal(true).optional() })).optional(),
+  overlapReviews: z.array(reviewedPay.extend({ employeeId: id })).optional(),
   paperDownloads: z.array(z.object({ id, at: z.string().datetime() })).optional(),
   outstandingPeople: z.array(participant), excludedPeople: z.array(participant),
   participationHistory: z.array(PayrollParticipationEventSchema),

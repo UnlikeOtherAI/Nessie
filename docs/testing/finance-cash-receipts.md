@@ -197,6 +197,11 @@ team own the submission. A bookkeeper opens Finance → Receipts → Receipts to
 receipt requires a reason. The employee can amend and resend a returned receipt with its original.
 Corrections survive a focus check or page reload within the same sign-in. A newer returned revision starts
 from its saved facts. Sending reads the form fields as displayed and clears the local draft on success.
+After a resend, **Previous submissions** on the employee and bookkeeper detail pages shows the earlier
+fields, submission time and return reason. Each resend archives the stored return in the same transaction.
+A receipt already awaiting correction at upgrade is archived on its next resend. Values overwritten
+before upgrade cannot be recovered from the original upload's request hash. History is included only
+on a scoped detail request carrying `X-Nessie-Employee-Receipt-History: 1`.
 Accepting creates one unposted cash receipt and its recovery record under the cash book lock. It
 references the same FileService attachment and stored digest. Posting or reimbursing an expense is a
 separate decision. Employee endpoints accept neither a subject nor a team selector.

@@ -8,6 +8,7 @@ import { PayrollCurrencySchema, PAYROLL_PRECISION, type PayrollCurrency, Payroll
 import { decimalUnits, formatFinanceUnits } from '../finance-money/exact.js'
 
 type PayrollFailure = 'not_found' | 'incomplete' | 'exclusion_has_time' | 'invalid' | 'conflict' | 'integrity' | 'second_approver' | 'time_department_change' | 'own_payslip' | 'member_linked'
+  | 'confirmation_required' | 'recipient_changed'
 export class PayrollError extends Error {
   constructor(readonly reason: PayrollFailure) { super(reason) }
 }

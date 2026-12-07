@@ -141,6 +141,7 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
   const allRows = [...rows, ...originalPeople,
     ...[...run.outstandingPeople, ...run.excludedPeople].map(p => ({ id: p.employeeId,
     number: payrollPersonLabel(p), entry: undefined }))]
+  const reservedPeople = new Set(run.overlappingPay?.filter(p => p.reserved).map(p => p.employeeId))
   const overlapPeople = new Set(run.overlappingPay?.map(p => p.employeeId))
   const changes = run.differences.length + run.participationHistory.length
   const missingAmount = <><span aria-hidden="true">—</span><span className="sr-only">{t('unknown')}</span></>
@@ -216,7 +217,7 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
           const wasExcluded = excluded.has(p.id)
           return <div className="flex flex-wrap items-center gap-2">
             {state ?? (wasExcluded ? t('excluded') : <Pill size="sm" tone="warning">
-              {t(overlapPeople.has(p.id) ? 'overlapAmounts' : 'needsDetails')}
+              {t(reservedPeople.has(p.id) ? 'payLater' : overlapPeople.has(p.id) ? 'overlapAmounts' : 'needsDetails')}
             </Pill>)}
             {person && run.status === 'draft' && allowedCommands.includes('participation') && <button type="button" className="admin-button admin-button-secondary"
               onClick={event => {

@@ -45,22 +45,52 @@ export async function lockPayrollGrantChanges(tx: Prisma.TransactionClient, orga
   }
 }
 
-export async function payrollDelegation(tx: Prisma.TransactionClient, actor: AuthorizedActionContext) {
+export async function payrollTeamAdmin(tx: Prisma.TransactionClient, actor: AuthorizedActionContext) {
   const { organizationId, teamId } = actor.tenant, userId = actor.actor.actorId
-  const admins = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM users WHERE id = ${userId}::uuid AND super_admin FOR SHARE`
-  if (admins.length) return [...PayrollRoleSchema.options]
   const team = await tx.team.findFirst({ where: { id: teamId!, project: { organizationId } },
     select: { externalTeamId: true } })
-  if (!team) return []
+  if (!team) return false
   const role = team.externalTeamId ? actor.actionContext.uoaTeamRoles?.[team.externalTeamId]
     : (await tx.teamMember.findUnique({ where: { teamId_userId: { teamId: teamId!, userId } },
       select: { role: true } }))?.role
-  if (!isAdminRole(role)) return []
+  return isAdminRole(role)
+}
+
+// Bootstrap missing allows only. An unconditional self-grant would outlive a time window or
+// bypass an approval condition, so preserve every applicable restriction, even outside its window.
+export async function payrollSelfAssignable(tx: Prisma.TransactionClient, actor: AuthorizedActionContext,
+  existing: PayrollRole[], departmentLimited: boolean) {
+  const { organizationId, teamId } = actor.tenant
+  const roles: PayrollRole[] = ['manager', 'approver', 'setup']
+  const actions = [...new Set<PolicyAction>(['bind', ...roles.flatMap(role => grants[role].map(([, action]) => action))])]
+  const rows = await loadRulesForChecks(tx, organizationId, [teamId!], [setup, people, run], actions)
+  const chain = buildScopeChain(financePolicyActor(actor))
+  function unrestricted(resource: Resource, action: PolicyAction) {
+    const restrictions = (rows.get(resource + '|' + action) ?? []).filter(r =>
+      r.scope === 'team' && r.scopeId === teamId && (r.effect === 'deny' || r.conditions))
+      .map(r => ({ ...r, effect: 'deny', conditions: null }))
+    return resolveDecision(restrictions, chain).reasonCode === 'NO_MATCHING_ALLOW'
+  }
+  return roles.filter(role => existing.includes(role) || (unrestricted(setup, 'bind')
+    && (!departmentLimited || role === 'setup') && grants[role].every(([r, a]) => unrestricted(r, a))))
+}
+
+export async function payrollDelegation(tx: Prisma.TransactionClient, actor: AuthorizedActionContext) {
+  const { organizationId, teamId } = actor.tenant, userId = actor.actor.actorId
+  const admins = await tx.$queryRaw<{ id: string }[]`SELECT id FROM users WHERE id = ${userId}::uuid AND super_admin FOR SHARE`
+  if (admins.length) return [...PayrollRoleSchema.options]
+  if (!await payrollTeamAdmin(tx, actor)) return []
   const chain = buildScopeChain(financePolicyActor(actor))
   const rows = await loadRulesForChecks(tx, organizationId, [teamId!], [setup, people, run],
     ['bind', 'view', 'create', 'edit', 'approve', 'export', 'admin'])
+  // A role the administrator gave themselves supplies payroll access only. Even an existing
+  // Bind cannot use those new rules as the basis for delegating to another person.
+  const selfGranted = new Set((await tx.policyRule.findMany({ where: { organizationId, scope: 'team',
+    scopeId: teamId!, createdBy: userId, seedKey: { startsWith: rolePrefix(teamId!, userId) } },
+    select: { id: true } })).map(rule => rule.id))
   function allowed(resource: Resource, action: PolicyAction) {
-    const rules = (rows.get(resource + '|' + action) ?? []).filter(r => r.scope === 'team' && r.scopeId === teamId)
+    const rules = (rows.get(resource + '|' + action) ?? []).filter(r => r.scope === 'team' && r.scopeId === teamId
+      && !(r.effect === 'allow' && selfGranted.has(r.id)))
       .flatMap(r => supportedPayrollConditions(r.conditions) ? [r] : r.effect === 'deny' ? [{ ...r, conditions: null }] : [])
     return resolveDecision(rules, chain).allowed && resolveDecision(rules.filter(r => !r.conditions &&
       (action !== 'bind' || r.actorId !== '*' && ['user', 'role'].includes(r.actorType))), chain).allowed

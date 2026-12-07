@@ -1,5 +1,9 @@
 {
   "employee": {
+    "previousSubmissions": "Frühere Einreichungen",
+    "earlierUnavailable": "Die Angaben aus früheren Einreichungen sind nicht verfügbar.",
+    "submittedOn": "Eingereicht am {{when}}",
+    "returnedOn": "Zurückgegeben am {{when}}",
     "check": "Prüfen",
     "deviceDraft": "Der Entwurf konnte auf diesem Gerät nicht gespeichert werden. Lassen Sie diese Seite offen, bis Sie den Beleg gesendet haben.",
     "title": "Mein Gehalt und meine Auslagen",
@@ -101,6 +105,9 @@
     "packageCountry": "Paket für",
     "internalPackage": "Interne Prüfung",
     "includePayroll": "Abgeschlossene Lohnläufe einbeziehen",
+    "confirmPayrollDownload": "Dieser Download enthält Ihre eigenen Gehaltsdaten. Bestätigen Sie Ihre Identität, um den Download fortzusetzen.",
+    "payrollRecipientChanged": "Bei einer Abrechnung in diesem Download weicht der ursprüngliche Empfänger von der aktuell zugeordneten Person ab. Bitten Sie eine andere zum Lohnexport berechtigte Person, die Dateien zu erstellen.",
+    "runZip": "Abrechnungslauf als ZIP herunterladen",
     "payrollApproval": "Bitten Sie bei einer gesonderten Freigabe eine andere zum Lohnexport berechtigte Person, das Paket zu erstellen.",
     "payrollForAccountant": "Für die Buchhaltung herunterladen",
     "payrollDownloaded": "Unterlagen für die Buchhaltung heruntergeladen · {{date}}",
@@ -110,6 +117,7 @@
     "payrollPermission": "Den vollständigen Lauf kann eine Person aus der Lohn- oder Finanzbuchhaltung mit uneingeschränktem Lohnexportrecht herunterladen.",
     "payrollPending": "Die Unterlagen stehen nach Abschluss des Abrechnungslaufs zur Verfügung.",
     "packageVolumes": "Speichern Sie alle nummerierten Dateien und den Index im selben Ordner. Öffnen Sie die Datei .001 mit 7-Zip.",
+    "accountantCoverage": "Die ZIP-Datei enthält Arbeitsunterlagen aus den Aufzeichnungen dieses Teams. Erforderliche Steuererklärungen reicht Ihre Buchhaltung gesondert ein.",
     "monthlyPackage": "Monatspaket als ZIP herunterladen",
     "accountantExport": "Export für die Buchhaltung",
     "exportHelp": "Speichern Sie für diesen Zeitraum eine feste Kopie der Kontostände, Buchungen, Wechselkurse, Kontoauszugsdaten und Quelllinks. Forderungen und Lieferantenrechnungen erscheinen, wenn Sie darauf zugreifen können. Die Datei listet ausgeschlossene Abschnitte auf.",
@@ -1950,6 +1958,7 @@
     "sensitive": "Eine Lohnrolle kann Einblick in das Gehalt anderer Personen geben."
   },
   "payrollRoles": {
+    "yourself": "Sie selbst",
     "title": "Lohnabrechnungsrollen",
     "manager": "Leitung der Lohnabrechnung",
     "approver": "Freigabe der Lohnabrechnung",

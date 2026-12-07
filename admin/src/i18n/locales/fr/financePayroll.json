@@ -77,6 +77,7 @@
   "openSlip": "Voir le bulletin",
   "payslipWorkerName": "Nom sur le bulletin de paie",
   "payslipFromProvider": "Montants transmis par le prestataire de paie",
+  "recipientChanged": "Le destinataire enregistré lors de l’émission du bulletin diffère de la personne actuellement associée au dossier de paie. Demandez au service de paie de vérifier cette association.",
   "ownSlipHelp": "Confirmez votre identité pour ouvrir votre propre bulletin de paie.",
   "ownSlipOpen": "Ouvrir mon bulletin de paie",
   "download": "Télécharger le bulletin",
@@ -147,7 +148,7 @@
     "prepare": "Sélectionnez une personne pour saisir sa paie ou importez les montants de votre prestataire de paie.",
     "waitPrepare": "Un gestionnaire de paie doit terminer la préparation des écritures de cette paie.",
     "approve": "Vérifiez les écritures, puis approuvez cette paie.",
-    "otherApprover": "Vous avez préparé cette paie. Demandez à une autre personne habilitée à approuver la paie de la vérifier. Si vous travaillez seul, demandez à un administrateur de l’équipe d’inviter quelqu’un et de lui donner le droit d’approuver la paie.",
+    "otherApprover": "Vous avez préparé cette paie. Une autre personne doit la valider. Si vous travaillez seul, invitez quelqu’un dans l’équipe. Un administrateur de l’équipe habilité à attribuer les rôles de paie ou un administrateur de la plateforme peut lui donner le rôle de validation.",
     "waitApprove": "Une personne habilitée à approuver la paie doit vérifier les écritures restantes.",
     "finish": "Clôturez la paie approuvée pour émettre les bulletins de paie.",
     "waitFinish": "Un gestionnaire de paie doit clôturer cette paie approuvée et émettre les bulletins.",
@@ -270,5 +271,13 @@
   "staleRunTermsHelp": "Avant l’approbation, vérifiez les lignes signalées et enregistrez-les de nouveau avec les conditions corrigées.",
   "prepareAllTermCorrections": "Préparer toutes les corrections",
   "overlapAmounts": "Montants dans une autre paie",
-  "overlapReview": "Des montants sont saisis pour cette personne dans une autre paie dont la période chevauche celle-ci. Vérifiez cette paie avant d’écarter la personne ici."
+  "overlapReview": "Des montants sont saisis pour cette personne dans une autre paie dont la période chevauche celle-ci. Vérifiez cette paie avant d’écarter la personne ici.",
+  "enterRemaining": "Saisir le salaire restant dû",
+  "reviewDeferredBalance": "Comparez les bulletins émis au salaire dû pour cette période. Saisissez le montant restant dû ou confirmez que les bulletins couvrent tout le salaire.",
+  "deferredElsewhere": "Une partie du salaire de cette personne a été reportée sur une période qui chevauche celle-ci. Ouvrez la paie d’origine pour y enregistrer ce salaire en premier.",
+  "finishOverlap": "Ouvrez la paie dont la période chevauche celle-ci. Terminez-la si les montants sont corrects, ou retirez les montants provisoires de cette personne avant de saisir son salaire ici.",
+  "coveredBySlips": "Confirmer que les bulletins couvrent tout le salaire",
+  "confirmRemaining": "J’ai vérifié les bulletins et saisi uniquement le salaire restant dû.",
+  "reviewedSlip": "Bulletin vérifié {{number}}",
+  "payFullyCovered": "Salaire couvert par les bulletins émis"
 }
