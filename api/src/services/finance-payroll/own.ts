@@ -9,14 +9,18 @@ const ownEntries = ({ organizationId, teamId, uoaSubject }: OwnScope) => {
 }
 
 export async function listOwnPayrollSlips(db: PrismaClient, scope: OwnScope) {
-  const entries = await db.payrollEntry.findMany({ where: ownEntries(scope), orderBy: [{ period: { payOn: 'desc' } }, { id: 'asc' }],
-    select: { id: true, period: { select: { id: true, startOn: true, endOn: true, payOn: true, currency: true, correctsPeriodId: true } } } })
+  const entries = await db.payrollEntry.findMany({ where: ownEntries(scope), orderBy: [{ period: { payOn: 'desc' } },
+    { id: 'asc' }],
+    select: { id: true, period: { select: { id: true, startOn: true, endOn: true, payOn: true, currency: true,
+      correctsPeriodId: true } } } })
   return entries.map(({ id, period }) => ({ id, periodId: period.id, startOn: period.startOn.toISOString().slice(0, 10),
-    endOn: period.endOn.toISOString().slice(0, 10), payOn: period.payOn.toISOString().slice(0, 10), currency: period.currency,
+    endOn: period.endOn.toISOString().slice(0, 10), payOn: period.payOn.toISOString().slice(0, 10),
+      currency: period.currency,
     adjustment: !!period.correctsPeriodId }))
 }
 export async function readOwnPayrollSlip(db: PrismaClient, scope: OwnScope, entryId: string) {
-  const entry = await db.payrollEntry.findFirst({ where: { id: entryId, ...ownEntries(scope) }, include: { period: true, ...slipInclude } })
+  const entry = await db.payrollEntry.findFirst({ where: { id: entryId, ...ownEntries(scope) }, include: { period: true,
+    ...slipInclude } })
   if (!entry) return missing()
   const slip = payslip(entry, entry.period)
   if (entry.slipDigest !== digest(slip)) throw new PayrollError('integrity')

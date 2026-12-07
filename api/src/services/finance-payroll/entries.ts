@@ -32,7 +32,8 @@ export async function saveEntry(tx: Tx, period: PayrollPeriod, command: Omit<Ent
   const data = { termId, source, sourceReference, ...payrollAmounts(PayrollCurrencySchema.parse(period.currency),
     command.lines, !!period.correctsPeriodId) }
   const owner = { bookId, periodId: period.id, employeeId }
-  const result = await tx.payrollEntry.upsert({ where: { bookId_periodId_employeeId: owner }, update: data, create: { ...owner, ...data } })
+  const result = await tx.payrollEntry.upsert({ where: { bookId_periodId_employeeId: owner }, update: data,
+    create: { ...owner, ...data } })
   await tx.payrollPeriod.update({ where: { id: period.id }, data: { version: { increment: 1 } } })
   return result.id
 }
