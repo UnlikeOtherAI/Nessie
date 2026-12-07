@@ -2,7 +2,9 @@ import { FinanceCashReceiptLegacyDetailSchema, type FinanceCashReceiptDetail } f
 import { FinanceCashError } from './values.js'
 
 function omitPrinted<T extends { merchant?: string | null; vatAmount?: string | null }>(facts: T) {
-  const { merchant: _merchant, vatAmount: _vatAmount, ...earlier } = facts
+  const earlier = { ...facts }
+  delete earlier.merchant
+  delete earlier.vatAmount
   return earlier
 }
 

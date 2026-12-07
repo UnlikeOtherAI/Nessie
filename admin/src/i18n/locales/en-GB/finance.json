@@ -211,6 +211,7 @@
       "manual": "No reading is available. Enter the details yourself or try again."
     },
     "photographReceipt": "Take a receipt photo",
+    "receiptTooLarge": "This original exceeds 10 MiB. Take a lower-resolution photo or choose a smaller file.",
     "originalHint": "PDF, JPEG or PNG, up to 10 MiB.",
     "interval": "Repeat every",
     "unit": "Frequency",

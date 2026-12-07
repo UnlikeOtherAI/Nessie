@@ -19,6 +19,7 @@ export async function verifyReceiptLines(page, width) {
   const form = page.locator('main form')
   const photo = form.getByRole('button', { name: 'Take a receipt photo' })
   const original = form.getByLabel(/^Original file/)
+  await form.getByLabel('Description').fill(label)
   const image = { name: filename, mimeType: 'image/png', buffer: bytes }
   await original.setInputFiles({ ...image, buffer: Buffer.alloc(0) })
   await form.getByRole('alert').filter({ hasText: 'This file is empty.' }).waitFor()
@@ -26,6 +27,11 @@ export async function verifyReceiptLines(page, width) {
   if (width === 390) {
     const [picker] = await Promise.all([page.waitForEvent('filechooser'), photo.click()])
     assert.equal(await picker.element().getAttribute('capture'), 'environment')
+    // Phone OS cameras take focus from the page. Exercise Finance's actual renewal listener before delivery.
+    const renewed = page.waitForResponse(response => response.url().includes('/api/finance/cash?')
+      && new URL(response.url()).searchParams.get('area') === 'receipts' && response.status() === 200)
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+    await renewed
     await picker.setFiles(image)
     assert.equal(await original.evaluate(input => input.files[0]?.name), filename)
   } else {
@@ -35,7 +41,7 @@ export async function verifyReceiptLines(page, width) {
   const preview = form.getByRole('img', { name: filename })
   await preview.waitFor()
   assert.ok(await preview.evaluate(async img => { await img.decode(); return img.naturalWidth > 0 }))
-  await form.getByLabel('Description').fill(label)
+  assert.equal(await form.getByLabel('Description').inputValue(), label)
   await form.getByLabel('Currency').selectOption('GBP')
   await form.getByLabel('Amount').fill('10.05')
   await form.getByRole('button', { name: 'Add receipt', exact: true }).click()

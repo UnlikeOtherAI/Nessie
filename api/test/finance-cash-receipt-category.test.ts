@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { crc32 } from 'node:zlib'
 import { createReceiptCategoryFixture, png, receiptPdf } from './finance-cash-receipt-category.fixture.js'
 import { financeNamespaceDbAvailable } from './finance-clients-fixture.js'
 
@@ -221,7 +222,14 @@ test('scan reads printed fields before saving, checks edit permission and stores
   const f = await createReceiptCategoryFixture()
   try {
     const path = '/api/finance/cash/receipts/scan'
-    const source = { filename: 'personal-photo.png', mime: 'image/png' as const, original: png.toString('base64') }
+    // A valid seven-MiB private ancillary PNG chunk exercises both upload limits and metadata removal for vision.
+    const chunk = Buffer.alloc(7 * 1024 * 1024)
+    chunk.writeUInt32BE(chunk.length - 12)
+    chunk.write('npXt', 4)
+    chunk.write('private-camera-metadata', 8)
+    chunk.writeUInt32BE(crc32(chunk.subarray(4, -4)), chunk.length - 4)
+    const original = Buffer.concat([png.subarray(0, -12), chunk, png.subarray(-12)]).toString('base64')
+    const source = { filename: 'personal-photo.png', mime: 'image/png' as const, original }
     f.state.actor = f.actors.reader
     assert.equal((await f.post(path, source)).statusCode, 403)
     assert.equal(f.stub.requests.length, 0)
