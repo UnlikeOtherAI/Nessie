@@ -16,6 +16,7 @@ On iPhone and iPad, opening a connected mailbox from **Clients → Inbox →
 Accounts** takes you to the native mail reader. Use **Folders** to switch
 folders, tap a message to read it or preview an attachment, and use **New email**
 or **Reply** to open the composer.
+On iOS, you can select and copy text from an HTML email, open an email link in the mailbox composer, and use **Load Remote Images** to show blocked images for that message.
 
 The `/mail` review surface reads Gmail and SMTP/IMAP accounts live. It lists
 structural threads, opens the complete bounded conversation, and lets an
@@ -431,5 +432,3 @@ for checkpoint-expiry limits and focused verification.
 
 Deployment prerequisites and focused verification are in
 [mail arrival events](testing/mail-arrival-events.md).
-
-On iOS, you can select and copy text from an HTML email, open an email link in the mailbox composer, and use **Load Remote Images** to show blocked images for that message.
