@@ -378,6 +378,7 @@
       "alias": "Käyttöönotto voi vastata myös toisessa, lyhyemmässä osoitteessa: Nessie Cloudin <code>https://nessie.works/mcp</code> välitetään API:lle, ja asiakas, joka tuli sitä kautta, saa takaisin tuon osoitteen resurssina, kun kirjautuminen pysyy API:ssa. Uudelleenohjaus ei riittäisi, koska asiakas hylkää metatiedot, jotka nimeävät muun osoitteen kuin sen, jonka se sai. Ylläpitäjä listaa nämä alkuperät kohdassa <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
+      "outboxSender": "Kohdassa Clients › Lähtevät › Tarkistettavat yhdistetty sovellus, jolla on kirjoitusoikeus Clientsissa, voi valita yhdistetyn yksityisen sähköpostiosoitteesi Lähettäjä-kenttään. Lähetä luonnos itse Lähtevät-kansiosta.",
       "heading": "Laajuudet ja työkalut",
       "intro": "Tarkista ohjelman käyttöoikeudet ja lisää nykyinen tiimisi valitsemalla <strong>Asetuksesi › Suojaus › Nessie MCP</strong>. <strong>Kaikki tiimini</strong> sisältää joukkueet, joihin liityt myöhemmin. Käytä <code>nessie_team_list</code>-komentoa nähdäksesi yhdistetyt tiimit ja <code>nessie_team_target</code>-työkalun avulla voit etsiä joukkueita.",
       "scopeHeader": "Laajuus",

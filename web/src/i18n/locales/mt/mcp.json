@@ -378,6 +378,7 @@
       "alias": "Deployment jista’ wkoll iwieġeb f’indirizz ieħor, iqsar: <code>https://nessie.works/mcp</code> ta’ Nessie Cloud huwa proxy għall-API, u client li daħal b’dan il-mod jingħata dak l-indirizz lura bħala r-resource, filwaqt li d-dħul jibqa’ fl-API. Redirect ma kienx ikun biżżejjed, għax client jiċħad metadata li tisma’ xi indirizz għajr dak li ngħatalu. L-operatur jgħodd dawn l-oriġini f’<code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
+      "outboxSender": "F’Clients › Kaxxa tal-ħruġ › Għar-reviżjoni, app akkoppjata b’permess biex tagħmel bidliet fi Clients tista’ tagħżel l-indirizz tal-email privat konness tiegħek fil-qasam Minn. Ibgħat l-abbozz int stess mill-kaxxa tal-ħruġ.",
       "heading": "Skopijiet u għodod",
       "intro": "Uża <strong>Settings tiegħek › Sigurtà › Nessie MCP</strong> biex tirrevedi l-aċċess ta’ programm u żżid it-tim kurrenti tiegħek. <strong>It-timijiet kollha tiegħi</strong> jinkludi timijiet li tingħaqad magħhom aktar tard. Uża <code>nessie_team_list</code> biex tara timijiet konnessi u <code>nessie_team_target</code> biex tfittex tim.",
       "scopeHeader": "Skop",

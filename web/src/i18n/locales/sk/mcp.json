@@ -378,6 +378,7 @@
       "alias": "Nasadenie môže odpovedať aj na druhej, kratšej adrese: <code>https://nessie.works/mcp</code> v Nessie Cloud sa preposiela na API a klient, ktorý tadiaľto prišiel, dostane späť túto adresu ako zdroj, pričom prihlásenie zostáva na API. Presmerovanie by nestačilo, pretože klient odmieta metadáta pomenúvajúce inú adresu, ako tú, ktorú dostal. Prevádzkovateľ tieto pôvody uvádza v <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
+      "outboxSender": "V Clients › Pošta na odoslanie › Na kontrolu môže spárovaná aplikácia s povolením na zápis do Clients vybrať v poli Od vašu pripojenú súkromnú e-mailovú adresu. Koncept odošlite sami z pošty na odoslanie.",
       "heading": "Rozsahy a nástroje",
       "intro": "Pomocou <strong>Vaše nastavenia › Zabezpečenie › Nessie MCP</strong> skontrolujte prístup programu a pridajte aktuálny tím. <strong>Všetky moje tímy</strong> zahŕňa aj tímy, ku ktorým sa pridáte neskôr. Pomocou <code>nessie_team_list</code> zobrazte pripojené tímy a pomocou <code>nessie_team_target</code> vyhľadajte tím.",
       "scopeHeader": "Rozsah",

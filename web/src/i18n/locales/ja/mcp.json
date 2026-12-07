@@ -378,6 +378,7 @@
       "alias": "デプロイメントは、2つ目の短いアドレスでも応答できます。Nessie Cloudの<code>https://nessie.works/mcp</code>は、APIにプロキシされます。そのルートで接続したクライアントには、そのアドレスがリソースとして返されます。サインインはAPIのままです。リダイレクトでは不十分です。クライアントは、与えられたもの以外のアドレスを示すメタデータを拒否するためです。運用者は、これらのオリジンを<code>NESSIE_MCP_ALIAS_ORIGINS</code>に記載します。"
     },
     "scopes": {
+      "outboxSender": "Clients › 送信トレイ › 確認待ちでは、Clients の書き込み権限を持つペアリング済みのアプリが、接続済みの個人メールアドレスを差出人に設定できます。下書きは送信トレイからご自身で送信してください。",
       "heading": "スコープとツール",
       "intro": "<strong>自分の設定 › セキュリティ › Nessie MCP</strong>で、プログラムのアクセスを確認し、現在のチームを追加します。<strong>すべてのチーム</strong>には後で参加するチームも含まれます。<code>nessie_team_list</code>で接続済みチームを確認し、<code>nessie_team_target</code>でチームを検索します。",
       "scopeHeader": "スコープ",

@@ -28,7 +28,7 @@ const FollowupInput = OutboxFollowupInputSchema.merge(ConversationInput)
 
 export const outboxMcpScope = async (context: McpToolContext) => {
   const scope = await newsletterScope(context.prisma, context.actorContext)
-  return scope && { ...scope, privateSenders: await outboxPrivateSenders(context.prisma, context.actorContext, false) }
+  return scope && { ...scope, privateSenders: outboxPrivateSenders(context.actorContext, false) }
 }
 
 export const withOutboxScope = async <T>(context: McpToolContext,

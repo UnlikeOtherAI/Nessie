@@ -43,6 +43,10 @@ owner or admin changes it, and an address a member connected for Clients only
 is its connector's and its channel managers' alone, settings and folder names
 included. Every tool runs with the person's authority prepared, the reads too.
 
+The [Clients Outbox](../clients-outbox.md) can use the paired person's private
+address as From on a draft with Clients write access. The mailbox owner sends
+it from the Outbox.
+
 No tool takes a password or a mail server. A new password, and moving an
 account to another mail server, are typed by the person in **Edit** on the
 account's page. A paired program's credential is also refused on the routes

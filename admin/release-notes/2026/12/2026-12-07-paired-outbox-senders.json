@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Change an Outbox draft’s sender from a paired app",
+  "changes": [
+    "A paired app with Clients write access can choose your connected private email address as From on an Outbox draft. The draft stays in To review for you to send."
+  ]
+}

@@ -378,6 +378,7 @@
       "alias": "Un déploiement peut aussi répondre à une seconde adresse, plus courte : <code>https://nessie.works/mcp</code> de Nessie Cloud est relayée vers l’API, et un client arrivé par cette voie reçoit cette adresse en retour comme ressource, tandis que la connexion reste sur l’API. Une redirection ne suffirait pas, car un client refuse des métadonnées qui nomment une autre adresse que celle qui lui a été donnée. L’exploitant liste ces origines dans <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
+      "outboxSender": "Dans Clients › Boîte d’envoi › À vérifier, une application associée disposant d’un accès en écriture à Clients peut choisir votre adresse e-mail privée connectée dans le champ De. Envoyez vous-même le brouillon depuis la boîte d’envoi.",
       "heading": "Périmètres et outils",
       "intro": "Utilisez <strong>Vos réglages › Sécurité › Nessie MCP</strong> pour examiner l'accès d'un programme et ajouter votre équipe actuelle. <strong>Toutes mes équipes</strong> inclut les équipes auxquelles vous rejoignez plus tard. Utilisez <code>nessie_team_list</code> pour voir les équipes connectées et <code>nessie_team_target</code> pour rechercher une équipe.",
       "scopeHeader": "Périmètre",

@@ -378,6 +378,7 @@
       "alias": "Namestitev lahko odgovori tudi na drugem, krajšem naslovu: <code>https://nessie.works/mcp</code> Nessie Cloud se posreduje API-ju, odjemalec, ki je prišel na ta način, pa dobi ta naslov nazaj kot vir, prijava pa ostane na API-ju. Preusmeritev ne bi zadostovala, ker odjemalec zavrne metapodatke, ki navajajo kateri koli naslov razen tistega, ki ga je dobil. Upravljavec te izvore navede v <code>NESSIE_MCP_ALIAS_ORIGINS</code>."
     },
     "scopes": {
+      "outboxSender": "V Clients › Odpošlji › Za pregled lahko seznanjena aplikacija s pravico do pisanja v Clients v polju Od izbere vaš povezani zasebni e-poštni naslov. Osnutek pošljite sami iz odhodne pošte.",
       "heading": "Obsegi in orodja",
       "intro": "Uporabite <strong>Vaše nastavitve › Varnost › Nessie MCP</strong>, da pregledate dostop programa in dodate trenutno ekipo. <strong>Vse moje ekipe</strong> vključujejo ekipe, ki se jim pridružite pozneje. Uporabite <code>nessie_team_list</code>, da vidite povezane ekipe, in <code>nessie_team_target</code>, da poiščete ekipo.",
       "scopeHeader": "Obseg",
