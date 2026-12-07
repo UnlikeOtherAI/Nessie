@@ -10,6 +10,7 @@ import { nativeReadIssuer } from '../finance-native-read-evidence.fixture.js'
 import { configureFinanceNativeIssuer, createFinanceNativeSeries } from '../../src/services/finance-native-core/index.js'
 import { FinanceNativeLegalStatementSchema } from '@nessie/schemas/finance-native-legal'
 import { FinanceDraftContentSchema } from '@nessie/schemas'
+import { FINANCE_RECEIPT_MAX_BYTES } from '@nessie/schemas/finance-cash'
 import { loadConfig } from '@nessie/config'
 import { attributionFromActorContext, createFileService, getStorage } from '@nessie/runtime'
 import type { LivePersonDisplayResolver } from '@nessie/team-admin'
@@ -80,7 +81,7 @@ const openFinanceJourney = async () => {
     const actor = state.actor
     const userId = actor.actor.actorId
     const fileService = createFileService({ prisma, storage: getStorage({ provider: 'filesystem', localPath }),
-      maxUploadBytes: 5 * 1024 * 1024 })
+      maxUploadBytes: FINANCE_RECEIPT_MAX_BYTES })
     const personDisplays: LivePersonDisplayResolver = {
       invalidateOrganization() {},
       async resolve(_prisma, input) {
