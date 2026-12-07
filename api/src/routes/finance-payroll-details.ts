@@ -21,6 +21,7 @@ const item = z.object({ employeeId: uuid, id: uuid }).strict()
 
 export function registerPayrollDetailsRoutes(app: FastifyInstance, deps: RouteDeps) {
   const own = employeeBoundary(deps)
+  const withdrawal = employeeBoundary(deps, { emptyBody: true })
   const staff = createFinanceNativeRouteBoundary(deps)
   app.get(ownUrl, (req, res) => own(req, res, async access => {
     if (!parse(noFields, req.query, res)) return
@@ -31,7 +32,7 @@ export function registerPayrollDetailsRoutes(app: FastifyInstance, deps: RouteDe
     const input = parse(PayrollDetailRequestSchema, req.body, res)
     if (input) return requestPayrollDetails(deps.prisma, access, input)
   }))
-  app.post(ownUrl + '/requests/:employeeId/:id/withdraw', (req, res) => own(req, res, async access => {
+  app.post(ownUrl + '/requests/:employeeId/:id/withdraw', (req, res) => withdrawal(req, res, async access => {
     const path = parse(item, req.params, res)
     if (path && parse(noFields, req.query, res) && parse(noFields, req.body, res))
       return withdrawPayrollDetails(deps.prisma, access, path.employeeId, path.id)
