@@ -4,6 +4,7 @@ import financeNativeDocuments from './financeNativeDocuments.json'
 import financeNativeActions from './financeNativeActions.json'
 import financeNativeSettlements from './financeNativeSettlements.json'
 import financePayroll from './financePayroll.json'
+import payrollTime from './payrollTime.json'
 import financeNativeSummary from './financeNativeSummary.json'
 import financeNativeDelivery from './financeNativeDelivery.json'
 import payrollPolicy from './payrollPolicy.json'
@@ -85,6 +86,7 @@ export default {
   financeNativeActions,
   financeNativeSettlements,
   financePayroll,
+  payrollTime,
   financeNativeSummary,
   financeNativeDelivery,
   hubspotSync,
