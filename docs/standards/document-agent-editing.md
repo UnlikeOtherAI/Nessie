@@ -22,8 +22,10 @@ An open Documents pane or standalone window follows saved HTML and wireframe
 YAML changes. The authenticated activity WebSocket signals directory changes,
 and the document stream also signals a saved file or package. The window reads
 the current version with the viewer's permissions and catches up on reconnect.
-An active HTML edit keeps its original version and draft. If another writer saves
-first, cancel the draft to see their version or copy your edits before reconciling.
+An unsaved HTML draft, typed in the code or on the page, keeps the version it
+started from. If another writer saves first, discard the draft to see their
+version or copy your edits before reconciling. The viewer's own save does not
+reload it.
 
 Use `nessie_doc_file_create` (`documents_write`) to upload a file to a writable
 Documents space. Supply the filename, MIME type and complete base64 content,

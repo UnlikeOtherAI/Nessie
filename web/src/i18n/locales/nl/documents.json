@@ -127,7 +127,8 @@
       "title": "HTML-mock-ups",
       "text": [
         "Upload een zelfstandig HTML-bestand als je een al ontworpen pagina wilt bekijken. Kies een bewerkbaar wireframe als je wilt dat een agent de pagina’s en gedeelde onderdelen aanpast. De pagina’s van het wireframe zijn geschreven in YAML.",
-        "Documenten toont HTML-mock-ups en wireframes in een ingesloten voorbeeldvenster. De HTML-editor voert geen JavaScript uit. Gebruik het interactieve voorbeeld om bedieningselementen uit te proberen die JavaScript gebruiken dat rechtstreeks in een zelfstandig HTML-bestand staat.",
+        "Documenten toont HTML-mock-ups en wireframes in een ingesloten voorbeeldvenster. Een HTML-bestand heeft drie weergaven: <strong>Preview</strong> toont de pagina, <strong>Code</strong> toont de HTML in een editor, en <strong>Side by side</strong> toont beide, waarbij de pagina meeverandert terwijl je typt. Kies <strong>Phone</strong> om de pagina in de breedte van een telefoon te zien.",
+        "Om tekst te wijzigen zonder de code aan te raken, druk je in Preview op <strong>Edit text</strong> en typ je op de pagina. <strong>Save version</strong> bewaart je wijzigingen als nieuwe versie, en <strong>Discard</strong> gooit ze weg. JavaScript blijft uit totdat je <strong>Interactive preview</strong> aanzet; die voert een zelfstandig HTML-bestand uit, zodat je de bedieningselementen ervan kunt uitproberen.",
         "Kies in het bestandsmenu <strong>Upload new version…</strong> om een bestaande mock-up bij te werken en selecteer het aangepaste HTML-bestand. De link en versiegeschiedenis blijven behouden."
       ]
     },

@@ -127,7 +127,8 @@
       "title": "HTML-frumgerðir",
       "text": [
         "Hladdu upp sjálfstæðri HTML-skrá ef þú vilt skoða síðu sem þegar hefur verið hönnuð. Veldu breytanlega vírgrind ef þú vilt að fulltrúi geti breytt síðum hennar og sameiginlegum íhlutum. Síður vírgrindarinnar eru skrifaðar á YAML-sniði.",
-        "Skjöl sýnir HTML-frumgerðir og vírgrindur í forskoðunarramma. HTML-ritillinn keyrir ekki JavaScript. Notaðu gagnvirku forskoðunina til að prófa stýringar sem nota JavaScript innfellt í sjálfstæða HTML-skrá.",
+        "Skjöl sýnir HTML-frumgerðir og vírgrindur í forskoðunarramma. HTML-skrá hefur þrjár sýnir: <strong>Preview</strong> sýnir síðuna, <strong>Code</strong> sýnir HTML-kóðann hennar í ritli og <strong>Side by side</strong> sýnir hvort tveggja, þar sem síðan uppfærist þegar þú skrifar. Veldu <strong>Phone</strong> til að sjá síðuna í breidd síma.",
+        "Til að breyta orðalagi án þess að snerta kóðann skaltu ýta á <strong>Edit text</strong> í Preview og skrifa beint á síðuna. <strong>Save version</strong> vistar breytingarnar sem nýja útgáfu og <strong>Discard</strong> eyðir þeim. JavaScript er óvirkt þar til þú kveikir á <strong>Interactive preview</strong>, sem keyrir sjálfstæða HTML-skrá svo þú getir prófað stýringar hennar.",
         "Til að uppfæra frumgerð sem þegar er til skaltu velja <strong>Upload new version…</strong> úr valmynd skrárinnar og velja breyttu HTML-skrána. Tengill og útgáfusaga haldast óbreytt."
       ]
     },

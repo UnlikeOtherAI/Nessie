@@ -127,7 +127,8 @@
       "title": "Makiety HTML",
       "text": [
         "Prześlij samodzielny plik HTML, jeśli chcesz podejrzeć zaprojektowaną już stronę. Wybierz edytowalny szkielet, jeśli agent ma zmieniać jego strony i współdzielone komponenty. Strony szkieletu są zapisane w formacie YAML.",
-        "Dokumenty pokazują makiety HTML i szkielety w osadzonej ramce podglądu. Edytor HTML nie uruchamia JavaScriptu. Użyj interaktywnego podglądu, aby wypróbować elementy sterujące korzystające z JavaScriptu osadzonego bezpośrednio w samodzielnym pliku HTML.",
+        "Dokumenty pokazują makiety HTML i szkielety w osadzonym podglądzie. Plik HTML ma trzy widoki: <strong>Preview</strong> pokazuje stronę, <strong>Code</strong> pokazuje jej HTML w edytorze, a <strong>Side by side</strong> pokazuje oba, przy czym strona aktualizuje się, gdy piszesz. Wybierz <strong>Phone</strong>, aby zobaczyć stronę w szerokości telefonu.",
+        "Aby zmienić treść bez ruszania kodu, naciśnij <strong>Edit text</strong> w Preview i pisz bezpośrednio na stronie. <strong>Save version</strong> zachowuje zmiany jako nową wersję, a <strong>Discard</strong> je odrzuca. JavaScript pozostaje wyłączony, dopóki nie włączysz <strong>Interactive preview</strong>, który uruchamia samodzielny plik HTML, abyś mógł wypróbować jego elementy sterujące.",
         "Aby zaktualizować istniejącą makietę, wybierz <strong>Upload new version…</strong> z menu pliku, a następnie wskaż zmieniony plik HTML. Link i historia wersji pozostaną dostępne."
       ]
     },

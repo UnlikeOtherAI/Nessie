@@ -127,7 +127,8 @@
       "title": "Makete HTML",
       "text": [
         "Naložite samostojno datoteko HTML, če si želite ogledati že oblikovano stran. Izberite žični model, ki ga je mogoče urejati, če želite, da agent spreminja njegove strani in skupne komponente. Strani žičnega modela so zapisane v obliki YAML.",
-        "Dokumenti prikazujejo makete HTML in žične modele v vdelanem predogledu. Urejevalnik HTML ne izvaja JavaScripta. Z interaktivnim predogledom preizkusite kontrolnike, ki uporabljajo JavaScript, vdelan neposredno v samostojno datoteko HTML.",
+        "Dokumenti prikazujejo makete HTML in ogrodja v vdelanem predogledu. Datoteka HTML ima tri poglede: <strong>Preview</strong> prikaže stran, <strong>Code</strong> prikaže njen HTML v urejevalniku, <strong>Side by side</strong> pa prikaže oboje, pri čemer se stran posodablja, medtem ko tipkate. Izberite <strong>Phone</strong>, da si stran ogledate v širini telefona.",
+        "Če želite besedilo spremeniti brez dotikanja kode, v pogledu Preview pritisnite <strong>Edit text</strong> in pišite kar na strani. <strong>Save version</strong> shrani vaše spremembe kot novo različico, <strong>Discard</strong> pa jih zavrže. JavaScript ostane izklopljen, dokler ne vklopite <strong>Interactive preview</strong>, ki zažene samostojno datoteko HTML, da lahko preizkusite njene kontrolnike.",
         "Če želite posodobiti obstoječo maketo, v meniju datoteke izberite <strong>Upload new version…</strong> in nato spremenjeno datoteko HTML. Povezava in zgodovina različic se ohranita."
       ]
     },

@@ -127,7 +127,8 @@
       "title": "Maquetes en HTML",
       "text": [
         "Puja un fitxer HTML independent si ja tens una pàgina maquetada i en vols veure el resultat. Tria un wireframe editable si vols que un agent pugui modificar-ne les pàgines i els components compartits. Les pàgines del wireframe s’escriuen en YAML.",
-        "Documents mostra les maquetes HTML i els wireframes dins d’un marc de previsualització. L’editor d’HTML no executa JavaScript. Fes servir la previsualització interactiva per provar els controls que funcionen amb JavaScript inclòs dins d’un fitxer HTML independent.",
+        "Documents mostra maquetes HTML i wireframes dins d’un marc de previsualització. Un fitxer HTML té tres vistes: <strong>Preview</strong> mostra la pàgina, <strong>Code</strong> mostra el seu HTML en un editor, i <strong>Side by side</strong> les mostra totes dues, amb la pàgina que s’actualitza mentre escrius. Tria <strong>Phone</strong> per veure la pàgina a l’amplada d’un telèfon.",
+        "Per canviar el text sense tocar el codi, prem <strong>Edit text</strong> a Preview i escriu a la pàgina. <strong>Save version</strong> desa els canvis com a nova versió, i <strong>Discard</strong> els descarta. El JavaScript queda desactivat fins que activis la <strong>Interactive preview</strong>, que executa un fitxer HTML autocontingut perquè puguis provar els seus controls.",
         "Per actualitzar una maqueta existent, tria <strong>Upload new version…</strong> al menú del fitxer i selecciona l’HTML revisat. L’enllaç i l’historial de versions es conserven."
       ]
     },

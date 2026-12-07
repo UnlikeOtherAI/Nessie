@@ -127,7 +127,8 @@
       "title": "Mockup HTML",
       "text": [
         "Carica un file HTML autonomo se hai già una pagina impaginata da visualizzare. Scegli un wireframe modificabile se vuoi che un agente ne cambi le pagine e i componenti condivisi. Le pagine del wireframe sono scritte in YAML.",
-        "Documenti mostra i mockup HTML e i wireframe in un riquadro di anteprima integrato. L’editor HTML non esegue JavaScript. Usa l’anteprima interattiva per provare i comandi che usano JavaScript incorporato in un file HTML autonomo.",
+        "Documenti mostra i mockup HTML e i wireframe in un riquadro di anteprima integrato. Un file HTML ha tre viste: <strong>Anteprima</strong> mostra la pagina, <strong>Codice</strong> mostra il suo HTML in un editor e <strong>Affiancati</strong> mostra entrambi, con la pagina che si aggiorna mentre scrivi. Scegli <strong>Telefono</strong> per vedere la pagina alla larghezza di un telefono.",
+        "Per cambiare un testo senza toccare il codice, premi <strong>Modifica testo</strong> in Anteprima e scrivi sulla pagina. <strong>Salva versione</strong> conserva le modifiche come nuova versione e <strong>Scarta</strong> le elimina. JavaScript resta disattivato finché non attivi <strong>Anteprima interattiva</strong>, che esegue un file HTML autonomo per farti provare i suoi comandi.",
         "Per aggiornare un mockup esistente, scegli <strong>Carica nuova versione…</strong> dal menu del file e seleziona il file HTML aggiornato. Il link e la cronologia delle versioni vengono conservati."
       ]
     },
