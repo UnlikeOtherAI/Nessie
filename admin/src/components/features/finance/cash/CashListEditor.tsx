@@ -76,7 +76,7 @@ export function CashListEditor() {
       {seed && cashAction && <CashForm action={useTemplate
         ? seed.selection?.template?.kind === 'transfer' ? 'transfer' : 'entry' : cashAction as CashAction}
         selection={useTemplate ? undefined : seed.selection} template={useTemplate ? seed.selection : undefined}
-        preferredCurrency={seed.currency} visible={Boolean(option)} canUse={() => Boolean(option) && query.canUse()}
+        pageTitle={option?.label} preferredCurrency={seed.currency} visible={Boolean(option)} canUse={() => Boolean(option) && query.canUse()}
         onDirty={() => setDirty(true)} onCancel={close} onSaved={saved} onConflict={query.refetch} />}
     </PageBody>
     <ConfirmDialog open={blocker.state === 'blocked' && dirty} destructive title={t('agentPage:save.leaveTitle')}
