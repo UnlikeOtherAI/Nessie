@@ -156,8 +156,9 @@ final class InboxScreenController: UIHostingController<AnyView> {
           navigate: navigate,
           openCompose: openCompose
         )
-        .onAppear {
-          MailComposeSheetPresenter.present(api: api, target: target, palette: palette, from: self)
+        .onAppear { [weak self] in
+          guard let self else { return }
+          MailComposeSheetPresenter.present(api: self.api, target: target, palette: self.palette, from: self)
         }
       )
     case .threads:
