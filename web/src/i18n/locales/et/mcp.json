@@ -394,7 +394,12 @@
         "agentsRead": "Agendid, keda näed, kuidas iga agent on seadistatud ja millised alamagendid talle tööd annavad",
         "agentsWrite": "Agentide loomine ja nende muutmine, mida sa võid muuta: nende seaded, juhised, oskused, alamagendid, mälestused, meeskonnaruumid, käivitajad, tööriistad, pilvebrauser ja arvutid. Seda ei märgita kunagi, välja arvatud juhul, kui inimene märgib selle ise",
         "calendarRead": "Sinu meeskonna kalender niivõrd, kui iga inimene seda näitab, ajad, mil inimesed on koos vabad, ning sinu enda tööajad ja puhkus",
-        "calendarWrite": "Sinu enda tööajad, puhkus ja see, mida sinu meeskond sinu kalendrist näeb, ning kohtumise planeerimine sinu kalendrisse, mis saadab külalistele kutse. Ei ole kunagi märgitud, kui inimene seda ei märgi"
+        "calendarWrite": "Sinu enda tööajad, puhkus ja see, mida sinu meeskond sinu kalendrist näeb, ning kohtumise planeerimine sinu kalendrisse, mis saadab külalistele kutse. Ei ole kunagi märgitud, kui inimene seda ei märgi",
+        "mailRead": "Valitud postkastide, kaustade, kirjade ja manuste lugemine",
+        "mailWrite": "Posti korrastamine neis postkastides, mustandid ja toimingud e-kirjaga",
+        "mailSend": "Saatmine neist postkastidest iga kord küsimata. Iga kirja saab 15 sekundi jooksul tagasi võtta",
+        "channelsRead": "Lugemata ülevaade, lõimed, kanalid ja otsesõnumid",
+        "channelsWrite": "Vestluste loetuks märkimine ja sõnumite postitamine sinu nimel"
       },
       "missingScope": "Kutse ilma vajaliku ulatuseta tuleb tagasi tööriista tulemusena, mis nimetab küsitava ulatuse, mitte transpordivigana, nii et mudel saab teatada kasulikku asja, selle asemel et uuesti proovides seina vastu joosta.",
       "trackers": "Väliste jälgijate jaoks ei ole eraldi tööriistade perekonda. Tahvel on tahvel, olenemata sellest, kas tema ülesanded pärinevad Nessiest või on peegeldatud Linearist, Jirast, GitHubist või Trellost, nii et üks tööriistakomplekt katab mõlemad ja iga ülesanne ütleb, millest see pärineb. Erinev on kirjutamine: ainult lugemiseks mõeldud allikast peegeldatud tahvel keeldub kirjutamisest sõnadega, öeldes agendile, et teine süsteem omab piletit ja uuesti proovimine ei aita."

@@ -281,7 +281,7 @@
   "email": {
     "title": "Napísať e-mail",
     "text": [
-      "Použite <strong>Vložiť</strong> v <strong>Clients</strong> › <strong>Nový e-mail</strong>, pri koncepte e-mailu v <strong>Odchádzajúce</strong>, pri e-maile otvorenom cez <strong>Napísať s AI</strong>, alebo pri písaní v <strong>Pošta</strong> z pripojenej schránky. Koncepty v Gmaile používajú obyčajný text."
+      "Použite <strong>Vložiť</strong> v <strong>Clients</strong> › <strong>Nový e-mail</strong>, pri koncepte e-mailu v <strong>Odchádzajúce</strong>, pri e-maile otvorenom cez <strong>Napísať s AI</strong>, alebo pri písaní v <strong>Doručená pošta</strong> z pripojenej schránky."
     ],
     "steps": [
       "Napíšte správu. Panel nástrojov pridá tučné písmo, kurzívu, nadpisy, zoznamy, citácie a odkazy.",

@@ -394,7 +394,12 @@
         "agentsRead": "Agenti, které vidíte, jak je každý nastaven a kterým podřízeným agentům předává práci",
         "agentsWrite": "Vytváření agentů a změny těch, které smíte upravovat: jejich nastavení, pokyny, dovednosti, podagenti, paměti, týmové místnosti, spouštěče, nástroje, cloudový prohlížeč a počítače. Nikdy není zaškrtnuto, dokud to člověk sám nezaškrtne",
         "calendarRead": "Kalendář vašeho týmu v rozsahu, v jakém ho každý ukazuje, kdy mají lidé společně volno, a vaše vlastní pracovní doba a volno",
-        "calendarWrite": "Vaše vlastní pracovní doba, volno a to, co tým vidí z vašeho kalendáře, a naplánování schůzky ve vašem kalendáři, která pozve své hosty. Nikdy není zaškrtnuto, dokud to osoba sama nezaškrtne"
+        "calendarWrite": "Vaše vlastní pracovní doba, volno a to, co tým vidí z vašeho kalendáře, a naplánování schůzky ve vašem kalendáři, která pozve své hosty. Nikdy není zaškrtnuto, dokud to osoba sama nezaškrtne",
+        "mailRead": "Čtení vybraných schránek, jejich složek, zpráv a příloh",
+        "mailWrite": "Třídění pošty v těchto schránkách, příprava konceptů a akce s e-mailem",
+        "mailSend": "Odesílání z těchto schránek bez dalšího ptaní. Každý e-mail lze 15 sekund vrátit",
+        "channelsRead": "Váš přehled nepřečtených, vlákna, kanály a přímé zprávy",
+        "channelsWrite": "Označování konverzací jako přečtených a psaní zpráv vaším jménem"
       },
       "missingScope": "Volání bez rozsahu, který potřebuje, se vrátí jako výsledek nástroje, který pojmenuje rozsah, o který je třeba požádat, a ne jako chyba přenosu, takže model může nahlásit něco užitečného místo opakování proti zdi.",
       "trackers": "Pro externí sledovače neexistuje samostatná rodina nástrojů. Nástěnka je nástěnka, ať její úkoly vznikly v Nessie, nebo se zrcadlí z Linearu, Jiry, GitHubu nebo Trella, takže jedna sada nástrojů pokrývá obojí a každý úkol říká, odkud pochází. Liší se zápis: nástěnka zrcadlená z read-only zdroje odmítne zápis slovy, které agentovi řeknou, že úkol vlastní jiný systém a opakování nepomůže."

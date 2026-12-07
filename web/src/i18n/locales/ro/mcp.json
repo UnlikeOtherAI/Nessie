@@ -394,7 +394,12 @@
         "agentsRead": "Agenții pe care îi vedeți, modul în care este configurat fiecare și subagenții cărora le dă lucru",
         "agentsWrite": "Crearea agenților și modificarea celor pe care îi puteți edita: setările, instrucțiunile, competențele, subagenții, amintirile, camerele de echipă, declanșatorii, instrumentele, browserul în cloud și computerele. Niciodată bifat decât dacă persoana îl bifează",
         "calendarRead": "Calendarul echipei dvs., așa cum îl arată fiecare persoană, când sunt liberi toți împreună, precum și programul dvs. de lucru și concediile dvs",
-        "calendarWrite": "Programul dvs. de lucru, concediile și ce vede echipa din calendarul dvs., precum și programarea unei întâlniri în calendarul dvs., care trimite invitații invitaților. Nu se bifează niciodată decât dacă persoana îl bifează"
+        "calendarWrite": "Programul dvs. de lucru, concediile și ce vede echipa din calendarul dvs., precum și programarea unei întâlniri în calendarul dvs., care trimite invitații invitaților. Nu se bifează niciodată decât dacă persoana îl bifează",
+        "mailRead": "Citirea căsuțelor alese, a dosarelor, mesajelor și atașamentelor",
+        "mailWrite": "Organizarea e-mailului din aceste căsuțe, ciorne și acțiuni asupra unui e-mail",
+        "mailSend": "Trimiterea din aceste căsuțe fără întrebare de fiecare dată. Fiecare e-mail poate fi anulat 15 secunde",
+        "channelsRead": "Rezumatul necititelor, firele, canalele și mesajele directe",
+        "channelsWrite": "Marcarea conversațiilor drept citite și publicarea de mesaje în numele dvs."
       },
       "missingScope": "Un apel fără scope-ul de care are nevoie revine ca rezultat de instrument care numește scope-ul de cerut, nu ca eroare de transport, astfel încât modelul poate raporta ceva util în loc să reîncerce într-un zid.",
       "trackers": "Nu există o familie separată de instrumente pentru urmăritoarele externe. Un panou este un panou indiferent dacă sarcinile sale provin din Nessie sau sunt oglindite din Linear, Jira, GitHub sau Trello, deci un singur set de instrumente acoperă ambele, iar fiecare sarcină spune din ce provine. Diferența este scrierea: un panou oglindit dintr-o sursă doar pentru citire refuză o scriere în cuvinte, spunându-i agentului că celălalt sistem deține tichetul și că reîncercarea nu va ajuta."

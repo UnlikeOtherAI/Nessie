@@ -281,7 +281,7 @@
   "email": {
     "title": "Napišite imejl",
     "text": [
-      "Koristite <strong>Umetni</strong> u <strong>Klijenti</strong> › <strong>Novi imejl</strong>, nacrt imejla u <strong>Odlaznoj pošti</strong>, imejl otvoren sa <strong>Napiši uz AI</strong>, ili pri sastavljanju u <strong>Pošti</strong> iz povezanog sandučeta. Gmail nacrti koriste običan tekst."
+      "Koristite <strong>Umetni</strong> u <strong>Klijenti</strong> › <strong>Novi imejl</strong>, nacrt imejla u <strong>Odlaznoj pošti</strong>, imejl otvoren sa <strong>Napiši uz AI</strong>, ili pri sastavljanju u <strong>Premnoj pošti</strong> iz povezanog sandučeta."
     ],
     "steps": [
       "Napišite poruku. Traka sa alatkama dodaje podebljano, kurziv, naslove, liste, citate i linkove.",

@@ -394,7 +394,12 @@
         "agentsRead": "Agenterna du kan se, hur var och en är inställd och vilka underagenter den lämnar arbete till",
         "agentsWrite": "Skapa agenter och ändra dem du får redigera: deras inställningar, instruktioner, skills, underagenter, minnen, teamrum, triggers, verktyg, molnwebbläsare och datorer. Markeras aldrig om inte personen markerar det",
         "calendarRead": "Ditt teams kalender så långt var och en visar den, när personer är lediga tillsammans, och dina egna arbetstider och ledighet",
-        "calendarWrite": "Dina egna arbetstider, ledighet och vad ditt team ser av din kalender, och att boka ett möte i din kalender som bjuder in dess gäster. Bockas aldrig i om inte personen bockar i det"
+        "calendarWrite": "Dina egna arbetstider, ledighet och vad ditt team ser av din kalender, och att boka ett möte i din kalender som bjuder in dess gäster. Bockas aldrig i om inte personen bockar i det",
+        "mailRead": "Läsa valda brevlådor med mappar, meddelanden och bilagor",
+        "mailWrite": "Sortera post i brevlådorna, göra utkast och agera på ett mejl",
+        "mailSend": "Skicka från brevlådorna utan att fråga varje gång. Varje mejl kan ångras i 15 sekunder",
+        "channelsRead": "Din översikt över olästa, trådar, kanaler och direktmeddelanden",
+        "channelsWrite": "Märka konversationer som lästa och skriva meddelanden i ditt namn"
       },
       "missingScope": "Ett anrop utan den omfattning det behöver kommer tillbaka som ett verktygsresultat som anger vilken omfattning som ska efterfrågas, inte som ett transportfel, så att modellen kan rapportera något användbart i stället för att försöka igen mot en vägg.",
       "trackers": "Det finns ingen separat familj av verktyg för externa spårare. En tavla är en tavla oavsett om dess uppgifter har sitt ursprung i Nessie eller speglas från Linear, Jira, GitHub eller Trello, så en verktygsuppsättning täcker båda, och varje uppgift säger vilken den är. Det som skiljer är skrivningen: en tavla som speglas från en skrivskyddad källa vägrar en skrivning med ord, och säger till agenten att det andra systemet äger ärendet och att ett nytt försök inte hjälper."

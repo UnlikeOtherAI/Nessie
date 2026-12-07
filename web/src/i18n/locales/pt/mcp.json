@@ -394,7 +394,12 @@
         "agentsRead": "Os agentes que vê, como está configurado cada um e a quais subagentes entrega trabalho",
         "agentsWrite": "Criar agentes e alterar os que pode editar: as suas definições, instruções, competências, subagentes, memórias, salas de equipa, gatilhos, ferramentas, navegador na nuvem e computadores. Nunca marcado, a menos que a pessoa o marque",
         "calendarRead": "O calendário da sua equipa, tal como cada pessoa o mostra, quando as pessoas estão livres em conjunto, e o seu próprio horário de trabalho e as suas ausências",
-        "calendarWrite": "O seu próprio horário de trabalho, as suas ausências e o que a sua equipa vê do seu calendário, e agendar uma reunião no seu calendário, que convida os convidados. Nunca marcado a não ser que a pessoa o marque"
+        "calendarWrite": "O seu próprio horário de trabalho, as suas ausências e o que a sua equipa vê do seu calendário, e agendar uma reunião no seu calendário, que convida os convidados. Nunca marcado a não ser que a pessoa o marque",
+        "mailRead": "Ler as caixas escolhidas, as pastas, mensagens e anexos",
+        "mailWrite": "Organizar o correio dessas caixas, preparar rascunhos e agir sobre um e-mail",
+        "mailSend": "Enviar dessas caixas sem perguntar de cada vez. Cada e-mail pode ser anulado durante 15 segundos",
+        "channelsRead": "O resumo de não lidas, tópicos, canais e mensagens diretas",
+        "channelsWrite": "Marcar conversas como lidas e publicar mensagens em seu nome"
       },
       "missingScope": "Uma chamada sem o âmbito de que precisa volta como resultado de ferramenta a indicar o âmbito que deve pedir, e não como erro de transporte, para que o modelo possa reportar algo útil em vez de insistir contra uma parede.",
       "trackers": "Não existe uma família separada de ferramentas para gestores de tickets externos. Um quadro é um quadro, quer as suas tarefas tenham origem no Nessie quer sejam espelhadas do Linear, do Jira, do GitHub ou do Trello; por isso, um único conjunto de ferramentas cobre ambos, e cada tarefa indica de qual é. O que muda é a escrita: um quadro espelhado de uma fonte só de leitura recusa uma escrita por palavras, dizendo ao agente que o outro sistema é dono do ticket e que tentar de novo não ajuda."

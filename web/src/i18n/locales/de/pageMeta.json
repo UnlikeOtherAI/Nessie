@@ -276,6 +276,11 @@
       "navLabel": "Teamfinanzen",
       "title": "Die Bücher des Teams mit Nessie Finanzen führen",
       "summary": "Sehen Sie, was ein Kunde noch schuldet, finden Sie den Beleg zu einer Ausgabe und gleichen Sie die Bücher mit einem Kontoauszug ab."
+    },
+    "inboxGuide": {
+      "navLabel": "Posteingang",
+      "title": "E-Mail und Ungelesenes im Posteingang",
+      "summary": "Postfächer verbinden, E-Mails ordnen und beantworten, Antworten nachholen und Nachrichten zu Arbeit machen."
     }
   }
 }

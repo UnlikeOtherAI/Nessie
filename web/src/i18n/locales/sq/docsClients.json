@@ -281,7 +281,7 @@
   "email": {
     "title": "Shkruani një email",
     "text": [
-      "Përdorni <strong>Fut</strong> te <strong>Klientët</strong> › <strong>Email i ri</strong>, te një draft email-i te <strong>Kutia e daljes</strong>, te një email i hapur me <strong>Harto me IA</strong>, ose kur shkruani te <strong>Posta</strong> nga një kuti postare e lidhur. Draftet e Gmail përdorin tekst të thjeshtë."
+      "Përdorni <strong>Fut</strong> te <strong>Klientët</strong> › <strong>Email i ri</strong>, te një draft email-i te <strong>Kutia e daljes</strong>, te një email i hapur me <strong>Harto me IA</strong>, ose kur shkruani te <strong>Kutia hyrëse</strong> nga një kuti postare e lidhur."
     ],
     "steps": [
       "Shkruani mesazhin. Shiriti i veglave shton shkronja të trasha, të pjerrëta, tituj, lista, citate dhe lidhje.",

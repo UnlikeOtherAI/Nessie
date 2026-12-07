@@ -394,7 +394,12 @@
         "agentsRead": "Agenti koje vidite, kako je svaki postavljen i kojim podagentima predaje posao",
         "agentsWrite": "Stvaranje agenata i mijenjanje onih koje smijete uređivati: njihove postavke, upute, vještine, podagenti, memorije, timske sobe, okidači, alati, preglednik u oblaku i računala. Nikad nije označeno dok to osoba ne označi",
         "calendarRead": "Kalendar vašeg tima koliko ga svaka osoba prikazuje, kada su ljudi zajedno slobodni te vaše radno vrijeme i odsutnosti",
-        "calendarWrite": "Vaše radno vrijeme, odsutnosti i ono što vaš tim vidi od vašeg kalendara te zakazivanje sastanka u vašem kalendaru koji šalje pozivnice gostima. Nikad se ne označava osim ako to osoba označi"
+        "calendarWrite": "Vaše radno vrijeme, odsutnosti i ono što vaš tim vidi od vašeg kalendara te zakazivanje sastanka u vašem kalendaru koji šalje pozivnice gostima. Nikad se ne označava osim ako to osoba označi",
+        "mailRead": "Čitanje odabranih sandučića, mapa, poruka i privitaka",
+        "mailWrite": "Razvrstavanje pošte u tim sandučićima, skice i radnje nad porukom",
+        "mailSend": "Slanje iz tih sandučića bez pitanja svaki put. Svaka se poruka može poništiti 15 sekundi",
+        "channelsRead": "Sažetak nepročitanog, niti, kanali i izravne poruke",
+        "channelsWrite": "Označavanje razgovora pročitanima i objavljivanje poruka u vaše ime"
       },
       "missingScope": "Poziv bez opsega koji mu treba vraća se kao rezultat alata koji imenuje opseg koji treba zatražiti, a ne kao greška transporta, pa model može prijaviti nešto korisno umjesto da ponavlja pokušaje u zid.",
       "trackers": "Za vanjske pratitelje ne postoji zasebna obitelj alata. Ploča je ploča bez obzira na to potječu li zadaci iz Nessieja ili se zrcale iz Lineara, Jire, GitHuba ili Trella, pa jedan skup alata pokriva oboje, a svaki zadatak kaže iz kojeg dolazi. Razlikuje se pisanje: ploča zrcaljena iz izvora samo za čitanje odbija pisanje riječima, govoreći agentu da drugi sustav posjeduje zadatak i da ponavljanje neće pomoći."

@@ -29,7 +29,7 @@
         "Veldu <strong>Unread only</strong> á <strong>Alerts</strong>-síðunni til að sjá það sem eftir er. Veldu <strong>Mark all read</strong> til að hreinsa allar ólesnar tilkynningar saman."
       ],
       "after": [
-        "Fyrir ólesin samtöl og svör skaltu opna <strong>Unread messages</strong> eða <strong>Threads</strong> í <strong>Channels</strong>. Sjá <conversations>lesa og stjórna samtölum</conversations> fyrir þessar stjórnir eða <settings>stillingarnar þínar</settings> fyrir tilkynningaval."
+        "Ólesin samtöl og svör finnurðu í <inbox>Innhólfi</inbox> efst í <strong>Rásum</strong>. Sjá <conversations>lesa og stjórna samtölum</conversations> um stýringarnar, eða <settings>Þínar stillingar</settings> um tilkynningar."
       ]
     },
     "teams": {

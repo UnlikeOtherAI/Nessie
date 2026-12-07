@@ -394,7 +394,12 @@
         "agentsRead": "Agen yang dapat Anda lihat, cara pengaturannya, dan sub-agen yang diberinya pekerjaan",
         "agentsWrite": "Membuat agen dan mengubah agen yang boleh Anda edit: pengaturan, instruksi, keterampilan, sub-agen, memori, ruang tim, pemicu, alat, peramban cloud, dan komputer. Tidak pernah dicentang kecuali orang tersebut yang mencentangnya",
         "calendarRead": "Kalender tim Anda sejauh yang dibagikan tiap orang, kapan orang-orang bebas bersama, serta jam kerja dan waktu libur Anda sendiri",
-        "calendarWrite": "Jam kerja dan waktu libur Anda, apa yang dilihat tim dari kalender Anda, serta menjadwalkan rapat di kalender Anda, yang mengundang tamunya. Tidak pernah dicentang kecuali orang itu mencentangnya"
+        "calendarWrite": "Jam kerja dan waktu libur Anda, apa yang dilihat tim dari kalender Anda, serta menjadwalkan rapat di kalender Anda, yang mengundang tamunya. Tidak pernah dicentang kecuali orang itu mencentangnya",
+        "mailRead": "Membaca kotak surat pilihan, folder, pesan, dan lampirannya",
+        "mailWrite": "Merapikan surat di kotak itu, menyiapkan draf, dan bertindak atas email",
+        "mailSend": "Mengirim dari kotak itu tanpa bertanya setiap kali. Tiap email bisa diurungkan selama 15 detik",
+        "channelsRead": "Ringkasan belum dibaca, utas, kanal, dan pesan langsung",
+        "channelsWrite": "Menandai percakapan dibaca dan memposting pesan atas nama Anda"
       },
       "missingScope": "Pemanggilan tanpa cakupan yang dibutuhkannya dikembalikan sebagai hasil alat yang menyebut cakupan yang harus diminta, bukan sebagai galat transport, sehingga model dapat melaporkan sesuatu yang berguna alih-alih mencoba ulang sampai menabrak tembok.",
       "trackers": "Tidak ada keluarga alat tersendiri untuk pelacak eksternal. Sebuah papan tetaplah papan, baik tugasnya berasal dari Nessie atau dicerminkan dari Linear, Jira, GitHub, atau Trello, sehingga satu kumpulan alat mencakup keduanya, dan setiap tugas menyebutkan asalnya. Yang berbeda adalah penulisan: papan yang dicerminkan dari sumber hanya-baca menolak penulisan dengan kata-kata, memberi tahu agen bahwa sistem lain memiliki tiketnya dan mencoba lagi tidak akan membantu."

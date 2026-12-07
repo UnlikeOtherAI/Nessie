@@ -394,7 +394,12 @@
         "agentsRead": "Görebildiğiniz ajanlar, her birinin nasıl kurulduğu ve hangi alt ajanlara iş devrettiği",
         "agentsWrite": "Ajan oluşturmak ve düzenleyebileceğiniz ajanları değiştirmek: ayarları, talimatları, becerileri, alt ajanları, anıları, ekip odalarını, tetikleyicileri, araçları, bulut tarayıcıyı ve bilgisayarları. Kişi işaretlemedikçe hiçbir zaman işaretlenmez",
         "calendarRead": "Ekibinizin takvimi, her kişinin gösterdiği ölçüde, insanların birlikte boş olduğu zamanlar ve sizin çalışma saatleriniz ile izinleriniz",
-        "calendarWrite": "Kendi çalışma saatleriniz, izinleriniz ve ekibinizin takviminizden göreceği bilgiler; davetlileri olan bir toplantıyı takviminize planlamak. Kişi işaretlemedikçe asla işaretlenmez"
+        "calendarWrite": "Kendi çalışma saatleriniz, izinleriniz ve ekibinizin takviminizden göreceği bilgiler; davetlileri olan bir toplantıyı takviminize planlamak. Kişi işaretlemedikçe asla işaretlenmez",
+        "mailRead": "Seçtiğiniz posta kutularını, klasörleri, iletileri ve ekleri okuma",
+        "mailWrite": "Bu kutulardaki postayı düzenleme, taslak hazırlama ve e-posta üzerinde işlem yapma",
+        "mailSend": "Bu kutulardan her seferinde sormadan gönderme. Her e-posta 15 saniye içinde geri alınabilir",
+        "channelsRead": "Okunmamış özeti, ileti dizileri, kanallar ve doğrudan mesajlar",
+        "channelsWrite": "Konuşmaları okundu yapma ve sizin adınıza mesaj gönderme"
       },
       "missingScope": "Gereken kapsam olmadan yapılan bir çağrı, bir aktarım hatası olarak değil, istenecek kapsamı adlandıran bir araç sonucu olarak döner; böylece model bir duvara çarpıp yeniden denemek yerine yararlı bir şey bildirebilir.",
       "trackers": "Harici izleyiciler için ayrı bir araç ailesi yoktur. Bir pano, görevlerinin Nessie’den mi geldiğine yoksa Linear, Jira, GitHub ya da Trello’dan mı yansıtıldığına bakılmaksızın bir panodur; bu nedenle tek bir araç kümesi ikisini de kapsar ve her görev hangisinden geldiğini söyler. Fark yazmadadır: salt okunur bir kaynaktan yansıtılan bir pano, bir yazmayı sözcüklerle reddeder; ajana diğer sistemin görevin sahibi olduğunu ve yeniden denemenin işe yaramayacağını söyler."

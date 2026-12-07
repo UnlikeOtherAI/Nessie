@@ -394,7 +394,12 @@
         "agentsRead": "Gli agenti che puoi vedere, come è impostato ciascuno e a quali sottoagenti affida lavoro",
         "agentsWrite": "Creare agenti e modificare quelli che puoi modificare: le loro impostazioni, istruzioni, competenze, sotto-agenti, memorie, stanze del team, trigger, strumenti, browser cloud e computer. Mai selezionato a meno che la persona non lo selezioni",
         "calendarRead": "Il calendario del tuo team per quanto ciascuno lo mostra, quando le persone sono libere insieme, e il tuo orario di lavoro e le tue assenze",
-        "calendarWrite": "Il tuo orario di lavoro, le tue assenze e ciò che il team vede del tuo calendario, e la pianificazione di una riunione nel tuo calendario, che invita i suoi partecipanti. Mai spuntato se la persona non lo spunta"
+        "calendarWrite": "Il tuo orario di lavoro, le tue assenze e ciò che il team vede del tuo calendario, e la pianificazione di una riunione nel tuo calendario, che invita i suoi partecipanti. Mai spuntato se la persona non lo spunta",
+        "mailRead": "Leggere le caselle scelte, con cartelle, messaggi e allegati",
+        "mailWrite": "Organizzare la posta di quelle caselle, preparare bozze e agire su un’email",
+        "mailSend": "Inviare da quelle caselle senza chiedere ogni volta. Ogni email si può annullare per 15 secondi",
+        "channelsRead": "Il riepilogo dei non letti, discussioni, canali e messaggi diretti",
+        "channelsWrite": "Segnare le conversazioni come lette e pubblicare messaggi a tuo nome"
       },
       "missingScope": "Una chiamata senza l’ambito di cui ha bisogno torna come risultato di uno strumento che indica quale ambito richiedere, non come errore di trasporto, così il modello può riferire qualcosa di utile invece di insistere contro un muro.",
       "trackers": "Non esiste una famiglia di strumenti separata per i tracker esterni. Una bacheca è una bacheca sia che le sue attività nascano in Nessie sia che siano replicate da Linear, Jira, GitHub o Trello, quindi un unico insieme di strumenti copre entrambe, e ogni attività indica da dove viene. Ciò che cambia è la scrittura: una bacheca replicata da una fonte in sola lettura rifiuta una scrittura a parole, dicendo all’agente che l’altro sistema possiede il ticket e che riprovare non servirà a nulla."

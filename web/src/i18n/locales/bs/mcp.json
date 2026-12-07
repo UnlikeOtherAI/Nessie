@@ -394,7 +394,12 @@
         "agentsRead": "Agenti koje vidite, kako je podešen svaki od njih i kojim pod-agentima predaje posao",
         "agentsWrite": "Kreiranje agenata i izmjena onih koje smijete uređivati: njihove postavke, uputstva, vještine, podagenti, memorije, timske sobe, okidači, alati, pretraživač u oblaku i računari. Nikad nije označeno dok to osoba ne označi",
         "calendarRead": "Kalendar vašeg tima onoliko koliko ga svaka osoba prikazuje, vrijeme kada su ljudi slobodni zajedno, te vaše radno vrijeme i odsustva",
-        "calendarWrite": "Vaše radno vrijeme, odsustva i ono što tim vidi u vašem kalendaru, te zakazivanje sastanka u vašem kalendaru sa pozivnicama za goste. Nikad nije označeno, osim ako osoba ne označi."
+        "calendarWrite": "Vaše radno vrijeme, odsustva i ono što tim vidi u vašem kalendaru, te zakazivanje sastanka u vašem kalendaru sa pozivnicama za goste. Nikad nije označeno, osim ako osoba ne označi.",
+        "mailRead": "Čitanje odabranih sandučadi, foldera, poruka i priloga",
+        "mailWrite": "Razvrstavanje pošte u tim sandučadima, nacrti i radnje nad porukom",
+        "mailSend": "Slanje iz tih sandučadi bez pitanja svaki put. Svaka poruka može se poništiti 15 sekundi",
+        "channelsRead": "Sažetak nepročitanog, niti, kanali i direktne poruke",
+        "channelsWrite": "Označavanje razgovora pročitanim i objavljivanje poruka u vaše ime"
       },
       "missingScope": "Poziv bez obima koji mu treba vraća se kao rezultat alata koji imenuje obim koji treba zatražiti, a ne kao greška transporta, pa model može prijaviti nešto korisno umjesto da ponavlja pokušaje u zid.",
       "trackers": "Za eksterne pratioce ne postoji zasebna porodica alata. Tabla je tabla bez obzira na to da li njeni zadaci potiču iz Nessieja ili se preslikavaju iz Lineara, Jire, GitHuba ili Trella, pa jedan skup alata pokriva oboje, a svaki zadatak kaže iz kog dolazi. Razlikuje se pisanje: tabla preslikana iz izvora samo za čitanje odbija pisanje riječima, govoreći agentu da drugi sistem posjeduje tiket i da ponavljanje neće pomoći."

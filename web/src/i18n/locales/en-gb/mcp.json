@@ -394,7 +394,12 @@
         "agentsRead": "The agents you can see, how each is set up, and which sub-agents it hands work to",
         "agentsWrite": "Creating agents and changing the ones you may edit: their settings, instructions, skills, sub-agents, memories, team rooms, triggers, tools, cloud browser and computers. Never ticked unless the person ticks it",
         "calendarRead": "Your team’s calendar as far as each person shows it, when people are free together, and your own working hours and time off",
-        "calendarWrite": "Your own working hours, time off and what your team sees of your calendar, and scheduling a meeting on your calendar, which invites its guests. Never ticked unless the person ticks it"
+        "calendarWrite": "Your own working hours, time off and what your team sees of your calendar, and scheduling a meeting on your calendar, which invites its guests. Never ticked unless the person ticks it",
+        "mailRead": "Reading the mailboxes you selected, their folders, messages and attachments",
+        "mailWrite": "Organising mail in those mailboxes, preparing drafts and acting on an email",
+        "mailSend": "Sending from those mailboxes, without asking each time. Each email can be undone for 15 seconds",
+        "channelsRead": "Your unread summary, threads, channels and direct messages",
+        "channelsWrite": "Marking conversations as read and posting messages as you"
       },
       "missingScope": "A call without the scope it needs comes back as a tool result naming the scope to ask for, not as a transport error, so the model can report something useful instead of retrying into a wall.",
       "trackers": "There is no separate family of tools for external trackers. A board is a board whether its tasks originate in Nessie or are mirrored from Linear, Jira, GitHub or Trello, so one tool set covers both, and every task says which it is. What differs is writing: a board mirrored from a read-only source refuses a write in words, telling the agent that the other system owns the ticket and that retrying will not help."

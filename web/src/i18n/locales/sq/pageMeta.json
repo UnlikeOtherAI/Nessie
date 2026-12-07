@@ -276,6 +276,11 @@
       "navLabel": "Financat e ekipit",
       "title": "Mbani librat e ekipit me Nessie Finance",
       "summary": "Shihni sa i detyrohet ende një klient, gjeni dëftesën pas një shpenzimi dhe kontrolloni librat me ekstraktin bankar."
+    },
+    "inboxGuide": {
+      "navLabel": "Kutia hyrëse",
+      "title": "Email-i dhe të palexuarat në Kutinë hyrëse",
+      "summary": "Lidhni kutitë, rregulloni dhe përgjigjuni email-eve dhe ktheni mesazhet në punë."
     }
   }
 }

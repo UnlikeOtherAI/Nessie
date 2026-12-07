@@ -281,7 +281,7 @@
   "email": {
     "title": "写邮件",
     "text": [
-      "<strong>插入</strong>可用于 <strong>Clients</strong> › <strong>新邮件</strong>、<strong>发件箱</strong>中的邮件草稿、用<strong>用 AI 起草</strong>打开的邮件，或在已连接的邮箱中通过 <strong>邮件</strong> 撰写时。Gmail 草稿使用纯文本。"
+      "<strong>插入</strong>可用于 <strong>Clients</strong> › <strong>新邮件</strong>、<strong>发件箱</strong>中的邮件草稿、用<strong>用 AI 起草</strong>打开的邮件，或在已连接的邮箱中通过 <strong>收件箱</strong> 撰写时。"
     ],
     "steps": [
       "撰写正文。工具栏可添加粗体、斜体、标题、列表、引用和链接。",

@@ -394,7 +394,12 @@
         "agentsRead": "De agenter, du kan se, hvordan hver er opsat, og hvilke underagenter den giver arbejde til",
         "agentsWrite": "Oprette agenter og ændre dem, du må redigere: deres indstillinger, instruktioner, skills, underagenter, hukommelser, teamrum, triggers, værktøjer, cloudbrowser og computere. Aldrig afkrydset, medmindre personen selv afkrydser det",
         "calendarRead": "Dit teams kalender, så langt hver person viser den, hvornår folk er ledige sammen, og dine egne arbejdstider og fravær",
-        "calendarWrite": "Dine egne arbejdstider, fravær og det, dit team ser af din kalender, og planlægning af et møde i din kalender, som inviterer dets gæster. Aldrig sat kryds, medmindre personen sætter det."
+        "calendarWrite": "Dine egne arbejdstider, fravær og det, dit team ser af din kalender, og planlægning af et møde i din kalender, som inviterer dets gæster. Aldrig sat kryds, medmindre personen sætter det.",
+        "mailRead": "Læsning af de valgte postkasser med mapper, beskeder og vedhæftninger",
+        "mailWrite": "Sortering af post i postkasserne, kladder og handlinger på en e-mail",
+        "mailSend": "Afsendelse fra postkasserne uden at spørge hver gang. Hver e-mail kan fortrydes i 15 sekunder",
+        "channelsRead": "Dit overblik over ulæste, tråde, kanaler og direkte beskeder",
+        "channelsWrite": "Markering af samtaler som læst og opslag i dit navn"
       },
       "missingScope": "Et kald uden det omfang, det behøver, kommer tilbage som et værktøjsresultat, der navngiver omfanget at spørge om, ikke som en transportfejl, så modellen kan rapportere noget nyttigt i stedet for at prøve igen mod en mur.",
       "trackers": "Der findes ikke en særskilt familie af værktøjer til eksterne trackere. En tavle er en tavle, uanset om dens opgaver stammer fra Nessie eller spejles fra Linear, Jira, GitHub eller Trello, så ét værktøjssæt dækker begge, og hver opgave siger, hvilken den er. Det, der adskiller sig, er skrivning: en tavle, der spejler en skrivebeskyttet kilde, afviser en skrivning med ord og fortæller agenten, at det andet system ejer ticketet, og at et nyt forsøg ikke hjælper."

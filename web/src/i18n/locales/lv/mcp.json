@@ -394,7 +394,12 @@
         "agentsRead": "Aģenti, ko redzat, to iestatījumi un apakšaģenti, kuriem tie nodod darbu",
         "agentsWrite": "Aģentu veidošana un to mainīšana, kurus drīkstat rediģēt: viņu iestatījumi, norādījumi, prasmes, apakšaģenti, atmiņas, komandu telpas, palaidēji, rīki, mākoņa pārlūkprogramma un datori. Nekad netiek atzīmēts, ja persona to neatzīmē",
         "calendarRead": "Jūsu komandas kalendārs, cik katrs cilvēks to rāda, laiki, kad cilvēki ir kopā brīvi, un jūsu pašu darba laiks un prombūtne",
-        "calendarWrite": "Jūsu pašu darba laiks, prombūtne un tas, ko jūsu komanda redz no jūsu kalendāra, kā arī sapulces ieplānošana jūsu kalendārā, kas nosūta uzaicinājumus viesiem. Nekad netiek atzīmēts, ja persona to neatzīmē"
+        "calendarWrite": "Jūsu pašu darba laiks, prombūtne un tas, ko jūsu komanda redz no jūsu kalendāra, kā arī sapulces ieplānošana jūsu kalendārā, kas nosūta uzaicinājumus viesiem. Nekad netiek atzīmēts, ja persona to neatzīmē",
+        "mailRead": "Izvēlēto pastkastu, mapju, ziņu un pielikumu lasīšana",
+        "mailWrite": "Pasta kārtošana šajās pastkastēs, melnraksti un darbības ar vēstuli",
+        "mailSend": "Sūtīšana no šīm pastkastēm, neprasot katru reizi. Katru vēstuli var atsaukt 15 sekundes",
+        "channelsRead": "Nelasītā kopsavilkums, pavedieni, kanāli un tiešās ziņas",
+        "channelsWrite": "Sarunu atzīmēšana kā lasītas un ziņu publicēšana jūsu vārdā"
       },
       "missingScope": "Izsaukums bez nepieciešamās darbības jomas atgriežas kā rīka rezultāts, kas nosauc darbības jomu, kas jāprasa, nevis kā transporta kļūda, tāpēc modelis var ziņot par noderīgu lietu, nevis mēģināt atkārtoti līdz sienai.",
       "trackers": "Ārējiem izsekotājiem nav atsevišķas rīku saimes. Dēlis ir dēlis neatkarīgi no tā, vai tā uzdevumi radušies Nessie vai atspoguļoti no Linear, Jira, GitHub vai Trello, tāpēc viena rīku kopa aptver abus, un katrs uzdevums norāda, kas tas ir. Atšķiras rakstīšana: dēlis, kas atspoguļots no tikai lasāma avota, noraida rakstīšanu vārdos, aģentam sakot, ka uzdevumu pieder cita sistēma un ka atkārtošana nepalīdzēs."

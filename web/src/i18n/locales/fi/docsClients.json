@@ -281,7 +281,7 @@
   "email": {
     "title": "Kirjoita sähköposti",
     "text": [
-      "<strong>Lisää</strong> on käytettävissä kohdassa <strong>Clients</strong> › <strong>Uusi sähköposti</strong>, sähköpostiluonnoksessa kohdassa <strong>Lähtevät</strong>, sähköpostissa, joka on avattu painikkeella <strong>Luonnostele tekoälyllä</strong>, tai kun kirjoitat <strong>Postissa</strong> yhdistetystä postilaatikosta. Gmail-luonnokset käyttävät pelkkää tekstiä."
+      "<strong>Lisää</strong> on käytettävissä kohdassa <strong>Clients</strong> › <strong>Uusi sähköposti</strong>, sähköpostiluonnoksessa kohdassa <strong>Lähtevät</strong>, sähköpostissa, joka on avattu painikkeella <strong>Luonnostele tekoälyllä</strong>, tai kun kirjoitat <strong>Saapuneet-osiossa</strong> yhdistetystä postilaatikosta."
     ],
     "steps": [
       "Kirjoita viesti. Työkalurivi lisää lihavoinnin, kursiivin, otsikot, luettelot, lainaukset ja linkit.",

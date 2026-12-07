@@ -276,6 +276,11 @@
       "navLabel": "Klienditugi",
       "title": "Klienditugi, mis vastab sinu teadmistest",
       "summary": "Kõik kliendikanalid ühes postkastis. Agent vastab sinu valitud dokumentidest, kliendi keeles, ning annab vestluse inimesele, kui ta ei ole kindel."
+    },
+    "inboxGuide": {
+      "navLabel": "Postkast",
+      "title": "E-post ja lugemata sõnumid Postkastis",
+      "summary": "Ühenda postkastid, korrasta ja vasta kirjadele, saa vastustega järjele ja tee sõnumitest tööd."
     }
   }
 }

@@ -394,7 +394,12 @@
         "agentsRead": "Agentów, które widzisz, sposób konfiguracji każdego z nich i podagentów, którym przekazuje pracę",
         "agentsWrite": "Tworzenie agentów i zmiana tych, których możesz edytować: ich ustawień, instrukcji, umiejętności, podagentów, wspomnień, pokojów zespołu, wyzwalaczy, narzędzi, przeglądarki w chmurze i komputerów. Nigdy nie zaznaczone, dopóki osoba tego nie zaznaczy",
         "calendarRead": "Kalendarza zespołu w zakresie, jaki każda osoba udostępnia, terminów, w których wszyscy są wolni razem, oraz twoich godzin pracy i nieobecności",
-        "calendarWrite": "Twoich godzin pracy, nieobecności i tego, co zespół widzi z twojego kalendarza, oraz planowania spotkań w twoim kalendarzu wraz z zapraszaniem gości. Nigdy nie jest zaznaczane, dopóki osoba tego nie zaznaczy"
+        "calendarWrite": "Twoich godzin pracy, nieobecności i tego, co zespół widzi z twojego kalendarza, oraz planowania spotkań w twoim kalendarzu wraz z zapraszaniem gości. Nigdy nie jest zaznaczane, dopóki osoba tego nie zaznaczy",
+        "mailRead": "Odczyt wybranych skrzynek, ich folderów, wiadomości i załączników",
+        "mailWrite": "Porządkowanie poczty w tych skrzynkach, tworzenie szkiców i działania na e-mailu",
+        "mailSend": "Wysyłanie z tych skrzynek bez pytania za każdym razem. Każdy e-mail można cofnąć przez 15 sekund",
+        "channelsRead": "Zestawienie nieprzeczytanych, wątki, kanały i wiadomości bezpośrednie",
+        "channelsWrite": "Oznaczanie rozmów jako przeczytanych i publikowanie wiadomości w Twoim imieniu"
       },
       "missingScope": "Wywołanie bez zakresu, którego potrzebuje, wraca jako wynik narzędzia wskazujący zakres do zażądania, a nie jako błąd transportu, dzięki czemu model może zgłosić coś użytecznego zamiast ponawiać w ścianę.",
       "trackers": "Nie ma osobnej rodziny narzędzi dla zewnętrznych trackerów. Tablica jest tablicą niezależnie od tego, czy jej zadania powstały w Nessie, czy są odzwierciedlane z Linear, Jira, GitHub lub Trello, więc jeden zestaw narzędzi obejmuje oba, a każde zadanie mówi, skąd pochodzi. Różni się zapis: tablica odzwierciedlona ze źródła tylko do odczytu odrzuca zapis słowami, mówiąc agentowi, że zgłoszenie należy do innego systemu i ponawianie nic nie da."

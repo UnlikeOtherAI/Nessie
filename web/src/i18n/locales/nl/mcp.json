@@ -394,7 +394,12 @@
         "agentsRead": "De agents die je kunt zien, hoe elk is ingesteld en aan welke subagents het werk doorgeeft",
         "agentsWrite": "Agents maken en de agents wijzigen die je mag bewerken: hun instellingen, instructies, skills, sub-agents, geheugen, teamruimtes, triggers, tools, cloudbrowser en computers. Nooit aangevinkt tenzij de persoon dat aanvinkt",
         "calendarRead": "De agenda van je team, voor zover elke persoon die toont, wanneer mensen samen vrij zijn, en je eigen werktijden en verlof",
-        "calendarWrite": "Je eigen werktijden, verlof en wat je team van je agenda ziet, en een vergadering inplannen in je agenda, die de gasten uitnodigt. Nooit aangevinkt tenzij de persoon het aanvinkt"
+        "calendarWrite": "Je eigen werktijden, verlof en wat je team van je agenda ziet, en een vergadering inplannen in je agenda, die de gasten uitnodigt. Nooit aangevinkt tenzij de persoon het aanvinkt",
+        "mailRead": "De gekozen mailboxen met mappen, berichten en bijlagen lezen",
+        "mailWrite": "Mail in die mailboxen ordenen, concepten maken en handelingen op een e-mail uitvoeren",
+        "mailSend": "Vanuit die mailboxen verzenden zonder telkens te vragen. Elke e-mail is 15 seconden terug te halen",
+        "channelsRead": "Je overzicht van ongelezen berichten, threads, kanalen en directe berichten",
+        "channelsWrite": "Gesprekken als gelezen markeren en berichten namens jou plaatsen"
       },
       "missingScope": "Een aanroep zonder het bereik dat hij nodig heeft, komt terug als toolresultaat met het bereik dat moet worden gevraagd, niet als transportfout, zodat het model iets nuttigs kan melden in plaats van tegen een muur op te lopen.",
       "trackers": "Er is geen aparte familie van tools voor externe trackers. Een bord is een bord, of zijn taken nu in Nessie zijn ontstaan of zijn gespiegeld uit Linear, Jira, GitHub of Trello, dus één toolset dekt beide, en elke taak zegt welke het is. Het verschil zit in schrijven: een bord dat is gespiegeld uit een alleen-lezen bron, weigert een schrijfactie met woorden en vertelt de agent dat het andere systeem het ticket bezit en dat opnieuw proberen niet helpt."

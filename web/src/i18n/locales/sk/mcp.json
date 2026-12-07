@@ -394,7 +394,12 @@
         "agentsRead": "Agenti, ktorých vidíte, ako je každý nastavený a ktorým podagentom každý odovzdáva prácu",
         "agentsWrite": "Vytváranie agentov a zmena tých, ktorých smiete upravovať: ich nastavenia, pokyny, zručnosti, podagenti, pamäte, tímové miestnosti, spúšťače, nástroje, cloudový prehliadač a počítače. Nikdy nezaškrtnuté, pokiaľ to človek nezaškrtne",
         "calendarRead": "Kalendár vášho tímu podľa toho, čo každý človek ukazuje, kedy sú ľudia spolu voľní, a vaše vlastné pracovné hodiny a voľno",
-        "calendarWrite": "Vaše vlastné pracovné hodiny, voľno a to, čo váš tím vidí z vášho kalendára, a plánovanie stretnutia vo vašom kalendári, ktoré pozve jeho hostí. Nikdy nezaškrtnuté, pokiaľ osoba nezaškrtne"
+        "calendarWrite": "Vaše vlastné pracovné hodiny, voľno a to, čo váš tím vidí z vášho kalendára, a plánovanie stretnutia vo vašom kalendári, ktoré pozve jeho hostí. Nikdy nezaškrtnuté, pokiaľ osoba nezaškrtne",
+        "mailRead": "Čítanie vybraných schránok, ich priečinkov, správ a príloh",
+        "mailWrite": "Triedenie pošty v týchto schránkach, príprava konceptov a akcie s e-mailom",
+        "mailSend": "Odosielanie z týchto schránok bez ďalšieho pýtania. Každý e-mail sa dá 15 sekúnd vrátiť",
+        "channelsRead": "Váš prehľad neprečítaných, vlákna, kanály a priame správy",
+        "channelsWrite": "Označovanie konverzácií ako prečítaných a písanie správ vo vašom mene"
       },
       "missingScope": "Volanie bez rozsahu, ktorý potrebuje, sa vráti ako výsledok nástroja pomenúvajúci rozsah, o ktorý treba požiadať, a nie ako chyba prenosu, takže model môže nahlásiť niečo užitočné namiesto toho, aby sa opakovane pokúšal o tú istú stenu.",
       "trackers": "Pre externé sledovače neexistuje samostatná rodina nástrojov. Nástenka je nástenka, či už jej úlohy vznikli v Nessie, alebo sa zrkadlia z Linear, Jira, GitHub alebo Trello, takže jedna sada nástrojov pokrýva obe a každá úloha hovorí, ktorá to je. Líši sa zápis: nástenka zrkadlená z zdroja iba na čítanie odmietne zápis slovami a povie agentovi, že tiket vlastní druhý systém a opakovanie nepomôže."

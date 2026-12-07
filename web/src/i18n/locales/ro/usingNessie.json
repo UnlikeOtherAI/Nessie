@@ -29,7 +29,7 @@
         "Alegeți <strong>Unumai citire</strong> pe pagina <strong>Alerts</strong> pentru a vedea ce a mai rămas. Alegeți <strong>Mark all read</strong> pentru a șterge împreună alertele necitite."
       ],
       "after": [
-        "Pentru conversații și răspunsuri necitite, deschideți mesajele <strong>Uncitite</strong> sau <strong>Threads</strong> în <strong>Channels</strong>. Consultați <conversations>Citiți și gestionați conversațiile</conversations> pentru aceste comenzi sau <settings>Setările dvs.</settings> pentru preferințele de notificare."
+        "Pentru conversațiile și răspunsurile necitite, deschideți <inbox>Mesaje primite</inbox> în partea de sus a <strong>Canalelor</strong>. Vedeți <conversations>citirea și gestionarea conversațiilor</conversations> pentru comenzi sau <settings>Setările dvs.</settings> pentru notificări."
       ]
     },
     "teams": {

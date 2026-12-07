@@ -394,7 +394,12 @@
         "agentsRead": "Los agentes que puedes ver, cómo está configurado cada uno y a qué subagentes pasa trabajo",
         "agentsWrite": "Crear agentes y cambiar los que puedes editar: sus ajustes, instrucciones, habilidades, subagentes, recuerdos, salas de equipo, disparadores, herramientas, navegador en la nube y ordenadores. Nunca se marca salvo que la persona lo marque",
         "calendarRead": "El calendario de tu equipo en la medida en que cada persona lo muestra, cuándo están libres a la vez, y tu propio horario de trabajo y tus ausencias",
-        "calendarWrite": "Tu propio horario de trabajo, tus ausencias y lo que tu equipo ve de tu calendario, y la programación de una reunión en tu calendario, que invita a sus asistentes. Nunca se marca salvo que la persona lo marque"
+        "calendarWrite": "Tu propio horario de trabajo, tus ausencias y lo que tu equipo ve de tu calendario, y la programación de una reunión en tu calendario, que invita a sus asistentes. Nunca se marca salvo que la persona lo marque",
+        "mailRead": "Leer los buzones elegidos, sus carpetas, mensajes y adjuntos",
+        "mailWrite": "Organizar el correo de esos buzones, preparar borradores y actuar sobre un correo",
+        "mailSend": "Enviar desde esos buzones sin preguntar cada vez. Cada correo se puede deshacer durante 15 segundos",
+        "channelsRead": "Tu resumen de no leídos, hilos, canales y mensajes directos",
+        "channelsWrite": "Marcar conversaciones como leídas y publicar mensajes en tu nombre"
       },
       "missingScope": "Una llamada sin el ámbito que necesita se devuelve como resultado de herramienta que nombra el ámbito que debe pedirse, no como error de transporte, para que el modelo pueda informar de algo útil en lugar de reintentar contra un muro.",
       "trackers": "No hay una familia separada de herramientas para los gestores externos. Un tablero es un tablero tanto si sus tareas se originan en Nessie como si se reflejan desde Linear, Jira, GitHub o Trello, así que un solo conjunto de herramientas cubre ambos casos, y cada tarea indica de cuál procede. Lo que cambia es la escritura: un tablero reflejado desde una fuente de solo lectura rechaza una escritura con palabras, indicando al agente que el otro sistema es el propietario del ticket y que reintentar no servirá de nada."

@@ -281,7 +281,7 @@
   "email": {
     "title": "Écrire un e-mail",
     "text": [
-      "<strong>Insérer</strong> est disponible dans <strong>Clients</strong> › <strong>Nouvel e-mail</strong>, un brouillon d’e-mail dans la <strong>Boîte d’envoi</strong>, un e-mail ouvert avec <strong>Rédiger avec l’IA</strong>, ou lors de la rédaction dans <strong>Mail</strong> depuis une boîte connectée. Les brouillons Gmail utilisent du texte brut."
+      "<strong>Insérer</strong> est disponible dans <strong>Clients</strong> › <strong>Nouvel e-mail</strong>, un brouillon d’e-mail dans la <strong>Boîte d’envoi</strong>, un e-mail ouvert avec <strong>Rédiger avec l’IA</strong>, ou lors de la rédaction dans <strong>Boîte de réception</strong> depuis une boîte connectée."
     ],
     "steps": [
       "Rédigez le message. La barre d’outils ajoute gras, italique, titres, listes, citations et liens.",

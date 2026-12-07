@@ -70,11 +70,11 @@
   },
   "mail": {
     "heading": "Jautājumi par jūsu pastu",
-    "intro": "Lietotne var meklēt un lasīt pastkastītes, kuras esat pievienojis Nessie, lai atbildētu uz jautājumiem, piemēram, “Kurā no manām pastkastītēm pienāca pārskatītais piedāvājums?”. Atveriet <strong>Klienti › Pastkastītes</strong> un izvēlieties <strong>Set up in Your settings › Security › Nessie MCP</strong>. Lietotne nelasa nevienu vēstuli, kamēr to neatļaujat:",
+    "intro": "Lietotne var strādāt ar Nessie savienotajām pastkastēm un atbildēt uz jautājumiem, piemēram, „Kurā pastkastē pienāca labotais piedāvājums?”. Iestatiet to sadaļā <strong>Jūsu iestatījumi › Drošība › Nessie MCP</strong>. Lietotne nelasa pastu, kamēr neatļaujat:",
     "items": [
       "<strong>Katru pastkastīti atzīmējat jūs.</strong> Apstiprināšanas ekrānā atzīmējiet <strong>Lasīt izvēlētās pastkastītes</strong> un pēc tam katru pastkastīti, ko lietotne drīkst lasīt. Redzat katras adresi un to, vai tā ir jūsu vai kopīgota ar komandu. Sākumā nekas nav atzīmēts, un katrai papildu komandai ir sava izvēle.",
       "<strong>Change the mailbox list.</strong> Atveriet <strong>Your settings › Security › Nessie MCP</strong>, atsauciet programmu un pievienojiet to vēlreiz ar jauno izvēli. Jaunizveidotās pastkastes paliek neatzīmētas.",
-      "<strong>Tā tikai lasa.</strong> Lietotne var meklēt izvēlētajās pastkastītēs, katru reizi jums nejautājot. Tā nevar sūtīt, dzēst vai atzīmēt vēstules kā izlasītas.",
+      "<strong>Mainīšana un sūtīšana ir atsevišķas atļaujas.</strong> Lasīšana ļauj lietotnei meklēt izvēlētajās pastkastēs, neprasot katru reizi. Kārtot, gatavot melnrakstus vai sūtīt tā var tikai tad, ja atļaujat arī to. Sūtīšanu var atsaukt 15 sekundes.",
       "<strong>Klientu e-pasta kanāli ir atsevišķi.</strong> Lietotne lasa kanāla sarunas ar atļauju <strong>Lasīt Klientus</strong>, un tikai to, ko Klienti ir saņēmuši."
     ],
     "retention": "Vēstules, ko lietotne jau ir izlasījusi, paliek pie tās saskaņā ar tās pašas privātuma un glabāšanas noteikumiem. Atsaukšana aptur turpmāku lasīšanu, bet neizdzēš to, ko lietotne saglabāja."

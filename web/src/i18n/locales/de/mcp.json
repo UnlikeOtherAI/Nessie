@@ -394,7 +394,12 @@
         "agentsRead": "Die Agenten, die Sie sehen können, wie jeder eingerichtet ist und an welche Unteragenten er Arbeit übergibt",
         "agentsWrite": "Agenten erstellen und die ändern, die Sie bearbeiten dürfen: ihre Einstellungen, Anweisungen, Skills, Unter-Agenten, Erinnerungen, Team-Räume, Trigger, Werkzeuge, Cloud-Browser und Computer. Wird nur gesetzt, wenn die Person es selbst setzt",
         "calendarRead": "Der Kalender Ihres Teams, soweit jede Person ihn zeigt, wann Personen gemeinsam frei sind, sowie Ihre eigenen Arbeitszeiten und Abwesenheiten",
-        "calendarWrite": "Ihre eigenen Arbeitszeiten, Abwesenheiten und was Ihr Team von Ihrem Kalender sieht, sowie das Planen eines Termins in Ihrem Kalender, der seine Gäste einlädt. Nie angehakt, außer die Person hakt es selbst an"
+        "calendarWrite": "Ihre eigenen Arbeitszeiten, Abwesenheiten und was Ihr Team von Ihrem Kalender sieht, sowie das Planen eines Termins in Ihrem Kalender, der seine Gäste einlädt. Nie angehakt, außer die Person hakt es selbst an",
+        "mailRead": "Die gewählten Postfächer mit Ordnern, Nachrichten und Anhängen lesen",
+        "mailWrite": "E-Mails in diesen Postfächern ordnen, Entwürfe anlegen und Aktionen zu einer E-Mail ausführen",
+        "mailSend": "Aus diesen Postfächern ohne Nachfrage senden. Jede E-Mail lässt sich 15 Sekunden zurückholen",
+        "channelsRead": "Ihre Ungelesen-Übersicht, Threads, Kanäle und Direktnachrichten",
+        "channelsWrite": "Unterhaltungen als gelesen markieren und in Ihrem Namen schreiben"
       },
       "missingScope": "Ein Aufruf ohne den nötigen Scope kommt als Werkzeugergebnis zurück, das den anzufragenden Scope nennt, nicht als Transportfehler, damit das Modell etwas Nützliches melden kann, statt gegen eine Wand zu laufen.",
       "trackers": "Für externe Tracker gibt es keine eigene Werkzeugfamilie. Ein Board ist ein Board, egal ob seine Aufgaben in Nessie entstehen oder aus Linear, Jira, GitHub oder Trello gespiegelt werden; daher deckt ein Werkzeugsatz beides ab, und jede Aufgabe sagt, woher sie stammt. Der Unterschied liegt im Schreiben: Ein Board, das aus einer nur lesbaren Quelle gespiegelt wird, lehnt einen Schreibvorgang mit Worten ab und sagt dem Agenten, dass das andere System das Ticket besitzt und ein Wiederholen nichts hilft."

@@ -394,7 +394,12 @@
         "agentsRead": "Les agents que vous voyez, leur configuration et les sous-agents auxquels chacun confie du travail",
         "agentsWrite": "Créer des agents et modifier ceux que vous pouvez éditer : leurs paramètres, instructions, compétences, sous-agents, souvenirs, salons d’équipe, déclencheurs, outils, navigateur cloud et ordinateurs. Jamais coché sauf si la personne le coche",
         "calendarRead": "Le calendrier de votre équipe, dans la mesure où chacun le montre, les moments où les personnes sont libres ensemble, ainsi que vos propres horaires de travail et absences",
-        "calendarWrite": "Vos propres horaires de travail, vos absences et ce que votre équipe voit de votre calendrier, et la planification d’une réunion dans votre calendrier, qui invite ses participants. Jamais coché, sauf si la personne le coche"
+        "calendarWrite": "Vos propres horaires de travail, vos absences et ce que votre équipe voit de votre calendrier, et la planification d’une réunion dans votre calendrier, qui invite ses participants. Jamais coché, sauf si la personne le coche",
+        "mailRead": "Lire les boîtes choisies, leurs dossiers, messages et pièces jointes",
+        "mailWrite": "Organiser le courrier de ces boîtes, préparer des brouillons et agir sur un e-mail",
+        "mailSend": "Envoyer depuis ces boîtes sans demander à chaque fois. Chaque e-mail peut être annulé pendant 15 secondes",
+        "channelsRead": "Votre résumé des non-lus, les fils, canaux et messages directs",
+        "channelsWrite": "Marquer des conversations comme lues et publier des messages en votre nom"
       },
       "missingScope": "Un appel sans le périmètre dont il a besoin revient sous forme de résultat d’outil nommant le périmètre à demander, et non sous forme d’erreur de transport, afin que le modèle puisse signaler quelque chose d’utile au lieu de réessayer contre un mur.",
       "trackers": "Il n’existe pas de famille d’outils distincte pour les outils de suivi externes. Un tableau est un tableau, que ses tâches proviennent de Nessie ou soient reflétées depuis Linear, Jira, GitHub ou Trello ; un seul ensemble d’outils couvre donc les deux, et chaque tâche indique son origine. La différence porte sur l’écriture : un tableau reflété depuis une source en lecture seule refuse une écriture en toutes lettres, en indiquant à l’agent que l’autre système possède le ticket et qu’une nouvelle tentative ne servira à rien."
