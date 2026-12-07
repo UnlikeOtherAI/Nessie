@@ -16,22 +16,24 @@ import { readTable } from './source.js'
 type Tx = Prisma.TransactionClient
 type Snapshot = z.infer<typeof snapshotSchema>
 export async function validateImportSubjects(db: PrismaClient, actor: AuthorizedActionContext, target: string,
-  choices: ImportChoices, assuranceResolver?: Parameters<typeof requirePayrollTeamSubjects>[3]) {
+  choices: ImportChoices, assuranceResolver?: Parameters<typeof requirePayrollTeamSubjects>[3],
+  rosterTransport?: Parameters<typeof requirePayrollTeamSubjects>[4]) {
   const subjects = choices.decisions.flatMap(row => row.uoaSubject ? [row.uoaSubject] : [])
   if (!subjects.length) return
   if (target !== 'people') return invalid()
-  await requirePayrollTeamSubjects(db, actor, subjects, assuranceResolver)
+  await requirePayrollTeamSubjects(db, actor, subjects, assuranceResolver, rosterTransport)
 }
 
 export async function applyImport(db: PrismaClient, actor: AuthorizedActionContext, target:string,
   input:{ key:string; source:ImportSource; choices:ImportChoices; token:string },
-  assuranceResolver?: Parameters<typeof requirePayrollTeamSubjects>[3]) {
+  assuranceResolver?: Parameters<typeof requirePayrollTeamSubjects>[3],
+  rosterTransport?: Parameters<typeof requirePayrollTeamSubjects>[4]) {
   const { key,source,choices,token } = input
   const hoursId = hoursPeriod(target)
   const table = await readTable(source)
   return writePayroll(db, actor, { key, action:importAction(target), intent:{ target,
     name:source.name, hash:table.hash, token, choices },
-    prepare: () => validateImportSubjects(db, actor, target, choices, assuranceResolver),
+    prepare: () => validateImportSubjects(db, actor, target, choices, assuranceResolver, rosterTransport),
     run:async (tx,bookId,actorId) => {
       if ((await history(tx,bookId,target,table.hash,choices.employerId)).length) return conflict()
       const context = await importContext(tx,bookId,target,choices.employerId)
