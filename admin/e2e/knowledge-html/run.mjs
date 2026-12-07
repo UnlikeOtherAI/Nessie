@@ -4,14 +4,15 @@ import { withDocumentMcpWriter } from '../../../api/test/document-window-mcp-wri
 import { verifyRemoteWindow } from './remote-window.mjs'
 import { chooseHtmlView, htmlCode } from './workbench.mjs'
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { resolve } from 'node:path'
-import { ADMIN_URL as adminUrl, API_URL as apiUrl, REPO_ROOT as root } from '../navigation/lib/config.mjs'
+import { homedir, tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { ADMIN_URL as adminUrl, API_URL as apiUrl } from '../navigation/lib/config.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { seedTeam } from '../navigation/lib/seed.mjs'
 import { startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
 
-const screenshot = resolve(root, 'e2e', 'screenshots', 'knowledge-html', 'after.png')
+// Screenshots are evidence for a pull request and stay outside the checkout.
+const shots = resolve(process.env.KNOWLEDGE_HTML_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'knowledge-html'))
 const databaseUrl = process.env.DATABASE_URL
 if (!databaseUrl) throw new Error('DATABASE_URL is required')
 
@@ -74,6 +75,8 @@ const main = async () => {
       const bytes = await (await fetch(`${apiUrl}/api/knowledge-base/pages/${html.id}/versions/${latest.latestVersion.id}/download`, { headers: { authorization: `Bearer ${token}` } })).text()
       return { bytes, latest }
     }
+    await mkdir(shots, { recursive: true })
+    await page.screenshot({ path: join(shots, 'pane-preview.png') })
     await page.getByRole('button', { name: 'Edit text' }).click()
     await detail.locator('p').fill('Edited visually')
     await page.getByRole('button', { name: 'Save version' }).click()
@@ -94,6 +97,7 @@ const main = async () => {
     await page.getByRole('button', { name: 'Replace all' }).click()
     await detail.getByText('Report title, edited in code').waitFor()
     await page.getByText(/^Unsaved changes/).waitFor()
+    await page.screenshot({ path: join(shots, 'pane-side-by-side.png') })
     await htmlCode(page).click()
     await page.keyboard.press('ControlOrMeta+s')
     const { bytes, latest: saved } = await nextVersion(visual.latest.latestVersion.id)
@@ -105,8 +109,7 @@ const main = async () => {
     await page.getByText(`Version ${saved.latestVersion.versionNumber}`, { exact: true }).waitFor()
     assert.equal(await page.locator('.cm-content').getAttribute('data-opened'), 'once', 'a save keeps the editor')
     assert.equal(await page.getByText(/^Unsaved changes/).count(), 0)
-    await mkdir(resolve(root, 'e2e', 'screenshots', 'knowledge-html'), { recursive: true })
-    await page.screenshot({ path: screenshot })
+    await page.screenshot({ path: join(shots, 'pane-after-save.png') })
     await withDocumentMcpWriter(apiUrl, call, mcp =>
       verifyRemoteWindow({ browser, adminUrl, call, token, space, html, saved, bytes, mcp }))
     console.log('knowledge-html e2e: passed')

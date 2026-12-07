@@ -106,8 +106,7 @@ export const HtmlWorkbench = ({
   }
   const toggleTextEdit = () => {
     if (textEdit) return finishTextEdit()
-    // The page must already show the newest code before it is typed over.
-    if (previewSource !== current || !stage.current?.startTextEdit()) return
+    // The page becomes editable as soon as it shows the newest text.
     setTextEdit(true)
     // Text is edited on the page alone: beside it the code would go stale.
     if (view !== 'preview') setView('preview')
@@ -210,8 +209,8 @@ export const HtmlWorkbench = ({
               readOnly={!canEdit || saving} revision={revision} value={current} />
           </Suspense>
         </div> : null}
-        {showPreview ? <HtmlPreviewStage {...stageProps} held={textEdit} onTextInput={() => setTextEdited(true)}
-          ref={stage} testId="html-file-detail" /> : null}
+        {showPreview ? <HtmlPreviewStage {...stageProps} held={textEdit} ref={stage} testId="html-file-detail"
+          onTextInput={textEdit ? () => setTextEdited(true) : undefined} /> : null}
       </div>
       {previewOpen ? <Dialog onClose={onClosePreview} open size="full" title={t('htmlPreview')}>
         <div className="h-[calc(100dvh-8rem)]">

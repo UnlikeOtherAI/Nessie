@@ -11,7 +11,8 @@ type Owner = { cache: HtmlAssetCache; pages: KnowledgePageRecord[]; token: strin
  * time the text changes. The previous document stays on screen until the next
  * one is ready, so typing never blanks the preview, and the files it links to
  * are fetched once for as long as the folder listing stays the same. While
- * `held`, the document on screen is left alone whatever changes around it.
+ * `held`, the document for this text is left alone once it is on screen,
+ * whatever changes around it.
  */
 export const usePreparedHtml = (
   source: string,
@@ -24,9 +25,10 @@ export const usePreparedHtml = (
   const [failed, setFailed] = useState(false)
   const owner = useRef<Owner | null>(null)
   const retired = useRef<HtmlAssetCache[]>([])
+  const shown = useRef<string | null>(null)
 
   useEffect(() => {
-    if (held) return undefined
+    if (held && shown.current === source) return undefined
     // A changed listing may hold newer versions of the linked files: start a
     // fresh cache, and keep the old one until its document has left the frame.
     if (owner.current && (owner.current.pages !== pages || owner.current.token !== token)) {
@@ -37,6 +39,7 @@ export const usePreparedHtml = (
     let cancelled = false
     void prepareHtmlFile(source, page, pages, token, owner.current.cache).then((value) => {
       if (cancelled) return
+      shown.current = value.source
       setPrepared(value)
       setFailed(false)
       for (const cache of retired.current.splice(0)) cache.release()

@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { Skeleton } from '../../../primitives/Skeleton'
 import { replaceHtmlBody } from '../html-file-document'
@@ -13,15 +13,14 @@ export type HtmlPreviewHandle = {
   /** The whole file with the edited text put back into its original source. */
   editedSource: () => string | null
   format: (command: 'bold' | 'italic') => void
-  /** Makes the page's text editable. False while the page is not ready. */
-  startTextEdit: () => boolean
 }
 
 type FrameProps = {
   errorLabel: string
   /**
-   * Text is being edited on the page: nothing may reload the frame under the
-   * person typing. Letting go draws the page again from its source.
+   * Text is being edited on the page. The page becomes editable as soon as it
+   * shows this text, and nothing reloads the frame under the person typing.
+   * Letting go draws the page again from its source.
    */
   held: boolean
   loadingLabel: string
@@ -64,6 +63,24 @@ const StaticFrame = forwardRef<HtmlPreviewHandle, FrameProps>(({
   const input = useRef(onTextInput)
   input.current = onTextInput
   const html = prepared?.html
+  // The document the frame has finished loading, which trails `html`.
+  const [loaded, setLoaded] = useState<string | null>(null)
+
+  useEffect(() => {
+    const doc = frame.current?.contentDocument
+    if (!held) {
+      // Typing stops at once; the page is drawn again from its source next.
+      if (doc?.body?.isContentEditable) doc.body.contentEditable = 'false'
+      return
+    }
+    if (!prepared || loaded !== prepared.html || prepared.source !== source) return
+    if (!doc?.body || doc.body.isContentEditable) return
+    doc.body.contentEditable = 'true'
+    doc.body.spellcheck = true
+    doc.body.focus()
+    // The listener belongs to this document and goes when the frame reloads.
+    doc.addEventListener('input', () => input.current?.())
+  }, [held, loaded, prepared, source])
 
   // A new document reloads the frame. Remember how far the reader had
   // scrolled so an edit further down the page does not jump back to its top.
@@ -81,17 +98,7 @@ const StaticFrame = forwardRef<HtmlPreviewHandle, FrameProps>(({
       return replaceHtmlBody(prepared.source, prepared.restore(body.innerHTML))
     },
     format: (command) => { frame.current?.contentDocument?.execCommand(command) },
-    startTextEdit: () => {
-      const doc = frame.current?.contentDocument
-      if (!doc?.body || prepared?.source !== source) return false
-      doc.body.contentEditable = 'true'
-      doc.body.spellcheck = true
-      doc.body.focus()
-      // The listener belongs to this document and goes when the frame reloads.
-      doc.addEventListener('input', () => input.current?.())
-      return true
-    },
-  }), [prepared, source])
+  }), [prepared])
 
   if (!prepared) {
     return failed
@@ -100,7 +107,10 @@ const StaticFrame = forwardRef<HtmlPreviewHandle, FrameProps>(({
   }
   return <iframe className="h-full w-full border-0 bg-white" data-testid={testId} ref={frame}
     sandbox="allow-same-origin" srcDoc={prepared.html} title={title}
-    onLoad={() => frame.current?.contentWindow?.scrollTo(scroll.current.left, scroll.current.top)} />
+    onLoad={() => {
+      frame.current?.contentWindow?.scrollTo(scroll.current.left, scroll.current.top)
+      setLoaded(prepared.html)
+    }} />
 })
 StaticFrame.displayName = 'StaticFrame'
 
