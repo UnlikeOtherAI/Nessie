@@ -2,7 +2,8 @@
   "financePayrollSetup": {
     "title": "Konfiguroni punëdhënësit dhe departamentet",
     "text": [
-      "Nën <strong>Admin › Financa › Punëdhënësit dhe departamente</strong>, shtoni një punëdhënës dhe zgjidhni shtetin e tij para se të futni të dhënat ligjore. Në <strong>Pagat</strong>, caktoni datën e hyrjes në fuqi dhe nëse duhet miratimi i një personi të dytë. Shtoni departamentet dhe kodet përkatëse të kostos."
+      "Nën <strong>Admin › Financa › Punëdhënësit dhe departamente</strong>, shtoni një punëdhënës dhe zgjidhni shtetin e tij para se të futni të dhënat ligjore. Në <strong>Pagat</strong>, caktoni datën e hyrjes në fuqi dhe nëse duhet miratimi i një personi të dytë. Shtoni departamentet dhe kodet përkatëse të kostos.",
+      "Te Administrimi › Financat › Qasja, një administrator i platformës mund t’i caktojë një anëtari të ekipit një rol për pagat. Për personin që miraton, zgjidhni departamente të caktuara ose të gjitha departamentet. Për ta hequr rolin, zgjidhni opsionin pa rol dhe ruajeni ndryshimin."
     ]
   },
   "financePayrollTime": {

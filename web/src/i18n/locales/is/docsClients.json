@@ -2,7 +2,8 @@
   "financePayrollSetup": {
     "title": "Uppsetning vinnuveitenda og deilda",
     "text": [
-      "Undir <strong>Stjórnun › Fjármál › Vinnuveitendur og deildir</strong> skaltu bæta við vinnuveitanda og velja land hans áður en þú skráir lögformlegar upplýsingar. Undir <strong>Laun</strong> stillirðu gildistökudag og velur hvort annar aðili þurfi að samþykkja. Bættu við deildum og kostnaðarkóðum þeirra."
+      "Undir <strong>Stjórnun › Fjármál › Vinnuveitendur og deildir</strong> skaltu bæta við vinnuveitanda og velja land hans áður en þú skráir lögformlegar upplýsingar. Undir <strong>Laun</strong> stillirðu gildistökudag og velur hvort annar aðili þurfi að samþykkja. Bættu við deildum og kostnaðarkóðum þeirra.",
+      "Í Stjórnun › Fjármál › Aðgangur getur kerfisstjóri úthlutað liðsmanni hlutverki í launavinnslu. Veldu tilteknar deildir eða allar deildir fyrir þann sem samþykkir. Til að fjarlægja hlutverkið skaltu velja að úthluta engu hlutverki og vista breytinguna."
     ]
   },
   "financePayrollTime": {

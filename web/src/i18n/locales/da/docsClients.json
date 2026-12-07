@@ -2,7 +2,8 @@
   "financePayrollSetup": {
     "title": "Opsæt arbejdsgivere og afdelinger",
     "text": [
-      "Under <strong>Admin › Økonomi › Arbejdsgivere og afdelinger</strong> skal du tilføje en arbejdsgiver og vælge dens land, før du angiver dens juridiske oplysninger. Under <strong>Løn</strong> skal du angive ikrafttrædelsesdatoen og om en anden person skal godkende. Tilføj afdelingerne og deres omkostningskoder."
+      "Under <strong>Admin › Økonomi › Arbejdsgivere og afdelinger</strong> skal du tilføje en arbejdsgiver og vælge dens land, før du angiver dens juridiske oplysninger. Under <strong>Løn</strong> skal du angive ikrafttrædelsesdatoen og om en anden person skal godkende. Tilføj afdelingerne og deres omkostningskoder.",
+      "Under Administration › Økonomi › Adgang kan en platformsadministrator tildele et teammedlem en lønrolle. Vælg enkelte eller alle afdelinger for en godkender. Fjern rollen ved at vælge ingen tildelt rolle og gemme ændringen."
     ]
   },
   "financePayrollTime": {
