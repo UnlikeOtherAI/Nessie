@@ -14,6 +14,7 @@ const statusLabels = {
   skip: 's_skip',
   unmatched: 's_unmatched',
   missingName: 's_missingName',
+  memberInUse: 's_memberInUse',
   repeat: 's_repeat',
   invalid: 's_invalid',
   currency: 's_currency',
