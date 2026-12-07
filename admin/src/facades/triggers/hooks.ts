@@ -242,6 +242,19 @@ export const useReauthorizeTrigger = () => {
   })
 }
 
+export const useIssueWebhookSecret = () => {
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (triggerId: string) =>
+      apiClient.post<{ secret: string }>(`/api/triggers/${triggerId}/webhook-secret`),
+    onSuccess: (_issued, triggerId) => {
+      invalidateTriggerViews(queryClient, triggerId)
+    },
+  })
+}
+
 export const useUpdateTrigger = () => {
   const apiClient = useApiClient()
   const queryClient = useQueryClient()
