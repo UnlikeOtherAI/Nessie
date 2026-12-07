@@ -23,6 +23,7 @@
     "presence": "string?",
     "accessories": "MenuAccessory[]?",
     "commands": "MenuCommand[]",
+    "context": "MenuAction[]?",
     "reorder": "MenuReorder?",
     "reorderGroup": "string?"
   }

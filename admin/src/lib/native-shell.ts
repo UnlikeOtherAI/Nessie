@@ -83,6 +83,14 @@ export const requestNativeFullRefresh = (): void => {
   )
 }
 
+/** Tell the native shell that EntryStageSurface has mounted so splash artwork can yield early. */
+export const publishNativeEntryReady = (): void => {
+  if (!isReactNativeWebView()) return
+  ;(window as NativeShellWindow).ReactNativeWebView?.postMessage(
+    JSON.stringify({ type: 'nessie:entry-ready' }),
+  )
+}
+
 // The native shell writes a tapped notification target before the SPA exists,
 // then emits an event. Reading the retained path closes the startup race where
 // the event arrives before React has subscribed.

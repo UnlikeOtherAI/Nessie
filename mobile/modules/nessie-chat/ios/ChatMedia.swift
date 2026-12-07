@@ -156,6 +156,9 @@ struct ChatEmojiSheet: View {
           }
         }.padding()
       }.background(palette.surface)
+        .toolbarBackground(palette.surface, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarColorScheme(palette.contentScheme, for: .navigationBar)
         .searchable(text: $query, prompt: L("Search emoji")).navigationTitle(L("Emoji"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -173,7 +176,7 @@ struct ChatEmojiSheet: View {
             Image(systemName: "slider.horizontal.3")
           }
         }
-    }.tint(palette.link)
+    }.tint(palette.link).presentationBackground(palette.surface)
   }
 }
 

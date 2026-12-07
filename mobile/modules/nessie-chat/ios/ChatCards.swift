@@ -89,6 +89,7 @@ struct ChatMessageProse: View {
   let recheck: Int
   let mentions: ChatMentions
   let openMention: (String) -> Void
+  var openAgentMention: ((String) -> Void)? = nil
   @State private var result: (request: ChatCardTextRequest, text: String)?
 
   var body: some View {
@@ -106,7 +107,9 @@ struct ChatMessageProse: View {
           .fixedSize(horizontal: false, vertical: true)
           .textSelection(.enabled)
       } else if !ChatCards.replacesText(plan) && !original.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-        ChatMarkdown(text: original, mentions: mentions, message: message, openMention: openMention)
+        ChatMarkdown(
+          text: original, mentions: mentions, message: message, openMention: openMention,
+          openAgentMention: openAgentMention)
       } else if request != nil {
         Text(L("This card is unavailable.")).foregroundStyle(palette.textMuted)
       }
