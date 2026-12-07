@@ -5,6 +5,7 @@
     "Upload local files, including HTML and wireframe packages, to Documents in one command.",
     "Keep a ZIP as an archive or extract it into a folder. Upload a revised HTML file or wireframe package to the same document.",
     "Open Interactive preview on an HTML file to try its embedded controls. Edit HTML source shows the draft beside its preview on a wide screen.",
+    "Agents can replace a passage in an HTML file through MCP. Open HTML and wireframe previews refresh when an agent saves, and an unsaved HTML draft keeps your edits.",
     "Follow table cell links in wireframes. Agents can read several YAML excerpts and apply a shared change to several files in one package revision.",
     "Document listings check access across the listed pages together. Opening an attachment now looks up the selected version directly."
   ]
