@@ -36,7 +36,7 @@ export const clientsNewsletterSendingTools = (): McpToolDefinition[] => [
       + 'Repeat until state is ready, then review the counts before sending or scheduling.',
     inputSchema: { campaignId: CampaignIdSchema, ...NewsletterAudienceRequestSchema.shape },
     run: (context, { campaignId, ...args }) => withNewsletterRuntime(context, 'clients_write', (scope, runtime) =>
-      resolveNewsletterAudience({ contacts: runtime.contacts }, context.actorContext, scope,
+      resolveNewsletterAudience({ contacts: runtime.contacts }, scope.actorContext, scope,
         CampaignIdSchema.parse(campaignId), NewsletterAudienceRequestSchema.parse(args).restart === true)),
   },
   {
@@ -45,7 +45,7 @@ export const clientsNewsletterSendingTools = (): McpToolDefinition[] => [
       + 'as the sender and review the counts. Needs clients_send, and clients_write for that audience.',
     inputSchema: { campaignId: CampaignIdSchema, language: Language },
     run: (context, { campaignId, ...args }) => withNewsletterRuntime(context, 'clients_send', (scope, runtime) =>
-      admitCampaign(runtime.sending, context.actorContext, scope, {
+      admitCampaign(runtime.sending, scope.actorContext, scope, {
         apiOrigin: publicOrigin(context),
         campaignId: CampaignIdSchema.parse(campaignId),
         language: NewsletterSendSchema.parse(args).language,
@@ -60,7 +60,7 @@ export const clientsNewsletterSendingTools = (): McpToolDefinition[] => [
     run: (context, { campaignId, ...args }) => withNewsletterRuntime(context, 'clients_send', (scope, runtime) => {
       const utc = new Date(At.parse(args['at'])).toISOString()
       const { at, language } = NewsletterScheduleSchema.parse({ ...args, at: utc })
-      return admitCampaign(runtime.sending, context.actorContext, scope, {
+      return admitCampaign(runtime.sending, scope.actorContext, scope, {
         apiOrigin: publicOrigin(context), campaignId: CampaignIdSchema.parse(campaignId), language,
         scheduleAt: new Date(at),
       })
@@ -71,14 +71,14 @@ export const clientsNewsletterSendingTools = (): McpToolDefinition[] => [
     description: 'Cancel the schedule and return the campaign to draft. Resolve its audience again before sending.',
     inputSchema: { campaignId: CampaignIdSchema },
     run: (context, { campaignId }) => withNewsletter(context, 'clients_write', (scope) =>
-      unscheduleCampaign(context.prisma, context.actorContext, scope, CampaignIdSchema.parse(campaignId))),
+      unscheduleCampaign(context.prisma, scope.actorContext, scope, CampaignIdSchema.parse(campaignId))),
   },
   {
     name: 'nessie_newsletter_campaign_test_send', title: 'Send a newsletter test', effect: 'write', openWorld: true,
     description: 'Send a test copy through the campaign’s mailbox to your own account email address.',
     inputSchema: { campaignId: CampaignIdSchema, language: Language },
     run: (context, { campaignId, ...args }) => withNewsletterRuntime(context, 'clients_send', (scope, runtime) =>
-      sendTest(runtime.sending, context.actorContext, scope, { adminOrigin: runtime.adminOrigin(),
+      sendTest(runtime.sending, scope.actorContext, scope, { adminOrigin: runtime.adminOrigin(),
         apiOrigin: publicOrigin(context), campaignId: CampaignIdSchema.parse(campaignId),
         language: NewsletterTestSchema.parse(args).language })),
   },
@@ -87,8 +87,8 @@ export const clientsNewsletterSendingTools = (): McpToolDefinition[] => [
     description: 'Create a resend draft for people who did not open the original, joined since, or both. '
       + 'Check counts with nessie_newsletter_report_read, then resolve the new draft’s audience before sending.',
     inputSchema: { campaignId: CampaignIdSchema, ...NewsletterResendSchema.innerType().shape },
-    run: (context, { campaignId, ...args }) => withNewsletter(context, 'clients_send', (scope) =>
-      resendCampaign(context.prisma, context.actorContext, scope, CampaignIdSchema.parse(campaignId),
+    run: (context, { campaignId, ...args }) => withNewsletter(context, 'clients_write', (scope) =>
+      resendCampaign(context.prisma, scope.actorContext, scope, CampaignIdSchema.parse(campaignId),
         NewsletterResendSchema.parse(args))),
   },
   {
@@ -107,7 +107,7 @@ export const clientsNewsletterSendingTools = (): McpToolDefinition[] => [
     inputSchema: { campaignId: CampaignIdSchema, ...NewsletterResumeRequestSchema.shape },
     run: (context, { campaignId, ...args }) => withNewsletterRuntime(context, 'clients_send', (scope, runtime) => {
       if (!context.humanAuthority) throw new NewsletterError('NEWSLETTER_NOT_READY', 'Access could not be confirmed')
-      return resumeNewsletterCampaign(runtime.contacts, context.humanAuthority, context.actorContext, scope,
+      return resumeNewsletterCampaign(runtime.contacts, context.humanAuthority, scope.actorContext, scope,
         CampaignIdSchema.parse(campaignId), NewsletterResumeRequestSchema.parse(args))
     }),
   },

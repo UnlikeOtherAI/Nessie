@@ -326,7 +326,7 @@ test('customer messages, calls, SMS purchases and paid settlement require client
       'nessie_clients_sms_number_purchase',
       'nessie_clients_sms_payment_continue', 'nessie_clients_sms_start',
       'nessie_clients_telephone_profile_verification_start',
-      'nessie_newsletter_campaign_resend', 'nessie_newsletter_campaign_resume',
+      'nessie_newsletter_campaign_resume',
       'nessie_newsletter_campaign_schedule', 'nessie_newsletter_campaign_send',
       'nessie_newsletter_campaign_test_send', 'nessie_newsletter_signup_resend'])
 })

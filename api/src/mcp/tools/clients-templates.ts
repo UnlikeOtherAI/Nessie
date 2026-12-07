@@ -35,7 +35,7 @@ export const clientsTemplateTools = (): McpToolDefinition[] => [
     description: 'Create reusable service or marketing wording with typed merge fields and channel/language variants.',
     inputSchema: { template: MessageTemplateCreateSchema },
     run: (context, input) => withOutreach(context, 'clients_write', async (clients, scope) => ({
-      template: await createTemplate(clients.outreach, context.actorContext, scope,
+      template: await createTemplate(clients.outreach, scope.actorContext, scope,
         MessageTemplateCreateSchema.parse(input.template)),
     })),
   },
@@ -44,7 +44,7 @@ export const clientsTemplateTools = (): McpToolDefinition[] => [
     description: 'Change a template’s name, purpose, fields or source language, or archive and restore it.',
     inputSchema: { templateId, patch: MessageTemplateUpdateSchema },
     run: (context, input) => withOutreach(context, 'clients_write', async (clients, scope) => ({
-      template: await updateTemplate(clients.outreach, context.actorContext, scope,
+      template: await updateTemplate(clients.outreach, scope.actorContext, scope,
         templateId.parse(input.templateId), MessageTemplateUpdateSchema.parse(input.patch)),
     })),
   },
@@ -54,7 +54,7 @@ export const clientsTemplateTools = (): McpToolDefinition[] => [
       + 'variant keeps sending while its edit becomes a new draft.',
     inputSchema: { templateId, variant: MessageTemplateVariantWriteSchema },
     run: (context, input) => withOutreach(context, 'clients_write', async (clients, scope) => ({
-      template: await writeTemplateVariant(clients.outreach, context.actorContext, scope,
+      template: await writeTemplateVariant(clients.outreach, scope.actorContext, scope,
         templateId.parse(input.templateId), MessageTemplateVariantWriteSchema.parse(input.variant)),
     })),
   },
@@ -64,7 +64,7 @@ export const clientsTemplateTools = (): McpToolDefinition[] => [
       + 'fields is refused and nothing is saved.',
     inputSchema: { templateId, ...MessageTemplateVariantTranslateSchema.shape },
     run: (context, input) => withOutreach(context, 'clients_write', async (clients, scope) => ({
-      template: await translateTemplateVariant(clients.outreach, context.actorContext, scope,
+      template: await translateTemplateVariant(clients.outreach, scope.actorContext, scope,
         templateId.parse(input.templateId), MessageTemplateVariantTranslateSchema.parse({
           channel: input.channel, language: input.language,
         })),
@@ -81,7 +81,7 @@ export const clientsTemplateTools = (): McpToolDefinition[] => [
         error: 'WhatsApp is not set up on this deployment' }
       const body = OutreachWhatsAppSubmitSchema.parse({ category: input.category, endpointId: input.endpointId })
       return { variant: await submitWhatsAppVariant(context.prisma, clients.whatsapp.client, scope,
-        context.actorContext, { ...body, templateId: templateId.parse(input.templateId),
+        scope.actorContext, { ...body, templateId: templateId.parse(input.templateId),
           variantId: z.string().uuid().parse(input.variantId) }) }
     }),
   },

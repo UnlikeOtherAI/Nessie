@@ -104,7 +104,7 @@ export const clientsNewsletterDesignTools = (): McpToolDefinition[] => [
         { baseRevision, content: made.email.document })
       const patch = designMetaPatch(campaign, made.email)
       const updated = Object.keys(patch).length > 0
-        ? await updateCampaign(context.prisma, context.actorContext, scope, campaignId, patch) : campaign
+        ? await updateCampaign(context.prisma, scope.actorContext, scope, campaignId, patch) : campaign
       return { contentRevision: written.contentRevision, choice: made.choice, design: made.design.id,
         previewText: updated.previewText, subject: updated.subject }
     }),
