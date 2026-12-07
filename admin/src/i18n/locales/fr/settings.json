@@ -819,6 +819,18 @@
     }
   },
   "pairedAgents": {
+    "allRequested": "Toutes les autorisations demandées",
+    "chooseIndividually": "Décochez cette case pour choisir les autorisations une par une.",
+    "tickAll": "Tout cocher",
+    "clearAll": "Tout décocher",
+    "openingApp": "Ouverture de Nessie…",
+    "reviewInApp": "Vérifiez la connexion dans l’application Nessie ou continuez dans votre navigateur.",
+    "openApp": "Ouvrir Nessie",
+    "useBrowser": "Continuer dans le navigateur",
+    "chooseTeam": "Quelle équipe souhaitez-vous connecter ?",
+    "returnFailed": "Nessie a enregistré votre décision, mais n’a pas pu ouvrir {{host}}.",
+    "returnSent": "Votre décision a été enregistrée. Revenez au programme pour terminer.",
+    "openCallback": "Ouvrir {{host}}",
     "teamAvatar": {
       "label": "Remplacer l’avatar de l’équipe",
       "detail": "Autorisez {{program}} à remplacer l’avatar de {{team}} dans {{organization}} tant que cette connexion est active."
@@ -908,7 +920,7 @@
       },
       "boards_write": {
         "label": "Modifier les tableaux",
-        "detail": "Créer, modifier et déplacer des tickets. Supprimer définitivement des tickets Nessie et retirer des éléments de checklist ou des checklists entières."
+        "detail": "Créer, modifier et déplacer des tickets. Supprimer définitivement des tickets Nessie et retirer des éléments de checklist ou des checklists entières. Supprimer des commentaires, des pièces jointes et des étiquettes du tableau selon vos droits."
       },
       "documents_read": {
         "label": "Lire les documents",
@@ -924,15 +936,15 @@
       },
       "clients_write": {
         "label": "Travailler dans Clients",
-        "detail": "Gérer les conversations, les contacts, les réponses enregistrées, les canaux, leurs agents et les signatures d’e-mail. Importer des contacts, préparer des newsletters, supprimer les brouillons et annuler les envois programmés."
+        "detail": "Gérer les conversations, les contacts, les réponses enregistrées, les canaux, leurs agents et les signatures d’e-mail. Importer des contacts, préparer des newsletters, supprimer les brouillons et annuler les envois programmés. Modifier l’accès aux canaux, les réglages des boîtes partagées et les signatures de l’entreprise selon vos droits. Préparer un nouvel envoi sous forme de brouillon."
       },
       "clients_send": {
         "label": "Écrire aux clients",
-        "detail": "Envoyer des messages et lancer des campagnes de prospection vérifiées. Envoyer, programmer, tester ou reprendre des newsletters et préparer un brouillon de réenvoi. Déterminer les destinataires avant l’envoi ou la programmation."
+        "detail": "Envoyer des messages et des campagnes relues, passer des appels et envoyer, planifier, tester ou reprendre des newsletters. L’achat de numéros et la réservation de crédits prépayés peuvent entraîner des frais."
       },
       "mail_read": {
         "label": "Lire les boîtes mail choisies",
-        "detail": "Rechercher et lire les boîtes mail que vous cochez ci-dessous, en direct depuis Gmail ou votre serveur de messagerie, sans vous le demander à chaque fois. Il ne peut ni envoyer, ni supprimer, ni marquer un e-mail comme lu. Désactivé tant que vous ne l’activez pas."
+        "detail": "Rechercher et lire les messages des boîtes sélectionnées pour cette application. Si votre compte autorise l’application à hériter de votre accès aux boîtes mail, elle peut aussi lire celles couvertes par ce réglage."
       },
       "website_tools": {
         "label": "Utiliser les outils des sites web",
@@ -952,7 +964,7 @@
       },
       "agents_write": {
         "label": "Créer et modifier des agents",
-        "detail": "Créer et gérer des agents, leurs compétences, sous-agents, canaux, déclencheurs et outils. Modifier les fichiers de base d’un agent exige le droit d’écrire dans les documents et celui de modifier cet agent. Une personne approuve la publication."
+        "detail": "Créer des agents qui vous appartiennent. Pour les agents que vous pouvez modifier, changer leurs paramètres, AGENTS.md et personality.md, compétences, sous-agents, souvenirs, canaux, déclencheurs, outils, navigateur cloud et ordinateurs, dans la limite de vos propres autorisations. L’identité utilisée par un déclencheur se modifie dans son éditeur dans Nessie."
       },
       "calendar_read": {
         "label": "Lire le calendrier de l’équipe",
@@ -964,11 +976,11 @@
       },
       "finance_read": {
         "label": "Lire les Finances",
-        "detail": "Lire les enregistrements financiers, les rapports et les aperçus de conversion de devises de l’équipe sélectionnée dans le cadre de vos autorisations. Les coordonnées clients requièrent également la portée Lire les clients."
+        "detail": "Lire les enregistrements financiers, les rapports et les aperçus de conversion de devises de l’équipe sélectionnée dans le cadre de vos autorisations. Les coordonnées clients requièrent également la portée Lire les clients. Prévisualiser des fichiers CSV bancaires, trouver les reçus correspondants et télécharger les rapports de caisse enregistrés."
       },
       "finance_write": {
         "label": "Préparer les écritures financières",
-        "detail": "Préparer des enregistrements financiers et enregistrer les paramètres de reporting, les exports et les brouillons de factures. La révision des relevés bancaires CSV et la lecture des exports de rapports enregistrés requièrent les deux portées Finance. Une personne continue d’importer les relevés et d’approuver les actions financières."
+        "detail": "Enregistrer en votre nom des reçus, des fournisseurs, des catégories, des écritures planifiées, des rapprochements, des réglages et exports de rapports et des brouillons de facture. Vous seul comptabilisez l’argent, clôturez les relevés, émettez les factures et avoirs et les envoyez."
       }
     },
     "revokedAt": "révoqué le {{date}}",

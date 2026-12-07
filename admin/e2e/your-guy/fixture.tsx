@@ -34,11 +34,11 @@ const requested: AgentAccessScope[] = state === 'coding-permissions'
   ? ['coding_sessions_read', 'coding_sessions_execute']
   : state === 'coding-execute-only' ? ['coding_sessions_execute'] : ['boards_read', 'website_tools']
 const Permissions = () => {
-  const [granted, setGranted] = useGrantedScopes(requested)
+  const selection = useGrantedScopes(requested, state)
   return <main className="mx-auto max-w-xl p-5"><h1 className="mb-4 text-xl font-semibold">Connect a program</h1>
     <PairingDecision clientName={state.startsWith('coding-') ? 'Coding client' : 'Website tools client'}
       credentialExpiresAt="2027-01-15T12:00:00Z"
-      requested={requested} granted={granted} onGrantedChange={setGranted}
+      {...selection}
       note="Review what this program may do before allowing access." />
   </main>
 }

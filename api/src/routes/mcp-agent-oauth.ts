@@ -236,8 +236,13 @@ export const registerMcpAgentOAuthRoutes = (app: FastifyInstance, deps: RouteDep
         started,
       ), 302)
     }
+    // The hosted app association opens the installed app in its current team.
+    // Other deployments keep their own consent origin.
+    const consentOrigin = adminOrigin === 'https://nessie.works'
+      && process.env.NESSIE_NATIVE_ADMIN_PUBLIC_URL === 'https://app.nessie.works'
+      ? 'https://app.nessie.works' : adminOrigin
     return reply.redirect(
-      `${adminOrigin}/settings/security?authorize=${encodeURIComponent(started.requestId)}`,
+      `${consentOrigin}/settings/security?authorize=${encodeURIComponent(started.requestId)}`,
       302,
     )
   })

@@ -819,6 +819,18 @@
     }
   },
   "pairedAgents": {
+    "allRequested": "Alle angeforderten Berechtigungen",
+    "chooseIndividually": "Entfernen Sie das Häkchen, um Berechtigungen einzeln auszuwählen.",
+    "tickAll": "Alle auswählen",
+    "clearAll": "Auswahl aufheben",
+    "openingApp": "Nessie wird geöffnet…",
+    "reviewInApp": "Prüfen Sie die Verbindung in der Nessie-App oder fahren Sie im Browser fort.",
+    "openApp": "Nessie öffnen",
+    "useBrowser": "Im Browser fortfahren",
+    "chooseTeam": "Welches Team möchten Sie verbinden?",
+    "returnFailed": "Nessie hat Ihre Entscheidung gespeichert, konnte {{host}} aber nicht öffnen.",
+    "returnSent": "Ihre Entscheidung wurde gespeichert. Kehren Sie zum Programm zurück, um den Vorgang abzuschließen.",
+    "openCallback": "{{host}} öffnen",
     "teamAvatar": {
       "label": "Team-Avatar ersetzen",
       "detail": "Erlauben Sie {{program}}, den Avatar von {{team}} in {{organization}} zu ersetzen, solange diese Verbindung aktiv ist."
@@ -908,7 +920,7 @@
       },
       "boards_write": {
         "label": "Boards ändern",
-        "detail": "Tickets erstellen, bearbeiten und verschieben. Nessie-Tickets dauerhaft löschen sowie Checklistenpunkte oder ganze Checklisten entfernen."
+        "detail": "Tickets erstellen, bearbeiten und verschieben. Nessie-Tickets dauerhaft löschen sowie Checklistenpunkte oder ganze Checklisten entfernen. Je nach Berechtigung auch Kommentare, Anhänge und Board-Labels entfernen."
       },
       "documents_read": {
         "label": "Dokumente lesen",
@@ -924,15 +936,15 @@
       },
       "clients_write": {
         "label": "In Klienten arbeiten",
-        "detail": "Unterhaltungen, Kontakte, gespeicherte Antworten, Kanäle, Kanal-Agenten und E-Mail-Signaturen verwalten. Kontakte importieren, Newsletter vorbereiten, Entwürfe löschen und geplante Versände abbrechen."
+        "detail": "Unterhaltungen, Kontakte, gespeicherte Antworten, Kanäle, Kanal-Agenten und E-Mail-Signaturen verwalten. Kontakte importieren, Newsletter vorbereiten, Entwürfe löschen und geplante Versände abbrechen. Mit entsprechender Berechtigung den Zugriff auf Kanäle, Einstellungen für gemeinsame Postfächer und Firmensignaturen ändern. Für den erneuten Versand einen neuen Entwurf anlegen."
       },
       "clients_send": {
         "label": "Kunden schreiben",
-        "detail": "Nachrichten und geprüfte Kontaktkampagnen senden. Newsletter senden, planen, testen oder fortsetzen und Entwürfe für einen erneuten Versand erstellen. Vor dem Senden oder Planen den Empfängerkreis ermitteln."
+        "detail": "Nachrichten und geprüfte Kampagnen senden, Anrufe tätigen und Newsletter senden, planen, testen oder den Versand fortsetzen. Beim Kauf von Rufnummern und bei der Reservierung von Prepaid-Guthaben können Kosten entstehen."
       },
       "mail_read": {
         "label": "Ausgewählte Postfächer lesen",
-        "detail": "Die Postfächer, die du unten ankreuzt, direkt aus Gmail oder von deinem Mailserver durchsuchen und lesen, ohne dich jedes Mal zu fragen. Es kann keine E-Mails senden, löschen oder als gelesen markieren. Aus, bis du es einschaltest."
+        "detail": "Aktuelle E-Mails in den für diese App ausgewählten Postfächern suchen und lesen. Wenn dein Konto der App erlaubt, deinen Postfachzugriff zu übernehmen, kann sie auch die von dieser Einstellung erfassten Postfächer lesen."
       },
       "website_tools": {
         "label": "Website-Werkzeuge verwenden",
@@ -952,7 +964,7 @@
       },
       "agents_write": {
         "label": "Agenten erstellen und ändern",
-        "detail": "Agenten erstellen und verwalten, einschließlich Skills, Sub-Agenten, Kanälen, Trigger und Tools. Kern-Dateibearbeitungen verwenden den Schreibbereich für Dokumente und erfordern die Berechtigung, diesen Agenten zu bearbeiten. Das Veröffentlichen erfordert eine Genehmigung."
+        "detail": "Agenten erstellen, die Ihnen gehören. Bei Agenten, die Sie bearbeiten dürfen, Einstellungen, AGENTS.md und personality.md, Skills, Unteragenten, Erinnerungen, Kanäle, Auslöser, Tools, Cloud-Browser und Computer ändern, im Rahmen Ihrer eigenen Berechtigungen. Unter wessen Identität ein Trigger läuft, lässt sich in seinem Editor in Nessie ändern."
       },
       "calendar_read": {
         "label": "Teamkalender lesen",
@@ -964,11 +976,11 @@
       },
       "finance_read": {
         "label": "Finanzen lesen",
-        "detail": "Die Finanzdaten, Berichte und Währungsumrechnungs-Vorschauen des ausgewählten Teams innerhalb deiner Berechtigungen lesen. Kundendaten erfordern zusätzlich „Kunden lesen“."
+        "detail": "Die Finanzdaten, Berichte und Währungsumrechnungs-Vorschauen des ausgewählten Teams innerhalb deiner Berechtigungen lesen. Kundendaten erfordern zusätzlich „Kunden lesen“. Bank-CSV-Dateien in der Vorschau ansehen, passende Belege finden und gespeicherte Kassenberichte herunterladen."
       },
       "finance_write": {
         "label": "Finanzdaten vorbereiten",
-        "detail": "Finanzeinträge vorbereiten sowie Berichtseinstellungen, Exporte und Rechnungsentwürfe speichern. Für die Prüfung von Bank-CSV-Dateien und das Lesen gespeicherter Berichtsexporte sind beide Finanzberechtigungen erforderlich. Kontoauszüge importiert und Finanzvorgänge genehmigt weiterhin eine Person."
+        "detail": "In Ihrem Namen Belege, Lieferanten, Kategorien, geplante Buchungen, Zuordnungen, Berichtseinstellungen und -exporte sowie Rechnungsentwürfe speichern. Geld buchen, Kontoauszüge abschließen, Rechnungen und Gutschriften ausstellen und versenden bleibt bei Ihnen."
       }
     },
     "revokedAt": "widerrufen {{date}}",
