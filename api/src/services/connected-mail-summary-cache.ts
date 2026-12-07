@@ -29,6 +29,7 @@ type CacheEntry = {
   value: ConnectedMailAccountSummaryResponse
 }
 
+// eslint-disable-next-line no-restricted-syntax -- Display-only cache; 60-second TTL and at most 1,000 entries.
 const summaryCache = new Map<string, CacheEntry>()
 
 const cacheKeyFor = (actor: Pick<Actor, 'organizationId' | 'teamId' | 'userId'>): string =>
