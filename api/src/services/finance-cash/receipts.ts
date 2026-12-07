@@ -7,6 +7,7 @@ import {
   type FinanceCashReceiptDetail,
   type FinanceCashReceiptSnapshot,
 } from '@nessie/schemas/finance-cash'
+import { normalizeFinanceMoney } from '../finance-money/index.js'
 import { loadActiveCashAccount } from './accounts.js'
 import { cashOriginalSha256, readCashOriginal } from './original.js'
 import { calculateReceiptLines, readReceiptLines } from './receipt-lines.js'
@@ -20,7 +21,7 @@ type Tx = Prisma.TransactionClient
 type ReceiptAction = Extract<FinanceCashCommand, { action: 'editReceipt' | 'postReceipt' | 'voidReceipt'
   | 'matchReceipt' | 'detachReceipt' | 'setReceiptLines' | 'categoriseReceipt' }>
 const receiptFacts = {
-  id: true, label: true, supplierId: true, currency: true, amount: true, issuedOn: true,
+  id: true, label: true, merchant: true, vatAmount: true, supplierId: true, currency: true, amount: true, issuedOn: true,
   filename: true, mime: true, receiptNumber: true, revision: true, voidedAt: true, matchedExisting: true,
   lineEvidence: true, lineTotal: true, categoryId: true, supplier: { select: { name: true } },
   payableBill: { select: { id: true, supplierId: true } },
@@ -56,19 +57,26 @@ const currentReceipt = async (tx: Tx, bookId: string, receiptId: string): Promis
 
 const snapshot = (receipt: ReceiptRecord): FinanceCashReceiptSnapshot => {
   const currency = cashCurrency(receipt.currency)
-  return { label: receipt.label, date: dayString(receipt.issuedOn), supplierId: receipt.supplierId,
+  return { label: receipt.label, ...(receipt.merchant && { merchant: receipt.merchant }),
+    ...(receipt.vatAmount && { vatAmount: cashAmount(currency, receipt.vatAmount) }), date: dayString(receipt.issuedOn), supplierId: receipt.supplierId,
     supplier: receipt.supplier?.name ?? null, receiptNumber: receipt.receiptNumber,
     money: { currency, amount: cashAmount(currency, receipt.amount) } }
 }
 
 export async function receiptDetails(tx: Tx, bookId: string,
-  command: Extract<FinanceCashCommand, { action: 'receipt' | 'editReceipt' }>) {
+  command: Extract<FinanceCashCommand, { action: 'receipt' | 'editReceipt' }>, previous?: ReceiptRecord) {
   const { label, date, supplierId, money } = command
   const amount = entryAmount(money.currency, money.amount)
   if (amount.startsWith('-')) throw new FinanceCashError('invalid')
   if (supplierId && !await tx.financeCashSupplier.findUnique({ where: { bookId_id: { bookId, id: supplierId } },
     select: { id: true } })) throw new FinanceCashError('not_found')
-  return { label, issuedOn: cashDate(date), supplierId, currency: money.currency, amount, receiptNumber: command.receiptNumber ?? '' }
+  const vat = command.vatAmount === undefined ? previous?.vatAmount?.toFixed() : command.vatAmount
+  if (vat && previous && command.vatAmount === undefined && previous.currency !== money.currency)
+    throw new FinanceCashError('conflict')
+  const vatAmount = vat == null ? null : normalizeFinanceMoney({ currency: money.currency, amount: vat }).amount
+  if (vatAmount && new Prisma.Decimal(vatAmount).gt(amount)) throw new FinanceCashError('invalid')
+  return { label, merchant: command.merchant === undefined ? previous?.merchant ?? null : command.merchant, vatAmount,
+    issuedOn: cashDate(date), supplierId, currency: money.currency, amount, receiptNumber: command.receiptNumber ?? '' }
 }
 
 async function recordReceiptChange(tx: Tx, receipt: ReceiptRecord,
@@ -190,7 +198,7 @@ export async function applyCashReceipt(tx: Tx, bookId: string, command: ReceiptA
     if (receipt.entries.length) throw new FinanceCashError('conflict')
     if (receipt.lineTotal && command.money.currency !== receipt.currency) throw new FinanceCashError('conflict')
     await recordReceiptChange(tx, receipt, { kind: 'edited', previous: snapshot(receipt) }, actorId,
-      await receiptDetails(tx, bookId, command))
+      await receiptDetails(tx, bookId, command, receipt))
     return receipt.id
   }
   const movement = receiptVoidMovement(receipt, command)

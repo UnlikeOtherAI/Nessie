@@ -85,7 +85,7 @@ test('a category in force can be changed or removed only by someone who may', ()
 test('an unsupported receipt file is named before anything is sent', async () => {
   const values = { description: 'Taxi', currency: 'GBP', amount: '1.00', date: '2024-01-15' }
   for (const file of [new File(['x'], 'photo.heic', { type: 'image/heic' }), new File([], 'empty.png',
-    { type: 'image/png' }), new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'large.pdf',
+    { type: 'image/png' }), new File([new Uint8Array(10 * 1024 * 1024 + 1)], 'large.pdf',
     { type: 'application/pdf' })]) {
     const error = await cashCommand('receipt', values, undefined, file).then(() => null, (e: unknown) => e)
     assert.equal(cashErrorKey(error), 'receiptFile', file.name)

@@ -70,7 +70,7 @@
   },
   "receipts": {
     "summary": "Ricevute di spesa: il file originale e se la spesa è registrata.",
-    "add": "Scegli «{{original}}» (PDF, JPEG o PNG fino a 5 MiB), poi inserisci «{{description}}», «{{date}}», «{{currency}}» e «{{amount}}». «{{number}}» e «{{supplier}}» sono facoltativi.",
+    "add": "Scegli «{{original}}» (PDF, JPEG o PNG fino a 10 MiB), poi inserisci «{{description}}», «{{date}}», «{{currency}}» e «{{amount}}». «{{number}}» e «{{supplier}}» sono facoltativi.",
     "suggestion": "Nel modulo è preselezionato «{{skip}}». Scegli «{{suggest}}» per richiedere un suggerimento dopo il salvataggio della ricevuta. Apri la ricevuta salvata per verificare e confermare la categoria.",
     "open": "Registrare la spesa, modificare, collegare o annullare la ricevuta.",
     "clientPayments": "Queste ricevute sono spese. Il denaro ricevuto dai clienti si registra in «{{settlements}}».",

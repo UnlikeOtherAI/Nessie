@@ -201,8 +201,17 @@
     "statement": "Statement rows",
     "statementHint": "Paste up to 1,000 CSV rows with this header: reference,date,description,amount. Use YYYY-MM-DD and signed amounts.",
     "signedHint": "Use a positive amount for money in and a negative amount for money out.",
+    "merchant": "Merchant",
+    "vatAmount": "Printed VAT amount",
+    "scanDetails": "Read receipt details",
+    "scanConsent": "Read this original with your team’s model and, if needed, its approved OCR service. Usage may incur charges.",
+    "scanState": {
+      "reading": "Reading the original…",
+      "review": "Check the details against the original before saving.",
+      "manual": "No reading is available. Enter the details yourself or try again."
+    },
     "photographReceipt": "Take a receipt photo",
-    "originalHint": "PDF, JPEG or PNG, up to 5 MiB.",
+    "originalHint": "PDF, JPEG or PNG, up to 10 MiB.",
     "interval": "Repeat every",
     "unit": "Frequency",
     "day": "Days",
@@ -385,7 +394,7 @@
       "source": "Chosen from",
       "fromSuggestion": "Suggestion"
     },
-    "receiptFile": "Choose a PDF, JPEG or PNG file up to 5 MiB.",
+    "receiptFile": "Choose a PDF, JPEG or PNG file up to 10 MiB.",
     "storageQuota": "The team’s storage is full, so the receipt was not saved. Free some space or ask an administrator to raise the limit, then add it again.",
     "receiptCredits": "The team has no AI credits left, so no suggestion was made.",
     "receiptHistory": {
