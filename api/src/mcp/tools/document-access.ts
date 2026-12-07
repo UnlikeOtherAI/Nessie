@@ -1,4 +1,4 @@
-import { canReadSpace, canWriteSpace, viewerHoldsPageShare, type isAgentCoreDocumentPage, type KnowledgePageRecord,
+import { canReadSpace, canWriteSpace, viewerHoldsPageShare, isAgentCoreDocumentPage, type KnowledgePageRecord,
   type KnowledgeSpaceRecord } from '@nessie/knowledge'
 import { captureSavedActorAuthority, consumeActorHumanAuthority, liveEntitlementsMatchReader,
   prepareActorHumanAuthority } from '@nessie/runtime'
@@ -33,6 +33,25 @@ export const openMcpDocument = async (
   requireScope(context.scopes, mode === 'read' ? 'documents_read' : 'documents_write')
   const admitted = await admitMcpDocument(context, pageId, mode)
   return 'error' in admitted ? admitted : { page: admitted.page }
+}
+
+/** Resolve the persisted document role before choosing a write scope. */
+export const openMcpEditableDocument = async (context: McpToolContext, pageId: string) => {
+  if (!context.scopes.includes('agents_write')) requireScope(context.scopes, 'documents_write')
+  const core = await isAgentCoreDocumentPage(context.prisma, pageId)
+  if (!core) {
+    const admitted = await openMcpDocument(context, pageId, 'write')
+    return 'error' in admitted ? admitted : { ...admitted, core }
+  }
+  requireScope(context.scopes, 'agents_write')
+  const editor = await admitCoreDocumentEditor(context, core)
+  if ('code' in editor) return editor
+  // Preserve page disclosure and selected-team checks. The agent field
+  // authority above supplies the edit permission for this bound page.
+  const admitted = await admitMcpDocument(context, pageId, 'read')
+  if ('error' in admitted) return admitted
+  if (admitted.page.publishedReadOnly) return { error: 'Document not found, or not one this account can use.' }
+  return { ...admitted, core }
 }
 
 /** The document authorization after the calling tool checks its scope. */
@@ -84,11 +103,4 @@ export const admitCoreDocumentEditor = async (
   }
   const refusal = await agentCoreDocumentEditRefusal(context.prisma, actor, core)
   return refusal ? { code: refusal.code, error: refusal.error } : admitted
-}
-
-export const coreDocumentEditRefusal = async (
-  context: McpToolContext, core: NonNullable<Awaited<ReturnType<typeof isAgentCoreDocumentPage>>>,
-): Promise<{ code: string; error: string } | null> => {
-  const editor = await admitCoreDocumentEditor(context, core)
-  return 'code' in editor ? editor : null
 }

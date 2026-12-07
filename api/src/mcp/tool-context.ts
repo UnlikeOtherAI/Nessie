@@ -211,6 +211,8 @@ export type McpToolDefinition = {
   openWorld?: boolean
   description: string
   effect: McpToolEffect
+  /** Classify the actual effect of validated arguments for a mixed-effect legacy tool. */
+  effectForInput?: (input: Record<string, unknown>) => McpToolEffect
   /**
    * What a person sees for this tool in a client's tool list and approval
    * prompt — a short sentence-case phrase, never the snake_case name. Claude's

@@ -5,11 +5,11 @@ import { z } from 'zod'
 import { emitAuditEvent } from '../../services/audit.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
-import { coreDocumentEditRefusal, documentViewer, openMcpDocument } from './document-access.js'
+import { documentViewer, openMcpDocument, openMcpEditableDocument } from './document-access.js'
 import { spaceCreateTool } from './document-spaces.js'
 
 /**
- * Documents — the knowledge base.
+ * Documents â€” the knowledge base.
  *
  * Every call goes through the same provider and the same `canReadSpace` /
  * `canWriteSpace` predicates the HTTP routes use, and every mutation is checked
@@ -49,8 +49,8 @@ export const PAGE_UNREACHABLE = {
 /**
  * Record that a write arrived through an agent credential.
  *
- * The actor is the granting human either way — that is what the credential
- * means — so without this the audit log could not tell a person's own edit from
+ * The actor is the granting human either way â€” that is what the credential
+ * means â€” so without this the audit log could not tell a person's own edit from
  * one their agent made on their behalf. `via` is the difference.
  */
 const auditDocumentWrite = async (
@@ -74,7 +74,7 @@ const auditDocumentWrite = async (
 /**
  * The person's own My Docs, created if they have never opened Documents.
  *
- * Spaces are provisioned lazily — My Docs when a person first opens Documents —
+ * Spaces are provisioned lazily â€” My Docs when a person first opens Documents â€”
  * so an agent working for somebody who never has found no space to write in,
  * and "draft me a document" had no answer. An omitted destination means My
  * Docs, as it does for the Personal Assistant, created by the one function the
@@ -133,7 +133,7 @@ export const documentTools = (): McpToolDefinition[] => [
       const viewer = await access.buildViewer(context.actorContext)
       // Org-wide unless the caller narrows it. The session's own project claim
       // is an accident of how the account was created, and narrowing by it hid
-      // spaces callers were entitled to read — see the note on the route.
+      // spaces callers were entitled to read â€” see the note on the route.
       const result = await access.provider.listSpaces({
         includePersonal: input.includePersonal === true,
         limit: 50,
@@ -278,7 +278,7 @@ export const documentTools = (): McpToolDefinition[] => [
     title: 'Update a document',
     name: 'nessie_doc_update',
     run: async (context, input) => {
-      const admitted = await openMcpDocument(context, input.pageId as string, 'write')
+      const admitted = await openMcpEditableDocument(context, input.pageId as string)
       if ('error' in admitted) return admitted
       const access = context.knowledge!
       const existing = admitted.page
@@ -297,10 +297,8 @@ export const documentTools = (): McpToolDefinition[] => [
         return { error: 'No updatable fields were provided.' }
       }
       // The same rules as the page PATCH: the agent page's edit authority, and the fixed filename.
-      const core = await isAgentCoreDocumentPage(context.prisma, existing.id)
+      const { core } = admitted
       if (core) {
-        const refusal = await coreDocumentEditRefusal(context, core)
-        if (refusal) return refusal
         if (typeof input.title === 'string' && input.title !== coreDocumentFilename(core.role)) {
           return { code: 'AGENT_CORE_FILENAME_REQUIRED',
             error: `Required agent instructions must keep the filename ${coreDocumentFilename(core.role)}` }
