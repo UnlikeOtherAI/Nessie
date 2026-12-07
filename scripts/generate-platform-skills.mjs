@@ -9,6 +9,7 @@ const sourceRoot = sourceArgument < 0 ? root : resolve(process.argv[sourceArgume
 const source = resolve(sourceRoot, 'docs/platform-skills')
 const MarkdownIt = createRequire(resolve(root, 'packages/knowledge/package.json'))('markdown-it')
 const groups = { browser: 'Browser', 'navigate-nessie': 'Product guidance', clients: 'Product guidance',
+  'finance-month-end': 'Product guidance',
   'setup-clients': 'Product guidance', 'author-skills': 'Authoring', 'wireframe-authoring': 'Authoring',
   'app-release-takeover': 'Product guidance', 'app-release-setup': 'Product guidance',
   // The Sales Director is one index and ten skills of pages: a bundle must fit one content check
@@ -72,7 +73,7 @@ for (const [slug, category] of Object.entries(groups)) {
   }
   corpus.push({ slug, name, description, category, documents,
     ...(slug === 'wireframe-authoring' || slug === 'design-your-team' || slug === 'organise-documents'
-      || slug.startsWith('app-release-')
+      || slug.startsWith('app-release-') || slug.startsWith('finance-')
       ? { defaultLoadMode: 'available' } : {}) })
 }
 const output = '// Generated from docs/platform-skills by scripts/generate-platform-skills.mjs.\n'
