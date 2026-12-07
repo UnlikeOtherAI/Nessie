@@ -68,8 +68,8 @@ export const PayrollEntrySchema = entry.extend({ lines: z.array(line.extend({
   net: FinanceAmountSchema, employerLiability: FinanceAmountSchema })
 const reviewEntry = PayrollEntrySchema.extend({ payslipName: PayrollPayslipNameSchema.nullable().optional(),
   departmentId: id.nullable(), departmentName: text(160).nullable() })
-const participant = z.object({ employeeId: id, employeeNumber, payslipName: PayrollPayslipNameSchema.nullable().optional(),
-  termId: id, departmentId: id.nullable() })
+const participant = z.object({ employeeId: id, employeeNumber,
+  payslipName: PayrollPayslipNameSchema.nullable().optional(), termId: id, departmentId: id.nullable() })
 export const PayrollParticipationEventSchema = participant.extend({ version, excluded: z.boolean(), category: z.enum(['notOwed','later']).optional(), reason: text(250) })
 export const PayrollDetailSchema = PayrollPeriodSchema.extend({
   entries: z.array(reviewEntry),
