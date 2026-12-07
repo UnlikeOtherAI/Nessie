@@ -74,6 +74,18 @@ export type FinanceCashReceiptProposal = z.infer<typeof FinanceCashReceiptPropos
 export const FinanceReceiptOriginalSchema = z.object({ filename: label, mime: FinanceReceiptMimeSchema,
   original: z.string().min(4).max(4 * Math.ceil(FINANCE_RECEIPT_MAX_BYTES / 3)) }).strict()
 
+export const EmployeeReceiptFactsSchema = details.pick({ label: true, date: true, money: true,
+  merchant: true, vatAmount: true }).extend({ paidBy: z.enum(['company', 'employee']) }).strict()
+export type EmployeeReceiptFacts = z.infer<typeof EmployeeReceiptFactsSchema>
+export const EmployeeReceiptSubmitSchema = z.object({ key: id, facts: EmployeeReceiptFactsSchema,
+  source: FinanceReceiptOriginalSchema }).strict()
+export const EmployeeReceiptRowSchema = z.object({ id, revision, facts: EmployeeReceiptFactsSchema,
+  filename: label, submittedAt: z.string().datetime(), state: z.enum(['sent', 'accepted', 'returned']),
+  reason: z.string().nullable() }).strict()
+export const EmployeeReceiptPageSchema = z.object({ organizationId: id, teamId: id,
+  rows: EmployeeReceiptRowSchema.array(), more: z.boolean() }).strict()
+export type EmployeeReceiptRow = z.infer<typeof EmployeeReceiptRowSchema>
+
 export const FinanceReceiptScanSchema = z.object({
   organizationId: id, teamId: id,
   facts: z.object({ supplier: label.nullable(), date: date.nullable(),

@@ -12,6 +12,6 @@ export const useFinancePageAdmission = () => {
   const enabled = Boolean(me?.context.teamId && me.user.superAdmin === true)
   const identity = JSON.stringify([content.generation, me?.user.id, me?.session.sessionId,
     me?.context.organizationId, me?.context.teamId, enabled])
-  return { enabled, identity, covered, principalId: me?.user.id, organizationId: me?.context.organizationId,
+  return { enabled, employee: Boolean(me?.context.teamId), identity, covered, principalId: me?.user.id, organizationId: me?.context.organizationId,
     teamId: me?.context.teamId }
 }
