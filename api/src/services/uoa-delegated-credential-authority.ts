@@ -58,6 +58,22 @@ export const readDelegatedCredentialAuthority = async (
       select: { externalTeamId: true },
     }) : null,
   ])
+  const actorTokenVersion = user.tokenVersion
+  async function admitAlternativeGrant(tokenVersion: number): Promise<Authority> {
+    if (!input.connectionOnly || !input.grant || !input.readAdditionalGrantIds) return { status: 'denied' }
+    const alternatives = await prisma.uoaAssuranceCredential.findMany({ where: {
+      id: { in: await input.readAdditionalGrantIds() }, kind: 'agent_grant', revokedAt: null,
+      subject: identity.subject, tokenVersion,
+    } })
+    let unavailable = false
+    for (const alternative of alternatives) {
+      const checked = await renewAgentConnectionGrant(prisma, input.grant.deps, alternative, false, { connectionOnly: true })
+      if (checked.status === 'allowed') return { status: 'allowed', role: '', teamRoles: {},
+        tokenVersion: actorTokenVersion, identity, ...(proof ? { expiresAt: proof.expiresAt } : {}) }
+      if (checked.status === 'unavailable') unavailable = true
+    }
+    return { status: unavailable ? 'unavailable' : 'denied' }
+  }
   if (proof?.kind === 'agent_grant') {
     if (!input.grant || proof.revokedAt || proof.subject !== identity.subject
       || (!proof.allTeams && (proof.organizationId !== identity.organizationId || proof.teamId !== identity.teamId))
@@ -67,6 +83,10 @@ export const readDelegatedCredentialAuthority = async (
     }
     const renewed = await renewAgentConnectionGrant(prisma, input.grant.deps, proof, input.grant.touch,
       input.connectionOnly ? { connectionOnly: true } : proof.allTeams ? { target: identity } : undefined)
+    if (renewed.status === 'unavailable') {
+      const alternative = await admitAlternativeGrant(proof.tokenVersion)
+      return alternative.status === 'allowed' ? alternative : renewed
+    }
     if (renewed.status !== 'allowed') return { status: renewed.status }
     if (input.connectionOnly) return { status: 'allowed', role: '', teamRoles: {}, tokenVersion: user.tokenVersion,
       identity, expiresAt: renewed.renewal.expiresAt }
@@ -94,19 +114,7 @@ export const readDelegatedCredentialAuthority = async (
 
   // A separately approved grant can keep the connection usable within its original device deadline.
   // It confers no role here. Dispatch still admits the exact requested team with its own proof.
-  let unavailable = authorization?.status === 'unavailable'
-  if (proof.kind === 'session' && input.connectionOnly && input.grant && input.readAdditionalGrantIds) {
-    const alternatives = await prisma.uoaAssuranceCredential.findMany({ where: {
-      id: { in: await input.readAdditionalGrantIds() }, kind: 'agent_grant', revokedAt: null,
-      subject: identity.subject, tokenVersion: proof.tokenVersion,
-    } })
-    for (const alternative of alternatives) {
-      const checked = await renewAgentConnectionGrant(prisma, input.grant.deps, alternative, false,
-        { connectionOnly: true })
-      if (checked.status === 'allowed') return { status: 'allowed', role: '', teamRoles: {},
-        tokenVersion: user.tokenVersion, identity, expiresAt: proof.expiresAt }
-      if (checked.status === 'unavailable') unavailable = true
-    }
-  }
-  return { status: unavailable ? 'unavailable' : 'denied' }
+  const alternative = await admitAlternativeGrant(proof.tokenVersion)
+  if (alternative.status !== 'denied') return alternative
+  return { status: authorization?.status === 'unavailable' ? 'unavailable' : 'denied' }
 }

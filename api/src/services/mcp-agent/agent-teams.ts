@@ -11,7 +11,7 @@ import { authorizeUoaRequest } from '../uoa-request-authorization.js'
 import { admitsUoaSelectedTeam } from '../uoa-selected-team-admission.js'
 import { readDelegatedCredentialAuthority } from '../uoa-delegated-credential-authority.js'
 import type { AgentGrantDeps } from './agent-connection-grant.js'
-import { replayableUoaIdentity } from './agent-credential.js'
+import { replayableUoaIdentity, slideAgentCredentialExpiry } from './agent-credential.js'
 
 /**
  * The teams one agent connection reaches, and the per-call proof that it
@@ -107,14 +107,18 @@ const revoked = (team: AgentConnectionTeam): AgentTeamAdmission => ({
 /** A further team's grant, renewed with UOA as this call's own use; shaped like a roster answer. */
 const grantAuthorization = async (
   prisma: PrismaClient,
-  input: { userId: string; organizationId: string; teamId: string; identity: { teamId: string } },
+  input: { userId: string; organizationId: string; teamId: string; identity: UoaSessionIdentity },
   grantDeps: AgentGrantDeps | undefined,
+  touch: boolean, credentialId?: string,
 ): Promise<Awaited<ReturnType<typeof authorizeUoaRequest>>> => {
   if (!grantDeps) return { status: 'forbidden' }
   const authority = await readDelegatedCredentialAuthority(prisma, { ...input,
-    grant: { deps: grantDeps, touch: true } })
+    grant: { deps: grantDeps, touch } })
   if (authority.status === 'unavailable') return { status: 'unavailable' }
   if (authority.status !== 'allowed') return { status: 'forbidden' }
+  if (touch && credentialId && authority.expiresAt) {
+    await slideAgentCredentialExpiry(prisma, credentialId, authority.expiresAt)
+  }
   // The renewal already admitted exactly this team (readDelegatedCredentialAuthority checks it).
   return { status: 'allowed', role: authority.role, teamRoles: authority.teamRoles,
     externalTeamIds: [input.identity.teamId] }
@@ -127,6 +131,7 @@ export const admitAgentTeam = async (
   authorize = authorizeUoaRequest,
   /** Renews a further team's own grant on this call, so its idle clock follows that team's use. */
   grantDeps?: AgentGrantDeps,
+  touch = true,
 ): Promise<AgentTeamAdmission> => {
   const { base, team } = input
   const userId = base.actor.actorId
@@ -170,7 +175,8 @@ export const admitAgentTeam = async (
       where: { id: identity.assuranceCredentialId }, select: { kind: true } }) : null
     const authorization = custody?.kind === 'agent_grant'
       ? await grantAuthorization(prisma, { userId, organizationId,
-        teamId: team.teamId, identity }, grantDeps)
+        teamId: team.teamId, identity }, grantDeps, touch,
+        identity.assuranceCredentialId === base.actionContext.uoaIdentity?.assuranceCredentialId ? credentialId : undefined)
       : await authorize(organization.externalOrgId, identity)
     if (authorization.status === 'unavailable') {
       return {
