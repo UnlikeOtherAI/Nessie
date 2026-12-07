@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
 import type { PropsWithChildren } from 'react'
 import { BrowserRouter } from 'react-router-dom'
+import { configurableTeamSections, type TeamSectionPolicy } from '@nessie/schemas'
 import type {
   AutomaticMembershipResponse,
   TeamMemberRecord,
@@ -173,9 +174,15 @@ const people = (url: URL) => {
     meta: { hasMore: false, limit: 25, total: rows.length },
   }
 }
+const sectionDefaults = new Set(configurableTeamSections)
+const memberOverrides = new Map<string, TeamSectionPolicy['overrides']>()
+const sectionPolicy = (url: URL) => ({ defaults: [...sectionDefaults],
+  overrides: memberOverrides.get(url.searchParams.get('subject') ?? '') ?? {} })
+
 const getPage = async (path: string) => {
   calls.push({ method: 'GET', path })
   const url = new URL(path, location.origin)
+  if (url.pathname === '/api/team/section-access') return sectionPolicy(url)
   if (url.pathname === '/api/people') return people(url)
   if (url.pathname === '/api/billing/capability') return { canManageBilling: !params.has('billingReadOnly') }
   if (url.pathname === '/api/alerts') return alerts
@@ -207,6 +214,19 @@ const mutate = (method: string) => async (target: string, body?: Record<string, 
   const url = new URL(target, location.origin)
   const path = url.pathname
   calls.push({ method, path, body, team: url.searchParams.get('team') })
+  if (path === '/api/team/section-access' && method === 'PATCH') {
+    const section = configurableTeamSections.find(id => id === body?.section)
+    if (!section || url.searchParams.get('teamId') !== team.id || readOnly) throw new Error('Access denied')
+    const subject = url.searchParams.get('subject')
+    if (subject) {
+      const overrides = memberOverrides.get(subject) ?? {}
+      if (typeof body?.allowed === 'boolean') overrides[section] = body.allowed
+      else delete overrides[section]
+      memberOverrides.set(subject, overrides)
+    } else if (body?.allowed === false) sectionDefaults.delete(section)
+    else sectionDefaults.add(section)
+    return sectionPolicy(url)
+  }
   if (params.has('slow')) await new Promise((done) => window.setTimeout(done, 150))
   if (fail === 'role' && path.endsWith('/role')) {
     throw new ApiClientError('Your permission to change this role has changed. Reload members and try again.', 'FORBIDDEN', 403)

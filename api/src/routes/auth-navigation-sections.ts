@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, MeResponseSchema, UpdateNavigationSectionsSchema } from '@nessie/schemas'
-import { listProjectsForUser } from '@nessie/team-admin'
+import { canUseTeamSection, listProjectsForUser } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { buildMeResponse } from '../services/auth.js'
 import { requestUoaReadOf } from '../services/request-uoa-read.js'
@@ -21,6 +21,10 @@ export const registerNavigationSectionRoutes = (app: FastifyInstance, deps: Rout
     }
     const shortcuts = body.order.filter(id => id.startsWith('project:')).map(id => id.slice(8))
     if (shortcuts.length) {
+      if (!await canUseTeamSection(deps.prisma, actor, 'projects')) {
+        sendApiError(reply, 403, 'TEAM_SECTION_DENIED', 'Projects are unavailable in this team.')
+        return reply
+      }
       const projects = await listProjectsForUser(deps.prisma, {
         isOrganizationAdmin: isAdminActor(actor), organizationId: actor.tenant.organizationId,
         teamId, userId: actor.actor.actorId,

@@ -111,6 +111,7 @@
     "accessLevels": {
       "title": "选择合适的访问级别",
       "text": [
+        "在“管理 → 人员”中选择团队默认可用的版块。打开成员详情，即可单独允许或拒绝该成员访问某个版块。默认设置也适用于新成员。文档和频道始终可用，财务操作仍需相应的独立权限。",
         "在 <strong>Members</strong> 上使用 <strong>Role</strong> 更改此团队中的访问权限。在 <strong>Everyone in the organisation</strong> 上使用 <strong>Organisation role</strong> 设置组织范围的职责。可用角色和操作取决于你的权限。"
       ],
       "items": [

@@ -1,4 +1,14 @@
 {
+  "sectionAccess": {
+    "defaults": "Accesso predefinito del team",
+    "personal": "Accesso alle sezioni",
+    "always": "Sempre consentito",
+    "inheritAllow": "Eredita dal team (consentito)",
+    "inheritDeny": "Eredita dal team (negato)",
+    "allow": "Consenti",
+    "deny": "Nega",
+    "denied": "Non hai accesso a questa sezione nel team. Contatta un amministratore del team."
+  },
   "danger": {
     "title": "Pericolo",
     "deleteTeam": "Elimina team",

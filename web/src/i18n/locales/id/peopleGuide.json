@@ -111,6 +111,7 @@
     "accessLevels": {
       "title": "Pilih tingkat akses yang tepat",
       "text": [
+        "Di Administrasi → Orang, pilih bagian yang dapat diakses tim secara default. Buka profil anggota untuk mengizinkan atau menolak akses ke suatu bagian. Pengaturan default juga berlaku untuk anggota baru. Dokumen dan Kanal selalu tersedia. Keuangan memiliki izin tersendiri.",
         "Gunakan <strong>Peran</strong> di <strong>Anggota</strong> untuk mengubah akses dalam tim ini. Gunakan <strong>Peran organisasi</strong> di <strong>Semua orang dalam organisasi</strong> untuk tanggung jawab seluruh organisasi. Peran dan tindakan yang tersedia bergantung pada izin Anda."
       ],
       "items": [

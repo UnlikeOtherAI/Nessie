@@ -55,6 +55,22 @@ try {
       await settled()
       return card
     }
+    await open('?signedIn=1')
+    await page.getByText('Team section defaults', { exact: true }).first().click()
+    await page.getByRole('combobox', { name: 'Finance', exact: true }).selectOption('false')
+    await member().click()
+    const finance = page.getByRole('dialog').getByRole('combobox', { name: 'Finance', exact: true })
+    await finance.getByRole('option', { name: 'Team default (deny)' }).waitFor({ state: 'attached' })
+    await finance.selectOption('true')
+    await page.waitForFunction(() => window.memberManagementCalls.some(call =>
+      call.method === 'PATCH' && call.body?.section === 'finance' && call.body.allowed === true))
+    await settled()
+    await page.screenshot({ path: resolve(output, `${width}-member-section-access.png`) })
+    await close()
+    await member().click()
+    assert.equal(await finance.inputValue(), 'true')
+    await finance.selectOption('inherit')
+    await close()
     await open()
     await page.locator('button[title="Alerts"]').click()
     await page.getByText('Automatic access to Design needs reauthorization', { exact: true }).click()

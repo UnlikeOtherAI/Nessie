@@ -1,6 +1,6 @@
 import { selectedTeamIdOf } from '@nessie/db'
 import { listTeamsForOrganization, readUoaOrganizationTeam } from '@nessie/team-admin'
-import { isAdminActor, isOwnerActor } from '@nessie/schemas'
+import { isAdminActor, isAdminRole, isOwnerActor } from '@nessie/schemas'
 import type { FastifyInstance, FastifyReply } from 'fastify'
 import {
   PeopleQuerySchema,
@@ -193,7 +193,10 @@ export const registerPeopleRoutes = (
       const page = await listLocalTeamPeople(prisma, organizationId, team.id, { status, ...pageQuery(query) })
       return createApiResponse({
         items: page.items,
-        permissions: localPermissions(actorContext, 'team'),
+        permissions: { ...localPermissions(actorContext, 'team'), manageSections: isAdminActor(actorContext)
+          || isAdminRole((await prisma.teamMember.findUnique({
+            where: { teamId_userId: { teamId: team.id, userId: actorContext.actor.actorId } }, select: { role: true },
+          }))?.role) },
         source: 'local' as const,
         team: { id: team.id, name: team.name },
       }, page.meta)

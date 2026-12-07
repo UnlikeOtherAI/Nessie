@@ -1,4 +1,14 @@
 {
+  "sectionAccess": {
+    "defaults": "Team section defaults",
+    "personal": "Section access",
+    "always": "Always allowed",
+    "inheritAllow": "Team default (allow)",
+    "inheritDeny": "Team default (deny)",
+    "allow": "Allow",
+    "deny": "Deny",
+    "denied": "You do not have access to this section in this team. Ask a team administrator."
+  },
   "danger": {
     "title": "Danger",
     "deleteTeam": "Delete team",

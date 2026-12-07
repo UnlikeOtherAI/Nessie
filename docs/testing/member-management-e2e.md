@@ -61,6 +61,8 @@ approval decision. An invitation awaiting UOA approval has not been sent, and
 approval belongs to UOA's organisation approval workflow rather than Nessie's
 member roster.
 
+The signed-in team roster also exercises inherited Finance access, an explicit personal allow and restoring inheritance at both widths.
+
 Run this fixture manually through the existing managed API/admin lifecycle;
 the runner opens the fixture on this worktree's admin port
 (`admin/e2e/navigation/lib/config.mjs`, `NAV_E2E_ADMIN_PORT` to move it), and

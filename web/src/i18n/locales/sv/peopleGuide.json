@@ -111,6 +111,7 @@
     "accessLevels": {
       "title": "Välj rätt åtkomstnivå",
       "text": [
+        "Välj teamets standardåtkomst under Administration → Personer. Öppna en medlems uppgifter för att tillåta eller neka åtkomst till en viss sektion. Standardinställningarna gäller även för nya medlemmar. Dokument och kanaler är alltid tillgängliga. Ekonomi har separata behörigheter.",
         "Använd <strong>Roll</strong> under <strong>Medlemmar</strong> för att ändra åtkomsten i det här teamet. Använd <strong>Organisationsroll</strong> under <strong>Alla i organisationen</strong> för ansvar som gäller hela organisationen. Tillgängliga roller och åtgärder beror på dina behörigheter."
       ],
       "items": [

@@ -12,7 +12,7 @@ import { OrganizationThemeSchema } from './organization-theme.js'
 import { ThemeChoiceSchema } from './custom-theme.js'
 import { NonEmptyStringSchema, TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 import { ClientLanguageTagSchema, ClientsTranslationModeSchema } from './comms-translation.js'
-import { TeamNavigationPreferencesSchema } from './navigation-preferences.js'
+import { ConfigurableTeamSectionSchema, TeamNavigationPreferencesSchema } from './navigation-preferences.js'
 import { TeamInterfaceFieldSchema } from './team-interface.js'
 import { SupervisorConcernKindSchema } from './supervision-outcomes.js'
 
@@ -215,6 +215,7 @@ export const SessionSummarySchema = z.object({
 export type SessionSummary = z.infer<typeof SessionSummarySchema>
 
 export const MeContextSchema = z.object({
+  allowedSections: z.array(ConfigurableTeamSectionSchema).optional(),
   organizationId: OrganizationIdSchema,
   projectId: ProjectIdSchema,
   teamId: TeamIdSchema,
