@@ -1,0 +1,51 @@
+diff --git a/engine/renderer/primitives/table.js b/engine/renderer/primitives/table.js
+--- a/engine/renderer/primitives/table.js
++++ b/engine/renderer/primitives/table.js
+@@ -13,6 +13,19 @@ function cellMarkup(column, value, ctx, lib) {
+   if (value == null || value === '') {
+     return kind === 'actions' ? '' : lib.renderSkeleton(7);
+   }
++  if (kind === 'link' && lib.isObject(value)) {
++    const text = typeof value.text === 'string' || typeof value.text === 'number' ? String(value.text) : '';
++    const routeId = lib.str(value.route).trim();
++    const routes = ctx.routeTable;
++    const href = lib.isObject(routes) && Object.prototype.hasOwnProperty.call(routes, routeId) ? routes[routeId] : null;
++    // New cells accept internal prototype routes, never raw hrefs or URL schemes.
++    const safe = typeof href === 'string' && href !== '' && !/[\s\\\u0000-\u001f\u007f]/.test(href)
++      && !/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(href);
++    const body = lib.escapeHtml(text);
++    return typeof value.text === 'string' && text.trim() && routeId && safe
++      ? `<a class="wf-inline-link wf-table-link" ${lib.navigationAttrs({href, routeId}).join(' ')}>${body}</a>`
++      : `<span class="wf-inline-link">${body}</span>`;
++  }
+   const text = String(value);
+   if (kind === 'badge') {
+     return `<span class="wf-badge wf-badge-outline"><span class="wf-badge-body">${lib.escapeHtml(text)}</span></span>`;
+@@ -81,9 +94,15 @@ function renderTable(node, ctx, lib) {
+     body = rows.map((row, rowIndex) => {
++      // Some existing Nessie packages store routes separately on keyed rows.
++      const rowLinks = lib.isObject(row) && Object.hasOwn(row, '_links') && lib.isObject(row._links)
++        ? row._links : {};
+       const cells = columns.map((column) => {
+         const align = column.align ? ` wf-align-${lib.toSafeClass(column.align)}` : '';
++        const cell = ctx.cellValue(row, column);
++        const linked = column.kind === 'link' && typeof cell === 'string' && Object.hasOwn(rowLinks, column.key)
++          ? { text: cell, route: rowLinks[column.key] } : cell;
+         const value = column.kind === 'actions'
+           ? actionsCell(column, lib)
+-          : cellMarkup(column, ctx.cellValue(row, column), ctx, lib);
++          : cellMarkup(column, linked, ctx, lib);
+         return `<div class="wf-table-cell${align}" data-wf-table-column="${column.index}">${value}</div>`;
+       }).join('');
+       const check = selectable
+diff --git a/engine/renderer/styles/data.js b/engine/renderer/styles/data.js
+--- a/engine/renderer/styles/data.js
++++ b/engine/renderer/styles/data.js
+@@ -2,6 +2,7 @@
+ 
+ const dataStyles = [
+   // --- Table ---
++  '@media(pointer:coarse){.wf-table-link{display:inline-flex;align-items:center;min-width:44px;min-height:44px}}',
+   '.wf-table{padding:0;overflow:hidden;min-width:0}',
+   '.wf-table-caption{padding:12px 14px 0;font-size:13px;font-weight:600;color:var(--wf-ink)}',
+   '.wf-table-grid{display:grid;align-items:center;min-width:0}',
