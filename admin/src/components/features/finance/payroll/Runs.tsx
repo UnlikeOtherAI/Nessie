@@ -132,6 +132,7 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
     .map(entry => ({ id: entry.employeeId, number: payrollPersonLabel(entry), entry: undefined })) : []
   const allRows = [...rows, ...originalPeople, ...[...run.outstandingPeople, ...run.excludedPeople].map(p => ({ id: p.employeeId,
     number: payrollPersonLabel(p), entry: undefined }))]
+  const changes = run.differences.length + run.participationHistory.length
   const missingAmount = <><span aria-hidden="true">—</span><span className="sr-only">{t('unknown')}</span></>
   if (correct) return <PayrollPage back={route} title={t('correctRun')}>
     {correctable ? <CommandForm session={session} submit={t('createCorrection')} make={form => ({
@@ -166,9 +167,10 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
         <button type="button" className="admin-button admin-button-secondary" onClick={() => setReview(null)}>{t('cancel')}</button>
       </CommandForm>)}
     <TabBar ariaLabel={t('period')} items={reviewTabs.map(value => ({ value, label: t(value),
-      count: value === 'changes' && run.differences.length ? run.differences.length : undefined,
+      count: value === 'changes' && changes ? changes : undefined,
     }))} value={tab} onChange={select} />
-    {tab === 'changes' && <><RunDifferences run={run} /><ParticipationHistory run={run} /></>}
+    {tab === 'changes' && <>{(run.differences.length > 0 || !run.participationHistory.length) && <RunDifferences run={run} />}
+      <ParticipationHistory run={run} /></>}
     {tab === 'history' && <>
       <ParticipationHistory run={run} />
       {allowedCommands.includes('entry') ? <><PayrollImportHistory runId={run.id} /><PayrollImportHistory runId={run.id} hours /></>

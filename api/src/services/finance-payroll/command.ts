@@ -113,7 +113,7 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient,
     if (approving) {
       const verified = entryRecord(entry, period)
       if (entry.termId !== await entryTerm(tx, period, entry.employeeId,
-        verified.lines.every(line => !!line.time))) return conflict()
+        verified.lines.every(line => !!line.time), verified.source.kind !== 'calculated')) return conflict()
     } else {
       const slipDigest = digest(payslip(entry, { ...period, ...transition }))
       await tx.payrollEntry.update({ where: { id: entry.id }, data: { slipDigest } })
