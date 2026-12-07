@@ -23,6 +23,14 @@ Documents space. Supply the filename, MIME type and complete base64 content,
 and optionally a folder’s page id. The upload uses the same storage and access
 rules as the Documents uploader.
 
+For a small edit to a UTF-8 `text/html` file, call `nessie_doc_source_read` with
+`pageId` and literal `find` text. The response includes a short excerpt, the
+matched byte offset, whether the text occurs more than once, and `versionId`.
+Call `nessie_doc_source_update` with `pageId`, that version as `baseVersionId`,
+a unique `find`, and `replace`. Use an empty replacement to delete the match.
+Each string can contain up to 12,000 UTF-8 bytes. A stale version requires
+another read. The saved version preserves every byte outside the match.
+
 Set `archiveMode` when uploading an archive through a connected MCP client.
 
 | Mode | Result |

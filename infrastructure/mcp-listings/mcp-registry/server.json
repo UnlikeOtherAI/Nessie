@@ -3,7 +3,7 @@
   "name": "works.nessie/nessie",
   "title": "Nessie",
   "description": "Work in Nessie as yourself: projects and tickets, documents, and your customer inbox.",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "websiteUrl": "https://nessie.works/docs/connect",
   "icons": [
     { "mimeType": "image/png", "sizes": ["512x512"], "src": "https://nessie.works/nessie-logo.png" },
