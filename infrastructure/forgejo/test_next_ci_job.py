@@ -19,7 +19,8 @@ class QueueSelection(unittest.TestCase):
             CREATE TABLE action_runner(id, name, repo_id);
             CREATE TABLE action_task(runner_id, repo_id);
             CREATE TABLE action_run(id, repo_id, workflow_id, ref, commit_sha, trigger_event,
-                                    is_fork_pull_request, need_approval, event DEFAULT 'push', started DEFAULT 0);
+                                    is_fork_pull_request, need_approval, event DEFAULT 'push', started DEFAULT 0,
+                                    pull_request_id DEFAULT 0);
             CREATE TABLE action_run_job(id, run_id, handle, runs_on, updated, status, task_id, job_id, attempt);
             INSERT INTO repository VALUES (1, 'UnlikeOtherAI', 'nessie'), (2, 'other', 'nessie');
             INSERT INTO issue VALUES (10, 0);
@@ -28,7 +29,7 @@ class QueueSelection(unittest.TestCase):
         """)
 
     def enqueue(self, number, workflow="ci.yml", repo=1, platform="ubuntu-latest", fork=False):
-        self.db.execute("INSERT INTO action_run VALUES (?, ?, ?, 'refs/heads/feature', ?, 'push', ?, 0, 'push', 0)",
+        self.db.execute("INSERT INTO action_run VALUES (?, ?, ?, 'refs/heads/feature', ?, 'push', ?, 0, 'push', 0, 0)",
                         (number, repo, workflow, str(number), fork))
         handle = UUID(int=number)
         self.db.execute("INSERT INTO action_run_job VALUES (?, ?, ?, ?, ?, 5, 0, 'lint', 1)",
@@ -63,6 +64,7 @@ class QueueSelection(unittest.TestCase):
         candidates = ["1", "2", "3", "4", "5"]
         self.assertEqual(selectors["main_job"](self.db, []), None)
         self.assertEqual(selectors["main_job"](self.db, candidates), newest)
+        self.assertEqual(selectors["main_job"](self.db, candidates, {str(newest)}), old)
         self.db.execute("UPDATE action_run SET started=1 WHERE id=1")
         self.assertEqual(selectors["main_job"](self.db, candidates), old)
         self.assertEqual(selectors["main_job"](self.db, ["2"]), newest)
@@ -70,6 +72,37 @@ class QueueSelection(unittest.TestCase):
         self.assertEqual(selectors["main_job"](self.db, candidates), newest)
         self.db.execute("UPDATE action_run_job SET status=2 WHERE id=1")
         self.assertEqual(selectors["main_job"](self.db, candidates), newest)
+
+    def test_dispatch_spreads_three_checks_across_three_current_revisions(self):
+        heads = {6: "1", 7: "3", 8: "4"}
+        first, same_head, second, third = [self.enqueue(i) for i in range(1, 5)]
+        self.db.execute("UPDATE action_run SET commit_sha='1' WHERE id=2")
+        for number, branch, run in [(7, "two", 3), (8, "three", 4)]:
+            self.db.execute("INSERT INTO issue VALUES (?, 0)", (number,))
+            self.db.execute("INSERT INTO pull_request VALUES (?, ?, ?, 1, 1)", (number, branch, number))
+            self.db.execute("UPDATE action_run SET ref=? WHERE id=?", ("refs/heads/" + branch, run))
+        self.assertEqual(next_job(self.db, heads), first)
+        self.assertEqual(next_job(self.db, heads, {str(first)}), second)
+        self.db.execute("UPDATE action_run_job SET status=6,task_id=10 WHERE id=1")
+        self.assertEqual(next_job(self.db, heads, {str(second)}), third)
+        self.db.execute("UPDATE action_run_job SET status=1,task_id=11 WHERE id=3")
+        self.assertEqual(next_job(self.db, heads, {str(third)}), same_head)
+
+    def test_extra_runner_counts_towards_backlog_turn(self):
+        old, head = self.enqueue(1), self.enqueue(2)
+        self.db.execute("INSERT INTO action_runner VALUES (2, 'build1-nessie-extra-ci', 1)")
+        self.db.executemany("INSERT INTO action_task VALUES (?, 1)", [(1,), (2,), (2,)])
+        self.assertEqual(next_job(self.db, {6: "2"}), old)
+        self.assertEqual(next_job(self.db, {6: "2"}, {str(old)}), head)
+
+    def test_cache_reuse_is_bounded_to_ref_and_event(self):
+        old, head = self.enqueue(1), self.enqueue(2)
+        scope = selectors["cache_scope"]
+        self.assertEqual(scope(self.db, old), scope(self.db, head))
+        self.db.execute("UPDATE action_run SET ref='refs/heads/main' WHERE id=2")
+        self.assertNotEqual(scope(self.db, old), scope(self.db, head))
+        self.db.execute("UPDATE action_run SET trigger_event='schedule' WHERE id=2")
+        self.assertEqual(scope(self.db, head), "cold")
 
 
 if __name__ == "__main__":

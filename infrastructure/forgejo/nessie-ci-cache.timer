@@ -1,0 +1,9 @@
+[Unit]
+Description=Check the size and age of Nessie Forgejo Actions caches
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+
+[Install]
+WantedBy=timers.target
