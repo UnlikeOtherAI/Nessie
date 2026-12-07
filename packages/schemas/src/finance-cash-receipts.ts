@@ -19,9 +19,15 @@ export const isFinanceReceiptXml = (mime: string | undefined) => mime === 'appli
 /** Inspect only the leading signature. XML is stored as opaque evidence and never parsed. */
 export function financeReceiptFileMatches(bytes: Uint8Array, mime: z.infer<typeof FinanceReceiptMimeSchema>) {
   if (isFinanceReceiptXml(mime)) {
-    const encoding = bytes[0] === 0xff && bytes[1] === 0xfe ? 'utf-16le'
-      : bytes[0] === 0xfe && bytes[1] === 0xff ? 'utf-16be' : 'utf-8'
-    return /^[\t\r\n ]*</.test(new TextDecoder(encoding).decode(bytes.subarray(0, 1024)))
+    const encoding = bytes[0] === 0xff && bytes[1] === 0xfe || bytes[1] === 0 ? 'utf-16le'
+      : bytes[0] === 0xfe && bytes[1] === 0xff || bytes[0] === 0 ? 'utf-16be' : 'utf-8'
+    const decoder = new TextDecoder(encoding)
+    for (let start = 0; start < bytes.length; start += 1024) {
+      const chunk = decoder.decode(bytes.subarray(start, start + 1024), { stream: true })
+      const first = /[^\t\r\n ]/.exec(chunk)
+      if (first) return first[0] === '<'
+    }
+    return false
   }
   const signature = mime === 'application/pdf' ? [37, 80, 68, 70, 45] : mime === 'image/png'
     ? [137, 80, 78, 71, 13, 10, 26, 10] : [255, 216, 255]
