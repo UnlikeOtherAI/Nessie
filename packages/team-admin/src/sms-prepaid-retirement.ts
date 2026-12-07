@@ -5,12 +5,12 @@ import { createUoaSmsRuntime } from './sms-uoa-runtime.js'
 
 export const SMS_PREPAID_RETIRE_TOPIC = 'comms.sms.prepaid-retire'
 export const retireSmsPrepaidAuthority = async (tx: Prisma.TransactionClient, numberId: string,
-  allocationId: string, retireHold: boolean) => {
+  allocationId: string, retireHold: boolean, { grantsOnly = false } = {}) => {
   const operations = await tx.smsOperation.findMany({ where: { numberId, kind: 'prepaid',
     state: { in: ['pending', 'active'] } } })
   for (const operation of operations) {
-    const binding = z.object({ allocationId: z.string() }).parse(operation.input)
-    if (binding.allocationId !== allocationId) continue
+    const binding = z.object({ allocationId: z.string(), delegateId: z.string().nullable().optional() }).parse(operation.input)
+    if (binding.allocationId !== allocationId || (grantsOnly && !binding.delegateId)) continue
     await tx.smsOperation.update({ where: { id: operation.id }, data: { state: 'retiring',
       input: { ...(operation.input as Prisma.JsonObject), retireHold } } })
     await enqueueQueueJob(tx, { topic: SMS_PREPAID_RETIRE_TOPIC, payload: { operationId: operation.id },

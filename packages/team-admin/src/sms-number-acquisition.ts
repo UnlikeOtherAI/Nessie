@@ -244,8 +244,9 @@ export const purchaseSmsNumber = async (deps: SmsDomainDeps, actor: SmsActor, ra
   }
 }
 
-/** Read-only reconciliation requires both exact number and the persisted operation marker. */
-export const reconcileSmsAcquisition = async (deps: SmsDomainDeps, actor: SmsActor, operationId: string) => {
+/** Carrier lookup requires both the exact number and the persisted operation marker. */
+export const reconcileSmsAcquisition = async (deps: SmsDomainDeps, actor: SmsActor, operationId: string,
+  authorizeAttachment?: () => Promise<void>) => {
   await requireSmsAdmin(deps.prisma, actor)
   const operation = await deps.prisma.smsOperation.findFirst({
     where: { id: operationId, organizationId: actor.organizationId, kind: 'acquire' },
@@ -263,10 +264,15 @@ export const reconcileSmsAcquisition = async (deps: SmsDomainDeps, actor: SmsAct
     return 'failed'
   }
   if (operation.state === 'awaiting_payment') return operation.state
+  await authorizeAttachment?.()
   const found = (await smsFindOwnedNumber(deps.provider, operation.number.number)).filter((item) =>
     item.account_sid === operation.number!.accountSid && item.phone_number === operation.number!.number
     && item.friendly_name === `Nessie ${operation.id}`)
   if (found.length !== 1) return 'uncertain'
+  await requireSmsAdmin(deps.prisma, actor)
+  await authorizeAttachment?.()
+  const current = await deps.prisma.smsOperation.findUniqueOrThrow({ where: { id: operationId }, select: { state: true } })
+  if (current.state !== operation.state) return current.state
   if (!deps.attachNumberBilling) throw new SmsDomainError('BILLING_UNAVAILABLE', 503)
   await deps.attachNumberBilling({ resourceId: operation.id, accountSid: found[0]!.account_sid,
     providerSid: found[0]!.sid, terms: smsMonthlyTerms(operation.input, operation.number.country),
