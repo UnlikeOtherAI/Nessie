@@ -211,6 +211,7 @@
       "manual": "Die Angaben konnten nicht gelesen werden. Geben Sie sie selbst ein oder versuchen Sie es erneut."
     },
     "photographReceipt": "Beleg fotografieren",
+    "receiptTooLarge": "Das Original ist größer als 10 MiB. Fotografieren Sie den Beleg mit geringerer Auflösung oder wählen Sie eine kleinere Datei.",
     "originalHint": "PDF, JPEG oder PNG, bis zu 10 MiB.",
     "interval": "Wiederholen alle",
     "unit": "Zeiteinheit",

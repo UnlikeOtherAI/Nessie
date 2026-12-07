@@ -80,7 +80,8 @@ export async function readCashReceiptCategory(deps: ReceiptSuggestionDeps, actor
   const { saved, receipt, editable } = subject
   const write = edit && (!subject.entryId || post)
   const maySuggest = edit && editable && !subject.applied
-  const blocked = maySuggest && !subject.blocked && !await receiptReadPlan(deps, actor, subject.model, subject.receipt.mime)
+  const blocked = maySuggest && !subject.blocked
+    && !await receiptReadPlan(deps, actor, subject.model, subject.receipt.mime)
     ? 'model_cannot_read_images' : subject.blocked
   return FinanceCashReceiptCategorySchema.parse({
     ...scope, receiptId: receipt.id, revision: receipt.revision, write,
@@ -139,7 +140,7 @@ export async function suggestCashReceiptCategory(deps: ReceiptSuggestionDeps, ac
   const { organizationId, teamId } = accesses[0]!
   const scope = { organizationId, teamId }
   const expected = await loadSubject(deps.prisma, deps, scope, receiptId)
-  if (!expected.editable || expected.applied || expected.current && !(retry && expected.saved?.state === 'failed')) return
+  if (!expected.editable || expected.applied || expected.blocked || expected.current && !(retry && expected.saved?.state === 'failed')) return
   const plan = await receiptReadPlan(deps, actor, expected.model, expected.receipt.mime, allowImageProcessing)
   if (!plan) return
   const claim = await claimSuggestion(deps, accesses, receiptId, expected, retry)
@@ -156,7 +157,8 @@ export async function suggestCashReceiptCategory(deps: ReceiptSuggestionDeps, ac
     await recheck()
     const { original } = await readCashReceiptOriginal(deps.prisma, scope, receiptId, deps.fileService)
     reading = await readReceiptSource(deps, actor, scope, claim.model, plan, original, receiptId, SYSTEM_COMPONENT,
-      { description: claim.receipt.label, supplier: claim.receipt.supplier?.name ?? null, categories: claim.categories }, recheck)
+      { description: claim.receipt.label, supplier: claim.receipt.supplier?.name ?? null,
+        categories: claim.categories }, recheck)
   } catch (error) {
     if (isCreditsExhaustedError(error)) {
       // Nothing was read, so the receipt is free to be asked about again once the team has credits.
