@@ -12,6 +12,7 @@ import { commandRules, payrollRules, wasPreparedBy } from './access.js'
 import { approveDepartments, requireApprovalVisibility, requireUnrestrictedPayroll } from '../payroll-setup/approvals.js'
 import { effectiveEmployer, datedPayrollSettings } from '../payroll-setup/settings.js'
 import { runParticipation, updateParticipation } from './participation.js'
+import { validateRunDates } from './deferred.js'
 import { reviseDraftRoster } from './roster-revisions.js'
 import { entryTerm, saveEntry } from './entries.js'
 import { validatePayment, normalizePaymentCommand } from './payments.js'
@@ -69,6 +70,7 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient,
   }
   if (command.action === 'period') {
     if (command.startOn > command.endOn) return invalid()
+    await validateRunDates(tx, bookId, command)
     const payOn = new Date(command.payOn)
     await effectiveEmployer(tx, bookId, command.employerId, payOn)
     const { revision: settingsRevision, settings } = await datedPayrollSettings(tx, bookId, payOn)
@@ -97,7 +99,7 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient,
   const entries = await tx.payrollEntry.findMany({ where: { bookId, periodId: period.id }, include: slipInclude })
   const departments = entries.map(e => e.term.departmentId)
   let completeRoster = true
-  if (approving && !period.correctsPeriodId) {
+  if (!period.correctsPeriodId && (approving || !entries.length)) {
     const coverage = await runParticipation(tx, period, entries.map(e => e.employeeId))
     const limit = await tx.payrollApproverLimit.findUnique({ where: { bookId_actorId: { bookId, actorId } } })
     const outstanding = coverage.outstandingPeople
@@ -107,7 +109,7 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient,
     }
     departments.push(...coverage.excludedPeople.map(p => p.departmentId), ...outstanding.map(p => p.departmentId))
   }
-  if (!entries.length) return invalid()
+  if (!entries.length && !departments.length) return invalid()
   const transition = { status: approving ? 'approved' : 'finalized', version: period.version + 1 }
   for (const entry of entries) {
     if (approving) {
@@ -135,7 +137,9 @@ type Write = { key: string; action: PayrollCommand['action'] | 'calculate' | 'im
 
 export async function writePayroll(db: PrismaClient, actor: AuthorizedActionContext, write: Write) {
   const { key, action, intent } = write
-  const rules = action === 'time_import' || action === 'time_undoImport'
+  const rules = action === 'period' && intent.deferredFrom
+    ? [...commandRules.period, 'peopleView' as const]
+    : action === 'time_import' || action === 'time_undoImport'
     ? [...commandRules.entry, 'peopleEdit' as const]
     : action === 'importPeople' || action === 'undoPeople'
     ? [...commandRules.employee, 'peopleEdit' as const]

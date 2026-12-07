@@ -1,6 +1,7 @@
 import type { Prisma, PayrollPeriod } from '@prisma/client'
 import { PayrollParticipationEventSchema, type PayrollCommand } from '@nessie/schemas/finance-payroll-records'
 import { approvalCoverage } from '../payroll-setup/approvals.js'
+import { overlappingRun } from './deferred.js'
 import { latestDays } from '../payroll-time/days.js'
 import { wasPreparedBy } from './access.js'
 import { conflict, missing, PayrollError } from './records.js'
@@ -31,16 +32,18 @@ export async function runParticipation(tx: Tx, period: PayrollPeriod, enteredEmp
   if (period.status !== 'draft' || period.correctsPeriodId) {
     return { participationHistory, outstandingPeople: [], excludedPeople: [...active.values()] }
   }
+  const paidElsewhere = await tx.payrollEntry.findMany({ where: { period: overlappingRun(period) }, select: { employeeId: true } })
+  const omit = [...enteredEmployeeIds, ...paidElsewhere.map(e => e.employeeId)]
   const people = await tx.payrollEmployee.findMany({
-    where: { bookId: period.bookId, employerId: period.employerId, id: { notIn: enteredEmployeeIds } },
-    select: { id: true, employeeNumber: true, terms: { where: { effectiveOn: { lte: period.endOn } },
+    where: { bookId: period.bookId, employerId: period.employerId, id: { notIn: omit } },
+    select: { id: true, employeeNumber: true, payslipName: true, terms: { where: { effectiveOn: { lte: period.endOn } },
       orderBy: { effectiveOn: 'desc' }, take: 1, select: { id: true, currency: true, departmentId: true } } },
     orderBy: [{ employeeNumber: 'asc' }, { id: 'asc' }],
   })
   // Select the effective term before comparing currency: an earlier superseded contract must never qualify.
   const eligible = people.flatMap(p => {
     const term = p.terms[0]
-    return term?.currency === period.currency ? [{ employeeId: p.id, employeeNumber: p.employeeNumber,
+    return term?.currency === period.currency ? [{ employeeId: p.id, employeeNumber: p.employeeNumber, payslipName: p.payslipName,
       termId: term.id, departmentId: term.departmentId }] : []
   })
   const excluded = (p: typeof eligible[number]) => {
@@ -57,7 +60,8 @@ export async function updateParticipation(tx: Tx, bookId: string,
     include: { entries: { select: { employeeId: true } } } })
   if (!period) return missing()
   if (period.version !== command.version || period.status !== 'draft' || period.correctsPeriodId) return conflict()
-  const coverage = await runParticipation(tx, period, period.entries.map(e => e.employeeId))
+  if (command.excluded !== Boolean(command.category)) return conflict()
+  const coverage = await runParticipation(tx, period, period.entries.filter(e => e.employeeId !== command.employeeId).map(e => e.employeeId))
   const candidate = (command.excluded ? coverage.outstandingPeople : coverage.excludedPeople)
     .find(p => p.employeeId === command.employeeId && p.termId === command.termId)
   if (!candidate) return conflict()
@@ -65,9 +69,13 @@ export async function updateParticipation(tx: Tx, bookId: string,
   if (command.excluded && (await latestDays(tx, dayScope)).length) {
     throw new PayrollError('exclusion_has_time')
   }
+  const removed = command.excluded ? await tx.payrollEntry.findFirst({ where: { bookId, periodId: period.id,
+    employeeId: command.employeeId }, select: { id: true, gross: true, net: true } }) : null
+  if (removed) await tx.payrollEntry.delete({ where: { id: removed.id } })
   const version = period.version + 1
   await tx.payrollPeriod.update({ where: { id: period.id }, data: { version } })
-  return { id: period.id, audit: { ...command, ...candidate, version } }
+  return { id: period.id, audit: { ...command, ...candidate, version,
+    ...(removed && { removedEntryId: removed.id, removedGross: removed.gross.toFixed(), removedNet: removed.net.toFixed() }) } }
 }
 
 export async function canSignRun(tx: Tx, period: PayrollPeriod, actorId: string,

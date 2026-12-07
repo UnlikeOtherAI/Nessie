@@ -3,6 +3,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { EmployerDetailsSchema } from '@nessie/schemas/finance-payroll-setup'
 import { nextPayrollPeriod } from '../payroll-setup/schedule.js'
+import { deferredPayroll } from './deferred.js'
 import { departmentPeriods } from './participation-scope.js'
 import { canSignRun, runParticipation } from './participation.js'
 import { payrollReview } from './review.js'
@@ -71,7 +72,9 @@ export async function payrollHome(db: PrismaClient, actor: AuthorizedActionConte
           departments: { where: { archived: false, ...(restricted && { id: { in: limit } }) },
             select: { id: true, name: true }, orderBy: { name: 'asc' } } } })
       const today = new Date()
-      return { employees: employees.map(employee => ({ id: employee.id, employerId: employee.employerId,
+      const deferredPeople = choose && grants.has('runCreate') && grants.has('peopleView') && periods[0]
+        ? await deferredPayroll(tx, periods[0].bookId) : []
+      return { deferredPeople, employees: employees.map(employee => ({ id: employee.id, employerId: employee.employerId,
         employeeNumber: employee.employeeNumber, uoaSubject: employee.uoaSubject, payslipName: employee.payslipName, terms: employee.terms.map(term => ({ ...termRecord(term),
           departmentId: term.departmentId, departmentName: term.department?.name ?? null })) })),
         periods: periods.map(p => ({ ...periodRecord(p), ...(restricted && { reason: null }),
@@ -106,12 +109,13 @@ export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionCon
       if (limit !== null && !(await departmentPeriods(tx, bookScope(actor), limit, id)).length) return missing()
       const period = await tx.payrollPeriod.findFirst({ where: { id, book: bookScope(actor),
         ...(!readDraft && { status: 'finalized' }) },
-        include: { entries: { where: visible, orderBy: { id: 'asc' }, include: { term: { include: {
-          ...slipInclude.term.include, department: { select: { name: true } },
+        include: { entries: { where: visible, orderBy: { id: 'asc' }, include: { slipName: true, term: { include: {
+          employee: { select: { employeeNumber: true, payslipName: true } }, department: { select: { name: true } },
         } } } }, _count: { select: { entries: true } }, approvals: { select: { groupKey: true, version: true } } } })
       if (!period) return missing()
       const entries = period.entries.map(entry => {
-        const department = { departmentId: entry.term.departmentId,
+        const department = { payslipName: period.status === 'finalized' ? entry.slipName?.workerName ?? null
+          : entry.term.employee.payslipName, departmentId: entry.term.departmentId,
           departmentName: entry.term.department?.name ?? null }
         if (period.status !== 'finalized') return { ...entryRecord(entry, period), ...department }
         const slip = payslip(entry, period)
@@ -127,7 +131,7 @@ export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionCon
       const decision = await canSignRun(tx, period, actor.actor.actorId, { limit: await approvalLimits(tx, scope, actor.actor.actorId),
         departmentIds: [...entries, ...excludedPeople].map(e => e.departmentId),
         signed: period.approvals.filter(a => a.version === period.version).map(a => a.groupKey),
-        outstanding: outstandingPeople.length, entryCount: period._count.entries, permitted: grants.has('runApprove') })
+        outstanding: outstandingPeople.length, entryCount: period._count.entries + excludedPeople.length, permitted: grants.has('runApprove') })
       const mayEdit = limit === null && grants.has('runEdit') && grants.has('peopleView')
       const review = await payrollReview(tx, period, entries, limit, mayEdit)
       const payments = await payrollPaymentState(tx, period, entries.map(entry => entry.id), limit === null)

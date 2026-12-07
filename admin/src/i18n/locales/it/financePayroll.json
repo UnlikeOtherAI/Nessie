@@ -157,8 +157,8 @@
   },
   "outstanding_one": "Mancano i dati di {{count}} persona",
   "outstanding_other": "Mancano i dati di {{count}} persone",
-  "excludePerson": "Escludi da questa elaborazione",
-  "includePerson": "Includi in questa elaborazione",
+  "excludePerson": "Lascia fuori da questa elaborazione",
+  "includePerson": "Reinserisci in questa elaborazione",
   "excluded": "Esclusa",
   "restored": "Inclusa di nuovo",
   "participationHistory": "Cronologia delle inclusioni",
@@ -229,5 +229,15 @@
   "paymentUndoneBy": "Annullato da {{name}} il {{date}}",
   "memberAlreadyLinked": "Questo membro è già collegato a un’altra matricola presso questo datore di lavoro.",
   "paymentPerson": "Persona",
-  "paymentUndoReason": "Motivo dell’annullamento"
+  "paymentUndoReason": "Motivo dell’annullamento",
+  "notOwed": "Nessuna retribuzione dovuta per questo periodo",
+  "payLater": "Il pagamento avverrà in seguito",
+  "startSamePeriod": "Avvia una busta paga per questo periodo",
+  "openFollowUp": "Apri la busta paga per questo periodo",
+  "removeAmounts": "Escludendo questa persona verranno rimossi i suoi importi dalla bozza.",
+  "decisionNote": "Nota",
+  "runPeopleCount_one": "{{count}} persona",
+  "runPeopleCount_other": "{{count}} persone",
+  "leftOutCount_one": "{{count}} esclusa",
+  "leftOutCount_other": "{{count}} escluse"
 }
