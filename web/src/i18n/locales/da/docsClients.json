@@ -4,7 +4,7 @@
     "text": [
       "Under <strong>Admin › Økonomi › Arbejdsgivere og afdelinger</strong> skal du tilføje en arbejdsgiver og vælge dens land, før du angiver dens juridiske oplysninger. Under <strong>Løn</strong> skal du angive ikrafttrædelsesdatoen og om en anden person skal godkende. Tilføj afdelingerne og deres omkostningskoder.",
       "Under Administration › Økonomi › Adgang kan en teamadministrator med delegeringsret eller en platformsadministrator vælge et teammedlem og sætte kryds ved lønrollerne. Vælg bestemte eller alle afdelinger til godkendelse. Fjern krydset og gem for at fjerne en rolle.",
-      "En <strong>Lønadministrator</strong> forbereder løn. En <strong>Løngodkender</strong> gennemgår de afdelinger, som vedkommende er tildelt. Tildel begge roller om nødvendigt, og giv separate rettigheder til opgaver som eksport af løn. Er du teamets eneste administrator, skal du udtrykkeligt tildele dig selv rollen som lønansvarlig for at opsætte løn. Adgang til at se økonomimenuen giver ikke adgang til lønoplysninger."
+      "En <strong>Lønadministrator</strong> forbereder løn. En <strong>Løngodkender</strong> gennemgår de afdelinger, som vedkommende er tildelt. Tildel begge roller om nødvendigt, og giv separate rettigheder til opgaver som eksport af løn. Er du teamets eneste administrator, skal du vælge dig selv under Administration › Økonomi › Adgang. Vælg <strong>Lønadministrator</strong> for at forberede en lønkørsel og <strong>Lønopsætning</strong> for at konfigurere arbejdsgivere og godkendelsesregler. Adgang til at se økonomimenuen giver ikke adgang til lønoplysninger."
     ]
   },
   "financePayrollTime": {
