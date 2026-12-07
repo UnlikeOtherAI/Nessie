@@ -22,8 +22,8 @@ async function recheckLimit(db: Prisma.TransactionClient, actor: AuthorizedActio
     throw new FinanceNativeAccessError('policy_denied')
 }
 function accessRecord(actor: AuthorizedActionContext,
-  grants: Awaited<ReturnType<typeof payrollPermissions>>, restricted: boolean) {
-  return PayrollAccessSchema.parse({ ...bookScope(actor), peopleVisible: !restricted && grants.has('peopleView'),
+  grants: Awaited<ReturnType<typeof payrollPermissions>>, restricted: boolean, peopleRestricted = restricted) {
+  return PayrollAccessSchema.parse({ ...bookScope(actor), peopleVisible: !peopleRestricted && grants.has('peopleView'),
     runsVisible: grants.has('runView'),
     allowedCommands: Object.entries(commandRules).filter(([name, rules]) => (!restricted || name === 'approve') && rules.every(rule =>
       grants.has(rule))).map(([name]) => name),
@@ -32,8 +32,10 @@ function accessRecord(actor: AuthorizedActionContext,
 }
 export async function payrollAccess(db: PrismaClient, actor: AuthorizedActionContext) {
   const grants = await payrollPermissions(db, actor)
-  const limit = await payrollVisibilityLimit(db, bookScope(actor), actor.actor.actorId, true)
-  return accessRecord(actor, grants, limit !== null)
+  const scope = bookScope(actor), userId = actor.actor.actorId
+  const limit = await payrollVisibilityLimit(db, scope, userId)
+  const peopleRestricted = limit !== null && await payrollVisibilityLimit(db, scope, userId, true) !== null
+  return accessRecord(actor, grants, limit !== null, peopleRestricted)
 }
 export async function payrollHome(db: PrismaClient, actor: AuthorizedActionContext) {
   const grants = await payrollPermissions(db, actor)
@@ -76,7 +78,7 @@ export async function payrollHome(db: PrismaClient, actor: AuthorizedActionConte
     }, { isolationLevel: 'RepeatableRead' })
     await recheckLimit(db, actor, limit)
     await recheckLimit(db, actor, finalLimit, true)
-    return PayrollHomeSchema.parse({ ...snapshot, ...accessRecord(actor, grants, finalLimit !== null),
+    return PayrollHomeSchema.parse({ ...snapshot, ...accessRecord(actor, grants, limit !== null, finalLimit !== null),
       filing: 'unsupported', payment: 'unsupported',
     })
   })
