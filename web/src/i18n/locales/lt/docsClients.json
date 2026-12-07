@@ -31,7 +31,7 @@
       "Atidarykite sąskaitą, kad peržiūrėtumėte jos operacijas. Nustatykite <strong>Iki</strong>, kad matytumėte likutį pagal pasirinktą įrašo datą. Pasirinkite <strong>Tvarkyti sąskaitą</strong>, kad ją pervadintumėte, archyvuotumėte arba vėl aktyvuotumėte. Prieš archyvuodami, baikite likusius planus. Sąskaita išlaiko savo istoriją ir likutį.",
       "Iš sąskaitos arba iš <strong>Operacijos</strong> atidarykite įrašą, kurį norite taisyti. Pirma pašalinkite banko išrašo atitikimą, o jei tai pervedimas, patikrinkite abi sąskaitas. Pasirinkite <strong>Storninti operaciją</strong> arba <strong>Storninti pervedimą</strong> ir įveskite datą bei priežastį. Pervedimo storno kompensuoja abu įrašus. Jei operacija atsirado iš kvito, atidarykite kvitą ir jį ištaisykite.",
       "Prijungtų programų prašymus peržiūrėkite skiltyje <strong>Kasos knygos patvirtinimai</strong>.",
-      "Norėdami patikrinti išsaugotą operaciją, atverkite <strong>Finansai</strong> › <strong>Operacijos</strong> › <strong>Rasti finansinę operaciją</strong> ir įveskite pradinį operacijos raktą. Reikia pasirinktos komandos operacijų atkūrimo leidimo ir teisės peržiūrėti susijusį įrašą."
+      "Norėdami patikrinti išsaugotą operaciją, atverkite <strong>Finansai</strong> › <strong>Mėnesio uždarymas</strong> › <strong>Rasti finansinę operaciją</strong> ir įveskite pradinį operacijos raktą. Reikia pasirinktos komandos operacijų atkūrimo leidimo ir teisės peržiūrėti susijusį įrašą."
     ]
   },
   "financeCategories": {
@@ -39,12 +39,13 @@
     "steps": [
       "Atverkite <strong>Administravimas › Finansai</strong> › <strong>Kategorijos ir žymos</strong>, kad pridėtumėte, pervadintumėte, archyvuotumėte ar atkurtumėte kategoriją ar žymą. Archyvuoti elementai lieka esamose operacijose ir nebegali būti priskiriami naujoms. Atverkite kategoriją ar žymą, kad pamatytumėte atitinkamas operacijas.",
       "Skiltyje <strong>Operacijos</strong> atverkite įrašą, kad priskirtumėte kategorijas ir žymas. Norėdami jį paskirstyti tarp kategorijų, įveskite sumas, kurių suma lygi pradinei operacijos sumai su ženklu operacijos valiuta. Įraše saugoma šių pakeitimų istorija.",
-      "Kategorijų ir žymų istorijoje rodomas kiekvieno naujo pakeitimo naudotojo ID."
+      "Istorijoje rodoma, kas pakeitė kategoriją ar žymą, jei vardas žinomas."
     ]
   },
   "financeReceipts": {
     "title": "Įkelti ir įregistruoti išlaidų kvitą",
     "steps": [
+      "Filtruokite kvitus pagal būseną. Operacijų sąrašą atnaujinkite pritaikę datų intervalą.",
       "Atidarykite <strong>Finansai</strong> › <strong>Kvitai</strong>. Prireikus pridėkite tiekėją, tada pasirinkite <strong>Pridėti kvitą</strong> ir prikabinkite originalų PDF, JPEG arba PNG failą, iki 10 MiB. Įveskite kvite nurodytą sumą ir valiutą. Pasiūlymo galite paprašyti ir pridėdami kvitą. Kvitą taip pat galite nufotografuoti telefonu. Prieš išsaugodami peržiūroje patikrinkite, ar aiškiai matyti data ir bendra suma. Galite nuskaityti pardavėją, datą, valiutą, bendrą sumą ir nurodytą PVM. Prieš išsaugodami patikrinkite duomenis ir trūkstamus įveskite patys.",
       "Atidarykite išsaugotą kvitą ir pasirinkite <strong>Įregistruoti išlaidas</strong>. Pasirinkite aktyvią sąskaitą kvito valiuta ir įveskite faktinę mokėjimo datą. Originalą galite atsisiųsti iš kvito.",
       "Norėdami ištaisyti įregistruotą kvitą, pirma pašalinkite banko išrašo atitikimą iš jo operacijos. Atidarykite kvitą, pasirinkite <strong>Anuliuoti kvitą</strong> ir nurodykite priežastį bei korekcijos datą. Originalas ir korekcija lieka skiltyje <strong>Kvitų istorija</strong>.",

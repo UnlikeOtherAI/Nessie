@@ -287,6 +287,8 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
         element: lazyElement(FinancePage, 'detail') },
       { path: '/finance/live/drafts', element: lazyElement(FinancePage, 'list') },
       { path: '/finance/live/cash/suppliers/bills', element: lazyElement(FinancePage, 'list') },
+      { path: '/finance/live/cash/:cashArea/edit/:cashAction', element: lazyElement(FinancePage, 'detail') },
+      { path: '/finance/live/cash/:cashArea/:cashRecordId/edit/:cashAction', element: lazyElement(FinancePage, 'detail') },
       { path: '/finance/live/cash/:cashArea', element: lazyElement(FinancePage, 'list') },
       { path: '/finance/live/cash/:cashArea/:cashRecordId', element: lazyElement(FinancePage, 'detail') },
       { path: '/finance/live/month-end', element: lazyElement(FinancePage, 'list') },

@@ -29,6 +29,8 @@
     "assistant": "Assistant de page"
   },
   "common": {
+    "bankMatch": "Une ligne de relevé rapprochée est liée à une ou plusieurs opérations. Une ligne non rapprochée reste à associer.",
+    "ledgerPosting": "Une écriture comptable reprend ce document. Pour un document à vérifier, il reste à décider de sa comptabilisation.",
     "search": "Filtre la liste pendant la saisie. Les flèches sous la liste changent de page.",
     "access": "Finances n’affiche que les données de cette équipe que vous pouvez lire. Si une page ou un bouton manque, votre accès ne l’inclut pas.",
     "assistant": "L’assistant de page peut expliquer ces étapes et vous aider à trouver la page. Il ne peut pas lire les noms, montants ou fichiers affichés ici."

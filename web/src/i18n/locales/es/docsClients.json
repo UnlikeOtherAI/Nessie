@@ -31,7 +31,7 @@
       "Abra una cuenta para revisar sus movimientos. Establezca <strong>Hasta</strong> para ver su saldo a la fecha de contabilización indicada. Elija <strong>Gestionar cuenta</strong> para renombrarla, archivarla o reactivarla. Finalice sus programaciones pendientes antes de archivarla. La cuenta conserva su historial y su saldo.",
       "Desde la cuenta o desde <strong>Transacciones</strong>, abra el movimiento que desea corregir. Antes, elimine cualquier conciliación con un extracto bancario, comprobando en ambas cuentas si se trata de una transferencia. Elija <strong>Anular movimiento</strong> o <strong>Anular transferencia</strong> e introduzca la fecha y el motivo. Una anulación de transferencia compensa ambos asientos. Si el movimiento procede de un justificante, abra el justificante para corregirlo.",
       "Revisa las solicitudes de programas conectados en <strong>Aprobaciones del libro de caja</strong>.",
-      "Para comprobar una operación guardada, abre <strong>Finanzas</strong> › <strong>Transacciones</strong> › <strong>Consultar una operación de Finanzas</strong> e introduce la clave original. Necesitas el permiso de consulta de operaciones del equipo seleccionado y acceso de lectura al registro correspondiente."
+      "Para comprobar una operación guardada, abre <strong>Finanzas</strong> › <strong>Cierre de mes</strong> › <strong>Consultar una operación de Finanzas</strong> e introduce la clave original. Necesitas el permiso de consulta de operaciones del equipo seleccionado y acceso de lectura al registro correspondiente."
     ]
   },
   "financeCategories": {
@@ -39,12 +39,13 @@
     "steps": [
       "Abra <strong>Administración › Finanzas</strong> › <strong>Categorías y etiquetas</strong> para añadir, renombrar, archivar o restaurar una categoría o etiqueta. Los elementos archivados permanecen en las transacciones existentes y no están disponibles para nuevas asignaciones. Abra una categoría o etiqueta para ver las transacciones correspondientes.",
       "En <strong>Transacciones</strong>, abra un registro para asignarle categorías y etiquetas. Para repartirlo entre categorías, introduzca importes cuya suma sea igual al importe original con signo, en la moneda de la transacción. El registro conserva un historial de estos cambios.",
-      "El historial de categorías y etiquetas muestra el ID de usuario de cada cambio nuevo."
+      "El historial indica quién cambió una categoría o etiqueta si su nombre está disponible."
     ]
   },
   "financeReceipts": {
     "title": "Archivar y contabilizar un justificante de gasto",
     "steps": [
+      "Filtra los recibos por estado. En Transacciones, aplica un intervalo de fechas para actualizar la lista.",
       "Abra <strong>Finanzas</strong> › <strong>Recibos</strong>. Añada al proveedor si es necesario, elija <strong>Añadir justificante</strong> y adjunte el PDF, JPEG o PNG original, de hasta 10 MiB. Introduzca el importe y la moneda que aparecen en el justificante. También puedes pedir una sugerencia al añadir el recibo. También puede fotografiar el recibo con el móvil. Antes de guardarlo, compruebe en la vista previa que se leen bien la fecha y el total. Elija Leer los datos del recibo para rellenar el comercio, la fecha, la moneda, el total y el IVA indicado. Revise los valores y complete los que falten antes de guardar.",
       "Abra el justificante guardado y elija <strong>Registrar gasto</strong>. Seleccione una cuenta activa en la moneda del justificante e introduzca la fecha real del pago. Puede descargar el original desde el justificante.",
       "Para corregir un justificante ya contabilizado, elimine primero cualquier conciliación con un extracto bancario del movimiento asociado. Abra el justificante, elija <strong>Anular recibo</strong> e indique un motivo y la fecha de corrección. El original y la corrección se conservan en el <strong>Historial del recibo</strong>.",

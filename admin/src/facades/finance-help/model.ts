@@ -1,5 +1,5 @@
 import type { FinanceFactGroup } from '../../lib/interface/catalogue.generated'
-import { entry, group, own, type FinanceHelpGroup, type FinanceHelpKey, type FinanceHelpPageContent } from './content'
+import { entry, fin, group, own, type FinanceHelpGroup, type FinanceHelpKey, type FinanceHelpPageContent } from './content'
 import { bankHelp } from './content-bank'
 import { cashHelp } from './content-cash'
 import { documentHelp } from './content-documents'
@@ -25,6 +25,16 @@ export const financeHelpContent: Record<FinanceHelpPageId, FinanceHelpPageConten
   ...homeHelp, ...cashHelp, ...bankHelp, ...documentHelp, ...ledgerHelp,
 }
 
+const statusGlossary = group('words', [
+  entry(fin('cash.unposted'), 'receipts.unposted'),
+  entry(fin('cash.posted'), 'receipts.posted'),
+  entry(fin('cash.voided'), 'receipts.voided'),
+  entry(fin('bank.matched'), 'common.bankMatch'),
+  entry(fin('ledger.posted'), 'common.ledgerPosting'),
+])
+const glossaryPages = new Set<FinanceHelpPageId>(['accounts', 'accountLedger', 'transactions', 'receipts', 'reconciliation',
+  'reports', 'ledgerStatements', 'ledger', 'ledgerHistory', 'ledgerSources', 'ledgerClose'])
+
 const accessGroup = group('access', [
   entry(own('terms.access'), 'common.access'),
   entry(own('terms.assistant'), 'common.assistant'),
@@ -42,7 +52,7 @@ export const financeHelpModel = (pageId: FinanceHelpPageId, t: FinanceHelpText):
   const content = financeHelpContent[pageId]
   return {
     pageId, title: t(content.title), summary: t(content.summary),
-    groups: [...content.groups, accessGroup].map(source => factGroup(t, source)),
+    groups: [...content.groups, ...(glossaryPages.has(pageId) ? [statusGlossary] : []), accessGroup].map(source => factGroup(t, source)),
   }
 }
 

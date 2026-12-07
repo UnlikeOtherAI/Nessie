@@ -142,6 +142,8 @@ export const FinanceCashQuerySchema = z.object({ area: FinanceCashAreaSchema,
   search: z.string().trim().max(160).default(''), accountId: id.optional(), entryId: id.optional(), scheduleId: id.optional(),
   templateId: id.optional(), activeOnly: z.literal('true').optional(), currency: FinanceCurrencySchema.optional(), since: date.optional(),
   until: date.optional(), statementView: z.enum(['statements', 'matched', 'unmatched']).optional(),
+  includeScheduleName: z.literal('true').optional(),
+  receiptStatus: z.union([FinanceCashReceiptStatusSchema, z.literal('auto')]).optional(),
   categoryId: id.optional(), tagId: id.optional(),
   statementId: id.optional(), lineId: id.optional(), candidateFor: id.optional(),
   lineHistoryPage: z.coerce.number().int().min(1).max(1000000).optional(),
@@ -151,6 +153,8 @@ export const FinanceCashQuerySchema = z.object({ area: FinanceCashAreaSchema,
   .refine(q => !q.candidateFor || (!q.statementId && !q.lineId && !q.statementView))
   .refine(q => !q.candidateGroup || q.candidateFor)
   .refine(q => !q.lineHistoryPage || (q.lineId && q.statementView !== 'statements'))
+  .refine(q => !q.includeScheduleName || (q.area === 'transactions' && q.scheduleId))
+  .refine(q => !q.receiptStatus || q.area === 'receipts')
   .refine(q => !q.templateId || q.area === 'templates')
   .refine(q => !q.entryId || q.area === 'transactions')
   .refine(q => (!q.activeOnly && !q.currency) || q.area === 'accounts')
@@ -193,6 +197,7 @@ const occurrenceHistoryRow = z.object({ date, status: z.enum(['posted', 'skipped
 export type FinanceCashScheduleHistoryRow = z.infer<typeof occurrenceHistoryRow>
 export const FinanceCashPageSchema = z.object({ organizationId: id, teamId: id, area: FinanceCashAreaSchema,
   read: z.literal(true), write: z.boolean(), reconcile: z.boolean(),
+  selectedReceiptStatus: FinanceCashReceiptStatusSchema.optional(), scheduleName: label.optional(),
   selectedAccount: row.optional(), selectedEntry: row.optional(),
   preferredCurrency: FinanceCurrencySchema.nullable(), page: z.number().int().positive(),
   total: z.number().int().nonnegative(), rows: z.array(row).max(FINANCE_CASH_PAGE_SIZE),

@@ -31,7 +31,7 @@
       "Otvorite račun da pregledate njegove transakcije. Postavite <strong>Do</strong> da vidite njegovo stanje na taj datum knjiženja. Odaberite <strong>Upravljaj računom</strong> za preimenovanje, arhiviranje ili ponovnu aktivaciju. Prije arhiviranja završite preostale zakazane unose. Račun zadržava historiju i stanje.",
       "Iz računa ili iz <strong>Transakcije</strong> otvorite unos koji želite ispraviti. Prvo uklonite podudaranje s bankovnim izvodom, provjeravajući oba računa zbog prijenosa. Odaberite <strong>Storniraj transakciju</strong> ili <strong>Storniraj prijenos</strong> i unesite datum i razlog. Storniranje prijenosa poništava oba unosa. Ako je transakcija nastala iz priznanice za trošak, otvorite tu priznanicu da je ispravite.",
       "Zahtjeve povezanih programa pregledajte u odjeljku <strong>Odobrenja blagajničke knjige</strong>.",
-      "Za provjeru sačuvane operacije otvorite <strong>Finansije</strong> › <strong>Transakcije</strong> › <strong>Pronađi finansijsku operaciju</strong> i unesite izvorni ključ operacije. Potrebne su dozvole odabranog tima za oporavak operacija i pregled povezanog zapisa."
+      "Za provjeru sačuvane operacije otvorite <strong>Finansije</strong> › <strong>Kraj mjeseca</strong> › <strong>Pronađi finansijsku operaciju</strong> i unesite izvorni ključ operacije. Potrebne su dozvole odabranog tima za oporavak operacija i pregled povezanog zapisa."
     ]
   },
   "financeCategories": {
@@ -39,12 +39,13 @@
     "steps": [
       "Otvorite <strong>Administracija › Finansije</strong> › <strong>Kategorije i oznake</strong> da dodate, preimenujete, arhivirate ili vratite kategoriju ili oznaku. Arhivirane stavke ostaju na postojećim transakcijama i nisu dostupne za nove dodjele. Otvorite kategoriju ili oznaku da vidite odgovarajuće transakcije.",
       "Na stranici <strong>Transakcije</strong> otvorite stavku da dodijelite kategorije i oznake. Da podijelite iznos između kategorija, unesite iznose čiji zbir odgovara originalnom iznosu sa predznakom u valuti transakcije. Stavka čuva historiju ovih izmjena.",
-      "Historija kategorija i oznaka prikazuje ID korisnika za svaku novu promjenu."
+      "Historija pokazuje ko je promijenio kategoriju ili oznaku ako je ime dostupno."
     ]
   },
   "financeReceipts": {
     "title": "Evidentiranje i knjiženje priznanice za trošak",
     "steps": [
+      "Filtrirajte račune prema statusu. U transakcijama primijenite raspon datuma da ažurirate listu.",
       "Otvorite <strong>Finansije</strong> › <strong>Priznanice</strong>. Po potrebi dodajte dobavljača, zatim odaberite <strong>Dodaj priznanicu</strong> i priložite originalni PDF, JPEG ili PNG, do 10 MiB. Unesite iznos i valutu koji su prikazani na priznanici. Prijedlog možete zatražiti i pri dodavanju računa. Račun možete i fotografisati telefonom. Prije spremanja provjerite jesu li datum i ukupan iznos čitljivi na pregledu. Zatražite očitavanje trgovca, datuma, valute, ukupnog iznosa i iskazanog PDV-a. Prije spremanja provjerite podatke i ručno unesite ono što nedostaje.",
       "Otvorite sačuvanu priznanicu i odaberite <strong>Evidentiraj trošak</strong>. Odaberite aktivan račun u valuti priznanice i unesite stvarni datum plaćanja. Original možete preuzeti iz priznanice.",
       "Da ispravite proknjiženu priznanicu, prvo uklonite podudaranje s bankovnim izvodom iz njene transakcije. Otvorite priznanicu, odaberite <strong>Poništi priznanicu</strong> i navedite razlog i datum ispravke. Originalna priznanica i ispravka ostaju u <strong>Historija priznanica</strong>.",

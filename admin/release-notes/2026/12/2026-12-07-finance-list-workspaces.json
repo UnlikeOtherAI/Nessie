@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Review receipts, bank lines and accounting statements",
+  "changes": [
+    "Filter receipts by recording status. In Transactions, apply a date range when both dates are ready.",
+    "Switch between bank reconciliation views and accounting statements above the results. Use the footer to page through ledger history and source records.",
+    "Cash editors have their own links and ask before you leave unsaved changes."
+  ]
+}

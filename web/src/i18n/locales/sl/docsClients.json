@@ -31,7 +31,7 @@
       "Odprite račun in si oglejte njegove transakcije. Nastavite <strong>Do</strong>, da vidite stanje na ta datum knjiženja. Izberite <strong>Upravljanje računa</strong>, da račun preimenujete, arhivirate ali ponovno aktivirate. Pred arhiviranjem zaključite preostale načrtovane vnose. Račun ohrani zgodovino in stanje.",
       "Na računu ali v <strong>Transakcije</strong> odprite vnos, ki ga želite popraviti. Najprej odstranite morebitno ujemanje z bančnim izpiskom in pri prenosu preverite oba računa. Izberite <strong>Protiknjiži transakcijo</strong> ali <strong>Protiknjiži prenos</strong> ter vnesite datum in razlog. Protiknjižba prenosa izniči oba vnosa. Če transakcija izvira iz potrdila, ga za popravek odprite.",
       "Zahteve povezanih programov preglejte v razdelku <strong>Odobritve blagajniške knjige</strong>.",
-      "Za preverjanje shranjene operacije odprite <strong>Finance</strong> › <strong>Transakcije</strong> › <strong>Poišči finančno operacijo</strong> in vnesite prvotni ključ. Potrebujete dovoljenje izbrane ekipe za obnovitev operacij in dovoljenje za ogled povezanega zapisa."
+      "Za preverjanje shranjene operacije odprite <strong>Finance</strong> › <strong>Zaključek meseca</strong> › <strong>Poišči finančno operacijo</strong> in vnesite prvotni ključ. Potrebujete dovoljenje izbrane ekipe za obnovitev operacij in dovoljenje za ogled povezanega zapisa."
     ]
   },
   "financeCategories": {
@@ -39,12 +39,13 @@
     "steps": [
       "Odprite <strong>Skrbništvo › Finance</strong> › <strong>Kategorije in oznake</strong>, da dodate, preimenujete, arhivirate ali obnovite kategorijo ali oznako. Arhivirani elementi ostanejo pri obstoječih transakcijah, pri novih dodelitvah pa niso na voljo. Odprite kategorijo ali oznako, da si ogledate ustrezne transakcije.",
       "V <strong>Transakcije</strong> odprite postavko, da ji dodelite kategorije in oznake. Če jo želite razdeliti med kategorije, vnesite zneske, katerih vsota je enaka izvornemu predznačenemu znesku v valuti transakcije. Postavka hrani zgodovino teh sprememb.",
-      "V zgodovini kategorij in oznak je pri vsaki novi spremembi prikazan ID uporabnika."
+      "V zgodovini je prikazano, kdo je spremenil kategorijo ali oznako, če je ime na voljo."
     ]
   },
   "financeReceipts": {
     "title": "Vložitev in knjiženje potrdila o stroških",
     "steps": [
+      "Filtrirajte račune po stanju. Za osvežitev seznama transakcij uporabite datumski razpon.",
       "Odprite <strong>Finance</strong> › <strong>Potrdila</strong>. Po potrebi dodajte dobavitelja, nato izberite <strong>Dodaj potrdilo</strong> in priložite izvirnik v formatu PDF, JPEG ali PNG, do 10 MiB. Vnesite znesek in valuto, navedeni na potrdilu. Predlog lahko zahtevate tudi ob dodajanju računa. Račun lahko tudi fotografirate s telefonom. Pred shranjevanjem v predogledu preverite, ali sta datum in skupni znesek čitljiva. Preberete lahko podatke o trgovcu, datumu, valuti, skupnem znesku in navedenem DDV. Pred shranjevanjem preverite vrednosti in ročno dopolnite manjkajoče podatke.",
       "Odprite shranjeno potrdilo in izberite <strong>Knjiži strošek</strong>. Izberite aktiven račun v valuti potrdila in vnesite dejanski datum plačila. Izvirnik lahko prenesete iz potrdila.",
       "Za popravek knjiženega potrdila najprej odstranite morebitno ujemanje z bančnim izpiskom pri njegovi transakciji. Odprite potrdilo, izberite <strong>Razveljavi potrdilo</strong> ter navedite razlog in datum popravka. Izvirnik in popravek ostaneta v razdelku <strong>Zgodovina potrdil</strong>.",

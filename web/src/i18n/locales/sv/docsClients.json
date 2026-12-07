@@ -31,7 +31,7 @@
       "Öppna ett konto för att granska dess transaktioner. Ställ in <strong>Till och med</strong> för att se saldot per den bokningsdagen. Välj <strong>Hantera konto</strong> för att byta namn på, arkivera eller återaktivera kontot. Avsluta eventuella återstående scheman innan du arkiverar kontot. Kontot behåller sin historik och sitt saldo.",
       "Öppna posten du vill korrigera, från kontot eller från <strong>Transaktioner</strong>. Ta först bort eventuell matchning mot kontoutdraget och kontrollera båda kontona vid en överföring. Välj <strong>Motbokför transaktion</strong> eller <strong>Motbokför överföring</strong> och ange datum och anledning. En motbokning av en överföring kvittar båda posterna. Om transaktionen kommer från ett kvitto, öppna kvittot för att korrigera det.",
       "Granska begäranden från anslutna program under <strong>Godkännanden i kassaboken</strong>.",
-      "Öppna <strong>Ekonomi</strong> › <strong>Transaktioner</strong> › <strong>Sök en ekonomisk åtgärd</strong> och ange den ursprungliga åtgärdsnyckeln. Du behöver behörighet att återfinna åtgärder i det valda teamet och att visa den tillhörande posten."
+      "Öppna <strong>Ekonomi</strong> › <strong>Månadsbokslut</strong> › <strong>Sök en ekonomisk åtgärd</strong> och ange den ursprungliga åtgärdsnyckeln. Du behöver behörighet att återfinna åtgärder i det valda teamet och att visa den tillhörande posten."
     ]
   },
   "financeCategories": {
@@ -39,12 +39,13 @@
     "steps": [
       "Öppna <strong>Administration › Ekonomi</strong> › <strong>Kategorier och taggar</strong> för att lägga till, byta namn på, arkivera eller återställa en kategori eller tagg. Arkiverade poster finns kvar på befintliga transaktioner men kan inte tilldelas till nya. Öppna en kategori eller tagg för att se motsvarande transaktioner.",
       "Under <strong>Transaktioner</strong> öppnar du en post för att tilldela kategorier och taggar. För att dela upp den mellan kategorier anger du belopp som summerar till det ursprungliga beloppet med tecken i transaktionens valuta. Posten sparar en historik över dessa ändringar.",
-      "Historiken för kategorier och taggar visar användar-ID för varje ny ändring."
+      "Historiken visar vem som ändrade en kategori eller tagg om namnet är tillgängligt."
     ]
   },
   "financeReceipts": {
     "title": "Registrera och bokför ett utgiftskvitto",
     "steps": [
+      "Filtrera kvitton efter status. Tillämpa ett datumintervall under transaktioner för att uppdatera listan.",
       "Öppna <strong>Ekonomi</strong> › <strong>Kvitton</strong>. Lägg till leverantören vid behov, välj sedan <strong>Lägg till kvitto</strong> och bifoga originalet som PDF, JPEG eller PNG, upp till 10 MiB. Ange beloppet och valutan som visas på kvittot. Du kan också be om ett förslag när du lägger till kvittot. Du kan också fotografera kvittot med telefonen. Kontrollera i förhandsvisningen att datum och totalbelopp går att läsa innan du sparar. Be att få läsa av säljare, datum, valuta, totalbelopp och angiven moms. Kontrollera uppgifterna och fyll i det som saknas innan du sparar.",
       "Öppna det sparade kvittot och välj <strong>Registrera utgift</strong>. Välj ett aktivt konto i kvittots valuta och ange det faktiska betalningsdatumet. Du kan ladda ner originalet från kvittot.",
       "För att korrigera ett bokfört kvitto, ta först bort eventuell matchning mot kontoutdraget för dess transaktion. Öppna kvittot, välj <strong>Makulera kvitto</strong> och ange en anledning och korrigeringsdatum. Originalet och korrigeringen finns kvar i <strong>Kvittohistorik</strong>.",

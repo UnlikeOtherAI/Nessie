@@ -24,12 +24,12 @@ import { CashReceiptOriginal } from './CashReceiptOriginal'
 import { CashRecordPicker } from './CashRecordPicker'
 
 export function CashForm({ action, selection, receipt, template, preferredCurrency, visible = true, suspended, canUse,
-  onSaved, onCancel, onConflict }: {
+  onSaved, onCancel, onConflict, onDirty }: {
   action: CashAction; selection?: FinanceCashRow; receipt?: FinanceCashReceiptDetail
   preferredCurrency: string | null
   template?: FinanceCashRow; visible?: boolean; suspended?: boolean; canUse: () => boolean
   onSaved: (resultId: string) => void; onCancel: () => void
-  onConflict?: () => void
+  onDirty?: () => void; onConflict?: () => void
 }) {
   const { t, i18n } = useTranslation('finance')
   const { t: common } = useTranslation('common')
@@ -79,6 +79,7 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
   const change = (key: string, value: string) => {
     if (action === 'receipt') edited.current.add(key)
     delete priorScanValues.current[key]
+    onDirty?.()
     setValues(v => ({ ...v, [key]: value }))
     setError('')
     setDuplicate(undefined)
@@ -190,12 +191,12 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
         {busy && action === 'receipt' ? <p role="status">{common('saving')}</p> : null}
         <div className="flex flex-wrap gap-2">
           {error === 'duplicateReceipt' && duplicate ? <button type="button" className="admin-button admin-button-secondary"
-            onClick={() => { if (canUse()) { onCancel(); void open(cashReceiptPath(duplicate)) } }}>
+            onClick={() => { if (canUse()) { if (!onDirty) onCancel(); void open(cashReceiptPath(duplicate)) } }}>
             {t('cash.receiptLines.openKept')}
           </button> : null}
           {(error === 'duplicateSupplier' || error === 'supplierReferenceConflict') && duplicate ?
             <button type="button" className="admin-button admin-button-secondary"
-              onClick={() => { if (canUse()) { onCancel(); void open(cashRecordPath('suppliers', duplicate)) } }}>
+              onClick={() => { if (canUse()) { if (!onDirty) onCancel(); void open(cashRecordPath('suppliers', duplicate)) } }}>
               {t('cash.openExistingSupplier')}
             </button> : null}
           <button type="submit" className="admin-button admin-button-primary" disabled={!canUse() || scanning || Boolean(fileError)}>{model.submitLabel}</button>

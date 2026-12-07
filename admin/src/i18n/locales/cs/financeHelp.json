@@ -29,6 +29,8 @@
     "assistant": "Asistent stránky"
   },
   "common": {
+    "bankMatch": "Spárovaná položka výpisu je propojena s jednou nebo více transakcemi. Nespárovanou položku ještě musíte přiřadit.",
+    "ledgerPosting": "Doklad je součástí účetního zápisu. U dokladu připraveného ke kontrole je ještě třeba rozhodnout o zaúčtování.",
     "search": "Filtruje seznam během psaní. Šipky pod seznamem přepínají stránky.",
     "access": "Finance zobrazují jen záznamy tohoto týmu, které smíte číst. Pokud stránka nebo tlačítko chybí, váš přístup je nezahrnuje.",
     "assistant": "Asistent stránky umí tyto kroky vysvětlit a pomůže vám stránku najít. Zde zobrazená jména, částky ani soubory číst nemůže."

@@ -33,7 +33,7 @@ export const ledgerHelp: Record<LedgerHelpPage, FinanceHelpPageContent> = {
     }),
   ])] },
   ledgerHistory: { title: control('history'), summary: own('ledgerHelp.historySummary'), groups: [group('here', [
-    entry(control('viewJournal'), 'ledgerHelp.history', { older: control('older'), first: control('newest') }),
+    entry(control('viewJournal'), 'ledgerHelp.history', { older: 'common:pagination.next', first: 'common:pagination.previous' }),
     entry(control('newJournal'), 'ledgerHelp.create'),
   ])] },
   ledgerSources: { title: control('sources'), summary: own('ledgerHelp.sourcesSummary'), groups: [group('here', [
