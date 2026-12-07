@@ -7,7 +7,7 @@ salary and wages interfaces. No runtime code changed.
 ## Table of Contents
 
 1. [Existing Finance review](existing-finance-review.md): entry points, gates, live versus
-   demo, the per-surface inventory and 24 prioritised findings with file and line.
+   demo, the per-surface inventory and 26 prioritised findings with file and line.
 2. [Finance structure, receipts and month end](finance-structure-receipts-month-end.md): the
    redesigned menu and home, scan and submit a receipt, and the monthly accountant handoff.
 3. [Payroll model and access](payroll-model-and-access.md): vocabulary, records, the three
