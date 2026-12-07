@@ -1,4 +1,4 @@
-import { defineNewsletterDesign } from '@nessie/schemas'
+import { defineNewsletterDesign } from '@nessie/schemas/newsletter-design'
 
 /**
  * A community or charity bulletin, like the notice board by the door: the
