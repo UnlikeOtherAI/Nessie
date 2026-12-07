@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PayrollRequestSchema } from '@nessie/schemas/finance-payroll-records'
+import { choicesSchema } from '@nessie/schemas/payroll-import'
+import { planImport } from '../src/services/payroll-import/preview.js'
 import { createPolicyRule } from '../src/services/policy-rules.js'
 import { payrollRules } from '../src/services/finance-payroll/access.js'
 import { nextPayrollPeriod } from '../src/services/payroll-setup/schedule.js'
@@ -71,6 +73,22 @@ requireDb('run review pins dated regular items and flags net changes or added li
   assert.deepEqual((await read()).differences[0].added, ['Bonus'])
 })
 
+test('people import preview binds the chosen team subject to a new row and its confirmation token', () => {
+  const employerId = randomUUID()
+  const table = { hash: 'ab'.repeat(32), columns: ['Pay number'], rows: [['IMPORT-01']] }
+  const context = { employerId, country: 'GB', people: [], target: 'people', currency: null, version: 0 }
+  const choices = choicesSchema.parse({ employerId, mapping: ['number'], total: null,
+    decisions: [{ row: 2, create: true, uoaSubject: 'selected-subject' }] })
+  const matched = planImport(table, choices, context)
+  assert.equal(matched.planned[0]?.uoaSubject, 'selected-subject')
+  assert.ok(matched.preview.token)
+  const unlinked = { ...choices, decisions: [{ row: 2, create: true }] }
+  assert.notEqual(matched.preview.token, planImport(table, unlinked, context).preview.token)
+  for (const patch of [{ skip: true }, { create: false }, { employee: randomUUID() }])
+    assert.equal(choicesSchema.safeParse({ ...choices, decisions: [{ ...choices.decisions[0], ...patch }] }).success, false)
+  assert.throws(() => planImport(table, choices, { ...context, target: randomUUID() }))
+})
+
 requireDb('people imports match pay numbers within one employer and can be undone', async t => {
   const f = await setup(t)
   const { employeeId } = await f.draft(null, f.seed)
@@ -85,9 +103,13 @@ requireDb('people imports match pay numbers within one employer and can be undon
   assert.deepEqual(inspection.people, [])
   const choices = { employerId: other.id, mapping: inspection.mapping, total: null,
     decisions: [{ row: 2, create: true }] }
+  const foreignChoice = { ...choices, decisions: [{ row: 2, create: true, uoaSubject: 'foreign-team-subject' }] }
+  assert.equal((await post('check', { source, choices: foreignChoice })).statusCode, 404)
   const preview = (await post('check', { source, choices })).json().data
   assert.equal(preview.rows[0].status, 'create')
   const key = randomUUID()
+  assert.equal((await post('apply', { source, choices: foreignChoice, token: preview.token, key })).statusCode, 404)
+  assert.equal(await f.db.payrollEmployee.count({ where: { bookId: f.book.id, employerId: other.id } }), 0)
   const applied = await post('apply', { source, choices, token: preview.token, key })
   assert.equal(applied.statusCode, 200, applied.body)
   assert.equal(await f.db.payrollEmployee.count({ where: { bookId: f.book.id, employeeNumber: 'EMP-42' } }), 2)
@@ -107,7 +129,7 @@ requireDb('people imports match pay numbers within one employer and can be undon
   assert.deepEqual((await f.app.inject(historyPath + '?id=' + key)).json().data.source, source)
   const periodId = await f.seed({ action: 'period', employerId: f.employerId, startOn: '2027-03-01',
     endOn: '2027-03-31', payOn: '2027-04-05', taxPayOn: '2027-04-06', currency: 'GBP' })
-  await f.seed({ action: 'entry', periodId, employeeId, version: 1, sourceReference,
+  await f.seed({ action: 'entry', periodId, employeeId, version: 1, sourceReference: 'Imported terms',
     lines: [{ kind: 'earning', label: 'Base', amount: '1500' }] })
   assert.equal((await list()).find(row => row.id === secondId)?.undoBlocked, 'usedInRun')
   assert.equal((await post('undo', { id: secondId, key: randomUUID() })).statusCode, 409)

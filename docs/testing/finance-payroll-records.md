@@ -50,6 +50,7 @@ The database regression in `api/test/finance-payroll-roles.test.ts` checks team 
 
 People on payroll → Import → Past imports lists the selected team’s payroll imports, newest first. Opening one shows the original source and row count. Undo checks the receipt under the payroll book lock. A pay run, time record, or later payroll detail that depends on an imported row blocks its removal. Undone imports retain their source and status. Department-limited approvers cannot read this history.
 
+
 ### Payroll people and team member access
 
 In Finance → Payroll → People, open a pay number and use **Change team member**
@@ -66,3 +67,5 @@ binding. An unlinked slip stays private to payroll staff. A correction cannot
 send an original recipient's history to a replacement. Existing sealed slips
 inherit the binding that was immutable before this migration. Deploy the
 recipient-aware employee readers before accepting changes to existing links.
+
+In People on payroll → Import, review an unmatched row and choose Create this pay number to optionally select an active team member. Changing the row to Skip or an existing employee clears that choice. The checked import binds the selected subject when it creates the payroll person. Rechecking and applying both consult the active UOA team roster. No profile fields are copied into payroll. A later member-link change also blocks undo of the original person import.

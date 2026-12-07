@@ -17,6 +17,8 @@ const peopleBlock = Prisma.sql`CASE
       EXISTS (SELECT 1 FROM payroll_terms t WHERE t.book_id=m.book_id AND t.employee_id::text=s->>'employeeId'
         AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(m.command->'snapshots') own WHERE own->>'termId'=t.id::text))
       OR EXISTS (SELECT 1 FROM payroll_country_facts f WHERE f.book_id=m.book_id AND f.employee_id::text=s->>'employeeId')
+      OR EXISTS (SELECT 1 FROM payroll_mutations u WHERE u.book_id=m.book_id AND u.action='member'
+        AND u.result_id::text=s->>'employeeId')
     ))) THEN 'laterRecords' END`
 const runBlock = Prisma.sql`CASE
   WHEN NOT EXISTS (SELECT 1 FROM payroll_periods p WHERE p.book_id=m.book_id AND p.id::text=m.command->>'periodId'

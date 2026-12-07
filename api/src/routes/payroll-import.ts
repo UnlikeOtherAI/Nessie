@@ -10,7 +10,7 @@ import { importContext } from '../services/payroll-import/context.js'
 import { evidence, history, previousMapping } from '../services/payroll-import/history.js'
 import { guessMapping, defaultTotal, planImport } from '../services/payroll-import/preview.js'
 import { readTable } from '../services/payroll-import/source.js'
-import { applyImport, undoImport } from '../services/payroll-import/write.js'
+import { applyImport, undoImport, validateImportSubjects } from '../services/payroll-import/write.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import type { RouteDeps } from './types.js'
 
@@ -36,7 +36,7 @@ export function registerPayrollImport(app:FastifyInstance,deps:RouteDeps) {
       return protect(rules(target),() => unrestricted(deps.prisma,actor,async() => {
         if (step === 'apply') {
           const input = parse(applySchema,req.body,reply)
-          if (input) return applyImport(deps.prisma,actor,target,input)
+          if (input) return applyImport(deps.prisma,actor,target,input,deps.uoaAssuranceResolver)
           return
         }
         if (step === 'undo') {
@@ -46,11 +46,12 @@ export function registerPayrollImport(app:FastifyInstance,deps:RouteDeps) {
         }
         const input = step === 'check' ? parse(checkSchema,req.body,reply) : parse(inspectInput,req.body,reply)
         if (!input) return
+        const choices = 'choices' in input ? choicesSchema.parse(input.choices) : undefined
+        if (choices) await validateImportSubjects(deps.prisma, actor, target, choices, deps.uoaAssuranceResolver)
         const table = await readTable(input.source)
         return deps.prisma.$transaction(async tx => {
           const book = await tx.payrollBook.findUnique({where:{organizationId_teamId:{
             organizationId:actor.tenant.organizationId,teamId:actor.tenant.teamId!}},select:{id:true}})
-          const choices = 'choices' in input ? choicesSchema.parse(input.choices) : undefined
           const employerId = choices ? choices.employerId : inspectInput.parse(input).employerId
           const ctx = await importContext(tx,book?.id,target,employerId)
           if (choices) return planImport(table,choices,ctx).preview
