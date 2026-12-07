@@ -106,6 +106,7 @@ export const registerKnowledgeLiveRoute = (
       {
         pageId,
         spaceId: page.spaceId,
+        sessionId: actorContext.actionContext.sessionId ?? undefined,
         organizationId: actorContext.tenant.organizationId,
         userId: actorContext.actor.actorId,
         teamId: actorContext.tenant.teamId,

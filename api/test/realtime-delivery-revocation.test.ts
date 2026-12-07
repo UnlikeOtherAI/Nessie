@@ -240,7 +240,7 @@ const createUserConnection = (written: string[]): UserSseConnection => ({
       return true
     },
   },
-  scopes: channelScopes,
+  scopes: [...channelScopes, { kind: 'user', organizationId: ORGANIZATION_ID, userId: USER_ID }],
   userId: USER_ID,
 })
 
@@ -518,4 +518,53 @@ test('recovery checks the durable login after a missed broadcast before replayin
   assert.deepEqual(written, [])
   assert.equal(delivery.threadSseConnections.size, 0)
   assert.equal(delivery.userSseConnections.size, 0)
+})
+
+test('approval visibility gates both live transports and durable replay', async () => {
+  const approvalId = '40000000-0000-4000-8000-000000000007'
+  const teamId = '40000000-0000-4000-8000-000000000008'
+  let allowed = true
+  const delivery = createWsNotificationDelivery({ entitlements: {
+    canAccessApprovalEvent: async input => allowed && input.approvalId === approvalId
+      && input.userId === USER_ID && input.organizationId === ORGANIZATION_ID && input.teamId === teamId,
+  } })
+  const frames: string[] = []
+  const connection = { ...createUserConnection(frames), teamId }
+  delivery.userSseConnections.add(connection)
+  delivery.wsConnections.add({ ...connection, close: () => undefined, send: message => frames.push(message.event) })
+  const messages: WsEventMessage[] = [
+    { ...wsMessage, event: 'approval.needed', data: { taskId: THREAD_ID, agentId: AGENT_ID,
+      approvalId, reason: 'Review the draft', action: 'tool.invoke' } },
+    { ...wsMessage, event: 'approval.resolved', data: { taskId: THREAD_ID, approvalId,
+      resolvedAt: wsMessage.ts, outcome: 'approved' } },
+  ]
+  for (const message of messages) {
+    const row = { id: 1n, eventType: message.event, channelId: CHANNEL_ID, recipientUserId: null,
+      createdAt: new Date(0), payload: message }
+    allowed = true
+    await delivery.deliverNotification({ kind: 'ws', message, scopes: channelScopes })
+    assert.equal(frames.length, 2)
+    assert.equal(await delivery.canReadUserReplay(connection, row), true)
+    allowed = false
+    await delivery.deliverNotification({ kind: 'ws', message, scopes: channelScopes })
+    assert.equal(frames.length, 2)
+    assert.equal(await delivery.canReadUserReplay(connection, row), false)
+    frames.length = 0
+  }
+})
+
+test('logout closes the activity socket and document stream belonging to that login', async () => {
+  const ended: string[] = []
+  const delivery = createWsNotificationDelivery({ isSessionActive: async () => true, onSessionRevoked: () => undefined })
+  for (const sessionId of ['first', 'second']) {
+    delivery.wsConnections.add({ organizationId: ORGANIZATION_ID, userId: USER_ID, sessionId, scopes: [],
+      close: () => ended.push('ws-' + sessionId), send: () => undefined })
+    delivery.documentConnections.add({ kind: 'document', pageId: CHANNEL_ID, spaceId: THREAD_ID,
+      organizationId: ORGANIZATION_ID, userId: USER_ID, sessionId, clientId: sessionId, saturated: false,
+      response: { once: () => undefined, write: () => true, end: () => ended.push('document-' + sessionId) } })
+  }
+  await delivery.deliverNotification({ kind: 'auth', scopes: [], sessionId: 'first' })
+  assert.deepEqual(ended.sort(), ['document-first', 'ws-first'])
+  assert.deepEqual([...delivery.wsConnections].map(c => c.sessionId), ['second'])
+  assert.deepEqual([...delivery.documentConnections].map(c => c.sessionId), ['second'])
 })
