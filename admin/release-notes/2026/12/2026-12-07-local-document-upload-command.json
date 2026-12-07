@@ -1,8 +1,11 @@
 {
   "schema": 1,
-  "title": "Upload and update Nessie documents from a terminal",
+  "title": "Preview HTML prototypes and update shared wireframes",
   "changes": [
     "Upload local files, including HTML and wireframe packages, to Documents in one command.",
-    "Keep a ZIP as an archive or also extract its files into a folder. Publish edits to the same document and keep its version history."
+    "Keep a ZIP as an archive or extract it into a folder. Upload a revised HTML file or wireframe package to the same document.",
+    "Open Interactive preview on an HTML file to try its embedded controls. Edit HTML source shows the draft beside its preview on a wide screen.",
+    "Follow table cell links in wireframes. Agents can read several YAML excerpts and apply a shared change to several files in one package revision.",
+    "Document listings check access across the listed pages together. Opening an attachment now looks up the selected version directly."
   ]
 }
