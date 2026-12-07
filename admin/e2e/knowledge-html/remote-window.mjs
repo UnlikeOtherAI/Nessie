@@ -21,13 +21,17 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
     })
     const page = await context.newPage()
     page.setDefaultTimeout(15_000)
-    const activity = page.waitForEvent('websocket', {
-      predicate: socket => new URL(socket.url()).pathname === '/api/activity',
-    })
-    const subscribed = activity.then(socket => socket.waitForEvent('framereceived', {
-      predicate: frame => JSON.parse(String(frame.payload)).type === 'subscribed',
-    }))
-    await Promise.all([subscribed, page.goto(`${adminUrl}/documents/${space.id}/${html.id}`, { waitUntil: 'domcontentloaded' })])
+    // A development remount can retire a connecting socket. Observe the connection
+    // that the server acknowledged before starting the independent write.
+    const subscribed = page.waitForEvent('websocket', { timeout: 45_000, predicate: async socket => {
+      if (new URL(socket.url()).pathname !== '/api/activity') return false
+      const receipt = await socket.waitForEvent('framereceived', { timeout: 15_000,
+        predicate: frame => JSON.parse(String(frame.payload)).type === 'subscribed',
+      }).catch(() => null)
+      return receipt !== null
+    } })
+    const [activity] = await Promise.all([subscribed,
+      page.goto(`${adminUrl}/documents/${space.id}/${html.id}`, { waitUntil: 'commit' })])
     const toggle = page.getByRole('button', { name: 'Interactive preview', exact: true })
     const visual = page.frameLocator('[data-testid="html-file-detail"]')
     const prototype = page.frameLocator('[data-testid="interactive-html-preview"]').frameLocator('iframe')
@@ -39,7 +43,7 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
       assert.equal(receipt.persisted, true)
       return receipt.version
     }
-    const received = (await activity).waitForEvent('framereceived', { predicate: frame => {
+    const received = activity.waitForEvent('framereceived', { predicate: frame => {
       const event = JSON.parse(String(frame.payload))
       return event.event === 'directory.updated' && event.data.id === html.id
     } })
@@ -68,7 +72,7 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
       await gate.promise
       route.connectToServer()
     })
-    const disconnected = (await activity).waitForEvent('close')
+    const disconnected = activity.waitForEvent('close')
     await page.evaluate(() => window.closeActivity())
     await disconnected
     try {
