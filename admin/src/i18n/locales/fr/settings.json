@@ -819,6 +819,18 @@
     }
   },
   "pairedAgents": {
+    "allRequested": "Toutes les autorisations demandées",
+    "chooseIndividually": "Décochez cette case pour choisir les autorisations une par une.",
+    "tickAll": "Tout cocher",
+    "clearAll": "Tout décocher",
+    "openingApp": "Ouverture de Nessie…",
+    "reviewInApp": "Vérifiez la connexion dans l’application Nessie ou continuez dans votre navigateur.",
+    "openApp": "Ouvrir Nessie",
+    "useBrowser": "Continuer dans le navigateur",
+    "chooseTeam": "Quelle équipe souhaitez-vous connecter ?",
+    "returnFailed": "Nessie a enregistré votre décision, mais n’a pas pu ouvrir {{host}}.",
+    "returnSent": "Votre décision a été enregistrée. Revenez au programme pour terminer.",
+    "openCallback": "Ouvrir {{host}}",
     "teamAvatar": {
       "label": "Remplacer l’avatar de l’équipe",
       "detail": "Autorisez {{program}} à remplacer l’avatar de {{team}} dans {{organization}} tant que cette connexion est active."
@@ -930,11 +942,11 @@
       },
       "clients_send": {
         "label": "Écrire aux clients",
-        "detail": "Répondre ou commencer des conversations par e-mail/SMS, et envoyer ou reprendre des envois groupés vérifiés en votre nom. Les clients les reçoivent. Désactivé tant que vous ne l’activez pas."
+        "detail": "Répondre ou commencer des conversations par e-mail/SMS, et envoyer ou reprendre des envois groupés vérifiés en votre nom. Les clients les reçoivent."
       },
       "mail_read": {
         "label": "Lire les boîtes mail choisies",
-        "detail": "Rechercher et lire les boîtes mail que vous cochez ci-dessous, en direct depuis Gmail ou votre serveur de messagerie, sans vous le demander à chaque fois. Il ne peut ni envoyer, ni supprimer, ni marquer un e-mail comme lu. Désactivé tant que vous ne l’activez pas."
+        "detail": "Rechercher et lire les boîtes mail que vous cochez ci-dessous, en direct depuis Gmail ou votre serveur de messagerie, sans vous le demander à chaque fois. Il ne peut ni envoyer, ni supprimer, ni marquer un e-mail comme lu."
       },
       "website_tools": {
         "label": "Utiliser les outils des sites web",
@@ -954,7 +966,7 @@
       },
       "agents_write": {
         "label": "Créer et modifier des agents",
-        "detail": "Créer des agents qui vous appartiennent. Pour les agents que vous pouvez modifier, changer leurs paramètres, AGENTS.md et personality.md, compétences, sous-agents, souvenirs, canaux, déclencheurs, outils, navigateur cloud et ordinateurs, dans la limite de vos propres autorisations. Désactivé tant que vous ne l’activez pas."
+        "detail": "Créer des agents qui vous appartiennent. Pour les agents que vous pouvez modifier, changer leurs paramètres, AGENTS.md et personality.md, compétences, sous-agents, souvenirs, canaux, déclencheurs, outils, navigateur cloud et ordinateurs, dans la limite de vos propres autorisations."
       },
       "calendar_read": {
         "label": "Lire le calendrier de l’équipe",
@@ -962,15 +974,15 @@
       },
       "calendar_write": {
         "label": "Modifier votre calendrier",
-        "detail": "Modifier vos horaires de travail, vos absences et ce que votre équipe voit de votre calendrier, et planifier des réunions dans votre calendrier. Les invités reçoivent des invitations. Désactivé tant que vous ne l’activez pas."
+        "detail": "Modifier vos horaires de travail, vos absences et ce que votre équipe voit de votre calendrier, et planifier des réunions dans votre calendrier. Les invités reçoivent des invitations."
       },
       "finance_read": {
         "label": "Lire les Finances",
-        "detail": "Voir le livre de caisse, les reçus, les relevés bancaires, les rapports, les brouillons de facture, les factures, les avoirs et les règlements de l’équipe sélectionnée selon vos droits Finances. Les données clients nécessitent aussi Lire Clients. Désactivé tant que vous ne l’activez pas."
+        "detail": "Voir le livre de caisse, les reçus, les relevés bancaires, les rapports, les brouillons de facture, les factures, les avoirs et les règlements de l’équipe sélectionnée selon vos droits Finances. Les données clients nécessitent aussi Lire Clients."
       },
       "finance_write": {
         "label": "Préparer les écritures financières",
-        "detail": "Enregistrer en votre nom des reçus, des fournisseurs, des catégories, des écritures planifiées, des rapprochements, des réglages et exports de rapports et des brouillons de facture. Vous seul comptabilisez l’argent, clôturez les relevés, émettez les factures et avoirs et les envoyez. Désactivé tant que vous ne l’activez pas."
+        "detail": "Enregistrer en votre nom des reçus, des fournisseurs, des catégories, des écritures planifiées, des rapprochements, des réglages et exports de rapports et des brouillons de facture. Vous seul comptabilisez l’argent, clôturez les relevés, émettez les factures et avoirs et les envoyez."
       }
     },
     "revokedAt": "révoqué le {{date}}",

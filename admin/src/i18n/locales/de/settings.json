@@ -819,6 +819,18 @@
     }
   },
   "pairedAgents": {
+    "allRequested": "Alle angeforderten Berechtigungen",
+    "chooseIndividually": "Entfernen Sie das Häkchen, um Berechtigungen einzeln auszuwählen.",
+    "tickAll": "Alle auswählen",
+    "clearAll": "Auswahl aufheben",
+    "openingApp": "Nessie wird geöffnet…",
+    "reviewInApp": "Prüfen Sie die Verbindung in der Nessie-App oder fahren Sie im Browser fort.",
+    "openApp": "Nessie öffnen",
+    "useBrowser": "Im Browser fortfahren",
+    "chooseTeam": "Welches Team möchten Sie verbinden?",
+    "returnFailed": "Nessie hat Ihre Entscheidung gespeichert, konnte {{host}} aber nicht öffnen.",
+    "returnSent": "Ihre Entscheidung wurde gespeichert. Kehren Sie zum Programm zurück, um den Vorgang abzuschließen.",
+    "openCallback": "{{host}} öffnen",
     "teamAvatar": {
       "label": "Team-Avatar ersetzen",
       "detail": "Erlauben Sie {{program}}, den Avatar von {{team}} in {{organization}} zu ersetzen, solange diese Verbindung aktiv ist."
@@ -930,11 +942,11 @@
       },
       "clients_send": {
         "label": "Kunden schreiben",
-        "detail": "In deinem Namen antworten, E-Mail-/SMS-Gespräche beginnen und geprüfte Nachrichtenserien senden oder fortsetzen. Kunden erhalten diese Nachrichten. Aus, bis du es einschaltest."
+        "detail": "In deinem Namen antworten, E-Mail-/SMS-Gespräche beginnen und geprüfte Nachrichtenserien senden oder fortsetzen. Kunden erhalten diese Nachrichten."
       },
       "mail_read": {
         "label": "Ausgewählte Postfächer lesen",
-        "detail": "Die Postfächer, die du unten ankreuzt, direkt aus Gmail oder von deinem Mailserver durchsuchen und lesen, ohne dich jedes Mal zu fragen. Es kann keine E-Mails senden, löschen oder als gelesen markieren. Aus, bis du es einschaltest."
+        "detail": "Die Postfächer, die du unten ankreuzt, direkt aus Gmail oder von deinem Mailserver durchsuchen und lesen, ohne dich jedes Mal zu fragen. Es kann keine E-Mails senden, löschen oder als gelesen markieren."
       },
       "website_tools": {
         "label": "Website-Werkzeuge verwenden",
@@ -954,7 +966,7 @@
       },
       "agents_write": {
         "label": "Agenten erstellen und ändern",
-        "detail": "Agenten erstellen, die Ihnen gehören. Bei Agenten, die Sie bearbeiten dürfen, Einstellungen, AGENTS.md und personality.md, Skills, Unteragenten, Erinnerungen, Kanäle, Auslöser, Tools, Cloud-Browser und Computer ändern, im Rahmen Ihrer eigenen Berechtigungen. Aus, bis Sie es einschalten."
+        "detail": "Agenten erstellen, die Ihnen gehören. Bei Agenten, die Sie bearbeiten dürfen, Einstellungen, AGENTS.md und personality.md, Skills, Unteragenten, Erinnerungen, Kanäle, Auslöser, Tools, Cloud-Browser und Computer ändern, im Rahmen Ihrer eigenen Berechtigungen."
       },
       "calendar_read": {
         "label": "Teamkalender lesen",
@@ -962,15 +974,15 @@
       },
       "calendar_write": {
         "label": "Ihren Kalender ändern",
-        "detail": "Ihre Arbeitszeiten, Abwesenheiten und was Ihr Team von Ihrem Kalender sieht ändern und Termine in Ihrem Kalender planen. Gäste erhalten Einladungen. Aus, bis Sie es einschalten."
+        "detail": "Ihre Arbeitszeiten, Abwesenheiten und was Ihr Team von Ihrem Kalender sieht ändern und Termine in Ihrem Kalender planen. Gäste erhalten Einladungen."
       },
       "finance_read": {
         "label": "Finanzen lesen",
-        "detail": "Kassenbuch, Belege, Kontoauszüge, Berichte, Rechnungsentwürfe, Rechnungen, Gutschriften und Zahlungen des ausgewählten Teams im Rahmen Ihrer Finanzberechtigungen ansehen. Kundendaten brauchen zusätzlich „Klienten lesen“. Aus, bis Sie es einschalten."
+        "detail": "Kassenbuch, Belege, Kontoauszüge, Berichte, Rechnungsentwürfe, Rechnungen, Gutschriften und Zahlungen des ausgewählten Teams im Rahmen Ihrer Finanzberechtigungen ansehen. Kundendaten brauchen zusätzlich „Klienten lesen“."
       },
       "finance_write": {
         "label": "Finanzdaten vorbereiten",
-        "detail": "In Ihrem Namen Belege, Lieferanten, Kategorien, geplante Buchungen, Zuordnungen, Berichtseinstellungen und -exporte sowie Rechnungsentwürfe speichern. Geld buchen, Kontoauszüge abschließen, Rechnungen und Gutschriften ausstellen und versenden bleibt bei Ihnen. Aus, bis Sie es einschalten."
+        "detail": "In Ihrem Namen Belege, Lieferanten, Kategorien, geplante Buchungen, Zuordnungen, Berichtseinstellungen und -exporte sowie Rechnungsentwürfe speichern. Geld buchen, Kontoauszüge abschließen, Rechnungen und Gutschriften ausstellen und versenden bleibt bei Ihnen."
       }
     },
     "revokedAt": "widerrufen {{date}}",

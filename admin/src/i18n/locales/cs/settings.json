@@ -819,6 +819,18 @@
     }
   },
   "pairedAgents": {
+    "allRequested": "Všechna požadovaná oprávnění",
+    "chooseIndividually": "Pro výběr jednotlivých oprávnění zrušte zaškrtnutí.",
+    "tickAll": "Zaškrtnout vše",
+    "clearAll": "Zrušit výběr",
+    "openingApp": "Otevírání Nessie…",
+    "reviewInApp": "Zkontrolujte připojení v aplikaci Nessie nebo pokračujte v prohlížeči.",
+    "openApp": "Otevřít Nessie",
+    "useBrowser": "Pokračovat v prohlížeči",
+    "chooseTeam": "Který tým chcete připojit?",
+    "returnFailed": "Nessie vaše rozhodnutí uložila, ale nepodařilo se otevřít {{host}}.",
+    "returnSent": "Vaše rozhodnutí je uložené. Dokončete připojení v programu.",
+    "openCallback": "Otevřít {{host}}",
     "teamAvatar": {
       "label": "Nahradit avatar týmu",
       "detail": "Povolte programu {{program}} nahradit avatar týmu {{team}} v organizaci {{organization}}, dokud je toto připojení aktivní."
@@ -930,11 +942,11 @@
       },
       "clients_send": {
         "label": "Psát zákazníkům",
-        "detail": "Vaším jménem odpovídat zákazníkům, zahajovat e-mailové a SMS konverzace a odesílat či obnovovat zkontrolované hromadné zprávy. Zákazníci je obdrží. Vypnuto, dokud tuto možnost nezapnete."
+        "detail": "Vaším jménem odpovídat zákazníkům, zahajovat e-mailové a SMS konverzace a odesílat či obnovovat zkontrolované hromadné zprávy. Zákazníci je obdrží."
       },
       "mail_read": {
         "label": "Číst vybrané schránky",
-        "detail": "Prohledávat a číst schránky, které níže zaškrtnete, přímo z Gmailu nebo vašeho poštovního serveru, aniž by se vás pokaždé ptal. Nemůže posílat ani mazat poštu, ani ji označovat jako přečtenou. Vypnuto, dokud tuto možnost nezapnete."
+        "detail": "Prohledávat a číst schránky, které níže zaškrtnete, přímo z Gmailu nebo vašeho poštovního serveru, aniž by se vás pokaždé ptal. Nemůže posílat ani mazat poštu, ani ji označovat jako přečtenou."
       },
       "website_tools": {
         "label": "Používat nástroje webů",
@@ -954,7 +966,7 @@
       },
       "agents_write": {
         "label": "Vytvářet a upravovat agenty",
-        "detail": "Vytvářet agenty, které budete vlastnit. U agentů, které můžete upravovat, měnit nastavení, AGENTS.md a personality.md, dovednosti, podřízené agenty, vzpomínky, kanály, spouštěče, nástroje, cloudový prohlížeč a počítače, vždy jen v rozsahu vašich oprávnění. Vypnuto, dokud tuto možnost nezapnete."
+        "detail": "Vytvářet agenty, které budete vlastnit. U agentů, které můžete upravovat, měnit nastavení, AGENTS.md a personality.md, dovednosti, podřízené agenty, vzpomínky, kanály, spouštěče, nástroje, cloudový prohlížeč a počítače, vždy jen v rozsahu vašich oprávnění."
       },
       "calendar_read": {
         "label": "Číst kalendář týmu",
@@ -962,15 +974,15 @@
       },
       "calendar_write": {
         "label": "Měnit váš kalendář",
-        "detail": "Měnit vaši pracovní dobu, volno a to, co tým vidí z vašeho kalendáře, a plánovat schůzky ve vašem kalendáři. Hosté dostanou pozvánky. Vypnuto, dokud tuto možnost nezapnete."
+        "detail": "Měnit vaši pracovní dobu, volno a to, co tým vidí z vašeho kalendáře, a plánovat schůzky ve vašem kalendáři. Hosté dostanou pozvánky."
       },
       "finance_read": {
         "label": "Číst Finance",
-        "detail": "Zobrazit pokladní knihu, účtenky, bankovní výpisy, přehledy, koncepty faktur, faktury, dobropisy a úhrady vybraného týmu v rozsahu vašich oprávnění k Financím. Údaje o klientech vyžadují také Číst Klienty. Vypnuto, dokud tuto možnost nezapnete."
+        "detail": "Zobrazit pokladní knihu, účtenky, bankovní výpisy, přehledy, koncepty faktur, faktury, dobropisy a úhrady vybraného týmu v rozsahu vašich oprávnění k Financím. Údaje o klientech vyžadují také Číst Klienty."
       },
       "finance_write": {
         "label": "Připravovat finanční záznamy",
-        "detail": "Ukládat vaším jménem účtenky, dodavatele, kategorie, naplánované položky, párování, nastavení a exporty přehledů a koncepty faktur. Zápis peněz, schválení výpisů, vystavení faktur a dobropisů i jejich odeslání zůstává na vás. Vypnuto, dokud tuto možnost nezapnete."
+        "detail": "Ukládat vaším jménem účtenky, dodavatele, kategorie, naplánované položky, párování, nastavení a exporty přehledů a koncepty faktur. Zápis peněz, schválení výpisů, vystavení faktur a dobropisů i jejich odeslání zůstává na vás."
       }
     },
     "revokedAt": "odvoláno {{date}}",
