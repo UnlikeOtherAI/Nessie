@@ -41,7 +41,8 @@ export async function downloadAccountantPackage(db: PrismaClient, actor: Authori
     }, { isolationLevel: 'RepeatableRead', timeout: 30000 })
     const documents = await collectDocumentFiles(db, actor, model, data, clients)
     const periodOriginals: PeriodOriginal[] = []
-    const linked = model.originals ? await collectPeriodFiles(db, actor, month, async file => { periodOriginals.push(file) }) : undefined
+    const linked = model.originals ? await collectPeriodFiles(db, actor, month,
+      async file => { periodOriginals.push(file) }) : undefined
     if (linked?.unavailable) data.gaps.push({ source: 'period', reason: 'period_evidence_unavailable' })
     const archive = await renderAccountantPackage(model, data, async original => {
       try {

@@ -50,7 +50,8 @@ export function registerFinanceCashReportRoutes(
     if (!parse(empty, request.query, reply)) return
     const params = parse(z.object({ month: accountantMonth }).strict(), request.params, reply)
     if (!params) return
-    const body = parse(z.object({ attachmentId: z.string().uuid(), ticketId: z.string().uuid() }).strict(), request.body, reply)
+    const body = parse(z.object({ attachmentId: z.string().uuid(), ticketId: z.string().uuid() }).strict(),
+      request.body, reply)
     if (!body) return
     const files = deps.fileService
     if (!files) throw new FinanceCashError('not_found')

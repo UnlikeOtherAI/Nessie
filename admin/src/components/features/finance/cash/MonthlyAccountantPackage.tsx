@@ -74,7 +74,8 @@ export function MonthlyAccountantPackage() {
     </li>)}</ul>}
     {period && <button className="admin-button admin-button-secondary justify-self-start" type="button"
       onClick={() => { void open('/finance/live/general-ledger/close') }}>{t('ledger.close')}</button>}
-    {checklist.data?.canDownload && <MonthEndEvidence key={checklist.data.teamId + month} month={month} canUse={canUse} />}
+    {checklist.data?.canDownload && <MonthEndEvidence key={checklist.data.teamId + month} month={month}
+      canUse={canUse} />}
     {checklist.data?.canDownload && <button className="admin-button admin-button-primary justify-self-start" type="button"
         disabled={busy || !model} onClick={() => { void save() }}>{t('cashReports.monthlyPackage')}</button>}
     {failed && <p role="alert">{t('cashReports.exportFailed')}</p>}

@@ -282,7 +282,8 @@ dbTest('a supplier XML receipt retains its bytes and original metadata under the
   assert.deepEqual(await readCashReceiptOriginal(db, scope, resultId, receiptFiles.files),
     { filename: source.filename, mime: source.mime, original: xml })
   const other = await teamActor()
-  await assert.rejects(readCashReceiptOriginal(db, { ...scope, teamId: other.tenant.teamId! }, resultId, receiptFiles.files))
+  await assert.rejects(readCashReceiptOriginal(db, { ...scope, teamId: other.tenant.teamId! },
+    resultId, receiptFiles.files))
   assert.throws(() => receiptBytes({ ...source, original: Buffer.from('wrong').toString('base64') }))
   assert.throws(() => receiptBytes({ ...source, filename: '../F-01.xml' }))
 })

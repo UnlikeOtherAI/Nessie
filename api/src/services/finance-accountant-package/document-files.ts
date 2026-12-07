@@ -27,7 +27,8 @@ export async function collectDocumentFiles(db: PrismaClient, actor: AuthorizedAc
   }
   const ticket = async (source: Source, id: string, attachmentId: string, holderId: string, expected?: string,
     pin?: { storageKey: string; sizeBytes: string }) => {
-    const original = await readRetainedTicket(db, actor, data.scope, attachmentId, holderId, model.originals, expected, pin)
+    const original = await readRetainedTicket(db, actor, data.scope, attachmentId, holderId,
+      model.originals, expected, pin)
     if (original.file) add({ source, id, ...original.file })
     checks.push(async () => { await original.recheck() })
   }
