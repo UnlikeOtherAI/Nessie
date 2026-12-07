@@ -3,6 +3,8 @@ import type { Surface } from './page-types'
 export const financeSurfaces: Surface[] = [
   { contextualList: true, depth: 0, pattern: /^\/finance$/, root: '/finance', section: 'finance', type: 'root' },
   { depth: 0, fillsViewport: true, pattern: /^\/finance\/live$/, root: '/finance', section: 'finance', type: 'root' },
+  { depth: 1, fillsViewport: true, pattern: /^\/finance\/live\/month-end$/, root: '/finance', section: 'finance', type: 'detail',
+    intent: { state: ['month'] }, parent: 'origin', parentOf: () => ({ label: 'Back to Finance', pathname: '/finance' }) },
   { depth: 1, pattern: /^\/finance\/live\/clients$/, root: '/finance', section: 'finance', type: 'detail',
     parent: 'origin', parentOf: () => ({ label: 'Back to Finance', pathname: '/finance' }) },
   { depth: 2, pattern: /^\/finance\/live\/clients\/([^/]+)\/([^/]+)\/([^/]+)\/([^/]+)\/([^/]+)$/,
@@ -56,7 +58,7 @@ export const financeSurfaces: Surface[] = [
     root: '/finance', section: 'finance', type: 'detail', intent: { state: ['client', 'throughSequence', 'knownThrough', 'effectiveThrough', 'proposal'] }, parent: 'origin',
     parentOf: match => ({ label: 'Back', pathname: '/finance/live/' + match[1] }),
     identityOf: match => 'finance-native:' + match[1] + ':' + match[2] },
-  { depth: 1, pattern: /^\/finance\/live(?:\/(?!cash\/[^/]+(?:\/[^/]+)?$)(?!general-ledger(?:$|\/[^/]+$|\/(?:accounts|journals)\/[^/]+$))(?!issuer$)(?!(?:invoices|credits|settlements)(?:$|\/[^/]+$))(?!(?:invoices|credits)\/preparations\/[^/]+$)(?!drafts(?:$|\/[^/]+$))(?!clients(?:$|\/[^/]+\/[^/]+\/[^/]+\/[^/]+\/[^/]+$)).*)$/, root: '/finance', section: 'finance', type: 'detail',
+  { depth: 1, pattern: /^\/finance\/live(?:\/(?!cash\/[^/]+(?:\/[^/]+)?$)(?!general-ledger(?:$|\/[^/]+$|\/(?:accounts|journals)\/[^/]+$))(?!issuer$|month-end$)(?!(?:invoices|credits|settlements)(?:$|\/[^/]+$))(?!(?:invoices|credits)\/preparations\/[^/]+$)(?!drafts(?:$|\/[^/]+$))(?!clients(?:$|\/[^/]+\/[^/]+\/[^/]+\/[^/]+\/[^/]+$)).*)$/, root: '/finance', section: 'finance', type: 'detail',
     parent: 'origin', parentOf: () => ({ label: 'Back to Finance', pathname: '/finance' }) },
   { depth: 1, pattern: /^\/finance\/(?!live$)([^/]+)$/, root: '/finance', section: 'finance', type: 'detail',
     fillsViewport: true, intent: { state: ['page', 'limit', 'receipt', 'reportSource', 'retailAccount',

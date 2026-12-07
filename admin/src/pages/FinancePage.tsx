@@ -4,6 +4,7 @@ import { FinanceCashAreaSchema } from '@nessie/schemas/finance-cash'
 import { BankWorkspace } from '../components/features/finance/bank/BankWorkspace'
 import { UnpaidBills } from '../components/features/finance/payables/UnpaidBills'
 import { unpaidBillsPath } from '../facades/finance-payables/model'
+import { MonthlyAccountantPackage } from '../components/features/finance/cash/MonthlyAccountantPackage'
 import { CashWorkspace } from '../components/features/finance/cash/CashWorkspace'
 import { CashTemplates } from '../components/features/finance/cash/CashTemplates'
 import { CashSchedules } from '../components/features/finance/cash/CashSchedules'
@@ -40,6 +41,7 @@ const FinancePageContent = () => {
   if (pathname === '/finance/live/cash/preferences') return <FinanceSettingsRedirect section="reporting" />
   if (pathname === generalLedgerPath + '/accounts/new') return <FinanceSettingsRedirect section="ledger" add="account" />
   if (pathname === '/finance' || pathname === '/finance/live') return <FinanceNativeHome />
+  if (pathname === '/finance/live/month-end') return <MonthlyAccountantPackage key={admission.identity} />
   if (pathname === generalLedgerPath || pathname.startsWith(generalLedgerPath + '/'))
     return <GeneralLedgerWorkspace key={admission.identity + pathname + (pathname.endsWith('/sources') ? search : '')} />
   if (pathname === unpaidBillsPath) return <UnpaidBills key={admission.identity} />

@@ -121,7 +121,8 @@
       "V časti <strong>Financie</strong> nájdite <strong>Zostatky pokladne</strong> a zvoľte <strong>Výkazy</strong>. Nastavte <strong>Od</strong> a <strong>Do</strong>, voliteľne zvoľte výkaznú menu a vyberte <strong>Použiť obdobie</strong>.",
       "Skontrolujte zostatky účtov ku koncovému dátumu vrátane archivovaných účtov. <strong>Peňažné toky</strong> zobrazujú príjmy, platby a čistý pohyb v každej pôvodnej mene. Prevody sa objavia v zdrojových záznamoch a nezapočítavajú sa do súčtov peňažných tokov. Opravy sa zohľadňujú k dátumu opravy.",
       "Zvoľte súčet v mene, ktorým sa filtrujú <strong>Zdrojové záznamy</strong>, a potom otvorte záznam a zobrazte si jeho podrobnosti. Prepočítané súčty používajú uložené kurzy pre presný dátum záznamu a zobrazujú, koľko záznamov bolo vylúčených.",
-      "V časti <strong>Export pre účtovníka</strong> zvoľte <strong>Uzamknúť export</strong>. Vedľa uloženej časovej pečiatky stiahnite CSV alebo JSON. Ak chcete tie isté údaje stiahnuť neskôr, znova otvorte to isté obdobie a použite uložený export. Export obsahuje pokladničné záznamy za vybrané obdobie."
+      "V časti <strong>Export pre účtovníka</strong> zvoľte <strong>Uzamknúť export</strong>. Vedľa uloženej časovej pečiatky stiahnite CSV alebo JSON. Ak chcete tie isté údaje stiahnuť neskôr, znova otvorte to isté obdobie a použite uložený export. Export obsahuje pokladničné záznamy za vybrané obdobie.",
+      "<strong>Mesačná uzávierka</strong> → ZIP. Pred odovzdaním skontrolujte v súbore manifest.json verziu modelu, priložené originály a chýbajúce doklady."
     ],
     "after": [
       "Export obsahuje údaje o bankových výpisoch končiacich vo vybranom období a odkazy na ich originály. Ak sú k dispozícii, zahŕňa pohľadávky a dodávateľské faktúry až do koncového dátumu. Export uvádza všetky sekcie, ktoré nemohol zahrnúť. Na stiahnutie uloženého exportu s pohľadávkami potrebujete prístup k týmto záznamom.",

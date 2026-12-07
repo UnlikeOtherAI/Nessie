@@ -14,11 +14,15 @@ import type { RouteDeps } from './types.js'
 const EmptyQuery = z.object({}).strict()
 const BASE = '/api/finance/clients'
 
+export const financeClientServiceFor = (deps: RouteDeps) => createFinanceClientService({
+  prisma: deps.prisma, encryptionKeyRing: deps.encryptionKeyRing,
+  secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
+  deepCrm: deepCrmConnectionFor(deps),
+})
+
 /** CRM reads only; the namespace transition is installation reference metadata, never a provider write. */
 export const registerFinanceClientRoutes = (app: FastifyInstance, deps: RouteDeps,
-  service = createFinanceClientService({ prisma: deps.prisma, encryptionKeyRing: deps.encryptionKeyRing,
-    secretResolver: createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing),
-    deepCrm: deepCrmConnectionFor(deps) })) => {
+  service = financeClientServiceFor(deps)) => {
   const actorFor = async (request: FastifyRequest, reply: FastifyReply, mutation = false) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply) || !await deps.requireSuperAdmin(actor, reply)

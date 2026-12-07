@@ -121,7 +121,8 @@
       "Jaotises <strong>Rahandus</strong> leidke <strong>Kassasaldod</strong> ja valige <strong>Aruanded</strong>. Määrake <strong>Alates</strong> ja <strong>Kuni</strong>, valige soovi korral aruandlusvaluuta ja valige <strong>Rakenda periood</strong>.",
       "Kontrollige kontosaldosid kuni lõppkuupäevani, kaasa arvatud arhiveeritud kontod. <strong>Rahavoog</strong> näitab laekumisi, väljamakseid ja netoliikumist igas algses valuutas. Ülekanded kuvatakse allikakannetes ja jäävad rahavoo kogusummadest välja. Parandused arvestatakse parandamise kuupäeval.",
       "Valige valuutasumma, et filtreerida <strong>Allikakandeid</strong>, ja avage kanne, et näha selle üksikasju. Teisendatud summad kasutavad täpse kandekuupäeva salvestatud kursse ning näitavad, mitu kannet on välja jäetud.",
-      "Jaotises <strong>Raamatupidaja eksport</strong> valige <strong>Külmuta eksport</strong>. Laadige salvestatud ajatempli kõrvalt alla CSV või JSON. Sama andmestiku hilisemaks allalaadimiseks avage sama periood uuesti ja kasutage salvestatud külmutatud koopiat. Eksport hõlmab valitud perioodi kassakandeid."
+      "Jaotises <strong>Raamatupidaja eksport</strong> valige <strong>Külmuta eksport</strong>. Laadige salvestatud ajatempli kõrvalt alla CSV või JSON. Sama andmestiku hilisemaks allalaadimiseks avage sama periood uuesti ja kasutage salvestatud külmutatud koopiat. Eksport hõlmab valitud perioodi kassakandeid.",
+      "<strong>Kuu lõpp</strong> → ZIP. Enne jagamist kontrollige failist manifest.json mudeli versiooni, lisatud originaale ja puuduvaid tõendeid."
     ],
     "after": [
       "Eksport sisaldab valitud perioodi lõppevate pangaväljavõtete andmeid ja linke nende originaalidele. Kui andmed on saadaval, sisaldab eksport nõudeid ja tarnijate arveid kuni lõppkuupäevani. Eksport loetleb kõik jaotised, mida ei õnnestunud lisada. Salvestatud ekspordi allalaadimiseks, mis sisaldab nõudeid, peate omama juurdepääsu nendele kirjetele.",
