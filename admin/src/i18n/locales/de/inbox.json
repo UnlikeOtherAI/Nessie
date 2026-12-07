@@ -23,7 +23,13 @@
     "loadError": "Ungelesene Nachrichten konnten nicht geladen werden.",
     "loading": "Ungelesene Nachrichten werden geladen…",
     "allCaughtUp": "Du bist auf dem neuesten Stand",
-    "emptyDescription": "Im Moment ist hier nichts, das deine Aufmerksamkeit braucht."
+    "channelsHeading": "Ungelesene Kanäle",
+    "emptyDescription": "Im Moment ist hier nichts, das deine Aufmerksamkeit braucht.",
+    "filterBySection": "Ungelesene Kanäle filtern",
+    "markRead": "Als gelesen markieren",
+    "openConversation": "Unterhaltung öffnen",
+    "openTriage": "Alle ungelesenen anzeigen",
+    "selectPreview": "Wähle eine ungelesene Unterhaltung für die Vorschau."
   },
   "threads": {
     "title": "Threads",

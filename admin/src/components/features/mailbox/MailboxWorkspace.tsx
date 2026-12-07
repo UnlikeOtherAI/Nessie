@@ -39,16 +39,33 @@ export type MailboxThreadSummary = Pick<
   | 'snippet'
   | 'subject'
 > & {
+  /** Account pill when merging multiple accounts in All Inboxes. */
+  accountBadge?: string
+  accountScope?: 'personal' | 'shared'
+  flagged?: boolean
+  forwarded?: boolean
   /** Connected providers can expose this without changing the row renderer. */
   hasAttachments?: boolean
+  replied?: boolean
   /** Weight and a dot show it; a word says it to assistive tech and forced colours. */
   unread?: boolean
 }
 
+export type MailboxQuickAction =
+  | 'archive'
+  | 'flag'
+  | 'mark_read'
+  | 'mark_unread'
+  | 'trash'
+  | 'unflag'
+
 type MailboxThreadListProps = {
   ariaLabel?: string
+  onQuickAction?: (threadId: string, action: MailboxQuickAction) => void
   onSelect: (threadId: string) => void
+  onToggleSelect?: (threadId: string) => void
   selectedId?: string
+  selectedIds?: ReadonlySet<string>
   threads: readonly MailboxThreadSummary[]
 }
 
@@ -122,8 +139,11 @@ export const MailboxWorkspace = ({
  */
 export const MailboxThreadList = ({
   ariaLabel,
+  onQuickAction,
   onSelect,
+  onToggleSelect,
   selectedId,
+  selectedIds,
   threads,
 }: MailboxThreadListProps) => {
   const { t, i18n } = useTranslation('mailConnections')
@@ -144,18 +164,20 @@ export const MailboxThreadList = ({
         // thread. Otherwise keyboard users cannot enter a fresh mailbox.
         const tabStop = selected || (!selectedId && index === 0)
         const unread = Boolean(thread.unread)
-        return (
+        const checked = Boolean(selectedIds?.has(thread.id))
+        const rowButton = (
           <button
             aria-selected={selected}
             className={[
-              'flex w-full gap-2 border-b border-[color:var(--sep)] py-2.5 pl-2 pr-3 text-left',
+              'flex min-w-0 flex-1 gap-2 py-2.5 pl-2 pr-3 text-left',
+              !onToggleSelect && !onQuickAction ? 'w-full border-b border-[color:var(--sep)]' : '',
               // The Inbox's selected row: the hover surface and an accent edge.
               selected
                 ? 'bg-[color:var(--overlay)] shadow-[inset_2px_0_0_var(--accent)]'
                 : 'hover:bg-[color:var(--overlay)]',
             ].join(' ')}
             id={`mailbox-thread-${thread.id}`}
-            key={thread.id}
+            key={onToggleSelect || onQuickAction ? undefined : thread.id}
             onClick={() => onSelect(thread.id)}
             onKeyDown={(event) => {
               if (event.key === 'ArrowDown') {
@@ -175,7 +197,7 @@ export const MailboxThreadList = ({
               className={`mt-[7px] h-2 w-2 shrink-0 rounded-full ${unread ? 'bg-[color:var(--accent)]' : ''}`}
             />
             <span className="min-w-0 flex-1">
-              <span className="flex items-baseline gap-2 leading-5">
+              <span className="flex items-baseline gap-1.5 leading-5">
                 <span
                   className={`min-w-0 truncate text-sm text-[color:var(--tx)] ${unread ? 'font-semibold' : 'font-medium'}`}
                   title={thread.participants.join(', ')}
@@ -186,6 +208,21 @@ export const MailboxThreadList = ({
                   <span className="shrink-0 text-xs text-[color:var(--tx3)]">
                     <span aria-hidden="true">({thread.messageCount})</span>
                     <span className="sr-only">{t('mail.messageCount', { count: thread.messageCount })}</span>
+                  </span>
+                ) : null}
+                {thread.flagged ? (
+                  <span className="shrink-0 text-[color:var(--warn,#d97706)]" title={t('mail.actions.flagged')}>
+                    <Icon name="star" size="xs" />
+                  </span>
+                ) : null}
+                {thread.replied ? (
+                  <span className="shrink-0 text-[color:var(--tx3)]" title={t('mail.actions.replied')}>
+                    <Icon name="reply" size="xs" />
+                  </span>
+                ) : null}
+                {thread.forwarded ? (
+                  <span className="shrink-0 text-[color:var(--tx3)]" title={t('mail.actions.forwarded')}>
+                    <Icon name="arrowRight" size="xs" />
                   </span>
                 ) : null}
                 <time
@@ -205,6 +242,12 @@ export const MailboxThreadList = ({
                 >
                   {thread.subject || t('mail.noSubject')}
                 </span>
+                {thread.accountBadge ? (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded bg-[color:var(--surface)] px-1.5 py-0.5 text-[10px] text-[color:var(--tx3)]">
+                    {thread.accountScope === 'personal' ? <Icon name="lock" size="xs" /> : null}
+                    <span className="max-w-[7rem] truncate">{thread.accountBadge}</span>
+                  </span>
+                ) : null}
                 {thread.hasAttachments
                   ? <Icon className="text-[color:var(--tx3)]" name="paperclip" size="sm" title={t('mail.hasAttachments')} />
                   : null}
@@ -225,6 +268,71 @@ export const MailboxThreadList = ({
               ) : null}
             </span>
           </button>
+        )
+
+        if (!onToggleSelect && !onQuickAction) return rowButton
+
+        return (
+          <div
+            className={[
+              'group relative flex items-stretch border-b border-[color:var(--sep)]',
+              checked ? 'bg-[color:var(--overlay-weak)]' : '',
+            ].join(' ')}
+            key={thread.id}
+          >
+            {onToggleSelect ? (
+              <label className="flex shrink-0 cursor-pointer items-start pl-2.5 pt-3">
+                <input
+                  aria-label={t('mail.selectThread', { subject: thread.subject || t('mail.noSubject') })}
+                  checked={checked}
+                  className="h-4 w-4 cursor-pointer rounded accent-[var(--accent)]"
+                  onChange={() => onToggleSelect(thread.id)}
+                  type="checkbox"
+                />
+              </label>
+            ) : null}
+            {rowButton}
+            {onQuickAction ? (
+              <div className="hidden shrink-0 items-center gap-0.5 pr-1.5 group-focus-within:flex group-hover:flex">
+                <button
+                  aria-label={t(thread.flagged ? 'mail.actions.unflag' : 'mail.actions.flag')}
+                  className="comms-icon-button"
+                  onClick={() => onQuickAction(thread.id, thread.flagged ? 'unflag' : 'flag')}
+                  title={t(thread.flagged ? 'mail.actions.unflag' : 'mail.actions.flag')}
+                  type="button"
+                >
+                  <Icon name="star" size="xs" />
+                </button>
+                <button
+                  aria-label={t(unread ? 'mail.actions.markRead' : 'mail.actions.markUnread')}
+                  className="comms-icon-button"
+                  onClick={() => onQuickAction(thread.id, unread ? 'mark_read' : 'mark_unread')}
+                  title={t(unread ? 'mail.actions.markRead' : 'mail.actions.markUnread')}
+                  type="button"
+                >
+                  <Icon name={unread ? 'check' : 'mail'} size="xs" />
+                </button>
+                <button
+                  aria-label={t('mail.actions.archive')}
+                  className="comms-icon-button"
+                  onClick={() => onQuickAction(thread.id, 'archive')}
+                  title={t('mail.actions.archive')}
+                  type="button"
+                >
+                  <Icon name="archive" size="xs" />
+                </button>
+                <button
+                  aria-label={t('mail.actions.trash')}
+                  className="comms-icon-button"
+                  onClick={() => onQuickAction(thread.id, 'trash')}
+                  title={t('mail.actions.trash')}
+                  type="button"
+                >
+                  <Icon name="trash" size="xs" />
+                </button>
+              </div>
+            ) : null}
+          </div>
         )
       })}
     </div>

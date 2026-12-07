@@ -103,6 +103,8 @@
     "label": "Focus"
   },
   "sidebar": {
+    "inbox": "Inbox",
+    "markInboxSectionRead": "Mark section read",
     "threads": "Threads",
     "unreadMessages": "Unread messages",
     "calendars": "Calendars",

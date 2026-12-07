@@ -15,6 +15,9 @@ export const channelKeys = {
   webhooks: (channelId?: string) => ['channels', channelId, 'webhooks'] as const,
   messageSearch: (channelId: string | undefined, query: string) =>
     ['channels', channelId, 'messages', 'search', query] as const,
+  inboxUnread: ['channels', 'inbox', 'unread'] as const,
+  inboxThreads: (input: { cursor?: string; unread?: boolean } = {}) =>
+    ['channels', 'inbox', 'threads', input] as const,
 }
 
 export const referenceListKeys = {

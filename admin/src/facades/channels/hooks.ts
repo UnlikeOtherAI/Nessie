@@ -320,3 +320,11 @@ export const useSetConversationStart = () => {
     },
   })
 }
+
+export {
+  useChannelsInboxThreads,
+  useChannelsInboxUnread,
+  useMarkChannelsInboxRead,
+  type ChannelsInboxThreadItem,
+  type ChannelsInboxThreadsPage,
+} from './inbox-hooks'

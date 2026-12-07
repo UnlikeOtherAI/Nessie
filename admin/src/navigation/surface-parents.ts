@@ -1,6 +1,7 @@
 import type { SurfaceParent } from './page-types'
 
 export const toChannels = (): SurfaceParent => ({ label: 'Back to Channels', pathname: '/channels' })
+export const toChannelsInbox = (): SurfaceParent => ({ label: 'Back to Inbox', pathname: '/channels/inbox' })
 export const toProjects = (): SurfaceParent => ({ label: 'Back to Projects', pathname: '/projects' })
 export const toDev = (): SurfaceParent => ({ label: 'Back to Dev', pathname: '/dev' })
 export const toKnowledge = (): SurfaceParent => ({ label: 'Back to Knowledge', pathname: '/knowledge-base' })
