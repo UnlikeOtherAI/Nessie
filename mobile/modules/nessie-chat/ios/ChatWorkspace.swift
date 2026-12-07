@@ -24,7 +24,11 @@ struct ChatWorkspace: View {
       GeometryReader { geometry in
         NavigationStack(path: presentation) {
           palette.list.navigationDestination(for: String.self) { path in
-            NativeChatPage(api: api, path: path, action: action)
+            if ClientsRoute(path: path) != nil {
+              ClientsPage(api: api, path: path, action: action)
+            } else {
+              NativeChatPage(api: api, path: path, action: action)
+            }
           }
         }
         .frame(height: max(0, geometry.size.height - palette.clearance))

@@ -6,6 +6,7 @@ import {
   nativePhoneTabBarClearanceScript,
   nativePushPathScript,
   nativeShellInfoScript,
+  readNativeClientsSections,
 } from './native-shell'
 import { TABS } from './tabs'
 
@@ -225,3 +226,23 @@ for (const formFactor of ['ipad', 'tablet'] as const) {
     assert.equal(shell.tabletToolbar, true)
   })
 }
+
+test('a build with the native stack advertises the Clients sections it draws, and only then', () => {
+  const base = {
+    appIcon: null, bottomInset: 34, clientId: 'client-id', formFactor: 'phone' as const, pendingPushPath: null,
+    platform: 'ios', voiceCall: false, connectorAuthorizationAcknowledgement: true, fileExport: true,
+    authCallbackUrl: 'nessie://auth/callback', app: 'nessie', chatPreview: true, chatApiOrigin: 'https://api.example',
+  }
+  const shell = (info: Partial<typeof base> & { nativeStack?: boolean; nativeClients?: string[] }) =>
+    runShellScript(nativeShellInfoScript({ ...base, ...info })).window.__nessieNativeShell as Record<string, unknown>
+  assert.deepEqual(shell({ nativeStack: true, nativeClients: ['outbox', 'calendar'] }).nativeClients, ['outbox', 'calendar'])
+  assert.equal('nativeClients' in shell({ nativeStack: false, nativeClients: ['outbox'] }), false)
+  assert.equal('nativeClients' in shell({ nativeStack: true, nativeClients: [] }), false)
+  assert.equal('nativeClients' in shell({ nativeStack: true, chatPreview: false, nativeClients: ['outbox'] }), false)
+})
+
+test('only well-formed Clients section names leave the module', () => {
+  assert.deepEqual(readNativeClientsSections(['outbox', 'outbox', 'crmSettings', '../x', 7, '']), ['outbox', 'crmSettings'])
+  assert.deepEqual(readNativeClientsSections('outbox'), [])
+  assert.deepEqual(readNativeClientsSections(undefined), [])
+})

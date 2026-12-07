@@ -33,6 +33,7 @@ struct ChatPageIdentity {
   var root: String? { parts.count > 5 && parts[2] == "threads" && parts[4] == "replies" ? parts[5] : nil }
 
   var title: String {
+    if let clients = ClientsRoute(path: path) { return clients.defaultTitle }
     if parts == ["threads"] { return L("Threads") }
     if parts == ["unread-messages"] { return L("Unread messages") }
     if parts == ["alerts"] { return L("Alerts") }

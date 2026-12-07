@@ -17,6 +17,7 @@ import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 
 import { NATIVE_INFO_RE, NATIVE_ROOM_RE, NATIVE_UUID_RE } from './native-chat-location'
+import { isNativeClientsRoute } from './native-clients-routes'
 
 const NativeConversationSections = lazy(() => import('../../components/features/channels/NativeConversationSections')
   .then(module => ({ default: module.NativeConversationSections })))
@@ -31,7 +32,9 @@ export function isNativePhoneChatRoute(path: string) {
   const clean = path.split('?')[0] ?? ''
   return supportsNativeChat() && (clean === '/channels/new' || clean === '/threads'
     || clean === '/unread-messages' || clean === '/alerts'
-    || room.test(clean) || roomSection.test(clean) || roomInfo.test(clean) || roomTools.test(clean))
+    || room.test(clean) || roomSection.test(clean) || roomInfo.test(clean) || roomTools.test(clean)
+    // The Clients sections the installed build draws itself (native-clients-routes.ts).
+    || isNativeClientsRoute(clean))
 }
 
 const draftScopes = new WeakSet<AbortSignal>()

@@ -9,6 +9,7 @@ import { installNativeChatDictation } from '../lib/native-chat-dictation-install
 import type { NativeShellPresentation } from './native-shell-presentation'
 import { nativeChatApiOrigin, nativeChatGrant } from '../lib/native-chat-origin'
 import { ADMIN_URL, APP_VARIANT } from '../app-variant'
+import { readNativeClientsSections } from '../lib/native-shell'
 import { nativeReadableForeground } from '../lib/native-readable-foreground'
 import {
   NATIVE_STACK_IDLE, parseNativeStackTop, type NativeStackMessage, type NativeStackTop,
@@ -41,6 +42,12 @@ export const chatPreviewEnabled = Boolean(chatModule && chatApiOrigin)
  */
 export const nativeStackEnabled = chatPreviewEnabled && Platform.OS === 'ios'
   && chatModule?.phoneStackVersion === 1 && typeof chatModule.stackMessage === 'function'
+/**
+ * The Clients sections this build draws natively (modules/nessie-chat/ios/Clients).
+ * Only a build with the native stack pushes them, so none are offered without it.
+ */
+export const nativeClientsSections: string[] = nativeStackEnabled
+  ? readNativeClientsSections(chatModule?.clientsSections) : []
 export const sendNativeStack = (message: NativeStackMessage): void => {
   if (nativeStackEnabled) chatModule?.stackMessage?.(JSON.stringify(message))
 }

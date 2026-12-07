@@ -55,6 +55,9 @@ public final class NessieChatModule: Module {
     // One system navigation stack for every phone screen, web ones included (PhoneStack.swift).
     Constant("phoneStackVersion") { 1 }
     Constant("padStackVersion") { 1 }
+    // The Clients sections this build draws natively (Clients/ClientsRoute.swift). The shell
+    // advertises them to the page, which routes only those addresses to native screens.
+    Constant("clientsSections") { ClientsSection.nativeSections }
     Function("stackMessage") { (json: String) in
       DispatchQueue.main.async { PhoneStackHost.receive(json) }
     }
@@ -435,6 +438,11 @@ private func updateChatPalette(_ palette: ChatPalette, _ values: [String: String
 
 func L(_ key: String) -> String {
   localizedChat.withLock { $0.text(key) }
+}
+
+/// A string from a named catalogue in the same bundle and language as `L` (see `LC`).
+func localizedText(_ key: String, table: String) -> String {
+  localizedChat.withLock { $0.text(key, table: table) }
 }
 
 func repliesLabel(_ count: Int) -> String {

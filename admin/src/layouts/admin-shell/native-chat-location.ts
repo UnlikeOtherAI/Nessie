@@ -1,3 +1,5 @@
+import { nativeClientsSectionOf } from './native-clients-routes'
+
 const UUID = '[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}'
 export const NATIVE_UUID_RE = new RegExp(`^${UUID}$`, 'i')
 export const NATIVE_ROOM_RE = new RegExp(`^/channels/${UUID}(?:/threads/${UUID}(?:/replies/${UUID})?)?/?$`, 'i')
@@ -5,6 +7,8 @@ export const NATIVE_INFO_RE = new RegExp(`^/channels/${UUID}(?:/threads/${UUID})
 
 function hasAllowedNativeQuery(path: string, search: string): boolean {
   if (!search) return true
+  // A native Clients screen reads its own query and ignores what it does not know.
+  if (nativeClientsSectionOf(path)) return true
   const alerts = path === '/alerts'
   const info = !alerts && NATIVE_INFO_RE.test(path)
   const room = !alerts && !info && NATIVE_ROOM_RE.test(path)

@@ -26,6 +26,11 @@ export type NativeShellInfo = {
   chatPreview?: 2
   /** This shell presents every phone screen, web ones included, in one system navigation stack. */
   nativeStack?: 1
+  /**
+   * The Clients sections this build draws natively, by wire name
+   * (`NativeClientsSection`, layouts/admin-shell/native-clients-routes.ts).
+   */
+  nativeClients?: string[]
   projectShortcuts?: boolean
   navigationTabs?: boolean
   navigation?: 'sidebar' | 'tabs'
@@ -126,6 +131,18 @@ export const nativeStackForm = (info = readNativeShellInfo()): 'phone' | 'pad' |
 }
 
 export const supportsNativeStack = (info = readNativeShellInfo()): boolean => nativeStackForm(info) !== null
+
+/**
+ * The Clients sections an installed build draws as native screens. Only a build
+ * that hands chat to the same API and presents the native stack is trusted with
+ * them, so an older or mismatched shell keeps every Clients page on the web.
+ */
+export const nativeClientsSections = (info = readNativeShellInfo()): ReadonlySet<string> => {
+  if (!info || !Array.isArray(info.nativeClients) || !supportsNativeStack(info) || !supportsNativeChat(info)) {
+    return new Set()
+  }
+  return new Set(info.nativeClients.filter((section): section is string => typeof section === 'string'))
+}
 
 /**
  * The interface app an installed app is: Nessie Family is the family
