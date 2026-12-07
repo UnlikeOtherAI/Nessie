@@ -13,6 +13,7 @@ const peopleBlock = Prisma.sql`CASE
   WHEN EXISTS (SELECT 1 FROM jsonb_array_elements(m.command->'snapshots') s WHERE
     EXISTS (SELECT 1 FROM payroll_time_days d WHERE d.book_id=m.book_id AND d.term_id::text=s->>'termId')
     OR EXISTS (SELECT 1 FROM payroll_time_rates r WHERE r.book_id=m.book_id AND r.term_id::text=s->>'termId')
+    OR EXISTS (SELECT 1 FROM payroll_terms t WHERE t.book_id=m.book_id AND t.replaces_term_id::text=s->>'termId')
     OR (s->>'created'='true' AND (
       EXISTS (SELECT 1 FROM payroll_terms t WHERE t.book_id=m.book_id AND t.employee_id::text=s->>'employeeId'
         AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(m.command->'snapshots') own WHERE own->>'termId'=t.id::text))
