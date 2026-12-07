@@ -91,7 +91,7 @@
   "employerContributions": "Odvody zaměstnavatele",
   "employerCost": "Celkové náklady zaměstnavatele",
   "apply": "Použít tyto částky",
-  "denied": "Potřebujete přístup ke mzdám tohoto týmu. Obraťte se na správce přístupu k financím.",
+  "denied": "Obraťte se na správce týmu, který smí přidělovat mzdové role, nebo na správce platformy.",
   "unavailable": "Mzdové údaje se nepodařilo načíst. Zkuste to znovu.",
   "changed": "Záznam se změnil. Před uložením zkontrolujte aktuální částky.",
   "notFound": "Tento mzdový záznam není dostupný.",

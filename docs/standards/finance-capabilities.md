@@ -221,3 +221,9 @@ authorize the assignment. The person must currently administer that exact team.
 The editor records one ordinary allow rule per assigned action and recipient. It removes only
 its own grants, records changes in the audit chain, and refuses stale edits. Independently
 authored grants and denials still govern each read and write. No role or delegation is seeded.
+
+### Payroll role delegation
+
+In the selected team's Access rules, a platform administrator may grant **Bind** on Payroll setup to a named user or role. An active team owner or administrator with this grant can assign the payroll roles for which they hold every unconditional team permission. Cash delegation grants no payroll authority. A department-limited approver can delegate only setup, subject to its separate grants. A person cannot assign roles to themselves. Administrators without delegation see who can help in Finance settings › Access.
+
+The Access form accepts several payroll roles per team member. Manager and setup can be assigned together. An approver with another role keeps their approval departments. Preparation and approval of a version remain subject to the run's recorded independent-approval rule. Existing single-role grants retain their rule identifiers. Independently authored rules remain subject to their own conditions and denials.

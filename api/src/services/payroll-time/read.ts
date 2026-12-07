@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { PayrollTimePageSchema, PayrollTimeRatesSchema } from '@nessie/schemas/finance-payroll-time'
-import { approvalLimits } from '../payroll-setup/approvals.js'
+import { payrollVisibilityLimit } from '../payroll-setup/approvals.js'
 import { includesTimeDay, periodTimeTerms } from './scope.js'
 import { missing } from '../finance-payroll/records.js'
 import { isoDay, latestDays, timeHours, timeLeave } from './days.js'
@@ -19,7 +19,7 @@ export async function readTime(db: PrismaClient, viewer: TimeViewer, query: Time
   return db.$transaction(
     async (tx) => {
       const { scope: book, subject, manager } = viewer
-      const limits = subject === undefined ? await approvalLimits(tx, book, viewer.actorId) : null
+      const limits = subject === undefined ? await payrollVisibilityLimit(tx, book, viewer.actorId, true) : null
       const departments = query.department
         ? limits === null || limits.includes(query.department) ? [query.department] : []
         : limits

@@ -1941,11 +1941,12 @@
     "sensitive": "Ce rôle peut donner accès à la rémunération d’autres personnes."
   },
   "payrollRoles": {
-    "title": "Rôle de paie",
+    "title": "Rôles de paie",
     "manager": "Gestionnaire de paie",
     "approver": "Approbateur de paie",
     "setup": "Paramétrage de la paie",
     "accountant": "Comptable (lecture seule)",
-    "all": "Tous les services, y compris les personnes sans service"
+    "all": "Tous les services, y compris les personnes sans service",
+    "help": "Adressez-vous à un administrateur d’équipe autorisé à attribuer les rôles de paie ou à un administrateur de la plateforme."
   }
 }

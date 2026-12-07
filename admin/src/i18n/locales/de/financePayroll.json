@@ -91,7 +91,7 @@
   "employerContributions": "Arbeitgeberbeiträge",
   "employerCost": "Gesamtkosten des Arbeitgebers",
   "apply": "Diese Beträge übernehmen",
-  "denied": "Sie benötigen Zugriff auf die Lohnabrechnung dieses Teams. Wenden Sie sich an die Finanzverwaltung.",
+  "denied": "Wenden Sie sich an einen Teamadministrator mit Berechtigung zur Vergabe von Lohnabrechnungsrollen oder an einen Plattformadministrator.",
   "unavailable": "Lohndaten konnten nicht geladen werden. Erneut versuchen.",
   "changed": "Der Datensatz hat sich geändert. Vor dem Speichern die aktuellen Zahlen prüfen.",
   "notFound": "Dieser Lohndatensatz ist nicht verfügbar.",

@@ -91,7 +91,7 @@
   "employerContributions": "Cotizaciones empresariales",
   "employerCost": "Coste total para la empresa",
   "apply": "Usar estos importes",
-  "denied": "Solicite acceso a las nóminas del equipo a quien gestione los permisos de Finanzas.",
+  "denied": "Pida ayuda a un administrador del equipo autorizado para asignar roles de nóminas o a un administrador de la plataforma.",
   "unavailable": "No se han podido leer las nóminas. Inténtelo de nuevo.",
   "changed": "El registro ha cambiado. Revise los importes actuales antes de guardar.",
   "notFound": "Este registro de nómina no está disponible.",

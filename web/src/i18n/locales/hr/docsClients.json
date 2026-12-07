@@ -3,7 +3,7 @@
     "title": "Postavljanje poslodavaca i odjela",
     "text": [
       "U izborniku <strong>Administracija › Financije › Poslodavci i odjeli</strong> dodajte poslodavca i odaberite njegovu državu prije unošenja pravnih podataka. U modulu <strong>Obračun plaća</strong> postavite datum stupanja na snagu i odredite je li potrebno odobrenje druge osobe. Dodajte odjele i njihove šifre troškova.",
-      "U odjeljku Administracija › Financije › Pristup administrator platforme može članu tima dodijeliti ulogu za obračun plaća. Za osobu koja odobrava odaberite pojedine ili sve odjele. Za uklanjanje uloge odaberite opciju bez uloge i spremite promjenu."
+      "U odjeljku Administracija › Financije › Pristup ovlašteni administrator tima ili administrator platforme odabire člana tima i označava njegove uloge za obračun plaća. Za odobravanje odaberite pojedine ili sve odjele. Za uklanjanje uloge uklonite kvačicu i spremite promjenu."
     ]
   },
   "financePayrollTime": {

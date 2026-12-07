@@ -1941,11 +1941,12 @@
     "sensitive": "Giving a pay role can let this person see what other people are paid."
   },
   "payrollRoles": {
-    "title": "Payroll role",
+    "title": "Payroll roles",
     "manager": "Payroll manager",
     "approver": "Payroll approver",
     "setup": "Payroll setup",
     "accountant": "Accountant (read only)",
-    "all": "All departments, including people without a department"
+    "all": "All departments, including people without a department",
+    "help": "Ask a team administrator with permission to assign payroll roles, or a platform administrator."
   }
 }

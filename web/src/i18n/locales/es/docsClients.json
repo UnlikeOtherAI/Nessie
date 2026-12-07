@@ -3,7 +3,7 @@
     "title": "Empleadores y departamentos",
     "text": [
       "En Administración › Finanzas, abra <strong>Empleadores y departamentos</strong>. Elija el país antes de introducir los datos legales y el día de pago. Añada departamentos con sus códigos de coste. En <strong>Nóminas</strong>, indique desde cuándo se aplican los cambios y si debe aprobar una segunda persona. Cada nómina conserva su regla de aprobación.",
-      "En Administración › Finanzas › Acceso, un administrador de la plataforma puede asignar un rol de nóminas a un miembro del equipo. Para la aprobación, seleccione departamentos concretos o todos los departamentos. Para retirar la asignación, seleccione la opción sin rol y guarde."
+      "En Administración › Finanzas › Acceso, seleccione un miembro del equipo y marque sus roles de nóminas. Puede guardar la asignación un administrador del equipo autorizado para delegarlos o un administrador de la plataforma. Para la aprobación, elija departamentos concretos o todos. Para retirar un rol, desmárquelo y guarde el cambio."
     ]
   },
   "financePayrollTime": {

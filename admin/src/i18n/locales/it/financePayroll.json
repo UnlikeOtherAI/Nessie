@@ -91,7 +91,7 @@
   "employerContributions": "Contributi del datore di lavoro",
   "employerCost": "Costo totale aziendale",
   "apply": "Usa questi importi",
-  "denied": "Per le paghe del team chiedi accesso a chi gestisce le autorizzazioni di Finanza.",
+  "denied": "Rivolgiti a un amministratore del team con il permesso di assegnare i ruoli per le paghe o a un amministratore della piattaforma.",
   "unavailable": "Impossibile leggere le paghe. Riprova.",
   "changed": "Il record è cambiato. Verifica gli importi aggiornati prima di salvare.",
   "notFound": "Questo record paga non è disponibile.",

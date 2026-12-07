@@ -3,7 +3,7 @@
     "title": "Werkgevers en afdelingen instellen",
     "text": [
       "Voeg in <strong>Admin › Financiën › Werkgevers en afdelingen</strong> een werkgever toe en kies het land voordat u de juridische gegevens invoert. Stel in <strong>Loonadministratie</strong> de ingangsdatum in en geef aan of een tweede persoon goedkeuring moet verlenen. Voeg de afdelingen en hun kostencodes toe.",
-      "Onder Beheer › Financiën › Toegang kan een platformbeheerder een teamlid een rol voor de salarisadministratie geven. Selecteer voor een goedkeurder bepaalde afdelingen of alle afdelingen. Om de rol in te trekken, kiest u de optie zonder toegewezen rol en slaat u de wijziging op."
+      "Onder Beheer › Financiën › Toegang kan een bevoegde teambeheerder of platformbeheerder een teamlid kiezen en salarisrollen aanvinken. Kies voor goedkeuring specifieke afdelingen of alle afdelingen. Om een rol in te trekken, verwijdert u het vinkje en slaat u de wijziging op."
     ]
   },
   "financePayrollTime": {

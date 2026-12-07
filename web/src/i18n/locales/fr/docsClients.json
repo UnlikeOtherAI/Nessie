@@ -3,7 +3,7 @@
     "title": "Employeurs et services",
     "text": [
       "Dans Administration › Finance, ouvrez <strong>Employeurs et services</strong>. Choisissez le pays avant de saisir les informations légales et la date de paie. Ajoutez les services et leurs codes analytiques. Dans <strong>Paie</strong>, fixez la date d’effet des changements et indiquez si une deuxième personne doit approuver. Chaque cycle conserve sa règle d’approbation.",
-      "Dans Administration › Finances › Accès, un administrateur de la plateforme peut attribuer un rôle de paie à un membre de l’équipe. Pour un approbateur, sélectionnez certains services ou tous les services. Pour retirer cette attribution, choisissez l’option sans rôle et enregistrez."
+      "Dans Administration › Finances › Accès, sélectionnez un membre de l’équipe et cochez ses rôles de paie. Un administrateur d’équipe autorisé à déléguer ces rôles ou un administrateur de la plateforme peut enregistrer l’attribution. Pour les approbations, choisissez certains services ou tous les services. Pour retirer un rôle, décochez-le et enregistrez."
     ]
   },
   "financePayrollTime": {

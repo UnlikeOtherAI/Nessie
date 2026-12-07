@@ -1942,11 +1942,12 @@
     "sensitive": "Mzdová role může této osobě umožnit zobrazit výdělky dalších lidí."
   },
   "payrollRoles": {
-    "title": "Role pro mzdy",
+    "title": "Mzdové role",
     "manager": "Správce mezd",
     "approver": "Schvalovatel mezd",
     "setup": "Nastavení mezd",
     "accountant": "Účetní (pouze čtení)",
-    "all": "Všechna oddělení včetně lidí bez oddělení"
+    "all": "Všechna oddělení včetně lidí bez oddělení",
+    "help": "Obraťte se na správce týmu, který smí přidělovat mzdové role, nebo na správce platformy."
   }
 }

@@ -3,7 +3,7 @@
     "title": "Datori di lavoro e reparti",
     "text": [
       "In Amministrazione › Finanza apri <strong>Datori di lavoro e reparti</strong>. Scegli il paese prima di inserire i dati legali e il giorno di pagamento. Aggiungi i reparti con i loro codici di costo. In <strong>Paghe</strong> imposta la decorrenza delle modifiche e indica se deve approvare una seconda persona. Ogni elaborazione mantiene la sua regola di approvazione.",
-      "In Amministrazione › Finanza › Accesso, un amministratore della piattaforma può assegnare un ruolo per le paghe a un membro del team. Per chi approva, seleziona i singoli reparti oppure tutti i reparti. Per rimuovere l’assegnazione, seleziona la voce senza ruolo e salva."
+      "In Amministrazione › Finanza › Accesso, seleziona un membro del team e spunta i suoi ruoli per le paghe. Un amministratore del team autorizzato a delegarli o un amministratore della piattaforma può salvare l’assegnazione. Per le approvazioni, scegli singoli reparti o tutti i reparti. Per rimuovere un ruolo, deselezionalo e salva."
     ]
   },
   "financePayrollTime": {
