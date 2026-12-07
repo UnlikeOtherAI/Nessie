@@ -72,7 +72,7 @@ dbTest('a program edits an agent\'s settings and instruction files as the person
         return { isError: result.isError === true, payload: JSON.parse(text) as Record<string, any> }
       }
     }
-    const scopes: McpToolContext['scopes'] = ['agents_read', 'agents_write', 'documents_read', 'documents_write']
+    const scopes: McpToolContext['scopes'] = ['agents_read', 'agents_write', 'documents_read']
     const owner = await connect(seed.actor(seed.owner.id, 'member', seed.teamA.id), scopes)
 
     const created = await owner('nessie_agent_create', {
@@ -113,6 +113,17 @@ dbTest('a program edits an agent\'s settings and instruction files as the person
     const after = await owner('nessie_doc_source_read', { pageId: identity.pageId })
     assert.equal(Buffer.from(after.payload.contentBase64 as string, 'base64').toString('utf8'),
       'Answer billing and refund questions.')
+
+    const personality = files.find((file) => file.filename === 'personality.md')!
+    const personalitySource = await owner('nessie_doc_source_read', { pageId: personality.pageId })
+    const personalityEdit = await owner('nessie_doc_source_update', {
+      pageId: personality.pageId, baseVersionId: personalitySource.payload.versionId,
+      contentBase64: Buffer.from('Keep replies brief.').toString('base64'),
+    })
+    assert.equal(personalityEdit.isError, false, JSON.stringify(personalityEdit.payload))
+    const ordinary = await owner('nessie_doc_update', { pageId: randomUUID(), title: 'Ordinary document' })
+    assert.equal(ordinary.isError, true)
+    assert.match(JSON.stringify(ordinary.payload), /documents_write/)
 
     // The file keeps its name.
     const renamed = await owner('nessie_doc_update', { pageId: identity.pageId, title: 'RULES.md' })

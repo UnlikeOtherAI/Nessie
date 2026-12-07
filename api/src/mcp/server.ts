@@ -101,7 +101,7 @@ const registerTool = (
   server: McpServer, tool: Omit<McpToolDefinition, 'run'>,
   run: (input: Record<string, unknown>) => Promise<CallToolResult>,
 ) => server.registerTool(tool.name, {
-  annotations: { ...toolAnnotations(tool.effect), ...(tool.openWorld ? { openWorldHint: true } : {}) },
+  annotations: { ...toolAnnotations(tool.effectForInput ? 'delete' : tool.effect), ...(tool.openWorld ? { openWorldHint: true } : {}) },
   description: tool.description,
   inputSchema: tool.inputSchema,
   ...(tool.outputSchema ? { outputSchema: tool.outputSchema } : {}),
@@ -230,11 +230,12 @@ export const buildNessieMcpServer = (
       const entry = sectionTools.get(name)
       if (!entry) return unknownTool(name)
       const { tool, registered } = entry
-      if (tool.effect !== effect) {
-        const runner = runnerName(tool.effect)
-        return toolResult({ code: 'MCP_TOOL_EFFECT_MISMATCH', name, effect: tool.effect, runner,
+      const wrongRunner = (requiredEffect: McpToolEffect) => {
+        const runner = runnerName(requiredEffect)
+        return toolResult({ code: 'MCP_TOOL_EFFECT_MISMATCH', name, effect: requiredEffect, runner,
           error: `Use ${runner} for ${name}.` }, true)
       }
+      if (!tool.effectForInput && tool.effect !== effect) return wrongRunner(tool.effect)
       // Apply the SDK's input parsing to the target before entering the same adapter as a direct call.
       const args = { ...input.arguments as Record<string, unknown> }
       if (args.teamId !== undefined && args.teamId !== input.teamId && args.teamId !== connection.pathTeamId) {
@@ -246,7 +247,10 @@ export const buildNessieMcpServer = (
         throw new McpError(ErrorCode.InvalidParams,
           `Input validation error: Invalid arguments for tool ${name}: ${getParseErrorMessage(parsed.error)}`)
       }
-      return runTool(connection, tool, parsed.data as Record<string, unknown>)
+      const toolInput = parsed.data as Record<string, unknown>
+      const requiredEffect = tool.effectForInput?.(toolInput) ?? tool.effect
+      if (requiredEffect !== effect) return wrongRunner(requiredEffect)
+      return runTool(connection, tool, toolInput)
     })
   }
 

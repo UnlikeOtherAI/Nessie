@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { buildNessieMcpServer } from '../src/mcp/server.js'
 import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
@@ -14,6 +17,36 @@ const writer = tools.find((tool) => tool.name === 'nessie_task_checklist_write')
 test('paired Checklist checks its board scope before resolving any task', async () => {
   await assert.rejects(() => reader.run({ scopes: ['boards_write'] } as never, {}), McpScopeError)
   await assert.rejects(() => writer.run({ scopes: ['boards_read'] } as never, {}), McpScopeError)
+})
+
+test('checklist runners separate destructive actions while direct clients retain the existing tool', async () => {
+  const taskId = randomUUID()
+  let lookups = 0
+  const server = buildNessieMcpServer({ teams: [], contextIn: async () => ({ context: {
+    scopes: ['boards_write'], getTask: async () => { lookups++; return null },
+  } as unknown as McpToolContext }) })
+  const client = new Client({ name: 'checklist-routing', version: '1' })
+  const [caller, service] = InMemoryTransport.createLinkedPair()
+  try {
+    await server.connect(service)
+    await client.connect(caller)
+    const run = (effect: 'write' | 'delete', change: Record<string, unknown>) =>
+      client.callTool({ name: `nessie_tool_run_${effect}`, arguments: { name: writer.name,
+        arguments: { taskId, change } } })
+    for (const change of [{ action: 'delete' }, { action: 'remove', stepKey: 'step' }]) {
+      assert.match(JSON.stringify(await run('write', change)), /nessie_tool_run_delete/)
+      assert.match(JSON.stringify(await run('delete', change)), /Task not found/)
+    }
+    const rename = { action: 'rename', title: 'New title' }
+    assert.match(JSON.stringify(await run('delete', rename)), /nessie_tool_run_write/)
+    assert.match(JSON.stringify(await run('write', rename)), /Task not found/)
+    assert.match(JSON.stringify(await client.callTool({ name: writer.name,
+      arguments: { taskId, change: { action: 'delete' } } })), /Task not found/)
+    assert.equal(lookups, 4)
+  } finally {
+    await client.close()
+    await server.close()
+  }
 })
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
