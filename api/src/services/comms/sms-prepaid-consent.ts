@@ -40,9 +40,9 @@ export const setSmsPrepaidConsent = async (prisma: PrismaClient, actor: Authoriz
       organizationId: actor.tenant.organizationId, key: input.idempotencyKey,
     } } })
     if (previous) {
-      const frozen = z.object({ fingerprint: z.string() }).parse(previous.input)
+      const frozen = z.object({ fingerprint: z.string() }).safeParse(previous.input)
       if (previous.kind !== (revoke ? 'prepaid_revoke' : 'prepaid') || previous.actorUserId !== actor.actor.actorId
-        || frozen.fingerprint !== fingerprint) throw new SmsDomainError('OPERATION_KEY_REUSED')
+        || !frozen.success || frozen.data.fingerprint !== fingerprint) throw new SmsDomainError('OPERATION_KEY_REUSED')
       return previous
     }
     const allocation = await tx.smsAllocation.findFirst({ where: { numberId, endedAt: null,
