@@ -17,6 +17,7 @@ import { financeClientServiceFor } from './finance-clients.js'
 import { linkPeriodEvidence } from '../services/finance-accountant-package/period-evidence.js'
 import { sendAccountantArchive } from './finance-accountant-archive.js'
 import { payrollRules } from '../services/finance-payroll/access.js'
+import { prepareEmployeeAccess } from '../services/finance-employee/access.js'
 import { downloadAccountantPackage } from '../services/finance-accountant-package/service.js'
 import { FinanceCashError } from '../services/finance-cash/values.js'
 import type { RouteDeps } from './types.js'
@@ -75,9 +76,10 @@ export function registerFinanceCashReportRoutes(
     const payroll = query.payroll === 'include'
     const requirements = [...view, { resourceType: 'finance_cash', action: 'create' } as const,
       ...(payroll ? [payrollRules.runView, payrollRules.runExport] : [])]
-    return sendAccountantArchive(reply, request.signal, accountantPackageFilename(model, params.month), add =>
-      protect(requirements, () => downloadAccountantPackage(deps.prisma, actor, deps.fileService, model, params.month,
-        () => financeClientServiceFor(deps), add, payroll)))
+    return sendAccountantArchive(reply, request.signal, accountantPackageFilename(model, params.month),
+      work => protect(requirements, work), add =>
+        downloadAccountantPackage(deps.prisma, actor, deps.fileService, model, params.month,
+          () => financeClientServiceFor(deps), add, payroll ? () => prepareEmployeeAccess(request, actor) : undefined))
   }))
   app.post(path + '/exports', (request, reply) => run(request, reply, true, async actor => {
     if (!parse(empty, request.query, reply)) return

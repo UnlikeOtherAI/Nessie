@@ -77,6 +77,7 @@
   "openSlip": "Zobrazit výplatní pásku",
   "payslipWorkerName": "Jméno na výplatní pásce",
   "payslipFromProvider": "Částky od poskytovatele mzdových služeb",
+  "recipientChanged": "Příjemce zaznamenaný při vystavení výplatní pásky se liší od osoby aktuálně propojené se mzdovým záznamem. Požádejte mzdovou účtárnu o kontrolu propojení.",
   "ownSlipHelp": "Ověřte svou totožnost a otevřete si vlastní výplatní pásku.",
   "ownSlipOpen": "Otevřít moji výplatní pásku",
   "download": "Stáhnout výplatní pásku",

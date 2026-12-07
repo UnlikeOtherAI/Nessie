@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict'
+import type { TestContext } from 'node:test'
+import type { FastifyRequest } from 'fastify'
 import AdmZip from 'adm-zip'
+import { prepareEmployeeAccess } from '../src/services/finance-employee/access.js'
+import { payslipDigest } from '../src/services/finance-employee/presence.js'
+import { stagePayrollPapers } from '../src/services/finance-accountant-package/payroll.js'
 import { randomUUID } from 'node:crypto'
 import { createPolicyRule } from '../src/services/policy-rules.js'
 import { payrollRules } from '../src/services/finance-payroll/access.js'
@@ -79,7 +84,7 @@ requireDb('a combined month-end ZIP requires both authorizations and cash-only a
 })
 
 requireDb('the itemized CSV uses sealed names, active paid dates, and one amount-free row per exclusion', async t => {
-  const f = await setup(t, true)
+  const f = await setup(t, { workingPapers: true })
   const department = await f.db.payrollDepartment.create({ data: { bookId: f.book.id, employerId: f.employerId,
     name: 'Studio', costCode: 'D20' } })
   const otherId = await f.seed({ action: 'employee', employerId: f.employerId, employeeNumber: '＝EXCLUDED' })
@@ -116,4 +121,101 @@ requireDb('the itemized CSV uses sealed names, active paid dates, and one amount
   assert.doesNotMatch((await f.app.inject(url)).body, /2026-12-01/)
   const history = await f.app.inject(base + '/periods/' + periodId)
   assert.equal(history.json().data.paperDownloads.length, 2)
+})
+
+async function paidExporter(t: TestContext) {
+  const f = await setup(t, { signed: true, workingPapers: true })
+  f.app.addHook('onRequest', async req => { req.authenticatedWith = 'session' })
+  const actor = f.manager
+  const subject = actor.actionContext.uoaIdentity!.subject
+  // Create the other employment first so both rows are required for a complete run.
+  const other = await f.seed({ action: 'employee', employerId: f.employerId, employeeNumber: 'EMP-OTHER' })
+  await f.seed({ action: 'terms', employeeId: other, effectiveOn: '2026-01-01', jobTitle: 'Writer',
+    country: 'GB', currency: 'GBP', frequency: 'monthly', basePay: '100.00' })
+  const { periodId, entry, employeeId } = await f.draft(null, f.seed)
+  await f.seed({ action: 'member', employeeId, expectedSubject: null, uoaSubject: subject })
+  const entryId = await f.seed(entry)
+  await f.seed({ ...entry, employeeId: other, version: 2 })
+  await f.seed({ action: 'approve', version: 3, periodId })
+  await f.seed({ action: 'finalize', version: 4, periodId })
+  const access = await prepareEmployeeAccess({ authenticatedWith: 'session' } as FastifyRequest, actor)
+  const sessionId = actor.actionContext.sessionId!
+  const prove = async (hash = payslipDigest(access), expiresAt = new Date(Date.now() + 60_000)) => {
+    const data = { scopeHash: hash, expiresAt }
+    await f.db.financePayslipVerification.upsert({ where: { sessionId }, create: { ...data, sessionId }, update: data })
+  }
+  return { ...f, subject, access, prove, periodId, entryId, employeeId,
+    csv: base + '/periods/' + periodId + '/working-paper.csv' }
+}
+
+for (const format of ['csv', 'runZip', 'monthZip', 'combined'] as const) {
+  requireDb('paid exporter confirms once and receives all rows in ' + format, async t => {
+    const f = await paidExporter(t)
+    const routes = { csv: f.csv, runZip: base + '/periods/' + f.periodId + '/working-papers',
+      monthZip: base + '/months/2027-01/working-papers',
+      combined: '/api/finance/cash/reports/accountant-packages/internal/2027-01?payroll=include' }
+    if (format === 'combined') {
+      for (const action of ['view', 'create'] as const) await createPolicyRule(f.db, { resourceType: 'finance_cash',
+        action, organizationId: f.org.id, scope: 'team', scopeId: f.team.id, effect: 'allow',
+        createdBy: f.manager.actor.actorId, bindings: [{ actorType: 'user', actorId: f.manager.actor.actorId }] })
+    }
+    const fetch = () => f.app.inject(routes[format])
+    const refused = await fetch()
+    assert.equal(refused.statusCode, 403)
+    assert.equal(refused.json().error.code, 'FINANCE_PAYROLL_CONFIRMATION_REQUIRED')
+    assert.ok(!refused.body.includes('EMP-42') && !refused.body.includes(f.subject))
+    await f.prove()
+    const result = await fetch()
+    assert.equal(result.statusCode, 200)
+    const csv = format === 'csv' ? result.body
+      : new AdmZip(result.rawPayload).readAsText('payroll/' + f.periodId + '/working-paper.csv')
+    assert.match(csv, /EMP-OTHER/)
+    assert.match(csv, /EMP-42/)
+    assert.ok(!csv.includes(f.subject))
+    const receipts = (action: string) => f.db.payrollMutation.count({ where: { bookId: f.book.id, action } })
+    assert.equal(await receipts('working_papers_download'), 1)
+    assert.equal(await receipts('download'), format === 'csv' ? 0 : 2)
+  })
+}
+
+requireDb('confirmed exporters keep the personal single-slip path and cannot open mismatched historical recipients', async t => {
+  const f = await paidExporter(t)
+  await f.prove()
+  const single = base + '/payslips/' + f.entryId
+  for (const url of [single, single + '/download'])
+    assert.equal((await f.app.inject(url)).json().error.code, 'FINANCE_PAYROLL_OWN_PAYSLIP')
+  const next = await f.addActor(['runView', 'runExport'])
+  await f.seed({ action: 'member', employeeId: f.employeeId, expectedSubject: f.subject,
+    uoaSubject: next.actionContext.uoaIdentity!.subject, reason: 'Correct payroll link' })
+  for (const actor of [f.manager, next]) {
+    f.session.actor = actor
+    for (const url of [single, f.csv]) {
+      const denied = await f.app.inject(url)
+      assert.equal(denied.statusCode, 403)
+      assert.equal(denied.json().error.code, 'FINANCE_PAYROLL_RECIPIENT_CHANGED')
+      assert.ok(!denied.body.includes(f.subject))
+    }
+  }
+})
+
+requireDb('proof scope, expiry and rebinding are checked before the working papers and audit are released', async t => {
+  const f = await paidExporter(t)
+  await f.prove(payslipDigest({ ...f.access, scope: { ...f.access.scope, teamId: randomUUID() } }))
+  assert.equal((await f.app.inject(f.csv)).json().error.code, 'FINANCE_PAYROLL_CONFIRMATION_REQUIRED')
+  for (const change of ['expiry', 'department', 'binding']) {
+    await f.prove()
+    const stage = await stagePayrollPapers(f.db, f.manager, { runId: f.periodId }, async () => f.access, async () => {})
+    if (change === 'expiry') await f.prove(undefined, new Date(0))
+    else if (change === 'department') {
+      const limit = { bookId: f.book.id, actorId: f.manager.actor.actorId }
+      await f.db.payrollApproverLimit.create({ data: { ...limit, departmentIds: [] } })
+      await assert.rejects(stage.recheck, /FINANCE_NATIVE_POLICY_DENIED/)
+      await f.db.payrollApproverLimit.delete({ where: { bookId_actorId: limit } })
+      continue
+    } else await f.seed({ action: 'member', employeeId: f.employeeId, expectedSubject: f.subject,
+      uoaSubject: null, reason: 'Employment link ended' })
+    await assert.rejects(stage.recheck, change === 'expiry' ? /confirmation_required/ : /recipient_changed/)
+  }
+  assert.equal(await f.db.payrollMutation.count({ where: { bookId: f.book.id,
+    action: { in: ['download', 'working_papers_download'] } } }), 0)
 })

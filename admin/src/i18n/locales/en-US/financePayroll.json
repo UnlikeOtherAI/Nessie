@@ -77,6 +77,7 @@
   "openSlip": "See the payslip",
   "payslipWorkerName": "Name on payslip",
   "payslipFromProvider": "Amounts from the payroll provider",
+  "recipientChanged": "The recipient recorded when this payslip was issued differs from the current payroll link. Ask your payroll team to review the link.",
   "ownSlipHelp": "Confirm your identity to open your own payslip.",
   "ownSlipOpen": "Open my payslip",
   "download": "Download payslip",

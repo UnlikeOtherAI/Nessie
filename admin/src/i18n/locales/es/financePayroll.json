@@ -77,6 +77,7 @@
   "openSlip": "Ver el recibo",
   "payslipWorkerName": "Nombre en la nómina",
   "payslipFromProvider": "Importes del proveedor de nóminas",
+  "recipientChanged": "El destinatario registrado al emitir esta nómina es distinto de la persona vinculada actualmente. Pide al equipo de nóminas que revise el vínculo.",
   "ownSlipHelp": "Confirma tu identidad para abrir tu propia nómina.",
   "ownSlipOpen": "Abrir mi nómina",
   "download": "Descargar recibo",

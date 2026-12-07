@@ -77,7 +77,8 @@ export function usePayrollWriter() {
 }
 
 export const ownPayrollSlipRefusal = (error: unknown) =>
-  error instanceof ApiClientError && error.code === 'FINANCE_PAYROLL_OWN_PAYSLIP'
+  error instanceof ApiClientError && (error.code === 'FINANCE_PAYROLL_OWN_PAYSLIP' ? 'own'
+    : error.code === 'FINANCE_PAYROLL_RECIPIENT_CHANGED' ? 'changed' : null)
 
 export function payrollError(error: unknown) {
   if (error instanceof ApiClientError) {

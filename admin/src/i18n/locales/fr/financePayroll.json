@@ -77,6 +77,7 @@
   "openSlip": "Voir le bulletin",
   "payslipWorkerName": "Nom sur le bulletin de paie",
   "payslipFromProvider": "Montants transmis par le prestataire de paie",
+  "recipientChanged": "Le destinataire enregistré lors de l’émission du bulletin diffère de la personne actuellement associée au dossier de paie. Demandez au service de paie de vérifier cette association.",
   "ownSlipHelp": "Confirmez votre identité pour ouvrir votre propre bulletin de paie.",
   "ownSlipOpen": "Ouvrir mon bulletin de paie",
   "download": "Télécharger le bulletin",

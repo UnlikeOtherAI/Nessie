@@ -8,8 +8,6 @@ import { useFinancePageAdmission, useFinancePageRead } from '../finance-page-rea
 import { readTeamContentContext, runInAdmittedTeamContent } from '../../lib/team-content-context'
 import { readExportBytes, saveDownloadBlob } from '../../lib/uploads'
 
-import { saveMonthlyArchive } from './package-download'
-
 const base = '/api/finance/cash/reports'
 export function useCashHome(enabled: boolean) {
   const api = useApiClient()
@@ -74,15 +72,10 @@ export async function downloadCashReport(id: string, format: 'csv' | 'json', per
   })
 }
 
-export async function downloadMonthlyPackage(model: AccountantPackageModel, month: string,
-  token: string | null, canUse: () => boolean, onSplit: () => void, payroll = false) {
-  const context = readTeamContentContext()
-  await runInAdmittedTeamContent(context, async () => {
-    if (!canUse()) throw new Error('Report unavailable')
-    const path = base + '/accountant-packages/' + encodeURIComponent(model.id) + '/' + encodeURIComponent(month)
-      + (payroll ? '?payroll=include' : '')
-    await saveMonthlyArchive(path, accountantPackageFilename(model, month), token, context, canUse, onSplit)
-  })
+export function monthlyPackageDownload(model: AccountantPackageModel, month: string, payroll: boolean) {
+  const path = base + '/accountant-packages/' + encodeURIComponent(model.id) + '/' + encodeURIComponent(month)
+    + (payroll ? '?payroll=include' : '')
+  return { path, filename: accountantPackageFilename(model, month) }
 }
 
 export function useMonthEndChecklist(month: string) {

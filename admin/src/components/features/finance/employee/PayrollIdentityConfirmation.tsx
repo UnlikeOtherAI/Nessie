@@ -6,7 +6,9 @@ import { FormField } from '../../../shared/FormField'
 import { Input } from '../../../shared/FormControls'
 import { payslipApi } from './useEmployeeFinance'
 
-export function PayrollIdentityConfirmation({ canUse, onVerified }: { canUse: () => boolean; onVerified: () => void }) {
+export function PayrollIdentityConfirmation({ canUse, onVerified, help }: {
+  help?: string; canUse: () => boolean; onVerified: () => void
+}) {
   const api = useApiClient()
   const { t } = useTranslation('finance')
   const [challenge, setChallenge] = useState<SecretRevealChallenge>()
@@ -32,7 +34,7 @@ export function PayrollIdentityConfirmation({ canUse, onVerified }: { canUse: ()
   return <form className="grid max-w-sm gap-4" onSubmit={e => { e.preventDefault(); void confirm(!challenge) }}>
     <div className="grid gap-1">
       <h2 className="text-lg font-semibold">{t('employee.confirm')}</h2>
-      <p className="text-sm text-[color:var(--tx2)]">{t('employee.codeHelp')}</p>
+      <p className="text-sm text-[color:var(--tx2)]">{help ?? t('employee.codeHelp')}</p>
     </div>
     {challenge && <>
       <p role="status" className="text-sm">{!busy && !failed && t('employee.codeSent')}</p>

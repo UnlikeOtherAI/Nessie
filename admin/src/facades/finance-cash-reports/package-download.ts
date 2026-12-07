@@ -35,11 +35,16 @@ export async function* nativeArchiveParts(response: Response, limit: number) {
 }
 
 class ArchiveAccessError extends Error {
-  constructor(readonly approval: boolean) { super('Archive access denied') }
+  constructor(readonly code: unknown) { super('Archive access denied') }
 }
 
 export function archiveErrorKey(error: unknown) {
-  if (error instanceof ArchiveAccessError) return error.approval ? 'cashReports.payrollApproval' : 'cash.denied'
+  if (error instanceof ArchiveAccessError) {
+    if (error.code === 'FINANCE_PAYROLL_CONFIRMATION_REQUIRED') return 'cashReports.confirmPayrollDownload'
+    if (error.code === 'FINANCE_PAYROLL_RECIPIENT_CHANGED') return 'cashReports.payrollRecipientChanged'
+    if (error.code === 'FINANCE_NATIVE_APPROVAL_REQUIRED') return 'cashReports.payrollApproval'
+    return 'cash.denied'
+  }
   return 'cashReports.exportFailed'
 }
 
@@ -56,8 +61,7 @@ export async function saveMonthlyArchive(path: string, filename: string, token: 
   const response = await fetch(getBaseUrl() + path, { headers, signal: context.signal })
   if (response.status === 401 || response.status === 403) {
     const failure = await response.json().catch(() => null)
-    const approval = ['FINANCE_NATIVE_APPROVAL_REQUIRED', 'FINANCE_PAYROLL_OWN_PAYSLIP'].includes(failure?.error?.code)
-    throw new ArchiveAccessError(approval)
+    throw new ArchiveAccessError(failure?.error?.code)
   }
   if (!response.ok) throw new Error(response.status + ' ' + response.statusText)
   if (!native) {
