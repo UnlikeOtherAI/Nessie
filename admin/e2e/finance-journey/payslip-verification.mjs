@@ -29,7 +29,6 @@ async function signedPage(context, doorway, clock = false) {
   if (clock) await page.clock.install()
   await page.goto(origin + '/api/finance-journey/' + doorway, { waitUntil: 'commit' })
   await page.waitForURL(origin + '/finance', { waitUntil: 'commit' })
-  await page.locator('a[href="/finance"]').first().waitFor({ state: 'attached' })
   const token = await page.evaluate(() => localStorage.getItem('nessie.admin.token'))
   assert.ok(token, 'Fixture issued a signed session to this isolated context')
   const headers = { authorization: 'Bearer ' + token, origin }
