@@ -33,6 +33,23 @@ struct ChatPageIdentity {
   var root: String? { parts.count > 5 && parts[2] == "threads" && parts[4] == "replies" ? parts[5] : nil }
 
   var title: String {
+    if let inbox = ChatPath.inboxRoute(path) {
+      switch inbox {
+      case .threads: return L("Threads")
+      case .unread(let scope):
+        switch scope {
+        case .all: return L("Unread messages")
+        case .project: return L("Project")
+        case .direct: return L("Direct")
+        case .shared: return L("Shared")
+        }
+      case .mailInbox(let account, let folder, _):
+        if let folder, !folder.isEmpty, folder.uppercased() != "INBOX" { return folder }
+        return account == nil ? L("All Inboxes") : L("Mail")
+      case .mailThread: return L("Mail")
+      case .mailCompose: return L("New email")
+      }
+    }
     if parts == ["threads"] { return L("Threads") }
     if parts == ["unread-messages"] { return L("Unread messages") }
     if parts == ["alerts"] { return L("Alerts") }
@@ -112,6 +129,7 @@ struct NativeChatPage: View {
   @State private var problem: String?
   @State private var loadedOwner: String?
   @State private var favorites: [ChatValue]
+  @State private var composeTarget: ChatPath.MailComposeRouteTarget?
   @StateObject private var conversation: ConversationController
   init(api: ChatAPI, path: String, action: @escaping ChatAction, bar: ChatPageBar? = nil) {
     self.api = api
@@ -209,7 +227,46 @@ struct NativeChatPage: View {
     }
   }
   @ViewBuilder private var content: some View {
-    if let problem {
+    if let inboxRoute = ChatPath.inboxRoute(path) {
+      switch inboxRoute {
+      case .threads:
+        NativeThreadsInboxView(api: api, navigate: go, bar: bar)
+      case .unread(let scope):
+        NativeUnreadTriageView(api: api, scope: scope, navigate: go, bar: bar)
+      case .mailInbox(let account, let folder, let filter):
+        NativeMailInboxView(
+          api: api,
+          account: account,
+          folder: folder,
+          filter: filter.flatMap(MailFilterTab.init(rawValue:)) ?? .all,
+          usesExternalNavigation: false,
+          bar: bar,
+          navigate: go,
+          openCompose: { composeTarget = $0 }
+        )
+      case .mailThread(let account, let threadID, let folder):
+        NativeMailThreadView(
+          api: api,
+          accountRef: account,
+          threadID: threadID,
+          folder: folder,
+          bar: bar,
+          navigate: go,
+          openCompose: { composeTarget = $0 }
+        )
+      case .mailCompose(let target):
+        NativeMailInboxView(
+          api: api,
+          account: target.account,
+          folder: target.folder,
+          usesExternalNavigation: false,
+          bar: bar,
+          navigate: go,
+          openCompose: { composeTarget = $0 }
+        )
+        .onAppear { composeTarget = target }
+      }
+    } else if let problem {
       VStack {
         Text(problem)
         Button(L("Try again")) { Task { await load() } }
@@ -276,14 +333,23 @@ struct NativeChatPage: View {
           .tint(palette.link)
           .background { palette.surface.ignoresSafeArea(edges: .bottom) }
           .modifier(ConversationBarToolbar(
-            enabled: bar == nil, state: barState, perform: { conversation.perform($0) }))
+            enabled: bar == nil && ChatPath.inboxRoute(path) == nil, state: barState, perform: { conversation.perform($0) }))
           .modifier(ConversationPresentations(controller: conversation, api: api, identity: identity))
           .environment(\.colorScheme, palette.contentScheme)
           .accessibilityIdentifier("nessie.native.chat")
-          .task(id: api.owner) { if loadedOwner != api.owner { await load() } }
+          .task(id: api.owner) {
+            if loadedOwner != api.owner && ChatPath.inboxRoute(path) == nil { await load() }
+          }
           .onAppear { wireConversation() }
           .task(id: (channel?.id ?? "") + "/" + thread + "/" + String(directory == nil)) {
-            await conversation.load()
+            if ChatPath.inboxRoute(path) == nil { await conversation.load() }
+          }
+          .sheet(item: Binding(
+            get: { composeTarget.map { MailComposeSheetToken(target: $0) } },
+            set: { if $0 == nil { composeTarget = nil } }
+          )) { token in
+            NativeMailComposeSheet(api: api, target: token.target)
+              .environmentObject(palette)
           }
           .onChange(of: barState, initial: true) { _, state in
             guard let bar else { return }
