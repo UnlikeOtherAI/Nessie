@@ -1,4 +1,3 @@
-import '../finance-controls.css'
 import { useTranslation } from 'react-i18next'
 import type { FinanceNativeDocument } from '@nessie/schemas'
 import { sameNativeClient, nativeDocumentMoney } from '../../../../facades/finance-native-documents/model'
