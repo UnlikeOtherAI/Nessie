@@ -21,8 +21,8 @@ const main = async () => {
   let admin
   let browser
   try {
-    api = await startApi({ reuseExisting: false })
-    admin = await startAdmin({ reuseExisting: false })
+    api = await startApi({ reuseExisting: false, readyTimeoutMs: 420_000 })
+    admin = await startAdmin({ reuseExisting: false, readyTimeoutMs: 420_000 })
     const { project, token } = await seedTeam(api)
     const call = async (path, init = {}) => {
       const response = await fetch(`${apiUrl}${path}`, { ...init, headers: { authorization: `Bearer ${token}`, ...init.headers } })
