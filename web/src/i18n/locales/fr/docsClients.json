@@ -30,7 +30,7 @@
       "Ouvrez un compte pour consulter ses opérations. Définissez <strong>Au</strong> pour afficher son solde à la date de comptabilisation choisie. Choisissez <strong>Gérer le compte</strong> pour le renommer, l’archiver ou le réactiver. Mettez fin à ses planifications restantes avant de l’archiver. Le compte conserve son historique et son solde.",
       "Depuis le compte ou depuis <strong>Transactions</strong>, ouvrez l’écriture à corriger. Supprimez d’abord tout rapprochement avec un relevé bancaire, en vérifiant les deux comptes dans le cas d’un virement. Choisissez <strong>Annuler le mouvement</strong> ou <strong>Annuler le virement</strong>, puis saisissez la date et le motif. L’annulation d’un virement crée une écriture compensatoire de chaque côté. Si l’opération provient d’un justificatif, ouvrez ce justificatif pour le corriger.",
       "Examinez les demandes des programmes connectés dans <strong>Approbations du livre de caisse</strong>.",
-      "Pour vérifier une opération enregistrée, ouvrez <strong>Finances</strong> › <strong>Transactions</strong> › <strong>Rechercher une opération financière</strong> et saisissez sa clé d’origine. Vous devez avoir l’autorisation de recherche dans l’équipe sélectionnée et l’accès en lecture à la fiche correspondante."
+      "Pour vérifier une opération enregistrée, ouvrez <strong>Finances</strong> › <strong>Clôture mensuelle</strong> › <strong>Rechercher une opération financière</strong> et saisissez sa clé d’origine. Vous devez avoir l’autorisation de recherche dans l’équipe sélectionnée et l’accès en lecture à la fiche correspondante."
     ]
   },
   "financeCategories": {
@@ -38,12 +38,13 @@
     "steps": [
       "Ouvrez <strong>Administration › Finances</strong> › <strong>Catégories et étiquettes</strong> pour ajouter, renommer, archiver ou restaurer une catégorie ou une étiquette. Les éléments archivés restent attachés aux transactions existantes et ne peuvent plus être affectés à de nouvelles transactions. Ouvrez une catégorie ou une étiquette pour afficher les transactions correspondantes.",
       "Dans <strong>Transactions</strong>, ouvrez une écriture pour lui affecter des catégories et des étiquettes. Pour la répartir entre plusieurs catégories, saisissez des montants dont la somme correspond au montant d’origine, avec son signe, dans la devise de la transaction. L’écriture conserve un historique de ces modifications.",
-      "L’historique des catégories et des étiquettes affiche l’ID utilisateur de chaque nouvelle modification."
+      "L’historique indique qui a modifié une catégorie ou une étiquette lorsque le nom est disponible."
     ]
   },
   "financeReceipts": {
     "title": "Classer et comptabiliser un justificatif de dépense",
     "steps": [
+      "Filtrez les reçus par statut. Dans les transactions, appliquez une plage de dates pour actualiser la liste.",
       "Ouvrez <strong>Finances</strong> › <strong>Reçus</strong>. Ajoutez le fournisseur si nécessaire, puis choisissez <strong>Ajouter un justificatif</strong> et joignez le PDF, JPEG ou PNG d’origine, dans la limite de 5 MiB. Saisissez le montant et la devise indiqués sur le justificatif. Vous pouvez aussi demander une suggestion lorsque vous ajoutez le reçu. Vous pouvez aussi photographier le reçu avec votre téléphone. Avant de l’enregistrer, vérifiez dans l’aperçu que la date et le montant total sont lisibles.",
       "Ouvrez le justificatif enregistré et choisissez <strong>Enregistrer la dépense</strong>. Sélectionnez un compte actif dans la devise du justificatif et saisissez la date de paiement effective. Vous pouvez télécharger l’original depuis le justificatif.",
       "Pour corriger un justificatif comptabilisé, supprimez d’abord tout rapprochement avec un relevé bancaire pour son opération. Ouvrez le justificatif, choisissez <strong>Annuler le reçu</strong>, puis indiquez un motif et la date de correction. L’original et la correction restent visibles dans <strong>Historique du reçu</strong>.",

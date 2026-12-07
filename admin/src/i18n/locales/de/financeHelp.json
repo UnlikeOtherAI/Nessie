@@ -29,6 +29,8 @@
     "assistant": "Seitenassistent"
   },
   "common": {
+    "bankMatch": "Eine zugeordnete Kontoauszugszeile ist mit einer oder mehreren Transaktionen verknüpft. Bei einer offenen Zeile fehlt die Zuordnung.",
+    "ledgerPosting": "Der Beleg ist in einem Buchungssatz erfasst. Bei einem zur Prüfung bereitstehenden Beleg steht die Buchungsentscheidung noch aus.",
     "search": "Filtert die Liste beim Tippen. Die Pfeile unter der Liste blättern durch die Seiten.",
     "access": "Finanzen zeigt nur Datensätze dieses Teams, die Sie lesen dürfen. Fehlt eine Seite oder Schaltfläche, schließt Ihr Zugriff sie nicht ein.",
     "assistant": "Der Seitenassistent kann diese Schritte erklären und beim Finden der Seite helfen. Die hier angezeigten Namen, Beträge oder Dateien kann er nicht lesen."

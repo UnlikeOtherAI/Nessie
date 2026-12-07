@@ -30,7 +30,7 @@
       "Buka sebuah akun untuk meninjau transaksinya. Atur <strong>Sampai</strong> untuk melihat saldonya pada tanggal pembukuan tersebut. Pilih <strong>Kelola akun</strong> untuk mengganti nama, mengarsipkan, atau mengaktifkan kembali. Akhiri jadwal yang tersisa sebelum mengarsipkan. Akun tetap menyimpan riwayat dan saldonya.",
       "Dari akun atau <strong>Transaksi</strong>, buka entri yang ingin Anda koreksi. Lepaskan dahulu pencocokan rekening koran bank, dengan memeriksa kedua akun untuk transfer. Pilih <strong>Balik transaksi</strong> atau <strong>Balik transfer</strong>, lalu masukkan tanggal dan alasannya. Pembalikan transfer mengimbangi kedua entri. Jika transaksi berasal dari kwitansi, buka kwitansi tersebut untuk mengoreksinya.",
       "Tinjau permintaan program yang terhubung di <strong>Persetujuan buku kas</strong>.",
-      "Untuk memeriksa operasi yang tersimpan, buka <strong>Keuangan</strong> › <strong>Transaksi</strong> › <strong>Cari operasi keuangan</strong> dan masukkan kunci operasi aslinya. Anda memerlukan izin pemulihan operasi di tim yang dipilih dan izin melihat catatan terkait."
+      "Untuk memeriksa operasi yang tersimpan, buka <strong>Keuangan</strong> › <strong>Tutup bulan</strong> › <strong>Cari operasi keuangan</strong> dan masukkan kunci operasi aslinya. Anda memerlukan izin pemulihan operasi di tim yang dipilih dan izin melihat catatan terkait."
     ]
   },
   "financeCategories": {
@@ -38,12 +38,13 @@
     "steps": [
       "Buka <strong>Admin › Keuangan</strong> › <strong>Kategori dan tag</strong> untuk menambah, mengganti nama, mengarsipkan, atau memulihkan kategori atau tag. Item yang diarsipkan tetap ada pada transaksi yang sudah ada dan tidak dapat ditetapkan untuk transaksi baru. Buka kategori atau tag untuk melihat transaksi yang sesuai.",
       "Di <strong>Transaksi</strong>, buka entri untuk menetapkan kategori dan tag. Untuk membagi entri ke beberapa kategori, masukkan jumlah yang totalnya sama dengan jumlah bertanda asli dalam mata uang transaksi (positif untuk uang masuk, negatif untuk uang keluar). Entri ini menyimpan riwayat perubahan tersebut.",
-      "Riwayat kategori dan tag menampilkan ID pengguna untuk setiap perubahan baru."
+      "Riwayat menunjukkan siapa yang mengubah kategori atau tag jika namanya tersedia."
     ]
   },
   "financeReceipts": {
     "title": "Simpan dan posting kwitansi pengeluaran",
     "steps": [
+      "Filter bukti transaksi berdasarkan status. Terapkan rentang tanggal di Transaksi untuk memperbarui daftar.",
       "Buka <strong>Keuangan</strong> › <strong>Kwitansi</strong>. Tambahkan pemasok bila perlu, lalu pilih <strong>Tambah kwitansi</strong> dan lampirkan PDF, JPEG, atau PNG asli, hingga 5 MiB. Masukkan jumlah dan mata uang yang tertera pada kwitansi. Anda juga dapat meminta saran saat menambahkan bukti pembayaran. Anda juga dapat memotret struk dengan ponsel. Sebelum menyimpannya, pastikan tanggal dan jumlah total terbaca di pratinjau.",
       "Buka kwitansi yang tersimpan dan pilih <strong>Catat pengeluaran</strong>. Pilih akun yang aktif dalam mata uang kwitansi lalu masukkan tanggal pembayaran yang sebenarnya. Anda dapat mengunduh berkas asli dari kwitansi.",
       "Untuk mengoreksi kwitansi yang sudah diposting, lepaskan dahulu pencocokan rekening koran bank dari transaksinya. Buka kwitansi, pilih <strong>Batalkan kwitansi</strong>, lalu berikan alasan dan tanggal koreksi. Kwitansi asli dan koreksinya tetap tersimpan di <strong>Riwayat kwitansi</strong>.",

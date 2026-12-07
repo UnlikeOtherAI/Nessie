@@ -69,7 +69,7 @@
     "invalidPeriod": "Wählen Sie ein Startdatum, das am oder vor dem Enddatum liegt."
   },
   "cashLabels": {
-    "actor": "Benutzer-ID",
+    "actor": "Geändert von",
     "actorUnavailable": "Für diese Änderung nicht verfügbar",
     "categories": "Kategorien",
     "tags": "Schlagwörter",
@@ -1717,7 +1717,7 @@
     "noSources": "Für diese Belegart liegen keine gespeicherten Daten vor.",
     "reviewSource": "Zur Buchung prüfen",
     "backToSources": "Zurück zur Belegprüfung",
-    "posted": "Gebucht",
+    "posted": "Verbucht",
     "unposted": "Prüfbereit",
     "unmapped": "Passender Wechselkurs fehlt",
     "beforeOpening": "Vor dem ersten Buchungstag",

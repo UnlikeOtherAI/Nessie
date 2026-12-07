@@ -29,6 +29,8 @@
     "assistant": "Page assistant"
   },
   "common": {
+    "bankMatch": "A matched bank line is linked to one or more cash transactions. An unmatched line still needs a match.",
+    "ledgerPosting": "A journal entry includes this record. A record ready for review still needs a posting decision.",
     "search": "Filters the list as you type. The arrows under the list turn the pages.",
     "access": "Finance shows only this team’s records that you may read. If a page or button is missing, your access does not include it.",
     "assistant": "The page assistant can explain these steps and help you find the page. It cannot read the names, amounts or files shown here."

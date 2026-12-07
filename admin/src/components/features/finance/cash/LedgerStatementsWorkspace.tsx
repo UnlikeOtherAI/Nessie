@@ -11,7 +11,8 @@ import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useFinancePageAdmission } from '../../../../providers/useFinancePageAdmission'
-import { TabBar } from '../../../primitives/TabBar'
+import { FinanceViewTabs } from '../FinanceViewTabs'
+import { FinanceListFooter } from '../FinanceListLayout'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { FinanceDataTable } from '../FinanceDataTable'
 import { ReportingForm } from './ReportingForm'
@@ -75,10 +76,10 @@ function LedgerActivityView({ id, selection, back, changePage }: {
           const path = ledgerActivityJournalPath(activity, lineId)
           if (path && query.canUse()) void open(path)
         }} />
-        {(activity.page > 1 || activity.hasNext) && <PaginationFooter
+        {(activity.page > 1 || activity.hasNext) && <FinanceListFooter><PaginationFooter
           page={activity.page - 1} pageSize={25} pageCount={activity.hasNext ? activity.page + 1 : activity.page}
           label="" showPageSize={false} canNext={activity.hasNext} canPrevious={activity.page > 1}
-          onPageSizeChange={() => undefined} onPageChange={page => { if (query.canUse()) changePage(page + 1) }} />}
+          onPageSizeChange={() => undefined} onPageChange={page => { if (query.canUse()) changePage(page + 1) }} /></FinanceListFooter>}
       </section>}
   </>
 }
@@ -162,6 +163,7 @@ export function LedgerStatementsWorkspace({ through }: { through: string }) {
   const { t } = useTranslation('finance')
   const open = useOpenRoute()
   const [params, setParams] = useSearchParams()
+  const [kind, setStatement] = useTabParam('statement', ledgerStatements, 'trial_balance')
   const { statement, activity } = ledgerStatementSelection(params, through)
   const changePage = (page: number) => {
     const next = new URLSearchParams(params)
@@ -171,16 +173,16 @@ export function LedgerStatementsWorkspace({ through }: { through: string }) {
   const back = () => { void open(reportsPath + '?' + clearLedgerActivity(params).toString(), { replace: true }) }
   if (activity) return <LedgerActivityView id={activity.id} selection={activity.query}
     back={back} changePage={changePage} />
-  return <>
+  return <FinanceViewTabs label={t('ledgerStatements.title')} value={kind} onChange={setStatement}
+    items={ledgerStatements.filter(value => value !== 'earnings' || kind === value)
+      .map(value => ({ value, label: ledgerStatementLabel(value, t) }))}>
     <p>{t('ledgerStatements.coverage')}</p>
     {statement ? <LedgerStatementView selection={statement} />
       : <p role="alert">{t('cashReports.invalidPeriod')}</p>}
-  </>
+  </FinanceViewTabs>
 }
 
 export function LedgerReportFilters({ through }: { through: string }) {
-  const { t } = useTranslation('finance')
-  const [statement, setStatement] = useTabParam('statement', ledgerStatements, 'trial_balance')
   const admission = useFinancePageAdmission()
   const [params, setParams] = useSearchParams()
   const { key, dates, activity } = ledgerStatementSelection(params, through)
@@ -193,8 +195,5 @@ export function LedgerReportFilters({ through }: { through: string }) {
   if (activity) return null
   return <>
     <LedgerPeriodForm key={admission.identity} periodKey={key} selection={dates} onApply={apply} />
-    <TabBar role="radiogroup" ariaLabel={t('ledgerStatements.title')} value={statement} onChange={setStatement}
-      items={ledgerStatements.filter(kind => kind !== 'earnings' || statement === kind)
-        .map(value => ({ value, label: ledgerStatementLabel(value, t) }))} />
   </>
 }

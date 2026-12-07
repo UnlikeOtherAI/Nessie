@@ -29,6 +29,8 @@
     "assistant": "Assistente di pagina"
   },
   "common": {
+    "bankMatch": "Una riga riconciliata dell’estratto conto è collegata a una o più transazioni. Una riga non riconciliata deve ancora essere abbinata.",
+    "ledgerPosting": "Una scrittura contabile include questo documento. Per un documento da verificare occorre ancora decidere se contabilizzarlo.",
     "search": "Filtra l’elenco mentre scrivi. Le frecce sotto l’elenco cambiano pagina.",
     "access": "Finanze mostra solo i dati di questo team che puoi leggere. Se manca una pagina o un pulsante, il tuo accesso non lo include.",
     "assistant": "L’assistente di pagina può spiegare questi passaggi e aiutarti a trovare la pagina. Non può leggere nomi, importi o file mostrati qui."

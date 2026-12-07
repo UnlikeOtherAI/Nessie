@@ -29,6 +29,8 @@
     "assistant": "Asistente de página"
   },
   "common": {
+    "bankMatch": "Una línea conciliada del extracto está vinculada a una o más transacciones. Una línea sin conciliar aún necesita vincularse.",
+    "ledgerPosting": "Un asiento contable incluye este registro. Si está listo para revisión, aún falta decidir si se contabiliza.",
     "search": "Filtra la lista mientras escribe. Las flechas bajo la lista cambian de página.",
     "access": "Finanzas muestra solo los datos de este equipo que usted puede leer. Si falta una página o un botón, su acceso no lo incluye.",
     "assistant": "El asistente de página puede explicar estos pasos y ayudarle a encontrar la página. No puede leer los nombres, importes ni archivos que se muestran aquí."

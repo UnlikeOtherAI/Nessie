@@ -8,7 +8,7 @@ import { financeSettingsPath } from '../../../../navigation/finance-settings-pat
 import { cashRecordPath } from '../../../../facades/finance-cash/presentation'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useTabParam } from '../../../../navigation/useTabParam'
-import { TabBar } from '../../../primitives/TabBar'
+import { FinanceViewTabs } from '../FinanceViewTabs'
 import { Icon } from '../../../primitives/icons'
 import { Input } from '../../../shared/FormControls'
 import { PageBody, PageFooter } from '../../../shared/PageBody'
@@ -58,17 +58,15 @@ export function BankWorkspace({ recordId }: { recordId?: string }) {
   })
 
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
-    <FinanceFilterHeader count={[search, statementId, accountId, tab !== 'unmatched'].filter(Boolean).length}
+    <FinanceFilterHeader count={[search, statementId, accountId].filter(Boolean).length}
       onClear={() => updateSearch(next => {
-        for (const key of ['page', 'search', 'statement', 'account', 'tab']) next.delete(key)
+        for (const key of ['page', 'search', 'statement', 'account']) next.delete(key)
       })} filters={!invalidAccount && !recordId ? <>
-        <TabBar role="radiogroup" ariaLabel={t('cash.reconciliation')} touchTarget
-          value={tab} onChange={setTab} items={bankTabs.map(value => ({ value, label: t('bank.' + value) }))} />
         {statementId ? <button type="button" className="admin-button admin-button-secondary justify-self-start"
           onClick={() => update('statement', '')}>{t('bank.showAllLines')}</button> : null}
         <Input type="search" aria-label={t('cash.search')} placeholder={t('cash.search')}
           value={search} onChange={event => update('search', event.target.value)} />
-        {accountId && <p>{t('cash.account')}: {data?.selectedAccount?.title ?? accountId}</p>}
+        {accountId && data?.selectedAccount && <p>{t('cash.account')}: {data.selectedAccount.title}</p>}
       </> : null}
       title={t(startImport ? 'cash.action.import' : 'cash.reconciliation')}
       subtitle={startImport ? undefined : data?.selectedAccount?.title} leading={<Icon name="credits" size="lg" />} onBack={back}
@@ -86,14 +84,15 @@ export function BankWorkspace({ recordId }: { recordId?: string }) {
             : data.selectedAccount?.archived ? <p role="status">{t('cash.accountArchived')}</p> : null}
           <BankStatementImport key={accountId ?? ''} binding={data} canUse={canImport} accountId={accountId}
             onOpen={id => { void open(bankRecordPath(id, 'statements', accountId), { replace: true }) }} />
-        </> : <>
+        </> : <FinanceViewTabs label={t('cash.reconciliation')} value={tab} onChange={setTab}
+          items={bankTabs.map(value => ({ value, label: t('bank.' + value) }))}>
           <BankStatementProposals accountId={accountId} proposalId={proposalId}
             canDecide={canWrite} onCompleted={query.refetch}
             onOpenStatement={id => { if (query.canUse()) void open(bankRecordPath(id, 'statements', accountId)) }} />
           {model ? <FinanceDataTable model={model.table} onOpen={id => {
             if (query.canUse()) void open(bankRecordPath(id, tab, accountId))
           }} /> : <BankFeedback error={query.isError ? query.error : undefined} retry={query.refetch} />}
-        </>}
+        </FinanceViewTabs>}
     </PageBody>
     {!recordId && data ? <PageFooter><BankPager page={page} total={data.total}
       onChange={value => update('page', value === 1 ? '' : String(value))} /></PageFooter> : null}
