@@ -23,7 +23,7 @@ Documents space. Supply the filename, MIME type and complete base64 content,
 and optionally a folder’s page id. The upload uses the same storage and access
 rules as the Documents uploader.
 
-Set `archiveMode` when uploading an archive through a connected MCP client:
+Set `archiveMode` when uploading an archive through a connected MCP client.
 
 | Mode | Result |
 | --- | --- |
