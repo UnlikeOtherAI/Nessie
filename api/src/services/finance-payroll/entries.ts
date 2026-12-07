@@ -1,6 +1,7 @@
 import type { PayrollPeriod, Prisma } from '@prisma/client'
 import { PayrollCurrencySchema } from '@nessie/schemas/finance-payroll-records'
 import type { PayrollCommand, PayrollLine } from '@nessie/schemas/finance-payroll-records'
+import { requireIncluded } from './participation.js'
 import { conflict, invalid, missing, payrollAmounts } from './records.js'
 
 type Tx = Prisma.TransactionClient
@@ -28,6 +29,7 @@ export async function saveEntry(tx: Tx, period: PayrollPeriod, command: Omit<Ent
   const { bookId } = period, { employeeId, sourceReference } = command
   const termId = await entryTerm(tx, period, employeeId,
     command.lines.length > 0 && command.lines.every(line => !!line.time))
+  if (!period.correctsPeriodId) await requireIncluded(tx, period, employeeId, termId)
   if (!period.correctsPeriodId && await tx.payrollEntry.findFirst({ where: { bookId, employeeId,
     periodId: { not: period.id }, period: { employerId: period.employerId,
       correctsPeriodId: null, startOn: { lte: period.endOn },

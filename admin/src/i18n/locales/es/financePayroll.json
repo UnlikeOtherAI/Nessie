@@ -117,5 +117,14 @@
   "differenceRule": "Desde la última nómina finalizada, el importe percibido ha cambiado más de un {{percent}} % o se ha añadido o eliminado un concepto.",
   "previousPay": "Importe percibido anterior",
   "difference": "Diferencia",
-  "noDifferences": "No hay cambios que mostrar en los pagos comparables."
+  "noDifferences": "No hay cambios que mostrar en los pagos comparables.",
+  "outstanding_one": "Faltan datos de {{count}} persona",
+  "outstanding_other": "Faltan datos de {{count}} personas",
+  "excludePerson": "Excluir de esta nómina",
+  "includePerson": "Incluir en esta nómina",
+  "excluded": "Excluida",
+  "restored": "Incluida de nuevo",
+  "participationHistory": "Historial de inclusión",
+  "noAdjustment": "Sin ajuste",
+  "incomplete": "Revisa las personas con datos pendientes antes de aprobar la nómina."
 }

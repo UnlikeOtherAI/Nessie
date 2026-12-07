@@ -117,5 +117,14 @@
   "differenceRule": "Dall’ultima elaborazione conclusa, l’importo percepito è cambiato di oltre il {{percent}} % oppure è stata aggiunta o rimossa una voce.",
   "previousPay": "Importo percepito in precedenza",
   "difference": "Differenza",
-  "noDifferences": "Nessuna variazione da mostrare per i pagamenti confrontabili."
+  "noDifferences": "Nessuna variazione da mostrare per i pagamenti confrontabili.",
+  "outstanding_one": "Mancano i dati di {{count}} persona",
+  "outstanding_other": "Mancano i dati di {{count}} persone",
+  "excludePerson": "Escludi da questa elaborazione",
+  "includePerson": "Includi in questa elaborazione",
+  "excluded": "Esclusa",
+  "restored": "Inclusa di nuovo",
+  "participationHistory": "Cronologia delle inclusioni",
+  "noAdjustment": "Nessuna rettifica",
+  "incomplete": "Controlla le persone con dati mancanti prima di approvare questa elaborazione."
 }

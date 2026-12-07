@@ -1,3 +1,4 @@
+import { reviseDraftRoster } from '../finance-payroll/roster-revisions.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { type ImportSource, type ImportChoices } from '@nessie/schemas/payroll-import'
@@ -53,14 +54,16 @@ export async function applyImport(db: PrismaClient, actor: AuthorizedActionConte
     } })
 }
 
-async function undoRows(tx:Tx, bookId:string, target:string, id:string, snapshots:Snapshot[]) {
+async function undoRows(tx:Tx, bookId:string, actorId:string, target:string, id:string, snapshots:Snapshot[]) {
   if (target === 'people') {
     // The database permits deletion only of unused rows explicitly created in this receipt.
     await tx.$executeRaw`SELECT set_config('nessie.payroll_undo', ${id}, true)`
     for (const s of snapshots) {
       if (s.termId) {
         if (await tx.payrollEntry.findFirst({ where:{ bookId,termId:s.termId }, select:{id:true} })) return conflict()
-        await tx.payrollTerm.delete({ where:{ bookId_employeeId_id:{ bookId,employeeId:s.employeeId,id:s.termId } } })
+        const term = await tx.payrollTerm.delete({ where:{ bookId_employeeId_id:{ bookId,employeeId:s.employeeId,id:s.termId } },
+          include: { employee: { select: { employerId: true } } } })
+        await reviseDraftRoster(tx, actorId, term, term.employee.employerId)
       }
       if (s.created) {
         if (await tx.payrollTerm.count({ where:{bookId,employeeId:s.employeeId} })) return conflict()
@@ -83,10 +86,10 @@ async function undoRows(tx:Tx, bookId:string, target:string, id:string, snapshot
   await tx.payrollPeriod.update({ where:{id:target},data:{version:{increment:1}} })
 }
 export function undoImport(db:PrismaClient, actor:AuthorizedActionContext, target:string, key:string,id:string) {
-  return writePayroll(db,actor,{ key,action:undoAction(target),intent:{target,id},run:async(tx,bookId) => {
+  return writePayroll(db,actor,{ key,action:undoAction(target),intent:{target,id},run:async(tx,bookId,actorId) => {
     const record = await evidence(tx,bookId,target,id)
     if (await tx.payrollMutation.findFirst({where:{bookId,resultId:id,action:undoAction(target)}})) return conflict()
-    await undoRows(tx,bookId,target,id,z.object({snapshots:z.array(snapshotSchema)}).parse(record).snapshots)
+    await undoRows(tx,bookId,actorId,target,id,z.object({snapshots:z.array(snapshotSchema)}).parse(record).snapshots)
     return {id,audit:{target,id,...(target !== 'people' && {periodId:target})} as Prisma.InputJsonObject}
   } })
 }

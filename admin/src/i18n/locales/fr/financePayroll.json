@@ -117,5 +117,14 @@
   "differenceRule": "Depuis la dernière paie clôturée, le montant versé a varié de plus de {{percent}} % ou une rubrique a été ajoutée ou supprimée.",
   "previousPay": "Montant versé précédemment",
   "difference": "Écart",
-  "noDifferences": "Aucun changement à afficher pour les paiements comparables."
+  "noDifferences": "Aucun changement à afficher pour les paiements comparables.",
+  "outstanding_one": "Données manquantes pour {{count}} personne",
+  "outstanding_other": "Données manquantes pour {{count}} personnes",
+  "excludePerson": "Exclure de cette paie",
+  "includePerson": "Inclure dans cette paie",
+  "excluded": "Exclue",
+  "restored": "Réintégrée",
+  "participationHistory": "Historique des inclusions",
+  "noAdjustment": "Aucun ajustement",
+  "incomplete": "Vérifiez les personnes dont les données sont incomplètes avant de valider cette paie."
 }

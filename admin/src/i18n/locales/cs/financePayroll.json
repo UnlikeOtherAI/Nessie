@@ -117,5 +117,16 @@
   "differenceRule": "Od poslední uzavřené výplaty se čistá mzda změnila o více než {{percent}} % nebo přibyla či ubyla složka mzdy.",
   "previousPay": "Předchozí čistá mzda",
   "difference": "Rozdíl",
-  "noDifferences": "U srovnatelných výplat nejsou žádné změny."
+  "noDifferences": "U srovnatelných výplat nejsou žádné změny.",
+  "outstanding_one": "U {{count}} osoby chybí údaje",
+  "outstanding_other": "U {{count}} osob chybí údaje",
+  "excludePerson": "Vynechat z této výplaty",
+  "includePerson": "Zahrnout do této výplaty",
+  "excluded": "Vynecháno",
+  "restored": "Znovu zahrnuto",
+  "participationHistory": "Historie zařazení",
+  "noAdjustment": "Bez opravy",
+  "incomplete": "Před schválením zkontrolujte osoby, u kterých chybí údaje.",
+  "outstanding_few": "U {{count}} osob chybí údaje",
+  "outstanding_many": "U {{count}} osoby chybí údaje"
 }

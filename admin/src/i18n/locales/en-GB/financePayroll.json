@@ -117,5 +117,14 @@
   "differenceRule": "Pay received changed by more than {{percent}}%, or a pay item was added or removed, since the previous finished run.",
   "previousPay": "Previous pay received",
   "difference": "Difference",
-  "noDifferences": "No changes to show for comparable payments."
+  "noDifferences": "No changes to show for comparable payments.",
+  "outstanding_one": "{{count}} person needs details",
+  "outstanding_other": "{{count}} people need details",
+  "excludePerson": "Exclude from this run",
+  "includePerson": "Include in this run",
+  "excluded": "Excluded",
+  "restored": "Included again",
+  "participationHistory": "Inclusion history",
+  "noAdjustment": "No adjustment",
+  "incomplete": "Review the people who still need details before approving this run."
 }

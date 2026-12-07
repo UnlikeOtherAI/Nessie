@@ -117,5 +117,14 @@
   "differenceRule": "Seit der letzten abgeschlossenen Abrechnung hat sich die Auszahlung um mehr als {{percent}} % geändert oder ein Lohnbestandteil ist hinzugekommen oder entfallen.",
   "previousPay": "Vorherige Auszahlung",
   "difference": "Differenz",
-  "noDifferences": "Bei den vergleichbaren Zahlungen sind keine Änderungen anzuzeigen."
+  "noDifferences": "Bei den vergleichbaren Zahlungen sind keine Änderungen anzuzeigen.",
+  "outstanding_one": "Bei {{count}} Person fehlen Angaben",
+  "outstanding_other": "Bei {{count}} Personen fehlen Angaben",
+  "excludePerson": "Von diesem Lauf ausschließen",
+  "includePerson": "In diesen Lauf aufnehmen",
+  "excluded": "Ausgeschlossen",
+  "restored": "Wieder aufgenommen",
+  "participationHistory": "Änderungen der Teilnahme",
+  "noAdjustment": "Keine Korrektur",
+  "incomplete": "Prüfen Sie vor der Freigabe die Personen mit fehlenden Angaben."
 }

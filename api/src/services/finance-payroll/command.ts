@@ -11,6 +11,8 @@ import { conflict, digest, normalizePay, PayrollError, entryRecord, invalid, mis
 import { commandRules, payrollRules, wasPreparedBy } from './access.js'
 import { approveDepartments, requireApprovalVisibility, requireUnrestrictedPayroll } from '../payroll-setup/approvals.js'
 import { effectiveEmployer, datedPayrollSettings } from '../payroll-setup/settings.js'
+import { runParticipation, updateParticipation } from './participation.js'
+import { reviseDraftRoster } from './roster-revisions.js'
 import { entryTerm, saveEntry } from './entries.js'
 
 export async function applyPayrollCommand(tx: Prisma.TransactionClient,
@@ -41,8 +43,10 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient,
     }) : null
     const departmentId = command.departmentId === undefined ? previous?.departmentId : command.departmentId
     const basePay = normalizePay(currency, command.basePay)
-    return (await tx.payrollTerm.create({ data: { bookId, employeeId, departmentId, effectiveOn,
-      currency, jobTitle, country, frequency, basePay } })).id
+    const term = await tx.payrollTerm.create({ data: { bookId, employeeId, departmentId, effectiveOn,
+      currency, jobTitle, country, frequency, basePay } })
+    await reviseDraftRoster(tx, actorId, term, person.employerId)
+    return term.id
   }
   if (command.action === 'period') {
     if (command.startOn > command.endOn) return invalid()
@@ -56,6 +60,7 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient,
   const period = await tx.payrollPeriod.findFirst({ where: { id: command.periodId, bookId } })
   if (!period) return missing()
   if (period.version !== command.version) return conflict()
+  if (command.action === 'participation') return invalid() // savePayroll also records the term and version in the mutation.
   if (command.action === 'entry') return saveEntry(tx, period, command)
   if (command.action === 'correct') {
     if (period.status !== 'finalized') return conflict()
@@ -70,6 +75,16 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient,
   if (approving && period.secondApprover && await wasPreparedBy(tx, bookId, period.id, actorId)) throw new PayrollError('second_approver')
   if (approving) await checkPreparedTime(tx, period)
   const entries = await tx.payrollEntry.findMany({ where: { bookId, periodId: period.id }, include: slipInclude })
+  const departments = entries.map(e => e.term.departmentId)
+  if (approving && !period.correctsPeriodId) {
+    const coverage = await runParticipation(tx, period, entries.map(e => e.employeeId))
+    const limit = await tx.payrollApproverLimit.findUnique({ where: { bookId_actorId: { bookId, actorId } } })
+    const outstanding = coverage.outstandingPeople
+    if (outstanding.some(p => !limit || (p.departmentId && limit.departmentIds.includes(p.departmentId)))) {
+      throw new PayrollError('incomplete')
+    }
+    departments.push(...coverage.excludedPeople.map(p => p.departmentId), ...outstanding.map(p => p.departmentId))
+  }
   if (!entries.length) return invalid()
   const transition = { status: approving ? 'approved' : 'finalized', version: period.version + 1 }
   for (const entry of entries) {
@@ -83,7 +98,7 @@ export async function applyPayrollCommand(tx: Prisma.TransactionClient,
     }
   }
   if (approving && !await approveDepartments(tx, period, actorId,
-    entries.map(e => e.term.departmentId))) return period.id
+    departments)) return period.id
   await tx.payrollPeriod.update({ where: { id: period.id }, data: transition })
   return period.id
 }
@@ -160,7 +175,8 @@ export async function savePayroll(db: PrismaClient, actor: AuthorizedActionConte
     const roster = await withUoaRosterSubjectAssertion(team, identity, { assuranceResolver })
     const page = await listTeamMembers(team, { status: 'ACTIVE', limit: 1, subjectIds: [command.uoaSubject] }, roster)
     if (!page.items.some(member => member.uoaSub === command.uoaSubject)) return missing()
-  }, run: async (tx, bookId, actorId) => ({ id: await applyPayrollCommand(tx,
+  }, run: async (tx, bookId, actorId) => command.action === 'participation'
+    ? updateParticipation(tx, bookId, command) : ({ id: await applyPayrollCommand(tx,
     bookId, actorId, command), audit: command }) })
 }
 

@@ -10,6 +10,7 @@ import { Pill } from '../../../primitives/Pill'
 import { DataTable } from '../../../shared/DataTable'
 import { PayrollImportHistory } from '../../../../pages/finance-payroll/PayrollImportPage'
 import { PayrollTimeDoorway } from '../payroll-time/PayrollTimePage'
+import { ParticipationForm, ParticipationHistory, type ParticipationChoice } from './RunParticipation'
 import { RunDifferences } from './RunDifferences'
 import { RunTotals } from './RunTotals'
 import { CommandForm, CurrencyField, EmployerDoorway, EmployerField, Field,
@@ -92,7 +93,8 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
   const date = useDateLabel()
   const open = useOpenRoute()
   const [review, setReview] = useState<{ action: 'approve' | 'finalize'; version: number } | null>(null)
-  const { allowedCommands, employees } = session.home
+  const { allowedCommands } = session.home
+  const [choice, setChoice] = useState<ParticipationChoice | null>(null)
   const route = runPath(run.id)
   const title = [run.correctsPeriodId && t('correction'), date(run.startOn), '–', date(run.endOn)].filter(Boolean).join(' ')
   const original = usePayrollRun(run.correctsPeriodId ?? undefined, run.status === 'draft' && !!run.correctsPeriodId)
@@ -103,14 +105,12 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
     : run.status === 'approved' && allowedCommands.includes('finalize') ? 'finalize' : null
   const entered = new Map(run.entries.map(entry => [entry.employeeId, entry]))
   const rows = run.entries.map(entry => ({ id: entry.employeeId, number: entry.employeeNumber, entry }))
-  const missing = run.status === 'draft' && !run.correctsPeriodId
-    ? employees.filter(p => p.employerId === (run.employerId ?? null) && !entered.has(p.id) &&
-      p.terms.some(term => term.effectiveOn <= run.endOn && term.currency === run.currency))
-    : []
+  const outstanding = new Map(run.outstandingPeople.map(p => [p.employeeId, p]))
+  const excluded = new Map(run.excludedPeople.map(p => [p.employeeId, p]))
   const originalPeople = original.data && original.canUse() ? original.data.entries
     .filter(e => !entered.has(e.employeeId))
     .map(entry => ({ id: entry.employeeId, number: entry.employeeNumber, entry: undefined })) : []
-  const allRows = [...rows, ...originalPeople, ...missing.map(p => ({ id: p.id,
+  const allRows = [...rows, ...originalPeople, ...[...run.outstandingPeople, ...run.excludedPeople].map(p => ({ id: p.employeeId,
     number: p.employeeNumber, entry: undefined }))]
   const missingAmount = <><span aria-hidden="true">—</span><span className="sr-only">{t('unknown')}</span></>
   if (correct) return <PayrollPage back={route} title={t('correctRun')}>
@@ -122,7 +122,7 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
     </CommandForm> : <p>{t('denied')}</p>}
   </PayrollPage>
   return <PayrollPage back={payrollPath} title={title} actions={[
-    ...(eligible && run.entries.length ? [{ id: eligible, label: t(eligible), priority: 1, primary: true,
+    ...(eligible ? [{ id: eligible, label: t(eligible), priority: 1, primary: true,
       onSelect: () => setReview({ action: eligible, version: run.version }) }] : []),
     ...(correctable ? [{ id: 'correct', label: t('correctRun'), priority: 2, onSelect: () => { void open(route + '/correct') } }] : []),
     ...(run.status === 'draft' && allowedCommands.includes('entry') ? [{ id: 'import', label: t('import'), priority: 2,
@@ -133,7 +133,8 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
     {run.taxPayOn && run.taxPayOn !== run.payOn && <p>{t('taxPayOn')} · {date(run.taxPayOn)}</p>}
     {run.correctsPeriodId && <div><p>{run.reason}</p><button className="admin-button admin-button-secondary"
       onClick={() => { void open(runPath(run.correctsPeriodId!)) }}>{t('openOriginal')}</button></div>}
-    {run.status === 'draft' && !run.canApprove && allowedCommands.includes('approve') && run.entries.length > 0 && <p>{t('awaitingApproval')}</p>}
+    {run.outstandingPeople.length > 0 && <p role="status">{t('outstanding', { count: run.outstandingPeople.length })}</p>}
+    {run.needsOtherApprover && <p>{t('awaitingApproval')}</p>}
     {review && (review.action !== eligible || run.version !== review.version ? <p role="alert">{t('changed')}</p> :
       <CommandForm session={session} submit={t(review.action)} make={() => ({ ...review, periodId: run.id })}
         saved={() => { setReview(null); session.refresh() }}>
@@ -144,18 +145,35 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
       count: value === 'changes' && run.differences.length ? run.differences.length : undefined,
     }))} value={tab} onChange={select} />
     {tab === 'changes' && <RunDifferences run={run} />}
-    {tab === 'history' && (allowedCommands.includes('entry') ? <PayrollImportHistory runId={run.id} /> : <p>{t('denied')}</p>)}
+    {tab === 'history' && <>
+      <ParticipationHistory run={run} />
+      {allowedCommands.includes('entry') ? <PayrollImportHistory runId={run.id} />
+        : !run.participationHistory.length && <p>{t('denied')}</p>}
+    </>}
     {tab === 'totals' && <RunTotals run={run} />}
-    {tab === 'people' &&
+    {tab === 'people' && <>
+    {choice && <ParticipationForm session={session} choice={choice} run={run} close={() => setChoice(null)} />}
     <DataTable expandable={false} label={t('peopleInRun')} rows={allRows} rowKey={p => p.id}
-      onRowClick={p => { void open(route + '/people/' + encodeURIComponent(p.id)) }} columns={[
+      canOpenRow={p => !excluded.has(p.id)} onRowClick={p => { void open(route + '/people/' + encodeURIComponent(p.id)) }} columns={[
         { key: 'person', header: t('payNumber'), render: p => p.number },
         { key: 'gross', align: 'right', header: t('gross'), render: p =>
           p.entry ? <Money amount={p.entry.gross} currency={run.currency} /> : missingAmount },
         { key: 'net', align: 'right', header: t('net'), render: p =>
           p.entry ? <Money amount={p.entry.net} currency={run.currency} /> : missingAmount },
-        { key: 'state', header: t('status'), render: p => p.entry ? t(p.entry.source.kind === 'calculated' ? 'calculated' : 'entered')
-          : <Pill size="sm" tone="warning">{t('needsDetails')}</Pill> },
-      ]} empty={<p>{t('noEntries')}</p>} />}
+        { key: 'state', header: t('status'), render: p => {
+          if (p.entry) return t(p.entry.source.kind === 'calculated' ? 'calculated' : 'entered')
+          if (run.correctsPeriodId) return t('noAdjustment')
+          const person = outstanding.get(p.id) ?? excluded.get(p.id)
+          const wasExcluded = excluded.has(p.id)
+          return <div className="flex flex-wrap items-center gap-2">
+            {wasExcluded ? t('excluded') : <Pill size="sm" tone="warning">{t('needsDetails')}</Pill>}
+            {person && allowedCommands.includes('participation') && <button type="button" className="admin-button admin-button-secondary"
+              onClick={event => { event.stopPropagation(); setChoice({ ...person, excluded: !wasExcluded, version: run.version }) }}>
+              {t(wasExcluded ? 'includePerson' : 'excludePerson')}
+            </button>}
+          </div>
+        } },
+      ]} empty={<p>{t('noEntries')}</p>} />
+    </>}
   </PayrollPage>
 }
