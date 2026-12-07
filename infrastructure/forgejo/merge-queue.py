@@ -8,7 +8,6 @@ import subprocess
 import sys
 import time
 import urllib.error
-import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -135,19 +134,13 @@ class Forgejo:
             if error.code != 405:  # 405: Forgejo already recorded the merge when main moved
                 raise
 
-    def delete_branch(self, name):
-        try:
-            self.call("DELETE", "/branches/" + urllib.parse.quote(name, safe=""))
-        except urllib.error.HTTPError as error:
-            print(f"left branch {name} in place: {error.code}")
-
 
 class Repository:
     """A private clone for composing candidates, so nothing is written into Forgejo's own repository as root."""
 
-    def __init__(self, token, state=STATE):
+    def __init__(self, token, state=STATE, remote=f"{SERVER}/{OWNER}/{NAME}.git"):
         basic = base64.b64encode(f"merge-queue:{token}".encode()).decode()
-        self.state = state
+        self.state, self.remote = state, remote
         self.env = {**os.environ, "HOME": str(state), "GIT_TERMINAL_PROMPT": "0",
                     "GIT_AUTHOR_NAME": "Nessie merge queue", "GIT_COMMITTER_NAME": "Nessie merge queue",
                     "GIT_AUTHOR_EMAIL": "merge-queue@build1.unlikeotherai.com",
@@ -204,11 +197,20 @@ class Repository:
             print(f"would push {source or 'a deletion'} to {branch}")
             return True
         refspec = f"{source or ''}:refs/heads/{branch}"
-        result = self.git("push", "--quiet", *(["--force"] if force else []),
-                          f"{SERVER}/{OWNER}/{NAME}.git", refspec, check=False)
+        result = self.git("push", "--quiet", *(["--force"] if force else []), self.remote, refspec, check=False)
         if result.returncode:
             print(f"push to {branch} was refused: {result.stderr.strip()[-300:]}")
         return result.returncode == 0
+
+    def delete_merged_branch(self, name, head):
+        """Delete a merged pull request's branch, unless it moved after the queue read it."""
+        if DRY_RUN:
+            print(f"would delete {name} at {head}")
+            return
+        result = self.git("push", "--quiet", f"--force-with-lease=refs/heads/{name}:{head}",
+                          self.remote, f":refs/heads/{name}", check=False)
+        if result.returncode:
+            print(f"left branch {name} in place: {result.stderr.strip()[-200:]}")
 
     def mirror(self, sha):
         token = self.state / "github-mirror-token"
@@ -274,7 +276,7 @@ class Queue:
                 ready.append(pr)
         return ready
 
-    def settle(self, candidate, outcome, run, main):
+    def settle(self, candidate, outcome, run, main, pulls):
         members = candidate["prs"]
         if outcome == "merge":
             if main != candidate["sha"] and not self.repository.push(candidate["sha"], BRANCH):
@@ -286,10 +288,15 @@ class Queue:
                 self.forgejo.label(int(number), FAILED, False)
                 self.state["failed"].pop(number, None)
             self.state["doubted"] = {}
+            # A branch another open pull request starts from or targets stays.
+            merged = {pr["number"] for pr in members}
+            in_use = {ref for pr in pulls if pr["number"] not in merged
+                      for ref in (pr["head"]["ref"], pr["base"]["ref"])}
             for pr in members:
                 self.forgejo.mark_merged(pr["number"], pr["merge"])
                 self.note(pr["number"], pr["head"], "merged", "success", f"Merged as {pr['merge'][:10]}", run and run["url"])
-                self.forgejo.delete_branch(pr["ref"])
+                if pr["ref"] not in in_use:
+                    self.repository.delete_merged_branch(pr["ref"], pr["head"])
             print(f"main is {candidate['sha']}: merged {[pr['number'] for pr in members] or 'nothing new'}")
         elif outcome == "failed" and len(members) > 1:
             self.state["limit"] = after_failure(len(members))
@@ -351,7 +358,7 @@ class Queue:
                 outcome = "failed"
             if outcome != "wait":
                 # The next check plans from what Forgejo reports after this change.
-                return self.settle(candidate, outcome, run, main)
+                return self.settle(candidate, outcome, run, main, pulls)
         else:
             self.start(main, ready, now)
             candidate = self.state.get("candidate")

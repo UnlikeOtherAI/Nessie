@@ -72,7 +72,7 @@ run.
 | --- | --- |
 | Queued | Another batch is being checked. Yours is in the next one. |
 | Checks running | Your pull request is in the batch being checked, with the others it names. |
-| Merged as `<sha>` | `main` moved to the checked commit. The branch is deleted. |
+| Merged as `<sha>` | `main` moved to the checked commit. The branch is deleted, unless it moved after the merge or another open pull request uses it. |
 | Failed | The checks failed with your pull request alone on `main`. |
 | Conflicts with main | The branch does not merge cleanly. |
 

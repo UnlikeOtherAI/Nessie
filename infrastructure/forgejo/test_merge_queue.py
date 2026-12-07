@@ -82,7 +82,7 @@ class Composition(unittest.TestCase):
         self.git("init", "--quiet", "--initial-branch=main", str(self.source), cwd=root)
         self.commit("main", {"a.txt": "one\n", "b.txt": "one\n"})
         (root / "state").mkdir()
-        self.repository = queue["Repository"]("token", root / "state")
+        self.repository = queue["Repository"]("token", root / "state", str(self.source))
         self.assertEqual(self.repository.path.parent, root / "state")
         self.repository.git("fetch", "--quiet", str(self.source), "+refs/heads/*:refs/heads/*")
 
@@ -100,6 +100,14 @@ class Composition(unittest.TestCase):
         sha = self.git("rev-parse", "HEAD")
         self.git("checkout", "--quiet", "main")
         return sha
+
+    def test_a_merged_branch_is_deleted_only_at_the_commit_that_was_merged(self):
+        merged = self.commit("done", {"a.txt": "done\n"})
+        later = self.commit("done", {"a.txt": "pushed after the merge\n"}, start="done")
+        self.repository.delete_merged_branch("done", merged)
+        self.assertEqual(self.git("rev-parse", "done"), later)
+        self.repository.delete_merged_branch("done", later)
+        self.assertEqual(self.git("branch", "--list", "done"), "")
 
     def test_pull_requests_merge_in_order_and_a_conflicting_one_is_left_out(self):
         main = self.git("rev-parse", "main")
@@ -149,8 +157,6 @@ class FakeForgejo:
         next(pr for pr in self.pulls if pr["number"] == number)["merged"] = True
         self.events.append(("merged", number, commit))
 
-    def delete_branch(self, name):
-        self.events.append(("deleted", name))
 
 
 class FakeRepository:
@@ -187,6 +193,9 @@ class FakeRepository:
             self.refs["refs/queue/" + branch.removeprefix("queue/")] = source
         return True
 
+    def delete_merged_branch(self, name, head):
+        self.pushes.append((f"delete at {head}", name))
+
     def mirror(self, sha):
         self.pushes.append((sha, "github"))
         return True
@@ -220,7 +229,8 @@ class Journey(unittest.TestCase):
         return [pr["number"] for pr in self.state["candidate"]["prs"]]
 
     def test_ready_pull_requests_are_verified_together_and_main_moves_once(self):
-        self.forgejo = FakeForgejo([pull(1), pull(2), pull(3, draft=True)])
+        stacked = pull(3, draft=True, base="t3/change-2")
+        self.forgejo = FakeForgejo([pull(1), pull(2), stacked])
         self.repository = FakeRepository()
         self.tick()
         # Main's tip has no verified run yet, so the first candidate runs every check.
@@ -232,7 +242,10 @@ class Journey(unittest.TestCase):
         self.assertEqual(self.repository.rev("refs/heads/main"), "merge2")
         self.assertEqual([event[:2] for event in self.forgejo.events if event[0] == "merged"],
                          [("merged", 1), ("merged", 2)])
-        self.assertIn(("deleted", "t3/change-1"), self.forgejo.events)
+        # A merged branch goes only while it still holds the merged commit, and
+        # stays when another open pull request is built on it.
+        self.assertIn(("delete at head1", "t3/change-1"), self.repository.pushes)
+        self.assertNotIn("t3/change-2", [branch for _, branch in self.repository.pushes])
         self.forgejo.pulls.append(pull(4))
         self.tick()
         self.assertIn(("merge2", "github"), self.repository.pushes)
