@@ -152,8 +152,8 @@
   },
   "outstanding_one": "Mancano i dati di {{count}} persona",
   "outstanding_other": "Mancano i dati di {{count}} persone",
-  "excludePerson": "Escludi da questa elaborazione",
-  "includePerson": "Includi in questa elaborazione",
+  "excludePerson": "Lascia fuori da questa elaborazione",
+  "includePerson": "Reinserisci in questa elaborazione",
   "excluded": "Esclusa",
   "restored": "Inclusa di nuovo",
   "participationHistory": "Cronologia delle inclusioni",
@@ -166,5 +166,15 @@
   "changeReason": "Motivo della modifica",
   "payslipNameHelp": "Questo nome comparirà sulle prossime buste paga. Quelle già emesse mantengono il nome originale.",
   "nameMissing": "Nessun nome registrato",
-  "editPayslipName": "Modifica il nome in busta paga"
+  "editPayslipName": "Modifica il nome in busta paga",
+  "notOwed": "Nessuna retribuzione dovuta per questo periodo",
+  "payLater": "Il pagamento avverrà in seguito",
+  "startSamePeriod": "Avvia una busta paga per questo periodo",
+  "openFollowUp": "Apri la busta paga per questo periodo",
+  "removeAmounts": "Escludendo questa persona verranno rimossi i suoi importi dalla bozza.",
+  "decisionNote": "Nota",
+  "runPeopleCount_one": "{{count}} persona",
+  "runPeopleCount_other": "{{count}} persone",
+  "leftOutCount_one": "{{count}} esclusa",
+  "leftOutCount_other": "{{count}} escluse"
 }

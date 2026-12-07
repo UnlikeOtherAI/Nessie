@@ -20,6 +20,9 @@ export async function departmentPeriods(tx: Tx, scope: Scope, limits: string[], 
           SELECT t.currency, t.department_id FROM payroll_terms t WHERE t.employee_id = e.id
           AND t.effective_on <= p.end_on ORDER BY t.effective_on DESC LIMIT 1
         ) current_term ON current_term.currency = p.currency AND current_term.department_id IN (${departments})
-        WHERE e.book_id = b.id AND e.employer_id IS NOT DISTINCT FROM p.employer_id)))`
+        WHERE e.book_id = b.id AND e.employer_id IS NOT DISTINCT FROM p.employer_id
+          AND NOT EXISTS (SELECT 1 FROM payroll_entries other_entry JOIN payroll_periods other ON other.id = other_entry.period_id
+            WHERE other_entry.employee_id = e.id AND other.book_id = b.id AND other.id <> p.id AND other.corrects_period_id IS NULL
+              AND other.employer_id IS NOT DISTINCT FROM p.employer_id AND other.start_on <= p.end_on AND other.end_on >= p.start_on))))`
   return rows.map(row => row.id)
 }

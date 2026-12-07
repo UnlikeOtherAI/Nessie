@@ -40,10 +40,10 @@ export const PayrollCommandSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('payslipName'), employeeId: id, expectedName: PayrollPayslipNameSchema.nullable(),
     payslipName: PayrollPayslipNameSchema, reason: text(250).optional() }).strict(),
   terms.extend({ action: z.literal('terms'), employeeId: id, departmentId: id.nullable().optional() }),
-  period.extend({ action: z.literal('period'), employerId: id }),
+  period.extend({ action: z.literal('period'), employerId: id, deferredFrom: z.object({ periodId: id, employeeId: id }).optional() }),
   PayrollEntryCommandSchema,
   z.object({ action: z.literal('participation'), ...target, employeeId: id, termId: id,
-    excluded: z.boolean(), reason: text(250) }).strict(),
+    excluded: z.boolean(), category: z.enum(['notOwed','later']).optional(), reason: text(250) }).strict(),
   z.object({ action: z.literal('approve'), ...target }).strict(),
   z.object({ action: z.literal('finalize'), ...target }).strict(),
   z.object({ action: z.literal('correct'), ...target, reason: text(250) }).strict(),
@@ -66,9 +66,9 @@ export const PayrollEntrySchema = entry.extend({ lines: z.array(line.extend({
   time: TimeLineSourceSchema.optional() })).min(1).max(2048), id, termId: id,
   employeeNumber, source, gross: FinanceAmountSchema,
   net: FinanceAmountSchema, employerLiability: FinanceAmountSchema })
-const reviewEntry = PayrollEntrySchema.extend({ departmentId: id.nullable(), departmentName: text(160).nullable() })
-const participant = z.object({ employeeId: id, employeeNumber, termId: id, departmentId: id.nullable() })
-export const PayrollParticipationEventSchema = participant.extend({ version, excluded: z.boolean(), reason: text(250) })
+const reviewEntry = PayrollEntrySchema.extend({ payslipName: PayrollPayslipNameSchema.nullable().optional(), departmentId: id.nullable(), departmentName: text(160).nullable() })
+const participant = z.object({ employeeId: id, employeeNumber, payslipName: PayrollPayslipNameSchema.nullable().optional(), termId: id, departmentId: id.nullable() })
+export const PayrollParticipationEventSchema = participant.extend({ version, excluded: z.boolean(), category: z.enum(['notOwed','later']).optional(), reason: text(250) })
 export const PayrollDetailSchema = PayrollPeriodSchema.extend({
   entries: z.array(reviewEntry),
   paymentRecord: paymentRecord.nullable(),
@@ -87,7 +87,10 @@ const employerChoice = z.object({ id, country: z.string(), legalName: text(160),
   nextPeriod: z.object({ startOn: date, endOn: date, payOn: date, regularPayOn: date }).nullable(),
   departments: z.array(z.object({ id, name: text(160) })),
 })
-export const PayrollHomeSchema = PayrollAccessSchema.extend({ employers: z.array(employerChoice),
+export const PayrollHomeSchema = PayrollAccessSchema.extend({
+  deferredPeople: z.array(z.object({ employeeId: id, employeeNumber, payslipName: PayrollPayslipNameSchema.nullable(),
+    periodId: id, startOn: date, endOn: date, employerId: id, currency: PayrollCurrencySchema })).optional(),
+  employers: z.array(employerChoice),
   employees: z.array(PayrollEmployeeSchema),
   periods: z.array(PayrollPeriodSchema.extend({ attention: z.enum(['approve', 'finish']).optional() })),
   filing: z.literal('unsupported'), payment: z.literal('unsupported') })
