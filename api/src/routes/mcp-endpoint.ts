@@ -1,3 +1,4 @@
+import { canUseTeamSection } from '@nessie/db'
 import { SPREADSHEET_IMPORT_LIMITS } from '@nessie/knowledge'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import { agentGrantDeps, type AgentGrantDeps } from '../services/mcp-agent/agent-connection-grant.js'
@@ -299,8 +300,14 @@ export const registerMcpEndpointRoutes = (
         resourceOrigin: resolveMcpResourceOrigin(request, deps.config),
         requireTeamId: !target && credential.allTeams,
         ...(target ? { pathTeamId: targetId } : {}),
-        contextIn: async (team) => {
-          if (team && pathContext && team === connected[0]) return { context: contextFor(pathContext) }
+        contextIn: async (team, section) => {
+          const admittedContext = async (actor: AuthorizedActionContext) => {
+            if (section && !await canUseTeamSection(prisma, actor, section)) {
+              return { code: 'TEAM_SECTION_DENIED', error: 'You do not have access to this section in the selected team.' }
+            }
+            return { context: contextFor(actor) }
+          }
+          if (team && pathContext && team === connected[0]) return admittedContext(pathContext)
           if (credential.allTeams) {
             let admitted
             try {
@@ -309,17 +316,17 @@ export const registerMcpEndpointRoutes = (
               if (!(error instanceof TeamDirectoryError)) throw error
               return { code: 'UOA_AUTHORIZATION_UNAVAILABLE', error: 'Retry the call when team access can be verified.' }
             }
-            return admitted ? { context: contextFor(admitted) } : { code: 'TEAM_UNAVAILABLE', error: 'This team could not be authorized.' }
+            return admitted ? admittedContext(admitted) : { code: 'TEAM_UNAVAILABLE', error: 'This team could not be authorized.' }
           }
           if (!team) {
             return credential.teamId === null
-              ? { context: contextFor(actorContext) }
+              ? admittedContext(actorContext)
               : { code: 'TEAM_UNAVAILABLE', error: 'No approved team is available.' }
           }
           const admitted = await admitAgentTeam(prisma, { base: actorContext, team }, deps.authorizeUoa,
             authority)
           return admitted.ok
-            ? { context: contextFor(admitted.actorContext) }
+            ? admittedContext(admitted.actorContext)
             : { code: admitted.code, error: admitted.message }
         },
         listTeams: async () => {

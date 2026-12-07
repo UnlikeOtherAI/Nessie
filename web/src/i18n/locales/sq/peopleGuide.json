@@ -111,6 +111,7 @@
     "accessLevels": {
       "title": "Zgjidhni nivelin e duhur të qasjes",
       "text": [
+        "Te Administrimi → Personat, zgjidhni seksionet që ekipi mund të përdorë si parazgjedhje. Hapni profilin e një anëtari për t’i lejuar ose mohuar hyrjen në një seksion. Parazgjedhjet vlejnë edhe për anëtarët e rinj. Dokumentet dhe kanalet janë gjithmonë të disponueshme. Financat kanë leje të veçanta.",
         "Përdorni <strong>Roli</strong> te <strong>Anëtarët</strong> për të ndryshuar qasjen në këtë ekip. Përdorni <strong>Roli i organizatës</strong> te <strong>Të gjithë në organizatë</strong> për përgjegjësi në të gjithë organizatën. Rolet dhe veprimet e disponueshme varen nga lejet tuaja."
       ],
       "items": [

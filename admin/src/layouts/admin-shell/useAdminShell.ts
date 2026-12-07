@@ -240,9 +240,11 @@ export const useAdminShell = () => {
     expandProjects();
     setRevealedChannel({ channelId: channel.id, projectId: channel.projectId });
   }, [expandChannels, expandProjects]);
+  const projectsAllowed = me?.context.allowedSections?.includes('projects') !== false;
   const openCreateProject = useCallback(() => {
-    setCreateProjectOpen(true);
-  }, []);
+    if (projectsAllowed) setCreateProjectOpen(true);
+    else void navigate('/projects');
+  }, [navigate, projectsAllowed]);
   const closeCreateProject = useCallback(() => setCreateProjectOpen(false), []);
   const openCreateTicket = useCallback(() => {
     setCreateTicketOpen(true);

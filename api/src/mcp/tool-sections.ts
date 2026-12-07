@@ -1,3 +1,4 @@
+import type { ConfigurableTeamSection } from '@nessie/schemas'
 import type { T3CatalogToolServices } from '@nessie/executor-manage'
 import type { CodingSessionToolGateway } from '@nessie/executor-manage/coding-session-tools'
 
@@ -72,6 +73,7 @@ import { taskTypeTools } from './tools/task-types.js'
 import { teamAvatarUploadTool } from './tools/team-avatar.js'
 
 type ToolSection = {
+  access: ConfigurableTeamSection | null
   id: string
   title: string
   summary: string
@@ -85,7 +87,7 @@ export const nessieMcpToolSections = (
   features: { tables: boolean } = { tables: true },
 ): ToolSection[] => [
   {
-    id: 'projects',
+    id: 'projects', access: 'projects',
     title: 'Projects and tickets',
     summary: 'Find projects, manage boards and tickets, and work with people and labels.',
     tools: [
@@ -100,7 +102,7 @@ export const nessieMcpToolSections = (
     ],
   },
   {
-    id: 'documents',
+    id: 'documents', access: null,
     title: 'Documents',
     summary: 'Find and draft knowledge pages, work with files and spreadsheets, and manage sharing.',
     tools: [
@@ -113,7 +115,7 @@ export const nessieMcpToolSections = (
     ],
   },
   ...(features.tables ? [{
-    id: 'tables',
+    id: 'tables', access: null,
     title: 'Tables',
     summary: 'Inspect and query team tables, and change their rows and structure.',
     tools: [
@@ -121,9 +123,9 @@ export const nessieMcpToolSections = (
     ],
   }] : []),
   {
-    id: 'agents',
+    id: 'agents', access: 'admin',
     title: 'Agents',
-    summary: 'Find and configure the team’s AI agents: settings, instructions, skills, memory, tools and computers, '
+    summary: 'Find and configure the teamâ€™s AI agents: settings, instructions, skills, memory, tools and computers, '
       + 'conversations, triggers, templates, sub-agents and telephone voices.',
     tools: [
       ...agentTools(),
@@ -135,7 +137,7 @@ export const nessieMcpToolSections = (
     ],
   },
   {
-    id: 'calendar',
+    id: 'calendar', access: 'comms',
     title: 'Calendar',
     summary: 'See who in the team is busy, away or free, schedule a meeting, and keep calendars in Nessie.',
     tools: [
@@ -143,7 +145,7 @@ export const nessieMcpToolSections = (
     ],
   },
   {
-    id: 'coding-sessions',
+    id: 'coding-sessions', access: 'dev',
     title: 'Coding sessions',
     summary: 'Find and work with coding sessions, their catalogs and retained imports.',
     tools: [
@@ -153,14 +155,14 @@ export const nessieMcpToolSections = (
     ],
   },
   {
-    id: 'finance',
+    id: 'finance', access: 'finance',
     title: 'Finance',
     summary: 'Read cash books, receipts, statements, reports, drafts, invoices, credits, settlements and clients, '
       + 'and prepare the records a person can review.',
     tools: financeTools(),
   },
   {
-    id: 'website',
+    id: 'website', access: 'admin',
     title: 'Website',
     summary: 'Find a hosted page and inspect or update its content.',
     tools: [
@@ -168,14 +170,14 @@ export const nessieMcpToolSections = (
     ],
   },
   {
-    id: 'mail',
+    id: 'mail', access: 'comms',
     title: 'Mail',
     summary: 'Search and read live IMAP and Gmail mailboxes selected for this program.',
     tools: mailTools(),
   },
   {
-    id: 'clients-inbox',
-    title: 'Clients · Inbox',
+    id: 'clients-inbox', access: 'comms',
+    title: 'Clients Â· Inbox',
     summary: 'Read and manage customer conversations, replies, translations, and sales stages.',
     tools: [
       ...clientsConversationTools(),
@@ -189,8 +191,8 @@ export const nessieMcpToolSections = (
     ],
   },
   {
-    id: 'clients-outbox',
-    title: 'Clients · Outbox and email',
+    id: 'clients-outbox', access: 'comms',
+    title: 'Clients Â· Outbox and email',
     summary: 'Review prepared emails, work with email media and configure signatures.',
     tools: [
       ...clientsOutboxTools(),
@@ -200,8 +202,8 @@ export const nessieMcpToolSections = (
     ],
   },
   {
-    id: 'clients-people',
-    title: 'Clients · People and CRM',
+    id: 'clients-people', access: 'comms',
+    title: 'Clients Â· People and CRM',
     summary: 'Manage contacts, lists, imports, CRM records, watches and follow-up tasks.',
     tools: [
       ...clientsContactTools(),
@@ -214,8 +216,8 @@ export const nessieMcpToolSections = (
     ],
   },
   {
-    id: 'clients-campaigns',
-    title: 'Clients · Campaigns',
+    id: 'clients-campaigns', access: 'comms',
+    title: 'Clients Â· Campaigns',
     summary: 'Manage outreach, templates, newsletters, signup forms and contact forms.',
     tools: [
       ...clientsOutreachTools(),
@@ -226,8 +228,8 @@ export const nessieMcpToolSections = (
     ],
   },
   {
-    id: 'clients-channels',
-    title: 'Clients · Channels',
+    id: 'clients-channels', access: 'comms',
+    title: 'Clients Â· Channels',
     summary: 'Configure channels, access, agents, mailbox and Meta connections, website chat and services.',
     tools: [
       ...clientsChannelTools(),
@@ -241,8 +243,8 @@ export const nessieMcpToolSections = (
     ],
   },
   {
-    id: 'clients-phone',
-    title: 'Clients · Phone',
+    id: 'clients-phone', access: 'comms',
+    title: 'Clients Â· Phone',
     summary: 'Manage phone numbers, applications, purchases, answering agents, calls and your own telephone number.',
     tools: [
       ...smsNumberReadTools(),
@@ -255,9 +257,9 @@ export const nessieMcpToolSections = (
     ],
   },
   {
-    id: 'team',
+    id: 'team', access: 'admin',
     title: 'Team',
-    summary: 'Replace the selected team’s avatar with permission from the person who connected the program.',
+    summary: 'Replace the selected teamâ€™s avatar with permission from the person who connected the program.',
     tools: [teamAvatarUploadTool],
   },
 ]

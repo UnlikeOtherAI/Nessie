@@ -111,6 +111,7 @@
     "accessLevels": {
       "title": "Megfelelő hozzáférési szint kiválasztása",
       "text": [
+        "Az Adminisztráció → Személyek lapon válassza ki a csapat számára alapértelmezetten elérhető részlegeket. Egy tag adatlapján külön engedélyezheti vagy letilthatja a hozzáférést. Az alapbeállítások az új tagokra is érvényesek. A dokumentumok és a csatornák mindig elérhetők. A pénzügyi jogosultságok külön kezelhetők.",
         "A csapaton belüli hozzáférés módosításához használd a <strong>Szerep</strong> mezőt a <strong>Tagok</strong> alatt. A szervezetszintű feladatokhoz a <strong>Szervezeti szerep</strong> mezőt használd a <strong>Szervezet minden tagja</strong> alatt. Az elérhető szerepek és műveletek az engedélyeidtől függenek."
       ],
       "items": [

@@ -111,6 +111,7 @@
     "accessLevels": {
       "title": "Seçiçinde right erişim level",
       "text": [
+        "Yönetim → Kişiler bölümünde ekibin varsayılan olarak erişebileceği bölümleri seçin. Bir üyeye özel izin vermek veya erişimi reddetmek için üyenin profilini açın. Varsayılanlar yeni üyeler için de geçerlidir. Belgeler ve Kanallar her zaman kullanılabilir. Finans izinleri ayrıca yönetilir.",
         "Kullanın <strong>rol</strong> üzerinde <strong>Members</strong> içiçinde change erişim içinde this ekip. Kullanın <strong>Organisation rol</strong> üzerinde <strong>Everyone içinde kuruluş</strong> for kuruluş-wide responsibilities. The kullanılabilir roles ve actions depend üzerinde sizin permissions."
       ],
       "items": [
