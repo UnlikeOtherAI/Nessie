@@ -7,7 +7,7 @@ import { LogHistoryScenario, logHistoryGet, logHistoryPage } from './log-histori
 import { PA_DM, personalAssistant, personalAssistantConversation, SavedScheduleEditScenario } from './personal-assistant-fixture'
 import { addPrivateHomeScenario } from './private-home'
 import { PERSONAL_TRIGGER, personalPermissionGet, personalPermissionPost } from './personal-permission'
-import { visibilityDelete, visibilityGet, visibilityPut } from './visibility'
+import { visibilityDelete, visibilityGet, visibilityIssueSecret, visibilityPut } from './visibility'
 import { usePagedList } from '../../src/facades/pagination/usePagedList'
 import type { WorkflowRunRecord } from '../../src/lib/api-client'
 import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
@@ -356,6 +356,8 @@ const client = {
     // Historical machine access responses.
     const access = machineAccessPost(path, body, fixture.posted)
     if (access !== undefined) return access
+    const issued = visibilityIssueSecret(path)
+    if (issued !== undefined) return issued
     if (scenario === 'research') return researchPost(path, body, params, fixture, ticketTrigger)
     // Only a trigger create is the runner's business; the docs tab's own writes are not.
     if (!path.endsWith('/triggers')) return { ok: true }

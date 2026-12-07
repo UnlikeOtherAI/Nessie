@@ -3,7 +3,12 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
-import { mapTriggerRecord, TRIGGER_ADMIN_AUDIENCE } from '@nessie/team-admin'
+import {
+  ensureWebhookConfig,
+  issueWebhookSecret,
+  mapTriggerRecord,
+  stripServerOwnedTriggerConfig,
+} from '@nessie/team-admin'
 
 import { dispatchAgentTrigger } from '../src/services/trigger-dispatch.js'
 import {
@@ -11,15 +16,8 @@ import {
   listWorkflowInstallationTriggers,
 } from '../src/services/trigger-crud.js'
 
-// The webhook intake key is a bearer credential: whoever holds it can post to
-// the public intake endpoint forever, with no session. `POST /api/triggers/:id/
-// fire` is member-level (requireUserActor, NOT requireOrgAdmin) and returns the
-// mapped trigger record, so while the record always carried `webhookApiKey`
-// every member who could fire a webhook trigger was handed its key.
-//
-// These tests pin the audience split: the presenter omits the key unless a
-// caller explicitly asks for it, so a call site that does not think about
-// audience fails closed.
+// The webhook intake key is a bearer credential. Reads never return it.
+// `POST /api/triggers/:id/webhook-secret` mints one and returns it once.
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 const WEBHOOK_KEY = 'ntk_00000000000000000000000000000001'
@@ -42,23 +40,19 @@ const presenterInput = {
   workflowInstallationId: null,
 }
 
-test('the presenter omits the webhook key unless the caller asks for it', () => {
-  const anonymous = mapTriggerRecord(presenterInput)
-  assert.equal(
-    anonymous.webhookApiKey,
-    undefined,
-    'default audience must not carry the intake credential',
-  )
-  // The in-config copy was already redacted; that must not regress either.
-  assert.equal((anonymous.config as Record<string, unknown>)['apiKey'], '[redacted]')
-  assert.equal((anonymous.config as Record<string, unknown>)['secret'], '[redacted]')
+test('the presenter never returns the webhook secret', () => {
+  const record = mapTriggerRecord(presenterInput)
+  assert.equal(record.webhookApiKey, undefined)
+  assert.equal(record.hasWebhookApiKey, true)
+  assert.equal((record.config as Record<string, unknown>)['apiKey'], '[redacted]')
+  assert.equal((record.config as Record<string, unknown>)['secret'], '[redacted]')
+})
 
-  const administered = mapTriggerRecord(presenterInput, TRIGGER_ADMIN_AUDIENCE)
-  assert.equal(
-    administered.webhookApiKey,
-    WEBHOOK_KEY,
-    'owner-administered surfaces still reveal the key they minted',
-  )
+test('a client cannot supply or invent a webhook secret by saving the trigger', () => {
+  assert.equal(stripServerOwnedTriggerConfig({ apiKey: 'guess-me', prompt: 'hi' }).apiKey, undefined)
+  const stored = ensureWebhookConfig({ prompt: 'hi' })
+  assert.equal(Object.hasOwn(stored, 'apiKey'), false)
+  assert.equal(ensureWebhookConfig({ apiKey: 'ntk_already', prompt: 'hi' }).apiKey, 'ntk_already')
 })
 
 type Seed = {
@@ -150,10 +144,43 @@ runDatabaseTest('firing a webhook trigger never returns its intake key', async (
       '[redacted]',
     )
 
-    // The owner-gated list is where the key legitimately still appears, so the
-    // fix is an audience split rather than a blanket removal.
     const owned = await listAgentTriggers(prisma, seed.agentId)
-    assert.equal(owned[0]?.webhookApiKey, WEBHOOK_KEY)
+    assert.equal(owned[0]?.webhookApiKey, undefined)
+    assert.equal(owned[0]?.hasWebhookApiKey, true)
+  } finally {
+    await cleanup(prisma, seed)
+    await prisma.$disconnect()
+  }
+})
+
+runDatabaseTest('issuing a webhook secret returns it once and replaces it on the next issue', async () => {
+  const prisma = new PrismaClient()
+  const seed = await seedWebhookTrigger(prisma)
+  const scope = { organizationId: seed.organizationId, triggerId: seed.triggerId }
+
+  try {
+    const first = await issueWebhookSecret(prisma, scope)
+    assert.equal(first.kind, 'issued')
+    if (first.kind !== 'issued') return
+    assert.equal(first.replaced, true)
+    assert.match(first.secret, /^ntk_[a-f0-9]{32}$/)
+    assert.notEqual(first.secret, WEBHOOK_KEY)
+
+    const listed = await listAgentTriggers(prisma, seed.agentId)
+    assert.equal(listed[0]?.webhookApiKey, undefined)
+    assert.equal(listed[0]?.hasWebhookApiKey, true)
+
+    const again = await issueWebhookSecret(prisma, scope)
+    assert.equal(again.kind, 'issued')
+    if (again.kind !== 'issued') return
+    assert.equal(again.replaced, true)
+    assert.notEqual(again.secret, first.secret)
+
+    await prisma.agentTrigger.update({
+      where: { id: seed.triggerId },
+      data: { signingSecret: 'signed-secret-value' },
+    })
+    assert.equal((await issueWebhookSecret(prisma, scope)).kind, 'unavailable')
   } finally {
     await cleanup(prisma, seed)
     await prisma.$disconnect()

@@ -423,8 +423,8 @@ export const runAgentTriggerCreateTool = async (
           + formatChannelMarkdownLink({ id: trigger.targetChannelId, label: room?.label ?? 'channel' })
         : ''),
       ...scope,
-      ...(trigger.webhookApiKey
-        ? ['A webhook key was generated; read it from the Triggers page rather than chat.']
+      ...(trigger.type === 'webhook' && !trigger.hasWebhookSigningSecret && trigger.config.sentry == null
+        ? ['Create its secret on the trigger page. It is shown once.']
         : []),
       ...(operatorProjectId ? await operatorTriggerFollowUp(context, member, trigger, operatorProjectId) : []),
     ].join('\n'),
