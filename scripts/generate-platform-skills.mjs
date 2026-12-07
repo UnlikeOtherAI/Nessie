@@ -44,6 +44,11 @@ const markdownFiles = async (directory) => {
   return files.sort()
 }
 
+// Each jurisdiction has a separate bundle so a run reads only the relevant registration's guidance.
+for (const slug of (await readdir(source)).sort()) {
+  if (/^finance-accounting-[a-z]{2}$/.test(slug)) groups[slug] = 'Product guidance'
+}
+
 const corpus = []
 for (const [slug, category] of Object.entries(groups)) {
   const directory = resolve(source, slug)
