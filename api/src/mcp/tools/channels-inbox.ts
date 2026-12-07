@@ -291,8 +291,10 @@ export const channelsInboxTools = (): McpToolDefinition[] => [
         : await markChannelsInboxRead(context.prisma, viewer, parsed.data)
       const organizationId = parseOrganizationId(viewer.organizationId)
       const userId = parseUserId(viewer.userId)
+      const realtime = context.realtime
+      if (!realtime) return { ok: true, markedThreadIds: changed }
       for (let start = 0; start < changed.length; start += 16) {
-        await Promise.all(changed.slice(start, start + 16).map(id => context.realtime.publishWs([
+        await Promise.all(changed.slice(start, start + 16).map(id => realtime.publishWs([
           { kind: 'organization', organizationId },
           { kind: 'user', organizationId, userId },
         ], { data: { threadId: parseThreadId(id), refreshReadState: true }, event: 'thread.read' })))
@@ -414,7 +416,7 @@ export const channelsInboxTools = (): McpToolDefinition[] => [
         if (created.kind !== 'created') {
           return { code: 'MESSAGE_CONFLICT', error: 'Message could not be sent into this thread.' }
         }
-        if (context.buildChannelRealtimeScopes) {
+        if (context.realtime && context.buildChannelRealtimeScopes) {
           await deliverCreatedMessage(
             {
               prisma: context.prisma,

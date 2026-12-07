@@ -1,7 +1,7 @@
 import { EmailRecipientSchema } from '@nessie/schemas'
 import { z } from 'zod'
 
-import type { GrantedMailbox, McpMailRuntime } from '../mail-runtime.js'
+import type { GrantedMailbox, McpMailComposePayload, McpMailRuntime } from '../mail-runtime.js'
 import type { McpToolDefinition } from '../tool-context.js'
 import {
   folderSchema,
@@ -46,7 +46,7 @@ const resolveComposeInputs = async (
   grant: GrantedMailbox,
   grants: readonly GrantedMailbox[],
   args: Record<string, unknown>,
-) => {
+): Promise<{ refusal: object } | { payload: McpMailComposePayload }> => {
   let providerThreadId: string | undefined
   if (typeof args.replyToThreadRef === 'string') {
     const folder = normalizeFolderForGrant(grant, args.replyToFolder as string | undefined)

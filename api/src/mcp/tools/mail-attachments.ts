@@ -25,7 +25,7 @@ const MAX_SERIALIZED_TEXT_OUTPUT_BYTES = 72_000
 const MAX_UPLOAD_BASE64_CHARS = Math.ceil(MESSAGE_UPLOAD_MAX_BYTES / 3) * 4
 
 const isPersonalOnlySpace = (
-  space: { visibility: string; userId?: string | null; memberUserIds: string[]; memberAgentIds: string[] },
+  space: { visibility?: string; userId?: string | null; memberUserIds: string[]; memberAgentIds: string[] },
   userId: string,
 ): boolean =>
   space.visibility === 'private'

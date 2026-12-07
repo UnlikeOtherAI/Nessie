@@ -13,13 +13,13 @@ import {
   organiseConnectedMailThreads,
   readConnectedMailAttachment,
   readConnectedMailConversation,
+  respondToMailCalendarEvent,
   sendConnectedMailboxMail,
   type Actor,
   type ConnectedMailDeps,
 } from '@nessie/team-admin'
 
 import type { McpCalendarRuntime } from './calendar-runtime.js'
-import { respondToMailCalendarEvent } from '../services/mail-calendar-response.js'
 import type { RouteDeps } from '../routes/types.js'
 import {
   invalidateConnectedMailSummary,
