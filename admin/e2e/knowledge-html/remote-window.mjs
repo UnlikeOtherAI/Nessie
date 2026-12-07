@@ -52,12 +52,13 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
       return { id: latestVersion.id, text: await response.text() }
     }
     const savedWhen = async (test, what) => {
+      let last
       for (let attempt = 0; attempt < 80; attempt += 1) {
-        const current = await latest()
+        const current = last = await latest()
         if (test(current.text)) return current
         await new Promise(done => setTimeout(done, 250))
       }
-      throw new Error(`never saved: ${what}`)
+      throw new Error(`never saved: ${what}; the newest version reads ${JSON.stringify(last?.text)}`)
     }
     // A writer elsewhere re-reads and tries again when the person's own save got in first, as an agent would.
     const saveOnLatest = async (change) => {
@@ -84,8 +85,14 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
     await page.getByRole('button', { name: 'Edit text' }).click()
     await visual.locator('p').fill('Local draft')
     await savedWhen(text => text.includes('>Local draft</p>') && text.includes('Report title'), 'the page edit')
-    await visual.locator('p').press('End')
+    // As a person would: click into the paragraph, go to its end, and type.
+    await visual.locator('p').click()
+    await page.keyboard.press('End')
     await page.keyboard.type(', still typing')
+    await visual.getByText('Local draft, still typing', { exact: true }).waitFor({ timeout: 5_000 }).catch(async error => {
+      console.error('remote window: typing went to', await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 200)))
+      throw error
+    })
     const second = await saveOnLatest(text => ({ contentBase64: Buffer.from(
       text.replace(/Report title[^<]*/, 'Second remote edit')).toString('base64') }))
     assert.ok(second.id)
