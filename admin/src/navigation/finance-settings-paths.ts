@@ -7,3 +7,9 @@ export function financeSettingsPath(tab: FinanceSettingsTab, search = '') {
   else query.delete('section')
   return financeSettingsRoot + (query.size ? '?' + query : '')
 }
+
+export function financeSettingsPayrollOrigin(state: unknown): string | null {
+  const path = state && typeof state === 'object' && 'financeSettingsPayrollOrigin' in state
+    ? state.financeSettingsPayrollOrigin : null
+  return typeof path === 'string' && /^\/finance\/live\/payroll(?:\/[\w-]+)*(?:[?#].*)?$/.test(path) ? path : null
+}

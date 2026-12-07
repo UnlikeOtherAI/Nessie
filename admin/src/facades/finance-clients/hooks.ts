@@ -34,8 +34,8 @@ export const useFinanceClientResolution = (reference: FinanceClientRef, fence: s
 }
 
 /** Existing selected-team configuration entitlement under the same request-start page lease. */
-export const useFinanceClientSettings = () => {
+export const useFinanceClientSettings = (enabled = true) => {
   const api = useApiClient()
   return useFinanceRead(['customer-record-settings'], async () =>
-    CommsCustomerAuthoritiesSchema.parse(await api.get('/api/comms/crm-authorities')), true, 'retire')
+    CommsCustomerAuthoritiesSchema.parse(await api.get('/api/comms/crm-authorities')), enabled, 'retire')
 }

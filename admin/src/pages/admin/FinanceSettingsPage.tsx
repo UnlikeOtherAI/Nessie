@@ -12,7 +12,7 @@ import { CashLabelPreferences } from '../../components/features/finance/cash/Cas
 import { LedgerAccountForm, LedgerDrafts, LedgerSetupForm } from '../../components/features/finance/general-ledger/LedgerForms'
 import { useGeneralLedger } from '../../facades/finance-general-ledger'
 import { useFinancePageAdmission } from '../../facades/finance-page-read'
-import { financeSettingsTabs } from '../../navigation/finance-settings-paths'
+import { financeSettingsPayrollOrigin, financeSettingsTabs } from '../../navigation/finance-settings-paths'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useTabParam } from '../../navigation/useTabParam'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
@@ -55,12 +55,13 @@ function SettingsContent() {
   const { t } = useTranslation('finance')
   const { issuer } = useFinanceNativeIntegration()
   const { enabled, identity } = useFinancePageAdmission()
-  const { pathname } = useLocation()
+  const { pathname, state } = useLocation()
   const open = useOpenRoute()
   const [section, setSection] = useTabParam('section', financeSettingsTabs, 'banks',
     { clears: ['tab', 'ratePage', 'rateFrom', 'rateTo', 'rateDate', 'proposal', 'bankReturn', 'add', 'employer'] })
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
-    <ScreenHeader title={t('bankSettings.settings')} onBack={() => { void open('/admin') }} leading={<Icon name="settings" size="lg" />} />
+    <ScreenHeader title={t('bankSettings.settings')} leading={<Icon name="settings" size="lg" />}
+      onBack={() => { void open(financeSettingsPayrollOrigin(state) ?? '/admin', { replace: true }) }} />
     <PageBody>{enabled ? <>
       <TabBar ariaLabel={t('bankSettings.settings')} value={section} touchTarget role="tablist" idPrefix="finance-settings" onChange={setSection}
         items={financeSettingsTabs.map(value => ({ value, label: t('bankSettings.tabs.' + value) }))} />
