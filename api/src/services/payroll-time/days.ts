@@ -77,7 +77,7 @@ export async function recordDay(
 export async function nextDay(
   tx: Tx,
   day: PayrollTimeDay,
-  state: 'approved' | 'confirmed' | 'void',
+  state: 'entered' | 'confirmed' | 'approved' | 'void',
   actorId: string,
   termId = day.termId,
 ) {
