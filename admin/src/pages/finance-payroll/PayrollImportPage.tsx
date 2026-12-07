@@ -18,6 +18,24 @@ import { ImportCheck } from './ImportCheck'
 import { importPath, PayrollImportHistory } from './PayrollImportHistory'
 export { PayrollImportHistory } from './PayrollImportHistory'
 
+const fieldLabels = {
+  number: 'f_number',
+  currency: 'f_currency',
+  gross: 'f_gross',
+  tax: 'f_tax',
+  insurance: 'f_insurance',
+  employer: 'f_employer',
+  net: 'f_net',
+  earned: 'f_earned',
+  deducted: 'f_deducted',
+  ignore: 'f_ignore',
+  effective: 'f_effective',
+  job: 'f_job',
+  country: 'f_country',
+  frequency: 'f_frequency',
+  base: 'f_base',
+} as const satisfies Record<ImportField, string>
+
 async function readSource(file:File | null,paste:string):Promise<ImportSource> {
   if (file && file.size>262144) throw new Error()
   const bytes=file ? new Uint8Array(await file.arrayBuffer()) : new TextEncoder().encode(paste)
@@ -86,7 +104,7 @@ function Flow({runId,selected}:{runId?:string;selected?:string}) {
               {key:'col',header:t('column'),render:r=><>{r.name}<div>{data.rows.slice(0,3).map(row=>row[r.i]).join(' · ')}</div></>},
               {key:'field',header:t('field'),render:r=><label><Select aria-label={r.name} value={choices.mapping[r.i]}
                 onChange={e=>change({...choices,mapping:choices.mapping.map((v,i)=>i===r.i?e.target.value as ImportField:v)})}>
-                {(people?peopleFields:payFields).map(f=><option key={f} value={f}>{t('f_'+f)}</option>)}</Select>
+                {(people?peopleFields:payFields).map(f=><option key={f} value={f}>{t(fieldLabels[f])}</option>)}</Select>
                 {choices.mapping[r.i]===data.mapping[r.i] && data.mapping[r.i]!=='ignore' && <small>{t('guess')}</small>}</label>},
             ]}/>
           {!people && <label>{t('totalRow')}<Select value={choices.total ?? ''} disabled={!!data.total}
