@@ -3,9 +3,9 @@ import type { z } from 'zod'
 import {
   CreateTicketFromMailInputSchema,
   MailCalendarRsvpInputSchema,
-  SendMailAttachmentToFinanceInputSchema,
   ShareMailToChannelInputSchema,
 } from '@nessie/schemas'
+import { SendMailAttachmentToFinanceInputSchema } from '@nessie/schemas/finance-cash'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
 import { channelKeys } from '../channels/keys'
