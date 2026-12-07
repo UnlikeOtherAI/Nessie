@@ -55,10 +55,9 @@ export const listNativePageSummaries = async (
     orderBy: [{ parentPageId: 'asc' }, { position: 'asc' }, { title: 'asc' }, { id: 'asc' }],
   })
   if (rows.length === 0) return []
-  // Check the rows already read, including a row soft-deleted between the two queries.
   const restricted = input.disclosureViewer
     ? await nativePageIdsWithUnreadableVersions(prisma, input.organizationId,
-      rows.map(page => page.id), input.disclosureViewer, true)
+      rows.map(page => page.id), input.disclosureViewer)
     : new Set<string>()
   const pages: KnowledgePageTreeNode[] = rows.map(row => ({
     ...mapPage({ ...row,
