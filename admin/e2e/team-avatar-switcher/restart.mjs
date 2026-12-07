@@ -64,8 +64,14 @@ try {
   const first = await launch()
   assert.deepEqual(await drawList(first), teams.map(() => 32))
   assert.equal(requests.length, teams.length)
-  await first.waitForFunction(async count =>
-    (await (await caches.open('nessie-public-team-pictures-v1')).keys()).length === count, teams.length)
+  await first.evaluate(async count => {
+    const cache = await caches.open('nessie-public-team-pictures-v1')
+    const deadline = performance.now() + 5_000
+    while ((await cache.keys()).length !== count) {
+      if (performance.now() >= deadline) throw new Error('The picker did not finish saving the icons')
+      await new Promise(done => setTimeout(done, 20))
+    }
+  }, teams.length)
   await context.close()
   available = false
   const restarted = await launch()
