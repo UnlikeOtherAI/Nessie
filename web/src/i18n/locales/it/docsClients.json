@@ -413,5 +413,11 @@
       "Apri <strong>Amministrazione › Finanze › Configurazione della contabilità</strong> e scegli la valuta e la prima data contabile. Aggiungi qui i conti. In <strong>Finanza › Libro mastro</strong>, registra i saldi di apertura a quella data. Controlla i documenti e i tassi di cambio prima di contabilizzare. Dopo il controllo chiudi il periodo e registra eventuali storni in un periodo aperto.",
       "Esamina le proposte dei programmi nel libro mastro. Controlla i documenti non contabilizzati prima della chiusura e registra le rettifiche successive in un periodo aperto."
     ]
+  },
+  "financePayrollSetup": {
+    "title": "Datori di lavoro e reparti",
+    "text": [
+      "In Amministrazione › Finanza apri Datori di lavoro e reparti. Scegli il paese prima di inserire i dati legali e il giorno di pagamento. Aggiungi i reparti con i loro codici di costo. In Paghe imposta la decorrenza delle modifiche e indica se deve approvare una seconda persona. Ogni elaborazione mantiene la sua regola di approvazione."
+    ]
   }
 }

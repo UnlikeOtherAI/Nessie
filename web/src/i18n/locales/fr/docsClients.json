@@ -413,5 +413,11 @@
       "Ouvrez <strong>Administration › Finances › Configuration du grand livre</strong> et choisissez la monnaie et la première date comptable. Ajoutez les comptes ici. Dans <strong>Finance › Grand livre</strong>, comptabilisez les soldes d’ouverture à cette date. Vérifiez les pièces et leurs taux avant de les comptabiliser. Après la vérification, clôturez la période. Effectuez toute contrepassation dans une période ouverte.",
       "Examinez les propositions des programmes dans le grand livre. Vérifiez les pièces non comptabilisées avant la clôture et saisissez les ajustements ultérieurs dans une période ouverte."
     ]
+  },
+  "financePayrollSetup": {
+    "title": "Employeurs et services",
+    "text": [
+      "Dans Administration › Finance, ouvrez Employeurs et services. Choisissez le pays avant de saisir les informations légales et la date de paie. Ajoutez les services et leurs codes analytiques. Dans Paie, fixez la date d’effet des changements et indiquez si une deuxième personne doit approuver. Chaque cycle conserve sa règle d’approbation."
+    ]
   }
 }

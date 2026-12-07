@@ -413,5 +413,11 @@
       "Otevřete <strong>Správa › Finance › Nastavení hlavní knihy</strong> a vyberte měnu a první účetní den. Zde přidejte účty. V části <strong>Finance › Hlavní kniha</strong> zaúčtujte k tomuto dni počáteční zůstatky. Před zaúčtováním zkontrolujte uložené doklady a kurzy. Po kontrole období uzavřete a případný opravný zápis zaúčtujte do otevřeného období.",
       "Návrhy programů kontrolujte v hlavní knize. Před uzávěrkou zkontrolujte nezaúčtované doklady a případné pozdější opravy zaúčtujte v otevřeném období."
     ]
+  },
+  "financePayrollSetup": {
+    "title": "Zaměstnavatelé a oddělení",
+    "text": [
+      "V nabídce Správa › Finance otevřete Zaměstnavatelé a oddělení. Nejprve vyberte zemi, pak zadejte údaje zaměstnavatele a výplatní den. Přidejte oddělení s nákladovými kódy. V části Mzdy nastavte platnost změn a zda musí schválit druhá osoba. Každá uzávěrka si ponechá své pravidlo schvalování."
+    ]
   }
 }

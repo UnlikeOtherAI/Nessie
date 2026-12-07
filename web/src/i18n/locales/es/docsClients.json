@@ -413,5 +413,11 @@
       "Abre <strong>Administración › Finanzas › Configuración del libro mayor</strong> y elige la moneda y la primera fecha contable. Añade las cuentas aquí. En <strong>Finanzas › Libro mayor</strong>, contabiliza los saldos iniciales con esa fecha. Revisa los registros y los tipos de cambio antes de contabilizar. Tras la revisión, cierra el período y registra cualquier reversión en un período abierto.",
       "Revisa las propuestas de los programas en el libro mayor. Comprueba los registros sin contabilizar antes del cierre y contabiliza los ajustes posteriores en un período abierto."
     ]
+  },
+  "financePayrollSetup": {
+    "title": "Empleadores y departamentos",
+    "text": [
+      "En Administración › Finanzas, abra Empleadores y departamentos. Elija el país antes de introducir los datos legales y el día de pago. Añada departamentos con sus códigos de coste. En Nóminas, indique desde cuándo se aplican los cambios y si debe aprobar una segunda persona. Cada nómina conserva su regla de aprobación."
+    ]
   }
 }

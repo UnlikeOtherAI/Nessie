@@ -413,5 +413,11 @@
       "Öffnen Sie <strong>Administration › Finanzen › Hauptbuch einrichten</strong> und wählen Sie Währung und ersten Buchungstag. Legen Sie hier die Konten an. Buchen Sie unter <strong>Finanzen › Hauptbuch</strong> die Anfangsbestände zu diesem Datum. Prüfen Sie Belege und Kurse vor dem Buchen. Schließen Sie die geprüfte Periode ab und erfassen Sie nötige Stornos in einer offenen Periode.",
       "Prüfen Sie Vorschläge von Programmen im Hauptbuch. Kontrollieren Sie vor dem Abschluss die noch nicht gebuchten Belege und erfassen Sie spätere Korrekturen in einer offenen Periode."
     ]
+  },
+  "financePayrollSetup": {
+    "title": "Arbeitgeber und Abteilungen",
+    "text": [
+      "Öffnen Sie unter Verwaltung › Finanzen die Arbeitgeber und Abteilungen. Wählen Sie das Land, geben Sie die Firmendaten und den Zahltag ein und fügen Sie Abteilungen mit Kostenstellen hinzu. Unter Lohnabrechnung legen Sie fest, ab wann Änderungen gelten und ob eine zweite Person zustimmen muss. Jeder Abrechnungslauf behält seine Freigaberegel."
+    ]
   }
 }

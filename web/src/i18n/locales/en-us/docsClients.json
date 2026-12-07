@@ -413,5 +413,11 @@
       "Open <strong>Admin › Finance › Ledger setup</strong> and choose the book currency and first accounting date. Add the accounts here. In <strong>Finance › General ledger</strong>, post the opening balances for that date. Use Source review to choose accounts and check dated exchange rates for saved Finance records. Open a journal to reverse it in an open period. Review the accounting reports and pending records before using Period close to lock dates.",
       "Review requests from connected programs in General ledger. Check unposted sources before closing and record any later adjustment in an open period."
     ]
+  },
+  "financePayrollSetup": {
+    "title": "Employers and departments",
+    "text": [
+      "In Admin › Finance, open Employers and departments. Choose the country before entering the employer’s legal details and pay day. Add departments with their cost codes. In Payroll, set when changes apply and whether a second person must approve. Each pay run keeps its approval rule."
+    ]
   }
 }
