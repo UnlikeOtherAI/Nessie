@@ -87,7 +87,8 @@ export const CommsSidebarNav = () => {
   const lists = useContactLists()
   const dialogList = lists.data?.find((list) => list.id === listDialog?.id)
   const onContacts = pathname === '/comms/customers'
-  const onList = (id: string) => onContacts && new URLSearchParams(search).get('list') === id
+  const selectedList = onContacts ? new URLSearchParams(search).get('list') : null
+  const onList = (id: string) => selectedList === id
   const [adding, setAdding] = useState(false)
   // On the Contacts page the page's own dialog is asked for, once. Anywhere
   // else the dialog opens over the screen the person is on, so adding one
@@ -206,7 +207,7 @@ export const CommsSidebarNav = () => {
           <NativePhoneChat
             close={() => { setAdding(false); void lists.refetch(); void contactCounts.refetch() }}
             onConfirm={() => { setAdding(false); void lists.refetch(); void contactCounts.refetch() }}
-            path="/compose/clients-contacts"
+            path={selectedList ? `/compose/clients-contacts?list=${encodeURIComponent(selectedList)}` : '/compose/clients-contacts'}
           />
         ) : (
           <Suspense fallback={null}>
@@ -246,7 +247,7 @@ export const CommsSidebarNav = () => {
               void lists.refetch()
               if (onList(id)) void navigate(commsContactsPath({ view: 'people' }))
             }}
-            path={`/compose/clients-list?delete=${encodeURIComponent(dialogList.id)}&name=${encodeURIComponent(dialogList.name)}`}
+            path={`/compose/clients-list?delete=${encodeURIComponent(dialogList.id)}`}
           />
         ) : (
           <Suspense fallback={null}>
