@@ -11,6 +11,7 @@ import { useApiClient } from '../../../../providers/ApiClientProvider'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import { downloadAuthedPath } from '../../../../lib/uploads'
 import { DataTable } from '../../../shared/DataTable'
+import { KeyValueList } from '../../../shared/KeyValueList'
 import { Input } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 import { PageBody, PageFooter } from '../../../shared/PageBody'
@@ -48,12 +49,12 @@ function EmployeeReceiptDetail({ row, staff, canUse, refresh }: {
   const { label, date, money, paidBy, merchant, vatAmount } = row.facts
   return <section className="grid max-w-xl justify-items-start gap-3">
     <p>{t('employee.' + row.state)}{row.reason && ' · ' + row.reason}</p>
-    <dl className="grid gap-x-4 gap-y-2 sm:grid-cols-2">{[
+    <KeyValueList className="w-full min-w-0 [overflow-wrap:anywhere]" items={[
       [t('cash.description'), label], [t('cash.merchant'), merchant],
       [t('cash.amount'), formatNativeSummaryAmount(money.amount, i18n.language) + ' ' + money.currency],
       [t('cash.date'), date], [t('cash.vatAmount'), vatAmount], [t('employee.whoPaid'), t(paidBy === 'company' ? 'employee.company' : 'employee.personal')],
-    ].filter(([, value]) => value).map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
-    <button className="admin-button admin-button-secondary" onClick={() => {
+    ].filter(([, value]) => value).map(([name, value]) => ({ label: name, value }))} />
+    <button className="admin-button admin-button-secondary h-auto min-h-11 max-w-full whitespace-normal py-2 [overflow-wrap:anywhere]" onClick={() => {
       if (canUse()) void downloadAuthedPath((staff ? reviewApi : ownApi) + '/' + row.id + '/original', row.filename,
         session?.token ?? null).catch(() => setError('unavailable'))
     }}>{row.filename}</button>

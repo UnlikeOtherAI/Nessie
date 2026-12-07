@@ -1,7 +1,7 @@
-import './finance-controls.css'
 import type { ReactNode } from 'react'
 import type { FinanceTableModel, FinanceTableRow } from '../../../lib/interface/catalogue.generated'
 import { DataTable } from '../../shared/DataTable'
+import './finance-controls.css'
 
 /** Cells follow the catalogue column order. The current page owns navigation and read admission. */
 export const FinanceDataTable = ({ model, onOpen, canOpen, openLabel, loading, expandable, layout, renderCell }: {
@@ -9,7 +9,8 @@ export const FinanceDataTable = ({ model, onOpen, canOpen, openLabel, loading, e
   canOpen?: (id: string, row: FinanceTableRow) => boolean
   layout?: 'auto' | 'fixed'
   renderCell?: (row: FinanceTableRow, column: string) => ReactNode
-}) => <DataTable<FinanceTableRow> viewportClassName="finance-table" label={model.title} rows={model.rows} rowKey={row => row.id}
+}) => <DataTable<FinanceTableRow> label={model.title} rows={model.rows} rowKey={row => row.id}
+  viewportClassName="finance-table"
   empty={model.emptyLabel} loading={loading} expandable={expandable ?? !onOpen} stackBelowSm layout={layout ?? (onOpen ? 'fixed' : 'auto')}
   canOpenRow={canOpen ? row => canOpen(row.id, row) : undefined}
   onRowClick={onOpen ? row => onOpen(row.id) : undefined}
