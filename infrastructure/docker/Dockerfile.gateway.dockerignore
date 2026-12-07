@@ -15,6 +15,9 @@
 !packages/knowledge
 !packages/knowledge/patches
 !packages/knowledge/patches/**
+!packages/wireframes
+!packages/wireframes/patches
+!packages/wireframes/patches/**
 
 !api
 !api/patches
