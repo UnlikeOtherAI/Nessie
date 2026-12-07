@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Hours and absences for payroll",
+  "changes": [
+    "Record hours and absences by day. Payroll managers can approve hourly earnings and provider-supplied leave pay for the pay run."
+  ]
+}
