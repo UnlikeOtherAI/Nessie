@@ -217,7 +217,7 @@ export const microsoftFailure = async (
   prisma: PrismaClient,
   connectionId: string | undefined,
   error: unknown,
-  deps: ConnectedMailDeps = {},
+  deps: ConnectedMailDeps,
 ): Promise<ConnectedMailError> => {
   const common = commonFailure(error, deps)
   if (common) return common
