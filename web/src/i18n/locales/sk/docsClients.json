@@ -195,7 +195,7 @@
     "text": [
       "V časti Životný cyklus v priečinku Na odoslanie vyberte „Ešte neodoslané“. Uvidíte správy čakajúce na kontrolu, naplánované správy aj správy vrátené agentovi.",
       "V časti Klienti otvorte životný cyklus v odchádzajúcich alebo prijatých správach. Zobrazia sa iba fázy so správami. Po potvrdení prvého odoslania zostane správa medzi odchádzajúcimi ako studený kontakt. Odpoveď zákazníka presunie celé vlákno medzi prijaté. Odtiaľ môžete pripraviť ďalšiu správu na kontrolu medzi odchádzajúcimi v aktuálnej fáze.",
-      "História pod konceptom alebo odoslanou správou obsahuje staršie verzie. Správcovia tímu upravujú fázy a pokyny v časti Správa › Klienti › Záznamy zákazníkov › Predajný cyklus. Jev podľa pokynov zaraďuje jednotlivé vzťahy."
+      "História pod konceptom alebo odoslanou správou obsahuje staršie verzie. Ak agent správu prepísal, nájdete tu aj poslednú poznámku s požadovanými úpravami. Správcovia tímu upravujú fázy a pokyny v časti Správa › Klienti › Záznamy zákazníkov › Predajný cyklus. Jev podľa pokynov zaraďuje jednotlivé vzťahy."
     ]
   },
   "before": {

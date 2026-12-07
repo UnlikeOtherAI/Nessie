@@ -210,7 +210,7 @@
   },
   "sendBack": {
     "title": "Renvoyer à {{agent}}",
-    "lead": "Dites ce qu'il faut changer. {{agent}} réécrit le message, qui revient dans À vérifier avec votre note.",
+    "lead": "Indiquez ce qu’il faut changer. {{agent}} réécrira le message et le remettra dans À vérifier.",
     "note": "Que faut-il changer ?",
     "noteHelp": "Par exemple : « N'indique pas le prix — invite-les plutôt à une dégustation. »",
     "everyHelp": "Chacun est réécrit et revient ici pour que vous le vérifiiez.",

@@ -210,7 +210,7 @@
   },
   "sendBack": {
     "title": "Devolver a {{agent}}",
-    "lead": "Di qué hay que cambiar. {{agent}} reescribe el mensaje y vuelve a Por revisar con tu nota al lado.",
+    "lead": "Di qué hay que cambiar. {{agent}} reescribirá el mensaje y lo devolverá a Por revisar.",
     "note": "¿Qué debería cambiar?",
     "noteHelp": "Por ejemplo: «No menciones el precio; invítalos mejor a una cata».",
     "everyHelp": "Cada uno se reescribe y vuelve aquí para que lo revises.",

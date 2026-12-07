@@ -232,8 +232,8 @@ then writes the reviewer's own message under the request card:
 - The agent reads the messages with `clients_outbox_read`, which returns the
   words as they stand, including the reviewer's edits, and the note.
 - It rewrites them with `clients_message_revise`. Each returns to To review
-  marked rewritten, with the note above the new words, so the change is
-  checked rather than trusted.
+  marked rewritten. Open **Revision history** below the message to read the
+  latest rewrite note and inspect saved versions.
 
 ## Agent tools
 
