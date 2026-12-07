@@ -77,7 +77,8 @@ export async function payrollSelfAssignable(tx: Prisma.TransactionClient, actor:
 
 export async function payrollDelegation(tx: Prisma.TransactionClient, actor: AuthorizedActionContext) {
   const { organizationId, teamId } = actor.tenant, userId = actor.actor.actorId
-  const admins = await tx.$queryRaw<{ id: string }[]`SELECT id FROM users WHERE id = ${userId}::uuid AND super_admin FOR SHARE`
+  const admins = await tx.$queryRaw<{ id: string }[]>`
+    SELECT id FROM users WHERE id = ${userId}::uuid AND super_admin FOR SHARE`
   if (admins.length) return [...PayrollRoleSchema.options]
   if (!await payrollTeamAdmin(tx, actor)) return []
   const chain = buildScopeChain(financePolicyActor(actor))
