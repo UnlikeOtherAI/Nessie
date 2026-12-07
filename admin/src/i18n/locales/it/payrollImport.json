@@ -73,5 +73,7 @@
   "usedInRun": "Un’elaborazione delle paghe utilizza queste condizioni di impiego. Impossibile annullare l’importazione.",
   "laterRecords": "Registrazioni paga successive utilizzano dati di questa importazione. Impossibile annullarla.",
   "runClosed": "Questa elaborazione delle paghe non è più una bozza. Impossibile annullare l’importazione.",
-  "entryChanged": "Una voce paga importata è stata modificata. Impossibile annullare l’importazione."
+  "entryChanged": "Una voce paga importata è stata modificata. Impossibile annullare l’importazione.",
+  "f_payslipName": "Nome in busta paga",
+  "s_missingName": "Inserisci il nome da riportare nelle buste paga di questa persona."
 }

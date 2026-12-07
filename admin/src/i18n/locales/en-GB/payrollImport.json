@@ -73,5 +73,7 @@
   "usedInRun": "A pay run uses these employment terms. This import cannot be undone.",
   "laterRecords": "Later payroll records use details from this import. This import cannot be undone.",
   "runClosed": "This pay run is no longer a draft. Its import cannot be undone.",
-  "entryChanged": "An imported pay entry has since changed. This import cannot be undone."
+  "entryChanged": "An imported pay entry has since changed. This import cannot be undone.",
+  "f_payslipName": "Name on payslips",
+  "s_missingName": "Enter the name to show on this new person’s payslips."
 }

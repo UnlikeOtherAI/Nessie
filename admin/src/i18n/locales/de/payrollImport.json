@@ -73,5 +73,7 @@
   "usedInRun": "Ein Abrechnungslauf verwendet diese Beschäftigungsbedingungen. Der Import kann nicht rückgängig gemacht werden.",
   "laterRecords": "Spätere Abrechnungsdaten verwenden Angaben aus diesem Import. Er kann nicht rückgängig gemacht werden.",
   "runClosed": "Dieser Abrechnungslauf ist kein Entwurf mehr. Der Import kann nicht rückgängig gemacht werden.",
-  "entryChanged": "Ein importierter Abrechnungseintrag wurde inzwischen geändert. Der Import kann nicht rückgängig gemacht werden."
+  "entryChanged": "Ein importierter Abrechnungseintrag wurde inzwischen geändert. Der Import kann nicht rückgängig gemacht werden.",
+  "f_payslipName": "Name auf der Lohnabrechnung",
+  "s_missingName": "Geben Sie den Namen ein, der auf den Lohnabrechnungen dieser Person erscheinen soll."
 }
