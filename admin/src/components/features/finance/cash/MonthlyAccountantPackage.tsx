@@ -1,3 +1,4 @@
+import { CashRecoveryAttention } from './CashRecoveryAttention'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { accountantMonth, accountantPeriod, previousAccountantMonth,
@@ -71,6 +72,7 @@ export function MonthlyAccountantPackage() {
         {t('cashReports.' + check.key)} · {check.value ?? t('cashReports.checkUnavailable')}
       </button>
     </li>)}</ul>}
+    <CashRecoveryAttention />
     {period && <button className="admin-button admin-button-secondary justify-self-start" type="button"
       onClick={() => { void open('/finance/live/general-ledger/close') }}>{t('ledger.close')}</button>}
     {checklist.data?.canDownload && <button className="admin-button admin-button-primary justify-self-start" type="button"
