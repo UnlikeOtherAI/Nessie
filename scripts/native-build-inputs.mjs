@@ -24,7 +24,7 @@ export const SERVER_ADMIN_SCHEMA_MODULES = new Set([
   'finance-clients', 'finance-schedule', 'finance-books', 'finance-drafts', 'finance-draft-evidence',
   'finance-forecast-admission', 'finance-bank-connections', 'finance-cash', 'finance-cash-bank', 'finance-cash-classification',
   'finance-cash-receipts', 'finance-cash-receipt-category', 'finance-cash-recovery', 'finance-cash-recurrence',
-  'finance-payroll-records', 'finance-cash-reports', 'finance-cash-schedule-proposals', 'finance-reporting', 'finance-payables',
+  'payroll-import', 'finance-payroll-records', 'finance-cash-reports', 'finance-cash-schedule-proposals', 'finance-reporting', 'finance-payables',
   'finance-general-ledger', 'finance-general-ledger-statements', 'finance-intents', 'finance-native-ledger',
   'finance-native-ledger-documents', 'finance-native-ledger-settlements', 'finance-native-rules',
   'finance-native-operations', 'finance-native-agent', 'finance-native-debt-adjustments', 'finance-native-disputes',

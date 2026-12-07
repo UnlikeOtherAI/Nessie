@@ -7,6 +7,7 @@ import financePayroll from './financePayroll.json'
 import financeNativeSummary from './financeNativeSummary.json'
 import financeNativeDelivery from './financeNativeDelivery.json'
 import payrollPolicy from './payrollPolicy.json'
+import payrollImport from './payrollImport.json'
 import finance from './finance.json'
 import financeHelp from './financeHelp.json'
 import platformSkills from './platformSkills.json'
@@ -152,6 +153,7 @@ export default {
   payrollPolicy,
   finance,
   financeHelp,
+  payrollImport,
   tables,
   tablesGrid,
   tablesQuery,
