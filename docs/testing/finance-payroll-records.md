@@ -59,6 +59,10 @@ Run `pnpm exec turbo run test:finance-payroll-records --filter=@nessie/api` with
 
 ## Payroll role assignment
 
+In **Admin › Finance › Access**, the sole active team administrator can choose **Yourself**, tick **Payroll manager**, **Payroll approver** and **Payroll setup** as needed, then select **Save role**. The same form removes those roles. Other team members do not affect eligibility unless they are also an owner or administrator. In a one-person team, open **Finance settings › Payroll › Approval** and turn off **A second person must approve** before creating a run you will approve yourself. A run already created under independent approval still needs another approver.
+
+The signed HTTP regression in `api/test/finance-payroll-self-access.test.ts` covers role selection, restrictions, revocation and a one-person run through preparation, approval and finishing.
+
 Admin › Finance › Access uses the selected team’s live membership and either platform policy administration or explicit payroll delegation. The role assignment and its approval departments commit together through the payroll book lock. Each update carries the previous assignment. Changing a person's role preserves separately authored policy rules. The team roster comes from UOA on bound teams. The roles response contains delegatable roles, member references, display names, assigned roles and department choices.
 
 The database regression in `api/test/finance-payroll-roles.test.ts` checks team boundaries, stale assignments, department limits, recovery of earlier single-role assignments, current UOA team authority, HTTP reads and writes, role removal and loss of administrator authority.
@@ -131,4 +135,4 @@ When several runs need an adjustment, **Prepare all corrections** opens a draft 
 Enter any signed payroll difference there and follow the existing approval path.
 The prepared draft and its link remain available from the corrected contract.
 
-The signed browser regression runs with `NESSIE_ADMIN_PORT=<fixture-port> node admin/e2e/finance-journey/payroll-roles.mjs` against the local Finance journey. It selects the synthetic employee, combines manager and setup, reloads, removes both roles and checks the restored assignment through the signed API.
+The signed browser regression runs with `NESSIE_ADMIN_PORT=<fixture-port> node admin/e2e/finance-journey/payroll-roles.mjs` against the local Finance journey. It selects Yourself for the sole administrator’s payroll duties, then the synthetic employee for manager and setup. Each assignment is checked after reload and removed through the form.

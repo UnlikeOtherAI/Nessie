@@ -147,7 +147,7 @@
     "prepare": "Vyberte osobu a zadejte její mzdu nebo importujte částky od zpracovatele mezd.",
     "waitPrepare": "Položky tohoto mzdového období musí dokončit správce mezd.",
     "approve": "Zkontrolujte položky a poté schvalte mzdy za toto období.",
-    "otherApprover": "Toto období jste připravili vy. Požádejte o kontrolu jiného schvalovatele mezd. Pokud pracujete sami, požádejte správce týmu, aby někoho pozval a udělil mu oprávnění schvalovat mzdy.",
+    "otherApprover": "Tuto výplatu jste připravili vy. Schválit ji musí někdo jiný. Pokud pracujete sami, pozvěte do týmu další osobu. Roli pro schvalování mezd jí může přidělit správce týmu s oprávněním přidělovat mzdové role nebo správce platformy.",
     "waitApprove": "Zbývající položky musí zkontrolovat schvalovatel mezd.",
     "finish": "Dokončením schváleného období vystavíte výplatní pásky.",
     "waitFinish": "Správce mezd musí schválené období dokončit a vystavit výplatní pásky.",

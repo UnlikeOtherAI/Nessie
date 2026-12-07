@@ -147,7 +147,7 @@
     "prepare": "Wählen Sie eine Person aus, um ihre Bezüge zu erfassen, oder importieren Sie die Beträge Ihres Abrechnungsdienstleisters.",
     "waitPrepare": "Die Lohnbuchhaltung muss die Einträge für diesen Abrechnungslauf fertigstellen.",
     "approve": "Prüfen Sie die Einträge und geben Sie den Abrechnungslauf frei.",
-    "otherApprover": "Sie haben diesen Lauf vorbereitet. Bitten Sie eine andere freigabeberechtigte Person um Prüfung. Wenn Sie allein arbeiten, bitten Sie die Teamverwaltung, jemanden einzuladen und zur Freigabe zu berechtigen.",
+    "otherApprover": "Sie haben diesen Abrechnungslauf vorbereitet. Eine andere Person muss ihn freigeben. Wenn Sie allein arbeiten, laden Sie jemanden ins Team ein. Ein Teamadministrator mit der Berechtigung zur Vergabe von Lohnrollen oder ein Plattformadministrator kann dieser Person die Freigaberolle zuweisen.",
     "waitApprove": "Eine freigabeberechtigte Person muss die übrigen Einträge prüfen.",
     "finish": "Schließen Sie den freigegebenen Lauf ab, um die Lohnabrechnungen auszustellen.",
     "waitFinish": "Die Lohnbuchhaltung muss den freigegebenen Lauf abschließen und die Lohnabrechnungen ausstellen.",

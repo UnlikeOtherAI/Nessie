@@ -147,7 +147,7 @@
     "prepare": "Choose a person to enter their pay, or import amounts from your payroll provider.",
     "waitPrepare": "A payroll manager needs to finish preparing the entries for this run.",
     "approve": "Review the entries, then approve this pay run.",
-    "otherApprover": "You prepared this run. Ask another payroll approver to review it. If you work alone, ask a team administrator to invite someone and grant them payroll approval access.",
+    "otherApprover": "You prepared this run. Someone else must approve it. If you work alone, invite another person to the team. A team administrator with payroll delegation or a platform administrator can give them the Payroll approver role.",
     "waitApprove": "A payroll approver needs to review the remaining entries.",
     "finish": "Finish the approved run to issue payslips.",
     "waitFinish": "A payroll manager needs to finish this approved run and issue payslips.",

@@ -147,7 +147,7 @@
     "prepare": "Seleziona una persona per inserire la sua retribuzione oppure importa gli importi dal servizio paghe.",
     "waitPrepare": "Un responsabile delle paghe deve completare le voci di questa elaborazione.",
     "approve": "Controlla le voci e approva questa elaborazione paghe.",
-    "otherApprover": "Hai preparato questa elaborazione. Chiedi a un’altra persona autorizzata ad approvare le paghe di verificarla. Se lavori da solo, chiedi a un amministratore del team di invitare qualcuno e di autorizzarlo ad approvare le paghe.",
+    "otherApprover": "Hai preparato questa elaborazione delle paghe. Deve approvarla un’altra persona. Se lavori da solo, invita qualcuno nel team. Un amministratore del team autorizzato ad assegnare i ruoli per le paghe o un amministratore della piattaforma può assegnare a questa persona il ruolo di approvazione.",
     "waitApprove": "Una persona autorizzata ad approvare le paghe deve verificare le voci rimanenti.",
     "finish": "Chiudi l’elaborazione approvata per emettere i cedolini.",
     "waitFinish": "Un responsabile delle paghe deve chiudere questa elaborazione approvata ed emettere i cedolini.",
