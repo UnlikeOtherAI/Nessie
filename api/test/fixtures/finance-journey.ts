@@ -35,6 +35,7 @@ import type { RouteDeps } from '../../src/routes/types.js'
 import { installJourneySession, journeyLifetime } from './finance-journey-session.js'
 import { createJourneyEmployee, seedJourneyPayroll } from './finance-journey-payroll.js'
 import { createRateLimiter } from '../../src/services/rate-limit.js'
+import { installJourneyVerification } from './finance-journey-verification.js'
 import { installJourneyAssistant } from './finance-journey-assistant.js'
 
 const repo = fileURLToPath(new URL('../../..', import.meta.url))
@@ -98,11 +99,13 @@ const openFinanceJourney = async () => {
       },
     }
     employee = await createJourneyEmployee(f)
-    const session = await installJourneySession(app, f, new Set([adminOrigin, browserOrigin]), employee)
+    const syntheticVerification = process.env.FINANCE_JOURNEY_SYNTHETIC_VERIFICATION === '1'
+    const session = await installJourneySession(app, f, new Set([adminOrigin, browserOrigin]), employee, syntheticVerification)
+    const verification = syntheticVerification ? await installJourneyVerification(f, employee) : undefined
     // Receipt suggestions call whichever real model the environment names, and report none when it names none.
     const runtime = loadConfig()
     const mode = process.env.NESSIE_MODE === 'local' ? runtime.mode : session.config.mode
-    const deps = { ...session, config: { ...session.config, api: runtime.api, model: runtime.model, mode }, fileService,
+    const deps = { ...session, ...verification, config: { ...session.config, api: runtime.api, model: runtime.model, mode }, fileService,
       rateLimiter: createRateLimiter(prisma),
       ...createRequestHelpers(prisma, f.human.admission), humanAuthority: f.human.admission,
       ledgerIdentity: null, sharedModelClient: null, personDisplays } as RouteDeps
