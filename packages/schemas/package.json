@@ -96,6 +96,10 @@
       "types": "./src/finance-native-source.ts",
       "default": "./dist/finance-native-source.js"
     },
+    "./finance-payroll-setup": {
+      "types": "./src/finance-payroll-setup.ts",
+      "default": "./dist/finance-payroll-setup.js"
+    },
     "./finance-payroll-records": {
       "types": "./src/finance-payroll-records.ts",
       "default": "./dist/finance-payroll-records.js"

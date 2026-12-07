@@ -782,6 +782,7 @@ enum PolicyResourceType {
   finance_forecast
   finance_cash
   finance_cash_recovery
+  finance_payroll_setup
   finance_payroll_people
   finance_payroll_run
 }
@@ -20430,6 +20431,9 @@ model PayrollBook {
   teamId         String @map("team_id") @db.Uuid
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   team           Team @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  approverLimits PayrollApproverLimit[]
+  employers      PayrollEmployer[]
+  settings       PayrollSetupVersion[]
   employees      PayrollEmployee[]
   periods        PayrollPeriod[]
   mutations      PayrollMutation[]
@@ -20438,6 +20442,8 @@ model PayrollBook {
 }
 
 model PayrollEmployee {
+  employerId String? @map("employer_id") @db.Uuid
+  employer PayrollEmployer? @relation(fields: [bookId, employerId], references: [bookId, id], onDelete: Restrict, onUpdate: NoAction)
   id             String @id @default(uuid()) @db.Uuid
   bookId         String @map("book_id") @db.Uuid
   employeeNumber String @map("employee_number") @db.VarChar(64)
@@ -20445,12 +20451,14 @@ model PayrollEmployee {
   book           PayrollBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
   terms          PayrollTerm[]
   @@unique([bookId, id])
-  @@unique([bookId, employeeNumber])
+  @@unique([employerId, employeeNumber])
   @@index([bookId, uoaSubject])
   @@map("payroll_employees")
 }
 
 model PayrollTerm {
+  departmentId String? @map("department_id") @db.Uuid
+  department PayrollDepartment? @relation(fields: [bookId, departmentId], references: [bookId, id], onDelete: Restrict, onUpdate: NoAction)
   id          String @id @default(uuid()) @db.Uuid
   bookId      String @map("book_id") @db.Uuid
   employeeId  String @map("employee_id") @db.Uuid
@@ -20468,6 +20476,10 @@ model PayrollTerm {
 }
 
 model PayrollPeriod {
+  secondApprover Boolean @default(true) @map("second_approver")
+  approvals PayrollDepartmentApproval[]
+  employerId String? @map("employer_id") @db.Uuid
+  employer PayrollEmployer? @relation(fields: [bookId, employerId], references: [bookId, id], onDelete: Restrict, onUpdate: NoAction)
   id              String @id @default(uuid()) @db.Uuid
   bookId          String @map("book_id") @db.Uuid
   startOn         DateTime @map("start_on") @db.Date
@@ -20519,4 +20531,71 @@ model PayrollMutation {
   book        PayrollBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
   @@id([bookId, key])
   @@map("payroll_mutations")
+}
+
+model PayrollEmployer {
+  id String @id @default(uuid()) @db.Uuid
+  bookId String @map("book_id") @db.Uuid
+  country String @db.Char(2)
+  book PayrollBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  versions PayrollEmployerVersion[]
+  departments PayrollDepartment[]
+  employees PayrollEmployee[]
+  periods PayrollPeriod[]
+  @@unique([bookId, id])
+  @@map("payroll_employers")
+}
+
+model PayrollEmployerVersion {
+  employerId String @map("employer_id") @db.Uuid
+  revision Int
+  effectiveOn DateTime @map("effective_on") @db.Date
+  details Json
+  employer PayrollEmployer @relation(fields: [employerId], references: [id], onDelete: Restrict)
+  @@id([employerId, revision])
+  @@map("payroll_employer_versions")
+}
+
+model PayrollDepartment {
+  id String @id @default(uuid()) @db.Uuid
+  bookId String @map("book_id") @db.Uuid
+  employerId String @map("employer_id") @db.Uuid
+  name String
+  costCode String @map("cost_code")
+  archived Boolean @default(false)
+  employer PayrollEmployer @relation(fields: [bookId, employerId], references: [bookId, id], onDelete: Restrict)
+  terms PayrollTerm[]
+  @@unique([bookId, id])
+  @@unique([employerId, costCode])
+  @@map("payroll_departments")
+}
+
+model PayrollSetupVersion {
+  bookId String @map("book_id") @db.Uuid
+  revision Int
+  effectiveOn DateTime @map("effective_on") @db.Date
+  settings Json
+  book PayrollBook @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  @@id([bookId, revision])
+  @@map("payroll_setup_versions")
+}
+
+model PayrollDepartmentApproval {
+  periodId String @map("period_id") @db.Uuid
+  version Int
+  groupKey String @map("group_key")
+  actorId String @map("actor_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+  period PayrollPeriod @relation(fields: [periodId], references: [id], onDelete: Restrict)
+  @@id([periodId, version, groupKey])
+  @@map("payroll_department_approvals")
+}
+
+model PayrollApproverLimit {
+  bookId String @map("book_id") @db.Uuid
+  actorId String @map("actor_id") @db.Uuid
+  departmentIds String[] @map("department_ids") @db.Uuid
+  book PayrollBook @relation(fields: [bookId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  @@id([bookId, actorId])
+  @@map("payroll_approver_limits")
 }
