@@ -1,29 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { packageRouteFile, siblingDocumentPath } from '../src/components/features/knowledge/wireframe/sibling-route'
-
-const files = {
-  'content/sitemap.yaml': JSON.stringify({ documentType: 'sitemap', id: 'sitemap', routes: [
-    { id: 'zakazky', path: '/zakazky', page: 'zakazky_seznam' },
-  ] }),
-  'content/pages/zakazky.yaml': JSON.stringify({ documentType: 'page', id: 'zakazky_seznam', page: {} }),
-  'content/pages/jine.yaml': JSON.stringify({ documentType: 'page', id: 'jine', page: {} }),
-}
-
-test('a route resolves to the file of the page it names', () => {
-  assert.equal(packageRouteFile(files, 'zakazky'), 'content/pages/zakazky.yaml')
-})
-
-test('a route this package does not own, or a package without a sitemap, resolves to nothing', () => {
-  assert.equal(packageRouteFile(files, 'sklad'), undefined)
-  assert.equal(packageRouteFile({}, 'zakazky'), undefined)
-})
-
-test('a sitemap that nests its routes is read the same way', () => {
-  assert.equal(packageRouteFile({ ...files, 'content/sitemap.yaml': JSON.stringify({
-    documentType: 'sitemap', id: 'sitemap', sitemap: { routes: [{ id: 'sklad', page: 'jine' }] } }) }, 'sklad'),
-  'content/pages/jine.yaml')
-})
+import { siblingDocumentPath } from '../src/components/features/knowledge/wireframe/sibling-route'
 
 test('a sibling keeps the folder and changes only the document it opens', () => {
   assert.equal(siblingDocumentPath('/knowledge-base/spaces/s1/items/f1/p1', 'p1', 'p2'),
@@ -50,8 +27,12 @@ test('fullscreen is a flag in the address that other package parameters leave al
   assert.equal(wireframeFullscreenTarget({ ...base, search: '?wfFullscreen=1' }, false).search, '')
 })
 
-test('a package lists every route it names', async () => {
-  const { packageRouteIds } = await import('../src/components/features/knowledge/wireframe/sibling-route')
-  assert.deepEqual(packageRouteIds(files), ['zakazky'])
-  assert.deepEqual(packageRouteIds({}), [])
+test('a sibling file target preserves the surrounding document URL', async () => {
+  const { wireframeFileTarget } = await import('../src/components/features/knowledge/wireframe/file-route')
+  const location = { pathname: '/projects/p/docs/spaces/s/items/f/a',
+    search: '?view=columns&wfPackage=a&wfFile=old&wfFullscreen=1', hash: '#anchor' }
+  const target = wireframeFileTarget(location, 'b', 'content/pages/orders.yaml',
+    siblingDocumentPath(location.pathname, 'a', 'b'))
+  assert.deepEqual(target, { pathname: '/projects/p/docs/spaces/s/items/f/b',
+    search: '?view=columns&wfPackage=b&wfFile=content%2Fpages%2Forders.yaml&wfFullscreen=1', hash: '#anchor' })
 })

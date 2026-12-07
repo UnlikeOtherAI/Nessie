@@ -1,4 +1,4 @@
-import { notifyPackageChange } from './version-events.js'
+import { notifyDocumentChange } from './version-events.js'
 import { releasedPublishedPage } from './project-body-projection.js'
 import { createHash } from 'node:crypto'
 import { createPageInTransaction } from './native-page-create.js'
@@ -9,6 +9,7 @@ import { mapPage, mapVersion, pageInclude, versionInclude } from './native-mappe
 import { enrichKnowledgePageRecords } from './native-list-enrichment.js'
 import { listNativeRecentPages } from './native-recent-pages.js'
 import { listNativePageSummaries } from './native-page-summaries.js'
+import { nativePageIdsWithUnreadableVersions } from './native-version-disclosure.js'
 import { searchNativePages } from './native-search.js'
 import { searchNativePagesHybrid } from './native-search-hybrid.js'
 import {
@@ -275,14 +276,12 @@ export type NativeKnowledgeProvider = KnowledgeProvider & {
 export const supportsKnowledgeCreationReceipts = (provider: KnowledgeProvider): provider is NativeKnowledgeProvider =>
   'createPageInTransaction' in provider && typeof provider.createPageInTransaction === 'function'
 
-const listVersions = async (client: Prisma.TransactionClient, organizationId: string, pageId: string) => {
-  const page = await client.knowledgePage.findFirst({
-    where: { id: pageId, organizationId, deletedAt: null },
-    select: { id: true },
-  })
-  if (!page) return []
+const listVersions = async (
+  client: Prisma.TransactionClient, organizationId: string, pageId: string, versionId?: string,
+) => {
+  if (versionId !== undefined && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/iu.test(versionId)) return []
   const versions = await client.knowledgePageVersion.findMany({
-    where: { pageId },
+    where: { pageId, ...(versionId === undefined ? {} : { id: versionId }), page: { organizationId, deletedAt: null } },
     orderBy: { versionNumber: 'desc' },
     include: versionInclude,
   })
@@ -311,21 +310,23 @@ export const createNativeKnowledgeProvider = (
   getSpace: (organizationId, spaceId) => getSpace(prisma, organizationId, spaceId),
   listPages: (input) => listPages(prisma, input),
   listPageSummaries: (input) => listNativePageSummaries(prisma, input),
+  pageIdsWithUnreadableVersions: (organizationId, pageIds, viewer) =>
+    nativePageIdsWithUnreadableVersions(prisma, organizationId, pageIds, viewer),
   migrateAgentCoreDocuments: (input) => migrateAgentCoreDocuments(prisma, options, input),
   updateAgentCoreDocuments: (input) => updateAgentCoreDocuments(prisma, options, input),
   listRecentPages: (input) => listNativeRecentPages(prisma, input),
   listSpaces: (input) => listSpaces(prisma, input),
-  listVersions: (organizationId, pageId) => listVersions(prisma, organizationId, pageId),
+  listVersions: (organizationId, pageId, versionId) => listVersions(prisma, organizationId, pageId, versionId),
   listVersionsInTransaction: listVersions,
   movePage: (input) => movePage(prisma, input),
   publishPage: (input) => publishPage(prisma, options, input),
-  restoreVersion: (input) => restoreVersion(prisma, options, input).then(page => notifyPackageChange(page, options)),
+  restoreVersion: (input) => restoreVersion(prisma, options, input).then(page => notifyDocumentChange(page, options)),
   restoreArchivedPage: (organizationId, pageId, restoreOptions) =>
     restoreArchivedPage(prisma, organizationId, pageId, restoreOptions),
   searchPages: (input) => searchNativePages(prisma, input),
   searchPagesHybrid: (input) => searchNativePagesHybrid(prisma, input),
   updatePage: (pageId, input) => updatePage(prisma, options, pageId, input)
-    .then(page => notifyPackageChange(page, options)),
+    .then(page => notifyDocumentChange(page, options)),
   updatePageInTransaction: (tx, pageId, input) => updatePageInTransaction(tx, options, pageId, input),
   updateSpace: (organizationId, spaceId, input, spaceOptions) =>
     updateSpace(prisma, organizationId, spaceId, input, spaceOptions),

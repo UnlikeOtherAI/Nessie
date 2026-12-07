@@ -113,7 +113,7 @@
         "<strong>Spreadsheet-skrár.</strong> Innhlaðin .xlsx-, .csv- eða .tsv-skrá verður spreadsheet sem þú getur breytt hér. Sjá <spreadsheets>Spreadsheet</spreadsheets>.",
         "<strong>Textaskrár.</strong> Markdown-, HTML- og venjulegar textaskrár er hægt að breyta á staðnum með <strong>Breyta Markdown</strong>, <strong>Breyta HTML</strong> eða <strong>Breyta textaskrá</strong>.",
         "<strong>Ný útgáfa af skrá.</strong> Ef þú breytir skrá í öðru forriti skaltu velja <strong>Upload new version…</strong> úr valmynd skráarinnar og velja endurskoðuðu skrána. Tengill hennar og útgáfuferill fylgja henni áfram.",
-        "<strong>Safnskrár.</strong> Ein .zip- eða önnur safnskrá sýnir innihald sitt með <strong>Skoða innihald safnskrár</strong>. <strong>Taka úr safni</strong> setur það í nýja möppu við hliðina á henni."
+        "<strong>Safnskrár.</strong> Ein .zip- eða önnur safnskrá sýnir innihald sitt með <strong>View archive contents</strong>. <strong>Unarchive</strong> setur það í nýja möppu við hliðina á henni. Þú getur geymt ZIP-skrána til að sækja hana síðar. Upprunalega safnskráin er áfram á sínum stað eftir afþjöppun."
       ]
     },
     "saveAttachment": {
@@ -123,11 +123,24 @@
         "Veldu möppu sem þú getur skrifað í. Vistaða skráin fær aðgangsreglur möppunnar, svo athugaðu hverjir geta lesið hana áður en þú vistar."
       ]
     },
+    "htmlMockups": {
+      "title": "HTML-frumgerðir",
+      "text": [
+        "Hladdu upp sjálfstæðri HTML-skrá ef þú vilt skoða síðu sem þegar hefur verið hönnuð. Veldu breytanlega vírgrind ef þú vilt að fulltrúi geti breytt síðum hennar og sameiginlegum íhlutum. Síður vírgrindarinnar eru skrifaðar á YAML-sniði.",
+        "Skjöl sýnir HTML-frumgerðir og vírgrindur í forskoðunarramma. HTML-ritillinn keyrir ekki JavaScript. Notaðu gagnvirku forskoðunina til að prófa stýringar sem nota JavaScript innfellt í sjálfstæða HTML-skrá.",
+        "Til að uppfæra frumgerð sem þegar er til skaltu velja <strong>Upload new version…</strong> úr valmynd skrárinnar og velja breyttu HTML-skrána. Tengill og útgáfusaga haldast óbreytt."
+      ]
+    },
     "wireframes": {
       "title": "Vírrammar",
       "text": [
         "Veldu <strong>New</strong> → <strong>Wireframe</strong> til að skissa vef eða forrit. Fylgdu tenglum í forskoðuninni eða notaðu <strong>Files</strong> til að hoppa á síðu. Ef þú breytir <strong>Wireframe style</strong> í <strong>Cards</strong> eða <strong>Lines</strong> breytist það fyrir alla sem opna vírrammann.",
-        "Ýttu á <strong>Edit with agent</strong> og segðu hvað á að breyta. Samtalið er einkamál þitt. Vistaðar breytingar birtast öllum sem geta opnað vírrammann.",
+        "Ýttu á <strong>Edit with agent</strong> og segðu hvað á að breyta. Samtalið er einkamál þitt. Vistaðar breytingar birtast öllum sem geta opnað vírrammann."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Flytja inn vírgrindarpakka",
+      "text": [
         "Til að færa afrit skaltu velja <strong>Download .wf.zip</strong>. Í áfangamöppunni skaltu velja <strong>New</strong> → <strong>Upload…</strong> og velja pakkann. Innflutti vírramminn er breytanlegur og inniheldur sameiginlega íhluti hans."
       ]
     },

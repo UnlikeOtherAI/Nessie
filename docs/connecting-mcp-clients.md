@@ -144,8 +144,10 @@ its own name. See [Tool sections](standards/paired-agents.md#tool-sections).
 - **Documents:** `nessie_space_list` → `nessie_doc_list`, then
   `nessie_doc_get`, `nessie_doc_create`, `nessie_doc_update` (drafts), and
   `nessie_doc_publish`, which asks you to approve publishing. Use
-  `nessie_doc_file_create` to upload a file to a Documents space. A document
-  created without naming a space goes to your own My Docs.
+  `nessie_doc_file_create` to upload a file to a Documents space. Its
+  `archiveMode` can keep a ZIP, unpack it into a sibling folder, or import a
+  `.wf.zip` as an editable wireframe. A document created without naming a
+  space goes to your own My Docs. See [archive upload modes](standards/document-agent-editing.md#document-editing-through-webmcp-and-mcp).
 - **Document sharing:** `nessie_doc_public_link_get` reads a document's sharing
   state and existing URL. `nessie_doc_public_link_revoke` stops sharing when
   you have permission. Organisation owners and admins can use

@@ -18,10 +18,38 @@ editing path. Import behaviour and bounds are documented in
 | Wireframe package | `document_package_read` and `document_package_edit` | `nessie_doc_package_read` and `nessie_doc_package_edit` |
 | Uploaded file, of any format | `document_file_read`, `document_file_stage`, `document_file_save` | `nessie_doc_source_read` and `nessie_doc_source_update` |
 
+An open Documents pane or standalone window follows saved HTML and wireframe
+YAML changes. The authenticated activity WebSocket signals directory changes,
+and the document stream also signals a saved file or package. The window reads
+the current version with the viewer's permissions and catches up on reconnect.
+An active HTML edit keeps its original version and draft. If another writer saves
+first, cancel the draft to see their version or copy your edits before reconciling.
+
 Use `nessie_doc_file_create` (`documents_write`) to upload a file to a writable
 Documents space. Supply the filename, MIME type and complete base64 content,
 and optionally a folder’s page id. The upload uses the same storage and access
 rules as the Documents uploader.
+
+For a small edit to a UTF-8 HTML file (including extracted `.htm` and `.html` files), call `nessie_doc_source_read` with
+`pageId` and literal `find` text. The response includes a short excerpt, the
+matched byte offset, whether the text occurs more than once, and `versionId`.
+Call `nessie_doc_source_update` with `pageId`, that version as `baseVersionId`,
+a unique `find`, and `replace`. Use an empty replacement to delete the match.
+Each string can contain up to 12,000 UTF-8 bytes. A stale version requires
+another read. The saved version preserves every byte outside the match.
+
+Set `archiveMode` when uploading an archive through a connected MCP client.
+
+| Mode | Result |
+| --- | --- |
+| `keep` (default) | Store the original file. |
+| `extract` | Store the original `.zip` and unpack its files into a sibling folder. The receipt includes `extraction.folderId`. |
+| `wireframe` | Import a `.wf.zip` of up to 8 MiB as a package editable with `nessie_doc_package_edit`. |
+
+All three modes use the connection's `documents_write` grant and selected team.
+If extraction fails after saving the ZIP, the error includes `persisted: true`,
+`pageId`, `versionId` and `attachmentId`. Use the saved archive in Documents
+to retry extraction after resolving the error.
 
 The page assistant's home is the existing document screen, including a standalone
 document window. Its doorway is that screen's shared Help/Chat action. The same
@@ -57,6 +85,20 @@ A server version conflict refreshes the document metadata before returning a
 structured refusal, so a fresh read can amend the newer source without losing it.
 
 Wireframe operations use the shared `PackageDeltaSchema` and package writer.
+For an external MCP edit, call `nessie_doc_package_read` with `reads` to
+inspect up to 16 named files at once. Give each entry a `path`, a literal
+`find` and a small `maxChars` to see the surrounding YAML. When several files
+need the same change, send one `edit_files` operation to
+`nessie_doc_package_edit` with `paths`, `find` and `replace`. Each selected
+file must contain the text exactly once. A package has its own revision;
+changes in different packages need separate saves.
+
+For a local HTML mockup, keep editing the original HTML and upload a new
+version of the same page. Keep the version ID from the previous receipt so
+a conflicting edit is detected. Source reads are for retrieving bytes the
+editor needs. A local editor that already has the file and its base version
+can send the replacement directly.
+
 WebMCP requires reading an existing file before editing or deleting it. Package
 revisions refuse concurrent edits; exact replacements must match once and all
 operations commit together. The normal query invalidation refreshes the preview
@@ -76,3 +118,46 @@ change. A readable published projection does not authorize reading the original
 file or writing hidden drafts.
 
 Verification is catalogued in [focused gates](../testing/focused-gates.md#document-editing-through-agents).
+
+## Upload local files from a terminal
+
+From a Nessie checkout, set `NESSIE_API_URL` to the instance origin and
+`NESSIE_ACCESS_TOKEN` to a valid Nessie bearer for the team that owns the
+destination. Run the script with Node.js 22 or newer. With `--help` it lists
+every command without requiring a session.
+
+```sh
+node scripts/nessie-doc-upload.mjs upload --space SPACE_ID design.html notes.md
+node scripts/nessie-doc-upload.mjs upload --space SPACE_ID --parent FOLDER_PAGE_ID --zip extract files.zip
+node scripts/nessie-doc-upload.mjs upload --space SPACE_ID ERP.wf.zip
+```
+
+`upload` prints a JSON receipt with the page and version IDs for each saved
+file. A normal ZIP keeps its uploaded bytes. With `--zip extract`, Nessie also
+creates a sibling folder and preserves the archive's folder hierarchy.
+A `.wf.zip` is an editable wireframe import. It contains `package.json` and
+YAML files under `content/`, including a page under `content/pages/`.
+The wireframe preview renders from those files. A local HTML document is
+uploaded as a separate file.
+
+```sh
+node scripts/nessie-doc-upload.mjs update --page PAGE_ID --base-version VERSION_ID --publish design.html
+node scripts/nessie-doc-upload.mjs update --page PAGE_ID --base-version VERSION_ID --publish ERP.wf.zip
+node scripts/nessie-doc-upload.mjs update --page PAGE_ID --base-version VERSION_ID --package-path content/pages/home.yaml home.yaml
+```
+
+`update` keeps the page ID and uses the document's versioned writer.
+Use the version ID your edit started from to refuse a stale local edit.
+Supply a Markdown file when editing a native text document.
+For a wireframe, pass the whole `.wf.zip` to replace its contents or name one
+logical YAML path to add or update it. `--publish` uses the same permissions as
+Publish in Documents and targets the saved version.
+
+If extraction or publication fails after a save, take the page and version
+IDs from the last receipt. Resolve the reported error and retry only the
+remaining step.
+
+```sh
+node scripts/nessie-doc-upload.mjs extract --page PAGE_ID --base-version VERSION_ID
+node scripts/nessie-doc-upload.mjs publish --page PAGE_ID --base-version VERSION_ID
+```

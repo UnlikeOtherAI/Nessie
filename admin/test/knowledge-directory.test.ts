@@ -63,14 +63,18 @@ for (const changed of [false, true]) {
         changeComment: null, createdAt: time }
       const summary = { ...page, kind: 'document' as const, latestVersion: version }
       const nextVersion = changed ? { ...version, id: id(11), versionNumber: 2 } : version
-      const directory = { ...result, page: { ...summary, title: 'Current title', latestVersion: nextVersion } }
+      const directory = { ...result, page: { ...summary, revision: 2, title: 'Current title', latestVersion: nextVersion } }
       cache.setQueryData(knowledgeKeys.pageSummaries(page.spaceId), [summary])
       cache.setQueryData(knowledgeKeys.page(page.id), { ...summary, latestVersion: { ...version, body: 'Cached body' } })
       cache.setQueryData(knowledgeKeys.page(id(12)), page)
       cache.setQueryData(knowledgeKeys.versions(page.id), [version])
       let reads = 0
       const observer = new QueryObserver(cache, { queryKey: knowledgeKeys.page(page.id), staleTime: Infinity,
-        queryFn: async () => { reads += 1; return { ...summary, latestVersion: { ...nextVersion, body: 'New body' } } } })
+        queryFn: async () => {
+          reads += 1
+          assert.equal(cache.getQueryData<typeof summary>(knowledgeKeys.page(page.id))?.revision, 1)
+          return { ...summary, revision: 2, latestVersion: { ...nextVersion, body: 'New body' } }
+        } })
       const unsubscribe = observer.subscribe(() => undefined)
       mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify({ data: directory })))
       try {
@@ -78,6 +82,7 @@ for (const changed of [false, true]) {
           kind: 'knowledge-page', id: page.id, spaceId: page.spaceId,
         })
         assert.equal(reads, changed ? 1 : 0)
+        assert.equal(cache.getQueryData<typeof summary>(knowledgeKeys.page(page.id))?.revision, 2)
         assert.equal(cache.getQueryData<typeof summary>(knowledgeKeys.page(page.id))?.latestVersion?.body,
           changed ? 'New body' : 'Cached body')
         assert.equal(cache.getQueryState(knowledgeKeys.versions(page.id))?.isInvalidated, changed)
