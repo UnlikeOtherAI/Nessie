@@ -100,7 +100,7 @@ export const EmployeeReceiptSubmitSchema = z.object({ key: id, facts: EmployeeRe
   source: FinanceReceiptOriginalSchema }).strict()
 export const EmployeeReceiptRowSchema = z.object({ id, revision, facts: EmployeeReceiptFactsSchema,
   filename: label, submittedAt: z.string().datetime(), state: z.enum(['sent', 'accepted', 'returned']),
-  reason: z.string().nullable() }).strict()
+  reason: z.string().nullable(), receiptId: id.nullable().optional() }).strict()
 export const EmployeeReceiptPageSchema = z.object({ organizationId: id, teamId: id,
   rows: EmployeeReceiptRowSchema.array(), more: z.boolean() }).strict()
 export type EmployeeReceiptRow = z.infer<typeof EmployeeReceiptRowSchema>

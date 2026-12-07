@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import type { EmployeeReceiptRow } from '@nessie/schemas/finance-cash'
 import { formatFinanceDisplayMoney } from '../../../../facades/finance-display-money'
+import { cashReceiptPath } from '../../../../facades/finance-cash/receipts'
 import { bankDate } from '../../../../facades/finance-cash/bank-model'
 import { Icon } from '../../../primitives/icons'
 import { Pill, type PillTone } from '../../../primitives/Pill'
@@ -44,6 +45,7 @@ function EmployeeReceiptDetail({ row, staff, canUse, refresh }: {
 }) {
   const { t, i18n } = useTranslation('finance')
   const api = useApiClient()
+  const open = useOpenRoute()
   const session = useOptionalAuthSession()
   const [reason, setReason] = useState('')
   const [returning, setReturning] = useState(false)
@@ -75,6 +77,8 @@ function EmployeeReceiptDetail({ row, staff, canUse, refresh }: {
     }}><Icon name="download" /><span className="grid min-w-0 text-start">
       <span>{t('cash.download')}</span><span className="font-normal text-[color:var(--tx2)] [overflow-wrap:anywhere]">{row.filename}</span>
     </span></button>
+    {staff && row.state === 'accepted' && row.receiptId && <button type="button" className="admin-button admin-button-primary"
+      onClick={() => { if (canUse() && row.receiptId) void open(cashReceiptPath(row.receiptId)) }}>{t('cash.openReceipt')}</button>}
     {staff && row.state === 'sent' && <div className="flex flex-wrap gap-2">
       <button disabled={busy} className="admin-button admin-button-primary" onClick={() => { void decide() }}>{t('employee.accept')}</button>
       <button disabled={busy} className="admin-button admin-button-secondary" onClick={() => setReturning(true)}>{t('employee.return')}</button>

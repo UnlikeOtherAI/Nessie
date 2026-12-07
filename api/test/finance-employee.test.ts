@@ -61,12 +61,15 @@ test('own receipt goes to review, returns, then becomes one unposted receipt wit
   assert.equal(responses[1]!.json().data.id, id)
   assert.equal((await app.inject(queue)).statusCode, 403, 'employee cannot review the books')
   assert.equal((await app.inject(pay + '/' + randomUUID())).statusCode, 403, 'a payslip address alone cannot authorize')
+  assert.equal((await app.inject(queue + '/count')).statusCode, 403)
   actor = stranger
   assert.equal((await app.inject(me + '?id=' + id)).json().data.rows.length, 0)
   assert.equal((await app.inject(me + '/' + id + '/original')).statusCode, 404)
   assert.equal((await app.inject(me + '?subject=' + person.actionContext.uoaIdentity!.subject)).statusCode, 400)
   assert.equal((await post(me + '/' + id + '/resend', { revision: 1, facts })).statusCode, 404)
   actor = accountant
+  const pending = async () => (await app.inject(queue + '/count')).json().data.pending
+  assert.equal(await pending(), 1)
   assert.equal((await app.inject(queue)).json().data.rows[0].id, id)
   assert.equal((await post(queue + '/' + id, { revision: 1, reason: 'Which journey?' })).statusCode, 200)
   actor = person
@@ -85,9 +88,13 @@ test('own receipt goes to review, returns, then becomes one unposted receipt wit
   assert.equal(row.receipt?.label, 'Client visit')
   assert.equal(row.originalAttachmentId, row.receipt?.originalAttachmentId)
   assert.equal(row.receipt?.entries.length, 0)
+  assert.equal(await pending(), 0)
+  assert.equal((await app.inject(queue + '?id=' + id)).json().data.rows[0].receiptId, accepted.json().data.receiptId)
   assert.equal((await app.inject(queue)).json().data.rows.length, 0)
   actor = person
-  assert.equal((await app.inject(me)).json().data.rows[0].state, 'accepted')
+  const employeeCopy = (await app.inject(me)).json().data.rows[0]
+  assert.equal(employeeCopy.state, 'accepted')
+  assert.equal('receiptId' in employeeCopy, false)
   assert.equal((await app.inject(me + '/' + id + '/original')).body, '%PDF-1.4 synthetic')
 })
 
