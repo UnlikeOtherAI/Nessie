@@ -1,6 +1,7 @@
 import { TimeLineSourceSchema } from './finance-payroll-time.js'
 import { z } from 'zod'
-import { FinanceAmountSchema, FINANCE_CURRENCY_PRECISION, FinanceCurrencySchema, FinanceNonnegativeAmountSchema } from './finance-money.js'
+import { FinanceAmountSchema, FINANCE_CURRENCY_PRECISION, FinanceCurrencySchema,
+  FinanceNonnegativeAmountSchema } from './finance-money.js'
 
 export const PayrollCurrencySchema = z.enum([...FinanceCurrencySchema.options, 'PLN', 'DKK', 'SEK', 'HUF', 'RON'])
 export type PayrollCurrency = z.infer<typeof PayrollCurrencySchema>
@@ -19,12 +20,14 @@ const terms = z.object({
 const period = z.object({ startOn: date, endOn: date, payOn: date, currency: PayrollCurrencySchema }).strict()
 const version = z.number().int().min(1).max(2147483646)
 const target = { periodId: id, version }
-const line = z.object({ kind: z.enum(['earning', 'deduction', 'employerLiability']), label: text(120), amount: FinanceAmountSchema }).strict()
+const line = z.object({ kind: z.enum(['earning', 'deduction', 'employerLiability']), label: text(120),
+  amount: FinanceAmountSchema }).strict()
 const entry = z.object({ employeeId: id, lines: z.array(line).min(1).max(128), sourceReference: text(250) }).strict()
 
 export const PayrollEntryCommandSchema = entry.extend({ action: z.literal('entry'), ...target })
 export const PayrollCommandSchema = z.discriminatedUnion('action', [
-  z.object({ action: z.literal('employee'), employeeNumber, uoaSubject: z.string().min(1).max(160).optional() }).strict(),
+  z.object({ action: z.literal('employee'), employeeNumber,
+    uoaSubject: z.string().min(1).max(160).optional() }).strict(),
   terms.extend({ action: z.literal('terms'), employeeId: id }),
   period.extend({ action: z.literal('period') }),
   PayrollEntryCommandSchema,
@@ -39,14 +42,18 @@ export const PayrollPeriodSchema = period.extend({ id, version, status: z.enum([
   correctsPeriodId: id.nullable(), reason: text(250).nullable() })
 const source = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('staff_entered') }).strict(),
-  z.object({ kind: z.literal('calculated'), rulesVersion: text(200), evidenceDigest: z.string().regex(/^[a-f0-9]{64}$/) }).strict(),
+  z.object({ kind: z.literal('calculated'), rulesVersion: text(200),
+    evidenceDigest: z.string().regex(/^[a-f0-9]{64}$/) }).strict(),
 ])
 export const PayrollEntrySchema = entry.extend({ lines: z.array(line.extend({ time: TimeLineSourceSchema.optional() })).min(1).max(2048), id, termId: id, employeeNumber, source, gross: FinanceAmountSchema,
   net: FinanceAmountSchema, employerLiability: FinanceAmountSchema })
-export const PayrollDetailSchema = PayrollPeriodSchema.extend({ entries: z.array(PayrollEntrySchema), canApprove: z.boolean() })
-export const PayrollAccessSchema = z.object({ organizationId: id, teamId: id, peopleVisible: z.boolean(), runsVisible: z.boolean(),
+export const PayrollDetailSchema = PayrollPeriodSchema.extend({ entries: z.array(PayrollEntrySchema),
+  canApprove: z.boolean() })
+export const PayrollAccessSchema = z.object({ organizationId: id, teamId: id, peopleVisible: z.boolean(),
+  runsVisible: z.boolean(),
   actions: z.array(z.enum(PAYROLL_RUN_ACTIONS)), allowedCommands: z.array(z.enum(commandNames)) }).strict()
-export const PayrollHomeSchema = PayrollAccessSchema.extend({ employees: z.array(PayrollEmployeeSchema), periods: z.array(PayrollPeriodSchema),
+export const PayrollHomeSchema = PayrollAccessSchema.extend({ employees: z.array(PayrollEmployeeSchema),
+  periods: z.array(PayrollPeriodSchema),
   filing: z.literal('unsupported'), payment: z.literal('unsupported') })
 export const PayrollReceiptSchema = z.object({ key: id, id }).strict()
 export type PayrollAccess = z.infer<typeof PayrollAccessSchema>
