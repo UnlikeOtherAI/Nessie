@@ -136,6 +136,9 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     }
     applyPalette()
     idle()
+  }
+
+  private func receiveWaitingMessages() {
     Self.current = self
     let waiting = Self.backlog
     Self.backlog = []
@@ -149,6 +152,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     parent.addChild(container)
     container.didMove(toParent: parent)
     pad?.attached(to: parent)
+    receiveWaitingMessages()
     adoptWeb()
     // React creates the WebView in its own time, and again after a reload of the shell:
     // the sign-in page has no message of its own that would prompt a look for it.
@@ -162,6 +166,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   }
 
   func detach() {
+    if Self.current === self { Self.current = nil }
     adoption?.invalidate()
     adoption = nil
     keeper.release()

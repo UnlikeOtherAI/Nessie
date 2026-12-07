@@ -24,13 +24,15 @@ export const useNativeShellInfo = (): NativeShellInfo | null => {
 
 export const useNativeTabletToolbarApp = (): boolean => {
   const info = useNativeShellInfo()
-  return isReactNativeWebView() && info?.navigation === 'sidebar' && info.tabletToolbar === true
+  const padStack = useNativePadStack()
+  return !padStack && isReactNativeWebView() && info?.navigation === 'sidebar' && info.tabletToolbar === true
 }
 
 /** Tablet builds use the shared web rail, including in narrow windows. */
 export const useNativeTabletSidebarApp = (): boolean => {
   const info = useNativeShellInfo()
-  return isReactNativeWebView() && info?.navigation === 'sidebar'
+  const padStack = useNativePadStack()
+  return !padStack && isReactNativeWebView() && info?.navigation === 'sidebar'
 }
 
 export const useNativeIPadApp = (): boolean => {

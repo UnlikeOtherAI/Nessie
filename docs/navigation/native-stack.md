@@ -8,11 +8,14 @@ swiped the same way. The page still decides where a route leads. An iPad build
 that advertises it keeps that stack for the detail and draws the sections and a
 section's list in a column of its own ([iPad](#ipad)).
 
-Status: implemented for the iPhone and iPad preview build
-(`EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1`). The pull request that introduced it says
-what was exercised on a simulator and what was not.
-Android, Android tablets, the large-phone landscape layout and store builds keep
-the shell described in [the native shell contract](native-shell.md).
+The iPhone and iPad preview (`EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1`) uses the native
+stack throughout the signed-in app. Regular Nessie iOS builds use it in Clients,
+including Mail and Calendar. On those builds, the hosted admin uses the
+surface registry to request the handoff as the person enters Clients and returns
+the WebView to the regular shell when they leave. The installed app accepts that
+request from its configured admin origin, for the current document and API
+audience. Other sections, Android, Nessie Family and large-phone landscape use
+the presenters described in [the native shell contract](native-shell.md).
 
 ## What changed
 

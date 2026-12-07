@@ -4,6 +4,7 @@ import { loadNativeChatView, type NativeChatAction } from './index'
 
 type ChatModule = {
   admit(grant: Record<string, string>, origin: string): void
+  admitClients?(grant: Record<string, string>, origin: string): boolean
   retire(owner: string): void
   retireScope(generation: string): void
   accounts(owner: string, data: string): void

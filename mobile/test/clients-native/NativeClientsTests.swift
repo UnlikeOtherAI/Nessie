@@ -86,6 +86,21 @@ final class NativeClientsTests: ClientsFixtureCase {
         capture("clients-dashboard-after")
     }
 
+    func testRegularBuildReturnsFromClientsToWebChannels() throws {
+        open("Dashboard")
+        _ = nativePage()
+        let channels = app.tabBars.buttons["Channels"].firstMatch
+        XCTAssertTrue(channels.waitForExistence(timeout: 10), app.debugDescription)
+        channels.tap()
+        XCTAssertTrue(page.waitForNonExistence(timeout: 15), app.debugDescription)
+        let web = app.webViews.firstMatch
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: NSPredicate { _, _ in web.isHittable },
+            evaluatedWith: web)], timeout: 15), .completed, app.debugDescription)
+        XCTAssertFalse(try fixture().grants.contains("/channels-home"))
+        open("Dashboard")
+        _ = nativePage()
+    }
+
     func testBeforeInbox() {
         open("All")
         _ = content("Casey Morgan", in: app.webViews.firstMatch)

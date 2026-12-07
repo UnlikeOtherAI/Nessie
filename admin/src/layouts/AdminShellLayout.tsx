@@ -267,7 +267,7 @@ const AuthenticatedAdminShellLayout = () => {
   // page stays two columns, with only its detail column on screen.
   const padStack = useNativePadStack() && !phoneLayout;
   const nativeChatRoute = (phoneLayout || padStack) && isNativePhoneChatRoute(shell.pathname);
-  const showNativeChat = nativeChatRoute
+  const showNativeChat = nativeChatRoute && !billingAccess.held
     && canPresentNativeChatLocation(shell.pathname, location, navigationType, webChatPath.current);
   useLayoutEffect(() => {
     webChatPath.current = nativeChatRoute && !showNativeChat ? location.pathname : null;
@@ -509,8 +509,8 @@ const AuthenticatedAdminShellLayout = () => {
             <ShellStateProvider value={shellState}>
                 {(phoneLayout || padStack) && nativeChannelsHome &&
                   <NativePhoneChat path="/channels-home" logout={shell.logoutAndRedirect} />}
-                {supportsNativeChat() && <NativePhoneDestination
-                  kind={showNativeChat ? 'chat' : phoneRootUsesListAsPage ? 'menu' : 'web'} />}
+                {nativeShell && <NativePhoneDestination
+                  kind={showNativeChat ? 'chat' : phoneRootUsesListAsPage && !billingAccess.held ? 'menu' : 'web'} />}
                 <SiteAgentFallbackRail />
                 {nativeShell ? <NativeScreenBarMenu key={`${me?.user.id}:${me?.context.teamId}`} /> : null}
                 {nativePhoneApp ? <><NativeTabMenu /><NativeProjectShortcuts /></> : null}

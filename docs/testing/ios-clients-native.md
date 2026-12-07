@@ -11,7 +11,7 @@ CLIENTS_NATIVE_FIXTURE=1 TABLET_NATIVE_ADMIN_DIST=/absolute/path/to/admin/dist \
   node mobile/test/tablet-native/server.mjs
 ```
 
-Build the debug app with `EXPO_PUBLIC_ADMIN_URL=http://127.0.0.1:6517`, `EXPO_PUBLIC_CHAT_API_ORIGIN=http://127.0.0.1:6517` and `EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1`. Clear Metro's cache when changing the URLs. If the fixture lives on another machine, forward port 6517 to the simulator host's loopback. The fixture uses real navigation and grant publication through the installed bridge. The dashboard test checks the native accessibility tree, the rendered fixture record and the issued grant's route, audience and synthetic session scope. Grant diagnostics retain only matched route paths.
+Use the regular Nessie app variant with `EXPO_PUBLIC_NATIVE_CHAT_PREVIEW` and `NESSIE_DEVICE_ADMIN_DIST` unset. Build the debug app with `EXPO_PUBLIC_ADMIN_URL=http://127.0.0.1:6517` and `EXPO_PUBLIC_CHAT_API_ORIGIN=http://127.0.0.1:6517`. Clear Metro's cache when changing the URLs. If the fixture lives on another machine, forward port 6517 to the simulator host's loopback. The fixture uses real navigation and grant publication through the installed bridge. The Dashboard test checks the native accessibility tree, the rendered fixture record and the issued grant's route, audience and synthetic session scope. The return-to-Channels test checks that the WebView becomes usable again and that Channels receives no native grant. Grant diagnostics retain only matched route paths.
 
 ## Installed journeys
 

@@ -1,6 +1,6 @@
 # Native Clients on iOS
 
-The installed iOS app advertises the sections in ClientsSection.nativeSections. The admin router checks the advertised set before mounting a native page. Each SwiftUI page uses the selected team's scoped ChatAPI grant. Sheet actions and links return through the native stack's shared history. Updating filters on the current path replaces its history entry. Older installed builds and browsers use the web routes.
+Open **Clients** in the Nessie tab bar or iPad sidebar. Regular Nessie iPhone and iPad builds advertise the sections in `ClientsSection.nativeSections` to the hosted admin. The admin mounts a native page only for an advertised address and when the API audience matches. The native module checks the Clients address again before accepting the selected team's grant. On iPad the Clients list stays alongside the detail. Sheet actions and links use the shared Back history. Updating filters on the current path replaces its history entry. Older shells and browsers use the web routes.
 
 | Section (`ClientsSection`) | Page or sheet | Addresses |
 | --- | --- | --- |

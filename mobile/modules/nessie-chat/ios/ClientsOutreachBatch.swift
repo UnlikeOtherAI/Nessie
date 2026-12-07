@@ -55,7 +55,6 @@ struct ReachBatch: View {
           let reason = batch["paused"]["reason"].text
           Text(reachText("r.delivery.paused." + reason,
             ["when": reachDate(batch["paused"]["until"].text)?.formatted() ?? ""]))
-          if reason == "credits" { Button(reachText("r.delivery.topUp")) { navigate("/admin/billing") } }
           if reason == "senderUnavailable" && !endpoint.id.isEmpty {
             Button(reachText("r.delivery.openChannel")) { navigate("/comms/accounts/" + endpoint.id) }
           }

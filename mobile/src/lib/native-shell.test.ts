@@ -3,10 +3,12 @@ import test from 'node:test'
 
 import {
   nativeAndroidDockClearanceScript,
+  nativeChatShellCapabilities,
   nativePhoneTabBarClearanceScript,
   nativePushPathScript,
   nativeShellInfoScript,
   readNativeClientsSections,
+  type NativeShellInfo,
 } from './native-shell'
 import { TABS } from './tabs'
 
@@ -227,18 +229,37 @@ for (const formFactor of ['ipad', 'tablet'] as const) {
   })
 }
 
-test('a build with the native stack advertises the Clients sections it draws, and only then', () => {
-  const base = {
-    appIcon: null, bottomInset: 34, clientId: 'client-id', formFactor: 'phone' as const, pendingPushPath: null,
+test('a regular iOS build advertises Clients independently of the full preview', () => {
+  const base: NativeShellInfo = {
+    appIcon: null, bottomInset: 34, clientId: 'client-id', formFactor: 'phone', pendingPushPath: null,
     platform: 'ios', voiceCall: false, connectorAuthorizationAcknowledgement: true, fileExport: true,
-    authCallbackUrl: 'nessie://auth/callback', app: 'nessie', chatPreview: true, chatApiOrigin: 'https://api.example',
+    authCallbackUrl: 'nessie://auth/callback', app: 'nessie',
   }
-  const shell = (info: Partial<typeof base> & { nativeStack?: boolean; nativeClients?: string[] }) =>
-    runShellScript(nativeShellInfoScript({ ...base, ...info })).window.__nessieNativeShell as Record<string, unknown>
-  assert.deepEqual(shell({ nativeStack: true, nativeClients: ['outbox', 'calendar'] }).nativeClients, ['outbox', 'calendar'])
-  assert.equal('nativeClients' in shell({ nativeStack: false, nativeClients: ['outbox'] }), false)
-  assert.equal('nativeClients' in shell({ nativeStack: true, nativeClients: [] }), false)
-  assert.equal('nativeClients' in shell({ nativeStack: true, chatPreview: false, nativeClients: ['outbox'] }), false)
+  const readShell = (options: Partial<Parameters<typeof nativeChatShellCapabilities>[0]> = {}, app = 'nessie') => {
+    const capability = { formFactor: base.formFactor,
+      chatPreview: false, hasNativeStack: true, nativeClients: ['outbox', 'calendar'],
+      chatApiOrigin: 'https://api.example', ...options }
+    return runShellScript(nativeShellInfoScript({ ...base, app, formFactor: capability.formFactor,
+      ...nativeChatShellCapabilities(capability) })).window.__nessieNativeShell as Record<string, unknown>
+  }
+  for (const formFactor of ['phone', 'ipad'] as const) {
+    const shell = readShell({ formFactor })
+    assert.deepEqual(shell.nativeClients, ['outbox', 'calendar'])
+    assert.equal(shell.chatApiOrigin, 'https://api.example')
+    assert.equal(shell.navigation, formFactor === 'ipad' ? 'sidebar' : 'tabs')
+    for (const key of ['nativeStack', 'chatPreview', 'channelsHome', 'menuColumns', 'channelPanels']) {
+      assert.equal(key in shell, false, key)
+    }
+  }
+  assert.equal('nativeClients' in readShell({ hasNativeStack: false }), false)
+  assert.equal('nativeClients' in readShell({ nativeClients: [] }), false)
+  assert.equal('nativeClients' in readShell({ formFactor: 'large-phone-landscape' }), false)
+  assert.equal('nativeClients' in readShell({ chatApiOrigin: undefined }), false)
+  assert.equal('nativeClients' in readShell({}, 'family'), false)
+  const preview = readShell({ formFactor: 'ipad', chatPreview: true })
+  assert.equal(preview.nativeStack, 1)
+  assert.equal(preview.chatPreview, 2)
+  assert.equal(preview.navigation, 'tabs')
 })
 
 test('only well-formed Clients section names leave the module', () => {

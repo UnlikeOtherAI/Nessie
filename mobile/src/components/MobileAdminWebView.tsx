@@ -1,6 +1,6 @@
 import { nativeChannelsHomeEnabled } from './NativeChannelsHome'
 import { nativeTeamPickerAvailable } from './NativeTeamPicker'
-import { chatApiOrigin, chatPreviewEnabled, nativeClientsSections, nativeStackEnabled } from './NativeChatPreview'
+import { nativeChatCapabilities } from './NativeChatPreview'
 import { useRef, type RefObject } from 'react'
 import { View } from 'react-native'
 import { nativeAdminCacheMessage, nativeAdminDocumentSource, respondToPreviewBlock } from '../../modules/nessie-admin-cache'
@@ -27,6 +27,7 @@ import { NATIVE_STACK_WEBVIEW_ID } from '../lib/native-stack'
 
 type Props = {
   chatActive?: boolean
+  nativeStack: boolean
   appIcon: NativeShellInfo['appIcon']
   backgroundColor: string
   bottomInset: number
@@ -55,7 +56,7 @@ type Props = {
 
 /** The persistent admin WebView and the native safety boundary around its navigation. */
 export const MobileAdminWebView = ({
-  appIcon, chatActive,
+  appIcon, chatActive, nativeStack,
   backgroundColor,
   bottomInset,
   formFactor,
@@ -88,9 +89,7 @@ export const MobileAdminWebView = ({
     bottomInset,
     clientId: pushSurfaceClientId,
     channelsHome: nativeChannelsHomeEnabled, teamPicker: nativeTeamPickerAvailable,
-    chatPreview: chatPreviewEnabled && formFactor !== 'tablet', chatApiOrigin,
-    nativeStack: nativeStackEnabled && (formFactor === 'phone' || formFactor === 'ipad'),
-    nativeClients: nativeClientsSections,
+    ...nativeChatCapabilities(formFactor),
     formFactor,
     sideTabs,
     pendingPushPath,
@@ -120,7 +119,7 @@ export const MobileAdminWebView = ({
       allowsBackForwardNavigationGestures={NATIVE_BACK_FORWARD_GESTURES}
       // With a native stack the shell owns the ink above the navigation bar. The WebView's
       // fullscreen-video workaround also restores its launch-time ink when a keyboard window appears.
-      autoManageStatusBarEnabled={!nativeStackEnabled}
+      autoManageStatusBarEnabled={!nativeStack}
       domStorageEnabled
       cacheEnabled
       // WebKit sizes the up/down/done bar over the keyboard for form pages; a
