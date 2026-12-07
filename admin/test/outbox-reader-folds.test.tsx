@@ -98,10 +98,15 @@ const actions = {
 
 const mount = async (container: HTMLElement, open: OutboxItem) => {
   const root = createRoot(container)
+  const queries = new QueryClient({ defaultOptions: { queries: { enabled: false, gcTime: Infinity } } })
+  const client = createApiClient({ baseUrl: '', token: 'fixture' })
+  const reader = h(OutboxReader, {
+    actions, item: open, key: open.id, now: Date.parse('2026-11-09T10:00:00.000Z'), othersWaiting: 0,
+  })
   await act(async () => {
-    root.render(h(MemoryRouter, null, h(OutboxReader, {
-      actions, item: open, key: open.id, now: Date.parse('2026-11-09T10:00:00.000Z'), othersWaiting: 0,
-    })))
+    root.render(h(QueryClientProvider, { client: queries },
+      h(AuthSessionContext.Provider, { value: { me: null, token: null } as never },
+        h(ApiClientProvider, { client }, h(MemoryRouter, null, reader)))))
   })
   return root
 }
@@ -365,6 +370,28 @@ test('storage that refuses every call opens every part and still folds in place'
     await unmount(root)
     container.remove()
   }
+})
+
+test('a rewritten draft without a version number keeps the review note inside its closed history', async (t) => {
+  t.after(installDom())
+  const container = dom.window.document.createElement('div')
+  const note = 'Invite them to a tasting.'
+  const root = await mount(container, {
+    ...item('crown', 'Sarah Mills'), rewritten: true,
+    sentBack: { at: '2026-11-09T09:15:00.000Z', by: 'Alex Example', note },
+  })
+  try {
+    const history = [...container.querySelectorAll('details')].find(details =>
+      details.querySelector('summary')?.textContent === 'Revision history')
+    assert.ok(history)
+    assert.equal(history.open, false)
+    assert.equal(container.textContent?.includes(note), false)
+    await act(async () => {
+      history.open = true
+      history.dispatchEvent(new dom.window.Event('toggle'))
+    })
+    assert.equal(history.querySelector('blockquote')?.textContent, note)
+  } finally { await unmount(root) }
 })
 
 test('a human follow-up opens without an agent or request and keeps its revision history', async (t) => {
