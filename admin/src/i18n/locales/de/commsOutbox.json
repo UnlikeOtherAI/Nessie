@@ -210,7 +210,7 @@
   },
   "sendBack": {
     "title": "An {{agent}} zurückschicken",
-    "lead": "Sagen Sie, was sich ändern soll. {{agent}} schreibt die Nachricht neu, und sie kommt mit Ihrer Notiz zurück zu „Zu prüfen“.",
+    "lead": "Beschreiben Sie die gewünschte Änderung. {{agent}} überarbeitet die Nachricht und legt sie erneut zur Prüfung vor.",
     "note": "Was soll sich ändern?",
     "noteHelp": "Zum Beispiel: „Nenne keinen Preis – lade sie lieber zu einer Verkostung ein.“",
     "everyHelp": "Jede wird neu geschrieben und kommt hierher zur Prüfung zurück.",

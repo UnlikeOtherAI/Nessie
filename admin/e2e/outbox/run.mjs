@@ -37,7 +37,7 @@ const SCREENS = [
   { headline: 'Why Rush Sales chose them', name: 'email', query: page(item('crown-and-anchor')) },
   { headline: '× SMS', name: 'sms', query: page(item('old-forge')) },
   { headline: 'suggests sending it', name: 'suggested', query: page(item('plough')) },
-  { headline: 'rewrote this after your note', name: 'rewritten', query: page(item('red-lion')) },
+  { headline: 'Revision history', name: 'rewritten', query: page(item('red-lion')) },
   { headline: 'sent this back to Rush Sales', name: 'with-agent', query: page(item('ship', 'with_agent')) },
   { headline: 'Open the conversation', name: 'sent', query: page(item('bell', 'sent')) },
   { headline: 'Nothing was sent', name: 'skipped', query: page(item('railway', 'skipped')) },
@@ -131,6 +131,17 @@ try {
       await tab.goto(`${FIXTURE}?${screen.query}`, { timeout: 600_000 })
       await see(tab, screen.headline)
       await shoot(tab, `${screen.name}-${width}.png`, false)
+      if (screen.name === 'rewritten') {
+        const history = tab.locator('details').filter({ has: tab.getByText('Revision history', { exact: true }) })
+        const summary = history.locator('summary')
+        const note = tab.getByText("Don't quote the price — invite them to a tasting instead.", { exact: true })
+        assert.equal(await note.count(), 0)
+        await summary.click()
+        await history.getByText('rewrote this after your note', { exact: false }).waitFor()
+        await note.waitFor()
+        await summary.click()
+        await note.waitFor({ state: 'detached' })
+      }
     }
 
     const opens = tab.getByRole('switch', { name: 'Track opens' })
