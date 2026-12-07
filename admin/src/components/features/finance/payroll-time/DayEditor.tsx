@@ -1,3 +1,4 @@
+import { FinanceInput } from '../FinanceDateInput'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TimeCommand, TimeLeave, TimePage } from '@nessie/schemas/finance-payroll-time'
@@ -267,7 +268,7 @@ export function DayEditor(context: Context) {
     <div className="grid gap-3">
       <label className={field}>
         {t('date')}
-        <input
+        <FinanceInput
           className={input}
           type="date"
           required

@@ -17,7 +17,7 @@
   "numberOnlySeries": "Numéros sans préfixe",
   "supportedInvoice": "Sont prises en charge les opérations nationales achevées entre entreprises en 2026, émises par une société britannique de type limited en Grande-Bretagne ou une s.r.o. tchèque. Les autres cas restent indisponibles.",
   "supportedCredit": "Une réduction de prix convenue et liée à la facture d’origine est prise en charge. Cette vérification ne rembourse pas d’argent et ne détermine pas la période de régularisation fiscale.",
-  "rawInputHint": "Saisissez les dates au format AAAA-MM-JJ. Conservez les montants exacts avec un point décimal. Les champs facultatifs vides restent non renseignés.",
+  "rawInputHint": "Conservez les montants exacts avec un point décimal. Les champs facultatifs vides restent non renseignés.",
   "reductionLines": "Que faut-il réduire ?",
   "reductionHint": "Sélectionnez les lignes d’origine et saisissez chaque réduction et sa quantité. La taxe est vérifiée à partir des justificatifs d’origine.",
   "selectLine": "Réduire cette ligne",

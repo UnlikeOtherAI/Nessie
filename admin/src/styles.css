@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './components/features/finance/finance-date-input.css';
 @import './components/shared/site-agent-product.css';
 
 /* A neutral waiting surface while live account/team appearance is resolved.

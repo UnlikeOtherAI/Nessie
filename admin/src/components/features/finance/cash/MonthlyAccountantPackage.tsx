@@ -1,3 +1,4 @@
+import { FinanceInput } from '../FinanceDateInput'
 import { CashRecoveryAttention } from './CashRecoveryAttention'
 import { MonthEndEvidence } from './MonthEndEvidence'
 import { useState } from 'react'
@@ -15,7 +16,7 @@ import { Row, RowList } from '../../../shared/RowList'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { PageBody } from '../../../shared/PageBody'
 import { FormField } from '../../../shared/FormField'
-import { Input, Select } from '../../../shared/FormControls'
+import { Select } from '../../../shared/FormControls'
 
 export function MonthlyAccountantPackage() {
   const { t, i18n } = useTranslation('finance')
@@ -56,7 +57,7 @@ export function MonthlyAccountantPackage() {
     <PageBody><div className="grid gap-3">
     <div className="flex flex-wrap items-end gap-3">
       <FormField label={t('cashReports.packageMonth')}>
-        <Input type="month" value={month} disabled={busy} onChange={e => {
+        <FinanceInput type="month" value={month} disabled={busy} onChange={e => {
           setParams({ month: e.target.value }, { replace: true })
           setSplit(false)
           setFailed(false)

@@ -1,3 +1,4 @@
+import { FinanceInput } from '../FinanceDateInput'
 import { useState, type FormEvent } from 'react'
 import type { PayrollCountryFacts, PayrollFactValues } from '@nessie/schemas/finance-payroll-live'
 import { useTranslation } from 'react-i18next'
@@ -12,7 +13,7 @@ export function CountryFacts({ person, session }: { person: Employee; session: P
   const hasTerm = person.terms.some(term => term.effectiveOn <= asOf)
   const read = usePayrollFacts(person.id, asOf, hasTerm)
   return <>
-    <Field label={t('from')}><input className={control} type="date" value={asOf} required onChange={e => setAsOf(e.target.value)} /></Field>
+    <Field label={t('from')}><FinanceInput className={control} type="date" value={asOf} required onChange={e => setAsOf(e.target.value)} /></Field>
     {!hasTerm ? <p>{t('needsTerms')}</p> : !read.data || !read.canUse() ? <PayrollReadState error={read.error} retry={read.refetch} /> :
       !read.data.policyVersion ? <p>{t('manualCountry')}</p> : <FactEditor key={asOf} facts={read.data}
         workerId={person.id} editable={session.home.allowedCommands.includes('terms')}
@@ -33,7 +34,7 @@ function FactControl({ field, value, change }: { field: ReturnType<typeof locali
     </option>)}
   </select>
   const numeric = field.kind === 'number'
-  return <input className={control} type={numeric ? 'number' : field.kind === 'date' ? 'date' : 'text'}
+  return <FinanceInput className={control} type={numeric ? 'number' : field.kind === 'date' ? 'date' : 'text'}
     inputMode={field.kind === 'money' || field.kind === 'percentage' ? 'decimal' : undefined}
     value={value === null ? '' : String(value)} onChange={event =>
       change(event.target.value === '' ? null : numeric ? Number(event.target.value) : event.target.value)} />

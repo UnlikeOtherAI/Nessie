@@ -1,3 +1,4 @@
+import { FinanceInput } from '../FinanceDateInput'
 import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
@@ -16,7 +17,7 @@ import { cashRecordPath } from '../../../../facades/finance-cash/presentation'
 import { startCashReceiptUploadSuggestion } from '../../../../facades/finance-cash/receipt-category'
 import { assertCurrentTeamContent, readTeamContentContext } from '../../../../lib/team-content-context'
 import { formatNativeSummaryAmount } from '../../../../facades/finance-native-summary/presentation'
-import { Input, Select, Textarea } from '../../../shared/FormControls'
+import { Select, Textarea } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 import { Section } from '../../../shared/PageBody'
 import { CashReceiptScan } from './CashReceiptScan'
@@ -178,7 +179,7 @@ export function CashForm({ action, selection, receipt, template, preferredCurren
                 canUse={canUse} onBusy={setScanning} onRead={fillFromScan} />}
             </> : f.control === 'statement' ?
               <Textarea rows={6} value={f.value} required onChange={e => change(f.id, e.target.value)} /> :
-              <Input type={f.control === 'calendar' ? 'date' : f.control === 'integer' ? 'number' : 'text'}
+              <FinanceInput type={f.control === 'calendar' ? 'date' : f.control === 'integer' ? 'number' : 'text'}
                 inputMode={f.control === 'decimal' ? 'decimal' : undefined} required={f.required} value={f.value}
                 min={f.control === 'integer' ? 1 : action === 'reverseEntry' && f.id === 'date' ? selection?.date
                   : action === 'voidReceipt' && f.id === 'date' ? receipt?.movement?.date : undefined} onChange={e => change(f.id, e.target.value)} />}
