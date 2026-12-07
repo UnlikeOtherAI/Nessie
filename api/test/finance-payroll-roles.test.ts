@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import Fastify from 'fastify'
+import type { RouteDeps } from '../src/routes/types.js'
+import { registerFinanceTeamAccessRoutes } from '../src/routes/finance-team-access.js'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { createPolicyRule } from '../src/services/policy-rules.js'
+import { payrollAccess } from '../src/services/finance-payroll/read.js'
 import { payrollPermissions } from '../src/services/finance-payroll/access.js'
 import { approvalLimits, payrollVisibilityLimit } from '../src/services/payroll-setup/approvals.js'
 import { payrollRoles } from '../src/services/payroll-setup/roles.js'
@@ -29,6 +33,15 @@ test('payroll role changes isolate members, scope approvals and revoke only mana
       tenant: { ...scope, teamId }, actionContext: { requestId: randomUUID() } }))
   }
   const admin = await person(team.id, true), member = await person(team.id), outsider = await person(sibling.id)
+  const app = Fastify()
+  t.after(() => app.close())
+  const session = { actor: admin }
+  registerFinanceTeamAccessRoutes(app, { prisma: db, requireActorContext: () => session.actor,
+    requireUserActor: () => true, parseHeaderValue: (value: string) => value, isJsonContentType: () => true,
+    allowedCorsOrigins: new Set(['https://test.nessie.test']), config: { mode: 'local' } } as unknown as RouteDeps)
+  const url = '/api/finance/access/payroll'
+  const put = (payload: Record<string, unknown>) => app.inject({ method: 'PUT', url, payload,
+    headers: { origin: 'https://test.nessie.test' } })
   const userId = member.actor.actorId
   const book = await db.payrollBook.create({ data: scope })
   const employer = await db.payrollEmployer.create({ data: { bookId: book.id, country: 'GB' } })
@@ -41,7 +54,9 @@ test('payroll role changes isolate members, scope approvals and revoke only mana
   await assert.rejects(payrollRoles(db, admin, { ...change,
     assignment: { ...limited, departmentIds: [randomUUID()] } }))
   assert.deepEqual([...(await payrollPermissions(db, admin))], [])
-  await payrollRoles(db, admin, change)
+  const legacyRequest = await put({ ...change, previous: { role: null, departmentIds: null },
+    assignment: { role: 'approver', departmentIds: [department.id] } })
+  assert.equal(legacyRequest.statusCode, 200, legacyRequest.body)
   assert.deepEqual([...(await payrollPermissions(db, member))].sort(), ['runApprove', 'runView'])
   assert.deepEqual(await approvalLimits(db, scope, userId), [department.id])
   await assert.rejects(payrollRoles(db, admin, change))
@@ -71,7 +86,14 @@ test('payroll role changes isolate members, scope approvals and revoke only mana
   await give('admin')
   await assert.rejects(payrollRoles(db, delegate, lower))
   await give('bind')
-  await payrollRoles(db, delegate, lower)
+  session.actor = delegate
+  const response = await put(lower)
+  assert.equal(response.statusCode, 200, response.body)
+  const loaded = await app.inject(url)
+  assert.equal(loaded.statusCode, 200, loaded.body)
+  assert.deepEqual(loaded.json().data.available, ['setup'])
+  assert.deepEqual(loaded.json().data.members.find((m: { userId: string }) => m.userId === userId).assignment,
+    lower.assignment)
   assert.equal(await db.policyRule.count({ where: { id: { in: legacyIds } } }), 2)
   assert.deepEqual(await approvalLimits(db, scope, userId), [department.id])
   await assert.rejects(payrollRoles(db, delegate, { ...change, userId: delegate.actor.actorId }))
@@ -80,6 +102,14 @@ test('payroll role changes isolate members, scope approvals and revoke only mana
   await payrollRoles(db, admin, { ...change, previous: lower.assignment, assignment: manager })
   assert.equal(await payrollVisibilityLimit(db, scope, userId), null)
   assert.deepEqual(await approvalLimits(db, scope, userId), [department.id])
+  const accountant = { roles: ['accountant' as const, 'approver' as const], departmentIds: [department.id] }
+  await payrollRoles(db, admin, { ...change, previous: manager, assignment: accountant })
+  await createPolicyRule(db, { organizationId: organization.id, scope: 'team', scopeId: team.id,
+    resourceType: 'finance_payroll_people', action: 'create', effect: 'allow', createdBy: admin.actor.actorId,
+    bindings: [{ actorType: 'user', actorId: userId }] })
+  const reader = await payrollAccess(db, member)
+  assert.equal(reader.peopleVisible, true)
+  assert.deepEqual(reader.allowedCommands, ['approve'])
   await give('bind', 'deny')
   await assert.rejects(payrollRoles(db, delegate))
   await db.user.update({ where: { id: admin.actor.actorId }, data: { superAdmin: false } })

@@ -19,7 +19,7 @@ The staff API uses the Finance pilot and current human membership checks. The po
 | Download a staff payslip or employee payment list | Run view and export |
 | Record external payment for a finished run | Run view and edit, with unrestricted department access |
 
-An approver limited to departments sees the entries in those departments and a count of other entries. Each department signs the current version independently. An unrestricted approver signs for people without a department. A change to run amounts creates a new version and requires fresh signatures. A person with an approval limit cannot use staff imports, edit people or runs, or read tax details even if they hold an overlapping payroll role.
+An approver limited to departments sees the entries in those departments and a count of other entries. Each department signs the current version independently. An unrestricted approver signs for people without a department. A change to run amounts creates a new version and requires fresh signatures. Individual policy grants cannot lift a person’s existing department limit. Assigning the full Payroll manager role also permits the manager’s preparation work, including staff imports and edits. The approval itself remains limited to the selected departments. A separately assigned Accountant role can read finished runs outside those departments. An unfinished run remains scoped unless the person has the full manager role.
 
 The staff route sends a linked employee to the separately authenticated self-service flow for their own payslip. The self-service storage projection requires the confirmed UOA subject and selected organisation and team from its caller. It filters every query by those three values and only returns finished runs. Paired credentials and agents cannot use the staff reader or writer.
 
@@ -53,9 +53,9 @@ Run `pnpm exec turbo run test:finance-payroll-records --filter=@nessie/api` with
 
 ## Payroll role assignment
 
-Admin › Finance › Access uses the selected team’s live membership and either platform policy administration or explicit payroll delegation. The role assignment and its approval departments commit together through the payroll book lock. Each update carries the previous assignment. Changing a person's role preserves separately authored policy rules. The team roster comes from UOA on bound teams. The roles response contains member references, display names and department choices only.
+Admin › Finance › Access uses the selected team’s live membership and either platform policy administration or explicit payroll delegation. The role assignment and its approval departments commit together through the payroll book lock. Each update carries the previous assignment. Changing a person's role preserves separately authored policy rules. The team roster comes from UOA on bound teams. The roles response contains delegatable roles, member references, display names, assigned roles and department choices.
 
-The database regression in `api/test/finance-payroll-roles.test.ts` checks team boundaries, stale assignments, department limits, role removal and loss of administrator authority.
+The database regression in `api/test/finance-payroll-roles.test.ts` checks team boundaries, stale assignments, department limits, recovery of earlier single-role assignments, current UOA team authority, HTTP reads and writes, role removal and loss of administrator authority.
 
 People on payroll → Import → Past imports lists the selected team’s payroll imports, newest first. Opening one shows the original source and row count. Undo checks the receipt under the payroll book lock. A pay run, time record, or later payroll detail that depends on an imported row blocks its removal. Undone imports retain their source and status. Department-limited approvers cannot read this history.
 
