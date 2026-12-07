@@ -79,7 +79,8 @@ function PaymentForm({ session, run, entries, version, close }: {
   </CommandForm>
 }
 
-function PaymentHistory({ session, run, canUndo }: { session?: PayrollSession; run: PayrollDetail; canUndo?: boolean }) {
+function PaymentHistory({ session, run, canUndo }: {
+  session?: PayrollSession; run: PayrollDetail; canUndo?: boolean }) {
   const { t, i18n } = usePayrollCopy()
   const date = useDateLabel()
   const recordedDate = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })

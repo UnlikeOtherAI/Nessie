@@ -11,7 +11,8 @@ export async function requirePayrollTeamSubjects(db: PrismaClient, actor: Author
   const identity = actor.actionContext.uoaIdentity
   const team = await resolveUoaRosterTeam(db, { organizationId: actor.tenant.organizationId,
     teamId: actor.tenant.teamId! })
-  if (!team || !identity || identity.organizationId !== team.externalOrgId || identity.teamId !== team.externalTeamId) return missing()
+  if (!team || !identity || identity.organizationId !== team.externalOrgId
+    || identity.teamId !== team.externalTeamId) return missing()
   const proof = await withUoaRosterSubjectAssertion(team, identity, { ...transport, assuranceResolver })
   for (let index = 0; index < requested.length; index += 100) {
     const selected = requested.slice(index, index + 100)
@@ -22,7 +23,8 @@ export async function requirePayrollTeamSubjects(db: PrismaClient, actor: Author
 }
 
 /** All person and import commands call this under the team's payroll book write lock. */
-export async function requireUnusedPayrollSubject(tx: Prisma.TransactionClient, bookId: string, employerId: string | null,
+export async function requireUnusedPayrollSubject(tx: Prisma.TransactionClient, bookId: string,
+  employerId: string | null,
   uoaSubject: string | null | undefined, employeeId?: string) {
   if (uoaSubject && await tx.payrollEmployee.findFirst({ where: { bookId, employerId, uoaSubject,
     ...(employeeId && { id: { not: employeeId } }) }, select: { id: true } })) throw new PayrollError('member_linked')

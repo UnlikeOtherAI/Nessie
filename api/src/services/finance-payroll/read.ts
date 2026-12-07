@@ -16,7 +16,7 @@ import { PayrollAccessSchema, PayrollDetailSchema, PayrollHomeSchema } from '@ne
 import { FinanceNativeAccessError, prepareFinanceNativeAccess,
   protectFinanceNativeAction } from '../finance-native-access.js'
 import { commandRules, draftReader, payrollPermissions, payrollRules } from './access.js'
-import { digest, entryRecord, missing, PayrollError, payslip, periodRecord, slipInclude,
+import { digest, entryRecord, missing, PayrollError, payslip, periodRecord,
   termRecord } from './records.js'
 
 const view = payrollRules.runView

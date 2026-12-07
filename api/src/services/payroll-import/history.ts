@@ -36,7 +36,8 @@ const hoursBlock = Prisma.sql`CASE
       AND NOT EXISTS (SELECT 1 FROM payroll_time_days later WHERE later.book_id=d.book_id AND later.period_id=d.period_id
         AND later.employee_id=d.employee_id AND later.worked_on=d.worked_on AND later.revision>d.revision))) THEN 'entryChanged' END`
 
-export async function history(tx: Tx, bookId: string, target: string, hash?: string, employerId?: string, receiptId?: string) {
+export async function history(tx: Tx, bookId: string, target: string, hash?: string,
+  employerId?: string, receiptId?: string) {
   const rows = await tx.$queryRaw<{ id:string; name:string; at:Date; count:number; blocked:string|null; undone:boolean }[]>`
     SELECT m.key AS id, m.command->'source'->>'name' AS name, m.created_at AS at,
       (m.command->>'count')::integer AS count, ${target === 'people' ? peopleBlock : hoursPeriod(target) ? hoursBlock : runBlock} AS blocked,

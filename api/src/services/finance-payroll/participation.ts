@@ -38,7 +38,8 @@ export async function runParticipation(tx: Tx, period: PayrollPeriod, enteredEmp
   const omit = [...enteredEmployeeIds, ...paidElsewhere.map(e => e.employeeId)]
   const people = await tx.payrollEmployee.findMany({
     where: { bookId: period.bookId, employerId: period.employerId, id: { notIn: omit } },
-    select: { id: true, employeeNumber: true, payslipName: true, terms: { where: { supersededAt: null, effectiveOn: { lte: period.endOn } },
+    select: { id: true, employeeNumber: true, payslipName: true,
+      terms: { where: { supersededAt: null, effectiveOn: { lte: period.endOn } },
       orderBy: { effectiveOn: 'desc' }, take: 1, select: { id: true, currency: true, departmentId: true } } },
     orderBy: [{ employeeNumber: 'asc' }, { id: 'asc' }],
   })

@@ -44,7 +44,8 @@ export async function applyImport(db: PrismaClient, actor: AuthorizedActionConte
         if (!employeeId) {
           if (target !== 'people' || !context.employerId || !item.payslipName) return invalid()
           employeeId = await applyPayrollCommand(tx,bookId,actorId,{ action:'employee',employerId:context.employerId,
-            employeeNumber:item.number, payslipName:item.payslipName, ...(item.uoaSubject && { uoaSubject: item.uoaSubject }) })
+            employeeNumber: item.number, payslipName: item.payslipName,
+            ...(item.uoaSubject && { uoaSubject: item.uoaSubject }) })
         }
         const snapshot: Snapshot = { employeeId,row:item.row }
         if (hoursId && item.day) {
@@ -85,7 +86,8 @@ async function undoRows(tx:Tx, bookId:string, target:string, id:string, snapshot
     for (const s of snapshots) {
       if (s.termId) {
         if (await tx.payrollEntry.findFirst({ where:{ bookId,termId:s.termId }, select:{id:true} })) return conflict()
-        const term = await tx.payrollTerm.delete({ where:{ bookId_employeeId_id:{ bookId,employeeId:s.employeeId,id:s.termId } },
+        const term = await tx.payrollTerm.delete({
+          where: { bookId_employeeId_id: { bookId, employeeId: s.employeeId, id: s.termId } },
           include: { employee: { select: { employerId: true } } } })
         await reviseDraftRoster(tx, actorId, term, term.employee.employerId)
       }

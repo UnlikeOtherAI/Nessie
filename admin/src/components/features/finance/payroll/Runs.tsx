@@ -138,7 +138,8 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
   const originalPeople = original.data && original.canUse() ? original.data.entries
     .filter(e => !entered.has(e.employeeId))
     .map(entry => ({ id: entry.employeeId, number: payrollPersonLabel(entry), entry: undefined })) : []
-  const allRows = [...rows, ...originalPeople, ...[...run.outstandingPeople, ...run.excludedPeople].map(p => ({ id: p.employeeId,
+  const allRows = [...rows, ...originalPeople,
+    ...[...run.outstandingPeople, ...run.excludedPeople].map(p => ({ id: p.employeeId,
     number: payrollPersonLabel(p), entry: undefined }))]
   const overlapPeople = new Set(run.overlappingPay?.map(p => p.employeeId))
   const changes = run.differences.length + run.participationHistory.length

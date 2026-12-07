@@ -68,7 +68,8 @@ export async function validatePayment(tx: Prisma.TransactionClient, period: Payr
   return period.id
 }
 
-export async function payrollPaymentState(tx: Prisma.TransactionClient, period: PayrollPeriod, visibleEntryIds: string[],
+export async function payrollPaymentState(tx: Prisma.TransactionClient, period: PayrollPeriod,
+  visibleEntryIds: string[],
   unrestricted: boolean) {
   const { batches, version } = await readBatches(tx, period)
   const visible = new Set(visibleEntryIds)
@@ -81,13 +82,16 @@ export async function payrollPaymentState(tx: Prisma.TransactionClient, period: 
     }) }
 }
 
-export async function displayPayrollPaymentState(db: PrismaClient, state: Awaited<ReturnType<typeof payrollPaymentState>>,
+export async function displayPayrollPaymentState(db: PrismaClient,
+  state: Awaited<ReturnType<typeof payrollPaymentState>>,
   scope: Omit<LivePersonDisplayInput, 'userIds'>, personDisplays?: LivePersonDisplayResolver): Promise<PayrollDetail['payments']> {
   const userIds = [...new Set(state.batches.flatMap(batch => [batch.recorder, batch.undoer]
     .filter((id): id is string => id !== null)))].slice(0, 1000)
-  const people = userIds.length && personDisplays ? await personDisplays.resolve(db, { ...scope, userIds }).catch(() => []) : []
+  const people = userIds.length && personDisplays
+    ? await personDisplays.resolve(db, { ...scope, userIds }).catch(() => []) : []
   const labels = new Map(people.map(person => [person.userId, person.displayName]))
   return { version: state.version, batches: state.batches.map(({ recorder, undoer, ...batch }) => ({
-    ...batch, recordedBy: recorder ? labels.get(recorder) ?? null : null, undoneBy: undoer ? labels.get(undoer) ?? null : null,
+    ...batch, recordedBy: recorder ? labels.get(recorder) ?? null : null,
+    undoneBy: undoer ? labels.get(undoer) ?? null : null,
   })) }
 }

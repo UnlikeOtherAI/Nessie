@@ -19,7 +19,8 @@ const row = z.number().int().min(2).max(202)
 const decision = z.object({ row, skip: z.boolean().optional(), create: z.boolean().optional(), employee: id.optional(),
   payslipName: z.string().max(160).optional(), uoaSubject: z.string().min(1).max(160).optional(),
   cells: z.record(z.string().regex(/^(0|[1-9][0-9]?)$/), z.string().max(250)).optional() }).strict()
-  .refine(item => (!item.uoaSubject && item.payslipName === undefined) || (item.create === true && !item.skip && !item.employee))
+  .refine(item => (!item.uoaSubject && item.payslipName === undefined)
+    || (item.create === true && !item.skip && !item.employee))
 export const choicesSchema = z.object({ employerId: id.optional(), mapping: z.array(fieldSchema).min(1).max(32),
   decisions: z.array(decision).max(200), total: row.nullable() }).strict()
 export type ImportChoices = z.infer<typeof choicesSchema>
