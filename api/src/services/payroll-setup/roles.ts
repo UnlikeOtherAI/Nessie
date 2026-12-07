@@ -18,7 +18,7 @@ const sameDepartments = (a: string[] | null, b: string[] | null) =>
 
 /** Finance Access writes ordinary payroll policies and records the role change in the same transaction. */
 export async function payrollRoles(db: PrismaClient, actor: AuthorizedActionContext, change?: Change,
-  roster?: Parameters<typeof prepareTeamMembershipSnapshot>[3]) {
+  roster?: Parameters<typeof prepareTeamMembershipSnapshot>[3], includeSelf = false) {
   const scope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
   const author = actor.actor.actorId
   if (!scope.teamId || actor.actor.actorType !== 'user' || actor.actionContext.agentCredentialId ||
@@ -26,9 +26,9 @@ export async function payrollRoles(db: PrismaClient, actor: AuthorizedActionCont
     change && (change.organizationId !== scope.organizationId || change.teamId !== scope.teamId)) return denied()
   actor = await prepareFinanceHumanAuthority(actor, true, denied)
   const current = await requireFinanceHumanAccess(db, actor, denied)
-  const teamAdmin = await payrollTeamAdmin(db, current)
-  if (!teamAdmin && !(await payrollDelegation(db, current)).length) return denied()
   const editingSelf = change?.userId === author
+  const teamAdmin = (includeSelf || editingSelf) && await payrollTeamAdmin(db, current)
+  if (!teamAdmin && !(await payrollDelegation(db, current)).length) return denied()
   const snapshot = current.actionContext.uoaTeamRoles
     ? await prepareTeamMembershipSnapshot(db, actor, undefined, roster, teamAdmin) : null
   const prefix = 'payroll-role:' + scope.teamId + ':'

@@ -47,6 +47,7 @@ const assignmentInput = z.union([PayrollAssignmentSchema,
     .transform(value => ({ roles: value.role ? [value.role] : [], departmentIds: value.departmentIds }))])
 export const PayrollRoleChangeSchema = z.object({ organizationId: id, teamId: id, userId: id,
   previous: assignmentInput, assignment: assignmentInput }).strict()
+export const payrollSelfAssignmentHeader = 'x-nessie-payroll-self-assignment'
 export const PayrollRolesWorkspaceSchema = z.object({ organizationId: id, teamId: id, available: roleSet,
   departments: z.array(z.object({ id, name: z.string() }).strict()),
   members: z.array(z.object({ userId: id, displayName: z.string().nullable(),
