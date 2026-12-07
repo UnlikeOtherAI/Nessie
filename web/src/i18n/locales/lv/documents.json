@@ -127,7 +127,8 @@
       "title": "HTML maketi",
       "text": [
         "Augšupielādējiet atsevišķu HTML failu, ja vēlaties priekšskatīt jau noformētu lapu. Izvēlieties rediģējamu karkasu, ja vēlaties, lai aģents mainītu tā lapas un kopīgos komponentus. Karkasa lapas ir rakstītas YAML formātā.",
-        "Dokumentos HTML maketi un karkasi tiek rādīti iegultā priekšskatījuma rāmī. HTML redaktors nepalaiž JavaScript. Lai izmēģinātu vadīklas, ko darbina tieši atsevišķā HTML failā iegults JavaScript, izmantojiet interaktīvo priekšskatījumu.",
+        "Dokumentos HTML maketi un karkasi tiek rādīti iegultā priekšskatījuma rāmī. HTML failam ir trīs skati: <strong>Preview</strong> rāda lapu, <strong>Code</strong> rāda tās HTML kodu redaktorā, bet <strong>Side by side</strong> rāda abus kopā, un lapa atjaunojas, kamēr rakstāt. Izvēlieties <strong>Phone</strong>, lai redzētu lapu tālruņa platumā.",
+        "Lai mainītu tekstu, neskarot kodu, nospiediet <strong>Edit text</strong> režīmā Preview un rakstiet tieši lapā. <strong>Save version</strong> saglabā jūsu izmaiņas kā jaunu versiju, bet <strong>Discard</strong> tās atmet. JavaScript paliek izslēgts, līdz ieslēdzat <strong>Interactive preview</strong>, kas palaiž pašpietiekamu HTML failu, lai varētu izmēģināt tā vadīklas.",
         "Lai atjauninātu esošu maketu, faila izvēlnē izvēlieties <strong>Upload new version…</strong> un atlasiet laboto HTML failu. Saite un versiju vēsture tiek saglabāta."
       ]
     },

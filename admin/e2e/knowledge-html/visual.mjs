@@ -1,13 +1,25 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { mkdir } from 'node:fs/promises'
-import { resolve } from 'node:path'
-import { chromium } from 'playwright-core'
+import { homedir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { launchBrowser } from '../navigation/lib/browser.mjs'
+import { sampleHtml } from './sample.mjs'
+import { chooseHtmlView, htmlCode, interactiveSwitch } from './workbench.mjs'
 
 const root = resolve(import.meta.dirname, '..', '..', '..')
 const port = process.env.NESSIE_ADMIN_PORT ?? '5465'
+const shots = resolve(process.env.KNOWLEDGE_HTML_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'knowledge-html'))
 const windows = process.platform === 'win32'
-const server = spawn(windows ? (process.env.ComSpec ?? 'cmd.exe') : 'pnpm',
+const fixture = `http://localhost:${port}/e2e/knowledge-html/index.html`
+const running = async () => {
+  try {
+    const response = await fetch(fixture)
+    return response.ok && (await response.text()).includes('fixture.tsx')
+  } catch { return false }
+}
+// A dev server already on the port is used as it is and left running.
+const server = await running() ? null : spawn(windows ? (process.env.ComSpec ?? 'cmd.exe') : 'pnpm',
   windows ? ['/d', '/s', '/c', 'pnpm.cmd --filter @nessie/admin dev'] : ['--filter', '@nessie/admin', 'dev'], {
     cwd: root,
     detached: !windows,
@@ -18,21 +30,15 @@ const server = spawn(windows ? (process.env.ComSpec ?? 'cmd.exe') : 'pnpm',
 let browser
 try {
   const deadline = Date.now() + 60_000
-  let ready = false
-  while (Date.now() < deadline) {
+  let ready = server === null
+  while (!ready && Date.now() < deadline) {
     if (server.exitCode !== null) throw new Error('Admin dev server stopped before becoming ready')
-    try {
-      const response = await fetch(`http://localhost:${port}/e2e/knowledge-html/index.html`)
-      if (response.ok && (await response.text()).includes('fixture.tsx')) { ready = true; break }
-    } catch { /* wait for Vite */ }
-    await new Promise((done) => setTimeout(done, 250))
+    ready = await running()
+    if (!ready) await new Promise((done) => setTimeout(done, 250))
   }
   if (!ready) throw new Error('Admin dev server did not become ready')
-  browser = await chromium.launch({
-    headless: true,
-    ...(process.platform === 'darwin' ? { executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' } : {}),
-  })
-  const page = await browser.newPage({ viewport: { width: 1280, height: 665 } })
+  browser = await launchBrowser()
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
   await page.route('**/api/knowledge-base/pages/**/download', (route) => {
@@ -42,42 +48,140 @@ try {
       status: 200,
       contentType: css ? 'text/css' : image ? 'image/svg+xml' : 'text/html',
       body: css
-        ? 'h1 { color: rgb(20, 100, 30); background-image: url("../logo.svg"); }'
+        ? 'h1 { color: rgb(20, 100, 30); background: url("../logo.svg") no-repeat 0 0 / 0 0; }'
         : image ? '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"><rect width="1" height="1" fill="green"/></svg>'
-        : '<!DOCTYPE html><html><head><title>Report</title><link rel="stylesheet" href="assets/report.css"><script>parent.document.body.dataset.injected="yes"</script></head><body><h1>Report title</h1><p>Original text</p></body></html>',
+        : sampleHtml,
     })
   })
-  await mkdir('e2e/screenshots/knowledge-html', { recursive: true })
-  await page.goto(`http://localhost:${port}/e2e/knowledge-html/index.html?baseline=1`, { waitUntil: 'domcontentloaded' })
-  await page.locator('pre').waitFor()
-  await page.screenshot({ path: 'e2e/screenshots/knowledge-html/before.png' })
-  await page.goto(`http://localhost:${port}/e2e/knowledge-html/index.html`, { waitUntil: 'domcontentloaded' })
+  await mkdir(shots, { recursive: true })
+  const shot = (name) => page.screenshot({ path: join(shots, `${name}.png`) })
   const detail = page.frameLocator('[data-testid="html-file-detail"]')
+  const prototype = page.frameLocator('[data-testid="interactive-html-preview"]').frameLocator('iframe')
+  const saved = page.getByTestId('saved-html')
+  const unsaved = page.getByText('Unsaved changes', { exact: true })
+  /** Puts the caret at the end of the paragraph that holds `text`, before its closing tag. */
+  const caretAfter = async (text) => {
+    await page.locator('.cm-content').getByText(text).click()
+    await page.keyboard.press('End')
+    for (let step = 0; step < '</p>'.length; step += 1) await page.keyboard.press('ArrowLeft')
+  }
+
+  await page.goto(`${fixture}?baseline=1`, { waitUntil: 'domcontentloaded' })
+  await page.locator('pre').waitFor()
+  await shot('before')
+
+  // Preview: the page with its linked stylesheet, and none of its scripts.
+  await page.goto(fixture, { waitUntil: 'domcontentloaded' })
   await detail.locator('h1').waitFor({ timeout: 30_000 })
   assert.equal(await detail.locator('h1').evaluate((node) => getComputedStyle(node).color), 'rgb(20, 100, 30)')
   assert.match(await detail.locator('h1').evaluate((node) => getComputedStyle(node).backgroundImage), /^url\("blob:/)
   assert.equal(await page.locator('body').getAttribute('data-injected'), null)
-  await page.screenshot({ path: 'e2e/screenshots/knowledge-html/after.png' })
+  assert.equal(await page.getByText('Version 3', { exact: true }).count(), 1, 'a clean file names its version')
+  await shot('preview')
+  await page.getByRole('radio', { name: 'Phone' }).click()
+  assert.equal(await page.getByTestId('html-file-detail').evaluate((node) => node.clientWidth), 388)
+  await shot('preview-phone-width')
+  await page.getByRole('radio', { name: 'Desktop' }).click()
+
   await page.getByRole('button', { name: 'Preview HTML' }).click()
   await page.frameLocator('[data-testid="html-file-preview"]').locator('h1').waitFor()
-  await page.screenshot({ path: 'e2e/screenshots/knowledge-html/preview.png' })
   await page.getByRole('dialog').getByRole('button', { name: /Close/ }).click()
   await page.getByRole('dialog').waitFor({ state: 'hidden' })
-  await page.getByRole('button', { name: 'Edit HTML' }).click()
+
+  // Editing text on the page: no code, and the scripts and stylesheet link survive the save.
+  await page.getByRole('button', { name: 'Edit text' }).click()
   await detail.locator('p').fill('Edited visually')
+  await unsaved.waitFor()
+  await shot('edit-text')
   await page.getByRole('button', { name: 'Save version' }).click()
-  const saved = await page.getByTestId('saved-html').textContent()
-  assert.match(saved, /assets\/report\.css/)
-  assert.match(saved, /Edited visually/)
+  await unsaved.waitFor({ state: 'detached' })
+  assert.match(await saved.textContent(), /assets\/report\.css/)
+  assert.match(await saved.textContent(), /Edited visually/)
+  assert.match(await saved.textContent(), /onclick="counter\(\)"/)
+  assert.match(await saved.textContent(), /function counter\(\)/)
+  await detail.getByText('Edited visually').waitFor()
+
+  // Code: a real editor, holding what the page edit just saved.
+  await chooseHtmlView(page, 'code')
+  await htmlCode(page).waitFor()
+  await page.locator('.cm-lineNumbers').waitFor()
+  assert.ok(await page.locator('.cm-content span[class]').count() > 10, 'the source is syntax coloured')
+  await page.locator('.cm-content').getByText('Edited visually').waitFor()
+  assert.equal(await page.getByTestId('html-file-detail').count(), 0, 'Code shows the editor alone')
+  await shot('code')
+
+  // Side by side: the page follows the typing, and keeps its place.
+  await chooseHtmlView(page, 'split')
+  await detail.getByText('Edited visually').waitFor()
+  await caretAfter('Edited visually')
+  await page.keyboard.type(' Typed in code.')
+  await detail.getByText('Edited visually Typed in code.').waitFor()
+  await unsaved.waitFor()
+  await shot('side-by-side')
+
+  // Interactive: the same draft, now with its scripts running in the sealed frame.
+  await interactiveSwitch(page).click()
+  await prototype.getByRole('button', { name: 'Count' }).click()
+  await prototype.getByRole('button', { name: '1' }).waitFor()
+  assert.equal(await prototype.locator('body').evaluate(() => window.origin), 'null')
+  assert.equal(await page.locator('body').getAttribute('data-injected'), null)
+  await shot('interactive')
+  await interactiveSwitch(page).click()
+
+  // Ctrl+S saves without leaving the editor; Discard returns to the last save.
+  await caretAfter('Typed in code.')
+  await page.keyboard.press('ControlOrMeta+s')
+  await unsaved.waitFor({ state: 'detached' })
+  assert.equal(await saved.getAttribute('data-saves'), '2')
+  assert.match(await saved.textContent(), /Typed in code\./)
+  await page.keyboard.type(' Thrown away.')
+  await unsaved.waitFor()
+  await page.getByRole('button', { name: 'Discard', exact: true }).click()
+  await unsaved.waitFor({ state: 'detached' })
+  assert.equal(await page.locator('.cm-content').getByText('Thrown away.').count(), 0)
+  await page.locator('.cm-content').getByText('Typed in code.').waitFor()
+  assert.equal(await saved.getAttribute('data-saves'), '2')
+
+  // Find lives in the editor, in the reader's language.
+  await page.locator('.cm-content').click()
+  await page.keyboard.press('ControlOrMeta+f')
+  await page.getByPlaceholder('Find', { exact: true }).pressSequentially('card')
+  await page.locator('.cm-searchMatch').first().waitFor()
+  await shot('find')
+  await page.keyboard.press('Escape')
+
+  // Someone who may only read sees the same views, and no way to change the file.
+  await page.goto(`${fixture}?readonly=1&htmlView=split`, { waitUntil: 'domcontentloaded' })
+  await htmlCode(page).waitFor()
   await detail.locator('h1').waitFor()
-  assert.deepEqual(errors, [])
-  await page.screenshot({ path: 'e2e/screenshots/knowledge-html/edited.png' })
+  await page.locator('.cm-content').click()
+  await page.keyboard.type('x')
+  assert.equal(await unsaved.count(), 0)
+  assert.equal(await page.getByRole('button', { name: 'Save version' }).count(), 0)
+  assert.equal(await page.getByRole('button', { name: 'Edit text' }).count(), 0)
+
+  // A phone: the same three views, the panes stacked.
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.screenshot({ path: 'e2e/screenshots/knowledge-html/phone.png' })
-  console.log('knowledge-html visual fixture: passed')
+  await page.goto(fixture, { waitUntil: 'domcontentloaded' })
+  await detail.locator('h1').waitFor()
+  await shot('phone-preview')
+  await chooseHtmlView(page, 'code')
+  await htmlCode(page).waitFor()
+  await shot('phone-code')
+  await chooseHtmlView(page, 'split')
+  await detail.locator('h1').waitFor()
+  const [code, preview] = await Promise.all([
+    page.locator('.html-code-editor').boundingBox(), page.locator('.html-preview-stage').boundingBox(),
+  ])
+  assert.ok(code.y + code.height <= preview.y + 1, 'a narrow workbench stacks the code above the page')
+  await shot('phone-side-by-side')
+  // The one error allowed is the uploaded script failing to reach Nessie from the sealed frame.
+  assert.ok(errors.length > 0 && errors.every((message) => message.includes('Blocked a frame with origin "null"')),
+    `unexpected page errors: ${errors.join(' | ')}`)
+  console.log(`knowledge-html visual fixture: passed (screenshots in ${shots})`)
 } finally {
   await browser?.close()
-  if (server.exitCode === null && server.pid) {
+  if (server && server.exitCode === null && server.pid) {
     if (windows) {
       await new Promise((done) => spawn('taskkill', ['/pid', String(server.pid), '/t', '/f'], { stdio: 'ignore' }).once('exit', done))
     } else {

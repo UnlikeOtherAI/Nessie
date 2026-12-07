@@ -693,21 +693,45 @@ the attachment dialog's available height. The PDF blob MIME is pinned to
 (mp3/wav/ogg/flac/…) play inline via `<video>`/`<audio>`; **text/config**
 (yaml, json, csv, code extensions + common extension-less files like
 `Dockerfile`/`README`) render as a themed `<pre>` of the fetched bytes, capped
-at 512 KiB. **HTML** (`.html`/`.htm`) renders in the file detail as an isolated
-iframe, with an eye action opening the same document in a full-size preview
-dialog. The detail offers a visual editor to writers; saving appends a file
-version against the opened base version. Relative CSS, image, font and other
-file references resolve against the HTML file's folder hierarchy, using only
-readable file nodes in the same space and authenticated version downloads.
+at 512 KiB. **HTML** (`.html`/`.htm`) takes the whole pane as a workbench
+(`components/features/knowledge/html/HtmlWorkbench.tsx`) with one bar and three
+views kept in the address (`htmlView`): **Preview** draws the page, **Code**
+shows its source in a code editor, and **Side by side** shows both, with the
+page drawn again 350 ms after the typing stops and scrolled back to where it
+was. The two panes stack when the workbench is narrower than 46rem. Preview
+draws at the pane's width or at 390 px (`htmlWidth`), and the header's eye
+action opens the same preview in a full-size dialog. The editor is CodeMirror,
+loaded when Code is first opened: line numbers, colours for HTML, CSS and
+JavaScript taken from the palette in use, find and replace, undo, tag
+completion and Ctrl/Cmd+S. It draws only the lines on screen, so a file near
+the 8 MiB limit opens like a small one. A reader without write access gets the
+same views with a read-only editor.
+A writer has one draft, changed in the code or with **Edit text**, which makes
+the page itself editable in Preview and keeps the head, scripts and event
+attributes of the source. The bar shows the file's version, or "Unsaved
+changes" with **Discard** and **Save version**. A save appends a file version
+against the version the draft started from and returns that version, so the
+viewer keeps its editor, cursor, scroll position and undo history; only a
+version somebody else wrote reloads it, and never under an unsaved draft.
+Relative CSS, image, font and other file references resolve against the HTML
+file's folder hierarchy, using only readable file nodes in the same space and
+authenticated version downloads, fetched once per folder listing.
 Linked files are bounded to 64 assets of 8 MiB each; unresolved references stay
 unavailable. The rendered document has scripts, event handlers, forms and
 embedded frames removed, and its iframe blocks scripts and external network
-requests. The local headless `test:e2e:knowledge-html` journey uploads an HTML
+requests. **Interactive preview** is a switch that runs the draft's own scripts
+in the sealed prototype frame instead; linked files do not load there. The
+local headless `test:e2e:knowledge-html` journey uploads an HTML
 file with a stylesheet in a subfolder, checks the rendered style and preview,
-edits the document, then checks that the new file version retains its stylesheet
-link and edited body. The `test:e2e:knowledge-html-visual` fixture exercises
-the same renderer without an API database and captures desktop, preview and
-phone states. **ZIP, RAR, TAR, TAR.GZ/TGZ, TAR.BZ2/TBZ/TBZ2, TAR.XZ/TXZ,
+edits text on the page, replaces text in the code editor and saves from the
+keyboard, then checks that each new file version retains its stylesheet link,
+scripts and edits and that the save did not reload the editor. The
+`test:e2e:knowledge-html-visual` fixture exercises the same workbench without
+an API database: the three views, phone width, Edit text, the interactive
+switch, Discard, find, a read-only reader and the stacked phone layout. It
+writes its screenshots to `~/.nessie/testing/knowledge-html`
+(`KNOWLEDGE_HTML_SHOTS_DIR`) and launches the Chromium named by
+`CHROMIUM_PATH`. **ZIP, RAR, TAR, TAR.GZ/TGZ, TAR.BZ2/TBZ/TBZ2, TAR.XZ/TXZ,
 GZ and 7z** open a contents dialog from the Documents row. The dialog keeps
 the archive distinct from a normal folder and offers Unarchive to editors;
 the file menu offers the same action by right click or touch long press. The

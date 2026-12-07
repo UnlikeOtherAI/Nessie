@@ -127,7 +127,8 @@
       "title": "Maquetas en HTML",
       "text": [
         "Sube un archivo HTML independiente si ya tienes una página diseñada y quieres verla. Elige un wireframe editable si quieres que un agente pueda modificar sus páginas y componentes compartidos. Las páginas del wireframe se escriben en YAML.",
-        "Documentos muestra las maquetas HTML y los wireframes en un panel de vista previa integrado. El editor de HTML no ejecuta JavaScript. Usa la vista previa interactiva para probar controles con JavaScript incluido en un archivo HTML independiente.",
+        "Documentos muestra las maquetas HTML y los wireframes en un panel de vista previa integrado. Un archivo HTML tiene tres vistas: <strong>Vista previa</strong> muestra la página, <strong>Código</strong> muestra su HTML en un editor y <strong>Lado a lado</strong> muestra ambos, con la página actualizándose mientras escribes. Elige <strong>Teléfono</strong> para ver la página con el ancho de un teléfono.",
+        "Para cambiar el texto sin tocar el código, pulsa <strong>Editar texto</strong> en Vista previa y escribe en la página. <strong>Guardar versión</strong> conserva tus cambios como una versión nueva y <strong>Descartar</strong> los elimina. JavaScript permanece desactivado hasta que actives <strong>Vista previa interactiva</strong>, que ejecuta un archivo HTML independiente para que puedas probar sus controles.",
         "Para actualizar una maqueta existente, elige <strong>Subir nueva versión…</strong> en el menú del archivo y selecciona el HTML revisado. El enlace y el historial de versiones se conservan."
       ]
     },

@@ -127,7 +127,8 @@
       "title": "Mockups bl-HTML",
       "text": [
         "Tella’ fajl HTML awtonomu jekk diġà għandek paġna ddisinjata li trid tara. Agħżel wireframe li jista’ jiġi editjat jekk trid li aġent ibiddel il-paġni u l-komponenti kondiviżi tiegħu. Il-paġni tal-wireframe jinkitbu bil-YAML.",
-        "Dokumenti juri l-mockups bl-HTML u l-wireframes f’qafas ta’ previżjoni integrat. L-editur tal-HTML ma jħaddimx JavaScript. Uża l-previżjoni interattiva biex tipprova l-kontrolli li jużaw JavaScript inkorporat f’fajl HTML awtonomu.",
+        "Dokumenti juri mockups bl-HTML u wireframes f'qafas ta' previżjoni inkorporat. Fajl HTML għandu tliet viżti: <strong>Preview</strong> juri l-paġna, <strong>Code</strong> juri l-HTML tagħha f'editur, u <strong>Side by side</strong> juri t-tnejn flimkien, bil-paġna taġġorna hekk kif tikteb. Agħżel <strong>Phone</strong> biex tara l-paġna bil-wisa' ta' telefon.",
+        "Biex tbiddel kliem mingħajr ma tmiss il-kodiċi, agħfas <strong>Edit text</strong> fil-Preview u ikteb direttament fuq il-paġna. <strong>Save version</strong> iżomm il-bidliet tiegħek bħala verżjoni ġdida, u <strong>Discard</strong> tarmihom. JavaScript jibqa' mitfi sakemm tixgħel <strong>Interactive preview</strong>, li jaħdem fuq fajl HTML awtonomu sabiex tkun tista' tipprova l-kontrolli tiegħu.",
         "Biex taġġorna mockup eżistenti, agħżel <strong>Upload new version…</strong> mill-menu tal-fajl u agħżel il-fajl HTML rivedut. Il-link u l-istorja tal-verżjonijiet jibqgħu l-istess."
       ]
     },

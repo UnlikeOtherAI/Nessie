@@ -116,6 +116,27 @@ importers:
       '@aws-crypto/sha256-js':
         specifier: 5.2.0
         version: 5.2.0
+      '@codemirror/autocomplete':
+        specifier: 6.20.4
+        version: 6.20.4
+      '@codemirror/commands':
+        specifier: 6.11.1
+        version: 6.11.1
+      '@codemirror/lang-html':
+        specifier: 6.4.12
+        version: 6.4.12
+      '@codemirror/language':
+        specifier: 6.13.1
+        version: 6.13.1
+      '@codemirror/search':
+        specifier: 6.7.2
+        version: 6.7.2
+      '@codemirror/state':
+        specifier: 6.7.6
+        version: 6.7.6
+      '@codemirror/view':
+        specifier: 6.43.15
+        version: 6.43.15
       '@dnd-kit/core':
         specifier: ^6.3.1
         version: 6.3.1(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
@@ -152,6 +173,9 @@ importers:
       '@ironcalc/workbook':
         specifier: 0.8.3
         version: 0.8.3(i18next@26.7.2(typescript@5.9.3))(lucide-react@1.86.0(@types/react@19.2.18)(react@19.2.4))(react-dom@19.2.4(react@19.2.4))(react-i18next@16.6.6(i18next@26.7.2(typescript@5.9.3))(react-dom@19.2.4(react@19.2.4))(react@19.2.4)(typescript@5.9.3))(react@19.2.4)
+      '@lezer/highlight':
+        specifier: 1.2.5
+        version: 1.2.5
       '@nessie/client-core':
         specifier: workspace:*
         version: link:../packages/client-core
@@ -2808,6 +2832,39 @@ packages:
   '@chonkiejs/core@0.0.12':
     resolution: {integrity: sha512-pKGlkY9CWhuamJdjvAemfHueA5T7TE9uGkvPMcIkPyeskQaZOlaguvHxya0whuLSDVWKvdFrd7eSuAkLLnA5yA==}
 
+  '@codemirror/autocomplete@6.20.4':
+    resolution: {integrity: sha512-yF8RhOf2SXlg00+qtupzLhrglcas61boqaONiNcbPIebHCpJocpqTBA6dyrtUrQO47hqyTdeob/3XnYilT7TaQ==}
+
+  '@codemirror/commands@6.11.1':
+    resolution: {integrity: sha512-O/4hG3SC1YwcmQ0d2UVNDs+AsaNWd1iHVxbTeEBuqH+6bExAiPK3iS/BvpY6rZGURALv4ZD3sIgcCmRvw3ehBg==}
+
+  '@codemirror/lang-css@6.3.1':
+    resolution: {integrity: sha512-kr5fwBGiGtmz6l0LSJIbno9QrifNMUusivHbnA1H6Dmqy4HZFte3UAICix1VuKo0lMPKQr2rqB+0BkKi/S3Ejg==}
+
+  '@codemirror/lang-html@6.4.12':
+    resolution: {integrity: sha512-pw2ReWKUqSkbvh76RAT4NYxiogRu+PWkR2ukAwO9uOgrm8uipkzjtKKtNpyeAQwHOqxEeSvAXZ6vr3AfyB9y/w==}
+
+  '@codemirror/lang-javascript@6.2.5':
+    resolution: {integrity: sha512-zD4e5mS+50htS7F+TYjBPsiIFGanfVqg4HyUz6WNFikgOPf2BgKlx+TQedI1w6n/IqRBVBbBWmGFdLB/7uxO4A==}
+
+  '@codemirror/language@6.13.1':
+    resolution: {integrity: sha512-zfvU2r3TyylQLMj/te+5CnQ0rSqZi8B1oTCBbQkagcLW4Xc6imab6qN+pEJhsuNOLaJqiRyBXp9UhWA1DhVvDw==}
+
+  '@codemirror/lint@6.9.8':
+    resolution: {integrity: sha512-qNvtcE73xUto/D1RvtgSRI4A1Hg8ekxlvtZpjHpdpisLBnhyu82EUEJMEgaxkjuQCA8vqnrylENWKOsEDCOHcw==}
+
+  '@codemirror/search@6.7.2':
+    resolution: {integrity: sha512-gUYkYhT2+n/+VGZ+8EzE5WFkYZUZYm1VOKDudIsNqh42uRVQJ0a6Yss9sdKT3MeOYfuL1N6AZA57oza0Oyr0LA==}
+
+  '@codemirror/state@6.7.6':
+    resolution: {integrity: sha512-kAz+AncRtKuIknedxT1bq4XwXv4UowhbkHU1myPrtVb/jZtImWuV5BXzv5vK6i3kYACsdiZiQKFQQ5Mq7elW8w==}
+
+  '@codemirror/streamparser@6.0.0':
+    resolution: {integrity: sha512-JTFPF6xrfjt0mnfGPgzcLiMwYmvIyNaoizp8BYzv8FE8KrT6GBGDZ190rtt+O7Wke3gG/MFHyiY9YGNeimof4w==}
+
+  '@codemirror/view@6.43.15':
+    resolution: {integrity: sha512-HHsfpqFeHyXLs983pSRe38Xajs0vFWZQ2BuX0m7Ki8w3jZ5iD8cuR3lBz2/5/X53Dhf32SBHKh6rtSTB6tKeGw==}
+
   '@csstools/color-helpers@6.1.3':
     resolution: {integrity: sha512-c6CpX5G1pvuOKTXiRFJ54Lzc8zQrZ3qUjp44QC5DJNt1OmA1vmfUxOMCcKdDqsvffVDG0/MHnY63J+Mn0nmdUg==}
     engines: {node: '>=20.19.0'}
@@ -4286,6 +4343,27 @@ packages:
   '@kreuzberg/tree-sitter-language-pack@1.10.9':
     resolution: {integrity: sha512-sarsHH8pselagUmP76z02m1U6mh2yL8DQeYBNDhsdxnmJQJYXLr+F07dp46SboB1TGYGcLtsN8f5cLVT5lerRg==}
     engines: {node: '>= 18'}
+
+  '@lezer/common@1.5.7':
+    resolution: {integrity: sha512-3+3PN+M/3xSjrlQz8/wBPOl+JYGJ+G37ZszHfnhphFwj41qPUPxsz4WEic3ZyVpL23rX1qefaGqz0lA7jGUqwg==}
+
+  '@lezer/css@1.3.9':
+    resolution: {integrity: sha512-ZmzgvTOBdJWGIsY/ItAfN7UW8DV802oZG+jeG6E508SwEzz5YhuAajptpWPICvIyqYAD2+VjMdOS40GgGkyEOQ==}
+
+  '@lezer/highlight@1.2.5':
+    resolution: {integrity: sha512-O1GMVKgtf5YspFaRzpmqkVgMtIk2HG9uMAbH6wdAIdNh3TVzCsch/+cRi+6l2//UGDKe6NB9BW3cvuR5ezMQ0w==}
+
+  '@lezer/html@1.3.13':
+    resolution: {integrity: sha512-oI7n6NJml729m7pjm9lvLvmXbdoMoi2f+1pwSDJkl9d68zGr7a9Btz8NdHTGQZtW2DA25ybeuv/SyDb9D5tseg==}
+
+  '@lezer/javascript@1.5.7':
+    resolution: {integrity: sha512-o3Rn+TzKuN25sdILOZFXi8hz4K/ed4OK0I+QrAi7Zzn3tXRBZmfsQrZpLX47ZYK/rZU8Vu4jLkz4SOSYRzBfjw==}
+
+  '@lezer/lr@1.4.13':
+    resolution: {integrity: sha512-Ez6qF9rXdnR/7hTcA6kHq1uTcPV+17hyUFjiHBVYNi0a81TgbkC0SwiNvxcuUMkvX7phuhTHo+QAXh9L2kjGdg==}
+
+  '@marijn/find-cluster-break@1.0.4':
+    resolution: {integrity: sha512-Wy0V7+SGUjnF9/TkiM1hKVDPj7jKXduPNboMVtHTA8dySMURWqfg/JZ9E2Sq8JgSJmkl7k7Qe9FLeMSrSraWmQ==}
 
   '@mermaid-js/parser@2.0.1':
     resolution: {integrity: sha512-j37dj/h6p6pots1L7pLPPNuABEEu9WP4OYg9pW1g+nYG331j0+3canE9OagtYdytYvdSAMG+2fKU5cxep6LgjA==}
@@ -7085,6 +7163,9 @@ packages:
   crc32-stream@4.0.3:
     resolution: {integrity: sha512-NT7w2JVU7DFroFdYkeq8cywxrgjPHWkdX1wjpRQXPX5Asews3tA+Ght6lddQO5Mkumffp3X7GEqku3epj2toIw==}
     engines: {node: '>= 10'}
+
+  crelt@1.0.7:
+    resolution: {integrity: sha512-aK6BbWfhf4U/wCcLHKPJl/xa6VkVstRaPywWtMKGwuOLc/wZTyQYuoxgvZnNsBvv7Kg3YTBQYYBCggcviQczuA==}
 
   cron-parser@5.10.7:
     resolution: {integrity: sha512-ST6Y7vq40qyah/5sGTKpj2DpABiRL9khy8xC+amICUXbwAWXzzzWs11wxyV/hG+SVQHMLyUKRxBZpqElsJo8+Q==}
@@ -10666,6 +10747,9 @@ packages:
   structured-headers@0.4.1:
     resolution: {integrity: sha512-0MP/Cxx5SzeeZ10p/bZI0S6MpgD+yxAhi1BOQ34jgnMXsCq3j1t6tQnZu+KdlL7dvJTLT3g9xN8tl10TqgFMcg==}
 
+  style-mod@4.1.5:
+    resolution: {integrity: sha512-WQ2llCZa9sZSkJA+aOwpg5DkfbAXFKGh//t3MRTBeruFiSBC+GXUmbBzrw3bXyboCWAbtCW9InDfBsXrRD/rAg==}
+
   style-to-object@2.0.2:
     resolution: {integrity: sha512-QmbXPUylqU80HAgTOJeEOdbA40W9KtxmjMhQy+tq+b8F2aoh3aQLuy82hh2jm2qsC9hR9eI0+eQidTMydKcqRA==}
 
@@ -12357,6 +12441,85 @@ snapshots:
     optionalDependencies:
       '@kreuzberg/tree-sitter-language-pack': 1.10.9
 
+  '@codemirror/autocomplete@6.20.4':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.43.15
+      '@lezer/common': 1.5.7
+
+  '@codemirror/commands@6.11.1':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.43.15
+      '@lezer/common': 1.5.7
+
+  '@codemirror/lang-css@6.3.1':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@lezer/common': 1.5.7
+      '@lezer/css': 1.3.9
+
+  '@codemirror/lang-html@6.4.12':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/lang-css': 6.3.1
+      '@codemirror/lang-javascript': 6.2.5
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.43.15
+      '@lezer/common': 1.5.7
+      '@lezer/css': 1.3.9
+      '@lezer/html': 1.3.13
+
+  '@codemirror/lang-javascript@6.2.5':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.13.1
+      '@codemirror/lint': 6.9.8
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.43.15
+      '@lezer/common': 1.5.7
+      '@lezer/javascript': 1.5.7
+
+  '@codemirror/language@6.13.1':
+    dependencies:
+      '@codemirror/state': 6.7.6
+      '@codemirror/streamparser': 6.0.0
+      '@codemirror/view': 6.43.15
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+      style-mod: 4.1.5
+
+  '@codemirror/lint@6.9.8':
+    dependencies:
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.43.15
+      crelt: 1.0.7
+
+  '@codemirror/search@6.7.2':
+    dependencies:
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.43.15
+      crelt: 1.0.7
+
+  '@codemirror/state@6.7.6':
+    dependencies:
+      '@marijn/find-cluster-break': 1.0.4
+
+  '@codemirror/streamparser@6.0.0': {}
+
+  '@codemirror/view@6.43.15':
+    dependencies:
+      '@codemirror/state': 6.7.6
+      crelt: 1.0.7
+      style-mod: 4.1.5
+      w3c-keyname: 2.2.8
+
   '@csstools/color-helpers@6.1.3': {}
 
   '@csstools/css-calc@3.4.4(@csstools/css-parser-algorithms@4.0.3(@csstools/css-tokenizer@4.0.3))(@csstools/css-tokenizer@4.0.3)':
@@ -13085,7 +13248,7 @@ snapshots:
       postcss: 8.5.34
       resolve-from: 5.0.0
     optionalDependencies:
-      expo: 55.0.32(@babel/core@7.29.17)(@expo/dom-webview@55.0.6)(@expo/metro-runtime@6.1.2)(expo-router@6.0.24)(react-dom@19.2.4(react@19.2.4))(react-native-webview@13.16.0(patch_hash=4b9f685578a764ee5ab053fcbf44f5acf618544e927d9c6514210e2faa6d1442)(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.2.18)(react@19.2.4))(react@19.2.4))(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.2.18)(react@19.2.4))(react@19.2.4)(typescript@5.9.3)
+      expo: 55.0.32(@babel/core@7.29.17)(@expo/dom-webview@55.0.6)(@expo/metro-runtime@6.1.2)(expo-router@6.0.24)(react-dom@19.2.4(react@19.2.4))(react-native-webview@13.16.0(patch_hash=4b9f685578a764ee5ab053fcbf44f5acf618544e927d9c6514210e2faa6d1442)(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.2.4))(react@19.2.4))(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.2.4))(react@19.2.4)(typescript@5.9.3)
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -13174,7 +13337,7 @@ snapshots:
       '@expo/json-file': 10.2.0
       '@react-native/normalize-colors': 0.83.10
       debug: 4.4.3(supports-color@5.5.0)
-      expo: 55.0.32(@babel/core@7.29.17)(@expo/dom-webview@55.0.6)(@expo/metro-runtime@6.1.2)(expo-router@6.0.24)(react-dom@19.2.4(react@19.2.4))(react-native-webview@13.16.0(patch_hash=4b9f685578a764ee5ab053fcbf44f5acf618544e927d9c6514210e2faa6d1442)(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.2.18)(react@19.2.4))(react@19.2.4))(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.2.18)(react@19.2.4))(react@19.2.4)(typescript@5.9.3)
+      expo: 55.0.32(@babel/core@7.29.17)(@expo/dom-webview@55.0.6)(@expo/metro-runtime@6.1.2)(expo-router@6.0.24)(react-dom@19.2.4(react@19.2.4))(react-native-webview@13.16.0(patch_hash=4b9f685578a764ee5ab053fcbf44f5acf618544e927d9c6514210e2faa6d1442)(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.2.4))(react@19.2.4))(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.2.4))(react@19.2.4)(typescript@5.9.3)
       resolve-from: 5.0.0
       semver: 7.8.6
       xml2js: 0.6.0
@@ -14135,6 +14298,36 @@ snapshots:
       '@kreuzberg/tree-sitter-language-pack-win32-arm64-msvc': 1.10.9
       '@kreuzberg/tree-sitter-language-pack-win32-x64-msvc': 1.10.9
     optional: true
+
+  '@lezer/common@1.5.7': {}
+
+  '@lezer/css@1.3.9':
+    dependencies:
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@lezer/highlight@1.2.5':
+    dependencies:
+      '@lezer/common': 1.5.7
+
+  '@lezer/html@1.3.13':
+    dependencies:
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@lezer/javascript@1.5.7':
+    dependencies:
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.13
+
+  '@lezer/lr@1.4.13':
+    dependencies:
+      '@lezer/common': 1.5.7
+
+  '@marijn/find-cluster-break@1.0.4': {}
 
   '@mermaid-js/parser@2.0.1':
     dependencies:
@@ -16915,7 +17108,7 @@ snapshots:
       resolve-from: 5.0.0
     optionalDependencies:
       '@babel/runtime': 7.29.17
-      expo: 55.0.32(@babel/core@7.29.17)(@expo/dom-webview@55.0.6)(@expo/metro-runtime@6.1.2)(expo-router@6.0.24)(react-dom@19.2.4(react@19.2.4))(react-native-webview@13.16.0(patch_hash=4b9f685578a764ee5ab053fcbf44f5acf618544e927d9c6514210e2faa6d1442)(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.2.18)(react@19.2.4))(react@19.2.4))(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.2.18)(react@19.2.4))(react@19.2.4)(typescript@5.9.3)
+      expo: 55.0.32(@babel/core@7.29.17)(@expo/dom-webview@55.0.6)(@expo/metro-runtime@6.1.2)(expo-router@6.0.24)(react-dom@19.2.4(react@19.2.4))(react-native-webview@13.16.0(patch_hash=4b9f685578a764ee5ab053fcbf44f5acf618544e927d9c6514210e2faa6d1442)(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.2.4))(react@19.2.4))(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.2.4))(react@19.2.4)(typescript@5.9.3)
     transitivePeerDependencies:
       - '@babel/core'
       - supports-color
@@ -17336,6 +17529,8 @@ snapshots:
     dependencies:
       crc-32: 1.2.2
       readable-stream: 3.6.2
+
+  crelt@1.0.7: {}
 
   cron-parser@5.10.7:
     dependencies:
@@ -18101,7 +18296,7 @@ snapshots:
   expo-build-properties@55.0.18(expo@55.0.32):
     dependencies:
       '@expo/schema-utils': 55.0.5
-      expo: 55.0.32(@babel/core@7.29.17)(@expo/dom-webview@55.0.6)(@expo/metro-runtime@6.1.2)(expo-router@6.0.24)(react-dom@19.2.4(react@19.2.4))(react-native-webview@13.16.0(patch_hash=4b9f685578a764ee5ab053fcbf44f5acf618544e927d9c6514210e2faa6d1442)(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.2.18)(react@19.2.4))(react@19.2.4))(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.2.18)(react@19.2.4))(react@19.2.4)(typescript@5.9.3)
+      expo: 55.0.32(@babel/core@7.29.17)(@expo/dom-webview@55.0.6)(@expo/metro-runtime@6.1.2)(expo-router@6.0.24)(react-dom@19.2.4(react@19.2.4))(react-native-webview@13.16.0(patch_hash=4b9f685578a764ee5ab053fcbf44f5acf618544e927d9c6514210e2faa6d1442)(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.2.4))(react@19.2.4))(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.2.4))(react@19.2.4)(typescript@5.9.3)
       resolve-from: 5.0.0
       semver: 7.8.6
 
@@ -18186,7 +18381,7 @@ snapshots:
 
   expo-device@55.0.21(expo@55.0.32):
     dependencies:
-      expo: 55.0.32(@babel/core@7.29.17)(@expo/dom-webview@55.0.6)(@expo/metro-runtime@6.1.2)(expo-router@6.0.24)(react-dom@19.2.4(react@19.2.4))(react-native-webview@13.16.0(patch_hash=4b9f685578a764ee5ab053fcbf44f5acf618544e927d9c6514210e2faa6d1442)(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.2.18)(react@19.2.4))(react@19.2.4))(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.2.18)(react@19.2.4))(react@19.2.4)(typescript@5.9.3)
+      expo: 55.0.32(@babel/core@7.29.17)(@expo/dom-webview@55.0.6)(@expo/metro-runtime@6.1.2)(expo-router@6.0.24)(react-dom@19.2.4(react@19.2.4))(react-native-webview@13.16.0(patch_hash=4b9f685578a764ee5ab053fcbf44f5acf618544e927d9c6514210e2faa6d1442)(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.2.4))(react@19.2.4))(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.2.4))(react@19.2.4)(typescript@5.9.3)
       ua-parser-js: 0.7.41
 
   expo-file-system@55.0.26(expo@55.0.32)(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.2.18)(react@19.2.4)):
@@ -18221,7 +18416,7 @@ snapshots:
 
   expo-keep-awake@55.0.8(expo@55.0.32)(react@19.2.4):
     dependencies:
-      expo: 55.0.32(@babel/core@7.29.17)(@expo/dom-webview@55.0.6)(@expo/metro-runtime@6.1.2)(expo-router@6.0.24)(react-dom@19.2.4(react@19.2.4))(react-native-webview@13.16.0(patch_hash=4b9f685578a764ee5ab053fcbf44f5acf618544e927d9c6514210e2faa6d1442)(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.2.18)(react@19.2.4))(react@19.2.4))(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.2.18)(react@19.2.4))(react@19.2.4)(typescript@5.9.3)
+      expo: 55.0.32(@babel/core@7.29.17)(@expo/dom-webview@55.0.6)(@expo/metro-runtime@6.1.2)(expo-router@6.0.24)(react-dom@19.2.4(react@19.2.4))(react-native-webview@13.16.0(patch_hash=4b9f685578a764ee5ab053fcbf44f5acf618544e927d9c6514210e2faa6d1442)(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.2.4))(react@19.2.4))(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.3.3)(react@19.2.4))(react@19.2.4)(typescript@5.9.3)
       react: 19.2.4
 
   expo-linking@8.0.12(expo@55.0.32)(react-native@0.83.10(@babel/core@7.29.17)(@types/react@19.2.18)(react@19.2.4))(react@19.2.4):
@@ -22163,6 +22358,8 @@ snapshots:
       ansi-regex: 6.6.0
 
   structured-headers@0.4.1: {}
+
+  style-mod@4.1.5: {}
 
   style-to-object@2.0.2:
     dependencies:

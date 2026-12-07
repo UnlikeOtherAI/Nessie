@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 import { chromium } from 'playwright-core'
 import { resolveAdminPort } from '../../../scripts/dev-ports.mjs'
+import { chooseHtmlView, htmlCode, interactiveSwitch } from '../knowledge-html/workbench.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const evidence = process.env.DOCUMENT_AGENTS_EVIDENCE_DIR
@@ -134,10 +135,10 @@ try {
     await page.goto(`${origin}/documents/${spaceId}/${pageId}?documentKind=file&filename=Original.html`)
     const htmlPreview = page.frameLocator('[data-testid="html-file-detail"]')
     await htmlPreview.getByRole('heading', { name: 'Original HTML' }).waitFor()
-    await page.getByRole('button', { name: 'Edit HTML', exact: true }).click()
+    await page.getByRole('button', { name: 'Edit text', exact: true }).click()
     await htmlPreview.locator('body').fill('Unfinished human edit')
     assert.equal((await execute('document_file_read', { encoding: 'utf8' })).value.reason, 'document_edit_in_progress')
-    await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+    await page.getByRole('button', { name: 'Discard', exact: true }).click()
     const html = await execute('document_file_read', { encoding: 'utf8' })
     const editedHtml = html.value.data.replace('Original HTML', 'Edited HTML')
     const htmlUpload = await execute('document_file_stage', { observation: html.value.observation, offset: 0,
@@ -146,11 +147,12 @@ try {
       upload: htmlUpload.value.upload })).value.persisted, true)
     await htmlPreview.getByRole('heading', { name: 'Edited HTML' }).waitFor()
     assert.ok(uploads.at(-1).toString('utf8').includes('content="Original author"'))
-    await page.getByRole('button', { name: 'Interactive preview' }).click()
+    await interactiveSwitch(page).click()
     const prototype = page.frameLocator('[data-testid="interactive-html-preview"]').frameLocator('iframe')
     await prototype.getByRole('heading', { name: 'Edited HTML' }).waitFor()
-    await page.getByRole('button', { name: 'Edit HTML source' }).click()
-    const draft = page.getByRole('textbox', { name: 'Edit HTML source' })
+    await chooseHtmlView(page, 'split')
+    const draft = htmlCode(page)
+    const unsaved = page.getByText('Unsaved changes', { exact: true })
     const prototypeHtml = '<!doctype html><button>Start</button><script>document.querySelector("button").onclick = event => event.target.textContent = "Running"</script>'
     await draft.fill(prototypeHtml)
     await prototype.getByRole('button', { name: 'Start' }).click()
@@ -159,16 +161,16 @@ try {
     assert.equal(await prototype.locator('body').evaluate(() => window.origin), 'null')
     assert.equal((await execute('document_file_read', { encoding: 'utf8' })).value.reason, 'document_edit_in_progress')
     await page.getByRole('button', { name: 'Save version' }).click()
-    await draft.waitFor({ state: 'detached' })
+    await unsaved.waitFor({ state: 'detached' })
     await prototype.getByRole('button', { name: 'Start' }).waitFor()
     assert.equal(uploads.at(-1).toString('utf8'), prototypeHtml)
-    await page.getByRole('button', { name: 'Edit HTML source' }).click()
+    // The editor stays open on what it saved, and the next edit builds on that version.
     await draft.fill(prototypeHtml.replace('Start', 'Draft'))
     conflictNextUpload = true
     await page.getByRole('button', { name: 'Save version' }).click()
     await page.getByText('HTML could not be saved.').waitFor()
-    assert.ok((await draft.inputValue()).includes('Draft'))
-    await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+    assert.ok((await draft.innerText()).includes('Draft'))
+    await page.getByRole('button', { name: 'Discard', exact: true }).click()
     await prototype.getByText('Concurrent edit').waitFor()
     await page.goto(`${origin}/documents/${spaceId}/${pageId}?documentKind=package`)
     await page.getByTestId('wireframe-preview').waitFor()

@@ -127,7 +127,8 @@
       "title": "HTML-mockuper",
       "text": [
         "Last opp en frittstående HTML-fil hvis du allerede har en utformet side du vil forhåndsvise. Velg en redigerbar trådskisse hvis du vil at en agent skal endre sidene og felleskomponentene. Sidene i trådskissen er skrevet i YAML.",
-        "Dokumenter viser HTML-mockuper og trådskisser i en innebygd forhåndsvisning. HTML-redigereren kjører ikke JavaScript. Bruk den interaktive forhåndsvisningen til å prøve kontroller som bruker JavaScript innebygd i en frittstående HTML-fil.",
+        "Dokumenter viser HTML-mockuper og trådskisser i en innebygd forhåndsvisning. En HTML-fil har tre visninger: <strong>Preview</strong> viser siden, <strong>Code</strong> viser HTML-koden i en editor, og <strong>Side by side</strong> viser begge, der siden oppdateres mens du skriver. Velg <strong>Phone</strong> for å se siden i mobilbredde.",
+        "For å endre tekst uten å røre koden, trykk på <strong>Edit text</strong> i Preview og skriv direkte på siden. <strong>Save version</strong> lagrer endringene dine som en ny versjon, og <strong>Discard</strong> forkaster dem. JavaScript er av til du slår på <strong>Interactive preview</strong>, som kjører en frittstående HTML-fil slik at du kan prøve kontrollene.",
         "Velg <strong>Upload new version…</strong> i filmenyen for å oppdatere en eksisterende mockup, og velg den reviderte HTML-filen. Lenken og versjonshistorikken beholdes."
       ]
     },

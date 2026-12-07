@@ -54,7 +54,8 @@ type FileNodeViewerProps = {
    * still download the bytes they uploaded.
    */
   onOpenAsSpreadsheet?: () => void
-  onSaveHtml?: (html: string, baseVersionId: string) => Promise<void>
+  /** Saves the HTML as the file's next version. Resolves to the version written. */
+  onSaveHtml?: (html: string, baseVersionId: string) => Promise<{ id: string }>
   /** One autosave of the Markdown editor; `version` seals the sitting. Resolves to the version written. */
   onSaveMarkdown?: (markdown: string, baseVersionId: string, version: boolean) => Promise<{ id: string }>
   onUploadVersion: () => void
@@ -283,6 +284,21 @@ export const FileNodeViewer = ({
           <div className="flex h-full min-h-0 flex-col px-[var(--page-gutter)] pb-2 pt-2">
             <PdfPreview title={page.title} url={previewUrl} />
           </div>
+        ) : htmlPreview && downloadPath && version?.attachmentId ? (
+          // A mockup is looked at and worked on, so it takes the whole pane too.
+          <div className="h-full min-h-0">
+            <HtmlFileViewer
+              key={page.id}
+              canWrite={canWrite && Boolean(onSaveHtml)}
+              downloadPath={downloadPath}
+              onClosePreview={() => setHtmlPreviewOpen(false)}
+              onSave={onSaveHtml}
+              page={page}
+              pages={pages}
+              previewOpen={htmlPreviewOpen}
+              token={token}
+            />
+          </div>
         ) : (
         <div className={`mx-auto my-8 w-full px-4 ${workbookFile ? '' : 'max-w-4xl'}`}>
         {version ? (
@@ -303,18 +319,6 @@ export const FileNodeViewer = ({
           ) : (previewKind === 'audio' || previewKind === 'video') && downloadPath ? (
             <StreamingMediaPreview key={downloadPath} path={downloadPath} token={token}
               kind={previewKind} filename={page.title} fallback={unavailablePreview(commonT('textPreview.unavailable'))} />
-          ) : htmlPreview && downloadPath ? (
-            <HtmlFileViewer
-              key={page.id}
-              canWrite={canWrite && Boolean(onSaveHtml)}
-              downloadPath={downloadPath}
-              onClosePreview={() => setHtmlPreviewOpen(false)}
-              onSave={onSaveHtml}
-              page={page}
-              pages={pages}
-              previewOpen={htmlPreviewOpen}
-              token={token}
-            />
           ) : markdownPreview && downloadPath ? (
             <RetryableTextFilePreview
               downloadPath={downloadPath}

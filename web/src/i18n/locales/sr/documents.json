@@ -127,7 +127,8 @@
       "title": "HTML makete",
       "text": [
         "Otpremite samostalan HTML fajl ako želite da pregledate već oblikovanu stranicu. Izaberite wireframe koji može da se uređuje ako želite da agent menja njegove stranice i zajedničke komponente. Stranice wireframea pišu se u YAML-u.",
-        "Dokumenti prikazuju HTML makete i wireframeove u ugrađenom okviru za pregled. HTML uređivač ne pokreće JavaScript. U interaktivnom pregledu isprobajte kontrole koje koriste JavaScript ugrađen direktno u samostalan HTML fajl.",
+        "Dokumenti prikazuju HTML makete i wireframeove u ugrađenom okviru za pregled. HTML fajl ima tri prikaza: <strong>Preview</strong> prikazuje stranicu, <strong>Code</strong> prikazuje njen HTML u uređivaču, a <strong>Side by side</strong> prikazuje oba, pri čemu se stranica ažurira dok kucate. Izaberite <strong>Phone</strong> da vidite stranicu u širini telefona.",
+        "Da biste promenili tekst bez diranja koda, pritisnite <strong>Edit text</strong> u Preview i kucajte direktno na stranici. <strong>Save version</strong> čuva izmene kao novu verziju, a <strong>Discard</strong> ih odbacuje. JavaScript ostaje isključen dok ne uključite <strong>Interactive preview</strong>, koji pokreće samostalan HTML fajl kako biste isprobali njegove kontrole.",
         "Da ažurirate postojeću maketu, u meniju fajla izaberite <strong>Upload new version…</strong>, pa izaberite izmenjeni HTML fajl. Link i istorija verzija ostaju sačuvani."
       ]
     },

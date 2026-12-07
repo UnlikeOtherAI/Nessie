@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "title": "Edit HTML mockups in a code editor beside their preview",
+  "changes": [
+    "An HTML file in Documents opens with three views: Preview, Code and Side by side. Side by side shows the page updating as you type.",
+    "Code is an editor with line numbers, colours for HTML, CSS and JavaScript, find and replace, undo and tag completion. Ctrl+S or Cmd+S saves.",
+    "Preview shows the page at the full width or at phone width.",
+    "Edit text changes the wording on the page itself, with no code. Changes made either way are one draft, with Discard and Save version in the same bar.",
+    "Saving keeps the editor open where you were. A version saved by someone else still waits until your draft is saved or discarded."
+  ]
+}

@@ -127,7 +127,8 @@
       "title": "HTML-makettek",
       "text": [
         "Tölts fel önálló HTML-fájlt, ha egy már megtervezett oldalt szeretnél megnézni. Válassz szerkeszthető drótvázat, ha azt szeretnéd, hogy egy ügynök módosíthassa az oldalakat és a közös komponenseket. A drótváz oldalai YAML-formátumban készülnek.",
-        "A Dokumentumok előnézeti keretben jeleníti meg a HTML-maketteket és a drótvázakat. A HTML-szerkesztő nem futtat JavaScriptet. Az interaktív előnézetben próbálhatod ki az önálló HTML-fájlba beágyazott JavaScriptet használó vezérlőelemeket.",
+        "A Dokumentumok beágyazott előnézetben jeleníti meg a HTML-makettet és a drótvázakat. Egy HTML-fájlnak három nézete van: a <strong>Preview</strong> megmutatja az oldalt, a <strong>Code</strong> a HTML-kódját mutatja szerkesztőben, a <strong>Side by side</strong> pedig mindkettőt, és az oldal frissül, ahogy gépel. Válassza a <strong>Phone</strong> lehetőséget, hogy az oldalt telefonos szélességben lássa.",
+        "Ha a szöveget a kód érintése nélkül szeretné megváltoztatni, nyomja meg az <strong>Edit text</strong> gombot a Preview nézetben, és írjon közvetlenül az oldalon. A <strong>Save version</strong> a változtatásait új verzióként menti, a <strong>Discard</strong> pedig eldobja őket. A JavaScript kikapcsolva marad, amíg be nem kapcsolja az <strong>Interactive preview</strong> lehetőséget, amely egy önálló HTML-fájlt futtat, így kipróbálhatja a vezérlőelemeit.",
         "Meglévő makett frissítéséhez válaszd a fájl menüjében a(z) <strong>Upload new version…</strong> lehetőséget, majd jelöld ki a módosított HTML-fájlt. A hivatkozás és a verzióelőzmények megmaradnak."
       ]
     },

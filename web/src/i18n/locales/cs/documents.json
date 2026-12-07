@@ -127,7 +127,8 @@
       "title": "HTML makety",
       "text": [
         "Nahrajte samostatný soubor HTML, pokud už máte hotový návrh stránky a chcete si ho prohlédnout. Pokud chcete, aby agent mohl upravovat stránky a sdílené komponenty, zvolte upravitelný wireframe. Jeho stránky jsou zapsané v YAML.",
-        "Dokumenty zobrazují HTML makety i wireframy v rámečku náhledu. Editor HTML JavaScript nespouští. V interaktivním náhledu si vyzkoušejte ovládací prvky, které používají JavaScript vložený přímo do samostatného souboru HTML.",
+        "Dokumenty zobrazují HTML makety i wireframy v rámečku náhledu. Soubor HTML má tři zobrazení: <strong>Náhled</strong> ukáže stránku, <strong>Kód</strong> její HTML v editoru a <strong>Vedle sebe</strong> obojí najednou, přičemž se stránka mění, jak píšete. Volbou <strong>Telefon</strong> uvidíte stránku v šířce telefonu.",
+        "Chcete-li změnit text bez zásahu do kódu, stiskněte v Náhledu <strong>Upravit text</strong> a pište přímo do stránky. <strong>Uložit verzi</strong> uloží změny jako novou verzi, <strong>Zahodit</strong> je zruší. JavaScript zůstává vypnutý, dokud nezapnete <strong>Interaktivní náhled</strong>: ten spustí samostatný soubor HTML, abyste si mohli vyzkoušet jeho ovládací prvky.",
         "Chcete-li aktualizovat existující maketu, v nabídce souboru zvolte <strong>Nahrát novou verzi…</strong> a vyberte upravený soubor HTML. Odkaz i historie verzí zůstanou zachované."
       ]
     },

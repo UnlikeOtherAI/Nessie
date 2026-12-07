@@ -127,7 +127,8 @@
       "title": "Maquetes em HTML",
       "text": [
         "Carregue um arquivo HTML independente se quiser pré-visualizar uma página já desenhada. Escolha um wireframe editável se quiser que um agente altere suas páginas e seus componentes compartilhados. As páginas do wireframe são escritas em YAML.",
-        "Documentos mostra maquetes em HTML e wireframes em um quadro de pré-visualização incorporado. O editor de HTML não executa JavaScript. Use a pré-visualização interativa para testar controles que usam JavaScript incorporado em um arquivo HTML independente.",
+        "Documentos mostra maquetes em HTML e wireframes em uma pré-visualização incorporada. Um arquivo HTML tem três visualizações: <strong>Preview</strong> mostra a página, <strong>Code</strong> mostra o HTML dela em um editor, e <strong>Side by side</strong> mostra as duas, com a página sendo atualizada enquanto você digita. Escolha <strong>Phone</strong> para ver a página na largura de um celular.",
+        "Para mudar o texto sem mexer no código, pressione <strong>Edit text</strong> em Preview e digite na página. <strong>Save version</strong> guarda suas alterações como uma nova versão, e <strong>Discard</strong> as descarta. O JavaScript fica desligado até você ativar a <strong>Interactive preview</strong>, que executa um arquivo HTML autocontido para que você possa testar os controles dele.",
         "Para atualizar uma maquete existente, escolha <strong>Upload new version…</strong> no menu do arquivo e selecione o HTML revisado. O link e o histórico de versões são preservados."
       ]
     },

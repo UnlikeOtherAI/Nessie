@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { withDocumentMcpWriter } from '../../../api/test/document-window-mcp-writer.mjs'
 import { verifyRemoteWindow } from './remote-window.mjs'
+import { chooseHtmlView, htmlCode } from './workbench.mjs'
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
@@ -63,21 +64,47 @@ const main = async () => {
     await page.getByRole('button', { name: 'Preview HTML' }).click()
     await page.frameLocator('[data-testid="html-file-preview"]').locator('h1').waitFor()
     await page.getByRole('dialog').getByRole('button', { name: /Close/ }).click()
-    await page.getByRole('button', { name: 'Edit HTML' }).click()
+    const nextVersion = async (after) => {
+      let latest
+      for (let attempt = 0; attempt < 40; attempt += 1) {
+        latest = await call(`/api/knowledge-base/pages/${html.id}`)
+        if (latest.latestVersion.id !== after) break
+        await new Promise((done) => setTimeout(done, 250))
+      }
+      const bytes = await (await fetch(`${apiUrl}/api/knowledge-base/pages/${html.id}/versions/${latest.latestVersion.id}/download`, { headers: { authorization: `Bearer ${token}` } })).text()
+      return { bytes, latest }
+    }
+    await page.getByRole('button', { name: 'Edit text' }).click()
     await detail.locator('p').fill('Edited visually')
     await page.getByRole('button', { name: 'Save version' }).click()
-    let saved
-    for (let attempt = 0; attempt < 40; attempt += 1) {
-      saved = await call(`/api/knowledge-base/pages/${html.id}`)
-      if (saved.latestVersion.id !== html.latestVersion.id) break
-      await new Promise((done) => setTimeout(done, 250))
-    }
-    assert.notEqual(saved.latestVersion.id, html.latestVersion.id, 'visual edit appends a version')
-    const bytes = await (await fetch(`${apiUrl}/api/knowledge-base/pages/${html.id}/versions/${saved.latestVersion.id}/download`, { headers: { authorization: `Bearer ${token}` } })).text()
-    assert.match(bytes, /assets\/report\.css/, 'stylesheet link survives save')
-    assert.match(bytes, /onclick="counter\(\)"/)
+    const visual = await nextVersion(html.latestVersion.id)
+    assert.notEqual(visual.latest.latestVersion.id, html.latestVersion.id, 'visual edit appends a version')
+    assert.match(visual.bytes, /assets\/report\.css/, 'stylesheet link survives save')
+    assert.match(visual.bytes, /onclick="counter\(\)"/)
+    assert.match(visual.bytes, /function counter\(\)/)
+    assert.match(visual.bytes, /Edited visually/, 'edited body survives save')
+
+    // The code editor beside the page: find and replace, then save from the keyboard.
+    await chooseHtmlView(page, 'split')
+    await htmlCode(page).click()
+    await page.locator('.cm-content').evaluate((node) => { node.dataset.opened = 'once' })
+    await page.keyboard.press('ControlOrMeta+f')
+    await page.getByPlaceholder('Find', { exact: true }).pressSequentially('Report title')
+    await page.getByPlaceholder('Replace', { exact: true }).pressSequentially('Report title, edited in code')
+    await page.getByRole('button', { name: 'Replace all' }).click()
+    await detail.getByText('Report title, edited in code').waitFor()
+    await page.getByText('Unsaved changes', { exact: true }).waitFor()
+    await htmlCode(page).click()
+    await page.keyboard.press('ControlOrMeta+s')
+    const { bytes, latest: saved } = await nextVersion(visual.latest.latestVersion.id)
+    assert.notEqual(saved.latestVersion.id, visual.latest.latestVersion.id, 'code edit appends a version')
+    assert.match(bytes, /Report title, edited in code/, 'code edit is what was saved')
+    assert.match(bytes, /Edited visually/)
     assert.match(bytes, /function counter\(\)/)
-    assert.match(bytes, /Edited visually/, 'edited body survives save')
+    // The listing catches up with the save, and the editor that made it is not reloaded.
+    await page.getByText(`Version ${saved.latestVersion.versionNumber}`, { exact: true }).waitFor()
+    assert.equal(await page.locator('.cm-content').getAttribute('data-opened'), 'once', 'a save keeps the editor')
+    assert.equal(await page.getByText('Unsaved changes', { exact: true }).count(), 0)
     await mkdir(resolve(root, 'e2e', 'screenshots', 'knowledge-html'), { recursive: true })
     await page.screenshot({ path: screenshot })
     await withDocumentMcpWriter(apiUrl, call, mcp =>

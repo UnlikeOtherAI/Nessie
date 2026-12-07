@@ -23,6 +23,24 @@ Run the existing `test:e2e:site-agent-editors` and workbook journey for their
 shared owners. These headless browser journeys stay local and never run in CI.
 See [the document contract](../../standards/document-agent-editing.md).
 
+## HTML file workbench
+
+The Preview, Code and Side by side views of an HTML file have three local
+checks. None runs in CI.
+
+- `pnpm --filter @nessie/admin exec node scripts/run-tests.mjs ui test/html-file-document.test.ts`
+  prepares one document twice and checks that its linked files are fetched
+  once, that a page edit is saved with its scripts, handlers and links put
+  back, and that a closed viewer leaves no object URL.
+- `pnpm --filter @nessie/admin test:e2e:knowledge-html-visual` drives the
+  workbench over mocked downloads at 1280 and 390 px: the three views, phone
+  width, **Edit text**, the interactive switch, Ctrl+S, **Discard**, find, a
+  read-only reader and the stacked phone layout. Set `CHROMIUM_PATH`. It uses a
+  dev server already on `NESSIE_ADMIN_PORT`, or starts one.
+- `pnpm --filter @nessie/admin test:e2e:knowledge-html` runs the same controls
+  in the real Documents pane against an API and a migrated `DATABASE_URL`, and
+  checks the stored bytes of each saved version.
+
 ## Local file upload command
 
 Run `node --test scripts/nessie-doc-upload.test.mjs` through Builderella.
