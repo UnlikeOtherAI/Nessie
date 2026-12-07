@@ -2,7 +2,8 @@
   "financePayrollSetup": {
     "title": "Nastavenie zamestnávateľov a útvarov",
     "text": [
-      "V časti <strong>Správa › Financie › Zamestnávatelia a útvary</strong> pridajte zamestnávateľa a pred zadaním jeho právnych údajov vyberte krajinu. V časti <strong>Mzdy</strong> nastavte dátum účinnosti a to, či musí druhá osoba schváliť. Pridajte oddelenia a ich nákladové kódy."
+      "V časti <strong>Správa › Financie › Zamestnávatelia a útvary</strong> pridajte zamestnávateľa a pred zadaním jeho právnych údajov vyberte krajinu. V časti <strong>Mzdy</strong> nastavte dátum účinnosti a to, či musí druhá osoba schváliť. Pridajte oddelenia a ich nákladové kódy.",
+      "V časti Správa › Financie › Prístup môže správca platformy prideliť členovi tímu mzdovú rolu. Pre schvaľovateľa vyberte konkrétne oddelenia alebo všetky oddelenia. Ak chcete rolu odobrať, vyberte možnosť bez roly a uložte zmenu."
     ]
   },
   "financePayrollTime": {

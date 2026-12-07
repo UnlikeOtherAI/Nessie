@@ -2,7 +2,8 @@
   "financePayrollSetup": {
     "title": "Configureu les entitats patronals i els departaments",
     "text": [
-      "A <strong>Admin › Finances › Entitats patronals i departaments</strong>, afegiu una entitat patronal i trieu-ne el país abans d'introduir-hi les dades legals. A <strong>Nòmina</strong>, indiqueu la data d'efectes i si una segona persona l'ha d'aprovar. Afegiu els departaments i els seus codis de cost."
+      "A <strong>Admin › Finances › Entitats patronals i departaments</strong>, afegiu una entitat patronal i trieu-ne el país abans d'introduir-hi les dades legals. A <strong>Nòmina</strong>, indiqueu la data d'efectes i si una segona persona l'ha d'aprovar. Afegiu els departaments i els seus codis de cost.",
+      "A Administració › Finances › Accés, un administrador de la plataforma pot assignar un rol de nòmines a un membre de l’equip. Per a qui aprova, trieu departaments concrets o tots els departaments. Per retirar el rol, trieu l’opció sense rol i deseu el canvi."
     ]
   },
   "financePayrollTime": {

@@ -2,7 +2,8 @@
   "financePayrollSetup": {
     "title": "Podešavanje poslodavaca i odeljenja",
     "text": [
-      "U odeljku <strong>Administracija › Finansije › Poslodavci i odeljenja</strong> dodajte poslodavca. Izaberite državu pre unosa pravnih podataka. U odeljku <strong>Obračun zarada</strong> podesite datum početka primene i odredite da li je potrebno odobrenje druge osobe. Dodajte odeljenja i njihove šifre troškova."
+      "U odeljku <strong>Administracija › Finansije › Poslodavci i odeljenja</strong> dodajte poslodavca. Izaberite državu pre unosa pravnih podataka. U odeljku <strong>Obračun zarada</strong> podesite datum početka primene i odredite da li je potrebno odobrenje druge osobe. Dodajte odeljenja i njihove šifre troškova.",
+      "У одељку Администрација › Финансије › Приступ администратор платформе може члану тима да додели улогу за обрачун зарада. За особу која одобрава изаберите поједина одељења или сва одељења. Да бисте уклонили улогу, изаберите опцију без улоге и сачувајте измену."
     ]
   },
   "financePayrollTime": {

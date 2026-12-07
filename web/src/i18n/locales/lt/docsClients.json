@@ -2,7 +2,8 @@
   "financePayrollSetup": {
     "title": "Nustatykite darbdavius ir skyrius",
     "text": [
-      "Skiltyje <strong>Admin › Finansai › Darbdaviai ir skyriai</strong> pridėkite darbdavį ir prieš įvesdami jo teisinius duomenis pasirinkite jo šalį. Skiltyje <strong>Atlyginimai</strong> nurodykite įsigaliojimo datą ir tai, ar antrasis asmuo turi patvirtinti. Pridėkite skyrius ir jų sąnaudų kodus."
+      "Skiltyje <strong>Admin › Finansai › Darbdaviai ir skyriai</strong> pridėkite darbdavį ir prieš įvesdami jo teisinius duomenis pasirinkite jo šalį. Skiltyje <strong>Atlyginimai</strong> nurodykite įsigaliojimo datą ir tai, ar antrasis asmuo turi patvirtinti. Pridėkite skyrius ir jų sąnaudų kodus.",
+      "Skiltyje Administravimas › Finansai › Prieiga platformos administratorius gali komandos nariui priskirti darbo užmokesčio apskaitos vaidmenį. Tvirtinančiam asmeniui pasirinkite konkrečius arba visus skyrius. Norėdami panaikinti priskyrimą, pasirinkite parinktį be vaidmens ir išsaugokite."
     ]
   },
   "financePayrollTime": {

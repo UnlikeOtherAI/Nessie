@@ -2,7 +2,8 @@
   "financePayrollSetup": {
     "title": "Konfigurējiet darba devējus un nodaļas",
     "text": [
-      "Sadaļā <strong>Administrēšana › Finanšas › Darba devēji un nodaļas</strong> pievienojiet darba devēju un pirms juridisko datu ievadīšanas norādiet tā valsti. Sadaļā <strong>Algu aprēķins</strong> norādiet spēkā stāšanās datumu un to, vai otrs darbiniekam jāapstiprina. Pievienojiet nodaļas un to izmaksu kodus."
+      "Sadaļā <strong>Administrēšana › Finanšas › Darba devēji un nodaļas</strong> pievienojiet darba devēju un pirms juridisko datu ievadīšanas norādiet tā valsti. Sadaļā <strong>Algu aprēķins</strong> norādiet spēkā stāšanās datumu un to, vai otrs darbiniekam jāapstiprina. Pievienojiet nodaļas un to izmaksu kodus.",
+      "Sadaļā Administrēšana › Finanses › Piekļuve platformas administrators var piešķirt komandas dalībniekam algu uzskaites lomu. Apstiprinātājam izvēlieties konkrētas nodaļas vai visas nodaļas. Lai noņemtu lomu, izvēlieties iespēju bez lomas un saglabājiet izmaiņas."
     ]
   },
   "financePayrollTime": {

@@ -2,7 +2,8 @@
   "financePayrollSetup": {
     "title": "Sette opp arbeidsgivere og avdelinger",
     "text": [
-      "I <strong>Admin › Økonomi › Arbeidsgivere og avdelinger</strong> legger du til en arbeidsgiver og velger landet før du fyller inn de juridiske opplysningene. I <strong>Lønn</strong> angir du virkningsdato og om en annen person må godkjenne. Legg til avdelingene og kostnadskodene deres."
+      "I <strong>Admin › Økonomi › Arbeidsgivere og avdelinger</strong> legger du til en arbeidsgiver og velger landet før du fyller inn de juridiske opplysningene. I <strong>Lønn</strong> angir du virkningsdato og om en annen person må godkjenne. Legg til avdelingene og kostnadskodene deres.",
+      "Under Administrasjon › Økonomi › Tilgang kan en plattformadministrator tildele et teammedlem en lønnsrolle. Velg bestemte avdelinger eller alle avdelinger for den som skal godkjenne. Fjern rollen ved å velge alternativet uten tildelt rolle og lagre endringen."
     ]
   },
   "financePayrollTime": {

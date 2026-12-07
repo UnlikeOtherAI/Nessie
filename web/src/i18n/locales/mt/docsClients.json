@@ -2,7 +2,8 @@
   "financePayrollSetup": {
     "title": "Waqqaf l-impjegaturi u d-dipartimenti",
     "text": [
-      "Taħt <strong>Amministrazzjoni › Finanzi › Impjegaturi u dipartimenti</strong>, żid impjegatur u agħżel il-pajjiż tiegħu qabel iddaħħal id-dettalji legali. Taħt <strong>Pagi</strong>, agħżel id-data tad-dħul fis-seħħ u indika jekk hemmx bżonn l-approvazzjoni ta’ persuna oħra. Żid id-dipartimenti u l-kodiċijiet tal-ispejjeż tagħhom."
+      "Taħt <strong>Amministrazzjoni › Finanzi › Impjegaturi u dipartimenti</strong>, żid impjegatur u agħżel il-pajjiż tiegħu qabel iddaħħal id-dettalji legali. Taħt <strong>Pagi</strong>, agħżel id-data tad-dħul fis-seħħ u indika jekk hemmx bżonn l-approvazzjoni ta’ persuna oħra. Żid id-dipartimenti u l-kodiċijiet tal-ispejjeż tagħhom.",
+      "F’Amministrazzjoni › Finanzi › Aċċess, amministratur tal-pjattaforma jista’ jagħti rwol fil-pagi lil membru tat-tim. Għal min japprova, agħżel dipartimenti speċifiċi jew id-dipartimenti kollha. Biex tneħħi r-rwol, agħżel l-għażla mingħajr rwol u ssejvja l-bidla."
     ]
   },
   "financePayrollTime": {

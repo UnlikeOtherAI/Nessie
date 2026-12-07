@@ -2,7 +2,8 @@
   "financePayrollSetup": {
     "title": "Munkáltatók és osztályok beállítása",
     "text": [
-      "A <strong>Admin › Pénzügy › Munkáltatók és osztályok</strong> menüpontban adjon hozzá egy munkáltatót, és mielőtt megadja annak jogi adatait, válassza ki az országát. A <strong>Bérszámfejtés</strong>ben állítsa be a hatályosság kezdetének időpontját, valamint azt, hogy szükség van-e egy második személy jóváhagyására. Adja hozzá a részlegeket és a hozzájuk tartozó költségkódokat."
+      "A <strong>Admin › Pénzügy › Munkáltatók és osztályok</strong> menüpontban adjon hozzá egy munkáltatót, és mielőtt megadja annak jogi adatait, válassza ki az országát. A <strong>Bérszámfejtés</strong>ben állítsa be a hatályosság kezdetének időpontját, valamint azt, hogy szükség van-e egy második személy jóváhagyására. Adja hozzá a részlegeket és a hozzájuk tartozó költségkódokat.",
+      "Az Adminisztráció › Pénzügy › Hozzáférés alatt a platform rendszergazdája bérszámfejtési szerepkört adhat egy csapattagnak. A jóváhagyóhoz válasszon ki egyes részlegeket vagy az összes részleget. Az eltávolításhoz válassza a szerepkör nélküli lehetőséget, majd mentse a módosítást."
     ]
   },
   "financePayrollTime": {

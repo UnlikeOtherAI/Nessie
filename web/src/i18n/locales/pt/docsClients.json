@@ -2,7 +2,8 @@
   "financePayrollSetup": {
     "title": "Configurar entidades empregadoras e departamentos",
     "text": [
-      "Em <strong>Admin › Finanças › Entidades empregadoras e departamentos</strong>, adicione uma entidade empregadora e escolha o respetivo país antes de introduzir os dados legais. Em <strong>Processamento salarial</strong>, defina a data de vigência e se um segundo responsável tem de aprovar. Adicione os departamentos e os respetivos códigos de custo."
+      "Em <strong>Admin › Finanças › Entidades empregadoras e departamentos</strong>, adicione uma entidade empregadora e escolha o respetivo país antes de introduzir os dados legais. Em <strong>Processamento salarial</strong>, defina a data de vigência e se um segundo responsável tem de aprovar. Adicione os departamentos e os respetivos códigos de custo.",
+      "Em Administração › Finanças › Acesso, um administrador da plataforma pode atribuir uma função de processamento salarial a um membro da equipa. Para quem aprova, selecione departamentos específicos ou todos os departamentos. Para retirar a função, escolha a opção sem função atribuída e guarde a alteração."
     ]
   },
   "financePayrollTime": {

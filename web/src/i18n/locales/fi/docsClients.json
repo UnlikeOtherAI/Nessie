@@ -2,7 +2,8 @@
   "financePayrollSetup": {
     "title": "Määritä työnantajat ja osastot",
     "text": [
-      "Lisää kohdassa <strong>Ylläpito › Talous › Työnantajat ja osastot</strong> työnantaja ja valitse sen maa ennen oikeudellisten tietojen syöttämistä. Määritä kohtassa <strong>Palkka</strong> voimaantulopäivä ja valitse, vaaditaanko toisen henkilön hyväksyntä. Lisää osastot ja niiden kustannuskoodit."
+      "Lisää kohdassa <strong>Ylläpito › Talous › Työnantajat ja osastot</strong> työnantaja ja valitse sen maa ennen oikeudellisten tietojen syöttämistä. Määritä kohtassa <strong>Palkka</strong> voimaantulopäivä ja valitse, vaaditaanko toisen henkilön hyväksyntä. Lisää osastot ja niiden kustannuskoodit.",
+      "Kohdassa Hallinta › Talous › Käyttöoikeudet alustan ylläpitäjä voi antaa tiimin jäsenelle palkanlaskennan roolin. Valitse hyväksyjälle tietyt osastot tai kaikki osastot. Poista rooli valitsemalla vaihtoehto ilman roolia ja tallenna muutos."
     ]
   },
   "financePayrollTime": {
