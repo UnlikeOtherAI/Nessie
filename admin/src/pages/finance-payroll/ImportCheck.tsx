@@ -4,6 +4,18 @@ import { DataTable } from '../../components/shared/DataTable'
 import { Input, Select } from '../../components/shared/FormControls'
 import { Notice } from '../../components/primitives/Notice'
 
+const statusLabels = {
+  ready: 's_ready',
+  create: 's_create',
+  skip: 's_skip',
+  unmatched: 's_unmatched',
+  repeat: 's_repeat',
+  invalid: 's_invalid',
+  currency: 's_currency',
+  net: 's_net',
+  terms: 's_terms',
+} as const satisfies Record<Preview['rows'][number]['status'], string>
+
 type Props = { data:Inspection; choices:ImportChoices; preview:Preview; people:boolean; change:(choices:ImportChoices)=>void }
 export function ImportCheck({data,choices,preview,people,change}:Props) {
   const {t} = useTranslation('payrollImport')
@@ -17,7 +29,7 @@ export function ImportCheck({data,choices,preview,people,change}:Props) {
     <DataTable label={t('check')} expandable={false} rowKey={r => String(r.row)} rows={preview.rows}
       columns={[
         {key:'person',header:t('f_number'),render:r => <>{r.number} <small>{t('row',{row:r.row})}</small></>},
-        {key:'state',header:t('state'),render:r => t('s_'+r.status,{...r})},
+        {key:'state',header:t('state'),render:r => t(statusLabels[r.status],{...r})},
         {key:'edit',header:t('decision'),render:r => {
           const d = choices.decisions.find(x => x.row === r.row)
           return <details><summary>{t('edit')}</summary><div className="grid gap-2">
