@@ -65,8 +65,8 @@ export async function payrollRoles(db: PrismaClient, actor: AuthorizedActionCont
           && r.seedKey === [prefix + m.userId, resource, action].join(':') && r.effect === 'allow' && !r.conditions
           && r.priority === 0 && r.bindings.length === 1 && r.bindings[0]?.actorType === 'user' && r.bindings[0].actorId === m.userId))) ?? null
       const departmentIds = limits.find(l => l.actorId === m.userId)?.departmentIds ?? null
-      if (owned.length && !role || departmentIds !== null && role !== 'approver') return []
-      return [{ userId: m.userId, displayName: m.displayName ?? null, assignment: { role, departmentIds } }]
+      if (owned.length && (!role || departmentIds !== null && role !== 'approver')) return []
+      return [{ userId: m.userId, displayName: m.displayName ?? null, assignment: { role, departmentIds: role === 'approver' ? departmentIds : null } }]
     })
     if (!change) return { ...scope, departments, members: assignments }
     const member = assignments.find(m => m.userId === change.userId)
@@ -80,11 +80,13 @@ export async function payrollRoles(db: PrismaClient, actor: AuthorizedActionCont
       await createPolicyRule(tx, { organizationId: scope.organizationId, scope: 'team', scopeId: scope.teamId,
         resourceType, action, effect: 'allow', createdBy: author, bindings: [{ actorType: 'user', actorId: member.userId }] },
       [prefix + member.userId, resourceType, action].join(':'))
-    if (desired.departmentIds !== null) {
+    // Removing a scoped assignment must never expand an independently authored view or approval grant.
+    const retainedLimit = !desired.role && limits.some(l => l.actorId === member.userId) ? [] : desired.departmentIds
+    if (retainedLimit !== null) {
       const record = book ?? await tx.payrollBook.create({ data: scope })
       const where = { bookId: record.id, actorId: member.userId }
-      await tx.payrollApproverLimit.upsert({ where: { bookId_actorId: where }, create: { ...where, departmentIds: desired.departmentIds },
-        update: { departmentIds: desired.departmentIds } })
+      await tx.payrollApproverLimit.upsert({ where: { bookId_actorId: where }, create: { ...where, departmentIds: retainedLimit },
+        update: { departmentIds: retainedLimit } })
     } else if (book) await tx.payrollApproverLimit.deleteMany({ where: { bookId: book.id, actorId: member.userId } })
     await writeAuditEntryInTransaction(tx, { ...scope, actorId: author, actorType: 'user', resourceType: 'policy',
       resourceId: member.userId, requestId: actor.actionContext.requestId, action: 'policy.updated', outcome: 'success',

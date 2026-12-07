@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
+import { createPolicyRule } from '../src/services/policy-rules.js'
 import { payrollPermissions } from '../src/services/finance-payroll/access.js'
 import { approvalLimits } from '../src/services/payroll-setup/approvals.js'
 import { payrollRoles } from '../src/services/payroll-setup/roles.js'
@@ -41,8 +42,12 @@ test('payroll role changes isolate members, scope approvals and revoke only mana
   assert.deepEqual([...(await payrollPermissions(db, member))].sort(), ['runApprove', 'runView'])
   assert.deepEqual(await approvalLimits(db, scope, userId), [department.id])
   await assert.rejects(payrollRoles(db, admin, change))
+  await createPolicyRule(db, { organizationId: organization.id, scope: 'team', scopeId: team.id,
+    resourceType: 'finance_payroll_run', action: 'view', effect: 'allow', createdBy: admin.actor.actorId,
+    bindings: [{ actorType: 'user', actorId: userId }] })
   await payrollRoles(db, admin, { ...change, previous: limited, assignment: none })
-  assert.deepEqual([...(await payrollPermissions(db, member))], [])
+  assert.deepEqual([...(await payrollPermissions(db, member))], ['runView'])
+  assert.deepEqual(await approvalLimits(db, scope, userId), [])
   await db.user.update({ where: { id: admin.actor.actorId }, data: { superAdmin: false } })
   await assert.rejects(payrollRoles(db, admin, change))
 })
