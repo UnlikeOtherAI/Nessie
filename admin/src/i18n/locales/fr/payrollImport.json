@@ -75,5 +75,6 @@
   "runClosed": "Cette paie n’est plus un brouillon. Son importation ne peut pas être annulée.",
   "entryChanged": "Une ligne de paie importée a été modifiée depuis. Cette importation ne peut pas être annulée.",
   "f_payslipName": "Nom sur les bulletins de paie",
+  "s_memberInUse": "Ce membre de l’équipe est déjà associé ou a été sélectionné deux fois pour cet employeur.",
   "s_missingName": "Saisissez le nom à faire figurer sur les bulletins de paie de cette personne."
 }

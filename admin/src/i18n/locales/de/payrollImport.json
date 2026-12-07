@@ -75,5 +75,6 @@
   "runClosed": "Dieser Abrechnungslauf ist kein Entwurf mehr. Der Import kann nicht rückgängig gemacht werden.",
   "entryChanged": "Ein importierter Abrechnungseintrag wurde inzwischen geändert. Der Import kann nicht rückgängig gemacht werden.",
   "f_payslipName": "Name auf der Lohnabrechnung",
+  "s_memberInUse": "Dieses Teammitglied ist bei diesem Arbeitgeber bereits verknüpft oder wurde zweimal ausgewählt.",
   "s_missingName": "Geben Sie den Namen ein, der auf den Lohnabrechnungen dieser Person erscheinen soll."
 }

@@ -75,5 +75,6 @@
   "runClosed": "This pay run is no longer a draft. Its import cannot be undone.",
   "entryChanged": "An imported pay entry has since changed. This import cannot be undone.",
   "f_payslipName": "Name on payslips",
+  "s_memberInUse": "This team member is already linked or selected twice for this employer.",
   "s_missingName": "Enter the name to show on this new person’s payslips."
 }

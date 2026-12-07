@@ -18,7 +18,7 @@ export async function importContext(tx: Prisma.TransactionClient, bookId: string
   const employer = employerId ? await tx.payrollEmployer.findFirst({ where: { bookId, id: employerId } }) : null
   if (employerId && !employer) return missing()
   const people = await tx.payrollEmployee.findMany({ where:{ bookId,
-    employerId: employerId ?? null }, select:{ id:true, employeeNumber:true,
+    employerId: employerId ?? null }, select:{ id:true, employeeNumber:true, uoaSubject:true,
     terms:{ where:period ? { effectiveOn:{ lte:period.endOn } } : {}, orderBy:{ effectiveOn:'desc' },
       ...(period && !hoursId && { take:1 }), select:{ id:true,currency:true, effectiveOn:true,
         ...(hoursId && { timeRates:{select:{rates:true}} }) } } } })
@@ -31,7 +31,7 @@ export async function importContext(tx: Prisma.TransactionClient, bookId: string
     occupied: new Set(occupied.map(d => d.employeeId + ':' + isoDay(d.workedOn))),
   } }), employerId: employer?.id ?? null, country: employer?.country ?? null,
     version:period?.version ?? 0, currency:period ? PayrollCurrencySchema.parse(period.currency) : null,
-    people:people.map(({ id, employeeNumber:number, terms }) => ({ id,number,
+    people:people.map(({ id, employeeNumber:number, terms, uoaSubject }) => ({ id,number,uoaSubject,
       eligible:!period || (!!terms[0] && terms[0].currency === period.currency &&
         terms[0].effectiveOn <= period.startOn && !overlaps.has(id)),
       ...(hoursId && { hourlyTerms:terms.map(t => ({ id:t.id, start:isoDay(t.effectiveOn), currency:t.currency,
