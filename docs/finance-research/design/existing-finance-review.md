@@ -27,7 +27,7 @@ judgement) are defined in [the overview](overview.md#evidence-levels). Nothing w
 | Page admission (browser) | Selected team and `user.superAdmin === true` | A: `admin/src/providers/useFinancePageAdmission.ts:12` |
 | Authority (server) | The original human's selected-team membership, then the platform pilot | A: `api/src/services/finance-authority.ts:50`; B: [finance authority](../../testing/finance-authority.md) |
 | Operation | A policy grant per resource and action: `finance_cash` (view, create, edit, link, revoke), `finance_draft`, `finance_issuer`, `finance_invoice`, `finance_credit`, `finance_settlement`, `finance_forecast`, `finance_books`, `finance_cash_recovery`. No action implies another | A: `admin/src/facades/policy/form.ts:6`, `packages/schemas/src/finance-cash.ts:30`; B: [capabilities](../../standards/finance-capabilities.md#native-operation-admission) |
-| What the page offers | The read returns `write` and `reconcile` (cash), `admittedActions` (invoices, credits, settlements), `actions.create` (drafts), `canWrite` and `canClose` (ledger); buttons are filtered by them | A: `packages/schemas/src/finance-cash.ts:195`, `FinanceNativeRoute.tsx:52`, `GeneralLedgerWorkspace.tsx:249` |
+| What the page offers | The read returns `write` and `reconcile` (cash), `admittedActions` (invoices, credits, settlements), `actions.create` (drafts), `canWrite` and `canClose` (ledger); buttons are filtered by them | A: `packages/schemas/src/finance-cash.ts:195`, `FinanceNativeRoute.tsx:52`, `GeneralLedgerWorkspace.tsx:255` |
 | Where grants are edited | Super users › Access rules, as raw resource and action names | A: `admin-nav-items.tsx:341`, `admin/src/router.tsx:487` |
 | Agents | Structured Finance reads are refused before work; the page assistant works the page's own controls and cannot read private regions | B: [capabilities](../../standards/finance-capabilities.md#source-disclosure-handoff); A: `data-nessie-private` on every workspace root |
 
@@ -155,7 +155,7 @@ button says "Freeze export"; the period defaults to the current month to date
 (`CashReportsWorkspace.tsx:173`), so last month needs both dates typed. Nothing there tells the
 person about receipts still awaiting entry, unmatched bank lines or unposted source records;
 that last count exists only on General ledger › Period close (`ledger.closeCoverage`,
-`GeneralLedgerWorkspace.tsx:270`). The file holds links to originals, not the originals. Fix: a
+`GeneralLedgerWorkspace.tsx:273`). The file holds links to originals, not the originals. Fix: a
 Month end page that owns the checklist, the close and the handoff.
 
 **F09. Typed work is lost on Back or reload in the list editors.** (A) `CashWorkspace.tsx:53`,
@@ -237,7 +237,7 @@ the one footer at the visible bottom.
 the client's own page, where they are already on screen. Fix: omit them when `inClients`.
 
 **F22. Content-swapping strips are announced as radio groups.** (A) `BankWorkspace.tsx:65`,
-`CashReportsWorkspace.tsx:198` and `GeneralLedgerWorkspace.tsx:262` pass `role="radiogroup"`
+`CashReportsWorkspace.tsx:198` and `GeneralLedgerWorkspace.tsx:267` pass `role="radiogroup"`
 to strips that replace the page content, while settings uses `tablist` with a labelled panel
 (`FinanceSettingsPage.tsx:54`). A screen-reader user is told to choose an option, not that the
 content below changed. Fix: `tablist` and a panel for every view strip. Needs rendering to
