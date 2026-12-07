@@ -20,33 +20,65 @@ export const useMarkConnectedMailRead = () => {
     },
     onMutate: async ({ address, threadId, messageIds }) => {
       const prefix = connectedMailKeys.threadLists(address)
+      const unifiedPrefix = connectedMailKeys.unifiedThreadLists()
       // Cancel stale refreshes, but keep an initial list loading beside a direct open.
-      await cache.cancelQueries({ queryKey: prefix, predicate: (query) => query.state.data !== undefined })
+      await Promise.all([
+        cache.cancelQueries({ queryKey: prefix, predicate: (query) => query.state.data !== undefined }),
+        cache.cancelQueries({ queryKey: unifiedPrefix, predicate: (query) => query.state.data !== undefined }),
+      ])
       const previous = cache.getQueriesData<ConnectedMailPage<ConnectedMailThreadSummary>>({ queryKey: prefix })
       for (const [key, page] of previous) {
         if (!page) continue
-        const unreadOnly = Boolean((key[5] as { unreadOnly?: boolean } | undefined)?.unreadOnly)
+        const keyInput = key[5] as { filter?: string; unreadOnly?: boolean } | undefined
+        const unreadOnly = Boolean(keyInput?.unreadOnly || keyInput?.filter === 'unread')
         cache.setQueryData(key, { ...page, items: page.items.flatMap((row) => row.id === threadId
           && row.messageCount <= messageIds.length
           ? unreadOnly ? [] : [{ ...row, unread: false }] : [row]) })
       }
-      return { prefix, previous }
+      const previousUnified = cache.getQueriesData<ConnectedMailPage<ConnectedMailThreadSummary> & { degraded?: unknown[] }>({
+        queryKey: unifiedPrefix,
+      })
+      for (const [key, page] of previousUnified) {
+        if (!page) continue
+        const keyInput = key[2] as { filter?: string } | undefined
+        const unreadOnly = keyInput?.filter === 'unread'
+        cache.setQueryData(key, { ...page, items: page.items.flatMap((row) => row.id === threadId
+          && row.messageCount <= messageIds.length
+          ? unreadOnly ? [] : [{ ...row, unread: false }] : [row]) })
+      }
+      return { prefix, previous, previousUnified, unifiedPrefix }
     },
     onSuccess: async (_result, { threadId, messageIds }, state) => {
       if (!state) return
       // A list read started before Gmail acknowledged the write must not put
       // UNREAD back. Future focus/arrival reads still fetch provider truth.
-      await cache.cancelQueries({ queryKey: state.prefix })
+      await Promise.all([
+        cache.cancelQueries({ queryKey: state.prefix }),
+        cache.cancelQueries({ queryKey: state.unifiedPrefix }),
+      ])
       const pages = cache.getQueriesData<ConnectedMailPage<ConnectedMailThreadSummary>>({ queryKey: state.prefix })
       for (const [key, page] of pages) {
         if (!page) continue
-        const unreadOnly = Boolean((key[5] as { unreadOnly?: boolean } | undefined)?.unreadOnly)
+        const keyInput = key[5] as { filter?: string; unreadOnly?: boolean } | undefined
+        const unreadOnly = Boolean(keyInput?.unreadOnly || keyInput?.filter === 'unread')
+        cache.setQueryData(key, { ...page, items: page.items.flatMap((row) => row.id === threadId
+          && row.messageCount <= messageIds.length ? unreadOnly ? [] : [{ ...row, unread: false }] : [row]) })
+      }
+      const unifiedPages = cache.getQueriesData<ConnectedMailPage<ConnectedMailThreadSummary> & { degraded?: unknown[] }>({
+        queryKey: state.unifiedPrefix,
+      })
+      for (const [key, page] of unifiedPages) {
+        if (!page) continue
+        const keyInput = key[2] as { filter?: string } | undefined
+        const unreadOnly = keyInput?.filter === 'unread'
         cache.setQueryData(key, { ...page, items: page.items.flatMap((row) => row.id === threadId
           && row.messageCount <= messageIds.length ? unreadOnly ? [] : [{ ...row, unread: false }] : [row]) })
       }
       // A direct open can complete before its first list. Resume that load with
       // provider truth instead of leaving a cancelled query as an empty mailbox.
       void cache.invalidateQueries({ queryKey: state.prefix, predicate: (query) => query.state.data === undefined })
+      void cache.invalidateQueries({ queryKey: connectedMailKeys.summary() })
+      void cache.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
     },
     onError: (_error, { threadId }, state) => {
       if (!state) return
@@ -62,7 +94,11 @@ export const useMarkConnectedMailRead = () => {
             : [...page.items, row].sort((a, b) => (b.receivedAt ?? '').localeCompare(a.receivedAt ?? '')) }
         })
       }
+      for (const [key, previous] of state.previousUnified) {
+        if (previous) cache.setQueryData(key, previous)
+      }
       void cache.invalidateQueries({ queryKey: state.prefix })
+      void cache.invalidateQueries({ queryKey: state.unifiedPrefix })
     },
   })
 }

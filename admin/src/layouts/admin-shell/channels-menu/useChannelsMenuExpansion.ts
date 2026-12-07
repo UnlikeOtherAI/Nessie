@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useLocation } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import type { ConnectedMailAccountRecord, ConnectedMailSource } from '@nessie/schemas'
 
 import { groupExpansionId, type SidebarMenuExpansionController } from '../../../components/shared/sidebar-menu'
+import { useChannelsInboxUnread, useMarkChannelsInboxRead } from '../../../facades/channels/hooks'
+import { mailPath, useConnectedMailAccounts, useConnectedMailSummary } from '../../../facades/mail/hooks'
+import { connectedMailSettingsPath } from '../../../facades/mail/settings-path'
 import { getCookie, getStoredJson, setCookie, setStoredJson } from '../../../lib/storage'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { usePersonalSettingsPath } from '../../../navigation/usePersonalSettingsPath'
 import type { RevealedChannel, SidebarProject } from '../types'
 import {
   COLLAPSED_PROJECT_IDS_COOKIE,
@@ -10,6 +18,7 @@ import {
   retainCollapsedProjectIds,
   serializeCollapsedProjectIds,
 } from './collapsed-projects'
+import type { LiveInboxMenuContext } from './input'
 
 /**
  * Which agents' conversation lists the reader left open, by agent id. A
@@ -17,6 +26,14 @@ import {
  * the menu the reader left rather than folding it shut and reopening it.
  */
 const AGENTS_EXPANDED_KEY = 'nessie.sidebar.agent-conversations-expanded'
+const INBOX_COLLAPSED_COOKIE = 'nessie.sidebar.inbox-collapsed'
+const MAIL_ROUTE_RE = /^\/channels\/inbox\/mail\/([^/]+)\/([^/]+)/
+
+const LIVE_INBOX_CONTEXT_BY_PROJECT_SET = new WeakMap<ReadonlySet<string>, LiveInboxMenuContext>()
+
+export const readLiveInboxMenuContext = (
+  collapsedProjectIds: ReadonlySet<string>,
+): LiveInboxMenuContext | undefined => LIVE_INBOX_CONTEXT_BY_PROJECT_SET.get(collapsedProjectIds)
 
 const readAgentsExpanded = (): Record<string, boolean> => {
   const stored = getStoredJson(AGENTS_EXPANDED_KEY)
@@ -29,6 +46,8 @@ export type ChannelsGroupId = (typeof CHANNELS_GROUPS)[number]
 
 export const projectExpansionId = (projectId: string): string => `project:${projectId}`
 export const agentExpansionId = (agentId: string): string => `agent:${agentId}`
+export const mailAccountExpansionId = (source: ConnectedMailSource, accountId: string): string =>
+  `mail-account:${source}:${accountId}`
 
 type ChannelsMenuExpansionInput = {
   /** Each section's fold, which the shell remembers in a cookie of its own. */
@@ -40,6 +59,9 @@ type ChannelsMenuExpansionInput = {
   sidebarProjects: SidebarProject[]
   sidebarProjectsLoaded: boolean
 }
+
+const isMailSource = (value: string): value is ConnectedMailSource =>
+  value === 'gmail' || value === 'microsoft' || value === 'mailbox'
 
 /**
  * What is open in the Channels menu, answered from where each thing has
@@ -55,10 +77,28 @@ export const useChannelsMenuExpansion = ({
   sidebarProjects,
   sidebarProjectsLoaded,
 }: ChannelsMenuExpansionInput) => {
+  const { search } = useLocation()
+  const { t: tMail } = useTranslation('mailConnections')
+  const openRoute = useOpenRoute()
+  const personalSettingsPath = usePersonalSettingsPath()
+  const inboxUnreadQuery = useChannelsInboxUnread()
+  const markInboxRead = useMarkChannelsInboxRead()
+  const mailAccountsQuery = useConnectedMailAccounts()
+  const mailSummaryQuery = useConnectedMailSummary()
+
   const [collapsedProjectIds, setCollapsedProjectIds] = useState(() =>
     parseCollapsedProjectIds(getCookie(COLLAPSED_PROJECT_IDS_COOKIE)))
+  const [inboxCollapsed, setInboxCollapsed] = useState(() => getCookie(INBOX_COLLAPSED_COOKIE) === '1')
   const [agentsExpanded, setAgentsExpanded] = useState(readAgentsExpanded)
   const [folds, setFolds] = useState<Record<string, boolean>>({})
+
+  const mailMatch = MAIL_ROUTE_RE.exec(pathname)
+  const activeMailSource = mailMatch && isMailSource(mailMatch[1]!) ? mailMatch[1] : undefined
+  const activeMailAccountId = mailMatch?.[2] ? decodeURIComponent(mailMatch[2]) : undefined
+  const activeMailFolder = useMemo(
+    () => (mailMatch ? new URLSearchParams(search).get('folder') ?? undefined : undefined),
+    [mailMatch, search],
+  )
 
   const persistCollapsedProjectIds = useCallback((projectIds: ReadonlySet<string>) => {
     setCookie(COLLAPSED_PROJECT_IDS_COOKIE, serializeCollapsedProjectIds(projectIds))
@@ -101,11 +141,19 @@ export const useChannelsMenuExpansion = ({
       (current[selectedAgentId] === true ? current : { ...current, [selectedAgentId]: true }))
   }, [pathname, selectedAgentId])
 
+  useEffect(() => {
+    if (!activeMailSource || !activeMailAccountId) return
+    const key = mailAccountExpansionId(activeMailSource, activeMailAccountId)
+    setFolds((current) => (current[key] === true ? current : { ...current, [key]: true }))
+  }, [activeMailAccountId, activeMailSource])
+
   const controller = useMemo<SidebarMenuExpansionController>(() => {
     const group = (id: string) =>
       CHANNELS_GROUPS.find((candidate) => groupExpansionId(candidate) === id)
+    const inboxId = groupExpansionId('inbox')
     return {
       isExpanded: (id, fallback) => {
+        if (id === inboxId) return !inboxCollapsed
         const section = group(id)
         if (section) return !groups[section].collapsed
         if (id.startsWith('project:')) return !collapsedProjectIds.has(id.slice('project:'.length))
@@ -113,6 +161,14 @@ export const useChannelsMenuExpansion = ({
         return folds[id] ?? fallback
       },
       toggle: (id, expanded) => {
+        if (id === inboxId) {
+          setInboxCollapsed((current) => {
+            const next = !current
+            setCookie(INBOX_COLLAPSED_COOKIE, next ? '1' : '0')
+            return next
+          })
+          return
+        }
         const section = group(id)
         if (section) {
           groups[section].toggle()
@@ -138,7 +194,69 @@ export const useChannelsMenuExpansion = ({
         setFolds((current) => ({ ...current, [id]: !expanded }))
       },
     }
-  }, [agentsExpanded, collapsedProjectIds, folds, groups, persistCollapsedProjectIds])
+  }, [agentsExpanded, collapsedProjectIds, folds, groups, inboxCollapsed, persistCollapsedProjectIds])
 
-  return { collapsedProjectIds, controller }
+  const onOpenPath = useCallback((path: string) => {
+    void openRoute(path)
+  }, [openRoute])
+
+  const onComposeMail = useCallback((account: ConnectedMailAccountRecord) => {
+    void openRoute(`${mailPath({ accountId: account.id, source: account.source })}/compose`)
+  }, [openRoute])
+
+  const onReconnectMail = useCallback((account: ConnectedMailAccountRecord) => {
+    void openRoute(connectedMailSettingsPath(account))
+  }, [openRoute])
+
+  const onOpenMailConnections = useCallback(() => {
+    void openRoute(personalSettingsPath('accounts'))
+  }, [openRoute, personalSettingsPath])
+
+  const markInboxScopeRead = useCallback((scope: Parameters<typeof markInboxRead.mutate>[0]) => {
+    markInboxRead.mutate(scope)
+  }, [markInboxRead])
+
+  const collapsedWithInbox = useMemo(() => {
+    const next = new Set(collapsedProjectIds)
+    LIVE_INBOX_CONTEXT_BY_PROJECT_SET.set(next, {
+      activeRoute: {
+        accountId: activeMailAccountId,
+        allInboxes: pathname === '/channels/inbox/all',
+        folder: activeMailFolder,
+        inboxOverview: pathname === '/channels/inbox',
+        source: activeMailSource,
+        threads: pathname === '/channels/inbox/threads' || pathname === '/threads',
+        unread: pathname === '/channels/inbox/unread' || pathname === '/unread-messages',
+      },
+      mailAccounts: mailAccountsQuery.data ?? [],
+      mailSummary: mailSummaryQuery.data,
+      markInboxPending: markInboxRead.isPending,
+      markInboxScopeRead,
+      onComposeMail,
+      onOpenMailConnections,
+      onOpenPath,
+      onReconnectMail,
+      tMail,
+      unread: inboxUnreadQuery.data,
+    })
+    return next
+  }, [
+    activeMailAccountId,
+    activeMailFolder,
+    activeMailSource,
+    collapsedProjectIds,
+    inboxUnreadQuery.data,
+    mailAccountsQuery.data,
+    mailSummaryQuery.data,
+    markInboxRead.isPending,
+    markInboxScopeRead,
+    onComposeMail,
+    onOpenMailConnections,
+    onOpenPath,
+    onReconnectMail,
+    pathname,
+    tMail,
+  ])
+
+  return { collapsedProjectIds: collapsedWithInbox, controller }
 }

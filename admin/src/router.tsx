@@ -55,6 +55,7 @@ import {
   BillingInvoicesPage,
   BoardSettingsPage,
   ChannelConversationComposePage,
+  ChannelsInboxTriagePage,
   ChannelsPage,
   CompanyAccountPage,
   CompanyConnectionsPage,
@@ -233,6 +234,16 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
       { path: '/threads', element: lazyElement(ThreadsPage, 'list') },
       { path: '/unread-messages', element: lazyElement(UnreadMessagesPage, 'list') },
       { path: '/calendar', element: lazyElement(TeamCalendarPage, 'detail') },
+      { path: '/channels/inbox', element: lazyElement(ChannelsInboxTriagePage, 'list') },
+      { path: '/channels/inbox/all', element: lazyElement(ConnectedMailPage, 'feed') },
+      { path: '/channels/inbox/threads', element: lazyElement(ThreadsPage, 'list') },
+      { path: '/channels/inbox/unread', element: lazyElement(ChannelsInboxTriagePage, 'list') },
+      { path: '/channels/inbox/mail/:source/:accountId', element: lazyElement(ConnectedMailPage, 'feed') },
+      {
+        path: '/channels/inbox/mail/:source/:accountId/threads/:threadId',
+        element: lazyElement(ConnectedMailPage, 'feed'),
+      },
+      { path: '/channels/inbox/mail/:source/:accountId/compose', element: lazyElement(ConnectedMailPage, 'feed') },
       {
         // The Channels team stays mounted when a new-message sheet opens,
         // so wider layouts retain the source conversation beneath the composer.

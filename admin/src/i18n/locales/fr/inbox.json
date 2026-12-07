@@ -23,7 +23,13 @@
     "loadError": "Impossible de charger les messages non lus.",
     "loading": "Chargement des messages non lus…",
     "allCaughtUp": "Vous êtes à jour",
-    "emptyDescription": "Rien ici ne demande votre attention pour le moment."
+    "channelsHeading": "Canaux non lus",
+    "emptyDescription": "Rien ici ne demande votre attention pour le moment.",
+    "filterBySection": "Filtrer les canaux non lus",
+    "markRead": "Marquer comme lu",
+    "openConversation": "Ouvrir la conversation",
+    "openTriage": "Voir tout ce qui n’est pas lu",
+    "selectPreview": "Sélectionnez une conversation non lue pour l’afficher ici."
   },
   "threads": {
     "title": "Fils de discussion",

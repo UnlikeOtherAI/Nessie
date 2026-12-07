@@ -103,6 +103,8 @@
     "label": "Focus"
   },
   "sidebar": {
+    "inbox": "Boîte de réception",
+    "markInboxSectionRead": "Marquer la section comme lue",
     "threads": "Fils de discussion",
     "unreadMessages": "Messages non lus",
     "calendars": "Calendriers",

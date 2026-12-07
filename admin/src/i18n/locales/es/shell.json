@@ -103,6 +103,8 @@
     "label": "Foco"
   },
   "sidebar": {
+    "inbox": "Bandeja de entrada",
+    "markInboxSectionRead": "Marcar sección como leída",
     "threads": "Hilos",
     "unreadMessages": "Mensajes sin leer",
     "calendars": "Calendarios",

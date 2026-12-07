@@ -103,6 +103,8 @@
     "label": "Focus"
   },
   "sidebar": {
+    "inbox": "Posta in arrivo",
+    "markInboxSectionRead": "Segna sezione come letta",
     "threads": "Conversazioni",
     "unreadMessages": "Messaggi non letti",
     "calendars": "Calendari",
