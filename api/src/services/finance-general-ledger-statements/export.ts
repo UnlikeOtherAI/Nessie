@@ -1,7 +1,7 @@
 import type {
   FinanceLedgerActivityMode, FinanceLedgerStatement,
 } from '@nessie/schemas/finance-general-ledger-statements'
-import { cashCsvText } from '../finance-cash-reports/csv.js'
+import { cashCsvText } from '../finance-cash-reports/csv-text.js'
 
 export const ledgerStatementPath = '/finance/live/cash/reports'
 

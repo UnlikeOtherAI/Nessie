@@ -118,8 +118,11 @@ function CashReportResults({ period, selection, onFilter }: { period: FinanceRep
         canNext={report.page < pageCount} canPrevious={report.page > 1}
         onPageSizeChange={() => undefined} onPageChange={page => onFilter('page', String(page + 1))} /></PageFooter> : null}
     </section>
-    {(report.canExport || model.exports.length > 0) && <section className="grid gap-3">
+    <section className="grid gap-3">
       <h2 className="text-base font-semibold">{t('cashReports.accountantExport')}</h2>
+      <button className={secondary + ' justify-self-start'} type="button" onClick={() => {
+        if (query.canUse()) void open('/finance/live/month-end')
+      }}>{t('cashReports.monthEnd')}</button>
       {report.canExport && <p>{t('cashReports.exportHelp')}</p>}
       {report.canExport && <button className={secondary + ' justify-self-start'} type="button" disabled={busy}
         onClick={() => { void freeze() }}>{t('cashReports.freezeExport')}</button>}
@@ -132,7 +135,7 @@ function CashReportResults({ period, selection, onFilter }: { period: FinanceRep
             onClick={() => { void download(row.id, format) }}>{t('cashReports.' + format)}</button>)}
         </li>)}
       </ul>}
-    </section>}
+    </section>
   </>
 }
 

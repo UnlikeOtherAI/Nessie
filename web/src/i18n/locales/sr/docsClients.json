@@ -121,7 +121,8 @@
       "Na stranici <strong>Finansije</strong> pronađite <strong>Stanja gotovine</strong> i kliknite <strong>Izveštaji</strong>. Podesite <strong>Od</strong> i <strong>Do</strong>, po želji izaberite valutu izveštavanja i kliknite <strong>Primeni period</strong>.",
       "Proverite stanja računa zaključno sa krajnjim datumom, uključujući arhivirane račune. <strong>Tok gotovine</strong> prikazuje priliv, odliv i neto kretanje u svakoj originalnoj valuti. Prenosi se pojavljuju u izvornim unosima i ostaju van ukupnih iznosa toka gotovine. Ispravke se računaju na datum ispravke.",
       "Kliknite ukupan iznos u valuti da biste filtrirali <strong>Izvorne unose</strong>, a zatim otvorite unos da vidite detalje. Preračunati ukupni iznosi koriste sačuvane kurseve za tačan datum unosa i pokazuju koliko je unosa isključeno.",
-      "U odeljku <strong>Izvoz za računovođu</strong> kliknite <strong>Zamrzni izvoz</strong>. Preuzmite CSV ili JSON pored sačuvane vremenske oznake. Da biste kasnije preuzeli iste podatke, ponovo otvorite isti period i koristite sačuvani izvoz. Izvoz obuhvata zapise o gotovini za izabrani period."
+      "U odeljku <strong>Izvoz za računovođu</strong> kliknite <strong>Zamrzni izvoz</strong>. Preuzmite CSV ili JSON pored sačuvane vremenske oznake. Da biste kasnije preuzeli iste podatke, ponovo otvorite isti period i koristite sačuvani izvoz. Izvoz obuhvata zapise o gotovini za izabrani period.",
+      "<strong>Крај месеца</strong> → ZIP. Пре дељења проверите у датотеци manifest.json верзију модела, приложене оригинале и документа која недостају."
     ],
     "after": [
       "Izvoz obuhvata detalje bankovnih izvoda koji se završavaju u izabranom periodu i veze ka njihovim originalima. Uključuje potraživanja i račune dobavljača zaključno sa krajnjim datumom, kada je dostupan. Izvoz navodi sve odeljke koje nije mogao da uključi. Da biste preuzeli sačuvani izvoz sa potraživanjima, potreban vam je pristup tim zapisima.",
