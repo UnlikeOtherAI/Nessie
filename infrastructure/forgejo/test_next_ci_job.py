@@ -2,6 +2,8 @@ import runpy
 import sqlite3
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from uuid import UUID
 
 selectors = runpy.run_path(str(Path(__file__).with_name("next-ci-job.py")))
@@ -17,7 +19,7 @@ class QueueSelection(unittest.TestCase):
             CREATE TABLE issue(id, is_closed);
             CREATE TABLE pull_request("index", head_branch, issue_id, base_repo_id, head_repo_id);
             CREATE TABLE action_runner(id, name, repo_id);
-            CREATE TABLE action_task(runner_id, repo_id);
+            CREATE TABLE action_task(runner_id, repo_id, job_id DEFAULT 0);
             CREATE TABLE action_run(id, repo_id, workflow_id, ref, commit_sha, trigger_event,
                                     is_fork_pull_request, need_approval, event DEFAULT 'push', started DEFAULT 0,
                                     pull_request_id DEFAULT 0);
@@ -49,7 +51,7 @@ class QueueSelection(unittest.TestCase):
         head = self.enqueue(2, workflow="desktop-ci.yml")
         self.assertEqual(next_job(self.db, {6: "2"}), head)
         self.assertEqual(next_job(self.db, {}), old)
-        self.db.executemany("INSERT INTO action_task VALUES (1, 1)", [()] * 3)
+        self.db.executemany("INSERT INTO action_task(runner_id,repo_id) VALUES (1, 1)", [()] * 3)
         self.assertEqual(next_job(self.db, {6: "2"}), old)
         self.db.execute("UPDATE action_run_job SET task_id=10, status=6 WHERE id=1")
         self.assertEqual(next_job(self.db, {6: "2"}), head)
@@ -91,7 +93,7 @@ class QueueSelection(unittest.TestCase):
     def test_extra_runner_counts_towards_backlog_turn(self):
         old, head = self.enqueue(1), self.enqueue(2)
         self.db.execute("INSERT INTO action_runner VALUES (2, 'build1-nessie-extra-ci', 1)")
-        self.db.executemany("INSERT INTO action_task VALUES (?, 1)", [(1,), (2,), (2,)])
+        self.db.executemany("INSERT INTO action_task(runner_id,repo_id) VALUES (?, 1)", [(1,), (2,), (2,)])
         self.assertEqual(next_job(self.db, {6: "2"}), old)
         self.assertEqual(next_job(self.db, {6: "2"}, {str(old)}), head)
 
@@ -103,6 +105,65 @@ class QueueSelection(unittest.TestCase):
         self.assertNotEqual(scope(self.db, old), scope(self.db, head))
         self.db.execute("UPDATE action_run SET trigger_event='schedule' WHERE id=2")
         self.assertEqual(scope(self.db, head), "cold")
+
+    def test_push_before_pr_gets_a_turn_alongside_prs_and_history(self):
+        history, branch, pr = [self.enqueue(i) for i in range(1, 4)]
+        self.db.execute("UPDATE action_run SET ref='refs/heads/component' WHERE id IN (1,2)")
+        tips = {("refs/heads/component", "2"), ("refs/heads/feature", "3")}
+        for expected in (pr, branch, pr, history, pr):
+            self.assertEqual(next_job(self.db, {6: "3"}, branch_tips=tips), expected)
+            self.db.execute("INSERT INTO action_task(runner_id,repo_id) VALUES (1,1)")
+        self.assertEqual(next_job(self.db, {6: "3"}, {str(pr)}, tips), branch)
+
+    def test_new_push_does_not_jump_past_an_already_waiting_branch(self):
+        self.enqueue(1)
+        first = self.enqueue(2)
+        other = self.enqueue(3)
+        self.db.execute("UPDATE action_run SET ref='refs/heads/other' WHERE id=3")
+        tips = {("refs/heads/feature", "2"), ("refs/heads/other", "3")}
+        self.assertEqual(next_job(self.db, {}, branch_tips=tips), first)
+        self.db.execute("UPDATE action_run_job SET updated=4,status=1,task_id=1 WHERE id=1")
+        self.assertEqual(next_job(self.db, {}, branch_tips=tips), other)
+
+    def test_main_qualifications_preserve_rotation_and_borrowed_turns_advance_it(self):
+        main, branch, pr = [self.enqueue(i) for i in range(1, 4)]
+        self.db.execute("UPDATE action_run SET ref='refs/heads/main' WHERE id=1")
+        self.db.execute("UPDATE action_run SET ref='refs/heads/component' WHERE id=2")
+        self.db.execute("INSERT INTO action_runner VALUES (3,'build1-nessie-main-ci',1)")
+        tips = {("refs/heads/component", "2")}
+        self.assertEqual(next_job(self.db, {6: "3"}, {str(main)}, tips), pr)
+        self.db.execute("INSERT INTO action_task VALUES (3,1,1)")
+        self.assertEqual(next_job(self.db, {6: "3"}, branch_tips=tips), pr)
+        self.db.execute("INSERT INTO action_task VALUES (3,1,2)")
+        self.assertEqual(next_job(self.db, {6: "3"}, branch_tips=tips), branch)
+
+    def test_release_request_only_selects_eligible_unpublished_main_work(self):
+        other, target, pr = [self.enqueue(i) for i in range(1, 4)]
+        self.db.execute("UPDATE action_run SET ref='refs/heads/main' WHERE id IN (1,2)")
+        self.db.execute("UPDATE action_run SET started=1 WHERE id=1")
+        select = selectors["select"]
+        with TemporaryDirectory() as tmp:
+            request = Path(tmp) / "priority"
+            with patch.dict(select.__globals__, PRIORITY=request, unpublished_main=lambda: ["1", "2"]), \
+                    patch("subprocess.check_output", side_effect=lambda argv, **kw:
+                          "refs/pull/6/head 3\n" if "refs/pull/*/head" in argv else ""):
+                request.write_text("main 2\n")
+                self.assertEqual(select(self.db, "extra", ()), target)
+                self.assertEqual(select(self.db, "main", {str(target)}), other)
+                self.assertEqual(select(self.db, "extra", {str(target)}), pr)
+                request.write_text("main 3\n")
+                self.assertEqual(select(self.db, "main", ()), other)
+                request.write_text("main 2\n")
+                self.db.execute("UPDATE action_run_job SET status=2 WHERE id=2")
+                self.assertEqual(select(self.db, "extra", ()), pr)
+                request.write_text("pr 6 3\n")
+                self.assertEqual(select(self.db, "main", ()), pr)
+                self.assertEqual(select(self.db, "main", {str(pr)}), other)
+                request.write_text("pr 6 1\n")
+                self.assertEqual(select(self.db, "main", ()), other)
+                request.write_text("pr 6 3\n")
+                self.db.execute("UPDATE issue SET is_closed=1")
+                self.assertEqual(select(self.db, "main", ()), other)
 
 
 if __name__ == "__main__":
