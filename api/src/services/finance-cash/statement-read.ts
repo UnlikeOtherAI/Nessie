@@ -31,5 +31,5 @@ export const readBankStatementOriginal = async (db: PrismaClient, scope: Scope, 
   const originalEnd = dayString(row.events[0]?.previousEndOn ?? row.endOn)
   const original = await readCashOriginal(files, scope.organizationId, row, row.contentHash,
     bytes => bankStatementContentHash(bytes, originalEnd))
-  return { filename: row.filename ?? bankOriginalFilename, original }
+  return { filename: row.filename ?? bankOriginalFilename, contentHash: row.contentHash, original }
 }

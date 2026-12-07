@@ -78,6 +78,8 @@ export function evaluateFinanceNativeIssueRules(input: unknown): FinanceNativeIs
     code: 'issuer_country_unsupported' }])
   const ruleset = FINANCE_NATIVE_ISSUER_RULESETS.find(rule => rule.issuingCountryCode === country)
   if (!ruleset) throw new Error('Missing native country policy')
+  if (draft.currency && !ruleset.supportedCurrencyCodes.includes(draft.currency.value))
+    fail(['draft', 'currency'], 'scenario_unsupported')
   if (!same(issuer.ruleset, ruleset.reference)) fail(['issuer', 'ruleset'], 'ruleset_mismatch')
   if (!same(issuer.retentionPolicy, ruleset.retentionPolicy)) fail(['issuer', 'retentionPolicy'], 'retention_policy_mismatch')
   validateParticulars(value, country, fail)

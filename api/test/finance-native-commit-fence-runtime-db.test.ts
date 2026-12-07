@@ -10,13 +10,13 @@ import { createFinanceNativeLocalFenceFixture, createFinanceNativeFenceFixture, 
 
 const dbTest = fenceDbAvailable ? test : test.skip
 const changes = ['cancel', 'pause', 'terminal', 'tool-policy', 'delete-agent', 'delete-channel',
-  'pilot', 'custody', 'new-deny', 'delete-agent-binding'] as const
+  'custody', 'new-deny', 'delete-agent-binding'] as const
 
 for (const asAgent of [false, true]) for (const winner of ['mutation', 'effect'] as const)
   for (const change of changes) dbTest('runtime ' + asAgent + ': ' + winner + ' wins ' + change + ' at final read',
     { timeout: 25000 }, async t => {
     const f = await createFinanceNativeFenceFixture(asAgent); t.after(f.close)
-    const reason = change === 'tool-policy' ? 'tool_grant_denied' : change === 'pilot' ? 'pilot_denied'
+    const reason = change === 'tool-policy' ? 'tool_grant_denied'
       : change === 'custody' ? 'authority_denied'
         : change === 'new-deny' || change === 'delete-agent-binding' ? 'policy_denied' : 'delegation_denied'
     const mutate = async () => {
@@ -33,7 +33,6 @@ for (const asAgent of [false, true]) for (const winner of ['mutation', 'effect']
         data: { deletedAt: new Date() } })
       if (change === 'delete-channel') await f.db.channel.update({ where: { id: f.channel.id },
         data: { deletedAt: new Date() } })
-      if (change === 'pilot') await f.db.user.update({ where: { id: f.user.id }, data: { superAdmin: false } })
       if (change === 'custody') await f.db.uoaAssuranceCredential.update({
         where: { id: f.human.identity.assuranceCredentialId }, data: { revokedAt: new Date() } })
       if (change === 'new-deny') await createPolicyRule(f.db, { organizationId: f.org.id, scope: 'agent',

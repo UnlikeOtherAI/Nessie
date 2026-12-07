@@ -12,7 +12,7 @@ const entryLabels = {
 }
 
 type CashHelpPage = Extract<FinanceHelpPageId, 'accounts' | 'accountLedger' | 'transactions' | 'transaction'
-  | 'receipts' | 'receipt' | 'suppliers' | 'supplier' | 'supplierBill' | 'schedules' | 'schedule' | 'templates'
+  | 'receipts' | 'receipt' | 'suppliers' | 'supplier' | 'supplierBill' | 'unpaidBills' | 'schedules' | 'schedule' | 'templates'
   | 'template' | 'reports' | 'preferences'>
 
 export const cashHelp: Record<CashHelpPage, FinanceHelpPageContent> = {
@@ -59,11 +59,6 @@ export const cashHelp: Record<CashHelpPage, FinanceHelpPageContent> = {
       openRow('receipts.open'), searchEntry,
       entry(own('terms.clientPayments'), 'receipts.clientPayments', { settlements: summaryKey('settlements') }),
     ]),
-    group('words', [
-      entry(fin('cash.unposted'), 'receipts.unposted'),
-      entry(fin('cash.posted'), 'receipts.posted'),
-      entry(fin('cash.voided'), 'receipts.voided'),
-    ]),
   ] },
   receipt: { title: fin('cash.receipt'), summary: own('receipt.summary'), groups: [group('here', [
     entry(fin('cash.receiptCategory.suggest'), 'receipt.categorySuggest', { choose: fin('cash.receiptCategory.choose') }),
@@ -93,7 +88,7 @@ export const cashHelp: Record<CashHelpPage, FinanceHelpPageContent> = {
   ])] },
   suppliers: { title: fin('menu.suppliers'), summary: own('suppliers.summary'), groups: [group('here', [
     entry(act('supplier'), 'suppliers.add', { name: fin('cash.name'), reference: fin('cash.reference') }),
-    openRow('suppliers.open'), searchEntry,
+    openRow('suppliers.open'), entry(fin('payables.billsTab'), 'suppliers.unpaid'), searchEntry,
   ])] },
   supplier: { title: fin('cash.supplier'), summary: own('supplier.summary'), groups: [group('here', [
     entry(fin('payables.bill'), 'supplier.addBill', { reference: fin('cash.reference'),
@@ -101,6 +96,10 @@ export const cashHelp: Record<CashHelpPage, FinanceHelpPageContent> = {
       amount: fin('cash.amount'), source: fin('payables.source') }),
     openRow('supplier.open', { payment: fin('payables.payment'), credit: fin('payables.credit') }),
     entry(fin('payables.outstanding'), 'supplier.outstanding'),
+  ])] },
+  unpaidBills: { title: fin('payables.unpaidBills'), summary: own('suppliers.unpaid'), groups: [group('here', [
+    entry(fin('payables.dueOn'), 'suppliers.dueRange'),
+    openRow('supplier.open', { payment: fin('payables.payment'), credit: fin('payables.credit') }),
   ])] },
   supplierBill: { title: fin('payables.billDetailsLabel'), summary: own('supplierBill.summary'), groups: [
     group('here', [

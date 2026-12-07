@@ -29,6 +29,8 @@
     "assistant": "Asistent stránky"
   },
   "common": {
+    "bankMatch": "Spárovaná položka výpisu je propojena s jednou nebo více transakcemi. Nespárovanou položku ještě musíte přiřadit.",
+    "ledgerPosting": "Doklad je součástí účetního zápisu. U dokladu připraveného ke kontrole je ještě třeba rozhodnout o zaúčtování.",
     "search": "Filtruje seznam během psaní. Šipky pod seznamem přepínají stránky.",
     "access": "Finance zobrazují jen záznamy tohoto týmu, které smíte číst. Pokud stránka nebo tlačítko chybí, váš přístup je nezahrnuje.",
     "assistant": "Asistent stránky umí tyto kroky vysvětlit a pomůže vám stránku najít. Zde zobrazená jména, částky ani soubory číst nemůže."
@@ -70,7 +72,7 @@
   },
   "receipts": {
     "summary": "Účtenky k výdajům: původní soubor a zda je výdaj zaúčtovaný.",
-    "add": "Vyberte „{{original}}“ (PDF, JPEG nebo PNG do 5 MiB) a vyplňte „{{description}}“, „{{date}}“, „{{currency}}“ a „{{amount}}“. „{{number}}“ a „{{supplier}}“ jsou nepovinné.",
+    "add": "Vyberte „{{original}}“ (PDF, JPEG nebo PNG do 10 MiB) a vyplňte „{{description}}“, „{{date}}“, „{{currency}}“ a „{{amount}}“. „{{number}}“ a „{{supplier}}“ jsou nepovinné.",
     "suggestion": "Ve formuláři je předem vybráno „{{skip}}“. Pokud chcete po uložení účtenky získat návrh, zvolte „{{suggest}}“. Otevřete uloženou účtenku, zkontrolujte kategorii a potvrďte ji.",
     "open": "Výdaj zaúčtujete, účtenku upravíte, spárujete nebo zneplatníte.",
     "clientPayments": "Tyto účtenky jsou výdaje. Peníze přijaté od klientů se zaznamenávají v části „{{settlements}}“.",
@@ -94,6 +96,8 @@
     "categoryChange": "Vyberte novou kategorii a zvolte „{{save}}“. Pokud je výdaj rozdělen mezi kategorie, otevřete jeho transakci a použijte „{{edit}}“."
   },
   "suppliers": {
+    "unpaid": "Neuhrazené faktury všech dodavatelů týmu jsou seřazené od nejbližší splatnosti.",
+    "dueRange": "Filtrem data splatnosti zobrazíte celkovou dlužnou částku za období v každé měně.",
     "summary": "Lidé a firmy, kterým tým platí.",
     "add": "Vyplňte „{{name}}“ a případně „{{reference}}“.",
     "open": "Zobrazí faktury dodavatele a co zbývá uhradit."

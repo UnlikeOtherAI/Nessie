@@ -1,3 +1,4 @@
+import { uncertainCashOperations } from '../src/facades/finance-cash/uncertain-operations'
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
 import type { ApiClient } from '@nessie/client-core'
@@ -12,6 +13,8 @@ const admittedDevice = (t: TestContext) => {
   activateTeamContent({ apiOrigin: '', userId: 'synthetic', organizationId: 'org', teamId: crypto.randomUUID() })
   const values = new Map<string, string>()
   Object.assign(globalThis, { window: { localStorage: {
+    get length() { return values.size },
+    key: (index: number) => [...values.keys()][index] ?? null,
     getItem: (key: string) => values.get(key) ?? null,
     setItem: (key: string, value: string) => { values.set(key, value) },
     removeItem: (key: string) => { values.delete(key) },
@@ -42,9 +45,10 @@ test('a lost confirmation is retried with the same key so the schedule posts onc
     return { key: body.key, resultId: '28b2d9cd-8cbe-415d-96ad-d375cddbbf94' }
   } } as unknown as ApiClient
   await assert.rejects(submitCash(api, confirm, () => true), TypeError)
-  assert.equal(stored.size, 1)
+  assert.deepEqual(uncertainCashOperations(), [keys[0]])
   await submitCash(api, confirm, () => true)
   assert.equal(keys[1], keys[0])
+  assert.deepEqual(uncertainCashOperations(), [])
   assert.equal(stored.size, 0)
 })
 

@@ -96,6 +96,18 @@
       "types": "./src/finance-native-source.ts",
       "default": "./dist/finance-native-source.js"
     },
+    "./payroll-import": {
+      "types": "./src/payroll-import.ts",
+      "default": "./dist/payroll-import.js"
+    },
+    "./finance-payroll-time": {
+      "types": "./src/finance-payroll-time.ts",
+      "default": "./dist/finance-payroll-time.js"
+    },
+    "./finance-payroll-records": {
+      "types": "./src/finance-payroll-records.ts",
+      "default": "./dist/finance-payroll-records.js"
+    },
     "./finance-cash-reports": {
       "types": "./src/finance-cash-reports.ts",
       "default": "./dist/finance-cash-reports.js"
@@ -140,6 +152,14 @@
       "types": "./src/finance-cash-receipt-category.ts",
       "default": "./dist/finance-cash-receipt-category.js"
     },
+    "./finance-payroll-live": {
+      "types": "./src/finance-payroll-live.ts",
+      "default": "./dist/finance-payroll-live.js"
+    },
+    "./finance-payroll": {
+      "types": "./src/finance-payroll/index.ts",
+      "default": "./dist/finance-payroll/index.js"
+    },
     "./finance-money": {
       "types": "./src/finance-money.ts",
       "default": "./dist/finance-money.js"
@@ -179,6 +199,10 @@
     "./finance-native-settlement": {
       "types": "./src/finance-native-settlement.ts",
       "default": "./dist/finance-native-settlement.js"
+    },
+    "./finance-payroll-setup": {
+      "types": "./src/finance-payroll-setup.ts",
+      "default": "./dist/finance-payroll-setup.js"
     }
   },
   "scripts": {
@@ -203,7 +227,7 @@
     "lint": "eslint src --max-warnings 0",
     "test:clients-services": "node --test --import tsx src/__tests__/customer-comms-services.test.ts",
     "test:clients-lifecycle": "node --import tsx --test src/__tests__/crm-option-style.test.ts",
-    "test": "node --test --import tsx \"src/__tests__/**/*.test.ts\"",
+    "test": "node --test --import tsx \"src/__tests__/**/*.test.ts\" \"src/finance-payroll/**/*.test.{ts,mjs}\"",
     "test:dashboard-links": "node --test --import tsx src/__tests__/dashboards.test.ts",
     "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
     "test:custom-themes": "node --test --import tsx src/__tests__/custom-theme.test.ts",
@@ -222,6 +246,7 @@
     "test:session-catalog": "node --max-old-space-size=512 --test --import tsx src/__tests__/executor-session-catalog.test.ts",
     "test:deepwater-research": "node --test --test-concurrency=1 --import tsx \"src/__tests__/deep-water-*.test.ts\"",
     "test:finance-contracts": "node --test --import tsx src/__tests__/finance-issuer.test.ts src/__tests__/finance-capabilities.test.ts",
+    "test:finance-payroll": "node --test --test-concurrency=1 --import tsx \"src/__tests__/finance-payroll*.test.ts\" \"src/finance-payroll/**/*.test.{ts,mjs}\"",
     "test:finance-money": "node --test --import tsx src/__tests__/finance-money.test.ts",
     "test:finance-mcp": "node --test --import tsx src/__tests__/finance-intents.test.ts",
     "test:finance-clients": "node --test --import tsx src/__tests__/finance-clients.test.ts",

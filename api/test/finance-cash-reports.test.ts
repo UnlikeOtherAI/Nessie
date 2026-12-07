@@ -1,13 +1,17 @@
 import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
 import test from 'node:test'
+import AdmZip from 'adm-zip'
 import Fastify from 'fastify'
+import { Readable } from 'node:stream'
+import { createReceiptFiles } from './finance-cash-files.fixture.js'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { cashDate } from '@nessie/schemas/finance-cash'
-import { FinanceCashExportSnapshotSchema, FinanceCashReportQuerySchema } from '@nessie/schemas/finance-cash-reports'
+import { effectiveAccountantModels, FinanceCashExportSnapshotSchema, FinanceCashReportQuerySchema } from '@nessie/schemas/finance-cash-reports'
+import { collectPeriodFiles } from '../src/services/finance-accountant-package/period-evidence.js'
 import { cashExportCsv, cashCsvText } from '../src/services/finance-cash-reports/csv.js'
-import { cashExportDocument, freezeCashReport, readCashOverview, readCashReport,
+import { cashExportDocument, freezeCashReport, readCashHome, readCashOverview, readCashReport,
   readFrozenCashReport } from '../src/services/finance-cash-reports/service.js'
 import { cashReportEffectiveThrough } from '../src/services/finance-cash-reports/sections.js'
 import { registerFinanceCashReportRoutes } from '../src/routes/finance-cash-reports.js'
@@ -87,6 +91,7 @@ async function cashReportWorld(t: test.TestContext) {
   const otherTeam = await db.team.create({ data: { projectId: project.id } })
   const scope = { organizationId: org.id, teamId: team.id }
   const otherScope = { organizationId: org.id, teamId: otherTeam.id }
+  assert.deepEqual(await readCashHome(db, scope), { ...scope, started: false, awaitingEntry: 0, unmatchedLines: 0 })
   const period = { since: '2024-02-01', until: '2024-02-29', currency: 'GBP' as const }
   const book = await db.financeCashBook.create({ data: { ...scope, reportingTimezone: 'Europe/Prague' } })
   const otherBook = await db.financeCashBook.create({ data: otherScope })
@@ -104,7 +109,10 @@ async function cashReportWorld(t: test.TestContext) {
   let requestActor = actor
   const app = Fastify()
   t.after(() => app.close())
-  const deps = { prisma: db, requireActorContext: () => requestActor, requireUserActor: () => true,
+  const stored = await createReceiptFiles(db)
+  t.after(stored.close)
+  const deps = { prisma: db, fileService: stored.files,
+    requireActorContext: () => requestActor, requireUserActor: () => true,
     allowedCorsOrigins: new Set(['https://nessie.test']), config: { mode: 'local' },
     parseHeaderValue: (value: unknown) => typeof value === 'string' ? value : null,
     isJsonContentType: () => true } as unknown as RouteDeps
@@ -126,7 +134,7 @@ async function cashReportWorld(t: test.TestContext) {
         action: 'view', resourceType, effect: 'allow', createdBy: user.id,
         bindings: [{ actorType: 'user', actorId: user.id }] })))
   return { db, user, org, project, team, scope, otherScope, period, book, otherBook, actor, otherActor,
-    actorFor, download, app, basePath, grantReceivableReads,
+    files: stored.files, actorFor, download, app, basePath, grantReceivableReads,
     selectActor: (value: typeof actor) => { requestActor = value } }
 }
 
@@ -177,6 +185,15 @@ test('cash reports freeze exact currency exclusions, transfers and original down
     bookId: book.id, accountId: till.id, endOn: cashDate('2024-02-28'), closingAmount: '6', original,
     filename: 'test.csv', contentHash: createHash('sha256').update(original).digest('hex'), importedBy: user.id,
   } })
+  const receiptBytes = Buffer.from('%PDF-1.7\nTill slip')
+  const receipt = { bookId: book.id, original: receiptBytes, originalSha256: createHash('sha256').update(receiptBytes).digest('hex'),
+    label: 'Till slip', issuedOn: openedOn, currency: 'GBP',
+    amount: '1', filename: 'receipt.pdf', mime: 'application/pdf' }
+  await db.financeCashReceipt.createMany({ data: [receipt, { ...receipt, voidedAt: new Date() }] })
+  await db.financeCashStatementLine.create({ data: { bookId: book.id, accountId: till.id, externalId: randomUUID(),
+    bookedOn: openedOn, description: 'Unmatched transfer', amount: '1' } })
+  assert.deepEqual(await readCashHome(db, scope), { ...scope, started: true, awaitingEntry: 1, unmatchedLines: 1 })
+  assert.deepEqual(await readCashHome(db, otherScope), { ...otherScope, started: true, awaitingEntry: 0, unmatchedLines: 0 })
   const overview = await readCashOverview(db, scope, new Date('2024-02-28T23:30:00.000Z'))
   assert.equal(overview.through, '2024-02-29')
   assert.deepEqual(overview.balances, [{ currency: 'EUR', amount: '17.00' },
@@ -370,4 +387,110 @@ test('a receivables-only team creates its first cash book exactly once', { skip:
   assert.deepEqual(isolated.json().accounts, [])
   await db.financeCashReportExport.deleteMany({ where: { book: receivableScope } })
 
+})
+
+test('monthly ZIP downloads scoped evidence, reports missing fields and reads the month-end checklist', {
+  skip: !process.env.DATABASE_URL,
+}, async t => {
+  const { app, basePath, scope, book, otherBook, db, otherActor, selectActor } = await cashReportWorld(t)
+  const original = Buffer.from('%PDF-1.7\nSynthetic accountant evidence')
+  const digest = createHash('sha256').update(original).digest('hex')
+  const receipt = await db.financeCashReceipt.create({ data: {
+    bookId: book.id, issuedOn: cashDate('2024-02-29'), amount: '1234567890123.45', currency: 'EUR',
+    label: 'Workshop', original, originalSha256: digest, filename: 'original.pdf', mime: 'application/pdf',
+  } })
+  await db.financeCashAccount.createMany({ data: [
+    { bookId: book.id, name: '=Example', openedOn: cashDate('2024-01-01'), currency: 'GBP', opening: '4.50' },
+    { bookId: otherBook.id, name: 'Private sibling team', openedOn: cashDate('2024-01-01'), currency: 'GBP', opening: '2' },
+  ] })
+  const path = basePath + '/accountant-packages/internal/2024-02'
+  const capture = await app.inject(path)
+  assert.equal(capture.statusCode, 200, capture.statusCode === 200 ? undefined : capture.body)
+  assert.equal(capture.headers['content-type'], 'application/zip')
+  assert.equal(capture.headers['cache-control'], 'private, no-store')
+  assert.match(String(capture.headers['content-disposition']), /accountant-internal-2024-02-v1.zip/)
+  const zip = new AdmZip(capture.rawPayload)
+  const manifest = JSON.parse(zip.readAsText('manifest.json'))
+  assert.deepEqual(manifest.scope, scope)
+  assert.deepEqual(manifest.period, { since: '2024-02-01', until: '2024-02-29' })
+  assert.equal(manifest.statutoryFiling, false)
+  assert.equal(zip.readAsText('accounts.csv').includes("'=Example"), true)
+  assert.equal(zip.readAsText('accounts.csv').includes('Private sibling team'), false)
+  assert.equal(JSON.parse(zip.readAsText('receipts.json'))[0].amount, '1234567890123.45')
+  assert.deepEqual(zip.readFile('originals/receipts/' + receipt.id + '.pdf'), original)
+  assert.equal(manifest.originals[0].sha256, digest)
+  assert.ok(manifest.knownGaps.some((g: { requirement: string }) => g.requirement === 'supplier-reference'))
+  assert.ok(manifest.knownGaps.some((g: { reason: string }) => g.reason === 'not_admitted'))
+  assert.deepEqual((await app.inject(path)).rawPayload, capture.rawPayload)
+  const month = await app.inject(basePath + '/month-end/2024-02')
+  assert.equal(month.json().data.receipts, 1)
+  assert.equal(month.json().data.unmatched, 0)
+  const march = await app.inject(basePath + '/month-end/2024-03')
+  assert.equal(march.json().data.receipts, 0)
+  assert.equal((await app.inject(path + '?teamId=' + otherBook.teamId)).statusCode, 400)
+  assert.equal((await app.inject(basePath + '/accountant-packages/internal/2024-13')).statusCode, 400)
+  selectActor(otherActor)
+  const other = new AdmZip((await app.inject(path)).rawPayload)
+  assert.equal(other.readFile('originals/receipts/' + receipt.id + '.pdf'), null)
+  assert.deepEqual(JSON.parse(other.readAsText('receipts.json')), [])
+})
+
+test('every researched country downloads its own monthly working papers through the reports route', {
+  skip: !process.env.DATABASE_URL,
+}, async t => {
+  const { app, basePath, scope } = await cashReportWorld(t)
+  const models = effectiveAccountantModels('2026-11').filter(model => model.country)
+  assert.equal(models.length, 28)
+  for (const model of models) await t.test(model.id, async () => {
+    const response = await app.inject(basePath + '/accountant-packages/' + model.id + '/2026-11')
+    assert.equal(response.statusCode, 200, model.id)
+    const zip = new AdmZip(response.rawPayload)
+    const manifest = JSON.parse(zip.readAsText('manifest.json'))
+    assert.deepEqual(manifest.scope, scope)
+    assert.deepEqual(manifest.accountantReview, model.accountantReview)
+    assert.equal(manifest.statutoryFiling, false)
+    for (const part of model.parts) assert.ok(zip.getEntry(part.filename), part.filename)
+  })
+  assert.equal((await app.inject(basePath + '/accountant-packages/accountant-gb/2025-11')).statusCode, 404)
+})
+
+test('a filing acknowledgement belongs to its selected month and keeps its source ticket access', {
+  skip: !process.env.DATABASE_URL,
+}, async t => {
+  const { app, basePath, scope, db, user, actor, otherActor, selectActor, files } = await cashReportWorld(t)
+  const ticket = await db.task.create({ data: { ...scope, title: 'Filing acknowledgement' } })
+  const original = Buffer.from('\ufeff<?xml version="1.0"?>\r\n<Receipt>Übermittlung</Receipt>\r\n')
+  const { attachment } = await files.store({ organizationId: scope.organizationId, uploaderId: user.id,
+    attribution: { ...scope, userId: user.id, actorId: user.id, actorType: 'user' },
+    scope: { teamId: scope.teamId }, filename: 'submission.xml', mime: 'text/xml',
+    body: Readable.from([original]),
+    onStored: async (tx, file) => {
+      await tx.attachment.update({ where: { id: file.id }, data: { taskId: ticket.id } })
+    } })
+  const path = 'originals/period/' + attachment.id + '.xml'
+  const link = () => app.inject({ method: 'POST', url: basePath + '/month-end/2024-02/evidence',
+    headers: { origin: 'https://nessie.test', 'content-type': 'application/json' },
+    payload: { attachmentId: attachment.id, ticketId: ticket.id } })
+  const archive = async (month: string) => {
+    const res = await app.inject(basePath + '/accountant-packages/internal/' + month)
+    assert.equal(res.statusCode, 200, res.statusCode === 200 ? undefined : res.body)
+    return new AdmZip(res.rawPayload)
+  }
+  selectActor(otherActor)
+  assert.notEqual((await link()).statusCode, 200)
+  selectActor(actor)
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const result = await link()
+    assert.equal(result.statusCode, 200, result.body)
+  }
+  const captured = await archive('2024-02')
+  assert.deepEqual(captured.readFile(path), original)
+  assert.deepEqual(JSON.parse(captured.readAsText('manifest.json')).originals, [{
+    source: 'period', id: attachment.id, filename: path, originalFilename: 'submission.xml', mime: 'text/xml',
+    bytes: original.length, sha256: createHash('sha256').update(original).digest('hex'),
+  }])
+  assert.deepEqual(JSON.parse(captured.readAsText('receipts.json')), [])
+  const unexpected = async () => { assert.fail('The source belongs to another month or team') }
+  await collectPeriodFiles(db, actor, '2024-03', unexpected)
+  await collectPeriodFiles(db, otherActor, '2024-02', unexpected)
 })

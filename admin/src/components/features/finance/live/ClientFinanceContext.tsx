@@ -70,12 +70,12 @@ const ResolvedClientFinanceContext = ({ reference, source, fence, inClients, ref
   return <section className="grid min-w-0 max-w-full gap-4 [overflow-wrap:anywhere]" data-client-finance-context data-nessie-private>
     <h2 className="min-w-0 text-lg font-semibold">{client.displayName ?? t('live.unnamedClient')}</h2>
     <ClientDraftDoorway reference={reference} />
-    <dl className="grid min-w-0 gap-2 text-sm">
+    {!inClients && <dl className="grid min-w-0 gap-2 text-sm">
       {client.contactFields.map(field => <div className="min-w-0" key={field.key}>
         <dt className="text-[color:var(--tx3)]">{field.label}</dt>
         <dd>{Array.isArray(field.value) ? field.value.join(', ') : field.value}</dd>
       </div>)}
-    </dl>
+    </dl>}
     <FinanceNativeSummary reference={reference} />
     <button className="admin-button admin-button-secondary admin-button-wrap min-h-11 justify-self-start" type="button"
       onClick={() => { if (query.canUse()) void open(inClients ? financeClientPath(reference) : path) }}>

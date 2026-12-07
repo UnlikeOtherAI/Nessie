@@ -99,15 +99,13 @@ test('only exact business/person objects can become client readers; runtime nati
     { code: 'FINANCE_CLIENT_SCHEMA_MISMATCH' })
 })
 
-test('HTTP pilot gate rejects ordinary owners, agents and revoked eligibility before protected delivery', async t => {
+test('Finance client reads admit people while namespace transitions require an operator', async t => {
   const app = Fastify()
   let current = actor()
-  let pilot = false
+  let operator = false
   let reads = 0
-  let retireDuringRead = false
   const service = { capabilities: async () => {
     reads += 1
-    if (retireDuringRead) pilot = false
     return { state: 'unavailable', code: 'FINANCE_CLIENT_UNAVAILABLE' }
   }, search: async () => { reads += 1; throw Error('unreachable') },
   resolve: async () => { reads += 1; throw Error('unreachable') },
@@ -118,7 +116,7 @@ test('HTTP pilot gate rejects ordinary owners, agents and revoked eligibility be
       reply.code(403).send({ error: { code: 'HUMAN_REQUIRED' } }); return false
     },
     requireSuperAdmin: async (_value: unknown, reply: { code: (status: number) => { send: (v: unknown) => void } }) => {
-      if (pilot) return true
+      if (operator) return true
       reply.code(403).send({ error: { code: 'FORBIDDEN' } }); return false
     },
     parseHeaderValue: (value: string | undefined) => value,
@@ -128,14 +126,13 @@ test('HTTP pilot gate rejects ordinary owners, agents and revoked eligibility be
   registerFinanceClientRoutes(app, deps, service as unknown as ReturnType<typeof createFinanceClientService>)
   t.after(() => app.close())
   const url = '/api/finance/clients/capabilities'
-  assert.equal((await app.inject({ url })).statusCode, 403)
-  assert.equal(reads, 0, 'organisation owner is not platform pilot admission')
-  pilot = true
   assert.equal((await app.inject({ url })).statusCode, 200)
-  retireDuringRead = true
-  assert.equal((await app.inject({ url })).statusCode, 403)
+  assert.equal(reads, 1)
+  assert.equal((await app.inject({ method: 'POST', url: '/api/finance/clients/namespace-transition',
+    headers: { origin: 'https://app.example.test' },
+    payload: { expectedNamespaceId: id, endpoint: 'https://api.deepcrm.live/mcp', confirmed: true } })).statusCode, 403)
   current = AuthorizedActionContextSchema.parse({ ...actor(), actor: { actorType: 'agent', actorId: id } })
-  pilot = true
+  operator = true
   const beforeAgent = reads
   assert.equal((await app.inject({ url })).statusCode, 403)
   assert.equal(reads, beforeAgent)

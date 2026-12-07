@@ -1,0 +1,68 @@
+import { createRoot } from 'react-dom/client'
+import { createHashRouter, RouterProvider, useParams } from 'react-router-dom'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { FinanceCashAreaSchema } from '@nessie/schemas/finance-cash'
+import { makeMe } from '../live-entitlements/data'
+import { NavigationFixtureFrame } from '../support/NavigationFixtureFrame'
+import { CashListEditor } from '../../src/components/features/finance/cash/CashListEditor'
+import { CashWorkspace } from '../../src/components/features/finance/cash/CashWorkspace'
+import { BankWorkspace } from '../../src/components/features/finance/bank/BankWorkspace'
+import { GeneralLedgerWorkspace } from '../../src/components/features/finance/general-ledger/GeneralLedgerWorkspace'
+import { CashRecoveryAttention } from '../../src/components/features/finance/cash/CashRecoveryAttention'
+import { CashOperationLookup } from '../../src/components/features/finance/cash/CashOperationLookup'
+import { activateTeamContent } from '../../src/lib/team-content-context'
+import { AuthSessionContext, type AuthSessionContextValue } from '../../src/providers/auth-session-context'
+import { initializeLocalization } from '../../src/i18n/i18n'
+import '../../src/styles.css'
+
+if (!import.meta.env.DEV || !['localhost', '127.0.0.1'].includes(location.hostname)) throw Error('Local fixture only')
+const me = makeMe()
+me.user.superAdmin = true
+activateTeamContent({ apiOrigin: location.origin, userId: me.user.id, organizationId: me.context.organizationId, teamId: me.context.teamId })
+const scope = { organizationId: me.context.organizationId, teamId: me.context.teamId }
+const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+const today = '2026-11-03'
+const client = { get: async (path: string) => {
+  const { pathname, searchParams: params } = new URL(path, location.origin)
+  const area = params.get('area')
+  if (pathname === '/api/finance/cash') {
+    const status = params.get('receiptStatus')
+    const selectedReceiptStatus = status === 'auto' ? 'unposted' : status
+    return { ...scope, area, read: true, write: true, reconcile: true, preferredCurrency: 'GBP', page: 1,
+      total: area === 'receipts' ? 1 : 0, ...(selectedReceiptStatus && { selectedReceiptStatus }),
+      rows: area === 'receipts' ? [{ id: me.user.id, title: 'Printing', receiptStatus: selectedReceiptStatus ?? 'posted',
+        amount: '9.00', currency: 'GBP' }] : [] }
+  }
+  if (pathname.endsWith('/labels')) return { ...scope, write: true, labels: [] }
+  if (pathname.endsWith('/overview')) return { ...scope, balances: [], through: today }
+  if (pathname === '/api/finance/cash/reports') return { ...scope, page: Number(params.get('page')), total: 30,
+    sources: [], exports: [], balances: [], totals: [], reporting: null, canExport: false,
+    excludedMissingRate: 0, excludedOutOfRange: 0, period: { since: params.get('since'), until: params.get('until') } }
+  if (pathname.endsWith('/general-ledger/reports')) return { statement: null }
+  if (pathname.endsWith('/general-ledger')) return { ...scope, today, canWrite: false, canClose: false, accounts: [],
+    book: { id: me.user.id, currency: 'GBP', opensOn: '2026-01-01', closedThrough: null, throughSequence: '200' } }
+  if (pathname.endsWith('/history')) {
+    const before = params.get('before')
+    return { ...scope, rows: [], throughSequence: '200', next: !before ? '150' : before === '150' ? '100' : null }
+  }
+  if (pathname.endsWith('/operations/capability')) return { ...scope, available: true }
+  if (pathname.endsWith('/sources')) return { ...scope, rows: [], next: null }
+  if (pathname.endsWith('proposals')) return []
+  throw Error('Unsupported fixture read ' + pathname)
+} } as ApiClient
+const CashList = () => {
+  const { cashArea } = useParams()
+  return cashArea === 'reconciliation' ? <BankWorkspace /> : <CashWorkspace area={FinanceCashAreaSchema.parse(cashArea)} />
+}
+const router = createHashRouter([{ element: <NavigationFixtureFrame />, children: [
+  { path: '/finance/live/cash/:cashArea', element: <CashList /> },
+  { path: '/finance/live/cash/:cashArea/edit/:cashAction', element: <CashListEditor /> },
+  { path: '/finance/live/cash/operations', element: <CashOperationLookup /> },
+  { path: '/finance/live/month-end', element: <CashRecoveryAttention /> },
+  { path: '/finance/live/general-ledger/:ledgerArea', element: <GeneralLedgerWorkspace /> },
+] }])
+await initializeLocalization()
+createRoot(document.getElementById('root')!).render(<AuthSessionContext.Provider value={{ me } as AuthSessionContextValue}>
+  <QueryClientProvider client={queries}><ApiClientProvider client={client}><RouterProvider router={router} /></ApiClientProvider></QueryClientProvider>
+</AuthSessionContext.Provider>)

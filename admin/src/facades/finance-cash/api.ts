@@ -1,3 +1,4 @@
+import { markCashOperation } from './uncertain-operations'
 import type { ApiClient } from '@nessie/client-core'
 import { ApiClientError } from '@nessie/client-core'
 import { FINANCE_STATEMENT_MAX_BYTES, FinanceCashPageSchema, FinanceCashResultSchema, FinanceCashStatementInputSchema,
@@ -52,8 +53,18 @@ export async function submitFinanceOperation<Result extends { key: string }>(
     const saved = z.string().uuid().safeParse(readStored(slot))
     const key = saved.success ? saved.data : crypto.randomUUID()
     if (!saved.success && !writeStored(slot, key)) throw new Error('storage')
-    const result = parse(await api.post(path, { key, command }))
-    if (result.key !== key) throw new Error('unavailable')
+    const recoverable = ['cash', 'payables', 'classification', 'reporting'].includes(operation)
+    if (recoverable) markCashOperation(scope, key, true)
+    let result: Result
+    try {
+      result = parse(await api.post(path, { key, command }))
+      if (result.key !== key) throw new Error('unavailable')
+    } catch (error) {
+      if (recoverable && !saved.success && error instanceof ApiClientError && error.status >= 400 && error.status < 500
+        && error.status !== 408) markCashOperation(scope, key, false)
+      throw error
+    }
+    if (recoverable) markCashOperation(scope, key, false)
     // The write is saved. Page reads renew and retire while it is in flight; only a team change
     // (checked by runInAdmittedTeamContent) discards the receipt.
     removeStored(slot)

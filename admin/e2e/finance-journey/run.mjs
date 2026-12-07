@@ -21,7 +21,7 @@ assert.equal(crossSiteLaunch.status, 404, 'The local fixture does not start a se
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
 try {
   for (const width of [1280, 390]) {
-    const context = await browser.newContext({ viewport: { width, height: 900 }, acceptDownloads: true })
+    const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width === 390, acceptDownloads: true })
     const page = await context.newPage()
     const fileRequests = []
     page.on('response', response => {
@@ -38,9 +38,14 @@ try {
       await page.goto(origin + '/finance', { waitUntil: 'domcontentloaded' })
       await verifyReceiptLines(page, width)
       await page.goto(origin + '/finance', { waitUntil: 'domcontentloaded' })
-      const drafts = page.getByRole('button', { name: 'Invoice drafts', exact: true })
-        .or(page.getByRole('link', { name: 'Invoice drafts', exact: true })).first()
-      await drafts.click({ timeout: 240_000 })
+      await page.locator('[data-nessie-finance-navigation]:visible').getByRole('link', { name: 'Invoices', exact: true }).click()
+      if (new URL(page.url()).searchParams.get('tab') !== 'drafts') {
+        const tab = page.getByRole('tab', { name: 'Drafts', exact: true })
+        const picker = page.getByRole('button', { name: 'Invoices', exact: true })
+        await tab.or(picker).first().waitFor()
+        if (await tab.isVisible()) await tab.click()
+        else { await picker.click(); await page.getByRole('option', { name: 'Drafts', exact: true }).click() }
+      }
       const retained = page.getByRole('button', { name: 'Resume draft', exact: true }).first()
       await retained.waitFor()
       await retained.click()

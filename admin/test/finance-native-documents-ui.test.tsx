@@ -61,12 +61,12 @@ test('hidden and retired-team pages discard a held read without clearing the ori
     assert.deepEqual(ui.receipt, accepted)
   } finally { await ui.close() }
 })
-test('pilot retirement removes financial values and fences a pending response', async () => {
+test('team retirement removes financial values and fences a pending response', async () => {
   const ui = await mountNativeDocuments()
   try {
     await ui.waitFor(() => Boolean(ui.query.data))
     ui.hold(); await ui.cycle()
-    await ui.render({ ...ui.me, user: { ...ui.me.user, superAdmin: false } })
+    await ui.render({ ...ui.me, context: { ...ui.me.context, teamId: null } })
     ui.release(); await ui.flush()
     assert.equal(ui.query.data, undefined); assert.equal(ui.amounts.data, undefined)
   } finally { await ui.close() }

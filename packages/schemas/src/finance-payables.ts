@@ -98,3 +98,16 @@ export const FinancePayablePageSchema = z.object({
     adjustmentCount: z.number().int().nonnegative(), canVoid: z.boolean() }).nullable(),
 }).strict()
 export type FinancePayablePage = z.infer<typeof FinancePayablePageSchema>
+
+export const UnpaidBillQuerySchema = FinancePayableQuerySchema.pick({ page: true }).extend({
+  since: date.optional(), until: date.optional(),
+}).strict().refine(({ since, until }) => !since || !until || since <= until, { path: ['until'] })
+export type UnpaidBillQuery = z.infer<typeof UnpaidBillQuerySchema>
+export const UnpaidBillPageSchema = FinancePayablePageSchema.pick({
+  organizationId: true, teamId: true, page: true, count: true, balances: true,
+}).extend({
+  since: date.optional(), until: date.optional(),
+  bills: z.array(bill.pick({ id: true, reference: true, dueOn: true, total: true, due: true })
+    .extend({ supplierId: id, supplierName: z.string() })),
+})
+export type UnpaidBillPage = z.infer<typeof UnpaidBillPageSchema>

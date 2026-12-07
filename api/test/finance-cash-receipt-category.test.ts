@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { crc32 } from 'node:zlib'
 import { createReceiptCategoryFixture, png, receiptPdf } from './finance-cash-receipt-category.fixture.js'
 import { financeNamespaceDbAvailable } from './finance-clients-fixture.js'
 
@@ -214,5 +215,46 @@ test('missing providers, unreadable files, failures and roles stay actionable', 
       original: Buffer.from('plain text').toString('base64') })
     assert.equal(disguised.statusCode, 400)
     assert.equal(disguised.json().error.code, 'FINANCE_CASH_RECEIPT_FILE')
+  } finally { await f.close() }
+})
+
+test('scan reads printed fields before saving, checks edit permission and stores only reviewed values', { skip }, async () => {
+  const f = await createReceiptCategoryFixture()
+  try {
+    const path = '/api/finance/cash/receipts/scan'
+    // A valid seven-MiB private ancillary PNG chunk exercises both upload limits and metadata removal for vision.
+    const chunk = Buffer.alloc(7 * 1024 * 1024)
+    chunk.writeUInt32BE(chunk.length - 12)
+    chunk.write('npXt', 4)
+    chunk.write('private-camera-metadata', 8)
+    chunk.writeUInt32BE(crc32(chunk.subarray(4, -4)), chunk.length - 4)
+    const original = Buffer.concat([png.subarray(0, -12), chunk, png.subarray(-12)]).toString('base64')
+    const source = { filename: 'personal-photo.png', mime: 'image/png' as const, original }
+    f.state.actor = f.actors.reader
+    assert.equal((await f.post(path, source)).statusCode, 403)
+    assert.equal(f.stub.requests.length, 0)
+    f.state.actor = f.actors.writer
+    f.stub.reads({ ...taxi, vatAmount: '2.15' })
+    const response = await f.post(path, source)
+    assert.equal(response.statusCode, 200)
+    assert.deepEqual(response.json().data, { organizationId: f.org.id, teamId: f.team.id,
+      facts: { supplier: 'City Cabs', date: '2024-01-14', money: { currency: 'GBP', amount: '12.50' }, vatAmount: '2.15' } })
+    assert.ok(f.stub.requests[0]?.includes('data:image/jpeg;base64,'))
+    assert.ok(!f.stub.requests[0]?.includes(source.filename))
+    assert.equal(await f.db.financeCashBook.count({ where: { teamId: f.team.id } }), 0)
+    const command = { ...source, action: 'receipt' as const, date: taxi.date, label: 'Taxi', supplierId: null,
+      merchant: 'City Cabs Ltd', vatAmount: '2.08', money: { currency: 'GBP' as const, amount: '12.50' } }
+    const id = await f.save(command)
+    assert.equal(await f.save(command), id)
+    assert.equal((await f.send({ ...command, vatAmount: '2.15' })).statusCode, 409)
+    const detail = await f.detail(id)
+    assert.equal(detail.merchant, command.merchant)
+    assert.equal(detail.vatAmount, command.vatAmount)
+    assert.equal(detail.status, 'unposted')
+    const v2 = await f.app.inject({ url: '/api/finance/cash/receipts/' + id,
+      headers: { 'x-nessie-finance-receipt-detail': '2' } })
+    assert.equal(v2.json().data.contractVersion, 2)
+    assert.equal('vatAmount' in v2.json().data, false)
+    assert.equal('merchant' in v2.json().data, false)
   } finally { await f.close() }
 })

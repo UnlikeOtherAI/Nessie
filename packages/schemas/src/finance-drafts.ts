@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import { FinanceClientRefSchema, type FinanceClientRef } from './finance-clients.js'
 import { FinanceCurrencySchema, FinanceLineInputSchema, FinanceAcceptedLineSchema,
-  FINANCE_MONEY_POLICY_VERSION, FINANCE_CURRENCY_CATALOGUE_VERSION, type FinanceCurrency,
+  FINANCE_MONEY_POLICY_VERSION, FinanceCurrencyCatalogueVersionSchema,
+  financeCurrencyCatalogueFor, type FinanceCurrency,
   type FinanceLineInput } from './finance-money.js'
 
 export const FINANCE_DRAFT_CONTRACT_VERSION = 1 as const
@@ -93,9 +94,11 @@ export const FinanceDraftValidationSchema = z.object({ issueReadiness: z.literal
   reasons: z.array(z.enum(['jurisdiction_rules_unavailable', 'issuer_incomplete', 'bill_to_incomplete',
     'currency_missing', 'lines_missing'])).min(1), obligation: z.literal(false) }).strict()
 export const FinanceDraftPreviewSchema = z.object({ policyVersion: z.literal(FINANCE_MONEY_POLICY_VERSION),
-  currencyCatalogueVersion: z.literal(FINANCE_CURRENCY_CATALOGUE_VERSION), currency: FinanceCurrencySchema,
+  currencyCatalogueVersion: FinanceCurrencyCatalogueVersionSchema, currency: FinanceCurrencySchema,
   precision: z.number().int().min(0).max(3), lines: z.array(FinanceAcceptedLineSchema).max(1000),
   netAmount: z.string(), taxAmount: z.string(), grossAmount: z.string() }).strict()
+  .refine(value => value.currencyCatalogueVersion === financeCurrencyCatalogueFor(value.currency),
+    'Currency catalogue does not match preview currency')
 export const FinanceDraftReferenceObservationSchema = z.object({ reference: FinanceClientRefSchema,
   role: z.enum(['business', 'person']), authorityVersion: Text, schemaVersion: Text,
   recordVersion: Text.nullable(), observedAt: Time }).strict()

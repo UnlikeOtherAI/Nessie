@@ -1,3 +1,4 @@
+import { FinanceAccessDoorway } from '../FinanceTeamAccess'
 import { financeSettingsPath } from '../../../../navigation/finance-settings-paths'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -12,12 +13,14 @@ import { FinanceDataTable } from '../FinanceDataTable'
 import { LedgerSourceReferences } from './LedgerSourceReferences'
 import { FinanceFacts } from '../FinanceCatalogue'
 import { FinanceFieldControl } from '../FinanceFieldControl'
-import { PageBody } from '../../../shared/PageBody'
+import { FinanceListLayout } from '../FinanceListLayout'
+import { LedgerPager } from './LedgerPager'
+import { CashListPeriod } from '../cash/CashListPeriod'
 import { FormField } from '../../../shared/FormField'
-import { Input, Select } from '../../../shared/FormControls'
+import { Select } from '../../../shared/FormControls'
 import { FinanceFilterHeader } from '../FinanceFilterHeader'
 import { Icon } from '../../../primitives/icons'
-import { TabBar } from '../../../primitives/TabBar'
+import { FinanceViewTabs } from '../FinanceViewTabs'
 import { LedgerDrafts, LedgerJournalForm, LedgerPeriodForm,
   type Workspace } from './LedgerForms'
 import { LedgerProposals } from './LedgerProposals'
@@ -64,7 +67,7 @@ function LedgerChart({ workspace, canUse }: ActiveWorkspace) {
 function LedgerHistory({ workspace, canUse }: ActiveWorkspace) {
   const { t, i18n } = useTranslation('finance')
   const open = useOpenRoute()
-  const [params, setParams] = useSearchParams()
+  const [params] = useSearchParams()
   const query = ledgerHistoryParams(params)
   const history = useGeneralLedgerHistory(query.toString(), true)
   return <div className="grid gap-4">
@@ -77,16 +80,7 @@ function LedgerHistory({ workspace, canUse }: ActiveWorkspace) {
           const search = query.toString()
           if (history.canUse()) void open(journalPath(id) + (search ? '?' + search : ''))
         }} />
-      <div className="flex flex-wrap gap-2">
-        {params.has('before') && <button type="button" className={secondary} onClick={() => {
-          query.delete('before'); setParams(query, { replace: true })
-        }}>{t('ledger.newest')}</button>}
-        {history.data.next && <button type="button" className={secondary} onClick={() => {
-          if (!history.data) return
-          query.set('before', history.data.next!); query.set('throughSequence', history.data.throughSequence)
-          setParams(query, { replace: true })
-        }}>{t('ledger.older')}</button>}
-      </div>
+      <LedgerPager name="before" next={history.data.next} pin={history.data.throughSequence} canUse={history.canUse} />
     </> : <ReadStatus error={history.error} retry={history.refetch} />}
   </div>
 }
@@ -148,13 +142,7 @@ function LedgerSources({ workspace, canUse, selection, onChange }: ActiveWorkspa
             void open(journalPath(row.journalId) + snapshot)
           } else onChange({ selected: id })
         }} />
-      <div className="flex flex-wrap gap-2">
-        {after && <button type="button" className={secondary}
-          onClick={() => onChange({ after: null })}>{t('ledger.firstPage')}</button>}
-        {sources.data.next && <button type="button" className={secondary} onClick={() => {
-          if (sources.canUse()) onChange({ after: sources.data?.next ?? null })
-        }}>{t('ledger.nextPage')}</button>}
-      </div>
+      <LedgerPager name="after" next={sources.data.next} canUse={sources.canUse} />
     </> : <ReadStatus error={sources.error} retry={sources.refetch} />}
   </div>
 }
@@ -196,9 +184,19 @@ export function GeneralLedgerWorkspace() {
   const { t } = useTranslation('finance')
   const open = useOpenRoute()
   const query = useGeneralLedger()
-  const [sourceSelection, setSourceSelection] = useState<SourceSelection>({
-    kind: 'cash_entry', after: null, selected: null,
-  })
+  const sourceSelection: SourceSelection = {
+    kind: GeneralLedgerSourceKindSchema.safeParse(params.get('kind')).data ?? 'cash_entry',
+    after: params.get('after'), selected: params.get('selected'),
+  }
+  const setSourceSelection = (patch: Partial<SourceSelection>) => {
+    const next = new URLSearchParams(params)
+    if ('kind' in patch) for (const key of ['after', 'page', 'trail', 'selected']) next.delete(key)
+    for (const [key, value] of Object.entries(patch)) {
+      if (value) next.set(key, value)
+      else next.delete(key)
+    }
+    setParams(next, { replace: true })
+  }
   const [reverse, setReverse] = useState(false)
   const data = query.data
   const tab: LedgerTab = tabs.find(value => value === ledgerArea) ?? 'accounts'
@@ -208,17 +206,19 @@ export function GeneralLedgerWorkspace() {
   const historySearch = ledgerHistoryParams(new URLSearchParams(search)).toString()
   const back = journalId ? generalLedgerPath + '/history' + (historySearch ? '?' + historySearch : '')
     : '/finance'
-  const denied = <p role="status">{t('ledger.errors.denied')}</p>
+  const denied = <><p role="status">{t('ledger.errors.denied')}</p><FinanceAccessDoorway /></>
   const showJournal = ({ id }: { id: string }) => { void open(journalPath(id)) }
   const openTab = (value: LedgerTab) => {
-    if (query.canUse()) void open(value === 'accounts' ? generalLedgerPath : generalLedgerPath + '/' + value)
+    if (query.canUse()) void open(value === 'accounts' ? generalLedgerPath : generalLedgerPath + '/' + value, { replace: true })
   }
-  const updateHistoryFilter = (key: 'accountId' | 'from' | 'until', value: string) => {
+  const updateHistoryFilter = (patch: Record<string, string>) => {
     setParams(current => {
       const next = new URLSearchParams(current)
-      next.delete('before')
-      if (value) next.set(key, value)
-      else next.delete(key)
+      for (const key of ['before', 'page', 'trail']) next.delete(key)
+      for (const [key, value] of Object.entries(patch)) {
+        if (value) next.set(key, value)
+        else next.delete(key)
+      }
       return next
     }, { replace: true })
   }
@@ -229,15 +229,14 @@ export function GeneralLedgerWorkspace() {
           setSourceSelection({ kind: GeneralLedgerSourceKindSchema.parse(value), after: null, selected: null })} />
         : active && !journalId && tab === 'history' ? <>
           <FormField label={t('cash.account')}><Select value={params.get('accountId') ?? ''}
-            onChange={event => updateHistoryFilter('accountId', event.target.value)}>
+            onChange={event => updateHistoryFilter({ accountId: event.target.value })}>
             <option value="">{t('cashReports.allEntries')}</option>
             {active.workspace.accounts.map(account =>
               <option key={account.id} value={account.id}>{account.name}</option>)}
           </Select></FormField>
-          <FormField label={t('cash.from')}><Input type="date" value={params.get('from') ?? ''}
-            max={params.get('until') ?? undefined} onChange={event => updateHistoryFilter('from', event.target.value)} /></FormField>
-          <FormField label={t('cash.to')}><Input type="date" value={params.get('until') ?? ''}
-            min={params.get('from') ?? undefined} onChange={event => updateHistoryFilter('until', event.target.value)} /></FormField>
+          <CashListPeriod key={[params.get('from'), params.get('until')].join(':')}
+            since={params.get('from') ?? ''} until={params.get('until') ?? ''}
+            onApply={(from, until) => updateHistoryFilter({ from, until })} />
         </> : null}
         count={tab === 'sources' ? Number(sourceSelection.kind !== 'cash_entry')
           : Number(params.has('accountId')) + Number(params.has('from') || params.has('until'))}
@@ -245,12 +244,12 @@ export function GeneralLedgerWorkspace() {
           if (tab === 'sources') setSourceSelection({ kind: 'cash_entry', after: null, selected: null })
           else {
             const next = new URLSearchParams(params)
-            for (const key of ['accountId', 'from', 'until', 'before']) next.delete(key)
+            for (const key of ['accountId', 'from', 'until', 'before', 'page', 'trail']) next.delete(key)
             setParams(next, { replace: true })
           }
         }} title={t('ledger.' + title)} leading={<Icon name="credits" size="lg" />}
         onBack={() => { void open(back) }} />
-      <PageBody className="[overflow-wrap:anywhere]">
+      <FinanceListLayout>
         {data && pathname === generalLedgerPath && <LedgerProposals proposalId={params.get('proposal') ?? undefined}
           bookId={data.book?.id} canWrite={data.canWrite} canClose={data.canClose}
           canUse={query.canUse} onCompleted={query.refetch} />}
@@ -263,13 +262,12 @@ export function GeneralLedgerWorkspace() {
         </> : newJournal ? (data.canWrite ? <LedgerJournalForm book={active.workspace.book} today={data.today}
             accounts={data.accounts} canUse={query.canUse} onSaved={showJournal} /> : denied)
           : journalId ? <LedgerJournal id={journalId} {...active} reverse={reverse}
-            showReverse={() => setReverse(true)} /> : <div className="grid gap-4">
-            <TabBar ariaLabel={t('ledger.title')} size="sm" touchTarget role="radiogroup" value={tab}
-              items={tabs.map(value => ({ value, label: t('ledger.' + value) }))} onChange={openTab} />
+            showReverse={() => setReverse(true)} /> : <FinanceViewTabs label={t('ledger.title')} value={tab}
+              items={tabs.map(value => ({ value, label: t('ledger.' + value) }))} onChange={openTab}>
             {tab === 'accounts' && <LedgerChart {...active} />}
             {tab === 'history' && <LedgerHistory {...active} />}
             {tab === 'sources' && <LedgerSources {...active} selection={sourceSelection}
-              onChange={patch => setSourceSelection(current => ({ ...current, ...patch }))} />}
+              onChange={setSourceSelection} />}
             {tab === 'close' && <>
               <p>{data.book?.closedThrough
                 ? t('ledger.currentClose', { date: data.book.closedThrough })
@@ -280,8 +278,8 @@ export function GeneralLedgerWorkspace() {
               {data.canClose ? <LedgerPeriodForm action="close" book={active.workspace.book} today={data.today}
                 canUse={query.canUse} onSaved={query.refetch} /> : denied}
             </>}
-          </div>}
-      </PageBody>
+          </FinanceViewTabs>}
+      </FinanceListLayout>
     </div>
   </LedgerDrafts>
 }

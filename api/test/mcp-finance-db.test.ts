@@ -457,7 +457,7 @@ dbTest('Finance over the real MCP endpoint: reads, preparation, person steps and
       const credential = await prisma.agentAccessCredential.findUniqueOrThrow({
         where: { id: fixture.credentialIds.full } })
       await prisma.user.update({ where: { id: credential.userId }, data: { superAdmin: false } })
-      await refused('nessie_finance_cash_list', { query: { area: 'accounts' } }, 'FINANCE_NATIVE_PILOT_DENIED')
+      await ok('nessie_finance_cash_list', { query: { area: 'accounts' } })
       await prisma.user.update({ where: { id: credential.userId }, data: { superAdmin: true } })
     })
 

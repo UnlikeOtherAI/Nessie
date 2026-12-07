@@ -4,7 +4,8 @@ Use the repository-pinned pnpm on Maxis after a bounded resource reservation. Ru
 
 | Task and filters | Scope |
 | --- | --- |
-| test:finance-cash --filter=@nessie/api | PostgreSQL-backed accounts, transfers and reversals, [receipts and matching](../finance-cash-receipts.md), classification, supplier bills, read-only bank consent, provider data and disconnection, [bank reconciliation](../finance-bank-reconciliation.md), [scheduled entries](../finance-cash-schedules.md), exchange rates and frozen period reports |
+| test:finance-payroll-records --filter=@nessie/api | [Payroll records](../finance-payroll-records.md), scoped grants, exact amounts, retries, corrections and payslip downloads |
+| test:finance-cash --filter=@nessie/api | PostgreSQL-backed accounts, transfers and reversals, [receipts and matching](../finance-cash-receipts.md), classification, supplier bills, read-only bank consent, provider data and disconnection, [bank reconciliation](../finance-bank-reconciliation.md), [scheduled entries](../finance-cash-schedules.md), exchange rates, frozen period reports and [monthly accountant packages](../finance-accountant-package.md) |
 | test:finance-cash --filter=@nessie/admin | Shared view models for scheduled entries, supplier bills and period reports |
 | test:finance-page-help --filter=@nessie/admin | Page-specific Help, translated control names, and page assistant routing and privacy |
 | test:finance-general-ledger --filter=@nessie/api | Balanced journals, hard cutoff, reversal, source deduplication, immutable audit, statement ties, and pinned account activity and downloads in PostgreSQL |
@@ -49,7 +50,13 @@ actual Finance routes, signed selected-team admission, PostgreSQL and filesystem
 originals. Start the dedicated companion first. See the
 [Finance journey with PostgreSQL and FileService](../finance-postgres-journey.md).
 Run the admin's `test:e2e:finance-bank` and `test:e2e:finance-payables` for the
-bank and supplier screens at desktop and phone widths.
+bank and supplier screens at desktop and phone widths. Under Suppliers, the Bills
+tab opens `/finance/live/cash/suppliers/bills`. Its protected
+`GET /api/finance/cash/payables/unpaid` reader filters by inclusive due dates
+(`since`, `until`) before paging. Balances include all recorded adjustments,
+including those recorded after the due-date window. Totals cover all matching
+unpaid bills, grouped by currency. The supplier-specific history still includes
+settled and voided bills. Each unpaid row opens the same bill detail and source.
 
 The local headless test:e2e:finance-drafts command verifies the retained draft inventory/editor/recovery through the real router at desktop and phone widths. Set FINANCE_DRAFTS_SHOTS_DIR to an absolute external directory; see [draft surface](../finance-drafts-live.md).
 
@@ -94,3 +101,28 @@ The bounded test:finance-native-setup --filter=@nessie/api gate selects core com
 issuer/series, first-setup reconciliation and actual two-waiter UUID/team-scope cases.
 Run the document, credit, authority and finalization gates separately from setup. Use an
 exclusive clients_finance database with the current Prisma migrations applied.
+
+The API native-access gate also exercises selected-team cash role assignment, operation limits,
+independent denials, cross-team and self-assignment refusal, and withdrawal on PostgreSQL.
+
+
+
+The cash list workspace journey runs with `node admin/e2e/finance-journey/list-workspaces.mjs` on dictator.
+It drives the production router with a synthetic team at 1280 and 390 pixels. It covers editor links, reload,
+Stay and Discard, unapplied date changes, receipt status, bank and report panels, and cursor paging across a reload.
+Set `NAV_E2E_ADMIN_PORT` to an unused worktree port and `FINANCE_LIST_SHOTS_DIR` to capture the bank and report views.
+
+Cash editor links end in `/edit/:cashAction` under their owning list or account, schedule or template.
+The current team read determines which actions can open and submit. Private form values stay in memory.
+Receipt inventory accepts `receiptStatus=auto|unposted|posted|voided`; an omitted status reads every receipt.
+Automatic selection prefers awaiting entries in the searched period. All filtering precedes pagination.
+Classification requests opt into live actor names with `attribution=names`. Month end shows unconfirmed cash
+operations from this viewer and team on this device. Looking up a key rechecks recovery and target access and
+preserves the command's replay key.
+
+
+### Payroll policy translations
+
+Run `node --import tsx --test scripts/payroll-policy-localization.test.mjs` from the repository root.
+The check applies each admin locale to the dated EU and UK country forms. It checks conditional fields,
+explicit confirmations, typed option values and refusal messages with language fallback disabled.

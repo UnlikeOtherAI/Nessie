@@ -29,6 +29,8 @@
     "assistant": "Assistant de page"
   },
   "common": {
+    "bankMatch": "Une ligne de relevé rapprochée est liée à une ou plusieurs opérations. Une ligne non rapprochée reste à associer.",
+    "ledgerPosting": "Une écriture comptable reprend ce document. Pour un document à vérifier, il reste à décider de sa comptabilisation.",
     "search": "Filtre la liste pendant la saisie. Les flèches sous la liste changent de page.",
     "access": "Finances n’affiche que les données de cette équipe que vous pouvez lire. Si une page ou un bouton manque, votre accès ne l’inclut pas.",
     "assistant": "L’assistant de page peut expliquer ces étapes et vous aider à trouver la page. Il ne peut pas lire les noms, montants ou fichiers affichés ici."
@@ -70,7 +72,7 @@
   },
   "receipts": {
     "summary": "Les reçus de dépenses : le fichier d’origine et l’état de comptabilisation.",
-    "add": "Choisissez « {{original}} » (PDF, JPEG ou PNG jusqu’à 5 Mio), puis saisissez « {{description}} », « {{date}} », « {{currency}} » et « {{amount}} ». « {{number}} » et « {{supplier}} » sont facultatifs.",
+    "add": "Choisissez « {{original}} » (PDF, JPEG ou PNG jusqu’à 10 Mio), puis saisissez « {{description}} », « {{date}} », « {{currency}} » et « {{amount}} ». « {{number}} » et « {{supplier}} » sont facultatifs.",
     "suggestion": "Le formulaire présélectionne « {{skip}} ». Choisissez « {{suggest}} » pour demander une suggestion après l’enregistrement du reçu. Ouvrez le reçu enregistré pour vérifier et confirmer la catégorie.",
     "open": "Comptabiliser la dépense, modifier, lier ou annuler le reçu.",
     "clientPayments": "Ces reçus sont des dépenses. L’argent reçu des clients se saisit dans « {{settlements}} ».",
@@ -94,6 +96,8 @@
     "categoryChange": "Choisissez une autre catégorie, puis sélectionnez « {{save}} ». Si la dépense est répartie entre plusieurs catégories, ouvrez sa transaction et utilisez « {{edit}} »."
   },
   "suppliers": {
+    "unpaid": "Consultez les factures impayées de tous les fournisseurs de votre équipe, par ordre d’échéance.",
+    "dueRange": "Filtrez par date d’échéance pour voir le total dû dans chaque devise sur la période.",
     "summary": "Les personnes et entreprises que l’équipe paie.",
     "add": "Saisissez « {{name}} » et, si utile, « {{reference}} ».",
     "open": "Affiche les factures du fournisseur et le reste à payer."

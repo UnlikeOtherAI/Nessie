@@ -29,6 +29,8 @@
     "assistant": "Asistente de página"
   },
   "common": {
+    "bankMatch": "Una línea conciliada del extracto está vinculada a una o más transacciones. Una línea sin conciliar aún necesita vincularse.",
+    "ledgerPosting": "Un asiento contable incluye este registro. Si está listo para revisión, aún falta decidir si se contabiliza.",
     "search": "Filtra la lista mientras escribe. Las flechas bajo la lista cambian de página.",
     "access": "Finanzas muestra solo los datos de este equipo que usted puede leer. Si falta una página o un botón, su acceso no lo incluye.",
     "assistant": "El asistente de página puede explicar estos pasos y ayudarle a encontrar la página. No puede leer los nombres, importes ni archivos que se muestran aquí."
@@ -70,7 +72,7 @@
   },
   "receipts": {
     "summary": "Recibos de gastos: el archivo original y si el gasto está registrado.",
-    "add": "Elija «{{original}}» (PDF, JPEG o PNG de hasta 5 MiB) y rellene «{{description}}», «{{date}}», «{{currency}}» y «{{amount}}». «{{number}}» y «{{supplier}}» son opcionales.",
+    "add": "Elija «{{original}}» (PDF, JPEG o PNG de hasta 10 MiB) y rellene «{{description}}», «{{date}}», «{{currency}}» y «{{amount}}». «{{number}}» y «{{supplier}}» son opcionales.",
     "suggestion": "El formulario empieza con «{{skip}}». Elija «{{suggest}}» para pedir una sugerencia después de guardar el recibo. Abra el recibo guardado para revisar la categoría y confirmarla.",
     "open": "Registrar el gasto, editar, vincular o anular el recibo.",
     "clientPayments": "Estos recibos son gastos. El dinero recibido de clientes se registra en «{{settlements}}».",
@@ -94,6 +96,8 @@
     "categoryChange": "Elige una nueva categoría y selecciona «{{save}}». Si el gasto está dividido entre varias categorías, abre su transacción y usa «{{edit}}»."
   },
   "suppliers": {
+    "unpaid": "Vea las facturas pendientes de todos los proveedores de su equipo por orden de vencimiento.",
+    "dueRange": "Filtre por fecha de vencimiento para ver el total pendiente en cada moneda en ese periodo.",
     "summary": "Las personas y empresas a las que paga el equipo.",
     "add": "Rellene «{{name}}» y, si ayuda, «{{reference}}».",
     "open": "Muestra las facturas del proveedor y lo que falta por pagar."

@@ -3,8 +3,12 @@ import financeNativeIssuer from './financeNativeIssuer.json'
 import financeNativeDocuments from './financeNativeDocuments.json'
 import financeNativeActions from './financeNativeActions.json'
 import financeNativeSettlements from './financeNativeSettlements.json'
+import financePayroll from './financePayroll.json'
+import payrollTime from './payrollTime.json'
 import financeNativeSummary from './financeNativeSummary.json'
 import financeNativeDelivery from './financeNativeDelivery.json'
+import payrollPolicy from './payrollPolicy.json'
+import payrollImport from './payrollImport.json'
 import finance from './finance.json'
 import financeHelp from './financeHelp.json'
 import platformSkills from './platformSkills.json'
@@ -94,6 +98,8 @@ export default {
   financeNativeDocuments,
   financeNativeActions,
   financeNativeSettlements,
+  financePayroll,
+  payrollTime,
   financeNativeSummary,
   financeNativeDelivery,
   hubspotSync,
@@ -159,8 +165,10 @@ export default {
   outreachTemplates,
   dev,
   teamCalendar,
+  payrollPolicy,
   finance,
   financeHelp,
+  payrollImport,
   tables,
   tablesGrid,
   tablesQuery,

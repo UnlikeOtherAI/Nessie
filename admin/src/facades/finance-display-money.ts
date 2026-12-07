@@ -2,8 +2,11 @@ import { FINANCE_CURRENCY_PRECISION, type FinanceMoney } from '@nessie/schemas/f
 
 /** Preserve exact decimal digits while applying the locale's grouping, digits and sign. */
 export function formatFinanceDisplayMoney({ amount, currency }: FinanceMoney, locale: string): string {
+  return formatExactCurrency(amount, currency, FINANCE_CURRENCY_PRECISION[currency], locale)
+}
+
+export function formatExactCurrency(amount: string, currency: string, precision: number, locale: string): string {
   const [whole = '0', fraction = ''] = amount.split('.')
-  const precision = FINANCE_CURRENCY_PRECISION[currency]
   const integer = BigInt(whole)
   const formatter = new Intl.NumberFormat(locale, {
     minimumFractionDigits: precision, maximumFractionDigits: precision,
