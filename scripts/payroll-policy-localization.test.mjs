@@ -3,8 +3,8 @@ import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { createInstance } from 'i18next'
 import { LANGUAGES } from '../admin/src/i18n/languages.ts'
-import { localizePayrollField, localizePayrollRefusal } from '../admin/src/features/payroll/policy-localization.ts'
-import { regionalRefusalKeys } from '../admin/src/features/payroll/policy-refusal-keys.ts'
+import { localizePayrollField, localizePayrollRefusal } from '../admin/src/components/features/finance/payroll/policy-localization.ts'
+import { regionalRefusalKeys } from '../admin/src/components/features/finance/payroll/policy-refusal-keys.ts'
 import { payrollPolicy } from '../packages/schemas/src/finance-payroll/live/registry.ts'
 
 const countries = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE GB'.split(' ').sort()
