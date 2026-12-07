@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Upload and update Nessie documents from a terminal",
+  "changes": [
+    "Upload local files, including HTML and wireframe packages, to Documents in one command.",
+    "Keep a ZIP as an archive or also extract its files into a folder. Publish edits to the same document and keep its version history."
+  ]
+}
