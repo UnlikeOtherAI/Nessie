@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { starterWireframe } from '@nessie/schemas'
+import { API_URL } from '../navigation/lib/config.mjs'
 import { interactiveSwitch } from './workbench.mjs'
 
 // Disable document SSE to require the authenticated activity WebSocket for both remote MCP writes.
-export async function verifyRemoteWindow({ browser, adminUrl, call, token, space, html, saved, bytes, mcp }) {
+export async function verifyRemoteWindow({ browser, adminUrl, call, token, space, html, saved, mcp }) {
   const context = await browser.newContext()
   try {
     await context.addInitScript(value => {
@@ -44,32 +45,56 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
       assert.equal(receipt.persisted, true)
       return receipt.version
     }
+    const latest = async () => {
+      const { latestVersion } = await call(`/api/knowledge-base/pages/${html.id}`)
+      const response = await fetch(`${API_URL}/api/knowledge-base/pages/${html.id}/versions/${latestVersion.id}/download`,
+        { headers: { authorization: `Bearer ${token}` } })
+      return { id: latestVersion.id, text: await response.text() }
+    }
+    const savedWhen = async (test, what) => {
+      for (let attempt = 0; attempt < 80; attempt += 1) {
+        const current = await latest()
+        if (test(current.text)) return current
+        await new Promise(done => setTimeout(done, 250))
+      }
+      throw new Error(`never saved: ${what}`)
+    }
+    // A writer elsewhere re-reads and tries again when the person's own save got in first, as an agent would.
+    const saveOnLatest = async (change) => {
+      let failure
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        const current = await latest()
+        try { return await save(current.id, change(current.text)) } catch (error) { failure = error }
+      }
+      throw failure
+    }
     const received = activity.waitForEvent('framereceived', { predicate: frame => {
       const event = JSON.parse(String(frame.payload))
       return event.event === 'directory.updated' && event.data.id === html.id
     } })
     const start = performance.now()
-    const [version] = await Promise.all([
+    await Promise.all([
       save(saved.latestVersion.id, { find: 'Edited visually', replace: 'First remote edit' }), received,
     ])
     await prototype.getByText('First remote edit', { exact: true }).waitFor()
     console.log(`standalone HTML WebSocket refresh: ${Math.round(performance.now() - start)} ms from write request`)
 
+    // Text typed on the page saves by itself, and a version saved elsewhere meanwhile keeps its own change.
     await toggle.click()
     await page.getByRole('button', { name: 'Edit text' }).click()
     await visual.locator('p').fill('Local draft')
-    const changed = page.waitForResponse(async response => {
-      if (!response.ok() || new URL(response.url()).pathname !== `/api/knowledge-base/directory/pages/${html.id}`) {
-        return false
-      }
-      const latest = (await response.json()).data.page.latestVersion?.id
-      return Boolean(latest && latest !== version.id)
-    })
-    const contentBase64 = Buffer.from(bytes.replace('Edited visually', 'Second remote edit')).toString('base64')
-    const [metadata, second] = await Promise.all([changed, save(version.id, { contentBase64 })])
-    assert.equal((await metadata.json()).data.page.latestVersion.id, second.id)
-    assert.equal(await visual.locator('p').innerText(), 'Local draft')
-    await page.getByRole('button', { name: 'Discard', exact: true }).click()
+    await savedWhen(text => text.includes('>Local draft</p>') && text.includes('Report title'), 'the page edit')
+    await visual.locator('p').press('End')
+    await page.keyboard.type(', still typing')
+    const second = await saveOnLatest(text => ({ contentBase64: Buffer.from(
+      text.replace(/Report title[^<]*/, 'Second remote edit')).toString('base64') }))
+    assert.ok(second.id)
+    // The page holds still under the person typing on it; what they type next lands on top of the remote heading.
+    await page.keyboard.type(' again')
+    await savedWhen(text => text.includes('Second remote edit') && text.includes('Local draft, still typing again'),
+      'both the remote heading and the typing on the page')
+    assert.equal(await visual.locator('p').innerText(), 'Local draft, still typing again')
+    await page.getByRole('button', { name: 'Edit text' }).click()
     await visual.getByText('Second remote edit', { exact: true }).waitFor()
     await toggle.click()
     await prototype.getByText('Second remote edit', { exact: true }).waitFor()
@@ -83,7 +108,7 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
     await page.evaluate(() => window.closeActivity())
     await disconnected
     try {
-      await save(second.id, { find: 'Second remote edit', replace: 'Saved while disconnected' })
+      await saveOnLatest(() => ({ find: 'Second remote edit', replace: 'Saved while disconnected' }))
     } finally {
       gate.resolve()
     }

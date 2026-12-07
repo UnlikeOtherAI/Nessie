@@ -13,9 +13,11 @@ import { useApiClient } from '../../../providers/ApiClientProvider'
 import { Icon } from '../../primitives/icons'
 import { Skeleton } from '../../primitives/Skeleton'
 import { ColumnEdgeResizer } from '../../shared/ColumnEdgeResizer'
+import { useCollaborationPresence, type CollaborationPresence } from '../../shared/presence/useCollaborationPresence'
 import { usePanePresent } from '../../shared/presence/usePanePresent'
-import { HtmlWorkbench, type SavedHtmlVersion } from './html/HtmlWorkbench'
-import { adoptHtmlVersion, emptyHtmlSession, ownHtmlVersion, type HtmlVersionText } from './html/html-session'
+import { HtmlWorkbench } from './html/HtmlWorkbench'
+import { adoptHtmlVersion, emptyHtmlSession, ownHtmlVersion } from './html/html-session'
+import type { SaveHtml } from './html/useHtmlAutosave'
 
 const MAX_HTML_BYTES = 8 * 1024 * 1024
 /** The chat stands beside the file only where both stay usable; narrower, it covers the file. */
@@ -36,49 +38,51 @@ type Props = {
   canWrite: boolean
   downloadPath: string
   onClosePreview: () => void
-  /** Saves the text as the file's next version and resolves to that version. */
-  onSave?: (html: string, baseVersionId: string) => Promise<SavedHtmlVersion>
+  /** One autosave of the file; `seal` ends the sitting. Resolves to the version written. */
+  onSave?: SaveHtml
   page: KnowledgePageRecord
   pages: KnowledgePageRecord[]
   previewOpen: boolean
   token: string | null
 }
 
-type Base = Pick<Props, 'downloadPath' | 'page' | 'pages'>
-
 /**
  * An HTML file as a place to work on it: the designer's chat on the left and
  * the page, its code or both on the right. The chat belongs to the file, not
  * to one version of it, so it stays as it is while versions come and go.
+ *
+ * Everybody in the file is on its live lane: a version anybody saves, the
+ * designer included, arrives in place, and the presence strip says who is
+ * here and who is changing the file (docs/standards/collaboration-presence.md).
  */
 export const HtmlFileViewer = (props: Props) => {
   const { t } = useTranslation('knowledgeContent')
   const [interactive, setInteractive] = useState(false)
-  const [editBase, setEditBase] = useState<Base | null>(null)
-  const [busy, setBusy] = useState(false)
+  const [editing, setEditing] = useState(false)
   const cache = useQueryClient()
   const api = useApiClient()
   const [host, setHost] = useState<HTMLDivElement | null>(null)
   const present = usePanePresent(host)
-  const [clientId] = useState(() => crypto.randomUUID())
-  const refresh = () => { void refreshKnowledgeDirectory(cache, api, {
-    kind: 'knowledge-page', id: props.page.id, spaceId: props.page.spaceId,
-  }).catch(() => undefined) }
-  useDocumentLiveLane({
-    clientId, enabled: (present || props.previewOpen) && !props.page.publishedReadOnly,
-    pageId: props.page.id, onOpen: refresh, onClose: () => {},
-    onEvent: event => { if (event.event === 'file.changed') refresh() },
+  const { page } = props
+  const refresh = useCallback(() => { void refreshKnowledgeDirectory(cache, api, {
+    kind: 'knowledge-page', id: page.id, spaceId: page.spaceId,
+  }).catch(() => undefined) }, [api, cache, page.id, page.spaceId])
+  const [laneStatus, setLaneStatus] = useState<'connecting' | 'live' | 'offline'>('connecting')
+  const lane = (present || props.previewOpen) && !page.publishedReadOnly
+  const presence = useCollaborationPresence({
+    canWrite: props.canWrite, lane: 'external', laneStatus,
+    location: { anchor: null, mode: editing ? 'editing' : 'viewing' },
+    resourceId: lane ? page.id : undefined, surface: 'document',
   })
-
-  // Unsaved work keeps the listing it started from as well as its version.
-  const latest = useRef(props)
-  latest.current = props
-  const holdVersion = useCallback((held: boolean) => {
-    const { downloadPath, page, pages } = latest.current
-    setEditBase(held ? { downloadPath, page, pages } : null)
-    setBusy(held)
-  }, [])
-  const current = editBase ? { ...props, ...editBase } : props
+  useDocumentLiveLane({
+    clientId: presence.clientId, enabled: lane, pageId: page.id,
+    onClose: () => setLaneStatus('offline'),
+    onOpen: () => { setLaneStatus('live'); presence.rejoin(); refresh() },
+    onEvent: event => {
+      presence.feed(event)
+      if (event.event === 'file.changed') refresh()
+    },
+  })
 
   // Beside the file the chat is there unless the person put it away, and that choice is
   // remembered. Where it would cover the file it opens only when asked for.
@@ -101,10 +105,10 @@ export const HtmlFileViewer = (props: Props) => {
   }
   useLocalBack({ active: chatShown && !beside, id: 'overlay:html-agent', label: t('htmlWorkbench.agent.back'),
     onBack: () => setCoverOpen(false), priority: 40 })
-  // The designer starts from the saved file, so work in progress is saved as the person turns to ask.
-  const save = useRef<(() => Promise<void>) | null>(null)
+  // The designer reads the saved file, so what was just typed goes out as the person turns to ask.
+  const flush = useRef<(() => void) | null>(null)
   const saveBeforeAsking = (event: FocusEvent<HTMLElement>) => {
-    if (event.target.matches('textarea, input, [contenteditable="true"], [role="textbox"]')) void save.current?.()
+    if (event.target.matches('textarea, input, [contenteditable="true"], [role="textbox"]')) flush.current?.()
   }
   const setRoot = useCallback((element: HTMLDivElement | null) => { setHost(element); fitRef(element) }, [fitRef])
 
@@ -122,9 +126,6 @@ export const HtmlFileViewer = (props: Props) => {
             <Icon name="x" size="sm" />
           </button>
         </div>}
-        {busy ? <p className="html-studio-notice" data-testid="design-conversation-notice" role="status">
-          {t('htmlWorkbench.agent.unsaved')}
-        </p> : null}
         <Suspense fallback={<Skeleton className="p-4" label={t('wireframe.openingChat')} variant="feed" />}>
           <DesignConversation html pageId={props.page.id} onClose={() => showChat(false)} />
         </Suspense>
@@ -136,56 +137,45 @@ export const HtmlFileViewer = (props: Props) => {
         }} /> : null}
     </aside> : null}
     <div className="html-studio-main">
-      <HtmlFileSession {...current} interactive={interactive} onBusyChange={holdVersion}
+      <HtmlFileSession {...props} interactive={interactive} onConflict={refresh} onEditingChange={setEditing}
         chat={props.agent ? { shown: chatShown, onToggle: () => showChat(!chatShown) } : undefined}
-        onInteractiveChange={setInteractive} saveHandle={save} />
+        flushHandle={flush} onInteractiveChange={setInteractive} presence={lane ? presence : undefined} />
     </div>
   </div>
 }
 
 type SessionProps = Props & {
   chat?: { shown: boolean; onToggle: () => void }
+  flushHandle: { current: (() => void) | null }
   interactive: boolean
-  onBusyChange: (busy: boolean) => void
+  onConflict: () => void
+  onEditingChange: (editing: boolean) => void
   onInteractiveChange: (interactive: boolean) => void
-  saveHandle: { current: (() => Promise<void>) | null }
+  presence?: CollaborationPresence
 }
 
 /**
  * The file while it is open. It shows one version's text and moves to the next
- * when that has arrived: the page and the code change in place, with no
- * reload, and never under unsaved work (`html-session.ts`).
+ * the moment that has arrived: the page and the code change in place, with no
+ * reload, and what the person was typing goes on top (`html-session.ts`).
  */
-function HtmlFileSession({ downloadPath, onBusyChange, ...props }: SessionProps) {
+function HtmlFileSession({ downloadPath, ...props }: SessionProps) {
   const { t } = useTranslation('knowledgeContent')
   const [session, setSession] = useState(emptyHtmlSession)
   const [failed, setFailed] = useState(false)
-  const busy = useRef(false)
   const head = props.page.latestVersion
-  const arrive = useCallback((arrived: HtmlVersionText) => {
-    setFailed(false)
-    setSession((now) => adoptHtmlVersion(now, arrived, busy.current))
-  }, [])
-  // A version that arrived under unsaved work is taken up when that work is saved or discarded.
-  const waiting = useRef<HtmlVersionText | null>(null)
-  const report = useCallback((next: boolean) => {
-    busy.current = next
-    onBusyChange(next)
-    const held = waiting.current
-    if (!next && held) setSession((now) => adoptHtmlVersion(now, held, false))
-  }, [onBusyChange])
 
-  const { shown } = session
+  const { passed, shown } = session
+  // A version this viewer saved itself, or has moved past, has nothing to download.
+  const needed = head && head.id !== shown?.id && !passed.has(head.id)
   return <>
-    {head ? <HtmlVersionLoader key={downloadPath} path={downloadPath} token={props.token}
+    {needed ? <HtmlVersionLoader key={downloadPath} path={downloadPath} token={props.token}
       onFailed={() => setFailed(true)}
       onText={(text) => {
-        const arrived = { id: head.id, versionNumber: head.versionNumber, text }
-        waiting.current = arrived
-        arrive(arrived)
+        setFailed(false)
+        setSession((now) => adoptHtmlVersion(now, { id: head.id, versionNumber: head.versionNumber, text }))
       }} /> : null}
-    {shown ? <HtmlWorkbench {...props} baseline={shown.text} baseVersionId={shown.id}
-      baseVersionNumber={shown.versionNumber} onBusyChange={report}
+    {shown ? <HtmlWorkbench {...props} version={shown}
       onSaved={(version, text) => setSession((now) => ownHtmlVersion(now, { ...version, text }))} />
       : failed || !head
         ? <p className="py-12 text-center text-sm text-[color:var(--danger-text)]" role="alert">{t('htmlLoadError')}</p>

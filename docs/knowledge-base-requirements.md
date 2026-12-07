@@ -705,25 +705,35 @@ preview in a full-size dialog. The file is worked on in the whole pane, so its
 actions sit in the screen header, as a wireframe's do, rather than in the
 floating bar other files use; **Comments** there scrolls to the comments below
 the workbench. The bar is one row: **Chat**, the three views, the width and
-the **Interactive** switch on the left; the version, **Edit text** and the
-save buttons on the right. A note about the page itself, such as the Edit
+the **Interactive** switch on the left; who is editing, the presence strip,
+the version or the save line, and **Edit text** on the right. A note about the page itself, such as the Edit
 text hint, is shown on the page. The editor is CodeMirror,
 loaded when Code is first opened: line numbers, colours for HTML, CSS and
 JavaScript taken from the palette in use, find and replace, undo, tag
-completion and Ctrl/Cmd+S. It draws only the lines on screen, so a file near
+completion, and Ctrl/Cmd+S to save at once. It draws only the lines on screen, so a file near
 the 8 MiB limit opens like a small one. A reader without write access gets the
 same views with a read-only editor.
-A writer has one draft, changed in the code or with **Edit text**, which makes
-the page itself editable in Preview. A page edit replaces the inside of the
+A writer changes the file in the code or with **Edit text**, which makes the
+page itself editable in Preview, and saves nothing by hand
+(`html/useHtmlAutosave.ts`). A change is saved a second after the typing rests,
+at once on Ctrl/Cmd+S, when the cursor leaves the code and when the person
+turns to the chat; the bar says "Saving…" and "Saved", then shows the version
+again. The saves of one sitting fold into one version through the
+file-version route's `version` field, as the Markdown editor's do
+(`version-collapse.ts`), and leaving the file seals it. A page edit replaces the inside of the
 source's `<body>` and leaves every other byte as written, scripts and event
 attributes included (`replaceHtmlBody`); a file whose body tags cannot be found
-in its text is written whole from the parsed document. The bar shows the
-file's version, or **Discard** and **Save version** once something is unsaved,
-with "Unsaved changes to version N" as the save button's tooltip and for a
-screen reader. A save appends a file version
-against the version the draft started from and returns that version, so the
-viewer keeps its editor, cursor, scroll position and undo history; only a
-version somebody else wrote reloads it, and never under an unsaved draft.
+in its text is written whole from the parsed document. A version somebody else
+saved, a colleague or the designer, arrives in place the moment it is saved
+(`html/html-session.ts`): the editor keeps its cursor, scroll position and undo
+history, and a page being typed on holds still. What the person typed since
+their own last save goes on top of it. Each change is read as the stretch of
+text it replaced; when the two stretches are apart both are kept
+(`html/html-merge.ts`), and when they meet the person's own words stand and
+the other version stays in the history. Everybody in the file is on its live
+lane and in the bar's presence strip; a writer typing in the code or on the
+page is named as editing in their presence colour, and so is the designer
+while it saves ([collaboration presence](standards/collaboration-presence.md)).
 A writer in a browser has the designer's chat on the left of the file
 (`HtmlFileViewer.tsx`, `.html-studio`): the person's own conversation with the
 Wireframe Designer, the same `DesignConversation` a wireframe package opens.
@@ -734,11 +744,10 @@ device. It starts 336 px wide and is dragged between 280 px and 560 px, never
 past 45% of the pane (`ColumnEdgeResizer`), which is remembered too. In a
 narrower pane **Chat** opens it over the file, which stays mounted
 underneath, with a close button of its own.
-The designer saves exact text edits as the file's next version. The viewer
-then moves to that version in place (`html/html-session.ts`): the page and the
-code change without a reload, and the chat is not touched. The person's own
-unsaved work is saved as a version when they put the cursor in the chat's
-message box, so the designer starts from what they see
+The designer saves exact text edits as the file's next version, which arrives
+in place like any other; the chat is not touched. What the person just typed
+is saved the moment they put the cursor in the chat's message box, so the
+designer starts from what they see
 ([document agent editing](standards/document-agent-editing.md#the-designers-conversation)).
 Relative CSS, image, font and other file references resolve against the HTML
 file's folder hierarchy, using only readable file nodes in the same space and
@@ -750,12 +759,14 @@ requests. **Interactive preview** is a switch that runs the draft's own scripts
 in the sealed prototype frame instead; linked files do not load there. The
 local headless `test:e2e:knowledge-html` journey uploads an HTML
 file with a stylesheet in a subfolder, checks the rendered style and preview,
-edits text on the page, replaces text in the code editor and saves from the
-keyboard, then checks that each new file version retains its stylesheet link,
-scripts and edits and that the save did not reload the editor. The
+edits text on the page and replaces text in the code editor, both saved by
+themselves into one version, and checks that it retains its stylesheet link,
+scripts and edits and that the save did not reload the editor. Two colleagues
+then type in one file at once: each sees the other and who is editing, and
+both changes are kept. The
 `test:e2e:knowledge-html-visual` fixture exercises the same workbench without
 an API database: the three views, phone width, Edit text, the interactive
-switch, Discard, find, a read-only reader and the stacked phone layout. It
+switch, autosave, Ctrl/Cmd+S, Undo, the seal on leaving, find, a read-only reader and the stacked phone layout. It
 writes its screenshots to `~/.nessie/testing/knowledge-html`
 (`KNOWLEDGE_HTML_SHOTS_DIR`) and launches the Chromium named by
 `CHROMIUM_PATH`. **ZIP, RAR, TAR, TAR.GZ/TGZ, TAR.BZ2/TBZ/TBZ2, TAR.XZ/TXZ,

@@ -157,7 +157,6 @@
   "htmlPreview": "Aperçu HTML",
   "interactiveHtml": "Aperçu interactif",
   "htmlLoadError": "Impossible de charger le fichier HTML. Téléchargez-le pour le consulter en entier.",
-  "htmlSaveError": "Impossible d’enregistrer le HTML.",
   "htmlWorkbench": {
     "view": "Affichage",
     "code": "Code",
@@ -172,9 +171,7 @@
     "loadingCode": "Chargement du code…",
     "editText": "Modifier le texte",
     "editTextHint": "Cliquez sur un texte de la page pour le modifier.",
-    "unsaved": "Modifications non enregistrées",
-    "unsavedVersion": "Modifications non enregistrées de la version {{number}}",
-    "discard": "Ignorer",
+    "editingBy": "{{name}} est en train de modifier",
     "agent": {
       "toggle": "Discussion",
       "chat": "Discussion de la page",
@@ -182,8 +179,7 @@
       "resize": "Redimensionner la discussion",
       "privacy": "Votre discussion est privée. Les modifications enregistrées sont partagées avec les personnes qui peuvent ouvrir ce fichier.",
       "placeholder": "Décrivez ce qu’il faut changer",
-      "empty": "Dites ce qu’il faut changer et l’agent modifie la page. Il enregistre chaque modification dans une nouvelle version.",
-      "unsaved": "Vos modifications non enregistrées sont enregistrées dans une nouvelle version dès que vous écrivez à l’agent."
+      "empty": "Dites ce qu’il faut changer et l’agent modifie la page. Il enregistre chaque modification dans une nouvelle version."
     },
     "find": {
       "find": "Rechercher",

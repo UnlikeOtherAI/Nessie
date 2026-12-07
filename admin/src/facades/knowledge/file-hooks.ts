@@ -31,9 +31,9 @@ type UploadVars = {
   file: File
   onProgress?: (progress: UploadProgress) => void
   /**
-   * The Markdown editor's autosave: `false` collapses into the person's open
-   * version, `true` (leaving the editor) seals it. Omitted, an upload is its
-   * own version.
+   * The Markdown editor's and the HTML workbench's autosave: `false` collapses
+   * into the person's open version, `true` (leaving the editor) seals it.
+   * Omitted, an upload is its own version.
    */
   version?: boolean
 }
