@@ -80,12 +80,12 @@ requireDb('the itemized CSV uses sealed names, active paid dates, and one amount
   const f = await setup(t, true)
   const department = await f.db.payrollDepartment.create({ data: { bookId: f.book.id, employerId: f.employerId,
     name: 'Studio', costCode: 'D20' } })
-  const { periodId, entry, employeeId } = await f.draft(department.id, f.seed)
-  await f.db.payrollEmployee.update({ where: { id: employeeId }, data: { payslipName: 'Sealed Name' } })
   const otherId = await f.seed({ action: 'employee', employerId: f.employerId, employeeNumber: '＝EXCLUDED' })
   await f.seed({ action: 'terms', employeeId: otherId, departmentId: department.id, effectiveOn: '2026-01-01',
     jobTitle: 'Writer', country: 'GB', currency: 'GBP', frequency: 'monthly', basePay: '1.00' })
   const other = await f.db.payrollTerm.findFirstOrThrow({ where: { bookId: f.book.id, employeeId: otherId } })
+  const { periodId, entry, employeeId } = await f.draft(department.id, f.seed)
+  await f.db.payrollEmployee.update({ where: { id: employeeId }, data: { payslipName: 'Sealed Name' } })
   await f.seed(entry)
   const audit = (action: string, command: object, key = randomUUID()) => f.db.payrollMutation.create({
     data: { bookId: f.book.id, resultId: periodId, key, action, inputHash: '0'.repeat(64),
