@@ -370,7 +370,7 @@
         "Osoba otwiera ten URI, będąc zalogowaną, pod <code>/settings/security</code>. Widzi, który agent pyta, na czyje konto miałby działać, do kiedy i dokładnie, co mógłby robić — i wybiera <strong>Zezwól</strong> albo <strong>Nie zezwalaj</strong>.",
         "Agent odpytuje <code>POST /mcp/auth/token</code> z <code>deviceCode</code>, respektując <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> i <code>access_denied</code>. Po sukcesie otrzymuje <code>{ access_token, token_type, scope, expires_at }</code>. Agent, który zaczął z <code>\"refresh\": true</code>, otrzymuje też <code>refresh_token</code> i <code>expires_in</code>, odświeża na tej samej trasie i zachowuje połączenie, dopóki jest używane."
       ],
-      "humanStep": "W obu przypadkach jest krok człowieka, bo poświadczenie dziedziczy uprawnienia osoby, więc ktoś musi wybrać, by je użyczyć. Nic tu nie tworzy dostępu z niczego. Łączenie można też wyłączyć dla całej organizacji pod <code>/admin/security?tab=programs</code>, a ta odpowiedź jest sprawdzana, gdy ktoś zezwala na połączenie, a nie wtedy, gdy agent je rozpoczyna."
+      "humanStep": "Początkowo zaznaczone są wszystkie żądane uprawnienia. Odznacz tę opcję, aby wybrać je pojedynczo, lub zaznacz wszystkie i usuń te, których nie chcesz przyznać. W trybie indywidualnym początkowo żadne uprawnienie nie jest zaznaczone. W obu przypadkach jest krok człowieka, bo poświadczenie dziedziczy uprawnienia osoby, więc ktoś musi wybrać, by je użyczyć. Nic tu nie tworzy dostępu z niczego. Łączenie można też wyłączyć dla całej organizacji pod <code>/admin/security?tab=programs</code>, a ta odpowiedź jest sprawdzana, gdy ktoś zezwala na połączenie, a nie wtedy, gdy agent je rozpoczyna."
     },
     "discovery": {
       "heading": "Wykrywanie",
@@ -388,17 +388,17 @@
         "documentsRead": "Odczytywanie dostępnych przestrzeni wiedzy, dokumentów, arkuszy kalkulacyjnych i tabel.",
         "documentsWrite": "Tworzenie zespołowych przestrzeni dokumentów oraz edycja dokumentów i arkuszy kalkulacyjnych. Zmiana tabel oraz usuwanie wierszy, kolumn lub tabel. Zarządzanie polityką udostępniania i cofanie publicznych linków tam, gdzie jest to dozwolone.",
         "clientsRead": "Odczytywanie rozmów, kontaktów, biuletynów, raportów dostarczenia i ustawień kanałów, do których masz dostęp.",
-        "clientsWrite": "Zarządzanie rozmowami, kontaktami, zapisanymi odpowiedziami, kanałami, agentami kanałów i podpisami e-mail. Przygotowywanie importów i biuletynów, usuwanie wersji roboczych oraz anulowanie zaplanowanych wysyłek.",
-        "clientsSend": "Wysyłanie wiadomości i zatwierdzonych komunikatów do klientów. Wysyłanie, planowanie, testowanie lub wznawianie biuletynów albo tworzenie wersji roboczej ponownej wysyłki. Najpierw należy ustalić odbiorców przed wysłaniem lub zaplanowaniem wysyłki.",
-        "websiteTools": "Narzędzia stron zarejestrowanej witryny twojego zespołu, obsługiwane w przeglądarce hostowanej, którą możesz kontrolować. Nigdy nie jest zaznaczane, dopóki osoba tego nie zaznaczy",
+        "clientsWrite": "Zarządzanie rozmowami, kontaktami, zapisanymi odpowiedziami, kanałami, agentami kanałów i podpisami e-mail. Przygotowywanie importów i biuletynów, usuwanie wersji roboczych oraz anulowanie zaplanowanych wysyłek. Przygotowywanie wersji roboczych ponownej wysyłki biuletynów.",
+        "clientsSend": "Wysyłanie wiadomości i zatwierdzonych komunikatów do klientów. Wysyłanie, planowanie, testowanie lub wznawianie biuletynów. Najpierw należy ustalić odbiorców przed wysłaniem lub zaplanowaniem wysyłki.",
+        "websiteTools": "Narzędzia stron zarejestrowanej witryny twojego zespołu, obsługiwane w przeglądarce hostowanej, którą możesz kontrolować.",
         "agentsRead": "Agentów, które widzisz, sposób konfiguracji każdego z nich i podagentów, którym przekazuje pracę",
-        "agentsWrite": "Tworzenie i zarządzanie agentami, w tym umiejętnościami, sub-agentami, kanałami, wyzwalaczami i narzędziami. Podstawowa edycja plików korzysta z zakresu zapisu dokumentów i wymaga uprawnień do edycji danego agenta. Opublikowanie wymaga zatwierdzenia.",
+        "agentsWrite": "Tworzenie i zarządzanie agentami, w tym umiejętnościami, sub-agentami, kanałami, wyzwalaczami i narzędziami. Edycja plików <code>AGENTS.md</code> i <code>personality.md</code> agentów, których możesz obecnie edytować. Opublikowanie wymaga zatwierdzenia.",
         "calendarRead": "Kalendarza zespołu w zakresie, jaki każda osoba udostępnia, terminów, w których wszyscy są wolni razem, oraz twoich godzin pracy i nieobecności",
         "calendarWrite": "Zmiana dostępności i widoczności, planowanie spotkań z zapraszaniem gości oraz tworzenie, edytowanie lub usuwanie kalendarzy i wydarzeń przechowywanych w Nessie.",
         "codingSessionsRead": "Odczytywanie rozmów programistycznych i dozwolonych plików na podłączonych komputerach, w zależności od dostępu do każdej rozmowy.",
         "codingSessionsExecute": "Uruchamianie i kontrolowanie prac programistycznych, żądanie zachowanych importów i cofanie uprawnień do importu tam, gdzie jest to dozwolone. Prace programistyczne mogą zmieniać pliki lub uruchamiać polecenia. Odczytywanie historii wymaga osobnego uprawnienia.",
-        "financeRead": "Odczytywanie rekordów finansowych, raportów i podglądów przeliczeń walut wybranego zespołu w ramach Twoich uprawnień. Szczegóły klientów wymagają również uprawnienia Odczytywanie klientów.",
-        "financeWrite": "Przygotowywanie rekordów finansowych oraz zapisywanie ustawień raportowania, eksportów i wersji roboczych faktur. Przeglądanie plików CSV banku i odczytywanie zapisanych eksportów raportów wymaga obu zakresów finansowych. Osoba nadal importuje wyciągi i zatwierdza operacje finansowe.",
+        "financeRead": "Odczytywanie rekordów finansowych, raportów i podglądów przeliczeń walut wybranego zespołu w ramach Twoich uprawnień. Szczegóły klientów wymagają również uprawnienia Odczytywanie klientów. Wyświetlanie podglądu bankowych plików CSV, wyszukiwanie pasujących paragonów i pobieranie zapisanych raportów.",
+        "financeWrite": "Przygotowywanie rekordów finansowych oraz zapisywanie ustawień raportowania, eksportów i wersji roboczych faktur. Osoba nadal importuje wyciągi i zatwierdza operacje finansowe.",
         "mailRead": "Wyszukuj i odczytuj wiadomości e-mail w czasie rzeczywistym w skrzynkach odbiorczych, które zatwierdzisz lub które udostępni ustawienie dostępu do konta."
       },
       "missingScope": "Wywołanie bez zakresu, którego potrzebuje, wraca jako wynik narzędzia wskazujący zakres do zażądania, a nie jako błąd transportu, dzięki czemu model może zgłosić coś użytecznego zamiast ponawiać w ścianę.",
@@ -426,7 +426,7 @@
       "intro": "Niektóre czynności mają osobne wymagania.",
       "items": [
         "Prywatne wyzwalacze są widoczne tylko dla ich właściciela i na co dzień działają w jego imieniu. Wyzwalacze zespołowe na co dzień działają w imieniu agenta. Webhooki Sentry'ego i wyzwalacze przepływów pracy mają własne uprawnienia. Zmiany wyzwalaczy MCP wymagają również dostępu właściciela lub administratora organizacji.",
-        "Raporty newsletterów mają charakter tylko do odczytu. Ponowne wysłanie tworzy wersję roboczą. Ustal nową grupę odbiorców przed dostarczeniem.",
+        "Raporty newsletterów mają charakter tylko do odczytu. Ustal nową grupę odbiorców przed dostarczeniem.",
         "Zatwierdzanie publikowania dokumentów w Nessie. Czynności Finance, takie jak ewidencjonowanie środków, zatwierdzanie zestawień oraz wystawianie lub wysyłanie faktur, nadal wymagają udziału osoby."
       ]
     }

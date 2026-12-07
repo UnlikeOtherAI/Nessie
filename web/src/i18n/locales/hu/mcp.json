@@ -370,7 +370,7 @@
         "A személy bejelentkezve megnyitja ezt az URI-t a <code>/settings/security</code> oldalon. Látja, melyik ügynök kéri, kinek a fiókjával dolgozna, meddig, és pontosan mit tehetne — majd kiválasztja az <strong>Engedélyezés</strong> vagy a <strong>Nem engedélyezem</strong> lehetőséget.",
         "Az ügynök lekérdezi a <code>POST /mcp/auth/token</code> végpontot a <code>deviceCode</code>-dal, figyelembe véve az <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> és <code>access_denied</code> válaszokat. Sikeresen a <code>{ access_token, token_type, scope, expires_at }</code> objektumot kapja. Az ügynök, amely a <code>\"refresh\": true</code> beállítással indult, <code>refresh_token</code> és <code>expires_in</code> értéket is kap, ugyanezen az útvonalon frissít, és amíg használják, megtartja a kapcsolatát."
       ],
-      "humanStep": "Mindkét esetben van emberi lépés, mert a hitelesítő adat a személy jogosultságait örökli, így egy személynek kell úgy döntenie, hogy kölcsönadja. Itt semmi sem ad hozzáférést a semmiből. A csatlakozás szervezet egészére is kikapcsolható a <code>/admin/security?tab=programs</code> oldalon, és ezt a választ akkor ellenőrzik, amikor valaki engedélyez egy kapcsolatot, nem akkor, amikor egy ügynök elindít egyet."
+      "humanStep": "Kezdetben minden kért engedély ki van jelölve. Törölje a jelölést az egyenkénti kiválasztáshoz, vagy jelölje ki az összeset, majd törölje a nem kívánt engedélyek jelölését. Egyenkénti kiválasztáskor kezdetben nincs bejelölve egyetlen engedély sem. Mindkét esetben van emberi lépés, mert a hitelesítő adat a személy jogosultságait örökli, így egy személynek kell úgy döntenie, hogy kölcsönadja. Itt semmi sem ad hozzáférést a semmiből. A csatlakozás szervezet egészére is kikapcsolható a <code>/admin/security?tab=programs</code> oldalon, és ezt a választ akkor ellenőrzik, amikor valaki engedélyez egy kapcsolatot, nem akkor, amikor egy ügynök elindít egyet."
     },
     "discovery": {
       "heading": "Felfedezés",
@@ -388,17 +388,17 @@
         "documentsRead": "Hozzáférhető tudásterek, dokumentumok, táblázatok és táblázatok olvasása.",
         "documentsWrite": "Csapat dokumentumterek létrehozása, valamint dokumentumok és táblázatok szerkesztése. Táblázatok módosítása, sorok, oszlopok vagy táblázatok törlése. A megosztási szabályzat kezelése és a nyilvános hivatkozások visszavonása ott, ahol ez engedélyezett.",
         "clientsRead": "Hozzáféréseddel rendelkező beszélgetések, névjegyzékek, hírlevelek, kézbesítési jelentések és csatornabeállítások olvasása.",
-        "clientsWrite": "Beszélgetések, névjegyzékek, mentett válaszok, csatornák, csatorna-ügynökök és e-mail-aláírások kezelése. Importok és hírlevelek előkészítése, piskozatok törlése és ütemezett küldések megszüntetése.",
-        "clientsSend": "Üzenetek és ellenőrzött kapcsolatfelvételek küldése. Hírlevelek küldése, ütemezése, tesztelése vagy újraindítása, illetve újraküldési piszoat létrehozása. A célközönséget a küldés vagy ütemezés előtt meg kell határozni.",
-        "websiteTools": "A csapata regisztrált weboldalának oldaleszközei, egy felhőböngészőben működtetve, amelyet Ön irányíthat. Soha nincs bejelölve, hacsak a személy be nem jelöli",
+        "clientsWrite": "Beszélgetések, névjegyzékek, mentett válaszok, csatornák, csatorna-ügynökök és e-mail-aláírások kezelése. Importok és hírlevelek előkészítése, piskozatok törlése és ütemezett küldések megszüntetése. Újraküldési piszkozatok előkészítése hírlevelekhez.",
+        "clientsSend": "Üzenetek és ellenőrzött kapcsolatfelvételek küldése. Hírlevelek küldése, ütemezése, tesztelése vagy újraindítása. A célközönséget a küldés vagy ütemezés előtt meg kell határozni.",
+        "websiteTools": "A csapata regisztrált weboldalának oldaleszközei, egy felhőböngészőben működtetve, amelyet Ön irányíthat.",
         "agentsRead": "Az Ön által látható ügynökök, azok beállításai és az, hogy melyik al-ügynöknek adnak munkát",
-        "agentsWrite": "Ügynökök létrehozása és kezelése, készségek, alügynökök, csatornák, kiváltók és eszközök beleértve. A fő fájl-szerkesztések a dokumentum írási hatókört használják, és jogosultságot igényelnek az adott ügynök szerkesztéséhez. A közzététel jóváhagyást igényel.",
+        "agentsWrite": "Ügynökök létrehozása és kezelése, készségek, alügynökök, csatornák, kiváltók és eszközök beleértve. Az aktuálisan szerkeszthető ügynökök <code>AGENTS.md</code> és <code>personality.md</code> fájljainak szerkesztése. A közzététel jóváhagyást igényel.",
         "calendarRead": "A csapat naptára annyiban, amennyit mindenki megmutat belőle, a közös szabad idősávok, valamint az Ön munkaideje és szabadsága",
         "calendarWrite": "Elérhetőség és láthatóság módosítása, vendégek meghívásával járó meetingek ütemezése, valamint Nessie-ben tárolt naptárak és események létrehozása, szerkesztése vagy törlése.",
         "codingSessionsRead": "Kódolási beszélgetések és engedélyezett fájlok olvasása csatlakoztatott számítógépeken, az egyes beszélgetésekhez való hozzáférés feltételeivel.",
         "codingSessionsExecute": "Kódolási munkálatok indítása és irányítása, megőrzött importok kérése以及 import-engedélyek visszavonása, ahol ez engedélyezett. A kódolási munkálatok fájlokat módosíthatnak vagy parancsokat futtathatnak. Az előzmények olvasásához saját engedély szükséges.",
-        "financeRead": "A kiválasztott csapat Pénzügyi nyilvántartásainak, jelentéseinek és pénznemváltási előnézeteinek olvasása a saját engedélyein belül. Az ügyfél-adatokhoz az Ügyfelek olvasása jogosultság szükséges.",
-        "financeWrite": "Pénzügyi nyilvántartások elkészítése, valamint jelentési beállítások, exportok és számlapiszkozatok mentése. Banki CSV-k áttekintése és mentett jelentés-exportok olvasása mindkét Pénzügyi hatókört igényli. Egy személy továbbra is importálja a kivonatokat, és jóváhagyja a pénzügyi műveleteket.",
+        "financeRead": "A kiválasztott csapat Pénzügyi nyilvántartásainak, jelentéseinek és pénznemváltási előnézeteinek olvasása a saját engedélyein belül. Az ügyfél-adatokhoz az Ügyfelek olvasása jogosultság szükséges. Banki CSV-fájlok előnézete, egyező bizonylatok keresése és mentett jelentések letöltése.",
+        "financeWrite": "Pénzügyi nyilvántartások elkészítése, valamint jelentési beállítások, exportok és számlapiszkozatok mentése. Egy személy továbbra is importálja a kivonatokat, és jóváhagyja a pénzügyi műveleteket.",
         "mailRead": "Keressen és olvasson élő e-maileket azokon a postaládákon, amelyeket Ön hagyott jóvá, illetve amelyeket a fiókhöz való hozzáférés beállítása tesz elérhetővé."
       },
       "missingScope": "Egy hívás, amelyhez nincs meg a szükséges hatókör, eszközeredményként érkezik vissza, amely megnevezi a kérendő hatókört, nem átviteli hibaként, így a modell hasznos dolgot jelenthet ahelyett, hogy egy falba ütközve újrapróbálkozna.",
@@ -426,7 +426,7 @@
       "intro": "Néhány műveletnek külön követelményei vannak.",
       "items": [
         "A privát kiváltók csak a tulajdonosuknak láthatók, és általában annak a személynek a nevében futnak. A csapatra kiterjedő kiváltók általában az ügynök nevében futnak. A Sentry webhookoknak és a munkafolyamat-kiváltóknak saját jogosultságai vannak. Az MCP-kiváltók módosítása emellett organisation owner vagy admin hozzáférést is igényel.",
-        "A hírlevél-jelentések csak olvashatók. Újraküldés piszkozatot hoz létre. Az újraküldés előtt oldja meg az új célközönséget.",
+        "A hírlevél-jelentések csak olvashatók. Az újraküldés előtt oldja meg az új célközönséget.",
         "Dokumentumok Nessie-ben történő közzétételének jóváhagyása. A Pénzügyi műveletek, mint a pénz könyvelése, kimutatások jóváhagyása, valamint számlák kiállítása vagy elküldése, továbbra is személyt igényelnek."
       ]
     }

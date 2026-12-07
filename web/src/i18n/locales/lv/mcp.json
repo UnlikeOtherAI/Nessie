@@ -370,7 +370,7 @@
         "Persona atver šo URI, pieteikusies, adresē <code>/settings/security</code>. Viņa redz, kurš aģents jautā, kura konta vārdā tas strādātu, līdz kuram laikam un tieši ko tas varētu darīt — un izvēlas <strong>Atļaut</strong> vai <strong>Neatļaut</strong>.",
         "Aģents aptaujā <code>POST /mcp/auth/token</code> ar <code>deviceCode</code>, ievērojot <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> un <code>access_denied</code>. Veiksmes gadījumā tas saņem <code>{ access_token, token_type, scope, expires_at }</code>. Aģents, kas sācis ar <code>\"refresh\": true</code>, saņem arī <code>refresh_token</code> un <code>expires_in</code>, atjauno pa to pašu maršrutu un saglabā savienojumu, kamēr to izmanto."
       ],
-      "humanStep": "Abos gadījumos ir cilvēka solis, jo akreditācija manto personas tiesības, tāpēc personai jāizvēlas tās aizdot. Nekas šeit neveido piekļuvi no nekā. Savienošanu var arī izslēgt visai organizācijai adresē <code>/admin/security?tab=programs</code>, un šī atbilde tiek pārbaudīta, kad kāds atļauj savienojumu, nevis kad aģents to sāk."
+      "humanStep": "Sākumā ir atlasītas visas pieprasītās atļaujas. Noņemiet atzīmi, lai tās izvēlētos pa vienai, vai atlasiet visas un noņemiet nevēlamās. Izvēloties atļaujas pa vienai, sākumā nav atzīmēta neviena. Abos gadījumos ir cilvēka solis, jo akreditācija manto personas tiesības, tāpēc personai jāizvēlas tās aizdot. Nekas šeit neveido piekļuvi no nekā. Savienošanu var arī izslēgt visai organizācijai adresē <code>/admin/security?tab=programs</code>, un šī atbilde tiek pārbaudīta, kad kāds atļauj savienojumu, nevis kad aģents to sāk."
     },
     "discovery": {
       "heading": "Atklāšana",
@@ -388,17 +388,17 @@
         "documentsRead": "Lasīt pieejamās zināšanu telpas, dokumentus, izklājlapas un tabulas.",
         "documentsWrite": "Izveidot komandas dokumentu telpas un rediģēt dokumentus un izklājlapas. Mainīt tabulas un dzēst rindas, kolonnas vai tabulas. Pārvaldīt koplietošanas politiku un atsaukt publiskās saites, kur tas ir atļauts.",
         "clientsRead": "Lasīt sarunas, kontaktus, ziņu izlaidumus, piegādes pārskatus un kanālu iestatījumus, kuriem jums ir piekļuve.",
-        "clientsWrite": "Pārvaldīt sarunas, kontaktus, saglabātās atbildes, kanālus, kanālu aģentus un e-pasta parakstus. Sagatavot importu un ziņu izlaidumus, dzēst melnrakstus un atcelt ieplānotas nosūtīšanas.",
-        "clientsSend": "Nosūtīt ziņas un pārskatītos izejošos ziņojumus. Nosūtīt, ieplānot, testēt vai atsākt ziņu izlaidumus vai izveidot atkārtotas nosūtīšanas melnrakstu. Pirms nosūtīšanas vai ieplānošanas nosakiet auditoriju.",
-        "websiteTools": "Jūsu komandas reģistrētās tīmekļa vietnes lapas rīki, ko darbina mitināta pārlūkprogramma, kuru varat kontrolēt. Nekad neatzīmēts, ja persona to neatzīmē",
+        "clientsWrite": "Pārvaldīt sarunas, kontaktus, saglabātās atbildes, kanālus, kanālu aģentus un e-pasta parakstus. Sagatavot importu un ziņu izlaidumus, dzēst melnrakstus un atcelt ieplānotas nosūtīšanas. Sagatavot jaunumu vēstuļu atkārtotas nosūtīšanas melnrakstus.",
+        "clientsSend": "Nosūtīt ziņas un pārskatītos izejošos ziņojumus. Nosūtīt, ieplānot, testēt vai atsākt ziņu izlaidumus. Pirms nosūtīšanas vai ieplānošanas nosakiet auditoriju.",
+        "websiteTools": "Jūsu komandas reģistrētās tīmekļa vietnes lapas rīki, ko darbina mitināta pārlūkprogramma, kuru varat kontrolēt.",
         "agentsRead": "Aģenti, ko redzat, to iestatījumi un apakšaģenti, kuriem tie nodod darbu",
-        "agentsWrite": "Izveidot un pārvaldīt aģentus, tostarp iemaņas, apakšagentus, kanālus, trigerus un rīkus. Pamata datņu rediģēšanai tiek izmantots dokumentu rakstīšanas tvērumam un ir nepieciešamas pilnvaras rediģēt šo aģentu. Publicēšanai ir nepieciešama apstiprināšana.",
+        "agentsWrite": "Izveidot un pārvaldīt aģentus, tostarp iemaņas, apakšagentus, kanālus, trigerus un rīkus. Rediģēt <code>AGENTS.md</code> un <code>personality.md</code> tiem aģentiem, kurus pašlaik drīkstat rediģēt. Publicēšanai ir nepieciešama apstiprināšana.",
         "calendarRead": "Jūsu komandas kalendārs, cik katrs cilvēks to rāda, laiki, kad cilvēki ir kopā brīvi, un jūsu pašu darba laiks un prombūtne",
         "calendarWrite": "Mainīt pieejamību un redzamību, ieplānot sapulces, kurās aicināti viesi, kā arī izveidot, rediģēt vai dzēst Nessie glabātās kalendārus un notikumus.",
         "codingSessionsRead": "Lasīt kodēšanas sarunas un atļautās datnes savienotajos datoros, ievērojot piekļuvi katrai sarunai atsevišķi.",
         "codingSessionsExecute": "Sākt un vadīt kodēšanas darbu, pieprasīt saglabātos importus un atsaukt importu piešķīrumus, kur tas ir atļauts. Kodēšanas darbs var mainīt datnes vai izpildīt komandas. Vēstures lasīšanai ir nepieciešama atsevišķa atļauja.",
-        "financeRead": "Lasīt izvēlētās komandas Finanšu ierakstus, atskaites un valūtas konversijas priekšskatījumus saskaņā ar jūsu tiesībām. Klientu detaļām ir nepieciešama arī Lasīt klientus.",
-        "financeWrite": "Sagatavot Finanšu ierakstus un saglabāt atskaišu iestatījumus, eksportus un rēķinu melnrakstus. Bankas CSV datņu pārskatīšanai un saglabāto atskaišu eksportu lasīšanai ir nepieciešami abi Finanšu tvērumi. Persona joprojām importē izrakstus un apstiprina finanšu darbības.",
+        "financeRead": "Lasīt izvēlētās komandas Finanšu ierakstus, atskaites un valūtas konversijas priekšskatījumus saskaņā ar jūsu tiesībām. Klientu detaļām ir nepieciešama arī Lasīt klientus. Priekšskatīt bankas CSV datnes, atrast atbilstošās kvītis un lejupielādēt saglabātās atskaites.",
+        "financeWrite": "Sagatavot Finanšu ierakstus un saglabāt atskaišu iestatījumus, eksportus un rēķinu melnrakstus. Persona joprojām importē izrakstus un apstiprina finanšu darbības.",
         "mailRead": "Meklējiet lasiet reāllaika e-pastu pasta kastītēs, kuras esat apstiprinājuši vai kuras piekļuves konta iestatījums padara pieejamu."
       },
       "missingScope": "Izsaukums bez nepieciešamās darbības jomas atgriežas kā rīka rezultāts, kas nosauc darbības jomu, kas jāprasa, nevis kā transporta kļūda, tāpēc modelis var ziņot par noderīgu lietu, nevis mēģināt atkārtoti līdz sienai.",
@@ -426,7 +426,7 @@
       "intro": "Dažām darbībām ir atsevišķas prasības.",
       "items": [
         "Privātie trigeri ir redzami tikai to īpašniekam un parasti darbojas no šīs personas vārda. Komandas mēroga trigeri parasti darbojas no aģenta vārda. Sentry tīmekļa āķiem un darba plūsmas trigeriem ir savas pilnvaras. MCP trigeru izmaiņām ir nepieciešama arī organizācijas īpašnieka vai administratora piekļuve.",
-        "Ziņošanas vēstules ir tikai lasāmas. Atkārtota nosūtīšana izveido melnrakstu. Pirms piegādes atrisiniet jauno auditoriju.",
+        "Ziņošanas vēstules ir tikai lasāmas. Pirms piegādes atrisiniet jauno auditoriju.",
         "Apstiprināt dokumentu publicēšanu Nessie. Finanšu darbības, piemēram, naudas reģistrēšana, apstiprinājumu parakstīšana un rēķinu izsniegšana vai nosūtīšana, joprojām prasa personu."
       ]
     }

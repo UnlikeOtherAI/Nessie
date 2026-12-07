@@ -370,7 +370,7 @@
         "Eine Person öffnet diese URI angemeldet unter <code>/settings/security</code>. Sie sieht, welcher Agent fragt, in wessen Konto er arbeiten würde, bis wann und genau was er tun könnte – und wählt <strong>Zulassen</strong> oder <strong>Nicht zulassen</strong>.",
         "Der Agent fragt <code>POST /mcp/auth/token</code> mit dem <code>deviceCode</code> ab und beachtet <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> und <code>access_denied</code>. Bei Erfolg erhält er <code>{ access_token, token_type, scope, expires_at }</code>. Hat der Agent mit <code>\"refresh\": true</code> begonnen, erhält er außerdem <code>refresh_token</code> und <code>expires_in</code>, erneuert über dieselbe Route und behält seine Verbindung, solange sie genutzt wird."
       ],
-      "humanStep": "In jedem Fall gibt es einen menschlichen Schritt, denn das Zugangsdatum übernimmt die Berechtigungen einer Person, also muss eine Person entscheiden, sie zu verleihen. Hier wird kein Zugriff aus dem Nichts erzeugt. Das Verbinden lässt sich außerdem für eine ganze Organisation unter <code>/admin/security?tab=programs</code> ausschalten, und diese Antwort wird geprüft, wenn jemand eine Verbindung erlaubt, nicht erst, wenn ein Agent sie startet."
+      "humanStep": "Alle angeforderten Berechtigungen sind vorausgewählt. Entfernen Sie das Häkchen, um einzelne Berechtigungen zu wählen. Sie können auch alle auswählen und einzelne abwählen. Bei der Einzelauswahl ist anfangs keine Berechtigung ausgewählt. In jedem Fall gibt es einen menschlichen Schritt, denn das Zugangsdatum übernimmt die Berechtigungen einer Person, also muss eine Person entscheiden, sie zu verleihen. Hier wird kein Zugriff aus dem Nichts erzeugt. Das Verbinden lässt sich außerdem für eine ganze Organisation unter <code>/admin/security?tab=programs</code> ausschalten, und diese Antwort wird geprüft, wenn jemand eine Verbindung erlaubt, nicht erst, wenn ein Agent sie startet."
     },
     "discovery": {
       "heading": "Erkennung",
@@ -388,17 +388,17 @@
         "documentsRead": "Auf zugängliche Wissensbereiche, Dokumente, Tabellen und Datenbanken lesen.",
         "documentsWrite": "Dokumentbereiche für Teams erstellen und Dokumente und Tabellenblätter bearbeiten. Tabellen ändern und Zeilen, Spalten oder ganze Tabellen löschen. Freigaberichtlinien verwalten und öffentliche Links entziehen, sofern erlaubt.",
         "clientsRead": "Unterhaltungen, Kontakte, Newsletter, Zustellberichte und Kanaleinstellungen lesen, auf die Sie zugreifen können.",
-        "clientsWrite": "Unterhaltungen, Kontakte, gespeicherte Antworten, Kanäle, Kanal-Agenten und E-Mail-Signaturen verwalten. Kontakte importieren, Newsletter vorbereiten, Entwürfe löschen und geplante Versände abbrechen.",
-        "clientsSend": "Nachrichten und geprüfte Kontaktkampagnen senden. Newsletter senden, planen, testen oder fortsetzen und Entwürfe für einen erneuten Versand erstellen. Vor dem Senden oder Planen den Empfängerkreis ermitteln.",
-        "websiteTools": "Die Seitenwerkzeuge der registrierten Website Ihres Teams, betrieben in einem gehosteten Browser, den Sie steuern dürfen. Wird nie angehakt, sofern die Person es nicht selbst tut",
+        "clientsWrite": "Unterhaltungen, Kontakte, gespeicherte Antworten, Kanäle, Kanal-Agenten und E-Mail-Signaturen verwalten. Kontakte importieren, Newsletter vorbereiten, Entwürfe löschen und geplante Versände abbrechen. Entwürfe für den erneuten Versand von Newslettern vorbereiten.",
+        "clientsSend": "Nachrichten und geprüfte Kontaktkampagnen senden. Newsletter senden, planen, testen oder fortsetzen. Vor dem Senden oder Planen den Empfängerkreis ermitteln.",
+        "websiteTools": "Die Seitenwerkzeuge der registrierten Website Ihres Teams, betrieben in einem gehosteten Browser, den Sie steuern dürfen.",
         "agentsRead": "Die Agenten, die Sie sehen können, wie jeder eingerichtet ist und an welche Unteragenten er Arbeit übergibt",
-        "agentsWrite": "Agenten erstellen und verwalten, einschließlich Skills, Sub-Agenten, Kanälen, Trigger und Tools. Kern-Dateibearbeitungen verwenden den Schreibbereich für Dokumente und erfordern die Berechtigung, diesen Agenten zu bearbeiten. Das Veröffentlichen erfordert eine Genehmigung.",
+        "agentsWrite": "Agenten erstellen und verwalten, einschließlich Skills, Sub-Agenten, Kanälen, Trigger und Tools. <code>AGENTS.md</code> und <code>personality.md</code> der Agenten bearbeiten, für die Sie aktuell Bearbeitungsrechte haben. Das Veröffentlichen erfordert eine Genehmigung.",
         "calendarRead": "Der Kalender Ihres Teams, soweit jede Person ihn zeigt, wann Personen gemeinsam frei sind, sowie Ihre eigenen Arbeitszeiten und Abwesenheiten",
         "calendarWrite": "Verfügbarkeit und Sichtbarkeit ändern, Meetings planen, bei denen Gäste eingeladen werden, sowie Kalender und Ereignisse in Nessie erstellen, bearbeiten oder löschen.",
         "codingSessionsRead": "Coding-Unterhaltungen und gestattete Dateien auf verbundenen Computern lesen, vorbehaltlich des Zugriffs auf die jeweilige Unterhaltung.",
         "codingSessionsExecute": "Coding-Arbeiten starten und steuern, behaltene Importe anfordern und Importfreigaben widerrufen, sofern gestattet. Coding-Arbeiten können Dateien verändern oder Befehle ausführen. Das Lesen des Verlaufs erfordert eine eigene Berechtigung.",
-        "financeRead": "Die Finanzdaten, Berichte und Währungsumrechnungs-Vorschauen des ausgewählten Teams innerhalb deiner Berechtigungen lesen. Kundendaten erfordern zusätzlich „Kunden lesen“.",
-        "financeWrite": "Finanzeinträge vorbereiten sowie Berichtseinstellungen, Exporte und Rechnungsentwürfe speichern. Für die Prüfung von Bank-CSV-Dateien und das Lesen gespeicherter Berichtsexporte sind beide Finanzberechtigungen erforderlich. Kontoauszüge importiert und Finanzvorgänge genehmigt weiterhin eine Person.",
+        "financeRead": "Die Finanzdaten, Berichte und Währungsumrechnungs-Vorschauen des ausgewählten Teams innerhalb deiner Berechtigungen lesen. Kundendaten erfordern zusätzlich „Kunden lesen“. Bank-CSV-Dateien in der Vorschau anzeigen, passende Belege finden und gespeicherte Berichte herunterladen.",
+        "financeWrite": "Finanzeinträge vorbereiten sowie Berichtseinstellungen, Exporte und Rechnungsentwürfe speichern. Kontoauszüge importiert und Finanzvorgänge genehmigt weiterhin eine Person.",
         "mailRead": "Suchen Sie in Postfächern, die Sie freigeben oder die durch die Kontozugriffseinstellung verfügbar gemacht wird, und lesen Sie dort laufend eingehende Nachrichten."
       },
       "missingScope": "Ein Aufruf ohne den nötigen Scope kommt als Werkzeugergebnis zurück, das den anzufragenden Scope nennt, nicht als Transportfehler, damit das Modell etwas Nützliches melden kann, statt gegen eine Wand zu laufen.",
@@ -426,7 +426,7 @@
       "intro": "Für einige Aktionen gelten separate Anforderungen.",
       "items": [
         "Private Trigger sind nur für ihren Inhaber sichtbar und laufen üblicherweise in dessen Namen. Teamweite Trigger laufen üblicherweise im Namen des Agenten. Sentry-Webhooks und Workflow-Trigger haben eigene Berechtigungen. Änderungen an MCP-Triggern erfordern zudem Zugriff als Inhaber oder Administrator der Organisation.",
-        "Newsletterberichte sind schreibgeschützt. Bei einem erneuten Versand wird ein Entwurf angelegt. Ermittle vor dem Versand den neuen Empfängerkreis.",
+        "Newsletterberichte sind schreibgeschützt. Ermittle vor dem Versand den neuen Empfängerkreis.",
         "Das Veröffentlichen von Dokumenten in Nessie genehmigen. Finance-Vorgänge wie das Buchen von Geldbeträgen, das Abzeichnen von Ausweisen sowie das Ausstellen oder Versenden von Rechnungen weiterhin eine Person erfordern."
       ]
     }

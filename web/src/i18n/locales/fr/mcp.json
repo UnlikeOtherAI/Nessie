@@ -370,7 +370,7 @@
         "Une personne ouvre cette URI en étant connectée, à <code>/settings/security</code>. Elle voit quel agent demande l’accès, au nom de quel compte il agirait, jusqu’à quand, et exactement ce qu’il pourrait faire — et elle choisit <strong>Autoriser</strong> ou <strong>Ne pas autoriser</strong>.",
         "L’agent interroge <code>POST /mcp/auth/token</code> avec le <code>deviceCode</code>, en tenant compte de <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> et <code>access_denied</code>. En cas de succès, il reçoit <code>{ access_token, token_type, scope, expires_at }</code>. Un agent démarré avec <code>\"refresh\": true</code> reçoit aussi <code>refresh_token</code> et <code>expires_in</code>, se renouvelle sur la même route et conserve sa connexion tant qu’elle est utilisée."
       ],
-      "humanStep": "Dans tous les cas, une étape humaine intervient, car l’identifiant hérite des droits d’une personne, et une personne doit donc choisir de les prêter. Rien ici ne crée un accès à partir de rien. La connexion peut aussi être désactivée pour toute une organisation à <code>/admin/security?tab=programs</code>, et cette réponse est vérifiée lorsque quelqu’un autorise une connexion, et non lorsqu’un agent en démarre une."
+      "humanStep": "Toutes les autorisations demandées sont sélectionnées. Décochez cette option pour les choisir une par une, ou cochez tout puis retirez celles que vous ne souhaitez pas accorder. En mode de sélection individuelle, aucune autorisation n’est cochée au départ. Dans tous les cas, une étape humaine intervient, car l’identifiant hérite des droits d’une personne, et une personne doit donc choisir de les prêter. Rien ici ne crée un accès à partir de rien. La connexion peut aussi être désactivée pour toute une organisation à <code>/admin/security?tab=programs</code>, et cette réponse est vérifiée lorsque quelqu’un autorise une connexion, et non lorsqu’un agent en démarre une."
     },
     "discovery": {
       "heading": "Découverte",
@@ -388,17 +388,17 @@
         "documentsRead": "Lire les espaces de connaissances, documents, tableurs et tableaux accessibles.",
         "documentsWrite": "Créer des espaces de documents d’équipe et modifier des documents et des tableurs. Modifier des tableaux et supprimer des lignes, des colonnes ou des tableaux. Gérer la politique de partage et révoquer les liens publics lorsque cela est autorisé.",
         "clientsRead": "Lire les conversations, les contacts, les newsletters, les rapports de livraison et les paramètres de canal auxquels vous avez accès.",
-        "clientsWrite": "Gérer les conversations, les contacts, les réponses enregistrées, les canaux, leurs agents et les signatures d’e-mail. Importer des contacts, préparer des newsletters, supprimer les brouillons et annuler les envois programmés.",
-        "clientsSend": "Envoyer des messages et lancer des campagnes de prospection vérifiées. Envoyer, programmer, tester ou reprendre des newsletters et préparer un brouillon de réenvoi. Déterminer les destinataires avant l’envoi ou la programmation.",
-        "websiteTools": "Les outils de page du site web enregistré de votre équipe, utilisés dans un navigateur hébergé que vous pouvez contrôler. Jamais coché sauf si la personne le coche",
+        "clientsWrite": "Gérer les conversations, les contacts, les réponses enregistrées, les canaux, leurs agents et les signatures d’e-mail. Importer des contacts, préparer des newsletters, supprimer les brouillons et annuler les envois programmés. Préparer des brouillons de réenvoi de newsletters.",
+        "clientsSend": "Envoyer des messages et lancer des campagnes de prospection vérifiées. Envoyer, programmer, tester ou reprendre des newsletters. Déterminer les destinataires avant l’envoi ou la programmation.",
+        "websiteTools": "Les outils de page du site web enregistré de votre équipe, utilisés dans un navigateur hébergé que vous pouvez contrôler.",
         "agentsRead": "Les agents que vous voyez, leur configuration et les sous-agents auxquels chacun confie du travail",
-        "agentsWrite": "Créer et gérer des agents, leurs compétences, sous-agents, canaux, déclencheurs et outils. Modifier les fichiers de base d’un agent exige le droit d’écrire dans les documents et celui de modifier cet agent. Une personne approuve la publication.",
+        "agentsWrite": "Créer et gérer des agents, leurs compétences, sous-agents, canaux, déclencheurs et outils. Modifier <code>AGENTS.md</code> et <code>personality.md</code> des agents que vous avez actuellement le droit de modifier. Une personne approuve la publication.",
         "calendarRead": "Le calendrier de votre équipe, dans la mesure où chacun le montre, les moments où les personnes sont libres ensemble, ainsi que vos propres horaires de travail et absences",
         "calendarWrite": "Modifier la disponibilité et la visibilité, programmer des réunions qui invitent des invités, et créer, modifier ou supprimer des calendriers et des événements conservés dans Nessie.",
         "codingSessionsRead": "Lire les conversations de codage et les fichiers autorisés sur les ordinateurs connectés, sous réserve de l'accès à chaque conversation.",
         "codingSessionsExecute": "Lancer et contrôler le travail de codage, demander des imports conservés et révoquer les autorisations d'import lorsque cela est autorisé. Le travail de codage peut modifier des fichiers ou exécuter des commandes. La lecture de l'historique requiert sa propre autorisation.",
-        "financeRead": "Lire les enregistrements financiers, les rapports et les aperçus de conversion de devises de l’équipe sélectionnée dans le cadre de vos autorisations. Les coordonnées clients requièrent également la portée Lire les clients.",
-        "financeWrite": "Préparer des enregistrements financiers et enregistrer les paramètres de reporting, les exports et les brouillons de factures. La révision des relevés bancaires CSV et la lecture des exports de rapports enregistrés requièrent les deux portées Finance. Une personne continue d’importer les relevés et d’approuver les actions financières.",
+        "financeRead": "Lire les enregistrements financiers, les rapports et les aperçus de conversion de devises de l’équipe sélectionnée dans le cadre de vos autorisations. Les coordonnées clients requièrent également la portée Lire les clients. Prévisualiser les CSV bancaires, rechercher les justificatifs correspondants et télécharger les rapports enregistrés.",
+        "financeWrite": "Préparer des enregistrements financiers et enregistrer les paramètres de reporting, les exports et les brouillons de factures. Une personne continue d’importer les relevés et d’approuver les actions financières.",
         "mailRead": "Recherchez et lisez des e-mails en direct dans les boîtes aux lettres que vous approuvez ou que le paramètre d'accès au compte rend disponibles."
       },
       "missingScope": "Un appel sans le périmètre dont il a besoin revient sous forme de résultat d’outil nommant le périmètre à demander, et non sous forme d’erreur de transport, afin que le modèle puisse signaler quelque chose d’utile au lieu de réessayer contre un mur.",
@@ -426,7 +426,7 @@
       "intro": "Certaines actions ont des exigences distinctes.",
       "items": [
         "Les déclencheurs privés ne sont visibles que par leur propriétaire et s’exécutent habituellement en son nom. Les déclencheurs d’équipe s’exécutent habituellement au nom de l’agent. Les webhooks Sentry et les déclencheurs de workflow ont leur propre autorité. Les modifications de déclencheurs MCP requièrent également un accès de propriétaire ou d’administrateur à l’organisation.",
-        "Les rapports de newsletter sont en lecture seule. Un réenvoi crée un brouillon. Déterminer les nouveaux destinataires avant l’envoi.",
+        "Les rapports de newsletter sont en lecture seule. Déterminer les nouveaux destinataires avant l’envoi.",
         "Approuver la publication de documents dans Nessie. Les actions financières telles que l'enregistrement des montants, la validation des relevés et l'émission ou l'envoi de factures requièrent toujours une personne."
       ]
     }

@@ -370,7 +370,7 @@
         "En person åpner den URI-en mens de er innlogget, på <code>/settings/security</code>. De ser hvilken agent som spør, hvis konto den ville jobbet som, til når, og nøyaktig hva den ville kunne gjøre – og de velger <strong>Tillat</strong> eller <strong>Ikke tillat</strong>.",
         "Agenten poller <code>POST /mcp/auth/token</code> med <code>deviceCode</code>, og respekterer <code>authorization_pending</code>, <code>slow_down</code>, <code>expired_token</code> og <code>access_denied</code>. Ved suksess mottar den <code>{ access_token, token_type, scope, expires_at }</code>. En agent som startet med <code>\"refresh\": true</code> mottar også <code>refresh_token</code> og <code>expires_in</code>, fornyer på samme rute og beholder tilkoblingen så lenge den brukes."
       ],
-      "humanStep": "Uansett er det et menneskelig steg, fordi legitimasjonen arver en persons rettigheter, så en person må velge å låne dem ut. Ingenting her skaper tilgang fra ingenting. Tilkobling kan også slås av for en hel organisasjon på <code>/admin/security?tab=programs</code>, og det svaret sjekkes når noen tillater en tilkobling, ikke når en agent starter en."
+      "humanStep": "Alle de forespurte tillatelsene er valgt. Fjern avmerkingen for å velge dem enkeltvis, eller merk alle og fjern dem du ikke vil gi. Når du velger enkeltvis, er ingen tillatelser merket til å begynne med. Uansett er det et menneskelig steg, fordi legitimasjonen arver en persons rettigheter, så en person må velge å låne dem ut. Ingenting her skaper tilgang fra ingenting. Tilkobling kan også slås av for en hel organisasjon på <code>/admin/security?tab=programs</code>, og det svaret sjekkes når noen tillater en tilkobling, ikke når en agent starter en."
     },
     "discovery": {
       "heading": "Oppdagelse",
@@ -388,17 +388,17 @@
         "documentsRead": "Les tilgjengelige kunnskapsrom, dokumenter, regneark og tabeller.",
         "documentsWrite": "Opprett teamdokumentrom og rediger dokumenter og regneark. Endre tabeller og slett rader, kolonner eller tabeller. Administrer delingspolicy og opphev offentlige lenker der dette er tillatt.",
         "clientsRead": "Les samtaler, kontakter, nyhetsbrev, leveringsrapporter og kanalinnstillinger du har tilgang til.",
-        "clientsWrite": "Håndter samtaler, kontakter, lagrede svar, kanaler, kanalagenter og e-postsignaturer. Forbered importer og nyhetsbrev, slett utkast og avbryt planlagte sendinger.",
-        "clientsSend": "Send meldinger og gjennomgått utadkommunikasjon. Send, planlegg, test eller gjenoppta nyhetsbrev, eller opprett et udkast for utsendelse på nytt. Avklar målgruppen før sending eller planlegging.",
-        "websiteTools": "Sideverktøyene på teamets registrerte nettsted, betjent i en hostet nettleser du kan kontrollere. Aldri avkrysset med mindre personen krysser det av",
+        "clientsWrite": "Håndter samtaler, kontakter, lagrede svar, kanaler, kanalagenter og e-postsignaturer. Forbered importer og nyhetsbrev, slett utkast og avbryt planlagte sendinger. Klargjør utkast for ny utsending av nyhetsbrev.",
+        "clientsSend": "Send meldinger og gjennomgått utadkommunikasjon. Send, planlegg, test eller gjenoppta nyhetsbrev. Avklar målgruppen før sending eller planlegging.",
+        "websiteTools": "Sideverktøyene på teamets registrerte nettsted, betjent i en hostet nettleser du kan kontrollere.",
         "agentsRead": "Agentene du kan se, hvordan hver er satt opp, og hvilke underagenter den gir arbeid til",
-        "agentsWrite": "Opprett og administrer agenter, inkludert ferdigheter, underagenter, kanaler, utløsere og verktøy. Redigering av kjernefiler bruker dokumentet-skrivetilgangsområdet og krever myndighet til å redigere den agenten. Publisering krever godkjenning.",
+        "agentsWrite": "Opprett og administrer agenter, inkludert ferdigheter, underagenter, kanaler, utløsere og verktøy. Rediger <code>AGENTS.md</code> og <code>personality.md</code> for agenter du har rett til å redigere nå. Publisering krever godkjenning.",
         "calendarRead": "Teamets kalender slik hver person viser den, når folk er ledige sammen, og din egen arbeidstid og fravær",
         "calendarWrite": "Endre tilgjengelighet og synlighet, planlegg møter som inviterer gjester, og opprett, rediger eller slett kalendere og avtaler som lagres i Nessie.",
         "codingSessionsRead": "Les kodesamtaler og tillatte filer på tilkoblede datamaskiner, avhengig av tilgang til hver enkelt samtale.",
         "codingSessionsExecute": "Start og kontroller kodingsarbeid, be om beholde importer og opphev importtilganger der dette er tillatt. Kodingsarbeid kan endre filer eller kjøre kommandoer. Lesing av historikk krever egen tilgang.",
-        "financeRead": "Les teamets økonomiposter, rapporter og forhåndsvisninger av valutaomregning innenfor dine tillatelser. Kundedetaljer krever også Les kunder.",
-        "financeWrite": "Forbered økonomiposter og lagre rapportinnstillinger, eksporter og utkast til fakturaer. Gjennomgang av bank-CSV-filer og lesing av lagrede rapporteksporter krever begge de to økonomiområdene. Et menneske importerer fortsatt utskrifter og godkjenner økonomiske handlinger.",
+        "financeRead": "Les teamets økonomiposter, rapporter og forhåndsvisninger av valutaomregning innenfor dine tillatelser. Kundedetaljer krever også Les kunder. Forhåndsvis bankens CSV-filer, finn samsvarende kvitteringer og last ned lagrede rapporter.",
+        "financeWrite": "Forbered økonomiposter og lagre rapportinnstillinger, eksporter og utkast til fakturaer. Et menneske importerer fortsatt utskrifter og godkjenner økonomiske handlinger.",
         "mailRead": "Søk og les e-post i sanntid i postbokser du godtar, eller som innstillingen for kontotilgang gjør tilgjengelig."
       },
       "missingScope": "Et kall uten omfanget det trenger, kommer tilbake som et verktøyresultat som navngir omfanget å be om, ikke som en transportfeil, slik at modellen kan rapportere noe nyttig i stedet for å prøve igjen mot en vegg.",
@@ -426,7 +426,7 @@
       "intro": "Noen handlinger har separate krav.",
       "items": [
         "Private utløsere er bare synlige for eieren og kjører vanligvis som denne personen. Utløsere for hele teamet kjeller vanligvis som agenten. Sentry-webhooks og arbeidsflytutløsende har sin egen myndighet. Endringer av MCP-utløsende krever også tilgang som organisasjonseier eller administrator.",
-        "Nyhetsbrevrapporter er skrivebeskyttede. En videresending oppretter et utkast. Løs det nye målgruppen før distribusjon.",
+        "Nyhetsbrevrapporter er skrivebeskyttede. Løs det nye målgruppen før distribusjon.",
         "Godkjenn publisering av dokumenter i Nessie. Økonomihandlinger som registrering av penger, signering av erklæringer og utstedelse eller sending av fakturaer krever fortsatt et menneske."
       ]
     }
