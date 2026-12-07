@@ -12,12 +12,12 @@ import { getGoogleCapability } from '@nessie/schemas/google-capabilities'
 
 import { loadUserGoogleCommsCredential, selectUserGoogleConnection } from './comms-account-selection.js'
 import { GmailDraftError, knownDraftReplay, mapCredentialError } from './gmail-draft-errors.js'
-import { signGmailDraftMessage } from './gmail-draft-signature.js'
+import { normalizeGmailDraftMessage, signGmailDraftMessage } from './gmail-draft-signature.js'
 import { dispatchClaimedDraft } from './gmail-draft-dispatch.js'
 import { gmailFetch } from './gmail-draft-transport.js'
 
 export { gmailFetch } from './gmail-draft-transport.js'
-import { bindAutomaticReplyHtml, fingerprintMessage, fingerprintOf } from './gmail-draft-fingerprint.js'
+import { bindAutomaticReplyHtml, fingerprintMessage, fingerprintOf, isSendableDraft } from './gmail-draft-fingerprint.js'
 import { preflightGmailDraft, prepareGmailDraftUpdate } from './gmail-draft-preflight.js'
 import {
   toRecord,
@@ -82,13 +82,13 @@ export const composeDraftForUser = async (
 ): Promise<GmailDraftActionRecord> => {
   const requestId = input.idempotencyKey
   if (!requestId) throw new GmailDraftError('PROVIDER_FAILED', 'missing idempotency key')
-  preflightGmailDraft(input.message, input.providerThreadId)
+  preflightGmailDraft(normalizeGmailDraftMessage(input.message), input.providerThreadId)
   const credential = await loadCredential(
     prisma,
     { ...input, capabilityId: 'gmail.compose' },
     deps,
   )
-  const message = deps.automaticReplyHtml ? input.message
+  const message = deps.automaticReplyHtml ? normalizeGmailDraftMessage(input.message)
     : await signGmailDraftMessage(prisma, { ...input, connectionId: credential.id, author: input.signatureAuthor })
   const fingerprintFor = (threadId?: string) =>
     bindAutomaticReplyHtml(fingerprintMessage(message, threadId), deps.automaticReplyHtml)
@@ -210,7 +210,8 @@ export const updateDraftForUser = async (
     throw new GmailDraftError('DRAFT_NOT_FOUND')
   }
   // Refuse deterministic caller content before even the live Gmail read.
-  preflightGmailDraft(input.message, existing.providerThreadId ?? undefined)
+  const requested = normalizeGmailDraftMessage(input.message)
+  preflightGmailDraft(requested, existing.providerThreadId ?? undefined)
   const credential = await loadCredential(
     prisma,
     { ...input, connectionId: existing.connectionId, capabilityId: 'gmail.compose' },
@@ -232,13 +233,13 @@ export const updateDraftForUser = async (
     live = await getGmailDraft(
       gmailFetch(deps), credential.credential.accessToken, existing.providerDraftId,
     )
-    if (!live.editable) {
+    if (!isSendableDraft(live, existing.contentFingerprint)) {
       throw new GmailDraftError('DRAFT_NOT_SENDABLE', 'edit this draft in Gmail')
     }
     if (input.retainedAttachmentFingerprints && fingerprintOf(live) !== existing.contentFingerprint) {
       throw new GmailDraftError('DRAFT_CHANGED')
     }
-    update = prepareGmailDraftUpdate(input.message, live, existing.providerThreadId ?? undefined,
+    update = prepareGmailDraftUpdate(requested, live, existing.providerThreadId ?? undefined,
       input.retainedAttachmentFingerprints)
   } catch (error) {
     // This was only a read/shape validation. No provider mutation has begun,
@@ -396,7 +397,7 @@ export const sendDraftForUser = async (
     await releaseValidation()
     throw new GmailDraftError('PROVIDER_FAILED', (error as Error).message)
   }
-  if (!content.editable) {
+  if (!isSendableDraft(content, expected)) {
     await releaseValidation()
     throw new GmailDraftError('DRAFT_NOT_SENDABLE', 'edit this unsupported draft in Gmail')
   }
