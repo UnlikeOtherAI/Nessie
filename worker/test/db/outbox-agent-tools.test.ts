@@ -122,6 +122,9 @@ databaseTest('a note sent back is read and rewritten by the agent that prepared 
     const read = (await runClientsOutboxReadTool(run, {})).outputPreview
     assert.match(read, /Neuvádějte cenu/u)
     assert.match(read, new RegExp(first!.id, 'u'))
+    const card = JSON.parse(read.split('\n')[0]!).items.find((item: { id: string }) => item.id === first!.id)
+    assert.equal(card.canChange, true)
+    assert.equal(card.canSend, false)
     const revised = (await runClientsMessageReviseTool({ ...run, toolCallId: randomUUID() }, { messages: [
       { body: 'Dobrý den, pane Nováku, přijďte ochutnat naše pivo — bez závazků.', itemId: first!.id },
     ] })).outputPreview

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
+import { originalHumanAuthorId } from '@nessie/runtime'
 import { capabilityIsGranted } from '@nessie/schemas/google-capabilities'
 import { OutboxError, type OutboxDb, type OutboxScope } from './errors.js'
 
@@ -48,6 +49,50 @@ export const privateOutboxEmailSenders = async (db: OutboxDb, scope: OutboxScope
 }
 
 export const isPrivateOutboxBinding = (externalAccountId: string) => externalAccountId.startsWith(PRIVATE_OUTBOX_PREFIX)
+
+export type DraftFromSelection = { address: string; ownerUserId: string; requesterMessageId?: string }
+
+/** A live owner can name their From address. Other runs need an existing grant from that owner. */
+export const resolveAgentDraftFrom = async (db: OutboxDb,
+  input: { organizationId: string; teamId: string; agentId: string; runId: string | null; threadId: string | null;
+    requestedByUserId: string | null }, selection: DraftFromSelection) => {
+  const address = selection.address.toLowerCase()
+  const run = selection.requesterMessageId && input.threadId && input.runId
+    && input.requestedByUserId === selection.ownerUserId ? await db.run.findFirst({
+      where: { id: input.runId, threadId: input.threadId, agentId: input.agentId, status: 'running',
+        launchParentRunId: null, triggerMessageId: selection.requesterMessageId },
+      select: { triggerMessage: { select: { role: true, userId: true, agentId: true, onBehalfOfUserId: true,
+        metadata: true, content: true, deletedAt: true, threadId: true } } },
+    }) : null
+  const message = run?.triggerMessage
+  const addresses = message?.content.match(/[\w.!#$%&'*+/=?^_`{|}~-]+@[\w-]+(?:\.[\w-]+)+/g) ?? []
+  const namedByOwner = message?.threadId === input.threadId && message?.deletedAt === null
+    && originalHumanAuthorId(message) === selection.ownerUserId
+    && addresses.some(value => value.toLowerCase() === address)
+  const privateSenders: PrivateSenderAccess = namedByOwner
+    ? { kind: 'draft-owner' } : { kind: 'agent', agentId: input.agentId }
+  const scope = { organizationId: input.organizationId, teamId: input.teamId,
+    userId: selection.ownerUserId, privateSenders }
+  const senders = await privateOutboxEmailSenders(db, scope)
+  const matching = senders.filter(sender => sender.address.toLowerCase() === address)
+  if (matching.length !== 1) throw unavailable()
+  return { scope, id: matching[0]!.id }
+}
+
+type DraftChannel = { endpointId: string; emailSenderEndpointId: string | null }
+
+/** A private From address is a delivery choice. The draft stays on its original Clients channel. */
+export const outboxRevisionChannel = async (db: OutboxDb, scope: { organizationId: string; teamId: string },
+  rows: readonly DraftChannel[]) => {
+  const ids = [...new Set(rows.flatMap(row => row.emailSenderEndpointId ? [row.emailSenderEndpointId] : []))]
+  const privateIds = new Set(ids.length ? (await db.commsEndpoint.findMany({
+    where: { organizationId: scope.organizationId, teamId: scope.teamId, id: { in: ids },
+      provider: 'email', audience: 'personal', externalAccountId: { startsWith: PRIVATE_OUTBOX_PREFIX } },
+    select: { id: true },
+  })).map(endpoint => endpoint.id) : [])
+  return (row: DraftChannel) => row.emailSenderEndpointId && !privateIds.has(row.emailSenderEndpointId)
+    ? row.emailSenderEndpointId : row.endpointId
+}
 
 // Create routing state only when the person chooses this sender. Never enroll the private
 // credential in team sync or copy any of its incoming mail into Clients.

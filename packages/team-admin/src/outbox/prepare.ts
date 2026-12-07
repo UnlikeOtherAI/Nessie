@@ -14,6 +14,7 @@ import { smsStartAddress } from '../comms-sms-start.js'
 import { OutboxError } from './errors.js'
 import { prepareOutboxReplyBinding } from './followup-transport.js'
 import { outboxMessageFor } from './message.js'
+import { outboxRevisionChannel, resolveAgentDraftFrom, usePrivateOutboxSender, type DraftFromSelection } from './private-email-senders.js'
 
 /**
  * What an agent adds to the Outbox (docs/standards/clients-outbox.md →
@@ -29,6 +30,7 @@ export type OutboxAgentScope = { organizationId: string; teamId: string; agentId
 export type OutboxPrepareInput = OutboxAgentScope & {
   endpointId: string
   channel: OutboxChannel
+  privateFrom?: DraftFromSelection
   request: { id: string } | { title: string; planningToken?: string; allowLegacyReplay?: boolean }
   idempotencyKey?: string
   recheck?: (tx: Tx) => Promise<boolean>
@@ -128,12 +130,21 @@ const bindMutation = async (tx: Tx, scope: OutboxAgentScope, key: string, operat
 }
 
 export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Promise<OutboxPrepareResult> => {
-  const digest = digestOf([input.endpointId, input.request, 'title' in input.request ? input.runId : null, input.messages])
+  const senderIdentity = input.privateFrom ? [input.privateFrom.ownerUserId, input.privateFrom.address] : []
+  const digest = digestOf([input.endpointId, input.request, 'title' in input.request ? input.runId : null,
+    input.messages, ...senderIdentity])
   if (input.idempotencyKey) await bindMutation(tx, input, input.idempotencyKey, 'prepare', digest)
   const request = await requestFor(tx, input)
   await tx.$queryRaw(Prisma.sql`SELECT id FROM outbox_requests WHERE id = ${request.id}::uuid FOR UPDATE`)
   if (input.recheck && !await input.recheck(tx)) {
     throw new OutboxError('OUTBOX_NOT_AUTHORIZED', 'You can no longer prepare on this channel')
+  }
+  let privateSender: { id: string; address: string } | undefined
+  if (input.privateFrom) {
+    if (input.channel !== 'email' || input.messages.some(message => message.inReplyToMessageId))
+      throw new OutboxError('OUTBOX_SENDER_UNAVAILABLE', 'Choose a private From address for a first-contact email')
+    const selected = await resolveAgentDraftFrom(tx, input, input.privateFrom)
+    privateSender = await usePrivateOutboxSender(tx, selected.scope, selected.id)
   }
   const held = await tx.outboxItem.findMany({ where: { requestId: request.id }, select: {
     id: true, recipientAddress: true, intentId: true, intentDigest: true,
@@ -143,10 +154,13 @@ export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Pro
   const seen = new Set(held.map(row => row.recipientAddress))
   const intents = new Map(held.flatMap(row => row.intentId ? [[row.intentId, row.intentDigest] as const] : []))
   const replaced: string[] = []
+  const revisionChannel = await outboxRevisionChannel(tx, input, held.filter(row =>
+    input.messages.some(message => message.replacesItemId === row.id)))
   for (const message of input.messages) {
     if (!message.replacesItemId) continue
     const row = held.find(item => item.id === message.replacesItemId)
-    if (!row || (row.emailSenderEndpointId ?? row.endpointId) !== input.endpointId
+    if (!row || revisionChannel(row) !== input.endpointId
+        || (privateSender && row.emailSenderEndpointId !== privateSender.id)
         || primaryRecipient(input.channel, row) !== outboxAddress(input.channel, message.to.address)) {
       throw new OutboxError('OUTBOX_NOT_AUTHORIZED', 'Replacement requires the original request, current sender and primary recipient')
     }
@@ -188,7 +202,7 @@ export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Pro
       else refused.push({ address, reason: result.refused[0]!.reason })
       continue
     }
-    const intentDigest = digestOf([input.endpointId, message])
+    const intentDigest = digestOf([input.endpointId, message, ...senderIdentity])
     if (message.intentId && intents.has(message.intentId) && intents.get(message.intentId) !== intentDigest) {
       refused.push({ address, reason: 'This send intent already has different content. Replace its item explicitly.' })
       continue
@@ -228,6 +242,7 @@ export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Pro
       id: randomUUID(), ...binding, intentId: message.intentId ?? null,
         intentDigest: message.intentId ? intentDigest : null,
       agentBody: words.body, agentSubject: words.subject, body: words.body, channel: input.channel,
+      ...(privateSender ? { emailSenderEndpointId: privateSender.id, emailSenderAddress: privateSender.address } : {}),
       endpointId: input.endpointId, evidence: (message.evidence ?? []) as Prisma.InputJsonValue,
       findings: (message.findings ?? []) as Prisma.InputJsonValue, organizationId: input.organizationId,
       preparedInRunId: input.runId, reason: message.reason, recipientAddress: address,
@@ -273,23 +288,26 @@ export const reviseOutboxItems = async (
     JOIN outbox_requests r ON r.id = i.request_id WHERE i.id IN (${Prisma.join(revisions.map(r => Prisma.sql`${r.itemId}::uuid`))})
       AND i.organization_id = ${scope.organizationId}::uuid AND i.team_id = ${scope.teamId}::uuid
       AND r.agent_id = ${scope.agentId}::uuid ORDER BY i.id FOR UPDATE OF i`)
+  const rows = await tx.outboxItem.findMany({ where: { id: { in: revisions.map(revision => revision.itemId) },
+    organizationId: scope.organizationId, teamId: scope.teamId, request: { agentId: scope.agentId },
+    ...(options.requestId ? { requestId: options.requestId } : {}) },
+    select: { id: true, channel: true, status: true, revision: true, endpointId: true, emailSenderEndpointId: true,
+      emailTo: true, recipientAddress: true } })
+  const revisionChannel = await outboxRevisionChannel(tx, scope, rows)
+  const byId = new Map(rows.map(row => [row.id, row]))
   const checked = new Map<string, boolean>()
   for (const revision of revisions) {
-    const row = await tx.outboxItem.findFirst({ where: { id: revision.itemId, organizationId: scope.organizationId,
-      teamId: scope.teamId, request: { agentId: scope.agentId },
-        ...(options.requestId ? {requestId: options.requestId} : {}) },
-      select: { channel: true, status: true, revision: true, endpointId: true, emailSenderEndpointId: true,
-        emailTo: true, recipientAddress: true } })
+    const row = byId.get(revision.itemId)
     if (!row) {
       refused.push({ itemId: revision.itemId, reason: 'no message of yours has that id' })
       continue
     }
-    const sender = row.emailSenderEndpointId ?? row.endpointId
+    const sender = revisionChannel(row)
     if (options.checks && !checked.has(sender)) {
       checked.set(sender, Boolean(await options.checks.get(sender)?.(tx)))
     }
     if ((options.writableEndpoints && !options.writableEndpoints.includes(sender)) || checked.get(sender) === false) {
-      refused.push({ itemId: revision.itemId, reason: 'you only read the channel it leaves from' })
+      refused.push({ itemId: revision.itemId, reason: 'you cannot edit drafts on this Clients channel' })
       continue
     }
     if (options.address && primaryRecipient(row.channel, row) !== options.address) {
@@ -333,6 +351,8 @@ export const reviseOutboxItems = async (
       status: 'to_review', subject: words.subject,
     } })
     if (moved.count === 1) {
+      row.revision++
+      row.status = 'to_review'
       revised.push(revision.itemId)
       if (options.key) await tx.outboxRevisionMutation.create(
         { data: { itemId: revision.itemId, key: options.key, digest } })
