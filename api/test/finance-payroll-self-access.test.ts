@@ -8,8 +8,9 @@ import { defaultPayrollSettings, type PayrollRole } from '@nessie/schemas/financ
 import { registerFinanceTeamAccessRoutes } from '../src/routes/finance-team-access.js'
 import { registerPayrollRoutes } from '../src/routes/finance-payroll.js'
 import type { RouteDeps } from '../src/routes/types.js'
+import { payrollRoles } from '../src/services/payroll-setup/roles.js'
 import { createPolicyRule } from '../src/services/policy-rules.js'
-import { createFinanceHumanAuthority } from './finance-authority.fixture.js'
+import { admitLocalFinanceHuman, createFinanceHumanAuthority } from './finance-authority.fixture.js'
 import { openJourneyRoster } from './fixtures/finance-journey-roster.js'
 import { base, dates, requireDb } from './finance-payroll.fixture.js'
 
@@ -18,7 +19,8 @@ const headers = { origin: 'https://test.nessie.test' }
 const assignment = (...roles: PayrollRole[]) => ({ roles, departmentIds: null as string[] | null })
 const none = assignment(), setup = assignment('setup'), duties = assignment('manager', 'approver', 'setup')
 
-async function fixture(t: TestContext) {
+type RosterPage = { data: { teamRole: string }[]; total: number; meta: { hasMore: boolean } }
+async function fixture(t: TestContext, page?: (response: RosterPage, cursor: string | null) => unknown) {
   const db = new PrismaClient()
   const externalTeamId = randomUUID(), externalOrgId = randomUUID()
   const org = await db.organization.create({ data: { externalOrgId } })
@@ -44,7 +46,11 @@ async function fixture(t: TestContext) {
   const deps = { prisma: db, requireActorContext: () => actor, requireUserActor: () => true,
     parseHeaderValue: (value: string) => value, isJsonContentType: () => true,
     allowedCorsOrigins: new Set([headers.origin]), config: { mode: 'local' } } as unknown as RouteDeps
-  registerFinanceTeamAccessRoutes(app, deps, roster.transport)
+  registerFinanceTeamAccessRoutes(app, deps, { ...roster.transport, fetchImpl: async (url, init) => {
+    const response = await roster.transport.fetchImpl(url, init)
+    return response.ok && page ? Response.json(page(await response.json() as RosterPage, url.searchParams.get('cursor')))
+      : response
+  } })
   registerPayrollRoutes(app, deps)
   const body = (previous: ReturnType<typeof assignment>, next: ReturnType<typeof assignment>) =>
     ({ ...scope, userId: me.userId, previous, assignment: next })
@@ -120,8 +126,8 @@ requireDb('self-assignment preserves departmental limits and explicit payroll de
   assert.equal((await put(body(none, duties))).statusCode, 403)
   assert.equal((await put(body(none, assignment('approver')))).statusCode, 403)
   assert.equal((await put(body(none, setup))).statusCode, 200)
-  assert.deepEqual((await db.payrollApproverLimit.findUniqueOrThrow({ where: { bookId_actorId: limit } })).departmentIds,
-    departmentIds)
+  const retained = await db.payrollApproverLimit.findUniqueOrThrow({ where: { bookId_actorId: limit } })
+  assert.deepEqual(retained.departmentIds, departmentIds)
   assert.equal((await app.inject(base)).statusCode, 403)
   await db.payrollApproverLimit.delete({ where: { bookId_actorId: limit } })
   await createPolicyRule(db, { organizationId: scope.organizationId, scope: 'team', scopeId: scope.teamId,
@@ -159,4 +165,36 @@ requireDb('one-person payroll uses explicit roles and a dated decision about ind
   await command({ action: 'approve', periodId, version: 2 })
   await command({ action: 'finalize', periodId, version: 3 })
   assert.equal((await app.inject(base + '/periods/' + periodId)).json().data.status, 'finalized')
+})
+
+requireDb('a second administrator on the next UOA page and an incomplete page both prevent a self-grant', async t => {
+  let malformed = false
+  const { db, scope, other, externalTeamId, body, put } = await fixture(t, (page, cursor) => {
+    if (malformed) return { data: page.data.slice(0, 1) }
+    return { data: cursor ? page.data.slice(1) : page.data.slice(0, 1), total: 2,
+      meta: { hasMore: !cursor, nextCursor: cursor ? null : 'next' } }
+  })
+  other.human.state.teamRoles[externalTeamId] = 'admin'
+  assert.equal((await put(body(none, duties))).statusCode, 403)
+  malformed = true
+  assert.equal((await put(body(none, duties))).statusCode, 503)
+  assert.equal(await db.policyRule.count({ where: { organizationId: scope.organizationId, scopeId: scope.teamId } }), 0)
+})
+
+requireDb('an unbound installation uses active local team roles for the same self-assignment', async t => {
+  const db = new PrismaClient()
+  t.after(() => db.$disconnect())
+  const org = await db.organization.create({ data: {} })
+  const project = await db.project.create({ data: { organizationId: org.id, name: 'Local payroll' } })
+  const team = await db.team.create({ data: { projectId: project.id } })
+  const scope = { organizationId: org.id, teamId: team.id }
+  const local = (role: 'admin' | 'member') => db.user.create({ data: {
+    organizationMembers: { create: { organizationId: org.id, role: 'member' } },
+    teamMembers: { create: { teamId: team.id, role } } } })
+  const me = await local('admin'), other = await local('member')
+  const actor = await admitLocalFinanceHuman(db, AuthorizedActionContextSchema.parse({ tenant: scope,
+    actor: { actorType: 'user', actorId: me.id }, actionContext: { requestId: randomUUID() } }))
+  await payrollRoles(db, actor, { ...scope, userId: me.id, previous: none, assignment: duties })
+  await db.teamMember.update({ where: { teamId_userId: { teamId: team.id, userId: other.id } }, data: { role: 'admin' } })
+  await assert.rejects(payrollRoles(db, actor, { ...scope, userId: me.id, previous: duties, assignment: none }))
 })
