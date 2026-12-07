@@ -126,5 +126,6 @@ export async function readCashMovements(db: Prisma.TransactionClient, bookId: st
   const schedule = q.includeScheduleName && q.scheduleId ? await db.financeCashSchedule.findFirst({
     where: { bookId, id: q.scheduleId }, select: { description: true },
   }) : null
-  return { selectedAccount, ...(schedule && { scheduleName: schedule.description }), total: await db.financeCashEntry.count({ where: filter }), rows }
+  return { selectedAccount, ...(schedule && { scheduleName: schedule.description }),
+    total: await db.financeCashEntry.count({ where: filter }), rows }
 }

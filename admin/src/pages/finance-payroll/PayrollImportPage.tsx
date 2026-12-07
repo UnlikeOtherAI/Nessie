@@ -63,7 +63,8 @@ function Flow({runId,selected}:{runId?:string;selected?:string}) {
   const [file,setFile]=useState<File|null>(null),[paste,setPaste]=useState('')
   const [step,setStep]=useState<'choose'|'map'|'check'|'done'>(selected?'done':'choose')
   const [source,setSource]=useState<ImportSource>(),[data,setData]=useState<Inspection>()
-  const [choices,setChoices]=useState<ImportChoices>({mapping:[],decisions:[],total:null}),[preview,setPreview]=useState<Preview>()
+  const [choices, setChoices] = useState<ImportChoices>({ mapping: [], decisions: [], total: null })
+  const [preview, setPreview] = useState<Preview>()
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[key,setKey]=useState(()=>crypto.randomUUID())
   const back=() => {
     if (step==='check') {setError('');setStep('map')}
@@ -111,8 +112,11 @@ function Flow({runId,selected}:{runId?:string;selected?:string}) {
             columns={[
               {key:'col',header:t('column'),render:r=><>{r.name}<div>{data.rows.slice(0,3).map(row=>row[r.i]).join(' · ')}</div></>},
               {key:'field',header:t('field'),render:r=><label><Select aria-label={r.name} value={choices.mapping[r.i]}
-                onChange={e=>change({...choices,mapping:choices.mapping.map((v,i)=>i===r.i?e.target.value as ImportField:v)})}>
-                {(people?peopleFields:payFields).map(f=><option key={f} value={f}>{t(fieldLabels[f])}</option>)}</Select>
+                onChange={e => change({ ...choices,
+                  mapping: choices.mapping.map((v, i) => i === r.i ? e.target.value as ImportField : v),
+                })}>
+                {(people?peopleFields:payFields).map(f=>
+                  <option key={f} value={f}>{t(fieldLabels[f])}</option>)}</Select>
                 {choices.mapping[r.i]===data.mapping[r.i] && data.mapping[r.i]!=='ignore' && <small>{t('guess')}</small>}</label>},
             ]}/>
           {!people && <label>{t('totalRow')}<Select value={choices.total ?? ''} disabled={!!data.total}

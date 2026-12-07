@@ -23,17 +23,20 @@ export const PayrollCountryFactsSchema = z.object({
   evidence: z.record(key, z.object({ effectiveFrom: date, source }).strict()),
 }).strict()
 export const PayrollCountryFactsWriteSchema = z.object({
-  country: z.string().length(2), policyVersion: version, effectiveFrom: date, source, expectedRevision: revision, values,
+  country: z.string().length(2), policyVersion: version, effectiveFrom: date,
+    source, expectedRevision: revision, values,
 }).strict()
 export const PayrollPreviewRequestSchema = z.object({ expectedVersion: z.number().int().positive() }).strict()
-export const PayrollApplyRequestSchema = PayrollPreviewRequestSchema.extend({ previewToken: revision, key: z.string().uuid() })
+export const PayrollApplyRequestSchema = PayrollPreviewRequestSchema.extend({ previewToken: revision,
+  key: z.string().uuid() })
 export const PayrollCalculationUnsupportedSchema = z.object({
   status: z.literal('unsupported'), reason: z.string(), missingFields: z.array(key).optional(),
 }).strict()
 export const PayrollComputedSchema = z.object({
   status: z.literal('calculated'), policyVersion: version, currency: z.string().length(3),
   gross: FinanceAmountSchema, net: FinanceAmountSchema, employerCost: FinanceAmountSchema,
-  incomeTax: FinanceAmountSchema, employeeContributions: FinanceAmountSchema, employerContributions: FinanceAmountSchema,
+  incomeTax: FinanceAmountSchema, employeeContributions: FinanceAmountSchema,
+    employerContributions: FinanceAmountSchema,
   components: z.array(z.object({ code: z.string().min(1).max(120), kind: z.enum(['tax','employee','employer','information']),
     amount: FinanceAmountSchema }).strict()),
 }).strict()

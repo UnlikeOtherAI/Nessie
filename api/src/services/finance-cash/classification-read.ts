@@ -73,8 +73,10 @@ export async function readCashClassification(db: PrismaClient, actor: Authorized
     if (!displays || !selection?.attribution || !('history' in result)) return result
     const ids = [...new Set(result.history.flatMap(row => row.actorId ? [row.actorId] : []))]
     try {
-      const names = await organizationPersonNames(db, { organizationId, teamId, uoaIdentity: actor.actionContext.uoaIdentity }, displays)(ids)
-      return { ...result, history: result.history.map(row => ({ ...row, actorName: row.actorId ? names.get(row.actorId) : undefined })) }
+      const names = await organizationPersonNames(db, { organizationId, teamId,
+        uoaIdentity: actor.actionContext.uoaIdentity }, displays)(ids)
+      return { ...result, history: result.history.map(row => ({ ...row,
+        actorName: row.actorId ? names.get(row.actorId) : undefined })) }
     } catch (error) {
       if (error instanceof UoaRosterIdentityError || error instanceof UoaRosterUnavailableError) return result
       throw error

@@ -22,7 +22,8 @@ const extensions = new Set(['xlsx', 'xls', 'xlsm', 'xlsb', 'ods', 'csv', 'tsv', 
 let activeParsers = 0
 
 /** Parser isolation bounds CPU/time and V8 memory; no code/formula/macro evaluator exists. */
-export const parseCustomerImportWorkbook = async (bytes: Buffer, filename: string, exactXlsxValues = false): Promise<CustomerImportWorkbook> => {
+export const parseCustomerImportWorkbook = async (bytes: Buffer, filename: string,
+  exactXlsxValues = false): Promise<CustomerImportWorkbook> => {
   const extension = extname(filename).slice(1).toLowerCase()
   if (!extensions.has(extension)) throw new CustomerImportError(400, 'UNSUPPORTED_FORMAT', 'Choose a supported spreadsheet file.')
   if (!bytes.length || bytes.length > COMMS_CUSTOMER_IMPORT_LIMITS.bytes) {

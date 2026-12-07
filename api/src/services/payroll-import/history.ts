@@ -31,6 +31,9 @@ export async function previousMapping(tx: Tx, bookId: string,target: string, col
     ORDER BY created_at DESC LIMIT 1`
   return saved?.mapping
 }
-export const snapshotSchema = z.object({ employeeId:z.string().uuid(), row:z.number().int(), entryId:z.string().uuid().optional(),
-  termId:z.string().uuid().optional(), created:z.boolean().optional(), before:z.object({ termId:z.string(), lines:z.any(),
-    source:z.any(), sourceReference:z.string(), gross:z.string(), net:z.string(), employerLiability:z.string() }).nullable().optional() })
+export const snapshotSchema = z.object({ employeeId:z.string().uuid(),
+  row:z.number().int(), entryId:z.string().uuid().optional(),
+  termId:z.string().uuid().optional(), created:z.boolean().optional(),
+    before:z.object({ termId:z.string(), lines:z.any(),
+    source:z.any(), sourceReference:z.string(), gross:z.string(), net:z.string(),
+      employerLiability:z.string() }).nullable().optional() })

@@ -23,7 +23,8 @@ export function EmployeeReceiptForm({ row, canUse, onSaved, draftId }: {
   const api = useApiClient()
   const scope = useFinancePageAdmission()
   const session = useOptionalAuthSession()
-  const slot = draftId && JSON.stringify([scope.organizationId, scope.teamId, scope.principalId, session?.me?.session.sessionId, draftId])
+  const slot = draftId && JSON.stringify([scope.organizationId, scope.teamId,
+    scope.principalId, session?.me?.session.sessionId, draftId])
   const [loaded, setLoaded] = useState(!slot)
   const [uncertain, setUncertain] = useState(false)
   const saved = useRef(false)

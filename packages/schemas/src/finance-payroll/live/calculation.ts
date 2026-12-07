@@ -11,7 +11,8 @@ const kinds = { tax:'tax', incomeTax:'tax', employee:'employee', employeeContrib
 const amount = z.string().regex(/^-?(?:0|[1-9]\d{0,17})(?:\.\d{1,2})?$(?![\s\S])/)
 const component = z.object({ code:z.string().optional(), name:z.string().optional(), kind:z.string().optional(),
   category:z.string().optional(), amount })
-const euResult = z.object({ gross:amount, net:amount, incomeTax:amount, employeeContributions:amount, employerContributions:amount,
+const euResult = z.object({ gross:amount, net:amount, incomeTax:amount,
+  employeeContributions:amount, employerContributions:amount,
   components:z.union([z.array(component), z.record(z.record(amount))]) })
 const gbResult = z.object({ grossPay:amount, netPay:amount, paye:amount, employeeNIC:amount, employerNIC:amount })
 
@@ -21,7 +22,8 @@ function normalise(raw: unknown, currency: string, policyVersion: string, countr
   if (country === 'GB') {
     const r = gbResult.safeParse(raw)
     if (!r.success) return refused('invalid_policy_result')
-    const { grossPay:gross, netPay:net, paye:incomeTax, employeeNIC:employeeContributions, employerNIC:employerContributions } = r.data
+    const { grossPay:gross, netPay:net, paye:incomeTax, employeeNIC:employeeContributions,
+      employerNIC:employerContributions } = r.data
     amounts = { gross, net, incomeTax, employeeContributions, employerContributions }
     components = [{ code:'paye', kind:'tax', amount:incomeTax }, { code:'employeeNIC',kind:'employee',amount:employeeContributions },
       { code:'employerNIC',kind:'employer',amount:employerContributions }]
@@ -30,8 +32,10 @@ function normalise(raw: unknown, currency: string, policyVersion: string, countr
     if (!r.success) return refused('invalid_policy_result')
     const { components: source, ...totals } = r.data
     amounts = totals
-    const lines = Array.isArray(source) ? source.map(s => ({ code:s.code ?? s.name, kind:s.kind ?? s.category, amount:s.amount }))
-      : Object.entries(source).flatMap(([kind, group]) => Object.entries(group).map(([code,value]) => ({ kind, code, amount:value })))
+    const lines = Array.isArray(source) ? source.map(s => ({ code:s.code ?? s.name,
+      kind:s.kind ?? s.category, amount:s.amount }))
+      : Object.entries(source).flatMap(([kind, group]) => Object.entries(group)
+        .map(([code,value]) => ({ kind, code, amount:value })))
     components = []
     for (const line of lines) {
       if (!line.code || !line.kind || !Object.hasOwn(kinds,line.kind)) return refused('invalid_policy_result')
@@ -49,7 +53,8 @@ function normalise(raw: unknown, currency: string, policyVersion: string, countr
   return result.success ? result.data : refused('invalid_policy_result')
 }
 
-export type PayrollPayment = { country:string; currency:string; frequency:string; payDate:string; startOn:string; endOn:string; gross:string }
+export type PayrollPayment = { country:string; currency:string; frequency:string;
+  payDate:string; startOn:string; endOn:string; gross:string }
 export function computePayrollPayment(payment: PayrollPayment, facts: PayrollFactValues) {
   const { country, currency, frequency, payDate, startOn, endOn, gross } = payment
   const policy = payrollPolicy(country,payDate)

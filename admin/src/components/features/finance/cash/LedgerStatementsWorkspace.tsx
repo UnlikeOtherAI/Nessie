@@ -79,7 +79,8 @@ function LedgerActivityView({ id, selection, back, changePage }: {
         {(activity.page > 1 || activity.hasNext) && <FinanceListFooter><PaginationFooter
           page={activity.page - 1} pageSize={25} pageCount={activity.hasNext ? activity.page + 1 : activity.page}
           label="" showPageSize={false} canNext={activity.hasNext} canPrevious={activity.page > 1}
-          onPageSizeChange={() => undefined} onPageChange={page => { if (query.canUse()) changePage(page + 1) }} /></FinanceListFooter>}
+          onPageSizeChange={() => undefined}
+          onPageChange={page => { if (query.canUse()) changePage(page + 1) }} /></FinanceListFooter>}
       </section>}
   </>
 }

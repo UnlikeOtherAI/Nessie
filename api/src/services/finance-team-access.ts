@@ -101,7 +101,8 @@ export async function financeTeamAccess(db: PrismaClient, source: AuthorizedActi
     }
     const people = snapshot ? await consumeTeamMembershipSnapshot(tx, snapshot, { organizationId, teamId })
       : (await tx.teamMember.findMany({ where: { teamId, user: { organizationMembers: {
-        some: { organizationId, deactivatedAt: null } } } }, select: { userId: true, user: { select: { displayName: true } } } }))
+        some: { organizationId, deactivatedAt: null } } } }, select: { userId: true,
+          user: { select: { displayName: true } } } }))
         .map(row => ({ userId: row.userId, displayName: row.user.displayName }))
     const assignments = await managedRules(tx, organizationId, teamId)
     if (change) {
@@ -123,12 +124,14 @@ export async function financeTeamAccess(db: PrismaClient, source: AuthorizedActi
         resourceType: 'policy', resourceId: change.userId, action: 'policy.updated', outcome: 'success',
         requestId: actor.actionContext.requestId, metadata: { previous, role: change.role, operation: 'finance.role' } })
       const current = await delegatableRoles(tx, actor)
-      if (!current.length || (previous && !current.includes(previous)) || (change.role && !current.includes(change.role))) deny()
+      if (!current.length || (previous && !current.includes(previous)) ||
+        (change.role && !current.includes(change.role))) deny()
       return { teamId, roles: current, members: [] }
     }
     const current = await delegatableRoles(tx, actor)
     if (!current.length) return { teamId, roles: [], members: [] }
     return { teamId, roles: current, members: people.filter(person => person.userId !== userId)
-      .map(person => ({ userId: person.userId, displayName: person.displayName ?? null, role: roleOf(assignments.get(person.userId)) })) }
+      .map(person => ({ userId: person.userId, displayName: person.displayName ?? null,
+        role: roleOf(assignments.get(person.userId)) })) }
   }, { timeout: 15000 })
 }

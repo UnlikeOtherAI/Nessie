@@ -59,7 +59,8 @@ export function PayrollRuns({ session, adding }: { session: PayrollSession; addi
   </PayrollPage>
 }
 
-export function RunReview({ session, run, correct }: { session: PayrollSession; run: PayrollDetail; correct?: boolean }) {
+export function RunReview({ session, run, correct }: { session: PayrollSession;
+  run: PayrollDetail; correct?: boolean }) {
   const { t } = usePayrollCopy()
   const date = useDateLabel()
   const open = useOpenRoute()
@@ -78,9 +79,11 @@ export function RunReview({ session, run, correct }: { session: PayrollSession; 
   const missing = run.status === 'draft' && !run.correctsPeriodId
     ? employees.filter(p => p.employerId === (run.employerId ?? null) && !entered.has(p.id) && p.terms.some(term => term.effectiveOn <= run.endOn && term.currency === run.currency))
     : []
-  const originalPeople = original.data && original.canUse() ? original.data.entries.filter(e => !entered.has(e.employeeId))
+  const originalPeople = original.data && original.canUse() ? original.data.entries
+    .filter(e => !entered.has(e.employeeId))
     .map(entry => ({ id: entry.employeeId, number: entry.employeeNumber, entry: undefined })) : []
-  const allRows = [...rows, ...originalPeople, ...missing.map(p => ({ id: p.id, number: p.employeeNumber, entry: undefined }))]
+  const allRows = [...rows, ...originalPeople, ...missing.map(p => ({ id: p.id,
+    number: p.employeeNumber, entry: undefined }))]
   if (correct) return <PayrollPage back={route} title={t('correctRun')}>
     {correctable ? <CommandForm session={session} submit={t('createCorrection')} make={form => ({
       action: 'correct', periodId: run.id, version: run.version, reason: stringField(form, 'reason'),

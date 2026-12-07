@@ -21,7 +21,8 @@ export function registerFinanceTeamAccessRoutes(app: FastifyInstance, deps: Rout
     if (change) return PayrollRolesWorkspaceSchema.parse(await payrollRoles(deps.prisma, actor, change))
   }))
   app.get(path, (request, reply) => run(request, reply, false, async actor => {
-    if (parse(empty, request.query, reply)) return FinanceTeamAccessSchema.parse(await financeTeamAccess(deps.prisma, actor))
+    if (parse(empty, request.query, reply)) return FinanceTeamAccessSchema.parse(
+      await financeTeamAccess(deps.prisma, actor))
   }))
   app.put(path, (request, reply) => run(request, reply, true, async actor => {
     if (!parse(empty, request.query, reply)) return

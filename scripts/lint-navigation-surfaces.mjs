@@ -33,7 +33,7 @@ export const FAMILY_ROUTER_FILES = [
   ...FAMILY_SECTION_IDS.map((id) => `admin/src/family/${id}/routes.tsx`),
 ]
 export const DECLARED_ROUTER_FILES = [
-  'admin/src/router.tsx', 'admin/src/router-clients-routes.tsx', 'admin/src/router-public-routes.tsx',
+  'admin/src/router.tsx', 'admin/src/router-clients-routes.tsx', 'admin/src/router-finance-routes.tsx', 'admin/src/router-public-routes.tsx',
   ...FAMILY_ROUTER_FILES,
 ]
 const SHARED_DOCUMENT_ROUTER_FILES = ['admin/src/router-shared-document.tsx']

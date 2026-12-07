@@ -62,7 +62,8 @@ export function registerPayrollImport(app:FastifyInstance,deps:RouteDeps) {
     }))
   }
   app.get(base+'/history',(req,reply) => run(req,reply,false,async(actor,protect) => {
-    const target = parse(params,req.params,reply)?.target, query = parse(z.object({id:uuid.optional()}).strict(),req.query,reply)
+    const target = parse(params,req.params,reply)?.target,
+      query = parse(z.object({id:uuid.optional()}).strict(),req.query,reply)
     if (!target || !query) return
     return protect(rules(target),() => unrestricted(deps.prisma,actor,async() => {
       const book = await deps.prisma.payrollBook.findUnique({where:{organizationId_teamId:{

@@ -16,7 +16,8 @@ export async function effectivePayrollSettings(tx: Tx, bookId: string, on: Date)
   return version ? PayrollSettingsSchema.parse(version.settings) : defaultPayrollSettings
 }
 export const effectiveEmployer = async (tx: Tx, bookId: string, id: string, on: Date) => {
-  const version = await tx.payrollEmployerVersion.findFirst({ where: { employerId: id, employer: { bookId }, effectiveOn: { lte: on } },
+  const version = await tx.payrollEmployerVersion.findFirst({ where: { employerId: id,
+    employer: { bookId }, effectiveOn: { lte: on } },
     orderBy: [{ effectiveOn: 'desc' }, { revision: 'desc' }] })
   if (!version) return missing()
   return EmployerDetailsSchema.parse(version.details)
@@ -48,8 +49,10 @@ export async function readPayrollSetup(db: PrismaClient, actor: AuthorizedAction
       revision: book?.settings[0]?.revision ?? 0,
       versions: book?.settings.map(v => ({ ...v, effectiveOn: dateString(v.effectiveOn) })) ?? [],
       employers: book?.employers.map(e => ({ id: e.id, country: e.country, people: e._count.employees,
-        revision: e.versions[0]?.revision ?? 0, versions: e.versions.map(v => ({ ...v, effectiveOn: dateString(v.effectiveOn) })),
-        departments: e.departments.map(d => ({ id: d.id, name: d.name, costCode: d.costCode, people: people.get(d.id) ?? 0 })) })) ?? [],
+        revision: e.versions[0]?.revision ?? 0, versions: e.versions.map(v =>
+          ({ ...v, effectiveOn: dateString(v.effectiveOn) })),
+        departments: e.departments.map(d => ({ id: d.id, name: d.name,
+          costCode: d.costCode, people: people.get(d.id) ?? 0 })) })) ?? [],
     })
   }, { isolationLevel: 'RepeatableRead' }))
 }
@@ -60,7 +63,8 @@ async function archiveDepartment(tx: Tx, bookId: string, id: string, replacement
   if (replacementId && (replacementId === id || !await tx.payrollDepartment.findFirst({
     where: { bookId, employerId: department.employerId, id: replacementId, archived: false } }))) return conflict()
   const today = new Date(dateString(new Date()))
-  const current = await tx.payrollTerm.findMany({ where: { bookId, effectiveOn: { lte: today }, employee: { employerId: department.employerId } },
+  const current = await tx.payrollTerm.findMany({ where: { bookId, effectiveOn: { lte: today },
+    employee: { employerId: department.employerId } },
     orderBy: [{ employeeId: 'asc' }, { effectiveOn: 'desc' }], distinct: ['employeeId'] })
   const assigned = current.filter(term => term.departmentId === id)
   // A scheduled immutable term must be resolved before its department can be retired.
@@ -92,7 +96,8 @@ async function apply(tx: Tx, bookId: string, input: PayrollSetupCommand) {
   if (!employer) return missing()
   const employerId = employer.id
   if (input.action === 'department')
-    return (await tx.payrollDepartment.create({ data: { bookId, employerId, name: input.name, costCode: input.costCode } })).id
+    return (await tx.payrollDepartment.create({ data: { bookId, employerId,
+      name: input.name, costCode: input.costCode } })).id
   const latest = await tx.payrollEmployerVersion.findFirst({ where: { employerId }, orderBy: { revision: 'desc' } })
   const revision = latest?.revision ?? 0
   if (input.action === 'details' && revision !== input.expectedRevision) return conflict()
@@ -100,7 +105,8 @@ async function apply(tx: Tx, bookId: string, input: PayrollSetupCommand) {
     effectiveOn: new Date(input.effectiveOn), details: input.details } })
   return employerId
 }
-export async function savePayrollSetup(db: PrismaClient, actor: AuthorizedActionContext, key: string, command: PayrollSetupCommand) {
+export async function savePayrollSetup(db: PrismaClient, actor: AuthorizedActionContext,
+  key: string, command: PayrollSetupCommand) {
   const access = await prepareFinanceNativeAccess(db, actor, admin)
   const { organizationId, teamId, sponsorUserId: actorId } = access
   try {
@@ -116,7 +122,8 @@ export async function savePayrollSetup(db: PrismaClient, actor: AuthorizedAction
       if (receipt && (receipt.actorId !== actorId || receipt.inputHash !== inputHash)) return conflict()
       if (receipt) return receipt.resultId
       const resultId = await apply(tx, bookId, command)
-      await tx.payrollMutation.create({ data: { bookId, key, actorId, resultId, inputHash, action, command: { action } } })
+      await tx.payrollMutation.create({ data: { bookId, key, actorId,
+        resultId, inputHash, action, command: { action } } })
       await access.consume(tx)
       return resultId
     }, { timeout: 15000 })
