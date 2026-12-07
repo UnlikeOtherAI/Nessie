@@ -382,6 +382,7 @@
       "intro": "Gebruik <strong>Je instellingen › Beveiliging › Nessie MCP</strong> om de toegang van een programma te controleren en je huidige team toe te voegen. <strong>Al mijn teams</strong> bevat teams waarvan je later lid wordt. Gebruik <code>nessie_team_list</code> om verbonden teams te zien en <code>nessie_team_target</code> om een team op te zoeken.",
       "scopeHeader": "Bereik",
       "reachesHeader": "Bereikt",
+      "htmlEdit": "Om een HTML-bestand in Documenten te bewerken, geef je je assistent een tekstfragment dat maar één keer in het bestand voorkomt en de tekst die ervoor in de plaats moet komen.",
       "archiveUpload": "Vraag je verbonden assistent om een ZIP-bestand naar Documenten te uploaden. De assistent kan het archief bewaren, het uitpakken in een map of een <code>.wf.zip</code> importeren als bewerkbaar wireframe.",
       "rows": {
         "boardsRead": "Projecten, borden en tickets, met hun opmerkingen, bestanden, labels, typen en checklists",

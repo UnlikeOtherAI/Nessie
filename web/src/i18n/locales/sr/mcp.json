@@ -382,6 +382,7 @@
       "intro": "U odeljku <strong>Vaše postavke › Sigurnost › Nessie MCP</strong> pregledajte pristup programa i dodajte svoj trenutni tim. <strong>Svi moji timovi</strong> uključuju timove kojima se pridružite kasnije. Koristite <code>nessie_team_list</code> za prikaz povezanih timova, a <code>nessie_team_target</code> za pronalaženje tima.",
       "scopeHeader": "Obim",
       "reachesHeader": "Dopire do",
+      "htmlEdit": "Да бисте изменили HTML датотеку у Документима, дајте асистенту израз који се у датотеци појављује само једном и текст којим треба да га замени.",
       "archiveUpload": "Zatražite od povezanog asistenta da otpremi ZIP datoteku u Dokumente. Može da sačuva arhivu, raspakuje je u fasciklu ili uveze <code>.wf.zip</code> kao skicu interfejsa koju možete da uređujete.",
       "rows": {
         "boardsRead": "Projekti, table i zadaci, sa njihovim komentarima, fajlovima, oznakama, vrstama i kontrolnim listama",

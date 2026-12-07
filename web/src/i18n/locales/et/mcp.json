@@ -382,6 +382,7 @@
       "intro": "Kasuta <strong>Your settings › Security › Nessie MCP</strong>, et vaadata programmi juurdepääsu ja lisada oma praegune meeskond. <strong>All my teams</strong> hõlmab ka hiljem liitutavaid meeskondi. Ühendatud meeskondade vaatamiseks kasuta <code>nessie_team_list</code> ja meeskonna otsimiseks <code>nessie_team_target</code>.",
       "scopeHeader": "Ulatus",
       "reachesHeader": "Ulatub",
+      "htmlEdit": "HTML-faili muutmiseks jaotises Dokumendid anna abilisele fraas, mis esineb failis ainult ühe korra, ja tekst, millega see asendada.",
       "archiveUpload": "Palu ühendatud assistendil laadida ZIP-fail dokumentidesse. Ta saab arhiivi säilitada, selle kausta lahti pakkida või importida <code>.wf.zip</code>-faili muudetava kasutajaliidese visandina.",
       "rows": {
         "boardsRead": "Projektid, tahvlid ja piletid koos kommentaaride, failide, siltide, tüüpide ja kontrollnimekirjadega",

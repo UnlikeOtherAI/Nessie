@@ -382,6 +382,7 @@
       "intro": "Στα ελληνικά: Use <strong>Your settings › Security › Nessie MCP</strong> to review a program’s access and add your current team. <strong>All my teams</strong> includes teams you join later. Use <code>nessie_team_list</code> to see connected teams and <code>nessie_team_target</code> to look up a team.",
       "scopeHeader": "Πεδίο",
       "reachesHeader": "Φτάνει",
+      "htmlEdit": "Για να επεξεργαστείτε ένα αρχείο HTML στα Έγγραφα, δώστε στον βοηθό σας μια φράση που εμφανίζεται μόνο μία φορά στο αρχείο και το κείμενο που θα την αντικαταστήσει.",
       "archiveUpload": "Ζητήστε από τον συνδεδεμένο βοηθό σας να ανεβάσει ένα αρχείο ZIP στα Έγγραφα. Μπορεί να αποθηκεύσει το αρχείο, να το αποσυμπιέσει σε φάκελο ή να εισαγάγει ένα <code>.wf.zip</code> ως επεξεργάσιμο προσχέδιο διεπαφής.",
       "rows": {
         "boardsRead": "Έργα, πίνακες και tickets, με τα σχόλια, τα αρχεία, τις ετικέτες, τους τύπους και τις λίστες ελέγχου τους",

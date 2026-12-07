@@ -382,6 +382,7 @@
       "intro": "Notaðu <strong>Your settings › Security › Nessie MCP</strong> til að fara yfir aðgang forrits og bæta við núverandi teymi. <strong>All my teams</strong> nær yfir teymi sem þú gengur í síðar. Notaðu <code>nessie_team_list</code> til að sjá tengd teymi og <code>nessie_team_target</code> til að fletta upp teymi.",
       "scopeHeader": "Umfang",
       "reachesHeader": "Nær til",
+      "htmlEdit": "Til að breyta HTML-skrá í Skjölum skaltu gefa aðstoðarmanninum textabrot sem kemur aðeins einu sinni fyrir í skránni og textann sem á að koma í staðinn.",
       "archiveUpload": "Biddu tengda aðstoðarmanninn um að hlaða ZIP-skrá upp í Skjöl. Hann getur geymt safnskrána, afþjappað henni í möppu eða flutt <code>.wf.zip</code> inn sem breytanlega viðmótsteikningu.",
       "rows": {
         "boardsRead": "Verkefni, borð og verkmiðar, með athugasemdum þeirra, skrám, merkimiðum, gerðum og gátlistum",
