@@ -7,7 +7,7 @@ import { accountantMonth, accountantPeriod, previousAccountantMonth,
 import { useSearchParams } from 'react-router-dom'
 import { cashErrorKey } from '../../../../facades/finance-cash/api'
 import { downloadMonthlyPackage, useCashOverview, useMonthEndChecklist } from '../../../../facades/finance-cash-reports/api'
-import { useGeneralLedgerCloseReview } from '../../../../facades/finance-general-ledger'
+import { generalLedgerError, useGeneralLedgerCloseReview } from '../../../../facades/finance-general-ledger'
 import { useOptionalAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Icon } from '../../../primitives/icons'
@@ -45,10 +45,12 @@ export function MonthlyAccountantPackage() {
     finally { setBusy(false) }
   }
   const failure = !params.get('month') && overview.isError ? overview : checklist.isError ? checklist : null
+  const ledgerError = close.isError ? generalLedgerError(close.error) : undefined
+  const blocksLedgerReview = ledgerError === 'denied' || ledgerError === 'missing'
   const checks = [
-    { key: 'receiptsPending', value: checklist.data?.receipts, path: '/finance/live/cash/receipts' },
-    { key: 'bankUnmatched', value: checklist.data?.unmatched, path: '/finance/live/cash/reconciliation?tab=unmatched' },
-    { key: 'unpostedThrough', value: close.data?.pending, path: '/finance/live/general-ledger/sources?' +
+    { key: 'receiptsPending', loading: checklist.isLoading, value: checklist.data?.receipts, path: '/finance/live/cash/receipts' },
+    { key: 'bankUnmatched', loading: checklist.isLoading, value: checklist.data?.unmatched, path: '/finance/live/cash/reconciliation?tab=unmatched' },
+    { key: 'unpostedThrough', loading: close.isLoading, value: close.data?.pending, path: '/finance/live/general-ledger/sources?' +
       new URLSearchParams({ from: close.data?.from ?? period?.since ?? '', until: period?.until ?? '' }) },
   ]
   return <div className="flex min-h-0 flex-1 flex-col" data-nessie-private>
@@ -70,19 +72,28 @@ export function MonthlyAccountantPackage() {
       </FormField>}
     </div>
     {failure ? <div><p role="alert">{t('cash.' + cashErrorKey(failure.error))}</p>
-      <button className="admin-button admin-button-secondary" type="button"
-        onClick={failure.refetch}>{t('cash.retry')}</button></div>
+      {cashErrorKey(failure.error) !== 'denied' && <button className="admin-button admin-button-secondary" type="button"
+        onClick={failure.refetch}>{t('cash.retry')}</button>}</div>
       : (!month || period && checklist.isLoading) && <p role="status">{t('cash.loading')}</p>}
     {period && <RowList className="w-full max-w-2xl">{checks.map(check => {
       const label = t('cashReports.' + check.key)
-      const value = check.value ?? t('cashReports.checkUnavailable')
+      const value = check.value ?? t(check.loading ? 'common:loading' : 'cashReports.checkUnavailable')
+      const interactive = check.key !== 'unpostedThrough' || !blocksLedgerReview
       return <Row key={check.key} wrapTitle title={label} ariaLabel={label + ' · ' + value}
-        onClick={() => { void open(check.path) }}
+        onClick={interactive ? () => { void open(check.path) } : undefined}
         trailing={<><span className="text-sm tabular-nums text-[color:var(--tx2)]">{value}</span>
-          <Icon name="chevronRight" size="sm" /></>} />
+          {interactive && <Icon name="chevronRight" size="sm" />}</>} />
     })}</RowList>}
+    {checklist.data?.receipts === null && <p role="status">{t('cashReports.noCashBook')}</p>}
+    {period && ledgerError && <div className="grid max-w-2xl justify-items-start gap-2">
+      <p role={ledgerError === 'unavailable' ? 'alert' : 'status'}>
+        {t(ledgerError === 'missing' ? 'cashReports.noLedger' : 'ledger.errors.' + ledgerError)}
+      </p>
+      {ledgerError === 'unavailable' && <button type="button" className="admin-button admin-button-secondary"
+        onClick={close.refetch}>{t('cash.retry')}</button>}
+    </div>}
     <CashRecoveryAttention />
-    {period && <button className="admin-button admin-button-secondary justify-self-start" type="button"
+    {period && !blocksLedgerReview && <button className="admin-button admin-button-secondary justify-self-start" type="button"
       onClick={() => { void open('/finance/live/general-ledger/close') }}>{t('ledger.close')}</button>}
     {checklist.data?.canDownload && <MonthEndEvidence key={checklist.data.teamId + month}
       month={month} canUse={canUse} />}

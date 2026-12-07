@@ -91,6 +91,8 @@
     "receiptsPending": "Receipts awaiting entry",
     "bankUnmatched": "Unmatched bank lines",
     "unpostedThrough": "Unposted sources through month end",
+    "noCashBook": "This team hasn’t set up its cash book yet.",
+    "noLedger": "This team hasn’t set up its general ledger yet.",
     "checkUnavailable": "Unavailable",
     "packageMonth": "Month",
     "packageCountry": "Package for",

@@ -91,6 +91,8 @@
     "receiptsPending": "Účtenky čekající na zaúčtování",
     "bankUnmatched": "Nespárované bankovní položky",
     "unpostedThrough": "Nezaúčtované podklady ke konci měsíce",
+    "noCashBook": "Tento tým zatím nemá nastavenou peněžní knihu.",
+    "noLedger": "Tento tým zatím nemá nastavenou hlavní knihu.",
     "checkUnavailable": "Nedostupné",
     "packageMonth": "Měsíc",
     "packageCountry": "Balíček pro",

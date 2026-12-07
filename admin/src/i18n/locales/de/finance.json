@@ -91,6 +91,8 @@
     "receiptsPending": "Zu erfassende Belege",
     "bankUnmatched": "Nicht zugeordnete Bankumsätze",
     "unpostedThrough": "Bis Monatsende ungebuchte Belege",
+    "noCashBook": "Für dieses Team wurde noch kein Kassenbuch eingerichtet.",
+    "noLedger": "Für dieses Team wurde noch kein Hauptbuch eingerichtet.",
     "checkUnavailable": "Nicht verfügbar",
     "packageMonth": "Monat",
     "packageCountry": "Paket für",
