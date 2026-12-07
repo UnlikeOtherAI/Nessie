@@ -26,6 +26,8 @@ final class ChatAPI: ObservableObject {
   let organizationID: String
   private let messageLinkEntry: URL?
   let generation: String
+  let adminOrigin: URL?
+  let teamGoogleReviewURL: URL?
   let endpoint: URL
   let drafts: ChatDrafts
   private let credentialLock = NSLock()
@@ -57,6 +59,8 @@ final class ChatAPI: ObservableObject {
     self.generation = generation
     self.organizationID = organization
     self.messageLinkEntry = grant["messageLinkEntry"].flatMap(URL.init(string:))
+    self.adminOrigin = grant["adminOrigin"].flatMap(URL.init(string:))
+    self.teamGoogleReviewURL = grant["teamGoogleReviewURL"].flatMap(URL.init(string:))
     self.endpoint = origin
     self.token = token
     let config = URLSessionConfiguration.ephemeral
@@ -123,9 +127,11 @@ final class ChatAPI: ObservableObject {
     credentialLock.lock()
     defer { credentialLock.unlock() }
     guard !token.isEmpty else { return nil }
-    let grant = ["owner": owner, "path": path, "generation": generation, "userId": userID,
+    var grant = ["owner": owner, "path": path, "generation": generation, "userId": userID,
       "teamId": teamID, "organizationId": organizationID, "token": token,
       "messageLinkEntry": messageLinkEntry?.absoluteString ?? "", "teams": teamDirectoryJSON]
+    grant["adminOrigin"] = adminOrigin?.absoluteString
+    grant["teamGoogleReviewURL"] = teamGoogleReviewURL?.absoluteString
     guard let page = ChatAPI(grant, endpoint.absoluteString, drafts: drafts) else { return nil }
     page.authorizationFailed = { [weak self] in self?.authorizationFailed?() }
     children.add(page)
@@ -233,11 +239,32 @@ final class ChatAPI: ObservableObject {
     try check(response)
     return data
   }
-  func upload(_ bytes: Data, name: String, mime: String) async throws -> ChatValue {
+  func activitySocket() throws -> URLSessionWebSocketTask {
+    var request = try self.request("/api/activity", "GET")
+    guard let source = request.url,
+      var components = URLComponents(url: source, resolvingAgainstBaseURL: false)
+    else { throw URLError(.badURL) }
+    components.scheme = source.scheme == "https" ? "wss" : "ws"
+    guard let socketURL = components.url else { throw URLError(.badURL) }
+    request.url = socketURL
+    request.timeoutInterval = 10
+    return session.webSocketTask(with: request)
+  }
+
+  func postEventStream(_ path: String, _ body: [String: Any]) async throws -> URLSession.AsyncBytes {
+    var req = try request(path, "POST")
+    req.setValue("text/event-stream", forHTTPHeaderField: "Accept")
+    req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    req.httpBody = try JSONSerialization.data(withJSONObject: body)
+    let (bytes, response) = try await session.bytes(for: req)
+    try check(response)
+    return bytes
+  }
+  func upload(_ bytes: Data, name: String, mime: String, path: String = "/api/uploads") async throws -> ChatValue {
     let boundary = UUID().uuidString
     let name = name.components(separatedBy: CharacterSet(charactersIn: "\"\\\r\n")).joined(
       separator: "_")
-    var req = try request("/api/uploads", "POST")
+    var req = try request(path, "POST")
     req.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
     var data = Data(
       "--\(boundary)\r\nContent-Disposition: form-data; name=\"file\"; filename=\"\(name)\"\r\nContent-Type: \(mime)\r\n\r\n"

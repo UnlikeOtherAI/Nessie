@@ -9,7 +9,7 @@ import {
   type NewsletterBlockType,
   type NewsletterEmailDocument,
   type NewsletterLeafBlock,
-} from '@nessie/schemas'
+} from '@nessie/schemas/newsletter-email'
 
 import { newsletterPlaceholders } from './placeholders'
 

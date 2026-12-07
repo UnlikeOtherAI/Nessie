@@ -1,4 +1,4 @@
-import { defineNewsletterDesign } from '@nessie/schemas'
+import { defineNewsletterDesign } from '@nessie/schemas/newsletter-design'
 
 /**
  * One customer's result, told as a story: the headline outcome, the problem

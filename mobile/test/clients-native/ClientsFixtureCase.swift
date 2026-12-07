@@ -1,0 +1,65 @@
+import UIKit
+import XCTest
+
+class ClientsFixtureCase: XCTestCase {
+    let app = XCUIApplication(bundleIdentifier: "com.unlikeotherai.nessie")
+    let pageID = "nessie.native.clients"
+    var page: XCUIElement { app.descendants(matching: .any)[pageID].firstMatch }
+
+    struct FixtureState: Decodable {
+        struct FirstEmail: Decodable {
+            let attempts: Int
+            let refused: Int
+            let mismatches: Int
+            let originalKey: String?
+        }
+        let grants: [String]
+        let marker: String
+        let replies: Int
+        let denied: Bool
+        let markedRead: Bool
+        let previews: Int
+        let staleWrites: Int
+        let outboxBody: String
+        let firstEmail: FirstEmail
+    }
+
+    func fixture(_ action: String? = nil) throws -> FixtureState {
+        var request = URLRequest(url: URL(string: "http://127.0.0.1:6517/__clients-fixture")!)
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        if let action {
+            request.httpMethod = "POST"
+            request.setValue(action, forHTTPHeaderField: "X-Clients-Fixture")
+        }
+        let done = expectation(description: "loopback Clients fixture")
+        var result: Result<FixtureState, Error>?
+        URLSession.shared.dataTask(with: request) { data, response, error in
+            result = Result {
+                if let error { throw error }
+                guard (response as? HTTPURLResponse)?.statusCode == 200, let data else {
+                    throw NSError(domain: "NativeClientsFixture", code: 1)
+                }
+                return try JSONDecoder().decode(FixtureState.self, from: data)
+            }
+            done.fulfill()
+        }.resume()
+        wait(for: [done], timeout: 15)
+        return try XCTUnwrap(result).get()
+    }
+
+    func launchFixture(_ orientation: UIDeviceOrientation) throws {
+        continueAfterFailure = false
+        app.terminate()
+        _ = try fixture("reset")
+        XCUIDevice.shared.orientation = orientation
+        app.launchArguments = ["-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB", "-AppleInterfaceStyle", "Light"]
+        app.launch()
+    }
+
+    func capture(_ name: String) {
+        let image = XCTAttachment(screenshot: app.screenshot())
+        image.name = name
+        image.lifetime = .keepAlways
+        add(image)
+    }
+}

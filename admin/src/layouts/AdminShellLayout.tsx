@@ -20,7 +20,7 @@ import { adminContentFrame } from './admin-shell/admin-content-frame';
 import { TeamQueryProvider } from '../providers/TeamQueryProvider'
 import { BrowserFloatProvider } from './admin-shell/BrowserFloatProvider'
 import { NativeNavigationTabsBridge } from '../bridges/NativeNavigationTabsBridge'
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePendingMandatoryActions } from '../facades/apps/mandatory-actions';
 import { Navigate, Outlet, useLocation, useNavigationType, useOutlet } from 'react-router-dom';
@@ -56,7 +56,7 @@ import { MobileNavDrawer } from './admin-shell/MobileNavDrawer';
 import { LocalBackProvider } from '../navigation/LocalBackContext';
 import { signInContinuationState } from '../navigation/sign-in-continuation';
 import { MobileTabBar } from './admin-shell/MobileTabBar';
-import { ClientsIntroGate } from './admin-shell/ClientsIntroGate';
+const ClientsIntroGate = lazy(() => import('./admin-shell/ClientsIntroGate').then((m) => ({ default: m.ClientsIntroGate })));
 import { PhoneNavigationViewport } from './admin-shell/PhoneNavigationViewport';
 import { useAppViewport } from '../navigation/app-viewport';
 import { SeededRoute, useShellRoutes } from '../navigation/SeededRoute';
@@ -268,7 +268,7 @@ const AuthenticatedAdminShellLayout = () => {
   // page stays two columns, with only its detail column on screen.
   const padStack = useNativePadStack() && !phoneLayout;
   const nativeChatRoute = (phoneLayout || padStack) && isNativePhoneChatRoute(shell.pathname);
-  const showNativeChat = nativeChatRoute
+  const showNativeChat = !billingAccess.held && nativeChatRoute
     && canPresentNativeChatLocation(shell.pathname, location, navigationType, webChatPath.current);
   useLayoutEffect(() => {
     webChatPath.current = nativeChatRoute && !showNativeChat ? location.pathname : null;
@@ -560,7 +560,7 @@ const AuthenticatedAdminShellLayout = () => {
                 {/* Clients is behind its introduction until the trial is started
                     (ClientsIntroGate): one gate for every /comms route. Mail is a
                     person's own connected mailbox and stays open to them. */}
-                {shell.isCommsRoute && shell.pathname.startsWith('/comms') ? <ClientsIntroGate /> : null}
+                {shell.isCommsRoute && shell.pathname.startsWith('/comms') ? <Suspense fallback={null}><ClientsIntroGate /></Suspense> : null}
                 {(tabletToolbar || (!tabletSidebar && (nativeIPadApp || nativePhoneApp))) && <TeamSwitcher variant="native-bridge" />}
                 {(tabletToolbar || (!tabletSidebar && (nativeIPadApp || nativePhoneApp))) ? (
                   <UserMenuTrigger

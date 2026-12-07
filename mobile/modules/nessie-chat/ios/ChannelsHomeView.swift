@@ -704,7 +704,11 @@ struct ChannelsHomeView: View {
   }
 
   private var teamSwitcher: some View {
-    ChannelsTeamButton(name: teamName, photo: teamPhoto, availableWidth: max(30, width - trailingWidth - 56)) { action("team-picker", "") }
+    let buttonWidth = max(44, width - trailingWidth - 56)
+    return ChannelsToolbarTeamButton(
+      name: teamName, photo: teamPhoto, width: buttonWidth, palette: palette
+    ) { action("team-picker", "") }
+      .frame(width: buttonWidth, height: 44)
   }
 
   /// The account picture fills its whole round control.
@@ -776,9 +780,7 @@ struct ChannelsHomeView: View {
   }
 }
 
-/// Fit the actual SwiftUI glyphs at the current Dynamic Type size before dropping any part of the control.
 struct ChannelsTeamButton: View {
-  @EnvironmentObject private var palette: ChatPalette
   let name: String
   let photo: String
   let availableWidth: CGFloat
@@ -786,19 +788,30 @@ struct ChannelsTeamButton: View {
 
   var body: some View {
     Button(action: open) {
-      ViewThatFits(in: .horizontal) {
-        if !name.isEmpty { content(label: name, chevron: true) }
-        if name.count > 5 { content(label: String(name.prefix(5)) + "…", chevron: true) }
-        content(label: nil, chevron: true)
-        content(label: nil, chevron: false)
-      }
-      .frame(width: availableWidth, alignment: .leading)
-      .frame(minWidth: 44, minHeight: 44, alignment: .leading)
-      .contentShape(Rectangle())
+      ChannelsTeamLabel(name: name, photo: photo)
+        .frame(width: availableWidth, alignment: .leading)
+        .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+        .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
     .accessibilityLabel(L("Switch team")).accessibilityValue(name)
     .accessibilityIdentifier("nessie.channels.team")
+  }
+}
+
+/// Fit the SwiftUI glyphs at the current Dynamic Type size.
+struct ChannelsTeamLabel: View {
+  @EnvironmentObject private var palette: ChatPalette
+  let name: String
+  let photo: String
+
+  var body: some View {
+    ViewThatFits(in: .horizontal) {
+      if !name.isEmpty { content(label: name, chevron: true) }
+      if name.count > 5 { content(label: String(name.prefix(5)) + "…", chevron: true) }
+      content(label: nil, chevron: true)
+      content(label: nil, chevron: false)
+    }
   }
 
   private func content(label: String?, chevron: Bool) -> some View {

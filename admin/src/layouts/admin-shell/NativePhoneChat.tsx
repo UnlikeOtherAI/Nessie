@@ -10,13 +10,14 @@ import { getBaseUrl } from '../../lib/api-client'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useFocusMode } from '../../providers/FocusModeProvider'
 import { teamsFromMe } from '../../lib/teams'
-import { currentAppFolder, sharedBrowserOrigin } from '../../lib/team-path'
+import { appDocumentPath, currentAppFolder, currentTeamPath, sharedBrowserOrigin } from '../../lib/team-path'
 import { useTeamSelect } from './useTeamSelect'
 import { holdNativeInterfaceForeground } from '../../navigation/native-interface-foreground'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 
 import { NATIVE_INBOX_RE, NATIVE_INFO_RE, NATIVE_ROOM_RE, NATIVE_UUID_RE } from './native-chat-location'
+import { isNativeClientsRoute, replacesNativeClientsLocation } from './native-clients-routes'
 
 const NativeConversationSections = lazy(() => import('../../components/features/channels/NativeConversationSections')
   .then(module => ({ default: module.NativeConversationSections })))
@@ -32,7 +33,9 @@ export function isNativePhoneChatRoute(path: string) {
   return supportsNativeChat() && (clean === '/channels/new' || clean === '/threads'
     || clean === '/unread-messages' || clean === '/alerts'
     || NATIVE_INBOX_RE.test(clean)
-    || room.test(clean) || roomSection.test(clean) || roomInfo.test(clean) || roomTools.test(clean))
+    || room.test(clean) || roomSection.test(clean) || roomInfo.test(clean) || roomTools.test(clean)
+    // The Clients sections the installed build draws itself (native-clients-routes.ts).
+    || isNativeClientsRoute(clean))
 }
 
 const draftScopes = new WeakSet<AbortSignal>()
@@ -83,8 +86,8 @@ export function NativePhoneDestination({ kind }: { kind: 'menu' | 'chat' | 'web'
 
 // Mounted instead of the phone's React route. The installed app owns the screen,
 // its API reads, mutations and stream. The signed-in shell owns renewal and navigation.
-export function NativePhoneChat({ path, close, logout, openAccountInWeb }: {
-  path: string; close?: () => void; logout?: () => void; openAccountInWeb?: () => void
+export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInWeb }: {
+  path: string; close?: () => void; logout?: () => void; onConfirm?: () => void; openAccountInWeb?: () => void
 }) {
   const [sections, setSections] = useState('')
   const { token, me, refreshAccessToken, sessionMode, listSignedInAccounts, switchAccount } = useAuthSession()
@@ -106,11 +109,11 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb }: {
     ? routeStateObj.highlightMessageId : undefined
   const teams = teamsFromMe(me, 'work')
   const { select } = useTeamSelect({ activeTeamId: me?.context.teamId ?? null, onDone: close ?? (() => {}) })
-  const current = useRef({ sections, open, close, logout, refreshAccessToken, navigation, routeKey,
+  const current = useRef({ sections, open, close, logout, onConfirm, refreshAccessToken, navigation, routeKey,
     routeAddress, routeState: location.state, token, openAccountInWeb,
     listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating })
   useLayoutEffect(() => {
-    current.current = { sections, open, close, logout, refreshAccessToken, navigation, routeKey,
+    current.current = { sections, open, close, logout, onConfirm, refreshAccessToken, navigation, routeKey,
       routeAddress, routeState: location.state, token, openAccountInWeb,
     listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating }
   })
@@ -143,10 +146,14 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb }: {
       post({ owner, retire: true })
     }
     const act = (e: Event) => {
-      const { open, close, logout, refreshAccessToken, listSignedInAccounts, switchAccount,
+      const { open, close, logout, onConfirm, refreshAccessToken, listSignedInAccounts, switchAccount,
         navigation, routeAddress, routeState, openAccountInWeb, select, teams } = current.current
       const info = (e as CustomEvent<{ owner: string; id: string; value: string }>).detail
       if (!isCurrentOwner() || info?.owner !== owner) return
+      if (info.id === 'confirm') {
+        ;(onConfirm ?? close)?.()
+        return
+      }
       if (info.id === 'back' && isRoute && navigation) {
         const back = navigation.resolveBackAction()
         if (!back || backPending) return
@@ -220,7 +227,9 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb }: {
       }
       if (info.id === 'navigate' && info.value !== routeAddress
         && /^\/(?!\/)/.test(info.value) && !/[\\\u0000-\u001f]/.test(info.value)) {
-        if (cleanPath === '/channels/new') void open(info.value, { replace: true })
+        if (isRoute && replacesNativeClientsLocation(cleanPath, info.value)) {
+          void open(info.value, { replace: true, state: routeState })
+        } else if (cleanPath === '/channels/new') void open(info.value, { replace: true })
         else {
           close?.()
           void open(info.value, isRoute ? { state: { interfaceChatOriginKey: routeKey } } : undefined)
@@ -232,6 +241,10 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb }: {
     sendToken.current = credential => {
       if (isCurrentOwner()) post({ owner, path, routeKey, generation: scope.generation, token: credential,
         userId, organizationId, teamId, apiOrigin, sections: current.current.sections,
+        ...(isNativeClientsRoute(path) ? {
+          routeBase: currentTeamPath(),
+          teamGoogleReviewURL: new URL(appDocumentPath('/settings/google?reviewChannel=team'), window.location.origin).href,
+        } : {}),
         ...(highlightMessageId ? { highlightMessageId } : {}),
         messageLinkEntry: new URL(currentAppFolder() + '/login', sharedBrowserOrigin() ?? window.location.origin).href,
         teams: JSON.stringify(current.current.teams.map(({ teamId: id, label, avatarImageUrl: image }) =>

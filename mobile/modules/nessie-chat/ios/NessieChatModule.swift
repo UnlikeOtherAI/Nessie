@@ -55,6 +55,9 @@ public final class NessieChatModule: Module {
     // One system navigation stack for every phone screen, web ones included (PhoneStack.swift).
     Constant("phoneStackVersion") { 1 }
     Constant("padStackVersion") { 1 }
+    // The Clients sections this build draws natively (Clients/ClientsRoute.swift). The shell
+    // advertises them to the page, which routes only those addresses to native screens.
+    Constant("clientsSections") { ClientsSection.nativeSections }
     Function("stackMessage") { (json: String) in
       DispatchQueue.main.async { PhoneStackHost.receive(json) }
     }
@@ -282,7 +285,10 @@ private final class ChatCreationPresenter: NSObject, UIAdaptivePresentationContr
     }
     let sheet = ChatCreationPresenter(api: api, kind: kind, action: action)
     updateChatPalette(sheet.palette, values)
-    let form = ChatCreate(api: api, kind: kind, cancel: { [weak sheet] in sheet?.dismiss() }) { [weak sheet] path in
+    let form = ChatCreate(
+      api: api, kind: kind, cancel: { [weak sheet] in sheet?.dismiss() },
+      confirm: { [weak sheet] in sheet?.dismiss(confirmed: true) }
+    ) { [weak sheet] path in
       sheet?.dismiss(destination: path)
     }
     let host = NativeChatSheetController(rootView: LocalizedChatRoot(palette: sheet.palette, content: form))
@@ -301,17 +307,19 @@ private final class ChatCreationPresenter: NSObject, UIAdaptivePresentationContr
     else { active.dismiss(animated: false) }
   }
 
-  private func dismiss(destination: String? = nil, animated: Bool = true) {
+  private func dismiss(destination: String? = nil, confirmed: Bool = false, animated: Bool = true) {
     guard !dismissing, let host else { return }
     dismissing = true
-    host.dismiss(animated: animated) { [weak self] in self?.complete(destination: destination) }
+    host.dismiss(animated: animated) { [weak self] in
+      self?.complete(destination: destination, confirmed: confirmed)
+    }
   }
 
   func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
     if !dismissing { complete() }
   }
 
-  private func complete(destination: String? = nil) {
+  private func complete(destination: String? = nil, confirmed: Bool = false) {
     guard Self.active === self, host != nil else { return }
     host = nil
     // Keep the owner consumed until the web handler retires it. A theme or
@@ -320,6 +328,8 @@ private final class ChatCreationPresenter: NSObject, UIAdaptivePresentationContr
     if let destination {
       NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
       action("navigate", destination)
+    } else if confirmed {
+      action("confirm", "")
     } else {
       action(kind.cancelAction, "")
     }
@@ -435,6 +445,11 @@ private func updateChatPalette(_ palette: ChatPalette, _ values: [String: String
 
 func L(_ key: String) -> String {
   localizedChat.withLock { $0.text(key) }
+}
+
+/// A string from a named catalogue in the same bundle and language as `L` (see `LC`).
+func localizedText(_ key: String, table: String) -> String {
+  localizedChat.withLock { $0.text(key, table: table) }
 }
 
 func repliesLabel(_ count: Int) -> String {

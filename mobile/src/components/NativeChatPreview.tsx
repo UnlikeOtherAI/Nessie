@@ -7,8 +7,9 @@ import type { NativeLocale } from '../i18n/native'
 import { isNativeFileExportSource } from '../lib/native-file-export'
 import { installNativeChatDictation } from '../lib/native-chat-dictation-install'
 import type { NativeShellPresentation } from './native-shell-presentation'
-import { nativeChatApiOrigin, nativeChatGrant } from '../lib/native-chat-origin'
+import { nativeChatApiOrigin, nativeChatGrant, nativeTeamGoogleReviewURL } from '../lib/native-chat-origin'
 import { ADMIN_URL, APP_VARIANT } from '../app-variant'
+import { readNativeClientsSections } from '../lib/native-shell'
 import { nativeReadableForeground } from '../lib/native-readable-foreground'
 import {
   NATIVE_STACK_IDLE, parseNativeStackTop, type NativeStackMessage, type NativeStackTop,
@@ -41,12 +42,20 @@ export const chatPreviewEnabled = Boolean(chatModule && chatApiOrigin)
  */
 export const nativeStackEnabled = chatPreviewEnabled && Platform.OS === 'ios'
   && chatModule?.phoneStackVersion === 1 && typeof chatModule.stackMessage === 'function'
+/**
+ * The Clients sections this build draws natively (modules/nessie-chat/ios/Clients).
+ * Only a build with the native stack pushes them, so none are offered without it.
+ */
+export const nativeClientsSections: string[] = nativeStackEnabled
+  ? readNativeClientsSections(chatModule?.clientsSections) : []
 export const sendNativeStack = (message: NativeStackMessage): void => {
   if (nativeStackEnabled) chatModule?.stackMessage?.(JSON.stringify(message))
 }
 const presentsCreation = (path: string) => {
   const clean = path.split('?')[0] ?? ''
-  return clean === '/channels/new' || clean === '/compose/channel' || clean === '/compose/project' || clean === '/compose/ticket'
+  return clean === '/channels/new' || clean === '/compose/channel' || clean === '/compose/project'
+    || clean === '/compose/ticket' || clean === '/compose/clients-contacts' || clean === '/compose/clients-list'
+    || clean === '/compose/clients-channel' || clean === '/compose/clients-intro'
 }
 const presentsSheet = (path: string) => path === '/account-menu' || presentsCreation(path)
 const Screen = chatModule ? getChatScreen() : null
@@ -164,6 +173,7 @@ export function useNativeChatPreview(
     if (!chatModule || !isNativeFileExportSource(source, ADMIN_URL) || !raw || typeof raw !== 'object') return
     const data = raw as Grant & {
       epoch?: number; destination?: Destination; routeKey?: string
+      routeBase?: string; teamGoogleReviewURL?: string
       retireScope?: string; retire?: boolean; denied?: boolean; accounts?: unknown[]
     }
     if (!epoch.current || data.epoch !== epoch.current) return
@@ -202,6 +212,11 @@ export function useNativeChatPreview(
     } else if (chatApiOrigin && data.apiOrigin === chatApiOrigin) {
       const grant = nativeChatGrant(data)
       if (!grant) return
+      if (nativeClientsSections.length && typeof data.routeBase === 'string') {
+        grant.adminOrigin = new URL(ADMIN_URL).origin
+        const reviewURL = nativeTeamGoogleReviewURL(data.teamGoogleReviewURL, data.routeBase, source, ADMIN_URL, data.path)
+        if (reviewURL) grant.teamGoogleReviewURL = reviewURL
+      }
       if (data.path !== '/channels-home' && !presentsSheet(data.path)) drawnScope.current = data.generation
       chatModule.admit(grant, chatApiOrigin)
       // The grant first: the stack looks a conversation's session up by the owner it is told here.

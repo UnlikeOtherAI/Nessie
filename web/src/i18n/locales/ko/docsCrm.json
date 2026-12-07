@@ -47,7 +47,7 @@
   "record": {
     "title": "사람의 기록 다루기",
     "text": [
-      "<strong>사람</strong>에서 누군가를 여세요. <strong>개요</strong>에는 그 사람이 누구인지, 후속 조치, 최신 메모, 관계가 나타납니다. <strong>타임라인</strong>은 기록입니다. <strong>메모 추가</strong>를 누르거나, 통화, 회의, 이메일에는 <strong>상호작용 기록</strong>을 누르세요. <strong>대화</strong>에는 여러 채널에 걸친 그 사람과의 모든 대화가 나열되며, <strong>세부 정보</strong>에는 그 사람의 필드가 들어 있습니다.",
+      "<strong>사람</strong>에서 누군가를 여세요. <strong>개요</strong>에는 그 사람이 누구인지, 후속 조치, 최신 메모, 관계가 나타납니다. <strong>타임라인</strong>은 기록입니다. <strong>메모 추가</strong>를 누르거나, 통화, 회의, 이메일에는 <strong>상호작용 기록</strong>을 누르세요. <strong>대화</strong>에는 여러 채널에 걸친 그 사람과의 모든 대화가 나열되며, <strong>세부 정보</strong>에는 그 사람의 필드가 들어 있습니다. iPhone에서는 <strong>Edit</strong>를 탭해 필드를 수정한 후 <strong>Save</strong>를 탭하세요.",
       "나중에 할 일이 있으면 <strong>후속 조치 추가</strong>를 누르세요. <strong>고객</strong> › <strong>작업</strong>에 표시됩니다."
     ],
     "figure": {
