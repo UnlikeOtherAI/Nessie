@@ -317,8 +317,12 @@ private final class ChatCreationPresenter: NSObject, UIAdaptivePresentationContr
     // Keep the owner consumed until the web handler retires it. A theme or
     // credential renewal racing the terminal event must not reopen the sheet.
     guard api.isActive else { Self.active = nil; return }
-    if let destination { action("navigate", destination) }
-    else { action(kind.cancelAction, "") }
+    if let destination {
+      NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
+      action("navigate", destination)
+    } else {
+      action(kind.cancelAction, "")
+    }
   }
 }
 

@@ -38,6 +38,8 @@ struct ChatSendAttempt: Codable, Equatable {
   /// Set, and written to the device, before the first request leaves. An attempt without it provably never
   /// reached the server, so a refusal of its first request is final; with it, a refusal is not.
   var requested: Bool?
+  /// The conversation created or reused for an opening home send, so a retry targets that same thread.
+  var targetThreadId: String? = nil
 }
 
 /// What survives a restart for one composer: its words, the files already uploaded, who was picked, and an

@@ -9,6 +9,7 @@ import { alertsBadgeCount } from '../facades/billing/access-view'
 import { SectionFeatureGate } from '../navigation/SectionFeatureGate'
 import { useSectionFeatures } from '../providers/useSectionFeatures'
 import { useOpenRoute } from '../navigation/useOpenRoute'
+import { useRedirect } from '../navigation/redirect'
 import { HostedBrowserEntry } from './tenant/HostedBrowserEntry'
 import { EntryHold, useEntryDeparting } from '../providers/EntryStageProvider'
 import { openingTeamIdentity } from '../lib/opening-team'
@@ -388,6 +389,15 @@ const AuthenticatedAdminShellLayout = () => {
   const { sidebarSection, secNavElement, drawerNavElement, rootListElement } = buildShellNavigation({
     shell, attentionCountByProjectId, threadUnreadCount: threadActivity.data?.unreadTotal ?? 0,
   });
+  const nativeChannelsHome = supportsNativeChat() && readNativeShellInfo()?.channelsHome === 1;
+  const nativePadChannelsHome = padStack && sidebarSection === 'channels' && nativeChannelsHome;
+  const redirect = useRedirect();
+  useEffect(() => {
+    const firstChannelId = shell.personalAssistantChannelId ?? shell.defaultChannelId;
+    if (nativePadChannelsHome && shell.pathname === '/channels' && firstChannelId) {
+      redirect(`/channels/${firstChannelId}`);
+    }
+  }, [nativePadChannelsHome, redirect, shell.defaultChannelId, shell.pathname, shell.personalAssistantChannelId]);
   // The iPad's list column shows this section's list, or its sections when there is none.
   useNativeStackList(padStack ? (secNavElement ? sidebarSection : null) : undefined);
 
@@ -417,7 +427,7 @@ const AuthenticatedAdminShellLayout = () => {
       tabIndex={-1}
     >
       {/* An iPad opened on a native conversation has no web screen beneath it yet. */}
-      {padStack && showNativeChat && !keepWebStack ? null : (
+      {padStack && (showNativeChat || (nativePadChannelsHome && shell.pathname === '/channels')) && !keepWebStack ? null : (
         <PhoneNavigationViewport frozen={padStack && showNativeChat} layout="split"
           pathname={shell.pathname} seed={seedScreen}>
           {outlet}
@@ -434,10 +444,11 @@ const AuthenticatedAdminShellLayout = () => {
     ? rootListElement
     : mainContent;
 
+  const nativeChatAddress = `${location.pathname}${location.search}`;
   const contentRegion = phoneLayout ? (
-    showNativeChat && !keepWebStack ? <NativePhoneChat path={shell.pathname} logout={shell.logoutAndRedirect} /> :
+    showNativeChat && !keepWebStack ? <NativePhoneChat path={nativeChatAddress} logout={shell.logoutAndRedirect} /> :
     <>
-      {showNativeChat ? <NativePhoneChat path={shell.pathname} logout={shell.logoutAndRedirect} /> : null}
+      {showNativeChat ? <NativePhoneChat path={nativeChatAddress} logout={shell.logoutAndRedirect} /> : null}
       {!phoneRootUsesListAsPage && !showNativeChat ? (
         <MobileNavDrawer onClose={shell.closeMobileDrawer} open={shell.mobileDrawerOpen}>
           {drawerNavElement}
@@ -457,8 +468,10 @@ const AuthenticatedAdminShellLayout = () => {
     </>
   ) : (
     <>
-      {padStack && showNativeChat ? <NativePhoneChat path={shell.pathname} logout={shell.logoutAndRedirect} /> : null}
-      {secNavElement ? padStack ? <NativeListColumn>{secNavElement}</NativeListColumn> : (
+      {padStack && showNativeChat
+        ? <NativePhoneChat path={nativeChatAddress} logout={shell.logoutAndRedirect} /> : null}
+      {secNavElement ? padStack
+        ? (nativePadChannelsHome ? null : <NativeListColumn>{secNavElement}</NativeListColumn>) : (
         <ResizableSidebar fixed={nativeLargePhoneLandscape} section={sidebarSection}>
           {secNavElement}
         </ResizableSidebar>
@@ -494,7 +507,7 @@ const AuthenticatedAdminShellLayout = () => {
         <MessageNotificationBridge>
           <TransientMenuProvider>
             <ShellStateProvider value={shellState}>
-                {phoneLayout && supportsNativeChat() && readNativeShellInfo()?.channelsHome === 1 &&
+                {(phoneLayout || padStack) && nativeChannelsHome &&
                   <NativePhoneChat path="/channels-home" logout={shell.logoutAndRedirect} />}
                 {supportsNativeChat() && <NativePhoneDestination
                   kind={showNativeChat ? 'chat' : phoneRootUsesListAsPage ? 'menu' : 'web'} />}

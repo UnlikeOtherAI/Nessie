@@ -16,12 +16,16 @@ struct ChatComposerContext {
   var assistantRoom = false
   /// What the surface lets the box offer; a family team's chats get a plain one.
   var policy = ChatComposerPolicy.work
+  /// Called before posting when sending from an agent home without an active thread yet.
+  var openThread: (() async throws -> String)? = nil
+  /// Called after an opening message lands cleanly so the host opens the conversation.
+  var openedThread: ((String) -> Void)? = nil
 
   /// A standard room may ask a mentioned outsider to join; a DM or a system conversation may not.
   var mayAskToInvite: Bool { channel["type"].text == "standard" && channel["systemChannelType"].text.isEmpty }
   /// The agents the room runs, which a run on a computer may use.
   var boundAgents: [ChatValue] {
-    assistantRoom ? [] : agents.filter { agent in agent["channelIds"].items.contains { $0.text == channel.id } }
+    assistantRoom ? [] : agents.filter { $0.servesChannel(channel.id) }
   }
 }
 
@@ -197,12 +201,26 @@ enum ChatComposerLimits {
     // recorded is treated as requested.
     let mayHaveBeenAccepted = attempt.requested != false
     do {
+      let threadID: String
+      if !context.thread.isEmpty {
+        threadID = context.thread
+      } else if let existing = attempt.targetThreadId, !existing.isEmpty {
+        threadID = existing
+      } else if let openThread = context.openThread {
+        threadID = try await openThread()
+        guard draft.attempt?.clientMessageId == attempt.clientMessageId else { return }
+        attempt.targetThreadId = threadID
+        draft.attempt = attempt
+        draft.flush()
+      } else {
+        throw ChatFailure(message: L("Conversation unavailable"))
+      }
       if attempt.requested != true {
         attempt.requested = true
         draft.attempt = attempt
         draft.flush()
       }
-      let base = "/api/threads/" + context.thread + "/messages"
+      let base = "/api/threads/" + threadID + "/messages"
       let result = try await api.get(base, "POST", ChatSendReconciliation.requestBody(attempt))
       guard draft.attempt?.clientMessageId == attempt.clientMessageId else { return }
       track(result, context)
@@ -225,6 +243,7 @@ enum ChatComposerLimits {
       draft.clear()
       requiresConfirmation = false
       try? await refresh(attempt)
+      if context.thread.isEmpty { context.openedThread?(threadID) }
     } catch {
       settle(error, attempt, mayHaveBeenAccepted: mayHaveBeenAccepted)
     }

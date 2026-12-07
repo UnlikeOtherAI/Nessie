@@ -19,10 +19,11 @@ final class ChatAPI: ObservableObject {
   let teams: [ChatValue]
   private let teamDirectoryJSON: String
   let owner: String
-  let path: String
+  private(set) var path: String
+  private(set) var highlightMessageID: String?
   let userID: String
   let teamID: String
-  private let organizationID: String
+  let organizationID: String
   private let messageLinkEntry: URL?
   let generation: String
   let endpoint: URL
@@ -47,6 +48,7 @@ final class ChatAPI: ObservableObject {
       (try? JSONDecoder().decode([ChatValue].self, from: Data(teamDirectoryJSON.utf8))) ?? []
     self.owner = owner
     self.path = path
+    self.highlightMessageID = grant["highlightMessageId"].flatMap { UUID(uuidString: $0) == nil ? nil : $0 }
     self.userID = user
     self.teamID = team
     let scope = ChatDraftScope(
@@ -83,17 +85,23 @@ final class ChatAPI: ObservableObject {
   }
 
   private static func sectionModel(_ grant: [String: String]) -> ChannelPanel? {
-    guard let value = grant["sections"], !value.isEmpty else { return nil }
+    guard let value = grant["sections"], !value.isEmpty, let path = grant["path"] else { return nil }
+    let cleanPath = String(path.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false).first ?? "")
     guard let model = try? JSONDecoder().decode(ChannelPanel.self, from: Data(value.utf8)),
-      model.id == grant["path"] else { return nil }
+      model.id == cleanPath else { return nil }
     return model
   }
   func renew(_ grant: [String: String], _ origin: String) {
     guard grant["generation"] == generation, grant["teamId"] == teamID, grant["userId"] == userID,
-      grant["organizationId"] == drafts.scope.organization, grant["path"] == path,
+      grant["organizationId"] == drafts.scope.organization,
+      let grantPath = grant["path"],
+      grantPath.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false).first
+        == path.split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false).first,
       URL(string: origin) == endpoint, let replacement = grant["token"],
       !replacement.isEmpty
     else { return }
+    path = grantPath
+    highlightMessageID = grant["highlightMessageId"].flatMap { UUID(uuidString: $0) == nil ? nil : $0 }
     let next = Self.sectionModel(grant)
     if next != sections { sections = next }
     credentialLock.lock()
@@ -104,6 +112,11 @@ final class ChatAPI: ObservableObject {
       for child in children.allObjects { child.replaceToken(replacement) }
       credentialRevision += 1
     }
+  }
+  func updatePath(_ nextPath: String) {
+    guard path != nextPath else { return }
+    path = nextPath
+    highlightMessageID = nil
   }
   /// All pages admitted by the home follow the same renewal and retirement.
   func childPage(_ path: String) -> ChatAPI? {
@@ -202,6 +215,14 @@ final class ChatAPI: ObservableObject {
   func directMessagePath(for user: String) async throws -> String {
     guard UUID(uuidString: user) != nil else { throw ChatFailure(message: L("Conversation unavailable")) }
     let room = try await get("/api/dm/" + user, "POST", [:])
+    guard isActive, UUID(uuidString: room.id) != nil else {
+      throw ChatFailure(message: L("Conversation unavailable"))
+    }
+    return "/channels/" + room.id
+  }
+  func agentConversationPath(for agent: String) async throws -> String {
+    guard UUID(uuidString: agent) != nil else { throw ChatFailure(message: L("Conversation unavailable")) }
+    let room = try await get("/api/channels/conversations", "POST", ["agentIds": [agent], "userIds": [String]()])
     guard isActive, UUID(uuidString: room.id) != nil else {
       throw ChatFailure(message: L("Conversation unavailable"))
     }
