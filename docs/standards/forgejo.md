@@ -11,23 +11,19 @@ GitHub still receives every push as a second copy. When the new
 
 ## Remotes
 
-`origin` fetches from GitHub and pushes to both hosts:
+Set `origin` to fetch from build1. Push branches to build1 first and to
+the GitHub mirror second. Each developer registers their own public SSH key on
+build1 and checks the Forgejo username in the SSH greeting. Use your configured
+SSH alias if your computer has keys for multiple Forgejo accounts.
 
 ```sh
+git remote set-url origin ssh://git@195.242.153.21:2222/UnlikeOtherAI/Nessie.git
+git config --local --replace-all remote.origin.pushurl "$(git remote get-url origin)"
+git remote set-url --add --push origin git@github.com:UnlikeOtherAI/Nessie.git
 git remote -v
-# origin  https://github.com/UnlikeOtherAI/Nessie.git (fetch)
-# origin  https://github.com/UnlikeOtherAI/Nessie.git (push)
-# origin  ssh://git@195.242.153.21:2222/UnlikeOtherAI/Nessie.git (push)
 ```
 
-dictator, Maxis, Minis, ROG and umac are already set up. On a clone with only
-one push line, add the second one. Set the GitHub push URL first, because the
-first `--add --push` otherwise replaces pushing to GitHub:
-
-```sh
-git remote set-url --push origin "$(git config --get remote.origin.url)"
-git remote set-url --add --push origin ssh://git@195.242.153.21:2222/UnlikeOtherAI/Nessie.git
-```
+Use your existing authenticated GitHub URL if the mirror uses HTTPS.
 
 `nessie-computer` uses the same layout with its own repository path. When either
 host refuses a push, `git push` exits non-zero even if the other host accepted
@@ -35,9 +31,8 @@ it. Read both results before you retry.
 
 ## Pull requests with `fj`
 
-`fj` (forgejo-cli 0.7.0) is installed on every development machine and signed in
-as the `uoa-agent` account, with a separate token for each machine. Always pass
-the host and the repository, because `origin` still fetches from GitHub:
+Use `fj` with the explicit host and repository. Check which Forgejo account
+your CLI uses before opening or merging a pull request.
 
 ```sh
 fj -H build1.unlikeotherai.com pr create -r UnlikeOtherAI/Nessie \
@@ -54,8 +49,8 @@ A merge on Forgejo exists only on Forgejo until someone pushes it. After you
 merge, copy `main` to GitHub:
 
 ```sh
-git fetch ssh://git@195.242.153.21:2222/UnlikeOtherAI/Nessie.git main
-git push origin FETCH_HEAD:refs/heads/main
+git fetch origin refs/heads/main
+git push git@github.com:UnlikeOtherAI/Nessie.git FETCH_HEAD:refs/heads/main
 ```
 
 ## Checks
