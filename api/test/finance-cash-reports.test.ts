@@ -6,7 +6,7 @@ import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { cashDate } from '@nessie/schemas/finance-cash'
-import { FinanceCashExportSnapshotSchema, FinanceCashReportQuerySchema } from '@nessie/schemas/finance-cash-reports'
+import { effectiveAccountantModels, FinanceCashExportSnapshotSchema, FinanceCashReportQuerySchema } from '@nessie/schemas/finance-cash-reports'
 import { cashExportCsv, cashCsvText } from '../src/services/finance-cash-reports/csv.js'
 import { cashExportDocument, freezeCashReport, readCashHome, readCashOverview, readCashReport,
   readFrozenCashReport } from '../src/services/finance-cash-reports/service.js'
@@ -425,4 +425,23 @@ test('monthly ZIP downloads scoped evidence, reports missing fields and reads th
   const other = new AdmZip((await app.inject(path)).rawPayload)
   assert.equal(other.readFile('originals/receipts/' + receipt.id + '.pdf'), null)
   assert.deepEqual(JSON.parse(other.readAsText('receipts.json')), [])
+})
+
+test('every researched country downloads its own monthly working papers through the reports route', {
+  skip: !process.env.DATABASE_URL,
+}, async t => {
+  const { app, basePath, scope } = await cashReportWorld(t)
+  const models = effectiveAccountantModels('2026-11').filter(model => model.country)
+  assert.equal(models.length, 28)
+  for (const model of models) {
+    const response = await app.inject(basePath + '/accountant-packages/' + model.id + '/2026-11')
+    assert.equal(response.statusCode, 200, model.id)
+    const zip = new AdmZip(response.rawPayload)
+    const manifest = JSON.parse(zip.readAsText('manifest.json'))
+    assert.deepEqual(manifest.scope, scope)
+    assert.deepEqual(manifest.accountantReview, model.accountantReview)
+    assert.equal(manifest.statutoryFiling, false)
+    for (const part of model.parts) assert.ok(zip.getEntry(part.filename), part.filename)
+  }
+  assert.equal((await app.inject(basePath + '/accountant-packages/accountant-gb/2025-11')).statusCode, 404)
 })
