@@ -174,3 +174,17 @@ requireDb('only the trusted calculator can pin evidence. A replay does not recal
   assert.equal(PayrollRequestSchema.safeParse({ key: randomUUID(), command: { ...entry,
     source: detail.entries[0].source } }).success, false)
 })
+
+requireDb('revoking the binding denies a retry and unrepresentable payroll conditions grant nothing', async t => {
+  const f = await setup(t)
+  const key = randomUUID(), command = { action: 'employee', employeeNumber: 'PAY-1' } as const
+  await f.write(command, key)
+  const binding = await f.db.policyBinding.findFirstOrThrow({ where: { actorId: f.manager.actor.actorId,
+    policyRule: { resourceType: 'finance_payroll_people', action: 'create', scopeId: f.team.id } } })
+  await f.db.policyBinding.delete({ where: { id: binding.id } })
+  assert.equal((await f.post(command, key)).statusCode, 403)
+  const receipt = await f.db.payrollMutation.findFirstOrThrow({ where: { key, book: {
+    teamId: f.team.id, organizationId: f.org.id } } })
+  await assert.rejects(f.db.payrollMutation.update({ where: { bookId_key: { bookId: receipt.bookId, key } },
+    data: { actorId: randomUUID() } }))
+})
