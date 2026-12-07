@@ -4,8 +4,6 @@ import {
   PayrollAccessSchema, PayrollCommandSchema, PayrollDetailSchema, PayrollHomeSchema,
   PayrollPayslipSchema, PayrollReceiptSchema, type PayrollCommand,
 } from '@nessie/schemas/finance-payroll-records'
-import { readTeamContentContext, runInAdmittedTeamContent } from '../../lib/team-content-context'
-import { readExportBytes, saveDownloadBlob } from '../../lib/uploads'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useFinancePageAdmission, useFinancePageRead } from '../finance-page-read'
 import { submitFinanceOperation } from '../finance-cash/api'
@@ -64,16 +62,4 @@ export function payrollError(error: unknown) {
     if (error.status === 400 || error.status === 422) return 'invalid'
   }
   return error instanceof z.ZodError ? 'invalid' : 'unconfirmed'
-}
-
-export async function downloadPayrollPaymentList(id: string, version: number, token: string | null, canUse: () => boolean) {
-  const context = readTeamContentContext()
-  await runInAdmittedTeamContent(context, async () => {
-    if (!canUse()) throw new Error('denied')
-    const path = payrollApi + '/periods/' + encodeURIComponent(id) + '/payment-list'
-    const bytes = Uint8Array.from(await readExportBytes(path, token, 32 * 1024 * 1024, context))
-    if (!canUse()) throw new Error('denied')
-    const filename = 'payroll-payments-' + id + '-v' + version + '.csv'
-    await saveDownloadBlob(new Blob([bytes], { type: 'text/csv' }), filename, context)
-  })
 }

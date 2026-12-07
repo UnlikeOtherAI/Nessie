@@ -16,8 +16,8 @@ The staff API uses the Finance pilot and current human membership checks. The po
 | Enter or calculate figures | People view, run view and run edit |
 | Approve the current version | Run view and approve, by a person who did not prepare it |
 | Finish an approved run | Run view and edit |
-| Download a staff payslip or employee payment list | Run view and export |
-| Record external payment for a finished run | Run view and edit, with unrestricted department access |
+| Download a staff payslip | Run view and export |
+| Record or undo a finished run’s external payment batch | Run view and edit, with unrestricted department access |
 
 An approver limited to departments sees the entries in those departments and a count of other entries. Each department signs the current version independently. An unrestricted approver signs for people without a department. A change to run amounts creates a new version and requires fresh signatures. A person with an approval limit cannot use staff imports, edit people or runs, or read tax details even if they hold an overlapping payroll role.
 
@@ -41,9 +41,11 @@ Entry creation selects the contract in effect throughout the period. A change du
 
 ## External payment record
 
-Open a finished run and select **Payments**. The list and CSV contain employee pay numbers and the net figures from the sealed payslips. The CSV includes the currency on each row. Department limits still apply to both the list and the export.
+Open a finished run and select **Payments**. After settling employee pay outside Nessie, choose **Mark as paid**. Untick anyone whose transfer failed, then confirm the date, the source account label and an optional reference. A run with negative corrections can also record money taken back. Zero amounts require no action. The submitted amount for each selected person is their complete net amount from the sealed payslip.
 
-After paying outside Nessie, a payroll manager enters the date paid and the bank or provider’s payment reference. The existing immutable team payroll audit log records the actor, date, reference and finished run version under the payroll lock. The same command and retry key return the existing receipt. Another receipt for that run conflicts. Recording payment leaves the approved figures, payslips and version intact. A department-limited user cannot record whole-run payment or read its reference. This record covers employee pay. The cash book and any statutory remittance are separate.
+The immutable payroll audit log records each batch and undo reason under the payroll lock. Its recording and undo events carry actor references, timestamps, the sealed run version and a separate payment revision. A retry for the same actor, key and intent returns the first result. Different actions against the same payment revision conflict. Undo reopens just the entries in the selected batch, and leaves the original payment record in History. Recorded dates do not change the approved figures or rewrite the payslips.
+
+An unrestricted manager may record or undo payment. Other readers see only their permitted pay rows. A department-limited reader sees settlement dates for their visible rows. Account labels, references, recording actors and batch history are restricted to readers who can see the whole run. The feature records external settlement of employee pay without adding a cash-book entry.
 
 ## Focused check
 
