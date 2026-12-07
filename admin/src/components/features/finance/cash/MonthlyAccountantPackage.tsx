@@ -47,7 +47,6 @@ export function MonthlyAccountantPackage() {
   }
   const failure = !params.get('month') && overview.isError ? overview : checklist.isError ? checklist : null
   const ledgerError = close.isError ? generalLedgerError(close.error) : undefined
-  const blocksLedgerReview = ledgerError === 'denied' || ledgerError === 'missing'
   const checks = [
     { key: 'receiptsPending', loading: checklist.isLoading, value: checklist.data?.receipts, path: '/finance/live/cash/receipts' },
     { key: 'bankUnmatched', loading: checklist.isLoading, value: checklist.data?.unmatched, path: '/finance/live/cash/reconciliation?tab=unmatched' },
@@ -79,7 +78,7 @@ export function MonthlyAccountantPackage() {
     {period && <RowList className="w-full max-w-2xl">{checks.map(check => {
       const label = t('cashReports.' + check.key)
       const value = check.value ?? t(check.loading ? 'common:loading' : 'cashReports.checkUnavailable')
-      const interactive = check.key !== 'unpostedThrough' || !blocksLedgerReview
+      const interactive = check.key !== 'unpostedThrough' || Boolean(close.data)
       return <Row key={check.key} wrapTitle title={label} ariaLabel={label + ' · ' + value}
         onClick={interactive ? () => { void open(check.path) } : undefined}
         trailing={<><span className="text-sm tabular-nums text-[color:var(--tx2)]">{value}</span>
@@ -94,7 +93,7 @@ export function MonthlyAccountantPackage() {
         onClick={close.refetch}>{t('cash.retry')}</button>}
     </div>}
     <CashRecoveryAttention />
-    {period && !blocksLedgerReview && <button className="admin-button admin-button-secondary justify-self-start" type="button"
+    {period && close.data && <button className="admin-button admin-button-secondary justify-self-start" type="button"
       onClick={() => { void open('/finance/live/general-ledger/close') }}>{t('ledger.close')}</button>}
     {checklist.data?.canDownload && <MonthEndEvidence key={checklist.data.teamId + month}
       month={month} canUse={canUse} />}
