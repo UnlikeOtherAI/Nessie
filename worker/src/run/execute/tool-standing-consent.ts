@@ -63,9 +63,9 @@ export const applyToolStandingConsent = async (input: {
     ) {
       return rawPolicyDecision
     }
-    // Gmail always needs the exact human Send decision; saved standing grants
-    // continue to authorize Calendar only.
-    if (toolName === 'gmail_draft_send') return { ...rawPolicyDecision, allowed: false as const,
+    // Personal mail sends (Gmail and Microsoft 365) always need an explicit human
+    // Send decision; saved standing grants continue to authorize Calendar only.
+    if (toolName === 'gmail_draft_send' || toolName === 'm365_send') return { ...rawPolicyDecision, allowed: false as const,
       approvalActionType: undefined as string | undefined, policyRuleId: undefined as string | undefined,
       reason: 'approval_required' as const }
     // A family that owns its own escalation answers first and is final for its
