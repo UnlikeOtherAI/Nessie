@@ -33,6 +33,7 @@ import { openFinanceJourneyMailbox, journeyRecipient } from './finance-journey-m
 import { registerFinanceNativeRoutes } from '../../src/routes/finance-native.js'
 import type { RouteDeps } from '../../src/routes/types.js'
 import { installJourneySession, journeyLifetime } from './finance-journey-session.js'
+import { openJourneyRoster } from './finance-journey-roster.js'
 import { createJourneyEmployee, seedJourneyPayroll } from './finance-journey-payroll.js'
 import { createRateLimiter } from '../../src/services/rate-limit.js'
 import { installJourneyVerification } from './finance-journey-verification.js'
@@ -73,9 +74,11 @@ const openFinanceJourney = async () => {
     journeyContact: contact })
   const { app, prisma, org, team, state } = f
   let employee: Awaited<ReturnType<typeof createJourneyEmployee>> | undefined
+  let roster: ReturnType<typeof openJourneyRoster> | undefined
   let mailbox: Awaited<ReturnType<typeof openFinanceJourneyMailbox>> | undefined
   const close = async () => {
     try { await app.close() } finally {
+      roster?.close()
       try { await mailbox?.close() } finally {
         try { await employee?.human.close() } finally {
           try { await f.human.close() } finally { await prisma.$disconnect() }
@@ -85,7 +88,9 @@ const openFinanceJourney = async () => {
     // Keep immutable Finance history and its original bytes available to inspect after the journey.
   }
   try {
-    const actor = state.actor
+    f.human.state.role = 'admin'
+    f.human.state.teamRoles[team.externalTeamId!] = 'admin'
+    const actor = await f.human.admit()
     const userId = actor.actor.actorId
     const fileService = createFileService({ prisma, storage: getStorage({ provider: 'filesystem', localPath }),
       maxUploadBytes: FINANCE_RECEIPT_MAX_BYTES })
@@ -99,6 +104,7 @@ const openFinanceJourney = async () => {
       },
     }
     employee = await createJourneyEmployee(f)
+    roster = openJourneyRoster(f.human, employee.human)
     const syntheticVerification = process.env.FINANCE_JOURNEY_SYNTHETIC_VERIFICATION === '1'
     const session = await installJourneySession(app, f, new Set([adminOrigin, browserOrigin]), employee, syntheticVerification)
     const verification = syntheticVerification ? await installJourneyVerification(f, employee) : undefined
@@ -113,7 +119,7 @@ const openFinanceJourney = async () => {
       crmEndpoint: f.serviceDeps.deepCrm.mcpUrl })
     registerFinanceClientRoutes(app, deps, f.service)
     registerFinanceDraftRoutes(app, deps, draftService)
-    registerFinanceTeamAccessRoutes(app, deps)
+    registerFinanceTeamAccessRoutes(app, deps, roster.transport)
     mailbox = await openFinanceJourneyMailbox({ prisma, organizationId: org.id, teamId: team.id, localPath,
       encryption: f.serviceDeps.encryptionKeyRing })
     const finance = financeReviewedFor(f.serviceDeps, fileService, mailbox.mail)
@@ -127,7 +133,7 @@ const openFinanceJourney = async () => {
       { f, browserOrigin, modelOrigin: process.env.FINANCE_JOURNEY_MODEL_ORIGIN, localPath }) : undefined
 
     const permissions = {
-      finance_cash: ['view', 'create', 'edit', 'link', 'revoke'],
+      finance_cash: ['view', 'create', 'edit', 'link', 'revoke', 'bind'],
       finance_draft: ['view', 'create', 'edit', 'revoke', 'admin'],
       finance_issuer: ['view', 'admin'],
       finance_invoice: ['view', 'create', 'edit', 'assign'],
