@@ -54,6 +54,17 @@ test('each mirror carries the plan’s title, effect and scope, checked before a
   }
 })
 
+test('a document source requires both document scopes before resolving a table import', async () => {
+  for (const [scopes, required] of [
+    [['documents_write'], 'documents_read'],
+    [['documents_read'], 'documents_write'],
+  ] as const) {
+    await assert.rejects(tool('nessie_table_import').run({ scopes: [...scopes] } as unknown as McpToolContext, {
+      source: { pageId: randomUUID() },
+    }), (error: unknown) => error instanceof McpScopeError && error.required === required)
+  }
+})
+
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 runDatabaseTest('a paired person creates a table, writes rows and queries them, through the mirrors', async (t) => {

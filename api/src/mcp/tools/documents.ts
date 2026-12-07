@@ -1,3 +1,4 @@
+import { isSelectedTeam, knowledgeSpaceInTeamWhere } from '@nessie/db'
 import { canReadSpace, canWriteSpace, coreDocumentFilename, ensureMyDocsSpace, isAgentCoreDocumentPage,
 } from '@nessie/knowledge'
 import { z } from 'zod'
@@ -82,6 +83,19 @@ const auditDocumentWrite = async (
  * credential was approved in.
  */
 const myDocsSpaceId = async (context: McpToolContext): Promise<string | { error: string }> => {
+  const { organizationId, projectId, teamId } = context.actorContext.tenant
+  if (!isSelectedTeam(teamId)) {
+    return { error: 'My Docs belong to a team; name a spaceId from nessie_space_list instead.' }
+  }
+  const userId = context.actorContext.actor.actorId
+  const existing = await context.prisma.knowledgeSpace.findFirst({
+    where: { organizationId, userId, visibility: 'private', deletedAt: null,
+      metadata: { path: ['personal'], equals: true }, ...knowledgeSpaceInTeamWhere(teamId) },
+    select: { id: true },
+  })
+  if (existing) return existing.id
+  if (!projectId) return { error: 'Name a writable spaceId from nessie_space_list instead.' }
+
   const decision = await context.checkPolicy(
     context.prisma,
     context.actorContext,
@@ -89,10 +103,6 @@ const myDocsSpaceId = async (context: McpToolContext): Promise<string | { error:
     'create',
   )
   if (!decision.allowed) return { error: `Knowledge base access denied: ${decision.reasonCode}` }
-  const { organizationId, projectId, teamId } = context.actorContext.tenant
-  if (!projectId || !teamId) {
-    return { error: 'My Docs belong to a team; name a spaceId from nessie_space_list instead.' }
-  }
   const { created, spaceId } = await ensureMyDocsSpace(context.prisma, {
     organizationId,
     projectId,

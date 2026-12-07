@@ -3,14 +3,13 @@ import {
   SPREADSHEET_IMPORT_LIMITS,
   exportSpreadsheet,
   stageFileConversion,
-  stageSpreadsheetImport,
   type XlsxImportWarning,
 } from '@nessie/knowledge'
-import { enqueueQueueJob } from '@nessie/db'
 import { z } from 'zod'
 
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { readStreamCapped } from '../lib/markdown.js'
+import { enqueueSpreadsheetImport, importSpreadsheetUpload } from '../services/spreadsheet-import.js'
 import { emitAuditEvent } from '../services/audit.js'
 import {
   attachPageEnvelope,
@@ -46,12 +45,6 @@ import {
  * parent directory) is closed by the temp-directory helper.
  */
 
-/**
- * The worker topic the parse rides. Declared here beside its only publisher;
- * `worker/src/control/spreadsheet-import.ts` is its only consumer.
- */
-export const SPREADSHEET_IMPORT_TOPIC = 'spreadsheet.import'
-
 const ImportQuerySchema = z.object({
   title: z.string().min(1).max(512).optional(),
   parentPageId: z.string().uuid().optional(),
@@ -76,31 +69,6 @@ export const registerKnowledgeSpreadsheetIoRoutes = (
   const { prisma, requireActorContext } = deps
   const { service, access } = context
   const { buildViewer, accessPageSpace, accessSpaceForPageCreate } = access
-
-  /**
-   * Hand the parse to the worker. Enqueued *after* the page and the upload
-   * committed, so a job can never name a page that does not exist; a failed
-   * enqueue leaves an empty spreadsheet and a stored upload, which the retry
-   * (or a second convert) finishes — never a half-parsed workbook.
-   */
-  const enqueueImport = async (
-    actorContext: Parameters<typeof spreadsheetActorFor>[1],
-    staged: { page: { id: string }; attachmentId: string },
-    filename: string,
-  ): Promise<void> => {
-    await enqueueQueueJob(prisma, {
-      idempotencyKey: `sheet-import:${staged.page.id}:${staged.attachmentId}`,
-      topic: SPREADSHEET_IMPORT_TOPIC,
-      payload: {
-        organizationId: actorContext.tenant.organizationId,
-        pageId: staged.page.id,
-        attachmentId: staged.attachmentId,
-        filename,
-        actorId: actorContext.actor.actorId,
-        actorType: actorContext.actor.actorType === 'agent' ? 'agent' : 'user',
-      },
-    })
-  }
 
   app.post('/api/knowledge-base/spaces/:spaceId/spreadsheets/import', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
@@ -131,7 +99,7 @@ export const registerKnowledgeSpreadsheetIoRoutes = (
     const filename = file.filename || 'workbook.xlsx'
 
     try {
-      const staged = await stageSpreadsheetImport(service, {
+      const staged = await importSpreadsheetUpload(prisma, actorContext, service, {
         organizationId: actorContext.tenant.organizationId,
         spaceId,
         projectId: space.projectId,
@@ -144,7 +112,6 @@ export const registerKnowledgeSpreadsheetIoRoutes = (
         attribution: spreadsheetAttribution(actorContext),
         createdBy: actorContext.actor.actorId,
       })
-      await enqueueImport(actorContext, staged, filename)
       await emitAuditEvent(prisma, {
         actorContext,
         action: 'kb.spreadsheet.imported',
@@ -213,7 +180,7 @@ export const registerKnowledgeSpreadsheetIoRoutes = (
         attribution: spreadsheetAttribution(actorContext),
         ...(body.title ? { title: body.title } : {}),
       })
-      await enqueueImport(actorContext, staged, staged.filename)
+      await enqueueSpreadsheetImport(prisma, actorContext, staged, staged.filename)
       await emitAuditEvent(prisma, {
         actorContext,
         action: 'kb.spreadsheet.imported',
