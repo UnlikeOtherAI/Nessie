@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { UoaOrgRequestRejectedError, type PinnedFetch } from '@nessie/runtime'
+import { UoaOrgRequestRejectedError, type PinnedFetch, type UoaAssuranceResolver } from '@nessie/runtime'
 import type { createFinanceClientFixture } from '../finance-clients-fixture.js'
 import type { createJourneyEmployee } from './finance-journey-payroll.js'
 
@@ -16,7 +16,7 @@ const emailCode = '179042'
 const authenticatorCode = '650318'
 
 export async function installJourneyVerification(f: Fixture, employee: Employee) {
-  const { identity, resolver } = employee.human
+  const { identity } = employee.human
   const operator = f.state.actor.actor.actorId
   await f.prisma.integratedProduct.upsert({ where: { slug: 'nessie' }, update: {},
     create: { slug: 'nessie', name: 'Nessie', summary: 'Finance browser fixture', category: 'project_management',
@@ -64,7 +64,7 @@ export async function installJourneyVerification(f: Fixture, employee: Employee)
     return Response.json({ verified: true, actionDigest: challenge.digest })
   }
   return {
-    async uoaAssuranceResolver(criteria: Parameters<typeof resolver>[0]) {
+    async uoaAssuranceResolver(criteria: Parameters<UoaAssuranceResolver>[0]) {
       const person = people.get(criteria.subject)
       if (!person) throw new UoaOrgRequestRejectedError('Unknown fixture person', 403)
       return person.human.resolver(criteria)

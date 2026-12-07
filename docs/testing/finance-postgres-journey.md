@@ -103,7 +103,15 @@ October payslip for that employee so the tab is present. The initial screen
 requires identity verification before it shows any period or amount. After
 verifying, select a pay period to see **Pay received**, employer, pay number,
 dates and the lines. The download uses the pay-period dates in its filename.
-The synthetic sign-in does not provide an external UOA verification challenge.
+The fixture does not contact external UOA. To exercise the real verification
+route with a synthetic sign-in service, start the isolated companion with
+`FINANCE_JOURNEY_SYNTHETIC_VERIFICATION=1` and run
+`node admin/e2e/finance-journey/payslip-verification.mjs` from the repository root
+with the same `DATABASE_URL` and `NESSIE_ADMIN_PORT`. Use only the dedicated
+fixture database. The journey covers wrong codes, the optional authenticator,
+two distinct employee sessions, document and download readback, audit entries,
+expiry and a verified operator's refused cross-subject access. It captures the
+verified synthetic document at desktop and phone widths.
 
 The operator can inspect the issued run through **Finance → Payroll → Pay
 runs**. Open a worker's entry and choose **See the payslip**. An authorised

@@ -106,12 +106,14 @@ const openFinanceJourney = async () => {
     employee = await createJourneyEmployee(f)
     roster = openJourneyRoster(f.human, employee.human)
     const syntheticVerification = process.env.FINANCE_JOURNEY_SYNTHETIC_VERIFICATION === '1'
-    const session = await installJourneySession(app, f, new Set([adminOrigin, browserOrigin]), employee, syntheticVerification)
+    const session = await installJourneySession(app, f, new Set([adminOrigin, browserOrigin]),
+      employee, syntheticVerification)
     const verification = syntheticVerification ? await installJourneyVerification(f, employee) : undefined
     // Receipt suggestions call whichever real model the environment names, and report none when it names none.
     const runtime = loadConfig()
     const mode = process.env.NESSIE_MODE === 'local' ? runtime.mode : session.config.mode
-    const deps = { ...session, ...verification, config: { ...session.config, api: runtime.api, model: runtime.model, mode }, fileService,
+    const deps = { ...session, ...verification, fileService,
+      config: { ...session.config, api: runtime.api, model: runtime.model, mode },
       rateLimiter: createRateLimiter(prisma),
       ...createRequestHelpers(prisma, f.human.admission), humanAuthority: f.human.admission,
       ledgerIdentity: null, sharedModelClient: null, personDisplays } as RouteDeps
