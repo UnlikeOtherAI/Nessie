@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { gunzipSync } from 'node:zlib'
+import { readOrdinaryZipFiles } from './archive-zip.js'
 
 const run = promisify(execFile)
 const archiveCommand = process.platform === 'win32' ? 'tar' : 'bsdtar'
@@ -135,8 +136,14 @@ export const readArchive = async (
     const { entries, sourceNames } = await listContainer(path)
     const files = new Map<string, Buffer>()
     if (includeFiles) {
+      const zipFiles = /\.zip$/i.test(filename) ? await readOrdinaryZipFiles(bytes, entries, sourceNames) : undefined
       for (const entry of entries) {
         if (entry.isDirectory) continue
+        const zipFile = zipFiles?.get(entry.name)
+        if (zipFile) {
+          files.set(entry.name, zipFile)
+          continue
+        }
         const { stdout } = await run(archiveCommand, ['-xOf', path, '--', sourceNames.get(entry.name) ?? entry.name], {
           encoding: 'buffer', maxBuffer: MAX_FILE_BYTES + 1, timeout: 30_000,
         })
