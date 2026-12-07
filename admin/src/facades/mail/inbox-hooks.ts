@@ -336,7 +336,10 @@ export const useOrganiseConnectedMailThreads = () => {
         cache.setQueryData(key, {
           ...page,
           items: page.items.flatMap((row) => {
-            if (row.accountRef && (row.accountRef.accountId !== address.accountId || row.accountRef.source !== address.source)) {
+            if (
+              row.accountRef
+              && (row.accountRef.accountId !== address.accountId || row.accountRef.source !== address.source)
+            ) {
               return [row]
             }
             const next = patchThreadRowForOrganise(row, input, unreadOnly, flaggedOnly)

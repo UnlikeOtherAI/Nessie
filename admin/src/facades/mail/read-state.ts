@@ -35,7 +35,9 @@ export const useMarkConnectedMailRead = () => {
           && row.messageCount <= messageIds.length
           ? unreadOnly ? [] : [{ ...row, unread: false }] : [row]) })
       }
-      const previousUnified = cache.getQueriesData<ConnectedMailPage<ConnectedMailThreadSummary> & { degraded?: unknown[] }>({
+      const previousUnified = cache.getQueriesData<
+        ConnectedMailPage<ConnectedMailThreadSummary> & { degraded?: unknown[] }
+      >({
         queryKey: unifiedPrefix,
       })
       for (const [key, page] of previousUnified) {
@@ -64,7 +66,9 @@ export const useMarkConnectedMailRead = () => {
         cache.setQueryData(key, { ...page, items: page.items.flatMap((row) => row.id === threadId
           && row.messageCount <= messageIds.length ? unreadOnly ? [] : [{ ...row, unread: false }] : [row]) })
       }
-      const unifiedPages = cache.getQueriesData<ConnectedMailPage<ConnectedMailThreadSummary> & { degraded?: unknown[] }>({
+      const unifiedPages = cache.getQueriesData<
+        ConnectedMailPage<ConnectedMailThreadSummary> & { degraded?: unknown[] }
+      >({
         queryKey: state.unifiedPrefix,
       })
       for (const [key, page] of unifiedPages) {

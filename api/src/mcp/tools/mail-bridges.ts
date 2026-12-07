@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
 import { isSelectedTeam } from '@nessie/db'
 import { attributionFromActorContext } from '@nessie/runtime'
-import { FINANCE_RECEIPT_MAX_BYTES, FinanceReceiptMimeSchema, reviewUrlForMailPresentation } from '@nessie/schemas'
+import { FinanceCurrencySchema, reviewUrlForMailPresentation } from '@nessie/schemas'
+import { FINANCE_RECEIPT_MAX_BYTES, FinanceReceiptMimeSchema } from '@nessie/schemas/finance-cash'
 import { publishTaskUpdated, taskTeamScope } from '@nessie/team-admin'
 import { z } from 'zod'
 
@@ -150,8 +151,8 @@ export const mailBridgeTools = (): McpToolDefinition[] => [
     title: 'Send a mail receipt to Finance',
     effect: 'write',
     description:
-      'Submit an email invoice or receipt attachment (PDF, JPEG, or PNG up to 5 MiB) directly into Nessie Finance. '
-      + 'Sending from a personal mailbox requires confirmSharedFinance: true.',
+      'Submit an email invoice or receipt attachment (PDF, JPEG, PNG, or XML up to 10 MiB) directly into Nessie '
+      + 'Finance. Sending from a personal mailbox requires confirmSharedFinance: true.',
     inputSchema: {
       mailboxId: mailboxIdSchema,
       attachmentRef: z.string().min(1).max(4000).optional(),
@@ -159,6 +160,9 @@ export const mailBridgeTools = (): McpToolDefinition[] => [
       messageId: z.string().min(1).max(500).optional(),
       attachmentIndex: z.number().int().min(0).max(99).optional(),
       folder: folderSchema,
+      amount: z.string().trim().min(1).max(40).optional(),
+      currency: FinanceCurrencySchema.optional(),
+      date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
       note: z.string().max(1000).optional(),
       confirmSharedFinance: z.boolean().optional(),
     },
@@ -203,10 +207,10 @@ export const mailBridgeTools = (): McpToolDefinition[] => [
         if (!remaining?.some(row => row.grantId === grant.grantId)) return MAIL_UNAVAILABLE
         const mime = FinanceReceiptMimeSchema.safeParse(file.contentType)
         if (!mime.success) {
-          return { code: 'FINANCE_UNSUPPORTED_ATTACHMENT', error: 'Finance accepts PDF, JPEG, or PNG files.' }
+          return { code: 'FINANCE_UNSUPPORTED_ATTACHMENT', error: 'Finance accepts PDF, JPEG, PNG, or XML files.' }
         }
         if (file.content.byteLength > FINANCE_RECEIPT_MAX_BYTES) {
-          return { code: 'FINANCE_ATTACHMENT_TOO_LARGE', error: 'Receipt files must be 5 MiB or smaller.' }
+          return { code: 'FINANCE_ATTACHMENT_TOO_LARGE', error: 'Receipt files must be 10 MiB or smaller.' }
         }
         const book = await context.prisma.financeCashBook.findUnique({
           where: {
@@ -217,15 +221,27 @@ export const mailBridgeTools = (): McpToolDefinition[] => [
           },
           select: { currency: true },
         })
+        const noteText = typeof input.note === 'string' ? input.note : undefined
+        const noteAmount = noteText?.match(/\b([1-9]\d*(?:\.\d{1,2})?|0\.\d*[1-9]\d*)\b/)?.[1]
+        const amount = (typeof input.amount === 'string' ? input.amount.trim() : undefined) ?? noteAmount
+        if (!amount || !/[1-9]/.test(amount)) {
+          return {
+            code: 'FINANCE_AMOUNT_REQUIRED',
+            error: 'Pass a positive amount (e.g. "125.00") after reading the invoice or receipt.',
+          }
+        }
+        const currency = (typeof input.currency === 'string' ? input.currency : undefined)
+          ?? book?.currency ?? 'USD'
+        const date = typeof input.date === 'string' ? input.date : new Date().toISOString().slice(0, 10)
         const saved = await saveFinanceCash(
           context.prisma,
           context.actorContext,
           randomUUID(),
           {
             action: 'receipt',
-            label: ((input.note as string | undefined)?.trim() || file.filename).slice(0, 240),
-            date: new Date().toISOString().slice(0, 10),
-            money: { currency: (book?.currency ?? 'USD') as never, amount: '0.00' },
+            label: (noteText?.trim() || file.filename).slice(0, 240),
+            date,
+            money: { currency: currency as never, amount },
             supplierId: null,
             filename: file.filename.slice(0, 240),
             mime: mime.data,

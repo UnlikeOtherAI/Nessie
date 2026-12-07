@@ -152,7 +152,11 @@ export const useConnectedMailThreads = (
     if (frame.event === 'mail.changed') {
       let parsed
       try { parsed = MailChangedEventSchema.safeParse(JSON.parse(frame.data)) } catch { return }
-      if (!parsed.success || parsed.data.accountId !== address?.accountId || parsed.data.source !== address.source) return
+      if (
+        !parsed.success
+        || parsed.data.accountId !== address?.accountId
+        || parsed.data.source !== address.source
+      ) return
       void cache.invalidateQueries({ queryKey: connectedMailKeys.all })
       return
     }
@@ -160,7 +164,12 @@ export const useConnectedMailThreads = (
       const schema = frame.event === 'mail.send.settled' ? MailSendSettledEventSchema : MailAccountUpdatedEventSchema
       let parsed
       try { parsed = schema.safeParse(JSON.parse(frame.data)) } catch { return }
-      if (!parsed.success || !address || parsed.data.accountId !== address.accountId || parsed.data.source !== address.source) return
+      if (
+        !parsed.success
+        || !address
+        || parsed.data.accountId !== address.accountId
+        || parsed.data.source !== address.source
+      ) return
       void cache.invalidateQueries({ queryKey: connectedMailKeys.threadLists(address) })
     }
   } })

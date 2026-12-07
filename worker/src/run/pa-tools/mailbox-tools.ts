@@ -290,7 +290,9 @@ export const readFullImapMessage = async (
           : null
         deliveryReport = parseDeliveryReport({
           status: decodeTransferText(statusRaw, dsnPart.encoding, dsnPart.charset),
-          returned: returnedRaw ? decodeTransferText(returnedRaw, returnedPart?.encoding ?? null, returnedPart?.charset ?? null) : null,
+          returned: returnedRaw
+            ? decodeTransferText(returnedRaw, returnedPart?.encoding ?? null, returnedPart?.charset ?? null)
+            : null,
         })
       }
     }

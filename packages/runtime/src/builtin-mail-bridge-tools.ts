@@ -64,9 +64,9 @@ export const MAIL_BRIDGE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     requiresExplicitGrant: true,
     safe: false,
     description:
-      'Submit a PDF, JPEG, or PNG attachment (up to 5 MiB) from an entitled email into the selected team’s '
-      + 'Finance cash receipt intake, respecting team Finance permissions and requiring `confirmSharedFinance: true` '
-      + 'before copying from a personal mailbox.',
+      'Submit a PDF, JPEG, PNG, or XML invoice/receipt attachment (up to 10 MiB) from an entitled email into '
+      + 'the selected team’s Finance cash receipt intake, respecting team Finance permissions and requiring '
+      + '`confirmSharedFinance: true` before copying from a personal mailbox.',
     parameters: {
       type: 'object',
       properties: {
@@ -77,6 +77,8 @@ export const MAIL_BRIDGE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         messageId: { type: 'string', description: 'Message id inside the thread (or IMAP UID string).' },
         attachmentIndex: { type: 'number', description: '0-based attachment index from reading the email.' },
         folder: { type: 'string', description: 'Optional IMAP folder name (defaults to INBOX).' },
+        amount: { type: 'string', description: 'Positive decimal receipt/invoice amount (e.g. "125.00").' },
+        currency: { type: 'string', description: 'Optional 3-letter ISO currency code (defaults to cash book currency).' },
         note: { type: 'string', description: 'Optional receipt label/note.' },
         confirmSharedFinance: {
           type: 'boolean',

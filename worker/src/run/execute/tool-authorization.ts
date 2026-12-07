@@ -34,11 +34,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { authorizeToolCall } from '../tool-policy.js'
 import { summarizeToolInput } from '../tool-util.js'
-import {
-  recordAutoReview,
-  reviewableToolSurface,
-  runAutoReview,
-} from './auto-review.js'
+import { runAuthorizedAutoReview } from './tool-auto-review.js'
 import { liveTurnDenialMessage } from '../project-operator-admission.js'
 import {
   buildToolActorContext,
@@ -438,67 +434,21 @@ export const authorizeToolExecution = async (
   // A person's verified approval of this exact call is the decision; review never asks it again.
   if (policyDecision.reviewMode === 'auto' && !auth.skipAutoReview && !hostedEmailSend?.approval
     && !verifiedApprovalId) {
-    const surface = reviewableToolSurface(toolName, {
-      executorToolNames: auth.executorToolNames,
-      mcpToolNames: auth.mcpToolNames,
+    const autoReviewDecision = await runAuthorizedAutoReview({
+      args,
+      auth,
+      context,
+      emailApprover,
+      emailPreparation,
+      emitAudit,
+      hooks,
+      policyDecision,
+      prisma,
+      toolActorContext,
+      toolCallId,
+      toolName,
     })
-    if (surface) {
-      const review = await runAutoReview(hooks.reviewProposedAction, { args, surface, toolName })
-      await recordAutoReview(
-        prisma,
-        (input) => emitAudit(toolActorContext, input),
-        context,
-        toolName,
-        surface,
-        review,
-      )
-
-      if (review.verdict === 'deny') {
-        return {
-          decision: 'deny',
-          result: toolDeniedResult(toolName, args, {
-            message: `Automated review denied ${toolName}: ${review.reason}`,
-            policyRuleId: policyDecision.policyRuleId,
-            policySource: policyDecision.policySource,
-            reason: 'auto_review_denied',
-          }),
-        }
-      }
-
-      if (review.verdict === 'require_approval') {
-        const notice = `Automated review asked for approval before ${toolName}: ${review.reason}`
-        if (auth.maySuspendForApproval && auth.resumeState) {
-          const frozen = await approvalInputFor(prisma, context, toolActorContext, toolName, args)
-          const approval = await createToolApprovalRequest(prisma, {
-            actorContext: auth.resumeState.actorContext,
-            args: frozen.args,
-            context,
-            interactive: auth.resumeState.interactive,
-            messageId: auth.resumeState.messageId,
-            policyRuleId: policyDecision.policyRuleId,
-            reason: review.reason,
-            toolCallId,
-            toolName,
-            ...(frozen.contextExtra ? { contextExtra: frozen.contextExtra } : {}),
-            ...(emailApprover ? { requiredApproverUserId: emailApprover } : {}),
-            ...(emailPreparation ? { prepare: emailPreparation } : {}),
-          })
-          return { decision: 'suspend', approval: { id: approval.id, notice: review.reasonKey
-            ? { version: 1, key: review.reasonKey === 'unavailable'
-              ? 'approval_review_unavailable' : 'approval_review_unreliable', partial: false, toolName }
-            : { version: 1, key: 'approval_review', partial: false, toolName, reason: review.reason }, toolName } }
-        }
-        return {
-          decision: 'deny',
-          result: toolDeniedResult(toolName, args, {
-            message: notice,
-            policyRuleId: policyDecision.policyRuleId,
-            policySource: policyDecision.policySource,
-            reason: 'approval_required',
-          }),
-        }
-      }
-    }
+    if (autoReviewDecision) return autoReviewDecision
   }
 
   if (verifiedApprovalId && auth.consumeApprovalProof !== false && !hostedEmailSend) {

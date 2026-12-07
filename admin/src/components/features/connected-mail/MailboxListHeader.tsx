@@ -59,7 +59,12 @@ export const MailboxListHeader = ({
 }) => {
   const { t } = useTranslation('mailConnections')
   const hasStructuredValues = Boolean(
-    structuredSearch && (structuredSearch.from || structuredSearch.to || structuredSearch.subject || structuredSearch.since),
+    structuredSearch && (
+      structuredSearch.from
+      || structuredSearch.to
+      || structuredSearch.subject
+      || structuredSearch.since
+    ),
   )
   return (
     <div className="shrink-0 border-b border-[color:var(--sep)]">

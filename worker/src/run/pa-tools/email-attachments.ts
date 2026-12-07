@@ -27,7 +27,9 @@ import { recordPrivateMailRead } from './mail-presentation-access.js'
 import { useMailbox } from './mailbox-tool-access.js'
 
 export const DocumentIdsInputSchema = z.array(z.string().uuid()).max(MESSAGE_ATTACHMENT_LIMIT)
-export const ForwardedAttachmentsInputSchema = z.array(ConnectedMailForwardedAttachmentSchema).max(MESSAGE_ATTACHMENT_LIMIT)
+export const ForwardedAttachmentsInputSchema = z
+  .array(ConnectedMailForwardedAttachmentSchema)
+  .max(MESSAGE_ATTACHMENT_LIMIT)
 
 export type RunMailSendFileSelection = {
   attachmentIds?: unknown
