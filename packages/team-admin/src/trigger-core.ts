@@ -31,7 +31,7 @@ export const toTimestamp = (value: Date | null | undefined): string | undefined 
 export const isJsonRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-const generateWebhookApiKey = (): string =>
+export const generateWebhookApiKey = (): string =>
   `ntk_${randomUUID().replace(/-/g, '')}`
 
 export const extractWebhookApiKey = (value: unknown): string | undefined => {
@@ -43,12 +43,19 @@ export const extractWebhookApiKey = (value: unknown): string | undefined => {
   return typeof apiKey === 'string' && apiKey.trim().length > 0 ? apiKey : undefined
 }
 
+/**
+ * A webhook's stored config. Keeps an intake key the server already wrote and
+ * drops a blank one. It does not mint a key: `issueWebhookSecret` does, and
+ * that response is the only place the secret is returned.
+ */
 export const ensureWebhookConfig = (value: unknown): Record<string, unknown> => {
   const config = isJsonRecord(value) ? { ...value } : {}
-  return {
-    ...config,
-    apiKey: extractWebhookApiKey(config) ?? generateWebhookApiKey(),
+  const apiKey = extractWebhookApiKey(config)
+  if (!apiKey) {
+    delete config.apiKey
+    return config
   }
+  return { ...config, apiKey }
 }
 
 const redactTriggerConfig = (value: unknown): Record<string, unknown> => {
@@ -80,24 +87,10 @@ const redactTriggerConfig = (value: unknown): Record<string, unknown> => {
 /**
  * Who is being handed this record.
  *
- * The webhook intake key is a bearer credential: whoever holds it can post to
- * the public intake endpoint forever, with no session. `redactTriggerConfig`
- * has always blanked it inside `config`, but the record also carried it as a
- * top-level `webhookApiKey`, and `POST /api/triggers/:id/fire` — which is
- * member-level, not owner-gated — returned that record to its caller. Any
- * member who could fire a webhook trigger therefore received its key.
- *
- * The flag is opt-in rather than opt-out so a new call site that does not think
- * about audience omits the secret instead of leaking it.
+ * The webhook intake key is a bearer credential. It is never placed on the
+ * record. `POST /api/triggers/:id/webhook-secret` returns a new one once.
  */
-export type TriggerRecordAudience = {
-  /**
-   * Include the webhook intake key. Only for surfaces already gated to the
-   * people who administer the trigger — the owner-only agent-trigger routes and
-   * the creation response that first mints the key.
-   */
-  includeWebhookApiKey?: boolean
-}
+export type TriggerRecordAudience = Record<string, never>
 
 export const mapTriggerRecord = (
   trigger: {
@@ -122,7 +115,7 @@ export const mapTriggerRecord = (
     updatedAt: Date
     workflowInstallationId: string | null
   },
-  audience: TriggerRecordAudience = {},
+  _audience: TriggerRecordAudience = {},
 ): AgentTriggerRecord => ({
   id: trigger.id,
   agentId: trigger.agentId ? parseAgentId(trigger.agentId) : undefined,
@@ -138,8 +131,8 @@ export const mapTriggerRecord = (
   config: redactTriggerConfig(trigger.config),
   ...(trigger.healthReason ? { healthReason: trigger.healthReason } : {}),
   ...(trigger.healthDetail ? { healthDetail: trigger.healthDetail } : {}),
-  ...(audience.includeWebhookApiKey
-    ? { webhookApiKey: extractWebhookApiKey(trigger.config) }
+  ...(trigger.type === 'webhook' && extractWebhookApiKey(trigger.config)
+    ? { hasWebhookApiKey: true }
     : {}),
   ...(trigger.type === 'webhook' && trigger.signingSecret ? { hasWebhookSigningSecret: true } : {}),
   scopeProjectId: trigger.scopeProjectId ?? undefined,
@@ -153,10 +146,8 @@ export const mapTriggerRecord = (
   updatedAt: trigger.updatedAt.toISOString(),
 })
 
-/** The owner-administered surfaces that legitimately reveal the intake key. */
-export const TRIGGER_ADMIN_AUDIENCE: TriggerRecordAudience = {
-  includeWebhookApiKey: true,
-}
+/** Owner-administered trigger reads. They do not include the intake secret. */
+export const TRIGGER_ADMIN_AUDIENCE: TriggerRecordAudience = {}
 
 export const normalizeNextRunAt = (input: {
   config?: Record<string, unknown>

@@ -65,8 +65,8 @@ restated there:
   Use reauthorisation for a saved authority that no longer verifies.
 - **Nothing about a trigger's provenance leaves the server.** The record
   presenter strips `launchOrigin` / `createdByUserId` / `createdViaTool`, the
-  webhook intake key is opt-in per audience (`TRIGGER_ADMIN_AUDIENCE`) so a
-  call site that does not consider audience omits it, and caller-supplied
+  webhook intake secret is never on the record (`POST /api/triggers/:id/webhook-secret`
+  returns a new one once), and caller-supplied
   dedupe keys are namespaced by the route's own server-decided source — the
   scheduler's keys are predictable, and a caller could otherwise pre-create a
   delivery and silently cancel a future occurrence.

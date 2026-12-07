@@ -45,6 +45,7 @@ export const AgentTriggerRecordSchema = z.object({
   healthReason: z.string().optional(),
   healthDetail: z.string().optional(),
   webhookApiKey: z.string().optional(),
+  hasWebhookApiKey: z.boolean().optional(),
   hasWebhookSigningSecret: z.boolean().optional(),
   targetChannelId: ChannelIdSchema.optional(),
   targetThreadId: ThreadIdSchema.optional(),
