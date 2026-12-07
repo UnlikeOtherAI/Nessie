@@ -237,7 +237,9 @@ member’s details, choose Team default, Allow or Deny for each other section.
 An explicit choice lasts until it is changed back to Team default. A default
 change applies to everyone inheriting it, including people who join later.
 Nessie stores only selected-team rules and stable subjects. The People screen
-remains reachable from Team settings so a team administrator can change the rules.
+is linked from Team settings. A team administrator whose Admin section is closed
+can also open People from Your settings → Appearance → Sections. Project and
+client updates on open activity streams use the reader’s current section policy.
 
 With the default policy, every signed-in work team member can open Finance (`/finance`) and Dev (`/dev`)
 from the main navigation or a direct link. On phones, the section order

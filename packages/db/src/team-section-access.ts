@@ -25,10 +25,16 @@ export async function readTeamSectionPolicy(
   return { defaults: [...defaults], overrides }
 }
 
+export async function memberCanUseTeamSection(
+  prisma: SectionReader, teamId: string, userId: string, section: ConfigurableTeamSection,
+) {
+  return allowedTeamSections(await readTeamSectionPolicy(prisma, teamId, userId)).includes(section)
+}
+
 export async function canUseTeamSection(
   prisma: SectionReader, actor: AuthorizedActionContext, section: ConfigurableTeamSection,
   teamId: string | undefined | null = actor.tenant.teamId ?? actor.actionContext.teamId) {
   const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId
   if (!userId || !teamId) return true
-  return allowedTeamSections(await readTeamSectionPolicy(prisma, teamId, userId)).includes(section)
+  return memberCanUseTeamSection(prisma, teamId, userId, section)
 }

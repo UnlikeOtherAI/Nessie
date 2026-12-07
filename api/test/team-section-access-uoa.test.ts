@@ -30,8 +30,10 @@ test('a bound roster authorizes the exact active subject and withdraws managemen
       },
     }
     const deps = { prisma, requireActorContext: () => actorContextFor(['member']) } as unknown as RouteDeps
-    registerTeamSectionAccess(app, deps,
-      rosterDeps(calls, () => json({ ...teamRoster, permissions: { ...teamRoster.permissions, addMember: canManage } })))
+    const transport = rosterDeps(calls, () => json({
+      ...teamRoster, permissions: { ...teamRoster.permissions, addMember: canManage },
+    }))
+    registerTeamSectionAccess(app, deps, transport)
     const url = (subject: string) => '/api/team/section-access?' + new URLSearchParams({ teamId, subject })
     const deny = (subject: string) => app.inject({ method: 'PATCH', url: url(subject),
       payload: { section: 'finance', allowed: false } })

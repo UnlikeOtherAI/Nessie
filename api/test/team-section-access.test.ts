@@ -4,6 +4,8 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { allowedTeamSections, configurableTeamSections, type AuthorizedActionContext } from '@nessie/schemas'
+import { canReadUserEvent } from '../src/realtime/user-event-delivery.js'
+import { createRealtimeDeliveryEntitlements } from '../src/realtime/delivery-entitlements.js'
 import { payrollPermissions } from '../src/services/finance-payroll/access.js'
 import { admitLocalFinanceHuman } from './finance-authority.fixture.js'
 import { readTeamSectionPolicy } from '@nessie/db'
@@ -76,6 +78,12 @@ dbTest('team administrator sets live defaults and independent overrides without 
     person = member.id
     assert.equal((await finance()).statusCode, 200)
     assert.equal((await app.inject({ method: 'POST', url: '/api/projects' })).statusCode, 403)
+    const reader = { organizationId: org.id, teamId: selected, userId: person }
+    const delivery = createRealtimeDeliveryEntitlements(prisma)
+    const event = { event: 'task.activity', data: { projectId: project.id } }
+    assert.equal(await canReadUserEvent(reader, event, delivery), false)
+    assert.equal(await canReadUserEvent({ ...reader, teamId: b.id }, event, delivery), true)
+    assert.equal(await canReadUserEvent(reader, { event: 'message.new', data: {} }, delivery), true)
     for (const path of ['/api/channels', '/api/knowledge-base']) assert.equal((await app.inject(path)).statusCode, 200)
   } finally {
     await app.close()
