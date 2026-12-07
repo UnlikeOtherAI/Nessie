@@ -382,6 +382,7 @@
       "intro": "使用 <strong>Your settings › Security › Nessie MCP</strong> 查看程序访问权限并添加当前团队。<strong>All my teams</strong> 包含你之后加入的团队。使用 <code>nessie_team_list</code> 查看已连接团队，使用 <code>nessie_team_target</code> 查找团队。",
       "scopeHeader": "范围",
       "reachesHeader": "可触及",
+      "htmlEdit": "要编辑“文档”中的 HTML 文件，请告诉助手文件中只出现一次的文字，以及要替换成的内容。",
       "archiveUpload": "请让已连接的助手将 ZIP 文件上传到文档。助手可以保留压缩包、将其解压到文件夹，或将 <code>.wf.zip</code> 导入为可编辑的线框图。",
       "rows": {
         "boardsRead": "项目、看板和工单，连同其评论、文件、标签、类型和清单",

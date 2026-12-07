@@ -382,6 +382,7 @@
       "intro": "Përdorni <strong>Cilësimet tuaja › Siguria › Nessie MCP</strong> për të rishikuar qasjen e një programi dhe për të shtuar ekipin tuaj aktual. <strong>Të gjithë ekipet e mi</strong> përfshin ekipet ku bashkoheni më vonë. Përdorni <code>nessie_team_list</code> për të parë ekipet e lidhura dhe <code>nessie_team_target</code> për të kërkuar një ekip.",
       "scopeHeader": "Fushëveprimi",
       "reachesHeader": "Arrin",
+      "htmlEdit": "Për të redaktuar një skedar HTML te Dokumentet, jepini asistentit një frazë që shfaqet vetëm një herë në skedar dhe tekstin që do ta zëvendësojë.",
       "archiveUpload": "Kërkojini asistentit të lidhur të ngarkojë një skedar ZIP te Dokumentet. Mund ta ruajë arkivin, ta shpaketojë në një dosje ose ta importojë një <code>.wf.zip</code> si skicë ndërfaqeje të redaktueshme.",
       "rows": {
         "boardsRead": "Projektet, tabelat dhe biletat, me komentet, skedarët, etiketat, llojet dhe listat e kontrollit të tyre",

@@ -382,6 +382,7 @@
       "intro": "Uporabite <strong>Vaše nastavitve › Varnost › Nessie MCP</strong>, da pregledate dostop programa in dodate trenutno ekipo. <strong>Vse moje ekipe</strong> vključujejo ekipe, ki se jim pridružite pozneje. Uporabite <code>nessie_team_list</code>, da vidite povezane ekipe, in <code>nessie_team_target</code>, da poiščete ekipo.",
       "scopeHeader": "Obseg",
       "reachesHeader": "Doseže",
+      "htmlEdit": "Če želite urediti datoteko HTML v Dokumentih, pomočniku posredujte besedilo, ki se v datoteki pojavi samo enkrat, in besedilo, s katerim naj ga zamenja.",
       "archiveUpload": "Prosite povezanega pomočnika, naj naloži datoteko ZIP v Dokumente. Arhiv lahko shrani, ga razširi v mapo ali uvozi <code>.wf.zip</code> kot osnutek vmesnika, ki ga je mogoče urejati.",
       "rows": {
         "boardsRead": "Projekte, table in naloge z njihovimi komentarji, datotekami, oznakami, vrstami in kontrolnimi seznami",

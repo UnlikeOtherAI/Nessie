@@ -382,6 +382,7 @@
       "intro": "Verwenden Sie <strong>Ihre Einstellungen › Sicherheit › Nessie MCP</strong>, um den Zugriff eines Programms zu prüfen und Ihr aktuelles Team hinzuzufügen. <strong>Alle meine Teams</strong> umfasst auch Teams, denen Sie später beitreten. Mit <code>nessie_team_list</code> sehen Sie verbundene Teams und mit <code>nessie_team_target</code> können Sie ein Team nachschlagen.",
       "scopeHeader": "Scope",
       "reachesHeader": "Erreicht",
+      "htmlEdit": "Um eine HTML-Datei in Dokumente zu bearbeiten, geben Sie Ihrem Assistenten eine Textstelle, die in der Datei nur einmal vorkommt, und den gewünschten Ersatztext.",
       "archiveUpload": "Bitte deinen verbundenen Assistenten, eine ZIP-Datei in Dokumente hochzuladen. Er kann das Archiv speichern, es in einen Ordner entpacken oder eine <code>.wf.zip</code> als bearbeitbaren Wireframe importieren.",
       "rows": {
         "boardsRead": "Projekte, Boards und Tickets mit ihren Kommentaren, Dateien, Labels, Typen und Checklisten",
