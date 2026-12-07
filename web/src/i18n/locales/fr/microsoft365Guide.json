@@ -76,7 +76,7 @@
       "Votre compte n’est utilisé que dans vos propres conversations, quand vous le demandez, ou selon une planification que vous avez configurée vous-même. Ce qu’un agent y lit n’est visible que par vous.",
       "Les fichiers sont lus, pas copiés dans Nessie, et un fichier de plus de 20 Mo n’est pas lu.",
       "Les agents ne modifient que les classeurs de votre OneDrive. Ceux de SharePoint peuvent être lus, mais pas modifiés.",
-      "Nessie lit vos e-mails Outlook, mais ne les envoie, ne les déplace et ne les supprime jamais."
+      "Dans <strong>Canaux › Boîte de réception</strong>, vous pouvez lire, organiser et envoyer le courrier Outlook. Un agent doit avoir accès à la boîte et demande avant d’envoyer."
     ]
   },
   "recovery": {

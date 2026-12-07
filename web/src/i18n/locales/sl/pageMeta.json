@@ -276,6 +276,11 @@
       "navLabel": "Finance ekipe",
       "title": "Vodite knjige ekipe z Nessie Finance",
       "summary": "Poglejte, koliko stranka še dolguje, poiščite potrdilo za strošek in preverite knjige z bančnim izpiskom."
+    },
+    "inboxGuide": {
+      "navLabel": "Prejeto",
+      "title": "E-pošta in neprebrano v Prejetem",
+      "summary": "Povežite predale, uredite in odgovorite na pošto, nadoknadite odgovore in sporočila spremenite v delo."
     }
   }
 }

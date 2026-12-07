@@ -1,0 +1,11 @@
+{
+  "component": "MailFolderRowModel",
+  "fields": {
+    "id": "string",
+    "role": "string",
+    "title": "string",
+    "unreadCount": "integer",
+    "accountId": "string",
+    "source": "string"
+  }
+}

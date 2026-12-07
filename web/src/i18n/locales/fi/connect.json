@@ -70,11 +70,11 @@
   },
   "mail": {
     "heading": "Kysy sähköpostistasi",
-    "intro": "Sovellus voi hakea ja lukea postilaatikoita, jotka olet yhdistänyt Nessieen, ja vastata kysymyksiin kuten ”Mihin postilaatikkooni muutettu tarjous tuli?”. Avaa <strong>Clients › Postilaatikot</strong> ja valitse <strong>Set up in Your settings › Security › Nessie MCP</strong>. Sovellus ei lue sähköpostia ennen kuin sallit sen:",
+    "intro": "Sovellus voi käyttää Nessieen yhdistämiäsi postilaatikoita ja vastata esimerkiksi kysymykseen ”Mihin laatikkoon päivitetty tarjous tuli?”. Ota käyttöön kohdassa <strong>Omat asetukset › Turvallisuus › Nessie MCP</strong>. Sovellus ei lue postia ennen lupaasi:",
     "items": [
       "<strong>Valitset itse jokaisen postilaatikon.</strong> Valitse hyväksymisnäkymässä <strong>Lue valitut postilaatikot</strong> ja sitten jokainen postilaatikko, jota sovellus saa lukea. Näet jokaisen osoitteen ja sen, onko laatikko omasi vai jaettu tiimin kanssa. Aluksi mitään ei ole valittu, ja jokainen lisätiimi saa oman valintansa.",
       "<strong>Muuta postilaatikkoluetteloa.</strong> Avaa <strong>Asetuksesi › Suojaus › Nessie MCP</strong>, peruuta ohjelma ja yhdistä se uudelleen uudella valinnalla. Äskettäin yhdistetyt postilaatikot jätetään valitsematta.",
-      "<strong>Se vain lukee.</strong> Sovellus voi hakea valituista postilaatikoista kysymättä sinulta joka kerta. Se ei voi lähettää, poistaa tai merkitä viestejä luetuiksi.",
+      "<strong>Muuttaminen ja lähettäminen ovat omia oikeuksiaan.</strong> Lukuoikeudella sovellus voi hakea valituista laatikoista kysymättä joka kerta. Se voi järjestää, luonnostella tai lähettää vain, jos sallit senkin. Lähetyksen voi kumota 15 sekunnin ajan.",
       "<strong>Clientsin sähköpostikanavat ovat erillään.</strong> Sovellus lukee kanavan keskusteluja luvalla <strong>Lue Clients</strong>, ja vain sen, mitä Clients on vastaanottanut."
     ],
     "retention": "Sähköposti, jonka sovellus on jo lukenut, jää sille sen omien tietosuoja- ja säilytyssääntöjen mukaan. Peruminen lopettaa lukemisen jatkossa, mutta ei poista sitä, mitä sovellus säilytti."

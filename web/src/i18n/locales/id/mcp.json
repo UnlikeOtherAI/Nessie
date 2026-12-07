@@ -402,7 +402,11 @@
         "codingSessionsExecute": "Lancer et contrôler le travail de codage, demander des imports conservés et révoquer les autorisations d'import lorsque cela est autorisé. Le travail de codage peut modifier des fichiers ou exécuter des commandes. La lecture de l'historique nécessite sa propre autorisation.",
         "financeRead": "Baca catatan keuangan, laporan, dan pratinjau konversi mata uang dari tim yang dipilih sesuai izin Anda. Informasi klien juga memerlukan izin baca Klien. Pratinjau CSV bank, cari kuitansi yang cocok, dan unduh laporan tersimpan.",
         "financeWrite": "Siapkan catatan keuangan serta simpan pengaturan laporan, ekspor, dan draf faktur. Pengguna tetap harus mengimpor rekening koran dan menyetujui tindakan keuangan.",
-        "mailRead": "Live-Nachrichten in den Postfächern durchsuchen und lesen, die Sie freigeben oder auf die die Kontozugriffseinstellung Zugriff gewährt."
+        "mailRead": "Live-Nachrichten in den Postfächern durchsuchen und lesen, die Sie freigeben oder auf die die Kontozugriffseinstellung Zugriff gewährt.",
+        "mailWrite": "Merapikan surat di kotak itu, menyiapkan draf, dan bertindak atas email",
+        "mailSend": "Mengirim dari kotak itu tanpa bertanya setiap kali. Tiap email bisa diurungkan selama 15 detik",
+        "channelsRead": "Ringkasan belum dibaca, utas, kanal, dan pesan langsung",
+        "channelsWrite": "Menandai percakapan dibaca dan memposting pesan atas nama Anda"
       },
       "missingScope": "Pemanggilan tanpa cakupan yang dibutuhkannya dikembalikan sebagai hasil alat yang menyebut cakupan yang harus diminta, bukan sebagai galat transport, sehingga model dapat melaporkan sesuatu yang berguna alih-alih mencoba ulang sampai menabrak tembok.",
       "trackers": "Tidak ada keluarga alat tersendiri untuk pelacak eksternal. Sebuah papan tetaplah papan, baik tugasnya berasal dari Nessie atau dicerminkan dari Linear, Jira, GitHub, atau Trello, sehingga satu kumpulan alat mencakup keduanya, dan setiap tugas menyebutkan asalnya. Yang berbeda adalah penulisan: papan yang dicerminkan dari sumber hanya-baca menolak penulisan dengan kata-kata, memberi tahu agen bahwa sistem lain memiliki tiketnya dan mencoba lagi tidak akan membantu."

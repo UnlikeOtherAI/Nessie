@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "用途",
+    "text": [
+      "<strong>收件箱</strong>把您的电子邮件和未读的 Nessie 对话集中到一处。无需切换工具即可阅读、整理和回复邮件，跟进回复，并把消息变成工作。"
+    ]
+  },
+  "where": {
+    "title": "在哪里找到",
+    "items": [
+      "打开<strong>频道</strong>。<strong>收件箱</strong>是菜单的第一部分，位于<strong>已加星标</strong>、<strong>项目</strong>、<strong>频道</strong>和<strong>私信</strong>之上。",
+      "<strong>讨论串</strong>和未读消息现在都在<strong>收件箱</strong>里，不再单独列在菜单顶部。邮件、讨论串和未读消息的旧链接会在那里打开。",
+      "在<strong>您的设置</strong> → <strong>已连接账户</strong>，或<strong>管理</strong> → <strong>电子邮件地址</strong>中，选择<strong>打开邮件</strong>。"
+    ]
+  },
+  "connect": {
+    "title": "连接电子邮件账户",
+    "steps": [
+      "在<strong>收件箱</strong>旁按 <strong>+</strong>，选择<strong>连接邮箱</strong>。",
+      "选择 Gmail、Microsoft 365 或其他地址。Gmail 和 Microsoft 365 需要在服务商处登录。其他地址使用其 IMAP 和 SMTP 服务器及密码。",
+      "邮箱会显示在<strong>收件箱</strong>下。其 <strong>⋯</strong> 菜单中有<strong>邮箱设置</strong>和<strong>立即同步</strong>。"
+    ]
+  },
+  "privacy": {
+    "title": "个人邮箱与团队邮箱",
+    "items": [
+      "个人邮箱显示锁形图标和<strong>仅您自己</strong>。同事看不到其中的邮件、文件、草稿、搜索结果或未读数。",
+      "团队邮箱向所选团队中有访问权限的人开放。",
+      "用作客户渠道的邮箱在<clients>客户 › 收件箱</clients>中处理，以便分配和跟踪回复。",
+      "在把<strong>仅您自己</strong>邮箱中的任何内容复制到团队可见的位置之前，Nessie 会请您确认。"
+    ]
+  },
+  "organise": {
+    "title": "阅读和整理邮件",
+    "items": [
+      "有两个或更多邮箱时，<strong>所有收件箱</strong>会按时间从新到旧合并显示。",
+      "点开邮箱的箭头可查看文件夹：<strong>收件箱</strong>、<strong>已标记</strong>、<strong>草稿</strong>、<strong>已发送</strong>、<strong>归档</strong>、<strong>垃圾邮件</strong>、<strong>废纸篓</strong>，以及您自己的文件夹或标签。",
+      "可显示<strong>全部</strong>、<strong>未读</strong>、<strong>已标记</strong>或<strong>文件</strong>。搜索时可用 <code>from:</code>、<code>to:</code>、<code>has:file</code>、<code>is:unread</code> 或 <code>since:2026-01-31</code> 缩小范围。",
+      "选中多个对话，即可一起标为已读、加标记、归档、移动或删除。"
+    ]
+  },
+  "shortcuts": {
+    "title": "键盘快捷键",
+    "text": [
+      "适用于电脑以及连接了键盘的 iPad。"
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "下一个或上一个对话"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "回复、全部回复、转发"
+      },
+      {
+        "term": "E, #",
+        "meaning": "归档、移到废纸篓"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "加标记、标为已读或未读、移到文件夹"
+      },
+      {
+        "term": "C, /",
+        "meaning": "新邮件、搜索"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "发送"
+      },
+      {
+        "term": "空格键",
+        "meaning": "预览所选文件"
+      },
+      {
+        "term": "Esc",
+        "meaning": "取消选择或关闭"
+      }
+    ]
+  },
+  "activity": {
+    "title": "跟进 Nessie 对话",
+    "items": [
+      "<strong>讨论串</strong>列出您关注的回复串。即使没有未读内容，它也保留在菜单中。",
+      "每个有未读消息的项目，以及<strong>私信</strong>和<strong>共享</strong>频道，都会显示一行。全部读完后该行消失。",
+      "打开某一行，即可在正在阅读的对话旁看到其中的未读对话，从第一条未读消息开始。直接在那里回复。",
+      "右键单击或长按某一行可将其标为已读。"
+    ]
+  },
+  "compose": {
+    "title": "撰写和发送",
+    "steps": [
+      "选择<strong>新邮件</strong>，或在某封邮件上选择<strong>回复</strong>、<strong>全部回复</strong>或<strong>转发</strong>。",
+      "检查<strong>发件人</strong>，添加收件人并撰写。可以设置格式、插入图片和签名，或语音输入。",
+      "添加文件时可拖入、从设备中选择，或使用<strong>从 Nessie 文档添加附件</strong>。可以附上副本，或插入文档链接。",
+      "按<strong>发送</strong>。您有 15 秒时间按<strong>撤销</strong>，草稿会恢复。"
+    ]
+  },
+  "files": {
+    "title": "文件与远程图片",
+    "items": [
+      "打开附件即可预览。在 iPhone 和 iPad 上用“快速查看”打开，在 Android 上用系统查看器打开。",
+      "下载文件，或选择<strong>保存到文档</strong>，把副本放入<documents>文档</documents>中的文件夹。",
+      "从互联网加载的图片会被拦截，发件人无法得知您打开了邮件。如果信任对方，请选择<strong>加载图片</strong>。"
+    ]
+  },
+  "actions": {
+    "title": "把邮件变成工作",
+    "terms": [
+      {
+        "term": "创建工单",
+        "meaning": "用主题、摘要、邮件链接和您选择的文件创建工单。"
+      },
+      {
+        "term": "发送到财务",
+        "meaning": "把发票或收据交给财务审核。您需要在团队中拥有财务权限。"
+      },
+      {
+        "term": "接受、待定、拒绝",
+        "meaning": "回复日历邀请（.ics 文件），并显示是否与您的日程冲突。"
+      },
+      {
+        "term": "分享到频道",
+        "meaning": "在频道或私信中发布邮件链接，或经您确认的摘录。"
+      },
+      {
+        "term": "询问智能体",
+        "meaning": "请有权访问该邮箱的智能体做摘要、起草回复或列出待办事项。"
+      }
+    ]
+  },
+  "apps": {
+    "title": "在 Claude 或 Codex 中使用收件箱",
+    "text": [
+      "已连接的 AI 应用可以使用两个工具分区：<strong>Mail</strong> 和 <strong>Channels · Inbox</strong>。它只能访问您本人可访问的内容，且限于您在<strong>您的设置</strong> → <strong>安全</strong> → <strong>Nessie MCP</strong> 中勾选的权限和邮箱。读取、修改和发送是分开的权限。",
+      "获准发送的应用不会每次询问您。每封邮件会等待 15 秒，期间可以撤销。参见<connect>连接 AI 应用</connect>。"
+    ]
+  },
+  "devices": {
+    "title": "手机与桌面端",
+    "items": [
+      "iPhone 和 iPad：原生邮件界面，支持滑动操作和“快速查看”。iPad 并排显示菜单、列表和邮件。",
+      "Android：原生界面，支持滑动和撤销；宽屏上并排显示列表和邮件，并使用系统的文件查看和保存界面。",
+      "桌面应用：<strong>Mail</strong> 菜单提供新邮件、回复、全部回复、归档和同步所有邮箱的快捷键。"
+    ]
+  },
+  "good": {
+    "title": "须知",
+    "items": [
+      "智能体只有在获得邮箱访问权限后才会读取它。",
+      "智能体从<strong>仅您自己</strong>邮箱读到的内容不会向同事显示。",
+      "删除操作可以从<strong>废纸篓</strong>中恢复。"
+    ]
+  }
+}

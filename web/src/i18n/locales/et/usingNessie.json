@@ -29,7 +29,7 @@
         "Järelejäänu nägemiseks vali lehel <strong>Alerts</strong> <strong>Unread only</strong>. Kõigi lugemata hoiatuste korraga eemaldamiseks vali <strong>Mark all read</strong>."
       ],
       "after": [
-        "Lugemata vestluste ja vastuste puhul ava jaotises <strong>Channels</strong> <strong>Unread messages</strong> või <strong>Threads</strong>. Nende juhtnuppude kohta vaata <conversations>vestluste lugemist ja haldamist</conversations> või teavituseelistuste kohta <settings>oma seadeid</settings>."
+        "Lugemata vestlused ja vastused leiad jaotisest <inbox>Postkast</inbox> <strong>Kanalite</strong> ülaosas. Juhtnuppe kirjeldab <conversations>vestluste lugemine ja haldamine</conversations>, teavitusi <settings>Sinu seaded</settings>."
       ]
     },
     "teams": {

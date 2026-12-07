@@ -29,7 +29,7 @@
         "Tria <strong>Només no llegits</strong> a la pàgina <strong>Avisos</strong> per veure què queda. Tria <strong>Marca-ho tot com a llegit</strong> per esborrar junts els avisos no llegits."
       ],
       "after": [
-        "Per als missatges i les respostes no llegits, obre <strong>Missatges no llegits</strong> o <strong>Fils</strong> a <strong>Canals</strong>. Consulta <conversations>llegir i gestionar converses</conversations> per a aquests controls, o <settings>La teva configuració</settings> per a les preferències de notificació."
+        "Per a converses i respostes sense llegir, obre la <inbox>Safata d’entrada</inbox> a dalt de <strong>Canals</strong>. Vegeu <conversations>llegir i gestionar converses</conversations> per a aquests controls, o <settings>La teva configuració</settings> per a les notificacions."
       ]
     },
     "teams": {

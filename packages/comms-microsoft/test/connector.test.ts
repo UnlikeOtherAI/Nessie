@@ -22,12 +22,13 @@ type Route = { status: number; body: unknown }
 type Handler = (url: string, init: { method?: string; headers?: Record<string, string>; body?: string }) => Route
 
 const makeFetch = (handler: Handler, defaultFolderFixtures = true): FetchLike => async (url, init) => {
+  assert.ok(init?.body === undefined || typeof init.body === 'string')
   const result = defaultFolderFixtures && url.includes('/mailFolders/junkemail?')
     ? { status: 200, body: { id: 'junk' } }
     : defaultFolderFixtures && url.includes('/mailFolders/deleteditems?')
       ? { status: 200, body: { id: 'trash' } }
       : defaultFolderFixtures && url.includes('/mailFolders/sentitems?')
-        ? { status: 200, body: { id: 'sent' } } : handler(url, init ?? {})
+        ? { status: 200, body: { id: 'sent' } } : handler(url, { ...init, body: init?.body })
   return {
     ok: result.status >= 200 && result.status < 300,
     status: result.status,

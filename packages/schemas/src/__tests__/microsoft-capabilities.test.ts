@@ -39,12 +39,16 @@ describe('microsoft capability catalog', () => {
     assert.equal(getMicrosoftCapability('calendar.write').product, 'outlook-calendar')
   })
 
-  it('keeps an unchanged client on mail only', () => {
+  it('keeps an unchanged client on mail only and exposes opt-in write and send mail capabilities', () => {
     assert.deepEqual([...DEFAULT_MICROSOFT_CAPABILITIES], ['mail.read'])
     assert.deepEqual(
       microsoftScopesForCapabilities(DEFAULT_MICROSOFT_CAPABILITIES).sort(),
       ['Mail.Read', 'User.Read', 'email', 'offline_access', 'openid', 'profile'].sort(),
     )
+    assert.deepEqual(getMicrosoftCapability('mail.write').scopes, ['Mail.ReadWrite'])
+    assert.deepEqual(getMicrosoftCapability('mail.send').scopes, ['Mail.Send'])
+    assert.equal(microsoftCapabilityIsGranted('mail.read', ['Mail.ReadWrite']), true)
+    assert.equal(microsoftCapabilityIsGranted('mail.send', ['Mail.ReadWrite']), false)
   })
 
   it('de-duplicates what a capability set asks for', () => {

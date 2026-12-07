@@ -1,3 +1,4 @@
+import type { MailAccountUpdatedEvent, MailSendSettledEvent } from './mail-events.js'
 import type { DirectoryUpdatedEvent } from './realtime-ws-payloads.js'
 import { type CommsUpdatedEvent, type CommsContactsUpdatedEvent } from './comms-realtime.js'
 import { type ExecutorSessionChanged, type ExecutorStatusChanged } from './executor-realtime.js'
@@ -13,6 +14,8 @@ export type WsEventMap = {
   'comms.updated': CommsUpdatedEvent
   'comms.contacts.updated': CommsContactsUpdatedEvent
   'mail.changed': { accountId: string; source: 'mailbox' | 'gmail' | 'microsoft' }
+  'mail.account.updated': MailAccountUpdatedEvent
+  'mail.send.settled': MailSendSettledEvent
   'executor.status.changed': ExecutorStatusChanged
   'executor.inventory.changed': Record<string, never>
   'executor.session.changed': ExecutorSessionChanged

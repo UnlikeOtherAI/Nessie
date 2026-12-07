@@ -402,7 +402,11 @@
         "codingSessionsExecute": "Start og kontroller kodingsarbeid, be om beholde importer og opphev importtilganger der dette er tillatt. Kodingsarbeid kan endre filer eller kjøre kommandoer. Lesing av historikk krever egen tilgang.",
         "financeRead": "Les teamets økonomiposter, rapporter og forhåndsvisninger av valutaomregning innenfor dine tillatelser. Kundedetaljer krever også Les kunder. Forhåndsvis bankens CSV-filer, finn samsvarende kvitteringer og last ned lagrede rapporter.",
         "financeWrite": "Forbered økonomiposter og lagre rapportinnstillinger, eksporter og utkast til fakturaer. Et menneske importerer fortsatt utskrifter og godkjenner økonomiske handlinger.",
-        "mailRead": "Søk og les e-post i sanntid i postbokser du godtar, eller som innstillingen for kontotilgang gjør tilgjengelig."
+        "mailRead": "Søk og les e-post i sanntid i postbokser du godtar, eller som innstillingen for kontotilgang gjør tilgjengelig.",
+        "mailWrite": "Sortering av e-post i postboksene, utkast og handlinger på en e-post",
+        "mailSend": "Sending fra postboksene uten å spørre hver gang. Hver e-post kan angres i 15 sekunder",
+        "channelsRead": "Oversikten over uleste, tråder, kanaler og direktemeldinger",
+        "channelsWrite": "Merking av samtaler som lest og publisering av meldinger i ditt navn"
       },
       "missingScope": "Et kall uten omfanget det trenger, kommer tilbake som et verktøyresultat som navngir omfanget å be om, ikke som en transportfeil, slik at modellen kan rapportere noe nyttig i stedet for å prøve igjen mot en vegg.",
       "trackers": "Det finnes ingen egen familie av verktøy for eksterne sporingssystemer. En tavle er en tavle enten oppgavene har opphav i Nessie eller er speilet fra Linear, Jira, GitHub eller Trello, så ett verktøysett dekker begge, og hver oppgave sier hvilken den er. Det som skiller seg, er skriving: en tavle speilet fra en skrivebeskyttet kilde avviser en skriving med ord, og forteller agenten at det andre systemet eier saken, og at et nytt forsøk ikke hjelper."

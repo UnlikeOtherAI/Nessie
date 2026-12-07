@@ -1,8 +1,14 @@
 import { runEmailSearchTool } from './pa-tools/agent-email-search.js'
+import {
+  runChannelsInboxUnreadTool,
+  runChannelsMarkReadTool,
+  runChannelsThreadsListTool,
+} from './pa-tools/channels-inbox-tools.js'
 import { runMailboxMarkReadTool } from './pa-tools/mailbox-mark-read.js'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
 import { runGmailDraftSendTool } from './pa-tools/gmail-send-tool.js'
 import {
+  runGmailAccountsListTool,
   runGmailDraftCreateTool,
   runGmailDraftUpdateTool,
   runGmailMessageReadTool,
@@ -30,6 +36,18 @@ import {
   runMailboxSearchTool,
   runMailboxSendTool,
 } from './pa-tools/mailbox-tools.js'
+import {
+  runMailboxAccountsListTool,
+  runMailboxAttachmentReadTool,
+  runMailboxAttachmentSaveTool,
+  runMailboxFoldersListTool,
+  runMailboxOrganiseTool,
+} from './pa-tools/mailbox-extra-tools.js'
+import {
+  runMailCalendarRsvpTool,
+  runMailCreateTicketTool,
+  runMailSendToFinanceTool,
+} from './pa-tools/mail-bridge-tools.js'
 import { runMailboxComposeTool, runMailPresentTool } from './pa-tools/mail-presentation.js'
 import {
   runEmailAccountAgentAccessTool,
@@ -142,6 +160,8 @@ export const dispatchMailTool = (
       return wrapTool(inputSummary, () => runCalendarEventCancelTool(context, args))
     case 'calendar_event_respond':
       return wrapTool(inputSummary, () => runCalendarEventRespondTool(context, args))
+    case 'gmail_accounts_list':
+      return wrapTool(inputSummary, () => runGmailAccountsListTool(context))
     case 'gmail_labels_list':
       return wrapTool(inputSummary, () => runGmailLabelsListTool(context, args))
     case 'gmail_organise':
@@ -152,18 +172,40 @@ export const dispatchMailTool = (
       return wrapTool(inputSummary, () => runGmailAttachmentSaveTool(context, args))
     case 'contacts_search':
       return wrapTool(inputSummary, () => runContactsSearchTool(context, args))
+    case 'mailbox_accounts_list':
+      return wrapTool(inputSummary, () => runMailboxAccountsListTool(context))
+    case 'mailbox_folders_list':
+      return wrapTool(inputSummary, () => runMailboxFoldersListTool(context, args))
     case 'mailbox_search':
       return wrapTool(inputSummary, () => runMailboxSearchTool(context, args))
     case 'mailbox_mark_read':
       return wrapTool(inputSummary, () => runMailboxMarkReadTool(context, args))
+    case 'mailbox_organise':
+      return wrapTool(inputSummary, () => runMailboxOrganiseTool(context, args))
     case 'mailbox_read':
       return wrapTool(inputSummary, () => runMailboxReadTool(context, args))
+    case 'mailbox_attachment_read':
+      return wrapTool(inputSummary, () => runMailboxAttachmentReadTool(context, args))
+    case 'mailbox_attachment_save':
+      return wrapTool(inputSummary, () => runMailboxAttachmentSaveTool(context, args))
     case 'mailbox_compose':
       return wrapTool(inputSummary, () => runMailboxComposeTool(context, args))
     case 'mailbox_send':
       return wrapTool(inputSummary, () => runMailboxSendTool(context, args))
     case 'mail_present':
       return wrapTool(inputSummary, () => runMailPresentTool(context, args))
+    case 'mail_create_ticket':
+      return wrapTool(inputSummary, () => runMailCreateTicketTool(context, args))
+    case 'mail_send_to_finance':
+      return wrapTool(inputSummary, () => runMailSendToFinanceTool(context, args))
+    case 'mail_calendar_rsvp':
+      return wrapTool(inputSummary, () => runMailCalendarRsvpTool(context, args))
+    case 'channels_inbox_unread':
+      return wrapTool(inputSummary, () => runChannelsInboxUnreadTool(context, args))
+    case 'channels_threads_list':
+      return wrapTool(inputSummary, () => runChannelsThreadsListTool(context, args))
+    case 'channels_mark_read':
+      return wrapTool(inputSummary, () => runChannelsMarkReadTool(context, args))
     default:
       return Promise.resolve(null)
   }

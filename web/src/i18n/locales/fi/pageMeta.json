@@ -276,6 +276,11 @@
       "navLabel": "Tiimin talous",
       "title": "Pidä tiimin kirjanpito Nessie Talouden avulla",
       "summary": "Katso, mitä asiakas on vielä velkaa, löydä kulun kuitti ja tarkista kirjanpito pankkitiliotteeseen."
+    },
+    "inboxGuide": {
+      "navLabel": "Saapuneet",
+      "title": "Sähköposti ja lukemattomat Saapuneet-osiossa",
+      "summary": "Yhdistä postilaatikot, järjestä ja hoida sähköposti, seuraa vastaukset ja tee viesteistä töitä."
     }
   }
 }

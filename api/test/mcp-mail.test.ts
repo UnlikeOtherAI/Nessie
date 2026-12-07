@@ -163,7 +163,7 @@ test('thread lookup uses the selected source and folder, includes a human doorwa
   }
   assert.equal(reads, 0)
   const result = await reader.run(context, args) as { url: string; earlierMessagesMayExist: boolean }
-  assert.equal(result.url, 'https://nessie.example/mail/mailbox/support/threads/thread?folder=Work+2026')
+  assert.equal(result.url, 'https://nessie.example/channels/inbox/mail/mailbox/support/threads/thread?folder=Work+2026')
   assert.equal(result.earlierMessagesMayExist, true)
   live = false
   const denied = await reader.run(context, args)

@@ -70,11 +70,11 @@
   },
   "mail": {
     "heading": "Fragen zu deinen E-Mails",
-    "intro": "Eine App kann die Postfächer durchsuchen und lesen, die du mit Nessie verbunden hast, und so Fragen beantworten wie „Welches meiner Postfächer hat das überarbeitete Angebot bekommen?“. Öffne <strong>Klienten › Postfächer</strong> und wähle <strong>In Deine Einstellungen › Sicherheit › Nessie MCP einrichten</strong>. Die App liest keine E-Mails, bis du es erlaubst:",
+    "intro": "Eine App kann mit den Postfächern arbeiten, die Sie mit Nessie verbunden haben, und etwa Fragen beantworten wie „In welchem Postfach kam das überarbeitete Angebot an?“. Einrichten unter <strong>Ihre Einstellungen › Sicherheit › Nessie MCP</strong>. Ohne Ihre Erlaubnis liest die App keine E-Mails:",
     "items": [
       "<strong>Du kreuzt jedes Postfach an.</strong> Kreuze auf dem Freigabebildschirm <strong>Ausgewählte Postfächer lesen</strong> an und dann jedes Postfach, das die App lesen darf. Du siehst jede Adresse und ob das Postfach deins oder mit dem Team geteilt ist. Anfangs ist nichts angekreuzt, und jedes weitere Team bekommt seine eigene Auswahl.",
       "<strong>Mailbox-Auswahl ändern.</strong> Öffnen Sie <strong>Ihre Einstellungen › Sicherheit › Nessie MCP</strong>, widerrufen Sie den Zugriff des Programms und verbinden Sie es mit der neuen Auswahl erneut. Neu verbundene Mailboxen sind zunächst nicht angehakt.",
-      "<strong>Sie liest nur.</strong> Die App kann die ausgewählten Postfächer durchsuchen, ohne dich jedes Mal zu fragen. Sie kann keine E-Mails senden, löschen oder als gelesen markieren.",
+      "<strong>Ändern und Senden sind eigene Berechtigungen.</strong> Mit Lesen durchsucht die App die gewählten Postfächer, ohne jedes Mal zu fragen. Ordnen, Entwürfe anlegen oder senden kann sie nur, wenn Sie das zusätzlich erlauben. Eine gesendete E-Mail lässt sich 15 Sekunden lang zurückholen.",
       "<strong>E-Mail-Kanäle in Klienten sind getrennt.</strong> Die App liest die Gespräche eines Kanals mit der Berechtigung <strong>Klienten lesen</strong>, und nur das, was Klienten empfangen hat."
     ],
     "retention": "Bereits gelesene E-Mails bleiben bei der App, nach ihren eigenen Datenschutz- und Aufbewahrungsregeln. Ein Widerruf beendet weiteres Lesen, löscht aber nicht, was die App behalten hat."

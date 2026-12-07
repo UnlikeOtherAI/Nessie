@@ -23,7 +23,13 @@
     "loadError": "Impossibile caricare i messaggi non letti.",
     "loading": "Caricamento messaggi non letti…",
     "allCaughtUp": "Sei in pari",
-    "emptyDescription": "Al momento non c’è nulla che richieda la tua attenzione."
+    "channelsHeading": "Canali non letti",
+    "emptyDescription": "Al momento non c’è nulla che richieda la tua attenzione.",
+    "filterBySection": "Filtra canali non letti",
+    "markRead": "Segna come letto",
+    "openConversation": "Apri conversazione",
+    "openTriage": "Vedi tutti i non letti",
+    "selectPreview": "Seleziona una conversazione non letta per l’anteprima."
   },
   "threads": {
     "title": "Discussioni",

@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "Mihin sitä käytetään",
+    "text": [
+      "<strong>Saapuneet</strong> kokoaa sähköpostisi ja lukemattomat Nessie-keskustelut yhteen paikkaan. Luet, lajittelet ja vastaat postiin, seuraat vastaukset ja teet viestistä työtehtävän vaihtamatta työkalua."
+    ]
+  },
+  "where": {
+    "title": "Mistä löydät sen",
+    "items": [
+      "Avaa <strong>Kanavat</strong>. <strong>Saapuneet</strong> on valikon ensimmäinen osio, kohtien <strong>Tähdelliset</strong>, <strong>Projektit</strong>, <strong>Kanavat</strong> ja <strong>Yksityisviestit</strong> yläpuolella.",
+      "<strong>Ketjut</strong> ja lukemattomat viestit ovat nyt <strong>Saapuneet</strong>-osiossa, eivät omilla riveillään valikon yläosassa. Vanhat linkit postiin, ketjuihin ja lukemattomiin avautuvat sinne.",
+      "Valitse <strong>Avaa posti</strong> kohdassa <strong>Omat asetukset</strong> → <strong>Yhdistetyt tilit</strong> tai <strong>Hallinta</strong> → <strong>Sähköpostiosoitteet</strong>."
+    ]
+  },
+  "connect": {
+    "title": "Sähköpostitilin yhdistäminen",
+    "steps": [
+      "Paina <strong>+</strong> kohdan <strong>Saapuneet</strong> vieressä ja valitse <strong>Yhdistä postilaatikko</strong>.",
+      "Valitse Gmail, Microsoft 365 tai muu osoite. Gmailissa ja Microsoft 365:ssä kirjaudut palveluntarjoajalle. Muut osoitteet käyttävät IMAP- ja SMTP-palvelimiaan ja salasanaa.",
+      "Postilaatikko näkyy kohdan <strong>Saapuneet</strong> alla. Sen <strong>⋯</strong>-valikossa ovat <strong>Postilaatikon asetukset</strong> ja <strong>Synkronoi nyt</strong>."
+    ]
+  },
+  "privacy": {
+    "title": "Omat ja tiimin postilaatikot",
+    "items": [
+      "Omassa postilaatikossa näkyy lukko ja <strong>Vain sinä</strong>. Työkaverit eivät näe sen postia, tiedostoja, luonnoksia, hakutuloksia eivätkä lukemattomien määriä.",
+      "Tiimin postilaatikko on avoin valitun tiimin jäsenille, joilla on siihen käyttöoikeus.",
+      "Asiakaskanavana käytettävään postilaatikkoon vastataan kohdassa <clients>Asiakkaat › Saapuneet</clients>, jotta vastaukset osoitetaan ja niitä seurataan.",
+      "Ennen kuin mitään <strong>Vain sinä</strong> -postilaatikosta kopioidaan tiimin näkyville, Nessie pyytää vahvistuksen."
+    ]
+  },
+  "organise": {
+    "title": "Postin lukeminen ja järjestäminen",
+    "items": [
+      "Kun postilaatikoita on vähintään kaksi, <strong>Kaikki saapuneet</strong> näyttää postit yhdessä, uusin ensin.",
+      "Postilaatikon nuoli näyttää kansiot: <strong>Saapuneet</strong>, <strong>Liputetut</strong>, <strong>Luonnokset</strong>, <strong>Lähetetyt</strong>, <strong>Arkisto</strong>, <strong>Roskaposti</strong>, <strong>Roskakori</strong> sekä omat kansiot tai tunnisteet.",
+      "Näytä <strong>Kaikki</strong>, <strong>Lukemattomat</strong>, <strong>Liputetut</strong> tai <strong>Tiedostot</strong>. Rajaa hakua ehdoilla <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> tai <code>since:2026-01-31</code>.",
+      "Valitse useita keskusteluja, niin voit merkitä ne luetuiksi, liputtaa, arkistoida, siirtää tai poistaa kerralla."
+    ]
+  },
+  "shortcuts": {
+    "title": "Pikanäppäimet",
+    "text": [
+      "Ne toimivat tietokoneella ja iPadiin liitetyllä näppäimistöllä."
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "Seuraava tai edellinen keskustelu"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "Vastaa, vastaa kaikille, lähetä edelleen"
+      },
+      {
+        "term": "E, #",
+        "meaning": "Arkistoi, siirrä roskakoriin"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "Liputa, merkitse luetuksi tai lukemattomaksi, siirrä kansioon"
+      },
+      {
+        "term": "C, /",
+        "meaning": "Uusi sähköposti, haku"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "Lähetä"
+      },
+      {
+        "term": "Välilyönti",
+        "meaning": "Esikatsele valittu tiedosto"
+      },
+      {
+        "term": "Esc",
+        "meaning": "Poista valinta tai sulje"
+      }
+    ]
+  },
+  "activity": {
+    "title": "Nessie-keskustelujen seuraaminen",
+    "items": [
+      "<strong>Ketjut</strong> näyttää seuraamasi vastausketjut. Se pysyy valikossa, vaikka lukematonta ei olisi.",
+      "Jokaiselle projektille, jossa on lukemattomia viestejä, sekä <strong>Yksityisille</strong> ja <strong>Jaetuille</strong> kanaville näkyy oma rivi. Rivi katoaa, kun kaikki on luettu.",
+      "Avaa rivi, niin näet lukemattomat keskustelut luettavan vierellä ensimmäisestä lukemattomasta viestistä alkaen. Vastaa siinä.",
+      "Merkitse rivi luetuksi hiiren oikealla painikkeella tai pitkällä painalluksella."
+    ]
+  },
+  "compose": {
+    "title": "Kirjoittaminen ja lähettäminen",
+    "steps": [
+      "Valitse <strong>Uusi sähköposti</strong> tai viestin kohdalla <strong>Vastaa</strong>, <strong>Vastaa kaikille</strong> tai <strong>Lähetä edelleen</strong>.",
+      "Tarkista <strong>Lähettäjä</strong>, lisää vastaanottajat ja kirjoita. Voit muotoilla tekstiä, lisätä kuvia ja allekirjoituksen tai sanella.",
+      "Lisää tiedosto vetämällä, valitsemalla se laitteelta tai toiminnolla <strong>Liitä Nessie-dokumenteista</strong>. Voit liittää kopion tai linkin dokumenttiin.",
+      "Paina <strong>Lähetä</strong>. Sinulla on 15 sekuntia aikaa painaa <strong>Kumoa</strong>, jolloin luonnos palaa."
+    ]
+  },
+  "files": {
+    "title": "Tiedostot ja etäkuvat",
+    "items": [
+      "Avaa liite esikatseluun. iPhonessa ja iPadissa se avautuu Pikakatseluun, Androidissa järjestelmän katseluohjelmaan.",
+      "Lataa tiedosto tai valitse <strong>Tallenna dokumentteihin</strong>, niin kopio tallentuu kansioon kohdassa <documents>Dokumentit</documents>.",
+      "Internetistä ladattavat kuvat estetään, jotta lähettäjä ei näe, että avasit viestin. Jos luotat häneen, valitse <strong>Lataa kuvat</strong>."
+    ]
+  },
+  "actions": {
+    "title": "Sähköpostista työtehtäväksi",
+    "terms": [
+      {
+        "term": "Luo tiketti",
+        "meaning": "Luo tiketin, jossa on aihe, tiivistelmä, linkki viestiin ja valitsemasi tiedostot."
+      },
+      {
+        "term": "Lähetä Talouteen",
+        "meaning": "Välittää laskun tai kuitin Talouden tarkistettavaksi. Tarvitset tiimissä talouden käyttöoikeuden."
+      },
+      {
+        "term": "Hyväksy, Ehkä, Hylkää",
+        "meaning": "Vastaa kalenterikutsuun (.ics-tiedosto) ja näyttää, onko se päällekkäin kalenterisi kanssa."
+      },
+      {
+        "term": "Jaa kanavalle",
+        "meaning": "Julkaisee kanavalle tai yksityisviestiin linkin sähköpostiin tai vahvistamasi otteen."
+      },
+      {
+        "term": "Kysy agentilta",
+        "meaning": "Pyytää postilaatikkoon pääsevältä agentilta tiivistelmän, vastausluonnoksen tai tehtävälistan."
+      }
+    ]
+  },
+  "apps": {
+    "title": "Saapuneet Claudessa tai Codexissa",
+    "text": [
+      "Yhdistetty tekoälysovellus voi käyttää kahta työkaluosiota, <strong>Mail</strong> ja <strong>Channels · Inbox</strong>. Se yltää vain siihen, mihin itsekin, niillä oikeuksilla ja postilaatikoilla, jotka valitset kohdassa <strong>Omat asetukset</strong> → <strong>Turvallisuus</strong> → <strong>Nessie MCP</strong>. Lukeminen, muuttaminen ja lähettäminen ovat erillisiä oikeuksia.",
+      "Lähetysoikeuden saanut sovellus ei kysy joka kerta. Jokainen sähköposti odottaa 15 sekuntia, jonka aikana sen voi kumota. Katso <connect>tekoälysovelluksen yhdistäminen</connect>."
+    ]
+  },
+  "devices": {
+    "title": "Puhelimella ja tietokoneella",
+    "items": [
+      "iPhone ja iPad: natiivit postinäkymät, pyyhkäisytoiminnot ja Pikakatselu. iPad näyttää valikon, luettelon ja viestin vierekkäin.",
+      "Android: natiivit näkymät, pyyhkäisy ja kumoaminen, leveillä näytöillä luettelo ja viesti vierekkäin sekä järjestelmän tiedostojen avaus ja tallennus.",
+      "Työpöytäsovellus: <strong>Mail</strong>-valikko, jossa pikanäppäimet uudelle viestille, vastaamiselle, kaikille vastaamiselle, arkistoinnille ja kaikkien laatikoiden synkronoinnille."
+    ]
+  },
+  "good": {
+    "title": "Hyvä tietää",
+    "items": [
+      "Agentti lukee postilaatikkoa vasta, kun sille on annettu siihen pääsy.",
+      "Mitä agentti lukee <strong>Vain sinä</strong> -postilaatikosta, sitä ei näytetä työkavereille.",
+      "Poistamisen voi perua <strong>Roskakorista</strong>."
+    ]
+  }
+}

@@ -1,4 +1,8 @@
-import { MailChangedEventSchema } from './mail-events.js'
+import {
+  MailAccountUpdatedEventSchema,
+  MailChangedEventSchema,
+  MailSendSettledEventSchema,
+} from './mail-events.js'
 import { CommsUpdatedEventSchema, CommsContactsUpdatedEventSchema } from './comms-realtime.js'
 import { ExecutorSessionChangedSchema, ExecutorStatusChangedSchema } from './executor-realtime.js'
 import { FolderSyncRealtimeUpdateSchema } from '@nessie/executor-protocol/executor-folder-sync-person'
@@ -29,6 +33,8 @@ export const WsEventNameSchema = z.enum([
   'comms.updated',
   'comms.contacts.updated',
   'mail.changed',
+  'mail.account.updated',
+  'mail.send.settled',
   'agent.status',
   'agent.tool.start',
   'agent.tool.end',
@@ -176,6 +182,10 @@ export const WsEventSchema = z.union([
     data: CommsContactsUpdatedEventSchema, ts: TimestampSchema }),
   z.object({ type: z.literal('event'), event: z.literal('mail.changed'),
     data: MailChangedEventSchema, ts: TimestampSchema }),
+  z.object({ type: z.literal('event'), event: z.literal('mail.account.updated'),
+    data: MailAccountUpdatedEventSchema, ts: TimestampSchema }),
+  z.object({ type: z.literal('event'), event: z.literal('mail.send.settled'),
+    data: MailSendSettledEventSchema, ts: TimestampSchema }),
   z.object({
     type: z.literal('event'), event: z.literal('executor.status.changed'),
     data: ExecutorStatusChangedSchema, ts: TimestampSchema,

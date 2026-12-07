@@ -25,6 +25,10 @@ const scopes = [
   ['calendar_write', 'calendarWrite'],
   ['finance_read', 'financeRead'],
   ['finance_write', 'financeWrite'],
+  ['mail_write', 'mailWrite'],
+  ['mail_send', 'mailSend'],
+  ['channels_read', 'channelsRead'],
+  ['channels_write', 'channelsWrite'],
 ] as const
 
 const List = ({ items }: { items: readonly string[] }) => (

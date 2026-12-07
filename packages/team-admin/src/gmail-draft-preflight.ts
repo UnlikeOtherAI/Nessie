@@ -19,6 +19,9 @@ export const prepareGmailDraftUpdate = (
   }
   const selected = retained ? existing.filter((file) => retained.includes(attachmentFingerprint(file))) : existing
   const message = { ...input,
+    // A rich edit keeps the pictures its HTML already shows.
+    ...(input.html !== undefined && !input.inlineImages && live.inlineImages
+      ? { inlineImages: live.inlineImages } : {}),
     attachments: appendDraftAttachments(selected, input.attachments),
     ...(live.inReplyTo ? { inReplyTo: live.inReplyTo } : {}),
     ...(live.references.length > 0 ? { references: live.references } : {}),

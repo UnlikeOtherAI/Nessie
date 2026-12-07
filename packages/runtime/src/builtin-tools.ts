@@ -47,6 +47,7 @@ import { GOOGLE_FILE_TOOL_DEFINITIONS } from './builtin-google-file-tools.js'
 import { SLACK_TOOL_DEFINITIONS } from './builtin-slack-tools.js'
 import { MICROSOFT_TOOL_DEFINITIONS } from './builtin-microsoft-tools.js'
 import { MAILBOX_TOOL_DEFINITIONS } from './builtin-mailbox-tools.js'
+import { CHANNELS_INBOX_TOOL_DEFINITIONS, MAIL_BRIDGE_TOOL_DEFINITIONS } from './builtin-mail-bridge-tools.js'
 import { MAIL_PRESENT_TOOL_DEFINITION } from './builtin-mail-presentation-tools.js'
 import { CONNECTOR_TOOL_DEFINITIONS } from './builtin-connector-tools.js'
 import { EXECUTOR_TOOL_DEFINITIONS } from './builtin-executor-tools.js'
@@ -464,6 +465,8 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ...SLACK_TOOL_DEFINITIONS,
   ...MICROSOFT_TOOL_DEFINITIONS,
   ...MAILBOX_TOOL_DEFINITIONS,
+  ...MAIL_BRIDGE_TOOL_DEFINITIONS,
+  ...CHANNELS_INBOX_TOOL_DEFINITIONS,
   ...CLIENTS_TOOL_DEFINITIONS,
   ...CLIENTS_MANAGEMENT_TOOL_DEFINITIONS,
   ...SOCIAL_TOOL_DEFINITIONS,

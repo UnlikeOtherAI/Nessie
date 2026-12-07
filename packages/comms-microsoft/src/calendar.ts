@@ -134,11 +134,13 @@ const EVENT_SELECT = [
   'sensitivity', 'location', 'attendees', 'organizer', 'onlineMeeting', 'iCalUId', 'responseStatus',
 ].join(',')
 
+export type MicrosoftCalendarFetchLike = FetchLike<string>
+
 const calendarPath = (calendarId: string | undefined): string =>
   calendarId ? `${MICROSOFT_GRAPH_BASE}/me/calendars/${encodeURIComponent(calendarId)}` : `${MICROSOFT_GRAPH_BASE}/me`
 
 export const listMicrosoftCalendars = async (
-  fetchImpl: FetchLike, accessToken: string,
+  fetchImpl: FetchLike<string>, accessToken: string,
 ): Promise<MicrosoftCalendarSummary[]> => {
   const { body } = await requestJson(fetchImpl, 'calendars.list',
     `${MICROSOFT_GRAPH_BASE}/me/calendars?${new URLSearchParams({ '$select': 'id,name,isDefaultCalendar,canEdit', '$top': '100' })}`,
@@ -162,7 +164,7 @@ export const listMicrosoftCalendars = async (
  * short, because a silently truncated week reads as free time.
  */
 export const listMicrosoftEvents = async (
-  fetchImpl: FetchLike,
+  fetchImpl: FetchLike<string>,
   accessToken: string,
   input: { calendarId?: string; timeMin: string; timeMax: string; query?: string; maxResults?: number },
 ): Promise<MicrosoftCalendarEvent[]> => {
@@ -192,7 +194,7 @@ export const listMicrosoftEvents = async (
 
 /** The person's own busy time, from their events: Graph's getSchedule does not serve personal accounts. */
 export const listMicrosoftBusyBlocks = async (
-  fetchImpl: FetchLike,
+  fetchImpl: FetchLike<string>,
   accessToken: string,
   input: { timeMin: string; timeMax: string; email: string },
 ): Promise<{ email: string; start: string; end: string }[]> => {
@@ -244,7 +246,7 @@ const oneEvent = (body: unknown): MicrosoftCalendarEvent => {
 
 /** Graph sends the invitations itself when an event has attendees. */
 export const createMicrosoftEvent = async (
-  fetchImpl: FetchLike, accessToken: string, input: MicrosoftEventInput,
+  fetchImpl: FetchLike<string>, accessToken: string, input: MicrosoftEventInput,
 ): Promise<MicrosoftCalendarEvent> => {
   const { body } = await requestJson(fetchImpl, 'events.create', `${calendarPath(input.calendarId)}/events`, {
     method: 'POST', headers: headers(accessToken, true), body: JSON.stringify(eventBody(input)),
@@ -253,7 +255,7 @@ export const createMicrosoftEvent = async (
 }
 
 export const updateMicrosoftEvent = async (
-  fetchImpl: FetchLike, accessToken: string, input: Partial<MicrosoftEventInput> & { eventId: string },
+  fetchImpl: FetchLike<string>, accessToken: string, input: Partial<MicrosoftEventInput> & { eventId: string },
 ): Promise<MicrosoftCalendarEvent> => {
   const { body } = await requestJson(fetchImpl, 'events.update',
     `${MICROSOFT_GRAPH_BASE}/me/events/${encodeURIComponent(input.eventId)}`, {
@@ -265,7 +267,7 @@ export const updateMicrosoftEvent = async (
 
 /** On the organizer's calendar, Graph tells the attendees the event is cancelled. */
 export const deleteMicrosoftEvent = async (
-  fetchImpl: FetchLike, accessToken: string, input: { eventId: string },
+  fetchImpl: FetchLike<string>, accessToken: string, input: { eventId: string },
 ): Promise<void> => {
   await requestJson(fetchImpl, 'events.delete', `${MICROSOFT_GRAPH_BASE}/me/events/${encodeURIComponent(input.eventId)}`, {
     method: 'DELETE', headers: headers(accessToken), emptyOk: true, notFoundOk: true,
@@ -280,7 +282,7 @@ const RESPONSE_ACTION = {
 
 /** Answer an invitation; Graph sends the reply to the organizer, then the event is read back. */
 export const respondToMicrosoftEvent = async (
-  fetchImpl: FetchLike,
+  fetchImpl: FetchLike<string>,
   accessToken: string,
   input: { eventId: string; response: keyof typeof RESPONSE_ACTION; comment?: string },
 ): Promise<MicrosoftCalendarEvent> => {

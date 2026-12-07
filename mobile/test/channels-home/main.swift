@@ -92,9 +92,16 @@ data = home()
 menu = data.menu(collapsed: [], now: now)
 precondition(menu.context["channel:" + sharedRoom]?.map(\.label) == ["Mark all as read", "Add to Starred"])
 precondition(menu.context["agent:" + localAgent]?.map(\.label) == ["Add to Starred"])
-precondition(menu.context["unread-messages"]?.map(\.label) == ["Mark all as read"])
-precondition(menu.context["threads"] == nil, "no threads waiting, nothing to mark")
+precondition(menu.context["inbox:threads"] == nil, "no threads waiting, nothing to mark")
 precondition(menu.context["channels"]?.map(\.label) == ["Mark all as read"], "the section header marks its rooms")
+if case .web(let connectPath)? = menu.actions["inbox:mail:connect#open"] {
+  precondition(connectPath == "/settings/accounts")
+} else { preconditionFailure("empty mail section must offer settings/accounts") }
+data.inboxUnread = json(#"{"projectsUnreadTotal": 0, "directUnreadTotal": 0, "sharedUnreadTotal": 3, "projects": [], "direct": [], "shared": [{"channelId": "\#(sharedRoom)", "label": "general", "unreadCount": 3, "href": "/channels/\#(sharedRoom)"}]}"#)
+data.threadsUnread = 2
+menu = data.menu(collapsed: [], now: now)
+precondition(menu.context["inbox:shared"]?.map(\.label) == ["Mark all as read"])
+precondition(menu.context["inbox:threads"]?.map(\.label) == ["Mark all as read"])
 if case .markRead(.messages(let channels, let projects))? = menu.actions["channels#read"] {
   precondition(channels == [sharedRoom] && projects.isEmpty)
 } else { preconditionFailure("section scope") }

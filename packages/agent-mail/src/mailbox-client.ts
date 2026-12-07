@@ -1,3 +1,5 @@
+import type { ConnectedMailCalendarInvite } from '@nessie/schemas'
+
 import { ImapError, ImapSession, type ImapPart } from './imap.js'
 import { imapAttachmentParts, imapTextParts } from './imap-bodystructure.js'
 import { decodeImapTransferEncoding } from './imap-transfer-encoding.js'
@@ -30,6 +32,9 @@ export type MailboxSearchQuery = {
   subject?: string
   text?: string
   since?: Date
+  before?: Date
+  to?: string
+  flaggedOnly?: boolean
   unseenOnly?: boolean
   /**
    * Match only messages an external reader may see: never a draft and never a
@@ -74,6 +79,11 @@ export type MailboxMailThreadPage = {
     unread: boolean
     hasAttachments: boolean
     messageCount: number
+    flagged?: boolean
+    replied?: boolean
+    forwarded?: boolean
+    /** The folder these UIDs and the signed thread id belong to. */
+    folder?: string
   }>
   nextCursor?: string
 }
@@ -98,7 +108,14 @@ export type MailboxMailConversation = {
     /** A delivery-status notification's own fields, when the message is one. */
     deliveryReport?: DeliveryReport
     arrivedAt?: string | null
-    attachments: { filename: string; contentType: string; sizeBytes: number }[]
+    attachments: {
+      filename: string; contentType: string; sizeBytes: number
+      /** The MIME section, for a direct `BODY.PEEK[...]` read. */
+      partId?: string
+      contentId?: string
+      inline?: boolean
+    }[]
+    calendarInvite?: ConnectedMailCalendarInvite
     messageId: string | null
     references?: string[]
     inReplyTo: string | null
@@ -132,8 +149,10 @@ const IMAP_MONTHS = [
   'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
 ]
 
-const imapDate = (value: Date): string =>
-  `${String(value.getUTCDate()).padStart(2, '0')}-${IMAP_MONTHS[value.getUTCMonth()]}-${value.getUTCFullYear()}`
+const imapDate = (value: Date): string => {
+  if (!Number.isFinite(value.getTime())) throw new ImapError('The mail search date is invalid.', 'protocol')
+  return `${String(value.getUTCDate()).padStart(2, '0')}-${IMAP_MONTHS[value.getUTCMonth()]}-${value.getUTCFullYear()}`
+}
 
 export const buildCriteria = (query: MailboxSearchQuery): ImapPart[] => {
   const parts: ImapPart[] = []
@@ -144,12 +163,18 @@ export const buildCriteria = (query: MailboxSearchQuery): ImapPart[] => {
   }
   if (query.unseenOnly) parts.push('UNSEEN')
   if (query.admittedOnly) parts.push(...(parts.length > 0 ? [' '] : []), 'UNDRAFT UNDELETED')
+  if (query.flaggedOnly) parts.push(...(parts.length > 0 ? [' '] : []), 'FLAGGED')
   push('FROM', query.from)
+  push('TO', query.to)
   push('SUBJECT', query.subject)
   push('TEXT', query.text)
   if (query.since) {
     if (parts.length > 0) parts.push(' ')
     parts.push(`SINCE ${imapDate(query.since)}`)
+  }
+  if (query.before) {
+    if (parts.length > 0) parts.push(' ')
+    parts.push(`BEFORE ${imapDate(query.before)}`)
   }
   return parts.length > 0 ? parts : ['ALL']
 }

@@ -70,11 +70,11 @@
   },
   "mail": {
     "heading": "Spørg om din mail",
-    "intro": "En app kan søge i og læse de postkasser, du har forbundet til Nessie, så den kan svare på spørgsmål som “Hvilken af mine indbakker modtog det reviderede tilbud?”. Åbn <strong>Clients › Postkasser</strong>, og vælg <strong>Set up in Your settings › Security › Nessie MCP</strong>. Appen læser ingen mail, før du tillader det:",
+    "intro": "En app kan arbejde med de postkasser, du har forbundet til Nessie, og besvare spørgsmål som „Hvilken indbakke modtog det reviderede tilbud?“. Sæt det op under <strong>Dine indstillinger › Sikkerhed › Nessie MCP</strong>. Appen læser ingen post, før du tillader det:",
     "items": [
       "<strong>Du vælger hver postkasse.</strong> På godkendelsesskærmen sætter du flueben ved <strong>Læs valgte postkasser</strong> og derefter ved hver postkasse, appen må læse. Du ser hver adresse, og om den er din eller delt med teamet. Ingen er valgt fra start, og hvert ekstra team får sit eget valg.",
       "<strong>Skift postkasselisten.</strong> Åbn <strong>Dine indstillinger › Sikkerhed › Nessie MCP</strong>, tilbagekald programmet, og forbind det igen med det nye valg. Nyligt forbundne postkasser forbliver umarkerede.",
-      "<strong>Den læser kun.</strong> Appen kan søge i de valgte postkasser uden at spørge dig hver gang. Den kan ikke sende, slette eller markere mail som læst.",
+      "<strong>Ændring og afsendelse er egne tilladelser.</strong> Læsning lader appen søge i de valgte postkasser uden at spørge hver gang. Den kan kun sortere, lave kladder eller sende, hvis du også tillader det. En afsendelse kan fortrydes i 15 sekunder.",
       "<strong>Mailkanaler i Clients er adskilt.</strong> Appen læser en kanals samtaler med tilladelsen <strong>Læs Clients</strong>, og kun det, Clients har modtaget."
     ],
     "retention": "Mail, som appen allerede har læst, bliver hos appen under dens egne regler for privatliv og opbevaring. Tilbagekaldelse stopper yderligere læsning, men sletter ikke det, appen har gemt."

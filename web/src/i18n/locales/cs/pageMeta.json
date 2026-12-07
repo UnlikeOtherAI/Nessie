@@ -276,6 +276,11 @@
       "navLabel": "Zákaznická podpora",
       "title": "Zákaznická podpora, která odpovídá z toho, co víte",
       "summary": "Všechny zákaznické kanály v jedné schránce. Agent odpovídá z dokumentů, které jste vybrali, v jazyce zákazníka, a když si není jistý, předá konverzaci člověku."
+    },
+    "inboxGuide": {
+      "navLabel": "Doručená pošta",
+      "title": "E-mail a nepřečtené konverzace v Doručené poště",
+      "summary": "Připojte schránky, třiďte a vyřizujte e-maily, dožeňte odpovědi a měňte zprávy v práci."
     }
   }
 }

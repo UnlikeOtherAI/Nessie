@@ -6,6 +6,7 @@ import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Checkbox } from '../../primitives/Checkbox'
 import { Notice } from '../../primitives/Notice'
 import { QueryState } from '../../shared/QueryState'
+import { mailboxProviderLabel } from './paired-agent-presentation'
 
 /**
  * The mailboxes ticked for one decision in the team this session is in. A
@@ -71,6 +72,7 @@ export const MailboxChoices = ({ onSelectedChange, requestKey, selected }: {
               <Checkbox
                 checked={selected.includes(choice.selectionToken)}
                 description={[
+                  mailboxProviderLabel(choice.source, t),
                   choice.address !== choice.label ? choice.address : null,
                   t(choice.scope === 'personal' ? 'pairedAgents.mail.personal' : 'pairedAgents.mail.shared'),
                 ].filter(Boolean).join(' · ')}

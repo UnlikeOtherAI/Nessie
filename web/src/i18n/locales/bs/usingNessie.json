@@ -29,7 +29,7 @@
         "Na stranici <strong>Obavještenja</strong> izaberite <strong>Samo nepročitano</strong> da vidite šta je ostalo. Izaberite <strong>Označi sve kao pročitano</strong> da zajedno očistite nepročitana obavještenja."
       ],
       "after": [
-        "Za nepročitane razgovore i odgovore otvorite <strong>Nepročitane poruke</strong> ili <strong>Teme</strong> u <strong>Kanalima</strong>. Pogledajte <conversations>čitanje i upravljanje razgovorima</conversations> za te kontrole ili <settings>Vaše postavke</settings> za postavke obavještenja."
+        "Nepročitane razgovore i odgovore naći ćete u <inbox>Primljenoj pošti</inbox> na vrhu <strong>Kanala</strong>. Za upravljanje pogledajte <conversations>čitanje i upravljanje razgovorima</conversations>, a za obavještenja <settings>Vaše postavke</settings>."
       ]
     },
     "teams": {

@@ -1,3 +1,7 @@
+import { emailPlainText } from '@nessie/agent-mail'
+import type { ConnectedMailCalendarInvite } from '@nessie/schemas'
+
+import { withGmailCalendarInvites } from './calendar-invite.js'
 import {
   requestJson,
   GMAIL_API_BASE,
@@ -43,6 +47,7 @@ export type GmailMessageDetail = {
   receivedAt: string
   body: string
   attachments: { attachmentId: string; filename: string; mimeType: string; sizeBytes: number }[]
+  calendarInvite?: ConnectedMailCalendarInvite
   /** Provider header facts for original-message reply admission, never identity authority. */
   replyHeaders?: Array<{ name: string; value: string }>
 }
@@ -191,7 +196,7 @@ export const searchGmailThreads = async (
       to: splitAddressList(headerValue(headers, 'To')),
       subject: headerValue(headers, 'Subject'),
       snippet: typeof message.snippet === 'string'
-        ? message.snippet.slice(0, GMAIL_MAX_READ_SNIPPET_CHARS)
+        ? emailPlainText(message.snippet).slice(0, GMAIL_MAX_READ_SNIPPET_CHARS)
         : '',
       receivedAt: parseInternalDate(message.internalDate),
       unread: labelIds.includes('UNREAD'),
@@ -225,7 +230,7 @@ export const getGmailMessage = async (
   const headers = message.payload?.headers ?? []
   const collected = { body: '', attachments: [] as GmailMessageDetail['attachments'] }
   walk(message.payload, collected)
-  return {
+  const detail: GmailMessageDetail = {
     messageId: message.id,
     ...(headerValue(headers, 'Message-ID') ? { rfcMessageId: headerValue(headers, 'Message-ID') } : {}),
     threadId: typeof message.threadId === 'string' ? message.threadId : message.id,
@@ -241,6 +246,10 @@ export const getGmailMessage = async (
         'return-path', 'list-unsubscribe', 'x-auto-response-suppress', 'x-autoreply', 'x-autorespond']
         .includes(header.name.toLowerCase()) ? [{ name: header.name, value: header.value }] : []),
   }
+  const [enriched] = await withGmailCalendarInvites(
+    fetchImpl, accessToken, [body], [detail], (item) => item.messageId,
+  )
+  return enriched!
 }
 
 /** Every message in one thread, oldest first. */
@@ -257,7 +266,7 @@ export const getGmailThread = async (
   )
   const { body } = response
   const messages = (body as { messages?: unknown[] }).messages ?? []
-  return messages.flatMap((raw) => {
+  const details: GmailMessageDetail[] = messages.flatMap((raw) => {
     const message = raw as {
       id?: unknown
       threadId?: unknown
@@ -281,6 +290,7 @@ export const getGmailThread = async (
       attachments: collected.attachments,
     }]
   })
+  return withGmailCalendarInvites(fetchImpl, accessToken, messages, details, (item) => item.messageId)
 }
 
 export type GmailLabelRef = { id: string; name: string; type: string }
@@ -371,7 +381,7 @@ const ATTACHMENT_RESPONSE_OVERHEAD_BYTES = 8 * 1024
 export const getGmailAttachment = async (
   fetchImpl: FetchLike,
   accessToken: string,
-  input: { messageId: string; attachmentId: string; maxBytes?: number },
+  input: { messageId: string; attachmentId: string; maxBytes?: number; signal?: AbortSignal },
 ): Promise<Buffer> => {
   const { body } = await requestJson(
     fetchImpl,
@@ -383,6 +393,7 @@ export const getGmailAttachment = async (
       ...(input.maxBytes === undefined
         ? {}
         : { maxResponseBytes: Math.ceil(input.maxBytes / 3) * 4 + ATTACHMENT_RESPONSE_OVERHEAD_BYTES }),
+      ...(input.signal ? { signal: input.signal } : {}),
     },
   )
   const data = (body as { data?: unknown }).data
