@@ -1,4 +1,4 @@
-import { defineNewsletterDesign, type NewsletterAuthoredCardInput } from '@nessie/schemas'
+import { defineNewsletterDesign, type NewsletterAuthoredCardInput } from '@nessie/schemas/newsletter-design'
 
 /**
  * A new course announced: what a student will be able to do, the modules in

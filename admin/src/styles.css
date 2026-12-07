@@ -1695,7 +1695,7 @@ html:has([data-phone-navigation-layout="single"]) body {
   min-width: 0;
 }
 
-/* An iPad shell that draws the list column itself (navigation/native-stack.ts).
+/* When the shell draws the list column itself (navigation/native-stack.ts).
    The page's copy stays mounted for its rows and the shell's presses, and is
    laid out beside the window: `main` is the whole of what the WebView shows.
    Not `.admin-shell >`: the help rail wraps the content region. */

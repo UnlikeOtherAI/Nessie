@@ -47,7 +47,7 @@
   "record": {
     "title": "Treballa en el registre d'una persona",
     "text": [
-      "Obre algú des de <strong>Persones</strong>. <strong>Visió general</strong> mostra qui és, els seus seguiments, la darrera nota i les seves relacions. <strong>Cronologia</strong> és l'historial: prem <strong>Afegeix una nota</strong>, o <strong>Registra una interacció</strong> per a una trucada, una reunió o un correu. <strong>Converses</strong> enumera totes les converses amb ella a través dels canals, i <strong>Detalls</strong> conté els seus camps.",
+      "Obre algú des de <strong>Persones</strong>. <strong>Visió general</strong> mostra qui és, els seus seguiments, la darrera nota i les seves relacions. <strong>Cronologia</strong> és l'historial: prem <strong>Afegeix una nota</strong>, o <strong>Registra una interacció</strong> per a una trucada, una reunió o un correu. <strong>Converses</strong> enumera totes les converses amb ella a través dels canals, i <strong>Detalls</strong> conté els seus camps. A l’iPhone, toca <strong>Edit</strong>, modifica els camps i toca <strong>Save</strong>.",
       "Prem <strong>Afegeix un seguiment</strong> per a alguna cosa que calgui fer més endavant. Apareix a <strong>Clients</strong> › <strong>Tasques</strong>."
     ],
     "figure": {

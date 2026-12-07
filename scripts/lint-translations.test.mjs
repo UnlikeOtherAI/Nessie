@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 
 import {
-  checkAppleStringCatalog, checkNativeCatalogs, checkRustNativeKeys, checkTranslations, checkWebCatalogs, checkWindowsInstallerLocales, LOCALES,
+  checkAppleStringCatalog, checkClientsStringCatalogs, checkNativeCatalogs, checkRustNativeKeys, checkTranslations, checkWebCatalogs, checkWindowsInstallerLocales, LOCALES,
   webLocaleCodes,
 } from './lint-translations.mjs';
 
@@ -211,6 +211,30 @@ test('checks Swift string catalogue coverage, placeholder types and literal sour
   assert.ok(errors.some((error) => error.includes('it: %lld replies is missing a translation')));
   assert.ok(errors.some((error) => error.includes('de: %lld replies format placeholders differ')));
   assert.ok(errors.some((error) => error.includes('Sample.swift uses missing key Missing button')));
+});
+
+test('checks each native Clients catalogue and the table every LC key names', async (t) => {
+  const ios = await mkdtemp(join(tmpdir(), 'nessie-clients-i18n-'));
+  t.after(() => rm(ios, { recursive: true, force: true }));
+  const root = join(ios, 'Clients');
+  const unit = (value) => ({ stringUnit: { state: 'translated', value } });
+  const entry = (value) => ({ localizations: Object.fromEntries(['en', ...LOCALES].map((locale) => [locale, unit(value)])) });
+  const catalogue = (strings) => JSON.stringify({ sourceLanguage: 'en', strings, version: '1.0' });
+  await mkdir(join(root, 'Outbox'), { recursive: true });
+  await writeFile(join(root, 'ClientsStrings.swift'), 'enum ClientsTable: String {\n  case shared = "ClientsShared"\n  case outbox = "ClientsOutbox"\n}');
+  await writeFile(join(root, 'ClientsShared.xcstrings'), catalogue({ 'Try again': entry('Try again') }));
+  await writeFile(join(root, 'Outbox', 'ClientsOutbox.xcstrings'), catalogue({}));
+  const chat = join(ios, 'NativeChat.xcstrings');
+  await writeFile(chat, catalogue({ Cancel: entry('Cancel') }));
+  await writeFile(join(root, 'Outbox', 'View.swift'), 'Text(LC(.shared, "Try again")); Text(L("Cancel"))');
+  assert.deepEqual(await checkClientsStringCatalogs(root, chat, 'mobile/Clients'), []);
+
+  await writeFile(join(root, 'Outbox', 'View.swift'),
+    'Text(LC(.outbox, "Send")); Text(LCF(.inbox, "%lld new", n)); Text(L("Missing"))');
+  const errors = await checkClientsStringCatalogs(root, chat, 'mobile/Clients');
+  assert.ok(errors.some((error) => error.includes('uses missing key Send in ClientsOutbox')));
+  assert.ok(errors.some((error) => error.includes('uses unknown table .inbox')));
+  assert.ok(errors.some((error) => error.includes('uses missing key Missing in NativeChat')));
 });
 
 test('checks Windows installer locale files and required Czech NSIS strings', async (t) => {

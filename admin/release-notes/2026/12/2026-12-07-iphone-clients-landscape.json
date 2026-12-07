@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Use Clients in iPhone landscape",
+  "changes": [
+    "On an iPhone display that supports landscape, open Clients to keep the menu beside the page. Rotate back to portrait to continue on the same screen."
+  ]
+}

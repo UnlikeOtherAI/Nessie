@@ -4,6 +4,7 @@ import { loadNativeChatView, type NativeChatAction } from './index'
 
 type ChatModule = {
   admit(grant: Record<string, string>, origin: string): void
+  admitClients?(grant: Record<string, string>, origin: string): boolean
   retire(owner: string): void
   retireScope(generation: string): void
   accounts(owner: string, data: string): void
@@ -14,6 +15,9 @@ type ChatModule = {
   stackMessage?(json: string): void
   /** The iPad's sections and list column beside that stack (ios/PadColumns.swift). */
   padStackVersion?: number
+  /** The Clients sections this build draws natively (ios/Clients/ClientsRoute.swift). */
+  clientsSections?: string[]
+  clientsLandscapeVersion?: number
   isSharedSessionPrepared?(origin: string): boolean
   prepareSharedSession?(site: string, origin: string): Promise<void>
   updateMorePalette?(palette: Record<string, string>): void
