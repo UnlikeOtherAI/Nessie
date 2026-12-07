@@ -32,7 +32,8 @@ export const createMailRuntime = (deps: RouteDeps, observe: (metric: MailReadMet
       }
     })
   }
-  return (context: AuthorizedActionContext, renew: () => Promise<AuthorizedActionContext | null>,
+  return (context: AuthorizedActionContext, inheritMailboxAccess: boolean,
+    reverify: () => Promise<{ actorContext: AuthorizedActionContext; inheritanceEnabled: boolean } | null>,
     disconnected: AbortSignal) => {
     const { organizationId, teamId } = context.tenant
     const credentialId = context.actionContext.agentCredentialId
@@ -52,7 +53,7 @@ export const createMailRuntime = (deps: RouteDeps, observe: (metric: MailReadMet
         const hit = await limiter.check('mcp.mail.read', { max: 60, windowMs: 60_000 }, credentialId)
         return !hit.limited && hit.count > 0
       },
-      grants: () => listGrantedMailboxes(deps.prisma, context),
+      grants: () => listGrantedMailboxes(deps.prisma, context, inheritMailboxAccess),
       async threadUrl(path: string) {
         const externalTeam = context.actionContext.uoaIdentity?.teamId
         const base = externalTeam && deps.teamHostBaseDomain
@@ -62,8 +63,8 @@ export const createMailRuntime = (deps: RouteDeps, observe: (metric: MailReadMet
       },
       async releaseGrants() {
         deadline.throwIfAborted()
-        const current = await renew()
-        return current ? listGrantedMailboxes(deps.prisma, current) : null
+        const current = await reverify()
+        return current ? listGrantedMailboxes(deps.prisma, current.actorContext, current.inheritanceEnabled) : null
       },
       run: <T>(mailbox: GrantedMailbox, work: (signal: AbortSignal) => Promise<T>) =>
         occupy(mailbox, AbortSignal.any([providerDeadline, AbortSignal.timeout(18_000)]), work),

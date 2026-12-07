@@ -87,6 +87,7 @@ export type SseConnection = ThreadSseConnection | UserSseConnection
 export type { DocumentSseConnection } from './document-lane.js'
 
 export type WsConnection = {
+  sessionId?: string
   directoryInitializing?: boolean
   directoryReady?: Promise<void>
   directoryEventId?: bigint

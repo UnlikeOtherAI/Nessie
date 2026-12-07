@@ -16,7 +16,7 @@ export const createAddressSignatureService = (deps: Pick<RouteDeps, 'prisma' | '
   const { prisma } = deps
 
   const settingsFor = async (actor: AuthorizedActionContext, target: SignatureAddress,
-    write?: UpdateMailboxSignatureSettingsBody) => {
+    write?: UpdateMailboxSignatureSettingsBody, privateSelection?: ReadonlySet<string>) => {
     requireSignaturePerson(actor)
     const organizationId = actor.tenant.organizationId
     if (target.kind === 'agent') {
@@ -39,7 +39,7 @@ export const createAddressSignatureService = (deps: Pick<RouteDeps, 'prisma' | '
     }) : undefined
     const id = target.kind === 'channel' ? endpoint?.mailboxConnectionId : target.id
     const result = id && await mailConnectionSignatureSettings(prisma, accountViewer(actor),
-      { id, kind: target.kind === 'channel' ? 'mailbox' : target.kind }, write, actor)
+      { id, kind: target.kind === 'channel' ? 'mailbox' : target.kind }, write, actor, privateSelection)
     if (!result) throw new SignatureActionError(404, 'ACCOUNT_NOT_FOUND', 'That account could not be found.')
     if (result === 'forbidden') throw new SignatureActionError(403, 'ACCOUNT_NOT_MANAGEABLE',
       'Only the account owner or team manager can change this setting.')
@@ -47,8 +47,8 @@ export const createAddressSignatureService = (deps: Pick<RouteDeps, 'prisma' | '
   }
 
   return {
-    async get(actor: AuthorizedActionContext, target: SignatureAddress) {
-      const { address, settings, agent } = await settingsFor(actor, target)
+    async get(actor: AuthorizedActionContext, target: SignatureAddress, privateSelection?: ReadonlySet<string>) {
+      const { address, settings, agent } = await settingsFor(actor, target, undefined, privateSelection)
       const signature = settings.enabled ? await resolveEmailSignature(prisma, {
         organizationId: actor.tenant.organizationId, teamId: selectedTeamIdOf(actor.tenant),
         sender: agent ? { kind: 'agent', ...agent, settings, address }
@@ -58,8 +58,9 @@ export const createAddressSignatureService = (deps: Pick<RouteDeps, 'prisma' | '
       }) : null
       return { address, settings, html: signature?.html ?? null }
     },
-    async set(actor: AuthorizedActionContext, target: SignatureAddress, write: UpdateMailboxSignatureSettingsBody) {
-      const { address, settings } = await settingsFor(actor, target, write)
+    async set(actor: AuthorizedActionContext, target: SignatureAddress, write: UpdateMailboxSignatureSettingsBody,
+      privateSelection?: ReadonlySet<string>) {
+      const { address, settings } = await settingsFor(actor, target, write, privateSelection)
       return { address, settings }
     },
   }

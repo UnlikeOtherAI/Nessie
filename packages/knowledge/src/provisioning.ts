@@ -8,7 +8,7 @@ const PROJECT_DOCS_SPACE_NAME = 'Project Documents'
 
 export type EnsureSpaceResult = {
   spaceId: string
-  // True only when this call actually inserted the space row — false when an
+  // True only when this call actually inserted the space row â€” false when an
   // existing space was found. Callers use this to gate one-time side effects
   // (e.g. the kb.space.created audit event) so a repeat "ensure" call (the
   // idempotent case) never re-emits them.
@@ -69,21 +69,21 @@ export const resolveAgentDocumentProjectId = async (
 
 // Ensures the caller's personal "My Docs" knowledge space exists, returning
 // its id. Guarded by a Postgres advisory xact lock keyed on (userId,
-// 'my_docs') — mirrors the ensure*-pattern in personal-assistant.ts — so two
+// 'my_docs') â€” mirrors the ensure*-pattern in personal-assistant.ts â€” so two
 // concurrent calls (e.g. a double-click) can never race into two personal
 // spaces for the same user.
 //
 // The existence check and the insert both run against the same locked `tx`,
 // not the KnowledgeProvider's `createSpace` (which always writes through the
-// provider's own PrismaClient, not the caller's transaction client) — calling
+// provider's own PrismaClient, not the caller's transaction client) â€” calling
 // through the provider here would let a second racer's check run against a
 // connection that hasn't seen the first racer's still-uncommitted insert,
 // which defeats the lock. The insert below intentionally mirrors the shape
 // `provider.createSpace` would have produced for these inputs (no members).
 //
 // My Docs is per team, like every other document (docs/standards/team-model.md):
-// the lookup only finds the one in `teamId`, and `projectId` — the caller's
-// session project — must be a project of that team.
+// the lookup only finds the one in `teamId`, and `projectId` â€” the caller's
+// session project â€” must be a project of that team.
 export const ensureMyDocsSpace = async (
   prisma: PrismaClient,
   input: { organizationId: string; projectId: string; teamId: string; userId: string;
@@ -145,7 +145,7 @@ export const ensureMyDocsSpace = async (
     return { spaceId: space.id, created: true }
   })
 
-// Ensures the project's shared "Project Documents" knowledge space exists —
+// Ensures the project's shared "Project Documents" knowledge space exists â€”
 // the space every ticket-bound document/folder is filed under. Same
 // same-transaction advisory-lock reasoning as ensureMyDocsSpace, keyed on
 // (projectId, 'project_docs') so two tickets provisioned concurrently in the
@@ -261,7 +261,7 @@ export const ensureAgentDocsSpace = async (
 
     const space = await tx.knowledgeSpace.create({
       data: {
-        name: `${input.agentName} — Documents`,
+        name: `${input.agentName} â€” Documents`,
         organizationId: input.organizationId,
         projectId: input.projectId,
         // ownerAgentId derives the human audience. privateToAgentId is a

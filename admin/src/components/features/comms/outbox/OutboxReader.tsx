@@ -123,12 +123,6 @@ export const OutboxReader = ({
               {item.failure.code === 'media' && mediaReview.blocked ? null : t(`failure.${item.failure.code}`)}
             </Notice>
           ) : null}
-          {waiting && item.agent && item.rewritten && item.sentBack ? (
-            <Notice size="sm" tone="info">
-              {t('notice.rewritten', { agent: item.agent.name })}
-              <span className="mt-1 block italic">“{item.sentBack.note}”</span>
-            </Notice>
-          ) : null}
           {suggested && item.agent ? (
             <Notice size="sm" tone="info">{t('notice.suggested', { agent: item.agent.name, when: moment(suggested) })}</Notice>
           ) : null}
@@ -196,8 +190,7 @@ export const OutboxReader = ({
           mediaReview={answering ? mediaReview : undefined}
           onChange={actions.onChange} senders={senders}
           signature={waiting || item.status === 'scheduled' ? signature : undefined} />
-        {((item.contentVersion ?? 1) > 1 || item.status === 'sent' || item.status === 'sending'
-          || item.status === 'scheduled') && <OutboxRevisionHistory key={item.id} item={item} />}
+        <OutboxRevisionHistory key={item.id} item={item} />
         <OutboxReasoning item={item} />
       </div>
       {answering ? (

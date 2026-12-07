@@ -4,7 +4,6 @@ import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import type { KnowledgeAccessSummary } from '@nessie/schemas'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { useReindexPage, useRenamePage } from '../../../../facades/knowledge/finder-hooks'
 import { openFinderMenuTarget } from './openFinderMenuTarget'
@@ -12,6 +11,7 @@ import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useToasts } from '../../../../providers/ToastProvider'
 import { ContextMenu } from '../../../overlays/ContextMenu'
 import { useContextMenu } from '../../../overlays/useContextMenu'
+import type { SidebarMenuAction } from '../../../shared/sidebar-menu/model'
 import { knowledgeKeys } from '../../../../facades/knowledge/keys'
 import { projectSettingsPath } from '../../../../navigation/project-sections'
 import { useKnowledge } from '../KnowledgeProvider'
@@ -41,7 +41,11 @@ import type {
   FinderRowMenuProps,
   UseFinderMenusOptions,
 } from './finder-menu-types'
-import { spaceAccessSummary } from './finder-menu-context'
+import {
+  contextMenuToSidebarActions,
+  finderTargetAccessSummary,
+  resolveFinderSpaceTarget,
+} from './finder-menu-context'
 export type {
   FinderMenuActiveTarget, FinderMenuColumnRef, FinderMenuRowRef,
 } from './finder-menu-target'
@@ -127,40 +131,24 @@ export const useFinderMenus = ({
   }, [menu])
 
   // ── What the current target is, in the builder's terms ───────────────────
-  const targetPages = useMemo(
-    (): KnowledgePageRecord[] => (active?.kind === 'pages' ? active.pages : []),
-    [active],
-  )
-
   const menuTarget = useMemo(() => finderMenuTargetFor(active), [active])
 
-  // ── The sharing branch: grant or read-out ───────────────────────────────
-  const accessFor = useCallback((): KnowledgeAccessSummary | null => {
-    if (active?.kind === 'virtual' && active.row.access) {
-      return {
-        access: active.row.access,
-        mode: 'shared_to_me',
-        sharedByUserId: active.row.sharedByUserId ?? '',
-      }
-    }
-    return space ? spaceAccessSummary(space, ownPersonal) : null
-  }, [active, ownPersonal, space])
-
-  const openSharing = useCallback(() => {
-    const access = accessFor()
+  const openSharingFor = useCallback((target: FinderMenuActiveTarget | null) => {
+    const targetSpace = resolveFinderSpaceTarget(target, space, ownPersonal)
+    const access = finderTargetAccessSummary(target, space, ownPersonal)
     const mode = access?.mode ?? 'unknown'
-    const page = active?.kind === 'pages'
-      ? active.pages[0]
-      : active?.kind === 'virtual'
-        ? active.row
+    const page = target?.kind === 'pages'
+      ? target.pages[0]
+      : target?.kind === 'virtual'
+        ? target.row
         : undefined
     // The one branch the owner asked for: a document he may grant, or a
     // read-out of who is already in there.
-    if (page && sharingSurfaceFor(mode, ownPersonal) === 'grant') {
+    if (page && sharingSurfaceFor(mode, targetSpace?.personal ?? false) === 'grant') {
       setDialog({
         kind: 'share',
         pageId: page.id,
-        spaceId: space?.id,
+        spaceId: targetSpace?.spaceId,
         subjectKind: page.kind === 'folder'
           ? 'folder'
           : page.kind === 'file'
@@ -177,46 +165,50 @@ export const useFinderMenus = ({
         pageId: page?.id,
         title: page?.title,
         subjectKind: page?.kind,
-        projectName: space?.name ?? null,
-        spaceId: space?.id,
+        projectName: targetSpace?.name ?? null,
+        spaceId: targetSpace?.spaceId,
       })
     }
-  }, [accessFor, active, ownPersonal, space])
+  }, [ownPersonal, space])
 
-  // ── The handler bag, bound to whatever the gesture landed on ────────────
-  const handlers = useMemo((): FinderMenuHandlers => {
-    const first = targetPages[0]
-    const virtualRow = active?.kind === 'virtual' ? active.row : undefined
-    const rootRow = active?.kind === 'root' ? active.row : undefined
-    const parentPageId = active?.kind === 'background' && active.column.kind === 'folder'
-      ? active.column.parentPageId
+  const openSharing = useCallback(() => openSharingFor(active), [active, openSharingFor])
+
+  // ── The handler bag, bound to whatever target was pressed ───────────────
+  const handlersForTarget = useCallback((target: FinderMenuActiveTarget | null): FinderMenuHandlers => {
+    const pages = target?.kind === 'pages' ? target.pages : []
+    const first = pages[0]
+    const virtualRow = target?.kind === 'virtual' ? target.row : undefined
+    const rootRow = target?.kind === 'root' ? target.row : undefined
+    const targetSpace = resolveFinderSpaceTarget(target, space, ownPersonal)
+    const parentPageId = target?.kind === 'background' && target.column.kind === 'folder'
+      ? target.column.parentPageId
       : first?.parentPageId ?? null
-    const spaceId = first?.spaceId ?? space?.id ?? ''
+    const spaceId = first?.spaceId ?? targetSpace?.spaceId ?? ''
 
     return {
       copyLink: () => {
         const id = first?.id ?? virtualRow?.id
-        const target = virtualRow?.home.spaceId ?? spaceId
-        if (!id || !target) return
+        const linkSpaceId = virtualRow?.home.spaceId ?? spaceId
+        if (!id || !linkSpaceId) return
         const kind = first?.kind ?? virtualRow?.kind
-        void navigator.clipboard?.writeText(pageLink(target, id, kind === 'folder'))
+        void navigator.clipboard?.writeText(pageLink(linkSpaceId, id, kind === 'folder'))
         pushToast({ body: '', title: t('linkCopied') })
       },
       download: () => virtualRow ? pageActions.downloadPage(virtualRow.id)
-        : pageActions.selectAction('download', targetPages),
+        : pageActions.selectAction('download', pages),
       getInfo: () => {
-        const target = infoTargetFor({ first, rootRow, space, virtualRow })
-        if (target) {
+        const info = infoTargetFor({ first, rootRow, space, virtualRow })
+        if (info) {
           setDialog({
             indexing: first?.indexing ?? virtualRow?.indexing,
             kind: 'info',
             pageId: first?.id ?? virtualRow?.id,
-            spaceId: space?.id,
-            target,
+            spaceId: targetSpace?.spaceId,
+            target: info,
           })
         }
       },
-      moveTo: renderMoveTo ? () => pageActions.selectAction('move', targetPages) : undefined,
+      moveTo: renderMoveTo ? () => pageActions.selectAction('move', pages) : undefined,
       newDocument: () => knowledge.openCreate(parentPageId),
       newDocumentInside: () => knowledge.openCreate(first?.id ?? null),
       newFolder: onNewFolderIn ? () => onNewFolderIn(parentPageId) : undefined,
@@ -227,11 +219,11 @@ export const useFinderMenus = ({
         }
       },
       newFileTypeContext: {
-        openCreate: (target) => knowledge.openCreate(target),
+        openCreate: (folderTarget) => knowledge.openCreate(folderTarget),
         openWireframeCreate: onCreateWireframe,
         openSpreadsheetCreate: onCreateSpreadsheet,
         openSpreadsheetImport: onImportSpreadsheet, openTableCreate: onCreateTable,
-        openUploadPicker: (target) => onUploadFiles?.(target),
+        openUploadPicker: (folderTarget) => onUploadFiles?.(folderTarget),
         parentPageId,
         spaceId,
       },
@@ -240,7 +232,7 @@ export const useFinderMenus = ({
       // same place — a window of its own on the desktop shell. A folder is a
       // move inside the browser and never becomes a window.
       open: () => {
-        openFinderMenuTarget({ first, virtualRow, rootRow, canWrite: Boolean(space?.canWrite),
+        openFinderMenuTarget({ first, virtualRow, rootRow, canWrite: Boolean(targetSpace?.canWrite),
           knowledge, onOpenArchive, onOpenRoot, openDocument })
       },
       openAsSpreadsheet: onConvertToSpreadsheet
@@ -249,9 +241,9 @@ export const useFinderMenus = ({
         }
         : undefined,
       unarchive: onUnarchive ? () => {
-        const target = first ?? virtualRow
-        if (!target || target.kind !== 'file') return
-        onUnarchive(target.id, target.title)
+        const pageTarget = first ?? virtualRow
+        if (!pageTarget || pageTarget.kind !== 'file') return
+        onUnarchive(pageTarget.id, pageTarget.title)
       } : undefined,
       openAgent: () => {
         const agentId = rootRow?.kind === 'space' ? rootRow.space.ownerAgentId : null
@@ -261,12 +253,12 @@ export const useFinderMenus = ({
         if (first) knowledge.openEdit(first)
       },
       openProject: () => {
-        const projectId = rootRow?.kind === 'space' ? rootRow.space.projectId : space?.projectId
+        const projectId = rootRow?.kind === 'space' ? rootRow.space.projectId : targetSpace?.projectId
         if (projectId) void navigate(`/projects/${projectId}`)
       },
       openTicket: () => {
         const taskId = first?.metadata?.taskId as string | undefined
-        const projectId = space?.projectId
+        const projectId = targetSpace?.projectId
         if (taskId && projectId) {
           void navigate(`/projects/${projectId}/board?task=${encodeURIComponent(taskId)}`)
         }
@@ -281,11 +273,11 @@ export const useFinderMenus = ({
         void queryClient.invalidateQueries({ queryKey: knowledgeKeys.root })
         void queryClient.invalidateQueries({ queryKey: knowledgeKeys.latest() })
         void queryClient.invalidateQueries({ queryKey: knowledgeKeys.sharedWithMe })
-        if (space?.id) {
-          void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pages(space.id) })
+        if (targetSpace?.spaceId) {
+          void queryClient.invalidateQueries({ queryKey: knowledgeKeys.pages(targetSpace.spaceId) })
         }
       },
-      remove: () => pageActions.selectAction('delete', targetPages),
+      remove: () => pageActions.selectAction('delete', pages),
       removeShare: () => {
         if (virtualRow && me?.user.id) {
           removeShare.mutate(
@@ -301,7 +293,7 @@ export const useFinderMenus = ({
         reindex.mutate(id, { onError: failed(t('couldNotStartIndexing')) })
         pushToast({ body: '', title: 'Indexing again…' })
       },
-      sharing: openSharing,
+      sharing: () => openSharingFor(target),
       showInFolder: () => {
         if (!virtualRow) return
         const folder = virtualRow.home.parentPath.at(-1)?.id ?? ''
@@ -325,27 +317,27 @@ export const useFinderMenus = ({
       ...documentTriggerFor(first),
     }
   }, [
-    active, documentTriggerFor, failed, knowledge, me?.user.id, navigate, onConvertToSpreadsheet,
+    documentTriggerFor, failed, knowledge, me?.user.id, navigate, onConvertToSpreadsheet,
     onCreateRootFolder, onCreateWireframe, onCreateSpreadsheet, onImportSpreadsheet, onNewFolderIn, onOpenArchive,
     onCreateTable, onOpenRoot, onRefresh, onUploadFiles,
-    openDocument, openSharing, pushToast, t,
-    queryClient, reindex, removeShare, renderMoveTo, space, targetPages, onUnarchive, pageActions,
+    openDocument, openSharingFor, ownPersonal, pushToast, t,
+    queryClient, reindex, removeShare, renderMoveTo, space, onUnarchive, pageActions,
   ])
 
   const items = useMemo(() => (menuTarget
     ? buildFinderMenu({
       capabilities: {
-        accessMode: accessFor()?.mode ?? 'unknown',
+        accessMode: finderTargetAccessSummary(active, space, ownPersonal)?.mode ?? 'unknown',
         actorIsPerson: true,
         canCreateDocumentTriggers: offersDocumentTrigger,
         canManageAccess: space?.canManageAccess ?? false,
         canShare: ownPersonal,
         canWrite: space?.canWrite ?? false,
       },
-      handlers,
+      handlers: handlersForTarget(active),
       target: menuTarget,
     })
-    : []), [accessFor, handlers, menuTarget, offersDocumentTrigger, ownPersonal, space])
+    : []), [active, handlersForTarget, menuTarget, offersDocumentTrigger, ownPersonal, space])
 
   const renameProps = useCallback((pageId: string): FinderRowRename | undefined => {
     if (renamingId !== pageId) return undefined
@@ -399,6 +391,26 @@ export const useFinderMenus = ({
     label: t('actions'),
     onPress: (element) => openFrom(targetFor(input), element),
   }), [openFrom, t, targetFor])
+
+  const rowActions = useCallback((input: FinderMenuRowRef): SidebarMenuAction[] => {
+    const target = targetFor(input)
+    const builtTarget = finderMenuTargetFor(target)
+    if (!builtTarget) return []
+    const targetSpace = resolveFinderSpaceTarget(target, space, ownPersonal)
+    const menuItems = buildFinderMenu({
+      capabilities: {
+        accessMode: finderTargetAccessSummary(target, space, ownPersonal)?.mode ?? 'unknown',
+        actorIsPerson: true,
+        canCreateDocumentTriggers: target.kind === 'pages' ? offersDocumentTrigger : false,
+        canManageAccess: targetSpace?.canManageAccess ?? false,
+        canShare: targetSpace?.personal ?? false,
+        canWrite: targetSpace?.canWrite ?? false,
+      },
+      handlers: handlersForTarget(target),
+      target: builtTarget,
+    })
+    return contextMenuToSidebarActions(menuItems)
+  }, [handlersForTarget, offersDocumentTrigger, ownPersonal, space, targetFor])
 
   const backgroundProps = useCallback(
     (column: FinderMenuColumnRef): FinderBackgroundMenuProps => ({
@@ -492,7 +504,7 @@ export const useFinderMenus = ({
     </>
   )
 
-  return { backgroundProps, dialogs, rowMenuButton, rowProps,
+  return { backgroundProps, dialogs, rowActions, rowMenuButton, rowProps,
     selectAction: pageActions.selectAction, downloadPending: pageActions.downloadPending,
     pageActionOpen: pageActions.pageActionOpen }
 }

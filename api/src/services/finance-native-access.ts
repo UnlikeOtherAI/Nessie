@@ -32,6 +32,8 @@ export type FinanceNativeAdmissionOptions = {
    * is refused every non-view admission, whatever its person's rules allow.
    */
   pairedPreparation?: boolean
+  pairedDraftVoid?: boolean
+  pairedAssociationRemap?: boolean
   /** Protected read of a competing setup namespace. It still checks the current issuer admin rule. */
   inspectIssuerNamespace?: boolean
   /** Protected read of a saved delivery attempt. It still checks the signed route's Create rule. */
@@ -129,9 +131,12 @@ export const prepareFinanceNativeAccess = async (db: PrismaClient, source: Autho
     && requirement.action === 'admin'
   const inspectDelivery = options.inspectDocumentDelivery && requirement.action === 'create'
     && (requirement.resourceType === 'finance_invoice' || requirement.resourceType === 'finance_credit')
+  const draftVoid = options.pairedDraftVoid && requirement.resourceType === 'finance_cash' && requirement.action === 'revoke'
+  const associationRemap = options.pairedAssociationRemap && requirement.resourceType === 'finance_invoice'
+    && requirement.action === 'assign'
   if (source.actionContext.agentCredentialId && !paired) return fail('disclosure_unrepresentable')
   // A program never writes a legal document or moves its money, whatever its person may do.
-  if (paired && requirement.action !== 'view' && !inspectNamespace && !inspectDelivery && !(options.pairedPreparation
+  if (paired && requirement.action !== 'view' && !inspectNamespace && !inspectDelivery && !draftVoid && !associationRemap && !(options.pairedPreparation
     && requirement.resourceType === 'finance_cash' && pairedCashPreparation.includes(requirement.action)))
     return fail('person_required')
   if (agentId && (!runtime?.runId || !source.actionContext.threadId || !source.actionContext.channelId

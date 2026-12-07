@@ -6,6 +6,12 @@ import WebKit
 /// the regular account selector and its HttpOnly cookies for every screen.
 @MainActor
 enum NativeSessionUpgrade {
+  nonisolated static func isPrepared(api: URL) -> Bool {
+    guard api.scheme == "https", let host = api.host else { return true }
+    let account = host + (api.port.map { ":\($0)" } ?? "")
+    return UserDefaults.standard.bool(forKey: "nessie.channels.shared-session." + account)
+  }
+
   static func prepare(admin: URL, api: URL) async {
     guard admin.scheme == "https", api.scheme == "https", let host = api.host,
       let site = admin.host else { return }

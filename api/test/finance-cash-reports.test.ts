@@ -126,7 +126,8 @@ async function cashReportWorld(t: test.TestContext) {
         action: 'view', resourceType, effect: 'allow', createdBy: user.id,
         bindings: [{ actorType: 'user', actorId: user.id }] })))
   return { db, user, org, project, team, scope, otherScope, period, book, otherBook, actor, otherActor,
-    actorFor, download, app, basePath, grantReceivableReads, selectActor: (value: typeof actor) => { requestActor = value } }
+    actorFor, download, app, basePath, grantReceivableReads,
+    selectActor: (value: typeof actor) => { requestActor = value } }
 }
 
 test('cash reports freeze exact currency exclusions, transfers and original download bytes', { skip: !process.env.DATABASE_URL }, async t => {
@@ -267,7 +268,8 @@ test('cash reports freeze exact currency exclusions, transfers and original down
 })
 
 test('cash export history rechecks access after a receivables grant is revoked', { skip: !process.env.DATABASE_URL }, async t => {
-  const { db, org, team, book, scope, period, actor, download, app, basePath, grantReceivableReads } = await cashReportWorld(t)
+  const { db, org, team, book, scope, period, actor, download,
+    app, basePath, grantReceivableReads } = await cashReportWorld(t)
   await db.financeCashAccount.create({ data: { bookId: book.id, name: 'Counter till', currency: 'GBP',
     openedOn: cashDate(period.since), opening: '12.50' } })
   const freezeKey = randomUUID()
@@ -320,11 +322,19 @@ test('cash export history rechecks access after a receivables grant is revoked',
   assert.equal((await saveExport(freezeKey)).json().data.resultId, first.resultId)
   assert.equal((await download(first.resultId, 'csv')).body, before)
 
-
+  const createGrant = await db.policyRule.findFirstOrThrow({ where: {
+    scopeId: team.id, resourceType: 'finance_cash', action: 'create',
+  } })
+  await deletePolicyRule(db, createGrant.id, org.id)
+  const readOnlyHistory = await readCashReport(db, actor, scope, period, { page: 1 })
+  assert.equal(readOnlyHistory.canExport, false)
+  assert.deepEqual(readOnlyHistory.exports.map(item => item.id), [first.resultId])
+  assert.equal((await download(first.resultId, 'csv')).body, before)
 })
 
 test('a receivables-only team creates its first cash book exactly once', { skip: !process.env.DATABASE_URL }, async t => {
-  const { db, project, org, user, actorFor, selectActor, grantReceivableReads, app, basePath, period, download } = await cashReportWorld(t)
+  const { db, project, org, user, actorFor, selectActor,
+    grantReceivableReads, app, basePath, period, download } = await cashReportWorld(t)
   const receivableTeam = await db.team.create({ data: { projectId: project.id } })
   const receivableScope = { organizationId: org.id, teamId: receivableTeam.id }
   await db.teamMember.create({ data: { teamId: receivableTeam.id, userId: user.id } })
