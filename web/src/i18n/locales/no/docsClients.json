@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Kjør lønn",
+    "steps": [
+      "Åpne ansattlisten under Økonomi. Legg inn ansattnummer og avtalevilkår med virkningsdato.",
+      "Start en lønnskjøring. Kontroller inntekt, trekk og arbeidsgiverbidrag for hver person. Oppgi kilden til beløp som legges inn manuelt.",
+      "En annen person godkjenner beløpene. Fullfør kjøringen for å utstede lønnsslipper. Rett en fullført kjøring ved å registrere differansen som en korreksjon."
+    ]
+  },
   "teamFinance": {
     "title": "Arbeid med teamets økonomi",
     "text": [

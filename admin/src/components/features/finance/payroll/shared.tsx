@@ -1,0 +1,89 @@
+import { useRef, useState, type ReactNode, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { PayrollCommand, PayrollHome } from '@nessie/schemas/finance-payroll-records'
+import { PAYROLL_PRECISION, PayrollCurrencySchema, type PayrollCurrency } from '@nessie/schemas/finance-payroll-records'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { formatExactCurrency } from '../../../../facades/finance-display-money'
+import { payrollError, usePayrollWriter } from '../../../../facades/finance-payroll/api'
+import { Skeleton } from '../../../primitives/Skeleton'
+import { Icon } from '../../../primitives/icons'
+import { ScreenHeader, type ScreenHeaderProps } from '../../../shared/ScreenHeader'
+import { PageBody } from '../../../shared/PageBody'
+
+export type PayrollSession = {
+  home: PayrollHome
+  canUse: () => boolean
+  refresh: () => void
+}
+export type Employee = PayrollHome['employees'][number]
+export const usePayrollCopy = () => useTranslation('financePayroll')
+export const control = 'admin-input min-h-11 min-w-0 w-full'
+export const button = 'admin-button admin-button-secondary'
+export const primary = 'admin-button admin-button-primary'
+export function PayrollPage({ title, back, children, actions }: {
+  title: string; back: string; children: ReactNode; actions?: ScreenHeaderProps['actions']
+}) {
+  const open = useOpenRoute()
+  return <div data-nessie-private="" className="flex h-full min-h-0 min-w-0 flex-col">
+    <ScreenHeader title={title} actions={actions} leading={<Icon name="credits" size="lg" />}
+      onBack={() => { void open(back) }} />
+    <PageBody>{children}</PageBody>
+  </div>
+}
+
+export function PayrollReadState({ error, retry, denied = false }: { error?: unknown; retry?: () => void; denied?: boolean }) {
+  const { t } = usePayrollCopy()
+  if (!denied && !error) return <Skeleton variant="list" />
+  return <div role="alert" className="grid justify-items-start gap-3">
+    <p>{t(denied || payrollError(error) === 'denied' ? 'denied' : 'unavailable')}</p>
+    {retry && <button className={button} onClick={retry}>{t('retry')}</button>}
+  </div>
+}
+
+export function Field({ label, children }: { label: string; children: ReactNode }) {
+  return <label className="grid min-w-0 gap-1 text-sm"><span>{label}</span>{children}</label>
+}
+export function CurrencyField({ value }: { value?: PayrollCurrency }) {
+  const { t } = usePayrollCopy()
+  return <Field label={t('currency')}><select className={control} name="currency" defaultValue={value ?? ''} required>
+    <option value="">{t('choose')}</option>{PayrollCurrencySchema.options.map(c => <option key={c}>{c}</option>)}
+  </select></Field>
+}
+export function Money({ amount, currency }: { amount: string; currency: PayrollCurrency }) {
+  const { i18n } = usePayrollCopy()
+  return <bdi className="tabular-nums">{formatExactCurrency(amount, currency, PAYROLL_PRECISION[currency], i18n.language)}</bdi>
+}
+export function useDateLabel() {
+  const { i18n } = usePayrollCopy()
+  return (date: string) => new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(date))
+}
+export function CommandForm({ session, make, saved, submit, children }: {
+  session: PayrollSession; make: (data: FormData) => PayrollCommand; saved: (id: string) => void
+  submit: string; children?: ReactNode
+}) {
+  const { t } = usePayrollCopy()
+  const write = usePayrollWriter()
+  const [error, setError] = useState('')
+  const [pending, setPending] = useState(false)
+  const busy = useRef(false)
+  const send = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (busy.current || !session.canUse()) return
+    busy.current = true
+    setPending(true)
+    setError('')
+    try {
+      const command = make(new FormData(event.currentTarget))
+      if (!session.home.allowedCommands.includes(command.action)) throw new Error('denied')
+      const receipt = await write(command, session.canUse)
+      if (session.canUse()) saved(receipt.id)
+    } catch (failure) { setError(payrollError(failure)) }
+    finally { busy.current = false; setPending(false) }
+  }
+  return <form className="grid max-w-2xl gap-4" onSubmit={send}>
+    <fieldset disabled={pending} className="grid gap-4">{children}</fieldset>
+    {error && <p role="alert">{t(error)}</p>}
+    <div><button type="submit" className={primary} disabled={pending}>{submit}</button></div>
+  </form>
+}
+export const stringField = (form: FormData, key: string) => String(form.get(key) ?? '').trim()

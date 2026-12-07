@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Launavinnsla",
+    "steps": [
+      "Opnaðu starfsmannalistann í fjármálahlutanum. Skráðu starfsmannanúmer og samningskjör ásamt gildistökudegi.",
+      "Hefðu launavinnslu. Farðu yfir tekjur, frádrátt og framlög vinnuveitanda fyrir hvern starfsmann. Skráðu heimild talna sem þú færir inn handvirkt.",
+      "Annar aðili samþykkir fjárhæðirnar. Ljúktu vinnslunni til að gefa út launaseðla. Leiðréttu lokna vinnslu með því að skrá mismuninn sem leiðréttingu."
+    ]
+  },
   "teamFinance": {
     "title": "Vinna með fjármál teymisins",
     "text": [

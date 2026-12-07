@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Rozliczanie wynagrodzeń",
+    "steps": [
+      "W Finansach otwórz listę pracowników. Dodaj numer pracownika i warunki umowy z datą obowiązywania.",
+      "Rozpocznij naliczanie płac. Sprawdź zarobki, potrącenia i składki pracodawcy dla każdej osoby. Podaj źródło kwot wpisanych ręcznie.",
+      "Kwoty zatwierdza inna osoba. Zakończ rozliczenie, aby wystawić paski płacowe. Błąd w zamkniętym okresie popraw przez wprowadzenie korekty na kwotę różnicy."
+    ]
+  },
   "teamFinance": {
     "title": "Praca z finansami zespołu",
     "text": [

@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Palkanlaskenta",
+    "steps": [
+      "Avaa talousosiossa palkansaajien luettelo. Lisää henkilönumero ja työsopimuksen ehdot voimaantulopäivineen.",
+      "Aloita palkka-ajo. Tarkista kunkin henkilön ansiot, vähennykset ja työnantajan maksut. Merkitse käsin syötettyjen summien lähde.",
+      "Toinen henkilö hyväksyy summat. Päätä ajo palkkalaskelmien antamiseksi. Korjaa päättynyt ajo kirjaamalla erotus korjauksena."
+    ]
+  },
   "teamFinance": {
     "title": "Tiimin talouden hallinta",
     "text": [

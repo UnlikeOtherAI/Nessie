@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Kør løn",
+    "steps": [
+      "Åbn medarbejderlisten under Økonomi. Tilføj medarbejdernummer og ansættelsesvilkår med gyldighedsdato.",
+      "Start en lønkørsel. Gennemgå løn, fradrag og arbejdsgiverbidrag for hver medarbejder. Angiv kilden til manuelt indtastede beløb.",
+      "En anden person godkender beløbene. Afslut kørslen for at udstede lønsedler. Ret en afsluttet kørsel med en korrektion på forskelsbeløbet."
+    ]
+  },
   "teamFinance": {
     "title": "Arbejd med teamets økonomi",
     "text": [

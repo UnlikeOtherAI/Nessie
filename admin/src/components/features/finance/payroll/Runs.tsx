@@ -1,0 +1,108 @@
+import { useState } from 'react'
+import { PayrollCurrencySchema } from '@nessie/schemas/finance-payroll-records'
+import type { PayrollDetail, PayrollPeriod } from '@nessie/schemas/finance-payroll-records'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { useTabParam } from '../../../../navigation/useTabParam'
+import { payrollPath, personPath, runPath, usePayrollRun } from '../../../../facades/finance-payroll/api'
+import { TabBar } from '../../../primitives/TabBar'
+import { DataTable } from '../../../shared/DataTable'
+import { PayrollImportHistory } from '../../../../pages/finance-payroll/PayrollImportPage'
+import { RunTotals } from './RunTotals'
+import { CommandForm, CurrencyField, Field, control, Money, PayrollPage, type PayrollSession,
+  stringField, useDateLabel, usePayrollCopy } from './shared'
+
+const tabs = ['runs', 'attention'] as const
+export function PayrollRuns({ session, adding }: { session: PayrollSession; adding?: boolean }) {
+  const { t } = usePayrollCopy()
+  const date = useDateLabel()
+  const open = useOpenRoute()
+  const [tab, select] = useTabParam('tab', tabs, 'runs')
+  const { periods, allowedCommands, employees } = session.home
+  const canAdd = allowedCommands.includes('period')
+  const missing = employees.filter(p => !p.terms.length)
+  const periodName = (p: PayrollPeriod) => [p.correctsPeriodId && t('correction'), date(p.startOn), '–', date(p.endOn)].filter(Boolean).join(' ')
+  if (adding) return <PayrollPage title={t('startRun')} back={payrollPath}>
+    {canAdd ? <CommandForm session={session} submit={t('startRun')} saved={id => { void open(runPath(id)) }}
+      make={form => ({ action: 'period', startOn: stringField(form, 'startOn'), endOn: stringField(form, 'endOn'),
+        payOn: stringField(form, 'payOn'), currency: PayrollCurrencySchema.parse(stringField(form, 'currency')) })}>
+      {['startOn', 'endOn', 'payOn'].map(key => <Field key={key} label={t(key)}>
+        <input type="date" required className={control} name={key} /></Field>)}
+      <CurrencyField />
+    </CommandForm> : <p>{t('denied')}</p>}
+  </PayrollPage>
+  return <PayrollPage title={t('payroll')} back="/finance" actions={canAdd ? [{ id: 'new', label: t('startRun'),
+    primary: true, priority: 1, onSelect: () => { void open(runPath('new')) } }] : []}>
+    <TabBar ariaLabel={t('payroll')} items={tabs.map(value => ({ value, label: t(value),
+      count: value === 'attention' && missing.length ? missing.length : undefined }))} value={tab} onChange={select} />
+    {tab === 'attention' ? <DataTable label={t('attention')} expandable={false} rows={missing} rowKey={p => p.id}
+      onRowClick={p => { void open(personPath(p.id)) }} columns={[
+        { key: 'number', header: t('payNumber'), render: p => p.employeeNumber },
+        { key: 'needed', header: t('status'), render: () => t('needsTerms') },
+      ]} empty={<p>{t('noAttention')}</p>} />
+      : <DataTable label={t('runs')} expandable={false} rows={periods} rowKey={p => p.id}
+        onRowClick={p => { void open(runPath(p.id)) }} columns={[
+          { key: 'period', header: t('period'), render: periodName },
+          { key: 'state', header: t('status'), render: p => t(p.status) },
+          { key: 'pay', header: t('payOn'), render: p => date(p.payOn) },
+        ]} empty={<p>{t('noRuns')}</p>} />}
+  </PayrollPage>
+}
+
+export function RunReview({ session, run, correct }: { session: PayrollSession; run: PayrollDetail; correct?: boolean }) {
+  const { t } = usePayrollCopy()
+  const date = useDateLabel()
+  const open = useOpenRoute()
+  const [review, setReview] = useState<{ action: 'approve' | 'finalize'; version: number } | null>(null)
+  const { allowedCommands, employees } = session.home
+  const route = runPath(run.id)
+  const title = [run.correctsPeriodId && t('correction'), date(run.startOn), '–', date(run.endOn)].filter(Boolean).join(' ')
+  const original = usePayrollRun(run.correctsPeriodId ?? undefined, run.status === 'draft' && !!run.correctsPeriodId)
+  const reviewTabs = ['people', 'totals', 'history'] as const
+  const [tab, select] = useTabParam('tab', reviewTabs, 'people')
+  const correctable = run.status === 'finalized' && !run.correctsPeriodId && allowedCommands.includes('correct')
+  const eligible = run.status === 'draft' && run.canApprove && allowedCommands.includes('approve') ? 'approve'
+    : run.status === 'approved' && allowedCommands.includes('finalize') ? 'finalize' : null
+  const entered = new Map(run.entries.map(entry => [entry.employeeId, entry]))
+  const rows = run.entries.map(entry => ({ id: entry.employeeId, number: entry.employeeNumber, entry }))
+  const missing = run.status === 'draft' && !run.correctsPeriodId
+    ? employees.filter(p => !entered.has(p.id) && p.terms.some(term => term.effectiveOn <= run.endOn && term.currency === run.currency))
+    : []
+  const originalPeople = original.data && original.canUse() ? original.data.entries.filter(e => !entered.has(e.employeeId))
+    .map(entry => ({ id: entry.employeeId, number: entry.employeeNumber, entry: undefined })) : []
+  const allRows = [...rows, ...originalPeople, ...missing.map(p => ({ id: p.id, number: p.employeeNumber, entry: undefined }))]
+  if (correct) return <PayrollPage back={route} title={t('correctRun')}>
+    {correctable ? <CommandForm session={session} submit={t('createCorrection')} make={form => ({
+      action: 'correct', periodId: run.id, version: run.version, reason: stringField(form, 'reason'),
+    })} saved={id => { void open(runPath(id)) }}>
+      <p>{title}</p><p>{t('correctionHelp')}</p>
+      <Field label={t('reason')}><input className={control} name="reason" required maxLength={250} /></Field>
+    </CommandForm> : <p>{t('denied')}</p>}
+  </PayrollPage>
+  return <PayrollPage back={payrollPath} title={title} actions={[
+    ...(eligible && run.entries.length ? [{ id: eligible, label: t(eligible), priority: 1, primary: true,
+      onSelect: () => setReview({ action: eligible, version: run.version }) }] : []),
+    ...(correctable ? [{ id: 'correct', label: t('correctRun'), priority: 2, onSelect: () => { void open(route + '/correct') } }] : []),
+    ...(run.status === 'draft' && allowedCommands.includes('entry') ? [{ id: 'import', label: t('import'), priority: 2,
+      onSelect: () => { void open(route + '/import') } }] : []),
+  ]}>
+    <p>{t(run.status)} · {t('payOn')} {date(run.payOn)} · {t('version', { version: run.version })}</p>
+    {run.correctsPeriodId && <div><p>{run.reason}</p><button className="admin-button admin-button-secondary"
+      onClick={() => { void open(runPath(run.correctsPeriodId!)) }}>{t('openOriginal')}</button></div>}
+    {run.status === 'draft' && !run.canApprove && allowedCommands.includes('approve') && run.entries.length > 0 && <p>{t('secondApprover')}</p>}
+    {review && (review.action !== eligible || run.version !== review.version ? <p role="alert">{t('changed')}</p> :
+      <CommandForm session={session} submit={t(review.action)} make={() => ({ ...review, periodId: run.id })}
+        saved={() => { setReview(null); session.refresh() }}>
+        <p>{t(review.action === 'approve' ? 'confirmApprove' : 'confirmFinish')}</p>
+        <button type="button" className="admin-button admin-button-secondary" onClick={() => setReview(null)}>{t('cancel')}</button>
+      </CommandForm>)}
+    <TabBar ariaLabel={t('period')} items={reviewTabs.map(value => ({ value, label: t(value) }))} value={tab} onChange={select} />
+    {tab === 'history' ? <PayrollImportHistory runId={run.id} /> : tab === 'totals' ? <RunTotals run={run} /> :
+    <DataTable expandable={false} label={t('peopleInRun')} rows={allRows} rowKey={p => p.id}
+      onRowClick={p => { void open(route + '/people/' + encodeURIComponent(p.id)) }} columns={[
+        { key: 'person', header: t('payNumber'), render: p => p.number },
+        { key: 'gross', header: t('gross'), render: p => p.entry ? <Money amount={p.entry.gross} currency={run.currency} /> : t('unknown') },
+        { key: 'net', header: t('net'), render: p => p.entry ? <Money amount={p.entry.net} currency={run.currency} /> : t('unknown') },
+        { key: 'state', header: t('status'), render: p => t(!p.entry ? 'needsDetails' : p.entry.source.kind === 'calculated' ? 'calculated' : 'entered') },
+      ]} empty={<p>{t('noEntries')}</p>} />}
+  </PayrollPage>
+}

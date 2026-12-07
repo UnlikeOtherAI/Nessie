@@ -1,4 +1,12 @@
 {
+  "financePayroll": {
+    "title": "Processar salários",
+    "steps": [
+      "Em Finanças, abra a lista de trabalhadores. Adicione o número de trabalhador e as condições do contrato com a data de início de vigência.",
+      "Inicie um processamento salarial. Verifique as remunerações, os descontos e as contribuições da entidade empregadora de cada pessoa. Registe a origem dos valores introduzidos manualmente.",
+      "Outra pessoa aprova os montantes. Conclua o processamento para emitir os recibos de vencimento. Para corrigir um período concluído, registe a diferença como correção."
+    ]
+  },
   "teamFinance": {
     "title": "Gerir as finanças da equipa",
     "text": [
