@@ -86,6 +86,13 @@ export const verifyAgentEdit = async ({ call, download, html, page, shots }) => 
   await page.getByText(`Version ${latest.versionNumber}`, { exact: true }).waitFor()
   assert.equal(await page.getByTestId('html-workbench').getAttribute('data-opened'), 'once')
   assert.match(await page.locator('.cm-content').innerText(), new RegExp(HEADING), 'the code shows it too')
+  // The designer's turn has ended when the message box invites the next request again.
+  await chat.getByPlaceholder('Describe what to change').waitFor({ timeout: 300_000 })
+  const overflow = await page.evaluate(() => {
+    const column = document.querySelector('.html-studio-chat')
+    return column.scrollWidth - column.clientWidth
+  })
+  assert.ok(overflow <= 1, 'the conversation stays inside its column')
   await page.screenshot({ path: join(shots, 'pane-agent-edit.png') })
   console.log(`knowledge-html e2e: the designer saved version ${latest.versionNumber}`)
 }

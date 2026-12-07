@@ -180,6 +180,7 @@
       "back": "Torna alla pagina",
       "privacy": "La tua chat è privata. Le modifiche salvate sono condivise con chi può aprire questo file.",
       "placeholder": "Descrivi cosa cambiare",
+      "empty": "Indica cosa cambiare e l’agente modifica la pagina. Salva ogni modifica come nuova versione.",
       "unsaved": "Le modifiche non salvate vengono salvate come nuova versione quando scrivi all’agente."
     },
     "find": {

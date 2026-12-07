@@ -180,6 +180,7 @@
       "back": "Zpět na stránku",
       "privacy": "Váš chat je soukromý. Uložené úpravy uvidí všichni, kdo mohou tento soubor otevřít.",
       "placeholder": "Popište, co se má změnit",
+      "empty": "Napište, co se má změnit, a agent stránku upraví. Každou změnu uloží jako novou verzi.",
       "unsaved": "Vaše neuložené změny se uloží jako nová verze, jakmile začnete psát agentovi."
     },
     "find": {

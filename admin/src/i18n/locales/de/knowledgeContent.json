@@ -180,6 +180,7 @@
       "back": "Zurück zur Seite",
       "privacy": "Dein Chat ist privat. Gespeicherte Änderungen sehen alle, die diese Datei öffnen können.",
       "placeholder": "Beschreibe, was sich ändern soll",
+      "empty": "Beschreibe, was sich ändern soll, und der Agent bearbeitet die Seite. Jede Änderung speichert er als neue Version.",
       "unsaved": "Deine nicht gespeicherten Änderungen werden als neue Version gespeichert, sobald du dem Agenten schreibst."
     },
     "find": {

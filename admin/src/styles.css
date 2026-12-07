@@ -7127,6 +7127,8 @@ select.admin-input.admin-input-compact {
   flex: 0 0 clamp(20rem, 36%, 28rem);
   min-height: 0;
   min-width: 0;
+  /* A long message wraps inside the column rather than widening it. */
+  overflow: hidden;
 }
 
 .html-studio-main {

@@ -129,7 +129,7 @@
         "如果你已有设计好的页面，请上传独立的 HTML 文件。若要绘制多个共享组件的页面，请选择线框图；线框图的页面使用 YAML 编写。两者都可以由代理为你编辑。",
         "文档在嵌入式预览中显示 HTML 样稿和线框图。HTML 文件有三种视图：<strong>Preview</strong> 显示页面，<strong>Code</strong> 在编辑器中显示其 HTML，<strong>Side by side</strong> 同时显示两者，并在你输入时实时更新页面。选择 <strong>Phone</strong> 可按手机宽度查看页面。",
         "要在不修改代码的情况下更改文字，请在 Preview 中按 <strong>Edit text</strong>，然后直接在页面上输入。<strong>Save version</strong> 会将你的修改保存为新版本，<strong>Discard</strong> 则会放弃这些修改。在你打开 <strong>Interactive preview</strong> 之前，JavaScript 保持关闭；开启后，会运行一个独立的 HTML 文件，你便可以试用其中的控件。",
-        "要让代理修改页面，请按 <strong>Edit with agent</strong> 并说明要更改什么。对话仅你可见。代理会将每次更改保存为新版本，所有能打开该文件的人都会看到。代理基于已保存的文件工作，因此请先保存或放弃你自己的更改。",
+        "要让代理修改页面，请在旁边的聊天框中写下你的需求。在宽屏上，聊天框默认在左侧打开；<strong>Chat</strong> 可隐藏或显示它。对话仅你可见。代理会将每次更改保存为新版本，所有能打开该文件的人都会看到。你未保存的更改会先被保存，因此代理会基于你所看到的内容工作。",
         "要更新现有样稿，请在文件菜单中选择 <strong>Upload new version…</strong>，然后选择修改后的 HTML 文件。文件链接和版本历史会保留。"
       ]
     },

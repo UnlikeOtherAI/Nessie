@@ -33,14 +33,18 @@ export const DesignConversation = ({ pageId, path, html = false, notice, onClose
         {notice}
       </p> : null}
     </>} />
-  return <div className="flex h-full min-h-0 flex-1 flex-col" data-testid="design-conversation">
+  return <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col" data-testid="design-conversation">
     {!conversation.data || conversation.isError ? header() : null}
     <QueryState query={conversation} loadingVariant="feed"
       loadingLabel={t('wireframe.openingChat')} errorLabel={t('wireframe.chatError')}>
       {() => conversation.data ? <ChannelWorkspace onRouteBack={onClose} scope={{
         channel: conversation.data.channel, threadId: conversation.data.threadId, agentId: conversation.data.agentId,
         wireframeContext: html ? { pageId, kind: 'html', shareEdits: true } : { pageId, path, shareEdits: true },
-        ...(html ? { placeholder: t('htmlWorkbench.agent.placeholder') } : {}),
+        ...(html ? { placeholder: t('htmlWorkbench.agent.placeholder'), emptyState: (
+          <div className="p-5">
+            <p className="admin-card p-4 text-sm text-[color:var(--tx3)]">{t('htmlWorkbench.agent.empty')}</p>
+          </div>
+        ) } : {}),
         header,
       }} /> : null}
     </QueryState>

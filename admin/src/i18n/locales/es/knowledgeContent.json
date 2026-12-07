@@ -180,6 +180,7 @@
       "back": "Volver a la página",
       "privacy": "Tu chat es privado. Las ediciones guardadas se comparten con quienes pueden abrir este archivo.",
       "placeholder": "Describe qué hay que cambiar",
+      "empty": "Di qué quieres cambiar y el agente editará la página. Guarda cada cambio como una versión nueva.",
       "unsaved": "Tus cambios sin guardar se guardan como una versión nueva cuando escribes al agente."
     },
     "find": {
