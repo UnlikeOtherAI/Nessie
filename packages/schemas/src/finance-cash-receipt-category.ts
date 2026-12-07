@@ -39,7 +39,7 @@ export type FinanceReceiptSuggestion = z.infer<typeof suggestion>
 
 /** Why no suggestion can be requested for an otherwise editable receipt. */
 export const FinanceReceiptSuggestionBlockSchema = z.enum([
-  'no_categories', 'no_model', 'model_cannot_read_images',
+  'no_categories', 'no_model', 'model_cannot_read_images', 'manual_xml',
 ])
 export type FinanceReceiptSuggestionBlock = z.infer<typeof FinanceReceiptSuggestionBlockSchema>
 

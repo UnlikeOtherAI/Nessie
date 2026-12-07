@@ -49,8 +49,9 @@ export function registerFinanceCashReportRoutes(
   app.post(path + '/month-end/:month/evidence', (request, reply) => run(request, reply, true, async (actor, protect) => {
     if (!parse(empty, request.query, reply)) return
     const params = parse(z.object({ month: accountantMonth }).strict(), request.params, reply)
+    if (!params) return
     const body = parse(z.object({ attachmentId: z.string().uuid(), ticketId: z.string().uuid() }).strict(), request.body, reply)
-    if (!params || !body) return
+    if (!body) return
     const files = deps.fileService
     if (!files) throw new FinanceCashError('not_found')
     return protect([...view, { resourceType: 'finance_cash', action: 'create' }], () =>

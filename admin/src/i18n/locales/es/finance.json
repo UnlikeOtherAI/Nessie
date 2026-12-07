@@ -399,6 +399,7 @@
       "noCategories": "Añade una categoría de gasto para recibir sugerencias para tus recibos.",
       "addCategories": "Añadir categorías",
       "noModel": "Este equipo no tiene configurado ningún modelo de IA, así que no hay sugerencia.",
+      "manualXml": "Selecciona manualmente la categoría de una factura XML.",
       "noPictures": "El modelo de IA del equipo no puede leer imágenes, así que no hay sugerencia.",
       "split": "Este gasto está dividido entre varias categorías. Cámbialas en la transacción.",
       "amountDiffers": "El archivo muestra {{read}}, pero el recibo se guardó con {{entered}}. Comprueba el importe.",

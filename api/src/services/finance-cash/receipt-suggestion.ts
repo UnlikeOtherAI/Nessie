@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { FINANCE_RECEIPT_SUGGESTION_CLAIM_MS, FinanceCashReceiptCategorySchema,
   type FinanceReceiptSuggestionBlock } from '@nessie/schemas/finance-cash-receipt-category'
+import { isFinanceReceiptXml } from '@nessie/schemas/finance-cash'
 import { isCreditsExhaustedError } from '@nessie/runtime'
 import type { PreparedFinanceNativeAccess } from '../finance-native-access.js'
 import { prepareCashActions } from './command-book.js'
@@ -41,9 +42,11 @@ async function loadSubject(db: Db, deps: ReceiptSuggestionDeps, scope: Scope, re
   if (!receipt) throw new FinanceCashError('not_found')
   const categories = await db.financeCashLabel.findMany({ where: activeExpenseCategories(bookId),
     orderBy: [{ nameKey: 'asc' }, { id: 'asc' }], select: { id: true, name: true } })
-  const model = await resolveReceiptModel(db, deps.config, scope)
+  const xml = isFinanceReceiptXml(receipt.mime)
+  const model = xml ? null : await resolveReceiptModel(db, deps.config, scope)
   let blocked: FinanceReceiptSuggestionBlock | null = null
   if (!categories.length) blocked = 'no_categories'
+  else if (xml) blocked = 'manual_xml'
   else if (!model) blocked = 'no_model'
   const expense = receipt.entries[0]
   const appliedIds = expense ? expense.classification?.categoryIds ?? []

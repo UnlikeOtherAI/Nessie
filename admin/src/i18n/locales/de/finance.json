@@ -399,6 +399,7 @@
       "noCategories": "Fügen Sie eine Ausgabenkategorie hinzu, um Vorschläge für Ihre Belege zu erhalten.",
       "addCategories": "Kategorien hinzufügen",
       "noModel": "Für dieses Team ist kein KI-Modell eingerichtet, daher gibt es keinen Vorschlag.",
+      "manualXml": "Wählen Sie die Kategorie für eine XML-Rechnung manuell aus.",
       "noPictures": "Das KI-Modell des Teams kann keine Bilder lesen, daher gibt es keinen Vorschlag.",
       "split": "Diese Ausgabe ist auf mehrere Kategorien aufgeteilt. Ändern Sie diese bei der Transaktion.",
       "amountDiffers": "Die Datei zeigt {{read}}, gespeichert wurde der Beleg aber mit {{entered}}. Prüfen Sie den Betrag.",

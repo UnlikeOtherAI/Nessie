@@ -1,10 +1,10 @@
 # Live expense receipts
 
-Open **Finance → Receipts** for the selected team. **Add receipt** accepts a PDF,
+Open **Finance → Receipts** for the selected team. **Add receipt** accepts XML, PDF,
 JPEG or PNG up to 10 MiB and requires the amount shown on the receipt. On a
 touch device, **Take a receipt photo** requests the rear camera through the
 system file picker. Camera availability depends on the device and browser.
-Check the photo preview or choose another original before submitting.
+Check the photo preview or choose another original before submitting. Enter the facts and choose a category manually for XML invoices. Nessie retains the original XML bytes for the monthly accountant package.
 
 **Read receipt details** sends the source to the team's configured reader only
 when requested. The form fills the printed merchant, date, currency, total and

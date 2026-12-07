@@ -399,6 +399,7 @@
       "noCategories": "Aggiungi una categoria di spesa per ricevere suggerimenti per le tue ricevute.",
       "addCategories": "Aggiungi categorie",
       "noModel": "Per questo team non è configurato alcun modello di IA, quindi non c’è un suggerimento.",
+      "manualXml": "Seleziona manualmente la categoria per una fattura XML.",
       "noPictures": "Il modello di IA del team non può leggere le immagini, quindi non c’è un suggerimento.",
       "split": "Questa spesa è suddivisa tra più categorie. Modificale nella transazione.",
       "amountDiffers": "Il file riporta {{read}}, ma la ricevuta è stata salvata con {{entered}}. Controlla l’importo.",
