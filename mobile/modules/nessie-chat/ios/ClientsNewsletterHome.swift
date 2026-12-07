@@ -150,7 +150,7 @@ private struct NewsletterPerformance: View {
             AxisGridLine()
             AxisValueLabel { if let rate = value.as(Double.self) { Text(rate, format: .percent) } }
           }
-        }.frame(height: 190)
+        }.frame(height: 190).accessibilityLabel(newsletterText("performance.trend"))
       }
       Section(newsletterText("performance.ranked")) {
         let avgOpen = NewsletterMetrics.average("opened", in:sent)

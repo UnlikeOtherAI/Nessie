@@ -78,7 +78,7 @@ private struct ClientsInboxQueue: View {
         TextField(inboxText("search.placeholder"), text: $search).submitLabel(.search)
           .onSubmit { filter("search", search.trimmingCharacters(in: .whitespacesAndNewlines)) }
         if !senders.isEmpty {
-          Button { composing = true } label: { Image(systemName: "square.and.pencil") }
+          Button { composing = true } label: { Image(systemName: "square.and.pencil").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()) }
             .accessibilityLabel(inboxText("newMessage")).buttonStyle(.borderless)
         }
       }

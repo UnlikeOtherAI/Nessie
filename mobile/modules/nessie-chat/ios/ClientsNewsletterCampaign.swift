@@ -202,7 +202,7 @@ struct NewsletterCampaign: View {
                 .foregroundStyle(by: .value(newsletterText("table.status"), newsletterText("report." + metric)))
             }
           }
-        }.frame(height: 160)
+        }.frame(height: 160).accessibilityLabel(newsletterText("report.firstDay"))
       }
     }
     if !data["links"].items.isEmpty {
