@@ -1,7 +1,7 @@
 import { Prisma } from '@prisma/client'
 import { writeAuditEntryInTransaction } from '@nessie/db'
 import type {
-  ResourceShareAccess,
+  BoardShareAccess,
   ResourceShareScope,
   ResourceShareStatus,
 } from '@nessie/schemas'
@@ -14,10 +14,10 @@ export type ResourceShareAuditActor = {
 }
 
 export type ResourceShareAuditRow = {
-  effectiveAccess: ResourceShareAccess | null
+  effectiveAccess: BoardShareAccess | null
   id: string
   projectId: string
-  proposedAccess: ResourceShareAccess
+  proposedAccess: BoardShareAccess
   recipientOrganizationId: string
   recipientTeamId: string
   revision: number
@@ -34,7 +34,7 @@ export type ResourceShareTransitionResult = {
 }
 
 export type ResourceShareAuditTransition = {
-  previousAccess: ResourceShareAccess | null
+  previousAccess: BoardShareAccess | null
   previousStatus: ResourceShareStatus | null
   reasonCode: string
 }

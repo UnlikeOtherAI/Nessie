@@ -18,6 +18,9 @@ export type ResourceShareScope = z.infer<typeof ResourceShareScopeSchema>
 export const ResourceShareAccessSchema = z.enum(['read', 'write'])
 export type ResourceShareAccess = z.infer<typeof ResourceShareAccessSchema>
 
+export const BoardShareAccessSchema = z.enum(['read', 'comment', 'contribute', 'write'])
+export type BoardShareAccess = z.infer<typeof BoardShareAccessSchema>
+
 export const ResourceShareStatusSchema = z.enum([
   'pending',
   'active',
@@ -52,13 +55,13 @@ export type ResourceShareViewCapabilities = z.infer<
 export const ResourceShareViewSchema = z
   .object({
     capabilities: ResourceShareViewCapabilitiesSchema,
-    effectiveAccess: ResourceShareAccessSchema.nullable(),
+    effectiveAccess: BoardShareAccessSchema.nullable(),
     expiresAt: TimestampSchema.nullable(),
     health: ResourceShareHealthSchema,
     healthReasonCode: ResourceShareHealthReasonCodeSchema.nullable(),
     healthRevision: z.number().int().min(1),
     id: ResourceShareIdSchema,
-    proposedAccess: ResourceShareAccessSchema,
+    proposedAccess: BoardShareAccessSchema,
     revision: z.number().int().min(1),
     scope: ResourceShareScopeSchema,
     status: ResourceShareStatusSchema,
@@ -84,9 +87,9 @@ const ResourceShareRecordBaseSchema = z
     recipientExternalOrgId: StableUoaReferenceSchema,
     recipientTeamId: TeamIdSchema,
     recipientExternalTeamId: StableUoaReferenceSchema,
-    proposedAccess: ResourceShareAccessSchema,
+    proposedAccess: BoardShareAccessSchema,
     proposedRevision: PositiveRevisionSchema,
-    effectiveAccess: ResourceShareAccessSchema.nullable(),
+    effectiveAccess: BoardShareAccessSchema.nullable(),
     effectiveRevision: PositiveRevisionSchema.nullable(),
     status: ResourceShareStatusSchema,
     revision: PositiveRevisionSchema,

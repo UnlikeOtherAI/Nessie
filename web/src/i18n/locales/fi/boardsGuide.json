@@ -39,7 +39,7 @@
     "title": "Taulun asetukset",
     "text": [
       "Avaa taulu ja valitse <strong>Määritä</strong> → <strong>Taulun asetukset…</strong>. Välilehdet ovat <strong>Yleiset</strong>, <strong>Sarakkeet</strong>, <strong>Seuraajat</strong>, <strong>Tunnisteet</strong>, <strong>Tyypit</strong> ja <strong>Yhdistetyt lähteet</strong>. Välilehdellä <strong>Yleiset</strong> nimeät taulun uudelleen, vaihdat sen kuvakkeen ja valitset <strong>Tee oletukseksi</strong>, jolloin projekti avautuu tälle taululle.",
-      "Avaa taulun asetuksista Jakaminen ja paina jakopainiketta. Valitse ikkunassa tiimi, johon kuulut, ja anna katselu- tai muokkausoikeus. Toista jokaiselle tiimille. Taulukossa näkyvät kaikki tiimit, joilla on pääsy tauluun. Vain alkuperäinen tiimi voi muuttaa tai poistaa oikeuden kyseisen tiimin riviltä. Vastaanottajat avaavat taulun kohdasta Projektit → Selaa kaikkia projekteja."
+      "Avaa taulun asetuksista Jakaminen ja valitse tiimi ja käyttöoikeus. Vaihtoehdot ovat katselu, katselu ja kommentointi, tikettien luonti ja itselle osoitettujen tikettien muokkaus sekä kaikkien muokattavien tikettien muokkaus. Omien tikettien oikeudella uusi tiketti osoitetaan sen luojalle. Kun vastuuhenkilö vaihtuu tai poistetaan, lukeminen ja kommentointi onnistuvat edelleen. Muuta tai poista oikeus tiimin riviltä. Jaettu taulu löytyy projektiluettelosta."
     ]
   },
   "columns": {
