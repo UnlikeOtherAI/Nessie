@@ -27,6 +27,9 @@ neither host's deployment credentials.
    Install `nessie-publish-main.{service,timer}` under `/etc/systemd/system`,
    run `systemctl daemon-reload` and `systemctl enable --now nessie-publish-main.timer`.
    Its journal gives the gate decision and CI run for each publication.
+5. In the repository's Forgejo Actions settings, disable the archived
+   `deploy.yml` workflow so new merges have a single deployment owner.
+   Keep `ci.yml` enabled. Earlier runs retain their original records.
 
 ## Production
 
