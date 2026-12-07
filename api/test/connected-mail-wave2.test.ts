@@ -25,6 +25,14 @@ const CHANNEL_ID = '88888888-8888-4888-8888-888888888888'
 const KEY = 'wave2-mail-test-secret'
 const ORIGIN_HEADERS = { origin: 'http://localhost:5455', 'content-type': 'application/json' }
 
+const knowledgeTeamRows = {
+  project: { findMany: async () => [{ id: PROJECT_ID, archivedAt: null }] },
+  agent: { findMany: async () => [] },
+  channelMember: { findMany: async () => [] },
+}
+
+const localEntitlements = async () => ({ kind: 'local', userId: USER_ID, organizationId: ORG_ID } as const)
+
 const actorContext = (): AuthorizedActionContext => ({
   actor: { actorId: USER_ID, actorType: 'user', roles: ['member'] },
   actionContext: { requestId: 'wave2-test' },
@@ -32,12 +40,14 @@ const actorContext = (): AuthorizedActionContext => ({
 })
 
 test('loadMailSendFiles resolves Knowledge markdown documents and refuses cross-team docs', async () => {
+  let spaceProjectId = PROJECT_ID
   const deps = {
     prisma: {
+      ...knowledgeTeamRows,
       organization: { findUnique: async () => ({ externalOrgId: null }) },
       organizationMember: { findFirst: async () => ({ role: 'member' }) },
       team: { findUnique: async () => ({ id: TEAM_ID, projectId: PROJECT_ID, organizationId: ORG_ID }) },
-      teamMember: { findFirst: async () => ({ role: 'member' }) },
+      teamMember: { findFirst: async () => ({ role: 'member' }), findMany: async () => [{ teamId: TEAM_ID }] },
       projectMember: { findMany: async () => [] },
       knowledgeSpace: { findFirst: async () => null },
     } as unknown as PrismaClient,
@@ -54,14 +64,14 @@ test('loadMailSendFiles resolves Knowledge markdown documents and refuses cross-
         userId: USER_ID,
         visibility: 'private',
         deletedAt: null,
-        latestVersion: { id: 'v1', pageId, versionNumber: 1, body: '# Quote\n$100', attachmentId: null, authorId: USER_ID, authorType: 'user', trust: 'user_authored', origin: 'user_authored', createdAt: new Date().toISOString() },
+        latestVersion: { basisScopes: [], disclosureSources: [], id: 'v1', pageId, versionNumber: 1, body: '# Quote\n$100', attachmentId: null, authorId: USER_ID, authorType: 'user', trust: 'user_authored', origin: 'user_authored', createdAt: new Date().toISOString() },
         publishedVersion: null,
         publishedVersionId: null,
       }),
       getSpace: async (_orgId: string, spaceId: string) => ({
         id: spaceId,
         organizationId: ORG_ID,
-        projectId: PROJECT_ID,
+        projectId: spaceProjectId,
         teamId: TEAM_ID,
         userId: spaceId === PRIVATE_SPACE_ID ? USER_ID : OTHER_USER_ID,
         visibility: 'private',
@@ -78,12 +88,7 @@ test('loadMailSendFiles resolves Knowledge markdown documents and refuses cross-
         updatedAt: new Date().toISOString(),
       }),
     },
-    resolveLiveEntitlements: async () => ({
-      organizationRole: 'member',
-      teamRole: 'member',
-      projectIds: new Set([PROJECT_ID]),
-      teamIds: new Set([TEAM_ID]),
-    }),
+    resolveLiveEntitlements: localEntitlements,
   }
 
   const files = await loadMailSendFiles(deps as never, actorContext(), {
@@ -92,14 +97,19 @@ test('loadMailSendFiles resolves Knowledge markdown documents and refuses cross-
   assert.equal(files.length, 1)
   assert.equal(files[0]!.filename, 'Pricing Sheet.md')
   assert.equal(files[0]!.bytes.toString('utf8'), '# Quote\n$100')
+  spaceProjectId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
+  await assert.rejects(loadMailSendFiles(deps as never, actorContext(), {
+    documentIds: ['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'],
+  }), /ATTACHMENTS_UNAVAILABLE/)
 })
 
 test('Wave 2 API routes: late undo returns 409 ALREADY_SENT, Save-to-Docs enforces Only-you guard, and Bridges enforce privacy', async () => {
   const actionId = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'
   const prisma = {
+    ...knowledgeTeamRows,
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: { findFirst: async () => ({ role: 'member' }) },
-    teamMember: { findFirst: async () => ({ role: 'member' }) },
+    teamMember: { findFirst: async () => ({ role: 'member' }), findMany: async () => [{ teamId: TEAM_ID }] },
     team: { findUnique: async () => ({ id: TEAM_ID, projectId: PROJECT_ID, organizationId: ORG_ID }) },
     projectMember: { findMany: async () => [] },
     commsConnection: {
@@ -143,7 +153,11 @@ test('Wave 2 API routes: late undo returns 409 ALREADY_SENT, Save-to-Docs enforc
         threads: [{ id: 'bbbbbbbb-cccc-4ddd-8eee-ffffffffffff' }],
       }),
     },
-    policyDecision: { findMany: async () => [] },
+    $queryRaw: async () => [{
+      id: '00000000-0000-4000-8000-000000000010', scope: 'organization', scopeId: ORG_ID,
+      resourceType: 'knowledge_page', action: 'create', effect: 'allow', priority: 10,
+      conditions: null, actorType: 'role', actorId: '*',
+    }],
   } as unknown as PrismaClient
 
   const app = Fastify()
@@ -177,12 +191,7 @@ test('Wave 2 API routes: late undo returns 409 ALREADY_SENT, Save-to-Docs enforc
         spaceId === SHARED_SPACE_ID ? mockSpace(SHARED_SPACE_ID, 'public') : mockSpace(PRIVATE_SPACE_ID, 'private'),
     },
     listAccessibleProjectIds: async () => [PROJECT_ID],
-    resolveLiveEntitlements: async () => ({
-      organizationRole: 'member',
-      teamRole: 'member',
-      projectIds: new Set([PROJECT_ID]),
-      teamIds: new Set([TEAM_ID]),
-    }),
+    resolveLiveEntitlements: localEntitlements,
     isJsonContentType: (req: { headers: Record<string, string | undefined> }) =>
       /^application\/json(?:;|$)/i.test(req.headers['content-type'] ?? ''),
     parseHeaderValue: (v: string | string[] | undefined) => (typeof v === 'string' ? v.trim() || undefined : undefined),
@@ -213,8 +222,8 @@ test('Wave 2 API routes: late undo returns 409 ALREADY_SENT, Save-to-Docs enforc
       headers: ORIGIN_HEADERS,
       payload: { spaceId: SHARED_SPACE_ID },
     })
-    // Knowledge policy check or Only-you confirmation blocks unconfirmed shared save cleanly (403 or 409).
-    assert.ok([403, 409].includes(personalSave.statusCode))
+    assert.equal(personalSave.statusCode, 409, personalSave.body)
+    assert.equal(personalSave.json().error.code, 'CONFIRM_SHARED_SPACE_REQUIRED')
 
     const zipCheck = new AdmZip()
     zipCheck.addFile('empty.txt', Buffer.from('ok'))

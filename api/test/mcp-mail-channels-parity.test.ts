@@ -213,12 +213,15 @@ const buildContext = (scopes: AgentAccessScope[], calls: Record<string, unknown>
   checkPolicy: async () => ({ allowed: true, policySource: 'default', reasonCode: 'ALLOWED' }),
   isProjectAccessibleToActor: async () => true,
   knowledge: {
-    buildViewer: async () => ({ userId: USER_ID, teamIds: [TEAM_ID], isOrganizationAdmin: false }),
+    buildViewer: async () => ({ userId: USER_ID, team: { teamId: TEAM_ID, projectIds: new Set([PROJECT_ID]),
+      agentIds: new Set(), archivedProjectIds: new Set() }, projectIds: new Set([PROJECT_ID]), bypass: false }),
     provider: {
       getSpace: async () => ({
         id: SPACE_ID,
         organizationId: ORG_ID,
-        visibility: 'team',
+        projectId: PROJECT_ID,
+        ownerAgentId: null,
+        visibility: 'project',
         userId: '99999999-0000-4000-8000-000000000000',
         memberUserIds: ['99999999-0000-4000-8000-000000000000'],
         memberAgentIds: [],
@@ -250,7 +253,7 @@ const buildContext = (scopes: AgentAccessScope[], calls: Record<string, unknown>
 const findMailTool = (name: string) => mailTools().find(tool => tool.name === name)!
 const findChannelTool = (name: string) => channelsInboxTools().find(tool => tool.name === name)!
 
-test('tools/list keeps 6-tool envelope while Mail (18) and Channels · Inbox (6) are discoverable', async () => {
+test('tools/list keeps the team and tool dispatch envelope while Mail (18) and Channels · Inbox (6) are discoverable', async () => {
   const context = buildContext(['mail_read', 'channels_read'])
   const server = buildNessieMcpServer({ teams: [], contextIn: async () => ({ context }) })
   const client = new Client({ name: 'parity-test', version: '1' })
@@ -263,6 +266,7 @@ test('tools/list keeps 6-tool envelope while Mail (18) and Channels · Inbox (6)
       listed.tools.map(t => t.name).sort(),
       [
         'nessie_team_list',
+        'nessie_team_target',
         'nessie_tool_run_delete',
         'nessie_tool_run_read',
         'nessie_tool_run_write',
