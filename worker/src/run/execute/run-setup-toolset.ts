@@ -283,7 +283,7 @@ export const admitRunToolset = async (
   // catalogue event; any other run is confined by its internal event, if any.
   const packageEditor = context.agent.systemSlug === 'wireframe-designer'
   const foreignToolsets: typeof runForeignToolsets = packageEditor
-    ? async () => confinedRunToolsets('This editor works only with the selected wireframe package.')
+    ? async () => confinedRunToolsets('This editor works only with the selected wireframe or HTML file.')
     : context.emailTriggerReply
     ? async () => confinedRunToolsets(EMAIL_REPLY_SCOPE_REFUSAL)
     : clientsReply ? (_actorContext, build) => runClientsReplyForeignToolsets(true, build)

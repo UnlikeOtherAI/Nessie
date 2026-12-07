@@ -100,10 +100,14 @@ export const applyPackageDelta = (current: DocumentPackage, delta: PackageDelta)
   return DocumentPackageSchema.parse(next)
 }
 
-/** The package editor's explicit shared-output intent, frozen with one composer send. */
+/**
+ * The design editor's explicit shared-output intent, frozen with one composer send.
+ * The document is a wireframe package unless `kind` says it is an HTML file, which has no `path`.
+ */
 export const WireframeAuthoringContextSchema = z.object({
   pageId: z.string().uuid(),
+  kind: z.literal('html').optional(),
   path: PackagePathSchema.optional(),
   shareEdits: z.literal(true),
-}).strict()
+}).strict().refine(context => !(context.kind && context.path), 'An HTML file has no package path')
 export type WireframeAuthoringContext = z.infer<typeof WireframeAuthoringContextSchema>

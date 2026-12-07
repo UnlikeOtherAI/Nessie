@@ -1,4 +1,5 @@
 import type { Prisma } from '@prisma/client'
+import { isHtmlFilePage } from './html-source.js'
 import type { KnowledgeInferenceOrigin } from '@nessie/schemas'
 
 import type { MarkdownAttachmentReader } from './markdown-projection.js'
@@ -97,7 +98,7 @@ export const notifyDocumentChange = async <T extends KnowledgePageRecord | null>
     await options.onPackageChanged?.({
       organizationId: page.organizationId, pageId: page.id, revision: page.revision,
     }).catch(() => undefined)
-  } else if (page?.kind === 'file' && /\.html?$/iu.test(page.title)) {
+  } else if (page && isHtmlFilePage(page)) {
     await options.onFileChanged?.({ organizationId: page.organizationId, pageId: page.id }).catch(() => undefined)
   }
   return page

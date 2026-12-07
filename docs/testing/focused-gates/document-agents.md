@@ -23,6 +23,41 @@ Run the existing `test:e2e:site-agent-editors` and workbook journey for their
 shared owners. These headless browser journeys stay local and never run in CI.
 See [the document contract](../../standards/document-agent-editing.md).
 
+## HTML file workbench
+
+The Preview, Code and Side by side views of an HTML file have three local
+checks. None runs in CI.
+
+- `pnpm --filter @nessie/admin exec node scripts/run-tests.mjs ui test/html-file-document.test.ts`
+  prepares one document twice and checks that its linked files are fetched
+  once, that a page edit is saved with its scripts, handlers and links put
+  back, and that a closed viewer leaves no object URL.
+- `pnpm --filter @nessie/admin test:e2e:knowledge-html-visual` drives the
+  workbench over mocked downloads at 1280 and 390 px: the three views, phone
+  width, **Edit text**, the interactive switch, Ctrl+S, **Discard**, find, a
+  read-only reader and the stacked phone layout. Set `CHROMIUM_PATH`. It uses a
+  dev server already on `NESSIE_ADMIN_PORT`, or starts one.
+- `pnpm --filter @nessie/admin test:e2e:knowledge-html` runs the same controls
+  in the real Documents pane against an API and a migrated `DATABASE_URL`, and
+  checks the stored bytes of each saved version.
+
+The designer's chat beside an HTML file has these, the first two without a browser:
+
+- `pnpm exec turbo run test:wireframe-packages --filter=@nessie/worker --filter=@nessie/knowledge --concurrency=1`
+  covers the designer's HTML edits (one match per edit, edits applied in
+  order, nothing saved when one misses, search in non-English text) and the
+  shared source reader (UTF-8 only, a kept byte order mark, the size limit, a
+  short read). The knowledge half needs `DATABASE_URL` for its package tests.
+- `pnpm --filter @nessie/admin exec node scripts/run-tests.mjs unit test/html-session.test.ts`
+  covers which version an open file shows: another writer's version is taken,
+  never under unsaved work, and never one the viewer has saved past.
+- `test:e2e:knowledge-html` also asks the designer for a change when
+  `NESSIE_MODEL_BASE_URL` names an OpenAI-compatible endpoint and
+  `NESSIE_MODEL_NAME` its model. It sends one request from the chat, waits for
+  the designer's version, checks that only the requested text changed and
+  that the open page shows it without a reload. A local model can take
+  minutes; `KNOWLEDGE_HTML_AGENT_TIMEOUT_MS` sets the wait.
+
 ## Local file upload command
 
 Run `node --test scripts/nessie-doc-upload.test.mjs` through Builderella.

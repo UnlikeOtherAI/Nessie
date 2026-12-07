@@ -10,7 +10,11 @@ export type WireframeConversationOwner = {
   pageId: string
 }
 
-/** Called only after the package's current write entitlement has been admitted. */
+/**
+ * One private thread per person and document the designer edits: a wireframe package or an HTML file.
+ * `wireframePackageId` is that document's id; the stored name predates HTML files.
+ * Called only after the document's current write entitlement has been admitted.
+ */
 export const ensureWireframeConversation = async (prisma: PrismaClient, input: WireframeConversationOwner) => {
   const home = await ensureGlobalAgentBootstrap(prisma, { ...input, blueprint: WIREFRAME_DESIGNER_BLUEPRINT })
   const threadId = await prisma.$transaction(async tx => {

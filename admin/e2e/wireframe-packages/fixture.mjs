@@ -118,7 +118,7 @@ export const installWireframeFixture = async (context, state,
       await publishPackage(state)
       return
     }
-    if (path === `/api/knowledge-base/pages/${documentId}/package/conversation`) {
+    if (path === `/api/knowledge-base/pages/${documentId}/design-conversation`) {
       return json({ agentId, channelId: ids.channel, threadId: ids.thread })
     }
     if (path === `/api/channels/${ids.channel}`) return json(channelEntry)

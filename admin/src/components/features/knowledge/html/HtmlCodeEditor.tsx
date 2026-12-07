@@ -1,0 +1,114 @@
+import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap } from '@codemirror/autocomplete'
+import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands'
+import { html } from '@codemirror/lang-html'
+import { bracketMatching, indentOnInput, indentUnit, syntaxHighlighting } from '@codemirror/language'
+import { highlightSelectionMatches, search, searchKeymap } from '@codemirror/search'
+import { Annotation, Compartment, EditorState } from '@codemirror/state'
+import {
+  EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutter, highlightSpecialChars,
+  keymap, lineNumbers,
+} from '@codemirror/view'
+import { useEffect, useRef, useState } from 'react'
+import { htmlCodeHighlight, htmlCodeTheme } from './html-code-theme'
+
+export type HtmlCodeEditorProps = {
+  ariaLabel: string
+  /** The person changed the text. Never called for a text the owner set. */
+  onChange: (value: string) => void
+  /** Ctrl+S or Cmd+S was pressed in the editor. */
+  onSave: () => void
+  /** The editor's own words (its Find bar), already in the reader's language. */
+  phrases: Record<string, string>
+  readOnly: boolean
+  /**
+   * Counts the times the owner replaced the text: Discard, or an edit made on
+   * the page. The editor owns its text between those, so a slow render can
+   * never write an older text back over newer typing.
+   */
+  revision: number
+  value: string
+}
+
+/** Marks a replacement made by the owner, which is not the person typing. */
+const fromOwner = Annotation.define<boolean>()
+
+/**
+ * The HTML source as a code editor: line numbers, syntax colours for the
+ * page's HTML, CSS and JavaScript, find and replace, undo, tag completion.
+ * It draws only the lines on screen, so a file of several megabytes opens and
+ * scrolls like a small one.
+ */
+export const HtmlCodeEditor = ({
+  ariaLabel, onChange, onSave, phrases, readOnly, revision, value,
+}: HtmlCodeEditorProps) => {
+  const host = useRef<HTMLDivElement>(null)
+  const editor = useRef<EditorView | null>(null)
+  const latest = useRef({ ariaLabel, onChange, onSave, phrases, readOnly, value })
+  latest.current = { ariaLabel, onChange, onSave, phrases, readOnly, value }
+  const applied = useRef(revision)
+  const [access] = useState(() => new Compartment())
+
+  useEffect(() => {
+    if (!host.current) return undefined
+    const start = latest.current
+    const view = new EditorView({
+      parent: host.current,
+      state: EditorState.create({
+        doc: start.value,
+        extensions: [
+          lineNumbers(),
+          highlightActiveLineGutter(),
+          highlightSpecialChars(),
+          history(),
+          drawSelection(),
+          indentOnInput(),
+          indentUnit.of('  '),
+          bracketMatching(),
+          closeBrackets(),
+          autocompletion(),
+          highlightActiveLine(),
+          highlightSelectionMatches(),
+          search({ top: true }),
+          EditorView.lineWrapping,
+          keymap.of([
+            { key: 'Mod-s', preventDefault: true, run: () => { latest.current.onSave(); return true } },
+            ...closeBracketsKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap, ...completionKeymap,
+            indentWithTab,
+          ]),
+          html(),
+          htmlCodeTheme,
+          syntaxHighlighting(htmlCodeHighlight),
+          EditorState.phrases.of(start.phrases),
+          EditorView.contentAttributes.of({ 'aria-label': start.ariaLabel }),
+          access.of(EditorState.readOnly.of(start.readOnly)),
+          EditorView.updateListener.of((update) => {
+            if (!update.docChanged) return
+            if (update.transactions.some((transaction) => transaction.annotation(fromOwner))) return
+            latest.current.onChange(update.state.doc.toString())
+          }),
+        ],
+      }),
+    })
+    editor.current = view
+    return () => {
+      view.destroy()
+      editor.current = null
+    }
+  }, [access])
+
+  useEffect(() => {
+    const view = editor.current
+    if (!view || applied.current === revision) return
+    applied.current = revision
+    view.dispatch({
+      annotations: fromOwner.of(true),
+      changes: { from: 0, insert: latest.current.value, to: view.state.doc.length },
+    })
+  }, [revision])
+
+  useEffect(() => {
+    editor.current?.dispatch({ effects: access.reconfigure(EditorState.readOnly.of(readOnly)) })
+  }, [access, readOnly])
+
+  return <div className="h-full min-h-0" data-testid="html-code-editor" ref={host} />
+}
