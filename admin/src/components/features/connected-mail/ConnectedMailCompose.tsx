@@ -1,6 +1,5 @@
 import { GmailDraftReadState } from './GmailDraftReadState'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import type {
   ConnectedMailAccountRecord,
   ConnectedMailMessage,
@@ -75,7 +74,6 @@ export const ConnectedMailCompose = ({
   onNewComposeReady, onOpenSettings, onSent, onStartNewEmail, onSwitchAccount,
   replyTo, replyMode = 'sender', replyReference,
 }: ConnectedMailComposeProps) => {
-  const { t } = useTranslation('mailConnections')
   const composerMedia = useEmailComposerMedia()
   const media = address.source === 'mailbox' ? composerMedia : undefined
   const { me } = useAuthSession()
