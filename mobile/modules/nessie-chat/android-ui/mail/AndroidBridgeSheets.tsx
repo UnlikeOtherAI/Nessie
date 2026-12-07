@@ -151,6 +151,7 @@ export function AndroidSendToFinanceSheet({
     attachments[0] ? `${attachments[0].messageId}:${attachments[0].index}` : '',
   )
   const [note, setNote] = useState('')
+  const [amount, setAmount] = useState('')
   const [busy, setBusy] = useState(false)
   const [needsConfirm, setNeedsConfirm] = useState(false)
   const [createdPath, setCreatedPath] = useState('')
@@ -173,6 +174,7 @@ export function AndroidSendToFinanceSheet({
         ...(folder ? { folder } : {}),
         messageId: selected.messageId,
         attachmentIndex: selected.index,
+        ...(amount.trim() ? { amount: amount.trim() } : {}),
         ...(note.trim() ? { note: note.trim() } : {}),
         ...(confirmSharedFinance ? { confirmSharedFinance: true } : {}),
       }))
@@ -198,12 +200,14 @@ export function AndroidSendToFinanceSheet({
         : <ChatButton palette={palette} title={t('Send to Finance')} emphasis
           disabled={busy || !selected} onPress={() => { void submit(needsConfirm) }} />}>
       <WorkspaceStatus palette={palette} problem={problem} pending={busy} />
-      <WorkspaceText palette={palette} muted>{t('PDF, JPEG, or PNG up to 5 MiB')}</WorkspaceText>
+      <WorkspaceText palette={palette} muted>{t('PDF, JPEG, or PNG up to 10 MiB')}</WorkspaceText>
       {needsConfirm ? (
         <PersonalConfirmationCard palette={palette} busy={busy}
           body={t('This attachment comes from an Only you personal mailbox. Confirm sending it to team Finance.')}
           onConfirm={() => { void submit(true) }} />
       ) : null}
+      <WorkspaceInput palette={palette} value={amount} onChangeText={setAmount}
+        placeholder={t('Amount (optional)')} keyboardType="decimal-pad" editable={!busy} />
       <WorkspaceInput palette={palette} value={note} onChangeText={setNote}
         placeholder={t('Description')} editable={!busy} />
       <View style={workspaceStyles.stack}>
