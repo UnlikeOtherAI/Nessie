@@ -1,5 +1,5 @@
 import { Readable } from 'node:stream'
-import { coreDocumentFilename, isAgentCoreDocumentPage, isKnowledgeConflictError, isMarkdownAttachment,
+import { coreDocumentFilename, isKnowledgeConflictError, isMarkdownAttachment,
   KnowledgeFileVersionConflictError, KnowledgeInferenceOriginError, MARKDOWN_IMPORT_MAX_BYTES } from '@nessie/knowledge'
 import { collectStream } from '@nessie/runtime'
 import { z } from 'zod'
@@ -11,7 +11,7 @@ import { resolveKnowledgeSpaceWrite } from '../../services/knowledge-space-write
 import { clientsCall } from '../clients-runtime.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolDefinition } from '../tool-context.js'
-import { coreDocumentEditRefusal, openMcpDocument } from './document-access.js'
+import { openMcpDocument, openMcpEditableDocument } from './document-access.js'
 import { MCP_ATTACHMENT_MAX_BYTES } from './task-activity.js'
 
 const base64 = z.string().max(Math.ceil(MCP_ATTACHMENT_MAX_BYTES / 3) * 4)
@@ -129,17 +129,12 @@ export const documentFileTools = (): McpToolDefinition[] => [
       + 'in nessie_agent_get) stay Markdown files of that name, and only a person who may edit the agent may save them.',
     inputSchema: { pageId: z.string().uuid(), baseVersionId: z.string().uuid(), contentBase64: base64 },
     run: async (context, input) => {
-      const admitted = await openMcpDocument(context, input.pageId as string, 'write')
+      const admitted = await openMcpEditableDocument(context, input.pageId as string)
       if ('error' in admitted) return admitted
       const { page } = admitted
       if (page.kind !== 'file') return { error: 'Use this document kind’s native editing tools.' }
       if (!context.fileService) return { error: 'File storage is unavailable.' }
-      // An agent's instructions take the agent page's edit authority, never the notebook's write access alone.
-      const core = await isAgentCoreDocumentPage(context.prisma, page.id)
-      if (core) {
-        const refusal = await coreDocumentEditRefusal(context, core)
-        if (refusal) return refusal
-      }
+      const { core } = admitted
       if (!page.latestVersion?.attachmentId || page.latestVersion.id !== input.baseVersionId) {
         return { error: 'The document changed. Read its current version again.', retryable: true }
       }
