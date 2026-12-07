@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import type { FinanceTableModel, FinanceTableRow } from '../../../lib/interface/catalogue.generated'
 import { DataTable } from '../../shared/DataTable'
-import './finance-controls.css'
 
 /** Cells follow the catalogue column order. The current page owns navigation and read admission. */
 export const FinanceDataTable = ({ model, onOpen, canOpen, openLabel, loading, expandable, layout, renderCell }: {
