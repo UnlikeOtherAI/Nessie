@@ -264,11 +264,25 @@ export const FileNodeViewer = ({
     },
   ]
 
+  // An HTML file is worked on in the whole pane. Its actions go in the header, where a wireframe's
+  // are, so no bar floats over the page and the pane keeps no room for one; its comments stay
+  // below, one press away.
+  const studio = Boolean(htmlPreview && downloadPath && version?.attachmentId)
+  const studioActions: PageHeaderAction[] = [...detailActions, {
+    icon: 'note',
+    id: 'html-comments',
+    label: t('comments'),
+    onSelect: () => document.getElementById('knowledge-comments-title')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+    priority: 45,
+  }]
+
   return (
     <KnowledgePane
         shareDocument={page ?? undefined}
+      actions={studio ? studioActions : undefined}
       bottomActionLabel={t('fileActions')}
-      bottomActions={detailActions}
+      bottomActions={studio ? undefined : detailActions}
       hideNavigation={hideNavigation}
       footer={workbookFile ? workbookPreview.footer
         : documentPreview ? <ReadableFilePagination controller={readableFile} /> : undefined}

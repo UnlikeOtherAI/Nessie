@@ -7124,11 +7124,44 @@ select.admin-input.admin-input-compact {
 .html-studio-chat {
   border-right: 1px solid var(--sep);
   display: flex;
-  flex: 0 0 clamp(20rem, 36%, 28rem);
+  flex: 0 0 var(--html-chat-width, 21rem);
+  flex-direction: column;
   min-height: 0;
   min-width: 0;
-  /* A long message wraps inside the column rather than widening it. */
+  /* The resize control overhangs this edge, so the column itself must not clip. */
+  position: relative;
+}
+
+/* A long message wraps inside the column rather than widening it. */
+.html-studio-chat-body {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
   overflow: hidden;
+}
+
+/* Over the file the chat needs its own way out; beside it, Chat in the bar is that. */
+.html-studio-chat-top {
+  align-items: center;
+  border-bottom: 1px solid var(--sep);
+  color: var(--tx2);
+  display: flex;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  gap: 0.5rem;
+  justify-content: space-between;
+  padding: 0.25rem 0.375rem 0.25rem 0.75rem;
+}
+
+.html-studio-notice {
+  background: var(--warning-soft);
+  border-bottom: 1px solid var(--sep);
+  color: var(--tx2);
+  font-size: 0.75rem;
+  margin: 0;
+  padding: 0.375rem 0.75rem;
 }
 
 .html-studio-main {
@@ -7162,8 +7195,8 @@ select.admin-input.admin-input-compact {
   border-bottom: 1px solid var(--sep);
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 0.75rem;
-  padding: 0.5rem var(--page-gutter);
+  gap: 0.375rem 0.5rem;
+  padding: 0.375rem 0.75rem;
 }
 
 .html-workbench-switch {
@@ -7192,18 +7225,6 @@ select.admin-input.admin-input-compact {
   font-size: 0.75rem;
   gap: 0.375rem;
   white-space: nowrap;
-}
-
-.html-workbench-status[data-state='unsaved'] {
-  color: var(--tx2);
-}
-
-.html-workbench-status[data-state='unsaved']::before {
-  background: var(--warning);
-  border-radius: 999px;
-  content: '';
-  height: 0.5rem;
-  width: 0.5rem;
 }
 
 .html-workbench-status[data-state='failed'] {
@@ -7248,32 +7269,64 @@ select.admin-input.admin-input-compact {
   border-bottom: 1px solid var(--sep);
 }
 
+/* The page and whatever it has to say about itself just now. */
+.html-workbench-page {
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+}
+
+.html-workbench-note {
+  background: var(--panel);
+  border: 1px solid var(--sep);
+  border-radius: 999px;
+  bottom: 0.75rem;
+  box-shadow: 0 3px 10px var(--scrim);
+  color: var(--tx2);
+  font-size: 0.75rem;
+  left: 50%;
+  margin: 0;
+  max-width: calc(100% - 1.5rem);
+  padding: 0.25rem 0.75rem;
+  pointer-events: none;
+  position: absolute;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+/* At full width the page takes the whole pane, edge to edge. */
 .html-preview-stage {
   background: var(--sb);
   display: flex;
+  flex: 1 1 0;
   justify-content: center;
   min-height: 0;
   min-width: 0;
-  padding: 0.75rem;
 }
 
 .html-preview-frame {
   background: #ffffff;
-  border: 1px solid var(--sep);
-  border-radius: var(--surface-radius);
   height: 100%;
   overflow: hidden;
   width: 100%;
 }
 
+/* At phone width it stands on the stage as a phone would. */
+.html-preview-stage[data-width='phone'] {
+  padding: 0.75rem;
+}
+
 .html-preview-stage[data-width='phone'] > .html-preview-frame {
+  border: 1px solid var(--sep);
+  border-radius: var(--surface-radius);
   max-width: 390px;
 }
 
 /* Text is being edited on the page: the frame wears a field's focus ring. */
 .html-preview-frame[data-editing] {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 
 @container html-workbench (min-width: 46rem) {
@@ -7295,11 +7348,11 @@ select.admin-input.admin-input-compact {
     display: none;
   }
 
-  .html-preview-stage {
+  .html-preview-stage[data-width='phone'] {
     padding: 0;
   }
 
-  .html-preview-frame {
+  .html-preview-stage[data-width='phone'] > .html-preview-frame {
     border: 0;
     border-radius: 0;
     max-width: none;

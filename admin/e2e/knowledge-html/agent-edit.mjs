@@ -30,6 +30,18 @@ export const verifyChatBesideFile = async ({ call, html, page, shots }) => {
     file: document.querySelector('.html-studio-main').getBoundingClientRect().left,
   }))
   assert.ok(edges.chat <= edges.file + 1, 'the chat is to the left of the file')
+  // The file's screen has one title and one Back; the chat adds neither, and takes a slim column.
+  assert.equal(await chat.getByRole('button', { name: /back/i }).count(), 0, 'the chat has no Back of its own')
+  const layout = await page.evaluate(() => {
+    const box = (selector) => document.querySelector(selector).getBoundingClientRect()
+    return { bar: box('.html-workbench-bar').height, chat: box('.html-studio-chat').width,
+      frame: box('.html-preview-frame'), page: box('.html-workbench-page'), studio: box('.html-studio'),
+      body: document.querySelector('.html-studio').closest('.admin-page-body').getBoundingClientRect() }
+  })
+  assert.ok(layout.bar < 56, `the bar is one row (${layout.bar}px)`)
+  assert.ok(layout.chat <= 340, `the chat starts slim (${layout.chat}px)`)
+  assert.ok(Math.abs(layout.frame.width - layout.page.width) < 1, 'the page fills its pane edge to edge')
+  assert.ok(Math.abs(layout.studio.height - layout.body.height) < 2, 'the file takes the whole height of the pane')
 
   // Chat in the bar puts it away and brings it back, and the file takes the room.
   const toggle = page.getByTestId('html-chat-toggle')
@@ -46,7 +58,7 @@ export const verifyChatBesideFile = async ({ call, html, page, shots }) => {
   await page.keyboard.press('ControlOrMeta+End')
   await page.keyboard.type('<!-- checked by hand -->')
   await page.getByText(/^Unsaved changes/).waitFor()
-  await chat.getByText(/saved as a new version/).waitFor()
+  await page.getByTestId('design-conversation-notice').getByText(/saved as a new version/).waitFor()
   await chat.getByRole('textbox').last().click()
   const saved = await versionAfter(call, html, before, 30_000, 'turning to the chat saved no version')
   assert.equal(saved.authorType, 'user')
@@ -96,7 +108,8 @@ export const verifyAgentEdit = async ({ call, download, html, page, shots }) => 
     throw error
   }
   const overflow = await page.evaluate(() => {
-    const column = document.querySelector('.html-studio-chat')
+    // The body clips; the column itself lets its resize control overhang the edge.
+    const column = document.querySelector('.html-studio-chat-body')
     return column.scrollWidth - column.clientWidth
   })
   assert.ok(overflow <= 1, 'the conversation stays inside its column')
@@ -114,12 +127,12 @@ export const verifyChatOnPhone = async ({ page, shots }) => {
   await page.screenshot({ path: join(shots, 'pane-phone.png') })
   await toggle.click()
   const chat = page.getByTestId('design-conversation')
-  await chat.getByText(/Your chat is private/).waitFor({ timeout: 60_000 })
+  await chat.getByRole('textbox').last().waitFor({ timeout: 60_000 })
   assert.equal(await studio.getAttribute('data-chat'), 'cover')
   assert.equal(await page.getByTestId('html-workbench').isVisible(), false, 'the chat covers the file')
   assert.equal(await page.getByTestId('html-workbench').count(), 1, 'and the file stays mounted under it')
   await page.screenshot({ path: join(shots, 'pane-chat-phone.png') })
-  await chat.getByRole('button', { name: 'Back to page' }).click()
+  await page.getByRole('button', { name: 'Back to page' }).click()
   await chat.waitFor({ state: 'detached' })
   assert.equal(await page.getByTestId('html-workbench').isVisible(), true)
   await page.setViewportSize(WIDE)
