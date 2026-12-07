@@ -149,7 +149,8 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
     {run.taxPayOn && run.taxPayOn !== run.payOn && <p>{t('taxPayOn')} · {date(run.taxPayOn)}</p>}
     {run.correctsPeriodId && <div><p>{run.reason}</p><button className="admin-button admin-button-secondary"
       onClick={() => { void open(runPath(run.correctsPeriodId!)) }}>{t('openOriginal')}</button></div>}
-    <RunGuidance run={run} commands={allowedCommands} needsPreparation={run.outstandingPeople.length > 0} />
+    {!!run.staleTermEmployeeIds?.length && <p role="status">{t('staleRunTermsHelp')}</p>}
+    <RunGuidance run={run} commands={allowedCommands} needsPreparation={run.outstandingPeople.length > 0 || !!run.staleTermEmployeeIds?.length} />
     {run.outstandingPeople.length > 0 && <p role="status">{t('outstanding', { count: run.outstandingPeople.length })}</p>}
     {review && (review.action !== eligible || run.version !== review.version ? <p role="alert">{t('changed')}</p> :
       <CommandForm session={session} submit={t(review.action)} make={() => ({ ...review, periodId: run.id })}
@@ -178,6 +179,7 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
         { key: 'net', align: 'right', header: t('net'), render: p =>
           p.entry ? <Money amount={p.entry.net} currency={run.currency} /> : missingAmount },
         { key: 'state', header: t('status'), render: p => {
+          if (run.staleTermEmployeeIds?.includes(p.id)) return <Pill size="sm" tone="warning">{t('staleRunTerms')}</Pill>
           if (p.entry) return t(p.entry.source.kind === 'calculated' ? 'calculated' : 'entered')
           if (run.correctsPeriodId) return t('noAdjustment')
           const person = outstanding.get(p.id) ?? excluded.get(p.id)

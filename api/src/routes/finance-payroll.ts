@@ -7,6 +7,7 @@ import { readPayrollSetup, savePayrollSetup } from '../services/payroll-setup/se
 import { savePayroll } from '../services/finance-payroll/command.js'
 import { payrollAccess, payrollHome, payrollPeriod, readPayslip } from '../services/finance-payroll/read.js'
 import { readablePayslip } from '../services/finance-payroll/payslip-view.js'
+import { readDatedTermsImpact, readTermImpact } from '../services/finance-payroll/terms.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import { registerPayrollCalculationRoutes } from './finance-payroll-calculation.js'
 import { registerPayrollImport } from './payroll-import.js'
@@ -54,6 +55,19 @@ export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps) {
     if (!parse(empty, request.query, reply)) return
     const body = parse(PayrollRequestSchema, request.body, reply)
     if (body) return savePayroll(deps.prisma, actor, body, deps.uoaAssuranceResolver)
+  }))
+  const dateQuery = z.object({ effectiveOn: z.string().date() }).strict()
+  app.get(base + '/people/:id/terms/impact', (request, reply) => run(request, reply, false, async actor => {
+    const path = parse(params, request.params, reply)
+    const query = parse(dateQuery, request.query, reply)
+    if (path && query) return readDatedTermsImpact(deps.prisma, actor, path.id, query.effectiveOn)
+  }))
+  const termParams = params.extend({ termId: z.string().uuid() })
+  const termQuery = z.object({ effectiveOn: z.string().date().optional() }).strict()
+  app.get(base + '/people/:id/terms/:termId/impact', (request, reply) => run(request, reply, false, async actor => {
+    const path = parse(termParams, request.params, reply)
+    const query = parse(termQuery, request.query, reply)
+    if (path && query) return readTermImpact(deps.prisma, actor, path.id, path.termId, query.effectiveOn)
   }))
   app.get(base + '/periods/:id', (request, reply) => run(request, reply, false, async actor => {
     const path = parse(params, request.params, reply)

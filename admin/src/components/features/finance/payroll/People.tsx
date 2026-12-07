@@ -1,22 +1,22 @@
-import { FinanceInput } from '../FinanceDateInput'
+import { Section } from '../../../shared/PageBody'
 import { PayrollTimeDoorway } from '../payroll-time/PayrollTimePage'
 import { useState } from 'react'
-import { PayrollCurrencySchema } from '@nessie/schemas/finance-payroll-records'
+import { useSearchParams } from 'react-router-dom'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { payrollPath, personPath } from '../../../../facades/finance-payroll/api'
 import { TabBar } from '../../../primitives/TabBar'
 import { Pill } from '../../../primitives/Pill'
 import { DataTable } from '../../../shared/DataTable'
-import { Section } from '../../../shared/PageBody'
 import { useFullTeamRoster } from '../../../../facades/users/team-members'
 import { payrollPersonLabel } from '../../../../facades/finance-payroll/person-label'
 import { PayrollMemberPicker } from './PayrollMemberPicker'
 import { StaffPayrollDetails } from './StaffPayrollDetails'
 import { CountryFacts } from './CountryFacts'
-import { CommandForm, control, CurrencyField, EmployerDoorway, EmployerField,
-  type Employee, Field, Money, PayrollPage, type PayrollSession,
-  stringField, useDateLabel, usePayrollCopy } from './shared'
+import { TermsHistory, type TermsMode } from './Terms'
+import { CommandForm, control, EmployerDoorway, EmployerField,
+  type Employee, Field, PayrollPage, type PayrollSession,
+  stringField, usePayrollCopy } from './shared'
 
 const tabs = ['contract', 'tax'] as const
 export function PayrollPeople({ session, person, adding = false }: { session: PayrollSession;
@@ -24,9 +24,21 @@ export function PayrollPeople({ session, person, adding = false }: { session: Pa
   const { t } = usePayrollCopy()
   const open = useOpenRoute()
   const [search, setSearch] = useState('')
-  const [editing, setEditing] = useState(false)
-  const [tab, select] = useTabParam('tab', tabs, 'contract')
-  const date = useDateLabel()
+  const [tab, select, , updateSearch] = useTabParam('tab', tabs, 'contract', { clears: ['change', 'reviewTerm'] })
+  const [searchParams] = useSearchParams()
+  const mode = searchParams.get('change')
+  const reviewTerm = searchParams.get('reviewTerm')
+  const choose = (next: TermsMode | null) => updateSearch(params => {
+    if (next) {
+      params.set('change', next)
+      params.delete('reviewTerm')
+    } else params.delete('change')
+  })
+  const review = (id: string | null) => updateSearch(params => {
+    params.delete('change')
+    if (id) params.set('reviewTerm', id)
+    else params.delete('reviewTerm')
+  })
   const list = payrollPath + '/people'
   const canAdd = session.home.allowedCommands.includes('employee')
   const roster = useFullTeamRoster(session.home.teamId, 'ACTIVE', !!person?.uoaSubject)
@@ -56,33 +68,28 @@ export function PayrollPeople({ session, person, adding = false }: { session: Pa
     <DataTable label={t('people')} expandable={false} rows={people}
       rowKey={p => p.id} onRowClick={p => { void open(personPath(p.id)) }} columns={[
         { key: 'number', header: t('personAndNumber'), render: p => payrollPersonLabel(p) },
-        { key: 'contract', header: t('jobTitle'), render: p => p.terms[0]?.jobTitle ??
+        { key: 'contract', header: t('jobTitle'), render: p => p.terms.find(term => !term.superseded)?.jobTitle ??
           <Pill size="sm" tone="warning">{t('needsDetails')}</Pill> },
         ...(singleEmployer ? [] : [{ key: 'employer', header: t('employer'), render: (p: Employee) =>
           session.home.employers.find(e => e.id === p.employerId)?.legalName ?? '—' }]),
       ]} empty={<p>{t(search ? 'noMatches' : 'noPeople')}</p>} />
   </PayrollPage>
   const edit = session.home.allowedCommands.includes('terms')
-  return <PayrollPage title={payrollPersonLabel(person)} back={list} actions={edit && tab === 'contract' && !editing ? [{
-    id: 'terms', label: t('changeTerms'), priority: 1, onSelect: () => setEditing(true),
-  }] : []}>
+  const actions = edit && tab === 'contract' && mode !== 'dated' && mode !== 'terms' ? [
+    { id: 'terms', label: t('changeTerms'), priority: 1, onSelect: () => choose('dated') },
+    ...(person.terms.length ? [{ id: 'fix-terms', label: t('termsFix'), priority: 2, onSelect: () => choose('terms') }] : []),
+  ] : []
+  return <PayrollPage title={payrollPersonLabel(person)} back={list} actions={actions}>
     <StaffPayrollDetails key={person.id} session={session} person={person} />
     <TabBar ariaLabel={t('people')} items={tabs.map(value => ({ value, label: t(value) }))} value={tab} onChange={select} />
     {tab === 'tax' ? <CountryFacts person={person} session={session} /> : <>
-      {editing && edit ? <TermsForm person={person} session={session} close={() => setEditing(false)} /> : null}
       <PersonName key={person.id + ':' + (person.payslipName ?? '')} person={person} session={session} />
-      <PersonMember key={person.id + ':' + (person.uoaSubject ?? '')} person={person} session={session} name={displayName(person)} />
-      <Section title={t('contract')}>
-        <PayrollTimeDoorway employeeId={person.id} />
-        <DataTable label={t('contract')} expandable={false} rows={person.terms} rowKey={term => term.id} columns={[
-          { key: 'from', header: t('from'), render: term => date(term.effectiveOn) },
-          { key: 'job', header: t('jobTitle'), render: term => term.jobTitle },
-          { key: 'department', header: t('department'), render: term => term.departmentName ?? t('unassigned') },
-          { key: 'amount', align: 'right', header: t('basePay'), render: term => <Money amount={term.basePay} currency={term.currency} /> },
-          { key: 'frequency', header: t('frequency'), render: term => t(term.frequency) },
-          { key: 'country', header: t('country'), render: term => term.country },
-        ]} empty={<p>{t('needsTerms')}</p>} />
-      </Section>
+      <PersonMember key={person.id + ':' + (person.uoaSubject ?? '')} person={person}
+        session={session} name={displayName(person)} />
+      <PayrollTimeDoorway employeeId={person.id} />
+      <TermsHistory key={person.id} person={person} session={session}
+        mode={edit && (mode === 'dated' || mode === 'terms') ? mode : null} choose={choose}
+        reviewed={person.terms.find(term => term.id === reviewTerm)} review={review} />
     </>}
   </PayrollPage>
 }
@@ -135,31 +142,4 @@ function PersonMember({ person, session, name }: { person: Employee; session: Pa
         onClick={() => { setSelected(current); setEditing(true) }}>{t('changeMember')}</button>}
     </div>}
   </Section>
-}
-
-function TermsForm({ person, session, close }: { person: Employee; session: PayrollSession; close: () => void }) {
-  const { t } = usePayrollCopy()
-  const last = person.terms[0]
-  const employer = session.home.employers.find(e => e.id === person.employerId)
-  return <CommandForm session={session} submit={t('saveTerms')} saved={() => { close(); session.refresh() }}
-    make={form => ({ action: 'terms', employeeId: person.id, jobTitle: stringField(form, 'title'),
-      effectiveOn: stringField(form, 'from'), country: employer?.country ?? stringField(form, 'country').toUpperCase(),
-      departmentId: stringField(form, 'department') || null,
-      currency: PayrollCurrencySchema.parse(stringField(form, 'currency')),
-      frequency: stringField(form, 'frequency') === 'weekly' ? 'weekly' : 'monthly', basePay: stringField(form, 'amount') })}>
-    <Field label={t('from')}><FinanceInput required type="date" name="from" /></Field>
-    <Field label={t('jobTitle')}><input className={control} required name="title" maxLength={150} defaultValue={last?.jobTitle} /></Field>
-    <Field label={t('countryCode')}><input className={control} required name="country" pattern="[a-zA-Z]{2}"
-      maxLength={2} readOnly={!!employer} defaultValue={employer?.country ?? last?.country} /></Field>
-    {employer && <Field label={t('department')}><select name="department" className={control} defaultValue={last?.departmentId ?? ''}>
-      <option value="">{t('unassigned')}</option>
-      {employer.departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
-    </select></Field>}
-    <CurrencyField value={last?.currency} />
-    <Field label={t('frequency')}><select className={control} name="frequency" required defaultValue={last?.frequency ?? ''}>
-      <option value="">{t('choose')}</option>{['weekly', 'monthly'].map(f => <option key={f} value={f}>{t(f)}</option>)}
-    </select></Field>
-    <Field label={t('basePay')}><input className={control} required name="amount" inputMode="decimal" defaultValue={last?.basePay} /></Field>
-    <button type="button" className="admin-button admin-button-secondary" onClick={close}>{t('cancel')}</button>
-  </CommandForm>
 }

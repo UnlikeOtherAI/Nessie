@@ -10,7 +10,7 @@ import { Field, control, PayrollReadState, primary, type Employee, type PayrollS
 export function CountryFacts({ person, session }: { person: Employee; session: PayrollSession }) {
   const { t } = usePayrollCopy()
   const [asOf, setAsOf] = useState(() => new Date().toLocaleDateString('en-CA'))
-  const hasTerm = person.terms.some(term => term.effectiveOn <= asOf)
+  const hasTerm = person.terms.some(term => !term.superseded && term.effectiveOn <= asOf)
   const read = usePayrollFacts(person.id, asOf, hasTerm)
   return <>
     <Field label={t('from')}><FinanceInput type="date" value={asOf} required onChange={e => setAsOf(e.target.value)} /></Field>

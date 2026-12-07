@@ -33,7 +33,7 @@ export async function runParticipation(tx: Tx, period: PayrollPeriod, enteredEmp
   }
   const people = await tx.payrollEmployee.findMany({
     where: { bookId: period.bookId, employerId: period.employerId, id: { notIn: enteredEmployeeIds } },
-    select: { id: true, employeeNumber: true, terms: { where: { effectiveOn: { lte: period.endOn } },
+    select: { id: true, employeeNumber: true, terms: { where: { supersededAt: null, effectiveOn: { lte: period.endOn } },
       orderBy: { effectiveOn: 'desc' }, take: 1, select: { id: true, currency: true, departmentId: true } } },
     orderBy: [{ employeeNumber: 'asc' }, { id: 'asc' }],
   })
@@ -72,8 +72,8 @@ export async function updateParticipation(tx: Tx, bookId: string,
 
 export async function canSignRun(tx: Tx, period: PayrollPeriod, actorId: string,
   input: { limit: string[] | null; departmentIds: (string | null)[]; signed: string[];
-    outstanding: number; entryCount: number; permitted: boolean }) {
-  const ready = period.status === 'draft' && input.entryCount > 0 && !input.outstanding
+    staleTerms?: number; outstanding: number; entryCount: number; permitted: boolean }) {
+  const ready = period.status === 'draft' && input.entryCount > 0 && !input.outstanding && !input.staleTerms
     && approvalCoverage(input.departmentIds, input.limit, input.signed).eligible.length > 0
   const needsOtherApprover = ready && period.secondApprover && await wasPreparedBy(tx, period.bookId, period.id, actorId)
   return { canApprove: ready && input.permitted && !needsOtherApprover, needsOtherApprover }

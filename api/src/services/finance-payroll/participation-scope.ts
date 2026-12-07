@@ -18,7 +18,7 @@ export async function departmentPeriods(tx: Tx, scope: Scope, limits: string[], 
       OR (p.status = 'draft' AND p.corrects_period_id IS NULL AND EXISTS (
         SELECT 1 FROM payroll_employees e JOIN LATERAL (
           SELECT t.currency, t.department_id FROM payroll_terms t WHERE t.employee_id = e.id
-          AND t.effective_on <= p.end_on ORDER BY t.effective_on DESC LIMIT 1
+          AND t.superseded_at IS NULL AND t.effective_on <= p.end_on ORDER BY t.effective_on DESC LIMIT 1
         ) current_term ON current_term.currency = p.currency AND current_term.department_id IN (${departments})
         WHERE e.book_id = b.id AND e.employer_id IS NOT DISTINCT FROM p.employer_id)))`
   return rows.map(row => row.id)

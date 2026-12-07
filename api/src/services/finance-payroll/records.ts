@@ -7,11 +7,7 @@ import { PayrollCurrencySchema, PAYROLL_PRECISION, type PayrollCurrency, Payroll
   type PayrollLine } from '@nessie/schemas/finance-payroll-records'
 import { decimalUnits, formatFinanceUnits } from '../finance-money/exact.js'
 
-<<<<<<< HEAD
-type PayrollFailure = 'not_found' | 'incomplete' | 'exclusion_has_time' | 'invalid' | 'conflict' | 'integrity' | 'second_approver' | 'time_department_change' | 'own_payslip'
-=======
-type PayrollFailure = 'not_found' | 'invalid' | 'conflict' | 'integrity' | 'second_approver' | 'time_department_change' | 'member_linked'
->>>>>>> 04fbd2be89 (Enforce one payroll member per employer and verify roster authority)
+type PayrollFailure = 'not_found' | 'incomplete' | 'exclusion_has_time' | 'invalid' | 'conflict' | 'integrity' | 'second_approver' | 'time_department_change' | 'own_payslip' | 'member_linked'
 export class PayrollError extends Error {
   constructor(readonly reason: PayrollFailure) { super(reason) }
 }
