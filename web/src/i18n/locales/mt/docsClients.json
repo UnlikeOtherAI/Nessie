@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "Waqqaf l-impjegaturi u d-dipartimenti",
+    "text": [
+      "Taħt <strong>Amministrazzjoni › Finanzi › Impjegaturi u dipartimenti</strong>, żid impjegatur u agħżel il-pajjiż tiegħu qabel iddaħħal id-dettalji legali. Taħt <strong>Pagi</strong>, agħżel id-data tad-dħul fis-seħħ u indika jekk hemmx bżonn l-approvazzjoni ta’ persuna oħra. Żid id-dipartimenti u l-kodiċijiet tal-ispejjeż tagħhom."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Irreġistra s-sigħat tax-xogħol u l-assenzi",
+    "text": [
+      "Taħt <strong>Finanzi › Pagi › Ħin tax-xogħol u assenzi</strong>, agħżel perjodu tal-pagi u persuna. Irreġistra s-sigħat jew il-leave għal kull ġurnata. Iċċekkja u approva r-reġistrazzjonijiet qabel tużahom fil-kalkolu tal-pagi.",
+      "Biex tirreġistra s-sigħat tiegħek, iftaħ <strong>Finanzi › Il-paga u l-ispejjeż tiegħi › Ħin tax-xogħol u assenzi</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Importa impjegati jew ammonti tal-pagi",
+    "text": [
+      "Taħt <strong>Impjegati fuq il-lista tal-pagi</strong>, agħżel <strong>Importa impjegati</strong>. Biex iġġib l-ammonti mingħand il-fornitur tal-pagi, iftaħ abbozz tal-kalkolu tal-pagi u agħżel <strong>Importa ammonti</strong>. Qabbel il-kolonni, iċċekkja r-ringieli u applika l-importazzjoni."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Ara r-rendikonti tal-paga tiegħek",
+    "text": [
+      "Taħt <strong>Finanzi › Il-paga u l-ispejjeż tiegħi › Rendikonti tal-paga</strong>, ikkonferma l-identità tiegħek biex tara u tniżżel ir-rendikonti tal-paga li nħarġu għalik."
+    ]
+  },
   "financePayroll": {
     "title": "Ipproċessa l-pagi",
     "steps": [
       "Fit-taqsima tal-finanzi, iftaħ il-lista tal-impjegati. Żid in-numru tal-impjegat u l-kundizzjonijiet tal-kuntratt bid-data li fiha jidħlu fis-seħħ.",
       "Ibda perjodu tal-pagi. Iċċekkja l-qligħ, it-tnaqqis u l-kontribuzzjonijiet ta’ min iħaddem għal kull persuna. Indika s-sors tal-ammonti li ddaħħal bl-idejn.",
-      "Persuna oħra tapprova l-ammonti. Agħlaq il-perjodu biex toħroġ ir-rendikonti tal-pagi. Għal perjodu magħluq, irreġistra d-differenza bħala korrezzjoni."
+      "Segwi r-regola tal-approvazzjoni tal-kalkolu tal-pagi. Lesti l-kalkolu biex toħroġ ir-rendikonti tal-paga. Biex tikkoreġi kalkolu lest, iftħu u oħloq korrezzjoni għad-differenza."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "Jekk programm konness jitlob bidla fis-sjieda tal-kotba ta’ Xero, iftaħ <strong>Apps</strong> › <strong>Xero</strong> › <strong>Ħarsa ġenerali</strong>. Agħżel il-konnessjoni tat-tim u ċċekkja l-organizzazzjoni f’Xero, imbagħad ikkonferma jew irrifjuta t-talba. Il-finanzi ta’ Nessie jaħdmu mingħajr Xero."
     ],
     "items": [
+      "<financePayrollSetup>Waqqaf l-impjegaturi u d-dipartimenti</financePayrollSetup>",
+      "<financePayroll>Ipproċessa l-pagi</financePayroll>",
+      "<financePayrollTime>Irreġistra s-sigħat tax-xogħol u l-assenzi</financePayrollTime>",
+      "<financePayrollImport>Importa impjegati jew ammonti tal-pagi</financePayrollImport>",
+      "<financePayrollPayslips>Ara r-rendikonti tal-paga tiegħek</financePayrollPayslips>",
       "<financeClientBalance>Iċċekkja l-bilanċ ta’ klijent</financeClientBalance>",
       "<financeAccounts>Irrevedi l-kontijiet u ikkoreġi t-tranżazzjonijiet</financeAccounts>",
       "<financeCategories>Ikkategorizza u ittikketta t-tranżazzjonijiet</financeCategories>",

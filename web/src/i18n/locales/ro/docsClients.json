@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "Configurați angajatorii și departamentele",
+    "text": [
+      "În <strong>Admin › Finanțe › Angajatori și departamente</strong>, adăugați un angajator și alegeți țara acestuia înainte de a introduce detaliile sale legale. În <strong>Salarii</strong>, setați data intrării în vigoare și dacă o a doua persoană trebuie să approveze. Adăugați departamentele și codurile de cost aferente."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Înregistrați orele și absențele",
+    "text": [
+      "În <strong>Finanțe › Salarii › Timp și absențe</strong>, selectați o perioadă de salarizare și o persoană. Înregistrați orele sau concediile acesteia pentru fiecare zi. Verificați și aprobați înregistrările înainte de a le folosi la calculul salariilor.",
+      "Pentru a vă înregistra propriile ore de lucru, deschideți <strong>Finanțe › Salariul și cheltuielile mele › Timp și absențe</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Importați persoane sau sume de plată",
+    "text": [
+      "În <strong>Persoane din salarizare</strong>, alegeți <strong>Importați persoane</strong>. Pentru sumele provenite de la furnizorul dumneavoastră de servicii de salarizare, deschideți o execuție de salarizare în lucru și alegeți <strong>Introduceți sume</strong>. Potriviti coloanele, verificați rândurile și aplicați importul."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Găsiți fluturașii de salariu",
+    "text": [
+      "În <strong>Finanțe › Salariul și cheltuielile mele › Fluturași de salariu</strong>, confirmați-vă identitatea pentru a vedea și descărca fluturașii de salariu emiși."
+    ]
+  },
   "financePayroll": {
     "title": "Calculul salariilor",
     "steps": [
       "În Finanțe, deschideți lista angajaților. Adăugați numărul de angajat și condițiile contractului cu data intrării în vigoare.",
       "Începeți calculul salariilor. Verificați câștigurile, reținerile și contribuțiile angajatorului pentru fiecare persoană. Indicați sursa sumelor introduse manual.",
-      "O altă persoană aprobă sumele. Finalizați calculul pentru a emite fluturașii de salariu. Pentru o perioadă închisă, înregistrați diferența ca rectificare."
+      "Respectați regula de aprobare a execuției de salarizare. Finalizați execuția pentru a emite fluturașii de salariu. Pentru a corecta o execuție finalizată, deschideți-o și creați o rectificare pentru diferență."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "Dacă un program conectat cere schimbarea titularului registrelor Xero, deschide <strong>Aplicații</strong> › <strong>Xero</strong> › <strong>Prezentare generală</strong>. Alege conexiunea echipei, verifică organizația Xero și confirmă sau respinge cererea. Finanțele Nessie funcționează și fără Xero."
     ],
     "items": [
+      "<financePayrollSetup>Configurați angajatorii și departamentele</financePayrollSetup>",
+      "<financePayroll>Calculul salariilor</financePayroll>",
+      "<financePayrollTime>Înregistrați orele și absențele</financePayrollTime>",
+      "<financePayrollImport>Importați persoane sau sume de plată</financePayrollImport>",
+      "<financePayrollPayslips>Găsiți fluturașii de salariu</financePayrollPayslips>",
       "<financeClientBalance>Verifică soldul unui client</financeClientBalance>",
       "<financeAccounts>Verificați conturile și corectați tranzacțiile</financeAccounts>",
       "<financeCategories>Clasificați și etichetați tranzacțiile</financeCategories>",

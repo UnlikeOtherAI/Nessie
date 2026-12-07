@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "Uppsetning vinnuveitenda og deilda",
+    "text": [
+      "Undir <strong>Stjórnun › Fjármál › Vinnuveitendur og deildir</strong> skaltu bæta við vinnuveitanda og velja land hans áður en þú skráir lögformlegar upplýsingar. Undir <strong>Laun</strong> stillirðu gildistökudag og velur hvort annar aðili þurfi að samþykkja. Bættu við deildum og kostnaðarkóðum þeirra."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Skráning vinnutíma og fjarveru",
+    "text": [
+      "Undir <strong>Fjármál › Laun › Vinnutími og fjarvera</strong> velurðu launatímabil og starfsmann. Skráðu vinnustundir eða leyfi fyrir hvern dag. Farðu yfir færslurnar og samþykktu þær fyrir launavinnsluna.",
+      "Til að skrá eigin vinnutíma skaltu opna <strong>Fjármál › Launin mín og útgjöld › Vinnutími og fjarvera</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Innflutningur starfsmanna eða launafjárhæða",
+    "text": [
+      "Undir <strong>Starfsmenn á launaskrá</strong> velurðu <strong>Flytja inn starfsmenn</strong>. Til að flytja inn fjárhæðir frá launaþjónustu skaltu opna drög að launavinnslu og velja <strong>Flytja inn fjárhæðir</strong>. Tengdu dálkana, farðu yfir línurnar og staðfestu innflutninginn."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Skoða launaseðla",
+    "text": [
+      "Undir <strong>Fjármál › Launin mín og útgjöld › Launaseðlar</strong> staðfestirðu auðkenni þitt til að skoða útgefna launaseðla og sækja þá."
+    ]
+  },
   "financePayroll": {
     "title": "Launavinnsla",
     "steps": [
       "Opnaðu starfsmannalistann í fjármálahlutanum. Skráðu starfsmannanúmer og samningskjör ásamt gildistökudegi.",
       "Hefðu launavinnslu. Farðu yfir tekjur, frádrátt og framlög vinnuveitanda fyrir hvern starfsmann. Skráðu heimild talna sem þú færir inn handvirkt.",
-      "Annar aðili samþykkir fjárhæðirnar. Ljúktu vinnslunni til að gefa út launaseðla. Leiðréttu lokna vinnslu með því að skrá mismuninn sem leiðréttingu."
+      "Fylgdu samþykktarreglu launavinnslunnar. Ljúktu vinnslunni til að gefa út launaseðla. Til að leiðrétta lokið launauppgjör skaltu opna það og færa inn mismuninn sem leiðréttingu."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "Ef tengt forrit biður um breytingu á eignarhaldi bókhalds í Xero skaltu opna <strong>Forrit</strong> › <strong>Xero</strong> › <strong>Yfirlit</strong>. Veldu tengingu teymisins, athugaðu Xero-fyrirtækið og staðfestu eða hafnaðu beiðninni. Fjármál í Nessie virka án Xero."
     ],
     "items": [
+      "<financePayrollSetup>Uppsetning vinnuveitenda og deilda</financePayrollSetup>",
+      "<financePayroll>Launavinnsla</financePayroll>",
+      "<financePayrollTime>Skráning vinnutíma og fjarveru</financePayrollTime>",
+      "<financePayrollImport>Innflutningur starfsmanna eða launafjárhæða</financePayrollImport>",
+      "<financePayrollPayslips>Skoða launaseðla</financePayrollPayslips>",
       "<financeClientBalance>Athugaðu stöðu viðskiptavinar</financeClientBalance>",
       "<financeAccounts>Yfirfara reikninga og leiðrétta færslur</financeAccounts>",
       "<financeCategories>Flokkið og merkið færslur</financeCategories>",

@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "Konfiguroni punëdhënësit dhe departamentet",
+    "text": [
+      "Nën <strong>Admin › Financa › Punëdhënësit dhe departamente</strong>, shtoni një punëdhënës dhe zgjidhni shtetin e tij para se të futni të dhënat ligjore. Në <strong>Pagat</strong>, caktoni datën e hyrjes në fuqi dhe nëse duhet miratimi i një personi të dytë. Shtoni departamentet dhe kodet përkatëse të kostos."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Regjistroni orët dhe mungesat",
+    "text": [
+      "Nën <strong>Financa › Pagat › Koha dhe mungesat</strong>, zgjidhni një periudhë pagimi dhe një person. Regjistroni orët ose pushimin e tij për çdo ditë. Shqyrtoni dhe miratoni regjistrimet para t'i përdorni ato në llogaritjen e pagave.",
+      "Për të regjistruar orët tuaja të punës, hapni <strong>Financa › Paga dhe shpenzimet e mia › Koha dhe mungesat</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Importoni persona ose shuma pagese",
+    "text": [
+      "Nën <strong>Persona në pagat</strong>, zgjidhni <strong>Importo persona</strong>. Për shumat nga ofruesi juaj i pagave, hapni një projektllogaritje të pagave dhe zgjidhni <strong>Shto shuma</strong>. Përshtatni kolonat, shqyrtoni rreshtat dhe aplikoni importin."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Gjeni fletët e pagës tuaja",
+    "text": [
+      "Nën <strong>Financa › Paga dhe shpenzimet e mia › Fletët e pagës</strong>, konfirmoni identitetin tuaj për të parë dhe shkarkuar fletët e pagës së lëshuara."
+    ]
+  },
   "financePayroll": {
     "title": "Përpunimi i pagave",
     "steps": [
       "Te Financat hapni listën e punonjësve. Shtoni numrin e punonjësit dhe kushtet e kontratës me datën e hyrjes në fuqi.",
       "Nisni llogaritjen e pagave. Kontrolloni të ardhurat, ndalesat dhe kontributet e punëdhënësit për çdo person. Shënoni burimin e shumave që futni me dorë.",
-      "Një person tjetër miraton shumat. Përfundoni llogaritjen për të lëshuar fletëpagesat. Për një periudhë të mbyllur regjistroni diferencën si korrigjim."
+      "Ndiqni rregullin e miratimit të llogaritjes së pagave. Përfundoni llogaritjen për të lëshuar fletët e pagës. Për të korrigjuar një llogaritje të përfunduar, hapni atë dhe krijoni një korrigjim për diferencën."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "Nëse një program i lidhur kërkon ndryshimin e pronësisë së librave kontabël në Xero, hapni <strong>Aplikacionet</strong> › <strong>Xero</strong> › <strong>Përmbledhje</strong>. Zgjidhni lidhjen e ekipit, kontrolloni organizatën në Xero dhe konfirmoni ose refuzoni kërkesën. Financat e Nessie funksionojnë edhe pa Xero."
     ],
     "items": [
+      "<financePayrollSetup>Konfiguroni punëdhënësit dhe departamentet</financePayrollSetup>",
+      "<financePayroll>Përpunimi i pagave</financePayroll>",
+      "<financePayrollTime>Regjistroni orët dhe mungesat</financePayrollTime>",
+      "<financePayrollImport>Importoni persona ose shuma pagese</financePayrollImport>",
+      "<financePayrollPayslips>Gjeni fletët e pagës tuaja</financePayrollPayslips>",
       "<financeClientBalance>Kontrolloni gjendjen e një klienti</financeClientBalance>",
       "<financeAccounts>Shqyrto llogaritë dhe korrigjo transaksionet</financeAccounts>",
       "<financeCategories>Kategorizoni dhe etiketoni transaksionet</financeCategories>",

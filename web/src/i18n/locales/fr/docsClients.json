@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "Configurer les entités employeuses et les services",
+    "text": [
+      "Dans <strong>Admin › Finance › Entités employeuses et services</strong>, ajoutez une entité employeuse et choisissez son pays avant de saisir ses informations légales. Dans <strong>Paie</strong>, indiquez la date d’effet et si une seconde personne doit approuver. Ajoutez les services et leurs codes de coût."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Enregistrer les heures et les absences",
+    "text": [
+      "Dans <strong>Finance › Paie › Temps de travail et absences</strong>, sélectionnez une période de paie et une personne. Enregistrez ses heures ou ses congés pour chaque jour. Vérifiez puis approuvez les saisies avant de les utiliser dans la paie.",
+      "Pour saisir vos propres heures, ouvrez <strong>Finance › Ma paie et mes frais › Temps de travail et absences</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Importer du personnel ou des montants",
+    "text": [
+      "Dans <strong>Personnel rémunéré</strong>, choisissez <strong>Importer du personnel</strong>. Pour les montants provenant de votre prestataire de paie, ouvrez un cycle de paie en cours et choisissez <strong>Importer les montants</strong>. Faites correspondre les colonnes, vérifiez les lignes puis appliquez l’import."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Retrouver vos bulletins de paie",
+    "text": [
+      "Dans <strong>Finance › Ma paie et mes frais › Bulletins de paie</strong>, confirmez votre identité pour consulter et télécharger vos bulletins de paie émis."
+    ]
+  },
   "financePayroll": {
     "title": "Préparer la paie",
     "steps": [
       "Dans Finance, ouvrez Personnel rémunéré. Ajoutez le matricule, puis les conditions du contrat avec leur date d’effet.",
       "Dans Paie, commencez un cycle. Vérifiez pour chaque personne les gains, les retenues et les cotisations patronales. Indiquez la source des montants saisis à la main.",
-      "Une autre personne approuve les montants. Terminez le cycle pour émettre les bulletins. Pour rectifier un cycle terminé, créez une correction du montant de l’écart."
+      "Suivez la règle d’approbation du cycle de paie. Terminez le cycle pour émettre les bulletins de paie. Pour corriger un cycle terminé, ouvrez-le et créez une correction correspondant à l’écart."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "Si un programme connecté demande un changement de responsabilité pour les livres dans Xero, ouvrez <strong>Applications</strong> › <strong>Xero</strong> › <strong>Vue d’ensemble</strong>. Sélectionnez la connexion d’équipe et vérifiez l’organisation Xero, puis confirmez ou refusez la demande. La finance de Nessie fonctionne sans Xero."
     ],
     "items": [
+      "<financePayrollSetup>Configurer les entités employeuses et les services</financePayrollSetup>",
+      "<financePayroll>Préparer la paie</financePayroll>",
+      "<financePayrollTime>Enregistrer les heures et les absences</financePayrollTime>",
+      "<financePayrollImport>Importer du personnel ou des montants</financePayrollImport>",
+      "<financePayrollPayslips>Retrouver vos bulletins de paie</financePayrollPayslips>",
       "<financeClientBalance>Vérifier le solde d’un client</financeClientBalance>",
       "<financeAccounts>Vérifier les comptes et corriger les opérations</financeAccounts>",
       "<financeCategories>Catégoriser et étiqueter les transactions</financeCategories>",

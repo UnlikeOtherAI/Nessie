@@ -1,10 +1,35 @@
 {
+  "financePayrollSetup": {
+    "title": "Nastavite delodajalce in oddelke",
+    "text": [
+      "V razdelku <strong>Skrbnik › Finance › Delodajalci in oddelki</strong> dodajte delodajalca in pred vnosom njegovih zakonskih podatkov izberite njegovo državo. V razdelku <strong>Obračun plač</strong> nastavite datum začetka veljavnosti in določite, ali mora drugo osebo odobriti. Dodajte oddelke in njihove šifre stroškov."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Evidirajte ure in odsotnosti",
+    "text": [
+      "V razdelku <strong>Finance › Obračun plač › Ure in odsotnosti</strong> izberite obračunsko obdobje in osebo. Za vsak dan zabeležite njene ure ali dopust. Vnose preverite in odobrite, šele nato jih uporabite v obračunu plač.",
+      "Če želite vnesti svoj delovni čas, odprite <strong>Finance › Moja plača in stroški › Ure in odsotnosti</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Uvozite osebe ali zneske za plačo",
+    "text": [
+      "V razdelku <strong>Osebe v obračunu plač</strong> izberite <strong>Uvozi osebe</strong>. Če želite uvoziti zneske iz svojega ponudnika obračunov plač, odprite osnutek obračuna plač in izberite <strong>Prevzemi zneske</strong>. Ujemite stolpce, preverite vrstice in uporabite uvoz."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Poiščite svoje plačilne liste",
+    "text": [
+      "V razdelku <strong>Finance › Moja plača in stroški › Plačilne liste</strong> potrdite svojo identiteto, da si ogledate in prenesete izdane plačilne liste."
+    ]
+  },
   "financePayroll": {
     "title": "Obračun plač",
     "steps": [
       "V financah odprite seznam zaposlenih. Vnesite številko zaposlenega in pogodbene pogoje z datumom začetka veljavnosti.",
       "Začnite obračun plač. Za vsako osebo preverite prejemke, odtegljaje in prispevke delodajalca. Pri ročno vnesenih zneskih navedite vir.",
-      "Zneske potrdi druga oseba. Zaključite obračun, da izdate plačilne liste. Pri zaključenem obračunu vnesite razliko kot popravek."
+      "Upoštevajte pravilo odobravanja obračuna plač. Obračun zaključite, da izdate plačilne liste. Če želite popraviti zaključen obračun, ga odprite in ustvarite popravek za razliko."
     ]
   },
   "teamFinance": {
@@ -17,6 +42,11 @@
       "Če povezani program zahteva spremembo lastništva poslovnih knjig v Xero, odprite <strong>Aplikacije</strong> › <strong>Xero</strong> › <strong>Pregled</strong>. Izberite povezavo ekipe, preverite organizacijo v Xero in zahtevo potrdite ali zavrnite. Finance v Nessie delujejo tudi brez Xero."
     ],
     "items": [
+      "<financePayrollSetup>Nastavite delodajalce in oddelke</financePayrollSetup>",
+      "<financePayroll>Obračun plač</financePayroll>",
+      "<financePayrollTime>Evidirajte ure in odsotnosti</financePayrollTime>",
+      "<financePayrollImport>Uvozite osebe ali zneske za plačo</financePayrollImport>",
+      "<financePayrollPayslips>Poiščite svoje plačilne liste</financePayrollPayslips>",
       "<financeClientBalance>Preverite stanje stranke</financeClientBalance>",
       "<financeAccounts>Pregled računov in popravljanje transakcij</financeAccounts>",
       "<financeCategories>Razvrstite in označite transakcije</financeCategories>",
