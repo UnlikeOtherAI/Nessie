@@ -1,4 +1,3 @@
-import { payslipView } from './payslip-view.js'
 import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -10,6 +9,7 @@ import { payrollReview } from './review.js'
 import { approvalLimits, payrollVisibilityLimit } from '../payroll-setup/approvals.js'
 import { paymentRecord } from './payments.js'
 import { approvalAttention } from './run-attention.js'
+import { payslipView } from './payslip-view.js'
 import { PayrollAccessSchema, PayrollDetailSchema, PayrollHomeSchema } from '@nessie/schemas/finance-payroll-records'
 import { FinanceNativeAccessError, prepareFinanceNativeAccess,
   protectFinanceNativeAction } from '../finance-native-access.js'
@@ -150,11 +150,13 @@ export async function readPayslip(db: PrismaClient, actor: AuthorizedActionConte
         await access.consume(tx)
       }
       const entry = await tx.payrollEntry.findFirst({ where: { id, ...(limit !== null && { term: { departmentId: { in: limit } } }), period: { status: 'finalized', book: bookScope(actor) } },
-        include: { period: true, ...slipInclude } })
+        include: { period: true, recipient: { select: { uoaSubject: true } },
+          term: { include: { employee: { select: { employeeNumber: true, uoaSubject: true } } } } } })
       if (!entry) return missing()
       const subject = actor.actionContext.uoaIdentity?.subject
-      if (subject && await tx.payrollEmployee.findFirst({ where: { bookId: entry.bookId, id: entry.employeeId,
-        uoaSubject: subject }, select: { id: true } })) throw new PayrollError('own_payslip')
+      // Neither the live binding nor a sealed recipient can take the staff route around fresh proof.
+      if (subject && (entry.recipient?.uoaSubject === subject || entry.term.employee.uoaSubject === subject))
+        throw new PayrollError('own_payslip')
       const slip = payslip(entry, entry.period)
       if (!entry.slipDigest || digest(slip) !== entry.slipDigest) throw new PayrollError('integrity')
       if (download) {
