@@ -73,6 +73,12 @@ class ClientsFixtureCase: XCTestCase {
         }
     }
 
+    func nativePage() -> XCUIElement {
+        XCTAssertTrue(page.waitForExistence(timeout: 20), app.debugDescription)
+        XCTAssertFalse(app.webViews.descendants(matching: .any)[pageID].exists)
+        return page
+    }
+
     func assertMailGrant(_ path: String) throws {
         XCTAssertTrue(try fixture().grants.contains(path), path)
     }

@@ -47,12 +47,6 @@ final class NativeClientsTests: ClientsFixtureCase {
         item.tap()
     }
 
-    private func nativePage() -> XCUIElement {
-        XCTAssertTrue(page.waitForExistence(timeout: 20), app.debugDescription)
-        XCTAssertFalse(app.webViews.descendants(matching: .any)[pageID].exists)
-        return page
-    }
-
     private func content(_ words: String, in root: XCUIElement) -> XCUIElement {
         let element = root.descendants(matching: .any).matching(NSPredicate(
             format: "label CONTAINS[c] %@ OR value CONTAINS[c] %@", words, words

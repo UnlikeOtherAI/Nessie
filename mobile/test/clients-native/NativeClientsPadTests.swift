@@ -45,7 +45,7 @@ final class NativeClientsPadTests: ClientsFixtureCase {
         dashboard.tap()
         XCTAssertTrue(page.waitForExistence(timeout: 20), app.debugDescription)
         XCTAssertFalse(web.descendants(matching: .any)[pageID].exists)
-        let row = page.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Casey Morgan")).firstMatch
+        let row = nativePage().buttons.matching(NSPredicate(format: "label CONTAINS %@", "Casey Morgan")).firstMatch
         showQueueRow(row, beside: dashboard)
         capture("clients-dashboard-ipad-landscape-after")
         row.tap()
