@@ -209,6 +209,10 @@ final class ChannelsHomeStore: ObservableObject {
   var focused = false {
     didSet { if oldValue != focused { compose() } }
   }
+  var selectedPath: String? {
+    didSet { if oldValue != selectedPath { compose() } }
+  }
+  var defaultDetailPath: String? { data?.defaultDetailPath }
 
   private func compose() {
     guard let data else { return }
@@ -225,7 +229,7 @@ final class ChannelsHomeStore: ObservableObject {
         self.compose()
       }
     }
-    var next = data.menu(collapsed: collapsed, now: now)
+    var next = data.menu(collapsed: collapsed, selectedPath: selectedPath, now: now)
     if focused {
       // Focus mode mutes attention cues, as the web menu does.
       next.column = MenuColumn(id: next.column.id, label: next.column.label, entries: next.column.entries.map {
@@ -336,6 +340,45 @@ final class ChannelsHomeStore: ObservableObject {
     scheduleReload(after: .zero)
     return room.isEmpty ? nil : "/channels/" + room
   }
+
+  func knownAgentRoom(for agentID: String) -> String? {
+    data?.channels.first {
+      $0["type"].text == "dm" && !$0["isGroupDm"].yes
+        && (data?.agents.first(where: { $0.id == agentID })?.servesChannel($0.id) == true)
+    }.map { "/channels/" + $0.id }
+  }
+
+  func agentRoom(for agentID: String) async -> String? {
+    guard api.isActive else { return nil }
+    guard let path = try? await api.agentConversationPath(for: agentID) else { return nil }
+    scheduleReload(after: .zero)
+    return path
+  }
+
+  /// Resolves an agent DM entry to its latest conversation when "Start with the latest conversation" is active.
+  func preferredEntry(for path: String) -> String? {
+    let parts = ChatPath.parts(path)
+    guard parts.count == 2, parts[0] == "channels", let data,
+      let room = data.channels.first(where: { $0.id == parts[1] }),
+      room["type"].text == "dm", room["startWithLatestConversation"].yes
+    else { return path }
+    let assistantID = data.assistant["channel"].id == room.id ? data.assistant["agent"].id : ""
+    let agentID = assistantID.isEmpty ? (data.agents.first { $0.servesChannel(room.id) }?.id ?? "") : assistantID
+    return agentID.isEmpty ? path : nil
+  }
+
+  func latestEntry(for path: String) async -> String {
+    let parts = ChatPath.parts(path)
+    guard parts.count == 2, parts[0] == "channels", let data else { return path }
+    let roomID = parts[1]
+    let assistantID = data.assistant["channel"].id == roomID ? data.assistant["agent"].id : ""
+    let agentID = assistantID.isEmpty ? (data.agents.first { $0.servesChannel(roomID) }?.id ?? "") : assistantID
+    guard !agentID.isEmpty,
+      let page = try? await api.page("/api/agents/" + agentID + "/conversation-summaries?channelId=" + roomID + "&limit=15"),
+      let latest = page["data"].items.first(where: { $0["ticket"] == .null && $0["document"] == .null })
+    else { return path }
+    return "/channels/" + roomID + "/threads/" + latest.id
+  }
 }
 
 struct RecentChannel: Hashable {
@@ -366,6 +409,7 @@ struct ChannelsHomeView: View {
   @State private var width: CGFloat = 0
   @State private var trailingWidth: CGFloat = 0
   @State private var offline = false
+  var inSplitColumn = false
   let action: (String, String) -> Void
 
   private var bar: ChannelsHomeData.Bar { store.data?.bar ?? .init() }
@@ -390,7 +434,7 @@ struct ChannelsHomeView: View {
       .background(NativeChatStatusInkObserver())
       .navigationTitle("")
       .navigationBarTitleDisplayMode(.inline)
-      .toolbar { if api.isActive { homeBar } }
+      .toolbar { if api.isActive && !inSplitColumn { homeBar } }
       .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
       .tint(palette.railInk)
       .accessibilityIdentifier("nessie.channels.home")
@@ -437,6 +481,9 @@ struct ChannelsHomeView: View {
       .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
         store.scheduleReload(after: .zero)
         Task { await store.readLive() }
+      }
+      .onReceive(NotificationCenter.default.publisher(for: Notification.Name("NessieChannelsShouldReload"))) { _ in
+        store.scheduleReload(after: .zero)
       }
   }
 
@@ -487,7 +534,7 @@ struct ChannelsHomeView: View {
     HStack(spacing: 8) {
       HStack(spacing: 0) {
         if store.recents.isEmpty {
-          Button { action("present-web", "/alerts") } label: { attentionGlyph("bell") }
+          Button { navigation.open("/alerts") } label: { attentionGlyph("bell") }
             .accessibilityLabel(L("Alerts")).accessibilityValue(alertCount > 0 ? String(alertCount) : "")
         } else {
           Menu {
@@ -496,7 +543,7 @@ struct ChannelsHomeView: View {
                 Button(recent.title, systemImage: "number") { navigation.open("/channels/" + recent.id) }
               }
             } label: { Label(L("Recent channels"), systemImage: "clock.arrow.circlepath") }
-            Button { action("present-web", "/alerts") } label: {
+            Button { navigation.open("/alerts") } label: {
               Label {
                 Text(L("Alerts"))
               } icon: {
@@ -578,17 +625,32 @@ struct ChannelsHomeView: View {
     }
   }
 
-  /// A room the home already lists opens at once; only a first conversation waits for its room.
+  /// A room the home already lists opens at once; only a first conversation or latest-redirect waits.
   private func open(_ destination: ChannelsHomeData.Destination) {
     switch destination {
     case .path(let target):
-      navigation.open(target)
+      if let immediate = store.preferredEntry(for: target) {
+        navigation.open(immediate)
+      } else {
+        Task { navigation.open(await store.latestEntry(for: target)) }
+      }
     case .person(let user):
       if let known = store.knownDirectMessage(with: user) { navigation.open(known) }
       else { Task { if let target = await store.directMessage(with: user) { navigation.open(target) } } }
+    case .agent(let agentID):
+      if let known = store.knownAgentRoom(for: agentID) {
+        if let immediate = store.preferredEntry(for: known) { navigation.open(immediate) }
+        else { Task { navigation.open(await store.latestEntry(for: known)) } }
+      } else {
+        Task { if let target = await store.agentRoom(for: agentID) { navigation.open(target) } }
+      }
     case .assistant:
-      if let known = store.knownAssistantRoom { navigation.open(known) }
-      else { Task { if let target = await store.assistantRoom() { navigation.open(target) } } }
+      if let known = store.knownAssistantRoom {
+        if let immediate = store.preferredEntry(for: known) { navigation.open(immediate) }
+        else { Task { navigation.open(await store.latestEntry(for: known)) } }
+      } else {
+        Task { if let target = await store.assistantRoom() { navigation.open(target) } }
+      }
     }
   }
 }

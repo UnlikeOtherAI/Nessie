@@ -12,7 +12,7 @@ const operationId = '40000000-0000-4000-8000-000000000001'
 const entered = <T,>(value: T) => ({ value, source: { kind: 'entered' as const } })
 /** Synthetic reader payloads only; no writer, legal acceptance, credentials or financial effects. */
 export const makeNativeDocumentsFixture = (mode = 'ready', kind: NativeDocumentKind = 'invoice') => {
-  const me = makeMe('member'); me.user.superAdmin = mode !== 'pilotOff'
+  const me = makeMe('member'); me.user.superAdmin = false
   const reference = { provider: 'deepcrm' as const, organizationId: me.context.organizationId,
     teamId: me.context.teamId!, authorityBindingId: nativeLedgerId, nativeObjectId: 'company', nativeRecordId: 'historic-1' }
   const point: NativeDocumentPoint = { ledgerId: nativeLedgerId, organizationId: reference.organizationId,

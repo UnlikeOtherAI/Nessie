@@ -399,6 +399,7 @@ struct ChatAuthorSheet: View {
   let api: ChatAPI
   let identity: ChatIdentity
   let message: () -> Void
+  let openAgent: (String) -> Void
   let openRoom: (String) -> Void
 
   var body: some View {
@@ -417,8 +418,12 @@ struct ChatAuthorSheet: View {
             dismiss()
             message()
           }.buttonStyle(.borderedProminent).tint(palette.contentAccent).frame(minHeight: 44)
-        }
-        if let room = identity.channelIDs.first {
+        } else if identity.isAgent, !identity.webhook, UUID(uuidString: identity.agentID) != nil {
+          Button(L("Open conversation")) {
+            dismiss()
+            openAgent(identity.agentID)
+          }.buttonStyle(.borderedProminent).tint(palette.contentAccent).frame(minHeight: 44)
+        } else if let room = identity.channelIDs.first {
           Button(L("Open conversation")) {
             dismiss()
             openRoom(room)

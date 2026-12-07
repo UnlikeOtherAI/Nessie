@@ -47,7 +47,7 @@ GET /api/finance/clients/create-admission accepts exactly:
 
 Organisation, selected team and principal come from the original human actor.
 Ambient project context does not narrow or grant access. The route requires the
-same live human/platform pilot admission as the existing Finance client reads.
+same current selected-team human admission as the existing Finance client reads.
 No POST/create operation is registered.
 
 The success body, inside the usual data envelope, contains binding, principalId,
@@ -125,7 +125,7 @@ Owned test paths:
 - api/test/comms-crm-records-create-admission.test.ts exercises the actual canonical
   adapter, strict native output and compatible error classification.
 - api/test/finance-clients-create-admission.test.ts exercises the actual HTTP
-  registration, strict query, no-store, pilot/human gates and unsupported response.
+  registration, strict query, no-store, current human admission and unsupported response.
 - api/test/finance-clients-create-admission-db.test.ts exercises the actual service,
   route, canonical provider and original-human fixture, including held delivery,
   source changes, expiry/revocation, principal/team changes and no foreign reads

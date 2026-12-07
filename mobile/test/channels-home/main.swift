@@ -110,8 +110,28 @@ if case .star(let type, let id, _, let on)? = menu.actions["starred:channel:" + 
 data = home()
 data.channels.append(json(#"{"id": "88888888-8888-8888-8888-888888888888", "type": "channel", "scope": "project", "projectId": "p1", "projectName": "Alpha", "label": "build", "createdAt": "2026-01-02"}"#))
 menu = data.menu(collapsed: [], now: now)
-precondition(menu.context["project:p1"]?.map(\.label) == ["Add to Starred", "Project settings"])
+precondition(menu.context["project:p1"]?.map(\.label) == ["Add to Starred", "Add channel", "Project settings"])
+if case .create(let target)? = menu.actions["project:p1#add-channel"] { precondition(target == "channel:p1") }
+else { preconditionFailure("add-channel") }
 if case .web(let path)? = menu.actions["project:p1#settings"] { precondition(path == "/projects/p1/settings") }
 else { preconditionFailure("settings") }
+
+// A starred agent without an existing DM opens natively via Destination.agent rather than a web route,
+// and an agent with homeChannelId resolves its room without duplicate channelIds entries.
+let unlinkedAgent = "99999999-9999-4999-8999-999999999999"
+let homeAgent = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+let homeRoom = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+data = home()
+data.agents.append(json(#"{"id": "\#(unlinkedAgent)", "name": "Unlinked", "provider": "anthropic"}"#))
+data.agents.append(json(#"{"id": "\#(homeAgent)", "name": "HomeAgent", "homeChannelId": "\#(homeRoom)"}"#))
+data.channels.append(json(#"{"id": "\#(homeRoom)", "type": "dm", "systemChannelType": "", "label": "HomeAgent"}"#))
+data.me = json(#"{"user": {"id": "\#(me)", "displayName": "Me", "preferences": {"starred": [{"type": "agent", "id": "\#(unlinkedAgent)"}, {"type": "agent", "id": "\#(homeAgent)"}]}}}"#)
+menu = data.menu(collapsed: [], now: now)
+if case .open(.agent(agentID: let openedID))? = menu.actions["starred:agent:" + unlinkedAgent + "#open"] {
+  precondition(openedID == unlinkedAgent)
+} else { preconditionFailure("starred agent without room must open natively") }
+if case .open(.path(let homePath))? = menu.actions["starred:agent:" + homeAgent + "#open"] {
+  precondition(homePath == "/channels/" + homeRoom)
+} else { preconditionFailure("homeChannelId should resolve agent DM room") }
 
 print("channels home checks passed")

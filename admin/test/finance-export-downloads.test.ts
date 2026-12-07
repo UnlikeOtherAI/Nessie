@@ -86,3 +86,21 @@ test('a team change while an export is saving still refuses its result', async t
   } } as unknown as ApiClient
   await assert.rejects(freezeCashReport(api, period, () => true), { name: 'AbortError' })
 })
+
+test('native split ZIP pieces reassemble exactly across stream boundaries and preserve the exact-limit ZIP', async () => {
+  const { nativeArchiveParts } = await import('../src/facades/finance-cash-reports/package-download')
+  for (const text of ['abcd', 'abcde', 'abcdefghijkl']) {
+    const stream = new ReadableStream<Uint8Array>({
+      start(c) {
+        for (const chunk of [text.slice(0, 2), text.slice(2)]) c.enqueue(new TextEncoder().encode(chunk))
+        c.close()
+      },
+    })
+    const pieces = []
+    for await (const part of nativeArchiveParts(new Response(stream), 4)) pieces.push(part)
+    assert.ok(pieces.every(p => p.blob.size <= 4))
+    assert.equal(pieces.length, Math.ceil(text.length / 4))
+    assert.ok(pieces.every((p, i) => p.last === (i === pieces.length - 1)))
+    assert.equal((await Promise.all(pieces.map(p => p.blob.text()))).join(''), text)
+  }
+})

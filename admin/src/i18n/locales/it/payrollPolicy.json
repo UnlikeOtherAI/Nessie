@@ -1,0 +1,2340 @@
+{
+  "fields": {
+    "AT": {
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "domesticEmploymentOnly": {
+        "label": "Impiego e assicurazione domestici",
+        "help": "Il dipendente risiede, lavora ed è assicurato solo in questo Paese, con un solo datore di lavoro. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "noAdditionalRelief": {
+        "label": "Crediti d'imposta e detrazioni",
+        "help": "Solo credito di trasporto standard. Nessuna indennità o esenzione familiare, pendolare o altra. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "noPayrollAdjustments": {
+        "label": "Altri adeguamenti retributivi",
+        "help": "Nessun arretrato, assenza, correzione, conguaglio annuale, pignoramento o altra trattenuta retributiva. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "onlyCashSalary": {
+        "label": "Pagamenti salariali inclusi",
+        "help": "Solo un pagamento ordinario di stipendio. Nessun premio, retribuzione speciale, benefit in natura o rimborso. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "ordinaryEmployment": {
+        "label": "Requisiti di ammissibilità del dipendente",
+        "help": "Dipendente ordinario del settore privato, mese intero retribuito, senza stato pensionistico, di invalidità o tirocinante. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "ordinarySalariedEmployee": {
+        "label": "Stato del dipendente retribuito",
+        "help": "Dipendente ASVG under 60, soggetto a contributi AK e per l'edilizia, senza oneri settoriali. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "severanceContributionsDue": {
+        "label": "Contributi Abfertigung Neu",
+        "help": "Abfertigung Neu si applica per l'intero mese dopo il primo mese esente da contribuzione. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "soleEmployeeAtEstablishment": {
+        "label": "Dipendenti presso la sede",
+        "help": "Unico dipendente nella base retributiva della sede per il mese corrente ai fini DB, DZ e arrotondamento dell'imposta municipale. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "standardEmployerLevies": {
+        "label": "Contributi a carico del datore di lavoro",
+        "help": "Membro WKO che versa DB, DZ di Salisburgo e imposta municipale a pieno titolo, senza riduzioni o esenzioni. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "withholdingMethod": {
+        "label": "Metodo di ritenuta alla fonte",
+        "help": "Il datore di lavoro utilizza la tabella fiscale mensile effettiva del BMF sulla base retributiva effettiva al centesimo (LStR 813b). Verificare la scheda fiscale o l'avviso di ritenuta corrente.",
+        "choices": {
+          "vBMF_813B": "Confermo"
+        }
+      },
+      "workState": {
+        "label": "Luogo di lavoro",
+        "help": "Dipendente e sede d'impresa imponibile in Salisburgo. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vSalzburg": "Confermo"
+        }
+      }
+    },
+    "BE": {
+      "accidentInsurance": {
+        "label": "Premio assicurativo INAIL a carico del datore di lavoro",
+        "help": "Premio INAIL effettivamente dovuto dal datore di lavoro allocated to this wage, in EUR. Verificare l'avviso INPS o contributivo corrente del datore di lavoro."
+      },
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "confirmedCodes": {
+        "label": "Codici di contribuzione del datore di lavoro",
+        "help": "I codici datore di lavoro applicabili su questa retribuzione sono 495/0, 255/0, 256/0, 809/0, 810/0, 831/0, 859/0 e, se selezionato, 852/0. Nessun altro contributo, esenzione o riduzione del datore di lavoro si applica. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Impiego e assicurazione domestici",
+        "help": "Dipendente adulto del settore privato residente, lavorante e pienamente assicurato nel paese indicato. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "household": {
+        "label": "Stato familiare",
+        "help": "Il coniuge percepisce oltre EUR 290 netti/mese ai sensi dell'Annex III §11. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vjoint-assessment-spouse-earned-net-over-290": "Confermo"
+        }
+      },
+      "noTaxAdjustments": {
+        "label": "Agevolazioni e rettifiche fiscali",
+        "help": "Nessun a carico, invalidità, ritenuta aggiuntiva, riduzione, assicurazione collettiva o premio di lavoro. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "ordinaryMonth": {
+        "label": "Mese di calendario intero",
+        "help": "Un mese di calendario completo, pagato nello stesso mese come unica retribuzione fissa in contanti. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "ordinaryPayOnly": {
+        "label": "Pagamenti salariali inclusi",
+        "help": "Nessun premio, supplemento retribuzione festiva, straordinario, malattia, benefit in natura, spese, trattenute nette, salary sacrifice, stato speciale, correzioni o pagamenti aggiuntivi nel presente ciclo. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "owes852": {
+        "label": "Contributo per gruppo di rischio ONSS 852/0",
+        "help": "L'imposta sul gruppo di rischio 852/0 è dovuta su questa retribuzione in base alla classificazione ONSS del datore di lavoro? Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vtrue": "Sì",
+          "vfalse": "No"
+        }
+      },
+      "owes859": {
+        "label": "Contributo di disoccupazione ONSS 859/0",
+        "help": "Si applica l'ordinaria imposta 859/0 sulla disoccupazione temporanea, senza esenzione ministeriale. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "regime": {
+        "label": "Regime retributivo",
+        "help": "Si applicano i codici DmfA 010 e 495 e la commissione paritetica CP 200. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vdmfa-010-495-cp200": "Confermo"
+        }
+      },
+      "smallEmployer": {
+        "label": "Dimensione e classificazione del datore di lavoro",
+        "help": "Datore di lavoro commerciale con meno di 10 dipendenti, FFE di tipo 809/0 e FFE speciale di tipo 810/0. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "steadyQuarter": {
+        "label": "Retribuzione regolare per l'intero trimestre",
+        "help": "Stesso lordo mensile ordinario per l'intero trimestre. Nessuna altra retribuzione o regolarizzazione trimestrale. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      }
+    },
+    "BG": {
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "economicActivity": {
+        "label": "Codice di attività economica del datore di lavoro",
+        "help": "Codice di attività economica del datore di lavoro, IT, infrastruttura IT o legale/contabile Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "v62": "62 – Servizi IT",
+          "v63": "63 – Infrastruttura IT",
+          "v69": "69 – Servizi legali e contabili"
+        }
+      },
+      "occupationGroup": {
+        "label": "Gruppo di qualifica professionale",
+        "help": "Gruppo di qualificazione professionale 1–9 nell'Allegato 1/1A Controlli il contratto di lavoro e il record retributivo del dipendente."
+      },
+      "pensionCoverage": {
+        "label": "Copertura pensionistica",
+        "help": "Copertura confermata: fondo pensionistico universale per nati dopo il 1959, oppure solo Stato per nati prima del 1960 o opzione ex articolo 4b Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vuniversal-fund": "Fondo pensionistico universale",
+          "vstate-only": "Solo pensione statale"
+        }
+      },
+      "profile": {
+        "label": "Requisiti di occupazione e di idoneità retributiva",
+        "help": "Confermare: residente in Bulgaria, contratto di categoria III nel settore privato nazionale, a tempo pieno per l'intero mese. Un solo impiego e una sola base assicurativa, solo retribuzione ordinaria in EUR, copertura sociale e sanitaria completa. Nessuna agevolazione, basi adeguate, altre detrazioni, congedi, prestazioni, fondi speciali o conguaglio fiscale annuale. Verificare il contratto, le dichiarazioni del dipendente e i registri retributivi del datore di lavoro per ogni condizione.",
+        "choices": {
+          "vresident-private-category-3-full-month": "Confermo"
+        }
+      }
+    },
+    "CY": {
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "holidayFund": {
+        "label": "Esenzione dal Fondo di Congedi Centrali",
+        "help": "Il datore di lavoro dispone di un'esenzione approvata dal Central Holiday Fund Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vapproved-exemption": "Confermo"
+        }
+      },
+      "profile": {
+        "label": "Requisiti di occupazione e di idoneità retributiva",
+        "help": "Confermare: residente a Cipro, dipendente privato ordinario pienamente assicurato di età inferiore a quella pensionistica, un solo datore di lavoro, 12 retribuzioni mensili in contanti uguali per tutto il 2026. Reddito mondiale esclusivo. Nessun premio, benefit, altri fondi, imposte settoriali, esenzioni, interruzioni, detrazioni o adeguamenti. Verificare il contratto, le dichiarazioni del dipendente e i registri retributivi del datore di lavoro per ogni condizione.",
+        "choices": {
+          "vresident-private-fixed-12-salaries": "Confermo"
+        }
+      },
+      "td59": {
+        "label": "Dichiarazione TD59 firmata",
+        "help": "TD59 attuale firmato: solo retribuzione, dichiara solo l'assicurazione sociale obbligatoria e il GHS, nessun altro reddito o agevolazione",
+        "choices": {
+          "vsalary-si-ghs-only": "Confermo"
+        }
+      }
+    },
+    "CZ": {
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "basicAllowanceClaimed": {
+        "label": "Dichiarazione dell'assegno base",
+        "help": "Il dipendente ha richiesto l'assegno mensile di base mediante dichiarazione presso questo datore di lavoro? Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vtrue": "Sì",
+          "vfalse": "No"
+        }
+      },
+      "domesticEmploymentOnly": {
+        "label": "Impiego e assicurazione domestici",
+        "help": "Il dipendente risiede, lavora ed è assicurato solo in questo Paese, con un solo datore di lavoro. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "noOtherTaxCredits": {
+        "label": "Altri crediti d'imposta",
+        "help": "Nessun bonus per figli né agevolazioni fiscali oltre l'assegno base dichiarato. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "noPayrollAdjustments": {
+        "label": "Altri adeguamenti retributivi",
+        "help": "Nessun arretrato, assenza, correzione, conguaglio annuale, pignoramento o altra trattenuta retributiva. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "onlyCashSalary": {
+        "label": "Pagamenti salariali inclusi",
+        "help": "Solo un pagamento ordinario di stipendio. Nessun premio, retribuzione speciale, benefit in natura o rimborso. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "ordinaryEmployment": {
+        "label": "Requisiti di ammissibilità del dipendente",
+        "help": "Dipendente ordinario del settore privato, mese intero retribuito, senza stato pensionistico, di invalidità o tirocinante. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "priorSocialBase": {
+        "label": "Base assicurativa sociale precedente a questo pagamento",
+        "help": "La base di valutazione precedente del 2026 è già stata conteggiata nel massimale annuale di assicurazione sociale presso questo datore di lavoro. Verificare il registro retributivo del periodo."
+      },
+      "soleEmployeeInRateGroup": {
+        "label": "Dipendenti nel gruppo contributivo",
+        "help": "Unico dipendente nel gruppo ordinario di contribuzione del datore di lavoro per il presente mese, pertanto l'arrotondamento aggregato è imputabile. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "standardInsurance": {
+        "label": "Copertura assicurativa sociale",
+        "help": "Rapporto di lavoro assicurato ordinario. Nessuna attività pericolosa, riduzioni contributive, regimi stagionali o speciali. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      }
+    },
+    "DE": {
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "childlessAge24To59": {
+        "label": "Supplemento per assistenza senza figli",
+        "help": "Età compresa tra 24 e 59 anni per l'intero mese e soggetto alla maggiorazione per assenza di figli. Si prega di verificare la data di nascita del dipendente nel fascicolo del personale.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "domesticEmploymentOnly": {
+        "label": "Impiego e assicurazione domestici",
+        "help": "Il dipendente risiede, lavora ed è assicurato solo in questo Paese, con un solo datore di lavoro. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "employerLevies": {
+        "label": "Contributi a carico del datore di lavoro",
+        "help": "Il datore di lavoro versa i contributi standard TK U1, U2 e il contributo a favore dell'insolvibilità. Nessun prelievo mensile specifico di settore. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vTK_STANDARD_U1": "Confermo"
+        }
+      },
+      "healthFund": {
+        "label": "Fondo sanitario obbligatorio",
+        "help": "Iscrizione obbligatoria alla TK di legge con aliquota generale, incluse le prestazioni in caso di malattia. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vTK": "Confermo"
+        }
+      },
+      "noChurchTax": {
+        "label": "Tassa ecclesiastica",
+        "help": "Nessuna appartenenza all'imposta cattolica né relativa ritenuta. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "noPayrollAdjustments": {
+        "label": "Altri adeguamenti retributivi",
+        "help": "Nessun arretrato, assenza, correzione, conguaglio annuale, pignoramento o altra trattenuta retributiva. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "noTaxAdjustments": {
+        "label": "Agevolazioni e rettifiche fiscali",
+        "help": "Nessun assegno per nuclei familiari, aggiunte o detrazioni ELStAM, retribuzione pensionistica o conversione del salario. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "onlyCashSalary": {
+        "label": "Pagamenti salariali inclusi",
+        "help": "Solo un pagamento ordinario di stipendio. Nessun premio, retribuzione speciale, benefit in natura o rimborso. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "ordinaryEmployment": {
+        "label": "Requisiti di ammissibilità del dipendente",
+        "help": "Dipendente ordinario del settore privato, mese intero retribuito, senza stato pensionistico, di invalidità o tirocinante. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "standardSocialInsurance": {
+        "label": "Copertura assicurativa sociale",
+        "help": "Copertura completa per pensione, disoccupazione e assistenza a lungo termine, al di fuori della fascia di transizione. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "taxClass": {
+        "label": "Classe fiscale",
+        "help": "Classe fiscale ELStAM I per l'intero periodo. Verificare la scheda fiscale o l'avviso di ritenuta corrente.",
+        "choices": {
+          "vI": "Confermo"
+        }
+      },
+      "workState": {
+        "label": "Luogo di lavoro",
+        "help": "Luogo di lavoro in Baviera. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vBY": "Confermo"
+        }
+      }
+    },
+    "DK": {
+      "atpHours": {
+        "label": "Ore conteggiate per l'ATP",
+        "help": "Ore computabili ai fini ATP per il mese, incluse le assenze retribuite. Si prega di verificare il record di presenza e il registro paghe per il presente periodo."
+      },
+      "availableAllowance": {
+        "label": "Indennità disponibile per questo pagamento",
+        "help": "Assegno disponibile per questa liquidazione, incluso l'eventuale report di portabilità valido. Zero su bikort. Si prega di verificare l'attuale eSkattekort del dipendente."
+      },
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "birthYear": {
+        "label": "Anno di nascita",
+        "help": "Anno di nascita. Responsabilità AM per adulti per l'intero 2026. Si prega di verificare la data di nascita del dipendente nel fascicolo del personale."
+      },
+      "card": {
+        "label": "Tipo di tessera fiscale",
+        "help": "Si prega di utilizzare la scheda principale (hovedkort) o la scheda secondaria (bikort) specificata per il presente rapporto di lavoro. Si prega di verificare l'attuale eSkattekort del dipendente.",
+        "choices": {
+          "vmain": "Scheda principale (hovedkort)",
+          "vsecondary": "Scheda secondaria (bikort)"
+        }
+      },
+      "cardEffectiveFrom": {
+        "label": "Data di inizio della tessera fiscale",
+        "help": "Inizio dell'attuale eSkattekort 2026 per il presente rapporto di lavoro. Si prega di verificare l'attuale eSkattekort del dipendente."
+      },
+      "cashSalaryOnly": {
+        "label": "Pagamenti salariali inclusi",
+        "help": "Solo retribuzione in contanti ordinaria. Nessun benefit, arretrati o pagamenti eccezionali. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Impiego e assicurazione domestici",
+        "help": "Dipendente residente che lavora localmente coperto dall'assicurazione sociale nazionale. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "employeePension": {
+        "label": "Contributo pensionistico del dipendente",
+        "help": "Quota del dipendente sul pensionamento deducibile gestito dal datore di lavoro, esclusa ATP. Controlli il contratto di lavoro e il record retributivo del dipendente."
+      },
+      "employerAllocations": {
+        "accidentInsurance": {
+          "label": "Premio assicurativo INAIL a carico del datore di lavoro",
+          "help": "Premio di assicurazione contro gli infortuni professionali obbligatorio addebitato. Consultare il prospetto del regime del datore di lavoro o la fattura assicurativa relativa al presente periodo di retribuzione."
+        },
+        "aes": {
+          "label": "Contributo AES per le malattie professionali",
+          "help": "Contributo AES per le malattie professionali per il codice di settore indicato. Consultare il prospetto del regime del datore di lavoro o la fattura assicurativa relativa al presente periodo di retribuzione."
+        },
+        "apprenticeshipAub": {
+          "label": "Contributo Læreplads-AUB",
+          "help": "Contributo Læreplads-AUB addebitato se applicabile. Consultare il prospetto del regime del datore di lavoro o la fattura assicurativa relativa al presente periodo di retribuzione."
+        },
+        "aub": {
+          "label": "Contributo AUB per la formazione",
+          "help": "Contributo per la formazione AUB al netto delle eventuali deduzioni legate all'organico del datore di lavoro. Consultare il prospetto del regime del datore di lavoro o la fattura assicurativa relativa al presente periodo di retribuzione."
+        },
+        "barsel": {
+          "label": "Contributo al regime di maternità",
+          "help": "Importo del piano di maternità privato, incluso l'eventuale contributo Barsel.dk applicabile. Consultare il prospetto del regime del datore di lavoro o la fattura assicurativa relativa al presente periodo di retribuzione."
+        },
+        "feriekontoAdmin": {
+          "label": "Commissione di gestione FerieKonto",
+          "help": "Gestione FerieKonto se il datore di lavoro effettua la denuncia per il presente mese. Consultare il prospetto del regime del datore di lavoro o la fattura assicurativa relativa al presente periodo di retribuzione."
+        },
+        "financing": {
+          "label": "Finansieringsbidrag",
+          "help": "Finansieringsbidrag per la presente retribuzione. Consultare il prospetto del regime del datore di lavoro o la fattura assicurativa relativa al presente periodo di retribuzione."
+        },
+        "holidayFundAdmin": {
+          "label": "Commissione di gestione Lønmodtagernes Feriemidler",
+          "help": "Gestione Lønmodtagernes Feriemidler. Consultare il prospetto del regime del datore di lavoro o la fattura assicurativa relativa al presente periodo di retribuzione."
+        }
+      },
+      "employerPension": {
+        "label": "Contributo pensionistico del datore di lavoro",
+        "help": "Quota del datore di lavoro sul pensionamento per la presente retribuzione, esclusa ATP. Controlli il contratto di lavoro e il record retributivo del dipendente."
+      },
+      "noOtherDeductions": {
+        "label": "Altre trattenute",
+        "help": "Nessuna trattenuta o contributo retributivo oltre a quelli indicati nei campi forniti. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "privateSectorAtpA": {
+        "label": "Categoria ATP del datore di lavoro",
+        "help": "Datore di lavoro privato che versa ATP A per un dipendente retribuito mensilmente. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "taxRounding": {
+        "label": "Arrotondamento della busta paga",
+        "help": "Il datore di lavoro utilizza il metodo della busta paga all'øre esatto. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vore": "Confermo"
+        }
+      },
+      "withholdingPercent": {
+        "label": "Aliquota di ritenuta fiscale (%)",
+        "help": "Percentuale di ritenuta sull'attuale eSkattekort. Si prega di verificare l'attuale eSkattekort del dipendente."
+      }
+    },
+    "EE": {
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "basicExemption": {
+        "label": "Esenzione base richiesta",
+        "help": "Esenzione base mensile indicata nella domanda scritta, da EUR 0 a 700. Inserire 0 in assenza di domanda. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto."
+      },
+      "pensionPercent": {
+        "label": "Aliquota pensionistica del secondo pilastro (%)",
+        "help": "Percentuale del secondo pilastro registrata vigente alla data di pagamento. Inserire 0 per un soggetto non aderente. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "v0": "0",
+          "v2": "2",
+          "v4": "4",
+          "v6": "6"
+        }
+      },
+      "profile": {
+        "label": "Requisiti di occupazione e di idoneità retributiva",
+        "help": "Confermo che questo dipendente residente ha un unico datore di lavoro privato nazionale e un unico pagamento di retribuzione in contanti per un'intera mese di lavoro 2026. Il rapporto di lavoro, la fiscalità e l'assicurazione sociale sono di natura nazionale. Il dipendente non raggiunge l'età pensionabile nell'intero 2026. Non sussistono benefit, assenze, agevolazioni speciali, pagamenti supplementari, arretrati né aliquote assicurative speciali. Il presente datore di lavoro è tenuto a versare l'imposta sociale ordinaria con il massimale mensile integrale e i premi di disoccupazione. Verificare il contratto, le dichiarazioni del dipendente e i registri retributivi del datore di lavoro per ogni condizione.",
+        "choices": {
+          "vresident-single-employer-full-month": "Confermo"
+        }
+      }
+    },
+    "ES": {
+      "accidentTariff": {
+        "label": "Tariffa INAIL per infortuni sul lavoro",
+        "help": "Il dipendente è assicurato con tariffa CNAE 62, 0,80% IT e 0,70% IMS. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vCNAE-62": "Confermo"
+        }
+      },
+      "ageAtYearEnd": {
+        "label": "Età al termine dell'anno",
+        "help": "Inserire l'età del dipendente al 31 dicembre 2026 (18–64). Si prega di verificare la data di nascita del dipendente nel fascicolo del personale."
+      },
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "contract": {
+        "label": "Contratto di lavoro",
+        "help": "Il dipendente ha un contratto a tempo indeterminato e part-time pieno. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vpermanent-full-time": "Confermo"
+        }
+      },
+      "contributionGroup": {
+        "label": "Gruppo contributivo previdenziale",
+        "help": "Gruppo di contribuzione del Regime Generale mensile. Verificare l'avviso INPS o contributivo corrente del datore di lavoro."
+      },
+      "contributionRelief": {
+        "label": "Agevolazione contributiva",
+        "help": "Non si applicano contribuzioni ridotte, incentivi, sconti o esenzioni. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vfalse": "Confermo"
+        }
+      },
+      "disability": {
+        "label": "Stato di disabilità del dipendente",
+        "help": "Il dipendente non ha disabilità ai fini contributivi. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vfalse": "Confermo"
+        }
+      },
+      "familySituation": {
+        "label": "Situazione familiare nel Modelo 145",
+        "help": "Il dipendente ha dichiarato la situazione 3 nel Modelo 145. Verificare il Modelo 145 firmato dal dipendente.",
+        "choices": {
+          "vmodelo-145-situation-3": "Confermo"
+        }
+      },
+      "fixedFullYearPay": {
+        "label": "Retribuzione ordinaria per l'intero anno",
+        "help": "Un unico datore di lavoro per l'intero 2026, con 12 pagamenti di pari importo. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "geographicMobility": {
+        "label": "Agevolazione per mobilità geografica",
+        "help": "Non si applica la riduzione per mobilità geografica. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vfalse": "Confermo"
+        }
+      },
+      "maintenancePayments": {
+        "label": "Pagamenti di mantenimento",
+        "help": "Nessun pagamento per mantenimento incide sulla ritenuta. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vfalse": "Confermo"
+        }
+      },
+      "otherDeductions": {
+        "label": "Altre trattenute",
+        "help": "Nessuna deduzione volontaria, pignoramento o ulteriore ritenuta. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vfalse": "Confermo"
+        }
+      },
+      "otherPay": {
+        "label": "Pagamenti aggiuntivi e assenze",
+        "help": "Nessun premio, benefit in natura, assenza, straordinario, arretrati o conguagli. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vfalse": "Confermo"
+        }
+      },
+      "payKind": {
+        "label": "Periodo di retribuzione e tipo di retribuzione",
+        "help": "Un mese intero di retribuzione ordinaria corrisposta nel mese di maturazione. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vordinary-same-month": "Confermo"
+        }
+      },
+      "qualifyingRelatives": {
+        "label": "Figli e ascendenti a carico",
+        "help": "Nessun figlio o ascendente fiscalmente a carico. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "v0": "Confermo"
+        }
+      },
+      "rateRegularisation": {
+        "label": "Regolazione dell'aliquota di ritenuta",
+        "help": "Nessun ricalcolo dovuto a variazioni di retribuzione, lavoro o fatti personali. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vfalse": "Confermo"
+        }
+      },
+      "residence": {
+        "label": "Residenza fiscale",
+        "help": "Il dipendente è fiscalmente residente nella Comunità di Madrid. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vES-MD": "Confermo"
+        }
+      },
+      "salarySchedule": {
+        "label": "Calendario dei pagamenti retributivi",
+        "help": "Il dipendente percepisce 12 pagamenti di pari importo, incluse le rate retributive aggiuntive. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "v12-equal-including-extras": "Confermo"
+        }
+      },
+      "sector": {
+        "label": "Settore del datore di lavoro",
+        "help": "Datore di lavoro registrato per programmazione software o consulenza informatica (CNAE 62). Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vCNAE-62": "Confermo"
+        }
+      },
+      "specialTaxRegime": {
+        "label": "Trattamento fiscale speciale",
+        "help": "IRPF ordinario da residente, senza regimi speciali o riduzioni. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vfalse": "Confermo"
+        }
+      },
+      "workRegion": {
+        "label": "Luogo di lavoro",
+        "help": "Il dipendente lavora nella Comunità di Madrid. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vES-MD": "Confermo"
+        }
+      }
+    },
+    "FI": {
+      "accidentPercent": {
+        "label": "Aliquota dell'assicurazione contro gli infortuni del datore di lavoro (%)",
+        "help": "Tasso effettivo per infortuni e malattie professionali secondo la policy del datore di lavoro. Verificare l'avviso INPS o contributivo corrente del datore di lavoro."
+      },
+      "additionalPercent": {
+        "label": "Aliquota aggiuntiva della tessera fiscale (%)",
+        "help": "Inserisci l'aliquota applicabile ai salari eccedenti il limite di reddito indicato sulla scheda fiscale corrente. Verificare la scheda fiscale o l'avviso di ritenuta corrente."
+      },
+      "ageThroughoutMonth": {
+        "label": "Età per l'intero mese retribuito",
+        "help": "Il dipendente ha un'età compresa tra 18 e 64 anni per l'intero mese retribuito. Si prega di verificare la data di nascita del dipendente nel fascicolo del personale."
+      },
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "basePercent": {
+        "label": "Aliquota ordinaria della tessera fiscale (%)",
+        "help": "Inserisci l'aliquota applicabile ai salari fino al limite di reddito indicato sulla scheda fiscale corrente. Verificare la scheda fiscale o l'avviso di ritenuta corrente."
+      },
+      "cardCeiling": {
+        "label": "Limite di reddito sulla tessera fiscale",
+        "help": "Soglia massima di reddito sulla presente scheda di ritenuta alla fonte. Verificare la scheda fiscale o l'avviso di ritenuta corrente."
+      },
+      "cardEffectiveFrom": {
+        "label": "Data di inizio della tessera fiscale",
+        "help": "Inserisci la data di inizio indicata sulla scheda di ritenuta alla fonte corrente del dipendente. Verificare la scheda fiscale o l'avviso di ritenuta corrente."
+      },
+      "cashSalaryOnly": {
+        "label": "Pagamenti salariali inclusi",
+        "help": "Solo retribuzione in contanti ordinaria. Nessun benefit, arretrati o pagamenti eccezionali. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Impiego e assicurazione domestici",
+        "help": "Dipendente residente che lavora localmente coperto dall'assicurazione sociale nazionale. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "employerPensionPercent": {
+        "label": "Aliquota TyEL del datore di lavoro (%)",
+        "help": "Aliquota TyEL effettiva a carico del solo datore di lavoro, come prevista dal contratto di assicurazione. Verificare l'avviso INPS o contributivo corrente del datore di lavoro."
+      },
+      "employerPriorAnnualWages": {
+        "label": "Retribuzioni assicurate del datore di lavoro nell'anno in corso",
+        "help": "Retribuzioni ordinarie pregresse soggette a assicurazione contro la disoccupazione, maturate presso questo datore di lavoro nel 2026. Verificare il registro retributivo del periodo."
+      },
+      "fullMonthlyWage": {
+        "label": "Pagamenti nel mese",
+        "help": "Un unico pagamento copre l'intero salario mensile pensionabile. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "groupLifePercent": {
+        "label": "Aliquota dell'assicurazione vita di gruppo (%)",
+        "help": "Aliquota effettiva per la vita gruppo secondo l'accordo, oppure zero se non applicabile. Verificare l'avviso INPS o contributivo corrente del datore di lavoro."
+      },
+      "noOtherDeductions": {
+        "label": "Altre trattenute",
+        "help": "Nessuna trattenuta o contributo retributivo oltre a quelli indicati nei campi forniti. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "nonOwner": {
+        "label": "Titolarità e stato di marittimo",
+        "help": "Il dipendente non detiene alcuna partecipazione e non è un marino. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "priorCardWages": {
+        "label": "Retribuzioni già corrisposte con questa tessera fiscale",
+        "help": "Retribuzioni pregresse corrisposte da questo pagatore nel periodo di validità della scheda corrente. Verificare il registro retributivo del periodo."
+      },
+      "privateSectorTyel": {
+        "label": "Copertura TyEL del datore di lavoro",
+        "help": "Datore di lavoro ordinario del settore privato continentale soggetto a TyEL. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      }
+    },
+    "FR": {
+      "atMpRate": {
+        "label": "Aliquota AT/MP (%)",
+        "help": "Aliquota corrente (%) per infortuni e malattie professionali comunicata per la presente unità operativa. Verificare l'avviso INPS o contributivo corrente del datore di lavoro."
+      },
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Impiego e assicurazione domestici",
+        "help": "Dipendente adulto del settore privato residente, lavorante e pienamente assicurato nel paese indicato. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "firstPayrollThisYear": {
+        "label": "Prima busta paga assicurata dell'anno",
+        "help": "Prima busta paga mensile soggetta a contribuzione presso il solo datore di lavoro nell'anno corrente. Impegno a tempo pieno con il massimale mensile sociale integrale. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "healthCover": {
+        "label": "Assicurazione sanitaria integrativa",
+        "help": " rinuncia documentata, senza indennità malattia né assicurazione integrativa. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vvalid-mutuelle-waiver-no-premiums": "Confermo"
+        }
+      },
+      "location": {
+        "label": "Luogo di lavoro",
+        "help": "Il dipendente lavora nella Francia metropolitana, esclusa la regione Alsace-Moselle. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vmetropolitan-outside-alsace-moselle": "Confermo"
+        }
+      },
+      "noOtherDues": {
+        "label": "Altri contributi dovuti",
+        "help": "Nessun altro prelievo in busta paga, nessun saldo annuale dell'apprendistato, nessuna pensione aggiuntiva o contributo da contratto collettivo. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "noReliefs": {
+        "label": "Agevolazioni e oneri a carico del datore di lavoro",
+        "help": "Aliquote standard. Nessuna riduzione, esenzione, compensazione per apprendistato, prelievo per trasporti o contributo specifico di settore. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "ordinaryMonth": {
+        "label": "Mese di calendario intero",
+        "help": "Un mese di calendario completo, pagato nello stesso mese come unica retribuzione fissa in contanti. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "ordinaryPayOnly": {
+        "label": "Pagamenti salariali inclusi",
+        "help": "Nessun premio, supplemento retribuzione festiva, straordinario, malattia, benefit in natura, spese, trattenute nette, salary sacrifice, stato speciale, correzioni o pagamenti aggiuntivi nel presente ciclo. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "pasRate": {
+        "label": "Aliquota di ritenuta PAS (%)",
+        "help": "Aliquota di ritenuta alla fonte personalizzata corrente della DGFiP (%), incluso uno zero espresso e notificato. Verificare la scheda fiscale o l'avviso di ritenuta corrente."
+      },
+      "pension": {
+        "label": "Piano pensionistico",
+        "help": "Si applica il regime standard Agirc-Arrco con ripartizione 60/40 tra datore di lavoro e dipendente. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vagirc-arrco-standard-60-40": "Confermo"
+        }
+      },
+      "regime": {
+        "label": "Regime retributivo",
+        "help": "Il dipendente ha un contratto a tempo indeterminato (CDI) nell'ambito del regime generale, con qualifica non quadro. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vgeneral-non-cadre-cdi": "Confermo"
+        }
+      },
+      "smallEmployer": {
+        "label": "Dimensione e classificazione del datore di lavoro",
+        "help": "Meno di 11 dipendenti, datore di lavoro commerciale privato ordinario, soggetto all'IVA e alla tassa per l'apprendistato. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      }
+    },
+    "GB": {
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "deductions": {
+        "label": "Tipologie di trattenuta",
+        "help": "Solo il PAYE e le Class 1 National Insurance si applicano a questo pagamento. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vpayeAndClass1Only": "Confermo"
+        }
+      },
+      "employment": {
+        "label": "Stato occupazionale",
+        "help": "Il dipendente non è un amministratore della società. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vnonDirector": "Confermo"
+        }
+      },
+      "nicCategory": {
+        "label": "Lettera di categoria National Insurance",
+        "help": "Utilizzi la lettera di categoria National Insurance registrata per questo dipendente. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vA": "A",
+          "vB": "B",
+          "vC": "C",
+          "vD": "D",
+          "vE": "E",
+          "vF": "F",
+          "vH": "H",
+          "vI": "I",
+          "vJ": "J",
+          "vK": "K",
+          "vL": "L",
+          "vM": "M",
+          "vN": "N",
+          "vS": "S",
+          "vV": "V",
+          "vZ": "Z"
+        }
+      },
+      "payComposition": {
+        "label": "Tipologia di retribuzione",
+        "help": "Questo pagamento consiste interamente in retribuzioni in contanti ordinarie. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vordinaryCashOnly": "Confermo"
+        }
+      },
+      "taxBasis": {
+        "label": "Base di ritenuta",
+        "help": "Utilizzi l'istruzione cumulativa o settimana 1/mese 1 indicata nell'avviso del codice fiscale o nel P45.",
+        "choices": {
+          "vcumulative": "Cumulativo",
+          "vweek1Month1": "Settimana 1 / mese 1"
+        }
+      },
+      "taxCode": {
+        "label": "Codice fiscale PAYE",
+        "help": "Utilizzi il codice PAYE dell'avviso HMRC corrente o del P45 del dipendente."
+      },
+      "taxJurisdiction": {
+        "label": "Giurisdizione fiscale sui redditi",
+        "help": "Selezioni la giurisdizione applicata alla ritenuta PAYE di questo dipendente. Verificare la scheda fiscale o l'avviso di ritenuta corrente.",
+        "choices": {
+          "vEngland": "Inghilterra",
+          "vNorthernIreland": "Irlanda del Nord",
+          "vScotland": "Scozia",
+          "vWales": "Galles"
+        }
+      },
+      "yearToDateBeforePayment": {
+        "taxPaid": {
+          "label": "PAYE versato prima di questo pagamento",
+          "help": "Prenda in considerazione il PAYE già versato nell'anno fiscale precedente a questo pagamento. Verificare il registro retributivo del periodo."
+        },
+        "taxYearStart": {
+          "label": "Inizio dell'anno fiscale per i totali di apertura",
+          "help": "Utilizzi il primo giorno dell'anno fiscale coperto dai totali iniziali. Verificare il registro retributivo del periodo."
+        },
+        "taxablePay": {
+          "label": "Retribuzione imponibile precedente a questo pagamento",
+          "help": "Utilizzi la retribuzione imponibile registrata per l'anno fiscale precedente a questo pagamento. Verificare il registro retributivo del periodo."
+        }
+      }
+    },
+    "GR": {
+      "ageAtYearEnd": {
+        "label": "Età al termine dell'anno",
+        "help": "Inserisca l'età del dipendente al 31 dicembre 2026 (31–64). Si prega di verificare la data di nascita del dipendente nel fascicolo del personale."
+      },
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "contract": {
+        "label": "Contratto di lavoro",
+        "help": "Il dipendente ha un contratto a tempo indeterminato e part-time pieno. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vpermanent-full-time": "Confermo"
+        }
+      },
+      "contributionRelief": {
+        "label": "Agevolazione contributiva",
+        "help": "Non si applicano contribuzioni ridotte, incentivi, sconti o esenzioni. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vfalse": "Confermo"
+        }
+      },
+      "dependentChildren": {
+        "label": "Figli a carico",
+        "help": "Figli riconosciuti come persone a carico ai fini della ritenuta retributiva 2026. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto."
+      },
+      "expectedAnnualTaxablePay": {
+        "label": "Retribuzione annua imponibile prevista",
+        "help": "Reddito di lavoro dipendente imponibile previsto per il 2026, incluse tutte le indennità di vacanza e di congedo. Verificare il registro retributivo del periodo."
+      },
+      "insurancePackage": {
+        "label": "Pacchetto assicurativo",
+        "help": "L'APD del datore di lavoro elenca la copertura mista ordinaria IKA-TEAM, pacchetto 101. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vKPK-101": "Confermo"
+        }
+      },
+      "oeeInsured": {
+        "label": "Copertura OEE",
+        "help": "Il dipendente è assicurato presso l'Organizzazione per il Benessere dei Lavoratori. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "onlyEmployer": {
+        "label": "Numero datori di lavoro",
+        "help": "Il presente datore di lavoro è l'unico datore di lavoro del dipendente. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "otherDeductions": {
+        "label": "Altre trattenute",
+        "help": "Nessuna deduzione volontaria, pignoramento o ulteriore ritenuta. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vfalse": "Confermo"
+        }
+      },
+      "otherPay": {
+        "label": "Pagamenti aggiuntivi e assenze",
+        "help": "Nessun premio, benefit in natura, assenza, straordinario, arretrati o conguagli. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vfalse": "Confermo"
+        }
+      },
+      "payKind": {
+        "label": "Periodo di retribuzione e tipo di retribuzione",
+        "help": "Un mese intero di retribuzione ordinaria corrisposta nel mese di maturazione. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vordinary-same-month": "Confermo"
+        }
+      },
+      "pensioner": {
+        "label": "Status di pensionato",
+        "help": "Il dipendente non percepisce una pensione. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vfalse": "Confermo"
+        }
+      },
+      "residence": {
+        "label": "Residenza fiscale",
+        "help": "Il dipendente è fiscalmente residente in Grecia. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vGR": "Confermo"
+        }
+      },
+      "salarySchedule": {
+        "label": "Calendario dei pagamenti retributivi",
+        "help": "Le indennità di Pasqua, di Natale e di vacanza sono corrisposte separatamente. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "v14-equivalents-separate": "Confermo"
+        }
+      },
+      "sector": {
+        "label": "Settore del datore di lavoro",
+        "help": "Il dipendente lavora in un ufficio del settore privato. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vprivate-office": "Confermo"
+        }
+      },
+      "specialTaxRegime": {
+        "label": "Trattamento fiscale speciale",
+        "help": "Al dipendente non si applica alcun regime fiscale speciale. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vfalse": "Confermo"
+        }
+      },
+      "workCountry": {
+        "label": "Paese di lavoro",
+        "help": "Il dipendente lavora in Grecia. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vGR": "Confermo"
+        }
+      }
+    },
+    "HR": {
+      "annualAdjustment": {
+        "label": "Rettifica fiscale annuale",
+        "help": "Questo pagamento non richiede alcun conguaglio fiscale annuale. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vnone": "Confermo"
+        }
+      },
+      "annualPensionCap": {
+        "label": "Massimale annuale del contributo pensionistico",
+        "help": "La base contributiva integrale per questo pagamento resta sotto il massimale pensionistico annuale. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vnot-reached-this-payment": "Confermo"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "employerRelief": {
+        "label": "Agevolazione contributiva del datore di lavoro",
+        "help": "Il datore di lavoro versa iAliquoti contributivi ordinari, senza incentivi all'assunzione o esenzioni. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vnone": "Confermo"
+        }
+      },
+      "employment": {
+        "label": "Stato occupazionale",
+        "help": "Dipendente adulto residente, pienamente assicurato a livello nazionale, che lavora a tempo pieno per l'intero mese. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vresident-domestic-insured-full-time": "Confermo"
+        }
+      },
+      "otherAdjustments": {
+        "label": "Altri adeguamenti retributivi",
+        "help": "Nessuna ulterioreagevolazione nella ritenuta, retribuzione esente, status di pensionato, pignoramenti o correzioni. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vnone": "Confermo"
+        }
+      },
+      "payType": {
+        "label": "Pagamenti salariali mensili",
+        "help": "Solo il salario del mese di competenza e solo il pagamento di retribuzioni nel mese di pagamento. Un unico impiego principale, solo retribuzione base, senza bonus, indennità di congedo o benefit. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vsole-regular-monthly-base-salary": "Confermo"
+        }
+      },
+      "pensionPillars": {
+        "label": "Pilastri pensionistici",
+        "help": "Il dipendente versa i contributi a entrambi i pilastri pensionistici obbligatori alle aliquote ordinarie. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vI-and-II": "Confermo"
+        }
+      },
+      "taxCard": {
+        "label": "Assegni sulla tessera fiscale",
+        "help": "Il datore di lavoro detiene la scheda fiscale e applica la piena detrazione base. Non si applicano ulteriori detrazioni personali né riduzioni fiscali speciali. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vfull-basic-only": "Confermo"
+        }
+      },
+      "taxMunicipality": {
+        "label": "Comune fiscale",
+        "help": "Comune di residenza indicato nella scheda fiscale retributiva. Verificare la scheda fiscale o l'avviso di ritenuta corrente.",
+        "choices": {
+          "vZagreb": "Zagreb",
+          "vIvanić-Grad": "Ivanić-Grad"
+        }
+      }
+    },
+    "HU": {
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "employerRegime": {
+        "label": "Regime contributivo del datore di lavoro",
+        "help": "Il datore di lavoro versa l'ordinaria szocho, al di fuori della KIVA, e non è tenuto al contributo di riabilitazione. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vordinary-szocho-no-rehabilitation-levy": "Confermo"
+        }
+      },
+      "employerRelief": {
+        "label": "Agevolazione contributiva del datore di lavoro",
+        "help": "Il datore di lavoro versa iAliquoti contributivi ordinari, senza incentivi all'assunzione o esenzioni. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vnone": "Confermo"
+        }
+      },
+      "employment": {
+        "label": "Stato occupazionale",
+        "help": "Dipendente adulto residente, pienamente assicurato a livello nazionale, che lavora a tempo pieno per l'intero mese. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vresident-domestic-insured-full-time": "Confermo"
+        }
+      },
+      "otherAdjustments": {
+        "label": "Altri adeguamenti retributivi",
+        "help": "Nessuna ulterioreagevolazione nella ritenuta, retribuzione esente, status di pensionato, pignoramenti o correzioni. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vnone": "Confermo"
+        }
+      },
+      "payType": {
+        "label": "Pagamenti salariali mensili",
+        "help": "Solo il salario del mese di competenza e solo il pagamento di retribuzioni nel mese di pagamento. Un unico impiego principale, solo retribuzione base, senza bonus, indennità di congedo o benefit. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vsole-regular-monthly-base-salary": "Confermo"
+        }
+      },
+      "personalRelief": {
+        "label": "Agevolazione fiscale personale",
+        "help": "Nessuna agevolazione retributiva applicabile, oppure pieno diritto alla sola agevolazione per under 25. Per questo caso il dipendente è cittadino ungherese, percepisce qui il proprio unico reddito, ha meno di 25 anni o li compie nel mese agevolato e dispone della piena agevolazione mensile senza opzione di rinuncia. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vnone": "Nessuno",
+          "vfull-under-25-only": "Solo indennità piena per under 25"
+        }
+      },
+      "wageFloor": {
+        "label": "Categoria salariale minima",
+        "help": "L'incarico richiede l'istruzione secondaria o una qualifica professionale? Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vgeneral": "Salario minimo generale",
+          "vqualified": "Qualifica richiesta"
+        }
+      }
+    },
+    "IE": {
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "cashSalaryOnly": {
+        "label": "Pagamenti salariali inclusi",
+        "help": "Solo retribuzione in contanti ordinaria. Nessun benefit, arretrati o pagamenti eccezionali. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Impiego e assicurazione domestici",
+        "help": "Dipendente residente che lavora localmente coperto dall'assicurazione sociale nazionale. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "myFutureFund": {
+        "label": "Istruzione di versamento a MyFutureFund",
+        "help": "Istruzione di elaborazione retributiva NAERSA vigente alla data di pagamento. Consultare l'attuale istruzione di elaborazione retributiva NAERSA.",
+        "choices": {
+          "vcontribute": "Versare il contributo",
+          "vno-contribution": "Nessun contributo"
+        }
+      },
+      "noOtherDeductions": {
+        "label": "Altre trattenute",
+        "help": "Nessuna trattenuta o contributo retributivo oltre a quelli indicati nei campi forniti. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "noPayrolledPension": {
+        "label": "Altre ritenute pensionistiche",
+        "help": "Nessuna pensione aziendale, PRSA o altra pensione di elaborazione retributiva. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "ordinaryClassA": {
+        "label": "Impiego PRSI classe A",
+        "help": "Una settimana ordinaria di lavoro e contribuzione di Classe A, esclusi i regimi. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "payeCutoff": {
+        "label": "Soglia dell'aliquota standard PAYE",
+        "help": "Soglia di aliquota standard RPN per questa settimana o cumulativa fino a questa settimana. Consultare l'attuale RPN e il registro retributivo prima di questo pagamento."
+      },
+      "regularPayWeek": {
+        "label": "Settimana di pagamento",
+        "help": "Singola data di pagamento ordinaria nelle settimane fiscali 1–52 senza agevolazione per la Settimana 53 né arretrati. Si prega di verificare il record di presenza e il registro paghe per il presente periodo.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "rpnEffectiveFrom": {
+        "label": "Data di inizio RPN",
+        "help": "Inserire la data di efficacia sulla Revenue Payroll Notification (RPN)."
+      },
+      "taxBasis": {
+        "basis": {
+          "label": "Base di ritenuta",
+          "help": "Utilizzare la base indicata sull'attuale RPN. Consultare l'attuale RPN e il registro retributivo prima di questo pagamento.",
+          "choices": {
+            "vweek-1": "Settimana 1",
+            "vcumulative": "Cumulativo"
+          }
+        },
+        "priorPaye": {
+          "label": "PAYE già ritenuto",
+          "help": "Utilizzare il PAYE già detratto in precedenza nel 2026, compresi eventuali rapporti di lavoro precedenti registrati sulla RPN. Consultare l'attuale RPN e il registro retributivo prima di questo pagamento."
+        },
+        "priorPayePay": {
+          "label": "Retribuzioni precedenti soggette a PAYE",
+          "help": "Utilizzare la retribuzione imponibile precedente ai fini del PAYE nel 2026, compresi eventuali rapporti di lavoro precedenti registrati sulla RPN. Consultare l'attuale RPN e il registro retributivo prima di questo pagamento."
+        },
+        "priorUsc": {
+          "label": "USC già ritenuto",
+          "help": "Utilizzare l'USC già detratto in precedenza nel 2026, compresi eventuali rapporti di lavoro precedenti registrati sulla RPN. Consultare l'attuale RPN e il registro retributivo prima di questo pagamento."
+        },
+        "priorUscPay": {
+          "label": "Retribuzioni precedenti soggette a USC",
+          "help": "Utilizzare la retribuzione precedente soggetta a USC nel 2026, compresi eventuali rapporti di lavoro precedenti registrati sulla RPN. Consultare l'attuale RPN e il registro retributivo prima di questo pagamento."
+        }
+      },
+      "taxCredit": {
+        "label": "Credito d'imposta assegnato",
+        "help": "Accredito fiscale RPN assegnato per questa settimana o cumulativo fino alla presente settimana. Consultare l'attuale RPN e il registro retributivo prima di questo pagamento."
+      },
+      "usc": {
+        "firstCutoff": {
+          "label": "Prima soglia USC",
+          "help": "Utilizzare il relativo limite USC indicato sul RPN per una settimana o cumulativo fino alla presente settimana, secondo la base di ritenuta. Consultare l'attuale RPN e il registro retributivo prima di questo pagamento."
+        },
+        "mode": {
+          "label": "Trattamento USC",
+          "help": "Verificare lo stato USC sul RPN corrente. Consultare l'attuale RPN e il registro retributivo prima di questo pagamento.",
+          "choices": {
+            "vexempt": "Esonero",
+            "vstandard": "Ordinario"
+          }
+        },
+        "secondCutoff": {
+          "label": "Seconda soglia USC",
+          "help": "Utilizzare il relativo limite USC indicato sul RPN per una settimana o cumulativo fino alla presente settimana, secondo la base di ritenuta. Consultare l'attuale RPN e il registro retributivo prima di questo pagamento."
+        },
+        "thirdCutoff": {
+          "label": "Terza soglia USC",
+          "help": "Utilizzare il relativo limite USC indicato sul RPN per una settimana o cumulativo fino alla presente settimana, secondo la base di ritenuta. Consultare l'attuale RPN e il registro retributivo prima di questo pagamento."
+        }
+      }
+    },
+    "IT": {
+      "additionalContractContributions": {
+        "label": "Contributi contrattuali",
+        "help": "Si applicano esclusivamente i contributi contrattuali di assistenza previsti dal CCNL standard. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vfalse": "Confermo"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "collectEmployeeShare": {
+        "label": "Trattenute INPS e CAS.SA.COLF del dipendente",
+        "help": "Le quote a carico del dipendente INPS e CAS.SA.COLF sono trattenute nella presente busta paga. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "contract": {
+        "label": "Contratto di lavoro",
+        "help": "Il dipendente è titolare di un contratto a tempo indeterminato, non convivente, ai sensi del CCNL per il lavoro domestico. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vCCNL-domestic-indefinite-non-live-in": "Confermo"
+        }
+      },
+      "contributionIncentiveForRetirementDeferral": {
+        "label": "Incentivo per il differimento del pensionamento",
+        "help": "Non si applica alcun incentivo contributivo per il differimento del pensionamento. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vfalse": "Confermo"
+        }
+      },
+      "contributionRelief": {
+        "label": "Agevolazione contributiva",
+        "help": "Non si applicano contribuzioni ridotte, incentivi, sconti o esenzioni. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vfalse": "Confermo"
+        }
+      },
+      "hourlyGross": {
+        "label": "Paga oraria lorda",
+        "help": "Paga oraria ordinaria concordata, esclusa la tredicesima mensilità trattata separatamente. Si prega di verificare il record di presenza e il registro paghe per il presente periodo."
+      },
+      "insuranceClass": {
+        "label": "Categoria di assicurazione sociale",
+        "help": "I contributi INPS comprendono il CUAF. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vINPS-with-CUAF": "Confermo"
+        }
+      },
+      "minimumWeeklyHours": {
+        "label": "Ore settimanali minime",
+        "help": "Numero minimo di ore retribuite presso questo datore di lavoro in qualsiasi settimana contributiva coperta dalla busta paga. Si prega di verificare il record di presenza e il registro paghe per il presente periodo."
+      },
+      "otherDeductions": {
+        "label": "Altre trattenute",
+        "help": "Nessuna deduzione volontaria, pignoramento o ulteriore ritenuta. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vfalse": "Confermo"
+        }
+      },
+      "otherPay": {
+        "label": "Pagamenti aggiuntivi e assenze",
+        "help": "Nessun premio, benefit in natura, assenza, straordinario, arretrati o conguagli. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vfalse": "Confermo"
+        }
+      },
+      "paidHours": {
+        "label": "Ore retribuite",
+        "help": "Ore ordinarie piene retribuite e soggette a INPS e CAS.SA.COLF per la presente busta paga. Si prega di verificare il record di presenza e il registro paghe per il presente periodo."
+      },
+      "payKind": {
+        "label": "Periodo di retribuzione e tipo di retribuzione",
+        "help": "Un mese intero di retribuzione ordinaria corrisposta nel mese di maturazione. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vordinary-same-month": "Confermo"
+        }
+      },
+      "residence": {
+        "label": "Residenza fiscale",
+        "help": "Il dipendente è fiscalmente residente in Italia. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vIT": "Confermo"
+        }
+      },
+      "salarySchedule": {
+        "label": "Calendario dei pagamenti retributivi",
+        "help": "La tredicesima mensilità è corrisposta separatamente. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "v13-separate": "Confermo"
+        }
+      },
+      "sector": {
+        "label": "Settore del datore di lavoro",
+        "help": "Soggetto privato che impiega personale domestico fuori da un'attività commerciale o professionale. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vprivate-household": "Confermo"
+        }
+      },
+      "workCountry": {
+        "label": "Paese di lavoro",
+        "help": "Il dipendente lavora in Italia. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vIT": "Confermo"
+        }
+      }
+    },
+    "LT": {
+      "accidentGroup": {
+        "label": "Gruppo assicurativo INAIL del datore di lavoro",
+        "help": "Gruppo INAIL per i rischi di infortunio assegnato da Sodra per il presente mese. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "v1": "1",
+          "v2": "2",
+          "v3": "3",
+          "v4": "4"
+        }
+      },
+      "applyNpd": {
+        "label": "Assegno NPD mensile",
+        "help": "Il dipendente ha richiesto qui la misura ordinaria mensile completa NPD? Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vtrue": "Sì",
+          "vfalse": "No"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "contract": {
+        "label": "Contratto di lavoro",
+        "help": "Contratto di lavoro utilizzato per l'indennità di disoccupazione (NASpI). Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vpermanent": "Tempo indeterminato",
+          "vfixed-term": "Termine determinato"
+        }
+      },
+      "pensionParticipant": {
+        "label": "Contributo pensionistico aggiuntivo",
+        "help": "Il contributo pensionistico aggiuntivo del 3% è dovuto per il presente mese? Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vtrue": "Sì",
+          "vfalse": "No"
+        }
+      },
+      "priorGross": {
+        "label": "Compenso lordo percepito in precedenza nel corso dell'anno",
+        "help": "Totale retribuzione lorda corrisposta in precedenza nel 2026, in EUR. Verificare il registro retributivo del periodo."
+      },
+      "profile": {
+        "label": "Requisiti di occupazione e di idoneità retributiva",
+        "help": "Confermo che il presente dipendente residente ha un unico datore di lavoro privato nazionale e un unico pagamento di retribuzione in contanti per un intero mese di lavoro 2026. Il rapporto di lavoro, la fiscalità e l'assicurazione sociale sono di giurisdizione nazionale. Il dipendente non ha raggiunto l'età pensionabile per tutto il 2026. Non sussistono prestazioni, assenze, riduzioni speciali, pagamenti supplementari, arretrati né aliquote assicurative speciali. Si applicano entrambi i fondi del datore di lavoro. Il dipendente ha i requisiti ordinari per la NPD e non ha esercitato l'opzione per una ritenuta più elevata. La presente retribuzione è il unico reddito computato negli scaglioni progressivi annuali. Verificare il contratto, le dichiarazioni del dipendente e i registri retributivi del datore di lavoro per ogni condizione.",
+        "choices": {
+          "vresident-single-employer-full-month": "Confermo"
+        }
+      }
+    },
+    "LU": {
+      "accidentFactor": {
+        "label": "Fattore bonus-malus AAA",
+        "help": "Moltiplicatore AAA bonus-malus vigente. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "v0_85": "0.85",
+          "v1": "1",
+          "v1_1": "1.1",
+          "v1_3": "1.3",
+          "v1_5": "1.5"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "cardDeduction": {
+        "label": "Trattenute mensili sulla tessera fiscale",
+        "help": "Totale delle trattenute mensili indicate su tale tessera, in EUR. Verificare la scheda fiscale o l'avviso di ritenuta corrente."
+      },
+      "domesticEmployment": {
+        "label": "Impiego e assicurazione domestici",
+        "help": "Dipendente adulto del settore privato residente, lavorante e pienamente assicurato nel paese indicato. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "hoursReported": {
+        "label": "Ore comunicate alla CCSS",
+        "help": "Ore CCSS del mese. Indennità per dipendenza completa a partire da 150 ore. Si prega di verificare il record di presenza e il registro paghe per il presente periodo."
+      },
+      "mutualityClass": {
+        "label": "Classe di mutualità del datore di lavoro",
+        "help": "Classe di mutualità currently del datore di lavoro. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "v1": "1",
+          "v2": "2",
+          "v3": "3",
+          "v4": "4"
+        }
+      },
+      "noAdjustments": {
+        "label": "Rettifiche contributive",
+        "help": "Soltanto contributi ordinari per assistenza sanitaria, pensione, dipendenza, mutualità, infortuni e STM. Nessun supplemento, riduzione o deduzione annuale della Camera dei Dipendenti nella presente busta paga. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "noOtherTaxEntries": {
+        "label": "Altre voci sulla tessera fiscale",
+        "help": "Nessun CIM, altri accrediti su tessera, conguaglio annuale, aliquota forfettaria o ritenuta aggiuntiva. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "occupationalHealth": {
+        "label": "Servizio sanitario per il lavoro",
+        "help": "Il datore di lavoro appartiene al Service de santé multisectoriel (STM). Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vservice-de-sante-multisectoriel": "Confermo"
+        }
+      },
+      "ordinaryMonth": {
+        "label": "Mese di calendario intero",
+        "help": "Un mese di calendario completo, pagato nello stesso mese come unica retribuzione fissa in contanti. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "ordinaryPayOnly": {
+        "label": "Pagamenti salariali inclusi",
+        "help": "Nessun premio, supplemento retribuzione festiva, straordinario, malattia, benefit in natura, spese, trattenute nette, salary sacrifice, stato speciale, correzioni o pagamenti aggiuntivi nel presente ciclo. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "regime": {
+        "label": "Regime retributivo",
+        "help": "Si applica la scala mensile della tessera fiscale principale. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vprincipal-card-monthly-scale": "Confermo"
+        }
+      },
+      "taxClass": {
+        "label": "Classe fiscale",
+        "help": "Classe sulla tessera principale ACD vigente mediante applicazione della scala mensile. Verificare la scheda fiscale o l'avviso di ritenuta corrente.",
+        "choices": {
+          "v1": "1",
+          "v1a": "1a",
+          "v2": "2"
+        }
+      }
+    },
+    "LV": {
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "dependants": {
+        "label": "A carico",
+        "help": "Numero di persone a carico registrate ai fini della riduzione qui per l'intero mese. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto."
+      },
+      "priorSocialBase": {
+        "label": "Base assicurativa sociale precedente a questo pagamento",
+        "help": "Base assicurativa sociale 2026 precedente al presente pagamento, in EUR. Verificare il registro retributivo del periodo."
+      },
+      "profile": {
+        "label": "Requisiti di occupazione e di idoneità retributiva",
+        "help": "Confermo che il presente dipendente residente ha un unico datore di lavoro privato nazionale e un unico pagamento di retribuzione in contanti per un intero mese di lavoro 2026. Il rapporto di lavoro, la fiscalità e l'assicurazione sociale sono di giurisdizione nazionale. Il dipendente non ha raggiunto l'età pensionabile per tutto il 2026. Non sussistono prestazioni, assenze, riduzioni speciali, pagamenti supplementari, arretrati né aliquote assicurative speciali. Si applicano l'assicurazione completa e l'obbligo mensile per il rischio d'impresa. Non sussiste opzione per una ritenuta più elevata né adeguamento del contributo minimo trimestrale. Le voci del registro fiscale si applicano per l'intero mese. Verificare il contratto, le dichiarazioni del dipendente e i registri retributivi del datore di lavoro per ogni condizione.",
+        "choices": {
+          "vresident-single-employer-full-month": "Confermo"
+        }
+      },
+      "taxBookFiled": {
+        "label": "Registro elettronico delle imposte salariali",
+        "help": "Il registro fiscale retributivo elettronico è presentato presso il presente datore di lavoro? Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vtrue": "Sì",
+          "vfalse": "No"
+        }
+      }
+    },
+    "MT": {
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "birthDate": {
+        "label": "Data di nascita",
+        "help": "Data di nascita per la coorte Classe 1 e requisiti di età Si prega di verificare la data di nascita del dipendente nel fascicolo del personale."
+      },
+      "categoryBElection": {
+        "label": "Opzione Classe B del dipendente",
+        "help": "Per retribuzioni base settimanali fino a EUR 229,44 selezionare l'opzione Classe B del dipendente; per importi superiori selezionare non applicabile Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vstandard": "Ordinario",
+          "vpro-rata": "Proporzionale",
+          "vnot-applicable": "Non applicabile"
+        }
+      },
+      "fs4Band": {
+        "label": "Opzione FS4 per il reddito principale",
+        "help": "Opzione FS4 per redditi principali 2026 approvata, riquadri B1–B7 Spuntare i riquadri B1–B7 sull'FS4 firmato.",
+        "choices": {
+          "vsingle": "Single",
+          "vmarried": "Sposato/a",
+          "vmarried-one-child": "Sposato/a, un figlio",
+          "vmarried-two-plus": "Sposato/a, due o più figli",
+          "vparent": "Genitore",
+          "vparent-one-child": "Genitore, un figlio",
+          "vparent-two-plus": "Genitore, due o più figli"
+        }
+      },
+      "priorFssWithheld": {
+        "label": "FSS già trattenuti",
+        "help": "FSS principale cumulativa 2026 effettivamente trattenuta prima del presente periodo Verificare il registro retributivo del periodo."
+      },
+      "priorMainEmoluments": {
+        "label": "Emolumenti principali precedenti",
+        "help": "Emolumenti principali 2026 prima del presente periodo di retribuzione, inclusi gli accessori imponibili Verificare il registro retributivo del periodo."
+      },
+      "profile": {
+        "label": "Requisiti di occupazione e di idoneità retributiva",
+        "help": "Si conferma: lavoratore dipendente adulto residente, non studente, presso un unico datore di lavoro privato dal 1° gennaio. FSS principale cumulativa mensile, FS4 corrente firmato, nessuna variazione di stato. Tutta la retribuzione è denaro contabile ordinario imponibile. Tutti i lunedì lavorati o assicurabili, entrambe le quote di Classe 1 e il prelievo per la maternità dovuti, nessuna aliquota speciale, nessuno sconto, nessun benefit in natura, nessuna altra detrazione o rettifica. Verificare il contratto, le dichiarazioni del dipendente e i registri retributivi del datore di lavoro per ogni condizione.",
+        "choices": {
+          "vresident-private-monthly-cumulative-fss": "Confermo"
+        }
+      },
+      "weeklyBasicWage": {
+        "label": "Paga base settimanale",
+        "help": "Retribuzione base settimanale o equivalente settimanale della retribuzione base mensile, esclusi gli accessori Si prega di verificare il record di presenza e il registro paghe per il presente periodo."
+      }
+    },
+    "NL": {
+      "aof": {
+        "label": "Classe contributiva Aof",
+        "help": "Classe Aof applicabile in base alla classificazione del datore di lavoro. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vlow": "Bassa",
+          "vhigh": "Alta"
+        }
+      },
+      "awf": {
+        "label": "Classe contributiva AWf",
+        "help": "Classe AWf applicabile in base alle regole contrattuali e di revisione. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vlow": "Bassa",
+          "vhigh": "Alta"
+        }
+      },
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Impiego e assicurazione domestici",
+        "help": "Dipendente adulto del settore privato residente, lavorante e pienamente assicurato nel paese indicato. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "firstInsurancePeriod": {
+        "label": "Primo periodo retributivo assicurato",
+        "help": "Primo periodo mensile completo di retribuzione assicurata di quest'anno presso questo datore di lavoro. Tutte le basi cumulative precedenti sono pari a zero. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "fullInsurance": {
+        "label": "Copertura assicurativa",
+        "help": "Si applicano l'intera imposta olandese sui salari, l'assicurazione nazionale, l'assicurazione dipendente e il Zvw del datore di lavoro. Il datore di lavoro è assicurato pubblicamente per la WGA e la ZW. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "noAdditionalDues": {
+        "label": "Altri premi e trattenute",
+        "help": "Nessun fondo pensione, PAWW, contratto collettivo o altro premio, vantaggio, esenzione o detrazione. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "noWhkRecovery": {
+        "label": "Recupero del premio Whk da parte del dipendente",
+        "help": "Il datore di lavoro sostiene l'intero premio Whk. Nessun recupero WGA nei confronti del dipendente. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "ordinaryMonth": {
+        "label": "Mese di calendario intero",
+        "help": "Un mese di calendario completo, pagato nello stesso mese come unica retribuzione fissa in contanti. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "ordinaryPayOnly": {
+        "label": "Pagamenti salariali inclusi",
+        "help": "Nessun premio, supplemento retribuzione festiva, straordinario, malattia, benefit in natura, spese, trattenute nette, salary sacrifice, stato speciale, correzioni o pagamenti aggiuntivi nel presente ciclo. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "regime": {
+        "label": "Regime retributivo",
+        "help": "La tabella mensile bianca si applica a un dipendente residente di età inferiore all'età AOW. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vwhite-monthly-resident-under-aow": "Confermo"
+        }
+      },
+      "wageTaxCredit": {
+        "label": "Credito d'imposta sulle retribuzioni",
+        "help": "Il dipendente ha scelto l'applicazione della loonheffingskorting presso questo datore di lavoro? Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vtrue": "Sì",
+          "vfalse": "No"
+        }
+      },
+      "whkRate": {
+        "label": "Aliquota Whk del datore di lavoro (%)",
+        "help": "Percentuale Whk complessiva del datore di lavoro secondo la decisione o la comunicazione vigente. Verificare l'avviso INPS o contributivo corrente del datore di lavoro."
+      }
+    },
+    "PL": {
+      "accidentPercent": {
+        "label": "Aliquota dell'assicurazione contro gli infortuni del datore di lavoro (%)",
+        "help": "Tasso infortuni sul lavoro assegnato al datore di lavoro alla data di pagamento, in percentuale. L'intervallo supportato non rettificato è da 0,67 a 3,33. Verificare l'avviso INPS o contributivo corrente del datore di lavoro."
+      },
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "expenseAllowance": {
+        "label": "Deduzione mensile delle spese di lavoro dipendente",
+        "help": "Deduzione mensile applicabile delle spese di lavoro dipendente in PLN (rinunciata, ordinaria o per pendolari che soddisfano i requisiti). Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "v0": "0",
+          "v250": "250",
+          "v300": "300"
+        }
+      },
+      "pit2Reduction": {
+        "label": "Riduzione mensile PIT-2",
+        "help": "Riduzione fiscale mensile PIT-2 qui allocata in PLN. Inserisca 0 in assenza di allocazione. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "v0": "0",
+          "v100": "100",
+          "v150": "150",
+          "v300": "300"
+        }
+      },
+      "ppkParticipation": {
+        "label": "Adesione al PPK",
+        "help": "Nessun contributo PPK dovuto o reddito PPK del datore di lavoro imponibile questo mese. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vnone": "Confermo"
+        }
+      },
+      "priorPensionBase": {
+        "label": "Base contributiva pensionistica e per l'invalidità precedente",
+        "help": "Base contributiva pensionistica e per l'invalidità 2026 già utilizzata prima di questo pagamento (PLN 0 a 282600). Verificare il registro retributivo del periodo."
+      },
+      "priorTaxableIncome": {
+        "label": "Reddito di lavoro dipendente imponibile precedente",
+        "help": "Reddito da lavoro dipendente imponibile presso questo pagatore prima della presente busta paga nel 2026 (PLN). Verificare il registro retributivo del periodo."
+      },
+      "profile": {
+        "label": "Requisiti di occupazione e di idoneità retributiva",
+        "help": "Confermo che questo dipendente residente ha un unico datore di lavoro privato nazionale e un unico pagamento di retribuzione in contanti per un'intera mese di lavoro 2026. Il lavoro, la tassazione e la previdenza sociale sono nazionali. Il dipendente è al disotto dell'età pensionabile per tutto il 2026. Non sussistono indennità, assenze, sconti speciali, pagamenti supplementari, arretrati o aliquote assicurative speciali. Il dipendente lavora a tempo pieno in base a un contratto di lavoro e versa PIT ordinario. Non sussistono esenzioni PIT, valutazione congiunta preferenziale, ritenuta maggiorata, esenzioni da fondo pensionistico integrativo o da fondo del datore di lavoro. FP, FS e FGŚP sono dovuti alle loro aliquote ordinarie. Verificare il contratto, le dichiarazioni del dipendente e i registri retributivi del datore di lavoro per ogni condizione.",
+        "choices": {
+          "vresident-single-employer-full-month": "Confermo"
+        }
+      }
+    },
+    "PT": {
+      "accidentInsurancePremium": {
+        "label": "Premio assicurativo INAIL a carico del datore di lavoro",
+        "help": "Premio assicurativo del datore di lavoro confermato dall'assicuratore, comprensivo di oneri, allocato a questa retribuzione. Verificare l'avviso INPS o contributivo corrente del datore di lavoro."
+      },
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "contributionRelief": {
+        "label": "Agevolazione contributiva",
+        "help": "Non si applicano contribuzioni ridotte, incentivi, sconti o esenzioni. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vfalse": "Confermo"
+        }
+      },
+      "dependants": {
+        "label": "A carico",
+        "help": "Inserisca il numero di familiari a carico che soddisfano i requisiti dichiarati ai fini della ritenuta (0–2). Verificare la dichiarazione del dipendente e i documenti retributivi di supporto."
+      },
+      "disabilityMultiplier": {
+        "label": "Moltiplicatore dell'indennità di invalidità",
+        "help": "Indennità ordinaria per invalidità per familiare a carico, senza moltiplicatore maggiorato selezionato. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "v1": "Confermo"
+        }
+      },
+      "disabledDependants": {
+        "label": "A carico con invalidità riconosciuta",
+        "help": "Familiari a carico ammissibili con invalidità certificata di almeno il 60%. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto."
+      },
+      "employeeDisability": {
+        "label": "Stato di disabilità del dipendente",
+        "help": "Il dipendente non ha disabilità ai fini contributivi. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vfalse": "Confermo"
+        }
+      },
+      "fgctPaymentDue": {
+        "label": "Versamento FGCT",
+        "help": "Confermi che il datore di lavoro non è tenuto ad alcun pagamento FGCT corrente per questo periodo di retribuzione. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vfalse": "Confermo"
+        }
+      },
+      "fullTime": {
+        "label": "Impiego a tempo pieno",
+        "help": "Il dipendente lavora a tempo pieno. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "household": {
+        "label": "Stato familiare",
+        "help": "Utilizzi lo stato familiare dichiarato ai fini della ritenuta. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vunmarried": "Non celibe",
+          "vmarried-two-earners": "Sposato, due redditi"
+        }
+      },
+      "insuranceClass": {
+        "label": "Categoria di assicurazione sociale",
+        "help": "Confermi la classe generale dipendente della Segurança Social. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vgeneral-11-23_75": "Confermo"
+        }
+      },
+      "otherDeductions": {
+        "label": "Altre trattenute",
+        "help": "Nessuna deduzione volontaria, pignoramento o ulteriore ritenuta. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vfalse": "Confermo"
+        }
+      },
+      "otherPay": {
+        "label": "Pagamenti aggiuntivi e assenze",
+        "help": "Nessun premio, benefit in natura, assenza, straordinario, arretrati o conguagli. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vfalse": "Confermo"
+        }
+      },
+      "payKind": {
+        "label": "Periodo di retribuzione e tipo di retribuzione",
+        "help": "Un mese intero di retribuzione ordinaria corrisposta nel mese di maturazione. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vordinary-same-month": "Confermo"
+        }
+      },
+      "residence": {
+        "label": "Residenza fiscale",
+        "help": "Il dipendente è fiscalmente residente nel Portogallo continentale. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vPT-mainland": "Confermo"
+        }
+      },
+      "salarySchedule": {
+        "label": "Calendario dei pagamenti retributivi",
+        "help": "Le retribuzioni festive e natalizie sono corrisposte separatamente e per intero. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "v14-separate": "Confermo"
+        }
+      },
+      "sector": {
+        "label": "Settore del datore di lavoro",
+        "help": "Il datore di lavoro è un'impresa software privata a scopo di lucro. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vprivate-for-profit-software": "Confermo"
+        }
+      },
+      "specialTaxRegime": {
+        "label": "Trattamento fiscale speciale",
+        "help": "Nessun trattamento fiscale speciale IRS Jovem, rimpatriato, residente non abituale o altro. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vfalse": "Confermo"
+        }
+      },
+      "workRegion": {
+        "label": "Luogo di lavoro",
+        "help": "Il dipendente lavora nel Portogallo continentale. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vPT-mainland": "Confermo"
+        }
+      }
+    },
+    "RO": {
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "camBasis": {
+        "label": "Base CAM del datore di lavoro",
+        "help": "Questa retribuzione costituisce l'intera base di valutazione del contributo datore di lavoro CAM per il mese in corso. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vonly-insured-payroll-base": "Confermo"
+        }
+      },
+      "employerRelief": {
+        "label": "Agevolazione contributiva del datore di lavoro",
+        "help": "Il datore di lavoro versa iAliquoti contributivi ordinari, senza incentivi all'assunzione o esenzioni. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vnone": "Confermo"
+        }
+      },
+      "employment": {
+        "label": "Stato occupazionale",
+        "help": "Dipendente adulto residente, pienamente assicurato a livello nazionale, che lavora a tempo pieno per l'intero mese. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vresident-domestic-insured-full-time": "Confermo"
+        }
+      },
+      "minimumWageExemption": {
+        "label": "Esenzione dal salario minimo",
+        "help": "Idoneità all'esenzione dal salario minimo legale per l'intero mese, incluse l'assenza di una riduzione della retribuzione base che comporti perdita del diritto, oppure non applicabile perché la retribuzione base supera il minimo. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "veligible-full-month": "Idoneo per l'intero mese",
+          "vinapplicable": "Non applicabile"
+        }
+      },
+      "otherAdjustments": {
+        "label": "Altri adeguamenti retributivi",
+        "help": "Nessuna ulterioreagevolazione nella ritenuta, retribuzione esente, status di pensionato, pignoramenti o correzioni. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vnone": "Confermo"
+        }
+      },
+      "payType": {
+        "label": "Pagamenti salariali mensili",
+        "help": "Solo il salario del mese di competenza e solo il pagamento di retribuzioni nel mese di pagamento. Un unico impiego principale, solo retribuzione base, senza bonus, indennità di congedo o benefit. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vsole-regular-monthly-base-salary": "Confermo"
+        }
+      },
+      "personalRelief": {
+        "label": "Agevolazione fiscale personale",
+        "help": "Il dipendente ha 27 anni o più, senza persone a carico, indennità per figli studenti, trattenute sindacali, pensione privata o altre deduzioni presso il lavoro principale. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vage-27-plus-no-dependants-or-other-deductions": "Confermo"
+        }
+      },
+      "workConditions": {
+        "label": "Condizioni di lavoro e assicurazione",
+        "help": "Rapporto di lavoro ordinario nel settore privato in normali condizioni di lavoro, con salario minimo generale, aliquote fiscali e contributive ordinarie, al di fuori dei regimi settoriali specifici. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vnormal": "Confermo"
+        }
+      }
+    },
+    "SE": {
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "birthYear": {
+        "label": "Anno di nascita",
+        "help": "Dipendente con aliquota piena, esclusi i riduzioni temporanee per i giovani. Si prega di verificare la data di nascita del dipendente nel fascicolo del personale."
+      },
+      "cashSalaryOnly": {
+        "label": "Pagamenti salariali inclusi",
+        "help": "Solo retribuzione in contanti ordinaria. Nessun benefit, arretrati o pagamenti eccezionali. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "domesticEmployment": {
+        "label": "Impiego e assicurazione domestici",
+        "help": "Dipendente residente che lavora localmente coperto dall'assicurazione sociale nazionale. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "employerMonthBaseBefore": {
+        "label": "Base contributiva precedente del mese",
+        "help": "L'intero SEK rientra già nel gruppo di contribuzione con aliquota piena per il mese in corso. Verificare il registro retributivo del periodo."
+      },
+      "fullEmployerRate": {
+        "label": "Aliquota contributiva del datore di lavoro",
+        "help": "Onere contributivo pieno del 31,42%, senza sgravi regionali, per la ricerca o altri alleggerimenti. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "noOccupationalPremiums": {
+        "label": "Pensione integrativa e altri premi",
+        "help": "Nessuna pensione contrattuale, accordi collettivi o premi supplementari dovuti. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "noOtherDeductions": {
+        "label": "Altre trattenute",
+        "help": "Nessuna trattenuta o contributo retributivo oltre a quelli indicati nei campi forniti. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "noPriorUnassessedPay": {
+        "label": "Retribuzioni precedentemente non soggette a valutazione",
+        "help": "Nessuna retribuzione precedente esente o non valutata per la quale sia ora necessario un conguaglio contributivo. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "primaryIncomeColumnOne": {
+        "label": "Colonna di ritenuta per il reddito principale",
+        "help": "Retribuzione principale, colonna 1, senza decisione speciale di ritenuta. Verificare la scheda fiscale o l'avviso di ritenuta corrente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "taxTable": {
+        "label": "Tabella di ritenuta mensile",
+        "help": "Tabella mensile generale 2026 assegnata da Skatteverket. Verificare la scheda fiscale o l'avviso di ritenuta corrente."
+      },
+      "wholeMonthlyWage": {
+        "label": "Pagamenti nel mese",
+        "help": "Questo dipendente ha un unico pagamento di retribuzione nel mese. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      }
+    },
+    "SI": {
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "contract": {
+        "label": "Contratto di lavoro",
+        "help": "Contratto a tempo indeterminato con questo datore di lavoro da più di due anni. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vindefinite-after-first-two-years": "Confermo"
+        }
+      },
+      "employerRegime": {
+        "label": "Regime contributivo del datore di lavoro",
+        "help": "Datore di lavoro privato che applica aliquote ordinarie. Non si applicano pensione integrativa, contributo per la quota di assunzione di persone con disabilità né assicurazione speciale. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vstandard-private": "Confermo"
+        }
+      },
+      "employerRelief": {
+        "label": "Agevolazione contributiva del datore di lavoro",
+        "help": "Il datore di lavoro versa iAliquoti contributivi ordinari, senza incentivi all'assunzione o esenzioni. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vnone": "Confermo"
+        }
+      },
+      "employment": {
+        "label": "Stato occupazionale",
+        "help": "Dipendente adulto residente, pienamente assicurato a livello nazionale, che lavora a tempo pieno per l'intero mese. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vresident-domestic-insured-full-time": "Confermo"
+        }
+      },
+      "otherAdjustments": {
+        "label": "Altri adeguamenti retributivi",
+        "help": "Nessuna ulterioreagevolazione nella ritenuta, retribuzione esente, status di pensionato, pignoramenti o correzioni. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vnone": "Confermo"
+        }
+      },
+      "ozpPayer": {
+        "label": "Responsabilità della ritenuta OZP",
+        "help": "Questo datore di lavoro principale deve trattenere l'intero contributo sanitario fisso mensile OZP. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vmain-employer": "Confermo"
+        }
+      },
+      "payType": {
+        "label": "Pagamenti salariali mensili",
+        "help": "Solo il salario del mese di competenza e solo il pagamento di retribuzioni nel mese di pagamento. Un unico impiego principale, solo retribuzione base, senza bonus, indennità di congedo o benefit. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vsole-regular-monthly-base-salary": "Confermo"
+        }
+      },
+      "personalRelief": {
+        "label": "Agevolazione fiscale personale",
+        "help": "Questo datore di lavoro principale applica esclusivamente la detrazione generale piena. Nessuna detrazione per carichi di famiglia, disabilità, anziani, servizi di soccorso o altre detrazioni da busta paga. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vgeneral-only": "Confermo"
+        }
+      }
+    },
+    "SK": {
+      "basePayConfirmed": {
+        "label": "Utili lordi per questa retribuzione",
+        "help": "La retribuzione base alla frequenza concordata costituisce l'intera retribuzione lorda in contanti per questa retribuzione. La preghiamo di consultare il contratto di lavoro e il registro paghe relativo al periodo in questione.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "basicAllowanceClaimed": {
+        "label": "Dichiarazione dell'assegno base",
+        "help": "Il dipendente ha richiesto l'assegno mensile di base mediante dichiarazione presso questo datore di lavoro? Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vtrue": "Sì",
+          "vfalse": "No"
+        }
+      },
+      "domesticEmploymentOnly": {
+        "label": "Impiego e assicurazione domestici",
+        "help": "Il dipendente risiede, lavora ed è assicurato solo in questo Paese, con un solo datore di lavoro. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "employerFunds": {
+        "label": "Garanzia del datore di lavoro e copertura per la cassa integrazione",
+        "help": "Il datore di lavoro è responsabile del finanziamento dell'assicurazione garantita e del sostegno per la cassa integrazione al tasso di disoccupazione ripartito. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "noOtherTaxCredits": {
+        "label": "Altri crediti d'imposta",
+        "help": "Nessun bonus fiscale per figli o altri crediti d'imposta da busta paga. Verificare la dichiarazione del dipendente e i documenti retributivi di supporto.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "noPayrollAdjustments": {
+        "label": "Altri adeguamenti retributivi",
+        "help": "Nessun arretrato, assenza, correzione, conguaglio annuale, pignoramento o altra trattenuta retributiva. Verificare il registro retributivo del periodo.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "onlyCashSalary": {
+        "label": "Pagamenti salariali inclusi",
+        "help": "Solo un pagamento ordinario di stipendio. Nessun premio, retribuzione speciale, benefit in natura o rimborso. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "ordinaryEmployment": {
+        "label": "Requisiti di ammissibilità del dipendente",
+        "help": "Dipendente ordinario del settore privato, mese intero retribuito, senza stato pensionistico, di invalidità o tirocinante. Controlli il contratto di lavoro e il record retributivo del dipendente.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      },
+      "standardInsurance": {
+        "label": "Copertura assicurativa sociale",
+        "help": "Reddito mensile ordinario, assicurazione sociale e sanitaria ordinaria, nessuno sgravio, nessun regime della polizia municipale. Verificare l'avviso INPS o contributivo corrente del datore di lavoro.",
+        "choices": {
+          "vtrue": "Confermo"
+        }
+      }
+    }
+  },
+  "refusals": {
+    "invalid_input": "Controlli i dettagli della retribuzione per questo pagamento.",
+    "unsupported_country": "Non è presente alcun calcolo retributivo per questo Paese.",
+    "unsupported_currency": "Questo calcolo non copre la valuta di retribuzione.",
+    "unsupported_frequency": "Questo calcolo non copre la periodicità di retribuzione.",
+    "unsupported_employment": "Questo calcolo non copre lo stato occupazionale.",
+    "unsupported_pay_composition": "Questo calcolo non copre questa combinazione di pagamenti.",
+    "unsupported_deductions": "Questo calcolo non copre queste trattenute.",
+    "unsupported_nic_category": "Questo calcolo non copre la categoria National Insurance.",
+    "unsupported_jurisdiction": "Questo calcolo non copre la giurisdizione fiscale.",
+    "unsupported_tax_code": "Questo calcolo non copre il codice PAYE.",
+    "unsupported_tax_basis": "Questo calcolo non copre la base di ritenuta.",
+    "unsupported_pay_date": "Nessuna policy retributiva copre questa data di retribuzione.",
+    "unsupported_week_53": "Questo calcolo non copre la settimana 53.",
+    "history_tax_year_mismatch": "I totali di apertura appartengono a un anno fiscale diverso.",
+    "invalid_history": "Controlli la retribuzione imponibile e l’imposta già versata nei totali di apertura.",
+    "amount_out_of_range": "Un importo supera l’intervallo supportato.",
+    "missing_facts": "Inserisca i dettagli retributivi mancanti prima di procedere al calcolo.",
+    "unsupported_profile": "I dettagli retributivi rientrano al di fuori delle condizioni coperte da questo calcolo. Controlli il modulo del Paese.",
+    "invalid_policy_result": "Il calcolo non è riuscito a riconciliare i totali della busta paga. La preghiamo di rivedere le cifre prima di utilizzarle.",
+    "unsupported_policy": "Non esiste alcun calcolo retributivo per questo Paese alla data di pagamento selezionata.",
+    "unsupported_period": "Questo calcolo non copre il periodo di pagamento selezionato.",
+    "missing_details": "Inserisca i dettagli retributivi mancanti prima di procedere al calcolo.",
+    "unconfirmed_earnings": "La preghiamo di confermare che la retribuzione base copra tutti i compensi in contanti lordi per questo pagamento.",
+    "extra_fields": "I campi retributivi aggiuntivi richiedono una politica separata.",
+    "january_opening": "Il primo pagamento mensile di gennaio deve avere saldi iniziali 2026 pari a zero.",
+    "lv_minimum": "Al di sotto del minimo mensile. I contributi minimi trimestrali richiedono verifica.",
+    "lv_ceiling": "Superato il massimale annuale dei contributi sociali.",
+    "lv_tax_book": "La detrazione per carichi di famiglia richiede un libro fiscale presentato.",
+    "lt_minimum": "Al di sotto del minimo mensile. Il minimo contributivo sociale richiede verifica.",
+    "lt_annual_band": "La retribuzione cumulativa annua supera la fascia 36 VDU verificata.",
+    "pl_minimum": "Al di sotto del minimo mensile per tempo pieno. Le regole ridotte per l'assistenza sanitaria e il fondo richiedono verifica.",
+    "pl_fractional_pit": "Verificare il reddito precedente con importi frazionari nel mese in cui si supera la soglia PIT.",
+    "invalid_object": "Fornire un oggetto retributivo.",
+    "central_country": "Il Paese deve essere AT, CZ, DE o SK.",
+    "at_november": "La retribuzione relativa ai costi di servizio e-card di novembre rientra fuori da questa politica.",
+    "cz_january": "Gennaio richiede una base sociale precedente pari a zero.",
+    "hu_wage_floor": "La retribuzione lorda è inferiore al minimo per tempo pieno per questa posizione.",
+    "si_wage_floor": "La retribuzione lorda è inferiore al salario minimo per tempo pieno 2026.",
+    "si_minimum_base": "Questo pagamento richiede contributi sulla differenza fino alla base assicurativa minima.",
+    "hr_wage_range": "Questa politica copre le retribuzioni dal minimo per tempo pieno al massimale pensionistico mensile.",
+    "ro_wage_floor": "La retribuzione base è inferiore al minimo generale per tempo pieno per il mese di competenza.",
+    "ro_exemption": "La presente dichiarazione sul salario minimo e la retribuzione base non costituiscono un caso di esenzione riconosciuto.",
+    "ro_fractional_deduction": "La presente detrazione personale decrescente richiede una regola di arrotondamento della detrazione in frazioni di leu.",
+    "danube_country": "Paese retributivo non supportato.",
+    "danube_pay_date": "Data di pagamento prevista nel 2026 richiesta.",
+    "invalid_date": "Data di pagamento non valida.",
+    "earnings_month": "Mese di competenza delle retribuzioni previsto nel 2026 richiesto.",
+    "payment_month": "È supportato solo il pagamento nel mese di competenza o nel mese successivo.",
+    "dk_card_date": "La tessera fiscale danese non è in vigore alla data di pagamento.",
+    "dk_secondary_allowance": "Una tessera secondaria non prevede alcuna allowance.",
+    "dk_pension_above_gross": "L'ATP e la pensione superano la retribuzione lorda.",
+    "fi_tyel_wage": "Retribuzioni mensili inferiori all'intervallo retributivo assicurato TyEL.",
+    "fi_card_date": "La tessera retributiva finlandese non è in vigore alla data di pagamento.",
+    "fi_prior_wages": "Le retribuzioni da tessera superano le retribuzioni annuali pregresse del datore di lavoro.",
+    "fi_annual_wages": "Le retribuzioni annuali del datore di lavoro non hanno ancora superato EUR 1.500.",
+    "fi_premiums": "Sono richiesti premi TyEL e INAIL del datore di lavoro di importo positivo.",
+    "fi_tax_card_rates": "La tessera ordinaria richiede un'ulteriore aliquota almeno pari all'aliquota base.",
+    "ie_rpn_date": "La Revenue Payroll Notification non è in vigore.",
+    "ie_week_53": "La settimana 53 richiede una distinta politica retributiva.",
+    "ie_class_a_threshold": "Il lordo è inferiore alla soglia settimanale ordinaria di Classe A.",
+    "ie_usc_cutoffs": "Le soglie USC della RPN devono essere non decrescenti.",
+    "ie_refund": "Il presente pagamento richiede un rimborso cumulativo.",
+    "negative_net": "Le trattenute superano il salario netto disponibile.",
+    "se_whole_amounts": "La presente politica richiede basi retributive e contributive SEK intere.",
+    "se_table_range": "L'ambito della tabella fiscale a importo fisso è SEK 1.000–80.000 mensili.",
+    "se_table_row": "Non esiste una voce nella tabella 2026 per questa retribuzione.",
+    "gr_wage_range": "La retribuzione mensile coperta ha un minimo di EUR 1.300 e un massimo pari al massimale assicurativo 2026.",
+    "gr_apd_rounding": "Il calcolo del contributo APD richiede un arrotondamento sotto il centesimo.",
+    "gr_zero_rate_band": "Sia l'annualizzazione su 14 mensilità sia la proiezione della retribuzione taxable annua devono rientrare nelle fasce a tasso zero di EUR 20.000.",
+    "it_weekly_hours": "Le ore non coprono quattro settimane al minimo settimanale dichiarato.",
+    "it_hourly_gross": "La presente politica richiede almeno EUR 15 all'ora e un lordo pari alla retribuzione oraria ordinaria moltiplicata per le ore retribuite.",
+    "pt_dependants": "I familiari a carico con disabilità non possono superare il numero dei familiari a carico.",
+    "pt_wage_floor": "La retribuzione per mese intero è inferiore al minimo 2026 per la parte continentale di EUR 920.",
+    "pt_premium": "Inserisca il premio assicurativo positivo del datore di lavoro allocated a questa retribuzione.",
+    "pt_rounding": "La Social Security richiede un arrotondamento di liquidazione sotto il centesimo per questa base.",
+    "es_wage_range": "L'intervallo di lordo mensile verificato è da EUR 3.000 a EUR 5.101,20.",
+    "es_contribution_rounding": "Una componente assicurativa richiede un arrotondamento di liquidazione sotto il centesimo.",
+    "negative_net_review": "Le trattenute superano la retribuzione lorda; è richiesta una determinazione separata del payroll.",
+    "bg_wage_floor": "Inferiore al salario minimo mensile full-time 2026 di EUR 620,20.",
+    "bg_rounding": "I fondi di assicurazione sociale bulgari presentano una differenza di un centesimo tra arrotondamento raggruppato e arrotondamento analitico.",
+    "cy_whole_amounts": "Il presente profilo a retribuzione fissa richiede redditi SIS in euro interi.",
+    "same_earnings_month": "Il pagamento e l'intero periodo di maturazione dei redditi devono rientrare nello stesso mese di calendario del 2026.",
+    "positive_gross": "È richiesto un salario lordo in contanti positivo.",
+    "mt_birth_date": "Sono supportati solo i dipendenti nati dal 1962 e di età almeno pari a 18 anni per l'intero mese di retribuzione.",
+    "mt_basic_wage": "Il salario base settimanale deve essere almeno EUR 0,10 e coerente con i redditi lordi mensili.",
+    "mt_opening": "Gli utili principali precedenti e la ritenuta all'euro intero devono corrispondere al profilo cumulativo mensile FSS.",
+    "mt_class_b": "Le retribuzioni di classe B richiedono la scelta tra regime ordinario o proporzionale. Le altre retribuzioni richiedono l'opzione non applicabile.",
+    "mt_rounding": "L'arrotondamento FSS all'euro intero supererebbe il limite del 50% in contanti.",
+    "be_quarter": "I codici di contributo datore di lavoro BE sono verificati esclusivamente per il 1° trimestre 2026.",
+    "be_wage_range": "BE supporta retribuzioni mensili ordinarie pari a EUR 6.500–8.000.",
+    "fr_wage_range": "FR supporta retribuzioni mensili piene pari a EUR 6.500–10.000 superiori al limite RGDU.",
+    "fr_risk_rate": "È richiesta un'aliquota di contributo per il rischio professionale.",
+    "lu_wage_range": "LU supporta EUR 6.667–10.000 mensili, al di fuori dell'intervallo del credito di stipendio.",
+    "lu_semi_net": "La retribuzione mensile semi-netta LU rientra al di fuori delle righe di ritenuta verificate.",
+    "lu_table_row": "Nessuna riga verificata nella tabella salariale lussemburghese.",
+    "nl_wage_range": "NL supporta retribuzioni mensili imponibili e assicurabili pari a EUR 2.400–6.500.",
+    "nl_table_row": "Nessuna riga verificata nella tabella olandese delle retribuzioni mensili bianche.",
+    "withholding_above_wage": "La ritenuta supera la retribuzione in contanti.",
+    "positive_euro": "Inserisca uno stipendio positivo in euro con precisione al centesimo.",
+    "positive_units": "Inserisca uno stipendio positivo in unità intere."
+  }
+}

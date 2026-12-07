@@ -78,7 +78,10 @@ enum ChatComposerSheet: String, Identifiable {
 
   init(
     api: ChatAPI, channel: ChatValue, thread: String, root: String?, agents: [ChatValue],
-    mentions: ChatMentions, navigate: @escaping (String) -> Void, refresh: @escaping (ChatSendAttempt?) async throws -> Void
+    mentions: ChatMentions, navigate: @escaping (String) -> Void,
+    refresh: @escaping (ChatSendAttempt?) async throws -> Void,
+    openThread: (() async throws -> String)? = nil,
+    openedThread: ((String) -> Void)? = nil
   ) {
     self.api = api
     self.navigate = navigate
@@ -93,8 +96,10 @@ enum ChatComposerSheet: String, Identifiable {
     // The room's own assistants, and the agents the surface offers, join the directory-wide list.
     context.mentions = mentions.scoped(
       to: channel, viewerID: api.userID, ownAssistant: L("Personal Assistant"), policy: context.policy)
+    context.openThread = openThread
+    context.openedThread = openedThread
     self.context = context
-    let held = api.drafts.composer(channel: channel.id, thread: thread, replyRoot: root)
+    let held = api.drafts.composer(channel: channel.id, thread: thread.isEmpty ? nil : thread, replyRoot: root)
     draft = held
     _model = State(initialValue: ChatComposerModel(api: api, draft: held, refresh: refresh))
     _dictation = State(initialValue: ChatDictation(api: api))
@@ -102,7 +107,12 @@ enum ChatComposerSheet: String, Identifiable {
   }
 
   var placeholder: String {
-    context.root == nil ? String(format: L("Message #%@"), context.channel.label) : L("Reply to thread")
+    if context.root != nil { return L("Reply to thread") }
+    if context.thread.isEmpty { return L("Start a conversation") }
+    if context.channel["type"].text == "dm" {
+      return String(format: L("Message %@"), context.channel.label)
+    }
+    return String(format: L("Message #%@"), context.channel.label)
   }
 
   var body: some View {

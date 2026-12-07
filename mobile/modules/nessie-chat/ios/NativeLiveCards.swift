@@ -232,9 +232,9 @@ struct WorkflowPreviewCard: View {
     ) { workflow in
       ChatCardShell {
         ChatCardHeader(eyebrow: L("Workflow preview"), title: workflow["name"].text)
-        if let open = card.openInWeb {
-          ChatCardDoorway(title: L("Open in web"), symbol: "point.3.connected.trianglepath.dotted", action: open)
-        }
+        ChatCardDoorway(
+          title: L("Open"), symbol: "point.3.connected.trianglepath.dotted",
+          action: { card.navigate("/admin/automations?tab=workflows") })
       }
     }
   }

@@ -123,7 +123,9 @@ the first render, so the entry carries only what every screen needs:
 
 - **Languages load one at a time.** Each locale catalog is a lazy chunk; see
   [localization](localization.md#loading-one-language-at-a-time).
-- **Section-only tools load with their section.** The team switcher loads its
+- **Section-only tools load with their section.** The tenant gate loads the
+  organisation portal when it needs to show the team chooser. Program authorization
+  links load the app handoff screen when they match. The team switcher loads its
   team, organisation and family creation dialog only after Add a team or a family
   is pressed. Dev's sidebar loads its shared
   session catalog and retained-import tools on entry to Dev, following the same

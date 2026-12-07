@@ -1,6 +1,6 @@
 # Finance original human authority and agent boundary
 
-This tranche hardens the existing pilot client-reference services and shares the
+This tranche hardens the live client-reference services and shares the
 current draft authority boundary. It does not enable a Finance agent capability,
 finish P1/P2, or pass a central acceptance case. All 117 central cases remain
 unchecked. The existing human doorways are Finance live client search/context
@@ -28,8 +28,7 @@ it is not an authority factory or grant store of its own.
 4. The consumed decision supplies organization/team entitlement and roles.
    Bound callers need no OrganizationMember or TeamMember mirror. Ordinary
    unbound installations still require their active local organization and
-   selected-team memberships. Both modes retain the live platform-superAdmin
-   pilot requirement. An organization owner/admin has no pilot shortcut.
+   selected-team memberships. The owning operation checks the caller’s current Finance rule or CRM object permission.
 5. Client success and failure delivery consume again. A delayed catalog, page,
    record, hidden/missing error or namespace diagnostic cannot disclose protected
    state after original custody withdrawal or the receipt deadline. A new
@@ -109,14 +108,13 @@ The additive authority errors use existing states, with no protected details:
 | FINANCE_CLIENT_SCOPE_NOT_FOUND | 404 / not_found | Nonhuman or invalid human scope, absent selected-team membership, or a foreign reference/authority scope |
 | FINANCE_CLIENT_AUTHORITY_DENIED | 403 / denied | Lost/mismatched carrier or refused original proof, principal or canonical selected team |
 | FINANCE_CLIENT_AUTHORITY_UNAVAILABLE | 503 / unavailable | Original authority outage or expired prepared receipt |
-| FINANCE_CLIENT_PILOT_DENIED | 403 / denied | Current user is outside the existing platform pilot |
 
 financeDraftPolicyActor, requireFinanceDraftAccess and withFinanceDraftAuthority
 retain their exported names, arguments, defaults and error contracts. The first
 is now an alias of financePolicyActor. Draft policy still removes ambient
 project/channel/agent/tool scopes, requires view alongside the requested action,
 uses the existing deny-overrides evaluator, and creates no default grant.
-FINANCE_DRAFT_NOT_FOUND, AUTHORITY_DENIED, AUTHORITY_UNAVAILABLE, PILOT_DENIED and
+FINANCE_DRAFT_NOT_FOUND, AUTHORITY_DENIED, AUTHORITY_UNAVAILABLE and
 POLICY_DENIED retain their original FINANCE_DRAFT_ prefixes/statuses. Receipt,
 content, file, fence and draft service implementations are outside this diff.
 
@@ -169,7 +167,7 @@ package, Turbo or focused-gate file was edited.
 | File | Authored coverage; database execution remains pending |
 | --- | --- |
 | finance-authority.fixture.ts | Real app admission, prepareActorHumanAuthority, encrypted custody, exact signed UOA HTTP requests, controlled role/team/outage answers; no environment mutation or no-carrier allow |
-| finance-clients-authority-db.test.ts | Cold no-carrier/JSON/Zod loss; trusted spreads; wrong actor/team/effective person/subject/epoch/custody; canonical roles without mirrors; source versus authority outage; public FinanceClientError normalization for prepare/role/final-catalog denial; stable-principal change; expired/revoked/mismatched custody and a separate healthy later login; ordinary local membership/pilot |
+| finance-clients-authority-db.test.ts | Cold no-carrier/JSON/Zod loss; trusted spreads; wrong actor/team/effective person/subject/epoch/custody; canonical roles without mirrors; source versus authority outage; public FinanceClientError normalization for prepare/role/final-catalog denial; stable-principal change; expired/revoked/mismatched custody and a separate healthy later login; ordinary local membership |
 | finance-clients-authority-races-db.test.ts | Proved PostgreSQL lock overlap before auto-link/binding withdrawal and expiry; held namespace archive withdrawal; delayed capabilities/search/resolution and hidden/missing response refusal; absolute-deadline recovery on a new attempt |
 | Existing finance-clients suites/fixture | Now use actual original authority. Existing exact IDs, native viewer, redaction, revision, cursor, namespace ABA, row-before-advisory and strict projection cases remain discoverable. Copied role removal no longer substitutes for canonical team revocation. |
 
@@ -189,7 +187,7 @@ any parser/provider/role/cursor call; those unrelated dependencies were fail-fas
 stubs for that negative probe. A raw CRM preparation-denial probe also verified that actual public search/resolve
 now throw FinanceClientError with status 403, state denied and FINANCE_CLIENT_DENIED.
 The real local-mode factory/consumer replaced copied roles and refused missing
-local team/org membership and pilot standing against controlled in-memory rows.
+local team/org membership against controlled in-memory rows.
 These are source-interface checks, not package, PostgreSQL, live provider, native
 or user-flow acceptance. The probe loader's first auto-link attempt lacked the
 empty type-only schema import; correcting that loader allowed the probe to run.

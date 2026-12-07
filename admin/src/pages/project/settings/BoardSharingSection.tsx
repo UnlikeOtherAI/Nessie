@@ -1,6 +1,7 @@
+import { BoardAccessPill } from '../../../components/features/projects/BoardAccessPill'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ResourceShareAccess } from '@nessie/schemas'
+import type { BoardShareAccess } from '@nessie/schemas'
 import { DataTable } from '../../../components/shared/DataTable'
 import { Dialog } from '../../../components/shared/Dialog'
 import { EmptyState } from '../../../components/shared/EmptyState'
@@ -70,7 +71,7 @@ export const BoardSharingSection = ({ boardId, projectId }: { boardId: string; p
                 {
                   key: 'access',
                   header: t('boardSharing.access'),
-                  render: (team) => t(team.access === 'write' ? 'boardSharing.write' : 'boardSharing.read'),
+                  render: (team) => team.access && <BoardAccessPill access={team.access} />,
                 },
                 {
                   key: 'actions',
@@ -79,7 +80,7 @@ export const BoardSharingSection = ({ boardId, projectId }: { boardId: string; p
                   align: 'right',
                   render: (team) => (
                     <button
-                      className="admin-link pointer-coarse:min-h-11"
+                      className="admin-button admin-button-secondary admin-button-compact pointer-coarse:min-h-11"
                       type="button"
                       onClick={() => open(team)}
                       aria-label={t('boardSharing.editTeam', { team: teamName(team) })}
@@ -133,7 +134,7 @@ type SharingDialogProps = {
   pending: boolean
   failed: boolean
   onClose: () => void
-  onSave: (team: TeamChoice, access: ResourceShareAccess | null) => void
+  onSave: (team: TeamChoice, access: BoardShareAccess | null) => void
 }
 
 const SharingDialog = ({
@@ -147,7 +148,7 @@ const SharingDialog = ({
 }: SharingDialogProps) => {
   const { t } = useTranslation('projects')
   const [teamId, setTeamId] = useState('')
-  const [access, setAccess] = useState<ResourceShareAccess | ''>(existing?.access ?? 'read')
+  const [access, setAccess] = useState<BoardShareAccess | ''>(existing?.access ?? 'read')
   const team = existing ?? available.find((candidate) => candidate.teamId === teamId)
   const canWrite = canEdit && Boolean(team?.canGrant)
   const canSave =
@@ -155,7 +156,7 @@ const SharingDialog = ({
     !pending &&
     (access || null) !== team.access &&
     (!access || team.canGrant) &&
-    (access !== 'write' || canWrite)
+    (!access || access === 'read' || canWrite)
 
   return (
     <Dialog
@@ -189,19 +190,22 @@ const SharingDialog = ({
             </Select>
           </FormField>
         )}
-        <FormField label={t('boardSharing.access')}>
+        <FormField label={t('boardSharing.access')}
+          help={access === 'contribute' ? t('boardSharing.assignedTicketsHelp') : undefined}>
           <Select
             value={access}
             disabled={pending}
-            onChange={(event) => setAccess(event.target.value as ResourceShareAccess | '')}
+            onChange={(event) => setAccess(event.target.value as BoardShareAccess | '')}
           >
             <option value="read" disabled={existing && !existing.canGrant}>
               {t('boardSharing.read')}
             </option>
-            {(canEdit || existing?.access === 'write') && (
-              <option value="write" disabled={Boolean(existing && !canWrite)}>
-                {t('boardSharing.write')}
-              </option>
+            {(['comment', 'contribute', 'write'] as const).map((mode) =>
+              (canEdit || existing?.access === mode) && (
+                <option key={mode} value={mode} disabled={Boolean(existing && !canWrite)}>
+                  {t(`boardSharing.${mode}`)}
+                </option>
+              ),
             )}
             {existing && <option value="">{t('boardSharing.none')}</option>}
           </Select>

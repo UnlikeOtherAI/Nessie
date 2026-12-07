@@ -19,4 +19,5 @@ Pod::Spec.new do |s|
     requirement: { kind: 'revision', revision: a2ui.fetch('plugin').fetch('fingerprint') },
     products: ['A2UISwiftCore', 'A2UISwiftUI', 'BasicCatalogSwiftUI'])
   s.dependency 'ExpoModulesCore'
+  s.dependency 'NessieVoiceCall'
 end

@@ -1,7 +1,7 @@
 import { ClientsOutboxReadInputSchema, DEFAULT_SALES_STAGES, SalesStageListSchema } from '@nessie/schemas'
 import {
   loadOutboxItem, readOutboxToolHistory, listOutboxItems, outboxAgentReadableWhere,
-    outboxItemPeople, outboxItemView, outboxPagePosition,
+  outboxItemPeople, outboxItemView, outboxPagePosition, outboxRevisionChannel,
   type OutboxItemRow,
 } from '@nessie/team-admin'
 import { decodeOutboxCursor, encodeOutboxCursor, type CursorFilters } from './clients-outbox-cursor.js'
@@ -77,9 +77,16 @@ export const runClientsOutboxReadTool = async (
   ])
   const rules = { version: team.salesRulesVersion,
     stages: SalesStageListSchema.parse(team.salesStages ?? DEFAULT_SALES_STAGES) }
+  const drafts = rows.filter(row => row.request?.agentId === context.agentId
+    && (row.status === 'with_agent' || row.status === 'to_review'))
+  const [revisionChannel, writeChannels] = await Promise.all([
+    outboxRevisionChannel(context.prisma, scope, drafts),
+    drafts.length ? agentClientChannels(context, 'write', true) : [],
+  ])
+  const writable = new Set(writeChannels.map(channel => channel.endpointId))
+  const editable = new Set(drafts.filter(row => writable.has(revisionChannel(row))).map(row => row.id))
   const items = rows.map((row) => {
-    // An agent never sends or answers from the Outbox, so every item reads `canSend` and `canChange` false.
-    const item = outboxItemView(row, { answerable: new Set(), names, sendable: new Set() })
+    const item = outboxItemView(row, { answerable: editable, names, sendable: new Set() })
     const message = row.messageId ? outcomes.get(row.messageId) : undefined
     return {
       ...item,
@@ -92,5 +99,5 @@ export const runClientsOutboxReadTool = async (
     ? encodeOutboxCursor(filters, outboxPagePosition(view, rows.at(-1)!, args.lifecycle)) : null
   return { outputPreview: `${JSON.stringify({ view, items, nextCursor, rules })}\n${view === 'with_agent'
     ? 'Rewrite each one with clients_message_revise; the note says what the person wants changed.'
-    : 'Read only: a person answers these in Clients › Outbox.'}` }
+    : 'Use clients_message_revise on editable drafts with their current revision. A person reviews them in the Outbox.'}` }
 }

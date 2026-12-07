@@ -4,6 +4,8 @@ import { ConnectedFinanceNativeProvider } from '../../components/features/financ
 import { useFinanceNativeIntegration } from '../../components/features/finance/native-summary/integration'
 import { FinanceNativeIssuerPage } from '../../components/features/finance/native-issuer'
 import { FinanceLiveHelp } from '../../components/features/finance/help/FinanceLiveHelp'
+import { PayrollAccess } from '../../components/features/finance/payroll-setup/PayrollAccess'
+import PayrollSetupPanel from '../../components/features/finance/payroll-setup/PayrollSetupPanel'
 import { BankConnections } from '../../components/features/finance/bank/BankConnections'
 import { CashReportingPreferences } from '../../components/features/finance/cash/CashReportingPreferences'
 import { CashLabelPreferences } from '../../components/features/finance/cash/CashLabelPreferences'
@@ -11,11 +13,14 @@ import { LedgerAccountForm, LedgerDrafts, LedgerSetupForm } from '../../componen
 import { useGeneralLedger } from '../../facades/finance-general-ledger'
 import { useFinancePageAdmission } from '../../facades/finance-page-read'
 import { financeSettingsTabs } from '../../navigation/finance-settings-paths'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useTabParam } from '../../navigation/useTabParam'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { PageBody } from '../../components/shared/PageBody'
 import { TabBar } from '../../components/primitives/TabBar'
 import { Icon } from '../../components/primitives/icons'
+
+import { FinanceTeamAccess } from '../../components/features/finance/FinanceTeamAccess'
 
 function LedgerSettings() {
   const { t } = useTranslation('finance')
@@ -46,19 +51,22 @@ function SettingsContent() {
   const { issuer } = useFinanceNativeIntegration()
   const { enabled, identity } = useFinancePageAdmission()
   const { pathname } = useLocation()
+  const open = useOpenRoute()
   const [section, setSection] = useTabParam('section', financeSettingsTabs, 'banks',
-    { clears: ['tab', 'ratePage', 'rateFrom', 'rateTo', 'rateDate', 'proposal', 'bankReturn', 'add'] })
+    { clears: ['tab', 'ratePage', 'rateFrom', 'rateTo', 'rateDate', 'proposal', 'bankReturn', 'add', 'employer'] })
   return <div className="flex h-full min-h-0 min-w-0 flex-col" data-nessie-private>
-    <ScreenHeader title={t('title')} leading={<Icon name="settings" size="lg" />} />
+    <ScreenHeader title={t('bankSettings.settings')} onBack={() => { void open('/admin') }} leading={<Icon name="settings" size="lg" />} />
     <PageBody>{enabled ? <>
-      <TabBar ariaLabel={t('title')} value={section} touchTarget role="tablist" idPrefix="finance-settings" onChange={setSection}
+      <TabBar ariaLabel={t('bankSettings.settings')} value={section} touchTarget role="tablist" idPrefix="finance-settings" onChange={setSection}
         items={financeSettingsTabs.map(value => ({ value, label: t('bankSettings.tabs.' + value) }))} />
       <div key={identity + pathname + section} role="tabpanel" id={'finance-settings-tabpanel-' + section}
         aria-labelledby={'finance-settings-tab-' + section} className="grid min-w-0 gap-4">
+        {section === 'access' && <><FinanceTeamAccess /><PayrollAccess /></>}
         {section === 'banks' && <BankConnections />}
         {section === 'reporting' && <CashReportingPreferences />}
         {section === 'labels' && <CashLabelPreferences />}
         {section === 'issuer' && <FinanceNativeIssuerPage {...issuer} embedded />}
+        {(section === 'payroll' || section === 'employers') && <PayrollSetupPanel section={section}/>}
         {section === 'ledger' && <LedgerSettings />}
       </div>
     </> : <p role="status">{t('cash.denied')}</p>}</PageBody>

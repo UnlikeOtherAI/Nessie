@@ -1,57 +1,103 @@
-import { cashAreas, cashAreaLabel, cashPagePath } from '../../facades/finance-cash/presentation'
-import { FINANCE_MENU_ICONS } from '../../components/features/finance/finance-navigation'
-import { useCashPage } from '../../facades/finance-cash/api'
+import { useLayoutEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useFinanceNativeHomeContext, hasNativeAction } from '../../facades/finance-native-summary/reads'
+import { useCashPage } from '../../facades/finance-cash/api'
+import { cashAreaLabel, cashPagePath } from '../../facades/finance-cash/presentation'
 import { useFinanceDraftCapabilities } from '../../facades/finance-drafts/reads'
+import { generalLedgerPath, useGeneralLedger } from '../../facades/finance-general-ledger'
+import { hasNativeAction, useFinanceNativeHomeContext } from '../../facades/finance-native-summary/reads'
 import { useFinancePageAdmission } from '../../facades/finance-page-read'
-import { nothingFolds, SidebarMenu } from '../../components/shared/sidebar-menu'
+import { usePayrollAccess } from '../../facades/finance-payroll/api'
+import { financeSettingsRoot } from '../../navigation/finance-settings-paths'
 import { FinanceMenu } from '../../components/features/finance/FinanceMenu'
 import { useFinanceMock } from '../../components/features/finance/mock-store'
+import type { IconName } from '../../components/primitives/icons'
+import { nothingFolds, SidebarMenu, type SidebarMenuGroup, type SidebarMenuModel,
+  type SidebarMenuRow } from '../../components/shared/sidebar-menu'
 
-export const FinanceSidebarContent = ({ preview = false }: { preview?: boolean }) => {
-  const { pathname } = useLocation()
+type LastMenu = { identity: string; model: SidebarMenuModel }
+
+function PreviewMenu({ pathname }: { pathname: string }) {
   const snapshot = useFinanceMock()
-  if (!preview && (pathname === '/finance' || pathname === '/finance/live' || pathname.startsWith('/finance/live/')))
-    return <LiveFinanceMenu pathname={pathname} />
   return <FinanceMenu screen={pathname.split('/')[2] ?? snapshot.menuScreen} menuScreen={snapshot.menuScreen} />
 }
 
-const LiveFinanceMenu = ({ pathname }: { pathname: string }) => {
+export const FinanceSidebarContent = ({ preview = false }: { preview?: boolean }) => {
+  const { pathname } = useLocation()
   const { t } = useTranslation('finance')
-  const { t: native } = useTranslation('financeNativeSummary')
-  const { enabled } = useFinancePageAdmission()
-  const cash = useCashPage('preferences')
-  const drafts = useFinanceDraftCapabilities()
-  const nativeContext = useFinanceNativeHomeContext()
-  const actions = nativeContext.data && nativeContext.canUse() ? nativeContext.data : null
-  return <div className="contents" data-nessie-finance-navigation>
-    <SidebarMenu expansion={nothingFolds} model={{ frame: 'aside', id: 'finance', label: t('title'), scrollKey: 'finance',
-    groups: [{ id: 'live-finance', items: { status: 'ready', items: [
-      { id: 'finance-home', kind: 'row', label: t('title'), to: '/finance/live', leading: { icon: 'credits' },
-        selection: pathname === '/finance' || pathname === '/finance/live' ? 'current' : undefined },
-      ...(cash.data && cash.canUse() ? cashAreas.map(area => ({ id: 'finance-cash-' + area, kind: 'row' as const,
-        label: cashAreaLabel(area, t), to: cashPagePath(area), leading: { icon: cashIcons[area] },
-        selection: pathname === cashPagePath(area) || pathname.startsWith(cashPagePath(area) + '/') ? 'current' as const : undefined })) : []),
-      ...(enabled ? [{ id: 'finance-live-clients', kind: 'row' as const, label: t('live.chooseClient'),
-        to: '/finance/live/clients', leading: { icon: 'contacts' as const },
-        selection: pathname.startsWith('/finance/live/clients') ? 'current' as const : undefined }] : []),
-      ...(drafts.data && drafts.canUse() ? [{ id: 'finance-live-drafts', kind: 'row' as const,
-        label: t('drafts.title'), to: '/finance/live/drafts', leading: { icon: 'fileText' as const },
-        selection: pathname.startsWith('/finance/live/drafts') ? 'current' as const : undefined }] : []),
-      ...(actions ? ([
-        { id: 'invoices', allowed: hasNativeAction(actions, { resourceType: 'finance_invoice', action: 'view' }), icon: 'fileSpreadsheet' as const },
-        { id: 'credits', allowed: hasNativeAction(actions, { resourceType: 'finance_credit', action: 'view' }), icon: 'fileText' as const },
-        { id: 'settlements', allowed: hasNativeAction(actions, { resourceType: 'finance_settlement', action: 'view' }), icon: 'credits' as const },
-      ]).filter(item => item.allowed).map(item => ({ id: 'finance-native-' + item.id, kind: 'row' as const,
-        label: native(item.id), to: '/finance/live/' + item.id, leading: { icon: item.icon },
-        selection: pathname === '/finance/live/' + item.id || pathname.startsWith('/finance/live/' + item.id + '/')
-          ? 'current' as const : undefined })) : []),
-      { id: 'finance-demo', kind: 'row', label: t('live.viewDemo'), to: '/finance/overview',
-        leading: { icon: 'layers' } },
-    ] } }] }} />
-  </div>
+  const { identity } = useFinancePageAdmission()
+  const last = useRef<LastMenu | null>(null)
+  if (preview) return <PreviewMenu pathname={pathname} />
+  if (pathname === '/finance' || pathname === '/finance/live' || pathname.startsWith('/finance/live/'))
+    return <LiveFinanceMenu pathname={pathname} remember={model => { last.current = { identity, model } }} />
+  // An example must never start a private read. Keep only the navigation labels from the same viewer and team.
+  const model = last.current?.identity === identity ? last.current.model : {
+    frame: 'aside' as const, id: 'finance' as const, label: t('title'), groups: [
+      group('home', [row('/finance/live', t('title'), 'credits', false)]),
+    ],
+  }
+  return <div inert className="opacity-50"><SidebarMenu expansion={nothingFolds} model={model} /></div>
 }
 
-const cashIcons = { ...FINANCE_MENU_ICONS, reconciliation: 'fileSpreadsheet', templates: 'layers' } as const
+function row(to: string, label: string, icon: IconName, current: boolean): SidebarMenuRow {
+  return { id: to, kind: 'row', label, to, leading: { icon }, selection: current ? 'current' : undefined }
+}
+
+function group(id: string, rows: SidebarMenuRow[], label?: string): SidebarMenuGroup {
+  return { id, header: label ? { label, collapsible: false } : undefined, items: { status: 'ready', items: rows } }
+}
+
+function LiveFinanceMenu({ pathname, remember }: { pathname: string; remember: (model: SidebarMenuModel) => void }) {
+  const { t } = useTranslation('finance')
+  const { t: native } = useTranslation('financeNativeSummary')
+  const { t: shell } = useTranslation('shell')
+  const { t: pay } = useTranslation('financePayroll')
+  const { t: time } = useTranslation('payrollTime')
+  const admission = useFinancePageAdmission()
+  const cash = useCashPage('preferences')
+  const drafts = useFinanceDraftCapabilities()
+  const ledger = useGeneralLedger()
+  const payroll = usePayrollAccess()
+  const context = useFinanceNativeHomeContext()
+  const current = context.data && context.canUse() ? context.data : null
+  const grant = (resourceType: 'finance_invoice' | 'finance_credit' | 'finance_settlement') =>
+    current && hasNativeAction(current, { resourceType, action: 'view' })
+  const hasCash = Boolean(cash.data && cash.canUse())
+  const dest = (path: string, label: string, icon: IconName, selected?: boolean) =>
+    row(path, label, icon, selected ?? (pathname === path || pathname.startsWith(path + '/')))
+  const cashDest = (area: Parameters<typeof cashAreaLabel>[0], icon: IconName, label = cashAreaLabel(area, t)) =>
+    dest(cashPagePath(area), label, icon)
+  const root = [dest('/finance/live', t('title'), 'credits', pathname === '/finance' || pathname === '/finance/live')]
+  if (admission.teamId) root.push(dest('/finance/live/me', native('myDesk'), 'person'))
+  const groups = [group('home', root)]
+  if (hasCash) groups.push(group('cash', [cashDest('receipts', 'fileText'), cashDest('transactions', 'rows'),
+    cashDest('accounts', 'credits'), cashDest('suppliers', 'organisation', native('suppliersAndBills')),
+    cashDest('reconciliation', 'fileSpreadsheet')], native('groups.cash')))
+  const sales = []
+  const invoices = grant('finance_invoice')
+  if (invoices || (drafts.data && drafts.canUse())) sales.push(dest('/finance/live/invoices' + (invoices ? '' : '?tab=drafts'),
+    native('invoices'), 'fileSpreadsheet', /^\/finance\/live\/(invoices|drafts)(\/|$)/.test(pathname)))
+  if (grant('finance_credit')) sales.push(dest('/finance/live/credits', native('credits'), 'fileText'))
+  if (grant('finance_settlement')) sales.push(dest('/finance/live/settlements', native('settlements'), 'credits'))
+  if (admission.enabled) sales.push(dest('/finance/live/clients', shell('navigation.comms'), 'contacts'))
+  if (sales.length) groups.push(group('sales', sales, native('groups.sales')))
+  const people = []
+  if (payroll.data && payroll.canUse()) {
+    if (payroll.data.runsVisible) people.push(dest('/finance/live/payroll', pay('payroll'), 'credits',
+      pathname === '/finance/live/payroll' || pathname.startsWith('/finance/live/payroll/runs')))
+    const access = payroll.data
+    if (access.peopleVisible) people.push(dest('/finance/live/payroll/people', pay('people'), 'contacts'))
+    if (access.peopleVisible && access.runsVisible && (access.actions.includes('export')
+      || (access.actions.includes('edit') && access.allowedCommands.includes('terms'))))
+      people.push(dest('/finance/live/payroll/time', time('title'), 'calendarClock'))
+  }
+  if (people.length) groups.push(group('people', people, native('groups.people')))
+  const books = []
+  if (hasCash) books.push(dest('/finance/live/month-end', t('cashReports.monthEnd'), 'calendarClock'), cashDest('reports', 'barChart'))
+  if (ledger.data && ledger.canUse()) books.push(dest(generalLedgerPath, t('ledger.title'), 'book'))
+  if (books.length) groups.push(group('books', books, native('groups.books')))
+  if (admission.enabled) groups.push(group('settings', [dest(financeSettingsRoot, t('bankSettings.settings'), 'settings')]))
+  const model: SidebarMenuModel = { frame: 'aside', id: 'finance', label: t('title'), scrollKey: 'finance', groups }
+  useLayoutEffect(() => { remember(model) })
+  return <div className="contents" data-nessie-finance-navigation><SidebarMenu expansion={nothingFolds} model={model} /></div>
+}

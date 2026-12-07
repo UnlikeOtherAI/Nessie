@@ -1,5 +1,9 @@
 import { financeSettingsPath } from '../../../../navigation/finance-settings-paths'
-import { useMemo } from 'react'
+import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
+import { SetupDoorway } from '../../../shared/SetupDoorway'
+import { Icon } from '../../../primitives/icons'
+import { invoicePanel } from './invoice-stage'
+import { useMemo, type ReactNode } from 'react'
 import { useLocation, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { FinanceNativeDocumentInventory, FinanceNativeDocumentPage } from '../native-documents'
@@ -29,25 +33,31 @@ import { useFinanceNativeIntegration } from './integration'
 const SnapshotTimes = NativeDocumentSnapshotSchema.omit({ ledgerId: true })
 
 /** Actual owner-10 reader/slot contracts; no second document implementation. */
-export const FinanceNativeRoute = () => {
+export const FinanceNativeRoute = ({ inventoryViews, preparedList, createAction, storageError, inventoryContext }: {
+  inventoryContext?: ReturnType<typeof useFinanceNativeHomeContext>
+  inventoryViews?: ReactNode; preparedList?: boolean; createAction?: PageHeaderAction; storageError?: ReactNode
+} = {}) => {
   const params = useParams()
   const { pathname, search } = useLocation()
   const admission = useFinancePageAdmission()
   const settlementList = pathname === '/finance/live/settlements'
   const settlementId = params.settlementId
-  const context = useFinanceNativeHomeContext(!settlementList && !settlementId)
+  const routeContext = useFinanceNativeHomeContext(!inventoryContext && !settlementList && !settlementId)
+  const context = inventoryContext ?? routeContext
   const ports = useFinanceNativeIntegration()
   const settlementBinding = useSettlementBinding()
   const api = useApiClient()
   const reader = useMemo(() => createFinanceNativeDocumentsHttpReader(api, ports.documentOperation),
     [api, ports.documentOperation])
   const { t } = useTranslation('financeNativeSummary')
+  const { t: shell } = useTranslation('shell')
+  const { t: finance } = useTranslation('finance')
   const open = useOpenRoute()
   const filter = financeNativeRouteFilter(search, admission.organizationId, admission.teamId)
   const documentId = params.documentId
   const preparationId = params.preparationId
   const kind = pathname.startsWith('/finance/live/credits') ? 'credit' : 'invoice'
-  const preparations = pathname === preparationInventoryPath(kind) || Boolean(preparationId)
+  const preparations = preparedList || pathname === preparationInventoryPath(kind) || Boolean(preparationId)
   const resourceType = kind === 'invoice' ? 'finance_invoice' : 'finance_credit'
   const mayViewPreparations = Boolean(context.data && hasNativeAction(context.data, { resourceType, action: 'view' }))
   const query = new URLSearchParams(search)
@@ -87,6 +97,18 @@ export const FinanceNativeRoute = () => {
       {...ports.settlementPage({ settlementId })} /> : missing('unavailable')
   if (!context.data || !context.canUse()) return missing(context.isError ? 'unavailable' : 'loading')
   if (!context.data.admittedActions.length) return missing('denied')
+  if (!ledgerId && pathname === '/finance/live/invoices' && mayViewPreparations) {
+    const issuerSetup = hasNativeAction(context.data, { resourceType: 'finance_issuer', action: 'admin' })
+    return <div className="flex h-full min-h-0 flex-col">
+      <ScreenHeader title={t('invoices')} onBack={() => { void open('/finance') }} actions={createAction ? [createAction] : []} />
+      <PageBody>{inventoryViews}<div {...(inventoryViews ? invoicePanel(preparedList ? 'prepared' : 'issued') : {})}>
+        {storageError}
+        {issuerSetup ? <SetupDoorway mark={<Icon name="settings" />} title={t('issuer')}
+          home={{ to: financeSettingsPath('issuer'), place: [shell('navigation.admin'),
+            finance('bankSettings.settings'), t('issuer')] }}>{t('state.noLedger')}</SetupDoorway> : <p>{t('state.noLedger')}</p>}
+      </div></PageBody>
+    </div>
+  }
   if (!ledgerId) return missing('noLedger')
   const snapshot = { ledgerId, ...snapshotTimes.data }
   const exactFilter = nativeSummaryFilter(client)
@@ -94,7 +116,8 @@ export const FinanceNativeRoute = () => {
     ? <FinanceNativePreparationPage key={admission.identity + kind + preparationId} ledgerId={ledgerId} kind={kind}
       documentId={preparationId} canManage={hasNativeAction(context.data, { resourceType, action: 'create' })} />
     : <FinanceNativePreparationInventory key={admission.identity + kind} ledgerId={ledgerId} kind={kind}
-      origin={origin} />
+      origin={origin} pendingOnly={preparedList} views={inventoryViews}
+      createAction={createAction} storageError={storageError} />
   const canCreateCredit = hasNativeAction(context.data, { resourceType: 'finance_credit', action: 'create' })
   const canViewCredit = hasNativeAction(context.data, { resourceType: 'finance_credit', action: 'view' })
   return documentId ? <FinanceNativeDocumentPage key={admission.identity + kind + documentId}
@@ -121,5 +144,6 @@ export const FinanceNativeRoute = () => {
         canUse={() => action.canUse() && context.canUse()} /> : null}
     </> : undefined} />
     : <FinanceNativeDocumentInventory key={admission.identity + kind + search} reader={reader} snapshot={snapshot}
+      views={inventoryViews} createAction={createAction} storageError={storageError}
       kind={kind} preparations={mayViewPreparations && !exactFilter} filter={exactFilter} filterContext={<p>{t('clientFilter')}</p>} />
 }

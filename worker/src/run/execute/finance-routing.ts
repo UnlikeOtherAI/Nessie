@@ -14,18 +14,16 @@ export type FinanceRoutingFacts = {
 }
 
 /**
- * Facts for a person in the Finance rollout, asking in their own run. The
+ * Facts for a person in a selected team, asking in their own run. The
  * separate Finance page still checks record access. Tool names do not establish native
  * access or coverage. A website assistant keeps its own instructions.
  */
 export const loadFinanceRoutingFacts = async (
-  prisma: Pick<PrismaClient, 'agent' | 'user'>,
+  prisma: Pick<PrismaClient, 'agent'>,
   input: { actorContext: AuthorizedActionContext; agentId: string; toolIds: ReadonlySet<string> },
 ): Promise<FinanceRoutingFacts | null> => {
   const { actor } = input.actorContext
-  if (actor.actorType !== 'user') return null
-  const person = await prisma.user.findUnique({ where: { id: actor.actorId }, select: { superAdmin: true } })
-  if (!person?.superAdmin) return null
+  if (actor.actorType !== 'user' || !input.actorContext.tenant.teamId) return null
   const siteAgent = await prisma.agent.findUnique({
     where: { id: input.agentId }, select: { siteAgentInstallation: { select: { id: true } } },
   })

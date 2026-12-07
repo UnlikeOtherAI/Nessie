@@ -123,6 +123,16 @@ test('all six non-VAT currencies are independent of issuer country and editable 
   }
 })
 
+test('bookkeeping currencies retain exact amounts without admitting new native invoice cases', () => {
+  for (const currency of ['PLN', 'DKK', 'HUF', 'RON', 'SEK', 'BGN'] as const) {
+    const value = fixture('GB', false, currency)
+    assert.equal(value.calculation.currencyCatalogueVersion, 'finance-currencies-v2')
+    assert.equal(value.calculation.grossAmount, '100.00')
+    const result = evaluateFinanceNativeIssueRules(value)
+    assert.ok(result.status === 'refused' && result.failures.some(f => f.code === 'scenario_unsupported'))
+  }
+})
+
 test('foreign VAT requires separately implemented local tax FX, never inferred from currency/default/address', () => {
   for (const country of ['GB', 'CZ'] as const) for (const currency of ['GBP', 'EUR', 'USD', 'CZK', 'JPY', 'KWD'] as const) {
     if (currency === (country === 'GB' ? 'GBP' : 'CZK')) continue

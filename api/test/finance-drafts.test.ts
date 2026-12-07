@@ -68,21 +68,17 @@ test('native retry commitment preserves exact values while ignoring JSON member 
   assert.equal(financeDraftPolicyActor(actor).actor.actorId, id)
 })
 
-test('HTTP rejects pilot, CSRF, forged path/body and foreign query inputs before service writes', async t => {
+test('HTTP rejects CSRF, forged path/body and foreign query inputs before service writes', async t => {
   const app = Fastify(); t.after(() => app.close())
   const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: id },
     tenant: { organizationId: id, teamId: id }, actionContext: { requestId: 'test' } })
-  let pilot = false; let writes = 0
+  let writes = 0
   const service = { save: async () => { writes++; throw Error('unreachable') } }
   const deps = { requireActorContext: () => actor, requireUserActor: () => true,
-    requireSuperAdmin: async (_actor: unknown, reply: { code: (n: number) => { send: (v: unknown) => void } }) => {
-      if (pilot) return true; reply.code(403).send({ error: { code: 'FORBIDDEN' } }); return false
-    }, parseHeaderValue: (value: string | undefined) => value, isJsonContentType: () => true,
+    parseHeaderValue: (value: string | undefined) => value, isJsonContentType: () => true,
     config: { mode: 'hosted' }, allowedCorsOrigins: new Set(['https://app.example.test']) } as unknown as RouteDeps
   registerFinanceDraftRoutes(app, deps, service as unknown as ReturnType<typeof createFinanceDraftService>)
   const body = { contractVersion: 1, key: id, draftId: id, expectedRevision: 0, content: intent() }
-  assert.equal((await app.inject({ method: 'PUT', url: '/api/finance/drafts/' + id, payload: body })).statusCode, 403)
-  pilot = true
   assert.equal((await app.inject({ method: 'PUT', url: '/api/finance/drafts/' + id, payload: body })).statusCode, 403)
   const mismatch = await app.inject({ method: 'PUT', url: '/api/finance/drafts/00000000-0000-4000-8000-000000000002',
     headers: { origin: 'https://app.example.test' }, payload: body })

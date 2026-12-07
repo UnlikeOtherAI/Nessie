@@ -29,6 +29,8 @@
     "assistant": "Seitenassistent"
   },
   "common": {
+    "bankMatch": "Eine zugeordnete Kontoauszugszeile ist mit einer oder mehreren Transaktionen verknüpft. Bei einer offenen Zeile fehlt die Zuordnung.",
+    "ledgerPosting": "Der Beleg ist in einem Buchungssatz erfasst. Bei einem zur Prüfung bereitstehenden Beleg steht die Buchungsentscheidung noch aus.",
     "search": "Filtert die Liste beim Tippen. Die Pfeile unter der Liste blättern durch die Seiten.",
     "access": "Finanzen zeigt nur Datensätze dieses Teams, die Sie lesen dürfen. Fehlt eine Seite oder Schaltfläche, schließt Ihr Zugriff sie nicht ein.",
     "assistant": "Der Seitenassistent kann diese Schritte erklären und beim Finden der Seite helfen. Die hier angezeigten Namen, Beträge oder Dateien kann er nicht lesen."
@@ -70,7 +72,7 @@
   },
   "receipts": {
     "summary": "Ausgabenbelege: die Originaldatei und ob die Ausgabe gebucht ist.",
-    "add": "Wählen Sie „{{original}}“ (PDF, JPEG oder PNG bis 5 MiB) und geben Sie „{{description}}“, „{{date}}“, „{{currency}}“ und „{{amount}}“ ein. „{{number}}“ und „{{supplier}}“ sind optional.",
+    "add": "Wählen Sie „{{original}}“ (PDF, JPEG oder PNG bis 10 MiB) und geben Sie „{{description}}“, „{{date}}“, „{{currency}}“ und „{{amount}}“ ein. „{{number}}“ und „{{supplier}}“ sind optional.",
     "suggestion": "Im Formular ist „{{skip}}“ vorausgewählt. Wählen Sie „{{suggest}}“, um nach dem Speichern des Belegs einen Vorschlag anzufordern. Öffnen Sie den gespeicherten Beleg, um die Kategorie zu prüfen und zu bestätigen.",
     "open": "Ausgabe buchen, Beleg bearbeiten, verknüpfen oder ungültig machen.",
     "clientPayments": "Diese Belege sind Ausgaben. Von Kunden erhaltenes Geld wird unter „{{settlements}}“ erfasst.",
@@ -94,6 +96,8 @@
     "categoryChange": "Wählen Sie eine neue Kategorie und wählen Sie „{{save}}“. Falls die Ausgabe auf mehrere Kategorien aufgeteilt ist, öffnen Sie die Transaktion und verwenden Sie „{{edit}}“."
   },
   "suppliers": {
+    "unpaid": "Hier sehen Sie die offenen Rechnungen aller Lieferanten Ihres Teams, nach Fälligkeit sortiert.",
+    "dueRange": "Filtern Sie nach Fälligkeitsdatum, um die offene Summe je Währung für diesen Zeitraum zu sehen.",
     "summary": "Die Personen und Unternehmen, die das Team bezahlt.",
     "add": "Geben Sie „{{name}}“ und bei Bedarf „{{reference}}“ ein.",
     "open": "Zeigt die Rechnungen des Lieferanten und was noch offen ist."

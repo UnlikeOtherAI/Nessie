@@ -39,7 +39,7 @@
     "title": "Ustawienia tablicy",
     "text": [
       "Otwórz tablicę i wybierz <strong>Konfiguruj</strong> → <strong>Ustawienia tablicy…</strong>. Jej karty to <strong>Ogólne</strong>, <strong>Kolumny</strong>, <strong>Obserwujący</strong>, <strong>Etykiety</strong>, <strong>Typy</strong> i <strong>Połączone źródła</strong>. Na karcie <strong>Ogólne</strong> zmieniasz nazwę tablicy i jej ikonę oraz wybierasz <strong>Ustaw jako domyślną</strong>, aby to ona otwierała się jako pierwsza w projekcie.",
-      "W ustawieniach tablicy otwórz udostępnianie i kliknij przycisk udostępniania. W oknie wybierz zespół, do którego należysz, i przyznaj mu uprawnienia do wyświetlania lub edycji. Powtórz dla każdego zespołu. Każdy zespół z dostępem ma własny wiersz w tabeli. Tylko zespół źródłowy może w tym wierszu zmienić lub odebrać dostęp. Zespoły otwierają tablicę w sekcji Projekty → Przeglądaj wszystkie projekty."
+      "W ustawieniach tablicy otwórz udostępnianie i wybierz zespół oraz uprawnienia. Zespół może przeglądać, przeglądać i komentować, tworzyć zgłoszenia i edytować te przypisane danej osobie albo edytować wszystkie edytowalne zgłoszenia. Przy uprawnieniu do własnych zgłoszeń nowe zgłoszenie przypisywane jest twórcy. Po zmianie lub usunięciu przypisania nadal może je czytać i komentować. Zmień lub odbierz dostęp w wierszu zespołu. Udostępniona tablica jest w katalogu projektów."
     ]
   },
   "columns": {

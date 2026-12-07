@@ -71,6 +71,9 @@ export const FinanceCashExportSnapshotSchema = z.discriminatedUnion('version', [
     ...exportSections,
   }),
 ])
+export const FinanceCashHomeSchema = z.object({ organizationId: id, teamId: id,
+  started: z.boolean(), awaitingEntry: z.number().int().nonnegative(), unmatchedLines: z.number().int().nonnegative(),
+}).strict()
 export const FinanceCashOverviewSchema = z.object({ organizationId: id, teamId: id, through: date,
   balances: z.array(FinanceCashBalanceSchema),
 }).strict()
@@ -78,3 +81,4 @@ export type FinanceReportPeriod = z.infer<typeof FinanceReportPeriodSchema>
 export type FinanceCashReport = z.infer<typeof FinanceCashReportPageSchema>
 export type FinanceCashReportSource = z.infer<typeof source>
 export type FinanceCashExportSnapshot = z.infer<typeof FinanceCashExportSnapshotSchema>
+export * from './finance-accountant-package.js'

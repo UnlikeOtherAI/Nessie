@@ -1,7 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { cashBusinessDate } from '@nessie/schemas/finance-cash'
 import {
-  FinanceCashExportSnapshotSchema, FinanceCashOverviewSchema, FinanceCashReportPageSchema,
+  FinanceCashExportSnapshotSchema, FinanceCashHomeSchema, FinanceCashOverviewSchema, FinanceCashReportPageSchema,
   type FinanceCashExportSnapshot, type FinanceReportPeriod,
 } from '@nessie/schemas/finance-cash-reports'
 import type { AuthorizedActionContext } from '@nessie/schemas'
@@ -50,6 +50,19 @@ async function recheckReceivableExport(db: PrismaClient, admissions: PreparedFin
 
 async function requireReceivableExportDelivery(db: PrismaClient, admissions: PreparedFinanceNativeAccess[]) {
   if (!await recheckReceivableExport(db, admissions)) throw new FinanceCashError('not_found')
+}
+
+export async function readCashHome(db: PrismaClient, scope: Scope) {
+  return db.$transaction(async tx => {
+    const book = await bookFor(tx, scope)
+    const awaitingEntry = book ? await tx.financeCashReceipt.count({
+      where: { bookId: book.id, voidedAt: null, entries: { none: {} } },
+    }) : 0
+    const unmatchedLines = book ? await tx.financeCashStatementLine.count({
+      where: { bookId: book.id, entries: { none: {} } },
+    }) : 0
+    return FinanceCashHomeSchema.parse({ ...scope, started: Boolean(book), awaitingEntry, unmatchedLines })
+  }, { isolationLevel: 'RepeatableRead' })
 }
 
 export async function readCashOverview(db: PrismaClient, scope: Scope, now = new Date()) {

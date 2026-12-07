@@ -1,13 +1,58 @@
 {
+  "financePayrollSetup": {
+    "title": "Opsæt arbejdsgivere og afdelinger",
+    "text": [
+      "Under <strong>Admin › Økonomi › Arbejdsgivere og afdelinger</strong> skal du tilføje en arbejdsgiver og vælge dens land, før du angiver dens juridiske oplysninger. Under <strong>Løn</strong> skal du angive ikrafttrædelsesdatoen og om en anden person skal godkende. Tilføj afdelingerne og deres omkostningskoder.",
+      "Under Administration › Økonomi › Adgang kan en platformsadministrator tildele et teammedlem en lønrolle. Vælg enkelte eller alle afdelinger for en godkender. Fjern rollen ved at vælge ingen tildelt rolle og gemme ændringen."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Registrér timer og fravær",
+    "text": [
+      "Under <strong>Økonomi › Løn › Tid og fravær</strong> skal du vælge en lønperiode og en medarbejder. Registrér vedkommendes timer eller orlov for hver dag. Gennemgå og godkend registreringerne, før du bruger dem i lønkørslen.",
+      "Åbn <strong>Økonomi › Min løn og udgifter › Tid og fravær</strong> for at registrere din egen tid."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Importér medarbejdere eller lønbeløb",
+    "text": [
+      "Under <strong>Medarbejdere på løn</strong> skal du vælge <strong>Importér medarbejdere</strong>. For beløb fra din lønudbyder skal du åbne et kladde­kørsel og vælge <strong>Indlæs beløb</strong>. Match kolonnerne, gennemgå rækkerne og gennemfør importen."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Find dine lønsedler",
+    "text": [
+      "Under <strong>Økonomi › Min løn og udgifter › Lønsedler</strong> skal du bekræfte din identitet for at se og downloade dine udstedte lønsedler."
+    ]
+  },
+  "financePayroll": {
+    "title": "Kør løn",
+    "steps": [
+      "Åbn medarbejderlisten under Økonomi. Tilføj medarbejdernummer og ansættelsesvilkår med gyldighedsdato.",
+      "I løn skal du vælge <strong>Start en lønkørsel</strong> og vælge arbejdsgiveren. Gennemgå de foreslåede ugentlige eller månedlige datoer, og justér perioden og den faktiske <strong>Lønudbetaling</strong>, hvis det er nødvendigt. For britisk løn skal du kontrollere den separate <strong>Lønedato for britisk skat</strong>, der bruges til PAYE. Ret PAYE-datoen om nødvendigt.",
+      "Åbn hver medarbejder for at gennemgå indtjening, fradrag og arbejdsgiverbidrag. Når du indtaster beløb manuelt, skal du angive kilden. For at bruge en konfigureret tilbagevendende post skal du vælge <strong>Tilføj en tilbagevendende lønpost</strong>, vælge posten og indtaste beløbet.",
+      "Åbn <strong>Hvad er ændret</strong> for at sammenligne udbetalt løn med den foregående afsluttede kørsel for samme arbejdsgiver og valuta. Åbn <strong>I alt</strong> for delsummer pr. afdeling. Gennemgangen omfatter kun medarbejdere og beløb, som du har adgang til.",
+      "Følg lønkørselens godkendelsesregel. Afslut kørslen for at udstede lønsedler. For at rette en afsluttet kørsel skal du åbne den og oprette en korrektion af differencen."
+    ],
+    "after": [
+      "Brug din sædvanlige lønudbyder eller indberetningsproces til at indsende angivelser."
+    ]
+  },
   "teamFinance": {
     "title": "Arbejd med teamets økonomi",
     "text": [
       "Vælg dit team, og åbn <strong>Økonomi</strong> i hovednavigationen. Hvert team har sine egne poster. Din adgang i teamet afgør, hvad du kan se og ændre.",
+      "Åbn Adgang i økonomiindstillingerne. En autoriseret teamadministrator kan give et medlem læseadgang til kassebogen eller rollen som bogholder.",
       "Åbn filtrene ved listens titel for at søge eller indsnævre resultaterne. Tallet på ikonet viser antallet af aktive filtre.",
-      "<strong>Demo med eksempelposter</strong> er en rundvisning på 547 skærmbilleder med fiktive data. I teamets kassebog registrerer du penge, der allerede er flyttet. Selv en overførselspostering registrerer blot bevægelsen i dine bøger.",
+      "Vælg <strong>Se et eksempel</strong> under opsætningen for at se fiktive poster. I teamets kassebog registrerer du penge, der allerede er flyttet. Selv en overførselspostering registrerer blot bevægelsen i dine bøger.",
       "Hvis et tilsluttet program anmoder om at ændre ejerskabet af regnskabet i Xero, skal du åbne <strong>Apps</strong> › <strong>Xero</strong> › <strong>Oversigt</strong>. Vælg teamets forbindelse, kontrollér organisationen i Xero, og bekræft eller afvis anmodningen. Økonomi i Nessie fungerer også uden Xero."
     ],
     "items": [
+      "<financePayrollSetup>Opsæt arbejdsgivere og afdelinger</financePayrollSetup>",
+      "<financePayroll>Kør løn</financePayroll>",
+      "<financePayrollTime>Registrér timer og fravær</financePayrollTime>",
+      "<financePayrollImport>Importér medarbejdere eller lønbeløb</financePayrollImport>",
+      "<financePayrollPayslips>Find dine lønsedler</financePayrollPayslips>",
       "<financeClientBalance>Se en kundes saldo</financeClientBalance>",
       "<financeAccounts>Gennemgå konti og ret transaktioner</financeAccounts>",
       "<financeCategories>Kategorisér og mærk transaktioner</financeCategories>",
@@ -30,21 +75,23 @@
       "Åbn en konto for at gennemgå dens transaktioner. Sæt <strong>Til og med</strong> for at se saldoen pr. den valgte bogføringsdato. Vælg <strong>Administrer konto</strong> for at omdøbe, arkivere eller genaktivere den. Afslut kontoens resterende planlagte posteringer, før den arkiveres. Kontoen beholder sin historik og saldo.",
       "Åbn posteringen, du vil rette, fra kontoen eller fra <strong>Transaktioner</strong>. Fjern først eventuel kontoudtogsmatch, og kontrollér begge konti ved en overførsel. Vælg <strong>Modpostér transaktion</strong> eller <strong>Modpostér overførsel</strong>, og angiv dato og årsag. Modpostering af en overførsel modposterer begge poster. Hvis transaktionen stammer fra en kvittering, skal du åbne kvitteringen for at rette den.",
       "Gennemgå anmodninger fra tilsluttede programmer under <strong>Godkendelser i kassebogen</strong>.",
-      "Åbn <strong>Finans</strong> › <strong>Transaktioner</strong> › <strong>Find en finansiel handling</strong>, og indtast den oprindelige handlingsnøgle. Du skal have tilladelse til at finde handlinger i det valgte team og til at se den tilknyttede post."
+      "Åbn <strong>Finans</strong> › <strong>Månedsafslutning</strong> › <strong>Find en finansiel handling</strong>, og indtast den oprindelige handlingsnøgle. Du skal have tilladelse til at finde handlinger i det valgte team og til at se den tilknyttede post."
     ]
   },
   "financeCategories": {
     "title": "Kategorisér og mærk transaktioner",
     "steps": [
-      "Åbn <strong>Administration › Økonomi</strong> › <strong>Kategorier og mærker</strong> for at tilføje, omdøbe, arkivere eller gendanne en kategori eller et mærke. Arkiverede elementer forbliver på eksisterende transaktioner, men kan ikke længere tildeles nye transaktioner. Åbn en kategori eller et mærke for at se de tilsvarende transaktioner.",
+      "Åbn <strong>Administration › Økonomiindstillinger</strong> › <strong>Kategorier og mærker</strong> for at tilføje, omdøbe, arkivere eller gendanne en kategori eller et mærke. Arkiverede elementer forbliver på eksisterende transaktioner, men kan ikke længere tildeles nye transaktioner. Åbn en kategori eller et mærke for at se de tilsvarende transaktioner.",
       "Under <strong>Transaktioner</strong> åbnes en post for at tildele kategorier og mærker. Hvis du vil fordele beløbet mellem kategorier, indtastes beløb, der tilsammen svarer til det oprindelige beløb med fortegn i transaktionens valuta. Posten gemmer en historik over disse ændringer.",
-      "Historikken for kategorier og mærker viser bruger-id’et for hver ny ændring."
+      "Historikken viser, hvem der ændrede en kategori eller et mærke, hvis navnet er tilgængeligt."
     ]
   },
   "financeReceipts": {
     "title": "Registrér og bogfør en udgiftskvittering",
     "steps": [
-      "Åbn <strong>Økonomi</strong> › <strong>Kvitteringer</strong>. Tilføj leverandøren, hvis det er nødvendigt, og vælg derefter <strong>Tilføj kvittering</strong>. Vedhæft den originale PDF, JPEG eller PNG på op til 5 MiB. Angiv beløbet og valutaen, som de fremgår af kvitteringen. Du kan også bede om et forslag, når du tilføjer kvitteringen.",
+      "Filtrer kvitteringer efter status. Anvend et datointerval under transaktioner for at opdatere listen.",
+      "Åbn Min løn og mine udgifter under Økonomi. Tilføj en kvittering, angiv hvem der betalte, og send den til bogholderiet. Du kan følge status her. Bogholderen kan godkende kvitteringen eller sende den tilbage med en begrundelse under kvitteringer til gennemgang. Åbn Lønsedler og bekræft din identitet for at hente en udstedt lønseddel.",
+      "Åbn <strong>Økonomi</strong> › <strong>Kvitteringer</strong>. Tilføj leverandøren, hvis det er nødvendigt, og vælg derefter <strong>Tilføj kvittering</strong>. Vedhæft den originale XML, PDF, JPEG eller PNG på op til 10 MiB. Angiv beløbet og valutaen, som de fremgår af kvitteringen. Du kan også bede om et forslag, når du tilføjer kvitteringen. Du kan også tage et billede af kvitteringen med din telefon. Tjek i forhåndsvisningen, at datoen og det samlede beløb kan læses, før du gemmer. Bed om at få aflæst forhandler, dato, valuta, totalbeløb og eventuel angivet moms. Tjek oplysningerne før du gemmer, og indtast det manglende selv.",
       "Åbn den gemte kvittering, og vælg <strong>Registrér udgift</strong>. Vælg en aktiv konto i kvitteringens valuta, og angiv den faktiske betalingsdato. Du kan hente originalen fra kvitteringen.",
       "For at rette en bogført kvittering skal du først fjerne eventuel kontoudtogsmatch fra dens transaktion. Åbn kvitteringen, vælg <strong>Annullér kvittering</strong>, og angiv en årsag og korrektionsdato. Originalen og korrektionen forbliver i <strong>Kvitteringshistorik</strong>.",
       "Gennemgå anmodninger fra tilsluttede programmer under <strong>Godkendelser i kassebogen</strong>."
@@ -67,6 +114,7 @@
   "financeSupplierBills": {
     "title": "Følg leverandørregninger og betalinger",
     "steps": [
+      "Åbn Fakturaer under Leverandører for at se ubetalte fakturaer i rækkefølge efter forfaldsdato. Filtrér efter forfaldsdato for at se det samlede skyldige beløb i hver valuta for perioden. Vælg en faktura for at se detaljerne.",
       "Brug en forskellig reference for hver leverandør med samme navn.",
       "Åbn <strong>Økonomi</strong> › <strong>Leverandører</strong>, vælg leverandøren og brug <strong>Gem regning</strong>. Indtast oplysningerne om regningen og gem. For at gemme originalen sammen med regningen skal du vælge en ikke bogført <strong>Kildekvittering</strong> med samme beløb og valuta. Den skal angive samme leverandør eller have leverandørfeltet tomt. Åbn kildekvitteringen for at hente originalen.",
       "Åbn den gemte regning under <strong>Leverandørregninger</strong>. For at reducere det beløb, du skylder, skal du vælge <strong>Registrér leverandørkredit</strong> og indtaste en kredit op til det udestående beløb. For penge, du allerede har betalt, skal du vælge <strong>Registrér allerede foretaget betaling</strong> og vælge en aktiv konto i regningens valuta. Du kan registrere en delbetaling. Ved lagring tilføjes en udgående kontopostering.",
@@ -79,7 +127,7 @@
   "financeBank": {
     "title": "Afstem et kontoudtog",
     "steps": [
-      "Under <strong>Administration › Økonomi › Bankforbindelser</strong> kan du tilføje din første bankforbindelse. Søg efter banken i alle understøttede lande, eller vælg et land for at se bankerne dér. Vælg banken, og godkend læseadgang i finAPI. Når du vender tilbage, vises banken og dens konti i tabellen.",
+      "Under <strong>Administration › Økonomiindstillinger › Bankforbindelser</strong> kan du tilføje din første bankforbindelse. Søg efter banken i alle understøttede lande, eller vælg et land for at se bankerne dér. Vælg banken, og godkend læseadgang i finAPI. Når du vender tilbage, vises banken og dens konti i tabellen.",
       "Åbn <strong>Økonomi</strong> › <strong>Bankafstemning</strong> › <strong>Importér kontoudtog</strong>. Vælg konto, angiv kontoudtogets slutdato og bankens afsluttende saldo, og vedhæft den originale UTF-8-CSV-fil. Du kan også åbne kontoen under <strong>Konti</strong> og vælge <strong>Bankafstemning</strong>. Den samme konto forbliver valgt under importen, og når du går tilbage.",
       "Brug kolonnerne <code>reference,date,description,amount</code>, datoer i formatet <code>YYYY-MM-DD</code> og beløb med decimalpunktum. Brug positive beløb for penge ind og negative beløb for penge ud.",
       "For en periode uden bevægelser på kontoen skal du uploade en CSV-fil med kun de angivne kolonneoverskrifter. Angiv en slutdato i den åbne periode, som kontoen ikke allerede har et gemt kontoudtog for. Angiv slutsaldoen fra det forrige kontoudtog eller kontoens startsaldo, hvis det er det første udtog. Vælg <strong>Gennemgå import</strong> og derefter <strong>Importér kontoudtog</strong>.",
@@ -120,7 +168,8 @@
       "Under <strong>Økonomi</strong> finder du <strong>Likvide saldi</strong> og vælger <strong>Rapporter</strong>. Angiv <strong>Fra</strong> og <strong>Til</strong>, vælg eventuelt en rapporteringsvaluta, og vælg <strong>Anvend periode</strong>.",
       "Kontrollér kontosaldi frem til slutdatoen, herunder arkiverede konti. <strong>Pengestrøm</strong> viser indbetalinger, udbetalinger og nettobevægelse i hver oprindelige valuta. Overførsler vises i kildeposteringerne og indgår ikke i totalerne for pengestrøm. Rettelser medregnes på rettelsesdatoen.",
       "Vælg en valutatotal for at filtrere <strong>Kildeposteringer</strong>, og åbn en postering for at se detaljerne. Omregnede summer bruger de gemte valutakurser for den præcise posteringsdato og viser, hvor mange posteringer der er udeladt.",
-      "Under <strong>Eksport til revisor</strong> vælger du <strong>Frys eksport</strong>. Download CSV eller JSON ved siden af det gemte tidsstempel. Eksporten er en frossen kopi. For at downloade de samme data senere skal du genåbne den samme periode og bruge den gemte eksport. Eksporten omfatter kontoposteringer for den valgte periode."
+      "Under <strong>Eksport til revisor</strong> vælger du <strong>Frys eksport</strong>. Download CSV eller JSON ved siden af det gemte tidsstempel. Eksporten er en frossen kopi. For at downloade de samme data senere skal du genåbne den samme periode og bruge den gemte eksport. Eksporten omfatter kontoposteringer for den valgte periode.",
+      "<strong>Månedsafslutning</strong> → ZIP. Kontrollér modelversionen, de medfølgende originaler og manglende bilag i manifest.json, før du deler pakken. For at medtage en indsendelseskvittering skal du uploade den til en teamopgave og tilknytte den ved månedsafslutningen."
     ],
     "after": [
       "Eksporten indeholder oplysninger om kontoudtog, der slutter i den valgte periode, samt links til originalerne. Den omfatter tilgodehavender og leverandørfakturaer frem til slutdatoen, når de er tilgængelige. Eksporten viser de afsnit, den ikke kunne medtage. For at downloade en gemt eksport med tilgodehavender skal du have adgang til disse poster.",
@@ -136,7 +185,7 @@
   "financeReporting": {
     "title": "Angiv rapporteringsindstillinger og valutakurser",
     "steps": [
-      "Under <strong>Administration › Økonomi</strong> › <strong>Rapportering</strong> angiver du en rapporteringsvaluta, tidszone og start på regnskabsåret.",
+      "Under <strong>Administration › Økonomiindstillinger</strong> › <strong>Rapportering</strong> angiver du en rapporteringsvaluta, tidszone og start på regnskabsåret.",
       "Hvis du vil gemme en valutakurs, vælges <strong>Tilføj valutakurs</strong> under <strong>Rapportering</strong>. Indtast kildevaluta og målvaluta, kursdato, kurs og kilde. Brug <strong>Ret kurs</strong> til at erstatte en gemt værdi. Tidligere versioner bevares i historikken.",
       "Brug <strong>Forhåndsvis omregning</strong> til at kontrollere et valutapar, en dato og et beløb. Nessie omregner kun, når en gemt kurs matcher retningen og datoen. Det oprindelige beløb og den oprindelige valuta forbliver som registreret."
     ]
@@ -144,7 +193,7 @@
   "financeInvoices": {
     "title": "Forbered og udsted en faktura eller kreditnota",
     "steps": [
-      "Opsæt <strong>Udsteder og nummerering</strong> under <strong>Administration › Økonomi</strong>. Åbn <strong>Fakturakladder</strong>, vælg en gemt teamkunde at fakturere, udfyld dokumentet og gem det. For at forberede en kreditnota skal du åbne den udstedte faktura og vælge <strong>Gennemgå kreditnota</strong>.",
+      "Opsæt <strong>Udsteder og nummerering</strong> under <strong>Administration › Økonomiindstillinger</strong>. Åbn <strong>Fakturaer › Ny faktura</strong>, vælg en gemt teamkunde at fakturere, udfyld dokumentet og gem det. For at forberede en kreditnota skal du åbne den udstedte faktura og vælge <strong>Gennemgå kreditnota</strong>.",
       "Åbn den gemte kladde, og vælg <strong>Gennemgå gemt faktura</strong>. Kontrollér oplysningerne, og vælg <strong>Forbered nummereret dokument</strong>. Brug <strong>Åbn nummereret forberedelse</strong> eller find den under <strong>Forberedte dokumenter</strong>, og vælg derefter <strong>Hent fast PDF</strong>.",
       "I forberedelsen skal du vælge <strong>Knyt originalbevis</strong> og vælge den originale JSON-fil fra en teamticket, du har læseadgang til. Kontrollér, at den registrerer, hvornår modtageren blev sendt den nøjagtige PDF, eller fik adgang til den. Gennemgå oplysningerne, og vælg <strong>Registrér dette bevis</strong>.",
       "For tjekkiske dokumenter, der kræver erklæringer, kan hver ansvarlig person vælge <strong>Hent min erklæring</strong>, derefter vedhæfte deres originale JSON-fil til en teamticket og registrere deres egen accept. De to roller dækker to adskilte ansvarsområder: ansvaret for transaktionen og ansvaret for bogføringen.",
@@ -410,7 +459,7 @@
   "financeGeneralLedger": {
     "title": "Hovedbog",
     "text": [
-      "Åbn <strong>Administration › Økonomi › Opsætning af hovedbog</strong>, og vælg valuta og startdato. Tilføj kontiene her. Bogfør startsaldiene på den dato i <strong>Finance › General ledger</strong>. Gennemgå gemte poster og valutakurser, før du bogfører, tilbagefør efter behov, og luk perioden efter gennemgangen.",
+      "Åbn <strong>Administration › Økonomiindstillinger › Opsætning af hovedbog</strong>, og vælg valuta og startdato. Tilføj kontiene her. Bogfør startsaldiene på den dato i <strong>Finance › General ledger</strong>. Gennemgå gemte poster og valutakurser, før du bogfører, tilbagefør efter behov, og luk perioden efter gennemgangen.",
       "Gennemgå forslag fra programmer i hovedbogen. Kontrollér ikke-bogførte bilag før lukning, og bogfør senere reguleringer i en åben periode."
     ]
   }

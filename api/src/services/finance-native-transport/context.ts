@@ -7,9 +7,9 @@ import { FinanceNativeAccessError } from '../finance-native-access.js'
 import { isPairedFinanceHuman, pairedFinanceScopes } from '../finance-paired-access.js'
 import { checkPolicyBatch } from '../policy.js'
 
-const reject = (failure: 'not_found' | 'unavailable' | 'denied' | 'pilot_denied'): never => {
+const reject = (failure: 'not_found' | 'unavailable' | 'denied'): never => {
   throw new FinanceNativeAccessError(failure === 'not_found' ? 'scope_not_found'
-    : failure === 'unavailable' ? 'authority_unavailable' : failure === 'denied' ? 'authority_denied' : failure)
+    : failure === 'unavailable' ? 'authority_unavailable' : 'authority_denied')
 }
 const prepareTransportHuman = async (source: AuthorizedActionContext, fresh: boolean) => {
   if (source.actor.actorType !== 'user' || source.actionContext.agentId || source.actionContext.toolId

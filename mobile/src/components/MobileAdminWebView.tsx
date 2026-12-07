@@ -87,7 +87,7 @@ export const MobileAdminWebView = ({
     appIcon,
     bottomInset,
     clientId: pushSurfaceClientId,
-    channelsHome: nativeChannelsHomeEnabled && formFactor !== 'ipad', teamPicker: nativeTeamPickerAvailable,
+    channelsHome: nativeChannelsHomeEnabled, teamPicker: nativeTeamPickerAvailable,
     chatPreview: chatPreviewEnabled && formFactor !== 'tablet', chatApiOrigin,
     nativeStack: nativeStackEnabled && (formFactor === 'phone' || formFactor === 'ipad'),
     formFactor,

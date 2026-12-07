@@ -35,11 +35,10 @@ policy repair. Unknown failures offer Check again without inventing a remedy.
 Native Finance does not require a Xero connection; this statement remains visible
 in the optional setup, including its refusal and empty states.
 
-The current platform super-admin Finance pilot gate and selected team are
-required before mounting books setup. A platform flag, organisation owner role,
+Selected work-team members can open books setup. A platform flag, organisation owner role,
 connection creator, display name or arbitrary JSON grants no Finance access.
-The server consumes original-human authority and current canonical roles,
-membership and pilot state using finance-authority.ts. The existing policy
+The server consumes original-human authority and current canonical roles
+and membership using finance-authority.ts. The existing policy
 evaluator checks the distinct finance_books resource: View for reads; both View
 and Admin for prepare/configure/retire. No seeded grant or admin bypass is added.
 Access rules offers only View/Admin for this resource and creates rules in the
@@ -250,7 +249,7 @@ evidence instead of deleting protected rows during cleanup.
 
 Coverage includes two-org global claims with independent PostgreSQL clients
 and asserted pg_blocking_pids wait edges; selected-team/private/foreign Apps
-access; View/Admin/custody/pilot separation; serialized/mutated/later original
+access; View/Admin/custody separation; serialized/mutated/later original
 carriers; held instance/global revocation, expiry and policy withdrawal;
 CAS/replay without duplicate declarations; refresh versus tenant A → B → A,
 reconnect/reset/delete fences; immutable evidence/NOWAIT order; protected
@@ -274,7 +273,7 @@ worktree port. FINANCE_BOOKS_FIXTURE_URL can override the local fixture URL, but
 must use that same server. Set FINANCE_BOOKS_SHOTS_DIR to a durable absolute
 directory outside the repository. The
 runner covers desktop 1280 px and phone 390 px, explicit unchecked/confirm/save,
-retirement, contextual Access rules recovery, existing Back and pilot retirement.
+retirement, contextual Access rules recovery, existing Back and team retirement.
 The Access rules Create rule dialog also visibly changes for the new Finance books
 resource/actions/team guidance; root must capture that new state on desktop and
 phone. The fixture’s policy destination tests the doorway only, not live rule

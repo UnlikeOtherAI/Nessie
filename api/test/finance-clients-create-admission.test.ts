@@ -17,14 +17,13 @@ const result = { binding: { organizationId: id, teamId: id, provider: 'deepcrm',
   catalogSchemaVersion: '1', observedAt: '2026-11-08T12:00:01.000Z', visibility: 'current_viewer',
   financialRecords: 'unavailable' } }
 
-test('HTTP admission keeps strict input, original-human pilot guards and no-store delivery', async t => {
+test('HTTP admission keeps strict input, original-human admission and no-store delivery', async t => {
   const app = Fastify()
   const actor = AuthorizedActionContextSchema.parse({ actor: { actorType: 'user', actorId: id, roles: ['owner'] },
     tenant: { organizationId: id, teamId: id }, actionContext: { requestId: 'admission-route' } })
-  let human = true, pilot = true, latePilotLoss = false, failure = false, calls = 0
+  let human = true, failure = false, calls = 0
   const service = { createAdmission: async (actual: unknown, input: unknown) => {
     assert.equal(actual, actor); assert.deepEqual(input, query); calls++
-    if (latePilotLoss) pilot = false
     if (failure) throw new FinanceClientError(409, 'unsupported', 'FINANCE_CLIENT_CREATE_ADMISSION_UNSUPPORTED')
     return result
   } } as unknown as ReturnType<typeof createFinanceClientService>
@@ -32,12 +31,8 @@ test('HTTP admission keeps strict input, original-human pilot guards and no-stor
     requireUserActor: (_actor: unknown, reply: { code: (code: number) => { send: (body: unknown) => void } }) => {
       if (human) return true
       reply.code(403).send({ error: { code: 'HUMAN_REQUIRED' } }); return false
-    },
-    requireSuperAdmin: async (_actor: unknown,
-      reply: { code: (code: number) => { send: (body: unknown) => void } }) => {
-      if (pilot) return true
-      reply.code(403).send({ error: { code: 'FORBIDDEN' } }); return false
-    } } as unknown as RouteDeps, service)
+    }
+  } as unknown as RouteDeps, service)
   t.after(() => app.close())
   const response = await app.inject({ url: path })
   assert.equal(response.statusCode, 200); assert.deepEqual(response.json().data, result)
@@ -48,16 +43,10 @@ test('HTTP admission keeps strict input, original-human pilot guards and no-stor
   assert.equal(calls, 1)
   human = false
   assert.equal((await app.inject({ url: path })).statusCode, 403)
-  human = true; pilot = false
-  assert.equal((await app.inject({ url: path })).statusCode, 403)
-  assert.equal(calls, 1)
-  pilot = true; failure = true
+  human = true; failure = true
   const unsupported = await app.inject({ url: path })
   assert.equal(unsupported.statusCode, 409)
   assert.deepEqual(unsupported.json().error.details, { state: 'unsupported' })
-  failure = false; latePilotLoss = true
-  const retired = await app.inject({ url: path })
-  assert.equal(retired.statusCode, 403); assert.equal(retired.body.includes('"create"'), false)
   assert.equal((await app.inject({ method: 'POST', url: '/api/finance/clients/create-admission',
     payload: { values: { name: 'No write' } } })).statusCode, 404)
 })

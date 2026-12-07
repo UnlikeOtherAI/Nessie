@@ -5,6 +5,7 @@ import type {
   PolicyDecision,
   PolicyResourceType,
 } from '@nessie/schemas'
+import { PAYROLL_PEOPLE_ACTIONS, PAYROLL_RUN_ACTIONS } from '@nessie/schemas/finance-payroll-records'
 import { FINANCE_CASH_POLICY_ACTIONS } from '@nessie/schemas/finance-cash'
 import { FINANCE_CASH_RECOVERY_RESOURCE as recovery } from '@nessie/schemas/finance-cash-recovery'
 import {
@@ -14,13 +15,14 @@ import {
   resolveDecision,
   type PolicyRuleRow,
 } from '@nessie/team-admin'
+import { isPayrollResource, supportedPayrollConditions } from './finance-payroll/policy.js'
 import { financePolicyActor } from './finance-authority.js'
 import type { FinanceNativeRequirement } from './finance-native-access.js'
 
 // One evaluator owns deny/condition/approval semantics. This module discovers
 // decisions; it never replaces current native human/delegated access admission.
 export const checkPolicy: typeof checkSharedPolicy = (db, actor, resourceType, action, ...options) =>
-  resourceType === recovery ? checkFinanceCashRecoveryPolicy(db, actor, action)
+  teamOnly(resourceType) ? checkTeamFinancePolicy(db, actor, resourceType, action)
     : checkSharedPolicy(db, actor, resourceType, action, ...options)
 
 const NATIVE_ACTIONS = {
@@ -30,6 +32,8 @@ const NATIVE_ACTIONS = {
   finance_settlement: ['view', 'create', 'link', 'revoke'],
   finance_forecast: ['view', 'create'],
   finance_cash: FINANCE_CASH_POLICY_ACTIONS,
+  finance_payroll_setup: ['view', 'admin'],
+  finance_payroll_people: PAYROLL_PEOPLE_ACTIONS, finance_payroll_run: PAYROLL_RUN_ACTIONS,
 } as const satisfies {
   // Draft policy discovery uses the ordinary chain, including its edit and revoke decisions.
   [R in Exclude<FinanceNativeRequirement['resourceType'], 'finance_draft' | 'finance_books'>]:
@@ -43,17 +47,24 @@ type PolicyCheck = { resourceType: PolicyResourceType; action: PolicyAction }
 const validNativeAction = (check: PolicyCheck) => !isNativeResource(check.resourceType)
   || (FINANCE_ACTIONS[check.resourceType] as readonly PolicyAction[]).includes(check.action)
 
-const teamRecoveryRules = (rows: PolicyRuleRow[], teamId: string | null | undefined) =>
+const selectedTeamRules = (rows: PolicyRuleRow[], teamId: string | null | undefined) =>
   rows.filter(row => row.scope === 'team' && row.scopeId === teamId)
+    .flatMap(row => !isPayrollResource(row.resourceType) || supportedPayrollConditions(row.conditions) ? [row]
+      : row.effect === 'deny' ? [{ ...row, conditions: null }] : [])
 
-export async function checkFinanceCashRecoveryPolicy(
-  prisma: Pick<PrismaClient, '$queryRaw'>, actor: AuthorizedActionContext, action: PolicyAction = 'view',
+const teamOnly = (resource: PolicyResourceType) =>
+  resource === recovery || isPayrollResource(resource)
+export const checkFinanceCashRecoveryPolicy = (db: Pick<PrismaClient, '$queryRaw'>, actor: AuthorizedActionContext,
+  action: PolicyAction = 'view') => checkTeamFinancePolicy(db, actor, recovery, action)
+
+async function checkTeamFinancePolicy(
+  prisma: Pick<PrismaClient, '$queryRaw'>, actor: AuthorizedActionContext, resourceType: PolicyResourceType, action: PolicyAction,
 ): Promise<PolicyDecision> {
   const { organizationId, teamId } = actor.tenant
   const chain = buildScopeChain(financePolicyActor(actor))
-  if (!teamId || action !== 'view') return resolveDecision([], chain)
-  const rules = await loadRulesForChecks(prisma, organizationId, [teamId], [recovery], ['view'])
-  return resolveDecision(teamRecoveryRules(rules.get(recovery + '|view') ?? [], teamId), chain)
+  if (!teamId || !validNativeAction({ resourceType, action })) return resolveDecision([], chain)
+  const rules = await loadRulesForChecks(prisma, organizationId, [teamId], [resourceType], [action])
+  return resolveDecision(selectedTeamRules(rules.get(resourceType + '|' + action) ?? [], teamId), chain)
 }
 
 export const checkPolicyBatch = async (
@@ -79,7 +90,7 @@ export const checkPolicyBatch = async (
       return { allowed: false, policySource: 'none', reasonCode: 'SCOPE_NOT_AVAILABLE' }
     const rows = validNativeAction(check) ? (nativeResource ? native : ordinary)
       .get(check.resourceType + '|' + check.action) ?? [] : []
-    return resolveDecision(check.resourceType === recovery ? teamRecoveryRules(rows, actorContext.tenant.teamId) : rows,
+    return resolveDecision(teamOnly(check.resourceType) ? selectedTeamRules(rows, actorContext.tenant.teamId) : rows,
       nativeResource ? nativeChain : chain)
   })
 }

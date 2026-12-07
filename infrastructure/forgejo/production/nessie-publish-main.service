@@ -1,0 +1,10 @@
+[Unit]
+Description=Publish the newest CI-verified Nessie main release
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+UMask=0077
+ExecStart=/usr/bin/python3 /opt/nessie-promotion/infrastructure/forgejo/production/publish.py
+TimeoutStartSec=2h

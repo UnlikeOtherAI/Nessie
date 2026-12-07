@@ -18,9 +18,9 @@ export const preparationPath = (kind: NativeActionKind, documentId: string) =>
 export type PreparationOrigin = { draftId: string } | { originalInvoiceId: string }
 
 export const listPreparations = async (api: ApiClient, ledgerId: string, kind: NativeActionKind,
-  origin?: PreparationOrigin, cursor?: string, limit = 25) =>
+  origin?: PreparationOrigin, cursor?: string, limit = 25, state?: 'prepared') =>
   NativePreparationPageSchema.parse(await api.get(base + '/preparations?' + new URLSearchParams({
-    ledgerId, kind, limit: String(limit), ...origin, ...(cursor ? { cursor } : {}),
+    ledgerId, kind, limit: String(limit), ...origin, ...(state && { state }), ...(cursor ? { cursor } : {}),
   })))
 
 export const readPreparation = async (api: ApiClient, { ledgerId, kind, documentId, organizationId, teamId }: {

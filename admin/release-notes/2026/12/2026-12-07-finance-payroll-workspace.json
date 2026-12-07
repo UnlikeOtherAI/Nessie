@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Review pay runs and issue payslips in Finance",
+  "changes": ["Enter dated contract terms, review pay lines and their sources, approve a pay run, and issue payslips. Record changes to a finished run as a separate correction."]
+}

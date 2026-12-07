@@ -1,13 +1,58 @@
 {
+  "financePayrollSetup": {
+    "title": "Podešavanje poslodavaca i odeljenja",
+    "text": [
+      "U odeljku <strong>Administracija › Finansije › Poslodavci i odeljenja</strong> dodajte poslodavca. Izaberite državu pre unosa pravnih podataka. U odeljku <strong>Obračun zarada</strong> podesite datum početka primene i odredite da li je potrebno odobrenje druge osobe. Dodajte odeljenja i njihove šifre troškova.",
+      "У одељку Администрација › Финансије › Приступ администратор платформе може члану тима да додели улогу за обрачун зарада. За особу која одобрава изаберите поједина одељења или сва одељења. Да бисте уклонили улогу, изаберите опцију без улоге и сачувајте измену."
+    ]
+  },
+  "financePayrollTime": {
+    "title": "Evidentiranje radnog vremena i odsustva",
+    "text": [
+      "U odeljku <strong>Finansije › Obračun zarada › Radno vreme i odsustva</strong> izaberite obračunski period i osobu. Za svaki dan evidentirajte radne sate ili odsustvo. Pregledajte i odobrite unose pre obračuna zarada.",
+      "Da biste evidentirali sopstvene radne sate, otvorite <strong>Finansije › Moja zarada i troškovi › Radno vreme i odsustva</strong>."
+    ]
+  },
+  "financePayrollImport": {
+    "title": "Uvoz zaposlenih ili iznosa zarade",
+    "text": [
+      "U odeljku <strong>Zaposleni na platnom spisku</strong> izaberite <strong>Uvezi zaposlene</strong>. Za iznose iz servisa za obračun zarada otvorite nacrt obračuna i izaberite <strong>Uvezi iznose</strong>. Uparite kolone, pregledajte redove i potvrdite uvoz."
+    ]
+  },
+  "financePayrollPayslips": {
+    "title": "Pregled obračunskih listića",
+    "text": [
+      "U odeljku <strong>Finansije › Moja zarada i troškovi › Obračunski listići</strong> potvrdite identitet da biste videli i preuzeli izdate obračunske listiće."
+    ]
+  },
+  "financePayroll": {
+    "title": "Обрачун зарада",
+    "steps": [
+      "У Финансијама отворите списак запослених. Унесите број запосленог и услове уговора са датумом почетка примене.",
+      "U odeljku za obračun zarada izaberite <strong>Pokreni obračun zarada</strong> i odaberite poslodavca. Proverite predložene nedeljne ili mesečne datume i po potrebi prilagodite period i stvarni <strong>Datum isplate</strong>. Za zarade u Ujedinjenom Kraljevstvu proverite posebno polje <strong>Datum isplate za poreske svrhe u Ujedinjenom Kraljevstvu</strong> koje se koristi za PAYE. Po potrebi promenite datum za PAYE.",
+      "Otvorite evidenciju za svaku osobu da biste proverili zarade, odbitke i doprinose poslodavca. Ako iznose unosite ručno, navedite izvor. Da biste upotrebili redovnu stavku koja je već podešena, izaberite <strong>Dodaj redovnu stavku zarade</strong>, odaberite stavku i unesite iznos.",
+      "Otvorite <strong>Šta se promenilo</strong> da biste uporedili neto zaradu s prethodnim završenim obračunom za istog poslodavca i istu valutu. U odeljku <strong>Ukupno</strong> prikazani su međuzbirovi po odeljenjima. Pregled obuhvata samo osobe i iznose kojima imate pristup.",
+      "Pratite pravilo odobravanja za taj obračun. Završite obračun da biste izdali obračunske listiće. Da biste ispravili završen obračun, otvorite ga i unesite ispravku za razliku."
+    ],
+    "after": [
+      "Podnesite prijave preko uobičajenog pružaoca usluga obračuna zarada ili na način koji inače koristite za podnošenje."
+    ]
+  },
   "teamFinance": {
     "title": "Rad sa finansijama tima",
     "text": [
       "Izaberite tim i otvorite <strong>Finansije</strong> u glavnoj navigaciji. Svaki tim ima sopstvene zapise. Vaš pristup u timu određuje šta možete da vidite i menjate.",
+      "Отворите Приступ у подешавањима финансија. Овлашћени администратор тима може члану доделити право читања благајничке књиге или улогу књиговође.",
       "Отворите филтере поред наслова листе да претражите или сузите резултате. Број на икони показује колико је филтера активно.",
-      "<strong>Demo sa primernim zapisima</strong> je obilazak od 547 ekrana sa izmišljenim podacima. U blagajničkoj knjizi tima evidentirate novac koji se već pomerio. Čak i unos prenosa beleži kretanje samo u vašim knjigama.",
+      "Pri podešavanju finansija izaberite <strong>Pogledajte primer</strong> da biste pregledali izmišljene zapise. U blagajničkoj knjizi tima evidentirate novac koji se već pomerio. Čak i unos prenosa beleži kretanje samo u vašim knjigama.",
       "Ako povezani program zatraži promenu vlasništva nad poslovnim knjigama u Xeru, otvorite <strong>Aplikacije</strong> › <strong>Xero</strong> › <strong>Pregled</strong>. Izaberite vezu tima, proverite organizaciju u Xeru i potvrdite ili odbijte zahtev. Nessie finansije rade i bez Xera."
     ],
     "items": [
+      "<financePayrollSetup>Podešavanje poslodavaca i odeljenja</financePayrollSetup>",
+      "<financePayroll>Обрачун зарада</financePayroll>",
+      "<financePayrollTime>Evidentiranje radnog vremena i odsustva</financePayrollTime>",
+      "<financePayrollImport>Uvoz zaposlenih ili iznosa zarade</financePayrollImport>",
+      "<financePayrollPayslips>Pregled obračunskih listića</financePayrollPayslips>",
       "<financeClientBalance>Proverite stanje klijenta</financeClientBalance>",
       "<financeAccounts>Pregled računa i ispravljanje transakcija</financeAccounts>",
       "<financeCategories>Kategorizujte i označite transakcije</financeCategories>",
@@ -30,21 +75,23 @@
       "Otvorite račun da pregledate njegove transakcije. Postavite <strong>Do</strong> da vidite njegov saldo na taj datum knjiženja. Izaberite <strong>Upravljaj računom</strong> da preimenujete, arhivirate ili ponovo aktivirate račun. Pre arhiviranja okončajte preostale zakazane unose. Račun zadržava istoriju i saldo.",
       "Iz računa ili iz <strong>Transakcije</strong> otvorite unos koji želite da ispravite. Prvo uklonite eventualno poklapanje sa stavkom bankovnog izvoda, proverivši oba računa ako je reč o prenosu. Izaberite <strong>Storniraj transakciju</strong> ili <strong>Storniraj prenos</strong> i unesite datum i razlog. Storno prenosa poništava oba unosa. Ako transakcija potiče od priznanice, otvorite priznanicu da je ispravite.",
       "Захтеве повезаних програма прегледајте у одељку <strong>Одобрења благајничке књиге</strong>.",
-      "Да бисте проверили сачувану операцију, отворите <strong>Финансије</strong> › <strong>Трансакције</strong> › <strong>Пронађи финансијску операцију</strong> и унесите изворни кључ. Потребна су вам овлашћења изабраног тима за опоравак операција и преглед повезаног записа."
+      "Да бисте проверили сачувану операцију, отворите <strong>Финансије</strong> › <strong>Zatvaranje meseca</strong> › <strong>Пронађи финансијску операцију</strong> и унесите изворни кључ. Потребна су вам овлашћења изабраног тима за опоравак операција и преглед повезаног записа."
     ]
   },
   "financeCategories": {
     "title": "Kategorizujte i označite transakcije",
     "steps": [
-      "Otvorite <strong>Administracija › Finansije</strong> › <strong>Kategorije i oznake</strong> da biste dodali, preimenovali, arhivirali ili vratili kategoriju ili oznaku. Arhivirane stavke ostaju na postojećim transakcijama i nisu dostupne za nove dodele. Otvorite kategoriju ili oznaku da biste videli odgovarajuće transakcije.",
+      "Otvorite <strong>Administracija › Finansijska podešavanja</strong> › <strong>Kategorije i oznake</strong> da biste dodali, preimenovali, arhivirali ili vratili kategoriju ili oznaku. Arhivirane stavke ostaju na postojećim transakcijama i nisu dostupne za nove dodele. Otvorite kategoriju ili oznaku da biste videli odgovarajuće transakcije.",
       "U odeljku <strong>Transakcije</strong> otvorite stavku da biste dodelili kategorije i oznake. Da biste je podelili između kategorija, unesite iznose čiji zbir odgovara originalnom iznosu sa predznakom transakcije u njenoj valuti. Stavka čuva istoriju ovih izmena.",
-      "Istorija kategorija i oznaka prikazuje ID korisnika za svaku novu promenu."
+      "Istorija pokazuje ko je promenio kategoriju ili oznaku ako je ime dostupno."
     ]
   },
   "financeReceipts": {
     "title": "Dodavanje i knjiženje priznanice za trošak",
     "steps": [
-      "Otvorite <strong>Finansije</strong> › <strong>Priznanice</strong>. Po potrebi dodajte dobavljača, zatim izaberite <strong>Dodaj priznanicu</strong> i priložite originalni PDF, JPEG ili PNG, do 5 MiB. Unesite iznos i valutu prikazane na priznanici. Предлог можете затражити и приликом додавања рачуна.",
+      "Filtrirajte račune prema statusu. U transakcijama primenite raspon datuma da biste ažurirali listu.",
+      "У Финансијама отворите Моја плата и трошкови, додајте рачун, наведите ко је платио и пошаљите га рачуноводству. Овде можете пратити статус. Рачуновођа може да прихвати рачун на провери или да га врати уз образложење. Да бисте преузели издату обрачунску листу, отворите обрачунске листе и потврдите идентитет.",
+      "Otvorite <strong>Finansije</strong> › <strong>Priznanice</strong>. Po potrebi dodajte dobavljača, zatim izaberite <strong>Dodaj priznanicu</strong> i priložite originalni XML, PDF, JPEG ili PNG, do 10 MiB. Unesite iznos i valutu prikazane na priznanici. Предлог можете затражити и приликом додавања рачуна. Račun možete i fotografisati telefonom. Pre čuvanja proverite u pregledu da li su datum i ukupan iznos čitljivi. Zatražite očitavanje trgovca, datuma, valute, ukupnog iznosa i iskazanog PDV-a. Pre čuvanja proverite podatke i ručno unesite ono što nedostaje.",
       "Otvorite sačuvanu priznanicu i izaberite <strong>Evidentiraj trošak</strong>. Izaberite aktivan račun u valuti priznanice i unesite stvarni datum plaćanja. Originalnu datoteku možete preuzeti iz priznanice.",
       "Da ispravite proknjiženu priznanicu, prvo uklonite eventualno poklapanje sa bankovnim izvodom iz njene transakcije. Otvorite priznanicu, izaberite <strong>Poništi priznanicu</strong> i unesite razlog i datum ispravke. Originalna priznanica i ispravka ostaju u odeljku <strong>Istorija priznanica</strong>.",
       "Захтеве повезаних програма прегледајте у одељку <strong>Одобрења благајничке књиге</strong>."
@@ -67,6 +114,7 @@
   "financeSupplierBills": {
     "title": "Pratite obaveze prema dobavljačima i uplate",
     "steps": [
+      "U odeljku Dobavljači otvorite Računi da biste videli neplaćene račune po datumu dospeća. Filtrirajte po dospeću da biste videli ukupan dug za period u svakoj valuti. Izaberite račun za detalje.",
       "Користите различиту референцу за сваког добављача са истим називом.",
       "Otvorite <strong>Finansije</strong> › <strong>Dobavljači</strong>, izaberite dobavljača i kliknite <strong>Sačuvaj obavezu</strong>. Unesite podatke o obavezi i sačuvajte. Da biste original zadržali uz obavezu, izaberite neknjiženu <strong>Izvornu priznanicu</strong> istog iznosa i valute. Ona mora da navodi istog dobavljača ili da polje dobavljača bude prazno. Otvorite izvornu priznanicu da biste preuzeli original.",
       "Otvorite sačuvanu obavezu na stranici <strong>Obaveze prema dobavljačima</strong>. Da biste smanjili iznos koji dugujete, izaberite <strong>Evidentiraj odobrenje dobavljača</strong> i unesite odobrenje do visine neizmirenog iznosa. Za novac koji je već plaćen izaberite <strong>Evidentiraj već izvršenu uplatu</strong> i izaberite aktivan račun u valuti obaveze. Možete evidentirati delimičnu uplatu. Čuvanjem se dodaje odlazni unos gotovine.",
@@ -79,7 +127,7 @@
   "financeBank": {
     "title": "Usklađivanje bankovnog izvoda",
     "steps": [
-      "У одељку <strong>Administracija › Finansije › Bankovne veze</strong> додајте прву везу са банком. Потражите банку у свим подржаним земљама или изаберите земљу да бисте видели њене банке. Изаберите банку и у finAPI одобрите приступ само за читање. По повратку ће се банка и њени рачуни појавити у табели.",
+      "У одељку <strong>Administracija › Finansijska podešavanja › Bankovne veze</strong> додајте прву везу са банком. Потражите банку у свим подржаним земљама или изаберите земљу да бисте видели њене банке. Изаберите банку и у finAPI одобрите приступ само за читање. По повратку ће се банка и њени рачуни појавити у табели.",
       "Otvorite <strong>Finansije</strong> › <strong>Bankovno usklađivanje</strong> › <strong>Uvezi izvod</strong>. Izaberite račun, unesite datum završetka izvoda i zatvoreni saldo banke, i priložite originalnu CSV datoteku u kodiranju UTF-8. Račun možete otvoriti i u odeljku <strong>Računi</strong>, pa izabrati <strong>Bankovno usklađivanje</strong>. Isti račun ostaje izabran tokom uvoza i kada se vratite.",
       "Koristite kolone <code>reference,date,description,amount</code>, datume u formatu <code>YYYY-MM-DD</code> i iznose sa decimalnom tačkom. Koristite pozitivne iznose za priliv novca, a negativne za odliv novca.",
       "Za period bez prometa na računu otpremite CSV datoteku koja sadrži samo navedena zaglavlja kolona. Unesite datum završetka u otvorenom periodu za koji ne postoji sačuvan izvod za taj račun. Unesite završno stanje prethodnog izvoda ili početno stanje računa ako je ovo prvi izvod. Izaberite <strong>Pregledaj uvoz</strong>, a zatim <strong>Uvezi izvod</strong>.",
@@ -120,7 +168,8 @@
       "Na stranici <strong>Finansije</strong> pronađite <strong>Stanja gotovine</strong> i kliknite <strong>Izveštaji</strong>. Podesite <strong>Od</strong> i <strong>Do</strong>, po želji izaberite valutu izveštavanja i kliknite <strong>Primeni period</strong>.",
       "Proverite stanja računa zaključno sa krajnjim datumom, uključujući arhivirane račune. <strong>Tok gotovine</strong> prikazuje priliv, odliv i neto kretanje u svakoj originalnoj valuti. Prenosi se pojavljuju u izvornim unosima i ostaju van ukupnih iznosa toka gotovine. Ispravke se računaju na datum ispravke.",
       "Kliknite ukupan iznos u valuti da biste filtrirali <strong>Izvorne unose</strong>, a zatim otvorite unos da vidite detalje. Preračunati ukupni iznosi koriste sačuvane kurseve za tačan datum unosa i pokazuju koliko je unosa isključeno.",
-      "U odeljku <strong>Izvoz za računovođu</strong> kliknite <strong>Zamrzni izvoz</strong>. Preuzmite CSV ili JSON pored sačuvane vremenske oznake. Da biste kasnije preuzeli iste podatke, ponovo otvorite isti period i koristite sačuvani izvoz. Izvoz obuhvata zapise o gotovini za izabrani period."
+      "U odeljku <strong>Izvoz za računovođu</strong> kliknite <strong>Zamrzni izvoz</strong>. Preuzmite CSV ili JSON pored sačuvane vremenske oznake. Da biste kasnije preuzeli iste podatke, ponovo otvorite isti period i koristite sačuvani izvoz. Izvoz obuhvata zapise o gotovini za izabrani period.",
+      "<strong>Крај месеца</strong> → ZIP. Пре дељења проверите у датотеци manifest.json верзију модела, приложене оригинале и документа која недостају. Да бисте приложили потврду о предаји, отпремите је у тимски задатак и повежите је при затварању месеца."
     ],
     "after": [
       "Izvoz obuhvata detalje bankovnih izvoda koji se završavaju u izabranom periodu i veze ka njihovim originalima. Uključuje potraživanja i račune dobavljača zaključno sa krajnjim datumom, kada je dostupan. Izvoz navodi sve odeljke koje nije mogao da uključi. Da biste preuzeli sačuvani izvoz sa potraživanjima, potreban vam je pristup tim zapisima.",
@@ -136,7 +185,7 @@
   "financeReporting": {
     "title": "Podesite postavke izveštavanja i kurseve",
     "steps": [
-      "Idite na <strong>Administracija › Finansije</strong> › <strong>Izveštavanje</strong> i podesite valutu izveštavanja, vremensku zonu i početak finansijske godine.",
+      "Idite na <strong>Administracija › Finansijska podešavanja</strong> › <strong>Izveštavanje</strong> i podesite valutu izveštavanja, vremensku zonu i početak finansijske godine.",
       "Da biste sačuvali kurs konverzije, izaberite <strong>Dodaj kurs</strong> u odeljku <strong>Podešavanja</strong>. Unesite izvornu i ciljnu valutu, datum kursa, kurs i izvor. Upotrebite <strong>Ispravi kurs</strong> da biste zamenili sačuvanu vrednost. Njene ranije verzije ostaju u istoriji.",
       "Upotrebite <strong>Pregledaj konverziju</strong> da proverite par valuta, datum i iznos. Nessie vrši konverziju samo kada sačuvani kurs odgovara tom smeru i datumu. Originalni iznos i valuta ostaju onakvi kakvi su evidentirani."
     ]
@@ -144,7 +193,7 @@
   "financeInvoices": {
     "title": "Priprema i izdavanje fakture ili knjižnog odobrenja",
     "steps": [
-      "Podesite <strong>Izdavalac i numeracija</strong> u <strong>Administracija › Finansije</strong>. Otvorite <strong>Nacrti faktura</strong>, izaberite sačuvanog klijenta tima kome ćete fakturisati, popunite dokument i sačuvajte ga. Da pripremite knjižno odobrenje, otvorite izdatu fakturu i izaberite <strong>Pregledaj knjižno odobrenje</strong>.",
+      "Podesite <strong>Izdavalac i numeracija</strong> u <strong>Administracija › Finansijska podešavanja</strong>. Otvorite <strong>Fakture › Nova faktura</strong>, izaberite sačuvanog klijenta tima kome ćete fakturisati, popunite dokument i sačuvajte ga. Da pripremite knjižno odobrenje, otvorite izdatu fakturu i izaberite <strong>Pregledaj knjižno odobrenje</strong>.",
       "Otvorite sačuvani nacrt i izaberite <strong>Pregledaj sačuvanu fakturu</strong>. Proverite činjenice i izaberite <strong>Pripremi numerisani dokument</strong>. Koristite <strong>Otvori pripremu numerisanog dokumenta</strong> ili ga pronađite pod <strong>Pripremljeni dokumenti</strong>, zatim izaberite <strong>Preuzmi fiksni PDF</strong>.",
       "U pripremi izaberite <strong>Poveži originalni dokaz</strong> i izaberite originalni JSON iz timskog tiketa koji možete da čitate. Proverite da on beleži kada je primaocu poslat tačan PDF ili kada je mogao da mu pristupi. Pregledajte činjenice i izaberite <strong>Evidentiraj ovaj dokaz</strong>.",
       "Za češke dokumente koji zahtevaju izjave, svaka odgovorna osoba može da izabere <strong>Preuzmi moju izjavu</strong>, zatim priloži svoj originalni JSON uz timski tiket i evidentira sopstveno prihvatanje. Ove dve uloge pokrivaju odgovornost za transakciju i odgovornost za knjiženje.",
@@ -410,7 +459,7 @@
   "financeGeneralLedger": {
     "title": "Главна књига",
     "text": [
-      "Отворите <strong>Administracija › Finansije › Podešavanje glavne knjige</strong> и изаберите валуту и датум почетка. Овде додајте рачуне. У одељку <strong>Finance › General ledger</strong> прокњижите почетна стања на тај датум. Проверите записе и курсеве пре књижења, по потреби сторнирајте записе и затворите прегледани период.",
+      "Отворите <strong>Administracija › Finansijska podešavanja › Podešavanje glavne knjige</strong> и изаберите валуту и датум почетка. Овде додајте рачуне. У одељку <strong>Finance › General ledger</strong> прокњижите почетна стања на тај датум. Проверите записе и курсеве пре књижења, по потреби сторнирајте записе и затворите прегледани период.",
       "Прегледајте предлоге програма у главној књизи. Пре затварања проверите непрокњижена документа и накнадне исправке евидентирајте у отвореном периоду."
     ]
   }

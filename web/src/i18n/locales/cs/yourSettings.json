@@ -43,7 +43,7 @@
         "Otevřete <strong>Vaše nastavení</strong> → <strong>Oznámení</strong>. Stejné ovládací prvky najdete v části <strong>Profil</strong>. Změny se ukládají průběžně."
       ],
       "items": [
-        "V části <strong>Push</strong> pomocí <strong>Push povolen</strong> řiďte doručování. V části <strong>Upozorňovat na</strong> vyberte požadované druhy, například <strong>Zprávy kanálu</strong> nebo <strong>Zmínky</strong>. Vypnutím <strong>Zobrazovat text zprávy</strong> zabráníte zobrazování textu zpráv v push oznámeních.",
+        "V části <strong>Push</strong> pomocí <strong>Push povolen</strong> řiďte doručování. V části <strong>Upozorňovat na</strong> vyberte požadované druhy, například <strong>Zprávy kanálu</strong> nebo <strong>Zmínky</strong>. Vypnutím <strong>Zobrazovat text zprávy</strong> zabráníte zobrazování textu zpráv v push oznámeních. V oznámeních o přímých zprávách se název konverzace zobrazí jen tehdy, když se liší od jména odesílatele.",
         "Zapněte <strong>Klidové hodiny</strong> a vyberte <strong>Začátek</strong>, <strong>Konec</strong> a <strong>Časové pásmo</strong>, aby se doručování podle plánu ztišilo.",
         "Chcete-li pozastavit oznámení na všech zařízeních Nessie, použijte <strong>Režim soustředění</strong> → <strong>Pozastavit rozptýlení</strong>. Pozastaví push oznámení, odznaky aplikace a zvýraznění nepřečtených zpráv, dokud ho nevypnete.",
         "V podporovaném prohlížeči zapněte <strong>Oznámení prohlížeče</strong> a na výzvu prohlížeče oznámení povolte. Pokud jste je dříve zablokovali, změňte oprávnění v nastavení prohlížeče."

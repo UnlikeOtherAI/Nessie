@@ -111,7 +111,7 @@
   "noPrefix": "Kein Präfix",
   "createSeries": "Nummernserie erstellen",
   "seriesHint": "Wählen Sie Rechnung oder Gutschrift, ein Präfix aus A–Z, 0–9, / oder - und die erste positive ganze Zahl. Nummern werden nie erneut verwendet.",
-  "seriesDenied": "Zum Erstellen einer Serie ist eine aktuelle Berechtigung zur Ausstellerverwaltung erforderlich.",
+  "seriesDenied": "Zum Erstellen einer Serie ist eine aktuelle Berechtigung zur Ausstellerverwaltung erforderlich. Fragen Sie einen Teamadministrator nach den Finanzeinstellungen unter Zugriff.",
   "configureFirst": "Speichern Sie zuerst die Ausstellerdaten.",
   "loading": "Ausstellerdaten werden geladen…",
   "unavailable": "Die Ausstellerdaten sind nicht verfügbar. Versuchen Sie, sie erneut zu laden.",
@@ -121,7 +121,7 @@
   "retryStorage": "Speichern auf diesem Gerät wiederholen",
   "pendingHint": "Die ursprüngliche Anfrage ist aufbewahrt. Prüfen Sie ihr Ergebnis oder wiederholen Sie genau diese Anfrage, bevor Sie eine neue starten.",
   "viewOnly": "Sie können diese Daten lesen. Zum Bearbeiten ist eine separate Berechtigung erforderlich.",
-  "readDenied": "Sie haben derzeit keinen Lesezugriff auf die Ausstellerdaten. Aufbewahrte Anfragen bleiben auf diesem Gerät.",
+  "readDenied": "Sie haben derzeit keinen Lesezugriff auf die Ausstellerdaten. Aufbewahrte Anfragen bleiben auf diesem Gerät. Fragen Sie einen Teamadministrator nach den Finanzeinstellungen unter Zugriff.",
   "changedTitle": "Aktuelle Daten prüfen",
   "changedHint": "Ihre Änderungen sind noch vorhanden. Prüfen Sie sie anhand der neuesten gespeicherten Daten, bevor Sie erneut speichern.",
   "reviewLatest": "Meine Änderungen auf neuester Version prüfen",
@@ -148,7 +148,7 @@
     "collision": "Die Anfragereferenz gehört zu anderem Inhalt. Die ursprüngliche Anfrage bleibt erhalten; wiederholen Sie sie nicht unter einer neuen Referenz.",
     "storage": "Dieses Gerät konnte die Anfrage nicht sicher aufbewahren. Wiederholen Sie das lokale Speichern vor dem Senden.",
     "unavailable": "Das Ergebnis konnte nicht bestätigt werden. Ihre ursprüngliche Anfrage und spätere Änderungen bleiben erhalten.",
-    "denied": "Die aktuelle Berechtigung erlaubt diese Aktion nicht. Die ursprüngliche Anfrage bleibt zur Ergebnisprüfung erhalten.",
+    "denied": "Die aktuelle Berechtigung erlaubt diese Aktion nicht. Die ursprüngliche Anfrage bleibt zur Ergebnisprüfung erhalten. Fragen Sie einen Teamadministrator nach den Finanzeinstellungen unter Zugriff.",
     "invalid": "Prüfen Sie die markierten Felder. Fehlende Angaben können offenbleiben.",
     "review": "Prüfen Sie Ihre aufbewahrten Änderungen anhand der neuesten Version, bevor Sie speichern."
   }

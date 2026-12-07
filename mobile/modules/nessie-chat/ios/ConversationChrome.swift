@@ -66,26 +66,64 @@ struct ConversationChrome<Content: View>: View {
   @EnvironmentObject private var palette: ChatPalette
   @ObservedObject var api: ChatAPI
   let context: ConversationContext
+  let initialTab: String?
   let navigate: (String) -> Void
   let content: Content
-  @State private var tab = "messages"
+  @State private var tab: String
 
   init(
-    api: ChatAPI, context: ConversationContext, navigate: @escaping (String) -> Void,
-    @ViewBuilder content: () -> Content
+    api: ChatAPI, context: ConversationContext, initialTab: String? = nil,
+    navigate: @escaping (String) -> Void, @ViewBuilder content: () -> Content
   ) {
     self.api = api
     self.context = context
+    self.initialTab = initialTab
     self.navigate = navigate
     self.content = content()
+    let resolved = initialTab.flatMap { $0 == "conversations" || !ChatPath.validTabs.contains($0) ? nil : $0 }
+    _tab = State(initialValue: resolved ?? "messages")
   }
 
-  /// Where the shell published no sections, the two every conversation has.
+  /// Native section tabs matching web `channel-tabs` so pages opened from `ChannelsHome`
+  /// keep Conversations, To-dos, Triggers, Automations and Agents without mounting a WebView.
+  private var nativeTabs: [ConversationTab] {
+    var items: [ConversationTab] = []
+    if context.isDirect && context.agent != nil && !context.thread.isEmpty {
+      items.append(ConversationTab(id: "conversations", label: L("Conversations")))
+    }
+    items.append(ConversationTab(id: "messages", label: L("Messages")))
+    items.append(ConversationTab(id: "files", label: L("Files")))
+    if let agent = context.agent {
+      if context.channel["dashboardId"].text.isEmpty && agent["todosEnabled"].yes {
+        items.append(ConversationTab(id: "to-dos", label: L("To-dos")))
+      }
+      let triggersAllowed = !context.channel["dashboardId"].text.isEmpty
+        || ((!agent["systemManaged"].yes || agent["agentKind"].text == "personal_assistant")
+          && context.isOrganizationAdmin)
+      if triggersAllowed {
+        items.append(ConversationTab(id: "triggers", label: L("Triggers")))
+      }
+    }
+    if !context.isDirect && !context.isAssistant {
+      items.append(ConversationTab(id: "automations", label: L("Automations")))
+    }
+    if context.agent == nil && !context.isAssistant
+      && (!context.isDirect || !context.boundAgents.isEmpty
+        || !context.channel["personalAssistantPresences"].items.isEmpty)
+    {
+      items.append(ConversationTab(id: "agents", label: L("Agents")))
+    }
+    return items
+  }
+
   private var tabs: [ConversationTab] {
     if let choices = api.sections, !choices.controls.isEmpty {
-      return choices.controls.map { ConversationTab(id: $0.id, label: $0.label) }
+      let mapped = choices.controls
+        .filter { !($0.id == "conversations" && context.thread.isEmpty) }
+        .map { ConversationTab(id: $0.id, label: $0.label) }
+      if !mapped.isEmpty { return mapped }
     }
-    return [ConversationTab(id: "messages", label: L("Messages")), ConversationTab(id: "files", label: L("Files"))]
+    return nativeTabs
   }
 
   private func select(_ id: String) {
@@ -128,6 +166,19 @@ struct ConversationChrome<Content: View>: View {
           .allowsHitTesting(tab == "messages")
           .accessibilityHidden(tab != "messages")
         if tab != "messages" { panel.background(palette.surface) }
+      }
+    }
+    .onChange(of: initialTab) { _, next in
+      guard let next else { return }
+      if next == "conversations" {
+        if !context.thread.isEmpty { navigate("/channels/" + context.channel.id) }
+      } else if tabs.contains(where: { $0.id == next }) {
+        tab = next
+      }
+    }
+    .onAppear {
+      if let initialTab, initialTab != "conversations", tabs.contains(where: { $0.id == initialTab }) {
+        tab = initialTab
       }
     }
   }

@@ -1,0 +1,11 @@
+runner:
+  timeout: 3h
+container:
+  # This socket belongs to the disposable rootless daemon inside the job's
+  # engine. "host" here shares that engine's ports with its service containers.
+  network: host
+  docker_host: unix:///run/user/1000/docker.sock
+  privileged: false
+  valid_volumes: []
+cache:
+  enabled: true

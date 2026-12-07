@@ -67,7 +67,7 @@ export function classificationGroups(data: FinanceCashClassification, locale: st
     const tags = revision?.tags.map(tag => (current && names.get(tag.id)) || tag.name).join(', ')
     const details = [...categories, { label: t('cashLabels.tags'), value: tags || t('cash.none') }]
     if (!current) details.push({ label: t('cashLabels.actor'),
-      value: revision?.actorId ?? t('cashLabels.actorUnavailable') })
+      value: revision?.actorName ?? t('cashLabels.actorUnavailable') })
     return details
   }
   const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' })

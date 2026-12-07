@@ -29,6 +29,8 @@
     "assistant": "Assistente di pagina"
   },
   "common": {
+    "bankMatch": "Una riga riconciliata dell’estratto conto è collegata a una o più transazioni. Una riga non riconciliata deve ancora essere abbinata.",
+    "ledgerPosting": "Una scrittura contabile include questo documento. Per un documento da verificare occorre ancora decidere se contabilizzarlo.",
     "search": "Filtra l’elenco mentre scrivi. Le frecce sotto l’elenco cambiano pagina.",
     "access": "Finanze mostra solo i dati di questo team che puoi leggere. Se manca una pagina o un pulsante, il tuo accesso non lo include.",
     "assistant": "L’assistente di pagina può spiegare questi passaggi e aiutarti a trovare la pagina. Non può leggere nomi, importi o file mostrati qui."
@@ -70,7 +72,7 @@
   },
   "receipts": {
     "summary": "Ricevute di spesa: il file originale e se la spesa è registrata.",
-    "add": "Scegli «{{original}}» (PDF, JPEG o PNG fino a 5 MiB), poi inserisci «{{description}}», «{{date}}», «{{currency}}» e «{{amount}}». «{{number}}» e «{{supplier}}» sono facoltativi.",
+    "add": "Scegli «{{original}}» (PDF, JPEG o PNG fino a 10 MiB), poi inserisci «{{description}}», «{{date}}», «{{currency}}» e «{{amount}}». «{{number}}» e «{{supplier}}» sono facoltativi.",
     "suggestion": "Nel modulo è preselezionato «{{skip}}». Scegli «{{suggest}}» per richiedere un suggerimento dopo il salvataggio della ricevuta. Apri la ricevuta salvata per verificare e confermare la categoria.",
     "open": "Registrare la spesa, modificare, collegare o annullare la ricevuta.",
     "clientPayments": "Queste ricevute sono spese. Il denaro ricevuto dai clienti si registra in «{{settlements}}».",
@@ -94,6 +96,8 @@
     "categoryChange": "Scegli una nuova categoria e seleziona «{{save}}». Se la spesa è suddivisa tra più categorie, apri la sua transazione e usa «{{edit}}»."
   },
   "suppliers": {
+    "unpaid": "Consulta le fatture da pagare di tutti i fornitori del team in ordine di scadenza.",
+    "dueRange": "Filtra per data di scadenza per vedere il totale dovuto in ogni valuta nel periodo.",
     "summary": "Le persone e le aziende che il team paga.",
     "add": "Inserisci «{{name}}» e, se serve, «{{reference}}».",
     "open": "Mostra le fatture del fornitore e quanto resta da pagare."

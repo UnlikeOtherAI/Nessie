@@ -32,7 +32,7 @@ export const registerFinanceDraftRoutes = (app: FastifyInstance, deps: RouteDeps
   const actorFor = async (request: FastifyRequest, reply: FastifyReply, mutation = false) => {
     reply.header('Cache-Control', 'private, no-store')
     const actor = deps.requireActorContext(request, reply)
-    if (!actor || !deps.requireUserActor(actor, reply) || !await deps.requireSuperAdmin(actor, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)
       || (mutation && !requireMailMutationRequest(request, reply, deps))) return null
     return actor
   }
@@ -66,9 +66,9 @@ export const registerFinanceDraftRoutes = (app: FastifyInstance, deps: RouteDeps
       sourceId: Id, attachmentId: Id }).strict(), request.params, reply, 'params')
     if (!params) return reply
     return answer(reply, async () => {
-      const { stream, attachment } = await service.evidenceFile(actor,
+      const { stream, attachment, recheck } = await service.evidenceFile(actor,
         { kind: params.sourceKind, id: params.sourceId }, params.attachmentId)
-      if (!await deps.requireSuperAdmin(actor, reply)) { stream.destroy(); return undefined }
+      try { await recheck() } catch (error) { stream.destroy(); throw error }
       reply.header('Content-Type', attachment.mime)
       reply.header('X-Content-Type-Options', 'nosniff')
       reply.header('Content-Disposition', 'attachment')
@@ -141,8 +141,8 @@ export const registerFinanceDraftRoutes = (app: FastifyInstance, deps: RouteDeps
     const params = parseInput(Params.extend({ attachmentId: Id }).strict(), request.params, reply, 'params')
     if (!params) return reply
     return answer(reply, async () => {
-      const { stream, attachment } = await service.file(actor, params.draftId, params.attachmentId)
-      if (!await deps.requireSuperAdmin(actor, reply)) { stream.destroy(); return undefined }
+      const { stream, attachment, recheck } = await service.file(actor, params.draftId, params.attachmentId)
+      try { await recheck() } catch (error) { stream.destroy(); throw error }
       reply.header('Content-Type', attachment.mime)
       reply.header('X-Content-Type-Options', 'nosniff')
       reply.header('Content-Disposition', 'attachment')

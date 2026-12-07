@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
-import { BoardRouteParamsSchema, ResourceShareAccessSchema } from '@nessie/schemas'
+import { BoardRouteParamsSchema, BoardShareAccessSchema } from '@nessie/schemas'
 import { consumeActorHumanAuthority } from '@nessie/runtime'
 import {
   canActorEditProjectBoards,
@@ -21,8 +21,8 @@ const choice = z
   .object({
     organizationId: z.string().min(1).max(255),
     teamId: z.string().min(1).max(255),
-    previousAccess: ResourceShareAccessSchema.nullable(),
-    access: ResourceShareAccessSchema.nullable(),
+    previousAccess: BoardShareAccessSchema.nullable(),
+    access: BoardShareAccessSchema.nullable(),
   })
   .strict()
 
@@ -125,7 +125,7 @@ export const registerBoardSharingRoutes = (
           (g) =>
             g.recipientExternalOrgId === body.organizationId && g.recipientExternalTeamId === body.teamId,
         )
-        if ((!target && (!existing || body.access !== null)) || (body.access === 'write' && !canEdit))
+        if ((!target && (!existing || body.access !== null)) || (body.access !== null && body.access !== 'read' && !canEdit))
           return sendApiError(reply, 403, 'SHARE_DENIED', 'Cannot grant this access')
         // Materialise the same stable product bindings used at first sign-in, including a team
         // that has never opened Nessie. Names and membership stay with the identity provider.

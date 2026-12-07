@@ -32,8 +32,8 @@ export const readFinanceEvidenceTicket = async (api: ApiClient, ticketId: string
   const result = TaskAttachmentListSchema.parse(await api.get('/api/tasks/' + ticketId + '/attachments'))
   if (task.id !== ticketId || task.organizationId !== organizationId
     || result.attachments.some(file => file.taskId !== ticketId)) throw new Error('Evidence source changed')
-  return { task, ids: result.attachments.filter(file => !file.removed
-    && (!file.external || file.external.status === 'stored')).map(file => file.id) }
+  const files = result.attachments.filter(file => !file.removed && (!file.external || file.external.status === 'stored'))
+  return { task, files, ids: files.map(file => file.id) }
 }
 export const financeEvidencePreviewPath = (source: FinanceDraftEvidenceSource, attachmentId: string) =>
   '/api/finance/drafts/evidence/' + source.kind + '/' + source.id + '/files/' + attachmentId

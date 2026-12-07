@@ -1,13 +1,13 @@
+import { invoicePanel } from '../native-summary/invoice-stage'
 import { FinanceClientFilterHeader } from '../FinanceClientFilterHeader'
-import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { FinanceDraftInventoryQuerySchema } from '@nessie/schemas'
 import { useFinanceDraftCapabilities, useFinanceDraftInventory, draftFailure } from '../../../../facades/finance-drafts/reads'
-import { emptyBuffer, draftFilterPath, draftPath } from '../../../../facades/finance-drafts/model'
-import { financeDraftStorageKey } from '../../../../facades/finance-drafts/useDraftEditor'
+import { draftFilterPath } from '../../../../facades/finance-drafts/model'
+import { useNewInvoice } from './useNewInvoice'
 import { useFinancePageAdmission } from '../../../../facades/finance-page-read'
-import { writeStored } from '../../../../lib/draft-storage'
 import { PageBody, PageFooter } from '../../../shared/PageBody'
 import { FinanceDataTable } from '../FinanceDataTable'
 import { draftInventoryPresentation } from '../../../../facades/finance-drafts/inventory-presentation'
@@ -17,31 +17,18 @@ import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { FinanceDraftState } from './FinanceDraftState'
 import { FinanceDraftClientFilter } from './FinanceDraftClientFilter'
 
-export const FinanceDraftInventory = () => {
+export const FinanceDraftInventory = ({ views, invoiceList = false }: { views?: ReactNode; invoiceList?: boolean }) => {
   const { t, i18n } = useTranslation('finance')
   const [params, setParams] = useSearchParams()
-  const [storageFailed, setStorageFailed] = useState(false)
   const capabilities = useFinanceDraftCapabilities()
   const admission = useFinancePageAdmission()
   const open = useOpenRoute()
   const trail = (params.get('trail') ?? '').split(',').filter(Boolean)
-  const parsed = FinanceDraftInventoryQuerySchema.safeParse(Object.fromEntries([...params].filter(([key]) => key !== 'trail')))
+  const parsed = FinanceDraftInventoryQuerySchema.safeParse(Object.fromEntries([...params].filter(([key]) => key !== 'trail' && !(invoiceList && key === 'tab'))))
   const validTrail = trail.every(cursor => /^[0-9a-f-]{36}$/i.test(cursor))
     && (!trail.length || (parsed.success && parsed.data.afterId === trail.at(-1)))
   const query = useFinanceDraftInventory(parsed.success ? parsed.data : { limit: 25 },
     parsed.success && validTrail && Boolean(capabilities.data))
-  const newDraft = () => {
-    if (!capabilities.canUse() || !capabilities.data?.actions.create) return
-    const id = crypto.randomUUID(); const key = financeDraftStorageKey(id)
-    const initial = emptyBuffer(id, true)
-    if (parsed.success && parsed.data.authorityBindingId && parsed.data.nativeObjectId && parsed.data.nativeRecordId
-      && admission.organizationId && admission.teamId) initial.clientIntent = { provider: 'deepcrm',
-        organizationId: admission.organizationId, teamId: admission.teamId,
-        authorityBindingId: parsed.data.authorityBindingId, nativeObjectId: parsed.data.nativeObjectId,
-        nativeRecordId: parsed.data.nativeRecordId }
-    if (!key || !writeStored(key, initial)) { setStorageFailed(true); return }
-    void open(draftPath(id))
-  }
   const filtered = parsed.success && Boolean(parsed.data.authorityBindingId)
   const reference = parsed.success && parsed.data.authorityBindingId
     && parsed.data.nativeObjectId && parsed.data.nativeRecordId
@@ -49,6 +36,7 @@ export const FinanceDraftInventory = () => {
       organizationId: admission.organizationId, teamId: admission.teamId,
       authorityBindingId: parsed.data.authorityBindingId,
       nativeObjectId: parsed.data.nativeObjectId, nativeRecordId: parsed.data.nativeRecordId } : null
+  const newInvoice = useNewInvoice(capabilities, reference)
   const state = !admission.enabled ? 'denied' : !parsed.success || !validTrail ? 'invalidRoute'
     : capabilities.isError ? draftFailure(capabilities.error) : !capabilities.data ? 'pending'
       : query.isError ? draftFailure(query.error) : !query.data ? 'pending' : null
@@ -63,19 +51,21 @@ export const FinanceDraftInventory = () => {
     <FinanceClientFilterHeader available={admission.enabled} applied={filtered || !parsed.success || !validTrail}
       context={reference && <FinanceDraftClientFilter reference={reference} />}
       onChoose={client => { void open(draftFilterPath(client), { replace: true }) }}
-      onClear={() => { void open('/finance/live/drafts', { replace: true }) }}
-      title={model.title} leading={<Icon name="fileText" size="lg" />} wrapTitle
-      onBack={() => { void open(model.back.path) }} actions={model.create
-        ? [{ id: model.create.id, label: model.create.label, priority: 100,
-          primary: true, onSelect: newDraft }] : []} />
+      onClear={() => { void open(invoiceList ? '/finance/live/invoices?tab=drafts' : '/finance/live/drafts', { replace: true }) }}
+      title={invoiceList ? t('menu.invoices') : model.title} leading={<Icon name="fileText" size="lg" />} wrapTitle
+      onBack={() => { void open(model.back.path) }} actions={model.create && newInvoice.action
+        ? [{ ...newInvoice.action, label: invoiceList ? newInvoice.action.label : model.create.label }] : []} />
     <PageBody className="[overflow-wrap:anywhere]">
-      <p>{model.intro}</p>
-      {storageFailed ? <FinanceDraftState state="storage" /> : null}
-      {model.state ? <FinanceDraftState state={model.state} retry={model.retry ? capabilities.refetch : undefined} />
-        : inventory ? <div data-nessie-private><FinanceDataTable model={inventory.table} onOpen={id => {
-          const row = inventory.rows.find(row => row.id === id)
-          if (row && query.canUse() && capabilities.canUse()) void open(row.open.path)
-        }} /></div> : null}
+      {views}
+      <div className="grid min-w-0 gap-4" {...(views ? invoicePanel('drafts') : {})}>
+        <p>{model.intro}</p>
+        {newInvoice.storageFailed ? <FinanceDraftState state="storage" /> : null}
+        {model.state ? <FinanceDraftState state={model.state} retry={model.retry ? capabilities.refetch : undefined} />
+          : inventory ? <div data-nessie-private><FinanceDataTable model={inventory.table} onOpen={id => {
+            const row = inventory.rows.find(row => row.id === id)
+            if (row && query.canUse() && capabilities.canUse()) void open(row.open.path)
+          }} /></div> : null}
+      </div>
     </PageBody>
     {inventory && page ? <PageFooter><PaginationFooter {...inventory.pagination}
       label="" showPageSize={false} onPageSizeChange={() => undefined} onPageChange={next => {

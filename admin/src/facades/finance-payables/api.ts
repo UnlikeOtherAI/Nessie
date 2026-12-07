@@ -1,10 +1,24 @@
 import type { ApiClient } from '@nessie/client-core'
-import { FinancePayableEntryPageSchema, FinancePayablePageSchema, type FinancePayableCommand } from '@nessie/schemas/finance-payables'
+import { FINANCE_PAYABLE_PAGE_SIZE, UnpaidBillPageSchema, FinancePayableEntryPageSchema, FinancePayablePageSchema, type FinancePayableCommand } from '@nessie/schemas/finance-payables'
 import { submitCashOperation } from '../finance-cash/api'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useFinancePageAdmission, useFinancePageRead } from '../finance-page-read'
 
 const path = '/api/finance/cash/payables'
+
+export function useUnpaidBills(page: number, since: string, until: string) {
+  const api = useApiClient()
+  const admission = useFinancePageAdmission()
+  const query = new URLSearchParams({ page: String(page), ...(since && { since }), ...(until && { until }) })
+  return useFinancePageRead(['unpaid-bills', query.toString()], async () => {
+    const result = UnpaidBillPageSchema.parse(await api.get(path + '/unpaid?' + query.toString()))
+    const lastPage = Math.max(1, Math.ceil(result.count / FINANCE_PAYABLE_PAGE_SIZE))
+    if (result.organizationId !== admission.organizationId || result.teamId !== admission.teamId
+      || result.page !== Math.min(page, lastPage) || (result.since ?? '') !== since || (result.until ?? '') !== until)
+      throw new Error('Unpaid bill response scope mismatch')
+    return result
+  }, true)
+}
 
 export function usePayableEntries(supplierId: string, billId: string, page: number, search: string) {
   const api = useApiClient()

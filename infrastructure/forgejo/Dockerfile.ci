@@ -1,0 +1,5 @@
+FROM ghcr.io/catthehacker/ubuntu@sha256:ec71379920ae661882910d95c58388fb595c0601291d7923a7da9269af9f1677
+
+# Build and Type Check record peak RSS; database smoke checks call psql.
+RUN apt-get update && apt-get install -y --no-install-recommends time postgresql-client tmux \
+    && rm -rf /var/lib/apt/lists/*
