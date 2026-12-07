@@ -4,9 +4,9 @@ const UUID = '[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}'
 export const NATIVE_UUID_RE = new RegExp(`^${UUID}$`, 'i')
 export const NATIVE_ROOM_RE = new RegExp(`^/channels/${UUID}(?:/threads/${UUID}(?:/replies/${UUID})?)?/?$`, 'i')
 export const NATIVE_INFO_RE = new RegExp(`^/channels/${UUID}(?:/threads/${UUID})?/info(?:/members(?:/add)?)?/?$`, 'i')
-const NATIVE_CHANNELS_INBOX_RE = /^\/channels\/inbox(?:\/(?:direct|shared|threads|unread|compose|projects\/[^/]+))?\/?$/i
+const CHANNELS_INBOX_RE = /^\/channels\/inbox(?:\/(?:direct|shared|threads|unread|compose|projects\/[^/]+))?\/?$/i
 export const isNativeInboxPath = (path: string): boolean =>
-  NATIVE_CHANNELS_INBOX_RE.test(path) || NATIVE_CONNECTED_MAIL_RE.test(path)
+  CHANNELS_INBOX_RE.test(path) || NATIVE_CONNECTED_MAIL_RE.test(path)
 
 const MAIL_NATIVE_QUERY = /^(?:filter|folder|mode|reply|replyAll|forward|threadId|draftId|new|compose)$/
 

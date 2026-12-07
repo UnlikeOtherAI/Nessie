@@ -97,7 +97,9 @@ export const isClientsStackRoute = (pathname: string, sections = nativeClientsSe
 
 const useNativeStackForm = (): ReturnType<typeof nativeStackForm> => {
   const pathname = useContext(UNSAFE_LocationContext)?.location.pathname
-  const snapshot = useCallback(() => nativeStackForm(undefined, Boolean(pathname && isClientsStackRoute(pathname))), [pathname])
+  const snapshot = useCallback(
+    () => nativeStackForm(undefined, Boolean(pathname && isClientsStackRoute(pathname))), [pathname],
+  )
   return useSyncExternalStore(subscribeShellInfo, snapshot, () => null)
 }
 
