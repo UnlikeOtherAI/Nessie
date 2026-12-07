@@ -819,6 +819,18 @@
     }
   },
   "pairedAgents": {
+    "allRequested": "Tutti i permessi richiesti",
+    "chooseIndividually": "Deseleziona la casella per scegliere i singoli permessi.",
+    "tickAll": "Seleziona tutti",
+    "clearAll": "Deseleziona tutti",
+    "openingApp": "Apertura di Nessie…",
+    "reviewInApp": "Controlla la connessione nell’app Nessie o continua nel browser.",
+    "openApp": "Apri Nessie",
+    "useBrowser": "Continua nel browser",
+    "chooseTeam": "Quale team vuoi collegare?",
+    "returnFailed": "Nessie ha salvato la tua scelta, ma non è riuscita ad aprire {{host}}.",
+    "returnSent": "La tua scelta è stata salvata. Torna al programma per completare la procedura.",
+    "openCallback": "Apri {{host}}",
     "teamAvatar": {
       "label": "Sostituisci l’avatar del team",
       "detail": "Consenti a {{program}} di sostituire l’avatar di {{team}} in {{organization}} finché questa connessione è attiva."
@@ -908,7 +920,7 @@
       },
       "boards_write": {
         "label": "Modificare le board",
-        "detail": "Crea, modifica e sposta ticket. Elimina definitivamente i ticket di Nessie e rimuove voci della checklist o intere checklist."
+        "detail": "Crea, modifica e sposta ticket. Elimina definitivamente i ticket di Nessie e rimuove voci della checklist o intere checklist. Rimuovere commenti, allegati ed etichette della bacheca se si dispone dei permessi necessari."
       },
       "documents_read": {
         "label": "Leggere i documenti",
@@ -924,15 +936,15 @@
       },
       "clients_write": {
         "label": "Lavorare in Clienti",
-        "detail": "Gestire conversazioni, contatti, risposte salvate, canali, relativi agenti e firme email. Importare contatti, preparare newsletter, eliminare bozze e annullare invii programmati."
+        "detail": "Gestire conversazioni, contatti, risposte salvate, canali, relativi agenti e firme email. Importare contatti, preparare newsletter, eliminare bozze e annullare invii programmati. Modificare l’accesso ai canali, le impostazioni delle caselle condivise e le firme aziendali in base ai propri permessi. Preparare un nuovo invio come bozza."
       },
       "clients_send": {
         "label": "Scrivere ai clienti",
-        "detail": "Inviare messaggi e campagne di contatto già verificate. Inviare, programmare, testare o riprendere le newsletter e preparare bozze per un nuovo invio. Determinare i destinatari prima di inviare o programmare una newsletter."
+        "detail": "Inviare messaggi e campagne già esaminate, effettuare chiamate e inviare, programmare, testare o riprendere le newsletter. L’acquisto di numeri e la prenotazione di crediti prepagati possono comportare addebiti."
       },
       "mail_read": {
         "label": "Leggere le caselle scelte",
-        "detail": "Cercare e leggere le caselle di posta che spunti qui sotto, direttamente da Gmail o dal tuo server di posta, senza chiedertelo ogni volta. Non può inviare, eliminare o segnare come letta la posta. Disattivato finché non lo attivi."
+        "detail": "Cercare e leggere la posta nelle caselle selezionate per questa app. Se il tuo account consente all’app di ereditare il tuo accesso alle caselle, può leggere anche quelle incluse in questa impostazione."
       },
       "website_tools": {
         "label": "Usare gli strumenti dei siti web",
@@ -952,7 +964,7 @@
       },
       "agents_write": {
         "label": "Creare e modificare agenti",
-        "detail": "Crea e gestisce agenti, incluse competenze, sub-agenti, canali, trigger e strumenti. Le modifiche principali ai file usano l'ambito di scrittura dei documenti e richiedono l'autorità a modificare quell'agente. La pubblicazione richiede approvazione."
+        "detail": "Creare agenti di tua proprietà. Per gli agenti che puoi modificare, cambiare impostazioni, AGENTS.md e personality.md, competenze, sottoagenti, ricordi, canali, trigger, strumenti, browser cloud e computer, nei limiti dei tuoi permessi. L’identità con cui viene eseguito un trigger si modifica nel relativo editor di Nessie."
       },
       "calendar_read": {
         "label": "Leggere il calendario del team",
@@ -964,11 +976,11 @@
       },
       "finance_read": {
         "label": "Leggere le Finanze",
-        "detail": "Legge i record finanziari, i report e le anteprime di conversione valutaria del team selezionato entro le tue autorizzazioni. I dettagli dei clienti richiedono anche Leggi clienti."
+        "detail": "Legge i record finanziari, i report e le anteprime di conversione valutaria del team selezionato entro le tue autorizzazioni. I dettagli dei clienti richiedono anche Leggi clienti. Visualizzare un’anteprima dei CSV bancari, trovare le ricevute corrispondenti e scaricare i rapporti di cassa salvati."
       },
       "finance_write": {
         "label": "Preparare registrazioni finanziarie",
-        "detail": "Prepara i record finanziari e salva impostazioni di reportistica, export e bozze di fattura. La revisione dei CSV bancari e la lettura degli export di report salvati richiedono entrambi gli ambiti Finanza. Una persona importa comunque gli estratti conto e approva le azioni finanziarie."
+        "detail": "Salvare a tuo nome ricevute, fornitori, categorie, movimenti pianificati, abbinamenti, impostazioni ed esportazioni dei report e bozze di fattura. Registrare denaro, chiudere gli estratti conto, emettere fatture e note di credito e inviarle resta a te."
       }
     },
     "revokedAt": "revocato il {{date}}",

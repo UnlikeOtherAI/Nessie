@@ -819,6 +819,18 @@
     }
   },
   "pairedAgents": {
+    "allRequested": "All requested permissions",
+    "chooseIndividually": "Uncheck to choose permissions individually.",
+    "tickAll": "Check all",
+    "clearAll": "Clear all",
+    "openingApp": "Opening Nessie…",
+    "reviewInApp": "Review the connection in the Nessie app, or continue in your browser.",
+    "openApp": "Open Nessie",
+    "useBrowser": "Continue in browser",
+    "chooseTeam": "Which team do you want to connect?",
+    "returnFailed": "Nessie saved your decision, but could not open {{host}}.",
+    "returnSent": "Your decision is saved. Return to the program to finish.",
+    "openCallback": "Open {{host}}",
     "teamAvatar": {
       "label": "Replace the team avatar",
       "detail": "Allow {{program}} to replace the avatar for {{team}} in {{organization}} while this connection is active."
@@ -908,7 +920,7 @@
       },
       "boards_write": {
         "label": "Change boards",
-        "detail": "Create, edit and move tickets. Permanently delete Nessie tickets and remove checklist items or whole checklists."
+        "detail": "Create, edit and move tickets. Permanently delete Nessie tickets and remove checklist items or whole checklists. Remove comments, attachments and board labels where you have permission."
       },
       "documents_read": {
         "label": "Read documents",
@@ -924,15 +936,15 @@
       },
       "clients_write": {
         "label": "Work in Clients",
-        "detail": "Manage conversations, contacts, saved replies, channels, channel agents and email signatures. Import contacts, prepare newsletters, delete drafts and cancel scheduled sends."
+        "detail": "Manage conversations, contacts, saved replies, channels, channel agents and email signatures. Import contacts, prepare newsletters, delete drafts and cancel scheduled sends. Change channel access, shared mailbox settings and company signatures where permitted. Prepare a resend as a new draft."
       },
       "clients_send": {
         "label": "Message customers",
-        "detail": "Send messages and reviewed outreach. Send, schedule, test or resume newsletters, or create a resend draft. Resolve the audience before sending or scheduling."
+        "detail": "Send messages and reviewed outreach, place calls, and send, schedule, test or resume newsletters. Number purchases and prepaid credit reservations can incur charges."
       },
       "mail_read": {
         "label": "Read selected mailboxes",
-        "detail": "Search and read the mailboxes you tick below, live from Gmail or your mail server, without asking you each time. It cannot send, delete or mark mail as read. Off unless you turn it on."
+        "detail": "Search and read live mail in the mailboxes selected for this app. If your account lets eligible apps inherit mailbox access, the app can also read the mailboxes covered by that setting."
       },
       "website_tools": {
         "label": "Use website tools",
@@ -952,7 +964,7 @@
       },
       "agents_write": {
         "label": "Create and change agents",
-        "detail": "Create and manage agents, including skills, sub-agents, channels, triggers and tools. Core file edits use the document write scope and require authority to edit that agent. Publishing requires approval."
+        "detail": "Create agents you own. For agents you can edit, change their settings, AGENTS.md and personality.md, skills, sub-agents, memories, channels, triggers, tools, cloud browser and computers, within your own permissions. Change who a trigger runs as from its editor in Nessie."
       },
       "calendar_read": {
         "label": "Read the team calendar",
@@ -964,11 +976,11 @@
       },
       "finance_read": {
         "label": "Read Finance",
-        "detail": "Read the selected team’s Finance records, reports and currency conversion previews within your permissions. Client details also require Read Clients."
+        "detail": "Read the selected team’s Finance records, reports and currency conversion previews within your permissions. Client details also require Read Clients. Preview bank CSVs, find matching receipts and download saved cash reports."
       },
       "finance_write": {
         "label": "Prepare Finance records",
-        "detail": "Prepare Finance records and save reporting settings, exports and invoice drafts. Reviewing bank CSVs and reading saved report exports requires both Finance scopes. A person still imports statements and approves financial actions."
+        "detail": "Save receipts, suppliers, categories, scheduled entries, matches, report settings and exports, and invoice drafts as you. You still record money, sign off statements, issue invoices and credits and send them yourself."
       }
     },
     "revokedAt": "revoked {{date}}",

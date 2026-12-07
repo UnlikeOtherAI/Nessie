@@ -819,6 +819,18 @@
     }
   },
   "pairedAgents": {
+    "allRequested": "Todos los permisos solicitados",
+    "chooseIndividually": "Desmarca esta casilla para elegir los permisos uno a uno.",
+    "tickAll": "Marcar todos",
+    "clearAll": "Desmarcar todos",
+    "openingApp": "Abriendo Nessie…",
+    "reviewInApp": "Revisa la conexión en la aplicación de Nessie o continúa en el navegador.",
+    "openApp": "Abrir Nessie",
+    "useBrowser": "Continuar en el navegador",
+    "chooseTeam": "¿Qué equipo quieres conectar?",
+    "returnFailed": "Nessie guardó tu decisión, pero no pudo abrir {{host}}.",
+    "returnSent": "Tu decisión se ha guardado. Vuelve al programa para terminar.",
+    "openCallback": "Abrir {{host}}",
     "teamAvatar": {
       "label": "Sustituir el avatar del equipo",
       "detail": "Permite que {{program}} sustituya el avatar de {{team}} en {{organization}} mientras esta conexión esté activa."
@@ -908,7 +920,7 @@
       },
       "boards_write": {
         "label": "Modificar tableros",
-        "detail": "Crear, editar y mover tickets. Eliminar permanentemente tickets de Nessie y quitar elementos de la lista de verificación o listas de verificación completas."
+        "detail": "Crear, editar y mover tickets. Eliminar permanentemente tickets de Nessie y quitar elementos de la lista de verificación o listas de verificación completas. Eliminar comentarios, archivos adjuntos y etiquetas del tablero si tienes permiso."
       },
       "documents_read": {
         "label": "Leer documentos",
@@ -924,15 +936,15 @@
       },
       "clients_write": {
         "label": "Trabajar en Clientes",
-        "detail": "Gestionar conversaciones, contactos, respuestas guardadas, canales, sus agentes y firmas de correo. Importar contactos, preparar boletines, eliminar borradores y cancelar envíos programados."
+        "detail": "Gestionar conversaciones, contactos, respuestas guardadas, canales, sus agentes y firmas de correo. Importar contactos, preparar boletines, eliminar borradores y cancelar envíos programados. Cambiar el acceso a los canales, la configuración de los buzones compartidos y las firmas de la empresa si tienes permiso. Preparar un reenvío como un nuevo borrador."
       },
       "clients_send": {
         "label": "Escribir a clientes",
-        "detail": "Enviar mensajes y campañas de contacto revisadas. Enviar, programar, probar o reanudar boletines y crear borradores para reenviarlos. Determinar los destinatarios antes de enviar o programar un boletín."
+        "detail": "Enviar mensajes y campañas revisadas, realizar llamadas y enviar, programar, probar o reanudar boletines. Comprar números y reservar saldo prepago puede generar cargos."
       },
       "mail_read": {
         "label": "Leer los buzones elegidos",
-        "detail": "Buscar y leer los buzones que marques abajo, directamente desde Gmail o tu servidor de correo, sin preguntarte cada vez. No puede enviar, borrar ni marcar correo como leído. Desactivado hasta que lo actives."
+        "detail": "Buscar y leer el correo de los buzones seleccionados para esta aplicación. Si tu cuenta permite que la aplicación herede tu acceso a los buzones, también podrá leer los que incluya ese ajuste."
       },
       "website_tools": {
         "label": "Usar herramientas de sitios web",
@@ -952,7 +964,7 @@
       },
       "agents_write": {
         "label": "Crear y cambiar agentes",
-        "detail": "Crear y gestionar agentes, incluidas sus habilidades, subagentes, canales, desencadenantes y herramientas. Para modificar los archivos principales de un agente, se necesitan permisos para escribir documentos y editar ese agente. Una persona aprueba la publicación."
+        "detail": "Crear agentes que serán tuyos. En los agentes que puedes editar, cambiar su configuración, AGENTS.md y personality.md, habilidades, subagentes, recuerdos, canales, disparadores, herramientas, navegador en la nube y ordenadores, dentro de tus propios permisos. Puedes cambiar la identidad con la que se ejecuta un activador en su editor de Nessie."
       },
       "calendar_read": {
         "label": "Leer el calendario del equipo",
@@ -964,11 +976,11 @@
       },
       "finance_read": {
         "label": "Leer Finanzas",
-        "detail": "Lee los registros financieros, los informes y las vistas previas de conversión de divisas del equipo seleccionado dentro de tus permisos. Los datos de los clientes también requieren Leer clientes."
+        "detail": "Lee los registros financieros, los informes y las vistas previas de conversión de divisas del equipo seleccionado dentro de tus permisos. Los datos de los clientes también requieren Leer clientes. Previsualizar archivos CSV bancarios, encontrar recibos coincidentes y descargar informes de caja guardados."
       },
       "finance_write": {
         "label": "Preparar registros financieros",
-        "detail": "Prepara registros financieros y guarda la configuración de informes, las exportaciones y los borradores de facturas. Revisar CSV bancarios y leer exportaciones de informes guardados requiere ambos alcances de Finanzas. Una persona sigue importando extractos y aprobando las acciones financieras."
+        "detail": "Guardar en tu nombre recibos, proveedores, categorías, movimientos programados, conciliaciones, ajustes y exportaciones de informes y borradores de factura. Registrar dinero, cerrar extractos, emitir facturas y abonos y enviarlos sigue siendo cosa tuya."
       }
     },
     "revokedAt": "revocado el {{date}}",

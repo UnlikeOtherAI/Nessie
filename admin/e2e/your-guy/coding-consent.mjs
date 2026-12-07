@@ -21,6 +21,11 @@ try {
     for (const state of ['coding-permissions', 'coding-execute-only']) {
       await page.goto(`${ADMIN_URL}/e2e/your-guy/index.html?state=${state}`)
       await page.getByRole('heading', { name: 'Connect a program' }).waitFor()
+      const all = page.getByRole('checkbox', { name: 'All requested permissions' })
+      assert.equal(await all.isChecked(), true)
+      await all.uncheck()
+      await page.getByRole('button', { name: /^(Tick|Check) all$/ }).click()
+      await page.getByRole('button', { name: 'Clear all' }).click()
       const read = page.getByRole('checkbox', { name: 'Read coding conversations', exact: true })
       const execute = page.getByRole('checkbox', { name: 'Control coding work', exact: true })
       await execute.waitFor()

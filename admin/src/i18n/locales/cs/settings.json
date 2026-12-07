@@ -819,6 +819,18 @@
     }
   },
   "pairedAgents": {
+    "allRequested": "Všechna požadovaná oprávnění",
+    "chooseIndividually": "Pro výběr jednotlivých oprávnění zrušte zaškrtnutí.",
+    "tickAll": "Zaškrtnout vše",
+    "clearAll": "Zrušit výběr",
+    "openingApp": "Otevírání Nessie…",
+    "reviewInApp": "Zkontrolujte připojení v aplikaci Nessie nebo pokračujte v prohlížeči.",
+    "openApp": "Otevřít Nessie",
+    "useBrowser": "Pokračovat v prohlížeči",
+    "chooseTeam": "Který tým chcete připojit?",
+    "returnFailed": "Nessie vaše rozhodnutí uložila, ale nepodařilo se otevřít {{host}}.",
+    "returnSent": "Vaše rozhodnutí je uložené. Dokončete připojení v programu.",
+    "openCallback": "Otevřít {{host}}",
     "teamAvatar": {
       "label": "Nahradit avatar týmu",
       "detail": "Povolte programu {{program}} nahradit avatar týmu {{team}} v organizaci {{organization}}, dokud je toto připojení aktivní."
@@ -908,7 +920,7 @@
       },
       "boards_write": {
         "label": "Měnit nástěnky",
-        "detail": "Vytvářet, upravovat a přesouvat tikety. Trvale mazat tikety v Nessie a odebírat položky ze seznamů úkolů nebo celé seznamy."
+        "detail": "Vytvářet, upravovat a přesouvat tikety. Trvale mazat tikety v Nessie a odebírat položky ze seznamů úkolů nebo celé seznamy. Podle svých oprávnění také odstraňovat komentáře, přílohy a štítky nástěnky."
       },
       "documents_read": {
         "label": "Číst dokumenty",
@@ -924,15 +936,15 @@
       },
       "clients_write": {
         "label": "Pracovat v Klientech",
-        "detail": "Spravovat konverzace, kontakty, uložené odpovědi, kanály, jejich agenty a e-mailové podpisy. Připravovat newslettery, mazat koncepty, rušit naplánované rozesílky a importovat kontakty."
+        "detail": "Spravovat konverzace, kontakty, uložené odpovědi, kanály, jejich agenty a e-mailové podpisy. Připravovat newslettery, mazat koncepty, rušit naplánované rozesílky a importovat kontakty. Podle oprávnění měnit přístup ke kanálům, nastavení sdílených schránek a firemní podpisy. Připravit opakované rozeslání jako nový koncept."
       },
       "clients_send": {
         "label": "Psát zákazníkům",
-        "detail": "Posílat zprávy a rozesílat zkontrolované kampaně. Odesílat, plánovat, testovat nebo obnovovat rozesílku newsletterů a připravovat koncept opakované rozesílky. Před odesláním nebo naplánováním určit příjemce."
+        "detail": "Odesílat zprávy a zkontrolované hromadné kampaně, telefonovat a rozesílat, plánovat, testovat či obnovovat rozesílku newsletterů. Nákup čísla a rezervace předplacených kreditů mohou být zpoplatněny."
       },
       "mail_read": {
         "label": "Číst vybrané schránky",
-        "detail": "Prohledávat a číst schránky, které níže zaškrtnete, přímo z Gmailu nebo vašeho poštovního serveru, aniž by se vás pokaždé ptal. Nemůže posílat ani mazat poštu, ani ji označovat jako přečtenou. Vypnuto, dokud tuto možnost nezapnete."
+        "detail": "Vyhledávat a číst aktuální poštu ve schránkách vybraných pro tuto aplikaci. Pokud v nastavení účtu povolíte přebírání přístupu ke schránkám, aplikace může číst i schránky zahrnuté v tomto nastavení."
       },
       "website_tools": {
         "label": "Používat nástroje webů",
@@ -952,7 +964,7 @@
       },
       "agents_write": {
         "label": "Vytvářet a upravovat agenty",
-        "detail": "Vytvářet a spravovat agenty včetně jejich dovedností, podagentů, kanálů, spouštěčů a nástrojů. Změna základních souborů agenta vyžaduje oprávnění k zápisu dokumentů a k úpravám daného agenta. Publikování schvaluje člověk."
+        "detail": "Vytvářet agenty, které budete vlastnit. U agentů, které můžete upravovat, měnit nastavení, AGENTS.md a personality.md, dovednosti, podřízené agenty, vzpomínky, kanály, spouštěče, nástroje, cloudový prohlížeč a počítače, vždy jen v rozsahu vašich oprávnění. To, pod čí identitou se spouštěč spouští, změníte v jeho editoru v Nessie."
       },
       "calendar_read": {
         "label": "Číst kalendář týmu",
@@ -964,11 +976,11 @@
       },
       "finance_read": {
         "label": "Číst Finance",
-        "detail": "Číst zázmary, sestavy a náhledy měnových převodů v oddělení Finance vybraného týmu v rámci vašich oprávnění. Podrobnosti o klientech navíc vyžadují Číst klienty."
+        "detail": "Číst zázmary, sestavy a náhledy měnových převodů v oddělení Finance vybraného týmu v rámci vašich oprávnění. Podrobnosti o klientech navíc vyžadují Číst klienty. Zobrazit náhled bankovního CSV, najít odpovídající doklady a stáhnout uložené přehledy pokladny."
       },
       "finance_write": {
         "label": "Připravovat finanční záznamy",
-        "detail": "Připravovat finanční záznamy a ukládat nastavení sestav, exporty a koncepty faktur. Kontrola bankovních CSV a čtení uložených exportů vyžadují obě oprávnění pro Finance. Výpisy importuje a finanční kroky schvaluje člověk."
+        "detail": "Ukládat vaším jménem účtenky, dodavatele, kategorie, naplánované položky, párování, nastavení a exporty přehledů a koncepty faktur. Zápis peněz, schválení výpisů, vystavení faktur a dobropisů i jejich odeslání zůstává na vás."
       }
     },
     "revokedAt": "odvoláno {{date}}",
