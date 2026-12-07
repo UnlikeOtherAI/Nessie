@@ -100,3 +100,9 @@ The bounded test:finance-native-setup --filter=@nessie/api gate selects core com
 issuer/series, first-setup reconciliation and actual two-waiter UUID/team-scope cases.
 Run the document, credit, authority and finalization gates separately from setup. Use an
 exclusive clients_finance database with the current Prisma migrations applied.
+
+### Payroll policy translations
+
+Run `node --import tsx --test scripts/payroll-policy-localization.test.mjs` from the repository root.
+The check applies each admin locale to the dated EU and UK country forms. It checks conditional fields,
+explicit confirmations, typed option values and refusal messages with language fallback disabled.
