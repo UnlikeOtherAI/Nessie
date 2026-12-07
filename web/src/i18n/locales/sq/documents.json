@@ -113,7 +113,7 @@
         "<strong>Skedarët e spreadsheet-eve.</strong> Një skedar .xlsx, .csv ose .tsv i ngarkuar bëhet një spreadsheet që mund ta redaktoni këtu. Shihni <spreadsheets>Spreadsheet-et</spreadsheets>.",
         "<strong>Skedarët tekst.</strong> Skedarët Markdown, HTML dhe tekst i thjeshtë mund të redaktohen në vend me <strong>Redakto Markdown</strong>, <strong>Redakto HTML</strong> ose <strong>Redakto skedarin tekst</strong>.",
         "<strong>Një version i ri i një skedari.</strong> Nëse redaktoni një skedar në një aplikacion tjetër, zgjidhni <strong>Ngarko version të ri…</strong> nga menyja e skedarit dhe zgjidhni skedarin e rishikuar. Lidhja dhe historiku i versioneve mbeten me të.",
-        "<strong>Arkivat.</strong> Një .zip ose arkiv tjetër shfaq përmbajtjen e vet me <strong>Shiko përmbajtjen e arkivit</strong>. <strong>Hiq nga arkivi</strong> i vendos në një dosje të re pranë tij."
+        "<strong>Arkivat.</strong> Një .zip ose arkiv tjetër shfaq përmbajtjen e vet me <strong>View archive contents</strong>. <strong>Unarchive</strong> i vendos në një dosje të re pranë tij. Mund ta mbash ZIP-in për ta shkarkuar më vonë. Arkivi origjinal mbetet në vend pas shpaketimit."
       ]
     },
     "saveAttachment": {
@@ -123,12 +123,25 @@
         "Zgjidhni një dosje ku mund të shkruani. Skedari i ruajtur merr rregullat e qasjes së asaj dosjeje, prandaj kontrolloni kush mund ta lexojë para ruajtjes."
       ]
     },
+    "htmlMockups": {
+      "title": "Makete HTML",
+      "text": [
+        "Ngarko një skedar HTML të pavarur nëse e ke gati faqen dhe do ta shohësh në pamje paraprake. Zgjidh një skicë të redaktueshme nëse do që një agjent të ndryshojë faqet dhe përbërësit e saj të përbashkët. Faqet e skicës shkruhen në YAML.",
+        "Dokumentet i shfaqin maketet HTML dhe skicat në një kornizë të integruar për pamjen paraprake. Redaktori HTML nuk ekzekuton JavaScript. Përdor pamjen paraprake ndërvepruese për të provuar kontrollet që përdorin JavaScript të integruar në një skedar HTML të pavarur.",
+        "Për të përditësuar një maket ekzistues, zgjidh <strong>Upload new version…</strong> nga menyja e skedarit dhe përzgjidh skedarin HTML të ndryshuar. Lidhja dhe historiku i versioneve ruhen."
+      ]
+    },
     "wireframes": {
       "title": "Wireframe-et",
       "text": [
         "Zgjidhni <strong>E re</strong> → <strong>Wireframe</strong> për të skicuar një sajt ose aplikacion. Ndiqni lidhjet në pamjen paraprake ose përdorni <strong>Skedarët</strong> për të kaluar te një faqe. Ndryshimi i <strong>Stilit të wireframe-it</strong> në <strong>Karta</strong> ose <strong>Vija</strong> e ndryshon për këdo që hap wireframe-in.",
-        "Shtypni <strong>Redakto me agjent</strong> dhe thoni çfarë të ndryshojë. Biseda është private për ju. Redaktimet e ruajtura shfaqen për këdo që mund ta hapë wireframe-in.",
-        "Për të lëvizur një kopje, zgjidhni <strong>Shkarko .wf.zip</strong>. Në dosjen e destinacionit zgjidhni <strong>E re</strong> → <strong>Ngarko…</strong> dhe zgjidhni paketën. Wireframe-i i importuar është i redaktueshëm dhe përfshin komponentët e tij të përbashkët."
+        "Shtypni <strong>Redakto me agjent</strong> dhe thoni çfarë të ndryshojë. Biseda është private për ju. Redaktimet e ruajtura shfaqen për këdo që mund ta hapë wireframe-in."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Importo një paketë skice",
+      "text": [
+        "Për të lëvizur një kopje, zgjidhni <strong>Download .wf.zip</strong>. Në dosjen e destinacionit zgjidhni <strong>New</strong> → <strong>Upload…</strong> dhe zgjidhni paketën. Wireframe-i i importuar është i redaktueshëm dhe përfshin komponentët e tij të përbashkët."
       ]
     },
     "versions": {

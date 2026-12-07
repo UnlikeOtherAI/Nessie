@@ -113,7 +113,7 @@
         "<strong>Spreadsheet failai.</strong> Įkeltas .xlsx, .csv ar .tsv failas tampa spreadsheet, kurį galite redaguoti čia. Žr. <spreadsheets>Spreadsheets</spreadsheets>.",
         "<strong>Tekstiniai failai.</strong> Markdown, HTML ir paprasto teksto failus galima redaguoti vietoje su <strong>Redaguoti Markdown</strong>, <strong>Redaguoti HTML</strong> ar <strong>Redaguoti tekstinį failą</strong>.",
         "<strong>Failo nauja versija.</strong> Jei redaguojate failą kitoje programoje, failo meniu pasirinkite <strong>Įkelti naują versiją…</strong> ir pasirinkite pakeistą failą. Jo nuoroda ir versijų istorija lieka kartu.",
-        "<strong>Archyvai.</strong> .zip ar kitas archyvas rodo savo turinį su <strong>Peržiūrėti archyvo turinį</strong>. <strong>Išarchyvuoti</strong> įdeda juos į naują aplanką šalia jo."
+        "<strong>Archyvai.</strong> .zip ar kitas archyvas rodo savo turinį su <strong>View archive contents</strong>. <strong>Unarchive</strong> įdeda juos į naują aplanką šalia jo. ZIP failą galite pasilikti ir atsisiųsti vėliau. Išskleidus turinį, originalus archyvas lieka vietoje."
       ]
     },
     "saveAttachment": {
@@ -123,12 +123,25 @@
         "Pasirinkite aplanką, į kurį galite rašyti. Išsaugotas failas perima to aplanko prieigos taisykles, todėl prieš išsaugodami patikrinkite, kas gali jį skaityti."
       ]
     },
+    "htmlMockups": {
+      "title": "HTML maketai",
+      "text": [
+        "Įkelkite atskirą HTML failą, jei norite peržiūrėti jau sukurtą puslapį. Rinkitės redaguojamą karkasą, jei norite, kad agentas keistų jo puslapius ir bendrus komponentus. Karkaso puslapiai rašomi YAML formatu.",
+        "Dokumentuose HTML maketai ir karkasai rodomi peržiūros rėmelyje. HTML rengyklė nevykdo „JavaScript“. Valdiklius, kurie naudoja tiesiai į atskirą HTML failą įterptą „JavaScript“, išbandykite interaktyviojoje peržiūroje.",
+        "Norėdami atnaujinti esamą maketą, failo meniu pasirinkite <strong>Upload new version…</strong> ir nurodykite pakeistą HTML failą. Nuoroda ir versijų istorija išlieka."
+      ]
+    },
     "wireframes": {
       "title": "Maketai",
       "text": [
         "Norėdami nubraižyti svetainę ar programą, pasirinkite <strong>Naujas</strong> → <strong>Maketas</strong>. Peržiūroje sekite nuorodas arba naudokite <strong>Failai</strong>, kad pereitumėte į puslapį. Pakeitus <strong>Maketo stilius</strong> į <strong>Kortelės</strong> ar <strong>Linijos</strong>, jis pakeičiamas visiems, kurie atidaro maketą.",
-        "Paspauskite <strong>Redaguoti su agentu</strong> ir pasakykite, ką pakeisti. Pokalbis privatus jums. Išsaugoti pakeitimai rodomi visiems, galintiems atidaryti maketą.",
-        "Norėdami perkelti kopiją, pasirinkite <strong>Atsisiųsti .wf.zip</strong>. Paskirties aplanke pasirinkite <strong>Naujas</strong> → <strong>Įkelti…</strong> ir pasirinkite paketą. Importuotas maketas yra redaguojamas ir apima jo bendrus komponentus."
+        "Paspauskite <strong>Redaguoti su agentu</strong> ir pasakykite, ką pakeisti. Pokalbis privatus jums. Išsaugoti pakeitimai rodomi visiems, galintiems atidaryti maketą."
+      ]
+    },
+    "wireframeImport": {
+      "title": "Importuoti karkaso paketą",
+      "text": [
+        "Norėdami perkelti kopiją, pasirinkite <strong>Download .wf.zip</strong>. Paskirties aplanke pasirinkite <strong>New</strong> → <strong>Upload…</strong> ir pasirinkite paketą. Importuotas maketas yra redaguojamas ir apima jo bendrus komponentus."
       ]
     },
     "versions": {

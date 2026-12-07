@@ -71,7 +71,8 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
   const [failed, setFailed] = useState(false)
   const depart = useEntryDeparture()
   const parameters = new URLSearchParams(location.search)
-  const explicitTeam = hasInvitationReturn(location.search) || parameters.has('chat')
+  const programApproval = location.pathname === '/settings/security' && parameters.has('authorize')
+  const explicitTeam = programApproval || hasInvitationReturn(location.search) || parameters.has('chat')
   const choosingTeam = parameters.get('intent') === TEAM_CHOOSER_INTENT || explicitTeam
   const candidate = parameters.get('intent') === 'add-account' || explicitTeam ? null
     : parseTenantReturn(parameters.get(TENANT_RETURN_PARAM), window.location.origin)?.href ?? null
@@ -86,7 +87,7 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
 
   useEffect(() => {
     const parameters = new URLSearchParams(location.search)
-    if (parameters.get('intent') === 'add-account' || hasInvitationReturn(location.search) || parameters.has('chat')) {
+    if (programApproval || parameters.get('intent') === 'add-account' || hasInvitationReturn(location.search) || parameters.has('chat')) {
       forgetTenantReturn()
       setValidatedReturn(null)
       return undefined
@@ -115,7 +116,7 @@ export const TenantReturnHandoff = ({ children }: PropsWithChildren) => {
     return () => {
       abandoned = true
     }
-  }, [location.search])
+  }, [location.search, programApproval])
 
   useEffect(() => {
     if (sessionState !== 'authenticated') return

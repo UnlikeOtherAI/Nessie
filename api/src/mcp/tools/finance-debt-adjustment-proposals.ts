@@ -3,7 +3,7 @@ import { FinanceNativeIdSchema } from '@nessie/schemas'
 import { FinanceNativeDisputeRecordCommandSchema, FinanceNativeDisputeResolveCommandSchema }
   from '@nessie/schemas/finance-native-disputes'
 import { FinanceAssociationProposalCommandSchema, FinanceDebtAdjustmentProposalSchema,
-  FinanceNativeTransportSnapshotSchema } from '@nessie/schemas/finance-native-transport'
+  FinanceNativeAssociationRemapSchema, FinanceNativeTransportSnapshotSchema } from '@nessie/schemas/finance-native-transport'
 import { FinanceNativeAccessError } from '../../services/finance-native-access.js'
 import { FinanceNativeAssociationReviewQuerySchema } from '../../services/finance-native-association/contracts.js'
 import { readFinanceNativeDisputeHistory } from '../../services/finance-native-disputes/read.js'
@@ -68,6 +68,19 @@ export const financeDebtAdjustmentProposalTools = (): McpToolDefinition[] => [
       const kind = z.enum(['invoice', 'credit']).parse(input.kind)
       return guardFinance(session, [debtDocumentView(kind)], () => readCurrentSource(session,
         () => associationServices(session).review(session.actor, kind, input.query), value => value.reviewHash))
+    },
+  }),
+  financeTool({
+    name: 'nessie_finance_association_save', title: 'Save client grouping', effect: 'write',
+    description: 'Save the reviewed grouping of an issued invoice or credit. Use the revision and review hash '
+      + 'from nessie_finance_association_review. The original debtor and outstanding amounts stay fixed.',
+    inputSchema: { command: FinanceAssociationProposalCommandSchema },
+    scopes: ['finance_read', 'finance_write', 'clients_read'],
+    run: (session, input) => {
+      const { documentKind, ...command } = FinanceAssociationProposalCommandSchema.parse(input.command)
+      return guardFinance(session, [debtDocumentView(documentKind)],
+        () => associationServices(session).remap(session.actor, FinanceNativeAssociationRemapSchema.parse(command),
+          undefined, documentKind))
     },
   }),
   financeTool({

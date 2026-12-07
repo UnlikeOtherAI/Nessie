@@ -51,10 +51,12 @@ export const cacheKnowledgePage = (cache: QueryClient, id: string, result: Knowl
         .map(child => child.id) }))
     })
   }
-  // A metadata response must never replace a mounted editor body with null.
+  // Keep the write revision paired with its body until the full version arrives.
   cache.setQueryData<KnowledgePageRecord | null>(knowledgeKeys.page(id), previous => previous && page
     ? { ...previous, title: page.title, summary: page.summary, status: page.status, parentPageId: page.parentPageId,
-      spaceId: page.spaceId, revision: page.revision, updatedAt: page.updatedAt } : page ? previous : null)
+      spaceId: page.spaceId, updatedAt: page.updatedAt,
+      revision: previous.latestVersion?.id === page.latestVersion?.id ? page.revision : previous.revision }
+    : page ? previous : null)
 
   cache.setQueryData<KnowledgeItemInfo | null>(knowledgeKeys.pageInfo(id), previous => previous && page && result
     ? { ...previous, title: page.title, updatedAt: page.updatedAt, home: result.home } : previous ? null : undefined)

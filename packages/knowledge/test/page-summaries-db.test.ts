@@ -4,7 +4,7 @@ import test from 'node:test'
 import { Prisma, PrismaClient } from '@prisma/client'
 import type { DisclosureViewer } from '@nessie/runtime'
 import { createNativeKnowledgeProvider } from '../src/native-provider.js'
-import { readableKnowledgePage } from '../src/readable-page.js'
+import { filterReadableKnowledgePages, readableKnowledgePage } from '../src/readable-page.js'
 import { listNativePageSummaries } from '../src/native-page-summaries.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -33,7 +33,11 @@ dbTest('Finder summaries batch every historical source proof, preserve safe capt
   const space = await prisma.knowledgeSpace.create({ data: {
     organizationId: organization.id, projectId: project.id, name: 'Documents', createdBy: 'fixture',
   } })
-  const privateScope = randomUUID()
+  const channel = await prisma.channel.create({ data: {
+    label: 'Private source', slug: `summaries-${randomUUID()}`, teamId: team.id,
+    organizationId: organization.id, projectId: project.id, visibility: 'private',
+  } })
+  const privateScope = channel.id
   const reader: DisclosureViewer = { kind: 'user', userId: randomUUID(), scopes: [] }
   const author: DisclosureViewer = { ...reader, scopes: [{ scopeType: 'channel', scopeId: privateScope }] }
   const body = `<p>Large public text ${'x'.repeat(32_768)}</p>`
@@ -55,10 +59,17 @@ dbTest('Finder summaries batch every historical source proof, preserve safe capt
       } } } : {}),
     } })
   const folder = await create('Folder', null, 'folder')
-  for (let index = 0; index < 24; index += 1) {
-    const row = await create(`Public ${String(index).padStart(2, '0')}`, folder.id)
-    for (let version = 1; version <= 8; version += 1) await revision(row.id, version)
-  }
+  const publicIds = Array.from({ length: 24 }, () => randomUUID())
+  await prisma.knowledgePage.createMany({ data: publicIds.map((id, index) => ({
+    id, organizationId: organization.id, projectId: project.id, spaceId: space.id,
+    title: `Public ${String(index).padStart(2, '0')}`, createdBy: 'fixture', parentPageId: folder.id,
+  })) })
+  await prisma.knowledgePageVersion.createMany({ data: publicIds.flatMap(pageId =>
+    Array.from({ length: 8 }, (_, index) => ({
+      pageId, versionNumber: index + 1, body, authorType: 'user' as const, authorId: 'fixture',
+      changeComment: 'A comment must never enter a listing',
+    }))) })
+  pages.push(...publicIds)
   const hidden = await create('Secret draft name', folder.id)
   await revision(hidden.id, 1, true)
   const captioned = await create('Private pending title', folder.id)
@@ -70,18 +81,24 @@ dbTest('Finder summaries batch every historical source proof, preserve safe capt
     } },
   } })
   const olderPrivate = await create('Historical private metadata')
-  await revision(olderPrivate.id, 1, true)
+  const historical = await revision(olderPrivate.id, 1)
+  await prisma.knowledgePageVersionDisclosureSource.create({ data: {
+    versionId: historical.id, organizationId: organization.id, sourceChannelId: channel.id,
+  } })
   await revision(olderPrivate.id, 2, false)
   const link = await prisma.documentPublicLink.create({ data: { token: randomUUID(),
     organizationId: organization.id, teamId: team.id, pageId: captioned.id, createdById: privateScope } })
 
   const provider = createNativeKnowledgeProvider(prisma)
+  const legacyProvider = { ...provider, pageIdsWithUnreadableVersions: undefined }
   const input = { organizationId: organization.id, spaceId: space.id, disclosureViewer: reader }
   await drainQueries()
   statements.length = 0
   const started = performance.now()
   const baseline = await provider.listPages(input)
-  const before = (await Promise.all(baseline.map(page => readableKnowledgePage(provider, page, reader))))
+  await drainQueries()
+  const baselineListingQueries = statements.length
+  const before = (await Promise.all(baseline.map(page => readableKnowledgePage(legacyProvider, page, reader))))
     .filter(page => page !== null)
   const baselineMs = performance.now() - started
   await drainQueries()
@@ -124,6 +141,19 @@ dbTest('Finder summaries batch every historical source proof, preserve safe capt
     captionBodyRows: 1, captionBodyBytes: Buffer.byteLength(publication.body ?? ''),
   }))
 
+  statements.length = 0
+  const projected = await filterReadableKnowledgePages(provider, baseline, reader, true)
+  const strict = await filterReadableKnowledgePages(provider, baseline, reader, false)
+  await drainQueries()
+  assert.deepEqual(projected, before, 'full HTTP trees retain exactly the previous published projection')
+  assert.deepEqual(strict, before.filter(page => !page.publishedReadOnly),
+    'MCP lists require every retained source and omit published-only captions')
+  assert.equal(statements.length, 2, 'each full-tree disclosure mode runs one history proof')
+  assert.ok(statements.every(sql => !sql.includes('"body"') && sql.includes('source_channel_id')))
+  t.diagnostic(JSON.stringify({ fullTreeHistoryQueries: { before: beforeQueries - baselineListingQueries, after: 1 } }))
+  assert.deepEqual(await filterReadableKnowledgePages(provider, baseline, author, false), baseline)
+  assert.deepEqual(await filterReadableKnowledgePages(provider, baseline, { kind: 'denied' }, false), [])
+
   const complete = await provider.listPageSummaries({ ...input, disclosureViewer: author })
   assert.equal(complete.length, pages.length, 'a source-entitled viewer retains every row')
   const latest = await listNativePageSummaries(prisma, { organizationId: organization.id,
@@ -156,7 +186,8 @@ dbTest('Finder summaries batch every historical source proof, preserve safe capt
   statements.length = 0
   const largeBeforeStart = performance.now()
   const largeBeforePages = await provider.listPages(input)
-  const largeBefore = await Promise.all(largeBeforePages.map(page => readableKnowledgePage(provider, page, author)))
+  const largeBefore = await Promise.all(largeBeforePages.map(page =>
+    readableKnowledgePage(legacyProvider, page, author)))
   const largeBeforeMs = performance.now() - largeBeforeStart
   await drainQueries()
   const largeBeforeQueries = statements.length

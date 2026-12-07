@@ -1,12 +1,13 @@
-import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { OutboxScope } from '@nessie/team-admin'
-import { listGrantedMailboxes } from '../mcp-agent/mailbox-grants.js'
 
-export const outboxPrivateSenders = async (db: PrismaClient, actor: AuthorizedActionContext,
-  humanSession: boolean): Promise<OutboxScope['privateSenders']> => {
-  if (actor.actionContext.agentCredentialId)
-    return { kind: 'selected', accounts: await listGrantedMailboxes(db, actor) }
+export const outboxPrivateSenders = (actor: AuthorizedActionContext,
+  humanSession: boolean): OutboxScope['privateSenders'] => {
+  // A paired program may choose the person's From address on a draft. The
+  // mailbox's contents and delivery have their own admission checks.
+  if (actor.actionContext.agentCredentialId) {
+    return actor.actor.actorType === 'user' ? { kind: 'draft-owner' } : undefined
+  }
   if (actor.actionContext.agentId) return { kind: 'agent', agentId: actor.actionContext.agentId }
   return humanSession ? { kind: 'owner' } : undefined
 }

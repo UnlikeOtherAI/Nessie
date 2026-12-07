@@ -127,6 +127,16 @@ struct ChatConversation: View {
       }
     }
   }
+  @MainActor private func openAgentMention(_ agentID: String) {
+    let record = agents.first { $0.id == agentID } ?? mentions.identities[agentID] ?? .null
+    author = ChatIdentity.agent(record, name: record.label.isEmpty ? L("Assistant") : record.label)
+  }
+  private var scopedMentions: ChatMentions {
+    let me = (api.preparedDirectory ?? ChatSeeds.shared.directory(api.generation))?.me ?? .null
+    return mentions.scoped(
+      to: channel, viewerID: api.userID, ownAssistant: L("Personal Assistant"),
+      policy: ChatComposerPolicy.forSession(me))
+  }
   private var base: String { "/api/threads/" + thread }
   private var roomPath: String { "/channels/" + channel.id + "/threads/" + thread }
   private var displayRows: [ChatValue] { (parent.map { [$0] } ?? []) + rows }
@@ -412,11 +422,16 @@ struct ChatConversation: View {
       startJump(targetMessage)
       return
     }
+    let scrollToUnread = root == nil && unreadAnchor != nil
     await Task.yield()
-    if unreadAnchor != nil { scroll.scrollTo("unread", anchor: .top) } else { scroll.scrollTo("end", anchor: .bottom) }
+    if scrollToUnread { scroll.scrollTo("unread", anchor: .top) } else { scroll.scrollTo("end", anchor: .bottom) }
     // Rows below the first screen have only estimated heights until they are drawn.
     try? await Task.sleep(nanoseconds: 120_000_000)
-    if unreadAnchor != nil { scroll.scrollTo("unread", anchor: .top) } else { scroll.scrollTo("end", anchor: .bottom) }
+    if scrollToUnread { scroll.scrollTo("unread", anchor: .top) } else { scroll.scrollTo("end", anchor: .bottom) }
+    if !scrollToUnread {
+      try? await Task.sleep(nanoseconds: 200_000_000)
+      if atEnd { scroll.scrollTo("end", anchor: .bottom) }
+    }
   }
   /// The end follows new messages while the person is there, and always follows their own.
   @MainActor private func follow(_ scroll: ScrollViewProxy) async {
@@ -496,7 +511,7 @@ struct ChatConversation: View {
           let plan = ChatCards.plan(m)
           if ChatCards.needsTextVersion(plan) || (!m["content"].text.isEmpty && !ChatCards.replacesText(plan)) {
             ChatMessageProse(message: m, plan: plan, api: api, store: store, recheck: store.cardTextRecheck,
-              mentions: mentions, openMention: openMention)
+              mentions: scopedMentions, openMention: openMention, openAgentMention: openAgentMention)
           }
           ChatCards(channel: channel, api: api, message: m, plan: plan, navigate: navigate,
             runChanged: store.requestRefresh)
@@ -635,7 +650,7 @@ struct ChatConversation: View {
       ChatPendingSendRow(api: api, channel: channel.id, thread: thread, root: root, transcript: rows)
       ForEach(runs) { run in
         if !run.text.isEmpty {
-          ChatStreamingRow(api: api, run: run, identity: runIdentity(run), mentions: mentions)
+          ChatStreamingRow(api: api, run: run, identity: runIdentity(run), mentions: scopedMentions)
         }
         ChatThinkingBubble(
           api: api, run: run, identity: runIdentity(run), open: { thought = .init(id: run.id) },
@@ -646,6 +661,36 @@ struct ChatConversation: View {
       Color.clear.frame(height: 1).id("end")
         .onAppear { atEnd = true }
         .onDisappear { atEnd = false }
+    }
+  }
+  private var transcriptScroller: some View {
+    ScrollViewReader { scroll in
+      ScrollView {
+        transcript
+      }
+      .defaultScrollAnchor(targetMessage == nil ? .bottom : .top)
+      .task(id: [store.fresh, unreadResolved]) {
+        guard !positioned, store.fresh, unreadResolved else { return }
+        positioned = true
+        await place(scroll)
+      }
+      .task(id: rows.last?.id) { await follow(scroll) }
+      .task(id: jumpRequest) {
+        if let request = jumpRequest { await performJump(request, scroll) }
+      }
+      .task(id: targetMessage) {
+        guard positioned, let target = targetMessage, handledTarget != target else { return }
+        handledTarget = target
+        startJump(target)
+      }
+      .onChange(of: live.runs.map { $0.text.count + $0.thoughts.count }) { _, _ in
+        if atEnd { scroll.scrollTo("end", anchor: .bottom) }
+      }
+      .task(id: pendingSendID) {
+        guard pendingSendID != nil else { return }
+        await Task.yield()
+        if !Task.isCancelled { scroll.scrollTo("end", anchor: .bottom) }
+      }
     }
   }
   var body: some View {
@@ -659,33 +704,7 @@ struct ChatConversation: View {
           if inline {
             transcript
           } else {
-            ScrollViewReader { scroll in
-              ScrollView {
-                transcript
-              }
-              .task(id: [store.fresh, unreadResolved]) {
-                guard !positioned, store.fresh, unreadResolved else { return }
-                positioned = true
-                await place(scroll)
-              }
-              .task(id: rows.last?.id) { await follow(scroll) }
-              .task(id: jumpRequest) {
-                if let request = jumpRequest { await performJump(request, scroll) }
-              }
-              .task(id: targetMessage) {
-                guard positioned, let target = targetMessage, handledTarget != target else { return }
-                handledTarget = target
-                startJump(target)
-              }
-              .onChange(of: live.runs.map { $0.text.count + $0.thoughts.count }) { _, _ in
-                if atEnd { scroll.scrollTo("end", anchor: .bottom) }
-              }
-              .task(id: pendingSendID) {
-                guard root == nil, pendingSendID != nil else { return }
-                await Task.yield()
-                if !Task.isCancelled { scroll.scrollTo("end", anchor: .bottom) }
-              }
-            }
+            transcriptScroller
           }
         case .composer:
           if !inline && channel["viewerIsMember"] != .flag(false) {
@@ -703,7 +722,7 @@ struct ChatConversation: View {
       }
     }
     .foregroundStyle(palette.text).tint(palette.link)
-    .background(palette.surface)
+    .background { palette.surface.ignoresSafeArea() }
     .environment(\.chatCardRevisions, cardRevisions)
     .task(id: [api.owner, thread, root ?? ""]) {
       if !store.fresh { store.requestRefresh() }
@@ -745,6 +764,8 @@ struct ChatConversation: View {
       ChatAuthorSheet(
         api: api, identity: identity, message: { openMention(identity.userID) },
         openRoom: { navigate("/channels/" + $0) })
+        .environment(\.colorScheme, palette.contentScheme)
+        .presentationBackground(palette.surface)
     }
     .onDisappear { store.stop() }
     .sheet(item: $emoji) { target in
@@ -752,8 +773,13 @@ struct ChatConversation: View {
         react(target.id, glyph)
         emoji = nil
       }.presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
+        .environment(\.colorScheme, palette.contentScheme)
     }
-    .sheet(item: $thought) { run in ThoughtLog(api: api, thread: thread, run: run.id) }
+    .sheet(item: $thought) { run in
+      ThoughtLog(api: api, thread: thread, run: run.id)
+        .environment(\.colorScheme, palette.contentScheme)
+        .presentationBackground(palette.surface)
+    }
     .sheet(item: $edit) { item in
       NavigationStack {
         Form {
@@ -765,6 +791,9 @@ struct ChatConversation: View {
           }
         }
         .scrollContentBackground(.hidden).background(palette.surface).tint(palette.link)
+        .toolbarBackground(palette.surface, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarColorScheme(palette.contentScheme, for: .navigationBar)
         .interactiveDismissDisabled(editingMessage)
         .navigationTitle(L("Edit message")).toolbar {
           Button(L("Cancel")) { edit = nil }.disabled(editingMessage)
@@ -786,6 +815,8 @@ struct ChatConversation: View {
           }.disabled(editingMessage || edited.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
       }
+      .environment(\.colorScheme, palette.contentScheme)
+      .presentationBackground(palette.surface)
     }
     .confirmationDialog(
       L("Delete message?"),

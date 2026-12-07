@@ -26,6 +26,7 @@ type DocumentResponseSink = {
 
 export type DocumentSseConnection = {
   kind: 'document'
+  sessionId?: string
   pageId: string
   spaceId: string
   organizationId: string
@@ -90,10 +91,12 @@ export const createDocumentLane = (input: {
    */
   canAccessKnowledgePage?: RealtimeDeliveryEntitlements['canAccessKnowledgePage']
   canAccessOrganizationEvent?: RealtimeDeliveryEntitlements['canAccessDocumentOrganization']
+  admitsSession?: (connection: DocumentSseConnection) => Promise<boolean>
+  connections?: Set<DocumentSseConnection>
   /** Clock behind the per-connection entitlement cache's TTL. */
   now?: () => number
 }) => {
-  const documentConnections = new Set<DocumentSseConnection>()
+  const documentConnections = input.connections ?? new Set<DocumentSseConnection>()
   // Keyed by the connection object in a WeakMap so the memo dies with the
   // socket and can never outlive the entitlement it caches.
   const gates = new WeakMap<DocumentSseConnection, (pageId: string) => Promise<boolean>>()
@@ -147,7 +150,8 @@ export const createDocumentLane = (input: {
         try { connection.response.end?.() } catch { /* A closed transport carries no event. */ }
         continue
       }
-      writeDocumentSseEvent(connection, document)
+      if (input.admitsSession && !await input.admitsSession(connection)) continue
+      if (documentConnections.has(connection)) writeDocumentSseEvent(connection, document)
     }
   }
 

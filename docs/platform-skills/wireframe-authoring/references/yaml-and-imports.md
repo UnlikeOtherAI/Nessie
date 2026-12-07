@@ -35,6 +35,33 @@ interaction:
 
 `targetRoute` is the **sitemap route ID**, not a filename or URL.
 
+### Table links
+
+Use `kind: link` on the column and give the cell a nonempty text label and a
+sitemap route ID. Both keyed and positional rows support this cell shape.
+
+```yaml
+id: orders
+component: table
+props:
+  columns:
+    - {key: name, label: Order, kind: link}
+  rows:
+    - name: {text: Order 125, route: order_detail}
+```
+
+Existing keyed rows can use `{name: Order 125, _links: {name: order_detail}}`.
+Prefer the cell object for new edits. Routes resolve within the package or to
+an accessible sibling wireframe in the same folder. Use unique route IDs
+across sibling packages. An unresolved route displays its label without a
+link. Plain strings without a route stay decorative. Whole-row navigation,
+Markdown links, HTML and raw URLs are unsupported in table cells.
+
+To verify a change, open the wireframe in Documents, select the source page,
+activate the cell link and check the destination page and browser Back. A
+package read can confirm the saved cell and sitemap mapping. A browser check
+is needed to confirm that the link actually opens that page.
+
 ## Reusable Components
 
 Create `content/components/footer.yaml`:

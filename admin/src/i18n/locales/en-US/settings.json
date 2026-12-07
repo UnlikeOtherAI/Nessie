@@ -819,6 +819,18 @@
     }
   },
   "pairedAgents": {
+    "allRequested": "All requested permissions",
+    "chooseIndividually": "Uncheck to choose permissions individually.",
+    "tickAll": "Check all",
+    "clearAll": "Clear all",
+    "openingApp": "Opening Nessie…",
+    "reviewInApp": "Review the connection in the Nessie app, or continue in your browser.",
+    "openApp": "Open Nessie",
+    "useBrowser": "Continue in browser",
+    "chooseTeam": "Which team do you want to connect?",
+    "returnFailed": "Nessie saved your decision, but could not open {{host}}.",
+    "returnSent": "Your decision is saved. Return to the program to finish.",
+    "openCallback": "Open {{host}}",
     "teamAvatar": {
       "label": "Replace the team avatar",
       "detail": "Allow {{program}} to replace the avatar for {{team}} in {{organization}} while this connection is active."
@@ -835,9 +847,7 @@
     "scopeSummary": {
       "none": "Nothing granted",
       "boardsRead": "Read boards",
-      "boardsWrite": "Read and change boards",
       "documentsRead": "Read documents",
-      "documentsWrite": "Draft documents",
       "clientsRead": "Read Clients",
       "clientsWrite": "Work in Clients",
       "clientsSend": "Message customers",
@@ -859,7 +869,7 @@
     "back": "Back to Paired agents",
     "nothingPaired": "Nothing paired",
     "range": "{{start}}–{{end}} of {{count}}",
-    "description": "Claude Code, Codex and other MCP clients, working in Nessie as you. A paired agent reaches exactly what you reach and never more, and it cannot publish a document on its own — that comes back to you as an approval. Everything you lend here you can take back here.",
+    "description": "Connected MCP programs work as you within the permissions you grant. Review or revoke access here.",
     "empty": "Nothing paired yet. No program is holding a credential for your account.",
     "revokeFailed": "That credential could not be revoked. It is still live.",
     "notFound": "This credential could not be found. It may already have been removed.",
@@ -910,15 +920,15 @@
       },
       "boards_write": {
         "label": "Change boards",
-        "detail": "Create tasks, edit them, and move them between columns. You can also delete a Nessie ticket permanently."
+        "detail": "Create, edit and move tickets. Permanently delete Nessie tickets and remove checklist items or whole checklists. Remove comments, attachments and board labels where you have permission."
       },
       "documents_read": {
         "label": "Read documents",
-        "detail": "Read the knowledge spaces and documents you can read."
+        "detail": "Read accessible knowledge spaces, documents, spreadsheets and tables."
       },
       "documents_write": {
-        "label": "Write documents as drafts",
-        "detail": "Create and edit documents as drafts. Publishing one still comes to you as an approval — an agent can ask, but it cannot publish."
+        "label": "Manage documents, tables and sharing",
+        "detail": "Create team document spaces and edit documents and spreadsheets. Change tables and delete rows, columns or tables. Manage sharing policy and revoke public links where permitted. A person approves the document and version before it is published."
       },
       "clients_read": {
         "label": "Read Clients",
@@ -926,15 +936,15 @@
       },
       "clients_write": {
         "label": "Work in Clients",
-        "detail": "Manage conversations and contact lists, prepare newsletters and outreach batches, and manage message templates and channel services. A person still sends every newsletter."
+        "detail": "Manage conversations, contacts, saved replies, channels, channel agents and email signatures. Import contacts, prepare newsletters, delete drafts and cancel scheduled sends. Change channel access, shared mailbox settings and company signatures where permitted. Prepare a resend as a new draft."
       },
       "clients_send": {
         "label": "Message customers",
-        "detail": "Reply or start email/SMS conversations, and send or resume reviewed outreach batches as you. Customers receive these. Off unless you turn it on."
+        "detail": "Send messages and reviewed outreach, place calls, and send, schedule, test or resume newsletters. Number purchases and prepaid credit reservations can incur charges."
       },
       "mail_read": {
         "label": "Read selected mailboxes",
-        "detail": "Search and read the mailboxes you tick below, live from Gmail or your mail server, without asking you each time. It cannot send, delete or mark mail as read. Off unless you turn it on."
+        "detail": "Search and read live mail in the mailboxes selected for this app. If your account lets eligible apps inherit mailbox access, the app can also read the mailboxes covered by that setting."
       },
       "website_tools": {
         "label": "Use website tools",
@@ -946,7 +956,7 @@
       },
       "coding_sessions_execute": {
         "label": "Control coding work",
-        "detail": "Create coding conversations, send instructions and control work you may operate. This can change files or run commands. Reading history requires its own permission."
+        "detail": "Start and control coding work, request retained imports and revoke import grants where permitted. Coding work can change files or run commands. Reading history requires its own permission."
       },
       "agents_read": {
         "label": "Read agents",
@@ -954,7 +964,7 @@
       },
       "agents_write": {
         "label": "Create and change agents",
-        "detail": "Create agents you own. For agents you can edit, change their settings, AGENTS.md and personality.md, skills, sub-agents, memories, channels, triggers, tools, cloud browser and computers, within your own permissions. Off unless you turn it on."
+        "detail": "Create agents you own. For agents you can edit, change their settings, AGENTS.md and personality.md, skills, sub-agents, memories, channels, triggers, tools, cloud browser and computers, within your own permissions. Change who a trigger runs as from its editor in Nessie."
       },
       "calendar_read": {
         "label": "Read the team calendar",
@@ -962,15 +972,15 @@
       },
       "calendar_write": {
         "label": "Change your calendar",
-        "detail": "Change your working hours, time off and what your team sees of your calendar, and schedule meetings on your calendar. Guests receive invitations. Off unless you turn it on."
+        "detail": "Change availability and visibility, schedule meetings that invite guests, and create, edit or delete calendars and events kept in Nessie."
       },
       "finance_read": {
         "label": "Read Finance",
-        "detail": "See the selected team’s cash book, receipts, bank statements, reports, invoice drafts, invoices, credits and settlements as your Finance permissions allow. Client details also need Read Clients. Off unless you turn it on."
+        "detail": "Read the selected team’s Finance records, reports and currency conversion previews within your permissions. Client details also require Read Clients. Preview bank CSVs, find matching receipts and download saved cash reports."
       },
       "finance_write": {
         "label": "Prepare Finance records",
-        "detail": "Save receipts, suppliers, categories, scheduled entries, matches, report settings and exports, and invoice drafts as you. You still record money, sign off statements, issue invoices and credits and send them yourself. Off unless you turn it on."
+        "detail": "Save receipts, suppliers, categories, scheduled entries, matches, report settings and exports, and invoice drafts as you. You still record money, sign off statements, issue invoices and credits and send them yourself."
       }
     },
     "revokedAt": "revoked {{date}}",

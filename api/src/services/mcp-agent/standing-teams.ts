@@ -1,4 +1,5 @@
 import type { AgentAccessCredential, PrismaClient } from '@prisma/client'
+import { z } from 'zod'
 import { resolveScopedSetting } from '@nessie/runtime'
 import { AGENT_PAIRING_SETTING_KEY, agentPairingAllowed, type AuthorizedActionContext } from '@nessie/schemas'
 import { resolveUoaTeamContext } from '../team-context.js'
@@ -25,8 +26,9 @@ async function recordReach(prisma: PrismaClient, credential: AgentAccessCredenti
   }
 }
 
-export const standingTeams = async (prisma: PrismaClient, credential: AgentAccessCredential, deps: AgentGrantDeps)
-: Promise<AgentConnectionTeam[]> => {
+export const standingTeams = async (
+  prisma: PrismaClient, credential: AgentAccessCredential, deps: AgentGrantDeps, exactLocalTeamId?: string,
+): Promise<AgentConnectionTeam[]> => {
   const identity = replayableUoaIdentity(credential.uoaIdentity)
   if (credential.uoaIdentity && !identity) throw new TeamDirectoryError(false)
   if (identity) {
@@ -71,7 +73,8 @@ export const standingTeams = async (prisma: PrismaClient, credential: AgentAcces
     return [...dynamic, ...explicit]
   }
   const rows = await prisma.team.findMany({
-    where: { externalOrgId: null, externalTeamId: null, systemManaged: false,
+    where: { ...(exactLocalTeamId ? { id: exactLocalTeamId } : {}),
+      externalOrgId: null, externalTeamId: null, systemManaged: false,
       members: { some: { userId: credential.userId } },
       project: { organizationId: { notIn: credential.blockedOrgIds }, deletedAt: null,
         members: { some: { userId: credential.userId } },
@@ -112,12 +115,14 @@ export async function standingPathTeam(prisma: PrismaClient, credential: AgentAc
           uoaIdentity: { ...identity, teamId: id, organizationId: row.externalOrgId } }]
     }
   }
-  return (await standingTeams(prisma, credential, grant)).filter(team => (team.publicId ?? team.teamId) === id)
+  if (!identity && !z.string().uuid().safeParse(id).success) return []
+  return (await standingTeams(prisma, credential, grant, identity ? undefined : id))
+    .filter(team => (team.publicId ?? team.teamId) === id)
 }
 
 /** UOA proves this exact target before an as-yet-unopened team gets a Nessie workspace. */
 export const admitStandingTeam = async (deps: RouteDeps, grant: AgentGrantDeps,
-  base: AuthorizedActionContext, team: AgentConnectionTeam) => {
+  base: AuthorizedActionContext, team: AgentConnectionTeam, touch = true) => {
   const identity = team.uoaIdentity
   let localTeam = team
   if (team.standing && identity?.assuranceCredentialId) {
@@ -138,7 +143,7 @@ export const admitStandingTeam = async (deps: RouteDeps, grant: AgentGrantDeps,
     }
     localTeam = { ...team, teamId: row.id, projectId: row.projectId }
   }
-  const admitted = await admitAgentTeam(deps.prisma, { base, team: localTeam }, deps.authorizeUoa, grant)
+  const admitted = await admitAgentTeam(deps.prisma, { base, team: localTeam }, deps.authorizeUoa, grant, touch)
   if (!admitted.ok) {
     if (admitted.code === 'UOA_AUTHORIZATION_UNAVAILABLE') throw new TeamDirectoryError(true)
     return null

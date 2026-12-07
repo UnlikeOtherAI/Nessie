@@ -46,6 +46,9 @@ const tableTool = (
   run: async (context, input) => {
     // First, before anything opens a team database.
     requireScope(context.scopes, effect === 'read' ? 'documents_read' : 'documents_write')
+    if (toolId === 'table_import' && input.source && typeof input.source === 'object' && 'pageId' in input.source) {
+      requireScope(context.scopes, 'documents_read')
+    }
     const teamData = context.teamData
     if (!teamData?.settings.enabled) return NOT_AVAILABLE
     const actor = context.actorContext

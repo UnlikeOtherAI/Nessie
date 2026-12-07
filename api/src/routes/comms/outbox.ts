@@ -62,7 +62,7 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
       return null
     }
     return { organizationId: scope.organizationId, teamId, userId: scope.actorUserId,
-      privateSenders: await outboxPrivateSenders(deps.prisma, actor, true) }
+      privateSenders: outboxPrivateSenders(actor, true) }
   }
   registerSalesLifecycleRoutes(app, deps, access)
 

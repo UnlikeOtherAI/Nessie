@@ -1,14 +1,15 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   useDecideAgentOAuthAuthorization,
   usePendingAgentOAuthAuthorization,
 } from '../../../facades/agent-access/hooks'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { openExternalAuthorizationUrl } from '../../../lib/open-external-url'
 import { activeTeam } from '../../../lib/teams'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { Dialog } from '../../shared/Dialog'
-import { FormActions, FormError, FormSuccess } from '../../shared/FormActions'
+import { FormActions, FormError } from '../../shared/FormActions'
 import { AuthorizationTeamsProgress } from './AuthorizationTeamsProgress'
 import { AuthorizeProgramTeams } from './AuthorizeProgramTeams'
 import { pendingTeamLabel } from './authorization-team-steps'
@@ -44,9 +45,21 @@ export const AuthorizeProgramDialog = ({
   const decide = useDecideAgentOAuthAuthorization()
   const tenantReady = usePairingTenantReady()
   const [actionError, setActionError] = useState<string | null>(null)
-  // Set once the decision is recorded and the browser is on its way out, so
-  // the buttons cannot be pressed a second time while the page unloads.
-  const [leaving, setLeaving] = useState(false)
+  // Keep the recorded decision's callback in memory so a failed handoff can
+  // be retried without minting a second code or submitting consent twice.
+  const [handoff, setHandoff] = useState<{
+    url: string; status: 'opening' | 'failed' | 'sent'
+  } | null>(null)
+  const returnToProgram = useCallback(async (url: string) => {
+    setHandoff({ url, status: 'opening' })
+    try {
+      const transport = await openExternalAuthorizationUrl(url, { requireMobileAcknowledgement: true })
+      if (transport === 'browser') window.location.assign(url)
+      else setHandoff({ url, status: 'sent' })
+    } catch {
+      setHandoff({ url, status: 'failed' })
+    }
+  }, [])
   // Allowed with further teams, until the refreshed request shows the steps.
   const [continuing, setContinuing] = useState(false)
 
@@ -54,7 +67,8 @@ export const AuthorizeProgramDialog = ({
     () => pending.data?.requestedScopes ?? [],
     [pending.data?.requestedScopes],
   )
-  const [granted, setGranted] = useGrantedScopes(requested)
+  const selection = useGrantedScopes(requested, requestId)
+  const { granted } = selection
   const [allTeams, setAllTeams] = useState(false)
   const teamAvatar = useTeamAvatarConsent(pending.data?.teamAvatarConsent, !allTeams)
   const chooseAllTeams = (all: boolean) => {
@@ -66,7 +80,7 @@ export const AuthorizeProgramDialog = ({
 
   const progress = pending.data?.progress
   const stepping = Boolean(progress)
-  const steps = useAuthorizationTeamSteps({ progress, requestId })
+  const steps = useAuthorizationTeamSteps({ progress, requestId, returnToProgram })
 
   const submit = (approve: boolean) => {
     setActionError(null)
@@ -94,20 +108,29 @@ export const AuthorizeProgramDialog = ({
             setActionError(t('pairedAgents.decisionFailed'))
             return
           }
-          setLeaving(true)
-          // Leaving Nessie for the program's own address, so a document
-          // navigation rather than a route change.
-          window.location.assign(result.redirectTo)
+          void returnToProgram(result.redirectTo)
         },
       },
     )
   }
 
-  const busy = decide.isPending || leaving || (continuing && !stepping)
+  const busy = decide.isPending || (continuing && !stepping)
     || (stepping && (steps.state.kind === 'working' || steps.state.kind === 'leaving'))
   const choosingMail = stepping && steps.state.kind === 'choosing-mail'
-  const host = pending.data?.redirectHost
   const currentTeam = activeTeam(me)?.label
+
+  if (handoff) {
+    const host = new URL(handoff.url, window.location.href).host
+    return <Dialog open onClose={onClose} title={t('pairedAgents.authorizeTitle')}>
+      <p role="status">{t(handoff.status === 'failed' ? 'pairedAgents.returnFailed'
+        : handoff.status === 'sent' ? 'pairedAgents.returnSent' : 'pairedAgents.returning', { host })}</p>
+      <FormActions>
+        {handoff.status === 'failed' && <button className="admin-button admin-button-primary" type="button"
+          onClick={() => void returnToProgram(handoff.url)}>{t('pairedAgents.openCallback', { host })}</button>}
+        <button className="admin-button" type="button" onClick={onClose}>{t('pairedAgents.done')}</button>
+      </FormActions>
+    </Dialog>
+  }
 
   return (
     <Dialog
@@ -126,7 +149,7 @@ export const AuthorizeProgramDialog = ({
         {/* While stepping through teams the request is refreshed as each is
             added, and the last refresh can land after the approval finished:
             the steps say how it ended, not that read. */}
-        {pending.isError && !leaving && !stepping ? (
+        {pending.isError && !stepping ? (
           <FormError>{t('pairedAgents.invalidAuthorization')}</FormError>
         ) : null}
 
@@ -137,10 +160,6 @@ export const AuthorizeProgramDialog = ({
         ) : null}
 
         <FormError>{actionError ?? (steps.state.kind === 'failed' ? steps.state.message : null)}</FormError>
-
-        {(leaving || steps.state.kind === 'leaving') && host ? (
-          <FormSuccess>{t('pairedAgents.returning', { host })}</FormSuccess>
-        ) : null}
 
         {pending.data && progress && steps.state.kind !== 'leaving' ? (
           <AuthorizationTeamsProgress
@@ -154,16 +173,14 @@ export const AuthorizeProgramDialog = ({
           <MailboxChoices onSelectedChange={setMailboxes} requestKey={requestId} selected={mailboxes} />
         ) : null}
 
-        {pending.data && !progress && !leaving ? (
+        {pending.data && !progress ? (
           <PairingDecision
             clientName={pending.data.clientName}
             credentialExpiresAt={pending.data.credentialExpiresAt}
             lastsWhileUsed={pending.data.lastsWhileUsed === true}
-            granted={granted}
+            {...selection}
             mail={{ onSelectedChange: setMailboxes, requestKey: requestId, selected: mailboxes }}
             note={t('pairedAgents.verifyRedirect', { host: pending.data.redirectHost })}
-            onGrantedChange={setGranted}
-            requested={requested}
             teamAvatar={teamAvatar.choice}
           >
             {pending.data.resourceTeamId ? <p>{t('pairedAgents.singleTeam', { team: pending.data.resourceTeamId })}</p> : <AuthorizeProgramTeams all={allTeams} currentTeam={currentTeam ?? me?.context.teamId ?? ''} onChange={chooseAllTeams} />}

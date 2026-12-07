@@ -7,6 +7,8 @@ import { PrismaClient } from '@prisma/client'
 import { createNativeKnowledgeProvider, updatePageInTransaction } from '@nessie/knowledge'
 import { createUoaHumanAdmission, prepareActorHumanAuthority } from '@nessie/runtime'
 import type { AuthorizedActionContext, WsScope } from '@nessie/schemas'
+import type { McpToolContext } from '../src/mcp/tool-context.js'
+import { documentTools } from '../src/mcp/tools/documents.js'
 import { createKnowledgeAccess } from '../src/routes/knowledge-base-access.js'
 import { registerKnowledgeDirectoryRoutes } from '../src/routes/knowledge-directory.js'
 import { seedDefaultPolicies } from '../src/services/policy-seed.js'
@@ -116,7 +118,8 @@ dbTest('knowledge metadata commits notify the owning team, rollback stays quiet,
       preparedActors.get(`${request.headers['x-viewer'] === 'owner' ? users[0].id : users[1].id}:${
         request.headers['x-team'] === 'foreign' ? otherTeam.id : team.id}`),
   } as unknown as Parameters<typeof registerKnowledgeDirectoryRoutes>[1]
-  registerKnowledgeDirectoryRoutes(app,deps,createKnowledgeAccess(deps))
+  const access = createKnowledgeAccess(deps)
+  registerKnowledgeDirectoryRoutes(app, deps, access)
   const read = (viewer: string, path = `pages/${page.id}`, foreign = false) => app.inject({
     method: 'GET', url: `/api/knowledge-base/directory/${path}`,
     headers: { 'x-viewer': viewer, ...(foreign ? { 'x-team': 'foreign' } : {}) },
@@ -178,6 +181,26 @@ dbTest('knowledge metadata commits notify the owning team, rollback stays quiet,
   }), /version rollback proof/)
   await barrier()
   assert.equal(notices.length, 0, 'a rolled-back version announces nothing')
+  await prisma.knowledgePageVersionBasisScope.create({ data: {
+    organizationId: org.id, versionId: document.latestVersion!.id, scopeType: 'user', scopeId: users[0].id,
+  } })
+  assert.equal((await read('owner', `pages/${document.id}`)).statusCode, 200)
+  assert.equal((await read('viewer', `pages/${document.id}`)).statusCode, 404)
+  const listDocuments = documentTools().find(tool => tool.name === 'nessie_doc_list')!
+  const list = (userId: string, selectedTeamId = team.id) => listDocuments.run({
+    prisma, scopes: ['documents_read'], knowledge: access,
+    actorContext: preparedActors.get(`${userId}:${selectedTeamId}`)!,
+  } as McpToolContext, { spaceId: space.id })
+  const listedIds = async (userId: string) => {
+    const result = await list(userId) as { pages: Array<{ id: string }> }
+    return result.pages.map(row => row.id)
+  }
+  assert.ok((await listedIds(users[0].id)).includes(document.id))
+  assert.deepEqual(await listedIds(users[1].id), [page.id], 'MCP withholds the document with private history')
+  assert.deepEqual(await list(users[0].id, otherTeam.id), {
+    error: 'Space not found, or not one this account can use.',
+  })
+  await barrier()
   notices.length = 0
   await prisma.knowledgeSpace.update({ where: { id: space.id }, data: { projectId: otherProject.id } })
   await barrier()

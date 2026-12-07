@@ -2,12 +2,35 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { starterWireframe } from '@nessie/schemas'
 import { validateWireframePackage } from '../src/wireframe-validation.js'
+import { wireframeRouteIndex } from '../src/wireframe-route-index.js'
 import { applyPackageDelta } from '@nessie/schemas'
 import { parseProject, renderProject } from '@nessie/wireframes'
 
 const starter = () => starterWireframe({ title: 'Website', home: 'Home', about: 'About', footer: 'Shared footer' })
 const render = (files: Record<string, string>, mode: 'card' | 'line' = 'card') =>
   renderProject(Object.fromEntries(Object.entries(files).map(([path, source]) => [path.slice(8), source])), { mode })
+
+test('route index resolves nested sitemap IDs to actual filenames and skips corrupt YAML', () => {
+  const content = starter()
+  content.files['content/pages/home.yaml'] = 'bad: ['
+  content.files['content/pages/renamed.yml'] = content.files['content/pages/about.yaml']!
+  delete content.files['content/pages/about.yaml']
+  content.files['content/sitemap.yaml'] = `sitemap:
+  routes:
+    - { id: start, page: home }
+    - { id: details, page: about }
+    - { id: details, page: home }
+    - { id: missing, page: nowhere }
+`
+  assert.deepEqual(wireframeRouteIndex(JSON.stringify(content)), [
+    { id: 'start', file: null },
+    { id: 'details', file: 'content/pages/renamed.yml' },
+    { id: 'missing', file: null },
+  ])
+  content.files['content/sitemap.yaml'] = 'bad: ['
+  assert.deepEqual(wireframeRouteIndex(JSON.stringify(content)), [])
+  assert.deepEqual(wireframeRouteIndex('not a package'), [])
+})
 
 test('starter renders two linked pages and a shared component in both display modes', () => {
   const content = starter()

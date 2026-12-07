@@ -140,7 +140,7 @@ self.createNessieNativeAdminCacheController = (getLiveClients) => {
     const sampledAt = Date.now()
     const clients = await getLiveClients()
     const retired = await store.retire(new Set(clients.map((client) => client.id)), sampledAt)
-    await Promise.all(retired.map((name) => caches.delete(name)))
+    await Promise.all(retired.flatMap((name) => [caches.delete(name), caches.delete(`${name}-linked-v1`)]))
     await store.forgetRetired(retired)
   }
   const perform = (input) => {
