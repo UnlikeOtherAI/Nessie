@@ -128,6 +128,9 @@ test('agent_trigger_create creates every non-workflow trigger type with executab
       new RegExp(`^Created ${trigger.type} trigger \\[${trigger.name}\\]\\(/admin/automations/triggers/[0-9a-f-]{36}\\) for \\[Release Reporter\\]\\(/admin/agents/${AGENT_ID}\\)$`, 'm'),
     )
     assert.match(result.outputPreview, new RegExp(`posts into \\[#releases\\]\\(/channels/${CHANNEL_ID}\\)$`, 'm'))
+    if (trigger.type === 'webhook') {
+      assert.match(result.outputPreview, /Create its secret on the trigger page\. It is shown once\./)
+    }
   }
 
   assert.equal(created.length, cases.length)
@@ -139,10 +142,7 @@ test('agent_trigger_create creates every non-workflow trigger type with executab
 
   const byType = new Map(created.map((trigger) => [trigger.type as TriggerType, trigger]))
   assert.equal((byType.get('manual')?.config as Record<string, unknown>)['prompt'], 'Run the checklist')
-  assert.equal(
-    (byType.get('webhook')?.config as Record<string, unknown>)['apiKey']?.toString().startsWith('ntk_'),
-    true,
-  )
+  assert.equal((byType.get('webhook')?.config as Record<string, unknown>)['apiKey'], undefined)
   assert.deepEqual((byType.get('event')?.config as Record<string, unknown>)['events'], ['release.shipped'])
   assert.deepEqual(
     (byType.get('event')?.config as Record<string, unknown>)['filter'],
