@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { canPresentNativeChatLocation } from '../src/layouts/admin-shell/native-chat-location'
 import {
-  NATIVE_CLIENTS_SECTIONS, isNativeClientsRoute, nativeClientsSectionOf,
+  NATIVE_CLIENTS_SECTIONS, isNativeClientsRoute, nativeClientsSectionOf, replacesNativeClientsLocation,
 } from '../src/layouts/admin-shell/native-clients-routes'
 
 const id = '46b2934f-1352-4474-9c10-4342d986b151'
@@ -86,6 +86,19 @@ test('a native Clients screen takes its query with it and never a hash', () => {
   assert.equal(at('/comms/outbox', '?view=to_review&unsent=1'), true)
   assert.equal(at('/comms/customers', `?view=people&list=${id}`), true)
   assert.equal(at('/comms/outbox', '', '#top'), false)
+})
+
+test('Clients edit and picker queries stay native and replace their own history entry', () => {
+  for (const [pathname, search] of [
+    ['/calendar', '?edit=event-1'],
+    [`/comms/records/nessie/${id}/deals/rec-1`, '?reference_scope=company'],
+    [`/mail/google/${id}/compose`, '?compose=draft-1'],
+  ]) {
+    assert.equal(canPresentNativeChatLocation(pathname, { pathname, search, hash: '' }, 'REPLACE', null), true)
+    assert.equal(replacesNativeClientsLocation(pathname + '?view=week', pathname + search), true)
+  }
+  assert.equal(replacesNativeClientsLocation('/comms/outbox', `/comms/outbox/${id}?edit=1`), false)
+  assert.equal(replacesNativeClientsLocation('/threads', '/threads?research=new'), false)
 })
 
 test('the page and the iOS build use the same section names', () => {

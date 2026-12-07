@@ -267,7 +267,7 @@ const AuthenticatedAdminShellLayout = () => {
   // page stays two columns, with only its detail column on screen.
   const padStack = useNativePadStack() && !phoneLayout;
   const nativeChatRoute = (phoneLayout || padStack) && isNativePhoneChatRoute(shell.pathname);
-  const showNativeChat = nativeChatRoute
+  const showNativeChat = !billingAccess.held && nativeChatRoute
     && canPresentNativeChatLocation(shell.pathname, location, navigationType, webChatPath.current);
   useLayoutEffect(() => {
     webChatPath.current = nativeChatRoute && !showNativeChat ? location.pathname : null;

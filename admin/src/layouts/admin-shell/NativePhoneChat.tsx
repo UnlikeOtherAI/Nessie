@@ -10,14 +10,14 @@ import { getBaseUrl } from '../../lib/api-client'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useFocusMode } from '../../providers/FocusModeProvider'
 import { teamsFromMe } from '../../lib/teams'
-import { currentAppFolder, sharedBrowserOrigin } from '../../lib/team-path'
+import { appDocumentPath, currentAppFolder, currentTeamPath, sharedBrowserOrigin } from '../../lib/team-path'
 import { useTeamSelect } from './useTeamSelect'
 import { holdNativeInterfaceForeground } from '../../navigation/native-interface-foreground'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 
 import { NATIVE_INFO_RE, NATIVE_ROOM_RE, NATIVE_UUID_RE } from './native-chat-location'
-import { isNativeClientsRoute } from './native-clients-routes'
+import { isNativeClientsRoute, replacesNativeClientsLocation } from './native-clients-routes'
 
 const NativeConversationSections = lazy(() => import('../../components/features/channels/NativeConversationSections')
   .then(module => ({ default: module.NativeConversationSections })))
@@ -226,7 +226,9 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
       }
       if (info.id === 'navigate' && info.value !== routeAddress
         && /^\/(?!\/)/.test(info.value) && !/[\\\u0000-\u001f]/.test(info.value)) {
-        if (cleanPath === '/channels/new') void open(info.value, { replace: true })
+        if (isRoute && replacesNativeClientsLocation(cleanPath, info.value)) {
+          void open(info.value, { replace: true, state: routeState })
+        } else if (cleanPath === '/channels/new') void open(info.value, { replace: true })
         else {
           close?.()
           void open(info.value, isRoute ? { state: { interfaceChatOriginKey: routeKey } } : undefined)
@@ -238,6 +240,10 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
     sendToken.current = credential => {
       if (isCurrentOwner()) post({ owner, path, routeKey, generation: scope.generation, token: credential,
         userId, organizationId, teamId, apiOrigin, sections: current.current.sections,
+        ...(isNativeClientsRoute(path) ? {
+          routeBase: currentTeamPath(),
+          teamGoogleReviewURL: new URL(appDocumentPath('/settings/google?reviewChannel=team'), window.location.origin).href,
+        } : {}),
         ...(highlightMessageId ? { highlightMessageId } : {}),
         messageLinkEntry: new URL(currentAppFolder() + '/login', sharedBrowserOrigin() ?? window.location.origin).href,
         teams: JSON.stringify(current.current.teams.map(({ teamId: id, label, avatarImageUrl: image }) =>
