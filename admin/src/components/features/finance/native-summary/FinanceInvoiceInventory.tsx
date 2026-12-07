@@ -23,7 +23,7 @@ export function FinanceInvoiceInventory() {
   const canView = Boolean(context.data && context.canUse()
     && hasNativeAction(context.data, { resourceType: 'finance_invoice', action: 'view' }))
   const canDraft = Boolean(drafts.data && drafts.canUse())
-  const newInvoice = useNewInvoice(drafts, filter.client)
+  const newInvoice = useNewInvoice(drafts, filter.state === 'client' ? filter.client : undefined)
   const [tab, select] = useTabParam('tab', invoiceTabs, 'issued', {
     clears: ['afterId', 'limit', 'cursor', 'trail', 'page'],
   })
