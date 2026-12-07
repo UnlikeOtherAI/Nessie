@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Uruchamianie i kontrolowanie prac programistycznych, żądanie zachowanych importów i cofanie uprawnień do importu tam, gdzie jest to dozwolone. Prace programistyczne mogą zmieniać pliki lub uruchamiać polecenia. Odczytywanie historii wymaga osobnego uprawnienia.",
         "financeRead": "Odczytywanie rekordów finansowych, raportów i podglądów przeliczeń walut wybranego zespołu w ramach Twoich uprawnień. Szczegóły klientów wymagają również uprawnienia Odczytywanie klientów.",
         "financeWrite": "Przygotowywanie rekordów finansowych oraz zapisywanie ustawień raportowania, eksportów i wersji roboczych faktur. Przeglądanie plików CSV banku i odczytywanie zapisanych eksportów raportów wymaga obu zakresów finansowych. Osoba nadal importuje wyciągi i zatwierdza operacje finansowe.",
-        "mailRead": "Wyszukiwanie i odczytywanie bieżącej poczty w skrzynkach pocztowych, które zatwierdzasz osobno."
+        "mailRead": "Wyszukuj i odczytuj wiadomości e-mail w czasie rzeczywistym w skrzynkach odbiorczych, które zatwierdzisz lub które udostępni ustawienie dostępu do konta."
       },
       "missingScope": "Wywołanie bez zakresu, którego potrzebuje, wraca jako wynik narzędzia wskazujący zakres do zażądania, a nie jako błąd transportu, dzięki czemu model może zgłosić coś użytecznego zamiast ponawiać w ścianę.",
       "trackers": "Nie ma osobnej rodziny narzędzi dla zewnętrznych trackerów. Tablica jest tablicą niezależnie od tego, czy jej zadania powstały w Nessie, czy są odzwierciedlane z Linear, Jira, GitHub lub Trello, więc jeden zestaw narzędzi obejmuje oba, a każde zadanie mówi, skąd pochodzi. Różni się zapis: tablica odzwierciedlona ze źródła tylko do odczytu odrzuca zapis słowami, mówiąc agentowi, że zgłoszenie należy do innego systemu i ponawianie nic nie da."
+    },
+    "inheritance": {
+      "heading": "Dostęp sparowanych aplikacji (Let paired apps use my access)",
+      "body": "Włącz tę opcję w Ustawienia › Bezpieczeństwo › Nessie MCP. Istniejące i przyszłe aplikacje sparowane z urządzeniem, które nie mają ograniczeń dotyczących tokenów ani zasobów, mogą korzystać z Twoich bieżących uprawnień w zespołach, do których mają autoryzację dostępu. Aplikacje OAuth zachowują zakresy zapisane w swoim bieżącym tokenie oraz na endpoincie, dla którego został on wydany. Aplikacje sparowane z konkretnym endpointem zespołu zachowują swoje oryginalne uprawnienia.",
+      "limits": "Kontrola członkostwa w zespole i dostępu do poszczególnych zasobów nadal obowiązuje. Dzięki <code>mail_read</code> uprawnione aplikacje mogą odczytywać Twoją własną podłączoną skrzynkę odbiorczą oraz każdą udostępnioną skrzynkę odbiorczą, którą możesz odczytać w autoryzowanym zespole. Wyłącz to ustawienie tutaj, aby przywrócić oryginalne zakresy i wybór skrzynek odbiorczych każdej aplikacji, albo odebrz uprawnienia pojedynczej aplikacji."
     },
     "publishing": {
       "heading": "Publikacja dokumentu to zatwierdzenie, nigdy zakres",

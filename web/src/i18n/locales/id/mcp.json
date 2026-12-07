@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Lancer et contrôler le travail de codage, demander des imports conservés et révoquer les autorisations d'import lorsque cela est autorisé. Le travail de codage peut modifier des fichiers ou exécuter des commandes. La lecture de l'historique nécessite sa propre autorisation.",
         "financeRead": "Lire les enregistrements financiers, les rapports et les aperçus de conversion de devises de l'équipe sélectionnée dans le cadre de vos autorisations. Les coordonnées des clients requièrent également la lecture des Clients.",
         "financeWrite": "Préparer les enregistrements financiers et enregistrer les paramètres de reporting, les exports et les brouillons de factures. La révision des CSV bancaires et la lecture des exports de rapports enregistrés requièrent les deux portées Financières. Une personne importe toujours les relevés et approuve les actions financières.",
-        "mailRead": "Rechercher et lire le mail en direct dans les boîtes aux lettres que vous approuvez séparément."
+        "mailRead": "Live-Nachrichten in den Postfächern durchsuchen und lesen, die Sie freigeben oder auf die die Kontozugriffseinstellung Zugriff gewährt."
       },
       "missingScope": "Pemanggilan tanpa cakupan yang dibutuhkannya dikembalikan sebagai hasil alat yang menyebut cakupan yang harus diminta, bukan sebagai galat transport, sehingga model dapat melaporkan sesuatu yang berguna alih-alih mencoba ulang sampai menabrak tembok.",
       "trackers": "Tidak ada keluarga alat tersendiri untuk pelacak eksternal. Sebuah papan tetaplah papan, baik tugasnya berasal dari Nessie atau dicerminkan dari Linear, Jira, GitHub, atau Trello, sehingga satu kumpulan alat mencakup keduanya, dan setiap tugas menyebutkan asalnya. Yang berbeda adalah penulisan: papan yang dicerminkan dari sumber hanya-baca menolak penulisan dengan kata-kata, memberi tahu agen bahwa sistem lain memiliki tiketnya dan mencoba lagi tidak akan membantu."
+    },
+    "inheritance": {
+      "heading": "Akses aplikasi yang dipasangkan (Let paired apps use my access)",
+      "body": "Aktivieren Sie dies in Ihre Einstellungen › Sicherheit › Nessie MCP. Vorhandene und künftig gekoppelte Apps ohne Token- oder Ressourcenbeschränkungen können Ihre aktuellen Berechtigungen in den Teams nutzen, auf die sie autorisiert sind. OAuth-Apps behalten die Scopes auf ihrem aktuellen Token und dem Endpunkt, für den er ausgestellt wurde. Apps, die an einen bestimmten Team-Endpunkt gekoppelt sind, behalten ihre ursprünglichen Freigaben.",
+      "limits": "Die Teamzugehörigkeit und der Zugriff auf die jeweilige Ressource gelten weiterhin. Mit <code>mail_read</code> können berechtigte Apps Ihr eigenes verbundenes Postfach sowie alle freigegebenen Postfächer lesen, die Sie im autorisierten Team lesen dürfen. Deaktivieren Sie die Einstellung hier, um die ursprünglichen Scopes und Postfachauswahlen jeder App wiederherzustellen, oder entziehen Sie einer einzelnen App den Zugriff."
     },
     "publishing": {
       "heading": "Menerbitkan dokumen adalah persetujuan, tidak pernah cakupan",

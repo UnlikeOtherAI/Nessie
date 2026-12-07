@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Tosaigh agus rialaigh obair chódála, iarr onnmhairiúcháin choinnithe agus cealaigh deontais onnmhairithe má cheadaítear é. Is féidir le hobair chódála comhaid a athrú nó treoracha a rith. Teastaíonn cead ar leith chun stair a léamh.",
         "financeRead": "Léigh taifid Airgeadais, tuairiscí agus réamhamharcí tiontaithe airgid an fhoirne roghnaithe laistigh de do ceadanna. Teastaíonn Léamh Cliant chun sonraí cliant a léamh freisin.",
         "financeWrite": "Ullmhaigh taifid Airgeadais agus sábháil socruithe tuairiscithe, onnmhairtí agus dréachtaí sonrasc. Teastaíonn an dá raon Airgeadais chun CSVanna bainc a athbhreithniú agus onnmhairtí tuairiscí sábháilte a léamh. Fósain duine a onnmhairíonn ráitis agus a fheicheann gníomhartha airgeadais.",
-        "mailRead": "Cuardaigh agus léigh ríomhphost beo sna boscaí poist a cheadaíonn tú ar leithligh."
+        "mailRead": "Cuardaigh agus léam ríomhphoist bheo i mboscaí poist a cheadaí tú nó a bhíonn ar fáil ag an socrú rochtana cuntais."
       },
       "missingScope": "Tagann glao gan an scóip a theastaíonn uaidh ar ais mar thoradh uirlise a ainmníonn an scóip le hiarraidh, in ionad earráid iompair, ionas gur féidir leis an tsamhail rud úsáideach a thuairisciú in ionad athiarraidh i mballa.",
       "trackers": "Níl teaghlach uirlisí ar leith do rianaithe seachtracha. Is clár é clár cibé an dtagann a thascanna ó Nessie nó go gcóipeáiltear iad ó Linear, Jira, GitHub nó Trello, mar sin clúdaíonn tacar uirlisí amháin an dá cheann, agus deir gach tasc cé acu é. Is é scríobh an difríocht: diúltaíonn clár a chóipeáiltear ó fhoinse inléite amháin scríobh go briathartha, ag insint don ghníomhaire gur leis an gcóras eile an ticéad agus nach mbeidh athiarracht ina chabhair."
+    },
+    "inheritance": {
+      "heading": "Rochtain aipeanna péireáilte (Let paired apps use my access)",
+      "body": "Cuir seo ar bun i do shocruithe › Slándáilte › Nessie MCP. Is féidir le haipeanna atá péireáilte le do ghléas, anois agus amach anseo, nach bhfuil aon srianta comhartha nó acmhainn orthu, na ceadanna reatha atá agat a úisáid i bhfoirne a bhfuil úreadh agat teacht orthu. Coiníonn aipeanna OAuth na scéimeanna atá ar gcomhartha reatha agus an ceannphointe a bronnadh air. Coiníonn aipeanna atá péireáilte le ceannphointe ar leith foirne na deontais bhunaidh atá orthu.",
+      "limits": "Tá ballraíocht foirne agus rochtain ar gach acmhainn fágáil i máil. Le <code>mail_read</code>, is féidir le haipeanna atá incháilithe do bhosca poist ceangailte féin a léamh agus aon bhosca poist comhroinnte is féidir leat é a léamh san fhoireann úreaithe. Múch an socrú seo anseo chun scéimeanna agus roghanna bhosca poist bhunaidh gach aip a chur ar ais, nó cealaigh aip ar leith."
     },
     "publishing": {
       "heading": "Is ceadú é doiciméad a fhoilsiú, ní scóip riamh",

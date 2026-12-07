@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Pokrenite i kontrolišite programerski rad, zatražite sačuvane uvoze i opozovite dozvole za uvoz gde je to dozvoljeno. Programerski rad može menjati datoteke ili pokretati komande. Čitanje istorije zahteva sopstvenu dozvolu.",
         "financeRead": "Читајте Финансијске записе, извештаје и прегледе конверзије валута одабраног тима у оквиру ваших овлашћења. Детали клијената такође захтевају Читање клијената.",
         "financeWrite": "Припремајте Финансијске записе и чувајте подешавања извештавања, извозе и нацрте рачуна. Прегледавање банковских CSV фајлова и читање сачуваних извезених извештаја захтева оба Финансијска опсега. Особа и даље увози изводе и одобрава финансијске радње.",
-        "mailRead": "Pretražujte i čitajte aktivnu poštu u sandučetima koje posebno odobravate."
+        "mailRead": "Претражујте и читајте мејл уживо у поштанским кутијама које одобрите или које подешавање приступа налогу чини доступним."
       },
       "missingScope": "Poziv bez obima koji mu treba vraća se kao rezultat alata koji imenuje obim koji treba zatražiti, a ne kao greška transporta, pa model može da prijavi nešto korisno umesto da ponavlja pokušaje u zid.",
       "trackers": "Ne postoji zasebna porodica alata za spoljne pratioce. Tabla je tabla bez obzira na to da li zadaci nastaju u Nessie-ju ili se preslikavaju iz Linear-a, Jira-e, GitHub-a ili Trello-a, pa jedan skup alata pokriva oba, a svaki zadatak kaže koji je. Razlika je u pisanju: tabla preslikana iz izvora samo za čitanje odbija pisanje rečima, kažući agentu da drugi sistem poseduje zadatak i da ponavljanje neće pomoći."
+    },
+    "inheritance": {
+      "heading": "Приступ упарених апликација (Let paired apps use my access)",
+      "body": "Oво укључите у Подешавања › Безбедност › Nessie MCP. Постојеће и будуће апликације које су упарене са uređajem, а немају ограничења по жетону или ресурсу, могу да користе ваше тренутне дозволе у тимовима којима сте овлашћени да приступите. OAuth апликације задржавају опсеге на својој тренутној жетон-адреси и крајњој тачки за коју је издата. Апликације упарене са одређеном крајњом тачком тима задржавају своја оригинална овлашћења.",
+      "limits": "Чланство у тиму и приступ сваком ресурсу и даље важе. Уз <code>mail_read</code>, апликације које испуњавају услове могу да читају вашу сопствену повезану поштанску кутију и сваку дељену поштанску кутију коју можете да читате у овлашћеном тиму. Искључите ово подешавање овде да бисте вратили оригиналне опсеге и изборе поштанских кутија сваке апликације, или опозовите појединачну апликацију."
     },
     "publishing": {
       "heading": "Objavljivanje dokumenta je odobrenje, nikada obim",

@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Codingwerk starten en aansturen, vastgehouden imports aanvragen en importrechten intrekken waar dit is toegestaan. Codingwerk kan bestanden wijzigen of opdrachten uitvoeren. Het lezen van de geschiedenis vereist een aparte rechteninstelling.",
         "financeRead": "Lees de Finance-records, rapporten en voorbeeldberekeningen voor valutaconversie van het geselecteerde team binnen je machtigingen. Klantgegevens vereisen ook Lees klanten.",
         "financeWrite": "Stel Finance-records op en sla rapportage-instellingen, exports en conceptfacturen op. Het beoordelen van bank-CSV's en het lezen van opgeslagen rapportexports vereist beide Finance-scopes. Een persoon importeert nog steeds afschriften en keurt financiële acties goed.",
-        "mailRead": "Live mail zoeken en lezen in de mailboxen die u apart goedkeurt."
+        "mailRead": "Zoek in en lees live mail in mailboxen die u goedkeurt of die door de accounttoegangsinstelling beschikbaar worden gesteld."
       },
       "missingScope": "Een aanroep zonder het bereik dat hij nodig heeft, komt terug als toolresultaat met het bereik dat moet worden gevraagd, niet als transportfout, zodat het model iets nuttigs kan melden in plaats van tegen een muur op te lopen.",
       "trackers": "Er is geen aparte familie van tools voor externe trackers. Een bord is een bord, of zijn taken nu in Nessie zijn ontstaan of zijn gespiegeld uit Linear, Jira, GitHub of Trello, dus één toolset dekt beide, en elke taak zegt welke het is. Het verschil zit in schrijven: een bord dat is gespiegeld uit een alleen-lezen bron, weigert een schrijfactie met woorden en vertelt de agent dat het andere systeem het ticket bezit en dat opnieuw proberen niet helpt."
+    },
+    "inheritance": {
+      "heading": "Toegang voor gekoppelde apps (Let paired apps use my access)",
+      "body": "Schakel dit in via Instellingen › Beveiliging › Nessie MCP. Bestaande en toekomstige apps die met een apparaat zijn gekoppeld, zonder token- of resourcebeperkingen, kunnen uw huidige machtigingen gebruiken binnen de teams waartoe zij gemachtigd zijn. OAuth-apps behouden de scopes op hun huidige token en het eindpunt waarvoor dit is uitgegeven. Apps die aan een specifiek team-eindpunt zijn gekoppeld, behouden hun oorspronkelijke machtigingen.",
+      "limits": "Teamlidmaatschap en toegang tot elke resource blijven van toepassing. Met <code>mail_read</code> kunnen in aanmerking komende apps uw eigen verbonden mailbox lezen en elke gedeelde mailbox die u kunt lezen in het gemachtigde team. Schakel deze instelling hier uit om de oorspronkelijke scopes en mailboxselecties van elke app te herstellen, of trek een afzonderlijke app in."
     },
     "publishing": {
       "heading": "Een document publiceren is een goedkeuring, nooit een bereik",

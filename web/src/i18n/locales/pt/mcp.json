@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Iniciar e controlar trabalho de codificação, solicitar importações retidas e revogar concessões de importação quando permitido. O trabalho de codificação pode alterar arquivos ou executar comandos. Ler o histórico requer sua própria permissão.",
         "financeRead": "Ler os registros financeiros, relatórios e prévias de conversão de moeda da equipe selecionada dentro das suas permissões. Os detalhes do cliente também exigem Ler Clientes.",
         "financeWrite": "Preparar registros financeiros e salvar configurações de relatórios, exportações e rascunhos de faturas. Revisar CSVs bancários e ler exportações de relatórios salvos exige ambos os escopos de Finanças. Uma pessoa ainda importa extratos e aprova ações financeiras.",
-        "mailRead": "Pesquisar e ler e-mails ativos nas caixas de entrada que você aprovar separadamente."
+        "mailRead": "Pesquise e leia e-mails em tempo real nas caixas de correio que você aprovar ou que a configuração de acesso à conta tornar disponíveis."
       },
       "missingScope": "Uma chamada sem o âmbito de que precisa volta como resultado de ferramenta a indicar o âmbito que deve pedir, e não como erro de transporte, para que o modelo possa reportar algo útil em vez de insistir contra uma parede.",
       "trackers": "Não existe uma família separada de ferramentas para gestores de tickets externos. Um quadro é um quadro, quer as suas tarefas tenham origem no Nessie quer sejam espelhadas do Linear, do Jira, do GitHub ou do Trello; por isso, um único conjunto de ferramentas cobre ambos, e cada tarefa indica de qual é. O que muda é a escrita: um quadro espelhado de uma fonte só de leitura recusa uma escrita por palavras, dizendo ao agente que o outro sistema é dono do ticket e que tentar de novo não ajuda."
+    },
+    "inheritance": {
+      "heading": "Acesso das aplicações emparelhadas (Let paired apps use my access)",
+      "body": "Ative esta opção em Suas configurações ‣ Segurança ‣ Nessie MCP. Apps já pareados e futuros pareados a dispositivos, sem restrições de token ou de recursos, podem usar suas permissões atuais nas equipes às quais estão autorizados a acessar. Os apps OAuth mantêm os escopos do token atual e do endpoint para o qual ele foi emitido. Os apps pareados a um endpoint específico de equipe mantêm suas concessões originais.",
+      "limits": "A associação à equipe e o acesso a cada recurso continuam valendo. Com <code>mail_read</code>, os apps elegíveis podem ler sua própria caixa de correio conectada e qualquer caixa de correio compartilhada que você possa ler na equipe autorizada. Desative essa configuração aqui para restaurar os escopos originais e as seleções de caixa de correio de cada app, ou revogue um app individual."
     },
     "publishing": {
       "heading": "Publicar um documento é uma aprovação, nunca um âmbito",

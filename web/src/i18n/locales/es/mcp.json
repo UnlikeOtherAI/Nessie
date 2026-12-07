@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Iniciar y controlar el trabajo de programación, solicitar importaciones retenidas y revocar concesiones de importación cuando esté permitido. El trabajo de programación puede cambiar archivos o ejecutar comandos. Leer el historial requiere su propio permiso.",
         "financeRead": "Lee los registros financieros, los informes y las vistas previas de conversión de divisas del equipo seleccionado dentro de tus permisos. Los datos de los clientes también requieren Leer clientes.",
         "financeWrite": "Prepara registros financieros y guarda la configuración de informes, las exportaciones y los borradores de facturas. Revisar CSV bancarios y leer exportaciones de informes guardados requiere ambos alcances de Finanzas. Una persona sigue importando extractos y aprobando las acciones financieras.",
-        "mailRead": "Buscar y leer correo en vivo en los buzones que apruebes por separado."
+        "mailRead": "Busca y lee correo en directo en los buzones que apruebes o que la configuración de acceso a la cuenta ponga a disposición."
       },
       "missingScope": "Una llamada sin el ámbito que necesita se devuelve como resultado de herramienta que nombra el ámbito que debe pedirse, no como error de transporte, para que el modelo pueda informar de algo útil en lugar de reintentar contra un muro.",
       "trackers": "No hay una familia separada de herramientas para los gestores externos. Un tablero es un tablero tanto si sus tareas se originan en Nessie como si se reflejan desde Linear, Jira, GitHub o Trello, así que un solo conjunto de herramientas cubre ambos casos, y cada tarea indica de cuál procede. Lo que cambia es la escritura: un tablero reflejado desde una fuente de solo lectura rechaza una escritura con palabras, indicando al agente que el otro sistema es el propietario del ticket y que reintentar no servirá de nada."
+    },
+    "inheritance": {
+      "heading": "Permitir que las apps vinculadas usen mi acceso",
+      "body": "Activa esta opción en Tus ajustes › Seguridad › Nessie MCP. Las apps actuales y futuras vinculadas mediante un código de dispositivo pueden usar tus permisos vigentes en los equipos autorizados cuando el token y el recurso lo permiten. Las apps OAuth conservan los ámbitos del token actual y el punto de conexión para el que se emitió. Las apps vinculadas a un punto de conexión de un equipo concreto conservan sus permisos originales.",
+      "limits": "La pertenencia al equipo y el acceso a cada recurso siguen aplicándose. Con <code>mail_read</code>, las aplicaciones con derecho pueden leer tu buzón conectado propio y cualquier buzón compartido que puedas leer en el equipo autorizado. Desactiva este ajuste aquí para restaurar los ámbitos y las selecciones de buzones originales de cada aplicación, o revoca una aplicación individual."
     },
     "publishing": {
       "heading": "Publicar un documento es una aprobación, nunca un ámbito",

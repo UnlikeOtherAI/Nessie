@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Ræsa og stýra forritunarvinnu, óska eftir varðveittum innflutningi og afturkalla innflutningsleyfi þar sem leyft er. Forritunarvinna getur breytt skrám eða keyrt skipanir. Lesningarsaga krefst sinnar eigin heimildar.",
         "financeRead": "Ler fjármálaskrár, skýrslur og forsýnir á gjaldmiðlabreytingum valds teymis innan þinna heimilda. Viðurlýsingar viðskiptavina krefja einnig Lesa viðskiptavini.",
         "financeWrite": "Undirbýr fjármálaskrár og vistar skýrslustillinga, útflyttinga og drög að reikningum. Yfirferð á CSV-skjölum banka og lestur vistaðra skýrslugjöfna krefst beggja fjármálasviganna. Einstaklingur flytur enn inn yfirlit og samþykkir fjárhagsáætlanir.",
-        "mailRead": "Leita og lesa live-póst í pósthólfunum sem þú samþykkir sérstaklega."
+        "mailRead": "Leitaðu og lesdu póst í rauntíma í póstkössum sem þú samþykkir eða sem aðgangsstillingin gerir aðgengilega."
       },
       "missingScope": "Kall án þess umfangs sem það þarf kemur til baka sem niðurstaða verkfæris sem nefnir umfangið sem á að biðja um, ekki sem flutningsvilla, þannig að líkanið geti skilað einhverju gagnlegu í stað þess að reyna aftur á vegg.",
       "trackers": "Það er engin sér fjölskylda verkfæra fyrir ytri rakningarkerfi. Borð er borð hvort sem verkefni þess eiga uppruna í Nessie eða eru speglaðir úr Linear, Jira, GitHub eða Trello, þannig að eitt verkfærasett nær yfir hvort tveggja, og sérhvert verkefni segir hvort það er. Það sem er ólíkt er skrifun: borð sem er speglað úr lesaðgangsgjafa hafnar skrifi með orðum, og segir umboðsmanninum að hitt kerfið eigi verkmiðann og að endurreyna muni ekki hjálpa."
+    },
+    "inheritance": {
+      "heading": "Aðgangur paraðra forrita (Let paired apps use my access)",
+      "body": "Kveiktu þetta í Stillingar þínar › Öryggi › Nessie MCP. Núverandi og framtíðarbúnaður pöruð forrit án takmarkana á token eða auðlind geta notað núverandi heimildir þína í þeim teymum sem þú ert með aðgang að. OAuth-forrit halda sig á sviðssetningum (scopes) núverandi tokensins síns og á endapunktinum sem hann var gefinn út fyrir. Forrit sem eru pöruð við tiltekinn endapunkt teyms halda upphaflegri heimildagjöf sinni.",
+      "limits": "Aðild að teymi og aðgangur að hverri auðlind gilda enn. Með <code>mail_read</code> geta hæfir forrit lesið póstkassann þinn sem er tengdur og hvaða deildarpóstkassa sem þú getur lesið í teyminu sem þú ert með aðgang að. Slökktu á stillingunni hér til að endurheimta upphafleg sviðssetning og póstkassaval hvers forrits, eða afturkallaðgildi einstaks forrits."
     },
     "publishing": {
       "heading": "Að birta skjal er samþykki, aldrei umfang",

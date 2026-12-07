@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Spúšťa a riadi programátorskú prácu, žiada uchované importy a odoberá povolenia na import tam, kde je to povolené. Programátorská práca môže meniť súbory alebo spúšťať príkazy. Čítanie histórie si vyžaduje vlastné povolenie.",
         "financeRead": "V rámci svojich oprávnení čítať finančné záznamy, výkazy a náhľady prevodov mien zvoleného tímu. Podrobnosti o klientoch si okrem toho vyžadujú Čítať klientov.",
         "financeWrite": "Pripravovať finančné záznamy a ukladať nastavenia výkazov, exporty a koncepty faktúr. Kontrolovanie bankových súborov CSV a čítanie uložených exportov výkazov vyžaduje oba finančné rozsahy. Osoba stále importuje výpisy a schvaľuje finančné akcie.",
-        "mailRead": "Vyhľadáva a číta živú poštu v schránkach, ktoré separately schvaľujete."
+        "mailRead": "Vyhľadávanie a čítanie aktívnej pošty v schránkach, ktoré schválite, alebo ktoré sprístupní nastavenie prístupu k účtu."
       },
       "missingScope": "Volanie bez rozsahu, ktorý potrebuje, sa vráti ako výsledok nástroja pomenúvajúci rozsah, o ktorý treba požiadať, a nie ako chyba prenosu, takže model môže nahlásiť niečo užitočné namiesto toho, aby sa opakovane pokúšal o tú istú stenu.",
       "trackers": "Pre externé sledovače neexistuje samostatná rodina nástrojov. Nástenka je nástenka, či už jej úlohy vznikli v Nessie, alebo sa zrkadlia z Linear, Jira, GitHub alebo Trello, takže jedna sada nástrojov pokrýva obe a každá úloha hovorí, ktorá to je. Líši sa zápis: nástenka zrkadlená z zdroja iba na čítanie odmietne zápis slovami a povie agentovi, že tiket vlastní druhý systém a opakovanie nepomôže."
+    },
+    "inheritance": {
+      "heading": "Prístup spárovaných aplikácií (Let paired apps use my access)",
+      "body": "Toto zapnete v Nastavenia ‹ Zabezpečenie ‹ Nessie MCP. Existujúce aj budúce aplikácie spárované so zariadením, ktoré nemajú obmedzenia tokenov ani prostriedkov, môžu využívať vaše aktuálne oprávnenia v tímoch, na ktoré majú povolený prístup. OAuth aplikácie si zachovávajú rozsahy v svojom aktuálnom tokene a na koncovom bode, pre ktorý bol vydany. Aplikácie spárované s konkrétnym koncovým bodom tímu si zachovajú svoje pôvodné oprávnenia.",
+      "limits": "Členstvo v tíme a prístup k jednotlivým prostriedkom sa aj naďalej uplatňujú. S <code>mail_read</code> môžu oprávnené aplikácie čítať vašu vlastnú prepojenú schránku aj každú zdieľanú schránku, ktorú si viete prečítať v povolenom tíme. Ak chcete obnoviť pôvodné rozsahy a výber schránok každej aplikácie, alebo odobrať oprávnenia jednotlivej aplikácii, vypnite tu toto nastavenie."
     },
     "publishing": {
       "heading": "Zverejnenie dokumentu je schválenie, nikdy nie rozsah",

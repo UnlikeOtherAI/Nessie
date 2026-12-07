@@ -399,10 +399,15 @@
         "codingSessionsExecute": "Fillo dhe kontrollo punën e kodimit, kërko imports të ruajtura dhe revoko lejimet e importit aty ku lejohet. Puna e kodimit mund të ndryshojë skedarë ose të ekzekutojë komanda. Leximi i historikut kërkon leje të veçantë.",
         "financeRead": "Lexoni regjistrat, raportet dhe parashikimet e konvertimit valutor të Financave të ekipit të zgjedhur brenda lejeve tuaja. Detajet e klientëve kërkojnë edhe Leximi i Klientëve.",
         "financeWrite": "Përgatisni regjistrat e Financave dhe ruani cilësimet e raportimit, eksportet dhe draftet e faturave. Shqyrtimi i CSV-ve bankare dhe leximi i eksporteve të ruajtura të raporteve kërkon të dyja fushat e Financave. Një person ende importon extract-et dhe miraton veprimet financiare.",
-        "mailRead": "Kërko dhe lexo email-e live në kutitë tuaj postare që miratoni veçmas."
+        "mailRead": "Kërkoni dhe lexoni email-e në kohë reale në kutitë e postës që ju miratoni ose ato që cilësimi i qasjes në llogari i bën të disponueshme."
       },
       "missingScope": "Një thirrje pa fushëveprimin që i duhet kthehet si rezultat mjeti që emëron fushëveprimin që duhet kërkuar, jo si gabim transporti, kështu që modeli mund të raportojë diçka të dobishme në vend që të riprovojë drejt një muri.",
       "trackers": "Nuk ka një familje të veçantë mjetesh për gjurmuesit e jashtëm. Një tabelë është tabelë qoftë se detyrat e saj lindin në Nessie ose pasqyrohen nga Linear, Jira, GitHub ose Trello, kështu që një grup mjetesh mbulon të dyja, dhe çdo detyrë thotë cilës i takon. Ajo që ndryshon është shkrimi: një tabelë e pasqyruar nga një burim vetëm për lexim refuzon një shkrim me fjalë, duke i thënë agjentit se sistemi tjetër e zotëron biletën dhe se riprovimi nuk ndihmon."
+    },
+    "inheritance": {
+      "heading": "Qasja e aplikacioneve të çiftuara (Let paired apps use my access)",
+      "body": "Aktivizojeni këtë në Cilësimet tuaja › Siguria › Nessie MCP. Aplikacionet ekzistuese dhe të ardhshme të çiftëzuara me pajisje, pa kufizime tokeni ose burimesh, mund të përdorin lejet e juaja aktuale te ekipet për të cilat jeni i autorizuar t'i arrini. Aplikacionet OAuth ruajnë fushët e veprimit (scopes) mbi tokenin e tyre aktual dhe pikën e fundit (endpoint) për të cilën është lëshuar ai. Aplikacionet e çiftëzuara me një pikë fundi specifike të ekipit ruajnë lejet e tyre origjinale.",
+      "limits": "Anëtarësia në ekip dhe qasja në secilin burim vazhdojnë të zbatohen. Me <code>mail_read</code>, aplikacionet që plotësojnë kushtet mund të lexojnë kutin tuaj postës të lidhur dhe çdo kuti poste të përbashkët që ju mund t'i lexoni te ekipi i autorizuar. Çaktivizojeni cilësimin këtu për të rivendosur fushët e veprimit dhe zgjedhjet e kutive të postës origjinale të secilit aplikacion, ose tërheqni lejen e një aplikacioni të veçantë."
     },
     "publishing": {
       "heading": "Publikimi i një dokumenti është miratim, kurrë fushëveprim",
