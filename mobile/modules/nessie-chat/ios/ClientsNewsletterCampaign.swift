@@ -34,7 +34,10 @@ struct NewsletterCampaign: View {
       Button(newsletterText("actions.duplicate")) { action = .duplicate }
       if draft { Button(newsletterText("actions.delete"), role: .destructive) { deleting = true } }
     }
-    .sheet(item: $action) { NewsletterCampaignAction(store: store, action: $0, listName: listName) }
+    .sheet(item: $action) {
+      NewsletterCampaignAction(store: store, action: $0, listName: listName)
+        .opacity(store.ready ? 1 : 0).disabled(!store.ready).accessibilityHidden(!store.ready)
+    }
     .confirmationDialog(newsletterText("delete.title", ["name":campaign.label]), isPresented: $deleting, titleVisibility: .visible) {
       Button(newsletterText("actions.delete"), role: .destructive) {
         store.perform {
@@ -197,12 +200,16 @@ struct NewsletterCampaign: View {
         Chart {
           ForEach(data["firstDay"].items, id: \.self) { hour in
             ForEach(["opens","clicks"], id: \.self) { metric in
+              let label = newsletterText(metric == "opens" ? "table.opened" : "table.clicked")
+              let elapsed = Duration.seconds(hour["hour"].count * 3600).formatted(.units(allowed: [.hours], width: .wide))
               LineMark(x: .value(newsletterText("report.afterSending"), hour["hour"].count),
-                       y: .value(newsletterText("report." + metric), hour[metric].count))
-                .foregroundStyle(by: .value(newsletterText("table.status"), newsletterText("report." + metric)))
+                       y: .value(label, hour[metric].count))
+                .foregroundStyle(by: .value(newsletterText("table.status"), label))
+                .accessibilityLabel(Text([label, elapsed, newsletterText("report.afterSending")].joined(separator: ", ")))
+                .accessibilityValue(Text(hour[metric].count.formatted()))
             }
           }
-        }.frame(height: 160).accessibilityLabel(newsletterText("report.firstDay"))
+        }.accessibilityLabel(newsletterText("report.firstDay")).frame(height: 160)
       }
     }
     if !data["links"].items.isEmpty {

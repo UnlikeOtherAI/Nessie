@@ -41,4 +41,11 @@ The iPhone journeys cover Dashboard, an Inbox reply, first-email recovery after 
 
 ## Machine checks
 
+When checking Inbox, change the state filter with unsubmitted search text in
+the field. The text stays put while rows reload for the selected state. Verify
+that the transcript still loads and updates when a secondary read fails, and
+that retry restores the affected controls. Check same-page Outbox and
+Newsletter filters with a renewed grant, and switch Newsletter content between
+editing and preview while a local edit is pending.
+
 Run `node --test mobile/test/clients-native/fixture.test.mjs` to check the loopback HTTP fixture independently. Run `node mobile/test/clients-routes/run.mjs` on a Swift host for Clients route parsing and query preservation. Run `node mobile/test/clients-record-finance/run.mjs` for the Finance authority-change regression after integrating the recovered Finance sources. The standalone Swift sources under `mobile/test/clients-outreach`, `mobile/test/clients-settings-field-recovery` and `mobile/test/contact-form-detail` cover the recovered editor and read-state regressions.

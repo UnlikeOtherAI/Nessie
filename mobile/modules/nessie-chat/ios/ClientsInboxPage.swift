@@ -36,6 +36,7 @@ struct ClientsInboxPage: View {
         let id = String(parts[2])
         if let sender = query["sender"], !sender.isEmpty, parts.last != "client" {
           ClientsInboxSender(api: api, id: id, sender: sender, query: query, navigate: navigate)
+            .id([sender, query["endpoint"] ?? ""])
         } else {
           ClientsInboxReader(api: api, id: id, client: parts.last == "client", query: query, navigate: navigate)
         }
@@ -43,12 +44,12 @@ struct ClientsInboxPage: View {
         ClientsInboxQueue(api: api, query: query, navigate: navigate)
       }
     }
-    .id(route)
+    .id(location?.path)
   }
 }
 
 private struct ClientsInboxQueue: View {
-  let api: ChatAPI
+  @ObservedObject var api: ChatAPI
   let query: [String: String]
   let navigate: (String) -> Void
   @AppStorage("clients.inbox.order") private var sort = "waiting"
@@ -58,23 +59,33 @@ private struct ClientsInboxQueue: View {
   @State private var search = ""
   @State private var composing = false
   @State private var request = UUID()
+  @State private var endpointRequest = UUID()
   @State private var loading = false
   @State private var error = ""
+  @State private var endpointError = ""
+  @State private var endpointErrorGrant: ClientsGrant?
   @State private var loaded = false
+  @State private var rowsKey: String?
+  @State private var rowsGrant: ClientsGrant?
+  @State private var endpointGrant: ClientsGrant?
   private let states = ["open", "all", "needs_reply", "waiting_on_customer", "needs_routing", "snoozed", "resolved", "closed_inactivity"]
   private let views = ["all", "mine", "assigned", "unassigned"]
   private var state: String { states.contains(query["state"] ?? "") ? query["state"]! : "open" }
   private var view: String { views.contains(query["view"] ?? "") ? query["view"]! : "all" }
-  private var account: ChatValue? { endpoints?.first { $0.id == query["endpoint"] } }
+  private var grant: ClientsGrant { ClientsGrant(api) }
+  private var key: String { inboxPath(sort, query) }
+  private var current: Bool { rowsKey == key && rowsGrant == grant }
+  private var currentEndpoints: [ChatValue]? { endpointGrant == grant ? endpoints : nil }
+  private var account: ChatValue? { currentEndpoints?.first { $0.id == query["endpoint"] } }
   private var senders: [ChatValue] {
-    (endpoints ?? []).filter { $0["canReply"].yes && ["sms", "email"].contains($0["provider"].text)
+    (currentEndpoints ?? []).filter { $0["canReply"].yes && ["sms", "email"].contains($0["provider"].text)
       && (query["endpoint"] == nil || $0.id == query["endpoint"]) }
   }
 
   var body: some View {
     List {
       HStack {
-        Image(systemName: "magnifyingglass")
+        Image(systemName: "magnifyingglass").accessibilityHidden(true)
         TextField(inboxText("search.placeholder"), text: $search).submitLabel(.search)
           .onSubmit { filter("search", search.trimmingCharacters(in: .whitespacesAndNewlines)) }
         if !senders.isEmpty {
@@ -96,13 +107,20 @@ private struct ClientsInboxQueue: View {
           }
         }
       }
-      if !error.isEmpty { Text(error).foregroundStyle(.red); Button(inboxText("tickets.retry")) { Task { await refresh() } } }
-      if loading { ProgressView() }
-      if loaded && rows.isEmpty {
-        Text(inboxText(endpoints?.isEmpty == true ? "queue.noChannels" : query.isEmpty ? "queue.nothingWaiting" : "queue.empty"))
-        if endpoints?.isEmpty == true { Button(inboxText("queue.noChannelsAction")) { navigate("/comms/accounts") } }
+      if current && !error.isEmpty {
+        Text(error).foregroundStyle(.red)
+        Button(inboxText("tickets.retry")) { Task { await refresh() } }
       }
-      ForEach(rows, id: \.id) { row in
+      if endpointErrorGrant == grant && !endpointError.isEmpty {
+        Text(endpointError).foregroundStyle(.red)
+        Button(inboxText("tickets.retry")) { Task { await loadEndpoints() } }
+      }
+      if !current || loading { ProgressView() }
+      if current && loaded && rows.isEmpty {
+        Text(inboxText(currentEndpoints?.isEmpty == true ? "queue.noChannels" : query.isEmpty ? "queue.nothingWaiting" : "queue.empty"))
+        if currentEndpoints?.isEmpty == true { Button(inboxText("queue.noChannelsAction")) { navigate("/comms/accounts") } }
+      }
+      ForEach(current ? rows : [], id: \.id) { row in
         Button {
           var target = query
           target["sender"] = row["senderIdentityId"].text
@@ -128,13 +146,17 @@ private struct ClientsInboxQueue: View {
           }
         }.buttonStyle(.plain)
       }
-      if !cursor.isEmpty { Button(inboxText("queue.more")) { Task { await load(more: true) } }.disabled(loading) }
+      if current && !cursor.isEmpty { Button(inboxText("queue.more")) { Task { await load(more: true) } }.disabled(loading) }
     }
     .navigationTitle(inboxText("views.label"))
     .refreshable { await refresh() }
-    .onAppear { search = query["search"] ?? "" }
-    .modifier(ClientsInboxLive(api: api, key: sort, interval: 15, refresh: { await refresh() }))
-    .sheet(isPresented: $composing) { ClientsInboxNew(api: api, senders: senders, navigate: navigate) }
+    .onChange(of: query["search"], initial: true) { _, value in search = value ?? "" }
+    .modifier(ClientsInboxLive(api: api, key: key, interval: 15, refresh: { await refresh() }))
+    .sheet(isPresented: $composing) {
+      let authorized = endpointGrant == grant
+      ClientsInboxNew(api: api, senders: authorized ? senders : endpoints ?? [], navigate: navigate)
+        .opacity(authorized ? 1 : 0).disabled(!authorized).accessibilityHidden(!authorized)
+    }
   }
 
   @ViewBuilder private var controls: some View {
@@ -149,9 +171,9 @@ private struct ClientsInboxQueue: View {
       Spacer()
       Menu(inboxText("sort." + sort)) {
         ForEach(["waiting", "newest", "oldest"], id: \.self) { item in Button(inboxText("sort." + item)) { sort = item } }
-      }
+      }.accessibilityLabel(inboxText("sort.label")).accessibilityValue(inboxText("sort." + sort))
     }.buttonStyle(.borderless)
-    if let endpoints, endpoints.count > 1 {
+    if let endpoints = currentEndpoints, endpoints.count > 1 {
       Menu(account?.label ?? inboxText("reader.replyAccount")) {
         Button(inboxText("views.all")) { filter("endpoint", nil) }
         ForEach(endpoints, id: \.id) { endpoint in Button(endpoint.label) { filter("endpoint", endpoint.id) } }
@@ -161,13 +183,16 @@ private struct ClientsInboxQueue: View {
       set: { filter("unreplied", $0 ? "true" : nil) }))
     ForEach(["endpoint", "team", "assignee", "contact", "stage", "lifecycle", "search"], id: \.self) { key in
       if let value = query[key], !value.isEmpty {
+        let first = current ? rows.first : nil
         let labels = ["endpoint": account?.label ?? inboxText("chips.accountUnknown"),
-          "assignee": rows.first?["assignedUserLabel"].text.nonempty ?? inboxText("chips.assigneeUnknown"),
-          "contact": rows.first?["customerLabel"].text.nonempty ?? inboxText("chips.contactUnknown"),
-          "stage": rows.first?["lifecycle"]["label"].text.nonempty ?? inboxText("chips.stageUnknown"),
-          "lifecycle": rows.first?["lifecycle"]["label"].text.nonempty ?? inboxText("chips.stageUnknown"),
+          "assignee": first?["assignedUserLabel"].text.nonempty ?? inboxText("chips.assigneeUnknown"),
+          "contact": first?["customerLabel"].text.nonempty ?? inboxText("chips.contactUnknown"),
+          "stage": first?["lifecycle"]["label"].text.nonempty ?? inboxText("chips.stageUnknown"),
+          "lifecycle": first?["lifecycle"]["label"].text.nonempty ?? inboxText("chips.stageUnknown"),
           "search": value, "team": api.teams.first { $0.id == value }?.label ?? inboxText("chips.teamUnknown")]
-        Button { filter(key, nil) } label: { Label(labels[key] ?? value, systemImage: "xmark.circle") }
+        let label = labels[key] ?? value
+        Button { filter(key, nil) } label: { Label(label, systemImage: "xmark.circle") }
+          .accessibilityLabel(inboxFormat("chips.remove", ["label": label]))
       }
     }
   }
@@ -184,12 +209,33 @@ private struct ClientsInboxQueue: View {
   }
 
   @MainActor private func refresh() async {
+    async let accounts: Void = loadEndpoints()
     await load()
-    do { endpoints = try await api.get("/api/comms/endpoints")["endpoints"].items }
-    catch { if !Task.isCancelled { self.error = error.localizedDescription } }
+    await accounts
+  }
+
+  @MainActor private func loadEndpoints() async {
+    let revision = grant
+    let read = UUID()
+    endpointRequest = read
+    do {
+      let value = try await api.get("/api/comms/endpoints")["endpoints"].items
+      guard !Task.isCancelled, read == endpointRequest, grant == revision, api.isActive else { return }
+      endpoints = value
+      endpointGrant = revision
+      endpointError = ""
+    } catch {
+      guard !Task.isCancelled, read == endpointRequest, grant == revision else { return }
+      if inboxAccessLost(error) { endpoints = nil; endpointGrant = nil }
+      endpointError = error.localizedDescription
+      endpointErrorGrant = revision
+    }
   }
 
   @MainActor private func load(more: Bool = false) async {
+    guard !more || current && !loading else { return }
+    let revision = grant
+    let filter = key
     let generation = UUID()
     request = generation
     loading = true
@@ -203,7 +249,7 @@ private struct ClientsInboxQueue: View {
     }
     if more { args["cursor"] = cursor }
     do {
-      let visibleCount = more ? 0 : rows.count
+      let visibleCount = !more && current ? rows.count : 0
       var next = more ? rows : []
       var ids = Set(next.map(\.id))
       var cursors = Set<String>()
@@ -211,7 +257,7 @@ private struct ClientsInboxQueue: View {
       repeat {
         let page = try await api.get(inboxPath("/api/comms/conversations", args))
         try Task.checkCancellation()
-        guard generation == request else { return }
+        guard generation == request, grant == revision, api.isActive else { return }
         next += page["conversations"].items.filter { ids.insert($0.id).inserted }
         following = page["nextCursor"].text
         args["cursor"] = following
@@ -219,10 +265,14 @@ private struct ClientsInboxQueue: View {
       rows = next
       cursor = following
       loaded = true
+      rowsKey = filter
+      rowsGrant = revision
       error = ""
     } catch {
-      guard !Task.isCancelled, request == generation else { return }
-      if inboxAccessLost(error) { rows = []; endpoints = nil; cursor = "" }
+      guard !Task.isCancelled, request == generation, grant == revision else { return }
+      if !current || inboxAccessLost(error) { rows = []; cursor = ""; loaded = false }
+      rowsKey = filter
+      rowsGrant = revision
       self.error = error.localizedDescription
     }
   }

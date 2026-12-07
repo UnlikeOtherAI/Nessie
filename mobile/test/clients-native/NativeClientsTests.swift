@@ -108,6 +108,26 @@ final class NativeClientsTests: ClientsFixtureCase {
         capture("clients-inbox-before")
     }
 
+    func testInboxStateFilterKeepsUnsubmittedSearch() {
+        open("All")
+        let inbox = nativePage()
+        let search = inbox.textFields["Search conversations"].firstMatch
+        reveal(search, in: inbox)
+        search.tap()
+        search.typeText("Casey")
+
+        let openState = inbox.buttons["Open"].firstMatch
+        reveal(openState, in: inbox)
+        openState.tap()
+        let allStates = app.buttons["All states"].firstMatch
+        XCTAssertTrue(allStates.waitForExistence(timeout: 10), app.debugDescription)
+        allStates.tap()
+
+        XCTAssertTrue(inbox.buttons["All states"].firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(search.value as? String, "Casey")
+        _ = content("Casey Morgan", in: inbox)
+    }
+
     func testInboxReaderAndReply() throws {
         let state = try fixture()
         open("All")

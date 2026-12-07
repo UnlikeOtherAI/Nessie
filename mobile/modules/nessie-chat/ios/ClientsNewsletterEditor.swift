@@ -5,6 +5,7 @@ import ImageIO
 @MainActor
 struct NewsletterEditor: View {
   @ObservedObject var store: NewsletterStore
+  let authorized: Bool
   @State private var document: ChatValue = .null
   @State private var saved: ChatValue = .null
   @State private var revision = 0
@@ -22,6 +23,7 @@ struct NewsletterEditor: View {
   @State private var debounce: Task<Void,Never>?
   @State private var writer: Task<Void,Error>?
   @State private var saveProblem: String?
+  @State private var editorGrant: ClientsGrant?
   @State private var pickingFile = false
   @State private var choosingStart = false
   @State private var leaving = false
@@ -82,10 +84,17 @@ struct NewsletterEditor: View {
         }
       }
     }
-    .task {
-      load()
-      if locked { _ = await render() }
+    .task(id: authorized && locked) {
+      if authorized && locked { _ = await render() }
     }
+    .onChange(of: authorized, initial: true) { _, ready in
+      guard ready else { debounce?.cancel(); return }
+      let grant = ClientsGrant(store.api)
+      if editorGrant != grant && !dirty && writer == nil { load() }
+      editorGrant = grant
+      if saveProblem == nil { scheduleSave() }
+    }
+    .onChange(of: locked) { _, _ in scheduleSave() }
     .onChange(of: document) { _, _ in scheduleSave() }
     .onChange(of: subject) { _, _ in scheduleSave() }
     .onChange(of: previewText) { _, _ in scheduleSave() }
@@ -112,7 +121,7 @@ struct NewsletterEditor: View {
       NavigationStack {
         emailPreview.navigationTitle(newsletterText("preview.title"))
           .toolbar { Button(newsletterText("builder.done")) { showPreview = false } }
-      }
+      }.opacity(authorized ? 1 : 0).disabled(!authorized).accessibilityHidden(!authorized)
     }
     .sheet(isPresented: $choosingStart) {
       NewsletterExistingStart(store: store) { content, meta in
@@ -120,11 +129,11 @@ struct NewsletterEditor: View {
         if subject.isEmpty { subject = meta["subject"] ?? "" }
         if previewText.isEmpty { previewText = meta["previewText"] ?? "" }
         choosingStart = false
-      }
+      }.opacity(authorized ? 1 : 0).disabled(!authorized).accessibilityHidden(!authorized)
     }
-    .navigationBarBackButtonHidden(dirty && !locked)
+    .navigationBarBackButtonHidden(authorized && dirty && !locked)
     .toolbar {
-      if dirty && !locked {
+      if authorized && dirty && !locked {
         ToolbarItem(placement: .topBarLeading) { Button(newsletterText("builder.back")) { leaving = true } }
       }
     }
@@ -157,8 +166,8 @@ struct NewsletterEditor: View {
         Text(newsletterText("preview.width.desktop")).tag(false)
       }.pickerStyle(.segmented)
       LabeledContent(newsletterText("preview.from"), value: store.item["fromName"].text + " " + store.item["sender"]["address"].text)
-      Text(subject).font(.headline)
-      if !previewText.isEmpty { Text(previewText).font(.subheadline) }
+      Text(previewSubject).font(.headline)
+      if !previewIntroduction.isEmpty { Text(previewIntroduction).font(.subheadline) }
       GeometryReader { geometry in
         ScrollView(.horizontal) {
           ClientsOfflinePreview(html: preview).frame(width:width,height:geometry.size.height)
@@ -197,7 +206,7 @@ struct NewsletterEditor: View {
   }
   private func scheduleSave() {
     debounce?.cancel()
-    guard !locked, dirty, saveProblem == nil else { return }
+    guard authorized, store.ready, !locked, dirty, saveProblem == nil else { return }
     debounce = Task { @MainActor in
       do { try await Task.sleep(for:.milliseconds(800)) } catch { return }
       try? await flush()
@@ -207,10 +216,13 @@ struct NewsletterEditor: View {
   /// starting another. Cancelling an in-flight HTTP write could lose its receipt.
   private func flush() async throws {
     if let writer { return try await writer.value }
+    guard store.ready && !locked else { throw CancellationError() }
+    let grant = ClientsGrant(store.api)
     let task = Task { @MainActor in
       defer { writer = nil }
       do {
-        while dirty && store.api.isActive {
+        while dirty {
+          guard store.ready, ClientsGrant(store.api) == grant, !locked else { throw CancellationError() }
           let snapshot = document
           let title = subject
           let intro = previewText
@@ -224,6 +236,7 @@ struct NewsletterEditor: View {
           if title != savedSubject { patch["subject"] = title }
           if intro != savedPreviewText { patch["previewText"] = intro }
           if !patch.isEmpty {
+            guard store.ready, ClientsGrant(store.api) == grant else { throw CancellationError() }
             let row = try await store.api.get(store.base,"PATCH",patch)
             savedSubject = row["subject"].text
             savedPreviewText = row["previewText"].text
@@ -232,27 +245,37 @@ struct NewsletterEditor: View {
           }
         }
         saveProblem = nil
-      } catch { saveProblem = error.localizedDescription; throw error }
+      } catch {
+        if ClientsGrant(store.api) == grant && !(error is CancellationError) { saveProblem = error.localizedDescription }
+        throw error
+      }
     }
     writer = task
     try await task.value
   }
+  private var previewSubject: String { store.item["status"].text == "draft" ? subject : store.item["subject"].text }
+  private var previewIntroduction: String { store.item["status"].text == "draft" ? previewText : store.item["previewText"].text }
+
   private func render() async -> Bool {
     let item = store.item
+    let content = item["status"].text == "draft" && document != .null ? document : item["content"]
+    let grant = ClientsGrant(store.api)
     let sent = item["sendContext"]
     let settings = store.records["settings"] ?? .null
     let team = store.api.teams.first { $0.id == store.api.teamID }
     var context: [String: Any] = ["language":sent == .null ? newsletterText("native.languageCode") : sent["language"].text,
-      "subject":subject, "previewText":previewText,
+      "subject":previewSubject, "previewText":previewIntroduction,
       "logoUrl":NSNull(), "teamName":sent == .null ? team?.label ?? "" : sent["teamName"].text,
       "postalAddress":sent == .null ? settings["postalAddress"].text : sent["postalAddress"].text]
     do {
-      let images = try await NewsletterPictures.preview(document: document, api: store.api,
+      let images = try await NewsletterPictures.preview(document: content, api: store.api,
         pages: store.records["pictures"]?.items ?? [], sent: sent)
       try Task.checkCancellation()
       for (key, value) in images { context[key] = value }
-      let html = try ClientsOfflineRenderer.call("email", [document.newsletterJSON,context]).toString() ?? ""
-      preview = try await NewsletterPreviewAssets.embed(in:html, style:document["root"]["props"], origin:store.api.adminOrigin)
+      let html = try ClientsOfflineRenderer.call("email", [content.newsletterJSON,context]).toString() ?? ""
+      let rendered = try await NewsletterPreviewAssets.embed(in:html, style:content["root"]["props"], origin:store.api.adminOrigin)
+      guard !Task.isCancelled, store.ready, ClientsGrant(store.api) == grant else { return false }
+      preview = rendered
       return true
     } catch { if !Task.isCancelled { store.error = error.localizedDescription }; return false }
   }

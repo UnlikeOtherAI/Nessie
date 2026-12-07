@@ -24,11 +24,14 @@ import Observation
     queuePath = reachURL(reachBox, criteria)
     order = ids
   }
-  func resolveDoorway(_ api: ChatAPI, criteria: [String: String]) async {
+  func resolveDoorway(_ api: ChatAPI, criteria: [String: String], revalidate: Bool) async {
     let path = reachURL(reachBox, criteria)
-    guard queuePath != path else { return }
+    guard revalidate || queuePath != path else { return }
+    if revalidate && queuePath == path { queuePath = ""; order = [] }
     let original = queuePath
-    if let page = try? await api.get(reachURL("/api/comms/outbox/items", criteria)), !Task.isCancelled, queuePath == original {
+    let grant = ClientsGrant(api)
+    if let page = try? await api.get(reachURL("/api/comms/outbox/items", criteria)), !Task.isCancelled,
+       queuePath == original, grant == ClientsGrant(api), api.isActive {
       remember(page["items"].items.map(\.id), criteria: criteria)
     }
   }
@@ -102,6 +105,7 @@ import Observation
     while let pending { _ = try await pending.value }
     guard dirty && conflict == nil && item["canChange"].yes && item["status"].text == "to_review" else { return item }
     let words = draft, revision = item["revision"].count, owner = generation
+    let grant = ClientsGrant(api)
     let write = ReachOutboxWrite(original: item, submitted: words)
     if retryMessage != words || retryRevision != revision {
       key = UUID(); retryMessage = words; retryRevision = revision
@@ -120,7 +124,7 @@ import Observation
         conflict = result.conflict
         return result.item
       } catch {
-        if generation == owner && Self.denied(error) { clear() }
+        if generation == owner && ClientsGrant(api) == grant && Self.denied(error) { clear() }
         throw error
       }
     }

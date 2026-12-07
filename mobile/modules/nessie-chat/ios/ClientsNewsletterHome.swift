@@ -5,12 +5,16 @@ struct NewsletterHome: View {
   @ObservedObject var store: NewsletterStore
   @State private var create = false
   @State private var created = false
-  @State private var readIntent = false
   @State private var duplicate: ChatValue?
   @State private var deletion: ChatValue?
   @State private var query = ""
   private var tab: String { store.location.query("tab", "campaigns") }
   private var isForm: Bool { store.location.query("newForm") == "1" || (store.location.query("new") != "1" && tab == "forms") }
+  private var createIntent: String? {
+    if store.location.query("newForm") == "1" { return "form" }
+    if store.location.query("new") == "1" { return "campaign/" + store.location.query("list") }
+    return nil
+  }
   var body: some View {
     List {
       newsletterTabs(store, [("campaigns","home.title"), ("performance","home.titles.performance"),
@@ -58,20 +62,26 @@ struct NewsletterHome: View {
       }
     }
     .refreshable { await store.refresh() }
-    .onAppear {
-      query = store.location.query("q")
-      if !readIntent {
-        readIntent = true
-        create = store.location.query("new") == "1" || store.location.query("newForm") == "1"
+    .onChange(of: store.location.query("q"), initial: true) { _, value in query = value }
+    .onChange(of: createIntent, initial: true) { _, intent in
+      if intent != nil {
+        created = false
+        create = true
       }
     }
     .sheet(isPresented: $create, onDismiss: {
       if !created && (store.location.query("new") == "1" || store.location.query("newForm") == "1") {
         store.open(store.location.setting("list", ""))
       }
-    }) { NewsletterCreate(store: store, form: isForm) { created = true } }
+    }) {
+      NewsletterCreate(store: store, form: isForm) { created = true }
+        .opacity(store.ready ? 1 : 0).disabled(!store.ready).accessibilityHidden(!store.ready)
+    }
     .sheet(isPresented: Binding(get: { duplicate != nil }, set: { if !$0 { duplicate = nil } })) {
-      if let duplicate { NewsletterCampaignAction(store: store, action: .duplicate, listName: "", source: duplicate) }
+      if let duplicate {
+        NewsletterCampaignAction(store: store, action: .duplicate, listName: "", source: duplicate)
+          .opacity(store.ready ? 1 : 0).disabled(!store.ready).accessibilityHidden(!store.ready)
+      }
     }
     .confirmationDialog(newsletterText(tab == "forms" ? "forms.delete.title" : "delete.title",
       ["name":deletion?.label ?? ""]), isPresented: Binding(get: { deletion != nil }, set: { if !$0 { deletion = nil } }),
@@ -139,10 +149,14 @@ private struct NewsletterPerformance: View {
         Chart {
           ForEach(sent, id: \.id) { campaign in
             ForEach(["opened", "clicked"], id: \.self) { field in
+              let metric = newsletterText("table." + field)
+              let dated = newsletterInstant(campaign["sentAt"].text)?.formatted(date: .abbreviated, time: .omitted) ?? ""
               LineMark(x: .value(newsletterText("table.campaign"), campaign["sentAt"].text.prefix(10).description),
-                       y: .value(newsletterText("performance.ofDelivered", ["count": delivered(campaign).formatted()]), rate(campaign, field)))
-                .foregroundStyle(by: .value(newsletterText("table.status"), newsletterText("performance." + field)))
+                       y: .value(metric, rate(campaign, field)))
+                .foregroundStyle(by: .value(newsletterText("table.status"), metric))
                 .symbol(.circle)
+                .accessibilityLabel(Text([campaign.label, dated, metric].filter { !$0.isEmpty }.joined(separator: ", ")))
+                .accessibilityValue(Text(rate(campaign, field).formatted(.percent.precision(.fractionLength(1)))))
             }
           }
         }.chartYAxis {
@@ -150,7 +164,7 @@ private struct NewsletterPerformance: View {
             AxisGridLine()
             AxisValueLabel { if let rate = value.as(Double.self) { Text(rate, format: .percent) } }
           }
-        }.frame(height: 190).accessibilityLabel(newsletterText("performance.trend"))
+        }.accessibilityLabel(newsletterText("performance.trend")).frame(height: 190)
       }
       Section(newsletterText("performance.ranked")) {
         let avgOpen = NewsletterMetrics.average("opened", in:sent)

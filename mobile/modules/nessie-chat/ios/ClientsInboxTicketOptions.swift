@@ -90,6 +90,7 @@ struct ClientsInboxTicketOptions: View {
         Button(inboxText("composer.attachFiles")) { uploading = true }.disabled(selection.uploading || selection.files.count >= 50)
         ForEach(selection.files, id: \.id) { item in
           Button { selection.files.removeAll { $0.id == item.id } } label: { Label(item["filename"].text, systemImage: "xmark.circle") }
+            .accessibilityLabel(L("Remove attachment") + ", " + item["filename"].text)
         }
       }
       if !error.isEmpty { Text(error).foregroundStyle(.red); Button(inboxText("tickets.retry")) { retry += 1 } }

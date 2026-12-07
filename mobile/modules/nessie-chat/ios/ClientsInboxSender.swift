@@ -1,12 +1,13 @@
 import SwiftUI
 
 struct ClientsInboxSender: View {
-  let api: ChatAPI
+  @ObservedObject var api: ChatAPI
   let id: String
   let sender: String
   let query: [String: String]
   let navigate: (String) -> Void
   @State private var page = ChatValue.null
+  @State private var admittedGrant: ClientsGrant?
   @State private var messages: [ChatValue] = []
   @State private var sources: [String: ChatValue] = [:]
   @State private var cursor = ""
@@ -25,6 +26,7 @@ struct ClientsInboxSender: View {
   @State private var requestKey = UUID()
   @State private var pending: [String: Any]?
   private var base: String { "/api/comms/conversations/" + inboxSegment(id) + "/sender" }
+  private var admitted: Bool { admittedGrant == ClientsGrant(api) && api.isActive }
   private var draft: ChatComposerDraft { api.drafts.composer(channel: "clients:sender:" + sender, thread: query["endpoint"]) }
   private var target: ChatValue? {
     let targets = page["replyTargets"].items
@@ -38,11 +40,11 @@ struct ClientsInboxSender: View {
   var body: some View {
     @Bindable var writing = draft
     List {
-      if page == .null && error.isEmpty { ProgressView() }
-      if !cursor.isEmpty || !activityCursors.isEmpty {
+      if (!admitted || page == .null) && error.isEmpty { ProgressView() }
+      if admitted && (!cursor.isEmpty || !activityCursors.isEmpty) {
         Button(inboxText("reader.earlierMessages")) { Task { await read(more: true) } }.disabled(busy)
       }
-      ForEach(timeline, id: \.id) { message in
+      ForEach(admitted ? timeline : [], id: \.id) { message in
         if message["conversationId"].text.isEmpty {
           if let activity = page["activities"].items.first(where: { $0["threadId"].text == message["threadId"].text }) {
             if message["restricted"].yes { Text(L("Restricted message")) }
@@ -60,14 +62,14 @@ struct ClientsInboxSender: View {
           sourceMessage(message)
         }
       }
-      ForEach(page["activities"].items, id: \.self) { activity in
+      ForEach(admitted ? page["activities"].items : [], id: \.self) { activity in
         Button(inboxText("agentLine.activity")) {
           navigate("/channels/" + inboxSegment(activity["channelId"].text) + "/threads/" + inboxSegment(activity["threadId"].text))
         }
       }
       if !error.isEmpty { Text(error).foregroundStyle(.red); Button(inboxText("tickets.retry")) { Task { await read() } } }
     }
-    .navigationTitle(page["sources"].items.first?["customerLabel"].text ?? inboxText("reader.title"))
+    .navigationTitle((admitted ? page["sources"].items.first?["customerLabel"].text : nil) ?? inboxText("reader.title"))
     .refreshable { await read() }
     .modifier(ClientsInboxLive(api: api, key: sender, interval: 10, refresh: { await read() }))
     .onAppear { restore() }
@@ -88,6 +90,7 @@ struct ClientsInboxSender: View {
               .disabled(busy || receipt == nil || writing.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
           } else { Text(inboxText("sender.noAgent")).font(.footnote) }
         }.padding().background(.regularMaterial)
+          .opacity(admitted ? 1 : 0).disabled(!admitted).accessibilityHidden(!admitted)
       }
     }
   }
@@ -114,7 +117,11 @@ struct ClientsInboxSender: View {
   }
 
   @MainActor private func read(more: Bool = false) async {
-    guard !busy else { return }
+    guard !busy, !more || admitted else { return }
+    let grant = ClientsGrant(api)
+    if !admitted {
+      messages = []; activityMessages = []; sources = [:]; cursor = ""; activityCursors = [:]
+    }
     busy = true
     defer { busy = false }
     var args = ["identityId": sender]
@@ -131,7 +138,7 @@ struct ClientsInboxSender: View {
       var visited = Set<String>()
       repeat {
         let result = try await api.get(inboxPath(base, args))
-        try Task.checkCancellation()
+        guard !Task.isCancelled, ClientsGrant(api) == grant, api.isActive else { return }
         if first && !more { page = result }
         first = false
         for source in result["sources"].items { nextSources[source.id] = source }
@@ -142,16 +149,18 @@ struct ClientsInboxSender: View {
       sources = nextSources
       messages = unique.values.sorted { ($0["occurredAt"].text, $0.id) < ($1["occurredAt"].text, $1.id) }
       cursor = following
+      admittedGrant = grant
       if !more && pending == nil { selected.removeAll { unique[$0] == nil } }
       try await readActivities(more: more)
       error = ""
     } catch {
-      guard !Task.isCancelled else { return }
+      guard !Task.isCancelled, ClientsGrant(api) == grant else { return }
       if inboxAccessLost(error) { page = .null; messages = []; activityMessages = []; sources = [:]; cursor = ""; activityCursors = [:] }
       self.error = error.localizedDescription
     }
   }
   @MainActor private func readActivities(more: Bool) async throws {
+    let grant = ClientsGrant(api)
     var unique: [String: ChatValue] = [:]
     var nextCursors: [String: String] = [:]
     for activity in page["activities"].items {
@@ -163,7 +172,7 @@ struct ClientsInboxSender: View {
       if !more || before != nil {
         repeat {
           let result = try await ChatTranscriptPage.read(api, thread: thread, root: nil, before: before)
-          try Task.checkCancellation()
+          guard !Task.isCancelled, ClientsGrant(api) == grant, api.isActive else { return }
           for item in result.messages where item["role"].text != "system" { collected[item.id] = item }
           before = result.cursor
         } while !more && collected.count < old.count && before.map({ visited.insert($0).inserted }) == true
@@ -187,7 +196,7 @@ struct ClientsInboxSender: View {
   }
 
   @MainActor private func request(_ target: ChatValue) async {
-    guard !busy, let receipt else { return }
+    guard admitted, !busy, let receipt else { return }
     busy = true
     var selection: [String: Any] = ["kind": selected.isEmpty ? "all" : "selected"]
     if !selected.isEmpty { selection["messageIds"] = selected }

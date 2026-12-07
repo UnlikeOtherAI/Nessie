@@ -110,12 +110,12 @@ struct ClientsOutreachPage: View {
         default: Text(reachText("r.batch.notFound"))
         }
       } else { Text(reachText("r.batch.notFound")) }
-    }.environment(\.reachDocumentNavigation, navigate).id(route).id(ObjectIdentifier(api.drafts))
+    }.environment(\.reachDocumentNavigation, navigate).id(parts?.path)
   }
 }
 
 struct ReachHome: View {
-  let api: ChatAPI
+  @ObservedObject var api: ChatAPI
   let parameters: [String: String]
   let navigate: (String) -> Void
   @State private var rows: [ChatValue] = []
@@ -124,9 +124,18 @@ struct ReachHome: View {
   @State private var loaded = false
   @State private var busy = false
   @State private var creating = false
-  @State private var usedDoor = false
+  @State private var createTemplate = false
+  @State private var usedDoor: String?
+  @State private var request = UUID()
+  @State private var loadedFor: ClientsReadKey?
+  @State private var rightsGrant: ClientsGrant?
   @State private var error = ""
   var templates: Bool { parameters["tab"] == "templates" }
+  private var key: ClientsReadKey { ClientsReadKey(grant: ClientsGrant(api), query: parameters) }
+  private var current: Bool { loadedFor == key }
+  private var canCreate: Bool {
+    rightsGrant == key.grant && (templates ? rights.writer : !rights.creators.isEmpty)
+  }
 
   var body: some View {
     List {
@@ -136,14 +145,17 @@ struct ReachHome: View {
         Text(reachText("r.table.label")).tag(false)
         Text(reachText("r.home.templatesTitle")).tag(true)
       }.pickerStyle(.segmented)
-      if templates ? rights.writer : !rights.creators.isEmpty {
-        Button(reachText(templates ? "t.list.new" : "r.home.newBatch")) { creating = true }
+      if canCreate {
+        Button(reachText(templates ? "t.list.new" : "r.home.newBatch")) {
+          createTemplate = templates
+          creating = true
+        }
       }
-      if !error.isEmpty {
+      if current && !error.isEmpty {
         ReachFailure(message: error) { Task { await load() } }
-      } else if !loaded { ProgressView() }
+      } else if !current || !loaded { ProgressView() }
       else if rows.isEmpty { Text(reachText(templates ? "t.list.firstTime.body" : "r.home.firstTime.body")) }
-      ForEach(rows, id: \.id) { row in
+      ForEach(current ? rows : [], id: \.id) { row in
         Button { navigate(reachHome + (templates ? "/templates/" : "/batches/") + row.id) } label: {
           VStack(alignment: .leading) {
             Text(row.label)
@@ -153,13 +165,16 @@ struct ReachHome: View {
           }
         }
       }
-      if !cursor.isEmpty { Button(reachText("r.home.more")) { Task { await load(more: true) } }.disabled(busy) }
+      if current && !cursor.isEmpty { Button(reachText("r.home.more")) { Task { await load(more: true) } }.disabled(busy) }
     }
     .navigationTitle(reachText(templates ? "r.home.templatesTitle" : "r.home.title"))
-    .task { await load() }.refreshable { await load() }
+    .task(id: key) {
+      if parameters["new"] != "1" { usedDoor = nil }
+      await load()
+    }.refreshable { await load() }
     .sheet(isPresented: $creating) {
       NavigationStack {
-        if templates {
+        if createTemplate {
           ReachTemplateCreate(api: api) { id in creating = false; navigate(reachHome + "/templates/" + id) }
         } else {
           ReachBatchForm(api: api, rights: rights, batch: .null, initialList: parameters["list"] ?? "",
@@ -168,28 +183,45 @@ struct ReachHome: View {
             navigate(reachHome + "/batches/" + batch.id)
           }
         }
-      }
+      }.disabled(rightsGrant != key.grant || (createTemplate ? !rights.writer : rights.creators.isEmpty))
     }
   }
 
   @MainActor private func load(more: Bool = false) async {
-    guard !busy else { return }
+    guard !more || !busy && current else { return }
+    let scope = key
+    let read = UUID()
+    request = read
     busy = true
-    defer { busy = false }
+    defer { if request == read { busy = false } }
     do {
       var filter = parameters.filter { ["conversationId", "recordId"].contains($0.key) }
       if more { filter["cursor"] = cursor }
-      let page = try await api.get(templates ? reachRoot + "/templates" : reachURL(reachRoot + "/batches", filter))
-      rights = try await ReachRights.read(api)
+      async let pageRead = api.get(templates ? reachRoot + "/templates" : reachURL(reachRoot + "/batches", filter))
+      async let rightsRead = ReachRights.read(api)
+      let (page, access) = try await (pageRead, rightsRead)
+      guard request == read, !Task.isCancelled, ClientsGrant(api) == scope.grant, api.isActive else { return }
+      rights = access
+      rightsGrant = scope.grant
       let next = page[templates ? "templates" : "rows"].items
       rows = more ? rows + next.filter { r in !rows.contains { $0.id == r.id } } : next
       cursor = page["meta"]["nextCursor"].text
       loaded = true
+      loadedFor = scope
       error = ""
-      if !templates && !usedDoor && parameters["new"] == "1" {
-        usedDoor = true
-        creating = !rights.creators.isEmpty
+      let door = parameters["list"] ?? ""
+      if !templates && usedDoor != door && parameters["new"] == "1" && !rights.creators.isEmpty {
+        usedDoor = door
+        createTemplate = false
+        creating = true
       }
-    } catch { rows = []; rights = ReachRights(); self.error = error.localizedDescription }
+    } catch {
+      guard request == read, !Task.isCancelled, ClientsGrant(api) == scope.grant else { return }
+      if !current || ReachOutboxEdit.denied(error) { rows = []; cursor = ""; loaded = false }
+      rights = ReachRights()
+      rightsGrant = nil
+      loadedFor = scope
+      self.error = error.localizedDescription
+    }
   }
 }
