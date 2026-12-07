@@ -4,7 +4,7 @@
     "text": [
       "U izborniku <strong>Admin › Finance › Poslodavci i odjeli</strong> dodajte poslodavca i odaberite njegovu državu prije unošenja pravnih podataka. U modulu <strong>Obrčun plata</strong> postavite datum važenja i navedite je li potrebna odobrenja drugog lica. Dodajte odjele i njihove šifre troškova.",
       "U odjeljku Administracija › Finansije › Pristup ovlašteni administrator tima ili administrator platforme bira člana tima i označava njegove uloge za obračun plata. Za odobravanje odaberite određene ili sve odjele. Za uklanjanje uloge uklonite oznaku i sačuvajte.",
-      "<strong>Menadžer za obračun plata</strong> priprema obračun plata. <strong>Odobravač obračuna plata</strong> pregleda odjele kojima je dodijeljen. Dodijelite obje uloge kada je potrebno i dajte odvojene dozvole za zadatke kao što je izvoz obračuna plata."
+      "<strong>Menadžer za obračun plata</strong> priprema obračun plata. <strong>Odobravač obračuna plata</strong> pregleda odjele kojima je dodijeljen. Dodijelite obje uloge kada je potrebno i dajte odvojene dozvole za zadatke kao što je izvoz obračuna plata. Ako ste jedini administrator tima, za podešavanje obračuna plata izričito sebi dodijelite ulogu rukovodioca obračuna. Vidljivost odjeljka Finansije ne daje pristup platama."
     ]
   },
   "financePayrollTime": {
@@ -37,14 +37,14 @@
       "U obračunu plata odaberite <strong>Pokreni obračun plata</strong> i izaberite poslodavca. Pregledajte predložene sedmične ili mjesečne datume i po potrebi prilagodite period i stvarni <strong>datum isplate plate</strong>. Za obračun plata u Ujedinjenom Kraljevstvu provjerite odvojeni <strong>Datum isplate za porez u UK</strong> koji se koristi za PAYE. Po potrebi izmijenite datum za PAYE.",
       "Otvorite zapis svake osobe da pregledate zarade, odbitke i doprinose poslodavca. Kada unosite iznose ručno, zabilježite izvor. Da biste koristili konfigurisanu redovnu stavku, odaberite <strong>Dodaj redovnu stavku plate</strong>, izaberite stavku i unesite njen iznos.",
       "Otvorite <strong>Šta se promijenilo</strong> da uporedite isplaćeni iznos sa prethodnim završenim obračunom za istog poslodavca i valutu. Otvorite <strong>Ukupno</strong> za međuzbirove po odjelima. Pregled sadrži samo osobe i ukupne iznose kojima možete pristupiti.",
-      "Prije odobravanja uključite sve osobe koje ispunjavaju uvjete za obračun ili zabilježite razlog za svako izuzimanje. Kada nekoga izostavite iz obračuna, navedite da li za taj period ne pripada nikakva naknada ili će biti plaćen kasnije i dodajte bilješku. Odložena naknada ostaje u Zahtijeva pažnju dok završen obračun ne obuhvati te datume i ne uključi tu osobu.",
+      "Prije odobravanja uključite sve osobe koje ispunjavaju uvjete za obračun ili zabilježite razlog za svako izuzimanje. Kada nekoga izostavite iz obračuna, navedite da li za taj period ne pripada nikakva naknada ili će biti plaćen kasnije i dodajte bilješku. Provjerite odgođenu platu za izvorni obračunski period. Prije novog obračuna provjerite preklapaju li se datumi.",
       "Slijedite pravilo odobravanja obračuna. Završite obračun da biste izdali platne liste. Da ispravite završen obračun, otvorite ga i kreirajte korekciju za razliku."
     ],
     "after": [
       "Otvorite <strong>Zahtijeva pažnju</strong> na stranici Obračun plata da pronađete obračune koje možete odobriti ili završiti. Kada obračun zahtijeva drugog odobravača, zamolite drugu osobu s ulogom za odobravanje obračuna plata da ga pregleda.",
       "Da ispravite ranije uvjete, otvorite osobin <strong>Ugovor</strong> i odaberite <strong>Ispravi grešku</strong>. Odaberite verziju, unesite tačne podatke i navedite razlog. Pregledajte zaključane obračune plata navedene tamo. Za završeni obračun odaberite <strong>Priprevi korekciju</strong> da otvorite nacrt za razliku.",
-      "Nakon isplate izvan Nessieja otvorite <strong>Plaćanja</strong> u završenom obračunu i odaberite <strong>Označi kao plaćeno</strong>. Uklonite ljude kojima još niste platili. Unesite datum i mjesto odakle ste platili, zatim dodajte referencu plaćanja ako je imate i sačuvajte. Da poništite zapis, navedite razlog. Original ostaje u Historiji.",
-      "Koristite svoje uobičajene pružaoce usluga obračuna plata ili proces predaje kako biste podnijeli prijave."
+      "Nakon isplate izvan Nessieja otvorite <strong>Plaćanja</strong> u završenom obračunu i odaberite <strong>Označi kao plaćeno</strong>. Uklonite ljude kojima još niste platili. Unesite datum i mjesto odakle ste platili, zatim dodajte referencu plaćanja ako je imate i sačuvajte. Da poništite zapis, navedite razlog. Original ostaje u Historiji. Za datum uplate vrijedi vremenska zona izvještavanja finansijske knjige. Dok je ne podesite, koristi se UTC.",
+      "Za 27 zemalja EU i Ujedinjeno Kraljevstvo izvezite radne dokumente za računovođu. Ako izvoz uključuje i vašu platu, potvrdite svoj identitet. Koristite svoje uobičajene pružaoce usluga obračuna plata ili proces predaje kako biste podnijeli prijave."
     ]
   },
   "teamFinance": {

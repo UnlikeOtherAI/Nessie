@@ -4,7 +4,7 @@
     "text": [
       "V razdelku <strong>Skrbnik › Finance › Delodajalci in oddelki</strong> dodajte delodajalca in pred vnosom njegovih zakonskih podatkov izberite njegovo državo. V razdelku <strong>Obračun plač</strong> nastavite datum začetka veljavnosti in določite, ali mora drugo osebo odobriti. Dodajte oddelke in njihove šifre stroškov.",
       "V razdelku Skrbništvo › Finance › Dostop pooblaščeni skrbnik ekipe ali skrbnik platforme izbere člana ekipe in označi njegove vloge za obračun plač. Za odobritve izberite posamezne ali vse oddelke. Za odvzem vloge odstranite kljukico in shranite.",
-      "<strong>Skrbnik obračuna plač</strong> pripravi obračun. <strong>Odobritelj obračuna plač</strong> pregleda plače dodeljenih oddelkov. Po potrebi dodelite obe vlogi in ločena dovoljenja za opravila, kot je izvoz obračuna plač."
+      "<strong>Skrbnik obračuna plač</strong> pripravi obračun. <strong>Odobritelj obračuna plač</strong> pregleda plače dodeljenih oddelkov. Po potrebi dodelite obe vlogi in ločena dovoljenja za opravila, kot je izvoz obračuna plač. Če ste edini skrbnik ekipe, si za nastavitev obračuna plač izrecno dodelite vlogo vodje obračuna plač. Vidnost razdelka Finance ne omogoča dostopa do plač."
     ]
   },
   "financePayrollTime": {
@@ -37,14 +37,14 @@
       "V modulu Obračun plač izberite <strong>Začni obračun plač</strong> in izberite delodajalca. Preverite predlagane tedenske ali mesečne datume ter po potrebi prilagodite obdobje in dejanski <strong>datum izplačila</strong>. Za obračun plač za Veliko Britanijo preverite ločen <strong>datum izplačila za davke v Združenem kraljestvu</strong>, ki se uporablja za PAYE. Po potrebi spremenite datum za PAYE.",
       "Odprite evidenco vsake osebe in preverite prejemke, odtegljaje ter prispevke delodajalca. Pri ročnem vnašanju zneskov navedite vir. Če želite uporabiti nastavljen redni element, izberite <strong>Dodaj redni element plače</strong>, izberite element in vnesite njegov znesek.",
       "Odprite <strong>Kaj se je spremenilo</strong> za primerjavo neto plače s predhodnim zaključenim obračunom za istega delodajalca in valuto. Odprite <strong>Skupne vsote</strong> za vmesne seštevke po oddelkih. Pregled zajema le osebe in skupne vsote, do katerih imate dostop.",
-      "Pred odobritvijo vključite vse upravičene osebe ali zabeležite razlog za vsako izključitev. Ko koga izpustite iz obračuna, navedite, ali za to obdobje ne pripada nobena plača ali mu bo plačano pozneje, ter dodajte opombo. Odložena plača ostane v Zahteva pozornost, dokončno ni izveden obračun, ki pokriva ta datuma in vsebuje to osebo.",
+      "Pred odobritvijo vključite vse upravičene osebe ali zabeležite razlog za vsako izključitev. Ko koga izpustite iz obračuna, navedite, ali za to obdobje ne pripada nobena plača ali mu bo plačano pozneje, ter dodajte opombo. Odloženo izplačilo preverite za prvotno obračunsko obdobje. Pred novim obračunom preverite, ali se datumi prekrivajo.",
       "Upoštevajte pravilo odobravanja obračuna plač. Obračun zaključite, da izdate plačilne liste. Če želite popraviti zaključen obračun, ga odprite in ustvarite popravek za razliko."
     ],
     "after": [
       "Na strani za plače odprite <strong>Zahteva pozornost</strong> in poiščite obračune, ki jih lahko odobrite ali dokončate. Če mora obračun odobriti še nekdo, prosite osebo z vlogo odobritelja.",
       "Za popravek prejšnjih pogojev odprite razdelek <strong>Plača in pogodba</strong> in izberite <strong>Popravi napako</strong>. Izberite različico, vnesite pravilne podatke in navedite razlog. Preglejte navedene zaklenjene obračune. V dokončanem obračunu izberite <strong>Pripravi popravek</strong> in odprite osnutek za razliko.",
-      "Po izplačilu zunaj Nessie odprite <strong>Plačila</strong> v dokončanem obračunu in izberite <strong>Označi kot plačano</strong>. Odstranite osebe, ki jih še niste plačali. Vnesite datum in kraj, od koder ste plačali, nato dodajte sklic plačila, če ga imate, in shranite. Če želite razveljaviti zapis, navedite razlog. Izvirnik ostane v Zgodovini.",
-      "Za oddajo prijav uporabite svojega običajnega ponudnika obračuna plač ali postopek oddaje."
+      "Po izplačilu zunaj Nessie odprite <strong>Plačila</strong> v dokončanem obračunu in izberite <strong>Označi kot plačano</strong>. Odstranite osebe, ki jih še niste plačali. Vnesite datum in kraj, od koder ste plačali, nato dodajte sklic plačila, če ga imate, in shranite. Če želite razveljaviti zapis, navedite razlog. Izvirnik ostane v Zgodovini. Za datum plačila velja časovni pas poročanja finančne knjige. Do nastavitve se uporablja UTC.",
+      "Za 27 držav EU in Združeno kraljestvo izvozite delovno dokumentacijo za računovodjo. Če izvoz zajema tudi vašo plačo, potrdite svojo identiteto. Za oddajo prijav uporabite svojega običajnega ponudnika obračuna plač ali postopek oddaje."
     ]
   },
   "teamFinance": {
