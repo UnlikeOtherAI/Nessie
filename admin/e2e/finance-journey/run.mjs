@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { chooseDraftTab } from '../finance-drafts/journeys.mjs'
+import { verifyReturnedReceipt } from './employee-receipt-resend.mjs'
 import { verifyReceiptLines } from './receipt-lines.mjs'
 import { verifyStatementPeriod } from './statement-period.mjs'
 
@@ -106,4 +107,5 @@ try {
       throw error
     } finally { await context.close() }
   }
+  await verifyReturnedReceipt(browser, origin)
 } finally { await browser.close() }

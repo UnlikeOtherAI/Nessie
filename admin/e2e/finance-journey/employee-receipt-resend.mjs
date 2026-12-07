@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+
+/** Exercise a returned form across a real page reload, under separate employee and bookkeeper sessions. */
+export async function verifyReturnedReceipt(browser, origin) {
+  const employee = await browser.newContext()
+  const bookkeeper = await browser.newContext()
+  employee.setDefaultTimeout(45_000)
+  bookkeeper.setDefaultTimeout(45_000)
+  try {
+    const page = await employee.newPage()
+    const review = await bookkeeper.newPage()
+    await page.goto(origin + '/api/finance-journey/employee')
+    await page.waitForURL(origin + '/finance')
+    await page.getByRole('link', { name: 'My pay and expenses', exact: true }).click()
+    await page.getByRole('button', { name: 'Add receipt', exact: true }).click()
+    const label = 'Site visit ' + randomUUID()
+    const corrected = label + ' by train'
+    const form = page.locator('main form')
+    await form.getByLabel(/^Original file/).setInputFiles({ name: 'train.pdf', mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.4\n' + label + '\n') })
+    await form.getByLabel(/^Description/).fill(label)
+    await form.getByLabel(/^Date/).fill('2026-11-10')
+    await form.getByLabel(/^Currency/).selectOption('GBP')
+    await form.getByLabel(/^Amount/).fill('18.30')
+    await form.getByLabel('Who paid?').selectOption('employee')
+    await form.getByRole('button', { name: 'Send to bookkeeping' }).click()
+    await page.waitForURL(url => /\/finance\/live\/me\/receipts\/[0-9a-f-]{36}$/.test(url.pathname))
+    const id = new URL(page.url()).pathname.split('/').pop()
+
+    await review.goto(origin + '/api/finance-journey/start')
+    await review.waitForURL(origin + '/finance')
+    await review.goto(origin + '/finance/live/cash/receipts?tab=review&submission=' + id)
+    await review.getByRole('button', { name: 'Return for correction' }).click()
+    const returnForm = review.locator('main form')
+    await returnForm.getByLabel('What needs correcting?').fill('Specify the journey.')
+    await returnForm.getByRole('button', { name: 'Return for correction' }).click()
+    await returnForm.waitFor({ state: 'detached' })
+
+    await page.reload()
+    const description = form.getByLabel(/^Description/)
+    await description.fill(corrected)
+    await form.getByLabel('Who paid?').focus()
+    await page.reload()
+    await description.waitFor()
+    assert.equal(await description.inputValue(), corrected)
+    const request = page.waitForRequest(r => r.method() === 'POST' && new URL(r.url()).pathname.endsWith('/' + id + '/resend'))
+    await form.getByRole('button', { name: 'Send to bookkeeping' }).click()
+    assert.equal((await request).postDataJSON().facts.label, corrected)
+    await page.locator('main dd').filter({ hasText: corrected }).waitFor()
+    await review.reload()
+    await review.locator('main dd').filter({ hasText: corrected }).waitFor()
+  } finally {
+    await Promise.all([employee.close(), bookkeeper.close()])
+  }
+}
