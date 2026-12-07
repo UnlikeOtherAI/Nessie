@@ -20,7 +20,7 @@ class QueueSelection(unittest.TestCase):
             CREATE TABLE action_task(runner_id, repo_id);
             CREATE TABLE action_run(id, repo_id, workflow_id, ref, commit_sha, trigger_event,
                                     is_fork_pull_request, need_approval, event DEFAULT 'push', started DEFAULT 0);
-            CREATE TABLE action_run_job(id, run_id, handle, runs_on, updated, status, task_id, job_id);
+            CREATE TABLE action_run_job(id, run_id, handle, runs_on, updated, status, task_id, job_id, attempt);
             INSERT INTO repository VALUES (1, 'UnlikeOtherAI', 'nessie'), (2, 'other', 'nessie');
             INSERT INTO issue VALUES (10, 0);
             INSERT INTO pull_request VALUES (6, 'feature', 10, 1, 1);
@@ -31,7 +31,7 @@ class QueueSelection(unittest.TestCase):
         self.db.execute("INSERT INTO action_run VALUES (?, ?, ?, 'refs/heads/feature', ?, 'push', ?, 0, 'push', 0)",
                         (number, repo, workflow, str(number), fork))
         handle = UUID(int=number)
-        self.db.execute("INSERT INTO action_run_job VALUES (?, ?, ?, ?, ?, 5, 0, 'lint')",
+        self.db.execute("INSERT INTO action_run_job VALUES (?, ?, ?, ?, ?, 5, 0, 'lint', 1)",
                         (number, number, str(handle), f'["{platform}"]', number))
         return handle
 
@@ -66,6 +66,8 @@ class QueueSelection(unittest.TestCase):
         self.db.execute("UPDATE action_run SET started=1 WHERE id=1")
         self.assertEqual(selectors["main_job"](self.db, candidates), old)
         self.assertEqual(selectors["main_job"](self.db, ["2"]), newest)
+        self.db.execute("UPDATE action_run_job SET attempt=2 WHERE id=2")
+        self.assertEqual(selectors["main_job"](self.db, candidates), newest)
         self.db.execute("UPDATE action_run_job SET status=2 WHERE id=1")
         self.assertEqual(selectors["main_job"](self.db, candidates), newest)
 
