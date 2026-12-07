@@ -260,6 +260,7 @@ export const ConnectedMailThreadsQuerySchema = z.object({
   filter: ConnectedMailThreadFilterSchema.optional(),
   from: z.string().trim().min(1).max(200).optional(),
   to: z.string().trim().min(1).max(200).optional(),
+  subject: z.string().trim().min(1).max(200).optional(),
   since: z.string().trim().min(1).max(40).optional(),
   before: z.string().trim().min(1).max(40).optional(),
   unreadOnly: z.union([
@@ -276,6 +277,7 @@ export const ConnectedMailUnifiedThreadsQuerySchema = z.object({
   filter: ConnectedMailThreadFilterSchema.optional(),
   from: z.string().trim().min(1).max(200).optional(),
   to: z.string().trim().min(1).max(200).optional(),
+  subject: z.string().trim().min(1).max(200).optional(),
   since: z.string().trim().min(1).max(40).optional(),
   before: z.string().trim().min(1).max(40).optional(),
   pageSize: z.coerce.number().int().min(10).max(100).default(25),
@@ -377,8 +379,16 @@ export type ConnectedMailboxSendInput = z.infer<typeof ConnectedMailboxSendInput
 export const ConnectedMailGmailDraftSendInputSchema = z.object({
   draftId: z.string().uuid(),
   expectedFingerprint: z.string().min(1).max(200),
+  holdMs: z.number().int().min(0).max(60_000).optional(),
 }).strict()
 export type ConnectedMailGmailDraftSendInput = z.infer<typeof ConnectedMailGmailDraftSendInputSchema>
+
+export const ConnectedMailMicrosoftDraftSendInputSchema = z.object({
+  draftId: z.string().uuid(),
+  expectedFingerprint: z.string().min(1).max(200).optional(),
+  holdMs: z.number().int().min(0).max(60_000).optional(),
+}).strict()
+export type ConnectedMailMicrosoftDraftSendInput = z.infer<typeof ConnectedMailMicrosoftDraftSendInputSchema>
 
 /** An explicit human-open write, separate from provider PEEK reads. */
 export const ConnectedMailMarkReadInputSchema = z.object({
