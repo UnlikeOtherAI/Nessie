@@ -176,5 +176,7 @@
   "runPeopleCount_one": "{{count}} persona",
   "runPeopleCount_other": "{{count}} persone",
   "leftOutCount_one": "{{count}} esclusa",
-  "leftOutCount_other": "{{count}} escluse"
+  "leftOutCount_other": "{{count}} escluse",
+  "overlapAmounts": "Importi in un’altra elaborazione",
+  "overlapReview": "Per questa persona sono presenti importi in un’altra elaborazione che copre parte dello stesso periodo. Verifica quell’elaborazione prima di escludere la persona da questa."
 }

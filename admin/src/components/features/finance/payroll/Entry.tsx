@@ -50,7 +50,9 @@ export function PersonRun({ run, workerId, session }: { run: PayrollDetail;
   const display = participant ?? prior
   const number = display ? payrollPersonLabel(display) : undefined
   const [choice, setChoice] = useState<ParticipationChoice | null>(null)
-  const editable = session.home.allowedCommands.includes('entry') && run.status === 'draft' && !excluded
+  const overlaps = run.overlappingPay?.filter(p => p.employeeId === workerId) ?? []
+  const editable = session.home.allowedCommands.includes('entry') && run.status === 'draft'
+    && !excluded && !overlaps.length
   const openFollowUp = session.home.periods.find(p => !p.correctsPeriodId && p.status !== 'finalized'
     && p.employerId === run.employerId && p.startOn === run.startOn && p.endOn === run.endOn
     && p.currency === run.currency)
@@ -70,7 +72,13 @@ export function PersonRun({ run, workerId, session }: { run: PayrollDetail;
       {prior && <Section title={t('openOriginal')}><PayLines entry={prior} currency={run.currency} /></Section>}
       {editing && editable ? <EntryForm run={run} entry={entry} employeeId={workerId} session={session}
         close={() => setEditing(false)} /> : <>
-        {entry ? <PayLines entry={entry} currency={run.currency} /> : <p>{t(excluded ? 'excluded' : 'needsAmounts')}</p>}
+        {entry ? <PayLines entry={entry} currency={run.currency} /> : overlaps.length ? <>
+          <p>{t('overlapReview')}</p>
+          {overlaps.map(other => <button key={other.periodId} className={button}
+            onClick={() => { void open(runPath(other.periodId) + '/people/' + encodeURIComponent(workerId)) }}>
+            {date(other.startOn)} – {date(other.endOn)}
+          </button>)}
+        </> : <p>{t(excluded ? 'excluded' : 'needsAmounts')}</p>}
         {editable && !run.correctsPeriodId && <Calculation run={run} workerId={workerId} session={session} />}
       </>}
       {person && <button className={button} onClick={() => { void open(personPath(workerId) + '?tab=tax') }}>{t('tax')}</button>}

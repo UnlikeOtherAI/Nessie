@@ -176,5 +176,7 @@
   "runPeopleCount_one": "{{count}} Person",
   "runPeopleCount_other": "{{count}} Personen",
   "leftOutCount_one": "{{count}} ausgelassen",
-  "leftOutCount_other": "{{count}} ausgelassen"
+  "leftOutCount_other": "{{count}} ausgelassen",
+  "overlapAmounts": "Beträge in einem anderen Lauf",
+  "overlapReview": "Für diese Person sind in einem anderen Lohnlauf für einen überlappenden Zeitraum Beträge erfasst. Prüfen Sie diesen Lauf, bevor Sie die Person hier ausnehmen."
 }

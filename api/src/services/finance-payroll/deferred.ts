@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client'
+import { Prisma, type PayrollPeriod } from '@prisma/client'
 import type { PayrollCommand } from '@nessie/schemas/finance-payroll-records'
 import { conflict } from './records.js'
 
@@ -40,4 +40,18 @@ export async function validateRunDates(tx: Tx, bookId: string, command: Extract<
   if (!matching.some(p => p.id === periodId && p.status === 'finalized')
     || !(await deferredPayroll(tx, bookId, periodId)).some(p => p.employeeId === employeeId)) return conflict()
   if (matching.some(p => p.status !== 'finalized')) return conflict()
+}
+
+export function overlappingOrdinaryRuns(period: PayrollPeriod) {
+  return { bookId: period.bookId, employerId: period.employerId, id: { not: period.id }, correctsPeriodId: null,
+    startOn: { lte: period.endOn }, endOn: { gte: period.startOn } }
+}
+
+export async function overlappingPay(tx: Tx, period: PayrollPeriod, employeeIds: string[]) {
+  if (!employeeIds.length) return []
+  const entries = await tx.payrollEntry.findMany({ where: { employeeId: { in: employeeIds },
+    period: overlappingOrdinaryRuns(period) }, orderBy: [{ period: { startOn: 'asc' } }, { periodId: 'asc' }],
+    select: { employeeId: true, period: { select: { id: true, startOn: true, endOn: true } } } })
+  return entries.map(({ employeeId, period: other }) => ({ employeeId, periodId: other.id,
+    startOn: other.startOn.toISOString().slice(0, 10), endOn: other.endOn.toISOString().slice(0, 10) }))
 }

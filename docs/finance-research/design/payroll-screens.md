@@ -198,9 +198,11 @@ Details used   Tax and insurance details as of 30 April 2027                    
 - What happens next: nothing is carried forward and no payslip is issued for that period.
   "Will be paid later" stays under Payroll › Needs attention until a finished run for those
   dates includes them; the row opens this page, whose one button is **Start a pay run for this
-  period**. A person is expected in a run only when they have terms in the period, are not
-  left out, and have no amounts in another ordinary run for overlapping dates. A correction
-  cannot add somebody who was left out.
+  period**. The run expects each person with applicable terms for that employer and
+  currency. A finished ordinary run for the same work dates satisfies that requirement for the
+  people it paid. When another ordinary run already contains amounts for overlapping dates,
+  People opens that run for review. The preparer records a reason to leave the person out of
+  this run, or resolves the other draft first. A correction cannot add somebody who was left out.
 - **Needs details** state replaces the lines with a list: "To work out Marek's pay we need:
   HMRC tax code · National Insurance category" and two buttons: **Enter the details** (opens
   the form at those fields) and **Enter amounts by hand**.

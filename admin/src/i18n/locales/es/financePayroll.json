@@ -176,5 +176,7 @@
   "runPeopleCount_one": "{{count}} persona",
   "runPeopleCount_other": "{{count}} personas",
   "leftOutCount_one": "{{count}} fuera",
-  "leftOutCount_other": "{{count}} fuera"
+  "leftOutCount_other": "{{count}} fuera",
+  "overlapAmounts": "Importes en otra nómina",
+  "overlapReview": "Esta persona tiene importes en otra nómina que abarca parte de este período. Revise esa nómina antes de dejarla fuera de esta."
 }

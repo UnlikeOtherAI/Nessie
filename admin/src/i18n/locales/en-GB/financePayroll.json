@@ -176,5 +176,7 @@
   "runPeopleCount_one": "{{count}} person",
   "runPeopleCount_other": "{{count}} people",
   "leftOutCount_one": "{{count}} left out",
-  "leftOutCount_other": "{{count}} left out"
+  "leftOutCount_other": "{{count}} left out",
+  "overlapAmounts": "Amounts in another run",
+  "overlapReview": "This person has amounts in another run for overlapping dates. Check that run before leaving them out here."
 }

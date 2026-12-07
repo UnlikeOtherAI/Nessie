@@ -3,7 +3,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { EmployerDetailsSchema } from '@nessie/schemas/finance-payroll-setup'
 import { nextPayrollPeriod } from '../payroll-setup/schedule.js'
-import { deferredPayroll } from './deferred.js'
+import { deferredPayroll, overlappingPay } from './deferred.js'
 import { departmentPeriods } from './participation-scope.js'
 import { canSignRun, runParticipation } from './participation.js'
 import { payrollReview } from './review.js'
@@ -130,11 +130,12 @@ export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionCon
         signed: period.approvals.filter(a => a.version === period.version).map(a => a.groupKey),
         outstanding: outstandingPeople.length, entryCount: period._count.entries + excludedPeople.length, permitted: grants.has('runApprove') })
       const mayEdit = limit === null && grants.has('runEdit') && grants.has('peopleView')
+      const overlaps = mayEdit ? await overlappingPay(tx, period, outstandingPeople.map(p => p.employeeId)) : []
       const review = await payrollReview(tx, period, entries, limit, mayEdit)
       const payment = period.status === 'finalized' ? await paymentRecord(tx, period, limit === null) : null
       return PayrollDetailSchema.parse({ ...periodRecord(period), ...(limit !== null && { reason: null }), ...review,
         ...decision, paymentRecord: payment, canManageApprovalSettings: limit === null && grants.has('setupView') && grants.has('setupAdmin'),
-        entries, outstandingPeople, excludedPeople, participationHistory,
+        entries, outstandingPeople, excludedPeople, participationHistory, overlappingPay: overlaps,
         outsideDepartmentCount: period._count.entries - entries.length })
     }, { isolationLevel: 'RepeatableRead' })
     await recheckPayrollLimit(db, actor, limit, finalized)

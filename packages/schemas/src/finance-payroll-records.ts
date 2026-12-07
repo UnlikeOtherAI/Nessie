@@ -74,6 +74,7 @@ export const PayrollParticipationEventSchema = participant.extend({ version, exc
 export const PayrollDetailSchema = PayrollPeriodSchema.extend({
   entries: z.array(reviewEntry),
   paymentRecord: paymentRecord.nullable(),
+  overlappingPay: z.array(z.object({ employeeId: id, periodId: id, startOn: date, endOn: date })).optional(),
   outstandingPeople: z.array(participant), excludedPeople: z.array(participant),
   participationHistory: z.array(PayrollParticipationEventSchema),
   regularItems: PayrollSettingsSchema.shape.regularItems,

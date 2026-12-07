@@ -182,5 +182,7 @@
   "runPeopleCount_few": "{{count}} osoby",
   "runPeopleCount_many": "{{count}} osoby",
   "leftOutCount_few": "{{count}} vynechány",
-  "leftOutCount_many": "{{count}} vynecháno"
+  "leftOutCount_many": "{{count}} vynecháno",
+  "overlapAmounts": "Částky v jiném zpracování mezd",
+  "overlapReview": "Tato osoba má zadané částky v jiném zpracování mezd za překrývající se období. Než ji zde vynecháte, zkontrolujte druhé zpracování."
 }
