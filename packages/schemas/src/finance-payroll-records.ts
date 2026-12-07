@@ -1,3 +1,4 @@
+import { TimeLineSourceSchema } from './finance-payroll-time.js'
 import { z } from 'zod'
 import { FinanceAmountSchema, FINANCE_CURRENCY_PRECISION, FinanceCurrencySchema,
   FinanceNonnegativeAmountSchema } from './finance-money.js'
@@ -45,7 +46,7 @@ const source = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('calculated'), rulesVersion: text(200),
     evidenceDigest: z.string().regex(/^[a-f0-9]{64}$/) }).strict(),
 ])
-export const PayrollEntrySchema = entry.extend({ id, termId: id, employeeNumber, source, gross: FinanceAmountSchema,
+export const PayrollEntrySchema = entry.extend({ lines: z.array(line.extend({ time: TimeLineSourceSchema.optional() })).min(1).max(2048), id, termId: id, employeeNumber, source, gross: FinanceAmountSchema,
   net: FinanceAmountSchema, employerLiability: FinanceAmountSchema })
 export const PayrollDetailSchema = PayrollPeriodSchema.extend({ entries: z.array(PayrollEntrySchema),
   canApprove: z.boolean() })
@@ -62,7 +63,7 @@ export const PayrollPayslipSchema = z.object({
   term: terms.extend({ id }), entry: PayrollEntrySchema, basis: z.enum(['staff_entered', 'calculated', 'provider_import']),
 }).strict()
 export type PayrollPeriod = z.infer<typeof PayrollPeriodSchema>
-export type PayrollLine = z.infer<typeof line>
+export type PayrollLine = z.infer<typeof PayrollEntrySchema>['lines'][number]
 export type PayrollPayslip = z.infer<typeof PayrollPayslipSchema>
 export type PayrollHome = z.infer<typeof PayrollHomeSchema>
 export type PayrollDetail = z.infer<typeof PayrollDetailSchema>
