@@ -69,13 +69,14 @@ export function OwnPayslips({ query }: { query: ReturnType<typeof useOwnPayslips
       <Input style={{ maxWidth: '9rem' }} mono inputMode="numeric" pattern="[0-9]{6}" maxLength={6}
         required value={second} onChange={e => setSecond(e.target.value)} />
     </FormField>}
-    <button disabled={busy} style={{ minHeight: 44 }}
-      className="admin-button admin-button-primary justify-self-start max-[399px]:w-full">
-      {t(challenge ? 'employee.verify' : 'employee.sendCode')}
-    </button>
-    {challenge && <button type="button" disabled={busy}
-      className="justify-self-start text-sm text-[color:var(--accent)] underline underline-offset-2"
-      onClick={() => { void confirm(true) }}>{t('employee.resend')}</button>}
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <button disabled={busy} style={{ minHeight: 44 }} className="admin-button admin-button-primary max-[399px]:w-full">
+        {t(challenge ? 'employee.verify' : 'employee.sendCode')}
+      </button>
+      {challenge && <button type="button" disabled={busy}
+        className="min-h-11 text-sm text-[color:var(--accent)] underline underline-offset-2"
+        onClick={() => { void confirm(true) }}>{t('employee.resend')}</button>}
+    </div>
     {failed && <p role="alert">{t('employee.verificationError')}</p>}
   </form>
 }
