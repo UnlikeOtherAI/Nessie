@@ -4,7 +4,7 @@ import { canonicalExecutorJson } from '@nessie/schemas'
 import { FinanceAmountSchema } from '@nessie/schemas/finance-money'
 import { PayrollCurrencySchema, PAYROLL_PRECISION, type PayrollCurrency, PayrollEntrySchema, PayrollPayslipSchema,
   PayrollPeriodSchema,
-  type PayrollLine, type PayrollPayslip } from '@nessie/schemas/finance-payroll-records'
+  type PayrollLine } from '@nessie/schemas/finance-payroll-records'
 import { decimalUnits, formatFinanceUnits } from '../finance-money/exact.js'
 
 type PayrollFailure = 'not_found' | 'incomplete' | 'exclusion_has_time' | 'invalid' | 'conflict' | 'integrity' | 'second_approver' | 'time_department_change' | 'own_payslip'

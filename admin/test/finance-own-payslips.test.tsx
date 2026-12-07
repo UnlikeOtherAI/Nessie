@@ -19,7 +19,8 @@ test('payslips separate requesting a code, optional authenticator entry and a ve
   const data = { rows: [], available: true, organizationId: 'org', teamId: 'team', verifiedUntil: null }
   const render = async (payload: ComponentProps<typeof OwnPayslips>['query']['data']) => {
     const query = { data: payload, canUse: () => true, isError: false } as ComponentProps<typeof OwnPayslips>['query']
-    await act(async () => root.render(h(ApiClientProvider, { client: api }, h(MemoryRouter, null, h(OwnPayslips, { query })))))
+    const page = h(MemoryRouter, null, h(OwnPayslips, { query }))
+    await act(async () => root.render(h(ApiClientProvider, { client: api }, page)))
   }
   try {
     await render(data)

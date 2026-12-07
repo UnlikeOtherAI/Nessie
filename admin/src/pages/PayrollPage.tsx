@@ -1,6 +1,6 @@
 import { useLocation, useParams } from 'react-router-dom'
-import { ownPayrollSlipRefusal, payrollApi, payrollId, payrollPath, runPath, usePayrollAccess, usePayrollHome, usePayrollRun,
-  usePayrollSlip } from '../facades/finance-payroll/api'
+import { ownPayrollSlipRefusal, payrollApi, payrollId, payrollPath, runPath, usePayrollAccess, usePayrollHome,
+  usePayrollRun, usePayrollSlip } from '../facades/finance-payroll/api'
 import { useFinancePageAdmission } from '../facades/finance-page-read'
 import { PayrollPeople } from '../components/features/finance/payroll/People'
 import { PayrollRuns, RunReview } from '../components/features/finance/payroll/Runs'
