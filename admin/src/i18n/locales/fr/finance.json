@@ -1624,6 +1624,8 @@
     },
     "reviewUpdatedBill": "Vérifier la facture mise à jour",
     "actions": "Actions",
+    "billsTab": "Factures",
+    "unpaidBills": "Factures impayées",
     "bills": "Factures fournisseurs",
     "billDetailsLabel": "Facture fournisseur",
     "billDetails": "Détails de la facture",

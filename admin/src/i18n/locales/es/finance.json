@@ -1624,6 +1624,8 @@
     },
     "reviewUpdatedBill": "Revisar la factura actualizada",
     "actions": "Acciones",
+    "billsTab": "Facturas",
+    "unpaidBills": "Facturas pendientes",
     "bills": "Facturas de proveedores",
     "billDetailsLabel": "Factura de proveedor",
     "billDetails": "Detalles de la factura",

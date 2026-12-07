@@ -94,6 +94,8 @@
     "categoryChange": "Choisissez une autre catégorie, puis sélectionnez « {{save}} ». Si la dépense est répartie entre plusieurs catégories, ouvrez sa transaction et utilisez « {{edit}} »."
   },
   "suppliers": {
+    "unpaid": "Consultez les factures impayées de tous les fournisseurs de votre équipe, par ordre d’échéance.",
+    "dueRange": "Filtrez par date d’échéance pour voir le total dû dans chaque devise sur la période.",
     "summary": "Les personnes et entreprises que l’équipe paie.",
     "add": "Saisissez « {{name}} » et, si utile, « {{reference}} ».",
     "open": "Affiche les factures du fournisseur et le reste à payer."

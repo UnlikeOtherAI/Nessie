@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "See unpaid supplier bills by due date",
+  "changes": ["Open Finance › Suppliers › Bills to see what your team owes. Filter by due date to see the total in each currency and select a bill to review its source, credits and payments."]
+}

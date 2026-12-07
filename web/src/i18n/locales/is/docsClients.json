@@ -67,6 +67,7 @@
   "financeSupplierBills": {
     "title": "Fylgjast með reikningum og greiðslum birgja",
     "steps": [
+      "Opnaðu Reikninga undir Birgjar til að sjá ógreidda reikninga í gjalddagaröð. Síaðu eftir gjalddaga til að sjá heildarskuld tímabilsins í hverri mynt. Veldu reikning til að skoða nánar.",
       "Notaðu sérstaka tilvísun fyrir hvern birgi með sama nafni.",
       "Opnið <strong>Fjármál</strong> › <strong>Birgjar</strong>, veljið birgjann og notið <strong>Vista reikning</strong>. Sláið inn upplýsingar reikningsins og vistið. Til að geyma frumritið með reikningnum, veljið óbókfærða <strong>Upprunakvittun</strong> með sömu upphæð og gjaldmiðli. Hún verður að tilgreina sama birgja eða hafa birgja auðan. Opnið upprunakvittunina til að sækja frumritið.",
       "Opnið vistaðan reikninginn í <strong>Reikningar birgja</strong>. Til að lækka það sem þið skuldið, veljið <strong>Skrá inneign birgja</strong> og sláið inn inneign sem er mest upp í útistandandi fjárhæð. Fyrir greiðslu sem þegar hefur verið innt af hendi, veljið <strong>Skrá greiðslu sem þegar hefur verið innt af hendi</strong> og veljið virkan reikning í gjaldmiðli reikningsins. Þið getið skráð hlutagreiðslu. Með vistun bætist við útgreiðslufærsla í sjóði.",

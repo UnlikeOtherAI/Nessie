@@ -67,6 +67,7 @@
   "financeSupplierBills": {
     "title": "Track supplier bills and payments",
     "steps": [
+      "In Suppliers, open Bills to see unpaid bills in due-date order. Filter by due date to see the total owed in each currency for that period. Select a bill to open its details.",
       "Use a distinct reference for each supplier with the same name.",
       "Open <strong>Finance</strong> › <strong>Suppliers</strong>, choose the supplier and use <strong>Save bill</strong>. Enter the bill details and save. To keep the original with the bill, choose an unposted <strong>Source receipt</strong> with the same amount and currency. It must name the same supplier or have the supplier blank. Open the source receipt to download the original.",
       "Open the saved bill in <strong>Supplier bills</strong>. To reduce what you owe, choose <strong>Record supplier credit</strong> and enter a credit up to the amount outstanding. For money you have already paid, choose <strong>Record payment already made</strong> and select an active account in the bill’s currency. You can record a partial payment. Saving adds an outgoing cash entry.",

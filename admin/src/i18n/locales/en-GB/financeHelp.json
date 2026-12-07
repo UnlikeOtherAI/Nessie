@@ -94,6 +94,8 @@
     "categoryChange": "Choose a replacement and select “{{save}}”. If the expense is split across categories, open its transaction and use “{{edit}}”."
   },
   "suppliers": {
+    "unpaid": "See unpaid bills from all suppliers in your team, earliest due first.",
+    "dueRange": "Filter by due date to see the outstanding total for each currency in that period.",
     "summary": "The people and businesses the team pays.",
     "add": "Enter “{{name}}” and, if useful, “{{reference}}”.",
     "open": "Shows the supplier’s bills and what is still unpaid."
