@@ -60,7 +60,8 @@ export const PayrollDetailSchema = PayrollPeriodSchema.extend({
   differencePercent: PayrollSettingsSchema.shape.differencePercent,
   differences: z.array(z.object({ employeeId: id, previousNet: FinanceAmountSchema, difference: FinanceAmountSchema,
     previousEndOn: date, added: z.array(z.string()), removed: z.array(z.string()) })),
-  outsideDepartmentCount: z.number().int().nonnegative(), canApprove: z.boolean() })
+  outsideDepartmentCount: z.number().int().nonnegative(), canApprove: z.boolean(),
+  needsOtherApprover: z.boolean().optional(), canManageApprovalSettings: z.boolean().optional() })
 export const PayrollAccessSchema = z.object({ organizationId: id, teamId: id,
   peopleVisible: z.boolean(), runsVisible: z.boolean(),
   actions: z.array(z.enum(PAYROLL_RUN_ACTIONS)), allowedCommands: z.array(z.enum(commandNames)) }).strict()
@@ -69,7 +70,8 @@ const employerChoice = z.object({ id, country: z.string(), legalName: text(160),
   departments: z.array(z.object({ id, name: text(160) })),
 })
 export const PayrollHomeSchema = PayrollAccessSchema.extend({ employers: z.array(employerChoice),
-  employees: z.array(PayrollEmployeeSchema), periods: z.array(PayrollPeriodSchema),
+  employees: z.array(PayrollEmployeeSchema),
+  periods: z.array(PayrollPeriodSchema.extend({ attention: z.enum(['approve', 'finish']).optional() })),
   filing: z.literal('unsupported'), payment: z.literal('unsupported') })
 export const PayrollReceiptSchema = z.object({ key: id, id }).strict()
 export type PayrollAccess = z.infer<typeof PayrollAccessSchema>

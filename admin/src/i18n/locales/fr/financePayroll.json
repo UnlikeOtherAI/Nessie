@@ -27,7 +27,7 @@
   "needsTerms": "Ajoutez les conditions du contrat et leur date d’effet.",
   "noPeople": "Aucune personne sur la paie pour le moment.",
   "noMatches": "Aucun matricule correspondant.",
-  "noAttention": "Aucun contrat manquant à vérifier.",
+  "noAttention": "Aucune intervention nécessaire.",
   "period": "Période de paie",
   "periodColumn": "Période",
   "paydayColumn": "Date de paie",
@@ -117,5 +117,19 @@
   "differenceRule": "Depuis la dernière paie clôturée, le montant versé a varié de plus de {{percent}} % ou une rubrique a été ajoutée ou supprimée.",
   "previousPay": "Montant versé précédemment",
   "difference": "Écart",
-  "noDifferences": "Aucun changement à afficher pour les paiements comparables."
+  "noDifferences": "Aucun changement à afficher pour les paiements comparables.",
+  "attentionApprove": "En attente de votre approbation",
+  "attentionFinish": "Approuvée, prête à clôturer",
+  "nextStep": {
+    "prepare": "Sélectionnez une personne pour saisir sa paie ou importez les montants de votre prestataire de paie.",
+    "waitPrepare": "Un gestionnaire de paie doit terminer la préparation des écritures de cette paie.",
+    "approve": "Vérifiez les écritures, puis approuvez cette paie.",
+    "otherApprover": "Vous avez préparé cette paie. Demandez à une autre personne habilitée à approuver la paie de la vérifier. Si vous travaillez seul, demandez à un administrateur de l’équipe d’inviter quelqu’un et de lui donner le droit d’approuver la paie.",
+    "waitApprove": "Une personne habilitée à approuver la paie doit vérifier les écritures restantes.",
+    "finish": "Clôturez la paie approuvée pour émettre les bulletins de paie.",
+    "waitFinish": "Un gestionnaire de paie doit clôturer cette paie approuvée et émettre les bulletins.",
+    "finished": "Cette paie est clôturée. Ouvrez l’écriture d’une personne pour consulter son bulletin de paie.",
+    "futureSettings": "Pour les paies futures, vous pouvez modifier l’obligation d’une seconde approbation dans les paramètres de paie. Cette paie doit toujours être approuvée par une autre personne.",
+    "settings": "Paramètres de paie"
+  }
 }

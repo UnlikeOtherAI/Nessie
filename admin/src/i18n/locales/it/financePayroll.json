@@ -27,7 +27,7 @@
   "needsTerms": "Aggiungi le condizioni contrattuali con la data di decorrenza.",
   "noPeople": "Nessuna persona a libro paga.",
   "noMatches": "Nessuna matricola corrispondente.",
-  "noAttention": "Nessun contratto mancante da verificare.",
+  "noAttention": "Nessuna attività in sospeso.",
   "period": "Periodo di paga",
   "periodColumn": "Periodo",
   "paydayColumn": "Giorno di paga",
@@ -117,5 +117,19 @@
   "differenceRule": "Dall’ultima elaborazione conclusa, l’importo percepito è cambiato di oltre il {{percent}} % oppure è stata aggiunta o rimossa una voce.",
   "previousPay": "Importo percepito in precedenza",
   "difference": "Differenza",
-  "noDifferences": "Nessuna variazione da mostrare per i pagamenti confrontabili."
+  "noDifferences": "Nessuna variazione da mostrare per i pagamenti confrontabili.",
+  "attentionApprove": "In attesa della tua approvazione",
+  "attentionFinish": "Approvato e pronto per la chiusura",
+  "nextStep": {
+    "prepare": "Seleziona una persona per inserire la sua retribuzione oppure importa gli importi dal servizio paghe.",
+    "waitPrepare": "Un responsabile delle paghe deve completare le voci di questa elaborazione.",
+    "approve": "Controlla le voci e approva questa elaborazione paghe.",
+    "otherApprover": "Hai preparato questa elaborazione. Chiedi a un’altra persona autorizzata ad approvare le paghe di verificarla. Se lavori da solo, chiedi a un amministratore del team di invitare qualcuno e di autorizzarlo ad approvare le paghe.",
+    "waitApprove": "Una persona autorizzata ad approvare le paghe deve verificare le voci rimanenti.",
+    "finish": "Chiudi l’elaborazione approvata per emettere i cedolini.",
+    "waitFinish": "Un responsabile delle paghe deve chiudere questa elaborazione approvata ed emettere i cedolini.",
+    "finished": "L’elaborazione è chiusa. Apri la voce di una persona per vedere il suo cedolino.",
+    "futureSettings": "Per le elaborazioni future puoi modificare il requisito della seconda approvazione nelle impostazioni paghe. Questa elaborazione richiede ancora l’approvazione di un’altra persona.",
+    "settings": "Impostazioni paghe"
+  }
 }

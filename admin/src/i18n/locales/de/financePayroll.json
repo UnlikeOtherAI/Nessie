@@ -27,7 +27,7 @@
   "needsTerms": "Vertragsbedingungen mit Gültigkeitsdatum ergänzen.",
   "noPeople": "Es sind noch keine Beschäftigten erfasst.",
   "noMatches": "Keine passenden Personalnummern.",
-  "noAttention": "Keine fehlenden Verträge zu prüfen.",
+  "noAttention": "Es ist nichts zu erledigen.",
   "period": "Abrechnungszeitraum",
   "periodColumn": "Zeitraum",
   "paydayColumn": "Zahltag",
@@ -117,5 +117,19 @@
   "differenceRule": "Seit der letzten abgeschlossenen Abrechnung hat sich die Auszahlung um mehr als {{percent}} % geändert oder ein Lohnbestandteil ist hinzugekommen oder entfallen.",
   "previousPay": "Vorherige Auszahlung",
   "difference": "Differenz",
-  "noDifferences": "Bei den vergleichbaren Zahlungen sind keine Änderungen anzuzeigen."
+  "noDifferences": "Bei den vergleichbaren Zahlungen sind keine Änderungen anzuzeigen.",
+  "attentionApprove": "Wartet auf Ihre Freigabe",
+  "attentionFinish": "Freigegeben und bereit zum Abschluss",
+  "nextStep": {
+    "prepare": "Wählen Sie eine Person aus, um ihre Bezüge zu erfassen, oder importieren Sie die Beträge Ihres Abrechnungsdienstleisters.",
+    "waitPrepare": "Die Lohnbuchhaltung muss die Einträge für diesen Abrechnungslauf fertigstellen.",
+    "approve": "Prüfen Sie die Einträge und geben Sie den Abrechnungslauf frei.",
+    "otherApprover": "Sie haben diesen Lauf vorbereitet. Bitten Sie eine andere freigabeberechtigte Person um Prüfung. Wenn Sie allein arbeiten, bitten Sie die Teamverwaltung, jemanden einzuladen und zur Freigabe zu berechtigen.",
+    "waitApprove": "Eine freigabeberechtigte Person muss die übrigen Einträge prüfen.",
+    "finish": "Schließen Sie den freigegebenen Lauf ab, um die Lohnabrechnungen auszustellen.",
+    "waitFinish": "Die Lohnbuchhaltung muss den freigegebenen Lauf abschließen und die Lohnabrechnungen ausstellen.",
+    "finished": "Dieser Lauf ist abgeschlossen. Öffnen Sie den Eintrag einer Person, um ihre Lohnabrechnung anzusehen.",
+    "futureSettings": "Für künftige Läufe können Sie die zweite Freigabe in den Abrechnungseinstellungen ändern. Diesen Lauf muss weiterhin eine andere Person freigeben.",
+    "settings": "Abrechnungseinstellungen"
+  }
 }

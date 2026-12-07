@@ -27,7 +27,7 @@
   "needsTerms": "Añada las condiciones del contrato y su fecha de vigencia.",
   "noPeople": "Todavía no hay nadie en nómina.",
   "noMatches": "Ningún número coincide.",
-  "noAttention": "No hay contratos pendientes de revisión.",
+  "noAttention": "No hay asuntos pendientes.",
   "period": "Período de nómina",
   "periodColumn": "Período",
   "paydayColumn": "Día de pago",
@@ -117,5 +117,19 @@
   "differenceRule": "Desde la última nómina finalizada, el importe percibido ha cambiado más de un {{percent}} % o se ha añadido o eliminado un concepto.",
   "previousPay": "Importe percibido anterior",
   "difference": "Diferencia",
-  "noDifferences": "No hay cambios que mostrar en los pagos comparables."
+  "noDifferences": "No hay cambios que mostrar en los pagos comparables.",
+  "attentionApprove": "Pendiente de tu aprobación",
+  "attentionFinish": "Aprobado y listo para finalizar",
+  "nextStep": {
+    "prepare": "Selecciona a una persona para introducir su salario o importa los importes de tu proveedor de nóminas.",
+    "waitPrepare": "Un responsable de nóminas debe terminar de preparar los conceptos de esta nómina.",
+    "approve": "Revisa los conceptos y aprueba esta nómina.",
+    "otherApprover": "Tú preparaste esta nómina. Pide a otra persona con permiso de aprobación que la revise. Si trabajas por tu cuenta, pide a un administrador del equipo que invite a alguien y le conceda permiso para aprobar nóminas.",
+    "waitApprove": "Una persona con permiso de aprobación debe revisar los conceptos restantes.",
+    "finish": "Finaliza la nómina aprobada para emitir los recibos de sueldo.",
+    "waitFinish": "Un responsable de nóminas debe finalizar esta nómina aprobada y emitir los recibos de sueldo.",
+    "finished": "La nómina ha finalizado. Abre la entrada de una persona para ver su recibo de sueldo.",
+    "futureSettings": "Puedes cambiar el requisito de una segunda aprobación para futuras nóminas en la configuración de nóminas. Esta nómina sigue necesitando la aprobación de otra persona.",
+    "settings": "Configuración de nóminas"
+  }
 }

@@ -10,6 +10,7 @@ import { Pill } from '../../../primitives/Pill'
 import { DataTable } from '../../../shared/DataTable'
 import { PayrollImportHistory } from '../../../../pages/finance-payroll/PayrollImportPage'
 import { PayrollTimeDoorway } from '../payroll-time/PayrollTimePage'
+import { RunGuidance } from './RunGuidance'
 import { RunDifferences } from './RunDifferences'
 import { RunTotals } from './RunTotals'
 import { CommandForm, CurrencyField, EmployerDoorway, EmployerField, Field,
@@ -55,6 +56,13 @@ export function PayrollRuns({ session, adding }: { session: PayrollSession; addi
   const singleEmployer = periods.length > 0 && employers.some(e => periods.every(p => p.employerId === e.id))
   const missing = employees.filter(p => !p.terms.length)
   const periodName = (p: PayrollPeriod) => [p.correctsPeriodId && t('correction'), date(p.startOn), '–', date(p.endOn)].filter(Boolean).join(' ')
+  const attention = [
+    ...periods.flatMap(p => p.attention ? [{ title: [periodName(p), !singleEmployer && employers.find(e => e.id === p.employerId)?.legalName]
+        .filter(Boolean).join(' · '),
+      status: t(p.attention === 'approve' ? 'attentionApprove' : 'attentionFinish'), path: runPath(p.id) }] : []),
+    ...missing.map(p => ({ title: t('personNumber', { number: p.employeeNumber }),
+      status: t('needsTerms'), path: personPath(p.id) })),
+  ]
   if (adding) return <PayrollPage title={t('startRun')} back={payrollPath}>
     {canAdd && !employers.length ? <EmployerDoorway /> : canAdd ? <CommandForm className="finance-pay-run-form" session={session} submit={t('startRun')} saved={id => { void open(runPath(id)) }}
       make={form => ({ action: 'period', employerId, ...(employer?.country === 'GB' && { taxPayOn: stringField(form, 'taxPayOn') }), startOn: stringField(form, 'startOn'), endOn: stringField(form, 'endOn'),
@@ -69,11 +77,12 @@ export function PayrollRuns({ session, adding }: { session: PayrollSession; addi
     primary: true, priority: 1, onSelect: () => { void open(runPath('new')) } }] : []}>
     <PayrollTimeDoorway />
     <TabBar ariaLabel={t('payroll')} items={tabs.map(value => ({ value, label: t(value),
-      count: value === 'attention' && missing.length ? missing.length : undefined }))} value={tab} onChange={select} />
-    {tab === 'attention' ? <DataTable label={t('attention')} expandable={false} rows={missing} rowKey={p => p.id}
-      onRowClick={p => { void open(personPath(p.id)) }} columns={[
-        { key: 'number', header: t('payNumber'), render: p => p.employeeNumber },
-        { key: 'needed', header: t('status'), render: () => <Pill size="sm" tone="warning">{t('needsTerms')}</Pill> },
+      count: value === 'attention' && attention.length ? attention.length : undefined }))} value={tab} onChange={select} />
+    {tab === 'attention' ? <DataTable viewportClassName="finance-table" label={t('attention')} expandable={false}
+      stackBelowSm rows={attention} rowKey={item => item.path} rowActionLabel={item => item.title + ' · ' + item.status}
+      onRowClick={item => { if (session.canUse()) void open(item.path) }} columns={[
+        { key: 'item', header: t('attention'), render: item => item.title },
+        { key: 'needed', header: t('status'), render: item => item.status },
       ]} empty={<p>{t('noAttention')}</p>} />
       : <DataTable viewportClassName="finance-table" label={t('runs')} expandable={false} stackBelowSm rows={periods} rowKey={p => p.id}
         onRowClick={p => { void open(runPath(p.id)) }} columns={[
@@ -133,7 +142,7 @@ export function RunReview({ session, run, correct }: { session: PayrollSession;
     {run.taxPayOn && run.taxPayOn !== run.payOn && <p>{t('taxPayOn')} · {date(run.taxPayOn)}</p>}
     {run.correctsPeriodId && <div><p>{run.reason}</p><button className="admin-button admin-button-secondary"
       onClick={() => { void open(runPath(run.correctsPeriodId!)) }}>{t('openOriginal')}</button></div>}
-    {run.status === 'draft' && !run.canApprove && allowedCommands.includes('approve') && run.entries.length > 0 && <p>{t('awaitingApproval')}</p>}
+    <RunGuidance run={run} commands={allowedCommands} needsPreparation={missing.length > 0} />
     {review && (review.action !== eligible || run.version !== review.version ? <p role="alert">{t('changed')}</p> :
       <CommandForm session={session} submit={t(review.action)} make={() => ({ ...review, periodId: run.id })}
         saved={() => { setReview(null); session.refresh() }}>

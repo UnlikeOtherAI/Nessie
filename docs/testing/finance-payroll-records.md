@@ -47,3 +47,10 @@ Run `pnpm exec turbo run test:finance-payroll-records --filter=@nessie/api` with
 Admin › Finance › Access uses the platform policy administrator gate and the selected team's live membership. The role assignment and its approval departments commit together through the payroll book lock. Each update carries the previous assignment. Changing a person's role preserves separately authored policy rules. The team roster comes from UOA on bound teams. The roles response contains member references, display names and department choices only.
 
 The database regression in `api/test/finance-payroll-roles.test.ts` checks team boundaries, stale assignments, department limits, role removal and loss of administrator authority.
+
+
+### Run guidance and Needs attention
+
+On **Finance → Payroll → Needs attention**, a run opens from its pay period. A person who can approve sees **Waiting for your approval** for the departments they can still approve. An unrestricted finisher sees **Approved, ready to finish**. The list contains the period and next action without pay amounts or individual pay entries.
+
+Opening a run explains who prepares, approves or finishes it. Someone who prepared a run requiring independent approval must ask a colleague with payroll approval access to review it. A team administrator can invite a colleague and assign approval access. A person who can administer payroll settings can change the second-approver requirement for future runs under **Finance settings → Payroll**. Each existing run keeps the rule recorded when it was created.

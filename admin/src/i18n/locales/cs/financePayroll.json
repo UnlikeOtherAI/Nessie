@@ -27,7 +27,7 @@
   "needsTerms": "Doplňte smluvní podmínky s datem účinnosti.",
   "noPeople": "Ve mzdové evidenci zatím nikdo není.",
   "noMatches": "Žádné odpovídající osobní číslo.",
-  "noAttention": "Žádné chybějící smlouvy ke kontrole.",
+  "noAttention": "Nic nevyžaduje pozornost.",
   "period": "Výplatní období",
   "periodColumn": "Období",
   "paydayColumn": "Výplatní den",
@@ -117,5 +117,19 @@
   "differenceRule": "Od poslední uzavřené výplaty se čistá mzda změnila o více než {{percent}} % nebo přibyla či ubyla složka mzdy.",
   "previousPay": "Předchozí čistá mzda",
   "difference": "Rozdíl",
-  "noDifferences": "U srovnatelných výplat nejsou žádné změny."
+  "noDifferences": "U srovnatelných výplat nejsou žádné změny.",
+  "attentionApprove": "Čeká na vaše schválení",
+  "attentionFinish": "Schváleno, připraveno k dokončení",
+  "nextStep": {
+    "prepare": "Vyberte osobu a zadejte její mzdu nebo importujte částky od zpracovatele mezd.",
+    "waitPrepare": "Položky tohoto mzdového období musí dokončit správce mezd.",
+    "approve": "Zkontrolujte položky a poté schvalte mzdy za toto období.",
+    "otherApprover": "Toto období jste připravili vy. Požádejte o kontrolu jiného schvalovatele mezd. Pokud pracujete sami, požádejte správce týmu, aby někoho pozval a udělil mu oprávnění schvalovat mzdy.",
+    "waitApprove": "Zbývající položky musí zkontrolovat schvalovatel mezd.",
+    "finish": "Dokončením schváleného období vystavíte výplatní pásky.",
+    "waitFinish": "Správce mezd musí schválené období dokončit a vystavit výplatní pásky.",
+    "finished": "Období je dokončeno. Výplatní pásku zobrazíte otevřením položky příslušné osoby.",
+    "futureSettings": "Požadavek na druhého schvalovatele můžete pro budoucí období změnit v nastavení mezd. Toto období stále musí schválit někdo jiný.",
+    "settings": "Nastavení mezd"
+  }
 }

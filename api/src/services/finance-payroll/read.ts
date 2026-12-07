@@ -4,11 +4,12 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { EmployerDetailsSchema } from '@nessie/schemas/finance-payroll-setup'
 import { nextPayrollPeriod } from '../payroll-setup/schedule.js'
 import { payrollReview } from './review.js'
-import { approvalCoverage, approvalLimits } from '../payroll-setup/approvals.js'
+import { approvalAttention, draftApproval } from './run-attention.js'
+import { approvalLimits } from '../payroll-setup/approvals.js'
 import { PayrollAccessSchema, PayrollDetailSchema, PayrollHomeSchema } from '@nessie/schemas/finance-payroll-records'
 import { FinanceNativeAccessError, prepareFinanceNativeAccess,
   protectFinanceNativeAction } from '../finance-native-access.js'
-import { commandRules, draftReader, payrollPermissions, payrollRules, wasPreparedBy } from './access.js'
+import { commandRules, draftReader, payrollPermissions, payrollRules } from './access.js'
 import { digest, entryRecord, missing, PayrollError, payslip, periodRecord, slipInclude,
   termRecord } from './records.js'
 
@@ -51,6 +52,7 @@ export async function payrollHome(db: PrismaClient, actor: AuthorizedActionConte
       const periods = runsVisible ? await tx.payrollPeriod.findMany({ where: { book, ...(!readDraft && { status: 'finalized' }),
         ...(restricted && { entries: { some: { term: { departmentId: { in: limit } } } } }) },
         orderBy: [{ endOn: 'desc' }, { id: 'asc' }] }) : []
+      const approvalRuns = await approvalAttention(tx, periods, actor.actor.actorId, limit, grants.has('runApprove'))
       const employerIds = [...employees, ...periods].flatMap(record => record.employerId ? [record.employerId] : [])
       const choose = !restricted && (grants.has('peopleCreate') || grants.has('peopleEdit') || grants.has('runCreate'))
       const choices = await tx.payrollEmployer.findMany({ where: { book, ...(!choose && { id: { in: employerIds } }) },
@@ -61,7 +63,9 @@ export async function payrollHome(db: PrismaClient, actor: AuthorizedActionConte
       return { employees: employees.map(employee => ({ id: employee.id, employerId: employee.employerId,
         employeeNumber: employee.employeeNumber, terms: employee.terms.map(term => ({ ...termRecord(term),
           departmentId: term.departmentId, departmentName: term.department?.name ?? null })) })),
-        periods: periods.map(p => ({ ...periodRecord(p), ...(restricted && { reason: null }) })),
+        periods: periods.map(p => ({ ...periodRecord(p), ...(restricted && { reason: null }),
+          attention: approvalRuns.has(p.id) ? 'approve' : p.status === 'approved' && !restricted && grants.has('runEdit')
+            ? 'finish' : undefined })),
         employers: choices.flatMap(e => {
           const version = e.versions.find(v => v.effectiveOn <= today) ?? e.versions.at(-1)
           return version ? [{ id: e.id, country: e.country, departments: e.departments,
@@ -98,14 +102,13 @@ export async function payrollPeriod(db: PrismaClient, actor: AuthorizedActionCon
         if (entry.slipDigest !== digest(slip)) throw new PayrollError('integrity')
         return { ...slip.entry, ...department }
       })
-      const pending = approvalCoverage(entries.map(e => e.departmentId), limit,
-        period.approvals.filter(a => a.version === period.version).map(a => a.groupKey)).eligible
-      const canApprove = period.status === 'draft' && !!pending.length && grants.has('runApprove')
-        && (!period.secondApprover || !await wasPreparedBy(tx, period.bookId, id, actor.actor.actorId))
+      const approval = await draftApproval(tx, period, actor.actor.actorId, entries.map(e => e.departmentId),
+        limit, period.approvals, grants.has('runApprove'))
       const mayEdit = limit === null && grants.has('runEdit') && grants.has('peopleView')
       const review = await payrollReview(tx, period, entries, limit, mayEdit)
       return PayrollDetailSchema.parse({ ...periodRecord(period), ...(limit !== null && { reason: null }), ...review,
-        entries, outsideDepartmentCount: period._count.entries - entries.length, canApprove })
+        entries, outsideDepartmentCount: period._count.entries - entries.length, ...approval,
+        canManageApprovalSettings: limit === null && grants.has('setupView') && grants.has('setupAdmin') })
     }, { isolationLevel: 'RepeatableRead' })
     await recheckLimit(db, actor, limit)
     return result
