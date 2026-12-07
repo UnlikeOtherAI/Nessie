@@ -1,10 +1,20 @@
 # Live expense receipts
 
 Open **Finance → Receipts** for the selected team. **Add receipt** accepts a PDF,
-JPEG or PNG up to 5 MiB and requires the amount shown on the receipt. On a
+JPEG or PNG up to 10 MiB and requires the amount shown on the receipt. On a
 touch device, **Take a receipt photo** requests the rear camera through the
 system file picker. Camera availability depends on the device and browser.
-Check the photo preview or choose another original before submitting. Open the saved row and
+Check the photo preview or choose another original before submitting.
+
+**Read receipt details** sends the source to the team's configured reader only
+when requested. The form fills the printed merchant, date, currency, total and
+VAT when legible. The merchant also supplies an editable description. People
+review the fields and press **Add receipt** to save. An unreadable original, a
+missing model or a declined OCR charge leaves manual entry available. Switching
+originals discards suggested values and keeps fields the person edited. The
+read endpoint stores no receipt. The saved original still uses FileService's
+image metadata policy. A source larger than 10 MiB must be retaken at lower
+resolution or supplied as a smaller file. Open the saved row and
 select the original to preview or download it. **Record expense** uses the saved
 amount and currency, and asks for the account and date the payment occurred.
 Open the expense in Transactions from the receipt, or open the receipt from its
@@ -128,7 +138,7 @@ receipt, which the person sees as one of the states above.
 
 ## Focused checks
 
-The receipt detail route accepts `X-Nessie-Finance-Receipt-Detail: 2` for the
+Version 3 of the receipt detail route adds printed merchant and VAT to the receipt and its edit history. Version 2 omits those fields. The route accepts `X-Nessie-Finance-Receipt-Detail: 2` for the
 original's media type, tax-inclusive lines and their history. Without the header,
 the response uses the original strict contract. If the current lines or
 requested history include a tax-inclusive price, the original contract returns

@@ -70,7 +70,7 @@
   },
   "receipts": {
     "summary": "Účtenky k výdajům: původní soubor a zda je výdaj zaúčtovaný.",
-    "add": "Vyberte „{{original}}“ (PDF, JPEG nebo PNG do 5 MiB) a vyplňte „{{description}}“, „{{date}}“, „{{currency}}“ a „{{amount}}“. „{{number}}“ a „{{supplier}}“ jsou nepovinné.",
+    "add": "Vyberte „{{original}}“ (PDF, JPEG nebo PNG do 10 MiB) a vyplňte „{{description}}“, „{{date}}“, „{{currency}}“ a „{{amount}}“. „{{number}}“ a „{{supplier}}“ jsou nepovinné.",
     "suggestion": "Ve formuláři je předem vybráno „{{skip}}“. Pokud chcete po uložení účtenky získat návrh, zvolte „{{suggest}}“. Otevřete uloženou účtenku, zkontrolujte kategorii a potvrďte ji.",
     "open": "Výdaj zaúčtujete, účtenku upravíte, spárujete nebo zneplatníte.",
     "clientPayments": "Tyto účtenky jsou výdaje. Peníze přijaté od klientů se zaznamenávají v části „{{settlements}}“.",

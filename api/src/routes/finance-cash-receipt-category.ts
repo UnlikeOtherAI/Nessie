@@ -1,5 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
+import { FinanceReceiptOriginalSchema } from '@nessie/schemas/finance-cash'
+import { scanCashReceipt } from '../services/finance-cash/receipt-scan.js'
 import { FinanceCashReceiptSuggestionRequestSchema } from '@nessie/schemas/finance-cash-receipt-category'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import { readCashReceiptCategory, suggestCashReceiptCategory,
@@ -17,6 +19,13 @@ export const receiptSuggestionDeps = (deps: RouteDeps, logger: ReceiptSuggestion
 export function registerFinanceReceiptCategoryRoutes(app: FastifyInstance, deps: RouteDeps) {
   const run = createFinanceNativeRouteBoundary(deps)
   const view = [{ resourceType: 'finance_cash', action: 'view' }] as const
+
+  app.post('/api/finance/cash/receipts/scan', { bodyLimit: 14 * 1024 * 1024 }, (request, reply) =>
+    run(request, reply, true, async actor => {
+      if (!parse(empty, request.query, reply)) return
+      const input = parse(FinanceReceiptOriginalSchema, request.body, reply)
+      if (input) return scanCashReceipt(receiptSuggestionDeps(deps, request.log), actor, input)
+    }))
 
   app.get(base + '/category', (request, reply) => run(request, reply, false, async (actor, protect) => {
     if (!parse(empty, request.query, reply)) return

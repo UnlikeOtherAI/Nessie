@@ -70,7 +70,7 @@
   },
   "receipts": {
     "summary": "Les reçus de dépenses : le fichier d’origine et l’état de comptabilisation.",
-    "add": "Choisissez « {{original}} » (PDF, JPEG ou PNG jusqu’à 5 Mio), puis saisissez « {{description}} », « {{date}} », « {{currency}} » et « {{amount}} ». « {{number}} » et « {{supplier}} » sont facultatifs.",
+    "add": "Choisissez « {{original}} » (PDF, JPEG ou PNG jusqu’à 10 Mio), puis saisissez « {{description}} », « {{date}} », « {{currency}} » et « {{amount}} ». « {{number}} » et « {{supplier}} » sont facultatifs.",
     "suggestion": "Le formulaire présélectionne « {{skip}} ». Choisissez « {{suggest}} » pour demander une suggestion après l’enregistrement du reçu. Ouvrez le reçu enregistré pour vérifier et confirmer la catégorie.",
     "open": "Comptabiliser la dépense, modifier, lier ou annuler le reçu.",
     "clientPayments": "Ces reçus sont des dépenses. L’argent reçu des clients se saisit dans « {{settlements}} ».",

@@ -148,7 +148,7 @@ test('selected-team receipts preserve original bytes, post exactly once, and com
     const readable = await detail(receiptId)
     assert.equal(readable.write, false)
     assert.equal(readable.originalMime, 'image/png')
-    assert.equal(readable.contractVersion, 2)
+    assert.equal(readable.contractVersion, 3)
     assert.equal(FinanceCashReceiptLegacyDetailSchema.safeParse(readable).success, false)
     const legacy = await app.inject(receiptUrl(receiptId))
     assert.equal(legacy.statusCode, 200)

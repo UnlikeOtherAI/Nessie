@@ -44,7 +44,7 @@
   "financeReceipts": {
     "title": "Ievadīt un reģistrēt izdevumu čeku",
     "steps": [
-      "Atveriet <strong>Finanses</strong> › <strong>Čeki</strong>. Vajadzības gadījumā pievienojiet piegādātāju, pēc tam izvēlieties <strong>Pievienot čeku</strong> un pievienojiet oriģinālo PDF, JPEG vai PNG failu, līdz 5 MiB. Ievadiet čekā norādīto summu un valūtu. Ieteikumu varat pieprasīt arī čeka pievienošanas laikā. Čeku var arī nofotografēt ar tālruni. Pirms saglabāšanas priekšskatījumā pārbaudiet, vai datums un kopsumma ir salasāmi.",
+      "Atveriet <strong>Finanses</strong> › <strong>Čeki</strong>. Vajadzības gadījumā pievienojiet piegādātāju, pēc tam izvēlieties <strong>Pievienot čeku</strong> un pievienojiet oriģinālo PDF, JPEG vai PNG failu, līdz 10 MiB. Ievadiet čekā norādīto summu un valūtu. Ieteikumu varat pieprasīt arī čeka pievienošanas laikā. Čeku var arī nofotografēt ar tālruni. Pirms saglabāšanas priekšskatījumā pārbaudiet, vai datums un kopsumma ir salasāmi. Varat nolasīt tirgotāju, datumu, valūtu, kopsummu un norādīto PVN. Pirms saglabāšanas pārbaudiet datus un trūkstošos ievadiet manuāli.",
       "Atveriet saglabāto čeku un izvēlieties <strong>Reģistrēt izdevumu</strong>. Izvēlieties aktīvo kontu čeka valūtā un ievadiet faktisko maksājuma datumu. Oriģinālu varat lejupielādēt no čeka.",
       "Lai labotu reģistrētu čeku, vispirms noņemiet bankas izraksta sasaisti no tā darījuma. Atveriet čeku, izvēlieties <strong>Anulēt čeku</strong> un norādiet iemeslu un labojuma datumu. Oriģināls un labojums paliek <strong>Čeku vēsturē</strong>.",
       "Pievienoto programmu pieprasījumus pārskatiet sadaļā <strong>Kases grāmatas apstiprinājumi</strong>."

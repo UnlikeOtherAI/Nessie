@@ -201,8 +201,17 @@
     "statement": "Řádky výpisu",
     "statementHint": "Vložte až 1 000 řádků CSV se záhlavím reference,date,description,amount. Použijte datum RRRR-MM-DD a částky se znaménkem.",
     "signedHint": "Příjem zadejte kladně a výdaj záporně.",
+    "merchant": "Obchodník",
+    "vatAmount": "Částka DPH na účtence",
+    "scanDetails": "Načíst údaje z účtenky",
+    "scanConsent": "K přečtení originálu se použije model týmu a v případě potřeby schválená služba OCR. Použití může být zpoplatněno.",
+    "scanState": {
+      "reading": "Načítání originálu…",
+      "review": "Před uložením porovnejte údaje s originálem.",
+      "manual": "Údaje se nepodařilo načíst. Vyplňte je ručně nebo to zkuste znovu."
+    },
     "photographReceipt": "Vyfotit účtenku",
-    "originalHint": "PDF, JPEG nebo PNG, nejvýše 5 MiB.",
+    "originalHint": "PDF, JPEG nebo PNG, nejvýše 10 MiB.",
     "interval": "Opakovat každých",
     "unit": "Četnost",
     "day": "Dny",
@@ -385,7 +394,7 @@
       "source": "Zdroj volby",
       "fromSuggestion": "Návrh"
     },
-    "receiptFile": "Vyberte soubor PDF, JPEG nebo PNG o velikosti nejvýše 5 MiB.",
+    "receiptFile": "Vyberte soubor PDF, JPEG nebo PNG o velikosti nejvýše 10 MiB.",
     "storageQuota": "Úložiště týmu je plné, takže se doklad neuložil. Uvolněte místo nebo požádejte správce o zvýšení limitu a doklad přidejte znovu.",
     "receiptCredits": "Týmu nezbývají žádné kredity AI, proto návrh nevznikl.",
     "receiptHistory": {

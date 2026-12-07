@@ -31,7 +31,7 @@ try {
       assert.equal(await original.getAttribute('type'), 'file')
       await original.focus()
       await page.keyboard.press('Tab')
-      assert.equal(await page.getByLabel(/^Description/).evaluate(control => control === document.activeElement), true)
+      assert.equal(await page.getByLabel(/^Merchant/).evaluate(control => control === document.activeElement), true)
       await page.getByRole('button', { name: 'Cancel', exact: true }).press('Enter')
       await original.waitFor({ state: 'detached' })
       assert.equal(new URL(page.url()).pathname, '/finance/live/cash/receipts')
