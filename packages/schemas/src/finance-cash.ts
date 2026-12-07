@@ -19,7 +19,7 @@ export { FinanceCashPostScheduledSchema, FinanceCashScheduledPostingReviewSchema
 } from './finance-cash-schedule-proposals.js'
 export { FINANCE_RECEIPT_MATCH_PAGE_SIZE, FINANCE_RECEIPT_LINE_LIMIT,
   FinanceReceiptPriceBasisSchema, FinanceReceiptTaxTreatmentSchema,
-  FinanceCashPostReceiptSchema, FinanceCashReceiptPostingReviewSchema, FinanceCashReceiptProposalSchema,
+  FinanceCashPostReceiptSchema, FinanceCashReceiptPostingReviewSchema, FinanceCashReceiptProposalSchema, FinanceCashVoidReceiptSchema,
   type FinanceCashReceiptProposal,
   FinanceCashReceiptLineEvidenceSchema, FinanceCashDuplicateReceiptSchema, type FinanceCashReceiptLineInput,
   FinanceCashReceiptMatchPageSchema, type FinanceCashReceiptMatchPage, type FinanceCashReceiptLink,
