@@ -61,7 +61,9 @@ def main_job(db, revisions):
           AND j.runs_on='["ubuntu-latest"]' AND j.task_id=0 AND j.status=?
           AND NOT EXISTS (SELECT 1 FROM action_run_job b
                           WHERE b.run_id=a.id AND b.status IN (2,3) AND b.job_id!='admin-size-report')
-        ORDER BY (a.started > 0) DESC, a.id DESC, j.id LIMIT 1
+        ORDER BY (a.started > 0 OR EXISTS (
+            SELECT 1 FROM action_run_job prev WHERE prev.run_id=a.id AND prev.attempt>1
+        )) DESC, a.id DESC, j.id LIMIT 1
     """, (*revisions, WAITING)).fetchone()
     return UUID(row[0]) if row else None
 
