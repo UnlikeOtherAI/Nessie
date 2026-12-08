@@ -28,6 +28,8 @@
 //   image_*       '1' when that production container image's inputs changed
 //   test_*        '1' when that test group's inputs changed
 //   affected_api_components JSON array of affected API component IDs
+//   affected_worker_components JSON array of affected worker component IDs
+//   affected_admin_components JSON array of affected admin unit component IDs
 //   smoke         '1' when the API/worker smoke path changed
 //   upgrade       '1' when the API upgrade path changed
 //   turbo_scope   affected/explicit package selectors; '' for a full graph
@@ -43,8 +45,15 @@ import { EXECUTOR_PACKAGE_INPUTS, filterNativeInputs, isOtherPlatformInput,
   isTestInput, isTurboConfiguration, KELPIE_WINDOWS_INPUTS, NATIVE_CONFIG_FILES } from './native-build-inputs.mjs';
 
 import { API_COMPONENT_IDS, resolveAffectedApiComponents } from './api-components.mjs';
+import { ADMIN_COMPONENT_IDS, resolveAffectedAdminComponents } from './admin-components.mjs';
 import { isClientsRendererInput, packageScopeForFiles } from './ci-package-scope.mjs';
 import { expandExecutorChanges, readRepositoryFile } from './executor-source.mjs';
+import {
+  WORKER_COMPONENT_IDS,
+  WORKER_DB_COMPONENT_IDS,
+  WORKER_UNIT_COMPONENT_IDS,
+  resolveAffectedWorkerComponents,
+} from './worker-components.mjs';
 
 // Root-level paths that no package directory owns. A change to any of them
 // invalidates the whole graph, so `--affected` must not be trusted.
@@ -165,12 +174,16 @@ function hasDocsPath(file) {
   return DOCS_PREFIXES.some((p) => file.startsWith(p)) || DOCS_SUFFIXES.some((s) => file.endsWith(s));
 }
 
+function isComponentDocsFixture(file) {
+  return resolveAffectedApiComponents([file]).length > 0 || resolveAffectedWorkerComponents([file]).length > 0;
+}
+
 export function isDocsFixture(file) {
-  return !isTurboConfiguration(file) && hasDocsPath(file) && resolveAffectedApiComponents([file]).length > 0;
+  return !isTurboConfiguration(file) && hasDocsPath(file) && isComponentDocsFixture(file);
 }
 
 export function isDocs(file) {
-  if (resolveAffectedApiComponents([file]).length > 0) return false;
+  if (isComponentDocsFixture(file)) return false;
   return hasDocsPath(file);
 }
 
@@ -194,6 +207,18 @@ export function affectedApiComponentsForFiles(files, full = false) {
   const filtered = files.filter((file) => !isTurboConfiguration(file));
   if (full || filtered.some(isGlobal)) return [...API_COMPONENT_IDS];
   return resolveAffectedApiComponents(filtered);
+}
+
+export function affectedWorkerComponentsForFiles(files, full = false) {
+  const filtered = files.filter((file) => !isTurboConfiguration(file));
+  if (full || filtered.some(isGlobal)) return [...WORKER_COMPONENT_IDS];
+  return resolveAffectedWorkerComponents(filtered);
+}
+
+export function affectedAdminComponentsForFiles(files, full = false) {
+  const filtered = files.filter((file) => !isTurboConfiguration(file));
+  if (full || filtered.some(isGlobal)) return [...ADMIN_COMPONENT_IDS];
+  return resolveAffectedAdminComponents(filtered);
 }
 
 export function isWindowsNative(file) {
@@ -234,6 +259,8 @@ export function scopesForFiles(
   files = files.filter(file => !isTurboConfiguration(file));
   const workspaceFull = full || files.some(isGlobal);
   const affectedApiComponents = affectedApiComponentsForFiles(files, workspaceFull);
+  const affectedWorkerComponents = affectedWorkerComponentsForFiles(files, workspaceFull);
+  const affectedAdminComponents = affectedAdminComponentsForFiles(files, workspaceFull);
   const hasDocsFixtures = files.some(isDocsFixture);
   const changed = (prefixes) => workspaceFull
     || files.some((file) => !isDocs(file) && matchesPrefix(file, prefixes));
@@ -242,14 +269,21 @@ export function scopesForFiles(
     || files.some((file) => !isDocs(file) && matchesPrefix(file, PACKAGE_PREFIXES));
   const sharedTests = changed(SHARED_TEST_PREFIXES);
   const apiTests = affectedApiComponents.length > 0;
-  const workerTests = sharedTests || changed(WORKER_TEST_PREFIXES);
-  const otherTests = workspaceFull || Boolean(adminE2e) || files.some((file) => !isDocs(file)
+  const testWorkerUnit = affectedWorkerComponents.some((id) => WORKER_UNIT_COMPONENT_IDS.includes(id));
+  const testWorkerDb = affectedWorkerComponents.some((id) => WORKER_DB_COMPONENT_IDS.includes(id));
+  const workerTests = testWorkerUnit || testWorkerDb;
+  const adminUnitTests = affectedAdminComponents.length > 0;
+  const adminE2eScope = Boolean(adminE2e) || files.some(isAdminE2eInput);
+  const isPureAdminUnitInput = (file) =>
+    (file.startsWith('admin/src/') || file.startsWith('admin/test/'))
+    && !isClientsRendererInput(file);
+  const otherTests = workspaceFull || adminE2eScope || files.some((file) => !isDocs(file)
     && (file.startsWith('api/prisma/')
-      || (!file.startsWith('api/') && !file.startsWith('worker/'))));
-  const smoke = hasDocsFixtures || sharedTests || changed(API_TEST_PREFIXES) || workerTests;
+      || (!file.startsWith('api/') && !file.startsWith('worker/') && !isPureAdminUnitInput(file))));
+  const smoke = hasDocsFixtures || sharedTests || changed(API_TEST_PREFIXES) || changed(WORKER_TEST_PREFIXES);
   return {
     code,
-    admin_e2e: Boolean(adminE2e) || files.some(isAdminE2eInput),
+    admin_e2e: adminE2eScope,
     desktop: full || nativeFiles.desktop.some((file) => !isTurboConfiguration(file)
       && !isDocs(file) && !isOtherPlatformInput(file, 'linux')
       && (matchesPrefix(file, DESKTOP_PREFIXES) || DESKTOP_BUILD_FILES.includes(file)
@@ -261,6 +295,9 @@ export function scopesForFiles(
     image_web: full || files.some((file) => isImageInput('web', file)),
     test_api: apiTests,
     test_worker: workerTests,
+    test_worker_unit: testWorkerUnit,
+    test_worker_db: testWorkerDb,
+    test_admin_unit: adminUnitTests,
     test_executors: sharedTests || changed(EXECUTOR_TEST_PREFIXES),
     test_other: otherTests,
     smoke,
@@ -367,25 +404,47 @@ function run() {
   const scopes = scopesForFiles(files, decision.full, nativeFiles, {
     adminE2e: adminE2eRequested(process.env),
   });
-  const affectedApiComponents = affectedApiComponentsForFiles(
-    files,
-    Boolean(decision.full || decision.workspaceFull),
-  );
+  const fullWorkspace = Boolean(decision.full || decision.workspaceFull);
+  const affectedApiComponents = affectedApiComponentsForFiles(files, fullWorkspace);
+  const affectedWorkerComponents = affectedWorkerComponentsForFiles(files, fullWorkspace);
+  const affectedAdminComponents = affectedAdminComponentsForFiles(files, fullWorkspace);
   const hasDocsFixtures = files.some(isDocsFixture);
+  const hasApiDocsFixtures = files.some(
+    (file) => !isTurboConfiguration(file) && hasDocsPath(file) && resolveAffectedApiComponents([file]).length > 0,
+  );
+  const hasWorkerDocsFixtures = files.some(
+    (file) => !isTurboConfiguration(file) && hasDocsPath(file) && resolveAffectedWorkerComponents([file]).length > 0,
+  );
 
   const outputs = {
     full: decision.full || decision.workspaceFull ? '1' : '',
     ...Object.fromEntries(Object.entries(scopes).map(([key, value]) => [key, value ? '1' : ''])),
     affected_api_components: JSON.stringify(affectedApiComponents),
-    test_leg: ({ api: scopes.test_api, 'worker-unit': scopes.test_worker,
-      'worker-db': scopes.test_worker, executors: scopes.test_executors,
-      other: scopes.test_other })[process.env.CI_TEST_GROUP] ? '1' : '',
+    affected_worker_components: JSON.stringify(affectedWorkerComponents),
+    affected_admin_components: JSON.stringify(affectedAdminComponents),
+    test_leg: ({
+      api: scopes.test_api,
+      'worker-unit': scopes.test_worker_unit,
+      'worker-db': scopes.test_worker_db,
+      'admin-unit': scopes.test_admin_unit,
+      executors: scopes.test_executors,
+      other: scopes.test_other,
+    })[process.env.CI_TEST_GROUP] ? '1' : '',
     turbo_scope: decision.full || decision.workspaceFull ? ''
       : decision.executorSourceChanged || files.some(isTurboConfiguration) || hasDocsFixtures || files.some(isClientsRendererInput)
       ? (() => {
         const scopedInputs = files.filter((file) => !isTurboConfiguration(file) && !isDocs(file));
-        if (hasDocsFixtures && (readAfter('api/package.json') ?? readBefore('api/package.json')) !== null) {
+        if (hasApiDocsFixtures && (readAfter('api/package.json') ?? readBefore('api/package.json')) !== null) {
           scopedInputs.push('api/package.json');
+        }
+        if (hasWorkerDocsFixtures && (readAfter('worker/package.json') ?? readBefore('worker/package.json')) !== null) {
+          scopedInputs.push('worker/package.json');
+        }
+        if (
+          files.includes('docs/plans/2026-11-17-supported-apps/services.json')
+          && (readAfter('packages/nessie-apps/package.json') ?? readBefore('packages/nessie-apps/package.json')) !== null
+        ) {
+          scopedInputs.push('packages/nessie-apps/package.json');
         }
         return packageScopeForFiles(scopedInputs, (file) => readAfter(file) ?? readBefore(file));
       })()
