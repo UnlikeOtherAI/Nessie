@@ -68,7 +68,8 @@ export const OutboxRevisionSchema = z.object({
   body: text(OUTBOX_LIMITS.emailBodyCharacters),
   /** The reason, when the note changed why this person is written to. */
   reason: text(OUTBOX_LIMITS.reasonCharacters).optional(),
-}).strict().refine(m => Boolean(m.itemId) !== Boolean(m.replacesItemId)
+}).strict().refine(m => (Boolean(m.itemId) || Boolean(m.replacesItemId))
+  && (!m.itemId || !m.replacesItemId || m.itemId === m.replacesItemId)
   && (!m.replacesItemId || m.expectedRevision !== undefined), 'Give itemId, or replacesItemId and expectedRevision')
   .transform(m => ({ ...m, itemId: m.replacesItemId ?? m.itemId! }))
 export type OutboxRevision = z.infer<typeof OutboxRevisionSchema>
