@@ -223,6 +223,7 @@ export const emitWorkerAuditEvent = async (
       | 'trigger.deleted'
       | 'trigger.updated'
       | 'policy.evaluated'
+      | 'disclosure.write_release'
       | 'agent.tool_access.updated'
       | 'kb.space.created'
       | 'comms.newsletter.campaign_created'

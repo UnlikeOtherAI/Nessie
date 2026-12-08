@@ -16,9 +16,9 @@ import { assertOutboxSourcesShareable, runClientsMessageReviseTool } from './cli
  * (docs/standards/disclosure-boundaries.md). Next steps are one person's to
  * read; the Outbox and a batch are the whole team's, with no basis of their
  * own, so they take the team's material and what every member of the team
- * may read: a public project, a public channel, a team-readable agent; a
- * private conversation's own words reach a team surface only on their sole
- * author's exact request.
+ * may read: a public project, a public channel, a team-readable agent. The
+ * Outbox also takes what the live person asking may read
+ * (`requester-authority.ts`); a run nobody is asking in releases nothing.
  */
 
 const ORG = '11111111-1111-4111-8111-111111111111'
@@ -94,17 +94,16 @@ test('the Outbox and a batch refuse a person’s, a closed project’s or a rest
     [(sink) => sink.add({ scopeType: 'channel', scopeId: 'payroll-room' }), /not every member of the team/u],
   ]
   for (const [sources, words] of kinds) {
+    // Nobody is asking: a scheduled run has no person who could decide the team may read it.
     const { context: run } = context({ sources })
-    // A permit for private words does not reach this: no person decided the team may read it.
-    const permitted = { ...run, crmWriteDisclosurePermit: Object.freeze({}) } as never
-    await assert.rejects(assertOutboxSourcesShareable(permitted, 'clients_message_prepare', {}), words)
+    await assert.rejects(assertOutboxSourcesShareable(run, 'clients_message_prepare'), words)
     await assert.rejects(runClientsMessageReviseTool(run, { messages: [{ itemId: RUN, body: 'Hi' }] }),
       /reads the Outbox/u)
     await assert.rejects(runClientsBatchProposeTool(run, { name: 'Pubs', purpose: 'marketing', body: 'Hi',
       audience: { listId: RUN } }), /reads an outreach batch/u)
   }
   const { context: teamOnly } = context({ sources: (sink) => sink.add({ scopeType: 'team', scopeId: TEAM }) })
-  await assertOutboxSourcesShareable(teamOnly, 'clients_message_prepare', {})
+  await assertOutboxSourcesShareable(teamOnly, 'clients_message_prepare')
   const { context: privateWords } = context({ sources: (sink) => sink.addPrivateConversationSource(
     { sourceAuthorUserId: ALICE, sourceChannelId: DM }) })
   await assert.rejects(runClientsBatchProposeTool(privateWords, { name: 'Pubs', purpose: 'marketing', body: 'Hi',
@@ -114,26 +113,26 @@ test('the Outbox and a batch refuse a person’s, a closed project’s or a rest
 test('a public project of the team is the team’s to read; a protected or unknown one is not', async () => {
   const sales = (sink: ConsumedSourceSink) => sink.add({ scopeType: 'project', scopeId: 'project-1' })
   const open = context({ sources: sales, projects: [{ id: 'project-1', visibility: 'public' }] })
-  await assertOutboxSourcesShareable(open.context, 'clients_message_prepare', {})
+  await assertOutboxSourcesShareable(open.context, 'clients_message_prepare')
   // The question asked of the store is bounded by the run's organisation and team, and skips deleted projects.
   assert.deepEqual(open.projectQueries.map((query) => query.where), [{ id: { in: ['project-1'] },
     organizationId: ORG, deletedAt: null, AND: [projectInTeamWhere(TEAM)] }])
 
   const closed = context({ sources: sales, projects: [{ id: 'project-1', visibility: 'protected' }] })
-  await assert.rejects(assertOutboxSourcesShareable(closed.context, 'clients_message_prepare', {}),
+  await assert.rejects(assertOutboxSourcesShareable(closed.context, 'clients_message_prepare'),
     /not open to the whole team/u)
   // Another team's project, or a deleted one, is not among the team's live projects at all.
   const elsewhere = context({ sources: sales, projects: [{ id: 'project-2', visibility: 'public' }] })
-  await assert.rejects(assertOutboxSourcesShareable(elsewhere.context, 'clients_message_prepare', {}),
+  await assert.rejects(assertOutboxSourcesShareable(elsewhere.context, 'clients_message_prepare'),
     /not open to the whole team/u)
   // A public project beside one person's records still refuses, for the records.
   const mixed = context({ sources: (sink) => { sales(sink); aliceRecords(sink) },
     projects: [{ id: 'project-1', visibility: 'public' }] })
-  await assert.rejects(assertOutboxSourcesShareable(mixed.context, 'clients_message_prepare', {}),
+  await assert.rejects(assertOutboxSourcesShareable(mixed.context, 'clients_message_prepare'),
     /only one person may read/u)
   // No project was read: the store is not asked.
   const none = context({ sources: (sink) => sink.add({ scopeType: 'team', scopeId: TEAM }) })
-  await assertOutboxSourcesShareable(none.context, 'clients_message_prepare', {})
+  await assertOutboxSourcesShareable(none.context, 'clients_message_prepare')
   assert.equal(none.projectQueries.length, 0)
 })
 
@@ -144,7 +143,7 @@ test('a run in a public room as a team-readable agent may prepare; a closed room
     sink.add({ scopeType: 'agent', scopeId: AGENT })
   }
   const open = context({ sources: ownContext, publicChannels: ['sales-room'], teamReadableAgents: [AGENT] })
-  await assertOutboxSourcesShareable(open.context, 'clients_message_prepare', {})
+  await assertOutboxSourcesShareable(open.context, 'clients_message_prepare')
   // Both questions are bounded by the run's organisation and team; the agent one is the canonical predicate.
   assert.deepEqual(open.channelQueries.map((query) => query.where), [{ id: { in: ['sales-room'] },
     organizationId: ORG, deletedAt: null, type: 'standard', systemChannelType: null, dashboardId: null,
@@ -153,17 +152,17 @@ test('a run in a public room as a team-readable agent may prepare; a closed room
     buildTeamReadableAgentWhere({ organizationId: ORG, teamId: TEAM }), { id: { in: [AGENT] } }] }])
 
   const closedRoom = context({ sources: ownContext, teamReadableAgents: [AGENT] })
-  await assert.rejects(assertOutboxSourcesShareable(closedRoom.context, 'clients_message_prepare', {}),
+  await assert.rejects(assertOutboxSourcesShareable(closedRoom.context, 'clients_message_prepare'),
     /not every member of the team may read/u)
   const privateAgent = context({ sources: ownContext, publicChannels: ['sales-room'] })
-  await assert.rejects(assertOutboxSourcesShareable(privateAgent.context, 'clients_message_prepare', {}),
+  await assert.rejects(assertOutboxSourcesShareable(privateAgent.context, 'clients_message_prepare'),
     /agent not every member of the team can read/u)
   // Another agent's private material beside the run's own readable agent still refuses.
   const otherAgent = context({
     sources: (sink) => { ownContext(sink); sink.add({ scopeType: 'agent', scopeId: BOB }) },
     publicChannels: ['sales-room'], teamReadableAgents: [AGENT],
   })
-  await assert.rejects(assertOutboxSourcesShareable(otherAgent.context, 'clients_message_prepare', {}),
+  await assert.rejects(assertOutboxSourcesShareable(otherAgent.context, 'clients_message_prepare'),
     /agent not every member of the team can read/u)
 })
 

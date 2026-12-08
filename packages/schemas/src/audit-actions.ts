@@ -316,6 +316,8 @@ export const AuditActionSchema = z.enum([
   'policy.updated',
   'policy.deleted',
   'policy.evaluated',
+  /** A run wrote what it read into a team-readable surface on its live requester's authority, or was refused. */
+  'disclosure.write_release',
   'kb.space.created',
   'kb.space.updated',
   'kb.space.archived',
