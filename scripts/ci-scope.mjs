@@ -66,6 +66,7 @@ const GLOBAL_FILES = [
   'tsconfig.base.json',
   'eslint.config.js',
   'scripts/turbo-scoped.mjs',
+  'scripts/with-turbo-cache.mjs',
 ];
 
 // Paths that cannot change how any code behaves. A run whose diff touches only
@@ -110,7 +111,7 @@ const IMAGE_INPUTS = {
   web: [...T3_CONTRACT_INPUTS, 'web/', 'packages/', 'executor/packages/protocol/'],
 };
 const IMAGE_BUILD_FILES = ['.dockerignore', 'executor/LICENSE', 'scripts/with-private-package-tokens.sh',
-  'scripts/turbo-scoped.mjs', 'scripts/verify-billing-protocol-vendor.mjs'];
+  'scripts/turbo-scoped.mjs', 'scripts/with-turbo-cache.mjs', 'scripts/verify-billing-protocol-vendor.mjs'];
 const IMAGE_BUILD_PREFIXES = ['scripts/lint-', 'scripts/report-raw-ui-strings'];
 
 const SHARED_TEST_PREFIXES = [...T3_CONTRACT_INPUTS, 'packages/', 'executor/packages/protocol/', 'executor/packages/support/'];

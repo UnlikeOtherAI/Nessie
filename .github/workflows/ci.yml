@@ -933,8 +933,8 @@ jobs:
         if: matrix.group == 'other' && steps.scope.outputs.test_leg == '1'
         run: >-
           node --test scripts/credential-authority-cutover.test.mjs scripts/deploy-gate.test.mjs scripts/ci-tests.test.mjs scripts/promote-ci-image.test.mjs scripts/purge-artifacts.test.mjs
-          scripts/turbo-scoped.test.mjs scripts/ci-scope.test.mjs scripts/ci-scope-integration.test.mjs scripts/api-components.test.mjs
-          scripts/worker-components.test.mjs scripts/admin-components.test.mjs admin/scripts/run-tests.test.mjs
+          scripts/turbo-scoped.test.mjs scripts/lint-repo-gates.test.mjs scripts/local-scope.test.mjs scripts/ci-scope.test.mjs scripts/ci-scope-integration.test.mjs scripts/api-components.test.mjs
+          scripts/worker-components.test.mjs scripts/admin-components.test.mjs admin/scripts/run-tests.test.mjs scripts/lint-migrations.test.mjs
           scripts/native-build-inputs.test.mjs scripts/release-components.test.mjs scripts/reuse-ci-image.test.mjs scripts/github-board-credentials.test.mjs scripts/browser-billing-credentials.test.mjs
           scripts/admin-size.test.mjs
           scripts/install-ios-device.test.mjs scripts/downloads-manifest.test.mjs scripts/dictation-catalogue.test.mjs
