@@ -193,7 +193,12 @@ unknown liability, which is metering and never fences further spending. The
 deadline bounds waiting;
 connectors without an abort interface cannot promise cancellation of an already
 dispatched external effect. No late result is treated as a confirmed receipt.
-The main and inline paths use one `runRootBudgetedTool` boundary. MCP dispatch
+The main and inline paths use one `runRootBudgetedTool` boundary and one
+settlement rule: a failed builtin with no effect outside Nessie (`context_view`,
+the tool catalog, a read) spent one known call and its measured time and settles
+`confirmed`; an MCP tool, a computer's program or an effectful builtin that throws
+settles `unknown` (`toolCallNeedsEffectRecord`). Inline workers tell the boundary
+which calls leave Nessie through `wrapToolCall`. MCP dispatch
 receives its abort signal and executor commands its expiry. For an admitted root,
 delegation accounting no longer recomputes weighted token, call, tool or wall-time
 thresholds from ledger rows. Captured numeric targets are advisory, including historical finite roots; resuming

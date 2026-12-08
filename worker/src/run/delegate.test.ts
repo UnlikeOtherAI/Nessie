@@ -112,6 +112,7 @@ const inferenceResult = (
 test('an inline local-program call keeps its executor deadline at the shared root boundary', async () => {
   const catalog = new ToolCatalog([])
   const timeouts: number[] = []
+  const reach: Array<boolean | undefined> = []
   let dispatched = 0
   const executorToolset = {
     descriptors: [], handledNames: new Set(['executor_mcp_call']),
@@ -136,8 +137,9 @@ test('an inline local-program call keeps its executor deadline at the shared roo
       dispatched += 1
       return { inputSummary: '', success: true, output: 'No tabs.' }
     },
-    wrapToolCall: async (_name, _args, work, activeMs) => {
+    wrapToolCall: async (_name, _args, work, activeMs, leavesNessie) => {
       timeouts.push(activeMs!)
+      reach.push(leavesNessie)
       return work()
     },
     runInference: async () => ++turn === 1
@@ -147,6 +149,7 @@ test('an inline local-program call keeps its executor deadline at the shared roo
   assert.equal(result.success, true)
   assert.equal(dispatched, 1)
   assert.deepEqual(timeouts, [95_000])
+  assert.deepEqual(reach, [true], 'a computer program is a call that leaves Nessie')
 })
 
 test('a delegate sub-agent is never shown the delegate tool itself', async () => {
@@ -252,6 +255,7 @@ test('parent cancellation reaches the utility provider and prevents its returned
 })
 
 test('inline budget accounting wraps a selected builtin before dispatch', async () => {
+  const reach: Array<boolean | undefined> = []
   let dispatched = 0
   let metered = 0
   let turn = 0
@@ -264,8 +268,9 @@ test('inline budget accounting wraps a selected builtin before dispatch', async 
       dispatched += 1
       return { inputSummary: '', output: 'Unexpected dispatch', success: true }
     },
-    wrapToolCall: async () => {
+    wrapToolCall: async (_name, _args, _work, _activeMs, leavesNessie) => {
       metered += 1
+      reach.push(leavesNessie)
       throw new Error('The supervising job reached its shared tool-call limit.')
     },
     runInference: async () => {
@@ -278,6 +283,7 @@ test('inline budget accounting wraps a selected builtin before dispatch', async 
     },
   })
   assert.equal(metered, 2)
+  assert.deepEqual(reach, [false, false], 'the catalog and a builtin stay inside Nessie')
   assert.equal(dispatched, 0)
   assert.equal(result.toolCallsUsed, 2)
 })

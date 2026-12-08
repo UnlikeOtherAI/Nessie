@@ -273,8 +273,10 @@ export const runExecutionAgentLoop = async (
     onToolStep: (name, args) => hasInvestigation(context)
       ? input.thinkingRecorder.appendToolLine('tool') : input.thinkingRecorder.appendToolLine(name, undefined,
       name === 'system_tool_feedback' ? 'Report system procedure feedback' : describeTool(name, args)),
-    wrapToolCall: (name, _args, work, activeMs) => meterDelegationInlineTool(deps.prisma, {
+    // The main loop's rule: a failed builtin with no outside effect spent known usage.
+    wrapToolCall: (name, _args, work, activeMs, leavesNessie) => meterDelegationInlineTool(deps.prisma, {
       agentId: context.agent.id, runId: context.run.id, name, inputSummary: 'Inline worker tool', activeMs,
+      knownUsageOnFailure: !toolCallNeedsEffectRecord(name, () => leavesNessie !== false),
     }, work),
   })
 
