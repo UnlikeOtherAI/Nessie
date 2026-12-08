@@ -47,25 +47,43 @@ original that cannot be safely redacted.
 
 ## A busy model service is a wait, never a failure
 
-A model service that answers "overloaded", "try later" (a 5xx, 529 or 429 it
-says itself) or a personal computer that is restarting has said "not now". The
-inference call first retries a few times within seconds
-(`worker/src/run/inference-retry.ts`). When those are spent, the run does not
-fail: `waitForProvider` (`worker/src/run/execute/provider-wait.ts`) turns the
-error into a `QueueRetryAfterError` with reason `provider_overloaded`. The run
-keeps its `running` status, hands its executor claim back at its crash
-checkpoint, and the queue makes its job visible again after a delay that starts
-at one minute and doubles to fifteen, without using up the job's retry budget
-and with no count that ends the wait. It then resumes from the boundary before
-the refused call, interactive and unattended runs alike, exactly as it does
-after a worker restart. Each wait writes a `run.provider_wait` task event with
-its reason, delay and resume time. A person's Stop or Pause takes effect when
-the run next resumes. Real refusals keep failing: credentials, permissions,
-billing and credit refusals, a Ledger 503 that names a missing upstream key or
-billing configuration, a rejected request, and any error that merely mentions
-a status without coming from the model service. The `overloaded` notice key
-stays, so older messages still render. Focused check:
-`test:run-recovery` on `@nessie/worker`.
+A model service that says "not now" in so many words is waited for: an
+overloaded answer (503, 529, Ledger's "Provider admission interrupted before
+dispatch", an `overloaded` error) or a 429 or 5xx that carries `Retry-After`
+(kept on the provider error as `retryAfterMs`). The inference call first
+retries a few times within seconds (`worker/src/run/inference-retry.ts`). When
+those are spent, the run does not fail: `waitForProvider`
+(`worker/src/run/execute/provider-wait.ts`) turns the error into a
+`QueueRetryAfterError` with reason `provider_overloaded`. The run keeps its
+`running` status, hands its executor claim back at its crash checkpoint, and the
+queue makes its job visible again after a delay that starts at one minute and
+doubles to fifteen, or later when the service named a later time, without using
+up the job's retry budget. It then resumes from the boundary before the refused
+call, interactive and unattended runs alike, exactly as it does after a worker
+restart. Each wait writes a `run.provider_wait` task event with its reason,
+delay, resume time and when the unbroken wait began.
+
+Everything else takes the ordinary quick retries and then fails, so a request
+the service will never accept cannot keep a run waiting for ever: a plain 500,
+a 429 without a retry time, credentials, permissions, billing and credit
+refusals, a Ledger 503 that names a missing upstream key or billing
+configuration, a rejected request, and any error that merely mentions a status
+without coming from the model service.
+
+- **Stop and Pause act at once.** The cancel and pause services bring the
+  waiting run's delayed job forward (`wakeDelayedRunJob` in `@nessie/db`), so
+  its claim ends it, or it resumes and pauses at its first boundary.
+- **No credit is held while waiting.** Nessie takes no credit hold at run
+  admission (credit caps are advice); a refused call's root reservation is
+  local metering, and Ledger's per-request bound ends with the request.
+- **No time limit ends the wait.** After two hours without a break
+  (`LONG_PROVIDER_WAIT_MS`) the person the run works for, or the agent's owner
+  for a run nobody started, is told once: a `provider_wait` notice in the run's
+  conversation and a mention alert pointing at it
+  (`worker/src/run/execute/provider-wait-notice.ts`). The run keeps waiting.
+
+The `overloaded` failure notice key stays, so older messages still render.
+Focused check: `test:run-recovery` on `@nessie/worker`.
 
 ## Automatic continuations
 
@@ -76,9 +94,10 @@ whenever the stopped run called at least one tool (`shouldAutoContinue`,
 without calling a tool would stop the same way again, so its checkpoint waits
 for a Continue press or reply. No generation count ends the chain:
 `NESSIE_RUN_AUTO_CONTINUATIONS` is ignored. A person's Stop or Pause, loop
-detection and the per-tool failure breaker still apply inside every run, and a
-Goal keeps its own turn accounting and no-progress suspension. An interactive
-run never auto-continues; it offers Continue.
+detection and the per-tool failure breaker still apply inside every run. A
+Goal's runs need progress too: a goal-bound run continues, even from a live
+turn, only after calling a tool. Any other interactive run never
+auto-continues; it offers Continue.
 
 ## Focused checks
 

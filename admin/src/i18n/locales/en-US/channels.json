@@ -1453,6 +1453,7 @@
     "pauseRestart": "Its place could not be saved; reply to have me start again.",
     "cancelPartial": "⚠️ This run was cancelled. The answer above may be incomplete — send a new message to continue.",
     "cancelEmpty": "⚠️ This run was cancelled before it produced an answer. Send a new message to try again.",
+    "providerWait": "The model service has been too busy to answer for over two hours. I am still waiting and will carry on by myself; Stop ends the wait.",
     "approvalTool": "⚠️ I need approval before I can run {{toolName}}.",
     "approvalEmail": "The email is ready for review. Choose Send or Cancel.",
     "emailExpired": "The email review expired. No message was sent.",

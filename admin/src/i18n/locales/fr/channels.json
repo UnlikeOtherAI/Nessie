@@ -1453,6 +1453,7 @@
     "pauseRestart": "Le point d’arrêt n’a pas pu être enregistré. Répondez pour que je recommence.",
     "cancelPartial": "⚠️ Cette exécution a été annulée. La réponse ci-dessus peut être incomplète. Envoyez un nouveau message pour continuer.",
     "cancelEmpty": "⚠️ Cette exécution a été annulée avant de produire une réponse. Envoyez un nouveau message pour réessayer.",
+    "providerWait": "Le service du modèle est trop occupé pour répondre depuis plus de deux heures. J’attends toujours et je continuerai de moi-même ; Arrêter met fin à l’attente.",
     "approvalTool": "⚠️ J’ai besoin d’une approbation avant de pouvoir exécuter {{toolName}}.",
     "approvalEmail": "L’e-mail est prêt à être vérifié. Choisissez Envoyer ou Annuler.",
     "emailExpired": "La vérification de l’e-mail a expiré. Aucun message n’a été envoyé.",

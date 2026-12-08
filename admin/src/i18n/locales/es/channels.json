@@ -1453,6 +1453,7 @@
     "pauseRestart": "No se pudo guardar el punto de interrupción. Responde para que empiece de nuevo.",
     "cancelPartial": "⚠️ Esta ejecución se canceló. La respuesta anterior puede estar incompleta. Envía un nuevo mensaje para continuar.",
     "cancelEmpty": "⚠️ Esta ejecución se canceló antes de producir una respuesta. Envía un nuevo mensaje para intentarlo de nuevo.",
+    "providerWait": "El servicio del modelo lleva más de dos horas demasiado ocupado para responder. Sigo esperando y continuaré por mi cuenta; Detener termina la espera.",
     "approvalTool": "⚠️ Necesito aprobación antes de poder ejecutar {{toolName}}.",
     "approvalEmail": "El correo está listo para revisar. Elige Enviar o Cancelar.",
     "emailExpired": "La revisión del correo caducó. No se envió ningún mensaje.",

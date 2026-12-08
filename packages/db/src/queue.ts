@@ -219,3 +219,20 @@ export const enqueueOrchestrateDecide = async (
     topic: 'orchestrate.decide',
   })
 }
+
+/**
+ * A run waiting for a busy model service, or otherwise retried later, sits as a
+ * delayed `run.execute` job (`queue_jobs.run_id`). Stop or Pause makes that job
+ * claimable now, so the claim honours it at once rather than when the wait
+ * would have ended (docs/standards/context-capacity.md). Announced in the same
+ * statement, like every write that makes a job claimable. Returns how many jobs
+ * were brought forward.
+ */
+export const wakeDelayedRunJob = async (
+  prisma: Pick<PrismaClient, '$executeRaw'>,
+  runId: string,
+): Promise<number> => prisma.$executeRaw(Prisma.sql`
+  UPDATE queue_jobs SET enqueued_at = now()
+  WHERE run_id = ${runId}::uuid AND status = 'pending' AND enqueued_at > now()
+  RETURNING pg_notify(${QUEUE_NOTIFY_CHANNEL}, topic)
+`)

@@ -1456,6 +1456,7 @@
     "pauseRestart": "Místo přerušení se nepodařilo uložit. Odpovězte, abych mohl začít znovu.",
     "cancelPartial": "⚠️ Tento běh byl zrušen. Odpověď výše může být neúplná. Pro pokračování pošlete novou zprávu.",
     "cancelEmpty": "⚠️ Tento běh byl zrušen dříve, než vytvořil odpověď. Pošlete novou zprávu a zkusím to znovu.",
+    "providerWait": "Modelová služba je už přes dvě hodiny příliš vytížená, aby odpověděla. Pořád čekám a budu pokračovat sám; čekání ukončíte tlačítkem Zastavit.",
     "approvalTool": "⚠️ Než spustím {{toolName}}, potřebuji schválení.",
     "approvalEmail": "E-mail je připravený ke kontrole. Zvolte Odeslat nebo Zrušit.",
     "emailExpired": "Platnost kontroly e-mailu vypršela. Žádná zpráva se neodeslala.",

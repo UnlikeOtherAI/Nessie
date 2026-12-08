@@ -268,3 +268,33 @@ runDatabaseTest('continue: a stopped run keeps nothing, so it cannot be continue
   const result = await continueRun(prisma, actorFor(seed), { organizationId: seed.organizationId, runId: run.id })
   assert.deepEqual(result, { kind: 'not_continuable', detail: 'no_checkpoint', status: 'cancelled' })
 })
+
+runDatabaseTest('stop and pause reach a run waiting for a busy model service at once', async (t) => {
+  const prisma = new PrismaClient()
+  const seed = await seedTeam(prisma, t)
+  // A waiting run keeps `running` and sits as a delayed job, due in fifteen minutes.
+  const waiting = async () => {
+    const run = await createRun(prisma, seed, 'running')
+    await prisma.$executeRaw`DELETE FROM queue_jobs WHERE run_id = ${run.id}::uuid`
+    await prisma.$executeRaw`INSERT INTO queue_jobs (topic, payload, status, enqueued_at)
+      VALUES ('run.execute', ${JSON.stringify({ runId: run.id, threadId: seed.threadId })}::jsonb, 'pending',
+        now() + interval '15 minutes')`
+    return run
+  }
+  const due = async (runId: string) => (await prisma.$queryRaw<Array<{ due: boolean }>>`
+    SELECT enqueued_at <= now() AS due FROM queue_jobs WHERE run_id = ${runId}::uuid`)[0]?.due
+
+  const paused = await waiting()
+  assert.equal(await due(paused.id), false)
+  assert.equal((await pause(prisma, seed, paused.id)).status, 202)
+  assert.equal(await due(paused.id), true, 'Pause makes the waiting job claimable now')
+
+  const stopped = await waiting()
+  const app = Fastify()
+  registerRunRoutes(app, { prisma, requireActorContext: () => actorFor(seed) } as unknown as
+    Parameters<typeof registerRunRoutes>[1])
+  const response = await app.inject({ method: 'POST', url: `/api/runs/${stopped.id}/cancel` })
+  await app.close()
+  assert.equal(response.statusCode, 202)
+  assert.equal(await due(stopped.id), true, 'Stop makes the waiting job claimable now')
+})

@@ -25,6 +25,7 @@ export {
   enqueueRunExecution,
   notifyQueueTopic,
   QUEUE_NOTIFY_CHANNEL,
+  wakeDelayedRunJob,
 } from './queue.js'
 export {
   loadMailboxDeliveryStep,

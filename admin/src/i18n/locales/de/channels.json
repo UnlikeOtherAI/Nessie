@@ -1453,6 +1453,7 @@
     "pauseRestart": "Die unterbrochene Stelle konnte nicht gespeichert werden. Antworten Sie, damit ich neu beginne.",
     "cancelPartial": "⚠️ Dieser Lauf wurde abgebrochen. Die obige Antwort ist möglicherweise unvollständig. Senden Sie eine neue Nachricht, um fortzufahren.",
     "cancelEmpty": "⚠️ Dieser Lauf wurde abgebrochen, bevor er eine Antwort erstellt hat. Senden Sie eine neue Nachricht, um es erneut zu versuchen.",
+    "providerWait": "Der Modelldienst ist seit über zwei Stunden zu ausgelastet, um zu antworten. Ich warte weiter und mache von selbst weiter; Stoppen beendet das Warten.",
     "approvalTool": "⚠️ Bevor ich {{toolName}} ausführen kann, brauche ich eine Genehmigung.",
     "approvalEmail": "Die E-Mail ist zur Prüfung bereit. Wählen Sie Senden oder Abbrechen.",
     "emailExpired": "Die E-Mail-Prüfung ist abgelaufen. Es wurde keine Nachricht gesendet.",

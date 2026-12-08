@@ -1453,6 +1453,7 @@
     "pauseRestart": "Non è stato possibile salvare il punto di interruzione. Rispondi per farmi ricominciare.",
     "cancelPartial": "⚠️ Questa esecuzione è stata annullata. La risposta precedente potrebbe essere incompleta. Invia un nuovo messaggio per continuare.",
     "cancelEmpty": "⚠️ Questa esecuzione è stata annullata prima di produrre una risposta. Invia un nuovo messaggio per riprovare.",
+    "providerWait": "Il servizio del modello è troppo occupato per rispondere da oltre due ore. Sto ancora aspettando e proseguirò da solo; Ferma termina l’attesa.",
     "approvalTool": "⚠️ Ho bisogno dell’approvazione prima di poter eseguire {{toolName}}.",
     "approvalEmail": "L’email è pronta per la revisione. Scegli Invia o Annulla.",
     "emailExpired": "La revisione dell’email è scaduta. Nessun messaggio è stato inviato.",
