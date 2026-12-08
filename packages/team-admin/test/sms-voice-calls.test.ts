@@ -38,6 +38,15 @@ test('voice create uses Ireland credentials, fixed callbacks and no recording', 
   assert.equal((await twilioCreateVoiceCall(context, request)).sid, callSid)
 })
 
+test('voice create passes the prepaid duration through without a ceiling of its own', async () => {
+  const context = provider(async (_url, init) => {
+    assert.equal(new URLSearchParams(String(init?.body)).get('TimeLimit'), '7200')
+    return new Response(JSON.stringify(call), { status: 201 })
+  })
+  assert.equal((await twilioCreateVoiceCall(context, { ...request, maxDurationSeconds: 7200 })).sid, callSid)
+  await assert.rejects(twilioCreateVoiceCall(context, { ...request, maxDurationSeconds: 0 }))
+})
+
 test('voice create rejects foreign callbacks before dialing and mismatched receipts as uncertain', async () => {
   const context = provider(async () => new Response(JSON.stringify({ ...call, to: '+447700900999' }),
     { status: 201 }))

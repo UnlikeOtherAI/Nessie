@@ -31,8 +31,8 @@ export const twilioCreateVoiceCall = async (context: SmsProviderContext, input: 
   const from = SmsE164.parse(input.from), to = SmsE164.parse(input.to)
   if (!Number.isInteger(input.timeoutSeconds) || input.timeoutSeconds < 5
     || input.timeoutSeconds > 60 || !Number.isInteger(input.maxDurationSeconds)
-    || input.maxDurationSeconds < 30 || input.maxDurationSeconds > 3600) {
-    throw new Error('Voice call duration limits are invalid')
+    || input.maxDurationSeconds < 1) {
+    throw new Error('Voice call timing is invalid')
   }
   const body = await smsProviderRequest(context, 'api-voice', callPath(context), { method: 'POST',
     fields: { From: from, To: to, Url: signedCallbackUrl(input.answerUrl, input.publicOrigin), Method: 'POST',

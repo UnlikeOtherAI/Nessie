@@ -89,7 +89,9 @@ in `test:voice-provider`. Run through Turbo with bounded concurrency and an
 exclusive migrated `DATABASE_URL`. `test:telephone-lifecycle-db` checks real
 concurrent transcript replay and the one-transfer-per-parent constraint. Tests cover transcript privacy/deduplication,
 provider text provenance, remaining-time bounds, child receipt scoping, terminal
-state ordering, signed callback admission and replay refusal.
+state ordering, signed callback admission and replay refusal. The bridge tests
+also cover a call continuing into a successor Ledger session once one session's
+responses are spent, including tool results and a hang-up during the changeover.
 
 This implementation has not placed a real call. Live parent cutoff retention,
 child Dial timing, signed callbacks, missing-stop reconciliation, UOA invoice

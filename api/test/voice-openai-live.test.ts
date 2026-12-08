@@ -8,7 +8,7 @@ import { GEMINI_DEFAULT_MODEL, OPENAI_DEFAULT_MODEL, type AuthorizedActionContex
 
 import { redactRequestLogUrl } from '../src/lib/request-log-url.js'
 import { registerVoiceRoutes } from '../src/routes/voice.js'
-import { mintVoiceCredential } from '../src/services/voice/ledger-gemini-live.js'
+import { LedgerVoiceError, mintVoiceCredential } from '../src/services/voice/ledger-gemini-live.js'
 import {
   createOpenAiLiveSession,
   hangupOpenAiLiveSession,
@@ -22,11 +22,8 @@ import {
   resolveVoiceName,
 } from '../src/services/voice/voice-context.js'
 import { assertTranscriptPlausible } from '../src/services/voice/voice-transcript.js'
-import { VoiceSessionError } from '../src/services/voice/voice-session.js'
-import {
-  assertActiveConcurrencyCap,
-  assertDailyMintBudget,
-} from '../src/services/voice/voice-session-caps.js'
+import { rotateVoiceSession, startVoiceSession, VoiceSessionError } from '../src/services/voice/voice-session.js'
+import { assertActiveConcurrencyCap } from '../src/services/voice/voice-session-caps.js'
 
 const actorContext: AuthorizedActionContext = {
   actionContext: {
@@ -201,7 +198,7 @@ test('resolveCallProvider and voice resolvers prioritize gpt-live-1.1 first and 
   assert.equal(resolveVoiceName('marin'), 'Charon')
 })
 
-test('workspace concurrency and spend caps reject excess calls with 429', async () => {
+test('workspace concurrency caps reject excess simultaneous calls with 429', async () => {
   await assert.rejects(
     () =>
       assertActiveConcurrencyCap(
@@ -222,27 +219,29 @@ test('workspace concurrency and spend caps reject excess calls with 429', async 
       ),
     (err: unknown) => err instanceof VoiceSessionError && err.code === 'VOICE_WORKSPACE_CONCURRENCY_LIMIT' && err.status === 429,
   )
+})
 
-  await assert.rejects(
-    () =>
-      assertDailyMintBudget(
-        {
-          voiceSession: {
-            aggregate: async () => ({ _count: { _all: 300 }, _sum: { rotationCount: 0 } }),
-          },
-        } as never,
-        {
-          userId: actorContext.actor.actorId,
-          organizationId: actorContext.tenant.organizationId,
-          teamId: actorContext.tenant.teamId,
-          env: {
-            NESSIE_VOICE_MAX_DAILY_MINTS_PER_USER: '500',
-            NESSIE_VOICE_MAX_DAILY_WORKSPACE_MINTS: '300',
-          } as unknown as NodeJS.ProcessEnv,
-        },
-      ),
-    (err: unknown) => err instanceof VoiceSessionError && err.code === 'VOICE_WORKSPACE_SPEND_LIMIT' && err.status === 429,
-  )
+test('no number of past calls or reconnects stops a new call or a reconnect', async () => {
+  // A day with far more calls and rotations than any former allowance. Both
+  // paths still reach Ledger, which here is deliberately unconfigured.
+  const prisma = {
+    voiceSession: {
+      count: async () => 0,
+      aggregate: async () => ({ _count: { _all: 10_000 }, _sum: { rotationCount: 10_000 } }),
+    },
+  } as never
+  const reachedLedger = (error: unknown) => error instanceof LedgerVoiceError
+
+  await assert.rejects(startVoiceSession(prisma, {
+    actorContext, agentId: 'agent', authSecret: 'secret', channelId: 'channel', threadId: 'thread',
+    installation: { id: 'installation' } as never, ledgerIdentity: identity, provider: 'gemini',
+    env: {} as NodeJS.ProcessEnv,
+  }), reachedLedger)
+  await assert.rejects(rotateVoiceSession(prisma, {
+    actorContext, authSecret: 'secret', ledgerIdentity: identity, env: {} as NodeJS.ProcessEnv,
+    session: { id: 'call', installationId: 'installation', model: GEMINI_DEFAULT_MODEL,
+      rotationCount: 10_000 } as never,
+  }), reachedLedger)
 })
 
 test('redactRequestLogUrl strips access_token, token, and key parameters', () => {

@@ -8,6 +8,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { FileService, LedgerIdentityService } from '@nessie/runtime'
 import { twilioControlVoiceCall, twilioLimitVoiceCall, type CommsSmsRuntime } from '@nessie/team-admin'
 import { createLedgerTelephoneBridge } from './ledger-telephone-bridge.js'
+import { LEDGER_SESSION_MAX_RESPONSES } from './ledger-telephone-session.js'
 import { phoneBillingGrant, phoneLedgerAttribution, telephoneLedgerHeaders,
   PhoneBillingOperation } from './phone-paid-admission.js'
 import { recordPhoneStreamEvidence, reconcilePhoneBilling } from './phone-billing-recovery.js'
@@ -55,18 +56,21 @@ export const openPaidPhoneAudio = (input: {
   await twilioLimitVoiceCall(sms.provider, { sid: call.providerCallSid, from: call.fromNumber,
     to: call.toNumber, maxDurationSeconds: saved.maxDurationSeconds })
   await reconcilePhoneBilling(prisma, call.id)
-  const auth = await telephoneLedgerHeaders({ identity,
-    attribution: phoneLedgerAttribution(call, grant.billing_origin!) })
-  const url = new URL('/v1/voice/openai/session', auth.origin); url.protocol = 'wss:'
-  const socket = new WebSocket(url, { headers: auth.headers, maxPayload: 1_000_000,
-    handshakeTimeout: 15_000, followRedirects: false })
+  // Each Ledger session of this call is separately signed and admitted.
+  const openSocket = async () => {
+    const auth = await telephoneLedgerHeaders({ identity,
+      attribution: phoneLedgerAttribution(call, grant.billing_origin!) })
+    const url = new URL('/v1/voice/openai/session', auth.origin); url.protocol = 'wss:'
+    return new WebSocket(url, { headers: auth.headers, maxPayload: 1_000_000,
+      handshakeTimeout: 15_000, followRedirects: false })
+  }
   const remainingProof = call.callerProofExpiresAt
     ? Math.floor((call.callerProofExpiresAt.getTime() - Date.now()) / 1000) : saved.maxDurationSeconds
   const maxDurationSeconds = Math.min(saved.maxDurationSeconds, remainingProof)
-  if (maxDurationSeconds < 1) { socket.close(); throw new Error('Telephone caller admission expired') }
+  if (maxDurationSeconds < 1) throw new Error('Telephone caller admission expired')
   let ended = false
   let authorityTimer: ReturnType<typeof setInterval> | undefined
-  const bridge = await createLedgerTelephoneBridge({ socket,
+  const bridge = await createLedgerTelephoneBridge({ openSocket,
     session: { sessionId: call.id, callId: call.id, model: call.modelId, voice: call.voiceId,
       instructions: memberCore
         ? buildVoiceSystemInstruction({ agentName: agent.name, ...memberCore,
@@ -82,7 +86,7 @@ export const openPaidPhoneAudio = (input: {
             : 'This call has public web search. You have no private history, calendar or action authority.',
           'Do not claim to have performed an action or accessed private information.',
         ].join('\n'), history: context.history, tools,
-      maxOutputTokens: 1024, maxDurationSeconds, maxResponses: 32 },
+      maxOutputTokens: 1024, maxDurationSeconds, maxResponses: LEDGER_SESSION_MAX_RESPONSES },
     sendAudio, clearAudio, markAudio,
     executeTool: (name, args, providerCallId) => executeTelephoneTool({ prisma, identity, call,
       context, name, args, toolCallId: providerCallId }),

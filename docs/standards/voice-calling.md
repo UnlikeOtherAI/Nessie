@@ -58,8 +58,9 @@ intent's stored From and To, so a callback for another call leg cannot attach
 its CallSid by changing only the callback query.
 The Twilio Call adapter uses the configured Voice region and its regional API
 key; the IE1 path is `api.dublin.ie1.twilio.com`. It permits fixed callback
-URLs on the configured public API origin, sets finite ring/call limits and
-disables recording. An uncertain create is reconciled by the persisted intent
+URLs on the configured public API origin, sets a finite ring timeout, sends the
+call's prepaid reservation duration as `TimeLimit` (it has no default or
+ceiling of its own) and disables recording. An uncertain create is reconciled by the persisted intent
 and CallSid before any attempt to dial again.
 Enabling calls during number purchase or later in number settings verifies that
 the account permits low-risk dialing in that number's country. It updates
@@ -109,9 +110,23 @@ its fixed public WSS URL. Its socket handler serialises frames, claims the call
 before opening Ledger's paid OpenAI PCMU session, bounds input and output, and
 closes on malformed or congested media. Twilio mark acknowledgements establish
 the playback cursor used for interruption. Signed stream start and stop evidence
-is retained for UOA billing recovery. The exact Twilio leg receives a finite
-`TimeLimit` before audio starts. A real cutoff observation, live paid-call
-reconciliation and invoice comparison remain acceptance gates.
+is retained for UOA billing recovery. The exact Twilio leg receives the
+reservation's duration as its `TimeLimit` before audio starts. A real cutoff
+observation, live paid-call reconciliation and invoice comparison remain
+acceptance gates.
+A telephone call is never ended for its number of replies. Ledger admits and
+prepays at most 32 responses in one protocol 2 session
+(`LEDGER_SESSION_MAX_RESPONSES`), so when a call needs another response the
+bridge ends the spent session, waits for its receipt and opens a successor
+under the call id with a segment suffix. Each successor is signed and admitted
+afresh, so a payer with no credit left is still refused. It carries the seeded
+history, the agent's own speech and tool results, within Ledger's 100 items and
+256 KiB, and tells the model not to greet again. Ledger transcribes no caller
+speech, so a successor does not know what the caller said earlier in the call
+and asks when it needs to. Caller speech during the changeover is kept.
+The call's duration is the prepaid UOA reservation's. Nessie requests a
+240-second voice grant, and the registered-caller admission's expiry can end an
+inbound call earlier; see [what ends a call](#what-ends-a-call).
 An admitted owner or team member may seed only their own private agent thread,
 using the existing disclosure reader; a guest or outbound recipient receives no
 private history. Telephone tools currently permit public web search and a
@@ -202,9 +217,9 @@ focused gate, immutable migration and verification limits.
   names both dictation and calls.
 - **`voice_installations` are server-minted.** Ledger reserves daily budget per
   device slot, so a client-chosen device id would let one account multiply
-  those reservations; ids come from the row and per-user caps
-  (`NESSIE_VOICE_MAX_INSTALLATIONS_PER_USER`,
-  `NESSIE_VOICE_MAX_DAILY_MINTS_PER_USER`) bound them.
+  those reservations; ids come from the row and a per-user cap
+  (`NESSIE_VOICE_MAX_INSTALLATIONS_PER_USER`) bounds them. Nessie counts no
+  calls or reconnects per day.
 - **One call is one `voice_sessions` row across N credentials.** Rotation
   (`/rotate`) replaces Google's 30-minute credential in place so the usage
   stream and the single transcript slot stay attached; the socket resumes with
@@ -243,8 +258,8 @@ focused gate, immutable migration and verification limits.
   - **OpenAI `gpt-live-1.1` (`openai-webrtc`, primary).** The browser acquires the
     microphone and sends its WebRTC SDP offer directly with `POST /api/voice/sessions`
     (or via `POST /api/voice/sessions/:sessionId/webrtc`). Nessie authorizes the
-    workspace/agent/thread, checks per-user and per-workspace concurrency (`2`/`5`)
-    and 24h session budgets (`60`/`300`), and creates the upstream session through
+    workspace/agent/thread, checks per-user and per-workspace concurrency (`2`/`5`
+    simultaneous calls), and creates the upstream session through
     Ledger (`POST /v1/voice/openai/live-sessions` → OpenAI `POST /v1/live/sessions`
     with `delegation: { type: "client" }` and `store: false`). Nessie returns the
     WebRTC `sdpAnswer` and exposes **zero OpenAI credentials** to the browser. No
@@ -345,6 +360,23 @@ focused gate, immutable migration and verification limits.
   client never refuse a tool, hand-off or credential rotation, or end a call
   because these targets were reached. A hand-off still uses Gemini's call id as
   `Idempotency-Key`, so replay is one message, one run and one accounted call.
+
+### What ends a call
+
+No count of calls, reconnects, tool calls or replies refuses or ends a call.
+What remains:
+
+- **Simultaneous calls**: 2 per person and 5 per team for app and browser
+  calls, and one per telephone voice grant. These guard shared capacity.
+- **Provider session lifetimes**: an app or browser call's credential or WebRTC
+  session expires (up to 30 minutes) and the client rotates it. A Ledger
+  telephone session holds 32 responses and is replaced as above.
+- **Prepaid telephone time**: a phone call and its human transfer end with the
+  duration UOA reserved for them. This is funding, not an effort target.
+- **Authority and funding**: revoked caller or grant, an expired caller
+  admission, and Ledger or UOA refusing to admit paid work.
+- **Per-reply output**: a telephone reply is at most 1,024 output tokens, a
+  limit on one spoken answer rather than on the call.
 
 The billing screen requests UOA credits protocol 1.4.0 and displays UOA's pending-reconciliation status beside the confirmed balance. That status does not turn client-reported voice counts into paid provider evidence.
 

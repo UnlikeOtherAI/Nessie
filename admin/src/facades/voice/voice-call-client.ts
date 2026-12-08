@@ -123,7 +123,7 @@ export const createVoiceCall = (deps: VoiceCallDeps): VoiceCall => {
       scheduleRotation()
     } catch {
       prepared?.cancel({ keepStream: true })
-      if (!disposed && state.phase === 'live') failCall('The call reached its limit and ended.')
+      if (!disposed && state.phase === 'live') failCall('The call could not reconnect and ended.')
     } finally {
       rotationInFlight = false
       if (!isOpenAi() && geminiTransport?.canRotateForCatalog()
