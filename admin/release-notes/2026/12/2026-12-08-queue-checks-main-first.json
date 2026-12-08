@@ -1,5 +1,6 @@
 {
   "schema": 1,
   "title": "The merge queue checks a pushed main before any pull request",
-  "changes": ["After an owner pushes to main, build-1 checks that commit by itself first. Pull requests wait for it, so a failure is main's alone and the pushed commit is what gets deployed."]
+  "changes": ["After an owner pushes to main, build-1 checks that commit by itself first. Pull requests wait for it, so a failure is main's alone and the pushed commit is what gets deployed."],
+  "pullRequest": 40
 }
