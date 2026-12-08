@@ -1,0 +1,87 @@
+// Builds mobile/modules/nessie-chat/ios/Dev.xcstrings from the admin's own Dev wording, so
+// the native screens say exactly what the web pages say in every language. Run it after
+// changing a Dev string the apps show, then `node interface/compile.mjs` for Android's copy.
+// `--check` fails when the catalogue is behind the admin's wording.
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = fileURLToPath(new URL('..', import.meta.url))
+const LOCALES = ['cs', 'de', 'en-GB', 'en-US', 'es', 'fr', 'it']
+const read = (locale, ns) => JSON.parse(readFileSync(join(root, 'admin/src/i18n/locales', locale, ns + '.json'), 'utf8'))
+const flat = (object, prefix = '') => Object.entries(object).flatMap(([key, value]) =>
+  typeof value === 'object' && value !== null ? flat(value, prefix + key + '.') : [[prefix + key, String(value)]])
+
+// Whole groups of the admin's `dev` namespace the native screens draw.
+const GROUPS = ['work', 'ticket', 'workStage', 'stageReason', 'admission', 'sessionState', 'sessionWaiting',
+  'sessionRole', 'sessionSource', 'sessionAnswerIn', 'pull', 'platform', 'machineKind', 'machines',
+  'availability', 'pauseAll', 'placement', 'log', 't3', 'doorway']
+const SINGLE = ['title', 'monitor.retry', 'monitor.notFound']
+// Keys from another namespace, stored under `<namespace>.<key>`.
+const FOREIGN = [['executors', 'catalog.monitor'], ['executors', 'sessions.list'], ['executors', 'catalog.computerView'],
+  ['common', 'setupDoorway.action'], ['shell', 'navigation.admin'], ['shell', 'adminNav.adminNavigation.groups.computers']]
+// Words only the native screens need.
+const NATIVE = {
+  // A computer's own sessions, as one of three tabs on a phone: the web's "Computer sessions" does not fit.
+  'native.machine.sessions': {
+    'en-GB': 'Sessions', 'en-US': 'Sessions', cs: 'Relace', de: 'Sitzungen', es: 'Sesiones', fr: 'Sessions',
+    it: 'Sessioni',
+  },
+  'native.otherSessions.title': {
+    'en-GB': 'Sessions without a ticket', 'en-US': 'Sessions without a ticket', cs: 'Relace bez tiketu',
+    de: 'Sitzungen ohne Ticket', es: 'Sesiones sin ticket', fr: 'Sessions sans ticket', it: 'Sessioni senza ticket',
+  },
+  'native.otherSessions.description': {
+    'en-GB': 'Your own coding sessions that were started without a ticket.',
+    'en-US': 'Your own coding sessions that were started without a ticket.',
+    cs: 'Vaše vlastní programovací relace spuštěné bez tiketu.',
+    de: 'Ihre eigenen Programmiersitzungen, die ohne Ticket gestartet wurden.',
+    es: 'Tus propias sesiones de programación iniciadas sin ticket.',
+    fr: 'Vos propres sessions de programmation lancées sans ticket.',
+    it: 'Le tue sessioni di programmazione avviate senza un ticket.',
+  },
+}
+
+const copies = new Map()
+const put = (key, locale, value) => {
+  if (!copies.has(key)) copies.set(key, {})
+  copies.get(key)[locale] = value
+}
+for (const locale of LOCALES) {
+  const dev = Object.fromEntries(flat(read(locale, 'dev')))
+  for (const [key, value] of Object.entries(dev)) {
+    if (GROUPS.some(group => key.startsWith(group + '.')) || SINGLE.includes(key)) put(key, locale, value)
+  }
+  for (const [ns, key] of FOREIGN) {
+    const value = Object.fromEntries(flat(read(locale, ns)))[key]
+    if (value) put(ns + '.' + key, locale, value)
+  }
+}
+for (const [key, values] of Object.entries(NATIVE)) for (const locale of LOCALES) put(key, locale, values[locale])
+
+// A plural form one language has and another lacks takes that language's `other`.
+for (const [key, values] of [...copies]) {
+  const plural = /^(.*)_(one|few|many|other)$/.exec(key)
+  if (!plural) continue
+  for (const locale of LOCALES) {
+    if (values[locale] === undefined) values[locale] = copies.get(plural[1] + '_other')?.[locale]
+  }
+}
+
+const strings = {}
+for (const key of [...copies.keys()].sort()) {
+  const values = copies.get(key)
+  const missing = LOCALES.filter(locale => !values[locale]?.trim())
+  if (missing.length) throw new Error(`${key} has no ${missing.join(', ')}`)
+  const unit = value => ({ stringUnit: { state: 'translated', value } })
+  strings[key] = {
+    extractionState: 'manual',
+    localizations: Object.fromEntries([...LOCALES, 'en'].sort().map(locale =>
+      [locale, unit(values[locale === 'en' ? 'en-GB' : locale])])),
+  }
+}
+const out = join(root, 'mobile/modules/nessie-chat/ios/Dev.xcstrings')
+const source = JSON.stringify({ sourceLanguage: 'en', strings, version: '1.0' }, null, 2) + '\n'
+if (process.argv.includes('--check')) {
+  if (readFileSync(out, 'utf8') !== source) throw new Error('Regenerate Dev.xcstrings: node interface/dev-strings.mjs')
+} else writeFileSync(out, source)

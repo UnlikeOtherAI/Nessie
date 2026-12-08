@@ -35,7 +35,7 @@ struct DevTicketPage: View {
         } label: {
           Image(systemName: "ellipsis.circle")
         }
-        .accessibilityLabel(devText("ticket.openTicket"))
+        .accessibilityLabel(L("More actions"))
       }
     }
   }
@@ -120,7 +120,11 @@ private struct DevTicketWaiting: View {
             // A T3 Code thread is answered in T3 Code; Nessie Computer's own session on its own screen.
             if session["source"].text == "t3", let url = URL(string: session["openUrl"].text), url.scheme == "https" {
               Button { openURL(url) } label: {
-                Label(devText("ticket.answerInT3"), systemImage: "arrow.up.right")
+                // A row gives a label's picture a column of its own; here it follows the words.
+                HStack(spacing: 6) {
+                  Text(devText("ticket.answerInT3"))
+                  Image(systemName: "arrow.up.right").accessibilityHidden(true)
+                }
               }
               .buttonStyle(.borderedProminent)
             } else if !session["watchPath"].text.isEmpty {

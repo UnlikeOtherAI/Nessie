@@ -60,7 +60,7 @@ export function AndroidDevMachine({ api, palette, action, machineId }: Props) {
       <DevSegments palette={palette} label={t('executors.catalog.computerView')} value="availability"
         onChange={view => action('navigate', devMachinePath(machineId, view))}
         options={[{ id: 'monitor', label: t('executors.catalog.monitor') },
-          { id: 'sessions', label: t('executors.sessions.list') }, { id: 'availability', label: t('availability.tab') }]} />
+          { id: 'sessions', label: t('native.machine.sessions') }, { id: 'availability', label: t('availability.tab') }]} />
       {machine.pause ? <DevSection palette={palette}>
         <DevCell palette={palette} tint={theme.selection}>
           <Text testID="nessie.native.dev.paused" style={[devStyles.body, { color: theme.ink }]}>

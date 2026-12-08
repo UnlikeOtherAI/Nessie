@@ -29,7 +29,7 @@ struct DevMachinePage: View {
               set: { if $0 != "availability" { navigate(DevRoute.machine(machineID, view: $0)) } }
             )) {
               Text(devText("executors.catalog.monitor")).tag("monitor")
-              Text(devText("executors.sessions.list")).tag("sessions")
+              Text(devText("native.machine.sessions")).tag("sessions")
               Text(devText("availability.tab")).tag("availability")
             }
             .pickerStyle(.segmented)
