@@ -157,7 +157,6 @@
   "htmlPreview": "Anteprima HTML",
   "interactiveHtml": "Anteprima interattiva",
   "htmlLoadError": "Impossibile caricare il file HTML. Scaricalo per visualizzarlo per intero.",
-  "htmlSaveError": "Impossibile salvare l’HTML.",
   "htmlWorkbench": {
     "view": "Vista",
     "code": "Codice",
@@ -172,9 +171,7 @@
     "loadingCode": "Caricamento del codice…",
     "editText": "Modifica testo",
     "editTextHint": "Fai clic su un testo della pagina per modificarlo.",
-    "unsaved": "Modifiche non salvate",
-    "unsavedVersion": "Modifiche non salvate alla versione {{number}}",
-    "discard": "Scarta",
+    "editingBy": "{{name}} sta modificando",
     "agent": {
       "toggle": "Chat",
       "chat": "Chat della pagina",
@@ -182,8 +179,7 @@
       "resize": "Ridimensiona la chat",
       "privacy": "La tua chat è privata. Le modifiche salvate sono condivise con chi può aprire questo file.",
       "placeholder": "Descrivi cosa cambiare",
-      "empty": "Indica cosa cambiare e l’agente modifica la pagina. Salva ogni modifica come nuova versione.",
-      "unsaved": "Le modifiche non salvate vengono salvate come nuova versione quando scrivi all’agente."
+      "empty": "Indica cosa cambiare e l’agente modifica la pagina. Salva ogni modifica come nuova versione."
     },
     "find": {
       "find": "Trova",

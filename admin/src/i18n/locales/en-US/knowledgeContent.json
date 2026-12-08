@@ -157,7 +157,6 @@
   "htmlPreview": "Preview HTML",
   "interactiveHtml": "Interactive preview",
   "htmlLoadError": "This HTML file could not be loaded. Download it to view the complete file.",
-  "htmlSaveError": "HTML could not be saved.",
   "htmlWorkbench": {
     "view": "View",
     "code": "Code",
@@ -172,9 +171,7 @@
     "loadingCode": "Loading code…",
     "editText": "Edit text",
     "editTextHint": "Click any text on the page to change it.",
-    "unsaved": "Unsaved changes",
-    "unsavedVersion": "Unsaved changes to version {{number}}",
-    "discard": "Discard",
+    "editingBy": "{{name}} is editing",
     "agent": {
       "toggle": "Chat",
       "chat": "Page chat",
@@ -182,8 +179,7 @@
       "resize": "Resize chat",
       "privacy": "Your chat is private. Saved edits are shared with everyone who can open this file.",
       "placeholder": "Describe what to change",
-      "empty": "Say what to change and the agent edits this page. It saves each change as a new version.",
-      "unsaved": "Your unsaved changes are saved as a new version when you write to the agent."
+      "empty": "Say what to change and the agent edits this page. It saves each change as a new version."
     },
     "find": {
       "find": "Find",

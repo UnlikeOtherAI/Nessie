@@ -16,13 +16,13 @@ const moveTo = (session: HtmlSession, next: HtmlVersionText): HtmlSession => ({
 })
 
 /**
- * A version's text finished downloading. The workbench takes it unless the
- * person has unsaved work, which keeps the version it started from, or the
- * viewer has already moved past that version by saving a newer one itself.
+ * A version's text finished downloading. The workbench takes it at once, unless
+ * the viewer has already moved past that version by saving a newer one itself;
+ * what the person typed meanwhile goes on top of it (`html-merge.ts`).
  */
-export const adoptHtmlVersion = (session: HtmlSession, arrived: HtmlVersionText, busy: boolean): HtmlSession => {
+export const adoptHtmlVersion = (session: HtmlSession, arrived: HtmlVersionText): HtmlSession => {
   if (!session.shown) return moveTo(session, arrived)
-  if (busy || arrived.id === session.shown.id || session.passed.has(arrived.id)) return session
+  if (arrived.id === session.shown.id || session.passed.has(arrived.id)) return session
   return moveTo(session, arrived)
 }
 

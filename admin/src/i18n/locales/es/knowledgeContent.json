@@ -157,7 +157,6 @@
   "htmlPreview": "Vista previa de HTML",
   "interactiveHtml": "Vista previa interactiva",
   "htmlLoadError": "No se pudo cargar el archivo HTML. Descárgalo para verlo completo.",
-  "htmlSaveError": "No se pudo guardar el HTML.",
   "htmlWorkbench": {
     "view": "Vista",
     "code": "Código",
@@ -172,9 +171,7 @@
     "loadingCode": "Cargando código…",
     "editText": "Editar texto",
     "editTextHint": "Haz clic en cualquier texto de la página para cambiarlo.",
-    "unsaved": "Cambios sin guardar",
-    "unsavedVersion": "Cambios sin guardar en la versión {{number}}",
-    "discard": "Descartar",
+    "editingBy": "{{name}} está editando",
     "agent": {
       "toggle": "Chat",
       "chat": "Chat de la página",
@@ -182,8 +179,7 @@
       "resize": "Cambiar el ancho del chat",
       "privacy": "Tu chat es privado. Las ediciones guardadas se comparten con quienes pueden abrir este archivo.",
       "placeholder": "Describe qué hay que cambiar",
-      "empty": "Di qué quieres cambiar y el agente editará la página. Guarda cada cambio como una versión nueva.",
-      "unsaved": "Tus cambios sin guardar se guardan como una versión nueva cuando escribes al agente."
+      "empty": "Di qué quieres cambiar y el agente editará la página. Guarda cada cambio como una versión nueva."
     },
     "find": {
       "find": "Buscar",
