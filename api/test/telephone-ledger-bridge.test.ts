@@ -4,6 +4,8 @@ import test from 'node:test'
 import type { WebSocket } from '@fastify/websocket'
 import { createLedgerTelephoneBridge } from '../src/services/voice/telephony/ledger-telephone-bridge.js'
 import { createTelephoneAudioTurns } from '../src/services/voice/telephony/telephone-audio-turns.js'
+import { successorTelephoneSession, telephoneSessionFrame }
+  from '../src/services/voice/telephony/ledger-telephone-session.js'
 
 class Socket extends EventEmitter {
   readyState = 1
@@ -14,24 +16,40 @@ class Socket extends EventEmitter {
   message(value: unknown) { this.emit('message', Buffer.from(JSON.stringify(value)), false) }
 }
 const flush = async () => { await new Promise(resolve => setImmediate(resolve)) }
-const setup = async () => {
-  const socket = new Socket()
+const setup = async (options: { maxResponses?: number; tools?: string[] } = {}) => {
+  const sockets: Socket[] = []
+  const maxResponses = options.maxResponses ?? 4
   const audio: Buffer[] = [], marks: string[] = [], receipts: string[] = []
   const text: unknown[] = []
   let clears = 0
-  const promise = createLedgerTelephoneBridge({ socket: socket as unknown as WebSocket,
+  const promise = createLedgerTelephoneBridge({
+    openSocket: async () => {
+      const opened = new Socket()
+      sockets.push(opened)
+      return opened as unknown as WebSocket
+    },
     session: { sessionId: 'session', callId: 'call', model: 'gpt-realtime', voice: 'marin',
-      instructions: 'Answer the telephone.', history: [], tools: [], maxOutputTokens: 256,
-      maxDurationSeconds: 60, maxResponses: 4 },
+      instructions: 'Answer the telephone.', history: [], maxOutputTokens: 256,
+      tools: (options.tools ?? []).map(name => ({ type: 'function' as const, name, description: name,
+        parameters: {} })),
+      maxDurationSeconds: 60, maxResponses },
     sendAudio: frame => audio.push(frame), markAudio: mark => marks.push(mark), clearAudio: () => { clears++ },
-    executeTool: async () => { throw new Error('No tools authorized') },
+    executeTool: async name => {
+      if (!options.tools?.includes(name)) throw new Error('No tools authorized')
+      return 'Found it'
+    },
     onAssistantText: async entry => { text.push(entry) },
     onClosed: async receipt => { receipts.push(receipt) },
   })
-  socket.emit('open')
-  socket.message({ type: 'ledger.session.ready', format: 'audio/pcmu', maxResponses: 4 })
+  await flush()
+  const socket = sockets[0]!
+  const admit = (target: Socket) => {
+    target.emit('open')
+    target.message({ type: 'ledger.session.ready', format: 'audio/pcmu', maxResponses })
+  }
+  admit(socket)
   const bridge = await promise
-  return { socket, bridge, audio, marks, receipts, text, clears: () => clears }
+  return { socket, sockets, admit, bridge, audio, marks, receipts, text, clears: () => clears }
 }
 const media = (audio: Buffer) => ({ event: { event: 'media' as const, streamSid: 'stream', sequenceNumber: '2',
   media: { track: 'inbound' as const, chunk: '1', timestamp: '0', payload: audio.toString('base64') } },
@@ -126,4 +144,91 @@ test('only provider assistant text is retained with its immutable item identity'
     await flush()
     assert.deepEqual(f.text, [{ itemId: 'item-1', contentIndex: 0, text: 'Generated answer' }])
   } finally { await f.bridge.close() }
+})
+
+const speak = async (bridge: Awaited<ReturnType<typeof setup>>['bridge']) => {
+  await bridge.receive(media(Buffer.alloc(960, 0)))
+  await bridge.receive(media(Buffer.alloc(4800, 0xff)))
+}
+const finished = (socket: Socket) =>
+  socket.message({ type: 'ledger.response.finished', ordinal: 1, remainingResponses: 0 })
+const types = (socket: Socket) => socket.sent.map(event => event.type)
+
+test('a spent Ledger session continues the call in a successor instead of ending it', async () => {
+  const f = await setup({ maxResponses: 1 })
+  try {
+    f.socket.message({ type: 'response.output_audio_transcript.done', item_id: 'item-1', content_index: 0,
+      transcript: 'Hello, how can I help?' })
+    finished(f.socket)
+    await flush()
+    assert.equal(f.sockets.length, 1)
+    assert.equal(types(f.socket).includes('session.end'), false)
+    await speak(f.bridge)
+    assert.equal(f.socket.sent.at(-1)?.type, 'session.end')
+    await speak(f.bridge)
+    f.socket.message({ type: 'ledger.session.finished', receipt: 'recorded' })
+    await flush()
+    const next = f.sockets[1]!
+    f.socket.emit('close')
+    f.admit(next)
+    await flush()
+    const frame = next.sent[0]!
+    assert.equal(frame.callId, 'call:2')
+    assert.equal(frame.sessionId, 'session:2')
+    assert.equal(frame.maxResponses, 1)
+    assert.match(String(frame.instructions), /already in progress/)
+    assert.deepEqual(frame.history, [{ role: 'assistant', text: 'Hello, how can I help?' }])
+    assert.deepEqual(types(next).slice(1), ['audio.append', 'audio.append', 'response.create'])
+    assert.deepEqual(f.receipts, [])
+  } finally { await f.bridge.close() }
+})
+
+test('a tool result that needs another response follows the call into its successor', async () => {
+  const f = await setup({ maxResponses: 1, tools: ['web_search'] })
+  try {
+    f.socket.message({ type: 'response.function_call_arguments.done', name: 'web_search',
+      call_id: 'tool-1', arguments: '{"query":"trains"}' })
+    finished(f.socket)
+    await flush()
+    f.socket.message({ type: 'ledger.session.finished', receipt: 'recorded' })
+    await flush()
+    const next = f.sockets[1]!
+    f.admit(next)
+    await flush()
+    assert.deepEqual(next.sent[0]?.history, [
+      { type: 'function_call', call_id: 'tool-1', name: 'web_search', arguments: '{"query":"trains"}' },
+      { type: 'function_call_output', call_id: 'tool-1', output: 'Found it' },
+    ])
+    assert.deepEqual(types(next).slice(1), ['response.create'])
+  } finally { await f.bridge.close() }
+})
+
+test('hanging up while a session is being replaced opens no further paid session', async () => {
+  const f = await setup({ maxResponses: 1 })
+  finished(f.socket)
+  await flush()
+  await speak(f.bridge)
+  await f.bridge.close()
+  f.socket.message({ type: 'ledger.session.finished', receipt: 'recorded' })
+  await flush()
+  assert.equal(f.sockets.length, 1)
+  assert.deepEqual(f.receipts, ['recorded'])
+})
+
+test('a successor keeps the newest turns within what Ledger accepts', () => {
+  const first = { sessionId: 'session', callId: 'call', model: 'gpt-realtime', voice: 'marin',
+    instructions: 'Answer.', history: [], tools: [], maxOutputTokens: 256, maxDurationSeconds: 60,
+    maxResponses: 32 }
+  const turns = Array.from({ length: 101 }, (_, n) => ({ role: 'assistant' as const, text: `turn ${n}` }))
+  const many = successorTelephoneSession({ first, spoken: turns, segment: 2, maxDurationSeconds: 30 })
+  assert.equal(many.history.length, 100)
+  assert.deepEqual(many.history.at(-1), { role: 'assistant', text: 'turn 100' })
+  const large = 'x'.repeat(60_000)
+  const heavy = successorTelephoneSession({ first, segment: 3, maxDurationSeconds: 30, spoken: [
+    { type: 'function_call', call_id: 'a', name: 'web_search', arguments: large },
+    { type: 'function_call_output', call_id: 'a', output: large },
+    ...Array.from({ length: 3 }, () => ({ role: 'assistant' as const, text: large })),
+  ] })
+  assert.equal(heavy.history.length, 3)
+  assert.ok(JSON.stringify(telephoneSessionFrame(heavy)).length <= 262_144)
 })

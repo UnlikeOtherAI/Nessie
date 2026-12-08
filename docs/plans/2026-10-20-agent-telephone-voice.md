@@ -712,6 +712,8 @@ session contract. Acoustic energy detects turns; utterances, transport queues
 and PSTN playback are bounded. Twilio mark acknowledgements provide the played
 cursor for interruption, rather than treating sent audio as heard audio. The
 bridge waits for Ledger's durable response receipt before committing a new turn.
+One call may span several Ledger sessions: Ledger's per-session response maximum
+never ends it ([voice calling](../standards/voice-calling.md#what-ends-a-call)).
 No caller transcription is claimed: Ledger's separately paid ASR stage is absent.
 
 Selecting a call responder prepares scoped UOA Voice grants through the live
