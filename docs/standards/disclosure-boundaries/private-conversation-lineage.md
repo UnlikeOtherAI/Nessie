@@ -59,20 +59,20 @@ a private room is allowed when one of these holds:
 - the destination's only reader is the person asking (their own DM, their
   personal browser session, their personal MCP account, a new project whose
   only member they are, their own CRM watch);
-- every private source was written by the live person asking, and the
-  destination's own check admits the write (the tickets and document comments
-  below).
+- the live person asking is in the destination's audience and can read every
+  source right now, whoever wrote it (requester authority, below).
 
-Anything else is refused as before. A private channel with several authors,
-recall of another room, a legacy or unknown author and an unattended run keep
-every limit.
+Anything else is refused as before. A run nobody is asking in, a source the
+person asking cannot read and automatic recall of another room keep every
+limit.
 
-The team surfaces no longer ask who wrote the words. The Outbox, outreach
-batches, tables, newsletters and Clients team writes are decided by
-[requester authority](requester-authority.md):
-the live person asking must be in the surface's audience and able to read
-every source, private conversations included (`assertWriteReleasable`, in the
-handler). The other tools here move to the same rule in turn.
+The writes below no longer ask who wrote the words. The Outbox, outreach
+batches, tables, newsletters, Clients team writes, tickets, document comments
+and notes, project-operator writes, messages into another room and sends to
+people outside the team are decided by
+[requester authority](requester-authority.md): the live person asking must be
+in the destination's audience and able to read every source, private
+conversations included.
 
 - **One predicate.** `requesterOwnsPrivateSources(context, requesterUserId)`
   (`worker/src/run/execute/private-conversation-write-gate.ts`): sources
@@ -80,18 +80,13 @@ handler). The other tools here move to the same rule in turn.
   own live turn is open on the run (`openRunRequestedReads`). The plain author
   comparison behind it, `privateSourcesAuthoredBy`
   (`worker/src/run/mcp-private-destination.ts`), is the one test the personal
-  browser, personal MCP and operator checks use.
-- **The own-words writes.** `ticket_create`, `ticket_update`,
-  `kb_comment_add`, `kb_comment_reply` and `kb_note_add` pass the gate only
-  while the predicate holds (`ownWordsExportTool`); their handlers'
-  destination checks still decide the write. A second or unknown author, a
-  replayed turn or a delegated child stays refused at the gate.
+  browser and personal MCP checks use.
 - **Sends to people outside the team** (`email_send`, `mailbox_send`,
   customer replies, public comment replies) open when the live person asking
   can read every source ([requester authority](requester-authority.md#sends-to-people-outside-the-team)),
   whoever wrote it, and then wait for their own approval.
 - **Still refused.** Workflow writes (the organisation's catalogue, read
-  across teams), the team browser session and operator verbs into wider rooms.
+  across teams) and the team browser session.
 - **`kb_publish_request`** is not gated: its handler already answers a run
   with private sources with the draft's review link and writes no approval,
   so no title or reason is copied. Publishing keeps the version's restrictions.

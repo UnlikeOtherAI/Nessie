@@ -36,16 +36,16 @@ import { runDatabaseTest } from './support.js'
  * the program's output verbatim, and it persists the note under its reply
  * basis — which subtracts the run's own channel, the very scope the output
  * was stamped with. The continuation is a new run with no executor bindings,
- * so nothing re-stamped it: it could post the output to another channel or
- * another project's board. This drives the real lane for the first run, the
- * real checkpoint writer and loader, and the real admission a resuming run
- * performs, then asks the destination rules what the continuation may do —
- * and asks again one continuation further down the chain.
+ * so nothing re-stamped it: it could post the output to another channel. This
+ * drives the real lane for the first run, the real checkpoint writer and
+ * loader, and the real admission a resuming run performs, then asks the
+ * destination rules what the continuation may do — and asks again one
+ * continuation further down the chain. A project board in the same team takes
+ * it: the launch room is public, so every reader of any project of the team
+ * can already read it.
  */
 
 type Room = { id: string; projectId: string; teamId: string }
-
-const REFUSED = /I cannot copy restricted research into this shared project/
 
 runDatabaseTest('a checkpoint continuation of a local-apps run keeps the launch stamp', async () => {
   const prisma = new PrismaClient()
@@ -201,15 +201,12 @@ runDatabaseTest('a checkpoint continuation of a local-apps run keeps the launch 
     // another room of the same project is restricted to the launch room.
     assert.deepEqual(runReplyBasis(contextIn(launchRoom, second.sink)), [])
     assert.deepEqual(runReplyBasis(contextIn(otherRoom, second.sink)), [launchConversationScope(launchRoom.id)])
-    // Another project's board is refused; the launch project's board, from
-    // its public room, is not.
-    await assert.rejects(
-      runTicketCreateTool(toolContext(second.sink), { projectId: elsewhere.projectId, title: 'HOST-OUTPUT-CANARY elsewhere' }),
-      REFUSED,
-    )
+    // The launch project's board takes it from its public room, and so does
+    // another project's board in the team: the room is every member's to read.
+    await runTicketCreateTool(toolContext(second.sink), { projectId: elsewhere.projectId, title: 'HOST-OUTPUT-CANARY elsewhere' })
     await runTicketCreateTool(toolContext(second.sink), { projectId: product.projectId, title: 'HOST-OUTPUT-CANARY here' })
     assert.equal(await prisma.task.count({ where: { organizationId, title: 'HOST-OUTPUT-CANARY here' } }), 1)
-    assert.equal(await prisma.task.count({ where: { organizationId, title: 'HOST-OUTPUT-CANARY elsewhere' } }), 0)
+    assert.equal(await prisma.task.count({ where: { organizationId, title: 'HOST-OUTPUT-CANARY elsewhere' } }), 1)
 
     // The continuation never called the program itself, and hits its budget
     // too: a second "keep going" still carries the stamp down the chain.
@@ -217,10 +214,6 @@ runDatabaseTest('a checkpoint continuation of a local-apps run keeps the launch 
     const third = await resume()
     assert.deepEqual(third.loaded.hostOutputScopes, [launchConversationScope(launchRoom.id)])
     assert.deepEqual(runReplyBasis(contextIn(otherRoom, third.sink)), [launchConversationScope(launchRoom.id)])
-    await assert.rejects(
-      runTicketCreateTool(toolContext(third.sink), { projectId: elsewhere.projectId, title: 'Still elsewhere' }),
-      REFUSED,
-    )
 
     // A checkpoint chain that never reached a program carries no stamp.
     const quietThread = await prisma.thread.create({ data: { channelId: launchRoom.id } })

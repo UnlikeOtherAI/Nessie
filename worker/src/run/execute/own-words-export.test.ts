@@ -10,9 +10,9 @@ import { blocksPrivateConversationWrite, requesterOwnsPrivateSources } from './p
  * A person alone with a shared agent may use what they could use themself
  * (docs/standards/disclosure-boundaries/private-conversation-lineage.md →
  * "Own words"): a basis-free write into a wider audience opens only while the live requester wrote every
- * private source, on their own open turn, and its handler's destination check
- * still decides it. The team surfaces decide in their handlers on requester
- * authority. Every near miss stays refused.
+ * private source, on their own open turn. Tickets, document comments, the
+ * team surfaces and outsider sends decide on requester authority instead
+ * (docs/standards/disclosure-boundaries/requester-authority.md).
  */
 
 const PERSON = '33333333-3333-4333-8333-333333333333'
@@ -31,29 +31,27 @@ const sink = (authors: Array<string | null>, asker: string | null = PERSON, mess
 }
 const gate = (toolName: string, input: { authors?: Array<string | null>; asker?: string | null;
   requester?: string | null; agentKind?: 'shared' | 'personal_assistant'; args?: Record<string, unknown>
-  isExternal?: boolean; managedResearch?: boolean
-  readsEverySource?: boolean } = {}) => blocksPrivateConversationWrite({
+  isExternal?: boolean; managedResearch?: boolean; requesterReads?: boolean } = {}) => blocksPrivateConversationWrite({
   context: { agent: { agentKind: input.agentKind ?? 'shared' },
     consumedSources: sink(input.authors ?? [PERSON], input.asker === undefined ? PERSON : input.asker) } as never,
   isExternal: input.isExternal ?? false, toolName, ...(input.args ? { args: input.args } : {}),
   requesterUserId: input.requester === undefined ? PERSON : input.requester,
   ...(input.managedResearch ? { managedResearch: true } : {}),
-  ...(input.readsEverySource ? { requesterReadsEverySource: true } : {}),
+  ...(input.requesterReads === undefined ? {} : { requesterReadsEverySource: input.requesterReads }),
 })
 
-const OWN_WORDS = ['ticket_create', 'ticket_update', 'kb_comment_add', 'kb_comment_reply', 'kb_note_add']
+const PROJECT_SURFACE = ['ticket_create', 'ticket_update', 'kb_comment_add', 'kb_comment_reply', 'kb_note_add']
 
-test('the requester\'s own words open the own-words writes; every near miss keeps them closed', () => {
-  for (const tool of OWN_WORDS) {
-    assert.equal(gate(tool), false, `${tool}: the person alone wrote everything private`)
-    assert.equal(gate(tool, { authors: [PERSON, SOMEONE_ELSE] }), true, `${tool}: a second author`)
-    assert.equal(gate(tool, { authors: [PERSON, null] }), true, `${tool}: an unknown author`)
-    assert.equal(gate(tool, { asker: null }), true, `${tool}: an unattended run opens no turn`)
-    assert.equal(gate(tool, { asker: SOMEONE_ELSE }), true, `${tool}: somebody else's turn (a replay they pressed)`)
-    assert.equal(gate(tool, { requester: null }), true, `${tool}: an agent actor names nobody asking`)
-    assert.equal(gate(tool, { authors: [SOMEONE_ELSE], requester: SOMEONE_ELSE, asker: SOMEONE_ELSE }), false,
-      `${tool}: the other person's own DM is theirs, not this person's`)
-    assert.equal(gate(tool, { authors: [SOMEONE_ELSE] }), true, `${tool}: another person's private words`)
+test('a ticket or a document comment opens when the person asking reads every source, whoever wrote them', () => {
+  for (const tool of PROJECT_SURFACE) {
+    assert.equal(gate(tool, { authors: [PERSON, SOMEONE_ELSE], requesterReads: true }), false,
+      `${tool}: the person asking reads both authors' words`)
+    assert.equal(gate(tool, { authors: [null], requesterReads: true }), false, `${tool}: and an unknown author's`)
+    // The authorizer answers no for a run with nobody asking and for anything the person may not read.
+    assert.equal(gate(tool, { requesterReads: false }), true, `${tool}: even their own words, unvouched`)
+    assert.equal(gate(tool), true, `${tool}: an unanswered question is no`)
+    assert.equal(gate(tool, { agentKind: 'personal_assistant', authors: [SOMEONE_ELSE] }), false,
+      `${tool}: the Personal Assistant keeps its own rule`)
   }
 })
 
@@ -76,8 +74,8 @@ test('the team surfaces are left to their handlers\' requester authority, whoeve
 
 test('an outsider send opens to a requester who reads every source, then meets its own approval', () => {
   for (const tool of [EMAIL_SEND_TOOL_ID, 'mailbox_send', 'clients_reply', 'social_comment_reply']) {
-    assert.equal(gate(tool, { readsEverySource: true }), false, `${tool}: the live requester reads it all`)
-    assert.equal(gate(tool, { authors: [PERSON, SOMEONE_ELSE], readsEverySource: true }), false,
+    assert.equal(gate(tool, { requesterReads: true }), false, `${tool}: the live requester reads it all`)
+    assert.equal(gate(tool, { authors: [PERSON, SOMEONE_ELSE], requesterReads: true }), false,
       `${tool}: whoever wrote the private sources`)
     assert.equal(gate(tool), true, `${tool}: their own words, with no confirmed reach`)
     assert.equal(gate(tool, { asker: null, requester: null }), true, `${tool}: nobody is asking`)
@@ -87,7 +85,7 @@ test('an outsider send opens to a requester who reads every source, then meets i
 test('a workflow stays closed to a private source whoever asks: the organisation reads it across teams', () => {
   for (const tool of ['workflow_create', 'workflow_update']) {
     assert.equal(gate(tool), true, tool)
-    assert.equal(gate(tool, { readsEverySource: true }), true, tool)
+    assert.equal(gate(tool, { requesterReads: true }), true, tool)
   }
   // Its handler declines a private run itself: a review link, no approval record, nothing copied.
   assert.equal(gate('kb_publish_request', { authors: [PERSON, SOMEONE_ELSE] }), false)

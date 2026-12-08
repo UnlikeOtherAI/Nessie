@@ -345,16 +345,14 @@ Facts not restated there:
   - A reply into the same conversation is unaffected: the destination
     implies its own channel.
   - A write onto a project board is allowed when the launch conversation is a
-    live, ordinary, public channel of that very project, because every project
-    reader can already read it: `assertProjectWriteDestination` treats that
-    channel scope as implied only as a host-output stamp — the sink keeps
-    those apart (`addHostOutputScope` / `hostOutputScopes`) — and still
-    refuses one that carries private-conversation lineage. The same public
-    channel scope from any other source, such as a recalled memory's channel
-    audience, stays refused as before. A protected channel's or a DM's host
-    output never lands on a board.
-  - Anything else — another channel, a DM to someone else, another project's
-    board — is restricted by the basis like any other privileged source.
+    live, ordinary, public channel of that very project (a host-output stamp,
+    `addHostOutputScope` / `hostOutputScopes`) or of its team, because every
+    project reader can already read it (`assertProjectWriteDestination`); one
+    carrying private-conversation lineage is not. A protected channel's or a
+    DM's host output reaches a board only when the person asking can read that
+    room ([requester authority](disclosure-boundaries/requester-authority.md)).
+  - Anything else — another channel, a DM to someone else — is restricted by
+    the basis like any other privileged source.
   - A run resumed after its worker died is stamped when its toolset is built
     if the pair already has ToolCalls, because its window replays those
     answers.
@@ -473,17 +471,18 @@ Facts not restated there:
   Explicit reads, conversation history and checkpoints keep their existing
   provenance; a chosen foreign read still blocks private checklist text and
   templates. Ordinary/shared runs retain their existing recall rules.
-- **A person may put their own material on a board.** A `user:<id>` scope is
-  one person's own reach — their personal app account's output, say. The
-  project write gate (`assertProjectWriteDestination`) treats it as implied
-  only when that person is the run's open asker (`consumedSources.requester()`),
-  because on their own live turn the write is that person sharing it (rule 4).
-  Another person's user scope, and any user scope on a run nobody is live in,
-  stays refused. Pinned by `worker/src/run/pa-tools/ticket-context.test.ts`.
+- **A person may put what they can read on a board.** The project write gate
+  (`assertProjectWriteDestination`) takes what the project's readers already
+  read; anything else — their own `user:<id>` scope, a room they are in — only
+  from the person whose own live turn the run serves, while they can open the
+  project and read it ([requester authority](disclosure-boundaries/requester-authority.md)).
+  A run nobody is live in releases nothing. Pinned by
+  `worker/test/db/project-write-recall.test.ts`.
 - **Recall under a project write is narrower than containment.** Containment
   admits the destination's team and channel audiences, which a reply may carry
   but the project write gate (`assertProjectWriteDestination`,
-  `worker/src/run/pa-tools/ticket-context.ts`) refuses, and a thought whose
+  `worker/src/run/pa-tools/ticket-context.ts`) refuses for a closed room with
+  nobody asking, and a thought whose
   audience passes it can still carry the private conversation it was captured
   from. So when containment applies **and** the run was offered a
   project-delegated tool that writes (`holdsProjectWriteTools` in
@@ -870,10 +869,9 @@ Facts not restated there:
   was read. No arm exempts the Personal Assistant, and a target that cannot be
   resolved is closed. The target is read from the database before any browser
   code runs (`browserWriteTarget`).
-- A private source closes every project-operator write but `project_create`,
-  which, like a personal browser session, takes only the asker's own private
-  words (`blocksOperatorWrite`;
-  [Create projects](personal-assistant-tools.md#create-projects-project_creator)).
+- A private source closes a project-operator write, a ticket and a document
+  comment unless the person asking reads every source
+  ([requester authority](disclosure-boundaries/requester-authority.md)).
 - A person alone with a shared agent may export their own private words where
   the destination keeps the basis, reaches only them, or they wrote every
   private source and its handler admits it (`requesterOwnsPrivateSources`,

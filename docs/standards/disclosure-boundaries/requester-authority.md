@@ -17,17 +17,19 @@ audience is and a model's reading of the request do not enter it.
 - **What needs releasing.** `teamAudienceBeyondTeamReadable`: every scope the
   team, its organisation and what every member may read (a public project, an
   ordinary public channel, a team-readable agent) do not imply. The team's own
-  material needs nobody. The Personal Assistant's own conversation stays its
-  owner's and is not counted.
+  material needs nobody. On a team surface the Personal Assistant's own
+  conversation stays its owner's and is not counted.
 - **The release.** `resolveWriteRelease` reads the person's entitlements live
   (the run's human-authority admission, with its assurance resolver) and their
-  disclosure viewer inside the run's team. They must hold the team scope and
-  every scope that needs releasing. A private conversation is released when
-  they are a current member of its channel, whoever wrote in it. Another
-  team's or organisation's material never is.
+  disclosure viewer inside the run's team. They must hold the team scope (and
+  the project's, on a project surface) and every scope that needs releasing.
+  A private conversation is released when they are a current member of its
+  channel, whoever wrote in it. Another team's or organisation's material
+  never is.
 - **The refusal.** Nobody asking, a person who cannot read a source, a person
-  outside the team, or an entitlement check that could not answer: nothing is
-  written, and the refusal names the kind of source.
+  outside the surface's audience (the team, or the project), or an entitlement
+  check that could not answer: nothing is written, and the refusal names the
+  kind of source.
 - **The record.** `releaseWrite` (and `assertWriteReleasable`, which throws
   its refusal) audits every release and refusal as
   `disclosure.write_release` (`outcome`, `reason`, the requester and the
@@ -50,14 +52,36 @@ with its own audience; the private-conversation gate leaves these tools to it.
   schema and profile writes, outreach and template management, an email
   account's settings, [CRM records](../clients-crm-records.md#agent-and-public-mcp-adapters)),
   and a next step with no project ([client next steps](../client-next-steps.md)).
+- Project surfaces. Every write into a project (a ticket, a comment, a
+  checklist, a label, a file, a board or column, a folder name in a project
+  space read by exactly the project's readers, a client Task on a project)
+  passes `assertProjectWriteDestination` (`worker/src/run/pa-tools/ticket-context.ts`),
+  whose audience is everyone who can open the project. What they already read
+  needs nobody: the team's own material as above, the project itself, an agent
+  every reader of the project (and of the ticket) can see, and host output
+  launched in a public channel of the project. Anything else is released only
+  to a person asking who can open the project and read it. The Personal
+  Assistant's project writes count private conversation too: a board is not its
+  owner's own conversation. Document comments and notes
+  (`assertAnnotationReleasable`, `kb-comments.ts`) take a shared agent's private
+  conversation only when the person asking can read the document and every
+  source; with nobody asking they take none. At the gate
+  (`blocksPrivateConversationWrite`), `ticket_create`, `ticket_update`, the
+  comment and note tools and every project-operator write (a project, team,
+  channel, board, column, label, space, trigger, or a workflow's install,
+  trigger or run; `workflow_create` and `workflow_update` stay closed with the
+  other unscoped sinks) open after a private read when the person asking reads
+  every source
+  (`requesterReadsEverySource`); operator reads stay open.
 - Messages into another room and sends to people outside the team, below.
 
-Project writes (tickets, comments, a next step in a project) keep their
-current rules until they move onto this module. The Postgres proofs are
+The Postgres proofs are
 `worker/test/db/requester-authority.test.ts` (the Outbox),
 `worker/test/db/requester-authority-team-surfaces.test.ts` (the other team
-surfaces, a project's table among them) and
-`worker/test/db/requester-authority-messages.test.ts` (rooms and outsider sends).
+surfaces, a project's table among them),
+`worker/test/db/requester-authority-messages.test.ts` (rooms and outsider
+sends) and `worker/test/db/project-write-recall.test.ts` (project writes and
+document comments).
 
 ### Messages into another room
 
