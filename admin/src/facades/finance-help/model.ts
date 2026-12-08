@@ -4,6 +4,7 @@ import { bankHelp } from './content-bank'
 import { cashHelp } from './content-cash'
 import { documentHelp } from './content-documents'
 import { financeTaskMap, homeHelp } from './content-home'
+import { payrollHelp } from './content-payroll'
 import { ledgerHelp } from './content-ledger'
 import { FINANCE_HELP_PAGES, type FinanceHelpPageId } from './pages'
 
@@ -22,12 +23,12 @@ export type FinanceHelpModel = {
 }
 
 export const financeHelpContent: Record<FinanceHelpPageId, FinanceHelpPageContent> = {
-  ...homeHelp, ...cashHelp, ...bankHelp, ...documentHelp, ...ledgerHelp,
+  ...homeHelp, ...cashHelp, ...bankHelp, ...documentHelp, ...ledgerHelp, ...payrollHelp,
 }
 
 const statusGlossary = group('words', [
   entry(fin('cash.unposted'), 'receipts.unposted'),
-  entry(fin('cash.posted'), 'receipts.posted'),
+  entry(fin('cash.receiptHistory.posted'), 'receipts.posted'),
   entry(fin('cash.voided'), 'receipts.voided'),
   entry(fin('bank.matched'), 'common.bankMatch'),
   entry(fin('ledger.posted'), 'common.ledgerPosting'),

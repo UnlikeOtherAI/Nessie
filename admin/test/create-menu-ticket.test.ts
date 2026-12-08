@@ -58,7 +58,7 @@ test('Create offers Ticket directly after Message, and only with a project to pu
   const ticket = menu.indexOf("t('create.ticket')")
   const channel = menu.indexOf("t('create.channel')")
   assert.ok(message !== -1 && message < ticket && ticket < channel)
-  assert.match(menu, /\{onCreateTicket \? \(/)
+  assert.match(menu, /\{allowed\?\.includes\('projects'\) !== false && onCreateTicket \? \(/)
   assert.match(menu, /create-menu-icon create-menu-icon-ticket/)
   assert.match(read('styles.css'), /\.create-menu-icon-ticket \{/)
 

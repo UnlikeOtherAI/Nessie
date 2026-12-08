@@ -7,7 +7,10 @@ read-only `finance_page_help` function. The demo screens under
 
 The words live in `admin/src/facades/finance-help/` and the `financeHelp`
 namespace in all seven interface languages. A control is named by the control's
-own translation key, so Help quotes what the screen shows.
+own translation key, so Help quotes what the screen shows. Employee receipts and
+payslips, payroll runs, staff records, time, imports and month end use the same
+translated instructions as their screens. Opening a specific record selects its
+guide without sending the record or its identifier to the page assistant.
 
 ## What the assistant may read
 

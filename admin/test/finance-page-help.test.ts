@@ -69,6 +69,23 @@ const addresses: [path: string, search: string, page: FinanceHelpPageId][] = [
   ['/finance/live/credits/preparations', '', 'creditPreparations'],
   [`/finance/live/credits/preparations/${record}`, '', 'creditPreparation'],
   ['/finance/live/settlements', '', 'settlements'], [`/finance/live/settlements/${record}`, '', 'settlement'],
+  ['/finance/live/me', '', 'employee'],
+  ['/finance/live/me/payslips/sample-record', '', 'ownPayslip'],
+  ['/finance/live/me/receipts/new', '', 'employeeReceipt'],
+  ['/finance/live/me/receipts/sample-record', '', 'employeeReceipt'],
+  ['/finance/live/payroll', '', 'payroll'],
+  ['/finance/live/payroll/runs/new', '', 'payRunStart'],
+  ['/finance/live/payroll/runs/sample-record', '', 'payRun'],
+  ['/finance/live/payroll/runs/sample-record/correct', '', 'payRunCorrection'],
+  ['/finance/live/payroll/runs/sample-record/people/sample-record', '', 'payEntry'],
+  ['/finance/live/payroll/runs/sample-record/import', '', 'payAmountsImport'],
+  ['/finance/live/payroll/people', '', 'payPeople'],
+  ['/finance/live/payroll/people/new', '', 'payPerson'],
+  ['/finance/live/payroll/people/import', '', 'payPeopleImport'],
+  ['/finance/live/payroll/people/sample-record', '', 'payPerson'],
+  ['/finance/live/payroll/payslips/sample-record', '', 'staffPayslip'],
+  ['/finance/live/payroll/time', '', 'payTime'],
+  ['/finance/live/month-end', '', 'monthEnd'],
   ['/finance/live/nonsense', '', 'unknown'], ['/finance/live/cash/nonsense', '', 'unknown'],
 ]
 
@@ -275,7 +292,10 @@ test('the assistant page function is small, read-only and free of record values'
   const other = await definition.execute({ page: 'reports' }, { signal }) as ReturnType<typeof financeHelpGuide>
   assert.equal(other.pageOnScreen, 'supplierBill')
   assert.equal(other.help.pageId, 'reports')
-  for (const page of ['payroll', 'unknown']) {
+  const payroll = await definition.execute({ page: 'payroll' }, { signal }) as ReturnType<typeof financeHelpGuide>
+  assert.equal(payroll.help.pageId, 'payroll')
+  assert.equal(payroll.pageOnScreen, 'supplierBill')
+  for (const page of ['private-payroll-record', 'unknown']) {
     assert.deepEqual(await definition.execute({ page }, { signal }),
       { status: 'failed', error: 'finance_page_unknown' })
   }

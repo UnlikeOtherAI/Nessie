@@ -139,14 +139,11 @@ export const describeScopes = (
     : scopes.includes('calendar_read')
       ? t('pairedAgents.scopeSummary.calendarRead')
       : null
-  const finance = scopes.includes('finance_write')
-    ? t('pairedAgents.scopeSummary.financeWrite')
-    : scopes.includes('finance_read')
-      ? t('pairedAgents.scopeSummary.financeRead')
-      : null
+  const financeRead = scopes.includes('finance_read') ? t('pairedAgents.scopeSummary.financeRead') : null
+  const financeWrite = scopes.includes('finance_write') ? t('pairedAgents.scopeSummary.financeWrite') : null
   const labels = [
     boards, documents, clients, send, mailRead, mailWrite, mailSend, channels,
-    website, codingRead, codingExecute, agents, calendar, finance,
+    website, codingRead, codingExecute, agents, calendar, financeRead, financeWrite,
   ]
     .filter((part): part is string => part !== null)
   return labels.length === 0
