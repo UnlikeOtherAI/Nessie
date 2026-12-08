@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "Vad den är till för",
+    "text": [
+      "<strong>Inkorg</strong> samlar din e-post och dina olästa Nessie-konversationer. Du läser, sorterar och besvarar post, hinner ikapp svar och gör ett meddelande till arbete utan att byta verktyg."
+    ]
+  },
+  "where": {
+    "title": "Var du hittar den",
+    "items": [
+      "Öppna <strong>Kanaler</strong>. <strong>Inkorg</strong> är menyns första avsnitt, ovanför <strong>Stjärnmärkta</strong>, <strong>Projekt</strong>, <strong>Kanaler</strong> och <strong>Direktmeddelanden</strong>.",
+      "<strong>Trådar</strong> och olästa meddelanden finns nu i <strong>Inkorg</strong>, inte på egna rader högst upp i menyn. Gamla länkar till post, trådar och olästa öppnas där.",
+      "Välj <strong>Öppna e-post</strong> under <strong>Dina inställningar</strong> → <strong>Anslutna konton</strong> eller <strong>Administration</strong> → <strong>E-postadresser</strong>."
+    ]
+  },
+  "connect": {
+    "title": "Anslut ett e-postkonto",
+    "steps": [
+      "Tryck på <strong>+</strong> vid <strong>Inkorg</strong> och välj <strong>Anslut brevlåda</strong>.",
+      "Välj Gmail, Microsoft 365 eller en annan adress. För Gmail och Microsoft 365 loggar du in hos leverantören. Andra adresser använder sina IMAP- och SMTP-servrar och ett lösenord.",
+      "Brevlådan visas under <strong>Inkorg</strong>. I menyn <strong>⋯</strong> finns <strong>Brevlådeinställningar</strong> och <strong>Synkronisera nu</strong>."
+    ]
+  },
+  "privacy": {
+    "title": "Personliga brevlådor och teambrevlådor",
+    "items": [
+      "En personlig brevlåda visar ett lås och <strong>Bara du</strong>. Kollegor ser varken post, filer, utkast, sökträffar eller antal olästa.",
+      "En teambrevlåda är öppen för dem i det valda teamet som har åtkomst.",
+      "En brevlåda som används som kundkanal besvaras i <clients>Kunder › Inkorg</clients>, så att svar tilldelas och följs upp.",
+      "Innan något från en <strong>Bara du</strong>-brevlåda kopieras dit teamet kan se det ber Nessie om bekräftelse."
+    ]
+  },
+  "organise": {
+    "title": "Läsa och sortera post",
+    "items": [
+      "Med två eller fler brevlådor visar <strong>Alla inkorgar</strong> posten samlad, nyast först.",
+      "Pilen vid en brevlåda visar mapparna: <strong>Inkorg</strong>, <strong>Flaggade</strong>, <strong>Utkast</strong>, <strong>Skickat</strong>, <strong>Arkiv</strong>, <strong>Skräppost</strong>, <strong>Papperskorg</strong> och egna mappar eller etiketter.",
+      "Visa <strong>Alla</strong>, <strong>Olästa</strong>, <strong>Flaggade</strong> eller <strong>Filer</strong>. Avgränsa sökningen med <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> eller <code>since:2026-01-31</code>.",
+      "Markera flera konversationer för att samtidigt märka dem som lästa, flagga, arkivera, flytta eller slänga dem."
+    ]
+  },
+  "shortcuts": {
+    "title": "Kortkommandon",
+    "text": [
+      "De fungerar på dator och med ett tangentbord anslutet till en iPad."
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "Nästa eller föregående konversation"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "Svara, svara alla, vidarebefordra"
+      },
+      {
+        "term": "E, #",
+        "meaning": "Arkivera, flytta till papperskorgen"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "Flagga, märk som läst eller oläst, flytta till mapp"
+      },
+      {
+        "term": "C, /",
+        "meaning": "Nytt mejl, sök"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "Skicka"
+      },
+      {
+        "term": "Blanksteg",
+        "meaning": "Förhandsvisa vald fil"
+      },
+      {
+        "term": "Esc",
+        "meaning": "Avmarkera eller stäng"
+      }
+    ]
+  },
+  "activity": {
+    "title": "Hinna ikapp i Nessie",
+    "items": [
+      "<strong>Trådar</strong> visar svarstrådarna du följer. Den finns kvar i menyn även när inget är oläst.",
+      "En rad visas för varje projekt med olästa meddelanden och för <strong>Direkta</strong> och <strong>Delade</strong> kanaler. Den försvinner när allt är läst.",
+      "Öppna en rad för att se de olästa konversationerna bredvid den du läser, från första olästa meddelandet. Svara där.",
+      "Högerklicka eller håll på en rad för att märka den som läst."
+    ]
+  },
+  "compose": {
+    "title": "Skriva och skicka",
+    "steps": [
+      "Välj <strong>Nytt mejl</strong>, eller <strong>Svara</strong>, <strong>Svara alla</strong> eller <strong>Vidarebefordra</strong> på ett meddelande.",
+      "Kontrollera <strong>Från</strong>, lägg till mottagare och skriv. Du kan formatera text, lägga in bilder och signatur eller diktera.",
+      "Lägg till en fil genom att dra in den, välja den på enheten eller använda <strong>Bifoga från Nessie-dokument</strong>. Bifoga en kopia eller infoga en länk till dokumentet.",
+      "Tryck på <strong>Skicka</strong>. Du har 15 sekunder på dig att trycka <strong>Ångra</strong>, som tar tillbaka utkastet."
+    ]
+  },
+  "files": {
+    "title": "Filer och externa bilder",
+    "items": [
+      "Öppna en bilaga för att förhandsvisa den. På iPhone och iPad öppnas den i Överblick, på Android i systemets visare.",
+      "Ladda ned filen eller välj <strong>Spara i Dokument</strong> för att lägga en kopia i en mapp i <documents>Dokument</documents>.",
+      "Bilder från internet blockeras så att avsändaren inte ser att du öppnat meddelandet. Litar du på den, välj <strong>Läs in bilder</strong>."
+    ]
+  },
+  "actions": {
+    "title": "Gör ett mejl till arbete",
+    "terms": [
+      {
+        "term": "Skapa ärende",
+        "meaning": "Skapar ett ärende med ämnet, en sammanfattning, en länk till mejlet och filerna du väljer."
+      },
+      {
+        "term": "Skicka till Ekonomi",
+        "meaning": "Lämnar en faktura eller ett kvitto till Ekonomi för granskning. Du behöver ekonomiåtkomst i teamet."
+      },
+      {
+        "term": "Acceptera, Kanske, Avböj",
+        "meaning": "Svarar på en kalenderinbjudan (.ics-fil) och visar om den krockar med din kalender."
+      },
+      {
+        "term": "Dela i kanal",
+        "meaning": "Lägger upp en länk till mejlet, eller ett utdrag du bekräftar, i en kanal eller ett direktmeddelande."
+      },
+      {
+        "term": "Fråga en agent",
+        "meaning": "Ber en agent med åtkomst till brevlådan om en sammanfattning, ett svarsutkast eller en åtgärdslista."
+      }
+    ]
+  },
+  "apps": {
+    "title": "Använd inkorgen från Claude eller Codex",
+    "text": [
+      "En ansluten AI-app kan använda två verktygsavsnitt, <strong>Mail</strong> och <strong>Channels · Inbox</strong>. Den når bara det du själv når, med de behörigheter och brevlådor du kryssar i under <strong>Dina inställningar</strong> → <strong>Säkerhet</strong> → <strong>Nessie MCP</strong>. Läsa, ändra och skicka är separata behörigheter.",
+      "En app som får skicka frågar inte varje gång. Varje mejl väntar 15 sekunder och kan då ångras. Se <connect>ansluta en AI-app</connect>."
+    ]
+  },
+  "devices": {
+    "title": "På telefon och dator",
+    "items": [
+      "iPhone och iPad: inbyggda e-postskärmar med svepåtgärder och Överblick. iPad visar meny, lista och meddelande sida vid sida.",
+      "Android: inbyggda skärmar med svep och ångra, lista och meddelande sida vid sida på breda skärmar samt systemets filvisning och sparning.",
+      "Datorappen: en meny <strong>Mail</strong> med kortkommandon för nytt mejl, svara, svara alla, arkivera och synkronisera alla brevlådor."
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "En agent läser en brevlåda först när den fått åtkomst till den.",
+      "Det en agent läser från en <strong>Bara du</strong>-brevlåda visas inte för kollegor.",
+      "Att slänga post kan ångras från <strong>Papperskorg</strong>."
+    ]
+  }
+}

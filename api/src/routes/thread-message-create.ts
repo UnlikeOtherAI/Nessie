@@ -124,7 +124,7 @@ export const registerCreateThreadMessageRoute = (
     }
     if (body.wireframeContext) {
       if (body.rootMessageId || body.alsoSendToChannel || body.attachmentIds?.length) {
-        sendApiError(reply, 400, 'PACKAGE_AUTHORING_CONTEXT_INVALID', 'Send package edits directly in the editor conversation.')
+        sendApiError(reply, 400, 'DESIGN_AUTHORING_CONTEXT_INVALID', 'Send edits directly in the editor conversation.')
         return reply
       }
       const admitted = await admitWireframeMessageContext(deps, actorContext, thread.id, body.wireframeContext, reply)
@@ -330,10 +330,11 @@ export const registerCreateThreadMessageRoute = (
       const sameWireframeIntent = originalWireframe === undefined && nextIntent === undefined
         || originalIntent.success && nextIntent !== undefined
           && originalIntent.data.pageId === nextIntent.pageId
+          && originalIntent.data.kind === nextIntent.kind
           && originalIntent.data.path === nextIntent.path
           && originalIntent.data.shareEdits === nextIntent.shareEdits
       if (!sameWireframeIntent) {
-        sendApiError(reply, 409, 'MESSAGE_INTENT_CONFLICT', 'This send already exists with a different wireframe page.')
+        sendApiError(reply, 409, 'MESSAGE_INTENT_CONFLICT', 'This send already exists with a different document or page.')
         return reply
       }
       const originalGoalIntent = typeof originalMetadata === 'object' && originalMetadata !== null

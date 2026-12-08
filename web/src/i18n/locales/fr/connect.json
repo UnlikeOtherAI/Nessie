@@ -70,11 +70,11 @@
   },
   "mail": {
     "heading": "Interroger votre messagerie",
-    "intro": "Une application peut rechercher et lire les boîtes mail que vous avez connectées à Nessie, pour répondre à des questions comme « Laquelle de mes boîtes a reçu le devis révisé ? ». Ouvrez <strong>Clients › Boîtes mail</strong> et choisissez <strong>Configurer dans Vos paramètres › Sécurité › Nessie MCP</strong>. L’application ne lit aucun e-mail tant que vous ne l’autorisez pas :",
+    "intro": "Une application peut travailler avec les boîtes que vous avez connectées à Nessie, pour répondre à des questions comme « Dans quelle boîte est arrivé le devis révisé ? ». Réglez cela dans <strong>Vos réglages › Sécurité › Nessie MCP</strong>. L’application ne lit aucun courrier sans votre accord :",
     "items": [
       "<strong>Vous cochez chaque boîte mail.</strong> Sur l’écran d’approbation, cochez <strong>Lire les boîtes mail choisies</strong>, puis chaque boîte que l’application peut lire. Vous voyez l’adresse de chacune et si elle est à vous ou partagée avec l’équipe. Rien n’est coché au départ, et chaque équipe supplémentaire a son propre choix.",
       "<strong>Modifier la liste des boîtes aux lettres.</strong> Ouvrez <strong>Votre paramètres › Sécurité › Nessie MCP</strong>, révoquez le programme et reconnectez-le avec la nouvelle sélection. Les boîtes aux lettres nouvellement connectées restent désélectionnées.",
-      "<strong>Elle ne fait que lire.</strong> L’application peut rechercher dans les boîtes choisies sans vous le demander à chaque fois. Elle ne peut ni envoyer, ni supprimer, ni marquer un e-mail comme lu.",
+      "<strong>Modifier et envoyer sont des autorisations à part.</strong> La lecture permet à l’application de chercher dans les boîtes choisies sans vous demander à chaque fois. Elle ne peut organiser, préparer des brouillons ou envoyer que si vous l’autorisez aussi. Un envoi peut être annulé pendant 15 secondes.",
       "<strong>Les canaux e-mail de Clients sont à part.</strong> L’application lit les conversations d’un canal avec l’autorisation <strong>Lire Clients</strong>, et seulement ce que Clients a reçu."
     ],
     "retention": "Les e-mails déjà lus restent chez cette application, selon ses propres règles de confidentialité et de conservation. Révoquer l’accès arrête les lectures suivantes, mais ne supprime pas ce qu’elle a conservé."

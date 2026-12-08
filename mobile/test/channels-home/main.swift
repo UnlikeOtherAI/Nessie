@@ -92,9 +92,16 @@ data = home()
 menu = data.menu(collapsed: [], now: now)
 precondition(menu.context["channel:" + sharedRoom]?.map(\.label) == ["Mark all as read", "Add to Starred"])
 precondition(menu.context["agent:" + localAgent]?.map(\.label) == ["Add to Starred"])
-precondition(menu.context["unread-messages"]?.map(\.label) == ["Mark all as read"])
-precondition(menu.context["threads"] == nil, "no threads waiting, nothing to mark")
+precondition(menu.context["inbox:threads"] == nil, "no threads waiting, nothing to mark")
 precondition(menu.context["channels"]?.map(\.label) == ["Mark all as read"], "the section header marks its rooms")
+if case .web(let connectPath)? = menu.actions["inbox:mail:connect#open"] {
+  precondition(connectPath == "/settings/accounts")
+} else { preconditionFailure("empty mail section must offer settings/accounts") }
+data.inboxUnread = json(#"{"projectsUnreadTotal": 0, "directUnreadTotal": 0, "sharedUnreadTotal": 3, "projects": [], "direct": [], "shared": [{"channelId": "\#(sharedRoom)", "label": "general", "unreadCount": 3, "href": "/channels/\#(sharedRoom)"}]}"#)
+data.threadsUnread = 2
+menu = data.menu(collapsed: [], now: now)
+precondition(menu.context["inbox:shared"]?.map(\.label) == ["Mark all as read"])
+precondition(menu.context["inbox:threads"]?.map(\.label) == ["Mark all as read"])
 if case .markRead(.messages(let channels, let projects))? = menu.actions["channels#read"] {
   precondition(channels == [sharedRoom] && projects.isEmpty)
 } else { preconditionFailure("section scope") }
@@ -134,4 +141,32 @@ if case .open(.path(let homePath))? = menu.actions["starred:agent:" + homeAgent 
   precondition(homePath == "/channels/" + homeRoom)
 } else { preconditionFailure("homeChannelId should resolve agent DM room") }
 
+if let personEncoded = ChatAvatarSpec.person(
+  id: "user-1", uoaSub: "sub-1", attachment: "att-1", remote: "https://cdn.example.com/u.png"
+), let decoded = ChatAvatarSpec(decoding: personEncoded) {
+  precondition(decoded.paths == ["/api/users/user-1/avatar", "/api/attachments/att-1"])
+  precondition(decoded.remote == "https://cdn.example.com/u.png")
+} else { preconditionFailure("person avatar spec should encode and decode") }
+
+if let subEncoded = ChatAvatarSpec.person(id: "", uoaSub: "sub-2"),
+   let decoded = ChatAvatarSpec(decoding: subEncoded) {
+  precondition(decoded.paths == ["/api/team/members/sub-2/avatar"])
+} else { preconditionFailure("uoaSub member avatar spec should relay through team members route") }
+
+let foreignPA = json(#"{"id":"pa-1","role":"researcher","avatarAttachmentId":"att-pa","avatarUrl":"https://cdn.example.com/pa.png","personalAssistantPrincipalId":"owner-1"}"#)
+if let paEncoded = ChatAvatarSpec.agent(foreignPA, viewerID: "other-viewer"),
+   let decoded = ChatAvatarSpec(decoding: paEncoded) {
+  precondition(decoded.paths.isEmpty && decoded.remote.isEmpty)
+  precondition(decoded.background == ChatIdentityArt.fallbackAgentBackground("pa-1"))
+  precondition(ChatIdentityArt.agentGlyph(role: "researcher") == "🔍")
+} else { preconditionFailure("foreign PA agent spec must omit portrait and retain pastel background") }
+
+if let projEncoded = ChatAvatarSpec.attachment("proj-att"),
+   let decoded = ChatAvatarSpec(decoding: projEncoded) {
+  precondition(decoded.paths == ["/api/attachments/proj-att"])
+} else { preconditionFailure("project attachment avatar spec should encode") }
+
 print("channels home checks passed")
+
+precondition(ChatAvatarSpec(decoding: "/api/auth/me") == nil)
+precondition(ChatAvatarSpec(decoding: "/api/attachments/%2E%2E") == nil)

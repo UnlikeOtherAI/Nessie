@@ -1,5 +1,5 @@
 import { readdir, readFile } from 'node:fs/promises';
-import { dirname, extname, join, relative, resolve } from 'node:path';
+import { basename, dirname, extname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { checkDictationCatalogs } from './lint-dictation-translations.mjs';
 import {
@@ -370,7 +370,7 @@ export async function checkNativeCatalogs(catalogRoot, label, { advanced = false
 }
 
 /** Verify a Swift string catalogue whose keys are looked up with the local L helper. */
-export async function checkAppleStringCatalog(file, label, { advanced = false } = {}) {
+export async function checkAppleStringCatalog(file, label, { advanced = false, allowEmpty = false, scanSwift = true } = {}) {
   let catalogue;
   try {
     catalogue = JSON.parse(await readFile(file, 'utf8'));
@@ -378,7 +378,7 @@ export async function checkAppleStringCatalog(file, label, { advanced = false } 
     return [`${label}: ${error.code === 'ENOENT' ? 'missing catalog' : `invalid JSON (${error.message})`}`];
   }
   const { sourceLanguage, strings } = catalogue;
-  if (sourceLanguage !== 'en' || !strings || !Object.keys(strings).length) {
+  if (sourceLanguage !== 'en' || !strings || (!allowEmpty && !Object.keys(strings).length)) {
     return [`${label}: expected a non-empty English source catalog`];
   }
   const errors = [];
@@ -388,6 +388,7 @@ export async function checkAppleStringCatalog(file, label, { advanced = false } 
     .sort();
 
   for (const [key, entry] of Object.entries(strings)) {
+    const source = scanSwift ? key : entry.localizations?.en?.stringUnit?.value ?? key;
     for (const locale of [sourceLanguage, ...LOCALES]) {
       const address = `${label}/${locale}: ${key}`;
       const localization = entry.localizations?.[locale];
@@ -399,20 +400,88 @@ export async function checkAppleStringCatalog(file, label, { advanced = false } 
       for (const unit of units) {
         if (unit?.state !== 'translated' || typeof unit.value !== 'string' || !unit.value.trim()) {
           errors.push(`${address} is missing a translation`);
-        } else if (JSON.stringify(placeholders(unit.value)) !== JSON.stringify(placeholders(key))) {
+        } else if (JSON.stringify(placeholders(unit.value)) !== JSON.stringify(placeholders(source))
+          || JSON.stringify(interpolationTokens(unit.value)) !== JSON.stringify(interpolationTokens(source))) {
           errors.push(`${address} format placeholders differ`);
-        } else if (advanced && !locale.startsWith('en') && untranslatedSentence(key, unit.value)) {
+        } else if (advanced && !locale.startsWith('en') && untranslatedSentence(source, unit.value)) {
           errors.push(`${address} is still the English sentence`);
         }
       }
     }
   }
 
-  for (const name of await readdir(dirname(file))) {
+  for (const name of scanSwift ? await readdir(dirname(file)) : []) {
     if (!name.endsWith('.swift')) continue;
     const swift = await readFile(join(dirname(file), name), 'utf8');
     for (const [, key] of swift.matchAll(/\bL\(\s*"([^"\\]+)"\s*\)/g)) {
       if (!Object.hasOwn(strings, key)) errors.push(`${label}: ${name} uses missing key ${key}`);
+    }
+  }
+  return errors;
+}
+
+async function filesUnder(root, extension) {
+  const found = [];
+  for (const entry of await readdir(root, { withFileTypes: true }).catch(() => [])) {
+    const path = join(root, entry.name);
+    if (entry.isDirectory()) found.push(...await filesUnder(path, extension));
+    else if (entry.name.endsWith(extension)) found.push(path);
+  }
+  return found.sort();
+}
+
+/**
+ * Native Clients keeps one catalogue per section (`ios/Clients/**\/Clients*.xcstrings`,
+ * named by `ClientsTable` in `ClientsStrings.swift`). Check each like the chat
+ * catalogue, then every `LC(.table, "key")` / `LCF(.table, "key", …)` against its
+ * table and every `L("key")` under Clients against the chat catalogue.
+ */
+export async function checkClientsStringCatalogs(clientsRoot, chatCatalog, label, { advanced = false } = {}) {
+  const errors = [];
+  let enumSource;
+  try {
+    enumSource = await readFile(join(clientsRoot, 'ClientsStrings.swift'), 'utf8');
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  }
+  const tables = new Map([...enumSource.matchAll(/^\s*case (\w+) = "(\w+)"/gm)].map((match) => [match[1], match[2]]));
+  const catalogs = new Map();
+  for (const file of await filesUnder(clientsRoot, '.xcstrings')) {
+    const name = basename(file, '.xcstrings');
+    const where = `${label}/${relative(clientsRoot, file)}`;
+    if (![...tables.values()].includes(name)) errors.push(`${where}: not a ClientsTable catalogue`);
+    if (catalogs.has(name)) errors.push(`${where}: duplicate catalogue ${name}`);
+    errors.push(...await checkAppleStringCatalog(file, where, { advanced, allowEmpty: true, scanSwift: false }));
+    try {
+      catalogs.set(name, JSON.parse(await readFile(file, 'utf8')).strings ?? {});
+    } catch {
+      catalogs.set(name, {});
+    }
+  }
+  const ios = dirname(chatCatalog);
+  for (const name of await readdir(ios)) {
+    if (/^Clients\w+\.xcstrings$/.test(name)) {
+      errors.push(...await checkAppleStringCatalog(join(ios, name), name, { advanced, scanSwift: false }));
+    }
+  }
+  for (const [member, name] of tables) {
+    if (!catalogs.has(name)) errors.push(`${label}: ClientsTable.${member} has no ${name}.xcstrings`);
+  }
+  let chat = {};
+  try {
+    chat = JSON.parse(await readFile(chatCatalog, 'utf8')).strings ?? {};
+  } catch {}
+  for (const file of await filesUnder(clientsRoot, '.swift')) {
+    const swift = await readFile(file, 'utf8');
+    const where = `${label}/${relative(clientsRoot, file)}`;
+    for (const [, member, key] of swift.matchAll(/\bLCF?\(\s*\.(\w+)\s*,\s*"([^"\\]+)"\s*[,)]/g)) {
+      const name = tables.get(member);
+      if (!name) errors.push(`${where} uses unknown table .${member}`);
+      else if (!Object.hasOwn(catalogs.get(name) ?? {}, key)) errors.push(`${where} uses missing key ${key} in ${name}`);
+    }
+    for (const [, key] of swift.matchAll(/\bL\(\s*"([^"\\]+)"\s*\)/g)) {
+      if (!Object.hasOwn(chat, key)) errors.push(`${where} uses missing key ${key} in NativeChat`);
     }
   }
   return errors;
@@ -624,6 +693,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     ...await checkNativeCatalogs(join(root, 'mobile/src/i18n/locales'), 'mobile', { advanced }),
     ...await checkAppleStringCatalog(
       join(root, 'mobile/modules/nessie-chat/ios/NativeChat.xcstrings'), 'mobile/NativeChat.xcstrings', { advanced },
+    ),
+    ...await checkClientsStringCatalogs(
+      join(root, 'mobile/modules/nessie-chat/ios/Clients'),
+      join(root, 'mobile/modules/nessie-chat/ios/NativeChat.xcstrings'), 'mobile/Clients', { advanced },
     ),
     ...await checkNativeCatalogs(join(root, 'desktop/src-tauri/locales'), 'desktop', { advanced }),
     ...await checkDictationCatalogs(root, LOCALES, { untranslated: advanced ? untranslatedSentence : undefined }),

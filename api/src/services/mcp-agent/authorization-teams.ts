@@ -2,6 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { z } from 'zod'
 
+import { hasAnyMailAccessScope } from '../../mcp/scopes.js'
 import { replayableUoaIdentity } from './agent-credential.js'
 import { mintAuthorizationCode, type PendingTeam } from './authorization-decision.js'
 import { stagedMailboxRows, type StagedMailboxSelection } from './mailbox-selection.js'
@@ -73,7 +74,7 @@ export const authorizationTeamsProgress = async (
   const homeUoaTeam = replayableUoaIdentity(request.approvedUoaIdentity)?.teamId
   return {
     homeTeamRefs: [request.approvedTeamId, ...(homeUoaTeam ? [homeUoaTeam] : [])],
-    mailRead: request.approvedScopes.includes('mail_read'),
+    mailRead: hasAnyMailAccessScope(request.approvedScopes),
     recorded: ids.map((id) => ({ id, name: names.get(id) ?? '' })),
     // Older clients queued every team for mailbox review on account-wide approvals.
     // Finish with the mailbox selections already recorded.
@@ -163,7 +164,7 @@ export const recordAuthorizationTeam = async (
       update: {},
       where: { requestId_teamId: { requestId: input.requestId, teamId } },
     })
-    const mailboxes = request.approvedScopes.includes('mail_read')
+    const mailboxes = hasAnyMailAccessScope(request.approvedScopes)
       ? (input.mailboxes ?? []).filter((mailbox) => mailbox.teamId === teamId)
       : []
     if (mailboxes.length > 0) {

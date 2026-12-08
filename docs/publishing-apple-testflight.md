@@ -105,6 +105,12 @@ The iOS job refuses to start EAS when that secret is absent.
 
 ### Build and upload with EAS
 
+The production profile includes native Clients on iPhone and iPad. It uses the
+hosted admin and the existing App Store signing configuration. Leave
+`EXPO_PUBLIC_NATIVE_CHAT_PREVIEW` and `NESSIE_DEVICE_ADMIN_DIST` unset for
+production. The app and hosted admin must both support the Clients handoff.
+See the [iOS Clients verification guide](testing/ios-clients-native.md).
+
 After the one-time setup, the recurring path is:
 
 ```sh

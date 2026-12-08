@@ -274,7 +274,7 @@ export const TriggerDetailPage = () => {
               {actionError}
             </Notice>
           ) : null}
-          <TriggerDetail registry={registry} trigger={trigger} />
+          <TriggerDetail canManage={!readOnly} registry={registry} trigger={trigger} />
           <TriggerDeliveryTable history={history} />
         </div>
       </PageBody>

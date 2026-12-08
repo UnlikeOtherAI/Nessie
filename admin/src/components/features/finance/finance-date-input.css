@@ -1,0 +1,66 @@
+.finance-date-input {
+  position: relative;
+  display: inline-grid;
+  justify-self: start;
+  inline-size: 11.5rem;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.finance-date-input[data-kind="month"] { inline-size: 14rem; }
+.finance-date-input[data-kind="datetime-local"] { inline-size: 18rem; }
+
+.finance-date-input > .admin-input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding-inline-end: 2.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.finance-date-input > input:not(:disabled, [readonly]) { cursor: pointer; }
+.finance-date-input > [data-icon] {
+  position: absolute;
+  inset-inline-end: .75rem;
+  align-self: center;
+  pointer-events: none;
+}
+
+.finance-date-input input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset-inline-end: 0;
+  inline-size: 2.25rem;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Retained incomplete drafts keep an editable text field and a native replacement picker. */
+.finance-date-input > .finance-date-replacement {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block: 0;
+  inline-size: 2.25rem;
+  opacity: 0;
+}
+
+.finance-date-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 11.5rem));
+  gap: .75rem 1rem;
+  justify-content: start;
+  min-inline-size: 0;
+}
+
+.finance-date-row > * { min-inline-size: 0; }
+.finance-date-input > [data-icon] { color: var(--tx2); }
+.finance-date-input:has(input:is(:hover, :focus-visible)) > [data-icon] { color: var(--tx); }
+.finance-date-input:has(input:is(:disabled, [readonly])) > [data-icon] { color: var(--tx3); }
+
+.finance-pay-run-form {
+  display: grid;
+  gap: 1.25rem;
+  max-inline-size: 36rem;
+}
+
+.finance-pay-run-form > fieldset { gap: 1.25rem; min-inline-size: 0; }
+.finance-pay-run-form select[name="currency"] { inline-size: min(100%, 11.5rem); }

@@ -1,3 +1,4 @@
+import { FinanceInput } from '../FinanceDateInput'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FINANCE_CASH_PAGE_SIZE, type FinanceCashPage, type FinanceCashStatementInput,
@@ -66,7 +67,7 @@ export function BankStatementImport({ accountId, binding, canUse, onOpen }: {
         {accountId ? <FormField label={t('cash.account')}><output>{binding?.selectedAccount?.title}</output></FormField>
           : <CashRecordPicker field={bankAccountField(values.accountId, t)} onChange={value => change('accountId', value)} />}
         <div className="grid gap-3 sm:grid-cols-2">
-          <FormField label={t('bank.endDate')} required><Input type="date" required value={values.endDate}
+          <FormField label={t('bank.endDate')} required><FinanceInput type="date" required value={values.endDate}
             onChange={event => change('endDate', event.target.value)} /></FormField>
           <FormField label={t('bank.closingAmount')} required><Input inputMode="decimal" required value={values.closingAmount}
             onChange={event => change('closingAmount', event.target.value)} /></FormField>

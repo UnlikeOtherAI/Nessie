@@ -38,4 +38,37 @@ export const WIREFRAME_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       ] } },
     }, required: ['pageId', 'revision', 'operations'] },
   },
+  {
+    id: 'html_file_read', category: 'knowledge', label: 'Read HTML file',
+    summary: 'Read an HTML file in Documents, or find text in it.',
+    description: 'Read the saved source of an HTML file you may open. Returns versionId and a slice of the text; '
+      + 'continue at nextOffset. Supply find for every place a literal text occurs, each with the text around it. '
+      + 'Read before making edits.',
+    safe: true,
+    parameters: { type: 'object', properties: {
+      pageId: { type: 'string', description: 'Knowledge document ID of the HTML file.' },
+      find: { type: 'string', minLength: 1, description: 'Literal text to locate instead of reading a slice.' },
+      offset: { type: 'integer', minimum: 0, description: 'Continue a read from nextOffset; default 0.' },
+      maxChars: { type: 'integer', minimum: 1, maximum: 16000, description: 'Characters to read; default 12000.' },
+    }, required: ['pageId'] },
+  },
+  {
+    id: 'html_file_edit', category: 'knowledge', label: 'Edit HTML file',
+    summary: 'Save exact text edits to an HTML file as its next version.',
+    description: 'Change only what was asked. Each edit’s find must match the file exactly once, as the edits '
+      + 'before it left it; all edits save together as one new version or none do. Supply the versionId you read. '
+      + 'A version conflict requires a fresh read and adapted edits. Everything outside the matches is kept byte '
+      + 'for byte. Send content instead of edits only to replace the whole file.',
+    safe: false,
+    parameters: { type: 'object', properties: {
+      pageId: { type: 'string', description: 'Knowledge document ID of the HTML file.' },
+      versionId: { type: 'string', description: 'versionId from the last read.' },
+      edits: { type: 'array', minItems: 1, maxItems: 32, items: { type: 'object', properties: {
+        find: { type: 'string', minLength: 1, description: 'Literal text that occurs exactly once.' },
+        replace: { type: 'string', description: 'Its replacement; empty deletes the match.' },
+      }, required: ['find', 'replace'], additionalProperties: false } },
+      content: { type: 'string', minLength: 1, description: 'The complete new file, for a full rewrite only.' },
+      changeComment: { type: 'string', maxLength: 200, description: 'A few words on what changed.' },
+    }, required: ['pageId', 'versionId'] },
+  },
 ]

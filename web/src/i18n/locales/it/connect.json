@@ -70,11 +70,11 @@
   },
   "mail": {
     "heading": "Chiedere della tua posta",
-    "intro": "Un’app può cercare e leggere le caselle di posta che hai collegato a Nessie, per rispondere a domande come «Quale delle mie caselle ha ricevuto il preventivo rivisto?». Apri <strong>Clienti › Caselle di posta</strong> e scegli <strong>Configura in Le tue impostazioni › Sicurezza › Nessie MCP</strong>. L’app non legge alcuna posta finché non lo permetti:",
+    "intro": "Un’app può lavorare con le caselle che hai collegato a Nessie, per rispondere a domande come «In quale casella è arrivato il preventivo aggiornato?». Configurala in <strong>Le tue impostazioni › Sicurezza › Nessie MCP</strong>. L’app non legge posta finché non lo consenti:",
     "items": [
       "<strong>Spunti tu ogni casella.</strong> Nella schermata di approvazione spunta <strong>Leggere le caselle scelte</strong>, poi ogni casella che l’app può leggere. Vedi l’indirizzo di ciascuna e se è tua o condivisa con il team. All’inizio non è spuntata nessuna, e ogni team aggiuntivo ha la propria scelta.",
       "<strong>Cambia la lista delle caselle di posta.</strong> Apri <strong>Your settings › Security › Nessie MCP</strong>, revoca il programma e connettilo di nuovo con la nuova selezione. Le caselle di posta appena connesse restano non selezionate.",
-      "<strong>Legge soltanto.</strong> L’app può cercare nelle caselle scelte senza chiedertelo ogni volta. Non può inviare, eliminare o segnare come letta la posta.",
+      "<strong>Modificare e inviare sono permessi a parte.</strong> La lettura consente all’app di cercare nelle caselle scelte senza chiedere ogni volta. Può organizzare, preparare bozze o inviare solo se consenti anche questo. Un invio si può annullare per 15 secondi.",
       "<strong>I canali e-mail di Clienti sono separati.</strong> L’app legge le conversazioni di un canale con il permesso <strong>Leggere Clienti</strong>, e solo ciò che Clienti ha ricevuto."
     ],
     "retention": "La posta già letta resta a quell’app, secondo le sue regole di privacy e conservazione. Revocare ferma le letture successive, ma non elimina ciò che l’app ha conservato."

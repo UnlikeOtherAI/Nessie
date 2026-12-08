@@ -4,6 +4,7 @@ import { ActivityIndicator, Keyboard, ScrollView, StyleSheet, Text, View } from 
 import { ConversationStack } from '../catalogue.generated'
 import { AndroidChatCards } from './AndroidChatCards'
 import { messageCardTarget } from './card-model'
+import { ChatIdentityTile, personLabel } from './ChatAvatar'
 import { ChatComposer } from './ChatComposer'
 import { chatMedia, composerDraftKey } from './ConversationDraft'
 import { ChatButton, ChatEmojiPicker, ChatSheet, ChatTextInput, type ConversationPalette, InlineChatMarkdown,
@@ -14,7 +15,7 @@ import { canComposeMessage, type ChatRecord, label, messageCommands, messageRoot
 import { useChatForeground } from './foreground'
 import type { ChatSession } from './session'
 import { chatText } from './strings'
-import { describeError, useTranscript } from './useTranscript'
+import { describeError, type ThoughtEntry, useTranscript } from './useTranscript'
 
 type Props = {
   api: ChatSession; channel: ChatRecord; threadId: string; rootId?: string;
@@ -22,7 +23,8 @@ type Props = {
   agents: readonly ChatRecord[]; people: readonly ChatRecord[]; inline?: boolean; openSections?: () => void
 }
 
-type MessagePanel = { kind: 'actions' | 'reaction' | 'edit' | 'delete'; id: string } | { kind: 'thought'; id: string }
+type MessagePanel = { kind: 'actions' | 'reaction' | 'edit' | 'delete'; id: string }
+  | { kind: 'thought'; id: string; seedThoughts?: readonly ThoughtEntry[] }
 const workEventLabels: Readonly<Record<string, string>> = {
   woken: 'Work resumed', stopped: 'Work stopped', document_woken: 'Work resumed by a document change',
   reminder_cancelled: 'Reminder cancelled',
@@ -141,9 +143,14 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
       </View> : null
     }
     const agent = agents.find(candidate => candidate.id === row.agentId)
-    const author = label(record(row.author)) || (agent && label(agent))
+    const rowAuthor = record(row.author)
+    const authorId = string(rowAuthor.id) || string(row.authorId) || string(row.userId)
+    const person = !agent && !row.agentId
+      ? people.find(candidate => candidate.id === authorId) ?? (authorId ? rowAuthor : undefined)
+      : undefined
+    const author = label(rowAuthor) || (agent && label(agent))
+      || (person && personLabel(person))
       || chatText(palette, row.role === 'assistant' ? 'Assistant' : 'Member')
-    const initial = author.trim().split(/\s+/).slice(0, 2).map(word => word.slice(0, 1).toLocaleUpperCase()).join('')
     const reactions = new Map<string, number>()
     for (const reaction of records(row.reactions)) {
       const emoji = string(reaction.emoji)
@@ -153,9 +160,15 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
     const target = messageCardTarget(channel.id, row)
     const mentionIds = chatMentionIds(row)
     return <View style={styles.message}>
-      <View accessible={false} style={[styles.avatar, { backgroundColor: palette.controlSurface }]}>
-        <Text style={[styles.author, { color: palette.text }]}>{initial}</Text>
-      </View>
+      {agent || row.agentId ? (
+        <ChatIdentityTile api={api} palette={palette} kind="agent"
+          agent={agent ?? { ...rowAuthor, id: string(row.agentId) || authorId, name: author }}
+          viewerId={api.userId} label={author} size={34} />
+      ) : (
+        <ChatIdentityTile api={api} palette={palette} kind="person"
+          person={person ? { ...rowAuthor, ...person } : rowAuthor}
+          idOverride={authorId} label={author} size={34} />
+      )}
       <View style={styles.content}>
         <View style={styles.messageHeader}>
           <Text style={[styles.author, { color: palette.text }]}>{author}</Text>
@@ -214,17 +227,25 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
         {renderRow(row)}
       </View>
     })}
-    {runs.filter(run => run.id && run.root === (rootId ?? '')).map(run => <View key={run.id} style={styles.run}>
-      <View style={styles.status}>
-        <ActivityIndicator color={palette.link} />
-        <ChatButton palette={palette} label={chatText(palette, 'Thinking…')}
-          onPress={() => setPanel({ kind: 'thought', id: run.id })} />
-        <ChatButton palette={palette} label={chatText(palette, 'Stop')} disabled={panelBusy} tone="danger" onPress={() => {
-          void messageMutation(() => api.request(`/api/runs/${encodeURIComponent(run.id)}/cancel`, 'POST', {}))
-        }} />
+    {runs.filter(run => run.id && run.root === (rootId ?? '')).map(run => {
+      const runAgent = run.agentId ? agents.find(candidate => candidate.id === run.agentId)
+        ?? { id: run.agentId } : undefined
+      return <View key={run.id} style={styles.run}>
+        <View style={styles.status}>
+          {runAgent ? <ChatIdentityTile api={api} palette={palette} kind="agent" agent={runAgent}
+            viewerId={api.userId} size={22} /> : null}
+          <ActivityIndicator color={palette.link} />
+          <ChatButton palette={palette} label={chatText(palette, 'Thinking…')}
+            onPress={() => setPanel({
+              kind: 'thought', id: run.id, seedThoughts: run.thoughts,
+            })} />
+          <ChatButton palette={palette} label={chatText(palette, 'Stop')} disabled={panelBusy} tone="danger" onPress={() => {
+            void messageMutation(() => api.request(`/api/runs/${encodeURIComponent(run.id)}/cancel`, 'POST', {}))
+          }} />
+        </View>
+        {run.text ? <InlineChatMarkdown text={run.text} palette={palette} /> : null}
       </View>
-      {run.text ? <InlineChatMarkdown text={run.text} palette={palette} /> : null}
-    </View>)}
+    })}
   </>
 
   const slots = {
@@ -242,7 +263,7 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
       {transcript}
     </ScrollView>,
     composer: canComposeMessage(channel, rootId, parent) ? <ChatComposer api={api} draftKey={draftKey} channel={channel}
-      threadId={threadId} rootId={rootId} agents={agents} palette={palette} refresh={refresh}
+      threadId={threadId} rootId={rootId} agents={agents} people={people} palette={palette} refresh={refresh}
       focused={focused} report={setError} /> : null,
   }
   const messageLink = message && commands?.readable ? api.messageLink(channelId, message) : null
@@ -262,7 +283,10 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
         {commands.markUnread ? <ChatButton palette={palette} label={chatText(palette, 'Mark as unread')}
           onPress={() => { setPanel(null); void markUnread(message) }} /> : null}
         {commands.thought ? <ChatButton palette={palette} label={chatText(palette, 'Thought process')}
-          onPress={() => setPanel({ kind: 'thought', id: commands.thought })} /> : null}
+          onPress={() => setPanel({
+            kind: 'thought', id: commands.thought,
+            seedThoughts: runs.find(r => r.id === commands.thought)?.thoughts,
+          })} /> : null}
         {commands.edit ? <ChatButton palette={palette} label={chatText(palette, 'Edit message')}
           onPress={() => { setEdit(string(message.content)); setPanel({ kind: 'edit', id: panel.id }) }} /> : null}
         {commands.delete ? <ChatButton palette={palette} label={chatText(palette, 'Delete message')} tone="danger"
@@ -272,6 +296,7 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
     {panel?.kind === 'reaction' && commands?.react ? <ChatEmojiPicker palette={palette} close={() => setPanel(null)}
       choose={emoji => { setPanel(null); react(panel.id, emoji) }} /> : null}
     {panel?.kind === 'thought' ? <ThoughtLog api={api} palette={palette} threadId={threadId} runId={panel.id}
+      key={panel.id} seedEntries={runs.find(r => r.id === panel.id)?.thoughts ?? panel.seedThoughts}
       close={() => setPanel(null)} /> : null}
     {panel?.kind === 'edit' && commands?.edit ? <ChatSheet palette={palette} title={chatText(palette, 'Edit message')}
       close={() => setPanel(null)} closeLabel={chatText(palette, 'Cancel')} busy={panelBusy}>
@@ -300,7 +325,6 @@ const styles = StyleSheet.create({
   status: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12 }, loading: { minHeight: 44 },
   day: { fontSize: 13, fontWeight: '700', textAlign: 'center', marginVertical: 8 },
   message: { paddingVertical: 6, paddingLeft: 14, flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  avatar: { width: 34, height: 34, borderRadius: 8, justifyContent: 'center', alignItems: 'center' },
   content: { flex: 1, gap: 4 }, messageHeader: { flexDirection: 'row', alignItems: 'baseline', gap: 7, flexWrap: 'wrap' },
   author: { fontSize: 14, fontWeight: '700' }, time: { fontSize: 12 },
   workEvent: { paddingHorizontal: 18, paddingVertical: 4 }, reactions: { flexDirection: 'row', flexWrap: 'wrap' },

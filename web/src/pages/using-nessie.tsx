@@ -19,6 +19,7 @@ export const UsingNessiePage = () => {
       tags={{
         conversations: (text) => <LocalLink to="/docs/agent-conversations">{text}</LocalLink>,
         docs: (text) => <LocalLink to="/docs">{text}</LocalLink>,
+        inbox: (text) => <LocalLink to="/docs/inbox">{text}</LocalLink>,
         documents: (text) => <LocalLink to="/docs/documents">{text}</LocalLink>,
         projects: (text) => <LocalLink to="/docs/projects">{text}</LocalLink>,
         settings: (text) => <LocalLink to="/docs/your-settings">{text}</LocalLink>,

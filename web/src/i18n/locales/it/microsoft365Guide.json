@@ -76,7 +76,7 @@
       "Il tuo account viene usato solo nelle tue conversazioni, quando lo chiedi, o secondo una pianificazione che hai impostato tu. Ciò che un agente ne legge lo vedi solo tu.",
       "I file vengono letti, non copiati in Nessie, e un file oltre i 20 MB non viene letto.",
       "Gli agenti modificano solo le cartelle di lavoro del tuo OneDrive. Quelle in SharePoint possono essere lette, ma non modificate.",
-      "Nessie legge la tua posta di Outlook, ma non la invia, non la sposta e non la elimina mai."
+      "In <strong>Canali › Posta in arrivo</strong> puoi leggere, organizzare e inviare la posta di Outlook. Un agente deve avere accesso alla casella e chiede prima di inviare."
     ]
   },
   "recovery": {

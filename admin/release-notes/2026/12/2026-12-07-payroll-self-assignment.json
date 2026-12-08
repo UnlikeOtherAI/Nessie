@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Choose your own payroll roles as the team’s only administrator",
+  "changes": [
+    "In Finance settings, the team’s only administrator can choose Yourself and save payroll manager, approver or setup access. Each change is recorded. Existing pay runs keep their approval rule."
+  ]
+}

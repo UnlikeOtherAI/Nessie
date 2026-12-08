@@ -29,7 +29,7 @@
         "Puslapyje <strong>Įspėjimai</strong> pasirinkite <strong>Tik neskaityti</strong>, kad pamatytumėte, kas liko. Pasirinkite <strong>Pažymėti visus kaip perskaitytus</strong>, kad kartu išvalytumėte neskaitytus įspėjimus."
       ],
       "after": [
-        "Neskaitytiems pokalbiams ir atsakymams skiltyje <strong>Kanalai</strong> atidarykite <strong>Neskaitytos žinutės</strong> arba <strong>Gijos</strong>. Šiuos valdiklius žr. <conversations>skaityti ir tvarkyti pokalbius</conversations>, o pranešimų nuostatas – <settings>Jūsų nustatymai</settings>."
+        "Neskaitytus pokalbius ir atsakymus rasite <inbox>Gautuosiuose</inbox> skilties <strong>Kanalai</strong> viršuje. Apie valdiklius žr. <conversations>pokalbių skaitymas ir valdymas</conversations>, apie pranešimus — <settings>Jūsų nustatymai</settings>."
       ]
     },
     "teams": {

@@ -1,3 +1,4 @@
+import { FinanceInput } from '../FinanceDateInput'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PayrollSetupWorkspace } from '@nessie/schemas/finance-payroll-setup'
@@ -41,7 +42,7 @@ export function PayrollPreferences({ data, save }: { data: PayrollSetupWorkspace
         </div>
       })}{data.canEdit && <button type="button" className={button} onClick={() => setSettings({ ...settings,
         regularItems: [...settings.regularItems, { name: '', kind: 'earning' }] })}>{label('addItem')}</button>}</Section>
-      {data.canEdit && <><FormField label={label('from')}><Input type="date" value={effectiveOn} required
+      {data.canEdit && <><FormField label={label('from')}><FinanceInput type="date" value={effectiveOn} required
         onChange={e => setEffectiveOn(e.target.value)}/></FormField><button className={button}>{label('save')}</button></>}
     </form>
     <Section title={label('retention')}>{countries.map(code => <p key={code}>{names.of(code)} · {label('askAccountant')}</p>)}</Section>

@@ -39,5 +39,8 @@
   "error": "La modification n’a pas pu être confirmée. Vérifiez les relevés avant de réessayer.",
   "refresh": "Vérifier les relevés",
   "import": "Importer des heures",
-  "departmentChange": "Ces heures relèvent d’un autre service que celui de la ligne de paie. Vérifiez la date de mutation dans le contrat et utilisez une période de paie distincte pour chaque service."
+  "departmentChange": "Ces heures relèvent d’un autre service que celui de la ligne de paie. Vérifiez la date de mutation dans le contrat et utilisez une période de paie distincte pour chaque service.",
+  "contractTime": "Taux horaires et temps de travail",
+  "missingManagerRates": "Indiquez le taux horaire ci-dessus ou saisissez une absence pour enregistrer la journée.",
+  "missingRates": "Demandez au responsable de la paie de définir un taux horaire pour cette date."
 }

@@ -28,7 +28,7 @@ import { PresenceStrip } from '../../../shared/presence/PresenceStrip'
 import { useCollaborationPresence } from '../../../shared/presence/useCollaborationPresence'
 import { usePanePresent } from '../../../shared/presence/usePanePresent'
 import { KnowledgePane } from '../KnowledgePane'
-import { WireframeConversation } from './WireframeConversation'
+import { DesignConversation } from '../DesignConversation'
 import { renderWireframePackage, wireframePreviewHtml } from './render'
 import { useSiteAgentCapabilities } from '../../../../hooks/useSiteAgentCapabilities'
 import { createWireframeSiteAgentCapabilities } from './wireframe-site-agent'
@@ -177,7 +177,7 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
   return <div ref={setHost} className="h-full min-h-0" data-testid="wireframe-pane">
     <WorkspaceDrawer open={chatOpen && canChat} onClose={() => setChatOpen(false)} title={t('wireframe.chat')}
       drawer={chatOpen && canChat
-        ? <WireframeConversation pageId={page.id} path={path} onClose={() => setChatOpen(false)} /> : null}>
+        ? <DesignConversation pageId={page.id} path={path} onClose={() => setChatOpen(false)} /> : null}>
       <KnowledgePane title={documentDisplayName(page.title, page.kind)} screen={screen}
         hideNavigation={hideNavigation} onBack={onBack}
         titleAside={<PresenceStrip presence={presence} />}

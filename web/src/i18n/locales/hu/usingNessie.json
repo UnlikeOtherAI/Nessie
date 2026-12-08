@@ -29,7 +29,7 @@
         "A <strong>Riasztások</strong> oldalon válaszd a <strong>Csak olvasatlan</strong> lehetőséget a hátralévők megtekintéséhez. Az olvasatlan riasztások együttes törléséhez válaszd az <strong>Összes megjelölése olvasottként</strong> lehetőséget."
       ],
       "after": [
-        "Olvasatlan beszélgetésekhez és válaszokhoz nyisd meg az <strong>Olvasatlan üzenetek</strong> vagy a <strong>Szálak</strong> részt a <strong>Csatornák</strong> alatt. Ezekhez a vezérlőkhöz lásd a <conversations>beszélgetések olvasása és kezelése</conversations> útmutatót, az értesítési beállításokhoz pedig a <settings>Saját beállítások</settings> részt."
+        "Az olvasatlan beszélgetéseket és válaszokat a <strong>Csatornák</strong> tetején, a <inbox>Beérkezett</inbox> részben találja. A kezelésről lásd: <conversations>beszélgetések olvasása és kezelése</conversations>, az értesítésekről: <settings>Saját beállítások</settings>."
       ]
     },
     "teams": {

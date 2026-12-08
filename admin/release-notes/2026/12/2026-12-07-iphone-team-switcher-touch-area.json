@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Tap anywhere on the iPhone team switcher",
+  "changes": ["On Channels, tap the team picture, name or chevron to open the team picker."]
+}

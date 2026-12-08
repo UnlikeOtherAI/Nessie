@@ -218,6 +218,7 @@ export const createThreadMessage = async (
     ...(input.authorship === PERSON_MESSAGE_AUTHORSHIP && input.wireframeContext
       ? { wireframeContext: input.wireframeContext } : {}),
     ...(input.clientsEmailRequest ? { clientsEmailRequest: input.clientsEmailRequest } : {}),
+    ...(input.mailSurfaceDoorway ? { mailSurfaceDoorway: input.mailSurfaceDoorway } : {}),
     ...(input.authorship === PERSON_MESSAGE_AUTHORSHIP && input.explicitGoalIntent
       ? { explicitGoalIntent: true } : {}),
     ...(input.authorship === PERSON_MESSAGE_AUTHORSHIP && input.kelpieDeviceId
@@ -311,6 +312,7 @@ export const createThreadMessage = async (
     ...(input.authorship === PERSON_MESSAGE_AUTHORSHIP && input.wireframeContext
       ? { wireframeContext: input.wireframeContext } : {}),
     ...(input.clientsEmailRequest ? { clientsEmailRequest: input.clientsEmailRequest } : {}),
+    ...(input.mailSurfaceDoorway ? { mailSurfaceDoorway: input.mailSurfaceDoorway } : {}),
             } as Prisma.InputJsonValue,
           },
           include: messageInclude,

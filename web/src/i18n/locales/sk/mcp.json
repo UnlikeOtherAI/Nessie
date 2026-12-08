@@ -402,7 +402,11 @@
         "codingSessionsExecute": "Spúšťa a riadi programátorskú prácu, žiada uchované importy a odoberá povolenia na import tam, kde je to povolené. Programátorská práca môže meniť súbory alebo spúšťať príkazy. Čítanie histórie si vyžaduje vlastné povolenie.",
         "financeRead": "V rámci svojich oprávnení čítať finančné záznamy, výkazy a náhľady prevodov mien zvoleného tímu. Podrobnosti o klientoch si okrem toho vyžadujú Čítať klientov. Zobrazovať náhľady bankových CSV, vyhľadávať zodpovedajúce doklady a sťahovať uložené výkazy.",
         "financeWrite": "Pripravovať finančné záznamy a ukladať nastavenia výkazov, exporty a koncepty faktúr. Osoba stále importuje výpisy a schvaľuje finančné akcie.",
-        "mailRead": "Vyhľadávanie a čítanie aktívnej pošty v schránkach, ktoré schválite, alebo ktoré sprístupní nastavenie prístupu k účtu."
+        "mailRead": "Vyhľadávanie a čítanie aktívnej pošty v schránkach, ktoré schválite, alebo ktoré sprístupní nastavenie prístupu k účtu.",
+        "mailWrite": "Triedenie pošty v týchto schránkach, príprava konceptov a akcie s e-mailom",
+        "mailSend": "Odosielanie z týchto schránok bez ďalšieho pýtania. Každý e-mail sa dá 15 sekúnd vrátiť",
+        "channelsRead": "Váš prehľad neprečítaných, vlákna, kanály a priame správy",
+        "channelsWrite": "Označovanie konverzácií ako prečítaných a písanie správ vo vašom mene"
       },
       "missingScope": "Volanie bez rozsahu, ktorý potrebuje, sa vráti ako výsledok nástroja pomenúvajúci rozsah, o ktorý treba požiadať, a nie ako chyba prenosu, takže model môže nahlásiť niečo užitočné namiesto toho, aby sa opakovane pokúšal o tú istú stenu.",
       "trackers": "Pre externé sledovače neexistuje samostatná rodina nástrojov. Nástenka je nástenka, či už jej úlohy vznikli v Nessie, alebo sa zrkadlia z Linear, Jira, GitHub alebo Trello, takže jedna sada nástrojov pokrýva obe a každá úloha hovorí, ktorá to je. Líši sa zápis: nástenka zrkadlená z zdroja iba na čítanie odmietne zápis slovami a povie agentovi, že tiket vlastní druhý systém a opakovanie nepomôže."

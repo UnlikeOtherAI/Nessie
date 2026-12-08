@@ -201,7 +201,7 @@ test('Inbox holds the three views, teams and accounts', () => {
       '/comms/inbox?view=all&team=product',
       '/comms/inbox?view=all&endpoint=sales',
       '/comms/inbox?view=all&endpoint=support',
-      '/mail/gmail/a1',
+      '/channels/inbox/mail/gmail/a1',
     ],
   )
 })
@@ -311,8 +311,8 @@ test('Accounts includes each connected mailbox with its scope, service mark and 
   const held = rows(model, 'inbox').filter((row) => row.id.startsWith('mailbox:'))
   assert.deepEqual([all?.id, all?.label, all?.to, all?.leading], ['mailboxes:all', 'All', '/mail', { icon: 'mailboxes' }])
   assert.deepEqual(held.map((row) => [row.id, row.label, row.to]), [
-    ['mailbox:gmail:g1', 'Me', '/mail/gmail/g1'],
-    ['mailbox:mailbox:m1', 'Operations', '/mail/mailbox/m1'],
+    ['mailbox:gmail:g1', 'Me', '/channels/inbox/mail/gmail/g1'],
+    ['mailbox:mailbox:m1', 'Operations', '/channels/inbox/mail/mailbox/m1'],
   ])
   for (const [index, row] of held.entries()) {
     assert.ok(React.isValidElement<{ labelled?: boolean; source: string }>(row.leading))
@@ -335,7 +335,7 @@ test('a personal mailbox opens from Accounts with no team channels and never sel
   const model = build({ accounts: [], onMailboxSettings: (mailbox) => { settings = mailbox.id } })
   const personal = named(rows(model, 'inbox'), 'mailbox:gmail:a1')
   assert.equal(onlyYouTitle(personal), 'Only you')
-  assert.equal(personal.to, '/mail/gmail/a1')
+  assert.equal(personal.to, '/channels/inbox/mail/gmail/a1')
   assert.ok(personal.menu && 'items' in personal.menu)
   personal.menu.items[0]?.onPress()
   assert.equal(settings, 'a1')
@@ -350,7 +350,7 @@ test('an enrolled mailbox uses the channel once and keeps a separate personal ac
     ] })
   assert.deepEqual(rows(model, 'inbox').filter((row) => row.label === 'Support')
     .map((row) => [row.to, onlyYouTitle(row)]), [
-    ['/mail/gmail/g', 'Only you'], ['/comms/inbox?view=all&endpoint=channel', undefined],
+    ['/channels/inbox/mail/gmail/g', 'Only you'], ['/comms/inbox?view=all&endpoint=channel', undefined],
   ])
 })
 
@@ -373,8 +373,8 @@ test('only destinations matching the current URL are selected', () => {
   assert.deepEqual(at('/comms/inbox', '?view=mine'), ['view:mine'])
   assert.deepEqual(at('/comms/inbox', '?view=all&team=billing'), ['team:billing'])
   assert.deepEqual(at('/comms/conversations/c1', '?view=all&endpoint=sales'), ['account:sales'])
-  assert.deepEqual(at('/mail/gmail/a1', ''), ['mailbox:gmail:a1'])
-  assert.deepEqual(at('/mail/gmail/a1/threads/t1', ''), ['mailbox:gmail:a1'])
+  assert.deepEqual(at('/channels/inbox/mail/gmail/a1', ''), ['mailbox:gmail:a1'])
+  assert.deepEqual(at('/channels/inbox/mail/gmail/a1/threads/t1', ''), ['mailbox:gmail:a1'])
   assert.deepEqual(at('/mail', ''), ['mailboxes:all'])
   assert.deepEqual(at('/comms/inbox', '?view=all&state=all'), [])
   assert.deepEqual(at('/comms/dashboard', ''), ['dashboard'])

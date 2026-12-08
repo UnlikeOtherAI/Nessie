@@ -90,7 +90,7 @@ export const AndroidTeamPicker = ({ model, presentation, send }: {
                     disabled={model.busy} android_ripple={{ color: theme.ripple }} key={row.id}
                     onPress={() => send(row.id)}
                     style={[styles.row, row.selected ? { backgroundColor: theme.selected } : null]}>
-                    <NativeTeamAvatar label={row.title} imageUrl={row.image ?? null} size={34}
+                    <NativeTeamAvatar purpose="team" label={row.title} imageUrl={row.image ?? null} size={34}
                       backgroundColor={theme.tile} textColor={theme.text} />
                     {renderLabel(row)}
                     {row.busy ? <ActivityIndicator color={glyph} /> : row.selected

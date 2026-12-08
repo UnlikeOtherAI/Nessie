@@ -111,6 +111,7 @@
     "accessLevels": {
       "title": "Odaberite odgovarajuću razinu pristupa",
       "text": [
+        "U odjeljku Administracija → Osobe odaberite zadane odjeljke tima. Otvorite podatke o članu kako biste mu dopustili ili zabranili pristup odjeljku. Zadane postavke vrijede i za nove članove. Dokumenti i kanali uvijek su dostupni. Financije imaju zasebne dozvole.",
         "Upotrijebite <strong>Ulogu</strong> u odjeljku <strong>Članovi</strong> za promjenu pristupa u ovom timu. Upotrijebite <strong>Ulogu u organizaciji</strong> u odjeljku <strong>Svi u organizaciji</strong> za odgovornosti na razini organizacije. Dostupne uloge i radnje ovise o vašim dozvolama."
       ],
       "items": [

@@ -17,9 +17,26 @@ struct ChatPendingSendRow: View {
     self.transcript = transcript
   }
 
+  private var meUser: ChatValue {
+    (api.preparedDirectory ?? ChatSeeds.shared.directory(api.generation))?.me["user"] ?? .null
+  }
+
   private var author: String {
-    let name = (api.preparedDirectory ?? ChatSeeds.shared.directory(api.generation))?.me["user"]["displayName"].text
-    return name.flatMap { $0.isEmpty ? nil : $0 } ?? L("Member")
+    let name = meUser["displayName"].text
+    return name.isEmpty ? L("Member") : name
+  }
+
+  private var authorIdentity: ChatIdentity {
+    var identity = ChatIdentity(
+      name: author, userID: api.userID, uoaSub: meUser["uoaSub"].text,
+      attachment: meUser["avatarAttachmentId"].text,
+      remote: meUser["avatarUrl"].text.hasPrefix("https://") ? meUser["avatarUrl"].text : "")
+    if identity.remote.isEmpty, palette.values["photoUserId"] == api.userID,
+      let published = palette.values["userPhoto"], !published.isEmpty
+    {
+      identity.remote = published
+    }
+    return identity
   }
 
   var body: some View {
@@ -27,7 +44,7 @@ struct ChatPendingSendRow: View {
       attempt: draft.attempt, sending: draft.sending, transcript: transcript, userID: api.userID)
     {
       HStack(alignment: .top, spacing: 10) {
-        ChatAvatar(name: author, photo: "", size: 34, background: palette.controlSurface, foreground: palette.text)
+        ChatAuthorAvatar(api: api, identity: authorIdentity, size: 34)
         VStack(alignment: .leading, spacing: 5) {
           HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(author).font(.subheadline.bold()).foregroundStyle(palette.text)

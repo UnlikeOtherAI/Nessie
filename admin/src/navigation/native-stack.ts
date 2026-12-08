@@ -11,8 +11,10 @@
 //
 // Rulebook: docs/navigation/native-shell.md → "Native stack".
 
-import { useEffect, useSyncExternalStore } from 'react'
-import { NATIVE_SHELL_INFO_EVENT, nativeStackForm, supportsNativeStack } from '../lib/native-shell'
+import { useCallback, useContext, useEffect, useSyncExternalStore } from 'react'
+import { UNSAFE_LocationContext } from 'react-router-dom'
+import { NATIVE_SHELL_INFO_EVENT, nativeStackForm } from '../lib/native-shell'
+import { matchSurface } from './surfaces'
 
 export type NativeStackChange = {
   direction: 'back' | 'forward'
@@ -89,17 +91,26 @@ const subscribeShellInfo = (listener: () => void): (() => void) => {
   window.addEventListener(NATIVE_SHELL_INFO_EVENT, listener)
   return () => window.removeEventListener(NATIVE_SHELL_INFO_EVENT, listener)
 }
-const serverSnapshot = (): boolean => false
+export const isClientsStackRoute = (pathname: string): boolean => matchSurface(pathname)?.surface.section === 'comms'
+
+const useNativeStackForm = (): ReturnType<typeof nativeStackForm> => {
+  const pathname = useContext(UNSAFE_LocationContext)?.location.pathname
+  const inClients = Boolean(pathname && isClientsStackRoute(pathname))
+  const snapshot = useCallback(() => nativeStackForm(undefined, inClients), [inClients])
+  return useSyncExternalStore(subscribeShellInfo, snapshot, () => null)
+}
 
 /** True while the installed shell presents this page's screens in its own stack. */
-export const useNativeStack = (): boolean =>
-  useSyncExternalStore(subscribeShellInfo, supportsNativeStack, serverSnapshot)
-
-const padStack = (): boolean => nativeStackForm() === 'pad'
+export const useNativeStack = (): boolean => useNativeStackForm() !== null
 
 /** True on an iPad whose shell draws the list column and the detail stack itself. */
-export const useNativePadStack = (): boolean =>
-  useSyncExternalStore(subscribeShellInfo, padStack, serverSnapshot)
+export const useNativePadStack = (): boolean => useNativeStackForm() === 'pad'
+
+/** The installed shell draws the contextual list beside the detail. */
+export const useNativeSplitStack = (): boolean => {
+  const form = useNativeStackForm()
+  return form === 'pad' || form === 'phone-split'
+}
 
 /**
  * Whether the section the page stands in has a list of its own, and which

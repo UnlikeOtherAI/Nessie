@@ -276,6 +276,11 @@
       "navLabel": "Keuangan tim",
       "title": "Kelola pembukuan tim dengan Nessie Finance",
       "summary": "Lihat berapa yang masih harus dibayar pelanggan, temukan kwitansi di balik setiap biaya, dan cocokkan pembukuan dengan rekening koran bank."
+    },
+    "inboxGuide": {
+      "navLabel": "Kotak Masuk",
+      "title": "Email dan pesan belum dibaca di Kotak Masuk",
+      "summary": "Hubungkan kotak surat, rapikan dan balas email, kejar balasan, dan ubah pesan menjadi pekerjaan."
     }
   }
 }

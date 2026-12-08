@@ -1,45 +1,49 @@
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
+import { MICROSOFT_MAIL_TOOL_DEFINITIONS } from './builtin-microsoft-mail-tools.js'
+import {
+  msMaxResults as maxResults,
+  msRead as read,
+  msTextRange as textRange,
+  msWrite as write,
+} from './builtin-microsoft-tool-helpers.js'
+
+export {
+  M365_ACCOUNTS_LIST_TOOL_ID,
+  M365_ATTACHMENT_READ_TOOL_ID,
+  M365_ATTACHMENT_SAVE_TOOL_ID,
+  M365_COMPOSE_TOOL_ID,
+  M365_FOLDERS_LIST_TOOL_ID,
+  M365_ORGANISE_TOOL_ID,
+  M365_SEARCH_TOOL_ID,
+  M365_SEND_TOOL_ID,
+  M365_THREAD_READ_TOOL_ID,
+} from './builtin-microsoft-mail-tools.js'
 
 /**
- * Microsoft 365 tools: Teams, OneDrive, SharePoint and Excel, on the
- * requesting person's own Microsoft connection. Outlook Calendar is not here:
- * the `calendar_*` tools serve a Microsoft calendar as they serve Google's
- * (docs/standards/microsoft-calendar.md).
+ * Microsoft 365 tools: Outlook Mail, Teams, OneDrive, SharePoint and Excel,
+ * on the requesting person's own Microsoft connection. Outlook Calendar is
+ * served by the unified `calendar_*` tools (docs/standards/microsoft-calendar.md).
  *
  * Every one carries `requiresExplicitGrant`, so an owner grants them per agent
  * and a custom agent reaches them exactly as the Personal Assistant does. Each
  * declares the `microsoftCapability` the shared credential chokepoint checks
- * before Graph is called, and every read feeds the run's disclosure sink. The
- * writes carry `requiresApproval`: the person approves the exact call, and the
- * approved arguments are the ones that run (docs/standards/microsoft-365.md).
+ * before Graph is called, and every mail tool also enforces a per-mailbox
+ * `MailboxAgentAccess` grant. Every read feeds the run's disclosure sink.
+ * Teams, Excel, and `m365_send` carry `requiresApproval`: the person approves
+ * each send/mutation before it commits.
  * A Teams meeting link is `meeting_link_create` with `microsoft_teams`, the
  * calls flow's own tool, not a second one here.
  */
 
 const range = (what: string) => ({ type: 'string' as const, description: what })
-const maxResults = (fallback: number, max: number) => ({
-  type: 'number' as const,
-  description: `How many to return (1–${max}, default ${fallback}).`,
-})
-const textRange = {
-  offset: { type: 'number', description: 'Character offset to continue a long file from (default 0).' },
-  limit: { type: 'number', description: 'Characters to return (1–12000, default 8000).' },
-}
 const cellRows = (what: string) => ({
   type: 'array' as const,
   description: `${what} Every row has the same number of cells; a cell is text, a number, true/false or null.`,
   items: { type: 'array' as const, items: {} },
 })
 
-const read = (
-  definition: Omit<BuiltinToolDefinition, 'requiresExplicitGrant' | 'safe'>,
-): BuiltinToolDefinition => ({ ...definition, requiresExplicitGrant: true, safe: true })
-
-const write = (
-  definition: Omit<BuiltinToolDefinition, 'requiresExplicitGrant' | 'safe' | 'requiresApproval'>,
-): BuiltinToolDefinition => ({ ...definition, requiresExplicitGrant: true, requiresApproval: true, safe: false })
-
 export const MICROSOFT_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
+  ...MICROSOFT_MAIL_TOOL_DEFINITIONS,
   read({
     id: 'teams_chats_list',
     microsoftCapability: 'teams.chats.read',

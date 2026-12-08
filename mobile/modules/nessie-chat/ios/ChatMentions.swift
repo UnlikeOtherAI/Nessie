@@ -182,6 +182,15 @@ struct ChatMentions {
     }
   }
 
+  /// Raw identity record for a suggestion candidate (including personal-assistant records
+  /// filtered out of the general mention map).
+  func entry(for candidate: Candidate) -> ChatValue {
+    let targetID = candidate.agentID ?? candidate.id
+    if let hit = identities[targetID] { return hit }
+    let list = candidate.isAgent ? agentsSource : peopleSource
+    return list.first { $0.id == targetID } ?? .null
+  }
+
   /// The same directory for one room: its assistants are added, and the policy of the surface that shows it
   /// decides which agents `@` offers.
   func scoped(

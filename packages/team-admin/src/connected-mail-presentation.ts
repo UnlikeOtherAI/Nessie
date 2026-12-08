@@ -2,6 +2,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { prepareSavedActorAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { type AuthorizedActionContext, type ConnectedMailSource, type MailSurfaceDoorwayMode } from '@nessie/schemas'
 import { capabilityIsGranted } from '@nessie/schemas/google-capabilities'
+import { microsoftCapabilityIsGranted } from '@nessie/schemas/microsoft-capabilities'
 
 import {
   MailboxAccessError,
@@ -122,6 +123,50 @@ const resolveGmailPresentationAccess = async (
   }
 }
 
+const resolveMicrosoftPresentationAccess = async (
+  prisma: MailDb,
+  input: {
+    accountId: string
+    agentId: string
+    draftId?: string
+    effectiveUserId: string
+    mode: MailSurfaceDoorwayMode
+    organizationId: string
+    teamId: string
+  },
+): Promise<ConnectedMailPresentationAccess> => {
+  const unavailable = () => new ConnectedMailPresentationError('That mail account is not available to you.')
+  const connection = await prisma.commsConnection.findFirst({
+    select: { disabledCapabilities: true, grantedScopes: true, id: true, ownerUserId: true },
+    where: {
+      id: input.accountId,
+      organizationId: input.organizationId,
+      ownerUserId: input.effectiveUserId,
+      mailboxAgentAccess: { some: { agentId: input.agentId, ownerUserId: input.effectiveUserId } },
+      provider: 'microsoft',
+      status: 'active',
+      teamId: input.teamId,
+    },
+  })
+  const capability = input.mode === 'compose' ? 'mail.write' : 'mail.read'
+  if (!connection
+    || !microsoftCapabilityIsGranted(capability, strings(connection.grantedScopes))
+    || strings(connection.disabledCapabilities).includes(capability)) throw unavailable()
+  if (input.draftId && !await prisma.microsoftDraftAction.findFirst({
+    where: {
+      connectionId: connection.id,
+      id: input.draftId,
+      organizationId: input.organizationId,
+      ownerUserId: input.effectiveUserId,
+    },
+  })) throw unavailable()
+  return {
+    accountId: connection.id,
+    basis: { scopeId: connection.ownerUserId, scopeType: 'user' },
+    source: 'microsoft',
+  }
+}
+
 /**
  * Resolve a doorway's account and prove the current requester can open it.
  *
@@ -166,13 +211,17 @@ export const resolveConnectedMailPresentationAccess = async (
       const mailbox = await resolvePresentationMailbox(db, { ...input, accountId, effectiveUserId: userId })
       return { accountId: mailbox.connection.id, basis: mailbox.basis, source: 'mailbox' }
     }
+    if (input.source === 'microsoft') {
+      if (!accountId) throw new ConnectedMailPresentationError('Choose a Microsoft 365 mail account first.')
+      return resolveMicrosoftPresentationAccess(db, { ...input, accountId, effectiveUserId: userId })
+    }
     if (!accountId) throw new ConnectedMailPresentationError('Choose a Google mail account first.')
     return resolveGmailPresentationAccess(db, { ...input, accountId, effectiveUserId: userId })
   }
   const access = await readAccess(prisma, input.accountId)
   const authorizePost = async (tx: Prisma.TransactionClient): Promise<void> => {
     // Transfer, disconnect and per-agent grant writers take the corresponding exclusive lock.
-    if (access.source === 'gmail') {
+    if (access.source !== 'mailbox') {
       await tx.$queryRaw`SELECT id FROM comms_connections WHERE id = ${access.accountId}::uuid FOR SHARE`
     } else {
       await tx.$queryRaw`SELECT id FROM mailbox_connections WHERE id = ${access.accountId}::uuid FOR SHARE`

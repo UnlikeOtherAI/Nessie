@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Marcar todo como leído",
-    "text": "En el menú Canales, abre Hilos o Mensajes no leídos y selecciona «Marcar todo como leído» en la parte superior. También puedes hacer clic con el botón derecho en un elemento del menú para borrar su contador de mensajes no leídos."
+    "text": "En el menú Canales, abre la Bandeja de entrada, luego Hilos o una fila con mensajes sin leer, y elige Marcar todo como leído arriba. También puedes hacer clic derecho en un elemento del menú Canales y elegir la misma acción."
   },
   "intro": "Trabajas con un agente como trabajarías con un compañero: se lo pides en una conversación o en un canal, hace el trabajo y responde allí. Mientras trabaja puedes mirar, añadir algo que debería saber o detenerlo. Cuando necesita que decidas algo, te lo pregunta en una tarjeta.",
   "where": {
@@ -11,7 +11,7 @@
       "En el iPhone, las secciones de una conversación, como <strong>Archivos</strong>, se ven en la propia conversación. Elija una para abrirla. Para volver, toque el botón de atrás o deslice desde el borde izquierdo de la pantalla.",
       "En el iPhone, use las herramientas del cuadro de mensaje para tareas como adjuntar archivos, fijar un objetivo o iniciar una investigación en profundidad. Las herramientas que aparecen dependen del agente, de su equipo y de sus permisos.",
       "En el menú del mensaje, copia su enlace para abrirlo en el equipo y la conversación correspondientes, o márcalo como no leído para ti.",
-      "Abre <strong>Mensajes sin leer</strong> en <strong>Canales</strong> para ver los mensajes incluidos en el contador de la pestaña. Toca un mensaje para abrirlo en la conversación. Solo se cuentan los mensajes sin leer de los canales a los que perteneces. Cada vez que te unes a un canal, el contador de mensajes sin leer empieza en cero.",
+      "Abre la <strong>Bandeja de entrada</strong> arriba en <strong>Canales</strong> para ver lo no leído por proyecto, <strong>Directos</strong> y <strong>Compartidos</strong>. Toca un mensaje para abrirlo en la conversación. Solo cuentan los canales a los que perteneces. Cada vez que entras en un canal, su contador empieza en cero.",
       "En <strong>Canales</strong>, cada sección contraída muestra el número total de elementos sin leer que contiene.",
       "En el iPhone, abre <strong>Canales</strong> y toca el botón flotante <strong>+</strong> sobre las pestañas inferiores. Elige <strong>Mensaje</strong>, <strong>Proyecto</strong>, <strong>Canal</strong> o <strong>Agente</strong>. La opción <strong>Ticket</strong> aparece si tienes un proyecto en el que puedes crear tickets.",
       "En la aplicación móvil, toca <strong>Más</strong> en la barra de navegación inferior. El botón más queda oculto mientras el menú está abierto.",
@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Mira cómo trabaja",
-    "text": "Mientras un agente trabaja, una burbuja al final de la conversación muestra su nombre y su último pensamiento. Selecciónala para abrir el proceso de pensamiento: cada paso, herramienta y resultado hasta ese momento. La página del agente muestra lo mismo en <strong>Actividad</strong> → <strong>Ahora mismo</strong>.",
+    "text": "Mientras un agente trabaja, una burbuja al final de la conversación muestra su nombre y su último pensamiento. Selecciónala para abrir el proceso de pensamiento: cada paso, herramienta y resultado hasta ese momento. La página del agente muestra lo mismo en <strong>Actividad</strong> → <strong>Ahora mismo</strong>. En el teléfono o la tableta, cierra la vista del razonamiento para volver al mismo punto de la conversación.",
     "figureAlt": "Dos agentes trabajando: cada burbuja muestra el nombre del agente, su último pensamiento y los botones de pausa y detener",
     "figureCaption": "La burbuja de un agente en marcha, con pausa y detener."
   },

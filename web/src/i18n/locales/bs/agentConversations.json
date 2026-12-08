@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Označavanje svega kao pročitanog",
-    "text": "U meniju Kanali otvorite Niti ili Nepročitane poruke i na vrhu odaberite „Označi sve kao pročitano“. Možete i desnim klikom na stavku menija poništiti njen broj nepročitanih poruka."
+    "text": "U meniju Kanali otvorite Primljenu poštu, zatim Niti ili red s nepročitanim porukama i na vrhu odaberite Označi sve kao pročitano. Istu radnju nudi i desni klik na stavku u meniju Kanali."
   },
   "intro": "Radite s agentom kao što radite s kolegom: pitate u razgovoru ili na kanalu, on obavi posao i odgovara tu. Dok radi, možete pratiti, dodati nešto što treba da zna ili ga zaustaviti. Kad mu treba odluka, pita vas na kartici.",
   "where": {
@@ -11,7 +11,7 @@
       "Na iPhoneu su odjeljci razgovora, kao što je <strong>Datoteke</strong>, vidljivi u samom razgovoru. Odaberite jedan da ga otvorite. Za povratak dodirnite dugme za nazad ili prevucite s lijevog ruba ekrana.",
       "Na iPhoneu koristite alate okvira za poruku za poslove kao što su prilaganje datoteka, postavljanje cilja ili pokretanje dubinskog istraživanja. Koji se alati prikazuju, zavisi od agenta, vašeg tima i vaših dozvola.",
       "U meniju poruke kopirajte njen link da je otvorite u odgovarajućem timu i razgovoru ili je označite kao nepročitanu za sebe.",
-      "Otvorite <strong>Nepročitane poruke</strong> u prikazu <strong>Kanali</strong> da vidite poruke obuhvaćene brojem na kartici. Dodirnite poruku da je otvorite u razgovoru. Računaju se samo nepročitane poruke u kanalima čiji ste član. Kad se pridružite kanalu, broj nepročitanih poruka počinje od nule.",
+      "Otvorite <strong>Primljenu poštu</strong> na vrhu <strong>Kanala</strong> da vidite nepročitano po projektima te <strong>Direktne</strong> i <strong>Zajedničke</strong>. Dodirnite poruku da je otvorite u razgovoru. Broje se samo kanali kojima pripadate. Pri svakom pridruživanju kanalu brojač kreće od nule.",
       "U prikazu <strong>Kanali</strong> svaka sažeta kategorija prikazuje ukupan broj nepročitanih stavki u njoj.",
       "Na iPhoneu otvorite <strong>Kanali</strong> i dodirnite plutajuće dugme <strong>+</strong> iznad donjih kartica. Odaberite <strong>Poruka</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> ili <strong>Agent</strong>. Opcija <strong>Zadatak</strong> pojavljuje se kad imate projekt u kojem možete kreirati zadatke.",
       "U mobilnoj aplikaciji dodirnite <strong>Više</strong> na donjoj navigacijskoj traci. Dugme plus je skriveno dok je meni otvoren.",
@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Pratite kako radi",
-    "text": "Dok agent radi, na kraju razgovora se pojavljuje oblačić s njegovim imenom i njegovom posljednjom mišlju. Kliknite na njega da otvorite tok razmišljanja: svaki korak, alat i rezultat do sada. Stranica agenta prikazuje isto pod <strong>Aktivnost</strong> → <strong>Upravo sada</strong>.",
+    "text": "Dok agent radi, na kraju razgovora se pojavljuje oblačić s njegovim imenom i njegovom posljednjom mišlju. Kliknite na njega da otvorite tok razmišljanja: svaki korak, alat i rezultat do sada. Stranica agenta prikazuje isto pod <strong>Aktivnost</strong> → <strong>Upravo sada</strong>. Na telefonu ili tabletu zatvorite prikaz razmišljanja da se vratite na isto mjesto u razgovoru.",
     "figureAlt": "Dva agenta na poslu: svaki oblačić prikazuje ime agenta, njegovu posljednju misao i dugmad za pauzu i zaustavljanje",
     "figureCaption": "Oblačić agenta koji radi, s dugmadima za pauzu i zaustavljanje."
   },

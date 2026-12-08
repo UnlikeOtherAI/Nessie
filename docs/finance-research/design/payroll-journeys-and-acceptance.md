@@ -21,7 +21,7 @@ and Marek (on payroll), Olga (organisation owner with no payroll role), Ivan (ac
 | A05 | A detail that was wrong since January | Marek's page › Fix a mistake › pension participation; "used in 3 finished runs" › Prepare corrections | Three draft corrections titled "Correction to January/February/March"; after approval each original payslip reads Corrected and links to its correction | The January figures rewritten in place |
 | A06 | Undo a correction | Open the finished February correction › Undo this correction; approve | A second correction reverses the first; February's payslip history lists both | The first correction deleted |
 | A07 | Department approval | Tomáš approves Studio only. He opens the April run | He sees 5 Studio people and "9 other people in this run are approved by others"; the pill reads "1 of 3 departments approved"; Finish is unavailable until all three approve | Another department's name list or any of its amounts, including through the address of one of its people |
-| A08 | Four eyes | Petra sends the run and opens it again | Approve is absent for Petra with "Somebody else must approve what you sent." With the setting off, she may approve and History records that the rule was off | The preparer approving while the rule is on |
+| A08 | Four eyes | Petra prepares the run and opens it again | Approve is absent for Petra with "You prepared this run, so somebody else must approve it." and the way to choose an approver. With the setting switched off, also after the run was started, she may approve and History records that the rule was off | The preparer approving while the rule is on |
 | A09 | A person reads their payslip | Jana gets an alert "Your payslip for April is ready", opens it on her phone | Confirm it is you, then the payslip with Pay received first; Download gives a PDF with the same figures | An amount in the alert, push or email; Marek's payslip opening for Jana (the page says it does not exist) |
 | A10 | A new bank account | Jana: My pay › My details › Tell payroll something changed › Bank account. Petra accepts with "from 1 May" | Jana sees Waiting for payroll, then Accepted; April pays to the old account, May to the new; Petra pressing Show is in Jana's History | The account number shown in full without Show; the change applied without Petra |
 | A11 | Wages by the hour | Marek enters hours on his phone for three days and presses Confirm my hours; Petra brings in the rest from a file; sends the run | Time shows Confirmed, then Locked · used by April; a later change is refused with the way to correct | Hours edited after the run was sent |
@@ -32,7 +32,11 @@ and Marek (on payroll), Olga (organisation owner with no payroll role), Ivan (ac
 | A16 | Access withdrawn mid-task | Tomáš has the run open; his role is removed; he presses Approve | "You can no longer approve this. Roles are set in Admin › Finance settings › Access."; the run is unchanged | An approval recorded |
 | A17 | Team switch and sign-out | A payslip is open; the person switches team, or signs out on a shared computer | The payslip is gone before anything else is drawn; Back does not bring it back; the next person must confirm identity | A cached amount on screen |
 | A18 | A lost answer on Finish | The connection drops as Petra presses Finish | "We could not confirm this was finished. Check"; Check shows Finished once | Two sets of payslips |
-| A19 | The accountant | Ivan has Accountant (read only) | He opens finished runs and downloads the pack | Drafts; any edit control |
+| A19 | The accountant | Ivan has Accountant (read only) and no bookkeeping role | He opens finished runs and downloads each run's file; History lists the download | Drafts; any edit control; a pay figure in Month end's package |
+| A24 | First payroll operator | The selected team has one active administrator, with or without other members | The administrator selects their own payroll duties in Access and saves. To prepare and approve alone, they also turn off independent approval before creating the run | Salary access through ordinary team administration alone |
+| A25 | Somebody is left out | Petra leaves Marek out of April as "Will be paid later", finishes April, then starts a run for the same period with him alone | April reads "13 people · 1 left out"; Marek has no April payslip until the second run finishes; Needs attention lists him until then | Approval blocked by the people already paid in April; Marek silently missing |
+| A26 | A sign-in linked later | Marek, added without a sign-in, joins the team; Petra links him | He confirms his identity and reads slips issued to him. Removing his link closes his access. A replacement can read only slips issued to that replacement | A payslip visible to both members; a name or amount in any notice |
+| A27 | Paid outside Nessie | Petra pays April from the bank and marks 13 of 14 people paid, then the last one a day later | Rows read Marked paid with their dates; the status line goes from "13 of 14 paid" to "Paid"; undo keeps both records | Any wording that Nessie sent money; an amount typed by hand |
 | A20 | An owner without the role | Olga opens Payroll, a run's address and Month end | Payroll and the run say which role is needed; Month end's pack says "Not included: payroll" | Any pay figure, by any route |
 | A21 | A program prepares | A paired program proposes the column matching for the provider's file | A proposal panel on the run; Petra accepts; the program's reply names the page | The program reading an amount or a person's details |
 | A22 | Keyboard and screen reader | A01 with no pointer and a screen reader | Every step reachable and named; step changes and results announced; focus returns after each flow | A control reachable only by pointer |
@@ -158,7 +162,27 @@ Tranches 1 and 2 need no payroll calculation and no payslip; they can start now.
 | Pay numbers | Suggested as the next free number per employer; editable; never reused for another person |
 | Who can see a draft run | Payroll manager and, once sent, the named approvers; the accountant only when finished |
 | Deleting a person on payroll | Only while "Not finished". Afterwards they are recorded as left and kept |
+| Which name payroll shows | The name on payslips with the pay number, for everybody. The live profile name appears only beside "Nessie sign-in" on the person's page |
+| Who gives payroll roles | A platform administrator, or a selected-team administrator with payroll delegation. They grant permitted roles to other current team members. The sole team administrator may explicitly assign manager, approver and setup to themselves |
+| When the second-approval rule is read | When the run starts. The stored rule applies throughout that run |
+| Somebody left out of a run | No payslip and nothing carried forward. "Will be paid later" stays under Needs attention until a run for those dates includes them |
+| What marking paid records | The date, where it was paid from in words, an optional reference, and each ticked person's pay received in full |
+| Pay in Month end's package | None. The accountant downloads each finished run from Payroll with the payroll role |
 | Mixed-currency teams | Totals per currency everywhere; no conversion on payroll screens |
+
+## What the first version leaves out
+
+Decided on 7 December 2026 so that nothing is built ahead of its need. Each stays in the
+design above as the later step.
+
+| Left out | Until |
+| --- | --- |
+| Send for approval, naming an approver, Take back to change, approval alerts | Runs need more than Draft, Approved and Finished |
+| A bank file, a payment list, "Record in the cash book", amounts owed to authorities | Payroll stores bank details and filing is supported |
+| Bank account, address and personal identifier on a person, and requests to change them | Payroll stores them, masked |
+| A picture of the proof on a request; an alert when payroll answers | Requests carry files |
+| Correction amounts worked out from a fixed mistake | A country is at the Calculated level for corrections |
+| A month-wide payroll pack and payslip bundles | Month end shows payroll rows |
 
 ## Country shapes the design leaves room for (level D)
 

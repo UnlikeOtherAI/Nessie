@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "Do czego służy",
+    "text": [
+      "<strong>Skrzynka odbiorcza</strong> łączy Twoją pocztę i nieprzeczytane rozmowy w Nessie w jednym miejscu. Czytasz, porządkujesz i obsługujesz pocztę, nadrabiasz odpowiedzi i zamieniasz wiadomość w zadanie bez zmiany narzędzia."
+    ]
+  },
+  "where": {
+    "title": "Gdzie ją znaleźć",
+    "items": [
+      "Otwórz <strong>Kanały</strong>. <strong>Skrzynka odbiorcza</strong> to pierwsza sekcja menu, nad <strong>Oznaczone gwiazdką</strong>, <strong>Projekty</strong>, <strong>Kanały</strong> i <strong>Wiadomości bezpośrednie</strong>.",
+      "<strong>Wątki</strong> i nieprzeczytane wiadomości są teraz w <strong>Skrzynce odbiorczej</strong>, a nie w osobnych wierszach na górze menu. Stare linki do poczty, wątków i nieprzeczytanych otwierają się tam.",
+      "W <strong>Twoje ustawienia</strong> → <strong>Połączone konta</strong> lub <strong>Administracja</strong> → <strong>Adresy e-mail</strong> wybierz <strong>Otwórz pocztę</strong>."
+    ]
+  },
+  "connect": {
+    "title": "Podłączanie konta e-mail",
+    "steps": [
+      "Obok <strong>Skrzynki odbiorczej</strong> naciśnij <strong>+</strong> i wybierz <strong>Podłącz skrzynkę</strong>.",
+      "Wybierz Gmail, Microsoft 365 lub inny adres. Gmail i Microsoft 365 proszą o zalogowanie u dostawcy. Inne adresy korzystają z serwerów IMAP i SMTP oraz hasła.",
+      "Skrzynka pojawi się pod <strong>Skrzynką odbiorczą</strong>. W jej menu <strong>⋯</strong> są <strong>Ustawienia skrzynki</strong> i <strong>Synchronizuj teraz</strong>."
+    ]
+  },
+  "privacy": {
+    "title": "Skrzynki osobiste i zespołowe",
+    "items": [
+      "Skrzynka osobista ma kłódkę i oznaczenie <strong>Tylko Ty</strong>. Współpracownicy nie widzą jej poczty, plików, szkiców, wyników wyszukiwania ani liczników nieprzeczytanych.",
+      "Skrzynka zespołowa jest dostępna dla osób z wybranego zespołu, które mają do niej dostęp.",
+      "Skrzynkę używaną jako kanał klienta obsługuje się w <clients>Klienci › Skrzynka odbiorcza</clients>, aby odpowiedzi były przydzielane i śledzone.",
+      "Zanim cokolwiek ze skrzynki <strong>Tylko Ty</strong> trafi tam, gdzie zobaczy to zespół, Nessie poprosi o potwierdzenie."
+    ]
+  },
+  "organise": {
+    "title": "Czytanie i porządkowanie poczty",
+    "items": [
+      "Przy co najmniej dwóch skrzynkach <strong>Wszystkie skrzynki</strong> pokazują ich pocztę razem, od najnowszej.",
+      "Strzałka przy skrzynce pokazuje foldery: <strong>Odebrane</strong>, <strong>Oflagowane</strong>, <strong>Szkice</strong>, <strong>Wysłane</strong>, <strong>Archiwum</strong>, <strong>Spam</strong>, <strong>Kosz</strong> oraz Twoje foldery lub etykiety.",
+      "Pokaż <strong>Wszystkie</strong>, <strong>Nieprzeczytane</strong>, <strong>Oflagowane</strong> lub <strong>Pliki</strong>. W wyszukiwaniu zawęź wyniki przez <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> lub <code>since:2026-01-31</code>.",
+      "Zaznacz kilka rozmów, aby razem oznaczyć je jako przeczytane, oflagować, zarchiwizować, przenieść lub usunąć."
+    ]
+  },
+  "shortcuts": {
+    "title": "Skróty klawiszowe",
+    "text": [
+      "Działają na komputerze i z klawiaturą podłączoną do iPada."
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "Następna lub poprzednia rozmowa"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "Odpowiedz, odpowiedz wszystkim, przekaż"
+      },
+      {
+        "term": "E, #",
+        "meaning": "Archiwizuj, przenieś do kosza"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "Oflaguj, oznacz jako przeczytane lub nie, przenieś do folderu"
+      },
+      {
+        "term": "C, /",
+        "meaning": "Nowy e-mail, szukaj"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "Wyślij"
+      },
+      {
+        "term": "Spacja",
+        "meaning": "Podgląd wybranego pliku"
+      },
+      {
+        "term": "Esc",
+        "meaning": "Wyczyść zaznaczenie lub zamknij"
+      }
+    ]
+  },
+  "activity": {
+    "title": "Nadrabianie rozmów w Nessie",
+    "items": [
+      "<strong>Wątki</strong> to wątki odpowiedzi, które obserwujesz. Zostają w menu, nawet gdy nic nie czeka.",
+      "Wiersz pojawia się dla każdego projektu z nieprzeczytanymi wiadomościami oraz dla kanałów <strong>Bezpośrednie</strong> i <strong>Wspólne</strong>. Znika po przeczytaniu wszystkiego.",
+      "Otwórz wiersz, aby widzieć nieprzeczytane rozmowy obok czytanej, od pierwszej nieprzeczytanej wiadomości. Odpowiadasz na miejscu.",
+      "Prawym przyciskiem lub przytrzymaniem oznaczysz wiersz jako przeczytany."
+    ]
+  },
+  "compose": {
+    "title": "Pisanie i wysyłanie",
+    "steps": [
+      "Wybierz <strong>Nowy e-mail</strong> albo <strong>Odpowiedz</strong>, <strong>Odpowiedz wszystkim</strong> lub <strong>Przekaż</strong> przy wiadomości.",
+      "Sprawdź pole <strong>Od</strong>, dodaj odbiorców i pisz. Możesz formatować tekst, dodać obrazy i podpis albo dyktować.",
+      "Plik dodasz przeciągając go, wybierając z urządzenia lub przez <strong>Dołącz z Dokumentów Nessie</strong>. Możesz dołączyć kopię albo wstawić link do dokumentu.",
+      "Naciśnij <strong>Wyślij</strong>. Masz 15 sekund na <strong>Cofnij</strong>, co przywraca szkic."
+    ]
+  },
+  "files": {
+    "title": "Pliki i obrazy zdalne",
+    "items": [
+      "Otwórz załącznik, aby zobaczyć podgląd. Na iPhonie i iPadzie otwiera się w Quick Look, na Androidzie w przeglądarce systemowej.",
+      "Pobierz plik lub wybierz <strong>Zapisz w Dokumentach</strong>, aby umieścić kopię w folderze w <documents>Dokumentach</documents>.",
+      "Obrazy z internetu są blokowane, żeby nadawca nie wiedział, że otwarto wiadomość. Jeśli mu ufasz, wybierz <strong>Wczytaj obrazy</strong>."
+    ]
+  },
+  "actions": {
+    "title": "Zamień e-mail w zadanie",
+    "terms": [
+      {
+        "term": "Utwórz zgłoszenie",
+        "meaning": "Tworzy zgłoszenie z tematem, streszczeniem, linkiem do e-maila i wybranymi plikami."
+      },
+      {
+        "term": "Wyślij do Finansów",
+        "meaning": "Przekazuje fakturę lub paragon do Finansów do weryfikacji. Potrzebny jest dostęp do Finansów w zespole."
+      },
+      {
+        "term": "Akceptuj, Może, Odrzuć",
+        "meaning": "Odpowiada na zaproszenie z kalendarza (plik .ics) i pokazuje, czy koliduje z Twoim kalendarzem."
+      },
+      {
+        "term": "Udostępnij w kanale",
+        "meaning": "Publikuje w kanale lub wiadomości bezpośredniej link do e-maila albo potwierdzony przez Ciebie fragment."
+      },
+      {
+        "term": "Zapytaj agenta",
+        "meaning": "Prosi agenta z dostępem do tej skrzynki o streszczenie, szkic odpowiedzi lub listę działań."
+      }
+    ]
+  },
+  "apps": {
+    "title": "Skrzynka w Claude lub Codex",
+    "text": [
+      "Połączona aplikacja AI może korzystać z dwóch sekcji narzędzi, <strong>Mail</strong> i <strong>Channels · Inbox</strong>. Sięga tylko tam, gdzie Ty, z uprawnieniami i skrzynkami zaznaczonymi w <strong>Twoje ustawienia</strong> → <strong>Bezpieczeństwo</strong> → <strong>Nessie MCP</strong>. Odczyt, zmiany i wysyłanie to osobne uprawnienia.",
+      "Aplikacja z prawem wysyłania nie pyta za każdym razem. Każdy e-mail czeka 15 sekund i w tym czasie można go cofnąć. Zobacz <connect>łączenie aplikacji AI</connect>."
+    ]
+  },
+  "devices": {
+    "title": "Na telefonie i komputerze",
+    "items": [
+      "iPhone i iPad: natywne ekrany poczty z gestami przesunięcia i Quick Look. iPad pokazuje obok siebie menu, listę i wiadomość.",
+      "Android: natywne ekrany z przesuwaniem i cofaniem, na szerokich ekranach lista obok wiadomości oraz systemowe otwieranie i zapisywanie plików.",
+      "Aplikacja komputerowa: menu <strong>Mail</strong> ze skrótami do nowego e-maila, odpowiedzi, odpowiedzi wszystkim, archiwizacji i synchronizacji wszystkich skrzynek."
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "Agent czyta skrzynkę dopiero po otrzymaniu do niej dostępu.",
+      "To, co agent przeczyta ze skrzynki <strong>Tylko Ty</strong>, nie jest pokazywane współpracownikom.",
+      "Przeniesienie do kosza można cofnąć z folderu <strong>Kosz</strong>."
+    ]
+  }
+}

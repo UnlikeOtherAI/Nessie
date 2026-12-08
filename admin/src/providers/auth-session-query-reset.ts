@@ -128,6 +128,7 @@ export const sessionEntitlementKey = (baseUrl: string, me: MeResponse): string =
   me.context.projectId,
   me.context.teamId,
   [...me.user.roleIds].sort(),
+  me.context.allowedSections?.slice().sort(),
   me.user.superAdmin,
   (me.memberships ?? []).map((membership) => [
     membership.organizationId,

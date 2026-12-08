@@ -402,7 +402,11 @@
         "codingSessionsExecute": "Starta och styra kodningsarbete, begära behållna importer och dra tillbaka importbehörigheter där detta tillåts. Kodningsarbete kan ändra filer eller köra komandon. Att läsa historik kräver en egen behörighet.",
         "financeRead": "Läs teamets Finance-poster, rapporter och förhandsvisningar av valutasomställningar inom dina behörigheter. Kunduppgifter kräver dessutom Read Clients. Förhandsgranska bankens CSV-filer, hitta matchande kvitton och ladda ned sparade rapporter.",
         "financeWrite": "Förbered Finance-poster och spara rapportinställningar, exporter och utkast till fakturor. En person importerar fortfarande utdrag och godkänner finansiella åtgärder.",
-        "mailRead": "Sök och läs livepost i brevlådor som du godkänner eller som kontoinställningen för åtkomst gör tillgänglig."
+        "mailRead": "Sök och läs livepost i brevlådor som du godkänner eller som kontoinställningen för åtkomst gör tillgänglig.",
+        "mailWrite": "Sortera post i brevlådorna, göra utkast och agera på ett mejl",
+        "mailSend": "Skicka från brevlådorna utan att fråga varje gång. Varje mejl kan ångras i 15 sekunder",
+        "channelsRead": "Din översikt över olästa, trådar, kanaler och direktmeddelanden",
+        "channelsWrite": "Märka konversationer som lästa och skriva meddelanden i ditt namn"
       },
       "missingScope": "Ett anrop utan den omfattning det behöver kommer tillbaka som ett verktygsresultat som anger vilken omfattning som ska efterfrågas, inte som ett transportfel, så att modellen kan rapportera något användbart i stället för att försöka igen mot en vägg.",
       "trackers": "Det finns ingen separat familj av verktyg för externa spårare. En tavla är en tavla oavsett om dess uppgifter har sitt ursprung i Nessie eller speglas från Linear, Jira, GitHub eller Trello, så en verktygsuppsättning täcker båda, och varje uppgift säger vilken den är. Det som skiljer är skrivningen: en tavla som speglas från en skrivskyddad källa vägrar en skrivning med ord, och säger till agenten att det andra systemet äger ärendet och att ett nytt försök inte hjälper."

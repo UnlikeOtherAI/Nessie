@@ -386,9 +386,10 @@ and leaves page data, URLs, and conversation state in the admin React app.
   logical points may rotate. Folding back to the cover display restores the
   portrait lock. iPad keeps its system orientation policy. An eligible iPhone
   inner display in landscape reports the large-phone landscape form factor:
-  it retains the phone's bottom tab bar and Search destination, while the web
-  workspace uses the adjacent iPad-style secondary menu and page columns.
-  That secondary menu is a fixed 260px column with no resize affordance.
+  it retains the phone's section navigation and Search destination. In Clients,
+  the native menu stays beside the detail, including Mail and Calendar. Rotate
+  back to portrait to continue on the same Clients screen. Other landscape
+  sections keep their web workspace and fixed 260px secondary column.
 - A phone edge-swipe is owned by that same admin stack. The prior React screen
   remains mounted underneath the current one, so it is visible continuously
   under the finger with its scroll and component state intact. Native WebView

@@ -6,6 +6,7 @@ import { MarkdownDocumentCard } from '../markdown-editor/MarkdownDocumentCard'
 import { MarkdownPicture } from '../markdown-editor/MarkdownPicture'
 import { EmailMediaReviewContext } from '../markdown-editor/email-media-review-context'
 import { MessageMarkdown } from '../MessageMarkdown'
+import { EmailAddressChipsInput } from './EmailAddressChipsInput'
 import { EmailMediaInsert } from './EmailMediaInsert'
 import { EmailMediaNotice } from './EmailMediaNotice'
 import type { EmailComposerMedia } from './email-composer-media'
@@ -30,7 +31,7 @@ export type EmailComposerField = {
   error?: string
   /** A control the row holds instead of its text field — the sender picker. */
   control?: ReactNode
-  inputType?: 'email' | 'text'
+  inputType?: 'email' | 'text' | 'chips'
   inputMode?: 'email'
   maxLength?: number
   placeholder?: string
@@ -41,6 +42,7 @@ export type EmailComposerBody = {
   value: string
   /** Absent: the body is read, not edited. */
   onChange?: (value: string) => void
+  onSubmitShortcut?: () => void
   /** The body's accessible name. */
   label: string
   /**
@@ -140,6 +142,12 @@ export const EmailComposer = ({
             disabled={disabled}
             maxLength={body.maxLength}
             onChange={(event) => body.onChange?.(event.target.value)}
+            onKeyDown={(event) => {
+              if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+                event.preventDefault()
+                body.onSubmitShortcut?.()
+              }
+            }}
             placeholder={body.placeholder}
             value={body.value}
           />
@@ -173,6 +181,7 @@ const RichBody = ({ body, disabled, media }: {
         setWritten(markdown)
         body.onChange?.(normalize ? normalize(markdown) : markdown)
       }}
+      onSubmitShortcut={body.onSubmitShortcut}
       onUploadImage={media?.uploadPicture}
       pictureControls={Boolean(media)}
       placeholder={body.placeholder}
@@ -193,7 +202,17 @@ const ComposerRow = ({ disabled, field, id, labelAction }: {
       <label className="email-composer-label" htmlFor={field.onChange && !field.control ? id : undefined}>
         {field.label}{field.required && field.onChange ? <span aria-hidden="true"> *</span> : null}
       </label>
-      {field.control ? <div className="min-w-0 flex-1">{field.control}</div> : field.onChange ? (
+      {field.control ? <div className="min-w-0 flex-1">{field.control}</div> : field.onChange && field.inputType === 'chips' ? (
+        <EmailAddressChipsInput
+          disabled={disabled}
+          error={field.error}
+          id={id}
+          onChange={field.onChange}
+          placeholder={field.placeholder}
+          required={field.required}
+          value={field.value}
+        />
+      ) : field.onChange ? (
         <span className="flex min-w-0 flex-1 flex-col">
           <input
             aria-describedby={field.error ? `${id}-error` : undefined}

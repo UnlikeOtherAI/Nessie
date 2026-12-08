@@ -8,7 +8,8 @@ export type ComposeDraftInput = {
   teamId: string
   userId: string
   connectionId?: string
-  message: OutboundMessage
+  /** `format: 'rich'` reads `html` (or else `body`) as HTML the person formatted. */
+  message: OutboundMessage & { format?: 'plain' | 'rich' }
   providerThreadId?: string
   idempotencyKey?: string
   /** Explicit human file selection; omitted by agent edits, which retain existing files. */

@@ -354,11 +354,14 @@ databaseTest('a private trigger is its owner\'s and runs as them; a team-wide on
       assert.equal((await change(mine.id, 'private')).visibility, 'private')
       assert.deepEqual(await stored(mine.id), before)
 
-      const sharedKey = (await stored(defaultWebhook.id)).apiKey
-      assert.equal(typeof sharedKey, 'string')
+      const beforePrivate = await stored(defaultWebhook.id)
+      await prisma.agentTrigger.update({
+        where: { id: defaultWebhook.id },
+        data: { config: { ...beforePrivate, apiKey: 'ntk_sharedkey' } },
+      })
       await change(defaultWebhook.id, 'private')
       const newConfig = await stored(defaultWebhook.id)
-      assert.notEqual(newConfig.apiKey, sharedKey)
+      assert.equal(Object.hasOwn(newConfig, 'apiKey'), false)
       assert.equal(typeof newConfig.visibilityRevision, 'string')
       await change(defaultWebhook.id, 'private')
       assert.deepEqual(await stored(defaultWebhook.id), newConfig)

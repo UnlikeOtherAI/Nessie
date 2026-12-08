@@ -29,7 +29,7 @@
         "Välj <strong>Endast olästa</strong> på sidan <strong>Aviseringar</strong> för att se vad som återstår. Välj <strong>Markera alla som lästa</strong> för att rensa alla olästa aviseringar tillsammans."
       ],
       "after": [
-        "För olästa konversationer och svar öppnar du <strong>Olästa meddelanden</strong> eller <strong>Trådar</strong> i <strong>Kanaler</strong>. Se <conversations>läsa och hantera konversationer</conversations> för kontrollerna eller <settings>dina inställningar</settings> för aviseringsinställningar."
+        "Olästa konversationer och svar finns i <inbox>Inkorg</inbox> högst upp i <strong>Kanaler</strong>. Se <conversations>läsa och hantera konversationer</conversations> om reglagen, eller <settings>Dina inställningar</settings> om aviseringar."
       ]
     },
     "teams": {

@@ -32,7 +32,7 @@ test('native family navigation keeps translated order, native icons and the firs
   const tabs = parseNavigationTabs(familyEntries)!
   assert.deepEqual(tabs.map(({ key, path, title }) => ({ id: key, path, title })), familyEntries)
   assert.deepEqual(tabs.map(tab => [tab.sfSymbol, tab.materialIcon]), [
-    ['house', 'home'], ['message', 'chat-bubble-outline'], ['checklist', 'checklist'],
+    ['house', 'home'], ['bubble.left', 'chat-bubble-outline'], ['checklist', 'checklist'],
     ['calendar', 'calendar-today'], ['note.text', 'note'], ['face.smiling', 'sentiment-satisfied'],
     ['lock', 'lock-outline'], ['person.2', 'people-outline'], ['person', 'person-outline'],
   ])

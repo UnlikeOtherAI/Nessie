@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto'
 import type { AgentAccessScope, AgentAuthorizationGrant, PrismaClient } from '@prisma/client'
 
+import { hasAnyMailAccessScope } from '../../mcp/scopes.js'
 import { stagedMailboxRows, type StagedMailboxSelection } from './mailbox-selection.js'
 
 /**
@@ -111,7 +112,7 @@ export const decideAgentAuthorization = async (
     ? mintAuthorizationCode()
     : undefined
 
-  const mailboxes = input.approve && granted.includes('mail_read')
+  const mailboxes = input.approve && hasAnyMailAccessScope(granted)
     ? (input.mailboxes ?? []).filter((mailbox) => mailbox.teamId === input.teamId)
     : []
 

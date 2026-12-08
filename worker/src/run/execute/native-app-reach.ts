@@ -1,6 +1,7 @@
 import { BUILTIN_TOOL_DEFINITIONS, type ToolCatalog } from '@nessie/runtime'
 import { type AuthorizedActionContext } from '@nessie/schemas'
 import { getGoogleCapability } from '@nessie/schemas/google-capabilities'
+import { microsoftCapabilityIsGranted } from '@nessie/schemas/microsoft-capabilities'
 import {
   CommsCredentialCoordinatorError, listReachableMailboxes, selectUserGoogleConnection, selectUserMicrosoftConnection,
 } from '@nessie/team-admin'
@@ -8,6 +9,10 @@ import type { PrismaClient } from '@prisma/client'
 import { effectiveUserIdOfActor, resolveRunTeamId } from '../pa-tools/access.js'
 import { runHasSocialReach } from '../social-comment-reach.js'
 import type { RunContext } from './types.js'
+
+const MICROSOFT_MAIL_CAPABILITIES = new Set(['mail.read', 'mail.write', 'mail.send'])
+const toStringList = (value: unknown): string[] =>
+  Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
 
 /** Read the same account selectors as dispatch; never open credentials or call a provider. */
 export const hasNativeAppReach = async (prisma: PrismaClient, input: {
@@ -36,6 +41,25 @@ export const hasNativeAppReach = async (prisma: PrismaClient, input: {
       tools.flatMap(tool => tool.microsoftCapability ? [tool.microsoftCapability] : []),
     )
     for (const capabilityId of microsoftCapabilities) {
+      if (MICROSOFT_MAIL_CAPABILITIES.has(capabilityId)) {
+        const connections = await prisma.commsConnection.findMany({
+          where: {
+            organizationId,
+            ownerUserId: userId,
+            teamId,
+            provider: 'microsoft',
+            status: 'active',
+            mailboxAgentAccess: { some: { agentId: context.agent.id, ownerUserId: userId } },
+          },
+          select: { disabledCapabilities: true, grantedScopes: true },
+        })
+        if (connections.some((row) =>
+          !toStringList(row.disabledCapabilities).includes(capabilityId)
+          && microsoftCapabilityIsGranted(capabilityId, toStringList(row.grantedScopes)))) {
+          return true
+        }
+        continue
+      }
       try {
         await selectUserMicrosoftConnection(prisma, { organizationId, teamId, userId, capabilityId })
         return true
@@ -46,7 +70,18 @@ export const hasNativeAppReach = async (prisma: PrismaClient, input: {
       }
     }
   }
-  if (['mailbox_search', 'mailbox_read', 'mailbox_mark_read', 'mailbox_send', 'mailbox_compose'].some(id => catalog.hasOperation(id))) {
+  if ([
+    'mailbox_accounts_list',
+    'mailbox_folders_list',
+    'mailbox_search',
+    'mailbox_read',
+    'mailbox_attachment_read',
+    'mailbox_attachment_save',
+    'mailbox_mark_read',
+    'mailbox_organise',
+    'mailbox_send',
+    'mailbox_compose',
+  ].some(id => catalog.hasOperation(id))) {
     const mailboxes = await listReachableMailboxes(prisma, {
       organizationId, agentId: context.agent.id, effectiveUserId: userId,
     })

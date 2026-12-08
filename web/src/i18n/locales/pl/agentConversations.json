@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Oznacz wszystko jako przeczytane",
-    "text": "W menu Kanały otwórz Wątki lub Nieprzeczytane wiadomości i wybierz u góry „Oznacz wszystko jako przeczytane”. Możesz też kliknąć element menu prawym przyciskiem myszy, aby wyzerować jego licznik nieprzeczytanych wiadomości."
+    "text": "W menu Kanały otwórz Skrzynkę odbiorczą, potem Wątki lub wiersz z nieprzeczytanymi i wybierz na górze Oznacz wszystko jako przeczytane. Tę samą akcję daje prawy przycisk na pozycji w menu Kanały."
   },
   "intro": "Z agentem pracujesz tak jak z kolegą: pytasz w rozmowie lub na kanale, a on wykonuje pracę i odpowiada tam. Podczas pracy możesz ją obserwować, dodać coś, co powinien wiedzieć, albo go zatrzymać. Gdy potrzebuje decyzji, pyta cię na karcie.",
   "where": {
@@ -11,7 +11,7 @@
       "Na iPhonie sekcje rozmowy, takie jak <strong>Pliki</strong>, są widoczne w samej rozmowie. Wybierz jedną, aby ją otworzyć. Aby wrócić, stuknij przycisk wstecz lub przesuń palcem od lewej krawędzi ekranu.",
       "Na iPhonie używaj narzędzi pola wiadomości do takich zadań jak dołączanie plików, ustawianie celu czy rozpoczynanie pogłębionego researchu. To, które narzędzia się pojawią, zależy od agenta, Twojego zespołu i Twoich uprawnień.",
       "W menu wiadomości skopiuj link, aby otworzyć ją w rozmowie odpowiedniego zespołu, lub oznacz ją u siebie jako nieprzeczytaną.",
-      "Otwórz <strong>Nieprzeczytane wiadomości</strong> w widoku <strong>Kanały</strong>, aby zobaczyć wiadomości uwzględnione w liczniku na karcie. Stuknij wiadomość, aby otworzyć ją w rozmowie. Liczą się tylko nieprzeczytane wiadomości z kanałów, do których należysz. Za każdym razem, gdy dołączasz do kanału, licznik nieprzeczytanych wiadomości zaczyna od zera.",
+      "Otwórz <strong>Skrzynkę odbiorczą</strong> na górze <strong>Kanałów</strong>, aby zobaczyć nieprzeczytane według projektów oraz <strong>Bezpośrednie</strong> i <strong>Wspólne</strong>. Dotknij wiadomości, aby otworzyć ją w rozmowie. Liczą się tylko kanały, do których należysz. Po każdym dołączeniu do kanału licznik zaczyna od zera.",
       "W widoku <strong>Kanały</strong> każda zwinięta sekcja wyświetla łączną liczbę znajdujących się w niej nieprzeczytanych pozycji.",
       "Na iPhonie otwórz <strong>Kanały</strong> i stuknij pływający przycisk <strong>+</strong> nad dolnymi kartami. Wybierz <strong>Wiadomość</strong>, <strong>Projekt</strong>, <strong>Kanał</strong> lub <strong>Agent</strong>. Opcja <strong>Zadanie</strong> pojawia się, jeśli masz projekt, w którym możesz tworzyć zadania.",
       "W aplikacji mobilnej stuknij <strong>Więcej</strong> na dolnym pasku nawigacji. Przycisk plusa pozostaje ukryty, dopóki menu jest otwarte.",
@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Obserwuj pracę",
-    "text": "Gdy agent pracuje, na końcu rozmowy widać dymek z jego nazwą i ostatnią myślą. Kliknij go, aby otworzyć tok myślenia: każdy krok, narzędzie i wynik do tej pory. Strona agenta pokazuje to samo w sekcji <strong>Aktywność</strong> → <strong>Teraz</strong>.",
+    "text": "Gdy agent pracuje, na końcu rozmowy widać dymek z jego nazwą i ostatnią myślą. Kliknij go, aby otworzyć tok myślenia: każdy krok, narzędzie i wynik do tej pory. Strona agenta pokazuje to samo w sekcji <strong>Aktywność</strong> → <strong>Teraz</strong>. Na telefonie lub tablecie zamknij widok toku rozumowania, aby wrócić do tego samego miejsca w rozmowie.",
     "figureAlt": "Dwóch agentów przy pracy: każdy dymek pokazuje nazwę agenta, jego ostatnią myśl oraz przyciski wstrzymania i zatrzymania",
     "figureCaption": "Dymek pracującego agenta z przyciskami wstrzymania i zatrzymania."
   },

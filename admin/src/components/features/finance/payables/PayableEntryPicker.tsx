@@ -1,3 +1,4 @@
+import { FinanceInput } from '../FinanceDateInput'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FINANCE_PAYABLE_PAGE_SIZE, type FinancePayableEntry } from '@nessie/schemas/finance-payables'
@@ -38,7 +39,7 @@ export function PayableEntryPicker({ supplierId, billId, debit, disabled, onSele
       </Select>
     </FormField>
     {debit && debit.date !== debit.bookedOn ? <FormField label={t('cash.date')}>
-      <Input type="date" value={debit.date} readOnly />
+      <FinanceInput type="date" value={debit.date} readOnly />
     </FormField> : null}
     {query.isError ? <p role="alert">{t('cash.' + cashErrorKey(query.error))}</p> : !query.data
       ? <p role="status">{t('cash.loading')}</p> : !entries.length ? <p>{t('cash.empty')}</p> : null}

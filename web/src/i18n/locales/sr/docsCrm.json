@@ -47,7 +47,7 @@
   "record": {
     "title": "Radite na zapisu osobe",
     "text": [
-      "Otvorite nekoga iz <strong>Osoba</strong>. <strong>Pregled</strong> pokazuje ko je, njihova praćenja, poslednju belešku i njihove veze. <strong>Hronologija</strong> je istorija: pritisnite <strong>Dodaj belešku</strong>, ili <strong>Zabeleži interakciju</strong> za poziv, sastanak ili imejl. <strong>Razgovori</strong> navode svaki razgovor s njima preko svih kanala, a <strong>Detalji</strong> sadrže njihova polja.",
+      "Otvorite nekoga iz <strong>Osoba</strong>. <strong>Pregled</strong> pokazuje ko je, njihova praćenja, poslednju belešku i njihove veze. <strong>Hronologija</strong> je istorija: pritisnite <strong>Dodaj belešku</strong>, ili <strong>Zabeleži interakciju</strong> za poziv, sastanak ili imejl. <strong>Razgovori</strong> navode svaki razgovor s njima preko svih kanala, a <strong>Detalji</strong> sadrže njihova polja. Na iPhone uređaju dodirnite <strong>Edit</strong>, izmenite polja i dodirnite <strong>Save</strong>.",
       "Pritisnite <strong>Dodaj praćenje</strong> za nešta šta treba učiniti kasnije. Pojavljuje se u <strong>Klijenti</strong> › <strong>Zadaci</strong>."
     ],
     "figure": {

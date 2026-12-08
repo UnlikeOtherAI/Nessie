@@ -1,0 +1,191 @@
+import SwiftUI
+import UIKit
+
+@MainActor
+enum MailComposeSheetPresenter {
+  static func present(
+    api: ChatAPI,
+    target: ChatPath.MailComposeRouteTarget,
+    palette: ChatPalette,
+    from presenter: UIViewController?,
+    onSent: (() -> Void)? = nil
+  ) {
+    guard api.isActive, let presenter, presenter.viewIfLoaded?.window != nil else { return }
+    let root = findTopPresented(from: presenter)
+    let sheet = NativeMailComposeSheet(api: api, target: target, onSent: onSent)
+    let controller = NativeChatSheetController(rootView: LocalizedChatRoot(palette: palette, content: sheet))
+    controller.modalPresentationStyle = .pageSheet
+    root.present(controller, animated: true)
+  }
+
+  private static func findTopPresented(from root: UIViewController) -> UIViewController {
+    var top = root
+    while let presented = top.presentedViewController, !presented.isBeingDismissed {
+      top = presented
+    }
+    return top
+  }
+}
+
+/// Hosts native Inbox/Mail views inside `PhoneStackHost` (iPhone) and `PadColumns` (iPad).
+final class InboxScreenController: UIHostingController<AnyView> {
+  private(set) var api: ChatAPI
+  private(set) var path: String
+  private(set) var inboxRoute: ChatPath.InboxRoute
+  var ledgerKey: String?
+  var selectedThreadID: String?
+  private let palette: ChatPalette
+  private let action: (InboxScreenController, String, String) -> Void
+
+  var homeOwned: Bool { ledgerKey == nil }
+
+  init(
+    api: ChatAPI,
+    path: String,
+    route: ChatPath.InboxRoute,
+    ledgerKey: String?,
+    selectedThreadID: String? = nil,
+    palette: ChatPalette,
+    action: @escaping (InboxScreenController, String, String) -> Void
+  ) {
+    self.api = api
+    self.path = path
+    self.inboxRoute = route
+    self.ledgerKey = ledgerKey
+    self.selectedThreadID = selectedThreadID
+    self.palette = palette
+    self.action = action
+    super.init(rootView: AnyView(EmptyView()))
+    navigationItem.backButtonDisplayMode = .minimal
+    render()
+  }
+
+  @MainActor required dynamic init?(coder aDecoder: NSCoder) {
+    fatalError("init(coder:) is not supported")
+  }
+
+  func bind(
+    _ next: ChatAPI,
+    path: String,
+    route: ChatPath.InboxRoute,
+    ledgerKey: String?,
+    selectedThreadID: String? = nil
+  ) {
+    self.ledgerKey = ledgerKey
+    let changed = next !== api || self.path != path || self.inboxRoute != route || self.selectedThreadID != selectedThreadID
+    self.api = next
+    self.path = path
+    self.inboxRoute = route
+    self.selectedThreadID = selectedThreadID
+    if changed { render() }
+  }
+
+  func updateSurface(_ color: UIColor) {
+    viewIfLoaded?.backgroundColor = color
+  }
+
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    view.backgroundColor = UIColor(palette.surface)
+  }
+
+  override func viewDidAppear(_ animated: Bool) {
+    super.viewDidAppear(animated)
+    NativeChatStatusInk.refresh?()
+  }
+
+  private func render() {
+    let send: (String, String) -> Void = { [weak self] id, value in
+      guard let self else { return }
+      self.action(self, id, value)
+    }
+    let navigate: (String) -> Void = { path in send("navigate", path) }
+    let openCompose: (ChatPath.MailComposeRouteTarget) -> Void = { [weak self] target in
+      guard let self else { return }
+      MailComposeSheetPresenter.present(api: self.api, target: target, palette: self.palette, from: self)
+    }
+    let contentView: AnyView
+    switch inboxRoute {
+    case .mailInbox(let account, let folder, let filter):
+      let tab = filter.flatMap(MailFilterTab.init(rawValue:)) ?? .all
+      contentView = AnyView(
+        NativeMailInboxView(
+          api: api,
+          account: account,
+          folder: folder,
+          filter: tab,
+          usesExternalNavigation: true,
+          selectedThreadKey: selectedThreadID,
+          navigate: navigate,
+          openCompose: openCompose
+        )
+      )
+    case .mailThread(let account, let threadID, let folder):
+      contentView = AnyView(
+        NativeMailThreadView(
+          api: api,
+          accountRef: account,
+          threadID: threadID,
+          folder: folder,
+          navigate: navigate,
+          openCompose: openCompose,
+          onArchivedOrTrashed: { send("close-thread", "") }
+        )
+      )
+    case .mailCompose(let target):
+      contentView = AnyView(
+        NativeMailInboxView(
+          api: api,
+          account: target.account,
+          folder: target.folder,
+          filter: .all,
+          usesExternalNavigation: true,
+          selectedThreadKey: selectedThreadID,
+          navigate: navigate,
+          openCompose: openCompose
+        )
+        .onAppear { openCompose(target) }
+      )
+    case .threads:
+      contentView = AnyView(
+        NativeThreadsInboxView(api: api, navigate: navigate, bar: nil)
+          .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
+      )
+    case .unread(let scope):
+      contentView = AnyView(
+        NativeUnreadTriageView(api: api, scope: scope, navigate: navigate, bar: nil)
+          .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
+      )
+    }
+    rootView = AnyView(LocalizedChatRoot(palette: palette, content: contentView))
+    api.authorizationFailed = { send("renew", "") }
+  }
+}
+
+/// Floor detail screen for iPad Column 3 when Column 2 shows an inbox/triage list and no item is selected yet.
+final class PadInboxPlaceholderController: UIHostingController<AnyView> {
+  private let palette: ChatPalette
+
+  init(palette: ChatPalette) {
+    self.palette = palette
+    super.init(rootView: AnyView(EmptyView()))
+    navigationItem.backButtonDisplayMode = .minimal
+    let placeholder = ContentUnavailableView(L("Select a conversation"), systemImage: "envelope.open")
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+      .background(palette.surface)
+    rootView = AnyView(LocalizedChatRoot(palette: palette, content: placeholder))
+  }
+
+  @MainActor required dynamic init?(coder aDecoder: NSCoder) {
+    fatalError("init(coder:) is not supported")
+  }
+
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    view.backgroundColor = UIColor(palette.surface)
+  }
+
+  func updateSurface(_ color: UIColor) {
+    viewIfLoaded?.backgroundColor = color
+  }
+}

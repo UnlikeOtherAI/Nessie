@@ -76,7 +76,7 @@
       "Din konto bruges kun i dine egne samtaler, når du beder om det, eller efter en tidsplan, du selv har sat op. Det, en agent læser derfra, ser kun du.",
       "Filer bliver læst, ikke kopieret til Nessie, og en fil over 20 MB bliver ikke læst.",
       "Agenter ændrer kun projektmapper i din OneDrive. Projektmapper i SharePoint kan læses, men ikke ændres.",
-      "Nessie læser din Outlook-mail, men sender, flytter eller sletter den aldrig."
+      "I <strong>Kanaler › Indbakke</strong> kan du læse, sortere og sende Outlook-post. En agent skal have adgang til postkassen og spørger, før den sender."
     ]
   },
   "recovery": {

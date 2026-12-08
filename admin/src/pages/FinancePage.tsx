@@ -1,3 +1,4 @@
+import { OwnPayslipPage } from '../components/features/finance/employee/OwnPayslipPage'
 import { EmployeeFinancePage } from '../components/features/finance/employee/EmployeeFinancePage'
 import { FinanceSettingsRedirect } from '../navigation/FinanceSettingsRedirect'
 import { z } from 'zod'
@@ -105,6 +106,7 @@ export const FinancePage = () => {
   const { t: summary } = useTranslation('financeNativeSummary')
   const open = useOpenRoute()
   const live = pathname === '/finance' || pathname === '/finance/live' || pathname.startsWith('/finance/live/')
+  if (pathname.startsWith('/finance/live/me/payslips/')) return <OwnPayslipPage key={employeeScope.identity + pathname} />
   if (pathname === '/finance/live/me' || pathname.startsWith('/finance/live/me/receipts/'))
     return <EmployeeFinancePage key={employeeScope.identity + pathname} />
   if (pathname === '/finance/live/cash/receipts' && new URLSearchParams(search).get('tab') === 'review')

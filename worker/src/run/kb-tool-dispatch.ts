@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { runHtmlFileTool } from './pa-tools/html-file.js'
 import { runWireframePackageTool } from './pa-tools/wireframe-package.js'
 import {
   runKbCommentAddTool,
@@ -48,6 +49,9 @@ export const dispatchKbTool = (
     case 'wireframe_package_read':
     case 'wireframe_package_edit':
       return wrapTool(inputSummary, () => runWireframePackageTool(toolName, context, args))
+    case 'html_file_read':
+    case 'html_file_edit':
+      return wrapTool(inputSummary, () => runHtmlFileTool(toolName, context, args))
     case 'kb_workbook_read':
       return wrapTool(inputSummary, () => runKbWorkbookReadTool(context, args))
     case 'kb_comments_list':

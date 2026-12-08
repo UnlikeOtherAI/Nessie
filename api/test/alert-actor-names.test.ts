@@ -11,17 +11,21 @@ const read = (
     actorUserId: null, actorAgentId: null, readAt: null, createdAt: new Date(),
     isAnnouncement: false, ...fields,
   }
-  const prisma = { organization: { findUnique: async () => ({ externalOrgId: null }) }, userAlert: {
-    count: async () => 1,
-    findMany: async ({ include, select }: { include?: Record<string, unknown>; select?: unknown }) => {
-      // The page's window of the reader's own rows, then the visible rows of that window.
-      if (select) return [{ id: row.id, createdAt: row.createdAt }]
-      assert.deepEqual(include?.message, { select: {
-        id: true, rootMessageId: true, agentId: true, agent: { select: { name: true } },
-      } })
-      return [row]
+  const prisma = {
+    teamSectionRule: { findMany: async () => [] },
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    userAlert: {
+      count: async () => 1,
+      findMany: async ({ include, select }: { include?: Record<string, unknown>; select?: unknown }) => {
+        // The page's window of the reader's own rows, then the visible rows of that window.
+        if (select) return [{ id: row.id, createdAt: row.createdAt }]
+        assert.deepEqual(include?.message, { select: {
+          id: true, rootMessageId: true, agentId: true, agent: { select: { name: true } },
+        } })
+        return [row]
+      },
     },
-  } } as unknown as PrismaClient
+  } as unknown as PrismaClient
   return listUserAlerts(prisma, { organizationId: 'org', teamId: 'team', userId: 'reader', personNames })
 }
 

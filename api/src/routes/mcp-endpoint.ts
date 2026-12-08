@@ -1,5 +1,7 @@
+import { canUseTeamSection } from '@nessie/db'
 import { SPREADSHEET_IMPORT_LIMITS } from '@nessie/knowledge'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
+import { canInheritMcpResources } from '../services/mcp-agent/access-inheritance.js'
 import { agentGrantDeps, type AgentGrantDeps } from '../services/mcp-agent/agent-connection-grant.js'
 import { verifyAgentAccessCredential } from '../services/mcp-agent/agent-credential.js'
 import { replaceAgentTeamAvatar } from '../services/mcp-agent/team-avatar.js'
@@ -17,6 +19,7 @@ import type { AgentMemoriesDeps } from '../services/agent-memories.js'
 import { createAgentTelephoneVoice } from '../services/voice/telephony/agent-telephone-voice.js'
 import { readMcpTaskAssignees } from '../mcp/task-assignees.js'
 import { buildNessieMcpServer } from '../mcp/server.js'
+import { hasAnyMailAccessScope } from '../mcp/scopes.js'
 import { createT3CodingSessionToolGateway } from '@nessie/executor-manage'
 import { resolveMcpResourceOrigin, resolvePublicOrigin } from '../lib/public-origin.js'
 import { createMcpCalendarRuntime } from '../mcp/calendar-runtime.js'
@@ -177,18 +180,21 @@ export const registerMcpEndpointRoutes = (
       reply.raw.once('close', () => disconnected.abort())
       // One tool context per team a call runs in: the same predicates every
       // time, each closed over that team's actor rather than the approving one.
-      const inheritMailboxAccess = request.mcpAccessInheritanceEnabled === true
-        && credential.scopes.includes('mail_read')
+      const inheritMailboxAccess = canInheritMcpResources(credential, request.mcpAccessInheritanceEnabled === true)
+        && hasAnyMailAccessScope(credential.scopes)
       const contextFor = (teamActor: AuthorizedActionContext): McpToolContext => ({
         mail: mailFor(teamActor, inheritMailboxAccess, async () => {
           const token = request.headers.authorization?.slice('Bearer '.length).trim()
           if (!token) return null
           const current = await verifyAgentAccessCredential(prisma, token, deps.authorizeUoa, authority)
-          if (!current.ok || current.credential.id !== credential.id || !current.scopes.includes('mail_read')) return null
+          if (!current.ok || current.credential.id !== credential.id || !hasAnyMailAccessScope(current.scopes)) {
+            return null
+          }
           const { resourceOrigin, resourceTeamId } = current.credential
           if ((resourceOrigin && resourceOrigin !== resolveMcpResourceOrigin(request, deps.config))
             || (resourceTeamId && resourceTeamId !== request.params.teamId)) return null
-          const inheritanceEnabled = current.inheritanceEnabled && current.scopes.includes('mail_read')
+          const inheritanceEnabled = canInheritMcpResources(current.credential, current.inheritanceEnabled)
+            && hasAnyMailAccessScope(current.scopes)
           if (current.credential.allTeams) {
             const id = teamActor.actionContext.uoaIdentity?.teamId ?? teamActor.tenant.teamId
             if (!id) return null
@@ -208,6 +214,10 @@ export const registerMcpEndpointRoutes = (
         adminOrigin: resolveAdminOrigin(deps.config),
         personDisplays: deps.personDisplays, humanAuthority: deps.humanAuthority,
         uoaAssuranceResolver: deps.uoaAssuranceResolver,
+        uoaIdentityDirectory: deps.uoaIdentityDirectory,
+        buildChannelRealtimeScopes: deps.buildChannelRealtimeScopes,
+        messageMemoryCaptureConfig: deps.messageMemoryCaptureConfig,
+        sharedModelClient: deps.sharedModelClient,
         auditRequest: { ipAddress: request.ip, userAgent: request.headers['user-agent'] },
         taskAssignees: () => readMcpTaskAssignees(prisma, teamActor, deps.uoaIdentityDirectory),
         actorContext: teamActor,
@@ -299,8 +309,14 @@ export const registerMcpEndpointRoutes = (
         resourceOrigin: resolveMcpResourceOrigin(request, deps.config),
         requireTeamId: !target && credential.allTeams,
         ...(target ? { pathTeamId: targetId } : {}),
-        contextIn: async (team) => {
-          if (team && pathContext && team === connected[0]) return { context: contextFor(pathContext) }
+        contextIn: async (team, section) => {
+          const admittedContext = async (actor: AuthorizedActionContext) => {
+            if (section && !await canUseTeamSection(prisma, actor, section)) {
+              return { code: 'TEAM_SECTION_DENIED', error: 'You do not have access to this section in the selected team.' }
+            }
+            return { context: contextFor(actor) }
+          }
+          if (team && pathContext && team === connected[0]) return admittedContext(pathContext)
           if (credential.allTeams) {
             let admitted
             try {
@@ -309,17 +325,17 @@ export const registerMcpEndpointRoutes = (
               if (!(error instanceof TeamDirectoryError)) throw error
               return { code: 'UOA_AUTHORIZATION_UNAVAILABLE', error: 'Retry the call when team access can be verified.' }
             }
-            return admitted ? { context: contextFor(admitted) } : { code: 'TEAM_UNAVAILABLE', error: 'This team could not be authorized.' }
+            return admitted ? admittedContext(admitted) : { code: 'TEAM_UNAVAILABLE', error: 'This team could not be authorized.' }
           }
           if (!team) {
             return credential.teamId === null
-              ? { context: contextFor(actorContext) }
+              ? admittedContext(actorContext)
               : { code: 'TEAM_UNAVAILABLE', error: 'No approved team is available.' }
           }
           const admitted = await admitAgentTeam(prisma, { base: actorContext, team }, deps.authorizeUoa,
             authority)
           return admitted.ok
-            ? { context: contextFor(admitted.actorContext) }
+            ? admittedContext(admitted.actorContext)
             : { code: admitted.code, error: admitted.message }
         },
         listTeams: async () => {

@@ -5,6 +5,7 @@ import {
   type CommsAttachmentKind,
   type CommsLatestMessage,
 } from '@nessie/schemas'
+import { emailPlainText } from '@nessie/agent-mail'
 import { COMMS_ATTACHMENT_LABELS } from '@nessie/team-admin'
 
 /**
@@ -19,7 +20,7 @@ import { COMMS_ATTACHMENT_LABELS } from '@nessie/team-admin'
  * preview limit on a whole character, so a row can never carry a message body.
  */
 export const commsMessagePreview = (body: string): string => {
-  const text = body.replace(/\s+/gu, ' ').trim()
+  const text = emailPlainText(body).replace(/\s+/gu, ' ').trim()
   if (text.length <= COMMS_MESSAGE_PREVIEW_LENGTH) return text
   let preview = ''
   for (const character of text) {
@@ -30,11 +31,11 @@ export const commsMessagePreview = (body: string): string => {
 }
 
 /**
- * How much of a body the preview query reads. A preview shows 120 characters
- * of collapsed text; an email body can run to tens of kilobytes, and a list
- * of fifty rows polls every fifteen seconds.
+ * How much of a body the preview query reads after stripping `<style>` blocks.
+ * A stored email starts with `<style type="text/x-nessie-email">...` which can
+ * exceed 2,000 characters on styled newsletters before reaching the first readable word.
  */
-const PREVIEW_SOURCE_CHARACTERS = 2_000
+const PREVIEW_SOURCE_CHARACTERS = 16_000
 
 type LatestRow = {
   conversation_id: string; kind: 'inbound' | 'outbound'; body: string; occurred_at: Date
@@ -63,7 +64,7 @@ export const loadCommsLatestMessages = async (
     SELECT DISTINCT ON (conversation_id)
       conversation_id::text AS conversation_id,
       kind::text AS kind,
-      left(body, ${PREVIEW_SOURCE_CHARACTERS}::int) AS body,
+      left(regexp_replace(body, '<style\\b[^>]*>.*?(</style>|$)', ' ', 'gi'), ${PREVIEW_SOURCE_CHARACTERS}::int) AS body,
       occurred_at,
       attachment_summary -> 0 ->> 'kind' AS first_attachment
     FROM comms_messages

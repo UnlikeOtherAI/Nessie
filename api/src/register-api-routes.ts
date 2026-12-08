@@ -230,6 +230,7 @@ import { registerWorkflowRoutes } from './routes/workflows.js'
 import { registerTaskSetRoutes } from './routes/task-sets.js'
 import { registerTeamAvatarRoutes } from './routes/team-avatar.js'
 import { registerTeamInvitationAcceptanceRoute } from './routes/team-invitations.js'
+import { registerTeamSectionAccess } from './routes/team-section-access.js'
 import { registerTeamMembersRoutes } from './routes/team-members.js'
 import { registerTeamProvisioningRoutes } from './routes/team-provisioning.js'
 import {
@@ -422,6 +423,7 @@ export const registerApiRoutes = (
   registerTeamAvatarRoutes(app, deps)
   registerProfileAvatarRoutes(app, deps)
   registerTeamMembersRoutes(app, deps)
+  registerTeamSectionAccess(app, deps)
   registerTeamProvisioningRoutes(app, deps)
   registerTeamInvitationAcceptanceRoute(app, deps)
   registerFeedbackRoutes(app, deps)

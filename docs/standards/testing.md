@@ -222,12 +222,17 @@ The admin's first-download size is decided in the Build check, in its
 `Check the admin's size` step, and nowhere else in CI: a branch fails only when
 it is over a budget and larger than `main`'s saved measurement by more than the
 tolerance, `main` reports an overage in a GitHub issue without failing, and the
-admin image only prints its sizes. The rule, the three sizes and the tolerance
+admin image only prints its sizes. A merge queue candidate is judged like a
+branch, against the measurement its base's run saved in the Actions cache, and
+only reports when its base has none. The rule, the three sizes and the tolerance
 are in [hosted admin delivery](build-and-release.md#hosted-admin-delivery-and-the-bundle-budget);
 `admin/scripts/check-bundle-budget.test.mjs` (in the admin's `test`) and
 `scripts/admin-size.test.mjs` (in the other-packages leg) cover its decisions
 and the workflow wiring that keeps a size from holding a deploy.
-Main compares against a trusted,
+A merge queue candidate on `queue/main` compares against `main`'s tip, which an
+earlier candidate's run covered; on `queue/full` it runs everything, because
+that tip has no verified run ([Forgejo](forgejo.md#what-a-candidate-runs)).
+On GitHub, main compares against a trusted,
 successful push run on an ancestor of the current commit, using the same
 workflow (`ci.yml` for server checks, `desktop-ci.yml` for native checks).
 It selects from the latest 100 successful main push runs. This keeps failed
@@ -342,7 +347,9 @@ mechanisms, all in `.github/workflows/ci.yml`:
 
 - **One cache per task, shared by every job.** The "Share Turbo's cache" step
   (`rharkor/caching-for-turbo`, pinned to a commit) runs a local remote-cache
-  server backed by GitHub's Actions cache. A package one job has built, linted
+  server backed by GitHub's Actions cache. Each job requests an available TCP
+  port so concurrent jobs on the same host can start their own cache servers.
+  Image builds use the cache URL exported by their job. A package one job has built, linted
   or typechecked is restored in every other job and every later run the moment
   that task finishes. Each job used to save one archive when it ended, keyed by
   commit: under merge traffic the newest archive a 35-minute job could restore

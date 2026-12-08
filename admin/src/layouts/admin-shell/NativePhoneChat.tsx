@@ -1,22 +1,25 @@
 import { buildChannelMessagePath } from '@nessie/schemas'
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useLocation } from 'react-router-dom'
-import { nativeStackForm, readNativeShellInfo, supportsNativeChat, supportsNativeStack } from '../../lib/native-shell'
-import { useNavigationLayout } from '../../navigation/mobile-shell'
+import {
+  nativeStackForm, readNativeShellInfo, supportsNativeChat, supportsNativeClientsStack,
+} from '../../lib/native-shell'
+import { useNativeShellInfo, useNavigationLayout } from '../../navigation/mobile-shell'
 import { getPhoneNavigationScreen } from '../../navigation/phone-navigation'
-import { announceNativeStackPainted } from '../../navigation/native-stack'
+import { announceNativeStackPainted, isClientsStackRoute, useNativeSplitStack } from '../../navigation/native-stack'
 import { readTeamContentContext, isCurrentTeamContent, subscribeTeamContent, teamContentKey } from '../../lib/team-content-context'
 import { getBaseUrl } from '../../lib/api-client'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useFocusMode } from '../../providers/FocusModeProvider'
 import { teamsFromMe } from '../../lib/teams'
-import { currentAppFolder, sharedBrowserOrigin } from '../../lib/team-path'
+import { appDocumentPath, currentAppFolder, currentTeamPath, sharedBrowserOrigin } from '../../lib/team-path'
 import { useTeamSelect } from './useTeamSelect'
 import { holdNativeInterfaceForeground } from '../../navigation/native-interface-foreground'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 
-import { NATIVE_INFO_RE, NATIVE_ROOM_RE, NATIVE_UUID_RE } from './native-chat-location'
+import { NATIVE_INBOX_RE, NATIVE_INFO_RE, NATIVE_ROOM_RE, NATIVE_UUID_RE } from './native-chat-location'
+import { isNativeClientsRoute, replacesNativeClientsLocation } from './native-clients-routes'
 
 const NativeConversationSections = lazy(() => import('../../components/features/channels/NativeConversationSections')
   .then(module => ({ default: module.NativeConversationSections })))
@@ -29,9 +32,10 @@ const roomInfo = NATIVE_INFO_RE
 const roomTools = new RegExp(`^/channels/${uuidBody}/tools/conversations/?$`, 'i')
 export function isNativePhoneChatRoute(path: string) {
   const clean = path.split('?')[0] ?? ''
-  return supportsNativeChat() && (clean === '/channels/new' || clean === '/threads'
+  return isNativeClientsRoute(clean) || (supportsNativeChat() && (clean === '/channels/new' || clean === '/threads'
     || clean === '/unread-messages' || clean === '/alerts'
-    || room.test(clean) || roomSection.test(clean) || roomInfo.test(clean) || roomTools.test(clean))
+    || NATIVE_INBOX_RE.test(clean)
+    || room.test(clean) || roomSection.test(clean) || roomInfo.test(clean) || roomTools.test(clean)))
 }
 
 const draftScopes = new WeakSet<AbortSignal>()
@@ -54,16 +58,23 @@ export function NativePhoneDestination({ kind }: { kind: 'menu' | 'chat' | 'web'
   const back = navigation?.resolveBackAction()
   const parent = back?.kind === 'route' ? back.to : null
   const address = location.pathname + location.search + location.hash
+  const info = useNativeShellInfo()
+  const preview = supportsNativeChat(info)
+  const clientsAvailable = supportsNativeClientsStack(info)
+  const clientsStack = clientsAvailable && isClientsStackRoute(location.pathname)
+  const apiOrigin = info?.chatApiOrigin
+  const stackForm = nativeStackForm(info, clientsStack)
   // How deep the screen sits in its own stack. Beside a list column the first
   // detail is the floor, so the shell replaces it rather than pushing over it.
   const depth = getPhoneNavigationScreen(location.pathname, useNavigationLayout())?.depth ?? 0
   useLayoutEffect(() => {
-    if (!supportsNativeChat() || !scope.key || !isCurrentTeamContent(scope)) return
-    const destination = { kind, key: location.key, address, parent, depth, generation: scope.generation }
+    if ((!preview && !clientsAvailable) || !scope.key || !isCurrentTeamContent(scope)) return
+    const destination = { kind, key: location.key, address, parent, depth, generation: scope.generation,
+      ...(clientsAvailable ? { clientsStack, apiOrigin } : {}) }
     const publish = () => {
       post({ destination })
       // The shell keeps a web screen covered until the page has drawn it.
-      if (supportsNativeStack()) announceNativeStackPainted({ key: location.key })
+      if (stackForm) announceNativeStackPainted({ key: location.key })
     }
     const clear = () => post({ retireScope: scope.generation })
     publish()
@@ -73,17 +84,17 @@ export function NativePhoneDestination({ kind }: { kind: 'menu' | 'chat' | 'web'
       window.removeEventListener('nessie:native-chat-ready', publish)
       scope.signal.removeEventListener('abort', clear)
     }
-  }, [scope, location.key, address, depth, kind, parent])
+  }, [scope, location.key, address, depth, kind, parent, preview, clientsAvailable, clientsStack, apiOrigin, stackForm])
   useLayoutEffect(() => () => {
-    if (supportsNativeChat()) post({ retireScope: scope.generation })
+    if (supportsNativeChat() || supportsNativeClientsStack()) post({ retireScope: scope.generation })
   }, [scope])
   return null
 }
 
 // Mounted instead of the phone's React route. The installed app owns the screen,
 // its API reads, mutations and stream. The signed-in shell owns renewal and navigation.
-export function NativePhoneChat({ path, close, logout, openAccountInWeb }: {
-  path: string; close?: () => void; logout?: () => void; openAccountInWeb?: () => void
+export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInWeb }: {
+  path: string; close?: () => void; logout?: () => void; onConfirm?: () => void; openAccountInWeb?: () => void
 }) {
   const [sections, setSections] = useState('')
   const { token, me, refreshAccessToken, sessionMode, listSignedInAccounts, switchAccount } = useAuthSession()
@@ -105,11 +116,11 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb }: {
     ? routeStateObj.highlightMessageId : undefined
   const teams = teamsFromMe(me, 'work')
   const { select } = useTeamSelect({ activeTeamId: me?.context.teamId ?? null, onDone: close ?? (() => {}) })
-  const current = useRef({ sections, open, close, logout, refreshAccessToken, navigation, routeKey,
+  const current = useRef({ sections, open, close, logout, onConfirm, refreshAccessToken, navigation, routeKey,
     routeAddress, routeState: location.state, token, openAccountInWeb,
     listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating })
   useLayoutEffect(() => {
-    current.current = { sections, open, close, logout, refreshAccessToken, navigation, routeKey,
+    current.current = { sections, open, close, logout, onConfirm, refreshAccessToken, navigation, routeKey,
       routeAddress, routeState: location.state, token, openAccountInWeb,
     listSignedInAccounts, switchAccount, select, teams, toggleFocusMode, updating }
   })
@@ -117,14 +128,24 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb }: {
   const sendToken = useRef<((token: string) => void) | undefined>(undefined)
   const scope = useSyncExternalStore(subscribeTeamContent, readTeamContentContext, readTeamContentContext)
   const signedIn = Boolean(token)
+  const splitStack = useNativeSplitStack()
+  const canShowNative = isNativeClientsRoute(path) || supportsNativeChat()
+  useLayoutEffect(() => {
+    // Only the detail is covered in split layout. Keep the list's publishers active during rotation.
+    if (splitStack || home || !signedIn || !canShowNative || !scope.key
+      || !isCurrentTeamContent(scope)) return undefined
+    const release = holdNativeInterfaceForeground()
+    scope.signal.addEventListener('abort', release, { once: true })
+    return () => { scope.signal.removeEventListener('abort', release); release() }
+  }, [canShowNative, home, scope, signedIn, splitStack])
   useLayoutEffect(() => {
     if (!scope.key || !userId || !teamId || !organizationId || !signedIn) return
+    const clients = isNativeClientsRoute(path)
+    const canAdmit = () => supportsNativeChat() || isNativeClientsRoute(path)
     if (scope.key !== teamContentKey({ apiOrigin: getBaseUrl() || window.location.origin, userId,
-      organizationId, teamId }) || !supportsNativeChat()) return
+      organizationId, teamId }) || !canAdmit()) return
     const apiOrigin = readNativeShellInfo()?.chatApiOrigin
     const owner = crypto.randomUUID()
-    // On an iPad the conversation covers the detail column only; the list beside it stays in use.
-    const releaseForeground = home || nativeStackForm() === 'pad' ? undefined : holdNativeInterfaceForeground()
     // A route can leave native chat before the account or team changes. Keep
     // one draft retirement listener for the whole team content admission.
     if (!draftScopes.has(scope.signal)) {
@@ -134,18 +155,21 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb }: {
     let retired = false
     let backPending = false
     const isCurrentOwner = () => !retired && current.current.routeKey === routeKey
-      && isCurrentTeamContent(scope) && supportsNativeChat()
+      && isCurrentTeamContent(scope) && canAdmit()
     const retire = () => {
       if (retired) return
       retired = true
-      releaseForeground?.()
       post({ owner, retire: true })
     }
     const act = (e: Event) => {
-      const { open, close, logout, refreshAccessToken, listSignedInAccounts, switchAccount,
+      const { open, close, logout, onConfirm, refreshAccessToken, listSignedInAccounts, switchAccount,
         navigation, routeAddress, routeState, openAccountInWeb, select, teams } = current.current
       const info = (e as CustomEvent<{ owner: string; id: string; value: string }>).detail
       if (!isCurrentOwner() || info?.owner !== owner) return
+      if (info.id === 'confirm') {
+        ;(onConfirm ?? close)?.()
+        return
+      }
       if (info.id === 'back' && isRoute && navigation) {
         const back = navigation.resolveBackAction()
         if (!back || backPending) return
@@ -219,7 +243,9 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb }: {
       }
       if (info.id === 'navigate' && info.value !== routeAddress
         && /^\/(?!\/)/.test(info.value) && !/[\\\u0000-\u001f]/.test(info.value)) {
-        if (cleanPath === '/channels/new') void open(info.value, { replace: true })
+        if (isRoute && replacesNativeClientsLocation(cleanPath, info.value)) {
+          void open(info.value, { replace: true, state: routeState })
+        } else if (cleanPath === '/channels/new') void open(info.value, { replace: true })
         else {
           close?.()
           void open(info.value, isRoute ? { state: { interfaceChatOriginKey: routeKey } } : undefined)
@@ -231,6 +257,10 @@ export function NativePhoneChat({ path, close, logout, openAccountInWeb }: {
     sendToken.current = credential => {
       if (isCurrentOwner()) post({ owner, path, routeKey, generation: scope.generation, token: credential,
         userId, organizationId, teamId, apiOrigin, sections: current.current.sections,
+        ...(clients ? {
+          routeBase: currentTeamPath(),
+          teamGoogleReviewURL: new URL(appDocumentPath('/settings/google?reviewChannel=team'), window.location.origin).href,
+        } : {}),
         ...(highlightMessageId ? { highlightMessageId } : {}),
         messageLinkEntry: new URL(currentAppFolder() + '/login', sharedBrowserOrigin() ?? window.location.origin).href,
         teams: JSON.stringify(current.current.teams.map(({ teamId: id, label, avatarImageUrl: image }) =>

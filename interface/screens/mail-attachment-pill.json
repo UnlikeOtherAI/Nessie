@@ -1,0 +1,11 @@
+{
+  "component": "MailAttachmentPillModel",
+  "fields": {
+    "index": "integer",
+    "filename": "string",
+    "mimeType": "string",
+    "sizeBytes": "integer",
+    "inline": "boolean",
+    "downloadPath": "string?"
+  }
+}

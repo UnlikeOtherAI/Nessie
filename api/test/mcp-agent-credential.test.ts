@@ -12,7 +12,7 @@ import {
   verifyAgentAccessCredential,
 } from '../src/services/mcp-agent/agent-credential.js'
 
-import { readMcpAccessPolicy } from '../src/services/mcp-agent/access-inheritance.js'
+import { canInheritMcpResources, readMcpAccessPolicy } from '../src/services/mcp-agent/access-inheritance.js'
 
 // The agent credential is a foothold in somebody's account, so the properties
 // that matter are the ones that take it away again: revocation, expiry, the
@@ -62,12 +62,26 @@ test('an agent token is recognisable by its prefix alone', () => {
 
 test('inheritance respects the active OAuth access token’s narrower scope', async () => {
   const db = { user: { findUnique: async () => ({ mcpAccessInheritanceEnabled: true }) } } as unknown as PrismaClient
-  const policy = await readMcpAccessPolicy(db, {
+  const oauthCredential = {
     userId: randomUUID(), uoaIdentity: null,
     oauthClientId: randomUUID(), resourceTeamId: null, resourceOrigin: 'https://api.example.test',
     scopes: ['boards_read', 'boards_write'], accessScopes: ['boards_read'],
-  })
+  }
+  const policy = await readMcpAccessPolicy(db, oauthCredential)
   assert.deepEqual(policy, { inheritanceEnabled: true, scopes: ['boards_read'] })
+  assert.equal(canInheritMcpResources(oauthCredential, true), false)
+  assert.equal(
+    canInheritMcpResources({ oauthClientId: randomUUID(), resourceOrigin: null, accessScopes: [] }, true),
+    false,
+  )
+  assert.equal(
+    canInheritMcpResources({ oauthClientId: null, resourceOrigin: 'https://api.example.test', accessScopes: [] }, true),
+    false,
+  )
+  assert.equal(
+    canInheritMcpResources({ oauthClientId: null, resourceOrigin: null, accessScopes: [] }, true),
+    true,
+  )
 })
 
 test('a legacy program inherits only explicitly granted Finance permissions', async () => {

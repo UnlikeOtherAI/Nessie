@@ -71,39 +71,6 @@ private struct MenuRowContext: ViewModifier {
   }
 }
 
-private let menuSymbols = [
-  "channel": "number", "lock": "lock", "computer": "desktopcomputer", "code": "chevron.left.forwardslash.chevron.right",
-  "plus": "plus", "document": "doc", "archive": "archivebox", "calendar": "calendar", "clock": "clock",
-  "mail": "envelope", "list": "list.bullet", "bank": "building.columns", "chart": "chart.bar",
-  "threads": "bubble.left.and.bubble.right", "check": "checkmark", "settings2": "slider.horizontal.3",
-  "folder": "folder", "folderOpen": "folder", "folderPlus": "folder.badge.plus", "users": "person.2",
-  "settings": "gearshape", "star": "star", "hash": "number", "messageSquare": "bubble.left",
-  "search": "magnifyingglass", "fileText": "doc.text", "activity": "waveform.path.ecg", "bell": "bell",
-  "inbox": "tray", "circleAlert": "exclamationmark.circle", "home": "house", "layers": "square.3.layers.3d",
-  "credits": "creditcard", "pieChart": "chart.pie", "refresh": "arrow.clockwise", "trash": "trash",
-  "team": "person.2", "contacts": "person.crop.rectangle", "dashboard": "square.grid.2x2",
-  "rows": "line.3.horizontal", "fileImage": "photo", "spreadsheet": "tablecells", "fileSpreadsheet": "tablecells",
-  "fileArchive": "doc.zipper", "fileAudio": "waveform", "fileCode": "chevron.left.forwardslash.chevron.right",
-  "fileImport": "square.and.arrow.down", "fileVideo": "video", "file": "doc", "organisation": "building.2",
-  "calendarClock": "calendar.badge.clock", "barChart": "chart.bar", "person": "person", "notifications": "bell",
-  "appearance": "paintbrush", "smile": "face.smiling", "connections": "link", "security": "lock.shield",
-  "shieldCheck": "checkmark.shield", "shieldAlert": "exclamationmark.shield", "book": "book", "bot": "bolt",
-  "checklist": "checklist", "database": "cylinder", "phone": "phone", "message": "bubble.left",
-  "sliders": "slider.horizontal.3", "automations": "arrow.triangle.branch", "apps": "square.grid.2x2",
-  "aiModels": "cpu", "google": "globe", "apple": "apple.logo", "microsoft": "square.grid.2x2",
-  "ellipsis": "ellipsis.circle", "more": "ellipsis.circle", "cloudUpload": "icloud.and.arrow.up",
-  "upload": "square.and.arrow.up", "download": "arrow.down.circle", "pencil": "pencil", "pencilLine": "pencil",
-  "penTool": "paintbrush.pointed", "copy": "doc.on.doc", "link": "link", "share": "square.and.arrow.up",
-  "circleInfo": "info.circle", "circleHelp": "questionmark.circle", "arrowLeftRight": "arrow.left.arrow.right",
-  "arrowRightLeft": "arrow.left.arrow.right", "arrowUpRight": "arrow.up.right", "userMinus": "person.badge.minus",
-  "unassigned": "person.crop.circle.badge.xmark", "history": "clock.arrow.circlepath", "eye": "eye",
-  "shapes": "square.on.circle", "sparkles": "sparkles", "accessRules": "doc.text", "agentStore": "bag",
-  "announcements": "megaphone", "mailboxes": "tray.full", "savedReplies": "text.bubble", "mobilePush": "iphone",
-  "pricing": "tag", "telemetry": "chart.xyaxis.line", "tools": "wrench.and.screwdriver", "zap": "bolt",
-  "rocket": "paperplane", "note": "note.text", "paperclip": "paperclip", "bookmark": "bookmark",
-  "filter": "line.3.horizontal.decrease.circle", "gauge": "gauge.medium",
-]
-
 private struct MenuActionButtons: View {
   let items: [MenuAction]
   let press: (String) -> Void
@@ -200,7 +167,7 @@ private struct MenuPresenceDot: View {
   var body: some View {
     ZStack {
       switch state {
-      case "online", "active", "unavailable":
+      case "online", "active", "unavailable", "computer-offline":
         Circle().fill(palette.presence(state, onList: true))
       case "away":
         Circle().fill(palette.presence(state, onList: true))
@@ -236,6 +203,7 @@ extension EnvironmentValues {
 private struct MenuEntryContents: View {
   @EnvironmentObject private var palette: ChatPalette
   let entry: MenuEntry
+  var iconLane = false
   /// The chevron drawn right after the title, when the row itself is the disclosure.
   var inlineChevron: Bool? = nil
   /// Whether the person is around, or the computer an agent runs on answers.
@@ -255,15 +223,22 @@ private struct MenuEntryContents: View {
       ForEach(MenuRowContentSlot.allCases, id: \.self) { slot in
         switch slot {
         case .leading:
-          if let glyph = entry.glyph {
-            ChatAvatar(name: entry.title, photo: entry.avatar ?? "", glyph: glyph, size: 26, background: .clear, foreground: palette.ink)
-              .overlay(alignment: .bottomTrailing) { presenceDot }
-          } else if let avatar = entry.avatar, !avatar.isEmpty {
-            ChatAvatar(name: entry.title, photo: avatar, glyph: "", size: 26, background: .clear, foreground: palette.ink)
-              .overlay(alignment: .bottomTrailing) { presenceDot }
+          if entry.glyph != nil || !(entry.avatar ?? "").isEmpty {
+            let spec = ChatAvatarSpec(decoding: entry.avatar)
+            let defaultBG = palette.color("navControlSurface", default: palette.muted.opacity(0.16))
+            let hasCustomBG = spec?.background.isEmpty == false
+            let tileBG = hasCustomBG ? ChatPalette.css(spec?.background, default: defaultBG) : defaultBG
+            let tileFG: Color? = hasCustomBG ? nil : palette.ink
+            ChatAvatar(
+              name: entry.title, photo: entry.avatar ?? "", glyph: entry.glyph ?? "", size: 26,
+              background: tileBG, foreground: tileFG
+            )
+            .overlay(alignment: .bottomTrailing) { presenceDot }
           } else if let icon = entry.icon, let symbol = menuSymbols[icon] {
             Image(systemName: symbol).frame(width: 24).accessibilityHidden(true)
               .overlay(alignment: .bottomTrailing) { presenceDot }
+          } else if iconLane {
+            Color.clear.frame(width: 24, height: 20).accessibilityHidden(true)
           }
         case .title:
           VStack(alignment: .leading, spacing: 2) {
@@ -329,6 +304,7 @@ private struct DisclosureChevron: View {
 private struct MenuColumnEntry: View {
   @Environment(\.menuDisclosureInline) private var inline
   let entry: MenuEntry
+  var iconLane = false
   let press: (String) -> Void
   let move: (String) -> Void
   @ScaledMetric(relativeTo: .body) private var rowHeight: CGFloat = 38
@@ -346,6 +322,8 @@ private struct MenuColumnEntry: View {
       case "offline": L("Offline")
       case "unavailable": L("Local model offline")
       case "unknown": L("Local model availability unknown")
+      case "computer-offline": L("Computer offline")
+      case "computer-unknown": L("Computer availability unknown")
       default: nil
       }
     }
@@ -373,6 +351,7 @@ private struct MenuColumnEntry: View {
         } label: {
           HStack {
             MenuEntryContents(entry: entry,
+              iconLane: iconLane,
               inlineChevron: inline && primary.role == "disclosure" ? entry.expanded == true : nil)
             if primary.role == "disclosure" && !inline { DisclosureChevron(expanded: entry.expanded == true) }
           }.frame(minHeight: rowHeight).contentShape(Rectangle())
@@ -383,7 +362,7 @@ private struct MenuColumnEntry: View {
         .accessibilityAddTraits(entry.selected == true ? .isSelected : [])
         .accessibilityAddTraits(heading ? .isHeader : [])
       } else {
-        MenuEntryContents(entry: entry)
+        MenuEntryContents(entry: entry, iconLane: iconLane)
           .accessibilityElement(children: .ignore)
           .accessibilityLabel(entry.title)
           .accessibilityValue(accessibilityState)
@@ -441,11 +420,13 @@ struct MenuColumnView: View {
   let command: (Int, String, String) -> Void
   var body: some View {
     if let snapshot = state.snapshot {
+      let lanes = menuIconLanes(snapshot.model.entries)
       List {
         ForEach(snapshot.model.entries, id: \.id) { entry in
           let selected = palette.color("selection", default: palette.accent.opacity(0.16))
           let fill = entry.selected == true ? selected : entry.ancestor == true ? selected.opacity(0.5) : .clear
           let row = MenuColumnEntry(entry: entry,
+            iconLane: lanes.contains(entry.id),
             press: { command(snapshot.revision, $0, "") },
             move: { target in
               if let position = entry.reorder?.position { pendingMove = (entry.id, position) }

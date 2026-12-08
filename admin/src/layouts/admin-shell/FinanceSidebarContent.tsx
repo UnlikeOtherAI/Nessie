@@ -3,12 +3,15 @@ import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useCashPage } from '../../facades/finance-cash/api'
 import { cashAreaLabel, cashPagePath } from '../../facades/finance-cash/presentation'
+import { useFinanceClientCapabilities, useFinanceClientSettings } from '../../facades/finance-clients/hooks'
 import { useFinanceDraftCapabilities } from '../../facades/finance-drafts/reads'
 import { generalLedgerPath, useGeneralLedger } from '../../facades/finance-general-ledger'
 import { hasNativeAction, useFinanceNativeHomeContext } from '../../facades/finance-native-summary/reads'
 import { useFinancePageAdmission } from '../../facades/finance-page-read'
 import { usePayrollAccess } from '../../facades/finance-payroll/api'
-import { financeSettingsRoot } from '../../navigation/finance-settings-paths'
+import { useFinancePayrollSetup, useFinanceTeamAccess } from '../../facades/finance-settings-access'
+import { financeSettingsPath } from '../../navigation/finance-settings-paths'
+import { useOptionalAuthSession } from '../../providers/AuthSessionProvider'
 import { FinanceMenu } from '../../components/features/finance/FinanceMenu'
 import { useFinanceMock } from '../../components/features/finance/mock-store'
 import type { IconName } from '../../components/primitives/icons'
@@ -59,10 +62,27 @@ function LiveFinanceMenu({ pathname, remember }: { pathname: string; remember: (
   const ledger = useGeneralLedger()
   const payroll = usePayrollAccess()
   const context = useFinanceNativeHomeContext()
+  const clients = useFinanceClientCapabilities()
+  const auth = useOptionalAuthSession()
   const current = context.data && context.canUse() ? context.data : null
   const grant = (resourceType: 'finance_invoice' | 'finance_credit' | 'finance_settlement') =>
     current && hasNativeAction(current, { resourceType, action: 'view' })
   const hasCash = Boolean(cash.data && cash.canUse())
+  const hasLedger = Boolean(ledger.data && ledger.canUse())
+  const hasIssuer = current && hasNativeAction(current, { resourceType: 'finance_issuer', action: 'admin' })
+  const bookSettings = hasCash ? 'banks' : hasIssuer ? 'issuer' : hasLedger ? 'ledger' : null
+  const employerSetup = useFinancePayrollSetup(!bookSettings)
+  const canReadEmployerSetup = employerSetup.data && employerSetup.canUse()
+  const teamAccess = useFinanceTeamAccess(!bookSettings && !canReadEmployerSetup)
+  const canManageAccess = (teamAccess.canUse() && Boolean(teamAccess.data?.roles.length))
+    || auth?.me?.user.superAdmin === true
+  const settings = bookSettings ?? (canReadEmployerSetup ? 'employers' : canManageAccess ? 'access' : null)
+  const source = clients.data?.state === 'ready' && clients.canUse() ? clients.data : null
+  const canReadClients = source && source.binding.teamId === admission.teamId
+    && source.binding.organizationId === admission.organizationId && source.roles.some(role => role.state === 'ready')
+  const clientSettings = useFinanceClientSettings(!canReadClients && Boolean(clients.data || clients.isError))
+  const canConfigureClients = clientSettings.canUse()
+    && clientSettings.data?.teams.some(team => team.id === admission.teamId && team.canConfigure)
   const dest = (path: string, label: string, icon: IconName, selected?: boolean) =>
     row(path, label, icon, selected ?? (pathname === path || pathname.startsWith(path + '/')))
   const cashDest = (area: Parameters<typeof cashAreaLabel>[0], icon: IconName, label = cashAreaLabel(area, t)) =>
@@ -79,7 +99,7 @@ function LiveFinanceMenu({ pathname, remember }: { pathname: string; remember: (
     native('invoices'), 'fileSpreadsheet', /^\/finance\/live\/(invoices|drafts)(\/|$)/.test(pathname)))
   if (grant('finance_credit')) sales.push(dest('/finance/live/credits', native('credits'), 'fileText'))
   if (grant('finance_settlement')) sales.push(dest('/finance/live/settlements', native('settlements'), 'credits'))
-  if (admission.enabled) sales.push(dest('/finance/live/clients', shell('navigation.comms'), 'contacts'))
+  if (canReadClients || canConfigureClients) sales.push(dest('/finance/live/clients', shell('navigation.comms'), 'contacts'))
   if (sales.length) groups.push(group('sales', sales, native('groups.sales')))
   const people = []
   if (payroll.data && payroll.canUse()) {
@@ -93,10 +113,14 @@ function LiveFinanceMenu({ pathname, remember }: { pathname: string; remember: (
   }
   if (people.length) groups.push(group('people', people, native('groups.people')))
   const books = []
-  if (hasCash) books.push(dest('/finance/live/month-end', t('cashReports.monthEnd'), 'calendarClock'), cashDest('reports', 'barChart'))
-  if (ledger.data && ledger.canUse()) books.push(dest(generalLedgerPath, t('ledger.title'), 'book'))
+  if (hasCash || (payroll.canUse() && payroll.data?.canExportPapers))
+    books.push(dest('/finance/live/month-end', t('cashReports.monthEnd'), 'calendarClock'))
+  if (hasCash) books.push(cashDest('reports', 'barChart'))
+  if (hasLedger) books.push(dest(generalLedgerPath, t('ledger.title'), 'book'))
   if (books.length) groups.push(group('books', books, native('groups.books')))
-  if (admission.enabled) groups.push(group('settings', [dest(financeSettingsRoot, t('bankSettings.settings'), 'settings')]))
+  if (admission.enabled && settings) groups.push(group('settings', [
+    dest(financeSettingsPath(settings), t('bankSettings.settings'), 'settings'),
+  ]))
   const model: SidebarMenuModel = { frame: 'aside', id: 'finance', label: t('title'), scrollKey: 'finance', groups }
   useLayoutEffect(() => { remember(model) })
   return <div className="contents" data-nessie-finance-navigation><SidebarMenu expansion={nothingFolds} model={model} /></div>

@@ -542,6 +542,17 @@ conversations. The product contract is
   expiry, rechecks live membership (`canShareMailboxInTeam`) before and after
   each provider call, and serializes on an advisory lock per phone id. An
   agent credential cannot run setup (`USER_REQUIRED`).
+- **Signing in from iPhone and iPad.** From the Channels account form, choose
+  an audience and tap **Continue with Meta**. The iOS system authentication
+  session opens the same API signup page as a top-level document so Meta
+  can return the selected business and number to it. The page sends the
+  provider code and IDs in a same-origin POST. A short-lived Meta connect
+  session stores the encrypted result until the signed-in app redeems it.
+  The app callback carries only the state and receipt. Redemption requires
+  the signed attempt and the original member and selected team, and clears
+  the browser result before exchanging the code. Final confirmation
+  requires the audience chosen at the start. The number review and PIN
+  entry are in the native Channels form.
 - **One binding per number.** `CommsWhatsAppConnection.phoneId` is unique,
   and a live endpoint with that phone id answers `NUMBER_IN_USE` ("This number
   is already connected to Nessie."). A retry may resume only its own unfinished

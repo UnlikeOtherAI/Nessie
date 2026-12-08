@@ -98,9 +98,13 @@ export const EmployeeReceiptFactsSchema = details.pick({ label: true, date: true
 export type EmployeeReceiptFacts = z.infer<typeof EmployeeReceiptFactsSchema>
 export const EmployeeReceiptSubmitSchema = z.object({ key: id, facts: EmployeeReceiptFactsSchema,
   source: FinanceReceiptOriginalSchema }).strict()
+export const EMPLOYEE_RECEIPT_HISTORY_HEADER = 'x-nessie-employee-receipt-history'
+const returnedSubmission = z.object({ revision, facts: EmployeeReceiptFactsSchema,
+  submittedAt: z.string().datetime(), reason: z.string(), reviewedAt: z.string().datetime().nullable() }).strict()
 export const EmployeeReceiptRowSchema = z.object({ id, revision, facts: EmployeeReceiptFactsSchema,
   filename: label, submittedAt: z.string().datetime(), state: z.enum(['sent', 'accepted', 'returned']),
-  reason: z.string().nullable() }).strict()
+  returns: returnedSubmission.array().optional(), reason: z.string().nullable(),
+  receiptId: id.nullable().optional() }).strict()
 export const EmployeeReceiptPageSchema = z.object({ organizationId: id, teamId: id,
   rows: EmployeeReceiptRowSchema.array(), more: z.boolean() }).strict()
 export type EmployeeReceiptRow = z.infer<typeof EmployeeReceiptRowSchema>

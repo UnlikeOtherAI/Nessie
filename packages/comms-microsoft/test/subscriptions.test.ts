@@ -17,7 +17,8 @@ const response = (status: number, body: unknown) => ({ ok: status < 300, status,
 test('Graph creates HTTPS lifecycle subscription, renews its nonce, and recreates a removed subscription', async () => {
   const calls: Array<{ method?: string; body?: string }> = []
   const fetchImpl: FetchLike = async (_url, init) => {
-    calls.push(init ?? {})
+    assert.ok(init?.body === undefined || typeof init.body === 'string')
+    calls.push({ ...init, body: init?.body })
     if (init?.method === 'PATCH') return response(404, {})
     const sent = JSON.parse(init?.body ?? '{}')
     return response(201, { id: 'subscription-1', expirationDateTime: sent.expirationDateTime })

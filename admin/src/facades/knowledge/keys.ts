@@ -26,7 +26,7 @@ export const knowledgeKeys = {
   sharedNavigation: ['knowledge-shared-with-me', 'navigation'] as const,
   sharedPageSummaries: (spaceId: string | undefined, rootId: string) =>
     ['knowledge-pages', spaceId ?? 'none', 'summaries', 'shared', rootId] as const,
-  packageConversation: (pageId: string) => ['knowledge-page', pageId, 'package-conversation'] as const,
+  designConversation: (pageId: string) => ['knowledge-page', pageId, 'design-conversation'] as const,
   pageAll: ['knowledge-page'] as const,
   pagesAll: ['knowledge-pages'] as const,
   latestAll: ['knowledge-latest'] as const,

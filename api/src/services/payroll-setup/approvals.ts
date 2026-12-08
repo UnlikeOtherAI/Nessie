@@ -1,6 +1,8 @@
 import type { PayrollPeriod, Prisma } from '@prisma/client'
 import { FinanceNativeAccessError } from '../finance-native-access.js'
-import { conflict, missing } from '../finance-payroll/records.js'
+import { assignedRoles, rolePrefix } from './role-grants.js'
+import { departmentPeriods } from '../finance-payroll/participation-scope.js'
+import { conflict, missing, PayrollError } from '../finance-payroll/records.js'
 
 type Tx = Prisma.TransactionClient
 type Team = { organizationId: string; teamId: string }
@@ -9,14 +11,23 @@ export async function approvalLimits(tx: Tx, team: Team, actorId: string) {
     book: { organizationId: team.organizationId, teamId: team.teamId } }, select: { departmentIds: true } })
   return limit?.departmentIds ?? null
 }
+/** Only explicit, intact role bundles can broaden a scoped approver's other payroll duties.
+ * Legacy or independently authored grants keep the existing department boundary. */
+export async function payrollVisibilityLimit(tx: Tx, team: Team, actorId: string, allowAccountant = false) {
+  const limit = await approvalLimits(tx, team, actorId)
+  if (limit === null) return null
+  const prefix = rolePrefix(team.teamId, actorId)
+  const owned = await tx.policyRule.findMany({ where: { organizationId: team.organizationId, scope: 'team',
+    scopeId: team.teamId, seedKey: { startsWith: prefix } }, include: { bindings: true } })
+  const roles = assignedRoles(owned, prefix, actorId)
+  return roles?.includes('manager') || allowAccountant && roles?.includes('accountant') ? null : limit
+}
 export async function requireUnrestrictedPayroll(tx: Tx, team: Team, actorId: string) {
-  if (await approvalLimits(tx, team, actorId) !== null) throw new FinanceNativeAccessError('policy_denied')
+  if (await payrollVisibilityLimit(tx, team, actorId) !== null) throw new FinanceNativeAccessError('policy_denied')
 }
 export async function requireApprovalVisibility(tx: Tx, team: Team, actorId: string, periodId: string) {
   const limit = await approvalLimits(tx, team, actorId)
-  if (limit !== null && !await tx.payrollEntry.findFirst({ where: { periodId,
-    period: { book: { organizationId: team.organizationId, teamId: team.teamId } },
-    term: { departmentId: { in: limit } } }, select: { id: true } })) return missing()
+  if (limit !== null && !(await departmentPeriods(tx, team, limit, periodId)).length) return missing()
 }
 // An unassigned person needs an unrestricted approver. An empty limit sees and approves nothing.
 export function approvalCoverage(departments: (string | null)[], allowed: string[] | null, signed: string[]) {
@@ -26,7 +37,7 @@ export function approvalCoverage(departments: (string | null)[], allowed: string
   return { eligible, complete: required.length > 0 && pending.length === eligible.length }
 }
 export async function approveDepartments(tx: Tx, period: PayrollPeriod,
-  actorId: string, departments: (string | null)[]) {
+  actorId: string, departments: (string | null)[], completeRoster: boolean) {
   const where = { periodId: period.id, version: period.version }
   const signed = await tx.payrollDepartmentApproval.findMany({ where, select: { groupKey: true } })
   const limit = await tx.payrollApproverLimit.findUnique({ where: {
@@ -37,6 +48,7 @@ export async function approveDepartments(tx: Tx, period: PayrollPeriod,
     if (signed.length) return conflict()
     throw new FinanceNativeAccessError('policy_denied')
   }
+  if (complete && !completeRoster) throw new PayrollError('incomplete')
   await tx.payrollDepartmentApproval.createMany({ data: eligible.map(groupKey => ({ ...where, actorId, groupKey })) })
   return complete
 }

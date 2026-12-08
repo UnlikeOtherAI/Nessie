@@ -29,7 +29,7 @@
         "Elige <strong>Solo no leídos</strong> en la página de <strong>Avisos</strong> para ver lo que queda. Elige <strong>Marcar todo como leído</strong> para borrar a la vez los avisos no leídos."
       ],
       "after": [
-        "Para las conversaciones y respuestas no leídas, abre <strong>Mensajes no leídos</strong> o <strong>Hilos</strong> en <strong>Canales</strong>. Consulta <conversations>leer y gestionar conversaciones</conversations> para esos controles o <settings>Tus ajustes</settings> para las preferencias de avisos."
+        "Para las conversaciones y respuestas sin leer, abre la <inbox>Bandeja de entrada</inbox> arriba en <strong>Canales</strong>. Consulta <conversations>leer y gestionar conversaciones</conversations> para esos controles, o <settings>Tus ajustes</settings> para las notificaciones."
       ]
     },
     "teams": {

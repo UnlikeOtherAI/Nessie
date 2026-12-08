@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router-dom'
-import { PayrollSetupWorkspaceSchema } from '@nessie/schemas/finance-payroll-setup'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { PayrollReceiptSchema } from '@nessie/schemas/finance-payroll-records'
 import { ApiClientError } from '@nessie/client-core'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
-import { useFinancePageRead, useFinancePageAdmission } from '../../../../facades/finance-page-read'
+import { payrollSetupApiPath, useFinancePayrollSetup } from '../../../../facades/finance-settings-access'
 import { submitFinanceOperation } from '../../../../facades/finance-cash/api'
 import { DataTable } from '../../../shared/DataTable'
 import { Section } from '../../../shared/PageBody'
@@ -13,17 +12,12 @@ import { applicableVersion, button, EmployerForm, type Save } from './EmployerFo
 import { PayrollPreferences } from './PayrollPreferences'
 import { Departments } from './Departments'
 
-const path = '/api/finance/payroll/setup'
 export default function PayrollSetupPanel({ section }: { section: 'employers' | 'payroll' }) {
   const { t, i18n } = useTranslation('finance')
   const label = (key: string) => t('payrollSetup.' + key)
   const api = useApiClient()
-  const scope = useFinancePageAdmission()
-  const query = useFinancePageRead(['payroll-setup'], async () => {
-    const result = PayrollSetupWorkspaceSchema.parse(await api.get(path))
-    if (result.teamId !== scope.teamId || result.organizationId !== scope.organizationId) throw new Error('Payroll scope mismatch')
-    return result
-  }, true)
+  const query = useFinancePayrollSetup()
+  const { state } = useLocation()
   const [params, setParams] = useSearchParams()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -32,13 +26,13 @@ export default function PayrollSetupPanel({ section }: { section: 'employers' | 
     if (id) next.set('employer', id)
     else next.delete('employer')
     return next
-  })
+  }, { replace: true, state })
   const data = query.canUse() ? query.data : undefined
   const save: Save = async command => {
     if (!data?.canEdit || saving || !query.canUse()) return false
     setSaving(true); setError('')
     try {
-      await submitFinanceOperation(api, path, 'payroll-setup', command, query.canUse, value => PayrollReceiptSchema.parse(value))
+      await submitFinanceOperation(api, payrollSetupApiPath, 'payroll-setup', command, query.canUse, value => PayrollReceiptSchema.parse(value))
       query.refetch()
       return true
     } catch (e) {

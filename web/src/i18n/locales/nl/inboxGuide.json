@@ -1,0 +1,156 @@
+{
+  "purpose": {
+    "title": "Waar het voor is",
+    "text": [
+      "<strong>Postvak IN</strong> brengt je e-mail en ongelezen Nessie-gesprekken samen. Je leest, ordent en beantwoordt mail, haalt reacties in en maakt van een bericht werk, zonder van hulpmiddel te wisselen."
+    ]
+  },
+  "where": {
+    "title": "Waar je het vindt",
+    "items": [
+      "Open <strong>Kanalen</strong>. <strong>Postvak IN</strong> is het eerste onderdeel van het menu, boven <strong>Met ster</strong>, <strong>Projecten</strong>, <strong>Kanalen</strong> en <strong>Directe berichten</strong>.",
+      "<strong>Threads</strong> en ongelezen berichten staan nu in <strong>Postvak IN</strong>, niet in aparte regels bovenaan het menu. Oude links naar mail, threads en ongelezen berichten openen daar.",
+      "Kies bij <strong>Je instellingen</strong> → <strong>Gekoppelde accounts</strong>, of <strong>Beheer</strong> → <strong>E-mailadressen</strong>, voor <strong>Mail openen</strong>."
+    ]
+  },
+  "connect": {
+    "title": "Een e-mailaccount koppelen",
+    "steps": [
+      "Druk naast <strong>Postvak IN</strong> op <strong>+</strong> en kies <strong>Mailbox koppelen</strong>.",
+      "Kies Gmail, Microsoft 365 of een ander adres. Bij Gmail en Microsoft 365 meld je je aan bij de aanbieder. Andere adressen gebruiken hun IMAP- en SMTP-servers en een wachtwoord.",
+      "De mailbox verschijnt onder <strong>Postvak IN</strong>. In het menu <strong>⋯</strong> vind je <strong>Mailboxinstellingen</strong> en <strong>Nu synchroniseren</strong>."
+    ]
+  },
+  "privacy": {
+    "title": "Persoonlijke en teammailboxen",
+    "items": [
+      "Een persoonlijke mailbox toont een slot en <strong>Alleen jij</strong>. Collega’s zien geen mail, bestanden, concepten, zoekresultaten of ongelezen aantallen ervan.",
+      "Een teammailbox is open voor mensen in het gekozen team die er toegang toe hebben.",
+      "Een mailbox die als klantkanaal dient, beantwoord je in <clients>Klanten › Postvak IN</clients>, zodat antwoorden worden toegewezen en gevolgd.",
+      "Voordat iets uit een mailbox <strong>Alleen jij</strong> wordt gekopieerd naar een plek die je team ziet, vraagt Nessie om bevestiging."
+    ]
+  },
+  "organise": {
+    "title": "Mail lezen en ordenen",
+    "items": [
+      "Bij twee of meer mailboxen toont <strong>Alle postvakken</strong> de mail samen, nieuwste eerst.",
+      "Het pijltje bij een mailbox toont de mappen: <strong>Postvak IN</strong>, <strong>Gemarkeerd</strong>, <strong>Concepten</strong>, <strong>Verzonden</strong>, <strong>Archief</strong>, <strong>Spam</strong>, <strong>Prullenbak</strong> en je eigen mappen of labels.",
+      "Toon <strong>Alle</strong>, <strong>Ongelezen</strong>, <strong>Gemarkeerd</strong> of <strong>Bestanden</strong>. Verfijn een zoekopdracht met <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> of <code>since:2026-01-31</code>.",
+      "Selecteer meerdere gesprekken om ze samen als gelezen te markeren, te vlaggen, te archiveren, te verplaatsen of weg te gooien."
+    ]
+  },
+  "shortcuts": {
+    "title": "Sneltoetsen",
+    "text": [
+      "Ze werken op een computer en met een toetsenbord aan een iPad."
+    ],
+    "terms": [
+      {
+        "term": "J / K, ↓ / ↑",
+        "meaning": "Volgend of vorig gesprek"
+      },
+      {
+        "term": "R, A, F",
+        "meaning": "Beantwoorden, allen beantwoorden, doorsturen"
+      },
+      {
+        "term": "E, #",
+        "meaning": "Archiveren, naar de prullenbak"
+      },
+      {
+        "term": "S, U, V",
+        "meaning": "Vlaggen, gelezen of ongelezen, naar een map verplaatsen"
+      },
+      {
+        "term": "C, /",
+        "meaning": "Nieuwe e-mail, zoeken"
+      },
+      {
+        "term": "⌘ Enter / Ctrl Enter",
+        "meaning": "Verzenden"
+      },
+      {
+        "term": "Spatie",
+        "meaning": "Voorbeeld van het gekozen bestand"
+      },
+      {
+        "term": "Esc",
+        "meaning": "Selectie wissen of sluiten"
+      }
+    ]
+  },
+  "activity": {
+    "title": "Nessie-gesprekken inhalen",
+    "items": [
+      "<strong>Threads</strong> toont de antwoordthreads die je volgt. Het blijft in het menu staan, ook zonder ongelezen berichten.",
+      "Er verschijnt een regel voor elk project met ongelezen berichten en voor <strong>Directe</strong> en <strong>Gedeelde</strong> kanalen. Hij verdwijnt als je alles hebt gelezen.",
+      "Open een regel om de ongelezen gesprekken naast het huidige te zien, vanaf het eerste ongelezen bericht. Antwoord daar.",
+      "Klik rechts of houd een regel ingedrukt om hem als gelezen te markeren."
+    ]
+  },
+  "compose": {
+    "title": "Schrijven en verzenden",
+    "steps": [
+      "Kies <strong>Nieuwe e-mail</strong>, of <strong>Beantwoorden</strong>, <strong>Allen beantwoorden</strong> of <strong>Doorsturen</strong> bij een bericht.",
+      "Controleer <strong>Van</strong>, voeg ontvangers toe en schrijf. Je kunt tekst opmaken, afbeeldingen en je handtekening toevoegen of dicteren.",
+      "Voeg een bestand toe door het te slepen, van je apparaat te kiezen of via <strong>Bijvoegen uit Nessie-documenten</strong>. Voeg een kopie bij of een link naar het document.",
+      "Druk op <strong>Verzenden</strong>. Je hebt 15 seconden om op <strong>Ongedaan maken</strong> te drukken, waarna het concept terugkomt."
+    ]
+  },
+  "files": {
+    "title": "Bestanden en externe afbeeldingen",
+    "items": [
+      "Open een bijlage voor een voorbeeld. Op iPhone en iPad opent die in Quick Look, op Android in de systeemviewer.",
+      "Download het bestand of kies <strong>Opslaan in Documenten</strong> om een kopie in een map in <documents>Documenten</documents> te zetten.",
+      "Afbeeldingen van internet worden geblokkeerd, zodat de afzender niet weet dat je het bericht opende. Vertrouw je hem, kies dan <strong>Afbeeldingen laden</strong>."
+    ]
+  },
+  "actions": {
+    "title": "Van een e-mail werk maken",
+    "terms": [
+      {
+        "term": "Ticket maken",
+        "meaning": "Maakt een ticket met het onderwerp, een samenvatting, een link naar de e-mail en de gekozen bestanden."
+      },
+      {
+        "term": "Naar Financiën sturen",
+        "meaning": "Geeft een factuur of bon door aan Financiën ter controle. Je hebt toegang tot Financiën in het team nodig."
+      },
+      {
+        "term": "Accepteren, Misschien, Afwijzen",
+        "meaning": "Beantwoordt een agenda-uitnodiging (.ics-bestand) en toont of die botst met je agenda."
+      },
+      {
+        "term": "Delen in kanaal",
+        "meaning": "Plaatst in een kanaal of direct bericht een link naar de e-mail, of een fragment dat je bevestigt."
+      },
+      {
+        "term": "Vraag een agent",
+        "meaning": "Vraagt een agent met toegang tot deze mailbox om een samenvatting, conceptantwoord of actielijst."
+      }
+    ]
+  },
+  "apps": {
+    "title": "Je postvak gebruiken in Claude of Codex",
+    "text": [
+      "Een gekoppelde AI-app kan twee gereedschapsonderdelen gebruiken, <strong>Mail</strong> en <strong>Channels · Inbox</strong>. De app bereikt alleen wat jij bereikt, met de rechten en mailboxen die je aanvinkt onder <strong>Je instellingen</strong> → <strong>Beveiliging</strong> → <strong>Nessie MCP</strong>. Lezen, wijzigen en verzenden zijn aparte rechten.",
+      "Een app die mag verzenden, vraagt niet elke keer. Elke e-mail wacht 15 seconden, waarin je hem kunt terughalen. Zie <connect>een AI-app koppelen</connect>."
+    ]
+  },
+  "devices": {
+    "title": "Op telefoon en desktop",
+    "items": [
+      "iPhone en iPad: eigen mailschermen met veegacties en Quick Look. De iPad toont menu, lijst en bericht naast elkaar.",
+      "Android: eigen schermen met vegen en ongedaan maken, lijst en bericht naast elkaar op brede schermen, en de bestandsviewer en opslag van het systeem.",
+      "Desktop-app: een menu <strong>Mail</strong> met sneltoetsen voor nieuwe e-mail, beantwoorden, allen beantwoorden, archiveren en alle mailboxen synchroniseren."
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "Een agent leest een mailbox pas nadat hij er toegang toe heeft gekregen.",
+      "Wat een agent uit een mailbox <strong>Alleen jij</strong> leest, wordt niet aan collega’s getoond.",
+      "Weggooien kun je terugdraaien vanuit de <strong>Prullenbak</strong>."
+    ]
+  }
+}

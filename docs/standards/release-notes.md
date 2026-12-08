@@ -26,7 +26,9 @@ The year and month directories must match the valid date in the filename.
 
 `pnpm lint:release-notes`, included in required CI Lint, validates the format,
 requires an added entry on every branch and rejects edits, renames or deletions
-of entries already on the base branch. There is no no-note exemption. Correct
+of entries already on the base branch. A merge queue candidate is checked one
+pull request at a time, so each pull request in a batch needs its own entry.
+There is no no-note exemption. Correct
 published history by adding a new entry. The gate includes uncommitted and
 untracked entries locally. It uses the PR base, `origin/main` or `main`;
 `RELEASE_NOTES_BASE` supplies a specific comparison ref for isolated checks.

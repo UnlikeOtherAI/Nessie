@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Označení všeho jako přečteného",
-    "text": "V nabídce Kanály otevřete Vlákna nebo Nepřečtené zprávy a nahoře zvolte „Označit vše jako přečtené“. Kliknutím pravým tlačítkem na položku nabídky můžete vynulovat její počet nepřečtených zpráv."
+    "text": "V nabídce Kanály otevřete Doručenou poštu, pak Vlákna nebo řádek s nepřečtenými zprávami a nahoře zvolte Označit vše jako přečtené. Stejnou akci nabízí i pravé tlačítko na položce v nabídce Kanály."
   },
   "intro": "S agentem pracujete stejně jako s kolegou: zeptáte se v konverzaci nebo v kanálu, agent práci udělá a odpoví tam. Během práce můžete sledovat postup, doplnit, co by měl vědět, nebo ho zastavit. Pokud potřebuje rozhodnutí, zeptá se vás na kartě.",
   "where": {
@@ -11,7 +11,7 @@
       "Na iPhonu jsou sekce konverzace, například <strong>Soubory</strong>, vidět přímo v konverzaci. Vyberte některou, aby se otevřela. Zpět se vrátíte klepnutím na tlačítko zpět nebo přejetím od levého okraje obrazovky.",
       "Na iPhonu použijte nástroje u pole pro zprávu třeba k připojení souborů, zadání cíle nebo spuštění hloubkového výzkumu. Které nástroje se zobrazí, závisí na agentovi, vašem týmu a vašich oprávněních.",
       "V nabídce zprávy zkopírujte odkaz, který ji otevře ve správném týmu a konverzaci, nebo si ji označte jako nepřečtenou.",
-      "V <strong>Kanálech</strong> otevřete <strong>Nepřečtené zprávy</strong> a uvidíte zprávy započítané do čísla na kartě. Klepnutím na zprávu ji otevřete přímo v konverzaci. Počítají se pouze nepřečtené zprávy z kanálů, jejichž jste členem. Když se připojíte ke kanálu, počet nepřečtených zpráv začíná na nule.",
+      "Otevřete <strong>Doručenou poštu</strong> nahoře v <strong>Kanálech</strong> a uvidíte nepřečtené zprávy po projektech a v částech <strong>Přímé</strong> a <strong>Sdílené</strong>. Klepnutím zprávu otevřete v konverzaci. Do počtu nepřečtených se počítají jen kanály, jejichž jste členem. Po každém připojení ke kanálu začíná počet od nuly.",
       "V <strong>Kanálech</strong> zobrazuje každá sbalená sekce celkový počet nepřečtených položek, které obsahuje.",
       "Na iPhonu otevřete <strong>Kanály</strong> a klepněte na plovoucí tlačítko <strong>+</strong> nad spodní lištou. Vyberte <strong>Zpráva</strong>, <strong>Projekt</strong>, <strong>Kanál</strong> nebo <strong>Agent</strong>. Možnost <strong>Úkol</strong> se zobrazí, pokud máte projekt, ve kterém můžete vytvářet úkoly.",
       "V mobilní aplikaci klepněte na <strong>Více</strong> na spodní navigační liště. Tlačítko plus se skryje, dokud nabídku nezavřete.",
@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Sledujte, jak pracuje",
-    "text": "Zatímco agent pracuje, bublina na konci konverzace ukazuje jeho jméno a jeho poslední myšlenku. Výběrem ji otevřete celý postup: každý krok, nástroj a dosavadní výsledek. Stránka agenta zobrazuje totéž v části <strong>Aktivita</strong> → <strong>Právě teď</strong>.",
+    "text": "Zatímco agent pracuje, bublina na konci konverzace ukazuje jeho jméno a jeho poslední myšlenku. Výběrem ji otevřete celý postup: každý krok, nástroj a dosavadní výsledek. Stránka agenta zobrazuje totéž v části <strong>Aktivita</strong> → <strong>Právě teď</strong>. Na telefonu nebo tabletu zavřete průběh uvažování a vrátíte se na stejné místo v konverzaci.",
     "figureAlt": "Dva agenti při práci: každá bublina ukazuje jméno agenta, jeho poslední myšlenku a tlačítka pozastavit a zastavit",
     "figureCaption": "Bublina pracujícího agenta s tlačítky pozastavit a zastavit."
   },

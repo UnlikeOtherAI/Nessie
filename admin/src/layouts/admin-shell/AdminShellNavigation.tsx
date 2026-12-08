@@ -1,13 +1,17 @@
+import { lazy, Suspense } from 'react'
+import { Skeleton } from '../../components/primitives/Skeleton'
 import { FinanceSidebarNav } from './FinanceSidebarNav'
 import { AdminSidebarNav } from './AdminSidebarNav'
-import { CommsSidebarNav } from './CommsSidebarNav'
 import { DevSidebarNav } from './DevSidebarNav'
 import { PhoneContextualRoot } from './PhoneContextualRoot'
 import { ProjectsSidebarNav } from './ProjectsSidebarNav'
 import type { SidebarSection } from './ResizableSidebar'
 import { SettingsSidebarNav } from './SettingsSidebarNav'
-import { SidebarNav } from './SidebarNav'
 import type { useAdminShell } from './useAdminShell'
+
+const SidebarNav = lazy(() => import('./SidebarNav').then(module => ({ default: module.SidebarNav })))
+const CommsSidebarNav = lazy(() => import('./CommsSidebarNav').then(module => ({ default: module.CommsSidebarNav })))
+const sidebarPlaceholder = <Skeleton variant="list" count={9} />
 
 type ShellNavigationOptions = {
   shell: ReturnType<typeof useAdminShell>
@@ -20,54 +24,56 @@ export const buildShellNavigation = ({
   shell, attentionCountByProjectId, threadUnreadCount,
 }: ShellNavigationOptions) => {
   const sidebarNavElement = (
-    <SidebarNav
-      attentionCountByProjectId={attentionCountByProjectId}
-      activeDmChannelId={shell.activeDmChannelId}
-      channelsCollapsed={shell.channelsCollapsed}
-      currentChannelId={shell.currentChannelId}
-      currentProjectId={shell.currentProjectId}
-      dmCollapsed={shell.dmCollapsed}
-      onNavigateAgent={shell.navigateToAgent}
-      onNavigateChannel={shell.navigateToChannel}
-      onNavigateThreads={shell.navigateToThreads}
-      onNavigateUnreadMessages={shell.navigateToUnreadMessages}
-      onNavigateDm={shell.navigateToDm}
-      onNavigateNewConversation={shell.navigateToNewConversation}
-      onNavigateProject={shell.navigateToProject}
-      onOpenCreateChannel={shell.openCreateChannel}
-      onOpenCreateProject={shell.openCreateProject}
-      onOpenPersonalAssistant={() => void shell.openPersonalAssistant()}
-      onOpenProjectSettings={shell.openProjectSettings}
-      onToggleStar={shell.toggleStar}
-      personalAssistantAgent={shell.personalAssistantAgent}
-      personalAssistantBootstrapping={shell.personalAssistantBootstrapping}
-      personalAssistantChannelId={shell.personalAssistantChannelId}
-      personalAssistantUnreadCount={shell.personalAssistantUnreadCount}
-      projectsCollapsed={shell.projectsCollapsed}
-      revealedChannel={shell.revealedChannel}
-      sidebarAgentDms={shell.sidebarAgentDms}
-      sidebarGroupDms={shell.sidebarGroupDms}
-      sidebarProjects={shell.sidebarProjects}
-      sidebarProjectsLoaded={shell.sidebarProjectsLoaded}
-      sidebarPeople={shell.sidebarPeople}
-      sidebarProductAssistants={shell.sidebarProductAssistants}
-      starredAgentIds={shell.starredAgentIds}
-      starredChannelIds={shell.starredChannelIds}
-      starredCollapsed={shell.starredCollapsed}
-      starredProjectIds={shell.starredProjectIds}
-      starredUserIds={shell.starredUserIds}
-      teamIdByProjectId={shell.teamIdByProjectId}
-      toggleChannelsCollapsed={shell.toggleChannelsCollapsed}
-      toggleDmCollapsed={shell.toggleDmCollapsed}
-      toggleProjectsCollapsed={shell.toggleProjectsCollapsed}
-      toggleStarredCollapsed={shell.toggleStarredCollapsed}
-      unreadCountByChannelId={shell.unreadCountByChannelId}
-      visibleSidebarProjects={shell.visibleSidebarProjects}
-      visibleStarredEntries={shell.visibleStarredEntries}
-      standaloneChannels={shell.standaloneChannels}
-      threadsUnreadCount={threadUnreadCount}
-      unreadMessageCount={shell.unreadMessageCount}
-    />
+    <Suspense fallback={sidebarPlaceholder}>
+      <SidebarNav
+        attentionCountByProjectId={attentionCountByProjectId}
+        activeDmChannelId={shell.activeDmChannelId}
+        channelsCollapsed={shell.channelsCollapsed}
+        currentChannelId={shell.currentChannelId}
+        currentProjectId={shell.currentProjectId}
+        dmCollapsed={shell.dmCollapsed}
+        onNavigateAgent={shell.navigateToAgent}
+        onNavigateChannel={shell.navigateToChannel}
+        onNavigateThreads={shell.navigateToThreads}
+        onNavigateUnreadMessages={shell.navigateToUnreadMessages}
+        onNavigateDm={shell.navigateToDm}
+        onNavigateNewConversation={shell.navigateToNewConversation}
+        onNavigateProject={shell.navigateToProject}
+        onOpenCreateChannel={shell.openCreateChannel}
+        onOpenCreateProject={shell.openCreateProject}
+        onOpenPersonalAssistant={() => void shell.openPersonalAssistant()}
+        onOpenProjectSettings={shell.openProjectSettings}
+        onToggleStar={shell.toggleStar}
+        personalAssistantAgent={shell.personalAssistantAgent}
+        personalAssistantBootstrapping={shell.personalAssistantBootstrapping}
+        personalAssistantChannelId={shell.personalAssistantChannelId}
+        personalAssistantUnreadCount={shell.personalAssistantUnreadCount}
+        projectsCollapsed={shell.projectsCollapsed}
+        revealedChannel={shell.revealedChannel}
+        sidebarAgentDms={shell.sidebarAgentDms}
+        sidebarGroupDms={shell.sidebarGroupDms}
+        sidebarProjects={shell.sidebarProjects}
+        sidebarProjectsLoaded={shell.sidebarProjectsLoaded}
+        sidebarPeople={shell.sidebarPeople}
+        sidebarProductAssistants={shell.sidebarProductAssistants}
+        starredAgentIds={shell.starredAgentIds}
+        starredChannelIds={shell.starredChannelIds}
+        starredCollapsed={shell.starredCollapsed}
+        starredProjectIds={shell.starredProjectIds}
+        starredUserIds={shell.starredUserIds}
+        teamIdByProjectId={shell.teamIdByProjectId}
+        toggleChannelsCollapsed={shell.toggleChannelsCollapsed}
+        toggleDmCollapsed={shell.toggleDmCollapsed}
+        toggleProjectsCollapsed={shell.toggleProjectsCollapsed}
+        toggleStarredCollapsed={shell.toggleStarredCollapsed}
+        unreadCountByChannelId={shell.unreadCountByChannelId}
+        visibleSidebarProjects={shell.visibleSidebarProjects}
+        visibleStarredEntries={shell.visibleStarredEntries}
+        standaloneChannels={shell.standaloneChannels}
+        threadsUnreadCount={threadUnreadCount}
+        unreadMessageCount={shell.unreadMessageCount}
+      />
+    </Suspense>
   );
 
   // Which section that column belongs to. Its width is persisted per section
@@ -99,7 +105,7 @@ export const buildShellNavigation = ({
     // thing the redesign removed. Feedback is the other section with none.
     null
   ) : shell.isCommsRoute ? (
-    <CommsSidebarNav />
+    <Suspense fallback={sidebarPlaceholder}><CommsSidebarNav /></Suspense>
   ) : shell.isFinanceRoute ? (
     <FinanceSidebarNav />
   ) : shell.isDevRoute ? (

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nessie Mail — Rich Compose &amp; Attach from Nessie Documents</title>
+<style>
+  :root {
+    --rail: #0b172a; --panel: #ffffff; --tx: #0f172a; --tx2: #475569; --tx3: #64748b;
+    --sep: #e2e8f0; --accent: #2563eb; --accent-soft: #eff6ff; --success: #059669;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    background: #eef2f7; color: var(--tx); padding: 24px; -webkit-font-smoothing: antialiased;
+  }
+  .caption { font-size: 13px; font-weight: 600; color: var(--tx2); margin-bottom: 10px; }
+  .stage {
+    width: 1280px; height: 820px; border-radius: 14px; background: rgba(11,23,42,0.45);
+    display: flex; align-items: center; justify-content: center; gap: 22px; padding: 28px;
+    position: relative; overflow: hidden; box-shadow: 0 24px 64px rgba(11,23,42,0.25);
+  }
+  .compose-card {
+    width: 720px; height: 730px; background: var(--panel); border-radius: 14px;
+    border: 1px solid var(--sep); display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 20px 50px rgba(15,23,42,0.22);
+  }
+  .compose-head {
+    height: 46px; border-bottom: 1px solid var(--sep); padding: 0 18px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .compose-head h2 { font-size: 15px; font-weight: 700; }
+  .field-row {
+    min-height: 40px; border-bottom: 1px solid var(--sep); padding: 6px 18px;
+    display: flex; align-items: center; gap: 10px; font-size: 13px;
+  }
+  .field-label { width: 58px; color: var(--tx3); font-weight: 500; flex: none; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px;
+    border-radius: 99px; background: var(--accent-soft); color: #1d4ed8; font-size: 12px; font-weight: 600;
+  }
+  .rich-toolbar {
+    padding: 7px 18px; border-bottom: 1px solid var(--sep); background: #f8fafc;
+    display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--tx2);
+  }
+  .tb-btn {
+    padding: 3px 8px; border-radius: 5px; border: 1px solid transparent; font-weight: 600;
+  }
+  .tb-btn.active { background: #fff; border-color: var(--sep); color: var(--tx); }
+  .body-area {
+    flex: 1; padding: 16px 18px; overflow-y: auto; font-size: 13.5px; line-height: 1.6;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .doc-card {
+    border: 1px solid #bfdbfe; background: #f8fbff; border-radius: 10px;
+    padding: 10px 14px; display: flex; align-items: center; gap: 12px; max-width: 480px;
+  }
+  .sig-box {
+    margin-top: auto; border-top: 1px dashed var(--sep); padding-top: 12px;
+    font-size: 12.5px; color: var(--tx2); line-height: 1.45;
+  }
+  .attachments-strip {
+    border-top: 1px solid var(--sep); padding: 10px 18px; background: #f8fafc;
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .att-pill {
+    display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 8px;
+    background: #fff; border: 1px solid var(--sep); font-size: 12px; font-weight: 500;
+  }
+  .compose-foot {
+    height: 54px; border-top: 1px solid var(--sep); padding: 0 18px;
+    display: flex; align-items: center; gap: 10px; background: #fff;
+  }
+  .btn {
+    height: 34px; padding: 0 13px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    border: 1px solid var(--sep); background: #fff; color: var(--tx); display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); margin-left: auto; }
+  .btn.docs { background: var(--accent-soft); border-color: #bfdbfe; color: #1d4ed8; }
+
+  /* Documents Picker Popover Card */
+  .docs-picker {
+    width: 440px; height: 610px; background: #fff; border-radius: 14px; border: 1px solid var(--sep);
+    box-shadow: 0 20px 50px rgba(15,23,42,0.28); display: flex; flex-direction: column; overflow: hidden;
+  }
+  .picker-head { padding: 14px 16px; border-bottom: 1px solid var(--sep); }
+  .picker-head h3 { font-size: 14.5px; font-weight: 700; margin-bottom: 8px; }
+  .mode-switch {
+    display: grid; grid-template-columns: 1fr 1fr; background: #f1f5f9; padding: 3px; border-radius: 8px;
+    font-size: 12px; font-weight: 600;
+  }
+  .mode-opt { text-align: center; padding: 6px; border-radius: 6px; color: var(--tx2); }
+  .mode-opt.on { background: #fff; color: var(--tx); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+  .tree { flex: 1; padding: 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+  .trow { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 8px; }
+  .trow.picked { background: var(--accent-soft); color: #1d4ed8; font-weight: 600; }
+  .trow.sub { padding-left: 26px; }
+  .picker-foot {
+    padding: 12px 16px; border-top: 1px solid var(--sep); display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: var(--tx2);
+  }
+  .undo-toast {
+    position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #0b172a; color: #fff; padding: 9px 14px; border-radius: 10px;
+    display: flex; align-items: center; gap: 14px; font-size: 12.5px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+  }
+  .undo-btn {
+    background: rgba(255,255,255,0.16); color: #93c5fd; font-weight: 700;
+    padding: 4px 10px; border-radius: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="caption">Mockup B — Rich Apple-Mail Composer (Gmail + IMAP + M365) &amp; Bidirectional Attach from Nessie Documents</div>
+<div class="stage">
+  <div class="compose-card">
+    <div class="compose-head">
+      <h2>Reply · Q4 Security Architecture &amp; Budget Sign-Off</h2>
+      <span style="font-size:12px;color:var(--tx3);">Draft saved automatically</span>
+    </div>
+    <div class="field-row">
+      <span class="field-label">From</span>
+      <span style="font-weight:600;">Ondrej Rafaj &lt;ondrej@unlikeotherai.com&gt; ▾</span>
+      <span style="margin-left:auto;font-size:11px;color:var(--tx3);">🔒 Personal Gmail</span>
+    </div>
+    <div class="field-row">
+      <span class="field-label">To</span>
+      <span class="chip">Clara Novak &lt;clara.novak@northstar-audit.eu&gt; ×</span>
+      <span style="margin-left:auto;color:var(--accent);font-weight:600;font-size:12px;">Cc · Bcc</span>
+    </div>
+    <div class="field-row">
+      <span class="field-label">Subject</span>
+      <span style="font-weight:600;">Re: Q4 Security Architecture &amp; Budget Sign-Off</span>
+    </div>
+    <div class="rich-toolbar">
+      <span class="tb-btn">B</span><span class="tb-btn">I</span><span class="tb-btn">List</span>
+      <span class="tb-btn">Link</span><span class="tb-btn">|</span>
+      <span class="tb-btn active">🖼 Picture</span>
+      <span class="tb-btn active">📄 Document Card</span>
+      <span style="margin-left:auto;color:var(--accent);font-weight:600;">🎙 Dictate</span>
+    </div>
+    <div class="body-area">
+      <p>Hi Clara,</p>
+      <p>Approved on our side — we also included the updated <strong>Incident Response Runbook</strong> and attached the signed vendor checklist as a PDF.</p>
+      <div class="doc-card">
+        <span style="font-size:20px;">📄</span>
+        <div style="flex:1;">
+          <div style="font-weight:700;font-size:13px;color:var(--tx);">Incident Response Runbook (Live Doc)</div>
+          <div style="font-size:11.5px;color:var(--tx2);">Nessie Documents · Public link will be shared on Send</div>
+        </div>
+        <span style="font-size:12px;font-weight:700;color:var(--accent);">Open →</span>
+      </div>
+      <div class="sig-box">
+        <strong>Ondrej Rafaj</strong> · UnlikeOtherAI<br>
+        <span style="color:var(--tx3);">hello@unlikeotherai.com · nessie.works</span>
+      </div>
+    </div>
+    <div class="attachments-strip">
+      <div class="att-pill">📎 Security-Checklist-2027.pdf <span style="color:var(--tx3);">1.2 MB</span> <strong style="color:var(--accent);">from Docs</strong> ×</div>
+      <div class="att-pill">📎 Q4-Architecture-Review.pdf <span style="color:var(--tx3);">2.6 MB · forwarded</span> ×</div>
+    </div>
+    <div class="compose-foot">
+      <button class="btn">📎 Attach file</button>
+      <button class="btn docs">📚 Attach from Nessie Docs</button>
+      <button class="btn primary">Send (Cmd+Return)</button>
+    </div>
+  </div>
+
+  <!-- Attach from Nessie Documents Sheet -->
+  <div class="docs-picker">
+    <div class="picker-head">
+      <h3>Attach from Nessie Documents</h3>
+      <div class="mode-switch">
+        <div class="mode-opt on">Attach as File Copy</div>
+        <div class="mode-opt">Insert Live Doc Link</div>
+      </div>
+    </div>
+    <div class="tree">
+      <div style="font-size:11px;font-weight:700;color:var(--tx3);text-transform:uppercase;padding:4px 8px;">Team Spaces</div>
+      <div class="trow">▾ 📁 Security &amp; Compliance</div>
+      <div class="trow sub picked">✓ 📄 Security-Checklist-2027.pdf (1.2 MB)</div>
+      <div class="trow sub">📝 Incident Response Runbook (exports as .pdf / .md)</div>
+      <div class="trow">▾ 📁 Finance &amp; Ops</div>
+      <div class="trow sub">📊 Q1 Vendor Forecast.xlsx (420 KB)</div>
+      <div class="trow">▸ 📁 Product Architecture</div>
+    </div>
+    <div class="picker-foot">
+      <span>1 file selected (1.2 / 25 MB)</span>
+      <button class="btn primary" style="height:30px;">Attach Selected</button>
+    </div>
+  </div>
+
+  <div class="undo-toast">
+    <span>✉️ Sending message to clara.novak@northstar-audit.eu in <strong>12s</strong>…</span>
+    <span class="undo-btn">Undo Send</span>
+  </div>
+</div>
+</body>
+</html>

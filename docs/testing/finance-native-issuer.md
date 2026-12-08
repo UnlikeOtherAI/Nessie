@@ -1,5 +1,7 @@
 # Native issuer and numbering surface
 
+The settings page shows loading while the configured issuer is being read or its form is being initialized. A failed read exposes Load current details for retry. A refused read shows the access notice.
+
 Section 09 supplies the issuer setup surface and exact request recovery. It does not enable issuance. The owning surface is native Finance → Issuer and numbering at /finance/live/issuer. The in-context doorway belongs on the native Finance home and beside a draft’s missing issuer setup, composed by owner 13. Neither doorway nor route registration is changed in this tranche.
 
 ## Parent wiring

@@ -29,7 +29,7 @@
         "<strong>アラート</strong>ページで<strong>未読のみ</strong>を選び、残っているものを確認します。未読アラートをまとめて消すには<strong>すべて既読にする</strong>を選びます。"
       ],
       "after": [
-        "未読の会話と返信では、<strong>チャンネル</strong>の<strong>未読メッセージ</strong>または<strong>スレッド</strong>を開きます。操作方法は<conversations>会話を読む・管理する</conversations>を、通知設定は<settings>自分の設定</settings>を参照してください。"
+        "未読の会話と返信は、<strong>チャンネル</strong>の一番上にある<inbox>受信トレイ</inbox>で確認します。操作方法は<conversations>会話を読んで管理する</conversations>、通知の設定は<settings>個人設定</settings>をご覧ください。"
       ]
     },
     "teams": {

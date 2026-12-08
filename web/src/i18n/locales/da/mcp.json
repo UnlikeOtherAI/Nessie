@@ -402,7 +402,11 @@
         "codingSessionsExecute": "Start og styr kodningsopgaver, anmod om gemte importer og ophæv importtilladelser, hvor det er tilladt. Kodningsopgaver kan ændre filer eller køre kommandoer. Læsning af historien kræver en egen tilladelse.",
         "financeRead": "Læs teamets udvalgte Finance-poster, rapporter og forhåndsvisninger af valutakonverteringer inden for dine rettigheder. Kundedetaljer kræver desuden Læs kunder. Se forhåndsvisninger af bank-CSV-filer, find matchende kvitteringer, og download gemte rapporter.",
         "financeWrite": "Forbered Finance-poster og gem indstillinger for rapportering, eksporter og udkast til fakturaer. En person importerer stadig uddrag og godkender finansielle handlinger.",
-        "mailRead": "Søg og læse live-e-mails i postkasser, du godkendte, eller som indstillingen for kontoadgang gør tilgængelig."
+        "mailRead": "Søg og læse live-e-mails i postkasser, du godkendte, eller som indstillingen for kontoadgang gør tilgængelig.",
+        "mailWrite": "Sortering af post i postkasserne, kladder og handlinger på en e-mail",
+        "mailSend": "Afsendelse fra postkasserne uden at spørge hver gang. Hver e-mail kan fortrydes i 15 sekunder",
+        "channelsRead": "Dit overblik over ulæste, tråde, kanaler og direkte beskeder",
+        "channelsWrite": "Markering af samtaler som læst og opslag i dit navn"
       },
       "missingScope": "Et kald uden det omfang, det behøver, kommer tilbage som et værktøjsresultat, der navngiver omfanget at spørge om, ikke som en transportfejl, så modellen kan rapportere noget nyttigt i stedet for at prøve igen mod en mur.",
       "trackers": "Der findes ikke en særskilt familie af værktøjer til eksterne trackere. En tavle er en tavle, uanset om dens opgaver stammer fra Nessie eller spejles fra Linear, Jira, GitHub eller Trello, så ét værktøjssæt dækker begge, og hver opgave siger, hvilken den er. Det, der adskiller sig, er skrivning: en tavle, der spejler en skrivebeskyttet kilde, afviser en skrivning med ord og fortæller agenten, at det andet system ejer ticketet, og at et nyt forsøg ikke hjælper."

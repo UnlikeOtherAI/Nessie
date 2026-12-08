@@ -1,3 +1,4 @@
+import { FinanceInput } from '../FinanceDateInput'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PayrollSetupCommand, PayrollSetupWorkspace } from '@nessie/schemas/finance-payroll-setup'
@@ -56,7 +57,7 @@ export function EmployerForm({ employer, today, canEdit, save, close }: {
           {(['previous', 'next', 'unchanged'] as const).map(value => <option key={value} value={value}>{label(value)}</option>)}</Select></FormField>
         <FormField label={label('bankFormat')}><Input disabled={!canEdit} value={details.bankFormat}
           onChange={e => setDetails({ ...details, bankFormat: e.target.value })}/></FormField>
-        <FormField label={label('from')}><Input type="date" disabled={!canEdit} required value={effectiveOn}
+        <FormField label={label('from')}><FinanceInput type="date" disabled={!canEdit} required value={effectiveOn}
           onChange={e => setEffectiveOn(e.target.value)}/></FormField>
       </>}
       <div className="flex flex-wrap gap-2">

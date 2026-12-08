@@ -1,0 +1,10 @@
+[Unit]
+Description=Empty the shared Nessie CI cache when it passes its size limit
+After=nessie-ci-cache.service
+
+[Service]
+Type=oneshot
+# run-cache-server.sh empties an oversized cache before it serves it again.
+ExecStart=/bin/bash -c 'if (( $(du -sk /var/cache/nessie-forgejo/shared | cut -f1) > 200 * 1024 * 1024 )); then systemctl restart nessie-ci-cache.service; fi'
+Nice=10
+IOSchedulingClass=idle

@@ -1,0 +1,38 @@
+import XCTest
+
+final class PhoneChannelsToolbarTests: XCTestCase {
+    func testTeamPickerOpensAcrossToolbarButton() {
+        continueAfterFailure = false
+        XCUIDevice.shared.orientation = .portrait
+        let app = XCUIApplication(bundleIdentifier: "com.unlikeotherai.nessie")
+        app.activate()
+
+        let channels = app.tabBars.buttons["Channels"].firstMatch
+        XCTAssertTrue(channels.waitForExistence(timeout: 30), app.debugDescription)
+        if !channels.isSelected { channels.tap() }
+        XCTAssertTrue(app.descendants(matching: .any)["nessie.channels.home"].firstMatch.waitForExistence(timeout: 15),
+                      app.debugDescription)
+        let team = app.buttons["nessie.channels.team"]
+        XCTAssertTrue(team.waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertTrue(team.isHittable)
+        XCTAssertEqual(team.frame.height, 44, accuracy: 0.001)
+
+        let focus = app.buttons["Focus mode"]
+        let account = app.buttons["nessie.channels.account"]
+        let attention = app.buttons.matching(NSPredicate(format: "label IN %@", ["Alerts", "More actions"])).firstMatch
+        for control in [attention, focus, account] {
+            XCTAssertTrue(control.isHittable, app.debugDescription)
+            XCTAssertLessThanOrEqual(team.frame.maxX, control.frame.minX)
+        }
+
+        let close = app.buttons["nessie.team-picker.close"]
+        for y in [0.2, 0.8] {
+            for x in [0.07, 0.35, 0.85] {
+                team.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)).tap()
+                XCTAssertTrue(close.waitForExistence(timeout: 3), "Picker did not open at (\(x), \(y))")
+                close.tap()
+                XCTAssertTrue(close.waitForNonExistence(timeout: 3))
+            }
+        }
+    }
+}

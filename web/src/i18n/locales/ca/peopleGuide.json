@@ -111,6 +111,7 @@
     "accessLevels": {
       "title": "Tria el nivell d’accés adequat",
       "text": [
+        "A Administració → Persones, tria les seccions accessibles per defecte. Obre la fitxa d’una persona per permetre-li o denegar-li una secció. Els canvis en els valors per defecte també s’apliquen als membres nous. Documents i Canals sempre estan disponibles. Finances conserva permisos propis.",
         "Fes servir <strong>Rol</strong> a <strong>Membres</strong> per canviar l’accés en aquest equip. Fes servir <strong>Rol a l’organització</strong> a <strong>Tothom a l’organització</strong> per a les responsabilitats de tota l’organització. Els rols i les accions disponibles depenen dels teus permisos."
       ],
       "items": [

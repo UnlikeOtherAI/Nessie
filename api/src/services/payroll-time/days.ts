@@ -25,7 +25,7 @@ export const latestDays = async (tx: Tx, where: Prisma.PayrollTimeDayWhereInput)
 export async function dayTerm(tx: Tx, period: PayrollPeriod, employeeId: string, date: Date) {
   if (!period.employerId || period.correctsPeriodId || date < period.startOn || date > period.endOn) return invalid()
   const term = await tx.payrollTerm.findFirst({
-    where: { bookId: period.bookId, employeeId, employee: { employerId: period.employerId },
+    where: { bookId: period.bookId, employeeId, supersededAt: null, employee: { employerId: period.employerId },
       effectiveOn: { lte: date } },
     orderBy: { effectiveOn: 'desc' },
     include: { timeRates: true },
@@ -77,10 +77,11 @@ export async function recordDay(
 export async function nextDay(
   tx: Tx,
   day: PayrollTimeDay,
-  state: 'approved' | 'confirmed' | 'void',
+  state: 'entered' | 'confirmed' | 'approved' | 'void',
   actorId: string,
+  termId = day.termId,
 ) {
-  const { bookId, periodId, employeeId, workedOn, termId } = day
+  const { bookId, periodId, employeeId, workedOn } = day
   return tx.payrollTimeDay.create({
     data: {
       bookId,
@@ -107,6 +108,7 @@ export async function writeImportedHours(
     date: string
     normalHours: string
     extraHours?: TimeHours['extraHours']
+    importId: string
     filename: string
     row: number
   },
@@ -117,7 +119,7 @@ export async function writeImportedHours(
     actorId: input.actorId,
     date: input.date,
     hours: { normalHours: input.normalHours, extraHours: input.extraHours ?? [] },
-    source: { filename: input.filename, row: input.row },
+    source: { importId: input.importId, filename: input.filename, row: input.row },
     importOnly: true,
   })
   await tx.payrollPeriod.update({ where: { id: period.id }, data: { version: { increment: 1 } } })

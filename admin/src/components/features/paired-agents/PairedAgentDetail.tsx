@@ -17,6 +17,7 @@ import {
   credentialLifecycle,
   formatCredentialDate,
   formatLastUsed,
+  hasMailScope,
 } from './paired-agent-presentation'
 
 type PairedAgentDetailProps = {
@@ -94,7 +95,7 @@ export const PairedAgentDetail = ({ credential, ownCredential = false }: PairedA
           {home ? <AuthorizeProgramTeams all={all} currentTeam={currentName}
             selectedSummary={credential.teams?.map(team => team.name).join(', ')} onChange={setAll} /> : null}
         </>}
-        {!connected && credential.scopes.includes('mail_read') ? <MailboxChoices onSelectedChange={setMailboxes}
+        {!connected && hasMailScope(credential.scopes) ? <MailboxChoices onSelectedChange={setMailboxes}
           selected={mailboxes} requestKey={selectionKey} /> : null}
         {(!credential.allTeams && home && all) || !connected ? <button className="admin-button admin-button-primary"
           disabled={expand.isPending} onClick={() => expand.mutate({
@@ -105,7 +106,8 @@ export const PairedAgentDetail = ({ credential, ownCredential = false }: PairedA
         {expand.error ? <FormError>{formErrorMessage(expand.error, t('pairedAgents.decisionFailed'))}</FormError> : null}
       </Card> : null}
 
-      {ownCredential && credential.scopes.includes('mail_read') ? (
+      {(ownCredential && credential.scopes.includes('mail_read'))
+        || (ownCredential && hasMailScope(credential.scopes)) ? (
         <CredentialMailboxes active={lifecycle === 'active'} credentialId={credential.id} />
       ) : null}
 

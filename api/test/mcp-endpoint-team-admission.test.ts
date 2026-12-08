@@ -66,6 +66,7 @@ const fixture = async (multipleTeams = false, avatarGrant = false) => {
     agentAccessCredentialTeam: { findMany: async () => multipleTeams
       ? [{ projectId: PROJECT, teamId: OTHER, uoaIdentity: identityFor(OTHER) }] : [] },
     scopedSetting: { findMany: async () => [] },
+    teamSectionRule: { findMany: async () => [] },
     organization: { findUnique: async () => ({ externalOrgId: 'uoa-org' }) },
     team: {
       findMany: async () => [{ id: HOME, name: 'Home' }, ...(multipleTeams ? [{ id: OTHER, name: 'Other' }] : [])],
@@ -493,7 +494,8 @@ test('the HTTP endpoint lists discovery and runner tools and returns selected sc
   }
   assert.deepEqual(sections.map(section => section.id), [
     'projects', 'documents', 'agents', 'calendar', 'coding-sessions', 'finance', 'website', 'mail',
-    'clients-inbox', 'clients-outbox', 'clients-people', 'clients-campaigns', 'clients-channels', 'clients-phone', 'team',
+    'channels-inbox', 'clients-inbox', 'clients-outbox', 'clients-people', 'clients-campaigns',
+    'clients-channels', 'clients-phone', 'team',
   ])
   assert.ok(sections.every(section => section.title && section.summary))
   const reports = await f.sectionTools({ tools: ['nessie_finance_report_export', 'nessie_finance_report_download'] })

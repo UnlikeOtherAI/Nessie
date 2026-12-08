@@ -263,7 +263,8 @@ const guestsOf = (
   }
 }
 
-type CalendarFetch = Parameters<typeof listEvents>[0]
+/** One transport serves both providers, so it takes the wider request body, Microsoft's. */
+type CalendarFetch = Parameters<typeof listMicrosoftEvents>[0]
 
 /**
  * A range of one connection's primary calendar. Google is asked for up to 250
