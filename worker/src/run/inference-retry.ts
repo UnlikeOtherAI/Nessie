@@ -12,12 +12,12 @@ import { trimConversationToFit } from './context-management.js'
 const MAX_ATTEMPTS = 3
 const MAX_OVERFLOW_TRIM_ATTEMPTS = 2
 
-export const callInferenceWithRetry = async (
+export const callInferenceWithRetry = async <Result extends InferenceResult>(
   messages: ProviderMessage[],
-  runInference: (msgs: ProviderMessage[]) => Promise<InferenceResult>,
+  runInference: (msgs: ProviderMessage[]) => Promise<Result>,
   retryBudget: RetryBudget,
   overflowTrimTarget: number,
-): Promise<InferenceResult> => {
+): Promise<Result> => {
   let lastError: unknown
   let trimAttempts = 0
 

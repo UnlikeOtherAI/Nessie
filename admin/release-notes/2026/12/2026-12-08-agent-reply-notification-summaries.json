@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "title": "Read a summary of longer agent replies in notifications",
+  "changes": ["When message previews are enabled, push notifications can show a one-line summary of agent replies over 20 words. Short replies show the message text."]
+}

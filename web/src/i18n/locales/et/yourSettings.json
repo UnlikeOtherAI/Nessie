@@ -44,6 +44,7 @@
       ],
       "items": [
         "Valikus <strong>Push</strong> kasuta edastamise juhtimiseks <strong>Push enabled</strong>. Valikus <strong>Notify me about</strong> vali soovitud tüübid, näiteks <strong>Channel messages</strong> või <strong>Mentions</strong>. Lülita <strong>Show message text</strong> välja, et tõuketeavitustest sõnumi tekst välja jätta. Otsesõnumi teates kuvatakse vestluse nimi ainult siis, kui see erineb saatja nimest.",
+        "Kui sõnumi teksti kuvamine on sisse lülitatud, võib üle 20 sõna pikkuse vastuse teavitus näidata agendi kirjutatud üherealist kokkuvõtet. Lühemate vastuste puhul kuvatakse sõnumi tekst.",
         "Lülita sisse <strong>Quiet hours</strong> ja vali ajakava vaiksemaks edastamiseks <strong>Start</strong>, <strong>End</strong> ja <strong>Time zone</strong>.",
         "Nessie kõigis seadmetes pausi tegemiseks kasuta <strong>Focus mode</strong> → <strong>Pause distractions</strong>. See peatab tõuketeavitused, rakenduse märgid ja lugemata rõhutuse, kuni selle välja lülitad.",
         "Toetatud brauseris lülita sisse <strong>Browser notifications</strong> ja luba teavitused, kui brauser küsib. Kui blokeerisid need varem, muuda õigust brauseri seadetes."

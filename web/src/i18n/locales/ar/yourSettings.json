@@ -44,6 +44,7 @@
       ],
       "items": [
         "تحت <strong>Push</strong>، استخدم <strong>Push enabled</strong> للتحكم في التسليم. تحت <strong>Notify me about</strong>، اختر الأنواع التي تريدها، مثل <strong>Channel messages</strong> أو <strong>Mentions</strong>. أوقف <strong>Show message text</strong> لإبقاء نص الرسائل خارج إشعارات الدفع. في إشعارات الرسائل المباشرة، يظهر اسم المحادثة فقط إذا اختلف عن اسم المرسل.",
+        "عند إظهار نص الرسائل، يمكن أن تعرض إشعارات الردود التي تزيد على 20 كلمة ملخصًا من سطر واحد يكتبه الوكيل. وتعرض إشعارات الردود الأقصر نص الرسالة.",
         "فعّل <strong>Quiet hours</strong> واختر <strong>Start</strong> و<strong>End</strong> و<strong>Time zone</strong> لإخماد التسليم على جدول.",
         "لإيقاف مؤقت عبر أجهزة Nessie الخاصة بك، استخدم <strong>Focus mode</strong> → <strong>Pause distractions</strong>. إيقاف مؤقت للإشعارات الدفعية وشارات التطبيق وتشديد غير المقروء حتى إيقافه.",
         "في متصفح مدعوم، فعِّل <strong>Browser notifications</strong> وامنح الإشعارات عندما يطلب المتصفح ذلك. إذا كنت قد حظرتها سابقًا، غيّر الإذن في إعدادات المتصفح."

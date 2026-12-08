@@ -44,6 +44,7 @@
       ],
       "items": [
         "Pod <strong>Push</strong> koristite <strong>Push uključen</strong> da upravljate dostavom. Pod <strong>Obavijesti me o</strong> izaberite vrste koje želite, poput <strong>Poruke kanala</strong> ili <strong>Spominjanja</strong>. Isključite <strong>Prikaži tekst poruke</strong> da tekst poruka ne ulazi u push obavještenja. U obavijestima o direktnim porukama naziv razgovora prikazuje se samo ako se razlikuje od imena pošiljaoca.",
+        "Kad je prikaz teksta poruka uključen, obavijesti o odgovorima dužim od 20 riječi mogu prikazati sažetak agenta u jednom redu. Kraći odgovori prikazuju tekst poruke.",
         "Uključite <strong>Tihe sate</strong> i izaberite <strong>Početak</strong>, <strong>Kraj</strong> i <strong>Vremenska zona</strong> da utišate dostavu prema rasporedu.",
         "Za pauzu na svim svojim Nessie uređajima koristite <strong>Režim fokusa</strong> → <strong>Pauziraj ometanja</strong>. Time se pauziraju push obavještenja, oznake aplikacije i isticanje nepročitanog dok ga ne isključite.",
         "U podržanom pregledniku uključite <strong>Obavještenja preglednika</strong> i dozvolite obavještenja kada ih preglednik zatraži. Ako ste ih ranije blokirali, promijenite dozvolu u postavkama preglednika."

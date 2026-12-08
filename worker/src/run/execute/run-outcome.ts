@@ -265,6 +265,7 @@ export const handleRunLoopOutcome = async (
     iterations: input.loopResult.iterations,
     memories: input.setup.memories,
     responseText: context.mailDecisionCardDelivered && !context.mailAutomationToolFailed ? '' : responseText,
+    ...(input.loopResult.notificationSummary ? { notificationSummary: input.loopResult.notificationSummary } : {}),
     ...(mailOutcome ? { mailOutcome } : {}),
     ...(rollingWatch ? { rollingWatch } : {}),
     ...(reactionWasTheAnswer ? { reactionWasTheAnswer: true } : {}),

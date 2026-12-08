@@ -36,6 +36,7 @@ export const completeRunExecution = async (
     iterations: number
     memories: RetrievedMemory[]
     messageMetadata?: Record<string, unknown>
+    notificationSummary?: string
     responseText: string
     rollingWatch?: { triggerId: string }
     reactionWasTheAnswer?: boolean
@@ -173,6 +174,7 @@ export const completeRunExecution = async (
         const earlier = context.oneOnOnePlan?.earlier
         const extraMetadata = {
           ...(input.messageMetadata ?? {}),
+          ...(!delegatedOwnerId && input.notificationSummary ? { notificationSummary: input.notificationSummary } : {}),
           ...(doorway ? { mailSurfaceDoorway: doorway.pointer } : {}),
           ...(activeTodo ? { todoRef: { todoId: activeTodo.id } } : {}),
           ...(earlier?.reference === 'link' ? { messageRef: { messageId: earlier.messageId } } : {}),

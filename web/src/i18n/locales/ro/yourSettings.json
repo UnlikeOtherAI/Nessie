@@ -44,6 +44,7 @@
       ],
       "items": [
         "Sub <strong>Push</strong>, utilizați <strong>Push activat</strong> pentru a controla livrarea. Sub <strong>Anunțați-mă despre</strong>, alegeți tipurile pe care le doriți, cum ar fi <strong>Mesaje de canal</strong> sau <strong>Mențiuni</strong>. Dezactivați <strong>Afișați textul mesajului</strong> pentru a împiedica textul mesajului din notificările push. În notificările pentru mesaje directe, numele conversației apare doar dacă diferă de numele expeditorului.",
+        "Când este afișat textul mesajului, notificările pentru răspunsurile de peste 20 de cuvinte pot afișa un rezumat de un rând scris de agent. Pentru răspunsurile mai scurte se afișează textul mesajului.",
         "Activați <strong>Orele de liniște</strong> și alegeți <strong>Start</strong>, <strong>End</strong> și <strong>Fus orar</strong> pentru livrarea liniștită într-un program.",
         "Pentru o pauză pe dispozitivele dvs. Nessie, utilizați <strong>Modul focalizare</strong> → <strong>Întrerupeți distracția </strong>. Întrerupe notificările push, insignele aplicației și accentul necitit până când îl dezactivați.",
         "Într-un browser acceptat, activați <strong>Notificări pentru browser</strong> și permiteți notificări atunci când browserul vă solicită. Dacă le-ați blocat anterior, modificați permisiunea din setările browserului."
