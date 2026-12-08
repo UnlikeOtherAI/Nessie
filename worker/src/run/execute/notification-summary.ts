@@ -6,6 +6,9 @@ const OPEN = `\n${TAG}`
 const CLOSE = '</notification_summary>'
 const MAX_SUMMARY_LENGTH = 140
 const words = new Intl.Segmenter(undefined, { granularity: 'word' })
+const LEADING_SECTION_TAG_REGEX = /^\s*\[[A-Za-z][A-Za-z\s/-]{0,24}\]\s*/
+
+export const stripLeadingSectionTag = (text: string): string => text.replace(LEADING_SECTION_TAG_REGEX, '')
 
 export const NOTIFICATION_SUMMARY_INSTRUCTION = 'Write the reply as usual. If the final reply exceeds 20 words, append '
   + 'one separate line in the form <notification_summary>one sentence</notification_summary>. Use the reply’s language '
@@ -14,7 +17,7 @@ export const NOTIFICATION_SUMMARY_INSTRUCTION = 'Write the reply as usual. If th
 
 const exceedsTwentyWords = (reply: string): boolean => {
   let count = 0
-  for (const word of words.segment(markdownToPlainText(reply))) {
+  for (const word of words.segment(markdownToPlainText(stripLeadingSectionTag(reply)))) {
     if (word.isWordLike && ++count > 20) return true
   }
   return false

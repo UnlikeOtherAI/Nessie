@@ -99,11 +99,6 @@ export const runDelegationFacts = (context: {
  */
 export { requiresMemoryDestinationContainment } from './memory-lineage.js'
 
-const LEADING_SECTION_TAG_REGEX = /^\s*\[[A-Za-z][A-Za-z\s/-]{0,24}\]\s*/
-
-export const stripLeadingSectionTag = (text: string): string =>
-  text.replace(LEADING_SECTION_TAG_REGEX, '')
-
 /**
  * The run's memory block as the prompt carries it: the thoughts and learned
  * entries a recall kept (`retrieveRunRecall` already fitted them to the

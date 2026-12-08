@@ -9,6 +9,8 @@ const trailer = '\n<notification_summary>**Five checks remain** before merge.</n
 
 test('only replies over twenty words retain the one-line model field', () => {
   assert.deepEqual(readNotificationSummary(twentyWords + trailer), { outputText: twentyWords })
+  const taggedReply = `[Answer]\n${twentyWords}`
+  assert.deepEqual(readNotificationSummary(taggedReply + trailer), { outputText: taggedReply })
   assert.deepEqual(readNotificationSummary(longerReply + trailer), {
     outputText: longerReply, notificationSummary: 'Five checks remain before merge.',
   })
