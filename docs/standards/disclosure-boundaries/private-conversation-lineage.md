@@ -7,13 +7,13 @@ Chapter of [the disclosure-boundaries standard](../disclosure-boundaries.md).
   channel and each human author whose private turn entered a derived message.
   A one-message grant needs that exact single author; a multi-author private
   conversation therefore stays withheld until each author has a deliberately
-  scoped route. Standing grants never cover private conversation lineage. An
-  explicit request can create the existing one-message grant automatically,
-  but only after the utility model judges the current author-authored request
-  against the exact proposed content and destination and the server proves the
-  requester is that recorded source author. Read-time grant evaluation repeats
-  that author check, so grants made before lineage existed cannot release a
-  private conversation and a valid author can renew the same one-message grant.
+  scoped route. Standing grants never cover private conversation lineage. A
+  `send_message` into another room creates the same one-message grant on
+  [requester authority](requester-authority.md#messages-into-another-room),
+  with no model call and no author check of its own. Read-time grant
+  evaluation keeps the author check, so grants made before lineage existed
+  cannot release a private conversation, a valid author can renew the same
+  one-message grant, and a share by anybody else stays withheld.
   The acknowledgement submits the exact rendered reply body; a concurrent
   replacement revokes earlier grants and a stale acknowledgement is refused, so
   a grant never covers content its author did not inspect.
@@ -80,16 +80,18 @@ handler). The other tools here move to the same rule in turn.
   own live turn is open on the run (`openRunRequestedReads`). The plain author
   comparison behind it, `privateSourcesAuthoredBy`
   (`worker/src/run/mcp-private-destination.ts`), is the one test the personal
-  browser, personal MCP, operator and `send_message` share checks use.
+  browser, personal MCP and operator checks use.
 - **The own-words writes.** `ticket_create`, `ticket_update`,
   `kb_comment_add`, `kb_comment_reply` and `kb_note_add` pass the gate only
   while the predicate holds (`ownWordsExportTool`); their handlers'
   destination checks still decide the write. A second or unknown author, a
   replayed turn or a delegated child stays refused at the gate.
-- **Still refused.** `email_send` and `mailbox_send` (their approval card is
-  pinned to the mailbox's steward before any judgement could run), customer
-  replies, public comment replies, workflow writes, the team browser session
-  and operator verbs into wider rooms.
+- **Sends to people outside the team** (`email_send`, `mailbox_send`,
+  customer replies, public comment replies) open when the live person asking
+  can read every source ([requester authority](requester-authority.md#sends-to-people-outside-the-team)),
+  whoever wrote it, and then wait for their own approval.
+- **Still refused.** Workflow writes (the organisation's catalogue, read
+  across teams), the team browser session and operator verbs into wider rooms.
 - **`kb_publish_request`** is not gated: its handler already answers a run
   with private sources with the draft's review link and writes no approval,
   so no title or reason is copied. Publishing keeps the version's restrictions.

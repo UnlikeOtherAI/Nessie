@@ -17,7 +17,6 @@ export type ToolAuthorizationDecision =
       hostedEmailSend?: import('./hosted-email-send.js').HostedEmailSendCapability
       gmailDraftSendApproved?: true
       ticketPublicationReceipt?: TicketPublicationReceipt
-      disclosureShareAuthorized?: true
       toolActorContext: ToolActorContext
     }
   | { decision: 'deny'; result: AgenticToolResult }

@@ -19,6 +19,8 @@ import { resolveRunTeamId } from '../pa-tools/access.js'
  * turn the run is serving is in that surface's audience and can, right now,
  * read every source. That person could have pasted it there by hand. What the
  * team already reads needs nobody; a run with nobody behind it releases nothing.
+ * A message into another room keeps its stamp and is shared into that room on
+ * the same decision (`send_message`, `message-delivery.ts`).
  * Who wrote the sources, how wide the audience is and what a model makes of the
  * request do not enter the decision.
  */
@@ -48,8 +50,13 @@ export type WriteRelease =
   | { kind: 'released'; requesterUserId: string; scopes: BasisScope[] }
   | { kind: 'refused'; reason: WriteRefusal; scopes: BasisScope[]; requesterUserId: string | null }
 
-/** Who reads the surface: every member of the team, or (`projectId`) everyone who reads that project of it. */
-export type WriteDestination = { organizationId: string; teamId: string; projectId?: string }
+/**
+ * Who reads the surface: every member of the team, everyone who reads that
+ * project of it (`projectId`), or everyone who reads that room of it
+ * (`channelId`: the whole team for an ordinary public channel, its members
+ * for any other).
+ */
+export type WriteDestination = { organizationId: string; teamId: string; projectId?: string; channelId?: string }
 
 /** What the run read, and what the call itself is about to read, with the person whose turn is open. */
 export type ReleasableSources = Pick<ConsumedSourceSink, 'list' | 'privateConversationSources' | 'requester'>
@@ -62,14 +69,29 @@ export type WriteReleaseInput = {
   uoaAssuranceResolver?: UoaAssuranceResolver
   destination: WriteDestination
   /**
-   * Whether a private conversation's own scope needs releasing. The Personal
-   * Assistant's own conversation stays its owner's, as the private-conversation
-   * gate leaves it, so its runs pass `false`.
+   * Whether a private conversation's own scope needs releasing. On a surface
+   * with no basis of its own the Personal Assistant's own conversation stays
+   * its owner's, as the private-conversation gate leaves it, so its runs pass
+   * `false`. A message into another room keeps that scope in its stamp, so a
+   * share of it always passes `true`.
    */
   releasesPrivateConversations: boolean
 }
 
 const keyOf = (scope: BasisScope) => `${scope.scopeType}:${scope.scopeId}`
+
+/**
+ * The room scope a person must hold to read the destination room: none when
+ * every member of the team reads it (the same team-readable test as a source,
+ * `teamAudienceBeyondTeamReadable`), its own channel scope otherwise, which a
+ * disclosure viewer holds only through membership.
+ */
+const roomAudience = async (prisma: PrismaClient, destination: WriteDestination): Promise<BasisScope[]> => {
+  if (!destination.channelId) return []
+  const room: BasisScope = { scopeType: 'channel', scopeId: destination.channelId }
+  return (await teamAudienceBeyondTeamReadable(prisma,
+    { list: () => [room], privateConversationSources: () => [] }, destination)).blocking
+}
 
 export const resolveWriteRelease = async (input: WriteReleaseInput): Promise<WriteRelease> => {
   const { organizationId, teamId, projectId } = input.destination
@@ -86,7 +108,8 @@ export const resolveWriteRelease = async (input: WriteReleaseInput): Promise<Wri
     : await resolveLiveEntitlementDecision(input.prisma, scope, { assuranceResolver: input.uoaAssuranceResolver })
   if (decision.status !== 'allowed') return refused('requester_unavailable')
   const audience = [{ scopeType: 'team', scopeId: teamId },
-    ...(projectId ? [{ scopeType: 'project', scopeId: projectId }] : [])]
+    ...(projectId ? [{ scopeType: 'project', scopeId: projectId }] : []),
+    ...await roomAudience(input.prisma, input.destination)]
   const viewer = await resolveDisclosureViewer(input.prisma, organizationId, requester.userId,
     { liveEntitlements: decision.entitlements, teamId, requiredScopes: [...audience, ...scopes] })
   if (viewer.kind !== 'user') return refused('requester_unavailable')
@@ -109,11 +132,11 @@ export type WriteWording = {
   instead?: string
 }
 
-export type ReleasableWrite = Omit<WriteReleaseInput, 'sources'> & WriteWording & {
+/** A write's release input with the run and tool it is recorded against. */
+export type AuditedWrite = WriteReleaseInput & { agentId: string; runId: string; toolName: string }
+
+export type ReleasableWrite = Omit<AuditedWrite, 'sources'> & WriteWording & {
   sources: ReleasableSources | undefined
-  agentId: string
-  runId: string
-  toolName: string
 }
 
 const refusalText = (write: ReleasableWrite, release: Extract<WriteRelease, { kind: 'refused' }>): string => {
@@ -130,11 +153,15 @@ const refusalText = (write: ReleasableWrite, release: Extract<WriteRelease, { ki
   })
 }
 
-/** Refuses a write the run may not make, and records every release and refusal. */
-export const assertWriteReleasable = async (write: ReleasableWrite): Promise<void> => {
-  if (!write.sources) throw new Error(`This run keeps no record of what it read, so ${write.outcome}.`)
-  const release = await resolveWriteRelease({ ...write, sources: write.sources })
-  if (release.kind === 'team_common') return
+/**
+ * `resolveWriteRelease`, recording every release and refusal. A surface that
+ * keeps the run's basis when nothing is released (a message into another
+ * room stays stamped) reads the answer; every other one refuses through
+ * `assertWriteReleasable`.
+ */
+export const releaseWrite = async (write: AuditedWrite): Promise<WriteRelease> => {
+  const release = await resolveWriteRelease(write)
+  if (release.kind === 'team_common') return release
   await emitWorkerAuditEvent(write.prisma, write.actorContext, {
     action: 'disclosure.write_release',
     metadata: { agentId: write.agentId, runId: write.runId, toolId: write.toolName,
@@ -145,6 +172,13 @@ export const assertWriteReleasable = async (write: ReleasableWrite): Promise<voi
     resourceType: 'tool',
     tenantOverride: write.destination,
   })
+  return release
+}
+
+/** Refuses a write the run may not make, and records every release and refusal. */
+export const assertWriteReleasable = async (write: ReleasableWrite): Promise<void> => {
+  if (!write.sources) throw new Error(`This run keeps no record of what it read, so ${write.outcome}.`)
+  const release = await releaseWrite({ ...write, sources: write.sources })
   if (release.kind === 'refused') throw new Error(refusalText(write, release))
 }
 
