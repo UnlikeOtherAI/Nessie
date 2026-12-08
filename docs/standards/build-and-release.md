@@ -495,15 +495,7 @@ the test setup when another case changes an ACL there.
   worker, exceeded the 5 GiB compiler allowance in CI on 2026-11-04. The
   declaration boundary avoids that duplicate work without raising the limit.
   Run API typechecks through Turbo so both prerequisites are satisfied.
-- **The API checks services and contracts in a referenced project.** Both package
-  commands plan the API-local dependencies of services and contracts, then
-  run the referenced project and the full API project in separate compiler
-  processes. The full project uses the generated declarations for referenced
-  sources. Typecheck emits those temporary declarations and checks the full
-  project with `noEmit`. The build publishes one complete output directory at
-  the existing runtime location after both compilers finish and the static
-  files are copied. It verifies every original JavaScript output path, so
-  rebuilding after a rename removes the previous path.
+- **The API typecheck checks services and contracts in a referenced project; API builds emit directly with `esbuild`.** `@nessie/api#typecheck` plans the API-local dependencies of services and contracts, emits temporary declarations in `.artifacts/compile-cache/typecheck/**`, and checks the full project with `noEmit` in separate compiler processes so the full API stays within the 5 GiB heap limit. `@nessie/api#build` emits unbundled ESM directly to `dist/**` via `esbuild` and verifies every expected JavaScript and static asset output path under `outputs: ["dist/**"]`, removing stale paths atomically on rebuild.
 - **The T3 transport compiles separately from the API.**
   `@nessie/t3-session-gateway` owns dispatch, the typed Effect RPC handlers and
   socket framing. Checking that descriptor graph inside the full API exhausted
@@ -530,23 +522,32 @@ the test setup when another case changes an ACL there.
   Under Node 24 the same programs report 2–4% less heap than under CI's
   Node 22.
 
-- **Cross-worktree local Turbo cache & incremental compiler outputs.** Root
-  `lint`, `typecheck` and `build` run Turbo through
+- **Cross-worktree local Turbo cache, parallel root lint gates & incremental compiler outputs.** Root
+  `lint`, `typecheck` and `build` run workspace tasks through
   `scripts/with-turbo-cache.mjs`, which appends `TURBO_SCOPE` (split on
   whitespace) and defaults `TURBO_CACHE_DIR` to `~/.nessie/turbo-cache` outside
   CI when neither `TURBO_CACHE_DIR` nor `TURBO_API` is set, without setting
-  `TURBO_FORCE`. Worktrees on the same machine therefore share cached compiles,
-  typechecks and lints automatically, including portable incremental compiler
-  artifacts in `@nessie/api#build` (`.artifacts/compile-cache/build/**` +
-  `dist/**`), `@nessie/api#typecheck` (`.artifacts/compile-cache/typecheck/**`,
-  excluding `*.lock`), and `@nessie/admin#typecheck`
-  (`.artifacts/typecheck.tsbuildinfo`, with `!e2e/**` excluded from
-  `@nessie/admin` `build`/`typecheck`/`lint`/`test` inputs). Root `pnpm test`
+  `TURBO_FORCE`. Root `pnpm lint` runs the three git-history / tracked-index
+  checks uncached first (`lint:release-notes`, `lint:migrations`,
+  `lint-no-screenshots.mjs`), then runs the 15 deterministic root `//#lint:*`
+  gates in parallel through `scripts/lint-repo-gates.mjs` (each declaring explicit
+  repo-root `inputs` and `outputs: []`, and ignoring `TURBO_SCOPE=--affected` so
+  package-only diffs never drop root gates) before `with-turbo-cache.mjs run lint`.
+  Worktrees on the same machine therefore share cached builds, typechecks, and
+  root + workspace lints (`FULL TURBO` on warm runs — `@nessie/t3-session-source#build`
+  and `#typecheck` invoke `prepare:engine` internally only on cache misses rather
+  than depending on an uncached `prepare:engine` task). Portable incremental
+  compiler caches live in `@nessie/api#build` (`dist/**`), `@nessie/api#typecheck`
+  (`.artifacts/compile-cache/typecheck/**`, excluding `*.lock`), and
+  `.artifacts/typecheck.tsbuildinfo` across base `typecheck`, `@nessie/admin`,
+  `@nessie/worker`, `@nessie/team-admin`, `@nessie/mcp-manage`, `@nessie/dashboard`,
+  and workspace packages (with `!e2e/**` excluded from `@nessie/admin`
+  `build`/`typecheck`/`lint`/`test` inputs). Root `pnpm test`
   runs through `scripts/turbo-scoped.mjs`, which shares `~/.nessie/turbo-cache`
   for `^build` prerequisites while keeping `TURBO_FORCE='true'` outside CI on
   `test` tasks so mutable local-Postgres passes never replay stale greens. Root
-  `pnpm lint` checks the 10-component API test partition via
-  `node scripts/api-components.mjs --check` (replacing the retired
+  `pnpm lint` checks the 10-component API, 8-component Worker, and 6-component Admin
+  test partitions via `pnpm lint:component-partitions` (replacing the retired
   `lint:finance-mock-source`). Root scripts never rely on the shell to expand a
   variable: pnpm runs them through cmd.exe on Windows, which passes `$NAME` on
   literally (`scripts/turbo-scoped.test.mjs`).

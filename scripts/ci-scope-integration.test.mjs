@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
+import { ADMIN_COMPONENT_IDS } from './admin-components.mjs'
+import { WORKER_COMPONENT_IDS, WORKER_DB_COMPONENT_IDS } from './worker-components.mjs'
 
 test('branch CLI checks the task diff rather than unrelated main changes', () => {
   const root = mkdtempSync(join(tmpdir(), 'nessie-task-scope-'))
@@ -14,6 +16,8 @@ test('branch CLI checks the task diff rather than unrelated main changes', () =>
     git('config', 'user.email', 'ci-scope@example.invalid')
     git('config', 'user.name', 'CI scope fixture')
     writeFileSync(join(root, 'README.md'), 'baseline')
+    mkdirSync(join(root, 'admin'))
+    writeFileSync(join(root, 'admin', 'package.json'), '{"name":"@nessie/admin"}')
     writeFileSync(join(root, 'pnpm-workspace.yaml'), 'packages:\n  - "admin"\n  - "packages/*"\n')
     git('add', '.'); git('commit', '-qm', 'baseline')
     git('switch', '-qc', 'task')
@@ -36,14 +40,15 @@ test('branch CLI checks the task diff rather than unrelated main changes', () =>
       .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]))
     assert.equal(values.full, '')
     assert.equal(values.test_leg, '')
+    assert.equal(values.affected_worker_components, '[]')
+    assert.equal(values.affected_admin_components, '[]')
     assert.equal(values.turbo_scope, '--filter=!*')
     assert.equal(values.desktop, '')
     assert.equal(values.windows_native, '')
     assert.ok(values.base)
     assert.equal(readFileSync(environment, 'utf8'), `TURBO_SCM_BASE=${values.base}\n`)
-    mkdirSync(join(root, 'admin'))
-    writeFileSync(join(root, 'admin', 'package.json'), '{"name":"@nessie/admin"}')
-    writeFileSync(join(root, 'admin', 'changed.ts'), 'export const changed = true')
+    mkdirSync(join(root, 'admin', 'src'), { recursive: true })
+    writeFileSync(join(root, 'admin', 'src', 'changed.ts'), 'export const changed = true')
     mkdirSync(join(root, 'packages', 'runtime'), { recursive: true })
     writeFileSync(join(root, 'packages', 'runtime', 'turbo.json'), '{"tasks":{"build":{}}}')
     git('add', 'admin', 'packages'); git('commit', '-qm', 'admin source and package config')
@@ -51,10 +56,28 @@ test('branch CLI checks the task diff rather than unrelated main changes', () =>
     execFileSync(process.execPath, [script], { cwd: root, env, stdio: 'pipe' })
     const mixed = readFileSync(outputs, 'utf8')
     assert.match(mixed, /turbo_scope=--filter=\.\.\.@nessie\/admin\n/)
-    for (const key of ['full', 'test_api', 'test_worker', 'test_executors', 'desktop', 'windows_native']) {
+    for (const key of ['full', 'test_api', 'test_worker', 'test_worker_unit', 'test_worker_db',
+      'test_other', 'test_executors', 'desktop', 'windows_native']) {
       assert.match(mixed, new RegExp(`(?:^|\\n)${key}=\\n`))
     }
+    assert.match(mixed, /test_admin_unit=1\n/)
     assert.match(mixed, /image_admin=1\n/)
+    assert.deepEqual(
+      JSON.parse(Object.fromEntries(mixed.trim().split('\n')
+        .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)])).affected_admin_components),
+      ADMIN_COMPONENT_IDS,
+    )
+    writeFileSync(outputs, '')
+    execFileSync(process.execPath, [script], {
+      cwd: root, env: { ...env, CI_TEST_GROUP: 'admin-unit' }, stdio: 'pipe',
+    })
+    assert.match(readFileSync(outputs, 'utf8'), /test_leg=1\n/)
+    writeFileSync(outputs, '')
+    execFileSync(process.execPath, [script], {
+      cwd: root, env: { ...env, CI_TEST_GROUP: 'other' }, stdio: 'pipe',
+    })
+    assert.match(readFileSync(outputs, 'utf8'), /test_leg=\n/)
+
     mkdirSync(join(root, 'api', 'prisma'), { recursive: true })
     writeFileSync(join(root, 'api', 'prisma', 'schema.prisma'), '// changed schema')
     git('add', 'api'); git('commit', '-qm', 'shared database input')
@@ -62,9 +85,19 @@ test('branch CLI checks the task diff rather than unrelated main changes', () =>
     execFileSync(process.execPath, [script], { cwd: root, env, stdio: 'pipe' })
     const schema = readFileSync(outputs, 'utf8')
     assert.match(schema, /turbo_scope=--filter=\*\n/)
-    for (const key of ['test_api', 'test_worker', 'test_other', 'test_leg', 'upgrade']) {
+    for (const key of ['test_api', 'test_worker', 'test_worker_db', 'test_admin_unit', 'test_other', 'upgrade']) {
       assert.match(schema, new RegExp(`(?:^|\\n)${key}=1\\n`))
     }
+    assert.match(schema, /(?:^|\n)test_worker_unit=\n/)
+    assert.match(schema, /(?:^|\n)test_leg=\n/)
+    writeFileSync(outputs, '')
+    execFileSync(process.execPath, [script], {
+      cwd: root, env: { ...env, CI_TEST_GROUP: 'worker-db' }, stdio: 'pipe',
+    })
+    const schemaDb = Object.fromEntries(readFileSync(outputs, 'utf8').trim().split('\n')
+      .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]))
+    assert.equal(schemaDb.test_leg, '1')
+    assert.deepEqual(JSON.parse(schemaDb.affected_worker_components), WORKER_DB_COMPONENT_IDS)
 
     // Single-domain API route selects only that component and skips upgrade/admin_e2e.
     git('switch', '-q', 'main')
@@ -98,7 +131,30 @@ test('branch CLI checks the task diff rather than unrelated main changes', () =>
     assert.equal(docsFixOut.code, '1')
     assert.equal(docsFixOut.test_api, '1')
     assert.equal(docsFixOut.affected_api_components, '["agents"]')
+    assert.equal(docsFixOut.affected_worker_components, '[]')
     assert.equal(docsFixOut.turbo_scope, '--filter=...@nessie/api')
+
+    // Worker docs fixture triggers code + unit-tools without unrelated API components.
+    git('switch', '-q', 'main')
+    mkdirSync(join(root, 'worker'), { recursive: true })
+    writeFileSync(join(root, 'worker', 'package.json'), '{"name":"@nessie/worker"}')
+    writeFileSync(join(root, 'pnpm-workspace.yaml'), 'packages:\n  - "admin"\n  - "api"\n  - "worker"\n  - "packages/*"\n')
+    git('add', 'worker', 'pnpm-workspace.yaml'); git('commit', '-qm', 'baseline worker package')
+    git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+    git('switch', '-qc', 'worker-docs-fixture')
+    mkdirSync(join(root, 'docs', 'plans', '2026-11-17-supported-apps'), { recursive: true })
+    writeFileSync(join(root, 'docs', 'plans', '2026-11-17-supported-apps', 'services.json'), '[]')
+    git('add', 'docs'); git('commit', '-qm', 'worker docs fixture')
+    writeFileSync(outputs, '')
+    execFileSync(process.execPath, [script], { cwd: root, env, stdio: 'pipe' })
+    const workerDocsOut = Object.fromEntries(readFileSync(outputs, 'utf8').trim().split('\n')
+      .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]))
+    assert.equal(workerDocsOut.code, '1')
+    assert.equal(workerDocsOut.test_worker_unit, '1')
+    assert.equal(workerDocsOut.test_worker_db, '')
+    assert.equal(workerDocsOut.test_api, '')
+    assert.equal(workerDocsOut.affected_worker_components, '["unit-tools"]')
+    assert.equal(workerDocsOut.turbo_scope, '--filter=...@nessie/worker')
 
     // Admin E2E path triggers admin_e2e without running API tests or upgrade.
     git('switch', '-q', 'main'); git('switch', '-qc', 'admin-e2e')
@@ -111,10 +167,12 @@ test('branch CLI checks the task diff rather than unrelated main changes', () =>
       .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]))
     assert.equal(e2eOut.admin_e2e, '1')
     assert.equal(e2eOut.test_api, '')
+    assert.equal(e2eOut.test_admin_unit, '')
     assert.equal(e2eOut.affected_api_components, '[]')
+    assert.equal(e2eOut.affected_admin_components, '[]')
     assert.equal(e2eOut.upgrade, '')
 
-    // workflow_dispatch runs full scope (including all 10 components & upgrade) with admin_e2e on request.
+    // workflow_dispatch runs full scope (including all 10 API, 8 worker, 6 admin components & upgrade) with admin_e2e on request.
     writeFileSync(outputs, '')
     execFileSync(process.execPath, [script], {
       cwd: root, env: { ...env, GITHUB_EVENT_NAME: 'workflow_dispatch' }, stdio: 'pipe',
@@ -124,6 +182,8 @@ test('branch CLI checks the task diff rather than unrelated main changes', () =>
     assert.equal(dispatchDefault.full, '1')
     assert.equal(dispatchDefault.upgrade, '1')
     assert.equal(JSON.parse(dispatchDefault.affected_api_components).length, 10)
+    assert.deepEqual(JSON.parse(dispatchDefault.affected_worker_components), WORKER_COMPONENT_IDS)
+    assert.deepEqual(JSON.parse(dispatchDefault.affected_admin_components), ADMIN_COMPONENT_IDS)
     assert.equal(dispatchDefault.admin_e2e, '')
 
     writeFileSync(outputs, '')
@@ -222,6 +282,7 @@ test('a merge queue candidate checks its own changes, or everything on an unveri
     assert.deepEqual([scoped.full, scoped.image_web, scoped.image_app, scoped.test_api], ['', '1', '', ''])
     assert.equal(scoped.base, git('rev-parse', 'main'))
     const full = scope('refs/heads/queue/full')
-    assert.deepEqual([full.full, full.image_web, full.image_app, full.test_api, full.base], ['1', '1', '1', '1', ''])
+    assert.deepEqual([full.full, full.image_web, full.image_app, full.test_api, full.test_worker_unit,
+      full.test_worker_db, full.test_admin_unit, full.base], ['1', '1', '1', '1', '1', '1', '1', ''])
   } finally { rmSync(root, { recursive: true, force: true }) }
 })

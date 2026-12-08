@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Faster CI builds and prepared worker test shards",
+  "changes": [
+    "Internal build and CI improvement with no visible effect in Nessie: share a single prepared workspace and pre-migrated PostgreSQL schema snapshot across API and worker component test shards, split admin unit tests into their own scoped leg, compile the API with esbuild, cache incremental package typechecks, and parallelize root lint gates."
+  ]
+}

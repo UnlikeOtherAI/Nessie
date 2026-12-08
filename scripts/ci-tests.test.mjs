@@ -8,23 +8,39 @@ import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'
 import { installedWorkspace } from '../.github/actions/install-dependencies/workspace-cache.mjs'
+import { ADMIN_COMPONENT_IDS } from './admin-components.mjs'
 import { API_COMPONENT_IDS } from './api-components.mjs'
+import { WORKER_COMPONENT_IDS, WORKER_DB_COMPONENT_IDS, WORKER_UNIT_COMPONENT_IDS, workerShardsForComponent } from './worker-components.mjs'
 import {
   API_SHARDS_PER_COMPONENT,
   EXECUTOR_PACKAGES,
+  SHARED_ADMIN_CI_HARNESS_INPUTS,
   SHARED_API_CI_HARNESS_INPUTS,
+  SHARED_WORKER_CI_HARNESS_INPUTS,
   TEST_LEGS,
+  adminComponentPassKey,
+  affectedAdminComponentsForSingleFile,
+  affectedWorkerComponentsForSingleFile,
   apiComponentPassKey,
   buildApiComponentCommand,
   buildApiShardMatrix,
+  buildWorkerComponentCommand,
+  buildWorkerShardMatrix,
   collectRepositoryFileHashes,
   componentOutputSlug,
+  computeAdminComponentPassKeys,
   computeApiComponentPassKeys,
+  computeComponentLegPassKey,
+  computeWorkerComponentPassKeys,
   legPackages,
   legPassKey,
   packageScript,
+  resolveSelectedAdminComponents,
+  resolveSelectedWorkerComponents,
   resolveTurboEnv,
   runApiComponentShard,
+  runWorkerComponentShard,
+  runComponentLeg,
   runLeg,
   runTests,
   shardedScript,
@@ -32,7 +48,9 @@ import {
   testPlan,
   validateDatabases,
   verifyApiTestGate,
+  workerComponentPassKey,
   writeApiShardReceipt,
+  writeWorkerShardReceipt,
 } from './ci-tests.mjs'
 
 const env = {
@@ -136,10 +154,17 @@ test('each leg draws its packages from its planned group; an out-of-scope leg ha
   assert.deepEqual(legPackages(plan, 'api'), ['@nessie/api'])
   assert.deepEqual(legPackages(plan, 'worker-unit'), ['@nessie/worker'])
   assert.deepEqual(legPackages(plan, 'worker-db'), ['@nessie/worker'])
+  assert.deepEqual(legPackages(plan, 'admin-unit'), [])
   assert.deepEqual(legPackages(plan, 'other'), ['@nessie/runtime'])
   assert.deepEqual(legPackages(plan, 'executors'), [])
   assert.deepEqual(legPackages(testPlan({ tasks: [] }), 'api'), [])
   assert.throws(() => legPackages(plan, 'desktop'), /Unknown CI test leg/)
+
+  const withAdmin = testPlan({
+    tasks: [...graph.tasks, { package: '@nessie/admin', task: 'test', command: 'node --test' }],
+  })
+  assert.deepEqual(legPackages(withAdmin, 'admin-unit'), ['@nessie/admin'])
+  assert.deepEqual(legPackages(withAdmin, 'other'), ['@nessie/runtime'])
 })
 
 test('a shard goes only into a plain node --test script, and only a valid one', () => {
@@ -301,6 +326,11 @@ test('the workflow runs dynamic per-component API shards and test legs behind fa
   assert.ok(ci.jobs.scope)
   assert.equal(ci.jobs.scope.permissions, undefined)
   assert.ok(ci.jobs.scope.outputs.affected_api_components)
+  assert.ok(ci.jobs.scope.outputs.affected_worker_components)
+  assert.ok(ci.jobs.scope.outputs.affected_admin_components)
+  assert.ok(ci.jobs.scope.outputs.test_worker_unit)
+  assert.ok(ci.jobs.scope.outputs.test_worker_db)
+  assert.ok(ci.jobs.scope.outputs.test_admin_unit)
   assert.ok(ci.jobs.scope.outputs.admin_e2e)
 
   const lintE2e = ci.jobs.lint.steps.find((step) => step.run?.includes('lint:e2e'))
@@ -310,9 +340,13 @@ test('the workflow runs dynamic per-component API shards and test legs behind fa
 
   const prep = ci.jobs['prepare-api-tests']
   assert.equal(prep.needs, 'scope')
+  assert.ok(prep.services?.postgres, 'prepare-api-tests starts postgres to snapshot migrated schema')
   assert.equal(prep.steps.find((step) => step.uses?.includes('checkout')).with['persist-credentials'], false)
   assert.ok(prep.steps.some((step) => step.run?.includes('--api-pass-keys')))
   assert.ok(prep.steps.some((step) => step.run?.includes('--api-shard-matrix')))
+  assert.ok(prep.steps.some((step) => step.run?.includes('--worker-pass-keys')))
+  assert.ok(prep.steps.some((step) => step.run?.includes('--worker-shard-matrix')))
+  assert.ok(prep.steps.some((step) => step.run?.includes('nessie-migrated-schema.sql')))
 
   for (const id of API_COMPONENT_IDS) {
     const slug = componentOutputSlug(id)
@@ -326,18 +360,48 @@ test('the workflow runs dynamic per-component API shards and test legs behind fa
     assert.match(lookupStep.if, /bypass_cache != 'true'/)
   }
 
+  for (const id of WORKER_COMPONENT_IDS) {
+    const slug = componentOutputSlug(id)
+    const lookupStep = prep.steps.find((step) => step.id === `pass_worker_${slug}`)
+    assert.ok(lookupStep, `missing per-component worker cache lookup for ${id}`)
+    assert.equal(lookupStep.uses, 'actions/cache/restore@v4')
+    assert.equal(lookupStep.with['lookup-only'], true)
+    assert.equal(lookupStep.with.path, `.turbo/worker-pass/${id}`)
+    assert.equal(lookupStep.with.key, `\${{ steps.worker_keys.outputs.key_${slug} }}`)
+    assert.match(lookupStep.if, /github\.event_name != 'schedule'/)
+    assert.match(lookupStep.if, /bypass_cache != 'true'/)
+  }
+
   const api = ci.jobs['api-shards']
   assert.equal(api.needs, 'prepare-api-tests')
   assert.equal(api.if, "needs.prepare-api-tests.outputs.has_shards == 'true'")
   assert.ok(api.steps.some((step) => step.run?.includes('--prepared-api-shard')))
   assert.ok(api.steps.some((step) => step.run?.includes('--write-shard-receipt')))
+  assert.ok(api.steps.some((step) => step.run?.includes('nessie-migrated-schema.sql')))
   assert.ok(!api.steps.some((step) => step.uses?.includes('checkout') || step.name === 'Install dependencies'))
   assert.equal(api.steps.find((step) => step.uses?.includes('setup-node')).with['node-version'],
     '${{ needs.prepare-api-tests.outputs.node_version }}')
 
-  const byGroup = new Map([['api', ['1/2', '2/2']]])
+  const worker = ci.jobs['worker-shards']
+  assert.ok(worker, 'worker-shards job exists')
+  assert.equal(worker.needs, 'prepare-api-tests')
+  assert.equal(worker.if, "needs.prepare-api-tests.outputs.has_worker_shards == 'true'")
+  assert.ok(worker.steps.some((step) => step.run?.includes('--prepared-worker-shard')))
+  assert.ok(worker.steps.some((step) => step.run?.includes('--write-worker-shard-receipt')))
+  assert.ok(worker.steps.some((step) => step.run?.includes('nessie-migrated-schema.sql')))
+  assert.ok(!worker.steps.some((step) => step.uses?.includes('checkout') || step.name === 'Install dependencies'))
+  assert.equal(worker.steps.find((step) => step.uses?.includes('setup-node')).with['node-version'],
+    '${{ needs.prepare-api-tests.outputs.node_version }}')
+
+  const byGroup = new Map([
+    ['api', ['1/2', '2/2']],
+    ['worker-unit', ['1/2', '2/2']],
+    ['worker-db', ['1/2', '2/2']],
+  ])
   for (const entry of ci.jobs['test-legs'].strategy.matrix.include) {
     assert.ok(TEST_LEGS[entry.group], `unknown test leg ${entry.group}`)
+    assert.notEqual(entry.group, 'worker-unit', 'worker-unit runs via prepared worker-shards')
+    assert.notEqual(entry.group, 'worker-db', 'worker-db runs via prepared worker-shards')
     byGroup.set(entry.group, [...(byGroup.get(entry.group) ?? []), entry.shard ?? ''])
   }
   assert.deepEqual([...byGroup.keys()].sort(), Object.keys(TEST_LEGS).sort())
@@ -352,8 +416,25 @@ test('the workflow runs dynamic per-component API shards and test legs behind fa
   const adminUiStep = ci.jobs['test-legs'].steps.find((step) => step.run?.includes('test:ui'))
   assert.match(adminUiStep.if, /steps\.scope\.outputs\.admin_e2e == '1'/)
 
+  const rootTestsStep = ci.jobs['test-legs'].steps.find((step) => step.name === 'Test deployment gate policy and root Turbo scope')
+  for (const scriptTest of [
+    'scripts/worker-components.test.mjs',
+    'scripts/admin-components.test.mjs',
+    'admin/scripts/run-tests.test.mjs',
+  ]) {
+    assert.ok(rootTestsStep.run.includes(scriptTest), `missing ${scriptTest} in root CI test step`)
+  }
+  const passKeyStep = ci.jobs['test-legs'].steps.find((step) => step.id === 'suite')
+  assert.equal(passKeyStep.env.AFFECTED_WORKER_COMPONENTS, '${{ steps.scope.outputs.affected_worker_components }}')
+  assert.equal(passKeyStep.env.AFFECTED_ADMIN_COMPONENTS, '${{ steps.scope.outputs.affected_admin_components }}')
+  const runLegStep = ci.jobs['test-legs'].steps.find((step) => step.name === 'Run this leg')
+  assert.equal(runLegStep.env.AFFECTED_WORKER_COMPONENTS, '${{ steps.scope.outputs.affected_worker_components }}')
+  assert.equal(runLegStep.env.AFFECTED_ADMIN_COMPONENTS, '${{ steps.scope.outputs.affected_admin_components }}')
+  const migrateStep = ci.jobs['test-legs'].steps.find((step) => step.name === 'Apply database migrations')
+  assert.match(migrateStep.if, /matrix\.group != 'admin-unit'/)
+
   assert.equal(ci.jobs.test.name, 'Test')
-  assert.deepEqual(ci.jobs.test.needs, ['scope', 'prepare-api-tests', 'api-shards', 'test-legs'])
+  assert.deepEqual(ci.jobs.test.needs, ['scope', 'prepare-api-tests', 'api-shards', 'worker-shards', 'test-legs'])
   assert.equal(ci.jobs.test.if, 'always()')
   assert.ok(ci.jobs.test.steps.some((step) => step.run?.includes('--verify-test-gate')))
   for (const id of API_COMPONENT_IDS) {
@@ -361,6 +442,13 @@ test('the workflow runs dynamic per-component API shards and test legs behind fa
     const saveStep = ci.jobs.test.steps.find((step) => step.uses === 'actions/cache/save@v4' && step.with?.path === `.turbo/api-pass/${id}`)
     assert.ok(saveStep, `missing per-component cache save for ${id}`)
     assert.equal(saveStep.with.key, `\${{ steps.verify.outputs.save_${slug} }}`)
+    assert.match(saveStep.if, /github\.event_name != 'schedule'/)
+  }
+  for (const id of WORKER_COMPONENT_IDS) {
+    const slug = componentOutputSlug(id)
+    const saveStep = ci.jobs.test.steps.find((step) => step.uses === 'actions/cache/save@v4' && step.with?.path === `.turbo/worker-pass/${id}`)
+    assert.ok(saveStep, `missing per-component worker cache save for ${id}`)
+    assert.equal(saveStep.with.key, `\${{ steps.verify.outputs.save_worker_${slug} }}`)
     assert.match(saveStep.if, /github\.event_name != 'schedule'/)
   }
 })
@@ -403,6 +491,297 @@ test('component pass keys are deterministic across real repo files and isolate s
       assert.notEqual(updatedAll[id], baseline[id], `${sharedFile} must invalidate ${id}`)
     }
   }
+})
+
+test('worker component pass keys are deterministic and isolate unit, db, and harness inputs', () => {
+  const repoRoot = fileURLToPath(new URL('..', import.meta.url))
+  const fileHashes = collectRepositoryFileHashes({ cwd: repoRoot })
+  const baseline = computeWorkerComponentPassKeys({ entries: fileHashes })
+  const repeat = computeWorkerComponentPassKeys({ entries: fileHashes })
+
+  assert.deepEqual(baseline, repeat)
+  for (const id of WORKER_COMPONENT_IDS) {
+    assert.match(baseline[id], new RegExp(`^worker-comp-v1-${id}-[0-9a-f]{64}$`))
+  }
+  assert.equal(workerComponentPassKey('unit-runtime', { entries: fileHashes }), baseline['unit-runtime'])
+
+  // Changing an isolated unit-tools file invalidates ONLY unit-tools.
+  const toolsOnly = new Map(fileHashes)
+  toolsOnly.set('worker/src/evaluation/tool-groups/scoring.ts', '1'.repeat(40))
+  const updatedTools = computeWorkerComponentPassKeys({ entries: toolsOnly })
+  assert.notEqual(updatedTools['unit-tools'], baseline['unit-tools'])
+  for (const id of WORKER_COMPONENT_IDS) {
+    if (id !== 'unit-tools') assert.equal(updatedTools[id], baseline[id], `${id} must stay identical`)
+  }
+
+  // Changing a db-boards test file invalidates ONLY db-boards.
+  const boardsOnly = new Map(fileHashes)
+  boardsOnly.set('worker/test/db/board-issue-triage.test.ts', '2'.repeat(40))
+  const updatedBoards = computeWorkerComponentPassKeys({ entries: boardsOnly })
+  assert.notEqual(updatedBoards['db-boards'], baseline['db-boards'])
+  for (const id of WORKER_COMPONENT_IDS) {
+    if (id !== 'db-boards') assert.equal(updatedBoards[id], baseline[id], `${id} must stay identical`)
+  }
+
+  // Changing a unit-runtime test matching loop-* glob invalidates ONLY unit-runtime.
+  const loopUnitTest = new Map(fileHashes)
+  loopUnitTest.set('worker/src/run/loop-budget.test.ts', '3'.repeat(40))
+  const updatedLoopTest = computeWorkerComponentPassKeys({ entries: loopUnitTest })
+  assert.notEqual(updatedLoopTest['unit-runtime'], baseline['unit-runtime'])
+  for (const id of WORKER_COMPONENT_IDS) {
+    if (id !== 'unit-runtime') assert.equal(updatedLoopTest[id], baseline[id], `${id} must stay identical`)
+  }
+
+  // Changing api/prisma/schema.prisma invalidates all 6 db-* components without invalidating unit-*.
+  const schemaOnly = new Map(fileHashes)
+  schemaOnly.set('api/prisma/schema.prisma', '4'.repeat(40))
+  const updatedSchema = computeWorkerComponentPassKeys({ entries: schemaOnly })
+  for (const id of WORKER_DB_COMPONENT_IDS) {
+    assert.notEqual(updatedSchema[id], baseline[id], `schema change must invalidate ${id}`)
+  }
+  for (const id of WORKER_UNIT_COMPONENT_IDS) {
+    assert.equal(updatedSchema[id], baseline[id], `schema change must not invalidate ${id}`)
+  }
+
+  for (const sharedFile of SHARED_WORKER_CI_HARNESS_INPUTS) {
+    const mutated = new Map(fileHashes)
+    mutated.set(sharedFile, '5'.repeat(40))
+    const updatedAll = computeWorkerComponentPassKeys({ entries: mutated })
+    for (const id of WORKER_COMPONENT_IDS) {
+      assert.notEqual(updatedAll[id], baseline[id], `${sharedFile} must invalidate ${id}`)
+    }
+  }
+
+  assert.deepEqual(affectedWorkerComponentsForSingleFile('worker/src/evaluation/tool-groups/scoring.ts'), ['unit-tools'])
+  assert.deepEqual(affectedWorkerComponentsForSingleFile('worker/test/db/board-issue-triage.test.ts'), ['db-boards'])
+  assert.deepEqual(affectedWorkerComponentsForSingleFile('api/prisma/schema.prisma'), WORKER_DB_COMPONENT_IDS)
+  assert.deepEqual(affectedWorkerComponentsForSingleFile('docs/standards/testing.md'), [])
+})
+
+test('admin component pass keys track reverse-import dependencies and isolate single-domain edits', async (t) => {
+  const repoRoot = fileURLToPath(new URL('..', import.meta.url))
+  const fileHashes = collectRepositoryFileHashes({ cwd: repoRoot })
+  const baseline = computeAdminComponentPassKeys({ cwd: repoRoot, entries: fileHashes })
+  const repeat = computeAdminComponentPassKeys({ cwd: repoRoot, entries: fileHashes })
+
+  assert.deepEqual(baseline, repeat)
+  for (const id of ADMIN_COMPONENT_IDS) {
+    assert.match(baseline[id], new RegExp(`^admin-comp-v1-${id}-[0-9a-f]{64}$`))
+  }
+  assert.equal(adminComponentPassKey('finance-clients', { cwd: repoRoot, entries: fileHashes }), baseline['finance-clients'])
+
+  // Isolated single-domain edit invalidates ONLY finance-clients.
+  const financeOnly = new Map(fileHashes)
+  financeOnly.set('admin/src/facades/finance-cash/api.ts', '1'.repeat(40))
+  const updatedFinance = computeAdminComponentPassKeys({ cwd: repoRoot, entries: financeOnly })
+  assert.notEqual(updatedFinance['finance-clients'], baseline['finance-clients'])
+  for (const id of ADMIN_COMPONENT_IDS) {
+    if (id !== 'finance-clients') assert.equal(updatedFinance[id], baseline[id], `${id} must stay identical`)
+  }
+
+  // Shared transitive dependency imported across all 6 domains invalidates every admin component.
+  const sharedUtil = new Map(fileHashes)
+  sharedUtil.set('admin/src/lib/blob-cache.ts', '2'.repeat(40))
+  const updatedSharedUtil = computeAdminComponentPassKeys({ cwd: repoRoot, entries: sharedUtil })
+  for (const id of ADMIN_COMPONENT_IDS) {
+    assert.notEqual(updatedSharedUtil[id], baseline[id], `blob-cache.ts must invalidate ${id}`)
+  }
+
+  // UI-only tests and pure docs leave every admin unit component pass key identical.
+  const nonUnit = new Map(fileHashes)
+  nonUnit.set('admin/test/finance-drafts-ui.test.tsx', '3'.repeat(40))
+  nonUnit.set('docs/standards/testing.md', '4'.repeat(40))
+  assert.deepEqual(computeAdminComponentPassKeys({ cwd: repoRoot, entries: nonUnit }), baseline)
+
+  for (const sharedFile of SHARED_ADMIN_CI_HARNESS_INPUTS) {
+    const mutated = new Map(fileHashes)
+    mutated.set(sharedFile, '5'.repeat(40))
+    const updatedAll = computeAdminComponentPassKeys({ cwd: repoRoot, entries: mutated })
+    for (const id of ADMIN_COMPONENT_IDS) {
+      assert.notEqual(updatedAll[id], baseline[id], `${sharedFile} must invalidate ${id}`)
+    }
+  }
+
+  assert.deepEqual(
+    affectedAdminComponentsForSingleFile('admin/src/facades/finance-cash/api.ts', { cwd: repoRoot }),
+    ['finance-clients'],
+  )
+  assert.deepEqual(
+    affectedAdminComponentsForSingleFile('admin/src/lib/blob-cache.ts', { cwd: repoRoot }),
+    ADMIN_COMPONENT_IDS,
+  )
+
+  // Transitive reverse-import graph in an isolated workspace hashes indirect modules into importing components.
+  const workspace = await mkdtemp(join(tmpdir(), 'nessie-admin-pass-keys-'))
+  t.after(() => rm(workspace, { recursive: true, force: true }))
+  await mkdir(join(workspace, 'admin/src/facades/finance-cash'), { recursive: true })
+  await mkdir(join(workspace, 'admin/test'), { recursive: true })
+  await writeFile(join(workspace, 'admin/src/facades/finance-cash/leaf.ts'), 'export const leaf = 1\n')
+  await writeFile(
+    join(workspace, 'admin/src/facades/finance-cash/wrapper.ts'),
+    "import { leaf } from './leaf'\nexport const wrapped = leaf\n",
+  )
+  await writeFile(
+    join(workspace, 'admin/test/agent-uses-cash.test.ts'),
+    "import { wrapped } from '../src/facades/finance-cash/wrapper'\nvoid wrapped\n",
+  )
+  const firstWorkspace = computeAdminComponentPassKeys({ cwd: workspace, memoize: false })
+  await writeFile(join(workspace, 'admin/src/facades/finance-cash/leaf.ts'), 'export const leaf = 2\n')
+  const secondWorkspace = computeAdminComponentPassKeys({ cwd: workspace, memoize: false })
+  assert.notEqual(secondWorkspace['finance-clients'], firstWorkspace['finance-clients'])
+  assert.notEqual(secondWorkspace['conversations-agents'], firstWorkspace['conversations-agents'])
+  for (const id of ['shell-nav', 'knowledge-projects', 'settings-ops', 'platform-i18n']) {
+    assert.equal(secondWorkspace[id], firstWorkspace[id], `${id} must stay identical`)
+  }
+})
+
+test('component leg pass keys and execution dispatch worker-unit, worker-db, and admin-unit cleanly', async () => {
+  assert.deepEqual(resolveSelectedWorkerComponents('worker-unit', undefined), WORKER_UNIT_COMPONENT_IDS)
+  assert.deepEqual(resolveSelectedWorkerComponents('worker-unit', ''), WORKER_UNIT_COMPONENT_IDS)
+  assert.deepEqual(resolveSelectedWorkerComponents('worker-unit', '["db-boards","unit-runtime"]'), ['unit-runtime'])
+  assert.deepEqual(resolveSelectedWorkerComponents('worker-unit', '["db-boards"]'), [])
+  assert.deepEqual(resolveSelectedWorkerComponents('worker-db', '["unit-runtime","db-comms"]'), ['db-comms'])
+  assert.throws(() => resolveSelectedWorkerComponents('worker-unit', '["unknown"]'), /Unknown worker component/)
+
+  assert.deepEqual(resolveSelectedAdminComponents(undefined), ADMIN_COMPONENT_IDS)
+  assert.deepEqual(resolveSelectedAdminComponents('["finance-clients","shell-nav"]'), ['shell-nav', 'finance-clients'])
+  assert.deepEqual(resolveSelectedAdminComponents('[]'), [])
+  assert.throws(() => resolveSelectedAdminComponents('["unknown"]'), /Unknown admin component/)
+
+  const repoRoot = fileURLToPath(new URL('..', import.meta.url))
+  const baselineEntries = collectRepositoryFileHashes({ cwd: repoRoot })
+  const baseUnitKey = computeComponentLegPassKey({
+    leg: 'worker-unit',
+    shard: '1/4',
+    env: { AFFECTED_WORKER_COMPONENTS: '["unit-runtime"]' },
+    cwd: repoRoot,
+    entries: baselineEntries,
+  })
+  assert.match(baseUnitKey, /^[0-9a-f]{64}$/)
+
+  // Changing db-boards or unit-tools never invalidates unit-runtime's worker-unit pass key.
+  const mutatedUnselected = new Map(baselineEntries)
+  mutatedUnselected.set('worker/test/db/board-issue-triage.test.ts', 'a'.repeat(40))
+  mutatedUnselected.set('worker/src/evaluation/tool-groups/scoring.ts', 'b'.repeat(40))
+  assert.equal(
+    computeComponentLegPassKey({
+      leg: 'worker-unit',
+      shard: '1/4',
+      env: { AFFECTED_WORKER_COMPONENTS: '["unit-runtime"]' },
+      cwd: repoRoot,
+      entries: mutatedUnselected,
+    }),
+    baseUnitKey,
+  )
+  assert.notEqual(
+    computeComponentLegPassKey({
+      leg: 'worker-unit',
+      shard: '2/4',
+      env: { AFFECTED_WORKER_COMPONENTS: '["unit-runtime"]' },
+      cwd: repoRoot,
+      entries: baselineEntries,
+    }),
+    baseUnitKey,
+  )
+  assert.equal(
+    computeComponentLegPassKey({
+      leg: 'worker-unit',
+      shard: '1/4',
+      env: { AFFECTED_WORKER_COMPONENTS: '["db-boards"]' },
+      cwd: repoRoot,
+      entries: baselineEntries,
+    }),
+    '',
+  )
+  assert.throws(
+    () => computeComponentLegPassKey({ leg: 'admin-unit', shard: '1/2', cwd: repoRoot, entries: baselineEntries }),
+    /cannot be sharded/,
+  )
+
+  const recordCalls = () => {
+    const turboCalls = []
+    const spawnCalls = []
+    const run = async (args, childEnv) => { turboCalls.push({ args, childEnv }) }
+    const spawnImpl = (execPath, args, options) => {
+      spawnCalls.push({ execPath, args, options })
+      return {
+        on(event, handler) {
+          if (event === 'close') setImmediate(() => handler(0))
+          return this
+        },
+      }
+    }
+    return { turboCalls, spawnCalls, run, spawnImpl }
+  }
+
+  // Empty leg runs nothing.
+  const emptyRec = recordCalls()
+  assert.equal(await runComponentLeg({
+    leg: 'worker-unit',
+    shard: '1/4',
+    env: { ...env, AFFECTED_WORKER_COMPONENTS: '["db-boards"]' },
+    repoRoot: '/repo',
+    run: emptyRec.run,
+    spawnImpl: emptyRec.spawnImpl,
+  }), false)
+  assert.equal(emptyRec.turboCalls.length, 0)
+  assert.equal(emptyRec.spawnCalls.length, 0)
+
+  // worker-unit builds worker + local-inference-host and deletes DATABASE_URL from child env.
+  const unitRec = recordCalls()
+  assert.equal(await runComponentLeg({
+    leg: 'worker-unit',
+    shard: '1/4',
+    env: { ...env, TURBO_CONCURRENCY: '2', AFFECTED_WORKER_COMPONENTS: '["unit-runtime","db-boards"]' },
+    repoRoot: '/repo',
+    run: unitRec.run,
+    spawnImpl: unitRec.spawnImpl,
+  }), true)
+  assert.deepEqual(unitRec.turboCalls[0].args, [
+    'build', '--concurrency=2', '--filter=@nessie/worker...', '--filter=@nessie/local-inference-host...',
+  ])
+  assert.equal(unitRec.spawnCalls.length, 1)
+  assert.equal(unitRec.spawnCalls[0].args[1], 'unit-runtime')
+  assert.equal(unitRec.spawnCalls[0].args[2], '--shard=1/4')
+  assert.equal('DATABASE_URL' in unitRec.spawnCalls[0].options.env, false)
+
+  // worker-db preserves DATABASE_URL and runs selected db-* sequentially.
+  const dbRec = recordCalls()
+  await assert.rejects(
+    runComponentLeg({ leg: 'worker-db', shard: '1/4', env: { DATABASE_URL: '' }, repoRoot: '/repo' }),
+    /DATABASE_URL is required/,
+  )
+  assert.equal(await runComponentLeg({
+    leg: 'worker-db',
+    shard: '2/4',
+    env: { ...env, AFFECTED_WORKER_COMPONENTS: '["unit-runtime","db-comms","db-boards"]' },
+    repoRoot: '/repo',
+    run: dbRec.run,
+    spawnImpl: dbRec.spawnImpl,
+  }), true)
+  assert.equal(dbRec.spawnCalls.length, 2)
+  assert.deepEqual(dbRec.spawnCalls.map((c) => c.args.slice(1)), [
+    ['db-comms', '--shard=2/4'],
+    ['db-boards', '--shard=2/4'],
+  ])
+  assert.equal(dbRec.spawnCalls[0].options.env.DATABASE_URL, env.DATABASE_URL)
+
+  // admin-unit builds @nessie/admin^... and runs scripts/run-tests.mjs inside admin/ without DATABASE_URL.
+  const adminRec = recordCalls()
+  assert.equal(await runComponentLeg({
+    leg: 'admin-unit',
+    env: { ...env, AFFECTED_ADMIN_COMPONENTS: '["finance-clients","shell-nav"]' },
+    repoRoot: '/repo',
+    run: adminRec.run,
+    spawnImpl: adminRec.spawnImpl,
+  }), true)
+  assert.deepEqual(adminRec.turboCalls[0].args, ['build', '--concurrency=2', '--filter=@nessie/admin^...'])
+  assert.equal(adminRec.spawnCalls.length, 1)
+  assert.deepEqual(adminRec.spawnCalls[0].args, [
+    'scripts/run-tests.mjs', 'unit', '--component=shell-nav,finance-clients',
+  ])
+  assert.ok(adminRec.spawnCalls[0].options.cwd.endsWith('admin'))
+  assert.equal('DATABASE_URL' in adminRec.spawnCalls[0].options.env, false)
 })
 
 test('non-git working-tree fallback computes deterministic pass keys without Postgres', async (t) => {
@@ -571,6 +950,155 @@ test('component shard runner uses shell: false and resolveTurboEnv preserves loc
   assert.equal(ciTest.TURBO_FORCE, undefined)
 })
 
+test('prepared worker shard matrix, runner env isolation, receipts, and gate checks fail closed', async (t) => {
+  const keys = computeWorkerComponentPassKeys({
+    entries: [['worker/src/run/execute/prompt.ts', '1'.repeat(40)]],
+  })
+
+  const mixed = buildWorkerShardMatrix({
+    affectedComponents: ['unit-runtime', 'db-orchestration'],
+    passKeys: keys,
+    cacheHits: { 'unit-runtime': true, 'db-orchestration': false },
+  })
+  assert.equal(mixed.hasShards, true)
+  assert.equal(mixed.hasDbShards, true)
+  assert.deepEqual(mixed.cachedComponents, ['unit-runtime'])
+  assert.deepEqual(mixed.uncachedComponents, ['db-orchestration'])
+  assert.equal(mixed.matrix.include.length, workerShardsForComponent('db-orchestration'))
+  assert.deepEqual(mixed.matrix.include[0], {
+    component: 'db-orchestration',
+    shard: `1/${workerShardsForComponent('db-orchestration')}`,
+    shard_slug: `1-of-${workerShardsForComponent('db-orchestration')}`,
+    pass_key: keys['db-orchestration'],
+    requires_db: true,
+  })
+
+  const unitOnly = buildWorkerShardMatrix({
+    affectedComponents: ['unit-runtime'],
+    passKeys: keys,
+    cacheHits: { 'unit-runtime': false },
+  })
+  assert.equal(unitOnly.hasShards, true)
+  assert.equal(unitOnly.hasDbShards, false)
+  assert.equal(unitOnly.matrix.include[0].requires_db, false)
+
+  const cmd = buildWorkerComponentCommand({ componentId: 'db-boards', shard: '1/2', repoRoot: '/repo' })
+  assert.equal(cmd.executable, process.execPath)
+  assert.equal(cmd.args[1], 'db-boards')
+  assert.equal(cmd.args[2], '--shard=1/2')
+
+  await assert.rejects(
+    runWorkerComponentShard({ componentId: 'db-boards', shard: '1/2', env: { DATABASE_URL: '' }, repoRoot: '/repo' }),
+    /DATABASE_URL is required/,
+  )
+
+  const calls = []
+  const fakeSpawn = (execPath, args, options) => {
+    calls.push({ execPath, args, options })
+    return {
+      on(event, handler) {
+        if (event === 'close') setImmediate(() => handler(0))
+        return this
+      },
+    }
+  }
+  await runWorkerComponentShard({
+    componentId: 'unit-runtime',
+    shard: '1/2',
+    env: { ...env },
+    repoRoot: '/repo',
+    spawnImpl: fakeSpawn,
+  })
+  await runWorkerComponentShard({
+    componentId: 'db-boards',
+    shard: '2/2',
+    env: { ...env },
+    repoRoot: '/repo',
+    spawnImpl: fakeSpawn,
+  })
+  assert.equal(calls.length, 2)
+  assert.equal('DATABASE_URL' in calls[0].options.env, false)
+  assert.equal(calls[1].options.env.DATABASE_URL, env.DATABASE_URL)
+
+  const dir = await mkdtemp(join(tmpdir(), 'nessie-worker-gate-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const workerReceiptsDir = join(dir, 'worker-receipts')
+  const workerMarkersDir = join(dir, 'worker-markers')
+  const sha = 'b'.repeat(40)
+
+  assert.throws(() => writeWorkerShardReceipt({
+    outDir: workerReceiptsDir,
+    componentId: 'db-boards',
+    shard: '1/4',
+    passKey: keys['db-boards'],
+    sha,
+  }), /expected 2/)
+
+  writeWorkerShardReceipt({
+    outDir: workerReceiptsDir,
+    componentId: 'db-boards',
+    shard: '1/2',
+    passKey: keys['db-boards'],
+    sha,
+  })
+  assert.throws(() => verifyApiTestGate({
+    scopeResult: 'success',
+    preparedResult: 'success',
+    apiShardsResult: 'skipped',
+    workerShardsResult: 'success',
+    testLegsResult: 'success',
+    hasShards: 'false',
+    hasWorkerShards: 'true',
+    affectedComponents: [],
+    affectedWorkerComponents: ['db-boards'],
+    workerComponentPassKeys: keys,
+    workerShardReceiptsDir: workerReceiptsDir,
+    sha,
+  }), /Missing worker shard verification receipt for db-boards \(2\/2\)/)
+
+  assert.throws(() => verifyApiTestGate({
+    scopeResult: 'success',
+    preparedResult: 'success',
+    apiShardsResult: 'skipped',
+    workerShardsResult: 'failure',
+    testLegsResult: 'success',
+    hasShards: 'false',
+    hasWorkerShards: 'true',
+    affectedComponents: [],
+    affectedWorkerComponents: ['db-boards'],
+    workerComponentPassKeys: keys,
+    workerShardReceiptsDir: workerReceiptsDir,
+    sha,
+  }), /worker shards job did not succeed/i)
+
+  writeWorkerShardReceipt({
+    outDir: workerReceiptsDir,
+    componentId: 'db-boards',
+    shard: '2/2',
+    passKey: keys['db-boards'],
+    sha,
+  })
+  const ok = verifyApiTestGate({
+    scopeResult: 'success',
+    preparedResult: 'success',
+    apiShardsResult: 'skipped',
+    workerShardsResult: 'success',
+    testLegsResult: 'success',
+    hasShards: 'false',
+    hasWorkerShards: 'true',
+    affectedComponents: [],
+    affectedWorkerComponents: ['db-boards', 'unit-runtime'],
+    cachedWorkerComponents: ['unit-runtime'],
+    workerComponentPassKeys: keys,
+    workerShardReceiptsDir: workerReceiptsDir,
+    workerPassMarkersDir: workerMarkersDir,
+    sha,
+  })
+  assert.deepEqual(ok.freshlyVerifiedWorker, ['db-boards'])
+  assert.deepEqual(ok.saveWorkerKeys, { 'db-boards': keys['db-boards'] })
+  assert.equal(existsSync(join(workerMarkersDir, 'db-boards', 'passed')), true)
+})
+
 function parseBuilderellaTomlRecipes(text) {
   const recipes = new Map()
   let currentRecipe = null
@@ -650,8 +1178,10 @@ test('builderella.toml defines portable component recipes with valid literal exi
     'admin-build',
     'admin-typecheck',
     'admin-unit-test',
+    ...ADMIN_COMPONENT_IDS.map((id) => `admin-test-${id}`),
     'worker-build',
     'worker-test',
+    ...WORKER_COMPONENT_IDS.map((id) => `worker-test-${id}`),
     'api-build',
     'api-typecheck',
     ...API_COMPONENT_IDS.map((id) => `api-test-${id}`),
@@ -692,6 +1222,22 @@ test('builderella.toml defines portable component recipes with valid literal exi
     const recipe = recipes.get(`api-test-${id}`)
     assert.ok(recipe.steps.some((step) => step.run === `pnpm --filter @nessie/api exec node scripts/run-api-component.mjs ${id}`),
       `api-test-${id} must invoke run-api-component.mjs ${id}`)
+  }
+
+  for (const id of WORKER_COMPONENT_IDS) {
+    const recipe = recipes.get(`worker-test-${id}`)
+    assert.equal(recipe.cpu, '4', `worker-test-${id} must declare cpu = 4`)
+    assert.equal(recipe.memory, '8GiB', `worker-test-${id} must declare memory = "8GiB"`)
+    assert.ok(recipe.steps.some((step) => step.run === `node worker/scripts/run-worker-component.mjs ${id}`),
+      `worker-test-${id} must invoke run-worker-component.mjs ${id}`)
+  }
+
+  for (const id of ADMIN_COMPONENT_IDS) {
+    const recipe = recipes.get(`admin-test-${id}`)
+    assert.equal(recipe.cpu, '4', `admin-test-${id} must declare cpu = 4`)
+    assert.equal(recipe.memory, '8GiB', `admin-test-${id} must declare memory = "8GiB"`)
+    assert.ok(recipe.steps.some((step) => step.run === `node admin/scripts/run-tests.mjs unit --component=${id}`),
+      `admin-test-${id} must invoke run-tests.mjs unit --component=${id}`)
   }
 })
 

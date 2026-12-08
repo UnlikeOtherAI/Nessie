@@ -1,9 +1,16 @@
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync, existsSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync, existsSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
-import { deployCompatibilityViolation, incompatibleClauses, splitStatements } from './lint-migrations.mjs'
+import {
+  changedMigrationsFromBase,
+  deployCompatibilityViolation,
+  incompatibleClauses,
+  splitStatements,
+} from './lint-migrations.mjs'
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url))
 const migrationsDir = join(repoRoot, 'api', 'prisma', 'migrations')
@@ -94,4 +101,51 @@ test('every manifest entry names a real migration and gives a reason', () => {
       `${entry.migration} has no migration directory; redeploy.sh would drain for it forever`,
     )
   }
+})
+
+test('changedMigrationsFromBase detects edits, untracked files, and renames in two batched git calls', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'lint-migrations-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
+
+  git('init')
+  git('config', 'user.name', 'Test User')
+  git('config', 'user.email', 'test@example.com')
+
+  const m1 = join(root, 'api/prisma/migrations/20260101000000_init')
+  const m2 = join(root, 'api/prisma/migrations/20260102000000_second')
+  const m3 = join(root, 'api/prisma/migrations/20260103000000_third')
+  mkdirSync(m1, { recursive: true })
+  mkdirSync(m2, { recursive: true })
+  writeFileSync(join(m1, 'migration.sql'), 'CREATE TABLE "a" ("id" TEXT);\n')
+  writeFileSync(join(m2, 'migration.sql'), 'CREATE TABLE "b" ("id" TEXT);\n')
+  git('add', '.')
+  git('commit', '-m', 'base migrations')
+  const baseSha = git('rev-parse', 'HEAD')
+
+  assert.deepEqual([...changedMigrationsFromBase(baseSha, { cwd: root })], [])
+
+  // New migration does not flag base migrations.
+  mkdirSync(m3, { recursive: true })
+  writeFileSync(join(m3, 'migration.sql'), 'CREATE TABLE "c" ("id" TEXT);\n')
+  git('add', 'api/prisma/migrations/20260103000000_third')
+  git('commit', '-m', 'new migration')
+  assert.deepEqual([...changedMigrationsFromBase(baseSha, { cwd: root })], ['20260103000000_third'])
+
+  // Unstaged edit to base m1 and untracked extra file inside base m2 are both detected.
+  writeFileSync(join(m1, 'migration.sql'), 'CREATE TABLE "a" ("id" INT);\n')
+  writeFileSync(join(m2, 'extra.sql'), '-- stray file\n')
+  assert.deepEqual(
+    [...changedMigrationsFromBase(baseSha, { cwd: root })].sort(),
+    ['20260101000000_init', '20260102000000_second', '20260103000000_third'],
+  )
+
+  // Reset m1/m2 then test git mv rename detection.
+  writeFileSync(join(m1, 'migration.sql'), 'CREATE TABLE "a" ("id" TEXT);\n')
+  rmSync(join(m2, 'extra.sql'))
+  git('mv', 'api/prisma/migrations/20260102000000_second', 'api/prisma/migrations/20260102999999_renamed')
+  assert.deepEqual(
+    [...changedMigrationsFromBase(baseSha, { cwd: root })].sort(),
+    ['20260102000000_second', '20260102999999_renamed', '20260103000000_third'],
+  )
 })

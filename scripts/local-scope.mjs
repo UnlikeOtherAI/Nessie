@@ -5,17 +5,26 @@
 // Maps git changes (committed since merge-base with origin/main or main, plus
 // staged, unstaged, and untracked edits) — or an explicit `--files` list — to:
 //   1. Affected pnpm workspace packages (via workspace dependency graph)
-//   2. Affected `@nessie/api` test components (via `resolveAffectedApiComponents`)
-//   3. Separate `admin/e2e/**` classification (never scheduled without `--ui` / `--e2e`)
-//   4. Phase 1 `^build` dependency closure for cached Turbo pre-builds
+//   2. Affected `@nessie/worker` 8 components (2 DB-free `unit-*` + 6 Postgres `db-*`)
+//   3. Affected `@nessie/admin` 6 unit components (via `resolveAffectedAdminComponents`)
+//   4. Affected `@nessie/api` 10 test components (via `resolveAffectedApiComponents`)
+//   5. Separate `admin/e2e/**` classification (never scheduled without `--ui` / `--e2e`)
+//   6. Phase 1 `^build` dependency closure for cached Turbo pre-builds
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, posix, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { ADMIN_COMPONENT_IDS, resolveAffectedAdminComponents } from './admin-components.mjs';
 import { API_COMPONENT_IDS, resolveAffectedApiComponents } from './api-components.mjs';
 import { expandExecutorChanges } from './executor-source.mjs';
+import {
+  WORKER_COMPONENT_IDS,
+  WORKER_DB_COMPONENT_IDS,
+  WORKER_UNIT_COMPONENT_IDS,
+  resolveAffectedWorkerComponents,
+} from './worker-components.mjs';
 
 const DEFAULT_REPO_ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 
@@ -43,7 +52,10 @@ const T3_SESSION_SOURCE_PREFIXES = [
 const SCRIPT_TEST_ALIASES = new Map([
   ['scripts/run-local-tests.mjs', 'scripts/local-scope.test.mjs'],
   ['scripts/with-turbo-cache.mjs', 'scripts/turbo-scoped.test.mjs'],
+  ['scripts/lint-repo-gates.mjs', 'scripts/lint-repo-gates.test.mjs'],
   ['api/scripts/run-api-component.mjs', 'scripts/api-components.test.mjs'],
+  ['worker/scripts/run-worker-component.mjs', 'scripts/worker-components.test.mjs'],
+  ['admin/scripts/run-tests.mjs', 'admin/scripts/run-tests.test.mjs'],
 ]);
 
 /** Normalize any repo-relative file path to POSIX separators without leading `./` or `/`. */
@@ -268,9 +280,19 @@ function isAdminE2eFile(file) {
   return file === 'admin/e2e' || file.startsWith('admin/e2e/');
 }
 
+function isWorkerOwnTestFile(file) {
+  return (file.startsWith('worker/src/') || file.startsWith('worker/test/')) && file.endsWith('.test.ts');
+}
+
 function isPureDocumentationFile(file) {
   if (file === SUPPORTED_APPS_JSON) return false;
   if (TEST_DOC_PREFIXES.some((prefix) => file.startsWith(prefix))) return false;
+  if (
+    file.startsWith('docs/')
+    && (resolveAffectedApiComponents([file]).length > 0 || resolveAffectedWorkerComponents([file]).length > 0)
+  ) {
+    return false;
+  }
   if (file.startsWith('docs/') || file.startsWith('archive/') || file.startsWith('memory/')) return true;
   if (file.startsWith('e2e/notes/') || file.startsWith('e2e/screenshots/')) return true;
   if (file.endsWith('.md') && !/(?:^|\/)(?:test|tests|fixtures|__fixtures__)\//.test(file)) return true;
@@ -304,6 +326,10 @@ function resolveRootScriptTests(repoRoot, files) {
   for (const file of files) {
     const alias = SCRIPT_TEST_ALIASES.get(file);
     if (alias && existsSync(join(repoRoot, alias))) tests.add(alias);
+    if (file === 'admin/scripts/run-tests.test.mjs' && existsSync(join(repoRoot, file))) {
+      tests.add(file);
+      continue;
+    }
     if (/^scripts\/[^/]+\.test\.mjs$/.test(file) && existsSync(join(repoRoot, file))) {
       tests.add(file);
       continue;
@@ -376,7 +402,7 @@ function collectUpstreamBuildPackages(consumers, workspace) {
 }
 
 /**
- * Resolve changed files into affected workspace packages, API components,
+ * Resolve changed files into affected workspace packages, worker/admin/API components,
  * isolated `admin/e2e/**` entries, and Phase 1 `^build` dependency closure.
  */
 export function resolveLocalScope({
@@ -401,6 +427,8 @@ export function resolveLocalScope({
   const affectedRootScriptTests = resolveRootScriptTests(repoRoot, nonE2eFiles);
 
   let affectedApiComponents = [];
+  let affectedWorkerComponents = [];
+  let affectedAdminComponents = [];
   const affectedPackageSet = new Set();
   let fullWorkspaceScope = false;
 
@@ -410,6 +438,8 @@ export function resolveLocalScope({
       if (pkg.hasTest) affectedPackageSet.add(pkg.name);
     }
     affectedApiComponents = [...API_COMPONENT_IDS];
+    affectedWorkerComponents = ws.byName.has('@nessie/worker') ? [...WORKER_COMPONENT_IDS] : [];
+    affectedAdminComponents = ws.byName.has('@nessie/admin') ? [...ADMIN_COMPONENT_IDS] : [];
   } else if (nonE2eFiles.length > 0) {
     const hasGlobalChange = nonE2eFiles.some(
       (file) => GLOBAL_WORKSPACE_FILES.has(file) || file.startsWith('api/prisma/'),
@@ -420,6 +450,8 @@ export function resolveLocalScope({
         if (pkg.hasTest) affectedPackageSet.add(pkg.name);
       }
       affectedApiComponents = [...API_COMPONENT_IDS];
+      affectedWorkerComponents = ws.byName.has('@nessie/worker') ? [...WORKER_COMPONENT_IDS] : [];
+      affectedAdminComponents = ws.byName.has('@nessie/admin') ? [...ADMIN_COMPONENT_IDS] : [];
     } else {
       const directPackages = new Set();
       for (const file of nonE2eFiles) {
@@ -438,25 +470,61 @@ export function resolveLocalScope({
           directPackages.add('@nessie/t3-session-source');
         }
         const owner = ws.packagesByDirDesc.find((pkg) => file === pkg.dir || file.startsWith(`${pkg.dir}/`));
-        if (owner) directPackages.add(owner.name);
+        if (owner) {
+          if (owner.name === '@nessie/worker' && isWorkerOwnTestFile(file)) continue;
+          directPackages.add(owner.name);
+        }
       }
 
       const reached = collectTransitiveDependents(directPackages, ws.dependentsOf);
       for (const pkgName of reached) {
-        if (pkgName === '@nessie/api') continue;
+        if (pkgName === '@nessie/api' || pkgName === '@nessie/worker') continue;
         if (ws.byName.get(pkgName)?.hasTest) affectedPackageSet.add(pkgName);
       }
 
       const componentCandidateFiles = nonE2eFiles.filter((file) => !isPureDocumentationFile(file));
-      affectedApiComponents = resolveAffectedApiComponents(componentCandidateFiles);
+
+      affectedWorkerComponents = resolveAffectedWorkerComponents(componentCandidateFiles);
+      if (reached.has('@nessie/worker') && affectedWorkerComponents.length === 0) {
+        affectedWorkerComponents = [...WORKER_COMPONENT_IDS];
+      }
+      if (affectedWorkerComponents.length > 0 && ws.byName.has('@nessie/worker')) {
+        affectedPackageSet.add('@nessie/worker');
+      }
+
+      const apiCandidateFiles = componentCandidateFiles.filter((file) => !isWorkerOwnTestFile(file));
+      affectedApiComponents = resolveAffectedApiComponents(apiCandidateFiles);
       if (reached.has('@nessie/api') && affectedApiComponents.length === 0) {
         affectedApiComponents = [...API_COMPONENT_IDS];
       }
       if (affectedApiComponents.length > 0 && ws.byName.has('@nessie/api')) {
         affectedPackageSet.add('@nessie/api');
       }
+
+      const shouldResolveAdmin = affectedPackageSet.has('@nessie/admin')
+        || componentCandidateFiles.some(
+          (file) => file.startsWith('admin/') || file === 'infrastructure/docker/admin-nginx.conf',
+        );
+      affectedAdminComponents = shouldResolveAdmin
+        ? resolveAffectedAdminComponents(componentCandidateFiles, { adminDir: join(repoRoot, 'admin') })
+        : [];
+      if (
+        affectedPackageSet.has('@nessie/admin')
+        && affectedAdminComponents.length === 0
+        && !componentCandidateFiles.every((file) => file.startsWith('admin/test/'))
+      ) {
+        affectedAdminComponents = [...ADMIN_COMPONENT_IDS];
+      }
+      if (affectedAdminComponents.length > 0 && ws.byName.has('@nessie/admin')) {
+        affectedPackageSet.add('@nessie/admin');
+      }
     }
   }
+
+  const workerUnitSet = new Set(WORKER_UNIT_COMPONENT_IDS);
+  const workerDbSet = new Set(WORKER_DB_COMPONENT_IDS);
+  const affectedWorkerUnitComponents = affectedWorkerComponents.filter((id) => workerUnitSet.has(id));
+  const affectedWorkerDbComponents = affectedWorkerComponents.filter((id) => workerDbSet.has(id));
 
   const affectedPackages = [...affectedPackageSet].sort();
   const hasAdminRelevance = all || affectedPackageSet.has('@nessie/admin') || adminE2eFiles.length > 0;
@@ -464,11 +532,14 @@ export function resolveLocalScope({
   const includeAdminE2e = Boolean(e2e && hasAdminRelevance);
 
   const buildConsumers = new Set(affectedPackages);
+  if (affectedWorkerComponents.length > 0) {
+    buildConsumers.add('@nessie/worker');
+  }
   if (includeAdminUi || includeAdminE2e) {
     buildConsumers.add('@nessie/admin');
   }
   const phase1BuildPackages = collectUpstreamBuildPackages(buildConsumers, ws);
-  const requiresDatabase = affectedPackageSet.has('@nessie/worker') || affectedApiComponents.length > 0;
+  const requiresDatabase = affectedWorkerDbComponents.length > 0 || affectedApiComponents.length > 0;
 
   return {
     baseRef,
@@ -481,6 +552,10 @@ export function resolveLocalScope({
     matchedAdminE2eScripts,
     affectedRootScriptTests,
     affectedPackages,
+    affectedWorkerComponents,
+    affectedWorkerUnitComponents,
+    affectedWorkerDbComponents,
+    affectedAdminComponents,
     affectedApiComponents,
     includeAdminUi,
     includeAdminE2e,
@@ -537,6 +612,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     } else {
       console.log(`Changed files (${scope.changedFiles.length}): ${scope.changedFiles.join(', ') || '(none)'}`);
       console.log(`Affected packages: ${scope.affectedPackages.join(', ') || '(none)'}`);
+      console.log(`Affected worker components: ${scope.affectedWorkerComponents.join(', ') || '(none)'}`);
+      console.log(`Affected admin components: ${scope.affectedAdminComponents.join(', ') || '(none)'}`);
       console.log(`Affected API components: ${scope.affectedApiComponents.join(', ') || '(none)'}`);
       console.log(`Admin e2e files (isolated): ${scope.adminE2eFiles.join(', ') || '(none)'}`);
       console.log(`Phase 1 ^build packages: ${scope.phase1BuildPackages.join(', ') || '(none)'}`);
