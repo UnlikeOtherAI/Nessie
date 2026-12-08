@@ -57,7 +57,8 @@ export type RunExecutionAgentLoopInput = {
      * stands: the crash checkpoint's watermark on a resume, else the window's
      * (`run-arrivals.ts`).
      */
-    conversation: { reader: ConversationReader; watermark: ConversationWatermark | null }
+    /** `clockShownAt` is null for a run resumed from its checkpoint, whose transcript holds an older clock. */
+    conversation: { reader: ConversationReader; watermark: ConversationWatermark | null; clockShownAt?: Date | null }
     // Caller-owned accumulator: every main-loop, sub-agent AND compaction
     // invocation is pushed here live, so the run's spend is attributable even if
     // the loop throws before returning (see run-job's failure path).

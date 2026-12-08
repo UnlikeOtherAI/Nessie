@@ -92,7 +92,7 @@
     "setForYou": "Per te è impostato dal lunedì al venerdì, dalle 9:00 alle 17:00. Puoi cambiarlo qui quando vuoi.",
     "from": "{{day}} dalle",
     "until": "{{day}} fino alle",
-    "zone": "Fuso orario",
+    "zone": "Il tuo fuso orario",
     "invalid": "Ogni giorno deve finire dopo l’inizio, e almeno un giorno deve essere lavorativo."
   },
   "timeOff": {

@@ -71,6 +71,20 @@
         "Nessie mostra les teves inicials si no es pot carregar la foto de perfil."
       ]
     },
+    "timeZone": {
+      "title": "La teva zona horària",
+      "text": [
+        "A <strong>Perfil</strong> → <strong>Com apareixes</strong>, <strong>La teva zona horària</strong> és la zona en què els teus agents llegeixen les hores. El teu horari de feina al <strong>Calendari</strong> també hi és. Es desa tan bon punt l’esculls."
+      ],
+      "items": [
+        "<strong>Automàtica</strong> — la zona del dispositiu que fas servir. Nessie la configura per tu i la canvia quan el dispositiu canvia de zona, per exemple quan viatges.",
+        "Qualsevol altra zona que esculls es manté fins que la canviïs, sigui on sigui el dispositiu.",
+        "Els agents veuen la data i l’hora actuals en la teva zona horària i quan es va enviar cada missatge, de manera que «a les 3 de la tarda» i «demà» volen dir les teves 3 de la tarda i el teu demà."
+      ],
+      "after": [
+        "Els propietaris i administradors poden definir una zona per defecte per a l’organització i per a cada equip a <strong>Admin</strong> → <strong>Organització</strong> → <strong>Perfil</strong> → <strong>Zona horària</strong>. S’aplica a qui no ha triat la seva i a la feina programada dels agents."
+      ]
+    },
     "calendar": {
       "title": "Què veu el teu equip del teu calendari",
       "text": [

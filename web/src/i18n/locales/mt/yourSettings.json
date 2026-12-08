@@ -71,6 +71,20 @@
         "Nessie juri l-inizjali tiegħek jekk ir-ritratt tal-profil tiegħek ma jkunx jista’ jitgħabba."
       ]
     },
+    "timeZone": {
+      "title": "Iż-żona taż-żmien tiegħek",
+      "text": [
+        "Taħt <strong>Profil</strong> → <strong>Kif tidher</strong>, <strong>Iż-żona taż-żmien tiegħek</strong> hija ż-żona li fiha l-aġenti tiegħek jaqraw il-ħinijiet. Il-ħinijiet tax-xogħol tiegħek fil-<strong>Kalendarju</strong> huma wkoll fiha. Tiġi ssejvjata hekk kif tagħżilha."
+      ],
+      "items": [
+        "<strong>Awtomatiku</strong> — iż-żona taż-żmien tal-apparat li qed tuża. Nessie jissettjaha għalik u jibdilha meta l-apparat jibdel iż-żona, pereżempju meta tivvjaġġa.",
+        "Kwalunkwe żona oħra li tagħżel tibqa' sakemm tibdilha, irrispettivament minn fejn ikun l-apparat.",
+        "L-aġenti jaraw id-data u l-ħin attwali fiż-żona taż-żmien tiegħek u meta ntbagħat kull messaġġ, għalhekk “fit-3 ta' waranofsinhar” u “għada” jfissru t-3 ta' waranofsinhar tiegħek u l-għada tiegħek."
+      ],
+      "after": [
+        "Is-sidien u l-amministraturi jistgħu jissettjaw żona predefinita għall-organizzazzjoni u għal kull tim taħt <strong>Admin</strong> → <strong>Organizzazzjoni</strong> → <strong>Profil</strong> → <strong>Żona taż-żmien</strong>. Tintuża għal min ma ssettjax tiegħu u għax-xogħol skedat tal-aġenti."
+      ]
+    },
     "calendar": {
       "title": "X’jara t-tim tiegħek mill-kalendarju tiegħek",
       "text": [

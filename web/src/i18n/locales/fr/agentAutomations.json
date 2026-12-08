@@ -73,7 +73,7 @@
   "chat": {
     "title": "Planifier depuis une conversation",
     "items": [
-      "Demandez à n’importe quel agent de faire quelque chose plus tard ou de façon répétée. Il vous demande votre fuseau horaire s’il ne le connaît pas.",
+      "Demandez à n’importe quel agent de faire quelque chose plus tard ou de façon répétée. Il lit les heures dans votre fuseau horaire, défini dans <strong>Vos paramètres</strong> → <strong>Profil</strong>.",
       "Pour un rappel ou une note d’équipe, donnez le texte exact, la destination, l’heure et le fuseau horaire. Par exemple, demandez-lui de publier « Please send your updates » ici chaque vendredi à 15:00 Europe/London. Tout le monde dans un canal partagé reçoit le même message au même moment.",
       "Demandez « what have you scheduled? » pour vérifier le texte enregistré et la prochaine livraison. Les planifications apparaissent aussi sous les déclencheurs de l’agent. Pour changer la formulation d’un message exact, demandez à l’agent d’annuler et d’enregistrer le remplacement."
     ]

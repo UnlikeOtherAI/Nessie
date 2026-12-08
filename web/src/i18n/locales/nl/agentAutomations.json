@@ -73,7 +73,7 @@
   "chat": {
     "title": "Plannen vanuit een gesprek",
     "items": [
-      "Vraag elke agent iets later of herhaaldelijk te doen. Hij vraagt om je tijdzone als hij die niet kent.",
+      "Vraag elke agent iets later of herhaaldelijk te doen. Hij leest tijden in je tijdzone, ingesteld onder <strong>Jouw instellingen</strong> → <strong>Profiel</strong>.",
       "Geef voor een herinnering of teamnotitie de exacte tekst, bestemming, tijd en tijdzone op. Vraag bijvoorbeeld om hier elke vrijdag om 15:00 Europe/London “Please send your updates” te plaatsen. Iedereen in een gedeeld kanaal krijgt hetzelfde bericht op hetzelfde moment.",
       "Vraag “wat heb je gepland?” om de opgeslagen tekst en de volgende bezorging te controleren. De planningen staan ook onder de triggers van de agent. Wil je de tekst van een exact bericht wijzigen, vraag de agent dan om het te annuleren en de vervanging op te slaan."
     ]

@@ -139,7 +139,7 @@
       "steps": [
         "Avaa <strong>Clients</strong> ja paina kohtaa <strong>Yleiskatsaus</strong> kohdassa <strong>Kalenterit</strong>. Kohdassa <strong>Oma kalenteri</strong> paina <strong>Yhdistä Google Calendar</strong> tai <strong>Yhdistä Outlook</strong>, jotta myös oma aikasi näkyy. Tilisi on sen jälkeen listattu kohdassa <strong>Kalenterit</strong>: paina sitä avataksesi oman viikkosi.",
         "Valitse <strong>Päivä</strong> tai <strong>Viikko</strong>. Paina <strong>Kaikki</strong> valitaksesi näytettävät henkilöt tai paina nimeä nähdäksesi hänen viikkonsa.",
-        "Tarkista <strong>Sinun työaikasi</strong>. Ne alkavat oletuksena maanantaista perjantaihin klo 9.00–17.00: muuta kellonaikoja tai poista rastitus päivältä, jota et tee töitä. Lisää lomapäivät kohdassa <strong>Vapaa-aika</strong>.",
+        "Tarkista <strong>Sinun työaikasi</strong>. Ne alkavat oletuksena maanantaista perjantaihin klo 9.00–17.00: muuta kellonaikoja tai poista rastitus päivältä, jota et tee töitä. Lisää lomapäivät kohdassa <strong>Vapaa-aika</strong>. Työajat ovat aikavyöhykkeessäsi.",
         "Valitse palaverin kesto, <strong>30 min</strong>, <strong>1 h</strong> tai <strong>2 h</strong>, ja paina sitten vihreää palkkia kohdassa <strong>Vapaa kaikille</strong> tai paina <strong>Sovi palaveri</strong>.",
         "Anna palaverille otsikko, tarkista vieraat ja paina <strong>Luo ja kutsu</strong>. Palaveri menee omaan kalenteriisi, ja kalenterisi lähettää kutsut."
       ],

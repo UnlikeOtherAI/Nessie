@@ -92,7 +92,7 @@
     "setForYou": "Ils sont réglés pour vous du lundi au vendredi, de 9 h à 17 h. Modifiez-les ici quand vous voulez.",
     "from": "{{day}} à partir de",
     "until": "{{day}} jusqu’à",
-    "zone": "Fuseau horaire",
+    "zone": "Votre fuseau horaire",
     "invalid": "Chaque jour doit se terminer après son début, et au moins un jour doit être travaillé."
   },
   "timeOff": {

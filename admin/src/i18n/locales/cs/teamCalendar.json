@@ -94,7 +94,7 @@
     "setForYou": "Nastavili jsme vám pondělí až pátek od 9:00 do 17:00. Kdykoli si to tady můžete změnit.",
     "from": "{{day}} od",
     "until": "{{day}} do",
-    "zone": "Časové pásmo",
+    "zone": "Vaše časové pásmo",
     "invalid": "Každý den musí končit později, než začíná, a aspoň jeden den musí být pracovní."
   },
   "timeOff": {

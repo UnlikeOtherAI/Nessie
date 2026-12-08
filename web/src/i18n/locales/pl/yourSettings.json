@@ -71,6 +71,20 @@
         "Nessie wyświetla Twoje inicjały, jeśli nie można wczytać zdjęcia profilowego."
       ]
     },
+    "timeZone": {
+      "title": "Twoja strefa czasowa",
+      "text": [
+        "W sekcji <strong>Profil</strong> → <strong>Jak wyglądasz</strong> <strong>Twoja strefa czasowa</strong> to strefa, w której agenci odczytują godziny. Twoje godziny pracy w sekcji <strong>Kalendarz</strong> też są w tej strefie. Zapisuje się od razu po wybraniu."
+      ],
+      "items": [
+        "<strong>Automatycznie</strong> — strefa urządzenia, z którego korzystasz. Nessie ustawia ją za Ciebie i zmienia, gdy urządzenie zmieni strefę, na przykład w podróży.",
+        "Każda inna strefa, którą wybierzesz, zostaje, dopóki jej nie zmienisz, niezależnie od tego, gdzie jest urządzenie.",
+        "Agenci widzą bieżącą datę i godzinę w Twojej strefie czasowej oraz to, kiedy wysłano każdą wiadomość, więc „o 15:00” i „jutro” oznaczają Twoją 15:00 i Twoje jutro."
+      ],
+      "after": [
+        "Właściciele i administratorzy mogą ustawić domyślną strefę dla organizacji i dla każdego zespołu w sekcji <strong>Admin</strong> → <strong>Organizacja</strong> → <strong>Profil</strong> → <strong>Strefa czasowa</strong>. Obowiązuje ona osoby, które nie ustawiły własnej, oraz zaplanowaną pracę agentów."
+      ]
+    },
     "calendar": {
       "title": "Co zespół widzi z twojego kalendarza",
       "text": [

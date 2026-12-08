@@ -71,6 +71,20 @@
         "Nessie muestra tus iniciales si no se puede cargar tu foto de perfil."
       ]
     },
+    "timeZone": {
+      "title": "Tu zona horaria",
+      "text": [
+        "En <strong>Perfil</strong> → <strong>Cómo apareces</strong>, <strong>Tu zona horaria</strong> es la zona en la que tus agentes leen las horas. Tu horario de trabajo en el <strong>Calendario</strong> también está en ella. Se guarda en cuanto la eliges."
+      ],
+      "items": [
+        "<strong>Automática</strong> — la zona del dispositivo que estás usando. Nessie la configura por ti y la cambia cuando tu dispositivo cambia de zona, por ejemplo cuando viajas.",
+        "Cualquier otra zona que elijas se mantiene hasta que la cambies, esté donde esté tu dispositivo.",
+        "Los agentes ven la fecha y la hora actuales en tu zona horaria y cuándo se envió cada mensaje, así que «a las 3 de la tarde» y «mañana» significan tus 3 de la tarde y tu mañana."
+      ],
+      "after": [
+        "Los propietarios y administradores pueden fijar una zona predeterminada para la organización y para cada equipo en <strong>Admin</strong> → <strong>Organización</strong> → <strong>Perfil</strong> → <strong>Zona horaria</strong>. Se usa para quienes no han elegido la suya y para el trabajo programado de los agentes."
+      ]
+    },
     "calendar": {
       "title": "Qué ve tu equipo de tu calendario",
       "text": [

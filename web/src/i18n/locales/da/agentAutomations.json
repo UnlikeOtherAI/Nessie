@@ -73,7 +73,7 @@
   "chat": {
     "title": "Planlæg fra en samtale",
     "items": [
-      "Bed en hvilken som helst agent om at gøre noget senere eller gentagne gange. Den spørger efter din tidszone, hvis den ikke kender den.",
+      "Bed en hvilken som helst agent om at gøre noget senere eller gentagne gange. Den læser tidspunkter i din tidszone, som du angiver under <strong>Dine indstillinger</strong> → <strong>Profil</strong>.",
       "For en påmindelse eller en teamnote skal du angive den nøjagtige tekst, destinationen, tidspunktet og tidszonen. Bed f.eks. agenten om at skrive “Send jeres opdateringer” her hver fredag kl. 15.00 Europe/London. Alle i en delt kanal får samme opslag på samme tidspunkt.",
       "Spørg „hvad har du planlagt?“ for at se den gemte tekst og den næste levering. Planerne vises også under agentens triggere. Hvis du vil ændre ordlyden i en nøjagtig besked, skal du bede agenten om at annullere den og gemme erstatningen."
     ]

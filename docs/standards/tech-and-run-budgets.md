@@ -168,9 +168,15 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     puts the stable anchor first, then the conversation, then everything that
     is this run's alone — recalled memory, checkpoint notes, the clock, machine
     reach, the reply plan — then the delivery fact and the request. The trailing
-    clock preserves the exact run-preparation instant: rounding it down to the
-    hour made short relative schedules resolve into the past. It is labeled as
-    preparation time and remains outside the stable anchor and its cache key. Nothing
+    clock states the time in the zone the run keeps (its person's, else the
+    team's or organisation's default, else UTC), with the zone, its UTC offset
+    and the weekday, and preserves the exact run-preparation instant: rounding
+    it down to the hour made short relative schedules resolve into the past.
+    It is labeled as preparation time and remains outside the stable anchor and
+    its cache key. Every conversation turn's label carries its send time in
+    the same zone, a function of the message alone, so the cached conversation
+    still matches; a working run is told the time again, appended at the end,
+    once five minutes have passed ([person settings](person-settings.md#how-the-time-reaches-the-model)). Nothing
     that changes per run may sit in front of the conversation: recalled memory
     did, and no conversation ever matched a provider's prompt cache. The
     conversation itself is the newest 20 to 39 messages

@@ -73,7 +73,7 @@
   "chat": {
     "title": "Planuokite iš pokalbio",
     "items": [
-      "Paprašykite bet kurio agento ką nors atlikti vėliau ar kartojamai. Jei nežino jūsų laiko juostos, jis ją paklaus.",
+      "Paprašykite bet kurio agento ką nors atlikti vėliau ar kartojamai. Laiką jis skaito jūsų laiko juostoje, nustatytoje skiltyje <strong>Jūsų nustatymai</strong> → <strong>Profilis</strong>.",
       "Priminimui ar komandos pastabai pateikite tikslų tekstą, paskirties vietą, laiką ir laiko juostą. Pavyzdžiui, paprašykite čia kas penktadienį 15:00 Europe/London paskelbti „Prašome atsiųsti naujienas“. Visi bendro kanalo nariai tą patį įrašą gauna tuo pačiu metu.",
       "Paklauskite „ką suplanavai?“, kad patikrintumėte išsaugotą tekstą ir kitą pristatymą. Tvarkaraščiai taip pat rodomi agento paleidikliuose. Norėdami pakeisti tikslios žinutės formuluotę, paprašykite agento ją atšaukti ir išsaugoti pakaitalą."
     ]

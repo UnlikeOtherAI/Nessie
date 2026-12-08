@@ -8,8 +8,8 @@ import {
   parseTimeOff, TIME_OFF_MAX_ENTRIES, TIME_OFF_SETTING_KEY, TimeOffSchema, timeOffWithin, withTimeOffAdded,
 } from '../time-off.js'
 import {
-  defaultWorkingHours, parseWorkingHours, WORKING_HOURS_SETTING_KEY, WorkingHoursSchema, workingIntervals,
-  zonedInstant, zoneOffsetMinutes,
+  defaultWorkingHours, defaultWorkingWeek, parseWorkingHours, parseWorkingWeek, WORKING_HOURS_SETTING_KEY,
+  WorkingHoursSchema, workingIntervals, zonedInstant, zoneOffsetMinutes,
 } from '../working-hours.js'
 
 // Working hours, time off and when a group is free together
@@ -38,16 +38,20 @@ describe('working hours', () => {
     assert.equal(parseWorkingHours(undefined), null)
   })
 
-  it('are the person\'s own: no organisation or team row, no lock, no value that is not hours', () => {
-    const hours = defaultWorkingHours('Europe/London')
+  it('are the person\'s own: no organisation or team row, no lock, no value that is not a week', () => {
+    const week = defaultWorkingWeek()
     const write = (scope: 'organization' | 'team' | 'user', locked: boolean, value: unknown) =>
       personalOnlySettingRefusal({ key: WORKING_HOURS_SETTING_KEY, scope, locked, value })
-    assert.equal(write('user', false, hours), null)
+    assert.equal(write('user', false, week), null)
     assert.equal(write('user', false, null), null, 'clearing is allowed')
-    assert.equal(write('organization', false, hours)?.reason, 'scope')
-    assert.equal(write('team', false, hours)?.reason, 'scope')
-    assert.equal(write('user', true, hours)?.reason, 'scope')
+    assert.equal(write('organization', false, week)?.reason, 'scope')
+    assert.equal(write('team', false, week)?.reason, 'scope')
+    assert.equal(write('user', true, week)?.reason, 'scope')
     assert.equal(write('user', false, { timeZone: 'Europe/London' })?.reason, 'value')
+    // The zone is the person's time zone, held once: a week that carries its own is refused.
+    assert.equal(write('user', false, defaultWorkingHours('Europe/London'))?.reason, 'value')
+    assert.deepEqual(parseWorkingWeek(week), week)
+    assert.equal(parseWorkingWeek({ ...week, timeZone: 'Europe/London' }), null)
   })
 
   it('become instants in the person\'s zone, clipped to the range', () => {

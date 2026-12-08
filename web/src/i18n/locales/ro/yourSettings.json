@@ -71,6 +71,20 @@
         "Nessie îți afișează inițialele dacă fotografia de profil nu se poate încărca."
       ]
     },
+    "timeZone": {
+      "title": "Fusul dvs. orar",
+      "text": [
+        "În <strong>Profil</strong> → <strong>Cum apăreți</strong>, <strong>Fusul dvs. orar</strong> este fusul în care agenții dvs. citesc orele. Tot în el este și programul dvs. de lucru din <strong>Calendar</strong>. Se salvează imediat ce îl alegeți."
+      ],
+      "items": [
+        "<strong>Automat</strong> — fusul orar al dispozitivului pe care îl folosiți. Nessie îl setează pentru dvs. și îl schimbă când dispozitivul își schimbă fusul, de exemplu în călătorii.",
+        "Orice alt fus pe care îl alegeți rămâne până îl schimbați, oriunde ar fi dispozitivul.",
+        "Agenții văd data și ora curente în fusul dvs. orar și când a fost trimis fiecare mesaj, așa că „la ora 15” și „mâine” înseamnă ora 15 și ziua de mâine ale dvs."
+      ],
+      "after": [
+        "Proprietarii și administratorii pot seta un fus implicit pentru organizație și pentru fiecare echipă în <strong>Admin</strong> → <strong>Organizație</strong> → <strong>Profil</strong> → <strong>Fus orar</strong>. Se folosește pentru persoanele care nu și-au setat propriul fus și pentru munca programată a agenților."
+      ]
+    },
     "calendar": {
       "title": "Ce vede echipa din calendarul dvs.",
       "text": [

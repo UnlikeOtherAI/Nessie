@@ -71,6 +71,20 @@
         "Nessie affiche vos initiales si votre photo de profil ne peut pas être chargée."
       ]
     },
+    "timeZone": {
+      "title": "Votre fuseau horaire",
+      "text": [
+        "Dans <strong>Profil</strong> → <strong>Votre apparence</strong>, <strong>Votre fuseau horaire</strong> est le fuseau dans lequel vos agents lisent les heures. Vos heures de travail dans le <strong>Calendrier</strong> y sont aussi exprimées. Il est enregistré dès que vous le choisissez."
+      ],
+      "items": [
+        "<strong>Automatique</strong> — le fuseau de l’appareil que vous utilisez. Nessie le règle pour vous et le change quand votre appareil change de fuseau, par exemple en voyage.",
+        "Tout autre fuseau que vous choisissez reste jusqu’à ce que vous le changiez, où que soit votre appareil.",
+        "Les agents voient la date et l’heure actuelles dans votre fuseau horaire et l’heure d’envoi de chaque message : « à 15 h » et « demain » veulent donc dire votre 15 h et votre lendemain."
+      ],
+      "after": [
+        "Les propriétaires et administrateurs peuvent définir un fuseau par défaut pour l’organisation et pour chaque équipe dans <strong>Admin</strong> → <strong>Organisation</strong> → <strong>Profil</strong> → <strong>Fuseau horaire</strong>. Il s’applique aux personnes qui n’ont pas choisi le leur et au travail planifié des agents."
+      ]
+    },
     "calendar": {
       "title": "Ce que votre équipe voit de votre agenda",
       "text": [

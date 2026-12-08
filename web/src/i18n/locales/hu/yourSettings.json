@@ -71,6 +71,20 @@
         "A Nessie a monogramodat jeleníti meg, ha a profilképed nem tölthető be."
       ]
     },
+    "timeZone": {
+      "title": "Az Ön időzónája",
+      "text": [
+        "A <strong>Profil</strong> → <strong>Hogyan jelenik meg</strong> részben <strong>Az Ön időzónája</strong> az a zóna, amelyben az ügynökei az időpontokat értelmezik. Az Ön munkaideje a <strong>Naptár</strong> oldalon is ebben az időzónában van. Amint kiválasztja, mentésre kerül."
+      ],
+      "items": [
+        "<strong>Automatikus</strong> — az éppen használt eszköz időzónája. A Nessie beállítja Ön helyett, és módosítja, ha az eszköz időzónája megváltozik, például utazáskor.",
+        "Bármely más kiválasztott időzóna megmarad, amíg meg nem változtatja, bárhol is van az eszköz.",
+        "Az ügynökök az Ön időzónájában látják az aktuális dátumot és időt, valamint azt, hogy mikor küldték az egyes üzeneteket, így a „délután 3-kor” és a „holnap” az Ön délután 3 óráját és holnapját jelenti."
+      ],
+      "after": [
+        "A tulajdonosok és adminisztrátorok alapértelmezett időzónát állíthatnak be a szervezetnek és minden csapatnak itt: <strong>Admin</strong> → <strong>Szervezet</strong> → <strong>Profil</strong> → <strong>Időzóna</strong>. Ez azokra vonatkozik, akik nem állítottak be sajátot, valamint az ügynökök ütemezett munkájára."
+      ]
+    },
     "calendar": {
       "title": "Mit lát a csapata a naptárából",
       "text": [

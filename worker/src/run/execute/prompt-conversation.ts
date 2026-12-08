@@ -143,6 +143,11 @@ export type ConversationAdmission = {
   // vision-capable model. Omit it and turns still name their attachments.
   files?: FileService
   /**
+   * The zone the run keeps time in (`loadRunTimeZone`): every turn's label
+   * carries its send time on this clock. UTC when absent.
+   */
+  timeZone?: string
+  /**
    * Who the conversation is being assembled for. Required, not optional: a new
    * caller must decide rather than silently bypass the predicate. Autonomous
    * runs pass `{ kind: 'autonomous' }` and see only unrestricted turns.
@@ -316,7 +321,7 @@ export const admitConversationTurns = async (
         && 'orchestrationNotice' in message.metadata,
       authorAgentId: message.agentId,
       authorAgentName: message.agent?.name ?? null,
-      threadLabel: threadLabelOf(message),
+      threadLabel: threadLabelOf(message, input.timeZone),
       ...notes,
       ...authoringRequestNote(message.metadata, message.content, [
         notes.cardNote, trigger?.id === message.id ? selectedNote?.note : null,
@@ -486,7 +491,8 @@ export const renderSteeringTurns = async (
     investigationContext?: { sourceActor?: AuthorizedActionContext; threadId: string; channelId: string }
     files: FileService
     readPeople?: WorkerPersonReader
-    messages: ReadonlyArray<{ content: string; id: string; metadata?: unknown }>
+    /** `threadLabel`: when the steer was written, on the run's clock (`run-steering.ts`). */
+    messages: ReadonlyArray<{ content: string; id: string; metadata?: unknown; threadLabel?: string }>
     organizationId: string
   },
 ): Promise<Map<string, ProviderMessage>> => {
@@ -511,6 +517,7 @@ export const renderSteeringTurns = async (
     const notes = notesOf(message.id)
     turns.set(message.id, redactMessageContent(toPersonTurn({
       content: message.content, id: message.id, role: 'user', ...notes,
+      ...(message.threadLabel ? { threadLabel: message.threadLabel } : {}),
       ...(sink && selectedNote?.source ? { contextSourceReceipts: [sourceReceiptFromSink('investigation:' + message.id, sink)] } : {}),
       ...authoringRequestNote(message.metadata, message.content, [notes.cardNote, selectedNote?.note].filter(Boolean).join('\n')),
     }, 'steering_message')))

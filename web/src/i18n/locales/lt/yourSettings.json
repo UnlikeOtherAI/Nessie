@@ -71,6 +71,20 @@
         "Jei profilio nuotraukos nepavyksta įkelti, „Nessie“ rodo jūsų inicialus."
       ]
     },
+    "timeZone": {
+      "title": "Jūsų laiko juosta",
+      "text": [
+        "Skiltyje <strong>Profilis</strong> → <strong>Kaip atrodote</strong> <strong>Jūsų laiko juosta</strong> yra juosta, kurioje jūsų agentai skaito laiką. Joje yra ir jūsų darbo laikas skiltyje <strong>Kalendorius</strong>. Ji išsaugoma iškart, kai ją pasirenkate."
+      ],
+      "items": [
+        "<strong>Automatiškai</strong> — naudojamo įrenginio laiko juosta. Nessie ją nustato už jus ir pakeičia, kai įrenginys pakeičia laiko juostą, pavyzdžiui, keliaujant.",
+        "Bet kuri kita jūsų pasirinkta juosta lieka, kol jos nepakeisite, kad ir kur būtų įrenginys.",
+        "Agentai mato dabartinę datą ir laiką jūsų laiko juostoje ir kada buvo išsiųsta kiekviena žinutė, todėl „15 val.“ ir „rytoj“ reiškia jūsų 15 val. ir jūsų rytojų."
+      ],
+      "after": [
+        "Savininkai ir administratoriai gali nustatyti numatytąją laiko juostą organizacijai ir kiekvienai komandai skiltyje <strong>Admin</strong> → <strong>Organizacija</strong> → <strong>Profilis</strong> → <strong>Laiko juosta</strong>. Ji taikoma žmonėms, kurie nenustatė savosios, ir suplanuotam agentų darbui."
+      ]
+    },
     "calendar": {
       "title": "Ką jūsų komanda mato iš jūsų kalendoriaus",
       "text": [

@@ -71,6 +71,20 @@
         "Nessie visar dina initialer om din profilbild inte kan läsas in."
       ]
     },
+    "timeZone": {
+      "title": "Din tidszon",
+      "text": [
+        "Under <strong>Profil</strong> → <strong>Hur du visas</strong> är <strong>Din tidszon</strong> den zon som dina agenter läser tider i. Dina arbetstider i <strong>Kalender</strong> gäller också i den. Den sparas så fort du väljer den."
+      ],
+      "items": [
+        "<strong>Automatisk</strong> — tidszonen för enheten du använder. Nessie ställer in den åt dig och ändrar den när enheten byter tidszon, till exempel när du reser.",
+        "En annan tidszon som du väljer ligger kvar tills du ändrar den, var enheten än är.",
+        "Agenterna ser aktuellt datum och klockslag i din tidszon och när varje meddelande skickades, så ”klockan 15” och ”i morgon” betyder din klocka 15 och din morgondag."
+      ],
+      "after": [
+        "Ägare och administratörer kan ställa in en standardtidszon för organisationen och för varje team under <strong>Admin</strong> → <strong>Organisation</strong> → <strong>Profil</strong> → <strong>Tidszon</strong>. Den används för personer som inte har valt en egen och för schemalagt agentarbete."
+      ]
+    },
     "calendar": {
       "title": "Vad ditt team ser av din kalender",
       "text": [

@@ -166,6 +166,13 @@ uses for the rest: `AGENTS.md` carries the one-line invariant and points here;
   `userId` naming anybody but the caller
   ([person settings](person-settings.md)).
 
+- **A key with every level may still refuse a lock.** A person's time zone
+  (`clock.timeZone`) is set at the organisation and team as a default and at
+  the person as their own, and resolves through this cascade like any key;
+  `timeZoneSettingRefusal` refuses a lock at every level, because a zone says
+  where somebody keeps time, and refuses `followsDevice` above the person
+  ([person settings](person-settings.md#time-zone)).
+
 - **A write is audited, never the value.** `PUT /api/settings/scoped/:key`
   (`api/src/routes/scoped-settings.ts`) emits `setting.scoped.written` with
   which scope and level the write landed at and whether it was locked; the
