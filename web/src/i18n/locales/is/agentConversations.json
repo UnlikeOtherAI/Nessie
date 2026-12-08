@@ -253,7 +253,8 @@
     "notes": [
       "Hrátt hljóð frá hljóðnema og hátalara fer beint til OpenAI eða Google og er aldrei vistað né áframsent sem hljóð af Nessie.",
       "Bútar úr uppskrift berast í númeruðum skömmtum samkvæmt niðurhalsheimildum og varðveislureglum samtalsins.",
-      "Ef samband rofnar áður en síðasti skammtur er staðfestur geymir Nessie móttekinn texta og merkir skráningu og niðurhalsskrá sem ófullbúna."
+      "Ef samband rofnar áður en síðasti skammtur er staðfestur geymir Nessie móttekinn texta og merkir skráningu og niðurhalsskrá sem ófullbúna.",
+      "Símtal stendur á meðan inneign er til að greiða fyrir það. Ef hún klárast meðan á símtalinu stendur heyrir þú þrjú stutt píp um það bil mínútu fyrir lok, fulltrúinn kveður og símtalsskráin segir að inneignin hafi klárast."
     ]
   }
 }

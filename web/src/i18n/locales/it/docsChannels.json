@@ -110,7 +110,8 @@
     "after": [
       "Vengono elencati solo i numeri che puoi usare. Quando non ce ne sono, la finestra dice che un proprietario o un amministratore dell’organizzazione aggiunge numeri di telefono in <strong>Admin</strong> › <strong>Numeri di telefono</strong>.",
       "Un numero personale apre un elenco delle sue conversazioni, contrassegnate con <strong>Solo tu</strong>.",
-      "Gli SMS su un numero del team vengono pagati con i crediti prepagati del team. Il tuo server deve avere la messaggistica SMS configurata; se non l’ha, la finestra lo segnala."
+      "Gli SMS su un numero del team vengono pagati con i crediti prepagati del team. Il tuo server deve avere la messaggistica SMS configurata; se non l’ha, la finestra lo segnala.",
+      "Le chiamate su un numero del team sono pagate con i crediti prepagati del team e durano finché quei crediti le coprono, fino a quattro ore. Se i crediti si esauriscono, chi chiama sente tre brevi segnali acustici circa un minuto prima della fine, poi l’agente saluta. L’elenco <strong>Chiamate</strong> del numero mostra <strong>Terminata: crediti esauriti</strong>."
     ]
   },
   "whatsapp": {

@@ -110,7 +110,8 @@
     "after": [
       "Navode se samo brojevi koje smijete koristiti. Kad ih nema, dijalog kaže da vlasnik ili administrator organizacije dodaje telefonske brojeve pod <strong>Administracija</strong> › <strong>Telefonski brojevi</strong>.",
       "Osobni broj otvara popis svojih razgovora, označen s <strong>Samo vi</strong>.",
-      "Poruke na timskom broju plaćaju se iz unaprijed uplaćenih kredita tima. Vaš poslužitelj mora imati postavljeno slanje tekstualnih poruka; ako nema, dijalog to kaže."
+      "Poruke na timskom broju plaćaju se iz unaprijed uplaćenih kredita tima. Vaš poslužitelj mora imati postavljeno slanje tekstualnih poruka; ako nema, dijalog to kaže.",
+      "Pozivi na broju tima plaćaju se iz unaprijed plaćenih kredita tima i traju dok ih ti krediti pokrivaju, najviše četiri sata. Kad krediti ponestanu, pozivatelj otprilike minutu prije kraja čuje tri kratka zvučna signala, a zatim se agent pozdravi. Popis <strong>Pozivi</strong> za broj prikazuje <strong>Završeno: ponestalo je kredita</strong>."
     ]
   },
   "whatsapp": {

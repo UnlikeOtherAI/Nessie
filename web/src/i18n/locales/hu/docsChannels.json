@@ -110,7 +110,8 @@
     "after": [
       "Csak azok a számok jelennek meg, amelyeket használhat. Ha nincs ilyen, a párbeszédablak azt mondja, hogy a szervezet tulajdonosa vagy adminisztrátora az <strong>Admin</strong> › <strong>Telefonszámok</strong> alatt ad hozzá számokat.",
       "Személyes szám esetén megnyílik a beszélgetéseinek listája, <strong>Csak Ön</strong> jelzéssel.",
-      "A csapatszámon érkező SMS-ek díját a csapat előre fizetett kreditjeiből fedezik. A szervernek be kell lennie állítva az SMS-küldésre; ha nincs, a párbeszédablak ezt jelzi."
+      "A csapatszámon érkező SMS-ek díját a csapat előre fizetett kreditjeiből fedezik. A szervernek be kell lennie állítva az SMS-küldésre; ha nincs, a párbeszédablak ezt jelzi.",
+      "A csapat számán folytatott hívásokat a csapat előre fizetett kreditjeiből fizetik, és addig tartanak, amíg a kredit fedezi őket, legfeljebb négy óráig. Ha a kredit elfogy, a hívó körülbelül egy perccel a vége előtt három rövid sípszót hall, majd az ügynök elköszön. A szám <strong>Hívások</strong> listája ezt mutatja: <strong>Befejezve: elfogyott a kredit</strong>."
     ]
   },
   "whatsapp": {

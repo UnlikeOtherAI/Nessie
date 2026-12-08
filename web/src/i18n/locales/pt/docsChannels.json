@@ -110,7 +110,8 @@
     "after": [
       "Só são listados os números que pode usar. Quando não há nenhum, o diálogo indica que um proprietário ou administrador da organização adiciona números de telemóvel em <strong>Admin</strong> › <strong>Números de telemóvel</strong>.",
       "Um número pessoal abre uma lista das suas conversas, marcadas com <strong>Só você</strong>.",
-      "As mensagens num número de equipa são pagas com os créditos pré-pagos da equipa. O seu servidor tem de ter o envio de mensagens de texto configurado; se não tiver, o diálogo indica-o."
+      "As mensagens num número de equipa são pagas com os créditos pré-pagos da equipa. O seu servidor tem de ter o envio de mensagens de texto configurado; se não tiver, o diálogo indica-o.",
+      "As chamadas num número da equipa são pagas com os créditos pré-pagos da equipa e duram enquanto esses créditos as cobrirem, até quatro horas. Se os créditos acabarem, quem liga ouve três bipes curtos cerca de um minuto antes do fim e depois o agente despede-se. A lista <strong>Chamadas</strong> do número mostra <strong>Terminada: créditos esgotados</strong>."
     ]
   },
   "whatsapp": {

@@ -253,7 +253,8 @@
     "notes": [
       "Rå lyd fra mikrofon og højttaler sendes direkte til OpenAI eller Google og gemmes eller videresendes aldrig som lyd af Nessie.",
       "Transskriptuddrag gemmes i nummererede batches og følger samtalens normale adgangs- og opbevaringsregler.",
-      "Hvis forbindelsen afbrydes før sidste batch bekræftes, bevarer Nessie den modtagne tekst og markerer opkaldsloggen og filen som delvis."
+      "Hvis forbindelsen afbrydes før sidste batch bekræftes, bevarer Nessie den modtagne tekst og markerer opkaldsloggen og filen som delvis.",
+      "Et opkald varer, så længe der er kreditter til at betale for det. Hvis de slipper op under opkaldet, hører du tre korte bip cirka et minut før slutningen, agenten siger farvel, og opkaldsposten viser, at kreditterne slap op."
     ]
   }
 }

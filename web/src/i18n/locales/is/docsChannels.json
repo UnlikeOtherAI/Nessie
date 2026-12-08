@@ -110,7 +110,8 @@
     "after": [
       "Aðeins númer sem þú mátt nota eru skráð. Þegar engin eru til segir glugginn að eigandi eða stjórnandi stofnunarinnar bæti við símanúmerum undir <strong>Stjórnun</strong> › <strong>Símanúmer</strong>.",
       "Persónulegt númer opnar lista yfir samtöl þess, merkt <strong>Aðeins þú</strong>.",
-      "Textaskilaboð á teymisnúmeri eru greidd af fyrirframgreiddum einingum teymisins. Þjónninn þinn verður að hafa textaskilaboð sett upp; ef hann hefur það ekki segir glugginn það."
+      "Textaskilaboð á teymisnúmeri eru greidd af fyrirframgreiddum einingum teymisins. Þjónninn þinn verður að hafa textaskilaboð sett upp; ef hann hefur það ekki segir glugginn það.",
+      "Símtöl í númer teymisins eru greidd af fyrirframgreiddri inneign teymisins og standa á meðan inneignin dugar, í mesta lagi fjórar klukkustundir. Þegar inneignin klárast heyrir sá sem hringir þrjú stutt píp um það bil mínútu fyrir lok og síðan kveður fulltrúinn. Listinn <strong>Símtöl</strong> fyrir númerið sýnir <strong>Lokið: inneign kláraðist</strong>."
     ]
   },
   "whatsapp": {

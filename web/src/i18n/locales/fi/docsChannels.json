@@ -110,7 +110,8 @@
     "after": [
       "Vain numerot, joita saat käyttää, luetellaan. Jos niitä ei ole, valintaikkuna kertoo, että organisaation omistaja tai ylläpitäjä lisää puhelinnumeroita kohdassa <strong>Ylläpito</strong> › <strong>Puhelinnumerot</strong>.",
       "Henkilökohtainen numero avaa luettelon sen keskusteluista, merkittynä <strong>Vain sinä</strong>.",
-      "Tiimin numeron tekstiviestit maksetaan tiimin ennakkoon ostetuilla krediiteillä. Palvelimellasi on oltava tekstiviestien lähetys käytössä; jos ei ole, valintaikkuna kertoo sen."
+      "Tiimin numeron tekstiviestit maksetaan tiimin ennakkoon ostetuilla krediiteillä. Palvelimellasi on oltava tekstiviestien lähetys käytössä; jos ei ole, valintaikkuna kertoo sen.",
+      "Tiimin numeron puhelut maksetaan tiimin ennakkoon maksetuilla krediiteillä, ja ne kestävät niin kauan kuin krediitit riittävät, enintään neljä tuntia. Kun krediitit loppuvat, soittaja kuulee noin minuuttia ennen loppua kolme lyhyttä piippausta, minkä jälkeen agentti hyvästelee. Numeron <strong>Puhelut</strong>-luettelossa näkyy <strong>Päättynyt: krediitit loppuivat</strong>."
     ]
   },
   "whatsapp": {

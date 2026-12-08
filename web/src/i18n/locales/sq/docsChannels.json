@@ -110,7 +110,8 @@
     "after": [
       "Listohen vetëm numrat që mund t’i përdorni. Kur nuk ka asnjë, dialogu thotë se një pronar ose administrator i organizatës shton numrat e telefonit te <strong>Admin</strong> › <strong>Numrat e telefonit</strong>.",
       "Një numër personal hap një listë të bisedave të tij, të shënuara me <strong>Vetëm ju</strong>.",
-      "Mesazhet tekst në një numër ekipi paguhen nga kreditet paraprake të ekipit. Serveri juaj duhet të ketë konfiguruar dërgimin e mesazheve tekst; nëse nuk e ka, dialogu e thotë këtë."
+      "Mesazhet tekst në një numër ekipi paguhen nga kreditet paraprake të ekipit. Serveri juaj duhet të ketë konfiguruar dërgimin e mesazheve tekst; nëse nuk e ka, dialogu e thotë këtë.",
+      "Telefonatat në një numër të ekipit paguhen nga kreditet e parapaguara të ekipit dhe zgjasin për sa kohë i mbulojnë ato kredite, deri në katër orë. Kur kreditet mbarojnë, telefonuesi dëgjon tri bip-e të shkurtra rreth një minutë para fundit, pastaj agjenti përshëndetet. Lista <strong>Telefonatat</strong> e numrit tregon <strong>Përfundoi: kreditet mbaruan</strong>."
     ]
   },
   "whatsapp": {

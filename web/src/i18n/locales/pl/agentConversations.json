@@ -253,7 +253,8 @@
     "notes": [
       "Surowy dźwięk z mikrofonu i głośnika trafia bezpośrednio do OpenAI lub Google i nigdy nie jest zapisywany ani przesyłany jako dźwięk przez Nessie.",
       "Fragmenty transkrypcji są przesyłane w numerowanych partiach zgodnie z uprawnieniami do pobierania i okresem przechowywania rozmowy.",
-      "Jeśli połączenie zostanie przerwane przed potwierdzeniem ostatniej partii, Nessie zachowuje otrzymany tekst i oznacza zapis oraz plik jako częściowe."
+      "Jeśli połączenie zostanie przerwane przed potwierdzeniem ostatniej partii, Nessie zachowuje otrzymany tekst i oznacza zapis oraz plik jako częściowe.",
+      "Rozmowa trwa tak długo, jak długo są kredyty na jej opłacenie. Jeśli skończą się w trakcie rozmowy, mniej więcej minutę przed końcem usłyszysz trzy krótkie sygnały, agent się pożegna, a zapis rozmowy poda, że skończyły się kredyty."
     ]
   }
 }

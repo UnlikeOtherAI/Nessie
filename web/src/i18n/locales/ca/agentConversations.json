@@ -253,7 +253,8 @@
     "notes": [
       "L’àudio en brut del micròfon i de l’altaveu s’envia directament a OpenAI o Google i Nessie no el desa ni el retransmet mai com a àudio.",
       "Els fragments de transcripció arriben a la conversa en lots numerats i segueixen els permisos de descàrrega i la retenció de la conversa.",
-      "Si la connexió cau abans de confirmar l’últim lot, Nessie conserva el text rebut i marca el registre i el fitxer descarregable com a parcials."
+      "Si la connexió cau abans de confirmar l’últim lot, Nessie conserva el text rebut i marca el registre i el fitxer descarregable com a parcials.",
+      "Una trucada dura mentre hi hagi crèdits per pagar-la. Si s’acaben durant la trucada, sentireu tres xiulets curts aproximadament un minut abans del final, l’agent s’acomiadarà i el registre de la trucada indicarà que s’han acabat els crèdits."
     ]
   }
 }

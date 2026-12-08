@@ -110,7 +110,8 @@
     "after": [
       "Navedene so samo številke, ki jih smete uporabljati. Če ni nobene, pogovorno okno pove, da lastnik ali skrbnik organizacije dodaja telefonske številke pod <strong>Admin</strong> › <strong>Telefonske številke</strong>.",
       "Osebna številka odpre seznam njenih pogovorov, označenih z <strong>Samo vi</strong>.",
-      "SMS-i na ekipni številki se plačujejo iz predplačniških kreditov ekipe. Vaš strežnik mora imeti nastavljeno pošiljanje sporočil; če ga nima, pogovorno okno to pove."
+      "SMS-i na ekipni številki se plačujejo iz predplačniških kreditov ekipe. Vaš strežnik mora imeti nastavljeno pošiljanje sporočil; če ga nima, pogovorno okno to pove.",
+      "Klici na številko ekipe se plačujejo iz predplačanega dobroimetja ekipe in trajajo, dokler ga je dovolj, največ štiri ure. Ko dobroimetje poide, klicatelj približno minuto pred koncem zasliši tri kratke piske, nato se agent poslovi. Seznam <strong>Klici</strong> številke prikaže <strong>Končano: dobroimetje je pošlo</strong>."
     ]
   },
   "whatsapp": {

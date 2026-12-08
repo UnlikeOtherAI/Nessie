@@ -253,7 +253,8 @@
     "notes": [
       "L-awdjo mhux ipproċessat tal-mikrofonu u l-ispiker imur direttament lil OpenAI jew Google u qatt ma jinħażen jew jiġi mgħoddi bħala awdjo minn Nessie.",
       "Il-frammenti tat-traskrizzjoni jintbagħtu f’lottijiet innumerati skont il-permessi tat-tniżżil u l-politika taż-żamma tal-konverżazzjoni.",
-      "Jekk il-konnessjoni taqa’ qabel ma jiġi kkonfermat l-aħħar lott, Nessie jżomm it-test li wasal u jimmarka r-rekord u l-fajl bħala parzjali."
+      "Jekk il-konnessjoni taqa’ qabel ma jiġi kkonfermat l-aħħar lott, Nessie jżomm it-test li wasal u jimmarka r-rekord u l-fajl bħala parzjali.",
+      "Sejħa ddum sakemm ikun hemm krediti biex titħallas. Jekk jispiċċaw waqt is-sejħa, madwar minuta qabel it-tmiem tisma’ tliet beeps qosra, l-aġent isellem u r-rekord tas-sejħa jgħid li l-krediti spiċċaw."
     ]
   }
 }

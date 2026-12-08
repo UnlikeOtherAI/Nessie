@@ -253,7 +253,8 @@
     "notes": [
       "A mikrofon és a hangszóró nyers hangja közvetlenül az OpenAI-hoz vagy a Google-höz jut el, és a Nessie soha nem tárolja hangként.",
       "Az átirat sorszámozott csomagokban érkezik a beszélgetésbe, annak letöltési és megőrzési szabályai szerint.",
-      "Ha a kapcsolat megszakad az utolsó csomag visszaigazolása előtt, a Nessie megőrzi az addigi szöveget, és részlegesnek jelöli a hívásrekordot és a letölthető fájlt."
+      "Ha a kapcsolat megszakad az utolsó csomag visszaigazolása előtt, a Nessie megőrzi az addigi szöveget, és részlegesnek jelöli a hívásrekordot és a letölthető fájlt.",
+      "Egy hívás addig tart, amíg van kredit a kifizetésére. Ha a hívás közben elfogy, körülbelül egy perccel a vége előtt három rövid sípszót hall, az ügynök elköszön, és a hívásrekord jelzi, hogy elfogyott a kredit."
     ]
   }
 }

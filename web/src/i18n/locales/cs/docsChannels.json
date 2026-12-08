@@ -110,7 +110,8 @@
     "after": [
       "Zobrazují se jen čísla, která smíte používat. Když žádná nejsou, dialog řekne, že vlastník nebo správce organizace přidává telefonní čísla v <strong>Správa</strong> › <strong>Telefonní čísla</strong>.",
       "Osobní číslo otevře seznam svých konverzací, označených <strong>Jen vy</strong>.",
-      "Zprávy na týmové číslo se platí z předplacených kreditů týmu. Váš server musí mít nastavené posílání textových zpráv; pokud ne, dialog to řekne."
+      "Zprávy na týmové číslo se platí z předplacených kreditů týmu. Váš server musí mít nastavené posílání textových zpráv; pokud ne, dialog to řekne.",
+      "Hovory na týmovém čísle se platí z předplacených kreditů týmu a trvají, dokud je kredity pokryjí, nejvýše čtyři hodiny. Když kredity dojdou, volající asi minutu před koncem uslyší tři krátká pípnutí a agent se pak rozloučí. Seznam <strong>Hovory</strong> u čísla ukáže <strong>Ukončeno: došly kredity</strong>."
     ]
   },
   "whatsapp": {

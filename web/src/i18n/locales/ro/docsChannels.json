@@ -110,7 +110,8 @@
     "after": [
       "Sunt listate doar numerele pe care le puteți folosi. Când nu există niciunul, dialogul spune că un proprietar sau administrator al organizației adaugă numere de telefon în <strong>Admin</strong> › <strong>Numere de telefon</strong>.",
       "Un număr personal deschide o listă cu conversațiile lui, marcate cu <strong>Doar dvs.</strong>",
-      "SMS-urile de pe un număr al echipei se plătesc din creditele prepaid ale echipei. Serverul dvs. trebuie să aibă configurată mesageria text; dacă nu are, dialogul o spune."
+      "SMS-urile de pe un număr al echipei se plătesc din creditele prepaid ale echipei. Serverul dvs. trebuie să aibă configurată mesageria text; dacă nu are, dialogul o spune.",
+      "Apelurile pe un număr al echipei sunt plătite din creditele preplătite ale echipei și durează cât timp aceste credite le acoperă, până la patru ore. Când creditele se termină, apelantul aude trei bipuri scurte cu aproximativ un minut înainte de final, apoi agentul își ia la revedere. Lista <strong>Apeluri</strong> a numărului afișează <strong>Încheiat: s-au terminat creditele</strong>."
     ]
   },
   "whatsapp": {

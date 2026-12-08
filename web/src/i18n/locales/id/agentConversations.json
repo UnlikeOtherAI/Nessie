@@ -253,7 +253,8 @@
     "notes": [
       "Audio mentah mikrofon dan speaker dikirim langsung ke OpenAI atau Google dan tidak pernah disimpan atau diteruskan sebagai audio oleh Nessie.",
       "Potongan transkrip dikirim dalam batch bernomor dan mengikuti izin unduhan serta kebijakan retensi percakapan.",
-      "Jika koneksi terputus sebelum batch terakhir dikonfirmasi, Nessie menyimpan teks yang sudah diterima dan menandai catatan serta berkasnya sebagai parsial."
+      "Jika koneksi terputus sebelum batch terakhir dikonfirmasi, Nessie menyimpan teks yang sudah diterima dan menandai catatan serta berkasnya sebagai parsial.",
+      "Panggilan berlangsung selama masih ada kredit untuk membayarnya. Jika kredit habis selama panggilan, Anda akan mendengar tiga bunyi bip singkat sekitar satu menit sebelum berakhir, agen akan berpamitan, dan catatan panggilan akan menyebutkan bahwa kredit telah habis."
     ]
   }
 }

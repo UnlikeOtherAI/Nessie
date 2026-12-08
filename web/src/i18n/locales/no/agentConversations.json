@@ -253,7 +253,8 @@
     "notes": [
       "Ubehandlet lyd fra mikrofon og høyttaler sendes direkte til OpenAI eller Google og blir aldri lagret eller videresendt som lyd av Nessie.",
       "Transkripsjonsdeler sendes i nummererte puljer i tråd med samtalens tilgangs- og lagringsregler.",
-      "Hvis forbindelsen faller ut før siste pulje blir bekreftet, tar Nessie vare på mottatt tekst og merker loggen og filen som delvis."
+      "Hvis forbindelsen faller ut før siste pulje blir bekreftet, tar Nessie vare på mottatt tekst og merker loggen og filen som delvis.",
+      "En samtale varer så lenge det finnes kreditter til å betale for den. Hvis de går tom under samtalen, hører du tre korte pip omtrent ett minutt før slutten, agenten sier ha det, og samtaleposten viser at kredittene gikk tom."
     ]
   }
 }

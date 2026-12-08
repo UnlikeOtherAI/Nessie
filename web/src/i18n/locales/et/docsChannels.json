@@ -110,7 +110,8 @@
     "after": [
       "Loetletakse ainult numbrid, mida tohid kasutada. Kui neid pole, ütleb dialoog, et organisatsiooni omanik või administraator lisab telefoninumbreid jaotises <strong>Admin</strong> › <strong>Telefoninumbrid</strong>.",
       "Isiklik number avab loendi selle vestlustest, märgitud sõnadega <strong>Ainult sina</strong>.",
-      "Meeskonna numbri SMS-id makstakse meeskonna ettemakstud krediitidest. Sinu serveris peab tekstisõnumite saatmine olema seadistatud; kui ei ole, ütleb dialoog seda."
+      "Meeskonna numbri SMS-id makstakse meeskonna ettemakstud krediitidest. Sinu serveris peab tekstisõnumite saatmine olema seadistatud; kui ei ole, ütleb dialoog seda.",
+      "Meeskonna numbri kõnede eest makstakse meeskonna ettemakstud krediidist ja need kestavad seni, kuni krediiti jätkub, kõige rohkem neli tundi. Kui krediit saab otsa, kuuleb helistaja umbes minut enne lõppu kolme lühikest piiksu ja seejärel jätab agent hüvasti. Numbri loendis <strong>Kõned</strong> on kirjas <strong>Lõpetatud: krediit sai otsa</strong>."
     ]
   },
   "whatsapp": {

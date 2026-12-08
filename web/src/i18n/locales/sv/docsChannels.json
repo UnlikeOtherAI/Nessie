@@ -110,7 +110,8 @@
     "after": [
       "Bara nummer du får använda visas. När det inte finns några visar dialogen att en ägare eller administratör för organisationen lägger till telefonnummer under <strong>Admin</strong> › <strong>Telefonnummer</strong>.",
       "Ett personligt nummer öppnar en lista över dess samtal, markerade med <strong>Endast du</strong>.",
-      "Sms på ett teamnummer betalas med teamets förbetalda krediter. Din server måste ha sms konfigurerat; om den inte har det säger dialogen det."
+      "Sms på ett teamnummer betalas med teamets förbetalda krediter. Din server måste ha sms konfigurerat; om den inte har det säger dialogen det.",
+      "Samtal på ett teamnummer betalas med teamets förbetalda krediter och pågår så länge krediterna räcker, högst fyra timmar. När krediterna tar slut hör den som ringer tre korta pip ungefär en minut före slutet, och sedan säger agenten hej då. Numrets lista <strong>Samtal</strong> visar <strong>Avslutat: krediterna tog slut</strong>."
     ]
   },
   "whatsapp": {

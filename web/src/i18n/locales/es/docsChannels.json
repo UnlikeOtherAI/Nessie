@@ -110,7 +110,8 @@
     "after": [
       "Solo aparecen los números que puedes usar. Cuando no hay ninguno, el cuadro indica que un propietario o administrador de la organización añade números de teléfono en <strong>Admin</strong> › <strong>Números de teléfono</strong>.",
       "Un número personal abre una lista de sus conversaciones, marcadas con <strong>Solo tú</strong>.",
-      "Los SMS de un número del equipo se pagan con los créditos prepago del equipo. Tu servidor debe tener configurada la mensajería de texto; si no es así, el cuadro lo indica."
+      "Los SMS de un número del equipo se pagan con los créditos prepago del equipo. Tu servidor debe tener configurada la mensajería de texto; si no es así, el cuadro lo indica.",
+      "Las llamadas a un número del equipo se pagan con los créditos prepagados del equipo y duran mientras esos créditos las cubran, hasta cuatro horas. Si los créditos se agotan, quien llama oye tres pitidos cortos aproximadamente un minuto antes del final y después el agente se despide. La lista <strong>Llamadas</strong> del número muestra <strong>Finalizada: se agotaron los créditos</strong>."
     ]
   },
   "whatsapp": {

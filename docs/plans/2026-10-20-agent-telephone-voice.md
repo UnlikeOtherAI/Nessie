@@ -734,9 +734,12 @@ explicitly request a domestic outbound call with `POST` to that path using
 permission, entitled Ledger discovery and UOA prepaid admission precede the
 one-shot Twilio dispatch. An uncertain dispatch is never automatically redialed.
 The inbound registered caller path can issue a single-use media lease only after
-its paid admission. Call duration is bounded to at most four minutes and the
-remaining caller admission lifetime. Provider-enforced cutoff and UOA tariff
-configuration remain prerequisites enforced by the upstream paid contract.
+its paid admission. Call duration is the longest prepaid reservation the
+credits cover, up to Twilio's four hours; the caller's authority is rechecked
+live rather than bounded by the first admission's lifetime (see
+[what ends a call](../standards/voice-calling.md#what-ends-a-call)).
+Provider-enforced cutoff and UOA tariff configuration remain prerequisites
+enforced by the upstream paid contract.
 
 An admitted owner or team member can seed their own recent private conversation
 with the selected agent and request older messages through the same disclosure
