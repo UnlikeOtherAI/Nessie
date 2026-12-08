@@ -135,6 +135,7 @@
       "Amit már elvégzett, az a beszélgetésben marad. Ha egy leállított vagy szüneteltetett futás értesítése a <strong>Folytatás</strong> lehetőséget kínálja, az ügynök ott folytatja, ahol abbahagyta."
     ],
     "busy": "Ha az MI-szolgáltatás túlterhelt ahhoz, hogy válaszoljon, az ügynök vár, majd ott folytatja, ahol abbahagyta: először egy perc múlva, aztán egyre hosszabb, legfeljebb tizenöt perces szünetek után. Közben továbbra is jelzi, hogy dolgozik. A leállítás gombbal fejezheti be; akkor áll le, amikor legközelebb folytatja.",
+    "stalled": "Az ügynök magától is szünetel, ha egy hosszú feladat elakad: háromszor egymás után megtelt és tömörült a munkakontextusa anélkül, hogy bármi újat mentett volna. Az értesítés ezt jelzi, a <strong>Folytatás</strong> vagy egy válasz pedig újraindítja a feladatot.",
     "document": "Amikor egy ügynök élőben ír egy dokumentumot, a dokumentumnak saját <strong>Leállítása</strong> van: <strong>Leállítás — semmi sem kerül mentésre</strong>. Az <strong>Elrejtés</strong> gomb a háttérben tovább íratja."
   },
   "approvals": {

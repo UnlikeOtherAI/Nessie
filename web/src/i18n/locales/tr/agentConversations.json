@@ -135,6 +135,7 @@
       "Zaten yaptığı işler sohbette kalır. Durdurulmuş ya da duraklatılmış bir çalıştırmanın bildiriminde <strong>Devam et</strong> sunulursa, ajan kaldığı yerden devam eder."
     ],
     "busy": "Yapay zekâ hizmeti yanıt veremeyecek kadar meşgulse ajan bekler ve ardından kaldığı yerden devam eder: önce bir dakika sonra, sonra on beş dakikaya kadar uzayan aralıklarla. Bu sırada çalıştığını göstermeye devam eder. Sonlandırmak için durdurma düğmesine basın; bir sonraki uyanışında durur.",
+    "stalled": "Uzun bir görev ilerlemeyi bıraktığında ajan kendiliğinden de duraklar: çalışma bağlamı üst üste üç kez doldu ve sıkıştırıldı, ama ajan yeni hiçbir şey kaydetmedi. Bildirim bunu söyler; <strong>Devam et</strong> ya da bir yanıt görevi yeniden başlatır.",
     "document": "Bir ajan bir belgeyi canlı olarak yazarken, belgenin kendi <strong>Durdur</strong> düğmesi vardır: <strong>Durdur — hiçbir şey kaydedilmez</strong>. <strong>Gizle</strong> ise yazmaya arka planda devam etmesini sağlar."
   },
   "approvals": {

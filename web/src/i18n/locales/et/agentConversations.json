@@ -135,6 +135,7 @@
       "Mida ta juba tegi, jääb vestlusse. Kui peatatud või pausitud käitusest teatav märguanne pakub <strong>Jätka</strong>, võtab agent töö sealt, kus ta peatus."
     ],
     "busy": "Kui tehisintellekti teenus on vastamiseks liiga hõivatud, agent ootab ja jätkab siis sealt, kus pooleli jäi: esmalt minuti pärast, siis üha pikemate pausidega kuni viieteistkümne minutini. Seni näitab ta endiselt, et töötab. Peatamisnupuga saate ta lõpetada; ta peatub, kui järgmine kord jätkab.",
+    "stalled": "Agent peatub ka ise, kui pikk ülesanne ei liigu enam edasi: kolm korda järjest täitus tema töökontekst ja see tihendati, ilma et ta oleks midagi uut salvestanud. Teade ütleb seda ning <strong>Jätka</strong> või vastus paneb ülesande uuesti käima.",
     "document": "Kui agent kirjutab dokumenti reaalajas, on dokumendil oma <strong>Peata</strong>: <strong>Peata — midagi ei salvestata</strong>. <strong>Peida</strong> jätab ta taustal kirjutama."
   },
   "approvals": {

@@ -135,6 +135,7 @@
       "Was er bereits getan hat, bleibt in der Unterhaltung erhalten. Bietet der Hinweis zu einem gestoppten oder pausierten Lauf <strong>Fortfahren</strong> an, setzt der Agent dort fort, wo er aufgehört hat."
     ],
     "busy": "Ist der KI-Dienst zu ausgelastet, um zu antworten, wartet der Agent und macht dann dort weiter, wo er war: zuerst nach einer Minute, dann nach immer längeren Pausen von bis zu fünfzehn Minuten. Solange zeigt er weiter an, dass er arbeitet. Mit der Stopp-Schaltfläche beenden Sie ihn; er hält an, sobald er das nächste Mal weiterläuft.",
+    "stalled": "Ein Agent pausiert auch von selbst, wenn eine lange Aufgabe nicht mehr vorankommt: Dreimal hintereinander war sein Arbeitskontext voll und wurde verdichtet, ohne dass er etwas Neues gespeichert hat. Der Hinweis sagt das, und <strong>Fortfahren</strong> oder eine Antwort nimmt die Aufgabe wieder auf.",
     "document": "Schreibt ein Agent gerade live in ein Dokument, besitzt das Dokument eine eigene Schaltfläche <strong>Stopp</strong>: <strong>Stopp – nichts wird gespeichert</strong>. <strong>Ausblenden</strong> lässt ihn im Hintergrund weiterschreiben."
   },
   "approvals": {

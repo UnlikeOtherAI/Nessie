@@ -830,12 +830,12 @@ invocation sink, checkpoint persistence, disclosure basis and durable state.
 The helper preserves complete tool groups, fences its rolling note and retains
 source URLs.
 
-Compaction runs automatically at the context threshold and when output admission
-requires more space. On the organisation's models it uses the run's utility
-model — the Low tier of the run's team, resolved through the installation's
-plan under the team's residency (`worker/src/run/execute/utility-model.ts`);
-on a person's own model it uses the run model. There is no lifetime compaction count cap; the existing iteration
-cooldown paces ordinary maintenance, and a context-capacity recovery can force it.
+When a run saves its work and condenses, and what survives, is in
+[context capacity](context-capacity.md#saving-and-condensing). The note is
+written by the run's utility model — the Low tier of the run's team
+(`worker/src/run/execute/utility-model.ts`), or the run model on a person's
+own model — and its input is bounded to that model's window. There is no
+lifetime compaction count.
 This is deliberately machine-only: no separate page, user action,
 or HTTP service is required. People receive the normal answer or saved checkpoint;
 the internal summary is context for the next inference.
