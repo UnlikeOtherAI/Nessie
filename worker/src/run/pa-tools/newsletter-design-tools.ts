@@ -120,7 +120,7 @@ export const runNewsletterDesignUseTool = async (
 ): Promise<ToolExecutionResult> => {
   const { baseRevision, campaignId, ...named } = UseInput.parse(input)
   const { member, scope } = await resolveNewsletterPerson(context)
-  await assertNewsletterWriteDestination(context, scope)
+  await assertNewsletterWriteDestination(context, scope, NEWSLETTER_DESIGN_USE_TOOL_ID)
   stampNewsletterRead(context, scope)
   const request = { ...named, language: named.language ?? await personUiLanguage(context.prisma, scope.userId) }
   try {
@@ -193,7 +193,7 @@ export const runNewsletterBrandUpdateTool = async (
 ): Promise<ToolExecutionResult> => {
   const brand = BrandInput.parse(input)
   const { member, scope } = await resolveNewsletterPerson(context)
-  await assertNewsletterWriteDestination(context, scope)
+  await assertNewsletterWriteDestination(context, scope, NEWSLETTER_BRAND_UPDATE_TOOL_ID)
   stampNewsletterRead(context, scope)
   try {
     const settings = await updateNewsletterSettings(context.prisma, scope, { brand })

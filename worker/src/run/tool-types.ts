@@ -134,8 +134,6 @@ export type BuiltinToolRuntimeContext = {
   ticketPublicationReceipt?: import('@nessie/team-admin').TicketPublicationReceipt
   /** Exact one-message disclosure share admitted by the run authorizer. */
   disclosureShareAuthorized?: true
-  /** Exact one-call CRM disclosure capability, never model arguments or message-share authority. */
-  crmWriteDisclosurePermit?: import('./execute/crm-write-disclosure.js').CrmWriteDisclosurePermit
   channel: {
     id: string
     organizationId: RunExecuteJobPayload['actorContext']['tenant']['organizationId']

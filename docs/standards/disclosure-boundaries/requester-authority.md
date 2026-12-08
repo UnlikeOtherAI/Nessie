@@ -32,11 +32,29 @@ audience is and a model's reading of the request do not enter it.
   `disclosure.write_release` (`outcome`, `reason`, the requester and the
   scopes), and returns silently when only the team's material was read.
 
-**Where it applies.** The Outbox (`clients_message_prepare` and
-`clients_message_revise`, [source admission](../clients-outbox.md#agent-tools)).
-The other team surfaces (outreach batches, tables, newsletters, Clients
-management, project writes) keep their current rules until each moves onto
-this module.
+**Where it applies.** Each surface's handler asks `assertRunWriteReleasable`
+with its own audience; the private-conversation gate leaves these tools to it.
+
+- The Outbox (`clients_message_prepare` and `clients_message_revise`,
+  [source admission](../clients-outbox.md#agent-tools)).
+- Outreach batches (`clients_batch_propose`, [outreach](../outreach.md)).
+- Tables (`table_*` writes and an import's start,
+  [team tables](../team-tables.md)). A project's table is read by that
+  project's readers, so the person asking must read the project too; what the
+  call reads itself (its filters' tables, an import's file) counts as read. A
+  private room the call reads but the run had not is an ordinary source the
+  person asking must be able to read, for the Personal Assistant as well.
+- Newsletters (every newsletter write, [newsletter](../newsletter.md)).
+- Clients changes the team reads (`clients_workspace_change`, CRM record,
+  schema and profile writes, outreach and template management, an email
+  account's settings, [CRM records](../clients-crm-records.md#agent-and-public-mcp-adapters)),
+  and a next step with no project ([client next steps](../client-next-steps.md)).
+
+Project writes (tickets, comments, a next step in a project) keep their
+current rules until they move onto this module. The Postgres proofs are
+`worker/test/db/requester-authority.test.ts` (the Outbox) and
+`worker/test/db/requester-authority-team-surfaces.test.ts` (the other team
+surfaces, a project's table among them).
 
 **The accepted risk.** A live requester's run can put anything that person can
 read onto a team surface, so content in the run's window can steer the model

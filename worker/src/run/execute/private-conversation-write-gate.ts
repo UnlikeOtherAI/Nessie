@@ -7,19 +7,8 @@ import {
   KELPIE_COLLECT_TOOL_ID,
   CLIENTS_REPLY_TOOL_ID,
   EMAIL_SEND_TOOL_ID,
-  NEWSLETTER_BRAND_UPDATE_TOOL_ID,
-  NEWSLETTER_CAMPAIGN_CREATE_TOOL_ID,
-  NEWSLETTER_CAMPAIGN_DUPLICATE_TOOL_ID,
-  NEWSLETTER_CAMPAIGN_RESEND_TOOL_ID,
-  NEWSLETTER_CAMPAIGN_UPDATE_TOOL_ID,
-  NEWSLETTER_CONTENT_EDIT_TOOL_ID,
-  NEWSLETTER_CONTENT_SET_TOOL_ID,
-  NEWSLETTER_CONTENT_START_TOOL_ID,
-  NEWSLETTER_DESIGN_USE_TOOL_ID,
-  NEWSLETTER_TEMPLATE_SAVE_TOOL_ID,
   SOCIAL_COMMENT_REPLY_TOOL_ID,
 } from '@nessie/runtime'
-import { CLIENTS_WORKSPACE_CHANGE_TOOL_ID, TABLE_WRITE_TOOL_IDS, isTableWriteCall } from '@nessie/schemas'
 
 import type { RunContext } from './types.js'
 import { blocksPrivateMcpDestination, privateSourcesAuthoredBy } from '../mcp-private-destination.js'
@@ -41,42 +30,22 @@ const UNSCOPED_CONTENT_SINKS = new Set([
   SOCIAL_COMMENT_REPLY_TOOL_ID,
   'workflow_create',
   'workflow_update',
-  // A newsletter is the whole team's to read, and once a person sends it, its list's.
-  NEWSLETTER_CAMPAIGN_CREATE_TOOL_ID,
-  NEWSLETTER_CAMPAIGN_DUPLICATE_TOOL_ID,
-  NEWSLETTER_CAMPAIGN_RESEND_TOOL_ID,
-  NEWSLETTER_CAMPAIGN_UPDATE_TOOL_ID,
-  NEWSLETTER_CONTENT_EDIT_TOOL_ID,
-  NEWSLETTER_CONTENT_SET_TOOL_ID,
-  NEWSLETTER_CONTENT_START_TOOL_ID,
-  NEWSLETTER_TEMPLATE_SAVE_TOOL_ID,
-  // A design's email, and the brand every team newsletter carries.
-  NEWSLETTER_DESIGN_USE_TOOL_ID,
-  NEWSLETTER_BRAND_UPDATE_TOOL_ID,
 ])
 
 /**
  * Basis-free writes into a wider audience that the person asking may make from
  * their own words: the gate lets them through only while
- * {@link requesterOwnsPrivateSources} holds, and the exact-request permit
- * (`crm-write-disclosure.ts`) then needs the model to judge that their raw
- * message asked for exactly this call. Without that permit each stays refused.
- * The Outbox is not here: its handler decides on requester authority
- * (`requester-authority.ts`), whoever wrote the private sources.
+ * {@link requesterOwnsPrivateSources} holds, and their handler's destination
+ * check still decides the write. The team surfaces are not here: the Outbox,
+ * outreach batches, tables, newsletters and Clients team writes decide in
+ * their handlers on requester authority (`requester-authority.ts`), whoever
+ * wrote the private sources.
  */
 const OWN_WORDS_EXPORT_TOOLS: ReadonlySet<string> = new Set([
   'kb_comment_add', 'kb_comment_reply', 'kb_note_add', 'ticket_create', 'ticket_update',
-  CLIENTS_WORKSPACE_CHANGE_TOOL_ID,
-  // A table is read by the whole team, or by everyone who reads its project.
-  ...TABLE_WRITE_TOOL_IDS,
 ])
-const CLIENT_TASK_WRITES = ['create', 'reschedule', 'complete', 'cancel']
 
-export const ownWordsExportTool = (toolName: string, args: Record<string, unknown> = {}): boolean =>
-  OWN_WORDS_EXPORT_TOOLS.has(toolName)
-  // Starting an import writes into a table; its preview and progress calls only read.
-  || (toolName === 'table_import' && isTableWriteCall(toolName, args))
-  || (toolName === 'clients_tasks' && CLIENT_TASK_WRITES.includes(String(args['action'])))
+export const ownWordsExportTool = (toolName: string): boolean => OWN_WORDS_EXPORT_TOOLS.has(toolName)
 
 /**
  * The one "own words" predicate: the run read private conversation, every
@@ -84,8 +53,7 @@ export const ownWordsExportTool = (toolName: string, args: Record<string, unknow
  * this person's own live turn is open on the run (`openRunRequestedReads`:
  * an interactive user actor who is the disclosure viewer, not a delegation).
  * A Restart or Continue pressed by somebody else opens the presser's turn, whose
- * authorship of the sources then fails; the turn itself is bound again by the
- * exact-request permit, which checks the run's trigger message.
+ * authorship of the sources then fails.
  */
 export const requesterOwnsPrivateSources = (
   context: Pick<RunContext, 'consumedSources'>, requesterUserId: string | null | undefined,
@@ -205,7 +173,7 @@ export const blocksPrivateConversationWrite = (input: {
           ? (requesterOwnsPrivateSources(input.context, input.requesterUserId) ? input.requesterUserId : null)
           : input.personalMcpOwnerUserId }))
     || UNSCOPED_CONTENT_SINKS.has(input.toolName)
-    || (ownWordsExportTool(input.toolName, input.args)
+    || (ownWordsExportTool(input.toolName)
       && !requesterOwnsPrivateSources(input.context, input.requesterUserId))
     || (input.operatorVerb === true
       && blocksOperatorWrite(input.context, input.toolName, input.requesterUserId ?? null))

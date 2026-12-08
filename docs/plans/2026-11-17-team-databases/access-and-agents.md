@@ -72,22 +72,20 @@ the run has read, not on the reply:
   implied.
 - A refusal uses `teamAudienceRefusal`'s wording: which kind of source stops
   it, and that a person can add it themselves.
-- A person alone with a shared agent who dictates rows must succeed. That is
-  the existing own-words permit
-  ([own words](../../standards/disclosure-boundaries/private-conversation-lineage.md#own-words-what-a-person-alone-with-a-shared-agent-may-export)):
-  the live person wrote every private source and the model judged that their
-  message asked for exactly this write. Table writes are added to it as the
-  Outbox tools were; no second permit is written.
+- A person who dictates rows to a shared agent must succeed. That is
+  [requester authority](../../standards/disclosure-boundaries/requester-authority.md),
+  as for the Outbox: the person whose live turn the run serves is in the
+  table's audience and can read every source right now, whoever wrote it.
 
 **A run working in a project's own room.** Its room is one of the things it
 has read. For a write into that project's table:
 
 - From a public room of the project, the write goes through. Everyone who
   reads the project reads that room, so nothing reaches anyone new.
-- From a private room of the project, the write is refused with the plain
-  reason, as it is for the Outbox. The room's members are fewer than the
-  project's readers, and what was said there is not the agent's to publish.
-  A person in that room can add the rows themselves.
+- From a private room of the project, the write goes through only for a
+  person asking who can read that room; with nobody asking it is refused with
+  the plain reason, as it is for the Outbox. The room's members are fewer than
+  the project's readers. A person in that room can add the rows themselves.
 - A person alone with a shared agent is the own-words case above.
 
 Checks the tool tranche must pin with tests: a run that read only team or

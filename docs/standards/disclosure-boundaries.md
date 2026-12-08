@@ -875,16 +875,16 @@ Facts not restated there:
   words (`blocksOperatorWrite`;
   [Create projects](personal-assistant-tools.md#create-projects-project_creator)).
 - A person alone with a shared agent may export their own private words where
-  the destination keeps the basis, reaches only them, or their exact request
-  is judged and permitted (`requesterOwnsPrivateSources`, the exact-request
-  permit, the DM arm for Clients records and the `schedule_task` room rule):
+  the destination keeps the basis, reaches only them, or they wrote every
+  private source and its handler admits it (`requesterOwnsPrivateSources`,
+  the DM arm for Clients records and the `schedule_task` room rule):
   [own words](disclosure-boundaries/private-conversation-lineage.md#own-words-what-a-person-alone-with-a-shared-agent-may-export).
 - **A team-wide write with no basis of its own takes the team's material.**
   The Outbox and an outreach batch are read by every member of the channel's
   team: `teamAudienceBeyondTeamReadable` (`crm-write-disclosure.ts`) finds any
-  scope the team and organisation do not imply. The Outbox releases those on
-  [requester authority](disclosure-boundaries/requester-authority.md); a batch
-  refuses them ([Outbox source admission](clients-outbox.md#agent-tools)). What every
+  scope the team and organisation do not imply. Both release those, as tables,
+  newsletters and Clients team writes do, on
+  [requester authority](disclosure-boundaries/requester-authority.md) ([Outbox source admission](clients-outbox.md#agent-tools)). What every
   member of the team may read is implied: a public project, an ordinary public channel
   and a team-readable agent. A run carries its own room and its own agent as
   sources before it reads anything, so without this no run in a project's

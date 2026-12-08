@@ -17,7 +17,6 @@ import { resolveWithheldRunToolIds } from '../../src/run/execute/run-tool-admiss
 import {
   NEWSLETTER_NEEDS_A_PERSON,
   NEWSLETTER_NOT_IN_TEAM,
-  NEWSLETTER_RESTRICTED_SOURCES,
   newsletterRunAccess,
 } from '../../src/run/pa-tools/newsletter-access.js'
 import { NEWSLETTER_TOOL_RUNNERS } from '../../src/run/pa-tools/newsletter-tools.js'
@@ -36,6 +35,10 @@ import { assertGlobalQueuesQuiet } from './support.js'
 // nothing sends.
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
+
+/** A newsletter write refused for what the run read, with nobody asking who could release it. */
+const NEWSLETTER_REFUSED = new RegExp('^This run read .+\\. Everyone in the team reads the team’s newsletters, '
+  + 'so nothing was written\\. Write it from what the team may read', 'su')
 
 /** Arguments each tool would take, so a refusal is about who asks, never about what was asked. */
 const argumentsFor = (campaignId: string): Record<string, Record<string, unknown>> => ({
@@ -227,7 +230,8 @@ runDatabaseTest('the team is the boundary, and the person\'s own rights are the 
   await assert.rejects(call(context, 'newsletter_campaign_create', { name: 'Theirs', listId: theirList.id }),
     refusedWith(/^There is no such contact list in this team\./))
 
-  // A run that read what not everyone in the team may read writes none of it into the team's newsletter.
+  // A run with nobody asking that read what not everyone in the team may read writes none of it into the team's
+  // newsletter.
   const restricted = toolContext(prisma, s, { userId: s.ownerId })
   restricted.consumedSources?.add({ scopeType: 'project', scopeId: randomUUID() })
   for (const [tool, input] of [
@@ -236,7 +240,7 @@ runDatabaseTest('the team is the boundary, and the person\'s own rights are the 
     ['newsletter_content_set', { campaignId: mine, baseRevision: 0, blocks: [{ type: 'Heading', text: 'Secret' }] }],
     ['newsletter_template_save', { campaignId: mine, name: 'From a project' }],
   ] as const) {
-    await assert.rejects(call(restricted, tool, input), refusedWith(NEWSLETTER_RESTRICTED_SOURCES), tool)
+    await assert.rejects(call(restricted, tool, input), refusedWith(NEWSLETTER_REFUSED), tool)
   }
   assert.equal((await contentOf(prisma, mine)).revision, 0)
   // What the team and the organisation may read is the team's newsletter's to carry.
@@ -247,22 +251,40 @@ runDatabaseTest('the team is the boundary, and the person\'s own rights are the 
     /^Written: contentRevision=1\./)
 
   // What a person said to their Personal Assistant in their own conversation is theirs to put in the team's
-  // newsletter. A shared agent that read a private conversation writes none of it, and a private room the run
-  // read that holds nobody's own words stops the assistant too.
+  // newsletter. A shared agent puts a private conversation there only for the person asking, when they can read it;
+  // a run with nobody asking, or a room the person asking is not in, writes none of it.
   const ownWords = { sourceAuthorUserId: s.ownerId, sourceChannelId: randomUUID() }
   const assistant = toolContext(prisma, s, { userId: s.ownerId })
   assistant.consumedSources?.addPrivateConversationSource(ownWords)
   assert.deepEqual(assistant.consumedSources?.list(), [{ scopeId: ownWords.sourceChannelId, scopeType: 'channel' }])
   assert.match(await call(assistant, 'newsletter_campaign_update', { campaignId: mine, subject: 'From my own words' }),
     /^Changed\./)
+  const asking = (context: BuiltinToolRuntimeContext) => {
+    context.consumedSources?.openRequestedReads({ userId: s.ownerId, messageId: context.run.messageId!,
+      scopeKeys: new Set() })
+    return context
+  }
+  const { projectId } = await prisma.team.findUniqueOrThrow({ where: { id: s.teamId }, select: { projectId: true } })
+  const room = await prisma.channel.create({ data: { label: 'owner-and-agent', organizationId: s.organizationId,
+    projectId, slug: `owner-and-agent-${randomUUID().slice(0, 8)}`, teamId: s.teamId, visibility: 'private',
+    members: { create: { userId: s.ownerId } } } })
+  const inTheirRoom: BuiltinToolRuntimeContext = { ...toolContext(prisma, s, { userId: s.ownerId }), agentKind: 'shared' }
+  inTheirRoom.consumedSources?.addPrivateConversationSource({ sourceAuthorUserId: randomUUID(),
+    sourceChannelId: room.id })
+  assert.match(await call(asking(inTheirRoom), 'newsletter_campaign_update', { campaignId: mine,
+    subject: 'From the room I am in' }), /^Changed\./, 'whoever wrote it, the person asking reads that room')
   const shared: BuiltinToolRuntimeContext = { ...toolContext(prisma, s, { userId: s.ownerId }), agentKind: 'shared' }
   shared.consumedSources?.addPrivateConversationSource(ownWords)
   const overheard = toolContext(prisma, s, { userId: s.ownerId })
   overheard.consumedSources?.add({ scopeType: 'channel', scopeId: randomUUID() })
   for (const refused of [shared, overheard]) {
     await assert.rejects(call(refused, 'newsletter_campaign_update', { campaignId: mine, subject: 'Overheard' }),
-      refusedWith(NEWSLETTER_RESTRICTED_SOURCES))
+      refusedWith(NEWSLETTER_REFUSED))
   }
+  const notTheirs = asking(toolContext(prisma, s, { userId: s.ownerId }))
+  notTheirs.consumedSources?.add({ scopeType: 'channel', scopeId: randomUUID() })
+  await assert.rejects(call(notTheirs, 'newsletter_campaign_update', { campaignId: mine, subject: 'Overheard' }),
+    refusedWith(/reads the team’s newsletters, so nothing was written\. The person asking may not read it either\./u))
 
   // In a team they are not a member of, the person has no newsletters at all; nor does a run with nobody behind it.
   const elsewhere = toolContext(prisma, s, { userId: s.ownerId }, otherTeamId)
@@ -370,7 +392,7 @@ runDatabaseTest('a follow-up wake reads its own campaign\'s report and every rec
   await assert.rejects(call(impostor, 'newsletter_recipients_read'), refusedWith(NEWSLETTER_NEEDS_A_PERSON))
 })
 
-test('a shared agent that read a private conversation writes nothing into a newsletter; it may still read', () => {
+test('the gate leaves a newsletter to its tools, which decide on requester authority', () => {
   const gate = (toolName: string, agentKind: string) => {
     const sink = createConsumedSourceSink()
     sink.addPrivateConversationSource({ sourceAuthorUserId: 'person', sourceChannelId: 'private-room' })
@@ -380,13 +402,11 @@ test('a shared agent that read a private conversation writes nothing into a news
   }
   for (const tool of ['newsletter_campaign_create', 'newsletter_campaign_update', 'newsletter_content_set',
     'newsletter_template_save', 'newsletter_design_use', 'newsletter_brand_update', 'newsletter_content_start',
-    'newsletter_content_edit', 'newsletter_campaign_duplicate', 'newsletter_campaign_resend']) {
-    assert.equal(gate(tool, 'shared'), true, tool)
-    // The Personal Assistant writes as its person, in that person's own conversation.
-    assert.equal(gate(tool, 'personal_assistant'), false, tool)
+    'newsletter_content_edit', 'newsletter_campaign_duplicate', 'newsletter_campaign_resend',
+    'newsletter_campaign_list', 'newsletter_campaign_read', 'newsletter_report_read',
+    'newsletter_recipients_read', 'newsletter_template_list']) {
+    for (const agentKind of ['shared', 'personal_assistant']) assert.equal(gate(tool, agentKind), false, tool)
   }
-  for (const tool of ['newsletter_campaign_list', 'newsletter_campaign_read', 'newsletter_report_read',
-    'newsletter_recipients_read', 'newsletter_template_list']) assert.equal(gate(tool, 'shared'), false, tool)
 })
 
 test('who is offered the tools: a person all nineteen, a follow-up wake its reads, a customer\'s wake none', () => {
