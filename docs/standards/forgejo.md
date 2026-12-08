@@ -121,8 +121,11 @@ Only an owner can push to `main` directly. After such a push the queue checks
 `main` by itself on `queue/full` before it takes any pull request, so the push
 reaches production without one and a failure is `main`'s alone. A `main` that
 fails its own checks stays undeployed until it changes. Pull requests are then
-checked in full on top of it, so a repair can merge; one that fails there is
-checked again once `main` passes.
+checked in full on top of it, and one that fails there is checked again once
+`main` passes. Being checked is not merging: `main` moves only after
+production has deployed the `main` under it, and a failed `main` is never
+deployed. So a repair of a failed `main` goes in by an owner's push, which
+gives a new `main` that the queue checks by itself.
 
 Each pull request in a candidate needs its own
 [release note](release-notes.md). The check reads every merge commit the queue

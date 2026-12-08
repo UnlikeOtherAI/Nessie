@@ -348,9 +348,10 @@ class Journey(unittest.TestCase):
         # The newer main has no run of its own yet, so it goes before the pull request too.
         self.assertEqual((self.members(), self.state["candidate"]["sha"]), ([], "main1"))
 
-    def test_an_unchecked_main_goes_first_and_a_main_that_failed_lets_a_repair_through(self):
+    def test_an_unchecked_main_goes_first_and_a_repair_on_a_failed_main_is_checked_but_not_merged(self):
         self.forgejo = FakeForgejo([pull(1)])
         self.repository = FakeRepository()
+        self.deployed = set()
         self.tick()
         self.assertEqual((self.members(), self.state["candidate"]["sha"]), ([], "main0"))
         self.finish(2, ["Lint"])
@@ -360,10 +361,23 @@ class Journey(unittest.TestCase):
         self.assertEqual((self.members(), self.state["candidate"]["branch"]), ([1], "queue/full"))
         self.finish(1)
         self.tick()
-        self.assertEqual((self.repository.rev("refs/heads/main"), self.state["verified"]), ("merge1", "merge1"))
-        self.forgejo.pulls.append(pull(2))
+        # Its run is green, but production never deployed the failed main, so main does not move.
+        self.assertEqual((self.repository.rev("refs/heads/main"), self.members()), ("main0", [1]))
+        self.assertIn(("head1", "pending", "Checks passed. Waits for production to finish deploying main0"),
+                      self.forgejo.statuses)
+        # A repair pushed to main is a new main. It is checked by itself, and the pull request after it.
+        self.repository.refs["refs/heads/main"] = "main1"
         self.tick()
-        self.assertEqual((self.members(), self.state["candidate"]["branch"]), ([2], "queue/main"))
+        self.tick()
+        self.assertEqual((self.members(), self.state["candidate"]["sha"]), ([], "main1"))
+        self.finish(1)
+        self.tick()
+        self.deployed.add("main1")
+        self.tick()
+        self.assertEqual((self.members(), self.state["candidate"]["branch"]), ([1], "queue/main"))
+        self.finish(1)
+        self.tick()
+        self.assertEqual(self.repository.rev("refs/heads/main"), "merge1")
 
     def test_main_moves_only_after_production_finished_deploying_the_main_before_it(self):
         self.forgejo = FakeForgejo([pull(1)])

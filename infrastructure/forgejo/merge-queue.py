@@ -399,8 +399,10 @@ class Queue:
         verified = self.state.get("verified") == main
         failed = self.state.get("unverifiable") == main
         # A main no run has checked yet goes first and alone: it is what
-        # production deploys. Pull requests follow once it passed, or in full on
-        # top of it once it failed, so that a repair can merge.
+        # production deploys. Pull requests follow once it passed. On a main
+        # that failed they are checked in full on top of it, but admit() keeps
+        # even a green one from merging until production has deployed the main
+        # under it, which a failed main never is.
         if not verified and not failed:
             batch = []
         if not batch and (verified or failed):
