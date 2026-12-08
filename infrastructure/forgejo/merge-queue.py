@@ -75,6 +75,8 @@ def judge(candidate, main, ready, run, now):
         return "stale"  # a new commit on a pull request ends the run that checked its old one
     if members and urgent and not urgent & members.keys():
         return "stale"  # a priority pull request does not wait for the batch ahead of it
+    if not members and main != candidate["base"] and run and run["status"] == 2:
+        return "stale"  # it can no longer pass and main went on: the newer main is checked in its place
     if run is None:
         return "stale" if now - candidate["created"] > 300 else "wait"
     if candidate["branch"] == FULL and run["status"] == 2 and run["unfinished"]:

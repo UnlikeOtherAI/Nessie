@@ -75,7 +75,9 @@ same run built, so nothing is checked a second time after the merge.
   in the batch being checked, for a `check-only` one, and for a held one whose
   run was still going. Another pull request's run is not touched.
 - **A run that checks `main` itself always finishes.** A later push to `main`
-  and a `priority` pull request both wait for it.
+  and a `priority` pull request both wait for it. The exception is a run that
+  has already failed a job: it can no longer pass, so a newer `main` takes
+  its place at once.
 - **`main` moves only after production has finished deploying the `main`
   before it**, so every merge reaches production. A green candidate waits for
   that, and a hold in the meantime does not get it past.

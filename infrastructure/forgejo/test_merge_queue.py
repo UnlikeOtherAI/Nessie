@@ -340,6 +340,19 @@ class Journey(unittest.TestCase):
         self.tick()
         self.assertEqual((self.members(), self.state["candidate"]["base"]), ([1], "main1"))
 
+    def test_a_failed_run_on_main_gives_way_to_a_newer_main(self):
+        self.forgejo = FakeForgejo([])
+        self.repository = FakeRepository()
+        self.tick()
+        self.finish(2, failed=["Lint"])
+        self.db.execute("INSERT INTO action_run_job(run_id, name, status) VALUES (?, 'Test api 1/20', 6)", (self.runs,))
+        self.tick()
+        self.assertEqual(self.state["candidate"]["sha"], "main0")  # it still lists every failure of this main
+        self.repository.refs["refs/heads/main"] = "main1"
+        self.tick()
+        self.tick()
+        self.assertEqual((self.state["candidate"]["sha"], self.repository.rev("refs/queue/full")), ("main1", "main1"))
+
     def test_main_moves_only_after_production_finished_deploying_the_main_before_it(self):
         self.forgejo = FakeForgejo([pull(1)])
         self.repository = FakeRepository()
