@@ -56,10 +56,14 @@ test('a non-interactive run keeps continuing while each run makes progress, with
   }
 })
 
-test('a run that stopped without calling a tool leaves its checkpoint for a person', () => {
+test('a run that stopped without calling a tool leaves its checkpoint for a person, a Goal's too', () => {
   assert.equal(shouldAutoContinue({ madeProgress: false, payload: payload() }), false)
-  // A goal's own dispatcher keeps its turn accounting and no-progress suspension.
-  assert.equal(shouldAutoContinue({ madeProgress: false, goalBound: true, payload: payload() }), true)
+  // A goal-bound run needs progress like any other, or a Goal could restart the same stop for ever.
+  assert.equal(shouldAutoContinue({ madeProgress: false, goalBound: true, payload: payload() }), false)
+  assert.equal(shouldAutoContinue({ madeProgress: false, goalBound: true, payload: payload(true) }), false)
+  // With progress, a Goal continues, even from a live turn.
+  assert.equal(shouldAutoContinue({ madeProgress: true, goalBound: true, payload: payload() }), true)
+  assert.equal(shouldAutoContinue({ madeProgress: true, goalBound: true, payload: payload(true) }), true)
 })
 
 test('peer continuations retain channel placement and the original requester', async () => {

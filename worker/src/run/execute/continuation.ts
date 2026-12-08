@@ -27,8 +27,10 @@ import type { ExecutionDependencies, RunContext } from './types.js'
 // up by a fresh run for as long as each run makes progress. A run that
 // stopped without calling a single tool made none, so its checkpoint waits
 // for a person's Continue press or reply instead of starting another run that
-// would stop the same way. No generation count ends the chain. An interactive
-// run never auto-continues — it stops and offers the affordance.
+// would stop the same way. A Goal's runs follow the same rule: a goal-bound run
+// continues even from a live turn, but only after progress. No generation
+// count ends the chain. Any other interactive run never auto-continues — it
+// stops and offers the affordance.
 
 // A live human conversational turn is the ONLY interactive case; automation
 // leaves `interactive` unset.
@@ -36,7 +38,10 @@ export const isInteractiveRun = (payload: RunExecuteJobPayload): boolean =>
   payload.interactive === true
 
 export const shouldAutoContinue = (input: {
-  /** The stopped run called at least one tool, so a fresh run is not a replay of the same stop. */
+  /**
+   * The stopped run called at least one tool (every write is one), so a fresh
+   * run is not a replay of the same stop.
+   */
   madeProgress: boolean
   goalBound?: boolean
   payload: RunExecuteJobPayload
@@ -44,7 +49,8 @@ export const shouldAutoContinue = (input: {
   // A customer service request is bound to one run, whose end settles it: a
   // continuation would hold none of the service's capability.
   input.payload.actorContext?.actionContext.purpose !== CLIENTS_SERVICE_PURPOSE
-  && (input.goalBound === true || (!isInteractiveRun(input.payload) && input.madeProgress))
+  && input.madeProgress
+  && (input.goalBound === true || !isInteractiveRun(input.payload))
 
 // How many times a continuation tries for a busy slot before it leaves the
 // stopped work to a person's Continue press or reply, and how long it waits
