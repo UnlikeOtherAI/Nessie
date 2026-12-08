@@ -2,34 +2,46 @@ import type { WebSocket } from '@fastify/websocket'
 import type { PhoneAudioConversation } from './twilio-media-socket.js'
 import { AssistantTelephoneText } from './phone-call-transcript.js'
 import { createTelephoneAudioTurns } from './telephone-audio-turns.js'
-import { successorTelephoneSession, telephoneSessionFrame,
+import { LEDGER_SESSION_MAX_SECONDS, successorTelephoneSession, telephoneSessionFrame,
   type TelephoneHistoryItem, type TelephoneSession } from './ledger-telephone-session.js'
+import { TELEPHONE_FAREWELL_LEAD_MS, TELEPHONE_WARNING_LEAD_MS, telephoneFarewellInstructions,
+  telephoneWarningBeeps, type TelephoneCallEnding } from './telephone-call-ending.js'
 
 const object = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
+/** A session is replaced this long before Ledger would end it, so a reply is never cut off. */
+const SESSION_ROTATE_LEAD_MS = 60_000
+
 /** Ledger owns provider admission, immutable usage receipts and paid bounds.
  * This bridge owns acoustic turn detection and actual PSTN playback cursors.
  * Caller authority is exclusively the supplied tool executor, never the payer.
- * A call spans as many Ledger sessions as its replies need: when one session's
- * responses are spent, the next response is made in a successor.
+ * A call spans as many Ledger sessions as it needs: a session is replaced when
+ * its responses are spent or its lifetime nears its end. Only the call's funded
+ * end stops it, after three warning beeps and a goodbye the model speaks.
  */
 export const createLedgerTelephoneBridge = (input: {
   openSocket: () => Promise<WebSocket>; session: TelephoneSession
+  /** When the call's prepaid time runs out, and why it cannot be extended. */
+  ending: { at: number; reason: TelephoneCallEnding }
   sendAudio: (audio: Buffer) => void; clearAudio: () => void; markAudio: (name: string) => void
   executeTool: (name: string, args: unknown, callId: string) => Promise<string>
   onAssistantText?: (text: AssistantTelephoneText) => Promise<void>
-  onClosed: (receipt: 'recorded' | 'held') => Promise<void>
+  onClosed: (receipt: 'recorded' | 'held', endedFor: TelephoneCallEnding | null) => Promise<void>
 }): Promise<PhoneAudioConversation> => new Promise((resolve, reject) => {
-  const { session } = input
+  const { session, ending } = input
   const turns = createTelephoneAudioTurns()
   let phase: 'opening' | 'idle' | 'response' | 'tools' | 'rotating' | 'closing' | 'closed' = 'opening'
-  const endsAt = Date.now() + session.maxDurationSeconds * 1000
+  const lifetime = () => Math.max(1, Math.min(LEDGER_SESSION_MAX_SECONDS, Math.ceil((ending.at - Date.now()) / 1000)))
   const spoken: TelephoneHistoryItem[] = []
   let socket: WebSocket | null = null
-  let current = session
+  let current: TelephoneSession = { ...session, maxDurationSeconds: lifetime() }
   let segment = 1
-  let remaining = session.maxResponses
+  let remaining = current.maxResponses
+  let sessionEndsAt = Number.POSITIVE_INFINITY
+  let warning: 'waiting' | 'due' | 'played' = 'waiting'
+  let farewell: 'waiting' | 'due' | 'opening' | 'speaking' = 'waiting'
+  let endedFor: TelephoneCallEnding | null = null
   let audioItem = ''
   let outputBytes = 0
   let playedBytes = 0
@@ -42,6 +54,7 @@ export const createLedgerTelephoneBridge = (input: {
   const toolIds = new Set<string>()
   let closeTimer: ReturnType<typeof setTimeout> | undefined
   let admissionTimer: ReturnType<typeof setTimeout> | undefined
+  let ageTimer: ReturnType<typeof setTimeout> | undefined
   let queue = Promise.resolve()
   let queued = 0
   const send = (value: unknown) => {
@@ -51,12 +64,17 @@ export const createLedgerTelephoneBridge = (input: {
   const finish = async (receipt: 'recorded' | 'held') => {
     if (phase === 'closed') return
     phase = 'closed'
-    clearTimeout(admissionTimer); clearTimeout(deadline); clearTimeout(closeTimer)
+    for (const timer of [admissionTimer, deadline, closeTimer, ageTimer, warningTimer, farewellTimer]) {
+      clearTimeout(timer)
+    }
     socket?.close(1000, 'Telephone session ended')
     reject(new Error('Telephone Ledger session unavailable'))
-    await input.onClosed(receipt)
+    await input.onClosed(receipt, endedFor)
   }
   const fail = () => { void finish('held').catch(() => undefined) }
+  const playing = () => !interrupted && outputBytes > playedBytes
+  // The last session of the call is meant to run to the funded end; only earlier ones age out.
+  const aged = () => sessionEndsAt + 1_000 < ending.at && Date.now() >= sessionEndsAt - SESSION_ROTATE_LEAD_MS
   const requestResponse = (audio?: Buffer) => {
     if (phase !== 'idle' || remaining <= 0) throw new Error('Telephone response unavailable')
     if (audio) {
@@ -68,15 +86,31 @@ export const createLedgerTelephoneBridge = (input: {
     phase = 'response'
     send({ type: 'response.create' })
   }
+  const interrupt = () => {
+    if (!audioItem || !playing()) return
+    send({ type: 'response.interrupt', itemId: audioItem, audioEndMs: Math.floor(playedBytes / 8) })
+    interrupted = true; marks.clear(); input.clearAudio()
+  }
+  /** The beeps wait for the agent to finish its sentence, so they are heard rather than cleared. */
+  const warn = () => {
+    if (warning !== 'due' || playing() || phase === 'closed' || phase === 'closing') return
+    warning = 'played'
+    const beeps = telephoneWarningBeeps()
+    for (let offset = 0; offset < beeps.length; offset += 1600) input.sendAudio(beeps.subarray(offset, offset + 1600))
+  }
+  const rotate = () => {
+    // Settle the spent session before the successor reserves its own hold.
+    phase = 'rotating'; send({ type: 'session.end' }); closeTimer = setTimeout(openSuccessor, 5000)
+  }
   const resume = () => {
-    if (phase !== 'idle') return
-    if (!pendingTurn && !continuation) return
-    if (!interrupted && outputBytes > playedBytes) return
-    if (!remaining) {
-      // Settle the spent session before the successor reserves its own hold.
-      phase = 'rotating'; send({ type: 'session.end' }); closeTimer = setTimeout(openSuccessor, 5000)
-      return
-    }
+    warn()
+    if (phase !== 'idle' || playing()) return
+    // The goodbye has been spoken and heard: end the call.
+    if (farewell === 'speaking') { void close().catch(fail); return }
+    if (farewell === 'due') { rotate(); return }
+    const waiting = Boolean(pendingTurn) || continuation
+    if (!waiting && !aged()) return
+    if (!remaining || aged()) { rotate(); return }
     const next = pendingTurn; pendingTurn = null; continuation = false
     requestResponse(next ?? undefined)
   }
@@ -86,8 +120,10 @@ export const createLedgerTelephoneBridge = (input: {
     const spent = socket
     socket = null
     spent?.close(1000, 'Telephone session replaced')
-    current = successorTelephoneSession({ first: session, spoken, segment: ++segment,
-      maxDurationSeconds: Math.max(1, Math.ceil((endsAt - Date.now()) / 1000)) })
+    const goodbye = farewell === 'due'
+    if (goodbye) farewell = 'opening'
+    current = successorTelephoneSession({ first: session, spoken, segment: ++segment, maxDurationSeconds: lifetime(),
+      ...(goodbye ? { farewell: telephoneFarewellInstructions(ending.reason) } : {}) })
     remaining = current.maxResponses
     audioItem = ''; outputBytes = 0; playedBytes = 0; marks.clear(); interrupted = false
     phase = 'opening'
@@ -115,18 +151,29 @@ export const createLedgerTelephoneBridge = (input: {
       }
       if (!audio) return
       const result = turns.push(audio)
-      if (result.started && audioItem && outputBytes > playedBytes && !interrupted) {
-        send({ type: 'response.interrupt', itemId: audioItem, audioEndMs: Math.floor(playedBytes / 8) })
-        interrupted = true; marks.clear(); input.clearAudio()
-      }
-      if (!result.turn) return
+      if (result.started && !interrupted && farewell !== 'speaking') interrupt()
+      // The caller cannot talk over the goodbye; nothing they say now is answered.
+      if (!result.turn || farewell !== 'waiting') return
       // While a successor opens nothing can be answered, so keep all the caller said.
       if (pendingTurn && phase !== 'rotating' && phase !== 'opening') throw new Error('Telephone input queue full')
       pendingTurn = pendingTurn ? Buffer.concat([pendingTurn, result.turn]) : result.turn
       resume()
     },
   }
-  const deadline = setTimeout(() => { void close().catch(fail) }, session.maxDurationSeconds * 1000)
+  const deadline = setTimeout(() => {
+    endedFor = ending.reason
+    void close().catch(fail)
+  }, ending.at - Date.now())
+  const warningTimer = setTimeout(() => {
+    if (warning === 'waiting') warning = 'due'
+    warn()
+  }, ending.at - TELEPHONE_WARNING_LEAD_MS - Date.now())
+  // The goodbye must be heard before the line drops, so it cuts off whatever the agent was saying.
+  const farewellTimer = setTimeout(() => {
+    if (phase === 'closed' || phase === 'closing' || farewell !== 'waiting') return
+    farewell = 'due'; endedFor = ending.reason; pendingTurn = null; continuation = false
+    try { interrupt(); resume() } catch { fail() }
+  }, ending.at - TELEPHONE_FAREWELL_LEAD_MS - Date.now())
   const lost = () => {
     if (phase === 'rotating') openSuccessor()
     else fail()
@@ -140,15 +187,25 @@ export const createLedgerTelephoneBridge = (input: {
       if (event.type === 'ledger.session.ready') {
         if (phase !== 'opening' || event.format !== 'audio/pcmu'
           || event.maxResponses !== current.maxResponses) throw new Error('Invalid Ledger admission')
-        clearTimeout(admissionTimer); phase = 'idle'
+        clearTimeout(admissionTimer); clearTimeout(ageTimer); phase = 'idle'
+        sessionEndsAt = Date.now() + current.maxDurationSeconds * 1000
+        if (sessionEndsAt + 1_000 < ending.at) {
+          ageTimer = setTimeout(resume, sessionEndsAt - SESSION_ROTATE_LEAD_MS - Date.now())
+        }
+        if (farewell === 'opening') {
+          // The goodbye session speaks first, without waiting for the caller.
+          farewell = 'speaking'; pendingTurn = null; continuation = false
+          requestResponse()
+        } else if (segment > 1) resume()
         // Only the first session opens the call; a successor answers what is waiting.
-        if (segment > 1) resume()
         else { resolve(conversation); requestResponse() }
       } else if (event.type === 'ledger.response.finished') {
         if (phase !== 'response' || !Number.isInteger(event.remainingResponses)
           || Number(event.remainingResponses) !== remaining - 1) throw new Error('Invalid Ledger response receipt')
         remaining = Number(event.remainingResponses); phase = 'tools'
-        const tools = pendingTool; pendingTool = []
+        // A goodbye never starts work, so a tool it asks for is not run.
+        const tools = farewell === 'speaking' ? [] : pendingTool
+        pendingTool = []
         for (const tool of tools) {
           const output = await input.executeTool(tool.name, tool.args, tool.callId)
           if (output.length > 60_000) throw new Error('Telephone tool result too large')
@@ -157,7 +214,7 @@ export const createLedgerTelephoneBridge = (input: {
             { type: 'function_call_output', call_id: tool.callId, output })
         }
         phase = 'idle'
-        continuation = tools.length > 0
+        continuation = tools.length > 0 && farewell === 'waiting'
         resume()
       } else if (event.type === 'response.output_audio.delta') {
         if (phase !== 'response' || typeof event.item_id !== 'string' || typeof event.delta !== 'string'

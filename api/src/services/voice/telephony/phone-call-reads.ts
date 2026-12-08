@@ -6,6 +6,15 @@ import type { RouteDeps } from '../../../routes/types.js'
 import { mayReadPhoneTranscript, phoneCallListWhere } from './phone-call-transcript.js'
 import { publicPhoneTransfer } from './phone-transfer.js'
 import { readPhoneCallUsage } from './phone-call-usage.js'
+import { PhoneBillingOperation } from './phone-call-funding.js'
+
+/** Why Nessie ended each call, when it did: credits ran out or the call reached its longest length. */
+const phoneCallEndings = async (prisma: PrismaClient, organizationId: string, callIds: string[]) => {
+  const operations = callIds.length ? await prisma.smsOperation.findMany({ where: { organizationId,
+    kind: 'voice_call', key: { in: callIds } }, select: { key: true, input: true } }) : []
+  return new Map(operations.map(operation => [operation.key,
+    PhoneBillingOperation.safeParse(operation.input).data?.endedFor ?? null]))
+}
 
 export const resolvePhoneActorAccess = async (deps: RouteDeps, actor: AuthorizedActionContext, manage = true) => {
   if (actor.actor.actorType !== 'user' || !actor.tenant.teamId) return null
@@ -29,7 +38,9 @@ export const listPhoneCalls = async (prisma: PrismaClient, actor: AuthorizedActi
     transfer: { select: { id: true, toNumber: true, state: true, providerStatus: true,
       billingState: true, deadline: true, createdAt: true, durationSeconds: true,
       consumedCredits: true } } } })
+  const endings = await phoneCallEndings(prisma, actor.tenant.organizationId, calls.map(call => call.id))
   return { calls: calls.map(({ callerSubject, initiatedBySubject, transfer, consumedCredits, ...call }) => ({ ...call,
+    endedFor: endings.get(call.id) ?? null,
     participantSubject: call.direction === 'inbound' ? callerSubject : initiatedBySubject,
     consumedCredits: consumedCredits?.toString() ?? null,
     historyAvailable: mayReadPhoneTranscript({ ...call, callerSubject, initiatedBySubject },
@@ -54,7 +65,9 @@ export const readPhoneHistory = async (prisma: PrismaClient, actor: AuthorizedAc
       select: { id: true, text: true, receivedAt: true } }),
     prisma.phoneCallTransfer.findUnique({ where: { callId: call.id } }),
   ])
+  const endings = await phoneCallEndings(prisma, call.organizationId, [call.id])
   return { id: call.id, status: call.status, startedAt: call.answeredAt, endedAt: call.endedAt,
+    endedFor: endings.get(call.id) ?? null,
     callerTranscriptAvailable: false, transcriptKind: 'assistant_generated_text',
     playbackVerified: false, truncated: entries.length > 256, entries: entries.slice(0, 256)
       .map(entry => ({ ...entry, role: 'assistant', source: 'ledger_openai_audio_transcript' })),

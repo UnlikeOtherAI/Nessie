@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { TWILIO_MAX_CALL_SECONDS } from '@nessie/team-admin'
 
 const xml = (value: string): string => value.replace(/[<>&"']/g, (character) => ({
   '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;',
@@ -54,7 +55,7 @@ export const twilioTransferVoice = (input: { to: string; callerId: string; maxDu
   statusUrl: string; completeUrl: string }): string => {
   const to = z.string().regex(/^\+[1-9]\d{6,14}$/).parse(input.to)
   const callerId = z.string().regex(/^\+[1-9]\d{6,14}$/).parse(input.callerId)
-  const seconds = z.number().int().min(5).max(240).parse(input.maxDurationSeconds)
+  const seconds = z.number().int().min(5).max(TWILIO_MAX_CALL_SECONDS).parse(input.maxDurationSeconds)
   const status = new URL(input.statusUrl), complete = new URL(input.completeUrl)
   for (const url of [status, complete]) {
     if (url.protocol !== 'https:' || url.username || url.password || url.hash

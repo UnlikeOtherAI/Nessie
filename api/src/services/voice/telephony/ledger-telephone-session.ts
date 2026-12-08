@@ -1,9 +1,10 @@
 /** Ledger's protocol 2 configuration frame and the bounds Ledger puts on it.
- * One Ledger session admits at most this many responses and prepays for them.
- * It is a limit on one session, never on the telephone call: the bridge opens a
- * successor session when the call needs another response.
+ * One Ledger session admits at most this many responses and prepays for them,
+ * and lives at most this many seconds. Both limit one session, never the
+ * telephone call: the bridge opens a successor session before either runs out.
  */
 export const LEDGER_SESSION_MAX_RESPONSES = 32
+export const LEDGER_SESSION_MAX_SECONDS = 900
 const MAX_HISTORY_ITEMS = 100
 const MAX_FRAME_CHARS = 262_144
 
@@ -32,11 +33,15 @@ const CONTINUATION = 'This telephone call is already in progress. The history ho
  */
 export const successorTelephoneSession = (input: {
   first: TelephoneSession; spoken: TelephoneHistoryItem[]; segment: number; maxDurationSeconds: number
+  /** The goodbye session: told why the call ends, it gives one closing response. */
+  farewell?: string
 }): TelephoneSession => {
   const history = [...input.first.history, ...input.spoken].slice(-MAX_HISTORY_ITEMS)
   const next: TelephoneSession = { ...input.first, history,
     sessionId: `${input.first.sessionId}:${input.segment}`, callId: `${input.first.callId}:${input.segment}`,
-    instructions: `${input.first.instructions}\n${CONTINUATION}`, maxDurationSeconds: input.maxDurationSeconds }
+    instructions: [input.first.instructions, CONTINUATION, input.farewell].filter(Boolean).join('\n'),
+    maxDurationSeconds: input.maxDurationSeconds,
+    maxResponses: input.farewell ? 1 : input.first.maxResponses }
   // The oldest turns go first; a tool result never stays without the call it answers.
   const orphaned = (item: TelephoneHistoryItem) => 'type' in item && item.type === 'function_call_output'
   while (history[0] && (orphaned(history[0])

@@ -8,9 +8,11 @@ import { assertExternalPhoneDestination, domesticVoiceDialingReady, smsDestinati
 import { createUoaBillingClient, createUoaBillingSubjectBody } from '../../uoa-billing-client.js'
 import { phoneBillingGrant, PhoneBillingOperation } from './phone-paid-admission.js'
 import { uoaVoiceBilling, VoiceGrantSchema } from './uoa-voice-billing.js'
+import { PHONE_CALL_MAX_SECONDS } from './phone-voice-grants.js'
 
 export const TransferReservation = z.object({ product: z.literal('nessie'), grant_id: z.string(),
-  delegate_id: z.string(), from: z.string(), to: z.string(), max_duration_seconds: z.number().int().min(1).max(240),
+  delegate_id: z.string(), from: z.string(), to: z.string(),
+  max_duration_seconds: z.number().int().min(1).max(PHONE_CALL_MAX_SECONDS),
   media_stream: z.literal(false), quote_id: z.string(), dispatch_id: z.string().uuid(),
   request_fingerprint: z.string(), conversation_id: z.string().uuid(), leg_id: z.string().uuid(),
   call_sid: z.null(), parent_reservation_id: z.string() }).strict()

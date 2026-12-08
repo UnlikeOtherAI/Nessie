@@ -8,6 +8,9 @@ const CallStatus = z.enum(['queued', 'initiated', 'ringing', 'in-progress',
 const Call = z.object({ sid: CallSid, account_sid: smsSid('AC'),
   from: SmsE164, to: SmsE164, status: CallStatus }).passthrough()
 
+/** Twilio's own longest call (four hours), the most a TimeLimit may say. */
+export const TWILIO_MAX_CALL_SECONDS = 14_400
+
 const callPath = (context: SmsProviderContext, sid?: string) =>
   `/2010-04-01/Accounts/${context.config.accountSid}/Calls${sid ? `/${CallSid.parse(sid)}` : ''}.json`
 
@@ -31,7 +34,7 @@ export const twilioCreateVoiceCall = async (context: SmsProviderContext, input: 
   const from = SmsE164.parse(input.from), to = SmsE164.parse(input.to)
   if (!Number.isInteger(input.timeoutSeconds) || input.timeoutSeconds < 5
     || input.timeoutSeconds > 60 || !Number.isInteger(input.maxDurationSeconds)
-    || input.maxDurationSeconds < 1) {
+    || input.maxDurationSeconds < 1 || input.maxDurationSeconds > TWILIO_MAX_CALL_SECONDS) {
     throw new Error('Voice call timing is invalid')
   }
   const body = await smsProviderRequest(context, 'api-voice', callPath(context), { method: 'POST',
@@ -62,7 +65,7 @@ export const twilioControlVoiceCall = async (context: SmsProviderContext, input:
 }) => {
   const fields: Record<string, string> = input.action === 'end' ? { Status: 'completed' }
     : { Url: signedCallbackUrl(input.transferUrl ?? '', input.publicOrigin), Method: 'POST',
-      TimeLimit: String(z.number().int().min(1).max(900).parse(input.maxDurationSeconds)) }
+      TimeLimit: String(z.number().int().min(1).max(TWILIO_MAX_CALL_SECONDS).parse(input.maxDurationSeconds)) }
   const call = parseSmsMutation(Call, await smsProviderRequest(context, 'api-voice',
     callPath(context, input.sid), { method: 'POST', fields }))
   if (call.account_sid !== context.config.accountSid || call.sid !== input.sid) {
@@ -77,7 +80,7 @@ export const twilioControlVoiceCall = async (context: SmsProviderContext, input:
 export const twilioLimitVoiceCall = async (context: SmsProviderContext, input: {
   sid: string; from: string; to: string; maxDurationSeconds: number
 }) => {
-  const seconds = z.number().int().min(1).max(900).parse(input.maxDurationSeconds)
+  const seconds = z.number().int().min(1).max(TWILIO_MAX_CALL_SECONDS).parse(input.maxDurationSeconds)
   const call = parseSmsMutation(Call, await smsProviderRequest(context, 'api-voice',
     callPath(context, input.sid), { method: 'POST', fields: { TimeLimit: String(seconds) } }))
   if (call.account_sid !== context.config.accountSid || call.sid !== input.sid
