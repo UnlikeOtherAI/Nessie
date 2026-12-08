@@ -54,14 +54,13 @@ test('every other operator write stays closed by any private source; reads stay 
 })
 
 
-test('client Task reads are not publication and mutations keep the private-source gate', () => {
+test('client Task reads are not publication, and its handler decides its changes on requester authority', () => {
   const context = { agent: { agentKind: 'shared' }, consumedSources: { privateConversationSources: () => [
     { sourceChannelId: 'private-channel', sourceAuthorUserId: 'person' },
   ] } } as never
-  for (const action of ['list', 'read', 'people']) assert.equal(blocksPrivateConversationWrite({
-    context, isExternal: false, toolName: 'clients_tasks', args: { action },
-  }), false, action)
-  for (const action of ['create', 'reschedule', 'complete', 'cancel']) assert.equal(blocksPrivateConversationWrite({
-    context, isExternal: false, toolName: 'clients_tasks', args: { action },
-  }), true, action)
+  for (const action of ['list', 'read', 'people', 'create', 'reschedule', 'complete', 'cancel']) {
+    assert.equal(blocksPrivateConversationWrite({
+      context, isExternal: false, toolName: 'clients_tasks', args: { action },
+    }), false, action)
+  }
 })

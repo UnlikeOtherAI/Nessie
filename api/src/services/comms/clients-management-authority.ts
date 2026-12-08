@@ -55,8 +55,8 @@ export const prepareClientsManagementActor = async (deps: CarriedClientsReaderDe
       teamId, userId }) && thread.channel.members.length === 1 && thread.channel.members[0]?.userId === userId
   const policy = run.agent.toolPolicy
   // The person's own DM with this agent in this team: its key names them, and they are its only member, so
-  // what a call returns reaches nobody else. Writes from it still need the worker's exact-request permit
-  // (`authorizeCrmWriteDisclosure`), because its lineage is private; a watch is the person's own preference.
+  // what a call returns reaches nobody else. Writes from it are released by the worker only when the person
+  // asking can read every source (`assertRunWriteReleasable`); a watch is the person's own preference.
   const ownDm = thread.channel.type === 'dm' && !thread.channel.systemChannelType
     && thread.channel.dmKey === sharedAgentDmKey({ organizationId: source.tenant.organizationId, teamId, userId,
       agentId: request.agentId })

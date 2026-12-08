@@ -18,7 +18,6 @@ export type ToolAuthorizationDecision =
       gmailDraftSendApproved?: true
       ticketPublicationReceipt?: TicketPublicationReceipt
       disclosureShareAuthorized?: true
-      crmWriteDisclosurePermit?: import('./crm-write-disclosure.js').CrmWriteDisclosurePermit
       toolActorContext: ToolActorContext
     }
   | { decision: 'deny'; result: AgenticToolResult }
@@ -87,7 +86,6 @@ export type ToolAuthorizationAuditEmitter = (
 
 export type ToolAuthorizationHooks = {
   deepWaterHandoffGuard: DeepWaterHandoffGuard
-  clientsIdentityOperation?: (request: import('@nessie/schemas').CommsContactAgentRequest) => Promise<unknown>
   /** One bounded utility-model review, supplied by the caller that owns metering. */
   reviewProposedAction?: (input: {
     args: Record<string, unknown>

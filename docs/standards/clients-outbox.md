@@ -277,8 +277,8 @@ Nothing is prepared, and every release and refusal is audited as
 `disclosure.write_release`. The Personal Assistant's own conversation stays its
 owner's and needs no release.
 A run whose sources are all the team's prepares, live or not.
-`clients_batch_propose` is still held to the team test alone, and refuses a
-shared agent's private conversation outright.
+`clients_batch_propose` is decided the same way
+([outreach agent tools](outreach.md#agent-tools)).
 
 The Tools switches alone do not grant channel access. Save the shared agent's
 **On request** role on a same-team connected channel first. Run setup projects

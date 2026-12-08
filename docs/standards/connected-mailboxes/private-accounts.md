@@ -214,10 +214,11 @@ The person's authority decides what may be edited, by the rule above. One thing
 is added for an agent: **a person's own mailbox is an agent's only where that
 person allowed this agent to use it** (its row under Agents with access). The
 grant that lets an agent work in a mailbox is the one that lets it see and edit
-that mailbox's settings; a team's mailbox needs no such row. A save is an exact
-write, like the other Clients management writes: once the run has read private
-material it goes ahead only when the person's own request asks for exactly that
-change to that named account (`authorizeCrmWriteDisclosure`).
+that mailbox's settings; a team's mailbox needs no such row. A save is a team
+write, like the other Clients management writes: once the run has read beyond
+the team's material it goes ahead only when the person asking can read every
+source right now
+([requester authority](../disclosure-boundaries/requester-authority.md)).
 
 **The rest of Clients** reaches an agent through two more Clients tools, over
 the paired MCP server's own Clients tools (`api/src/mcp/clients-workspace.ts`):
