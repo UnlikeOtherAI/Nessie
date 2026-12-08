@@ -25,7 +25,8 @@ const ledger = (rungs: number[]) => {
     },
   }
   return {
-    prisma: { $transaction: async (work: (client: typeof tx) => Promise<unknown>) => work(tx) } as unknown as PrismaClient,
+    prisma: { $transaction: async (work: (client: typeof tx) => Promise<unknown>) => work(tx) } as
+      unknown as PrismaClient,
     operation: () => ({ id: 'operation', input: stored }) as unknown as SmsOperation,
   }
 }

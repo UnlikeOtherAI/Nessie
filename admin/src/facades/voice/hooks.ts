@@ -114,7 +114,7 @@ export const useVoiceCall = () => {
     const replay = async () => {
       await drainUsageOutbox({ send: (report) => api.reportUsage(report) }, context)
       await drainTranscriptOutbox({ send: async (entry) => {
-        await api.submitTranscript(entry.voiceSessionId, entry.lines, entry.durationMs)
+        await api.submitTranscript(entry.voiceSessionId, entry.lines, entry.durationMs, entry.endedFor)
       } }, context)
     }
     void replay().catch(() => undefined)
