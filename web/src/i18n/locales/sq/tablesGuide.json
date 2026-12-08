@@ -118,8 +118,8 @@
       "text": [
         "Pyesni një agjent në çdo bisedë, për shembull “Shkoni nëpër tabelën Vendet dhe gjeni ato pa email.” Një agjent mund të listojë dhe përshkruajë tabelat, t’i filtrojë, numërojë e përmbledhë, të krijojë tabela, të shtojë dhe ndryshojë kolona, dhe të shtojë, ndryshojë e fshijë rreshta. Ai mund t’i mbajë shënimet e punës te tabela, si çfarë kontrolloi dhe kur, që ekzekutimi tjetër të vazhdojë nga ku mbeti ky.",
         "Një agjent duhet të ketë <strong>Tabelat</strong> të ndezur te veglat e tij: <strong>Agjentët</strong> → agjenti → <strong>Të avancuara</strong> → <strong>Qasja</strong>. Shih <agents>agjentët</agents>. Kur një agjent punon me një tabelë që keni hapur, mbi rrjetë shfaqet një rresht që e thotë këtë, me <strong>Shiko çfarë ndryshoi</strong>.",
-        "Një agjent nuk mund të kopjojë diçka në një tabelë që jo të gjithë ata që e shohin tabelën mund ta lexojnë. Për shembull, nuk mund t’i vendosë rreshtat e një dokumenti të një projekti të mbrojtur në një tabelë që e sheh gjithë ekipi. Një person që mund ta lexojë atë burim mund t’i shtojë vetë rreshtat.",
-        "Një agjent që punon në një bisedë publike të një projekti mund të shkruajë në tabelat e atij projekti. Në një bisedë private nuk mundet, sepse jo të gjithë ata që e shohin tabelën lejohen ta lexojnë atë bisedë.",
+        "Kur i kërkoni diçka një agjenti, ai mund të përdorë atë që mund ta lexoni vetë. Mund të vendosë rreshta nga një dokument i një projekti të mbrojtur, ose nga një bisedë private ku merrni pjesë, në një tabelë që e shihni, ashtu siç mund t’i shtonit vetë.",
+        "Me orar ose një ekzekutim tjetër automatik nuk kërkon askush asgjë, prandaj agjenti vendos në një tabelë vetëm atë që lejohen ta lexojnë të gjithë ata që e shohin tabelën.",
         "Programet AI që lidhni me Nessie, si ChatGPT ose Claude, marrin të njëjtat vegla tabelash përmes <mcp>serverit MCP të Nessie</mcp>, me qasjen tuaj."
       ]
     },

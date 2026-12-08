@@ -14,8 +14,6 @@ import type { InvocationRecord } from '@nessie/runtime'
 export type GmailSendAuthorization = {
   signal?: AbortSignal
   expiresBy?: Date
-  disclosureShareAuthorized?: true
-  crmWriteDisclosurePermit?: import('./crm-write-disclosure.js').CrmWriteDisclosurePermit
   hostedEmailSend?: import('./hosted-email-send.js').HostedEmailSendCapability
   gmailDraftSendApproved?: true
   ticketPublicationReceipt?: import('@nessie/team-admin').TicketPublicationReceipt
@@ -170,8 +168,6 @@ export const createBuiltinToolExecutor = ({
         hostedEmailSend: authorization.hostedEmailSend,
         gmailDraftSendApproved: authorization.gmailDraftSendApproved,
         ticketPublicationReceipt: authorization.ticketPublicationReceipt,
-        disclosureShareAuthorized: authorization.disclosureShareAuthorized,
-        crmWriteDisclosurePermit: authorization.crmWriteDisclosurePermit,
         signal: execution?.signal, expiresBy: execution?.expiresBy,
       }),
   }

@@ -29,6 +29,17 @@ export type DisclosureSource = {
   sourceChannelId: string
 }
 
+/**
+ * The private conversations a message was built from, as the channel scopes
+ * a person must hold to share it: whoever wrote in them, a person who can read
+ * them may share what came out of them
+ * (docs/standards/disclosure-boundaries/requester-authority.md).
+ */
+export const disclosureLineageScopes = (
+  sources: readonly Pick<DisclosureSource, 'sourceChannelId'>[],
+): BasisScopeRow[] => [...new Set(sources.map((source) => source.sourceChannelId))]
+  .map((scopeId) => ({ scopeType: 'channel', scopeId }))
+
 type ScopeGrantRow = {
   id?: string
   grantActorContext?: unknown
@@ -130,8 +141,12 @@ const readableGrantAudienceChannelIds = async (
 
 /** Rules that decide whether an old grant may lift this particular basis. */
 type GrantPolicy = {
-  /** A private-lineage message grant must have been made by this one author. */
-  messageGrantAuthorId?: string
+  /**
+   * The private conversations the message was built from. A message grant
+   * lifts it only while its granter can read each of them as well as the
+   * basis, whoever wrote in them; absent, there are none.
+   */
+  lineage?: readonly BasisScopeRow[]
   messageGrantsAllowed: boolean
   /** Standing grants must never publish private lineage. */
   scopeGrantsAllowed: boolean
@@ -168,11 +183,13 @@ const resolveGrantPolicies = async (
       && !sourceChannelIds.has(scope.scopeId)
       && !publicChannelIds.has(scope.scopeId))
     if (sources.length > 0) {
-      const authorIds = new Set(sources.map((source) => source.sourceAuthorUserId))
-      const soleAuthor = authorIds.size === 1 && !authorIds.has(null)
+      // A granter who can read every conversation the message came from lifts
+      // it, whoever wrote there; an unknown author needs nothing more than
+      // that. Who may read them is decided at read time, so a granter who
+      // leaves one stops lifting it.
       policies.set(subject.messageId, {
-        ...(soleAuthor ? { messageGrantAuthorId: [...authorIds][0] ?? undefined } : {}),
-        messageGrantsAllowed: soleAuthor && !hasUnattributedNonPublicChannel,
+        lineage: disclosureLineageScopes(sources),
+        messageGrantsAllowed: !hasUnattributedNonPublicChannel,
         scopeGrantsAllowed: false,
       })
       continue
@@ -199,12 +216,8 @@ const grantedKeysForBasis = (input: {
     const granter = input.granterViewers.get(disclosureGranterSourceKey(grant))
     if (
       input.policy.messageGrantsAllowed
-      && (
-        input.policy.messageGrantAuthorId === undefined
-        || grant.grantedByUserId === input.policy.messageGrantAuthorId
-      )
       && granter
-      && viewerSatisfiesBasis(input.basis, granter)
+      && viewerSatisfiesBasis([...input.basis, ...(input.policy.lineage ?? [])], granter)
     ) {
       for (const scope of input.basis) granted.add(scopeKey(scope))
     }
@@ -313,7 +326,8 @@ export const resolveGrantedScopeKeysForMessages = async (
 /**
  * The messages shared into one room, and who shared each: a live message grant
  * whose audience is that channel, whose granter still reads everything the
- * message was built from, under the same author rule as every read. A shared
+ * message was built from, every private conversation behind it included, as
+ * on every read. A shared
  * post is the room's to read, so an agent in that room reads it — and builds
  * on it — as the room does (docs/standards/disclosure-boundaries.md → "A post
  * shared into a room is the room's"). A share to one person is not a share to

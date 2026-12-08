@@ -118,8 +118,8 @@
       "text": [
         "Cereți unui agent, în orice conversație, de exemplu „Parcurge tabela Locații și găsește-le pe cele fără e-mail.” Un agent poate enumera și descrie tabele, le poate filtra, număra și sumariza, crea tabele, adăuga și modifica coloane, și adăuga, modifica și șterge rânduri. Își poate păstra notițele de lucru în tabelă, de exemplu ce a verificat și când, ca rularea următoare să continue de unde a rămas aceasta.",
         "Un agent trebuie să aibă <strong>Tabele</strong> activate în uneltele sale: <strong>Agenți</strong> → agentul → <strong>Avansat</strong> → <strong>Acces</strong>. Vedeți <agents>agenții</agents>. Când un agent lucrează la o tabelă pe care o aveți deschisă, o linie deasupra grilei o spune, cu <strong>Vezi ce s-a schimbat</strong>.",
-        "Un agent nu poate copia într-o tabelă ceva ce nu toți cei care pot vedea tabela au voie să citească. De exemplu, nu poate pune rânduri dintr-un document al unui proiect protejat într-o tabelă pe care o vede toată echipa. O persoană care poate citi sursa poate adăuga singură rândurile.",
-        "Un agent care lucrează într-o conversație publică a unui proiect poate scrie în tabelele acelui proiect. Într-o conversație privată nu poate, pentru că nu toți cei care văd tabelul au voie să citească acea conversație.",
+        "Când îi cereți ceva unui agent, acesta poate folosi ce puteți citi singur. Poate pune rânduri dintr-un document al unui proiect protejat, sau dintr-o conversație privată la care participați, într-o tabelă pe care o vedeți, așa cum le-ați putea adăuga chiar dumneavoastră.",
+        "Pe o programare sau o altă rulare automată nu cere nimeni nimic, așa că agentul pune într-o tabelă doar ce au voie să citească toți cei care văd tabela.",
         "Programele AI conectate la Nessie, precum ChatGPT sau Claude, primesc aceleași unelte pentru tabele prin <mcp>serverul MCP al Nessie</mcp>, cu accesul dumneavoastră."
       ]
     },

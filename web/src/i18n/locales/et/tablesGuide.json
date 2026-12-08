@@ -118,8 +118,8 @@
       "text": [
         "Palu agendilt mis tahes vestluses, näiteks „Vaata läbi tabel Kohad ja leia need, millel pole e-posti“. Agent saab loetleda ja kirjeldada andmetabeleid, filtreerida, loendada ja koondada neid, teha andmetabeleid, lisada ja muuta veerge ning lisada, muuta ja kustutada ridu. Ta saab hoida oma töömärkmeid andmetabelis, näiteks mida ta kontrollis ja millal, et järgmine käivitus jätkaks sealt, kus eelmine pooleli jäi.",
         "Agendil peavad <strong>Andmetabelid</strong> olema tema tööriistades sisse lülitatud: <strong>Agendid</strong> → agent → <strong>Täpsemalt</strong> → <strong>Juurdepääs</strong>. Vaata <agents>agendid</agents>. Kui agent töötab andmetabeli kallal, mis sul on avatud, ütleb sellest rida ruudustiku kohal koos nupuga <strong>Vaata, mis muutus</strong>.",
-        "Agent ei saa kopeerida midagi andmetabelisse, mida kõik andmetabeli nägijad ei tohi lugeda. Näiteks ei saa ta panna kaitstud projekti dokumendi ridu andmetabelisse, mida kogu meeskond näeb. Inimene, kes saab allikat lugeda, saab read ise lisada.",
-        "Projekti avalikus vestluses töötav agent saab kirjutada selle projekti tabelitesse. Privaatses vestluses ei saa, sest kõik, kes tabelit näevad, ei tohi seda vestlust lugeda.",
+        "Kui sa agendilt midagi palud, võib ta kasutada seda, mida sa ise lugeda saad. Ta võib panna andmetabelisse, mida sa näed, ridu kaitstud projekti dokumendist või privaatsest vestlusest, milles sa osaled, nii nagu saaksid need ise lisada.",
+        "Ajastatud või muu automaatse käivituse korral ei palu keegi midagi, seega paneb agent andmetabelisse ainult seda, mida kõik andmetabeli nägijad tohivad lugeda.",
         "Nessiega ühendatud AI-programmid, nagu ChatGPT või Claude, saavad samad andmetabelite tööriistad läbi <mcp>Nessie MCP-serveri</mcp>, sinu juurdepääsuga."
       ]
     },

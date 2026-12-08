@@ -3,7 +3,7 @@ import { test } from 'node:test'
 
 import { grantMessageDisclosure } from '../src/disclosure-grants.js'
 
-test('renewing a one-message grant records the current approving author', async () => {
+test('renewing a one-message grant records its current granter', async () => {
   let update: Record<string, unknown> | undefined
   const prisma = {
     user: { findUnique: async () => ({ uoaSub: null }) },

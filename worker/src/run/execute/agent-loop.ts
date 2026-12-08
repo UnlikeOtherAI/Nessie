@@ -233,7 +233,6 @@ export const runExecutionAgentLoop = async (
       },
       {
         deepWaterHandoffGuard: input.deepWaterHandoffGuard,
-        clientsIdentityOperation: deps.clientsIdentityOperation,
         reviewProposedAction: async (reviewInput) => {
           const reviewed = await reviewProposedToolAction(input.inference.runUtility, reviewInput)
           input.invocationSink.push(...reviewed.invocations)

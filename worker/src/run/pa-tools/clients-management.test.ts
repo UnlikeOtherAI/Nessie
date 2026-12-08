@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { zodToJsonSchema } from 'zod-to-json-schema'
 import { BUILTIN_TOOL_DEFINITIONS, STRUCTURALLY_APPROVAL_GATED_TOOL_IDS } from '@nessie/runtime'
-import { parseOrganizationId, parseTeamId, type CommsContactAgentRequest } from '@nessie/schemas'
+import { parseOrganizationId, parseTeamId, redactDetectedSecrets, type CommsContactAgentRequest } from '@nessie/schemas'
 import { builtinCatalogOperations } from '../tool-catalog-adapter.js'
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
 import { clientsReplyRunHolds } from '../execute/clients-reply-setup.js'
@@ -103,23 +103,62 @@ test('unattended/customer runs and restricted-source team writes stop before the
   await assert.rejects(runClientsManagementTool('clients_crm_watch', context as never,
     { action: 'read', recordId: RECORD }), /live person/)
   context.actorContext.actionContext.purpose = ''
+  // A person's own records, with nobody's own turn open to release them (a replay, a delegated child).
   context.consumedSources.add({ scopeType: 'user', scopeId: USER })
   await assert.rejects(runClientsManagementTool('clients_outreach_manage', context as never,
-    { action: 'settings_update', patch: { maxRecipientsPerBatch: 50 } }), /Restricted source content/)
+    { action: 'settings_update', patch: { maxRecipientsPerBatch: 50 } }),
+  /only one person may read.*reads what this Clients change saves, so nothing was changed/su)
   assert.equal(calls.length, 0)
   await runClientsManagementTool('clients_crm_watch', context as never, { action: 'read', recordId: RECORD })
   assert.equal(calls.length, 1, 'the person’s own watch stays private')
 })
 
-test('nested Clients writes cannot dispatch private conversation with ordinary approval alone', async () => {
+test('a Clients change after a private conversation needs somebody asking who can read it', async () => {
   const { calls, context } = fixture()
   const input = { action: 'tool_write', name: 'nessie_clients_crm_record_update' }
   context.consumedSources.addPrivateConversationSource({ sourceAuthorUserId: USER, sourceChannelId: RECORD })
-  await assert.rejects(runClientsManagementTool('clients_workspace_change', context as never, input), /original author/)
+  // An approval of the call does not stand in for it: whoever wrote it, nobody's own turn is open here.
+  await assert.rejects(runClientsManagementTool('clients_workspace_change', { ...context, agentKind: 'shared' } as never,
+    input), /conversation not every member of the team may read.*nothing was changed/su)
   assert.equal(calls.length, 0)
-  await runClientsManagementTool('clients_workspace_change', { ...context,
+  await runClientsManagementTool('clients_workspace_change', { ...context, agentKind: 'shared',
     consumedSources: createConsumedSourceSink() } as never, input)
-  assert.equal(calls.length, 1)
+  assert.equal(calls.length, 1, 'the team’s own material needs nobody')
+  // The Personal Assistant's own conversation stays its owner's.
+  await runClientsManagementTool('clients_workspace_change', { ...context, agentKind: 'personal_assistant' } as never,
+    input)
+  assert.equal(calls.length, 2)
+})
+
+test('a schema revision survives the read, the redaction of argument values and the write to one dispatch', async () => {
+  const revision = '6c1234f93521b86e87405d79a0536c182edf40b213673d5829aec1f570c98a62'
+  const authorityVersion = '2026-11-05T08:00:00.000Z'
+  const schema = { kind: 'businesses', teamId: TEAM, provider: 'deepcrm', objectType: 'company', nameField: 'name',
+    authorityVersion, schemaVersion: revision, authorityId: 'authority-1', objectId: 'company-native-id',
+    canConfigure: false, fields: [] }
+  const { calls, context: base } = fixture()
+  const context = { ...base, clientsIdentityOperation: async (request: CommsContactAgentRequest) => {
+    calls.push(request)
+    return request.action.operation === 'client_management' && request.action.management.tool === 'clients_crm_read'
+      ? schema : { state: 'done', recordId: 'cafe' }
+  } }
+  context.actorContext.actionContext.toolId = 'clients_crm_read'
+  const read = await runClientsManagementTool('clients_crm_read', context as never,
+    { action: 'schema', object: { kind: 'businesses' } })
+  const presented = JSON.parse(redactDetectedSecrets(read.outputPreview)) as { schemaVersion: string }
+  assert.notEqual(redactDetectedSecrets(revision), revision)
+  assert.equal(redactDetectedSecrets(presented.schemaVersion), presented.schemaVersion,
+    'the identifier also survives argument values being filtered on their own')
+  // The write's own sources are the team's: what a live person may release is proven against Postgres.
+  context.actorContext.actionContext.toolId = 'clients_crm_record_write'
+  await runClientsManagementTool('clients_crm_record_write', { ...context,
+    consumedSources: createConsumedSourceSink() } as never, { action: 'create', object: { kind: 'businesses' },
+    record: { authorityVersion, schemaVersion: presented.schemaVersion, values: { name: 'Falkirk photo test' } } })
+  const write = calls.at(-1)!.action
+  assert.ok(write.operation === 'client_management' && write.management.tool === 'clients_crm_record_write')
+  if (write.operation === 'client_management' && write.management.tool === 'clients_crm_record_write') {
+    assert.equal(write.management.input.record.schemaVersion, revision)
+  }
 })
 
 test('a scheduled run reads records as the person it carries; nobody, a customer wake or a refused person cannot',

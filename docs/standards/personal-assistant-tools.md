@@ -261,14 +261,16 @@ sets up new projects and flows for the person talking to it.
   names each whose use narrows today (an enabled unattended trigger, or no
   project channel at all). `createWorkflowTrigger` records its creator
   (`config.authorUserId`, authorship only), from the route and the tool.
-- **Disclosure.** Every operator write names something a wider audience reads,
-  so a private-conversation source closes them all
-  (`blocksPrivateConversationWrite`'s `operatorVerb`) — but `project_create`,
-  whose project has the person asking as its only member, which takes their
-  own private words and nobody else's (see Create projects below) — and board, column, label
-  and space writes pass `assertProjectWriteDestination` for their project. An
-  operator run recalls memory under project-write containment, as a lent write
-  does.
+- **Disclosure.** Every operator write names something a wider audience reads
+  and acts with the person asking's own authority, so after a private
+  conversation it opens only when that person can read every source the run
+  used right now (`blocksPrivateConversationWrite`'s `operatorVerb`,
+  [requester authority](disclosure-boundaries/requester-authority.md)); a run
+  with nobody asking stays closed, and operator reads stay open. Board,
+  column, label and space writes also pass `assertProjectWriteDestination` for
+  their project. `workflow_create` and `workflow_update` stay closed after a
+  private read. An operator run recalls memory under project-write
+  containment, as a lent write does.
 - **Machine access stays the machines' owner's.** A `ticket_changed` trigger
   the operator creates answers "Machine access: not set up" and raises a
   `trigger_machine_access` bell item for the person it acted for
@@ -320,16 +322,14 @@ that builds inside a project.
 - **A name is all it needs.** `project_create`'s `teamId` is optional: a
   project is created only in the team the run works in (`createProjectForUser`
   refuses any other), so it defaults to that team.
-- **Its own words only.** A private conversation still closes every other
-  operator write, but a new project's only member is the person asking, so
-  `project_create` takes their own private words — the name they gave it in
-  their direct conversation with the agent — and closes on anybody else's, as a
-  personal browser session does (`blocksOperatorWrite` in
-  `worker/src/run/execute/private-conversation-write-gate.ts`). The same
-  own-words rule, through one author test (`privateSourcesAuthoredBy`), opens
-  a shared agent's ticket, document comment, client Task and Outbox writes to
-  the live requester's exact, judged request, and DeepWater to their live
-  turn ([own words](disclosure-boundaries/private-conversation-lineage.md#own-words-what-a-person-alone-with-a-shared-agent-may-export)).
+- **What the person can read.** `project_create` takes what the person asking
+  can read right now — the name they gave it in their direct conversation
+  with the agent, or a room they are in — whoever wrote it, and closes when
+  nobody is asking or a source is one they may not read, like every operator
+  write (`blocksPrivateConversationWrite` in
+  `worker/src/run/execute/private-conversation-write-gate.ts`,
+  [requester authority](disclosure-boundaries/requester-authority.md)). A
+  shared agent's tickets and document comments follow the same rule.
 - **Off by default, never a tool.** It is protected like every explicit grant:
   generic agent writes cannot carry it (`findProtectedExplicitToolPolicyKeys`),
   and `project_create` itself stays an ordinary identity-arm verb, so the
@@ -337,8 +337,8 @@ that builds inside a project.
 
 Pinned by `worker/src/run/project-operator-admission.test.ts` (both verdicts,
 both sets, the gate and the live-turn words),
-`worker/src/run/execute/operator-write-gate.test.ts` (the requester's own
-words) and `worker/test/db/project-creator.test.ts` (a project made by name in
+`worker/src/run/execute/operator-write-gate.test.ts` (what the person
+asking can read) and `worker/test/db/project-creator.test.ts` (a project made by name in
 the person's direct conversation, every refused shape, and Project operator
 keeping its project-room rule).
 
@@ -916,8 +916,10 @@ readback includes connected board source IDs and write mode so agents configure
 real sources rather than inventing event names or identifiers.
 Create, retarget and resume require a live binding. Pausing or deleting a rule
 in the selected team remains possible after its target was archived or unbound.
-The requester's own direct words may become their trigger instructions; another
-person's private context still blocks that write, and recall containment remains.
+What the person asking can read may become their trigger instructions; a
+source they may not read, or a run with nobody asking, still blocks that write
+([requester authority](disclosure-boundaries/requester-authority.md)), and
+recall containment remains.
 
 - **`email_account_update` is the mailbox's Edit.** It calls
   `updateMailboxConnection`, the function behind the account page's and the

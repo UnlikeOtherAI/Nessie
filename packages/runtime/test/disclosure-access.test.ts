@@ -279,7 +279,10 @@ test('an unrestricted page and an autonomous viewer never query grants at all', 
 const privateLineage = [{ sourceAuthorUserId: 'author-1', sourceChannelId: 'private-channel' }]
 const privateBasis = [{ scopeId: 'private-channel', scopeType: 'channel' }]
 
-test('a message grant over private lineage needs the sole original author', async () => {
+// Requester authority (docs/standards/disclosure-boundaries/requester-authority.md):
+// a message grant lifts private lineage while its granter can read the
+// conversation it came from, whoever wrote there.
+test('a message grant over private lineage needs a granter who reads that conversation now', async () => {
   const input = {
     agentId: 'agent-1',
     basis: privateBasis,
@@ -290,15 +293,67 @@ test('a message grant over private lineage needs the sole original author', asyn
     viewerChannelIds: ['destination-channel'],
     viewerUserId: 'viewer-1',
   }
-  const authorGrant = await resolveGrantedDisclosureScopeKeys(buildGrantPrisma({
-    messageGrants: [{ grantedByUserId: 'author-1', messageId: 'message-1' }],
-  }).prisma, input)
-  const otherGrant = await resolveGrantedDisclosureScopeKeys(buildGrantPrisma({
-    messageGrants: [{ grantedByUserId: 'other-user', messageId: 'message-1' }],
-  }).prisma, input)
+  const grantBy = (grantedByUserId: string, channelMembers?: Record<string, string[]>) =>
+    resolveGrantedDisclosureScopeKeys(buildGrantPrisma({
+      messageGrants: [{ grantedByUserId, messageId: 'message-1' }],
+      ...(channelMembers ? { channelMembers } : {}),
+    }).prisma, input)
 
-  assert.deepEqual([...authorGrant], ['channel:private-channel'])
-  assert.deepEqual([...otherGrant], [])
+  assert.deepEqual([...await grantBy('author-1')], ['channel:private-channel'])
+  assert.deepEqual([...await grantBy('other-member')], ['channel:private-channel'],
+    'another member of the conversation shares it as its author would')
+  assert.deepEqual([...await grantBy('outsider', { outsider: ['channel-1'] })], [],
+    'a granter who never could read the conversation never lifts it')
+
+  // A granter who leaves the conversation stops lifting it on the next read.
+  const rooms: Record<string, string[]> = { leaver: ['channel-1', 'private-channel'] }
+  const { prisma } = buildGrantPrisma({
+    channelMembers: rooms, messageGrants: [{ grantedByUserId: 'leaver', messageId: 'message-1' }],
+  })
+  assert.deepEqual([...await resolveGrantedDisclosureScopeKeys(prisma, input)], ['channel:private-channel'])
+  rooms.leaver = ['channel-1']
+  assert.deepEqual([...await resolveGrantedDisclosureScopeKeys(prisma, input)], [])
+})
+
+test('a multi-author or unknown-author conversation is lifted by a granter who reads it', async () => {
+  const input = {
+    agentId: 'agent-1',
+    basis: privateBasis,
+    channelId: 'destination-channel',
+    disclosureSources: [
+      { sourceAuthorUserId: 'author-1', sourceChannelId: 'private-channel' },
+      { sourceAuthorUserId: 'author-2', sourceChannelId: 'private-channel' },
+      { sourceAuthorUserId: null, sourceChannelId: 'private-channel' },
+    ],
+    messageId: 'message-1',
+    organizationId: 'org-1',
+    viewerChannelIds: ['destination-channel'],
+    viewerUserId: 'viewer-1',
+  }
+  const granted = await resolveGrantedDisclosureScopeKeys(buildGrantPrisma({
+    messageGrants: [{ grantedByUserId: 'author-2', messageId: 'message-1' }],
+  }).prisma, input)
+  assert.deepEqual([...granted], ['channel:private-channel'])
+})
+
+test('the granter must read a conversation of the lineage even when the basis does not name it', async () => {
+  // The reply was posted into the conversation it came from, so its basis
+  // names only the project; the lineage still names the conversation.
+  const input = {
+    agentId: 'agent-1',
+    basis: [{ scopeId: 'project-1', scopeType: 'project' }],
+    channelId: 'destination-channel',
+    disclosureSources: [{ sourceAuthorUserId: 'author-1', sourceChannelId: 'private-channel' }],
+    messageId: 'message-1',
+    organizationId: 'org-1',
+    viewerChannelIds: ['destination-channel'],
+    viewerUserId: 'viewer-1',
+  }
+  const grantBy = (rooms: string[]) => resolveGrantedDisclosureScopeKeys(buildGrantPrisma({
+    channelMembers: { granter: rooms }, messageGrants: [{ grantedByUserId: 'granter', messageId: 'message-1' }],
+  }).prisma, input)
+  assert.deepEqual([...await grantBy(['channel-1', 'private-channel'])], ['project:project-1'])
+  assert.deepEqual([...await grantBy(['channel-1'])], [])
 })
 
 test('standing scope grants never lift private conversation lineage', async () => {

@@ -1,5 +1,4 @@
 import { assertProjectWriteDestination } from './ticket-context.js'
-import { assertTeamWriteDestination } from './team-write-destination.js'
 import { createHash } from 'node:crypto'
 
 import {
@@ -11,7 +10,7 @@ import { z } from 'zod'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { clientsReadRefusal } from '../execute/clients-agent-access.js'
-import { consumeCrmWriteDisclosure } from '../execute/crm-write-disclosure.js'
+import { assertRunWriteReleasable } from '../execute/requester-authority.js'
 import { clientsReadPerson, readClientsAsPerson } from './clients-carried-person.js'
 
 const Lookup = z.object({ identityId: z.string().uuid().optional(),
@@ -111,30 +110,6 @@ const operation = (toolName: string, args: Record<string, unknown>,
   }
 }
 
-/**
- * The run as the destination check sees it. With an exact-request permit
- * (`authorizeCrmWriteDisclosure`: the live person asking wrote every private
- * source and asked for exactly this call), the permit is consumed here, once,
- * against this exact call, and the private conversations' own scopes no
- * longer count; every other scope still does, and the destination is still
- * checked. A permit that does not hold for this call refuses it.
- */
-const withOwnWordsReleased = async (context: BuiltinToolRuntimeContext, toolName: string,
-  args: Record<string, unknown>, teamId: string): Promise<BuiltinToolRuntimeContext> => {
-  const sources = context.consumedSources
-  const permit = context.crmWriteDisclosurePermit
-  if (!permit || !sources) return context
-  if (!await consumeCrmWriteDisclosure(permit, {
-    actorContext: context.actorContext, agentId: context.agentId, runId: context.run.id,
-    threadId: context.run.threadId, messageId: context.run.messageId ?? '', channelId: context.channel.id,
-    organizationId: context.channel.organizationId, teamId, toolCallId: context.toolCallId ?? '',
-    toolName, args, sources,
-  })) throw new Error('The exact request for this next step expired or changed. Nothing was changed.')
-  const released = new Set(sources.privateConversationSources().map((source) => source.sourceChannelId))
-  return { ...context, consumedSources: { ...sources,
-    list: () => sources.list().filter((scope) => scope.scopeType !== 'channel' || !released.has(scope.scopeId)) } }
-}
-
 export const runClientsIdentityTool = async (toolName: string,
   context: BuiltinToolRuntimeContext, args: Record<string, unknown>): Promise<{ outputPreview: string }> => {
   const selectedTeamId = context.actorContext.tenant.teamId
@@ -147,17 +122,16 @@ export const runClientsIdentityTool = async (toolName: string,
   const action = operation(toolName, args, context)
   if (toolName === 'clients_tasks' && ['create', 'reschedule', 'complete', 'cancel'].includes(String(args['action']))
     && (context.consumedSources?.list().length ?? 0) > 0) {
-    // Only the exact-request permit releases private conversation, and only that, for this one call.
-    const checked = await withOwnWordsReleased(context, toolName, args, teamId)
     const destination = action.operation === 'client_task_create' ? context.channel.projectId
       : action.operation === 'client_task_change' ? TaskRecordSchema.parse((await context.clientsIdentityOperation({
           agentId: context.agentId, runId: context.run.id, actorContext: context.actorContext,
           action: { operation: 'client_task_read', taskId: action.taskId },
         }) as { task: unknown }).task).projectId : null
     const scope = { organizationId: context.actorContext.tenant.organizationId, teamId }
-    if (destination) await assertProjectWriteDestination(checked, { ...scope, projectId: destination })
-    else assertTeamWriteDestination(checked, scope,
-      'This task is shared with the selected team. Restricted conversation or research content cannot be copied into it.')
+    if (destination) await assertProjectWriteDestination(context, { ...scope, projectId: destination })
+    // A next step with no project is the selected team's: its material, or what the person asking can read.
+    else await assertRunWriteReleasable(context, { toolName, surface: 'this next step', outcome: 'nothing was changed',
+      instead: 'A person who may read that source can add the next step themselves.', destination: scope })
   }
   const request: CommsContactAgentRequest = {
     agentId: context.agentId, runId: context.run.id, actorContext: context.actorContext, action,

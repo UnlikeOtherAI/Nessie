@@ -75,7 +75,7 @@ runDatabaseTest('signed Sentry lineage admits granted native tools and saves sha
   assert.equal(after.typeId, before.typeId)
   consumedSources.add({ scopeType: 'user', scopeId: s.user.id })
   await assert.rejects(runTicketUpdateTool(context, { ticketId: scope.ticketId, detail: 'Private evidence' }),
-    /restricted research/)
+    /only one person may read/)
 })
 
 runDatabaseTest('Sentry ticket authority rejects other tickets, structural writes, personal sources and grant revocation', async t => {

@@ -7,11 +7,11 @@ import {
   TABLE_TOOL_TIME_ZONE, parseTableToolCall, planTableTool, runTableTool, tableToolRefusals, type TableAudience,
 } from '@nessie/team-data/tools'
 
-import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
+import { createConsumedSourceSink, type BasisScope } from '../execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { resolveRunTeamId } from './access.js'
 import { postTableCard } from './table-card.js'
-import { assertTableWriteShareable, stampTableReads, type TableWriteAlsoRead } from './table-disclosure.js'
+import { assertTableWriteShareable, stampTableReads } from './table-disclosure.js'
 import { deliverTableExport } from './table-export-delivery.js'
 import { resolveRunImportSource } from './table-import-source.js'
 import { tableViewerForRun } from './table-viewer.js'
@@ -41,16 +41,16 @@ const announceChange = async (
 /**
  * What a call reads itself before it writes: its filters' tables, and for an
  * import its file, read into a sink of its own so the run's record is
- * unchanged until the write is allowed (the exact-request permit is bound to
- * that record).
+ * unchanged until the write is allowed. A private room the file was posted in
+ * comes in as that room's scope.
  */
 const callReads = async (
   context: BuiltinToolRuntimeContext, call: TableToolCall, filterReads: readonly TableAudience[],
-): Promise<TableWriteAlsoRead> => {
-  if (call.tool !== 'table_import' || !call.input.source) return { scopes: filterReads }
+): Promise<BasisScope[]> => {
+  if (call.tool !== 'table_import' || !call.input.source) return [...filterReads]
   const probe = createConsumedSourceSink()
   await resolveRunImportSource({ ...context, consumedSources: probe }, call.input.source)
-  return { scopes: [...filterReads, ...probe.list()], privateSources: probe.privateConversationSources() }
+  return [...filterReads, ...probe.list()]
 }
 
 const runCall = async (
@@ -61,8 +61,7 @@ const runCall = async (
   const plan = await planTableTool(deps, viewer, call)
   // Held to what the run has read before anything changes, what the call reads itself included.
   if (plan.publishesTo) {
-    await assertTableWriteShareable(context, { toolName: toolId, args }, plan.publishesTo,
-      await callReads(context, call, plan.reads))
+    await assertTableWriteShareable(context, toolId, plan.publishesTo, await callReads(context, call, plan.reads))
   }
   stampTableReads(context, plan.reads)
   const outcome = await runTableTool(deps, viewer, call, {

@@ -67,9 +67,9 @@ const created = (
 })
 
 /** The person, the team, and a run that may write into the team's newsletter. */
-const writer = async (context: BuiltinToolRuntimeContext) => {
+const writer = async (context: BuiltinToolRuntimeContext, toolName: string) => {
   const { member, scope } = await resolveNewsletterPerson(context)
-  await assertNewsletterWriteDestination(context, scope)
+  await assertNewsletterWriteDestination(context, scope, toolName)
   stampNewsletterRead(context, scope)
   return { member, scope }
 }
@@ -82,7 +82,7 @@ export const runNewsletterContentStartTool = async (
   if (Boolean(args.templateId) === Boolean(args.fromCampaignId)) {
     throw new Error('Name one starting point: templateId or fromCampaignId.')
   }
-  const { scope } = await writer(context)
+  const { scope } = await writer(context, NEWSLETTER_CONTENT_START_TOOL_ID)
   try {
     const start = args.templateId
       ? { kind: 'template' as const, templateId: args.templateId }
@@ -106,7 +106,7 @@ export const runNewsletterContentEditTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = EditInput.parse(input)
-  const { member, scope } = await writer(context)
+  const { member, scope } = await writer(context, NEWSLETTER_CONTENT_EDIT_TOOL_ID)
   try {
     const edited = await editNewsletterContent(context.prisma, scope, args.campaignId, args)
     const updated = Object.keys(edited.meta).length > 0
@@ -134,7 +134,7 @@ export const runNewsletterCampaignDuplicateTool = async (
   input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = DuplicateInput.parse(input)
-  const { member, scope } = await writer(context)
+  const { member, scope } = await writer(context, NEWSLETTER_CAMPAIGN_DUPLICATE_TOOL_ID)
   try {
     const copy = await duplicateNewsletterCampaign(context.prisma, scope, args.campaignId, args.name)
     await created(context, member, scope, copy.id, { copyOf: args.campaignId, start: 'duplicate' })
@@ -149,7 +149,7 @@ export const runNewsletterCampaignResendTool = async (
 ): Promise<ToolExecutionResult> => {
   const { campaignId, ...fields } = ResendInput.parse(input)
   const choice = NewsletterResendSchema.parse(fields)
-  const { member, scope } = await writer(context)
+  const { member, scope } = await writer(context, NEWSLETTER_CAMPAIGN_RESEND_TOOL_ID)
   try {
     const resend = await createNewsletterResend(context.prisma, scope, campaignId, choice)
     await created(context, member, scope, resend.id, {

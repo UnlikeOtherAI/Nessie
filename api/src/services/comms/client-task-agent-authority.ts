@@ -8,7 +8,7 @@ import type { PrismaClient } from '@prisma/client'
  * Internal Task work needs a human's own conversation with the agent, not an outbound customer channel: a bound
  * project conversation they may read, whose project the Task joins, or their own direct conversation with the
  * agent in this team, whose Task joins the team's root project. Writes from either still pass the worker's
- * private-conversation gate and, after private lineage, its exact-request permit.
+ * project write destination, decided on requester authority after a private read.
  */
 export const clientTaskAgentProject = async (prisma: PrismaClient, request: CommsContactAgentRequest,
   sponsor: AuthorizedActionContext, threadId: string, requiresGrant = true): Promise<string | null> => {

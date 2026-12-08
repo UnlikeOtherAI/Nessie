@@ -77,3 +77,20 @@ test('the team\'s own material needs nobody; anything else needs somebody asking
     'the Personal Assistant\'s own conversation stays its owner\'s')
   assert.equal((await release(ownAssistant)).kind, 'refused', 'a shared agent\'s needs somebody asking')
 })
+
+test('into a room, the team\'s material needs nobody and a private source needs somebody asking', async () => {
+  const ROOM = '88888888-8888-4888-8888-888888888888'
+  const toRoom = (sources: ConsumedSourceSink) => resolveWriteRelease({
+    prisma: {} as PrismaClient, actorContext: actor(ALICE), sources,
+    destination: { organizationId: ORG, teamId: TEAM, channelId: ROOM }, releasesPrivateConversations: true,
+  })
+  assert.deepEqual(await toRoom(asking(ALICE, sink => sink.add({ scopeType: 'team', scopeId: TEAM }))),
+    { kind: 'team_common' }, 'nothing to share: the post is the room\'s anyway')
+  const ownWords = (sink: ConsumedSourceSink) => {
+    sink.add({ scopeType: 'channel', scopeId: DM })
+    sink.addPrivateConversationSource({ sourceAuthorUserId: ALICE, sourceChannelId: DM })
+  }
+  assert.deepEqual(await toRoom(asking(null, ownWords)), { kind: 'refused', reason: 'no_live_requester',
+    scopes: [{ scopeType: 'channel', scopeId: DM }], requesterUserId: null },
+  'her own words, but a schedule is posting them: nobody is asking')
+})
