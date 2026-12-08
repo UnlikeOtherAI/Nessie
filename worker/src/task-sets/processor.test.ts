@@ -104,7 +104,8 @@ dbTest('processor effort targets permit ordered results, dependencies and one ar
 
   await t.test('oversized context blocks before dispatch and retains the row', async (context) => {
     const large = await fixture(context)
-    await large.prisma.taskSetItem.update({ where: { id: large.first.id }, data: { input: '文'.repeat(10_000) } })
+    // Past the window planned for a model that reports none.
+    await large.prisma.taskSetItem.update({ where: { id: large.first.id }, data: { input: '文'.repeat(40_000) } })
     await executeTaskSet(large.deps, large.set.id)
     const blocked = await large.prisma.taskSet.findUniqueOrThrow({ where: { id: large.set.id } })
     assert.equal(blocked.reason, 'input_too_large')

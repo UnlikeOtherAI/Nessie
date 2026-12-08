@@ -158,6 +158,8 @@ export type RunContext = {
   promptSections?: import('./run-timing-stages.js').PromptSectionLedger
   /** Agent-managed runs: each recalled memory's block, by its exact prompt text (`renderMemoryBlocks`). */
   memoryBlocks?: ReadonlyMap<string, import('./memory-budget.js').MemoryBlock>
+  /** A call streams from the provider but nothing reaches the conversation's live lane (a task-set item). */
+  liveFramesWithheld?: boolean
   /** Server-verified unattended mail dispatch; presentation is decided at completion. */
   mailAutomation?: boolean
   /** Exact owner-reviewed sender scope; unrelated PA context and tools are withheld. */

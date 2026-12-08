@@ -135,7 +135,7 @@ export const createRunInference = (
     await context.assertHumanAuthority?.()
     // Keep the provider's streaming transport and idle clock. Only the final, rechecked
     // reply may expose selected evidence; intermediate text and tool bytes stay private.
-    const publishFrames = streaming && !hasInvestigation(context)
+    const publishFrames = streaming && !hasInvestigation(context) && !context.liveFramesWithheld
     if (hasInvestigation(context)) await revalidateInvestigation(deps, payload, context)
     if (options.local) {
       let localTextReceived = false
