@@ -103,6 +103,7 @@ if (process.platform === 'win32') {
 
 test('provider-active Codex turn refuses the expired queued original command without concatenation', async t => {
   const f = await sessionEffectFixture({ agent: 'codex', root: 'nessie', prompt: '#hold=first first' })
+  t.after(f.cleanup)
   const state = initialCodingSessionState(new Date().toISOString())
   const refused = Promise.withResolvers<void>()
   const driver = createCodexDriver({
@@ -139,5 +140,5 @@ test('provider-active Codex turn refuses the expired queued original command wit
         .map(line => JSON.parse(line) as { event: string; text?: string })
       assert.deepEqual(records.filter(row => row.event === 'message').map(row => row.text), ['#hold=first first'])
     })
-  } finally { t.mock.timers.reset(); await driver.endIdle(); await f.cleanup() }
+  } finally { t.mock.timers.reset(); await driver.endIdle() }
 })
