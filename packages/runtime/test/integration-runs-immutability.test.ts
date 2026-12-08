@@ -142,7 +142,10 @@ runIfDatabase(
   'PostgreSQL accepts nullable parameters for running and terminal updates',
   async () => {
     const pool = new Pool({ connectionString: process.env.DATABASE_URL })
-    const prisma = new PrismaClient()
+    // A non-UTC database session must still persist Prisma's timezone-free column as UTC.
+    const url = new URL(process.env.DATABASE_URL!)
+    url.searchParams.set('options', '-c TimeZone=Europe/London')
+    const prisma = new PrismaClient({ datasourceUrl: url.toString() })
     const ids = {
       channel: randomUUID(),
       organization: randomUUID(),
@@ -248,7 +251,7 @@ test('an identical terminal update is idempotent under a row lock', async () => 
   assert.match(fixture.queries[0] ?? '', /FOR UPDATE/)
   assert.match(
     fixture.queries[1] ?? '',
-    /COALESCE\(\s*"completed_at",\s+CAST\(\? AS timestamp\),\s+CURRENT_TIMESTAMP\s*\)/,
+    /COALESCE\("completed_at", CAST\(\? AS timestamptz\) AT TIME ZONE 'UTC',\s+CURRENT_TIMESTAMP AT TIME ZONE 'UTC'\)/,
   )
 })
 
@@ -396,5 +399,5 @@ test('handoff failure cannot replace an existing terminal status', async () => {
   })
 
   assert.match(statement, /"status" NOT IN \('completed', 'failed', 'warning'\)/)
-  assert.match(statement, /"completed_at" = COALESCE\("completed_at", CURRENT_TIMESTAMP\)/)
+  assert.match(statement, /"completed_at" = COALESCE\("completed_at", CURRENT_TIMESTAMP AT TIME ZONE 'UTC'\)/)
 })
