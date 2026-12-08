@@ -59,12 +59,14 @@ test('a start is held to its file: a private room the run had not read refuses t
   const probe = createConsumedSourceSink()
   await resolveRunImportSource(unattended(probe), { attachmentId: FILE })
   const run = unattended(createConsumedSourceSink())
-  const call = { toolName: 'table_import', args: { start: true } }
   // The project's own table takes the project's material, but not the words of a room the run never read.
-  await assert.rejects(assertTableWriteShareable(run, call, { scopeType: 'project', scopeId: BIDS },
-    { scopes: probe.list(), privateSources: probe.privateConversationSources() }),
-  /a conversation not every member of the team may read.*A person in that conversation can add the rows themselves/su)
+  await assert.rejects(assertTableWriteShareable(run, 'table_import', { scopeType: 'project', scopeId: BIDS },
+    probe.list()),
+  /a conversation not every member of the team may read.*A person who may read that source can add it to the table/su)
   // The team's table takes neither.
-  await assert.rejects(assertTableWriteShareable(run, call, { scopeType: 'team', scopeId: TEAM },
-    { scopes: probe.list(), privateSources: probe.privateConversationSources() }), /not open to the whole team/u)
+  await assert.rejects(assertTableWriteShareable(run, 'table_import', { scopeType: 'team', scopeId: TEAM },
+    probe.list()), /not open to the whole team/u)
+  // That room is not the run's own conversation, so it is not the Personal Assistant's to use either.
+  await assert.rejects(assertTableWriteShareable({ ...run, agentKind: 'personal_assistant' } as BuiltinToolRuntimeContext,
+    'table_import', { scopeType: 'project', scopeId: BIDS }, probe.list()), /a conversation not every member/u)
 })

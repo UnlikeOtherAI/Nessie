@@ -76,6 +76,8 @@ export const buildGrantPrisma = (input: {
     sourceScopeType: string
   }>
   channels?: Array<{ id: string; visibility: string }>
+  /** The rooms each granter is in, when not every room the default puts them in. */
+  channelMembers?: Record<string, string[]>
   publicDestination?: boolean
 } = {}) => {
   const calls: string[] = []
@@ -91,7 +93,13 @@ export const buildGrantPrisma = (input: {
         return input.channels ?? (input.publicDestination ? [{ id: 'channel-1', visibility: 'public' }] : [])
       },
     },
-    channelMember: { findMany: async () => { calls.push('channelMember'); return [{ channelId: 'channel-1' }, { channelId: 'private-channel' }, { channelId: 'public-channel' }] } },
+    channelMember: {
+      findMany: async (args: { where: { userId: string } }) => {
+        calls.push('channelMember')
+        return (input.channelMembers?.[args.where.userId] ?? ['channel-1', 'private-channel', 'public-channel'])
+          .map((channelId) => ({ channelId }))
+      },
+    },
     project: { findUnique: async () => ({ teamId: 'team-1', teams: [] }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     disclosureGrant: {

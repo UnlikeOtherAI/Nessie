@@ -118,8 +118,8 @@
       "text": [
         "Chiedi a un agente in qualsiasi conversazione, per esempio “Controlla la tabella Locali e trova quelli senza email.” Un agente può elencare e descrivere le tabelle, filtrarle, contarle e riepilogarle, crearne di nuove, aggiungere e modificare colonne, e aggiungere, modificare ed eliminare righe. Può tenere le sue note di lavoro nella tabella, per esempio cosa ha controllato e quando, così la prossima esecuzione riprende da dove si era fermata questa.",
         "Un agente deve avere <strong>Tabelle</strong> attivato tra i suoi strumenti: <strong>Agenti</strong> → l’agente → <strong>Avanzate</strong> → <strong>Accesso</strong>. Vedi <agents>agenti</agents>. Quando un agente lavora su una tabella che hai aperto, una riga sopra la griglia lo segnala, con <strong>Vedi cosa è cambiato</strong>.",
-        "Un agente non può copiare in una tabella qualcosa che non tutti quelli che possono vederla hanno il permesso di leggere. Per esempio, non può mettere righe di un documento di un progetto protetto in una tabella che vede tutto il team. Chi può leggere quella fonte può aggiungere le righe da sé.",
-        "Un agente che lavora in una conversazione pubblica di un progetto può scrivere nelle tabelle di quel progetto. In una conversazione privata non può, perché non tutti quelli che vedono la tabella possono leggere quella conversazione.",
+        "Quando chiedi qualcosa a un agente, può usare ciò che puoi leggere tu stesso. Può mettere righe di un documento di un progetto protetto, o di una conversazione privata a cui partecipi, in una tabella che vedi, come potresti aggiungerle tu.",
+        "In una pianificazione o in un’altra esecuzione automatica nessuno lo chiede, quindi l’agente mette in una tabella solo ciò che possono leggere tutti quelli che vedono la tabella.",
         "I programmi di IA che colleghi a Nessie, come ChatGPT o Claude, ricevono gli stessi strumenti per le tabelle tramite <mcp>il server MCP di Nessie</mcp>, con il tuo accesso."
       ]
     },

@@ -118,8 +118,8 @@
       "text": [
         "Iarr ar ghníomhaire i gcomhrá ar bith, mar shampla “Rith tríd an tábla Ionaid agus faigh na cinn gan ríomhphost.” Is féidir le gníomhaire táblaí a liostú agus a chur síos orthu, scagadh, comhaireamh agus achoimriú, táblaí a dhéanamh, colúin a chur leis nó a athrú, agus línte a chur leis, a athrú agus a scriosadh. Is féidir leis a nótaí oibre a choinneáil sa tábla, mar shampla cad a sheiceáil sé agus cathain, ionas go dtosaíonn an rith seo ón áit ar stop an rith roimhe.",
         "Ní mór do ghníomhaire <strong>Táblaí</strong> a bheith casta air ina uirlisí: <strong>Gníomhairí</strong> → an gníomhaire → <strong>Casta</strong> → <strong>Rochtain</strong>. Féach <agents>gníomhairí</agents>. Nuair a bhíonn gníomhaire ag obair ar thábla atá oscailte agat, taispeántar líne os cionn na greille a insíonn sin, le <strong>Féach cad a athraigh</strong>.",
-        "Ní féidir le gníomhaire rud a chóipeáil isteach i dtábla nach féidir le gach duine a fhéadann an tábla a fheiceáil é a léamh. Mar shampla, ní féidir leis línte ó dhoiciméad tionscadail chosanta a chur i dtábla a fheiceann an fhoireann ar fad. Is féidir le duine a fhéadann an fhoinse sin a léamh na línte a chur leis féin.",
-        "Is féidir le gníomhaire atá ag obair i gcomhrá poiblí de chuid tionscadail scríobh i dtáblaí an tionscadail sin. Ní féidir leis i gcomhrá príobháideach, mar níl cead ag gach duine a fheiceann an tábla an comhrá sin a léamh.",
+        "Nuair a iarrann tú rud ar ghníomhaire, is féidir leis an méid is féidir leat féin a léamh a úsáid. Is féidir leis línte ó dhoiciméad tionscadail chosanta, nó ó chomhrá príobháideach a bhfuil tú páirteach ann, a chur i dtábla a fheiceann tú, díreach mar a d’fhéadfá féin iad a chur leis.",
+        "Ar sceideal nó rith uathoibríoch eile, níl aon duine ag iarraidh tada, mar sin ní chuireann an gníomhaire i dtábla ach an rud a bhfuil cead ag gach duine a fheiceann an tábla é a léamh.",
         "Tugann cláir AI a nascann tú le Nessie, mar ChatGPT nó Claude, na huirlisí tábla céanna tríd <mcp>freastalaí MCP Nessie</mcp>, le do rochtain."
       ]
     },

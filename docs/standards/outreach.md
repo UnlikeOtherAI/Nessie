@@ -391,6 +391,15 @@ ask, never a customer's.
   translating needs the API's translation. In those cases, and on any run
   nobody is live in, only the definition is stored. The approval card reads
   and renders it as the viewer before offering Send.
+- **What the run read decides whether it may propose.** A batch has no
+  disclosure basis: the team reads it and its customers receive it. So,
+  as for the Outbox, everything the run read must be the team's to read, or
+  the person whose live turn the run serves must be in the team and able to
+  read every other source right now, private conversations included
+  (`assertBatchSourcesShareable`,
+  [requester authority](disclosure-boundaries/requester-authority.md)). A run
+  nobody is asking in proposes only from the team's own material. A refusal
+  names the kind of source, and nothing is proposed.
 - **Translating needs the team's translation.** A proposal with `translate`
   on a team whose `CommsTranslationPolicy` is not enabled with a provider and
   model is refused before anything is written.
@@ -644,16 +653,15 @@ enabled registry row and current principal. The Personal Assistant can act
 only in that person's exact home in the selected team. A shared agent needs
 an explicit tool grant and a bound, permitted project conversation. Schedules,
 customer wakes, another home and an unavailable identity authority refuse.
-Team-shared wording/settings writes retain the source-disclosure guard. A live
-person's exact original request may authorize one canonical preparation,
-template or settings operation from only their own private sources, using the
-[same exact-request proof](clients-crm-records.md#agent-and-public-mcp-adapters).
-This rechecks current source access and server-read target identities/revisions
-at dispatch; no CRM configuration is required for templates or settings.
+Team-shared wording/settings writes keep the source-disclosure guard: what the
+run read must be the team's to read, or released by the live person asking,
+who must be able to read every source right now
+([requester authority](disclosure-boundaries/requester-authority.md), the same
+rule as [CRM writes](clients-crm-records.md#agent-and-public-mcp-adapters)).
+No CRM configuration is required for templates or settings.
 Channel/list discovery uses the public tools' canonical selected-team services.
-Large wording keeps the canonical contract, and batch cancellation excludes
-volatile delivery telemetry from its target proof. There is no general share
-flag, customer-send permission or new approval route in this exception.
+Large wording keeps the canonical contract. There is no general share flag,
+customer-send permission or new approval route here.
 
 The management definitions derive their catalogue JSON schemas from the
 canonical Zod inputs in the worker. The pinned conversion dependency belongs

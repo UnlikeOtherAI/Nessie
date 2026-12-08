@@ -26,7 +26,6 @@ import { APPROVAL_ACTIONS, type RunExecuteJobPayload } from '@nessie/schemas'
 import { fileServiceFor } from '../file-service.js'
 import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 import { deepCrmRoutingFacts } from './deepcrm-routing.js'
-import { REQUESTER_OWNED_OPERATOR_WRITES } from './private-conversation-write-gate.js'
 import type { DeepWaterHandoffGuard } from '../deepwater-handoff-guard.js'
 import {
   admitRunCheckpoint,
@@ -65,6 +64,9 @@ import { loadFinanceRoutingFacts } from './finance-routing.js'
 // Everything the agentic loop needs, assembled once: the agent's toolset, its
 // conversation window, recalled memories, any checkpoint left by an earlier
 // incomplete run, and the resulting model prompt.
+
+/** An operator write whose only reader is the person asking: a new project has them as its only member. */
+const REQUESTER_OWNED_OPERATOR_WRITES: ReadonlySet<string> = new Set(['project_create'])
 
 /** Who the run reads as: the person's live entitlements (a UOA read) and the viewer they decide. */
 const resolveRunReader = async (deps: ExecutionDependencies, payload: RunExecuteJobPayload, context: RunContext) => {
@@ -177,9 +179,9 @@ export const prepareRunExecution = async (
   // A run lent a project write recalls only what every project reader already
   // has, so recalled material cannot shut its own ticket writes — and so does a
   // run holding the operator's, which write boards, columns and spaces. A new
-  // project is not one of those: only its asker is in it, and the author rule
-  // judges it (`REQUESTER_OWNED_OPERATOR_WRITES`), so Create projects alone
-  // narrows nothing a person's own conversation with the agent recalls.
+  // project is not one of those: only its asker is in it
+  // (`REQUESTER_OWNED_OPERATOR_WRITES`), so Create projects alone narrows
+  // nothing a person's own conversation with the agent recalls.
   const projectWriteRecall = holdsProjectWriteTools(
     new Set([
       ...projectDelegatedToolIds,

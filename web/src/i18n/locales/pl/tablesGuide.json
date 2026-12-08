@@ -118,8 +118,8 @@
       "text": [
         "Poproś agenta w dowolnej rozmowie, na przykład „Przejrzyj tabelę Lokale i znajdź te bez e-maila.” Agent może wypisywać i opisywać tabele, filtrować je, liczyć i podsumowywać, tworzyć tabele, dodawać i zmieniać kolumny oraz dodawać, zmieniać i usuwać wiersze. Może trzymać robocze notatki w tabeli, na przykład co sprawdził i kiedy, aby kolejne uruchomienie podjęło pracę tam, gdzie skończyło poprzednie.",
         "Agent potrzebuje, by w jego narzędziach było włączone <strong>Tabele</strong>: <strong>Agenci</strong> → agent → <strong>Zaawansowane</strong> → <strong>Dostęp</strong>. Zobacz <agents>agentów</agents>. Gdy agent pracuje nad otwartą przez ciebie tabelą, nad siatką pojawia się wiersz, który to pokazuje, z przyciskiem <strong>Zobacz zmiany</strong>.",
-        "Agent nie może skopiować do tabeli czegoś, czego nie wolno odczytać każdemu, kto widzi tabelę. Na przykład nie może wstawić wierszy z dokumentu chronionego projektu do tabeli widocznej dla całego zespołu. Osoba, która może odczytać to źródło, sama może dodać wiersze.",
-        "Agent pracujący w publicznej rozmowie projektu może zapisywać w tabelach tego projektu. W prywatnej rozmowie nie może, bo nie każdy, kto widzi tabelę, może czytać tę rozmowę.",
+        "Gdy o coś prosisz agenta, może on użyć tego, co sam możesz odczytać. Może wstawić wiersze z dokumentu chronionego projektu albo z prywatnej rozmowy, w której uczestniczysz, do tabeli, którą widzisz, tak jak mógłbyś dodać je sam.",
+        "Przy harmonogramie lub innym automatycznym uruchomieniu nikt o nic nie prosi, dlatego agent wstawia do tabeli tylko to, co wolno odczytać każdemu, kto widzi tabelę.",
         "Programy AI, które łączysz z Nessie, jak ChatGPT czy Claude, dostają te same narzędzia do tabel przez <mcp>serwer MCP Nessie</mcp>, z twoim dostępem."
       ]
     },

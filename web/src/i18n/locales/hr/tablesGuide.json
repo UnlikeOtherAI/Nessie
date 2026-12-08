@@ -118,8 +118,8 @@
       "text": [
         "Zamolite agenta u bilo kojem razgovoru, na primjer „Prođi kroz tablicu Prostori i pronađi one bez e-pošte.” Agent može navesti i opisati tablice, filtrirati, brojiti i sažimati ih, napraviti tablice, dodavati i mijenjati stupce te dodavati, mijenjati i brisati retke. Može čuvati svoje radne bilješke u tablici, na primjer što je provjerio i kada, tako da sljedeće pokretanje nastavi tamo gdje je ovo stalo.",
         "Agent treba imati uključene <strong>Tablice</strong> u svojim alatima: <strong>Agenti</strong> → agent → <strong>Napredno</strong> → <strong>Pristup</strong>. Pogledajte <agents>agente</agents>. Kada agent radi na tablici koju imate otvorenu, iznad mreže pojavljuje se redak koji to kaže, uz <strong>Pogledaj što je promijenjeno</strong>.",
-        "Agent ne može kopirati u tablicu nešto što nisu smjele pročitati sve osobe koje mogu vidjeti tablicu. Na primjer, ne može staviti retke iz dokumenta zaštićenog projekta u tablicu koju vidi cijeli tim. Osoba koja može pročitati taj izvor može sama dodati retke.",
-        "Agent koji radi u javnom razgovoru projekta može pisati u tablice tog projekta. U privatnom razgovoru ne može, jer ne smiju svi koji vide tablicu čitati taj razgovor.",
+        "Kad nešto tražite od agenta, on može koristiti ono što sami možete čitati. Može staviti retke iz dokumenta zaštićenog projekta ili iz privatnog razgovora u kojem sudjelujete, u tablicu koju vidite, kao što biste ih i sami mogli dodati.",
+        "Prema rasporedu ili drugom automatskom pokretanju nitko ništa ne traži, pa agent u tablicu stavlja samo ono što smiju čitati svi koji vide tablicu.",
         "AI programi koje povezujete s Nessiejem, poput ChatGPT-ja ili Claudea, dobivaju iste alate za tablice putem <mcp>Nessiejevog MCP poslužitelja</mcp>, uz vaš pristup."
       ]
     },
