@@ -45,6 +45,7 @@ for (const history of ['originless', 'policy-only'] as const) runDatabaseTest(
     await seedLocalAppsExecutor(prisma, s.actorContext, { executorId, agentId: s.agentId,
       organizationId: s.organizationId, userId: s.editorId, mcpServers: ['coding-sessions'],
       codingSessions: facts })
+    await prisma.executor.update({ where: { id: executorId }, data: { devSettings: { lendToTeam: true } } })
     const task = await newTask(prisma, s)
     await move(prisma, s, task.id, s.columns.inProgress)
     await drainTicketJobs(prisma, s, new Set())
@@ -137,7 +138,9 @@ for (const history of ['originless', 'policy-only'] as const) runDatabaseTest(
         answers: [{ questionId: 'database', values: ['SQLite'] }],
       }
       await assertExecutorMcpCallPayload(prisma, binding.id, body(tool, { ...args, role }), actor)
-      await assert.rejects(assertExecutorMcpCallPayload(prisma, binding.id, body(tool, { ...args, role: wrongRole }), actor))
+      await assert.rejects(assertExecutorMcpCallPayload(
+        prisma, binding.id, body(tool, { ...args, role: wrongRole }), actor,
+      ))
     }
     const waited = await tools.dispatch('coding_session_wait', { role, wait: false }, randomUUID())
     assert.equal(waited.success, true, waited.output)
