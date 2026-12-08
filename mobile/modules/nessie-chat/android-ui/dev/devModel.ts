@@ -155,14 +155,14 @@ export const weekValid = (week: WeekHours): boolean => {
     && set.every(hours => TIME.test(hours.start) && TIME.test(hours.end) && hours.start < hours.end)
 }
 
-export const useValid = (use: UseSetting): boolean => use.mode === 'any' || (use.week !== null && weekValid(use.week))
+export const usageValid = (use: UseSetting): boolean => use.mode === 'any' || (use.week !== null && weekValid(use.week))
 
 export const settingsValid = (settings: DevSettings): boolean =>
-  useValid(settings.sessions) && useValid(settings.builds)
+  usageValid(settings.sessions) && usageValid(settings.builds)
   && Number.isInteger(settings.maxSessions) && settings.maxSessions >= 1 && settings.maxSessions <= MAX_SESSIONS_LIMIT
 
 /** What the server stores for one use. */
-export const useJson = (use: UseSetting): { enabled: boolean; hours: { mode: string; hours: WeekHours } | null } => ({
+export const usageJson = (use: UseSetting): { enabled: boolean; hours: { mode: string; hours: WeekHours } | null } => ({
   enabled: use.enabled,
   hours: use.mode === 'any' || !use.week ? null : { mode: use.mode, hours: use.week },
 })

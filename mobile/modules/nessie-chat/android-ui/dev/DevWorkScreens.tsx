@@ -48,8 +48,9 @@ export function AndroidDevWork({ api, palette, action, done }: Props & { done: b
     {other.length ? <DevSection palette={palette} title={t('native.otherSessions.title')}
       description={t('native.otherSessions.description')}>
       {/* A session Nessie Computer runs opens on its own screen, where its owner answers it. */}
-      {other.map(session => <SessionRow key={text(session.source) + text(session.id)} palette={palette} session={session}
-        child={false} open={text(session.watchPath) ? () => navigate(text(session.watchPath)) : undefined} />)}
+      {other.map(session => <SessionRow key={text(session.source) + text(session.id)} palette={palette}
+        session={session} child={false}
+        open={text(session.watchPath) ? () => navigate(text(session.watchPath)) : undefined} />)}
     </DevSection> : null}
   </DevScreen>
 }

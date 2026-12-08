@@ -3,7 +3,7 @@ import test from 'node:test'
 
 import {
   availabilityText, defaultWeek, inUseText, loadText, machineGroup, orderedSessions, parseSettings, pauseText,
-  pauseUntil, pullText, sessionLabel, sessionMachines, settingsValid, stageReason, stageTone, ticketKey, useJson,
+  pauseUntil, pullText, sessionLabel, sessionMachines, settingsValid, stageReason, stageTone, ticketKey, usageJson,
   weekValid,
 } from './dev/devModel'
 import { devCount, devText, devWord } from './dev/devStrings'
@@ -67,8 +67,8 @@ test('a machine\'s settings are sent only when the server would take them', () =
   }
   const settings = parseSettings(stored)
   assert.equal(settingsValid(settings), true)
-  assert.deepEqual(useJson(settings.sessions), stored.sessions)
-  assert.deepEqual(useJson(settings.builds), stored.builds)
+  assert.deepEqual(usageJson(settings.sessions), stored.sessions)
+  assert.deepEqual(usageJson(settings.builds), stored.builds)
   const week = settings.sessions.week!
   assert.equal(weekValid({ ...week, days: { ...week.days, mon: { start: '20:00', end: '07:00' } } }), false)
   assert.equal(weekValid({ ...week, days: { ...week.days, mon: { start: '7:00', end: '20:00' } } }), false)

@@ -9,7 +9,7 @@ import {
 } from '../WorkspacePrimitives'
 import {
   defaultWeek, MAX_SESSIONS_LIMIT, parseSettings, pauseText, pauseUntil, record, records, settingsValid, text,
-  useJson, WEEK_DAYS, type ChatRecord, type DevSettings, type HoursMode, type UseSetting, type WeekHours,
+  usageJson, WEEK_DAYS, type ChatRecord, type DevSettings, type HoursMode, type UseSetting, type WeekHours,
 } from './devModel'
 import {
   DevCell, DevChoiceRow, DevNote, DevScreen, DevSection, DevSegments, DevSwitchRow, devStyles, useDevRead,
@@ -142,7 +142,7 @@ function Availability({ api, palette, machine, reload }: {
       })}
     </DevSection>
     <UseFields palette={palette} use="sessions" value={settings.sessions} disabled={disabled}
-      onChange={sessions => apply({ ...settings, sessions }, { sessions: useJson(sessions) })} />
+      onChange={sessions => apply({ ...settings, sessions }, { sessions: usageJson(sessions) })} />
     <DevSection palette={palette} title={t('availability.limit.title')} description={t('availability.limit.description')}>
       <View style={[styles.limit, workspaceDivider(palette)]}>
         <Text style={[devStyles.body, styles.fill, { color: theme.ink }]}>{t('availability.limit.label')}</Text>
@@ -151,14 +151,15 @@ function Availability({ api, palette, machine, reload }: {
         <Text accessibilityLabel={`${t('availability.limit.label')}: ${settings.maxSessions}`}
           style={[devStyles.title, styles.count, { color: theme.ink }]}>{settings.maxSessions}</Text>
         <WorkspaceIconButton palette={palette} name="add" title={t('availability.limit.label') + ' +1'}
-          disabled={disabled || settings.maxSessions >= MAX_SESSIONS_LIMIT} onPress={() => limit(settings.maxSessions + 1)} />
+          disabled={disabled || settings.maxSessions >= MAX_SESSIONS_LIMIT}
+          onPress={() => limit(settings.maxSessions + 1)} />
       </View>
       {settings.kind === 'personal' ? <DevSwitchRow palette={palette} testID="nessie.native.dev.lend"
         label={t('availability.lend.label')} hint={t('availability.lend.hint')} value={settings.lendToTeam}
         disabled={disabled} onChange={lendToTeam => apply({ ...settings, lendToTeam }, { lendToTeam })} /> : null}
     </DevSection>
     <UseFields palette={palette} use="builds" value={settings.builds} disabled={disabled}
-      onChange={builds => apply({ ...settings, builds }, { builds: useJson(builds) })} />
+      onChange={builds => apply({ ...settings, builds }, { builds: usageJson(builds) })} />
     {draft && !settingsValid(draft) ? <DevNote palette={palette} text={t('availability.invalid')} /> : null}
     {failed ? <DevNote palette={palette} danger text={t('availability.saveError')} /> : null}
   </>
@@ -174,7 +175,8 @@ function UseFields({ palette, use, value, disabled, onChange }: {
     ...value, mode: mode as HoursMode,
     week: mode === 'any' ? null : value.week ?? defaultWeek(deviceTimeZone()),
   })
-  return <DevSection palette={palette} title={t(`availability.${use}.title`)} description={t(`availability.${use}.description`)}>
+  return <DevSection palette={palette} title={t(`availability.${use}.title`)}
+    description={t(`availability.${use}.description`)}>
     <DevSwitchRow palette={palette} label={t(`availability.${use}.switch`)} value={value.enabled} disabled={disabled}
       onChange={enabled => onChange({ ...value, enabled })} />
     {value.enabled ? <>

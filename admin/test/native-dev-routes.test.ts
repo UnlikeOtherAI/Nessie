@@ -49,7 +49,8 @@ test('every Dev address belongs to the screen that draws it', () => {
 test('the page and the iOS build use the same screen names and addresses', () => {
   const body = swift.slice(swift.indexOf('enum DevSection'), swift.indexOf('static var nativeSections'))
   assert.deepEqual([...body.matchAll(/^\s*case (\w+)$/gm)].map(match => match[1]), [...NATIVE_DEV_SECTIONS])
-  const patterns = [...swift.matchAll(/\(\.(\w+), "(\/[^"]+)"\)/g)].map(match => ({ section: match[1]!, path: match[2]! }))
+  const patterns = [...swift.matchAll(/\(\.(\w+), "(\/[^"]+)"\)/g)]
+    .map(match => ({ section: match[1]!, path: match[2]! }))
   assert.equal(patterns.length, NATIVE_DEV_ROUTES.length)
   const router = readFileSync(join(import.meta.dirname, '../src/router.tsx'), 'utf8')
   for (const { section, path } of patterns) {

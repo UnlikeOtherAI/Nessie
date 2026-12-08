@@ -180,8 +180,8 @@ export function AndroidDevSessionLog({ api, palette, action, sessionId }: Props 
           <View style={devStyles.strip}>
             <DevPill palette={palette} text={sessionLabel(palette, session)} tone={sessionTone(text(session.state))} />
             <Text style={[devStyles.meta, { color: theme.muted }]}>
-              {[devWord(palette, 'sessionRole', text(session.role)), text(record(session.machine).label), text(session.model)]
-                .filter(Boolean).join(' · ')}
+              {[devWord(palette, 'sessionRole', text(session.role)), text(record(session.machine).label),
+                text(session.model)].filter(Boolean).join(' · ')}
             </Text>
           </View>
           <Text style={[devStyles.meta, { color: theme.muted }]}>{t('log.readOnly')}</Text>
@@ -216,7 +216,8 @@ function LogEntry({ palette, entry }: { palette: Palette; entry: ChatRecord }) {
         {[when, entry.truncated === true ? devText(palette, 'log.shortened') : ''].filter(Boolean).join(' · ')}
       </Text>
     </View>
-    {text(entry.text) ? <Text selectable style={[devStyles.body, { color: theme.ink }]}>{text(entry.text)}</Text> : null}
+    {text(entry.text)
+      ? <Text selectable style={[devStyles.body, { color: theme.ink }]}>{text(entry.text)}</Text> : null}
     {text(tool.output) ? <>
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)}
         android_ripple={{ color: theme.controlPressed }} style={styles.output}>

@@ -97,7 +97,8 @@ export function DevSection({ palette, title, description, children }: {
 }) {
   const theme = colors(palette)
   return <View style={styles.section}>
-    {title ? <Text accessibilityRole="header" style={[styles.sectionTitle, { color: theme.muted }]}>{title}</Text> : null}
+    {title ? <Text accessibilityRole="header" style={[styles.sectionTitle, { color: theme.muted }]}>{title}</Text>
+      : null}
     <WorkspaceGroup palette={palette}>
       <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: theme.controlSurface }]} />
       {children}
@@ -114,7 +115,9 @@ export function DevNote({ palette, text, danger }: { palette: Palette; text: str
 
 /** A row's own content with the group's divider and padding. */
 export function DevCell({ palette, children, tint }: { palette: Palette; children: ReactNode; tint?: string }) {
-  return <View style={[styles.cell, workspaceDivider(palette), tint ? { backgroundColor: tint } : null]}>{children}</View>
+  return <View style={[styles.cell, workspaceDivider(palette), tint ? { backgroundColor: tint } : null]}>
+    {children}
+  </View>
 }
 
 /** A row that goes somewhere: its content, then a disclosure mark. */
@@ -169,7 +172,8 @@ export function DevChoiceRow({ palette, label, options, value, onChange, disable
     {open && <WorkspaceSheet palette={palette} title={label} onClose={() => setOpen(false)}>
       <WorkspaceGroup palette={palette}>
         {options.map(option => <ChatButton key={option.id} palette={palette} title={option.label} row
-          selected={option.id === value} onPress={() => { setOpen(false); if (option.id !== value) onChange(option.id) }} />)}
+          selected={option.id === value}
+          onPress={() => { setOpen(false); if (option.id !== value) onChange(option.id) }} />)}
       </WorkspaceGroup>
     </WorkspaceSheet>}
   </>
