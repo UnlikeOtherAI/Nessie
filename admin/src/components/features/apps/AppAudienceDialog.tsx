@@ -9,6 +9,7 @@ import { AppAudienceField, audienceDraft, audienceReady } from './AppAudienceFie
 export function AppAudienceDialog({ connection, onClose }: {
   connection: AppConnectionSummaryRecord; onClose: () => void
 }) {
+  const [accountLabel, setAccountLabel] = useState(connection.accountLabel ?? '')
   const [draft, setDraft] = useState(() => audienceDraft(
     connection.scopeType === 'system' || connection.scopeType === 'organization' ? 'user' : connection.scopeType,
     connection.scopeId, connection.customAudience,
@@ -16,6 +17,16 @@ export function AppAudienceDialog({ connection, onClose }: {
   const save = useSetAppAudience()
   return <Dialog title={appText('audience.edit')} open onClose={onClose} dismissDisabled={save.isPending}>
     <div className="grid gap-4">
+      <label className="grid gap-1 text-sm font-medium">
+        {appText('nativeTools.account')}
+        <input
+          className="admin-input"
+          data-testid="app-audience-account-label"
+          maxLength={80}
+          onChange={event => setAccountLabel(event.target.value)}
+          value={accountLabel}
+        />
+      </label>
       <AppAudienceField value={draft} onChange={setDraft} />
       {save.isError && <p role="alert">{formErrorMessage(save.error, appText('audience.failed'))}</p>}
       <div className="flex justify-end gap-2">
@@ -23,6 +34,7 @@ export function AppAudienceDialog({ connection, onClose }: {
           disabled={save.isPending} onClick={onClose}>{appText('connect.cancel')}</button>
         <button className="admin-button admin-button-primary" type="button" disabled={!audienceReady(draft) || save.isPending}
           onClick={() => save.mutate({ id: connection.id, scopeType: draft.choice,
+            accountLabel: accountLabel.trim(),
             ...((draft.choice === 'project' || draft.choice === 'channel') ? { scopeId: draft.scopeId } : {}),
             ...(draft.choice === 'custom' ? { customAudience: draft.recipients } : {}),
           }, { onSuccess: onClose })}>{appText('audience.save')}</button>

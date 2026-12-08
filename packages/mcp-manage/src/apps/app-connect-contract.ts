@@ -49,16 +49,18 @@ export type AppConnectContext = {
 }
 
 export type ConnectAppInput = {
+  connectionId?: string
   customAudience?: AppCustomAudience
   accountLabel?: string
   /** `/admin/apps/:slug`'s identifier — a slug, or an id for a slug-less row. */
   identifier: string
-  scopeType: McpServerScopeType
-  scopeId: string
+  scopeType?: McpServerScopeType
+  scopeId?: string
 }
 
 export type ConnectAppResult = {
   app: AppDetailRecord
+  scope: { scopeType: McpServerScopeType; scopeId: string }
   outcome: AppConnectOutcome
 }
 

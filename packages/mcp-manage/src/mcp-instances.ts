@@ -63,7 +63,7 @@ export type {
  *
  * Spec: `docs/external-tool-integration.md` §2 (Installation Flow) + plan §6.
  *
- * One `McpServerInstance` row per `catalogEntryId × (scopeType, scopeId)`.
+ * Multiple `McpServerInstance` rows may exist per `catalogEntryId × (scopeType, scopeId)`.
  * After install the row sits in `pending_setup` until a successful probe
  * (`testInstance`) runs `tools/list` and projects discovered tools into the
  * `ToolRegistryEntry` table at `status: 'pending_review'` (plan D9).
@@ -384,7 +384,7 @@ export const createInstance = async (
     if (isUniqueViolation(error)) {
       throw new McpInstanceError(
         MCP_INSTANCE_ERROR_CODES.DUPLICATE_SCOPE,
-        'An MCP server is already installed for this catalog entry at this scope',
+        'An MCP server instance with this id already exists',
       )
     }
     throw error

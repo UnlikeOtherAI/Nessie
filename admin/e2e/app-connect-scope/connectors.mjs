@@ -117,7 +117,7 @@ try {
     await page.goto(`${fixture}?view=ordinary&connector=odoo`)
     await page.getByText('A read-only connection for your work.', { exact: true }).waitFor()
     assert.equal(await page.evaluate(() => performance.getEntriesByType('resource')
-      .some((entry) => new URL(entry.name).pathname.endsWith('/AppSetupCard.tsx'))), false)
+      .some((entry) => /\/AppSetupCard(?:\.tsx|-[^/]+\.js)$/.test(new URL(entry.name).pathname))), false)
     assert.equal(await page.evaluate(() => window.__appConnectScopeFixture.calls
       .some((call) => call.path.startsWith('/api/agent-app-connection-requests/'))), false)
     // A card offering several apps leads with one; the rest open from the link beneath it.
@@ -170,7 +170,7 @@ try {
     await odooCard.waitFor()
     assert.equal(await page.getByTestId('app-setup-other-apps').count(), 0)
     assert.equal(await page.evaluate(() => performance.getEntriesByType('resource')
-      .some((entry) => new URL(entry.name).pathname.endsWith('/AppSetupCard.tsx'))), true)
+      .some((entry) => /\/AppSetupCard(?:\.tsx|-[^/]+\.js)$/.test(new URL(entry.name).pathname))), true)
     assert.equal(await page.evaluate(() => window.__appConnectScopeFixture.calls
       .some((call) => call.path.startsWith('/api/agent-app-connection-requests/'))), true)
     await odooCard.getByLabel(labelled('Odoo website address')).waitFor()

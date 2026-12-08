@@ -11,6 +11,7 @@ type EditAudience = {
   scopeType: 'team' | 'user' | 'project' | 'channel' | 'custom'
   scopeId?: string
   customAudience?: AppCustomAudience
+  accountLabel?: string
 }
 
 const refuse = (): never => { throw new AppConnectError(APP_CONNECT_ERROR_CODES.CONNECT_FORBIDDEN,
@@ -19,6 +20,13 @@ const refuse = (): never => { throw new AppConnectError(APP_CONNECT_ERROR_CODES.
 export async function setAppConnectionAudience(
   prisma: PrismaClient, actor: AuthorizedActionContext, id: string, input: EditAudience,
 ) {
+  const accountLabel = input.accountLabel !== undefined ? input.accountLabel.trim() : undefined
+  if (accountLabel !== undefined && (accountLabel.length > 80 || /[\x00-\x1f\x7f]/.test(accountLabel))) {
+    throw new AppConnectError(
+      APP_CONNECT_ERROR_CODES.SERVER_INVALID,
+      'Account label must be up to 80 printable characters.',
+    )
+  }
   const organizationId = actor.tenant.organizationId
   const userId = actor.actor.actorId
   const teamId = selectedTeamIdOf(actor.tenant)
@@ -34,6 +42,12 @@ export async function setAppConnectionAudience(
   const audience = input.scopeType === 'custom' ? await customAudienceFields(prisma, actor, input.customAudience)
     : { audienceTeamId: null, audienceUserIds: [], audienceProjectIds: [], audienceAllProjects: false }
   const moved = old.scopeType !== input.scopeType || old.scopeId !== scopeId
+  const sameSet = (left: readonly string[], right: readonly string[]): boolean => {
+    if (left.length !== right.length) return false
+    const a = [...left].sort()
+    const b = [...right].sort()
+    return a.every((value, index) => value === b[index])
+  }
   return prisma.$transaction(async tx => {
     await tx.$queryRaw`SELECT id FROM mcp_server_instances WHERE id = ${id}::uuid FOR UPDATE`
     const row = await tx.mcpServerInstance.findFirst({ where: { organizationId, id } })
@@ -42,6 +56,13 @@ export async function setAppConnectionAudience(
     if (!canManageInstanceScope(access, userId, row.scopeType, row.scopeId)
       || !access.teamIds.includes(teamId)) return refuse()
     if (input.scopeType !== 'custom' && !canManageInstanceScope(access, userId, input.scopeType, scopeId)) return refuse()
+    const customChanged = input.scopeType === 'custom' && (
+      row.audienceTeamId !== audience.audienceTeamId
+      || row.audienceAllProjects !== audience.audienceAllProjects
+      || !sameSet(row.audienceUserIds, audience.audienceUserIds)
+      || !sameSet(row.audienceProjectIds, audience.audienceProjectIds)
+    )
+    const audienceChanged = moved || customChanged
     let credentialRef = row.credentialRef
     if (moved) {
       // A private credential follows its owner when the connection becomes shared.
@@ -66,9 +87,19 @@ export async function setAppConnectionAudience(
         where: { mcpInstanceId: id, status: 'active' }, data: { status: 'pending_review' },
       })
     }
-    await tx.mcpServerInstance.update({ where: { id }, data: {
-      ...audience, scopeType: input.scopeType, scopeId, credentialRef, requiresExplicitToolGrant: true,
-    } })
-    return { connectionId: id, scopeType: input.scopeType, scopeId }
+    if (audienceChanged) {
+      await tx.mcpServerInstance.update({ where: { id }, data: {
+        ...audience, scopeType: input.scopeType, scopeId, credentialRef, requiresExplicitToolGrant: true,
+        ...(accountLabel !== undefined ? { accountLabel } : {}),
+      } })
+    } else if (accountLabel !== undefined) {
+      await tx.mcpServerInstance.update({ where: { id }, data: { accountLabel } })
+    }
+    return {
+      connectionId: id,
+      scopeType: input.scopeType,
+      scopeId,
+      ...(accountLabel !== undefined ? { accountLabel } : {}),
+    }
   })
 }

@@ -35,7 +35,7 @@
       "intro": "Postoje dva objekta, a razlika je bitna:",
       "items": [
         "<strong>Stavka kataloga</strong> je definicija poslužitelja — njegovo ime, prijenos, način autentifikacije. Napisana je jednom i može se dijeliti.",
-        "<strong>Instanca</strong> je ta stavka instalirana u jednom opsegu, s vjerodajnicama kojima dopire do poslužitelja. Instaliranje iste stavke za dva različita tima stvara dvije instance."
+        "<strong>Instanca</strong> je ta stavka instalirana u jednom opsegu, s vjerodajnicama kojima dopire do poslužitelja. Za bilo koju aplikaciju možete povezati onoliko instanci koliko vam je potrebno — kroz više timova ili unutar iste publike."
       ],
       "appStore": "Otvorite <strong>Aplikacije</strong> da biste pronašli aplikaciju i upravljali njezinim vezama. Operateri mogu čitati temeljne unose i instance na adresama <code>/api/mcp/catalog</code> i <code>/api/mcp/instances</code>.",
       "discovery": "Ako poslužitelja još nema u katalogu, <code>POST /api/mcp/discover</code> prima URL i vraća što poslužitelj govori o sebi, a <code>POST /api/mcp/library/import</code> povlači stavku iz javne knjižnice poslužitelja. Veza pri prvom pokretanju također se može stvoriti izravno iz URL-a pomoću <code>POST /api/apps/custom</code>."
@@ -91,7 +91,7 @@
       "heading": "Svaka aplikacija koju Nessie podržava",
       "body": "Otvorite <strong>Apps</strong> i odaberite <strong>Verified by Nessie</strong>. U odjeljku <strong>Every app Nessie supports</strong> možete pretraživati svaku uslugu koju Nessie povezuje; <strong>Load more</strong> prikazuje ostatak popisa. <strong>Made by Nessie</strong> označava aplikaciju koju Nessie sam pokreće, <strong>Built into Nessie</strong> jedan od Nessiejevih vlastitih konektora, a <strong>Reviewed by Nessie</strong> vlastiti konektor dobavljača: Nessie je provjerio da ga dobavljač objavljuje i kako se prijavljujete, ali ga nije isprobao sa stvarnim računom.",
       "audience": "Pri povezivanju aplikacije odaberite tko može koristiti račun. Prilagođeni odabir omogućuje dodavanje osoba, projekata ili svih projekata. Pristup kasnije možete promijeniti na kartici računa aplikacije.",
-      "accounts": "Odoo, Google Analytics, Stripe i Fermentea mogu imati po nekoliko imenovanih računa u jednom timu. Pri povezivanju unesite oznaku računa, na primjer Testni ili Produkcijski. Svaki račun ima prekidač <strong>Basic tools</strong> i <strong>Full toolset</strong> u odjeljku <strong>Accounts</strong>: Basic daje agentima svakodnevne alate, a Full dodaje svaku operaciju koju usluga dokumentira.",
+      "accounts": "Svaka aplikacija može imati onoliko povezanih računa koliko vam je potrebno, čak i unutar iste publike. Pri povezivanju unesite neobaveznu oznaku računa — na primjer Testni ili Produkcijski — ili je kasnije uredite putem opcije Uredi publiku. Za Odoo, Google Analytics, Stripe i Fermentea svaki račun također ima prekidač <strong>Basic tools</strong> i <strong>Full toolset</strong> u odjeljku <strong>Accounts</strong>: Basic daje agentima svakodnevne alate, a Full dodaje svaku operaciju koju usluga dokumentira.",
       "required": "Svaki član povezuje vlastiti račun sa svakom obveznom aplikacijom. Administratori tima mogu odrediti da je aplikacija obvezna za tim, a administratori organizacije i za organizaciju ili projekt. Nakon prijave ili osvježavanja stranice odaberite Poveži uz svaku obveznu aplikaciju. Manji brojevi prioriteta prikazuju se prvi."
     },
     "odoo": {

@@ -64,7 +64,8 @@ import type { RouteDeps } from './types.js'
 
 const ConnectBodySchema = z
   .object({
-    scopeType: McpServerScopeTypeSchema,
+    connectionId: z.string().uuid().optional(),
+    scopeType: McpServerScopeTypeSchema.optional(),
     customAudience: AppCustomAudienceSchema.optional(),
     // Optional because user and organisation scopes are implied by the caller;
     // channel, project, and team scopes name their explicit target.
@@ -74,6 +75,15 @@ const ConnectBodySchema = z
     connectionFields: ConnectionFieldInputSchema.optional(),
   })
   .strict()
+  .superRefine((value, ctx) => {
+    if (!value.connectionId && !value.scopeType) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['scopeType'],
+        message: 'scopeType is required when creating a new connection',
+      })
+    }
+  })
 
 const CustomAppBodySchema = z
   .object({
@@ -236,8 +246,8 @@ export const registerAppsConnectRoutes = (
     detail: {
       appId: string
       connectionId?: string
-      scopeType: McpServerScopeType
-      scopeId: string
+      scopeType?: McpServerScopeType
+      scopeId?: string
       status?: AppConnectOutcome['status']
       errorCode?: string
     },
@@ -251,8 +261,8 @@ export const registerAppsConnectRoutes = (
       reason: detail.errorCode,
       metadata: {
         appId: detail.appId,
-        scopeType: detail.scopeType,
-        scopeId: detail.scopeId,
+        ...(detail.scopeType ? { scopeType: detail.scopeType } : {}),
+        ...(detail.scopeId ? { scopeId: detail.scopeId } : {}),
         ...(detail.status ? { status: detail.status } : {}),
       },
     })
@@ -268,8 +278,8 @@ export const registerAppsConnectRoutes = (
     const body = parseInput(ConnectBodySchema, request.body ?? {}, reply)
     if (!body) return reply
 
-    const scopeId = resolveScopeId(actorContext, body.scopeType, body.scopeId)
-    if (!scopeId) {
+    const scopeId = body.scopeType ? resolveScopeId(actorContext, body.scopeType, body.scopeId) : null
+    if (!body.connectionId && !scopeId) {
       sendApiError(reply, 400, 'VALIDATION_ERROR', 'scopeId is required for this scope', 'scopeId')
       return reply
     }
@@ -277,21 +287,22 @@ export const registerAppsConnectRoutes = (
     if (!ctx) return reply
 
     try {
-      const { app: record, outcome } = await connectApp({
+      const { app: record, outcome, scope } = await connectApp({
         ...ctx, oauth: { ...ctx.oauth, connectionFields: body.connectionFields },
       }, {
         identifier: params.slug,
+        ...(body.connectionId ? { connectionId: body.connectionId } : {}),
         ...(body.customAudience ? { customAudience: body.customAudience } : {}),
         ...(body.accountLabel ? { accountLabel: body.accountLabel } : {}),
-        scopeType: body.scopeType,
-        scopeId,
+        ...(body.scopeType ? { scopeType: body.scopeType } : {}),
+        ...(scopeId ? { scopeId } : {}),
       })
       await recordExternalAppConnectOutcome(prisma, actorContext, outcome)
       await auditConnect(actorContext, {
         appId: record.id,
         connectionId: outcome.connectionId,
-        scopeType: body.scopeType,
-        scopeId,
+        scopeType: scope.scopeType,
+        scopeId: scope.scopeId,
         status: outcome.status,
       })
       return createApiResponse(withRedirectUri(request, outcome))
@@ -299,8 +310,9 @@ export const registerAppsConnectRoutes = (
       if (error instanceof AppConnectError) {
         await auditConnect(actorContext, {
           appId: params.slug,
-          scopeType: body.scopeType,
-          scopeId,
+          ...(body.connectionId ? { connectionId: body.connectionId } : {}),
+          ...(body.scopeType ? { scopeType: body.scopeType } : {}),
+          ...(scopeId ? { scopeId } : {}),
           errorCode: error.code,
         })
       }
@@ -362,11 +374,13 @@ export const registerAppsConnectRoutes = (
 
     const params = parseInput(ConnectionParamsSchema, request.params, reply, 'id')
     if (!params) return reply
+    const body = parseInput(z.object({ verify: z.boolean().optional() }).strict(), request.body ?? {}, reply)
+    if (!body) return reply
     const ctx = buildAppConnectContext(request, reply, actorContext, deps)
     if (!ctx) return reply
 
     try {
-      const outcome = await reconnectAppConnection(ctx, params.id)
+      const outcome = await reconnectAppConnection(ctx, params.id, { verify: body.verify })
       await recordExternalAppConnectOutcome(prisma, actorContext, outcome)
       await emitAuditEvent(prisma, {
         actorContext,
@@ -434,8 +448,11 @@ export const registerAppsConnectRoutes = (
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(ConnectionParamsSchema, request.params, reply, 'id')
-    const body = parseInput(z.object({ scopeType: z.enum(['user', 'team', 'project', 'channel', 'custom']),
-      scopeId: z.string().uuid().optional(), customAudience: AppCustomAudienceSchema.optional(),
+    const body = parseInput(z.object({
+      scopeType: z.enum(['user', 'team', 'project', 'channel', 'custom']),
+      scopeId: z.string().uuid().optional(),
+      customAudience: AppCustomAudienceSchema.optional(),
+      accountLabel: z.string().trim().max(80).regex(/^[^\x00-\x1f\x7f]*$/).optional(),
     }).strict(), request.body, reply)
     if (!params || !body) return reply
     try {
@@ -443,9 +460,6 @@ export const registerAppsConnectRoutes = (
       return createApiResponse(result)
     } catch (error) {
       if (sendAppsConnectError(reply, error)) return reply
-      if (error instanceof Error && 'code' in error && error.code === 'P2002') {
-        return sendApiError(reply, 409, 'CONFLICT', 'An account with this label already exists for this audience.')
-      }
       throw error
     }
   })
