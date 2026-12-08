@@ -497,7 +497,354 @@
   },
   "doorway": {
     "title": "Connect a computer to use Dev",
-    "body": "Dev shows the coding work running on your machines: Claude Code, Codex and terminal sessions, with how busy each machine is and how much of your AI plans is left. To show up here, a machine needs Nessie Computer: a small app you install on your Mac, PC or Linux machine and connect to this team.",
+    "body": "Dev shows the tickets your agents are developing, the coding sessions working on them and the machines they run on. To start, a machine needs Nessie Computer: a small app you install on your Mac, PC or Linux machine and connect to this team.",
     "guide": "How Nessie Computer works"
+  },
+  "nav": {
+    "needsYou": "Needs you",
+    "tickets": "Tickets in progress",
+    "ticket": "{{title}}, {{status}}"
+  },
+  "work": {
+    "title": "Work",
+    "views": "Which tickets to show",
+    "view": {
+      "open": "In progress",
+      "done": "Done"
+    },
+    "columns": {
+      "ticket": "Ticket",
+      "stage": "Stage",
+      "working": "Working on it",
+      "pullRequest": "Pull request"
+    },
+    "sessions_one": "{{count}} session",
+    "sessions_other": "{{count}} sessions",
+    "notStarted": "Not started",
+    "open": "Open {{key}}",
+    "loading": "Loading the tickets being developed…",
+    "loadError": "The tickets being developed could not be loaded.",
+    "empty": {
+      "open": "No ticket is being developed right now. Assign a ticket to an agent, or move it into a column an agent picks up, and it appears here.",
+      "done": "No ticket has finished development yet."
+    },
+    "allSessions": {
+      "title": "All coding sessions",
+      "description": "Every coding session on the computers you can reach, including ones started without a ticket."
+    }
+  },
+  "workStage": {
+    "waiting": "Waiting to start",
+    "working": "In progress",
+    "needs_you": "Needs you",
+    "review": "In review",
+    "merge_checks": "Checks before merge",
+    "paused": "Paused",
+    "blocked": "Blocked",
+    "done": "Done"
+  },
+  "stageReason": {
+    "offline": "Its machine is offline",
+    "turned_off": "Its machine is turned off",
+    "owner_paused": "Its machine is paused on the computer",
+    "work_paused": "All work on its machine is paused",
+    "sessions_off": "Coding sessions are off on its machine",
+    "outside_hours": "Outside its machine's hours",
+    "slots_full": "No free slot on its machine",
+    "not_lent": "Its machine is not lent to the team",
+    "platform_mismatch": "No machine with the right platform",
+    "no_access": "The agent cannot use a machine",
+    "no_machine": "No machine can take it",
+    "hold": "Merge is on hold",
+    "session_failed": "A session failed",
+    "cancelled": "Cancelled",
+    "pending_request": "Waiting for someone’s answer",
+    "work_failed": "The work failed",
+    "checks_failed": "Pull request checks fail",
+    "awaiting_delivery": "Merged; waiting to be marked done",
+    "waiting_machine": "Waiting for a machine",
+    "queued": "Queued",
+    "pinned_elsewhere": "Another machine is chosen for it"
+  },
+  "admission": {
+    "offline": "Offline",
+    "turned_off": "Turned off",
+    "owner_paused": "Paused on the computer",
+    "work_paused": "All work paused",
+    "sessions_off": "Coding sessions are off",
+    "builds_off": "Builds are off",
+    "outside_hours": "Outside its hours",
+    "slots_full": "No free slot",
+    "not_lent": "Not lent to the team",
+    "platform_mismatch": "Wrong platform",
+    "no_access": "The agent cannot use it",
+    "pinned_elsewhere": "Another machine is chosen"
+  },
+  "sessionState": {
+    "starting": "Starting",
+    "working": "Working",
+    "waiting": "Waiting for an answer",
+    "idle": "Between steps",
+    "paused": "Paused",
+    "failed": "Failed",
+    "closed": "Closed",
+    "unknown": "Not known"
+  },
+  "sessionWaiting": {
+    "approval": "Needs approval",
+    "question": "Has a question",
+    "secret": "Asks for a secret"
+  },
+  "sessionRole": {
+    "implementer": "Main session",
+    "reviewer": "Review session",
+    "helper": "Helper session"
+  },
+  "sessionSource": {
+    "t3": "T3 Code",
+    "native": "Nessie Computer"
+  },
+  "sessionAnswerIn": {
+    "t3": "Answer it in T3 Code.",
+    "native": "Answer it in the program on that computer."
+  },
+  "pull": {
+    "open": "Open",
+    "merged": "Merged",
+    "closed": "Closed",
+    "checks": {
+      "passing": "Checks pass",
+      "failing": "Checks fail",
+      "pending": "Checks running"
+    }
+  },
+  "platform": {
+    "macos": "macOS",
+    "windows": "Windows",
+    "linux": "Linux"
+  },
+  "machineKind": {
+    "personal": "Personal computer",
+    "team": "Team machine"
+  },
+  "ticket": {
+    "title": "Ticket",
+    "loading": "Loading this ticket's development…",
+    "loadError": "This ticket's development could not be loaded.",
+    "openTicket": "Open ticket",
+    "openConversation": "Open work conversation",
+    "openInT3": "Open in T3 Code",
+    "openSession": "Open {{title}}",
+    "workedBy": "Agent: {{name}}",
+    "pullRequest": "Pull request #{{number}}",
+    "noSessions": "No coding session has started for this ticket yet.",
+    "columns": {
+      "session": "Session",
+      "state": "State",
+      "machine": "Machine",
+      "model": "Model"
+    },
+    "sessions": {
+      "title": "Working on it",
+      "description": "Each row is one coding session: an agent writing or reviewing code on a machine. Open one to read what it did."
+    },
+    "events": {
+      "title": "What happened",
+      "none": "Nothing has happened yet.",
+      "kind": {
+        "started": "Work started",
+        "session_started": "A session started",
+        "session_finished": "A session finished its step",
+        "session_failed": "A session failed",
+        "session_waiting": "A session is waiting for an answer",
+        "review_requested": "Review requested",
+        "review_approved": "Review approved",
+        "review_changes": "Review asked for changes",
+        "pull_request_opened": "Pull request opened",
+        "pull_request_merged": "Pull request merged",
+        "paused": "Paused",
+        "resumed": "Resumed",
+        "ended": "Work ended"
+      }
+    },
+    "answerInT3": "Answer in T3 Code",
+    "answerHere": "Answer it",
+    "waiting": {
+      "approval": "“{{title}}” is waiting for your approval before it goes on.",
+      "question": "“{{title}}” has a question for you before it goes on.",
+      "secret": "“{{title}}” asks you for a secret before it goes on."
+    }
+  },
+  "placement": {
+    "title": "Where it runs",
+    "description": "Say which platform this ticket needs, or choose one machine for it. An agent starts work only on a machine that can take it; a chosen machine overrides the platform.",
+    "loading": "Loading the machines…",
+    "loadError": "The machines for this ticket could not be loaded.",
+    "saveError": "That choice could not be saved. Try again.",
+    "platform": "Platform it needs",
+    "anyPlatform": "Any platform",
+    "machine": "Run only on",
+    "agentChooses": "Any machine that can take it",
+    "readOnly": "Only people who can edit this ticket's board can change where it runs.",
+    "canTakeIt": "Can take it now",
+    "yes": "Yes",
+    "no": "No",
+    "free": "Has a free slot",
+    "notFree": "Cannot take it",
+    "noMachines": "No machine can run this ticket's work yet.",
+    "until": "until {{time}}",
+    "chosen": "Chosen"
+  },
+  "log": {
+    "title": "Coding session",
+    "loading": "Loading what this session did…",
+    "loadError": "This session's log could not be loaded.",
+    "readOnly": "This is a record of the session. To answer it or change its course, open it in T3 Code.",
+    "earlier": "Show earlier",
+    "empty": "Nothing has been said in this session yet.",
+    "shortened": "Shortened",
+    "output": "Show output",
+    "kind": {
+      "user": "Instruction",
+      "assistant": "Agent",
+      "tool": "Tool"
+    },
+    "tool": {
+      "running": "Running",
+      "succeeded": "Done",
+      "failed": "Failed"
+    }
+  },
+  "machines": {
+    "title": "Machines",
+    "views": "What to show about the machines",
+    "view": {
+      "capacity": "Capacity",
+      "monitor": "Live load"
+    },
+    "loading": "Loading the machines…",
+    "loadError": "The machines could not be loaded.",
+    "columns": {
+      "machine": "Machine",
+      "sessions": "Coding sessions",
+      "builds": "Builds",
+      "load": "Load"
+    },
+    "inUse": "{{running}} of {{limit}} in use",
+    "takingWork": "Taking work",
+    "buildsOpen": "Available",
+    "cpu": "CPU {{percent}}%",
+    "memory": "memory {{percent}}%",
+    "noReading": "No reading",
+    "open": "Open {{name}}",
+    "group": {
+      "team": {
+        "title": "Team machines",
+        "description": "Machines kept for the team's work. Tickets go here first.",
+        "none": "No team machine yet. Open one of your computers and set it as a team machine under Availability."
+      },
+      "own": {
+        "title": "Your computers",
+        "description": "Your own work comes first here. They take team tickets only when you lend them."
+      },
+      "shared": {
+        "title": "Shared with you",
+        "description": "Other people's computers you may use."
+      }
+    }
+  },
+  "t3": {
+    "title": "T3 Code",
+    "description": "T3 Code is the app that runs coding sessions on a developer's machine. Each developer signs in to it themselves; connecting it here lets agents start sessions for tickets, which also appear in T3 Code's own apps.",
+    "connect": "Connect T3 Code",
+    "loading": "Loading T3 Code connections…",
+    "loadError": "T3 Code connections could not be loaded.",
+    "saveError": "That change could not be saved. Try again.",
+    "none": "No T3 Code is connected yet.",
+    "unregistered": "{{name}} is connected but Dev does not use it yet.",
+    "useForDev": "Use for Dev",
+    "columns": {
+      "environment": "T3 Code on",
+      "state": "Connection",
+      "runsOn": "Runs on"
+    },
+    "runsOnFor": "Computer that {{name}} runs on",
+    "notSet": "Not set",
+    "agents": "Agents that may use it: {{names}}",
+    "noAgents": "No agent may use it yet. Its owner grants that in Admin › Apps and connections.",
+    "state": {
+      "connected": "Connected",
+      "unreachable": "Not answering",
+      "signed_out": "Signed out"
+    },
+    "remedy": {
+      "unreachable": "Check that T3 Code is running on that machine.",
+      "signed_out": "Connect it again."
+    }
+  },
+  "availability": {
+    "tab": "Availability",
+    "readOnly": "Only the person who connected this computer, or someone who manages it, can change these.",
+    "invalid": "Each day's end must be after its start. The change is saved once it is.",
+    "saveError": "That change could not be saved. Try again.",
+    "when": "When",
+    "hours": {
+      "any": "Any time",
+      "within": "Only during these hours",
+      "outside": "Not during these hours"
+    },
+    "from": "{{day}} from",
+    "until": "{{day}} until",
+    "zone": "Time zone",
+    "dayOff": {
+      "within": "Not available",
+      "outside": "Usable all day"
+    },
+    "kind": {
+      "title": "What this machine is",
+      "description": "This decides whose work comes first on it.",
+      "personal": {
+        "label": "A personal computer",
+        "hint": "Its owner's work comes first. It takes team tickets only while it is lent."
+      },
+      "team": {
+        "label": "A team machine",
+        "hint": "Kept for the team's work. Tickets go here first."
+      }
+    },
+    "sessions": {
+      "title": "Coding sessions",
+      "description": "Whether agents may write and review code here, and when. When the hours end, nothing new starts; work already running finishes. Pause all work stops it at once.",
+      "switch": "Agents may work on tickets here"
+    },
+    "builds": {
+      "title": "Builds",
+      "description": "Whether the team's builds and tests may run here, and when.",
+      "switch": "Builds may run on this machine"
+    },
+    "limit": {
+      "title": "How many at once",
+      "description": "The most coding sessions that may run here at once, helpers included. A start beyond this number is refused, so the machine cannot be overloaded.",
+      "label": "Sessions at once"
+    },
+    "lend": {
+      "label": "Lend to the team",
+      "hint": "Team tickets may run here during the hours above. Your own work is never blocked by this."
+    }
+  },
+  "pauseAll": {
+    "action": "Pause all work",
+    "hour": "For 1 hour",
+    "tomorrow": "Until tomorrow at 08:00",
+    "manual": "Until I resume it",
+    "note": "Running steps stop. Sessions and their folders are kept.",
+    "pill": "Paused",
+    "kept": "Running steps were stopped; sessions and their folders are kept.",
+    "resume": "Resume work",
+    "failed": "That did not go through. Try again.",
+    "byUntil": "{{name}} paused all work on this machine until {{time}}.",
+    "byOpen": "{{name}} paused all work on this machine until someone resumes it.",
+    "onUntil": "All work on this machine is paused until {{time}}.",
+    "onOpen": "All work on this machine is paused until someone resumes it."
   }
 }

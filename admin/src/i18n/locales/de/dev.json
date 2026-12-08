@@ -497,7 +497,354 @@
   },
   "doorway": {
     "title": "Verbinden Sie einen Computer, um Dev zu nutzen",
-    "body": "Dev zeigt die Programmierarbeit auf Ihren Rechnern: Claude Code, Codex und Terminalsitzungen, dazu die Auslastung jedes Rechners und das verbleibende Kontingent Ihrer KI-Tarife. Damit ein Rechner hier erscheint, braucht er Nessie Computer: eine kleine App, die Sie auf Ihrem Mac, PC oder Linux-Rechner installieren und mit diesem Team verbinden.",
+    "body": "Dev zeigt die Tickets, die Ihre Agenten entwickeln, die Programmiersitzungen, die daran arbeiten, und die Rechner, auf denen sie laufen. Für den Anfang braucht ein Rechner Nessie Computer: eine kleine App, die Sie auf Ihrem Mac, PC oder Linux-Rechner installieren und mit diesem Team verbinden.",
     "guide": "So funktioniert Nessie Computer"
+  },
+  "nav": {
+    "needsYou": "Wartet auf Sie",
+    "tickets": "Tickets in Arbeit",
+    "ticket": "{{title}}, {{status}}"
+  },
+  "work": {
+    "title": "Arbeit",
+    "views": "Welche Tickets angezeigt werden",
+    "view": {
+      "open": "In Arbeit",
+      "done": "Erledigt"
+    },
+    "columns": {
+      "ticket": "Ticket",
+      "stage": "Phase",
+      "working": "Wer daran arbeitet",
+      "pullRequest": "Pull Request"
+    },
+    "sessions_one": "{{count}} Sitzung",
+    "sessions_other": "{{count}} Sitzungen",
+    "notStarted": "Nicht gestartet",
+    "open": "{{key}} öffnen",
+    "loading": "Tickets in Entwicklung werden geladen…",
+    "loadError": "Die Tickets in Entwicklung konnten nicht geladen werden.",
+    "empty": {
+      "open": "Gerade wird kein Ticket entwickelt. Weisen Sie ein Ticket einem Agenten zu oder verschieben Sie es in eine Spalte, aus der ein Agent Tickets übernimmt — dann erscheint es hier.",
+      "done": "Die Entwicklung ist bei noch keinem Ticket abgeschlossen."
+    },
+    "allSessions": {
+      "title": "Alle Programmiersitzungen",
+      "description": "Jede Programmiersitzung auf den Computern, die Sie erreichen, auch ohne Ticket gestartete."
+    }
+  },
+  "workStage": {
+    "waiting": "Wartet auf den Start",
+    "working": "In Arbeit",
+    "needs_you": "Wartet auf Sie",
+    "review": "In Prüfung",
+    "merge_checks": "Prüfungen vor dem Merge",
+    "paused": "Pausiert",
+    "blocked": "Blockiert",
+    "done": "Erledigt"
+  },
+  "stageReason": {
+    "offline": "Sein Rechner ist offline",
+    "turned_off": "Sein Rechner ist ausgeschaltet",
+    "owner_paused": "Sein Rechner ist am Computer pausiert",
+    "work_paused": "Alle Arbeit auf seinem Rechner ist pausiert",
+    "sessions_off": "Auf seinem Rechner sind Programmiersitzungen aus",
+    "outside_hours": "Außerhalb der Stunden seines Rechners",
+    "slots_full": "Auf seinem Rechner sind alle Plätze belegt",
+    "not_lent": "Sein Rechner ist nicht an das Team verliehen",
+    "platform_mismatch": "Kein Rechner mit der passenden Plattform",
+    "no_access": "Der Agent kann keinen Rechner nutzen",
+    "no_machine": "Kein Rechner kann es annehmen",
+    "hold": "Merge wird gehalten",
+    "session_failed": "Eine Sitzung ist fehlgeschlagen",
+    "cancelled": "Abgebrochen",
+    "pending_request": "Wartet auf eine Antwort",
+    "work_failed": "Die Arbeit ist fehlgeschlagen",
+    "checks_failed": "Prüfungen fehlgeschlagen",
+    "awaiting_delivery": "Zusammengeführt; wartet auf den Abschluss",
+    "waiting_machine": "Wartet auf einen Rechner",
+    "queued": "In der Warteschlange",
+    "pinned_elsewhere": "Ein anderer Rechner ist dafür gewählt"
+  },
+  "admission": {
+    "offline": "Offline",
+    "turned_off": "Ausgeschaltet",
+    "owner_paused": "Am Computer pausiert",
+    "work_paused": "Alle Arbeit pausiert",
+    "sessions_off": "Programmiersitzungen sind aus",
+    "builds_off": "Builds sind aus",
+    "outside_hours": "Außerhalb seiner Stunden",
+    "slots_full": "Alle Plätze belegt",
+    "not_lent": "Nicht an das Team verliehen",
+    "platform_mismatch": "Falsche Plattform",
+    "no_access": "Der Agent kann ihn nicht nutzen",
+    "pinned_elsewhere": "Ein anderer Rechner ist gewählt"
+  },
+  "sessionState": {
+    "starting": "Wird gestartet",
+    "working": "Arbeitet",
+    "waiting": "Wartet auf eine Antwort",
+    "idle": "Zwischen Schritten",
+    "paused": "Pausiert",
+    "failed": "Fehlgeschlagen",
+    "closed": "Geschlossen",
+    "unknown": "Unbekannt"
+  },
+  "sessionWaiting": {
+    "approval": "Braucht eine Freigabe",
+    "question": "Hat eine Frage",
+    "secret": "Bittet um ein Geheimnis"
+  },
+  "sessionRole": {
+    "implementer": "Hauptsitzung",
+    "reviewer": "Prüfsitzung",
+    "helper": "Hilfssitzung"
+  },
+  "sessionSource": {
+    "t3": "T3 Code",
+    "native": "Nessie Computer"
+  },
+  "sessionAnswerIn": {
+    "t3": "Antworten Sie in T3 Code.",
+    "native": "Antworten Sie im Programm auf diesem Computer."
+  },
+  "pull": {
+    "open": "Offen",
+    "merged": "Zusammengeführt",
+    "closed": "Geschlossen",
+    "checks": {
+      "passing": "Prüfungen bestanden",
+      "failing": "Prüfungen fehlgeschlagen",
+      "pending": "Prüfungen laufen"
+    }
+  },
+  "platform": {
+    "macos": "macOS",
+    "windows": "Windows",
+    "linux": "Linux"
+  },
+  "machineKind": {
+    "personal": "Persönlicher Computer",
+    "team": "Teamrechner"
+  },
+  "ticket": {
+    "title": "Ticket",
+    "loading": "Die Entwicklung dieses Tickets wird geladen…",
+    "loadError": "Die Entwicklung dieses Tickets konnte nicht geladen werden.",
+    "openTicket": "Ticket öffnen",
+    "openConversation": "Unterhaltung zur Arbeit öffnen",
+    "openInT3": "In T3 Code öffnen",
+    "openSession": "{{title}} öffnen",
+    "workedBy": "Agent: {{name}}",
+    "pullRequest": "Pull Request Nr. {{number}}",
+    "noSessions": "Für dieses Ticket hat noch keine Programmiersitzung begonnen.",
+    "columns": {
+      "session": "Sitzung",
+      "state": "Status",
+      "machine": "Rechner",
+      "model": "Modell"
+    },
+    "sessions": {
+      "title": "Wer daran arbeitet",
+      "description": "Jede Zeile ist eine Programmiersitzung: ein Agent, der auf einem Rechner Code schreibt oder prüft. Öffnen Sie eine, um nachzulesen, was sie getan hat."
+    },
+    "events": {
+      "title": "Was passiert ist",
+      "none": "Es ist noch nichts passiert.",
+      "kind": {
+        "started": "Arbeit gestartet",
+        "session_started": "Sitzung gestartet",
+        "session_finished": "Sitzung hat ihren Schritt abgeschlossen",
+        "session_failed": "Sitzung fehlgeschlagen",
+        "session_waiting": "Sitzung wartet auf eine Antwort",
+        "review_requested": "Prüfung angefordert",
+        "review_approved": "Prüfung genehmigt",
+        "review_changes": "Prüfung forderte Änderungen",
+        "pull_request_opened": "Pull Request geöffnet",
+        "pull_request_merged": "Pull Request zusammengeführt",
+        "paused": "Pausiert",
+        "resumed": "Fortgesetzt",
+        "ended": "Arbeit beendet"
+      }
+    },
+    "answerInT3": "In T3 Code antworten",
+    "answerHere": "Antworten",
+    "waiting": {
+      "approval": "„{{title}}“ wartet auf Ihre Freigabe, bevor es weitergeht.",
+      "question": "„{{title}}“ hat vor dem Weiterarbeiten eine Frage an Sie.",
+      "secret": "„{{title}}“ bittet Sie vor dem Weiterarbeiten um ein Geheimnis."
+    }
+  },
+  "placement": {
+    "title": "Wo es läuft",
+    "description": "Geben Sie an, welche Plattform dieses Ticket braucht, oder wählen Sie einen Rechner dafür aus. Ein Agent beginnt die Arbeit nur auf einem Rechner, der sie annehmen kann; ein gewählter Rechner hat Vorrang vor der Plattform.",
+    "loading": "Rechner werden geladen…",
+    "loadError": "Die Rechner für dieses Ticket konnten nicht geladen werden.",
+    "saveError": "Diese Auswahl konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "platform": "Benötigte Plattform",
+    "anyPlatform": "Beliebige Plattform",
+    "machine": "Nur ausführen auf",
+    "agentChooses": "Jeder Rechner, der es annehmen kann",
+    "readOnly": "Nur Personen mit Bearbeitungsrecht für das Board dieses Tickets können ändern, wo es läuft.",
+    "canTakeIt": "Kann es jetzt annehmen",
+    "yes": "Ja",
+    "no": "Nein",
+    "free": "Hat noch einen Platz frei",
+    "notFree": "Kann es nicht annehmen",
+    "noMachines": "Die Arbeit an diesem Ticket kann noch auf keinem Rechner laufen.",
+    "until": "bis {{time}}",
+    "chosen": "Gewählt"
+  },
+  "log": {
+    "title": "Programmiersitzung",
+    "loading": "Was diese Sitzung getan hat, wird geladen…",
+    "loadError": "Das Protokoll dieser Sitzung konnte nicht geladen werden.",
+    "readOnly": "Dies ist ein Protokoll der Sitzung. Um sie zu beantworten oder ihren Verlauf zu ändern, öffnen Sie sie in T3 Code.",
+    "earlier": "Frühere Einträge anzeigen",
+    "empty": "In dieser Sitzung wurde noch nichts gesagt.",
+    "shortened": "Gekürzt",
+    "output": "Ausgabe anzeigen",
+    "kind": {
+      "user": "Anweisung",
+      "assistant": "Agent",
+      "tool": "Werkzeug"
+    },
+    "tool": {
+      "running": "Läuft",
+      "succeeded": "Erledigt",
+      "failed": "Fehlgeschlagen"
+    }
+  },
+  "machines": {
+    "title": "Rechner",
+    "views": "Was zu den Rechnern angezeigt wird",
+    "view": {
+      "capacity": "Kapazität",
+      "monitor": "Live-Last"
+    },
+    "loading": "Rechner werden geladen…",
+    "loadError": "Die Rechner konnten nicht geladen werden.",
+    "columns": {
+      "machine": "Rechner",
+      "sessions": "Programmiersitzungen",
+      "builds": "Builds",
+      "load": "Last"
+    },
+    "inUse": "{{running}} von {{limit}} belegt",
+    "takingWork": "Nimmt Arbeit an",
+    "buildsOpen": "Verfügbar",
+    "cpu": "CPU {{percent}} %",
+    "memory": "Arbeitsspeicher {{percent}} %",
+    "noReading": "Kein Messwert.",
+    "open": "{{name}} öffnen",
+    "group": {
+      "team": {
+        "title": "Teamrechner",
+        "description": "Rechner, die für die Arbeit des Teams reserviert sind. Tickets gehen zuerst dorthin.",
+        "none": "Noch kein Teamrechner. Öffnen Sie einen Ihrer Computer und legen Sie ihn unter Verfügbarkeit als Teamrechner fest."
+      },
+      "own": {
+        "title": "Ihre Computer",
+        "description": "Hier hat Ihre eigene Arbeit Vorrang. Sie nehmen Teamtickets nur an, wenn Sie sie verleihen."
+      },
+      "shared": {
+        "title": "Mit Ihnen geteilt",
+        "description": "Computer anderer Personen, die Sie nutzen dürfen."
+      }
+    }
+  },
+  "t3": {
+    "title": "T3 Code",
+    "description": "T3 Code ist die App, die Programmiersitzungen auf dem Rechner eines Entwicklers ausführt. Jeder Entwickler meldet sich dort selbst an; wer sie hier verbindet, erlaubt Agenten, Sitzungen für Tickets zu starten, die auch in den eigenen Apps von T3 Code erscheinen.",
+    "connect": "T3 Code verbinden",
+    "loading": "Verbindungen von T3 Code werden geladen…",
+    "loadError": "Die Verbindungen von T3 Code konnten nicht geladen werden.",
+    "saveError": "Diese Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "none": "Noch kein T3 Code verbunden.",
+    "unregistered": "{{name}} ist verbunden, wird von Dev aber noch nicht genutzt.",
+    "useForDev": "Für Dev verwenden",
+    "columns": {
+      "environment": "T3 Code auf",
+      "state": "Verbindung",
+      "runsOn": "Läuft auf"
+    },
+    "runsOnFor": "Computer, auf dem {{name}} läuft",
+    "notSet": "Nicht festgelegt",
+    "agents": "Agenten, die ihn nutzen dürfen: {{names}}",
+    "noAgents": "Noch kein Agent darf ihn nutzen. Das erlaubt sein Eigentümer unter Admin › Apps und Verbindungen.",
+    "state": {
+      "connected": "Verbunden",
+      "unreachable": "Antwortet nicht",
+      "signed_out": "Abgemeldet"
+    },
+    "remedy": {
+      "unreachable": "Prüfen Sie, dass T3 Code auf diesem Rechner läuft.",
+      "signed_out": "Verbinden Sie ihn erneut."
+    }
+  },
+  "availability": {
+    "tab": "Verfügbarkeit",
+    "readOnly": "Nur die Person, die diesen Computer verbunden hat, oder jemand, der ihn verwaltet, kann diese Einstellungen ändern.",
+    "invalid": "Das Ende jedes Tages muss nach seinem Anfang liegen. Die Änderung wird gespeichert, sobald das so ist.",
+    "saveError": "Diese Änderung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+    "when": "Wann",
+    "hours": {
+      "any": "Jederzeit",
+      "within": "Nur in diesen Stunden",
+      "outside": "Nicht in diesen Stunden"
+    },
+    "from": "{{day}} ab",
+    "until": "{{day}} bis",
+    "zone": "Zeitzone",
+    "dayOff": {
+      "within": "Nicht verfügbar",
+      "outside": "Den ganzen Tag nutzbar"
+    },
+    "kind": {
+      "title": "Was dieser Rechner ist",
+      "description": "Das entscheidet, wessen Arbeit auf ihm Vorrang hat.",
+      "personal": {
+        "label": "Ein persönlicher Computer",
+        "hint": "Die Arbeit seines Eigentümers hat Vorrang. Er nimmt Teamtickets nur an, solange er verliehen ist."
+      },
+      "team": {
+        "label": "Ein Teamrechner",
+        "hint": "Für die Arbeit des Teams reserviert. Tickets gehen zuerst dorthin."
+      }
+    },
+    "sessions": {
+      "title": "Programmiersitzungen",
+      "description": "Ob Agenten hier Code schreiben und prüfen dürfen und wann. Nach Ende der Stunden beginnt nichts Neues; bereits laufende Arbeit wird fertiggestellt. „Alle Arbeit pausieren“ stoppt sie sofort.",
+      "switch": "Agenten dürfen hier an Tickets arbeiten"
+    },
+    "builds": {
+      "title": "Builds",
+      "description": "Ob die Builds und Tests des Teams hier laufen dürfen und wann.",
+      "switch": "Builds dürfen auf diesem Rechner laufen"
+    },
+    "limit": {
+      "title": "Wie viele gleichzeitig",
+      "description": "Die höchste Zahl von Programmiersitzungen, die hier gleichzeitig laufen dürfen, Hilfssitzungen eingeschlossen. Ein Start über diese Zahl wird abgelehnt, damit der Rechner nicht überlastet wird.",
+      "label": "Gleichzeitige Sitzungen"
+    },
+    "lend": {
+      "label": "An das Team verleihen",
+      "hint": "Teamtickets dürfen hier während der obigen Stunden laufen. Ihre eigene Arbeit wird dadurch nie blockiert."
+    }
+  },
+  "pauseAll": {
+    "action": "Alle Arbeit pausieren",
+    "hour": "Für 1 Stunde",
+    "tomorrow": "Bis morgen 08:00 Uhr",
+    "manual": "Bis ich sie fortsetze",
+    "note": "Laufende Schritte werden gestoppt. Sitzungen und ihre Ordner bleiben erhalten.",
+    "pill": "Pausiert",
+    "kept": "Laufende Schritte wurden gestoppt; Sitzungen und ihre Ordner bleiben erhalten.",
+    "resume": "Arbeit fortsetzen",
+    "failed": "Das ist nicht durchgegangen. Versuchen Sie es erneut.",
+    "byUntil": "{{name}} hat alle Arbeit auf diesem Rechner bis {{time}} pausiert.",
+    "byOpen": "{{name}} hat alle Arbeit auf diesem Rechner pausiert, bis jemand sie fortsetzt.",
+    "onUntil": "Alle Arbeit auf diesem Rechner ist bis {{time}} pausiert.",
+    "onOpen": "Alle Arbeit auf diesem Rechner ist pausiert, bis jemand sie fortsetzt."
   }
 }

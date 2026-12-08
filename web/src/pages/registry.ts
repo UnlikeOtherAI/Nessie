@@ -34,6 +34,7 @@ import {
 import { DashboardsGuidePage } from './dashboards-guide'
 import { DevelopmentPage } from './development'
 import { DevelopmentGuidePage } from './development-guide'
+import { DevGuidePage } from './dev-guide'
 import { DictationPage } from './dictation'
 import { DocsHomePage } from './docs-home'
 import { DocumentsPage } from './documents'
@@ -394,6 +395,15 @@ export const pages: Page[] = [
     group: 'resources',
     namespaces: ['developmentGuide'],
     path: '/docs/development',
+  },
+  {
+    Component: DevGuidePage,
+    copy: pageMetaCopy('devGuide'),
+    docsCategory: 'projects',
+    docsParent: '/docs/development',
+    group: 'resources',
+    namespaces: ['devGuide'],
+    path: '/docs/dev',
   },
   {
     Component: InstallationPage,

@@ -52,6 +52,11 @@
       "title": "Eén CRM en elk klantkanaal, samen met je agents",
       "summary": "Eén CRM voor mensen en agents, met websitechat, sms, Facebook, Instagram, gedeelde mailboxen, nieuwsbrieven en sociale media."
     },
+    "teamFinance": {
+      "navLabel": "Teamfinanciën",
+      "title": "Houd de boeken van je team bij met Nessie Financiën",
+      "summary": "Zie wat een klant nog verschuldigd is, vind het bonnetje achter een uitgave en stem de boeken af op een bankafschrift."
+    },
     "employees": {
       "navLabel": "Digitale medewerkers",
       "title": "Digitale medewerkers in je eigen software",
@@ -205,12 +210,17 @@
     "development": {
       "navLabel": "Softwareontwikkeling",
       "title": "Softwareontwikkeling met een CTO-agent en je eigen computers",
-      "summary": "Een agent schrijft tickets en bouwt ze op je computers met Claude Code of Codex. Je beantwoordt elke codesessie vanuit Dev."
+      "summary": "Een agent schrijft de tickets en ontwikkelt ze op je eigen machines via T3 Code of Nessie Computer, en Dev volgt elk ticket, met die op jou wachten eerst."
     },
     "developmentGuide": {
       "navLabel": "Ontwikkeling",
       "title": "Ontwikkeling",
-      "summary": "Stel de CTO-agent in, stuur tickets naar je computers en bekijk en beantwoord codesessies in Dev."
+      "summary": "Stel de CTO-agent in, stuur tickets naar je computers en volg en beantwoord het werk in Dev en T3 Code."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: tickets, codesessies en machines",
+      "summary": "Volg de tickets die agents ontwikkelen, lees wat elke codesessie deed en bepaal waar werk draait en hoeveel elke machine aanneemt."
     },
     "localAi": {
       "navLabel": "Je eigen AI-modellen",

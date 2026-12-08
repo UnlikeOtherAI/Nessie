@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test:dev-machines": "node --test --import tsx test/dev-machines-http.test.ts",
+    "test:dev-t3": "node --test --test-concurrency=1 --import tsx test/dev-work-stage.test.ts test/dev-work-routes.test.ts",
     "test:team-section-access": "node --test --test-concurrency=1 --import tsx test/team-section-access.test.ts test/team-section-access-uoa.test.ts",
     "test:finance-mcp-protocol": "node --test --test-concurrency=1 --import tsx test/finance-mcp-protocol.test.ts \"test/finance-*-mcp-protocol.test.ts\"",
     "test:finance-cash-effects": "node --test --test-concurrency=1 --import tsx test/finance-cash-effects-mcp.test.ts",

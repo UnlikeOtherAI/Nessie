@@ -392,3 +392,12 @@ export {
   type ExecutorSessionStartOutcome,
 } from './executor-session-start.js'
 export { checkExecutorSessionAuthority } from './executor-session-authority-check.js'
+export { devThreadAdmission, reserveDevThread } from './dev-thread-admission.js'
+export * from './dev-admission.js'
+export * from './dev-machines.js'
+export * from './dev-pause.js'
+export * from './dev-agent-capacity.js'
+export * from './dev-agent-session.js'
+export { ticketWorkSessionOriginsOf } from './ticket-work-session-origins.js'
+export * from './dev-linked-interrupts.js'
+export { liveDevThreadStates } from './dev-machine-state.js'

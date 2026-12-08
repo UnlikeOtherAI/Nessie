@@ -8,8 +8,8 @@
     "items": [
       "<strong>Agent CTO:</strong> odprite ga iz <strong>Agentov</strong> ali se z njim pogovorite v kanalu projekta, v katerem je.",
       "<strong>Delovni tokovi nalog:</strong> odprite tablo projekta, nato <strong>Nastavi → Nastavitve table… → Nastavi z Vodjo projekta</strong>.",
-      "<strong>Programerske seje:</strong> <strong>Skrbništvo → Računalniki</strong> → izberite računalnik → <strong>Seje</strong> → odprite sejo.",
-      "<strong>Začnite sejo Codex sami:</strong> če v glavni stranski vrstici vidite <strong>Dev</strong>, pod <strong>Računalniki</strong> izberite svoj računalnik in pritisnite <strong>Nova seja</strong>. To dejanje je namenjeno osebi, ki je povezala računalnik.",
+      "<strong>Naloge v razvoju:</strong> odprite <strong>Dev</strong> v glavni stranski vrstici. <strong>Delo</strong> jih našteje, stran vsake naloge pa našteje njene programerske seje. <dev>Dev</dev> to pojasni.",
+      "<strong>Sami začnite programersko sejo:</strong> odprite <strong>Dev → Naprave</strong>, izberite svoj računalnik in pritisnite <strong>Nova seja</strong>. To dejanje je namenjeno osebi, ki je povezala računalnik.",
       "<strong>Kdo sme uporabljati računalnik:</strong> <strong>Admin › Računalniki</strong> → računalnik → <strong>Agenti</strong> in <strong>Osebe</strong>. Projekt našteje svoje računalnike pod <strong>Nastavitve › Računalniki</strong>."
     ]
   },
@@ -34,7 +34,7 @@
     "steps": [
       "Odprite <strong>Agente</strong>, izberite <strong>Nov agent</strong> in delo opišite <strong>Oblikovalcu agentov</strong> – na primer: „CTO, ki naše načrte pretvori v naloge na tabli Spletno mesto in jih zgradi na našem Macu za izgradnjo.“",
       "Dodajte agenta v kanal projekta, da lahko bere tablo in se tam pogovarja z ekipo.",
-      "Na strani računalnika odprite <strong>Agenti</strong> in vklopite CTO-ja. Spremembe se shranijo takoj.",
+      "Na strani računalnika odprite <strong>Agenti</strong> in vklopite CTO-ja. Če mu želite dovoliti tudi začasno zaustavitev in nadaljevanje vsega dela na tem računalniku, ob njem vklopite <strong>Sme začasno ustaviti vse delo</strong>. Spremembe se shranijo takoj.",
       "V njegovem pogovoru ali kanalu projekta zahtevajte načrt. Lahko ustvari naloge, napiše njihove opise in kontrolne sezname, jih označi in postavi v pravi stolpec."
     ],
     "operator": "Če želite, da CTO za vas tudi nastavlja projekte, table, stolpce, oznake in delovne tokove nalog, mu lastnik ali skrbnik organizacije lahko dodeli dovoljenje <strong>vodja projekta</strong> – vprašajte Oblikovalca agentov ali svojega osebnega pomočnika. Nato deluje z natanko pravicami osebe, ki se z njim pogovarja, samo v kanalu projekta, v katerem je, in nikoli po lastnem urniku ali pri delu na nalogah. Ne more spremeniti, kdo je v projektu ali kdo sme uporabljati računalnik."
@@ -46,10 +46,10 @@
       "Odprite tablo, nato <strong>Nastavi → Nastavitve table…</strong> in pritisnite <strong>Nastavi z Vodjo projekta</strong>.",
       "Vodji projekta povejte, kaj naj se zgodi – na primer: „Ko je nalogo dodeljena CTO-ju, jo zgradi na računalniku, odpri zahtevo za spremembo in premakni nalogo v Pregled.“ Nastavi delovni tok in vam ga prebere nazaj.",
       "Nalogo dodelite CTO-ju ali jo premaknite v stolpec, iz katerega jo prevzame delovni tok. Delo se tam začne: stolpec prikaže <strong>Delovni tok agenta: CTO</strong>, naloga pa agenta, njegovo stanje in čas začetka.",
-      "Ko agent odpre programersko sejo, jo poiščite pod <strong>Skrbništvo → Računalniki</strong> → računalnik → <strong>Seje</strong>."
+      "Spremljajte nalogo v <strong>Dev → Delo</strong>. Njena stran našteje vsako programersko sejo, ki dela na njej, in kje se sme izvajati."
     ],
     "rules": "Novo delo se začne samo tedaj, ko oseba dodeli nalogo ali jo premakne v stolpec za prevzem. Naloge, ki jih agent ustvari ali premakne sam, ne sprožijo dela, zato načrt, ki ga napiše CTO, počaka na vas. Premik naloge v Opravljeno – ali končni stolpec, ki ga navede delovni tok – konča delo. Delovni tok lahko nastavite tudi na strani agenta: <strong>Urnik → Dodaj sprožilec sami → Sprememba naloge</strong>.",
-    "computers": "Za določen računalnik ali klon navedite oba v vstopnici ali pogovoru s tehničnim direktorjem. Izberite računalnik, ki je povezan, je na voljo agentu in ima klon v dovoljenih mapah. Če je brez povezave, počakajte, da se znova poveže, ali uporabite drug računalnik z dostopom do istega repozitorija.",
+    "computers": "Če naj se naloga izvaja na eni napravi, jo na strani naloge v razdelku Dev izberite pod <strong>Kje se izvaja</strong> ali tam zahtevajte platformo; <dev>Dev</dev> to pojasni. Klon navedite v nalogi ali v pogovoru s CTO-jem in preverite, da ga ima ta naprava v dovoljenih mapah. Agent začne delo samo na napravi, ki ga lahko sprejme zdaj. Če je izbrana naprava brez povezave ali polna, naloga čaka nanjo.",
     "choice": "Programskega agenta izbere agent sam: Claude Code ali Codex, izmed tistih, ki jih ponuja računalnik, kot ustreza delu. Če je eden odjavljen, odpove ali obtiči, brez vprašanja preklopi na drugega. Prav tako izbere model in napor razmišljanja izmed tistih, ki jih dovoli lastnik računalnika. Ta izbira zahteva najnovejši Nessie Computer; starejše različice uporabljajo model, nastavljen na računalniku.",
     "review": "Ko je pull request odprt, lahko agent zažene drugo sejo, ki ga pregleda, najbolje z drugim programskim agentom ali drugim modelom. Pravi zadetki se vrnejo v prvo sejo. Povežite repozitorij GitHub s projektom in v opis pull requesta dodajte natančno povezavo do opravila. Agent odobri združitev pregledane različice v main. Ko GitHub potrdi združitev, agent odloči, kdaj dokončati nalogo in obvestiti naročnika. Če je združitev zadržana ali pripombe še niso rešene, naloga ostane v pregledu. Pregledovalca navedite v AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>). Za začasno ustavitev predaje nalogi dodajte komentar »Hold merge«. Ko so preverjanja za zahtevek vklopljena, veljajo tudi po spremembi datoteke AGENTS.md. Pri drugih zahtevkih lahko vlagatelj umakne svojo zahtevo za zadržanje s komentarjem »Release merge hold«.",
     "missing": "Če nobeden od računalnikov, ki jih agent sme uporabljati, ni na spletu in ga lastnik ne potrjuje, ali če računalnik naloge ne ponuja programskih sej, agent na nalogo zapiše, kaj manjka, in poskusi znova v eni uri."
@@ -57,17 +57,17 @@
   "dev": {
     "title": "Poiščite sejo in si oglejte njene rezultate",
     "intro": "V razdelku <strong>Skrbništvo → Računalniki</strong> odprite <strong>Seje računalnikov</strong>, da pregledate računalnike, ali izberite računalnik in odprite njegov zavihek <strong>Seje</strong>. Odprite svojo sejo ali sejo, ki je v skupni rabi z vami, da preberete njena sporočila in prijavljene rezultate orodij ali si ogledate zaslon v živo za terminalsko sejo.",
-    "first": "Če imate dostop do predogleda <strong>Dev</strong>, lahko seje poiščete tudi tam. Če želite seznam omejiti na en računalnik, ga izberite pod <strong>Računalniki</strong> in odprite <strong>Seje računalnikov</strong>.",
-    "grouping": "V razdelku <strong>Dev</strong> skupina <strong>Working</strong> prikazuje seje, ki potekajo ali čakajo na odgovor. Razširite <strong>Settled</strong>, da se vrnete na prejšnjo sejo.",
+    "first": "V razdelku <strong>Dev</strong> stran <strong>Delo</strong> našteje naloge, ki jih razvijajo agenti; odprite eno, da vidite njene seje. Seje, začete brez naloge, so na strani Delo pod <strong>Vse programerske seje</strong>, seje ene naprave pa na njenem zavihku <strong>Seje računalnika</strong> pod <strong>Naprave</strong>. <dev>Dev</dev> opiše vsako stran.",
+    "grouping": "V meniju razdelka Dev <strong>Potrebujejo vas</strong> našteje naloge, ki čakajo na vaš odgovor. Sledijo programerske seje na vaših računalnikih; <strong>Working</strong> našteje seje, ki tečejo ali čakajo na vnos. Razširite <strong>Settled</strong>, da znova odprete prejšnjo sejo.",
     "sections": "Uporabite <strong>Vse</strong>, da vidite prijavljene seje po viru, ali izberite <strong>Codex</strong> oziroma <strong>Claude</strong>, da seznam zožite. Če se prikaže, uporabite <strong>Naloži več sej</strong>. Starejši pogovori lahko manjkajo, če jih računalnik še ni prijavil.",
     "rollout": "Če <strong>T3</strong> pravi, da zgodovina ni na voljo, vam Nessie tam nima pooblaščene zgodovine T3, ki bi jo lahko prikazala. Preklopite na <strong>Vse</strong>, da vidite druge prijavljene seje.",
-    "transcript": "Odprite sejo v razdelku <strong>Dev</strong> v spletu ali na iPhonu. Posodobljeni računalniki prikazujejo sporočila, dejavnost orodij in spremembe datotek v realnem času. Nessie hrani sporočene dogodke 30 dni. Oseba, ki je povezala računalnik, lahko pošlje dodatno sporočilo ali prekine trenutni krog. Osebe z dovoljenjem za ogled lahko berejo sejo."
+    "transcript": "Odprite sejo Nessie Computer v razdelku <strong>Dev</strong> v spletu ali na iPhonu. Posodobljeni računalniki sproti prikazujejo sporočila, dejavnost orodij in spremembe datotek. Nessie hrani poročane dogodke 30 dni. Oseba, ki je povezala računalnik, lahko pošlje dodatno sporočilo ali prekine potezo. Osebe, s katerimi je seja v skupni rabi, jo lahko spremljajo. Seja T3 Code je v razdelku Dev samo za branje; odgovorite ji v T3 Code."
   },
   "start": {
     "title": "Sami začnite sejo s Codexom",
-    "intro": "Če imate predogled Dev, lahko začnete Codex v računalniku, ki ste ga povezali. Vaš osebni pomočnik pošlje zahtevo za začetek temu računalniku.",
+    "intro": "Programersko sejo lahko začnete na računalniku, ki ste ga povezali. Vaš osebni pomočnik pošlje zahtevo za začetek temu računalniku.",
     "steps": [
-      "Odprite <strong>Dev</strong> in pod <strong>Računalniki</strong> izberite napravo s klonom.",
+      "Odprite <strong>Dev → Naprave</strong> in izberite napravo s klonom.",
       "Na vrhu strani pritisnite <strong>Nova seja</strong>.",
       "Če računalnik prikaže modele, v oknu nove seje izberite model in raven sklepanja. Možnosti so odvisne od prijavljenega računa in nastavitev dostopa.",
       "Izberite <strong>Mapo</strong> – mape, ki ste jih dodali v <strong>Dostop</strong> Nessie Computer – in, če je delo globlje v njej, <strong>Podmapo</strong>, na primer <code>apps/web</code>.",
@@ -194,6 +194,11 @@
         "effect": "Agenti na tem računalniku ne začnejo ničesar novega. Delo, ki se je že začelo, se konča. Nessie prikaže <strong>Začasno ustavljeno na računalniku</strong>. Lahko začasno ustavite eno ekipo ali vse."
       },
       {
+        "action": "<strong>Začasno ustavi vse delo</strong> / <strong>Nadaljuj delo</strong>",
+        "where": "Nessie, <strong>Dev → Naprave</strong> → računalnik",
+        "effect": "Tekoči koraki se takoj ustavijo in nič novega se ne začne, za eno uro, do jutri ob 08:00 ali dokler kdo ne nadaljuje. Seje in njihove mape ostanejo. Nessie prikaže <strong>Vse delo je začasno ustavljeno</strong>. Glejte <dev>Dev</dev>."
+      },
+      {
         "action": "<strong>Za zdaj izklopi</strong> / <strong>Vklopi</strong>",
         "where": "Nessie, meni računalnika <strong>Izklopi ali odstrani</strong>",
         "effect": "Nessie računalniku ne pošlje dela, dokler ga ne vklopite nazaj."
@@ -214,7 +219,7 @@
       "<strong>Vsaka ekipa stoji zase.</strong> Računalnik, povezan z eno ekipo, se nikoli ne prikaže v drugi, tudi ne za isto osebo.",
       "<strong>Spremljanje ničesar ne zažene.</strong> Odprite sejo, da preverite njeno stanje. Če računalnik ne odgovarja, pred pošiljanjem vnosa počakajte, da se znova poveže. Uporabite <strong>Zapri</strong>, če jo seja ponuja in jo želite končati."
     ],
-    "more": "Kako Nessie Computer varuje stroj, glejte <computers>Nessie Computer</computers>. Za namestitev glejte <setup>Nastavitev Nessie Computer</setup>. Za širšo sliko preberite <article>Razvoj programske opreme z Nessie</article>."
+    "more": "Za spremljanje nalog, naprav in T3 Code glejte <dev>Dev</dev>. Kako Nessie Computer varuje napravo, glejte <computers>Nessie Computer</computers>. Za namestitev glejte <setup>Nastavite Nessie Computer</setup>. Za širšo sliko preberite <article>Razvoj programske opreme z Nessie</article>."
   },
   "figures": {
     "session": {

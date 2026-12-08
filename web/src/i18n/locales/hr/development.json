@@ -1,47 +1,48 @@
 {
-  "intro": "Softverski timovi gube cijele dane na putu od plana do funkcionalnog koda: pretvaraju plan u zadatke, postavljaju svaki zadatak i čekaju pomoćnika za programiranje koji je stao prije dva sata kako bi postavio pitanje koje nitko nije vidio. U Nessie agent kojeg nazovete CTO piše zadatke, radi na vašim računalima uz Claude Code ili Codex, a svako pitanje koje postavi stiže vam gdje god se nalazili.",
+  "intro": "Softverski timovi gube cijele dane u prostoru između plana i koda koji radi: pretvaraju plan u zadatke, pripremaju svaki posao i čekaju pomoćnika za programiranje koji je prije dva sata stao da bi postavio pitanje koje nitko nije vidio. U Nessieju agent kojeg nazovete CTO piše zadatke i razvija ih na vašim strojevima, a Dev prikazuje svaki zadatak u razvoju, prve one koji trebaju vas.",
   "plan": {
     "title": "CTO pretvara plan u zadatke",
     "text": "Recite CTO-u što želite izraditi, u njegovu razgovoru ili kanalu projekta. Postavit će pitanja o onome što treba znati, a zatim će na ploču projekta dodati zadatke — opise, popise za provjeru, oznake i odgovarajući stupac — koje možete pregledati prije početka rada. Ako mu dodijelite ovlast operatera projekta, može s vama postaviti i nove ploče, stupce i tijekove rada za zadatke, uz točno vaše ovlasti i bez dodatnih ovlasti."
   },
   "machines": {
     "title": "Zadaci se izvršavaju na vašim računalima",
-    "text": "Rad počinje kada vi to kažete. Dodijelite zadatak CTO-u ili ga premjestite u stupac koji pokreće tijek rada. CTO će otvoriti Claude Code, Codex ili neki drugi instalirani alat na jednom od računala koja smije koristiti: Macu za izradu u uredu, računalu s Linuxom ili vašem prijenosnom računalu. Radi u vašem repozitoriju, koristeći alate i prijave na tom računalu, prati tijek rada koji je s vama sastavio voditelj projekta i nakon dovršetka premješta zadatak dalje.",
+    "text": "Rad počinje kada vi to kažete. Dodijelite zadatak CTO-u ili ga premjestite u stupac iz kojeg ga preuzima njegov tijek rada, i on za taj zadatak pokreće programsku sesiju na jednom od vaših strojeva: Macu za buildove u uredu, računalu s Linuxom ili vašem prijenosnom računalu. Sesija se izvodi u T3 Codeu, aplikaciji otvorenog koda koju svaki programer sam instalira i u koju se sam prijavljuje, ili u Nessie Computeru, i radi u vašem repozitoriju s alatima i prijavama tog stroja. Zadatak može imati više sesija, jednu koja piše kod i drugu koja ga pregledava, a CTO slijedi tijek rada koji je Project Manager napisao s vama.",
     "steps": [
       "<strong>Planirajte.</strong> Opišite posao; CTO će napisati zadatke.",
       "<strong>Dodijelite.</strong> Dodijelite zadatak ili ga povucite u stupac za preuzimanje.",
-      "<strong>Izradite.</strong> CTO otvara programsku sesiju na računalu koje smije koristiti.",
-      "<strong>Odgovorite.</strong> Prije pokretanja naredbe ili promjene datoteka pita vas za dopuštenje; odobrite je u odjeljku Dev.",
+      "<strong>Izradite.</strong> CTO pokreće programsku sesiju za zadatak na stroju koji ga može preuzeti.",
+      "<strong>Odgovorite.</strong> Kada sesija treba odobrenje ili ima pitanje, odgovarate joj u T3 Codeu, a za sesiju Nessie Computera u odjeljku Dev.",
       "<strong>Pregledajte.</strong> Zadatak prelazi u pregled, a vi provjeravate rezultat."
     ]
   },
   "dev": {
-    "title": "Sve sesije uživo, a vi im odgovarate",
-    "text": "Dev vam pruža uvid u cijeli tijek rada. Prikazuje sve programske sesije na računalima kojima možete pristupiti, a one koje čekaju vaš odgovor prikazuje prve. Otvorite sesiju da biste pratili razgovor, naredbe i promjene dok se odvijaju. Kada Claude Code želi pokrenuti naredbu, promijeniti datoteke, postaviti pitanje ili treba API ključ, odmah ćete vidjeti karticu: možete odobriti ili odbiti zahtjev, odgovoriti ili upisati što bi umjesto toga trebao učiniti. Ključ koji zalijepite šalje se izravno računalu i nikad ne ulazi u razgovor. Obavijest ćete dobiti na računalu ili telefonu kada sesija zatraži vašu pomoć, završi ili ne uspije."
+    "title": "Svaki zadatak u razvoju i oni koji trebaju vas",
+    "text": "Dev polazi od zadatka, a ne od sesije. Stranica Rad navodi svaki zadatak u razvoju s njegovom fazom, sesijama koje rade na njemu, strojem na kojem se izvode i njegovim pull requestom, a prve zadatke koji čekaju vaš odgovor. Svaki zadatak kaže zašto je tu gdje jest: nema slobodnog mjesta na njegovu stroju, sesija nije uspjela, provjere ne prolaze. Otvorite zadatak da korak po korak pročitate što je svaka sesija napravila. Sesija T3 Codea otvara se u T3 Codeu jednim gumbom i ondje joj odgovarate i usmjeravate je, na računalu, webu ili telefonu. Na sesije koje Nessie Computer sam pokreće odgovara se u odjeljku Dev, uz obavijest na računalu ili telefonu kada neka treba vas, završi ili ne uspije."
   },
   "computers": {
-    "title": "Nessie Computer: vaše računalo, vaša pravila",
-    "text": "Nessie Computer mala je aplikacija koja Mac, PC ili računalo s Linuxom stavlja na raspolaganje CTO-u za rad. Povezuje se s Nessieom odlaznom vezom, pa ništa ne pristupa vašoj mreži izvana, a sve što aplikacija dopušta određuje se na samom računalu.",
+    "title": "Vaši strojevi, vaša pravila",
+    "text": "Stranica Strojevi u odjeljku Dev pokazuje kamo posao sada može ići: timski strojevi namijenjeni radu tima, vaša računala i računala podijeljena s vama, svako sa zauzetim sesijama, opterećenjem i razlogom zbog kojeg ne prima posao. Nessie Computer, mala aplikacija koja povezuje Mac, PC ili Linux stroj s Nessiejem, uspostavlja odlaznu vezu, pa ništa ne ulazi u vašu mrežu.",
     "items": [
-      "<strong>Vi birate čemu smije pristupiti.</strong> Mape, programi i web-mjesta postavljaju se na računalu. Claude Code i Codex mogu se pokrenuti odmah; za svaki drugi program najprije će vas pitati.",
-      "<strong>Vi birate tko ga smije koristiti.</strong> Zadržite ga za sebe, odaberite osobe, podijelite s projektom ili ga učinite dostupnim cijelom timu. Uključite ili isključite pristup za svakog agenta.",
-      "<strong>Možete ga zaustaviti u bilo kojem trenutku.</strong> Pauzirajte ga na računalu ili ga isključite u Nessie i agenti ondje neće započinjati nove zadatke.",
-      "<strong>Prikazuju se i sesije koje ste sami pokrenuli.</strong> Razgovori u Claude Codeu i Codexu koji su već otvoreni na računalu pojavljuju se u odjeljku Dev. Agenti ih mogu čitati i slati im poruke ako im to dopustite."
+      "<strong>Čvrsto ograničenje na svakom stroju.</strong> Vi određujete koliko programskih sesija stroj izvršava odjednom. Pokretanje iznad toga odbija se, što god agent odlučio, pa se stroj ne može preopteretiti.",
+      "<strong>Sati i posuđivanje za osobna računala.</strong> Odredite kada stroj prima posao, na primjer samo noću i vikendom. Osobno računalo preuzima timske zadatke samo dok ga vlasnik posuđuje, a vlasnikov je rad uvijek na prvom mjestu.",
+      "<strong>Vi birate gdje se zadatak izvršava.</strong> Zahtijevajte platformu ili na stranici zadatka odaberite jedan stroj. Agenti počinju raditi samo na stroju koji može preuzeti posao; ako je odabrani zauzet, zadatak ga čeka.",
+      "<strong>Pauziranje cijelog rada.</strong> Jedan gumb zaustavlja korake koji se izvršavaju na stroju na sat vremena, do sljedećeg jutra ili dok netko ne nastavi. Sesije i njihove mape ostaju sačuvane, a stroj navodi tko ga je pauzirao i do kada.",
+      "<strong>Vi birate što smije dirati i tko.</strong> Mape, programi i web-mjesta postavljaju se na samom računalu. Vi birate koje ga osobe i agenti smiju koristiti i koji agenti smiju na njemu pauzirati sav rad."
     ]
   },
   "today": {
-    "title": "Što je dostupno danas, a što tek stiže",
-    "now": "<strong>Danas:</strong> CTO piše zadatke i radi na njima; voditelj projekta s vama postavlja tijekove rada; programske sesije rade na Mac, Windows i Linux računalima; možete odgovarati na zahtjeve za odobrenje, pitanja i zahtjeve za tajne podatke, dijeliti računala i pauzirati ih. Svaku sesiju možete pratiti i na nju odgovarati na stranici računala u Administraciji › Računala.",
-    "coming": "<strong>Uskoro:</strong> odjeljak Dev postupno stiže timovima kao zaseban odjeljak u bočnoj traci, ali još nije dostupan u svim računima. Dok ne stigne u vaš račun, ista stranica sesije otvara se iz Administracije › Računala. CTO je agent kojeg sami izrađujete i opisujete; još nema unaprijed pripremljenog agenta."
+    "title": "Što radi danas, a što još ne",
+    "now": "<strong>Danas:</strong> CTO piše zadatke i radi na njima, tijekovi rada za zadatke postavljeni s Project Managerom, stranice Rad, zadatak i Strojevi u odjeljku Dev, programske sesije preko T3 Codea i Nessie Computera na Mac, Windows i Linux računalima, ograničenja sesija, sati, posuđivanje, odabir gdje se zadatak izvršava i Pauziraj sav rad.",
+    "coming": "<strong>Još ne:</strong> stroj na kojem se oslobodi mjesto ne uzima sam sljedeći zadatak na čekanju; CTO počinje raditi kada sljedeći put pogleda zadatak. Nessie ne prikazuje potrošnju ni troškove iz T3 Codea. CTO je agent kojeg sami stvarate i opisujete; gotov agent još ne postoji."
   },
   "start": {
     "title": "Započnite",
-    "text": "Instalirajte Nessie Computer na računalo na kojem će se posao odvijati, izradite CTO-a i postavite tijek rada ploče. <guide>Vodič za razvoj</guide> objašnjava svaki korak, a <setup>Postavljanje Nessie Computera</setup> opisuje instalaciju.",
+    "text": "Instalirajte Nessie Computer na stroj na kojem će se posao izvršavati, povežite T3 Code ako ga vaši programeri koriste, stvorite svog CTO-a i postavite tijek rada na ploči. <guide>Vodič za razvoj</guide> prolazi kroz svaki korak, <dev>Dev</dev> objašnjava stranice Rad i Strojevi te T3 Code, a <setup>Postavite Nessie Computer</setup> objašnjava instalaciju.",
     "cta": "Zatražite pozivnicu"
   },
   "figure": {
-    "alt": "Programska sesija u Nessieinu odjeljku Dev: Claude Code na Macu za izradu traži dopuštenje za pokretanje testova projekta, a prikazani su gumbi za odobravanje ili odbijanje.",
-    "caption": "Claude Code pita prije pokretanja naredbe. Vlasnik odgovara u odjeljku Dev."
+    "alt": "Stranica Rad u odjeljku Dev: popis zadataka s njihovom fazom, agentom i sesijama koje rade na njima, strojem i pull requestom. Dva zadatka na vrhu trebaju vas.",
+    "caption": "Stranica Rad navodi zadatke koji se razvijaju, a prve one koji trebaju vas."
   },
   "flow": {
     "label": "Od plana do pregledanog koda",
@@ -62,7 +63,7 @@
       },
       {
         "title": "Odobrenje",
-        "text": "Na njegova pitanja odgovarate iz Deva."
+        "text": "Na njegova pitanja odgovarate u T3 Codeu ili Devu."
       },
       {
         "title": "Pregled",

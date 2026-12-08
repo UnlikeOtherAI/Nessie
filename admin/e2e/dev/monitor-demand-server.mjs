@@ -11,7 +11,7 @@ import { startComputerMonitor } from '../../../executor/src/computer-monitor.ts'
 import { heartbeatExecutor } from '../../../executor/src/daemon-connection.ts'
 import { createDaemonCadence } from '../../../executor/src/daemon-cadence.ts'
 import { ExecutorDaemonDoorbell } from '../../../executor/src/daemon-doorbell.ts'
-import { createNonOverlappingExecutorTask } from '../../../executor/src/daemon.ts'
+import { createNonOverlappingExecutorTask } from '../../../executor/src/daemon-tasks.ts'
 import { API_PORT, API_URL } from '../navigation/lib/config.mjs'
 
 /** Actual Windows collector, signed HTTP intake and database wake; identities are isolated fixtures. */
@@ -33,9 +33,10 @@ export const startMonitorDemandServer = async () => {
     requireActorContext: () => world.holderContext, requireUserActor: () => true }
   registerExecutorDaemonRoutes(app, deps)
   registerExecutorMonitorRoute(app, deps)
-  const stats = { reads: 0, uploads: [], snapshots: [], heartbeats: 0, ready: false, errors: [] }
+  const stats = { reads: 0, inventoryReads: 0, uploads: [], snapshots: [], heartbeats: 0, ready: false, errors: [] }
   app.addHook('onResponse', async (request) => {
     if (request.url.endsWith('/monitor')) stats.reads += 1
+    if (request.url.split('?')[0] === '/api/executors') stats.inventoryReads += 1
   })
   app.get('/health', async () => ({ ok: true }))
   app.get('/api/executors', async () => ({ data: [{ id: world.executorId, label: 'Maxis monitor verification',

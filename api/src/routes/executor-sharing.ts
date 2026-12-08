@@ -14,7 +14,8 @@ import type { RouteDeps } from './types.js'
 
 const Params = z.object({ executorId: z.string().uuid() }).strict()
 const Query = z.object({ teamId: z.string().uuid() }).strict()
-const AgentChange = z.object({ agentId: z.string().uuid(), state: z.enum(['allowed', 'denied']) }).strict()
+const AgentChange = z.object({ agentId: z.string().uuid(), state: z.enum(['allowed', 'denied']),
+  manageDevWork: z.boolean().optional() }).strict()
 
 export const registerExecutorSharingRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
   app.get('/api/executors/:executorId/sharing', async (request, reply) => {

@@ -61,6 +61,9 @@ export const registryEntryRequiresExplicitPolicy = (
   entry: RegistryPolicyEntry,
 ): boolean =>
   EXPLICIT_BUILTIN_IDS.has(entry.toolId)
+  || (typeof entry.metadata === 'object' && entry.metadata !== null
+    && 'devThreadGrant' in entry.metadata && entry.metadata.devThreadGrant === true
+    && mcpToolPolicyDefault(entry.metadata).allowMode)
   || mcpToolPolicyDefault(entry.metadata, entry.scopeKey).allowMode
 
 /**

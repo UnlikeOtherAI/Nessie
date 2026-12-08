@@ -20,6 +20,8 @@ import {
   type McpProbeResult,
 } from './mcp-instance-probe.js'
 import type { McpInstanceRow } from './mcp-instances.js'
+import { DEV_T3_CATALOG_ID, DEV_T3_GRANT } from './dev-t3-grant.js'
+import { recordMcpCredentialFailure } from './mcp-credential-health.js'
 import { projectMcpToolDescriptors } from './mcp-tool-registry-projection.js'
 import { invalidateChangedAppCapabilities } from './apps/app-curation-invalidation.js'
 import { EnvSecretResolver, type SecretResolver } from './secret-resolver.js'
@@ -311,22 +313,29 @@ export const testInstance = async (
         },
       })
     }
+    const ticketOnly = live.instance.catalogEntryId === DEV_T3_CATALOG_ID
+    const descriptors = ticketOnly ? [DEV_T3_GRANT] : probe.descriptors ?? []
     const result = await tx.mcpServerInstance.update({
       where: { id }, data: {
-        discoveredTools: (probe.descriptors ?? []) as unknown as object,
-        catalogueRevision: purposeCatalogueRevision(probe.descriptors ?? []),
+        discoveredTools: descriptors as unknown as object,
+        catalogueRevision: purposeCatalogueRevision(descriptors),
         lifecycleState: 'active', healthFailureCount: 0,
         healthLastCheckedAt: now, lastError: null,
       },
     })
     // Imported integrations retain a factual candidate until a maintainer validates outcomes.
-    if (probe.descriptors?.length) await tx.mcpCatalogEntry.updateMany({
+    if (descriptors.length) await tx.mcpCatalogEntry.updateMany({
       where: { id: live.instance.catalogEntryId, purposeDescriptor: { equals: Prisma.DbNull } },
-      data: { purposeDescriptor: preparePurposeCandidate(probe.descriptors) as Prisma.InputJsonValue },
+      data: { purposeDescriptor: preparePurposeCandidate(descriptors) as Prisma.InputJsonValue },
     })
     // A first-party connector's tools are its manifest, projected with their classes.
     const source = firstPartySourceOf(live.catalogEntry.defaultTransportConfig)
-    if (source) {
+    if (ticketOnly) {
+      await projectMcpToolDescriptors(tx, {
+        organizationId, instance: live.instance, descriptors: [DEV_T3_GRANT],
+        classify: () => ({ requiresExplicitGrant: true, metadata: { devThreadGrant: true } }),
+      })
+    } else if (source) {
       await projectFirstPartyTools(tx, { organizationId, instance: live.instance, source })
     } else {
       await projectMcpToolDescriptors(tx, {
@@ -334,12 +343,15 @@ export const testInstance = async (
       })
     }
     await invalidateChangedAppCapabilities(tx, live.instance.catalogEntryId, {
-      descriptors: probe.descriptors ?? [], resources: null, prompts: null,
+      descriptors, resources: null, prompts: null,
     })
     return result
   }, capabilityCaptureTransaction(probe.descriptors?.length ?? 0))
   if (!probe.ok) {
     if (probe.authStatusCode === 401) {
+      if (binding.instance.catalogEntryId === DEV_T3_CATALOG_ID && binding.credentialRef) {
+        await recordMcpCredentialFailure(prisma, { instanceId: id, credentialRef: binding.credentialRef })
+      }
       throw new McpInstanceError(MCP_INSTANCE_ERROR_CODES.PROBE_AUTH_REJECTED,
         'The connected app rejected this sign-in')
     }

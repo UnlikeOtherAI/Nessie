@@ -6,6 +6,7 @@ import { mcpToolPolicyDefault, type AuthorizedActionContext } from '@nessie/sche
 import type { PrismaClient } from '@prisma/client'
 import { channelInTeamWhere, projectInTeamWhere } from '@nessie/team-admin'
 import { isCurrentAllowedMcpToolGrant } from './mcp-tool-grant-fingerprint.js'
+import { isDevThreadGrant } from './dev-t3-grant.js'
 import { mcpRoleFromRoles, resolveMcpUserAccess } from './mcp-instances.js'
 
 export type McpRunScopeContext = {
@@ -147,6 +148,7 @@ export const isMcpRegistryRowExposed = (
   agentId: string,
   descriptorFingerprint: string,
 ): boolean => {
+  if (isDevThreadGrant(metadata)) return false
   if (!scopeMatchesRun(instance.scopeType, instance.scopeId, ctx)) return false
 
   return isMcpOperationAllowed(toolPolicy, registryEntryId, instance.scopeType,
@@ -165,9 +167,9 @@ export const isMcpOperationAllowed = (
 ): boolean => {
   const verdict = toolPolicy?.[registryEntryId]
   if (verdict === false) return false
-  if (scopeType === 'user') return true
+  if (scopeType === 'user' && !isDevThreadGrant(metadata)) return true
 
-  if (mcpToolPolicyDefault(metadata).allowMode) {
+  if (isDevThreadGrant(metadata) || mcpToolPolicyDefault(metadata).allowMode) {
     return grants.some((grant) =>
       grant.agentId === agentId
       && isCurrentAllowedMcpToolGrant(grant, descriptorFingerprint))

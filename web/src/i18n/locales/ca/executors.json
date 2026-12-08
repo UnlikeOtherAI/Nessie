@@ -4,7 +4,7 @@
     "agentHasNoComputer": "Nessie Computer permet que els agents que autoritzes facin servir les carpetes, els programes i la IA que poses a disposició en un ordinador que controles.",
     "daemon": "Instal·la’l a la màquina que farà la feina i connecta’l al teu equip de Nessie. L’aplicació es connecta a Nessie a través d’internet.",
     "isNot": "Tu decideixes què pot fer servir l’equip en aquella màquina. Comença per les carpetes i els programes necessaris per a la feina.",
-    "development": "Per donar feina de programació a un ordinador —tiquets que un agent agafa, i sessions de Claude Code i Codex que segueixes i respons a Dev— consulta <development>Desenvolupament</development>. Per permetre que els teus agents facin servir IA des d'aquest ordinador —Codex, Claude Code o un model que allotgis—, consulta <localModels>models d'IA als teus propis ordinadors</localModels>.",
+    "development": "Per donar feina de programació a un ordinador —tiquets que un agent desenvolupa i que segueixes a Dev, i les sessions de programació dels teus ordinadors—, consulta <development>Desenvolupament</development>. Per permetre que els teus agents facin servir IA des d’aquest ordinador —Codex, Claude Code o un model que allotgis—, consulta <localModels>models d'IA als teus propis ordinadors</localModels>.",
     "owner": {
       "heading": "Qui pot fer servir un ordinador",
       "intro": "Un ordinador pertany a la persona que el va connectar, i en un principi és només seu. Ella, o qui faci administrador, decideix qui més el pot fer servir a la pestanya <strong>Persones</strong> de l'ordinador, i quins agents hi poden treballar a la pestanya <strong>Agents</strong>.",

@@ -1,47 +1,48 @@
 {
-  "intro": "Les équipes logicielles perdent des journées entières dans l’espace qui sépare un plan du code qui fonctionne : transformer le plan en tickets, préparer chaque tâche, et attendre un assistant de code qui s’est arrêté il y a deux heures pour poser une seule question que personne n’a vue. Dans Nessie, un agent que vous appelez CTO rédige les tickets, les traite sur vos propres ordinateurs avec Claude Code ou Codex, et chaque question qu’il pose vous parvient où que vous soyez.",
+  "intro": "Les équipes logicielles perdent des journées entières dans l’espace qui sépare un plan du code qui fonctionne : transformer le plan en tickets, préparer chaque tâche, et attendre un assistant de code qui s’est arrêté il y a deux heures pour poser une seule question que personne n’a vue. Dans Nessie, un agent que vous appelez CTO rédige les tickets et les développe sur vos propres machines, et Dev affiche chaque ticket en développement, ceux qui vous attendent en premier.",
   "plan": {
     "title": "Le CTO transforme un plan en tickets",
     "text": "Dites au CTO ce que vous voulez construire, dans sa conversation ou dans le canal du projet. Il demande ce qu’il doit savoir, puis rédige les tickets sur le tableau de votre projet — descriptions, listes de contrôle, libellés et colonne appropriée — pour que vous les relisiez avant que quoi que ce soit ne démarre. Avec l’autorisation d’opérateur de projet, il configure aussi avec vous de nouveaux tableaux, colonnes et flux de travail de tickets, avec exactement vos droits et pas davantage."
   },
   "machines": {
     "title": "Les tickets vont sur vos propres machines",
-    "text": "Le travail démarre quand vous le décidez. Assignez un ticket au CTO, ou déplacez-le dans la colonne d’où son flux de travail le prend en charge, et il ouvre Claude Code, Codex ou un autre outil installé sur l’un des ordinateurs qu’il peut utiliser : le Mac de build du bureau, une machine Linux, votre propre ordinateur portable. Il travaille dans votre dépôt avec les outils et les connexions de cet ordinateur, suit le flux de travail que le Project Manager a rédigé avec vous, puis fait avancer le ticket lorsqu’il a terminé.",
+    "text": "Le travail commence quand vous le décidez. Assignez un ticket au CTO, ou déplacez-le dans la colonne d’où son flux de travail le prend, et il démarre une session de programmation pour ce ticket sur l’une de vos machines : le Mac de build du bureau, un serveur Linux, votre propre portable. La session s’exécute dans T3 Code, l’application open source que chaque développeur installe et à laquelle il se connecte lui-même, ou dans Nessie Computer, et travaille dans votre dépôt avec les outils et les connexions de cette machine. Un ticket peut avoir plusieurs sessions, l’une qui écrit le code et une autre qui le relit, et le CTO suit le flux de travail que le Project Manager a rédigé avec vous.",
     "steps": [
       "<strong>Planifier.</strong> Vous décrivez le travail ; le CTO rédige les tickets.",
       "<strong>Assigner.</strong> Vous assignez un ticket, ou vous le glissez dans la colonne de prise en charge.",
-      "<strong>Construire.</strong> Le CTO ouvre une session de code sur un ordinateur qu’il peut utiliser.",
-      "<strong>Répondre.</strong> Il demande avant d’exécuter une commande ou de modifier des fichiers ; vous approuvez depuis Dev.",
+      "<strong>Construire.</strong> Le CTO démarre une session de programmation pour le ticket sur une machine capable de la prendre.",
+      "<strong>Répondre.</strong> Quand une session a besoin d’une validation ou a une question, vous lui répondez dans T3 Code, ou dans Dev pour une session Nessie Computer.",
       "<strong>Vérifier.</strong> Le ticket passe à À vérifier, et vous contrôlez le résultat."
     ]
   },
   "dev": {
-    "title": "Chaque session, en direct, et vous y répondez",
-    "text": "Dev est la fenêtre donnant accès à l’ensemble. Elle liste toutes les sessions de code sur les ordinateurs que vous pouvez atteindre, avec celles qui vous attendent en premier. Ouvrez-en une pour voir la conversation, les commandes et les modifications au fur et à mesure qu’elles se produisent. Lorsque Claude Code veut exécuter une commande, modifier des fichiers, poser une question ou a besoin d’une clé d’API, la carte est là : approuvez-la, refusez-la, répondez-y, ou tapez ce qu’il doit faire à la place. Une clé que vous collez va directement à l’ordinateur, et jamais dans la conversation. Vous recevez une notification lorsqu’une session a besoin de vous, se termine ou échoue, sur votre ordinateur de bureau ou sur votre téléphone."
+    "title": "Chaque ticket en développement, et ceux qui vous attendent",
+    "text": "Dev part du ticket, pas de la session. Travail liste chaque ticket en développement avec son étape, les sessions qui y travaillent, la machine où elles tournent et sa demande de fusion, les tickets en attente de votre réponse en premier. Chaque ticket dit pourquoi il en est là : aucun créneau libre sur sa machine, une session en échec, des vérifications en échec. Ouvrez un ticket pour lire, étape par étape, ce qu’a fait chaque session. Une session T3 Code s’ouvre dans T3 Code d’un seul bouton, et vous y répondez et la pilotez, sur ordinateur, sur le web ou sur téléphone. Les sessions que Nessie Computer exécute lui-même reçoivent leurs réponses dans Dev, avec une notification sur votre ordinateur ou votre téléphone quand l’une vous attend, se termine ou échoue."
   },
   "computers": {
-    "title": "Nessie Computer : votre machine, vos règles",
-    "text": "Nessie Computer est la petite application qui fait d’un Mac, d’un PC ou d’une machine Linux une machine sur laquelle le CTO peut travailler. Elle se connecte vers Nessie, de sorte que rien ne pénètre dans votre réseau, et tout ce qu’elle autorise est décidé sur l’ordinateur lui-même.",
+    "title": "Vos machines, vos règles",
+    "text": "La page Machines de Dev montre où le travail peut aller maintenant : des machines d’équipe réservées au travail de l’équipe, vos propres ordinateurs et des ordinateurs partagés avec vous, chacun avec ses sessions en cours, sa charge et la raison pour laquelle il ne prend pas de travail. Nessie Computer, la petite application qui relie un Mac, un PC ou une machine Linux à Nessie, se connecte vers l’extérieur : rien n’entre dans votre réseau.",
     "items": [
-      "<strong>Vous choisissez ce qu’elle peut toucher.</strong> Les dossiers, les programmes et les sites web se règlent sur l’ordinateur. Claude Code et Codex peuvent s’exécuter aussitôt ; tout autre programme vous demande d’abord votre accord.",
-      "<strong>Vous choisissez qui peut l’utiliser.</strong> Réservez-la à vous-même, désignez des personnes, partagez-la avec un projet, ou laissez toute l’équipe s’en servir. Activez ou désactivez chaque agent.",
-      "<strong>Vous pouvez l’arrêter à tout moment.</strong> Mettez-la en pause sur l’ordinateur, ou désactivez-la dans Nessie, et les agents n’y démarrent plus rien.",
-      "<strong>Les sessions que vous avez lancées vous-même apparaissent aussi.</strong> Les conversations Claude Code et Codex déjà ouvertes sur l’ordinateur apparaissent dans Dev, et les agents peuvent les lire et leur écrire si vous l’autorisez."
+      "<strong>Une limite stricte sur chaque machine.</strong> Vous fixez combien de sessions de programmation une machine exécute à la fois. Un démarrage au-delà est refusé, quoi qu’un agent décide, la machine ne peut donc pas être surchargée.",
+      "<strong>Horaires et prêt des ordinateurs personnels.</strong> Dites quand une machine prend du travail, par exemple seulement la nuit et le week-end. Un ordinateur personnel ne prend des tickets d’équipe que tant que son propriétaire le prête, et le travail du propriétaire passe toujours avant.",
+      "<strong>Vous choisissez où un ticket s’exécute.</strong> Exigez une plateforme ou choisissez une machine sur la page du ticket. Les agents ne démarrent un travail que sur une machine capable de le prendre ; si celle choisie est occupée, le ticket l’attend.",
+      "<strong>Mettre tout le travail en pause.</strong> Un seul bouton arrête les étapes en cours sur une machine pendant une heure, jusqu’au lendemain matin ou jusqu’à ce que quelqu’un la relance. Les sessions et leurs dossiers sont conservés, et la machine indique qui l’a mise en pause et jusqu’à quand.",
+      "<strong>Vous choisissez ce qu’elle peut toucher, et qui.</strong> Les dossiers, les programmes et les sites web se règlent sur l’ordinateur lui-même. Vous choisissez les personnes et les agents qui peuvent l’utiliser, et les agents qui peuvent y mettre tout le travail en pause."
     ]
   },
   "today": {
-    "title": "Ce qui fonctionne aujourd’hui, et ce qui arrive",
-    "now": "<strong>Aujourd’hui :</strong> le CTO rédige et traite les tickets, les flux de travail des tickets sont configurés avec le Project Manager, des sessions de code sont disponibles sur les ordinateurs Mac, Windows et Linux, les approbations, questions et secrets reçoivent une réponse, les ordinateurs peuvent être partagés et mis en pause. Chaque session se suit et se traite depuis la page d’un ordinateur, dans Admin › Ordinateurs.",
-    "coming": "<strong>À venir :</strong> Dev, en tant que section propre dans le menu latéral, arrive progressivement dans les équipes et n’est pas encore sur le compte de chacun. Tant qu’elle n’est pas arrivée sur le vôtre, la même page de session s’ouvre depuis Admin › Ordinateurs. Le CTO est un agent que vous créez et décrivez vous-même ; il n’en existe pas encore de prêt à l’emploi."
+    "title": "Ce qui fonctionne aujourd’hui, et ce qui n’existe pas encore",
+    "now": "<strong>Aujourd’hui :</strong> le CTO rédige et traite les tickets, les flux de travail de tickets se mettent en place avec le Project Manager, Dev propose les pages Travail, ticket et Machines, les sessions de programmation passent par T3 Code et Nessie Computer sur Mac, Windows et Linux, avec les limites de sessions, les horaires, le prêt, le choix de l’endroit où un ticket s’exécute et Mettre tout le travail en pause.",
+    "coming": "<strong>Pas encore :</strong> une machine qui libère un créneau ne prend pas d’elle-même le ticket en attente suivant ; le CTO démarre le travail la prochaine fois qu’il regarde le ticket. Nessie n’affiche ni l’utilisation ni les coûts de T3 Code. Le CTO est un agent que vous créez et décrivez vous-même ; il n’en existe pas encore de prêt à l’emploi."
   },
   "start": {
     "title": "Démarrer",
-    "text": "Installez Nessie Computer sur la machine où le travail doit s’exécuter, créez votre CTO et configurez le flux de travail de votre tableau. Le <guide>guide du développement</guide> détaille chaque étape, et <setup>Configurer Nessie Computer</setup> explique l’installation.",
+    "text": "Installez Nessie Computer sur la machine où le travail doit s’exécuter, connectez T3 Code si vos développeurs l’utilisent, créez votre CTO et mettez en place le flux de travail de votre tableau. Le <guide>guide du développement</guide> détaille chaque étape, <dev>Dev</dev> explique Travail, Machines et T3 Code, et <setup>Configurer Nessie Computer</setup> couvre l’installation.",
     "cta": "Demander une invitation"
   },
   "figure": {
-    "alt": "Une session de code dans la section Dev de Nessie : Claude Code, sur un Mac de build, demande à lancer les tests du projet, avec des boutons pour approuver ou refuser.",
-    "caption": "Claude Code demande avant d’exécuter une commande. Le propriétaire répond depuis Dev."
+    "alt": "La page Travail de Dev : une liste de tickets avec leur étape, l’agent et les sessions qui y travaillent, la machine et la demande de fusion. Deux tickets en haut vous attendent.",
+    "caption": "Travail liste les tickets en développement, ceux qui vous attendent en premier."
   },
   "flow": {
     "label": "Du plan au code relu",
@@ -62,7 +63,7 @@
       },
       {
         "title": "Approbation",
-        "text": "Vous répondez à ses questions depuis Dev."
+        "text": "Vous répondez à ses questions dans T3 Code ou Dev."
       },
       {
         "title": "Revue",

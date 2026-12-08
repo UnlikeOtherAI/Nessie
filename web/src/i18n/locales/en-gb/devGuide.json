@@ -1,0 +1,238 @@
+{
+  "purpose": {
+    "title": "What it is for",
+    "text": "Dev shows your team's software development in one place: which tickets agents are developing, which ones need you, what each coding session did, and which machines can take more work. You decide where a ticket may run, when each machine is available and how many sessions it takes at once, and you can stop all work on a machine at any time."
+  },
+  "where": {
+    "title": "Where to find it",
+    "items": [
+      "Open <strong>Dev</strong> in the main sidebar, below <strong>Projects</strong>. It opens on <strong>Work</strong>.",
+      "Dev's menu has three pages, <strong>Work</strong>, <strong>Machines</strong> and <strong>Failing CI</strong>, then <strong>Needs you</strong> and <strong>Tickets in progress</strong> with one row per ticket. Coding sessions on your computers are listed after them.",
+      "On a phone, Dev opens on its menu. Choose <strong>Work</strong> or a ticket from there.",
+      "A machine's own page opens from its row on <strong>Machines</strong>. It has the <strong>Monitor</strong>, <strong>Computer sessions</strong> and <strong>Availability</strong> tabs, and <strong>Pause all work</strong> at the top."
+    ]
+  },
+  "before": {
+    "title": "Before you start",
+    "items": [
+      "At least one computer runs <strong>Nessie Computer</strong> and is connected to your team. The <setup>setup guide</setup> walks through it. Until then, Work and Machines show the way to connect one.",
+      "An agent works tickets, for example a CTO agent with a ticket workflow. <development>Development</development> explains how to set one up.",
+      "To have agents work through T3 Code, each developer connects their own T3 Code. See <connect>Connect T3 Code</connect> below."
+    ]
+  },
+  "t3": {
+    "title": "What T3 Code is",
+    "intro": "T3 Code is an open-source app that runs coding agents such as Claude Code and Codex on a developer's own machine. Each piece of work runs as a thread: a conversation with a coding agent in one project folder. T3 Code has desktop, web and phone apps, so a developer can follow and answer their threads from anywhere.",
+    "items": [
+      "<strong>Each developer installs it and signs in themselves.</strong> Nessie does not install T3 Code, contains none of it and does not replace it.",
+      "<strong>Nessie connects to it from outside, as an app</strong>, and only when the developer chooses. The developer approves the connection in T3 Code and can revoke it there.",
+      "<strong>A thread Nessie starts for a ticket is an ordinary T3 Code thread.</strong> It appears in T3 Code's own apps beside the developer's other threads.",
+      "<strong>You answer and steer threads in T3 Code.</strong> Dev shows what a thread did, read-only, and opens it in T3 Code with <strong>Open in T3 Code</strong>.",
+      "<strong>Nessie reads only the threads it started for tickets.</strong> A developer's other T3 Code threads are never listed or read in Nessie."
+    ],
+    "native": "Coding sessions that Nessie Computer runs itself still work as before: they appear in the same lists, and their owner answers them on their own page in Dev."
+  },
+  "work": {
+    "title": "See which tickets are being developed",
+    "intro": "<strong>Work</strong> lists the tickets agents are developing, with the ones that need you first.",
+    "steps": [
+      "Open <strong>Dev → Work</strong>. <strong>In progress</strong> is selected. Choose <strong>Done</strong> to see tickets that have finished development.",
+      "Read each row: the ticket's key, project and title; its <strong>Stage</strong> and, under it, why it is there; who is <strong>Working on it</strong>, with the number of sessions and the machine; and its <strong>Pull request</strong> with the state of its checks.",
+      "Look at <strong>Needs you</strong> in the menu, or the <strong>Needs you</strong> stage in the list. Those tickets wait for an answer only you can give.",
+      "Open a row to see that ticket's development."
+    ],
+    "allSessions": "Below the list, <strong>All coding sessions</strong> shows every coding session on the computers you can reach, including ones started without a ticket.",
+    "figure": {
+      "alt": "Dev's Work page: a list of tickets with their stage, the agent and sessions working on them, and their pull request. Two tickets at the top are marked Needs you.",
+      "caption": "Work lists the tickets being developed. Tickets that need you come first."
+    }
+  },
+  "ticket": {
+    "title": "Open a ticket and read what a session did",
+    "steps": [
+      "Open the ticket from <strong>Work</strong> or from the Dev menu.",
+      "If a session is waiting for you, a notice at the top says so. For a T3 Code session, press <strong>Answer in T3 Code</strong> and answer it there. For a Nessie Computer session, press <strong>Answer it</strong> to answer on its page in Dev.",
+      "Under <strong>Working on it</strong>, each row is one coding session: a <strong>Main session</strong>, a <strong>Review session</strong> or a <strong>Helper session</strong>, with its state, machine and model.",
+      "Open a T3 Code session to read what it did: your instructions, the agent's messages and each tool it ran, with <strong>Show output</strong> for the result. Press <strong>Show earlier</strong> for older steps.",
+      "To answer the session or change its course, press <strong>Open in T3 Code</strong>.",
+      "<strong>What happened</strong> at the bottom lists the ticket's events, newest first. <strong>Open ticket</strong> and <strong>Open work conversation</strong> at the top take you to the ticket on its board and to the agent's conversation about it."
+    ],
+    "readOnly": "The session page in Dev is a record. Nothing you do there reaches the session; you answer it in T3 Code.",
+    "figure": {
+      "alt": "A ticket's page in Dev: a notice that a session is waiting for approval with an Answer in T3 Code button, the session working on it, and the list of machines that could run it.",
+      "caption": "A ticket waiting for approval. The answer is given in T3 Code."
+    },
+    "log": {
+      "alt": "A T3 Code session's log in Dev: instructions, agent messages and commands with Done, Failed and Running, and an Open in T3 Code button.",
+      "caption": "A session's log is read-only. Open it in T3 Code to answer it."
+    }
+  },
+  "placement": {
+    "title": "Choose where a ticket runs",
+    "intro": "By default an agent picks any machine that can take the work. You can narrow that on the ticket's page under <strong>Where it runs</strong>.",
+    "steps": [
+      "Open the ticket in Dev and scroll to <strong>Where it runs</strong>.",
+      "To require a platform, choose it under <strong>Platform it needs</strong>: macOS, Windows or Linux.",
+      "To use one machine only, choose it under <strong>Run only on</strong>. A chosen machine overrides the platform. Choose <strong>Any machine that can take it</strong> to go back to the agent's choice.",
+      "Read the table below: for each machine, its <strong>Coding sessions</strong> in use and whether it <strong>Can take it now</strong>. When it cannot, the reason is beside it, with the time it changes where one is known."
+    ],
+    "rules": "Agents start work only on a machine that can take it. If the machine you chose is offline or full, the ticket waits for it; it does not move to another machine. Only people who can edit the ticket's board can change where it runs."
+  },
+  "machines": {
+    "title": "Read the Machines page",
+    "intro": "<strong>Machines</strong> answers where work can go now. <strong>Capacity</strong> groups the machines:",
+    "groups": [
+      "<strong>Team machines:</strong> machines kept for the team's work. Tickets go here first.",
+      "<strong>Your computers:</strong> your own work comes first. They take team tickets only when you lend them.",
+      "<strong>Shared with you:</strong> other people's computers you may use."
+    ],
+    "columns": "Each row shows how many <strong>Coding sessions</strong> run of how many the machine allows (<strong>4 of 6 in use</strong>) and, under it, <strong>Taking work</strong> or why not; whether <strong>Builds</strong> may run; and its <strong>Load</strong>, CPU and memory. Load is read while the page is open; <strong>No reading</strong> means the machine has not reported in the last 30 seconds, often because it is offline. Choose <strong>Live load</strong> for the live readings of every machine.",
+    "t3": "The <strong>T3 Code</strong> section at the bottom lists the T3 Code connections Dev uses, whether each is <strong>Connected</strong>, and the computer it <strong>Runs on</strong>.",
+    "figure": {
+      "alt": "Dev's Machines page: team machines, your computers and computers shared with you, each with coding sessions in use, builds and load, then the T3 Code connections.",
+      "caption": "Capacity shows how much each machine runs and why one is not taking work."
+    }
+  },
+  "availability": {
+    "title": "Set when a machine works and how much",
+    "intro": "Open the machine from <strong>Machines</strong> and choose the <strong>Availability</strong> tab. Changes save as you make them.",
+    "steps": [
+      "Under <strong>What this machine is</strong>, choose <strong>A personal computer</strong> (its owner's work comes first) or <strong>A team machine</strong> (kept for the team's work; tickets go here first).",
+      "Under <strong>Coding sessions</strong>, <strong>Agents may work on tickets here</strong> turns ticket work on or off.",
+      "Under <strong>When</strong>, choose <strong>Any time</strong>, <strong>Only during these hours</strong> or <strong>Not during these hours</strong>, then tick the days and set each day's times and the <strong>Time zone</strong>. To use a work computer at night and at weekends, choose <strong>Not during these hours</strong> and enter your working hours.",
+      "Under <strong>How many at once</strong>, set <strong>Sessions at once</strong>: the most coding sessions that may run on the machine together, helpers included.",
+      "On a personal computer, switch on <strong>Lend to the team</strong> to let team tickets run on it during the hours above.",
+      "Under <strong>Builds</strong>, <strong>Builds may run on this machine</strong> and its own hours decide whether the team's builds and tests may run there."
+    ],
+    "rules": "When the hours end, nothing new starts; work already running finishes. A start beyond <strong>Sessions at once</strong> is refused, so the machine cannot be overloaded. Lending never blocks your own work. Only the person who connected the computer, someone with Admin access to it or, for a team machine, a team admin can change these settings.",
+    "figure": {
+      "alt": "A computer's Availability tab: personal computer selected, coding sessions on outside Monday to Friday 08:00 to 18:00 in Europe/Prague, two sessions at once, Lend to the team off, builds off.",
+      "caption": "A personal computer that takes coding sessions outside working hours, two at a time."
+    }
+  },
+  "pause": {
+    "title": "Pause all work on a machine",
+    "intro": "Use this when a machine must stop now: you need it back, something is going wrong, or it is about to be moved.",
+    "steps": [
+      "Open the machine from <strong>Machines</strong>.",
+      "Press <strong>Pause all work</strong> at the top and choose <strong>For 1 hour</strong>, <strong>Until tomorrow at 08:00</strong> or <strong>Until I resume it</strong>.",
+      "Running steps stop. Sessions and their folders are kept. The page says who paused the machine and until when, for example “Marta paused all work on this machine until 7 Dec 2026, 11:00.”, the machine shows <strong>Paused</strong> on Machines, and its tickets show <strong>Paused</strong> on Work.",
+      "To start again, press <strong>Resume work</strong>. A timed pause also ends by itself."
+    ],
+    "rules": "Anyone who can change the machine's availability can pause it. Pausing here is separate from <strong>Pause</strong> in Nessie Computer's own menu on the computer, which Dev shows as <strong>Paused on the computer</strong>, and from <strong>Turn off for now</strong> in Admin › Computers, shown as <strong>Turned off</strong>.",
+    "figure": {
+      "alt": "A machine's page with a notice that Marta paused all work on it until 7 Dec 2026, 11:00, that running steps were stopped and sessions kept, and a Resume work button.",
+      "caption": "A paused machine says who paused it and until when."
+    },
+    "agents": "An agent can always pause a coding session it started itself. To let an agent pause and resume all work on a machine, open the computer in <strong>Admin › Computers</strong>, choose the <strong>Agents</strong> tab, and switch on <strong>May pause all work</strong> beside that agent. The switch appears once the agent may use the computer."
+  },
+  "connect": {
+    "title": "Connect T3 Code",
+    "intro": "Each developer does this once for their own T3 Code. You need T3 Code installed and signed in on your machine, and that machine connected to Nessie with Nessie Computer.",
+    "steps": [
+      "In T3 Code on that machine, open <strong>Settings → Sharing & access</strong> and turn on <strong>T3 Connect</strong>, so Nessie can reach it over the internet. On a command-line host, run <code>t3 up</code> and choose T3 Connect.",
+      "Copy the environment's address: in T3 Code, <strong>Settings → Environments</strong>, open the environment's menu and choose <strong>Copy MCP URL</strong>. Nessie needs the host part, without <code>https://</code> and <code>/mcp</code>.",
+      "In Nessie, open <strong>Dev → Machines</strong> and press <strong>Connect T3 Code</strong> in the <strong>T3 Code</strong> section. It opens T3 Code in <strong>Admin › Apps and connections</strong>. Enter the host and connect.",
+      "T3 Code opens a sign-in page that names Nessie. Approve it with a pairing code from <strong>Settings → Sharing & access</strong>, or from a browser already signed in to T3 Code. Choose <strong>Supervised</strong> or a mode with more access: <strong>Read only</strong> does not let Nessie start threads.",
+      "Back in <strong>Dev → Machines</strong>, the T3 Code section says your T3 Code is connected but Dev does not use it yet. Press <strong>Use for Dev</strong>.",
+      "Under <strong>Runs on</strong>, choose the computer T3 Code runs on. That computer's hours, session limit and pause then apply to the threads agents start there.",
+      "Choose which agents may use it: in <strong>Admin › Apps and connections</strong>, open your T3 Code and switch the agents on under <strong>Agents with access</strong>. The T3 Code section on Machines then lists them."
+    ],
+    "states": "The <strong>Connection</strong> column says <strong>Connected</strong>, <strong>Not answering</strong> (check that T3 Code is running on that machine) or <strong>Signed out</strong> (connect it again). T3 Code's sign-in for Nessie lasts 30 days; after that, connect it again. You can revoke Nessie's access in T3 Code under <strong>Settings → Sharing & access</strong>.",
+    "who": "Only you see your T3 Code's projects and can change where it runs. Others in the team see whether it is connected and which agents may use it.",
+    "agentPicks": "That is all an agent needs. It sees which computers your T3 Code runs on and the projects in it, and picks the project for each ticket itself; you do not enter a project or an address for it."
+  },
+  "words": {
+    "title": "What the words mean",
+    "headers": {
+      "word": "On screen",
+      "meaning": "What it means"
+    },
+    "rows": [
+      {
+        "word": "Waiting to start",
+        "meaning": "No session is working on the ticket yet. The line under it says why: <strong>Queued</strong>, <strong>Waiting for a machine</strong>, <strong>Waiting for someone’s answer</strong>, or what keeps its machine from taking it, for example <strong>No free slot on its machine</strong>."
+      },
+      {
+        "word": "In progress",
+        "meaning": "A session is working on the ticket."
+      },
+      {
+        "word": "Needs you",
+        "meaning": "A session waits for an answer only you can give: <strong>Needs approval</strong>, <strong>Has a question</strong> or <strong>Asks for a secret</strong>."
+      },
+      {
+        "word": "In review",
+        "meaning": "A review session is checking the work, or the ticket is in review on its board."
+      },
+      {
+        "word": "Checks before merge",
+        "meaning": "A pull request is open, or <strong>Merged; waiting to be marked done</strong>."
+      },
+      {
+        "word": "Paused",
+        "meaning": "All work on the ticket's machine is paused."
+      },
+      {
+        "word": "Blocked",
+        "meaning": "Something stopped the work: <strong>A session failed</strong>, <strong>The work failed</strong>, <strong>Pull request checks fail</strong>, or <strong>Merge is on hold</strong>."
+      },
+      {
+        "word": "Done",
+        "meaning": "Development of the ticket has finished, or the ticket was <strong>Cancelled</strong>."
+      },
+      {
+        "word": "No free slot",
+        "meaning": "The machine already runs as many sessions as <strong>Sessions at once</strong> allows."
+      },
+      {
+        "word": "Outside its hours",
+        "meaning": "The machine's availability hours do not allow new work now. The time beside it says when that changes."
+      },
+      {
+        "word": "Not lent to the team",
+        "meaning": "A personal computer whose owner has not switched on <strong>Lend to the team</strong>."
+      },
+      {
+        "word": "Wrong platform",
+        "meaning": "The ticket needs a different platform from this machine's."
+      },
+      {
+        "word": "All work paused",
+        "meaning": "Someone pressed <strong>Pause all work</strong> on the machine."
+      },
+      {
+        "word": "Paused on the computer",
+        "meaning": "Its owner paused Nessie Computer on the machine itself."
+      },
+      {
+        "word": "Turned off",
+        "meaning": "The computer is turned off in Admin › Computers."
+      },
+      {
+        "word": "Offline",
+        "meaning": "The computer is asleep or Nessie Computer is not running."
+      },
+      {
+        "word": "The agent cannot use it",
+        "meaning": "The agent has not been given this machine. Switch it on in the computer's <strong>Agents</strong> tab in Admin › Computers."
+      },
+      {
+        "word": "Another machine is chosen",
+        "meaning": "The ticket is set to run only on a different machine under <strong>Where it runs</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Good to know",
+    "items": [
+      "<strong>Each team stands alone.</strong> Dev shows only the selected team's tickets, machines and T3 Code connections.",
+      "<strong>Who sees a session's log.</strong> Anyone who can read a ticket can read the logs of the T3 Code sessions working on it.",
+      "<strong>Personal computers stay private.</strong> Others see a personal computer's capacity, but not what runs on it.",
+      "<strong>The limit is a hard limit.</strong> Agents cannot start more sessions on a machine than <strong>Sessions at once</strong> allows, whatever they decide.",
+      "<strong>Work does not move by itself.</strong> When a machine frees up, Nessie does not yet hand it the next waiting ticket automatically; the agent starts work when it next looks at the ticket.",
+      "<strong>Usage and costs</strong> from T3 Code are not shown in Nessie. The allowance Nessie Computer reads from your coding apps is on <strong>Live load</strong>."
+    ],
+    "more": "For setting up agents and ticket workflows, see <development>Development</development>. For the computers themselves, see <computers>Nessie Computer</computers>."
+  }
+}

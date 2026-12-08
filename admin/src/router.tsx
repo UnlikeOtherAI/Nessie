@@ -65,8 +65,11 @@ import {
   ConnectionsPage,
   ComputerDetailPage,
   DevComputerPage,
-  DevHomePage,
-  DevDashboardPage,
+  DevWorkPage,
+  DevWorkDoorwayPage,
+  DevTicketPage,
+  DevSessionLogPage,
+  DevMachinesPage,
   DevCiPage,
   FinanceSettingsPage,
   DevSessionPage,
@@ -297,11 +300,14 @@ export const createAppRouter = (basename = '/') => createBrowserRouter([
       },
       { path: '/projects', element: lazyElement(ProjectsIndexPage, 'list') },
       ...createFinanceRoutes(lazyElement),
-      // DevSidebarNav lists coding work on the computers the reader can reach.
+      // DevSidebarNav lists the tickets being developed and the coding sessions behind them.
       { path: '/dev/computers/:executorId', element: lazyElement(DevComputerPage, 'detail') },
       { path: '/dev/failing-ci', element: lazyElement(DevCiPage, 'detail') },
-      { path: '/dev/dashboard', element: lazyElement(DevDashboardPage, 'detail') },
-      { path: '/dev', element: lazyElement(DevHomePage, 'list') },
+      { path: '/dev/machines', element: lazyElement(DevMachinesPage, 'detail') },
+      { path: '/dev/work', element: lazyElement(DevWorkDoorwayPage, 'detail') },
+      { path: '/dev/work/:taskId', element: lazyElement(DevTicketPage, 'detail') },
+      { path: '/dev/work/:taskId/sessions/:sessionId', element: lazyElement(DevSessionLogPage, 'detail') },
+      { path: '/dev', element: lazyElement(DevWorkPage, 'list') },
       { path: '/dev/:executorId/:sessionId', element: lazyElement(DevSessionPage, 'detail') },
       // Tables, a page of Docs: the team's at /knowledge-base/tables, a
       // project's in that project's Docs (navigation/tables-surfaces.ts).

@@ -8,8 +8,8 @@
     "items": [
       "<strong>CTO ajanı:</strong> <strong>Ajanlar</strong>’dan açın ya da bulunduğu bir proje kanalında onunla konuşun.",
       "<strong>Görev iş akışları:</strong> projenin panosunu açın, ardından <strong>Yapılandır → Pano ayarları… → Project Manager ile kur</strong>.",
-      "<strong>Coding sessions:</strong> <strong>yönetici → Computers</strong> → choose computer → <strong>Sessions</strong> → open session.",
-      "<strong>başlat bir Codex session yourself:</strong> if siz gör <strong>Dev</strong> içinde main sidebar, choose sizin computer under <strong>Computers</strong> ve press <strong>yeni session</strong>. Bu action olur for person who connected computer.",
+      "<strong>Geliştirilen görevler:</strong> ana kenar çubuğunda <strong>Dev</strong>’i açın. <strong>Work</strong> (İşler) onları listeler, her görevin sayfası da kodlama oturumlarını. <dev>Dev</dev> bunu anlatır.",
+      "<strong>Kendiniz kodlama oturumu başlatın:</strong> <strong>Dev → Machines</strong>’i (Makineler) açın, bilgisayarınızı seçip <strong>New session</strong>’a (Yeni oturum) basın. Bu işlem, bilgisayarı bağlayan kişi içindir.",
       "<strong>Bir bilgisayarı kimin kullanabileceği:</strong> <strong>Yönetici › Bilgisayarlar</strong> → bilgisayar → <strong>Ajanlar</strong> ve <strong>Kişiler</strong>. Bir proje, bilgisayarlarını <strong>Ayarlar › Bilgisayarlar</strong> altında listeler."
     ]
   },
@@ -34,7 +34,7 @@
     "steps": [
       "<strong>Ajanlar</strong>’ı açın, <strong>Yeni ajan</strong>’ı seçin ve işi <strong>Agent Designer</strong>’a tarif edin — örneğin, “Planlarımızı Web Sitesi panosunda görevlere çeviren ve bunları derleme Mac’imizde geliştiren bir CTO.”",
       "Ajanı projenin kanalına ekleyin; böylece panoyu okuyabilir ve oradaki ekiple konuşabilir.",
-      "Bilgisayarın sayfasında <strong>Ajanlar</strong>’ı açın ve CTO’yu açın. Değişiklikler hemen kaydedilir.",
+      "Bilgisayarın sayfasında <strong>Ajanlar</strong>’ı açın ve CTO’yu etkinleştirin. O bilgisayardaki tüm işi duraklatıp sürdürebilmesini de istiyorsanız yanındaki <strong>May pause all work</strong>’ü (Tüm işi duraklatabilir) açın. Değişiklikler hemen kaydedilir.",
       "Sohbetinde ya da proje kanalında ondan bir plan isteyin. Görev oluşturabilir, açıklamalarını ve kontrol listelerini yazabilir, etiketleyebilir ve doğru sütuna koyabilir."
     ],
     "operator": "CTO’nun sizin için projeleri, panoları, sütunları, etiketleri ve görev iş akışlarını da kurabilmesi için bir kuruluş sahibi ya da yöneticisi ona <strong>proje operatörü</strong> iznini verebilir — Agent Designer’a ya da Kişisel Asistan’ınıza sorun. Böylece yalnızca onunla konuşan kişinin tam yetkileriyle hareket eder; yalnızca içinde bulunduğu bir proje kanalında ve asla kendi zamanlamasında ya da görev işinde değil. Bir projede kimin olduğunu ya da bir bilgisayarı kimin kullanabileceğini değiştiremez."
@@ -46,10 +46,10 @@
       "Panoyu açın, ardından <strong>Yapılandır → Pano ayarları…</strong> seçin ve <strong>Project Manager ile kur</strong>’a basın.",
       "Project Manager’e ne olması gerektiğini söyleyin — örneğin, “Bir görev CTO’ya atandığında, bir bilgisayarda derle, bir çekme isteği aç ve görevi İnceleme’ye taşı.” İş akışını kurar ve size geri okur.",
       "Bir görevi CTO’ya atayın ya da iş akışının aldığı bir sütuna taşıyın. İş orada ve o andan itibaren başlar: sütun <strong>Ajan iş akışı: CTO</strong> gösterir ve görev, ajanı, durumunu ve ne zaman başladığını gösterir.",
-      "Ne zaman ajan opens bir coding session, look for it under <strong>yönetici → Computers</strong> → computer → <strong>Sessions</strong>."
+      "Görevi <strong>Dev → Work</strong>’te izleyin. Sayfası, üzerinde çalışan her kodlama oturumunu ve nerede çalışabileceğini listeler."
     ],
     "rules": "Yeni iş yalnızca bir kişi bir görevi atadığında ya da alma sütununa taşıdığında başlar. Bir ajanın kendisinin oluşturduğu ya da taşıdığı görevler iş başlatmaz; bu yüzden CTO’nun yazdığı bir plan sizi bekler. Görevi Tamamlandı’ya — ya da iş akışının adını verdiği son sütuna — taşımak işi bitirir. Bir iş akışını ajanın sayfasından da kurabilirsiniz: <strong>Zamanlama → Tetikleyiciyi kendiniz ekleyin → Görev değişikliği</strong>.",
-    "computers": "İçiçinde bir specific machine veya checkout, ad both içinde ticket veya içinde sizin konuşma ile CTO. Seçiçinde bir computer that olur online, olur kullanılabilir içiçinde ajan ve has checkout içinde its allowed folders. Eğer it olur offline, wait for it içiçinde reconnect veya use another computer ile erişim içiçinde same repository.",
+    "computers": "Bir görevi tek bir makinede çalıştırmak için Dev’deki görev sayfasında <strong>Where it runs</strong> (Nerede çalışır) altından onu seçin ya da orada bir platform zorunlu kılın; <dev>Dev</dev> bunu anlatır. Çalışma kopyasını görevde ya da CTO ile sohbetinizde belirtin ve o makinede izin verilen klasörlerde bulunduğundan emin olun. Ajan işe yalnızca onu şu an alabilecek bir makinede başlar. Seçilen makine çevrimdışıysa ya da doluysa görev onu bekler.",
     "choice": "Ajan, bilgisayarın sunduğu kodlama ajanları (Claude Code veya Codex) arasından işe en uygun olanı kendisi seçer. Biri oturumu kapalıysa, hata veriyorsa ya da takılı kaldıysa, sormadan diğerine geçer. Modeli ve düşünme çabasını da bilgisayarın sahibinin izin verdikleri arasından seçer. Bu seçim en yeni Nessie Computer gerektirir; eski sürümler bilgisayarda ayarlanmış modeli kullanır.",
     "review": "Çekme isteği (pull request) açıldıktan sonra ajan, tercihen diğer kodlama ajanı ya da farklı bir modelle, onu incelemek için ikinci bir oturum başlatabilir. Gerçek bulgular ilk oturuma geri gönderilir. GitHub deposunu projeye bağlayın ve iş kaydının tam bağlantısını pull request açıklamasına ekleyin. Ajan, incelenen sürümün main dalıyla birleştirilmesine izin verir. GitHub birleştirmeyi doğrulayınca ajan, kaydı ne zaman tamamlayıp talep sahibine bildireceğine karar verir. Bekleme talimatı veya çözümlenmemiş bulgu varsa kayıt incelemede kalır. İnceleyiciyi AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>) dosyasında belirtip yayımlayın. Teslimatı duraklatmak için bilete “Hold merge” yorumunu ekleyin. Bir iş kaydında etkinleştirilen denetimler AGENTS.md değişse bile yürürlükte kalır. Diğer kayıtlarda talep sahibi, “Release merge hold” yorumunu yazarak kendi koyduğu bekletmeyi kaldırabilir.",
     "missing": "Ajanın kullanabileceği bilgisayarların hiçbiri çevrimiçi ve sahibi tarafından onaylı değilse ya da görevin bilgisayarı ona kodlama oturumu sunmuyorsa, ajan görevde neyin eksik olduğunu yazar ve bir saat içinde yeniden dener."
@@ -57,17 +57,17 @@
   "dev": {
     "title": "Bulun bir session ve gör its sonuçlar",
     "intro": "In <strong>yönetici → Computers</strong>, open <strong>Computer sessions</strong> içiçinde look across computers, veya choose bir computer ve open its <strong>Sessions</strong> tab. Açın sizin own session veya one paylaşılan ile siz içiçinde read its mesajlar ve reported tool sonuçlar, veya gör live screen for bir terminal session.",
-    "first": "Eğer siz have erişim içiçinde <strong>Dev</strong> preview, siz ebilir also find sessions there. To narrow list içiçinde one machine, select it under <strong>Computers</strong> ve open <strong>Computer sessions</strong>.",
-    "grouping": "<strong>Dev</strong> bölümünde <strong>Working</strong>, devam eden veya yanıt bekleyen oturumları gösterir. Önceki bir oturuma dönmek için <strong>Settled</strong> grubunu açın.",
+    "first": "<strong>Dev</strong>’de <strong>Work</strong>, ajanların geliştirdiği görevleri listeler; oturumlarını görmek için birini açın. Görevsiz başlatılan oturumlar Work’teki <strong>All coding sessions</strong> (Tüm kodlama oturumları) altında, tek bir makinenin oturumları ise <strong>Machines</strong> altındaki <strong>Computer sessions</strong> (Bilgisayar oturumları) sekmesindedir. Her sayfayı <dev>Dev</dev> anlatır.",
+    "grouping": "Dev menüsünde <strong>Needs you</strong> (Sizi bekleyenler), yanıtınızı bekleyen görevleri listeler. Ardından bilgisayarlarınızdaki kodlama oturumları gelir; <strong>Working</strong>, devam eden veya yanıt bekleyen oturumları gösterir. Önceki bir oturuma dönmek için <strong>Settled</strong> grubunu açın.",
     "sections": "Kullanın <strong>Tümü</strong> içiçinde gör reported sessions by source, veya select <strong>Codex</strong> veya <strong>Claude</strong> içiçinde narrow list. Kullanın <strong>Load more sessions</strong> if it appears. Older konuşmalar ebilir olur missing if computer has yet içiçinde report them.",
     "rollout": "Eğer <strong>T3</strong> says history olur unavailable, Nessie has no authorised T3 history içiçinde göster siz there. Geçiçinde <strong>Tümü</strong> içiçinde gör other reported sessions.",
-    "transcript": "Web’de veya iPhone’da <strong>Dev</strong> bölümünden bir oturum açın. Güncel bilgisayarlar iletileri, araç etkinliklerini ve dosya değişikliklerini anlık gösterir. Nessie bildirilen olayları 30 gün boyunca saklar. Bilgisayarı bağlayan kişi yeni bir mesaj gönderebilir veya turu durdurabilir. Oturumun paylaşıldığı kişiler oturumu okuyabilir."
+    "transcript": "Web’de veya iPhone’da <strong>Dev</strong> bölümünden bir Nessie Computer oturumu açın. Güncel bilgisayarlar iletileri, araç etkinliklerini ve dosya değişikliklerini anlık gösterir. Nessie bildirilen olayları 30 gün boyunca saklar. Bilgisayarı bağlayan kişi yeni bir mesaj gönderebilir veya turu durdurabilir. Oturumun paylaşıldığı kişiler oturumu okuyabilir. T3 Code oturumu Dev’de salt okunurdur; onu T3 Code’da yanıtlayın."
   },
   "start": {
     "title": "Kendiniz bir Codex oturumu başlatın",
-    "intro": "Eğer siz have Dev preview, siz ebilir başlat Codex üzerinde bir computer siz connected. Sizin Personal Assistant sends başlat istek içiçinde that computer.",
+    "intro": "Bağladığınız bir bilgisayarda kodlama oturumu başlatabilirsiniz. Personal Assistant’ınız başlatma isteğini o bilgisayara gönderir.",
     "steps": [
-      "Açın <strong>Dev</strong> ve choose machine ile checkout under <strong>Computers</strong>.",
+      "<strong>Dev → Machines</strong>’i açın ve çalışma kopyasının bulunduğu makineyi seçin.",
       "Sayfanın üstündeki <strong>Yeni oturum</strong>’a basın.",
       "Bilgisayar model seçeneklerini gösteriyorsa yeni oturum penceresinde modeli ve akıl yürütme düzeyini seçin. Seçenekler, oturum açılan hesaba ve erişim ayarlarına bağlıdır.",
       "Bir <strong>Klasör</strong> seçin — Nessie Computer’ın <strong>Erişim</strong> bölümünde eklediğiniz klasörler — ve iş onun daha derinindeyse <code>apps/web</code> gibi bir <strong>Alt klasör</strong>.",
@@ -194,6 +194,11 @@
         "effect": "Ajanlar bu bilgisayarda yeni hiçbir şey başlatmaz. Zaten başlamış işler biter. Nessie <strong>Bilgisayarda duraklatıldı</strong> gösterir. Bir ekibi ya da hepsini duraklatabilirsiniz."
       },
       {
+        "action": "<strong>Pause all work</strong> (Tüm işi duraklat) / <strong>Resume work</strong> (İşi sürdür)",
+        "where": "Nessie, <strong>Dev → Machines</strong> → bilgisayar",
+        "effect": "Çalışan adımlar hemen durur ve yeni hiçbir şey başlamaz: bir saatliğine, yarın 08:00’e kadar ya da biri sürdürene kadar. Oturumlar ve klasörleri korunur. Nessie <strong>All work paused</strong> (Tüm iş duraklatıldı) gösterir. Bkz. <dev>Dev</dev>."
+      },
+      {
         "action": "<strong>Şimdilik kapat</strong> / <strong>Aç</strong>",
         "where": "Nessie, bilgisayarın <strong>Kapat ya da kaldır</strong> menüsü",
         "effect": "Nessie, bilgisayar yeniden açılana kadar ona hiçbir iş göndermez."
@@ -214,7 +219,7 @@
       "<strong>Her ekip bağımsızdır.</strong> Bir ekibe bağlı bir bilgisayar, aynı kişi için bile başka bir ekipte asla görünmez.",
       "<strong>Watching does not başlat anything.</strong> Açın session içiçinde check its durum. Eğer computer olur not answering, wait for it içiçinde reconnect before sending input. Kullanın <strong>Close</strong> if session offers it ve siz want içiçinde end session."
     ],
-    "more": "Nessie Computer’ın bir makineyi nasıl güvende tuttuğu için bkz. <computers>Nessie Computer</computers>. Kurulumu için bkz. <setup>Nessie Computer’ı kurma</setup>. Daha geniş resim için <article>Nessie ile yazılım geliştirme</article> yazısını okuyun."
+    "more": "Görevleri, makineleri ve T3 Code’u izlemek için bkz. <dev>Dev</dev>. Nessie Computer’ın bir makineyi nasıl güvende tuttuğu için bkz. <computers>Nessie Computer</computers>. Kurulumu için bkz. <setup>Nessie Computer’ı kurma</setup>. Daha geniş resim için <article>Nessie ile yazılım geliştirme</article> yazısını okuyun."
   },
   "figures": {
     "session": {

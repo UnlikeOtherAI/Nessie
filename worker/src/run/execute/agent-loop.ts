@@ -114,6 +114,7 @@ export const runExecutionAgentLoop = async (
 
 
   const builtinToolExecutor = createBuiltinToolExecutor({
+    devCodingToolset: input.executorToolset,
     inference: input.inference, invocationSink: input.invocationSink,
     resolvedBuiltinToolIds: input.resolvedToolIds,
     context,

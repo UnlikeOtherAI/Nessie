@@ -8,8 +8,8 @@
     "items": [
       "<strong>CTO agent:</strong> otvorite ga iz <strong>Agenata</strong>, ili razgovarajte s njim na kanalu projekta na kojem se nalazi.",
       "<strong>Tokovi rada tiketa:</strong> otvorite tablu projekta, zatim <strong>Podesi → Postavke table… → Podesi s Menadžerom projekta</strong>.",
-      "<strong>Sesije kodiranja:</strong> <strong>Admin → Računari</strong> → izaberite računar → <strong>Sesije</strong> → otvorite sesiju.",
-      "<strong>Sami započnite Codex sesiju:</strong> ako u glavnoj bočnoj traci vidite <strong>Razvoj</strong>, izaberite računar pod <strong>Računari</strong> i pritisnite <strong>Nova sesija</strong>. Ova radnja je za osobu koja je povezala računar.",
+      "<strong>Tiketi u razvoju:</strong> otvorite <strong>Dev</strong> u glavnoj bočnoj traci. <strong>Rad</strong> ih navodi, a stranica svakog tiketa navodi njegove programerske sesije. <dev>Dev</dev> to objašnjava.",
+      "<strong>Sami započnite programersku sesiju:</strong> otvorite <strong>Dev → Mašine</strong>, izaberite svoj računar i pritisnite <strong>Nova sesija</strong>. Ova radnja je za osobu koja je povezala računar.",
       "<strong>Ko smije koristiti računar:</strong> <strong>Admin › Računari</strong> → računar → <strong>Agenti</strong> i <strong>Ljudi</strong>. Projekat navodi svoje računare pod <strong>Postavke › Računari</strong>."
     ]
   },
@@ -34,7 +34,7 @@
     "steps": [
       "Otvorite <strong>Agente</strong>, izaberite <strong>Novi agent</strong> i opišite posao <strong>Dizajneru agenata</strong> — na primjer, „CTO koji naše planove pretvara u tikete na tabli Website i gradi ih na našem Macu za izgradnju.“",
       "Dodajte agenta na kanal projekta, da može čitati tablu i razgovarati s timom tamo.",
-      "Na stranici računara otvorite <strong>Agenti</strong> i uključite CTO-a. Promjene se odmah čuvaju.",
+      "Na stranici računara otvorite <strong>Agenti</strong> i uključite CTO-a. Da mu dozvolite i pauziranje i nastavljanje cijelog rada na tom računaru, pored njega uključite <strong>Smije pauzirati sav rad</strong>. Promjene se odmah čuvaju.",
       "Zamolite ga za plan u njegovom razgovoru ili na kanalu projekta. Može kreirati tikete, napisati njihove opise i spiskove zadataka, označiti ih i staviti u pravu kolonu."
     ],
     "operator": "Da CTO-u omogućite i da za vas podešava projekte, table, kolone, oznake i tokove rada tiketa, vlasnik ili administrator organizacije može mu dodijeliti odobrenje <strong>projektni operater</strong> — pitajte Dizajnera agenata ili svog Personalnog asistenta. Tada djeluje s tačno onim pravima koja ima osoba koja razgovara s njim, samo u kanalu projekta u kojem se nalazi, i nikad po vlastitom rasporedu ili u radu na tiketima. Ne može mijenjati ko je u projektu niti ko smije koristiti računar."
@@ -46,10 +46,10 @@
       "Otvorite tablu, zatim <strong>Podesi → Postavke table…</strong>, i pritisnite <strong>Podesi s Menadžerom projekta</strong>.",
       "Recite Menadžeru projekta šta treba da se desi — na primjer, „Kad se tiket dodijeli CTO-u, izgradi ga na računaru, otvori pull request i pomjeri tiket na Pregled.“ On podešava tok rada i čita vam ga nazad.",
       "Dodijelite tiket CTO-u, ili ga pomjerite u kolonu s koje tok rada preuzima. Rad tada počinje: kolona prikazuje <strong>Tok rada agenta: CTO</strong>, a tiket prikazuje agenta, njegovo stanje i kad je počeo.",
-      "Kada agent otvori sesiju kodiranja, potražite je pod <strong>Admin → Računari</strong> → računar → <strong>Sesije</strong>."
+      "Pratite tiket u <strong>Dev → Rad</strong>. Njegova stranica navodi svaku programersku sesiju koja radi na njemu i gdje se smije izvršavati."
     ],
     "rules": "Novi rad počinje samo kad osoba dodijeli tiket ili ga pomjeri u kolonu za preuzimanje. Tiketi koje agent sam kreira ili pomjera ne pokreću rad, pa plan koji CTO napiše čeka vas. Pomjeranje tiketa u Završeno — ili u krajnju kolonu koju tok rada navodi — završava rad. Tok rada možete podesiti i sa stranice agenta: <strong>Raspored → Dodaj okidač sam → Promjena tiketa</strong>.",
-    "computers": "Za određenu mašinu ili checkout navedite oba u ticketu ili razgovoru s CTO-om. Izaberite računar koji je na mreži, dostupan agentu i ima checkout u dozvoljenim fasciklama. Ako je van mreže, sačekajte da se ponovo poveže ili koristite drugi računar s pristupom istom repozitoriju.",
+    "computers": "Da se tiket izvršava na jednoj mašini, izaberite je pod <strong>Gdje se izvršava</strong> na stranici tiketa u odjeljku Dev ili tamo zahtijevajte platformu; <dev>Dev</dev> to objašnjava. Navedite checkout u tiketu ili u razgovoru s CTO-om i provjerite da ga ta mašina ima u dozvoljenim fasciklama. Agent započinje rad samo na mašini koja ga sada može preuzeti. Ako je izabrana mašina van mreže ili puna, tiket je čeka.",
     "choice": "Agent sam bira programski agent: Claude Code ili Codex, među onima koje računar nudi, zavisno od toga što odgovara poslu. Ako je jedan odjavljen, ne radi ili je zapeo, bez pitanja prelazi na drugi. Takođe bira model i napor razmišljanja među onima koje vlasnik računara dozvoljava. Taj izbor zahtijeva najnoviji Nessie Computer; starije verzije koriste model postavljen na računaru.",
     "review": "Kad je pull request otvoren, agent može pokrenuti drugu sesiju koja ga pregledava, po mogućnosti s drugim programskim agentom ili drugim modelom. Stvarni nalazi vraćaju se u prvu sesiju. Povežite GitHub repozitorij s projektom i u opis pull requesta stavite tačan link na tiket. Agent odobrava spajanje pregledane revizije u main. Kad GitHub potvrdi spajanje, agent odlučuje hoće li završiti zadatak i obavijestiti podnosioca. Ako spajanje treba pričekati ili postoje neriješene primjedbe, zadatak ostaje na pregledu. Navedite recenzenta u AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>). Da zaustavite isporuku, dodajte komentar „Hold merge“ na zadatak. Kada se provjere uključe za tiket, ostaju na snazi i nakon izmjene datoteke AGENTS.md. Na drugim tiketima podnosilac zahtjeva može ukinuti svoju zabranu spajanja komentarom „Release merge hold”.",
     "missing": "Ako nijedan od računara koje agent smije koristiti nije na mreži i potvrđen od vlasnika, ili računar tiketa ne nudi programske sesije, agent na tiketu napiše šta nedostaje i pokušava ponovo unutar sata."
@@ -57,17 +57,17 @@
   "dev": {
     "title": "Pronađite sesiju i pogledajte njene rezultate",
     "intro": "U <strong>Admin → Računari</strong> otvorite <strong>Sesije računara</strong> da pregledate računare ili izaberite računar i otvorite njegovu karticu <strong>Sesije</strong>. Otvorite vlastitu sesiju ili onu podijeljenu s vama da pročitate poruke i prijavljene rezultate alata ili da vidite uživo ekran terminalske sesije.",
-    "first": "Ako imate pristup pregledu <strong>Razvoj</strong>, sesije možete pronaći i tamo. Da suzite spisak na jednu mašinu, izaberite je pod <strong>Računari</strong> i otvorite <strong>Sesije računara</strong>.",
-    "grouping": "U odjeljku <strong>Dev</strong>, <strong>Working</strong> prikazuje sesije koje su u toku ili čekaju odgovor. Otvorite <strong>Settled</strong> za povratak na raniju sesiju.",
+    "first": "U odjeljku <strong>Dev</strong>, <strong>Rad</strong> navodi tikete koje agenti razvijaju; otvorite jedan da vidite njegove sesije. Sesije pokrenute bez tiketa nalaze se pod <strong>Sve programerske sesije</strong> na stranici Rad, a sesije jedne mašine na njenoj kartici <strong>Sesije računara</strong> pod <strong>Mašine</strong>. <dev>Dev</dev> opisuje svaku stranicu.",
+    "grouping": "U meniju odjeljka Dev, <strong>Treba vas</strong> navodi tikete koji čekaju vaš odgovor. Slijede programerske sesije na vašim računarima; <strong>Working</strong> navodi sesije koje su u toku ili čekaju unos. Proširite <strong>Settled</strong> da ponovo otvorite raniju sesiju.",
     "sections": "Upotrijebite <strong>Sve</strong> da vidite prijavljene sesije po izvoru ili izaberite <strong>Codex</strong> ili <strong>Claude</strong> da suzite spisak. Upotrijebite <strong>Učitaj još sesija</strong> ako se pojavi. Stariji razgovori mogu nedostajati ako ih računar još nije prijavio.",
     "rollout": "Ako <strong>T3</strong> kaže da historija nije dostupna, Nessie nema autorizovanu T3 historiju koju bi vam tamo prikazao. Prebacite se na <strong>Sve</strong> da vidite druge prijavljene sesije.",
-    "transcript": "Otvorite sesiju u odjeljku <strong>Dev</strong> na webu ili iPhoneu. Ažurirani računari prikazuju poruke, aktivnost alata i promjene datoteka čim nastanu. Nessie čuva prijavljene događaje 30 dana. Osoba koja je povezala računar može poslati dodatnu poruku ili prekinuti trenutni korak. Osobe s kojima je sesija podijeljena mogu je pratiti."
+    "transcript": "Otvorite Nessie Computer sesiju u odjeljku <strong>Dev</strong> na webu ili iPhoneu. Ažurirani računari prikazuju poruke, aktivnost alata i promjene datoteka čim nastanu. Nessie čuva prijavljene događaje 30 dana. Osoba koja je povezala računar može poslati dodatnu poruku ili prekinuti trenutni korak. Osobe s kojima je sesija podijeljena mogu je pratiti. T3 Code sesija je u odjeljku Dev samo za čitanje; odgovorite joj u T3 Codeu."
   },
   "start": {
     "title": "Sami pokrenite Codex sesiju",
-    "intro": "Ako imate pregled Razvoj, možete pokrenuti Codex na računaru koji ste povezali. Vaš Personalni asistent šalje zahtjev za pokretanje tom računaru.",
+    "intro": "Programersku sesiju možete pokrenuti na računaru koji ste povezali. Vaš Personalni asistent šalje zahtjev za pokretanje tom računaru.",
     "steps": [
-      "Otvorite <strong>Razvoj</strong> i izaberite mašinu s checkoutom pod <strong>Računari</strong>.",
+      "Otvorite <strong>Dev → Mašine</strong> i izaberite mašinu s checkoutom.",
       "Pritisnite <strong>Nova sesija</strong> pri vrhu stranice.",
       "Ako računar prikaže modele, odaberite model i nivo razmišljanja u prozoru za novu sesiju. Izbor zavisi od prijavljenog računa i postavki pristupa.",
       "Izaberite <strong>Fasciklu</strong> — fascikle koje ste dodali u <strong>Pristup</strong> Nessie Computera — i, ako je rad dublje unutar nje, <strong>Podfasciklu</strong> poput <code>apps/web</code>.",
@@ -194,6 +194,11 @@
         "effect": "Agenti na ovom računaru ne pokreću ništa novo. Rad koji je već počeo se završava. Nessie prikazuje <strong>Pauzirano na računaru</strong>. Možete pauzirati jedan tim ili sve."
       },
       {
+        "action": "<strong>Pauziraj sav rad</strong> / <strong>Nastavi rad</strong>",
+        "where": "Nessie, <strong>Dev → Mašine</strong> → računar",
+        "effect": "Koraci koji se izvršavaju odmah staju i ništa novo ne počinje, na sat vremena, do sutra u 08:00 ili dok neko ne nastavi. Sesije i njihove fascikle se čuvaju. Nessie prikazuje <strong>Sav rad je pauziran</strong>. Pogledajte <dev>Dev</dev>."
+      },
+      {
         "action": "<strong>Isključi za sada</strong> / <strong>Uključi</strong>",
         "where": "Nessie, meni <strong>Isključi ili ukloni</strong> računara",
         "effect": "Nessie računaru ne šalje nikakav rad dok ga ne uključite ponovo."
@@ -214,7 +219,7 @@
       "<strong>Svaki tim stoji samostalno.</strong> Računar povezan s jednim timom nikad se ne pojavljuje u drugom, čak ni za istu osobu.",
       "<strong>Praćenje ne pokreće ništa.</strong> Otvorite sesiju da provjerite njen status. Ako računar ne odgovara, sačekajte da se ponovo poveže prije slanja unosa. Upotrijebite <strong>Zatvori</strong> ako sesija to nudi i želite je završiti."
     ],
-    "more": "Za to kako Nessie Computer čuva mašinu sigurnom, pogledajte <computers>Nessie Computer</computers>. Za instalaciju, pogledajte <setup>Podešavanje Nessie Computera</setup>. Za širu sliku, pročitajte <article>Razvoj softvera uz Nessie</article>."
+    "more": "Za praćenje tiketa, mašina i T3 Codea pogledajte <dev>Dev</dev>. Za to kako Nessie Computer čuva mašinu sigurnom pogledajte <computers>Nessie Computer</computers>. Za instalaciju pogledajte <setup>Podešavanje Nessie Computera</setup>. Za širu sliku pročitajte <article>Razvoj softvera uz Nessie</article>."
   },
   "figures": {
     "session": {

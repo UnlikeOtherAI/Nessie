@@ -52,6 +52,11 @@
       "title": "Un CRM și toate canalele pentru clienți, folosite împreună cu agenții tăi",
       "summary": "Un CRM pentru oameni și agenți, cu chat pe site, mesaje text, Facebook, Instagram, căsuțe de email comune, newslettere și rețele sociale."
     },
+    "teamFinance": {
+      "navLabel": "Finanțele echipei",
+      "title": "Țineți evidența echipei cu Nessie Finanțe",
+      "summary": "Aflați ce mai datorează un client, găsiți chitanța unei cheltuieli și verificați registrele cu extrasul bancar."
+    },
     "employees": {
       "navLabel": "Angajați digitali",
       "title": "Angajați digitali în propriul tău software",
@@ -132,11 +137,6 @@
       "title": "Contactare și mesaje de trimis",
       "summary": "Trimite un mesaj unei liste întregi prin SMS sau email și verifică mesajele pregătite de agenți înainte de trimitere."
     },
-    "teamFinance": {
-      "navLabel": "Finanțele echipei",
-      "title": "Țineți evidența echipei cu Nessie Finanțe",
-      "summary": "Aflați ce mai datorează un client, găsiți chitanța unei cheltuieli și verificați registrele cu extrasul bancar."
-    },
     "projectManagement": {
       "navLabel": "Managementul proiectelor",
       "title": "Managementul proiectelor cu agenți pe tablă",
@@ -210,12 +210,17 @@
     "development": {
       "navLabel": "Dezvoltare software",
       "title": "Dezvoltare software cu un agent CTO și computerele tale",
-      "summary": "Un agent scrie tichetele și le implementează pe computerele tale cu Claude Code sau Codex, iar tu poți răspunde la fiecare sesiune de programare din Dezvoltare."
+      "summary": "Un agent scrie tichetele și le dezvoltă pe mașinile tale prin T3 Code sau Nessie Computer, iar Dev urmărește fiecare tichet, cu cele care te așteaptă primele."
     },
     "developmentGuide": {
       "navLabel": "Dezvoltare",
       "title": "Dezvoltare",
-      "summary": "Configurează agentul CTO, trimite tichete către computerele tale și urmărește și răspunde la sesiunile de programare din Dezvoltare."
+      "summary": "Configurează agentul CTO, trimite tichete către computerele tale și urmărește lucrul și răspunde în Dev și T3 Code."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: tichete, sesiuni de programare și mașini",
+      "summary": "Urmărește tichetele pe care le dezvoltă agenții, citește ce a făcut fiecare sesiune de programare și hotărăște unde rulează lucrul și cât preia fiecare mașină."
     },
     "localAi": {
       "navLabel": "Propriile tale modele AI",

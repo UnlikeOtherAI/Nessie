@@ -1,0 +1,136 @@
+import { ApiClientProvider, createApiClient } from '@nessie/client-core'
+import type { DevMachinesResponse } from '@nessie/schemas'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { createRoot } from 'react-dom/client'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+
+import { initializeLocalization } from '../../src/i18n/i18n'
+import { DevSidebarNav } from '../../src/layouts/admin-shell/DevSidebarNav'
+import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
+import { activateTeamContent, readTeamContentContext } from '../../src/lib/team-content-context'
+import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
+import { OverlayLayerProvider } from '../../src/navigation/overlay-layer'
+import { DevComputerPage } from '../../src/pages/DevComputerPage'
+import { DevMachinesPage } from '../../src/pages/DevMachinesPage'
+import { DevSessionLogPage } from '../../src/pages/DevSessionLogPage'
+import { DevTicketPage } from '../../src/pages/DevTicketPage'
+import { DevWorkDoorwayPage, DevWorkPage } from '../../src/pages/DevWorkPage'
+import { ShellStateProvider } from '../../src/providers/ShellStateContext'
+import { ToastProvider } from '../../src/providers/ToastProvider'
+import { createDevWorkAnswers } from '../dev/work-answers'
+import { devMachines } from '../dev/work-data'
+import '../../src/styles.css'
+
+/**
+ * Dev's ticket-first screens over mock data (`../dev/work-data.ts`), served by
+ * a stubbed `fetch` so the pictures need no server.
+ *
+ * Switches, all in the query string:
+ *   path=<route>     where the section stands; `/dev` when absent
+ *   state=empty      nothing is being developed and no computer is connected
+ *   t3=none          no T3 Code is connected
+ *   theme=<id>       a built-in theme; the product default when absent
+ * A route's own query (`view=done`, `view=availability`) rides along as is.
+ */
+const params = new URLSearchParams(window.location.search)
+const empty = params.get('state') === 'empty'
+const ORG = '22222222-0000-4000-8000-000000000001'
+const USER = '33333333-0000-4000-8000-000000000001'
+
+// Writes change this copy, so a pressed switch and a pause show their result.
+const machines: DevMachinesResponse = structuredClone(devMachines)
+
+const computers = () => empty ? [] : machines.machines.map(machine => ({
+  id: machine.id, label: machine.label, status: machine.status,
+  scope: { kind: machine.settings.kind === 'team' ? 'organization' : 'private', organizationId: ORG },
+  profiles: ['coding_session'], authorizationRevision: 1,
+  viewerAccess: { kind: machine.viewer.owns ? 'owner' : 'team' },
+  ...(machine.settings.kind === 'team' ? { sharedWithTeam: true } : {}),
+  createdAt: '2026-10-01T00:00:00.000Z', updatedAt: '2026-10-01T00:00:00.000Z',
+}))
+
+const missing = (url: string) => new Response(JSON.stringify({
+  error: { code: 'NOT_FOUND', message: `Dev work fixture has no answer for ${url}` },
+}), { status: 404, headers: { 'content-type': 'application/json' } })
+const devAnswer = createDevWorkAnswers({
+  empty: () => empty, machines: () => machines.machines, noT3: params.get('t3') === 'none',
+})
+
+const answer = (url: string, init?: RequestInit): unknown => {
+  const dev = devAnswer(url, init)
+  if (dev !== undefined) return dev
+  const { pathname } = new URL(url, window.location.origin)
+  if (pathname.startsWith('/api/executor-sessions/catalog')) return { data: { sections: [] } }
+  if (pathname.startsWith('/api/executor-sessions')) return { data: [] }
+  if (pathname.endsWith('/monitor')) {
+    return { data: { online: false, stale: false, subscriptionsVisible: false, snapshot: null } }
+  }
+  if (pathname === '/api/executors') return { data: computers() }
+  return missing(url)
+}
+
+window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+  const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+  const { pathname, search } = new URL(raw, window.location.origin)
+  const result = answer(pathname + search, init)
+  return result instanceof Response ? result : new Response(JSON.stringify(result), {
+    headers: { 'content-type': 'application/json' }, status: 200,
+  })
+}) as typeof window.fetch
+
+const noAction = () => undefined
+const layer = () => document.querySelector<HTMLElement>('main')
+if (!readTeamContentContext().key) activateTeamContent({
+  apiOrigin: window.location.origin, userId: USER, organizationId: ORG,
+  teamId: `dev-work-fixture:${window.location.search}`,
+})
+
+const Fixture = () => {
+  const { pathname, search } = useLocation()
+  // A phone shows one of the two, as the shell does: the menu is the section's root there.
+  const onPage = pathname !== '/dev'
+  return (
+    <div className="flex min-h-screen flex-col bg-[color:var(--bg)] text-[color:var(--tx)] md:flex-row">
+      <div className={`${onPage ? 'hidden md:block' : 'block'} w-full shrink-0 md:w-72 md:min-h-screen md:self-stretch`}>
+        <DevSidebarNav pathname={pathname} />
+      </div>
+      <main className={`${onPage ? 'flex' : 'hidden md:flex'} min-h-screen min-w-0 flex-1 flex-col`}
+        data-fixture-path={pathname} data-fixture-search={search}>
+        <Routes>
+          <Route element={<DevMachinesPage />} path="/dev/machines" />
+          <Route element={<OverlayLayerProvider element={layer}><DevComputerPage /></OverlayLayerProvider>}
+            path="/dev/computers/:executorId" />
+          <Route element={<DevWorkDoorwayPage />} path="/dev/work" />
+          <Route element={<DevTicketPage />} path="/dev/work/:taskId" />
+          <Route element={<DevSessionLogPage />} path="/dev/work/:taskId/sessions/:sessionId" />
+          <Route element={<DevWorkPage />} path="*" />
+        </Routes>
+      </main>
+    </div>
+  )
+}
+
+const entry = new URL(params.get('path') ?? '/dev', window.location.origin)
+const client = createApiClient({ baseUrl: '', token: 'dev-work-fixture' })
+const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+const root = document.querySelector('#root')
+if (!(root instanceof HTMLElement)) throw new Error('Dev work fixture root is missing.')
+document.documentElement.dataset.theme = params.get('theme') ?? 'nessie'
+void initializeLocalization().then(() => {
+  createRoot(root).render(
+    <QueryClientProvider client={queries}>
+      <ApiClientProvider client={client}>
+        <MemoryRouter initialEntries={[{ pathname: entry.pathname, search: entry.search }]}>
+          <LocalBackProvider><ShellStateProvider value={{
+            openDrawer: noAction, onLogout: noAction, onCreateAgent: noAction,
+            onCreateChannel: noAction, onSelectAgent: noAction,
+            shellItems: { items: [], handlers: {} }, rootItemsEnabled: false,
+            teamLabel: 'Fixture', controls: { team: null, account: null },
+          }}><PhoneNavigationProvider>
+            <ToastProvider><Fixture /></ToastProvider>
+          </PhoneNavigationProvider></ShellStateProvider></LocalBackProvider>
+        </MemoryRouter>
+      </ApiClientProvider>
+    </QueryClientProvider>,
+  )
+})

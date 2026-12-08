@@ -8,8 +8,8 @@
     "items": [
       "<strong>Agent CTO:</strong> otvorte ho z <strong>Agentov</strong>, alebo sa s ním porozprávajte v kanáli projektu, v ktorom je.",
       "<strong>Pracovné postupy tiketov:</strong> otvorte nástenku projektu, potom <strong>Nastaviť → Nastavenia nástenky… → Nastaviť s Projektovým manažérom</strong>.",
-      "<strong>Kódovacie sedenia:</strong> <strong>Správa → Počítače</strong> → vyberte počítač → <strong>Sedenia</strong> → otvorte sedenie.",
-      "<strong>Spustite sedenie Codex sami:</strong> ak sa na hlavnom bočnom paneli zobrazuje <strong>Vývoj</strong>, v časti <strong>Počítače</strong> vyberte počítač a stlačte <strong>Nové sedenie</strong>. Táto akcia je určená osobe, ktorá počítač pripojila.",
+      "<strong>Vyvíjané tikety:</strong> otvorte <strong>Dev</strong> v hlavnom bočnom paneli. <strong>Práca</strong> ich uvádza a stránka každého tiketu uvádza jeho programátorské relácie. Vysvetľuje to <dev>Dev</dev>.",
+      "<strong>Spustite programátorskú reláciu sami:</strong> otvorte <strong>Dev → Stroje</strong>, vyberte svoj počítač a stlačte <strong>Nová relácia</strong>. Táto akcia je určená osobe, ktorá počítač pripojila.",
       "<strong>Kto smie používať počítač:</strong> <strong>Admin › Počítače</strong> → počítač → <strong>Agenti</strong> a <strong>Ľudia</strong>. Projekt vypisuje svoje počítače pod <strong>Nastavenia › Počítače</strong>."
     ]
   },
@@ -34,7 +34,7 @@
     "steps": [
       "Otvorte <strong>Agentov</strong>, vyberte <strong>Nový agent</strong> a opíšte úlohu <strong>Dizajnérovi agentov</strong> — napríklad „CTO, ktoré premení naše plány na tikety na nástenke Web a postaví ich na našom stavebnom Macu.“",
       "Pridajte agenta do kanála projektu, aby mohol čítať nástenku a rozprávať sa tam s tímom.",
-      "Na stránke počítača otvorte <strong>Agenti</strong> a zapnite CTO. Zmeny sa uložia hneď.",
+      "Na stránke počítača otvorte <strong>Agenti</strong> a zapnite CTO. Ak mu chcete dovoliť aj pozastaviť a obnoviť všetku prácu na tomto počítači, zapnite pri ňom <strong>Smie pozastaviť všetku prácu</strong>. Zmeny sa uložia hneď.",
       "Požiadajte ho o plán vo svojej konverzácii alebo v kanáli projektu. Môže vytvárať tikety, písať ich popisy a kontrolné zoznamy, označovať ich štítkami a dávať ich do správneho stĺpca."
     ],
     "operator": "Ak chcete, aby CTO nastavovalo za vás aj projekty, nástenky, stĺpce, štítky a pracovné postupy tiketov, môže vlastník alebo správca organizácie dať mu oprávnenie <strong>projektový operátor</strong> — opýtajte sa Dizajnéra agentov alebo svojho osobného asistenta. Potom koná presne s právami osoby, ktorá s ním hovorí, iba v kanáli projektu, v ktorom je, a nikdy podľa vlastného plánu ani pri práci s tiketmi. Nemôže meniť, kto je v projekte, ani kto smie používať počítač."
@@ -46,10 +46,10 @@
       "Otvorte nástenku a potom <strong>Nastaviť → Nastavenia nástenky…</strong> a stlačte <strong>Nastaviť s Projektovým manažérom</strong>.",
       "Povedzte Projektovému manažérovi, čo sa má diať — napríklad „Keď je tiket priradený CTO, zostav ho na počítači, otvor pull request a presuň tiket do Kontroly.“ Nastaví pracovný postup a prečíta vám ho nahlas.",
       "Priraďte tiket CTO alebo ho presuňte do stĺpca, z ktorého pracovný postup preberá. Práca sa tam začne: stĺpec zobrazuje <strong>Pracovný postup agenta: CTO</strong> a tiket zobrazuje agenta, jeho stav a kedy začal.",
-      "Keď agent otvorí kódovacie sedenie, hľadajte ho v časti <strong>Správa → Počítače</strong> → počítač → <strong>Sedenia</strong>."
+      "Sledujte tiket v <strong>Dev → Práca</strong>. Jeho stránka uvádza každú programátorskú reláciu, ktorá na ňom pracuje, a kde smie bežať."
     ],
     "rules": "Nová práca sa začína iba vtedy, keď osoba priradí tiket alebo ho presunie do stĺpca prevzatia. Tikety, ktoré agent vytvorí alebo presunie sám, prácu nespúšťajú, takže plán, ktorý napíše CTO, čaká na vás. Presun tiketu do Hotovo — alebo do koncového stĺpca, ktorý pomenuje pracovný postup — ukončí prácu. Pracovný postup môžete nastaviť aj zo stránky agenta: <strong>Plán → Pridať spúšťač sami → Zmena tiketu</strong>.",
-    "computers": "Pri konkrétnom počítači alebo checkoute uveďte oboje v tikete alebo v konverzácii s CTO. Vyberte počítač, ktorý je online, je dostupný agentovi a má checkout v povolených priečinkoch. Ak je offline, počkajte na jeho opätovné pripojenie alebo použite iný počítač s prístupom k rovnakému úložisku.",
+    "computers": "Ak má tiket bežať na jednom stroji, vyberte ho na stránke tiketu v sekcii Dev v časti <strong>Kde beží</strong> alebo tam vyžadujte platformu; vysvetľuje to <dev>Dev</dev>. Checkout uveďte v tikete alebo v konverzácii s CTO a uistite sa, že ho daný stroj má v povolených priečinkoch. Agent začne pracovať iba na stroji, ktorý prácu môže prijať teraz. Ak je vybratý stroj offline alebo plný, tiket naň čaká.",
     "choice": "Programovacieho agenta si agent vyberie sám: Claude Code alebo Codex, z tých, ktoré ponúka počítač, podľa toho, čo sa k práci hodí. Ak je niektorý odhlásený, zlyháva alebo uviazol, bez pýtania prepne na druhý. Vyberá aj model a úsilie premýšľania z tých, ktoré vlastník počítača povoľuje. Táto voľba vyžaduje najnovší Nessie Computer; staršie verzie používajú model nastavený na počítači.",
     "review": "Keď je pull request otvorený, agent môže spustiť druhú reláciu, ktorá ho skontroluje, najlepšie s druhým programovacím agentom alebo iným modelom. Skutočné zistenia sa vrátia do prvej relácie. Pripojte repozitár GitHub k projektu a do opisu pull requestu vložte presný odkaz na úlohu. Agent schváli zlúčenie skontrolovanej revízie do main. Keď GitHub potvrdí zlúčenie, agent rozhodne, kedy dokončí úlohu a upozorní zadávateľa. Pri pozastavenom zlúčení alebo nevyriešených pripomienkach zostáva úloha na kontrole. Uveďte recenzenta v AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>). Ak chcete pozastaviť dokončenie, pridajte k úlohe komentár „Hold merge“. Po zapnutí kontrol pre danú úlohu zostávajú kontroly v platnosti aj po zmene AGENTS.md. Pri ostatných úlohách môže žiadateľ svoje pozastavenie odvolať komentárom „Release merge hold“.",
     "missing": "Ak nie je online a vlastníkom potvrdený žiadny z počítačov, ktoré agent smie používať, alebo počítač tiketu neponúka programovacie relácie, agent na tiket napíše, čo chýba, a do hodiny to skúsi znova."
@@ -57,17 +57,17 @@
   "dev": {
     "title": "Nájdite sedenie a pozrite si jeho výsledky",
     "intro": "V časti <strong>Správa → Počítače</strong> otvorte <strong>Sedenia počítačov</strong> a pozrite sa naprieč počítačmi alebo vyberte počítač a otvorte jeho kartu <strong>Sedenia</strong>. Otvorte svoje sedenie alebo sedenie zdieľané s vami a prečítajte si správy a nahlásené výsledky nástrojov, prípadne si pozrite živú obrazovku terminálového sedenia.",
-    "first": "Ak máte prístup k ukážke <strong>Vývoj</strong>, sedenia môžete nájsť aj tam. Ak chcete zoznam zúžiť na jeden počítač, vyberte ho v časti <strong>Počítače</strong> a otvorte <strong>Sedenia počítačov</strong>.",
-    "grouping": "V časti <strong>Dev</strong> skupina <strong>Working</strong> zobrazuje prebiehajúce relácie a relácie čakajúce na odpoveď. Rozbaľte <strong>Settled</strong>, ak sa chcete vrátiť k staršej relácii.",
+    "first": "V sekcii <strong>Dev</strong> uvádza <strong>Práca</strong> tikety, ktoré agenti vyvíjajú; otvorením tiketu zobrazíte jeho relácie. Relácie spustené bez tiketu sú na stránke Práca v časti <strong>Všetky programátorské relácie</strong> a relácie jedného stroja na jeho karte <strong>Relácie počítača</strong> v časti <strong>Stroje</strong>. Každú stránku opisuje <dev>Dev</dev>.",
+    "grouping": "V ponuke sekcie Dev uvádza <strong>Potrebujú vás</strong> tikety čakajúce na vašu odpoveď. Nasledujú programátorské relácie na vašich počítačoch; <strong>Working</strong> uvádza relácie, ktoré bežia alebo čakajú na vstup. Rozbaľte <strong>Settled</strong>, ak chcete znova otvoriť staršiu reláciu.",
     "sections": "Pomocou možnosti <strong>Všetky</strong> zobrazte nahlásené sedenia podľa zdroja alebo vyberte <strong>Codex</strong> či <strong>Claude</strong> a zoznam zúžte. Ak sa zobrazí, použite <strong>Načítať ďalšie sedenia</strong>. Staršie konverzácie môžu chýbať, ak ich počítač ešte nenahlásil.",
     "rollout": "Ak <strong>T3</strong> oznámi, že história nie je dostupná, Nessie tam nemá autorizovanú históriu T3, ktorú by vám zobrazila. Ak chcete vidieť iné nahlásené sedenia, prepnite na <strong>Všetky</strong>.",
-    "transcript": "Otvorte reláciu v časti <strong>Dev</strong> na webe alebo iPhone. Aktualizované počítače zobrazujú správy, činnosť nástrojov a zmeny súborov v reálnom čase. Nessie uchováva nahlásené udalosti 30 dní. Kto počítač pripojil, môže poslať ďalšiu správu alebo prerušiť kolo. Ľudia, s ktorými reláciu zdieľa, ju môžu čítať."
+    "transcript": "Otvorte reláciu Nessie Computer v sekcii <strong>Dev</strong> na webe alebo iPhone. Aktualizované počítače priebežne zobrazujú správy, činnosť nástrojov a zmeny súborov. Nessie uchováva nahlásené udalosti 30 dní. Osoba, ktorá počítač pripojila, môže poslať doplňujúcu správu alebo prerušiť ťah. Ľudia so zdieľaným prístupom môžu reláciu čítať. Relácia T3 Code je v sekcii Dev iba na čítanie; odpovedzte jej v T3 Code."
   },
   "start": {
     "title": "Spustite reláciu Codex sami",
-    "intro": "Ak máte ukážku Vývoj, môžete spustiť Codex na pripojenom počítači. Vaš osobný asistent odošle požiadavku na spustenie tomuto počítaču.",
+    "intro": "Programátorskú reláciu môžete spustiť na počítači, ktorý ste pripojili. Váš osobný asistent odošle tomuto počítaču požiadavku na spustenie.",
     "steps": [
-      "Otvorte <strong>Vývoj</strong> a v časti <strong>Počítače</strong> vyberte počítač s checkoutom.",
+      "Otvorte <strong>Dev → Stroje</strong> a vyberte stroj s checkoutom.",
       "Stlačte <strong>Nová relácia</strong> v hornej časti stránky.",
       "Ak počítač zobrazí modely, vyberte v okne novej relácie model a úroveň uvažovania. Ponuka závisí od prihláseného účtu a nastavení prístupu.",
       "Vyberte <strong>Priečinok</strong> — priečinky, ktoré ste pridali v <strong>Prístupe</strong> Nessie Computer — a ak je práca hlbšie v ňom, <strong>Podpriečinok</strong>, napríklad <code>apps/web</code>.",
@@ -194,6 +194,11 @@
         "effect": "Agenti na tomto počítači nespustia nič nové. Práca, ktorá už začala, sa dokončí. Nessie zobrazí <strong>Pozastavené na počítači</strong>. Môžete pozastaviť jeden tím alebo všetky."
       },
       {
+        "action": "<strong>Pozastaviť všetku prácu</strong> / <strong>Obnoviť prácu</strong>",
+        "where": "Nessie, <strong>Dev → Stroje</strong> → počítač",
+        "effect": "Bežiace kroky sa hneď zastavia a nič nové sa nespustí, na hodinu, do zajtra do 08:00 alebo kým prácu niekto neobnoví. Relácie a ich priečinky zostanú. Nessie zobrazí <strong>Všetka práca pozastavená</strong>. Pozri <dev>Dev</dev>."
+      },
+      {
         "action": "<strong>Vypnúť na chvíľu</strong> / <strong>Zapnúť</strong>",
         "where": "Nessie, ponuka počítača <strong>Vypnúť alebo odstrániť</strong>",
         "effect": "Nessie počítaču nepošle žiadnu prácu, kým ho znova nezapnete."
@@ -214,7 +219,7 @@
       "<strong>Každý tím stojí samostatne.</strong> Počítač pripojený k jednému tímu sa nikdy neobjaví v inom, ani pre tú istú osobu.",
       "<strong>Sledovanie nič nespúšťa.</strong> Otvorte sedenie a skontrolujte jeho stav. Ak počítač neodpovedá, pred odoslaním vstupu počkajte na jeho opätovné pripojenie. Ak sedenie ponúka možnosť <strong>Zavrieť</strong> a chcete ho ukončiť, použite ju."
     ],
-    "more": "Ako Nessie Computer udržiava stroj v bezpečí, pozri <computers>Nessie Computer</computers>. Na inštaláciu pozri <setup>Nastavenie Nessie Computer</setup>. Pre širší obraz si prečítajte <article>Vývoj softvéru s Nessie</article>."
+    "more": "Sledovanie tiketov, strojov a T3 Code opisuje <dev>Dev</dev>. Ako Nessie Computer chráni stroj, opisuje <computers>Nessie Computer</computers>. Inštaláciu nájdete v <setup>Nastavte Nessie Computer</setup>. Širší obraz ponúka <article>Vývoj softvéru s Nessie</article>."
   },
   "figures": {
     "session": {

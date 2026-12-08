@@ -357,7 +357,7 @@ export const projectMcpToolDescriptors = async (
         ...(drifted ? { status: projectedStatus } : {}),
       },
     })
-    if (!existing && requiresExplicitGrant) {
+    if (!existing && requiresExplicitGrant && !classified?.metadata.devThreadGrant) {
       await grantNewProtectedDescriptorToPersonalAssistant(tx, {
         descriptorName: descriptor.name,
         entry: projectedEntry,

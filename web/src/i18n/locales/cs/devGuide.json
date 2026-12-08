@@ -1,0 +1,238 @@
+{
+  "purpose": {
+    "title": "K čemu slouží",
+    "text": "Vývoj ukazuje softwarový vývoj vašeho týmu na jednom místě: které tikety agenti vyvíjejí, které čekají na vás, co udělala každá programovací relace a které stroje zvládnou další práci. Rozhodujete, kde smí tiket běžet, kdy je který stroj dostupný a kolik relací přijme najednou, a veškerou práci na stroji můžete kdykoli zastavit."
+  },
+  "where": {
+    "title": "Kde ho najdete",
+    "items": [
+      "V hlavním postranním panelu otevřete <strong>Vývoj</strong> pod položkou <strong>Projekty</strong>. Otevře se na stránce <strong>Práce</strong>.",
+      "Nabídka sekce Vývoj má tři stránky, <strong>Práce</strong>, <strong>Stroje</strong> a <strong>Neúspěšné kontroly CI</strong>, a potom <strong>Čeká na vás</strong> a <strong>Tikety v práci</strong> s jedním řádkem na tiket. Za nimi jsou programovací relace na vašich počítačích.",
+      "Na telefonu se Vývoj otevře na své nabídce. Vyberte v ní <strong>Práce</strong> nebo tiket.",
+      "Stránka stroje se otevře z jeho řádku na stránce <strong>Stroje</strong>. Má karty <strong>Sledování</strong>, <strong>Relace počítačů</strong> a <strong>Dostupnost</strong> a nahoře tlačítko <strong>Pozastavit všechnu práci</strong>."
+    ]
+  },
+  "before": {
+    "title": "Než začnete",
+    "items": [
+      "Aspoň na jednom počítači běží <strong>Nessie Computer</strong> a je připojený k vašemu týmu. Provede vás tím <setup>návod k nastavení</setup>. Do té doby stránky Práce a Stroje ukazují, jak počítač připojit.",
+      "Na tiketech pracuje agent, například agent CTO s workflow tiketů. Jak ho nastavit, vysvětluje stránka <development>Vývoj</development>.",
+      "Aby agenti pracovali přes T3 Code, připojí si každý vývojář svůj vlastní T3 Code. Viz <connect>Připojte T3 Code</connect> níže."
+    ]
+  },
+  "t3": {
+    "title": "Co je T3 Code",
+    "intro": "T3 Code je open-source aplikace, která spouští programovací agenty, například Claude Code a Codex, na vlastním stroji vývojáře. Každý kus práce běží jako vlákno: konverzace s programovacím agentem v jedné složce projektu. T3 Code má desktopovou, webovou i telefonní aplikaci, takže vývojář může svá vlákna sledovat a odpovídat na ně odkudkoli.",
+    "items": [
+      "<strong>Každý vývojář si ho sám nainstaluje a přihlásí se.</strong> Nessie T3 Code neinstaluje, žádnou jeho část neobsahuje a nenahrazuje ho.",
+      "<strong>Nessie se k němu připojuje zvenčí jako aplikace</strong>, a to jen když se tak vývojář rozhodne. Vývojář připojení schvaluje v T3 Code a může ho tam zrušit.",
+      "<strong>Vlákno, které Nessie spustí pro tiket, je obyčejné vlákno T3 Code.</strong> Objeví se ve vlastních aplikacích T3 Code vedle ostatních vláken vývojáře.",
+      "<strong>Na vlákna odpovídáte a řídíte je v T3 Code.</strong> Vývoj jen pro čtení ukazuje, co vlákno udělalo, a v T3 Code ho otevře tlačítkem <strong>Otevřít v T3 Code</strong>.",
+      "<strong>Nessie čte jen vlákna, která sama spustila pro tikety.</strong> Ostatní vlákna vývojáře v T3 Code se v Nessie nikdy nevypisují ani nečtou."
+    ],
+    "native": "Programovací relace, které spouští sama aplikace Nessie Computer, fungují jako dřív: jsou ve stejných seznamech a jejich vlastník na ně odpovídá na jejich stránce v sekci Vývoj."
+  },
+  "work": {
+    "title": "Zjistěte, které tikety se vyvíjejí",
+    "intro": "Stránka <strong>Práce</strong> vypisuje tikety, které agenti vyvíjejí, a jako první ty, které čekají na vás.",
+    "steps": [
+      "Otevřete <strong>Vývoj → Práce</strong>. Vybrané je <strong>Probíhající</strong>. Volbou <strong>Dokončené</strong> zobrazíte tikety s dokončeným vývojem.",
+      "Přečtěte si každý řádek: klíč, projekt a název tiketu; jeho <strong>Fáze</strong> a pod ní důvod; <strong>Kdo na něm pracuje</strong> s počtem relací a strojem; a jeho <strong>Pull request</strong> se stavem kontrol.",
+      "Podívejte se na <strong>Čeká na vás</strong> v nabídce nebo na fázi <strong>Čeká na vás</strong> v seznamu. Tyto tikety čekají na odpověď, kterou můžete dát jen vy.",
+      "Otevřete řádek a uvidíte vývoj daného tiketu."
+    ],
+    "allSessions": "Pod seznamem ukazuje část <strong>Všechny programovací relace</strong> každou programovací relaci na počítačích, na které dosáhnete, včetně těch spuštěných bez tiketu.",
+    "figure": {
+      "alt": "Stránka Práce v sekci Vývoj: seznam tiketů s jejich fází, agentem a relacemi, které na nich pracují, a pull requestem. Dva tikety nahoře jsou označené Čeká na vás.",
+      "caption": "Práce vypisuje vyvíjené tikety. Ty, které čekají na vás, jsou první."
+    }
+  },
+  "ticket": {
+    "title": "Otevřete tiket a přečtěte si, co relace udělala",
+    "steps": [
+      "Otevřete tiket ze stránky <strong>Práce</strong> nebo z nabídky sekce Vývoj.",
+      "Pokud na vás některá relace čeká, říká to upozornění nahoře. U relace T3 Code stiskněte <strong>Odpovědět v T3 Code</strong> a odpovězte tam. U relace Nessie Computer stiskněte <strong>Odpovědět</strong> a odpovězte na její stránce v sekci Vývoj.",
+      "V části <strong>Kdo na něm pracuje</strong> je každý řádek jedna programovací relace: <strong>Hlavní relace</strong>, <strong>Kontrolní relace</strong> nebo <strong>Pomocná relace</strong>, se svým stavem, strojem a modelem.",
+      "Otevřete relaci T3 Code a přečtěte si, co udělala: vaše pokyny, zprávy agenta a každý spuštěný nástroj, výsledek ukáže <strong>Zobrazit výstup</strong>. Starší kroky zobrazíte tlačítkem <strong>Zobrazit starší záznamy</strong>.",
+      "Chcete-li relaci odpovědět nebo změnit její směr, stiskněte <strong>Otevřít v T3 Code</strong>.",
+      "Část <strong>Co se stalo</strong> dole vypisuje události tiketu od nejnovější. Tlačítka <strong>Otevřít tiket</strong> a <strong>Otevřít pracovní konverzaci</strong> nahoře vás přenesou na tiket na jeho nástěnce a do konverzace agenta o něm."
+    ],
+    "readOnly": "Stránka relace v sekci Vývoj je záznam. Nic, co tam uděláte, se k relaci nedostane; odpovídáte jí v T3 Code.",
+    "figure": {
+      "alt": "Stránka tiketu v sekci Vývoj: upozornění, že relace čeká na schválení, s tlačítkem Odpovědět v T3 Code, relace, která na tiketu pracuje, a seznam strojů, na kterých by mohl běžet.",
+      "caption": "Tiket čekající na schválení. Odpovídá se v T3 Code."
+    },
+    "log": {
+      "alt": "Záznam relace T3 Code v sekci Vývoj: pokyny, zprávy agenta a příkazy se stavy Hotovo, Selhalo a Běží a tlačítko Otevřít v T3 Code.",
+      "caption": "Záznam relace je jen pro čtení. Chcete-li odpovědět, otevřete ji v T3 Code."
+    }
+  },
+  "placement": {
+    "title": "Zvolte, kde tiket poběží",
+    "intro": "Ve výchozím nastavení si agent vybere libovolný stroj, který práci zvládne přijmout. Výběr můžete zúžit na stránce tiketu v části <strong>Kde poběží</strong>.",
+    "steps": [
+      "Otevřete tiket v sekci Vývoj a posuňte se k části <strong>Kde poběží</strong>.",
+      "Chcete-li vyžadovat platformu, vyberte ji v poli <strong>Potřebovaná platforma</strong>: macOS, Windows nebo Linux.",
+      "Chcete-li použít jen jeden stroj, vyberte ho v poli <strong>Spouštět jen na</strong>. Vybraný stroj má přednost před platformou. Volbou <strong>Libovolný stroj, který ho může přijmout</strong> vrátíte výběr agentovi.",
+      "Přečtěte si tabulku níže: u každého stroje obsazené <strong>Programovací relace</strong> a zda <strong>Může ho teď přijmout</strong>. Když nemůže, je vedle důvod a případně i čas, kdy se to změní."
+    ],
+    "rules": "Agenti spouštějí práci jen na stroji, který ji může přijmout. Když je vybraný stroj offline nebo plný, tiket na něj počká; na jiný stroj se nepřesune. Kde tiket poběží, mohou měnit jen lidé, kteří smějí upravovat jeho nástěnku."
+  },
+  "machines": {
+    "title": "Čtěte stránku Stroje",
+    "intro": "Stránka <strong>Stroje</strong> odpovídá na to, kam teď může jít práce. <strong>Kapacita</strong> stroje seskupuje:",
+    "groups": [
+      "<strong>Týmové stroje:</strong> stroje vyhrazené pro práci týmu. Tikety jdou nejdřív sem.",
+      "<strong>Vaše počítače:</strong> vaše vlastní práce má přednost. Týmové tikety přijímají, jen když je půjčíte.",
+      "<strong>Sdílené s vámi:</strong> počítače jiných lidí, které smíte používat."
+    ],
+    "columns": "Každý řádek ukazuje, kolik <strong>Programovacích relací</strong> běží z kolika, které stroj dovoluje (<strong>Využito 4 z 6</strong>), a pod tím <strong>Přijímá práci</strong> nebo důvod, proč ne; zda smějí běžet <strong>Buildy</strong>; a jeho <strong>Zátěž</strong>, CPU a paměť. Zátěž se čte, dokud je stránka otevřená; <strong>Údaj není k dispozici.</strong> znamená, že se stroj posledních 30 sekund neozval, často proto, že je offline. Živé hodnoty všech strojů zobrazíte volbou <strong>Živá zátěž</strong>.",
+    "t3": "Část <strong>T3 Code</strong> dole vypisuje připojení T3 Code, která Vývoj používá, zda je každé <strong>Připojeno</strong> a na kterém počítači T3 Code <strong>Běží na</strong>.",
+    "figure": {
+      "alt": "Stránka Stroje v sekci Vývoj: týmové stroje, vaše počítače a počítače sdílené s vámi, každý s obsazenými programovacími relacemi, buildy a zátěží, a pod nimi připojení T3 Code.",
+      "caption": "Kapacita ukazuje, kolik na každém stroji běží a proč některý nepřijímá práci."
+    }
+  },
+  "availability": {
+    "title": "Nastavte, kdy a kolik stroj pracuje",
+    "intro": "Otevřete stroj ze stránky <strong>Stroje</strong> a vyberte kartu <strong>Dostupnost</strong>. Změny se ukládají hned.",
+    "steps": [
+      "V části <strong>Co tento stroj je</strong> zvolte <strong>Osobní počítač</strong> (práce vlastníka má přednost), nebo <strong>Týmový stroj</strong> (vyhrazený pro práci týmu; tikety jdou nejdřív sem).",
+      "V části <strong>Programovací relace</strong> zapíná a vypíná práci na tiketech volba <strong>Agenti tady smějí pracovat na tiketech</strong>.",
+      "V části <strong>Kdy</strong> zvolte <strong>Kdykoli</strong>, <strong>Jen v těchto hodinách</strong> nebo <strong>Mimo tyto hodiny</strong>, pak zaškrtněte dny a nastavte časy každého dne a <strong>Časové pásmo</strong>. Chcete-li pracovní počítač využívat v noci a o víkendech, zvolte <strong>Mimo tyto hodiny</strong> a zadejte svou pracovní dobu.",
+      "V části <strong>Kolik najednou</strong> nastavte <strong>Relace najednou</strong>: nejvyšší počet programovacích relací, které smějí na stroji běžet současně, včetně pomocných.",
+      "U osobního počítače zapněte <strong>Půjčit týmu</strong>, aby na něm během výše uvedených hodin mohly běžet týmové tikety.",
+      "V části <strong>Buildy</strong> rozhoduje volba <strong>Na tomto stroji smějí běžet buildy</strong> spolu s vlastními hodinami o tom, zda tam smějí běžet buildy a testy týmu."
+    ],
+    "rules": "Po skončení hodin nezačne nic nového; rozběhnutá práce se dokončí. Spuštění nad limit <strong>Relace najednou</strong> se odmítne, takže stroj nelze přetížit. Půjčení nikdy neblokuje vaši vlastní práci. Tato nastavení může měnit jen ten, kdo počítač připojil, někdo se správcovským přístupem k němu nebo u týmového stroje správce týmu.",
+    "figure": {
+      "alt": "Karta Dostupnost počítače: vybraný osobní počítač, programovací relace povolené mimo pondělí až pátek 8:00–18:00 v pásmu Europe/Prague, dvě relace najednou, Půjčit týmu vypnuto, buildy vypnuté.",
+      "caption": "Osobní počítač, který přijímá programovací relace mimo pracovní dobu, dvě najednou."
+    }
+  },
+  "pause": {
+    "title": "Pozastavte všechnu práci na stroji",
+    "intro": "Použijte to, když se stroj musí zastavit hned: potřebujete ho zpátky, něco se kazí nebo ho budete stěhovat.",
+    "steps": [
+      "Otevřete stroj ze stránky <strong>Stroje</strong>.",
+      "Nahoře stiskněte <strong>Pozastavit všechnu práci</strong> a zvolte <strong>Na 1 hodinu</strong>, <strong>Do zítřka v 8:00</strong> nebo <strong>Dokud to neobnovím</strong>.",
+      "Probíhající kroky se zastaví. Relace a jejich složky zůstanou. Stránka uvádí, kdo stroj pozastavil a do kdy, například „Marta pozastavil(a) všechnu práci na tomto stroji do 7. 12. 2026 11:00.“, stroj má na stránce Stroje stav <strong>Pozastaveno</strong> a jeho tikety mají na stránce Práce stav <strong>Pozastaveno</strong>.",
+      "Práci znovu spustíte tlačítkem <strong>Obnovit práci</strong>. Časově omezené pozastavení skončí i samo."
+    ],
+    "rules": "Pozastavit stroj může každý, kdo smí měnit jeho dostupnost. Toto pozastavení je jiné než <strong>Pozastavit</strong> v nabídce aplikace Nessie Computer na počítači, které Vývoj ukazuje jako <strong>Pozastaveno na počítači</strong>, a než <strong>Prozatím vypnout</strong> ve Správa › Počítače, které se ukazuje jako <strong>Vypnuto</strong>.",
+    "figure": {
+      "alt": "Stránka stroje s upozorněním, že Marta na něm pozastavila všechnu práci do 7. 12. 2026 11:00, že probíhající kroky se zastavily a relace zůstaly, a s tlačítkem Obnovit práci.",
+      "caption": "Pozastavený stroj říká, kdo ho pozastavil a do kdy."
+    },
+    "agents": "Programovací relaci, kterou agent sám spustil, může pozastavit vždy. Chcete-li agentovi dovolit pozastavit a obnovit všechnu práci na stroji, otevřete počítač ve <strong>Správa › Počítače</strong>, vyberte kartu <strong>Agenti</strong> a u daného agenta zapněte <strong>May pause all work</strong> (smí pozastavit všechnu práci). Přepínač se objeví, jakmile agent smí počítač používat."
+  },
+  "connect": {
+    "title": "Připojte T3 Code",
+    "intro": "Každý vývojář to udělá jednou pro svůj vlastní T3 Code. Potřebujete T3 Code nainstalovaný a přihlášený na svém stroji a ten stroj připojený k Nessie přes Nessie Computer.",
+    "steps": [
+      "V T3 Code na tom stroji otevřete <strong>Settings → Sharing & access</strong> a zapněte <strong>T3 Connect</strong>, aby se k němu Nessie dostala přes internet. Na hostiteli bez grafického rozhraní spusťte <code>t3 up</code> a zvolte T3 Connect.",
+      "Zkopírujte adresu prostředí: v T3 Code v <strong>Settings → Environments</strong> otevřete nabídku prostředí a zvolte <strong>Copy MCP URL</strong>. Nessie potřebuje jen hostitele, bez <code>https://</code> a <code>/mcp</code>.",
+      "V Nessie otevřete <strong>Vývoj → Stroje</strong> a v části <strong>T3 Code</strong> stiskněte <strong>Připojit T3 Code</strong>. Otevře se T3 Code ve <strong>Správa › Aplikace a připojení</strong>. Zadejte hostitele a připojte ho.",
+      "T3 Code otevře přihlašovací stránku, která jmenuje Nessie. Schvalte ji párovacím kódem ze <strong>Settings → Sharing & access</strong> nebo z prohlížeče, ve kterém už jste do T3 Code přihlášeni. Zvolte <strong>Supervised</strong> nebo režim s širším přístupem: <strong>Read only</strong> nedovolí Nessie spouštět vlákna.",
+      "Zpátky ve <strong>Vývoj → Stroje</strong> část T3 Code uvádí, že váš T3 Code je připojený, ale Vývoj ho zatím nepoužívá. Stiskněte <strong>Použít pro Vývoj</strong>.",
+      "V poli <strong>Běží na</strong> vyberte počítač, na kterém T3 Code běží. Na vlákna, která tam agenti spustí, se pak vztahují hodiny, limit relací a pozastavení tohoto počítače.",
+      "Zvolte, kteří agenti ho smějí používat: ve <strong>Správa › Aplikace a připojení</strong> otevřete svůj T3 Code a agenty zapněte v části <strong>Agenti s přístupem</strong>. Část T3 Code na stránce Stroje je pak vypíše."
+    ],
+    "states": "Sloupec <strong>Připojení</strong> uvádí <strong>Připojeno</strong>, <strong>Neodpovídá</strong> (zkontrolujte, že na tom stroji T3 Code běží) nebo <strong>Odhlášeno</strong> (připojte ho znovu). Přihlášení pro Nessie platí v T3 Code 30 dní; potom ho připojte znovu. Přístup Nessie můžete zrušit v T3 Code v <strong>Settings → Sharing & access</strong>.",
+    "who": "Projekty vašeho T3 Code vidíte jen vy a jen vy můžete změnit, kde běží. Ostatní v týmu vidí, zda je připojený a kteří agenti ho smějí používat.",
+    "agentPicks": "Víc agent nepotřebuje. Vidí, na kterých počítačích váš T3 Code běží a jaké v něm jsou projekty, a projekt pro každý tiket si vybírá sám; projekt ani adresu mu nezadáváte."
+  },
+  "words": {
+    "title": "Co slova znamenají",
+    "headers": {
+      "word": "Na obrazovce",
+      "meaning": "Co to znamená"
+    },
+    "rows": [
+      {
+        "word": "Čeká na spuštění",
+        "meaning": "Na tiketu zatím nepracuje žádná relace. Řádek pod tím říká proč: <strong>Ve frontě</strong>, <strong>Čeká na stroj</strong>, <strong>Čeká na něčí odpověď</strong>, nebo co jeho stroji brání ho přijmout, například <strong>Na jeho stroji není volný slot</strong>."
+      },
+      {
+        "word": "Probíhá",
+        "meaning": "Na tiketu pracuje relace."
+      },
+      {
+        "word": "Čeká na vás",
+        "meaning": "Relace čeká na odpověď, kterou můžete dát jen vy: <strong>Čeká na schválení</strong>, <strong>Má otázku</strong> nebo <strong>Žádá o tajný údaj</strong>."
+      },
+      {
+        "word": "V kontrole",
+        "meaning": "Kontrolní relace prověřuje práci, nebo je tiket na své nástěnce v kontrole."
+      },
+      {
+        "word": "Kontroly před sloučením",
+        "meaning": "Pull request je otevřený, nebo je <strong>Sloučeno; čeká na označení za hotové</strong>."
+      },
+      {
+        "word": "Pozastaveno",
+        "meaning": "Všechna práce na stroji tiketu je pozastavená."
+      },
+      {
+        "word": "Blokováno",
+        "meaning": "Něco práci zastavilo: <strong>Relace selhala</strong>, <strong>Práce selhala</strong>, <strong>Kontroly selhaly</strong> nebo <strong>Sloučení je odloženo</strong>."
+      },
+      {
+        "word": "Dokončeno",
+        "meaning": "Vývoj tiketu skončil, nebo má tiket stav <strong>Zrušeno</strong>."
+      },
+      {
+        "word": "Žádný volný slot",
+        "meaning": "Na stroji už běží tolik relací, kolik dovoluje <strong>Relace najednou</strong>."
+      },
+      {
+        "word": "Mimo nastavené hodiny",
+        "meaning": "Hodiny dostupnosti stroje teď nedovolují novou práci. Čas vedle říká, kdy se to změní."
+      },
+      {
+        "word": "Nepůjčeno týmu",
+        "meaning": "Osobní počítač, jehož vlastník nezapnul <strong>Půjčit týmu</strong>."
+      },
+      {
+        "word": "Nesprávná platforma",
+        "meaning": "Tiket potřebuje jinou platformu, než má tento stroj."
+      },
+      {
+        "word": "Všechna práce pozastavena",
+        "meaning": "Někdo na stroji stiskl <strong>Pozastavit všechnu práci</strong>."
+      },
+      {
+        "word": "Pozastaveno na počítači",
+        "meaning": "Vlastník pozastavil Nessie Computer přímo na stroji."
+      },
+      {
+        "word": "Vypnuto",
+        "meaning": "Počítač je vypnutý ve Správa › Počítače."
+      },
+      {
+        "word": "Offline",
+        "meaning": "Počítač spí, nebo na něm neběží Nessie Computer."
+      },
+      {
+        "word": "Agent ho nemůže použít",
+        "meaning": "Agent tento stroj nedostal. Zapněte ho na kartě <strong>Agenti</strong> daného počítače ve Správa › Počítače."
+      },
+      {
+        "word": "Je vybrán jiný stroj",
+        "meaning": "Tiket má v části <strong>Kde poběží</strong> nastaveno, že smí běžet jen na jiném stroji."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobré vědět",
+    "items": [
+      "<strong>Každý tým je samostatný.</strong> Vývoj ukazuje jen tikety, stroje a připojení T3 Code vybraného týmu.",
+      "<strong>Kdo vidí záznam relace.</strong> Kdo smí číst tiket, smí číst i záznamy relací T3 Code, které na něm pracují.",
+      "<strong>Osobní počítače zůstávají soukromé.</strong> Ostatní vidí kapacitu osobního počítače, ale ne to, co na něm běží.",
+      "<strong>Limit je pevný.</strong> Agenti nemohou na stroji spustit víc relací, než dovoluje <strong>Relace najednou</strong>, ať se rozhodnou jakkoli.",
+      "<strong>Práce se nepřesouvá sama.</strong> Když se stroj uvolní, Nessie mu zatím nepředá další čekající tiket automaticky; agent spustí práci, až se na tiket příště podívá.",
+      "<strong>Využití a náklady</strong> z T3 Code Nessie nezobrazuje. Limit, který Nessie Computer čte z vašich programovacích aplikací, najdete v části <strong>Živá zátěž</strong>."
+    ],
+    "more": "O nastavení agentů a workflow tiketů viz <development>Vývoj</development>. O samotných počítačích viz <computers>Nessie Computer</computers>."
+  }
+}

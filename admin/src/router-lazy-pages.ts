@@ -200,14 +200,23 @@ export const YourComputersPage = lazy(() =>
 export const DevComputerPage = lazy(() =>
   import('./pages/DevComputerPage').then((m) => ({ default: m.DevComputerPage })),
 )
-export const DevHomePage = lazy(() =>
-  import('./pages/DevHomePage').then((m) => ({ default: m.DevHomePage })),
+export const DevWorkPage = lazy(() =>
+  import('./pages/DevWorkPage').then((m) => ({ default: m.DevWorkPage })),
+)
+export const DevWorkDoorwayPage = lazy(() =>
+  import('./pages/DevWorkPage').then((m) => ({ default: m.DevWorkDoorwayPage })),
+)
+export const DevTicketPage = lazy(() =>
+  import('./pages/DevTicketPage').then((m) => ({ default: m.DevTicketPage })),
+)
+export const DevSessionLogPage = lazy(() =>
+  import('./pages/DevSessionLogPage').then((m) => ({ default: m.DevSessionLogPage })),
+)
+export const DevMachinesPage = lazy(() =>
+  import('./pages/DevMachinesPage').then((m) => ({ default: m.DevMachinesPage })),
 )
 export const DevCiPage = lazy(() =>
   import('./pages/DevCiPage').then((m) => ({ default: m.DevCiPage })),
-)
-export const DevDashboardPage = lazy(() =>
-  import('./pages/DevHomePage').then((m) => ({ default: m.DevDashboardPage })),
 )
 export const DevSessionPage = lazy(() =>
   import('./pages/DevSessionPage').then((m) => ({ default: m.DevSessionPage })),

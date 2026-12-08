@@ -52,6 +52,11 @@
       "title": "CRM i svi kanali za korisnike, dostupni vašim agentima",
       "summary": "Jedan CRM za ljude i agente, uz razgovor na web-stranici, tekstualne poruke, Facebook, Instagram, zajedničke poštanske sandučiće, biltene i društvene mreže."
     },
+    "teamFinance": {
+      "navLabel": "Financije tima",
+      "title": "Vodite knjige tima s Nessie Finance",
+      "summary": "Pogledajte koliko kupac još duguje, pronađite potvrdu iza troška i uskladite knjige s bankovnim izvodom."
+    },
     "employees": {
       "navLabel": "Digitalni zaposlenici",
       "title": "Digitalni zaposlenici unutar vašeg softvera",
@@ -205,12 +210,17 @@
     "development": {
       "navLabel": "Razvoj softvera",
       "title": "Razvoj softvera uz CTO agenta i vlastite računaloe",
-      "summary": "Agent piše zadatke i izrađuje ih na vašim računalima pomoću Claude Codea ili Codexa, a vi odgovarate na svaku sesiju kodiranja iz Dev-a."
+      "summary": "Agent piše zadatke i razvija ih na vašim strojevima preko T3 Codea ili Nessie Computera, a Dev prati svaki zadatak, prve one koji trebaju vas."
     },
     "developmentGuide": {
       "navLabel": "Razvoj",
       "title": "Razvoj",
-      "summary": "Postavite CTO agenta, šaljite zadatke na računaloe i pratite sesije kodiranja te odgovarajte na njih u Dev-u."
+      "summary": "Postavite agenta CTO, šaljite zadatke na svoja računala te pratite posao i odgovarajte na njega u Devu i T3 Codeu."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: zadaci, programske sesije i strojevi",
+      "summary": "Pratite zadatke koje agenti razvijaju, čitajte što je svaka programska sesija napravila i odlučite gdje se posao izvršava i koliko ga svaki stroj prima."
     },
     "localAi": {
       "navLabel": "Vlastiti AI modeli",

@@ -52,6 +52,11 @@
       "title": "Një CRM dhe çdo kanal klientësh, të ndara me agjentët tuaj",
       "summary": "Një CRM për njerëzit dhe agjentët, me bisedë në faqe interneti, mesazhe, Facebook, Instagram, kuti postare të përbashkëta, buletine dhe rrjete sociale."
     },
+    "teamFinance": {
+      "navLabel": "Financat e ekipit",
+      "title": "Mbani librat e ekipit me Nessie Finance",
+      "summary": "Shihni sa i detyrohet ende një klient, gjeni dëftesën pas një shpenzimi dhe kontrolloni librat me ekstraktin bankar."
+    },
     "employees": {
       "navLabel": "Punonjës digjitalë",
       "title": "Punonjës digjitalë brenda softuerit tuaj",
@@ -205,12 +210,17 @@
     "development": {
       "navLabel": "Zhvillimi i softuerit",
       "title": "Zhvillimi i softuerit me një agjent CTO dhe kompjuterët tuaj",
-      "summary": "Një agjent shkruan detyrat dhe i realizon në kompjuterët tuaj me Claude Code ose Codex, ndërsa ju përgjigjeni në çdo sesion kodimi nga Dev."
+      "summary": "Një agjent i shkruan biletat dhe i zhvillon në makinat tuaja përmes T3 Code ose Nessie Computer, dhe Dev ndjek çdo biletë, me ato që kanë nevojë për ju në krye."
     },
     "developmentGuide": {
       "navLabel": "Zhvillimi",
       "title": "Zhvillimi",
-      "summary": "Konfiguroni agjentin CTO, dërgoni detyra te kompjuterët tuaj dhe shikoni e përgjigjuni sesioneve të kodimit në Dev."
+      "summary": "Konfiguroni agjentin CTO, dërgoni bileta te kompjuterët tuaj dhe ndiqni punën e përgjigjuni asaj te Dev dhe T3 Code."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: bileta, seanca kodimi dhe makina",
+      "summary": "Ndiqni biletat që po zhvillojnë agjentët, lexoni çfarë bëri çdo seancë kodimi dhe vendosni ku ekzekutohet puna dhe sa merr çdo makinë."
     },
     "localAi": {
       "navLabel": "Modelet tuaja AI",

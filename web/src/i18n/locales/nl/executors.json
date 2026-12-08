@@ -4,7 +4,7 @@
     "agentHasNoComputer": "Met Nessie Computer kunnen agents die je goedkeurt mappen, programma’s en AI gebruiken die je beschikbaar maakt op een computer die jij beheert.",
     "daemon": "Installeer het op de machine waarop het werk wordt gedaan en verbind het met je Nessie-team. De app maakt via internet verbinding naar buiten met Nessie.",
     "isNot": "Jij bepaalt wat het team op die machine mag gebruiken. Begin met de mappen en programma’s die voor het werk nodig zijn.",
-    "development": "Om een computer codeerwerk te geven — tickets die een agent oppakt, en Claude Code- en Codex-sessies die je in Dev bekijkt en beantwoordt — zie <development>Ontwikkeling</development>. Om je agents AI vanaf die computer te laten gebruiken — Codex, Claude Code of een model dat je host — zie <localModels>AI-modellen op je eigen computers</localModels>.",
+    "development": "Om een computer codeerwerk te geven — tickets die een agent ontwikkelt en die je in Dev volgt, en de codesessies op je computers — zie <development>Ontwikkeling</development>. Om je agents AI vanaf die computer te laten gebruiken — Codex, Claude Code of een model dat je host — zie <localModels>AI-modellen op je eigen computers</localModels>.",
     "owner": {
       "heading": "Wie een computer kan gebruiken",
       "intro": "Een computer hoort bij de persoon die hem heeft gekoppeld, en hij begint als alleen van die persoon. Zij, of iedereen die zij tot beheerder maakt, bepalen wie anders hem op de computer mag gebruiken, op het tabblad <strong>Personen</strong>, en welke agents op het tabblad <strong>Agents</strong>.",

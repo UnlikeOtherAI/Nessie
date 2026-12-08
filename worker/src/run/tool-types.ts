@@ -179,6 +179,7 @@ export type BuiltinToolRuntimeContext = {
   agentIdentity?: { visibility: 'team' | 'private'; ownerUserId: string | null }
   /** Deployment key ring used only to decrypt an acknowledged executor receipt
    * while preparing a user-owned continuation. It is never model-visible. */
+  devCodingToolset?: import('./executor-toolset.js').ExecutorToolset
   executorCommandEncryptionSecret?: EncryptionKeyRingInput
   /**
    * Deployment key ring used only to decrypt a board source's stored credential

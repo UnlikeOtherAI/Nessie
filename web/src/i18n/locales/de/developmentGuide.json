@@ -8,8 +8,8 @@
     "items": [
       "<strong>Der CTO-Agent:</strong> öffnen Sie ihn unter <strong>Agenten</strong> oder sprechen Sie mit ihm in einem Projektkanal, in dem er ist.",
       "<strong>Ticket-Workflows:</strong> öffnen Sie das Board des Projekts und dann <strong>Konfigurieren → Board-Einstellungen… → Mit Project Manager einrichten</strong>.",
-      "<strong>Coding-Sitzungen:</strong> <strong>Admin → Computer</strong> → Computer auswählen → <strong>Sitzungen</strong> → Sitzung öffnen.",
-      "<strong>Selbst eine Codex-Sitzung starten:</strong> Wenn in der Hauptseitenleiste <strong>Dev</strong> angezeigt wird, wählen Sie unter <strong>Computer</strong> Ihren Computer aus und wählen Sie <strong>Neue Sitzung</strong>. Diese Aktion steht der Person zur Verfügung, die den Computer verbunden hat.",
+      "<strong>Tickets in Entwicklung:</strong> Öffnen Sie <strong>Dev</strong> in der Hauptseitenleiste. <strong>Arbeit</strong> listet sie auf, und die Seite jedes Tickets listet seine Coding-Sitzungen auf. <dev>Dev</dev> erklärt es.",
+      "<strong>Selbst eine Coding-Sitzung starten:</strong> Öffnen Sie <strong>Dev → Rechner</strong>, wählen Sie Ihren Computer und drücken Sie <strong>Neue Sitzung</strong>. Diese Aktion steht der Person zur Verfügung, die den Computer verbunden hat.",
       "<strong>Wer einen Computer nutzen darf:</strong> <strong>Admin › Computer</strong> → der Computer → <strong>Agenten</strong> und <strong>Personen</strong>. Ein Projekt listet seine Computer unter <strong>Einstellungen › Computer</strong> auf."
     ]
   },
@@ -34,7 +34,7 @@
     "steps": [
       "Öffnen Sie <strong>Agenten</strong>, wählen Sie <strong>Neuer Agent</strong> und beschreiben Sie dem <strong>Agent Designer</strong> die Aufgabe – zum Beispiel: „Ein CTO, der unsere Pläne auf dem Website-Board in Tickets verwandelt und sie auf unserem Build-Mac umsetzt.“",
       "Fügen Sie den Agenten dem Projektkanal hinzu, damit er das Board lesen und dort mit dem Team sprechen kann.",
-      "Öffnen Sie auf der Seite des Computers <strong>Agenten</strong> und schalten Sie den CTO ein. Änderungen werden sofort gespeichert.",
+      "Öffnen Sie auf der Seite des Computers <strong>Agenten</strong> und schalten Sie den CTO ein. Soll er auf diesem Computer auch alle Arbeit pausieren und fortsetzen dürfen, schalten Sie daneben <strong>May pause all work</strong> (darf alle Arbeit pausieren) ein. Änderungen werden sofort gespeichert.",
       "Bitten Sie ihn in seiner Unterhaltung oder im Projektkanal um einen Plan. Er kann Tickets anlegen, ihre Beschreibungen und Checklisten schreiben, sie mit Labels versehen und in die richtige Spalte setzen."
     ],
     "operator": "Damit der CTO für Sie auch Projekte, Boards, Spalten, Labels und Ticket-Workflows einrichten kann, kann ein Organisationsinhaber oder Administrator ihm die Berechtigung <strong>Projektbediener</strong> erteilen – fragen Sie den Agent Designer oder Ihren Personal Assistant. Er handelt dann genau mit den Rechten der Person, die mit ihm spricht, nur in einem Projektkanal, dem er angehört, und nie nach eigenem Zeitplan oder bei eigener Ticketarbeit. Er kann nicht ändern, wer einem Projekt angehört oder wer einen Computer nutzen darf."
@@ -46,10 +46,10 @@
       "Öffnen Sie das Board und wählen Sie dann <strong>Konfigurieren → Board-Einstellungen…</strong> und drücken Sie <strong>Mit Project Manager einrichten</strong>.",
       "Sagen Sie dem Project Manager, was geschehen soll – zum Beispiel: „Wenn ein Ticket dem CTO zugewiesen wird, baue es auf einem Computer, öffne einen Pull Request und verschiebe das Ticket nach Review.“ Er richtet den Workflow ein und liest ihn Ihnen vor.",
       "Weisen Sie ein Ticket dem CTO zu oder verschieben Sie es in eine Spalte, aus der der Workflow aufnimmt. Die Arbeit beginnt dann: Die Spalte zeigt <strong>Agenten-Workflow: CTO</strong>, und das Ticket zeigt den Agenten, seinen Zustand und den Startzeitpunkt.",
-      "Wenn der Agent eine Coding-Sitzung öffnet, finden Sie sie unter <strong>Admin → Computer</strong> → Computer → <strong>Sitzungen</strong>."
+      "Verfolgen Sie das Ticket unter <strong>Dev → Arbeit</strong>. Seine Seite listet jede Coding-Sitzung auf, die daran arbeitet, und wo es laufen darf."
     ],
     "rules": "Neue Arbeit beginnt nur, wenn eine Person ein Ticket zuweist oder es in eine Aufnahme-Spalte verschiebt. Tickets, die ein Agent selbst anlegt oder verschiebt, starten keine Arbeit; ein Plan, den der CTO schreibt, wartet daher auf Sie. Das Verschieben des Tickets nach Erledigt – oder in die Endspalte, die der Workflow nennt – beendet die Arbeit. Sie können einen Workflow auch auf der Seite des Agenten einrichten: <strong>Zeitplan → Trigger selbst hinzufügen → Ticketänderung</strong>.",
-    "computers": "Nennen Sie im Ticket oder in der Unterhaltung mit dem CTO sowohl den gewünschten Computer als auch das Checkout, wenn es auf eine bestimmte Maschine oder Arbeitskopie ankommt. Wählen Sie einen Computer, der online und für den Agent verfügbar ist und das Checkout in einem freigegebenen Ordner enthält. Ist er offline, warten Sie, bis er wieder verbunden ist, oder verwenden Sie einen anderen Computer mit Zugriff auf dasselbe Repository.",
+    "computers": "Soll ein Ticket auf einem bestimmten Rechner laufen, wählen Sie ihn auf der Seite des Tickets in Dev unter <strong>Wo es läuft</strong> oder verlangen Sie dort eine Plattform; <dev>Dev</dev> erklärt es. Nennen Sie das Checkout im Ticket oder in der Unterhaltung mit dem CTO und stellen Sie sicher, dass es auf diesem Rechner in einem freigegebenen Ordner liegt. Der Agent startet Arbeit nur auf einem Rechner, der sie jetzt annehmen kann. Ist der gewählte Rechner offline oder voll, wartet das Ticket auf ihn.",
     "choice": "Der Agent wählt den Coding-Agenten selbst aus: Claude Code oder Codex, je nachdem, welche der Computer anbietet und was zur Arbeit passt. Ist einer abgemeldet, fehlerhaft oder hängt er, wechselt er ohne Nachfrage zum anderen. Außerdem wählt er Modell und Denkaufwand aus den Optionen, die der Besitzer des Computers erlaubt. Diese Auswahl braucht den neuesten Nessie Computer; ältere Versionen verwenden das auf dem Computer eingestellte Modell.",
     "review": "Sobald die Pull-Request geöffnet ist, kann der Agent eine zweite Sitzung starten, um sie zu prüfen, möglichst mit dem anderen Coding-Agenten oder einem anderen Modell. Echte Befunde gehen an die erste Sitzung zurück. Verbinde das GitHub-Repository mit dem Projekt und füge den genauen Ticketlink in die Beschreibung des Pull Requests ein. Der Agent gibt die geprüfte Revision zur Zusammenführung in main frei. Sobald GitHub den Merge bestätigt, entscheidet der Agent, ob er das Ticket auf „Erledigt“ setzt und den Auftraggeber benachrichtigt. Bei einer Sperre oder offenen Befunden bleibt das Ticket in Prüfung. Legen Sie den Prüfer in AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>) fest. Kommentieren Sie das Ticket mit „Hold merge“, um den Abschluss anzuhalten. Einmal für ein Ticket aktiviert, gelten die Prüfungen auch nach Änderungen an AGENTS.md weiter. Bei anderen Tickets kann die anfragende Person ihre Sperre mit dem Kommentar „Release merge hold“ aufheben.",
     "missing": "Ist keiner der Computer, die der Agent nutzen darf, online und vom Besitzer bestätigt, oder bietet der Computer des Tickets keine Coding-Sitzungen an, schreibt der Agent am Ticket, was fehlt, und versucht es innerhalb der Stunde erneut."
@@ -57,17 +57,17 @@
   "dev": {
     "title": "Sitzung finden und Ergebnisse ansehen",
     "intro": "Öffnen Sie unter <strong>Admin → Computer</strong> die <strong>Computersitzungen</strong>, um alle Computer zu durchsuchen, oder wählen Sie einen Computer und öffnen Sie den Tab <strong>Sitzungen</strong>. Öffnen Sie Ihre eigene Sitzung oder eine mit Ihnen geteilte Sitzung, um Nachrichten und gemeldete Tool-Ergebnisse zu lesen oder den Live-Bildschirm einer Terminalsitzung anzusehen.",
-    "first": "Wenn Sie Zugriff auf die <strong>Dev</strong>-Vorschau haben, finden Sie Sitzungen auch dort. Um die Liste auf einen Computer einzugrenzen, wählen Sie ihn unter <strong>Computer</strong> aus und öffnen Sie <strong>Computersitzungen</strong>.",
-    "grouping": "Unter <strong>Dev</strong> zeigt <strong>In Arbeit</strong> laufende Sitzungen und solche, die auf eine Antwort warten. Öffne <strong>Ruhend</strong>, um zu einer früheren Sitzung zurückzukehren.",
+    "first": "In <strong>Dev</strong> listet <strong>Arbeit</strong> die Tickets auf, die Agenten entwickeln; öffnen Sie eines, um seine Sitzungen zu sehen. Ohne Ticket gestartete Sitzungen stehen unter Arbeit bei <strong>Alle Programmiersitzungen</strong>, und die Sitzungen eines Rechners finden Sie unter <strong>Rechner</strong> auf seinem Tab <strong>Computersitzungen</strong>. <dev>Dev</dev> beschreibt jede Seite.",
+    "grouping": "Im Menü von Dev listet <strong>Wartet auf Sie</strong> die Tickets auf, die auf Ihre Antwort warten. Darunter folgen die Coding-Sitzungen auf Ihren Computern; <strong>In Arbeit</strong> zeigt laufende Sitzungen und solche, die auf eine Eingabe warten. Öffnen Sie <strong>Ruhend</strong>, um zu einer früheren Sitzung zurückzukehren.",
     "sections": "Unter <strong>Alle</strong> sehen Sie gemeldete Sitzungen nach Quelle. Wählen Sie <strong>Codex</strong> oder <strong>Claude</strong>, um die Liste einzugrenzen. Wählen Sie <strong>Weitere Sitzungen laden</strong>, falls verfügbar. Ältere Unterhaltungen fehlen möglicherweise, wenn der Computer sie noch nicht gemeldet hat.",
     "rollout": "Wenn <strong>T3</strong> meldet, dass der Verlauf nicht verfügbar ist, hat Nessie keinen autorisierten T3-Verlauf, den es dort anzeigen kann. Wechseln Sie zu <strong>Alle</strong>, um weitere gemeldete Sitzungen zu sehen.",
-    "transcript": "Öffne eine Sitzung in <strong>Dev</strong> im Web oder auf dem iPhone. Aktualisierte Computer zeigen Nachrichten, Werkzeugaktivitäten und Dateiänderungen live. Nessie speichert gemeldete Ereignisse 30 Tage lang. Wer den Computer verbunden hat, kann eine weitere Nachricht senden oder den laufenden Durchgang unterbrechen. Personen mit Freigabe können mitlesen."
+    "transcript": "Öffnen Sie eine Nessie-Computer-Sitzung in <strong>Dev</strong> im Web oder auf dem iPhone. Aktualisierte Computer zeigen Nachrichten, Werkzeugaktivitäten und Dateiänderungen live. Nessie speichert gemeldete Ereignisse 30 Tage lang. Wer den Computer verbunden hat, kann eine weitere Nachricht senden oder den laufenden Durchgang unterbrechen. Personen mit Freigabe können mitlesen. Eine T3-Code-Sitzung ist in Dev schreibgeschützt; beantworten Sie sie in T3 Code."
   },
   "start": {
     "title": "Selbst eine Codex-Sitzung starten",
-    "intro": "Wenn Sie die Dev-Vorschau haben, können Sie Codex auf einem verbundenen Computer starten. Ihr persönlicher Assistant sendet die Startanfrage an diesen Computer.",
+    "intro": "Auf einem Computer, den Sie verbunden haben, können Sie selbst eine Coding-Sitzung starten. Ihr persönlicher Assistent sendet die Startanfrage an diesen Computer.",
     "steps": [
-      "Öffnen Sie <strong>Dev</strong> und wählen Sie unter <strong>Computer</strong> die Maschine aus, auf der sich das Checkout befindet.",
+      "Öffnen Sie <strong>Dev → Rechner</strong> und wählen Sie den Rechner mit dem Checkout.",
       "Drücken Sie oben auf der Seite <strong>Neue Sitzung</strong>.",
       "Wenn der Computer Modelle anzeigt, wähle im Dialog für die neue Sitzung Modell und Denkaufwand. Die Auswahl hängt vom angemeldeten Konto und den Zugriffseinstellungen ab.",
       "Wählen Sie einen <strong>Ordner</strong> – die Ordner, die Sie unter <strong>Zugriff</strong> in Nessie Computer hinzugefügt haben – und, falls die Arbeit tiefer darin liegt, einen <strong>Unterordner</strong> wie <code>apps/web</code>.",
@@ -194,6 +194,11 @@
         "effect": "Agenten starten auf diesem Computer nichts Neues. Bereits begonnene Arbeit wird beendet. Nessie zeigt <strong>Auf dem Computer pausiert</strong>. Sie können ein Team oder alle pausieren."
       },
       {
+        "action": "<strong>Alle Arbeit pausieren</strong> / <strong>Arbeit fortsetzen</strong>",
+        "where": "Nessie, <strong>Dev → Rechner</strong> → der Computer",
+        "effect": "Laufende Schritte stoppen sofort, und nichts Neues startet – für eine Stunde, bis morgen 08:00 Uhr oder bis jemand die Arbeit fortsetzt. Sitzungen und ihre Ordner bleiben erhalten. Nessie zeigt <strong>Alle Arbeit pausiert</strong>. Siehe <dev>Dev</dev>."
+      },
+      {
         "action": "<strong>Vorerst ausschalten</strong> / <strong>Einschalten</strong>",
         "where": "Nessie, im Menü <strong>Ausschalten oder entfernen</strong> des Computers",
         "effect": "Nessie schickt dem Computer keine Arbeit, bis er wieder eingeschaltet wird."
@@ -214,7 +219,7 @@
       "<strong>Jedes Team steht für sich.</strong> Ein Computer, der mit einem Team verbunden ist, erscheint nie in einem anderen, auch nicht für dieselbe Person.",
       "<strong>Das Beobachten startet nichts.</strong> Öffnen Sie die Sitzung, um ihren Status zu prüfen. Wenn der Computer nicht antwortet, warten Sie, bis er wieder verbunden ist, bevor Sie Eingaben senden. Wählen Sie <strong>Schließen</strong>, falls die Sitzung diese Option anbietet und Sie sie beenden möchten."
     ],
-    "more": "Wie Nessie Computer einen Rechner sicher hält, lesen Sie unter <computers>Nessie Computer</computers>. Zur Installation siehe <setup>Nessie Computer einrichten</setup>. Den größeren Zusammenhang beschreibt <article>Softwareentwicklung mit Nessie</article>."
+    "more": "Wie Sie Tickets verfolgen und mit Rechnern und T3 Code arbeiten, lesen Sie unter <dev>Dev</dev>. Wie Nessie Computer einen Rechner sicher hält, lesen Sie unter <computers>Nessie Computer</computers>. Zur Installation siehe <setup>Nessie Computer einrichten</setup>. Den größeren Zusammenhang beschreibt <article>Softwareentwicklung mit Nessie</article>."
   },
   "figures": {
     "session": {

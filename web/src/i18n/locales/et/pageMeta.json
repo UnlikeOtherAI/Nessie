@@ -210,12 +210,17 @@
     "development": {
       "navLabel": "Tarkvaraarendus",
       "title": "Tarkvaraarendus CTO-agendi ja teie arvutitega",
-      "summary": "Agent kirjutab ülesanded ja teostab need teie arvutites Claude Code’i või Codexiga ning teie vastate igas programmeerimisseansis Devi kaudu."
+      "summary": "Agent kirjutab piletid ja arendab neid sinu masinates T3 Code'i või Nessie Computeri kaudu ning Dev jälgib iga piletit, sind vajavad eespool."
     },
     "developmentGuide": {
       "navLabel": "Arendus",
       "title": "Arendus",
-      "summary": "Seadistage CTO-agent, saatke ülesanded oma arvutitesse ning jälgige programmeerimisseansse ja vastake neis Devis."
+      "summary": "Seadistage CTO-agent, saatke piletid oma arvutitesse ning jälgige tööd ja vastake Devis ja T3 Code'is."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: piletid, kodeerimisseansid ja masinad",
+      "summary": "Jälgi pileteid, mida agendid arendavad, loe, mida iga kodeerimisseanss tegi, ning otsusta, kus töö käib ja kui palju iga masin võtab."
     },
     "localAi": {
       "navLabel": "Teie AI-mudelid",

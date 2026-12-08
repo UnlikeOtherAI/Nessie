@@ -4,7 +4,7 @@
     "agentHasNoComputer": "Nessie Computer u lejon agjentëve që miratoni të përdorin dosjet, programet dhe AI-në që vini në dispozicion në një kompjuter që kontrolloni.",
     "daemon": "Instalojeni në makinën që do të kryejë punën dhe lidheni me ekipin tuaj Nessie. Aplikacioni lidhet me Nessie përmes internetit.",
     "isNot": "Ju vendosni çfarë mund të përdorë ekipi në atë makinë. Nisni me dosjet dhe programet e nevojshme për punën.",
-    "development": "Për t’i dhënë një kompjuteri punë kodimi — bileta që merr një agjent, dhe seanca Claude Code dhe Codex që shikoni dhe u përgjigjeni në Zhvillimi — shihni <development>Zhvillimin</development>. Për t’i lejuar agjentët tuaj të përdorin AI nga ai — Codex, Claude Code ose një model që strehoni ju — shihni <localModels>modelet e IA-së në kompjuterët tuaj</localModels>.",
+    "development": "Për t’i dhënë një kompjuteri punë kodimi — bileta që i zhvillon një agjent dhe që i ndiqni te Dev, dhe seancat e kodimit në kompjuterët tuaj — shihni <development>Zhvillimin</development>. Për t’i lejuar agjentët tuaj të përdorin AI nga ai — Codex, Claude Code ose një model që strehoni ju — shihni <localModels>modelet e IA-së në kompjuterët tuaj</localModels>.",
     "owner": {
       "heading": "Kush mund të përdorë një kompjuter",
       "intro": "Një kompjuter i përket personit që e ka lidhur, dhe fillimisht është vetëm i tij. Ai, ose kushdo që e bën administrator, vendos kush tjetër mund ta përdorë në kompjuter te skeda <strong>Personat</strong>, dhe cilët agjentë te skeda <strong>Agjentët</strong>.",

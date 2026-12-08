@@ -1,0 +1,211 @@
+import { z } from 'zod'
+
+/**
+ * Dev › Work: the tickets being developed, each with the coding sessions that
+ * work it (docs/plans/2026-12-07-dev-on-t3/overview.md). A session is either a
+ * T3 Code thread Nessie started for the ticket (`t3`) or a session Nessie
+ * Computer runs itself (`native`).
+ */
+
+export const DEV_STAGE_REASONS = [
+  'offline', 'turned_off', 'owner_paused', 'work_paused', 'sessions_off', 'outside_hours',
+  'slots_full', 'not_lent', 'platform_mismatch', 'pinned_elsewhere', 'no_access', 'no_machine',
+  'hold', 'cancelled', 'pending_request', 'work_failed', 'checks_failed', 'awaiting_delivery',
+  'session_failed', 'waiting_machine', 'queued',
+] as const
+export type DevStageReason = typeof DEV_STAGE_REASONS[number]
+
+const time = z.string().datetime()
+
+/** Where a ticket's development stands, in the order a ticket passes through them. */
+export const DevWorkStageSchema = z.enum([
+  'waiting',
+  'working',
+  'needs_you',
+  'review',
+  'merge_checks',
+  'paused',
+  'blocked',
+  'done',
+])
+export type DevWorkStage = z.infer<typeof DevWorkStageSchema>
+
+export const DevSessionSourceSchema = z.enum(['t3', 'native'])
+export type DevSessionSource = z.infer<typeof DevSessionSourceSchema>
+
+export const DevSessionRoleSchema = z.enum(['implementer', 'reviewer', 'helper'])
+export type DevSessionRole = z.infer<typeof DevSessionRoleSchema>
+
+export const DevSessionStateSchema = z.enum([
+  'starting',
+  'working',
+  'waiting',
+  'idle',
+  'paused',
+  'failed',
+  'closed',
+  'unknown',
+])
+export type DevSessionState = z.infer<typeof DevSessionStateSchema>
+
+export const DevWorkSessionSchema = z.object({
+  /** A T3 link id or a native session id; unique together with `source`. */
+  id: z.string().min(1).max(200),
+  source: DevSessionSourceSchema,
+  role: DevSessionRoleSchema,
+  title: z.string().max(300),
+  state: DevSessionStateSchema,
+  /** What it waits on a person for; `answerableHere` is false when only its own app can answer. */
+  waiting: z.object({
+    kind: z.enum(['approval', 'question', 'secret']),
+    answerableHere: z.boolean(),
+  }).strict().nullable(),
+  machine: z.object({ id: z.string().uuid().nullable(), label: z.string().max(200) }).strict().nullable(),
+  provider: z.string().max(60).nullable(),
+  model: z.string().max(120).nullable(),
+  /** The session that started this one, for sub-agent threads. */
+  parentId: z.string().max(200).nullable(),
+  startedAt: time.nullable(),
+  updatedAt: time,
+  /** Opens the same thread in T3 Code; null for a native session or when T3 gives no link. */
+  openUrl: z.string().url().nullable(),
+  /** Nessie's own session screen for a native session; null for a T3 thread. */
+  watchPath: z.string().max(300).nullable(),
+}).strict()
+export type DevWorkSession = z.infer<typeof DevWorkSessionSchema>
+
+export const DevPullRequestSchema = z.object({
+  url: z.string().url(),
+  number: z.number().int().positive(),
+  state: z.enum(['open', 'merged', 'closed']),
+  checks: z.enum(['passing', 'failing', 'pending']).nullable(),
+}).strict()
+export type DevPullRequest = z.infer<typeof DevPullRequestSchema>
+
+export const DEV_WORK_SESSIONS_MAX = 50
+
+export const DevWorkItemSchema = z.object({
+  taskId: z.string().uuid(),
+  key: z.string().max(40),
+  title: z.string().max(300),
+  project: z.object({ id: z.string().uuid(), name: z.string().max(200) }).strict(),
+  board: z.object({ id: z.string().uuid(), name: z.string().max(200) }).strict().nullable(),
+  column: z.string().max(200).nullable(),
+  stage: DevWorkStageSchema,
+  /** Why it is in its stage, as a code the page words: e.g. `slots_full`, `outside_hours`, `hold`. */
+  stageReason: z.string().max(60).nullable(),
+  agent: z.object({ id: z.string().uuid(), name: z.string().max(200) }).strict().nullable(),
+  sessions: z.array(DevWorkSessionSchema).max(DEV_WORK_SESSIONS_MAX),
+  pullRequest: DevPullRequestSchema.nullable(),
+  startedAt: time.nullable(),
+  updatedAt: time,
+}).strict()
+export type DevWorkItem = z.infer<typeof DevWorkItemSchema>
+
+export const DevWorkListQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(100).default(50),
+  cursor: z.string().max(400).optional(),
+  /** `open` (default) leaves finished tickets out; `done` lists only them. */
+  view: z.enum(['open', 'done']).default('open'),
+}).strict()
+export type DevWorkListQuery = z.infer<typeof DevWorkListQuerySchema>
+
+/** `GET /api/dev/work`: tickets waiting on the reader first, then by latest change. */
+export const DevWorkListSchema = z.object({
+  items: z.array(DevWorkItemSchema).max(100),
+  /** The reader's own sessions that belong to no ticket. */
+  other: z.array(DevWorkSessionSchema).max(100),
+  nextCursor: z.string().max(400).nullable(),
+}).strict()
+export type DevWorkList = z.infer<typeof DevWorkListSchema>
+
+export const DevWorkEventSchema = z.object({
+  id: z.string().max(200),
+  at: time,
+  /** A code the page words: `started`, `session_started`, `session_finished`, `review_requested`, … */
+  kind: z.string().max(60),
+  /** A session id from `sessions` when the event is about one. */
+  sessionId: z.string().max(200).nullable(),
+  detail: z.string().max(500).nullable(),
+}).strict()
+export type DevWorkEvent = z.infer<typeof DevWorkEventSchema>
+
+/** `GET /api/dev/work/:taskId`: one ticket's development, newest event first. */
+export const DevWorkDetailSchema = DevWorkItemSchema.extend({
+  /** Where the ticket opens on its board. */
+  ticketPath: z.string().max(300),
+  /** The ticket's work conversation, when the reader may open it. */
+  threadPath: z.string().max(300).nullable(),
+  events: z.array(DevWorkEventSchema).max(200),
+}).strict()
+export type DevWorkDetail = z.infer<typeof DevWorkDetailSchema>
+
+// ─── A T3 thread's log ───────────────────────────────────────────────────
+
+export const DevLogEntrySchema = z.object({
+  id: z.string().max(200),
+  at: time.nullable(),
+  kind: z.enum(['user', 'assistant', 'tool', 'status']),
+  text: z.string().max(20_000),
+  /** Set for `tool`: the command or tool, how it ended, and its output when T3 returned one. */
+  tool: z.object({
+    name: z.string().max(200),
+    status: z.enum(['running', 'succeeded', 'failed']).nullable(),
+    output: z.string().max(20_000).nullable(),
+  }).strict().nullable(),
+  truncated: z.boolean(),
+}).strict()
+export type DevLogEntry = z.infer<typeof DevLogEntrySchema>
+
+/** `GET /api/dev/sessions/:sessionId/log`: oldest first within a page; `before` pages back. */
+export const DevSessionLogSchema = z.object({
+  session: DevWorkSessionSchema,
+  entries: z.array(DevLogEntrySchema).max(200),
+  /** Pass as `before` for older entries; null at the start of the thread. */
+  olderCursor: z.string().max(400).nullable(),
+  /** Pass as `after` to read only what is new. */
+  newestCursor: z.string().max(400).nullable(),
+}).strict()
+export type DevSessionLog = z.infer<typeof DevSessionLogSchema>
+
+export const DevSessionLogQuerySchema = z.object({
+  before: z.string().max(400).optional(),
+  after: z.string().max(400).optional(),
+  limit: z.coerce.number().int().min(1).max(200).default(100),
+}).strict()
+export type DevSessionLogQuery = z.infer<typeof DevSessionLogQuerySchema>
+
+// ─── T3 Code environments connected to Dev ───────────────────────────────
+
+export const DevEnvironmentStateSchema = z.enum(['connected', 'unreachable', 'signed_out'])
+export type DevEnvironmentState = z.infer<typeof DevEnvironmentStateSchema>
+
+/** One person's T3 Code environment, connected through Apps and registered for Dev. */
+export const DevEnvironmentSchema = z.object({
+  id: z.string().uuid(),
+  label: z.string().max(200),
+  /** The paired computer it runs on, so that computer's hours, slots and pause apply. */
+  machineId: z.string().uuid().nullable(),
+  state: DevEnvironmentStateSchema,
+  viewerOwns: z.boolean(),
+  /** The agents its owner lets work through it; names only. */
+  agents: z.array(z.object({ id: z.string().uuid(), name: z.string().max(200) }).strict()).max(50),
+  projects: z.array(z.object({ id: z.string().max(200), title: z.string().max(200) }).strict()).max(200),
+}).strict()
+export type DevEnvironment = z.infer<typeof DevEnvironmentSchema>
+
+export const DevEnvironmentsResponseSchema = z.object({
+  environments: z.array(DevEnvironmentSchema).max(200),
+  /** The viewer's connected T3 Code apps not yet registered for Dev. */
+  unregistered: z.array(z.object({ instanceId: z.string().uuid(), label: z.string().max(200) }).strict()).max(50),
+}).strict()
+export type DevEnvironmentsResponse = z.infer<typeof DevEnvironmentsResponseSchema>
+
+export const DevEnvironmentCreateSchema = z.object({
+  instanceId: z.string().uuid(),
+  machineId: z.string().uuid().nullable(),
+}).strict()
+export type DevEnvironmentCreate = z.infer<typeof DevEnvironmentCreateSchema>
+
+export const DevEnvironmentUpdateSchema = z.object({ machineId: z.string().uuid().nullable() }).strict()
+export type DevEnvironmentUpdate = z.infer<typeof DevEnvironmentUpdateSchema>
