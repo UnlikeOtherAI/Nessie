@@ -2,7 +2,7 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { TICKET_WORK_TERMINAL_STATUSES } from '@nessie/schemas'
 
 import { requestExecutorCodingSessionCloseForSessionsInTransaction } from './executor-coding-session-closes.js'
-import { addTicketWorkCostInTransaction } from './executor-standing-policy-limits.js'
+import { addTicketWorkCostInTransaction } from './ticket-work-cost.js'
 import { ticketWorkSessionOriginEntry, ticketWorkSessionOriginsOf,
   ticketWorkSessionOwner, ticketWorkStartReceiptsOf } from './ticket-work-session-origins.js'
 

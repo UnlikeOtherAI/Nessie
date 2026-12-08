@@ -12,7 +12,6 @@ import {
   type StandingPolicyRefusalReason,
 } from './executor-standing-policy-binding-checks.js'
 import { suspendStandingPoliciesForAgentChangeInTransaction } from './executor-standing-policy-agent.js'
-import { enforceTicketWorkLimitsInTransaction } from './executor-standing-policy-limits.js'
 import { recordStandingPolicyBound, recordStandingPolicyRefused } from './executor-standing-policy-binding-audit.js'
 
 export {
@@ -25,7 +24,7 @@ export {
  * `bindStandingPolicyExecutor`: every `ticket.work` wake whose record is
  * `active` with a pinned machine is bound afresh, and every check runs again
  * (docs/plans/2026-09-23-ticket-driven-agents/machine-access.md → "Binding at
- * each wake"; docs/standards/ticket-work-machine-access.md). The seven checks
+ * each wake"; docs/standards/ticket-work-machine-access.md). The six checks
  * are `checkStandingPolicyBindingFacts`; only when all of them hold is a fresh
  * candidate resolved, pinned to that machine with the policy's author as the
  * person, and bound — the ordinary binder re-checks the grants, revision and
@@ -33,9 +32,9 @@ export {
  * bindings, which the dispatch fence reads for every command.
  *
  * A refusal is an outcome, never a throw: it writes `executor.run.policy_refused`
- * and a delivery row, and the run goes on with no machine, told why. A limit
- * the record is over ends it here, as the wake would have, and an agent whose
- * definition changed suspends the policy (`agent_changed`). A re-driven job
+ * and a delivery row, and the run goes on with no machine, told why. An agent
+ * whose definition changed suspends the policy (`agent_changed`). No limit
+ * refuses or ends the work. A re-driven job
  * whose earlier attempt already bound runs every check again too: bindings
  * that exist are reused only while the checks still hold.
  */
@@ -105,9 +104,6 @@ const bindAfterChecks = async (
   const { existing, record, refuse, run } = input
   const checked = await checkStandingPolicyBindingFacts(prisma, { job: run.job, record, runId: run.runId }, deps, now)
   if (!checked.ok) {
-    if (checked.reason === 'limit_reached') {
-      await prisma.$transaction((tx) => enforceTicketWorkLimitsInTransaction(tx, { now, where: { id: record.id } }))
-    }
     if (checked.agentChanged) {
       await prisma.$transaction((tx) => suspendStandingPoliciesForAgentChangeInTransaction(tx, {
         actor: { userId: null }, agentId: record.agentId,

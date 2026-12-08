@@ -226,9 +226,9 @@ export const TicketTriggerSkipReasonSchema = z.enum([
   // anything (the work ended, or the ticket moved on).
   'no_longer_applies',
   'question_report_unavailable',
-  // The platform's limits (`limits` on the trigger). A wake past
-  // `wakesPerTicket` stops the work instead of running; a pickup past
-  // `startsPerDay` records the work as stopped without running.
+  // Historical only: the retired trigger limits (`wakesPerTicket`,
+  // `startsPerDay`) once stopped a wake or skipped a pickup. Nothing writes
+  // these now; older delivery rows still read with them.
   'limit_wakes',
   'limit_starts',
   // The ticket had already left the start-work set when the pickup or the
@@ -249,8 +249,9 @@ export const TicketTriggerSkipReasonSchema = z.enum([
   // that assigned the agent and started nothing still has a reason on it.
   'trigger_failed',
   // Standing machine access (T4): the machine pinned to the work was offline
-  // when the wake came, so no run started and the work waits for it; or the
-  // work was over its policy's hours or spend, so it stopped instead.
+  // when the wake came, so no run started and the work waits for it. The two
+  // after it are historical only: a retired policy's hours or spend once
+  // stopped work; nothing writes them now.
   'machine_offline',
   'limit_hours',
   'limit_cost',

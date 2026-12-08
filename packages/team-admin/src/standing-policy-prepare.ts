@@ -155,7 +155,6 @@ export const prepareStandingPolicy = async (
       executorId,
       organizationId,
       requireOnline: true,
-      ticketUsd: input.limits.ticketUsd,
     })))
     refuseMachines(assessments)
     const machines = assessments.flatMap((assessment) => assessment.ok ? [assessment] : [])

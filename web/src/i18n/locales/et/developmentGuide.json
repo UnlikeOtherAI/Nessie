@@ -20,7 +20,7 @@
       "Paigalda ja logi selles arvutis sisse kodeerimisassistentidesse, mida tahad agentide kasutada — Claude Code, Codex või mõni muu käsurea tööriist — samal kontol, millena Nessie Computer töötab. macOS-is ja Linuxis vajavad terminaliseansid ka tmuxi.",
       "Nessie Computeris selles arvutis ava <strong>Ligipääs</strong> ja lisa projekti kaust jaotisse <strong>Kaustad</strong>. Claude Code, Codex ja T3 Code võivad käivituda kohe; iga muu programm küsib sinult enne arvutis.",
       "Sul peab olema projekt tööks mõeldud tahvliga. Iga projekti liige saab muuta selle tahvli seadeid.",
-      "Programmeerimisseansside seadistamisel jätke seansside arv või vooru kestus määramata, kui te seda piirata ei soovi. Varasemate seadistuste kinnitatud piirangud kehtivad seni, kuni seadistused uuesti rakendate."
+      "Programmeerimisseansside seadistamisel jätke seansside arv määramata, kui te seda piirata ei soovi. Varasemate seadistuste kinnitatud arv kehtib seni, kuni seadistused uuesti rakendate. Programmeerimisvooru ei peatata kunagi selle kestuse ega kulu tõttu."
     ]
   },
   "repositories": {

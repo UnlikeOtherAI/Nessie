@@ -130,14 +130,14 @@ const machines: StandingPolicyMachineOption[] = [
     executorId: MINIS, label: 'Minis', refusal: null,
     facts: {
       maxLiveSessionsPerOwner: 3, mergeCommands: ['git push', 'gh pr create', 'gh pr checks', 'gh pr merge'],
-      permissionMode: 'acceptEdits', rootNames: ['nessie', 'site'], turnBudgetUsd: 5, unaskedCommands: 'listed',
+      permissionMode: 'acceptEdits', rootNames: ['nessie', 'site'], unaskedCommands: 'listed',
     },
   },
   {
     executorId: STUDIO, label: 'Studio', refusal: null,
     facts: {
       maxLiveSessionsPerOwner: 3, mergeCommands: [], permissionMode: 'bypassPermissions', rootNames: ['nessie'],
-      turnBudgetUsd: 8, unaskedCommands: 'any',
+      unaskedCommands: 'any',
     },
   },
 ]

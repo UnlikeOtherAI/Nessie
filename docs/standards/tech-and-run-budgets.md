@@ -258,23 +258,22 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     wait. Each completed observation still shares the run's normal context and
     durable accounting; the model receives proportional-effort guidance.
 
-    **Ticket work** has no additional cumulative chat/tool ceiling. Its wait
-    reads for at most a minute: the agent starts or
-    steers the coding agent and ends its turn, and the turn's end wakes it
-    (T5). Around the runs sit the ticket's and the policy's own limits —
-    `wakesPerTicket` and `startsPerDay` on the trigger, `ticketHours`,
-    `ticketUsd` and `dailyUsd` on the policy (the hours are the record's
-    clock, which runs only while the work is active and owes nobody an
-    answer), a turn bounded by the machine's signed per-turn `maxBudgetUsd` —
-    enforced by the platform at every wake, by the binder, in the heartbeat
-    intake and by `ticket-work.sweep`. The coding cost counted against
-    `ticketUsd` and `dailyUsd` is what the machine itself reports for each of
-    the ticket's sessions on every heartbeat, whether or not a run reads the
-    session, and what any coding answer carries (a send, a status read, a
-    review); each is counted once. The day's spend stops only running work:
-    work that did not spend it is queued until the UTC day turns
-    ([ticket-work-machine-access.md](ticket-work-machine-access.md) →
-    "Server-side closes, limits and spend").
+    **Ticket work** has no cumulative ceiling of any kind. Its wait reads
+    for at most a minute: the agent starts or steers the coding agent and
+    ends its turn, and the turn's end wakes it (T5). Nothing stops, queues,
+    skips or refuses ticket work because of a count, a duration or a spend:
+    there is no wake or daily-start limit on a trigger, the retired standing
+    policies' `ticketHours`, `ticketUsd` and `dailyUsd` are advisory numbers
+    that no binder, heartbeat or `ticket-work.sweep` checks, and no machine
+    needs a per-turn spending cap to take the work. On the computer, Nessie
+    Computer never caps a coding turn's spend (`--max-budget-usd`) or
+    interrupts a turn for its length; its idle-provider end and the
+    30-second end of a provider that ignores a person's interrupt remain,
+    as does `maxLiveSessionsPerOwner`, a concurrency guard. Cost stays
+    metered: each ticket's `costUsd` is what the machine reports for each of
+    its sessions on every heartbeat, whether or not a run reads the session,
+    and what any coding answer carries (a send, a status read, a review);
+    each is counted once ([ticket-work-machine-access.md](ticket-work-machine-access.md)).
   - **Executor calls in one batch run in call order**, one after another; the
     batch's other tools still run in parallel beside them. A fatal executor
     call stops the ones queued behind it from dispatching (nothing claimed

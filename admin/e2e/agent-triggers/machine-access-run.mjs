@@ -15,8 +15,8 @@ import { assertNoSidewaysScroll, openPage, posted, settled, shot } from './helpe
  *   author's conversation with the Designer (and a link to it), or prepared on
  *   the page and left, with the prepare offered again;
  * - the author's setup form: a machine refused whatever is chosen, one refused
- *   until the "run any command" tick, one whose per-turn budget is over the
- *   ticket limit, the shared coding folders, and the exact prepare it posts;
+ *   until the "run any command" tick, the shared coding folders (no machine
+ *   needs a per-turn spending cap), and the exact prepare it posts;
  * - a prepare the server refuses for a machine, then the one card in the
  *   section, and its Review opening the real access-change dialog with the
  *   password field;
@@ -130,13 +130,11 @@ const setupForm = async (browser, { name, options }) => {
   await dialog.screenshot({ path: shot('machine-access-form-refused', width) })
   await option('Studio').getByRole('checkbox').uncheck()
 
-  // The per-turn budget is held to the ticket's.
+  // No per-turn spending cap is asked of a machine, whatever the ticket's spend target.
   await option('Minis').getByRole('checkbox').check()
   await dialog.getByLabel('Dollars per ticket').fill('4')
-  assert.match(await option('Minis').getByTestId('machine-refusal').innerText(),
-    /^Claude Code on Minis may spend \$5 a turn, more than the \$4 a ticket may spend\./)
-  await dialog.getByLabel('Dollars per ticket').fill('20')
   assert.equal(await option('Minis').getByTestId('machine-refusal').count(), 0)
+  await dialog.getByLabel('Dollars per ticket').fill('20')
   assert.equal(await dialog.getByRole('checkbox', { name: 'site' }).isChecked(), true, 'the folders Minis has')
   assert.equal(await prepare.isDisabled(), false)
   await assertNoSidewaysScroll(page, `${name} machine access form`)

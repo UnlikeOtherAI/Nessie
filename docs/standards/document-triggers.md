@@ -233,8 +233,9 @@ delivery's transaction:
    document (`KnowledgePage.taskId`) whose ticket has a live work record of
    **the same agent** wakes that record as a follow with reason
    `document_changed`, in its work thread, through the ticket work seam
-   (`wakeTicketWork` with a precomputed event) — so the wake counts against
-   `wakesPerTicket`, folds into a pending kickoff, and writes the thread's
+   (`wakeTicketWork` with a precomputed event) — so the wake is counted in
+   the record's `wakeCount` (an observation, never a limit), folds into a
+   pending kickoff, and writes the thread's
    "Woken:" row like any follow. The ticket trigger's own rules hold: it must
    follow `document`, and a person who can edit the board must have saved
    part of the change — an agent's or a non-editor's edit never steers ticket

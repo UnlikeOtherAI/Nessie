@@ -631,8 +631,8 @@ grants follow the existing dependency checks. See the
 workflow-guide and sidebar-discovery work.
 
 Computer facts in the guide use the same ticket-work eligibility projection as
-executor inspection. They retain pairing ownership, active capabilities,
-per-turn spending limits and online state. Ordinary computer grants use the
+executor inspection. They retain pairing ownership, active capabilities and
+online state; no machine needs a per-turn spending limit. Ordinary computer grants use the
 Allow access card; separate standing ticket policies retain their own
 verification. Signed capability reports activate automatically.
 

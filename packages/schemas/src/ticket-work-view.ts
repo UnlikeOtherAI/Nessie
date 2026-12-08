@@ -42,7 +42,7 @@ export const TicketWorkChipRecordSchema = z.object({
   lastWakeAt: TimestampSchema.nullable(),
   lastWakeReason: TicketWorkWakeReasonSchema.nullable(),
   wakeCount: z.number().int().nonnegative(),
-  /** The trigger's `limits.wakesPerTicket`; null once the trigger is gone. */
+  /** Always null: the retired `wakesPerTicket` no longer limits work, so no wake count has a ceiling. */
   wakeLimit: z.number().int().positive().nullable(),
   /**
    * The work thread, only for a viewer who may open it. Anyone else sees the
