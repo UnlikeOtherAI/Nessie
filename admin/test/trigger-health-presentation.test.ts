@@ -21,7 +21,7 @@ test('a stopped schedule explains itself from its reason code', () => {
     healthReason: 'uoa_identity_unverifiable',
     healthDetail: undefined,
   })
-  assert.match(String(message), /can no longer prove the UnlikeOtherAI identity it was created with/)
+  assert.match(String(message), /could not verify who authorised this trigger/)
   assert.match(String(message), /Reauthorise/)
 })
 

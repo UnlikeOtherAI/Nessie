@@ -1,3 +1,4 @@
+import { matchPath } from 'react-router-dom'
 import { FinanceCashAreaSchema, type FinanceCashArea } from '@nessie/schemas/finance-cash'
 import { FinanceLedgerActivityModeSchema } from '@nessie/schemas/finance-general-ledger-statements'
 
@@ -9,10 +10,32 @@ export const FINANCE_HELP_PAGES = [
   'drafts', 'draft', 'issuer', 'invoices', 'invoice', 'invoicePreparations', 'invoicePreparation',
   'credits', 'credit', 'creditPreparations', 'creditPreparation', 'settlements', 'settlement',
   'ledger', 'ledgerProposal', 'ledgerAccount', 'ledgerHistory', 'ledgerSources', 'ledgerClose', 'ledgerNewJournal',
-  'ledgerJournal',
+  'ledgerJournal', 'employee', 'ownPayslip', 'employeeReceipt', 'payroll', 'payRunStart', 'payRun',
+  'payRunCorrection', 'payEntry', 'payAmountsImport', 'payPeople', 'payPerson', 'payPeopleImport',
+  'staffPayslip', 'payTime', 'monthEnd',
   'bankConnections', 'ledgerStatements', 'ledgerStatementActivity', 'unknown',
 ] as const
 export type FinanceHelpPageId = typeof FINANCE_HELP_PAGES[number]
+
+const payrollRoutes: readonly [string, FinanceHelpPageId][] = [
+  ['/finance/live/me', 'employee'],
+  ['/finance/live/me/receipts/new', 'employeeReceipt'],
+  ['/finance/live/payroll', 'payroll'],
+  ['/finance/live/payroll/runs/new', 'payRunStart'],
+  ['/finance/live/payroll/people', 'payPeople'],
+  ['/finance/live/payroll/people/new', 'payPerson'],
+  ['/finance/live/payroll/people/import', 'payPeopleImport'],
+  ['/finance/live/payroll/time', 'payTime'],
+  ['/finance/live/month-end', 'monthEnd'],
+  ['/finance/live/me/payslips/:ownPayslipId', 'ownPayslip'],
+  ['/finance/live/me/receipts/:submissionId', 'employeeReceipt'],
+  ['/finance/live/payroll/runs/:runId', 'payRun'],
+  ['/finance/live/payroll/runs/:runId/correct', 'payRunCorrection'],
+  ['/finance/live/payroll/runs/:runId/import', 'payAmountsImport'],
+  ['/finance/live/payroll/people/:workerId', 'payPerson'],
+  ['/finance/live/payroll/payslips/:payslipId', 'staffPayslip'],
+  ['/finance/live/payroll/runs/:runId/people/:workerId', 'payEntry'],
+]
 
 type CashPages = { list: FinanceHelpPageId; record?: FinanceHelpPageId }
 const cashPages: Record<FinanceCashArea, CashPages> = {
@@ -86,6 +109,9 @@ export const financeHelpPage = (pathname: string, search = ''): FinanceHelpPageI
   const [root, live, section, ...rest] = pathname.split('/').filter(Boolean)
   if (root !== 'finance' || (live !== undefined && live !== 'live')) return 'unknown'
   if (!section) return 'home'
+  if (section === 'payroll' || section === 'me' || section === 'month-end') {
+    return payrollRoutes.find(([pattern]) => matchPath(pattern, pathname))?.[1] ?? 'unknown'
+  }
   const query = new URLSearchParams(search)
   if (section === 'cash') return cashPage(rest.at(-2) === 'edit' ? rest.slice(0, -2) : rest, query)
   if (section === 'general-ledger') return !rest.length && query.get('proposal') ? 'ledgerProposal' : ledgerPage(rest)

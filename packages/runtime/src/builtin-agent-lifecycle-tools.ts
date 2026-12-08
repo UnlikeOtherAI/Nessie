@@ -15,8 +15,7 @@ export const AGENT_TRIGGER_CONFIG_PROSE = [
 const LIFECYCLE_TOOL_INPUTS: Array<[string, string, string, string[]]> = [
   ['agent_unbind_channel', 'Unbind Agent', 'Remove an agent from a channel.', ['agentId', 'channelId']],
   ['agent_trigger_list', 'List Agent Triggers',
-    'List team-wide triggers and, in your private conversation, your own private triggers. '
-    + 'Each result includes its visibility and a link whose last segment is its triggerId.', ['agentId']],
+    'List team triggers and, in a private conversation, your own private triggers.', ['agentId']],
   ['agent_trigger_update', 'Update Agent Trigger',
     'Update a trigger’s name, description, visibility, config, or running state.', ['triggerId']],
   ['agent_trigger_delete', 'Delete Agent Trigger', 'Delete a trigger that has no delivery history.', ['triggerId']],
@@ -36,6 +35,9 @@ export const LIFECYCLE_TOOL_DEFINITIONS: BuiltinToolDefinition[] =
   parameters: { type: 'object' as const, properties: Object.fromEntries(required.map((key) => [key, { type: 'string' }])), required },
   safe: id === 'agent_trigger_list',
 }))
+
+const listLifecycleTool = LIFECYCLE_TOOL_DEFINITIONS.find((tool) => tool.id === 'agent_trigger_list')!
+listLifecycleTool.description += ' Each result includes its visibility and a link whose last segment is its triggerId.'
 
 const updateLifecycleTool = LIFECYCLE_TOOL_DEFINITIONS.find((tool) => tool.id === 'agent_trigger_update')!
 // Trigger lifecycle verbs share the operator arm and its live-person scopes.
