@@ -4,7 +4,7 @@
     "agentHasNoComputer": "Mit Nessie Computer können von Ihnen genehmigte Agents die Ordner, Programme und KI nutzen, die Sie auf einem von Ihnen kontrollierten Computer bereitstellen.",
     "daemon": "Installieren Sie die App auf dem Rechner, auf dem die Arbeit stattfindet, und verbinden Sie ihn mit Ihrem Nessie-Team. Die App stellt die Verbindung zu Nessie über das Internet her.",
     "isNot": "Sie bestimmen, was das Team auf diesem Rechner verwenden darf. Beginnen Sie mit den für die Arbeit erforderlichen Ordnern und Programmen.",
-    "development": "Um einem Computer Programmierarbeit zu geben – Tickets, die ein Agent übernimmt, sowie Claude-Code- und Codex-Sitzungen, die Sie in Dev beobachten und beantworten – siehe <development>Entwicklung</development>. Damit Ihre Agenten von dort aus KI nutzen können – Codex, Claude Code oder ein Modell, das Sie selbst hosten –, siehe <localModels>KI-Modelle auf Ihren eigenen Computern</localModels>.",
+    "development": "Um einem Computer Programmierarbeit zu geben – Tickets, die ein Agent entwickelt und die Sie in Dev verfolgen, und die Coding-Sitzungen auf Ihren Computern –, siehe <development>Entwicklung</development>. Damit Ihre Agenten von dort aus KI nutzen können – Codex, Claude Code oder ein Modell, das Sie selbst hosten –, siehe <localModels>KI-Modelle auf Ihren eigenen Computern</localModels>.",
     "owner": {
       "heading": "Wer einen Computer nutzen darf",
       "intro": "Ein Computer gehört der Person, die ihn verbunden hat, und zunächst gehört er nur ihr. Sie oder jemand, den sie zum Administrator macht, entscheidet auf dem Tab <strong>Personen</strong> des Computers, wer ihn sonst nutzen darf, und auf dem Tab <strong>Agenten</strong>, welche Agenten.",

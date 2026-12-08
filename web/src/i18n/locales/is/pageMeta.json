@@ -205,12 +205,17 @@
     "development": {
       "navLabel": "Hugbúnaðarþróun",
       "title": "Hugbúnaðarþróun með tæknistjóra-umboðsmanni og eigin tölvum",
-      "summary": "Umboðsmaður skrifar verkbeiðnir og útfærir þær á tölvunum þínum með Claude Code eða Codex; þú svarar hverri kóðunarlotu í Dev."
+      "summary": "Umboðsmaður skrifar verkmiðana og þróar þá á þínum eigin vélum í gegnum T3 Code eða Nessie Computer, og Dev fylgist með hverjum verkmiða, þeim sem þarfnast þín fyrst."
     },
     "developmentGuide": {
       "navLabel": "Þróun",
       "title": "Þróun",
-      "summary": "Settu upp tæknistjóra-umboðsmanninn, sendu verkbeiðnir í tölvurnar þínar og fylgstu með kóðunarlotum og svaraðu þeim í Dev."
+      "summary": "Settu upp CTO-umboðsmanninn, sendu verkmiða í tölvurnar þínar og fylgstu með og svaraðu vinnunni í Dev og T3 Code."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: verkmiðar, forritunarlotur og vélar",
+      "summary": "Fylgstu með verkmiðunum sem umboðsmenn þróa, lestu hvað hver forritunarlota gerði og ákveddu hvar vinnan keyrir og hve miklu hver vél tekur við."
     },
     "localAi": {
       "navLabel": "Þín eigin gervigreindarlíkön",

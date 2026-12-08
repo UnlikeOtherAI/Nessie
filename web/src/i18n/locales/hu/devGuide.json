@@ -1,0 +1,238 @@
+{
+  "purpose": {
+    "title": "Mire való",
+    "text": "A Dev egy helyen mutatja a csapat szoftverfejlesztését: mely jegyeket fejlesztik az ügynökök, melyek várnak Önre, mit végzett el az egyes kódolási munkamenet, és mely gépek tudnak még munkát vállalni. Ön dönti el, hol futhat egy jegy, mikor érhető el egy-egy gép, és hány munkamenetet vállal egyszerre, és egy gépen bármikor leállíthat minden munkát."
+  },
+  "where": {
+    "title": "Hol található",
+    "items": [
+      "Nyissa meg a <strong>Dev</strong> részt a fő oldalsávban, a <strong>Projektek</strong> alatt. A <strong>Munka</strong> oldalon nyílik meg.",
+      "A Dev menüjében három oldal van, a <strong>Munka</strong>, a <strong>Gépek</strong> és a <strong>Hibás CI</strong>, utánuk az <strong>Önre vár</strong> és a <strong>Folyamatban lévő jegyek</strong>, jegyenként egy sorral. Ezek után a számítógépein futó kódolási munkamenetek következnek.",
+      "Telefonon a Dev a menüjével nyílik meg. Ott válassza a <strong>Munka</strong> oldalt vagy egy jegyet.",
+      "Egy gép saját oldala a <strong>Gépek</strong> oldalon lévő sorából nyílik meg. A <strong>Megfigyelés</strong>, a <strong>Számítógép munkamenetei</strong> és az <strong>Elérhetőség</strong> lap található rajta, felül pedig a <strong>Minden munka szüneteltetése</strong>."
+    ]
+  },
+  "before": {
+    "title": "Mielőtt elkezdi",
+    "items": [
+      "Legalább egy számítógépen fut a <strong>Nessie Computer</strong>, és csatlakozik a csapatához. A <setup>beállítási útmutató</setup> végigvezeti ezen. Addig a Munka és a Gépek oldal azt mutatja, hogyan csatlakoztathat egyet.",
+      "Egy ügynök jegyeken dolgozik, például egy CTO-ügynök jegymunkafolyamattal. A <development>Fejlesztés</development> elmagyarázza, hogyan állítsa be.",
+      "Hogy az ügynökök a T3 Code-on keresztül dolgozzanak, minden fejlesztő a saját T3 Code-ját csatlakoztatja. Lásd lent: <connect>A T3 Code csatlakoztatása</connect>."
+    ]
+  },
+  "t3": {
+    "title": "Mi a T3 Code",
+    "intro": "A T3 Code nyílt forráskódú alkalmazás, amely kódoló ügynököket, például a Claude Code-ot és a Codexet futtatja a fejlesztő saját gépén. Minden feladatrész egy szálként fut: beszélgetés egy kódoló ügynökkel egy projektmappában. A T3 Code-nak asztali, webes és telefonos alkalmazása is van, így a fejlesztő bárhonnan követheti a szálait és válaszolhat rájuk.",
+    "items": [
+      "<strong>Minden fejlesztő maga telepíti és maga jelentkezik be.</strong> A Nessie nem telepíti a T3 Code-ot, nem tartalmazza egyetlen részét sem, és nem is helyettesíti.",
+      "<strong>A Nessie kívülről, alkalmazásként csatlakozik hozzá</strong>, és csak akkor, ha a fejlesztő úgy dönt. A fejlesztő a T3 Code-ban hagyja jóvá a kapcsolatot, és ott vissza is vonhatja.",
+      "<strong>A Nessie által egy jegyhez indított szál közönséges T3 Code-szál.</strong> Megjelenik a T3 Code saját alkalmazásaiban a fejlesztő többi szála mellett.",
+      "<strong>A szálakra a T3 Code-ban válaszol, és ott irányítja őket.</strong> A Dev csak olvasható módon mutatja, mit végzett egy szál, és a <strong>Megnyitás a T3 Code-ban</strong> gombbal nyitja meg a T3 Code-ban.",
+      "<strong>A Nessie csak azokat a szálakat olvassa, amelyeket jegyekhez indított.</strong> A fejlesztő többi T3 Code-szálát a Nessie soha nem listázza és nem olvassa."
+    ],
+    "native": "A Nessie Computer által futtatott kódolási munkamenetek a megszokott módon működnek: ugyanazokban a listákban jelennek meg, és a tulajdonosuk a saját oldalukon, a Devben válaszol rájuk."
+  },
+  "work": {
+    "title": "Nézze meg, mely jegyeket fejlesztik",
+    "intro": "A <strong>Munka</strong> az ügynökök által fejlesztett jegyeket sorolja fel, elöl az Önre várókat.",
+    "steps": [
+      "Nyissa meg a <strong>Dev → Munka</strong> oldalt. A <strong>Folyamatban</strong> van kiválasztva. A <strong>Kész</strong> választásával a befejezett fejlesztésű jegyeket látja.",
+      "Olvassa el az egyes sorokat: a jegy kulcsát, projektjét és címét; a <strong>Szakaszt</strong> és alatta, miért ott tart; hogy ki <strong>Dolgozik rajta</strong>, a munkamenetek számával és a géppel; valamint a <strong>Pull request</strong> oszlopot az ellenőrzések állapotával.",
+      "Nézze meg a menüben az <strong>Önre vár</strong> részt, vagy a listában az <strong>Önre vár</strong> szakaszt. Ezek a jegyek olyan válaszra várnak, amelyet csak Ön adhat meg.",
+      "Nyisson meg egy sort, hogy lássa az adott jegy fejlesztését."
+    ],
+    "allSessions": "A lista alatt a <strong>Minden kódolási munkamenet</strong> az összes olyan kódolási munkamenetet mutatja az Ön által elérhető számítógépeken, a jegy nélkül indítottakat is.",
+    "figure": {
+      "alt": "A Dev Munka oldala: jegylista a szakasszal, a rajtuk dolgozó ügynökkel és munkamenetekkel, valamint a pull requesttel. A felül lévő két jegy Önre vár jelölést kapott.",
+      "caption": "A Munka a fejlesztés alatt álló jegyeket sorolja fel. Az Önre váró jegyek vannak elöl."
+    }
+  },
+  "ticket": {
+    "title": "Nyisson meg egy jegyet, és olvassa el, mit végzett egy munkamenet",
+    "steps": [
+      "Nyissa meg a jegyet a <strong>Munka</strong> oldalról vagy a Dev menüjéből.",
+      "Ha egy munkamenet Önre vár, felül értesítés jelzi. T3 Code-munkamenetnél nyomja meg a <strong>Válasz a T3 Code-ban</strong> gombot, és ott válaszoljon. Nessie Computer-munkamenetnél a <strong>Megválaszolás</strong> gombbal a Devben, a munkamenet oldalán válaszolhat.",
+      "A <strong>Dolgoznak rajta</strong> alatt minden sor egy kódolási munkamenet: <strong>Fő munkamenet</strong>, <strong>Ellenőrző munkamenet</strong> vagy <strong>Segéd-munkamenet</strong>, az állapotával, gépével és modelljével.",
+      "Nyisson meg egy T3 Code-munkamenetet, hogy lássa, mit végzett: az utasításait, az ügynök üzeneteit és minden futtatott eszközt, az eredményhez a <strong>Kimenet megjelenítése</strong> gombbal. A régebbi lépésekhez nyomja meg a <strong>Korábbiak megjelenítése</strong> gombot.",
+      "Ha válaszolni szeretne a munkamenetnek vagy irányt váltana, nyomja meg a <strong>Megnyitás a T3 Code-ban</strong> gombot.",
+      "Alul a <strong>Mi történt</strong> a jegy eseményeit sorolja fel, a legújabbal kezdve. Felül a <strong>Jegy megnyitása</strong> és a <strong>Munkabeszélgetés megnyitása</strong> a jegyhez viszi a tábláján, illetve az ügynök róla szóló beszélgetéséhez."
+    ],
+    "readOnly": "A munkamenet oldala a Devben feljegyzés. Amit ott tesz, nem jut el a munkamenethez; a T3 Code-ban válaszol rá.",
+    "figure": {
+      "alt": "Egy jegy oldala a Devben: értesítés, hogy egy munkamenet jóváhagyásra vár, Válasz a T3 Code-ban gombbal, a rajta dolgozó munkamenet és azon gépek listája, amelyek futtathatnák.",
+      "caption": "Jóváhagyásra váró jegy. A választ a T3 Code-ban adja meg."
+    },
+    "log": {
+      "alt": "Egy T3 Code-munkamenet naplója a Devben: utasítások, ügynöküzenetek és parancsok Kész, Sikertelen és Fut állapottal, valamint Megnyitás a T3 Code-ban gomb.",
+      "caption": "A munkamenet naplója csak olvasható. Ha válaszolni szeretne, nyissa meg a T3 Code-ban."
+    }
+  },
+  "placement": {
+    "title": "Válassza ki, hol fusson egy jegy",
+    "intro": "Alapértelmezés szerint az ügynök bármelyik gépet kiválaszthatja, amely vállalni tudja a munkát. Ezt a jegy oldalán, a <strong>Hol fut</strong> résznél szűkítheti.",
+    "steps": [
+      "Nyissa meg a jegyet a Devben, és görgessen a <strong>Hol fut</strong> részhez.",
+      "Ha platformot szeretne megkövetelni, válassza ki a <strong>Szükséges platform</strong> alatt: macOS, Windows vagy Linux.",
+      "Ha csak egy gépet szeretne használni, válassza ki a <strong>Csak ezen fusson</strong> alatt. A kiválasztott gép felülírja a platformot. A <strong>Bármelyik gép, amely vállalni tudja</strong> választásával visszaadja a döntést az ügynöknek.",
+      "Olvassa el az alatta lévő táblázatot: gépenként a foglalt <strong>Kódolási munkamenetek</strong> számát és azt, hogy <strong>Most vállalni tudja-e</strong>. Ha nem, mellette az ok, és ha ismert, a változás időpontja."
+    ],
+    "rules": "Az ügynökök csak olyan gépen kezdenek munkát, amely vállalni tudja. Ha a választott gép offline vagy megtelt, a jegy vár rá; nem kerül át másik gépre. Azt, hogy hol fusson, csak az módosíthatja, aki szerkesztheti a jegy tábláját."
+  },
+  "machines": {
+    "title": "Olvassa a Gépek oldalt",
+    "intro": "A <strong>Gépek</strong> arra felel, hová kerülhet most munka. A <strong>Kapacitás</strong> csoportokba rendezi a gépeket:",
+    "groups": [
+      "<strong>Csapatgépek:</strong> a csapat munkájára fenntartott gépek. A jegyek először ide kerülnek.",
+      "<strong>Az Ön számítógépei:</strong> a saját munkája az első. Csapatjegyeket csak akkor vállalnak, ha kölcsönadja őket.",
+      "<strong>Önnel megosztva:</strong> mások számítógépei, amelyeket használhat."
+    ],
+    "columns": "Minden sor mutatja, hány <strong>Kódolási munkamenet</strong> fut a gép által engedélyezettből (<strong>6-ból 4 foglalt</strong>), alatta pedig, hogy <strong>Vállal munkát</strong>, vagy miért nem; futhatnak-e <strong>Buildek</strong>; valamint a <strong>Terhelést</strong>, a processzort és a memóriát. A terhelést az oldal nyitva tartása alatt olvassa; a <strong>Nincs adat</strong> azt jelenti, hogy a gép az elmúlt 30 másodpercben nem jelentkezett, gyakran azért, mert offline. Az <strong>Élő terhelés</strong> választásával minden gép élő adatait látja.",
+    "t3": "Alul a <strong>T3 Code</strong> rész felsorolja a Dev által használt T3 Code-kapcsolatokat, hogy <strong>Csatlakozva</strong> van-e mindegyik, és melyik számítógépen <strong>Fut</strong>.",
+    "figure": {
+      "alt": "A Dev Gépek oldala: csapatgépek, az Ön számítógépei és az Önnel megosztott számítógépek, mindegyiknél a foglalt kódolási munkamenetek, a buildek és a terhelés, majd a T3 Code-kapcsolatok.",
+      "caption": "A Kapacitás mutatja, mennyi fut az egyes gépeken, és miért nem vállal valamelyik munkát."
+    }
+  },
+  "availability": {
+    "title": "Állítsa be, mikor és mennyit dolgozzon egy gép",
+    "intro": "Nyissa meg a gépet a <strong>Gépek</strong> oldalról, és válassza az <strong>Elérhetőség</strong> lapot. A módosítások menet közben mentődnek.",
+    "steps": [
+      "A <strong>Milyen gép ez</strong> alatt válassza a <strong>Személyes számítógép</strong> (a tulajdonos munkája az első) vagy a <strong>Csapatgép</strong> (a csapat munkájára fenntartva; a jegyek először ide kerülnek) lehetőséget.",
+      "A <strong>Kódolási munkamenetek</strong> alatt az <strong>Az ügynökök itt dolgozhatnak jegyeken</strong> kapcsoló be- vagy kikapcsolja a jegyeken végzett munkát.",
+      "A <strong>Mikor</strong> alatt válassza a <strong>Bármikor</strong>, a <strong>Csak ezekben az órákban</strong> vagy az <strong>Ezeken az órákon kívül</strong> lehetőséget, majd jelölje be a napokat, adja meg napi időpontjaikat és az <strong>Időzónát</strong>. Ha egy munkahelyi gépet éjjel és hétvégén szeretne használni, válassza az <strong>Ezeken az órákon kívül</strong> lehetőséget, és adja meg a munkaidejét.",
+      "A <strong>Hány egyszerre</strong> alatt állítsa be az <strong>Egyidejű munkamenetek</strong> értékét: a gépen együtt futó kódolási munkamenetek legnagyobb számát, a segédeket is beleértve.",
+      "Személyes számítógépen kapcsolja be a <strong>Kölcsönadás a csapatnak</strong> kapcsolót, hogy a fenti órákban csapatjegyek futhassanak rajta.",
+      "A <strong>Buildek</strong> alatt a <strong>Buildek futhatnak ezen a gépen</strong> kapcsoló és a saját órái döntik el, futhatnak-e ott a csapat buildjei és tesztjei."
+    ],
+    "rules": "Amikor az órák lejárnak, semmi új nem indul; a már futó munka befejeződik. Az <strong>Egyidejű munkamenetek</strong> értékén felüli indítást a rendszer elutasítja, így a gép nem terhelhető túl. A kölcsönadás soha nem akadályozza a saját munkáját. Ezeket a beállításokat csak az módosíthatja, aki a számítógépet csatlakoztatta, akinek adminisztrátori hozzáférése van hozzá, vagy csapatgépnél a csapat adminisztrátora.",
+    "figure": {
+      "alt": "Egy számítógép Elérhetőség lapja: személyes számítógép kiválasztva, kódolási munkamenetek bekapcsolva a hétfőtől péntekig 08:00–18:00 közötti időn kívül, Europe/Prague időzónában, egyszerre két munkamenet, a Kölcsönadás a csapatnak kikapcsolva, a buildek kikapcsolva.",
+      "caption": "Személyes számítógép, amely munkaidőn kívül, egyszerre kettő kódolási munkamenetet vállal."
+    }
+  },
+  "pause": {
+    "title": "Minden munka szüneteltetése egy gépen",
+    "intro": "Akkor használja, ha egy gépnek azonnal le kell állnia: vissza kell kapnia, valami elromlik, vagy éppen elköltöztetik.",
+    "steps": [
+      "Nyissa meg a gépet a <strong>Gépek</strong> oldalról.",
+      "Felül nyomja meg a <strong>Minden munka szüneteltetése</strong> gombot, és válassza az <strong>1 órára</strong>, a <strong>Holnap 08:00-ig</strong> vagy az <strong>Amíg folytatom</strong> lehetőséget.",
+      "A futó lépések leállnak. A munkamenetek és mappáik megmaradnak. Az oldal megmutatja, ki és meddig szüneteltette a gépet, például: „Marta szüneteltetett minden munkát ezen a gépen 2026. dec. 7. 11:00-ig.”, a gép a Gépek oldalon <strong>Szüneteltetve</strong> állapotot mutat, a jegyei pedig a Munka oldalon <strong>Szüneteltetve</strong> állapotban vannak.",
+      "Az újraindításhoz nyomja meg a <strong>Munka folytatása</strong> gombot. A határidős szüneteltetés magától is véget ér."
+    ],
+    "rules": "Szüneteltetni az tud, aki módosíthatja a gép elérhetőségét. Ez a szüneteltetés független a Nessie Computer saját menüjében, a számítógépen lévő <strong>Szüneteltetés</strong> funkciótól, amelyet a Dev <strong>Szüneteltetve a számítógépen</strong> felirattal mutat, valamint az Admin › Számítógépek <strong>Ideiglenes kikapcsolás</strong> funkciójától, amely <strong>Kikapcsolva</strong> felirattal jelenik meg.",
+    "figure": {
+      "alt": "Egy gép oldala értesítéssel, hogy Marta minden munkát szüneteltetett rajta 2026. dec. 7. 11:00-ig, a futó lépések leálltak, a munkamenetek megmaradtak, és Munka folytatása gomb.",
+      "caption": "A szüneteltetett gép megmutatja, ki és meddig szüneteltette."
+    },
+    "agents": "Egy ügynök mindig szüneteltetheti a saját maga indította kódolási munkamenetet. Ha engedni szeretné, hogy egy ügynök egy gépen minden munkát szüneteltessen és folytasson, nyissa meg a számítógépet az <strong>Admin › Számítógépek</strong> alatt, válassza az <strong>Ügynökök</strong> lapot, és kapcsolja be az ügynök mellett a <strong>Szüneteltethet minden munkát</strong> kapcsolót. A kapcsoló akkor jelenik meg, ha az ügynök használhatja a számítógépet."
+  },
+  "connect": {
+    "title": "A T3 Code csatlakoztatása",
+    "intro": "Minden fejlesztő egyszer végzi el ezt a saját T3 Code-jához. Telepített és bejelentkezett T3 Code kell a gépén, és az a gép Nessie Computerrel csatlakozzon a Nessie-hez.",
+    "steps": [
+      "Az adott gépen a T3 Code-ban nyissa meg a <strong>Beállítások → Megosztás és hozzáférés</strong> részt, és kapcsolja be a <strong>T3 Connect</strong> funkciót, hogy a Nessie az interneten elérje. Parancssoros gazdagépen futtassa a <code>t3 up</code> parancsot, és válassza a T3 Connectet.",
+      "Másolja ki a környezet címét: a T3 Code-ban a <strong>Beállítások → Környezetek</strong> alatt nyissa meg a környezet menüjét, és válassza az <strong>MCP URL másolása</strong> lehetőséget. A Nessie-nek a gazdagépnév kell, a <code>https://</code> és a <code>/mcp</code> nélkül.",
+      "A Nessie-ben nyissa meg a <strong>Dev → Gépek</strong> oldalt, és a <strong>T3 Code</strong> részben nyomja meg a <strong>T3 Code csatlakoztatása</strong> gombot. A T3 Code az <strong>Admin › Alkalmazások és kapcsolatok</strong> alatt nyílik meg. Írja be a gazdagépnevet, és csatlakozzon.",
+      "A T3 Code megnyit egy bejelentkezési oldalt, amely a Nessie-t nevezi meg. Hagyja jóvá a <strong>Beállítások → Megosztás és hozzáférés</strong> alatti párosítási kóddal, vagy egy már bejelentkezett böngészőből. Válassza a <strong>Felügyelt</strong> vagy egy több hozzáférést adó módot: a <strong>Csak olvasás</strong> nem engedi, hogy a Nessie szálakat indítson.",
+      "Visszatérve a <strong>Dev → Gépek</strong> oldalra, a T3 Code rész jelzi, hogy a T3 Code csatlakozik, de a Dev még nem használja. Nyomja meg a <strong>Használat a Devhez</strong> gombot.",
+      "Az <strong>Ezen fut</strong> alatt válassza ki a számítógépet, amelyen a T3 Code fut. Ezután annak a gépnek az órái, munkamenet-korlátja és szüneteltetése érvényes az ügynökök által ott indított szálakra.",
+      "Válassza ki, mely ügynökök használhatják: az <strong>Admin › Alkalmazások és kapcsolatok</strong> alatt nyissa meg a saját T3 Code-ját, és kapcsolja be az ügynököket a <strong>Hozzáféréssel rendelkező ügynökök</strong> alatt. A Gépek oldal T3 Code része ezután felsorolja őket."
+    ],
+    "states": "A <strong>Kapcsolat</strong> oszlop értéke <strong>Csatlakozva</strong>, <strong>Nem válaszol</strong> (ellenőrizze, fut-e a T3 Code azon a gépen) vagy <strong>Kijelentkezve</strong> (csatlakoztassa újra). A T3 Code bejelentkezése a Nessie számára 30 napig érvényes; utána csatlakoztassa újra. A Nessie hozzáférését a T3 Code-ban a <strong>Beállítások → Megosztás és hozzáférés</strong> alatt vonhatja vissza.",
+    "who": "Csak Ön látja a T3 Code-ja projektjeit, és csak Ön módosíthatja, hol fut. A csapat többi tagja azt látja, csatlakozik-e, és mely ügynökök használhatják.",
+    "agentPicks": "Az ügynöknek ennyi elég. Látja, mely számítógépeken fut az Ön T3 Code-ja és milyen projektek vannak benne, és maga választja ki minden jegyhez a projektet; projektet vagy címet nem kell megadnia neki."
+  },
+  "words": {
+    "title": "Mit jelentenek a szavak",
+    "headers": {
+      "word": "A képernyőn",
+      "meaning": "Jelentése"
+    },
+    "rows": [
+      {
+        "word": "Indulásra vár",
+        "meaning": "Még egy munkamenet sem dolgozik a jegyen. Az alatta lévő sor megmondja, miért: <strong>Sorban áll</strong>, <strong>Gépre vár</strong>, <strong>Valaki válaszára vár</strong>, vagy mi akadályozza a gépét abban, hogy vállalja, például <strong>Nincs szabad hely a gépén</strong>."
+      },
+      {
+        "word": "Folyamatban",
+        "meaning": "Egy munkamenet dolgozik a jegyen."
+      },
+      {
+        "word": "Önre vár",
+        "meaning": "Egy munkamenet olyan válaszra vár, amelyet csak Ön adhat: <strong>Jóváhagyásra vár</strong>, <strong>Kérdése van</strong> vagy <strong>Titkos adatot kér</strong>."
+      },
+      {
+        "word": "Ellenőrzés alatt",
+        "meaning": "Egy ellenőrző munkamenet vizsgálja a munkát, vagy a jegy a tábláján ellenőrzés alatt van."
+      },
+      {
+        "word": "Ellenőrzések egyesítés előtt",
+        "meaning": "Nyitva van egy pull request, vagy <strong>Egyesítve; kész jelölésre vár</strong>."
+      },
+      {
+        "word": "Szüneteltetve",
+        "meaning": "A jegy gépén minden munka szünetel."
+      },
+      {
+        "word": "Elakadt",
+        "meaning": "Valami leállította a munkát: <strong>Egy munkamenet meghiúsult</strong>, <strong>A munka meghiúsult</strong>, <strong>A pull request ellenőrzései hibásak</strong> vagy <strong>Az egyesítés fel van függesztve</strong>."
+      },
+      {
+        "word": "Kész",
+        "meaning": "A jegy fejlesztése befejeződött, vagy a jegy <strong>Visszavonva</strong>."
+      },
+      {
+        "word": "Nincs szabad hely",
+        "meaning": "A gépen már annyi munkamenet fut, amennyit az <strong>Egyidejű munkamenetek</strong> enged."
+      },
+      {
+        "word": "Az óráin kívül",
+        "meaning": "A gép elérhetőségi órái most nem engednek új munkát. A mellette lévő idő mutatja, mikor változik ez."
+      },
+      {
+        "word": "Nincs kölcsönadva a csapatnak",
+        "meaning": "Személyes számítógép, amelynek tulajdonosa nem kapcsolta be a <strong>Kölcsönadás a csapatnak</strong> kapcsolót."
+      },
+      {
+        "word": "Nem megfelelő platform",
+        "meaning": "A jegynek más platform kell, mint amilyen ennek a gépnek van."
+      },
+      {
+        "word": "Minden munka szüneteltetve",
+        "meaning": "Valaki megnyomta a gépen a <strong>Minden munka szüneteltetése</strong> gombot."
+      },
+      {
+        "word": "Szüneteltetve a számítógépen",
+        "meaning": "A tulajdonos magán a gépen szüneteltette a Nessie Computert."
+      },
+      {
+        "word": "Kikapcsolva",
+        "meaning": "A számítógép ki van kapcsolva az Admin › Számítógépek alatt."
+      },
+      {
+        "word": "Offline",
+        "meaning": "A számítógép alvó állapotban van, vagy a Nessie Computer nem fut."
+      },
+      {
+        "word": "Az ügynök nem használhatja",
+        "meaning": "Az ügynök nem kapta meg ezt a gépet. Kapcsolja be a számítógép <strong>Ügynökök</strong> lapján az Admin › Számítógépek alatt."
+      },
+      {
+        "word": "Másik gép van kiválasztva",
+        "meaning": "A jegy a <strong>Hol fut</strong> alatt úgy van beállítva, hogy csak egy másik gépen fusson."
+      }
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "<strong>Minden csapat önálló.</strong> A Dev csak a kiválasztott csapat jegyeit, gépeit és T3 Code-kapcsolatait mutatja.",
+      "<strong>Ki látja egy munkamenet naplóját.</strong> Aki olvashat egy jegyet, olvashatja a rajta dolgozó T3 Code-munkamenetek naplóit is.",
+      "<strong>A személyes számítógépek privátak maradnak.</strong> Mások látják egy személyes gép kapacitását, de azt nem, mi fut rajta.",
+      "<strong>A korlát kemény korlát.</strong> Az ügynökök nem indíthatnak egy gépen több munkamenetet, mint amennyit az <strong>Egyidejű munkamenetek</strong> enged, bármit döntsenek is.",
+      "<strong>A munka nem vándorol magától.</strong> Ha egy gép felszabadul, a Nessie még nem adja neki automatikusan a következő várakozó jegyet; az ügynök akkor kezd dolgozni, amikor legközelebb ránéz a jegyre.",
+      "<strong>A T3 Code használatát és költségeit</strong> a Nessie nem mutatja. A kódoló alkalmazásokból a Nessie Computer által kiolvasott keret az <strong>Élő terhelés</strong> alatt látható."
+    ],
+    "more": "Az ügynökök és jegymunkafolyamatok beállításához lásd: <development>Fejlesztés</development>. Magukról a számítógépekről lásd: <computers>Nessie Computer</computers>."
+  }
+}

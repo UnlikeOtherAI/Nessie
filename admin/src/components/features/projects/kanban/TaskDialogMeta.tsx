@@ -17,6 +17,9 @@ import { useAgents } from '../../../../facades/agents/queries'
 import { useTaskFields } from '../../../../facades/task-fields/hooks'
 import { type TaskRecord, useTaskAssignees } from '../../../../facades/tasks/hooks'
 import { TicketWorkChip } from '../../ticket-work/TicketWorkChip'
+import { devTicketPath } from '../../dev/work/DevWorkTable'
+import { useTeamInterface } from '../../../../facades/team/interface'
+import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { RemotePersonPill } from './RemotePersonPill'
 import type { PatchTaskDraft, TaskDraft } from './task-dialog-draft'
 import { TaskDestinationFields } from './TaskDestinationFields'
@@ -83,6 +86,8 @@ export const TaskDialogMeta = ({
   taskColumnId,
 }: TaskDialogMetaProps) => {
   const { t } = useTranslation('projects')
+  const openRoute = useOpenRoute()
+  const teamInterface = useTeamInterface()
   const { data: assignees = [] } = useTaskAssignees()
   const { data: agents = [] } = useAgents()
   const { data: fieldDefinitions = [] } = useTaskFields(fieldsProjectId ?? undefined)
@@ -164,6 +169,15 @@ export const TaskDialogMeta = ({
         }
         return () => changeAssignee({ id: agentId, kind: 'agent' })
       }} /> : null}
+      {/* Where its code is being written, and which machine may write it. */}
+      {isEdit && task && teamInterface !== 'family' ? (
+        <div>
+          <button className="admin-button admin-button-secondary min-h-11" data-testid="task-open-in-dev"
+            type="button" onClick={() => { onLeave(); openRoute(devTicketPath(task.id)) }}>
+            {t('taskDialog.openInDev')}
+          </button>
+        </div>
+      ) : null}
 
       {/* What the ticket is on its home board: that board's types only. The
           Create menu's ticket has no board until one is chosen, and waits. */}

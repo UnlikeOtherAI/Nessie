@@ -52,6 +52,11 @@
       "title": "CRM a všetky zákaznícke kanály zdieľané s vašimi agentmi",
       "summary": "Jedno CRM pre ľudí aj agentov, s chatom na webe, textovými správami, Facebookom, Instagramom, zdieľanými schránkami, newslettermi a sociálnymi sieťami."
     },
+    "teamFinance": {
+      "navLabel": "Financie tímu",
+      "title": "Veďte účtovníctvo tímu s Nessie Finance",
+      "summary": "Zistite, koľko vám zákazník ešte dlhuje, nájdite doklad k výdavku a skontrolujte účtovné záznamy voči bankovému výpisu."
+    },
     "employees": {
       "navLabel": "Digitálni zamestnanci",
       "title": "Digitálni zamestnanci priamo vo vašom softvéri",
@@ -197,11 +202,6 @@
       "title": "Synchronizácia dokumentov s počítačom",
       "summary": "Udržiavajte obojstranne synchronizovanú kópiu tímových dokumentov v priečinku na vlastnom počítači."
     },
-    "teamFinance": {
-      "navLabel": "Financie tímu",
-      "title": "Veďte účtovníctvo tímu s Nessie Finance",
-      "summary": "Zistite, koľko vám zákazník ešte dlhuje, nájdite doklad k výdavku a skontrolujte účtovné záznamy voči bankovému výpisu."
-    },
     "sharedDocuments": {
       "navLabel": "Zdieľané dokumenty",
       "title": "Zdieľané dokumenty na spoluprácu s agentmi",
@@ -210,12 +210,17 @@
     "development": {
       "navLabel": "Vývoj softvéru",
       "title": "Vývoj softvéru s agentom CTO a vlastnými počítačmi",
-      "summary": "Agent pripraví úlohy a vytvorí ich na vašich počítačoch pomocou Claude Code alebo Codex. Každú programovaciu reláciu vybavíte v sekcii Dev."
+      "summary": "Agent napíše tikety a vyvíja ich na vašich vlastných strojoch cez T3 Code alebo Nessie Computer a Dev sleduje každý tiket, ako prvé tie, ktoré potrebujú vás."
     },
     "developmentGuide": {
       "navLabel": "Vývoj",
       "title": "Vývoj",
-      "summary": "Nastavte agenta CTO, posielajte úlohy do svojich počítačov a sledujte programovacie relácie v sekcii Dev aj na ne odpovedajte."
+      "summary": "Nastavte agenta CTO, posielajte tikety do svojich počítačov a prácu sledujte a odpovedajte na ňu v Dev a T3 Code."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: tikety, programátorské relácie a stroje",
+      "summary": "Sledujte tikety, ktoré agenti vyvíjajú, čítajte, čo urobila každá programátorská relácia, a rozhodujte, kde práca beží a koľko jej ktorý stroj prijme."
     },
     "localAi": {
       "navLabel": "Vaše vlastné modely AI",

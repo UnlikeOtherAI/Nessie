@@ -52,6 +52,11 @@
       "title": "CRM in vsi komunikacijski kanali za stranke, deljeni z vašimi agenti",
       "summary": "En CRM za ljudi in agente, s klepetom na spletnem mestu, besedilnimi sporočili, Facebookom, Instagramom, skupnimi poštnimi predali, e-novicami in družbenimi omrežji."
     },
+    "teamFinance": {
+      "navLabel": "Finance ekipe",
+      "title": "Vodite knjige ekipe z Nessie Finance",
+      "summary": "Poglejte, koliko stranka še dolguje, poiščite potrdilo za strošek in preverite knjige z bančnim izpiskom."
+    },
     "employees": {
       "navLabel": "Digitalni zaposleni",
       "title": "Digitalni zaposleni, znotraj vaše lastne programske opreme",
@@ -205,12 +210,17 @@
     "development": {
       "navLabel": "Razvoj programske opreme",
       "title": "Razvoj programske opreme z agentom CTO in vašimi računalniki",
-      "summary": "Agent napiše naloge in jih zgradi na vaših računalnikih s Claude Codeom ali Codexom, vsako sejo kodiranja pa odobrite v Razvoju."
+      "summary": "Agent napiše naloge in jih razvija na vaših napravah prek T3 Code ali Nessie Computer, Dev pa spremlja vsako nalogo, najprej tiste, ki potrebujejo vas."
     },
     "developmentGuide": {
       "navLabel": "Razvoj",
       "title": "Razvoj",
-      "summary": "Nastavite agenta CTO, pošljite naloge na vaše računalnike ter spremljajte in odgovarjajte na seje kodiranja v Razvoju."
+      "summary": "Nastavite agenta CTO, pošiljajte naloge na svoje računalnike ter delo spremljajte in nanj odgovarjajte v Dev in T3 Code."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: naloge, programerske seje in naprave",
+      "summary": "Spremljajte naloge, ki jih razvijajo agenti, preberite, kaj je naredila vsaka programerska seja, in določite, kje teče delo in koliko ga sprejme posamezna naprava."
     },
     "localAi": {
       "navLabel": "Vaši lastni modeli UI",

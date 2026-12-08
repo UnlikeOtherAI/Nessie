@@ -52,6 +52,11 @@
       "title": "Un CRM y todos los canales de atención, compartidos con tus agentes",
       "summary": "Un CRM para personas y agentes, con chat web, mensajes de texto, Facebook, Instagram, buzones compartidos, boletines y redes sociales."
     },
+    "teamFinance": {
+      "navLabel": "Finanzas del equipo",
+      "title": "Lleve la contabilidad del equipo con Nessie Finanzas",
+      "summary": "Vea lo que un cliente todavía debe, encuentre el justificante de un gasto y compruebe los libros con un extracto bancario."
+    },
     "employees": {
       "navLabel": "Empleados digitales",
       "title": "Empleados digitales en tu propio software",
@@ -132,11 +137,6 @@
       "title": "Contacto y bandeja de salida",
       "summary": "Envía un mensaje a toda una lista por SMS o correo y revisa los mensajes preparados por los agentes antes de enviarlos."
     },
-    "teamFinance": {
-      "navLabel": "Finanzas del equipo",
-      "title": "Lleve la contabilidad del equipo con Nessie Finanzas",
-      "summary": "Vea lo que un cliente todavía debe, encuentre el justificante de un gasto y compruebe los libros con un extracto bancario."
-    },
     "projectManagement": {
       "navLabel": "Gestión de proyectos",
       "title": "Gestión de proyectos con agentes en el tablero",
@@ -210,12 +210,17 @@
     "development": {
       "navLabel": "Desarrollo de software",
       "title": "Desarrollo de software con un agente CTO y tus propios ordenadores",
-      "summary": "Un agente redacta los tickets y los implementa en tus ordenadores con Claude Code o Codex; tú respondes a cada sesión de programación desde Dev."
+      "summary": "Un agente redacta los tickets y los desarrolla en tus máquinas con T3 Code o Nessie Computer, y Dev sigue cada ticket, primero los que te necesitan."
     },
     "developmentGuide": {
       "navLabel": "Desarrollo",
       "title": "Desarrollo",
-      "summary": "Configura el agente CTO, envía tickets a tus ordenadores y observa y responde a sesiones de programación en Dev."
+      "summary": "Configura el agente CTO, envía tickets a tus ordenadores y sigue y responde el trabajo en Dev y T3 Code."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: tickets, sesiones de programación y máquinas",
+      "summary": "Sigue los tickets que desarrollan los agentes, lee lo que ha hecho cada sesión de programación y decide dónde se ejecuta el trabajo y cuánto acepta cada máquina."
     },
     "localAi": {
       "navLabel": "Tus propios modelos de IA",

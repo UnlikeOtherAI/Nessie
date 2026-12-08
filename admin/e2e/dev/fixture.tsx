@@ -1,7 +1,7 @@
 import { ApiClientProvider, createApiClient } from '@nessie/client-core'
 import {
   summarizePendingRequests, NativeSessionCatalogRowSchema,
-  type ExecutorCodingSessionStatus, type ExecutorSessionRequest,
+  type DevMachine, type ExecutorCodingSessionStatus, type ExecutorSessionRequest,
 } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createRoot } from 'react-dom/client'
@@ -15,7 +15,10 @@ import { DevComputerPage } from '../../src/pages/DevComputerPage'
 import { answerGithubCi } from './ci-fixture'
 import { MONITORS } from './monitors'
 import { dashboardFixture } from './dashboard-fixture'
-import { DevDashboardPage, DevHomePage } from '../../src/pages/DevHomePage'
+import { DevMachinesPage } from '../../src/pages/DevMachinesPage'
+import { DevSessionLogPage } from '../../src/pages/DevSessionLogPage'
+import { DevTicketPage } from '../../src/pages/DevTicketPage'
+import { DevWorkDoorwayPage, DevWorkPage } from '../../src/pages/DevWorkPage'
 import { DevSessionPage } from '../../src/pages/DevSessionPage'
 import { DevSidebarNav } from '../../src/layouts/admin-shell/DevSidebarNav'
 import { initializeLocalization } from '../../src/i18n/i18n'
@@ -30,6 +33,8 @@ import { computerCacheResponse, installComputerCache } from './computer-cache'
 import { OverlayLayerProvider } from '../../src/navigation/overlay-layer'
 import { answerSessionStart, STARTED_SESSION } from './session-starts'
 import { activateTeamContent, readTeamContentContext } from '../../src/lib/team-content-context'
+import { createDevWorkAnswers } from './work-answers'
+import { devMachines } from './work-data'
 import '../../src/styles.css'
 import '../../src/providers/notifications.css'
 
@@ -55,6 +60,9 @@ import '../../src/providers/notifications.css'
  *   bell=1                 the alerts bell above the screens, with a row for
  *                          each reason a session rings its owner (./attention.tsx)
  *   page=notifications     the notification settings page instead of Dev
+ *   page=work|machines     the phone's Work doorway, or Machines
+ *   page=dashboard         Machines › Live load, the fleet monitor
+ *   page=computer          a computer's page; `computer=<id>` names which
  *   theme=<id>             a built-in theme; the product default when absent
  */
 
@@ -130,10 +138,14 @@ const watched = { ...ALL[0]!, ...(mode === 'queue' ? { agent: 'codex' } : {}),
   ...(native ? { origin: 'external' as const, turn: undefined, totalCostUsd: undefined,
     status: mode === 'push' ? 'waiting_for_input' : 'unknown' } : {}) }
 /** Which Dev address the pictures are taken at. */
-const entry = params.get('page') === 'ci' ? '/dev/failing-ci' : params.get('page') === 'dashboard' ? '/dev/dashboard' : params.get('page') === 'notifications' ? '/settings/notifications' : params.get('page') === 'computer'
-  ? `/dev/computers/${params.get('computer') ?? STUDIO}` : params.get('page') === 'watch'
-  ? `/dev/${STUDIO}/${watched.sessionId}` : '/dev'
+const ENTRIES: Record<string, string> = {
+  ci: '/dev/failing-ci', computer: `/dev/computers/${params.get('computer') ?? STUDIO}`, dashboard: '/dev/machines',
+  machines: '/dev/machines', notifications: '/settings/notifications', watch: `/dev/${STUDIO}/${watched.sessionId}`,
+  work: '/dev/work',
+}
+const entry = ENTRIES[params.get('page') ?? ''] ?? '/dev'
 const entrySearch = new URLSearchParams()
+if (params.get('page') === 'dashboard') entrySearch.set('view', 'monitor')
 if (params.has('layout')) entrySearch.set('layout', params.get('layout')!)
 if (params.get('page') === 'watch' && params.has('detailSource')) entrySearch.set('source', params.get('detailSource')!)
 const listed = ALL.map((row) => row.sessionId === watched.sessionId ? watched : row)
@@ -220,6 +232,40 @@ const refuse = (code: string, sessionId: string, requestId: string): Response =>
   })
 }
 
+/** The computers the reader can reach, as the inventory read answers them. */
+const inventory = () => {
+  const computers = params.get('inventory') === 'changed'
+    ? [...COMPUTERS.filter((row) => row.id !== STUDIO).map((row) => row.id === MAXIS
+      ? { ...row, label: 'Maxis renamed', status: 'offline' } : row),
+    { ...COMPUTERS[0]!, id: '11111111-0000-4000-8000-000000000004', label: 'Build Mac' }]
+    : dashboard?.computers ?? COMPUTERS
+  return state === 'first' ? [] : computers.map((computer) =>
+    computer.id === STUDIO && !online ? { ...computer, status: 'offline' } : computer)
+}
+
+/**
+ * Machines › Capacity lists the same computers the inventory does, each
+ * dressed in the work-data machine of the same name (or, for a computer it
+ * does not have, one that is answering or one that is not), so a row opens a
+ * computer whose readings the fixture has. Kept per id, so a write sticks.
+ */
+const OFFLINE_MACHINE = devMachines.machines.find((machine) => machine.status === 'offline')!
+const TEAM_MACHINE = devMachines.machines.find((machine) => machine.settings.kind === 'team' && machine.status === 'online')!
+const dressed = new Map<string, DevMachine>()
+const machinesFor = (computers: readonly { id: string; label: string; status: string }[]): DevMachine[] =>
+  computers.map((computer) => {
+    const template = devMachines.machines.find((machine) => machine.label === computer.label) ?? TEAM_MACHINE
+    const offline = computer.status !== 'online' && computer.status !== 'draining'
+    const machine = dressed.get(computer.id) ?? structuredClone({ ...template,
+      ...(offline ? { load: OFFLINE_MACHINE.load, now: OFFLINE_MACHINE.now } : {}) })
+    Object.assign(machine, { id: computer.id, label: computer.label, status: offline ? 'offline' : 'online' })
+    dressed.set(computer.id, machine)
+    return machine
+  })
+const devAnswer = createDevWorkAnswers({
+  empty: () => state === 'first', machines: () => machinesFor(inventory()), noT3: params.get('t3') === 'none',
+})
+
 /**
  * One stubbed answer per read the section makes. Anything else is refused
  * loudly rather than silently returning nothing, so a missing stub shows up
@@ -232,6 +278,8 @@ const answer = (url: string, init?: RequestInit): unknown => {
   if (attentionAnswer !== undefined) return attentionAnswer
   const startAnswer = answerSessionStart(url, init)
   if (startAnswer !== undefined) return startAnswer
+  const devWork = devAnswer(url, init)
+  if (devWork !== undefined) return devWork
   if (url.includes('/actions')) {
     const sessionId = url.split('/')[5] ?? ''
     const body = init?.body ? JSON.parse(String(init.body)) as typeof fixture.delivered[number] & {
@@ -362,13 +410,7 @@ const answer = (url: string, init?: RequestInit): unknown => {
     if (params.get('inventory') === 'unavailable') return new Response(JSON.stringify({
       error: { code: 'UNAVAILABLE', message: 'Fixture inventory is temporarily unavailable' },
     }), { status: 503, headers: { 'content-type': 'application/json' } })
-    const computers = params.get('inventory') === 'changed'
-      ? [...COMPUTERS.filter((row) => row.id !== STUDIO).map((row) => row.id === MAXIS
-        ? { ...row, label: 'Maxis renamed', status: 'offline' } : row),
-      { ...COMPUTERS[0]!, id: '11111111-0000-4000-8000-000000000004', label: 'Build Mac' }]
-      : dashboard?.computers ?? COMPUTERS
-    return { data: state === 'first' ? [] : computers.map((computer) =>
-      computer.id === STUDIO && !online ? { ...computer, status: 'offline' } : computer) }
+    return { data: inventory() }
   }
   throw new Error(`Dev fixture has no answer for ${url}`)
 }
@@ -396,6 +438,14 @@ window.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
   const { pathname, search } = new URL(raw, window.location.origin)
   if (params.get('liveMonitor') === '1' && (pathname === '/api/executors' || pathname.endsWith('/monitor'))) {
     return monitorFetch(input, init)
+  }
+  // The live computer's Capacity row is dressed from the real inventory.
+  if (params.get('liveMonitor') === '1' && pathname === '/api/dev/machines') {
+    return monitorFetch('/api/executors', { headers: init?.headers }).then(async (response) => {
+      const { data } = await response.json() as { data: { id: string; label: string; status: string }[] }
+      return new Response(JSON.stringify({ data: { machines: machinesFor(data) } }),
+        { headers: { 'content-type': 'application/json' }, status: 200 })
+    })
   }
   const result = answer(pathname + search, init)
   const response = result instanceof Response ? result : new Response(JSON.stringify(result), {
@@ -427,7 +477,7 @@ const Fixture = () => {
   const watching = pathname !== '/dev'
   const ciPage = pathname === '/dev/failing-ci'
   // A page that is one centred doorway needs the shell's fixed height to centre in.
-  const fixed = ciPage || (state === 'first' && (pathname === '/dev' || pathname === '/dev/dashboard'))
+  const fixed = ciPage || (state === 'first' && ['/dev', '/dev/work', '/dev/machines'].includes(pathname))
   return (
     <div className={`flex flex-col bg-[color:var(--bg)] text-[color:var(--tx)] md:flex-row ${fixed
       ? 'h-dvh overflow-hidden' : 'min-h-screen'}`}>
@@ -437,12 +487,15 @@ const Fixture = () => {
       <main data-fixture-path={pathname} data-fixture-search={search} className={`${watching ? 'flex' : 'hidden md:flex'} ${fixed ? 'min-h-0' : 'min-h-screen'} min-w-0 flex-1 flex-col`}>
         <Routes>
           <Route element={<OverlayLayerProvider element={monitorLayer}><DevCiPage /></OverlayLayerProvider>} path="/dev/failing-ci" />
-          <Route element={<OverlayLayerProvider element={monitorLayer}><DevDashboardPage /></OverlayLayerProvider>}
-            path="/dev/dashboard" />
+          <Route element={<OverlayLayerProvider element={monitorLayer}><DevMachinesPage /></OverlayLayerProvider>}
+            path="/dev/machines" />
+          <Route element={<DevWorkDoorwayPage />} path="/dev/work" />
+          <Route element={<DevTicketPage />} path="/dev/work/:taskId" />
+          <Route element={<DevSessionLogPage />} path="/dev/work/:taskId/sessions/:sessionId" />
           <Route element={<OverlayLayerProvider element={monitorLayer}><DevComputerPage /></OverlayLayerProvider>}
             path="/dev/computers/:executorId" />
           <Route element={<DevSessionPage />} path="/dev/:executorId/:sessionId" />
-          <Route element={<DevHomePage />} path="*" />
+          <Route element={<DevWorkPage />} path="*" />
         </Routes>
       </main>
     </div>

@@ -96,12 +96,12 @@ dbTest('executor agent pages preserve privacy, count filtered rows and page the 
     assert.deepEqual(routed.json(), first)
     assert.equal(first.meta.total, 3, 'neither another person’s private agent nor a deleted agent leaks in the count')
     assert.deepEqual(first.data, [{
-      agentId: ids[0], name: names[0], visibility: 'team', assigned: true, allowedOperationKeys: ['file.read'],
+      agentId: ids[0], name: names[0], visibility: 'team', assigned: true, manageDevWork: false, allowedOperationKeys: ['file.read'],
     }])
     assert.ok(first.meta.nextCursor)
     const second = await listExecutorAgentAccess(prisma, actor, executorId, { limit: 1, cursor: first.meta.nextCursor })
     assert.deepEqual(second.data, [{
-      agentId: ids[1], name: names[1], visibility: 'team', assigned: false, allowedOperationKeys: ['file.read'],
+      agentId: ids[1], name: names[1], visibility: 'team', assigned: false, manageDevWork: false, allowedOperationKeys: ['file.read'],
     }])
     assert.ok(second.meta.prevCursor)
     const previous = await listExecutorAgentAccess(prisma, actor, executorId, {

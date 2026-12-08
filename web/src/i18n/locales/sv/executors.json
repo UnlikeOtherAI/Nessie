@@ -4,7 +4,7 @@
     "agentHasNoComputer": "Nessie Computer låter agenter som du godkänner använda mappar, program och AI som du gör tillgängliga på en dator du kontrollerar.",
     "daemon": "Installera den på maskinen som ska utföra arbetet och anslut den till ditt Nessie-team. Appen ansluter ut till Nessie över internet.",
     "isNot": "Du bestämmer vad teamet får använda på maskinen. Börja med mapparna och programmen som behövs för arbetet.",
-    "development": "För att ge en dator kodningsarbete — ärenden som en agent plockar upp, och Claude Code- och Codex-sessioner som du följer och besvarar i Dev — se <development>Utveckling</development>. För att låta dina agenter använda AI från den — Codex, Claude Code eller en modell du är värd för — se <localModels>AI-modeller på dina egna datorer</localModels>.",
+    "development": "För att ge en dator kodningsarbete — ärenden som en agent utvecklar och som du följer i Dev, och kodsessionerna på dina datorer — se <development>Utveckling</development>. För att låta dina agenter använda AI från den — Codex, Claude Code eller en modell du är värd för — se <localModels>AI-modeller på dina egna datorer</localModels>.",
     "owner": {
       "heading": "Vem som kan använda en dator",
       "intro": "En dator tillhör personen som anslöt den, och den börjar som deras enda. De, eller någon de gör till administratör, bestämmer vem annan som får använda den på datorns flik <strong>Personer</strong>, och vilka agenter på dess flik <strong>Agenter</strong>.",

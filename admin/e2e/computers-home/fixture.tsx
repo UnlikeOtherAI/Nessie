@@ -87,11 +87,11 @@ const studioMac: ComputerDetail = {
   os: 'macos',
   agents: ['CTO', 'Scout'],
   agentChoices: [
-    { allowed: true, id: 'agent-cto', name: 'CTO', role: 'Engineering lead' },
-    { allowed: true, id: 'agent-scout', name: 'Scout', role: 'Research' },
-    { allowed: false, id: 'agent-release', name: 'Release bot', role: 'Builds and releases' },
-    { allowed: false, id: 'agent-cfo', name: 'CFO', role: 'Finance' },
-    { allowed: false, id: 'agent-pa', name: 'Personal Assistant', role: null },
+    { allowed: true, id: 'agent-cto', name: 'CTO', pausesWork: true, role: 'Engineering lead' },
+    { allowed: true, id: 'agent-scout', name: 'Scout', pausesWork: false, role: 'Research' },
+    { allowed: false, id: 'agent-release', name: 'Release bot', pausesWork: false, role: 'Builds and releases' },
+    { allowed: false, id: 'agent-cfo', name: 'CFO', pausesWork: false, role: 'Finance' },
+    { allowed: false, id: 'agent-pa', name: 'Personal Assistant', pausesWork: false, role: null },
   ],
   allowed: allowedOnStudioMac,
   canCloseSessions: true,
@@ -152,7 +152,8 @@ const teamMachine: ComputerDetail = {
 const noActions: ComputerPageActions = {
   onCloseSession: () => undefined, onEndUse: () => undefined, onLifecycle: () => undefined,
   onManageModels: () => undefined, onOpenSession: () => undefined, onRename: () => undefined,
-  onReviewDraft: () => undefined, onSetAgent: () => undefined, onShare: () => undefined,
+  onReviewDraft: () => undefined, onSetAgent: () => undefined, onSetAgentPausesWork: () => undefined,
+  onShare: () => undefined,
 }
 
 // Every channel as web/src/pages/executor-setup.tsx prints it, for pictures of

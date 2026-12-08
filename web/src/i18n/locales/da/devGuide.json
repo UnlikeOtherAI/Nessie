@@ -1,0 +1,238 @@
+{
+  "purpose": {
+    "title": "Hvad det er til",
+    "text": "Dev viser dit teams softwareudvikling ét sted: hvilke tickets agenter udvikler, hvilke der har brug for dig, hvad hver kodesession gjorde, og hvilke maskiner der kan tage mere arbejde. Du bestemmer, hvor et ticket må køre, hvornår hver maskine er tilgængelig, og hvor mange sessioner den tager ad gangen, og du kan til enhver tid stoppe alt arbejde på en maskine."
+  },
+  "where": {
+    "title": "Sådan finder du det",
+    "items": [
+      "Åbn <strong>Dev</strong> i hovedsidepanelet under <strong>Projekter</strong>. Den åbner på <strong>Arbejde</strong>.",
+      "Devs menu har tre sider, <strong>Arbejde</strong>, <strong>Maskiner</strong> og <strong>Fejlende CI</strong>, og derefter <strong>Har brug for dig</strong> og <strong>Tickets i gang</strong> med en række pr. ticket. Kodesessionerne på dine computere står efter dem.",
+      "På en telefon åbner Dev på sin menu. Vælg <strong>Arbejde</strong> eller et ticket derfra.",
+      "En maskines egen side åbnes fra dens række under <strong>Maskiner</strong>. Den har fanerne <strong>Overvågning</strong>, <strong>Computersessioner</strong> og <strong>Tilgængelighed</strong> og <strong>Sæt alt arbejde på pause</strong> øverst."
+    ]
+  },
+  "before": {
+    "title": "Før du begynder",
+    "items": [
+      "Mindst én computer kører <strong>Nessie Computer</strong> og er forbundet til dit team. <setup>Opsætningsguiden</setup> gennemgår det. Indtil da viser Arbejde og Maskiner, hvordan du forbinder en.",
+      "En agent arbejder på tickets, fx en CTO-agent med et ticket-workflow. <development>Udvikling</development> forklarer, hvordan du sætter den op.",
+      "Hvis agenterne skal arbejde gennem T3 Code, forbinder hver udvikler sin egen T3 Code. Se <connect>Forbind T3 Code</connect> nedenfor."
+    ]
+  },
+  "t3": {
+    "title": "Hvad T3 Code er",
+    "intro": "T3 Code er en open source-app, der kører kodeagenter som Claude Code og Codex på udviklerens egen maskine. Hvert stykke arbejde kører som en tråd: en samtale med en kodeagent i én projektmappe. T3 Code har desktop-, web- og telefonapps, så en udvikler kan følge og besvare sine tråde hvor som helst fra.",
+    "items": [
+      "<strong>Hver udvikler installerer den og logger selv ind.</strong> Nessie installerer ikke T3 Code, indeholder intet af den og erstatter den ikke.",
+      "<strong>Nessie forbinder til den udefra som en app</strong> og kun, når udvikleren vælger det. Udvikleren godkender forbindelsen i T3 Code og kan tilbagekalde den dér.",
+      "<strong>En tråd, som Nessie starter for et ticket, er en almindelig T3 Code-tråd.</strong> Den vises i T3 Codes egne apps ved siden af udviklerens andre tråde.",
+      "<strong>Du besvarer og styrer tråde i T3 Code.</strong> Dev viser, hvad en tråd gjorde, kun til læsning, og åbner den i T3 Code med <strong>Åbn i T3 Code</strong>.",
+      "<strong>Nessie læser kun de tråde, den selv har startet for tickets.</strong> En udviklers andre T3 Code-tråde bliver aldrig vist eller læst i Nessie."
+    ],
+    "native": "Kodesessioner, som Nessie Computer selv kører, virker som før: de vises i de samme lister, og deres ejer besvarer dem på deres egen side i Dev."
+  },
+  "work": {
+    "title": "Se, hvilke tickets der er under udvikling",
+    "intro": "<strong>Arbejde</strong> viser de tickets, agenter udvikler, med dem, der har brug for dig, øverst.",
+    "steps": [
+      "Åbn <strong>Dev → Arbejde</strong>. <strong>I gang</strong> er valgt. Vælg <strong>Færdig</strong> for at se tickets, hvor udviklingen er afsluttet.",
+      "Læs hver række: ticketets nøgle, projekt og titel; dets <strong>Stadie</strong> og under det, hvorfor det er dér; hvem der <strong>Arbejder på det</strong>, med antal sessioner og maskinen; og dets <strong>Pull request</strong> med status for dens tjek.",
+      "Se på <strong>Har brug for dig</strong> i menuen eller stadiet <strong>Har brug for dig</strong> i listen. De tickets venter på et svar, som kun du kan give.",
+      "Åbn en række for at se udviklingen af det ticket."
+    ],
+    "allSessions": "Under listen viser <strong>Alle kodesessioner</strong> hver kodesession på de computere, du kan nå, også dem, der er startet uden et ticket.",
+    "figure": {
+      "alt": "Devs side Arbejde: en liste over tickets med deres stadie, agenten og sessionerne, der arbejder på dem, og deres pull request. To tickets øverst er markeret Har brug for dig.",
+      "caption": "Arbejde viser de tickets, der er under udvikling. Tickets, der har brug for dig, kommer først."
+    }
+  },
+  "ticket": {
+    "title": "Åbn et ticket, og læs, hvad en session gjorde",
+    "steps": [
+      "Åbn ticketet fra <strong>Arbejde</strong> eller fra Dev-menuen.",
+      "Hvis en session venter på dig, står det i en meddelelse øverst. For en T3 Code-session trykker du på <strong>Svar i T3 Code</strong> og svarer dér. For en Nessie Computer-session trykker du på <strong>Svar på den</strong> for at svare på dens side i Dev.",
+      "Under <strong>Arbejder på det</strong> er hver række én kodesession: en <strong>Hovedsession</strong>, en <strong>Reviewsession</strong> eller en <strong>Hjælpesession</strong> med tilstand, maskine og model.",
+      "Åbn en T3 Code-session for at læse, hvad den gjorde: dine instruktioner, agentens beskeder og hvert værktøj, den kørte, med <strong>Vis output</strong> for resultatet. Tryk på <strong>Vis tidligere</strong> for ældre trin.",
+      "Vil du svare sessionen eller ændre dens kurs, så tryk på <strong>Åbn i T3 Code</strong>.",
+      "<strong>Hvad der skete</strong> nederst viser ticketets hændelser, nyeste først. <strong>Åbn ticket</strong> og <strong>Åbn arbejdssamtalen</strong> øverst fører til ticketet på dets tavle og til agentens samtale om det."
+    ],
+    "readOnly": "Sessionssiden i Dev er en log. Intet, du gør dér, når frem til sessionen; du svarer den i T3 Code.",
+    "figure": {
+      "alt": "Et tickets side i Dev: en meddelelse om, at en session venter på godkendelse, med knappen Svar i T3 Code, sessionen, der arbejder på det, og listen over maskiner, der kunne køre det.",
+      "caption": "Et ticket, der venter på godkendelse. Svaret gives i T3 Code."
+    },
+    "log": {
+      "alt": "En T3 Code-sessions log i Dev: instruktioner, agentens beskeder og kommandoer med Færdig, Fejlet og Kører og knappen Åbn i T3 Code.",
+      "caption": "En sessions log er kun til læsning. Åbn den i T3 Code for at svare."
+    }
+  },
+  "placement": {
+    "title": "Vælg, hvor et ticket kører",
+    "intro": "Som standard vælger en agent en hvilken som helst maskine, der kan tage arbejdet. Du kan indsnævre det på ticketets side under <strong>Hvor det kører</strong>.",
+    "steps": [
+      "Åbn ticketet i Dev, og rul ned til <strong>Hvor det kører</strong>.",
+      "Vil du kræve en platform, så vælg den under <strong>Platform, det kræver</strong>: macOS, Windows eller Linux.",
+      "Vil du kun bruge én maskine, så vælg den under <strong>Kør kun på</strong>. En valgt maskine tilsidesætter platformen. Vælg <strong>Enhver maskine, der kan tage det</strong> for at lade agenten vælge igen.",
+      "Læs tabellen nedenfor: for hver maskine dens <strong>Kodesessioner</strong> i brug, og om den <strong>Kan tage det nu</strong>. Kan den ikke, står årsagen ved siden af med tidspunktet for, hvornår det ændrer sig, når det kendes."
+    ],
+    "rules": "Agenter starter kun arbejde på en maskine, der kan tage det. Hvis den maskine, du valgte, er offline eller fuld, venter ticketet på den; det flytter ikke til en anden maskine. Kun personer, der kan redigere ticketets tavle, kan ændre, hvor det kører."
+  },
+  "machines": {
+    "title": "Læs siden Maskiner",
+    "intro": "<strong>Maskiner</strong> svarer på, hvor der er plads til arbejde nu. <strong>Kapacitet</strong> grupperer maskinerne:",
+    "groups": [
+      "<strong>Teammaskiner:</strong> maskiner, der er afsat til teamets arbejde. Tickets går hertil først.",
+      "<strong>Dine computere:</strong> dit eget arbejde kommer først. De tager kun teamets tickets, når du låner dem ud.",
+      "<strong>Delt med dig:</strong> andres computere, du må bruge."
+    ],
+    "columns": "Hver række viser, hvor mange <strong>Kodesessioner</strong> der kører ud af, hvor mange maskinen tillader (<strong>4 af 6 i brug</strong>), og derunder <strong>Tager arbejde</strong> eller hvorfor ikke; om <strong>Builds</strong> må køre; og dens <strong>Belastning</strong>, CPU og hukommelse. Belastningen aflæses, mens siden er åben; <strong>Ingen aflæsning</strong> betyder, at maskinen ikke har rapporteret de sidste 30 sekunder, ofte fordi den er offline. Vælg <strong>Live-belastning</strong> for live-aflæsninger af alle maskiner.",
+    "t3": "Afsnittet <strong>T3 Code</strong> nederst viser de T3 Code-forbindelser, Dev bruger, om hver er <strong>Forbundet</strong>, og den computer, den <strong>Kører på</strong>.",
+    "figure": {
+      "alt": "Devs side Maskiner: teammaskiner, dine computere og computere delt med dig, hver med kodesessioner i brug, builds og belastning, og derefter T3 Code-forbindelserne.",
+      "caption": "Kapacitet viser, hvor meget hver maskine kører, og hvorfor en ikke tager arbejde."
+    }
+  },
+  "availability": {
+    "title": "Indstil, hvornår en maskine arbejder og hvor meget",
+    "intro": "Åbn maskinen fra <strong>Maskiner</strong>, og vælg fanen <strong>Tilgængelighed</strong>. Ændringer gemmes, mens du laver dem.",
+    "steps": [
+      "Under <strong>Hvad denne maskine er</strong> vælger du <strong>En personlig computer</strong> (ejerens arbejde kommer først) eller <strong>En teammaskine</strong> (afsat til teamets arbejde; tickets går hertil først).",
+      "Under <strong>Kodesessioner</strong> slår <strong>Agenter må arbejde på tickets her</strong> ticketarbejdet til eller fra.",
+      "Under <strong>Hvornår</strong> vælger du <strong>Når som helst</strong>, <strong>Kun i disse tidsrum</strong> eller <strong>Ikke i disse tidsrum</strong>, markerer dagene og angiver hver dags tider og <strong>Tidszone</strong>. Vil du bruge en arbejdscomputer om natten og i weekenden, så vælg <strong>Ikke i disse tidsrum</strong>, og indtast din arbejdstid.",
+      "Under <strong>Hvor mange ad gangen</strong> angiver du <strong>Sessioner ad gangen</strong>: det højeste antal kodesessioner, der må køre samtidig på maskinen, hjælpesessioner medregnet.",
+      "På en personlig computer slår du <strong>Lån ud til teamet</strong> til for at lade teamets tickets køre på den i ovenstående tidsrum.",
+      "Under <strong>Builds</strong> afgør <strong>Builds må køre på denne maskine</strong> og dens egne tidsrum, om teamets builds og tests må køre dér."
+    ],
+    "rules": "Når tidsrummet slutter, starter intet nyt; arbejde, der allerede kører, bliver færdigt. En start ud over <strong>Sessioner ad gangen</strong> afvises, så maskinen ikke kan blive overbelastet. Udlån blokerer aldrig dit eget arbejde. Kun den person, der forbandt computeren, en person med Admin-adgang til den eller, for en teammaskine, en teamadministrator kan ændre disse indstillinger.",
+    "figure": {
+      "alt": "En computers fane Tilgængelighed: personlig computer valgt, kodesessioner slået til uden for mandag til fredag 08.00 til 18.00 i Europe/Prague, to sessioner ad gangen, Lån ud til teamet slået fra, builds slået fra.",
+      "caption": "En personlig computer, der tager kodesessioner uden for arbejdstid, to ad gangen."
+    }
+  },
+  "pause": {
+    "title": "Sæt alt arbejde på en maskine på pause",
+    "intro": "Brug det, når en maskine skal stoppe nu: du skal bruge den selv, noget går galt, eller den skal flyttes.",
+    "steps": [
+      "Åbn maskinen fra <strong>Maskiner</strong>.",
+      "Tryk på <strong>Sæt alt arbejde på pause</strong> øverst, og vælg <strong>I 1 time</strong>, <strong>Indtil i morgen kl. 08.00</strong> eller <strong>Indtil jeg genoptager det</strong>.",
+      "Kørende trin stopper. Sessioner og deres mapper bevares. Siden siger, hvem der satte maskinen på pause og indtil hvornår, fx „Marta har sat alt arbejde på denne maskine på pause indtil 7. dec. 2026, 11.00.“, maskinen vises som <strong>Sat på pause</strong> under Maskiner, og dens tickets vises som <strong>Sat på pause</strong> under Arbejde.",
+      "Tryk på <strong>Genoptag arbejdet</strong> for at starte igen. En tidsbegrænset pause slutter også af sig selv."
+    ],
+    "rules": "Alle, der kan ændre maskinens tilgængelighed, kan sætte den på pause. Pausen her er adskilt fra <strong>Pause</strong> i Nessie Computers egen menu på computeren, som Dev viser som <strong>Sat på pause på computeren</strong>, og fra <strong>Sluk for nu</strong> under Admin › Computere, der vises som <strong>Slået fra</strong>.",
+    "figure": {
+      "alt": "En maskines side med en meddelelse om, at Marta har sat alt arbejde på den på pause indtil 7. dec. 2026, 11.00, at kørende trin blev stoppet og sessionerne bevaret, og en knap Genoptag arbejdet.",
+      "caption": "En maskine på pause siger, hvem der satte den på pause og indtil hvornår."
+    },
+    "agents": "En agent kan altid sætte en kodesession, den selv har startet, på pause. Vil du lade en agent sætte alt arbejde på en maskine på pause og genoptage det, så åbn computeren under <strong>Admin › Computere</strong>, vælg fanen <strong>Agenter</strong>, og slå <strong>Må sætte alt arbejde på pause</strong> til ved siden af agenten. Kontakten vises, når agenten må bruge computeren."
+  },
+  "connect": {
+    "title": "Forbind T3 Code",
+    "intro": "Hver udvikler gør dette én gang for sin egen T3 Code. Du skal have T3 Code installeret og være logget ind på din maskine, og maskinen skal være forbundet til Nessie med Nessie Computer.",
+    "steps": [
+      "I T3 Code på den maskine åbner du <strong>Indstillinger → Deling og adgang</strong> og slår <strong>T3 Connect</strong> til, så Nessie kan nå den over internettet. På en kommandolinjevært kører du <code>t3 up</code> og vælger T3 Connect.",
+      "Kopiér miljøets adresse: i T3 Code under <strong>Indstillinger → Miljøer</strong> åbner du miljøets menu og vælger <strong>Kopiér MCP-URL</strong>. Nessie skal bruge værtsdelen uden <code>https://</code> og <code>/mcp</code>.",
+      "I Nessie åbner du <strong>Dev → Maskiner</strong> og trykker på <strong>Forbind T3 Code</strong> i afsnittet <strong>T3 Code</strong>. Det åbner T3 Code under <strong>Admin › Apps og forbindelser</strong>. Indtast værten, og forbind.",
+      "T3 Code åbner en login-side, der nævner Nessie. Godkend den med en parringskode fra <strong>Indstillinger → Deling og adgang</strong> eller fra en browser, der allerede er logget ind i T3 Code. Vælg <strong>Overvåget</strong> eller en tilstand med mere adgang: <strong>Kun læsning</strong> lader ikke Nessie starte tråde.",
+      "Tilbage under <strong>Dev → Maskiner</strong> siger afsnittet T3 Code, at din T3 Code er forbundet, men at Dev ikke bruger den endnu. Tryk på <strong>Brug til Dev</strong>.",
+      "Under <strong>Kører på</strong> vælger du den computer, T3 Code kører på. Den computers tidsrum, sessionsgrænse og pause gælder derefter for de tråde, agenter starter dér.",
+      "Vælg, hvilke agenter der må bruge den: under <strong>Admin › Apps og forbindelser</strong> åbner du din T3 Code og slår agenterne til under <strong>Agenter med adgang</strong>. Afsnittet T3 Code under Maskiner viser dem derefter."
+    ],
+    "states": "Kolonnen <strong>Forbindelse</strong> viser <strong>Forbundet</strong>, <strong>Svarer ikke</strong> (tjek, at T3 Code kører på den maskine) eller <strong>Logget ud</strong> (forbind den igen). T3 Codes login til Nessie holder i 30 dage; derefter skal du forbinde den igen. Du kan tilbagekalde Nessies adgang i T3 Code under <strong>Indstillinger → Deling og adgang</strong>.",
+    "who": "Kun du ser projekterne i din T3 Code og kan ændre, hvor den kører. Andre i teamet ser, om den er forbundet, og hvilke agenter der må bruge den.",
+    "agentPicks": "Mere behøver en agent ikke. Den ser, hvilke computere din T3 Code kører på, og projekterne i den, og vælger selv projektet til hvert ticket; du skal ikke angive et projekt eller en adresse for den."
+  },
+  "words": {
+    "title": "Hvad ordene betyder",
+    "headers": {
+      "word": "På skærmen",
+      "meaning": "Hvad det betyder"
+    },
+    "rows": [
+      {
+        "word": "Venter på at starte",
+        "meaning": "Ingen session arbejder på ticketet endnu. Linjen nedenunder siger hvorfor: <strong>I kø</strong>, <strong>Venter på en maskine</strong>, <strong>Venter på nogens svar</strong> eller hvad der forhindrer dets maskine i at tage det, fx <strong>Ingen ledig plads på dets maskine</strong>."
+      },
+      {
+        "word": "I gang",
+        "meaning": "En session arbejder på ticketet."
+      },
+      {
+        "word": "Har brug for dig",
+        "meaning": "En session venter på et svar, som kun du kan give: <strong>Kræver godkendelse</strong>, <strong>Har et spørgsmål</strong> eller <strong>Beder om en hemmelighed</strong>."
+      },
+      {
+        "word": "I review",
+        "meaning": "En reviewsession tjekker arbejdet, eller ticketet er i review på sin tavle."
+      },
+      {
+        "word": "Tjek før fletning",
+        "meaning": "En pull request er åben, eller <strong>Flettet; venter på at blive markeret færdig</strong>."
+      },
+      {
+        "word": "Sat på pause",
+        "meaning": "Alt arbejde på ticketets maskine er sat på pause."
+      },
+      {
+        "word": "Blokeret",
+        "meaning": "Noget stoppede arbejdet: <strong>En session fejlede</strong>, <strong>Arbejdet fejlede</strong>, <strong>Pull requestens tjek fejler</strong> eller <strong>Fletningen er sat på hold</strong>."
+      },
+      {
+        "word": "Færdig",
+        "meaning": "Udviklingen af ticketet er afsluttet, eller ticketet blev <strong>Annulleret</strong>."
+      },
+      {
+        "word": "Ingen ledig plads",
+        "meaning": "Maskinen kører allerede så mange sessioner, som <strong>Sessioner ad gangen</strong> tillader."
+      },
+      {
+        "word": "Uden for sine tidsrum",
+        "meaning": "Maskinens tidsrum for tilgængelighed tillader ikke nyt arbejde nu. Tidspunktet ved siden af siger, hvornår det ændrer sig."
+      },
+      {
+        "word": "Ikke udlånt til teamet",
+        "meaning": "En personlig computer, hvis ejer ikke har slået <strong>Lån ud til teamet</strong> til."
+      },
+      {
+        "word": "Forkert platform",
+        "meaning": "Ticketet kræver en anden platform end denne maskines."
+      },
+      {
+        "word": "Alt arbejde sat på pause",
+        "meaning": "Nogen har trykket på <strong>Sæt alt arbejde på pause</strong> på maskinen."
+      },
+      {
+        "word": "Sat på pause på computeren",
+        "meaning": "Ejeren har sat Nessie Computer på pause på selve maskinen."
+      },
+      {
+        "word": "Slået fra",
+        "meaning": "Computeren er slået fra under Admin › Computere."
+      },
+      {
+        "word": "Offline",
+        "meaning": "Computeren sover, eller Nessie Computer kører ikke."
+      },
+      {
+        "word": "Agenten kan ikke bruge den",
+        "meaning": "Agenten har ikke fået denne maskine. Slå den til på computerens fane <strong>Agenter</strong> under Admin › Computere."
+      },
+      {
+        "word": "En anden maskine er valgt",
+        "meaning": "Ticketet er sat til kun at køre på en anden maskine under <strong>Hvor det kører</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Godt at vide",
+    "items": [
+      "<strong>Hvert team står alene.</strong> Dev viser kun det valgte teams tickets, maskiner og T3 Code-forbindelser.",
+      "<strong>Hvem der kan se en sessions log.</strong> Alle, der kan læse et ticket, kan læse logge fra de T3 Code-sessioner, der arbejder på det.",
+      "<strong>Personlige computere forbliver private.</strong> Andre ser en personlig computers kapacitet, men ikke, hvad der kører på den.",
+      "<strong>Grænsen er en hård grænse.</strong> Agenter kan ikke starte flere sessioner på en maskine, end <strong>Sessioner ad gangen</strong> tillader, uanset hvad de beslutter.",
+      "<strong>Arbejde flytter sig ikke af sig selv.</strong> Når en maskine får ledig plads, giver Nessie den endnu ikke automatisk det næste ventende ticket; agenten starter arbejdet, næste gang den ser på ticketet.",
+      "<strong>Forbrug og omkostninger</strong> fra T3 Code vises ikke i Nessie. Den kvote, Nessie Computer aflæser fra dine kodeapps, findes under <strong>Live-belastning</strong>."
+    ],
+    "more": "Om opsætning af agenter og ticket-workflows, se <development>Udvikling</development>. Om selve computerne, se <computers>Nessie Computer</computers>."
+  }
+}

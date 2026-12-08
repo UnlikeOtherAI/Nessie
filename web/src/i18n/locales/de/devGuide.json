@@ -1,0 +1,238 @@
+{
+  "purpose": {
+    "title": "Wozu es dient",
+    "text": "Dev zeigt die Softwareentwicklung Ihres Teams an einem Ort: welche Tickets Agenten entwickeln, welche auf Sie warten, was jede Coding-Sitzung getan hat und welche Rechner noch Arbeit annehmen können. Sie entscheiden, wo ein Ticket laufen darf, wann jeder Rechner verfügbar ist und wie viele Sitzungen er gleichzeitig annimmt, und Sie können jederzeit alle Arbeit auf einem Rechner stoppen."
+  },
+  "where": {
+    "title": "Wo Sie es finden",
+    "items": [
+      "Öffnen Sie <strong>Dev</strong> in der Hauptseitenleiste unter <strong>Projekte</strong>. Es öffnet sich auf <strong>Arbeit</strong>.",
+      "Das Menü von Dev hat drei Seiten, <strong>Arbeit</strong>, <strong>Rechner</strong> und <strong>Fehlgeschlagene CI-Prüfungen</strong>, danach <strong>Wartet auf Sie</strong> und <strong>Tickets in Arbeit</strong> mit einer Zeile pro Ticket. Darunter stehen die Coding-Sitzungen auf Ihren Computern.",
+      "Auf dem Smartphone öffnet sich Dev mit seinem Menü. Wählen Sie dort <strong>Arbeit</strong> oder ein Ticket.",
+      "Die Seite eines Rechners öffnen Sie über seine Zeile unter <strong>Rechner</strong>. Sie hat die Tabs <strong>Überwachung</strong>, <strong>Computersitzungen</strong> und <strong>Verfügbarkeit</strong> und oben <strong>Alle Arbeit pausieren</strong>."
+    ]
+  },
+  "before": {
+    "title": "Bevor Sie beginnen",
+    "items": [
+      "Auf mindestens einem Computer läuft <strong>Nessie Computer</strong>, und er ist mit Ihrem Team verbunden. Die <setup>Einrichtungsanleitung</setup> führt Sie durch. Bis dahin zeigen Arbeit und Rechner, wie Sie einen verbinden.",
+      "Ein Agent bearbeitet Tickets, zum Beispiel ein CTO-Agent mit einem Ticket-Workflow. Wie Sie ihn einrichten, erklärt <development>Entwicklung</development>.",
+      "Damit Agenten über T3 Code arbeiten, verbindet jede Entwicklerin und jeder Entwickler das eigene T3 Code. Siehe unten <connect>T3 Code verbinden</connect>."
+    ]
+  },
+  "t3": {
+    "title": "Was T3 Code ist",
+    "intro": "T3 Code ist eine Open-Source-App, die Coding-Agenten wie Claude Code und Codex auf dem eigenen Rechner von Entwicklern ausführt. Jede Aufgabe läuft als Thread: eine Unterhaltung mit einem Coding-Agenten in einem Projektordner. T3 Code gibt es für Desktop, Web und Smartphone, sodass man seine Threads von überall verfolgen und beantworten kann.",
+    "items": [
+      "<strong>Alle installieren es selbst und melden sich selbst an.</strong> Nessie installiert T3 Code nicht, enthält nichts davon und ersetzt es nicht.",
+      "<strong>Nessie verbindet sich von außen damit, als App</strong>, und nur, wenn die Entwicklerin oder der Entwickler das will. Die Verbindung wird in T3 Code genehmigt und kann dort widerrufen werden.",
+      "<strong>Ein Thread, den Nessie für ein Ticket startet, ist ein gewöhnlicher T3-Code-Thread.</strong> Er erscheint in den Apps von T3 Code neben den anderen Threads.",
+      "<strong>Sie beantworten und steuern Threads in T3 Code.</strong> Dev zeigt schreibgeschützt, was ein Thread getan hat, und öffnet ihn mit <strong>In T3 Code öffnen</strong> in T3 Code.",
+      "<strong>Nessie liest nur die Threads, die es für Tickets gestartet hat.</strong> Andere T3-Code-Threads werden in Nessie nie aufgelistet oder gelesen."
+    ],
+    "native": "Coding-Sitzungen, die Nessie Computer selbst ausführt, funktionieren wie bisher: Sie erscheinen in denselben Listen, und ihr Eigentümer beantwortet sie auf ihrer eigenen Seite in Dev."
+  },
+  "work": {
+    "title": "Sehen, welche Tickets entwickelt werden",
+    "intro": "<strong>Arbeit</strong> listet die Tickets auf, die Agenten entwickeln; die, die auf Sie warten, zuerst.",
+    "steps": [
+      "Öffnen Sie <strong>Dev → Arbeit</strong>. <strong>In Arbeit</strong> ist ausgewählt. Wählen Sie <strong>Erledigt</strong>, um Tickets zu sehen, deren Entwicklung abgeschlossen ist.",
+      "Lesen Sie jede Zeile: Schlüssel, Projekt und Titel des Tickets; seine <strong>Phase</strong> und darunter, warum es dort ist; <strong>Wer daran arbeitet</strong>, mit der Zahl der Sitzungen und dem Rechner; und sein <strong>Pull Request</strong> mit dem Stand der Prüfungen.",
+      "Sehen Sie im Menü unter <strong>Wartet auf Sie</strong> nach oder in der Liste nach der Phase <strong>Wartet auf Sie</strong>. Diese Tickets warten auf eine Antwort, die nur Sie geben können.",
+      "Öffnen Sie eine Zeile, um die Entwicklung dieses Tickets zu sehen."
+    ],
+    "allSessions": "Unter der Liste zeigt <strong>Alle Programmiersitzungen</strong> jede Coding-Sitzung auf den Computern, die Sie erreichen, auch solche, die ohne Ticket gestartet wurden.",
+    "figure": {
+      "alt": "Die Seite Arbeit in Dev: eine Liste von Tickets mit ihrer Phase, dem Agenten und den Sitzungen, die daran arbeiten, und ihrem Pull Request. Zwei Tickets oben sind mit Wartet auf Sie markiert.",
+      "caption": "Arbeit listet die Tickets in Entwicklung auf. Die, die auf Sie warten, stehen zuerst."
+    }
+  },
+  "ticket": {
+    "title": "Ein Ticket öffnen und lesen, was eine Sitzung getan hat",
+    "steps": [
+      "Öffnen Sie das Ticket aus <strong>Arbeit</strong> oder aus dem Menü von Dev.",
+      "Wartet eine Sitzung auf Sie, steht oben ein Hinweis. Bei einer T3-Code-Sitzung drücken Sie <strong>In T3 Code antworten</strong> und antworten dort. Bei einer Nessie-Computer-Sitzung drücken Sie <strong>Antworten</strong>, um auf ihrer Seite in Dev zu antworten.",
+      "Unter <strong>Wer daran arbeitet</strong> ist jede Zeile eine Coding-Sitzung: eine <strong>Hauptsitzung</strong>, eine <strong>Prüfsitzung</strong> oder eine <strong>Hilfssitzung</strong>, mit Status, Rechner und Modell.",
+      "Öffnen Sie eine T3-Code-Sitzung, um zu lesen, was sie getan hat: Ihre Anweisungen, die Nachrichten des Agenten und jedes ausgeführte Werkzeug, mit <strong>Ausgabe anzeigen</strong> für das Ergebnis. Drücken Sie <strong>Frühere Einträge anzeigen</strong> für ältere Schritte.",
+      "Um der Sitzung zu antworten oder ihren Kurs zu ändern, drücken Sie <strong>In T3 Code öffnen</strong>.",
+      "<strong>Was passiert ist</strong> ganz unten listet die Ereignisse des Tickets auf, die neuesten zuerst. <strong>Ticket öffnen</strong> und <strong>Unterhaltung zur Arbeit öffnen</strong> oben führen Sie zum Ticket auf seinem Board und zur Unterhaltung des Agenten darüber."
+    ],
+    "readOnly": "Die Sitzungsseite in Dev ist ein Protokoll. Nichts, was Sie dort tun, erreicht die Sitzung; Sie antworten ihr in T3 Code.",
+    "figure": {
+      "alt": "Die Seite eines Tickets in Dev: ein Hinweis, dass eine Sitzung auf eine Freigabe wartet, mit der Schaltfläche In T3 Code antworten, die Sitzung, die daran arbeitet, und die Liste der Rechner, die es ausführen könnten.",
+      "caption": "Ein Ticket wartet auf eine Freigabe. Geantwortet wird in T3 Code."
+    },
+    "log": {
+      "alt": "Das Protokoll einer T3-Code-Sitzung in Dev: Anweisungen, Nachrichten des Agenten und Befehle mit Erledigt, Fehlgeschlagen und Läuft sowie eine Schaltfläche In T3 Code öffnen.",
+      "caption": "Das Protokoll einer Sitzung ist schreibgeschützt. Zum Antworten öffnen Sie sie in T3 Code."
+    }
+  },
+  "placement": {
+    "title": "Wählen, wo ein Ticket läuft",
+    "intro": "Standardmäßig wählt ein Agent irgendeinen Rechner, der die Arbeit annehmen kann. Das können Sie auf der Seite des Tickets unter <strong>Wo es läuft</strong> einschränken.",
+    "steps": [
+      "Öffnen Sie das Ticket in Dev und scrollen Sie zu <strong>Wo es läuft</strong>.",
+      "Um eine Plattform zu verlangen, wählen Sie sie unter <strong>Benötigte Plattform</strong>: macOS, Windows oder Linux.",
+      "Um nur einen Rechner zu nutzen, wählen Sie ihn unter <strong>Nur ausführen auf</strong>. Ein gewählter Rechner hat Vorrang vor der Plattform. Wählen Sie <strong>Jeder Rechner, der es annehmen kann</strong>, um die Wahl wieder dem Agenten zu überlassen.",
+      "Lesen Sie die Tabelle darunter: für jeden Rechner die belegten <strong>Programmiersitzungen</strong> und ob er <strong>Kann es jetzt annehmen</strong>. Wenn nicht, steht der Grund daneben, mit dem Zeitpunkt der Änderung, falls bekannt."
+    ],
+    "rules": "Agenten starten Arbeit nur auf einem Rechner, der sie annehmen kann. Ist der gewählte Rechner offline oder voll, wartet das Ticket auf ihn; es wechselt nicht zu einem anderen Rechner. Nur wer das Board des Tickets bearbeiten darf, kann ändern, wo es läuft."
+  },
+  "machines": {
+    "title": "Die Seite Rechner lesen",
+    "intro": "<strong>Rechner</strong> beantwortet, wohin Arbeit jetzt gehen kann. <strong>Kapazität</strong> gruppiert die Rechner:",
+    "groups": [
+      "<strong>Teamrechner:</strong> Rechner für die Arbeit des Teams. Tickets gehen zuerst hierher.",
+      "<strong>Deine Computer:</strong> Ihre eigene Arbeit hat Vorrang. Sie nehmen Team-Tickets nur an, wenn Sie sie verleihen.",
+      "<strong>Mit Ihnen geteilt:</strong> Computer anderer Personen, die Sie nutzen dürfen."
+    ],
+    "columns": "Jede Zeile zeigt, wie viele <strong>Programmiersitzungen</strong> von wie vielen erlaubten laufen (<strong>4 von 6 belegt</strong>), darunter <strong>Nimmt Arbeit an</strong> oder warum nicht; ob <strong>Builds</strong> laufen dürfen; und seine <strong>Last</strong>, CPU und Arbeitsspeicher. Die Last wird gelesen, solange die Seite geöffnet ist; <strong>Kein Messwert.</strong> bedeutet, dass sich der Rechner in den letzten 30 Sekunden nicht gemeldet hat, oft weil er offline ist. Wählen Sie <strong>Live-Last</strong> für die Live-Werte aller Rechner.",
+    "t3": "Der Abschnitt <strong>T3 Code</strong> unten listet die T3-Code-Verbindungen auf, die Dev nutzt, ob jede <strong>Verbunden</strong> ist und auf welchem Computer sie läuft (<strong>Läuft auf</strong>).",
+    "figure": {
+      "alt": "Die Seite Rechner in Dev: Teamrechner, Ihre Computer und mit Ihnen geteilte Computer, jeweils mit belegten Programmiersitzungen, Builds und Last, danach die T3-Code-Verbindungen.",
+      "caption": "Die Kapazität zeigt, wie viel auf jedem Rechner läuft und warum einer keine Arbeit annimmt."
+    }
+  },
+  "availability": {
+    "title": "Festlegen, wann und wie viel ein Rechner arbeitet",
+    "intro": "Öffnen Sie den Rechner aus <strong>Rechner</strong> und wählen Sie den Tab <strong>Verfügbarkeit</strong>. Änderungen werden sofort gespeichert.",
+    "steps": [
+      "Unter <strong>Was dieser Rechner ist</strong> wählen Sie <strong>Ein persönlicher Computer</strong> (die Arbeit des Eigentümers hat Vorrang) oder <strong>Ein Teamrechner</strong> (für die Arbeit des Teams; Tickets gehen zuerst hierher).",
+      "Unter <strong>Programmiersitzungen</strong> schaltet <strong>Agenten dürfen hier an Tickets arbeiten</strong> die Ticketarbeit ein oder aus.",
+      "Unter <strong>Wann</strong> wählen Sie <strong>Jederzeit</strong>, <strong>Nur in diesen Stunden</strong> oder <strong>Nicht in diesen Stunden</strong>, haken dann die Tage an und legen für jeden Tag die Zeiten und die <strong>Zeitzone</strong> fest. Um einen Arbeitscomputer nachts und am Wochenende zu nutzen, wählen Sie <strong>Nicht in diesen Stunden</strong> und geben Ihre Arbeitszeiten ein.",
+      "Unter <strong>Wie viele gleichzeitig</strong> legen Sie <strong>Gleichzeitige Sitzungen</strong> fest: die höchste Zahl von Coding-Sitzungen, die gemeinsam auf dem Rechner laufen dürfen, Hilfssitzungen eingeschlossen.",
+      "Bei einem persönlichen Computer schalten Sie <strong>An das Team verleihen</strong> ein, damit Team-Tickets in den obigen Stunden darauf laufen dürfen.",
+      "Unter <strong>Builds</strong> bestimmen <strong>Builds dürfen auf diesem Rechner laufen</strong> und die eigenen Stunden, ob die Builds und Tests des Teams dort laufen dürfen."
+    ],
+    "rules": "Wenn die Stunden enden, startet nichts Neues; laufende Arbeit wird beendet. Ein Start über <strong>Gleichzeitige Sitzungen</strong> hinaus wird abgelehnt, sodass der Rechner nicht überlastet werden kann. Das Verleihen blockiert nie Ihre eigene Arbeit. Ändern kann diese Einstellungen nur, wer den Computer verbunden hat, wer Administratorzugriff darauf hat oder, bei einem Teamrechner, ein Teamadministrator.",
+    "figure": {
+      "alt": "Der Tab Verfügbarkeit eines Computers: persönlicher Computer ausgewählt, Programmiersitzungen außerhalb von Montag bis Freitag 08:00 bis 18:00 Uhr in Europe/Prague, zwei gleichzeitige Sitzungen, An das Team verleihen aus, Builds aus.",
+      "caption": "Ein persönlicher Computer, der außerhalb der Arbeitszeit Coding-Sitzungen annimmt, zwei gleichzeitig."
+    }
+  },
+  "pause": {
+    "title": "Alle Arbeit auf einem Rechner pausieren",
+    "intro": "Nutzen Sie das, wenn ein Rechner sofort anhalten muss: Sie brauchen ihn zurück, etwas läuft schief oder er wird gleich umgestellt.",
+    "steps": [
+      "Öffnen Sie den Rechner aus <strong>Rechner</strong>.",
+      "Drücken Sie oben <strong>Alle Arbeit pausieren</strong> und wählen Sie <strong>Für 1 Stunde</strong>, <strong>Bis morgen 08:00 Uhr</strong> oder <strong>Bis ich sie fortsetze</strong>.",
+      "Laufende Schritte werden gestoppt. Sitzungen und ihre Ordner bleiben erhalten. Die Seite sagt, wer den Rechner bis wann pausiert hat, zum Beispiel „Marta hat alle Arbeit auf diesem Rechner bis 7. Dez. 2026, 11:00 pausiert.“, der Rechner zeigt unter Rechner <strong>Pausiert</strong>, und seine Tickets zeigen unter Arbeit <strong>Pausiert</strong>.",
+      "Um wieder zu starten, drücken Sie <strong>Arbeit fortsetzen</strong>. Eine befristete Pause endet auch von selbst."
+    ],
+    "rules": "Wer die Verfügbarkeit des Rechners ändern darf, kann ihn pausieren. Diese Pause ist unabhängig von <strong>Pausieren</strong> im eigenen Menü von Nessie Computer auf dem Computer, das Dev als <strong>Am Computer pausiert</strong> anzeigt, und von <strong>Vorerst ausschalten</strong> unter Verwaltung › Computer, angezeigt als <strong>Ausgeschaltet</strong>.",
+    "figure": {
+      "alt": "Die Seite eines Rechners mit dem Hinweis, dass Marta bis 7. Dez. 2026, 11:00 alle Arbeit darauf pausiert hat, dass laufende Schritte gestoppt und Sitzungen erhalten wurden, und einer Schaltfläche Arbeit fortsetzen.",
+      "caption": "Ein pausierter Rechner sagt, wer ihn pausiert hat und bis wann."
+    },
+    "agents": "Eine Coding-Sitzung, die ein Agent selbst gestartet hat, kann er immer pausieren. Damit ein Agent alle Arbeit auf einem Rechner pausieren und fortsetzen darf, öffnen Sie den Computer unter <strong>Verwaltung › Computer</strong>, wählen den Tab <strong>Agenten</strong> und schalten neben dem Agenten <strong>May pause all work</strong> (darf alle Arbeit pausieren) ein. Der Schalter erscheint, sobald der Agent den Computer nutzen darf."
+  },
+  "connect": {
+    "title": "T3 Code verbinden",
+    "intro": "Das macht jede Entwicklerin und jeder Entwickler einmal für das eigene T3 Code. Sie brauchen T3 Code installiert und angemeldet auf Ihrem Rechner, und dieser Rechner muss über Nessie Computer mit Nessie verbunden sein.",
+    "steps": [
+      "Öffnen Sie in T3 Code auf diesem Rechner <strong>Settings → Sharing & access</strong> und schalten Sie <strong>T3 Connect</strong> ein, damit Nessie es über das Internet erreicht. Auf einem Kommandozeilen-Host führen Sie <code>t3 up</code> aus und wählen T3 Connect.",
+      "Kopieren Sie die Adresse der Umgebung: in T3 Code unter <strong>Settings → Environments</strong> das Menü der Umgebung öffnen und <strong>Copy MCP URL</strong> wählen. Nessie braucht den Host-Teil, ohne <code>https://</code> und <code>/mcp</code>.",
+      "Öffnen Sie in Nessie <strong>Dev → Rechner</strong> und drücken Sie im Abschnitt <strong>T3 Code</strong> auf <strong>T3 Code verbinden</strong>. T3 Code öffnet sich unter <strong>Verwaltung › Apps und Verbindungen</strong>. Geben Sie den Host ein und verbinden Sie.",
+      "T3 Code öffnet eine Anmeldeseite, die Nessie nennt. Genehmigen Sie sie mit einem Kopplungscode aus <strong>Settings → Sharing & access</strong> oder aus einem Browser, der bereits bei T3 Code angemeldet ist. Wählen Sie <strong>Supervised</strong> oder einen Modus mit mehr Zugriff: <strong>Read only</strong> erlaubt Nessie nicht, Threads zu starten.",
+      "Zurück unter <strong>Dev → Rechner</strong> meldet der Abschnitt T3 Code, dass Ihr T3 Code verbunden ist, Dev es aber noch nicht nutzt. Drücken Sie <strong>Für Dev verwenden</strong>.",
+      "Wählen Sie unter <strong>Läuft auf</strong> den Computer, auf dem T3 Code läuft. Dessen Stunden, Sitzungslimit und Pause gelten dann für die Threads, die Agenten dort starten.",
+      "Wählen Sie, welche Agenten es nutzen dürfen: Öffnen Sie unter <strong>Verwaltung › Apps und Verbindungen</strong> Ihr T3 Code und schalten Sie die Agenten unter <strong>Agenten mit Zugriff</strong> ein. Der Abschnitt T3 Code unter Rechner listet sie dann auf."
+    ],
+    "states": "Die Spalte <strong>Verbindung</strong> zeigt <strong>Verbunden</strong>, <strong>Antwortet nicht</strong> (prüfen Sie, ob T3 Code auf diesem Rechner läuft) oder <strong>Abgemeldet</strong> (neu verbinden). Die Anmeldung von Nessie bei T3 Code gilt 30 Tage; danach verbinden Sie neu. Den Zugriff von Nessie können Sie in T3 Code unter <strong>Settings → Sharing & access</strong> widerrufen.",
+    "who": "Nur Sie sehen die Projekte Ihres T3 Code und können ändern, wo es läuft. Andere im Team sehen, ob es verbunden ist und welche Agenten es nutzen dürfen.",
+    "agentPicks": "Mehr braucht ein Agent nicht. Er sieht, auf welchen Computern Ihr T3 Code läuft und welche Projekte es enthält, und wählt das Projekt für jedes Ticket selbst; Sie geben ihm weder Projekt noch Adresse an."
+  },
+  "words": {
+    "title": "Was die Wörter bedeuten",
+    "headers": {
+      "word": "Auf dem Bildschirm",
+      "meaning": "Was es bedeutet"
+    },
+    "rows": [
+      {
+        "word": "Wartet auf den Start",
+        "meaning": "Noch arbeitet keine Sitzung am Ticket. Die Zeile darunter sagt, warum: <strong>In der Warteschlange</strong>, <strong>Wartet auf einen Rechner</strong>, <strong>Wartet auf eine Antwort</strong>, oder was seinen Rechner daran hindert, es anzunehmen, zum Beispiel <strong>Auf seinem Rechner sind alle Plätze belegt</strong>."
+      },
+      {
+        "word": "In Arbeit",
+        "meaning": "Eine Sitzung arbeitet am Ticket."
+      },
+      {
+        "word": "Wartet auf Sie",
+        "meaning": "Eine Sitzung wartet auf eine Antwort, die nur Sie geben können: <strong>Braucht eine Freigabe</strong>, <strong>Hat eine Frage</strong> oder <strong>Bittet um ein Geheimnis</strong>."
+      },
+      {
+        "word": "In Prüfung",
+        "meaning": "Eine Prüfsitzung kontrolliert die Arbeit, oder das Ticket ist auf seinem Board in Prüfung."
+      },
+      {
+        "word": "Prüfungen vor dem Merge",
+        "meaning": "Ein Pull Request ist offen, oder <strong>Zusammengeführt; wartet auf den Abschluss</strong>."
+      },
+      {
+        "word": "Pausiert",
+        "meaning": "Alle Arbeit auf dem Rechner des Tickets ist pausiert."
+      },
+      {
+        "word": "Blockiert",
+        "meaning": "Etwas hat die Arbeit gestoppt: <strong>Eine Sitzung ist fehlgeschlagen</strong>, <strong>Die Arbeit ist fehlgeschlagen</strong>, <strong>Prüfungen fehlgeschlagen</strong> oder <strong>Merge wird gehalten</strong>."
+      },
+      {
+        "word": "Erledigt",
+        "meaning": "Die Entwicklung des Tickets ist abgeschlossen, oder das Ticket wurde <strong>Abgebrochen</strong>."
+      },
+      {
+        "word": "Alle Plätze belegt",
+        "meaning": "Auf dem Rechner laufen schon so viele Sitzungen, wie <strong>Gleichzeitige Sitzungen</strong> erlaubt."
+      },
+      {
+        "word": "Außerhalb seiner Stunden",
+        "meaning": "Die Verfügbarkeitszeiten des Rechners erlauben jetzt keine neue Arbeit. Die Zeit daneben sagt, wann sich das ändert."
+      },
+      {
+        "word": "Nicht an das Team verliehen",
+        "meaning": "Ein persönlicher Computer, bei dem der Eigentümer <strong>An das Team verleihen</strong> nicht eingeschaltet hat."
+      },
+      {
+        "word": "Falsche Plattform",
+        "meaning": "Das Ticket braucht eine andere Plattform als die dieses Rechners."
+      },
+      {
+        "word": "Alle Arbeit pausiert",
+        "meaning": "Jemand hat auf dem Rechner <strong>Alle Arbeit pausieren</strong> gedrückt."
+      },
+      {
+        "word": "Am Computer pausiert",
+        "meaning": "Der Eigentümer hat Nessie Computer am Rechner selbst pausiert."
+      },
+      {
+        "word": "Ausgeschaltet",
+        "meaning": "Der Computer ist unter Verwaltung › Computer ausgeschaltet."
+      },
+      {
+        "word": "Offline",
+        "meaning": "Der Computer schläft, oder Nessie Computer läuft nicht."
+      },
+      {
+        "word": "Der Agent kann ihn nicht nutzen",
+        "meaning": "Der Agent hat diesen Rechner nicht erhalten. Schalten Sie ihn im Tab <strong>Agenten</strong> des Computers unter Verwaltung › Computer ein."
+      },
+      {
+        "word": "Ein anderer Rechner ist gewählt",
+        "meaning": "Das Ticket ist unter <strong>Wo es läuft</strong> so eingestellt, dass es nur auf einem anderen Rechner laufen darf."
+      }
+    ]
+  },
+  "good": {
+    "title": "Gut zu wissen",
+    "items": [
+      "<strong>Jedes Team steht für sich.</strong> Dev zeigt nur die Tickets, Rechner und T3-Code-Verbindungen des ausgewählten Teams.",
+      "<strong>Wer das Protokoll einer Sitzung sieht.</strong> Wer ein Ticket lesen darf, kann auch die Protokolle der T3-Code-Sitzungen lesen, die daran arbeiten.",
+      "<strong>Persönliche Computer bleiben privat.</strong> Andere sehen die Kapazität eines persönlichen Computers, aber nicht, was darauf läuft.",
+      "<strong>Das Limit ist eine harte Grenze.</strong> Agenten können auf einem Rechner nicht mehr Sitzungen starten, als <strong>Gleichzeitige Sitzungen</strong> erlaubt, egal was sie entscheiden.",
+      "<strong>Arbeit wandert nicht von selbst.</strong> Wird ein Rechner frei, gibt Nessie ihm noch nicht automatisch das nächste wartende Ticket; der Agent startet die Arbeit, wenn er das nächste Mal auf das Ticket schaut.",
+      "<strong>Nutzung und Kosten</strong> aus T3 Code zeigt Nessie nicht an. Das Kontingent, das Nessie Computer aus Ihren Coding-Apps liest, steht unter <strong>Live-Last</strong>."
+    ],
+    "more": "Zum Einrichten von Agenten und Ticket-Workflows siehe <development>Entwicklung</development>. Zu den Computern selbst siehe <computers>Nessie Computer</computers>."
+  }
+}

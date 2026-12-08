@@ -6,6 +6,8 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { startMonitorDemandServer } from './monitor-demand-server.mjs'
+import { openMachine } from './machines-nav.mjs'
+import { clickTab } from '../navigation/lib/page.mjs'
 
 const waitUntil = async (ready, label, timeout = 30_000) => {
   const end = Date.now() + timeout
@@ -23,7 +25,8 @@ try {
   // never telemetry, and lets Vite finish initial dependency discovery.
   const idlePage = await browser.newPage({ viewport: { width: 390, height: 900 } })
   await idlePage.goto(`${ADMIN_URL}/e2e/dev/index.html?liveMonitor=1`, { timeout: 90_000 })
-  await idlePage.getByTestId(`dev-computer-${server.executorId}`).waitFor()
+  await idlePage.getByTestId('dev-machines').waitFor()
+  await waitUntil(() => server.stats.inventoryReads > 0, 'the phone navigation entry reads the inventory')
   // Warm the real local ring before any viewer requests it. The only traffic is liveness.
   while (Date.now() - server.startedAt < 63_000) {
     console.log('Sampling locally; no statistics requested or uploaded')
@@ -45,12 +48,15 @@ try {
     page.on('framenavigated', frame => { if (frame === page.mainFrame()) navigation.push({ at: Date.now(), url: frame.url() }) })
     const press = locator => width === 390 ? locator.tap() : locator.click()
     await page.goto(`${ADMIN_URL}/e2e/dev/index.html?liveMonitor=1`, { timeout: 90_000 })
-    await press(page.getByTestId(`dev-computer-${server.executorId}`))
+    await openMachine(page, 'Maxis monitor verification', press)
     await page.locator('main').getByRole('heading', { name: 'Top processes' }).waitFor({ timeout: 45_000 })
+    // The table's heading is drawn while it loads; the readings are what opening the computer asks for.
+    await waitUntil(() => server.stats.uploads.length > 0, 'opening the computer requests readings', 45_000)
     const first = server.stats.uploads[0].snapshot
     assert.ok(first.history.length >= 8, 'the first upload already has measured history')
     assert.ok(Date.parse(first.history.at(-1).at) - Date.parse(first.history[0].at) >= 40_000)
     assert.ok(first.memoryTotalBytes > 0)
+    await page.locator('main .monitor-machine[data-state="live"]').waitFor({ timeout: 45_000 })
     assert.equal(await page.locator('.monitor-computer-link').getAttribute('title'), first.processor)
     await press(page.getByTestId('dashboard-layout-1c'))
     await page.waitForFunction(() => document.querySelector('.computers-dashboard')?.dataset.layout === '1c')
@@ -89,15 +95,24 @@ try {
     }
     assert.equal(await page.locator('main').getAttribute('data-fixture-path'), `/dev/computers/${server.executorId}`,
       JSON.stringify({ reason: 'the same computer stays open throughout visibility recovery', navigation }))
-    try { await press(page.locator('main').getByRole('button', { name: /Back/ }).first()) }
+    // The phone's Back leads to Machines; beside the pinned menu, Machines is the menu's row.
+    try {
+      await press(width === 390 ? page.locator('main').getByRole('button', { name: /Back/ }).first()
+        : page.getByTestId('dev-machines'))
+    }
     catch (error) {
       console.error(JSON.stringify({ navigation, buttons: await page.locator('main button').evaluateAll(buttons =>
         buttons.map(button => ({ name: button.getAttribute('aria-label'), text: button.textContent }))),
       mainInert: await page.locator('main').evaluate(element => element.inert) }))
       throw error
     }
-    await page.waitForFunction(() => document.querySelector('main')?.getAttribute('data-fixture-path') === '/dev')
-    if (width === 1280) assert(server.monitor.watching(), 'Back to the visible fleet keeps its monitor active')
+    // A computer sits under Machines; its fleet monitor is the Live load tab there.
+    await page.waitForFunction(() => document.querySelector('main')?.getAttribute('data-fixture-path') === '/dev/machines')
+    if (width === 1280) {
+      await clickTab(page, 'What to show about the machines', 'Live load')
+      await page.getByTestId(`dashboard-computer-${server.executorId}`).waitFor()
+      await waitUntil(() => server.monitor.watching(), 'the visible fleet keeps its monitor active')
+    }
     assert.deepEqual(errors, [])
     await context.close()
     await waitUntil(() => !server.monitor.watching(), 'leaving all monitors expires the bounded lease', 20_000)

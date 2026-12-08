@@ -22,7 +22,7 @@ export const applyExecutorAgentAccessChange = async (
   deps: RouteDeps,
   log: FastifyBaseLogger,
   actor: AuthorizedActionContext,
-  input: { agentId: string; executorId: string; state: 'allowed' | 'denied' },
+  input: { agentId: string; executorId: string; state: 'allowed' | 'denied'; manageDevWork?: boolean },
 ): Promise<void> => {
   const changed = await setExecutorAgentAccess(deps.prisma, actor, input, (tx) =>
     applyExecutorAccessChangeEffects(tx, {

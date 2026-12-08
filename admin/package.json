@@ -72,6 +72,7 @@
     "test:e2e:team-organization-profile": "node e2e/team-organization-profile/run.mjs",
     "test:e2e:ui-catalog": "node e2e/ui-catalog/run.mjs",
     "test:e2e:dev": "node e2e/dev/run.mjs",
+    "test:e2e:dev-work": "node e2e/dev-work/run.mjs",
     "test:e2e:tables": "node e2e/tables/run.mjs",
     "test:e2e:tables:real": "node e2e/tables/run-real.mjs",
     "test:e2e:session-catalog": "node e2e/session-catalog/run.mjs",

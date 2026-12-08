@@ -4,7 +4,7 @@
     "agentHasNoComputer": "Nessie Computer lets ajanlar siz approve use folders, programs ve AI siz make kullanılabilir üzerinde bir computer siz control.",
     "daemon": "Install it üzerinde machine that will do çalışma ve connect it içiçinde sizin Nessie ekip. The app connects out içiçinde Nessie over internet.",
     "isNot": "You decide what ekip ebilir use üzerinde that machine. başlat ile folders ve programs needed for çalışma.",
-    "development": "Bir bilgisayara kodlama işi vermek için — bir ajanın aldığı görevler ve Dev’de izleyip yanıtladığınız Claude Code ve Codex oturumları — bkz. <development>Geliştirme</development>. Ajanlarınızın oradan yapay zekâyı kullanmasını — Codex, Claude Code ya da barındırdığınız bir model — sağlamak için bkz. <localModels>kendi bilgisayarlarınızdaki yapay zekâ modelleri</localModels>.",
+    "development": "Bir bilgisayara kodlama işi vermek için — bir ajanın geliştirdiği ve sizin Dev’de izlediğiniz görevler ile bilgisayarlarınızdaki kodlama oturumları — bkz. <development>Geliştirme</development>. Ajanlarınızın oradan yapay zekâyı kullanmasını — Codex, Claude Code ya da barındırdığınız bir model — sağlamak için bkz. <localModels>kendi bilgisayarlarınızdaki yapay zekâ modelleri</localModels>.",
     "owner": {
       "heading": "Bir bilgisayarı kim kullanabilir",
       "intro": "Bir bilgisayar, onu bağlayan kişiye aittir ve başlangıçta yalnızca onundur. Bu kişi ya da yönetici yaptığı herkes, bilgisayarın <strong>Kişiler</strong> sekmesinde ona başka kimlerin erişebileceğini, <strong>Ajanlar</strong> sekmesinde ise hangi ajanların erişebileceğini belirler.",

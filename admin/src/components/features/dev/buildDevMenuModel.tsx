@@ -1,81 +1,96 @@
+import type { DevWorkItem } from '@nessie/schemas'
 import type { TFunction } from 'i18next'
 
-import { groupExpansionId, type SidebarMenuItem, type SidebarMenuModel } from '../../shared/sidebar-menu'
-import type { DevComputer } from '../../../lib/dev-work'
-import { ComputerStatusIcon } from './ComputerStatusIcon'
+import {
+  groupExpansionId, type SidebarMenuGroup, type SidebarMenuItem, type SidebarMenuModel,
+} from '../../shared/sidebar-menu'
+import { devTicketPath } from './work/DevWorkTable'
+import { stageReasonText, ticketKey } from './work/dev-work-words'
 
-export const DEV_COMPUTERS_GROUP = 'dev-computers'
+export const DEV_NEEDS_YOU_GROUP = 'dev-needs-you'
+export const DEV_TICKETS_GROUP = 'dev-tickets'
 export const DEV_WORKING_GROUP = 'dev-working'
 export const DEV_SETTLED_GROUP = 'dev-settled'
-export const DEV_FOLDS = [DEV_COMPUTERS_GROUP, DEV_WORKING_GROUP, DEV_SETTLED_GROUP].map(groupExpansionId)
+export const DEV_FOLDS = [DEV_NEEDS_YOU_GROUP, DEV_TICKETS_GROUP, DEV_WORKING_GROUP, DEV_SETTLED_GROUP]
+  .map(groupExpansionId)
 export const DEV_SETTLED_FOLD = groupExpansionId(DEV_SETTLED_GROUP)
 
 type DevMenuInput = {
-  computers: readonly DevComputer[]
-  computerPath: (computerId: string) => string
-  computersState: { status: 'ready' } | { status: 'loading'; label: string }
-  currentComputerId: string | null
-  dashboardCurrent?: boolean
-  dashboardPath?: string
-  ciCurrent?: boolean
-  sessionCountsComplete: boolean
+  currentPath: string
+  /** Where Work opens: the section root on a wide screen, its own page on a phone. */
+  workPath: string
+  work: { status: 'loading'; label: string } | { status: 'ready'; items: readonly DevWorkItem[] }
   t: TFunction<'dev'>
 }
 
-/**
- * One computer: its name, and on the second line how much of this reader's
- * work is on it or why it cannot take any. A machine that is not answering
- * says so there, because the row's job is to tell a person whether to send
- * work to it.
- */
-const computerRow = (computer: DevComputer, input: DevMenuInput): SidebarMenuItem => {
-  const online = computer.status === 'online' || computer.status === 'draining'
-  const line = online
-    ? !input.sessionCountsComplete || computer.running === 0 ? input.t('monitor.online')
-      : input.t('computer.running', { count: computer.running })
-    : input.t(`presence.${computer.status}`)
+/** One ticket: its name, and under it its key and where its development stands. */
+const ticketRow = (item: DevWorkItem, input: DevMenuInput): SidebarMenuItem => {
+  const to = devTicketPath(item.taskId)
+  const line = [ticketKey(item), stageReasonText(item.stageReason, input.t) ?? input.t(`workStage.${item.stage}`)]
+    .filter(Boolean).join(' · ')
   return {
-    ariaLabel: input.t('computer.label', { name: computer.name, readings: line }),
-    id: `dev-computer-${computer.id}`,
+    ariaLabel: input.t('nav.ticket', { title: item.title, status: line }),
+    id: `dev-ticket-${item.taskId}`,
     kind: 'row',
-    label: computer.name,
+    label: item.title,
     labelNode: (
       <span className="flex min-w-0 flex-1 flex-col justify-center gap-[1px] py-1">
-        <span className="truncate text-[color:var(--tx)]">{computer.name}</span>
+        <span className="truncate text-[color:var(--tx)]">{item.title}</span>
         <span className="truncate text-xs font-normal text-[color:var(--tx3)]">{line}</span>
       </span>
     ),
-    leading: <ComputerStatusIcon status={computer.status} />,
-    prewarm: input.computerPath(computer.id),
-    selection: input.currentComputerId === computer.id ? 'current' : undefined,
-    testId: `dev-computer-${computer.id}`,
-    to: input.computerPath(computer.id),
+    leading: { icon: 'code' },
+    prewarm: to,
+    selection: input.currentPath === to || input.currentPath.startsWith(`${to}/`) ? 'current' : undefined,
+    testId: `dev-ticket-${item.taskId}`,
+    to,
   }
 }
 
-const computerItems = (input: DevMenuInput): SidebarMenuItem[] => {
-  if (input.computersState.status === 'loading') return []
-  if (!input.computers.length) {
-    return [{ id: 'dev-no-computers', kind: 'note', text: input.t('computer.none'), tone: 'quiet' }]
-  }
-  return input.computers.map((computer) => computerRow(computer, input))
+const ticketGroups = (input: DevMenuInput): SidebarMenuGroup[] => {
+  if (input.work.status === 'loading') return []
+  const needsYou = input.work.items.filter(item => item.stage === 'needs_you')
+  const rest = input.work.items.filter(item => item.stage !== 'needs_you')
+  return [
+    ...(needsYou.length ? [{
+      header: { label: input.t('nav.needsYou') },
+      id: DEV_NEEDS_YOU_GROUP,
+      items: { items: needsYou.map(item => ticketRow(item, input)), status: 'ready' as const },
+    }] : []),
+    ...(rest.length ? [{
+      header: { label: input.t('nav.tickets') },
+      id: DEV_TICKETS_GROUP,
+      items: { items: rest.map(item => ticketRow(item, input)), status: 'ready' as const },
+    }] : []),
+  ]
 }
 
+/**
+ * Dev's menu: its three pages, then the tickets being developed, the ones
+ * waiting on the reader first. The coding sessions on the reader's computers
+ * follow, added by the shared session catalog.
+ */
 export const buildDevMenuModel = (input: DevMenuInput): SidebarMenuModel => ({
   frame: 'aside',
   groups: [{
-    header: { label: input.t('sections.computers') },
-    id: DEV_COMPUTERS_GROUP,
-    items: input.computersState.status === 'loading'
-      ? { label: input.computersState.label, status: 'loading' }
-      : { items: [{ id: 'dev-dashboard', kind: 'row', label: input.t('dashboard.title'),
-        leading: { icon: 'computer' }, to: input.dashboardPath ?? '/dev/dashboard', testId: 'dev-dashboard',
-        selection: input.dashboardCurrent ? 'current' : undefined },
-        { id: 'dev-failing-ci', kind: 'row', label: input.t('dashboard.ci'),
-          leading: { icon: 'code' }, to: '/dev/failing-ci', testId: 'dev-failing-ci',
-          selection: input.ciCurrent ? 'current' : undefined }, ...computerItems(input)], status: 'ready' },
-  }],
+    id: 'dev-pages',
+    items: input.work.status === 'loading' ? { label: input.work.label, status: 'loading', items: pages(input) }
+      : { items: pages(input), status: 'ready' },
+  }, ...ticketGroups(input)],
   id: 'dev',
   label: input.t('title'),
   scrollKey: 'dev',
 })
+
+const pages = (input: DevMenuInput): SidebarMenuItem[] => [
+  { id: 'dev-work', kind: 'row', label: input.t('work.title'), leading: { icon: 'code' }, testId: 'dev-work',
+    to: input.workPath,
+    selection: input.currentPath === '/dev' || input.currentPath === '/dev/work' ? 'current' : undefined },
+  { id: 'dev-machines', kind: 'row', label: input.t('machines.title'), leading: { icon: 'computer' },
+    testId: 'dev-machines', to: '/dev/machines',
+    selection: input.currentPath === '/dev/machines' || input.currentPath.startsWith('/dev/computers/')
+      ? 'current' : undefined },
+  { id: 'dev-failing-ci', kind: 'row', label: input.t('dashboard.ci'), leading: { icon: 'list' },
+    testId: 'dev-failing-ci', to: '/dev/failing-ci',
+    selection: input.currentPath === '/dev/failing-ci' ? 'current' : undefined },
+]

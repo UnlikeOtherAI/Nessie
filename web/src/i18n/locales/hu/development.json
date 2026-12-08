@@ -1,47 +1,48 @@
 {
-  "intro": "A szoftvercsapatok egész napokat veszítenek el a terv és a működő kód közötti űrben: a terv jegyekké alakítása, minden feladat beállítása, és egy kódolóasszisztensre várás, amely két órája megállt, hogy feltegyen egy kérdést, amelyet senki sem látott. A Nessie-ben a CTO-nak nevezett ügynök írja a jegyeket, a saját számítógépein dolgozza fel őket a Claude Code vagy a Codex segítségével, és minden kérdése eljut Önhöz, bárhol is van.",
+  "intro": "A szoftvercsapatok egész napokat veszítenek a terv és a működő kód közötti szakadékban: a terv jegyekké alakításával, minden feladat előkészítésével, és azzal, hogy egy kódolási asszisztens két órája megállt egy kérdéssel, amelyet senki sem látott. A Nessie-ben egy CTO-nak nevezett ügynök írja meg a jegyeket, és a saját gépein fejleszti őket, a Dev pedig minden fejlesztés alatt álló jegyet mutat, elöl az Önre várókat.",
   "plan": {
     "title": "A CTO a tervet jegyekké alakítja",
     "text": "Mondja meg a CTO-nak, mit szeretne elkészíttetni, a beszélgetésében vagy a projektcsatornában. Megkérdezi, mit kell tudnia, majd megírja a jegyeket a projekttábláján — a leírásokkal, ellenőrzőlistákkal, címkékkel és a megfelelő oszloppal —, hogy Ön elolvashassa, mielőtt bármi elindulna. Ha megkapta a projektüzemeltetői jogosultságot, a CTO Önnel együtt új táblákat, oszlopokat és jegymunkafolyamatokat is beállít, pontosan az Ön jogaival, azoknál többel nem."
   },
   "machines": {
     "title": "A jegyek az Ön saját gépeire kerülnek",
-    "text": "A munka akkor indul, amikor Ön azt mondja. Rendelje a jegyet a CTO-hoz, vagy helyezze abba az oszlopba, ahonnan a munkafolyamata felveszi, és az megnyit egy Claude Code-ot, Codex-et vagy más telepített eszközt azon a számítógépen, amelyet használhat: az irodai buildelő Macen, egy Linux-gépen vagy az Ön laptopján. A tárolójában a számítógép eszközeivel és bejelentkezéseivel dolgozik, követi azt a munkafolyamatot, amelyet a Projektvezetővel írtak meg, és a munka végén továbbviszi a jegyet.",
+    "text": "A munka akkor indul, amikor Ön azt mondja. Rendelje a jegyet a CTO-hoz, vagy helyezze abba az oszlopba, ahonnan a munkafolyamata felveszi, és a CTO kódolási munkamenetet indít a jegyhez az egyik gépén: az irodai buildelő Macen, egy Linux-gépen vagy a saját laptopján. A munkamenet a T3 Code-ban fut, a nyílt forráskódú alkalmazásban, amelyet minden fejlesztő maga telepít és maga jelentkezik be rá, vagy a Nessie Computerben, és a tárolójában az adott gép eszközeivel és bejelentkezéseivel dolgozik. Egy jegynek több munkamenete is lehet, az egyik a kódot írja, a másik ellenőrzi, a CTO pedig a Projektvezetővel megírt munkafolyamatot követi.",
     "steps": [
       "<strong>Terv.</strong> Ön leírja a munkát; a CTO megírja a jegyeket.",
       "<strong>Hozzárendelés.</strong> Ön hozzárendel egy jegyet, vagy áthúzza a felvételi oszlopba.",
-      "<strong>Építés.</strong> A CTO kódolási munkamenetet nyit egy olyan számítógépen, amelyet használhat.",
-      "<strong>Válasz.</strong> Parancs futtatása vagy fájlok módosítása előtt kérdez; Ön a Dev-ben hagyja jóvá.",
+      "<strong>Építés.</strong> A CTO kódolási munkamenetet indít a jegyhez egy olyan gépen, amely vállalni tudja.",
+      "<strong>Válasz.</strong> Ha egy munkamenetnek jóváhagyás kell vagy kérdése van, a T3 Code-ban válaszol rá, Nessie Computer-munkamenetnél pedig a Devben.",
       "<strong>Ellenőrzés.</strong> A jegy Ellenőrzésre kerül, és Ön ellenőrzi az eredményt."
     ]
   },
   "dev": {
-    "title": "Minden munkamenet élőben, és Ön válaszol rá",
-    "text": "A Dev az egész rálátás. Felsorolja az Ön által elérhető számítógépeken futó összes kódolási munkamenetet, elöl azokkal, amelyek Önre várnak. Nyisson meg egyet, és lássa a beszélgetést, a parancsokat és a változásokat, ahogy történnek. Amikor a Claude Code parancsot szeretne futtatni, fájlokat módosítani, kérdést feltenni vagy API-kulcsot kér, a kártya ott van: hagyja jóvá, utasítsa el, válaszoljon rá, vagy írja be, mit tegyen helyette. Az Ön által beillesztett kulcs közvetlenül a számítógépre kerül, és soha nem a beszélgetésbe. Értesítést kap, amikor egy munkamenetnek szüksége van Önre, amikor befejeződik vagy sikertelen lesz, az asztalán vagy a telefonján."
+    "title": "Minden fejlesztés alatt álló jegy, és az Önre várók",
+    "text": "A Dev a jegyből indul ki, nem a munkamenetből. A Munka minden fejlesztés alatt álló jegyet felsorol a szakaszával, a rajta dolgozó munkamenetekkel, a géppel, amelyen futnak, és a pull requestjével, elöl a válaszára váró jegyekkel. Minden jegy megmondja, miért ott tart, ahol: nincs szabad hely a gépén, meghiúsult egy munkamenet, hibásak az ellenőrzések. Nyisson meg egy jegyet, és lépésről lépésre olvassa el, mit végzett az egyes munkamenet. A T3 Code-munkamenet egy gombbal megnyílik a T3 Code-ban, és ott válaszol rá és irányítja, asztali gépen, weben vagy telefonon. A Nessie Computer által futtatott munkamenetekre a Devben válaszol, és értesítést kap számítógépén vagy telefonján, ha valamelyik Önre vár, befejeződik vagy meghiúsul."
   },
   "computers": {
-    "title": "Nessie Computer: az Ön gépe, az Ön szabályai",
-    "text": "A Nessie Computer egy kis alkalmazás, amely a Mac, a PC vagy a Linux-gépet olyanná teszi, amelyen a CTO dolgozhat. Kifelé csatlakozik a Nessie-hez, így semmi sem nyúl bele a hálózatába, és minden, amit megenged, magán a számítógépen dől el.",
+    "title": "Az Ön gépei, az Ön szabályai",
+    "text": "A Dev Gépek oldala megmutatja, hová kerülhet most munka: a csapat munkájára fenntartott csapatgépek, a saját számítógépei és az Önnel megosztott gépek, mindegyiknél a foglalt munkamenetek, a terhelés és az ok, amiért nem vállal munkát. A Nessie Computer, a Macet, PC-t vagy Linux-gépet a Nessie-hez csatlakoztató kis alkalmazás kifelé csatlakozik, így semmi sem nyúl be a hálózatába.",
     "items": [
-      "<strong>Ön dönti el, mihez nyúlhat.</strong> A mappákat, programokat és weboldalakat a számítógépen állítja be. A Claude Code és a Codex azonnal futhat; bármely más program először kérdez Öntől.",
-      "<strong>Ön dönti el, ki használhatja.</strong> Tartsa magának, nevezzen meg embereket, ossza meg egy projekttel, vagy engedje a teljes csapatnak. Minden ügynököt be- és kikapcsolhat.",
-      "<strong>Bármikor leállíthatja.</strong> Szüneteltesse a számítógépen, vagy kapcsolja ki a Nessie-ben, és az ügynökök ott nem indítanak semmi újat.",
-      "<strong>A saját maga által indított munkamenetek is megjelennek.</strong> A számítógépen már megnyitott Claude Code- és Codex-beszélgetések megjelennek a Dev-ben, és az ügynökök olvashatják és üzenhetnek nekik, ha Ön engedélyezi."
+      "<strong>Kemény korlát minden gépen.</strong> Ön állítja be, hány kódolási munkamenet fusson egyszerre egy gépen. Az ezen felüli indítást a rendszer elutasítja, bármit döntsön az ügynök, így a gép nem terhelhető túl.",
+      "<strong>Órák és kölcsönadás személyes számítógépeknél.</strong> Adja meg, mikor vállaljon munkát egy gép, például csak éjjel és hétvégén. Személyes számítógép csak addig vállal csapatjegyet, amíg a tulajdonosa kölcsönadja, és a tulajdonos saját munkája mindig elsőbbséget élvez.",
+      "<strong>Ön választja ki, hol fusson a jegy.</strong> Követeljen meg egy platformot, vagy válasszon egy gépet a jegy oldalán. Az ügynökök csak olyan gépen kezdenek munkát, amely vállalni tudja; ha a választott gép foglalt, a jegy vár rá.",
+      "<strong>Minden munka szüneteltetése.</strong> Egyetlen gomb leállítja a gépen futó lépéseket egy órára, másnap reggelig vagy amíg valaki folytatja. A munkamenetek és mappáik megmaradnak, és a gép megmutatja, ki és meddig szüneteltette.",
+      "<strong>Ön dönti el, mihez nyúlhat és ki.</strong> A mappákat, programokat és webhelyeket magán a számítógépen állítja be. Ön választja ki, mely személyek és ügynökök használhatják, és mely ügynökök szüneteltethetik rajta a munkát."
     ]
   },
   "today": {
-    "title": "Mi működik már most, és mi jön",
-    "now": "<strong>Most:</strong> a CTO írja és dolgozza fel a jegyeket, a Projektvezetővel beállított jegymunkafolyamatok, kódolási munkamenetek Mac, Windows és Linux számítógépeken, jóváhagyások, kérdések és titkok megválaszolása, a számítógépek megosztása és szüneteltetése. Minden munkamenet megfigyelhető és megválaszolható az Admin › Számítógépek alatti számítógép oldaláról.",
-    "coming": "<strong>Hamarosan:</strong> a Dev saját szakaszként az oldalsávban fokozatosan jut el a csapatokhoz, és még nem mindenki fiókjában van meg. Amíg az Önéhez el nem jut, ugyanez a munkamenet-oldal az Admin › Számítógépek menüből nyílik meg. A CTO egy ügynök, amelyet Ön hoz létre és ír le; még nincs kész, előre elkészített példány."
+    "title": "Mi működik ma, és mi még nem",
+    "now": "<strong>Most:</strong> a CTO jegyeket ír és dolgoz fel, jegymunkafolyamatok a Projektvezetővel beállítva, a Dev Munka, jegy- és Gépek oldala, kódolási munkamenetek a T3 Code-on és a Nessie Computeren Mac, Windows és Linux rendszeren, munkamenet-korlátok, órák, kölcsönadás, a jegy futtatási helyének kiválasztása és a Minden munka szüneteltetése.",
+    "coming": "<strong>Még nem:</strong> egy gép, amelyen felszabadul egy hely, nem veszi fel magától a következő várakozó jegyet; a CTO akkor kezd dolgozni, amikor legközelebb ránéz a jegyre. A Nessie nem mutatja a T3 Code használatát és költségeit. A CTO olyan ügynök, amelyet Ön hoz létre és ír le; kész változat még nincs."
   },
   "start": {
     "title": "Kezdés",
-    "text": "Telepítse a Nessie Computert arra a gépre, amelyen a munkának futnia kell, hozza létre a CTO-ját, és állítsa be a táblája munkafolyamatát. A <guide>fejlesztési útmutató</guide> minden lépésen végigvezeti, a <setup>Nessie Computer beállítása</setup> pedig a telepítést fedi le.",
+    "text": "Telepítse a Nessie Computert arra a gépre, amelyen a munkának futnia kell, csatlakoztassa a T3 Code-ot, ha a fejlesztői használják, hozza létre a CTO-ját, és állítsa be a tábla munkafolyamatát. A <guide>fejlesztési útmutató</guide> minden lépésen végigvezet, a <dev>Dev</dev> elmagyarázza a Munka és a Gépek oldalt és a T3 Code-ot, a <setup>Nessie Computer beállítása</setup> pedig a telepítést tárgyalja.",
     "cta": "Meghívó kérése"
   },
   "figure": {
-    "alt": "Egy kódolási munkamenet a Nessie Dev szakaszában: a Claude Code egy buildelő Macen a projekt tesztjeinek futtatását kéri, jóváhagyás és elutasítás gombokkal.",
-    "caption": "A Claude Code parancs futtatása előtt kérdez. A tulajdonos a Dev-ből válaszol."
+    "alt": "A Dev Munka oldala: jegylista a szakasszal, a rajtuk dolgozó ügynökkel és munkamenetekkel, a géppel és a pull requesttel. A felül lévő két jegy Önre vár.",
+    "caption": "A Munka a fejlesztés alatt álló jegyeket sorolja fel, elöl az Önre várókat."
   },
   "flow": {
     "label": "A tervtől az ellenőrzött kódig",
@@ -62,7 +63,7 @@
       },
       {
         "title": "Jóváhagyás",
-        "text": "A kérdéseire a Dev-ben válaszol."
+        "text": "A kérdéseire a T3 Code-ban vagy a Devben válaszol."
       },
       {
         "title": "Ellenőrzés",

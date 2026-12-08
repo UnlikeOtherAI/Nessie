@@ -9,6 +9,7 @@ const tags = linkTags({
   article: '/development',
   boardSources: '/docs/board-sources',
   computers: '/docs/executors',
+  dev: '/docs/dev',
   setup: '/docs/executor-setup',
 })
 
@@ -65,7 +66,7 @@ export const DevelopmentGuidePage = () => {
       <p>{copy.tickets.intro}</p>
       <Items items={copy.tickets.steps} ordered />
       <Para text={copy.tickets.rules} />
-      <p>{copy.tickets.computers}</p>
+      <Para text={copy.tickets.computers} />
       <p>{copy.tickets.choice}</p>
       <p>{copy.tickets.review}</p>
       <p>{copy.tickets.missing}</p>

@@ -453,7 +453,7 @@ migrated `DATABASE_URL`; see [source proofs](../standards/source-provenance.md).
 
 ## Executors
 
-See [executor focused gates](executor-focused-gates.md) and [Computers menu and monitor checks](dev-computers.md),
+See [executor focused gates](executor-focused-gates.md) and [Dev machines and monitor checks](dev-computers.md),
 including the scoped saved-read `test:menu-loading` gate and local headless
 `test:e2e:computer-cache` reload/reconciliation journey.
 Dev's New session follows [Dev New session checks](focused-gates/dev-new-session.md).

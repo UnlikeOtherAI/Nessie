@@ -4,7 +4,7 @@
     "agentHasNoComputer": "Nessie Computer leidžia jūsų patvirtintiems agentams naudoti aplankus, programas ir jūsų pasiekiamą AI jūsų valdomame kompiuteryje.",
     "daemon": "Įdiekite jį mašinoje, kuri atliks darbą, ir prijunkite prie savo Nessie komandos. Programa prie Nessie jungiasi internetu.",
     "isNot": "Jūs nusprendžiate, ką komanda gali naudoti toje mašinoje. Pradėkite nuo darbui reikalingų aplankų ir programų.",
-    "development": "Kad suteiktumėte kompiuteriui kodavimo darbą — užduotis, kurias agentas paima, ir Claude Code bei Codex sesijas, kurias stebite ir į kurias atsakote skiltyje Dev, — žr. <development>Programinės įrangos kūrimas</development>. Kad leistumėte savo agentams naudoti DI iš jo — Codex, Claude Code ar jūsų talpinamą modelį —, žr. <localModels>DI modeliai jūsų kompiuteriuose</localModels>.",
+    "development": "Kad suteiktumėte kompiuteriui kodavimo darbą — užduotis, kurias kuria agentas ir kurias sekate skiltyje Dev, bei jūsų kompiuterių kodavimo seansus — žr. <development>Programinės įrangos kūrimas</development>. Kad leistumėte savo agentams naudoti DI iš jo — Codex, Claude Code ar jūsų talpinamą modelį —, žr. <localModels>DI modeliai jūsų kompiuteriuose</localModels>.",
     "owner": {
       "heading": "Kas gali naudoti kompiuterį",
       "intro": "Kompiuteris priklauso asmeniui, kuris jį prijungė, ir iš pradžių yra tik jo. Jis arba kiekvienas, kurį jis paskirs administratoriumi, nusprendžia, kas dar gali juo naudotis, kompiuterio skirtuke <strong>Žmonės</strong>, ir kurie agentai — skirtuke <strong>Agentai</strong>.",

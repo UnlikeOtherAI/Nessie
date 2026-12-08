@@ -1,0 +1,238 @@
+{
+  "purpose": {
+    "title": "La ce folosește",
+    "text": "Dev arată într-un singur loc dezvoltarea software a echipei dumneavoastră: ce tichete dezvoltă agenții, care vă așteaptă, ce a făcut fiecare sesiune de programare și ce mașini mai pot prelua lucru. Dumneavoastră hotărâți unde poate rula un tichet, când este disponibilă fiecare mașină și câte sesiuni preia simultan, și puteți opri oricând tot lucrul de pe o mașină."
+  },
+  "where": {
+    "title": "Unde îl găsiți",
+    "items": [
+      "Deschideți <strong>Dev</strong> din bara laterală principală, sub <strong>Projects</strong> (Proiecte). Se deschide pe <strong>Work</strong> (Lucru).",
+      "Meniul Dev are trei pagini, <strong>Work</strong>, <strong>Machines</strong> (Mașini) și <strong>Failing CI</strong> (CI cu erori), apoi <strong>Needs you</strong> (Vă așteaptă) și <strong>Tickets in progress</strong> (Tichete în lucru), cu un rând pentru fiecare tichet. După ele sunt listate sesiunile de programare de pe computerele dumneavoastră.",
+      "Pe telefon, Dev se deschide pe meniul său. Alegeți de acolo <strong>Work</strong> sau un tichet.",
+      "Pagina unei mașini se deschide din rândul ei din <strong>Machines</strong>. Are filele <strong>Monitor</strong> (Monitorizare), <strong>Computer sessions</strong> (Sesiuni ale computerelor) și <strong>Availability</strong> (Disponibilitate), iar sus <strong>Pause all work</strong> (Pune pe pauză tot lucrul)."
+    ]
+  },
+  "before": {
+    "title": "Înainte de a începe",
+    "items": [
+      "Cel puțin un computer rulează <strong>Nessie Computer</strong> și este conectat la echipa dumneavoastră. <setup>Ghidul de configurare</setup> vă conduce pas cu pas. Până atunci, Work și Machines arată cum conectați unul.",
+      "Un agent lucrează tichetele, de exemplu un agent CTO cu un flux de lucru pentru tichete. <development>Dezvoltarea</development> explică cum îl configurați.",
+      "Pentru ca agenții să lucreze prin T3 Code, fiecare dezvoltator își conectează propriul T3 Code. Vedeți <connect>Conectați T3 Code</connect> mai jos."
+    ]
+  },
+  "t3": {
+    "title": "Ce este T3 Code",
+    "intro": "T3 Code este o aplicație open source care rulează agenți de programare, precum Claude Code și Codex, pe mașina proprie a unui dezvoltator. Fiecare lucrare rulează ca un fir: o conversație cu un agent de programare într-un dosar de proiect. T3 Code are aplicații pentru desktop, web și telefon, așa că un dezvoltator își poate urmări firele și le poate răspunde de oriunde.",
+    "items": [
+      "<strong>Fiecare dezvoltator îl instalează și se autentifică singur.</strong> Nessie nu instalează T3 Code, nu conține nimic din el și nu îl înlocuiește.",
+      "<strong>Nessie se conectează la el din exterior, ca aplicație</strong>, și numai când alege dezvoltatorul. Dezvoltatorul aprobă conexiunea în T3 Code și o poate revoca acolo.",
+      "<strong>Un fir pe care Nessie îl pornește pentru un tichet este un fir T3 Code obișnuit.</strong> Apare în aplicațiile T3 Code alături de celelalte fire ale dezvoltatorului.",
+      "<strong>Răspundeți firelor și le ghidați în T3 Code.</strong> Dev arată, doar în citire, ce a făcut un fir și îl deschide în T3 Code cu <strong>Open in T3 Code</strong> (Deschide în T3 Code).",
+      "<strong>Nessie citește doar firele pe care le-a pornit pentru tichete.</strong> Celelalte fire T3 Code ale unui dezvoltator nu sunt niciodată listate sau citite în Nessie."
+    ],
+    "native": "Sesiunile de programare pe care le rulează însuși Nessie Computer funcționează ca înainte: apar în aceleași liste, iar proprietarul le răspunde pe pagina lor din Dev."
+  },
+  "work": {
+    "title": "Vedeți ce tichete sunt în dezvoltare",
+    "intro": "<strong>Work</strong> listează tichetele pe care le dezvoltă agenții, cu cele care vă așteaptă la început.",
+    "steps": [
+      "Deschideți <strong>Dev → Work</strong>. Este selectat <strong>In progress</strong> (În lucru). Alegeți <strong>Done</strong> (Finalizate) pentru tichetele a căror dezvoltare s-a încheiat.",
+      "Citiți fiecare rând: cheia, proiectul și titlul tichetului; <strong>Stage</strong> (Etapa) și, dedesubt, de ce se află acolo; cine este <strong>Working on it</strong> (Lucrează la el), cu numărul de sesiuni și mașina; și <strong>Pull request</strong> cu starea verificărilor.",
+      "Uitați-vă la <strong>Needs you</strong> din meniu sau la etapa <strong>Needs you</strong> din listă. Acele tichete așteaptă un răspuns pe care îl puteți da doar dumneavoastră.",
+      "Deschideți un rând pentru a vedea dezvoltarea acelui tichet."
+    ],
+    "allSessions": "Sub listă, <strong>All coding sessions</strong> (Toate sesiunile de programare) arată fiecare sesiune de programare de pe computerele la care aveți acces, inclusiv cele pornite fără tichet.",
+    "figure": {
+      "alt": "Pagina Work din Dev: o listă de tichete cu etapa, agentul și sesiunile care lucrează la ele și pull requestul. Două tichete de sus sunt marcate Needs you.",
+      "caption": "Work listează tichetele în dezvoltare. Cele care vă așteaptă sunt primele."
+    }
+  },
+  "ticket": {
+    "title": "Deschideți un tichet și citiți ce a făcut o sesiune",
+    "steps": [
+      "Deschideți tichetul din <strong>Work</strong> sau din meniul Dev.",
+      "Dacă o sesiune vă așteaptă, o notificare de sus vă spune. Pentru o sesiune T3 Code, apăsați <strong>Answer in T3 Code</strong> (Răspunde în T3 Code) și răspundeți acolo. Pentru o sesiune Nessie Computer, apăsați <strong>Answer it</strong> (Răspunde) pentru a răspunde pe pagina ei din Dev.",
+      "Sub <strong>Working on it</strong>, fiecare rând este o sesiune de programare: o <strong>Main session</strong> (Sesiune principală), o <strong>Review session</strong> (Sesiune de revizuire) sau o <strong>Helper session</strong> (Sesiune ajutătoare), cu starea, mașina și modelul.",
+      "Deschideți o sesiune T3 Code pentru a citi ce a făcut: instrucțiunile dumneavoastră, mesajele agentului și fiecare instrument rulat, cu <strong>Show output</strong> (Afișează rezultatul) pentru rezultat. Apăsați <strong>Show earlier</strong> (Afișează anterioarele) pentru pașii mai vechi.",
+      "Pentru a răspunde sesiunii sau a-i schimba direcția, apăsați <strong>Open in T3 Code</strong>.",
+      "<strong>What happened</strong> (Ce s-a întâmplat), în partea de jos, listează evenimentele tichetului, cele mai noi primele. <strong>Open ticket</strong> (Deschide tichetul) și <strong>Open work conversation</strong> (Deschide conversația de lucru), sus, vă duc la tichet pe panoul lui și la conversația agentului despre el."
+    ],
+    "readOnly": "Pagina sesiunii din Dev este un jurnal. Nimic din ce faceți acolo nu ajunge la sesiune; îi răspundeți în T3 Code.",
+    "figure": {
+      "alt": "Pagina unui tichet în Dev: o notificare că o sesiune așteaptă aprobare, cu butonul Answer in T3 Code, sesiunea care lucrează la el și lista mașinilor care îl pot rula.",
+      "caption": "Un tichet care așteaptă aprobare. Răspunsul se dă în T3 Code."
+    },
+    "log": {
+      "alt": "Jurnalul unei sesiuni T3 Code în Dev: instrucțiuni, mesajele agentului și comenzi cu Done, Failed și Running, plus un buton Open in T3 Code.",
+      "caption": "Jurnalul unei sesiuni este doar în citire. Deschideți-o în T3 Code pentru a răspunde."
+    }
+  },
+  "placement": {
+    "title": "Alegeți unde rulează un tichet",
+    "intro": "Implicit, un agent alege orice mașină care poate prelua lucrul. Puteți restrânge alegerea pe pagina tichetului, la <strong>Where it runs</strong> (Unde rulează).",
+    "steps": [
+      "Deschideți tichetul în Dev și derulați la <strong>Where it runs</strong>.",
+      "Pentru a cere o platformă, alegeți-o la <strong>Platform it needs</strong> (Platforma necesară): macOS, Windows sau Linux.",
+      "Pentru a folosi o singură mașină, alegeți-o la <strong>Run only on</strong> (Rulează numai pe). O mașină aleasă are prioritate față de platformă. Alegeți <strong>Any machine that can take it</strong> (Orice mașină care îl poate prelua) pentru a lăsa din nou alegerea agentului.",
+      "Citiți tabelul de dedesubt: pentru fiecare mașină, <strong>Coding sessions</strong> (Sesiuni de programare) în uz și dacă <strong>Can take it now</strong> (Îl poate prelua acum). Când nu poate, motivul este alături, cu ora la care se schimbă, dacă se cunoaște."
+    ],
+    "rules": "Agenții pornesc lucrul doar pe o mașină care îl poate prelua. Dacă mașina aleasă este offline sau plină, tichetul o așteaptă; nu se mută pe alta. Doar cine poate edita panoul tichetului poate schimba unde rulează."
+  },
+  "machines": {
+    "title": "Citiți pagina Machines",
+    "intro": "<strong>Machines</strong> răspunde unde poate merge lucrul acum. <strong>Capacity</strong> (Capacitate) grupează mașinile:",
+    "groups": [
+      "<strong>Team machines (Mașinile echipei):</strong> mașini păstrate pentru lucrul echipei. Tichetele merg întâi aici.",
+      "<strong>Your computers (Computerele dumneavoastră):</strong> lucrul dumneavoastră are prioritate. Preiau tichete ale echipei doar când le împrumutați.",
+      "<strong>Shared with you (Partajate cu dumneavoastră):</strong> computerele altor persoane pe care le puteți folosi."
+    ],
+    "columns": "Fiecare rând arată câte <strong>Coding sessions</strong> rulează din câte permite mașina (<strong>4 of 6 in use</strong>, adică 4 din 6 ocupate) și, dedesubt, <strong>Taking work</strong> (Preia lucru) sau de ce nu; dacă pot rula <strong>Builds</strong> (Compilări); și <strong>Load</strong> (Încărcarea), CPU și memoria. Încărcarea se citește cât timp pagina este deschisă; <strong>No reading</strong> (Nicio măsurătoare) înseamnă că mașina nu a raportat în ultimele 30 de secunde, adesea pentru că este offline. Alegeți <strong>Live load</strong> (Încărcare în direct) pentru valorile în direct ale tuturor mașinilor.",
+    "t3": "Secțiunea <strong>T3 Code</strong> din partea de jos listează conexiunile T3 Code pe care le folosește Dev, dacă fiecare este <strong>Connected</strong> (Conectată) și computerul pe care rulează (<strong>Runs on</strong>, Rulează pe).",
+    "figure": {
+      "alt": "Pagina Machines din Dev: mașinile echipei, computerele dumneavoastră și computerele partajate cu dumneavoastră, fiecare cu sesiunile de programare în uz, compilările și încărcarea, apoi conexiunile T3 Code.",
+      "caption": "Capacitatea arată cât rulează fiecare mașină și de ce una nu preia lucru."
+    }
+  },
+  "availability": {
+    "title": "Stabiliți când și cât lucrează o mașină",
+    "intro": "Deschideți mașina din <strong>Machines</strong> și alegeți fila <strong>Availability</strong>. Modificările se salvează pe măsură ce le faceți.",
+    "steps": [
+      "La <strong>What this machine is</strong> (Ce este această mașină), alegeți <strong>A personal computer</strong> (Un computer personal; lucrul proprietarului are prioritate) sau <strong>A team machine</strong> (O mașină a echipei; păstrată pentru lucrul echipei, tichetele merg întâi aici).",
+      "La <strong>Coding sessions</strong>, <strong>Agents may work on tickets here</strong> (Agenții pot lucra aici la tichete) pornește sau oprește lucrul la tichete.",
+      "La <strong>When</strong> (Când), alegeți <strong>Any time</strong> (Oricând), <strong>Only during these hours</strong> (Doar în aceste ore) sau <strong>Not during these hours</strong> (Nu în aceste ore), apoi bifați zilele și stabiliți orele fiecăreia și <strong>Time zone</strong> (Fusul orar). Pentru a folosi un computer de serviciu noaptea și în weekend, alegeți <strong>Not during these hours</strong> și introduceți programul de lucru.",
+      "La <strong>How many at once</strong> (Câte simultan), stabiliți <strong>Sessions at once</strong> (Sesiuni simultane): numărul maxim de sesiuni de programare care pot rula împreună pe mașină, inclusiv cele ajutătoare.",
+      "Pe un computer personal, activați <strong>Lend to the team</strong> (Împrumută echipei) pentru ca tichetele echipei să poată rula pe el în orele de mai sus.",
+      "La <strong>Builds</strong>, <strong>Builds may run on this machine</strong> (Pe această mașină pot rula compilări) și propriul program decid dacă pot rula acolo compilările și testele echipei."
+    ],
+    "rules": "Când se termină orele, nu pornește nimic nou; lucrul deja în curs se încheie. O pornire peste <strong>Sessions at once</strong> este refuzată, așa că mașina nu poate fi supraîncărcată. Împrumutul nu vă blochează niciodată propriul lucru. Aceste setări le poate schimba doar persoana care a conectat computerul, cineva cu acces de administrator la el sau, pentru o mașină a echipei, un administrator al echipei.",
+    "figure": {
+      "alt": "Fila Availability a unui computer: computer personal selectat, sesiuni de programare în afara intervalului luni–vineri 08:00–18:00 în Europe/Prague, două sesiuni simultane, Lend to the team dezactivat, compilări dezactivate.",
+      "caption": "Un computer personal care preia sesiuni de programare în afara programului de lucru, câte două."
+    }
+  },
+  "pause": {
+    "title": "Puneți pe pauză tot lucrul de pe o mașină",
+    "intro": "Folosiți asta când o mașină trebuie oprită imediat: aveți nevoie de ea, ceva merge prost sau urmează să fie mutată.",
+    "steps": [
+      "Deschideți mașina din <strong>Machines</strong>.",
+      "Apăsați sus <strong>Pause all work</strong> și alegeți <strong>For 1 hour</strong> (Pentru 1 oră), <strong>Until tomorrow at 08:00</strong> (Până mâine la 08:00) sau <strong>Until I resume it</strong> (Până îl reiau).",
+      "Pașii în curs se opresc. Sesiunile și dosarele lor sunt păstrate. Pagina spune cine a pus mașina pe pauză și până când, de exemplu „Marta paused all work on this machine until 7 Dec 2026, 11:00.” (Marta a pus pe pauză tot lucrul de pe această mașină până la 7 decembrie 2026, 11:00), mașina apare ca <strong>Paused</strong> (Pe pauză) în Machines, iar tichetele ei apar ca <strong>Paused</strong> în Work.",
+      "Pentru a porni din nou, apăsați <strong>Resume work</strong> (Reia lucrul). O pauză cu termen se încheie și de la sine."
+    ],
+    "rules": "Oricine poate schimba disponibilitatea mașinii o poate pune pe pauză. Această pauză este diferită de <strong>Pause</strong> (Pauză) din meniul propriu al Nessie Computer de pe computer, pe care Dev îl arată ca <strong>Paused on the computer</strong> (Pus pe pauză pe computer), și de <strong>Turn off for now</strong> (Dezactivează deocamdată) din Admin › Computers, afișat ca <strong>Turned off</strong> (Dezactivat).",
+    "figure": {
+      "alt": "Pagina unei mașini cu o notificare că Marta a pus pe pauză tot lucrul de pe ea până la 7 decembrie 2026, 11:00, că pașii în curs au fost opriți și sesiunile păstrate, și un buton Resume work.",
+      "caption": "O mașină pusă pe pauză spune cine a oprit-o și până când."
+    },
+    "agents": "Un agent poate pune oricând pe pauză o sesiune de programare pe care a pornit-o el. Pentru a permite unui agent să pună pe pauză și să reia tot lucrul de pe o mașină, deschideți computerul în <strong>Admin › Computers</strong> (Admin › Computere), alegeți fila <strong>Agents</strong> (Agenți) și activați <strong>May pause all work</strong> (Poate pune pe pauză tot lucrul) în dreptul acelui agent. Comutatorul apare după ce agentul poate folosi computerul."
+  },
+  "connect": {
+    "title": "Conectați T3 Code",
+    "intro": "Fiecare dezvoltator face asta o dată pentru propriul T3 Code. Aveți nevoie de T3 Code instalat și autentificat pe mașina dumneavoastră, iar mașina conectată la Nessie prin Nessie Computer.",
+    "steps": [
+      "În T3 Code pe acea mașină, deschideți <strong>Settings → Sharing & access</strong> și activați <strong>T3 Connect</strong>, ca Nessie să ajungă la el prin internet. Pe o gazdă cu linie de comandă, rulați <code>t3 up</code> și alegeți T3 Connect.",
+      "Copiați adresa mediului: în T3 Code, la <strong>Settings → Environments</strong>, deschideți meniul mediului și alegeți <strong>Copy MCP URL</strong>. Nessie are nevoie de partea cu gazda, fără <code>https://</code> și <code>/mcp</code>.",
+      "În Nessie, deschideți <strong>Dev → Machines</strong> și apăsați <strong>Connect T3 Code</strong> (Conectează T3 Code) în secțiunea <strong>T3 Code</strong>. T3 Code se deschide în <strong>Admin › Apps and connections</strong> (Admin › Aplicații și conexiuni). Introduceți gazda și conectați.",
+      "T3 Code deschide o pagină de autentificare care numește Nessie. Aprobați-o cu un cod de împerechere din <strong>Settings → Sharing & access</strong> sau dintr-un browser deja autentificat în T3 Code. Alegeți <strong>Supervised</strong> sau un mod cu mai mult acces: <strong>Read only</strong> nu îi permite lui Nessie să pornească fire.",
+      "Înapoi în <strong>Dev → Machines</strong>, secțiunea T3 Code spune că T3 Code este conectat, dar Dev nu îl folosește încă. Apăsați <strong>Use for Dev</strong> (Folosește pentru Dev).",
+      "La <strong>Runs on</strong>, alegeți computerul pe care rulează T3 Code. Orele, limita de sesiuni și pauza acelui computer se aplică apoi firelor pe care agenții le pornesc acolo.",
+      "Alegeți ce agenți îl pot folosi: în <strong>Admin › Apps and connections</strong>, deschideți T3 Code și activați agenții la <strong>Agents with access</strong> (Agenți cu acces). Secțiunea T3 Code din Machines îi va lista."
+    ],
+    "states": "Coloana <strong>Connection</strong> (Conexiune) arată <strong>Connected</strong>, <strong>Not answering</strong> (Nu răspunde; verificați că T3 Code rulează pe acea mașină) sau <strong>Signed out</strong> (Deconectat; conectați din nou). Autentificarea Nessie în T3 Code durează 30 de zile; apoi conectați din nou. Puteți revoca accesul Nessie în T3 Code la <strong>Settings → Sharing & access</strong>.",
+    "who": "Doar dumneavoastră vedeți proiectele din T3 Code și puteți schimba unde rulează. Ceilalți din echipă văd dacă este conectat și ce agenți îl pot folosi.",
+    "agentPicks": "Un agent nu are nevoie de altceva. Vede pe ce computere rulează T3 Code și proiectele din el și alege singur proiectul pentru fiecare tichet; nu îi introduceți nici proiect, nici adresă."
+  },
+  "words": {
+    "title": "Ce înseamnă cuvintele",
+    "headers": {
+      "word": "Pe ecran",
+      "meaning": "Ce înseamnă"
+    },
+    "rows": [
+      {
+        "word": "Waiting to start (Așteaptă pornirea)",
+        "meaning": "Încă nicio sesiune nu lucrează la tichet. Rândul de dedesubt spune de ce: <strong>Queued</strong> (În coadă), <strong>Waiting for a machine</strong> (Așteaptă o mașină), <strong>Waiting for someone’s answer</strong> (Așteaptă răspunsul cuiva) sau ce împiedică mașina să îl preia, de exemplu <strong>No free slot on its machine</strong> (Niciun loc liber pe mașina lui)."
+      },
+      {
+        "word": "In progress (În lucru)",
+        "meaning": "O sesiune lucrează la tichet."
+      },
+      {
+        "word": "Needs you (Vă așteaptă)",
+        "meaning": "O sesiune așteaptă un răspuns pe care îl puteți da doar dumneavoastră: <strong>Needs approval</strong> (Are nevoie de aprobare), <strong>Has a question</strong> (Are o întrebare) sau <strong>Asks for a secret</strong> (Cere un secret)."
+      },
+      {
+        "word": "In review (În revizuire)",
+        "meaning": "O sesiune de revizuire verifică lucrul sau tichetul este în revizuire pe panoul lui."
+      },
+      {
+        "word": "Checks before merge (Verificări înainte de integrare)",
+        "meaning": "Un pull request este deschis sau <strong>Merged; waiting to be marked done</strong> (Integrat; așteaptă să fie marcat ca finalizat)."
+      },
+      {
+        "word": "Paused (Pe pauză)",
+        "meaning": "Tot lucrul de pe mașina tichetului este pe pauză."
+      },
+      {
+        "word": "Blocked (Blocat)",
+        "meaning": "Ceva a oprit lucrul: <strong>A session failed</strong> (O sesiune a eșuat), <strong>The work failed</strong> (Lucrul a eșuat), <strong>Pull request checks fail</strong> (Verificările pull requestului eșuează) sau <strong>Merge is on hold</strong> (Integrarea este suspendată)."
+      },
+      {
+        "word": "Done (Finalizat)",
+        "meaning": "Dezvoltarea tichetului s-a încheiat sau tichetul a fost <strong>Cancelled</strong> (Anulat)."
+      },
+      {
+        "word": "No free slot (Niciun loc liber)",
+        "meaning": "Mașina rulează deja atâtea sesiuni câte permite <strong>Sessions at once</strong>."
+      },
+      {
+        "word": "Outside its hours (În afara orelor ei)",
+        "meaning": "Orele de disponibilitate ale mașinii nu permit lucru nou acum. Ora de alături spune când se schimbă."
+      },
+      {
+        "word": "Not lent to the team (Neîmprumutat echipei)",
+        "meaning": "Un computer personal al cărui proprietar nu a activat <strong>Lend to the team</strong>."
+      },
+      {
+        "word": "Wrong platform (Platformă greșită)",
+        "meaning": "Tichetul are nevoie de altă platformă decât cea a acestei mașini."
+      },
+      {
+        "word": "All work paused (Tot lucrul pe pauză)",
+        "meaning": "Cineva a apăsat <strong>Pause all work</strong> pe mașină."
+      },
+      {
+        "word": "Paused on the computer (Pus pe pauză pe computer)",
+        "meaning": "Proprietarul a pus Nessie Computer pe pauză chiar pe mașină."
+      },
+      {
+        "word": "Turned off (Dezactivat)",
+        "meaning": "Computerul este dezactivat în Admin › Computers."
+      },
+      {
+        "word": "Offline",
+        "meaning": "Computerul este în repaus sau Nessie Computer nu rulează."
+      },
+      {
+        "word": "The agent cannot use it (Agentul nu o poate folosi)",
+        "meaning": "Agentului nu i s-a dat această mașină. Activați-l în fila <strong>Agents</strong> a computerului din Admin › Computers."
+      },
+      {
+        "word": "Another machine is chosen (Este aleasă altă mașină)",
+        "meaning": "Tichetul este setat la <strong>Where it runs</strong> să ruleze doar pe altă mașină."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "<strong>Fiecare echipă este separată.</strong> Dev arată doar tichetele, mașinile și conexiunile T3 Code ale echipei selectate.",
+      "<strong>Cine vede jurnalul unei sesiuni.</strong> Oricine poate citi un tichet poate citi jurnalele sesiunilor T3 Code care lucrează la el.",
+      "<strong>Computerele personale rămân private.</strong> Ceilalți văd capacitatea unui computer personal, dar nu ce rulează pe el.",
+      "<strong>Limita este strictă.</strong> Agenții nu pot porni pe o mașină mai multe sesiuni decât permite <strong>Sessions at once</strong>, orice ar hotărî.",
+      "<strong>Lucrul nu se mută singur.</strong> Când o mașină se eliberează, Nessie nu îi dă încă automat următorul tichet în așteptare; agentul pornește lucrul când se uită din nou la tichet.",
+      "<strong>Consumul și costurile</strong> din T3 Code nu sunt afișate în Nessie. Cota pe care Nessie Computer o citește din aplicațiile dumneavoastră de programare se află la <strong>Live load</strong>."
+    ],
+    "more": "Pentru configurarea agenților și a fluxurilor de lucru pentru tichete, vedeți <development>Dezvoltarea</development>. Pentru computerele în sine, vedeți <computers>Nessie Computer</computers>."
+  }
+}

@@ -205,12 +205,17 @@
     "development": {
       "navLabel": "软件开发",
       "title": "借助 CTO 智能体和您自己的计算机开发软件",
-      "summary": "智能体编写工单，并使用 Claude Code 或 Codex 在您的计算机上完成工作；您可以在 Dev 中回复每个编程会话。"
+      "summary": "智能体撰写工单，并通过 T3 Code 或 Nessie Computer 在你自己的机器上开发它们；Dev 跟进每个工单，需要你处理的排在最前。"
     },
     "developmentGuide": {
       "navLabel": "开发",
       "title": "开发",
-      "summary": "设置 CTO 智能体，将工单发送到您的计算机，并在 Dev 中查看和回复编程会话。"
+      "summary": "设置 CTO 智能体，把工单发到你的电脑，并在 Dev 和 T3 Code 中跟进并回复工作。"
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev：工单、编程会话和机器",
+      "summary": "跟进智能体正在开发的工单，阅读每个编程会话做了什么，并决定工作在哪里运行、每台机器承担多少。"
     },
     "localAi": {
       "navLabel": "您自己的 AI 模型",

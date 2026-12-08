@@ -52,6 +52,11 @@
       "title": "Un CRM et tous les canaux clients, avec vos agents",
       "summary": "Un CRM pour les personnes et les agents, avec chat sur le site, SMS, Facebook, Instagram, boîtes mail partagées, newsletters et réseaux sociaux."
     },
+    "teamFinance": {
+      "navLabel": "Finances de l’équipe",
+      "title": "Tenez la comptabilité de l’équipe avec Nessie Finances",
+      "summary": "Voyez ce qu’un client doit encore, retrouvez le justificatif d’une dépense et vérifiez les comptes avec un relevé bancaire."
+    },
     "employees": {
       "navLabel": "Employés numériques",
       "title": "Des employés numériques dans vos logiciels",
@@ -132,11 +137,6 @@
       "title": "Prospection et boîte d’envoi",
       "summary": "Envoyez un message par SMS ou e-mail à toute une liste et vérifiez les messages préparés par les agents avant leur envoi."
     },
-    "teamFinance": {
-      "navLabel": "Finances de l’équipe",
-      "title": "Tenez la comptabilité de l’équipe avec Nessie Finances",
-      "summary": "Voyez ce qu’un client doit encore, retrouvez le justificatif d’une dépense et vérifiez les comptes avec un relevé bancaire."
-    },
     "projectManagement": {
       "navLabel": "Gestion de projet",
       "title": "Gérer des projets avec des agents dans le tableau",
@@ -210,12 +210,17 @@
     "development": {
       "navLabel": "Développement logiciel",
       "title": "Développer des logiciels avec un agent CTO et vos ordinateurs",
-      "summary": "Un agent crée les tickets et les réalise sur vos ordinateurs avec Claude Code ou Codex ; vous pouvez suivre et piloter chaque session de programmation dans Dev."
+      "summary": "Un agent rédige les tickets et les développe sur vos machines via T3 Code ou Nessie Computer, et Dev suit chaque ticket, ceux qui vous attendent en premier."
     },
     "developmentGuide": {
       "navLabel": "Développement",
       "title": "Développement",
-      "summary": "Configurez l’agent CTO, envoyez des tickets à vos ordinateurs et suivez les sessions de programmation dans Dev."
+      "summary": "Configurez l’agent CTO, envoyez des tickets à vos ordinateurs, puis suivez le travail et répondez dans Dev et T3 Code."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev : tickets, sessions de programmation et machines",
+      "summary": "Suivez les tickets que les agents développent, lisez ce qu’a fait chaque session de programmation et décidez où le travail s’exécute et combien chaque machine en prend."
     },
     "localAi": {
       "navLabel": "Vos propres modèles d’IA",
