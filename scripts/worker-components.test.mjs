@@ -280,7 +280,7 @@ test('resolveAffectedWorkerComponents targets domains, prisma, fixtures, and cov
 
   // api/prisma/** triggers all 6 DB components without unnecessarily running pure unit suites.
   assert.deepEqual(resolveAffectedWorkerComponents(['api/prisma/schema.prisma']), WORKER_DB_COMPONENT_IDS)
-  const msgEmbeddingSql = 'api/prisma/migrations/20260911110002_message_embedding_projection/migration.sql'
+  const msgEmbeddingSql = 'api/prisma/historical-test-fixtures/20260911110002_message_embedding_projection/migration.sql'
   assert.deepEqual(
     resolveAffectedWorkerComponents([msgEmbeddingSql]),
     ['unit-runtime', ...WORKER_DB_COMPONENT_IDS],

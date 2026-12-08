@@ -7,14 +7,17 @@ import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 import {
   changedMigrationsFromBase,
+  collectHistoryViolations,
   deployCompatibilityViolation,
   incompatibleClauses,
+  loadSquashManifest,
   splitStatements,
 } from './lint-migrations.mjs'
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url))
 const migrationsDir = join(repoRoot, 'api', 'prisma', 'migrations')
 const manifestPath = join(repoRoot, 'api', 'prisma', 'deploy-incompatible-migrations.json')
+const squashManifestPath = join(repoRoot, 'api', 'prisma', 'baseline-squash.json')
 
 const fixture = `
 ALTER TABLE "dashboards" DROP COLUMN "home";
@@ -85,14 +88,34 @@ test('every incompatible migration in the tree is manifest-listed', () => {
   assert.deepEqual(uncovered, [])
 })
 
-test('deployment drains older writers before installing the run admission write fence', () => {
-  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
-  assert.ok(manifest.some((entry) => entry.migration === '20261203101500_enforce_run_admission_at_write'))
+test('squashed baseline manifest keeps post-squash immutability and blocks stale pre-squash folders', () => {
+  const squash = loadSquashManifest(squashManifestPath)
+  assert.ok(squash, 'api/prisma/baseline-squash.json must exist')
+  assert.ok(existsSync(join(migrationsDir, squash.baselineMigration, 'migration.sql')))
+
+  const ok = collectHistoryViolations({
+    atBase: ['20260408000223_phase1_step1_init', squash.squashedThrough],
+    current: new Set([squash.baselineMigration]),
+    changedFromBase: new Set([squash.baselineMigration]),
+    squashManifest: squash,
+  })
+  assert.deepEqual(ok, [])
+
+  const bad = collectHistoryViolations({
+    atBase: ['20260408000223_phase1_step1_init', squash.baselineMigration],
+    current: new Set(['20260408000223_phase1_step1_init', squash.baselineMigration]),
+    changedFromBase: new Set([squash.baselineMigration]),
+    squashManifest: squash,
+  })
+  assert.equal(bad.length, 2)
+  assert.match(bad[0], /immutable/)
+  assert.match(bad[1], /pre-squash migration remained/)
 })
 
 test('every manifest entry names a real migration and gives a reason', () => {
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
-  assert.ok(manifest.length > 0)
+  const squash = loadSquashManifest(squashManifestPath)
+  if (!squash) assert.ok(manifest.length > 0)
   for (const entry of manifest) {
     assert.match(entry.migration, /^\d+_/, `bad migration name in ${JSON.stringify(entry)}`)
     assert.ok(entry.reason?.length > 0, `missing reason for ${entry.migration}`)

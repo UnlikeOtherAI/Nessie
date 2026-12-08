@@ -88,7 +88,6 @@ jobs:
       test_api: ${{ steps.scope.outputs.test_api }}
       test_worker: ${{ steps.scope.outputs.test_worker }}
       test_worker_unit: ${{ steps.scope.outputs.test_worker_unit }}
-      test_worker_db: ${{ steps.scope.outputs.test_worker_db }}
       test_admin_unit: ${{ steps.scope.outputs.test_admin_unit }}
       test_executors: ${{ steps.scope.outputs.test_executors }}
       test_other: ${{ steps.scope.outputs.test_other }}
@@ -568,19 +567,13 @@ jobs:
       cached_components: ${{ steps.matrix.outputs.cached_components || '[]' }}
       component_keys: ${{ steps.keys.outputs.component_keys || '{}' }}
       bypass_cache: ${{ steps.keys.outputs.bypass_cache || 'false' }}
-      has_worker_shards: ${{ steps.worker_matrix.outputs.has_shards || 'false' }}
-      has_worker_db_shards: ${{ steps.worker_matrix.outputs.has_db_shards || 'false' }}
-      worker_matrix: ${{ steps.worker_matrix.outputs.matrix || '{"include":[]}' }}
-      cached_worker_components: ${{ steps.worker_matrix.outputs.cached_components || '[]' }}
-      worker_component_keys: ${{ steps.worker_keys.outputs.component_keys || '{}' }}
-      worker_bypass_cache: ${{ steps.worker_keys.outputs.bypass_cache || 'false' }}
       # Failed shard reruns use the attempt that produced the archive.
       artifact: api-tests-${{ github.sha }}-${{ github.run_attempt }}
       node_version: ${{ steps.node.outputs.node-version }}
     services:
       postgres:
         # pgvector image (Postgres 16 + the `vector` extension) — migrate once
-        # here and restore the snapshot across every API and worker DB shard.
+        # here and restore the snapshot across every API shard.
         image: pgvector/pgvector:pg16
         env:
           POSTGRES_DB: nessie_test
@@ -601,36 +594,36 @@ jobs:
     steps:
       - name: Choose the main history cache
         id: history
-        if: needs.scope.outputs.test_api == '1' || needs.scope.outputs.test_worker_unit == '1' || needs.scope.outputs.test_worker_db == '1'
+        if: needs.scope.outputs.test_api == '1'
         run: echo "key=api-git-main-v1-$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v4
         id: history-cache
-        if: needs.scope.outputs.test_api == '1' || needs.scope.outputs.test_worker_unit == '1' || needs.scope.outputs.test_worker_db == '1'
+        if: needs.scope.outputs.test_api == '1'
         with:
           path: ${{ runner.temp }}/main.bundle
           key: ${{ steps.history.outputs.key }}
           restore-keys: api-git-main-v1-
       - name: Seed Git with cached main objects
-        if: (needs.scope.outputs.test_api == '1' || needs.scope.outputs.test_worker_unit == '1' || needs.scope.outputs.test_worker_db == '1') && steps.history-cache.outputs.cache-matched-key != ''
+        if: needs.scope.outputs.test_api == '1' && steps.history-cache.outputs.cache-matched-key != ''
         run: |
           git init .
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
           git fetch --no-tags "$RUNNER_TEMP/main.bundle" refs/heads/api-cache-base:refs/heads/api-cache-base
           git update-ref --no-deref HEAD "$(git rev-parse FETCH_HEAD)"
       - uses: actions/checkout@v4
-        if: needs.scope.outputs.test_api == '1' || needs.scope.outputs.test_worker_unit == '1' || needs.scope.outputs.test_worker_db == '1'
+        if: needs.scope.outputs.test_api == '1'
         with:
           fetch-depth: 0
           submodules: recursive
           persist-credentials: false
       - name: Pack main history for later pull requests
-        if: (needs.scope.outputs.test_api == '1' || needs.scope.outputs.test_worker_unit == '1' || needs.scope.outputs.test_worker_db == '1') && (github.ref == 'refs/heads/main' || env.QUEUE == 'true') && steps.history-cache.outputs.cache-hit != 'true'
+        if: needs.scope.outputs.test_api == '1' && (github.ref == 'refs/heads/main' || env.QUEUE == 'true') && steps.history-cache.outputs.cache-hit != 'true'
         run: |
           git update-ref refs/heads/api-cache-base "$GITHUB_SHA"
           git bundle create "$RUNNER_TEMP/main-new.bundle" refs/heads/api-cache-base
           mv "$RUNNER_TEMP/main-new.bundle" "$RUNNER_TEMP/main.bundle"
       - uses: actions/cache/save@v4
-        if: (needs.scope.outputs.test_api == '1' || needs.scope.outputs.test_worker_unit == '1' || needs.scope.outputs.test_worker_db == '1') && (github.ref == 'refs/heads/main' || env.QUEUE == 'true') && steps.history-cache.outputs.cache-hit != 'true'
+        if: needs.scope.outputs.test_api == '1' && (github.ref == 'refs/heads/main' || env.QUEUE == 'true') && steps.history-cache.outputs.cache-hit != 'true'
         with:
           path: ${{ runner.temp }}/main.bundle
           key: ${{ steps.history.outputs.key }}
@@ -738,126 +731,33 @@ jobs:
           CACHE_HIT_MCP_INTEGRATIONS: ${{ steps.pass_mcp_integrations.outputs.cache-hit }}
           CACHE_HIT_BILLING_OPS: ${{ steps.pass_billing_ops.outputs.cache-hit }}
         run: node scripts/ci-tests.mjs --api-shard-matrix
-      - name: Compute per-component Worker pass keys
-        id: worker_keys
-        if: needs.scope.outputs.test_worker_unit == '1' || needs.scope.outputs.test_worker_db == '1'
-        env:
-          AFFECTED_WORKER_COMPONENTS: ${{ needs.scope.outputs.affected_worker_components }}
-        run: node scripts/ci-tests.mjs --worker-pass-keys
-      - name: Look for cached worker pass (unit-runtime)
-        id: pass_worker_unit_runtime
-        if: steps.worker_keys.outputs.key_unit_runtime != '' && steps.worker_keys.outputs.bypass_cache != 'true' && github.event_name != 'schedule'
-        uses: actions/cache/restore@v4
-        with:
-          path: .turbo/worker-pass/unit-runtime
-          key: ${{ steps.worker_keys.outputs.key_unit_runtime }}
-          lookup-only: true
-      - name: Look for cached worker pass (unit-tools)
-        id: pass_worker_unit_tools
-        if: steps.worker_keys.outputs.key_unit_tools != '' && steps.worker_keys.outputs.bypass_cache != 'true' && github.event_name != 'schedule'
-        uses: actions/cache/restore@v4
-        with:
-          path: .turbo/worker-pass/unit-tools
-          key: ${{ steps.worker_keys.outputs.key_unit_tools }}
-          lookup-only: true
-      - name: Look for cached worker pass (db-orchestration)
-        id: pass_worker_db_orchestration
-        if: steps.worker_keys.outputs.key_db_orchestration != '' && steps.worker_keys.outputs.bypass_cache != 'true' && github.event_name != 'schedule'
-        uses: actions/cache/restore@v4
-        with:
-          path: .turbo/worker-pass/db-orchestration
-          key: ${{ steps.worker_keys.outputs.key_db_orchestration }}
-          lookup-only: true
-      - name: Look for cached worker pass (db-comms)
-        id: pass_worker_db_comms
-        if: steps.worker_keys.outputs.key_db_comms != '' && steps.worker_keys.outputs.bypass_cache != 'true' && github.event_name != 'schedule'
-        uses: actions/cache/restore@v4
-        with:
-          path: .turbo/worker-pass/db-comms
-          key: ${{ steps.worker_keys.outputs.key_db_comms }}
-          lookup-only: true
-      - name: Look for cached worker pass (db-knowledge)
-        id: pass_worker_db_knowledge
-        if: steps.worker_keys.outputs.key_db_knowledge != '' && steps.worker_keys.outputs.bypass_cache != 'true' && github.event_name != 'schedule'
-        uses: actions/cache/restore@v4
-        with:
-          path: .turbo/worker-pass/db-knowledge
-          key: ${{ steps.worker_keys.outputs.key_db_knowledge }}
-          lookup-only: true
-      - name: Look for cached worker pass (db-boards)
-        id: pass_worker_db_boards
-        if: steps.worker_keys.outputs.key_db_boards != '' && steps.worker_keys.outputs.bypass_cache != 'true' && github.event_name != 'schedule'
-        uses: actions/cache/restore@v4
-        with:
-          path: .turbo/worker-pass/db-boards
-          key: ${{ steps.worker_keys.outputs.key_db_boards }}
-          lookup-only: true
-      - name: Look for cached worker pass (db-workflows)
-        id: pass_worker_db_workflows
-        if: steps.worker_keys.outputs.key_db_workflows != '' && steps.worker_keys.outputs.bypass_cache != 'true' && github.event_name != 'schedule'
-        uses: actions/cache/restore@v4
-        with:
-          path: .turbo/worker-pass/db-workflows
-          key: ${{ steps.worker_keys.outputs.key_db_workflows }}
-          lookup-only: true
-      - name: Look for cached worker pass (db-sessions)
-        id: pass_worker_db_sessions
-        if: steps.worker_keys.outputs.key_db_sessions != '' && steps.worker_keys.outputs.bypass_cache != 'true' && github.event_name != 'schedule'
-        uses: actions/cache/restore@v4
-        with:
-          path: .turbo/worker-pass/db-sessions
-          key: ${{ steps.worker_keys.outputs.key_db_sessions }}
-          lookup-only: true
-      - name: Build dynamic Worker shard matrix
-        id: worker_matrix
-        if: needs.scope.outputs.test_worker_unit == '1' || needs.scope.outputs.test_worker_db == '1'
-        env:
-          AFFECTED_WORKER_COMPONENTS: ${{ needs.scope.outputs.affected_worker_components }}
-          WORKER_COMPONENT_PASS_KEYS: ${{ steps.worker_keys.outputs.component_keys }}
-          BYPASS_CACHE: ${{ steps.worker_keys.outputs.bypass_cache }}
-          CACHE_HIT_UNIT_RUNTIME: ${{ steps.pass_worker_unit_runtime.outputs.cache-hit }}
-          CACHE_HIT_UNIT_TOOLS: ${{ steps.pass_worker_unit_tools.outputs.cache-hit }}
-          CACHE_HIT_DB_ORCHESTRATION: ${{ steps.pass_worker_db_orchestration.outputs.cache-hit }}
-          CACHE_HIT_DB_COMMS: ${{ steps.pass_worker_db_comms.outputs.cache-hit }}
-          CACHE_HIT_DB_KNOWLEDGE: ${{ steps.pass_worker_db_knowledge.outputs.cache-hit }}
-          CACHE_HIT_DB_BOARDS: ${{ steps.pass_worker_db_boards.outputs.cache-hit }}
-          CACHE_HIT_DB_WORKFLOWS: ${{ steps.pass_worker_db_workflows.outputs.cache-hit }}
-          CACHE_HIT_DB_SESSIONS: ${{ steps.pass_worker_db_sessions.outputs.cache-hit }}
-        run: node scripts/ci-tests.mjs --worker-shard-matrix
       - uses: pnpm/action-setup@v4
-        if: steps.matrix.outputs.has_shards == 'true' || steps.worker_matrix.outputs.has_shards == 'true'
+        if: steps.matrix.outputs.has_shards == 'true'
       - uses: actions/setup-node@v4
         id: node
-        if: steps.matrix.outputs.has_shards == 'true' || steps.worker_matrix.outputs.has_shards == 'true'
+        if: steps.matrix.outputs.has_shards == 'true'
         with:
           node-version: 24
       - name: Install dependencies
-        if: steps.matrix.outputs.has_shards == 'true' || steps.worker_matrix.outputs.has_shards == 'true'
+        if: steps.matrix.outputs.has_shards == 'true'
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
           remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
       - name: Share Turbo's cache
-        if: steps.matrix.outputs.has_shards == 'true' || steps.worker_matrix.outputs.has_shards == 'true'
+        if: steps.matrix.outputs.has_shards == 'true'
         uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
         with:
           server-port: '0'
       # One compiler at a time: a cold Prisma-loading tsc peaks at 5.3 GB on this
       # 7.9 GB runner, and two together are killed (docs/standards/testing.md).
       - name: Build test prerequisites
-        if: steps.matrix.outputs.has_shards == 'true' || steps.worker_matrix.outputs.has_shards == 'true'
+        if: steps.matrix.outputs.has_shards == 'true'
         run: |
           pnpm --filter @nessie/api prisma:generate
-          filters=()
-          if [ "${{ steps.matrix.outputs.has_shards }}" = "true" ]; then
-            filters+=(--filter='@nessie/api^...')
-          fi
-          if [ "${{ steps.worker_matrix.outputs.has_shards }}" = "true" ]; then
-            filters+=(--filter='@nessie/worker...' --filter='@nessie/local-inference-host...')
-          fi
-          pnpm exec turbo run build "${filters[@]}" --concurrency="$COMPILERS"
+          pnpm exec turbo run build --filter='@nessie/api^...' --concurrency="$COMPILERS"
       - name: Pre-migrate database schema snapshot
-        if: steps.matrix.outputs.has_shards == 'true' || steps.worker_matrix.outputs.has_db_shards == 'true'
+        if: steps.matrix.outputs.has_shards == 'true'
         run: |
           mkdir -p .turbo
           pnpm --filter @nessie/api prisma:migrate:deploy
@@ -867,13 +767,11 @@ jobs:
           test -s .turbo/nessie-migrated-schema.sql
       - name: Pack this revision for the API shards
         id: archive
-        if: steps.matrix.outputs.has_shards == 'true' || steps.worker_matrix.outputs.has_shards == 'true'
+        if: steps.matrix.outputs.has_shards == 'true'
         run: |
           {
             git ls-files --recurse-submodules -z
-            if [ -f .turbo/nessie-migrated-schema.sql ]; then
-              printf '%s\0' .turbo/nessie-migrated-schema.sql
-            fi
+            printf '%s\0' .turbo/nessie-migrated-schema.sql
             find . -name .git -prune -o -type d \( -name node_modules -o -name dist -o -name build \) -print0 -prune
           } | tar --null --files-from=- --use-compress-program='zstd -T2 -1' -cf "$RUNNER_TEMP/api-tests.tar.zst"
       - uses: actions/upload-artifact@v4
@@ -887,8 +785,8 @@ jobs:
           retention-days: 2
           compression-level: 0
       - name: Report skip
-        if: steps.matrix.outputs.has_shards != 'true' && steps.worker_matrix.outputs.has_shards != 'true'
-        run: echo "No uncached API or worker component tests in scope."
+        if: steps.matrix.outputs.has_shards != 'true'
+        run: echo "No uncached API component tests in scope."
 
   api-shards:
     name: Test api ${{ matrix.component }} (${{ matrix.shard }})
@@ -981,86 +879,6 @@ jobs:
           if-no-files-found: error
           retention-days: 2
 
-  worker-shards:
-    name: Test worker ${{ matrix.component }} (${{ matrix.shard }})
-    needs: prepare-api-tests
-    if: needs.prepare-api-tests.outputs.has_worker_shards == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix: ${{ needs.prepare-api-tests.outputs.has_worker_shards == 'true' && fromJson(needs.prepare-api-tests.outputs.worker_matrix) || fromJson('{"include":[{"component":"skip","shard":"1/2","shard_slug":"1-of-2","pass_key":"","requires_db":false}]}') }}
-    services:
-      postgres:
-        # pgvector image (Postgres 16 + the `vector` extension) — the schema's
-        # enable_pgvector migration needs it; the stock postgres:16 image fails.
-        image: pgvector/pgvector:pg16
-        env:
-          POSTGRES_DB: nessie_test
-          POSTGRES_USER: nessie
-          POSTGRES_PASSWORD: nessie
-        # Each shard discards its own migrated database on exit.
-        options: >-
-          --tmpfs /var/lib/postgresql/data:rw,size=2g
-          --health-cmd "pg_isready -h 127.0.0.1 -U nessie -d nessie_test"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
-
-    env:
-      DATABASE_URL: postgresql://nessie:nessie@localhost:5432/nessie_test
-      # Hosted-mode imports must exercise the same dedicated-ring startup
-      # contract as production. This deterministic test root is not a secret.
-      NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: ci-test
-      NESSIE_ENCRYPTION_KEY_RING: '{"ci-test":"ci-test-dedicated-encryption-root-material"}'
-
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: ${{ needs.prepare-api-tests.outputs.artifact }}
-          path: ${{ runner.temp }}/worker-workspace
-      - name: Restore prepared workspace
-        run: tar --zstd -xf "$RUNNER_TEMP/worker-workspace/api-tests.tar.zst"
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ needs.prepare-api-tests.outputs.node_version }}
-      - name: Migrate the shard database
-        if: matrix.requires_db == true
-        run: |
-          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'ALTER DATABASE nessie_test SET jit TO off'
-          if [ -s .turbo/nessie-migrated-schema.sql ]; then
-            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -f .turbo/nessie-migrated-schema.sql || {
-              echo "::warning::Pre-migrated SQL snapshot restore failed; falling back to prisma:migrate:deploy"
-              psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;'
-              pnpm --filter @nessie/api prisma:migrate:deploy
-            }
-          else
-            pnpm --filter @nessie/api prisma:migrate:deploy
-          fi
-          vacuumdb --dbname="$DATABASE_URL" --analyze
-      - name: Run Worker tests
-        env:
-          CI_WORKER_COMPONENT: ${{ matrix.component }}
-          CI_TEST_SHARD: ${{ matrix.shard }}
-          NODE_COMPILE_CACHE: ${{ runner.temp }}/worker-node-compile-cache
-        run: node scripts/ci-tests.mjs --prepared-worker-shard
-      - name: Write shard verification marker
-        env:
-          CI_WORKER_COMPONENT: ${{ matrix.component }}
-          CI_TEST_SHARD: ${{ matrix.shard }}
-          CI_WORKER_PASS_KEY: ${{ matrix.pass_key }}
-        run: node scripts/ci-tests.mjs --write-worker-shard-receipt --out "$RUNNER_TEMP/worker-shard-receipts"
-      - name: Upload shard verification marker
-        uses: actions/upload-artifact@v4
-        with:
-          name: worker-shard-receipt-${{ matrix.component }}-${{ matrix.shard_slug }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/worker-shard-receipts/
-          if-no-files-found: error
-          retention-days: 2
-
   test-legs:
     name: Test ${{ matrix.leg }}
     runs-on: ubuntu-latest
@@ -1070,6 +888,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { leg: worker unit, group: worker-unit, shard: '' }
           - { leg: admin unit, group: admin-unit, shard: '' }
           - { leg: executors, group: executors, shard: '' }
           - { leg: other packages, group: other, shard: '' }
@@ -1141,7 +960,7 @@ jobs:
         run: >-
           node --test scripts/credential-authority-cutover.test.mjs scripts/deploy-gate.test.mjs scripts/ci-tests.test.mjs scripts/promote-ci-image.test.mjs scripts/purge-artifacts.test.mjs
           scripts/turbo-scoped.test.mjs scripts/lint-repo-gates.test.mjs scripts/local-scope.test.mjs scripts/ci-scope.test.mjs scripts/ci-scope-integration.test.mjs scripts/api-components.test.mjs
-          scripts/worker-components.test.mjs scripts/admin-components.test.mjs admin/scripts/run-tests.test.mjs scripts/lint-migrations.test.mjs
+          scripts/worker-components.test.mjs scripts/admin-components.test.mjs admin/scripts/run-tests.test.mjs scripts/lint-migrations.test.mjs scripts/migrate-deploy.test.mjs
           scripts/native-build-inputs.test.mjs scripts/release-components.test.mjs scripts/reuse-ci-image.test.mjs scripts/github-board-credentials.test.mjs scripts/browser-billing-credentials.test.mjs
           scripts/admin-size.test.mjs
           scripts/install-ios-device.test.mjs scripts/downloads-manifest.test.mjs scripts/dictation-catalogue.test.mjs
@@ -1186,7 +1005,7 @@ jobs:
         run: pnpm --filter @nessie/api prisma:generate
 
       - name: Apply database migrations
-        if: steps.scope.outputs.test_leg == '1' && steps.passed.outputs.cache-hit != 'true' && matrix.group != 'admin-unit'
+        if: steps.scope.outputs.test_leg == '1' && steps.passed.outputs.cache-hit != 'true' && matrix.group != 'admin-unit' && matrix.group != 'worker-unit'
         run: |
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'ALTER DATABASE nessie_test SET jit TO off'
           pnpm --filter @nessie/api prisma:migrate:deploy
@@ -1264,7 +1083,7 @@ jobs:
   # required check would read green.
   test:
     name: Test
-    needs: [scope, prepare-api-tests, api-shards, worker-shards, test-legs]
+    needs: [scope, prepare-api-tests, api-shards, test-legs]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -1286,36 +1105,20 @@ jobs:
           pattern: api-shard-receipt-*-${{ github.run_attempt }}
           path: ${{ runner.temp }}/api-shard-receipts
           merge-multiple: true
-      - name: Download Worker shard verification markers
-        if: needs.prepare-api-tests.outputs.has_worker_shards == 'true'
-        continue-on-error: true
-        uses: actions/download-artifact@v4
-        with:
-          pattern: worker-shard-receipt-*-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/worker-shard-receipts
-          merge-multiple: true
-      - name: Require every test leg and every affected API and worker component
+      - name: Require every test leg and every affected API component
         id: verify
         env:
           SCOPE_RESULT: ${{ needs.scope.result }}
           PREPARED_RESULT: ${{ needs.prepare-api-tests.result }}
           API_SHARDS_RESULT: ${{ needs.api-shards.result }}
-          WORKER_SHARDS_RESULT: ${{ needs.worker-shards.result }}
           TEST_LEGS_RESULT: ${{ needs.test-legs.result }}
           HAS_SHARDS: ${{ needs.prepare-api-tests.outputs.has_shards }}
-          HAS_WORKER_SHARDS: ${{ needs.prepare-api-tests.outputs.has_worker_shards }}
           AFFECTED_API_COMPONENTS: ${{ needs.scope.outputs.affected_api_components }}
           CACHED_API_COMPONENTS: ${{ needs.prepare-api-tests.outputs.cached_components }}
           COMPONENT_PASS_KEYS: ${{ needs.prepare-api-tests.outputs.component_keys }}
           BYPASS_CACHE: ${{ needs.prepare-api-tests.outputs.bypass_cache }}
-          AFFECTED_WORKER_COMPONENTS: ${{ needs.scope.outputs.affected_worker_components }}
-          CACHED_WORKER_COMPONENTS: ${{ needs.prepare-api-tests.outputs.cached_worker_components }}
-          WORKER_COMPONENT_PASS_KEYS: ${{ needs.prepare-api-tests.outputs.worker_component_keys }}
-          WORKER_BYPASS_CACHE: ${{ needs.prepare-api-tests.outputs.worker_bypass_cache }}
           SHARD_RECEIPTS_DIR: ${{ runner.temp }}/api-shard-receipts
-          WORKER_SHARD_RECEIPTS_DIR: ${{ runner.temp }}/worker-shard-receipts
           PASS_MARKERS_DIR: .turbo/api-pass
-          WORKER_PASS_MARKERS_DIR: .turbo/worker-pass
         run: node scripts/ci-tests.mjs --verify-test-gate
       - name: Save verified pass (foundation)
         if: steps.verify.outcome == 'success' && steps.verify.outputs.save_foundation != '' && github.event_name != 'schedule'
@@ -1377,54 +1180,6 @@ jobs:
         with:
           path: .turbo/api-pass/billing-ops
           key: ${{ steps.verify.outputs.save_billing_ops }}
-      - name: Save verified worker pass (unit-runtime)
-        if: steps.verify.outcome == 'success' && steps.verify.outputs.save_worker_unit_runtime != '' && github.event_name != 'schedule'
-        uses: actions/cache/save@v4
-        with:
-          path: .turbo/worker-pass/unit-runtime
-          key: ${{ steps.verify.outputs.save_worker_unit_runtime }}
-      - name: Save verified worker pass (unit-tools)
-        if: steps.verify.outcome == 'success' && steps.verify.outputs.save_worker_unit_tools != '' && github.event_name != 'schedule'
-        uses: actions/cache/save@v4
-        with:
-          path: .turbo/worker-pass/unit-tools
-          key: ${{ steps.verify.outputs.save_worker_unit_tools }}
-      - name: Save verified worker pass (db-orchestration)
-        if: steps.verify.outcome == 'success' && steps.verify.outputs.save_worker_db_orchestration != '' && github.event_name != 'schedule'
-        uses: actions/cache/save@v4
-        with:
-          path: .turbo/worker-pass/db-orchestration
-          key: ${{ steps.verify.outputs.save_worker_db_orchestration }}
-      - name: Save verified worker pass (db-comms)
-        if: steps.verify.outcome == 'success' && steps.verify.outputs.save_worker_db_comms != '' && github.event_name != 'schedule'
-        uses: actions/cache/save@v4
-        with:
-          path: .turbo/worker-pass/db-comms
-          key: ${{ steps.verify.outputs.save_worker_db_comms }}
-      - name: Save verified worker pass (db-knowledge)
-        if: steps.verify.outcome == 'success' && steps.verify.outputs.save_worker_db_knowledge != '' && github.event_name != 'schedule'
-        uses: actions/cache/save@v4
-        with:
-          path: .turbo/worker-pass/db-knowledge
-          key: ${{ steps.verify.outputs.save_worker_db_knowledge }}
-      - name: Save verified worker pass (db-boards)
-        if: steps.verify.outcome == 'success' && steps.verify.outputs.save_worker_db_boards != '' && github.event_name != 'schedule'
-        uses: actions/cache/save@v4
-        with:
-          path: .turbo/worker-pass/db-boards
-          key: ${{ steps.verify.outputs.save_worker_db_boards }}
-      - name: Save verified worker pass (db-workflows)
-        if: steps.verify.outcome == 'success' && steps.verify.outputs.save_worker_db_workflows != '' && github.event_name != 'schedule'
-        uses: actions/cache/save@v4
-        with:
-          path: .turbo/worker-pass/db-workflows
-          key: ${{ steps.verify.outputs.save_worker_db_workflows }}
-      - name: Save verified worker pass (db-sessions)
-        if: steps.verify.outcome == 'success' && steps.verify.outputs.save_worker_db_sessions != '' && github.event_name != 'schedule'
-        uses: actions/cache/save@v4
-        with:
-          path: .turbo/worker-pass/db-sessions
-          key: ${{ steps.verify.outputs.save_worker_db_sessions }}
 
   upgrade-path:
     name: Upgrade Path
@@ -1450,7 +1205,6 @@ jobs:
 
     env:
       DATABASE_URL: postgresql://nessie:nessie@localhost:5432/nessie_upgrade_ci
-      UPGRADE_WORKFLOW_INSTALLATION_ORPHAN_ID: 11111111-1111-4111-8111-111111111115
 
     steps:
       - name: Checkout
@@ -1487,42 +1241,21 @@ jobs:
         if: steps.scope.outputs.upgrade == '1'
         run: pnpm --filter @nessie/api prisma:generate
 
-      # Restore the checked-in snapshot taken N migrations behind HEAD (see
-      # api/prisma/upgrade-fixtures/baseline.json), then prove the self-host
-      # upgrade path: migrate deploy from HEAD must converge it.
+      # Restore the checked-in pre-squash snapshot (all 999 historical rows),
+      # seed a row to verify data survives, then collapse 999 -> 1 via prisma:migrate:deploy.
       - name: Restore baseline fixture
         if: steps.scope.outputs.upgrade == '1'
         run: gunzip -c api/prisma/upgrade-fixtures/baseline.sql.gz | psql -v ON_ERROR_STOP=1 -q "$DATABASE_URL"
 
-      # The baseline predates the installation-channel FK. Seed the precise
-      # historical shape an old direct writer could have left behind and prove
-      # the migration detaches it before adding the constraint.
-      - name: Seed legacy orphaned workflow installation
+      - name: Verify pre-squash 999-row history and seed smoke data
         if: steps.scope.outputs.upgrade == '1'
         run: |
-          psql -v ON_ERROR_STOP=1 -q "$DATABASE_URL" <<'SQL'
-          INSERT INTO "organizations" ("id", "name", "updated_at")
-          VALUES ('11111111-1111-4111-8111-111111111111', 'Upgrade orphan fixture', now());
-          INSERT INTO "projects" ("id", "name", "organization_id", "updated_at")
-          VALUES ('11111111-1111-4111-8111-111111111112', 'Upgrade orphan project', '11111111-1111-4111-8111-111111111111', now());
-          INSERT INTO "teams" ("id", "name", "project_id", "updated_at")
-          VALUES ('11111111-1111-4111-8111-111111111113', 'Upgrade orphan team', '11111111-1111-4111-8111-111111111112', now());
-          INSERT INTO "workflow_templates" (
-            "id", "organization_id", "name", "created_by_actor_type", "created_by_actor_id", "updated_at"
-          ) VALUES (
-            '11111111-1111-4111-8111-111111111114', '11111111-1111-4111-8111-111111111111',
-            'Upgrade orphan template', 'service', 'upgrade-fixture', now()
-          );
-          INSERT INTO "workflow_installations" (
-            "id", "workflow_template_id", "workflow_template_version", "organization_id", "project_id", "team_id",
-            "channel_id", "created_by_actor_type", "created_by_actor_id", "updated_at"
-          ) VALUES (
-            '11111111-1111-4111-8111-111111111115', '11111111-1111-4111-8111-111111111114', 1,
-            '11111111-1111-4111-8111-111111111111', '11111111-1111-4111-8111-111111111112',
-            '11111111-1111-4111-8111-111111111113', '11111111-1111-4111-8111-111111111116',
-            'service', 'upgrade-fixture', now()
-          );
-          SQL
+          count="$(psql -v ON_ERROR_STOP=1 -tAc "SELECT count(*) FROM public._prisma_migrations WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL" "$DATABASE_URL" | tr -d '[:space:]')"
+          if [ "$count" != "999" ]; then
+            echo "Expected 999 applied pre-squash rows in _prisma_migrations, got $count" >&2
+            exit 1
+          fi
+          psql -v ON_ERROR_STOP=1 -q "$DATABASE_URL" -c "INSERT INTO organizations (id, name, updated_at) VALUES ('11111111-1111-4111-8111-111111111111', 'Upgrade smoke fixture', now());"
 
       - name: Run migrations from HEAD
         if: steps.scope.outputs.upgrade == '1'

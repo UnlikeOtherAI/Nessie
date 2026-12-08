@@ -56,7 +56,7 @@ test('branch CLI checks the task diff rather than unrelated main changes', () =>
     execFileSync(process.execPath, [script], { cwd: root, env, stdio: 'pipe' })
     const mixed = readFileSync(outputs, 'utf8')
     assert.match(mixed, /turbo_scope=--filter=\.\.\.@nessie\/admin\n/)
-    for (const key of ['full', 'test_api', 'test_worker', 'test_worker_unit', 'test_worker_db',
+    for (const key of ['full', 'test_api', 'test_worker', 'test_worker_unit',
       'test_other', 'test_executors', 'desktop', 'windows_native']) {
       assert.match(mixed, new RegExp(`(?:^|\\n)${key}=\\n`))
     }
@@ -85,18 +85,14 @@ test('branch CLI checks the task diff rather than unrelated main changes', () =>
     execFileSync(process.execPath, [script], { cwd: root, env, stdio: 'pipe' })
     const schema = readFileSync(outputs, 'utf8')
     assert.match(schema, /turbo_scope=--filter=\*\n/)
-    for (const key of ['test_api', 'test_worker', 'test_worker_db', 'test_admin_unit', 'test_other', 'upgrade']) {
+    for (const key of ['test_api', 'test_admin_unit', 'test_other', 'upgrade']) {
       assert.match(schema, new RegExp(`(?:^|\\n)${key}=1\\n`))
     }
+    assert.match(schema, /(?:^|\n)test_worker=\n/)
     assert.match(schema, /(?:^|\n)test_worker_unit=\n/)
     assert.match(schema, /(?:^|\n)test_leg=\n/)
-    writeFileSync(outputs, '')
-    execFileSync(process.execPath, [script], {
-      cwd: root, env: { ...env, CI_TEST_GROUP: 'worker-db' }, stdio: 'pipe',
-    })
     const schemaDb = Object.fromEntries(readFileSync(outputs, 'utf8').trim().split('\n')
       .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]))
-    assert.equal(schemaDb.test_leg, '1')
     assert.deepEqual(JSON.parse(schemaDb.affected_worker_components), WORKER_DB_COMPONENT_IDS)
 
     // Single-domain API route selects only that component and skips upgrade/admin_e2e.
@@ -151,7 +147,6 @@ test('branch CLI checks the task diff rather than unrelated main changes', () =>
       .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]))
     assert.equal(workerDocsOut.code, '1')
     assert.equal(workerDocsOut.test_worker_unit, '1')
-    assert.equal(workerDocsOut.test_worker_db, '')
     assert.equal(workerDocsOut.test_api, '')
     assert.equal(workerDocsOut.affected_worker_components, '["unit-tools"]')
     assert.equal(workerDocsOut.turbo_scope, '--filter=...@nessie/worker')
@@ -283,6 +278,6 @@ test('a merge queue candidate checks its own changes, or everything on an unveri
     assert.equal(scoped.base, git('rev-parse', 'main'))
     const full = scope('refs/heads/queue/full')
     assert.deepEqual([full.full, full.image_web, full.image_app, full.test_api, full.test_worker_unit,
-      full.test_worker_db, full.test_admin_unit, full.base], ['1', '1', '1', '1', '1', '1', '1', ''])
+      full.test_admin_unit, full.base], ['1', '1', '1', '1', '1', '1', ''])
   } finally { rmSync(root, { recursive: true, force: true }) }
 })

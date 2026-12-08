@@ -154,7 +154,6 @@ test('admin source runs its own tests and image without server suites', () => {
   assert.equal(scope.test_api, false);
   assert.equal(scope.test_worker, false);
   assert.equal(scope.test_worker_unit, false);
-  assert.equal(scope.test_worker_db, false);
   assert.equal(scope.smoke, false);
   assert.equal(scope.upgrade, false);
   assert.equal(scope.image_admin, true);
@@ -176,7 +175,7 @@ test('admin source runs its own tests and image without server suites', () => {
 
 test('shared package changes run every dependent test group and image', () => {
   const scope = scopesForFiles(['packages/runtime/src/index.ts']);
-  for (const key of ['test_api', 'test_worker', 'test_worker_unit', 'test_worker_db',
+  for (const key of ['test_api', 'test_worker', 'test_worker_unit',
     'test_admin_unit', 'test_other', 'smoke', 'image_app', 'image_admin', 'image_web']) {
     assert.equal(scope[key], true, key);
   }
@@ -187,37 +186,32 @@ test('API and worker changes keep their dependent test paths', () => {
   assert.equal(api.test_api, true);
   assert.equal(api.test_worker, false);
   assert.equal(api.test_worker_unit, false);
-  assert.equal(api.test_worker_db, false);
   assert.equal(api.smoke, true);
   assert.equal(api.upgrade, true);
   const worker = scopesForFiles(['worker/src/index.ts']);
   assert.equal(worker.test_api, true); // API depends on @nessie/worker.
   assert.equal(worker.test_worker, true);
   assert.equal(worker.test_worker_unit, true);
-  assert.equal(worker.test_worker_db, true);
   assert.equal(worker.smoke, true);
   const schema = scopesForFiles(['api/prisma/schema.prisma']);
-  assert.equal(schema.test_worker, true);
+  assert.equal(schema.test_worker, false);
   assert.equal(schema.test_worker_unit, false);
-  assert.equal(schema.test_worker_db, true);
   assert.equal(schema.test_admin_unit, true);
   assert.equal(schema.test_other, true);
   assert.equal(schema.image_admin, true);
   assert.deepEqual(affectedWorkerComponentsForFiles(['api/prisma/schema.prisma']), WORKER_DB_COMPONENT_IDS);
 });
 
-test('worker and admin component scoping isolates unit, db, and single-domain edits', () => {
+test('worker and admin component scoping isolates unit, local db, and single-domain edits', () => {
   const workerUnit = scopesForFiles(['worker/src/evaluation/tool-groups/scoring.ts']);
   assert.equal(workerUnit.test_worker, true);
   assert.equal(workerUnit.test_worker_unit, true);
-  assert.equal(workerUnit.test_worker_db, false);
   assert.equal(workerUnit.test_admin_unit, false);
   assert.deepEqual(affectedWorkerComponentsForFiles(['worker/src/evaluation/tool-groups/scoring.ts']), ['unit-tools']);
 
   const workerDb = scopesForFiles(['worker/test/db/board-issue-triage.test.ts']);
-  assert.equal(workerDb.test_worker, true);
+  assert.equal(workerDb.test_worker, false);
   assert.equal(workerDb.test_worker_unit, false);
-  assert.equal(workerDb.test_worker_db, true);
   assert.deepEqual(affectedWorkerComponentsForFiles(['worker/test/db/board-issue-triage.test.ts']), ['db-boards']);
 
   const adminSingle = scopesForFiles(['admin/src/facades/finance-cash/api.ts']);
@@ -238,7 +232,6 @@ test('workspace manifests affect each image install; docs affect none', () => {
   assert.equal(docs.test_api, false);
   assert.equal(docs.test_worker, false);
   assert.equal(docs.test_worker_unit, false);
-  assert.equal(docs.test_worker_db, false);
   assert.equal(docs.test_admin_unit, false);
   assert.equal(docs.test_other, false);
   assert.equal(docs.image_app, false);
@@ -268,18 +261,17 @@ test('adding a Turbo test task does not compile unrelated native installers', ()
 test('CI scope scripts run their regression checks without product compilers', () => {
   const nonApiScope = scopesForFiles(['scripts/deploy-gate.mjs', 'scripts/ci-scope.test.mjs', '.github/workflows/ci.yml']);
   assert.equal(nonApiScope.test_other, true);
-  for (const key of ['code', 'admin_e2e', 'test_api', 'test_worker', 'test_worker_unit', 'test_worker_db',
+  for (const key of ['code', 'admin_e2e', 'test_api', 'test_worker', 'test_worker_unit',
     'test_admin_unit', 'test_executors', 'smoke', 'upgrade', 'desktop', 'windows_native',
     'image_app', 'image_admin', 'image_web']) {
     assert.equal(nonApiScope[key], false, key);
   }
 
-  // CI orchestration scripts trigger API + worker component verification without builds, smoke, or native installers.
+  // CI orchestration scripts trigger API + worker unit verification without builds, smoke, or native installers.
   const apiOrchScope = scopesForFiles(['scripts/ci-scope.mjs', 'scripts/ci-tests.mjs', '.github/workflows/ci.yml']);
   assert.equal(apiOrchScope.test_api, true);
   assert.equal(apiOrchScope.test_worker, true);
   assert.equal(apiOrchScope.test_worker_unit, true);
-  assert.equal(apiOrchScope.test_worker_db, true);
   assert.equal(apiOrchScope.test_other, true);
   assert.deepEqual(affectedApiComponentsForFiles(['scripts/ci-scope.mjs']), API_COMPONENT_IDS);
   assert.deepEqual(affectedWorkerComponentsForFiles(['scripts/ci-scope.mjs']), WORKER_COMPONENT_IDS);
@@ -438,7 +430,6 @@ test('fixture-bearing docs paths are never skipped as prose-only docs', () => {
   assert.equal(workerDocsScope.code, true, workerDocsFixture);
   assert.equal(workerDocsScope.test_worker, true, workerDocsFixture);
   assert.equal(workerDocsScope.test_worker_unit, true, workerDocsFixture);
-  assert.equal(workerDocsScope.test_worker_db, false, workerDocsFixture);
   assert.equal(workerDocsScope.test_api, false, workerDocsFixture);
   assert.equal(workerDocsScope.smoke, true, workerDocsFixture);
   assert.equal(workerDocsScope.upgrade, false, workerDocsFixture);
@@ -482,6 +473,7 @@ test('upgrade scope triggers on migrations, upgrade smoke, compose, and runtime 
   for (const upgradeInput of [
     'api/prisma/schema.prisma',
     'api/prisma/migrations/20261208_example/migration.sql',
+    'api/scripts/migrate-deploy.mjs',
     'api/scripts/upgrade-smoke.mjs',
     'api/src/db/index.ts',
     'api/src/index.ts',

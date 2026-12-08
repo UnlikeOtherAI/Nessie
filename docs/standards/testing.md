@@ -160,11 +160,11 @@ a missing Prisma delegate is not a revoked user scenario.
 
 ## CI with isolated databases
 
-CI runs the package suites across prepared per-component API shards (`api-shards`), prepared per-component worker shards (`worker-shards`), and package test legs (`test-legs`: `admin-unit`, `executors`, and `other`), each DB job on its own runner with its own freshly restored Postgres database, and the required `Test` check fails closed unless every affected component and leg passed (or hit a matching cache key). The executor packages (`@nessie/executor`, `@nessie/executor-manage`, `@nessie/mcp-manage`) run one at a time in their own leg: their suites start real coding-session hosts, agents and PTYs and wait on them in wall-clock windows, and beside another package's database suites on a small runner a session host took half a minute just to load. No build runs while tests import its output. What a leg skips because it already passed is in [Turbo's cache in CI](#turbos-cache-in-ci).
+CI runs the package suites across prepared per-component API shards (`api-shards`) and package test legs (`test-legs`: DB-free `worker-unit`, `admin-unit`, `executors`, and `other`), each DB job on its own runner with its own freshly restored Postgres database, while worker DB integration suites (`worker/test/db/**`) run locally via `pnpm test:changed` or `pnpm test:worker:component <id>`. The required `Test` check fails closed unless every affected API component and test leg passed (or hit a matching cache key). The executor packages (`@nessie/executor`, `@nessie/executor-manage`, `@nessie/mcp-manage`) run one at a time in their own leg: their suites start real coding-session hosts, agents and PTYs and wait on them in wall-clock windows, and beside another package's database suites on a small runner a session host took half a minute just to load. No build runs while tests import its output. What a leg skips because it already passed is in [Turbo's cache in CI](#turbos-cache-in-ci).
 
 The CI install action shares installed workspace packages through GitHub Actions storage. An exact hit skips the frozen install and its private-package preparation. The key covers the runner platform, Node version, dependency declarations, lockfiles, patches and install configuration. Editing test scripts keeps the cache warm. Workspace install hooks force a fresh install because they can read source or generate files outside the cached directories. On a miss, pnpm can reuse its package store and pinned tool download. Once main saves an install, branches with the same inputs can restore it. A new lockfile used only on one branch warms that branch until it lands on main.
 
-The shared `prepare-api-tests` job checks out the tested revision and its pinned submodules once, seeded from a weekly Git bundle from main. Preparation generates Prisma, builds the API and worker prerequisites, runs `prisma migrate deploy` once against Postgres and dumps `.turbo/nessie-migrated-schema.sql`, then uploads the workspace source, built outputs, and pre-migrated schema snapshot as a single Actions artifact. Both `api-shards` and `worker-shards` unpack that artifact with no extra checkout, install, or build. Database shards disable PostgreSQL JIT, restore the pre-migrated schema snapshot (falling back to `prisma migrate deploy` if restore fails), and run `VACUUM ANALYZE` before running their assigned test files, while `unit-*` worker shards run with `DATABASE_URL` unset.
+The shared `prepare-api-tests` job checks out the tested revision and its pinned submodules once, seeded from a weekly Git bundle from main. Preparation generates Prisma, builds API prerequisites, runs `pnpm --filter @nessie/api prisma:migrate:deploy` once against Postgres and dumps `.turbo/nessie-migrated-schema.sql`, then uploads the workspace source, built outputs, and pre-migrated schema snapshot as a single Actions artifact. Every `api-shards` runner unpacks that artifact with no extra checkout, install, or build, disables PostgreSQL JIT, restores the pre-migrated schema snapshot (falling back to `prisma:migrate:deploy` if restore fails), and runs `VACUUM ANALYZE` before running its assigned test files. Both `worker-unit` and `admin-unit` legs run with `DATABASE_URL` unset and skip database migrations.
 
 Linux test legs install tmux before running the executor's interactive tests,
 from the package lists the runner image already has. The lists are refreshed
@@ -187,10 +187,12 @@ argument quoting and nonzero exit propagation.
 
 On branches and main, `scripts/ci-scope.mjs` checks changed paths before installing
 dependencies. API legs run for `api/`, `worker/` (an API dependency), and shared
-`packages/`. Worker legs run for `worker/`, `executor/`, `api/prisma/`, and shared
-packages. The other-packages leg runs for its own source trees and Prisma schema
-changes. Every leg still reports a successful explicit skip when it has no
-relevant inputs, so the required `Test` check remains present. Shared workspace
+`packages/`. Worker CI runs `worker-unit` (the DB-free `unit-runtime` and
+`unit-tools` components) for `worker/` unit inputs, `executor/`, and shared
+packages; local `pnpm test:changed` and Builderella retain all eight worker
+components including `db-*`. The other-packages leg runs for its own source
+trees and Prisma schema changes. Every leg still reports a successful explicit
+skip when it has no relevant inputs, so the required `Test` check remains present.
 build inputs widen the Turbo test graph. Unrelated root scripts, workflow files
 and infrastructure paths do not widen every component's gates. Native bundles
 and Windows installers follow their own source and build inputs, independently

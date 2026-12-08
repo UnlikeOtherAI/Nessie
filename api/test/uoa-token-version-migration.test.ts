@@ -7,14 +7,14 @@ import { fileURLToPath } from 'node:url'
 const migrationSql = readFileSync(
   resolve(
     dirname(fileURLToPath(import.meta.url)),
-    '../prisma/migrations/20260722020000_bind_uoa_session_identity/migration.sql',
+    '../prisma/historical-test-fixtures/20260722020000_bind_uoa_session_identity/migration.sql',
   ),
   'utf8',
 )
 const productMigrationSql = readFileSync(
   resolve(
     dirname(fileURLToPath(import.meta.url)),
-    '../prisma/migrations/20260722033000_nessie_account_link_product/migration.sql',
+    '../prisma/historical-test-fixtures/20260722033000_nessie_account_link_product/migration.sql',
   ),
   'utf8',
 )

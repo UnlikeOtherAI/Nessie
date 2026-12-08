@@ -219,7 +219,7 @@ test('the migration backfills the single-organisation instance and nothing else'
   const migrationSql = readFileSync(
     resolve(
       dirname(fileURLToPath(import.meta.url)),
-      '../prisma/migrations/20260816100000_organization_instance_brand/migration.sql',
+      '../prisma/historical-test-fixtures/20260816100000_organization_instance_brand/migration.sql',
     ),
     'utf8',
   )

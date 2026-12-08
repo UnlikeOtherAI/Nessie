@@ -356,8 +356,8 @@ export const WORKER_COMPONENTS = [
     ],
     sharedTriggerPaths: [
       'admin/src/i18n/locales/en-GB/channels.json',
-      'api/prisma/migrations/20260911110002_message_embedding_projection/migration.sql',
-      'api/prisma/migrations/20260923090000_task_embedding_projection/migration.sql',
+      'api/prisma/historical-test-fixtures/20260911110002_message_embedding_projection/migration.sql',
+      'api/prisma/historical-test-fixtures/20260923090000_task_embedding_projection/migration.sql',
       'api/src/routes/executor-daemon-routes.ts',
       'worker/src/run/advertising-arguments.ts',
       'worker/src/run/advertising-campaign.ts',

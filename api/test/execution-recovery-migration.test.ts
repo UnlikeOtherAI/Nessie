@@ -37,7 +37,7 @@ databaseTest('upgrade recovers only interrupted workflows and unclaimed dead all
   await db.query(`INSERT INTO queue_jobs (topic, payload, idempotency_key, status, attempt, error_message)
     VALUES ('execution.environment.allocate', $2, $1, 'dead', 3, 'EXECUTION_RUNNER_NOT_LOCAL')`,
   ['execution-environment:' + pending, { actorContext: actor, instanceId: pending }])
-  const migration = await readFile(new URL('../prisma/migrations/20261121212500_execution_recovery_jobs/migration.sql', import.meta.url), 'utf8')
+  const migration = await readFile(new URL('../prisma/historical-test-fixtures/20261121212500_execution_recovery_jobs/migration.sql', import.meta.url), 'utf8')
   await db.query(migration)
   await db.query(migration)
   const { rows } = await db.query('SELECT topic, payload, status, attempt, max_attempts FROM queue_jobs ORDER BY topic')

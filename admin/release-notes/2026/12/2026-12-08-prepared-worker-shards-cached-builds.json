@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "title": "Faster CI builds and prepared worker test shards",
+  "title": "Faster CI builds, single squashed DB baseline, and local-only worker DB tests",
   "changes": [
-    "Internal build and CI improvement with no visible effect in Nessie: share a single prepared workspace and pre-migrated PostgreSQL schema snapshot across API and worker component test shards, split admin unit tests into their own scoped leg, compile the API with esbuild, cache incremental package typechecks, and parallelize root lint gates."
+    "Internal build and CI improvement with no visible effect in Nessie: squash 999 historical Prisma migrations into one clean baseline with automatic one-time _prisma_migrations collapse on deploy, share one prepared workspace and pre-migrated schema snapshot across API shards, move worker DB integration tests to local-only execution while keeping worker and admin unit tests in CI, compile the API with esbuild, cache incremental package typechecks, and parallelize root lint gates."
   ]
 }

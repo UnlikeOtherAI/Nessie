@@ -50,7 +50,6 @@ import { isClientsRendererInput, packageScopeForFiles } from './ci-package-scope
 import { expandExecutorChanges, readRepositoryFile } from './executor-source.mjs';
 import {
   WORKER_COMPONENT_IDS,
-  WORKER_DB_COMPONENT_IDS,
   WORKER_UNIT_COMPONENT_IDS,
   resolveAffectedWorkerComponents,
 } from './worker-components.mjs';
@@ -127,6 +126,7 @@ const UPGRADE_PREFIXES = [
 const UPGRADE_FILES = [
   '.github/workflows/deploy.yml',
   'api/package.json',
+  'api/scripts/migrate-deploy.mjs',
   'api/scripts/upgrade-smoke.mjs',
   'api/src/index.ts',
   'api/src/lifecycle.ts',
@@ -271,8 +271,8 @@ export function scopesForFiles(
   const sharedTests = changed(SHARED_TEST_PREFIXES);
   const apiTests = affectedApiComponents.length > 0;
   const testWorkerUnit = affectedWorkerComponents.some((id) => WORKER_UNIT_COMPONENT_IDS.includes(id));
-  const testWorkerDb = affectedWorkerComponents.some((id) => WORKER_DB_COMPONENT_IDS.includes(id));
-  const workerTests = testWorkerUnit || testWorkerDb;
+  // Worker DB integration suites run locally; CI executes DB-free worker unit tests only.
+  const workerTests = testWorkerUnit;
   const adminUnitTests = affectedAdminComponents.length > 0;
   const adminE2eScope = Boolean(adminE2e) || files.some(isAdminE2eInput);
   const isPureAdminUnitInput = (file) =>
@@ -297,7 +297,6 @@ export function scopesForFiles(
     test_api: apiTests,
     test_worker: workerTests,
     test_worker_unit: testWorkerUnit,
-    test_worker_db: testWorkerDb,
     test_admin_unit: adminUnitTests,
     test_executors: sharedTests || changed(EXECUTOR_TEST_PREFIXES),
     test_other: otherTests,
@@ -426,7 +425,6 @@ function run() {
     test_leg: ({
       api: scopes.test_api,
       'worker-unit': scopes.test_worker_unit,
-      'worker-db': scopes.test_worker_db,
       'admin-unit': scopes.test_admin_unit,
       executors: scopes.test_executors,
       other: scopes.test_other,

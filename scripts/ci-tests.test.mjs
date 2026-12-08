@@ -10,7 +10,7 @@ import { parse } from 'yaml'
 import { installedWorkspace } from '../.github/actions/install-dependencies/workspace-cache.mjs'
 import { ADMIN_COMPONENT_IDS } from './admin-components.mjs'
 import { API_COMPONENT_IDS } from './api-components.mjs'
-import { WORKER_COMPONENT_IDS, WORKER_DB_COMPONENT_IDS, WORKER_UNIT_COMPONENT_IDS, workerShardsForComponent } from './worker-components.mjs'
+import { WORKER_COMPONENT_IDS, WORKER_DB_COMPONENT_IDS, WORKER_UNIT_COMPONENT_IDS } from './worker-components.mjs'
 import {
   API_SHARDS_PER_COMPONENT,
   EXECUTOR_PACKAGES,
@@ -24,8 +24,6 @@ import {
   apiComponentPassKey,
   buildApiComponentCommand,
   buildApiShardMatrix,
-  buildWorkerComponentCommand,
-  buildWorkerShardMatrix,
   collectRepositoryFileHashes,
   componentOutputSlug,
   computeAdminComponentPassKeys,
@@ -39,7 +37,6 @@ import {
   resolveSelectedWorkerComponents,
   resolveTurboEnv,
   runApiComponentShard,
-  runWorkerComponentShard,
   runComponentLeg,
   runLeg,
   runTests,
@@ -50,7 +47,6 @@ import {
   verifyApiTestGate,
   workerComponentPassKey,
   writeApiShardReceipt,
-  writeWorkerShardReceipt,
 } from './ci-tests.mjs'
 
 const env = {
@@ -153,7 +149,7 @@ test('each leg draws its packages from its planned group; an out-of-scope leg ha
   const plan = testPlan(graph)
   assert.deepEqual(legPackages(plan, 'api'), ['@nessie/api'])
   assert.deepEqual(legPackages(plan, 'worker-unit'), ['@nessie/worker'])
-  assert.deepEqual(legPackages(plan, 'worker-db'), ['@nessie/worker'])
+  assert.throws(() => legPackages(plan, 'worker-db'), /Unknown CI test leg/)
   assert.deepEqual(legPackages(plan, 'admin-unit'), [])
   assert.deepEqual(legPackages(plan, 'other'), ['@nessie/runtime'])
   assert.deepEqual(legPackages(plan, 'executors'), [])
@@ -229,7 +225,7 @@ test('the other leg tests its packages through Turbo and cannot be sharded', asy
 test('a leg with nothing in scope builds and runs nothing', async () => {
   const unexpected = async () => { throw new Error('unexpected') }
   const ran = await runLeg({
-    env, graph: { tasks: [] }, leg: 'worker-db', packages: [], shard: '1/2',
+    env, graph: { tasks: [] }, leg: 'api', packages: [], shard: '1/2',
     run: unexpected, runScript: unexpected, scripts: () => ({}),
   })
   assert.equal(ran, false)
@@ -267,10 +263,11 @@ test('a script leg is keyed by what its suite reads, its script and its shard; a
   assert.notEqual(keyed(), keyed({ scripts: () => ({ test: 'node --test test other' }) }))
   assert.notEqual(keyed(), keyed({ graph: { tasks: [{ package: '@nessie/api', task: 'test', directory: 'api', hash: 'bbbb' }] } }))
   const worker = { tasks: [{ package: '@nessie/worker', task: 'test', directory: 'worker', hash: 'cccc' }] }
-  const scripts = () => ({ 'test:unit': 'node --test a', 'test:db': 'node --test a' })
+  const api = { tasks: [{ package: '@nessie/api', task: 'test', directory: 'api', hash: 'cccc' }] }
+  const scripts = () => ({ 'test:unit': 'node --test a', test: 'node --test a' })
   assert.notEqual(
     legPassKey({ graph: worker, leg: 'worker-unit', packages: ['@nessie/worker'], scripts }),
-    legPassKey({ graph: worker, leg: 'worker-db', packages: ['@nessie/worker'], scripts }),
+    legPassKey({ graph: api, leg: 'api', packages: ['@nessie/api'], scripts }),
   )
   assert.equal(keyed({ packages: [] }), '')
   assert.equal(keyed({ graph: { tasks: [{ package: '@nessie/api', task: 'test', directory: 'api' }] } }), '')
@@ -329,7 +326,7 @@ test('the workflow runs dynamic per-component API shards and test legs behind fa
   assert.ok(ci.jobs.scope.outputs.affected_worker_components)
   assert.ok(ci.jobs.scope.outputs.affected_admin_components)
   assert.ok(ci.jobs.scope.outputs.test_worker_unit)
-  assert.ok(ci.jobs.scope.outputs.test_worker_db)
+  assert.equal(ci.jobs.scope.outputs.test_worker_db, undefined)
   assert.ok(ci.jobs.scope.outputs.test_admin_unit)
   assert.ok(ci.jobs.scope.outputs.admin_e2e)
 
@@ -344,8 +341,6 @@ test('the workflow runs dynamic per-component API shards and test legs behind fa
   assert.equal(prep.steps.find((step) => step.uses?.includes('checkout')).with['persist-credentials'], false)
   assert.ok(prep.steps.some((step) => step.run?.includes('--api-pass-keys')))
   assert.ok(prep.steps.some((step) => step.run?.includes('--api-shard-matrix')))
-  assert.ok(prep.steps.some((step) => step.run?.includes('--worker-pass-keys')))
-  assert.ok(prep.steps.some((step) => step.run?.includes('--worker-shard-matrix')))
   assert.ok(prep.steps.some((step) => step.run?.includes('nessie-migrated-schema.sql')))
 
   for (const id of API_COMPONENT_IDS) {
@@ -360,18 +355,6 @@ test('the workflow runs dynamic per-component API shards and test legs behind fa
     assert.match(lookupStep.if, /bypass_cache != 'true'/)
   }
 
-  for (const id of WORKER_COMPONENT_IDS) {
-    const slug = componentOutputSlug(id)
-    const lookupStep = prep.steps.find((step) => step.id === `pass_worker_${slug}`)
-    assert.ok(lookupStep, `missing per-component worker cache lookup for ${id}`)
-    assert.equal(lookupStep.uses, 'actions/cache/restore@v4')
-    assert.equal(lookupStep.with['lookup-only'], true)
-    assert.equal(lookupStep.with.path, `.turbo/worker-pass/${id}`)
-    assert.equal(lookupStep.with.key, `\${{ steps.worker_keys.outputs.key_${slug} }}`)
-    assert.match(lookupStep.if, /github\.event_name != 'schedule'/)
-    assert.match(lookupStep.if, /bypass_cache != 'true'/)
-  }
-
   const api = ci.jobs['api-shards']
   assert.equal(api.needs, 'prepare-api-tests')
   assert.equal(api.if, "needs.prepare-api-tests.outputs.has_shards == 'true'")
@@ -382,26 +365,14 @@ test('the workflow runs dynamic per-component API shards and test legs behind fa
   assert.equal(api.steps.find((step) => step.uses?.includes('setup-node')).with['node-version'],
     '${{ needs.prepare-api-tests.outputs.node_version }}')
 
-  const worker = ci.jobs['worker-shards']
-  assert.ok(worker, 'worker-shards job exists')
-  assert.equal(worker.needs, 'prepare-api-tests')
-  assert.equal(worker.if, "needs.prepare-api-tests.outputs.has_worker_shards == 'true'")
-  assert.ok(worker.steps.some((step) => step.run?.includes('--prepared-worker-shard')))
-  assert.ok(worker.steps.some((step) => step.run?.includes('--write-worker-shard-receipt')))
-  assert.ok(worker.steps.some((step) => step.run?.includes('nessie-migrated-schema.sql')))
-  assert.ok(!worker.steps.some((step) => step.uses?.includes('checkout') || step.name === 'Install dependencies'))
-  assert.equal(worker.steps.find((step) => step.uses?.includes('setup-node')).with['node-version'],
-    '${{ needs.prepare-api-tests.outputs.node_version }}')
+  assert.equal(ci.jobs['worker-shards'], undefined, 'worker-shards job removed from CI')
 
   const byGroup = new Map([
     ['api', ['1/2', '2/2']],
-    ['worker-unit', ['1/2', '2/2']],
-    ['worker-db', ['1/2', '2/2']],
   ])
   for (const entry of ci.jobs['test-legs'].strategy.matrix.include) {
     assert.ok(TEST_LEGS[entry.group], `unknown test leg ${entry.group}`)
-    assert.notEqual(entry.group, 'worker-unit', 'worker-unit runs via prepared worker-shards')
-    assert.notEqual(entry.group, 'worker-db', 'worker-db runs via prepared worker-shards')
+    assert.notEqual(entry.group, 'worker-db', 'worker DB tests run locally only')
     byGroup.set(entry.group, [...(byGroup.get(entry.group) ?? []), entry.shard ?? ''])
   }
   assert.deepEqual([...byGroup.keys()].sort(), Object.keys(TEST_LEGS).sort())
@@ -421,6 +392,7 @@ test('the workflow runs dynamic per-component API shards and test legs behind fa
     'scripts/worker-components.test.mjs',
     'scripts/admin-components.test.mjs',
     'admin/scripts/run-tests.test.mjs',
+    'scripts/migrate-deploy.test.mjs',
   ]) {
     assert.ok(rootTestsStep.run.includes(scriptTest), `missing ${scriptTest} in root CI test step`)
   }
@@ -432,9 +404,10 @@ test('the workflow runs dynamic per-component API shards and test legs behind fa
   assert.equal(runLegStep.env.AFFECTED_ADMIN_COMPONENTS, '${{ steps.scope.outputs.affected_admin_components }}')
   const migrateStep = ci.jobs['test-legs'].steps.find((step) => step.name === 'Apply database migrations')
   assert.match(migrateStep.if, /matrix\.group != 'admin-unit'/)
+  assert.match(migrateStep.if, /matrix\.group != 'worker-unit'/)
 
   assert.equal(ci.jobs.test.name, 'Test')
-  assert.deepEqual(ci.jobs.test.needs, ['scope', 'prepare-api-tests', 'api-shards', 'worker-shards', 'test-legs'])
+  assert.deepEqual(ci.jobs.test.needs, ['scope', 'prepare-api-tests', 'api-shards', 'test-legs'])
   assert.equal(ci.jobs.test.if, 'always()')
   assert.ok(ci.jobs.test.steps.some((step) => step.run?.includes('--verify-test-gate')))
   for (const id of API_COMPONENT_IDS) {
@@ -442,13 +415,6 @@ test('the workflow runs dynamic per-component API shards and test legs behind fa
     const saveStep = ci.jobs.test.steps.find((step) => step.uses === 'actions/cache/save@v4' && step.with?.path === `.turbo/api-pass/${id}`)
     assert.ok(saveStep, `missing per-component cache save for ${id}`)
     assert.equal(saveStep.with.key, `\${{ steps.verify.outputs.save_${slug} }}`)
-    assert.match(saveStep.if, /github\.event_name != 'schedule'/)
-  }
-  for (const id of WORKER_COMPONENT_IDS) {
-    const slug = componentOutputSlug(id)
-    const saveStep = ci.jobs.test.steps.find((step) => step.uses === 'actions/cache/save@v4' && step.with?.path === `.turbo/worker-pass/${id}`)
-    assert.ok(saveStep, `missing per-component worker cache save for ${id}`)
-    assert.equal(saveStep.with.key, `\${{ steps.verify.outputs.save_worker_${slug} }}`)
     assert.match(saveStep.if, /github\.event_name != 'schedule'/)
   }
 })
@@ -635,12 +601,12 @@ test('admin component pass keys track reverse-import dependencies and isolate si
   }
 })
 
-test('component leg pass keys and execution dispatch worker-unit, worker-db, and admin-unit cleanly', async () => {
+test('component leg pass keys and execution dispatch worker-unit and admin-unit cleanly', async () => {
   assert.deepEqual(resolveSelectedWorkerComponents('worker-unit', undefined), WORKER_UNIT_COMPONENT_IDS)
   assert.deepEqual(resolveSelectedWorkerComponents('worker-unit', ''), WORKER_UNIT_COMPONENT_IDS)
   assert.deepEqual(resolveSelectedWorkerComponents('worker-unit', '["db-boards","unit-runtime"]'), ['unit-runtime'])
   assert.deepEqual(resolveSelectedWorkerComponents('worker-unit', '["db-boards"]'), [])
-  assert.deepEqual(resolveSelectedWorkerComponents('worker-db', '["unit-runtime","db-comms"]'), ['db-comms'])
+  assert.throws(() => resolveSelectedWorkerComponents('worker-db', '["db-comms"]'), /not a CI worker unit component leg/)
   assert.throws(() => resolveSelectedWorkerComponents('worker-unit', '["unknown"]'), /Unknown worker component/)
 
   assert.deepEqual(resolveSelectedAdminComponents(undefined), ADMIN_COMPONENT_IDS)
@@ -745,26 +711,11 @@ test('component leg pass keys and execution dispatch worker-unit, worker-db, and
   assert.equal(unitRec.spawnCalls[0].args[2], '--shard=1/4')
   assert.equal('DATABASE_URL' in unitRec.spawnCalls[0].options.env, false)
 
-  // worker-db preserves DATABASE_URL and runs selected db-* sequentially.
-  const dbRec = recordCalls()
+  // worker-db is rejected in CI component leg execution (worker DB suites run locally).
   await assert.rejects(
-    runComponentLeg({ leg: 'worker-db', shard: '1/4', env: { DATABASE_URL: '' }, repoRoot: '/repo' }),
-    /DATABASE_URL is required/,
+    runComponentLeg({ leg: 'worker-db', env, repoRoot: '/repo' }),
+    /not a component leg/,
   )
-  assert.equal(await runComponentLeg({
-    leg: 'worker-db',
-    shard: '2/4',
-    env: { ...env, AFFECTED_WORKER_COMPONENTS: '["unit-runtime","db-comms","db-boards"]' },
-    repoRoot: '/repo',
-    run: dbRec.run,
-    spawnImpl: dbRec.spawnImpl,
-  }), true)
-  assert.equal(dbRec.spawnCalls.length, 2)
-  assert.deepEqual(dbRec.spawnCalls.map((c) => c.args.slice(1)), [
-    ['db-comms', '--shard=2/4'],
-    ['db-boards', '--shard=2/4'],
-  ])
-  assert.equal(dbRec.spawnCalls[0].options.env.DATABASE_URL, env.DATABASE_URL)
 
   // admin-unit builds @nessie/admin^... and runs scripts/run-tests.mjs inside admin/ without DATABASE_URL.
   const adminRec = recordCalls()
@@ -948,155 +899,6 @@ test('component shard runner uses shell: false and resolveTurboEnv preserves loc
   const ciTest = resolveTurboEnv(['test'], { CI: 'true' })
   assert.equal(ciTest.TURBO_CACHE_DIR, undefined)
   assert.equal(ciTest.TURBO_FORCE, undefined)
-})
-
-test('prepared worker shard matrix, runner env isolation, receipts, and gate checks fail closed', async (t) => {
-  const keys = computeWorkerComponentPassKeys({
-    entries: [['worker/src/run/execute/prompt.ts', '1'.repeat(40)]],
-  })
-
-  const mixed = buildWorkerShardMatrix({
-    affectedComponents: ['unit-runtime', 'db-orchestration'],
-    passKeys: keys,
-    cacheHits: { 'unit-runtime': true, 'db-orchestration': false },
-  })
-  assert.equal(mixed.hasShards, true)
-  assert.equal(mixed.hasDbShards, true)
-  assert.deepEqual(mixed.cachedComponents, ['unit-runtime'])
-  assert.deepEqual(mixed.uncachedComponents, ['db-orchestration'])
-  assert.equal(mixed.matrix.include.length, workerShardsForComponent('db-orchestration'))
-  assert.deepEqual(mixed.matrix.include[0], {
-    component: 'db-orchestration',
-    shard: `1/${workerShardsForComponent('db-orchestration')}`,
-    shard_slug: `1-of-${workerShardsForComponent('db-orchestration')}`,
-    pass_key: keys['db-orchestration'],
-    requires_db: true,
-  })
-
-  const unitOnly = buildWorkerShardMatrix({
-    affectedComponents: ['unit-runtime'],
-    passKeys: keys,
-    cacheHits: { 'unit-runtime': false },
-  })
-  assert.equal(unitOnly.hasShards, true)
-  assert.equal(unitOnly.hasDbShards, false)
-  assert.equal(unitOnly.matrix.include[0].requires_db, false)
-
-  const cmd = buildWorkerComponentCommand({ componentId: 'db-boards', shard: '1/2', repoRoot: '/repo' })
-  assert.equal(cmd.executable, process.execPath)
-  assert.equal(cmd.args[1], 'db-boards')
-  assert.equal(cmd.args[2], '--shard=1/2')
-
-  await assert.rejects(
-    runWorkerComponentShard({ componentId: 'db-boards', shard: '1/2', env: { DATABASE_URL: '' }, repoRoot: '/repo' }),
-    /DATABASE_URL is required/,
-  )
-
-  const calls = []
-  const fakeSpawn = (execPath, args, options) => {
-    calls.push({ execPath, args, options })
-    return {
-      on(event, handler) {
-        if (event === 'close') setImmediate(() => handler(0))
-        return this
-      },
-    }
-  }
-  await runWorkerComponentShard({
-    componentId: 'unit-runtime',
-    shard: '1/2',
-    env: { ...env },
-    repoRoot: '/repo',
-    spawnImpl: fakeSpawn,
-  })
-  await runWorkerComponentShard({
-    componentId: 'db-boards',
-    shard: '2/2',
-    env: { ...env },
-    repoRoot: '/repo',
-    spawnImpl: fakeSpawn,
-  })
-  assert.equal(calls.length, 2)
-  assert.equal('DATABASE_URL' in calls[0].options.env, false)
-  assert.equal(calls[1].options.env.DATABASE_URL, env.DATABASE_URL)
-
-  const dir = await mkdtemp(join(tmpdir(), 'nessie-worker-gate-'))
-  t.after(() => rm(dir, { recursive: true, force: true }))
-  const workerReceiptsDir = join(dir, 'worker-receipts')
-  const workerMarkersDir = join(dir, 'worker-markers')
-  const sha = 'b'.repeat(40)
-
-  assert.throws(() => writeWorkerShardReceipt({
-    outDir: workerReceiptsDir,
-    componentId: 'db-boards',
-    shard: '1/4',
-    passKey: keys['db-boards'],
-    sha,
-  }), /expected 2/)
-
-  writeWorkerShardReceipt({
-    outDir: workerReceiptsDir,
-    componentId: 'db-boards',
-    shard: '1/2',
-    passKey: keys['db-boards'],
-    sha,
-  })
-  assert.throws(() => verifyApiTestGate({
-    scopeResult: 'success',
-    preparedResult: 'success',
-    apiShardsResult: 'skipped',
-    workerShardsResult: 'success',
-    testLegsResult: 'success',
-    hasShards: 'false',
-    hasWorkerShards: 'true',
-    affectedComponents: [],
-    affectedWorkerComponents: ['db-boards'],
-    workerComponentPassKeys: keys,
-    workerShardReceiptsDir: workerReceiptsDir,
-    sha,
-  }), /Missing worker shard verification receipt for db-boards \(2\/2\)/)
-
-  assert.throws(() => verifyApiTestGate({
-    scopeResult: 'success',
-    preparedResult: 'success',
-    apiShardsResult: 'skipped',
-    workerShardsResult: 'failure',
-    testLegsResult: 'success',
-    hasShards: 'false',
-    hasWorkerShards: 'true',
-    affectedComponents: [],
-    affectedWorkerComponents: ['db-boards'],
-    workerComponentPassKeys: keys,
-    workerShardReceiptsDir: workerReceiptsDir,
-    sha,
-  }), /worker shards job did not succeed/i)
-
-  writeWorkerShardReceipt({
-    outDir: workerReceiptsDir,
-    componentId: 'db-boards',
-    shard: '2/2',
-    passKey: keys['db-boards'],
-    sha,
-  })
-  const ok = verifyApiTestGate({
-    scopeResult: 'success',
-    preparedResult: 'success',
-    apiShardsResult: 'skipped',
-    workerShardsResult: 'success',
-    testLegsResult: 'success',
-    hasShards: 'false',
-    hasWorkerShards: 'true',
-    affectedComponents: [],
-    affectedWorkerComponents: ['db-boards', 'unit-runtime'],
-    cachedWorkerComponents: ['unit-runtime'],
-    workerComponentPassKeys: keys,
-    workerShardReceiptsDir: workerReceiptsDir,
-    workerPassMarkersDir: workerMarkersDir,
-    sha,
-  })
-  assert.deepEqual(ok.freshlyVerifiedWorker, ['db-boards'])
-  assert.deepEqual(ok.saveWorkerKeys, { 'db-boards': keys['db-boards'] })
-  assert.equal(existsSync(join(workerMarkersDir, 'db-boards', 'passed')), true)
 })
 
 function parseBuilderellaTomlRecipes(text) {

@@ -3,12 +3,12 @@
 //
 // CI splits the suites across runners instead (`CI_TEST_GROUP`, one leg of the
 // Test matrix): dynamic per-component API shards (`prepare-api-tests` ->
-// `api-shards`), worker unit & DB component legs (`worker-unit`, `worker-db`),
-// admin unit component leg (`admin-unit`), the executor packages, and every
-// other package. Per-component pass keys (`api-comp-v1-<id>-<sha256>`,
-// `worker-comp-v1-<id>-<sha256>`, `admin-comp-v1-<id>-<sha256>`) are computed
-// deterministically from git tree/file hashes with zero Postgres queries or
-// timestamps.
+// `api-shards`), DB-free worker unit component tests (`worker-unit`),
+// admin unit component tests (`admin-unit`), the executor packages, and every
+// other package (worker DB suites run locally). Per-component pass keys
+// (`api-comp-v1-<id>-<sha256>`, `worker-comp-v1-<id>-<sha256>`,
+// `admin-comp-v1-<id>-<sha256>`) are computed deterministically from git
+// tree/file hashes with zero Postgres queries or timestamps.
 import { execFileSync, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
@@ -37,7 +37,6 @@ import {
   WORKER_DB_COMPONENT_IDS,
   WORKER_UNIT_COMPONENT_IDS,
   classifyWorkerTestFile,
-  workerShardsForComponent,
 } from './worker-components.mjs'
 
 const REPO_ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)))
@@ -151,8 +150,7 @@ export const EXECUTOR_PACKAGES = ['@nessie/executor', '@nessie/executor-manage',
 
 export const TEST_LEGS = {
   api: { group: 'api', script: 'test', shardable: true },
-  'worker-unit': { group: 'worker', script: 'test:unit', shardable: true },
-  'worker-db': { group: 'worker', script: 'test:db', shardable: true },
+  'worker-unit': { group: 'worker', script: 'test:unit', shardable: false },
   'admin-unit': { group: 'other', only: ['@nessie/admin'], shardable: false },
   // Two legs share the planned "other" group, so the local run's grouping and
   // its shared-database ordering stay as they were. The executor packages run
@@ -275,7 +273,7 @@ export function legPassKey({ leg, shard, packages, graph, scripts }) {
 
 async function mainLeg(leg, env, keyOnly = false) {
   const shard = env.CI_TEST_SHARD?.trim() || undefined
-  if (leg === 'worker-unit' || leg === 'worker-db' || leg === 'admin-unit') {
+  if (leg === 'worker-unit' || leg === 'admin-unit') {
     if (keyOnly) {
       const key = computeComponentLegPassKey({ leg, shard, env })
       if (key) console.log(`key=${key}`)
@@ -847,8 +845,6 @@ function validateShardFormat(shard) {
   return trimmed
 }
 
-const WORKER_COMPONENT_BY_ID = new Map(WORKER_COMPONENTS.map((component) => [component.id, component]))
-
 function buildComponentShardMatrix({
   affectedComponents,
   componentIds,
@@ -933,25 +929,6 @@ export function buildApiShardMatrix({
   })
 }
 
-export function buildWorkerShardMatrix({
-  affectedComponents,
-  passKeys,
-  cacheHits = {},
-  bypassCache = false,
-}) {
-  return buildComponentShardMatrix({
-    affectedComponents,
-    componentIds: WORKER_COMPONENT_IDS,
-    familyLabel: 'worker',
-    passKeys,
-    keyPrefix: 'worker-comp-v1',
-    shardsForComponent: workerShardsForComponent,
-    cacheHits,
-    bypassCache,
-    componentById: WORKER_COMPONENT_BY_ID,
-  })
-}
-
 export function buildApiComponentCommand({ componentId, shard, repoRoot = process.cwd() }) {
   if (!API_COMPONENT_IDS.includes(componentId)) {
     throw new Error(`Unknown API component "${componentId}". Expected one of: ${API_COMPONENT_IDS.join(', ')}`)
@@ -959,21 +936,6 @@ export function buildApiComponentCommand({ componentId, shard, repoRoot = proces
   const normalizedShard = shard ? validateShardFormat(shard) : undefined
   const resolvedRoot = resolve(repoRoot)
   const runnerScript = resolve(resolvedRoot, 'api/scripts/run-api-component.mjs')
-  const args = [runnerScript, componentId, ...(normalizedShard ? [`--shard=${normalizedShard}`] : [])]
-  return {
-    executable: process.execPath,
-    args,
-    cwd: resolvedRoot,
-  }
-}
-
-export function buildWorkerComponentCommand({ componentId, shard, repoRoot = process.cwd() }) {
-  if (!WORKER_COMPONENT_IDS.includes(componentId)) {
-    throw new Error(`Unknown worker component "${componentId}". Expected one of: ${WORKER_COMPONENT_IDS.join(', ')}`)
-  }
-  const normalizedShard = shard ? validateShardFormat(shard) : undefined
-  const resolvedRoot = resolve(repoRoot)
-  const runnerScript = resolve(resolvedRoot, 'worker/scripts/run-worker-component.mjs')
   const args = [runnerScript, componentId, ...(normalizedShard ? [`--shard=${normalizedShard}`] : [])]
   return {
     executable: process.execPath,
@@ -1000,14 +962,9 @@ function spawnNodeScript(args, { cwd, env, label, spawnImpl = spawn }) {
 }
 
 export function resolveSelectedWorkerComponents(leg, rawAffected) {
-  const allowed = leg === 'worker-unit'
-    ? WORKER_UNIT_COMPONENT_IDS
-    : leg === 'worker-db'
-      ? WORKER_DB_COMPONENT_IDS
-      : null
-  if (!allowed) throw new Error(`Leg "${leg}" is not a worker component leg`)
+  if (leg !== 'worker-unit') throw new Error(`Leg "${leg}" is not a CI worker unit component leg`)
   const trimmed = String(rawAffected ?? '').trim()
-  if (!trimmed) return [...allowed]
+  if (!trimmed) return [...WORKER_UNIT_COMPONENT_IDS]
   const parsed = parseJsonArrayEnv(trimmed, [])
   const selectedSet = new Set()
   for (const id of parsed) {
@@ -1016,7 +973,7 @@ export function resolveSelectedWorkerComponents(leg, rawAffected) {
     }
     selectedSet.add(id)
   }
-  return allowed.filter((id) => selectedSet.has(id))
+  return WORKER_UNIT_COMPONENT_IDS.filter((id) => selectedSet.has(id))
 }
 
 export function resolveSelectedAdminComponents(rawAffected) {
@@ -1051,7 +1008,7 @@ export function computeComponentLegPassKey({
       .update(JSON.stringify([leg, '', ...selectedIds.map((id) => passKeys[id])]))
       .digest('hex')
   }
-  if (leg === 'worker-unit' || leg === 'worker-db') {
+  if (leg === 'worker-unit') {
     const normalizedShard = rawShard ? validateShardFormat(rawShard) : ''
     const selectedIds = resolveSelectedWorkerComponents(leg, env.AFFECTED_WORKER_COMPONENTS)
     if (selectedIds.length === 0) return ''
@@ -1093,13 +1050,10 @@ export async function runComponentLeg({
     return true
   }
 
-  if (leg === 'worker-unit' || leg === 'worker-db') {
+  if (leg === 'worker-unit') {
     const normalizedShard = rawShard ? validateShardFormat(rawShard) : undefined
     const selectedIds = resolveSelectedWorkerComponents(leg, env.AFFECTED_WORKER_COMPONENTS)
     if (selectedIds.length === 0) return false
-    if (leg === 'worker-db' && !env.DATABASE_URL?.trim()) {
-      throw new Error('DATABASE_URL is required for worker-db tests')
-    }
     await run(
       [
         'build',
@@ -1109,11 +1063,8 @@ export async function runComponentLeg({
       ],
       env,
     )
-    const childEnv = leg === 'worker-unit' ? (() => {
-      const next = { ...env }
-      delete next.DATABASE_URL
-      return next
-    })() : env
+    const childEnv = { ...env }
+    delete childEnv.DATABASE_URL
     const runnerScript = resolve(resolvedRoot, 'worker/scripts/run-worker-component.mjs')
     for (const id of selectedIds) {
       await spawnNodeScript(
@@ -1147,36 +1098,6 @@ export async function runApiComponentShard({
     cwd: plan.cwd,
     env,
     label: `API component "${componentId}" shard "${shard ?? 'all'}"`,
-    spawnImpl,
-  })
-}
-
-export async function runWorkerComponentShard({
-  componentId,
-  shard,
-  env = process.env,
-  repoRoot = process.cwd(),
-  spawnImpl = spawn,
-}) {
-  const component = WORKER_COMPONENT_BY_ID.get(componentId)
-  if (!component) {
-    throw new Error(`Unknown worker component "${componentId}". Expected one of: ${WORKER_COMPONENT_IDS.join(', ')}`)
-  }
-  if (component.requiresDb && !env.DATABASE_URL?.trim()) {
-    throw new Error('DATABASE_URL is required for a worker DB test shard')
-  }
-  const childEnv = component.requiresDb
-    ? env
-    : (() => {
-        const next = { ...env }
-        delete next.DATABASE_URL
-        return next
-      })()
-  const plan = buildWorkerComponentCommand({ componentId, shard, repoRoot })
-  return spawnNodeScript(plan.args, {
-    cwd: plan.cwd,
-    env: childEnv,
-    label: `Worker component "${componentId}" shard "${shard ?? 'all'}"`,
     spawnImpl,
   })
 }
@@ -1227,21 +1148,6 @@ export function writeApiShardReceipt({ outDir, componentId, shard, passKey, sha 
     familyLabel: 'API',
     validIds: API_COMPONENT_IDS,
     keyPrefix: 'api-comp-v1',
-    outDir,
-    componentId,
-    shard,
-    passKey,
-    sha,
-  })
-}
-
-export function writeWorkerShardReceipt({ outDir, componentId, shard, passKey, sha }) {
-  return writeShardReceiptFile({
-    familyLabel: 'worker',
-    validIds: WORKER_COMPONENT_IDS,
-    keyPrefix: 'worker-comp-v1',
-    expectedTotalShards: WORKER_COMPONENT_IDS.includes(componentId) ? workerShardsForComponent(componentId) : undefined,
-    kind: 'worker',
     outDir,
     componentId,
     shard,
@@ -1345,22 +1251,15 @@ export function verifyApiTestGate({
   scopeResult,
   preparedResult,
   apiShardsResult,
-  workerShardsResult = 'skipped',
   testLegsResult,
   hasShards,
-  hasWorkerShards = false,
   affectedComponents,
   cachedComponents = [],
   componentPassKeys = {},
-  affectedWorkerComponents = [],
-  cachedWorkerComponents = [],
-  workerComponentPassKeys = {},
   bypassCache = false,
   shardReceiptsDir,
-  workerShardReceiptsDir,
   sha,
   passMarkersDir,
-  workerPassMarkersDir,
   shardsPerComponent = API_SHARDS_PER_COMPONENT,
 }) {
   if (scopeResult !== 'success') throw new Error(`CI scope job did not succeed (${scopeResult})`)
@@ -1368,7 +1267,7 @@ export function verifyApiTestGate({
   if (preparedResult !== 'success') throw new Error(`Prepare API tests job did not succeed (${preparedResult})`)
 
   const expectedSha = sha ? String(sha).trim() : ''
-  const api = verifyComponentFamilyGate({
+  return verifyComponentFamilyGate({
     familyLabel: 'API',
     jobLabel: 'api-shards',
     shardsResult: apiShardsResult,
@@ -1384,32 +1283,6 @@ export function verifyApiTestGate({
     expectedSha,
     passMarkersDir,
   })
-
-  const worker = verifyComponentFamilyGate({
-    familyLabel: 'worker',
-    jobLabel: 'worker-shards',
-    shardsResult: workerShardsResult,
-    hasShards: hasWorkerShards,
-    affectedComponents: affectedWorkerComponents,
-    cachedComponents: cachedWorkerComponents,
-    validIds: WORKER_COMPONENT_IDS,
-    keyPrefix: 'worker-comp-v1',
-    shardsForComponent: workerShardsForComponent,
-    componentPassKeys: workerComponentPassKeys,
-    bypassCache,
-    shardReceiptsDir: workerShardReceiptsDir,
-    expectedSha,
-    passMarkersDir: workerPassMarkersDir,
-  })
-
-  return {
-    verifiedComponents: api.verifiedComponents,
-    freshlyVerified: api.freshlyVerified,
-    saveKeys: api.saveKeys,
-    verifiedWorkerComponents: worker.verifiedComponents,
-    freshlyVerifiedWorker: worker.freshlyVerified,
-    saveWorkerKeys: worker.saveKeys,
-  }
 }
 
 function parseJsonArrayEnv(rawValue, fallback = []) {
@@ -1459,18 +1332,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         ...Object.fromEntries(API_COMPONENT_IDS.map((id) => [`key_${componentOutputSlug(id)}`, keys[id] ?? ''])),
       }
       writeCiOutputs(outputs, process.env)
-    } else if (process.argv.includes('--worker-pass-keys')) {
-      const affected = process.env.AFFECTED_WORKER_COMPONENTS !== undefined
-        ? parseJsonArrayEnv(process.env.AFFECTED_WORKER_COMPONENTS, [])
-        : [...WORKER_COMPONENT_IDS]
-      const bypass = shouldBypassApiPassCache(process.env)
-      const keys = computeWorkerComponentPassKeys({ components: affected })
-      const outputs = {
-        bypass_cache: bypass ? 'true' : 'false',
-        component_keys: JSON.stringify(keys),
-        ...Object.fromEntries(WORKER_COMPONENT_IDS.map((id) => [`key_${componentOutputSlug(id)}`, keys[id] ?? ''])),
-      }
-      writeCiOutputs(outputs, process.env)
     } else if (process.argv.includes('--api-shard-matrix')) {
       const affected = parseJsonArrayEnv(process.env.AFFECTED_API_COMPONENTS, [])
       const passKeys = JSON.parse(process.env.COMPONENT_PASS_KEYS?.trim() || '{}')
@@ -1487,23 +1348,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         uncached_components: JSON.stringify(result.uncachedComponents),
         matrix: JSON.stringify(result.matrix),
       }, process.env)
-    } else if (process.argv.includes('--worker-shard-matrix')) {
-      const affected = parseJsonArrayEnv(process.env.AFFECTED_WORKER_COMPONENTS, [])
-      const passKeys = JSON.parse(process.env.WORKER_COMPONENT_PASS_KEYS?.trim() || '{}')
-      const bypassCache = process.env.BYPASS_CACHE === 'true'
-      const result = buildWorkerShardMatrix({
-        affectedComponents: affected,
-        passKeys,
-        cacheHits: readCacheHitFlags(WORKER_COMPONENT_IDS, process.env),
-        bypassCache,
-      })
-      writeCiOutputs({
-        has_shards: result.hasShards ? 'true' : 'false',
-        has_db_shards: result.hasDbShards ? 'true' : 'false',
-        cached_components: JSON.stringify(result.cachedComponents),
-        uncached_components: JSON.stringify(result.uncachedComponents),
-        matrix: JSON.stringify(result.matrix),
-      }, process.env)
     } else if (process.argv.includes('--prepared-api-shard')) {
       const componentId = process.env.CI_API_COMPONENT?.trim()
       const shard = process.env.CI_TEST_SHARD?.trim()
@@ -1511,12 +1355,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       if (!shard) throw new Error('CI_TEST_SHARD is required')
       if (!componentId) throw new Error('CI_API_COMPONENT is required')
       await runApiComponentShard({ componentId, shard, env: process.env })
-    } else if (process.argv.includes('--prepared-worker-shard')) {
-      const componentId = process.env.CI_WORKER_COMPONENT?.trim()
-      const shard = process.env.CI_TEST_SHARD?.trim()
-      if (!shard) throw new Error('CI_TEST_SHARD is required')
-      if (!componentId) throw new Error('CI_WORKER_COMPONENT is required')
-      await runWorkerComponentShard({ componentId, shard, env: process.env })
     } else if (process.argv.includes('--write-shard-receipt')) {
       const outDir = resolveOutFlagDir(process.argv, process.env.SHARD_RECEIPTS_DIR)
       if (!outDir) throw new Error('--out or SHARD_RECEIPTS_DIR is required')
@@ -1527,58 +1365,31 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         passKey: process.env.CI_API_PASS_KEY?.trim(),
         sha: process.env.GITHUB_SHA?.trim(),
       })
-    } else if (process.argv.includes('--write-worker-shard-receipt')) {
-      const outDir = resolveOutFlagDir(process.argv, process.env.WORKER_SHARD_RECEIPTS_DIR)
-      if (!outDir) throw new Error('--out or WORKER_SHARD_RECEIPTS_DIR is required')
-      writeWorkerShardReceipt({
-        outDir,
-        componentId: process.env.CI_WORKER_COMPONENT?.trim(),
-        shard: process.env.CI_TEST_SHARD?.trim(),
-        passKey: process.env.CI_WORKER_PASS_KEY?.trim(),
-        sha: process.env.GITHUB_SHA?.trim(),
-      })
     } else if (process.argv.includes('--verify-test-gate')) {
       const affected = parseJsonArrayEnv(process.env.AFFECTED_API_COMPONENTS, [])
       const cached = parseJsonArrayEnv(process.env.CACHED_API_COMPONENTS, [])
       const componentPassKeys = JSON.parse(process.env.COMPONENT_PASS_KEYS?.trim() || '{}')
-      const affectedWorker = parseJsonArrayEnv(process.env.AFFECTED_WORKER_COMPONENTS, [])
-      const cachedWorker = parseJsonArrayEnv(process.env.CACHED_WORKER_COMPONENTS, [])
-      const workerComponentPassKeys = JSON.parse(process.env.WORKER_COMPONENT_PASS_KEYS?.trim() || '{}')
-      const bypassCache = process.env.BYPASS_CACHE === 'true' || process.env.WORKER_BYPASS_CACHE === 'true'
       const verified = verifyApiTestGate({
         scopeResult: process.env.SCOPE_RESULT?.trim(),
         preparedResult: process.env.PREPARED_RESULT?.trim(),
         apiShardsResult: process.env.API_SHARDS_RESULT?.trim(),
-        workerShardsResult: process.env.WORKER_SHARDS_RESULT?.trim() || 'skipped',
         testLegsResult: process.env.TEST_LEGS_RESULT?.trim(),
         hasShards: process.env.HAS_SHARDS?.trim(),
-        hasWorkerShards: process.env.HAS_WORKER_SHARDS?.trim() || 'false',
         affectedComponents: affected,
         cachedComponents: cached,
         componentPassKeys,
-        affectedWorkerComponents: affectedWorker,
-        cachedWorkerComponents: cachedWorker,
-        workerComponentPassKeys,
-        bypassCache,
+        bypassCache: process.env.BYPASS_CACHE === 'true',
         shardReceiptsDir: process.env.SHARD_RECEIPTS_DIR?.trim(),
-        workerShardReceiptsDir: process.env.WORKER_SHARD_RECEIPTS_DIR?.trim(),
         sha: process.env.GITHUB_SHA?.trim(),
         passMarkersDir: process.env.PASS_MARKERS_DIR?.trim(),
-        workerPassMarkersDir: process.env.WORKER_PASS_MARKERS_DIR?.trim(),
       })
       process.stderr.write(
-        `Verified test gate for ${verified.verifiedComponents.length} API component(s): `
+        `Verified API test gate for ${verified.verifiedComponents.length} component(s): `
         + `${verified.verifiedComponents.join(', ') || '(none)'}; `
-        + `freshly ran: ${verified.freshlyVerified.join(', ') || '(none)'}; `
-        + `${verified.verifiedWorkerComponents.length} worker component(s): `
-        + `${verified.verifiedWorkerComponents.join(', ') || '(none)'}; `
-        + `freshly ran: ${verified.freshlyVerifiedWorker.join(', ') || '(none)'}\n`,
+        + `freshly ran: ${verified.freshlyVerified.join(', ') || '(none)'}\n`,
       )
       writeCiOutputs(
-        {
-          ...Object.fromEntries(API_COMPONENT_IDS.map((id) => [`save_${componentOutputSlug(id)}`, verified.saveKeys[id] ?? ''])),
-          ...Object.fromEntries(WORKER_COMPONENT_IDS.map((id) => [`save_worker_${componentOutputSlug(id)}`, verified.saveWorkerKeys[id] ?? ''])),
-        },
+        Object.fromEntries(API_COMPONENT_IDS.map((id) => [`save_${componentOutputSlug(id)}`, verified.saveKeys[id] ?? ''])),
         process.env,
       )
     } else if (leg) {

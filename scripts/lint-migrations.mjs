@@ -37,6 +37,7 @@ import { pathToFileURL } from 'node:url';
 const MIGRATIONS_GIT_PATH = 'api/prisma/migrations';
 const MIGRATIONS_DIR = path.join('api', 'prisma', 'migrations');
 const MANIFEST_PATH = path.join('api', 'prisma', 'deploy-incompatible-migrations.json');
+const SQUASH_PATH = path.join('api', 'prisma', 'baseline-squash.json');
 const LARGE_TABLES = ['messages', 'task_events', 'runs', 'audit_logs'];
 
 // The clauses that break the previous release's clients while they still
@@ -290,23 +291,74 @@ function nonConcurrentIndexWarnings(sql, migrationName) {
   return warnings;
 }
 
-function main() {
-  const base = resolveBase();
-  const atBase = migrationsAtRef(base);
-  const current = new Set(currentMigrations());
-  const manifest = loadManifest();
-  const manifestNames = new Set(manifest.map((entry) => entry.migration));
+export function loadSquashManifest(squashPath = SQUASH_PATH) {
+  if (!fs.existsSync(squashPath)) return null;
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(squashPath, 'utf8'));
+  } catch (error) {
+    fail(`${SQUASH_PATH} is not valid JSON: ${error.message}`);
+  }
+  if (
+    !parsed
+    || typeof parsed.baselineMigration !== 'string'
+    || !/^\d+_/.test(parsed.baselineMigration)
+    || typeof parsed.squashedThrough !== 'string'
+    || !/^\d+_/.test(parsed.squashedThrough)
+    || !Number.isInteger(parsed.squashedCount)
+    || parsed.squashedCount < 1
+  ) {
+    fail(`${SQUASH_PATH}: must be { "baselineMigration", "squashedThrough", "squashedCount" }`);
+  }
+  return parsed;
+}
 
-  const changedFromBase = changedMigrationsFromBase(base);
+export function collectHistoryViolations({ atBase, current, changedFromBase, squashManifest }) {
   const historyViolations = [];
-  const compatibilityViolations = [];
+  const retiredPrefix = squashManifest?.squashedThrough ?? null;
+
+  if (squashManifest && !current.has(squashManifest.baselineMigration)) {
+    historyViolations.push(
+      `${squashManifest.baselineMigration}: listed in ${SQUASH_PATH} as baselineMigration but missing in ${MIGRATIONS_DIR}`,
+    );
+  }
+
   for (const name of atBase) {
+    if (retiredPrefix && name <= retiredPrefix) continue;
     if (!current.has(name)) {
       historyViolations.push(`${name}: present at merge-base but missing in worktree (renamed, renumbered, or deleted?)`);
     } else if (changedFromBase.has(name)) {
       historyViolations.push(`${name}: content differs from merge-base; committed migrations are immutable`);
     }
   }
+
+  if (retiredPrefix) {
+    for (const name of current) {
+      if (name <= retiredPrefix) {
+        historyViolations.push(`${name}: pre-squash migration remained in ${MIGRATIONS_DIR} (squashedThrough ${retiredPrefix})`);
+      }
+    }
+  }
+
+  return historyViolations;
+}
+
+function main() {
+  const base = resolveBase();
+  const atBase = migrationsAtRef(base);
+  const current = new Set(currentMigrations());
+  const manifest = loadManifest();
+  const manifestNames = new Set(manifest.map((entry) => entry.migration));
+  const squashManifest = loadSquashManifest();
+
+  const changedFromBase = changedMigrationsFromBase(base);
+  const historyViolations = collectHistoryViolations({
+    atBase,
+    current,
+    changedFromBase,
+    squashManifest,
+  });
+  const compatibilityViolations = [];
 
   // A manifest entry naming a migration that does not exist would read as
   // "pending" forever on the host, draining every deploy for nothing — the
@@ -328,6 +380,7 @@ function main() {
   const baseSet = new Set(atBase);
   for (const name of current) {
     if (baseSet.has(name)) continue; // only review migrations this branch adds
+    if (squashManifest && name === squashManifest.baselineMigration) continue; // baseline mirrors schema on disk
     const sqlPath = path.join(MIGRATIONS_DIR, name, 'migration.sql');
     if (!fs.existsSync(sqlPath)) continue;
     warnings.push(...nonConcurrentIndexWarnings(fs.readFileSync(sqlPath, 'utf8'), name));
@@ -360,7 +413,14 @@ function main() {
     fail(`${historyViolations.length + compatibilityViolations.length} migration violation(s).`);
   }
 
-  console.log(`lint-migrations: ${atBase.length} committed migration(s) intact; ${current.size - baseSet.size} new; ${manifest.length} deploy-incompatible; ${warnings.length} warning(s).`);
+  const effectiveBase = squashManifest
+    ? atBase.filter((name) => name > squashManifest.squashedThrough)
+    : atBase;
+  const effectiveBaseSet = new Set(effectiveBase);
+  console.log(
+    `lint-migrations: ${effectiveBase.length} committed migration(s) intact; ${current.size - effectiveBaseSet.size} new`
+    + `${squashManifest ? ` (squashed ${squashManifest.squashedCount})` : ''}; ${manifest.length} deploy-incompatible; ${warnings.length} warning(s).`,
+  );
 }
 
 // Run only as a script; the test imports the pure functions above.

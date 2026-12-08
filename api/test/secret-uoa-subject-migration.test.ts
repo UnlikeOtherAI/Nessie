@@ -47,7 +47,7 @@ test('subject migration backfills exact bound UUID anchors, preserves namespaces
         [localGrant, unbound, 'user', user], [missingGrant, personal, 'user', unresolved]]) {
         await tx.$executeRaw`INSERT INTO secret_grants VALUES (${id}::uuid, ${secret}::uuid, ${kind}, ${anchor}::uuid)`
       }
-      const sql = await readFile(new URL('../prisma/migrations/20261107231500_secret_uoa_subject_authority/migration.sql',
+      const sql = await readFile(new URL('../prisma/historical-test-fixtures/20261107231500_secret_uoa_subject_authority/migration.sql',
         import.meta.url), 'utf8')
       for (const statement of sql.split(';').map(value => value.trim()).filter(Boolean)) {
         await tx.$executeRawUnsafe(statement)

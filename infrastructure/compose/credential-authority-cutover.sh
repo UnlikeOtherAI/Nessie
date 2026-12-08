@@ -31,7 +31,7 @@ enforce_credential_authority_cutover() {
   retirement_pending=t
   if [ "$migration_history_exists" = t ]; then
     retirement_pending="$($COMPOSE exec -T nessie-postgres psql -U nessie -d nessie -tAc \
-      "SELECT NOT EXISTS (SELECT 1 FROM _prisma_migrations WHERE migration_name = '20261013120000_retire_server_codex' AND finished_at IS NOT NULL AND rolled_back_at IS NULL);" \
+      "SELECT NOT EXISTS (SELECT 1 FROM _prisma_migrations WHERE migration_name IN ('20261013120000_retire_server_codex', '20261208140000_squashed_baseline') AND finished_at IS NOT NULL AND rolled_back_at IS NULL);" \
       | tr -d '[:space:]')"
   fi
   # The final original-source migration is the completion marker for this UOA
@@ -40,7 +40,7 @@ enforce_credential_authority_cutover() {
   uoa_authority_pending=t
   if [ "$migration_history_exists" = t ]; then
     uoa_authority_pending="$($COMPOSE exec -T nessie-postgres psql -U nessie -d nessie -tAc \
-      "SELECT NOT EXISTS (SELECT 1 FROM _prisma_migrations WHERE migration_name = '20261018080000_capture_deepwater_run_authority' AND finished_at IS NOT NULL AND rolled_back_at IS NULL);" \
+      "SELECT NOT EXISTS (SELECT 1 FROM _prisma_migrations WHERE migration_name IN ('20261018080000_capture_deepwater_run_authority', '20261208140000_squashed_baseline') AND finished_at IS NOT NULL AND rolled_back_at IS NULL);" \
       | tr -d '[:space:]')"
   fi
   previous_authority_floor="$(cat "$DEPLOYMENT_STATE_DIR/compatibility-floor" 2>/dev/null || true)"
