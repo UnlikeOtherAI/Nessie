@@ -17,15 +17,10 @@ async function fixture(t, { catalogs = {}, source = "const { t } = useTranslatio
   await mkdir(i18n, { recursive: true });
   await mkdir(sourceRoot, { recursive: true });
   await writeFile(join(i18n, 'namespaces.ts'), "export const translationNamespaces = ['accountMenu'] as const\n");
-  const registry = 'const catalogLoaders = {\n'
-    + LOCALES.map((locale) => `  '${locale}': () => import('./locales/${locale}/catalog'),\n`).join('')
-    + '}\n';
-  await writeFile(join(i18n, 'catalogs.ts'), registry);
+  await writeFile(join(i18n, 'catalogs.ts'), 'export const loadCatalog = async (language) => language\n');
   await writeFile(join(sourceRoot, 'page.tsx'), source);
   for (const locale of LOCALES) {
     await mkdir(join(i18n, 'locales', locale), { recursive: true });
-    await writeFile(join(i18n, 'locales', locale, 'catalog.ts'),
-      "import accountMenu from './accountMenu.json'\nexport default {\n  accountMenu,\n}\n");
     const values = catalogs[locale] ?? catalogs.default ?? { greeting: 'Hello {{name}}' };
     await writeFile(join(i18n, 'locales', locale, 'accountMenu.json'), JSON.stringify(values));
   }
@@ -123,22 +118,22 @@ test('reports incomplete catalogs, namespace registration drift, and missing sou
   assert.ok(errors.some((error) => error.includes('missing translation key accountMenu.missing')));
 });
 
-test('rejects missing or wrongly wired runtime locale catalogs', async (t) => {
+test('rejects missing runtime loader, undeclared locale directories, and retired catalog.ts files', async (t) => {
   const paths = await fixture(t);
-  const path = join(paths.i18n, 'locales/cs/catalog.ts');
-  await writeFile(path, (await readFile(path, 'utf8')).replace('  accountMenu,', '  accountMenu: wrongLocale,'));
-  await rm(join(paths.i18n, 'locales/fr/catalog.ts'));
+  await writeFile(join(paths.i18n, 'catalogs.ts'), 'export const helper = true\n');
+  await writeFile(join(paths.i18n, 'locales/cs/catalog.ts'), 'export default {}\n');
+  await mkdir(join(paths.i18n, 'locales/xx'), { recursive: true });
   const errors = await checkTranslations(paths.i18n, paths.sourceRoot);
-  assert.ok(errors.some((error) => error.includes('cs/accountMenu maps wrongLocale instead of accountMenu')));
-  assert.ok(errors.some((error) => error.includes('locales/fr/catalog.ts: runtime catalog registry is missing')));
+  assert.ok(errors.some((error) => error.includes('catalogs.ts: missing exported loadCatalog runtime loader')));
+  assert.ok(errors.some((error) => error.includes('locales/cs/catalog.ts: compiled catalog registry is retired')));
+  assert.ok(errors.some((error) => error.includes('locales/xx: not a declared admin language')));
 });
 
-test('rejects an aggregate that maps one locale to another locale registry', async (t) => {
+test('rejects a missing catalogs.ts runtime loader file', async (t) => {
   const paths = await fixture(t);
-  const path = join(paths.i18n, 'catalogs.ts');
-  await writeFile(path, (await readFile(path, 'utf8')).replace('./locales/cs/catalog', './locales/en-GB/catalog'));
+  await rm(join(paths.i18n, 'catalogs.ts'));
   const errors = await checkTranslations(paths.i18n, paths.sourceRoot);
-  assert.ok(errors.some((error) => error.includes('missing runtime catalog loader for cs')));
+  assert.ok(errors.some((error) => error.includes('catalogs.ts: runtime catalog loader is missing')));
 });
 
 test('checks literal keys translated by a non-React presentation helper', async (t) => {

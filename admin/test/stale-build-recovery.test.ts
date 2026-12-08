@@ -40,6 +40,7 @@ test('a missing lazy screen is told apart from an ordinary failure in every engi
     'Failed to fetch dynamically imported module: https://app.nessie.works/assets/CommsPage-OLD.js',
     'error loading dynamically imported module: https://app.nessie.works/assets/CommsPage-OLD.js',
     'Unable to preload CSS for /assets/CommsPage-OLD.css',
+    'Unable to preload locale catalog cs: HTTP 404',
   ]) assert.equal(isStaleBuildError(new TypeError(message)), true, message)
   assert.equal(isStaleBuildError(new TypeError("Cannot read properties of undefined (reading 'id')")), false)
   assert.equal(isStaleBuildError(null), false)
