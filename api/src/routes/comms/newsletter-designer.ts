@@ -50,7 +50,7 @@ export const registerCommsNewsletterDesignerRoutes = (app: FastifyInstance, deps
     // The Agent Designer's model rule: one designer's brain behind both panels.
     const model = resolveDesignerModel(sharedModelClient)
     const maxOutputTokens = await resolveDesignerOutputTokens({
-      actorContext: actor, config: config.model, ledgerIdentity, model,
+      actorContext: actor, config: config.model, ledgerIdentity, model, modelClient: sharedModelClient,
     })
     await streamNewsletterDesignerChat(
       reply,

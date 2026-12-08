@@ -38,7 +38,7 @@ export const registerDesignerRoutes = (app: FastifyInstance, deps: RouteDeps): v
     // So the usage record names the model actually called.
     const designerModel = resolveDesignerModel(sharedModelClient)
     const maxOutputTokens = await resolveDesignerOutputTokens({
-      actorContext, config: config.model, ledgerIdentity, model: designerModel,
+      actorContext, config: config.model, ledgerIdentity, model: designerModel, modelClient: sharedModelClient,
     })
     await streamDesignerChat(
       reply,

@@ -89,6 +89,7 @@ const fakeReply = (): { chunks: string[]; reply: FastifyReply } => {
 }
 
 type Sent = {
+  max_completion_tokens?: number
   messages: Array<{ content: string | null; role: string; tool_call_id?: string }>
   model: string
   tools: unknown[]
@@ -106,6 +107,8 @@ const scripted = (script: Array<Response | Error>) => {
       if (next instanceof Error) throw next
       return next
     },
+    // The connector publishes the model's completion capacity; the route asks for all of it.
+    getCapabilities: async () => ({ effectiveSnapshot: { maxOutputTokens: 384_000 } }),
     usage: { record: () => {} },
   } as unknown as ModelClient
   return { modelClient, sent }
@@ -482,6 +485,8 @@ runDatabaseTest('a member\'s request is streamed with the changes for the canvas
   assert.deepEqual(streamed.map((frame) => frame.event), ['tool_call.done', 'text.delta', 'done'])
   assert.deepEqual(streamed[0]?.data['args'], { op: 'update', id: 'title', props: { text: 'Říjen v pražírně' } })
   assert.equal(sent.length, 2)
+  // Every turn asks for the model's whole published output, never a fixed 4,096.
+  assert.deepEqual(sent.map((body) => body.max_completion_tokens), [384_000, 384_000])
   assert.doesNotMatch(sent[0]?.messages[0]?.content ?? '', /October news from the roastery/)
   assert.equal(sent[0]?.messages[1]?.role, 'user')
   assert.match(sent[0]?.messages[1]?.content ?? '', /October news from the roastery/)

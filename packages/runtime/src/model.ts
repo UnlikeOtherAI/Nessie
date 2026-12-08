@@ -7,6 +7,7 @@ import {
 import { buildPromptCacheKey } from './inference/prompt-cache.js'
 import { createInferenceService } from './inference/service.js'
 import type {
+  CapabilityResolution,
   InferenceService,
   ModelProviderConfig,
   NormalizedFinishReason,
@@ -121,6 +122,8 @@ export interface ModelClient {
     body: Record<string, unknown>,
     options?: FetchCompletionOptions,
   ): Promise<Response>
+  /** What the chat connector publishes about a model, such as its output capacity. */
+  getCapabilities(model?: string): Promise<CapabilityResolution>
   close(): void
   readonly usage: ModelUsageTracker
 }
@@ -374,6 +377,7 @@ export const createModelClient = (
         await resolveHeaders(attribution, requestHeaders),
       )
     },
+    getCapabilities: (model) => inferenceService.getCapabilities(model),
     stream,
     usage: usageTracker,
   }
