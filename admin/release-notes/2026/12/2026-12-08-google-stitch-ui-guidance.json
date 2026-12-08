@@ -3,5 +3,6 @@
   "title": "Require Google Stitch guidance for UI work",
   "changes": [
     "Nessie contributor instructions require reading relevant Google Stitch skills before UI work. This instruction update has no visible effect in the app."
-  ]
+  ],
+  "pullRequest": 55
 }
