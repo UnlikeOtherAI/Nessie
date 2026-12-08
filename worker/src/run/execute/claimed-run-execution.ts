@@ -9,7 +9,6 @@ import type { DeepWaterHandoffGuard } from '../deepwater-handoff-guard.js'
 import { resolveCacheReadWeight, resolveRunJobBudget } from '../run-budget.js'
 import { runExecutionAgentLoop } from './agent-loop.js'
 import { createBudgetBlockedProbe } from './budget-gate.js'
-import { clientsServiceRunDeadline } from './clients-service-setup.js'
 import { isInteractiveRun } from './continuation.js'
 import { createCrashCheckpointWriter, type loadCrashCheckpoint } from './crash-checkpoint.js'
 import { loadGlobalAgentCatalogueBlock } from './global-agent-catalogue.js'
@@ -143,8 +142,7 @@ export const executeClaimedRun = async (
     organizationId: context.channel.organizationId,
     provider: context.agent.provider,
   })
-  const deadline = await clientsServiceRunDeadline(deps.prisma, context.run.id, payload.actorContext)
-  control = watchRunControl(deps.prisma, context.run.id, deadline)
+  control = watchRunControl(deps.prisma, context.run.id)
   const loopResult = await runExecutionAgentLoop(executionDeps, payload, context, {
     allowedToolIds: setup.allowedToolIds,
     ...(signal ? { drainSignal: signal } : {}),

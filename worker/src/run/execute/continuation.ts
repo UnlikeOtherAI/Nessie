@@ -38,7 +38,8 @@ export const shouldAutoContinue = (input: {
   goalBound?: boolean
   payload: RunExecuteJobPayload
 }): boolean =>
-  // A customer service's run has a fixed bound and never continues past it.
+  // A customer service request is bound to one run, whose end settles it: a
+  // continuation would hold none of the service's capability.
   input.payload.actorContext?.actionContext.purpose !== CLIENTS_SERVICE_PURPOSE
   && (input.goalBound === true || (!isInteractiveRun(input.payload)
     && input.generation <= resolveAutoContinuations()))
