@@ -79,11 +79,12 @@ Records, so the Inbox names them and the CRM knows how they arrived.
    cannot change it. It does not stop a script or a server that calls the
    API directly, because a caller outside a browser can send any `Origin` it
    likes. What bounds those is the same as what bounds a browser: the fixed
-   per-address and per-conversation limits, the widget's automatic replies
-   per day, and the public-run boundary ([api.md → Threats](api.md#threats)).
+   per-address and per-conversation limits and the public-run boundary
+   ([api.md → Threats](api.md#threats)).
 5. **Live-model boundaries are settings where a person needs them and
-   constants where they do not.** Per widget: automatic replies per day
-   (a budget, with today's count beside it) and a pause switch. Fixed on
+   constants where they do not.** Per widget: a pause switch, and the number
+   of automatic replies a day at which managers are told (with today's count
+   beside it; replies go on). Fixed on
    the server and named on the page: 10 visitor messages a minute in a
    conversation and 30 from one address, 2000 characters a message, 20 new
    conversations an hour from one address, 3 open conversations per

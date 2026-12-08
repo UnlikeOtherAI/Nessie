@@ -55,7 +55,7 @@
       "noInstructions": "Bez pokynů",
       "folders": "Odpovídá ze složek: {{folders}}",
       "noFolders": "Žádné složky, ze kterých odpovídat",
-      "dailyLimit": "Dnes {{today}} z {{limit}} automatických odpovědí",
+      "repliesToday": "Dnes automatických odpovědí: {{today}} · upozornění správců při {{limit}}",
       "paused": "Automatické odpovědi jsou pozastavené",
       "visitorRule": "Když odpovídá návštěvníkům webu, smí tento agent používat jen vybrané složky s odpověďmi a nástroje pro odpovědi zákazníkům.",
       "disconnected": "Tento kanál je odpojený.",

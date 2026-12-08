@@ -124,7 +124,7 @@ export const clientsChannelAgentTools = (): McpToolDefinition[] => [
     name: 'nessie_agent_clients_channels_list', title: 'List an agent\'s Clients channels', effect: 'read',
     description: 'Read the Clients channels an agent is on in this team: each channel, its kind, the agent\'s '
       + 'role, whether it has instructions there, and for a website chat the folders it answers from and its '
-      + 'daily limit of automatic replies.',
+      + 'automatic replies today and the number at which its managers are told.',
     inputSchema: { agentId },
     run: (context, input) => withAgents(context, 'clients_read', (access) =>
       access.agentChannels(context.actorContext, agentId.parse(input.agentId))),

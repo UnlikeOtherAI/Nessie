@@ -49,7 +49,7 @@
       "Atverkite <strong>Kalbos ir vertimai</strong>. Pasirinkite <strong>Nessie</strong>, kad įvestumėte kiekvienos kalbos vertimus, įskaitant formos laukų pavadinimus ir pranešimus, arba <strong>Mano svetainėje</strong>, kad susietumėte esamus vertimo raktus. Prijungimo pavyzdys paaiškina programuotojui, kaip prijungti svetainės vertimo sistemą. Automatinė kalba pirmiausia seka puslapį, tada naršyklę; trūkstamiems vertimams naudojama atsarginė kalba arba įtaisytasis tekstas.",
       "Skiltyje <strong>Prieš jiems rašant</strong> nuspręskite, ar prašyti vardo ir el. pašto, ir ar lankytojai turi sutikti su jūsų sąlygomis.",
       "Skiltyje <strong>Kas atsako</strong> pridėkite žmones, kurie atsako, pasirinkite agentą, kuris atsako lankytojams, ir skiltyje <strong>Atsako iš šių aplankų</strong> — Dokumentų aplankus, iš kurių jis gali atsakyti. Ten nustatomos ir agento instrukcijos šiam pokalbiui. Be aplanko visi pokalbiai eina jūsų komandai.",
-      "Skiltyje <strong>Saugokite</strong> pridėkite savo svetainę skiltyje <strong>Leidžiamos svetainės</strong> ir nustatykite, kiek automatinių atsakymų per dieną ji gali siųsti.",
+      "Skiltyje <strong>Saugokite</strong> pridėkite savo svetainę skiltyje <strong>Leidžiamos svetainės</strong> ir nustatykite, ties keliais automatiniais atsakymais per dieną pranešti pokalbių valdytojams. Agentas atsakinėja toliau.",
       "Skiltyje <strong>Įdėkite į savo svetainę</strong> paspauskite <strong>Kopijuoti kodą</strong> ir įklijuokite eilutę į savo svetainę, prieš uždarantį body žymą."
     ],
     "after": [

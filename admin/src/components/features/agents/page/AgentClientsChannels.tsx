@@ -65,7 +65,7 @@ const ChannelRow = ({ channel }: { channel: AgentClientsChannel }) => {
           {' · '}
           {chat.autoRepliesPaused
             ? t('access.clientsChannels.paused')
-            : t('access.clientsChannels.dailyLimit', { limit: chat.autoRepliesPerDay, today: chat.autoRepliesToday })}
+            : t('access.clientsChannels.repliesToday', { limit: chat.autoRepliesPerDay, today: chat.autoRepliesToday })}
         </p>
       ) : null}
     </li>

@@ -49,7 +49,7 @@
       "Apri <strong>Lingue e traduzioni</strong>. Scegli <strong>In Nessie</strong> per inserire le traduzioni per ogni lingua, incluse etichette e messaggi del modulo, oppure <strong>Sul mio sito</strong> per associare le chiavi esistenti. L’esempio di collegamento spiega allo sviluppatore come connettere il traduttore del sito. La lingua automatica segue prima la pagina, poi il browser; le traduzioni mancanti usano la lingua di riserva o il testo integrato.",
       "In <strong>Prima che scrivano</strong>, decidi se chiedere nome ed email, e se i visitatori devono accettare le tue condizioni.",
       "In <strong>Chi risponde</strong>, aggiungi le persone che rispondono, scegli l’agente che risponde ai visitatori e, sotto <strong>Risponde da queste cartelle</strong>, le cartelle dei Documenti da cui può rispondere. Qui si impostano anche le istruzioni dell’agente per questa chat. Senza una cartella, ogni chat va al tuo team.",
-      "In <strong>Tienila al sicuro</strong>, aggiungi il tuo sito in <strong>Siti web consentiti</strong> e imposta quante risposte automatiche al giorno può inviare.",
+      "In <strong>Tienila al sicuro</strong>, aggiungi il tuo sito in <strong>Siti web consentiti</strong> e imposta a quante risposte automatiche al giorno vengono avvisati i gestori della chat. L’agente continua a rispondere.",
       "In <strong>Mettila sul tuo sito</strong>, premi <strong>Copia codice</strong> e incolla la riga nel tuo sito, appena prima del tag di chiusura del body."
     ],
     "after": [

@@ -149,9 +149,10 @@ Rows in one `SettingsGroup`:
   A refused origin draws a warning line: "A page on **shop.acme.com**
   tried to load the chat 5 minutes ago and was refused. Add it here if
   it's yours." with **Add shop.acme.com** beside it.
-- **Automatic replies per day** — a number field with "12 of 200 used
-  today" beside it; the sentence "When the day's replies are used up the
-  agent stops and your team keeps answering. Managers are told once."
+- **Tell managers at this many replies a day** — a number field with "12
+  sent today" beside it; the sentence "On a day the agent sends this many
+  automatic replies, the channel's managers are told once. The agent keeps
+  answering."
 - **Pause automatic replies** — a `Switch`; "People keep answering."
 - **Built-in limits** (`Disclosure`): the fixed limits as one short list.
 

@@ -17,7 +17,7 @@ import {
   commsScreeningFlagged,
   type CommsScreeningVerdict,
 } from '@nessie/schemas'
-import { findChannelResponder, websiteChatAutoReplyBlock, websiteChatUtcDay } from '@nessie/team-admin'
+import { findChannelResponder, websiteChatAutoRepliesPaused, websiteChatUtcDay } from '@nessie/team-admin'
 
 import { captureClientsReplyBillingOrigin } from './clients-reply-billing.js'
 
@@ -163,14 +163,13 @@ const alertCapReached = (tx: Tx, input: { conversationId: string; endpointId: st
   })
 }
 
-type ScreenedEndpoint = { id: string; websiteChat: { limits: Prisma.JsonValue; autoRepliesDay: Date | null
-  autoRepliesCount: number } | null }
+type ScreenedEndpoint = { id: string; websiteChat: { limits: Prisma.JsonValue } | null }
 
 /** Whether an automatic reply could follow on this channel now; screening is for nothing otherwise. */
-const automaticReplyPossible = async (prisma: PrismaClient, endpoint: ScreenedEndpoint, now: Date) => {
+const automaticReplyPossible = async (prisma: PrismaClient, endpoint: ScreenedEndpoint) => {
   const responder = await findChannelResponder(prisma, endpoint.id)
   if (responder?.mode !== 'auto') return false
-  return !endpoint.websiteChat || websiteChatAutoReplyBlock(endpoint.websiteChat, now) === null
+  return !endpoint.websiteChat || !websiteChatAutoRepliesPaused(endpoint.websiteChat)
 }
 
 const SKIPPED: string[] = [...COMMS_SCREENING_SKIPPED_REASONS]
@@ -238,7 +237,7 @@ export const executeCommsMessageScreening = async (
     id: true, kind: true, body: true, importedAt: true, providerDeletedAt: true, conversationId: true,
     conversation: { select: { organizationId: true } },
     stream: { select: { endpoint: { select: { id: true, organizationId: true, teamId: true,
-      websiteChat: { select: { limits: true, autoRepliesDay: true, autoRepliesCount: true } } } } } },
+      websiteChat: { select: { limits: true } } } } } },
   } })
   const endpoint = message?.stream?.endpoint
   if (!message || message.kind !== 'inbound' || message.importedAt || message.providerDeletedAt || !endpoint
@@ -247,7 +246,7 @@ export const executeCommsMessageScreening = async (
     conversationId: message.conversationId, endpointId: endpoint.id,
     rubricVersion: COMMS_SCREENING_RUBRIC_VERSION }], skipDuplicates: true })
   // Nobody pays for a question whose answer could change nothing: no automatic reply can follow.
-  if (!await automaticReplyPossible(prisma, endpoint, now)) {
+  if (!await automaticReplyPossible(prisma, endpoint)) {
     await prisma.$transaction((tx) => settle(tx, messageId, { state: 'unavailable',
       lastError: 'skipped_no_automatic_reply' }))
     return
