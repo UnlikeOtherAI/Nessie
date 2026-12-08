@@ -19,12 +19,6 @@ export const createInvocationFixture = (root: Row) => {
       && (rootId === undefined || row.rootRunId === rootId)
   const query = ({ text, values: v }: Sql): Row[] | undefined => {
     if (!text.includes('run_invocations')) return undefined
-    if (text.includes('closed_reason IN')) {
-      const [rootId, ...rest] = v
-      const reasons = rest.slice(-2), ids = rest.slice(0, -2)
-      return [...rows.values()].filter(row => row.rootRunId === rootId && ids.includes(row.id)
-        && row.state === 'closed_unknown' && reasons.includes(row.closedReason)).map(row => ({ id: row.id }))
-    }
     if (text.includes('INSERT INTO run_invocations')) {
       const [runId, token, id, rootId, insertedToken, kind, tokens, calls, tools, activeMs, orchestration] = v
       if (root.id !== runId || root.executorToken !== token || root.status !== 'running') return []

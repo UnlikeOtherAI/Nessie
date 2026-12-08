@@ -532,11 +532,13 @@ whole execution duration as a conservative time bound. The reconciliation task
 event preserves the receipt-set evidence hash, original closure reason and
 invocation identities without extending the deployed receipt vocabulary.
 Unknown external tool effects, mixed lanes, incomplete evidence and bounded
-legacy reservations remain blocked. Pure inline orchestration records can
+legacy reservations stay unreconciled, keeping their unknown liability; that never
+stops a run. Pure inline orchestration records can
 close at their known one call and zero nested usage.
 
 The existing worker progress sweep requeues the same failed physical run only
-for its typed usage notice and complete proof. The original job, notice,
+for its typed usage notice (`root_usage_unknown`, which only runs that failed
+before unknown usage became advisory carry) and complete proof. The original job, notice,
 authority, model/root pins and durable working views remain. Thread admission,
 Stop/Pause and newer work take precedence. Normal run admission rechecks all
 current human, team, source and local binding permissions before it resumes.
@@ -555,4 +557,4 @@ pending delivery and unknown legacy or invocation usage preserve all receipts
 needed for replay and reconciliation, even after an individual attempt is an
 hour old. Closed, settled work retains its receipts for one further hour. A
 purged historical receipt cannot be reconstructed from a released capacity slot;
-missing usage evidence remains blocked.
+missing usage evidence stays unknown.

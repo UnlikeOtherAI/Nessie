@@ -87,7 +87,7 @@ test('a steered chart survives Pause, approval and budget handoffs only while it
   assert.deepEqual(inherited, evidence)
   assert.match(buildCheckpointInjection((await load())!), /623/)
   const budget = await prepareRunStop(deps, payload, context, { ...stop, priorGeneration: 2,
-    loopResult: { ...loopResult, exhaustedBudget: 'root_allowance' } })
+    loopResult: { ...loopResult, exhaustedBudget: 'tokens' } })
   const stopped = h.checkpoints.get(budget.checkpointId!)!
   assert.deepEqual(readNarrativeSources(stopped.sources).investigationReceipts, evidence)
   await h.setValue(700)

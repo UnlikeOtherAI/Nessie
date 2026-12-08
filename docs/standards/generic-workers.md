@@ -189,10 +189,16 @@ Confirmed technical usage counts uncached input, cache reads, cache writes and
 output exactly once; cached usage is not refunded as unused input liability.
 Inline tool effects reserve active time before dispatch and settle elapsed effect
 time through that same root ledger. A deadline or thrown external effect keeps
-unknown liability and fences further spending. The deadline bounds waiting;
+unknown liability, which is metering and never fences further spending. The
+deadline bounds waiting;
 connectors without an abort interface cannot promise cancellation of an already
 dispatched external effect. No late result is treated as a confirmed receipt.
-The main and inline paths use one `runRootBudgetedTool` boundary. MCP dispatch
+The main and inline paths use one `runRootBudgetedTool` boundary and one
+settlement rule: a failed builtin with no effect outside Nessie (`context_view`,
+the tool catalog, a read) spent one known call and its measured time and settles
+`confirmed`; an MCP tool, a computer's program or an effectful builtin that throws
+settles `unknown` (`toolCallNeedsEffectRecord`). Inline workers tell the boundary
+which calls leave Nessie through `wrapToolCall`. MCP dispatch
 receives its abort signal and executor commands its expiry. For an admitted root,
 delegation accounting no longer recomputes weighted token, call, tool or wall-time
 thresholds from ledger rows. Captured numeric targets are advisory, including historical finite roots; resuming
@@ -210,8 +216,9 @@ the old five-second job poller is removed.
 Failed physical provider requests retain their original invocation in the same
 idempotent ledger before the error leaves the inference boundary. Unknown usage
 remains unknown, and the root reservation retains its liability. Such failures
-reach failed-run handling directly: neither a paid retry nor an answer-shaped
-synthetic error may start completion review and hide the primary diagnostic.
+follow their error classification like any provider error: a transient one is
+retried, a refusal reaches failed-run handling. No answer-shaped synthetic error
+starts completion review or hides the primary diagnostic.
 Primary error text and ledger diagnostic text use the existing secret redactor
 and bounded message size; credentials and full provider bodies are not logged.
 

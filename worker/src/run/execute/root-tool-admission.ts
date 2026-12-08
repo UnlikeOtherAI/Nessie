@@ -78,15 +78,12 @@ export const runRootBudgetedTool = async <T>(prisma: PrismaClient, input: {
   } catch (error) {
     // An inline orchestrator spends exactly its one outer tool call. Nested
     // inference and effects have their own reservations, including unknown
-    // liabilities; a rejected child admission cannot make this outer call
-    // unknown or poison already admitted siblings. A person's Stop or Pause
-    // ended the call on purpose: its time is known to here, and an unknown
-    // state would refuse the Continue that follows a Pause. Whether its effect
+    // liabilities. A person's Stop or Pause ended the call on purpose: its time
+    // is known to here. A built-in read that failed (a working-context page, a
+    // catalogue load) cost its one call and its time, both known here. Any
+    // other failure keeps its full reservation as unknown liability, which is
+    // metering only and never refuses a later call. Whether its effect
     // happened stays the effect ledger's question (`tool-effect-ledger.ts`).
-    // A built-in read that failed (a working-context page, a catalogue load)
-    // cost its one call and its time, both known here; settling it unknown
-    // refused every later inference and ended the whole run as
-    // `root_usage_unknown`.
     const interrupted = runInterruptionOf(controller.signal, error) !== null
     await settleRootToolCall(prisma, { ...owned,
       status: reservation.orchestration || interrupted || knownUsageOnFailure ? 'confirmed' : 'unknown',

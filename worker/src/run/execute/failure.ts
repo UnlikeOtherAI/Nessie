@@ -1,6 +1,5 @@
 import { publishClientsQuestionDelivery } from '../../control/clients-question-delivery.js'
 import { readAgentMessageNotice } from '@nessie/schemas'
-import { rootInputAllowanceDenied } from '../root-allowance-stop.js'
 import { subscriptionReplacementCard, postSubscriptionReplacementCard } from './subscription-replacement-card.js'
 import { resolveRunSubscriptionBinding } from './subscription-binding.js'
 import type { Prisma } from '@prisma/client'
@@ -117,10 +116,7 @@ export const handleRunExecutionFailure = async (
   let terminalMessageId = fallbackMessageId
   let terminalContent =
     (selectedEvidence ? undefined : input.terminalMessage) ?? (input.error instanceof LocalInferenceDispatchError
-      ? input.error.notice : failureNoticeKeyForReason(failureReason, {
-      rootInputAllowanceDenied: rootInputAllowanceDenied(input.error),
-      ...(input.error instanceof LocalInferenceDispatchError ? { localInferenceNotice: input.error.notice } : {}),
-    }))
+      ? input.error.notice : failureNoticeKeyForReason(failureReason))
   if (!input.terminalMessage || selectedEvidence) {
     terminalMessageMetadata = { ...terminalMessageMetadata, agentFailureNotice: {
       key: terminalContent,

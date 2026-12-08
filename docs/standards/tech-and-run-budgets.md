@@ -95,15 +95,27 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
   design in the historical [run-budget plan](../plans/2026-08-05-run-budgets-context-and-research-routing.md).
   `Agent.runLimits`, deployment backstop fields, captured Goal/root limits and
   helper targets can trigger one efficiency suggestion in the prompt. Tokens,
-  cost estimates, iterations, tool counts and elapsed time never refuse a
-  provider/tool invocation, shrink its output, suspend its owner or skip completion
-  review. This applies to existing finite roots as well as new ones.
+  cost estimates, iterations, tool counts, elapsed time and unknown usage never
+  refuse a provider/tool invocation, shrink its output, suspend its owner, skip
+  completion review or fail the run. This applies to existing finite roots as well
+  as new ones; the former `GOAL_BUDGET_EXHAUSTED`, `GOAL_TOOL_LIMIT`,
+  `GOAL_WALL_LIMIT` and `GOAL_USAGE_UNKNOWN` refusals no longer exist.
   - `Agent.effort` controls provider reasoning only; see [inference reasoning](inference-reasoning.md).
   - Usage, reservations, immutable root identity and replay settlement remain
-    durable across continuation, helpers and crash recovery. Unknown execution
-    outcomes require reconciliation; authority, pause and cancellation still
-    prevent dispatch. Provider context capacity and required protocol output fields
+    durable across continuation, helpers and crash recovery. An invocation whose
+    usage could not be counted (the call threw, came back without usage, or ran
+    past its envelope) keeps its full reserved amount as `unknown` liability,
+    never zero, on the aggregate and on its receipt, and late receipts may still
+    enrich it. That is metering only: the next model and tool calls are admitted
+    as usual. Stop, Pause, owner and executor fencing, replay of the same
+    invocation, a model's real context capacity and UOA funding still prevent
+    dispatch. Provider context capacity and required protocol output fields
     describe an actual model request, rather than a cumulative effort target.
+  - Messages posted before these rules carry the `root_usage_unknown`,
+    `root_allowance_exhausted` or `root_input_allowance` failure notice, or a budget
+    notice with reason `root_allowance`. Those keys stay in
+    `packages/schemas/src/agent-failure-notice.ts` and `agent-run-notice.ts`, with
+    their translated copy, so history still displays; nothing produces them now.
   - Terminal input repeats are counted per session until a different input is
     sent to that session. Enter after a new command must remain usable through
     the entire run. Reading the screen or using another session does not reset
@@ -610,11 +622,10 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     (`assertPhysicalRunResumeSettled`): the reservation keeps its full reserved
     amount as `unknown` liability, never zero, and its receipt is closed
     `owner_lease_expired`; a reservation with no receipt (local attempts, legacy
-    JSON) is written `closed_unknown` with `execution_abandoned`, and an unknown the
-    predecessor settled itself is marked `execution_abandoned`. Those two reasons
-    (`ABANDONED_INVOCATION_REASONS`) never block further spending; any other unknown
-    — one the live execution observed itself, or inconsistent evidence — still
-    stops it with `root_usage_unknown`. The interrupted inference is asked again as
+    JSON) is written `closed_unknown` with `execution_abandoned`, an unknown the
+    predecessor settled itself is marked `execution_abandoned`, and inconsistent
+    evidence is left as it is. None of them stops the run: the successor keeps
+    spending, and every unknown stays liability. The interrupted inference is asked again as
     a new, separately reserved request. A tool call the predecessor entered is
     never dispatched again: its reservation replay answers the model with the
     unknown-outcome message (`RootToolOutcomeUnknownError`, the effect ledger's
@@ -752,8 +763,8 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
   to acknowledge. A Goal's own pause or amendment raises the same flag, so it
   ends the old turn's call in flight too. An
   interrupted call's root reservation closes at exactly what was admitted for
-  it (`confirmed`, never `unknown`, which would refuse all later spending), so
-  the Continue after a Pause can still spend. The watch is disposed when the
+  it (`confirmed`: its time and admitted amount are known here), so the Continue
+  after a Pause is metered exactly. The watch is disposed when the
   loop returns, so a paused run's own handover is never cut short.
 - **Idle, never total.** Nothing that is still producing data is cut off by a
   clock. One limit, `WORK_IDLE_LIMIT_MS` (thirty minutes,
@@ -840,10 +851,9 @@ root with its original identity. Captured numeric targets cannot deny a child,
 reserve parent completion headroom or make siblings wait for a target to refill.
 Per-invocation output capacities come from the caller/provider and active timers
 only from an explicit transport deadline. Unconfirmed provider or tool effects
-remain unknown liabilities requiring reconciliation.
-On Goal helper return, an actual unknown root reservation keeps the existing
-usage-specific failure reason and member message; a user pause or other Goal
-suspension is not described as unknown spend.
+remain unknown liabilities that late receipts may still enrich; they never refuse
+a later call. A Goal helper return is admitted by the Goal's own state alone: a
+user pause or another suspension refuses it, recorded usage does not.
 
 Task-set item processors use that same physical-run root admission before their
 first model dispatch. Recovery reuses its persisted reservations; completed
@@ -892,8 +902,10 @@ An unavailable receipt retains its full unknown liability; the takeover adopts i
 and resumes from the checkpoint, asking only the lost turn again.
 Native timeout and cancellation errors retain their classification while their
 messages are redacted. A getter-only `DOMException.message` must not replace the
-original timeout with a secondary handler error; unknown usage still prevents
-another physical inference request.
+original timeout with a secondary handler error. A failed cloud request keeps its
+full reservation as unknown liability and is retried only as its error
+classification allows; an accepted personal attempt whose outcome is unknown is
+never sent to the computer again.
 The database crash-resume suite verifies this alongside once-only first inference
 and tool effects; elapsed mock latency alone does not prove that boundary.
 
@@ -933,7 +945,9 @@ Inference/tool reservation serializes identity and live owner admission, then
 records requested per-call capacity and measured usage. It never subtracts
 cumulative targets from the next request. Missing authoritative usage, an
 unconfirmed effect or a provider overrun beyond its actual per-call envelope
-retains unknown liability. Cancellation, pause and source authority remain live.
+retains unknown liability. Unknown liability is metering: it never refuses the
+next reservation, suspends a Goal or fails the run, and nothing produces the old
+`root_usage_unknown` notice. Cancellation, pause and source authority remain live.
 Omitted active deadlines install no timer; helpers and ordinary tools have no
 blanket duration timer. Explicit transport contracts still expire independently.
 

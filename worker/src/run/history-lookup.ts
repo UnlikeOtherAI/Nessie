@@ -204,7 +204,9 @@ export const runHistoryLookup = async (
     executeTool: async (toolName, toolArgs, toolCallId) => {
       const dispatch = (boundedSignal?: AbortSignal, expiresBy?: Date) =>
         executeWorkerTool(toolName, toolArgs, toolCallId, boundedSignal, expiresBy)
-      const result = ctx.wrapToolCall ? await ctx.wrapToolCall(toolName, toolArgs, dispatch) : await dispatch()
+      // History lookup dispatches only Nessie's own builtins.
+      const result = ctx.wrapToolCall
+        ? await ctx.wrapToolCall(toolName, toolArgs, dispatch, undefined, false) : await dispatch()
       return await ctx.workerContext?.retainResult(toolCallId, result) ?? result
     },
     initialMessages,

@@ -7,18 +7,16 @@ import {
   resolveRecovery,
 } from './error-classification.js'
 import { ProviderInvocationError } from '@nessie/runtime'
-import { GoalBudgetError } from '@nessie/team-admin'
+import { AgentFailureNoticeKeySchema } from '@nessie/schemas'
+import { readFileSync } from 'node:fs'
 
-test('typed shared-root cap and unknown usage never become generic provider failures', () => {
-  for (const code of ['GOAL_BUDGET_EXHAUSTED', 'GOAL_TOOL_LIMIT', 'GOAL_WALL_LIMIT']) {
-    const reason = classifyError(new GoalBudgetError(code, 'The shared goal execution allowance is exhausted'))
-    assert.equal(reason, 'root_allowance_exhausted')
-    assert.deepEqual(resolveRecovery(reason, 0, { remaining: 0, total: 6 }), { action: 'fail_run' })
-    assert.match(userMessageForFailureReason(reason), /execution allowance/)
+test('budget notices are no longer produced, but messages that already carry them still display', () => {
+  const catalog = JSON.parse(readFileSync(new URL('../../../admin/src/i18n/locales/en-GB/channels.json',
+    import.meta.url), 'utf8')) as { agentFailure: Record<string, string> }
+  for (const key of ['root_usage_unknown', 'root_allowance_exhausted', 'root_input_allowance']) {
+    assert.equal(AgentFailureNoticeKeySchema.parse(key), key)
+    assert.ok(catalog.agentFailure[key])
   }
-  const unknown = classifyError(new GoalBudgetError('GOAL_USAGE_UNKNOWN', 'Unknown execution usage'))
-  assert.equal(unknown, 'root_usage_unknown')
-  assert.deepEqual(resolveRecovery(unknown, 0, { remaining: 0, total: 6 }), { action: 'fail_run' })
 })
 import { EmptyProviderResponseError, ProviderOutputLimitError } from './output-finalization.js'
 
@@ -423,12 +421,6 @@ test('other 400s and 404s keep their own reasons', () => {
   )
 })
 
-test('next-input allowance failure gives a safe, non-retry explanation', () => {
-  const notice = userMessageForFailureReason('root_allowance_exhausted', { rootInputAllowanceDenied: true })
-  assert.match(notice, /next request cannot fit within this task's remaining token allowance/)
-  assert.match(notice, /Retrying will not increase/)
-  assert.doesNotMatch(notice, /Please try again|rootRun|invocation/)
-})
 import { LocalInferenceDispatchError } from './execute/local-inference-dispatch.js'
 
 test('a local host\'s failure is surfaced with the sentence naming that computer, or retried when the server may have been restarting', () => {
