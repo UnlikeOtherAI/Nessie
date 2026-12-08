@@ -165,6 +165,7 @@
     "title": "Kerro sille, mitä tehdä",
     "items": [
       "<strong>Ohjeet</strong>, välilehdellä <strong>Tietoja</strong>, ovat paikka, josta jokainen ajo alkaa. Kerro, mihin agentti on tarkoitettu, miten sen pitää työskennellä ja milloin sen pitää kysyä. Ne tallennetaan agentin <code>AGENTS.md</code>-dokumenttina. Keskustelussa opitut mieltymykset tallentuvat muistiin. Voit muuttaa agentin pysyviä ohjeita täällä.",
+      "Ohjeet saavat olla niin pitkät kuin työ vaatii: agentti lukee ne aina kokonaan. Kun ne ovat pitkät, <strong>Tietoja</strong> kertoo siitä, koska lyhyemmät ohjeet jättävät enemmän tilaa itse työlle.",
       "<strong>Lisää asetuksia</strong> ohjeiden alla sisältää kohdan <strong>Ääni ja tapa</strong>: miten agentti puhuu ihmisille (valitse tyyli, kuten <strong>Lyhyt ja suora</strong>, ja muokkaa sitten sanamuotoa) ja puhuu puhelussa. Sen työskentelytapa tallennetaan tiedostoon <code>personality.md</code>.",
       "<strong>Tarkemmat</strong> → <strong>Dokumentit</strong> on agentin oma dokumenttitila. Laita sinne taustamateriaalia, ja se lukee sen työskennellessään. Dokumentti voidaan jakaa agenttia kapeammin.",
       "Jos <strong>Tietoja</strong> näyttää <strong>Palauta vaaditut ohjeet</strong>, joku arkistoi agentin tarvitseman tiedoston. Agenttia hallinnoiva henkilö voi valita <strong>Palauta vaadittu tiedosto</strong> ja palauttaa sen tallennetuineen historiansa kanssa.",
@@ -178,7 +179,7 @@
       "<strong>… saa käyttää tätä</strong>, agentin nimellä — agentti tietää, että taito on olemassa, ja avaa sen, kun tehtävä tarvitsee sitä.",
       "<strong>Lue se jokaisen tehtävän alussa</strong> — agentti saa taidon pääsivun jokaisen tehtävän alussa. Taidolla voi olla muitakin sivuja. Agentille kerrotaan niiden nimet, ja se lukee sivun vain, kun tehtävä tarvitsee sitä."
     ],
-    "note": "Taidon, joka luetaan jokaisen tehtävän alussa, pääsivulla pitäisi siis olla se, mitä jokainen tehtävä tarvitsee. Jos taito, joka on asetettu luettavaksi jokaisen tehtävän alussa, peruutetaan, agentti ei voi aloittaa tehtävää, ennen kuin se on taas julkaistu."
+    "note": "Taidon, joka luetaan jokaisen tehtävän alussa, pääsivulla pitäisi siis olla se, mitä jokainen tehtävä tarvitsee. Jos taito, joka on asetettu luettavaksi jokaisen tehtävän alussa, peruutetaan, agentti ei voi aloittaa tehtävää, ennen kuin se on taas julkaistu. Jos näiden taitojen pääsivut ovat yhdessä liian pitkät mahtuakseen tehtävän rinnalle, agentti lukee mahtumatta jääneet ennen kuin aloittaa työn."
   },
   "access": {
     "title": "Valitse, mitä se saa käyttää",

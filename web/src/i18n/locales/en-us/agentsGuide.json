@@ -165,6 +165,7 @@
     "title": "Tell it what to do",
     "items": [
       "<strong>Instructions</strong>, on the <strong>About</strong> tab, are where every run starts. Say what the agent is for, how it should work and when it should ask. They are saved as the agent’s <code>AGENTS.md</code> document. Preferences learned in conversation stay in memory. To change the agent’s standing instructions, edit them here.",
+      "Instructions can be as long as the work needs: the agent always reads them in full. When they are long, <strong>About</strong> says so, because shorter instructions leave more room for the work itself.",
       "<strong>More options</strong> under the instructions holds <strong>Voice and manner</strong>: how the agent talks to people (pick a style such as <strong>Brief and direct</strong>, then edit the wording) and the voice it speaks in on a call. Its working style is kept in <code>personality.md</code>.",
       "<strong>Advanced</strong> → <strong>Documents</strong> is the agent’s own document space. Put reference material there, and it reads it when it works. A document can be shared more narrowly than the agent.",
       "If <strong>About</strong> shows <strong>Restore required instructions</strong>, someone archived a file the agent needs. The person who manages the agent can choose <strong>Restore required file</strong> to restore it with its saved history.",
@@ -178,7 +179,7 @@
       "<strong>… can use this</strong>, with the agent’s name — the agent knows the skill exists and opens it when a task needs it.",
       "<strong>Read it at the start of every task</strong> — the agent gets the skill’s main page at the start of every task. A skill can have more pages. The agent is told their names and reads a page only when the task needs it."
     ],
-    "note": "So a skill read at the start of every task should hold what every task needs on its main page. If a skill set to be read at the start of every task is withdrawn, the agent cannot start a task until it is published again."
+    "note": "So a skill read at the start of every task should hold what every task needs on its main page. If a skill set to be read at the start of every task is withdrawn, the agent cannot start a task until it is published again. If the main pages of these skills are together too long to fit beside the task, the agent reads the ones that did not fit before it starts work."
   },
   "access": {
     "title": "Choose what it may use",

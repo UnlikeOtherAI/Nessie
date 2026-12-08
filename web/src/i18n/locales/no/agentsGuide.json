@@ -165,6 +165,7 @@
     "title": "Si hva den skal gjøre",
     "items": [
       "<strong>Instruksjonene</strong>, på fanen <strong>Om</strong>, er der hver kjøring starter. Si hva agenten er til for, hvordan den skal jobbe og når den skal spørre. De lagres som agentens dokument <code>AGENTS.md</code>. Preferanser som agenten lærer i en samtale, blir i minnet. Du kan endre agentens faste instruksjoner her.",
+      "Instruksjonene kan være så lange som arbeidet krever: agenten leser dem alltid i sin helhet. Når de er lange, sier <strong>Om</strong> fra, fordi kortere instruksjoner gir mer plass til selve arbeidet.",
       "<strong>Flere alternativer</strong> under instruksjonene inneholder <strong>Stemme og tone</strong>: hvordan agenten snakker med folk (velg en stil, for eksempel <strong>Kort og direkte</strong>, og rediger ordlyden etterpå), og stemmen den snakker med i et anrop. Arbeidsstilen lagres i <code>personality.md</code>.",
       "<strong>Avansert</strong> → <strong>Dokumenter</strong> er agentens eget dokumentområde. Legg referansemateriale der, så leser den det når den jobber. Et dokument kan deles smalere enn agenten.",
       "Hvis <strong>Om</strong> viser <strong>Gjenopprett nødvendige instruksjoner</strong>, har noen arkivert en fil agenten trenger. Personen som administrerer agenten, kan velge <strong>Gjenopprett nødvendig fil</strong> for å gjenopprette den med den lagrede historikken.",
@@ -178,7 +179,7 @@
       "<strong>… kan bruke denne</strong>, med agentens navn — agenten vet at skillen finnes og åpner den når en oppgave trenger den.",
       "<strong>Les den i starten av hver oppgave</strong> — agenten får hovedsiden til skillen i starten av hver oppgave. En skill kan ha flere sider. Agenten får vite navnene deres og leser en side bare når oppgaven trenger den."
     ],
-    "note": "En skill som leses i starten av hver oppgave, bør altså ha det alle oppgaver trenger på hovedsiden. Trekkes en skill som er satt til å leses i starten av hver oppgave, tilbake, kan ikke agenten starte en oppgave før den er publisert igjen."
+    "note": "En skill som leses i starten av hver oppgave, bør altså ha det alle oppgaver trenger på hovedsiden. Trekkes en skill som er satt til å leses i starten av hver oppgave, tilbake, kan ikke agenten starte en oppgave før den er publisert igjen. Hvis hovedsidene til disse skillene til sammen er for lange til å få plass ved siden av oppgaven, leser agenten de som ikke fikk plass, før den begynner å jobbe."
   },
   "access": {
     "title": "Velg hva den kan bruke",

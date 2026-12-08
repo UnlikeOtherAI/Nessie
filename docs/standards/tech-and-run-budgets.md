@@ -534,6 +534,15 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     a schedule answered from a person's working notes and was stamped with
     their sources, and a member who could not read them consumed them and
     dropped them (`worker/test/db/checkpoint-resume-scope.test.ts`).
+  - **An unattended run continues while it makes progress.** A non-interactive
+    run that stopped (today the real window leaving no output room, or a funding
+    hold) is continued from its checkpoint by a fresh run whenever the stopped
+    run called at least one tool (`shouldAutoContinue`, `madeProgress`). A run
+    that stopped without calling a tool would stop the same way again, so its
+    checkpoint waits for a Continue press or reply. No generation count ends the
+    chain: `NESSIE_RUN_AUTO_CONTINUATIONS` is ignored. A person's Stop or Pause,
+    loop detection and the per-tool failure breaker still apply inside every run,
+    and a Goal keeps its own turn accounting and no-progress suspension.
   - **A continuation waits for a busy thread.** An auto-continuation that
     finds its (agent, thread) slot taken queues itself again
     (`startAutoContinuation`, topic `run.auto_continuation`; 15 s doubling to
@@ -983,3 +992,47 @@ The shared accounting-scope lock acquires goal then root locks without parsing
 or admitting a budget. Receipt retirement uses that primitive before locking
 runs and attempts. Accounting operations retain their original budget and owner
 validation; maintenance never creates or repairs an allowance.
+
+## Fitting work to the real context window
+
+The model's real context window is the only hard limit on what a run carries.
+Output admission (`worker/src/run/output-admission.ts`) still stops a run when
+the transcript leaves no room for an answer; everything below is fitted to the
+window by trimming, compaction or an index, and never refuses or fails work.
+
+- **Agent core instructions** (`AGENTS.md`, `personality.md`). Their estimate
+  above `NESSIE_AGENT_CORE_TOKEN_BUDGET` (default 2,000) is advice on the agent
+  page (`core.state: 'long'`). Saves, new, resumed and voice runs admit the
+  complete files. See [agent documents](agent-documents.md).
+- **Loaded tool schemas** (`packages/runtime/src/tool-catalog.ts`). The room is a
+  quarter of the model's real window (`catalogSchemaRoom`), half for a capability
+  worker. A full room releases the least recently used operations (a load or a
+  call counts as use) instead of refusing; only an operation larger than the
+  whole room is left out (`schema_too_large`). Discovery and the capability
+  directory never refuse: the directory shortens briefs, then lists IDs and
+  points to `list`. Each change to the loaded set still voids the provider's
+  cached prefix, which is why the room is wide and releases happen only when it
+  is full. See [personal-assistant tools](personal-assistant-tools.md) and
+  [generic workers](generic-workers.md).
+- **Always-loaded skills.** Their roots share a quarter of the estimated input
+  window with no fixed ceiling. A root that does not fit is named for an
+  on-demand `skill_read` before work, never a failure. See
+  [platform skills](platform-skills.md).
+- **Run evidence.** The 32 MB evidence allowance retires the oldest originals,
+  keeps a tool original that cannot fit as its receipts only, and keeps the
+  live view's own archives past it. Working views and inline checkpoints are
+  metered, not capped; a call's own originals keep the newest 32 MB. See
+  [working context](working-context.md).
+- **Automatic continuations** continue while each run makes progress (see the
+  checkpoint rules above).
+
+Kept on purpose: output admission and the real window, the discovery
+no-progress review, tool-result presentation caps, inference retries,
+`MAX_REVIEWS_WITHOUT_WORK`, loop detection, the per-tool failure breaker, the
+busy-thread wait of an automatic continuation, and refusing to store a tool
+original that cannot be safely redacted.
+
+Focused checks: `test:context-state`, `test:context-evidence` and
+`test:run-recovery` on `@nessie/worker`, `test:tool-groups` on
+`@nessie/runtime`, and the worker and knowledge unit tests for skills and agent
+core, with `DATABASE_URL` exported for the database suites.

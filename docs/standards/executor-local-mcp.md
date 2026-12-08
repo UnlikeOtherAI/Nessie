@@ -298,8 +298,8 @@ tool keywords. The same authorized catalog read returns a compact operation
 index in that call, so a large program need not be paged as full descriptions
 before selecting tools. Opening a server returns the compact index too;
 opening its discovered group still reads the full guides. Loading several
-exact IDs together keeps the main catalog's active-schema budget (64 KB /
-16k tokens, at most a quarter of a smaller model's window).
+exact IDs together uses the main catalog's room for schemas (a quarter of the
+model's real window), which releases the least recently used when it is full.
 No catalog or selection is shared across runs; restored sources are rechecked.
 
 The daemon bounds a session start at `EXECUTOR_MCP_START_TIMEOUT_MS` (10 s) and

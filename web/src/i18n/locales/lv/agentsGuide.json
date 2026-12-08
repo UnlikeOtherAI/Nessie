@@ -165,6 +165,7 @@
     "title": "Pastāstiet tam, ko darīt",
     "items": [
       "<strong>Norādījumi</strong> cilnē <strong>Par</strong> ir vieta, kur sākas katra izpilde. Pastāstiet, kam aģents paredzēts, kā tam jādarbojas un kad tam jājautā. Tie tiek saglabāti kā aģenta dokuments <code>AGENTS.md</code>. Sarunā apgūtās vēlmes paliek aģenta atmiņā. Aģenta pastāvīgos norādījumus varat mainīt šeit.",
+      "Norādījumi var būt tik gari, cik darbam vajag: aģents tos vienmēr izlasa pilnībā. Ja tie ir gari, <strong>Par</strong> to norāda, jo īsāki norādījumi atstāj vairāk vietas pašam darbam.",
       "<strong>Papildu opcijas</strong> zem norādījumiem satur <strong>Balss un manieri</strong>: kā aģents runā ar cilvēkiem (izvēlieties stilu, piemēram, <strong>Īsi un tieši</strong>, un pēc tam rediģējiet formulējumu) un balsi, ar kuru runā zvanā. Tā darba stils glabājas failā <code>personality.md</code>.",
       "<strong>Papildu</strong> → <strong>Dokumenti</strong> ir paša aģenta dokumentu telpa. Ievietojiet tur atsauces materiālu, un aģents to lasa, strādājot. Dokumentu var koplietot šaurāk nekā pašu aģentu.",
       "Ja <strong>About</strong> rāda <strong>Restore required instructions</strong>, kāds ir arhivējis aģentam nepieciešamu failu. Aģenta pārvaldītājs var izvēlēties <strong>Restore required file</strong>, lai to atjaunotu kopā ar saglabāto vēsturi.",
@@ -178,7 +179,7 @@
       "<strong>… var to izmantot</strong>, ar aģenta vārdu — aģents zina, ka prasme pastāv, un atver to, kad uzdevumam tā vajadzīga.",
       "<strong>Lasīt katra uzdevuma sākumā</strong> — aģents saņem prasmes galveno lapu katra uzdevuma sākumā. Prasmei var būt vairāk lapu. Aģentam pasaka to nosaukumus, un tas lasa lapu tikai tad, kad uzdevumam tā vajadzīga."
     ],
-    "note": "Tāpēc prasmei, ko lasa katra uzdevuma sākumā, galvenajā lapā jāietver tas, kas vajadzīgs katram uzdevumam. Ja prasme, kas iestatīta lasīšanai katra uzdevuma sākumā, tiek atsaukta, aģents nevar sākt uzdevumu, kamēr tā netiek publicēta atkal."
+    "note": "Tāpēc prasmei, ko lasa katra uzdevuma sākumā, galvenajā lapā jāietver tas, kas vajadzīgs katram uzdevumam. Ja prasme, kas iestatīta lasīšanai katra uzdevuma sākumā, tiek atsaukta, aģents nevar sākt uzdevumu, kamēr tā netiek publicēta atkal. Ja šo prasmju galvenās lapas kopā ir pārāk garas, lai ietilptu blakus uzdevumam, aģents izlasa neietilpušās, pirms sāk darbu."
   },
   "access": {
     "title": "Izvēlieties, ko tas drīkst izmantot",
