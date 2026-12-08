@@ -11,8 +11,8 @@ export const EVIDENCE_RETIREMENT_MIN_AGE_MS = 10 * 60_000
 export class ContextEvidenceRetiredError extends Error {
   override readonly name = 'ContextEvidenceRetiredError'
   constructor() {
-    super('The original of this result is no longer kept. This run had archived more than its '
-      + 'evidence allowance, so its oldest originals were retired to let the work continue. The '
+    super('The original of this result is no longer kept. This run archived more than its evidence '
+      + 'allowance, so originals that did not fit were retired to let the work continue. The '
       + 'shortened version already in the conversation is what remains; run the tool again if you '
       + 'need the full content.')
   }
@@ -49,7 +49,9 @@ const referencedEvidence = (view: unknown, into: Set<string>): void => {
  * exactly what they were. Originals any current working view of the run can
  * still expand (its live blocks' archives and its expandable spans) are never retired.
  * A retired row stops counting against the allowance (payload and receipt
- * bytes alike). Returns the bytes released; the caller decides whether that is enough.
+ * bytes alike). All or nothing: when the candidates cannot release `needed`
+ * bytes, none is retired and it returns 0, so no original is given up for a
+ * newcomer that will not be kept either.
  */
 export const retireOldestContextEvidence = async (tx: Prisma.TransactionClient, input: {
   runId: string; needed: number; keep?: string; now?: Date
@@ -81,7 +83,7 @@ export const retireOldestContextEvidence = async (tx: Prisma.TransactionClient, 
     }
     cursor = page.at(-1)!
   }
-  if (!retire.length) return 0
+  if (!retire.length || released < input.needed) return 0
   await tx.runContextEvidence.updateMany({ where: { id: { in: retire }, runId: input.runId, retiredAt: null },
     data: { payload: Buffer.alloc(0), bytes: 0, retiredAt: new Date() } })
   return released

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { collectToolOriginalOutputs } from './tool-original-output.js'
+import { collectToolOriginalOutputs, ToolOriginalEvidenceError } from './tool-original-output.js'
 import { truncateToolResult, truncate } from './tool-util.js'
 import { isFatalToolExecutionError } from './tool-execution-errors.js'
 
@@ -24,11 +24,15 @@ test('a literal truncation notice cannot hide an original or an omitted exact id
   assert.ok(value.originalOutputs[0]!.includes(identifier))
 })
 
-test('nested collectors cannot bypass the aggregate durable original allowance', async () => {
-  await assert.rejects(collectToolOriginalOutputs(async () => {
-    const child = await collectToolOriginalOutputs(() => Promise.resolve(result(truncate('row A data\n'.repeat(1_600_001), 10))))
-    return { ...child, output: truncate('row B data\n'.repeat(1_600_001), 10) }
-  }), error => isFatalToolExecutionError(error) && /Combined/.test(String(error)))
+test('nested collectors past the aggregate allowance keep the newest originals and carry on', async () => {
+  const rowA = 'row A data\n'.repeat(1_600_001)
+  const rowB = 'row B data\n'.repeat(1_600_001)
+  const value = await collectToolOriginalOutputs(async () => {
+    const child = await collectToolOriginalOutputs(() => Promise.resolve(result(truncate(rowA, 10))))
+    return { ...child, output: truncate(rowB, 10) }
+  })
+  assert.equal(value.success, true)
+  assert.deepEqual(value.originalOutputs, [rowB], 'the oldest original makes room for the newest')
 })
 test('parallel and nested effect scopes isolate originals and carry the correct worker evidence', async () => {
   const first = 'A'.repeat(100)
@@ -46,7 +50,14 @@ test('parallel and nested effect scopes isolate originals and carry the correct 
   assert.deepEqual(parent.originalOutputs, [second, first])
 })
 
-test('unsafe original redaction never becomes a successful presented tool result', async () => {
-  await assert.rejects(collectToolOriginalOutputs(() => Promise.resolve(result(truncate('A'.repeat(33_000_000), 10)))),
-    error => isFatalToolExecutionError(error))
+test('an original larger than the whole allowance is not kept, and the call still succeeds', async () => {
+  const value = await collectToolOriginalOutputs(() => Promise.resolve(result(truncate('A'.repeat(33_000_000), 10))))
+  assert.equal(value.success, true)
+  assert.equal(value.originalOutputs, undefined)
+  assert.ok(value.output.length < 1_000)
+})
+
+test('an original that cannot be safely redacted still ends the call rather than reaching storage', () => {
+  // Redaction failure is a safety guard, not a size limit, and stays fatal.
+  assert.equal(isFatalToolExecutionError(new ToolOriginalEvidenceError('unsafe')), true)
 })
