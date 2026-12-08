@@ -3,17 +3,19 @@
 //
 // CI splits the suites across runners instead (`CI_TEST_GROUP`, one leg of the
 // Test matrix): dynamic per-component API shards (`prepare-api-tests` ->
-// `api-shards`), the worker's unit and database suites, the executor packages,
-// and every other package. Per-component API pass keys (`api-comp-v1-<id>-<sha256>`)
-// are computed deterministically from git tree/file hashes with zero Postgres
-// queries or timestamps.
+// `api-shards`), worker unit & DB component legs (`worker-unit`, `worker-db`),
+// admin unit component leg (`admin-unit`), the executor packages, and every
+// other package. Per-component pass keys (`api-comp-v1-<id>-<sha256>`,
+// `worker-comp-v1-<id>-<sha256>`, `admin-comp-v1-<id>-<sha256>`) are computed
+// deterministically from git tree/file hashes with zero Postgres queries or
+// timestamps.
 import { execFileSync, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { delimiter, dirname, join, posix, resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import {
   API_COMPONENTS,
   API_COMPONENT_IDS,
@@ -21,6 +23,27 @@ import {
   classifyApiTestFile,
   resolveAffectedApiComponents,
 } from './api-components.mjs'
+import {
+  ADMIN_COMPONENTS,
+  ADMIN_COMPONENT_IDS,
+  GLOBAL_ADMIN_TRIGGER_PATHS,
+  classifyAdminUnitTestFile,
+} from './admin-components.mjs'
+import {
+  DB_WORKER_TRIGGER_PATHS,
+  GLOBAL_WORKER_TRIGGER_PATHS,
+  WORKER_COMPONENTS,
+  WORKER_COMPONENT_IDS,
+  WORKER_DB_COMPONENT_IDS,
+  WORKER_UNIT_COMPONENT_IDS,
+  classifyWorkerTestFile,
+} from './worker-components.mjs'
+
+const REPO_ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)))
+const DEFAULT_ADMIN_RUN_TESTS_PATH = resolve(REPO_ROOT, 'admin/scripts/run-tests.mjs')
+const adminRunTestsModule = existsSync(DEFAULT_ADMIN_RUN_TESTS_PATH)
+  ? await import(pathToFileURL(DEFAULT_ADMIN_RUN_TESTS_PATH).href)
+  : null
 
 export const API_SHARDS_PER_COMPONENT = 2
 
@@ -32,6 +55,34 @@ export const SHARED_API_CI_HARNESS_INPUTS = [
   'scripts/api-components.mjs',
   'scripts/ci-tests.mjs',
   'turbo.json',
+]
+
+export const SHARED_WORKER_CI_HARNESS_INPUTS = [
+  '.github/workflows/ci.yml',
+  'pnpm-lock.yaml',
+  'scripts/ci-tests.mjs',
+  'scripts/worker-components.mjs',
+  'turbo.json',
+  'worker/package.json',
+  'worker/scripts/run-worker-component.mjs',
+]
+
+export const SHARED_ADMIN_CI_HARNESS_INPUTS = [
+  '.github/workflows/ci.yml',
+  'admin/package.json',
+  'admin/scripts/run-tests.mjs',
+  'pnpm-lock.yaml',
+  'scripts/admin-components.mjs',
+  'scripts/ci-tests.mjs',
+  'turbo.json',
+]
+
+const ALL_CI_HARNESS_INPUTS = [
+  ...new Set([
+    ...SHARED_API_CI_HARNESS_INPUTS,
+    ...SHARED_WORKER_CI_HARNESS_INPUTS,
+    ...SHARED_ADMIN_CI_HARNESS_INPUTS,
+  ]),
 ]
 
 export function componentOutputSlug(componentId) {
@@ -101,6 +152,7 @@ export const TEST_LEGS = {
   api: { group: 'api', script: 'test', shardable: true },
   'worker-unit': { group: 'worker', script: 'test:unit', shardable: true },
   'worker-db': { group: 'worker', script: 'test:db', shardable: true },
+  'admin-unit': { group: 'other', only: ['@nessie/admin'], shardable: false },
   // Two legs share the planned "other" group, so the local run's grouping and
   // its shared-database ordering stay as they were. The executor packages run
   // one at a time: their suites start real processes (coding-session hosts,
@@ -108,7 +160,7 @@ export const TEST_LEGS = {
   // runner another package's database suites beside them starved a session
   // host for half a minute. The leg still ends well inside the longest ones.
   executors: { group: 'other', only: EXECUTOR_PACKAGES, shardable: false, concurrency: 1 },
-  other: { group: 'other', except: EXECUTOR_PACKAGES, shardable: false },
+  other: { group: 'other', except: [...EXECUTOR_PACKAGES, '@nessie/admin'], shardable: false },
 }
 
 /** The packages one leg runs, from the full scoped plan; empty when the scope left it nothing. */
@@ -222,6 +274,16 @@ export function legPassKey({ leg, shard, packages, graph, scripts }) {
 
 async function mainLeg(leg, env, keyOnly = false) {
   const shard = env.CI_TEST_SHARD?.trim() || undefined
+  if (leg === 'worker-unit' || leg === 'worker-db' || leg === 'admin-unit') {
+    if (keyOnly) {
+      const key = computeComponentLegPassKey({ leg, shard, env })
+      if (key) console.log(`key=${key}`)
+      return
+    }
+    const ran = await runComponentLeg({ leg, shard, env })
+    if (!ran) console.log(`No ${leg} tests are in this change's scope; nothing to run.`)
+    return
+  }
   const scope = (env.TURBO_SCOPE ?? '').split(/\s+/).filter(Boolean)
   const plan = testPlan(JSON.parse(await turbo(['test', ...scope, '--dry-run=json'], env, true)))
   const packages = legPackages(plan, leg)
@@ -434,7 +496,7 @@ export function collectRepositoryFileHashes({ cwd = process.cwd(), entries } = {
   const topLevel = tryGitOutput(['rev-parse', '--show-toplevel'], resolvedCwd)?.trim()
   const isGitRoot = topLevel && resolve(topLevel) === resolvedCwd
   if (isGitRoot && readGitTreeHashes(resolvedCwd, '', map) !== null) {
-    for (const harnessFile of SHARED_API_CI_HARNESS_INPUTS) {
+    for (const harnessFile of ALL_CI_HARNESS_INPUTS) {
       if (!map.has(harnessFile)) {
         const fullPath = join(resolvedCwd, harnessFile)
         if (existsSync(fullPath) && statSync(fullPath).isFile()) {
@@ -488,6 +550,280 @@ export function computeApiComponentPassKeys({
 
 export function apiComponentPassKey(componentId, options = {}) {
   return computeApiComponentPassKeys({ ...options, components: [componentId] })[componentId]
+}
+
+function compilePathMatchers(patterns) {
+  return {
+    exact: new Set(patterns.filter((pattern) => !pattern.endsWith('/') && !pattern.includes('*'))),
+    dirs: patterns.filter((pattern) => pattern.endsWith('/') && !pattern.includes('*')),
+    globs: patterns
+      .filter((pattern) => pattern.includes('*'))
+      .map((pattern) => ({
+        prefix: pattern.slice(0, pattern.indexOf('*')),
+        pattern: pattern.endsWith('/') ? `${pattern}**` : pattern,
+      })),
+  }
+}
+
+function matchesCompiled(filePath, matcher) {
+  return matcher.exact.has(filePath)
+    || matcher.dirs.some((dir) => filePath === dir.slice(0, -1) || filePath.startsWith(dir))
+    || matcher.globs.some(({ prefix, pattern }) => filePath.startsWith(prefix) && posix.matchesGlob(filePath, pattern))
+}
+
+const WORKER_GLOBAL_MATCHER = compilePathMatchers(GLOBAL_WORKER_TRIGGER_PATHS)
+const WORKER_DB_MATCHER = compilePathMatchers(DB_WORKER_TRIGGER_PATHS)
+const NON_WORKER_TRIGGER_MATCHER = compilePathMatchers([
+  ...GLOBAL_WORKER_TRIGGER_PATHS,
+  ...DB_WORKER_TRIGGER_PATHS,
+  ...WORKER_COMPONENTS.flatMap((component) => [
+    ...component.ownedPaths,
+    ...component.sharedTriggerPaths,
+    ...component.docsFixtures,
+  ]),
+].filter((pattern) => !pattern.startsWith('worker/')))
+const WORKER_COMPONENT_MATCHERS = WORKER_COMPONENTS.map((component) => ({
+  id: component.id,
+  matcher: compilePathMatchers([
+    ...component.ownedPaths,
+    ...component.sharedTriggerPaths,
+    ...component.docsFixtures,
+  ]),
+}))
+const WORKER_SINGLE_FILE_COMPONENT_CACHE = new Map()
+
+export function affectedWorkerComponentsForSingleFile(rawFile) {
+  const filePath = normalizePosixPath(rawFile)
+  if (!filePath) return []
+  const cached = WORKER_SINGLE_FILE_COMPONENT_CACHE.get(filePath)
+  if (cached) return cached
+
+  let resolved
+  if ((filePath.startsWith('worker/src/') || filePath.startsWith('worker/test/')) && filePath.endsWith('.test.ts')) {
+    try {
+      resolved = [classifyWorkerTestFile(filePath)]
+    } catch {
+      resolved = WORKER_COMPONENT_IDS
+    }
+  } else if (matchesCompiled(filePath, WORKER_GLOBAL_MATCHER)) {
+    resolved = WORKER_COMPONENT_IDS
+  } else if (!filePath.startsWith('worker/') && !matchesCompiled(filePath, NON_WORKER_TRIGGER_MATCHER)) {
+    resolved = []
+  } else {
+    const affected = new Set()
+    let matchedAnyComponent = false
+    if (matchesCompiled(filePath, WORKER_DB_MATCHER)) {
+      for (const id of WORKER_DB_COMPONENT_IDS) affected.add(id)
+      matchedAnyComponent = true
+    }
+    for (const entry of WORKER_COMPONENT_MATCHERS) {
+      if (matchesCompiled(filePath, entry.matcher)) {
+        affected.add(entry.id)
+        matchedAnyComponent = true
+      }
+    }
+    resolved = !matchedAnyComponent && filePath.startsWith('worker/')
+      ? WORKER_COMPONENT_IDS
+      : WORKER_COMPONENT_IDS.filter((id) => affected.has(id))
+  }
+
+  WORKER_SINGLE_FILE_COMPONENT_CACHE.set(filePath, resolved)
+  return resolved
+}
+
+export function computeWorkerComponentPassKeys({
+  cwd = process.cwd(),
+  entries,
+  components = WORKER_COMPONENT_IDS,
+} = {}) {
+  for (const id of components) {
+    if (!WORKER_COMPONENT_IDS.includes(id)) {
+      throw new Error(`Unknown worker component "${id}". Expected one of: ${WORKER_COMPONENT_IDS.join(', ')}`)
+    }
+  }
+  if (components.length === 0) return {}
+  const fileHashes = collectRepositoryFileHashes({ cwd, entries })
+  const sortedEntries = [...fileHashes.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+  const buckets = new Map(components.map((id) => [id, []]))
+  const harnessSet = new Set(SHARED_WORKER_CI_HARNESS_INPUTS)
+
+  for (const [filePath, hash] of sortedEntries) {
+    if (harnessSet.has(filePath)) {
+      for (const bucket of buckets.values()) bucket.push([filePath, hash])
+      continue
+    }
+    const owners = affectedWorkerComponentsForSingleFile(filePath)
+    for (const id of owners) {
+      const bucket = buckets.get(id)
+      if (bucket) bucket.push([filePath, hash])
+    }
+  }
+
+  const keys = {}
+  for (const id of components) {
+    const digest = createHash('sha256')
+      .update(JSON.stringify({ schema: 'worker-comp-v1', component: id, inputs: buckets.get(id) }))
+      .digest('hex')
+    keys[id] = `worker-comp-v1-${id}-${digest}`
+  }
+  return keys
+}
+
+export function workerComponentPassKey(componentId, options = {}) {
+  return computeWorkerComponentPassKeys({ ...options, components: [componentId] })[componentId]
+}
+
+const ADMIN_GLOBAL_MATCHER = compilePathMatchers(GLOBAL_ADMIN_TRIGGER_PATHS)
+const ADMIN_COMPONENT_MATCHERS = ADMIN_COMPONENTS.map((component) => ({
+  id: component.id,
+  matcher: compilePathMatchers([...component.ownedPaths, ...component.sharedTriggerPaths]),
+}))
+
+function isAdminPureDocPath(filePath) {
+  if (filePath === 'AGENTS.md' || filePath.startsWith('docs/') || filePath.startsWith('memory/')) return true
+  return filePath.endsWith('.md') && !/(?:^|\/)(?:test|tests|fixtures|__fixtures__)\//.test(filePath)
+}
+
+function isAdminE2ePath(filePath) {
+  return filePath === 'admin/e2e' || filePath.startsWith('admin/e2e/')
+}
+
+function resolveAdminGraph(resolvedCwd, memoize = true) {
+  const resolvedAdminDir = resolve(resolvedCwd, 'admin')
+  if (!existsSync(resolve(resolvedAdminDir, 'test')) || !adminRunTestsModule?.buildAdminUnitTestGraph) {
+    return { resolvedAdminDir, graph: null }
+  }
+  return {
+    resolvedAdminDir,
+    graph: adminRunTestsModule.buildAdminUnitTestGraph({
+      adminDir: resolvedAdminDir,
+      repoRoot: resolvedCwd,
+      memoize,
+    }),
+  }
+}
+
+function resolveAdminFileOwners(filePath, { resolvedCwd, resolvedAdminDir, graph }) {
+  if (!filePath || isAdminE2ePath(filePath) || isAdminPureDocPath(filePath)) return []
+  if (matchesCompiled(filePath, ADMIN_GLOBAL_MATCHER)) return ADMIN_COMPONENT_IDS
+
+  if (filePath.startsWith('admin/test/') && /\.test\.tsx?$/.test(filePath)) {
+    const adminRel = filePath.slice('admin/'.length)
+    const absPath = resolve(resolvedAdminDir, adminRel)
+    if (graph) {
+      if (graph.uiTestSet.has(adminRel)) return []
+      if (!graph.unitTestSet.has(adminRel) && existsSync(absPath) && graph.classifier.isFileUi(absPath)) return []
+    }
+    const owners = new Set()
+    try {
+      owners.add(classifyAdminUnitTestFile(filePath))
+    } catch {
+      return ADMIN_COMPONENT_IDS
+    }
+    if (graph) {
+      for (const dep of graph.findReverseDependentUnitTests([absPath])) {
+        try {
+          owners.add(classifyAdminUnitTestFile(dep))
+        } catch {
+          return ADMIN_COMPONENT_IDS
+        }
+      }
+    }
+    return ADMIN_COMPONENT_IDS.filter((id) => owners.has(id))
+  }
+
+  const owners = new Set()
+  let matchedAnyComponent = false
+  for (const entry of ADMIN_COMPONENT_MATCHERS) {
+    if (matchesCompiled(filePath, entry.matcher)) {
+      owners.add(entry.id)
+      matchedAnyComponent = true
+    }
+  }
+
+  const absPath = filePath.startsWith('admin/')
+    ? resolve(resolvedAdminDir, filePath.slice('admin/'.length))
+    : resolve(resolvedCwd, filePath)
+
+  let hasReverseDeps = false
+  if (graph) {
+    const dependents = graph.findReverseDependentUnitTests([absPath])
+    if (dependents.length > 0) {
+      hasReverseDeps = true
+      for (const dep of dependents) {
+        try {
+          owners.add(classifyAdminUnitTestFile(dep))
+        } catch {
+          return ADMIN_COMPONENT_IDS
+        }
+      }
+    }
+  }
+
+  if (filePath.startsWith('admin/') && !matchedAnyComponent && !hasReverseDeps) {
+    const isUiHelper = filePath.startsWith('admin/test/')
+      && graph
+      && existsSync(absPath)
+      && graph.classifier.isFileUi(absPath)
+    if (isUiHelper) return []
+    return ADMIN_COMPONENT_IDS
+  }
+
+  return ADMIN_COMPONENT_IDS.filter((id) => owners.has(id))
+}
+
+export function affectedAdminComponentsForSingleFile(rawFile, { cwd, memoize = true } = {}) {
+  const filePath = normalizePosixPath(rawFile)
+  if (!filePath) return []
+  const resolvedCwd = resolve(cwd ?? (existsSync(resolve(process.cwd(), 'admin/test')) ? process.cwd() : REPO_ROOT))
+  const context = resolveAdminGraph(resolvedCwd, memoize)
+  return resolveAdminFileOwners(filePath, { resolvedCwd, ...context })
+}
+
+export function computeAdminComponentPassKeys({
+  cwd,
+  entries,
+  components = ADMIN_COMPONENT_IDS,
+  memoize = true,
+} = {}) {
+  for (const id of components) {
+    if (!ADMIN_COMPONENT_IDS.includes(id)) {
+      throw new Error(`Unknown admin component "${id}". Expected one of: ${ADMIN_COMPONENT_IDS.join(', ')}`)
+    }
+  }
+  if (components.length === 0) return {}
+  const defaultCwd = existsSync(resolve(process.cwd(), 'admin/test')) ? process.cwd() : REPO_ROOT
+  const resolvedCwd = resolve(cwd ?? (entries !== undefined ? defaultCwd : process.cwd()))
+  const { resolvedAdminDir, graph } = resolveAdminGraph(resolvedCwd, memoize)
+  const fileHashes = collectRepositoryFileHashes({ cwd: resolvedCwd, entries })
+  const sortedEntries = [...fileHashes.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+  const buckets = new Map(components.map((id) => [id, []]))
+  const harnessSet = new Set(SHARED_ADMIN_CI_HARNESS_INPUTS)
+
+  for (const [filePath, hash] of sortedEntries) {
+    if (harnessSet.has(filePath)) {
+      for (const bucket of buckets.values()) bucket.push([filePath, hash])
+      continue
+    }
+    const owners = resolveAdminFileOwners(filePath, { resolvedCwd, resolvedAdminDir, graph })
+    for (const id of owners) {
+      const bucket = buckets.get(id)
+      if (bucket) bucket.push([filePath, hash])
+    }
+  }
+
+  const keys = {}
+  for (const id of components) {
+    const digest = createHash('sha256')
+      .update(JSON.stringify({ schema: 'admin-comp-v1', component: id, inputs: buckets.get(id) }))
+      .digest('hex')
+    keys[id] = `admin-comp-v1-${id}-${digest}`
+  }
+  return keys
+}
+
+export function adminComponentPassKey(componentId, options = {}) {
+  return computeAdminComponentPassKeys({ ...options, components: [componentId] })[componentId]
 }
 
 export function shouldBypassApiPassCache(env = process.env) {
@@ -579,6 +915,156 @@ export function buildApiComponentCommand({ componentId, shard, repoRoot = proces
   }
 }
 
+function spawnNodeScript(args, { cwd, env, label, spawnImpl = spawn }) {
+  return new Promise((resolveRun, rejectRun) => {
+    const child = spawnImpl(process.execPath, args, {
+      cwd,
+      env,
+      shell: false,
+      stdio: 'inherit',
+      windowsHide: true,
+    })
+    child.on('error', rejectRun)
+    child.on('close', (code, signal) => {
+      if (code === 0) resolveRun()
+      else rejectRun(new Error(signal ? `${label} killed (${signal})` : `${label} failed (${code})`))
+    })
+  })
+}
+
+export function resolveSelectedWorkerComponents(leg, rawAffected) {
+  const allowed = leg === 'worker-unit'
+    ? WORKER_UNIT_COMPONENT_IDS
+    : leg === 'worker-db'
+      ? WORKER_DB_COMPONENT_IDS
+      : null
+  if (!allowed) throw new Error(`Leg "${leg}" is not a worker component leg`)
+  const trimmed = String(rawAffected ?? '').trim()
+  if (!trimmed) return [...allowed]
+  const parsed = parseJsonArrayEnv(trimmed, [])
+  const selectedSet = new Set()
+  for (const id of parsed) {
+    if (!WORKER_COMPONENT_IDS.includes(id)) {
+      throw new Error(`Unknown worker component "${id}"`)
+    }
+    selectedSet.add(id)
+  }
+  return allowed.filter((id) => selectedSet.has(id))
+}
+
+export function resolveSelectedAdminComponents(rawAffected) {
+  const trimmed = String(rawAffected ?? '').trim()
+  if (!trimmed) return [...ADMIN_COMPONENT_IDS]
+  const parsed = parseJsonArrayEnv(trimmed, [])
+  const selectedSet = new Set()
+  for (const id of parsed) {
+    if (!ADMIN_COMPONENT_IDS.includes(id)) {
+      throw new Error(`Unknown admin component "${id}"`)
+    }
+    selectedSet.add(id)
+  }
+  return ADMIN_COMPONENT_IDS.filter((id) => selectedSet.has(id))
+}
+
+export function computeComponentLegPassKey({
+  leg,
+  shard,
+  env = process.env,
+  cwd,
+  entries,
+  memoize = true,
+}) {
+  const rawShard = String(shard ?? env.CI_TEST_SHARD ?? '').trim()
+  if (leg === 'admin-unit') {
+    if (rawShard) throw new Error('The admin-unit leg cannot be sharded')
+    const selectedIds = resolveSelectedAdminComponents(env.AFFECTED_ADMIN_COMPONENTS)
+    if (selectedIds.length === 0) return ''
+    const passKeys = computeAdminComponentPassKeys({ cwd, entries, components: selectedIds, memoize })
+    return createHash('sha256')
+      .update(JSON.stringify([leg, '', ...selectedIds.map((id) => passKeys[id])]))
+      .digest('hex')
+  }
+  if (leg === 'worker-unit' || leg === 'worker-db') {
+    const normalizedShard = rawShard ? validateShardFormat(rawShard) : ''
+    const selectedIds = resolveSelectedWorkerComponents(leg, env.AFFECTED_WORKER_COMPONENTS)
+    if (selectedIds.length === 0) return ''
+    const passKeys = computeWorkerComponentPassKeys({ cwd, entries, components: selectedIds })
+    return createHash('sha256')
+      .update(JSON.stringify([leg, normalizedShard, ...selectedIds.map((id) => passKeys[id])]))
+      .digest('hex')
+  }
+  throw new Error(`Leg "${leg}" does not use component pass keys`)
+}
+
+export async function runComponentLeg({
+  leg,
+  shard,
+  env = process.env,
+  repoRoot = process.cwd(),
+  run = turbo,
+  spawnImpl = spawn,
+}) {
+  const rawShard = String(shard ?? env.CI_TEST_SHARD ?? '').trim()
+  const resolvedRoot = resolve(repoRoot)
+
+  if (leg === 'admin-unit') {
+    if (rawShard) throw new Error('The admin-unit leg cannot be sharded')
+    const selectedIds = resolveSelectedAdminComponents(env.AFFECTED_ADMIN_COMPONENTS)
+    if (selectedIds.length === 0) return false
+    await run(['build', `--concurrency=${buildConcurrency(env)}`, '--filter=@nessie/admin^...'], env)
+    const childEnv = { ...env }
+    delete childEnv.DATABASE_URL
+    await spawnNodeScript(
+      ['scripts/run-tests.mjs', 'unit', `--component=${selectedIds.join(',')}`],
+      {
+        cwd: resolve(resolvedRoot, 'admin'),
+        env: childEnv,
+        label: `Admin unit component(s) "${selectedIds.join(',')}"`,
+        spawnImpl,
+      },
+    )
+    return true
+  }
+
+  if (leg === 'worker-unit' || leg === 'worker-db') {
+    const normalizedShard = rawShard ? validateShardFormat(rawShard) : undefined
+    const selectedIds = resolveSelectedWorkerComponents(leg, env.AFFECTED_WORKER_COMPONENTS)
+    if (selectedIds.length === 0) return false
+    if (leg === 'worker-db' && !env.DATABASE_URL?.trim()) {
+      throw new Error('DATABASE_URL is required for worker-db tests')
+    }
+    await run(
+      [
+        'build',
+        `--concurrency=${buildConcurrency(env)}`,
+        '--filter=@nessie/worker...',
+        '--filter=@nessie/local-inference-host...',
+      ],
+      env,
+    )
+    const childEnv = leg === 'worker-unit' ? (() => {
+      const next = { ...env }
+      delete next.DATABASE_URL
+      return next
+    })() : env
+    const runnerScript = resolve(resolvedRoot, 'worker/scripts/run-worker-component.mjs')
+    for (const id of selectedIds) {
+      await spawnNodeScript(
+        [runnerScript, id, ...(normalizedShard ? [`--shard=${normalizedShard}`] : [])],
+        {
+          cwd: resolvedRoot,
+          env: childEnv,
+          label: `Worker component "${id}" shard "${normalizedShard ?? 'all'}"`,
+          spawnImpl,
+        },
+      )
+    }
+    return true
+  }
+
+  throw new Error(`Leg "${leg}" is not a component leg`)
+}
+
 export function runApiComponentShard({
   componentId,
   shard,
@@ -590,19 +1076,11 @@ export function runApiComponentShard({
     throw new Error('DATABASE_URL is required for an API test shard')
   }
   const plan = buildApiComponentCommand({ componentId, shard, repoRoot })
-  return new Promise((resolveRun, rejectRun) => {
-    const child = spawnImpl(plan.executable, plan.args, {
-      cwd: plan.cwd,
-      env,
-      shell: false,
-      stdio: 'inherit',
-      windowsHide: true,
-    })
-    child.on('error', rejectRun)
-    child.on('close', (code) => {
-      if (code === 0) resolveRun()
-      else rejectRun(new Error(`API component "${componentId}" shard "${shard ?? 'all'}" failed (${code})`))
-    })
+  return spawnNodeScript(plan.args, {
+    cwd: plan.cwd,
+    env,
+    label: `API component "${componentId}" shard "${shard ?? 'all'}"`,
+    spawnImpl,
   })
 }
 
