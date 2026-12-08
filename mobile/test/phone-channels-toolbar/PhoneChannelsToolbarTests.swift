@@ -19,7 +19,10 @@ final class PhoneChannelsToolbarTests: XCTestCase {
 
         let focus = app.buttons["Focus mode"]
         let account = app.buttons["nessie.channels.account"]
-        let more = app.popUpButtons["More actions"].firstMatch
+        let more = app.descendants(matching: .any).matching(NSPredicate(
+            format: "label == %@ AND elementType IN %@", "More actions",
+            [XCUIElement.ElementType.button.rawValue, XCUIElement.ElementType.popUpButton.rawValue]
+        )).firstMatch
         let alerts = app.buttons["Alerts"].firstMatch
         let attention = more.exists ? more : alerts
         for control in [attention, focus, account] {
