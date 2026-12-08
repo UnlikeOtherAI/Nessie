@@ -1058,6 +1058,7 @@
       },
       "fullTranscriptPartial": "Partial transcript",
       "downloadPartialTranscript": "Download partial transcript",
+      "endedForCredits": "The call ended because the credits ran out.",
       "privacyNotice": "Audio streams directly to the voice provider and is not stored by Nessie. A text transcript is saved in this conversation."
     },
     "shareThisReply": "Share this reply",

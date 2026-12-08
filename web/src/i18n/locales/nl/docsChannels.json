@@ -110,7 +110,8 @@
     "after": [
       "Alleen nummers die je mag gebruiken, worden getoond. Als er geen zijn, vertelt het dialoogvenster dat een eigenaar of beheerder van de organisatie telefoonnummers toevoegt onder <strong>Admin</strong> › <strong>Telefoonnummers</strong>.",
       "Een persoonlijk nummer opent een lijst met de gesprekken erbij, gemarkeerd met <strong>Alleen jij</strong>.",
-      "Sms’jes op een teamnummer worden betaald uit de vooruitbetaalde credits van het team. Je server moet sms-berichten ingesteld hebben; als dat niet zo is, zegt het dialoogvenster dat."
+      "Sms’jes op een teamnummer worden betaald uit de vooruitbetaalde credits van het team. Je server moet sms-berichten ingesteld hebben; als dat niet zo is, zegt het dialoogvenster dat.",
+      "Gesprekken op een teamnummer worden betaald uit de prepaid credits van het team en duren zolang die credits ze dekken, maximaal vier uur. Raken de credits op, dan hoort de beller ongeveer een minuut voor het einde drie korte piepjes en neemt de agent daarna afscheid. De lijst <strong>Gesprekken</strong> van het nummer toont <strong>Beëindigd: credits op</strong>."
     ]
   },
   "whatsapp": {

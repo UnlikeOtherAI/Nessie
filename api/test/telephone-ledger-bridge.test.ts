@@ -6,6 +6,8 @@ import { createLedgerTelephoneBridge } from '../src/services/voice/telephony/led
 import { createTelephoneAudioTurns } from '../src/services/voice/telephony/telephone-audio-turns.js'
 import { successorTelephoneSession, telephoneSessionFrame }
   from '../src/services/voice/telephony/ledger-telephone-session.js'
+import { telephoneWarningBeeps, type TelephoneCallEnding }
+  from '../src/services/voice/telephony/telephone-call-ending.js'
 
 class Socket extends EventEmitter {
   readyState = 1
@@ -16,10 +18,12 @@ class Socket extends EventEmitter {
   message(value: unknown) { this.emit('message', Buffer.from(JSON.stringify(value)), false) }
 }
 const flush = async () => { await new Promise(resolve => setImmediate(resolve)) }
-const setup = async (options: { maxResponses?: number; tools?: string[] } = {}) => {
+const setup = async (options: { maxResponses?: number; tools?: string[]
+  ending?: { at: number; reason: TelephoneCallEnding } } = {}) => {
   const sockets: Socket[] = []
   const maxResponses = options.maxResponses ?? 4
   const audio: Buffer[] = [], marks: string[] = [], receipts: string[] = []
+  const endings: Array<TelephoneCallEnding | null> = []
   const text: unknown[] = []
   let clears = 0
   const promise = createLedgerTelephoneBridge({
@@ -33,23 +37,24 @@ const setup = async (options: { maxResponses?: number; tools?: string[] } = {}) 
       tools: (options.tools ?? []).map(name => ({ type: 'function' as const, name, description: name,
         parameters: {} })),
       maxDurationSeconds: 60, maxResponses },
+    ending: options.ending ?? { at: Date.now() + 3_600_000, reason: 'time_limit' },
     sendAudio: frame => audio.push(frame), markAudio: mark => marks.push(mark), clearAudio: () => { clears++ },
     executeTool: async name => {
       if (!options.tools?.includes(name)) throw new Error('No tools authorized')
       return 'Found it'
     },
     onAssistantText: async entry => { text.push(entry) },
-    onClosed: async receipt => { receipts.push(receipt) },
+    onClosed: async (receipt, endedFor) => { receipts.push(receipt); endings.push(endedFor) },
   })
   await flush()
   const socket = sockets[0]!
-  const admit = (target: Socket) => {
+  const admit = (target: Socket, responses = maxResponses) => {
     target.emit('open')
-    target.message({ type: 'ledger.session.ready', format: 'audio/pcmu', maxResponses })
+    target.message({ type: 'ledger.session.ready', format: 'audio/pcmu', maxResponses: responses })
   }
   admit(socket)
   const bridge = await promise
-  return { socket, sockets, admit, bridge, audio, marks, receipts, text, clears: () => clears }
+  return { socket, sockets, admit, bridge, audio, marks, receipts, endings, text, clears: () => clears }
 }
 const media = (audio: Buffer) => ({ event: { event: 'media' as const, streamSid: 'stream', sequenceNumber: '2',
   media: { track: 'inbound' as const, chunk: '1', timestamp: '0', payload: audio.toString('base64') } },
@@ -129,10 +134,15 @@ test('an incomplete response retains the hold when the caller disconnects', asyn
   assert.equal(f.socket.sent.some(e => e.type === 'session.end'), false)
 })
 
-test('an overlong telephone utterance is refused before sending it to Ledger', () => {
+test('thirty seconds of talk without a pause becomes a turn and the call goes on', () => {
   const turns = createTelephoneAudioTurns()
-  for (let n = 0; n < 75; n++) turns.push(Buffer.alloc(3200, 0))
-  assert.throws(() => turns.push(Buffer.alloc(160, 0)), /30 seconds/)
+  const sent: Buffer[] = []
+  for (let n = 0; n < 75; n++) {
+    const result = turns.push(Buffer.alloc(3200, 0))
+    if (result.turn) sent.push(result.turn)
+  }
+  assert.deepEqual(sent.map(turn => turn.length), [240_000])
+  assert.equal(turns.push(Buffer.alloc(160, 0)).started, true)
 })
 
 test('only provider assistant text is retained with its immutable item identity', async () => {
@@ -231,4 +241,113 @@ test('a successor keeps the newest turns within what Ledger accepts', () => {
   ] })
   assert.equal(heavy.history.length, 3)
   assert.ok(JSON.stringify(telephoneSessionFrame(heavy)).length <= 262_144)
+})
+
+const played = (bridge: Awaited<ReturnType<typeof setup>>['bridge'], mark: string) =>
+  bridge.receive({ event: { event: 'mark', streamSid: 'stream', sequenceNumber: '9', mark: { name: mark } },
+    sequenceGap: 0 })
+
+test('a long call replaces each Ledger session before it ages out and is never ended for its length', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] })
+  const f = await setup({ ending: { at: Date.now() + 14_400_000, reason: 'time_limit' } })
+  try {
+    assert.equal(f.socket.sent[0]?.maxDurationSeconds, 900)
+    f.socket.message({ type: 'ledger.response.finished', ordinal: 1, remainingResponses: 3 })
+    await flush()
+    // Fourteen minutes in, a minute before Ledger would end the session itself.
+    t.mock.timers.tick(840_000)
+    assert.equal(f.socket.sent.at(-1)?.type, 'session.end')
+    f.socket.message({ type: 'ledger.session.finished', receipt: 'recorded' })
+    await flush()
+    const next = f.sockets[1]!
+    f.admit(next)
+    await flush()
+    assert.equal(next.sent[0]?.callId, 'call:2')
+    assert.equal(next.sent[0]?.maxDurationSeconds, 900)
+    await speak(f.bridge)
+    assert.equal(next.sent.at(-1)?.type, 'response.create')
+    assert.deepEqual(f.receipts, [])
+    assert.equal(f.audio.length, 0)
+  } finally { await f.bridge.close() }
+})
+
+test('a call whose credits cannot be extended beeps a minute before the end and carries on', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] })
+  const f = await setup({ ending: { at: Date.now() + 240_000, reason: 'credits_exhausted' } })
+  try {
+    f.socket.message({ type: 'response.output_audio.delta', item_id: 'item',
+      delta: Buffer.alloc(1600, 0xff).toString('base64') })
+    f.socket.message({ type: 'ledger.response.finished', ordinal: 1, remainingResponses: 3 })
+    await flush()
+    t.mock.timers.tick(180_000)
+    // The beeps wait until the agent's sentence has been heard.
+    assert.equal(f.audio.length, 1)
+    await played(f.bridge, f.marks[0]!)
+    assert.deepEqual(Buffer.concat(f.audio.slice(1)), telephoneWarningBeeps())
+    assert.equal(f.marks.length, 1)
+    await speak(f.bridge)
+    assert.equal(f.socket.sent.at(-1)?.type, 'response.create')
+    assert.deepEqual(f.receipts, [])
+  } finally { await f.bridge.close() }
+})
+
+test('the agent is told to say goodbye in the call\'s language before the line drops', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] })
+  const f = await setup({ ending: { at: Date.now() + 240_000, reason: 'credits_exhausted' } })
+  f.socket.message({ type: 'response.output_audio_transcript.done', item_id: 'item-1', content_index: 0,
+    transcript: 'Dobrý den, jak vám mohu pomoci?' })
+  f.socket.message({ type: 'ledger.response.finished', ordinal: 1, remainingResponses: 3 })
+  await flush()
+  t.mock.timers.tick(220_000)
+  assert.equal(f.socket.sent.at(-1)?.type, 'session.end')
+  f.socket.message({ type: 'ledger.session.finished', receipt: 'recorded' })
+  await flush()
+  const goodbye = f.sockets[1]!
+  f.admit(goodbye, 1)
+  await flush()
+  const frame = goodbye.sent[0]!
+  assert.equal(frame.maxResponses, 1)
+  assert.match(String(frame.instructions), /run out of credits/)
+  assert.match(String(frame.instructions), /in the language you have been speaking/)
+  assert.deepEqual(frame.history, [{ role: 'assistant', text: 'Dobrý den, jak vám mohu pomoci?' }])
+  // The goodbye is asked for at once, without waiting for the caller.
+  assert.deepEqual(types(goodbye).slice(1), ['response.create'])
+  await speak(f.bridge)
+  goodbye.message({ type: 'response.output_audio.delta', item_id: 'bye',
+    delta: Buffer.alloc(1600, 0xff).toString('base64') })
+  goodbye.message({ type: 'ledger.response.finished', ordinal: 1, remainingResponses: 0 })
+  await flush()
+  assert.equal(types(goodbye).includes('session.end'), false)
+  assert.equal(types(goodbye).includes('audio.append'), false)
+  await played(f.bridge, f.marks.at(-1)!)
+  assert.equal(goodbye.sent.at(-1)?.type, 'session.end')
+  goodbye.message({ type: 'ledger.session.finished', receipt: 'recorded' })
+  await flush()
+  assert.deepEqual(f.receipts, ['recorded'])
+  assert.deepEqual(f.endings, ['credits_exhausted'])
+})
+
+test('a person hanging up records no funded ending', async () => {
+  const f = await setup()
+  f.socket.message({ type: 'ledger.response.finished', ordinal: 1, remainingResponses: 3 })
+  await flush()
+  await f.bridge.close()
+  f.socket.message({ type: 'ledger.session.finished', receipt: 'recorded' })
+  await flush()
+  assert.deepEqual(f.endings, [null])
+})
+
+test('the caller talking twice before the agent can answer is answered as one turn', async () => {
+  const f = await setup()
+  try {
+    await speak(f.bridge)
+    await speak(f.bridge)
+    assert.equal(types(f.socket).includes('audio.append'), false)
+    f.socket.message({ type: 'ledger.response.finished', ordinal: 1, remainingResponses: 3 })
+    await flush()
+    const appended = f.socket.sent.filter(event => event.type === 'audio.append')
+    assert.equal(Buffer.concat(appended.map(event => Buffer.from(String(event.audio), 'base64'))).length, 11_520)
+    assert.equal(f.socket.sent.at(-1)?.type, 'response.create')
+    assert.deepEqual(f.receipts, [])
+  } finally { await f.bridge.close() }
 })

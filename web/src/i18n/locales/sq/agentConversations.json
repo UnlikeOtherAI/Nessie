@@ -254,7 +254,8 @@
     "notes": [
       "Audioja e papërpunuar e mikrofonit dhe altoparlantit shkon drejtpërdrejt te OpenAI ose Google dhe nuk ruhet e as ritransmetohet kurrë si audio nga Nessie.",
       "Pjesët e transkriptit dërgohen në grupe të numëruara duke ndjekur lejet e shkarkimit dhe politikën e mbajtjes së bisedës.",
-      "Nëse lidhja ndërpritet para konfirmimit të grupit të fundit, Nessie ruan tekstin e marrë dhe i shënon regjistrin e skedarin si të pjesshëm."
+      "Nëse lidhja ndërpritet para konfirmimit të grupit të fundit, Nessie ruan tekstin e marrë dhe i shënon regjistrin e skedarin si të pjesshëm.",
+      "Një telefonatë zgjat për sa kohë ka kredite për ta paguar. Nëse mbarojnë gjatë telefonatës, rreth një minutë para fundit do të dëgjoni tri bip-e të shkurtra, agjenti do t’ju përshëndesë dhe regjistrimi i telefonatës do të tregojë se kreditet mbaruan."
     ]
   }
 }

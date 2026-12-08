@@ -110,7 +110,8 @@
     "after": [
       "Bare numre du har lov til å bruke, vises. Når det ikke finnes noen, sier dialogen at en eier eller administrator i organisasjonen legger til telefonnumre under <strong>Admin</strong> › <strong>Telefonnumre</strong>.",
       "Et personlig nummer åpner en liste over samtalene, merket med <strong>Bare deg</strong>.",
-      "SMS-er på et teamnummer betales fra teamets forhåndsbetalte kreditter. Serveren din må ha tekstmeldinger satt opp; hvis den ikke har det, sier dialogen det."
+      "SMS-er på et teamnummer betales fra teamets forhåndsbetalte kreditter. Serveren din må ha tekstmeldinger satt opp; hvis den ikke har det, sier dialogen det.",
+      "Samtaler på et teamnummer betales med teamets forhåndsbetalte kreditter og varer så lenge kredittene dekker dem, opptil fire timer. Når kredittene går tom, hører den som ringer tre korte pip omtrent ett minutt før slutten, og så sier agenten ha det. Nummerets liste <strong>Samtaler</strong> viser <strong>Avsluttet: kredittene gikk tom</strong>."
     ]
   },
   "whatsapp": {

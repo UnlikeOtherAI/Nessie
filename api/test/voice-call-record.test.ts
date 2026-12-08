@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import type { VoiceTranscriptLine } from '@nessie/schemas'
+import type { VoiceSession } from '@prisma/client'
+import { readVoiceCallRecord, type VoiceTranscriptLine } from '@nessie/schemas'
 import { createVoiceToolCatalog } from '../src/services/voice/voice-tools.js'
 
 import {
@@ -10,6 +11,7 @@ import {
   voiceToolNames,
 } from '../src/services/voice/voice-context.js'
 import {
+  callMetadata,
   renderCallSummary,
   renderTranscriptMarkdown,
 } from '../src/services/voice/voice-transcript.js'
@@ -126,4 +128,12 @@ test('the instruction distinguishes loaded tools from discoverable capabilities 
   assert.ok(instruction.includes(createVoiceToolCatalog().snapshot().instructions))
   assert.match(instruction, /longer-work/u)
   assert.match(instruction, /live-research/u)
+})
+
+test('a call the app ended because the credits ran out says so in its record', () => {
+  const session = { id: '00000000-0000-4000-8000-000000000001' } as VoiceSession
+  const record = { compacted: false, durationMs: 61_000, session, transcriptAttachmentId: null, turnCount: 2 }
+  assert.equal(readVoiceCallRecord(callMetadata({ ...record, endedFor: 'credits_exhausted' }))?.endedFor,
+    'credits_exhausted')
+  assert.equal(readVoiceCallRecord(callMetadata(record))?.endedFor, null)
 })

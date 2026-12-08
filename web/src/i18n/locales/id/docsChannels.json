@@ -110,7 +110,8 @@
     "after": [
       "Hanya nomor yang boleh Anda gunakan yang ditampilkan. Jika tidak ada, dialog menyebutkan bahwa pemilik atau admin organisasi menambahkan nomor telepon di <strong>Admin</strong> › <strong>Nomor telepon</strong>.",
       "Nomor pribadi membuka daftar percakapannya, ditandai <strong>Hanya Anda</strong>.",
-      "Pesan teks pada nomor tim dibayar dari kredit prabayar tim. Server Anda harus sudah menyiapkan pengiriman pesan teks; jika belum, dialog akan menyebutkannya."
+      "Pesan teks pada nomor tim dibayar dari kredit prabayar tim. Server Anda harus sudah menyiapkan pengiriman pesan teks; jika belum, dialog akan menyebutkannya.",
+      "Panggilan di nomor tim dibayar dari kredit prabayar tim dan berlangsung selama kredit tersebut mencukupi, hingga empat jam. Jika kredit habis, penelepon mendengar tiga bunyi bip singkat sekitar satu menit sebelum berakhir, lalu agen berpamitan. Daftar <strong>Panggilan</strong> nomor tersebut menampilkan <strong>Berakhir: kredit habis</strong>."
     ]
   },
   "whatsapp": {

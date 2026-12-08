@@ -254,7 +254,8 @@
     "notes": [
       "Hrubý zvuk z mikrofónu a reproduktora ide priamo k OpenAI alebo Googlu a Nessie ho nikdy neukladá ani neprenáša ako zvuk.",
       "Časti prepisu sa zapisujú v číslovaných dávkach a riadia sa oprávneniami na stiahnutie a dobou uchovania konverzácie.",
-      "Ak spojenie vypadne pred potvrdením poslednej dávky, Nessie zachová prijatý text a označí záznam aj stiahnutý prepis ako čiastočný."
+      "Ak spojenie vypadne pred potvrdením poslednej dávky, Nessie zachová prijatý text a označí záznam aj stiahnutý prepis ako čiastočný.",
+      "Hovor trvá, kým sú kredity na jeho zaplatenie. Ak sa počas hovoru minú, asi minútu pred koncom budete počuť tri krátke pípnutia, agent sa rozlúči a záznam hovoru uvedie, že sa minuli kredity."
     ]
   }
 }

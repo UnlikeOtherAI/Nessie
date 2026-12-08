@@ -254,7 +254,8 @@
     "notes": [
       "El audio sin procesar del micrófono y del altavoz va directo a OpenAI o Google y Nessie nunca lo almacena ni lo retransmite como audio.",
       "Los fragmentos de la transcripción se envían en lotes numerados y siguen los permisos de descarga y retención de la conversación.",
-      "Si la conexión se interrumpe antes de confirmar el último lote, Nessie conserva el texto recibido y marca el registro y el archivo descargable como parciales."
+      "Si la conexión se interrumpe antes de confirmar el último lote, Nessie conserva el texto recibido y marca el registro y el archivo descargable como parciales.",
+      "Una llamada dura mientras haya créditos para pagarla. Si se agotan durante la llamada, oirás tres pitidos cortos aproximadamente un minuto antes del final, el agente se despedirá y el registro de la llamada indicará que se agotaron los créditos."
     ]
   }
 }

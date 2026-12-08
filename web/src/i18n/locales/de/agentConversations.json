@@ -254,7 +254,8 @@
     "notes": [
       "Unbearbeitetes Mikrofon- und Lautsprecher-Audio geht direkt an OpenAI oder Google und wird von Nessie niemals als Audiodatei gespeichert oder weitergeleitet.",
       "Transkript-Fragmente werden in nummerierten Paketen in der Unterhaltung abgelegt und unterliegen deren Berechtigungen und Aufbewahrungsregeln.",
-      "Bricht die Verbindung vor Bestätigung des letzten Pakets ab, speichert Nessie den empfangenen Text und kennzeichnet den Anrufdatensatz samt Download-Datei als Teiltranskript."
+      "Bricht die Verbindung vor Bestätigung des letzten Pakets ab, speichert Nessie den empfangenen Text und kennzeichnet den Anrufdatensatz samt Download-Datei als Teiltranskript.",
+      "Ein Anruf dauert so lange, wie Guthaben für ihn vorhanden ist. Geht es während des Anrufs aus, hören Sie etwa eine Minute vor dem Ende drei kurze Pieptöne, der Agent verabschiedet sich, und der Anrufdatensatz vermerkt, dass das Guthaben aufgebraucht war."
     ]
   }
 }

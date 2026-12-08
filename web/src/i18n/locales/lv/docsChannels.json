@@ -110,7 +110,8 @@
     "after": [
       "Tiek rādīti tikai numuri, ko drīkstat izmantot. Ja tādu nav, dialogā teikts, ka organizācijas īpašnieks vai administrators pievieno tālruņu numurus sadaļā <strong>Admin</strong> › <strong>Tālruņu numuri</strong>.",
       "Personīgs numurs atver tā sarunu sarakstu, atzīmētu ar <strong>Tikai jums</strong>.",
-      "Komandas numura SMS tiek apmaksātas no komandas priekšapmaksātajiem kredītiem. Jūsu serverim jābūt iestatītai īsziņu sūtīšanai; ja nav, dialogs to saka."
+      "Komandas numura SMS tiek apmaksātas no komandas priekšapmaksātajiem kredītiem. Jūsu serverim jābūt iestatītai īsziņu sūtīšanai; ja nav, dialogs to saka.",
+      "Zvanus uz komandas numuru apmaksā no komandas priekšapmaksas kredītiem, un tie ilgst, kamēr šie kredīti tos sedz, ne ilgāk par četrām stundām. Kad kredīti beidzas, zvanītājs apmēram minūti pirms beigām dzird trīs īsus pīkstienus, pēc tam aģents atvadās. Numura sarakstā <strong>Zvani</strong> redzams <strong>Beidzies: kredīti beigušies</strong>."
     ]
   },
   "whatsapp": {

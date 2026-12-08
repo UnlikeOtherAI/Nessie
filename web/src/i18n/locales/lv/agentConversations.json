@@ -254,7 +254,8 @@
     "notes": [
       "Neapstrādāts mikrofona un skaļruņa audio tiek sūtīts tieši OpenAI vai Google, un Nessie to nekad neglabā un nepārsūta kā audio.",
       "Transkripcijas fragmenti tiek saglabāti numurētās partijās saskaņā ar sarunas piekļuves un glabāšanas noteikumiem.",
-      "Ja savienojums pārtrūkst pirms pēdējās partijas apstiprināšanas, Nessie saglabā saņemto tekstu un atzīmē ierakstu un failu kā daļēju."
+      "Ja savienojums pārtrūkst pirms pēdējās partijas apstiprināšanas, Nessie saglabā saņemto tekstu un atzīmē ierakstu un failu kā daļēju.",
+      "Zvans ilgst tik ilgi, kamēr ir kredīti tā apmaksai. Ja tie zvana laikā beidzas, apmēram minūti pirms beigām jūs dzirdēsiet trīs īsus pīkstienus, aģents atvadīsies, un zvana ierakstā būs norādīts, ka kredīti ir beigušies."
     ]
   }
 }

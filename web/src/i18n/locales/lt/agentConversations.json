@@ -254,7 +254,8 @@
     "notes": [
       "Neapdorotas mikrofono ir garsiakalbio garsas siunčiamas tiesiai OpenAI arba Google ir niekada nėra saugomas ar perduodamas kaip garsas Nessie sistemoje.",
       "Transkripcijos dalys pateikiamos numeruotais paketais ir laikosi pokalbio atsisiuntimo bei saugojimo taisyklių.",
-      "Jei ryšys nutrūksta prieš patvirtinant paskutinį paketą, Nessie išsaugo gautą tekstą ir pažymi įrašą bei failą kaip dalinius."
+      "Jei ryšys nutrūksta prieš patvirtinant paskutinį paketą, Nessie išsaugo gautą tekstą ir pažymi įrašą bei failą kaip dalinius.",
+      "Skambutis trunka tol, kol yra kreditų už jį sumokėti. Jei jie pasibaigia skambučio metu, maždaug minutę prieš pabaigą išgirsite tris trumpus pyptelėjimus, agentas atsisveikins, o skambučio įraše bus nurodyta, kad baigėsi kreditai."
     ]
   }
 }

@@ -110,7 +110,8 @@
     "after": [
       "Kun numre, du må bruge, vises. Når der ingen er, siger dialogen, at en ejer eller administrator af organisationen tilføjer telefonnumre under <strong>Admin</strong> › <strong>Telefonnumre</strong>.",
       "Et personligt nummer åbner en liste over dets samtaler, markeret med <strong>Kun dig</strong>.",
-      "SMS'er på et teamnummer betales fra teamets forudbetalte credits. Din server skal have sms-beskeder sat op; hvis ikke, siger dialogen det."
+      "SMS'er på et teamnummer betales fra teamets forudbetalte credits. Din server skal have sms-beskeder sat op; hvis ikke, siger dialogen det.",
+      "Opkald på et teamnummer betales af teamets forudbetalte kreditter og varer, så længe kreditterne rækker, højst fire timer. Hvis kreditterne slipper op, hører den, der ringer, tre korte bip cirka et minut før slutningen, og derefter siger agenten farvel. Nummerets liste <strong>Opkald</strong> viser <strong>Afsluttet: kreditterne slap op</strong>."
     ]
   },
   "whatsapp": {

@@ -254,7 +254,8 @@
     "notes": [
       "Raw microphone and speaker audio is sent directly to OpenAI or Google and is never saved or relayed as audio by Nessie. That privacy guarantee covers Nessie storage, not the provider’s own processing.",
       "Transcript fragments stream into the conversation in numbered batches and follow the conversation’s normal download permissions and retention policy.",
-      "If a connection drops before the final transcript batch is confirmed, Nessie keeps the received text and marks the saved call record and downloadable transcript file as partial."
+      "If a connection drops before the final transcript batch is confirmed, Nessie keeps the received text and marks the saved call record and downloadable transcript file as partial.",
+      "A call lasts as long as there are credits to pay for it. If they run out during a call, you hear three short beeps about a minute before it ends, the agent says goodbye, and the call record says that the credits ran out."
     ]
   }
 }

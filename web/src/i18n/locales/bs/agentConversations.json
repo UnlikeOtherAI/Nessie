@@ -254,7 +254,8 @@
     "notes": [
       "Sirovi zvuk mikrofona i zvučnika ide direktno prema OpenAI-ju ili Googleu i Nessie ga nikada ne pohranjuje niti prenosi kao audio.",
       "Dijelovi transkripta stižu u razgovor u numerisanim grupama i podliježu standardnim pravilima pristupa i zadržavanja razgovora.",
-      "Ako veza pukne prije potvrde posljednje grupe, Nessie čuva primljeni tekst i označava zapis poziva i datoteku transkripta kao djelomične."
+      "Ako veza pukne prije potvrde posljednje grupe, Nessie čuva primljeni tekst i označava zapis poziva i datoteku transkripta kao djelomične.",
+      "Poziv traje dok ima kredita za njegovo plaćanje. Ako ponestane tokom poziva, otprilike minut prije kraja čut ćete tri kratka zvučna signala, agent će se pozdraviti, a zapis poziva navest će da je ponestalo kredita."
     ]
   }
 }

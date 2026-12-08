@@ -110,7 +110,8 @@
     "after": [
       "Rodomi tik numeriai, kuriuos galite naudoti. Jei jų nėra, dialogas nurodo, kad organizacijos savininkas ar administratorius prideda telefono numerius skiltyje <strong>Administravimas</strong> › <strong>Telefono numeriai</strong>.",
       "Asmeninis numeris atveria jo pokalbių sąrašą, pažymėtą <strong>Tik jums</strong>.",
-      "SMS komandos numeriu apmokamos iš komandos išankstinių kreditų. Jūsų serveryje turi būti nustatytas SMS siuntimas; jei ne, dialogas tai nurodo."
+      "SMS komandos numeriu apmokamos iš komandos išankstinių kreditų. Jūsų serveryje turi būti nustatytas SMS siuntimas; jei ne, dialogas tai nurodo.",
+      "Skambučiai komandos numeriu apmokami iš komandos iš anksto apmokėtų kreditų ir trunka tol, kol jų užtenka, ne ilgiau kaip keturias valandas. Kai kreditai baigiasi, skambinantysis maždaug minutę prieš pabaigą išgirsta tris trumpus pyptelėjimus, tada agentas atsisveikina. Numerio sąraše <strong>Skambučiai</strong> rodoma <strong>Baigtas: baigėsi kreditai</strong>."
     ]
   },
   "whatsapp": {

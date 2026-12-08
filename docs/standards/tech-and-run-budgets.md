@@ -965,9 +965,12 @@ Omitted active deadlines install no timer; helpers and ordinary tools have no
 blanket duration timer. Explicit transport contracts still expire independently.
 
 Voice tool counts and call duration are advisory too, in the API and native
-client, and no count of calls, reconnects or replies refuses or ends a voice or
-telephone call. A telephone call's duration is not an effort target: it is the
-time its prepaid UOA reservation funds. What ends a call is listed in
+client, and no count of calls, reconnects or replies, and no length, refuses or
+ends a voice or telephone call. A call lasts as long as its credits fund it: a
+phone call reserves the longest time the credits cover (up to Twilio's four
+hours) and a browser call renews its prepaid session until UOA has no credit
+left. Then the caller hears three beeps a minute before the end and the agent
+says goodbye. What ends a call is listed in
 [voice calling](voice-calling.md#what-ends-a-call). Complete valid Gmail messages, threads and drafts have no cumulative
 HTTP/body or MIME-read allowance; iterative traversal avoids stack exhaustion.
 Human-facing mail cards retain bounded previews without refusing the underlying

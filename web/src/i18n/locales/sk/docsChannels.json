@@ -110,7 +110,8 @@
     "after": [
       "Zobrazia sa len čísla, ktoré môžete používať. Ak žiadne nie sú, dialóg uvádza, že vlastník alebo správca organizácie pridáva telefónne čísla v <strong>Admin</strong> › <strong>Telefónne čísla</strong>.",
       "Osobné číslo otvorí zoznam jeho konverzácií označených <strong>Iba vy</strong>.",
-      "SMS na tímovom čísle sa platia z predplatených kreditov tímu. Váš server musí mať nastavené odosielanie textových správ; ak nie je, dialóg to povie."
+      "SMS na tímovom čísle sa platia z predplatených kreditov tímu. Váš server musí mať nastavené odosielanie textových správ; ak nie je, dialóg to povie.",
+      "Hovory na tímovom čísle sa platia z predplatených kreditov tímu a trvajú, kým ich tieto kredity pokryjú, najviac štyri hodiny. Keď sa kredity minú, volajúci asi minútu pred koncom počuje tri krátke pípnutia a potom sa agent rozlúči. Zoznam <strong>Hovory</strong> pri čísle ukáže <strong>Ukončené: minuli sa kredity</strong>."
     ]
   },
   "whatsapp": {

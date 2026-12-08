@@ -45,6 +45,7 @@ test('voice create passes the prepaid duration through without a ceiling of its 
   })
   assert.equal((await twilioCreateVoiceCall(context, { ...request, maxDurationSeconds: 7200 })).sid, callSid)
   await assert.rejects(twilioCreateVoiceCall(context, { ...request, maxDurationSeconds: 0 }))
+  await assert.rejects(twilioCreateVoiceCall(context, { ...request, maxDurationSeconds: 14_401 }))
 })
 
 test('voice create rejects foreign callbacks before dialing and mismatched receipts as uncertain', async () => {
@@ -156,7 +157,8 @@ test('active call duration update is bounded and never changes TwiML or SMS', as
   })
   assert.equal((await twilioLimitVoiceCall(context, { sid: callSid, from, to,
     maxDurationSeconds: 240 })).sid, callSid)
-  await assert.rejects(twilioLimitVoiceCall(context, { sid: callSid, from, to, maxDurationSeconds: 901 }))
+  // Calls run to their funded end, up to Twilio's own four-hour maximum.
+  await assert.rejects(twilioLimitVoiceCall(context, { sid: callSid, from, to, maxDurationSeconds: 14_401 }))
   await assert.rejects(twilioLimitVoiceCall(context, { sid: callSid, from, to: '+447700900999',
     maxDurationSeconds: 240 }), (error: unknown) => error instanceof SmsProviderError && error.uncertain)
 })

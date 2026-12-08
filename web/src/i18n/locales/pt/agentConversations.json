@@ -254,7 +254,8 @@
     "notes": [
       "O áudio em bruto do microfone e do altifalante é enviado diretamente para a OpenAI ou para a Google e nunca é guardado nem reencaminhado como áudio pelo Nessie.",
       "Os fragmentos da transcrição são guardados em lotes numerados segundo as permissões de transferência e a política de retenção da conversa.",
-      "Se a ligação cair antes da confirmação do último lote, o Nessie guarda o texto recebido e assinala o registo e o ficheiro como parciais."
+      "Se a ligação cair antes da confirmação do último lote, o Nessie guarda o texto recebido e assinala o registo e o ficheiro como parciais.",
+      "Uma chamada dura enquanto houver créditos para pagá-la. Se acabarem durante a chamada, ouvirá três bipes curtos cerca de um minuto antes do fim, o agente despede-se e o registo da chamada indica que os créditos acabaram."
     ]
   }
 }

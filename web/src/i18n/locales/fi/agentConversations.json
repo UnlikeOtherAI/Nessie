@@ -254,7 +254,8 @@
     "notes": [
       "Mikrofonin ja kaiuttimen raaka ääni kulkee suoraan OpenAI:lle tai Googlelle, eikä Nessie koskaan tallenna tai välitä sitä äänenä.",
       "Litteroinnin osat siirtyvät keskusteluun numeroiduissa erissä keskustelun lataus- ja säilytyskäytäntöjen mukaisesti.",
-      "Jos yhteys katkeaa ennen viimeisen erän kuittausta, Nessie säilyttää vastaanotetun tekstin ja merkitsee tallenteen sekä ladattavan tiedoston osittaiseksi."
+      "Jos yhteys katkeaa ennen viimeisen erän kuittausta, Nessie säilyttää vastaanotetun tekstin ja merkitsee tallenteen sekä ladattavan tiedoston osittaiseksi.",
+      "Puhelu kestää niin kauan kuin sen maksamiseen on krediittejä. Jos ne loppuvat kesken puhelun, kuulet noin minuuttia ennen loppua kolme lyhyttä piippausta, agentti hyvästelee ja puhelun tallenteessa kerrotaan, että krediitit loppuivat."
     ]
   }
 }

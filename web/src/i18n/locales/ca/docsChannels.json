@@ -110,7 +110,8 @@
     "after": [
       "Només es mostren els números que pots fer servir. Quan no n'hi ha cap, el diàleg diu que un propietari o administrador de l'organització afegeix números de telèfon a <strong>Admin</strong> › <strong>Números de telèfon</strong>.",
       "Un número personal obre una llista de les seves converses, marcades amb <strong>Només tu</strong>.",
-      "Els SMS d'un número d'equip es paguen amb els crèdits prepagats de l'equip. El teu servidor ha de tenir configurada la missatgeria SMS; si no ho està, el diàleg ho indica."
+      "Els SMS d'un número d'equip es paguen amb els crèdits prepagats de l'equip. El teu servidor ha de tenir configurada la missatgeria SMS; si no ho està, el diàleg ho indica.",
+      "Les trucades en un número de l’equip es paguen amb els crèdits de prepagament de l’equip i duren mentre aquests crèdits les cobreixin, fins a quatre hores. Si els crèdits s’acaben, qui truca sent tres xiulets curts aproximadament un minut abans del final i després l’agent s’acomiada. La llista <strong>Trucades</strong> del número mostra <strong>Finalitzada: s’han acabat els crèdits</strong>."
     ]
   },
   "whatsapp": {

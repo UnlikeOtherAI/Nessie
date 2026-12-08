@@ -254,7 +254,8 @@
     "notes": [
       "Ham mikrofon ve hoparlör sesi doğrudan OpenAI veya Google’a gönderilir; Nessie tarafından asla ses olarak saklanmaz veya aktarılmaz.",
       "Döküm parçaları numaralı paketler hâlinde iletilir ve konuşmanın indirme ile saklama kurallarına uyar.",
-      "Son paket onaylanmadan bağlantı kesilirse Nessie alınan metni korur ve kaydı ile dosyayı kısmi olarak işaretler."
+      "Son paket onaylanmadan bağlantı kesilirse Nessie alınan metni korur ve kaydı ile dosyayı kısmi olarak işaretler.",
+      "Bir arama, ödemesini karşılayacak kredi olduğu sürece devam eder. Arama sırasında kredi biterse, sonundan yaklaşık bir dakika önce üç kısa bip sesi duyarsınız, ajan vedalaşır ve arama kaydında kredinin bittiği belirtilir."
     ]
   }
 }

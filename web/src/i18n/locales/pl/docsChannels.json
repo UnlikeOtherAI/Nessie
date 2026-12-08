@@ -110,7 +110,8 @@
     "after": [
       "Wyświetlane są tylko numery, których możesz używać. Gdy ich nie ma, okno informuje, że właściciel lub administrator organizacji dodaje numery telefonów w <strong>Administracja</strong> › <strong>Numery telefonów</strong>.",
       "Osobisty numer otwiera listę jego rozmów, oznaczonych jako <strong>Tylko ty</strong>.",
-      "SMS-y na numerze zespołu są opłacane z przedpłaconych kredytów zespołu. Twój serwer musi mieć skonfigurowane wysyłanie wiadomości tekstowych; jeśli nie ma, okno o tym informuje."
+      "SMS-y na numerze zespołu są opłacane z przedpłaconych kredytów zespołu. Twój serwer musi mieć skonfigurowane wysyłanie wiadomości tekstowych; jeśli nie ma, okno o tym informuje.",
+      "Połączenia na numerze zespołu są opłacane z przedpłaconych kredytów zespołu i trwają, dopóki te kredyty je pokrywają, maksymalnie cztery godziny. Gdy kredyty się skończą, dzwoniący mniej więcej minutę przed końcem usłyszy trzy krótkie sygnały, a potem agent się pożegna. Lista <strong>Połączenia</strong> numeru pokaże <strong>Zakończono: skończyły się kredyty</strong>."
     ]
   },
   "whatsapp": {

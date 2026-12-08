@@ -108,6 +108,22 @@ test('createOpenAiLiveSession exchanges browser SDP via Ledger and exposes zero 
   assert.equal('clientSecret' in session, false)
 })
 
+const refusedSession = (status: number, body: unknown) => createOpenAiLiveSession({
+  actorContext, ledgerIdentity: identity, env, callId: 'call-2', deviceId: 'device-1',
+  model: OPENAI_DEFAULT_MODEL, voice: 'marin', instructions: 'Speak.', inputItems: [],
+  sdp: 'v=0\r\n', maxDurationSeconds: 900,
+  fetchImpl: (async () => jsonResponse(body, status)) as never,
+})
+
+test('only an empty prepaid balance reads as credits running out, not Ledger budget refusals', async () => {
+  await assert.rejects(refusedSession(402, { message: 'Prepaid credit exhausted', code: 'PREPAID_CREDIT_EXHAUSTED' }),
+    (error: unknown) => error instanceof LedgerVoiceError && error.code === 'VOICE_CREDITS_EXHAUSTED'
+      && error.status === 402)
+  await assert.rejects(refusedSession(402, { message: 'OpenAI Live daily budget has insufficient unreserved capacity' }),
+    (error: unknown) => error instanceof LedgerVoiceError && error.code === 'VOICE_LEDGER_REJECTED'
+      && error.status === 402)
+})
+
 test('relayOpenAiLiveUsage and hangupOpenAiLiveSession target GPT-Live endpoints with encoded session ids', async () => {
   const calls: Array<{ url: string; body: Record<string, unknown> }> = []
 

@@ -110,7 +110,8 @@
     "after": [
       "Es werden nur Nummern aufgelistet, die Sie verwenden dürfen. Gibt es keine, weist der Dialog darauf hin, dass ein Inhaber oder Administrator der Organisation Telefonnummern unter <strong>Admin</strong> › <strong>Telefonnummern</strong> hinzufügt.",
       "Eine persönliche Nummer öffnet eine Liste ihrer Unterhaltungen, markiert mit <strong>Nur Sie</strong>.",
-      "Textnachrichten über eine Team-Nummer werden aus dem Prepaid-Guthaben des Teams bezahlt. Auf Ihrem Server muss das Versenden von Textnachrichten eingerichtet sein; ist es nicht eingerichtet, weist der Dialog darauf hin."
+      "Textnachrichten über eine Team-Nummer werden aus dem Prepaid-Guthaben des Teams bezahlt. Auf Ihrem Server muss das Versenden von Textnachrichten eingerichtet sein; ist es nicht eingerichtet, weist der Dialog darauf hin.",
+      "Anrufe über eine Team-Nummer werden aus dem Prepaid-Guthaben des Teams bezahlt und dauern, solange dieses Guthaben reicht, höchstens vier Stunden. Ist das Guthaben aufgebraucht, hört der Anrufer etwa eine Minute vor dem Ende drei kurze Pieptöne, dann verabschiedet sich der Agent. Die Liste <strong>Anrufe</strong> der Nummer zeigt <strong>Beendet: Guthaben aufgebraucht</strong>."
     ]
   },
   "whatsapp": {

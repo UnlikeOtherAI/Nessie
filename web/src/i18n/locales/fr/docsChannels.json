@@ -110,7 +110,8 @@
     "after": [
       "Seuls les numéros que vous pouvez utiliser sont listés. S’il n’y en a aucun, la fenêtre indique qu’un propriétaire ou un administrateur de l’organisation ajoute des numéros de téléphone sous <strong>Admin</strong> › <strong>Numéros de téléphone</strong>.",
       "Un numéro personnel ouvre la liste de ses conversations, marquées <strong>Vous uniquement</strong>.",
-      "Les SMS sur un numéro d’équipe sont payés avec les crédits prépayés de l’équipe. Votre serveur doit avoir la messagerie SMS configurée ; sinon, la fenêtre le signale."
+      "Les SMS sur un numéro d’équipe sont payés avec les crédits prépayés de l’équipe. Votre serveur doit avoir la messagerie SMS configurée ; sinon, la fenêtre le signale.",
+      "Les appels sur un numéro d’équipe sont payés avec les crédits prépayés de l’équipe et durent tant que ces crédits les couvrent, quatre heures au plus. Si les crédits s’épuisent, l’appelant entend trois bips courts environ une minute avant la fin, puis l’agent dit au revoir. La liste <strong>Appels</strong> du numéro affiche <strong>Terminé : crédits épuisés</strong>."
     ]
   },
   "whatsapp": {

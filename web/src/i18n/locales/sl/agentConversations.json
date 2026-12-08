@@ -254,7 +254,8 @@
     "notes": [
       "Surovi zvok mikrofona in zvočnika gre neposredno k OpenAI ali Google ter se v Nessie nikoli ne shranjuje ali posreduje kot zvok.",
       "Deli prepisa prihajajo v oštevilčenih paketih in sledijo dovoljenjem za prenos ter pravilom hrambe pogovora.",
-      "Če povezava pade pred potrditvijo zadnjega paketa, Nessie ohrani prejeto besedilo in označi zapis ter datoteko kot delna."
+      "Če povezava pade pred potrditvijo zadnjega paketa, Nessie ohrani prejeto besedilo in označi zapis ter datoteko kot delna.",
+      "Klic traja, dokler je dovolj dobroimetja za plačilo. Če med klicem poide, približno minuto pred koncem zaslišite tri kratke piske, agent se poslovi, zapis klica pa navede, da je dobroimetje pošlo."
     ]
   }
 }
