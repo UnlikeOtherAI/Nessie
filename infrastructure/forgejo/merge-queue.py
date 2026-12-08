@@ -397,7 +397,13 @@ class Queue:
     def start(self, main, ready, now):
         batch = plan(ready, self.state.get("limit"))
         verified = self.state.get("verified") == main
-        if not batch and (verified or self.state.get("unverifiable") == main):
+        failed = self.state.get("unverifiable") == main
+        # A main no run has checked yet goes first and alone: it is what
+        # production deploys. Pull requests follow once it passed, or in full on
+        # top of it once it failed, so that a repair can merge.
+        if not verified and not failed:
+            batch = []
+        if not batch and (verified or failed):
             return
         # One candidate at a time: both branches share a concurrency group, and
         # the job selector only runs a queue branch's current commit.

@@ -240,8 +240,12 @@ class Journey(unittest.TestCase):
         self.forgejo = FakeForgejo([pull(1), pull(2), stacked])
         self.repository = FakeRepository()
         self.tick()
-        # Main's tip has no verified run yet, so the first candidate runs every check.
-        self.assertEqual((self.members(), self.state["candidate"]["branch"]), ([1, 2], "queue/full"))
+        # Main's tip has no checked run yet, so it is checked first, alone and in full.
+        self.assertEqual((self.members(), self.state["candidate"]["branch"]), ([], "queue/full"))
+        self.finish(1)
+        self.tick()
+        self.tick()
+        self.assertEqual((self.members(), self.state["candidate"]["branch"]), ([1, 2], "queue/main"))
         self.tick()
         self.assertEqual(self.repository.rev("refs/heads/main"), "main0")
         self.finish(1)
@@ -254,6 +258,7 @@ class Journey(unittest.TestCase):
         self.assertIn(("delete at head1", "t3/change-1"), self.repository.pushes)
         self.assertNotIn("t3/change-2", [branch for _, branch in self.repository.pushes])
         self.forgejo.pulls.append(pull(4))
+        self.clock += 300  # GitHub is tried again five minutes after the copy of the first verified main
         self.tick()
         self.assertIn(("merge2", "github"), self.repository.pushes)
         # Main is verified now: the next candidate checks only what it changes.
@@ -265,11 +270,12 @@ class Journey(unittest.TestCase):
     def test_a_held_candidate_is_picked_up_again_with_the_run_it_already_has(self):
         self.forgejo = FakeForgejo([pull(1), pull(2, labels=("hold",))])
         self.repository = FakeRepository()
+        self.state["verified"] = "main0"
         self.tick()
         self.forgejo.label(1, "hold", True)
         self.tick()
         self.assertIsNone(self.state["candidate"])
-        self.assertEqual(self.repository.rev("refs/queue/full"), "merge1")
+        self.assertEqual(self.repository.rev("refs/queue/main"), "merge1")
         self.forgejo.label(1, "hold", False)
         self.tick()
         self.assertEqual((self.members(), self.repository.composed), ([1], 1))
@@ -338,7 +344,25 @@ class Journey(unittest.TestCase):
         self.tick()
         self.assertEqual((self.state["verified"], self.repository.rev("refs/heads/main")), ("main0", "main1"))
         self.tick()
-        self.assertEqual((self.members(), self.state["candidate"]["base"]), ([1], "main1"))
+        # The newer main has no run of its own yet, so it goes before the pull request too.
+        self.assertEqual((self.members(), self.state["candidate"]["sha"]), ([], "main1"))
+
+    def test_an_unchecked_main_goes_first_and_a_main_that_failed_lets_a_repair_through(self):
+        self.forgejo = FakeForgejo([pull(1)])
+        self.repository = FakeRepository()
+        self.tick()
+        self.assertEqual((self.members(), self.state["candidate"]["sha"]), ([], "main0"))
+        self.finish(2, ["Lint"])
+        self.tick()
+        self.tick()
+        # Main failed its own run. The pull request, here its repair, is checked on top of it in full.
+        self.assertEqual((self.members(), self.state["candidate"]["branch"]), ([1], "queue/full"))
+        self.finish(1)
+        self.tick()
+        self.assertEqual((self.repository.rev("refs/heads/main"), self.state["verified"]), ("merge1", "merge1"))
+        self.forgejo.pulls.append(pull(2))
+        self.tick()
+        self.assertEqual((self.members(), self.state["candidate"]["branch"]), ([2], "queue/main"))
 
     def test_main_moves_only_after_production_finished_deploying_the_main_before_it(self):
         self.forgejo = FakeForgejo([pull(1)])
@@ -404,9 +428,10 @@ class Journey(unittest.TestCase):
         self.assertEqual(self.state["unverifiable"], "hotfix")
 
 
-    def test_a_failure_on_an_unverified_main_is_checked_again_once_main_passes(self):
+    def test_a_failure_on_a_main_that_fails_its_own_checks_is_checked_again_once_main_passes(self):
         self.forgejo = FakeForgejo([pull(1, labels=["priority"]), pull(2)])
         self.repository = FakeRepository()
+        self.state["unverifiable"] = "main0"
         self.tick()
         self.assertEqual((self.members(), self.state["candidate"]["branch"]), ([1], "queue/full"))
         self.finish(2, ["Test"])
