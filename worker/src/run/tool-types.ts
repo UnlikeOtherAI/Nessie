@@ -73,6 +73,8 @@ export type AgenticToolResult = {
   pendingInput?: AgentCardSuspension
   /** Present only when the tool rejected its structured arguments. */
   failureKind?: 'invalid_arguments'
+  /** What the call created, changed or did not find, for the run's work log; from the tool's own result. */
+  workReceipts?: import('./execute/run-work-state.js').WorkReceiptDraft[]
   /**
    * The images the call returned, as the attachments that hold them — refs,
    * never bytes. The loop shows them to the model in one turn after the batch

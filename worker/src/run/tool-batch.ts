@@ -42,6 +42,8 @@ export type ExecutedToolResult = {
   toolName?: string
   /** See `AgenticToolResult.watch`: read by the loop detector after the call. */
   watch?: WatchReport
+  /** See `AgenticToolResult.workReceipts`. */
+  workReceipts?: import('./execute/run-work-state.js').WorkReceiptDraft[]
 }
 
 // Both callbacks end with the provider's id for the call, which is what pairs

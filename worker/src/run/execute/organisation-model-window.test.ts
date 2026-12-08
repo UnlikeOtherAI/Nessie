@@ -34,9 +34,9 @@ const catalog = (maxInputTokens: unknown) => Response.json({ data: [
 
 const triggerFor = (context: RunContext): number => buildContextPlan({
   model: context.agent.model, contextWindowTokens: context.run.modelContextWindowTokens, toolSchemaTokens: 0,
-}).triggerTokens
+}).windowTokens
 
-const tableTrigger = buildContextPlan({ model: 'gpt-6.1-sol', toolSchemaTokens: 0 }).triggerTokens
+const tableTrigger = buildContextPlan({ model: 'gpt-6.1-sol', toolSchemaTokens: 0 }).windowTokens
 
 test('the input limit Ledger publishes wins over the worker table', async (t) => {
   const fetch = globalThis.fetch

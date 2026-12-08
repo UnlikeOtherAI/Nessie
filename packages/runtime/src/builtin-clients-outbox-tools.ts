@@ -91,7 +91,9 @@ export const OUTBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + `${OUTBOX_LIMITS.smsBodyCharacters} characters. \`sendAt\` only suggests a time. A message to an address `
       + 'the request already holds needs a distinct intentId for a deliberate additional send. Returns the request id and what was added, left out as a '
       + 'duplicate, or refused and why. The conversation gets a card saying the messages wait in the Outbox, '
-      + 'so do not announce that again.' + EMAIL_REVIEW_MEDIA_GUIDANCE,
+      + 'so do not announce that again. Prepare each message as soon as it is written: what you prepared stays '
+      + 'in your work log when your working context is condensed, and a message not yet prepared does not.'
+      + EMAIL_REVIEW_MEDIA_GUIDANCE,
     id: CLIENTS_MESSAGE_PREPARE_TOOL_ID,
     label: 'Prepare Client Messages',
     parameters: {

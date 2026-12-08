@@ -72,5 +72,5 @@ export const searchCatalogOperations = (
   if (!page.length && next < ranked.length) {
     return { success: false, correctable: true, output: 'This operation index entry exceeds the result budget.' }
   }
-  return { success: true, output: JSON.stringify(envelope(next)) }
+  return { success: true, output: JSON.stringify(envelope(next)), matchCount: ranked.length }
 }

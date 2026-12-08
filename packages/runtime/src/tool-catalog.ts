@@ -48,6 +48,8 @@ export type ToolCatalogResult = {
   correctable?: true
   /** Authorized discovery metadata returned by a correctable selection refusal. */
   selectionError?: CatalogSelectionError
+  /** A search's count of granted operations that matched, so a caller can tell a miss without reading its text. */
+  matchCount?: number
 }
 
 export type ToolCatalogSnapshot = {
@@ -65,13 +67,21 @@ export const TOOL_CATALOG_NAME = 'tool_catalog'
  * (inline and task workers never hold it), always active beside the gateway.
  */
 export const CAPABILITY_USE_TOOL_ID = 'capability_use'
+/**
+ * The run's own plan, work log and working context. Where a run has one, it is
+ * always active and never released, whatever its other switches say.
+ */
+export const CONTEXT_VIEW_TOOL_ID = 'context_view'
+/** Active from the start beside the gateway and never released to make room. */
+const ALWAYS_ACTIVE_IDS: readonly string[] = [CAPABILITY_USE_TOOL_ID, CONTEXT_VIEW_TOOL_ID,
+  ...ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS]
 
 const compare = (left: string, right: string): number => left < right ? -1 : left > right ? 1 : 0
 const size = jsonBytes
 const RESULT_BUDGET_BYTES = 8_000
 /** Directory text the prompt carries; past it briefs shorten, then only IDs remain, and `list` pages the rest. */
 const DIRECTORY_BYTES = 24_000
-const pinned = (id: string): boolean => id === CAPABILITY_USE_TOOL_ID || ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS.has(id)
+const pinned = (id: string): boolean => ALWAYS_ACTIVE_IDS.includes(id)
 const LOAD_NEEDS_SELECTION = 'Name what to load: operationIds from a capability guide, '
   + 'or a groupId to load that whole group.'
 const GUIDE_CHUNK_BYTES = 1_500
@@ -168,7 +178,7 @@ export class ToolCatalog {
         ...(this.capabilities.get(operation.capabilityId) ?? []), operation,
       ])
     }
-    for (const id of [CAPABILITY_USE_TOOL_ID, ...ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS]) {
+    for (const id of ALWAYS_ACTIVE_IDS) {
       if (this.operations.has(id)) this.active.add(id)
     }
     this.gateway = this.buildGateway([...this.operations.values()])
@@ -246,7 +256,7 @@ export class ToolCatalog {
       this.capabilities.set(operation.capabilityId,
         [...(this.capabilities.get(operation.capabilityId) ?? []), operation])
     }
-    for (const id of [CAPABILITY_USE_TOOL_ID, ...ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS]) {
+    for (const id of ALWAYS_ACTIVE_IDS) {
       if (this.operations.has(id)) this.active.add(id)
     }
     this.refreshRevision()
@@ -302,7 +312,7 @@ export class ToolCatalog {
   /** A resume rechecks availability by constructing a fresh catalog first; what fits the room returns. */
   restore(ids: readonly string[]): void {
     this.active.clear()
-    for (const id of [CAPABILITY_USE_TOOL_ID, ...ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS]) {
+    for (const id of ALWAYS_ACTIVE_IDS) {
       if (this.operations.has(id)) this.active.add(id)
     }
     for (const id of ids) {
@@ -414,9 +424,8 @@ export class ToolCatalog {
         return this.load(group)
       }
       if (action === 'release') {
-        // The door stays active: it is part of the gateway, not a loaded selection.
-        const released = ids.filter((id) => id !== CAPABILITY_USE_TOOL_ID
-          && !ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS.has(id))
+        // The door, the working context and scheduling stay active: never a released selection.
+        const released = ids.filter((id) => !pinned(id))
         for (const id of released) this.active.delete(id)
         const state = this.snapshot()
         const receipt = { released, activeIds: state.activeIds, revision: state.revision }

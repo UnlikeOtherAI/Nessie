@@ -236,15 +236,18 @@ export const prepareWindDownHandover = async (
 
 // Member-visible copy for a paused run, appended to (or standing in for) its
 // partial answer. Units of work only, like every stop notice.
-export const buildPauseStopNotice = (hadPartialText: boolean, continuable: boolean): AgentRunNotice => ({
-  version: 1, key: 'paused', partial: hadPartialText, continuable,
+export const buildPauseStopNotice = (hadPartialText: boolean, continuable: boolean,
+  reason?: 'no_progress'): AgentRunNotice => ({
+  version: 1, key: 'paused', partial: hadPartialText, continuable, ...(reason ? { reason } : {}),
 })
 
 /**
  * A run a person paused (`POST /api/runs/:id/pause`): the wind-down handover
  * with reason `paused` — a checkpoint whose note a Continue press or a reply
  * resumes — its `run.paused` event saying who asked and when, and the notice
- * stamped `runStop` so the admin offers Continue on it.
+ * stamped `runStop` so the admin offers Continue on it. A run that paused
+ * itself after condensations with nothing new saved takes the same handover
+ * with `reason: 'no_progress'`; no automatic continuation restarts it.
  */
 export const prepareRunPause = async (
   deps: ExecutionDependencies,
@@ -259,6 +262,7 @@ export const prepareRunPause = async (
     priorGeneration: number
   },
 ): Promise<{ notice: AgentRunNotice; runStopMetadata: RunStopPlan['runStopMetadata'] }> => {
+  const reason = input.loopResult.pauseReason
   const handover = await prepareWindDownHandover(deps, payload, context, { ...input, reason: 'paused' })
   const request = await deps.prisma.run.findUnique({
     where: { id: context.run.id },
@@ -272,8 +276,9 @@ export const prepareRunPause = async (
         costCents: input.loopResult.totalCostCents,
         hadPartialText: input.hadPartialText,
         iterations: input.loopResult.iterations,
-        pauseRequestedAt: request?.pauseRequestedAt?.toISOString() ?? null,
-        pausedByUserId: request?.pauseRequestedByUserId ?? null,
+        pauseRequestedAt: reason ? null : request?.pauseRequestedAt?.toISOString() ?? null,
+        pausedByUserId: reason ? null : request?.pauseRequestedByUserId ?? null,
+        ...(reason ? { reason } : {}),
         tokensUsed: input.loopResult.totalTokensUsed,
         toolCallsUsed: input.loopResult.toolCallsUsed,
         wallclockMs: input.loopResult.wallclockMs,
@@ -281,10 +286,11 @@ export const prepareRunPause = async (
       taskId: context.task.id,
     },
   })
+  const notice = buildPauseStopNotice(input.hadPartialText, handover !== null, reason)
   return {
-    notice: buildPauseStopNotice(input.hadPartialText, handover !== null),
+    notice,
     runStopMetadata: { ...(handover ?? { continuable: false, runId: context.run.id, stopReason: 'paused' }),
-      notice: buildPauseStopNotice(input.hadPartialText, handover !== null) },
+      notice },
   }
 }
 

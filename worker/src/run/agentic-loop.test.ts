@@ -133,7 +133,9 @@ test('compaction runs between iterations and its spend joins the run totals', as
       sink.push({ usage: { totalTokens: 25 } } as unknown as InferenceResult['invocations'][number])
       return [...system, { content: 'compacted work notes', role: 'system' }]
     },
-    contextPlan: { availableTokens: 1_000, targetTokens: 600, triggerTokens: 800 },
+    // The save line sits at 4,000 tokens; one bulky result passes it.
+    contextPlan: { availableTokens: 1_000, targetTokens: 600, windowTokens: 10_000, answerReserveTokens: 0,
+      reservedInstructionTokens: 0 },
     executeTool: async () => ({ inputSummary: 'big', output: bulky, success: true }),
     initialMessages: initial,
     invocationSink: sink,

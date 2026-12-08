@@ -1449,6 +1449,7 @@
     "continueEmpty": "Antworten Sie, damit ich es erneut versuche, möglichst mit einer enger gefassten Anfrage.",
     "pausePartial": "⏸️ Dieser Lauf wurde hier pausiert. Die obige Antwort ist daher möglicherweise unvollständig. {{continuation}}",
     "pauseEmpty": "⏸️ Dieser Lauf wurde pausiert, bevor er eine Antwort erstellt hat. {{continuation}}",
+    "pauseNoProgress": "⏸️ Ich habe diesen Lauf pausiert: Mein Arbeitskontext wurde dreimal hintereinander verdichtet, ohne dass etwas Neues gespeichert wurde (keine vorbereitete Nachricht, kein erledigter Planschritt und keine neu gelesene Seite). {{continuation}}",
     "pauseContinue": "Antworten Sie oder wählen Sie „Fortsetzen“, um an der unterbrochenen Stelle weiterzumachen.",
     "pauseRestart": "Die unterbrochene Stelle konnte nicht gespeichert werden. Antworten Sie, damit ich neu beginne.",
     "cancelPartial": "⚠️ Dieser Lauf wurde abgebrochen. Die obige Antwort ist möglicherweise unvollständig. Senden Sie eine neue Nachricht, um fortzufahren.",

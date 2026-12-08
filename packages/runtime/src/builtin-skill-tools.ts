@@ -1,4 +1,5 @@
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
+import { REPEAT_READ_FRESH_PROPERTY, repeatReadSentence } from './builtin-repeat-reads.js'
 
 export const PLATFORM_SKILL_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
@@ -19,9 +20,11 @@ export const PLATFORM_SKILL_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     description: 'Open SKILL.md or a bundle-relative reference path from a published skill. '
       + 'Returns a JSON receipt header followed by bounded Markdown. Continue with releaseId, versionId and nextOffset; '
       + 'use the same releaseId for referenced documents. Only explicit relative paths inside this bundle are allowed. '
-      + 'Guidance never grants tools, permissions, credentials or access to tenant data.',
+      + 'Guidance never grants tools, permissions, credentials or access to tenant data.'
+      + repeatReadSentence('Reading the same page'),
     parameters: { type: 'object', properties: {
       skillId: { type: 'string', description: 'Skill id from skills_list' },
+      ...REPEAT_READ_FRESH_PROPERTY,
       path: { type: 'string', description: 'Bundle-relative Markdown path, default SKILL.md' },
       releaseId: { type: 'string', description: 'Exact published bundle revision; required for continuation' },
       versionId: { type: 'string', description: 'Exact document revision; required for continuation' },

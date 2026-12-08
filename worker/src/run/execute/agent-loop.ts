@@ -12,11 +12,12 @@ import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { runAgenticLoop, type LoopResult } from '../agentic-loop.js'
 import { reviewDiscovery } from './discovery-review.js'
 import { createRunLoopLifecycle } from './run-loop-lifecycle.js'
-import { buildContextPlan } from '../context-window.js'
+import { buildContextPlan, inputCapacityTokens } from '../context-window.js'
+import { noteInputBound } from './utility-model.js'
 import { createRunToolCatalog, launchedExecutorOperationIds, restoreRunCatalog } from '../tool-catalog-adapter.js'
-import { computerCatalogArguments, createLocalProgramRun, isLocalProgramInspection,
-  localProgramTimingName } from '../local-program-catalog.js'
-import { isConnectorGuidePage, recordMcpGuidePageSources, recordMcpLoadedSources } from '../mcp-disclosure.js'
+import { createLocalProgramRun, isLocalProgramInspection, localProgramTimingName } from '../local-program-catalog.js'
+import { recordMcpGuidePageSources, recordMcpLoadedSources } from '../mcp-disclosure.js'
+import { runCatalogAction } from './catalog-tool-call.js'
 import { createInlineWorkerExecutor, isInlineWorkerTool } from './inline-workers.js'
 import { meterDelegationInlineTool } from '../delegation/inference.js'
 import { summarizeToolInput } from '../tool-util.js'
@@ -141,6 +142,8 @@ export const runExecutionAgentLoop = async (
     runId: context.run.id,
   })
 
+  // A catalog search that finds nothing granted lists what the run has, once.
+  const catalogMissListed = { value: false }
   const contextPlan = buildContextPlan({
     reservedInstructionTokens: PRODUCT_AWARENESS_TOKEN_RESERVE,
     model: context.agent.model,
@@ -317,23 +320,8 @@ export const runExecutionAgentLoop = async (
           typeof args.cursor === 'number' ? args.cursor : 0, args.query, boundedSignal)
         return { inputSummary: summarizeToolInput(args), ...result }
       }
-      const { loaded, ...result } = catalog.execute(computerCatalogArguments(args))
-      if (result.selectionError || (result.success && (args.action === 'search'
-        || (args.action === 'open' && isConnectorGuidePage(args.capabilityId))))) {
-        await recordMcpGuidePageSources(deps.prisma, context.consumedSources,
-          input.mcpToolset.entries, result.output, context.channel)
-      }
-      if (input.catalogGuideSourceUserId && ((result.success && args.action === 'open'
-        && args.capabilityId === 'agent-design') || [...(result.selectionError?.matches ?? []),
-        ...(result.selectionError?.availableChildren ?? [])].some((entry) => entry.capabilityId === 'agent-design'))) {
-        context.consumedSources?.add({ scopeType: 'user', scopeId: input.catalogGuideSourceUserId })
-      }
-      // What the catalog loaded, a whole group included — not what the model named.
-      if (loaded) {
-        await recordMcpLoadedSources(deps.prisma, context.consumedSources, input.mcpToolset.entries, loaded,
-          context.channel)
-      }
-      return { inputSummary: summarizeToolInput(args), ...result }
+      return runCatalogAction({ prisma: deps.prisma, context, catalog, mcpEntries: input.mcpToolset.entries,
+        catalogGuideSourceUserId: input.catalogGuideSourceUserId, args, missListed: catalogMissListed })
     }
     if (toolName === 'react') {
       input.onReacted?.()
@@ -407,7 +395,7 @@ export const runExecutionAgentLoop = async (
   }, dispatch)
 
   const recoveredMessages = input.recoverDurableView ? await workingContext.restore() : null
-  const retainedEffects = retainRunToolEvidence(deps, context, effects)
+  const retainedEffects = retainRunToolEvidence(deps, context, effects, workingContext.workLog)
   // A pressed card button's prepared call runs before the model is asked anything.
   const loopResult = await runAgenticLoop({
     ...preparedLoopInput(prepared, input.inference.decide),
@@ -425,6 +413,7 @@ export const runExecutionAgentLoop = async (
     ...(input.resumeInstruction ? { resumeInstruction: input.resumeInstruction } : {}),
     contextPlan,
     contextController: { prepare: workingContext.prepare, captureTerminal: workingContext.captureTerminal,
+      workLog: workingContext.workLog,
       maintain: (messages, targetTokens) =>
       workingContext.maintain(messages, targetTokens, async prompt => {
         const result = await input.inference.runUtility([{ role: 'user', content: prompt }], [])
@@ -434,7 +423,7 @@ export const runExecutionAgentLoop = async (
         const result = await input.inference.runMain(messages, [], { stream: false })
         input.invocationSink.push(...result.invocations)
         return result.outputText
-      }) },
+      }, noteInputBound(input.inference.utilityContextWindowTokens)) },
     contextPlanForTools: (schemaTokens) => buildContextPlan({
       reservedInstructionTokens: PRODUCT_AWARENESS_TOKEN_RESERVE,
       model: context.agent.model, toolSchemaTokens: schemaTokens,
@@ -461,11 +450,9 @@ export const runExecutionAgentLoop = async (
     // The run's tool images are read in only here, per call, from references.
     runInference: async (messages, _captured, options, snapshot) => {
       const active = snapshot ?? catalog.snapshot()
-      await workingContext.assertCapacity(buildContextPlan({ model: context.agent.model,
-        reservedInstructionTokens: PRODUCT_AWARENESS_TOKEN_RESERVE,
-        contextWindowTokens: context.run.modelContextWindowTokens,
-        outputReserveTokens: context.run.modelMaxOutputTokens,
-          toolSchemaTokens: active.schemaTokens }).availableTokens, 0)
+      // The real window less the answer room; an estimate past it condenses and retries like an overflow.
+      await workingContext.assertCapacity(inputCapacityTokens(contextPlan) - PRODUCT_AWARENESS_TOKEN_RESERVE,
+        options?.noTools ? 0 : active.schemaTokens)
       const access = await refreshProductAccess({ agent: context.agent, conversation: context.channel,
         catalog, mcpToolset: input.mcpToolset, executorToolset: input.executorToolset,
         selectedOperationIds: input.selectedOperationIds })

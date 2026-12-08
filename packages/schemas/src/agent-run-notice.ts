@@ -11,7 +11,9 @@ export const AgentRunNoticeSchema = z.discriminatedUnion('key', [
   // Only `token_limit` is still written. The other reasons and this flag are read from older messages.
   rootInputAllowanceDenied: z.boolean().optional(), continuation: z.enum(['auto', 'reply', 'none']),
   part: z.number().optional() }),
-  z.object({ ...envelope, key: z.literal('paused'), continuable: z.boolean() }),
+  // `no_progress`: the run paused itself after condensations with nothing new saved.
+  z.object({ ...envelope, key: z.literal('paused'), continuable: z.boolean(),
+    reason: z.literal('no_progress').optional() }),
   z.object({ ...envelope, key: z.literal('cancelled') }),
   z.object({ ...envelope, key: z.literal('approval_tool'), toolName: z.string() }),
   z.object({ ...envelope, key: z.literal('email_review_closed'), outcome: z.literal('expired') }),

@@ -47,6 +47,11 @@ export type RunInference = {
   }
   /** The lane every call of this run takes; the completion review's form follows it. */
   lane: WorkerModelSnapshot['lane']
+  /**
+   * The window of the model `runUtility` calls (the Low tier, or the run's own
+   * model): a condensation bounds its note prompt to it.
+   */
+  utilityContextWindowTokens?: number
   workerModelSnapshot: WorkerModelSnapshot
   /** True when the current main turn already streamed text to the thread. */
   consumeStreamedFlag: () => boolean

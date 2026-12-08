@@ -5,16 +5,10 @@ import type { InvocationRecord, ProviderToolCall } from '@nessie/runtime'
 import { redactDetectedSecrets } from '@nessie/schemas'
 import { resolveLoopCompletion } from './loop-completion.js'
 import { redactMessageContent } from './message-redaction.js'
-import { appendClosedToolExchange, createLoopContextMaintenance, createLoopTranscript,
-  persistMachineWaitContext, persistLoopTerminalContext }
+import { appendClosedToolExchange, createLoopTranscript, persistMachineWaitContext, persistLoopTerminalContext }
   from './loop-working-context.js'
-import {
-  createDrainGate,
-  createToolExecutionRecorder,
-  restoreCompactionGovernor,
-  type DrainGate,
-  type LoopResumeState,
-} from './loop-resume.js'
+import { createLoopContextPressure } from './loop-context-pressure.js'
+import { createDrainGate, createToolExecutionRecorder, type DrainGate, type LoopResumeState } from './loop-resume.js'
 import { createRetryBudget } from './error-classification.js'
 import { callInferenceWithRetry } from './inference-retry.js'
 import { estimateToolSchemaTokens } from './context-management.js'
@@ -26,7 +20,7 @@ import {
   type BudgetExhaustionReason,
   type SpendTotals,
 } from './loop-budget.js'
-import { buildContextPlan, createCompactionGovernor } from './context-window.js'
+import { buildContextPlan } from './context-window.js'
 import { ToolCircuitBreaker } from './circuit-breaker.js'
 import { restoreLoopCounts } from './tool-loop-detection.js'
 import {
@@ -67,8 +61,6 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
   circuitBreaker.restore(resume?.toolFailureCounts ?? {})
   let contextPlan = input.contextPlan
     ?? buildContextPlan({ model: null, toolSchemaTokens: initialToolSchemaTokens })
-  const compactionGovernor = createCompactionGovernor(contextPlan)
-  if (resume) restoreCompactionGovernor(compactionGovernor, resume)
 
   let iterations = resume?.iterations ?? 0
   // The streak is not checkpointed: a resumed run starts it again, which costs three reviews at most.
@@ -146,6 +138,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     toolMs: totalToolMs,
     toolResults: toolRecorder.recorded(),
     woundDown,
+    ...pressure.snapshot(),
   })
   const checkpoint = async (): Promise<void> => {
     await callbacks.onCheckpoint?.(snapshot())
@@ -193,7 +186,8 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
   // wins. The caller turns the exit into a checkpointed handover (`run-stop.ts`).
   const pauseRequested = async (): Promise<boolean> =>
     input.checkPaused ? input.checkPaused() : false
-  const paused = async (): Promise<LoopResult> => ({ ...await finish(null), paused: true })
+  const paused = async (reason?: 'no_progress'): Promise<LoopResult> =>
+    ({ ...await finish(null), paused: true, ...(reason ? { pauseReason: reason } : {}) })
 
   const stop = async (reason: BudgetExhaustionReason): Promise<LoopResult> => {
     await callbacks.onBudgetExhausted(reason)
@@ -210,10 +204,9 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     throw error
   }
 
-  const maintainContext = createLoopContextMaintenance(input, {
-    messages, governor: compactionGovernor, getPlan: () => contextPlan,
+  const pressure = createLoopContextPressure(input, {
+    messages, getPlan: () => contextPlan, checkpoint, resume,
     recordAttempt: iteration => { compactionAttempts += 1; compactionLastIteration = iteration },
-    checkpoint,
   })
 
   while (true) {
@@ -297,8 +290,10 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         messages.splice(0, messages.length, ...prepared)
         await checkpoint()
       }
-      const maintained = await maintainContext(iterations).then(() => null, interruptedExit)
-      if (maintained) return maintained.exit
+      const stalled = await pressure.beforeInference(iterations, toolSchemaTokens,
+        (toolSnapshot?.descriptors ?? input.tools).map(tool => tool.toolName)).catch(interruptedExit)
+      if (typeof stalled === 'object') return stalled.exit
+      if (stalled) return paused('no_progress')
       // Utility compaction is metered inference. Even a failed compaction call
       // may have usage in the shared sink, so re-check every budget dimension
       // before allowing the main model call.
@@ -322,12 +317,10 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         && (currentAdmission.requestedOutputTokens !== 0 || !budgetRecoveryAttempted)
         && compactionLastIteration !== iterations) {
         if (currentAdmission.requestedOutputTokens === 0) budgetRecoveryAttempted = true
-        const recovered = await maintainContext(
-          iterations,
-          true,
-          currentAdmission.compactionTargetTokens ?? contextPlan.targetTokens,
-        ).then(() => null, interruptedExit)
-        if (recovered) return recovered.exit
+        const recovered = await pressure.condense(iterations,
+          currentAdmission.compactionTargetTokens ?? contextPlan.targetTokens).catch(interruptedExit)
+        if (typeof recovered === 'object') return recovered.exit
+        if (recovered) return paused('no_progress')
         // Re-admit the utility spend and rebuilt note before the main call.
         spend = meterSpend(allInvocations, cacheReadWeight)
         await checkpoint()
@@ -363,9 +356,10 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
           toolSnapshot,
         ),
         retryBudget,
-        contextPlan.targetTokens,
+        () => pressure.recoverOverflow(iterations),
       )).catch(interruptedExit)
       if ('exit' in result) return result.exit
+      pressure.recordCall(result.invocations, activeToolSchemaTokens)
       allInvocations.push(...result.invocations)
       spend = meterSpend(allInvocations, cacheReadWeight)
       const safeOutputText = redactDetectedSecrets(result.outputText)
@@ -449,7 +443,9 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     const toolResults = batch.results
 
     toolCallsUsed += toolResults.length
-    appendClosedToolExchange(messages, toolResults, { toolCallReceipts: input.toolCallReceipts === true })
+    appendClosedToolExchange(messages, toolResults, { toolCallReceipts: input.toolCallReceipts === true,
+      saveTurnPreviewAt: pressure.previewAt() })
+    pressure.afterBatch()
     if (batch.pendingApproval) {
       return finish(null, lastAssistantText, false, batch.pendingApproval)
     }
