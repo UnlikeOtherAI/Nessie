@@ -934,6 +934,19 @@ request therefore agree even after the Agent model changes.
 Local scoped usage targets never replace or refuse a pinned provider/model route.
 The selected route retains its own actual provider and UOA admission contracts.
 
+## Product loops follow the same rule
+
+- A [customer service run](clients-services.md#the-service-run) is told its
+  usual effort; no call count or duration refuses, aborts or fails it.
+- A [website chat](../plans/2026-10-16-website-chat/api.md)'s automatic replies
+  a day tell its managers once and keep sending.
+- A [task-set item](task-sets.md) has no step count, output ceiling of its own
+  or per-call wall clock. It continues a cut-off answer and blocks only when
+  its steps add nothing, its input no longer fits the model, or nothing arrives
+  for the shared idle limit.
+- The [Agent Designer and newsletter designer](newsletter.md) have no tool
+  round count; rounds that only repeat themselves end.
+
 ## Advisory targets and authoritative receipts
 
 All positive historical technical dimensions are advice, including captured

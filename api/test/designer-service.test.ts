@@ -294,7 +294,7 @@ test('an explicit page context with no actions stays read-only', async () => {
   assert.match(messagesSent[1]?.content ?? '', /Controls available on this page: none/)
 })
 
-test('sequential draft updates continue through the bounded Designer loop', async () => {
+test('sequential draft updates continue through the Designer loop', async () => {
   const { calls } = await runDesignerChat({ messages: [], formState: baseFormState }, [
     fakeToolResponse('tool_catalog', { action: 'load',
       operationIds: ['set_name', 'set_role', 'batch_toggle_tools'] }, 'load'),
@@ -380,12 +380,23 @@ test('a read-only page cannot load draft controls or emit edits', async () => {
   assert.ok(chunks.some((chunk) => chunk.startsWith('event: error')))
 })
 
-test('a full bounded Designer loop reports that its explanation is unfinished', async () => {
+test('a Designer that keeps changing the draft has no round limit', async () => {
   const responses = [fakeToolResponse('tool_catalog', { action: 'load',
-    operationIds: ['set_name'] }, 'load'), ...Array.from({ length: 9 }, (_, index) =>
-    fakeToolResponse('set_name', { name: `Scout ${index}` }, `name-${index}`))]
-  const { calls } = await runDesignerChat({ messages: [], formState: baseFormState }, responses)
-  assert.equal(calls, 10)
+    operationIds: ['set_name'] }, 'load'), ...Array.from({ length: 30 }, (_, index) =>
+    fakeToolResponse('set_name', { name: `Scout ${index}` }, `name-${index}`)), fakeDoneResponse()]
+  const { calls, chunks } = await runDesignerChat({ messages: [], formState: baseFormState }, responses)
+  assert.equal(calls, 32)
+  assert.ok(!chunks.some((chunk) => chunk.includes('needs another message')))
+})
+
+test('a Designer that only repeats itself is ended and says its explanation is unfinished', async () => {
+  const responses = [fakeToolResponse('tool_catalog', { action: 'load',
+    operationIds: ['set_name'] }, 'load'), ...Array.from({ length: 20 }, (_, index) =>
+    fakeToolResponse('set_name', { name: 'Scout' }, `name-${index}`))]
+  const { calls, chunks } = await runDesignerChat({ messages: [], formState: baseFormState }, responses)
+  // The load, the first change, then three rounds that add nothing.
+  assert.equal(calls, 5)
+  assert.ok(chunks.some((chunk) => chunk.includes('needs another message')))
 })
 
 test('a model turn with no reply or form update reports an error to the chat', async () => {

@@ -655,10 +655,13 @@ beside it (`BuilderLayout.tsx`).
   meanwhile stays. A change the canvas can no longer take is sent with the
   next message (`notApplied`) for the model to correct.
 - **One loop, two designers.** `api/src/services/chat-tool-loop.ts` is the
-  stream reader and the bounded rounds both the Agent Designer's sidebar and
+  stream reader and the tool rounds both the Agent Designer's sidebar and
   this route run on, and `admin/src/facades/designer/chat-stream.ts` the
   transport both hooks share (`useDesignerChat`,
-  `useNewsletterDesignerChat`). Neither has a copy of its own.
+  `useNewsletterDesignerChat`). Neither has a copy of its own. The rounds have
+  no count: they end when the model stops calling tools, when the browser has
+  gone, or when three rounds in a row only repeat calls and answers already
+  had (`STALLED_ROUNDS`).
 
 ## Paired MCP programs
 
