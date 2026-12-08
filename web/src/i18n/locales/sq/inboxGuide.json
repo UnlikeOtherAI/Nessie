@@ -26,15 +26,15 @@
     "items": [
       "Një kuti personale shfaq një dry dhe <strong>Vetëm ju</strong>. Kolegët nuk shohin postën, skedarët, draftet, rezultatet e kërkimit apo numrin e të palexuarave.",
       "Një kuti e ekipit është e hapur për njerëzit e ekipit të zgjedhur që kanë qasje.",
-      "Një kuti që përdoret si kanal klientësh trajtohet te <clients>Klientët › Kutia hyrëse</clients>, që përgjigjet të caktohen dhe të ndiqen.",
+      "Kanalet e klientëve dhe përgjigjet ndaj mesazheve të Outbox-it të dërguara nga një kuti personale trajtohen te <clients>Klientët › Kutia hyrëse</clients>, që përgjigjet të caktohen dhe të ndiqen; posta tjetër personale mbetet private.",
       "Para se diçka nga një kuti <strong>Vetëm ju</strong> të kopjohet ku e sheh ekipi, Nessie kërkon konfirmim."
     ]
   },
   "organise": {
     "title": "Leximi dhe rregullimi i postës",
     "items": [
-      "Me dy ose më shumë kuti, <strong>Të gjitha kutitë</strong> e shfaqin postën bashkë, më e reja e para.",
-      "Shigjeta e një kutie shfaq dosjet: <strong>Hyrëse</strong>, <strong>Me flamur</strong>, <strong>Draftet</strong>, <strong>Të dërguara</strong>, <strong>Arkivi</strong>, <strong>Të padëshiruara</strong>, <strong>Koshi</strong> dhe dosjet ose etiketat tuaja.",
+      "Me dy ose më shumë kuti, <strong>Të gjitha kutitë</strong> e shfaqin postën bashkë, më e reja e para. Kur hapni një bisedë, mesazhi më i ri shfaqet sipër.",
+      "Shigjeta e një kutie shfaq dosjet: <strong>Hyrëse</strong>, <strong>Me flamur</strong>, <strong>Draftet</strong>, <strong>Të dërguara</strong>, <strong>Arkivi</strong>, <strong>Të padëshiruara</strong>, <strong>Koshi</strong> dhe dosjet ose etiketat tuaja. Mesazhet që dërgoni pa përgjigje mbeten te Të dërguara derisa dikush të përgjigjet.",
       "Shfaqni <strong>Të gjitha</strong>, <strong>Të palexuara</strong>, <strong>Me flamur</strong> ose <strong>Skedarë</strong>. Në kërkim, ngushtoni me <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> ose <code>since:2026-01-31</code>.",
       "Përzgjidhni disa biseda për t’i shënuar si të lexuara, me flamur, për t’i arkivuar, zhvendosur ose hedhur bashkë."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Hapni një bashkëngjitje për ta parë. Në iPhone e iPad hapet në Quick Look, në Android në shikuesin e sistemit.",
       "Shkarkojeni skedarin ose zgjidhni <strong>Ruaj te Dokumentet</strong> për të vënë një kopje në një dosje te <documents>Dokumentet</documents>.",
-      "Figurat nga interneti bllokohen, që dërguesi të mos e dijë se e hapët mesazhin. Nëse i besoni, zgjidhni <strong>Ngarko figurat</strong>."
+      "Figurat nga interneti në emailet e të tjerëve bllokohen, që dërguesi të mos e dijë se e hapët mesazhin; zgjidhni <strong>Ngarko figurat</strong> nëse i besoni. Emailet tuaja të dërguara i shfaqin gjithmonë figurat e tyre."
     ]
   },
   "actions": {

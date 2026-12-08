@@ -15,7 +15,7 @@ import {
   recoverCommsReply,
   sendCommsMetaReply,
   sendCommsMailboxReply,
-  CommsMailboxReplyError, sharedMailboxIsActive,
+  CommsMailboxReplyError, isPrivateOutboxBinding, privateOutboxSource, sharedMailboxIsActive,
   sendCommsSmsReply, smsReplyDependencies, SmsDomainError,
   CommsWebReplyError,
   sendCommsWebReply,
@@ -341,10 +341,15 @@ export const sendHumanCommsReply = async (
       throw error
     }
   }
+  const isPrivateOutboxEmail = endpoint && isPrivateOutboxBinding(endpoint.externalAccountId)
   if (!link || !endpoint || endpoint.provider !== 'email'
     || endpoint.status !== 'active'
-    || !sharedMailboxIsActive(endpoint)
-    || (!endpoint.mailboxConnectionId && !endpoint.gmailConnectionId) || (endpoint.audience !== 'team' && endpoint.grants.length === 0)) {
+    || (isPrivateOutboxEmail
+      ? endpoint.personalOwnerUserId !== actor.actor.actorId
+        || !await privateOutboxSource(prisma, endpoint, actor.actor.actorId).catch(() => null)
+      : !sharedMailboxIsActive(endpoint)
+        || (!endpoint.mailboxConnectionId && !endpoint.gmailConnectionId)
+        || (endpoint.audience !== 'team' && endpoint.grants.length === 0))) {
     throw new CommsReplyFailure(409, 'REPLY_UNAVAILABLE', 'This stream has no email sender')
   }
   try {

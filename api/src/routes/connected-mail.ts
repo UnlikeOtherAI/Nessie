@@ -208,6 +208,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
       return createApiResponse(await listConnectedMailThreads(prisma, resolved.mailActor, {
         ...params,
         ...query,
+        folder: query.folder ?? 'INBOX',
         pageSize: query.pageSize ?? 25,
         unreadOnly: query.unreadOnly === true ? true : query.unreadOnly === false ? false : undefined,
       }, serviceDeps))

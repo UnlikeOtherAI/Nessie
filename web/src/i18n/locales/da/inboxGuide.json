@@ -26,15 +26,15 @@
     "items": [
       "En personlig postkasse viser en lås og <strong>Kun dig</strong>. Kolleger ser hverken post, filer, kladder, søgeresultater eller antal ulæste.",
       "En teampostkasse er åben for dem i det valgte team, der har adgang til den.",
-      "En postkasse, der bruges som kundekanal, besvares i <clients>Kunder › Indbakke</clients>, så svar tildeles og følges.",
+      "Kundekanaler og svar på Udbakke-beskeder sendt fra en personlig postkasse besvares i <clients>Kunder › Indbakke</clients>, så svar tildeles og følges; uvedkommende privat post forbliver privat.",
       "Før noget fra en <strong>Kun dig</strong>-postkasse kopieres derhen, hvor teamet kan se det, beder Nessie om bekræftelse."
     ]
   },
   "organise": {
     "title": "Læs og sortér post",
     "items": [
-      "Med to eller flere postkasser viser <strong>Alle indbakker</strong> posten samlet, nyeste først.",
-      "Pilen ved en postkasse viser mapperne: <strong>Indbakke</strong>, <strong>Markerede</strong>, <strong>Kladder</strong>, <strong>Sendt</strong>, <strong>Arkiv</strong>, <strong>Spam</strong>, <strong>Papirkurv</strong> og dine egne mapper eller etiketter.",
+      "Med to eller flere postkasser viser <strong>Alle indbakker</strong> posten samlet, nyeste først. Når du åbner en samtale, vises den nyeste besked øverst.",
+      "Pilen ved en postkasse viser mapperne: <strong>Indbakke</strong>, <strong>Markerede</strong>, <strong>Kladder</strong>, <strong>Sendt</strong>, <strong>Arkiv</strong>, <strong>Spam</strong>, <strong>Papirkurv</strong> og dine egne mapper eller etiketter. Beskeder, du sender uden svar, bliver i Sendt, indtil nogen svarer.",
       "Vis <strong>Alle</strong>, <strong>Ulæste</strong>, <strong>Markerede</strong> eller <strong>Filer</strong>. Afgræns en søgning med <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> eller <code>since:2026-01-31</code>.",
       "Markér flere samtaler for samlet at markere dem som læst, flage, arkivere, flytte eller slette dem."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Åbn en vedhæftet fil for at se den. På iPhone og iPad åbner den i Vis, på Android i systemets fremviser.",
       "Download filen, eller vælg <strong>Gem i Dokumenter</strong> for at lægge en kopi i en mappe i <documents>Dokumenter</documents>.",
-      "Billeder fra internettet blokeres, så afsenderen ikke kan se, at du har åbnet beskeden. Stoler du på den, så vælg <strong>Indlæs billeder</strong>."
+      "Fjernbilleder i mails fra andre blokeres, så afsenderen ikke kan se, at du har åbnet beskeden; vælg <strong>Indlæs billeder</strong>, hvis du stoler på afsenderen. Dine egne sendte mails viser altid deres billeder."
     ]
   },
   "actions": {

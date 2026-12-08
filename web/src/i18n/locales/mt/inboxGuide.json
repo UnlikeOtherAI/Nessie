@@ -26,15 +26,15 @@
     "items": [
       "Kaxxa personali turi katnazz u <strong>Int biss</strong>. Il-kollegi ma jarawx il-posta, fajls, abbozzi, riżultati tat-tfittxija jew l-għadd ta’ mhux moqrija.",
       "Kaxxa tat-tim hija miftuħa għan-nies fit-tim magħżul li għandhom aċċess.",
-      "Kaxxa użata bħala kanal tal-klijenti titwieġeb f’<clients>Klijenti › Kaxxa tad-dħul</clients>, biex it-tweġibiet jiġu assenjati u segwiti.",
+      "Kanali tal-klijenti u tweġibiet għal messaġġi tal-Outbox mibgħuta minn kaxxa personali jitwieġbu f’<clients>Klijenti › Kaxxa tad-dħul</clients>, biex it-tweġibiet jiġu assenjati u segwiti; posta personali oħra tibqa’ privata.",
       "Qabel xi ħaġa minn kaxxa <strong>Int biss</strong> tiġi kkupjata fejn jaraha t-tim, Nessie jitolbok tikkonferma."
     ]
   },
   "organise": {
     "title": "Aqra u organizza l-posta",
     "items": [
-      "B’żewġ kaxex jew aktar, <strong>Il-kaxex kollha</strong> turi l-posta flimkien, l-aktar ġdida l-ewwel.",
-      "Il-vleġġa ta’ kaxxa turi l-folders: <strong>Daħlet</strong>, <strong>Immarkati</strong>, <strong>Abbozzi</strong>, <strong>Mibgħuta</strong>, <strong>Arkivju</strong>, <strong>Spam</strong>, <strong>Skart</strong> u l-folders jew tikketti tiegħek.",
+      "B’żewġ kaxex jew aktar, <strong>Il-kaxex kollha</strong> turi l-posta flimkien, l-aktar ġdida l-ewwel. Meta tiftaħ konverżazzjoni, l-aktar messaġġ reċenti jidher fuq nett.",
+      "Il-vleġġa ta’ kaxxa turi l-folders: <strong>Daħlet</strong>, <strong>Immarkati</strong>, <strong>Abbozzi</strong>, <strong>Mibgħuta</strong>, <strong>Arkivju</strong>, <strong>Spam</strong>, <strong>Skart</strong> u l-folders jew tikketti tiegħek. Messaġġi li tibgħat mingħajr tweġiba jibqgħu f’Mibgħuta sakemm xi ħadd iwieġeb.",
       "Uri <strong>Kollha</strong>, <strong>Mhux moqrija</strong>, <strong>Immarkati</strong> jew <strong>Fajls</strong>. Fit-tfittxija, dejjaq b’<code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> jew <code>since:2026-01-31</code>.",
       "Agħżel diversi konversazzjonijiet biex timmarkahom bħala moqrija, tqegħdilhom bandiera, tarkivjahom, iċċaqlaqhom jew tarmihom flimkien."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Iftaħ mehmuż biex tarah minn qabel. Fuq iPhone u iPad jinfetaħ fi Quick Look, fuq Android fil-viewer tas-sistema.",
       "Niżżel il-fajl, jew agħżel <strong>Salva fid-Dokumenti</strong> biex tqiegħed kopja f’folder fid-<documents>Dokumenti</documents>.",
-      "Stampi mill-internet huma mblukkati biex min bagħat ma jkunx jaf li ftaħt il-messaġġ. Jekk tafdah, agħżel <strong>Tella’ l-istampi</strong>."
+      "Stampi remoti f’imejls mingħand ħaddieħor huma mblukkati biex min bagħat ma jkunx jaf li ftaħt il-messaġġ; jekk tafdah, agħżel <strong>Tella’ l-istampi</strong>. L-imejls mibgħuta tiegħek stess dejjem juru l-istampi tagħhom."
     ]
   },
   "actions": {

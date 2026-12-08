@@ -26,15 +26,15 @@
     "items": [
       "Osebni predal ima ključavnico in oznako <strong>Samo vi</strong>. Sodelavci ne vidijo njegove pošte, datotek, osnutkov, zadetkov iskanja ali števcev neprebranega.",
       "Ekipni predal je odprt ljudem v izbrani ekipi, ki imajo dostop.",
-      "Na predal, ki služi kot kanal za stranke, se odgovarja v <clients>Stranke › Prejeto</clients>, da so odgovori dodeljeni in spremljani.",
+      "Kanali za stranke in odgovori na sporočila iz Odhodnega predala, poslana iz osebnega predala, se rešujejo v <clients>Stranke › Prejeto</clients>, da so odgovori dodeljeni in spremljani; preostala osebna pošta ostane zasebna.",
       "Preden se kaj iz predala <strong>Samo vi</strong> kopira tja, kjer to vidi ekipa, Nessie prosi za potrditev."
     ]
   },
   "organise": {
     "title": "Branje in urejanje pošte",
     "items": [
-      "Pri dveh ali več predalih <strong>Vsi predali</strong> prikažejo pošto skupaj, najnovejšo najprej.",
-      "Puščica ob predalu pokaže mape: <strong>Prejeto</strong>, <strong>Označeno</strong>, <strong>Osnutki</strong>, <strong>Poslano</strong>, <strong>Arhiv</strong>, <strong>Neželeno</strong>, <strong>Koš</strong> in vaše mape ali oznake.",
+      "Pri dveh ali več predalih <strong>Vsi predali</strong> prikažejo pošto skupaj, najnovejšo najprej. Ko odprete pogovor, je najnovejše sporočilo na vrhu.",
+      "Puščica ob predalu pokaže mape: <strong>Prejeto</strong>, <strong>Označeno</strong>, <strong>Osnutki</strong>, <strong>Poslano</strong>, <strong>Arhiv</strong>, <strong>Neželeno</strong>, <strong>Koš</strong> in vaše mape ali oznake. Poslana sporočila brez odgovora ostanejo v mapi Poslano, dokler nekdo ne odgovori.",
       "Prikažite <strong>Vse</strong>, <strong>Neprebrano</strong>, <strong>Označeno</strong> ali <strong>Datoteke</strong>. Iskanje zožite z <code>from:</code>, <code>to:</code>, <code>has:file</code>, <code>is:unread</code> ali <code>since:2026-01-31</code>.",
       "Izberite več pogovorov, da jih hkrati označite kot prebrane, z zastavico, arhivirate, premaknete ali zavržete."
     ]
@@ -102,7 +102,7 @@
     "items": [
       "Odprite priponko za predogled. V iPhonu in iPadu se odpre v Quick Look, v Androidu v sistemskem pregledovalniku.",
       "Prenesite datoteko ali izberite <strong>Shrani v Dokumente</strong>, da kopijo shranite v mapo v <documents>Dokumentih</documents>.",
-      "Slike z interneta so blokirane, da pošiljatelj ne izve, da ste sporočilo odprli. Če mu zaupate, izberite <strong>Naloži slike</strong>."
+      "Oddaljene slike v sporočilih drugih so blokirane, da pošiljatelj ne izve, da ste sporočilo odprli; če mu zaupate, izberite <strong>Naloži slike</strong>. Vaša lastna poslana sporočila vedno prikažejo svoje slike."
     ]
   },
   "actions": {

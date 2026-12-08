@@ -73,6 +73,7 @@ export {
   isExternalReadableMessage,
   listGmailMailThreads,
   readGmailMailThread,
+  readGmailMessageThreadId,
   type GmailExternalRead,
   type GmailMailConversation,
   type GmailMailThreadPage,

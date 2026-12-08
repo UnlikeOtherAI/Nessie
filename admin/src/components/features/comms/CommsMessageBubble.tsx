@@ -54,7 +54,8 @@ const MessageBody = ({ body }: { body: string }) => {
 }
 
 /** Isolated HTML email body inside Clients timelines so CSS/tables never leak as raw code. */
-const CommsEmailHtmlBody = ({ body, messageId, subject }: {
+const CommsEmailHtmlBody = ({ alwaysLoadImages = false, body, messageId, subject }: {
+  alwaysLoadImages?: boolean
   body: string
   messageId: string
   subject: string
@@ -62,7 +63,7 @@ const CommsEmailHtmlBody = ({ body, messageId, subject }: {
   const { t: mailT } = useTranslation('mailConnections')
   const imageIdentity = `${messageId}:${body}`
   const [loadedImageIdentity, setLoadedImageIdentity] = useTranscriptRowState<string | null>('comms:loaded-images', null)
-  const imagesLoaded = loadedImageIdentity === imageIdentity
+  const imagesLoaded = alwaysLoadImages || loadedImageIdentity === imageIdentity
   const hasBlockedImages = useMemo(() => body.includes('data-blocked-src='), [body])
   const html = useMemo(
     () => (imagesLoaded ? body.replaceAll('data-blocked-src=', 'src=') : body),
@@ -256,7 +257,8 @@ export const CommsMessageBubble = ({
           <>
             {message.body
               ? (isHtmlEmail
-                  ? <CommsEmailHtmlBody body={displayedBody} messageId={message.id} subject={t('providers.email')} />
+                  ? <CommsEmailHtmlBody alwaysLoadImages={message.kind === 'outbound'} body={displayedBody}
+                      messageId={message.id} subject={t('providers.email')} />
                   : <MessageBody body={displayedBody} />)
               : null}
             {alternatePlainBody && alternateLabel ? (

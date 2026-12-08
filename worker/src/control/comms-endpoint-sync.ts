@@ -15,12 +15,15 @@ import {
   prepareCommsEndpointMonitor, CommsSourceAuthorityError,
   prepareCommsMailboxAgentAuthority,
   findChannelResponder,
+  isPrivateOutboxBinding,
+  PRIVATE_OUTBOX_PREFIX,
   CommsMailboxReadAuthorizationError,
   CommsMailboxReadUnavailableError,
   CommsMailboxSyncClaimLostError,
   CommsMailboxSyncInProgressError,
   ConnectedMailError,
   syncCommsMailboxEndpoint,
+  syncPrivateOutboxEndpointReplies,
 } from '@nessie/team-admin'
 
 import { queueClientsReplyRun, prepareClientsReplyAuthority } from './clients-reply-run.js'
@@ -34,9 +37,11 @@ type SyncDeps = {
   threadTokenSecret?: string
   resolveEntitlements?: typeof resolveLiveEntitlementDecision
   syncMailbox?: typeof syncCommsMailboxEndpoint
+  syncPrivateOutbox?: typeof syncPrivateOutboxEndpointReplies
 }
 
 const pageLimit = 50
+const PRIVATE_OUTBOX_POLL_INTERVAL_MS = 60_000
 
 /** Fan out one bounded endpoint page; queue keys coalesce worker replicas. */
 export const sweepCommsEndpoints = async (
@@ -48,18 +53,35 @@ export const sweepCommsEndpoints = async (
     where: {
       provider: 'email',
       status: { in: ['active', 'read_only'] },
-      monitorUserId: { not: null },
-      OR: [{ mailboxConnection: { teamId: { not: null } } },
-        { audience: 'team', gmailConnectionId: { not: null }, gmailProviderAccountId: { not: null } }],
       ...(payload.afterId ? { id: { gt: payload.afterId } } : {}),
+      OR: [
+        {
+          monitorUserId: { not: null },
+          OR: [{ mailboxConnection: { teamId: { not: null } } },
+            { audience: 'team', gmailConnectionId: { not: null }, gmailProviderAccountId: { not: null } }],
+        },
+        {
+          status: 'active',
+          externalAccountId: { startsWith: PRIVATE_OUTBOX_PREFIX },
+          personalOwnerUserId: { not: null },
+          streams: { some: {} },
+        },
+      ],
     },
     orderBy: { id: 'asc' },
     take: limit + 1,
-    select: { id: true, lastReconciledAt: true, mailboxConnection: { select: { pollIntervalMinutes: true } } },
+    select: {
+      id: true,
+      externalAccountId: true,
+      lastReconciledAt: true,
+      mailboxConnection: { select: { pollIntervalMinutes: true } },
+    },
   })
   const endpoints = candidates.slice(0, limit)
   for (const endpoint of endpoints) {
-    const intervalMs = (endpoint.mailboxConnection?.pollIntervalMinutes ?? 10) * 60_000
+    const intervalMs = isPrivateOutboxBinding(endpoint.externalAccountId)
+      ? PRIVATE_OUTBOX_POLL_INTERVAL_MS
+      : (endpoint.mailboxConnection?.pollIntervalMinutes ?? 10) * 60_000
     if (endpoint.lastReconciledAt && Date.now() - endpoint.lastReconciledAt.getTime() < intervalMs) continue
     await enqueueQueueJob(prisma, {
       topic: COMMS_ENDPOINT_SYNC_TOPIC,
@@ -85,11 +107,35 @@ export const syncEnrolledCommsEndpoint = async (
     where: { id: payload.endpointId },
     select: {
       id: true, organizationId: true, monitorUserId: true,
+      externalAccountId: true, personalOwnerUserId: true,
       status: true,
       teamId: true, mailboxConnection: { select: { mailAutomationSettings: true } },
     },
   })
   if (!endpoint || !['active', 'read_only'].includes(endpoint.status)) return
+  if (isPrivateOutboxBinding(endpoint.externalAccountId)) {
+    if (endpoint.status !== 'active' || !endpoint.personalOwnerUserId) return
+    try {
+      const result = await (deps.syncPrivateOutbox ?? syncPrivateOutboxEndpointReplies)(deps.prisma, {
+        endpointId: endpoint.id,
+        organizationId: endpoint.organizationId,
+      }, {
+        encryptionSecret: deps.encryptionSecret,
+        threadTokenSecret: deps.threadTokenSecret,
+      })
+      if (result.importedMessages > 0 || result.createdIdentityIds.length > 0) {
+        await deps.realtimeTransport.publishWs([teamScope(endpoint.organizationId, endpoint.teamId)], {
+          event: 'comms.contacts.updated', data: {},
+        })
+      }
+    } catch (error) {
+      if (error instanceof ConnectedMailError && (error.code === 'NEEDS_REAUTHORIZATION' || error.code === 'NOT_FOUND')) {
+        return
+      }
+      throw error
+    }
+    return
+  }
   const monitorUserId = endpoint.monitorUserId
   if (!monitorUserId) return
   // Folder-range jobs are opt-in. Ordinary Inbox intake remains independent
