@@ -23,8 +23,8 @@ import { messageStamp } from './run-clock.js'
 export const threadTokenOf = (rootOrSelfId: string): string => `#${rootOrSelfId.slice(0, 6)}`
 
 /**
- * `[#a3f9c1 Tue 2026-12-08 14:38]` for a top-level message, `[in #a3f9c1 Tue
- * 2026-12-08 14:38]` for a reply under that root, in `timeZone` (UTC when no
+ * `[#a3f9c1 Tue 2026-12-08 14:38 CET]` for a top-level message, `[in #a3f9c1
+ * Tue 2026-12-08 14:38 CET]` for a reply under that root, in `timeZone` (UTC when no
  * zone is given). A caller with no creation date gets the undated `[#a3f9c1]`
  * / `[in #a3f9c1]` rather than an invented time.
  */

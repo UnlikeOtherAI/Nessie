@@ -41,10 +41,10 @@ test('the clock names the zone, its offset and the exact instant', () => {
 
 test('a message stamp is the message’s own time in the zone, never the clock', (t) => {
   const written = new Date('2026-12-08T13:38:59.000Z')
-  assert.equal(messageStamp(written, 'Europe/Prague'), 'Tue 2026-12-08 14:38')
-  assert.equal(messageStamp(written, 'UTC'), 'Tue 2026-12-08 13:38')
+  assert.equal(messageStamp(written, 'Europe/Prague'), 'Tue 2026-12-08 14:38 CET')
+  assert.equal(messageStamp(written, 'UTC'), 'Tue 2026-12-08 13:38 UTC')
   t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2027, 5, 1) })
-  assert.equal(messageStamp(written, 'Europe/Prague'), 'Tue 2026-12-08 14:38')
+  assert.equal(messageStamp(written, 'Europe/Prague'), 'Tue 2026-12-08 14:38 CET')
   t.mock.timers.reset()
 })
 
@@ -65,7 +65,7 @@ test('the zone changes the clock and the stamps but never the anchor or its cach
   // The conversation reads byte for byte the same an hour later: only the clock moved.
   const turn = (messages: typeof prague) => messages.find((message) => message.content?.includes('Book it'))
   assert.equal(turn(later)?.content, turn(prague)?.content)
-  assert.equal(turn(prague)?.content, '[#a3f9c1 Tue 2026-12-08 14:38] Book it for 3 pm.')
+  assert.equal(turn(prague)?.content, '[#a3f9c1 Tue 2026-12-08 14:38 CET] Book it for 3 pm.')
   const clockIndex = prague.indexOf(clock!)
   assert.ok(clockIndex > prague.indexOf(turn(prague)!) || prague.at(-1) === turn(prague),
     'the clock rides behind the conversation, before the request it is about')
@@ -76,7 +76,7 @@ test('an appended prompt is labelled in the run zone', () => {
     now: TUESDAY, timeZone: 'Europe/Prague',
     trigger: { id: 'c0ffee11-0000-4000-8000-000000000003', rootMessageId: null, createdAt: TUESDAY },
   })
-  assert.equal(messages.at(-1)?.content, '[#c0ffee Tue 2026-12-08 14:38] What day is it?')
+  assert.equal(messages.at(-1)?.content, '[#c0ffee Tue 2026-12-08 14:38 CET] What day is it?')
 })
 
 test('a working run is told the time again after a gap, as a turn appended at the end', () => {

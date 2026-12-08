@@ -9,7 +9,7 @@ import {
 } from '../time-off.js'
 import {
   defaultWorkingHours, defaultWorkingWeek, parseWorkingHours, parseWorkingWeek, WORKING_HOURS_SETTING_KEY,
-  WorkingHoursSchema, workingIntervals, zonedInstant, zoneOffsetMinutes,
+  workingHoursIn, WorkingHoursSchema, workingIntervals, zonedInstant, zoneOffsetMinutes,
 } from '../working-hours.js'
 
 // Working hours, time off and when a group is free together
@@ -48,10 +48,24 @@ describe('working hours', () => {
     assert.equal(write('team', false, week)?.reason, 'scope')
     assert.equal(write('user', true, week)?.reason, 'scope')
     assert.equal(write('user', false, { timeZone: 'Europe/London' })?.reason, 'value')
-    // The zone is the person's time zone, held once: a week that carries its own is refused.
-    assert.equal(write('user', false, defaultWorkingHours('Europe/London'))?.reason, 'value')
+    // Both shapes are read and written for this release: a week alone, and one carrying the zone its hours are in.
+    assert.equal(write('user', false, defaultWorkingHours('Europe/London')), null)
     assert.deepEqual(parseWorkingWeek(week), week)
-    assert.equal(parseWorkingWeek({ ...week, timeZone: 'Europe/London' }), null)
+    assert.deepEqual(parseWorkingWeek({ ...week, timeZone: 'Europe/London' }), { ...week, timeZone: 'Europe/London' })
+    // A zone the runtime no longer knows never loses the week.
+    assert.deepEqual(parseWorkingWeek({ ...week, timeZone: 'Mars/Olympus' })?.days, week.days)
+  })
+
+  it('are in the person\'s own zone, else the zone an older row carries, else the default', () => {
+    const own = { timeZone: 'America/New_York', setAtScope: 'user' as const }
+    const teamDefault = { timeZone: 'Europe/Prague', setAtScope: 'team' as const }
+    const none = { timeZone: 'UTC', setAtScope: null }
+    const carried = { ...defaultWorkingWeek(), timeZone: 'Asia/Tokyo' }
+    assert.deepEqual(workingHoursIn(carried, own), { timeZone: 'America/New_York', days: carried.days })
+    assert.deepEqual(workingHoursIn(carried, teamDefault), { timeZone: 'Asia/Tokyo', days: carried.days })
+    assert.deepEqual(workingHoursIn(carried, none), { timeZone: 'Asia/Tokyo', days: carried.days })
+    assert.deepEqual(workingHoursIn(defaultWorkingWeek(), teamDefault), defaultWorkingHours('Europe/Prague'))
+    assert.deepEqual(workingHoursIn({ ...carried, timeZone: 'Mars/Olympus' }, none), defaultWorkingHours('UTC'))
   })
 
   it('become instants in the person\'s zone, clipped to the range', () => {

@@ -47,7 +47,7 @@ rules above: only the person writes it, only their person-scope row is read
 
 | Setting | Key | Value |
 | --- | --- | --- |
-| Working hours | `person.workingHours` (`working-hours.ts`) | for each weekday, a start and a later end, or null for a day not worked; at least one day works. The hours are in the person's own time zone (`clock.timeZone`), held once beside them ([person settings](person-settings.md#time-zone)); `readWorkingHours` joins the two |
+| Working hours | `person.workingHours` (`working-hours.ts`) | for each weekday, a start and a later end, or null for a day not worked; at least one day works. The hours are in the person's own time zone (`clock.timeZone`, [person settings](person-settings.md#time-zone)); `readWorkingHours` joins the two through `workingHoursIn`, and an older row's own `timeZone` answers only for a person who keeps no zone |
 | Time off | `person.timeOff` (`time-off.ts`) | up to 50 stretches, each an id, a start and a later end at most 366 days apart |
 
 - **Hours are set for the person, not asked.** The first time a person opens

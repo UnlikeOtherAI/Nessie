@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { TimeZoneNameSchema } from './time-zone.js'
+import { isTimeZoneName, TimeZoneNameSchema, type ResolvedTimeZone } from './time-zone.js'
 
 /**
  * The hours a person works: a personal-only setting
@@ -8,11 +8,10 @@ import { TimeZoneNameSchema } from './time-zone.js'
  * the person's team whatever they show of their calendar, because they wrote
  * it for the team. Everything here is a clock fact; nothing reads content.
  *
- * The stored value is the week alone (`WorkingWeekSchema`): wall-clock hours
- * in the person's own time zone (`clock.timeZone`, `time-zone.ts`), which is
- * held once, so the two can never drift. A reader joins them into
- * `WorkingHours`, the week in a named zone, which is also how a machine's
- * hours are kept.
+ * The stored value is a week (`WorkingWeekSchema`): wall-clock hours in the
+ * person's own time zone (`clock.timeZone`, `time-zone.ts`). A reader joins
+ * them into `WorkingHours`, the week in a named zone, which is also how a
+ * machine's hours are kept (`workingHoursIn`).
  */
 
 /** The person's own row in the settings cascade, at the personal level. */
@@ -39,8 +38,19 @@ const someDayWorks = (hours: { days: z.infer<typeof WorkingWeekDaysSchema> }): b
 /**
  * What a person stores: each weekday's hours, or null for a day they do not
  * work, in their own time zone. At least one day works: "never" is no hours.
+ *
+ * `timeZone` is the zone hours carried before a person's zone was kept on its
+ * own. Both shapes are read, and writers still put the zone the hours are in
+ * beside them, so a reader from before `clock.timeZone` still parses every
+ * row during the release that introduces it. It answers only for a person
+ * with no zone of their own (`workingHoursIn`); a later release drops it.
+ * Any string is kept as it is, so a zone this runtime no longer knows never
+ * loses the week.
  */
-export const WorkingWeekSchema = z.object({ days: WorkingWeekDaysSchema }).strict()
+export const WorkingWeekSchema = z.object({
+  days: WorkingWeekDaysSchema,
+  timeZone: z.string().min(1).max(100).optional(),
+}).strict()
   .refine(someDayWorks, { message: 'NO_WORKING_DAY', path: ['days'] })
 export type WorkingWeek = z.infer<typeof WorkingWeekSchema>
 
@@ -62,6 +72,19 @@ export const defaultWorkingHours = (timeZone: string): WorkingHours => ({ timeZo
 export const parseWorkingWeek = (stored: unknown): WorkingWeek | null => {
   const parsed = WorkingWeekSchema.safeParse(stored)
   return parsed.success ? parsed.data : null
+}
+
+/**
+ * A person's week in the zone it is in: their own `clock.timeZone` when they
+ * keep one, else the zone the stored week still carries (when the runtime
+ * knows it), else the team's or organisation's default, else UTC.
+ */
+export const workingHoursIn = (
+  week: WorkingWeek,
+  zone: Pick<ResolvedTimeZone, 'timeZone' | 'setAtScope'>,
+): WorkingHours => {
+  const carried = zone.setAtScope !== 'user' && week.timeZone && isTimeZoneName(week.timeZone) ? week.timeZone : null
+  return { timeZone: carried ?? zone.timeZone, days: week.days }
 }
 
 /** Zoned hours, or null when there are none or they do not parse. */

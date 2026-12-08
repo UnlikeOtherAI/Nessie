@@ -722,7 +722,8 @@ own settings and schedules a meeting on their own calendar.
   anybody else's, as there is no control that does. Working hours are a week
   of `days` in the person's time zone; a `timeZone` given with them that
   differs becomes the person's zone, as the zone beside the hours on the page
-  does. `nessie_calendar_time_zone_set` stores any zone the runtime knows in
+  does, and the zone the hours are in is stored beside them for readers from
+  before the time zone setting. `nessie_calendar_time_zone_set` stores any zone the runtime knows in
   its canonical spelling and, like Settings › Profile, as chosen rather than
   following a device ([person settings](person-settings.md#time-zone)).
 - **A meeting** (`calendar_write`, declared open-world):

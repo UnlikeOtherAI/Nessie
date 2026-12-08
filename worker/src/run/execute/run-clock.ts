@@ -81,16 +81,22 @@ export const describeInstant = (instant: Date, timeZone: string): string => {
   return `${wall} ${zone}; exactly ${instant.toISOString()}`
 }
 
+/** The zone as the clock read at the instant: `CET`, `CEST`, `UTC+5:30`, `UTC`. */
+const zoneAt = (instant: Date, timeZone: string): string =>
+  isUtc(timeZone) ? 'UTC' : abbreviation(instant, timeZone) ?? offsetLabel(instant, timeZone)
+
 /**
- * A message's send time as its turn's label carries it, on the zone's clock:
- * `Tue 2026-12-08 14:38`. The zone is named once, by the clock line.
+ * A message's send time as its turn's label carries it, on the zone's clock
+ * and with the zone as it read then: `Tue 2026-12-08 14:38 CET`. Across a
+ * clock change the same wall time is two instants; the abbreviation or offset
+ * says which.
  */
 export const messageStamp = (instant: Date, timeZone: string): string => {
   const parts = partsIn(instant, timeZone, {
     weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
   })
   return `${parts.get('weekday')} ${parts.get('year')}-${parts.get('month')}-${parts.get('day')} `
-    + `${parts.get('hour')}:${parts.get('minute')}`
+    + `${parts.get('hour')}:${parts.get('minute')} ${zoneAt(instant, timeZone)}`
 }
 
 /** The preparation clock: behind the conversation, never in the anchor. */

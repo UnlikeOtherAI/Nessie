@@ -101,7 +101,7 @@ const teamCalendarTools = (): McpToolDefinition[] => [
       const given = z.object({ days: z.unknown(), timeZone: z.string().optional() }).safeParse(input.workingHours)
       const week = WorkingWeekSchema.safeParse({ days: given.success ? given.data.days : undefined })
       if (!given.success || !week.success) return { error: 'For each day worked, give a start and a later end.' }
-      const outcome = await calendar.setWorkingHours(context.actorContext, { ...week.data,
+      const outcome = await calendar.setWorkingHours(context.actorContext, { days: week.data.days,
         ...(given.data.timeZone ? { timeZone: given.data.timeZone } : {}) })
       if (!outcome.ok) return refused(outcome)
       return { workingHours: (await calendar.availability(context.actorContext)).workingHours }

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { defaultWorkingWeek, WorkingWeekSchema, type WorkingHours, type WorkingWeek } from '@nessie/schemas'
+import {
+  defaultWorkingWeek, workingHoursIn, WorkingWeekSchema, type WorkingHours, type WorkingWeek,
+} from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
 import { useSetTimeZone, useTimeZone } from '../../../facades/person-settings/time-zone'
@@ -32,20 +34,22 @@ export const WorkingHoursEditor = () => {
     if (!own.isLoaded || own.hasHours || started.current) return
     started.current = true
     try {
-      void save.mutateAsync(defaultWorkingWeek())
+      void save.mutateAsync({ ...defaultWorkingWeek(), timeZone: zone.timeZone })
         .then(() => setDefaulted(true))
         .catch(() => setFailed(true))
     } catch {
       // The team on screen changed under the write: nothing was sent, so the next render tries again.
       started.current = false
     }
-  }, [own.hasHours, own.isLoaded, save])
+  }, [own.hasHours, own.isLoaded, save, zone.timeZone])
   const setForYou = defaulted && own.hasHours
 
   // A stored row that no longer reads as hours is shown as the usual week, for the person to save over.
   const week = draft ?? own.week ?? (own.isLoaded && own.hasHours ? defaultWorkingWeek() : null)
   if (!week || !zone.isLoaded) return null
-  const hours: WorkingHours = { timeZone: zone.timeZone, days: week.days }
+  // The zone the hours are in: the person's own, or one an older row still carries when they keep none.
+  const hours: WorkingHours = workingHoursIn({ days: week.days,
+    ...(own.week?.timeZone ? { timeZone: own.week.timeZone } : {}) }, zone)
 
   const change = (next: WorkingHours) => {
     // The zone is the person's own time zone, held once: choosing one here is choosing it.
@@ -56,7 +60,7 @@ export const WorkingHoursEditor = () => {
       })
       return
     }
-    const nextWeek = { days: next.days }
+    const nextWeek = { days: next.days, timeZone: hours.timeZone }
     setDraft(nextWeek)
     // A half-typed time or an end before its start waits; it is saved once it is hours again.
     const parsed = WorkingWeekSchema.safeParse(nextWeek)

@@ -4,6 +4,7 @@ import {
   parseWorkingWeek,
   TIME_OFF_SETTING_KEY,
   WORKING_HOURS_SETTING_KEY,
+  workingHoursIn,
   type TimeOffEntry,
   type WorkingHours,
   type WorkingWeek,
@@ -28,13 +29,13 @@ export const useOwnAvailability = () => {
   const zone = useTimeZone()
   const hoursSetting = settingFor(settings.data, WORKING_HOURS_SETTING_KEY)
   const week = parseWorkingWeek(hoursSetting?.value)
-  const hours: WorkingHours | null = week && zone.isLoaded ? { timeZone: zone.timeZone, ...week } : null
+  const hours: WorkingHours | null = week && zone.isLoaded ? workingHoursIn(week, zone) : null
   return {
     isLoaded: settings.isSuccess && zone.isLoaded,
     isError: settings.isError || zone.isError,
-    /** The week alone, as stored. */
+    /** The week as stored. */
     week,
-    /** The week in the person's zone, as the team's week draws it. */
+    /** The week in the zone it is in (`workingHoursIn`), as the team's week draws it. */
     hours,
     /** A row exists, even one that no longer parses: the person has been here before. */
     hasHours: hoursSetting?.value !== null && hoursSetting?.value !== undefined,
@@ -42,7 +43,11 @@ export const useOwnAvailability = () => {
   }
 }
 
-/** Save the person's working week. The team's week draws it, so it is read again. */
+/**
+ * Save the person's working week, with the zone the hours are in beside it so
+ * a reader from before `clock.timeZone` still parses the row. The team's week
+ * draws it, so it is read again.
+ */
 export const useSetWorkingHours = () => {
   const write = useWriteScopedSetting()
   const queryClient = useQueryClient()

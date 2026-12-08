@@ -36,7 +36,7 @@ import {
 } from '@nessie/team-admin'
 
 import type { RouteDeps } from '../routes/types.js'
-import { readOwnTimeZone, setOwnTimeZone } from './person-time-zone.js'
+import { ownTimeZoneTarget, readOwnTimeZone, setOwnTimeZone } from './person-time-zone.js'
 import { writeScopedSettingView } from './scoped-setting-management.js'
 
 /**
@@ -202,18 +202,16 @@ export const readOwnAvailability = async (
   prisma: TeamCalendarServiceDeps['prisma'],
   actorContext: AuthorizedActionContext,
 ): Promise<OwnAvailability> => {
-  const organizationId = actorContext.tenant.organizationId
-  const userId = actorContext.actor.actorId
+  const { organizationId, teamId, userId } = ownTimeZoneTarget(actorContext)
   const input = { organizationId, userIds: [userId] }
-  const [timeZone, timeOff, sharing, week] = await Promise.all([
+  const [timeZone, timeOff, sharing, hours] = await Promise.all([
     readOwnTimeZone(prisma, actorContext),
     readTimeOff(prisma, { ...input, from: new Date(0), to: new Date(Date.UTC(9999, 0, 1)) }),
     readCalendarVisibilities(prisma, input),
-    readWorkingHours(prisma, input),
+    readWorkingHours(prisma, { ...input, teamId }),
   ])
-  const hours = week.get(userId)
   return {
-    workingHours: hours ? { ...hours, timeZone: timeZone.timeZone } : null,
+    workingHours: hours.get(userId) ?? null,
     timeZone,
     timeOff: timeOff.get(userId) ?? [],
     // Missing cannot happen for the person asked about; if it ever did, nothing is shown.
@@ -248,21 +246,29 @@ const writeOwnCalendarSetting = async (
 }
 
 /**
- * Save the person's week. The hours are in their own time zone; a zone given
- * with them that differs from it becomes their zone, as choosing one beside
- * the hours on the Calendar page does.
+ * Save the person's week. The hours are in the zone they are read in
+ * (`workingHoursIn`); a zone given with them that differs becomes the
+ * person's own time zone, as choosing one beside the hours on the Calendar
+ * page does. The zone is stored beside the week too, for this release, so a
+ * reader from before `clock.timeZone` still parses the row.
  */
 export const setOwnWorkingHours = async (
   prisma: TeamCalendarServiceDeps['prisma'],
   actorContext: AuthorizedActionContext,
-  hours: WorkingWeek & { timeZone?: string | undefined },
+  hours: { days: WorkingWeek['days']; timeZone?: string | undefined },
 ): Promise<OwnSettingOutcome> => {
-  const { timeZone, ...week } = hours
-  if (timeZone && (await readOwnTimeZone(prisma, actorContext)).timeZone !== timeZone) {
-    const zone = await setOwnTimeZone(prisma, actorContext, timeZone)
-    if (!zone.ok) return zone
+  const target = ownTimeZoneTarget(actorContext)
+  const [stored, own] = await Promise.all([
+    readWorkingHours(prisma, { ...target, userIds: [target.userId] }),
+    readOwnTimeZone(prisma, actorContext),
+  ])
+  let zone = stored.get(target.userId)?.timeZone ?? own.timeZone
+  if (hours.timeZone && hours.timeZone !== zone) {
+    const set = await setOwnTimeZone(prisma, actorContext, hours.timeZone)
+    if (!set.ok) return set
+    zone = set.timeZone
   }
-  return writeOwnCalendarSetting(prisma, actorContext, WORKING_HOURS_SETTING_KEY, week)
+  return writeOwnCalendarSetting(prisma, actorContext, WORKING_HOURS_SETTING_KEY, { days: hours.days, timeZone: zone })
 }
 
 export const setOwnCalendarSharing = (

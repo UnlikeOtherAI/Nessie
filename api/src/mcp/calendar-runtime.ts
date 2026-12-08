@@ -1,5 +1,5 @@
 import type {
-  AuthorizedActionContext, CalendarVisibility, MeetingCreate, NessieCalendarCreate, NessieEventWrite, WorkingWeek,
+  AuthorizedActionContext, CalendarVisibility, MeetingCreate, NessieCalendarCreate, NessieEventWrite,
 } from '@nessie/schemas'
 
 import { setOwnTimeZone } from '../services/person-time-zone.js'
@@ -38,7 +38,7 @@ export type McpCalendarRuntime = {
     ReturnType<typeof readTeamWeekForPerson>
   /** The person's own working hours, time off and what the team sees of their calendar. */
   availability: (actor: AuthorizedActionContext) => ReturnType<typeof readOwnAvailability>
-  setWorkingHours: (actor: AuthorizedActionContext, hours: WorkingWeek & { timeZone?: string | undefined }) =>
+  setWorkingHours: (actor: AuthorizedActionContext, hours: Parameters<typeof setOwnWorkingHours>[2]) =>
     ReturnType<typeof setOwnWorkingHours>
   /** The person's own time zone, as Settings › Profile sets it. */
   setTimeZone: (actor: AuthorizedActionContext, timeZone: string) => ReturnType<typeof setOwnTimeZone>

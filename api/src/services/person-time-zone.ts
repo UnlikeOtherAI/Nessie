@@ -19,13 +19,16 @@ import { writeScopedSettingView } from './scoped-setting-management.js'
 
 type Prisma = RouteDeps['prisma']
 
+/** Who the zone is read for: the person, in their organisation and selected team. */
+export const ownTimeZoneTarget = (actorContext: AuthorizedActionContext) => ({
+  organizationId: actorContext.tenant.organizationId,
+  teamId: isSelectedTeam(actorContext.tenant.teamId) ? actorContext.tenant.teamId : null,
+  userId: actorContext.actor.actorId,
+})
+
 /** The zone the person keeps: their own, else their selected team's default, else the organisation's, else UTC. */
 export const readOwnTimeZone = (prisma: Prisma, actorContext: AuthorizedActionContext): Promise<ResolvedTimeZone> =>
-  readTimeZone(prisma, {
-    organizationId: actorContext.tenant.organizationId,
-    teamId: isSelectedTeam(actorContext.tenant.teamId) ? actorContext.tenant.teamId : null,
-    userId: actorContext.actor.actorId,
-  })
+  readTimeZone(prisma, ownTimeZoneTarget(actorContext))
 
 export type OwnTimeZoneOutcome = { ok: true; timeZone: string } | { ok: false; message: string }
 

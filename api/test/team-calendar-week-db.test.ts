@@ -153,6 +153,12 @@ dbTest('the team week shows each member as far as they choose, and nothing acros
     const granHours = defaultWorkingHours('Europe/London')
     await own('gran', TIME_ZONE_SETTING_KEY, { timeZone: 'Europe/London' })
     await own('gran', WORKING_HOURS_SETTING_KEY, defaultWorkingWeek())
+    // Tom's hours are an older row that carries its zone and he keeps none of his own: the zone it carries
+    // answers, over the team's default. Mum keeps no zone and her week carries none: the team's default answers.
+    await own('tom', WORKING_HOURS_SETTING_KEY, defaultWorkingHours('Asia/Tokyo'))
+    await own('mum', WORKING_HOURS_SETTING_KEY, defaultWorkingWeek())
+    await writeScopedSetting(prisma, { organizationId: org.id, scope: 'team', teamId: home.id, key: TIME_ZONE_SETTING_KEY,
+      value: { timeZone: 'Europe/Prague' }, locked: false, updatedByUserId: users.mum!.id })
     await own('gran', TIME_OFF_SETTING_KEY, { entries: [
       { id: 'off-gran-1', start: '2026-11-19T00:00:00.000Z', end: '2026-11-21T00:00:00.000Z' },
       { id: 'off-gran-2', start: '2026-12-24T00:00:00.000Z', end: '2026-12-27T00:00:00.000Z' },
@@ -223,6 +229,9 @@ dbTest('the team week shows each member as far as they choose, and nothing acros
       assert.deepEqual(gran.timeOff, [{ start: '2026-11-19T00:00:00.000Z', end: '2026-11-21T00:00:00.000Z' }],
         'and so is her time off in the range, without the id that names it in her own list')
       assert.equal(dad.workingHours, null, 'no hours set is no hours')
+      assert.deepEqual(people.get('tom')!.workingHours, defaultWorkingHours('Asia/Tokyo'),
+        'an older row keeps the zone it carries while its person keeps none')
+      assert.deepEqual(mum.workingHours, defaultWorkingHours('Europe/Prague'), 'a week with no zone is in the team default')
       assert.deepEqual(mum.timeOff, [{ id: 'off-mum-1', start: '2026-11-22T12:00:00.000Z', end: '2026-11-22T18:00:00.000Z' }],
         'the reader\'s own time off carries its id')
       assert.deepEqual(mum.events[0]!.guests, ['reception@dentist.test'], 'the owner sees who an event is with, never herself')

@@ -5,6 +5,8 @@ import {
   TIME_OFF_SETTING_KEY,
   timeOffWithin,
   WORKING_HOURS_SETTING_KEY,
+  workingHoursIn,
+  type ResolvedTimeZone,
   type TimeOffEntry,
   type WorkingHours,
 } from '@nessie/schemas'
@@ -20,8 +22,9 @@ import { readTimeZones } from './person-time-zone.js'
  * parse is no value: no hours, no time off.
  *
  * The hours are a week of wall-clock times in the person's own time zone,
- * read through the cascade beside them (`readTimeZones`) and joined here, so
- * every reader gets the week in the zone the person keeps.
+ * read through the cascade beside them (`readTimeZones`) and joined here by
+ * `workingHoursIn`, so every reader gets the week in the zone the person
+ * keeps, or the zone an older row still carries when they keep none.
  */
 export const readWorkingHours = async (
   db: SettingReader,
@@ -34,11 +37,11 @@ export const readWorkingHours = async (
     const week = parseWorkingWeek(value)
     return week ? [[userId, week] as const] : []
   })
-  const zones = weeks.length === 0 ? new Map() : await readTimeZones(db, {
+  const zones = weeks.length === 0 ? new Map<string, ResolvedTimeZone>() : await readTimeZones(db, {
     organizationId: input.organizationId, teamId: input.teamId ?? null, userIds: weeks.map(([userId]) => userId),
   })
-  return new Map(weeks.map(([userId, week]) =>
-    [userId, { timeZone: zones.get(userId)?.timeZone ?? DEFAULT_TIME_ZONE, ...week }]))
+  const none = { timeZone: DEFAULT_TIME_ZONE, setAtScope: null }
+  return new Map(weeks.map(([userId, week]) => [userId, workingHoursIn(week, zones.get(userId) ?? none)]))
 }
 
 /** Each person's time off that touches `[from, to)`, earliest first. */

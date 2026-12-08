@@ -117,14 +117,25 @@ somebody keeps time, which nobody above them decides.
   zone that follows the device when the device's zone moves (travel). A zone
   the person chose is never changed by it. It says nothing; one write per
   device zone per session.
-- **One source for working hours.** `person.workingHours` stores only the
-  week (`WorkingWeekSchema`): wall-clock hours in this zone. Readers join the
-  two (`readWorkingHours`), so the team's week, free-time finding and the
-  Calendar tools see `WorkingHours` (`{ timeZone, days }`) as before, and the
-  hours move with the person when their zone does. Migration
-  `20261208120000_person_time_zone` moved the zone older hours carried into a
-  person row where they had none, and took it out of the hours. A machine's
-  hours keep their own zone: a machine is not a person.
+- **One source for working hours.** `person.workingHours` is a week of
+  wall-clock hours in this zone (`WorkingWeekSchema`). Readers join the two
+  through one rule (`workingHoursIn`, used by `readWorkingHours` and the
+  admin): the person's own zone, else the zone an older row still carries
+  (when the runtime knows it), else the team's or organisation's default,
+  else UTC. The team's week, free-time finding and the Calendar tools see
+  `WorkingHours` (`{ timeZone, days }`) as before, and the hours move with the
+  person when their zone does. A machine's hours keep their own zone: a
+  machine is not a person.
+- **Both shapes, for this release.** Hours used to carry a `timeZone` of their
+  own, and a reader from before this release needs it. So the week schema
+  reads a row with or without it, and both writers (`WorkingHoursEditor`,
+  `setOwnWorkingHours`) still store the zone the hours are in beside the week.
+  The field only answers for a person with no zone of their own. A later
+  release drops it once nothing reads it. Migration
+  `20261208120000_person_time_zone` only copies: the zone an older row carries
+  becomes the person's zone where they have none and Postgres knows it
+  (`pg_timezone_names`); the hours keep their zone, and a zone Postgres does
+  not know is left where it is.
 - **Read through one reader.** `readTimeZone` / `readTimeZones`
   (`@nessie/team-admin` `person-time-zone.ts`) resolve everybody asked about in
   one query through `resolveFromRows`; a row that does not parse is no value,
@@ -156,12 +167,16 @@ scheduled work, keeps the team's default.
   another zone.` The exact instant stays so a short relative request never
   resolves into the past.
 - **Every message is stamped.** Each turn's thread label carries its send
-  time in the run's zone: `[#a3f9c1 Tue 2026-12-08 14:38]`, `[in #a3f9c1 Tue
-  2026-12-08 14:38]` ([reply threads](reply-threads.md)). Messages that arrive
-  while the run works carry the same label, and steers a stamp of their own.
-  A stamp is the message's own time in the zone, so the cached conversation
-  prefix matches run after run. In a shared room every message is stamped in
-  the zone of the run's person, which the clock line names.
+  time in the run's zone, with the zone as it read then: `[#a3f9c1 Tue
+  2026-12-08 14:38 CET]`, `[in #a3f9c1 Tue 2026-12-08 14:38 CET]`
+  ([reply threads](reply-threads.md)). The abbreviation, or the offset where a
+  zone has none (`UTC+5:30`), tells apart the two instants one wall time names
+  across a clock change. Messages that arrive while the run works carry the
+  same label, and steers a stamp of their own. A stamp is the message's own
+  time in the zone, so the cached conversation prefix matches run after run;
+  when the person's zone changes, every stamp changes once, which costs one
+  cache miss. In a shared room every message is stamped in the zone of the
+  run's person, which the clock line names.
 - **A long run is told again.** At the iteration top, after whatever else
   arrived, a run that last saw the time five minutes or more ago
   (`CLOCK_REFRESH_MS`) gets one more clock line appended at the end
@@ -179,6 +194,30 @@ checkout) drives the real controls on a device in Prague: the silent device
 write, choosing a zone and Automatic in Profile, a chosen zone the device
 leaves alone, the Calendar's zone writing the same setting, and the
 organisation's and team's defaults, at 1280 and 390 px.
+
+### Rolling back
+
+The release before this one reads only the zone the hours carry, so rolling
+back to it needs the person's current zone written onto their hours first;
+everything else stays (the `clock.timeZone` rows are ignored by the older
+code). With the older release about to start and nothing writing settings:
+
+```sql
+UPDATE "scoped_settings" hours
+SET "value" = jsonb_set(hours."value", '{timeZone}', zone."value"->'timeZone'), "updated_at" = NOW()
+FROM "scoped_settings" zone
+WHERE hours."scope" = 'user'::"SettingScope"
+  AND hours."key" = 'person.workingHours'
+  AND jsonb_typeof(hours."value") = 'object'
+  AND zone."scope" = 'user'::"SettingScope"
+  AND zone."key" = 'clock.timeZone'
+  AND zone."organization_id" = hours."organization_id"
+  AND zone."user_id" = hours."user_id"
+  AND jsonb_typeof(zone."value"->'timeZone') = 'string';
+```
+
+Hours written by this release already carry the zone they are in, so the
+statement changes only those whose person changed zone since.
 
 ## Notices a person dismissed
 

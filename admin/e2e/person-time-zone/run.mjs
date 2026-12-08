@@ -80,8 +80,13 @@ try {
     assert.deepEqual((await writesOf(page))[0], { key: 'clock.timeZone',
       body: { scope: 'user', locked: false, value: { timeZone: 'Europe/Lisbon' } } })
     await page.waitForFunction(() => document.querySelector('[data-working-hours] select')?.value === 'Europe/Lisbon')
-    assert.equal(await page.evaluate(() => window.timeZoneFixture.store['person.workingHours'].user.timeZone), undefined,
-      'the hours keep no zone of their own')
+    // A changed day saves the week with the zone its hours are in beside it, for readers from before the zone.
+    await page.getByRole('checkbox', { name: 'Saturday', exact: true }).check()
+    await page.waitForFunction(() => window.timeZoneFixture?.writes.length === 2)
+    const week = (await writesOf(page))[1]
+    assert.equal(week.key, 'person.workingHours')
+    assert.equal(week.body.value.timeZone, 'Europe/Lisbon')
+    assert.deepEqual(week.body.value.days.sat, { start: '09:00', end: '17:00' })
     await context.close()
 
     // The organisation's and the team's defaults, on one page.

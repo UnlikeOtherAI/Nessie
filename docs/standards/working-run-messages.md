@@ -146,7 +146,7 @@ drains into a run of its own, with a budget of its own.
   own. A thought steer is the requester's own
   words to their own run: it admits no lineage and carries only its text,
   redacted at the same boundary. Either kind opens with when it was written,
-  on the run's clock (`[Tue 2026-12-08 14:52]`), as a turn in the window does.
+  on the run's clock (`[Tue 2026-12-08 14:52 CET]`), as a turn in the window does.
 
 - **Passing time reaches the run at the same boundary.** After whatever else
   arrived, a run that last saw the time five minutes or more ago is told it
