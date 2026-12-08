@@ -105,12 +105,20 @@ such role. It goes from the team's browser, as described further down.
 Prepare messages with `clients_message_prepare`. Start a batch with
 `request`, a few words on what was asked, and add to the same batch with
 the `requestId` it returns. One entry per person: `to` with the address and
-the person's or business's name, `body`, and the `reason`, `findings` and
-`evidence` that justify it, so the sender sees why this person gets this
-message. An email needs a subject. A text stays under 1,600 characters. One
-call takes up to 25 messages on one email or text channel; give
-`endpointId` when you are on several. Recipients need not be in Clients.
-What you put in `to`, `findings` and `evidence` cannot be changed later.
+the person's or business's name, `body`, and the `reason`. Every message
+carries its `findings` (each fact you checked for this recipient, pointing
+at the `evidence` entry it came from) and its `evidence`, so the sender sees
+why this person gets this message. An email needs a subject. A text stays
+under 1,600 characters. Give `endpointId` when you are on several email or
+text channels. Recipients need not be in Clients. What you put in `to`,
+`findings` and `evidence` cannot be changed later.
+
+Save each message as soon as it is written: research one recipient, write
+their message, prepare it, mark that step done in your plan, then move to
+the next. One call can take up to 25 messages, but prepare one message per
+call; put several in one call only when they were finished together and you
+have not been told your working context is nearly full. When it fills, older
+work is condensed, and a message still unsaved is the work that is lost.
 
 Nothing is sent. Someone who answers on or manages that channel reads the
 messages in the Outbox and sends or schedules each one, up to 90 days
