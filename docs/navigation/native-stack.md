@@ -17,6 +17,7 @@ request from its configured admin origin, for the current document and API
 audience. On an iPhone that supports the large-phone landscape layout, Clients
 pins its native menu beside the detail. Rotation keeps the route and the detail
 controller and moves the menu between the phone stack and the leading column.
+Returning to portrait leaves an open conversation in place, with Back available.
 This handoff is scoped to Clients in landscape, including in the direct chat
 preview build. Other landscape sections, Android and Nessie Family use the
 presenters described in [the native shell contract](native-shell.md).
@@ -233,6 +234,11 @@ Signed out, the page has the whole window, as on an iPhone.
 - Compile `mobile/modules/nessie-chat/ios/ChatPath.swift` with
   `mobile/test/chat-destination/main.swift` using `swiftc` and run the binary
   to check that message links preserve their conversation address and target.
+- Run `python3 mobile/test/chat-api-renewal/run.py` on macOS for the focused
+  transport check. It compiles the production Swift `ChatAPI` into a temporary
+  executable and checks its exact loopback requests. A synthetic 401 waits for
+  a same-team replacement bearer, a second 401 stays final, and a refused send
+  stays single-attempt even after its grant renews.
 - Build the preview app and follow
   [the interface demo](../../interface/README.md#run-the-demo) on a simulator.
   The stack logs what it was told and what it showed at debug level, kinds and
@@ -247,10 +253,26 @@ same destination and credential grants on phone and iPad. Changes from a native
 Clients page to its own query replace the current history entry. Links to other
 pages use the standard route action.
 
+An advertised Clients page can use the stack when its web navigation section is
+Admin or Channels. This includes channel settings, sales lifecycle and connected
+mail. Each connected mailbox in Clients → Inbox → Accounts opens its canonical
+Channels Inbox address. The build advertises `connectedMail` for the shared
+native Inbox controller, which uses the exact route and selected-team grant for
+account, folder, thread and compose. Compose returns to the opening screen on
+dismissal. Agent-card links and unsupported query parameters keep their web
+presentation.
+
 Inbox, Outreach and Newsletter keep their native screen state for the same
 path and admitted user, organisation and team. Filters replace the affected
 reads. A replacement grant revalidates protected data within the same scope
 before the page exposes it again.
+
+The API reads the selected team from the signed bearer. After a 401, an
+in-flight native GET can retry once when the signed-in shell supplies a
+replacement for the same grant. Mail and Clients keep their screen state
+while that read recovers. The routed composer asks for renewal through its
+own grant and keeps its fields and draft. A refused write is reported to
+the caller and is never replayed by credential renewal.
 
 The installed shell supplies the admin origin for native previews and public
 links. The Google channel setup return is tied to the admitted document's origin

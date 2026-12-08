@@ -5,7 +5,13 @@ import { createRecordTask } from './record-task.mjs'
 
 const dated = '2026-11-04T10:30:00.000Z'
 const folder = 'Studio reviews'
-const mail = '/api/mail/accounts/mailbox/mailbox-1'
+// ConnectedMailAccountIdSchema uses the UUID primary key of the connection.
+export const mailAccountIds = {
+  gmail: '10000000-0000-4000-8000-000000000001',
+  operations: '10000000-0000-4000-8000-000000000002',
+  finance: '10000000-0000-4000-8000-000000000003',
+}
+const mail = `/api/mail/accounts/mailbox/${mailAccountIds.operations}`
 const thread = mail + '/threads/studio-proof'
 const attachment = thread + '/messages/studio-message/attachments/0'
 const bytes = 'The studio approved the printed proof.'
@@ -13,7 +19,7 @@ const outbox = '/api/comms/outbox/items'
 const draftID = 'a0000000-0000-4000-8000-000000000001'
 
 export function createClientJourneys() {
-  const base = createProfileFixture('hubspot')
+  const base = createProfileFixture('hubspot', { mailAccountIds })
   const recordTask = createRecordTask(base)
   const newsletter = createNewsletterDraft()
   base.add('location', 'inland', { name: 'Inland studio' })
@@ -61,7 +67,13 @@ export function createClientJourneys() {
           recordId: 'quay-26', status: 'ready', label: 'Quay studio 26' },
       })) },
     }))
-    if (decodeURIComponent(pathname) === '/api/accounts/mailbox:mailbox-1/mail-automation') return json({
+    if (pathname === mail + '/folders' && method === 'GET') return json({
+      folders: [
+        { id: 'INBOX', name: 'Inbox', role: 'inbox', unreadCount: 0, selectable: true },
+        { id: folder, name: folder, role: 'custom', unreadCount: markedRead ? 0 : 1, selectable: true },
+      ],
+    })
+    if (decodeURIComponent(pathname) === `/api/accounts/mailbox:${mailAccountIds.operations}/mail-automation`) return json({
       canManage: true, defaultAction: 'inherit', folderActions: {}, agents: [],
       folders: ['INBOX', folder].map(id => ({ id, name: id, excluded: false })),
     })
@@ -85,7 +97,8 @@ export function createClientJourneys() {
       return json({ id: 'studio-proof', earlierMessagesMayExist: false, messages: [{
         id: 'studio-message', threadId: 'studio-proof', messageId: '<proof@example.test>', inReplyTo: null,
         from: 'Casey <casey@example.test>', replyTo: 'proofs@example.test', to: ['inbox@team.example'], cc: [],
-        subject: 'November colour proof', body: 'Please review the proof.', bodyFormat: 'text', receivedAt: dated,
+        subject: 'November colour proof', bodyFormat: 'html', receivedAt: dated,
+        body: '<span style="display:none"/><p>Please review the <strong>proof</strong>.</p>',
         blockedRemoteContent: false, attachments: [{ filename: 'studio-proof.txt', contentType: 'text/plain',
           sizeBytes: Buffer.byteLength(bytes), downloadPath: attachment + '?folder=' + encodeURIComponent(folder) }],
       }] })

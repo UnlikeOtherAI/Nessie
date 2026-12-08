@@ -7,8 +7,8 @@ final class NativeClientsTests: ClientsFixtureCase {
         try launchFixture(.portrait)
     }
 
-    private func named(_ label: String, in root: XCUIElement) -> XCUIElement {
-        root.descendants(matching: .any).matching(NSPredicate(
+    private func named(_ label: String, in root: XCUIElement, type: XCUIElement.ElementType = .any) -> XCUIElement {
+        root.descendants(matching: type).matching(NSPredicate(
             format: "label ==[c] %@ OR label BEGINSWITH[c] %@ OR label BEGINSWITH[c] %@",
             label, label + ",", label + " "
         )).firstMatch
@@ -45,12 +45,6 @@ final class NativeClientsTests: ClientsFixtureCase {
         let item = named(row, in: root)
         reveal(item, in: root)
         item.tap()
-    }
-
-    private func nativePage() -> XCUIElement {
-        XCTAssertTrue(page.waitForExistence(timeout: 20), app.debugDescription)
-        XCTAssertFalse(app.webViews.descendants(matching: .any)[pageID].exists)
-        return page
     }
 
     private func content(_ words: String, in root: XCUIElement) -> XCUIElement {
@@ -222,7 +216,7 @@ final class NativeClientsTests: ClientsFixtureCase {
         // Reopen from the real Inbox so the final check must read the saved receipt.
         _ = try fixture("restore-first-email-" + marker)
         app.terminate()
-        app.launch()
+        launchApp()
         if !newMessage.waitForExistence(timeout: 5) { open("All") }
         XCTAssertTrue(newMessage.waitForExistence(timeout: 15))
         newMessage.tap()
@@ -253,60 +247,65 @@ final class NativeClientsTests: ClientsFixtureCase {
         _ = content("Sofia Rossi", in: nativePage())
     }
 
-    func testConnectedMailbox() {
+    private func mailRow(_ subject: String) -> XCUIElement {
+        app.buttons.matching(identifier: "nessie.native.mail.thread-row")
+            .matching(NSPredicate(format: "label CONTAINS %@", subject)).firstMatch
+    }
+
+    func testConnectedMailbox() throws {
         open("Alex work")
-        _ = content("Launch checklist", in: nativePage())
+        XCTAssertTrue(mailRow("Launch checklist").waitForExistence(timeout: 15), app.debugDescription)
+        try assertMailGrant("/channels/inbox/mail/gmail/10000000-0000-4000-8000-000000000001")
     }
 
     func testMailboxFolderAttachmentAndReply() throws {
         open("Operations inbox")
-        let folder = nativePage().buttons["Inbox"].firstMatch
-        XCTAssertTrue(folder.waitForExistence(timeout: 10))
-        folder.tap()
-        let reviews = app.buttons["Studio reviews"].firstMatch
-        XCTAssertTrue(reviews.waitForExistence(timeout: 10))
-        reviews.tap()
-        content("November colour proof", in: nativePage()).tap()
-        _ = content("Please review the proof.", in: nativePage())
-        let file = page.buttons["studio-proof.txt"].firstMatch
-        reveal(file, in: page)
+        app.buttons["nessie.native.mail.folders"].firstMatch.waitAndTap()
+        named("Studio reviews", in: app, type: .button).waitAndTap()
+        mailRow("November colour proof").waitAndTap()
+        let message = app.textViews.matching(NSPredicate(format: "value CONTAINS %@", "Please review the proof.")).firstMatch
+        XCTAssertTrue(message.waitForExistence(timeout: 15), app.debugDescription)
+        let file = app.buttons["nessie.native.mail.attachment.0"].firstMatch
+        reveal(file, in: app)
         file.tap()
-        let done = app.buttons.matching(NSPredicate(format: "label == 'Done' OR label == 'Close'")).firstMatch
-        XCTAssertTrue(done.waitForExistence(timeout: 15), app.debugDescription)
-        XCTAssertGreaterThan(try fixture().previews, 0)
-        done.tap()
-        let reply = nativePage().buttons["Reply"].firstMatch
-        reveal(reply, in: page)
-        reply.tap()
-        _ = content("proofs@example.test", in: nativePage())
-        _ = content("Re: November colour proof", in: page)
-        XCTAssertTrue(try fixture().markedRead)
-        let body = page.textViews.firstMatch
-        reveal(body, in: page)
+        app.buttons["Done"].firstMatch.waitAndTap()
+        app.buttons["nessie.native.mail.reply"].firstMatch.waitAndTap()
+        let subject = app.textFields["nessie.native.mail.compose.subject"].firstMatch
+        XCTAssertTrue(subject.waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertEqual(subject.value as? String, "Re: November colour proof")
+        _ = content("proofs@example.test", in: app)
+        let body = app.textViews.firstMatch
+        reveal(body, in: app)
         body.tap()
         body.typeText("Please adjust the blue.")
-        let attach = page.buttons["Add attachment"].firstMatch
-        reveal(attach, in: page)
+        let attach = app.buttons["Attach"].firstMatch
+        reveal(attach, in: app)
         attach.tap()
-        let cancel = app.buttons.matching(NSPredicate(format: "label == 'Cancel' OR label == 'Close'")).firstMatch
-        XCTAssertTrue(cancel.waitForExistence(timeout: 15), app.debugDescription)
-        cancel.tap()
-        _ = content("Please adjust the blue.", in: nativePage())
+        app.buttons["Choose File"].firstMatch.waitAndTap()
+        let picker = app.navigationBars.containing(.searchField, identifier: "Search")
+        picker.buttons["Cancel"].firstMatch.waitAndTap()
+        _ = content("Please adjust the blue.", in: app)
+        let state = try fixture()
+        XCTAssertEqual(state.previews, 1)
+        XCTAssertTrue(state.markedRead)
+        let base = "/channels/inbox/mail/mailbox/10000000-0000-4000-8000-000000000002"
+        XCTAssertTrue(state.grants.contains(base + "?folder=Studio%20reviews"))
+        XCTAssertTrue(state.grants.contains(base + "/threads/studio-proof?folder=Studio%20reviews"))
+        XCTAssertTrue(state.grants.contains { $0.hasPrefix(base + "/compose?") && $0.contains("reply=studio-message") })
     }
 
     func testNewMailboxCompose() {
         open("Operations inbox")
-        _ = content("Launch checklist", in: nativePage())
-        let compose = app.buttons["New email"].firstMatch
-        XCTAssertTrue(compose.waitForExistence(timeout: 10), app.debugDescription)
-        compose.tap()
-        let subject = nativePage().textFields["Subject"].firstMatch
-        XCTAssertTrue(subject.waitForExistence(timeout: 10))
-        subject.tap()
+        XCTAssertTrue(mailRow("Launch checklist").waitForExistence(timeout: 15), app.debugDescription)
+        app.buttons["New email"].firstMatch.waitAndTap()
+        let subject = app.textFields["nessie.native.mail.compose.subject"].firstMatch
+        subject.waitAndTap()
         subject.typeText("Studio draft")
-        let send = page.buttons["Send email"].firstMatch
-        reveal(send, in: page)
-        XCTAssertFalse(send.isEnabled, "An empty recipient and message must keep Send disabled.")
+        XCTAssertEqual(subject.value as? String, "Studio draft")
+        app.buttons["Send"].firstMatch.waitAndTap()
+        _ = content("Add at least one recipient.", in: app)
+        app.buttons["Cancel"].firstMatch.waitAndTap()
+        XCTAssertTrue(mailRow("Launch checklist").waitForExistence(timeout: 15), app.debugDescription)
     }
 
     private func back() {
@@ -404,7 +403,7 @@ final class NativeClientsTests: ClientsFixtureCase {
     func testCreateAndRescheduleRecordTask() {
         open("Locations")
         content("Inland studio", in: nativePage()).tap()
-        let sections = named("Record sections", in: nativePage())
+        let sections = named("Record sections", in: nativePage(), type: .button)
         reveal(sections, in: page)
         sections.tap()
         app.buttons["Next steps"].firstMatch.tap()
@@ -424,8 +423,9 @@ final class NativeClientsTests: ClientsFixtureCase {
         let reminder = page.switches["Set a reminder"].firstMatch
         reveal(reminder, in: page)
         XCTAssertEqual(reminder.value as? String, "1")
-        reminder.tap()
-        let reason = named("Reason (optional)", in: page)
+        reminder.coordinate(withNormalizedOffset: CGVector(dx: 0.90, dy: 0.5)).tap()
+        XCTAssertEqual(reminder.value as? String, "0")
+        let reason = page.textFields["Reason (optional)"].firstMatch
         reveal(reason, in: page)
         reason.tap()
         reason.typeText("Printed proof received")
@@ -441,7 +441,7 @@ final class NativeClientsTests: ClientsFixtureCase {
         }
         record.tap()
         _ = content("Inland studio", in: nativePage())
-        named("Record sections", in: page).tap()
+        named("Record sections", in: page, type: .button).tap()
         app.buttons["Next steps"].firstMatch.tap()
         _ = content("Approve the colours", in: nativePage())
     }

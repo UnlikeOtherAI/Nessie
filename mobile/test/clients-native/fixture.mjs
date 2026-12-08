@@ -23,7 +23,7 @@ export function createNativeClientsFixture() {
     if (grant.fixtureToken === true && grant.apiOrigin === origin
       && grant.teamId === ids.team && grant.userId === ids.user && sessionOrganization && grant.organizationId === sessionOrganization
       && /^[a-f0-9-]{36}$/i.test(grant.owner) && grant.routeKey && grant.generation
-      && /^\/(?:comms|compose|mail|calendar)(?:[/?]|$)/.test(grant.path)) grants.add(grant.path)
+      && /^\/(?:comms|compose|mail|calendar|channels\/inbox\/(?:all|mail))(?:[/?]|$)/.test(grant.path)) grants.add(grant.path)
   }
   let denied = false
   let replies = 0
@@ -83,7 +83,9 @@ export function createNativeClientsFixture() {
       return { ...me, context: { ...me.context, teamInterface: 'work' },
         user: { ...me.user, preferences: { navigationSections: { [teamId]: ['comms', 'channels', 'admin'] } } },
         memberships: [{ organizationId, organizationName: 'Example Studio', role: 'owner',
-          projects: [{ projectId, projectName: 'Launch', teams: [{ teamId, teamName: 'Support', interface: 'work' }] }] }] }
+          projects: [{ projectId, projectName: 'Launch', teams: [
+            { teamId, teamName: 'Support and Studio Operations', interface: 'work' },
+          ] }] }] }
     })
     if (pathname === '/api/statuses') return json([])
     if (pathname === '/api/comms/outbox/lifecycle' && method === 'GET') return json({

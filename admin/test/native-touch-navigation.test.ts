@@ -191,7 +191,8 @@ test('the native phone home chrome delegates team, history, account, and Channel
   )
   assert.match(nativeFrame, /landscape=\{largePhoneLandscape\}/)
   assert.match(phoneNavigationProvider, /useNativeLargePhoneLandscapeApp/)
-  assert.match(phoneNavigationProvider, /returnedToPortrait/)
+  assert.match(phoneNavigationProvider,
+    /if \(!returnedToPortrait \|\| isNativeClientsRoute\(location\.pathname\)\) return/)
   assert.match(phoneNavigationProvider, /getPhoneTabRootPath\(location\.pathname\)/)
   assert.match(creationMenu, /const AnimatedPressable = Animated\.createAnimatedComponent\(Pressable\)/)
   assert.match(creationMenu, /Animated\.timing\(progress,/)

@@ -58,15 +58,32 @@ class ClientsFixtureCase: XCTestCase {
         _ = try fixture("reset")
         XCUIDevice.shared.orientation = orientation
         app.launchArguments = ["-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB", "-AppleInterfaceStyle", "Light"]
+        launchApp()
+    }
+
+    func launchApp() {
         app.launch()
         if ProcessInfo.processInfo.environment["CLIENTS_UNSIGNED_SIMULATOR"] == "1" {
             let warning = app.staticTexts["redbox-error"]
             if warning.waitForExistence(timeout: 10),
                warning.label.contains("[expo-notifications] Error reading persisted server registration info"),
-               warning.label.contains("A required entitlement isn't present") {
+               ["A required entitlement isn't present", "A required entitlement is not present"]
+                    .contains(where: warning.label.contains) {
+                let devMenu = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Runtime version: exposdk:"))
+                if devMenu.firstMatch.exists { app.buttons["Close"].firstMatch.tap() }
                 app.buttons["redbox-dismiss"].tap()
             }
         }
+    }
+
+    func nativePage() -> XCUIElement {
+        XCTAssertTrue(page.waitForExistence(timeout: 20), app.debugDescription)
+        XCTAssertFalse(app.webViews.descendants(matching: .any)[pageID].exists)
+        return page
+    }
+
+    func assertMailGrant(_ path: String) throws {
+        XCTAssertTrue(try fixture().grants.contains(path), path)
     }
 
     func capture(_ name: String) {
@@ -81,5 +98,15 @@ class ClientsFixtureCase: XCTestCase {
         // Keep the rendered rows visible across several SwiftUI layout cycles.
         RunLoop.current.run(until: Date(timeIntervalSinceNow: 1))
         XCTAssertEqual(try fixture().dashboardQueueReads, count)
+    }
+}
+
+
+extension XCUIElement {
+    func waitAndTap() {
+        let tappable = NSPredicate { [self] _, _ in exists && isHittable && isEnabled }
+        let ready = XCTNSPredicateExpectation(predicate: tappable, object: self)
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 15), .completed)
+        tap()
     }
 }

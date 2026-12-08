@@ -331,19 +331,13 @@ struct NativeMailComposeSheet: View {
           }
         }
       } else {
-        Picker(L("From"), selection: $selectedAccountKey) {
+        Picker(L("From"), selection: Binding(get: { selectedAccountKey }, set: selectAccount)) {
           ForEach(accounts, id: \.key) { account in
             Text("\(account.displayLabel) <\(account.address)>")
               .tag(account.key)
           }
         }
         .labelsHidden()
-        .onChange(of: selectedAccountKey) { _, _ in
-          draftID = nil
-          expectedFingerprint = nil
-          draftIdempotencyKey = UUID().uuidString.lowercased()
-          scheduleAutosave()
-        }
       }
       Spacer()
       if savingDraft {
@@ -466,6 +460,7 @@ struct NativeMailComposeSheet: View {
         .foregroundStyle(palette.textMuted)
         .frame(width: 58, alignment: .leading)
       TextField(L("Subject"), text: $subject)
+        .accessibilityIdentifier("nessie.native.mail.compose.subject")
         .font(.subheadline)
         .onChange(of: subject) { _, _ in scheduleAutosave() }
     }
@@ -719,18 +714,34 @@ struct NativeMailComposeSheet: View {
     }
   }
 
+  private func selectAccount(_ key: String) {
+    guard selectedAccountKey != key else { return }
+    selectedAccountKey = key
+    draftID = nil
+    expectedFingerprint = nil
+    draftIdempotencyKey = UUID().uuidString.lowercased()
+    scheduleAutosave()
+  }
+
   private func hydrateExistingDraft(draftID: String, account: MailAccountItem) async {
     let src = encodedSegment(account.source)
     let acc = encodedSegment(account.id)
-    guard let draft = try? await api.get("/api/mail/accounts/\(src)/\(acc)/drafts/\(encodedSegment(draftID))") else {
-      return
+    let initial = (to: toRecipients, cc: ccRecipients, bcc: bccRecipients, subject: subject, body: bodyText)
+    guard let draft = try? await api.get("/api/mail/accounts/\(src)/\(acc)/drafts/\(encodedSegment(draftID))"),
+      api.isActive, !Task.isCancelled, selectedAccountKey == account.key, self.draftID == draftID else { return }
+    // An admitted read can finish after the person has started editing.
+    if toRecipients == initial.to && toDraft.isEmpty {
+      toRecipients = draft["to"].items.compactMap { MailAddressParser.parse($0.text).email }
     }
-    toRecipients = draft["to"].items.compactMap { MailAddressParser.parse($0.text).email }
-    ccRecipients = draft["cc"].items.compactMap { MailAddressParser.parse($0.text).email }
-    bccRecipients = draft["bcc"].items.compactMap { MailAddressParser.parse($0.text).email }
+    if ccRecipients == initial.cc && ccDraft.isEmpty {
+      ccRecipients = draft["cc"].items.compactMap { MailAddressParser.parse($0.text).email }
+    }
+    if bccRecipients == initial.bcc && bccDraft.isEmpty {
+      bccRecipients = draft["bcc"].items.compactMap { MailAddressParser.parse($0.text).email }
+    }
     if !ccRecipients.isEmpty || !bccRecipients.isEmpty { showCcBcc = true }
-    if !draft["subject"].text.isEmpty { subject = draft["subject"].text }
-    if !draft["body"].text.isEmpty { bodyText = draft["body"].text }
+    if subject == initial.subject && !draft["subject"].text.isEmpty { subject = draft["subject"].text }
+    if bodyText == initial.body && !draft["body"].text.isEmpty { bodyText = draft["body"].text }
     let fp = draft["contentFingerprint"].text
     if !fp.isEmpty { expectedFingerprint = fp }
   }
@@ -743,7 +754,8 @@ struct NativeMailComposeSheet: View {
        let q = folder.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed.subtracting(CharacterSet(charactersIn: "&=+?#"))) {
       path += "?folder=" + q
     }
-    guard let convData = try? await api.get(path), let conv = MailConversationItem(value: convData) else { return }
+    guard let convData = try? await api.get(path), let conv = MailConversationItem(value: convData),
+      api.isActive, !Task.isCancelled, selectedAccountKey == account.key else { return }
     let messages = conv.messages
     let anchor = target.replyMessageID.flatMap { id in messages.first(where: { $0.id == id }) } ?? messages.last
     guard let anchor else { return }
@@ -766,7 +778,7 @@ struct NativeMailComposeSheet: View {
     inReplyTo = anchor.messageId
 
     if mode == "reply" {
-      if toRecipients.isEmpty {
+      if toRecipients.isEmpty && toDraft.isEmpty {
         let replyAddr = MailAddressParser.parse(anchor.replyTo ?? anchor.fromRaw).email
         if let replyAddr, replyAddr != selfEmail {
           toRecipients = [replyAddr]
@@ -778,7 +790,7 @@ struct NativeMailComposeSheet: View {
         subject = anchor.subject.lowercased().hasPrefix("re:") ? anchor.subject : "Re: " + anchor.subject
       }
     } else if mode == "replyAll" || mode == "reply_all" {
-      if toRecipients.isEmpty {
+      if toRecipients.isEmpty && toDraft.isEmpty {
         let primary = MailAddressParser.parse(anchor.replyTo ?? anchor.fromRaw).email
         let allTo = ([primary].compactMap { $0 } + anchor.to.compactMap { MailAddressParser.parse($0).email })
           .filter { $0 != selfEmail }
@@ -786,7 +798,7 @@ struct NativeMailComposeSheet: View {
       }
       let extraCc = anchor.cc.compactMap { MailAddressParser.parse($0).email }
         .filter { $0 != selfEmail && !toRecipients.contains($0) }
-      if !extraCc.isEmpty {
+      if !extraCc.isEmpty && ccRecipients.isEmpty && ccDraft.isEmpty {
         ccRecipients = Array(NSOrderedSet(array: extraCc)) as? [String] ?? extraCc
         showCcBcc = true
       }
@@ -1133,6 +1145,6 @@ struct NativeMailComposeSheet: View {
   }
 
   private func encodedSegment(_ value: String) -> String {
-    value.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(CharacterSet(charactersIn: "/"))) ?? value
+    ChatPath.encodedRouteSegment(value)
   }
 }
