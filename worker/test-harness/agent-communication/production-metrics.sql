@@ -45,12 +45,15 @@ FROM ordered
 GROUP BY 1
 ORDER BY 1;
 
--- (b) Share of tool calls that are tool_catalog, by action, with failures and schema_budget refusals.
+-- (b) Share of tool calls that are tool_catalog, by action, with failures, loads left out for the
+--     room (schema_too_large; schema_budget before 8 Dec 2026) and loads that released operations.
 --     The action is read from the stored input summary's "action" key and nothing else of it.
 WITH calls AS (
   SELECT tc.tool_name, tc.success,
     substring(tc.input_summary FROM '"action":"([a-z_]+)"') AS action,
-    position('"reason":"schema_budget"' IN coalesce(tc.output_preview, '')) > 0 AS schema_budget
+    position('"reason":"schema_budget"' IN coalesce(tc.output_preview, '')) > 0
+      OR position('"reason":"schema_too_large"' IN coalesce(tc.output_preview, '')) > 0 AS schema_refused,
+    position('"released":[' IN coalesce(tc.output_preview, '')) > 0 AS released
   FROM tool_calls tc
   WHERE tc.started_at >= :'from'::timestamptz AND tc.started_at < :'to'::timestamptz
 )
@@ -59,7 +62,8 @@ SELECT
   count(*) AS calls,
   round(100.0 * count(*) / nullif((SELECT count(*) FROM calls), 0), 2) AS pct_of_all_tool_calls,
   count(*) FILTER (WHERE success IS FALSE) AS failed,
-  count(*) FILTER (WHERE schema_budget) AS schema_budget_refusals
+  count(*) FILTER (WHERE schema_refused) AS schema_refusals,
+  count(*) FILTER (WHERE released AND action = 'load') AS loads_that_released
 FROM calls
 WHERE tool_name = 'tool_catalog'
 GROUP BY 1

@@ -244,6 +244,7 @@ export const runInlineWorkerLoop = async (ctx: DelegateExecuteContext, run: {
         return { inputSummary: summarizeToolInput(toolArgs),
           output: `Load ${toolName} with tool_catalog before calling it.`, success: false }
       }
+      ctx.catalog.markUsed(toolName)
       // Gate before dispatch: the sub-agent's builtins and MCP calls pass the
       // same registry/policy/approval evaluation as the main loop, with the
       // authorization context rebuilt for this nested tool name.

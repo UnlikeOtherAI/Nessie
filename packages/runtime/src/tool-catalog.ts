@@ -2,9 +2,13 @@ import { ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS } from './builtin-schedule-tools.j
 import type { ToolSchemaDescriptor } from './inference/types.js'
 import { validateCatalogNavigation, type CatalogSelectionError } from './tool-catalog-navigation.js'
 import { searchCatalogOperations } from './tool-catalog-search.js'
+import { DEFAULT_CATALOG_SCHEMA_ROOM, descriptorTokens, fitSchemaSelection, fitsRoom, jsonBytes,
+  type SchemaSize } from './tool-catalog-room.js'
 
 export type { CatalogEntryKind, CatalogNavigationCall, CatalogSelectionEntry,
   CatalogSelectionError } from './tool-catalog-navigation.js'
+export { capabilityWorkerSchemaRoom, catalogSchemaRoom, DEFAULT_CATALOG_SCHEMA_ROOM,
+  type SchemaSize } from './tool-catalog-room.js'
 
 /** A callable operation already filtered by the caller's authorization policy. */
 export type CatalogOperation = {
@@ -56,36 +60,24 @@ export type ToolCatalogSnapshot = {
 }
 
 export const TOOL_CATALOG_NAME = 'tool_catalog'
-// Loaded schemas sit ahead of the conversation in every request, so each load or
-// release voids the provider's cached prefix: room to load a task's whole set
-// once is cheaper than a tight ceiling that forces release-and-reload cycles.
-export const DEFAULT_CATALOG_SCHEMA_BUDGET_BYTES = 64_000
-export const DEFAULT_CATALOG_SCHEMA_BUDGET_TOKENS = 16_000
-// The ceiling every window had before; a small local window keeps it.
-const SMALL_WINDOW_CATALOG_SCHEMA_BUDGET_TOKENS = 6_000
-/** A main catalog takes at most a quarter of its model's context window, and never less than 6k tokens. */
-export const mainCatalogSchemaBudget = (contextWindowTokens: number): { bytes: number; tokens: number } => {
-  const allowed = Math.min(DEFAULT_CATALOG_SCHEMA_BUDGET_TOKENS,
-    Math.max(SMALL_WINDOW_CATALOG_SCHEMA_BUDGET_TOKENS, Math.floor(contextWindowTokens / 4)))
-  return { bytes: allowed * 4, tokens: allowed }
-}
 /**
  * The capability-worker door: a builtin held only by a main agent's catalog
  * (inline and task workers never hold it), always active beside the gateway.
  */
 export const CAPABILITY_USE_TOOL_ID = 'capability_use'
-/** A capability worker carries one whole group's schemas, so its own budget is wider than a main catalog's. */
-export const CAPABILITY_WORKER_SCHEMA_BUDGET_BYTES = 96_000
-export const CAPABILITY_WORKER_SCHEMA_BUDGET_TOKENS = 24_000
 
 const compare = (left: string, right: string): number => left < right ? -1 : left > right ? 1 : 0
-const size = (value: unknown): number => new TextEncoder().encode(JSON.stringify(value)).length
+const size = jsonBytes
 const RESULT_BUDGET_BYTES = 8_000
+/** Directory text the prompt carries; past it briefs shorten, then only IDs remain, and `list` pages the rest. */
+const DIRECTORY_BYTES = 24_000
+const pinned = (id: string): boolean => id === CAPABILITY_USE_TOOL_ID || ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS.has(id)
 const LOAD_NEEDS_SELECTION = 'Name what to load: operationIds from a capability guide, '
   + 'or a groupId to load that whole group.'
 const GUIDE_CHUNK_BYTES = 1_500
 const boundedSummary = (value: string): string => value.length > 600
   ? `${value.slice(0, 597)}...` : value
+const shortSummary = (value: string): string => value.length > 120 ? `${value.slice(0, 117)}...` : value
 const guideParts = (value: string): string[] => {
   const parts: string[] = []
   let part = ''
@@ -109,9 +101,7 @@ const fingerprint = (value: unknown): string => {
   for (const byte of bytes) hash = Math.imul(hash ^ byte, 16_777_619)
   return (hash >>> 0).toString(16)
 }
-const tokens = (descriptor: ToolSchemaDescriptor): number => Math.ceil(
-  `${descriptor.toolName}: ${descriptor.description} ${JSON.stringify(descriptor.inputSchema)}`.length / 4,
-)
+const tokens = descriptorTokens
 
 const DOOR_ADVICE = `or hand the work to ${CAPABILITY_USE_TOOL_ID}, naming the capability and group.`
 
@@ -119,7 +109,7 @@ const gateway = (door: boolean): ToolSchemaDescriptor => ({
   toolName: TOOL_CATALOG_NAME,
   description: 'List capabilities, open guides, search exact IDs or keywords. '
     + 'For local programs search local-computers with server and query. Batch-load IDs or a group; '
-    + 'call after success. If inactive, load and retry once. '
+    + 'call after success; a full load releases the least recently used. If inactive, load and retry once. '
     + (door ? `For large groups call ${CAPABILITY_USE_TOOL_ID} with its capabilityId and groupId. ` : '')
     + 'Guides and loads grant no access. Respect denials and sign-in. '
     + 'Follow nextCursor to null for a complete list.',
@@ -130,7 +120,7 @@ const gateway = (door: boolean): ToolSchemaDescriptor => ({
       query: { type: 'string', maxLength: 240,
         description: 'Keywords in name or description; omit for index.' },
       capabilityId: { type: 'string' },
-      groupId: { type: 'string', description: 'Group from open. Load activates it if it fits.' },
+      groupId: { type: 'string', description: 'Group from open. Load activates all of it that fits.' },
       operationIds: { type: 'array', items: { type: 'string' },
         description: 'Exact IDs from guide.' },
       cursor: { type: 'integer', minimum: 0,
@@ -149,15 +139,19 @@ export class ToolCatalog {
   private readonly capabilities: Map<string, CatalogOperation[]>
   private readonly guides: Map<string, CatalogGuide>
   private gateway: ToolSchemaDescriptor
-  private readonly active = new Set<string>()
+  /** Active operations, least recently used first: a load or a call moves one to the end. */
+  private active = new Set<string>()
   private availabilityRevision: string
+  private readonly room: SchemaSize
 
+  /** `roomBytes`/`roomTokens` come from `catalogSchemaRoom` for the model's real window. */
   constructor(
     operations: readonly CatalogOperation[],
-    private readonly budgetBytes = DEFAULT_CATALOG_SCHEMA_BUDGET_BYTES,
+    roomBytes = DEFAULT_CATALOG_SCHEMA_ROOM.bytes,
     guides: readonly CatalogGuide[] = [],
-    private readonly budgetTokens = DEFAULT_CATALOG_SCHEMA_BUDGET_TOKENS,
+    roomTokens = DEFAULT_CATALOG_SCHEMA_ROOM.tokens,
   ) {
+    this.room = { bytes: roomBytes, tokens: roomTokens }
     this.operations = new Map()
     this.capabilities = new Map()
     this.guides = new Map(guides.map((guide) => [guide.capabilityId, guide]))
@@ -180,10 +174,24 @@ export class ToolCatalog {
     this.gateway = this.buildGateway([...this.operations.values()])
     this.availabilityRevision = fingerprint({ gateway: this.gateway,
       operations: [...this.operations.values()], guides })
-    const fixed = [this.gateway, ...[...this.active].map((id) => this.operations.get(id)!.descriptor)]
-    if (size(fixed) > this.budgetBytes || fixed.reduce((sum, item) => sum + tokens(item), 0) > this.budgetTokens) {
-      throw new Error('Capability briefs exceed the catalog context budget.')
-    }
+  }
+
+  /** The gateway plus these operations, as `snapshot` measures them. */
+  private measure(ids: readonly string[]): SchemaSize {
+    const descriptors = [this.gateway, ...ids.map((id) => this.operations.get(id)!.descriptor)]
+    return { bytes: size(descriptors), tokens: descriptors.reduce((sum, item) => sum + tokens(item), 0) }
+  }
+
+  /** `selection` as the most recently used, fitted to the room by releasing the least recently used. */
+  private fit(selection: readonly string[]): ReturnType<typeof fitSchemaSelection> {
+    return fitSchemaSelection({ active: [...this.active], selection, pinned,
+      measure: (ids) => this.measure(ids), room: this.room })
+  }
+
+  /** A call to an active operation counts as use, so the least recently used is released first. */
+  markUsed(id: string): void {
+    if (!this.active.delete(id)) return
+    this.active.add(id)
   }
 
   /** The door is held only where a person's own agent can hand work to a capability worker. */
@@ -231,15 +239,6 @@ export class ToolCatalog {
       }
       proposed.set(id, operation)
     }
-    const projectedGateway = this.buildGateway([...proposed.values()])
-    const activeAfter = new Set([...this.active,
-      ...[CAPABILITY_USE_TOOL_ID, ...ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS].filter(id => proposed.has(id))])
-    const descriptors = [projectedGateway,
-      ...[...activeAfter].map((id) => proposed.get(id)!.descriptor)]
-    if (size(descriptors) > this.budgetBytes
-      || descriptors.reduce((sum, item) => sum + tokens(item), 0) > this.budgetTokens) {
-      throw new Error('Discovery exceeds the catalog context budget. Release unneeded operations first.')
-    }
     this.operations.clear()
     this.capabilities.clear()
     for (const [id, operation] of proposed) {
@@ -247,22 +246,37 @@ export class ToolCatalog {
       this.capabilities.set(operation.capabilityId,
         [...(this.capabilities.get(operation.capabilityId) ?? []), operation])
     }
-    for (const id of activeAfter) this.active.add(id)
+    for (const id of [CAPABILITY_USE_TOOL_ID, ...ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS]) {
+      if (this.operations.has(id)) this.active.add(id)
+    }
     this.refreshRevision()
+    // Discovery never refuses: what no longer fits releases the least recently used.
+    this.active = new Set(this.fit([]).active)
   }
 
   private buildGateway(operations: readonly CatalogOperation[]): ToolSchemaDescriptor {
-    if (size(this.directory(operations)) > 24_000) throw new Error('Capability directory exceeds its context budget.')
     return gateway(operations.some((operation) => operation.descriptor.toolName === CAPABILITY_USE_TOOL_ID))
   }
 
+  /** Full briefs when they fit the directory's share of the prompt, then short ones, then IDs. */
   private directory(operations: readonly CatalogOperation[]): string {
     const entries = new Map<string, CatalogOperation | CatalogGuide>(
       [...this.guides.values()].map((guide) => [guide.capabilityId, guide]))
     for (const operation of operations) entries.set(operation.capabilityId, operation)
-    const briefs = [...entries].sort(([left], [right]) => compare(left, right))
-      .map(([id, entry]) => `${id}: ${boundedSummary(entry.capabilityBrief)}`).join('\n')
-    return briefs
+    const sorted = [...entries].sort(([left], [right]) => compare(left, right))
+    for (const brief of [boundedSummary, shortSummary]) {
+      const text = sorted.map(([id, entry]) => `${id}: ${brief(entry.capabilityBrief)}`).join('\n')
+      if (size(text) <= DIRECTORY_BYTES) return text
+    }
+    const ids: string[] = []
+    let used = 0
+    for (const [id] of sorted) {
+      used += size(id) + (ids.length ? 2 : 0)
+      if (used > DIRECTORY_BYTES) break
+      ids.push(id)
+    }
+    return `${ids.join(', ')}${ids.length < sorted.length
+      ? `\n${sorted.length - ids.length} more capabilities: page through them with tool_catalog list.` : ''}`
   }
 
   dropOperations(ids: readonly string[]): void {
@@ -285,15 +299,15 @@ export class ToolCatalog {
       operations: [...this.operations.values()], guides: [...this.guides.values()] })
   }
 
-  /** A resume rechecks availability by constructing a fresh catalog first. */
+  /** A resume rechecks availability by constructing a fresh catalog first; what fits the room returns. */
   restore(ids: readonly string[]): void {
     this.active.clear()
-    for (const id of [CAPABILITY_USE_TOOL_ID, ...ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS, ...ids]) {
-      if (!this.operations.has(id)) continue
-      const next = [...this.active, id].map((name) => this.operations.get(name)!.descriptor)
-      if (size([this.gateway, ...next]) <= this.budgetBytes
-        && [this.gateway, ...next].reduce((sum, item) => sum + tokens(item), 0)
-          <= this.budgetTokens) this.active.add(id)
+    for (const id of [CAPABILITY_USE_TOOL_ID, ...ALWAYS_AVAILABLE_SCHEDULING_TOOL_IDS]) {
+      if (this.operations.has(id)) this.active.add(id)
+    }
+    for (const id of ids) {
+      if (!this.operations.has(id) || this.active.has(id)) continue
+      if (fitsRoom(this.measure([...this.active, id]), this.room)) this.active.add(id)
     }
   }
 
@@ -394,13 +408,11 @@ export class ToolCatalog {
       const ids = Array.isArray(args['operationIds'])
         ? args['operationIds'].filter((id): id is string => typeof id === 'string') : []
       if (action === 'load' && ids.length === 0) {
-        // A group is a selection too: all of it when it fits, else the same
-        // budget refusal with the group's operations as the choices.
+        // A group is a selection too: all of it, making room the same way.
         if (typeof args['groupId'] !== 'string') return { output: LOAD_NEEDS_SELECTION, success: false, correctable: true }
         const group = this.groupOperationIds(args['groupId'], capabilityId)
         return this.load(group)
       }
-      if (ids.length > 20) return { output: 'Select at most 20 operation IDs per call.', success: false, correctable: true }
       if (action === 'release') {
         // The door stays active: it is part of the gateway, not a loaded selection.
         const released = ids.filter((id) => id !== CAPABILITY_USE_TOOL_ID
@@ -426,35 +438,36 @@ export class ToolCatalog {
       .map((operation) => operation.descriptor.toolName)
   }
 
-  /** Activate known operations when the whole selection fits the schema budget. */
+  /**
+   * Activate known operations. The least recently used others are released to
+   * make room; only what is larger than the whole room is left out, and the
+   * answer names it. Nothing is refused for the room being full.
+   */
   private load(ids: readonly string[]): ToolCatalogResult {
-    const next = new Set([...this.active, ...ids])
-    const descriptors = [this.gateway, ...[...next].map((id) => this.operations.get(id)!.descriptor)]
-    const requiredBytes = size(descriptors)
-    const requiredTokens = descriptors.reduce((sum, item) => sum + tokens(item), 0)
-    if (requiredBytes > this.budgetBytes || requiredTokens > this.budgetTokens) {
-      const choices = ids.map((id) => ({ id,
-        bytes: size(this.operations.get(id)!.descriptor) }))
-      const refusal = { reason: 'schema_budget', requiredBytes,
-        requiredTokens, budgetBytes: this.budgetBytes, budgetTokens: this.budgetTokens,
-        activeIds: this.snapshot().activeIds,
-        choices, advice: this.holdsDoor()
-          ? `Release unneeded operations, load a smaller selection, ${DOOR_ADVICE}`
-          : 'Release unneeded operations or load a smaller selection.' }
-      const compact = { reason: refusal.reason, requiredBytes, requiredTokens,
-        budgetBytes: this.budgetBytes, budgetTokens: this.budgetTokens,
-        activeCount: this.active.size, choiceCount: ids.length, advice: refusal.advice }
-      return { output: JSON.stringify(size(refusal) <= RESULT_BUDGET_BYTES
-        ? refusal : compact), success: false, correctable: true }
+    const selection = [...new Set(ids)]
+    const fitted = this.fit(selection)
+    const loaded = selection.filter((id) => fitted.active.includes(id))
+    const door = this.holdsDoor() ? `, ${DOOR_ADVICE}` : '.'
+    if (selection.length && !loaded.length) {
+      return { output: JSON.stringify({ reason: 'schema_too_large', notLoaded: fitted.notLoaded,
+        roomBytes: this.room.bytes, roomTokens: this.room.tokens,
+        advice: `Each of these is larger than this model's whole room for tool schemas. Choose others${door}` }),
+      success: false, correctable: true }
     }
-    for (const id of ids) this.active.add(id)
+    this.active = new Set(fitted.active)
+    const { released, notLoaded } = fitted
+    const advice = notLoaded.length ? 'These did not fit beside the rest of this selection. Load them when you '
+      + `need them; the least recently used are released to make room${door}` : undefined
     const state = this.snapshot()
-    const receipt = { loaded: ids, activeIds: state.activeIds,
-      revision: state.revision, schemaBytes: requiredBytes, schemaTokens: requiredTokens }
+    const receipt = { loaded, activeIds: state.activeIds, revision: state.revision,
+      schemaBytes: state.schemaBytes, schemaTokens: state.schemaTokens,
+      ...(released.length ? { released } : {}), ...(notLoaded.length ? { notLoaded, advice } : {}) }
     return { output: JSON.stringify(size(receipt) <= RESULT_BUDGET_BYTES
-      ? receipt : { loadedCount: ids.length, activeCount: state.activeIds.length,
-        revision: state.revision, schemaBytes: requiredBytes, schemaTokens: requiredTokens }),
-    success: true, loaded: [...ids] }
+      ? receipt : { loadedCount: loaded.length, activeCount: state.activeIds.length,
+        ...(released.length ? { releasedCount: released.length } : {}),
+        ...(notLoaded.length ? { notLoadedCount: notLoaded.length, advice } : {}),
+        revision: state.revision, schemaBytes: state.schemaBytes, schemaTokens: state.schemaTokens }),
+    success: true, loaded }
   }
 }
 
