@@ -522,15 +522,26 @@ the test setup when another case changes an ACL there.
   Under Node 24 the same programs report 2–4% less heap than under CI's
   Node 22.
 
-- Root `lint`, `typecheck`, `build` and `test` run Turbo through
-  `scripts/turbo-scoped.mjs`, which appends `TURBO_SCOPE` (split on whitespace;
-  `--affected` or nothing from `scripts/ci-scope.mjs`) to Turbo's arguments.
-  Root scripts never rely on the shell to expand a variable: pnpm runs them
-  through cmd.exe on Windows, which passes `$NAME` on literally. When they ended
-  in `turbo run <task> $TURBO_SCOPE`, Turbo read the text as a second task name,
-  and the Windows edge build failed its lint gate on every merge from
-  2026-09-27, publishing nothing. `scripts/turbo-scoped.test.mjs` runs each
-  root script's Turbo step through the host shell in the Windows Native check.
+- **Cross-worktree local Turbo cache & incremental compiler outputs.** Root
+  `lint`, `typecheck` and `build` run Turbo through
+  `scripts/with-turbo-cache.mjs`, which appends `TURBO_SCOPE` (split on
+  whitespace) and defaults `TURBO_CACHE_DIR` to `~/.nessie/turbo-cache` outside
+  CI when neither `TURBO_CACHE_DIR` nor `TURBO_API` is set, without setting
+  `TURBO_FORCE`. Worktrees on the same machine therefore share cached compiles,
+  typechecks and lints automatically, including portable incremental compiler
+  artifacts in `@nessie/api#build` (`.artifacts/compile-cache/build/**` +
+  `dist/**`), `@nessie/api#typecheck` (`.artifacts/compile-cache/typecheck/**`,
+  excluding `*.lock`), and `@nessie/admin#typecheck`
+  (`.artifacts/typecheck.tsbuildinfo`, with `!e2e/**` excluded from
+  `@nessie/admin` `build`/`typecheck`/`lint`/`test` inputs). Root `pnpm test`
+  runs through `scripts/turbo-scoped.mjs`, which shares `~/.nessie/turbo-cache`
+  for `^build` prerequisites while keeping `TURBO_FORCE='true'` outside CI on
+  `test` tasks so mutable local-Postgres passes never replay stale greens. Root
+  `pnpm lint` checks the 10-component API test partition via
+  `node scripts/api-components.mjs --check` (replacing the retired
+  `lint:finance-mock-source`). Root scripts never rely on the shell to expand a
+  variable: pnpm runs them through cmd.exe on Windows, which passes `$NAME` on
+  literally (`scripts/turbo-scoped.test.mjs`).
 
 ## Database incremental build cache
 
