@@ -1058,6 +1058,7 @@
       },
       "fullTranscriptPartial": "Transcription partielle",
       "downloadPartialTranscript": "Télécharger la transcription partielle",
+      "endedForCredits": "L’appel s’est terminé parce que l’organisation n’avait plus de crédits.",
       "privacyNotice": "L’audio est diffusé directement vers le fournisseur vocal et n’est pas stocké par Nessie. Une transcription texte est enregistrée dans cette conversation."
     },
     "shareThisReply": "Partager cette réponse",

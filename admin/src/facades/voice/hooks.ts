@@ -39,6 +39,7 @@ const IDLE: VoiceCallState = {
   assistantSpeaking: false,
   startedAt: null,
   agentName: null,
+  endedFor: null,
 }
 
 /**

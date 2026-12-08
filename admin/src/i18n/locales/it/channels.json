@@ -1058,6 +1058,7 @@
       },
       "fullTranscriptPartial": "Trascrizione parziale",
       "downloadPartialTranscript": "Scarica trascrizione parziale",
+      "endedForCredits": "La chiamata è terminata perché l’organizzazione ha esaurito i crediti.",
       "privacyNotice": "L’audio viene trasmesso direttamente al fornitore vocale e non viene salvato da Nessie. Una trascrizione testuale viene salvata in questa conversazione."
     },
     "shareThisReply": "Condividi questa risposta",

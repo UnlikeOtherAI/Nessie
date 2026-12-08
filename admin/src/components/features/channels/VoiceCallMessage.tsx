@@ -107,6 +107,8 @@ export type VoiceCallMessageProps = {
   compacted: boolean
   /** True when the call ended before all streamed transcript batches arrived. */
   partial?: boolean
+  /** Set when the app ended the call because the organisation ran out of credits. */
+  endedFor?: 'credits_exhausted' | null
   /** The message content: the summary line, then the body. */
   content: string
   /** Null for a call too short to store one; then there is nothing to open. */
@@ -150,6 +152,7 @@ const TranscriptDownload = ({
 export const VoiceCallMessage = ({
   compacted,
   partial = false,
+  endedFor = null,
   content,
   transcriptAttachmentId,
   transcriptAttachment,
@@ -172,6 +175,9 @@ export const VoiceCallMessage = ({
       <span className="text-sm font-medium" style={{ color: 'var(--tx)' }}>
         {header}
       </span>
+      {endedFor ? (
+        <span className="text-xs" style={{ color: 'var(--tx2)' }}>{t('child.voice.endedForCredits')}</span>
+      ) : null}
 
       {compacted ? (
         <div className="text-sm" style={{ color: 'var(--tx2)' }}>

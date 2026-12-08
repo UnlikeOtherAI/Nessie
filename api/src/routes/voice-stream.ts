@@ -215,6 +215,7 @@ export const registerVoiceStreamRoute = (
               lines: frame.lines,
               ...(frame.final !== undefined ? { final: frame.final } : {}),
               ...(frame.durationMs !== undefined ? { durationMs: frame.durationMs } : {}),
+              ...(frame.endedFor ? { endedFor: frame.endedFor } : {}),
               log: request.log,
             })
             if (ack.complete) {

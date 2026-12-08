@@ -96,6 +96,8 @@ export type VoiceStreamSocket = {
     confirmed?: boolean
   }) => void
   sendCallEnd: (durationMs: number) => void
+  /** The app is ending the call because credits ran out; the final batch records it. */
+  endForCredits: () => void
   close: () => void
 }
 
@@ -104,10 +106,21 @@ type PendingBatch = {
   lines: VoiceTranscriptFragment[]
   final?: boolean
   durationMs?: number
+  endedFor?: 'credits_exhausted'
 }
+
+const batchFrame = (batch: PendingBatch) => ({
+  type: 'transcript.batch' as const,
+  batchNumber: batch.batchNumber,
+  lines: batch.lines,
+  ...(batch.final !== undefined ? { final: batch.final } : {}),
+  ...(batch.durationMs !== undefined ? { durationMs: batch.durationMs } : {}),
+  ...(batch.endedFor ? { endedFor: batch.endedFor } : {}),
+})
 
 export const createVoiceStreamSocket = (deps: VoiceStreamSocketDeps): VoiceStreamSocket => {
   let socket: WebSocket | null = null
+  let endedFor: PendingBatch['endedFor']
   let closed = false
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null
   let nextBatchNumber = 0
@@ -145,13 +158,7 @@ export const createVoiceStreamSocket = (deps: VoiceStreamSocketDeps): VoiceStrea
     for (const num of numbers) {
       const batch = pendingBatches.get(num)
       if (!batch) continue
-      transmit({
-        type: 'transcript.batch',
-        batchNumber: batch.batchNumber,
-        lines: batch.lines,
-        ...(batch.final !== undefined ? { final: batch.final } : {}),
-        ...(batch.durationMs !== undefined ? { durationMs: batch.durationMs } : {}),
-      })
+      transmit(batchFrame(batch))
     }
   }
 
@@ -325,15 +332,10 @@ export const createVoiceStreamSocket = (deps: VoiceStreamSocketDeps): VoiceStrea
         lines: input.lines,
         ...(input.final !== undefined ? { final: input.final } : {}),
         ...(input.durationMs !== undefined ? { durationMs: input.durationMs } : {}),
+        ...(input.final && endedFor ? { endedFor } : {}),
       }
       pendingBatches.set(batchNumber, entry)
-      transmit({
-        type: 'transcript.batch',
-        batchNumber: entry.batchNumber,
-        lines: entry.lines,
-        ...(entry.final !== undefined ? { final: entry.final } : {}),
-        ...(entry.durationMs !== undefined ? { durationMs: entry.durationMs } : {}),
-      })
+      transmit(batchFrame(entry))
       return waitForBatchAck(batchNumber, input.final ? FLUSH_TIMEOUT_MS : 1_500)
     },
 
@@ -395,6 +397,8 @@ export const createVoiceStreamSocket = (deps: VoiceStreamSocketDeps): VoiceStrea
     sendCallEnd: (durationMs) => {
       transmit({ type: 'call.end', durationMs })
     },
+
+    endForCredits: () => { endedFor = 'credits_exhausted' },
 
     close: () => {
       if (closed) return

@@ -1058,6 +1058,7 @@
       },
       "fullTranscriptPartial": "Transcripción parcial",
       "downloadPartialTranscript": "Descargar transcripción parcial",
+      "endedForCredits": "La llamada terminó porque la organización se quedó sin créditos.",
       "privacyNotice": "El audio se transmite directamente al proveedor de voz y Nessie no lo almacena. Se guarda una transcripción de texto en esta conversación."
     },
     "shareThisReply": "Compartir esta respuesta",

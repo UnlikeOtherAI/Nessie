@@ -1058,6 +1058,7 @@
       },
       "fullTranscriptPartial": "Teiltranskript",
       "downloadPartialTranscript": "Teiltranskript herunterladen",
+      "endedForCredits": "Der Anruf wurde beendet, weil das Guthaben der Organisation aufgebraucht war.",
       "privacyNotice": "Audio wird direkt an den Sprachanbieter gestreamt und nicht von Nessie gespeichert. Ein Texttranskript wird in dieser Unterhaltung gesichert."
     },
     "shareThisReply": "Diese Antwort teilen",

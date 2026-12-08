@@ -93,6 +93,11 @@ const VoiceCallDialog = ({
             {t('child.voice.callError')}
           </p>
         ) : null}
+        {state.endedFor === 'credits_exhausted' ? (
+          <p className="text-sm" role="status" style={{ color: 'var(--tx2)' }}>
+            {t('child.voice.endedForCredits')}
+          </p>
+        ) : null}
 
         <div
           aria-label={t('child.voice.transcript')}

@@ -1060,6 +1060,7 @@
       },
       "fullTranscriptPartial": "Částečný přepis",
       "downloadPartialTranscript": "Stáhnout částečný přepis",
+      "endedForCredits": "Hovor skončil, protože organizaci došly kredity.",
       "privacyNotice": "Zvuk proudí přímo k poskytovateli hlasové služby a Nessie ho neukládá. Textový přepis se ukládá do této konverzace."
     },
     "shareThisReply": "Sdílet tuto odpověď",
