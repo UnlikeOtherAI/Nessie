@@ -7,7 +7,8 @@
     "Ticket work, customer service runs, task-set items, scheduled and event wakes, and the Agent Designer and newsletter designer have no step, call, round or time limit of their own. A designer turn can now write a large change in full instead of being cut off part-way.",
     "Phone calls last as long as the team's credits cover, up to the four-hour call maximum, instead of four minutes. Browser and app calls renew while credits last. Before a call ends for lack of credits you hear three beeps a minute ahead, then the agent says goodbye in the language of the call.",
     "An agent fits its work to the model's real context window and continues on its own while it makes progress. The stop notice now says when a run filled the model's whole context window.",
-    "When a model service is overloaded, the run waits and resumes by itself instead of failing.",
+    "When a model service says it is overloaded, the run waits and resumes by itself instead of failing. Stop and Pause still act at once, and if the wait lasts two hours you get one message saying so while it keeps waiting.",
+    "There is no limit on how many schedules an agent keeps for you. Once you have 25 active schedules with an agent, a new one waits for your approval in the conversation.",
     "Funding is unchanged: a team with no paid credits left still cannot start paid work unless it is on a free tariff."
   ]
 }
