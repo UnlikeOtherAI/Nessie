@@ -43,3 +43,16 @@ export const STRUCTURALLY_APPROVAL_GATED_TOOL_IDS = new Set(
     .filter((tool) => tool.requiresApproval)
     .map((tool) => tool.id),
 )
+
+/**
+ * Tools whose family gate asks a named person in some cases only. The gate
+ * decides each call (the worker's `structuralGate`); a call it lets through
+ * follows the agent's policy like any other tool. Creating a schedule once its
+ * owner already holds 25 active ones is such a case
+ * (`worker/src/run/schedule-count-gate.ts`).
+ */
+export const CONDITIONALLY_APPROVAL_GATED_TOOL_IDS: ReadonlySet<string> = new Set(['schedule_task', 'schedule_message'])
+
+/** A tool whose approval, when one is asked, is a named person's: alerted to them, answered only by them. */
+export const isPersonApprovedTool = (toolName: string): boolean =>
+  STRUCTURALLY_APPROVAL_GATED_TOOL_IDS.has(toolName) || CONDITIONALLY_APPROVAL_GATED_TOOL_IDS.has(toolName)
