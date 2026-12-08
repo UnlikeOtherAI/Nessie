@@ -39,9 +39,12 @@ export const readNotificationSummary = (output: string): { outputText: string; n
   }
   const outputText = output.slice(0, start).trimEnd()
   const field = output.slice(start + OPEN.length).trimEnd()
-  if (!field.endsWith(CLOSE) || /[\r\n\u2028\u2029]/u.test(field) || !exceedsTwentyWords(outputText)) return { outputText }
+  if (!field.endsWith(CLOSE) || /[\r\n\u2028\u2029]/u.test(field) || !exceedsTwentyWords(outputText)) {
+    return { outputText }
+  }
   const plainText = markdownToPlainText(field.slice(0, -CLOSE.length)).replace(/\s+/gu, ' ')
-  const notificationSummary = Array.from(redactDetectedSecrets(plainText)).slice(0, MAX_SUMMARY_LENGTH).join('').trim()
+  const redacted = redactDetectedSecrets(plainText)
+  const notificationSummary = Array.from(redacted).slice(0, MAX_SUMMARY_LENGTH).join('').trim()
   return notificationSummary ? { outputText, notificationSummary } : { outputText }
 }
 

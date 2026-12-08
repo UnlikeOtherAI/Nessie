@@ -212,7 +212,6 @@ export const createRunInference = (
       ? startIdleWatchdog(idleLimitMs, () => idle.abort(new WorkIdleError(subject, idleLimitMs)))
       : null
     const alive = (): void => watchdog?.touch()
-
     try {
       const mpr = await runInferenceGraph(deps.prisma, {
         actorContext: payload.actorContext,
@@ -469,7 +468,8 @@ export const createRunInference = (
           promptTokensByAdapter: estimatePromptTokensByAdapter(messages, tools, context.promptSections),
         }) },
         messages, tools, runModel, true, callOptions?.stream !== false && !context.mailAutomation,
-        callOptions?.maxOutputTokens, callOptions?.signal, callOptions?.prepareMessages, undefined, undefined, undefined, summarize,
+        callOptions?.maxOutputTokens, callOptions?.signal, callOptions?.prepareMessages,
+        undefined, undefined, undefined, summarize,
       )
       return summarize ? { ...result, ...readNotificationSummary(result.outputText) } : result
     },

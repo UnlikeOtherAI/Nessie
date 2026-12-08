@@ -469,7 +469,8 @@ export const runExecutionAgentLoop = async (
       return toolImages.infer((prepareMessages) => input.inference.runMain(
         withProductAwareness(messages, access),
         options?.noTools ? [] : (snapshot ?? catalog.snapshot()).descriptors,
-        { prepareMessages, notificationSummary: payload.interactive === true && input.liveRequester && !input.isHandoffTurn,
+        { prepareMessages,
+          notificationSummary: payload.interactive === true && input.liveRequester && !input.isHandoffTurn,
           ...(context.run.triggerId && payload.interactive !== true ? { stream: false } : {}) },
       ))
     },
