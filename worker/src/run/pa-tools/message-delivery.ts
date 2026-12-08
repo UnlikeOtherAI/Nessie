@@ -1,7 +1,8 @@
 import { Prisma } from '@prisma/client'
-import { grantMessageDisclosure, notificationPreview } from '@nessie/runtime'
+import { notificationPreview } from '@nessie/runtime'
 import { captureUserMessageMemory } from '@nessie/memory'
 import {
+  captureActorAuthorityReference,
   CHAT_MESSAGE_MAX_CHARS,
   redactDetectedSecrets,
   TICKET_WORK_STEER_METADATA_KEY,
@@ -20,6 +21,7 @@ import {
   TICKET_WORK_THREAD_READ_ONLY_SENTENCE,
 } from '@nessie/team-admin'
 import { isDelegatedSystemDmChannelType } from '../delegated-identity.js'
+import { releaseWrite } from '../execute/requester-authority.js'
 import { createMessageMentionAlerts } from '../mention-alerts.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { requireActingUserId, resolveRunTeamId } from './access.js'
@@ -58,6 +60,30 @@ type MessageDeliveryInput = {
   content: string
   targetUserId?: string
   threadId?: string
+}
+
+/**
+ * Who shares a `send_message` post into the room it goes to: the person whose
+ * own live turn the run serves, when they read that room and can, right now,
+ * read every source the run used (requester authority,
+ * docs/standards/disclosure-boundaries/requester-authority.md). The post keeps
+ * its stamp and they share it there, as the reply card's Share would. Nobody
+ * asking, somebody outside the room or a source they cannot read leaves it
+ * stamped and withheld in that room. Who wrote the sources and what the
+ * request said do not enter the share; the read predicate still lifts a
+ * private conversation's lineage only for its sole author (`disclosure-access.ts`).
+ */
+const requesterShare = async (context: BuiltinToolRuntimeContext, channelId: string): Promise<string | null> => {
+  if (!context.consumedSources) return null
+  const release = await releaseWrite({
+    prisma: context.prisma, actorContext: context.actorContext, sources: context.consumedSources,
+    humanAuthorityAdmission: context.humanAuthorityAdmission, uoaAssuranceResolver: context.uoaAssuranceResolver,
+    destination: { organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context), channelId },
+    // The stamp keeps every private conversation, the Personal Assistant's own included.
+    releasesPrivateConversations: true,
+    agentId: context.agentId, runId: context.run.id, toolName: 'send_message',
+  })
+  return release.kind === 'released' ? release.requesterUserId : null
 }
 
 /** Explicit delegated send remains a human-authored ingress. */
@@ -124,6 +150,8 @@ const deliverToolMessage = async (
   // were never implied. The destination's own chain decides: anything the run
   // consumed that this destination does not imply is stamped on the post.
   const destinationBasis = await resolveToolPostBasis(context, destination.channelId)
+  const sharedBy = delegatedUser && destinationBasis.length > 0
+    ? await requesterShare(context, destination.channelId) : null
 
   const message = await context.prisma.$transaction(async (tx) => {
     const created = await tx.message.create({
@@ -183,6 +211,22 @@ const deliverToolMessage = async (
       messageId: created.id,
       organizationId: String(context.channel.organizationId),
     })
+    // Shared in the post's own write, so no reader of the room sees it
+    // withheld first. It is the one-message grant the reply card's Share
+    // makes, re-checked on every read against its granter's current access
+    // and closed by an edit (`grantMessageDisclosure`).
+    if (sharedBy) {
+      await tx.disclosureGrant.create({
+        data: {
+          audienceId: destination.channelId,
+          audienceKind: 'channel',
+          grantActorContext: captureActorAuthorityReference(context.actorContext) as unknown as Prisma.InputJsonValue,
+          grantedByUserId: sharedBy,
+          messageId: created.id,
+          organizationId: String(context.channel.organizationId),
+        },
+      })
+    }
     // A steer wakes the thread's work record, decided by the worker as a
     // `thread_message` follow; enqueued with the message so neither lands alone.
     if (workThread && delegatedUser) {
@@ -193,27 +237,6 @@ const deliverToolMessage = async (
     }
     return created
   })
-
-  // The authorization gate proved a model judgement over the live request;
-  // this shared service separately proves present-day source entitlement,
-  // original authorship and the exact destination before it creates the same
-  // one-message grant that the card route uses.
-  if (context.disclosureShareAuthorized && destinationBasis.length > 0) {
-    const grantedByUserId = context.run.originatingUserId
-    if (grantedByUserId) {
-      await grantMessageDisclosure(context.prisma, {
-        audienceId: destination.channelId,
-        audienceKind: 'channel',
-        // This row was created from `content` moments above. Binding the
-        // automatic share to that exact persisted text keeps it on the same
-        // stale-content boundary as the acknowledgement card.
-        expectedContent: content,
-        messageId: message.id,
-        organizationId: String(context.channel.organizationId),
-        userId: grantedByUserId,
-      })
-    }
-  }
 
   // Capture writes this content back as durable memory. A restricted post must
   // not become a memory that later recall serves without the restriction, so a

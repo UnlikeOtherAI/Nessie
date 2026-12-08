@@ -23,7 +23,6 @@ import { admitRunAttachmentRead } from '../first-party-attachments.js'
 import { admitSendBodyMedia } from '../pa-tools/email-body-media.js'
 import { EmailAttachmentIdsSchema } from '@nessie/schemas'
 import { applyToolStandingConsent } from './tool-standing-consent.js'
-import { maybeAuthorizeDisclosureShare } from './disclosure-share-authorization.js'
 import { authorizeCrmWriteDisclosure } from './crm-write-disclosure.js'
 import { exactClientsWriteTool } from './clients-write-target.js'
 import { runBrowserWriteTarget } from '../browser-cloud/browser-session-target.js'
@@ -207,19 +206,6 @@ export const authorizeToolExecution = async (
       }),
     }
   }
-
-  // Only execution judges the exact message for export. Batch preflight checks structure.
-  const disclosureShareAuthorized = auth.consumeApprovalProof === false
-    ? false
-    : await maybeAuthorizeDisclosureShare({
-      args,
-      actorContext: toolActorContext,
-      context,
-      prisma,
-      runUtility: auth.runUtility,
-      toolName,
-      triggerMessageId: auth.resumeState?.messageId,
-    })
 
   if (await hooks.deepWaterHandoffGuard.suppressBuiltin(toolName)) {
     return {
@@ -544,7 +530,6 @@ export const authorizeToolExecution = async (
   return {
     decision: 'allow',
     ...(hostedEmailSend ? { hostedEmailSend } : {}),
-    ...(disclosureShareAuthorized ? { disclosureShareAuthorized: true as const } : {}),
     ...(crmDisclosure.status === 'authorized' ? { crmWriteDisclosurePermit: crmDisclosure.permit } : {}),
     executionArgs,
     toolActorContext,

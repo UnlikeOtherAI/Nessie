@@ -39,12 +39,14 @@ const sink = (authors: Array<string | null>, asker: string | null = PERSON, mess
 }
 const gate = (toolName: string, input: { authors?: Array<string | null>; asker?: string | null;
   requester?: string | null; agentKind?: 'shared' | 'personal_assistant'; args?: Record<string, unknown>
-  isExternal?: boolean; managedResearch?: boolean } = {}) => blocksPrivateConversationWrite({
+  isExternal?: boolean; managedResearch?: boolean
+  readsEverySource?: boolean } = {}) => blocksPrivateConversationWrite({
   context: { agent: { agentKind: input.agentKind ?? 'shared' },
     consumedSources: sink(input.authors ?? [PERSON], input.asker === undefined ? PERSON : input.asker) } as never,
   isExternal: input.isExternal ?? false, toolName, ...(input.args ? { args: input.args } : {}),
   requesterUserId: input.requester === undefined ? PERSON : input.requester,
   ...(input.managedResearch ? { managedResearch: true } : {}),
+  ...(input.readsEverySource ? { requesterReadsEverySource: true } : {}),
 })
 
 const OWN_WORDS = ['ticket_create', 'ticket_update', 'kb_comment_add', 'kb_comment_reply', 'kb_note_add']
@@ -74,9 +76,21 @@ test('the Outbox is left to its handler\'s requester authority, whoever wrote th
   }
 })
 
-test('destinations with no own-words path stay refused even for the person\'s own words', () => {
-  for (const tool of [EMAIL_SEND_TOOL_ID, 'mailbox_send', 'clients_reply', 'social_comment_reply', 'workflow_create',
-    'workflow_update', 'newsletter_campaign_create']) assert.equal(gate(tool), true, tool)
+test('an outsider send opens to a requester who reads every source, then meets its own approval', () => {
+  for (const tool of [EMAIL_SEND_TOOL_ID, 'mailbox_send', 'clients_reply', 'social_comment_reply']) {
+    assert.equal(gate(tool, { readsEverySource: true }), false, `${tool}: the live requester reads it all`)
+    assert.equal(gate(tool, { authors: [PERSON, SOMEONE_ELSE], readsEverySource: true }), false,
+      `${tool}: whoever wrote the private sources`)
+    assert.equal(gate(tool), true, `${tool}: their own words, with no confirmed reach`)
+    assert.equal(gate(tool, { asker: null, requester: null }), true, `${tool}: nobody is asking`)
+  }
+})
+
+test('a workflow stays closed to a private source whoever asks: the organisation reads it across teams', () => {
+  for (const tool of ['workflow_create', 'workflow_update']) {
+    assert.equal(gate(tool), true, tool)
+    assert.equal(gate(tool, { readsEverySource: true }), true, tool)
+  }
   // Its handler declines a private run itself: a review link, no approval record, nothing copied.
   assert.equal(gate('kb_publish_request', { authors: [PERSON, SOMEONE_ELSE] }), false)
   assert.equal(gate('ticket_create', { agentKind: 'personal_assistant', authors: [SOMEONE_ELSE] }), false,

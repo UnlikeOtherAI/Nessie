@@ -28,15 +28,48 @@ audience is and a model's reading of the request do not enter it.
 - **The refusal.** Nobody asking, a person who cannot read a source, a person
   outside the team, or an entitlement check that could not answer: nothing is
   written, and the refusal names the kind of source.
-- **The record.** `assertWriteReleasable` audits every release and refusal as
+- **The record.** `releaseWrite` (and `assertWriteReleasable`, which throws
+  its refusal) audits every release and refusal as
   `disclosure.write_release` (`outcome`, `reason`, the requester and the
   scopes), and returns silently when only the team's material was read.
 
 **Where it applies.** The Outbox (`clients_message_prepare` and
-`clients_message_revise`, [source admission](../clients-outbox.md#agent-tools)).
-The other team surfaces (outreach batches, tables, newsletters, Clients
+`clients_message_revise`, [source admission](../clients-outbox.md#agent-tools)),
+messages into another room and sends to people outside the team, below. The
+other team surfaces (outreach batches, tables, newsletters, Clients
 management, project writes) keep their current rules until each moves onto
 this module.
+
+### Messages into another room
+
+`send_message` stamps its post with whatever the run read that the
+destination room does not imply, as before. The post is then shared into
+that room, with the reply card's one-message grant made in the post's own
+write, when the person asking reads the room (a member, or a member of its
+team for an ordinary public channel: `destination.channelId`) and can read
+every source, private conversations included, the Personal Assistant's own
+too (`releaseWrite` in `worker/src/run/pa-tools/message-delivery.ts`).
+Otherwise the post stays stamped and withheld there. No model reads the
+request, and the decision is audited like any other. The grant is read like
+every grant: it ends when its granter can no longer read the sources or the
+post is edited, and read-time evaluation still lifts a private
+conversation's lineage only for its sole author
+([lineage](private-conversation-lineage.md)), so a post built on somebody
+else's private words stays withheld until that rule follows this one.
+
+### Sends to people outside the team
+
+`email_send`, `mailbox_send`, `clients_reply` and `social_comment_reply` are
+closed by a private source in a shared agent's run unless the person asking
+can read every source right now (`requesterReadsEverySource`, passed to
+`blocksPrivateConversationWrite`). Who wrote the private words does not
+matter. An open send then meets its own approval exactly as before
+(the mailbox's steward or owner, the customer channel's approver, the Page's
+manager); none of those gates lets a live person's run send without a
+person's Send. That approver reads the draft, and may be somebody other than
+the person asking. `workflow_create` and `workflow_update` stay closed: a
+workflow is the organisation's catalogue, read by its owners and admins across
+teams, and requester authority stops at the team.
 
 **The accepted risk.** A live requester's run can put anything that person can
 read onto a team surface, so content in the run's window can steer the model

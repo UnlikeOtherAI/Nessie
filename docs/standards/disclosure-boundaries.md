@@ -783,10 +783,10 @@ Facts not restated there:
   asker's own conversation) and `personal-assistant-own-mail-disclosure.test.ts`.
 - **A post shared into a room is the room's.** When a person with access to a
   source asks an agent to take something out of it and share it with a room —
-  through the reply card's **Share this reply**, or the explicit request
-  `send_message` judges — that one post is shared into that room for good (a
-  reply the asker's own request built is the room's own content instead, as
-  above; these two older routes still grant):
+  through the reply card's **Share this reply**, or a `send_message` there on
+  [requester authority](disclosure-boundaries/requester-authority.md#messages-into-another-room)
+  — that one post is shared into that room for good (a reply the asker's own
+  request built is the room's own content instead, as above; both grant):
   a message grant has no expiry unless its caller asks for one
   (`grantMessageDisclosure`). It still ends when its text changes (the
   content-change trigger) or when its granter can no longer read its sources

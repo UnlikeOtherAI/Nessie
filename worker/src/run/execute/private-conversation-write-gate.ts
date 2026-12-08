@@ -25,20 +25,32 @@ import type { RunContext } from './types.js'
 import { blocksPrivateMcpDestination, privateSourcesAuthoredBy } from '../mcp-private-destination.js'
 import { commonBrowserWrites } from '../browser-control-actions.js'
 
-// These durable surfaces have no disclosure basis or original-author grant
-// protocol. Chat delivery and handoff implement their own destination-aware
-// handling, so they are deliberately absent. `kb_publish_request` is absent
-// because its handler already declines a run with private sources: it returns
-// the draft's review link and copies no title or reason into an approval.
-const UNSCOPED_CONTENT_SINKS = new Set([
-  // Mail is approved on a card pinned to the mailbox's steward, who may be
-  // somebody else, before the exact-request permit could judge it.
+/**
+ * Sends to people outside the team. A private source closes them unless the
+ * live person asking can read every source right now (requester authority,
+ * `requesterReadsEverySource`), whoever wrote it; then each goes on to its own
+ * approval gate as any send does (`email-send-gate.ts`, `mailbox-send-gate.ts`,
+ * `clients-send-gate.ts`, `social-comment-gate.ts`). None of those lets a live
+ * person's run send without a person's approval.
+ */
+const OUTSIDER_SENDS: ReadonlySet<string> = new Set([
   EMAIL_SEND_TOOL_ID,
   'mailbox_send',
   // A reply to a customer leaves the workspace for a stranger's inbox.
   CLIENTS_REPLY_TOOL_ID,
   // A public reply is read by everyone who can see the post.
   SOCIAL_COMMENT_REPLY_TOOL_ID,
+])
+
+// These durable surfaces have no disclosure basis or original-author grant
+// protocol. Chat delivery and handoff implement their own destination-aware
+// handling, so they are deliberately absent. `kb_publish_request` is absent
+// because its handler already declines a run with private sources: it returns
+// the draft's review link and copies no title or reason into an approval.
+const UNSCOPED_CONTENT_SINKS = new Set([
+  // A workflow is the organisation's catalogue, read by its owners and admins
+  // across every team. Requester authority stops at the team boundary, so a
+  // private source keeps it closed whoever asks.
   'workflow_create',
   'workflow_update',
   // A newsletter is the whole team's to read, and once a person sends it, its list's.
@@ -205,6 +217,7 @@ export const blocksPrivateConversationWrite = (input: {
           ? (requesterOwnsPrivateSources(input.context, input.requesterUserId) ? input.requesterUserId : null)
           : input.personalMcpOwnerUserId }))
     || UNSCOPED_CONTENT_SINKS.has(input.toolName)
+    || (OUTSIDER_SENDS.has(input.toolName) && input.requesterReadsEverySource !== true)
     || (ownWordsExportTool(input.toolName, input.args)
       && !requesterOwnsPrivateSources(input.context, input.requesterUserId))
     || (input.operatorVerb === true
