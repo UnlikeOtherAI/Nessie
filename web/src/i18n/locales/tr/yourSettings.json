@@ -70,6 +70,20 @@
         "Profil fotoğrafınız yüklenemezse Nessie adınızın ve soyadınızın baş harflerini gösterir."
       ]
     },
+    "timeZone": {
+      "title": "Saat diliminiz",
+      "text": [
+        "<strong>Profil</strong> → <strong>Nasıl göründüğünüz</strong> bölümündeki <strong>Saat diliminiz</strong>, ajanlarınızın saatleri okuduğu dilimdir. <strong>Takvim</strong> bölümündeki çalışma saatleriniz de bu dilimdedir. Seçtiğiniz anda kaydedilir."
+      ],
+      "items": [
+        "<strong>Otomatik</strong> — kullandığınız cihazın saat dilimi. Nessie bunu sizin için ayarlar ve cihazınızın saat dilimi değiştiğinde, örneğin seyahatte, değiştirir.",
+        "Seçtiğiniz başka bir dilim, cihazınız nerede olursa olsun siz değiştirene kadar kalır.",
+        "Ajanlar güncel tarih ve saati sizin saat diliminizde ve her mesajın ne zaman gönderildiğini görür; böylece “saat 15'te” ve “yarın” sizin saat 15'iniz ve sizin yarınınız anlamına gelir."
+      ],
+      "after": [
+        "Sahipler ve yöneticiler, kuruluş ve her ekip için varsayılan bir saat dilimini <strong>Admin</strong> → <strong>Kuruluş</strong> → <strong>Profil</strong> → <strong>Saat dilimi</strong> bölümünden ayarlayabilir. Bu, kendi dilimini ayarlamamış kişiler ve zamanlanmış ajan işleri için kullanılır."
+      ]
+    },
     "calendar": {
       "title": "Ekibinizin takviminizden gördükleri",
       "text": [

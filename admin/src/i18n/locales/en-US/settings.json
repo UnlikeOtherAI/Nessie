@@ -105,7 +105,7 @@
   },
   "personSettings": {
     "title": "How you appear",
-    "description": "Your color and what agents call you, in this organization.",
+    "description": "Your color, what agents call you, and your time zone, in this organization.",
     "colour": "Your color",
     "colourHint": "Stands for you wherever your team is shown side by side.",
     "colourFailed": "Your color didn't save. Try again.",
@@ -123,7 +123,14 @@
       "violet": "Violet",
       "pink": "Pink",
       "sun": "Yellow"
-    }
+    },
+    "timeZone": "Your time zone",
+    "timeZoneLabel": "Time zone",
+    "timeZoneHint": "Agents read times in it, and your working hours are in it.",
+    "timeZoneAutomatic": "Automatic ({{zone}})",
+    "timeZoneFollows": "It follows this device.",
+    "timeZoneDeviceElsewhere": "This device is set to {{zone}}.",
+    "timeZoneFailed": "Your time zone didn't save. Try again."
   },
   "notifications": {
     "title": "Notifications",
@@ -565,7 +572,9 @@
       },
       "agentsGroup": "Agents",
       "portraitTitle": "Agent portrait style",
-      "portraitCustom": "Custom: {{description}}"
+      "portraitCustom": "Custom: {{description}}",
+      "timeZoneTitle": "Time zone",
+      "ownerTimeZone": "Only organization owners and admins set the default time zone."
     },
     "inOrganization": "a team in {{organization}}",
     "inOrganizationTitle": "A team in {{organization}}",
@@ -666,7 +675,16 @@
     "accessCheckFailed": "We couldn’t check whether you’re an organization admin. Try again in a moment.",
     "adminOnlyPage": "Only organization admins can see this page.",
     "removeLogo": "Remove",
-    "logoPermission": "Only organization owners and admins can change the logo."
+    "logoPermission": "Only organization owners and admins can change the logo.",
+    "timeZone": {
+      "title": "Time zone",
+      "description": "For people who have not set their own, and for agent work nobody started, such as schedules. It never changes anybody’s own time zone.",
+      "organisation": "Organization",
+      "team": "This team ({{team}})",
+      "none": "Not set (UTC)",
+      "sameAsOrganisation": "Same as the organization",
+      "saveFailed": "That didn't save. Try again."
+    }
   },
   "security": {
     "nessieMcp": "Nessie MCP",

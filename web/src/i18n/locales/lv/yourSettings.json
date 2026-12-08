@@ -70,6 +70,20 @@
         "Ja profila attēlu nevar ielādēt, Nessie rāda jūsu iniciāļus."
       ]
     },
+    "timeZone": {
+      "title": "Jūsu laika josla",
+      "text": [
+        "Sadaļā <strong>Profils</strong> → <strong>Kā jūs izskatāties</strong> <strong>Jūsu laika josla</strong> ir josla, kurā jūsu aģenti nolasa laiku. Tajā ir arī jūsu darba laiks sadaļā <strong>Kalendārs</strong>. Tā tiek saglabāta, tiklīdz to izvēlaties."
+      ],
+      "items": [
+        "<strong>Automātiski</strong> — izmantotās ierīces laika josla. Nessie to iestata jūsu vietā un maina, kad ierīce maina laika joslu, piemēram, ceļojot.",
+        "Jebkura cita izvēlētā josla paliek, līdz jūs to maināt, lai kur arī būtu ierīce.",
+        "Aģenti redz pašreizējo datumu un laiku jūsu laika joslā un to, kad tika nosūtīta katra ziņa, tāpēc “pulksten 15” un “rīt” nozīmē jūsu pulksten 15 un jūsu rītdienu."
+      ],
+      "after": [
+        "Īpašnieki un administratori var iestatīt noklusējuma laika joslu organizācijai un katrai komandai sadaļā <strong>Admin</strong> → <strong>Organizācija</strong> → <strong>Profils</strong> → <strong>Laika josla</strong>. To izmanto cilvēkiem, kuri nav iestatījuši savu, un plānotajam aģentu darbam."
+      ]
+    },
     "calendar": {
       "title": "Ko jūsu komanda redz no jūsu kalendāra",
       "text": [

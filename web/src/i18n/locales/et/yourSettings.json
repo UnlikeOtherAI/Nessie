@@ -70,6 +70,20 @@
         "Nessie kuvab sinu initsiaalid, kui profiilipilti ei saa laadida."
       ]
     },
+    "timeZone": {
+      "title": "Sinu ajavöönd",
+      "text": [
+        "Jaotises <strong>Profiil</strong> → <strong>Kuidas sa välja paistad</strong> on <strong>Sinu ajavöönd</strong> vöönd, milles su agendid kellaaegu loevad. Selles on ka sinu tööaeg jaotises <strong>Kalender</strong>. See salvestub kohe, kui selle valid."
+      ],
+      "items": [
+        "<strong>Automaatne</strong> — selle seadme ajavöönd, mida parasjagu kasutad. Nessie seab selle sinu eest ja muudab seda, kui seadme ajavöönd muutub, näiteks reisides.",
+        "Iga muu valitud ajavöönd jääb kehtima, kuni selle muudad, olgu seade kus tahes.",
+        "Agendid näevad praegust kuupäeva ja kellaaega sinu ajavööndis ning millal iga sõnum saadeti, nii et „kell 15” ja „homme” tähendavad sinu kella 15 ja sinu homset."
+      ],
+      "after": [
+        "Omanikud ja administraatorid saavad määrata organisatsioonile ja igale meeskonnale vaikimisi ajavööndi jaotises <strong>Admin</strong> → <strong>Organisatsioon</strong> → <strong>Profiil</strong> → <strong>Ajavöönd</strong>. Seda kasutatakse inimeste puhul, kes pole enda oma määranud, ja agentide ajastatud töö puhul."
+      ]
+    },
     "calendar": {
       "title": "Mida su tiim su kalendrist näeb",
       "text": [

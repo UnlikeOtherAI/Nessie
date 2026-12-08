@@ -90,7 +90,7 @@
     "setForYou": "Für Sie ist Montag bis Freitag, 09:00 bis 17:00 Uhr eingestellt. Sie können das hier jederzeit ändern.",
     "from": "{{day}} ab",
     "until": "{{day}} bis",
-    "zone": "Zeitzone",
+    "zone": "Ihre Zeitzone",
     "invalid": "Jeder Tag braucht ein Ende nach seinem Beginn, und mindestens ein Tag muss ein Arbeitstag sein."
   },
   "timeOff": {

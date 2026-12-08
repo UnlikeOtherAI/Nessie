@@ -70,6 +70,20 @@
         "Nessie menampilkan inisial Anda jika foto profil tidak dapat dimuat."
       ]
     },
+    "timeZone": {
+      "title": "Zona waktu Anda",
+      "text": [
+        "Di <strong>Profil</strong> → <strong>Cara Anda tampil</strong>, <strong>Zona waktu Anda</strong> adalah zona tempat agen Anda membaca waktu. Jam kerja Anda di <strong>Kalender</strong> juga memakai zona ini. Zona tersimpan begitu Anda memilihnya."
+      ],
+      "items": [
+        "<strong>Otomatis</strong> — zona waktu perangkat yang sedang Anda pakai. Nessie mengaturnya untuk Anda dan mengubahnya saat perangkat berpindah zona, misalnya saat bepergian.",
+        "Zona lain yang Anda pilih tetap dipakai sampai Anda mengubahnya, di mana pun perangkat Anda berada.",
+        "Agen melihat tanggal dan waktu saat ini di zona waktu Anda dan kapan setiap pesan dikirim, jadi “pukul 15.00” dan “besok” berarti pukul 15.00 dan besok menurut Anda."
+      ],
+      "after": [
+        "Pemilik dan admin dapat menetapkan zona bawaan untuk organisasi dan untuk setiap tim di <strong>Admin</strong> → <strong>Organisasi</strong> → <strong>Profil</strong> → <strong>Zona waktu</strong>. Zona ini dipakai untuk orang yang belum menetapkan zonanya sendiri dan untuk pekerjaan agen yang terjadwal."
+      ]
+    },
     "calendar": {
       "title": "Yang dilihat tim dari kalender Anda",
       "text": [

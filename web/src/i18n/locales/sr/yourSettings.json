@@ -70,6 +70,20 @@
         "Nessie prikazuje vaše inicijale ako slika profila ne može da se učita."
       ]
     },
+    "timeZone": {
+      "title": "Vaša vremenska zona",
+      "text": [
+        "U odeljku <strong>Profil</strong> → <strong>Kako izgledate</strong> <strong>Vaša vremenska zona</strong> je zona u kojoj vaši agenti čitaju vreme. U njoj je i vaše radno vreme u odeljku <strong>Kalendar</strong>. Čuva se čim je izaberete."
+      ],
+      "items": [
+        "<strong>Automatski</strong> — vremenska zona uređaja koji koristite. Nessie je podešava umesto vas i menja kada uređaj promeni zonu, na primer na putovanju.",
+        "Svaka druga zona koju izaberete ostaje dok je ne promenite, gde god da je uređaj.",
+        "Agenti vide trenutni datum i vreme u vašoj vremenskoj zoni i kada je koja poruka poslata, pa „u 15 časova“ i „sutra“ znače vaših 15 časova i vaše sutra."
+      ],
+      "after": [
+        "Vlasnici i administratori mogu da podese podrazumevanu zonu za organizaciju i za svaki tim u odeljku <strong>Admin</strong> → <strong>Organizacija</strong> → <strong>Profil</strong> → <strong>Vremenska zona</strong>. Koristi se za osobe koje nisu podesile svoju i za zakazani rad agenata."
+      ]
+    },
     "calendar": {
       "title": "Šta vaš tim vidi iz vašeg kalendara",
       "text": [

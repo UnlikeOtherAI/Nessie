@@ -70,6 +70,20 @@
         "Nessie shfaq inicialet e tua nëse fotografia e profilit nuk mund të ngarkohet."
       ]
     },
+    "timeZone": {
+      "title": "Zona juaj kohore",
+      "text": [
+        "Te <strong>Profili</strong> → <strong>Si dukeni</strong>, <strong>Zona juaj kohore</strong> është zona në të cilën agjentët tuaj lexojnë orët. Edhe orari juaj i punës te <strong>Kalendari</strong> është në të. Ruhet sapo ta zgjidhni."
+      ],
+      "items": [
+        "<strong>Automatike</strong> — zona kohore e pajisjes që po përdorni. Nessie e cakton për ju dhe e ndryshon kur pajisja ndryshon zonë, për shembull kur udhëtoni.",
+        "Çdo zonë tjetër që zgjidhni mbetet derisa ta ndryshoni, kudo që të jetë pajisja.",
+        "Agjentët shohin datën dhe orën aktuale në zonën tuaj kohore dhe kur u dërgua çdo mesazh, prandaj “në orën 15” dhe “nesër” nënkuptojnë orën tuaj 15 dhe nesërmen tuaj."
+      ],
+      "after": [
+        "Pronarët dhe administratorët mund të caktojnë një zonë të paracaktuar për organizatën dhe për çdo ekip te <strong>Admin</strong> → <strong>Organizata</strong> → <strong>Profili</strong> → <strong>Zona kohore</strong>. Përdoret për njerëzit që nuk kanë caktuar zonën e tyre dhe për punën e planifikuar të agjentëve."
+      ]
+    },
     "calendar": {
       "title": "Çfarë sheh ekipi juaj nga kalendari juaj",
       "text": [

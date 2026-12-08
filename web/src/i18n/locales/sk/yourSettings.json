@@ -70,6 +70,20 @@
         "Ak sa profilová fotka nenačíta, Nessie zobrazí vaše iniciály."
       ]
     },
+    "timeZone": {
+      "title": "Vaše časové pásmo",
+      "text": [
+        "V časti <strong>Profil</strong> → <strong>Ako vás vidia ostatní</strong> je <strong>Vaše časové pásmo</strong> pásmo, v ktorom vaši agenti čítajú časy. Je v ňom aj váš pracovný čas v časti <strong>Kalendár</strong>. Uloží sa hneď, ako ho vyberiete."
+      ],
+      "items": [
+        "<strong>Automaticky</strong> — pásmo zariadenia, ktoré práve používate. Nessie ho nastaví za vás a zmení ho, keď sa pásmo zariadenia zmení, napríklad na cestách.",
+        "Iné pásmo, ktoré vyberiete, zostane, kým ho nezmeníte, nech je zariadenie kdekoľvek.",
+        "Agenti vidia aktuálny dátum a čas vo vašom časovom pásme a kedy bola ktorá správa odoslaná, takže „o tretej popoludní“ a „zajtra“ znamená vaše tri popoludní a váš zajtrajšok."
+      ],
+      "after": [
+        "Vlastníci a správcovia môžu nastaviť predvolené pásmo pre organizáciu a pre každý tím v časti <strong>Admin</strong> → <strong>Organizácia</strong> → <strong>Profil</strong> → <strong>Časové pásmo</strong>. Použije sa pre ľudí, ktorí si vlastné nenastavili, a pre plánovanú prácu agentov."
+      ]
+    },
     "calendar": {
       "title": "Čo z vášho kalendára vidí tím",
       "text": [

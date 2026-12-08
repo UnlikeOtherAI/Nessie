@@ -73,7 +73,7 @@
   "chat": {
     "title": "Jadwalkan dari percakapan",
     "items": [
-      "Minta agen mana pun untuk melakukan sesuatu nanti atau berulang. Agen akan menanyakan zona waktu Anda jika belum mengetahuinya.",
+      "Minta agen mana pun untuk melakukan sesuatu nanti atau berulang. Agen membaca waktu dalam zona waktu Anda, yang diatur di <strong>Pengaturan Anda</strong> → <strong>Profil</strong>.",
       "Untuk pengingat atau catatan tim, berikan teks, tujuan, waktu, dan zona waktu yang tepat. Misalnya, minta agen memposting “Harap kirim pembaruan Anda” di sini setiap Jumat pukul 15.00 Europe/London. Semua orang di kanal bersama akan menerima postingan yang sama pada waktu yang sama.",
       "Tanyakan “apa yang sudah Anda jadwalkan?” untuk memeriksa teks yang tersimpan dan pengiriman berikutnya. Jadwal juga muncul di bagian pemicu agen. Untuk mengubah kata-kata pesan yang tepat, minta agen membatalkannya lalu menyimpan penggantinya."
     ]

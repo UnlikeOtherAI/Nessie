@@ -47,13 +47,15 @@ rules above: only the person writes it, only their person-scope row is read
 
 | Setting | Key | Value |
 | --- | --- | --- |
-| Working hours | `person.workingHours` (`working-hours.ts`) | a time zone and, for each weekday, a start and a later end, or null for a day not worked; at least one day works |
+| Working hours | `person.workingHours` (`working-hours.ts`) | for each weekday, a start and a later end, or null for a day not worked; at least one day works. The hours are in the person's own time zone (`clock.timeZone`), held once beside them ([person settings](person-settings.md#time-zone)); `readWorkingHours` joins the two |
 | Time off | `person.timeOff` (`time-off.ts`) | up to 50 stretches, each an id, a start and a later end at most 366 days apart |
 
 - **Hours are set for the person, not asked.** The first time a person opens
   the Calendar page with no row, `WorkingHoursEditor` saves Monday to Friday,
-  09:00 to 17:00 in their device's time zone and says so in one line; every
-  change after that saves as it is made. A person who never opened the page
+  09:00 to 17:00 and says so in one line; every change after that saves as it
+  is made. The hours are in the person's time zone, which the admin already
+  took from their device; the zone select beside them changes that zone, the
+  same setting Settings › Profile shows. A person who never opened the page
   has no hours: their lane is not shaded and the finder says so
   (`hoursNotSet`).
 - **Time off carries no reason.** The team sees "Away" and nothing else. It is

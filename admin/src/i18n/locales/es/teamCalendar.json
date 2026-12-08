@@ -92,7 +92,7 @@
     "setForYou": "Lo hemos puesto de lunes a viernes, de 9:00 a 17:00. Cámbialo aquí cuando quieras.",
     "from": "{{day}} desde",
     "until": "{{day}} hasta",
-    "zone": "Zona horaria",
+    "zone": "Tu zona horaria",
     "invalid": "Cada día debe terminar después de empezar, y al menos un día tiene que ser laborable."
   },
   "timeOff": {

@@ -90,7 +90,7 @@
     "setForYou": "These are set to Monday to Friday, 09:00 to 17:00 for you. Change them here whenever you like.",
     "from": "{{day}} from",
     "until": "{{day}} until",
-    "zone": "Time zone",
+    "zone": "Your time zone",
     "invalid": "Each day needs an end later than its start, and at least one day has to be a working day."
   },
   "timeOff": {

@@ -73,7 +73,7 @@
   "chat": {
     "title": "Ieplānojiet no sarunas",
     "items": [
-      "Pajautājiet jebkuram aģentam kaut ko izdarīt vēlāk vai atkārtoti. Ja tas nezina jūsu laika joslu, tas to pajautās.",
+      "Pajautājiet jebkuram aģentam kaut ko izdarīt vēlāk vai atkārtoti. Laiku tas nolasa jūsu laika joslā, kas iestatīta sadaļā <strong>Jūsu iestatījumi</strong> → <strong>Profils</strong>.",
       "Atgādinājumam vai komandas piezīmei norādiet precīzu tekstu, adresātu, laiku un laika joslu. Piemēram, lūdziet katru piektdienu plkst. 15:00 pēc Europe/London laika šeit publicēt “Lūdzu, nosūtiet savus jaunumus”. Visi koplietota kanāla dalībnieki saņems vienu un to pašu ziņu vienā laikā.",
       "Lai pārbaudītu saglabāto tekstu un nākamo nosūtīšanas laiku, jautājiet “what have you scheduled?”. Grafiki ir redzami arī aģenta aktivizētājos. Lai mainītu precīzas ziņas formulējumu, lūdziet aģentam to atcelt un saglabāt aizstājēju."
     ]

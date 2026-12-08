@@ -70,6 +70,20 @@
         "A Nessie mostra as suas iniciais se não for possível carregar a fotografia de perfil."
       ]
     },
+    "timeZone": {
+      "title": "O seu fuso horário",
+      "text": [
+        "Em <strong>Perfil</strong> → <strong>Como aparece</strong>, <strong>O seu fuso horário</strong> é o fuso em que os seus agentes leem as horas. O seu horário de trabalho no <strong>Calendário</strong> também está nele. Fica guardado assim que o escolhe."
+      ],
+      "items": [
+        "<strong>Automático</strong> — o fuso do dispositivo que está a usar. O Nessie define-o por si e altera-o quando o dispositivo muda de fuso, por exemplo em viagem.",
+        "Qualquer outro fuso que escolha mantém-se até o alterar, esteja onde estiver o dispositivo.",
+        "Os agentes veem a data e a hora atuais no seu fuso horário e quando cada mensagem foi enviada, por isso «às 15h» e «amanhã» significam as suas 15h e o seu amanhã."
+      ],
+      "after": [
+        "Os proprietários e administradores podem definir um fuso predefinido para a organização e para cada equipa em <strong>Admin</strong> → <strong>Organização</strong> → <strong>Perfil</strong> → <strong>Fuso horário</strong>. Aplica-se a quem não definiu o seu e ao trabalho agendado dos agentes."
+      ]
+    },
     "calendar": {
       "title": "O que a sua equipa vê do seu calendário",
       "text": [

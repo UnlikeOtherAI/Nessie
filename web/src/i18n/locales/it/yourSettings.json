@@ -70,6 +70,20 @@
         "Nessie mostra le tue iniziali se la foto del profilo non si carica."
       ]
     },
+    "timeZone": {
+      "title": "Il tuo fuso orario",
+      "text": [
+        "In <strong>Profilo</strong> → <strong>Come appari</strong>, <strong>Il tuo fuso orario</strong> è il fuso in cui i tuoi agenti leggono gli orari. Anche il tuo orario di lavoro nel <strong>Calendario</strong> è in questo fuso. Si salva appena lo scegli."
+      ],
+      "items": [
+        "<strong>Automatico</strong> — il fuso del dispositivo che stai usando. Nessie lo imposta per te e lo cambia quando il dispositivo cambia fuso, per esempio quando viaggi.",
+        "Qualsiasi altro fuso che scegli resta finché non lo cambi, ovunque si trovi il dispositivo.",
+        "Gli agenti vedono la data e l’ora attuali nel tuo fuso orario e quando è stato inviato ogni messaggio, quindi «alle 15» e «domani» significano le tue 15 e il tuo domani."
+      ],
+      "after": [
+        "I proprietari e gli amministratori possono impostare un fuso predefinito per l’organizzazione e per ogni team in <strong>Admin</strong> → <strong>Organizzazione</strong> → <strong>Profilo</strong> → <strong>Fuso orario</strong>. Vale per chi non ha scelto il proprio e per il lavoro pianificato degli agenti."
+      ]
+    },
     "calendar": {
       "title": "Cosa vede il tuo team del tuo calendario",
       "text": [

@@ -1,7 +1,7 @@
-# A person's colour and what agents call them
+# A person's colour, what agents call them and their time zone
 
-Authoritative standard for two choices every person makes about themselves,
-in any team. Family draws them on its Me page; they are capabilities of every
+Authoritative standard for the choices every person makes about themselves,
+in any team, and for the time zone their agents read times in. Family draws them on its Me page; they are capabilities of every
 team ([family build contract](../plans/2026-11-17-family-teams/build.md)).
 
 A person's name and picture are not here: they belong to UnlikeOtherAI's
@@ -90,6 +90,89 @@ through `usePersonSettings`, `useSetPersonColour` and `useSetFormOfAddress`
 own; a child can change theirs.
 
 Gates: [family Me](../testing/focused-gates/family-me.md).
+
+## Time zone
+
+`clock.timeZone` (`TIME_ZONE_SETTING_KEY`, `@nessie/schemas` `time-zone.ts`)
+is the zone a person keeps time in. Unlike the settings above it has every
+level of the [scoped settings](scoped-settings.md) cascade: a person's own
+row wins, else their team's default, else the organisation's, else UTC
+(`DEFAULT_TIME_ZONE`). The value is `{ timeZone, followsDevice? }`, an IANA
+zone the runtime knows (`TimeZoneNameSchema`); `followsDevice` marks a
+person's zone the admin took from their device, and only a person's own row
+may carry it. No level locks the key (`timeZoneSettingRefusal`, consulted by
+`writeScopedSetting` and `PUT /api/settings/scoped/:key`): a zone says where
+somebody keeps time, which nobody above them decides.
+
+- **Not UnlikeOtherAI's.** UOA's profile (`self_identity` on `/org/me`) has
+  a subject, name, email and picture and no zone. Its SCIM endpoint accepts a
+  `timezone` attribute from an enterprise directory but exposes none, so the
+  zone is Nessie's own extension data, kept per organisation like the
+  settings above.
+- **Automatic, never asked.** `DeviceTimeZoneBridge`
+  (`admin/src/bridges/`), mounted once in the signed-in shell for work and
+  family teams, saves the browser's zone
+  (`Intl.DateTimeFormat().resolvedOptions().timeZone`) with
+  `followsDevice: true` when the person has no zone of their own, and moves a
+  zone that follows the device when the device's zone moves (travel). A zone
+  the person chose is never changed by it. It says nothing; one write per
+  device zone per session.
+- **One source for working hours.** `person.workingHours` stores only the
+  week (`WorkingWeekSchema`): wall-clock hours in this zone. Readers join the
+  two (`readWorkingHours`), so the team's week, free-time finding and the
+  Calendar tools see `WorkingHours` (`{ timeZone, days }`) as before, and the
+  hours move with the person when their zone does. Migration
+  `20261208120000_person_time_zone` moved the zone older hours carried into a
+  person row where they had none, and took it out of the hours. A machine's
+  hours keep their own zone: a machine is not a person.
+- **Read through one reader.** `readTimeZone` / `readTimeZones`
+  (`@nessie/team-admin` `person-time-zone.ts`) resolve everybody asked about in
+  one query through `resolveFromRows`; a row that does not parse is no value,
+  so the level above answers.
+- **Where it is set.** Settings › Profile › How you appear › Your time zone
+  (`TimeZoneField`): a native select whose first option, Automatic, follows
+  this device; any other zone stays until changed. It saves when chosen. The
+  zone select beside Your working hours on the Calendar
+  (`WorkingHoursEditor`) writes the same setting. Owners and admins set the
+  organisation's and the working team's defaults on Admin › Organisation ›
+  Profile › Time zone (`TimeZoneDefaults`); the team's Overrides tab shows the
+  team's value and opens that page. Page tools reach the native selects with
+  `page_select`; paired apps use `nessie_calendar_time_zone_set` and read the
+  zone in `nessie_calendar_availability_get` ([paired agents](paired-agents.md)).
+
+### How the time reaches the model
+
+A run keeps one zone (`loadRunTimeZone`, `worker/src/run/execute/run-clock.ts`):
+the zone of the person whose authority it carries (`actorContext.actor` of
+type `user`, as for the form of address), else its team's default, else the
+organisation's, else UTC. A run acting for nobody, such as team-wide
+scheduled work, keeps the team's default.
+
+- **The clock line** rides behind the conversation, never in the cached
+  anchor: `Current date and time: Tuesday 8 December 2026, 14:38 CET
+  (Europe/Prague, UTC+1); exactly 2026-12-08T13:38:26.789Z, at run
+  preparation. Times in this conversation are Europe/Prague time. Resolve
+  relative and wall-clock times in Europe/Prague unless the person names
+  another zone.` The exact instant stays so a short relative request never
+  resolves into the past.
+- **Every message is stamped.** Each turn's thread label carries its send
+  time in the run's zone: `[#a3f9c1 Tue 2026-12-08 14:38]`, `[in #a3f9c1 Tue
+  2026-12-08 14:38]` ([reply threads](reply-threads.md)). Messages that arrive
+  while the run works carry the same label, and steers a stamp of their own.
+  A stamp is the message's own time in the zone, so the cached conversation
+  prefix matches run after run. In a shared room every message is stamped in
+  the zone of the run's person, which the clock line names.
+- **A long run is told again.** At the iteration top, after whatever else
+  arrived, a run that last saw the time five minutes or more ago
+  (`CLOCK_REFRESH_MS`) gets one more clock line appended at the end
+  (`createRoundClock`, delivered with the run's arrivals). Appending never
+  changes a prefix the provider already cached. A run resumed from its
+  checkpoint is told at its first round.
+
+Gates: `packages/schemas` `time-zone.test.ts`, the worker's
+`run-clock.test.ts`, `prompt-history.test.ts`, `prompt-clock-schedule.test.ts`
+and `prompt-conversation-threads.test.ts`, and the API's
+`mcp-calendar-tools-db.test.ts` and `team-calendar-week-db.test.ts`.
 
 ## Notices a person dismissed
 

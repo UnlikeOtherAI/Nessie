@@ -70,6 +70,20 @@
         "Nessie shows your initials if your profile picture can’t load."
       ]
     },
+    "timeZone": {
+      "title": "Your time zone",
+      "text": [
+        "Under <strong>Profile</strong> → <strong>How you appear</strong>, <strong>Your time zone</strong> is the zone your agents read times in. Your working hours on the <strong>Calendar</strong> are in it too. It saves when you choose it."
+      ],
+      "items": [
+        "<strong>Automatic</strong> — the zone of the device you are using. Nessie sets it for you and changes it when your device changes zone, for example when you travel.",
+        "Any other zone you choose stays until you change it, wherever your device is.",
+        "Agents see the current date and time in your time zone and when each message was sent, so “at 3 pm” and “tomorrow” mean your 3 pm and your tomorrow."
+      ],
+      "after": [
+        "Owners and admins can set a default for the organisation and for each team under <strong>Admin</strong> → <strong>Organisation</strong> → <strong>Profile</strong> → <strong>Time zone</strong>. It is used for people who have not set their own and for scheduled agent work."
+      ]
+    },
     "calendar": {
       "title": "What your team sees of your calendar",
       "text": [

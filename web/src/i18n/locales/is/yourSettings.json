@@ -70,6 +70,20 @@
         "Nessie sýnir upphafsstafi nafnsins þíns ef ekki er hægt að hlaða prófílmyndinni þinni."
       ]
     },
+    "timeZone": {
+      "title": "Tímabeltið þitt",
+      "text": [
+        "Undir <strong>Prófíll</strong> → <strong>Hvernig þú birtist</strong> er <strong>Tímabeltið þitt</strong> beltið sem umboðsmennirnir þínir lesa tíma í. Vinnutíminn þinn í <strong>Dagatal</strong> er líka í því. Það vistast um leið og þú velur það."
+      ],
+      "items": [
+        "<strong>Sjálfvirkt</strong> — tímabelti tækisins sem þú notar. Nessie stillir það fyrir þig og breytir því þegar tækið skiptir um tímabelti, til dæmis á ferðalögum.",
+        "Annað tímabelti sem þú velur helst þar til þú breytir því, hvar sem tækið er.",
+        "Umboðsmennirnir sjá núverandi dagsetningu og tíma í þínu tímabelti og hvenær hver skilaboð voru send, svo „klukkan 15“ og „á morgun“ þýða þína klukkan 15 og þinn morgundag."
+      ],
+      "after": [
+        "Eigendur og stjórnendur geta stillt sjálfgefið tímabelti fyrir fyrirtækið og hvert teymi undir <strong>Admin</strong> → <strong>Fyrirtæki</strong> → <strong>Prófíll</strong> → <strong>Tímabelti</strong>. Það er notað fyrir fólk sem hefur ekki stillt sitt eigið og fyrir tímasetta vinnu umboðsmanna."
+      ]
+    },
     "calendar": {
       "title": "Hvað teymið þitt sér af dagatalinu þínu",
       "text": [
