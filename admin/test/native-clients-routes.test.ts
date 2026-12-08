@@ -5,7 +5,7 @@ import test from 'node:test'
 import { canPresentNativeChatLocation } from '../src/layouts/admin-shell/native-chat-location'
 import {
   NATIVE_CLIENTS_SECTIONS, isNativeClientsRoute, nativeClientsSectionOf, replacesNativeClientsLocation,
-} from '../src/layouts/admin-shell/native-clients-routes'
+} from '../src/navigation/native-clients-routes'
 
 const id = '46b2934f-1352-4474-9c10-4342d986b151'
 

@@ -1,4 +1,4 @@
-import { nativeClientsSections } from '../../lib/native-shell'
+import { nativeClientsSections } from '../lib/native-shell'
 
 /**
  * The Clients sections an installed iOS build can draw as native screens. The

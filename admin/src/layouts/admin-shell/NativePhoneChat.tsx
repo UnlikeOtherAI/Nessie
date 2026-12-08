@@ -19,7 +19,7 @@ import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 
 import { NATIVE_INFO_RE, NATIVE_ROOM_RE, NATIVE_UUID_RE, isNativeInboxPath } from './native-chat-location'
-import { isNativeClientsRoute, replacesNativeClientsLocation } from './native-clients-routes'
+import { isNativeClientsRoute, replacesNativeClientsLocation } from '../../navigation/native-clients-routes'
 
 const NativeConversationSections = lazy(() => import('../../components/features/channels/NativeConversationSections')
   .then(module => ({ default: module.NativeConversationSections })))
