@@ -38,7 +38,7 @@ test('existing tab sections are never projected', () => {
 })
 
 test('installed phone shells accept Finance title, path and Back through the Clients doorway', () => {
-  const finance: ScreenMessage = { ...comms, section: 'finance', title: 'Receipts', path: '/finance/receipts' }
+  const finance: ScreenMessage = { ...comms, section: 'finance', title: 'Receipts', path: '/finance/live/cash/receipts' }
   const projected = nativeScreenForShell(finance, 'channels', ['channels', 'comms', 'projects', 'knowledge', 'admin', 'search'])
   assert.deepEqual(projected, { ...finance, section: 'comms' })
   assert.equal(isScreenMessage({ ...projected, type: 'nessie:screen' }), true)
