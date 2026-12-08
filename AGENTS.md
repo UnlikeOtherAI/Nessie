@@ -387,7 +387,7 @@ when one changes, the same turn updates it, not this section.
   advisory effort targets (metering, prompt suggestions, checkpoints, compaction), budget
   threshold alerts, and the active-run lifecycle controls.
   Read [`docs/standards/tech-and-run-budgets.md`](docs/standards/tech-and-run-budgets.md)
-  before writing code here.
+  before writing code here; fitting work to the window and busy-model waits follow [context capacity](docs/standards/context-capacity.md).
   Main response length is guided by the shared prompt, never an application
   token ceiling; verified provider completion capacity is applied before root
   reservation and transport. The focused gate is `test:output-capacity`; provider

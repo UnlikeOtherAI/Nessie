@@ -105,7 +105,8 @@ test('always-loaded roots that did not fit are named for a read before work, nev
   context.alwaysSkillDocuments = [{ skillId: fitted, releaseId: randomUUID(), versionId: randomUUID(),
     contentHash: 'a'.repeat(64), path: 'SKILL.md', body: 'FITTED_ROOT', references: [] }]
   context.deferredAlwaysSkills = [{ skillId: deferred, releaseId: deferredRelease }]
-  const sentence = /Skills marked `readFirst` are required for every task but did not fit at the start\. Before you work/
+  const sentence = new RegExp('Skills marked `readFirst` are required for every task but did not fit '
+    + 'at the start\\. Before you work')
   const held = buildModelPrompt([], context, 'Připrav nabídku, ať je to fakt dobrý', null, { hasPlatformSkills: true })
   assert.match(systemContent(held), sentence)
   const skillMessage = held.find(message => message.content?.startsWith('Supplemental skill documents'))!
