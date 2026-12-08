@@ -64,7 +64,7 @@ public final class NessieChatModule: Module {
     Constant("padStackVersion") { 1 }
     // The Clients sections this build draws natively (Clients/ClientsRoute.swift). The shell
     // advertises them to the page, which routes only those addresses to native screens.
-    Constant("clientsSections") { ClientsSection.nativeSections }
+    Constant("clientsSections") { ClientsSection.nativeSections + ["connectedMail"] }
     Constant("clientsLandscapeVersion") { 1 }
     Function("stackMessage") { (json: String) in
       DispatchQueue.main.async { PhoneStackHost.receive(json) }
@@ -73,7 +73,8 @@ public final class NessieChatModule: Module {
       self.admit(grant, origin: origin)
     }
     Function("admitClients") { (grant: [String: String], origin: String) -> Bool in
-      guard let path = grant["path"], ClientsRoute(path: path) != nil else { return false }
+      guard let path = grant["path"],
+        ClientsRoute(path: path) != nil || ChatPath.connectedMailRoute(path) != nil else { return false }
       self.admit(grant, origin: origin)
       return true
     }
@@ -252,6 +253,8 @@ struct NativeChatStatusInkObserver: UIViewControllerRepresentable {
 /// UIKit can change the status-bar ink while presenting or dismissing a sheet.
 /// Tell the shell when it can reassert the ink for the surface behind it.
 final class NativeChatSheetController<Content: View>: UIHostingController<Content> {
+  var onDismiss: (() -> Void)?
+
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
     NativeChatStatusInk.refresh?()
@@ -260,6 +263,7 @@ final class NativeChatSheetController<Content: View>: UIHostingController<Conten
   override func viewDidDisappear(_ animated: Bool) {
     super.viewDidDisappear(animated)
     NativeChatStatusInk.refresh?()
+    if isBeingDismissed { onDismiss?() }
   }
 }
 

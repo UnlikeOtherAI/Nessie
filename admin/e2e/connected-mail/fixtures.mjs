@@ -25,7 +25,9 @@ const ids = {
 
 const envelope = (data) => ({ data })
 
-export const createMailFixtures = ({ superAdmin = false } = {}) => {
+export const createMailFixtures = ({
+  superAdmin = false, accountIds: { gmail = 'gmail-1', operations = 'mailbox-1', finance = 'mailbox-2' } = {},
+} = {}) => {
   const calls = []
   const unhandled = []
   let uploadSequence = 0
@@ -48,20 +50,20 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
   const accounts = () => [
     {
       address: 'alex@example.com', ...gmailCapabilities,
-      id: 'gmail-1', label: 'Alex work', scope: 'personal',
+      id: gmail, label: 'Alex work', scope: 'personal',
       source: 'gmail', status: 'active',
     },
     {
       address: 'inbox@team.example', canCompose: true, canRead: true,
-      canSend: true, id: 'mailbox-1', label: 'Operations inbox', scope: 'shared',
+      canSend: true, id: operations, label: 'Operations inbox', scope: 'shared',
       source: 'mailbox', status: 'active',
     },
     {
       address: 'finance@team.example', canCompose: true, canRead: true,
-      canSend: true, id: 'mailbox-2', label: 'Finance inbox', scope: 'shared',
+      canSend: true, id: finance, label: 'Finance inbox', scope: 'shared',
       source: 'mailbox', status: 'active',
     },
-  ].filter((account) => doorwayAllowed || account.id !== 'gmail-1')
+  ].filter((account) => doorwayAllowed || account.id !== gmail)
 
   const conversation = {
     earlierMessagesMayExist: false,
@@ -129,7 +131,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     viewerCanManageAgents: false, viewerIsMember: true, visibility: 'private',
   }
 
-  const threadDoorway = { accountId: 'gmail-1', mode: 'thread', source: 'gmail', threadId: 'thread-1' }
+  const threadDoorway = { accountId: gmail, mode: 'thread', source: 'gmail', threadId: 'thread-1' }
   let doorway = threadDoorway
   const doorwayMessage = {
     content: 'I found an email that needs your review.', createdAt: now,
@@ -141,7 +143,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
       { key: 'send', label: 'Send', style: 'primary', submits: true },
       {
         collectsValues: true,
-        href: '/mail/mailbox/mailbox-1/compose',
+        href: `/mail/mailbox/${operations}/compose`,
         key: 'edit', label: 'Edit', style: 'secondary', submits: false,
       },
       { key: 'cancel', label: 'Cancel', style: 'secondary', submits: false },
@@ -232,9 +234,9 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
       coverage: { addresses: 3, signing: 1 },
       fields: [{ id: 'position', key: 'POSITION', label: 'Position', position: 0 }], canManage: false,
     })
-    if (method === 'GET' && ['comms%3Agmail-1', 'mailbox%3Amailbox-1', 'mailbox%3Amailbox-2']
+    if (method === 'GET' && [`comms%3A${gmail}`, `mailbox%3A${operations}`, `mailbox%3A${finance}`]
       .some((account) => pathname === `/api/accounts/${account}/signature`)) return json({
-      enabled: pathname.includes('mailbox%3Amailbox-1'), agentIdentity: 'agent', contactUserId: null,
+      enabled: pathname.includes(`mailbox%3A${operations}`), agentIdentity: 'agent', contactUserId: null,
       agentSubtitle: null,
     })
     if (pathname === `/api/email-signature/values/${ids.user}` && method === 'GET') return json({
@@ -317,7 +319,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     if (pathname === '/api/comms/providers') return json({ providers: [
       { available: true, provider: 'google' }, { available: false, provider: 'microsoft' },
     ] })
-    if (!doorwayAllowed && pathname.startsWith('/api/mail/accounts/gmail/gmail-1/')) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ error: { code: 'NOT_FOUND', message: 'Unavailable' } }) })
+    if (!doorwayAllowed && pathname.startsWith(`/api/mail/accounts/gmail/${gmail}/`)) return route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ error: { code: 'NOT_FOUND', message: 'Unavailable' } }) })
     if (pathname.startsWith('/api/mail/accounts/') && pathname.endsWith('/read') && method === 'POST') {
       if (readFails) return route.fulfill({ status: 500, contentType: 'application/json',
         body: JSON.stringify({ error: { code: 'READ_FAILED', message: 'Controlled read-state failure' } }) })
@@ -357,7 +359,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
     }
     if (pathname === `/api/gmail/drafts/${gmailDraftId}` && method === 'GET') return json({
       attachments: gmailDraftAttachments, bcc: [], body: 'Thanks — I will take this from here.', cc: [],
-      connectionId: 'gmail-1', contentFingerprint: 'fingerprint-1', editable: gmailDraftState === 'draft', id: gmailDraftId, revision: 1, state: gmailDraftState,
+      connectionId: gmail, contentFingerprint: 'fingerprint-1', editable: gmailDraftState === 'draft', id: gmailDraftId, revision: 1, state: gmailDraftState,
       sendAfter: gmailSendAfter,
       subject: 'Re: Launch checklist', to: ['casey@acme.example'],
     })
@@ -455,7 +457,7 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
       gmailSendAfter = null
       gmailApprovalCardVisible = false
       mailboxComposeCardVisible = false
-      doorway = { accountId: 'gmail-1', draftId: gmailDraftId, mode: 'compose', source: 'gmail' }
+      doorway = { accountId: gmail, draftId: gmailDraftId, mode: 'compose', source: 'gmail' }
     },
     showMailboxComposeCard: ({ cc = 'team@acme.example', bcc = 'audit@acme.example' } = {}) => {
       for (const block of mailboxComposeCard.blocks) {
@@ -468,13 +470,13 @@ export const createMailFixtures = ({ superAdmin = false } = {}) => {
       gmailApprovalCardVisible = false
     },
     showAccountDoorway: () => {
-      doorway = { accountId: 'gmail-1', mode: 'account', source: 'gmail' }
+      doorway = { accountId: gmail, mode: 'account', source: 'gmail' }
       doorwayVisible = true
       mailboxComposeCardVisible = false
       gmailApprovalCardVisible = false
     },
     showSelectedAccountDoorway: () => {
-      doorway = { accountId: 'gmail-1', mode: 'account', source: 'gmail', threadIds: ['thread-1', 'thread-2'] }
+      doorway = { accountId: gmail, mode: 'account', source: 'gmail', threadIds: ['thread-1', 'thread-2'] }
       doorwayVisible = true
       mailboxComposeCardVisible = false
       gmailApprovalCardVisible = false

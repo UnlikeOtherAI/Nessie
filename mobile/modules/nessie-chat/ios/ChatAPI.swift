@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 final class ChatAPI: ObservableObject {
@@ -108,14 +109,7 @@ final class ChatAPI: ObservableObject {
     highlightMessageID = grant["highlightMessageId"].flatMap { UUID(uuidString: $0) == nil ? nil : $0 }
     let next = Self.sectionModel(grant)
     if next != sections { sections = next }
-    credentialLock.lock()
-    let changed = !token.isEmpty && token != replacement
-    if changed { token = replacement }
-    credentialLock.unlock()
-    if changed {
-      for child in children.allObjects { child.replaceToken(replacement) }
-      credentialRevision += 1
-    }
+    replaceToken(replacement)
   }
   func updatePath(_ nextPath: String) {
     guard path != nextPath else { return }
@@ -144,7 +138,10 @@ final class ChatAPI: ObservableObject {
     let changed = !token.isEmpty && !replacement.isEmpty && token != replacement
     if changed { token = replacement }
     credentialLock.unlock()
-    if changed { credentialRevision += 1 }
+    if changed {
+      for child in children.allObjects { child.replaceToken(replacement) }
+      credentialRevision += 1
+    }
   }
   /// `transcript: false` when the page is already on screen and its conversation reads its own messages.
   @MainActor func preparePage(transcript: Bool = true) async throws -> ChatDirectory {
@@ -187,15 +184,14 @@ final class ChatAPI: ObservableObject {
     request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
     return request
   }
-  private func check(_ response: URLResponse, for request: URLRequest, _ data: Data = Data()) throws {
+  private func check(
+    _ response: URLResponse, for request: URLRequest, _ data: Data = Data(), notifyRenewal: Bool = true
+  ) throws {
     guard let response = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
-    if response.statusCode == 401 {
+    if response.statusCode == 401 && notifyRenewal {
       DispatchQueue.main.async { [weak self] in
-        guard let self else { return }
-        let stillCurrent = self.credentialLock.withLock {
-          !self.token.isEmpty && request.value(forHTTPHeaderField: "Authorization") == "Bearer \(self.token)"
-        }
-        if stillCurrent { self.authorizationFailed?() }
+        guard let self, self.isActive, self.usesCurrentBearer(request) else { return }
+        self.authorizationFailed?()
       }
     }
     guard (200..<300).contains(response.statusCode) else {
@@ -207,6 +203,55 @@ final class ChatAPI: ObservableObject {
         status: response.statusCode, code: body?["error"]["code"].text ?? "", details: body?["error"]["details"] ?? .null)
     }
   }
+  private func usesCurrentBearer(_ request: URLRequest) -> Bool {
+    credentialLock.withLock {
+      request.value(forHTTPHeaderField: "Authorization") == "Bearer \(token)"
+    }
+  }
+
+  @MainActor private func waitForReplacement(of request: URLRequest) async -> Bool {
+    guard isActive, !Task.isCancelled else { return false }
+    if !usesCurrentBearer(request) { return true }
+    guard authorizationFailed != nil else { return false }
+    let revision = credentialRevision
+    return await withTaskGroup(of: Bool.self) { group in
+      group.addTask { @MainActor in
+        for await next in self.$credentialRevision.values where next != revision {
+          return self.isActive && !self.usesCurrentBearer(request)
+        }
+        return false
+      }
+      // An imported session or an unavailable refresh may never send a replacement.
+      group.addTask {
+        try? await Task.sleep(for: .seconds(5))
+        return false
+      }
+      let replaced = await group.next() ?? false
+      group.cancelAll()
+      return replaced
+    }
+  }
+
+  private func responseData(for request: URLRequest, path: String) async throws -> Data {
+    let (data, response) = try await session.data(for: request)
+    do {
+      try check(response, for: request, data)
+      return data
+    } catch let failure as ChatFailure where failure.status == 401 && request.httpMethod == "GET" {
+      // The signed-in shell may renew the exact same route grant. A write may
+      // request renewal for the next action, but is never dispatched here again.
+      let replaced = await waitForReplacement(of: request)
+      try Task.checkCancellation()
+      guard replaced else { throw failure }
+      let retry = try self.request(path, "GET")
+      guard retry.value(forHTTPHeaderField: "Authorization") != request.value(forHTTPHeaderField: "Authorization")
+      else { throw failure }
+      let (replacement, response) = try await session.data(for: retry)
+      try check(response, for: retry, replacement, notifyRenewal: false)
+      return replacement
+    }
+  }
+
   func page(_ path: String, _ method: String = "GET", _ body: [String: Any]? = nil) async throws
     -> ChatValue
   {
@@ -215,8 +260,7 @@ final class ChatAPI: ObservableObject {
       req.setValue("application/json", forHTTPHeaderField: "Content-Type")
       req.httpBody = try JSONSerialization.data(withJSONObject: body)
     }
-    let (data, response) = try await session.data(for: req)
-    try check(response, for: req, data)
+    let data = try await responseData(for: req, path: path)
     guard !data.isEmpty else { return .null }
     return try JSONDecoder().decode(ChatValue.self, from: data)
   }
@@ -243,10 +287,7 @@ final class ChatAPI: ObservableObject {
     return "/channels/" + room.id
   }
   func bytes(_ path: String) async throws -> Data {
-    let request = try self.request(path, "GET")
-    let (data, response) = try await session.data(for: request)
-    try check(response, for: request)
-    return data
+    try await responseData(for: request(path, "GET"), path: path)
   }
   func activitySocket() throws -> URLSessionWebSocketTask {
     var request = try self.request("/api/activity", "GET")

@@ -20,6 +20,7 @@ import {
 } from '../../navigation/phone-navigation-ledger'
 import { getPhoneTabRootPath } from '../../navigation/phone-navigation'
 import { NativePhoneNavigationBridge } from './NativePhoneNavigationBridge'
+import { isNativeClientsRoute } from './native-clients-routes'
 import { useLocalBackRegistry, useLocalBackSnapshot } from '../../navigation/LocalBackContext'
 import { useNativeLargePhoneLandscapeApp } from '../../navigation/mobile-shell'
 import { resolveBack, type BackAction } from '../../navigation/back'
@@ -101,15 +102,13 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
     [],
   )
 
-  // Landscape has a menu and detail in adjacent columns. Once that extra
-  // column disappears, showing the retained detail alone is a dead end: land
-  // on the section's menu instead. The ref makes this a true rotation
-  // transition, never a redirect for an ordinary portrait deep link.
+  // The native Clients stack restores its own Back path when the sidebar
+  // closes. Web details return to their section menu on this transition.
   const wasNativeLargePhoneLandscape = useRef(nativeLargePhoneLandscape)
   useLayoutEffect(() => {
     const returnedToPortrait = wasNativeLargePhoneLandscape.current && !nativeLargePhoneLandscape
     wasNativeLargePhoneLandscape.current = nativeLargePhoneLandscape
-    if (!returnedToPortrait) return
+    if (!returnedToPortrait || isNativeClientsRoute(location.pathname)) return
 
     const menuPath = getPhoneTabRootPath(location.pathname)
     if (location.pathname !== menuPath) redirect(menuPath)

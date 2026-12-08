@@ -1,3 +1,4 @@
+import { mailAccountIds } from './journeys.mjs'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -107,7 +108,9 @@ test('signed-in Clients fixture serves the real shell and API on one loopback or
   assert.equal((await read('/api/calendar/team-week?from=2026-11-02&to=2026-11-09')).people[0].userId, me.user.id)
   assert.equal((await read('/api/comms/newsletter/settings')).postalAddress, 'Studio House')
   assert.equal((await read('/api/comms/outbox/lifecycle')).stages[1].label, 'Waiting for a reply')
-  assert.equal((await read('/api/mail/accounts/gmail/gmail-1/threads')).items[0].subject, 'Launch checklist')
+  const mailAccounts = await read('/api/mail/accounts')
+  assert.deepEqual(mailAccounts.map(account => account.id), Object.values(mailAccountIds))
+  assert.equal((await read(`/api/mail/accounts/gmail/${mailAccountIds.gmail}/threads`)).items[0].subject, 'Launch checklist')
   const http = { read, control, state: async () => (await fetch(origin + '/__clients-fixture')).json(),
     request: (path, method = 'GET', body) => fetch(origin + path, {
       method, headers: { authorization, 'content-type': 'application/json' }, body: JSON.stringify(body),

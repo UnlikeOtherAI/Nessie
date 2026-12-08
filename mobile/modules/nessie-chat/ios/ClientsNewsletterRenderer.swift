@@ -79,6 +79,7 @@ struct ClientsNativeHTMLView: View {
   let html: String
   var remoteImages = false
   var preview = false
+  var onMailto: ((URL) -> Void)?
   @State private var loaded: [URL: UIImage] = [:]
 
   private var imageURLs: [URL] {
@@ -92,7 +93,7 @@ struct ClientsNativeHTMLView: View {
     .frame(height: 0)
     .onPreferenceChange(ClientsHTMLWidth.self) { width = $0 }
     ClientsAttributedBody(text: ClientsNativeHTML.render(html, images: remoteImages ? loaded : [:],
-      width: width, preview: preview).text, activateLinks: !preview)
+      width: width, preview: preview).text, activateLinks: !preview, onMailto: onMailto)
     .task(id: imageURLs) {
       loaded = [:]
       let urls = imageURLs
@@ -124,9 +125,23 @@ private struct ClientsHTMLWidth: PreferenceKey {
 private struct ClientsAttributedBody: UIViewRepresentable {
   let text: NSAttributedString
   let activateLinks: Bool
+  let onMailto: ((URL) -> Void)?
+
+  final class Coordinator: NSObject, UITextViewDelegate {
+    var onMailto: ((URL) -> Void)?
+
+    func textView(_ textView: UITextView, primaryActionFor textItem: UITextItem, defaultAction: UIAction) -> UIAction? {
+      guard case .link(let url) = textItem.content, url.scheme?.lowercased() == "mailto",
+            let onMailto else { return defaultAction }
+      return UIAction { _ in onMailto(url) }
+    }
+  }
+
+  func makeCoordinator() -> Coordinator { Coordinator() }
 
   func makeUIView(context: Context) -> UITextView {
     let view = UITextView()
+    view.delegate = context.coordinator
     view.backgroundColor = .clear
     view.isEditable = false
     view.isSelectable = true
@@ -137,6 +152,8 @@ private struct ClientsAttributedBody: UIViewRepresentable {
   }
 
   func updateUIView(_ view: UITextView, context: Context) {
+    context.coordinator.onMailto = onMailto
+    view.overrideUserInterfaceStyle = context.environment.colorScheme == .dark ? .dark : .light
     let visible = NSMutableAttributedString(attributedString: text)
     if !activateLinks { visible.removeAttribute(.link, range: NSRange(location: 0, length: visible.length)) }
     if view.attributedText != visible { view.attributedText = visible }
@@ -291,7 +308,9 @@ enum ClientsNativeHTML {
           }
         }
       }
-      if !void.contains(tag) { stack.append(Frame(tag: tag, attributes: attributes, hidden: concealed)) }
+      if !void.contains(tag) && !token.hasSuffix("/>") {
+        stack.append(Frame(tag: tag, attributes: attributes, hidden: concealed))
+      }
     }
     return (output, urls)
   }

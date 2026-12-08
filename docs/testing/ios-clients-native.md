@@ -23,8 +23,7 @@ For an unsigned Debug simulator binary, complete Expo's developer-menu welcome b
 node mobile/test/tablet-native/create-ios-project.mjs /tmp/clients-ui \
   mobile/test/clients-native/ClientsFixtureCase.swift \
   mobile/test/clients-native/NativeClientsTests.swift \
-  mobile/test/clients-native/NativeClientsPadTests.swift \
-  mobile/test/clients-native/NativeClientsLandscapeTests.swift
+  mobile/test/clients-native/NativeClientsPadTests.swift
 ```
 
 Submit verification through Builderella on the appropriate macOS worker. With Builderella unavailable, run on the simulator host. Supply the existing simulator identifier and a fresh result-bundle path.
@@ -40,7 +39,13 @@ xcodebuild test -project /tmp/clients-ui/NativeTabletTests.xcodeproj \
 
 On iPad use `-only-testing:NativeTabletTests/NativeClientsPadTests/testSplitDashboard` in place of the test selectors above. On the base revision select only `testBeforeDashboard` and `testBeforeInbox` on iPhone or `testBeforeSplitDashboard` on iPad. Use matching devices, viewports and appearances for captures.
 
-For large-phone landscape use `-only-testing:NativeTabletTests/NativeClientsLandscapeTests` on an iPhone display with a short edge of at least 600 logical points. Run it with the regular build and the direct build with the chat preview flag enabled. The tests use the menu beside the conversation, check that the same conversation survives a rotation in both directions and return to Channels in the WebView.
+For large-phone landscape, open the installed app on the existing iPhone Duo simulator in an agent-device session. Start on the signed-in Clients menu with the loopback fixture running. Run the journey once with the regular configuration and once with the direct configuration.
+
+```sh
+node mobile/test/clients-native/landscape.mjs "$SESSION"
+```
+
+The command uses `agent-device` from PATH or the executable named by `AGENT_DEVICE`. It unfolds the simulator and rotates the active display. It opens the current fixture's conversation from Dashboard, reads its receipt, uses the landscape sidebar, checks the same receipt after rotating back, then leaves Clients through the Channels rail. It returns the simulator to portrait.
 
 The iPhone Dashboard journey forces one team-scoped queue read to fail. It checks that Retry renders Casey Morgan and that requests settle after both the failure and the successful retry. Returning from Channels opens Dashboard with a fresh read. The loopback regression also fetches Casey's JPEG portrait and checks that the fixture can answer the next request. The other iPhone journeys cover an Inbox reply, first-email recovery after sender revocation, contacts, forms and a denied read with retry, calendar, connected mailbox folders and attachment preview, location pagination and Back, a conflicting Outbox edit, read-only channel activity and its reply thread, record-linked follow-up and rescheduling, newsletter draft persistence and native text preview, and lifecycle settings. The iPad journey checks that the Clients and Dashboard columns remain usable while a conversation occupies the detail column.
 

@@ -19,7 +19,12 @@ final class PhoneChannelsToolbarTests: XCTestCase {
 
         let focus = app.buttons["Focus mode"]
         let account = app.buttons["nessie.channels.account"]
-        let attention = app.buttons.matching(NSPredicate(format: "label IN %@", ["Alerts", "More actions"])).firstMatch
+        let more = app.descendants(matching: .any).matching(NSPredicate(
+            format: "label == %@ AND elementType IN %@", "More actions",
+            [XCUIElement.ElementType.button.rawValue, XCUIElement.ElementType.popUpButton.rawValue]
+        )).firstMatch
+        let alerts = app.buttons["Alerts"].firstMatch
+        let attention = more.exists ? more : alerts
         for control in [attention, focus, account] {
             XCTAssertTrue(control.isHittable, app.debugDescription)
             XCTAssertLessThanOrEqual(team.frame.maxX, control.frame.minX)
@@ -34,5 +39,12 @@ final class PhoneChannelsToolbarTests: XCTestCase {
                 XCTAssertTrue(close.waitForNonExistence(timeout: 3))
             }
         }
+        if more.exists {
+            more.tap()
+            XCTAssertTrue(app.buttons["Recent channels"].firstMatch.waitForExistence(timeout: 3))
+        }
+        alerts.tap()
+        XCTAssertTrue(app.navigationBars["Alerts"].waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(app.buttons["Unread only"].firstMatch.isHittable)
     }
 }
