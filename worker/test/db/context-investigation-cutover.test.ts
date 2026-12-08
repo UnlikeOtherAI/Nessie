@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { PrismaClient } from '@prisma/client'
 import { runDatabaseTest } from './support.js'
 
-const migrations = new URL('../../../api/prisma/migrations/', import.meta.url)
+const migrations = new URL('../../../api/prisma/historical-test-fixtures/', import.meta.url)
 const viewCutover = '20261122131800_context_investigation_receipts'
 const noteCutover = '20261122131959_pre_investigation_checkpoint_sources'
 
@@ -53,9 +53,14 @@ runDatabaseTest('only pre-selection working views, archives and inline snapshots
 runDatabaseTest('both pending cutovers drain old replicas and convert their final committed writes', async () => {
   const manifest: { migration: string }[] = JSON.parse(await readFile(
     new URL('../deploy-incompatible-migrations.json', migrations), 'utf8'))
+  const squash: { squashedThrough: string } = JSON.parse(await readFile(
+    new URL('../baseline-squash.json', migrations), 'utf8'))
   const sql = []
   for (const name of [viewCutover, noteCutover]) {
-    assert.ok(manifest.some(entry => entry.migration === name), `deployment must drain before ${name}`)
+    assert.ok(
+      manifest.some(entry => entry.migration === name) || squash.squashedThrough >= name,
+      `deployment must drain before ${name} or cover it in the squashed baseline`,
+    )
     sql.push(await readFile(new URL(name + '/migration.sql', migrations), 'utf8'))
   }
   // Keep these legacy tables private to one connection across the writer commit and migration transactions.

@@ -1,1 +1,0 @@
-ALTER TYPE "AgentEffort" ADD VALUE IF NOT EXISTS 'max';

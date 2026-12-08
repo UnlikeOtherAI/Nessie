@@ -6,10 +6,16 @@ import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { ADMIN_COMPONENT_IDS } from './admin-components.mjs';
 import { API_COMPONENT_IDS } from './api-components.mjs';
 import { collectChangedFiles, discoverWorkspacePackages, resolveLocalScope } from './local-scope.mjs';
 import { buildLocalTestPlan, parseRunLocalTestsArgs } from './run-local-tests.mjs';
 import { buildTurboCacheEnv, defaultTurboCacheDir, withTurboCacheArgs } from './with-turbo-cache.mjs';
+import {
+  WORKER_COMPONENT_IDS,
+  WORKER_DB_COMPONENT_IDS,
+  WORKER_UNIT_COMPONENT_IDS,
+} from './worker-components.mjs';
 
 const REPO_ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const RUNNER_CLI = resolve(REPO_ROOT, 'scripts/run-local-tests.mjs');
@@ -54,6 +60,10 @@ test('resolveLocalScope maps single-domain API, coupled API, worker, shared pack
   });
   assert.equal(workerChange.affectedPackages.includes('@nessie/worker'), true);
   assert.equal(workerChange.affectedPackages.includes('@nessie/api'), true);
+  assert.deepEqual(workerChange.affectedWorkerComponents, WORKER_COMPONENT_IDS);
+  assert.deepEqual(workerChange.affectedWorkerUnitComponents, WORKER_UNIT_COMPONENT_IDS);
+  assert.deepEqual(workerChange.affectedWorkerDbComponents, WORKER_DB_COMPONENT_IDS);
+  assert.equal(workerChange.requiresDatabase, true);
   assert.deepEqual(workerChange.affectedApiComponents, API_COMPONENT_IDS);
   assert.equal(workerChange.phase1BuildPackages.includes('@nessie/worker'), true);
   assert.equal(workerChange.phase1BuildPackages.includes('@nessie/local-inference-host'), true);
@@ -75,6 +85,8 @@ test('resolveLocalScope maps single-domain API, coupled API, worker, shared pack
     workspace: WORKSPACE,
   });
   assert.deepEqual(adminUiSource.affectedPackages, ['@nessie/admin']);
+  assert.equal(adminUiSource.affectedAdminComponents.includes('conversations-agents'), true);
+  assert.deepEqual(adminUiSource.affectedWorkerComponents, []);
   assert.deepEqual(adminUiSource.affectedApiComponents, []);
   assert.equal(adminUiSource.requiresDatabase, false);
   assert.equal(adminUiSource.includeAdminUi, false);
@@ -95,6 +107,8 @@ test('resolveLocalScope maps single-domain API, coupled API, worker, shared pack
     workspace: WORKSPACE,
   });
   assert.deepEqual(docsOnly.affectedPackages, []);
+  assert.deepEqual(docsOnly.affectedWorkerComponents, []);
+  assert.deepEqual(docsOnly.affectedAdminComponents, []);
   assert.deepEqual(docsOnly.affectedApiComponents, []);
   assert.deepEqual(docsOnly.phase1BuildPackages, []);
   assert.equal(docsOnly.requiresDatabase, false);
@@ -139,7 +153,7 @@ test('admin/e2e/** changes stay isolated unless --ui or --e2e is explicitly requ
   assert.equal(explicitUi.includeAdminUi, true);
   assert.deepEqual(
     explicitUi.phase2.steps.map((step) => step.id),
-    ['pkg:@nessie/admin', 'admin:test:ui'],
+    ['admin:unit-scoped', 'admin:test:ui'],
   );
 });
 
@@ -214,7 +228,7 @@ test('run-local-tests.mjs fails fast when DATABASE_URL is unset for DB suites un
     { cwd: REPO_ROOT, env: cleanEnv(), encoding: 'utf8' },
   );
   assert.equal(workerFail.status, 1);
-  assert.match(workerFail.stderr, /@nessie\/worker/);
+  assert.match(workerFail.stderr, /@nessie\/worker DB components/);
 
   const allowed = spawnSync(
     process.execPath,
@@ -247,10 +261,19 @@ test('run-local-tests.mjs fails fast when DATABASE_URL is unset for DB suites un
   assert.equal(adminNoDb.status, 0, adminNoDb.stderr);
   const adminPlan = JSON.parse(adminNoDb.stdout);
   assert.equal(adminPlan.requiresDatabase, false);
-  assert.deepEqual(adminPlan.phase2.steps.map((step) => step.id), ['pkg:@nessie/admin']);
+  assert.deepEqual(adminPlan.phase2.steps, [
+    {
+      kind: 'admin-unit-scoped',
+      id: 'admin:unit-scoped',
+      package: '@nessie/admin',
+      cwd: 'admin',
+      changedFiles: ['admin/src/pages/ChannelsPage.tsx'],
+      command: 'node scripts/run-tests.mjs unit --changed-files=admin/src/pages/ChannelsPage.tsx',
+    },
+  ]);
 });
 
-test('dry-run plan orders non-DB packages, then @nessie/worker, strictly before targeted API components', () => {
+test('dry-run plan orders non-DB packages, admin, worker unit-* and worker db-* strictly before targeted API components', () => {
   const schemaPlan = buildLocalTestPlan(
     parseRunLocalTestsArgs(['--files=packages/schemas/src/finance-cash.ts', '--dry-run', '--json']),
     {
@@ -261,16 +284,162 @@ test('dry-run plan orders non-DB packages, then @nessie/worker, strictly before 
   );
   assert.equal(schemaPlan.phase1.packages.includes('@nessie/worker'), true);
   assert.equal(schemaPlan.phase1.packages.includes('@nessie/local-inference-host'), true);
+  assert.deepEqual(schemaPlan.affectedWorkerComponents, WORKER_COMPONENT_IDS);
+  assert.deepEqual(schemaPlan.affectedAdminComponents, ADMIN_COMPONENT_IDS);
   const stepIds = schemaPlan.phase2.steps.map((step) => step.id);
-  const workerIndex = stepIds.indexOf('pkg:@nessie/worker');
-  const adminIndex = stepIds.indexOf('pkg:@nessie/admin');
+  const adminIndex = stepIds.indexOf('admin:unit-scoped');
+  const firstWorkerUnitIndex = schemaPlan.phase2.steps.findIndex((step) => step.kind === 'worker-unit-component');
+  const firstWorkerDbIndex = schemaPlan.phase2.steps.findIndex((step) => step.kind === 'worker-db-component');
+  const lastWorkerDbIndex = schemaPlan.phase2.steps.findLastIndex((step) => step.kind === 'worker-db-component');
   const firstApiIndex = schemaPlan.phase2.steps.findIndex((step) => step.kind === 'api-component');
-  assert.ok(adminIndex !== -1 && adminIndex < workerIndex);
-  assert.ok(workerIndex !== -1 && firstApiIndex > workerIndex);
+  assert.ok(adminIndex !== -1 && adminIndex < firstWorkerUnitIndex);
+  assert.ok(firstWorkerUnitIndex !== -1 && firstWorkerUnitIndex < firstWorkerDbIndex);
+  assert.ok(lastWorkerDbIndex !== -1 && firstApiIndex > lastWorkerDbIndex);
   assert.deepEqual(
     schemaPlan.phase2.steps.slice(firstApiIndex).map((step) => step.component),
     API_COMPONENT_IDS,
   );
+});
+
+test('worker unit-* edits run DB-free without DATABASE_URL, while db-* edits require DB and precede API', () => {
+  const unitOnlyScope = resolveLocalScope({
+    repoRoot: REPO_ROOT,
+    changedFiles: ['worker/test/circuit-breaker.test.ts'],
+    workspace: WORKSPACE,
+  });
+  assert.deepEqual(unitOnlyScope.affectedPackages, ['@nessie/worker']);
+  assert.deepEqual(unitOnlyScope.affectedWorkerComponents, ['unit-runtime']);
+  assert.deepEqual(unitOnlyScope.affectedWorkerUnitComponents, ['unit-runtime']);
+  assert.deepEqual(unitOnlyScope.affectedWorkerDbComponents, []);
+  assert.deepEqual(unitOnlyScope.affectedApiComponents, []);
+  assert.equal(unitOnlyScope.requiresDatabase, false);
+  assert.equal(unitOnlyScope.phase1BuildPackages.includes('@nessie/worker'), true);
+  assert.equal(unitOnlyScope.phase1BuildPackages.includes('@nessie/local-inference-host'), true);
+
+  const unitNoDb = spawnSync(
+    process.execPath,
+    [RUNNER_CLI, '--files=worker/test/circuit-breaker.test.ts', '--dry-run', '--json'],
+    { cwd: REPO_ROOT, env: cleanEnv(), encoding: 'utf8' },
+  );
+  assert.equal(unitNoDb.status, 0, unitNoDb.stderr);
+  const unitPlan = JSON.parse(unitNoDb.stdout);
+  assert.equal(unitPlan.requiresDatabase, false);
+  assert.deepEqual(unitPlan.phase2.steps, [
+    {
+      kind: 'worker-unit-component',
+      id: 'worker:unit-runtime',
+      package: '@nessie/worker',
+      component: 'unit-runtime',
+      cwd: '.',
+      command: 'node worker/scripts/run-worker-component.mjs unit-runtime',
+    },
+  ]);
+
+  const channelsTrigger = resolveLocalScope({
+    repoRoot: REPO_ROOT,
+    changedFiles: ['admin/src/i18n/locales/en-GB/channels.json'],
+    workspace: WORKSPACE,
+  });
+  assert.equal(channelsTrigger.requiresDatabase, false);
+  assert.deepEqual(channelsTrigger.affectedWorkerUnitComponents, ['unit-runtime']);
+  assert.deepEqual(channelsTrigger.affectedWorkerDbComponents, []);
+  assert.deepEqual(channelsTrigger.affectedAdminComponents, ADMIN_COMPONENT_IDS);
+
+  const dbOnlyFail = spawnSync(
+    process.execPath,
+    [RUNNER_CLI, '--files=worker/test/db/worker-drain.test.ts', '--dry-run'],
+    { cwd: REPO_ROOT, env: cleanEnv(), encoding: 'utf8' },
+  );
+  assert.equal(dbOnlyFail.status, 1);
+  assert.match(dbOnlyFail.stderr, /@nessie\/worker DB components \[db-orchestration\]/);
+
+  const mixedWorkerApiPlan = buildLocalTestPlan(
+    parseRunLocalTestsArgs(['--files=worker/src/run/pa-tools/knowledge.ts', '--dry-run', '--json']),
+    {
+      repoRoot: REPO_ROOT,
+      env: cleanEnv({ DATABASE_URL: 'postgresql://nessie:nessie@127.0.0.1:55432/nessie' }),
+      workspace: WORKSPACE,
+    },
+  );
+  assert.deepEqual(mixedWorkerApiPlan.affectedWorkerUnitComponents, ['unit-tools']);
+  assert.deepEqual(mixedWorkerApiPlan.affectedWorkerDbComponents, [
+    'db-comms',
+    'db-knowledge',
+    'db-boards',
+    'db-workflows',
+  ]);
+  assert.deepEqual(mixedWorkerApiPlan.affectedApiComponents, API_COMPONENT_IDS);
+  assert.deepEqual(
+    mixedWorkerApiPlan.phase2.steps.slice(0, 5).map((s) => s.id),
+    ['worker:unit-tools', 'worker:db-comms', 'worker:db-knowledge', 'worker:db-boards', 'worker:db-workflows'],
+  );
+  assert.equal(mixedWorkerApiPlan.phase2.steps[5].kind, 'api-component');
+});
+
+test('fixture-bearing docs/** paths trigger worker and API components, and script aliases resolve runners', () => {
+  const servicesScope = resolveLocalScope({
+    repoRoot: REPO_ROOT,
+    changedFiles: ['docs/plans/2026-11-17-supported-apps/services.json'],
+    workspace: WORKSPACE,
+  });
+  assert.equal(servicesScope.affectedPackages.includes('@nessie/nessie-apps'), true);
+  assert.equal(servicesScope.affectedPackages.includes('@nessie/worker'), true);
+  assert.deepEqual(servicesScope.affectedWorkerUnitComponents, ['unit-tools']);
+  assert.deepEqual(servicesScope.affectedWorkerDbComponents, []);
+
+  const skillScope = resolveLocalScope({
+    repoRoot: REPO_ROOT,
+    changedFiles: ['docs/platform-skills/browser/SKILL.md'],
+    workspace: WORKSPACE,
+  });
+  assert.deepEqual(skillScope.affectedPackages, ['@nessie/api']);
+  assert.deepEqual(skillScope.affectedApiComponents, ['agents']);
+
+  const scriptAliases = resolveLocalScope({
+    repoRoot: REPO_ROOT,
+    changedFiles: [
+      'worker/scripts/run-worker-component.mjs',
+      'admin/scripts/run-tests.mjs',
+      'scripts/lint-repo-gates.mjs',
+    ],
+    workspace: WORKSPACE,
+  });
+  assert.deepEqual(scriptAliases.affectedRootScriptTests, [
+    'admin/scripts/run-tests.test.mjs',
+    'scripts/lint-repo-gates.test.mjs',
+    'scripts/worker-components.test.mjs',
+  ]);
+});
+
+test('admin test plan falls back from --changed-files to --component when file list exceeds CLI bound, and --all selects full components', () => {
+  const paddingFiles = Array.from(
+    { length: 450 },
+    (_, i) => `docs/unmatched-padding-${String(i).padStart(3, '0')}-${'x'.repeat(20)}.md`,
+  );
+  const longFiles = ['admin/src/facades/finance-cash/api.ts', ...paddingFiles];
+  assert.ok(longFiles.join(',').length > 20_000);
+
+  const componentFallbackPlan = buildLocalTestPlan(
+    parseRunLocalTestsArgs(['--dry-run', '--json', `--files=${longFiles.join(',')}`]),
+    { repoRoot: REPO_ROOT, env: cleanEnv(), workspace: WORKSPACE },
+  );
+  assert.equal(componentFallbackPlan.phase2.steps.length, 1);
+  assert.equal(componentFallbackPlan.phase2.steps[0].kind, 'admin-unit-components');
+  assert.match(componentFallbackPlan.phase2.steps[0].command, /^node scripts\/run-tests\.mjs unit --component=/);
+  assert.equal(componentFallbackPlan.phase2.steps[0].components.includes('finance-clients'), true);
+
+  const allPlan = buildLocalTestPlan(
+    parseRunLocalTestsArgs(['--all', '--dry-run', '--json']),
+    {
+      repoRoot: REPO_ROOT,
+      env: cleanEnv({ DATABASE_URL: 'postgresql://nessie:nessie@127.0.0.1:55432/nessie' }),
+      workspace: WORKSPACE,
+    },
+  );
+  assert.equal(allPlan.phase2.steps.some((step) => step.kind === 'admin-unit-all'), true);
+  assert.deepEqual(allPlan.affectedWorkerComponents, WORKER_COMPONENT_IDS);
+  assert.deepEqual(allPlan.affectedAdminComponents, ADMIN_COMPONENT_IDS);
+  assert.deepEqual(allPlan.affectedApiComponents, API_COMPONENT_IDS);
 });
 
 test('with-turbo-cache.mjs defaults TURBO_CACHE_DIR outside CI and never sets TURBO_FORCE', () => {

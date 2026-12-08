@@ -22,7 +22,7 @@ dbTest('finance migration removes confinement and preserves deliberate policy ch
       CREATE TABLE scoped_settings (key text);
     `)
     await client.query(await readFile(new URL(
-      '../prisma/migrations/20261005190000_financial_boundary/migration.sql', import.meta.url), 'utf8'))
+      '../prisma/historical-test-fixtures/20261005190000_financial_boundary/migration.sql', import.meta.url), 'utf8'))
     const policy = {
       executor_list: false, workflow_run: true, custom_tool: false, executor_standing_policy_prepare: false,
     }
@@ -34,7 +34,7 @@ dbTest('finance migration removes confinement and preserves deliberate policy ch
     }
     await client.query("INSERT INTO scoped_settings VALUES ('browser.draftsOnlyBlockedSites'), ('ordinary.setting')")
     await client.query(await readFile(new URL(
-      '../prisma/migrations/20261006020000_remove_financial_boundary/migration.sql', import.meta.url), 'utf8'))
+      '../prisma/historical-test-fixtures/20261006020000_remove_financial_boundary/migration.sql', import.meta.url), 'utf8'))
     const policies = await client.query('SELECT id, tool_policy FROM agents ORDER BY id')
     const actual = Object.fromEntries(policies.rows.map((row) => [row.id, row.tool_policy]))
     assert.deepEqual(actual.cfo, {

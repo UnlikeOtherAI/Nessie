@@ -9,12 +9,12 @@ if (!process.env.DATABASE_URL) throw Error('T3_MAPPING_REQUIRES_MIGRATED_ISOLATE
 test('additive PostgreSQL upgrade preserves app associations and admitted root conflicts', () => {
   const connection = new URL(process.env.DATABASE_URL!)
   const schema = `t3_mapping_${randomUUID().replaceAll('-', '')}`
-  const migration = (name: string): string => readFileSync(new URL(`../prisma/migrations/${name}/migration.sql`,
+  const migration = (name: string): string => readFileSync(new URL(`../prisma/historical-test-fixtures/${name}/migration.sql`,
     import.meta.url), 'utf8')
   const fixture = readFileSync(new URL('./fixtures/t3-session-source-upgrade.sql', import.meta.url), 'utf8')
   const sql = `BEGIN;
     DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM public._prisma_migrations
-      WHERE migration_name = '20261108002000_t3_admitted_source_roots' AND finished_at IS NOT NULL)
+      WHERE migration_name IN ('20261108002000_t3_admitted_source_roots', '20261208140000_squashed_baseline') AND finished_at IS NOT NULL)
       THEN RAISE EXCEPTION 'MIGRATE_THIS_REVISION_FIRST'; END IF; END $$;
     CREATE SCHEMA ${schema}; SET LOCAL search_path = ${schema}, public;
     CREATE TABLE executors (id uuid PRIMARY KEY);

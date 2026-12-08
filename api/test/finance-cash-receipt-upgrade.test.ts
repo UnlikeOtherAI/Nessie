@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 import pg from 'pg'
 
-const migration = (name: string) => readFile(new URL(`../prisma/migrations/${name}/migration.sql`, import.meta.url), 'utf8')
+const migration = (name: string) => readFile(new URL(`../prisma/historical-test-fixtures/${name}/migration.sql`, import.meta.url), 'utf8')
 
 test('upgrading published receipt originals keeps an attachment and an inline original', {
   skip: !process.env.DATABASE_URL,

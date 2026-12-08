@@ -154,7 +154,7 @@ test('the list\'s viewerMayManage is exactly canManageSecret, row by row', opts,
 
 test('the migration moves the Safe\'s labelled lines into the fields, and nothing else', opts, async () => {
   const world = await makeRevealWorld(prisma)
-  const sql = await readFile(new URL('../prisma/migrations/20261118120000_secret_login_fields_and_reveal/migration.sql',
+  const sql = await readFile(new URL('../prisma/historical-test-fixtures/20261118120000_secret_login_fields_and_reveal/migration.sql',
     import.meta.url), 'utf8')
   const update = sql.slice(sql.indexOf('WITH parsed AS'), sql.lastIndexOf(';') + 1)
   const row = (name: string, description: string | null, scopeType: 'project' | 'personal' = 'project') =>
