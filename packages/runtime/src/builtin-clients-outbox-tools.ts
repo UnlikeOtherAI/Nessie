@@ -120,13 +120,19 @@ export const OUTBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     category: 'clients',
     description:
-      'Rewrite messages a person sent back to you from the Outbox with a note. Read them first with '
-      + '`clients_outbox_read`: each has its id, its words as they stand — including the person’s own edits — and '
-      + 'the note saying what to change. Give each one’s `itemId` and the new `body` (and `subject` for email); '
-      + 'it returns to To review. To replace your own draft already in To review, read its current revision and '
-      + 'supply expectedRevision. Use the existing itemId for the same intended email, including revisions requested '
-      + 'in later turns. canChange identifies your editable drafts. A private From selected for an email stays '
-      + 'with the draft when you rewrite it. A distinct follow-up is a new message. Nothing is sent.'
+      'Rewrite messages a person sent back to you from the Outbox with a note, or revise editable drafts waiting in '
+      + 'To review. Read them first with `clients_outbox_read`: each has its id, its words as they stand — including '
+      + 'the person’s own edits — and any note saying what to change. Give each one’s `itemId` and the new `body` '
+      + '(and `subject` for email); it returns to To review. To replace your own draft already in To review, read its '
+      + 'current `revision` and supply `expectedRevision` with `itemId` (or `replacesItemId`). Use the existing itemId '
+      + 'for the same intended email, including revisions requested in later turns. `canChange` identifies your '
+      + 'editable drafts. A private From selected for an email stays with the draft when you rewrite it. When '
+      + 'reviewer feedback teaches a general procedural or structural rule for outreach content (structure, tone, '
+      + 'opening, offer, claims, or matching images/examples to the recipient’s business) or asks to check the other '
+      + 'messages in the batch, also read the batch’s `to_review` drafts (`clients_outbox_read` with `view: "to_review"` '
+      + 'and `requestId`, paging `nextCursor`) and revise every affected draft using its `itemId` and `expectedRevision`, '
+      + 'and save reusable procedural rules (`memory_save` with `kind: "procedure"` when available, and any '
+      + 'working-record documents) for future outreach. A distinct follow-up is a new message. Nothing is sent.'
       + EMAIL_REVIEW_MEDIA_GUIDANCE,
     id: CLIENTS_MESSAGE_REVISE_TOOL_ID,
     label: 'Rewrite Client Messages',
@@ -136,9 +142,9 @@ export const OUTBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         messages: {
           items: {
             properties: {
-              replacesItemId: { type: 'string', description: 'Supply with expectedRevision instead of itemId.' },
-              itemId: { type: 'string' },
-              expectedRevision: { type: 'integer', minimum: 0, description: 'Required to replace a draft in To review.' },
+              replacesItemId: { type: 'string', description: 'Optional alias for itemId when replacing a draft in To review. Supply expectedRevision.' },
+              itemId: { type: 'string', description: 'Draft ID from clients_outbox_read, usable for with_agent items and — together with expectedRevision — to_review items.' },
+              expectedRevision: { type: 'integer', minimum: 0, description: 'Current revision from clients_outbox_read; required when revising a draft in to_review.' },
               subject: { description: 'Email only.', type: 'string' },
               body: { type: 'string' },
               reason: { description: 'Only when the note changed why this person is written to.', type: 'string' },
@@ -161,11 +167,14 @@ export const OUTBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     category: 'clients',
     description:
       'Read the Outbox on the Clients channels you were added to, and the requests you made: one list at a time. '
-      + 'view with_agent (default) is what people sent back to you, each with its id, who it is to, its words as '
-      + 'they stand and the note saying what to change; rewrite those with `clients_message_revise`. to_review '
-      + 'waits for a person, scheduled waits for its time, sent shows whether each was delivered or read and '
-      + 'whether it still awaits a reply. Use a request or item read for historical sends. Skipped was not sent. Narrow with requestId, conversationId, and '
-      + 'since and until on the list’s own time; pass the returned nextCursor for more. Read only.',
+      + 'view with_agent (default) returns what people sent back to you — each with its id, who it is to, its words '
+      + 'as they stand and the note saying what to change — plus `requests` batch status counts so you can see sibling '
+      + 'drafts still in `to_review` or `scheduled`; rewrite returned drafts with `clients_message_revise`. Use '
+      + '`view: "to_review"` with `requestId` (following `nextCursor`) to inspect and recheck every remaining draft in a '
+      + 'batch when feedback teaches a procedural/structural rule or asks to check the others. `to_review` waits for '
+      + 'a person, `scheduled` waits for its time, `sent` shows whether each was delivered or read and whether it still '
+      + 'awaits a reply. Use a request or item read for historical sends. `skipped` was not sent. Narrow with '
+      + 'requestId, conversationId, and since and until on the list’s own time; pass the returned nextCursor for more. Read only.',
     id: CLIENTS_OUTBOX_READ_TOOL_ID,
     label: 'Read The Outbox',
     parameters: {

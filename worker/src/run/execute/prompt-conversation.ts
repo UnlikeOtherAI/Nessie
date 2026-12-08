@@ -23,6 +23,7 @@ import { ticketWorkConversationWhere } from './ticket-work-setup.js'
 import { withMessageNotes } from './message-notes.js'
 import { threadLabelOf, withThreadLabel } from './thread-token.js'
 import { channelWebhookNote } from './channel-webhook-note.js'
+import { loadOutboxSendBackCounts, outboxConversationNote } from './outbox-conversation-note.js'
 
 
 const emailRequestNote = (metadata: unknown, cardNote?: string | null) => {
@@ -280,6 +281,7 @@ export const admitConversationTurns = async (
       .map(message => [message.id, message.content])) : undefined,
     ...(input.files ? { files: input.files } : {}),
     messageIds: readable.map((message) => message.id),
+    messages: readable.map((message) => ({ id: message.id, metadata: message.metadata })),
     organizationId: input.organizationId,
     readPeople: input.readPeople,
     recordCards: new Map(readable.flatMap((message) => {
@@ -440,14 +442,16 @@ const readConversationWindows = async (
  */
 const loadTurnNotes = async (
   prisma: PrismaClient,
-  input: { files?: FileService; messageIds: string[]; organizationId: string; readPeople?: WorkerPersonReader
-    assistantText?: ReadonlyMap<string, string>
+  input: { files?: FileService; messageIds: string[]; messages?: ReadonlyArray<{ id: string; metadata?: unknown }>;
+    organizationId: string; readPeople?: WorkerPersonReader; assistantText?: ReadonlyMap<string, string>;
     /** Customer-run record cards among them, by message: their fields are quoted between markers. */
     recordCards?: ReadonlyMap<string, string> },
 ): Promise<(messageId: string) => Pick<StoredConversationMessage, 'attachmentNote' | 'cardNote' | 'compactCardContent' | 'images'>> => {
   const attachments = await loadMessageAttachments(prisma, input.organizationId, input.messageIds)
   const cards = await loadMessageCards(prisma, input.organizationId,
     input.messageIds, input.readPeople, input.assistantText)
+  const outboxCounts = await loadOutboxSendBackCounts(prisma, input.organizationId, input.messages ?? [])
+  const outboxMeta = new Map((input.messages ?? []).map((message) => [message.id, message.metadata]))
   const recordNotes = await loadClientsRecordCardNotes(prisma, { organizationId: input.organizationId,
     cards: input.recordCards ?? new Map(), ...(input.readPeople ? { readPeople: input.readPeople } : {}) })
   const images = input.files
@@ -456,7 +460,8 @@ const loadTurnNotes = async (
   return (messageId) => {
     const note = describeAttachments(attachments.get(messageId) ?? [])
     const card = cards.get(messageId)
-    const cardNote = [card?.note, recordNotes.get(messageId)].filter(Boolean).join('\n')
+    const cardNote = [card?.note, recordNotes.get(messageId),
+      outboxConversationNote(outboxMeta.get(messageId), outboxCounts)].filter(Boolean).join('\n')
     const inlined = images.get(messageId)
     return {
       ...(card?.compactContent ? { compactCardContent: card.compactContent } : {}),
@@ -488,6 +493,7 @@ export const renderSteeringTurns = async (
   const notesOf = await loadTurnNotes(prisma, {
     files: input.files,
     messageIds: input.messages.map((message) => message.id),
+    messages: input.messages,
     organizationId: input.organizationId,
     readPeople: input.readPeople,
   })

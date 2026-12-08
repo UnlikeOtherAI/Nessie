@@ -224,6 +224,15 @@ then writes the reviewer's own message under the request card:
 - The message is in the reviewer's UI language (`outboxSendBackContent`),
   carries `metadata.outboxSendBack` with the item ids, and inherits the card's
   disclosure basis.
+- Conversation prompt assembly (`worker/src/run/execute/outbox-conversation-note.ts`)
+  attaches structured batch context (`requestId`, returned `itemIds`, and live
+  per-status counts across the batch) onto `outboxRequestRef` and
+  `outboxSendBack` turns so the agent sees whether sibling `to_review` or
+  `scheduled` drafts remain in the batch, separates recipient-specific edits
+  from reusable procedural or structural lessons (saving them via
+  `memory_save` with `kind: "procedure"` and any working record), and rechecks
+  all remaining `to_review` drafts when the lesson is structural or the
+  reviewer asks to check the others.
 - It wakes only the preparing agent, structurally, as a card press does. The
   same transaction writes the note's message id on every item it sent back
   (`OutboxItem.sentBackMessageId`, a column no client writes) and enqueues the
@@ -232,10 +241,14 @@ then writes the reviewer's own message under the request card:
   (`resolveOutboxSendBackDecisions`), never from the note's words and never
   through the room's engagement judgement, which may choose to stay out.
 - The agent reads the messages with `clients_outbox_read`, which returns the
-  words as they stand, including the reviewer's edits, and the note.
-- It rewrites them with `clients_message_revise`. Each returns to To review
-  marked rewritten. Open **Revision history** below the message to read the
-  latest rewrite note and inspect saved versions.
+  words as they stand, including the reviewer's edits, the note, and when
+  reading `with_agent` the live `requests` batch status counts (`to_review`,
+  `with_agent`, `scheduled`, etc.) plus guidance to inspect `view: "to_review"`
+  for remaining sibling drafts in the same request.
+- It rewrites them with `clients_message_revise` (using `expectedRevision` for
+  editable drafts still in `to_review`). Each returns to To review marked
+  rewritten. Open **Revision history** below the message to read the latest
+  rewrite note and inspect saved versions.
 
 ## Agent tools
 
@@ -305,7 +318,8 @@ authority. A read-only channel may hold prepared messages but cannot send them.
   where its role writes. For a private From selection, the agent revises on the original Clients channel.
   The existing item's sender, recipients and tracking stay with it. The reader's `canChange` uses the same
   channel authority and draft status. An Outbox return note identifies its selected items by the stored
-  reviewer message and draft revision during the private-conversation check.
+  reviewer message and draft revision during the private-conversation check. `OutboxRevisionSchema` accepts
+  `itemId` directly (or `replacesItemId`, or both when identical) alongside `expectedRevision`.
 - `clients_outbox_read` is a read: `safe`, no live person, held in scheduled
   runs and withheld only when the run may read nothing of Clients (a customer's
   wake, an untrusted event's wake, no channel row). It reads one list through
@@ -321,6 +335,8 @@ authority. A read-only channel may hold prepared messages but cannot send them.
   window refuses it. Each item is the person's item view, plus for
   a sent one its message's `delivery` (state, delivered and read times) and
   `repliedAfter`, which records whether a qualifying reply settled that specific send. The read stamps the team.
+  When `view` is `with_agent`, the response also includes `requests` with per-request status counts so the agent
+  knows whether sibling drafts in the batch remain in `to_review` or `scheduled`.
 
 ## API
 

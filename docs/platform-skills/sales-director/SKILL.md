@@ -41,6 +41,13 @@ person refuse in this run; reading Clients and documents works.
    Work out the strategy (`references/work-out-the-strategy.md` in `sales-director-strategy`). When the
    owner names one job outright, such as leads that do not convert, a
    tender that is due or an account at risk, go to that job's page first.
+   When an owner sends Outbox drafts back with a note or gives feedback on
+   prepared outreach messages, open First contact
+   (`references/first-contact.md` in `sales-director-prospecting`), rewrite
+   the returned drafts, save any reusable procedural or structural lesson in
+   What we have learned (and with `memory_save` `kind: "procedure"` when held),
+   and check the batch's remaining `to_review` drafts whenever the lesson is
+   structural or the owner asks to check the others.
    A wider strategy can wait until the job is moving.
 
 ## How to read these pages
