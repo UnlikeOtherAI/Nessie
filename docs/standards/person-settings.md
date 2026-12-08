@@ -172,7 +172,13 @@ scheduled work, keeps the team's default.
 Gates: `packages/schemas` `time-zone.test.ts`, the worker's
 `run-clock.test.ts`, `prompt-history.test.ts`, `prompt-clock-schedule.test.ts`
 and `prompt-conversation-threads.test.ts`, and the API's
-`mcp-calendar-tools-db.test.ts` and `team-calendar-week-db.test.ts`.
+`mcp-calendar-tools-db.test.ts` and `team-calendar-week-db.test.ts`. The
+headless journey `pnpm --filter @nessie/admin test:e2e:person-time-zone`
+(local only, never CI; set `TIME_ZONE_SCREENSHOTS` to a directory outside the
+checkout) drives the real controls on a device in Prague: the silent device
+write, choosing a zone and Automatic in Profile, a chosen zone the device
+leaves alone, the Calendar's zone writing the same setting, and the
+organisation's and team's defaults, at 1280 and 390 px.
 
 ## Notices a person dismissed
 

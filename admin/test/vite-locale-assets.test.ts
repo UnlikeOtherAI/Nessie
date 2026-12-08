@@ -92,18 +92,39 @@ test('dev middleware serves live merged JSON with Cache-Control: no-store and 40
 
   const plugin = localeAssets(tempRoot)
   ;(plugin.configResolved as (config: ResolvedConfig) => void)({ command: 'serve', base: '/app/' } as ResolvedConfig)
+  // In dev no directory becomes an import: Vite cannot resolve a Windows path as one.
+  const devWatched: string[] = []
   const devCode = (plugin.load as (this: { addWatchFile: (id: string) => void }, id: string) => string | null).call(
-    { addWatchFile: () => undefined },
+    { addWatchFile: (id) => devWatched.push(id) },
     `\0${LOCALE_URLS_VIRTUAL_ID}`,
   )
   assert.equal(devCode, 'export default {\n  "cs": "/app/__nessie_locales/cs.json",\n}\n')
+  assert.deepEqual(devWatched, [])
 
   let registered: Middleware | undefined
+  const watchedRoots: string[] = []
+  const listeners = new Map<string, (path: string) => void>()
+  const invalidated: unknown[] = []
+  const map = { id: `\0${LOCALE_URLS_VIRTUAL_ID}` }
+  const watcher = {
+    add: (path: string) => { watchedRoots.push(path); return watcher },
+    on: (event: string, listener: (path: string) => void) => { listeners.set(event, listener); return watcher },
+  }
   await (plugin.configureServer as (server: ViteDevServer) => void)({
     config: { base: '/app/' },
     middlewares: { use: (fn: Middleware) => { registered = fn } },
+    moduleGraph: {
+      getModuleById: (id: string) => (id === map.id ? map : undefined),
+      invalidateModule: (module: unknown) => { invalidated.push(module) },
+    },
+    watcher,
   } as unknown as ViteDevServer)
   assert.ok(registered)
+  // The dev watcher sees the locales folder; a locale added or removed rebuilds the URL map, nothing else does.
+  assert.deepEqual(watchedRoots, [join(tempRoot, 'src/i18n/locales')])
+  listeners.get('addDir')!(join(tempRoot, 'src/i18n/locales/de'))
+  listeners.get('unlinkDir')!(join(tempRoot, 'src/i18n/other'))
+  assert.deepEqual(invalidated, [map])
 
   const origin = await startMiddlewareServer(t, registered)
   const first = await fetch(`${origin}/app/__nessie_locales/cs.json?t=1`)
