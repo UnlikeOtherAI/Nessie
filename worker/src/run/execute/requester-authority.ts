@@ -9,6 +9,7 @@ import type { BasisScope, ConsumedSourceSink } from './disclosure-basis.js'
 import { teamAudienceBeyondTeamReadable, teamAudienceRefusal } from './crm-write-disclosure.js'
 import { emitWorkerAuditEvent } from './policy.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+import type { RunContext } from './types.js'
 import { resolveRunTeamId } from '../pa-tools/access.js'
 
 /*
@@ -169,3 +170,26 @@ export const assertRunWriteReleasable = (
   surface: write.surface, outcome: write.outcome,
   ...(write.readers ? { readers: write.readers } : {}), ...(write.instead ? { instead: write.instead } : {}),
 })
+
+/**
+ * Whether the person whose live turn this is, in the run's team, can read
+ * right now every source the run consumed beyond the team's own material
+ * (private conversations included). The pre-dispatch gate asks it once per
+ * call that a private source would otherwise close
+ * (`blocksPrivateConversationWrite`); the handler's own destination check
+ * still decides the write.
+ */
+export const requesterReadsEverySource = async (
+  input: Omit<WriteReleaseInput, 'releasesPrivateConversations'>,
+): Promise<boolean> =>
+  (await resolveWriteRelease({ ...input, releasesPrivateConversations: true })).kind !== 'refused'
+
+/** `requesterReadsEverySource` for the pre-dispatch gate, asked only when a shared agent read private conversation. */
+export const gateRequesterReads = async (
+  prisma: PrismaClient, context: RunContext, actorContext: AuthorizedActionContext,
+): Promise<boolean> => context.agent.agentKind === 'shared'
+  && context.consumedSources.privateConversationSources().length > 0
+  && requesterReadsEverySource({ prisma, actorContext, sources: context.consumedSources,
+    humanAuthorityAdmission: context.humanAuthorityAdmission, uoaAssuranceResolver: context.uoaAssuranceResolver,
+    destination: { organizationId: context.channel.organizationId,
+      teamId: context.channel.owningTeamId ?? actorContext.tenant.teamId ?? '' } })

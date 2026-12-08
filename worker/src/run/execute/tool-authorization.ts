@@ -28,6 +28,7 @@ import { authorizeCrmWriteDisclosure } from './crm-write-disclosure.js'
 import { exactClientsWriteTool } from './clients-write-target.js'
 import { runBrowserWriteTarget } from '../browser-cloud/browser-session-target.js'
 import { blocksPrivateConversationWrite, ownWordsExportTool } from './private-conversation-write-gate.js'
+import { gateRequesterReads } from './requester-authority.js'
 import { BROWSER_GRANT_REVOKED_MESSAGE, browserGrantRevoked } from './browser-grant-gate.js'
 import { privateTicketToolTargetAllowed } from './ticket-work-standing-gate.js'
 import type { PrismaClient } from '@prisma/client'
@@ -186,9 +187,8 @@ export const authorizeToolExecution = async (
       ? toolActorContext.actor.actorId : toolActorContext.actionContext.effectiveUserId ?? null }
     : await runBrowserWriteTarget(prisma, context, toolName, args)
   if (blocksPrivateConversationWrite({
-    args,
-    browserTarget,
-    context,
+    args, browserTarget, context,
+    requesterReadsEverySource: await gateRequesterReads(prisma, context, toolActorContext),
     isExternal: isExternalContentName,
     operatorVerb: auth.projectOperatorToolIds?.has(toolName) === true,
     personalMcpOwnerUserId: fileTool?.personalCredentialOwnerUserId,

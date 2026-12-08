@@ -177,6 +177,12 @@ export const blocksPrivateConversationWrite = (input: {
   operatorVerb?: boolean
   /** The live person an operator verb acts as: whose own private words may enter what they alone own. */
   requesterUserId?: string | null
+  /**
+   * The live requester can read every source right now (`requesterReadsEverySource`,
+   * `requester-authority.ts`). Computed by the authorizer only when a shared
+   * agent read private conversation; absent means no.
+   */
+  requesterReadsEverySource?: boolean
   toolName: string
   args?: Record<string, unknown>
   /** The session a browser write targets (`browserWriteTarget`). */
