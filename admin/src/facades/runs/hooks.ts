@@ -35,7 +35,7 @@ export const usePauseRun = () => {
   })
 }
 
-// Resume a run that stopped at a policy ceiling from its saved working state.
+// Resume a stopped run from its saved working state.
 // The API refuses with a 409 whose message names the reason (already continued,
 // agent busy, handoff-managed); callers surface that message verbatim rather
 // than re-deriving meaning on the client.

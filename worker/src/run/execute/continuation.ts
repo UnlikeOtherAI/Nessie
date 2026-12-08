@@ -29,7 +29,7 @@ import type { ExecutionDependencies, RunContext } from './types.js'
 // interactive run never auto-continues — it stops and offers the affordance.
 
 // A live human conversational turn is the ONLY interactive case; automation
-// leaves `interactive` unset, matching the budget gate's own exemption test.
+// leaves `interactive` unset.
 export const isInteractiveRun = (payload: RunExecuteJobPayload): boolean =>
   payload.interactive === true
 

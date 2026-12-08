@@ -232,8 +232,6 @@
     "processor_failed": "Der Bearbeiter konnte dieses Element nicht beenden. Überprüfen Sie die Verbindung und lesen Sie die Anweisungen, bevor Sie es erneut versuchen.",
     "retry_limit_reached": "Dieses Element hat sein Wiederholungslimit erreicht. Überprüfen Sie es und versuchen Sie es erneut oder überspringen Sie es.",
     "source_revision_changed": "Die angeheftete Quelle ist nicht verfügbar oder wurde geändert. Erstellen Sie einen Satz mit der vorgesehenen Quellversion.",
-    "processor_budget_blocked": "Das aktuelle Budget lässt diesen Prozessor nicht zu. Überprüfen Sie das Budget oder wählen Sie ein anderes Modell.",
-    "processor_run_budget_reached": "Dieser Artikel hat das Ausführungslimit erreicht. Grenzen Sie die Anweisungen ein, bevor Sie es erneut versuchen.",
     "task_set_authorization": "Ihr Zugriff muss erneut autorisiert werden. Stellen Sie den Zugriff auf Ihre Organisation wieder her, bevor Sie es erneut versuchen.",
     "task_set_source_access": "Quellzugriff geändert. Stellen Sie die Berechtigung zum Lesen der angehefteten Eingabe wieder her, bevor Sie es erneut versuchen.",
     "authorization_lost": "Die Berechtigung zum Lesen der Eingabe oder zum Schreiben der Ausgabe wurde geändert. Stellen Sie den Zugriff wieder her, bevor Sie es erneut versuchen.",

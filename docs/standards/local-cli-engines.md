@@ -79,7 +79,7 @@ Nessie's side of it (contract tranche D3).
 ## Funding and sharing
 
 The owner's own plan through their CLI sign-in: no Ledger credits and no
-organisation budget gate, as for any local-device model. The ChatGPT-plan
+organisation budget alert, as for any local-device model. The ChatGPT-plan
 restrictions never apply. `localInferenceTeamShareAllows` admits a `local_cli`
 host like a local-weights one.
 

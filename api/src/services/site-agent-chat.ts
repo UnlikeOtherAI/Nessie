@@ -3,7 +3,7 @@ import {
   captureSiteAgentPublicationContext, SiteAgentChatInputSchema, SiteAgentModelAnswerSchema,
   type AuthorizedActionContext, type SiteAgentChatInput,
 } from '@nessie/schemas'
-import { checkBudget, isCreditsExhaustedError, isRequesterIdentityRefusal, LedgerIdentityError,
+import { isCreditsExhaustedError, isRequesterIdentityRefusal, LedgerIdentityError,
   type HumanAuthorityAdmission, type LedgerIdentityService, type ModelClient } from '@nessie/runtime'
 
 import { loadSiteAgentAuthority, SiteAgentError } from './site-agent-authority.js'
@@ -45,8 +45,6 @@ export const answerSiteAgent = async (
     where: { id: authority.installation.agentId, organizationId: authority.installation.organizationId,
       teamId: authority.installation.teamId, deletedAt: null }, select: { name: true },
   }) : null
-  const budget = await checkBudget(deps.prisma, actor.tenant, { isHuman: actor.actor.actorType === 'user' })
-  if (budget.action === 'block') throw new SiteAgentError('SITE_AGENT_RATE_LIMIT', budget.reason)
   const observation = await recordSiteAgentPage(deps.prisma, {
     installationId: authority.installation.id, scope: authority.scope, page: input.page, snapshot: input.page, context,
   })

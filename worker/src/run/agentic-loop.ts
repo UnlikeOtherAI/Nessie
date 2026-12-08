@@ -277,9 +277,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
       input.onWindDown?.()
     }
 
-    if (input.checkBudgetBlocked && (await input.checkBudgetBlocked())) {
-      return stop('org_budget_blocked')
-    }
+    input.assertRunHeld?.()
 
     let toolCalls: ProviderToolCall[]
     if (reenteredToolCalls) {

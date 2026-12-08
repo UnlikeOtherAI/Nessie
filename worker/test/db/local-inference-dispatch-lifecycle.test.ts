@@ -184,7 +184,7 @@ runDatabaseTest('a genuine drain retains its exact invocation and a completed re
   // A successor consumes the original receipt before root admission, with no second model request.
   const token = randomUUID()
   await f.prisma.run.update({ where: { id: f.seeded.runId }, data: { executorToken: token } })
-  await initializeRunTechnicalRoot({ ...f.deps, atRestEncryptionKeyRing: keyRing }, f.seeded.payload,
+  await initializeRunTechnicalRoot({ ...f.deps, atRestEncryptionKeyRing: keyRing },
     f.context, 'running', token)
   await assertPhysicalRunResumeSettled(f.prisma, { rootRunId: f.seeded.runId, runId: f.seeded.runId,
     executorToken: token, includeAnonymous: true })
@@ -214,7 +214,7 @@ runDatabaseTest('a drained local request the computer never answered is adopted 
   const lost = held.reservations.find(row => row.state === 'reserved')!
   const token = randomUUID()
   await f.prisma.run.update({ where: { id: f.seeded.runId }, data: { executorToken: token } })
-  await initializeRunTechnicalRoot({ ...f.deps, atRestEncryptionKeyRing: keyRing }, f.seeded.payload,
+  await initializeRunTechnicalRoot({ ...f.deps, atRestEncryptionKeyRing: keyRing },
     f.context, 'running', token)
   const adopted = (await f.prisma.run.findUniqueOrThrow({ where: { id: f.seeded.runId } }))
     .goalBudgetState as ReturnType<typeof initialGoalBudget>

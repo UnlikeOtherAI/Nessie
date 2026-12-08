@@ -829,8 +829,7 @@
       "placeholder": "Chiedi una modifica: “accorcia il titolo”, “aggiungi un pulsante per il negozio”…",
       "ask": "Chiedi",
       "open": "Apri il designer di newsletter",
-      "failed": "Il designer di newsletter non ha risposto. Riprova.",
-      "budgetExceeded": "Il designer di newsletter non può rispondere perché il budget disponibile è esaurito. Puoi continuare a modificare l’email da solo."
+      "failed": "Il designer di newsletter non ha risposto. Riprova."
     },
     "emptyCanvasNarrow": "Ancora niente qui. Premi Aggiungi blocco qui sotto.",
     "undo": "Annulla",

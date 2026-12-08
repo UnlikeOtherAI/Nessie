@@ -1,4 +1,3 @@
-import { resolveEffectiveRunBudget } from '../run-budget.js'
 import {
   AgentCardResponseMetadataSchema, AgentModelReplacementSchema, AgentCardSpecSchema,
   type RunExecuteJobPayload,
@@ -12,9 +11,12 @@ import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.
 import type { RunSubscriptionBinding } from './subscription-binding.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 
+// A transport deadline for one tiny check, never an agent's effort target.
+const PROBE_TIMEOUT_MS = 30_000
+
 /** A disposable provider turn. Only its answer enters the conversation. */
 export const runModelReplacementProbe = async (inference: Pick<RunInference, 'runMain'>, input: {
-  agentName: string; languageExample: string; timeoutMs?: number; signal?: AbortSignal
+  agentName: string; languageExample: string; signal?: AbortSignal
 }) => {
   const result = await inference.runMain([
     coverProviderInputComponent({ role: 'system', content:
@@ -24,7 +26,7 @@ export const runModelReplacementProbe = async (inference: Pick<RunInference, 'ru
     }, 'generated_utility'),
     coverProviderInputComponent({ role: 'user', content: 'Are you alive?' }, 'generated_utility'),
   ], [], { stream: false, maxOutputTokens: 256, signal: AbortSignal.any([
-    AbortSignal.timeout(input.timeoutMs ?? 30_000), ...(input.signal ? [input.signal] : []),
+    AbortSignal.timeout(PROBE_TIMEOUT_MS), ...(input.signal ? [input.signal] : []),
   ]) })
   if (!result.outputText.trim()) throw new Error('The newly selected model returned no reply.')
   return result
@@ -70,7 +72,6 @@ export const completeModelReplacementProbe = async (
   const spec = AgentCardSpecSchema.parse(card.spec)
   const result = await runModelReplacementProbe(inference, {
     agentName: context.agent.name, languageExample: spec.message ?? spec.title,
-    timeoutMs: Math.min(30_000, resolveEffectiveRunBudget(context.agent.runLimits).maxWallclockMs ?? 30_000),
     ...(input.signal ? { signal: input.signal } : {}),
   })
   input.invocations.push(...result.invocations)

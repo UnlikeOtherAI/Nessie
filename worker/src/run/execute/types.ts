@@ -225,9 +225,8 @@ export type RunContext = {
     parentAgentId: string | null
     provider: string | null
     /**
-     * Optional explicit per-run caps (`Agent.runLimits`). Absent/`null` means
-     * every dimension is governed by the deployment backstop — `effort` is
-     * reasoning effort only, never a spend cap.
+     * Advisory per-run effort targets (`Agent.runLimits`). They feed one prompt
+     * reminder and never stop a run — `effort` is reasoning effort only.
      */
     runLimits?: AgentRunLimits | null
     systemPrompt: string | null

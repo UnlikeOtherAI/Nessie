@@ -862,8 +862,7 @@
       "placeholder": "Požádejte o změnu: „zkrať nadpis“, „přidej tlačítko do obchodu“…",
       "ask": "Požádat",
       "open": "Otevřít návrháře newsletteru",
-      "failed": "Newsletterový designér neodpověděl. Zkuste to znovu.",
-      "budgetExceeded": "Newsletterový designér nemůže odpovědět, protože je vyčerpaný dostupný rozpočet. E-mail můžete dál upravovat sami."
+      "failed": "Newsletterový designér neodpověděl. Zkuste to znovu."
     },
     "emptyCanvasNarrow": "Zatím tu nic není. Níže stiskněte Přidat blok.",
     "undo": "Zpět",

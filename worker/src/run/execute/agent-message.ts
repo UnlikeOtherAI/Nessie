@@ -14,13 +14,13 @@ import type { RunContext } from './types.js'
  *
  * **Routes through here** — the normal reply and its delegated-PA branch
  * (`completion.ts`), cancellation partial text (`cancel-stop.ts`), failure
- * notices (`failure.ts`), budget notices (`budget-gate.ts`), and the rolling
+ * notices (`failure.ts`), could-not-start notices (`unstarted-run.ts`), and the rolling
  * watch status (`watch-status.ts`, both its create and its in-place edit).
  * These are the paths where the model's words leave a run.
  *
  * **Deliberately outside, because there is nothing to stamp** — server-authored
- * fixed copy that no model produced and no context informed: the pre-run budget
- * block notice (`orchestrate.ts`), the comms connect card (`comms-card.ts`), the
+ * fixed copy that no model produced and no context informed: orchestration
+ * notices (`orchestrate.ts`), the comms connect card (`comms-card.ts`), the
  * trigger kickoff directive (`trigger-run.ts`, a `system` row excluded from the
  * feed), and workflow run-status cards (`workflow-run-events.ts`, template copy
  * keyed by status). An empty basis is the correct answer for these, not a

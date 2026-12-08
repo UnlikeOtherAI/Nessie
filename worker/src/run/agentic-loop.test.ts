@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { ToolCatalog, type InferenceResult, type ProviderMessage } from '@nessie/runtime'
 import { runAgenticLoop, type BudgetLimits } from './agentic-loop.js'
-import { classifyBudgetStop } from './execute/budget-stop.js'
 import type { LoopResumeState } from './loop-resume.js'
 import { restoreRunCatalog } from './tool-catalog-adapter.js'
 import { MAX_TOOL_RESULT_CHARS } from './tool-util.js'
@@ -99,12 +98,13 @@ test('a tiny effort target leaves completion to the model', async () => {
 })
 
 
-test('a mid-run org-budget block stops the loop with its own classification', async () => {
+test('an executor fenced out of its run stops at the next iteration boundary', async () => {
   let iterations = 0
-  const result = await runAgenticLoop({
+  const lost = new Error('another executor holds this run')
+  await assert.rejects(runAgenticLoop({
     budget: budget({}),
     callbacks: noopCallbacks(),
-    checkBudgetBlocked: async () => iterations >= 2,
+    assertRunHeld: () => { if (iterations >= 2) throw lost },
     executeTool: async () => ({ inputSummary: 'noop', output: 'ran', success: true }),
     initialMessages: initial,
     runInference: async () => {
@@ -112,10 +112,8 @@ test('a mid-run org-budget block stops the loop with its own classification', as
       return toolCallInference('partial progress so far')
     },
     tools: [],
-  })
-  assert.equal(result.exhaustedBudget, 'org_budget_blocked')
-  assert.equal(classifyBudgetStop(result.exhaustedBudget!), 'org_budget_blocked')
-  assert.equal(result.finalText, 'partial progress so far')
+  }), (error) => error === lost)
+  assert.equal(iterations, 2)
 })
 
 test('compaction runs between iterations and its spend joins the run totals', async () => {

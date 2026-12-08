@@ -32,7 +32,8 @@ new cooperation judgements use the main model rather than invented labels.
 
 A proposed setup records new agent definitions, existing agent references,
 responsibilities, tool/model choices, resources, allowed actions, audience,
-destination, deliverables, estimated cost and an explicit budget. New agent
+destination, deliverables and estimated cost. A suggested effort in money,
+tokens or tool calls is optional advice that never stops the job. New agent
 definitions are data until acceptance. The original conversation shows an
 Accept/Edit/Decline card with the same safe diagram renderer used elsewhere.
 Only the requester's persisted Accept response authorizes its exact immutable

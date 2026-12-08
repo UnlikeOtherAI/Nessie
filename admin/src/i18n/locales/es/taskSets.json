@@ -232,8 +232,6 @@
     "processor_failed": "El procesador no pudo terminar este elemento. Verifique su conexión y revise las instrucciones antes de volver a intentarlo.",
     "retry_limit_reached": "Este elemento alcanzó su límite de reintentos. Revíselo y vuelva a intentarlo explícitamente, o sáltelo.",
     "source_revision_changed": "La fuente fijada no está disponible o ha cambiado. Cree un conjunto con la versión fuente deseada.",
-    "processor_budget_blocked": "El presupuesto actual no permite este procesador. Revisa el presupuesto o selecciona otro modelo.",
-    "processor_run_budget_reached": "Este artículo alcanzó el límite de ejecución. Limite sus instrucciones antes de volver a intentarlo.",
     "task_set_authorization": "Su acceso necesita reautorización. Restaure el acceso a su organización antes de volver a intentarlo.",
     "task_set_source_access": "El acceso a la fuente cambió. Restaure el permiso para leer la entrada fijada antes de volver a intentarlo.",
     "authorization_lost": "Se cambió el permiso para leer la entrada o escribir la salida. Restaure el acceso antes de volver a intentarlo.",

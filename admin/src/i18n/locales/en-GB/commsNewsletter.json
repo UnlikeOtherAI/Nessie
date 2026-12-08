@@ -829,8 +829,7 @@
       "placeholder": "Ask for a change: “make the heading shorter”, “add a button to the shop”…",
       "ask": "Ask",
       "open": "Open Newsletter designer",
-      "failed": "The newsletter designer did not answer. Try again.",
-      "budgetExceeded": "The newsletter designer cannot answer because the available usage budget has been reached. You can go on editing the email yourself."
+      "failed": "The newsletter designer did not answer. Try again."
     },
     "emptyCanvasNarrow": "Nothing here yet. Press Add block below.",
     "undo": "Undo",

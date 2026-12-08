@@ -1,43 +1,5 @@
 {
-  "title": "Budget",
-  "description": "Si applica il budget più specifico (team → progetto → organizzazione). Gli ambiti illimitati non ereditano il limite superiore. Le esecuzioni in corso possono superare leggermente un limite flessibile.",
-  "modeOff": "Disattivato — eredita dal livello superiore",
-  "modeWarn": "Avvisa — monitora senza bloccare",
-  "modeEnforce": "Applica — limita le automazioni",
-  "modeDegrade": "Riduci — usa un modello meno costoso oltre il limite",
-  "modeUnlimited": "Illimitato — senza limite",
-  "modeOffShort": "disattivato",
-  "modeWarnShort": "avvisa",
-  "modeEnforceShort": "applica",
-  "modeDegradeShort": "riduci",
-  "modeUnlimitedShort": "illimitato",
-  "weekly": "Settimanale",
-  "monthly": "Mensile",
-  "yearly": "Annuale",
-  "thisWeek": "questa settimana",
-  "thisMonth": "questo mese",
-  "thisYear": "quest’anno",
-  "noCapLower": "nessun limite",
-  "blockLiveRequests": "Blocca anche le richieste dirette delle persone (disattivato per impostazione predefinita; solo le automazioni vengono limitate)",
-  "fallbackProvider": "Fornitore di riserva",
-  "clear": "Cancella",
-  "configuredBudgets": "Budget configurati ({{count}})",
-  "noBudgets": "Nessun budget configurato",
-  "loadFailed": "Impossibile caricare i budget.",
-  "loading": "Caricamento dei budget…",
-  "percentUsed": "{{percent}}% utilizzato",
-  "spentSummary": "{{tokens}} token · {{amount}} {{period}}",
-  "costCapSummary": " · limite {{amount}}",
-  "tokenCapSummary": " · limite {{tokens}} token",
-  "stored": "{{amount}} archiviati",
-  "ofStorageCap": " su un limite di {{amount}}",
-  "noStorageCap": " · nessun limite di archiviazione",
-  "edit": "Modifica",
   "delete": "Elimina",
-  "deleteBody": "Questo elimina il budget per {{scope}}. Potrai ricrearlo in seguito.",
-  "deleteBudget": "Elimina budget",
-  "deleteTitle": "Eliminare questo budget?",
-  "invalidStorageCap": "Il limite di archiviazione deve essere un numero non negativo di GB. Lascia vuoto per non impostare un limite.",
   "pricing": {
     "title": "Prezzi dei modelli",
     "descriptionBefore": "Le tariffe per milione di token convertono l’utilizzo in costo. Usa il nome esatto del modello oppure ",
@@ -97,76 +59,8 @@
     "cachedOutputRate": "Output memorizzato nella cache $/M",
     "cachedInputRate": "Input in cache $/M"
   },
-  "modelExample": "ad es. gpt-5-mini",
-  "form": {
-    "deleteBody": "{{scope}} seguirà il budget superiore più vicino, se presente. Potrai impostarne uno nuovo in seguito."
-  },
   "presentation": {
     "noPrice": "Nessun prezzo",
-    "mode": {
-      "off": "Eredita",
-      "warn": "Avvisa",
-      "enforce": "Interrompi automazioni",
-      "degrade": "Passa a un modello meno costoso",
-      "unlimited": "Illimitato"
-    },
-    "modeDescription": {
-      "off": "Nessun budget proprio: si applica il budget superiore.",
-      "warn": "Avvisa i responsabili quando la spesa raggiunge la soglia. Non viene interrotto nulla.",
-      "enforce": "Oltre il limite, le esecuzioni pianificate e automatiche si interrompono. Le richieste delle persone continuano, a meno che non le blocchi anche.",
-      "degrade": "Oltre il limite, il lavoro continua con un modello meno costoso scelto da te.",
-      "unlimited": "Nessun limite; i budget superiori non si applicano."
-    },
-    "period": {
-      "weekly": "Ogni settimana",
-      "monthly": "Ogni mese",
-      "yearly": "Ogni anno"
-    },
-    "scope": {
-      "organization": "Organizzazione",
-      "team": "Team",
-      "project": "Progetto"
-    },
-    "removed": {
-      "organization": "L’organizzazione",
-      "team": "Un team rimosso",
-      "project": "Un progetto rimosso"
-    },
-    "cap": {
-      "cost": "una stima di {{amount}}",
-      "tokens": "{{tokens}} token",
-      "joiner": " o ",
-      "period": {
-        "weekly": "{{caps}} a settimana",
-        "monthly": "{{caps}} al mese",
-        "yearly": "{{caps}} all’anno"
-      }
-    },
-    "rule": {
-      "inherits": "Eredita il budget superiore.",
-      "unlimited": "Nessun limite; i budget superiori non si applicano.",
-      "noCap": "Non ha ancora un limite, quindi non invia avvisi e non interrompe nulla.",
-      "warn": "Limite {{caps}}; avvisa i responsabili al {{percent}} %.",
-      "enforce": "Oltre {{caps}}, le automazioni si interrompono; avvisa i responsabili al {{percent}} %.",
-      "enforcePeople": "Oltre {{caps}}, si interrompono automazioni e richieste delle persone; avvisa i responsabili al {{percent}} %.",
-      "degrade": "Oltre {{caps}}, il lavoro passa a {{model}}; avvisa i responsabili al {{percent}} %.",
-      "cheaperModel": "un modello meno costoso"
-    },
-    "spend": {
-      "weekly": "{{tokens}} token e una stima di {{amount}} questa settimana.",
-      "monthly": "{{tokens}} token e una stima di {{amount}} questo mese.",
-      "yearly": "{{tokens}} token e una stima di {{amount}} quest’anno."
-    },
-    "storage": {
-      "noCap": "{{used}} archiviati; nessun limite di archiviazione.",
-      "capped": "{{used}} archiviati su un limite di {{cap}}."
-    },
-    "standing": {
-      "noCap": "Nessun limite",
-      "over": "Limite superato",
-      "used": "{{percent}} % utilizzato",
-      "inherits": "Eredita"
-    },
     "units": {
       "B": "B",
       "KB": "kB",
@@ -174,6 +68,5 @@
       "GB": "GB",
       "TB": "TB"
     }
-  },
-  "deleteFailed": "Impossibile eliminare il budget."
+  }
 }

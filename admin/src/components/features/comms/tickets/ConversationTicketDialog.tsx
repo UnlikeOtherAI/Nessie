@@ -26,7 +26,7 @@ type ConversationTicketDialogProps = {
 
 const draftFailure = (cause: unknown): DraftFailure => {
   if (cause instanceof ApiClientError && cause.code === 'TICKET_DRAFT_MODEL_UNAVAILABLE') return 'model'
-  if (cause instanceof ApiClientError && (cause.code === 'BUDGET_EXCEEDED' || cause.status === 402)) return 'credits'
+  if (cause instanceof ApiClientError && cause.status === 402) return 'credits'
   return 'failed'
 }
 

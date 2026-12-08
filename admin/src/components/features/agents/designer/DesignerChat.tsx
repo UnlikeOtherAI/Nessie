@@ -27,7 +27,7 @@ type DesignerChatProps = {
   identity?: {
     agent: AgentIdentity | null
     /** What a failed turn says, in this designer's own name; the Agent Designer's words otherwise. */
-    errors?: { budgetExceeded: string; failed: string }
+    errors?: { failed: string }
     name: string
     placeholder: string
     send: string
@@ -256,9 +256,7 @@ export const DesignerChat = ({
           </>
         ) : error ? (
           <Notice className="mt-2" radius="lg" size="sm" tone="danger">
-            {error.code === 'BUDGET_EXCEEDED'
-              ? identity?.errors?.budgetExceeded ?? t('designer.errors.budgetExceeded')
-              : identity?.errors?.failed ?? t('designer.chatFailed')}
+            {identity?.errors?.failed ?? t('designer.chatFailed')}
             {guidedCreation && onConfigure ? (
               <button
                 className="admin-button admin-button-secondary admin-button-compact ml-2"

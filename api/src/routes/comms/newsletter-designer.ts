@@ -1,4 +1,3 @@
-import { checkBudget } from '@nessie/runtime'
 import { NewsletterDesignerChatRequestSchema } from '@nessie/schemas'
 import { readNewsletterSettings } from '@nessie/team-admin'
 import type { FastifyInstance } from 'fastify'
@@ -39,22 +38,6 @@ export const registerCommsNewsletterDesignerRoutes = (app: FastifyInstance, deps
     }
     if (!sharedModelClient) {
       sendApiError(reply, 500, 'MODEL_CLIENT_NOT_CONFIGURED', 'Model client not configured')
-      return reply
-    }
-
-    // The model is called in-process, as the Agent Designer's sidebar calls it,
-    // so the budget gate is consulted here: an interactive person's request.
-    const budgetDecision = await checkBudget(
-      prisma,
-      {
-        organizationId: actor.tenant.organizationId,
-        projectId: actor.tenant.projectId,
-        teamId: actor.tenant.teamId,
-      },
-      { isHuman: true },
-    )
-    if (budgetDecision.action === 'block') {
-      sendApiError(reply, 402, 'BUDGET_EXCEEDED', budgetDecision.reason)
       return reply
     }
 

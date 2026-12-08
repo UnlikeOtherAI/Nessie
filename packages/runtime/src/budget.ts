@@ -1,14 +1,14 @@
 import type { PrismaClient } from '@prisma/client'
 
 import type { AdmissionPrismaClient } from './admission-lock.js'
-import type { BudgetReservationEstimate } from './budget-reservations.js'
 
 // Scoped period-based usage targets are advisory for every run and API tool.
-// Historical enforce/degrade modes still identify a scope for observation, but
-// may neither refuse work nor substitute its selected model. Customer credits
-// and provider-owned policies remain under UOA's independent authority.
+// There is no gate here and nothing returns a verdict: the only outputs are
+// recorded usage and an alert snapshot. Customer credits and provider-owned
+// policies remain under UOA's independent authority.
 
-export type BudgetMode = 'off' | 'warn' | 'enforce' | 'degrade' | 'unlimited'
+/** `off` inherits the scope above, `warn` is a target with alerts, `unlimited` has none. */
+export type BudgetMode = 'off' | 'warn' | 'unlimited'
 export type BudgetScopeType = 'organization' | 'project' | 'team'
 export type BudgetPeriod = 'weekly' | 'monthly' | 'yearly'
 export type BudgetLevel = 'ok' | 'warn' | 'over'
@@ -19,17 +19,9 @@ export type BudgetScope = {
   teamId?: string | null
 }
 
-// The gate's decision for a run. A target never substitutes a run's model: a
-// historical `degrade` mode observes and alerts exactly as `warn` does.
-export type BudgetDecision =
-  | { action: 'allow' }
-  | { action: 'block'; reason: string }
-
-// A read-only observation of the governing budget's period-to-date usage,
-// produced ALONGSIDE (never in place of) the gate decision so callers can alert
-// on a threshold crossing without changing the verdict. Present only for a
-// governing budget that has a cost or token limit and a cap-aware mode
-// (warn / enforce / degrade); null for unlimited, off, or no-limit budgets.
+// A read-only observation of the governing budget's period-to-date usage, so
+// callers can alert on a threshold crossing. Present only for a governing
+// `warn` budget with a cost or token target; null for unlimited, off, or none.
 export type BudgetAlertSnapshot = {
   organizationId: string
   scopeType: BudgetScopeType
@@ -48,16 +40,8 @@ export type BudgetAlertSnapshot = {
   level: BudgetLevel
 }
 
-// The gate's decision PLUS the observation used for alerting. `checkBudget`
-// returns only `.decision`, so the verdict path is unchanged; alerting callers
-// use `evaluateBudget` and read `.alert`.
-export type BudgetEvaluation = {
-  decision: BudgetDecision
-  alert: BudgetAlertSnapshot | null
-}
-
 /**
- * The gate's normalised view of a `budgets` row. Exported for `budget-admin.ts`
+ * The normalised view of a `budgets` row. Exported for `budget-admin.ts`
  * only — it is the shape the two faces of this subsystem share, not a contract
  * for anything outside it.
  */
@@ -71,15 +55,14 @@ export type BudgetRow = {
   mode: BudgetMode
   period: BudgetPeriod
   warnThresholdPercent: number
-  blockHumansWhenOver: boolean
-  degradeModel: string | null
-  degradeProvider: string | null
 }
 
 // cost_limit_usd is a Prisma Decimal at runtime; normalize it to a JS number so
 // the numeric comparisons (>=, /) below are correct rather than Decimal-vs-number.
-type RawBudgetRow = Omit<BudgetRow, 'costLimitUsd'> & {
+// The column enum still holds `enforce` and `degrade` rows, which read as `warn`.
+type RawBudgetRow = Omit<BudgetRow, 'costLimitUsd' | 'mode'> & {
   costLimitUsd: { toNumber(): number } | null
+  mode: BudgetMode | 'enforce' | 'degrade'
 }
 
 /** Shared with `budget-admin.ts`; see BudgetRow. */
@@ -90,18 +73,15 @@ export const toBudgetRow = (raw: RawBudgetRow): BudgetRow => ({
   costLimitUsd: raw.costLimitUsd === null ? null : raw.costLimitUsd.toNumber(),
   tokenLimit: raw.tokenLimit,
   storageLimitBytes: raw.storageLimitBytes,
-  mode: raw.mode,
+  mode: raw.mode === 'enforce' || raw.mode === 'degrade' ? 'warn' : raw.mode,
   period: raw.period,
   warnThresholdPercent: raw.warnThresholdPercent,
-  blockHumansWhenOver: raw.blockHumansWhenOver,
-  degradeModel: raw.degradeModel,
-  degradeProvider: raw.degradeProvider,
 })
 
 /**
  * Where the current budget period began, in UTC: Monday for a week, the 1st for
  * a month, 1 January for a year. Exported so every view of "this period" — the
- * gate, the alert dedupe and the owner's usage page — reads one clock.
+ * observation, the alert dedupe and the owner's usage page — reads one clock.
  */
 export const budgetPeriodStart = (period: BudgetPeriod, now: Date): Date => {
   const year = now.getUTCFullYear()
@@ -207,11 +187,6 @@ const resolveBudget = async (
   return null
 }
 
-// Alerting is observed against any governing budget with a limit and a
-// cap-aware mode. `unlimited` is an explicit no-cap; `off` never resolves here.
-const isCapAwareMode = (mode: BudgetMode): boolean =>
-  mode === 'warn' || mode === 'enforce' || mode === 'degrade'
-
 const buildAlertSnapshot = (
   row: BudgetRow,
   usage: { spentUsd: number; spentTokens: number },
@@ -237,51 +212,17 @@ const buildAlertSnapshot = (
   }
 }
 
-// The decision + alert for an already-resolved budget, so the admission path
-// resolves the governing row once and reuses this for the modes it does not
-// need to lock.
-const evaluateResolved = async (
-  prisma: AdmissionPrismaClient,
-  budget: BudgetRow | null,
-  _opts: { isHuman: boolean },
-): Promise<BudgetEvaluation> => {
-  if (!budget) {
-    return { decision: { action: 'allow' }, alert: null }
-  }
-
-  const hasLimit = budget.costLimitUsd !== null || budget.tokenLimit !== null
-
-  if (!isCapAwareMode(budget.mode) || !hasLimit) {
-    return { decision: { action: 'allow' }, alert: null }
-  }
-  const usage = await getPeriodUsage(prisma, budget)
-  return { decision: { action: 'allow' }, alert: buildAlertSnapshot(budget, usage) }
+/**
+ * Observe the governing budget's recorded usage against its target. Never a
+ * verdict: callers alert on the snapshot and carry on with the work.
+ */
+export const observeBudget = async (
+  prisma: PrismaClient,
+  scope: BudgetScope,
+): Promise<BudgetAlertSnapshot | null> => {
+  const budget = await resolveBudget(prisma, scope)
+  // `unlimited` is an explicit no-target; `off` never resolves here.
+  if (budget?.mode !== 'warn') return null
+  if (budget.costLimitUsd === null && budget.tokenLimit === null) return null
+  return buildAlertSnapshot(budget, await getPeriodUsage(prisma, budget))
 }
-
-// Evaluate the governing budget for a run: the gate DECISION plus a read-only
-// ALERT snapshot. The decision is byte-identical to the legacy `checkBudget`
-// logic; the snapshot is an additional observation and never influences the
-// verdict. A single period-usage query feeds both.
-//
-// This is the OBSERVING read — no lock, no reservation, recorded spend only.
-// It is what the mid-run recheck and the in-process API model calls use. A run
-// entering the queue is admitted through `admitRunToBudget` instead.
-export const evaluateBudget = async (
-  prisma: PrismaClient,
-  scope: BudgetScope,
-  opts: { isHuman: boolean },
-): Promise<BudgetEvaluation> =>
-  evaluateResolved(prisma, await resolveBudget(prisma, scope), opts)
-
-export const checkBudget = async (
-  prisma: PrismaClient,
-  scope: BudgetScope,
-  opts: { isHuman: boolean },
-): Promise<BudgetDecision> => (await evaluateBudget(prisma, scope, opts)).decision
-
-/** Admission observes the same advisory target; estimates never hold or refuse work. */
-export const admitRunToBudget = async (
-  prisma: PrismaClient,
-  scope: BudgetScope,
-  opts: { isHuman: boolean; runId: string; estimate: Partial<BudgetReservationEstimate> },
-): Promise<BudgetEvaluation> => evaluateBudget(prisma, scope, opts)

@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import type { AuthorizedActionContext, ToolGroupEvaluationSelector } from '@nessie/schemas'
-import { checkBudget, createInferenceService, recordInferenceUsage, isCreditsExhaustedError,
+import { createInferenceService, recordInferenceUsage, isCreditsExhaustedError,
   LedgerIdentityError, sanitizeUoaAuthorityFailure,
   type LedgerInvocation, type InferenceRequest, type ProviderProtocolCapture, type ProviderProtocolCaptureEvent, type UoaAuthorityFailure } from '@nessie/runtime'
 import { assertLedgerModelAdmittedForTeam } from '@nessie/team-admin'
@@ -47,7 +47,7 @@ export const executeClaimedToolGroupEvaluation = async (deps: ToolGroupEvaluatio
   const usageEventIds = new Set<string>()
   const metering = { status: 'not_recorded' as 'not_recorded' | 'recorded' | 'unknown',
     uncertainty: null as { stage: 'usage'; code: string } | null }
-  type FailureStage = 'authority' | 'model' | 'budget' | 'capabilities' | 'usage' | 'bounds' | 'journal' | 'evaluation'
+  type FailureStage = 'authority' | 'model' | 'capabilities' | 'usage' | 'bounds' | 'journal' | 'evaluation'
   const local = { failure: null as {
     stage: FailureStage; code: string; authorityFailure?: UoaAuthorityFailure
   } | null }
@@ -146,13 +146,6 @@ export const executeClaimedToolGroupEvaluation = async (deps: ToolGroupEvaluatio
           throw error
         }
         const active = client!
-        try {
-          const currentBudget = await (deps.budget ?? checkBudget)(deps.prisma,
-            { ...actor.tenant, projectId: undefined }, { isHuman: true })
-          if (currentBudget.action === 'block') {
-            throw new ToolGroupEvaluationError('EVALUATION_BUDGET_BLOCKED', currentBudget.reason, 402)
-          }
-        } catch (error) { captureFailure('budget', error, 'EVALUATION_BUDGET_UNAVAILABLE'); throw error }
         try {
           const { effectiveSnapshot } = await active.getCapabilities(trial.profile.modelName)
           adapterCapabilities.push({ model: effectiveSnapshot.model, provider: effectiveSnapshot.provider,

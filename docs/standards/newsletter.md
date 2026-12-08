@@ -629,7 +629,7 @@ beside it (`BuilderLayout.tsx`).
 - **The request carries the email**: the conversation, the document as it is
   on the canvas, the subject and preview text, and the team's pictures by id
   and name. The route reads and writes no campaign. It answers a member of
-  the selected Clients team, behind the Designer's budget gate, on the
+  the selected Clients team, on the
   Designer's model (`resolveDesignerModel`), in at most eight turns.
 - **The model writes a compact form**: a block's kind and its settings, and a
   Text block's words as markup — paragraphs, lists, a quotation, bold, italic

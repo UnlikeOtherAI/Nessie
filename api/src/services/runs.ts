@@ -97,8 +97,8 @@ export type RestartableRunSummary = {
   finishedAt: string | null
   createdAt: string
   toolCallCount: number
-  // The run's own unconsumed `RunCheckpoint`, when it stopped at a policy
-  // ceiling with durable work state. Present = the admin panel offers Continue
+  // The run's own unconsumed `RunCheckpoint`, when it stopped with durable work
+  // state. Present = the admin panel offers Continue
   // as the primary affordance; null = restart only.
   checkpointId: string | null
 }

@@ -3,7 +3,6 @@ import type { PrismaClient } from '@prisma/client'
 import type { ModelConfig } from '@nessie/config'
 import {
   attributionFromActorContext,
-  checkBudget,
   isLedgerEndpoint,
   type createModelClient,
   type LedgerIdentityService,
@@ -136,8 +135,6 @@ export const createMessageCardText = (deps: {
         result = cache.generateOnce({ key, messageId }, async () => {
           try {
             if (await readSource() !== source) return null
-            const budget = await checkBudget(prisma, { organizationId, projectId, teamId }, { isHuman: true })
-            if (budget.action === 'block') return null
             const bucket = 'api.chat_card_text.generate'
             for (const [identity, max] of [[`user:${user.userId}`, 35], [`team:${teamId}`, 150]] as const) {
               const quota = await countRateLimitHit(prisma, {
