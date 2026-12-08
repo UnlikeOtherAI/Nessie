@@ -101,6 +101,17 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
   as new ones; the former `GOAL_BUDGET_EXHAUSTED`, `GOAL_TOOL_LIMIT`,
   `GOAL_WALL_LIMIT` and `GOAL_USAGE_UNKNOWN` refusals no longer exist.
   - `Agent.effort` controls provider reasoning only; see [inference reasoning](inference-reasoning.md).
+  - **Targets are never stored as limits.** A new root records usage with empty
+    limits, and a delegation records no copy of its root's targets. Agent
+    `runLimits` and `NESSIE_RUN_BACKSTOP_*` only feed the prompt suggestion; a
+    malformed value is ignored. An outcome-job proposal needs no cost, token or
+    tool-call figure. The model-replacement check has its own fixed 30-second
+    transport deadline.
+  - The one loop stop left (`token_limit`) is the model's real context window
+    leaving no room for an answer. Older messages may show other stop reasons
+    (`cost_limit`, `iteration_limit`, `tool_call_limit`, `time_limit`,
+    `org_budget_blocked`, `repeated_tool_calls`), which still display and are no
+    longer written.
   - Usage, reservations, immutable root identity and replay settlement remain
     durable across continuation, helpers and crash recovery. An invocation whose
     usage could not be counted (the call threw, came back without usage, or ran
@@ -449,33 +460,31 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     a specialist assignment's Run details — show it as a **Timing** section to
     a platform operator only.
 
-- **Local scoped spending targets are advisory.** `evaluateBudget`, `checkBudget`
-  and `admitRunToBudget` share one observational policy. Historical `enforce` and
-  `degrade` modes continue to select the configured scope and produce usage alerts,
-  but they cannot block humans, automations or API tools, reserve a scope ceiling,
-  or replace the selected model. Actual usage remains ledger-backed.
+- **Local scoped spending targets are advisory.** `observeBudget` is the only
+  read and returns usage against a target, never a verdict, so no run, automation
+  or API tool can be blocked, reserved against or moved to another model by one.
+  A scope is Inherit (`off`), Warn or Unlimited. Rows saved as the former
+  `enforce` or `degrade` read as Warn. Actual usage remains ledger-backed, and
+  the unused `budget_reservations` table is neither read nor written.
   Storage admission is separate: `withStorageAdmission` checks physical byte
   quotas atomically with storage usage writes, including upload and preview
   backfill. UOA remains the authority for purchased credits and its explicit policies.
-- **Which budget governs a run, and where an owner reads it** (local ops only,
-  never UOA credits). A run's budget is its project's, then its team's, then its
+- **Which target a run is observed against** (local ops only, never UOA
+  credits). A run's budget is its project's, then its team's, then its
   organisation's (`budgetScopeCandidates`, `packages/runtime/src/budget.ts`) —
-  the one hierarchy, most specific first. The resolver used to try the team
-  first, the inverted `Team.projectId` foreign key's order, while the admin's
-  copy described a third. A scope set to Inherit (`off`) falls through to the
-  one above; Unlimited stops the walk. These are private technical controls:
-  `/api/ledger/budget*` and `GET /api/ledger/usage` require a verified instance
-  super-admin, including direct API access. Customer Usage and limits
-  (`/admin/usage`) instead edits UOA-enforced credit budgets; local stored-byte
-  quotas have a separate control. The private telemetry breakdowns are in
+  the one hierarchy, most specific first. A scope set to Inherit (`off`) falls
+  through to the one above; Unlimited stops the walk. These are private technical
+  controls with no screen: `/api/ledger/budget*` and `GET /api/ledger/usage`
+  require a verified instance super-admin, including direct API access. Customer
+  Usage and limits (`/admin/usage`) instead edits UOA credit budgets; local
+  stored-byte quotas have a separate control. The private telemetry breakdowns are in
   Advanced › Telemetry and private model estimates in Advanced › Model pricing.
 - **Budget threshold alerts + failed-run attribution** (local ops only, never
-  UOA credits). The gate no longer only observes usage passively: `evaluateBudget`
-  (`packages/runtime/src/budget.ts`) returns the byte-identical verdict PLUS an
-  alert snapshot, and `applyBudgetGate` fires **at most once per budget scope per
-  period** when cumulative spend first crosses `Budget.warnThresholdPercent`
-  ('threshold'). Historical blocked markers remain readable. Alert failures
-  never change the advisory allow decision.
+  UOA credits). Before a run the organisation is paying for, `observeRunBudget`
+  (`worker/src/run/execute/budget-alert.ts`) fires **at most once per budget
+  scope per period** when cumulative spend first crosses
+  `Budget.warnThresholdPercent` ('threshold'). Historical blocked markers remain
+  readable. A failed read or alert is logged and the run carries on.
   Durable crash-safe dedupe = a `budget_alerts` marker row unique on
   `(scopeType, scopeId, periodStart, kind)`; each alert emits a
   `budget.threshold_alert` `TaskEvent` and enqueues `budget.alert-dispatch`.
@@ -514,7 +523,7 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
 - **Three kinds of checkpoint, one row per run.** All three live on
   `run_checkpoints`, which is unique on `run_id`; they never collide because
   they occupy different columns.
-  - **Historical budget stop** and **pause** (`run-stop.ts`, a pause's reason is `paused`)
+  - **Full-context stop** (`token_limit`, plus older budget stops) and **pause** (`run-stop.ts`, a pause's reason is `paused`)
     and **suspension** (`run-suspend.ts`, reason `approval_required` /
     `card_response`, with `wound_down` retained for historical records) all write the
     model-authored `note` + `sources`: an affordance a *person* acts on, resumed
