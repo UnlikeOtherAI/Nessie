@@ -13,7 +13,7 @@ try {
     const errors = []
     page.on('pageerror', error => errors.push(String(error)))
     for (const visible of [false, true]) {
-      await page.goto(`${ADMIN_URL}/e2e/finance-mock/entry.html?search=${visible ? 'visible' : 'hidden'}`,
+      await page.goto(`${ADMIN_URL}/e2e/support/shell-entry.html?search=${visible ? 'visible' : 'hidden'}`,
         { timeout: 90_000 })
       const nav = page.getByRole('navigation', { name: 'Main navigation', exact: true })
       await nav.waitFor()

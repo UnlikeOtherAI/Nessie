@@ -53,10 +53,10 @@ anything else.
 - **No production or signed-in session was used**, so nothing here verifies deployed behaviour.
 - **No payroll law was verified.** The design treats every country rule as data that a named
   person admits with a source, and ships with no country at the "calculated" level.
-- **The 547-screen demo was not re-audited screen by screen.** Its own registers do that
-  ([coverage](../../plans/2026-11-04-finance/coverage.md),
-  [retirement checklist](../../testing/finance-catalogue-retirement.md)). This review maps the
-  demo's twenty groups to live surfaces and records what is still demo-only.
+- **The former 547-screen demo was not re-audited screen by screen.** Its retired
+  registers (`2026-11-04-finance/coverage.md` and `finance-catalogue-retirement.md`)
+  recorded the demo's twenty groups before retirement. This review maps those
+  twenty groups to live surfaces and records what was still missing.
 - **No naive-user review of pictures**, because there are no pictures yet. The UI skill requires
   it before delivery; it belongs to the implementation tranche that draws the fixture.
 

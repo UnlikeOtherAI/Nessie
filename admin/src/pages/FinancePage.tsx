@@ -16,14 +16,12 @@ import { FinanceDraftInventory } from '../components/features/finance/drafts/Fin
 import { FinanceDraftEditor } from '../components/features/finance/drafts/FinanceDraftEditor'
 import { useLocation, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { FinancePreviewPage } from './FinancePreviewPage'
 import { FinanceLiveHelp } from '../components/features/finance/help/FinanceLiveHelp'
 import { FinanceLiveClients } from '../components/features/finance/live/FinanceLiveClients'
 import { ClientFinanceContext } from '../components/features/finance/live/ClientFinanceContext'
 import { FinanceClientState } from '../components/features/finance/live/FinanceClientState'
 import { useFinanceClientAdmission } from '../facades/finance-clients/hooks'
 import { financeRouteReference } from '../facades/finance-clients/model'
-import { Notice } from '../components/primitives/Notice'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { PageBody } from '../components/shared/PageBody'
 import { FinanceNativeHome } from '../components/features/finance/native-summary/FinanceNativeHome'
@@ -102,22 +100,11 @@ const FinancePageContent = () => {
 export const FinancePage = () => {
   const { pathname, search } = useLocation()
   const employeeScope = useFinanceClientAdmission()
-  const { t: summary } = useTranslation('financeNativeSummary')
-  const open = useOpenRoute()
-  const live = pathname === '/finance' || pathname === '/finance/live' || pathname.startsWith('/finance/live/')
   if (pathname === '/finance/live/me' || pathname.startsWith('/finance/live/me/receipts/'))
     return <EmployeeFinancePage key={employeeScope.identity + pathname} />
   if (pathname === '/finance/live/cash/receipts' && new URLSearchParams(search).get('tab') === 'review')
     return <EmployeeFinancePage key={employeeScope.identity + search} staff />
-  return live ? <ConnectedFinanceNativeProvider>
+  return <ConnectedFinanceNativeProvider>
     <FinanceLiveHelp><FinancePageContent /></FinanceLiveHelp>
-  </ConnectedFinanceNativeProvider> : <div className="flex h-full min-h-0 flex-col">
-    <Notice tone="info" className="flex items-center justify-between gap-3">
-      <span>{summary('demo')}</span>
-      <button type="button" className="admin-button admin-button-secondary min-h-11" onClick={() => { void open('/finance') }}>
-        {summary('returnToFinance')}
-      </button>
-    </Notice>
-    <div className="min-h-0 flex-1"><FinancePreviewPage /></div>
-  </div>
+  </ConnectedFinanceNativeProvider>
 }
