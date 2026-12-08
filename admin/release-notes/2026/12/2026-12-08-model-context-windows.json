@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Long agent runs keep more of their work",
+  "changes": [
+    "An agent on gpt-6.1-sol now works with that model's full context window of 1,050,000 tokens. It had been treated as 100,000, so a long run summarised its own work every few minutes and could redo research without ever saving a result.",
+    "Where Ledger publishes a model's input limit, runs on the organisation's models use that figure.",
+    "A model whose window is unknown is now treated as 128,000 tokens instead of 100,000."
+  ]
+}

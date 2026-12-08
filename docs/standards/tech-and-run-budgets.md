@@ -838,6 +838,9 @@ CI and Docker install `@deep/agent` with the externally managed
 `DEEP_AGENT_READ_TOKEN`; the token rules are in
 [private Git dependencies](build-and-release.md#private-git-dependencies).
 
+Which context window a run plans with is in
+[working context](working-context.md#which-context-window-a-run-plans-with).
+
 ### Personal plan context capacity
 
 Personal model admission reads the same owner-scoped account catalogue as the

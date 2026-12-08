@@ -13,7 +13,7 @@ import { compareAgentModelOptions } from './agent-model-order.js'
 const DEFAULT_LEDGER_URL = 'https://ledger.unlikeotherai.com'
 const LEDGER_MODELS_PATH = '/v1/models'
 const LEDGER_MODELS_TIMEOUT_MS = 10_000
-const MAX_OUTPUT_TOKENS = 2_147_483_647
+const MAX_MODEL_TOKENS = 2_147_483_647
 
 const LedgerModelListSchema = z.object({
   data: z.array(z.object({
@@ -27,7 +27,8 @@ const LedgerModelListSchema = z.object({
     }).optional(),
     endpoints: z.array(z.string()).optional(),
     // Capability metadata is advisory. Keep a malformed provider value from
-    // invalidating otherwise usable model selection; the cap reader validates it.
+    // invalidating otherwise usable model selection; the limit reader validates it.
+    max_input_tokens: z.unknown().optional(),
     max_output_tokens: z.unknown().optional(),
     // The rates Ledger publishes for the model. Advisory for the same reason:
     // `listLedgerModelServicePrices` validates it and skips what it cannot read.
@@ -241,26 +242,41 @@ const loadLedgerModelCatalog = async (
   return parsed.data
 }
 
-/**
- * Read Ledger's advertised completion ceiling for one direct service model.
- * A missing field remains unknown; callers must retain their configured cap.
- */
-export const findLedgerModelOutputTokenCap = async (
-  input: ListLedgerAgentModelsOptions & { model: string; provider: string },
+type LedgerModelTokenLimitOptions = ListLedgerAgentModelsOptions & { model: string; provider: string }
+
+const findLedgerModelTokenLimit = async (
+  input: LedgerModelTokenLimitOptions,
+  field: 'max_input_tokens' | 'max_output_tokens',
 ): Promise<number | undefined> => {
   const catalog = await loadLedgerModelCatalog(input)
   const value = catalog.data.find((entry) => (
     entry.kind === 'service'
     && entry.id === input.model
     && entry.service?.id === input.provider
-  ))?.max_output_tokens
+  ))?.[field]
   return typeof value === 'number'
     && Number.isInteger(value)
     && value > 0
-    && value <= MAX_OUTPUT_TOKENS
+    && value <= MAX_MODEL_TOKENS
     ? value
     : undefined
 }
+
+/**
+ * Read Ledger's advertised completion ceiling for one direct service model.
+ * A missing field remains unknown; callers must retain their configured cap.
+ */
+export const findLedgerModelOutputTokenCap = (
+  input: LedgerModelTokenLimitOptions,
+): Promise<number | undefined> => findLedgerModelTokenLimit(input, 'max_output_tokens')
+
+/**
+ * Read Ledger's advertised input limit for one direct service model. A missing
+ * field remains unknown; callers must retain their own context window.
+ */
+export const findLedgerModelInputTokenLimit = (
+  input: LedgerModelTokenLimitOptions,
+): Promise<number | undefined> => findLedgerModelTokenLimit(input, 'max_input_tokens')
 
 /**
  * The token prices Ledger publishes for the models this deployment's key may
