@@ -348,18 +348,7 @@
 .tcal-error { color: var(--danger-text); }
 
 /* The reader's working hours: one row per weekday. */
-.tcal-hours-days { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.tcal-hours-day {
-  display: grid;
-  grid-template-columns: minmax(8.5em, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-}
-.tcal-hours-times { display: inline-flex; align-items: center; gap: 6px; }
-.tcal-hours-time { width: 7.5em; padding-block: 4px; font-variant-numeric: tabular-nums; }
-.tcal-hours-off { font-size: 13px; color: var(--tx3); }
-.tcal-hours-zone, .tcal-timeoff-field { display: grid; gap: 4px; font-size: 13px; color: var(--tx2); }
+.tcal-timeoff-field { display: grid; gap: 4px; font-size: 13px; color: var(--tx2); }
 
 /* The reader's time off: what is ahead, and one more stretch to add. */
 .tcal-timeoff-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
@@ -425,8 +414,8 @@
 
 /* The reader's own hours fit a phone: the day, then its two times. */
 .tcal[data-layout='single'] .tcal-yours { padding: 12px; }
-.tcal[data-layout='single'] .tcal-hours-day { grid-template-columns: minmax(0, 1fr) auto; }
-.tcal[data-layout='single'] .tcal-hours-time { width: 6.6em; }
+.tcal[data-layout='single'] .weekly-hours-day { grid-template-columns: minmax(0, 1fr) auto; }
+.tcal[data-layout='single'] .weekly-hours-time { width: 6.6em; }
 
 /* Scheduling a meeting. */
 .tcal-created {

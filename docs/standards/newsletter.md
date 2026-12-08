@@ -588,14 +588,13 @@ explicitly grant `clients_send`.
   blocks, never the stored document or the send-time context; recipients
   come a page at a time, by address, filtered by fact as the route filters.
 - **What a write may carry.** A campaign is the whole team's to read, and its
-  list's once a person sends it, and it keeps no basis of its own. So a
-  create, an update, an email and a template are written only from what the
-  whole team may read (`assertNewsletterWriteDestination`, the Outbox's and
-  the tables' test `teamAudienceBeyondTeamReadable`): a run that read a
-  closed project's documents, a private room or a person's own mail is
-  refused. A shared agent that read a private conversation writes none of
-  them either (`UNSCOPED_CONTENT_SINKS`, and the same rule here); the
-  Personal Assistant, writing as its person in their own conversation, may.
+  list's once a person sends it, and it keeps no basis of its own. So every
+  newsletter write is held to
+  [requester authority](disclosure-boundaries/requester-authority.md)
+  (`assertNewsletterWriteDestination`), as the Outbox and tables are: what the
+  run read must be the team's, or readable right now by the person whose live
+  turn it serves, a private conversation included, whoever wrote in it. The
+  Personal Assistant's own conversation stays its person's.
 - **A follow-up wake reads its own campaign.** A `newsletter.activity` wake
   has nobody behind it, so it holds `newsletter_campaign_read`,
   `newsletter_report_read` and `newsletter_recipients_read` alone
@@ -971,9 +970,10 @@ fingerprint while the seven semantic definitions remain stable.
 - The agent tools: `packages/runtime` `builtin-newsletter-tools.test.ts` (the
   nine, their category, the designer's form, and no tool that sends) and
   `worker/test/db/newsletter-tools.test.ts` (a draft prepared as a person,
-  every refusal at the team's edge and the person's rights, a sent campaign
-  left as it went, a follow-up wake paging past its payload and reaching
-  nothing else), both in the same `test:newsletter` gate.
+  every refusal at the team's edge and the person's rights, a room the person
+  asking is in released, a sent campaign left as it went, a follow-up wake
+  paging past its payload and reaching nothing else), both in the same
+  `test:newsletter` gate.
 - Designs: `@nessie/newsletter-designs` `test/catalogue.test.ts` (the loaders,
   the listing, searches in several languages and misspelled, requests and
   their refusals), the admin's `test/newsletter-designs.test.ts` (every design

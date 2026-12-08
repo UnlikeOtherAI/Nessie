@@ -8,14 +8,12 @@ import { DevelopmentFlow } from './area-visuals/development-flow'
 import { DocFigure } from './doc-media'
 
 // Software development in Nessie: an agent the team calls CTO writes and
-// works tickets on the team's own computers, and the owner answers each
-// coding session from Dev. The mechanics named here are the ones in
-// docs/standards/ticket-work.md, docs/standards/dev-section.md and
-// docs/standards/executor-sharing.md. Dev itself is still behind a rollout
-// flag (docs/navigation/overview.md#superuser-section-rollout), which the
-// page says in its "coming" paragraph rather than presenting as shipped.
+// works tickets on the team's own machines, and Dev follows each ticket. The
+// mechanics named here are the ones in docs/standards/ticket-work.md,
+// docs/standards/dev-section.md and docs/standards/executor-sharing.md; the
+// "today" paragraphs name what this release does not do.
 
-const tags = linkTags({ guide: '/docs/development', setup: '/docs/executor-setup' })
+const tags = linkTags({ dev: '/docs/dev', guide: '/docs/development', setup: '/docs/executor-setup' })
 
 export const DevelopmentPage = () => {
   const copy = useCopy('development')
@@ -28,8 +26,9 @@ export const DevelopmentPage = () => {
       <DocFigure
         alt={copy.figure.alt}
         caption={copy.figure.caption}
-        height={720}
-        src="/media/development/session-approval.webp"
+        height={975}
+        narrow={{ height: 1000, src: '/media/dev/work-phone.webp', width: 390 }}
+        src="/media/dev/work.webp"
         width={1280}
       />
 

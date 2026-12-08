@@ -1,47 +1,48 @@
 {
-  "intro": "Hugbúnaðarteymi tapa heilum dögum í bilinu milli áætlunar og virks kóða: við að breyta áætluninni í verkmiða, setja upp hvert verkefni og bíða eftir forritunaraðstoð sem hætti fyrir tveimur klukkustundum til að spyrja einnar spurningar sem enginn sá. Í Nessie skrifar umboðsmaður sem þú kallar CTO verkmiðana, vinnur að þeim á þínum eigin tölvum með Claude Code eða Codex og sendir þér allar spurningar sínar, hvar sem þú ert.",
+  "intro": "Hugbúnaðarteymi tapa heilum dögum í bilinu milli áætlunar og virks kóða: við að breyta áætluninni í verkmiða, setja upp hvert verkefni og bíða eftir forritunaraðstoð sem stöðvaðist fyrir tveimur klukkustundum til að spyrja einnar spurningar sem enginn sá. Í Nessie skrifar umboðsmaður sem þú kallar CTO verkmiðana og þróar þá á þínum eigin vélum, og Dev sýnir alla verkmiða í þróun, þá sem þarfnast þín fyrst.",
   "plan": {
     "title": "CTO breytir áætlun í verkmiða",
     "text": "Segðu CTO hvað þú vilt láta byggja, í samtali þess eða á rás verkefnisins. Það spyr um það sem það þarf að vita og skrifar síðan verkmiðana á verkefnaborðið þitt — með lýsingum, gátlistum, merkimiðum og í réttan dálk — svo þú getir lesið þá áður en nokkuð hefst. Ef það hefur heimild sem verkefnastjóri getur það líka sett upp ný borð, dálka og verkflæði verkmiða með þér, með nákvæmlega sömu réttindi og þú og engin umfram þau."
   },
   "machines": {
     "title": "Verkmiðar fara í þínar eigin tölvur",
-    "text": "Verkið hefst þegar þú segir til um það. Úthlutaðu verkmiða til CTO eða færðu hann í dálkinn sem verkflæðið sækir verk úr. Þá opnar það Claude Code, Codex eða annað uppsett verkfæri á einni af tölvunum sem það má nota: smíðatölvunni á skrifstofunni, Linux-tölvu eða fartölvunni þinni. Það vinnur í kóðageymslunni þinni með verkfærunum og innskráningunum á þeirri tölvu, fylgir verkflæðinu sem Project Manager setti upp með þér og færir verkmiðann áfram þegar því er lokið.",
+    "text": "Verkið hefst þegar þú segir til um það. Úthlutaðu verkmiða til CTO eða færðu hann í dálkinn sem verkflæðið sækir verk úr, og það ræsir forritunarlotu fyrir verkmiðann á einni af vélunum þínum: smíðatölvunni á skrifstofunni, Linux-tölvu eða fartölvunni þinni. Lotan keyrir í T3 Code, forriti með opnum frumkóða sem hver forritari setur upp og skráir sig sjálfur inn í, eða í Nessie Computer, og vinnur í kóðageymslunni þinni með verkfærum og innskráningum vélarinnar. Verkmiði getur haft nokkrar lotur, eina sem skrifar kóðann og aðra sem fer yfir hann, og CTO fylgir verkflæðinu sem Project Manager skrifaði með þér.",
     "steps": [
       "<strong>Skipuleggja.</strong> Þú lýsir verkinu; CTO skrifar verkmiðana.",
       "<strong>Úthluta.</strong> Þú úthlutar verkmiða eða dregur hann í dálkinn sem sækir verk.",
-      "<strong>Byggja.</strong> CTO opnar forritunarlotu á tölvu sem það má nota.",
-      "<strong>Svara.</strong> Það spyr áður en það keyrir skipun eða breytir skrám; þú samþykkir í Dev.",
+      "<strong>Byggja.</strong> CTO ræsir forritunarlotu fyrir verkmiðann á vél sem getur tekið við honum.",
+      "<strong>Svara.</strong> Þegar lota þarf samþykki eða er með spurningu svarar þú í T3 Code, eða í Dev ef það er Nessie Computer-lota.",
       "<strong>Yfirfara.</strong> Verkmiðinn færist í Yfirferð og þú skoðar niðurstöðuna."
     ]
   },
   "dev": {
-    "title": "Fylgstu með öllum lotum í beinni og svaraðu þeim",
-    "text": "Dev er glugginn inn í allt þetta. Þar eru taldar upp allar forritunarlotur á tölvunum sem þú hefur aðgang að, og þær sem bíða eftir þér birtast fyrst. Opnaðu lotu til að sjá samtalið, skipanirnar og breytingarnar jafnóðum. Þegar Claude Code vill keyra skipun, breyta skrám, spyrja spurningar eða þarf API-lykil birtist spjaldið hér: samþykktu eða hafnaðu, svaraðu eða skrifaðu hvað það eigi að gera í staðinn. Lykill sem þú límir inn fer beint í tölvuna og aldrei inn í samtalið. Þú færð tilkynningu í tölvuna eða símann þegar lota þarfnast þín, lýkur eða mistekst."
+    "title": "Allir verkmiðar í þróun, og þeir sem þarfnast þín",
+    "text": "Dev byrjar á verkmiðanum, ekki lotunni. Síðan Work (Vinna) telur upp alla verkmiða í þróun með stigi þeirra, lotunum sem vinna að þeim, vélinni sem þær keyra á og pull request, og þeir sem bíða eftir svari þínu koma fyrst. Hver verkmiði segir hvers vegna hann er þar sem hann er: ekkert laust pláss á vélinni, lota sem mistókst, prófanir sem mistakast. Opnaðu verkmiða til að lesa skref fyrir skref hvað hver lota gerði. T3 Code-lota opnast í T3 Code með einum hnappi og þar svarar þú henni og stýrir, í tölvu, á vef eða í síma. Lotum sem Nessie Computer keyrir sjálft er svarað í Dev, og þú færð tilkynningu í tölvuna eða símann þegar ein þarfnast þín, lýkur eða mistekst."
   },
   "computers": {
-    "title": "Nessie Computer: þín tölva, þínar reglur",
-    "text": "Nessie Computer er lítið forrit sem gerir Mac-, PC- eða Linux-tölvu að tölvu sem CTO getur unnið á. Það tengist Nessie út á við, svo ekkert tengist inn á netið þitt, og tölvan sjálf ræður öllu sem forritið leyfir.",
+    "title": "Þínar vélar, þínar reglur",
+    "text": "Síðan Machines (Vélar) í Dev sýnir hvert vinna getur farið núna: teymisvélar sem teknar eru frá fyrir vinnu teymisins, þínar eigin tölvur og tölvur sem deilt er með þér, hver með lotum í notkun, álagi og ástæðunni fyrir því að hún tekur ekki við vinnu. Nessie Computer, litla forritið sem tengir Mac-, PC- eða Linux-vél við Nessie, tengist út á við, svo ekkert kemst inn í netið þitt.",
     "items": [
-      "<strong>Þú velur hverju það má snerta.</strong> Möppur, forrit og vefsvæði eru stillt á tölvunni. Claude Code og Codex mega keyra strax; önnur forrit biðja þig fyrst um leyfi.",
-      "<strong>Þú velur hverjir mega nota tölvuna.</strong> Hafðu hana eingöngu fyrir þig, tilgreindu fólk, deildu henni með verkefni eða leyfðu öllu teyminu að nota hana. Kveiktu eða slökktu á hverjum umboðsmanni fyrir sig.",
-      "<strong>Þú getur stöðvað hana hvenær sem er.</strong> Gerðu hlé á henni í tölvunni eða slökktu á henni í Nessie, og umboðsmenn hefja þá ekkert nýtt þar.",
-      "<strong>Eigin lotur birtast líka.</strong> Opin Claude Code- og Codex-samtöl á tölvunni birtast í Dev. Umboðsmenn geta lesið þau og sent skilaboð ef þú leyfir það."
+      "<strong>Ófrávíkjanlegt hámark á hverri vél.</strong> Þú stillir hve margar forritunarlotur vél keyrir í einu. Ræsingu umfram það er hafnað, hvað sem umboðsmaður ákveður, svo ekki er hægt að ofhlaða vél.",
+      "<strong>Tímar og lán fyrir einkatölvur.</strong> Segðu til um hvenær vél tekur við vinnu, til dæmis aðeins á nóttunni og um helgar. Einkatölva tekur verkmiða teymisins aðeins meðan eigandinn lánar hana og eigin vinna eigandans gengur alltaf fyrir.",
+      "<strong>Þú velur hvar verkmiði keyrir.</strong> Krefstu stýrikerfis eða veldu eina vél á síðu verkmiðans. Umboðsmenn hefja vinnu aðeins á vél sem getur tekið við henni; sé sú valda upptekin bíður verkmiðinn eftir henni.",
+      "<strong>Pause all work (Setja alla vinnu í bið).</strong> Einn hnappur stöðvar skref í gangi á vél í klukkustund, til næsta morguns eða þar til einhver heldur áfram. Lotur og möppur þeirra haldast og vélin segir hver setti hana í bið og hve lengi.",
+      "<strong>Þú velur hvað hún má snerta, og hver.</strong> Möppur, forrit og vefsíður eru stillt á tölvunni sjálfri. Þú velur hvaða fólk og umboðsmenn mega nota hana og hvaða umboðsmenn mega setja alla vinnu á henni í bið."
     ]
   },
   "today": {
-    "title": "Hvað virkar núna og hvað er á leiðinni",
-    "now": "<strong>Núna:</strong> CTO skrifar og vinnur verkmiða, verkflæði verkmiða eru sett upp með Project Manager, forritunarlotur keyra á Mac-, Windows- og Linux-tölvum, og hægt er að svara beiðnum um samþykki, spurningum og beiðnum um leyndarmál, deila tölvum og gera hlé á þeim. Hægt er að fylgjast með hverri lotu og svara henni á síðu tölvunnar í Admin › Tölvur.",
-    "coming": "<strong>Á leiðinni:</strong> Dev sem eigin hluti í hliðarstikunni er að verða aðgengilegt teymum í áföngum og er ekki enn komið inn á alla reikninga. Þar til það birtist hjá þér opnast sama lotusíða í Admin › Tölvur. CTO er umboðsmaður sem þú býrð til og lýsir sjálf(ur); tilbúinn umboðsmaður er ekki í boði enn."
+    "title": "Hvað virkar í dag og hvað ekki enn",
+    "now": "<strong>Í dag:</strong> CTO skrifar verkmiða og vinnur að þeim, verkflæði verkmiða er sett upp með Project Manager, síðurnar Work, verkmiði og Machines í Dev, forritunarlotur í gegnum T3 Code og Nessie Computer á Mac, Windows og Linux, lotuhámark, tímar, lán, val um hvar verkmiði keyrir og Pause all work.",
+    "coming": "<strong>Ekki enn:</strong> vél sem losar pláss tekur ekki sjálf við næsta verkmiða í bið; CTO hefur vinnuna þegar það skoðar verkmiðann næst. Nessie sýnir ekki notkun eða kostnað úr T3 Code. CTO er umboðsmaður sem þú býrð til og lýsir sjálf(ur); enginn tilbúinn er til enn."
   },
   "start": {
     "title": "Byrjaðu",
-    "text": "Settu Nessie Computer upp á tölvunni þar sem verkið á að fara fram, búðu til CTO og settu upp verkflæði verkefnaborðsins. <guide>Þróunarleiðbeiningarnar</guide> fara yfir öll skrefin og <setup>Setja upp Nessie Computer</setup> fjallar um uppsetninguna.",
+    "text": "Settu Nessie Computer upp á vélinni sem vinnan á að keyra á, tengdu T3 Code ef forritararnir þínir nota það, búðu til CTO og settu upp verkflæði borðsins. <guide>Þróunarleiðbeiningarnar</guide> fara yfir hvert skref, <dev>Dev</dev> útskýrir Work, Machines og T3 Code og <setup>Settu upp Nessie Computer</setup> fjallar um uppsetninguna.",
     "cta": "Biðja um boð"
   },
   "figure": {
-    "alt": "Forritunarlota í Dev-hluta Nessie: Claude Code á smíðatölvu biður um að keyra próf verkefnisins og býður upp á hnappa til að samþykkja eða hafna.",
-    "caption": "Claude Code spyr áður en það keyrir skipun. Eigandinn svarar í Dev."
+    "alt": "Síðan Work í Dev: listi yfir verkmiða með stigi þeirra, umboðsmanninum og lotunum sem vinna að þeim, vélinni og pull request. Tveir efstu verkmiðarnir þarfnast þín.",
+    "caption": "Work (Vinna) telur upp verkmiðana í þróun, þá sem þarfnast þín fyrst."
   },
   "flow": {
     "label": "Frá áætlun til yfirfarins kóða",
@@ -62,7 +63,7 @@
       },
       {
         "title": "Samþykki",
-        "text": "Þú svarar spurningum þess úr Dev."
+        "text": "Þú svarar spurningum þess í T3 Code eða Dev."
       },
       {
         "title": "Yfirferð",

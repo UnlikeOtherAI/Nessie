@@ -52,6 +52,11 @@
       "title": "CRM i wszystkie kanały obsługi klienta dla Ciebie i Twoich agentów",
       "summary": "Jeden CRM dla ludzi i agentów, z czatem na stronie, SMS-ami, Facebookiem, Instagramem, wspólnymi skrzynkami, newsletterami i mediami społecznościowymi."
     },
+    "teamFinance": {
+      "navLabel": "Finanse zespołu",
+      "title": "Prowadź księgi zespołu w Nessie Finance",
+      "summary": "Sprawdź, ile klient jeszcze jest winien, znajdź paragon do wydatku i porównaj księgi z wyciągiem bankowym."
+    },
     "employees": {
       "navLabel": "Cyfrowi pracownicy",
       "title": "Cyfrowi pracownicy w Twoim oprogramowaniu",
@@ -197,11 +202,6 @@
       "title": "Synchronizuj dokumenty z komputerem",
       "summary": "Przechowuj kopię dokumentów zespołu w folderze na swoim komputerze i synchronizuj zmiany w obie strony."
     },
-    "teamFinance": {
-      "navLabel": "Finanse zespołu",
-      "title": "Prowadź księgi zespołu w Nessie Finance",
-      "summary": "Sprawdź, ile klient jeszcze jest winien, znajdź paragon do wydatku i porównaj księgi z wyciągiem bankowym."
-    },
     "sharedDocuments": {
       "navLabel": "Udostępnione dokumenty",
       "title": "Udostępnione dokumenty do wspólnej pracy z agentami",
@@ -210,12 +210,17 @@
     "development": {
       "navLabel": "Tworzenie oprogramowania",
       "title": "Tworzenie oprogramowania z agentem CTO i własnymi komputerami",
-      "summary": "Agent tworzy zgłoszenia i realizuje je na Twoich komputerach za pomocą Claude Code lub Codex. Na każde pytanie z sesji programistycznej odpowiesz w Dev."
+      "summary": "Agent tworzy zgłoszenia i rozwija je na twoich maszynach przez T3 Code lub Nessie Computer, a Dev śledzi każde zgłoszenie, najpierw te, które czekają na ciebie."
     },
     "developmentGuide": {
       "navLabel": "Tworzenie oprogramowania",
       "title": "Tworzenie oprogramowania",
-      "summary": "Skonfiguruj agenta CTO, wysyłaj zgłoszenia na swoje komputery oraz obserwuj sesje programistyczne i odpowiadaj na nie w Dev."
+      "summary": "Skonfiguruj agenta CTO, wysyłaj zgłoszenia na swoje komputery oraz śledź pracę i odpowiadaj na nią w Dev i T3 Code."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: zgłoszenia, sesje programistyczne i maszyny",
+      "summary": "Śledź zgłoszenia rozwijane przez agentów, czytaj, co zrobiła każda sesja programistyczna, i decyduj, gdzie działa praca i ile przyjmuje każda maszyna."
     },
     "localAi": {
       "navLabel": "Własne modele AI",

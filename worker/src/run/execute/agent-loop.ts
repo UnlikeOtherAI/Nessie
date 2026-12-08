@@ -114,6 +114,7 @@ export const runExecutionAgentLoop = async (
 
 
   const builtinToolExecutor = createBuiltinToolExecutor({
+    devCodingToolset: input.executorToolset,
     inference: input.inference, invocationSink: input.invocationSink,
     resolvedBuiltinToolIds: input.resolvedToolIds,
     context,
@@ -233,7 +234,6 @@ export const runExecutionAgentLoop = async (
       },
       {
         deepWaterHandoffGuard: input.deepWaterHandoffGuard,
-        clientsIdentityOperation: deps.clientsIdentityOperation,
         reviewProposedAction: async (reviewInput) => {
           const reviewed = await reviewProposedToolAction(input.inference.runUtility, reviewInput)
           input.invocationSink.push(...reviewed.invocations)
@@ -253,6 +253,7 @@ export const runExecutionAgentLoop = async (
     refreshProductAccess,
     createWorkerContext: workerKey => createIsolatedWorkerContextController(deps, payload, context, {
       workerKey, inference: input.inference }),
+    model: context.agent.model,
     contextWindowTokens: context.run.modelContextWindowTokens,
     outputReserveTokens: context.run.modelMaxOutputTokens,
     authorize: authorizeSubAgentTool,

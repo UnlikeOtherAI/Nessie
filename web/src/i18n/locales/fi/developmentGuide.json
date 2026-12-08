@@ -8,8 +8,8 @@
     "items": [
       "<strong>CTO-agentti:</strong> avaa se kohdasta <strong>Agentit</strong> tai puhu sille projektin kanavalla, jolla se on.",
       "<strong>Tiketityönkulut:</strong> avaa projektin taulu ja valitse sitten <strong>Määritä → Taulun asetukset… → Aseta Project Managerilla</strong>.",
-      "<strong>Koodausistunnot:</strong> <strong>Järjestelmänvalvoja → Tietokoneet</strong> → valitse tietokone → <strong>Istunnot</strong> → avaa istunto.",
-      "<strong>Aloita Codex-istunto itse:</strong> jos näet pääsivupalkissa <strong>Kehittäjä</strong>, valitse tietokoneesi kohdasta <strong>Tietokonet</strong> ja paina <strong>Uusi istunto</strong>. Tämä toiminto on henkilölle, joka on yhdistänyt tietokoneen.",
+      "<strong>Kehitettävät tiketit:</strong> avaa <strong>Dev</strong> pääsivupalkista. <strong>Työ</strong> luettelee ne, ja kunkin tiketin sivu luettelee sen koodausistunnot. <dev>Dev</dev> selittää tarkemmin.",
+      "<strong>Aloita koodausistunto itse:</strong> avaa <strong>Dev → Koneet</strong>, valitse tietokoneesi ja paina <strong>Uusi istunto</strong>. Tämä toiminto on henkilölle, joka on yhdistänyt tietokoneen.",
       "<strong>Kuka saa käyttää konetta:</strong> <strong>Ylläpito › Koneet</strong> → kone → <strong>Agentit</strong> ja <strong>Ihmiset</strong>. Projekti listaa koneensa kohdassa <strong>Asetukset › Koneet</strong>."
     ]
   },
@@ -34,7 +34,7 @@
     "steps": [
       "Avaa <strong>Agentit</strong>, valitse <strong>Uusi agentti</strong> ja kuvaile työ <strong>Agent Designerille</strong> — esimerkiksi ”CTO, joka muuttaa suunnitelmamme tiketeiksi Verkkosivusto-taululla ja rakentaa ne build-Macillamme.”",
       "Lisää agentti projektin kanavalle, jotta se voi lukea taulun ja puhua tiimin kanssa siellä.",
-      "Avaa koneen sivulla <strong>Agentit</strong> ja kytke CTO päälle. Muutokset tallentuvat heti.",
+      "Avaa koneen sivulla <strong>Agentit</strong> ja kytke CTO päälle. Jos se saa myös keskeyttää tietokoneen kaiken työn ja jatkaa sitä, kytke sen vierestä <strong>Saa keskeyttää kaiken työn</strong>. Muutokset tallentuvat heti.",
       "Pyydä siltä suunnitelma sen keskustelussa tai projektin kanavalla. Se voi luoda tikettejä, kirjoittaa niiden kuvaukset ja tarkistuslistat, merkitä ne tunnisteilla ja asettaa ne oikeaan sarakkeeseen."
     ],
     "operator": "Jotta CTO voi myös asettaa projekteja, tauluja, sarakkeita, tunnisteita ja tiketityönkulkuja puolestasi, organisaation omistaja tai ylläpitäjä voi antaa sille <strong>projektioperaattorin</strong> oikeuden — kysy Agent Designerilta tai Personal Assistantiltasi. Se toimii silloin täsmälleen sen henkilön oikeuksilla, joka sen kanssa puhuu, vain projektin kanavalla, jolla se on, eikä koskaan omalla aikataulullaan tai tiketityössä. Se ei voi muuttaa, kuka kuuluu projektiin tai kuka saa käyttää konetta."
@@ -46,10 +46,10 @@
       "Avaa taulu, valitse <strong>Määritä → Taulun asetukset…</strong> ja paina <strong>Aseta Project Managerilla</strong>.",
       "Kerro Project Managerille, mitä pitäisi tapahtua — esimerkiksi ”Kun tiketti annetaan CTO:lle, rakenna se koneella, avaa pull request ja siirrä tiketti Tarkistukseen.” Se asettaa työnkulun ja lukee sen sinulle takaisin.",
       "Anna tiketti CTO:lle tai siirrä se sarakkeeseen, josta työnkulku poimii. Työ alkaa siitä: sarake näyttää <strong>Agenttityönkulku: CTO</strong>, ja tiketti näyttää agentin, sen tilan ja milloin se aloitti.",
-      "Kun agentti avaa koodausistunnon, etsi se kohdasta <strong>Järjestelmänvalvoja → Tietokoneet</strong> → tietokone → <strong>Istunnot</strong>."
+      "Seuraa tikettiä kohdassa <strong>Dev → Työ</strong>. Sen sivu luettelee jokaisen sitä työstävän koodausistunnon ja sen, missä se saa pyöriä."
     ],
     "rules": "Uusi työ alkaa vain, kun henkilö antaa tiketin tai siirtää sen poimintasarakkeeseen. Tiketit, jotka agentti luo tai siirtää itse, eivät aloita työtä, joten CTO:n kirjoittama suunnitelma odottaa sinua. Tiketin siirtäminen Valmis-sarakkeeseen — tai työnkulun nimeämään loppusarakkeeseen — päättää työn. Voit asettaa työnkulun myös agentin sivulta: <strong>Aikataulu → Lisää triggeri itse → Tiketin muutos</strong>.",
-    "computers": "Tietyn koneen tai kassan osalta nimeä sekä lipussa että keskustelussa CTO:n kanssa. Valitse tietokone, joka on online-tilassa, on agentin käytettävissä ja jonka kassa on sallituissa kansioissa. Jos se on offline-tilassa, odota, että se muodostaa yhteyden uudelleen, tai käytä toista tietokonetta, jolla on pääsy samaan tietovarastoon.",
+    "computers": "Jos haluat ajaa tiketin tietyllä koneella, valitse se tiketin sivulla Devissä kohdasta <strong>Missä se pyörii</strong> tai vaadi siellä tietty alusta; <dev>Dev</dev> selittää tarkemmin. Nimeä kassa tiketissä tai keskustelussa CTO:n kanssa ja varmista, että se on koneen sallituissa kansioissa. Agentti aloittaa työn vain koneella, joka voi ottaa sen nyt. Jos valittu kone on offline-tilassa tai täynnä, tiketti odottaa sitä.",
     "choice": "Agentti valitsee koodausagentin itse: Claude Coden tai Codexin niistä, joita tietokone tarjoaa, sen mukaan mikä sopii työhön. Jos toinen on kirjautunut ulos, epäonnistuu tai jumittuu, se vaihtaa toiseen kysymättä. Se valitsee myös mallin ja ajatteluponnistuksen niistä, jotka tietokoneen omistaja sallii. Tämä valinta vaatii uusimman Nessie Computerin; vanhemmat versiot käyttävät tietokoneella asetettua mallia.",
     "review": "Kun pull request on avattu, agentti voi käynnistää toisen istunnon sen tarkistamiseen, mieluiten toisella koodausagentilla tai eri mallilla. Todelliset havainnot palautetaan ensimmäiseen istuntoon. Yhdistä GitHub-repositorio projektiin ja lisää tehtävän tarkka linkki pull requestin kuvaukseen. Agentti antaa luvan yhdistää tarkastetun version main-haaraan. Kun GitHub vahvistaa yhdistämisen, agentti päättää, milloin tehtävä merkitään valmiiksi ja pyytäjälle ilmoitetaan. Keskeytyspyyntö tai avoimet havainnot pitävät tehtävän tarkastuksessa. Määritä tarkastaja AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>)-tiedostossa. Keskeytä toimitus lisäämällä tikettiin kommentti ”Hold merge”. Kun tarkistukset on otettu käyttöön tiketillä, ne pysyvät voimassa, vaikka AGENTS.md muuttuisi. Muilla tiketeillä pyynnön esittäjä voi perua asettamansa yhdistämiskiellon kommentilla ”Release merge hold”.",
     "missing": "Jos mikään agentin käyttöön sallituista tietokoneista ei ole verkossa ja omistajan vahvistama, tai tiketin tietokone ei tarjoa sille koodausistuntoja, agentti kertoo tiketissä, mitä puuttuu, ja yrittää uudelleen tunnin sisällä."
@@ -57,17 +57,17 @@
   "dev": {
     "title": "Etsi istunto ja katso sen tulokset",
     "intro": "Avaa <strong>Järjestelmänvalvoja → Tietokoneet</strong> -kohdassa <strong>Tietokoneistunnot</strong>, jos haluat tarkastella tietokoneita, tai valitse tietokone ja avaa sen <strong>Istunnot</strong>-välilehti. Avaa oma tai kanssasi jaettu istunto lukeaksesi sen viestit ja raportoidut työkalutulokset tai nähdäksesi pääteistunnon live-näytön.",
-    "first": "Jos sinulla on pääsy <strong>Kehittäjä</strong>-esikatseluun, voit etsiä siellä myös istuntoja. Jos haluat rajata luettelon yhteen koneeseen, valitse se kohdasta <strong>Tietokonet</strong> ja avaa <strong>Tietokoneistunnot</strong>.",
-    "grouping": "<strong>Dev</strong>-osiossa <strong>Working</strong> näyttää käynnissä olevat ja vastausta odottavat istunnot. Avaa <strong>Settled</strong>, jos haluat palata aiempaan istuntoon.",
+    "first": "<strong>Dev</strong>-osiossa <strong>Työ</strong> luettelee tiketit, joita agentit kehittävät; avaa tiketti, niin näet sen istunnot. Ilman tikettiä aloitetut istunnot ovat Työ-sivulla kohdassa <strong>Kaikki koodausistunnot</strong>, ja yhden koneen istunnot sen välilehdellä <strong>Tietokoneistunnot</strong> kohdassa <strong>Koneet</strong>. <dev>Dev</dev> kuvaa jokaisen sivun.",
+    "grouping": "Devin valikossa <strong>Tarvitsee sinua</strong> luettelee vastaustasi odottavat tiketit. Niiden jälkeen tulevat tietokoneidesi koodausistunnot; <strong>Working</strong> näyttää käynnissä olevat ja vastausta odottavat istunnot. Avaa <strong>Settled</strong>, jos haluat palata aiempaan istuntoon.",
     "sections": "Valitse <strong>Kaikki</strong> nähdäksesi raportoidut istunnot lähteen mukaan tai valitse <strong>Codex</strong> tai <strong>Claude</strong> rajataksesi luetteloa. Käytä <strong>Lataa lisää istuntoja</strong>, jos se tulee näkyviin. Vanhemmat keskustelut saattavat puuttua, jos tietokone ei ole vielä ilmoittanut niistä.",
     "rollout": "Jos <strong>T3</strong> sanoo, että historia ei ole käytettävissä, Nessiellä ei ole valtuutettua T3-historiaa näyttämään sinulle siellä. Vaihda kohtaan <strong>Kaikki</strong> nähdäksesi muut raportoidut istunnot.",
-    "transcript": "Avaa istunto verkossa tai iPhonen <strong>Dev</strong>-osiossa. Päivitetyt tietokoneet näyttävät viestit, työkalujen toiminnan ja tiedostomuutokset reaaliajassa. Nessie säilyttää ilmoitetut tapahtumat 30 päivää. Tietokoneen yhdistänyt henkilö voi lähettää jatkoviestin tai keskeyttää vuoron. Ne, joille istunto on jaettu, voivat seurata sitä."
+    "transcript": "Avaa Nessie Computer -istunto <strong>Dev</strong>-näkymässä verkossa tai iPhonessa. Päivitetyt koneet näyttävät viestit, työkalujen toiminnan ja tiedostomuutokset niiden tapahtuessa. Nessie säilyttää raportoidut tapahtumat 30 päivää. Koneen yhdistänyt henkilö voi lähettää jatkopyynnön tai keskeyttää kierroksen. Jaetun käyttöoikeuden saaneet voivat seurata. T3 Code -istunto on Devissä vain luku -muotoinen; vastaa siihen T3 Codessa."
   },
   "start": {
     "title": "Aloita Codex-sessio itse",
-    "intro": "Jos sinulla on Dev-esikatselu, voit käynnistää Codexin yhdistetyllä tietokoneella. Personal Assistant lähettää aloituspyynnön kyseiselle tietokoneelle.",
+    "intro": "Voit aloittaa koodausistunnon tietokoneella, jonka olet yhdistänyt. Personal Assistant lähettää aloituspyynnön kyseiselle tietokoneelle.",
     "steps": [
-      "Avaa <strong>Kehittäjä</strong> ja valitse <strong>Tietokoneet</strong> -kohdasta kassalla oleva kone.",
+      "Avaa <strong>Dev → Koneet</strong> ja valitse kone, jolla kassa on.",
       "Paina sivun yläreunassa <strong>Uusi sessio</strong>.",
       "Jos tietokone näyttää malleja, valitse uuden istunnon ikkunassa malli ja päättelytaso. Valinnat riippuvat kirjautuneesta tilistä ja käyttöoikeusasetuksista.",
       "Valitse <strong>Kansio</strong> — kansiot, jotka lisäsit Nessie Computerin kohtaan <strong>Käyttöoikeudet</strong> — ja jos työ on syvemmällä siinä, <strong>Alikansio</strong>, kuten <code>apps/web</code>.",
@@ -194,6 +194,11 @@
         "effect": "Agentit eivät aloita tällä koneella mitään uutta. Jo alkanut työ päättyy. Nessie näyttää <strong>Keskeytetty koneella</strong>. Voit keskeyttää yhden tiimin tai kaikki."
       },
       {
+        "action": "<strong>Keskeytä kaikki työ</strong> / <strong>Jatka työtä</strong>",
+        "where": "Nessie, <strong>Dev → Koneet</strong> → tietokone",
+        "effect": "Käynnissä olevat vaiheet pysähtyvät heti eikä mitään uutta aloiteta tunnin ajan, huomiseen klo 08.00 asti tai kunnes joku jatkaa. Istunnot ja niiden kansiot säilyvät. Nessie näyttää <strong>Kaikki työ keskeytetty</strong>. Katso <dev>Dev</dev>."
+      },
+      {
         "action": "<strong>Sammuta toistaiseksi</strong> / <strong>Kytke päälle</strong>",
         "where": "Nessie, koneen valikko <strong>Sammuta tai poista</strong>",
         "effect": "Nessie ei lähetä koneelle työtä, ennen kuin se kytketään takaisin päälle."
@@ -214,7 +219,7 @@
       "<strong>Jokainen tiimi on itsenäinen.</strong> Yhteen tiimiin yhdistetty kone ei koskaan näy toisessa, ei edes samalle henkilölle.",
       "<strong>Katsominen ei aloita mitään.</strong> Avaa istunto ja tarkista sen tila. Jos tietokone ei vastaa, odota, että se muodostaa yhteyden uudelleen, ennen kuin lähetät syötteen. Valitse <strong>Sulje</strong>, jos istunto tarjoaa sen ja haluat lopettaa istunnon."
     ],
-    "more": "Siitä, miten Nessie Computer pitää koneen turvallisena, katso <computers>Nessie Computer</computers>. Asentamisesta katso <setup>Nessie Computerin asentaminen</setup>. Laajempaa kuvaa varten lue <article>Ohjelmistokehitys Nessiellä</article>."
+    "more": "Tikettien, koneiden ja T3 Coden seuraamisesta katso <dev>Dev</dev>. Siitä, miten Nessie Computer pitää koneen turvallisena, katso <computers>Nessie Computer</computers>. Asentamisesta katso <setup>Nessie Computerin asentaminen</setup>. Laajempaa kuvaa varten lue <article>Ohjelmistokehitys Nessiellä</article>."
   },
   "figures": {
     "session": {

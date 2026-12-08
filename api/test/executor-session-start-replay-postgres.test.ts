@@ -26,7 +26,9 @@ for (const phase of ['before-outcome', 'after-outcome', 'conflicting-outcome', '
           agentEnv: { inheritUserSession: false } } }))
         const loaded = await loadCodingSessionsConfig(configPath)
         process.env.NESSIE_CODING_SESSIONS_CONFIG_DIGEST = loaded.digest
-        const claim = await claimManagedStart(f.stateDir, ExecutorCodingSessionAuthoritySchema.parse(f.effect.scope), f.effect)
+        const claim = await claimManagedStart(
+          f.stateDir, ExecutorCodingSessionAuthoritySchema.parse(f.effect.scope), f.effect,
+        )
         const paths = codingSessionPaths(f.stateDir, claim.sessionId)
         await mkdir(paths.inbox, { recursive: true })
         const meta = { ...f.meta, sessionId: claim.sessionId }
@@ -43,7 +45,9 @@ for (const phase of ['before-outcome', 'after-outcome', 'conflicting-outcome', '
           startEvidence: managedSessionEvidence(meta.originalManagedStart, meta.sessionId, meta.ownerKey) }
         // Explicit crash-phase fixture: this is not evidence of a live installed launch.
         if (phase === 'after-outcome' || phase === 'conflicting-outcome') {
-          await recordManagedStartOutcome(f.stateDir, ExecutorCodingSessionAuthoritySchema.parse(f.effect.scope), result)
+          await recordManagedStartOutcome(
+            f.stateDir, ExecutorCodingSessionAuthoritySchema.parse(f.effect.scope), result,
+          )
         }
         if (phase === 'conflicting-outcome') {
           const path = join(f.stateDir, 'accepted-starts', `${f.commandId}.outcome.json`)
@@ -53,10 +57,10 @@ for (const phase of ['before-outcome', 'after-outcome', 'conflicting-outcome', '
         if (change === 'removed-root') await rename(f.folder, `${f.folder}-removed`)
         process.argv[1] = resolve('src/index.ts') // test runner's cwd is executor/
         const bridge = await createCodingBridge(loaded)
-        await f.effect.consume()
+        // The bridge consumes fresh authority for the replay of this original selection.
         const callMeta = { ownerKey: f.ownerKey, commandId: f.commandId, daemonControl: true,
           connectionEpoch: f.currentEpoch(), sessionPairingSource: f.acceptedSource(),
-          codingSessionAuthority: f.effect.scope }
+          codingSessionAuthority: f.scope, codingSessionReference: f.effect.reference.reference }
         const args = { agent: 'claude', root: 'nessie', prompt: 'Synthetic fixture' }
         await prepareManagedBridgeCall(f.directory, f.stateDir, 'session_start', args, callMeta)
         if (phase === 'after-outcome') assert.deepEqual(await bridge.call('session_start', args, callMeta), result)

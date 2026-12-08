@@ -8,8 +8,8 @@
     "items": [
       "<strong>CTO agentas:</strong> atidarykite jį iš <strong>Agentai</strong> arba kalbėkitės su juo projekto kanale, kuriame jis yra.",
       "<strong>Užduočių darbo eigos:</strong> atidarykite projekto lentą, tada <strong>Konfigūruoti → Lentos nustatymai… → Nustatyti su Projektų vadovu</strong>.",
-      "<strong>Kodavimo seansai:</strong> <strong>Administravimas → Kompiuteriai</strong> → pasirinkite kompiuterį → <strong>Seansai</strong> → atidarykite seansą.",
-      "<strong>Pradėkite Codex seansą patys:</strong> jei pagrindinėje šoninėje juostoje matote <strong>Dev</strong>, skiltyje <strong>Kompiuteriai</strong> pasirinkite savo kompiuterį ir paspauskite <strong>Naujas seansas</strong>. Šis veiksmas skirtas kompiuterį prijungusiam asmeniui.",
+      "<strong>Kuriamos užduotys:</strong> atidarykite <strong>Dev</strong> pagrindinėje šoninėje juostoje. <strong>Darbas</strong> jas išvardija, o kiekvienos užduoties puslapyje – jos kodavimo seansai. <dev>Dev</dev> tai paaiškina.",
+      "<strong>Pradėkite kodavimo seansą patys:</strong> atidarykite <strong>Dev → Mašinos</strong>, pasirinkite savo kompiuterį ir spauskite <strong>Naujas seansas</strong>. Šis veiksmas skirtas kompiuterį prijungusiam asmeniui.",
       "<strong>Kas gali naudoti kompiuterį:</strong> <strong>Administravimas › Kompiuteriai</strong> → kompiuteris → <strong>Agentai</strong> ir <strong>Žmonės</strong>. Projektas savo kompiuterius išvardija skiltyje <strong>Nustatymai › Kompiuteriai</strong>."
     ]
   },
@@ -34,7 +34,7 @@
     "steps": [
       "Atidarykite <strong>Agentai</strong>, pasirinkite <strong>Naujas agentas</strong> ir aprašykite darbą <strong>Agento kūrėjui</strong> — pavyzdžiui: „CTO, kuris mūsų planus paverčia užduotimis Svetainės lentoje ir jas kuria mūsų kūrimo Mac“.",
       "Pridėkite agentą prie projekto kanalo, kad jis galėtų skaityti lentą ir ten bendrauti su komanda.",
-      "Kompiuterio puslapyje atidarykite <strong>Agentai</strong> ir įjunkite CTO. Pakeitimai išsaugomi iš karto.",
+      "Kompiuterio puslapyje atidarykite <strong>Agentai</strong> ir įjunkite CTO. Kad jis galėtų ir pristabdyti bei tęsti visą darbą tame kompiuteryje, šalia įjunkite <strong>Gali pristabdyti visą darbą</strong>. Pakeitimai išsaugomi iš karto.",
       "Pokalbyje ar projekto kanale paprašykite plano. Jis gali kurti užduotis, rašyti jų aprašymus ir kontrolinius sąrašus, žymėti jas ir dėti į tinkamą stulpelį."
     ],
     "operator": "Kad CTO galėtų jums taip pat nustatyti projektus, lentas, stulpelius, žymas ir užduočių darbo eigas, organizacijos savininkas ar administratorius gali jam suteikti <strong>projekto operatoriaus</strong> leidimą — paprašykite Agento kūrėjo ar savo Asmeninio asistento. Tada jis veikia tik su tiksliai tomis teisėmis, kurias turi su juo kalbantis asmuo, tik projekto kanale, kuriame yra, ir niekada pagal savo tvarkaraštį ar užduočių darbą. Jis negali keisti, kas yra projekte ar kas gali naudoti kompiuterį."
@@ -46,10 +46,10 @@
       "Atidarykite lentą, tada <strong>Konfigūruoti → Lentos nustatymai…</strong>, ir paspauskite <strong>Nustatyti su Projektų vadovu</strong>.",
       "Pasakykite Projektų vadovui, kas turi vykti — pavyzdžiui: „Kai užduotis priskiriama CTO, sukurk ją kompiuteryje, atidaryk pull request ir perkelk užduotį į Peržiūrą“. Jis nustato darbo eigą ir perskaito ją jums.",
       "Priskirkite užduotį CTO arba perkelkite ją į stulpelį, iš kurio darbo eiga ją paima. Darbas prasideda iškart: stulpelyje rodoma <strong>Agento darbo eiga: CTO</strong>, o užduotyje — agentas, jo būsena ir kada jis pradėjo.",
-      "Kai agentas atidaro kodavimo seansą, ieškokite jo skiltyje <strong>Administravimas → Kompiuteriai</strong> → kompiuteris → <strong>Seansai</strong>."
+      "Sekite užduotį skiltyje <strong>Dev → Darbas</strong>. Jos puslapyje išvardyti visi su ja dirbantys kodavimo seansai ir kur ji gali būti vykdoma."
     ],
     "rules": "Naujas darbas prasideda tik tada, kai žmogus priskiria užduotį arba perkelia ją į paėmimo stulpelį. Užduotys, kurias agentas pats sukuria ar perkelia, darbo nepradeda, todėl CTO parašytas planas laukia jūsų. Perkėlus užduotį į Atlikta — arba į galutinį stulpelį, kurį nurodo darbo eiga —, darbas baigiasi. Darbo eigą taip pat galite nustatyti iš agento puslapio: <strong>Tvarkaraštis → Naujas paleidiklis → Užduoties pokytis</strong>.",
-    "computers": "Konkrečiai mašinai ar išsiregistruotai saugyklai nurodykite abi vietas biliete arba pokalbyje su CTO. Pasirinkite kompiuterį, kuris yra prisijungęs, pasiekiamas agentui ir turi saugyklą leidžiamuose aplankuose. Jei jis neprisijungęs, palaukite, kol vėl prisijungs, arba naudokite kitą kompiuterį, turintį prieigą prie tos pačios saugyklos.",
+    "computers": "Norėdami užduotį vykdyti vienoje mašinoje, pasirinkite ją užduoties puslapyje skiltyje Dev, ties <strong>Kur ji vykdoma</strong>, arba ten pareikalaukite platformos; <dev>Dev</dev> tai paaiškina. Išsiregistruotą saugyklą įvardykite užduotyje ar pokalbyje su CTO ir pasirūpinkite, kad toje mašinoje ji būtų leidžiamuose aplankuose. Agentas pradeda darbą tik mašinoje, galinčioje jį priimti dabar. Jei pasirinkta mašina neprisijungusi arba pilna, užduotis jos laukia.",
     "choice": "Agentas pats pasirenka kodavimo agentą: Claude Code arba Codex iš tų, kuriuos siūlo kompiuteris, pagal tai, kas tinka darbui. Jei vienas iš jų atsijungęs, veikia klaidingai ar yra įstrigęs, jis be klausimo persijungia į kitą. Taip pat jis pasirenka modelį ir mąstymo pastangas iš tų, kuriuos leidžia kompiuterio savininkas. Šiam pasirinkimui reikia naujausio Nessie Computer; senesnės versijos naudoja kompiuteryje nustatytą modelį.",
     "review": "Kai pull request atidarytas, agentas gali pradėti antrą seansą jam peržiūrėti, pageidautina su kitu kodavimo agentu ar kitu modeliu. Tikri radiniai grąžinami į pirmąjį seansą. Prijunkite „GitHub“ repozitoriją prie projekto ir į pull request aprašą įrašykite tikslią užduoties nuorodą. Agentas leidžia sujungti patikrintą versiją su main. Kai „GitHub“ patvirtina sujungimą, agentas nusprendžia, kada užbaigti užduotį ir pranešti jos užsakovui. Gavus nurodymą palaukti arba likus neišspręstų pastabų, užduotis lieka peržiūroje. Nurodykite tikrintoją faile AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>). Norėdami pristabdyti užbaigimą, prie užduoties pridėkite komentarą „Hold merge“. Įjungus patikras konkrečiai užduočiai, jos galioja ir pakeitus AGENTS.md. Kitose užduotyse prašymą pateikęs asmuo gali atšaukti savo nustatytą sustabdymą komentaru „Release merge hold“.",
     "missing": "Jei nė vienas iš kompiuterių, kuriuos agentas gali naudoti, nėra prisijungęs ir patvirtintas savininko arba užduoties kompiuteris jam nesiūlo kodavimo seansų, agentas užduotyje nurodo, ko trūksta, ir bando dar kartą per valandą."
@@ -57,17 +57,17 @@
   "dev": {
     "title": "Raskite seansą ir peržiūrėkite jo rezultatus",
     "intro": "Skiltyje <strong>Administravimas → Kompiuteriai</strong> atidarykite <strong>Kompiuterių seansai</strong>, kad peržiūrėtumėte kelis kompiuterius, arba pasirinkite kompiuterį ir atidarykite jo skirtuką <strong>Seansai</strong>. Atidarykite savo seansą arba su jumis bendrinamą seansą, kad perskaitytumėte jo žinutes ir praneštus įrankių rezultatus, arba pamatytumėte terminalo seanso tiesioginį ekraną.",
-    "first": "Jei turite prieigą prie <strong>Dev</strong> peržiūros, seansus galite rasti ir ten. Norėdami susiaurinti sąrašą iki vienos mašinos, pasirinkite ją skiltyje <strong>Kompiuteriai</strong> ir atidarykite <strong>Kompiuterių seansai</strong>.",
-    "grouping": "Skiltyje <strong>Dev</strong> grupėje <strong>Working</strong> rodomos vykdomos arba atsakymo laukiančios sesijos. Norėdami grįžti prie ankstesnės sesijos, išskleiskite <strong>Settled</strong>.",
+    "first": "Skiltyje <strong>Dev</strong> puslapis <strong>Darbas</strong> išvardija agentų kuriamas užduotis; atidarykite vieną, kad matytumėte jos seansus. Be užduoties pradėti seansai yra puslapio Darbas skiltyje <strong>Visi kodavimo seansai</strong>, o vienos mašinos seansai – jos skirtuke <strong>Kompiuterių seansai</strong>, puslapyje <strong>Mašinos</strong>. <dev>Dev</dev> aprašo kiekvieną puslapį.",
+    "grouping": "Dev meniu <strong>Reikia jūsų</strong> išvardija jūsų atsakymo laukiančias užduotis. Toliau – jūsų kompiuterių kodavimo seansai; grupėje <strong>Working</strong> rodomos vykdomos arba atsakymo laukiančios sesijos. Norėdami grįžti prie ankstesnės sesijos, išskleiskite <strong>Settled</strong>.",
     "sections": "Naudokite <strong>Visi</strong>, kad matytumėte praneštus seansus pagal šaltinį, arba pasirinkite <strong>Codex</strong> ar <strong>Claude</strong>, kad susiaurintumėte sąrašą. Jei rodoma, naudokite <strong>Įkelti daugiau seansų</strong>. Senesnių pokalbių gali trūkti, jei kompiuteris dar nepranešė apie juos.",
     "rollout": "Jei <strong>T3</strong> sako, kad istorija nepasiekiama, Nessie neturi jums rodyti leidžiamos T3 istorijos. Perjunkite į <strong>Visi</strong>, kad pamatytumėte kitus praneštus seansus.",
-    "transcript": "Atidarykite seansą skiltyje <strong>Dev</strong> žiniatinklyje arba „iPhone“. Atnaujinti kompiuteriai realiuoju laiku rodo pranešimus, įrankių veiklą ir failų pakeitimus. „Nessie“ saugo praneštus įvykius 30 dienų. Kompiuterį prijungęs asmuo gali išsiųsti papildomą žinutę arba nutraukti vykdomą veiksmą. Žmonės, kuriems suteikta prieiga, gali skaityti seansą."
+    "transcript": "Atidarykite Nessie Computer seansą skiltyje <strong>Dev</strong> žiniatinklyje arba „iPhone“. Atnaujinti kompiuteriai realiuoju laiku rodo pranešimus, įrankių veiklą ir failų pakeitimus. „Nessie“ saugo praneštus įvykius 30 dienų. Kompiuterį prijungęs asmuo gali išsiųsti papildomą žinutę arba nutraukti vykdomą veiksmą. Žmonės, kuriems suteikta prieiga, gali skaityti seansą. T3 Code seansas skiltyje Dev skirtas tik skaityti; atsakykite į jį T3 Code."
   },
   "start": {
     "title": "Pradėkite Codex sesiją patys",
-    "intro": "Jei turite Dev peržiūrą, galite paleisti Codex prijungtame kompiuteryje. Jūsų Asmeninis asistentas siunčia paleidimo užklausą į tą kompiuterį.",
+    "intro": "Galite pradėti kodavimo seansą savo prijungtame kompiuteryje. Jūsų Asmeninis asistentas nusiunčia paleidimo užklausą į tą kompiuterį.",
     "steps": [
-      "Atidarykite <strong>Dev</strong> ir skiltyje <strong>Kompiuteriai</strong> pasirinkite mašiną, kurioje yra išsiregistruota saugykla.",
+      "Atidarykite <strong>Dev → Mašinos</strong> ir pasirinkite mašiną, kurioje yra išsiregistruota saugykla.",
       "Viršuje paspauskite <strong>Nauja sesija</strong>.",
       "Jei kompiuteryje rodomi modeliai, naujos sesijos lange pasirinkite modelį ir samprotavimo lygį. Parinktys priklauso nuo prisijungtos paskyros ir prieigos nustatymų.",
       "Pasirinkite <strong>Aplanką</strong> — aplankus, kuriuos pridėjote Nessie Computer skiltyje <strong>Prieiga</strong> —, ir, jei darbas yra giliau jame, <strong>Poaplankį</strong>, pavyzdžiui <code>apps/web</code>.",
@@ -194,6 +194,11 @@
         "effect": "Agentai šiame kompiuteryje nieko naujo nepradeda. Jau pradėtas darbas baigiasi. Nessie rodo <strong>Pristabdyta kompiuteryje</strong>. Galite pristabdyti vieną komandą ar visas."
       },
       {
+        "action": "<strong>Pristabdyti visą darbą</strong> / <strong>Tęsti darbą</strong>",
+        "where": "Nessie, <strong>Dev → Mašinos</strong> → kompiuteris",
+        "effect": "Vykdomi žingsniai iš karto sustoja ir nieko naujo nepradedama valandą, iki rytojaus 08:00 arba kol kas nors tęs. Seansai ir jų aplankai išsaugomi. Nessie rodo <strong>Visas darbas pristabdytas</strong>. Žr. <dev>Dev</dev>."
+      },
+      {
         "action": "<strong>Išjungti laikinai</strong> / <strong>Įjungti</strong>",
         "where": "Nessie, kompiuterio meniu <strong>Išjungti ar pašalinti</strong>",
         "effect": "Nessie kompiuteriui neduoda jokio darbo, kol jis vėl neįjungiamas."
@@ -214,7 +219,7 @@
       "<strong>Kiekviena komanda veikia atskirai.</strong> Kompiuteris, prijungtas prie vienos komandos, niekada nepasirodo kitoje — net tam pačiam asmeniui.",
       "<strong>Stebėjimas nieko nepradeda.</strong> Atidarykite seansą, kad patikrintumėte jo būseną. Jei kompiuteris neatsako, prieš siųsdami įvestį palaukite, kol jis vėl prisijungs. Jei seansas siūlo <strong>Uždaryti</strong> ir norite jį baigti, naudokite šį veiksmą."
     ],
-    "more": "Apie tai, kaip Nessie Computer saugo mašiną, žr. <computers>Nessie Computer</computers>. Kaip ją įdiegti, žr. <setup>Nustatyti Nessie Computer</setup>. Platesniam vaizdui skaitykite <article>Programinės įrangos kūrimas su Nessie</article>."
+    "more": "Apie užduočių, mašinų ir T3 Code sekimą žr. <dev>Dev</dev>. Apie tai, kaip Nessie Computer saugo mašiną, žr. <computers>Nessie Computer</computers>. Kaip ją įdiegti, žr. <setup>Nustatyti Nessie Computer</setup>. Platesniam vaizdui skaitykite <article>Programinės įrangos kūrimas su Nessie</article>."
   },
   "figures": {
     "session": {

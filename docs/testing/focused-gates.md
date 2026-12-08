@@ -53,7 +53,7 @@ app, admin and web install stages; see [private Git dependencies](../standards/b
 
 Photo input, private-source recovery and read-only CRM hours follow [photo and CRM gates](focused-gates/photo-and-crm.md).
 
-Finance: [selected-team records and exact-money gates](focused-gates/clients-finance.md) and [preview source and browser gates](focused-gates/finance.md).
+Finance: [selected-team records and exact-money gates](focused-gates/clients-finance.md).
 
 `test:web-gathering`: [public web gathering](web-gathering.md#verification-and-cost).
 `test:tool-results`: [tool-result bounds and retained originals](context-recovery-evaluation.md#deterministic-tool-result-gate).
@@ -453,7 +453,7 @@ migrated `DATABASE_URL`; see [source proofs](../standards/source-provenance.md).
 
 ## Executors
 
-See [executor focused gates](executor-focused-gates.md) and [Computers menu and monitor checks](dev-computers.md),
+See [executor focused gates](executor-focused-gates.md) and [Dev machines and monitor checks](dev-computers.md),
 including the scoped saved-read `test:menu-loading` gate and local headless
 `test:e2e:computer-cache` reload/reconciliation journey.
 Dev's New session follows [Dev New session checks](focused-gates/dev-new-session.md).
@@ -885,7 +885,7 @@ Turbo gate and genuine-human journey in [retained import review](retained-import
 `pnpm exec turbo run test:section-features --filter=@nessie/admin` checks the
 work and family navigation (export `DATABASE_URL` for the local run).
 `pnpm --filter @nessie/admin test:e2e:section-features` runs locally and headlessly
-against the Finance entry fixture: member, owner, admin and superuser navigation,
+against the shell entry fixture: member, owner, admin and superuser navigation,
 desktop and phone, native overflow and Clients doorway, and Finance and Dev deep links.
 Set `FINANCE_EVIDENCE_DIR` outside the worktree. The fixture mounts the real
 section gate and navigation controls; unrelated backend reads are synthetic.

@@ -4,6 +4,7 @@ import {
   MCP_TOOL_DESCRIPTOR_FINGERPRINT_KEY,
 } from './index.js'
 import { mcpRegistryDescriptorName, mcpRegistryDescriptorFingerprint } from './mcp-registry-descriptor.js'
+import { DEV_T3_CATALOG_ID, isDevThreadGrant } from './dev-t3-grant.js'
 
 import {
   AGENT_TOOL_POLICY_ERROR_CODES,
@@ -56,6 +57,7 @@ export const registryEntrySelect = {
   metadata: true,
   mcpInstance: {
     select: {
+      id: true,
       scopeId: true,
       scopeType: true,
       catalogEntry: {
@@ -277,6 +279,22 @@ const applyEntryPolicy = async (
   expected?: ManagedProductTeam | null,
 ): Promise<Record<string, boolean>> => {
   const entry = await requireExplicitEntry(policyTx, input)
+  if (isDevThreadGrant(entry.metadata)) {
+    const instanceId = entry.mcpInstance?.id
+    if (!instanceId) {
+      throw new AgentToolPolicyError(AGENT_TOOL_POLICY_ERROR_CODES.TOOL_NOT_FOUND, 'Environment not found.')
+    }
+    await policyTx.$queryRaw`SELECT id FROM mcp_server_instances WHERE id = ${instanceId}::uuid FOR UPDATE`
+    const owner = input.actorUserId && await policyTx.devEnvironment.findFirst({
+      where: { organizationId: input.organizationId, teamId: input.actorTeamId,
+        instanceId },
+    })
+    if (!owner || entry.mcpInstance?.scopeType !== 'user' || entry.mcpInstance.scopeId !== input.actorUserId
+      || !await policyTx.mcpServerInstance.count({ where: { id: instanceId, installedBy: input.actorUserId,
+        catalogEntryId: DEV_T3_CATALOG_ID } })) {
+      throw new AgentToolPolicyError(AGENT_TOOL_POLICY_ERROR_CODES.TOOL_NOT_FOUND, 'Environment not found.')
+    }
+  }
   if (expected !== undefined && !sameManagedProductTeam(managedProductTeam(entry), expected)) {
     throw new AgentToolPolicyError(
       AGENT_TOOL_POLICY_ERROR_CODES.TOOL_NOT_FOUND,
@@ -406,7 +424,7 @@ export type AgentToolPolicyBatchInput = AgentToolPolicyActor & {
 }
 
 /**
- * Several explicit rows for one agent, all or nothing — a DeepCRM group
+ * Several explicit rows for one agent, all or nothing â€” a DeepCRM group
  * switch, or the Designer granting a whole group in one call. Each entry goes
  * through the same single-row core as `setAgentToolPolicyForRegistryEntry`
  * (so a DeepWater row keeps its guards), inside one transaction that takes

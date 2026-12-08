@@ -84,18 +84,18 @@
   },
   "direct": {
     "title": "Beszélgessen egyedül egy megosztott ügynökkel",
-    "intro": "A megosztott ügynökkel folytatott saját beszélgetése, amelyet az ügynök oldalán a <strong>Beszélgetés megnyitása</strong> gombbal nyit meg, csak Önre tartozik. Ott az ügynök azt használhatja, amit Ön is használhatna, feltéve, hogy minden privát tartalom, amit ott olvasott, Öntől származik.",
+    "intro": "A megosztott ügynökkel folytatott saját beszélgetése, amelyet az ügynök oldalán a <strong>Beszélgetés megnyitása</strong> gombbal nyit meg, csak Önre tartozik. Ott az ügynök bármit felhasználhat, amit Ön maga is el tud olvasni, akkor is, ha arra kéri, hogy olyan helyre írjon, amelyet mások olvasnak, amennyiben Ön is látja azt a helyet.",
     "items": [
       "<strong>Kutatás.</strong> Az Ön írásai alapján indíthat kutatást, ha futtathat kutatást. A jelentést csak azok olvashatják, akik azt is olvashatják, amire a kutatás épült.",
-      "<strong>Ügyfélrekordok.</strong> Ha használhat ügyfélrekordokat, Az Ön nevében olvassa őket, és az Ön számára figyelőt menthet egy rekordra. Csak akkor módosít egy rekordot, ha pontosan ezt a módosítást kérte.",
-      "<strong>Dokumentumok, jegyek és következő lépések.</strong> Ha pontosan ezt kéri, hozzászólhat egy dokumentumhoz, létrehozhat vagy frissíthet egy jegyet, felvehet egy ügyfél-következő lépést, vagy üzeneteket készíthet elő a Kimenő üzenetekben."
+      "<strong>Ügyfélrekordok.</strong> Ha használhat ügyfélrekordokat, az Ön nevében olvassa őket, és az Ön számára figyelőt menthet egy rekordra. Ha kéri, módosíthat egy rekordot, és ehhez bármit felhasználhat, amit Ön maga is el tud olvasni.",
+      "<strong>Dokumentumok, jegyek és következő lépések.</strong> Ha kéri, hozzászólhat egy dokumentumhoz, létrehozhat vagy frissíthet egy jegyet, felvehet egy ügyfél-következő lépést, vagy üzeneteket készíthet elő a Kimenő üzenetekben."
     ],
     "notes": [
       "Amit az ügynök ott ír, az az Öné, amíg meg nem osztja. Az Ön beszélgetéséből készült piszkozatot vagy jelentést Ön olvashatja, a csapat többi tagja nem.",
-      "Onnan nem küld e-mailt. Küldje el maga, vagy kérje meg az ügynököt egy projekt beszélgetésében.",
+      "Az ott megírt e-mail csak akkor megy el, ha egy személy jóváhagyja.",
       "Onnan nem használja a csapat böngészőjét.",
       "Az ott készített ütemezés abba a beszélgetésbe jelent vissza.",
-      "Privát csatornán vagy csoportos beszélgetésben a futásban más privát szavai is szerepelhetnek. Ilyenkor az ügynök ott tartja őket, ahol megírták, és ezek a szabályok nem érvényesek."
+      "Privát csatornán vagy csoportos beszélgetésben az ügynök ugyanígy dolgozik bárkinek, aki kéri: azt használja, amit az illető el tud olvasni, beleértve azt is, amit mások írtak ott. A kutatás a kivétel: csak abból indul ki, amit a kérő maga írt."
     ]
   },
   "handoffs": {

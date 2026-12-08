@@ -285,7 +285,8 @@
       "Untuk Apple Messages for Business, buka percakapan pelanggan dan tulis balasan. Siapkan balasan di kotak keluar agar rekan kerja dapat memeriksanya sebelum dikirim."
     ],
     "after": [
-      "Pesan yang tidak memerlukan jawaban, seperti ucapan terima kasih, dapat ditandai <strong>Tidak perlu balasan</strong> dari menunya, sehingga percakapan berhenti dihitung sebagai menunggu."
+      "Pesan yang tidak memerlukan jawaban, seperti ucapan terima kasih, dapat ditandai <strong>Tidak perlu balasan</strong> dari menunya, sehingga percakapan berhenti dihitung sebagai menunggu.",
+      "Pesan pertama yang dikirim dari <strong>Kotak Keluar</strong> menunggu di <strong>Kotak Keluar</strong> › <strong>Terkirim</strong>; begitu pelanggan membalas, percakapan muncul di <strong>Kotak masuk</strong>."
     ],
     "figure": {
       "alt": "Percakapan Facebook di kotak masuk Klien setelah Ambil alih, dengan Lanjutkan balasan otomatis di atas pesan dan kotak balasan di bawahnya.",

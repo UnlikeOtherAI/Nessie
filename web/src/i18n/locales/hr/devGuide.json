@@ -1,0 +1,238 @@
+{
+  "purpose": {
+    "title": "Čemu služi",
+    "text": "Dev na jednom mjestu prikazuje razvoj softvera vašeg tima: koje zadatke agenti razvijaju, koji trebaju vas, što je svaka programska sesija napravila i koji strojevi mogu preuzeti još posla. Vi odlučujete gdje se zadatak smije izvršavati, kada je koji stroj dostupan i koliko sesija istodobno prima, a sav rad na stroju možete zaustaviti u svakom trenutku."
+  },
+  "where": {
+    "title": "Gdje ga pronaći",
+    "items": [
+      "Otvorite <strong>Dev</strong> u glavnoj bočnoj traci, ispod <strong>Projekti</strong>. Otvara se na stranici <strong>Rad</strong>.",
+      "Izbornik odjeljka Dev ima tri stranice, <strong>Rad</strong>, <strong>Strojevi</strong> i <strong>CI koji ne prolazi</strong>, zatim <strong>Trebaju vas</strong> i <strong>Zadaci u tijeku</strong> s jednim retkom po zadatku. Nakon njih navedene su programske sesije na vašim računalima.",
+      "Na telefonu se Dev otvara na svom izborniku. Ondje odaberite <strong>Rad</strong> ili zadatak.",
+      "Stranica pojedinog stroja otvara se iz njegova retka na stranici <strong>Strojevi</strong>. Ima kartice <strong>Nadzor</strong>, <strong>Sesije računala</strong> i <strong>Dostupnost</strong>, a na vrhu <strong>Pauziraj sav rad</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prije početka",
+    "items": [
+      "Barem jedno računalo pokreće <strong>Nessie Computer</strong> i povezano je s vašim timom. <setup>Vodič za postavljanje</setup> vodi kroz to. Do tada stranice Rad i Strojevi pokazuju kako ga povezati.",
+      "Agent radi na zadacima, na primjer agent CTO s tijekom rada za zadatke. <development>Razvoj</development> objašnjava kako ga postaviti.",
+      "Da bi agenti radili preko T3 Codea, svaki programer povezuje vlastiti T3 Code. Pogledajte <connect>Povežite T3 Code</connect> u nastavku."
+    ]
+  },
+  "t3": {
+    "title": "Što je T3 Code",
+    "intro": "T3 Code je aplikacija otvorenog koda koja pokreće programske agente, kao što su Claude Code i Codex, na programerovu vlastitom stroju. Svaki dio posla izvodi se kao nit: razgovor s programskim agentom u jednoj projektnoj mapi. T3 Code ima desktopne, web i mobilne aplikacije, pa programer može pratiti svoje niti i odgovarati na njih s bilo kojeg mjesta.",
+    "items": [
+      "<strong>Svaki ga programer sam instalira i sam se prijavljuje.</strong> Nessie ne instalira T3 Code, ne sadrži nijedan njegov dio i ne zamjenjuje ga.",
+      "<strong>Nessie se s njim povezuje izvana, kao aplikacija</strong>, i samo kada programer to odluči. Programer odobrava vezu u T3 Codeu i ondje je može opozvati.",
+      "<strong>Nit koju Nessie pokrene za zadatak obična je nit u T3 Codeu.</strong> Pojavljuje se u aplikacijama samog T3 Codea uz ostale programerove niti.",
+      "<strong>Na niti odgovarate i usmjeravate ih u T3 Codeu.</strong> Dev prikazuje što je nit napravila, samo za čitanje, i otvara je u T3 Codeu gumbom <strong>Otvori u T3 Codeu</strong>.",
+      "<strong>Nessie čita samo niti koje je pokrenuo za zadatke.</strong> Ostale programerove niti u T3 Codeu nikada se ne navode niti čitaju u Nessieju."
+    ],
+    "native": "Programske sesije koje Nessie Computer sam pokreće i dalje rade kao prije: pojavljuju se na istim popisima, a njihov vlasnik na njih odgovara na njihovoj stranici u odjeljku Dev."
+  },
+  "work": {
+    "title": "Pogledajte koji se zadaci razvijaju",
+    "intro": "<strong>Rad</strong> navodi zadatke koje agenti razvijaju, a prve one koji trebaju vas.",
+    "steps": [
+      "Otvorite <strong>Dev → Rad</strong>. Odabrano je <strong>U tijeku</strong>. Odaberite <strong>Dovršeno</strong> da vidite zadatke čiji je razvoj završen.",
+      "Pročitajte svaki redak: oznaku, projekt i naslov zadatka; njegovu <strong>Fazu</strong> i ispod nje zašto je u njoj; tko <strong>Radi na njemu</strong>, uz broj sesija i stroj; te njegov <strong>Pull request</strong> sa stanjem provjera.",
+      "Pogledajte <strong>Trebaju vas</strong> u izborniku ili fazu <strong>Trebaju vas</strong> na popisu. Ti zadaci čekaju odgovor koji samo vi možete dati.",
+      "Otvorite redak da vidite razvoj tog zadatka."
+    ],
+    "allSessions": "Ispod popisa, <strong>Sve programske sesije</strong> prikazuje svaku programsku sesiju na računalima kojima imate pristup, uključujući one pokrenute bez zadatka.",
+    "figure": {
+      "alt": "Stranica Rad u odjeljku Dev: popis zadataka s njihovom fazom, agentom i sesijama koje rade na njima te njihovim pull requestom. Dva zadatka na vrhu označena su s Trebaju vas.",
+      "caption": "Stranica Rad navodi zadatke koji se razvijaju. Zadaci koji trebaju vas dolaze prvi."
+    }
+  },
+  "ticket": {
+    "title": "Otvorite zadatak i pročitajte što je sesija napravila",
+    "steps": [
+      "Otvorite zadatak sa stranice <strong>Rad</strong> ili iz izbornika odjeljka Dev.",
+      "Ako sesija čeka vas, to piše u obavijesti na vrhu. Za sesiju u T3 Codeu pritisnite <strong>Odgovori u T3 Codeu</strong> i odgovorite ondje. Za sesiju Nessie Computera pritisnite <strong>Odgovori</strong> da biste odgovorili na njezinoj stranici u odjeljku Dev.",
+      "Pod <strong>Rade na njemu</strong> svaki je redak jedna programska sesija: <strong>Glavna sesija</strong>, <strong>Sesija pregleda</strong> ili <strong>Pomoćna sesija</strong>, sa stanjem, strojem i modelom.",
+      "Otvorite sesiju u T3 Codeu da pročitate što je napravila: vaše upute, poruke agenta i svaki alat koji je pokrenuo, uz <strong>Prikaži izlaz</strong> za rezultat. Pritisnite <strong>Prikaži ranije</strong> za starije korake.",
+      "Da odgovorite sesiji ili joj promijenite smjer, pritisnite <strong>Otvori u T3 Codeu</strong>.",
+      "<strong>Što se dogodilo</strong> na dnu navodi događaje zadatka, od najnovijih. <strong>Otvori zadatak</strong> i <strong>Otvori radni razgovor</strong> na vrhu vode vas do zadatka na njegovoj ploči i do agentova razgovora o njemu."
+    ],
+    "readOnly": "Stranica sesije u odjeljku Dev je zapis. Ništa što ondje napravite ne dolazi do sesije; na nju odgovarate u T3 Codeu.",
+    "figure": {
+      "alt": "Stranica zadatka u odjeljku Dev: obavijest da sesija čeka odobrenje s gumbom Odgovori u T3 Codeu, sesija koja radi na njemu i popis strojeva koji bi ga mogli izvršiti.",
+      "caption": "Zadatak koji čeka odobrenje. Odgovor se daje u T3 Codeu."
+    },
+    "log": {
+      "alt": "Zapisnik sesije T3 Codea u odjeljku Dev: upute, poruke agenta i naredbe sa stanjima Gotovo, Neuspjelo i U tijeku te gumb Otvori u T3 Codeu.",
+      "caption": "Zapisnik sesije samo je za čitanje. Otvorite je u T3 Codeu da joj odgovorite."
+    }
+  },
+  "placement": {
+    "title": "Odaberite gdje se zadatak izvršava",
+    "intro": "Agent prema zadanome bira bilo koji stroj koji može preuzeti posao. To možete suziti na stranici zadatka pod <strong>Gdje se izvršava</strong>.",
+    "steps": [
+      "Otvorite zadatak u odjeljku Dev i pomaknite se do <strong>Gdje se izvršava</strong>.",
+      "Da zahtijevate platformu, odaberite je pod <strong>Potrebna platforma</strong>: macOS, Windows ili Linux.",
+      "Da koristite samo jedan stroj, odaberite ga pod <strong>Izvršavaj samo na</strong>. Odabrani stroj ima prednost pred platformom. Odaberite <strong>Bilo koji stroj koji ga može preuzeti</strong> da se vratite na agentov izbor.",
+      "Pročitajte tablicu ispod: za svaki stroj njegove zauzete <strong>Programske sesije</strong> i <strong>Može li ga preuzeti sada</strong>. Kada ne može, pokraj je razlog i, ako je poznato, vrijeme kada se to mijenja."
+    ],
+    "rules": "Agenti počinju raditi samo na stroju koji može preuzeti posao. Ako je stroj koji ste odabrali izvan mreže ili pun, zadatak ga čeka; ne seli se na drugi stroj. Gdje se izvršava mogu mijenjati samo osobe koje smiju uređivati ploču zadatka."
+  },
+  "machines": {
+    "title": "Pročitajte stranicu Strojevi",
+    "intro": "<strong>Strojevi</strong> odgovara na pitanje kamo posao sada može ići. <strong>Kapacitet</strong> grupira strojeve:",
+    "groups": [
+      "<strong>Timski strojevi:</strong> strojevi namijenjeni radu tima. Zadaci najprije idu ovamo.",
+      "<strong>Vaša računala:</strong> vaš je rad na prvom mjestu. Timske zadatke preuzimaju samo kada ih posudite.",
+      "<strong>Podijeljeno s vama:</strong> tuđa računala koja smijete koristiti."
+    ],
+    "columns": "Svaki redak prikazuje koliko <strong>Programskih sesija</strong> radi od koliko ih stroj dopušta (<strong>4 od 6 zauzeto</strong>) i ispod toga <strong>Prima posao</strong> ili zašto ne; smiju li se pokretati <strong>Buildovi</strong>; te njegovo <strong>Opterećenje</strong>, procesor i memoriju. Opterećenje se očitava dok je stranica otvorena; <strong>Nema očitanja</strong> znači da se stroj nije javio u posljednjih 30 sekundi, često zato što je izvan mreže. Odaberite <strong>Opterećenje uživo</strong> za očitanja uživo sa svih strojeva.",
+    "t3": "Odjeljak <strong>T3 Code</strong> na dnu navodi veze s T3 Codeom koje Dev koristi, je li svaka <strong>Povezana</strong> i računalo na kojem <strong>Radi</strong>.",
+    "figure": {
+      "alt": "Stranica Strojevi u odjeljku Dev: timski strojevi, vaša računala i računala podijeljena s vama, svako sa zauzetim programskim sesijama, buildovima i opterećenjem, a zatim veze s T3 Codeom.",
+      "caption": "Kapacitet pokazuje koliko svaki stroj izvršava i zašto neki ne prima posao."
+    }
+  },
+  "availability": {
+    "title": "Postavite kada stroj radi i koliko",
+    "intro": "Otvorite stroj sa stranice <strong>Strojevi</strong> i odaberite karticu <strong>Dostupnost</strong>. Promjene se spremaju čim ih napravite.",
+    "steps": [
+      "Pod <strong>Kakav je ovo stroj</strong> odaberite <strong>Osobno računalo</strong> (vlasnikov je rad na prvom mjestu) ili <strong>Timski stroj</strong> (namijenjen radu tima; zadaci najprije idu ovamo).",
+      "Pod <strong>Programske sesije</strong>, <strong>Agenti ovdje smiju raditi na zadacima</strong> uključuje ili isključuje rad na zadacima.",
+      "Pod <strong>Kada</strong> odaberite <strong>Bilo kada</strong>, <strong>Samo u ovim satima</strong> ili <strong>Izvan ovih sati</strong>, zatim označite dane te postavite vremena za svaki dan i <strong>Vremensku zonu</strong>. Da poslovno računalo koristite noću i vikendom, odaberite <strong>Izvan ovih sati</strong> i unesite svoje radno vrijeme.",
+      "Pod <strong>Koliko odjednom</strong> postavite <strong>Sesija odjednom</strong>: najveći broj programskih sesija koje smiju istodobno raditi na stroju, uključujući pomoćne.",
+      "Na osobnom računalu uključite <strong>Posudi timu</strong> kako bi se timski zadaci na njemu mogli izvršavati u gore navedenim satima.",
+      "Pod <strong>Buildovi</strong>, <strong>Buildovi se smiju pokretati na ovom stroju</strong> i njegovi zasebni sati određuju smiju li se ondje izvršavati timski buildovi i testovi."
+    ],
+    "rules": "Kada sati završe, ništa novo ne počinje; posao koji već traje dovršava se. Pokretanje iznad ograničenja <strong>Sesija odjednom</strong> odbija se, pa se stroj ne može preopteretiti. Posuđivanje nikada ne blokira vaš vlastiti rad. Ove postavke može mijenjati samo osoba koja je povezala računalo, netko s administratorskim pristupom računalu ili, za timski stroj, administrator tima.",
+    "figure": {
+      "alt": "Kartica Dostupnost jednog računala: odabrano je osobno računalo, programske sesije uključene su izvan razdoblja od ponedjeljka do petka od 08:00 do 18:00 u zoni Europe/Prague, dvije sesije odjednom, Posudi timu je isključeno, buildovi su isključeni.",
+      "caption": "Osobno računalo koje prima programske sesije izvan radnog vremena, po dvije istodobno."
+    }
+  },
+  "pause": {
+    "title": "Pauzirajte sav rad na stroju",
+    "intro": "Upotrijebite ovo kada stroj mora odmah stati: trebate ga natrag, nešto pođe po zlu ili ga namjeravate preseliti.",
+    "steps": [
+      "Otvorite stroj sa stranice <strong>Strojevi</strong>.",
+      "Pritisnite <strong>Pauziraj sav rad</strong> na vrhu i odaberite <strong>Na 1 sat</strong>, <strong>Do sutra u 08:00</strong> ili <strong>Dok ne nastavim</strong>.",
+      "Koraci koji se izvršavaju staju. Sesije i njihove mape ostaju sačuvane. Stranica navodi tko je pauzirao stroj i do kada, na primjer „Marta je pauzirala sav rad na ovom stroju do 7. 12. 2026. u 11:00.”, stroj na stranici Strojevi prikazuje <strong>Pauzirano</strong>, a njegovi zadaci na stranici Rad prikazuju <strong>Pauzirano</strong>.",
+      "Za nastavak pritisnite <strong>Nastavi rad</strong>. Vremenski ograničena pauza završava i sama."
+    ],
+    "rules": "Stroj može pauzirati svatko tko smije mijenjati njegovu dostupnost. Ova je pauza odvojena od opcije <strong>Pauziraj</strong> u vlastitom izborniku Nessie Computera na računalu, koju Dev prikazuje kao <strong>Pauzirano na računalu</strong>, i od opcije <strong>Isključi privremeno</strong> u Admin › Računala, prikazane kao <strong>Isključeno</strong>.",
+    "figure": {
+      "alt": "Stranica stroja s obaviješću da je Marta pauzirala sav rad na njemu do 7. 12. 2026. u 11:00, da su koraci koji su se izvršavali zaustavljeni, a sesije sačuvane, te gumb Nastavi rad.",
+      "caption": "Pauzirani stroj navodi tko ga je pauzirao i do kada."
+    },
+    "agents": "Agent uvijek može pauzirati programsku sesiju koju je sam pokrenuo. Da agentu dopustite pauziranje i nastavljanje cijelog rada na stroju, otvorite računalo u <strong>Admin › Računala</strong>, odaberite karticu <strong>Agenti</strong> i uz tog agenta uključite <strong>Smije pauzirati sav rad</strong>. Prekidač se pojavljuje kada agent smije koristiti računalo."
+  },
+  "connect": {
+    "title": "Povežite T3 Code",
+    "intro": "Svaki programer to radi jednom za vlastiti T3 Code. Trebate T3 Code instaliran i prijavljen na svom stroju te taj stroj povezan s Nessiejem pomoću Nessie Computera.",
+    "steps": [
+      "U T3 Codeu na tom stroju otvorite <strong>Postavke → Dijeljenje i pristup</strong> i uključite <strong>T3 Connect</strong>, kako bi Nessie mogao doći do njega preko interneta. Na hostu s naredbenim retkom pokrenite <code>t3 up</code> i odaberite T3 Connect.",
+      "Kopirajte adresu okruženja: u T3 Codeu, <strong>Postavke → Okruženja</strong>, otvorite izbornik okruženja i odaberite <strong>Kopiraj MCP URL</strong>. Nessieju treba dio s hostom, bez <code>https://</code> i <code>/mcp</code>.",
+      "U Nessieju otvorite <strong>Dev → Strojevi</strong> i pritisnite <strong>Poveži T3 Code</strong> u odjeljku <strong>T3 Code</strong>. Otvara se T3 Code u <strong>Admin › Aplikacije i veze</strong>. Unesite host i povežite se.",
+      "T3 Code otvara stranicu za prijavu na kojoj je naveden Nessie. Odobrite kodom za uparivanje iz <strong>Postavke → Dijeljenje i pristup</strong> ili iz preglednika koji je već prijavljen u T3 Code. Odaberite <strong>Pod nadzorom</strong> ili način s više pristupa: <strong>Samo za čitanje</strong> ne dopušta Nessieju pokretanje niti.",
+      "Natrag u <strong>Dev → Strojevi</strong>, odjeljak T3 Code kaže da je vaš T3 Code povezan, ali ga Dev još ne koristi. Pritisnite <strong>Koristi za Dev</strong>.",
+      "Pod <strong>Radi na</strong> odaberite računalo na kojem radi T3 Code. Sati, ograničenje sesija i pauza tog računala tada vrijede za niti koje agenti ondje pokreću.",
+      "Odaberite koji ga agenti smiju koristiti: u <strong>Admin › Aplikacije i veze</strong> otvorite svoj T3 Code i uključite agente pod <strong>Agenti s pristupom</strong>. Odjeljak T3 Code na stranici Strojevi zatim ih navodi."
+    ],
+    "states": "Stupac <strong>Veza</strong> prikazuje <strong>Povezano</strong>, <strong>Ne odgovara</strong> (provjerite radi li T3 Code na tom stroju) ili <strong>Odjavljeno</strong> (ponovno ga povežite). Prijava Nessieja u T3 Codeu traje 30 dana; nakon toga ga ponovno povežite. Pristup Nessieja možete opozvati u T3 Codeu pod <strong>Postavke → Dijeljenje i pristup</strong>.",
+    "who": "Samo vi vidite projekte svog T3 Codea i možete mijenjati gdje radi. Ostali u timu vide je li povezan i koji ga agenti smiju koristiti.",
+    "agentPicks": "To je sve što agentu treba. Vidi na kojim računalima radi vaš T3 Code i projekte u njemu te sam bira projekt za svaki zadatak; ne unosite mu ni projekt ni adresu."
+  },
+  "words": {
+    "title": "Što riječi znače",
+    "headers": {
+      "word": "Na zaslonu",
+      "meaning": "Što znači"
+    },
+    "rows": [
+      {
+        "word": "Čeka početak",
+        "meaning": "Nijedna sesija još ne radi na zadatku. Redak ispod kaže zašto: <strong>U redu čekanja</strong>, <strong>Čeka stroj</strong>, <strong>Čeka nečiji odgovor</strong> ili što priječi njegov stroj da ga preuzme, na primjer <strong>Nema slobodnog mjesta na njegovu stroju</strong>."
+      },
+      {
+        "word": "U tijeku",
+        "meaning": "Sesija radi na zadatku."
+      },
+      {
+        "word": "Trebaju vas",
+        "meaning": "Sesija čeka odgovor koji samo vi možete dati: <strong>Treba odobrenje</strong>, <strong>Ima pitanje</strong> ili <strong>Traži tajni podatak</strong>."
+      },
+      {
+        "word": "Na pregledu",
+        "meaning": "Sesija pregleda provjerava rad ili je zadatak na pregledu na svojoj ploči."
+      },
+      {
+        "word": "Provjere prije spajanja",
+        "meaning": "Otvoren je pull request ili je <strong>Spojeno; čeka da se označi dovršenim</strong>."
+      },
+      {
+        "word": "Pauzirano",
+        "meaning": "Sav rad na stroju zadatka je pauziran."
+      },
+      {
+        "word": "Blokirano",
+        "meaning": "Nešto je zaustavilo rad: <strong>Sesija nije uspjela</strong>, <strong>Rad nije uspio</strong>, <strong>Provjere pull requesta ne prolaze</strong> ili <strong>Spajanje je na čekanju</strong>."
+      },
+      {
+        "word": "Dovršeno",
+        "meaning": "Razvoj zadatka je završen ili je zadatak <strong>Otkazan</strong>."
+      },
+      {
+        "word": "Nema slobodnog mjesta",
+        "meaning": "Stroj već izvršava onoliko sesija koliko dopušta <strong>Sesija odjednom</strong>."
+      },
+      {
+        "word": "Izvan svojih sati",
+        "meaning": "Sati dostupnosti stroja sada ne dopuštaju novi posao. Vrijeme pokraj kaže kada se to mijenja."
+      },
+      {
+        "word": "Nije posuđeno timu",
+        "meaning": "Osobno računalo čiji vlasnik nije uključio <strong>Posudi timu</strong>."
+      },
+      {
+        "word": "Pogrešna platforma",
+        "meaning": "Zadatak treba platformu drukčiju od platforme ovog stroja."
+      },
+      {
+        "word": "Sav rad je pauziran",
+        "meaning": "Netko je na stroju pritisnuo <strong>Pauziraj sav rad</strong>."
+      },
+      {
+        "word": "Pauzirano na računalu",
+        "meaning": "Vlasnik je pauzirao Nessie Computer na samom stroju."
+      },
+      {
+        "word": "Isključeno",
+        "meaning": "Računalo je isključeno u Admin › Računala."
+      },
+      {
+        "word": "Izvan mreže",
+        "meaning": "Računalo spava ili Nessie Computer nije pokrenut."
+      },
+      {
+        "word": "Agent ga ne može koristiti",
+        "meaning": "Agentu nije dodijeljen ovaj stroj. Uključite ga na kartici <strong>Agenti</strong> tog računala u Admin › Računala."
+      },
+      {
+        "word": "Odabran je drugi stroj",
+        "meaning": "Zadatak je pod <strong>Gdje se izvršava</strong> postavljen da se izvršava samo na drugom stroju."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je znati",
+    "items": [
+      "<strong>Svaki je tim zaseban.</strong> Dev prikazuje samo zadatke, strojeve i veze s T3 Codeom odabranog tima.",
+      "<strong>Tko vidi zapisnik sesije.</strong> Svatko tko može čitati zadatak može čitati zapisnike sesija T3 Codea koje rade na njemu.",
+      "<strong>Osobna računala ostaju privatna.</strong> Drugi vide kapacitet osobnog računala, ali ne i što se na njemu izvodi.",
+      "<strong>Ograničenje je čvrsto.</strong> Agenti na stroju ne mogu pokrenuti više sesija nego što dopušta <strong>Sesija odjednom</strong>, što god odlučili.",
+      "<strong>Posao se ne seli sam.</strong> Kada se stroj oslobodi, Nessie mu još ne dodjeljuje automatski sljedeći zadatak na čekanju; agent počinje raditi kada sljedeći put pogleda zadatak.",
+      "<strong>Potrošnja i troškovi</strong> iz T3 Codea ne prikazuju se u Nessieju. Kvota koju Nessie Computer očitava iz vaših programskih aplikacija nalazi se pod <strong>Opterećenje uživo</strong>."
+    ],
+    "more": "Za postavljanje agenata i tijekova rada za zadatke pogledajte <development>Razvoj</development>. Za sama računala pogledajte <computers>Nessie Computer</computers>."
+  }
+}

@@ -84,18 +84,18 @@
   },
   "direct": {
     "title": "Kellem aġent maqsum waħdek",
-    "intro": "Il-konversazzjoni tiegħek stess ma’ aġent maqsum, miftuħa b’<strong>Iftaħ il-konversazzjoni</strong> fuq il-paġna tiegħu, hija privata għalik. Hemm l-aġent jista’ juża dak li tista’ tuża int stess, basta kull ma jaqra privat hemm ġej minnek.",
+    "intro": "Il-konversazzjoni tiegħek stess ma’ aġent maqsum, miftuħa b’<strong>Iftaħ il-konversazzjoni</strong> fuq il-paġna tiegħu, hija privata għalik. Hemm l-aġent jista’ juża kull ma tista’ taqra int stess, anki meta titolbu jikteb f’post li jaqrawh oħrajn, basta int ukoll tara dak il-post.",
     "items": [
       "<strong>Riċerka.</strong> Jista’ jibda riċerka minn dak li kitbet, jekk jista’ jagħmel riċerka. Dawk biss li jistgħu jaqraw dak li fuqu kienet ibbażata r-riċerka jistgħu jaqraw ir-rapport.",
-      "<strong>Rekords tal-klijenti.</strong> Jekk jista’ juża r-rekords tal-klijenti, jaqrahom bħalek u jista’ jaħżen għalik monitoraġġ fuq rekord. Ibiddel rekord biss meta tkun talbet eżattament dik il-bidla.",
-      "<strong>Dokumenti, tikketti u passi li jmiss.</strong> Meta titlob eżattament dan, jista’ jikkummenta fuq dokument, joħloq jew jaġġorna tikketta, iżid pass li jmiss ta’ klijent jew iħejji messaġġi fl-Outbox."
+      "<strong>Rekords tal-klijenti.</strong> Jekk jista’ juża r-rekords tal-klijenti, jaqrahom bħalek u jista’ jaħżen għalik monitoraġġ fuq rekord. Meta titlob, jista’ jibdel rekord billi juża kull ma tista’ taqra int stess.",
+      "<strong>Dokumenti, tikketti u passi li jmiss.</strong> Meta titlob, jista’ jikkummenta fuq dokument, joħloq jew jaġġorna tikketta, iżid pass li jmiss ta’ klijent jew iħejji messaġġi fl-Outbox."
     ],
     "notes": [
       "Dak li l-aġent jikteb hemm huwa tiegħek sakemm taqsmu. Abbozz jew rapport magħmul mill-konversazzjoni tiegħek tista’ taqrah int, mhux il-bqija tat-tim.",
-      "Minn hemm ma jibgħatx email. Ibgħatha int, jew itlob lill-aġent fil-konversazzjoni ta’ proġett.",
+      "Email li jikteb hemm tintbagħat biss wara li persuna tapprovaha.",
       "Minn hemm ma jużax il-browser tat-tim.",
       "Skeda li jagħmel hemm tirrapporta lura f’dik il-konversazzjoni.",
-      "F’kanal privat jew konversazzjoni ta’ grupp, kliem privat ta’ xi ħadd ieħor jista’ jkun fil-ġirja. Allura l-aġent iżommu fejn inkiteb, u dak ta’ fuq ma japplikax."
+      "F’kanal privat jew konversazzjoni ta’ grupp, l-aġent jaħdem bl-istess mod għal kull min jitolbu: juża dak li dik il-persuna tista’ taqra, inkluż dak li kitbu oħrajn hemm. Ir-riċerka hija l-eċċezzjoni: tibda biss minn dak li kitbet il-persuna stess li qed titlob."
     ]
   },
   "handoffs": {

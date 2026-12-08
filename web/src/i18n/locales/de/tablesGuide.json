@@ -118,8 +118,8 @@
       "text": [
         "Fragen Sie einen Agenten in einer beliebigen Unterhaltung, zum Beispiel „Geh die Tabelle Standorte durch und finde die ohne E-Mail.“ Ein Agent kann Tabellen auflisten und beschreiben, filtern, zählen und zusammenfassen, Tabellen anlegen, Spalten hinzufügen und ändern sowie Zeilen hinzufügen, ändern und löschen. Er kann seine Arbeitsnotizen in der Tabelle führen, etwa was er geprüft hat und wann, damit der nächste Lauf dort weitermacht, wo dieser aufgehört hat.",
         "Ein Agent braucht <strong>Tabellen</strong> eingeschaltet in seinen Werkzeugen: <strong>Agenten</strong> → der Agent → <strong>Erweitert</strong> → <strong>Zugriff</strong>. Siehe <agents>Agenten</agents>. Wenn ein Agent an einer Tabelle arbeitet, die Sie geöffnet haben, zeigt eine Zeile über dem Raster das an, mit <strong>Änderungen ansehen</strong>.",
-        "Ein Agent kann nichts in eine Tabelle kopieren, das nicht alle lesen dürfen, die die Tabelle sehen können. Er kann zum Beispiel keine Zeilen aus einem Dokument eines geschützten Projekts in eine Tabelle legen, die das ganze Team sieht. Wer diese Quelle lesen darf, kann die Zeilen selbst hinzufügen.",
-        "Ein Agent, der in einer öffentlichen Unterhaltung eines Projekts arbeitet, kann in die Tabellen dieses Projekts schreiben. In einer privaten Unterhaltung kann er das nicht, weil nicht alle, die die Tabelle sehen, diese Unterhaltung lesen dürfen.",
+        "Wenn Sie einen Agenten um etwas bitten, kann er verwenden, was Sie selbst lesen können. Er kann Zeilen aus einem Dokument eines geschützten Projekts oder aus einer privaten Unterhaltung, an der Sie teilnehmen, in eine Tabelle legen, die Sie sehen, so wie Sie sie selbst hinzufügen könnten.",
+        "Bei einem Zeitplan oder einem anderen automatischen Lauf bittet niemand darum, daher legt der Agent in eine Tabelle nur, was alle lesen dürfen, die die Tabelle sehen.",
         "KI-Programme, die Sie mit Nessie verbinden, etwa ChatGPT oder Claude, erhalten dieselben Tabellen-Werkzeuge über <mcp>Nessies MCP-Server</mcp>, mit Ihrem Zugriff."
       ]
     },

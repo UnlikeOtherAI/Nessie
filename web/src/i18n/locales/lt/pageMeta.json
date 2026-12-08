@@ -210,12 +210,17 @@
     "development": {
       "navLabel": "Programinės įrangos kūrimas",
       "title": "Programinės įrangos kūrimas su CTO agentu ir jūsų kompiuteriais",
-      "summary": "Agentas parengia užduotis ir jas įgyvendina jūsų kompiuteriuose naudodamas Claude Code arba Codex; kiekvieną kodavimo sesiją atsakote iš „Dev“."
+      "summary": "Agentas rašo užduotis ir kuria jas jūsų mašinose per T3 Code arba Nessie Computer, o Dev seka kiekvieną užduotį, pirmiausia tas, kurioms reikia jūsų."
     },
     "developmentGuide": {
       "navLabel": "Kūrimas",
       "title": "Kūrimas",
-      "summary": "Nustatykite CTO agentą, siųskite užduotis į kompiuterius ir stebėkite bei atsakykite į kodavimo sesijas skiltyje „Dev“."
+      "summary": "Nustatykite CTO agentą, siųskite užduotis į kompiuterius, sekite darbą ir atsakykite skiltyje „Dev“ bei T3 Code."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: užduotys, kodavimo seansai ir mašinos",
+      "summary": "Sekite agentų kuriamas užduotis, skaitykite, ką padarė kiekvienas kodavimo seansas, ir spręskite, kur vyksta darbas ir kiek jo priima kiekviena mašina."
     },
     "localAi": {
       "navLabel": "Jūsų DI modeliai",

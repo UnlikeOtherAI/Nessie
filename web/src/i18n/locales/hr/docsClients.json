@@ -285,7 +285,8 @@
       "Za Apple Messages for Business otvorite razgovor s klijentom i napišite odgovor. Pripremite ga u izlaznoj pošti kako bi ga kolega pregledao prije slanja."
     ],
     "after": [
-      "Poruka koja ne traži odgovor, primjerice zahvala, može se označiti s <strong>Nije potreban odgovor</strong> iz njezina izbornika, pa razgovor prestaje ubrajati kao čekanje."
+      "Poruka koja ne traži odgovor, primjerice zahvala, može se označiti s <strong>Nije potreban odgovor</strong> iz njezina izbornika, pa razgovor prestaje ubrajati kao čekanje.",
+      "Prva poruka poslana iz odjeljka <strong>Odlazna pošta</strong> čeka u odjeljku <strong>Odlazna pošta</strong> › <strong>Poslano</strong>; kada klijent odgovori, razgovor se pojavljuje u odjeljku <strong>Sandučić</strong>."
     ],
     "figure": {
       "alt": "Facebook razgovor u sandučiću Clients nakon Preuzmi razgovor, s Nastavi automatske odgovore iznad poruka i poljem za odgovor ispod.",

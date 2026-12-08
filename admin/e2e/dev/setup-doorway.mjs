@@ -8,9 +8,9 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 
 /**
  * Dev for a reader with nothing connected (docs/standards/setup-flows.md):
- * the dashboard and Failing CI each show one doorway that names the place the
- * thing is set up in, drawn in the page's own type, and the menu holds no
- * session sections. Pictures at 1280 and 390 px.
+ * Work, Machines and Failing CI each show one doorway that names the place
+ * the thing is set up in, drawn in the page's own type, and the menu holds no
+ * ticket or session sections. Pictures at 1280 and 390 px.
  *
  * `SETUP_DOORWAY_BASELINE=1` only photographs, for the revision before the
  * doorway existed.
@@ -32,18 +32,24 @@ try {
     const main = page.locator('main')
     const menu = page.getByRole('navigation', { name: 'Dev' })
 
-    // The phone's root is the menu; the dashboard is one tap in.
+    // The phone's root is the menu; Work is one tap in.
     await page.goto(fixture(''), { timeout: 120_000 })
-    await menu.getByText('No computer is connected yet.').waitFor({ timeout: 120_000 })
+    await menu.getByTestId('dev-work').waitFor({ timeout: 120_000 })
     if (!baseline) {
       assert.equal(await menu.getByRole('button', { name: 'Working', exact: true }).count(), 0,
         'no session sections without a computer')
-      assert.equal(await menu.getByTestId('dev-dashboard').count(), 1)
-      assert.equal(await menu.getByTestId('dev-failing-ci').count(), 1)
+      const headers = await menu.locator('[data-menu-item="header"]')
+        .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-menu-label')))
+      for (const header of ['Needs you', 'Tickets in progress', 'Working', 'Settled']) {
+        assert(!headers.includes(header), `no ${header} section without a computer`)
+      }
+      for (const id of ['dev-work', 'dev-machines', 'dev-failing-ci']) {
+        assert.equal(await menu.getByTestId(id).count(), 1)
+      }
     }
     if (width === 390) {
       await capture('menu')
-      await menu.getByTestId('dev-dashboard').click()
+      await menu.getByTestId('dev-work').click()
     }
     if (baseline) {
       await main.getByRole('button', { name: 'Connect a computer', exact: true }).waitFor()
@@ -70,6 +76,13 @@ try {
       assert(Math.abs((box.x + box.width / 2) - (frame.x + frame.width / 2)) < 2, 'the doorway is centred')
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no horizontal overflow')
       await capture('dashboard')
+      // Machines says the same, in the same doorway, and offers no empty monitor.
+      if (width === 390) await main.getByRole('button', { name: /Back/ }).first().click()
+      await menu.getByTestId('dev-machines').click()
+      await page.locator('main[data-fixture-path="/dev/machines"]').waitFor()
+      await doorway.getByRole('heading', { name: 'Connect a computer to use Dev', exact: true }).waitFor()
+      assert.equal(await main.getByTestId('computers-dashboard').count(), 0, 'no empty monitor on Machines')
+      await capture('machines')
       await doorway.getByRole('button', { name: 'Set up in Admin › Computers', exact: true }).click()
       await page.locator('main[data-fixture-path="/admin/computers"]').waitFor()
       assert.equal(await main.getAttribute('data-fixture-search'), '', 'the doorway opens the home, not a second flow')

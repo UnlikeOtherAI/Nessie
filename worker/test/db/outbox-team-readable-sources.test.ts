@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { withOutreachAgent } from './outreach-agent-fixture.js'
 import { createConsumedSourceSink } from '../../src/run/execute/disclosure-basis.js'
-import { teamAudienceBeyondTeamReadable } from '../../src/run/execute/crm-write-disclosure.js'
+import { teamAudienceBeyondTeamReadable } from '../../src/run/execute/team-audience.js'
 import {
   assertOutboxSourcesShareable, runClientsMessagePrepareTool,
 } from '../../src/run/pa-tools/clients-outbox-tool.js'

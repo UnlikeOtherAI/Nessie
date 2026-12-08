@@ -84,18 +84,18 @@
   },
   "direct": {
     "title": "Rozmawiaj ze wspólnym agentem sam",
-    "intro": "Twoja własna rozmowa ze wspólnym agentem, otwierana przyciskiem <strong>Otwórz rozmowę</strong> na jego stronie, jest prywatna. Agent może w niej korzystać z tego, z czego sam możesz korzystać, o ile wszystko prywatne, co tam przeczytał, pochodzi od ciebie.",
+    "intro": "Twoja własna rozmowa ze wspólnym agentem, otwierana przyciskiem <strong>Otwórz rozmowę</strong> na jego stronie, jest prywatna. Agent może w niej korzystać ze wszystkiego, co sam możesz odczytać, także gdy prosisz go, by pisał tam, gdzie czytają inni, o ile ty też widzisz to miejsce.",
     "items": [
       "<strong>Badania.</strong> Może rozpocząć badanie na podstawie tego, co napisałeś, jeśli wolno mu prowadzić badania. Raport mogą czytać tylko osoby, które mogą czytać to, na czym badanie się opierało.",
-      "<strong>Rekordy klientów.</strong> Jeśli wolno mu korzystać z rekordów klientów, czyta je jako ty i może zapisać dla ciebie obserwowanie rekordu. Rekord zmienia tylko wtedy, gdy poprosiłeś dokładnie o tę zmianę.",
-      "<strong>Dokumenty, zgłoszenia i następne kroki.</strong> Gdy poprosisz dokładnie o to, może skomentować dokument, utworzyć lub zaktualizować zgłoszenie, dodać następny krok klienta albo przygotować wiadomości w Skrzynce wychodzącej."
+      "<strong>Rekordy klientów.</strong> Jeśli wolno mu korzystać z rekordów klientów, czyta je jako ty i może zapisać dla ciebie obserwowanie rekordu. Gdy o to poprosisz, może zmienić rekord, korzystając ze wszystkiego, co sam możesz odczytać.",
+      "<strong>Dokumenty, zgłoszenia i następne kroki.</strong> Gdy o to poprosisz, może skomentować dokument, utworzyć lub zaktualizować zgłoszenie, dodać następny krok klienta albo przygotować wiadomości w Skrzynce wychodzącej."
     ],
     "notes": [
       "To, co agent tam napisze, jest twoje, dopóki tego nie udostępnisz. Szkic lub raport powstały z twojej rozmowy czytasz ty, a nie reszta zespołu.",
-      "Nie wysyła stamtąd e-maili. Wyślij je sam albo poproś agenta w rozmowie projektu.",
+      "E-mail, który tam napisze, zostanie wysłany dopiero po zatwierdzeniu przez osobę.",
       "Nie korzysta stamtąd z przeglądarki zespołu.",
       "Harmonogram, który tam utworzy, zgłasza wyniki z powrotem do tej rozmowy.",
-      "W kanale prywatnym lub rozmowie grupowej w uruchomieniu mogą znaleźć się cudze prywatne słowa. Agent zostawia je wtedy tam, gdzie zostały napisane, a powyższe nie obowiązuje."
+      "W kanale prywatnym lub rozmowie grupowej agent działa tak samo dla każdego, kto o coś prosi: korzysta z tego, co ta osoba może odczytać, także z tego, co napisali tam inni. Wyjątkiem jest badanie: zaczyna się tylko od tego, co osoba prosząca napisała sama."
     ]
   },
   "handoffs": {

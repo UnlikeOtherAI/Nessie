@@ -47,6 +47,7 @@ export const createInlineWorkerExecutor = (input: {
   agent: ProductAgentIdentity
   conversation?: DelegateExecuteContext['conversation']
   refreshProductAccess?: DelegateExecuteContext['refreshProductAccess']
+  model?: string | null
   contextWindowTokens?: number | null
   outputReserveTokens?: number | null
   authorize: (names: ReadonlySet<string>) => DelegateExecuteContext['authorizeSubAgentTool']
@@ -85,6 +86,7 @@ export const createInlineWorkerExecutor = (input: {
     refreshProductAccess: input.refreshProductAccess,
     selectedOperationIds: input.selectedOperationIds,
     workerContext,
+    model: input.model,
     contextWindowTokens: input.contextWindowTokens,
     outputReserveTokens: input.outputReserveTokens,
     signal,
@@ -189,6 +191,7 @@ export const createInlineWorkerExecutor = (input: {
         agent: input.agent,
         conversation: input.conversation,
         workerContext,
+        model: input.model,
         contextWindowTokens: input.contextWindowTokens,
         outputReserveTokens: input.outputReserveTokens,
         signal,

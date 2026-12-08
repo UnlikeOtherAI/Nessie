@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "title": "Dev follows the tickets being developed and the machines they run on",
+  "changes": [
+    "Dev now opens on Work: the tickets agents are developing, with the ones that need you first, each with its stage, the sessions working on it and its pull request.",
+    "Each ticket on Work and in Dev's menu says why it is at its stage, for example No free slot on its machine, A session failed, Pull request checks fail or Waiting for a machine.",
+    "A ticket's own page in Dev lists its coding sessions, what happened, and a notice with Answer in T3 Code or Answer it when a session waits for you.",
+    "A T3 Code session's log can be read in Dev. It is read-only: answer or steer the session in T3 Code with Open in T3 Code.",
+    "Each developer can connect their own T3 Code from Dev › Machines, choose the computer it runs on and choose which agents may start threads for tickets in it. An agent then picks the T3 Code project for each ticket itself.",
+    "Machines shows each machine's coding sessions in use, whether it takes builds, its load, and why it is not taking work. Load is read while the page is open, and a machine that has not reported for 30 seconds shows No reading.",
+    "A machine's Availability tab sets whether it is a personal computer or a team machine, when it takes coding sessions and builds, how many sessions may run at once, and whether a personal computer is lent to the team.",
+    "A start beyond a machine's session limit is refused, and agents start work only on a machine that can take it.",
+    "Where it runs on a ticket's page lets people who can edit the board require a platform or choose one machine, and shows why each machine cannot take it now. When one machine is chosen, the others say Another machine is chosen.",
+    "Pause all work stops running steps on a machine for an hour, until 08:00 tomorrow or until someone resumes it; sessions and their folders are kept. The machine's page says in one sentence who paused it and until when.",
+    "An agent can pause a coding session it started. To let an agent pause and resume all work on a computer, switch on May pause all work beside it on the computer's Agents tab in Admin › Computers.",
+    "The Development docs gain a Dev guide, including what T3 Code is and how to connect it."
+  ]
+}

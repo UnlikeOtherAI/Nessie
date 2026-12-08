@@ -420,13 +420,8 @@ CRM administration; record writes keep native policy, authority/schema/record
 versions and source-disclosure guards. Product DTO reads conservatively add
 the requesting person's private basis because they do not retain every native
 visibility marker. That basis cannot be silently treated as team-public.
-An explicit live request may authorize a single structured record write, or a
-typed Hours field definition/update, from the person's own private sources.
-The worker judges the original human request against the exact proposed action
-after the ordinary registry, policy and human-approval gates. Unknown or other
-private authors, delegated triggers, unattended runs and unrelated private
-scopes refuse before that judgement. The exception carries scalars and typed
-opening hours; it does not export attached files or arbitrary JSON documents.
+What the team reads may hold it only on
+[requester authority](disclosure-boundaries/requester-authority.md) (below).
 
 ### Reads
 
@@ -461,33 +456,27 @@ keeps stamping `user:<person>`, so a reply built from it stays restricted in a
 room with other readers. A customer's wake and an untrusted event's wake never
 hold the read.
 
-Authorization is a non-serializable, one-use worker capability, expiring after
-30 seconds on a monotonic clock. It binds the original human request and
-running invocation, selected team/DeepCRM authority, actor and UOA request,
-tool call, operation, values, authority/schema/record revisions and full current
-source basis. Immediately before API dispatch it rechecks the original raw
-human author/content and non-deletion, invocation, authority and unchanged
-call/source binding. It also calls the context controller's current-receipt
-capture/admission, which revalidates retained message/document access and
-versions through `authorizeContextSources`. Canonical `clients_crm_read` resolves
-the native object schema and, for updates, the permitted record display name,
-id and current revision. Those server-read facts enter the judgement and are
-read and compared again on consumption. A model-supplied target label cannot
-substitute for that anchor; a revoked read grant closes the write path too.
-The API still rechecks live human authority and native policy/conflicts. No
-general team-write exemption, message-sharing flag or durable grant is minted.
-The same one-use exact-request/source proof covers canonical template, outreach
-preparation/settings and reviewed profile writes. It resolves each family's
-current target through that family's canonical read grant, then compares it
-again at dispatch. Templates/settings require no CRM binding. Template wording
-and HTML retain their canonical limits rather than the photo-write scalar or
-16 KiB proposal cap. Profile actions still consume their exact per-call human
-approval before this proof; internal native self-confirmation remains refused.
-Batch cancellation binds the batch identity/revision, without unrelated
-delivery counts, recipient progress or provider timestamps. Canonical service
-permissions and customer Send/Resume decisions remain separate. Missing target
-read grants, changed evidence or a failed/oversized model judgement refuse;
-this mechanism grants no future or general sharing permission.
+**What a team-read write may hold.** A CRM record, schema or profile write,
+outreach and template management, an email account's settings and
+`clients_workspace_change` save what the team reads, with no disclosure basis
+of their own. So `runClientsManagementTool` asks
+[requester authority](disclosure-boundaries/requester-authority.md)
+(`assertRunWriteReleasable`) before dispatch: what the run read must be the
+team's to read, or the person whose live turn the run serves must be in the
+team and able to read every other source right now, read again with their
+live entitlements. Their own record reads (`user:<person>`), their direct
+conversation with the agent and anything else they can open pass; another
+person's material, a room they are not in, or a run nobody's own turn is open
+in (a replay, a delegated child) refuse, naming the kind of source, and
+nothing reaches the API. Who wrote the private sources and what a model makes
+of the request do not enter it. The Personal Assistant's own conversation
+stays its owner's. Each release and refusal is audited as
+`disclosure.write_release`. A person's own record watch is not a team write.
+The API still rechecks live human authority, native policy, conflicts and the
+authority/schema/record revisions the call names. Schema and profile writes
+still consume their exact per-call human approval first; internal native
+self-confirmation remains refused, and customer Send/Resume decisions remain
+separate. No message-sharing flag or durable grant is minted.
 
 Advanced profile setup remains machine-only and deliberate.
 `clients_crm_profile_read` reads catalogue/status/review; the separately approved

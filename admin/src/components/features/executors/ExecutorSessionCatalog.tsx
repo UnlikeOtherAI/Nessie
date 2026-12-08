@@ -43,11 +43,7 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
       items={SOURCES.map(value => ({ value, label: t(`catalog.sources.${value}`) }))}
       onChange={setSource} value={source} />
   if (sidebar) return <div className="flex min-h-0 flex-1 flex-col" data-session-catalog="sidebar">
-    <div className="p-3">{filter}</div>
     <SessionCatalogSidebar host={sidebar} sections={list.sections} tasks={list.tasks} query={list.query} now={now}
-      renderT3={section => <Suspense fallback={<p>{t('sessions.loading')}</p>}>
-        <T3CatalogDirectory section={section} home="dev" compact />
-      </Suspense>}
       more={list.hasMore ? { busy: list.loadingMore, onPress: list.loadMore } : undefined} />
   </div>
   const devGroups = home === 'dev' ? groupDevTasks(list.tasks) : null

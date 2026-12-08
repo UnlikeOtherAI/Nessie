@@ -205,12 +205,17 @@
     "development": {
       "navLabel": "Ohjelmistokehitys",
       "title": "Ohjelmistokehitystä CTO-agentin ja omien tietokoneidesi avulla",
-      "summary": "Agentti luo tiketit ja toteuttaa niitä tietokoneillasi Claude Coden tai Codexin avulla. Vastaat jokaiseen koodausistuntoon Devissä."
+      "summary": "Agentti kirjoittaa tiketit ja kehittää ne omilla koneillasi T3 Coden tai Nessie Computerin kautta, ja Dev seuraa jokaista tikettiä, sinua tarvitsevat ensimmäisinä."
     },
     "developmentGuide": {
       "navLabel": "Kehitys",
       "title": "Kehitys",
-      "summary": "Ota CTO-agentti käyttöön, lähetä tikettejä tietokoneillesi sekä seuraa koodausistuntoja ja vastaa niihin Devissä."
+      "summary": "Ota CTO-agentti käyttöön, lähetä tikettejä tietokoneillesi sekä seuraa työtä ja vastaa siihen Devissä ja T3 Codessa."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: tiketit, koodausistunnot ja koneet",
+      "summary": "Seuraa tikettejä, joita agentit kehittävät, lue, mitä kukin koodausistunto teki, ja päätä, missä työ pyörii ja paljonko kukin kone ottaa."
     },
     "localAi": {
       "navLabel": "Omat tekoälymallit",

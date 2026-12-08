@@ -405,8 +405,10 @@ captured requester, UOA provenance, or disclosure basis.
 
 The same project-channel binding is re-read for every delegated ticket call.
 Content-bearing ticket, board, and checklist writes share
-`assertProjectWriteDestination`: they refuse material the run consumed from a
-scope the destination audience does not imply. Task-owned Checklist steps use
+`assertProjectWriteDestination`: material the run consumed beyond what the
+project's readers already read goes in only when the person asking can open
+the project and read it ([requester authority](disclosure-boundaries/requester-authority.md));
+a run with nobody asking is refused. Task-owned Checklist steps use
 only ticket entitlement and never read an agent's private to-dos or templates.
 The lendable set is `PEER_PROJECT_TOOL_IDS`; it now includes
 `ticket_labels_read`, `ticket_label_create`, `ticket_comment_list`,

@@ -4,7 +4,7 @@
     "agentHasNoComputer": "Nessie Computer를 사용하면 승인한 에이전트가 내가 제어하는 컴퓨터에서 제공한 폴더, 프로그램 및 AI를 사용할 수 있습니다.",
     "daemon": "작업을 수행할 머신에 설치하고 Nessie 팀에 연결하세요. 앱은 인터넷을 통해 Nessie로 나가는 연결을 만듭니다.",
     "isNot": "해당 머신에서 팀이 사용할 수 있는 것을 결정합니다. 작업에 필요한 폴더와 프로그램부터 시작하세요.",
-    "development": "컴퓨터에 코딩 작업을 맡기려면, 즉 에이전트가 가져가는 티켓이나 Dev에서 지켜보고 답하는 Claude Code 및 Codex 세션을 원한다면 <development>개발</development>을 참고하세요. 그 컴퓨터를 통해 에이전트가 AI를 사용하게 하려면, 즉 Codex, Claude Code 또는 여러분이 호스팅하는 모델을 사용하려면 <localModels>내 컴퓨터의 AI 모델</localModels>을 참고하세요.",
+    "development": "컴퓨터에 코딩 작업을 맡기려면(에이전트가 개발하고 여러분이 Dev에서 확인하는 티켓, 그리고 컴퓨터의 코딩 세션) <development>개발</development>을 보세요. 에이전트가 그 컴퓨터의 AI(Codex, Claude Code 또는 직접 호스팅하는 모델)를 쓰게 하려면 <localModels>내 컴퓨터의 AI 모델</localModels>을 보세요.",
     "owner": {
       "heading": "누가 컴퓨터를 사용할 수 있나",
       "intro": "컴퓨터는 그것을 연결한 사람의 것이며, 처음에는 그 사람만의 것입니다. 그 사람, 또는 그 사람이 관리자로 지정한 사람이 컴퓨터의 <strong>사람</strong> 탭에서 그 밖에 누가 사용할 수 있는지, 그리고 <strong>에이전트</strong> 탭에서 어떤 에이전트가 사용할 수 있는지 정합니다.",

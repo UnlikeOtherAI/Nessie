@@ -52,6 +52,11 @@
       "title": "Ein CRM und alle Kundenkanäle – gemeinsam mit Ihren Agenten",
       "summary": "Ein CRM für Menschen und Agenten mit Website-Chat, SMS, Facebook, Instagram, gemeinsamen Postfächern, Newslettern und sozialen Medien."
     },
+    "teamFinance": {
+      "navLabel": "Teamfinanzen",
+      "title": "Die Bücher des Teams mit Nessie Finanzen führen",
+      "summary": "Sehen Sie, was ein Kunde noch schuldet, finden Sie den Beleg zu einer Ausgabe und gleichen Sie die Bücher mit einem Kontoauszug ab."
+    },
     "employees": {
       "navLabel": "Digitale Mitarbeitende",
       "title": "Digitale Mitarbeitende in Ihrer eigenen Software",
@@ -205,12 +210,17 @@
     "development": {
       "navLabel": "Softwareentwicklung",
       "title": "Softwareentwicklung mit CTO-Agent und eigenen Computern",
-      "summary": "Ein Agent erstellt Tickets und setzt sie mit Claude Code oder Codex auf Ihren Computern um. Coding-Sitzungen beantworten Sie in Dev."
+      "summary": "Ein Agent schreibt die Tickets und entwickelt sie über T3 Code oder Nessie Computer auf Ihren Rechnern, und Dev verfolgt jedes Ticket – die, die auf Sie warten, zuerst."
     },
     "developmentGuide": {
       "navLabel": "Entwicklung",
       "title": "Entwicklung",
-      "summary": "Richten Sie den CTO-Agent ein, senden Sie Tickets an Ihre Computer und verfolgen sowie beantworten Sie Coding-Sitzungen in Dev."
+      "summary": "Richten Sie den CTO-Agent ein, senden Sie Tickets an Ihre Computer und verfolgen und beantworten Sie die Arbeit in Dev und T3 Code."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: Tickets, Coding-Sitzungen und Rechner",
+      "summary": "Verfolgen Sie die Tickets, die Agenten entwickeln, lesen Sie, was jede Coding-Sitzung getan hat, und entscheiden Sie, wo Arbeit läuft und wie viel jeder Rechner annimmt."
     },
     "localAi": {
       "navLabel": "Ihre eigenen KI-Modelle",

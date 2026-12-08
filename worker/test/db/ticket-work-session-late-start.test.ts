@@ -47,6 +47,7 @@ const withDispatchedStart = async (
     await seedLocalAppsExecutor(prisma, s.actorContext, { executorId, agentId: s.agentId,
       organizationId: s.organizationId, userId: s.editorId, mcpServers: ['coding-sessions'],
       codingSessions: { ...CODING_FACTS, existingSessions: true, ticketQuestions: true } })
+    await prisma.executor.update({ where: { id: executorId }, data: { devSettings: { lendToTeam: true } } })
     const task = await newTask(prisma, s)
     await move(prisma, s, task.id, s.columns.inProgress)
     await drainTicketJobs(prisma, s, new Set())

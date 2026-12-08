@@ -285,7 +285,8 @@
       "V Apple Messages for Business otevřete konverzaci se zákazníkem a napište odpověď. Pokud ji má před odesláním zkontrolovat kolega, připravte ji v poště k odeslání."
     ],
     "after": [
-      "Zprávu, která nevyžaduje odpověď, například poděkování, lze v její nabídce označit <strong>Odpověď není potřeba</strong>, takže konverzace přestane být počítána jako čekající."
+      "Zprávu, která nevyžaduje odpověď, například poděkování, lze v její nabídce označit <strong>Odpověď není potřeba</strong>, takže konverzace přestane být počítána jako čekající.",
+      "První zpráva odeslaná ze sekce <strong>K odeslání</strong> čeká v sekci <strong>K odeslání</strong> › <strong>Odeslané</strong>; jakmile zákazník odpoví, konverzace se objeví ve <strong>Schránce</strong>."
     ],
     "figure": {
       "alt": "Konverzace na Facebooku ve schránce Klientů po Převzít, s tlačítkem Obnovit automatické odpovědi nad zprávami a polem pro odpověď pod nimi.",

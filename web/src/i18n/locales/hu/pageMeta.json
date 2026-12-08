@@ -52,6 +52,11 @@
       "title": "CRM és minden ügyfélcsatorna az ügynökökkel közösen",
       "summary": "Egy CRM az embereknek és az ügynököknek, weboldali chattel, szöveges üzenetekkel, Facebookkal, Instagrammal, közös postafiókokkal, hírlevelekkel és közösségi médiával."
     },
+    "teamFinance": {
+      "navLabel": "Csapatpénzügyek",
+      "title": "Vezesse csapata könyveit a Nessie Finance-szel",
+      "summary": "Nézze meg, mennyit tartozik még az ügyfél, keresse meg a kiadáshoz tartozó bizonylatot, és egyeztesse a könyveket a banki kivonattal."
+    },
     "employees": {
       "navLabel": "Digitális munkatársak",
       "title": "Digitális munkatársak a saját szoftverében",
@@ -197,11 +202,6 @@
       "title": "Dokumentumok szinkronizálása a számítógépre",
       "summary": "Tartsa a csapata dokumentumainak másolatát a saját számítógépe egyik mappájában, kétirányú szinkronizálással."
     },
-    "teamFinance": {
-      "navLabel": "Csapatpénzügyek",
-      "title": "Vezesse csapata könyveit a Nessie Finance-szel",
-      "summary": "Nézze meg, mennyit tartozik még az ügyfél, keresse meg a kiadáshoz tartozó bizonylatot, és egyeztesse a könyveket a banki kivonattal."
-    },
     "sharedDocuments": {
       "navLabel": "Megosztott dokumentumok",
       "title": "Megosztott dokumentumok, amelyeken az ügynökei is dolgozhatnak",
@@ -210,12 +210,17 @@
     "development": {
       "navLabel": "Szoftverfejlesztés",
       "title": "Szoftverfejlesztés CTO-ügynökkel és saját számítógépekkel",
-      "summary": "Egy ügynök megírja és megvalósítja a feladatokat az Ön számítógépein Claude Code vagy Codex segítségével, Ön pedig a Dev felületén válaszolhat minden programozási munkamenetben."
+      "summary": "Egy ügynök megírja a jegyeket, és a saját gépein fejleszti őket a T3 Code-on vagy a Nessie Computeren keresztül, a Dev pedig minden jegyet követ, elöl az Önre várókat."
     },
     "developmentGuide": {
       "navLabel": "Fejlesztés",
       "title": "Fejlesztés",
-      "summary": "Állítsa be a CTO-ügynököt, küldjön feladatokat a számítógépeire, és kövesse a programozási munkameneteket és válaszoljon bennük a Dev felületén."
+      "summary": "Állítsa be a CTO-ügynököt, küldjön jegyeket a számítógépeire, és kövesse és válaszolja meg a munkát a Devben és a T3 Code-ban."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: jegyek, kódolási munkamenetek és gépek",
+      "summary": "Kövesse az ügynökök által fejlesztett jegyeket, olvassa el, mit végzett az egyes kódolási munkamenet, és döntse el, hol fusson a munka, és mennyit vállaljon egy-egy gép."
     },
     "localAi": {
       "navLabel": "Saját AI-modellek",

@@ -19,7 +19,7 @@ import { ExecutorCodingSessionAuthoritySchema, executorCodingSessionResultScope,
 import { exchangeExecutorSessionViews } from '../src/executor-session-views.js'
 
 /** A new real pairing and control-plane start; all external responses are signed synthetic fixture messages. */
-export const originalCodingFixture = async () => {
+export const originalCodingFixture = async (options: { maxSessions?: number } = {}) => {
   const f = await privateAssignmentFixture()
   const { privateKey, publicKey } = generateKeyPairSync('ed25519')
   const machinePublicKey = publicKey.export({ type: 'spki', format: 'der' }).subarray(-32).toString('base64url')
@@ -35,6 +35,11 @@ export const originalCodingFixture = async () => {
     proof: signature('nessie.executor.enrollment.v1', { challenge: enrollment.challenge,
       descriptorDigest, enrollmentId: enrollment.enrollmentId, machinePublicKey }) })
   await confirmExecutorEnrollment(f.prisma, f.owner, { executorId: f.executorId, fingerprint: pending.fingerprint })
+  if (options.maxSessions !== undefined) {
+    await f.raw.executor.update({
+      where: { id: f.executorId }, data: { devSettings: { maxSessions: options.maxSessions } },
+    })
+  }
   const channel = await f.raw.channel.create({ data: { label: 'Original coding fixture',
     slug: `custody-${randomUUID()}`, organizationId: f.organizationId, projectId: f.projectId, teamId: f.teamId } })
   const tools = await ensureExecutorLogicalTools(f.prisma, f.organizationId)

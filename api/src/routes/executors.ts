@@ -1,3 +1,5 @@
+import { registerDevPlacementRoutes } from './dev-placement.js'
+import { registerDevMachineRoutes } from './dev-machines.js'
 import { registerExecutorMonitorRoute } from './executor-monitor.js'
 import { registerExecutorSharingRoutes } from './executor-sharing.js'
 import { registerExecutorRenameRoute } from './executor-rename.js'
@@ -79,6 +81,8 @@ const ledgerSigningConfigured = loadLedgerIdentitySettings() !== null
 export const registerExecutorRoutes = (
   app: FastifyInstance, deps: RouteDeps, spreadsheetContext?: SpreadsheetRouteContext,
 ): void => {
+  registerDevPlacementRoutes(app, deps)
+  registerDevMachineRoutes(app, deps)
   registerExecutorMonitorRoute(app, deps)
   registerExecutorSharingRoutes(app, deps)
   registerExecutorRenameRoute(app, deps)

@@ -285,7 +285,8 @@
       "În Apple Messages for Business, deschideți conversația cu clientul și scrieți un răspuns. Pregătiți-l în căsuța de ieșire pentru ca un coleg să îl verifice înainte de trimitere."
     ],
     "after": [
-      "Un mesaj care nu cere răspuns, precum un mulțumesc, poate fi marcat cu <strong>Nu este nevoie de răspuns</strong> din meniul său, astfel încât conversația nu mai este numărată ca așteptând."
+      "Un mesaj care nu cere răspuns, precum un mulțumesc, poate fi marcat cu <strong>Nu este nevoie de răspuns</strong> din meniul său, astfel încât conversația nu mai este numărată ca așteptând.",
+      "Un prim mesaj trimis din <strong>Cutia de ieșire</strong> așteaptă în <strong>Cutia de ieșire</strong> › <strong>Trimis</strong>; când clientul răspunde, conversația apare în <strong>Căsuța de intrare</strong>."
     ],
     "figure": {
       "alt": "O conversație de Facebook în căsuța Clienți după Preia, cu Reia răspunsurile automate deasupra mesajelor și caseta de răspuns dedesubt.",

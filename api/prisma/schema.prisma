@@ -8191,7 +8191,47 @@ model QueueJob {
 
 /// A paired user-controlled execution endpoint. It is intentionally separate
 /// from `McpServerInstance` and hosted `ExecutionEnvironment*` resources.
+model DevSessionPause {
+  executorId String @map("executor_id") @db.Uuid
+  sessionId  String @map("session_id") @db.Uuid
+  agentId    String @map("agent_id") @db.Uuid
+  until      DateTime?
+  executor   Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
+
+  @@id([executorId, sessionId])
+  @@map("dev_session_pauses")
+}
+
+model DevSessionSlot {
+  commandId  String @id @map("command_id") @db.Uuid
+  executorId String @map("executor_id") @db.Uuid
+  sessionId  String? @map("session_id")
+  executor   Executor @relation(fields: [executorId], references: [id], onDelete: Cascade)
+
+  @@index([executorId])
+  @@map("dev_session_slots")
+}
+
+model DevTicketPlacement {
+  taskId          String  @id @map("task_id") @db.Uuid
+  platform        String?
+  pinnedMachineId String? @map("pinned_machine_id") @db.Uuid
+  setByUserId     String  @map("set_by_user_id") @db.Uuid
+  machine         Executor? @relation(fields: [pinnedMachineId], references: [id], onDelete: SetNull)
+
+  @@index([pinnedMachineId])
+  @@map("dev_ticket_placements")
+}
+
 model Executor {
+  devKind            String    @default("personal") @map("dev_kind")
+  devSettings        Json      @default("{}") @map("dev_settings")
+  devPausedAt        DateTime? @map("dev_paused_at")
+  devPausedUntil     DateTime? @map("dev_paused_until")
+  devPausedBy        Json?     @map("dev_paused_by")
+  devSessionPauses DevSessionPause[]
+  devSessionSlots DevSessionSlot[]
+  devTicketPlacements DevTicketPlacement[]
   id                     String                          @id @default(uuid()) @db.Uuid
   organizationId         String                          @map("organization_id") @db.Uuid
   projectId              String?                         @map("project_id") @db.Uuid
@@ -20819,4 +20859,53 @@ model FinancePeriodEvidence {
   retained FinanceRetainedFile @relation(fields: [attachmentId], references: [attachmentId], onDelete: Restrict, onUpdate: NoAction)
   @@id([bookId, month, attachmentId])
   @@map("finance_period_evidence")
+}
+
+model DevEnvironment {
+  id             String @id @default(uuid()) @db.Uuid
+  organizationId String @map("organization_id") @db.Uuid
+  teamId         String @map("team_id") @db.Uuid
+  instanceId     String? @unique @map("instance_id") @db.Uuid
+  machineId      String? @map("machine_id") @db.Uuid
+
+  @@unique([id, organizationId, teamId])
+  @@index([organizationId, teamId], map: "dev_environments_team_idx")
+  @@map("dev_environments")
+}
+
+model DevThreadLink {
+  pauseAttemptAt   DateTime? @map("pause_attempt_at")
+  pauseDeliveredAt DateTime? @map("pause_delivered_at")
+  turnKey          String? @map("turn_key") @db.Uuid
+  id               String @id @default(uuid()) @db.Uuid
+  organizationId   String @map("organization_id") @db.Uuid
+  teamId           String @map("team_id") @db.Uuid
+  environmentId    String @map("environment_id") @db.Uuid
+  taskId           String @map("task_id") @db.Uuid
+  projectId        String @map("project_id") @db.Uuid
+  remoteProjectId  String @map("remote_project_id")
+  threadId         String? @map("thread_id")
+  requestKey       String @map("request_key") @db.Uuid
+  requestDigest    String @map("request_digest")
+  credentialDigest String @map("credential_digest")
+  lastCheckedAt    DateTime? @map("last_checked_at")
+  role             String
+  parentId         String? @map("parent_id") @db.Uuid
+  title            String
+  state            String @default("starting")
+  waitingKind      String? @map("waiting_kind")
+  provider         String?
+  model            String?
+  openUrl          String? @map("open_url")
+  agentId          String @map("agent_id") @db.Uuid
+  runId            String @map("run_id") @db.Uuid
+  startedAt        DateTime @default(now()) @map("started_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@unique([id, environmentId, taskId])
+  @@unique([runId, requestKey])
+  @@unique([environmentId, taskId, requestKey], map: "dev_thread_links_ticket_request_key")
+  @@unique([environmentId, threadId])
+  @@index([organizationId, teamId, taskId], map: "dev_thread_links_team_task_idx")
+  @@map("dev_thread_links")
 }

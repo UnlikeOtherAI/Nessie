@@ -268,7 +268,7 @@ try {
   await waitColumn('channels', 'Watercooler')
   for (const [id, path, title] of [
     ['projects', '/projects', 'Browse all projects'], ['clients', '/comms', 'Dashboard'],
-    ['finance', '/finance', 'View Finance demo'], ['dev', '/dev', 'Computer dashboard'],
+    ['finance', '/finance', 'Finance'], ['dev', '/dev', 'Computer dashboard'],
     ['admin', '/admin', 'Agents'], ['settings', '/settings', 'Profile'],
     ['documents', '/knowledge-base?view=tree', 'My Documents'],
   ]) {

@@ -33,6 +33,7 @@ import type dashboardsGuide from './locales/en-gb/dashboardsGuide.json'
 import type demos from './locales/en-gb/demos.json'
 import type development from './locales/en-gb/development.json'
 import type developmentGuide from './locales/en-gb/developmentGuide.json'
+import type devGuide from './locales/en-gb/devGuide.json'
 import type docsChannels from './locales/en-gb/docsChannels.json'
 import type docsClients from './locales/en-gb/docsClients.json'
 import type docsCrm from './locales/en-gb/docsCrm.json'
@@ -102,6 +103,7 @@ export type Catalogs = {
   demos: typeof demos
   development: typeof development
   developmentGuide: typeof developmentGuide
+  devGuide: typeof devGuide
   docsChannels: typeof docsChannels
   docsClients: typeof docsClients
   docsCrm: typeof docsCrm

@@ -1,0 +1,238 @@
+{
+  "purpose": {
+    "title": "Kam tai skirta",
+    "text": "Dev vienoje vietoje rodo jūsų komandos programinės įrangos kūrimą: kurias užduotis kuria agentai, kurioms reikia jūsų, ką padarė kiekvienas kodavimo seansas ir kurios mašinos gali priimti daugiau darbo. Jūs sprendžiate, kur užduotis gali būti vykdoma, kada kiekviena mašina prieinama ir kiek seansų ji priima vienu metu, ir bet kada galite sustabdyti visą darbą mašinoje."
+  },
+  "where": {
+    "title": "Kur tai rasti",
+    "items": [
+      "Atidarykite <strong>Dev</strong> pagrindinėje šoninėje juostoje, po <strong>Projektai</strong>. Atsiveria puslapis <strong>Darbas</strong>.",
+      "Dev meniu yra trys puslapiai: <strong>Darbas</strong>, <strong>Mašinos</strong> ir <strong>Nesėkmingas CI</strong>, toliau – <strong>Reikia jūsų</strong> ir <strong>Vykdomos užduotys</strong>, po vieną eilutę kiekvienai užduočiai. Po jų išvardyti jūsų kompiuterių kodavimo seansai.",
+      "Telefone Dev atsiveria su meniu. Jame pasirinkite <strong>Darbas</strong> arba užduotį.",
+      "Mašinos puslapis atveriamas iš jos eilutės puslapyje <strong>Mašinos</strong>. Jame yra skirtukai <strong>Stebėjimas</strong>, <strong>Kompiuterių seansai</strong> ir <strong>Prieinamumas</strong>, o viršuje – <strong>Pristabdyti visą darbą</strong>."
+    ]
+  },
+  "before": {
+    "title": "Prieš pradėdami",
+    "items": [
+      "Bent viename kompiuteryje veikia <strong>Nessie Computer</strong> ir jis prijungtas prie jūsų komandos. <setup>Nustatymo vadovas</setup> viską paaiškina. Kol to nėra, puslapiai Darbas ir Mašinos parodo, kaip prijungti kompiuterį.",
+      "Kuris nors agentas dirba su užduotimis, pavyzdžiui, CTO agentas su užduočių darbo eiga. <development>Programinės įrangos kūrimas</development> paaiškina, kaip jį nustatyti.",
+      "Kad agentai dirbtų per T3 Code, kiekvienas kūrėjas prijungia savo T3 Code. Žr. toliau <connect>Prijunkite T3 Code</connect>."
+    ]
+  },
+  "t3": {
+    "title": "Kas yra T3 Code",
+    "intro": "T3 Code yra atvirojo kodo programa, kuri paleidžia kodavimo agentus, tokius kaip Claude Code ir Codex, paties kūrėjo mašinoje. Kiekvienas darbas vyksta kaip gija: pokalbis su kodavimo agentu viename projekto aplanke. T3 Code turi darbalaukio, žiniatinklio ir telefono programas, todėl kūrėjas gali sekti savo gijas ir į jas atsakyti iš bet kur.",
+    "items": [
+      "<strong>Kiekvienas kūrėjas ją įdiegia ir prisijungia pats.</strong> Nessie neįdiegia T3 Code, neturi jokios jos dalies ir jos nepakeičia.",
+      "<strong>Nessie jungiasi prie jos iš išorės, kaip programa</strong>, ir tik kai kūrėjas taip nusprendžia. Kūrėjas patvirtina ryšį T3 Code ir ten gali jį atšaukti.",
+      "<strong>Gija, kurią Nessie pradeda užduočiai, yra įprasta T3 Code gija.</strong> Ji rodoma pačiose T3 Code programose šalia kitų kūrėjo gijų.",
+      "<strong>Į gijas atsakote ir jas valdote T3 Code.</strong> Dev tik parodo, ką gija padarė, ir atveria ją T3 Code mygtuku <strong>Atidaryti T3 Code</strong>.",
+      "<strong>Nessie skaito tik tas gijas, kurias pati pradėjo užduotims.</strong> Kitos kūrėjo T3 Code gijos Nessie niekada nerodomos ir neskaitomos."
+    ],
+    "native": "Kodavimo seansai, kuriuos vykdo pati Nessie Computer, veikia kaip anksčiau: jie rodomi tuose pačiuose sąrašuose, o jų savininkas atsako į juos seanso puslapyje skiltyje Dev."
+  },
+  "work": {
+    "title": "Pamatykite, kurios užduotys kuriamos",
+    "intro": "<strong>Darbas</strong> išvardija užduotis, kurias kuria agentai; pirmiausia – tas, kurioms reikia jūsų.",
+    "steps": [
+      "Atidarykite <strong>Dev → Darbas</strong>. Pasirinkta <strong>Vykdoma</strong>. Pasirinkite <strong>Baigta</strong>, kad matytumėte užduotis, kurių kūrimas baigtas.",
+      "Perskaitykite kiekvieną eilutę: užduoties raktą, projektą ir pavadinimą; jos <strong>Etapą</strong> ir po juo – kodėl ji jame; kas <strong>Dirba su ja</strong>, seansų skaičių ir mašiną; taip pat <strong>Pull request</strong> su patikrų būsena.",
+      "Žiūrėkite meniu <strong>Reikia jūsų</strong> arba etapą <strong>Reikia jūsų</strong> sąraše. Tos užduotys laukia atsakymo, kurį galite duoti tik jūs.",
+      "Atidarykite eilutę, kad matytumėte tos užduoties kūrimą."
+    ],
+    "allSessions": "Po sąrašu <strong>Visi kodavimo seansai</strong> rodo visus kodavimo seansus jums prieinamuose kompiuteriuose, taip pat pradėtus be užduoties.",
+    "figure": {
+      "alt": "Dev puslapis Darbas: užduočių sąrašas su etapu, su jomis dirbančiu agentu ir seansais bei pull request. Dvi viršutinės užduotys pažymėtos Reikia jūsų.",
+      "caption": "Darbas išvardija kuriamas užduotis. Tos, kurioms reikia jūsų, yra pirmos."
+    }
+  },
+  "ticket": {
+    "title": "Atidarykite užduotį ir perskaitykite, ką padarė seansas",
+    "steps": [
+      "Atidarykite užduotį iš puslapio <strong>Darbas</strong> arba iš Dev meniu.",
+      "Jei seansas jūsų laukia, apie tai praneša įspėjimas viršuje. T3 Code seanso atveju spauskite <strong>Atsakyti T3 Code</strong> ir atsakykite ten. Nessie Computer seanso atveju spauskite <strong>Atsakyti</strong> ir atsakykite jo puslapyje skiltyje Dev.",
+      "Skiltyje <strong>Dirba su ja</strong> kiekviena eilutė yra vienas kodavimo seansas: <strong>Pagrindinis seansas</strong>, <strong>Peržiūros seansas</strong> arba <strong>Pagalbinis seansas</strong>, su būsena, mašina ir modeliu.",
+      "Atidarykite T3 Code seansą ir perskaitykite, ką jis padarė: jūsų nurodymus, agento žinutes ir kiekvieną paleistą įrankį; <strong>Rodyti išvestį</strong> parodo rezultatą. Senesnius žingsnius rodo <strong>Rodyti ankstesnius</strong>.",
+      "Norėdami atsakyti seansui ar pakeisti jo kryptį, spauskite <strong>Atidaryti T3 Code</strong>.",
+      "Apačioje <strong>Kas įvyko</strong> išvardija užduoties įvykius, naujausius pirma. Viršuje <strong>Atidaryti užduotį</strong> ir <strong>Atidaryti darbo pokalbį</strong> nuveda į užduotį jos lentoje ir į agento pokalbį apie ją."
+    ],
+    "readOnly": "Seanso puslapis skiltyje Dev yra žurnalas. Niekas, ką ten darote, nepasiekia seanso; atsakote jam T3 Code.",
+    "figure": {
+      "alt": "Užduoties puslapis skiltyje Dev: pranešimas, kad seansas laukia patvirtinimo, su mygtuku Atsakyti T3 Code, su ja dirbantis seansas ir sąrašas mašinų, kurios galėtų ją vykdyti.",
+      "caption": "Patvirtinimo laukianti užduotis. Atsakoma T3 Code."
+    },
+    "log": {
+      "alt": "T3 Code seanso žurnalas skiltyje Dev: nurodymai, agento žinutės ir komandos su būsenomis Baigta, Nepavyko ir Vykdoma bei mygtukas Atidaryti T3 Code.",
+      "caption": "Seanso žurnalas skirtas tik skaityti. Norėdami atsakyti, atidarykite jį T3 Code."
+    }
+  },
+  "placement": {
+    "title": "Pasirinkite, kur vykdoma užduotis",
+    "intro": "Pagal numatytuosius nustatymus agentas renkasi bet kurią mašiną, galinčią priimti darbą. Tai galite susiaurinti užduoties puslapyje, skiltyje <strong>Kur ji vykdoma</strong>.",
+    "steps": [
+      "Atidarykite užduotį skiltyje Dev ir slinkite iki <strong>Kur ji vykdoma</strong>.",
+      "Norėdami reikalauti platformos, pasirinkite ją ties <strong>Reikalinga platforma</strong>: macOS, Windows arba Linux.",
+      "Norėdami naudoti tik vieną mašiną, pasirinkite ją ties <strong>Vykdyti tik</strong>. Pasirinkta mašina viršesnė už platformą. Pasirinkite <strong>Bet kuri mašina, galinti ją priimti</strong>, kad vėl rinktųsi agentas.",
+      "Perskaitykite lentelę žemiau: kiekvienos mašinos naudojamus <strong>Kodavimo seansus</strong> ir ar ji <strong>Gali priimti dabar</strong>. Jei negali, šalia nurodyta priežastis ir, kai žinoma, laikas, kada tai pasikeis."
+    ],
+    "rules": "Agentai pradeda darbą tik mašinoje, kuri gali jį priimti. Jei jūsų pasirinkta mašina neprisijungusi arba pilna, užduotis jos laukia; į kitą mašiną ji nepersikelia. Kur ji vykdoma, gali pakeisti tik tie, kas gali redaguoti užduoties lentą."
+  },
+  "machines": {
+    "title": "Kaip skaityti puslapį Mašinos",
+    "intro": "<strong>Mašinos</strong> atsako, kur dabar galima skirti darbą. <strong>Pajėgumas</strong> sugrupuoja mašinas:",
+    "groups": [
+      "<strong>Komandos mašinos:</strong> komandos darbui skirtos mašinos. Užduotys pirmiausia keliauja čia.",
+      "<strong>Jūsų kompiuteriai:</strong> pirmiausia jūsų pačių darbas. Komandos užduotis jie priima tik kai juos paskolinate.",
+      "<strong>Bendrinami su jumis:</strong> kitų žmonių kompiuteriai, kuriais galite naudotis."
+    ],
+    "columns": "Kiekviena eilutė rodo, kiek <strong>Kodavimo seansų</strong> vykdoma iš mašinai leidžiamų (<strong>naudojama 4 iš 6</strong>), o po tuo – <strong>Priima darbą</strong> arba kodėl ne; ar leidžiami <strong>Komponavimai</strong>; ir jos <strong>Apkrovą</strong>, procesorių bei atmintį. Apkrova nuskaitoma, kol puslapis atidarytas; <strong>Nėra rodmenų</strong> reiškia, kad mašina nepranešė per pastarąsias 30 sekundžių, dažnai todėl, kad neprisijungusi. Pasirinkite <strong>Tiesioginė apkrova</strong>, kad matytumėte visų mašinų rodmenis gyvai.",
+    "t3": "Apačioje skiltis <strong>T3 Code</strong> išvardija Dev naudojamus T3 Code ryšius, ar kiekvienas <strong>Prijungta</strong>, ir kompiuterį, kuriame jis <strong>Veikia</strong>.",
+    "figure": {
+      "alt": "Dev puslapis Mašinos: komandos mašinos, jūsų kompiuteriai ir su jumis bendrinami kompiuteriai, kiekvienas su naudojamais kodavimo seansais, komponavimais ir apkrova, toliau T3 Code ryšiai.",
+      "caption": "Pajėgumas rodo, kiek kiekviena mašina vykdo ir kodėl kuri nors nepriima darbo."
+    }
+  },
+  "availability": {
+    "title": "Nustatykite, kada ir kiek mašina dirba",
+    "intro": "Atidarykite mašiną iš puslapio <strong>Mašinos</strong> ir pasirinkite skirtuką <strong>Prieinamumas</strong>. Pakeitimai išsaugomi iš karto.",
+    "steps": [
+      "Skiltyje <strong>Kokia tai mašina</strong> pasirinkite <strong>Asmeninis kompiuteris</strong> (pirmiausia savininko darbas) arba <strong>Komandos mašina</strong> (skirta komandos darbui; užduotys pirmiausia keliauja čia).",
+      "Skiltyje <strong>Kodavimo seansai</strong> jungiklis <strong>Agentai čia gali dirbti su užduotimis</strong> įjungia arba išjungia darbą su užduotimis.",
+      "Skiltyje <strong>Kada</strong> pasirinkite <strong>Bet kada</strong>, <strong>Tik šiomis valandomis</strong> arba <strong>Ne šiomis valandomis</strong>, tada pažymėkite dienas ir nustatykite kiekvienos dienos laiką bei <strong>Laiko juostą</strong>. Jei darbo kompiuterį norite naudoti naktimis ir savaitgaliais, pasirinkite <strong>Ne šiomis valandomis</strong> ir įveskite savo darbo valandas.",
+      "Skiltyje <strong>Kiek vienu metu</strong> nustatykite <strong>Seansų vienu metu</strong>: daugiausia kodavimo seansų, kurie gali kartu veikti mašinoje, įskaitant pagalbinius.",
+      "Asmeniniame kompiuteryje įjunkite <strong>Paskolinti komandai</strong>, kad komandos užduotys galėtų jame veikti anksčiau nurodytomis valandomis.",
+      "Skiltyje <strong>Komponavimai</strong> jungiklis <strong>Šioje mašinoje leidžiami komponavimai</strong> ir jo valandos lemia, ar komandos komponavimai ir testai gali ten veikti."
+    ],
+    "rules": "Valandoms pasibaigus, nieko naujo nepradedama; jau vykstantis darbas baigiamas. Pradėti virš <strong>Seansų vienu metu</strong> neleidžiama, todėl mašinos perkrauti neįmanoma. Skolinimas niekada netrukdo jūsų pačių darbui. Šiuos nustatymus gali keisti tik kompiuterį prijungęs asmuo, turintis administratoriaus prieigą prie jo arba, komandos mašinos atveju, komandos administratorius.",
+    "figure": {
+      "alt": "Kompiuterio skirtukas Prieinamumas: pasirinktas asmeninis kompiuteris, kodavimo seansai įjungti ne pirmadienį–penktadienį 08:00–18:00 Europe/Prague laiku, du seansai vienu metu, Paskolinti komandai išjungta, komponavimai išjungti.",
+      "caption": "Asmeninis kompiuteris, priimantis kodavimo seansus ne darbo valandomis, po du."
+    }
+  },
+  "pause": {
+    "title": "Pristabdykite visą darbą mašinoje",
+    "intro": "Naudokite, kai mašina turi sustoti dabar: jums jos reikia, kažkas negerai arba ją ketinama perkelti.",
+    "steps": [
+      "Atidarykite mašiną iš puslapio <strong>Mašinos</strong>.",
+      "Viršuje spauskite <strong>Pristabdyti visą darbą</strong> ir pasirinkite <strong>1 valandai</strong>, <strong>Iki rytojaus 08:00</strong> arba <strong>Kol tęsiu</strong>.",
+      "Vykdomi žingsniai sustabdomi. Seansai ir jų aplankai išsaugomi. Puslapis parodo, kas ir iki kada pristabdė mašiną, pavyzdžiui, „Marta pristabdė visą darbą šioje mašinoje iki 2026-12-07 11:00.“, mašina puslapyje Mašinos rodoma kaip <strong>Pristabdyta</strong>, o jos užduotys puslapyje Darbas – kaip <strong>Pristabdyta</strong>.",
+      "Norėdami vėl pradėti, spauskite <strong>Tęsti darbą</strong>. Laikina pauzė baigiasi ir pati."
+    ],
+    "rules": "Mašiną pristabdyti gali kiekvienas, galintis keisti jos prieinamumą. Ši pauzė skiriasi nuo <strong>Pristabdyti</strong> pačios Nessie Computer meniu kompiuteryje, kurią Dev rodo kaip <strong>Pristabdyta kompiuteryje</strong>, ir nuo <strong>Išjungti laikinai</strong> skiltyje Administravimas › Kompiuteriai, rodomo kaip <strong>Išjungta</strong>.",
+    "figure": {
+      "alt": "Mašinos puslapis su pranešimu, kad Marta pristabdė visą darbą joje iki 2026-12-07 11:00, kad vykdyti žingsniai sustabdyti, o seansai išsaugoti, ir mygtukas Tęsti darbą.",
+      "caption": "Pristabdyta mašina parodo, kas ir iki kada ją pristabdė."
+    },
+    "agents": "Agentas visada gali pristabdyti paties pradėtą kodavimo seansą. Kad agentas galėtų pristabdyti ir tęsti visą darbą mašinoje, atidarykite kompiuterį skiltyje <strong>Administravimas › Kompiuteriai</strong>, pasirinkite skirtuką <strong>Agentai</strong> ir šalia agento įjunkite <strong>Gali pristabdyti visą darbą</strong>. Jungiklis atsiranda, kai agentui leidžiama naudoti kompiuterį."
+  },
+  "connect": {
+    "title": "Prijunkite T3 Code",
+    "intro": "Kiekvienas kūrėjas tai atlieka vieną kartą savo T3 Code. Jūsų mašinoje T3 Code turi būti įdiegta ir prisijungta, o mašina prijungta prie Nessie per Nessie Computer.",
+    "steps": [
+      "Toje mašinoje T3 Code atidarykite <strong>Nustatymai → Bendrinimas ir prieiga</strong> ir įjunkite <strong>T3 Connect</strong>, kad Nessie galėtų ją pasiekti internetu. Komandinės eilutės serveryje paleiskite <code>t3 up</code> ir pasirinkite T3 Connect.",
+      "Nukopijuokite aplinkos adresą: T3 Code atidarykite <strong>Nustatymai → Aplinkos</strong>, aplinkos meniu pasirinkite <strong>Kopijuoti MCP URL</strong>. Nessie reikia pagrindinio kompiuterio dalies, be <code>https://</code> ir <code>/mcp</code>.",
+      "Nessie atidarykite <strong>Dev → Mašinos</strong> ir skiltyje <strong>T3 Code</strong> spauskite <strong>Prijungti T3 Code</strong>. Atsivers T3 Code skiltyje <strong>Administravimas › Programos ir ryšiai</strong>. Įveskite pagrindinio kompiuterio adresą ir prisijunkite.",
+      "T3 Code atveria prisijungimo puslapį, kuriame įvardyta Nessie. Patvirtinkite jį susiejimo kodu iš <strong>Nustatymai → Bendrinimas ir prieiga</strong> arba naršykle, jau prisijungusia prie T3 Code. Pasirinkite <strong>Prižiūrimas</strong> arba režimą su didesne prieiga: <strong>Tik skaitymui</strong> neleidžia Nessie pradėti gijų.",
+      "Grįžus į <strong>Dev → Mašinos</strong>, skiltis T3 Code nurodo, kad jūsų T3 Code prijungta, bet Dev jos dar nenaudoja. Spauskite <strong>Naudoti Dev</strong>.",
+      "Skiltyje <strong>Veikia</strong> pasirinkite kompiuterį, kuriame veikia T3 Code. Tuomet to kompiuterio valandos, seansų riba ir pauzė taikomos gijoms, kurias ten pradeda agentai.",
+      "Pasirinkite, kurie agentai gali ją naudoti: skiltyje <strong>Administravimas › Programos ir ryšiai</strong> atidarykite savo T3 Code ir įjunkite agentus ties <strong>Prieigą turintys agentai</strong>. Tada puslapio Mašinos skiltis T3 Code juos išvardija."
+    ],
+    "states": "Stulpelyje <strong>Ryšys</strong> rodoma <strong>Prijungta</strong>, <strong>Neatsako</strong> (patikrinkite, ar toje mašinoje veikia T3 Code) arba <strong>Atsijungta</strong> (prijunkite iš naujo). T3 Code prisijungimas Nessie galioja 30 dienų; po to prijunkite iš naujo. Nessie prieigą galite atšaukti T3 Code, <strong>Nustatymai → Bendrinimas ir prieiga</strong>.",
+    "who": "Tik jūs matote savo T3 Code projektus ir galite keisti, kur ji veikia. Kiti komandos nariai mato, ar ji prijungta ir kurie agentai gali ją naudoti.",
+    "agentPicks": "Daugiau agentui nieko nereikia. Jis mato, kuriuose kompiuteriuose veikia jūsų T3 Code ir kokie joje projektai, ir pats parenka projektą kiekvienai užduočiai; nei projekto, nei adreso jam įvesti nereikia."
+  },
+  "words": {
+    "title": "Ką reiškia žodžiai",
+    "headers": {
+      "word": "Ekrane",
+      "meaning": "Ką tai reiškia"
+    },
+    "rows": [
+      {
+        "word": "Laukia pradžios",
+        "meaning": "Su užduotimi dar nedirba nė vienas seansas. Eilutė po juo paaiškina kodėl: <strong>Eilėje</strong>, <strong>Laukia mašinos</strong>, <strong>Laukia kažkieno atsakymo</strong> arba kas neleidžia jos mašinai ją priimti, pavyzdžiui, <strong>Jos mašinoje nėra laisvos vietos</strong>."
+      },
+      {
+        "word": "Vykdoma",
+        "meaning": "Seansas dirba su užduotimi."
+      },
+      {
+        "word": "Reikia jūsų",
+        "meaning": "Seansas laukia atsakymo, kurį galite duoti tik jūs: <strong>Reikia patvirtinimo</strong>, <strong>Yra klausimas</strong> arba <strong>Prašo paslapties</strong>."
+      },
+      {
+        "word": "Peržiūrima",
+        "meaning": "Peržiūros seansas tikrina darbą arba užduotis lentoje yra peržiūros etape."
+      },
+      {
+        "word": "Patikros prieš sujungimą",
+        "meaning": "Atidarytas pull request arba <strong>Sujungta; laukia, kol bus pažymėta baigta</strong>."
+      },
+      {
+        "word": "Pristabdyta",
+        "meaning": "Visas darbas užduoties mašinoje pristabdytas."
+      },
+      {
+        "word": "Užblokuota",
+        "meaning": "Kažkas sustabdė darbą: <strong>Nepavyko seansas</strong>, <strong>Nepavyko darbas</strong>, <strong>Nepraeina pull request patikros</strong> arba <strong>Sujungimas sulaikytas</strong>."
+      },
+      {
+        "word": "Baigta",
+        "meaning": "Užduoties kūrimas baigtas arba užduotis <strong>Atšaukta</strong>."
+      },
+      {
+        "word": "Nėra laisvos vietos",
+        "meaning": "Mašina jau vykdo tiek seansų, kiek leidžia <strong>Seansų vienu metu</strong>."
+      },
+      {
+        "word": "Ne jos valandomis",
+        "meaning": "Mašinos prieinamumo valandos dabar neleidžia naujo darbo. Laikas šalia nurodo, kada tai pasikeis."
+      },
+      {
+        "word": "Nepaskolinta komandai",
+        "meaning": "Asmeninis kompiuteris, kurio savininkas neįjungė <strong>Paskolinti komandai</strong>."
+      },
+      {
+        "word": "Netinkama platforma",
+        "meaning": "Užduočiai reikia kitos platformos nei šios mašinos."
+      },
+      {
+        "word": "Visas darbas pristabdytas",
+        "meaning": "Kažkas mašinoje paspaudė <strong>Pristabdyti visą darbą</strong>."
+      },
+      {
+        "word": "Pristabdyta kompiuteryje",
+        "meaning": "Savininkas pristabdė Nessie Computer pačioje mašinoje."
+      },
+      {
+        "word": "Išjungta",
+        "meaning": "Kompiuteris išjungtas skiltyje Administravimas › Kompiuteriai."
+      },
+      {
+        "word": "Neprisijungęs",
+        "meaning": "Kompiuteris miega arba neveikia Nessie Computer."
+      },
+      {
+        "word": "Agentas negali jos naudoti",
+        "meaning": "Agentui ši mašina nesuteikta. Įjunkite ją kompiuterio skirtuke <strong>Agentai</strong> skiltyje Administravimas › Kompiuteriai."
+      },
+      {
+        "word": "Pasirinkta kita mašina",
+        "meaning": "Užduotis skiltyje <strong>Kur ji vykdoma</strong> nustatyta veikti tik kitoje mašinoje."
+      }
+    ]
+  },
+  "good": {
+    "title": "Naudinga žinoti",
+    "items": [
+      "<strong>Kiekviena komanda atskira.</strong> Dev rodo tik pasirinktos komandos užduotis, mašinas ir T3 Code ryšius.",
+      "<strong>Kas mato seanso žurnalą.</strong> Kiekvienas, galintis skaityti užduotį, gali skaityti su ja dirbančių T3 Code seansų žurnalus.",
+      "<strong>Asmeniniai kompiuteriai lieka privatūs.</strong> Kiti mato asmeninio kompiuterio pajėgumą, bet ne tai, kas jame veikia.",
+      "<strong>Riba yra griežta.</strong> Agentai negali mašinoje pradėti daugiau seansų, nei leidžia <strong>Seansų vienu metu</strong>, kad ir ką jie nuspręstų.",
+      "<strong>Darbas pats nepersikelia.</strong> Atsilaisvinus vietai mašinoje, Nessie kol kas automatiškai neperduoda jai kitos laukiančios užduoties; agentas pradeda darbą kitą kartą peržiūrėdamas užduotį.",
+      "<strong>Naudojimas ir sąnaudos</strong> iš T3 Code Nessie nerodomi. Limitas, kurį Nessie Computer nuskaito iš jūsų kodavimo programų, rodomas ties <strong>Tiesioginė apkrova</strong>."
+    ],
+    "more": "Apie agentų ir užduočių darbo eigų nustatymą žr. <development>Programinės įrangos kūrimas</development>. Apie pačius kompiuterius žr. <computers>Nessie Computer</computers>."
+  }
+}

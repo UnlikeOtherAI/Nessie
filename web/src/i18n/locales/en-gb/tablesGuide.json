@@ -118,8 +118,8 @@
       "text": [
         "Ask an agent in any conversation, for example “Go through the Venues table and find the ones with no email.” An agent can list and describe tables, filter, count and summarise them, make tables, add and change columns, and add, change and delete rows. It can keep its working notes in the table, such as what it checked and when, so the next run picks up where this one stopped.",
         "An agent needs <strong>Tables</strong> switched on in its tools: <strong>Agents</strong> → the agent → <strong>Advanced</strong> → <strong>Access</strong>. See <agents>agents</agents>. When an agent is working on a table you have open, a line above the grid says so, with <strong>See what changed</strong>.",
-        "An agent cannot copy something into a table that not everyone who can see the table may read. For example, it cannot put rows from a protected project's document into a table the whole team can see. A person who can read that source can add the rows themselves.",
-        "An agent working in a public conversation of a project can write that project's tables. In a private conversation it cannot, because not everyone who can see the table may read that conversation.",
+        "When you ask an agent, it can use what you can read yourself. It can put rows from a protected project's document, or from a private conversation you are in, into a table you can see, as you could add them yourself.",
+        "On a schedule or another automatic run, nobody is asking, so the agent puts into a table only what everyone who can see the table may read.",
         "AI programs you connect to Nessie, such as ChatGPT or Claude, get the same table tools through <mcp>Nessie's MCP server</mcp>, with your access."
       ]
     },

@@ -89,9 +89,4 @@ export const financeSurfaces: Surface[] = [
     identityOf: match => 'finance-native:' + match[1] + ':' + match[2] },
   { depth: 1, pattern: /^\/finance\/live(?:\/(?!payroll(?:$|\/))(?!me(?:$|\/(?:receipts|payslips)\/[^/]+$))(?!cash\/[^/]+(?:\/[^/]+)?(?:\/edit\/[^/]+)?$)(?!general-ledger(?:$|\/[^/]+$|\/(?:accounts|journals)\/[^/]+$))(?!issuer$|month-end$)(?!(?:invoices|credits|settlements)(?:$|\/[^/]+$))(?!(?:invoices|credits)\/preparations\/[^/]+$)(?!drafts(?:$|\/[^/]+$))(?!clients(?:$|\/[^/]+\/[^/]+\/[^/]+\/[^/]+\/[^/]+$)).*)$/, root: '/finance', section: 'finance', type: 'detail',
     parent: 'origin', parentOf: () => ({ label: 'Back to Finance', pathname: '/finance' }) },
-  { depth: 1, pattern: /^\/finance\/(?!live$)([^/]+)$/, root: '/finance', section: 'finance', type: 'detail',
-    fillsViewport: true, intent: { state: ['page', 'limit', 'receipt', 'reportSource', 'retailAccount',
-      'retailReceipt', 'movement', 'schedule', 'source', 'sourcePage'] },
-    parent: 'origin', parentOf: () => ({ label: 'Back to Finance', pathname: '/finance' }),
-    identityOf: match => `finance:${match[1]}` },
 ]

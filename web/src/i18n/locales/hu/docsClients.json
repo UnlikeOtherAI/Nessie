@@ -285,7 +285,8 @@
       "Az Apple Messages for Business használatakor nyissa meg az ügyfél beszélgetését, és írja meg a válaszát. Ha egy kollégának küldés előtt ellenőriznie kell, készítse elő a kimenő üzenetek között."
     ],
     "after": [
-      "Olyan üzenet, amely nem igényel választ, például egy köszönet, a menüjéből megjelölhető a <strong>Nincs szükség válaszra</strong> jelöléssel, így a beszélgetés nem számít többé várakozónak."
+      "Olyan üzenet, amely nem igényel választ, például egy köszönet, a menüjéből megjelölhető a <strong>Nincs szükség válaszra</strong> jelöléssel, így a beszélgetés nem számít többé várakozónak.",
+      "Az első üzenet, amelyet a <strong>Kimenő üzenetek</strong> menüből küldtek el, a <strong>Kimenő üzenetek</strong> › <strong>Elküldve</strong> alatt vár; amint az ügyfél válaszol, a beszélgetés megjelenik a <strong>Postafiók</strong> menüben."
     ],
     "figure": {
       "alt": "Egy Facebook-beszélgetés a Clients postafiókban az Átvétel után, az üzenetek felett az Automatikus válaszok folytatása gombbal, alatta a válaszmezővel.",

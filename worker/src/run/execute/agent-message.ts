@@ -122,9 +122,11 @@ const scopeKey = (scope: BasisScope): string => `${scope.scopeType}:${scope.scop
  * It is that person when, in their own live turn, everything that would
  * restrict the reply entered through reads the run chose after setup
  * (`requestedScopes` — never the window, recall or a checkpoint), they may
- * open every scope of it, and every private conversation behind it outside
- * this room is their own words. By rule 3 that is the only content in the run
- * beyond what the room may see, so nothing records what was "meant".
+ * open every scope of it, and they read every private conversation behind it
+ * outside this room, whoever wrote there (requester authority,
+ * docs/standards/disclosure-boundaries/requester-authority.md). By rule 3
+ * that is the only content in the run beyond what the room may see, so
+ * nothing records what was "meant".
  *
  * The asker's own estate is theirs to share the same way: their mail, their
  * calendar, their personal memories (`user:<asker>`, which their viewer
@@ -137,12 +139,12 @@ const requestedShareOf = (context: ReplyDestinationContext, basis: readonly Basi
   if (!asker) return null
   const requested = new Set(context.consumedSources.requestedScopes().map(scopeKey))
   const ownedMemory = new Set(context.consumedSources.ownedRequestedMemoryScopes().map(scopeKey))
-  if (!basis.every(scope => requested.has(scopeKey(scope))
-    && (asker.scopeKeys.has(scopeKey(scope)) || ownedMemory.has(scopeKey(scope))))) return null
-  const ownWords = context.consumedSources.privateConversationSources()
+  const opens = (key: string) => asker.scopeKeys.has(key) || ownedMemory.has(key)
+  if (!basis.every(scope => requested.has(scopeKey(scope)) && opens(scopeKey(scope)))) return null
+  const readsEveryConversation = context.consumedSources.privateConversationSources()
     .filter((source) => source.sourceChannelId !== context.channel.id)
-    .every((source) => source.sourceAuthorUserId === asker.userId)
-  return ownWords ? asker.userId : null
+    .every((source) => opens(`channel:${source.sourceChannelId}`))
+  return readsEveryConversation ? asker.userId : null
 }
 
 export type RoomShare = {
@@ -167,15 +169,16 @@ export type RoomShare = {
  * Otherwise a post shared into the room is the room's to read
  * (docs/standards/disclosure-boundaries.md → "A post shared into a room is the
  * room's"): when everything that restricts the reply there entered only
- * through turns shared into this room, one person who shared all of it — and
- * who is the only author of any private conversation behind it — shares the
- * reply too: `sharedBy` names them and `restriction` is empty. The reply is
+ * through turns shared into this room, one person who shared all of it
+ * (each share already re-checked that its granter reads every private
+ * conversation behind it) shares the reply too: `sharedBy` names them and
+ * `restriction` is empty. The reply is
  * still stamped with its whole basis (`runReplyBasis`), so it stays withheld
  * everywhere else and out of search, exactly like the post it was built on.
  *
  * Anything else — the window, recall, a checkpoint, a read the asker may not
- * open, another person's private words, a run nobody is live in — leaves the
- * whole basis restricting (`computeReplyBasis`).
+ * open, a private conversation they do not read, a run nobody is live in —
+ * leaves the whole basis restricting (`computeReplyBasis`).
  */
 export const roomShareOf = (context: ReplyDestinationContext): RoomShare => {
   const basis = runReplyBasis(context)
@@ -187,12 +190,9 @@ export const roomShareOf = (context: ReplyDestinationContext): RoomShare => {
   if (!basis.every((scope) => sharers.has(scopeKey(scope)))) {
     return { requestedBy: null, restriction: basis, sharedBy: null }
   }
-  const authors = new Set(context.consumedSources.privateConversationSources()
-    .map((source) => source.sourceAuthorUserId))
   const sharerLists = basis.map((scope) => sharers.get(scopeKey(scope)) ?? [])
   const candidates = [...new Set(sharerLists.flat())]
     .filter((userId) => sharerLists.every((list) => list.includes(userId)))
-    .filter((userId) => [...authors].every((author) => author === userId))
     .sort()
   const sharedBy = candidates[0] ?? null
   return sharedBy

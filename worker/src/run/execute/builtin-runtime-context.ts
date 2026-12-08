@@ -14,8 +14,6 @@ import type { InvocationRecord } from '@nessie/runtime'
 export type GmailSendAuthorization = {
   signal?: AbortSignal
   expiresBy?: Date
-  disclosureShareAuthorized?: true
-  crmWriteDisclosurePermit?: import('./crm-write-disclosure.js').CrmWriteDisclosurePermit
   hostedEmailSend?: import('./hosted-email-send.js').HostedEmailSendCapability
   gmailDraftSendApproved?: true
   ticketPublicationReceipt?: import('@nessie/team-admin').TicketPublicationReceipt
@@ -26,6 +24,7 @@ type BuiltinRuntimeContextInput = {
   payload: RunExecuteJobPayload
   context: RunContext
   resolvedBuiltinToolIds: ReadonlySet<string>
+  devCodingToolset?: import('../executor-toolset.js').ExecutorToolset
   inference?: RunInference
   invocationSink?: InvocationRecord[]
 }
@@ -41,7 +40,7 @@ export const createBuiltinToolExecutor = ({
   payload,
   context,
   resolvedBuiltinToolIds,
-  inference, invocationSink,
+  inference, invocationSink, devCodingToolset,
 }: BuiltinRuntimeContextInput) => {
   const buildContext = (
     toolActorContext: ToolActorContext,
@@ -101,6 +100,7 @@ export const createBuiltinToolExecutor = ({
     // shared LISTEN connection `kb_page_presence` listens on.
     presence: deps.presence,
     pgListener: deps.pgListener,
+    devCodingToolset,
     executorCommandEncryptionSecret: deps.executorCommandEncryptionSecret,
     // The same deployment secret; named separately so its one purpose is
     // legible at the call sites that use it.
@@ -170,8 +170,6 @@ export const createBuiltinToolExecutor = ({
         hostedEmailSend: authorization.hostedEmailSend,
         gmailDraftSendApproved: authorization.gmailDraftSendApproved,
         ticketPublicationReceipt: authorization.ticketPublicationReceipt,
-        disclosureShareAuthorized: authorization.disclosureShareAuthorized,
-        crmWriteDisclosurePermit: authorization.crmWriteDisclosurePermit,
         signal: execution?.signal, expiresBy: execution?.expiresBy,
       }),
   }

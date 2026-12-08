@@ -61,21 +61,26 @@ test('the asker must be able to open every scope the reply carries', () => {
   assert.equal(runReplyIsRestricted(roomRun(sink)), true)
 })
 
-test('another person\'s private words are theirs to share, not the asker\'s', () => {
+test('a private conversation the asker reads is theirs to share, whoever wrote there', () => {
+  // Requester authority: the CEO is in the leadership room, so the CFO's
+  // words there are the CEO's to repeat in front of the developers.
   const sink = createConsumedSourceSink()
-  sink.openRequestedReads(ceoTurn([{ scopeId: 'cfo-dm', scopeType: 'channel' }]))
-  sink.addPrivateConversationSource({ sourceAuthorUserId: 'user-cfo', sourceChannelId: 'cfo-dm' })
-  assert.equal(roomShareOf(roomRun(sink)).requestedBy, null)
-
-  const own = createConsumedSourceSink()
-  own.openRequestedReads(ceoTurn([{ scopeId: 'ceo-dm', scopeType: 'channel' }]))
-  own.addPrivateConversationSource({ sourceAuthorUserId: CEO, sourceChannelId: 'ceo-dm' })
-  assert.equal(roomShareOf(roomRun(own)).requestedBy, CEO)
+  sink.openRequestedReads(ceoTurn([{ scopeId: 'leadership-room', scopeType: 'channel' }]))
+  sink.addPrivateConversationSource({ sourceAuthorUserId: 'user-cfo', sourceChannelId: 'leadership-room' })
+  sink.addPrivateConversationSource({ sourceAuthorUserId: CEO, sourceChannelId: 'leadership-room' })
+  assert.equal(roomShareOf(roomRun(sink)).requestedBy, CEO)
 
   const unknown = createConsumedSourceSink()
   unknown.openRequestedReads(ceoTurn([{ scopeId: 'old-dm', scopeType: 'channel' }]))
   unknown.addPrivateConversationSource({ sourceAuthorUserId: null, sourceChannelId: 'old-dm' })
-  assert.equal(roomShareOf(roomRun(unknown)).requestedBy, null)
+  assert.equal(roomShareOf(roomRun(unknown)).requestedBy, CEO, 'an unknown author in a room the CEO reads')
+
+  // A conversation the CEO is not in is never theirs to share, even their own words in it.
+  const outside = createConsumedSourceSink()
+  outside.openRequestedReads(ceoTurn())
+  outside.addPrivateConversationSource({ sourceAuthorUserId: CEO, sourceChannelId: 'cfo-dm' })
+  assert.equal(roomShareOf(roomRun(outside)).requestedBy, null)
+  assert.equal(runReplyIsRestricted(roomRun(outside)), true)
 })
 
 test('the asker\'s own estate is theirs to share; another person\'s never is', () => {

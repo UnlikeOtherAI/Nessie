@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { resolveConnectionForRun } from '@nessie/browser-cloud'
-import { isMcpRegistryRowExposed } from '@nessie/mcp-manage'
+import { DEV_T3_CATALOG_ID, devThreadGrantees, isMcpRegistryRowExposed } from '@nessie/mcp-manage'
 import { assertAgentModelFunding, loadSpendableSubscription } from '@nessie/model-subscriptions'
 import { BROWSER_OPEN_TOOL_ID, agentHoldsExplicitBuiltin, resolveOriginalActorEntitlements } from '@nessie/runtime'
 import type { AccessCheckStep, AccountRecord } from '@nessie/schemas'
@@ -32,6 +32,7 @@ export const checkApp = async (
 ): Promise<AccessCheckStep[]> => {
   const instance = await prisma.mcpServerInstance.findFirstOrThrow({
     select: {
+      catalogEntryId: true, installedBy: true,
       scopeId: true,
       scopeType: true,
       toolRegistryEntries: { select: { id: true, metadata: true }, where: { enabled: true, status: 'active' } },
@@ -40,6 +41,21 @@ export const checkApp = async (
   })
   const rows = instance.toolRegistryEntries
   const steps: AccessCheckStep[] = [accountStep(account, true)]
+  if (instance.catalogEntryId === DEV_T3_CATALOG_ID) {
+    const registered = instance.scopeType === 'user' && instance.scopeId === viewer.userId
+      && instance.installedBy === viewer.userId && await prisma.devEnvironment.count({
+        where: { organizationId: viewer.organizationId, teamId: viewer.teamId, instanceId: id },
+      }) === 1
+    const allowed = registered && (await devThreadGrantees(prisma, id, viewer.organizationId)).includes(agent.id)
+    steps.push(allowed ? pass('agent', 'Agent allowed', 'granted', 'The owner granted this environment to the agent.')
+      : fail('agent', 'Agent allowed', 'not_granted', 'The agent needs a grant on a registered environment.', null))
+    const liveAssistant = context.interactive && context.effectiveUserId === viewer.userId && context.agentPlaced
+      && agent.agentKind === 'personal_assistant' && agent.systemManaged
+      && (agent.ownerUserId === null || agent.ownerUserId === viewer.userId)
+    steps.push(liveAssistant ? pass('context', 'Asked from here', 'reachable', 'You are asking your assistant.')
+      : fail('context', 'Asked from here', 'ticket_work_required', 'This agent needs a live run on the ticket.', null))
+    return steps
+  }
   steps.push(rows.length > 0
     ? pass('provider', 'Provider permits it', 'capabilities', `It offers ${rows.length === 1
       ? '1 capability' : `${rows.length} capabilities`}.`)

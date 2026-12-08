@@ -84,18 +84,18 @@
   },
   "direct": {
     "title": "Berbicara dengan agen bersama secara pribadi",
-    "intro": "Percakapan Anda sendiri dengan agen bersama, yang dibuka dengan <strong>Buka percakapan</strong> di halamannya, bersifat pribadi untuk Anda. Di sana agen dapat memakai apa yang dapat Anda pakai sendiri, selama semua yang bersifat pribadi yang dibacanya di sana berasal dari Anda.",
+    "intro": "Percakapan Anda sendiri dengan agen bersama, yang dibuka dengan <strong>Buka percakapan</strong> di halamannya, bersifat pribadi untuk Anda. Di sana agen dapat memakai apa pun yang dapat Anda baca sendiri, juga saat Anda memintanya menulis di tempat yang dibaca orang lain, selama Anda juga dapat melihat tempat itu.",
     "items": [
       "<strong>Riset.</strong> Ia dapat memulai riset dari apa yang Anda tulis, jika ia boleh menjalankan riset. Hanya orang yang boleh membaca dasar riset itu yang dapat membaca laporannya.",
-      "<strong>Catatan klien.</strong> Jika ia boleh memakai catatan klien, ia membacanya sebagai Anda dan dapat menyimpan pantauan pada sebuah catatan untuk Anda. Ia mengubah catatan hanya jika Anda meminta perubahan persis itu.",
-      "<strong>Dokumen, tiket, dan langkah berikutnya.</strong> Jika Anda memintanya dengan tepat, ia dapat mengomentari dokumen, membuat atau memperbarui tiket, menambahkan langkah berikutnya untuk klien, atau menyiapkan pesan di Kotak Keluar."
+      "<strong>Catatan klien.</strong> Jika ia boleh memakai catatan klien, ia membacanya sebagai Anda dan dapat menyimpan pantauan pada sebuah catatan untuk Anda. Jika Anda memintanya, ia dapat mengubah catatan dengan memakai apa pun yang dapat Anda baca sendiri.",
+      "<strong>Dokumen, tiket, dan langkah berikutnya.</strong> Jika Anda memintanya, ia dapat mengomentari dokumen, membuat atau memperbarui tiket, menambahkan langkah berikutnya untuk klien, atau menyiapkan pesan di Kotak Keluar."
     ],
     "notes": [
       "Apa yang ditulis agen di sana adalah milik Anda sampai Anda membagikannya. Draf atau laporan yang dibuat dari percakapan Anda dapat dibaca oleh Anda, bukan oleh anggota tim lainnya.",
-      "Ia tidak mengirim email dari sana. Kirim sendiri, atau minta agen di percakapan proyek.",
+      "Email yang ditulisnya di sana baru dikirim setelah seseorang menyetujuinya.",
       "Ia tidak memakai peramban tim dari sana.",
       "Jadwal yang dibuatnya di sana melapor kembali ke percakapan itu.",
-      "Di saluran pribadi atau percakapan grup, ucapan pribadi orang lain mungkin ada dalam proses. Agen lalu menyimpannya di tempat ia ditulis, dan hal-hal di atas tidak berlaku."
+      "Di saluran pribadi atau percakapan grup, agen bekerja dengan cara yang sama bagi siapa pun yang meminta: ia memakai apa yang dapat dibaca orang itu, termasuk apa yang ditulis orang lain di sana. Riset adalah pengecualiannya: riset hanya dimulai dari apa yang ditulis sendiri oleh orang yang meminta."
     ]
   },
   "handoffs": {

@@ -350,7 +350,7 @@ runDatabaseTest('a reply in the reader\'s own DM with a shared agent offers no s
   )
 })
 
-runDatabaseTest('a private-channel author can share one reply but cannot create a standing rule', async (t) => {
+runDatabaseTest('a reader of a private channel can share one reply built on it but no standing rule', async (t) => {
   const prisma = new PrismaClient()
   const suffix = randomUUID()
   t.after(async () => {
@@ -408,10 +408,22 @@ runDatabaseTest('a private-channel author can share one reply but cannot create 
     userId: s.insiderId,
   })
 
-  assert.equal(forAuthor.restrictedSources, true, 'the original author retains one-reply sharing')
+  assert.equal(forAuthor.restrictedSources, true, 'the author may share one reply')
   assert.equal(
     forAuthor.canShareStanding,
     false,
     'private conversation lineage never offers a standing disclosure rule',
   )
+
+  // Requester authority: another member of the channel, who wrote nothing
+  // there, reads it and may share it too.
+  await prisma.channelMember.create({ data: { channelId: privateChannel.id, userId: s.outsiderId } })
+  const forMember = await mapMessageRecordWithAttachments(prisma, row, {
+    channelId: s.channelId,
+    organizationId: s.organizationId,
+    teamId: s.teamId,
+    userId: s.outsiderId,
+  })
+  assert.equal(forMember.restrictedSources, true, 'a reader of the conversation may share one reply')
+  assert.equal(forMember.canShareStanding, false)
 })

@@ -8,8 +8,8 @@
     "items": [
       "<strong>CTO 智能体：</strong>从<strong>智能体</strong>中打开它，或在它所属的项目频道中与它交谈。",
       "<strong>工单工作流：</strong>打开项目的看板，然后选择<strong>配置 → 看板设置… → 借助项目经理设置</strong>。",
-      "<strong>Coding sessions:</strong> <strong>Admin → Computers</strong> → 选择计算机 → <strong>Sessions</strong> → 打开会话。",
-      "<strong>自己启动一个 Codex 会话：</strong>如果你在主侧边栏看到 <strong>Dev</strong>，请在 <strong>Computers</strong> 下选择你的计算机并按 <strong>New session</strong>。此操作适用于连接该计算机的人。",
+      "<strong>开发中的工单：</strong>在主侧边栏打开 <strong>Dev</strong>。<strong>Work</strong>（工作）列出它们，每个工单页面列出它的编程会话。<dev>Dev</dev> 有说明。",
+      "<strong>自己启动一个编程会话：</strong>打开 <strong>Dev → Machines</strong>（机器），选择你的电脑并按 <strong>New session</strong>（新建会话）。此操作仅限连接该电脑的人。",
       "<strong>谁可以使用某台电脑：</strong><strong>管理后台 › 电脑</strong> → 该电脑 → <strong>智能体</strong>和<strong>人员</strong>。项目会在<strong>设置 › 电脑</strong>下列出它的电脑。"
     ]
   },
@@ -34,7 +34,7 @@
     "steps": [
       "打开<strong>智能体</strong>，选择<strong>新建智能体</strong>，并向<strong>智能体设计师</strong>描述工作内容——例如：“一个 CTO，负责把我们的计划转化为网站看板上的工单，并在我们的构建用 Mac 上完成开发。”",
       "将该智能体添加到项目频道，以便它可以阅读看板，并在那里与团队交流。",
-      "在电脑的页面上，打开<strong>智能体</strong>并开启 CTO。更改会立即保存。",
+      "在电脑页面上打开<strong>智能体</strong>，启用 CTO。若还想让它暂停和恢复该电脑上的全部工作，打开它旁边的 <strong>May pause all work</strong>（可暂停全部工作）。更改立即保存。",
       "在它的对话或项目频道中请它给出计划。它可以创建工单，编写其描述和清单，为其添加标签，并放入正确的列。"
     ],
     "operator": "若要让 CTO 也能为你设置项目、看板、列、标签和工单工作流，组织所有者或管理员可以授予它<strong>项目操作员</strong>权限——请询问智能体设计师或你的个人助理。之后，它将仅以与之交谈之人完全相同的权限行事，且仅限于它所在的项目频道中，绝不会按其自身计划或在工单工作中自行行动。它无法更改项目中的成员或谁可以使用某台电脑。"
@@ -46,10 +46,10 @@
       "打开看板，然后选择<strong>配置 → 看板设置…</strong>，并按下<strong>借助项目经理设置</strong>。",
       "告诉项目经理应当发生什么——例如：“当工单被指派给 CTO 时，在某台电脑上构建它，开启一个拉取请求，并将工单移至“审阅”。”它会设置该工作流，并向你复述一遍。",
       "将工单指派给 CTO，或将其移入工作流接手的某一列。工作随即开始：该列会显示<strong>智能体工作流：CTO</strong>，工单上会显示智能体、其状态以及开始时间。",
-      "当 agent 打开 coding session 时，请在 <strong>Admin → Computers</strong> → 计算机 → <strong>Sessions</strong> 下查找它。"
+      "在 <strong>Dev → Work</strong> 中跟进工单。它的页面列出每个处理它的编程会话，以及它可以在哪里运行。"
     ],
     "rules": "新工作只有在有人指派工单或将其移入接手列时才会开始。智能体自己创建或移动的工单不会启动工作，因此 CTO 编写的计划会等待你来确认。将工单移入“完成”，或工作流所指定的最后一列，即结束工作。你也可以在智能体的页面上设置工作流：<strong>计划 → 自行添加触发器 → 工单变更</strong>。",
-    "computers": "对于特定机器或 checkout，请在 ticket 或与 CTO 的对话中同时写明两者。选择一台在线、可供 agent 使用且其 checkout 位于允许文件夹中的计算机。如果它离线，请等待其重新连接，或使用另一台能访问同一 repository 的计算机。",
+    "computers": "要让工单在某一台机器上运行，请在 Dev 中该工单页面的 <strong>Where it runs</strong>（运行位置）下选择它，或在那里指定平台；<dev>Dev</dev> 有说明。在工单中或与 CTO 的对话中写明检出目录，并确认该机器的允许文件夹中包含它。智能体只在现在能接手的机器上开始工作。如果选定的机器离线或已满，工单会等它。",
     "choice": "智能体会自行从电脑提供的编码智能体（Claude Code 或 Codex）中，选出最适合该工作的一个。如果其中一个已退出登录、失败或卡住，它会不经询问就切换到另一个。它还会从电脑所有者允许的模型和思考努力程度（thinking effort）中选择。此选择需要最新版 Nessie Computer；旧版本则使用电脑上设置的模型。",
     "review": "拉取请求打开后，智能体可以启动第二个会话来审查它，最好使用另一个编码智能体或不同的模型。真正的审查发现会返回第一个会话。 将 GitHub 仓库连接到项目，并在拉取请求的说明中加入工单的准确链接。 代理授权将已审核的版本合并到 main。GitHub 确认合并后，代理决定何时将工单移至“已完成”并通知请求人。如果有人要求暂缓，或仍有未解决的审核意见，工单会留在审核阶段。 请在 AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>) 中指定审核者并发布。要暂缓交付，请在工单下评论“Hold merge”。 工单启用这些检查后，即使 AGENTS.md 发生更改，检查仍然有效。对于其他工单，请求者可以发表评论“Release merge hold”，解除自己设置的暂停。",
     "missing": "如果智能体可以使用的电脑都不在线，或未经其所有者确认，或工单所在的电脑不提供编码会话，智能体会在工单中说明缺少什么，并在一小时内重试。"
@@ -57,17 +57,17 @@
   "dev": {
     "title": "找到一个 session 并查看其结果",
     "intro": "在 <strong>Admin → Computers</strong> 中，打开 <strong>Computer sessions</strong> 以跨计算机查看，或选择一台计算机并打开其 <strong>Sessions</strong> 标签页。打开自己的 session 或与你共享的 session，阅读其 messages 和 reported tool results，或查看 terminal session 的实时屏幕。",
-    "first": "如果你有权访问 <strong>Dev</strong> preview，也可以在那里找到 sessions。要将列表缩小到一台 machine，请在 <strong>Computers</strong> 下选择它，然后打开 <strong>Computer sessions</strong>。",
-    "grouping": "在 <strong>Dev</strong> 中，<strong>Working</strong> 列出正在运行或等待输入的会话。展开 <strong>Settled</strong> 可重新打开先前的会话。",
+    "first": "在 <strong>Dev</strong> 中，<strong>Work</strong> 列出智能体正在开发的工单；打开一个即可查看它的会话。没有工单就启动的会话在 Work 的 <strong>All coding sessions</strong>（全部编程会话）下，单台机器的会话在 <strong>Machines</strong> 中它的 <strong>Computer sessions</strong>（电脑会话）标签页上。<dev>Dev</dev> 介绍了每个页面。",
+    "grouping": "在 Dev 的菜单中，<strong>Needs you</strong>（需要你处理）列出等待你答复的工单。之后是你电脑上的编程会话；<strong>Working</strong> 显示正在运行或等待回应的会话。展开 <strong>Settled</strong> 可返回之前的会话。",
     "sections": "使用 <strong>All</strong> 按 source 查看 reported sessions，或选择 <strong>Codex</strong> 或 <strong>Claude</strong> 来缩小列表。如果它出现，使用 <strong>Load more sessions</strong>。如果计算机尚未报告它们，较旧的 conversations 可能缺失。",
     "rollout": "如果 <strong>T3</strong> 显示历史记录不可用，说明 Nessie 没有可在此显示的已授权 T3 历史。切换到 <strong>All</strong> 查看其他已报告的会话。",
-    "transcript": "在网页或 iPhone 上打开 <strong>Dev</strong> 中的会话。更新后的电脑会实时显示消息、工具活动和文件改动。Nessie 会保留已上报的事件 30 天。连接电脑的人可以发送后续消息或中断当前轮次。获准访问的人可以查看会话。"
+    "transcript": "在网页端或 iPhone 的 <strong>Dev</strong> 中打开一个 Nessie Computer 会话。更新后的电脑会实时显示消息、工具活动和文件更改。Nessie 会保留已报告的事件 30 天。连接电脑的人可以发送后续指令或中断当前轮次。获得共享权限的人可以阅读会话。T3 Code 会话在 Dev 中只读；请在 T3 Code 中回复。"
   },
   "start": {
     "title": "自己启动 Codex 会话",
-    "intro": "如果你有 Dev 预览权限，可以在已连接的计算机上启动 Codex。你的 Personal Assistant 会向该计算机发送启动请求。",
+    "intro": "你可以在自己连接的电脑上启动编程会话。你的 Personal Assistant 会向该电脑发送启动请求。",
     "steps": [
-      "打开 <strong>Dev</strong>，在 <strong>Computers</strong> 下选择包含该检出的计算机。",
+      "打开 <strong>Dev → Machines</strong>，选择包含该检出的机器。",
       "按下页面顶部的<strong>新建会话</strong>。",
       "如果电脑显示模型选项，请在新建会话窗口中选择模型和推理强度。可选项取决于当前登录的账户和访问设置。",
       "选择一个<strong>文件夹</strong>——即你在 Nessie Computer 的<strong>权限</strong>中添加的文件夹——如果工作位于其更深的位置，再选择一个<strong>子文件夹</strong>，例如 <code>apps/web</code>。",
@@ -194,6 +194,11 @@
         "effect": "智能体不会在这台电脑上启动任何新工作。已开始的工作会继续完成。Nessie 会显示<strong>在电脑上已暂停</strong>。你可以暂停一个团队，也可以暂停全部团队。"
       },
       {
+        "action": "<strong>Pause all work</strong>（暂停全部工作）/ <strong>Resume work</strong>（恢复工作）",
+        "where": "Nessie，<strong>Dev → Machines</strong> → 该电脑",
+        "effect": "正在运行的步骤立即停止，也不会开始任何新工作，持续一小时、到明天 08:00 或直到有人恢复。会话及其文件夹保留。Nessie 显示 <strong>All work paused</strong>（全部工作已暂停）。见 <dev>Dev</dev>。"
+      },
+      {
         "action": "<strong>暂时关闭</strong> / <strong>开启</strong>",
         "where": "Nessie，电脑的<strong>关闭或移除</strong>菜单",
         "effect": "在重新开启之前，Nessie 不会向该电脑分配任何工作。"
@@ -214,7 +219,7 @@
       "<strong>每个团队彼此独立。</strong>连接到某个团队的电脑，绝不会出现在另一个团队中，即使对同一个人而言也是如此。",
       "<strong>Watching does not start anything.</strong> 打开会话以检查其状态。如果电脑没有响应，在发送输入前等待它重新连接。如果会话提供该选项且你想结束会话，请使用 <strong>Close</strong>。"
     ],
-    "more": "关于 Nessie Computer 如何保障一台机器的安全，请参阅<computers>Nessie Computer</computers>。关于安装，请参阅<setup>设置 Nessie Computer</setup>。若想了解整体情况，请阅读<article>借助 Nessie 进行软件开发</article>。"
+    "more": "关于跟进工单、机器和 T3 Code，请参阅 <dev>Dev</dev>。关于 Nessie Computer 如何保护机器安全，请参阅 <computers>Nessie Computer</computers>。安装方法见<setup>设置 Nessie Computer</setup>。更完整的介绍请阅读<article>使用 Nessie 进行软件开发</article>。"
   },
   "figures": {
     "session": {

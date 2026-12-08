@@ -181,6 +181,8 @@ export const toComputerDetail = (sources: ComputerSources): ComputerDetail => {
   const agentChoices = canManage && sources.agentGrants?.rule === 'listed'
     ? sources.agentGrants.agents.map((agent) => ({
       allowed: agent.allowed === true, id: agent.agentId, name: agent.name, role: agent.role,
+      pausesWork: (access.privateAssignments ?? []).some((assignment) => assignment.principalKind === 'agent'
+        && assignment.agentId === agent.agentId && assignment.manageDevWork),
     }))
     : null
   return {

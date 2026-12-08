@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Inbox lists a sent message once the customer replies",
+  "changes": [
+    "A first message sent from Clients › Outbox stays under Outbox › Sent until the customer replies. The Inbox, its counts and the Dashboard leave it out until then, in every team.",
+    "Searching the Inbox, a contact's Conversations and the sent message's Open the conversation link still find it while it waits.",
+    "Paired programs and channel agents listing Inbox conversations follow the same rule."
+  ]
+}

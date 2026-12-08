@@ -285,7 +285,8 @@
       "Öffne bei Apple Messages for Business die Unterhaltung mit dem Kunden und schreibe eine Antwort. Bereite sie im Postausgang vor, wenn ein Teammitglied sie vor dem Senden prüfen soll."
     ],
     "after": [
-      "Eine Nachricht, die keine Antwort braucht, etwa ein Dankeschön, lässt sich über ihr Menü als <strong>Keine Antwort nötig</strong> markieren; die Unterhaltung zählt dann nicht mehr als wartend."
+      "Eine Nachricht, die keine Antwort braucht, etwa ein Dankeschön, lässt sich über ihr Menü als <strong>Keine Antwort nötig</strong> markieren; die Unterhaltung zählt dann nicht mehr als wartend.",
+      "Eine erste Nachricht aus der <strong>Outbox</strong> wartet unter <strong>Outbox</strong> › <strong>Gesendet</strong>; sobald der Kunde antwortet, erscheint die Unterhaltung im <strong>Posteingang</strong>."
     ],
     "figure": {
       "alt": "Eine Facebook-Unterhaltung im Clients-Posteingang nach Übernehmen, mit Automatische Antworten fortsetzen über den Nachrichten und dem Antwortfeld darunter.",

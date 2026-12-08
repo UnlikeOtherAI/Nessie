@@ -15,6 +15,7 @@ import { assertMcpTransportSafe } from '../mcp-security.js'
 import type { SecretResolver } from '../secret-resolver.js'
 import { firstPartySourceOf, firstPartyToolDescriptors } from '../first-party-providers.js'
 import { toJsonRecord } from '../mcp-catalog-guards.js'
+import { DEV_T3_CATALOG_ID } from '../dev-t3-grant.js'
 
 import { recordAppHealth } from './app-health.js'
 import { invalidateChangedAppCapabilities } from './app-curation-invalidation.js'
@@ -366,7 +367,7 @@ export const captureConnectionCapabilities = async (
   const organizationId = ctx.actorContext.tenant.organizationId
   try {
     const entry = await getCatalogEntry(ctx.prisma, organizationId, instance.catalogEntryId)
-    if (!entry) return null
+    if (!entry || entry.id === DEV_T3_CATALOG_ID) return null
     const credentialRef = await resolveCredentialRef(ctx.prisma, instance.id, {
       userId: ctx.actorContext.actor.actorId,
       organizationId,

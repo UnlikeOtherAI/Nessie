@@ -17,6 +17,7 @@ const STALE_CHUNK_MESSAGES = [
   'Failed to fetch dynamically imported module', // Chromium
   'error loading dynamically imported module', // Firefox
   'Unable to preload CSS', // Vite's stylesheet preload
+  'Unable to preload locale catalog', // Static locale JSON fetch
 ]
 
 export const isStaleBuildError = (error: unknown): boolean => {

@@ -285,7 +285,8 @@
       "Åbn kundens samtale i Apple Messages for Business, og skriv et svar. Læg svaret i udbakken, hvis en kollega skal gennemgå det før afsendelse."
     ],
     "after": [
-      "En besked, der ikke kræver et svar, fx et tak, kan markeres <strong>Intet svar nødvendigt</strong> fra dens menu, så samtalen holder op med at tælle som ventende."
+      "En besked, der ikke kræver et svar, fx et tak, kan markeres <strong>Intet svar nødvendigt</strong> fra dens menu, så samtalen holder op med at tælle som ventende.",
+      "En første besked sendt fra <strong>Udbakke</strong> venter under <strong>Udbakke</strong> › <strong>Sendt</strong>; når kunden svarer, vises samtalen i <strong>Indbakke</strong>."
     ],
     "figure": {
       "alt": "En Facebook-samtale i Clients-indbakken efter Overtag, med Genoptag automatiske svar over beskederne og svarfeltet under.",

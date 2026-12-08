@@ -285,7 +285,8 @@
       "Åpne kundens samtale i Apple Messages for Business og skriv et svar. Legg svaret i utboksen hvis en kollega skal se gjennom det før sending."
     ],
     "after": [
-      "En melding som ikke krever svar, for eksempel et takk, kan merkes <strong>Ingen svar nødvendig</strong> fra menyen sin, slik at samtalen slutter å telles som ventende."
+      "En melding som ikke krever svar, for eksempel et takk, kan merkes <strong>Ingen svar nødvendig</strong> fra menyen sin, slik at samtalen slutter å telles som ventende.",
+      "En første melding sendt fra <strong>Utboks</strong> venter under <strong>Utboks</strong> › <strong>Sendt</strong>; når kunden svarer, vises samtalen i <strong>Innboks</strong>."
     ],
     "figure": {
       "alt": "En Facebook-samtale i Clients-innboksen etter Ta over, med Gjenoppta automatiske svar over meldingene og svarboksen under.",

@@ -118,8 +118,8 @@
       "text": [
         "Paprašykite agento bet kuriame pokalbyje, pavyzdžiui: „Peržiūrėk lentelę Vietos ir raskite tas, kurių nėra el. pašto.“ Agentas gali išvardyti ir aprašyti lenteles, filtruoti, skaičiuoti ir apibendrinti jas, kurti lenteles, pridėti ir keisti stulpelius bei pridėti, keisti ir trinti eilutes. Jis gali laikyti darbo pastabas lentelėje, pavyzdžiui, ką patikrino ir kada, kad kitas paleidimas tęstų ten, kur šis baigėsi.",
         "Agentui turi būti įjungtos <strong>Lentelės</strong> jo įrankiuose: <strong>Agentai</strong> → agentas → <strong>Išplėstinės</strong> → <strong>Prieiga</strong>. Žr. <agents>agentus</agents>. Kai agentas dirba su jūsų atverta lentele, virš tinklelio rodoma eilutė apie tai, su <strong>Žiūrėti, kas pasikeitė</strong>.",
-        "Agentas negali nukopijuoti į lentelę to, ko ne visi, kas gali matyti lentelę, gali perskaityti. Pavyzdžiui, jis negali įdėti eilučių iš apsaugoto projekto dokumento į lentelę, kurią mato visa komanda. Asmuo, galintis perskaityti šaltinį, gali eilutes pridėti pats.",
-        "Agentas, dirbantis viešame projekto pokalbyje, gali rašyti į to projekto lenteles. Privačiame pokalbyje negali, nes ne visi, kurie mato lentelę, gali skaityti tą pokalbį.",
+        "Kai ko nors paprašote agento, jis gali naudoti tai, ką patys galite perskaityti. Jis gali įdėti eilutes iš apsaugoto projekto dokumento arba iš privataus pokalbio, kuriame dalyvaujate, į lentelę, kurią matote, taip, kaip galėtumėte jas pridėti patys.",
+        "Pagal tvarkaraštį ar kitą automatinį paleidimą niekas nieko neprašo, todėl agentas į lentelę įdeda tik tai, ką gali skaityti visi, kurie mato lentelę.",
         "DI programos, prijungtos prie Nessie, pavyzdžiui „ChatGPT“ ar „Claude“, gauna tuos pačius lentelių įrankius per <mcp>Nessie MCP serverį</mcp>, su jūsų prieiga."
       ]
     },

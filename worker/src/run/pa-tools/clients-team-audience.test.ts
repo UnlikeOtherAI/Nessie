@@ -4,7 +4,6 @@ import test from 'node:test'
 import { buildTeamReadableAgentWhere, channelInTeamWhere, projectInTeamWhere } from '@nessie/db'
 import { parseOrganizationId, parseTeamId, type CommsContactAgentRequest } from '@nessie/schemas'
 
-import { authorizeCrmWriteDisclosure } from '../execute/crm-write-disclosure.js'
 import { createConsumedSourceSink, type ConsumedSourceSink } from '../execute/disclosure-basis.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { runClientsBatchProposeTool } from './clients-batch-tool.js'
@@ -16,9 +15,10 @@ import { assertOutboxSourcesShareable, runClientsMessageReviseTool } from './cli
  * (docs/standards/disclosure-boundaries.md). Next steps are one person's to
  * read; the Outbox and a batch are the whole team's, with no basis of their
  * own, so they take the team's material and what every member of the team
- * may read: a public project, a public channel, a team-readable agent. The
- * Outbox also takes what the live person asking may read
- * (`requester-authority.ts`); a run nobody is asking in releases nothing.
+ * may read: a public project, a public channel, a team-readable agent. They
+ * also take what the live person asking may read (`requester-authority.ts`,
+ * proven against Postgres in worker/test/db/requester-authority*.test.ts); a
+ * run nobody is asking in releases nothing.
  */
 
 const ORG = '11111111-1111-4111-8111-111111111111'
@@ -104,10 +104,11 @@ test('the Outbox and a batch refuse a person’s, a closed project’s or a rest
   }
   const { context: teamOnly } = context({ sources: (sink) => sink.add({ scopeType: 'team', scopeId: TEAM }) })
   await assertOutboxSourcesShareable(teamOnly, 'clients_message_prepare')
+  // A shared agent's private conversation needs somebody asking who can read it, for a batch as for the Outbox.
   const { context: privateWords } = context({ sources: (sink) => sink.addPrivateConversationSource(
     { sourceAuthorUserId: ALICE, sourceChannelId: DM }) })
   await assert.rejects(runClientsBatchProposeTool(privateWords, { name: 'Pubs', purpose: 'marketing', body: 'Hi',
-    audience: { listId: RUN } }), /read private messages/u)
+    audience: { listId: RUN } }), /conversation not every member of the team may read.*no batch was proposed/su)
 })
 
 test('a public project of the team is the team’s to read; a protected or unknown one is not', async () => {
@@ -169,40 +170,34 @@ test('a run in a public room as a team-readable agent may prepare; a closed room
 const TASK = { action: 'create', title: 'Call the Crown', dueDate: '2026-11-20T09:00:00Z', assigneeUserId: ALICE,
   clientReference: { provider: 'deepcrm', teamId: TEAM, objectId: 'business', recordId: 'crown' } }
 
-const ownDirectConversation = (authors: string[]) => {
+/** A run in the person's own direct conversation with the agent, where these people's words were read. */
+const ownDirectConversation = (authors: string[], input: { asking?: boolean; agentKind?: string } = {}) => {
   const built = context({ live: true, toolId: 'clients_tasks', sources: (sink) => {
     for (const author of authors) sink.addPrivateConversationSource({ sourceAuthorUserId: author, sourceChannelId: DM })
-    sink.openRequestedReads({ userId: ALICE, messageId: MESSAGE, scopeKeys: new Set() })
+    if (input.asking ?? true) sink.openRequestedReads({ userId: ALICE, messageId: MESSAGE, scopeKeys: new Set() })
   } })
-  const prisma = {
-    agent: { findUnique: async () => ({ agentKind: 'shared' }) },
-    message: { findFirst: async () => ({ role: 'user', userId: ALICE, agentId: null, onBehalfOfUserId: null,
-      metadata: null, content: 'Add a next step to call the Crown on Friday.', deletedAt: null }) },
-    run: { findFirst: async () => ({ id: RUN, agentId: AGENT, threadId: THREAD, triggerMessageId: MESSAGE }) },
-  }
-  const mint = () => authorizeCrmWriteDisclosure({ prisma: prisma as never, actorContext: built.context.actorContext,
-    agentId: AGENT, runId: RUN, threadId: THREAD, messageId: MESSAGE, channelId: DM, organizationId: ORG,
-    teamId: TEAM, toolCallId: 'call-1', toolName: 'clients_tasks', args: TASK, sources: built.context.consumedSources,
-    liveRequester: true, parentAgentId: null, assertSourcesCurrent: async () => undefined,
-    runUtility: async () => '{"write":true}' })
-  return { ...built, mint }
+  Object.assign(built.context, { agentKind: input.agentKind ?? 'shared' })
+  return built
 }
 
-test('a next step from the person’s own direct conversation needs, and spends, their exact request', async () => {
-  const own = ownDirectConversation([ALICE])
-  await assert.rejects(runClientsIdentityTool('clients_tasks', own.context, TASK), /Restricted conversation/u,
-    'without the permit their own words stay out')
-  const admission = await own.mint()
-  assert.equal(admission.status, 'authorized')
-  if (admission.status !== 'authorized') return
-  const permitted = { ...own.context, crmWriteDisclosurePermit: admission.permit }
-  await runClientsIdentityTool('clients_tasks', permitted, TASK)
-  assert.equal(own.calls.at(-1)?.action.operation, 'client_task_create')
-  await assert.rejects(runClientsIdentityTool('clients_tasks', permitted, TASK), /expired or changed/u,
-    'the permit is spent')
+/** A human-authority admission that cannot vouch for the person right now. */
+const unavailable = Object.assign(async () => ({ status: 'denied' as const, interactionRequired: false }),
+  { prepare: async () => { throw new Error('unused') }, consume: async () => { throw new Error('unused') } })
 
-  const shared = ownDirectConversation([ALICE, BOB])
-  assert.equal((await shared.mint()).status, 'denied', 'another author’s words get no permit')
-  await assert.rejects(runClientsIdentityTool('clients_tasks', shared.context, TASK), /Restricted conversation/u)
-  assert.equal(shared.calls.length, 0)
+test('a next step with no project takes a private conversation only from somebody asking who can read it', async () => {
+  // Nobody's own turn is open (a replay, a delegated child): whoever wrote it, the team's next step does not take it.
+  const replayed = ownDirectConversation([ALICE], { asking: false })
+  await assert.rejects(runClientsIdentityTool('clients_tasks', replayed.context, TASK),
+    /conversation not every member of the team may read.*nothing was changed/su)
+  // A person whose reach cannot be checked right now releases nothing either.
+  const unchecked = ownDirectConversation([ALICE, BOB])
+  Object.assign(unchecked.context, { humanAuthorityAdmission: unavailable })
+  await assert.rejects(runClientsIdentityTool('clients_tasks', unchecked.context, TASK),
+    /could not check what the person asking may read right now, so nothing was changed/u)
+  assert.equal(replayed.calls.length + unchecked.calls.length, 0, 'neither reaches the API')
+
+  // The Personal Assistant's own conversation stays its owner's to use.
+  const assistant = ownDirectConversation([ALICE], { agentKind: 'personal_assistant' })
+  await runClientsIdentityTool('clients_tasks', assistant.context, TASK)
+  assert.equal(assistant.calls.at(-1)?.action.operation, 'client_task_create')
 })

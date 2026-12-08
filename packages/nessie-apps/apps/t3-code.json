@@ -1,0 +1,53 @@
+{
+  "catalogId": "18a49f30-470a-41df-987a-130bfaa63842",
+  "slug": "t3-code",
+  "kind": "connector",
+  "name": "nessie-t3-code",
+  "metadata": {
+    "name": "t3-code",
+    "displayName": "T3 Code",
+    "description": "Run coding sessions for tickets in your T3 Code environment.",
+    "vendor": "T3 Code",
+    "websiteUrl": "https://t3.codes/",
+    "repositoryUrl": "https://github.com/pingdotgg/t3code",
+    "documentationUrl": "https://github.com/pingdotgg/t3code/blob/main/docs/user/outside-agents.md",
+    "categories": [
+      "development"
+    ],
+    "tags": []
+  },
+  "remotes": [
+    {
+      "id": "customer-address",
+      "transport": "http",
+      "url": "https://{instanceHost}/mcp",
+      "connectionFields": [
+        {
+          "key": "instanceHost",
+          "kind": "host",
+          "pattern": "^.+$",
+          "example": "dev.example.com",
+          "required": true
+        }
+      ],
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Enter your public T3 Connect host and approve access in T3 Code.",
+        "scopes": [
+          "orchestration:read",
+          "orchestration:operate"
+        ]
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Enter your public T3 Connect host and approve access in T3 Code.",
+    "aliases": [
+      "T3",
+      "coding sessions"
+    ]
+  }
+}

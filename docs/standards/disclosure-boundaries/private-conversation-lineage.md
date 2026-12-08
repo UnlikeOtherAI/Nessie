@@ -2,21 +2,22 @@
 
 Chapter of [the disclosure-boundaries standard](../disclosure-boundaries.md).
 
-- **A private conversation's author, rather than its agent's owner or another
-  reader, decides export.** `MessageDisclosureSource` carries the source
-  channel and each human author whose private turn entered a derived message.
-  A one-message grant needs that exact single author; a multi-author private
-  conversation therefore stays withheld until each author has a deliberately
-  scoped route. Standing grants never cover private conversation lineage. An
-  explicit request can create the existing one-message grant automatically,
-  but only after the utility model judges the current author-authored request
-  against the exact proposed content and destination and the server proves the
-  requester is that recorded source author. Read-time grant evaluation repeats
-  that author check, so grants made before lineage existed cannot release a
-  private conversation and a valid author can renew the same one-message grant.
-  The acknowledgement submits the exact rendered reply body; a concurrent
-  replacement revokes earlier grants and a stale acknowledgement is refused, so
-  a grant never covers content its author did not inspect.
+- **Lineage names the private conversations a derived message came from.**
+  `MessageDisclosureSource` carries the source channel and each human author
+  whose private turn entered a derived message. A one-message grant lifts it
+  while its granter can read each of those conversations as well as the rest
+  of the basis, whoever wrote there
+  ([requester authority](requester-authority.md#shares-and-grants)); a
+  granter who leaves one stops lifting it on the next read. Standing grants
+  never cover private conversation lineage. A `send_message` into another
+  room creates the same one-message grant on
+  [requester authority](requester-authority.md#messages-into-another-room),
+  with no model call. A private channel in the basis with no lineage row (a
+  message from before lineage existed, a partial backfill) is never lifted by
+  a grant and cannot be shared. The acknowledgement submits the exact rendered
+  reply body; a concurrent replacement revokes earlier grants and a stale
+  acknowledgement is refused, so a grant never covers content its granter did
+  not inspect.
   Missing lineage fails closed for sharing. Transcript, attachment, checkpoint,
   memory and conversation-search reads carry known lineage forward and mark an
   older/agent-derived source with no durable author as unknown; a known turn in
@@ -27,7 +28,7 @@ Chapter of [the disclosure-boundaries standard](../disclosure-boundaries.md).
   ([local models](../local-ollama-agents.md#execution-and-storage) → "What a
   computer may be sent"). Lineage is recorded the same either way. Context receipts
   retain that marker and require its channel in the currently readable basis;
-  sharing and external writes still require the original author's consent.
+  whether it may be shared or written elsewhere follows the section below.
   The source sink snapshots only channel and author, so database join fields
   such as `messageId` cannot change a receipt's hash after schema validation.
   `RunCheckpointDisclosureSource` and
@@ -48,64 +49,60 @@ Chapter of [the disclosure-boundaries standard](../disclosure-boundaries.md).
   channel, role and raw-human author fields before its content or pinned
   instructions enter a prompt; hidden system briefs keep their stored lineage.
 
-## Own words: what a person alone with a shared agent may export
+## Where a private conversation's material may go
 
-A person talking to a shared agent can use everything they could use
-themself, as long as nobody else's private words are in the run. A write from
-a private room is allowed when one of these holds:
+After a shared agent read private conversation, a write that carries it
+somewhere else is allowed when one of these holds:
 
 - the destination keeps the run's basis, so its readers are filtered (a
   reply, a draft version, a DeepWater brief and its report);
 - the destination's only reader is the person asking (their own DM, their
-  personal browser session, their personal MCP account, a new project whose
-  only member they are, their own CRM watch);
-- every private source was written by the live person asking, and the model
-  judges that their raw message asked for exactly this call.
+  own CRM watch);
+- the live person asking is in the destination's audience and can read every
+  source right now, whoever wrote it
+  ([requester authority](requester-authority.md)). That decides the Outbox,
+  outreach batches, tables, newsletters, Clients team writes, tickets and
+  every other project write, document comments and notes, project-operator
+  writes, messages into another room, shares of a reply, and sends to people
+  outside the team, which then wait for their own approval.
 
-Anything else is refused as before. A private channel with several authors,
-recall of another room, a legacy or unknown author and an unattended run keep
-every limit.
+Anything else is refused. A run nobody is asking in, a source the person
+asking cannot read and automatic recall of another room keep every limit.
 
-The Outbox no longer asks who wrote the words. A prepare or revise is decided
-by [requester authority](requester-authority.md):
-the live person asking must be in the team and able to read every source,
-private conversations included (`assertWriteReleasable`, in the handler). The
-other tools here move to the same rule in turn.
+**Still decided by authorship.** These compare who wrote the private words
+with one person, and an unknown author fails them:
 
-- **One predicate.** `requesterOwnsPrivateSources(context, requesterUserId)`
-  (`worker/src/run/execute/private-conversation-write-gate.ts`): sources
-  exist, none has an unknown author, every author is that person, and their
-  own live turn is open on the run (`openRunRequestedReads`). The plain author
-  comparison behind it, `privateSourcesAuthoredBy`
-  (`worker/src/run/mcp-private-destination.ts`), is the one test the personal
-  browser, personal MCP, operator, `send_message` share and CRM permit checks
-  use.
-- **The exact-request permit.** `ticket_create`, `ticket_update`,
-  `kb_comment_add`, `kb_comment_reply`, `kb_note_add`, `clients_tasks` writes,
-  `clients_workspace_change` and table writes pass the gate only
-  while the predicate holds (`ownWordsExportTool`). The run authorizer then
-  proves the same facts from the database (the raw request is the running
-  run's trigger, the open turn is this message, nothing wider than the person
-  was read) and asks the model whether that request asked for exactly this
-  call (`authorizeOwnWordsExport`, `crm-write-disclosure.ts`). The permit is
-  bound to the exact call, lasts 30 seconds and is used once; the handlers
-  that consume it refuse a call without it at dispatch too. A second or
-  unknown author, a replayed turn, a delegated child or a refused judgement
-  gets none.
-- **Still refused.** `email_send` and `mailbox_send` (their approval card is
-  pinned to the mailbox's steward before any judgement could run), customer
-  replies, public comment replies, newsletter writes, workflow writes, the
-  team browser session and operator verbs into wider rooms.
+- **DeepWater** opens to the live person asking while they wrote every
+  private source (`requesterOwnsPrivateSources`,
+  `worker/src/run/execute/private-conversation-write-gate.ts`, with their own
+  turn open on the run). The brief starts with the run's consumed sources and
+  every content-bearing call unions the run's sink in
+  ([DeepWater](../deepwater.md)); its report keeps them.
+- **A personal MCP account** takes only its owner's own private words
+  (`blocksPrivateMcpDestination` and `privateSourcesAuthoredBy`,
+  `worker/src/run/mcp-private-destination.ts`); a shared credential takes
+  none.
+- **The browser**: a personal session stays open while its owner wrote every
+  private message the run read, a private session names no owner so any
+  private read closes it, and the team session is closed.
+- **A wireframe package edit** shares only its editor's own instructions from
+  the package's private editing conversation (`sharedWireframeOutputBasis`).
+- **A published document body's share** with its project needs the one
+  author of any private conversation behind it
+  ([document body sharing](../document-body-sharing.md)).
+
+**Other rules that stay.**
+
+- **Workflow writes** (`workflow_create`, `workflow_update`) stay refused: a
+  workflow is the organisation's catalogue, read across teams.
 - **`kb_publish_request`** is not gated: its handler already answers a run
   with private sources with the draft's review link and writes no approval,
   so no title or reason is copied. Publishing keeps the version's restrictions.
-- **DeepWater** opens to the sole author's live turn. The brief starts with
-  the run's consumed sources and every content-bearing call unions the run's
-  sink in ([DeepWater](../deepwater.md)); its report keeps them.
 - **Clients records and watches** are admitted in the person's own DM with a
   team agent holding the grant (`prepareClientsManagementActor`): its key names
-  them and they are its only member. Writes keep the CRM permit. Client Tasks
-  from that DM join the team's root project (`clientTaskAgentProject`).
+  them and they are its only member. Writes are released on requester
+  authority. Client Tasks from that DM join the team's root project
+  (`clientTaskAgentProject`).
 - **`schedule_task`** saves its instructions with no basis or lineage, and the
   fire posts them as an unstamped kickoff (`worker/src/control/trigger-run.ts`).
   So after a shared agent read private conversation, a task, and an amendment

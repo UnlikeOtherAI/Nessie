@@ -118,8 +118,8 @@
       "text": [
         "Vraag een agent in elk gesprek, bijvoorbeeld “Ga de tabel Locaties na en zoek de locaties zonder e-mail.” Een agent kan tabellen weergeven en beschrijven, filteren, tellen en samenvatten, tabellen maken, kolommen toevoegen en wijzigen, en rijen toevoegen, wijzigen en verwijderen. Hij kan zijn werknotities in de tabel bewaren, zoals wat hij heeft gecontroleerd en wanneer, zodat de volgende run verdergaat waar deze stopte.",
         "Een agent heeft <strong>Tabellen</strong> nodig die aan staan in zijn tools: <strong>Agents</strong> → de agent → <strong>Geavanceerd</strong> → <strong>Toegang</strong>. Zie <agents>agents</agents>. Wanneer een agent werkt aan een tabel die jij open hebt, zegt een regel boven het raster dat, met <strong>Zie wat er veranderd is</strong>.",
-        "Een agent kan niets in een tabel kopiëren wat niet iedereen die de tabel kan zien mag lezen. Hij kan bijvoorbeeld geen rijen uit een document van een beschermd project in een tabel zetten die het hele team kan zien. Een persoon die de bron mag lezen, kan de rijen zelf toevoegen.",
-        "Een agent die in een openbaar gesprek van een project werkt, kan in de tabellen van dat project schrijven. In een privégesprek kan dat niet, omdat niet iedereen die de tabel ziet dat gesprek mag lezen.",
+        "Als je een agent iets vraagt, kan hij gebruiken wat jij zelf kunt lezen. Hij kan rijen uit een document van een beschermd project of uit een privégesprek waar je zelf in zit, in een tabel zetten die jij kunt zien, net zoals je ze zelf zou kunnen toevoegen.",
+        "Bij een planning of een andere automatische run vraagt niemand erom, dus zet de agent in een tabel alleen wat iedereen die de tabel ziet mag lezen.",
         "AI-programma's die je aan Nessie koppelt, zoals ChatGPT of Claude, krijgen dezelfde tabeltools via <mcp>Nessie's MCP-server</mcp>, met jouw toegang."
       ]
     },

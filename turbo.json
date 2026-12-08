@@ -8,6 +8,7 @@
   // and would otherwise select nothing.
   "globalDependencies": ["tsconfig.base.json", "eslint.config.js"],
   "tasks": {
+    "test:dev-t3": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:document-public-links": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:model-ladder": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:agent-portraits": { "dependsOn": ["^build"], "cache": false, "env": ["DATABASE_URL", "TZ"] },
@@ -725,9 +726,13 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**", "build/**"]
     },
+    "@nessie/api#build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", ".artifacts/compile-cache/build/**", "!.artifacts/compile-cache/*.lock"]
+    },
     "@nessie/admin#build": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/native/dictation/contract.ts", "$TURBO_ROOT$/native/dictation/transcription.ts"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/native/dictation/contract.ts", "$TURBO_ROOT$/native/dictation/transcription.ts", "!e2e/**"],
       "outputs": ["dist/**", "build/**"],
       "env": [
         "VITE_ADMIN_PUBLIC_URL",
@@ -927,9 +932,14 @@
       "dependsOn": ["^lint"],
       "outputs": []
     },
+    "@nessie/admin#lint": {
+      "dependsOn": ["^lint"],
+      "inputs": ["$TURBO_DEFAULT$", "!e2e/**"],
+      "outputs": []
+    },
     "@nessie/api#typecheck": {
       "dependsOn": ["^typecheck", "^build"],
-      "outputs": []
+      "outputs": [".artifacts/compile-cache/typecheck/**", "!.artifacts/compile-cache/*.lock"]
     },
     "@nessie/worker#typecheck": {
       "dependsOn": ["^typecheck", "^build"],
@@ -945,8 +955,9 @@
       "dependsOn": ["^typecheck", "^build"], "outputs": []
     },
     "@nessie/admin#typecheck": {
-      "dependsOn": ["^typecheck", "^build"], "outputs": [],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/native/dictation/contract.ts", "$TURBO_ROOT$/native/dictation/transcription.ts"]
+      "dependsOn": ["^typecheck", "^build"],
+      "outputs": [".artifacts/typecheck.tsbuildinfo"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/native/dictation/contract.ts", "$TURBO_ROOT$/native/dictation/transcription.ts", "!e2e/**"]
     },
     "@nessie/mobile#typecheck": {
       "dependsOn": ["^typecheck"], "outputs": [],
@@ -1402,6 +1413,7 @@
     "test:conversation-control": {
       "dependsOn": ["^build"], "outputs": [], "cache": false, "env": ["DATABASE_URL"]
     },
+    "test:dev-machines": { "dependsOn": ["^build"], "outputs": [], "cache": false, "env": ["DATABASE_URL", "TZ"] },
     "test:executor-session-starts": {
       "dependsOn": ["^build"], "outputs": [], "cache": false, "env": ["DATABASE_URL", "TZ"]
     },
@@ -1432,6 +1444,19 @@
     // It is outside the worker's package dependency graph, so build it explicitly.
     // The coverage test reads the supported-services list beside its plan, so
     // a change there re-runs it rather than replaying a pass over the old list.
+    "@nessie/admin#test": {
+      "dependsOn": ["^build"],
+      "outputs": [],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/api/prisma/**", "!e2e/**"],
+      "env": [
+        "CHROMIUM_PATH",
+        "OPENSSL_PATH",
+        "DATABASE_URL",
+        "NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION",
+        "NESSIE_ENCRYPTION_KEY_RING",
+        "NESSIE_TEST_PRISTINE_DATABASE"
+      ]
+    },
     "@nessie/nessie-apps#test": {
       "dependsOn": ["^build"],
       "outputs": [],

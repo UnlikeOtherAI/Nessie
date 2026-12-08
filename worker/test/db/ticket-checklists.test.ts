@@ -42,7 +42,7 @@ runDatabaseTest('ticket.work Checklist writes as its agent, preserves disclosure
     assert.ok(consumed.some((scope) => scope.scopeType === 'project' && scope.scopeId === project.id))
     consumed.push({ scopeType: 'user', scopeId: randomUUID() })
     await assert.rejects(() => runTicketChecklistStepUpdateTool(context, { ticketId: task.id,
-      change: { action: 'rename', title: 'Private leak' } }), /restricted research/)
+      change: { action: 'rename', title: 'Private leak' } }), /only one person may read/)
     assert.equal((await prisma.taskChecklist.findUniqueOrThrow({ where: { taskId: task.id } })).title, 'Release')
     await prisma.agentBinding.deleteMany({ where: { agentId: agent.id, channelId: channel.id } })
     await assert.rejects(() => runTicketChecklistReadTool(context, { ticketId: task.id }), /no longer in a channel/)

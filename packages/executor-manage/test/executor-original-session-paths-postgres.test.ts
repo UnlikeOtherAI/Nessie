@@ -18,7 +18,7 @@ import { getExecutorForUser } from '../src/executor-records.js'
 if (!process.env.DATABASE_URL) throw new Error('ORIGINAL_SESSION_PATHS_REQUIRE_ISOLATED_DATABASE')
 
 test('accepted start replay is idempotent and another start cannot retarget its original association', async () => {
-  const f = await originalCodingFixture()
+  const f = await originalCodingFixture({ maxSessions: 2 })
   try {
     const started = await f.start()
     await f.result(started.commandId, started.sessionId, true)

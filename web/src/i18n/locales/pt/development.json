@@ -1,47 +1,48 @@
 {
-  "intro": "As equipas de software perdem dias inteiros no espaço entre um plano e o código a funcionar: transformar o plano em tickets, configurar cada tarefa e esperar por um assistente de programação que parou há duas horas para fazer uma pergunta que ninguém viu. No Nessie, um agente que chama CTO escreve os tickets, trabalha-os nos seus próprios computadores com o Claude Code ou o Codex, e cada pergunta que faz chega-lhe onde quer que esteja.",
+  "intro": "As equipas de software perdem dias inteiros no espaço entre um plano e o código a funcionar: transformar o plano em tickets, configurar cada tarefa e esperar por um assistente de programação que parou há duas horas para fazer uma pergunta que ninguém viu. No Nessie, um agente a que chama CTO escreve os tickets e desenvolve-os nas suas próprias máquinas, e o Dev mostra cada ticket em desenvolvimento, com os que precisam de si em primeiro lugar.",
   "plan": {
     "title": "O CTO transforma um plano em tickets",
     "text": "Diga ao CTO o que quer construir, na sua conversa ou no canal do projeto. Ele pergunta o que precisa de saber e depois escreve os tickets no quadro do seu projeto — descrições, listas de verificação, etiquetas e a coluna certa — para que os leia antes de qualquer coisa começar. Com a permissão de operador de projeto, também configura consigo novos quadros, colunas e fluxos de trabalho de tickets, com exatamente os seus direitos e nem mais."
   },
   "machines": {
     "title": "Os tickets vão para as suas próprias máquinas",
-    "text": "O trabalho começa quando você o diz. Atribua um ticket ao CTO, ou mova-o para a coluna de onde o seu fluxo de trabalho o pega, e ele abre o Claude Code, o Codex ou outra ferramenta instalada num dos computadores que pode usar: o Mac de compilação no escritório, uma máquina Linux, o seu próprio portátil. Trabalha no seu repositório com as ferramentas e os inícios de sessão desse computador, segue o fluxo de trabalho que o Gestor de Projetos escreveu consigo e faz avançar o ticket quando termina.",
+    "text": "O trabalho começa quando o disser. Atribua um ticket ao CTO, ou mova-o para a coluna de onde o fluxo de trabalho dele o recolhe, e ele inicia uma sessão de programação para esse ticket numa das suas máquinas: o Mac de compilação do escritório, um servidor Linux ou o seu portátil. A sessão corre no T3 Code, a aplicação de código aberto que cada programador instala e na qual inicia sessão por si, ou no Nessie Computer, e trabalha no seu repositório com as ferramentas e os inícios de sessão dessa máquina. Um ticket pode ter várias sessões, uma a escrever o código e outra a revê-lo, e o CTO segue o fluxo de trabalho que o Gestor de Projetos escreveu consigo.",
     "steps": [
       "<strong>Planear.</strong> Descreve o trabalho; o CTO escreve os tickets.",
       "<strong>Atribuir.</strong> Atribui um ticket, ou arrasta-o para a coluna de início.",
-      "<strong>Construir.</strong> O CTO abre uma sessão de programação num computador que pode usar.",
-      "<strong>Responder.</strong> Pergunta antes de executar um comando ou alterar ficheiros; aprova a partir do Dev.",
+      "<strong>Construir.</strong> O CTO inicia uma sessão de programação para o ticket numa máquina que a possa receber.",
+      "<strong>Responder.</strong> Quando uma sessão precisa de aprovação ou tem uma pergunta, responde-lhe no T3 Code, ou no Dev se for uma sessão do Nessie Computer.",
       "<strong>Rever.</strong> O ticket passa para Revisão, e verifica o resultado."
     ]
   },
   "dev": {
-    "title": "Cada sessão, em direto, e você responde",
-    "text": "O Dev é a janela para tudo isto. Lista todas as sessões de programação nos computadores a que consegue chegar, com as que esperam por si em primeiro lugar. Abra uma para ver a conversa, os comandos e as alterações à medida que acontecem. Quando o Claude Code quer executar um comando, alterar ficheiros, fazer uma pergunta ou precisa de uma chave de API, o cartão está ali mesmo: aprove-o, recuse-o, responda-lhe ou escreva o que deve fazer em vez disso. Uma chave que cole segue diretamente para o computador e nunca para a conversa. Recebe um aviso quando uma sessão precisa de si, termina ou falha, no seu ambiente de trabalho ou no seu telemóvel."
+    "title": "Cada ticket em desenvolvimento, e os que precisam de si",
+    "text": "O Dev parte do ticket, não da sessão. Work lista cada ticket em desenvolvimento com a fase, as sessões que trabalham nele, a máquina onde correm e o pull request, com os tickets que esperam a sua resposta em primeiro lugar. Cada ticket diz porque está onde está: sem vaga na sua máquina, uma sessão falhada, verificações a falhar. Abra um ticket para ler, passo a passo, o que cada sessão fez. Uma sessão do T3 Code abre no T3 Code com um botão, e é lá que lhe responde e a orienta, no computador, na web ou no telemóvel. As sessões que o próprio Nessie Computer executa são respondidas no Dev, com um aviso no computador ou no telemóvel quando uma precisa de si, termina ou falha."
   },
   "computers": {
-    "title": "Nessie Computer: a sua máquina, as suas regras",
-    "text": "O Nessie Computer é a pequena aplicação que transforma um Mac, um PC ou uma máquina Linux numa máquina em que o CTO pode trabalhar. Liga-se para fora, para o Nessie, pelo que nada chega à sua rede, e tudo o que é permitido é decidido no próprio computador.",
+    "title": "As suas máquinas, as suas regras",
+    "text": "A página Machines do Dev mostra para onde o trabalho pode ir agora: máquinas reservadas para o trabalho da equipa, os seus próprios computadores e computadores partilhados consigo, cada um com as sessões em uso, a carga e o motivo por que não aceita trabalho. O Nessie Computer, a pequena aplicação que liga um Mac, um PC ou uma máquina Linux ao Nessie, estabelece a ligação para fora, por isso nada entra na sua rede.",
     "items": [
-      "<strong>Escolhe o que pode tocar.</strong> As pastas, os programas e os sites são definidos no computador. O Claude Code e o Codex podem executar-se de imediato; qualquer outro programa pergunta-lhe primeiro.",
-      "<strong>Escolhe quem o pode usar.</strong> Reserve-o para si, indique pessoas, partilhe-o com um projeto ou deixe toda a equipa usá-lo. Ative ou desative cada agente.",
-      "<strong>Pode pará-lo a qualquer momento.</strong> Ponha-o em pausa no computador, ou desligue-o no Nessie, e os agentes não iniciam nada de novo aí.",
-      "<strong>As sessões que iniciou você mesmo também aparecem.</strong> As conversas do Claude Code e do Codex já abertas no computador aparecem no Dev, e os agentes podem lê-las e enviar-lhes mensagens, se o permitir."
+      "<strong>Um limite rígido em cada máquina.</strong> Define quantas sessões de programação uma máquina executa ao mesmo tempo. Um início acima disso é recusado, decida o agente o que decidir, por isso a máquina não pode ser sobrecarregada.",
+      "<strong>Horários e empréstimo de computadores pessoais.</strong> Diga quando uma máquina aceita trabalho, por exemplo só à noite e aos fins de semana. Um computador pessoal só aceita tickets da equipa enquanto o dono o empresta, e o trabalho do dono vem sempre primeiro.",
+      "<strong>Escolhe onde um ticket é executado.</strong> Exija uma plataforma ou escolha uma máquina na página do ticket. Os agentes só iniciam trabalho numa máquina que o possa receber; se a escolhida estiver ocupada, o ticket espera por ela.",
+      "<strong>Pause all work (Pausar todo o trabalho).</strong> Um botão para os passos em curso numa máquina durante uma hora, até à manhã seguinte ou até alguém retomar. As sessões e as respetivas pastas são mantidas, e a máquina diz quem a pausou e até quando.",
+      "<strong>Escolhe o que pode tocar, e quem.</strong> As pastas, os programas e os sites são definidos no próprio computador. Escolhe que pessoas e agentes o podem usar e que agentes podem pausar todo o trabalho nele."
     ]
   },
   "today": {
-    "title": "O que funciona hoje, e o que aí vem",
-    "now": "<strong>Hoje:</strong> o CTO a escrever e a trabalhar tickets, fluxos de trabalho de tickets configurados com o Gestor de Projetos, sessões de programação em computadores Mac, Windows e Linux, a responder a aprovações, perguntas e segredos, a partilhar computadores e a pausá-los. Cada sessão pode ser acompanhada e respondida a partir da página de um computador em Admin › Computadores.",
-    "coming": "<strong>Em breve:</strong> o Dev, como secção própria na barra lateral, está a chegar às equipas por fases, e ainda não está na conta de todos. Até chegar à sua, a mesma página de sessão abre-se a partir de Admin › Computadores. O CTO é um agente que cria e descreve você mesmo; ainda não existe um já pronto."
+    "title": "O que já funciona e o que ainda não",
+    "now": "<strong>Hoje:</strong> o CTO a escrever e a trabalhar tickets, fluxos de trabalho de tickets configurados com o Gestor de Projetos, as páginas Work, de ticket e Machines do Dev, sessões de programação através do T3 Code e do Nessie Computer em Mac, Windows e Linux, limites de sessões, horários, empréstimo, escolha de onde um ticket é executado e Pause all work.",
+    "coming": "<strong>Ainda não:</strong> uma máquina que liberta uma vaga não vai buscar sozinha o ticket seguinte em espera; o CTO inicia o trabalho da próxima vez que olhar para o ticket. O Nessie não mostra a utilização nem os custos do T3 Code. O CTO é um agente que cria e descreve você mesmo; ainda não existe um já pronto."
   },
   "start": {
     "title": "Comece",
-    "text": "Instale o Nessie Computer na máquina em que o trabalho deve correr, crie o seu CTO e configure o fluxo de trabalho do seu quadro. O <guide>guia de desenvolvimento</guide> percorre cada passo, e <setup>Configurar o Nessie Computer</setup> trata da instalação.",
+    "text": "Instale o Nessie Computer na máquina onde o trabalho deve correr, ligue o T3 Code se os seus programadores o usarem, crie o seu CTO e configure o fluxo de trabalho do quadro. O <guide>guia de desenvolvimento</guide> explica cada passo, <dev>Dev</dev> explica Work, Machines e o T3 Code, e <setup>Configurar o Nessie Computer</setup> trata da instalação.",
     "cta": "Pedir um convite"
   },
   "figure": {
-    "alt": "Uma sessão de programação na secção Dev do Nessie: o Claude Code num Mac de compilação pede para executar os testes do projeto, com botões para aprovar ou recusar.",
-    "caption": "O Claude Code pergunta antes de executar um comando. O proprietário responde a partir do Dev."
+    "alt": "A página Work do Dev: uma lista de tickets com a fase, o agente e as sessões que trabalham neles, a máquina e o pull request. Dois tickets no topo precisam de si.",
+    "caption": "Work lista os tickets em desenvolvimento, com os que precisam de si em primeiro lugar."
   },
   "flow": {
     "label": "De um plano a código revisto",
@@ -62,7 +63,7 @@
       },
       {
         "title": "Aprovação",
-        "text": "Você responde às perguntas no Dev."
+        "text": "Responde às perguntas dele no T3 Code ou no Dev."
       },
       {
         "title": "Revisão",

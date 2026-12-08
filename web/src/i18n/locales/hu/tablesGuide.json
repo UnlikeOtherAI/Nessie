@@ -118,8 +118,8 @@
       "text": [
         "Kérjen egy ügynököt bármelyik beszélgetésben, például: „Nézd át az Helyszínek táblát, és keresd meg azokat, amelyeknek nincs e-mail-címük.” Egy ügynök listázhat és leírhat táblákat, szűrhet, számolhat és összegezhet, készíthet táblákat, oszlopokat adhat hozzá és módosíthat, valamint sorokat adhat hozzá, módosíthat és törölhet. A munkajegyzeteit is a táblában tarthatja, például azt, mit ellenőrzött és mikor, hogy a következő futás onnan folytassa, ahol ez abbahagyta.",
         "Egy ügynöknek az eszközei között be kell kapcsolva lennie az <strong>Adattáblák</strong> lehetőségnek: <strong>Ügynökök</strong> → az ügynök → <strong>Speciális</strong> → <strong>Hozzáférés</strong>. Lásd <agents>ügynökök</agents>. Amikor egy ügynök az Ön által megnyitott táblán dolgozik, a rács felett egy sor ezt jelzi a <strong>Mi változott</strong> lehetőséggel.",
-        "Egy ügynök nem másolhat olyan tartalmat a táblába, amelyet nem mindenki olvashat, aki a táblát láthatja. Például nem helyezhet el egy védett projekt dokumentumából származó sorokat olyan táblában, amelyet az egész csapat lát. Az a személy, aki olvashatja a forrást, maga adhatja hozzá a sorokat.",
-        "Egy projekt nyilvános beszélgetésében dolgozó ügynök írhat a projekt tábláiba. Privát beszélgetésben nem, mert nem mindenki olvashatja azt a beszélgetést, aki a táblát látja.",
+        "Ha Ön kér valamit egy ügynöktől, az felhasználhatja, amit Ön maga is el tud olvasni. Egy védett projekt dokumentumából vagy egy olyan privát beszélgetésből, amelyben Ön is részt vesz, sorokat tehet egy olyan táblába, amelyet Ön lát, ahogy Ön maga is hozzáadhatná őket.",
+        "Ütemezett vagy más automatikus futtatáskor senki sem kér semmit, ezért az ügynök csak azt teszi a táblába, amit mindenki olvashat, aki a táblát látja.",
         "A Nessiehez csatlakoztatott AI-programok, például a ChatGPT vagy a Claude, ugyanazokat a tábla-eszközöket kapják a <mcp>Nessie MCP-kiszolgálóján</mcp> keresztül, az Ön hozzáférésével."
       ]
     },

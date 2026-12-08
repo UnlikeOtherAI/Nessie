@@ -4,7 +4,7 @@
     "agentHasNoComputer": "Nessie Computer umožňuje agentom, ktorých schválite, používať priečinky, programy a AI, ktoré sprístupníte na počítači pod svojou kontrolou.",
     "daemon": "Nainštalujte ju na počítač, ktorý bude vykonávať prácu, a pripojte ju k svojmu tímu Nessie. Aplikácia sa pripája k Nessie cez internet.",
     "isNot": "Vy rozhodujete, čo môže tím na tomto počítači používať. Začnite priečinkami a programami potrebnými na prácu.",
-    "development": "Ak chcete počítaču zadať programátorskú prácu — tikety, ktoré agent preberá, a relácie Claude Code a Codex, ktoré sledujete a na ktoré odpovedáte v Dev — pozri <development>Vývoj</development>. Ak chcete, aby vaši agenti z neho používali AI — Codex, Claude Code alebo model, ktorý hostujete —, pozri <localModels>modely AI na vašich vlastných počítačoch</localModels>.",
+    "development": "Ak chcete počítaču zadať programátorskú prácu — tikety, ktoré agent vyvíja a vy ich sledujete v Dev, a programátorské relácie na vašich počítačoch — pozri <development>Vývoj</development>. Ak chcete, aby vaši agenti z neho používali AI — Codex, Claude Code alebo model, ktorý hostujete —, pozri <localModels>modely AI na vašich vlastných počítačoch</localModels>.",
     "owner": {
       "heading": "Kto môže používať počítač",
       "intro": "Počítač patrí osobe, ktorá ho pripojila, a spočiatku patrí iba jej. Ona alebo ktokoľvek, koho urobí správcom, rozhoduje, kto ho ešte môže používať, na karte počítača <strong>Ľudia</strong>, a ktorí agenti na karte <strong>Agenti</strong>.",

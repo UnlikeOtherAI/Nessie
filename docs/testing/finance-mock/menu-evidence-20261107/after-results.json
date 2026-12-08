@@ -1,8 +1,0 @@
-{
-  "revision": "77ba38d3dc176a791e9e28786bb02ca8dd4860d0",
-  "base": false,
-  "flows": [
-    "desktop Finance rail → Receipts",
-    "phone Finance tab → Receipts"
-  ]
-}

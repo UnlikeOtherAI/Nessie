@@ -8,8 +8,8 @@
     "items": [
       "<strong>O agente CTO:</strong> abra-o em <strong>Agentes</strong>, ou fale com ele num canal do projeto em que esteja.",
       "<strong>Fluxos de trabalho de tickets:</strong> abra o quadro do projeto e depois <strong>Configurar → Definições do quadro… → Configurar com o Gestor de Projetos</strong>.",
-      "<strong>Sessões de programação:</strong> <strong>Administração → Computadores</strong> → escolha o computador → <strong>Sessões</strong> → abra a sessão.",
-      "<strong>Inicie uma sessão do Codex você mesmo:</strong> se você vir <strong>Dev</strong> na barra lateral principal, escolha seu computador em <strong>Computadores</strong> e pressione <strong>Nova sessão</strong>. Esta ação é para a pessoa que conectou o computador.",
+      "<strong>Tickets em desenvolvimento:</strong> abra <strong>Dev</strong> na barra lateral principal. <strong>Work</strong> (Trabalho) lista-os, e a página de cada ticket lista as suas sessões de programação. <dev>Dev</dev> explica.",
+      "<strong>Inicie uma sessão de programação você mesmo:</strong> abra <strong>Dev → Machines</strong> (Máquinas), escolha o seu computador e carregue em <strong>New session</strong> (Nova sessão). Esta ação é para a pessoa que ligou o computador.",
       "<strong>Quem pode usar um computador:</strong> <strong>Admin › Computadores</strong> → o computador → <strong>Agentes</strong> e <strong>Pessoas</strong>. Um projeto lista os seus computadores em <strong>Definições › Computadores</strong>."
     ]
   },
@@ -34,7 +34,7 @@
     "steps": [
       "Abra <strong>Agentes</strong>, escolha <strong>Novo agente</strong> e descreva a função ao <strong>Designer de Agentes</strong> — por exemplo, «Um CTO que transforma os nossos planos em tickets no quadro do Site e os constrói no nosso Mac de compilação».",
       "Acrescente o agente ao canal do projeto, para que possa ler o quadro e falar com a equipa aí.",
-      "Na página do computador, abra <strong>Agentes</strong> e ative o CTO. As alterações são guardadas de imediato.",
+      "Na página do computador, abra <strong>Agents</strong> (Agentes) e ative o CTO. Para que ele também possa pausar e retomar todo o trabalho nesse computador, ative <strong>May pause all work</strong> (Pode pausar todo o trabalho) ao lado dele. As alterações são guardadas de imediato.",
       "Peça-lhe um plano na sua conversa ou no canal do projeto. Pode criar tickets, escrever as suas descrições e listas de verificação, etiquetá-los e colocá-los na coluna certa."
     ],
     "operator": "Para que o CTO também configure consigo projetos, quadros, colunas, etiquetas e fluxos de trabalho de tickets, um proprietário ou administrador da organização pode dar-lhe a permissão de <strong>operador de projeto</strong> — peça ao Designer de Agentes ou ao seu Assistente Pessoal. Passa então a agir com exatamente os direitos da pessoa que lhe fala, apenas num canal de projeto em que esteja, e nunca no seu próprio calendário ou no trabalho de tickets. Não pode alterar quem está num projeto nem quem pode usar um computador."
@@ -46,10 +46,10 @@
       "Abra o quadro, depois <strong>Configurar → Definições do quadro…</strong>, e carregue em <strong>Configurar com o Gestor de Projetos</strong>.",
       "Diga ao Gestor de Projetos o que deve acontecer — por exemplo, «Quando um ticket é atribuído ao CTO, construa-o num computador, abra um pedido de integração e mova o ticket para Revisão». Ele configura o fluxo de trabalho e lho repete.",
       "Atribua um ticket ao CTO, ou mova-o para uma coluna de onde o fluxo de trabalho o pega. O trabalho começa aí: a coluna mostra <strong>Fluxo de trabalho do agente: CTO</strong>, e o ticket mostra o agente, o seu estado e quando começou.",
-      "Quando o agente abrir uma sessão de programação, procure-a em <strong>Administração → Computadores</strong> → o computador → <strong>Sessões</strong>."
+      "Acompanhe o ticket em <strong>Dev → Work</strong>. A página dele lista cada sessão de programação que o trabalha e onde pode ser executado."
     ],
     "rules": "Um novo trabalho só começa quando uma pessoa atribui um ticket ou o move para uma coluna de início. Os tickets que um agente cria ou move por si próprio não iniciam trabalho, por isso um plano que o CTO escreve aguarda por si. Mover o ticket para Concluído — ou para a coluna final que o fluxo de trabalho indica — termina o trabalho. Também pode configurar um fluxo de trabalho a partir da página do agente: <strong>Agendamento → Novo gatilho → Alteração de ticket</strong>.",
-    "computers": "Para uma máquina ou checkout específico, informe ambos no ticket ou na conversa com o CTO. Escolha um computador que esteja online, disponível para o agente e tenha o checkout em suas pastas permitidas. Se estiver offline, espere a reconexão ou use outro computador com acesso ao mesmo repositório.",
+    "computers": "Para executar um ticket numa máquina específica, escolha-a em <strong>Where it runs</strong> (Onde é executado) na página do ticket no Dev, ou exija aí uma plataforma; <dev>Dev</dev> explica. Indique o checkout no ticket ou na conversa com o CTO e confirme que essa máquina o tem nas pastas permitidas. O agente só inicia trabalho numa máquina que o possa receber agora. Se a máquina escolhida estiver offline ou cheia, o ticket espera por ela.",
     "choice": "O próprio agente escolhe o agente de programação: Claude Code ou Codex, entre os que o computador oferece, o que melhor se adequar ao trabalho. Se um estiver com a sessão terminada, com falhas ou bloqueado, muda para o outro sem perguntar. Também escolhe o modelo e o esforço de raciocínio entre os que o proprietário do computador permite. Esta escolha exige a versão mais recente do Nessie Computer; as versões anteriores usam o modelo definido no computador.",
     "review": "Quando o pull request estiver aberto, o agente pode iniciar uma segunda sessão para o rever, de preferência com o outro agente de programação ou com outro modelo. Os problemas reais voltam para a primeira sessão. Ligue o repositório GitHub ao projeto e inclua a ligação exata do ticket na descrição do pull request. O agente autoriza a integração da revisão analisada em main. Depois de o GitHub confirmar a integração, o agente decide quando concluir o pedido e avisar quem o fez. Se for preciso aguardar ou houver observações por resolver, o pedido continua em revisão. Indique o revisor em AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>). Para suspender a entrega, adicione o comentário «Hold merge» ao pedido. Uma vez ativadas num ticket, as verificações mantêm-se mesmo que o AGENTS.md mude. Nos outros tickets, quem pediu a suspensão pode levantá-la com o comentário «Release merge hold».",
     "missing": "Se nenhum dos computadores que o agente pode usar estiver online e confirmado pelo proprietário, ou se o computador do ticket não lhe oferecer sessões de programação, o agente indica no ticket o que falta e tenta de novo dentro de uma hora."
@@ -57,17 +57,17 @@
   "dev": {
     "title": "Encontre uma sessão e veja seus resultados",
     "intro": "Em <strong>Administração → Computadores</strong>, abra <strong>Sessões de computador</strong> para consultar vários computadores ou escolha um computador e abra a aba <strong>Sessões</strong>. Abra sua própria sessão ou uma compartilhada com você para ler as mensagens e os resultados de ferramentas relatados, ou veja a tela ao vivo de uma sessão de terminal.",
-    "first": "Se você tiver acesso à prévia <strong>Dev</strong>, também poderá encontrar sessões lá. Para restringir a lista a uma máquina, selecione-a em <strong>Computadores</strong> e abra <strong>Sessões de computador</strong>.",
-    "grouping": "Em <strong>Dev</strong>, <strong>Working</strong> mostra as sessões em curso ou à espera de uma resposta. Expanda <strong>Settled</strong> para voltar a uma sessão anterior.",
+    "first": "No <strong>Dev</strong>, <strong>Work</strong> lista os tickets que os agentes estão a desenvolver; abra um para ver as suas sessões. As sessões iniciadas sem ticket estão em <strong>All coding sessions</strong> (Todas as sessões de programação) em Work, e as de uma máquina estão no separador <strong>Computer sessions</strong> (Sessões de computadores) dela, em <strong>Machines</strong>. <dev>Dev</dev> descreve cada página.",
+    "grouping": "No menu do Dev, <strong>Needs you</strong> (Precisa de si) lista os tickets à espera da sua resposta. Seguem-se as sessões de programação nos seus computadores; <strong>Working</strong> (Em curso) mostra as que estão a correr ou à espera de uma resposta. Expanda <strong>Settled</strong> (Em repouso) para voltar a uma sessão anterior.",
     "sections": "Use <strong>Todas</strong> para ver sessões relatadas por origem ou selecione <strong>Codex</strong> ou <strong>Claude</strong> para restringir a lista. Use <strong>Carregar mais sessões</strong> se aparecer. Conversas mais antigas podem estar ausentes se o computador ainda não as tiver relatado.",
     "rollout": "Se o <strong>T3</strong> disser que o histórico não está disponível, o Nessie não tem histórico autorizado do T3 para mostrar ali. Mude para <strong>Todas</strong> para ver outras sessões relatadas.",
-    "transcript": "Abra uma sessão em <strong>Dev</strong> na web ou no iPhone. Os computadores atualizados mostram mensagens, atividade das ferramentas e alterações nos ficheiros em tempo real. A Nessie guarda os eventos comunicados durante 30 dias. Quem ligou o computador pode enviar outra mensagem ou interromper o turno. As pessoas com acesso partilhado podem acompanhar a sessão."
+    "transcript": "Abra uma sessão do Nessie Computer em <strong>Dev</strong> na web ou no iPhone. Os computadores atualizados mostram mensagens, atividade das ferramentas e alterações nos ficheiros em tempo real. O Nessie guarda os eventos comunicados durante 30 dias. Quem ligou o computador pode enviar outra mensagem ou interromper o turno. As pessoas com acesso partilhado podem acompanhar a sessão. Uma sessão do T3 Code é só de leitura no Dev; responda-lhe no T3 Code."
   },
   "start": {
     "title": "Iniciar você mesmo uma sessão de Codex",
-    "intro": "Se você tiver a prévia Dev, poderá iniciar o Codex em um computador conectado por você. Seu Assistente pessoal envia a solicitação de início para esse computador.",
+    "intro": "Pode iniciar uma sessão de programação num computador que tenha ligado. O seu Assistente pessoal envia o pedido de início para esse computador.",
     "steps": [
-      "Abra <strong>Dev</strong> e escolha a máquina com o checkout em <strong>Computadores</strong>.",
+      "Abra <strong>Dev → Machines</strong> e escolha a máquina com o checkout.",
       "Carregue em <strong>Nova sessão</strong> no topo da página.",
       "Se o computador mostrar modelos, escolha o modelo e o nível de raciocínio na janela da nova sessão. As opções dependem da conta com sessão iniciada e das definições de acesso.",
       "Escolha uma <strong>Pasta</strong> — as pastas que acrescentou em <strong>Acesso</strong> no Nessie Computer — e, se o trabalho estiver mais dentro dela, uma <strong>Subpasta</strong> como <code>apps/web</code>.",
@@ -194,6 +194,11 @@
         "effect": "Os agentes não iniciam nada de novo neste computador. O trabalho já iniciado termina. O Nessie mostra <strong>Em pausa no computador</strong>. Pode pôr em pausa uma equipa ou todas."
       },
       {
+        "action": "<strong>Pause all work</strong> (Pausar todo o trabalho) / <strong>Resume work</strong> (Retomar o trabalho)",
+        "where": "Nessie, <strong>Dev → Machines</strong> → o computador",
+        "effect": "Os passos em curso param de imediato e nada de novo começa, durante uma hora, até às 08:00 de amanhã ou até alguém retomar. As sessões e as respetivas pastas são mantidas. O Nessie mostra <strong>All work paused</strong> (Todo o trabalho em pausa). Veja <dev>Dev</dev>."
+      },
+      {
         "action": "<strong>Desligar por agora</strong> / <strong>Ligar</strong>",
         "where": "Nessie, no menu <strong>Desligar ou remover</strong> do computador",
         "effect": "O Nessie não envia trabalho ao computador até ser ligado de novo."
@@ -214,7 +219,7 @@
       "<strong>Cada equipa é independente.</strong> Um computador ligado a uma equipa nunca aparece noutra, mesmo para a mesma pessoa.",
       "<strong>Observar não inicia nada.</strong> Abra a sessão para verificar seu status. Se o computador não responder, espere a reconexão antes de enviar uma entrada. Use <strong>Fechar</strong> se a sessão oferecer essa opção e você quiser encerrá-la."
     ],
-    "more": "Para saber como o Nessie Computer mantém uma máquina segura, veja <computers>Nessie Computer</computers>. Para o instalar, veja <setup>Configurar o Nessie Computer</setup>. Para a visão geral, leia <article>Desenvolvimento de software com o Nessie</article>."
+    "more": "Para acompanhar tickets, máquinas e o T3 Code, veja <dev>Dev</dev>. Para saber como o Nessie Computer mantém uma máquina segura, veja <computers>Nessie Computer</computers>. Para o instalar, veja <setup>Configurar o Nessie Computer</setup>. Para a visão geral, leia <article>Desenvolvimento de software com o Nessie</article>."
   },
   "figures": {
     "session": {

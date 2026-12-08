@@ -4,7 +4,7 @@
     "agentHasNoComputer": "Nessie Computerin avulla hyväksymäsi agentit voivat käyttää hallitsemassasi tietokoneessa olevia kansioita, ohjelmia ja tekoälyä.",
     "daemon": "Asenna se koneeseen, joka tekee työn ja yhdistä se Nessie-tiimiisi. Sovellus muodostaa yhteyden Nessieen Internetin kautta.",
     "isNot": "Sinä päätät, mitä joukkue voi käyttää koneessa. Aloita työhön tarvittavista kansioista ja ohjelmista.",
-    "development": "Koodaustyön antamiseen koneelle — agentin ottamat tiketit sekä Claude Code- ja Codex-sessiot, joita seuraat ja joihin vastaat Devissä — katso <development>Kehitys</development>. Jotta agenttisi voivat käyttää siitä tekoälyä — Codexia, Claude Codea tai itse ylläpitämääsi mallia — katso <localModels>Tekoälymallit omilla tietokoneillasi</localModels>.",
+    "development": "Koodaustyön antamiseen koneelle — agentin kehittämät tiketit, joita seuraat Devissä, ja tietokoneidesi koodausistunnot — katso <development>Kehitys</development>. Jotta agenttisi voivat käyttää siitä tekoälyä — Codexia, Claude Codea tai itse ylläpitämääsi mallia — katso <localModels>Tekoälymallit omilla tietokoneillasi</localModels>.",
     "owner": {
       "heading": "Kuka voi käyttää konetta",
       "intro": "Kone kuuluu henkilölle, joka yhdisti sen, ja se on aluksi vain hänen. Hän tai kuka tahansa, jonka hän tekee ylläpitäjäksi, päättää, ketkä muut saavat käyttää sitä koneella <strong>Ihmiset</strong>-välilehdellä ja mitkä agentit <strong>Agentit</strong>-välilehdellä.",

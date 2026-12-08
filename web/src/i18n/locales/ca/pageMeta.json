@@ -52,6 +52,11 @@
       "title": "Un CRM i tots els canals de clients, compartits amb els teus agents",
       "summary": "Un CRM per a persones i agents, amb xat web, missatges de text, Facebook, Instagram, bústies compartides, butlletins i xarxes socials."
     },
+    "teamFinance": {
+      "navLabel": "Finances de l’equip",
+      "title": "Porteu la comptabilitat de l’equip amb Nessie Finances",
+      "summary": "Vegeu què encara deu un client, trobeu el justificant d’una despesa i comproveu els comptes amb un extracte bancari."
+    },
     "employees": {
       "navLabel": "Empleats digitals",
       "title": "Empleats digitals dins del teu programari",
@@ -132,11 +137,6 @@
       "title": "Contactes i safata de sortida",
       "summary": "Envia un missatge a tota una llista per correu o missatge de text, i revisa els missatges que els agents han preparat abans d’enviar-los."
     },
-    "teamFinance": {
-      "navLabel": "Finances de l’equip",
-      "title": "Porteu la comptabilitat de l’equip amb Nessie Finances",
-      "summary": "Vegeu què encara deu un client, trobeu el justificant d’una despesa i comproveu els comptes amb un extracte bancari."
-    },
     "projectManagement": {
       "navLabel": "Gestió de projectes",
       "title": "Gestionar projectes amb agents als taulers",
@@ -210,12 +210,17 @@
     "development": {
       "navLabel": "Desenvolupament de programari",
       "title": "Desenvolupar programari amb un agent CTO i els teus ordinadors",
-      "summary": "Un agent redacta els tiquets i els implementa als teus ordinadors amb Claude Code o Codex; des de Dev, respons a cada sessió de programació."
+      "summary": "Un agent redacta els tiquets i els desenvolupa a les teves màquines amb T3 Code o Nessie Computer, i Dev segueix cada tiquet, primer els que t’esperen."
     },
     "developmentGuide": {
       "navLabel": "Desenvolupament",
       "title": "Desenvolupament",
-      "summary": "Configura l’agent CTO, envia tiquets als teus ordinadors i observa i respon les sessions de programació a Dev."
+      "summary": "Configura l’agent CTO, envia tiquets als teus ordinadors i segueix i respon la feina a Dev i T3 Code."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: tiquets, sessions de programació i màquines",
+      "summary": "Segueix els tiquets que desenvolupen els agents, llegeix què ha fet cada sessió de programació i decideix on s’executa la feina i quanta n’accepta cada màquina."
     },
     "localAi": {
       "navLabel": "Els teus propis models d’IA",

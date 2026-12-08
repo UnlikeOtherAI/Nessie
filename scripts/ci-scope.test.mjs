@@ -2,8 +2,19 @@ import { strict as assert } from 'node:assert';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 
-import { isImageInput, isWindowsNative,
-  scopesForFiles, verifiedBase } from './ci-scope.mjs';
+import { API_COMPONENT_IDS } from './api-components.mjs';
+import {
+  adminE2eRequested,
+  affectedApiComponentsForFiles,
+  isAdminE2eInput,
+  isDocs,
+  isDocsFixture,
+  isImageInput,
+  isUpgradeInput,
+  isWindowsNative,
+  scopesForFiles,
+  verifiedBase,
+} from './ci-scope.mjs';
 import { filterNativeInputs, nativeLockfileChanged } from './native-build-inputs.mjs';
 import { packageScopeForFiles } from './ci-package-scope.mjs';
 
@@ -173,9 +184,13 @@ test('workspace manifests affect each image install; docs affect none', () => {
   assert.equal(docs.image_app, false);
 });
 
-test('root and nightly full runs retain every check', () => {
+test('root and nightly full runs retain every check except on-request admin E2E', () => {
   const scope = scopesForFiles(['scripts/ci-scope.mjs'], true);
-  for (const [key, enabled] of Object.entries(scope)) assert.equal(enabled, true, key);
+  for (const [key, enabled] of Object.entries(scope)) {
+    assert.equal(enabled, key !== 'admin_e2e', key);
+  }
+  const withAdminE2e = scopesForFiles(['scripts/ci-scope.mjs'], true, undefined, { adminE2e: true });
+  assert.equal(withAdminE2e.admin_e2e, true);
 });
 
 test('adding a Turbo test task does not compile unrelated native installers', () => {
@@ -191,11 +206,21 @@ test('adding a Turbo test task does not compile unrelated native installers', ()
 });
 
 test('CI scope scripts run their regression checks without product compilers', () => {
-  const scope = scopesForFiles(['scripts/ci-scope.mjs', 'scripts/ci-scope.test.mjs', '.github/workflows/ci.yml']);
-  assert.equal(scope.test_other, true);
-  for (const key of ['code', 'test_api', 'test_worker', 'test_executors', 'smoke', 'upgrade',
+  const nonApiScope = scopesForFiles(['scripts/deploy-gate.mjs', 'scripts/ci-scope.test.mjs', '.github/workflows/ci.yml']);
+  assert.equal(nonApiScope.test_other, true);
+  for (const key of ['code', 'admin_e2e', 'test_api', 'test_worker', 'test_executors', 'smoke', 'upgrade',
     'desktop', 'windows_native', 'image_app', 'image_admin', 'image_web']) {
-    assert.equal(scope[key], false, key);
+    assert.equal(nonApiScope[key], false, key);
+  }
+
+  // API orchestration scripts trigger API component verification without builds, smoke, or native installers.
+  const apiOrchScope = scopesForFiles(['scripts/ci-scope.mjs', 'scripts/ci-tests.mjs', '.github/workflows/ci.yml']);
+  assert.equal(apiOrchScope.test_api, true);
+  assert.equal(apiOrchScope.test_other, true);
+  assert.deepEqual(affectedApiComponentsForFiles(['scripts/ci-scope.mjs']), API_COMPONENT_IDS);
+  for (const key of ['code', 'admin_e2e', 'test_worker', 'test_executors', 'smoke', 'upgrade',
+    'desktop', 'windows_native', 'image_app', 'image_admin', 'image_web']) {
+    assert.equal(apiOrchScope[key], false, key);
   }
 });
 
@@ -321,5 +346,68 @@ test('the embedded browser SDK rebuilds its Windows consumer without Linux or se
   }
   for (const file of ['native/kelpie/apple/NessieKelpieSession.swift', 'scripts/prepare-kelpie-apple.sh']) {
     assert.equal(scopesForFiles([file]).windows_native, false, file);
+  }
+});
+
+test('fixture-bearing docs paths are never skipped as prose-only docs', () => {
+  const fixtureCases = [
+    ['docs/contracts/research-event.v1.examples.json', ['knowledge']],
+    ['docs/examples/themes/skoda-auto.zip', ['billing-ops']],
+    ['docs/platform-skills/browser/SKILL.md', ['agents']],
+  ];
+  for (const [file, expectedComponents] of fixtureCases) {
+    assert.equal(isDocs(file), false, file);
+    assert.equal(isDocsFixture(file), true, file);
+    const scope = scopesForFiles([file]);
+    assert.equal(scope.code, true, file);
+    assert.equal(scope.test_api, true, file);
+    assert.equal(scope.smoke, true, file);
+    assert.equal(scope.upgrade, false, file);
+    assert.deepEqual(affectedApiComponentsForFiles([file]), expectedComponents, file);
+  }
+
+  for (const proseDoc of ['docs/standards/testing.md', 'README.md', 'AGENTS.md']) {
+    assert.equal(isDocs(proseDoc), true, proseDoc);
+    assert.equal(isDocsFixture(proseDoc), false, proseDoc);
+    const scope = scopesForFiles([proseDoc]);
+    assert.equal(scope.code, false, proseDoc);
+    assert.equal(scope.test_api, false, proseDoc);
+    assert.deepEqual(affectedApiComponentsForFiles([proseDoc]), [], proseDoc);
+  }
+});
+
+test('admin_e2e triggers only on admin/e2e/** changes or explicit request', () => {
+  assert.equal(isAdminE2eInput('admin/src/pages/Home.tsx'), false);
+  assert.equal(isAdminE2eInput('admin/e2e/navigation/run.mjs'), true);
+  assert.equal(scopesForFiles(['admin/src/pages/Home.tsx']).admin_e2e, false);
+  assert.equal(scopesForFiles(['admin/e2e/navigation/run.mjs']).admin_e2e, true);
+  assert.equal(adminE2eRequested({}), false);
+  assert.equal(adminE2eRequested({ CI_RUN_ADMIN_E2E: 'false', CI_RUN_UI_TESTS: '0' }), false);
+  assert.equal(adminE2eRequested({ CI_RUN_ADMIN_E2E: 'true' }), true);
+  assert.equal(adminE2eRequested({ CI_RUN_UI_TESTS: '1' }), true);
+});
+
+test('upgrade scope triggers on migrations, upgrade smoke, compose, and runtime startup only', () => {
+  for (const nonUpgrade of [
+    'api/src/routes/finance.ts',
+    'api/src/routes/boards.ts',
+    'api/test/finance-cash.test.ts',
+    'admin/src/pages/Home.tsx',
+  ]) {
+    assert.equal(isUpgradeInput(nonUpgrade), false, nonUpgrade);
+    assert.equal(scopesForFiles([nonUpgrade]).upgrade, false, nonUpgrade);
+  }
+
+  for (const upgradeInput of [
+    'api/prisma/schema.prisma',
+    'api/prisma/migrations/20261208_example/migration.sql',
+    'api/scripts/upgrade-smoke.mjs',
+    'api/src/db/index.ts',
+    'api/src/index.ts',
+    'infrastructure/compose/docker-compose.yml',
+    '.github/workflows/deploy.yml',
+  ]) {
+    assert.equal(isUpgradeInput(upgradeInput), true, upgradeInput);
+    assert.equal(scopesForFiles([upgradeInput]).upgrade, true, upgradeInput);
   }
 });

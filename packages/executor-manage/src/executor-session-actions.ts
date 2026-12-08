@@ -12,7 +12,9 @@ import {
   SESSION_ANSWER_TTL_MS, openSessionAnswer, requireAnswerableRequest, sealSessionAnswer, splitSessionAnswer,
 } from './executor-session-answers.js'
 import { ExecutorError, EXECUTOR_ERROR_CODES } from './executor-errors.js'
-import { sessionSurfaceAuthority } from './executor-session-view-authority.js'
+import { devSessionInputPaused } from './dev-session-slots.js'
+import { devPauseManagerCurrent } from './dev-machines.js'
+import { managedSessionActionScope, sessionSurfaceAuthority } from './executor-session-view-authority.js'
 
 const refused = () => new ExecutorError(EXECUTOR_ERROR_CODES.STATE_TRANSITION_INVALID, 'Session input is unavailable.')
 const alreadyAnswered = () => new ExecutorError(EXECUTOR_ERROR_CODES.SESSION_REQUEST_ALREADY_ANSWERED,
@@ -71,6 +73,7 @@ export const requestExecutorSessionAction = async (
   }
   return prisma.$transaction(async (tx) => {
     if (!(await requireHostSession(tx, actor, input)).canInteract) throw sessionNotFound()
+    if (body.kind !== 'interrupt' && await devSessionInputPaused(tx, input.executorId, input.sessionId, now)) throw refused()
     const scope = { organizationId: actor.tenant.organizationId, teamId, userId }
     const authority = await captureSavedActorAuthority(tx, scope, actor)
     if (authority.decision.status !== 'allowed' || !authority.origin) throw refused()
@@ -122,8 +125,14 @@ export const consumeSessionActionAuthority = async (
   const current = await tx.executorSessionAction.findUnique({ where: { id: entry.action.id } })
   if (!current || current.state !== 'pending' || current.expiresAt <= new Date()
     || !entry.authority.actorContext || (await entry.authority.consume(tx, current.origin)).status !== 'allowed') return null
-  const scope = await sessionSurfaceAuthority(tx, entry.authority.actorContext,
-    { executorId: current.executorId, sessionId: current.sessionId }, 'session_user_action', current.id)
+  const target = { executorId: current.executorId, sessionId: current.sessionId }
+  let scope
+  if (current.kind === 'dev_pause_interrupt') {
+    if (!await devPauseManagerCurrent(tx, entry.authority.actorContext, current, new Date())) return null
+    const session = await tx.executorHostSession.findUnique({ where: { executorId_sessionId: target } })
+    if (!session) return null
+    scope = await managedSessionActionScope(tx, target, session.ownerKey, 'session_user_action', current.id)
+  } else scope = await sessionSurfaceAuthority(tx, entry.authority.actorContext, target, 'session_user_action', current.id)
   if (!scope) return null
   const original = ExecutorCodingSessionAuthoritySchema.safeParse(current.sessionAuthority)
   if (!original.success || canonicalExecutorJson(executorCodingSessionResultScope(original.data))
@@ -155,10 +164,16 @@ export const exchangeSessionActions = async (
     if (!current || current.state !== 'pending' || current.expiresAt <= now || !current.payloadCiphertext) continue
     if ((await authority.consume(tx, current.origin)).status !== 'allowed' || !authority.actorContext) continue
     try {
-      const { row, canInteract } = await requireHostSession(tx, authority.actorContext,
-        { executorId, sessionId: current.sessionId })
-      if (!canInteract || row.executor.pairingOwnerUserId !== current.userId) continue
       const payload = decryptExecutorCommandJson(encryption, current.payloadCiphertext)
+      if (current.kind === 'dev_pause_interrupt') {
+        if (!await devPauseManagerCurrent(tx, authority.actorContext, current, now)
+          || payload.kind !== 'interrupt' || payload.id !== current.id || payload.sessionId !== current.sessionId) continue
+      } else {
+        const { row, canInteract } = await requireHostSession(tx, authority.actorContext,
+          { executorId, sessionId: current.sessionId })
+        if (!canInteract || row.executor.pairingOwnerUserId !== current.userId) continue
+        if (current.kind !== 'interrupt' && await devSessionInputPaused(tx, executorId, current.sessionId, now)) continue
+      }
       const scope = await consumeSessionActionAuthority(tx, { action, authority })
       if (current.sessionAuthority !== null && !scope) continue
       if (scope) payload.codingSessionAuthority = scope

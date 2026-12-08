@@ -8,8 +8,8 @@
     "items": [
       "<strong>Agentul CTO:</strong> deschideți-l din <strong>Agenți</strong> sau vorbiți cu el într-un canal de proiect în care se află.",
       "<strong>Fluxurile de lucru pentru tichete:</strong> deschideți panoul proiectului, apoi <strong>Configurați → Setările tabloului… → Configurați cu Project Manager</strong>.",
-      "<strong>Sesiuni de codare:</strong> <strong>Admin → Computers</strong> → alegeți computerul → <strong>Sessions</strong> → deschideți sesiunea.",
-      "<strong>Începeți singur o sesiune Codex:</strong> dacă vedeți <strong>Dev</strong> în bara laterală principală, alegeți computerul dvs. sub <strong>Computers</strong> și apăsați <strong>New session</strong>. Această acțiune este pentru persoana care a conectat computerul.",
+      "<strong>Tichete în dezvoltare:</strong> deschideți <strong>Dev</strong> din bara laterală principală. <strong>Work</strong> (Lucru) le listează, iar pagina fiecărui tichet listează sesiunile lui de programare. <dev>Dev</dev> explică.",
+      "<strong>Porniți singur o sesiune de programare:</strong> deschideți <strong>Dev → Machines</strong> (Mașini), alegeți computerul dumneavoastră și apăsați <strong>New session</strong> (Sesiune nouă). Această acțiune este pentru persoana care a conectat computerul.",
       "<strong>Cine poate folosi un computer:</strong> <strong>Admin › Computere</strong> → computerul → <strong>Agenți</strong> și <strong>Persoane</strong>. Un proiect își listează computerele sub <strong>Setări › Computere</strong>."
     ]
   },
@@ -34,7 +34,7 @@
     "steps": [
       "Deschideți <strong>Agenți</strong>, alegeți <strong>Agent nou</strong> și descrieți sarcina pentru <strong>Agent Designer</strong> — de exemplu, „Un CTO care transformă planurile noastre în tichete pe panoul Website și le construiește pe Mac-ul nostru de build”.",
       "Adăugați agentul în canalul proiectului, ca să poată citi panoul și să vorbească acolo cu echipa.",
-      "Pe pagina computerului, deschideți <strong>Agenți</strong> și activați CTO. Modificările se salvează imediat.",
+      "Pe pagina computerului, deschideți <strong>Agents</strong> (Agenți) și activați CTO. Pentru ca el să poată pune pe pauză și relua tot lucrul de pe acel computer, activați în dreptul lui <strong>May pause all work</strong> (Poate pune pe pauză tot lucrul). Modificările se salvează imediat.",
       "Cereți-i un plan în conversația lui sau în canalul proiectului. Poate crea tichete, le poate scrie descrierile și listele de verificare, le poate eticheta și le poate pune în coloana potrivită."
     ],
     "operator": "Ca CTO să configureze și el pentru dumneavoastră proiecte, panouri, coloane, etichete și fluxuri de lucru pentru tichete, un proprietar sau administrator al organizației îi poate acorda permisiunea <strong>operator de proiect</strong> — cereți-o lui Agent Designer sau asistentului dvs. personal. Atunci acționează cu exact drepturile persoanei care vorbește cu el, doar într-un canal de proiect în care se află, și niciodată pe programul său propriu sau la lucrul pe tichete. Nu poate schimba cine se află într-un proiect sau cine poate folosi un computer."
@@ -46,10 +46,10 @@
       "Deschideți panoul, apoi <strong>Configurați → Setările tabloului…</strong> și apăsați <strong>Configurați cu Project Manager</strong>.",
       "Spuneți Project Manager ce trebuie să se întâmple — de exemplu, „Când un tichet este atribuit CTO, construiește-l pe un computer, deschide un pull request și mută tichetul în Revizuire”. Configurează fluxul de lucru și vi-l citește înapoi.",
       "Atribuiți un tichet CTO sau mutați-l într-o coloană de la care preia fluxul de lucru. Lucrul începe de acolo: coloana arată <strong>Agent workflow: CTO</strong>, iar tichetul arată agentul, starea lui și când a pornit.",
-      "Când agentul deschide o sesiune de codare, căutați-o în <strong>Admin → Computers</strong> → computer → <strong>Sessions</strong>."
+      "Urmăriți tichetul în <strong>Dev → Work</strong>. Pagina lui listează fiecare sesiune de programare care lucrează la el și unde poate rula."
     ],
     "rules": "Lucrul nou pornește doar când o persoană atribuie un tichet sau îl mută într-o coloană de preluare. Tichetele pe care un agent le creează sau le mută singur nu pornesc lucrul, așa că un plan scris de CTO așteaptă după dumneavoastră. Mutarea tichetului în Gata — sau în coloana finală numită de fluxul de lucru — încheie lucrul. Puteți configura un flux de lucru și de pe pagina agentului: <strong>Program → Declanșator nou → Modificarea unui tichet</strong>.",
-    "computers": "Pentru o anumită mașină sau casă, numiți atât în ​​bilet, cât și în conversația dvs. cu CTO. Alegeți un computer care este online, care este disponibil agentului și are finalizarea în dosarele permise. Dacă este offline, așteptați să se reconecteze sau utilizați un alt computer cu acces la același depozit.",
+    "computers": "Pentru a rula un tichet pe o anumită mașină, alegeți-o la <strong>Where it runs</strong> (Unde rulează) pe pagina tichetului din Dev sau cereți acolo o platformă; <dev>Dev</dev> explică. Numiți checkoutul în tichet sau în conversația cu CTO și asigurați-vă că mașina îl are în dosarele permise. Agentul pornește lucrul doar pe o mașină care îl poate prelua acum. Dacă mașina aleasă este offline sau plină, tichetul o așteaptă.",
     "choice": "Agentul alege singur agentul de programare: Claude Code sau Codex, dintre cele oferite de computer, pe cel care se potrivește cel mai bine lucrului. Dacă unul este deconectat, eșuează sau se blochează, trece la celălalt fără să întrebe. Alege și modelul și efortul de gândire dintre cele permise de proprietarul computerului. Această alegere necesită ultima versiune a Nessie Computer; versiunile mai vechi folosesc modelul setat pe computer.",
     "review": "Odată deschis pull request-ul, agentul poate porni o a doua sesiune pentru a-l revizui, de preferat cu celălalt agent de programare sau cu un alt model. Constatările reale se întorc la prima sesiune. Conectați depozitul GitHub la proiect și includeți linkul exact al tichetului în descrierea pull request-ului. Agentul autorizează îmbinarea reviziei verificate în main. După ce GitHub confirmă îmbinarea, agentul decide când încheie tichetul și notifică solicitantul. Dacă îmbinarea este suspendată sau există observații nerezolvate, tichetul rămâne în revizuire. Indicați evaluatorul în AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>). Pentru a suspenda livrarea, adăugați comentariul „Hold merge” la tichet. După activarea pentru un tichet, verificările rămân valabile chiar dacă se modifică AGENTS.md. La celelalte tichete, solicitantul își poate retrage cererea de suspendare prin comentariul „Release merge hold”.",
     "missing": "Dacă niciun computer pe care îl poate folosi agentul nu este online și confirmat de proprietarul său, sau dacă computerul tichetului nu îi oferă sesiuni de programare, agentul precizează pe tichet ce lipsește și încearcă din nou în decurs de o oră."
@@ -57,17 +57,17 @@
   "dev": {
     "title": "Găsiți o sesiune și vedeți rezultatele acesteia",
     "intro": "În <strong>Admin → Computers</strong>, deschideți <strong>Computer sessions</strong> pentru a căuta peste computere sau alegeți un computer și deschideți fila <strong>Sessions</strong>. Deschideți propria dvs. sesiune sau una partajată cu dvs. pentru a citi mesajele acesteia și a raportat rezultatele instrumentului sau pentru a vedea ecranul live pentru o sesiune de terminal.",
-    "first": "Dacă aveți acces la previzualizarea <strong>Dev</strong>, puteți găsi și sesiuni acolo. Pentru a restrânge lista la o singură mașină, selectați-o sub <strong>Computers</strong> și deschideți <strong>Computer sessions</strong>.",
-    "grouping": "În <strong>Dev</strong>, <strong>Working</strong> afișează sesiunile în desfășurare sau care așteaptă un răspuns. Deschide <strong>Settled</strong> pentru a reveni la o sesiune anterioară.",
+    "first": "În <strong>Dev</strong>, <strong>Work</strong> listează tichetele pe care le dezvoltă agenții; deschideți unul pentru a-i vedea sesiunile. Sesiunile pornite fără tichet sunt la <strong>All coding sessions</strong> (Toate sesiunile de programare) în Work, iar sesiunile unei mașini sunt în fila ei <strong>Computer sessions</strong> (Sesiuni ale computerelor) din <strong>Machines</strong>. <dev>Dev</dev> descrie fiecare pagină.",
+    "grouping": "În meniul Dev, <strong>Needs you</strong> (Vă așteaptă) listează tichetele care vă așteaptă răspunsul. Urmează sesiunile de programare de pe computerele dumneavoastră; <strong>Working</strong> (Active) afișează sesiunile în desfășurare sau care așteaptă un răspuns. Deschideți <strong>Settled</strong> (Încheiate) pentru a reveni la o sesiune anterioară.",
     "sections": "Utilizați <strong>All</strong> pentru a vedea sesiunile raportate după sursă sau selectați <strong>Codex</strong> sau <strong>Claude</strong> pentru a restrânge lista. Folosiți <strong>Încărcați mai multe sesiuni</strong> dacă apare. Conversațiile mai vechi pot lipsi dacă computerul încă nu le-a raportat.",
     "rollout": "Dacă <strong>T3</strong> spune că istoricul nu este disponibil, Nessie nu are un istoric autorizat T3 pentru a vă arăta acolo. Comutați la <strong>All</strong> pentru a vedea alte sesiuni raportate.",
-    "transcript": "Deschideți o sesiune în <strong>Dev</strong> pe web sau pe iPhone. Computerele actualizate afișează în timp real mesajele, activitatea instrumentelor și modificările fișierelor. Nessie păstrează evenimentele raportate timp de 30 de zile. Persoana care a conectat computerul poate trimite un mesaj suplimentar sau întrerupe runda. Persoanele cu acces partajat pot citi sesiunea."
+    "transcript": "Deschideți o sesiune Nessie Computer în <strong>Dev</strong> pe web sau pe iPhone. Computerele actualizate afișează în timp real mesajele, activitatea instrumentelor și modificările fișierelor. Nessie păstrează evenimentele raportate timp de 30 de zile. Persoana care a conectat computerul poate trimite un mesaj suplimentar sau întrerupe runda. Persoanele cu acces partajat pot citi sesiunea. O sesiune T3 Code este doar în citire în Dev; răspundeți-i în T3 Code."
   },
   "start": {
     "title": "Porniți singur o sesiune Codex",
-    "intro": "Dacă aveți previzualizarea Dev, puteți porni Codex pe un computer pe care l-ați conectat. Asistentul dvs. personal trimite cererea de pornire către computerul respectiv.",
+    "intro": "Puteți porni o sesiune de programare pe un computer pe care l-ați conectat. Asistentul dvs. personal trimite cererea de pornire către computerul respectiv.",
     "steps": [
-      "Deschideți <strong>Dev</strong> și alegeți mașina cu checkout sub <strong>Computers</strong>.",
+      "Deschideți <strong>Dev → Machines</strong> și alegeți mașina care are checkoutul.",
       "Apăsați <strong>Sesiune nouă</strong> din partea de sus a paginii.",
       "Dacă pe computer apar modele, alege modelul și nivelul de raționament în fereastra sesiunii noi. Opțiunile depind de contul conectat și de setările de acces.",
       "Alegeți un <strong>Dosar</strong> — dosarele pe care le-ați adăugat în <strong>Acces</strong> din Nessie Computer — și, dacă lucrul este mai adânc în el, un <strong>Subdosar</strong>, cum ar fi <code>apps/web</code>.",
@@ -194,6 +194,11 @@
         "effect": "Agenții nu pornesc nimic nou pe acest computer. Lucrul deja pornit se termină. Nessie arată <strong>Pus pe pauză pe computer</strong>. Puteți pune pe pauză o echipă sau toate."
       },
       {
+        "action": "<strong>Pause all work</strong> (Pune pe pauză tot lucrul) / <strong>Resume work</strong> (Reia lucrul)",
+        "where": "Nessie, <strong>Dev → Machines</strong> → computerul",
+        "effect": "Pașii în curs se opresc imediat și nu pornește nimic nou, timp de o oră, până mâine la 08:00 sau până când cineva reia. Sesiunile și dosarele lor sunt păstrate. Nessie arată <strong>All work paused</strong> (Tot lucrul pe pauză). Vedeți <dev>Dev</dev>."
+      },
+      {
         "action": "<strong>Dezactivați deocamdată</strong> / <strong>Activați</strong>",
         "where": "Nessie, meniul computerului <strong>Dezactivați sau eliminați</strong>",
         "effect": "Nessie nu trimite computerului niciun lucru până nu este pornit din nou."
@@ -214,7 +219,7 @@
       "<strong>Fiecare echipă este separată.</strong> Un computer conectat la o echipă nu apare niciodată în alta, nici măcar pentru aceeași persoană.",
       "<strong>Vizionarea nu pornește nimic.</strong> Deschideți sesiunea pentru a verifica starea acesteia. Dacă computerul nu răspunde, așteptați să se reconecteze înainte de a trimite intrarea. Utilizați <strong>Close</strong> dacă sesiunea o oferă și doriți să încheiați sesiunea."
     ],
-    "more": "Pentru cum păstrează Nessie Computer în siguranță o mașină, vedeți <computers>Nessie Computer</computers>. Pentru instalare, vedeți <setup>Configurarea Nessie Computer</setup>. Pentru imaginea de ansamblu, citiți <article>Dezvoltarea de software cu Nessie</article>."
+    "more": "Pentru urmărirea tichetelor, mașini și T3 Code, vedeți <dev>Dev</dev>. Pentru cum păstrează Nessie Computer în siguranță o mașină, vedeți <computers>Nessie Computer</computers>. Pentru instalare, vedeți <setup>Configurarea Nessie Computer</setup>. Pentru imaginea de ansamblu, citiți <article>Dezvoltarea de software cu Nessie</article>."
   },
   "figures": {
     "session": {

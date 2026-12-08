@@ -1,3 +1,5 @@
+import { retireIndexedDevSlots } from './dev-session-slots.js'
+import { queueDevPauseInterrupts } from './dev-pause-interrupts.js'
 import type { PrismaClient } from '@prisma/client'
 import type { EncryptionKeyRingInput, HumanAuthorityAdmission } from '@nessie/runtime'
 import {
@@ -167,6 +169,10 @@ export const exchangeExecutorSessionViews = async (
           screenCiphertext: frame.screen ? encryptExecutorCommandJson(encryptionSecret, frame.screen) : null,
         },
       })
+    }
+    if (reportedIds.length) {
+      await retireIndexedDevSlots(tx, input.executorId)
+      await queueDevPauseInterrupts(tx, encryptionSecret, input.executorId, now)
     }
     const actionOffers = await exchangeSessionActions(tx, input.executorId, encryptionSecret,
       actions, input.receipts ?? [], now)

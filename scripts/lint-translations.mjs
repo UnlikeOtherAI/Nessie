@@ -128,64 +128,33 @@ function staticTranslationCalls(source) {
   return calls;
 }
 
-async function checkCatalogRegistration(i18nRoot, namespaces, scopedFiles = new Map()) {
+async function checkCatalogRegistration(i18nRoot) {
   const errors = [];
   let source;
   try {
     source = await readFile(join(i18nRoot, 'catalogs.ts'), 'utf8');
   } catch (error) {
-    if (error.code === 'ENOENT') return ['catalogs.ts: runtime catalog registry is missing'];
+    if (error.code === 'ENOENT') return ['catalogs.ts: runtime catalog loader is missing'];
     throw error;
   }
+  if (!/\bexport\s+(?:const|async\s+function|function)\s+loadCatalog\b/.test(source)) {
+    errors.push('catalogs.ts: missing exported loadCatalog runtime loader');
+  }
 
-  // Each language is a lazy chunk: `'<locale>': () => import('./locales/<locale>/catalog')`.
-  const loaders = new Map();
-  const loaderPattern = /['"]([^'"]+)['"]\s*:\s*\(\)\s*=>\s*import\(\s*['"]\.\/locales\/([^/'"]+)\/catalog['"]\s*\)/g;
-  for (const match of source.matchAll(loaderPattern)) {
-    const [, locale, target] = match;
-    if (loaders.has(locale)) errors.push(`catalogs.ts: duplicate loader for ${locale}`);
-    loaders.set(locale, target);
+  const localeEntries = await readdir(join(i18nRoot, 'locales'), { withFileTypes: true }).catch(() => []);
+  for (const entry of localeEntries) {
+    if (entry.isDirectory() && !LOCALES.includes(entry.name)) {
+      errors.push(`locales/${entry.name}: not a declared admin language`);
+    }
   }
 
   for (const locale of LOCALES) {
-    if (loaders.get(locale) !== locale) {
-      errors.push(`catalogs.ts: missing runtime catalog loader for ${locale}`);
-      continue;
-    }
-    const label = `locales/${locale}/catalog.ts`;
-    let localSource;
-    try { localSource = await readFile(join(i18nRoot, label), 'utf8'); }
-    catch (error) {
+    const retiredCatalog = `locales/${locale}/catalog.ts`;
+    try {
+      await readFile(join(i18nRoot, retiredCatalog), 'utf8');
+      errors.push(`${retiredCatalog}: compiled catalog registry is retired; locale JSON catalogs load dynamically`);
+    } catch (error) {
       if (error.code !== 'ENOENT') throw error;
-      errors.push(`${label}: runtime catalog registry is missing`);
-      continue;
-    }
-    const localImports = new Map();
-    for (const match of localSource.matchAll(/import\s+(\w+)\s+from\s+['"]\.\/([^/]+)\.json['"]/g)) {
-      if (localImports.has(match[2])) errors.push(`${label}: duplicate import for ${match[2]}`);
-      localImports.set(match[2], match[1]);
-    }
-    const block = localSource.match(/export default\s*\{([\s\S]*?)^\}/m)?.[1] ?? '';
-    // A scoped namespace's name has a hyphen, so it is mapped as a quoted key.
-    const mappings = new Map(
-      [...block.matchAll(/^\s{2}(?:(\w+)|'([\w-]+)')(?::\s*(\w+))?,?\s*$/gm)]
-        .map((match) => [match[1] ?? match[2], match[3] ?? match[1]]),
-    );
-    const scoped = scopedFiles.get(locale) ?? [];
-    for (const namespace of [...namespaces, ...scoped]) {
-      const importName = localImports.get(namespace);
-      const expectedImport = importName;
-      const actualImport = mappings.get(namespace);
-      if (!expectedImport) errors.push(`${label}: missing import for ${locale}/${namespace}.json`);
-      if (!actualImport) errors.push(`${label}: missing runtime mapping for ${locale}/${namespace}`);
-      else if (expectedImport && actualImport !== expectedImport) {
-        errors.push(`${label}: ${locale}/${namespace} maps ${actualImport} instead of ${expectedImport}`);
-      }
-    }
-    for (const namespace of mappings.keys()) {
-      if (!namespaces.includes(namespace) && !scoped.includes(namespace)) {
-        errors.push(`${label}: unexpected runtime mapping for ${locale}/${namespace}`);
-      }
     }
   }
   return errors;
@@ -213,14 +182,12 @@ export async function checkTranslations(i18nRoot, sourceRoot, { advanced = false
   const namespaceOf = (file) => file.slice(0, -'.json'.length);
 
   const localeFiles = new Map();
-  const scopedFiles = new Map();
   for (const locale of LOCALES) {
     const files = await jsonFiles(join(i18nRoot, 'locales', locale));
     localeFiles.set(locale, files);
-    scopedFiles.set(locale, files.map(namespaceOf).filter((namespace) => namespaceScope(scopes, namespace)));
     if (!files.length) errors.push(`${locale}: no namespace JSON catalogs found`);
   }
-  errors.push(...await checkCatalogRegistration(i18nRoot, registeredNamespaces, scopedFiles));
+  errors.push(...await checkCatalogRegistration(i18nRoot));
 
   const referenceFiles = localeFiles.get('en-GB') ?? [];
   const registeredFiles = registeredNamespaces.map((namespace) => `${namespace}.json`).sort();

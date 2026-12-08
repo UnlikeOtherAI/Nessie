@@ -8,8 +8,8 @@
     "items": [
       "<strong>CTO-umboðsmaðurinn:</strong> opnaðu hann úr <strong>Umboðsmenn</strong>, eða talaðu við hann í verkefnisrás sem hann er í.",
       "<strong>Vinnuflæði verkmiða:</strong> opnaðu borð verkefnisins, og síðan <strong>Stilla → Stillingar borðs… → Setja upp með Verkefnastjóra</strong>.",
-      "<strong>Kóðalotur:</strong> <strong>Admin → Computers</strong> → veldu tölvuna → <strong>Sessions</strong> → opnaðu lotuna.",
-      "<strong>Ræstu Codex-lotu sjálf(ur):</strong> ef þú sérð <strong>Dev</strong> í aðalhliðarstikunni skaltu velja tölvuna þína undir <strong>Computers</strong> og ýta á <strong>New session</strong>. Þessi aðgerð er fyrir manneskjuna sem tengdi tölvuna.",
+      "<strong>Verkmiðar í þróun:</strong> opnaðu <strong>Dev</strong> í aðalhliðarstikunni. <strong>Work</strong> (Vinna) telur þá upp og síða hvers verkmiða telur upp forritunarlotur hans. <dev>Dev</dev> útskýrir það.",
+      "<strong>Ræstu forritunarlotu sjálf(ur):</strong> opnaðu <strong>Dev → Machines</strong> (Dev → Vélar), veldu tölvuna þína og ýttu á <strong>New session</strong>. Þessi aðgerð er fyrir manneskjuna sem tengdi tölvuna.",
       "<strong>Hver má nota tölvu:</strong> <strong>Stjórnun › Tölvur</strong> → tölvan → <strong>Umboðsmenn</strong> og <strong>Fólk</strong>. Verkefni sýnir tölvur sínar undir <strong>Stillingar › Tölvur</strong>."
     ]
   },
@@ -34,7 +34,7 @@
     "steps": [
       "Opnaðu <strong>Umboðsmenn</strong>, veldu <strong>Nýr umboðsmaður</strong> og lýstu verkinu fyrir <strong>Umboðsmannahönnuðinum</strong> — til dæmis „CTO sem breytir áætlunum okkar í verkmiða á Vefsíðu-borðinu og smíðar þá á Mac-tölvunni okkar fyrir smíðar“.",
       "Bættu umboðsmanninum við rás verkefnisins, svo hann geti lesið borðið og talað við teymið þar.",
-      "Á síðu tölvunnar opnarðu <strong>Umboðsmenn</strong> og kveikir á CTO-inum. Breytingar vistast strax.",
+      "Á síðu tölvunnar opnarðu <strong>Umboðsmenn</strong> og kveikir á CTO-inum. Til að leyfa honum líka að setja alla vinnu á tölvunni í bið og halda henni áfram kveikirðu á <strong>May pause all work</strong> (Má setja alla vinnu í bið) við hlið hans. Breytingar vistast strax.",
       "Biddu hann um áætlun í samtalinu eða rás verkefnisins. Hann getur búið til verkmiða, skrifað lýsingar þeirra og gátlista, merkt þá og sett þá í réttan dálk."
     ],
     "operator": "Til að CTO-inn geti líka sett upp verkefni, borð, dálka, merkimiða og vinnuflæði verkmiða fyrir þig getur eigandi eða stjórnandi fyrirtækisins veitt honum heimildina <strong>verkefnastjórnandi</strong> — spurðu Umboðsmannahönnuðinn eða Persónulega aðstoðarmanninn þinn. Hann starfar þá með nákvæmlega sömu réttindum og sá sem talar við hann, aðeins í verkefnisrás sem hann er í, og aldrei á eigin áætlun eða í vinnu við verkmiða. Hann getur ekki breytt því hver er í verkefni eða hver má nota tölvu."
@@ -46,10 +46,10 @@
       "Opnaðu borðið, síðan <strong>Stilla → Stillingar borðs…</strong>, og ýttu á <strong>Setja upp með Verkefnastjóra</strong>.",
       "Segðu Verkefnastjóranum hvað á að gerast — til dæmis „Þegar verkmiða er úthlutað CTO-inum, smíðaðu hann á tölvu, opnaðu pull request og færðu verkmiðann í Yfirferð“. Hann setur upp vinnuflæðið og les það aftur fyrir þig.",
       "Úthlutaðu verkmiða til CTO-ins, eða færðu hann í dálk sem vinnuflæðið tekur upp úr. Vinnan hefst þá: dálkurinn sýnir <strong>Vinnuflæði umboðsmanns: CTO</strong>, og verkmiðinn sýnir umboðsmanninn, stöðu hans og hvenær hann hófst.",
-      "Þegar umboðsmaðurinn opnar kóðalotu skaltu leita að henni undir <strong>Admin → Computers</strong> → tölvan → <strong>Sessions</strong>."
+      "Fylgstu með verkmiðanum í <strong>Dev → Work</strong>. Síða hans telur upp allar forritunarlotur sem vinna að honum og hvar hann má keyra."
     ],
     "rules": "Ný vinna hefst aðeins þegar manneskja úthlutar verkmiða eða færir hann í upptökudálk. Verkmiðar sem umboðsmaður býr til eða færir sjálfur hefja enga vinnu, þannig að áætlun sem CTO-inn skrifar bíður þín. Að færa verkmiðann í Lokið — eða lokadálk sem vinnuflæðið nefnir — lýkur vinnunni. Þú getur líka sett upp vinnuflæði frá síðu umboðsmannsins: <strong>Tímaáætlun → Bæta við kveikju sjálfur → Breyting á verkmiða</strong>.",
-    "computers": "Fyrir tiltekna vél eða úttekt skaltu nefna hvort tveggja í verkmiðanum eða í samtali þínu við CTO. Veldu tölvu sem er á netinu, tiltæk umboðsmanninum og hefur úttektina í leyfðum möppum. Ef hún er ótengd skaltu bíða eftir að hún tengist aftur eða nota aðra tölvu með aðgang að sömu geymslu.",
+    "computers": "Til að keyra verkmiða á einni vél velurðu hana undir <strong>Where it runs</strong> (Hvar hann keyrir) á síðu verkmiðans í Dev eða krefst þar stýrikerfis; <dev>Dev</dev> útskýrir það. Nefndu úttektina í verkmiðanum eða í samtalinu við CTO og gættu þess að vélin hafi hana í leyfðum möppum. Umboðsmaðurinn hefur vinnu aðeins á vél sem getur tekið við henni núna. Ef valda vélin er ótengd eða full bíður verkmiðinn eftir henni.",
     "choice": "Umboðsmaðurinn velur forritunarumboðsmanninn sjálfur: Claude Code eða Codex, eftir því hvað tölvan býður og hvað hentar verkinu. Ef annar er útskráður, bilaður eða fastur skiptir hann yfir í hinn án þess að spyrja. Hann velur einnig líkan og áreynslu í hugsun úr þeim sem eigandi tölvunnar leyfir. Það val krefst nýjustu Nessie Computer; eldri útgáfur nota líkanið sem er stillt á tölvunni.",
     "review": "Þegar pull requestið er opið getur umboðsmaðurinn ræst aðra lotu til að yfirfara það, helst með hinum forritunarumboðsmanninum eða öðru líkani. Raunveruleg atriði fara til baka í fyrstu lotuna. Tengdu GitHub-kóðasafnið við verkefnið og settu nákvæman hlekk á verkbeiðnina í lýsingu pull requests. Fulltrúinn heimilar sameiningu yfirfarinnar útgáfu við main. Þegar GitHub staðfestir sameininguna ákveður hann hvenær á að merkja verkið sem lokið og láta beiðanda vita. Verkið er áfram í yfirferð ef bíða á með sameiningu eða athugasemdir eru óleystar. Tilgreindu yfirlesarann í AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>). Til að gera hlé á afhendingu skaltu skrifa „Hold merge“ í athugasemd við verkbeiðnina. Þegar þessar athuganir hafa verið virkjaðar fyrir verkbeiðni gilda þær áfram þótt AGENTS.md breytist. Í öðrum verkbeiðnum getur beiðandinn aflétt eigin bið með athugasemdinni „Release merge hold“.",
     "missing": "Ef engin af tölvunum sem umboðsmaðurinn má nota er á netinu og staðfest af eiganda sínum, eða tölvan á verkmiðanum býður enga forritunarlotur, segir umboðsmaðurinn á verkmiðanum hvað vanti og reynir aftur innan klukkustundar."
@@ -57,17 +57,17 @@
   "dev": {
     "title": "Finndu lotu og skoðaðu niðurstöður hennar",
     "intro": "Í <strong>Admin → Computers</strong> skaltu opna <strong>Computer sessions</strong> til að leita yfir tölvur eða velja tölvu og opna flipann <strong>Sessions</strong>. Opnaðu þína eigin lotu eða lotu sem deilt er með þér til að lesa skilaboð hennar og tilkynntar niðurstöður verkfæra eða sjá lifandi skjá fyrir flugstöðvarlotu.",
-    "first": "Ef þú hefur aðgang að <strong>Dev</strong>-forskoðuninni geturðu einnig fundið lotur þar. Til að þrengja listann að einni vél skaltu velja hana undir <strong>Computers</strong> og opna <strong>Computer sessions</strong>.",
-    "grouping": "Í <strong>Dev</strong> sýnir <strong>Working</strong> lotur sem eru í gangi eða bíða eftir svari. Opnaðu <strong>Settled</strong> til að fara aftur í eldri lotu.",
+    "first": "Í <strong>Dev</strong> telur <strong>Work</strong> upp verkmiðana sem umboðsmenn eru að þróa; opnaðu einn til að sjá lotur hans. Lotur sem voru ræstar án verkmiða eru undir <strong>All coding sessions</strong> (Allar forritunarlotur) á Work og lotur einnar vélar eru á flipanum <strong>Computer sessions</strong> hennar undir <strong>Machines</strong>. <dev>Dev</dev> lýsir hverri síðu.",
+    "grouping": "Í valmynd Dev telur <strong>Needs you</strong> (Þarfnast þín) upp verkmiða sem bíða eftir svari þínu. Þar á eftir koma forritunarlotur á tölvunum þínum; <strong>Working</strong> sýnir lotur sem eru í gangi eða bíða eftir svari. Opnaðu <strong>Settled</strong> til að fara aftur í eldri lotu.",
     "sections": "Notaðu <strong>All</strong> til að sjá tilkynntar lotur eftir uppruna eða veldu <strong>Codex</strong> eða <strong>Claude</strong> til að þrengja listann. Notaðu <strong>Load more sessions</strong> ef það birtist. Eldri samtöl gætu vantað ef tölvan hefur ekki enn tilkynnt þau.",
     "rollout": "Ef <strong>T3</strong> segir að ferill sé ekki tiltækur hefur Nessie enga heimilaða T3-ferla til að sýna þér þar. Skiptu yfir í <strong>All</strong> til að sjá aðrar tilkynntar lotur.",
-    "transcript": "Opnaðu lotu í <strong>Dev</strong> á vefnum eða á iPhone. Uppfærðar tölvur sýna skilaboð, notkun verkfæra og skráabreytingar jafnóðum. Nessie geymir tilkynnta atburði í 30 daga. Sá sem tengdi tölvuna getur sent önnur skilaboð eða stöðvað umferðina. Þeir sem lotunni er deilt með geta fylgst með."
+    "transcript": "Opnaðu Nessie Computer-lotu í <strong>Dev</strong> á vefnum eða á iPhone. Uppfærðar tölvur sýna skilaboð, notkun verkfæra og skráabreytingar jafnóðum. Nessie geymir tilkynnta atburði í 30 daga. Sá sem tengdi tölvuna getur sent framhaldsskilaboð eða stöðvað yfirstandandi vinnulotu. Þau sem hafa deildan aðgang geta fylgst með. T3 Code-lota er aðeins til lestrar í Dev; svaraðu henni í T3 Code."
   },
   "start": {
     "title": "Byrjaðu Codex-setu handvirkt",
-    "intro": "Ef þú hefur Dev-forskoðun geturðu ræst Codex á tölvu sem þú tengdir. Persónulegi aðstoðarmaðurinn þinn sendir ræsingarbeiðnina í þá tölvu.",
+    "intro": "Þú getur ræst forritunarlotu á tölvu sem þú tengdir. Persónulegi aðstoðarmaðurinn þinn sendir ræsingarbeiðnina í þá tölvu.",
     "steps": [
-      "Opnaðu <strong>Dev</strong> og veldu vélina með úttektinni undir <strong>Computers</strong>.",
+      "Opnaðu <strong>Dev → Machines</strong> og veldu vélina með úttektinni.",
       "Ýttu á <strong>Ný seta</strong> efst á síðunni.",
       "Ef tölvan sýnir líkön skaltu velja líkan og rökhugsunarstig í glugganum fyrir nýja lotu. Valið fer eftir innskráðum reikningi og aðgangsstillingum.",
       "Veldu <strong>Möppu</strong> — möppurnar sem þú bættir við í <strong>Aðgangi</strong> Nessie Computer — og, ef verkið er dýpra inni í henni, <strong>Undirmöppu</strong> eins og <code>apps/web</code>.",
@@ -194,6 +194,11 @@
         "effect": "Umboðsmenn hefja ekkert nýtt á þessari tölvu. Vinna sem þegar er hafin klárast. Nessie sýnir <strong>Í bið á tölvunni</strong>. Þú getur sett eitt teymi í bið eða þau öll."
       },
       {
+        "action": "<strong>Pause all work</strong> (Setja alla vinnu í bið) / <strong>Resume work</strong> (Halda vinnu áfram)",
+        "where": "Nessie, <strong>Dev → Machines</strong> (Dev → Vélar) → tölvan",
+        "effect": "Skref í gangi stöðvast strax og ekkert nýtt hefst, í klukkustund, til kl. 08:00 á morgun eða þar til einhver heldur áfram. Lotur og möppur þeirra haldast. Nessie sýnir <strong>All work paused</strong> (Öll vinna í bið). Sjá <dev>Dev</dev>."
+      },
+      {
         "action": "<strong>Slökkva í bili</strong> / <strong>Kveikja</strong>",
         "where": "Nessie, valmyndin <strong>Slökkva eða fjarlægja</strong> á tölvunni",
         "effect": "Nessie sendir tölvunni enga vinnu fyrr en kveikt er aftur á henni."
@@ -214,7 +219,7 @@
       "<strong>Hvert teymi stendur eitt.</strong> Tölva tengd einu teymi birtist aldrei í öðru, jafnvel ekki fyrir sama aðila.",
       "<strong>Watching does not start anything.</strong> Opnaðu lotuna til að athuga stöðu hennar. Ef tölvan svarar ekki skaltu bíða eftir að hún tengist aftur áður en þú sendir inntak. Notaðu <strong>Close</strong> ef lotan býður upp á það og þú vilt ljúka henni."
     ],
-    "more": "Um hvernig Nessie Computer heldur vél öruggri, sjá <computers>Nessie Computer</computers>. Til að setja það upp, sjá <setup>Settu upp Nessie Computer</setup>. Fyrir stærri myndina, lestu <article>Hugbúnaðarþróun með Nessie</article>."
+    "more": "Um eftirfylgni með verkmiðum, vélum og T3 Code, sjá <dev>Dev</dev>. Um hvernig Nessie Computer heldur vél öruggri, sjá <computers>Nessie Computer</computers>. Til að setja það upp, sjá <setup>Settu upp Nessie Computer</setup>. Fyrir stærri myndina, lestu <article>Hugbúnaðarþróun með Nessie</article>."
   },
   "figures": {
     "session": {

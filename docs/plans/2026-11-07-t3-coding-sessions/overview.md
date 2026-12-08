@@ -3,6 +3,8 @@
 Status: implementation contract, 7 November 2026. Nothing in this plan establishes
 shipped parity. Read [the wire and ownership contract](protocol.md),
 [acceptance criteria](parity.md), and [delivery dependencies](delivery.md) together.
+Superseded for Dev by [Dev on T3 Code](../2026-12-07-dev-on-t3/overview.md), which connects
+to each developer's own T3 Code instead; this plan's code is retired in a later change.
 
 Nessie will provide the whole coding-session experience on the selected computer:
 create and continue work, read complete retained history, direct running work,

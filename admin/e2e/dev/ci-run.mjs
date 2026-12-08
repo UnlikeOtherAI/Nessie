@@ -116,7 +116,7 @@ try {
     await page.getByText('Choose repositories to follow', { exact: true }).waitFor()
     if (width === 390) {
       await page.locator('main').getByRole('button', { name: /Back/ }).click()
-      await page.getByTestId('dev-dashboard').waitFor({ state: 'visible' })
+      await page.getByTestId('dev-failing-ci').waitFor({ state: 'visible' })
     }
     await context.close()
   }

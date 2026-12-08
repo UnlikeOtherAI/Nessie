@@ -196,6 +196,93 @@ databaseTest('a message names its staff author and never a customer', async () =
   })
 })
 
+/** What an Outbox send opens (`startCommsMailboxConversation`): one outbound message, nobody has written back. */
+const seedFirstSend = async ({ prisma, org, me, emailA }: OverviewFixture) => {
+  const sentAt = new Date('2026-12-07T09:00:00Z')
+  const conversation = await prisma.commsConversation.create({ data: {
+    organizationId: org.id, topic: 'An introduction', state: 'waiting_on_customer', awaitingFirstReply: true,
+    assignedUserId: me.id, latestMessageAt: sentAt,
+  } })
+  const stream = await prisma.commsStream.create({ data: {
+    endpointId: emailA.id, externalStreamId: `outbound:${randomUUID()}`, customerAddress: 'first-send@example.test',
+    conversations: { create: { conversationId: conversation.id } },
+  } })
+  await prisma.commsMessage.create({ data: {
+    conversationId: conversation.id, streamId: stream.id, kind: 'outbound', body: 'Hello from us',
+    authorUserId: me.id, occurredAt: sentAt, deliveryState: 'sent',
+  } })
+  return { id: conversation.id, streamId: stream.id }
+}
+
+databaseTest('a first send from the Outbox stays out of the Inbox until the customer writes back', async () => {
+  await withInbox(async (fixture, app) => {
+    const { prisma, org, teamA, me } = fixture
+    const counts = async () => (await get(app, '/api/comms/conversations/counts')).body.data
+    const before = await counts()
+    const sent = await seedFirstSend(fixture)
+    const listed = async (query: string) => {
+      const response = await get(app, `/api/comms/conversations?${query}`)
+      assert.equal(response.status, 200, JSON.stringify(response.body))
+      return response.body.data.conversations.some((row: { id: string }) => row.id === sent.id)
+    }
+    const onDashboard = async () => (await get(app, '/api/comms/overview/queue?tab=assigned')).body.data.rows
+      .some((row: { id: string }) => row.id === sent.id)
+    // The Inbox's own requests: every view, a channel, a team and a state, grouped by sender as the queue asks.
+    const views = ['view=all&state=open&groupBy=sender', 'view=mine&state=open&groupBy=sender', 'view=assigned',
+      'view=all', `view=all&endpointId=${fixture.emailA.id}`, `view=all&teamId=${teamA.id}`]
+    for (const salesLifecycleReadyAt of [null, new Date()]) {
+      await prisma.team.update({ where: { id: teamA.id }, data: { salesLifecycleReadyAt } })
+      const when = salesLifecycleReadyAt ? 'after the lifecycle rollout' : 'before the lifecycle rollout'
+      for (const view of [...views, 'view=all&state=waiting_on_customer']) {
+        assert.equal(await listed(view), false, `${view} ${when}`)
+      }
+      assert.deepEqual(await counts(), before, `the menu counts ${when}`)
+      assert.equal(await onDashboard(), false, `the Dashboard ${when}`)
+      assert.equal(await listed('view=all&state=open&groupBy=sender&search=first-send'), true, `search ${when}`)
+      assert.equal((await get(app, `/api/comms/conversations/${sent.id}`)).status, 200, `its address ${when}`)
+    }
+
+    // The contact page lists every conversation the contact had, this one included.
+    const contact = await prisma.commsContact.create({ data: { organizationId: org.id, teamId: teamA.id } })
+    const identity = await prisma.commsContactIdentity.create({ data: {
+      organizationId: org.id, teamId: teamA.id, contactId: contact.id, provider: 'email',
+      senderKey: 'first-send@example.test', firstSeenAt: new Date(), lastSeenAt: new Date(),
+    } })
+    await prisma.commsStream.update({ where: { id: sent.streamId }, data: { identityId: identity.id } })
+    assert.equal(await listed(`view=all&sort=newest&contact=${contact.id}`), true, 'the contact page')
+
+    const repliedAt = new Date('2026-12-08T10:00:00Z')
+    await prisma.commsMessage.create({ data: {
+      conversationId: sent.id, streamId: sent.streamId, kind: 'inbound', body: 'Yes, tell me more',
+      occurredAt: repliedAt, providerMessageId: randomUUID(), salesInboundKind: 'customer',
+    } })
+    assert.equal((await prisma.commsConversation.findUniqueOrThrow({ where: { id: sent.id } })).awaitingFirstReply,
+      false, 'the reply clears the mark as it lands')
+    await prisma.commsConversation.update({ where: { id: sent.id }, data: {
+      state: 'needs_reply', oldestNeedsReplyAt: repliedAt, latestMessageAt: repliedAt,
+    } })
+    for (const view of [...views, 'view=mine&state=open&onlyUnreplied=true']) {
+      assert.equal(await listed(view), true, `after the reply: ${view}`)
+    }
+    const replied = { ...before, all: before.all + 1, mine: before.mine + 1, assigned: before.assigned + 1 }
+    assert.deepEqual(await counts(), replied)
+    assert.equal(await onDashboard(), true)
+
+    const answeredAt = new Date('2026-12-08T11:00:00Z')
+    await prisma.commsMessage.create({ data: {
+      conversationId: sent.id, streamId: sent.streamId, kind: 'outbound', body: 'Here it is',
+      authorUserId: me.id, occurredAt: answeredAt, deliveryState: 'sent',
+    } })
+    await prisma.commsConversation.update({ where: { id: sent.id }, data: {
+      state: 'waiting_on_customer', oldestNeedsReplyAt: null, latestMessageAt: answeredAt,
+    } })
+    for (const view of [...views, 'view=all&state=waiting_on_customer']) {
+      assert.equal(await listed(view), true, `after our answer: ${view}`)
+    }
+    assert.deepEqual(await counts(), replied, 'a later answer of ours keeps it in the Inbox')
+  })
+})
+
 databaseTest('the Open queue the Inbox opens by default matches its count in every order', async () => {
   await withInbox(async (_fixture, app) => {
     const counts = (await get(app, '/api/comms/conversations/counts')).body.data

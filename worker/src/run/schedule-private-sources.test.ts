@@ -10,7 +10,8 @@ import { makeContext, makeFakePrisma } from './schedule-tools.fixture.js'
  * lineage (`trigger-run.ts` posts them as an unstamped kickoff). So after a
  * shared agent read private conversation, a task may report only into the room
  * those words came from
- * (docs/standards/disclosure-boundaries/private-conversation-lineage.md → "Own words").
+ * (docs/standards/disclosure-boundaries/private-conversation-lineage.md →
+ * "Where a private conversation's material may go").
  */
 
 const FUTURE_ISO = '2999-01-01T09:00:00.000Z'

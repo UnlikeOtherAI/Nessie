@@ -210,12 +210,17 @@
     "development": {
       "navLabel": "Software development",
       "title": "Software development with a CTO agent and your own computers",
-      "summary": "An agent writes the tickets and builds them on your computers with Claude Code or Codex, and you answer every coding session from Dev."
+      "summary": "An agent writes the tickets and develops them on your own machines through T3 Code or Nessie Computer, and Dev follows every ticket, with the ones that need you first."
     },
     "developmentGuide": {
       "navLabel": "Development",
       "title": "Development",
-      "summary": "Set up the CTO agent, send tickets to your computers, and watch and answer coding sessions in Dev."
+      "summary": "Set up the CTO agent, send tickets to your computers, and follow and answer the work in Dev and T3 Code."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: tickets, coding sessions and machines",
+      "summary": "Follow the tickets agents are developing, read what each coding session did, and decide where work runs and how much each machine takes."
     },
     "localAi": {
       "navLabel": "Your own AI models",

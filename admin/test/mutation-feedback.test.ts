@@ -79,22 +79,12 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'family/notes/FamilyNotesPage.tsx':
     'New note hands its create to NewNoteDialog, which awaits it, catches the rejection and shows "could not" in the '
     + 'dialog.',
-  'components/features/calendar-sharing/CalendarVisibilityChoice.tsx':
-    'The choice saves when pressed and renders save.isError as an inline alert under the control (labels.saveFailed).',
   'components/features/comms/newsletter/designs/BrandSettings.tsx':
     'Each write reads its rejection with .then(saved, refused): useBrandWrite shows the refusal in that row\'s own '
     + 'FormError, and the trade choice hands its promise to SavedSelect, which catches it and shows it under the select.',
-  'pages/comms/CommsTrackingSettingsPage.tsx':
-    'A refused tracking change renders update.isError as an inline alert beneath the switch (problem.generic).',
-  'components/features/person-settings/FormOfAddressField.tsx':
-    'Save renders save.isError as an inline alert under the field (labels.saveFailed), on Settings › Profile and Me.',
-  'components/features/person-settings/PersonColourChoice.tsx':
-    'The swatch saves when pressed and renders save.isError as an inline alert under the swatches (labels.saveFailed).',
   'facades/person-settings/hooks.ts':
     'useSetPersonColour and useSetFormOfAddress hand the scoped-setting write to their own mutation, so a refusal '
     + 'reaches PersonColourChoice and FormOfAddressField, which show it under the control.',
-  'family/helpers/HelperAccess.tsx':
-    'A refused access switch renders update.isError as an inline alert under the helper’s access list (access.failed).',
   'family/lists/FamilyListsPage.tsx':
     'New list hands createBoard.mutateAsync to ListNameDialog, whose catch claims the error and shows '
     + '"could not create" under the name field.',
@@ -123,9 +113,6 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
     + '"could not save" under the picker; a refused redraw start renders startRedraw.isError in PortraitRedrawOffer.',
   'components/features/agent-portraits/PlatformPortraitRedrawSection.tsx':
     'The one-off redraw renders start.isError as an inline alert under its counts.',
-  'components/features/comms/CommsQueue.tsx':
-    'The account Sync press renders `sync.isError` as an inline alert under the button. The file passed only '
-    + 'while the reader\'s `catch` shared CommsPage.tsx with the queue.',
   'components/features/comms/newsletter/SetupRows.tsx':
     'Each row hands its write to SavedSelect or SavedTextField (SavedFields.tsx), which catches the rejection and '
     + 'says the refusal under the control that made it.',
@@ -137,9 +124,6 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
     'TodoItemEditor awaits these callbacks and catches rejected promises into visible field/form errors.',
   'components/features/channels/panels/ChannelPersonalAssistantPresences.tsx': REASON,
   'components/features/dashboards/DashboardCanvas.tsx': REASON,
-  'pages/project/ProjectDashboardPage.tsx':
-    'Delete dashboard renders `deletion.isError` as an inline alert in its own confirm dialog, and its retry is '
-    + 'the same confirm; the dashboard designer browser suite presses it after a failed delete.',
   'components/features/knowledge/AttachmentsDrawer.tsx': REASON,
   'components/features/knowledge/comments/CommentsSection.tsx': REASON,
   'components/features/knowledge/comments/useAnnotationActions.ts': REASON,
@@ -182,13 +166,22 @@ type MutationFile = {
 // Some components render the mutation's failure directly beside the control.
 const showsMutationNotices = (source: string): boolean => {
   const calls = [...source.matchAll(/(?<![.\w])(\w+)\.mutate(?:Async)?\(/g)]
-  const notices = [...source.matchAll(/(?<![.\w])(\w+)\.isError\s*(?:&&|\?)\s*<Notice\b/g)]
+  const guardPattern = /(?<![.\w])(\w+\.isError(?:\s*\|\|\s*\w+\.isError)*)\s*(?:&&|\?)/g
+  const displayed = [...source.matchAll(guardPattern)]
+    .filter((guard) => {
+      const notice = source.slice(guard.index + guard[0].length)
+      return /^\s*(?:<Notice\b|<p\b[^<>]*\brole=["']alert["'])/.test(notice)
+    })
+    .flatMap((guard) => [...guard[1]!.matchAll(/(\w+)\.isError/g)].map((part) => part[1]))
   return calls.length > 0 && calls.length === [...source.matchAll(/\.mutate(?:Async)?\(/g)].length
-    && calls.every((call) => notices.some((notice) => notice[1] === call[1]))
+    && calls.every((call) => displayed.includes(call[1]))
 }
 
 test('an inline notice must belong to the mutation that can fail', () => {
   assert.ok(showsMutationNotices('save.mutate(value); {save.isError && <Notice />}'))
+  assert.ok(showsMutationNotices('add.mutate(value); bind.mutate(id); '
+    + '{add.isError || bind.isError ? <p role="alert"/> : null}'))
+  assert.ok(!showsMutationNotices('save.mutate(value); {save.isError && <p role="note"/>}'))
   assert.ok(!showsMutationNotices('save.mutate(value); {query.isError && <Notice />}'))
   assert.ok(!showsMutationNotices('save.mutate(value); remove.mutate(id); {save.isError && <Notice />}'))
 })

@@ -30,6 +30,7 @@
     }
   },
   "scripts": {
+    "test:dev-t3": "node --test --import tsx test/db/dev-t3-threads.test.ts",
     "test:email-media-agents": "node --test --test-concurrency=1 --import tsx src/run/pa-tools/clients-team-audience.test.ts test/db/email-media-agents.test.ts test/db/agent-email-external.test.ts test/db/email-trigger-reply-delivery.test.ts test/db/agent-email-signature-inline.test.ts",
     "test:email-media": "node --test --test-concurrency=1 --import tsx test/db/outbox-scheduled.test.ts test/db/agent-email-signature-inline.test.ts",
     "test:durable-state": "node --test --test-concurrency=1 --import tsx test/knowledge-transfer.test.ts test/db/table-import-job.test.ts test/db/table-import-authority.test.ts test/db/spreadsheet-sweeps.test.ts src/control/spreadsheet-compact.test.ts",
@@ -49,7 +50,7 @@
     "test:core-run-recovery": "node --test --test-concurrency=1 --import tsx test/db/core-instruction-recovery.test.ts test/db/run-thread-serialization.test.ts test/db/run-completion-recovery.test.ts src/run/execute/lifecycle-disclosure.test.ts",
     "test:client-tasks-chat": "tsx test-harness/client-tasks.ts",
     "test:client-tasks": "node --test --test-concurrency=1 --import tsx src/run/pa-tools/clients-identity-tool.test.ts test/clients-reply-toolset.test.ts src/run/execute/operator-write-gate.test.ts src/run/project-operator-admission.test.ts",
-    "test:clients-management": "node --test --test-concurrency=1 --import tsx src/run/project-operator-admission.test.ts src/run/pa-tools/clients-management.test.ts src/run/execute/crm-write-disclosure.test.ts src/run/execute/crm-create-dispatch.test.ts src/run/execute/tool-authorization-proof.test.ts src/run/execute/tool-effect-ledger.test.ts src/run/clients-identity-transport.test.ts src/run/deepcrm-catalog-routing.test.ts src/run/tool-catalog-adapter.test.ts test/clients-reply-toolset.test.ts",
+    "test:clients-management": "node --test --test-concurrency=1 --import tsx src/run/project-operator-admission.test.ts src/run/pa-tools/clients-management.test.ts src/run/execute/crm-create-dispatch.test.ts src/run/execute/tool-authorization-proof.test.ts src/run/execute/tool-effect-ledger.test.ts src/run/clients-identity-transport.test.ts src/run/deepcrm-catalog-routing.test.ts src/run/tool-catalog-adapter.test.ts test/clients-reply-toolset.test.ts",
     "test:agent-document-home": "node --test --test-concurrency=1 --import tsx src/run/pa-tools/knowledge-compose.test.ts src/run/pa-tools/knowledge-edit.test.ts",
     "test:agent-page-queries": "node --test --test-timeout=180000 --test-concurrency=1 --import tsx test/db/agent-conversation-isolation.test.ts test/db/agent-conversation-directory-authority.test.ts test/db/agent-conversation-updates.test.ts",
     "test:agent-delete": "node --test --test-concurrency=1 --import tsx test/db/retired-agent-documents.test.ts",
