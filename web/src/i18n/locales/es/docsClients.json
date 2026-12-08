@@ -336,8 +336,7 @@
     ],
     "after": [
       "Una respuesta automática solo sale cuando todos los mensajes a los que responde se revisaron y parecían mensajes normales de un cliente. Si la revisión no puede hacerse o tarda demasiado, la respuesta también espera como borrador.",
-      "Una respuesta automática con un enlace a cualquier sitio que no sea los dominios de correo verificados de tu organización y los <strong>Sitios web permitidos</strong> de tus chats web también espera como borrador.",
-      "Un canal revisa hasta 300 mensajes al día. Después, las respuestas del agente esperan a una persona hasta el día siguiente, y una alerta lo indica."
+      "Una respuesta automática con un enlace a cualquier sitio que no sea los dominios de correo verificados de tu organización y los <strong>Sitios web permitidos</strong> de tus chats web también espera como borrador."
     ]
   },
   "email": {

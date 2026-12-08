@@ -3,7 +3,6 @@ import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import {
-  DOCUMENT_TRIGGER_PAGE_WAKES_PER_DAY,
   documentTriggerDeliveryKey,
   documentTriggerPendingKey,
   TRIGGER_DOCUMENT_DISPATCH_TOPIC,
@@ -272,36 +271,26 @@ runDatabaseTest('no two reviewers wake each other, in any project, nor a save ma
   assert.deepEqual(last?.parsed.authorKinds, ['agent'])
 })
 
-runDatabaseTest('a page wakes its agent at most so often a day, and the change stays owed', async (t) => {
+runDatabaseTest('a page wakes its agent however often it woke it today', async (t) => {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma)
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
   const d = await seedDocumentTrigger(prisma, s)
   const seen = new Set<string>()
   const page = await d.provider.createPage({ ...d.scope, body: '<p>v1</p>', title: 'Spec' })
-  // The day's wakes already used, as delivered rows of earlier windows.
-  const used = Array.from({ length: DOCUMENT_TRIGGER_PAGE_WAKES_PER_DAY }, () =>
-    documentTriggerDeliveryKey(d.documentTriggerId, page.id, randomUUID()))
+  // Many wakes already today, as delivered rows of earlier windows: no count holds the next one back.
+  const used = Array.from({ length: 25 }, () => documentTriggerDeliveryKey(d.documentTriggerId, page.id, randomUUID()))
   await prisma.agentTriggerDelivery.createMany({
     data: used.map((dedupeKey) => ({
       triggerId: d.documentTriggerId, dedupeKey, source: 'document', status: 'delivered' as const, deliveredAt: new Date(),
     })),
   })
   await drainDocumentJobs(prisma, s, seen)
-  const skip = await prisma.agentTriggerDelivery.findFirstOrThrow({ where: { triggerId: d.documentTriggerId, status: 'skipped' } })
-  assert.equal(skip.errorMessage, 'wake_limit')
-  assert.equal(await prisma.run.count({ where: { triggerId: d.documentTriggerId } }), 0, 'nobody was woken')
-
-  // A day later the next save brings the agent up through both versions.
-  await prisma.agentTriggerDelivery.updateMany({
-    where: { dedupeKey: { in: used } }, data: { deliveredAt: new Date(Date.now() - 25 * 60 * 60 * 1_000) },
-  })
-  await d.provider.updatePage(page.id, { ...d.scope, body: '<p>v2</p>' })
-  await drainDocumentJobs(prisma, s, seen)
+  assert.equal(await prisma.agentTriggerDelivery.count({ where: { triggerId: d.documentTriggerId, status: 'skipped' } }), 0)
   const woke = await prisma.agentTriggerDelivery.findFirstOrThrow({
     where: { triggerId: d.documentTriggerId, status: 'delivered', dedupeKey: { notIn: used } },
   })
-  assert.equal((woke.payload as { versionsCoalesced?: number }).versionsCoalesced, 2, 'the skipped window is still owed')
+  assert.equal((woke.payload as { outcome?: string }).outcome, 'page_thread', 'the change is reviewed now')
 })
 
 runDatabaseTest('a ticket\'s document still needs the document trigger\'s own channel, and pauses it when lost', async (t) => {

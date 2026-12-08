@@ -14,13 +14,18 @@ import { buildAgentConversationWhere } from './agent-conversation-access.js'
  * An agent home's suggested questions (docs/done/2026-09-26-agent-home-suggestions.md).
  *
  * The home's read never waits for the model. It serves the stored questions
- * while their sources are still readable and, when history changed and the
- * durable one-hour attempt window is free, claims that window and enqueues one
- * `agent.home_suggestions` job in the same transaction. The worker asks the
- * model and saves only while the claim it was given still stands; the home
- * polls, so the next read shows the result.
+ * while their sources are still readable and, when history changed and no
+ * attempt holds the window, claims it and enqueues one `agent.home_suggestions`
+ * job in the same transaction. The worker asks the model and saves only while
+ * the claim it was given still stands; the home polls, so the next read shows
+ * the result.
+ *
+ * An attempt that saved its questions holds nothing: the next change of history
+ * is asked about at once. Only an attempt still out, or one that failed, holds
+ * the window for `SUGGESTION_UNSETTLED_HOLD_MS`, so two replicas never both
+ * ask and a broken provider is not asked on every read.
  */
-export const SUGGESTION_COOLDOWN_MS = 60 * 60 * 1000
+export const SUGGESTION_UNSETTLED_HOLD_MS = 60 * 60 * 1000
 /** How long after a claim the home is told to look again soon. */
 const REFRESHING_WINDOW_MS = 2 * 60 * 1000
 const SourceSchema = z.object({ id: z.string().uuid(), hash: z.string() })
@@ -144,7 +149,7 @@ const readSuggestionActivity = async (
   return { history, sources, activityHash: hash({ channelId: input.channelId, sources, threads, lastFinishedRun }) }
 }
 
-/** Reads are cheap unless history changed AND the durable one-hour budget is free; they never call the model. */
+/** Reads are cheap unless history changed AND no attempt holds the window; they never call the model. */
 export const loadAgentConversationSuggestions = async (
   deps: { prisma: PrismaClient; generationAvailable: boolean; now?: () => Date },
   input: AgentHomeSuggestionInput & { uoaIdentity?: UoaSessionIdentity },
@@ -164,11 +169,12 @@ export const loadAgentConversationSuggestions = async (
     : empty
   const now = deps.now?.() ?? new Date()
   if (!deps.generationAvailable) return cached
-  if (previous?.attemptedAt && now.getTime() - previous.attemptedAt.getTime() < SUGGESTION_COOLDOWN_MS) {
+  const attempt = previous?.attemptedAt ?? null
+  const settled = attempt !== null && !!previous?.generatedAt && previous.generatedAt >= attempt
+  if (attempt && !settled && now.getTime() - attempt.getTime() < SUGGESTION_UNSETTLED_HOLD_MS) {
     // A claim whose questions have not landed yet, for a short while only: a
-    // failed attempt keeps its window spent but stops asking to be polled.
-    const refreshing = now.getTime() - previous.attemptedAt.getTime() < REFRESHING_WINDOW_MS
-      && (!previous.generatedAt || previous.generatedAt < previous.attemptedAt)
+    // failed attempt keeps its window held but stops asking to be polled.
+    const refreshing = now.getTime() - attempt.getTime() < REFRESHING_WINDOW_MS
     return { ...cached, refreshing }
   }
 
@@ -176,7 +182,8 @@ export const loadAgentConversationSuggestions = async (
   if (!activity || previous?.activityHash === activity.activityHash) return cached
 
   // Insert-or-ignore and conditional update, not a process-local lock: the
-  // cooldown survives crashes and every API replica competes for one claim.
+  // hold survives crashes and every API replica competes for one claim — a
+  // settled attempt is taken over only while it is still the one this read saw.
   // The job is enqueued in the claim's transaction, so a claim always has
   // exactly one job to spend it.
   const refreshing = await prisma.$transaction(async (tx) => {
@@ -185,7 +192,8 @@ export const loadAgentConversationSuggestions = async (
       where: {
         ...key, OR: [
           { attemptedAt: null },
-          { attemptedAt: { lte: new Date(now.getTime() - SUGGESTION_COOLDOWN_MS) } },
+          { attemptedAt: { lte: new Date(now.getTime() - SUGGESTION_UNSETTLED_HOLD_MS) } },
+          ...(settled ? [{ attemptedAt: attempt }] : []),
         ],
       },
       data: { attemptedAt: now },
@@ -246,7 +254,7 @@ export const generateAgentConversationSuggestions = async (
   })
   const current = await prisma.agentConversationSuggestions.findFirst({ where: owned })
   // Superseded, or no way to call the model for this person: the attempt stays
-  // spent, so a misconfigured deployment is asked at most once an hour.
+  // unsettled, so a misconfigured deployment is asked at most once an hour.
   if (!current || !deps.modelClient || (deps.ledgerSigningConfigured && !payload.uoaIdentity)) return
   // A redelivery of an attempt that already saved its questions.
   if (current.generatedAt && current.generatedAt >= claimedAt) return

@@ -91,7 +91,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     deepwaterResult: 'Your DeepWater research has finished.', deepwaterFailed: 'Your DeepWater research didn’t finish.',
     deepwaterBlocked: 'Your DeepWater research needs you before it can be saved.', deepwaterIdentityChanged: 'Sign in again so your DeepWater research can carry on.',
     deepwaterStartUnconfirmed: 'DeepWater didn’t confirm your research brief.', deepwaterStartIdentityChanged: 'Your DeepWater research brief was closed because your sign-in has changed.',
-    deepwaterWakeUnreachable: 'There’s news about your DeepWater research.', deepwaterWakeCap: 'Your DeepWater research brief needs you.',
+    deepwaterWakeUnreachable: 'There’s news about your DeepWater research.', deepwaterWakeCap: 'Your agent is still planning your DeepWater research.',
   },
   'en-US': {
     someone: 'Someone',
@@ -123,7 +123,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     deepwaterResult: 'Your DeepWater research has finished.', deepwaterFailed: 'Your DeepWater research didn’t finish.',
     deepwaterBlocked: 'Your DeepWater research needs you before it can be saved.', deepwaterIdentityChanged: 'Sign in again so your DeepWater research can carry on.',
     deepwaterStartUnconfirmed: 'DeepWater didn’t confirm your research brief.', deepwaterStartIdentityChanged: 'Your DeepWater research brief was closed because your sign-in has changed.',
-    deepwaterWakeUnreachable: 'There’s news about your DeepWater research.', deepwaterWakeCap: 'Your DeepWater research brief needs you.',
+    deepwaterWakeUnreachable: 'There’s news about your DeepWater research.', deepwaterWakeCap: 'Your agent is still planning your DeepWater research.',
   },
   cs: {
     someone: 'Někdo',
@@ -155,7 +155,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     deepwaterResult: 'Výzkum DeepWater byl dokončen.', deepwaterFailed: 'Výzkum DeepWater nebyl dokončen.',
     deepwaterBlocked: 'Výzkum DeepWater vyžaduje vaši pozornost, než jej bude možné uložit.', deepwaterIdentityChanged: 'Znovu se přihlaste, aby mohl výzkum DeepWater pokračovat.',
     deepwaterStartUnconfirmed: 'DeepWater nepotvrdil zadání výzkumu.', deepwaterStartIdentityChanged: 'Zadání výzkumu DeepWater bylo uzavřeno, protože se změnilo vaše přihlášení.',
-    deepwaterWakeUnreachable: 'Ohledně vašeho výzkumu DeepWater jsou novinky.', deepwaterWakeCap: 'Zadání výzkumu DeepWater vyžaduje vaši pozornost.',
+    deepwaterWakeUnreachable: 'Ohledně vašeho výzkumu DeepWater jsou novinky.', deepwaterWakeCap: 'Váš agent stále plánuje výzkum DeepWater.',
   },
   de: {
     someone: 'Jemand',
@@ -187,7 +187,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     deepwaterResult: 'Deine DeepWater-Recherche ist abgeschlossen.', deepwaterFailed: 'Deine DeepWater-Recherche wurde nicht abgeschlossen.',
     deepwaterBlocked: 'Deine DeepWater-Recherche benötigt deine Aufmerksamkeit, bevor sie gespeichert werden kann.', deepwaterIdentityChanged: 'Melde dich erneut an, damit deine DeepWater-Recherche fortgesetzt werden kann.',
     deepwaterStartUnconfirmed: 'DeepWater hat dein Recherchebriefing nicht bestätigt.', deepwaterStartIdentityChanged: 'Dein DeepWater-Recherchebriefing wurde geschlossen, weil sich deine Anmeldung geändert hat.',
-    deepwaterWakeUnreachable: 'Es gibt Neuigkeiten zu deiner DeepWater-Recherche.', deepwaterWakeCap: 'Dein DeepWater-Recherchebriefing benötigt deine Aufmerksamkeit.',
+    deepwaterWakeUnreachable: 'Es gibt Neuigkeiten zu deiner DeepWater-Recherche.', deepwaterWakeCap: 'Dein Agent plant deine DeepWater-Recherche noch.',
   },
   fr: {
     someone: 'Quelqu’un',
@@ -219,7 +219,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     deepwaterResult: 'Votre recherche DeepWater est terminée.', deepwaterFailed: 'Votre recherche DeepWater n’est pas terminée.',
     deepwaterBlocked: 'Votre recherche DeepWater a besoin de vous avant de pouvoir être enregistrée.', deepwaterIdentityChanged: 'Reconnectez-vous pour permettre à votre recherche DeepWater de continuer.',
     deepwaterStartUnconfirmed: 'DeepWater n’a pas confirmé votre brief de recherche.', deepwaterStartIdentityChanged: 'Votre brief de recherche DeepWater a été fermé car votre connexion a changé.',
-    deepwaterWakeUnreachable: 'Il y a des nouvelles concernant votre recherche DeepWater.', deepwaterWakeCap: 'Votre brief de recherche DeepWater a besoin de vous.',
+    deepwaterWakeUnreachable: 'Il y a des nouvelles concernant votre recherche DeepWater.', deepwaterWakeCap: 'Votre agent prépare encore votre recherche DeepWater.',
   },
   it: {
     someone: 'Qualcuno',
@@ -251,7 +251,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     deepwaterResult: 'La tua ricerca DeepWater è terminata.', deepwaterFailed: 'La tua ricerca DeepWater non è terminata.',
     deepwaterBlocked: 'La tua ricerca DeepWater ha bisogno di te prima di poter essere salvata.', deepwaterIdentityChanged: 'Accedi di nuovo per permettere alla tua ricerca DeepWater di continuare.',
     deepwaterStartUnconfirmed: 'DeepWater non ha confermato il brief della ricerca.', deepwaterStartIdentityChanged: 'Il brief della ricerca DeepWater è stato chiuso perché il tuo accesso è cambiato.',
-    deepwaterWakeUnreachable: 'Ci sono aggiornamenti sulla tua ricerca DeepWater.', deepwaterWakeCap: 'Il brief della tua ricerca DeepWater ha bisogno di te.',
+    deepwaterWakeUnreachable: 'Ci sono aggiornamenti sulla tua ricerca DeepWater.', deepwaterWakeCap: 'Il tuo agente sta ancora pianificando la tua ricerca DeepWater.',
   },
   es: {
     someone: 'Alguien',
@@ -283,7 +283,7 @@ const catalogs: Record<UiLanguage, Record<PushCopyKey, string>> = {
     deepwaterResult: 'Tu investigación de DeepWater ha terminado.', deepwaterFailed: 'Tu investigación de DeepWater no ha terminado.',
     deepwaterBlocked: 'Tu investigación de DeepWater necesita tu atención antes de poder guardarse.', deepwaterIdentityChanged: 'Vuelve a iniciar sesión para que tu investigación de DeepWater pueda continuar.',
     deepwaterStartUnconfirmed: 'DeepWater no confirmó el resumen de tu investigación.', deepwaterStartIdentityChanged: 'El resumen de tu investigación de DeepWater se cerró porque cambió tu inicio de sesión.',
-    deepwaterWakeUnreachable: 'Hay novedades sobre tu investigación de DeepWater.', deepwaterWakeCap: 'El resumen de tu investigación de DeepWater necesita tu atención.',
+    deepwaterWakeUnreachable: 'Hay novedades sobre tu investigación de DeepWater.', deepwaterWakeCap: 'Tu agente sigue planificando tu investigación de DeepWater.',
   },
 }
 

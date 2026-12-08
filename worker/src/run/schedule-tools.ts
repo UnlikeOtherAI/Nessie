@@ -2,7 +2,7 @@ import { Prisma } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
 import { computeInitialScheduleRunAt } from '@nessie/runtime'
 import type { AgentTriggerType } from '@nessie/schemas'
-import { isDoneOneOffSchedule, liveTriggerWhere, stampCarriedAuthority } from '@nessie/team-admin'
+import { isDoneOneOffSchedule, stampCarriedAuthority } from '@nessie/team-admin'
 import {
   admitScheduledTaskDisclosure, captureScheduledTaskDisclosure, readScheduledTaskDisclosure,
   TASK_DISCLOSURE_CONFIG_KEY,
@@ -14,8 +14,6 @@ import type { ScheduledMessage } from '../control/scheduled-message.js'
 import { resolveRunTeamId } from './pa-tools/access.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 
-
-const MAX_ACTIVE_SCHEDULES = 25
 
 type ParsedSchedule = {
   config: Record<string, unknown>
@@ -186,21 +184,9 @@ export const runScheduleTaskTool = async (
     }
   }
 
-  // Guard against runaway creation: a single misled/looping run could otherwise
-  // create unbounded schedules (each a recurring agent run). Cap active ones.
-  // A one-off that has already run is not one of them: it stays enabled, and
-  // counting it locked a person out of scheduling after their 25th reminder.
-  const owned = buildOwnedScheduleWhere(context, userId)
-  const activeCount = await context.prisma.agentTrigger.count({
-    where: { ...owned, enabled: true, AND: [...owned.AND, liveTriggerWhere] },
-  })
-  if (activeCount >= MAX_ACTIVE_SCHEDULES) {
-    throw new Error(
-      `You already have ${activeCount} active scheduled tasks (limit ${MAX_ACTIVE_SCHEDULES}). ` +
-        'Cancel one before scheduling another.',
-    )
-  }
-
+  // No count of the schedules a person already holds refuses another: each is
+  // a deliberate request, listed where they can pause or cancel it. A run that
+  // repeats the same call is stopped by the run's own loop detection.
   const messageDisclosure = scheduledMessage ? {
     ...scheduledMessage,
     ...(context.agentKind === 'personal_assistant' && context.run.principalUserId

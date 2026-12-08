@@ -23,7 +23,6 @@ import {
   type ModelTierPlanSources,
   type ModelTierPrices,
 } from '@nessie/team-admin'
-import { countRateLimitHit, rateLimitKeyHash } from '@nessie/db'
 import { z } from 'zod'
 
 import { createCardTextCache } from './message-card-text-cache.js'
@@ -138,13 +137,6 @@ export const createMessageCardText = (deps: {
             if (await readSource() !== source) return null
             const budget = await checkBudget(prisma, { organizationId, projectId, teamId }, { isHuman: true })
             if (budget.action === 'block') return null
-            const bucket = 'api.chat_card_text.generate'
-            for (const [identity, max] of [[`user:${user.userId}`, 35], [`team:${teamId}`, 150]] as const) {
-              const quota = await countRateLimitHit(prisma, {
-                bucket, keyHash: rateLimitKeyHash(bucket, identity), rule: { max, windowMs: 60_000 },
-              })
-              if (quota.limited) return null
-            }
             const response = await organisationChatJson({
               prisma, config, ledgerIdentity, logger, ...model, teamId, effort: 'none',
               systemComponent: COMPONENT,

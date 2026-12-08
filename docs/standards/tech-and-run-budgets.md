@@ -957,6 +957,42 @@ HTTP/body or MIME-read allowance; iterative traversal avoids stack exhaustion.
 Human-facing mail cards retain bounded previews without refusing the underlying
 read. See [connected mailboxes](connected-mailboxes.md).
 
+Wake and call counts per period are metering too. No count skips, refuses or
+delays an agent's own work:
+
+- DeepWater planner turns always wake their agent. `agent_wake_count` meters the
+  wakes, and the eighth tells the person once ([DeepWater](deepwater.md)).
+- Document triggers have no daily page ceiling ([document triggers](document-triggers.md)).
+- Trusted internal events, such as `newsletter.activity`, have no
+  `subjectWakeLimits` ([internal events](internal-events.md#wake-limits)).
+- `schedule_task` has no cap on active schedules ([done schedules](done-schedules.md)).
+- `check_back_in` has no daily reminder count ([reminders](ticket-work-reminders.md)).
+- Contact-name judgements have no hourly team limit ([contact identities](comms-contacts.md)).
+- Customer message screening has no daily channel cap ([customer-run records](clients-records.md)).
+- Chat card text generation has no per-minute throttle.
+- An agent home's suggestions refresh as soon as a saved attempt's history
+  changes.
+
+These limits stay, because they protect people or break loops between machines:
+
+- `subjectWakeLimits` on untrusted internal events, where an outsider decides
+  how often the event fires.
+- At most three pending reminders per conversation, so a self-wake cannot
+  multiply.
+- The document triggers' structural agent-edit guards.
+- The run's identical-tool-call loop detection.
+- Ledger's own per-brief `message_limit`.
+- The Clients agent reply caps against bot ping-pong.
+- Three emails a day for an agent's email subscribers.
+- Per-credential MCP mail rates.
+- The public website chat limits.
+- Per-customer service-request and record caps.
+- The hourly bound on flagged-message alerts per channel.
+- The DeepSignal digest budget, which only silences a push and never drops a
+  digest.
+- An unsettled home-suggestion attempt holding its window for an hour, so
+  replicas do not race and a failing provider is not called on every read.
+
 Focused regression: export `DATABASE_URL`, the hosted test encryption ring and
 `TZ=UTC`, then run `pnpm exec turbo run test:soft-budgets --filter=@nessie/runtime
 --filter=@nessie/team-admin --filter=@nessie/comms-google --filter=@nessie/worker

@@ -336,8 +336,7 @@
     ],
     "after": [
       "Automatická odpověď odejde, jen když byla každá zpráva, na kterou odpovídá, zkontrolována a vypadala jako běžná zpráva zákazníka. Když kontrola nemůže proběhnout nebo trvá příliš dlouho, odpověď také čeká jako koncept.",
-      "Automatická odpověď s odkazem na jiný web než ověřené e-mailové domény vaší organizace a <strong>Povolené weby</strong> vašich chatů na webu také čeká jako koncept.",
-      "Kanál zkontroluje až 300 zpráv denně. Poté odpovědi agenta čekají na člověka do dalšího dne a upozornění to oznámí."
+      "Automatická odpověď s odkazem na jiný web než ověřené e-mailové domény vaší organizace a <strong>Povolené weby</strong> vašich chatů na webu také čeká jako koncept."
     ]
   },
   "email": {

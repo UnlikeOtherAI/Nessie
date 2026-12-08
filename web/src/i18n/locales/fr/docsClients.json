@@ -336,8 +336,7 @@
     ],
     "after": [
       "Une réponse automatique ne part que si chaque message auquel elle répond a été vérifié et jugé comme un message client ordinaire. Quand la vérification ne peut pas avoir lieu ou prend trop de temps, la réponse attend aussi comme brouillon.",
-      "Une réponse automatique contenant un lien vers un site autre que les domaines e-mail vérifiés de votre organisation et les <strong>Sites web autorisés</strong> de vos chats de site web attend aussi comme brouillon.",
-      "Un canal vérifie jusqu’à 300 messages par jour. Au-delà, les réponses de l’agent attendent une personne jusqu’au lendemain, et une alerte le signale."
+      "Une réponse automatique contenant un lien vers un site autre que les domaines e-mail vérifiés de votre organisation et les <strong>Sites web autorisés</strong> de vos chats de site web attend aussi comme brouillon."
     ]
   },
   "email": {

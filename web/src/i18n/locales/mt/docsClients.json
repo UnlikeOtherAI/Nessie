@@ -336,8 +336,7 @@
     ],
     "after": [
       "Tweġiba awtomatika titlaq biss meta kull messaġġ li twieġeb għalih ikun ġie ċċekkjat u deher messaġġ ordinarju ta’ klijent. Meta l-iċċekkjar ma jistax isir jew idum wisq, it-tweġiba tistenna wkoll bħala abbozz.",
-      "Tweġiba awtomatika b’rabta lejn kwalunkwe sit minbarra d-dominji tal-email ivverifikati tal-organizzazzjoni tiegħek u s-<strong>Siti permessi</strong> tal-chats tas-sit tiegħek tistenna wkoll bħala abbozz.",
-      "Kanal jiċċekkja sa 300 messaġġ kuljum. Wara dan, it-tweġibiet tal-aġent jistennew persuna sa għada, u twissija tgħid hekk."
+      "Tweġiba awtomatika b’rabta lejn kwalunkwe sit minbarra d-dominji tal-email ivverifikati tal-organizzazzjoni tiegħek u s-<strong>Siti permessi</strong> tal-chats tas-sit tiegħek tistenna wkoll bħala abbozz."
     ]
   },
   "email": {

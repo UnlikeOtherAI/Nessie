@@ -2,7 +2,6 @@ import { INITIAL_TRIGGER_LAUNCH_REVISION, StaleTriggerLaunchError } from '@nessi
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   DocumentTriggerDeliveryPayloadSchema,
-  documentTriggerDeliveryKeyPrefix,
   documentTriggerPendingKey,
   TRIGGER_DOCUMENT_DISPATCH_TOPIC,
   type DocumentTriggerDeliveryPayload,
@@ -71,17 +70,6 @@ export const openNextWindowIfMoved = async (
     topic: TRIGGER_DOCUMENT_DISPATCH_TOPIC,
   })
 }
-
-/** How many times this page woke this trigger's agent in the last day. */
-export const wakesInLastDay = (prisma: PrismaClient, triggerId: string, pageId: string): Promise<number> =>
-  prisma.agentTriggerDelivery.count({
-    where: {
-      triggerId,
-      status: 'delivered',
-      dedupeKey: { startsWith: documentTriggerDeliveryKeyPrefix(triggerId, pageId) },
-      deliveredAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1_000) },
-    },
-  })
 
 export const settleStaleRetry = async (prisma: PrismaClient, retry: RetryContext | undefined): Promise<boolean> => {
   if (!retry?.reuseDeliveryId) return false

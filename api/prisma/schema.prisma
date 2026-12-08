@@ -6560,8 +6560,7 @@ model AgentTicketWorkEffect {
 
 /// A one-off "check back in N minutes" wake an agent sets for itself
 /// (`check_back_in`). Its own row rather than a `schedule_task` trigger: those
-/// run as their creator, count against the creator's schedule cap and fire
-/// without the `ticket.work` purpose.
+/// run as their creator and fire without the `ticket.work` purpose.
 ///
 /// Enforced in the migration: `status` is pending | fired | cancelled,
 /// `fired_at` is set exactly when fired, `cancelled_reason` exactly when

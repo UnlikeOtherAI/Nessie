@@ -92,8 +92,8 @@ embedding model.** Calibration needs the deployment's embedding model
 constant had no credentialed access to it and no embedding model on the
 development machines. The value is chosen recall-first: a pair left outside
 the distance is never judged and never suggested, while a pair let in costs
-one utility-model call that the limit of five names per identity and the
-per-team hourly cap already bound. Cross-script names (`Юлия Петрова` /
+one utility-model call, at most five per identity, each pair asked once.
+No per-team count delays a judgement. Cross-script names (`Юлия Петрова` /
 `Yulia Petrova`), nicknames (`Honza Novák` / `Jan Novák`) and slang
 (`Pepa z účtárny` / `Josef Dvořák`) are the pairs a tighter value would lose.
 

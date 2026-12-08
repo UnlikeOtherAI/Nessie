@@ -336,8 +336,7 @@
     ],
     "after": [
       "Uma resposta automática só sai quando todas as mensagens a que responde foram verificadas e pareciam mensagens normais de clientes. Quando a verificação não pode ser feita ou demora demasiado, a resposta também fica à espera como rascunho.",
-      "Uma resposta automática com uma ligação para qualquer site que não seja os domínios de email verificados da sua organização e os <strong>Sites permitidos</strong> dos seus chats do site também fica à espera como rascunho.",
-      "Um canal verifica até 300 mensagens por dia. Depois disso, as respostas do agente esperam por uma pessoa até ao dia seguinte, e um alerta di-lo."
+      "Uma resposta automática com uma ligação para qualquer site que não seja os domínios de email verificados da sua organização e os <strong>Sites permitidos</strong> dos seus chats do site também fica à espera como rascunho."
     ]
   },
   "email": {

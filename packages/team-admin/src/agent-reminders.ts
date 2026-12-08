@@ -2,8 +2,8 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   AgentReminderAuthorizationSchema,
   type AgentReminderAuthorization,
-  AGENT_REMINDER_CAPS,
   AGENT_REMINDER_NOTE_MAX_CHARS,
+  AGENT_REMINDER_PENDING_PER_THREAD,
   CHECK_BACK_IN_MINUTES,
   TICKET_WORK_CHECK_BACK_MAX_MINUTES,
   TICKET_WORK_LIVE_STATUSES,
@@ -14,8 +14,8 @@ import { writeTicketWorkThreadRow } from './ticket-work-thread.js'
 /**
  * `check_back_in` reminders (docs/standards/ticket-work.md → "Reminders, the
  * quiet wake and the sweep"). A reminder is its own row, never a
- * `schedule_task` trigger: those run as their creator and count against their
- * schedule cap, and a reminder wakes the agent as itself.
+ * `schedule_task` trigger: those run as their creator, and a reminder wakes
+ * the agent as itself.
  *
  * - **In ticket work** a record holds one pending reminder; a new one replaces
  *   it (`replaced`), under the record's row lock, so two calls racing cannot
@@ -25,8 +25,9 @@ import { writeTicketWorkThreadRow } from './ticket-work-thread.js'
  *   Assistant, Agent Designer or other system agent's DM) and while the run
  *   speaks for a person in a shared room, because a reminder there would wake
  *   without the person the conversation belongs to — or re-arm them. At most
- *   `AGENT_REMINDER_CAPS.pendingPerThread` of the agent's reminders wait in
- *   one conversation, and it sets at most `perAgentPerDay` a UTC day.
+ *   `AGENT_REMINDER_PENDING_PER_THREAD` of the agent's reminders wait in one
+ *   conversation, so a self-wake cannot multiply; no count per day refuses a
+ *   check-back.
  */
 
 export type AgentReminderSetInput = {
@@ -53,8 +54,6 @@ const refuse = (refusal: string): AgentReminderSetResult => ({ ok: false, refusa
 export const CHECK_BACK_IN_RANGE_REFUSAL = (given: unknown): string =>
   `minutes must be a whole number from ${CHECK_BACK_IN_MINUTES.min} to ${CHECK_BACK_IN_MINUTES.max}; `
   + `you gave ${JSON.stringify(given)}. Pick the nearest one in range.`
-
-const startOfUtcDay = (at: Date): Date => new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate()))
 
 const inRange = (minutes: number): boolean =>
   Number.isInteger(minutes) && minutes >= CHECK_BACK_IN_MINUTES.min && minutes <= CHECK_BACK_IN_MINUTES.max
@@ -128,7 +127,7 @@ export const agentReminderThreadRefusal = async (
 
 const setConversationReminder = async (
   tx: Prisma.TransactionClient,
-  input: AgentReminderSetInput & { dueAt: Date; note: string; now: Date },
+  input: AgentReminderSetInput & { dueAt: Date; note: string },
 ): Promise<AgentReminderSetResult> => {
   if (input.principalUserId) {
     return refuse('check_back_in is refused while you speak for a person in this room: '
@@ -143,21 +142,12 @@ const setConversationReminder = async (
   await tx.$executeRaw(
     Prisma.sql`SELECT pg_advisory_xact_lock(hashtextextended(${`agent-reminders:${input.agentId}`}, 0))`,
   )
-  const [pending, today] = await Promise.all([
-    tx.agentReminder.count({
-      where: { agentId: input.agentId, threadId: input.threadId, workId: null, status: 'pending' },
-    }),
-    tx.agentReminder.count({
-      where: { agentId: input.agentId, workId: null, createdAt: { gte: startOfUtcDay(input.now) } },
-    }),
-  ])
-  if (pending >= AGENT_REMINDER_CAPS.pendingPerThread) {
+  const pending = await tx.agentReminder.count({
+    where: { agentId: input.agentId, threadId: input.threadId, workId: null, status: 'pending' },
+  })
+  if (pending >= AGENT_REMINDER_PENDING_PER_THREAD) {
     return refuse(`This conversation already holds ${pending} of your pending reminders, the most it may; `
       + 'let one fire before you set another.')
-  }
-  if (today >= AGENT_REMINDER_CAPS.perAgentPerDay) {
-    return refuse(`You already set ${today} reminders today (UTC), the most a day allows; `
-      + 'you can set another tomorrow.')
   }
   const reminder = await tx.agentReminder.create({
     data: {
@@ -189,7 +179,7 @@ export const setAgentReminder = async (
   const dueAt = new Date(now.getTime() + minutes * 60_000)
   return prisma.$transaction((tx) => (input.workId
     ? setTicketWorkReminder(tx, { ...input, minutes, workId: input.workId, dueAt, note })
-    : setConversationReminder(tx, { ...input, dueAt, note, now })))
+    : setConversationReminder(tx, { ...input, dueAt, note })))
 }
 
 /** The note on the reminder a run gets when it ends live work without one. */

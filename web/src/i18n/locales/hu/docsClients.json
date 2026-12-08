@@ -336,8 +336,7 @@
     ],
     "after": [
       "Az automatikus válasz csak akkor megy ki, ha minden üzenetet, amelyre válaszol, ellenőriztek, és közönséges ügyfélüzenetnek ítéltek. Ha az ellenőrzés nem fut le, vagy túl sokáig tart, a válasz szintén piszkozatként vár.",
-      "Az az automatikus válasz is piszkozatként vár, amelyben a szervezete ellenőrzött e-mail-tartományain és a weboldali csevegései <strong>Engedélyezett weboldalak</strong> listáján kívüli weboldalra mutató hivatkozás van.",
-      "Egy csatorna naponta legfeljebb 300 üzenetet ellenőriz. Ezután az ügynök válaszai a következő napig egy személyre várnak, és egy riasztás ezt jelzi."
+      "Az az automatikus válasz is piszkozatként vár, amelyben a szervezete ellenőrzött e-mail-tartományain és a weboldali csevegései <strong>Engedélyezett weboldalak</strong> listáján kívüli weboldalra mutató hivatkozás van."
     ]
   },
   "email": {

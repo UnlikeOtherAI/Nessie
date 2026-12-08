@@ -298,8 +298,9 @@ export const TICKET_WORK_CHECK_BACK_MAX_MINUTES = 60
 export const AGENT_REMINDER_NOTE_MAX_CHARS = 280
 
 /**
- * The caps on reminders outside ticket work. In ticket work a record holds
- * one pending reminder, which a new one replaces, and every fire counts
- * against the trigger's `wakesPerTicket`.
+ * How many of an agent's reminders may wait at once in one conversation
+ * outside ticket work. It stops a self-wake from multiplying (each fire arming
+ * several more), not a chain of check-backs: there is no count per day. In
+ * ticket work a record holds one pending reminder, which a new one replaces.
  */
-export const AGENT_REMINDER_CAPS = { pendingPerThread: 3, perAgentPerDay: 24 } as const
+export const AGENT_REMINDER_PENDING_PER_THREAD = 3

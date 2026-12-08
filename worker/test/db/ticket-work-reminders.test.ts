@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { assertRunAdmission } from '@nessie/db'
 import { PrismaClient } from '@prisma/client'
 import {
-  AGENT_REMINDER_CAPS,
+  AGENT_REMINDER_PENDING_PER_THREAD,
   AGENT_REMINDER_PURPOSE,
   RunExecuteJobPayloadSchema,
   TICKET_WORK_PURPOSE,
@@ -254,7 +254,7 @@ runDatabaseTest('outside ticket work a reminder wakes the agent as itself, never
   assert.equal(woken, 1, 'no second run')
 })
 
-runDatabaseTest('outside ticket work check_back_in is refused in a system conversation and for a presence, and capped', async (t) => {
+runDatabaseTest('outside ticket work check_back_in is refused in a system conversation and for a presence, and never counted per day', async (t) => {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma)
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
@@ -294,7 +294,7 @@ runDatabaseTest('outside ticket work check_back_in is refused in a system conver
   assert.equal(await prisma.agentReminder.count({ where: { agentId: s.agentId } }), 0, 'nothing was set')
 
   const context = await agentRunContext(prisma, s, thread.id, { id: s.channelId })
-  for (let index = 0; index < AGENT_REMINDER_CAPS.pendingPerThread; index += 1) {
+  for (let index = 0; index < AGENT_REMINDER_PENDING_PER_THREAD; index += 1) {
     assert.equal(
       (await executeBuiltinTool('check_back_in', { minutes: 10 + index, note: `step ${index}` }, context)).success,
       true,
@@ -304,23 +304,21 @@ runDatabaseTest('outside ticket work check_back_in is refused in a system conver
   assert.equal(fourth.success, false)
   assert.match(fourth.output, /already holds 3 of your pending reminders/)
 
-  // The day's cap counts every reminder the agent set today outside ticket
-  // work, fired or cancelled too, in any conversation.
+  // No count per day: an agent that already set many reminders today, here and
+  // elsewhere, still checks back in another conversation.
   const other = await prisma.thread.create({ data: { channelId: s.channelId, agentId: s.agentId, title: 'Other' } })
-  const spent = AGENT_REMINDER_CAPS.perAgentPerDay - AGENT_REMINDER_CAPS.pendingPerThread
   await prisma.agentReminder.createMany({
-    data: Array.from({ length: spent }, (_, index) => ({
+    data: Array.from({ length: 30 }, (_, index) => ({
       agentId: s.agentId, threadId: other.id, dueAt: new Date(), note: `earlier ${index}`,
       status: 'fired', firedAt: new Date(),
     })),
   })
-  const overDay = await executeBuiltinTool(
+  const manyToday = await executeBuiltinTool(
     'check_back_in',
-    { minutes: 10, note: 'tomorrow' },
+    { minutes: 10, note: 'still waiting' },
     await agentRunContext(prisma, s, other.id, { id: s.channelId }),
   )
-  assert.equal(overDay.success, false)
-  assert.match(overDay.output, /already set 24 reminders today/)
+  assert.equal(manyToday.success, true, manyToday.output)
 })
 
 runDatabaseTest('parking cancels the ticket\'s reminder, and a parked ticket takes none', async (t) => {

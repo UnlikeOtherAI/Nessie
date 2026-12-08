@@ -51,7 +51,7 @@ finance example, a test and preview fixture that is never shipped.
   `targetChannel` (`public_project_channel` | `event_owned`), its typed
   `config` fields, a `result` schema or null, `oneLivePerScope`, its
   `skipReasons` with the sentence each reads as, and — required when
-  untrusted — `subjectWakeLimits` (see [Wake limits](#wake-limits)).
+  untrusted, and allowed only then — `subjectWakeLimits` (see [Wake limits](#wake-limits)).
 - **Derived, and read at call time** (`internalEvents()`), so a registered
   fixture is an entry like a shipped one: `internalEventByName`,
   `internalEventByPurpose`, `internalEventPurposes()`, the config union
@@ -73,9 +73,9 @@ finance example, a test and preview fixture that is never shipped.
   required id field, **no summary field that could carry free text** (a
   string over 200 characters, an unbounded one or an untyped record) unless
   `summaryTextFields` says why, a sentence for every skip reason and none
-  named `wake_limit`, `subjectWakeLimits` on every untrusted entry — whole
-  numbers above 0, the hour's no more than the day's, on a `per_subject`
-  event — and across entries, one name and one purpose each.
+  named `wake_limit`, `subjectWakeLimits` on every untrusted entry and on no
+  trusted one — whole numbers above 0, the hour's no more than the day's, on a
+  `per_subject` event — and across entries, one name and one purpose each.
 - **Every entry's purpose drains alone** (`purposeDrainsAlone`,
   `packages/db/src/thread-serialization.ts`): a wake runs as the agent on its
   own payload and is never folded into a person's batch.
@@ -236,10 +236,13 @@ clears `nextRetryAt` for `source = 'internal_event'`: a guard, not a path).
 
 A stranger who writes again and again folds into one waiting kickoff while a
 run works, but reply caps bound what the agent sends, not how often it runs,
-and the stream never has to end. So an entry may declare
-`subjectWakeLimits: { perHour, perDay }`, and **every untrusted entry must**:
-at most that many wakes per subject, per trigger, in any hour and any 24
-hours (`worker/src/control/internal-event-wake-limit.ts`).
+and the stream never has to end. So **every untrusted entry declares**
+`subjectWakeLimits: { perHour, perDay }`: at most that many wakes per subject,
+per trigger, in any hour and any 24 hours
+(`worker/src/control/internal-event-wake-limit.ts`). It is an abuse limit on
+what outsiders can make the agent do, not a budget, so **no trusted entry may
+declare one**: a trusted event's wakes are the agent's own work, and no count
+holds them back (see [run budgets](tech-and-run-budgets.md#advisory-targets-and-authoritative-receipts)).
 
 - **Counted** are the deliveries of this trigger for this `subject_key` whose
   outcome cost a run — `started` or `pended`
@@ -267,14 +270,9 @@ hours (`worker/src/control/internal-event-wake-limit.ts`).
   meanwhile, so an event that sets a limit gives the agent that record.
 - **The trigger's page** says "At most <n> wakes an hour and <m> a day per
   <subject>" (`facts.wakeLimitValue`).
-- **The values**: `clients.customer_message` 12 an hour and 40 a day per
-  conversation; `social.page_comment` 12 an hour and 40 a day per post;
-  `newsletter.activity` 6 an hour and 48 a day per campaign — a trusted
-  event, limited because recipients decide how often it fires.
-- **A source that batches keeps what a limited fire would have said.** A
-  skipped fire's payload is gone, so `newsletter.activity`'s job moves its
-  campaign's cursor only when the agent was told, and enqueues itself again
-  after a limit.
+- **The values**: `social.page_comment` 12 an hour and 40 a day per post;
+  `board.issue_arrived` one per issue. `newsletter.activity` is trusted and has
+  none: its job's ten-minute pace is how often a campaign wakes its agent.
 
 ## The kickoff
 

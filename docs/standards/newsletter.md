@@ -498,13 +498,14 @@ campaign's row lock.
   activity read — never to the worker's clock — in the transaction that wrote
   the wake, so a second job finds nothing after it and fires nothing. It moves
   only when the agent was told: a run started, queued behind another, or its
-  payload folded into a kickoff still waiting. With no agent, no live trigger
-  or a wake limit reached it stays, and the next wake covers the same activity
-  and whatever came after. The wake's own dedupe key is the campaign and the
-  queue job, so a job handed out twice is one delivery.
-- **Wake limits**: six an hour, which is the job's own pace, and 48 a day per
-  campaign. A wake the limit refused is enqueued again by the job, an hour on,
-  because a campaign that has gone quiet enqueues nothing more.
+  payload folded into a kickoff still waiting. With no agent or no live
+  trigger it stays, and the next wake covers the same activity and whatever
+  came after. The wake's own dedupe key is the campaign and the queue job, so a
+  job handed out twice is one delivery.
+- **No wake limit.** `newsletter.activity` is trusted, so its wakes are the
+  follow-up agent's own work and no count of earlier wakes holds one back. The
+  job's own pace, at most once per campaign per ten minutes, is how often a
+  campaign wakes its agent.
 - **A job reads only settled activity.** A moment is stamped when its
   transaction starts and seen when it commits, so a job reads up to thirty
   seconds ago (`NEWSLETTER_FOLLOW_UP_SETTLE_MS`), longer than any tracking

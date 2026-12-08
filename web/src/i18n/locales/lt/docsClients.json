@@ -336,8 +336,7 @@
     ],
     "after": [
       "Automatinis atsakymas išeina tik tada, kai kiekviena žinutė, į kurią jis atsako, patikrinta ir atrodė kaip įprasta kliento žinutė. Kai patikra negali įvykti arba trunka per ilgai, atsakymas taip pat laukia kaip juodraštis.",
-      "Automatinis atsakymas su nuoroda į bet kurią kitą svetainę nei jūsų organizacijos patvirtinti el. pašto domenai ir jūsų svetainės pokalbių <strong>Leidžiamos svetainės</strong> taip pat laukia kaip juodraštis.",
-      "Kanalas patikrina iki 300 žinučių per dieną. Po to agento atsakymai laukia žmogaus iki kitos dienos, ir įspėjimas apie tai praneša."
+      "Automatinis atsakymas su nuoroda į bet kurią kitą svetainę nei jūsų organizacijos patvirtinti el. pašto domenai ir jūsų svetainės pokalbių <strong>Leidžiamos svetainės</strong> taip pat laukia kaip juodraštis."
     ]
   },
   "email": {
