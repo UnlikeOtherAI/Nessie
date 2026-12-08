@@ -157,7 +157,6 @@
   "htmlPreview": "Náhled HTML",
   "interactiveHtml": "Interaktivní náhled",
   "htmlLoadError": "Soubor HTML se nepodařilo načíst. Stáhněte si jej a zobrazte celý soubor.",
-  "htmlSaveError": "HTML se nepodařilo uložit.",
   "htmlWorkbench": {
     "view": "Zobrazení",
     "code": "Kód",
@@ -172,9 +171,7 @@
     "loadingCode": "Načítání kódu…",
     "editText": "Upravit text",
     "editTextHint": "Klikněte na libovolný text na stránce a přepište ho.",
-    "unsaved": "Neuložené změny",
-    "unsavedVersion": "Neuložené změny verze {{number}}",
-    "discard": "Zahodit",
+    "editingBy": "{{name}} upravuje",
     "agent": {
       "toggle": "Chat",
       "chat": "Chat ke stránce",
@@ -182,8 +179,7 @@
       "resize": "Změnit šířku chatu",
       "privacy": "Váš chat je soukromý. Uložené úpravy uvidí všichni, kdo mohou tento soubor otevřít.",
       "placeholder": "Popište, co se má změnit",
-      "empty": "Napište, co se má změnit, a agent stránku upraví. Každou změnu uloží jako novou verzi.",
-      "unsaved": "Vaše neuložené změny se uloží jako nová verze, jakmile začnete psát agentovi."
+      "empty": "Napište, co se má změnit, a agent stránku upraví. Každou změnu uloží jako novou verzi."
     },
     "find": {
       "find": "Najít",

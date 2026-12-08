@@ -1,5 +1,6 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
+import { isWriteMode } from '@nessie/schemas'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { lazyDoorway } from '../../../../hooks/lazy-doorway'
 import { useDebouncedValue } from '../../../../hooks/useDebouncedValue'
@@ -9,8 +10,13 @@ import { Skeleton } from '../../../primitives/Skeleton'
 import { Switch } from '../../../primitives/Switch'
 import { TabBar } from '../../../primitives/TabBar'
 import { Dialog } from '../../../shared/Dialog'
+import { SaveStatus } from '../../../shared/SaveStatus'
+import { PresenceStrip } from '../../../shared/presence/PresenceStrip'
+import type { CollaborationPresence } from '../../../shared/presence/useCollaborationPresence'
 import { HTML_PREVIEW_WIDTHS, HtmlPreviewStage, type HtmlPreviewHandle } from './HtmlPreviewStage'
 import { htmlCodePhrases } from './html-code-phrases'
+import type { HtmlVersionText } from './html-session'
+import { HTML_REST_MS, useHtmlAutosave, type SaveHtml, type SavedHtmlVersion } from './useHtmlAutosave'
 
 // The editor is a third of a megabyte nobody needs to look at a page.
 const HtmlCodeEditor = lazyDoorway(() => import('./HtmlCodeEditor').then((module) => module.HtmlCodeEditor))
@@ -20,65 +26,58 @@ type View = (typeof VIEWS)[number]
 
 /** How long the preview waits after a keystroke before drawing the page again. */
 const PREVIEW_DELAY_MS = 350
-
-export type SavedHtmlVersion = { id: string; versionNumber?: number }
+/** Writers named in the bar; the strip beside them shows everybody. */
+const NAMED_EDITORS = 2
 
 export type HtmlWorkbenchProps = {
-  /** The saved text: what the editor opens on and what Discard returns to. */
-  baseline: string
-  /** The version a save builds on, and the number people know it by. */
-  baseVersionId: string | undefined
-  baseVersionNumber: number | undefined
   canWrite: boolean
   /** The designer's chat beside the file, where the person may use it. */
   chat?: { shown: boolean; onToggle: () => void }
+  /** Lets the owner save whatever is waiting to be saved, now. */
+  flushHandle?: { current: (() => void) | null }
   interactive: boolean
-  /** Unsaved work began or ended: the owner holds this version while it lasts. */
-  onBusyChange: (busy: boolean) => void
   onClosePreview: () => void
+  /** Somebody saved first: the owner fetches the newest version. */
+  onConflict: () => void
+  /** The person is typing in the code or editing text on the page, for the others in the file to see. */
+  onEditingChange: (editing: boolean) => void
   onInteractiveChange: (interactive: boolean) => void
-  onSave?: (html: string, baseVersionId: string) => Promise<SavedHtmlVersion>
+  onSave?: SaveHtml
   onSaved: (version: SavedHtmlVersion, html: string) => void
   page: KnowledgePageRecord
   pages: KnowledgePageRecord[]
+  /** Who else is in the file, the designer included. */
+  presence?: Pick<CollaborationPresence, 'goTo' | 'participants' | 'status'>
   previewOpen: boolean
-  /** Lets the owner save whatever is unsaved; it does nothing when nothing is. */
-  saveHandle?: { current: (() => Promise<void>) | null }
   token: string | null
+  /** The newest version of the file this viewer holds. */
+  version: HtmlVersionText
 }
 
 /**
  * An HTML file as three views of one text: the page, its code, or both side
- * by side with the page following the typing. Whatever was changed, in the
- * code or on the page itself, is one unsaved draft with one Save.
+ * by side with the page following the typing. Whatever is changed, in the
+ * code or on the page itself, saves by itself (`useHtmlAutosave`), and what
+ * others save arrives in place while they are named in the bar.
  */
 export const HtmlWorkbench = ({
-  baseline, baseVersionId, baseVersionNumber, canWrite, chat, interactive, onBusyChange, onClosePreview,
-  onInteractiveChange, onSave, onSaved, page, pages, previewOpen, saveHandle, token,
+  canWrite, chat, flushHandle, interactive, onClosePreview, onConflict, onEditingChange, onInteractiveChange,
+  onSave, onSaved, page, pages, presence, previewOpen, token, version,
 }: HtmlWorkbenchProps) => {
   const { t } = useTranslation('knowledgeContent')
   const { t: common } = useTranslation('common')
   const [view, setView] = useTabParam('htmlView', VIEWS, 'preview')
   const [width, setWidth] = useTabParam('htmlWidth', HTML_PREVIEW_WIDTHS, 'full')
-  const [draft, setDraft] = useState<string | null>(null)
-  // Counts the times this owner, not the person typing, replaced the code.
-  const [revision, setRevision] = useState(0)
-  const [textEdit, setTextEdit] = useState(false)
-  const [textEdited, setTextEdited] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const canEdit = canWrite && Boolean(onSave)
+  const {
+    change, draft, endPageEdit, flush, pending, retry, revision, startPageEdit, state, takePageEdit,
+  } = useHtmlAutosave({ canEdit, onConflict, onSave, onSaved, version })
+  // The text the page is drawn from while its text is edited there: it holds still under the typing.
+  const [held, setHeld] = useState<string | null>(null)
+  const textEdit = held !== null
   const [codeOpened, setCodeOpened] = useState(false)
+  const [codeFocused, setCodeFocused] = useState(false)
   const stage = useRef<HtmlPreviewHandle>(null)
-  // Another writer's version arrives as a new baseline, and only when nothing here is unsaved. The
-  // code moves to it; text this viewer saved itself is already what the editor holds.
-  const [seenBaseline, setSeenBaseline] = useState(baseline)
-  if (seenBaseline !== baseline) {
-    setSeenBaseline(baseline)
-    if (draft !== baseline) {
-      setDraft(null)
-      setRevision((count) => count + 1)
-    }
-  }
 
   const showCode = view !== 'preview'
   const showPreview = view !== 'code'
@@ -86,29 +85,46 @@ export const HtmlWorkbench = ({
   // the page costs neither the cursor, the scroll position nor the undo history.
   if (showCode && !codeOpened) setCodeOpened(true)
 
-  const canEdit = canWrite && Boolean(onSave) && Boolean(baseVersionId)
-  const current = draft ?? baseline
-  const dirty = textEdited || (draft !== null && draft !== baseline)
-  const busy = dirty || textEdit
-  const settled = useDebouncedValue(current, PREVIEW_DELAY_MS)
+  const settled = useDebouncedValue(draft, PREVIEW_DELAY_MS)
   // Only typing beside the preview needs the pause; every other change shows at once.
-  const previewSource = view === 'split' ? settled : current
+  const previewSource = held ?? (view === 'split' ? settled : draft)
+  const editing = canEdit && (textEdit || codeFocused)
+  useEffect(() => { onEditingChange(editing) }, [editing, onEditingChange])
 
-  useEffect(() => { onBusyChange(busy) }, [busy, onBusyChange])
+  // What is typed on the page goes into the file after the same rest as typing in the code.
+  const pageRest = useRef<number | null>(null)
+  const takePage = useCallback(() => {
+    if (pageRest.current !== null) window.clearTimeout(pageRest.current)
+    pageRest.current = null
+    takePageEdit(stage.current?.editedSource() ?? null)
+  }, [takePageEdit])
+  const pageTyped = () => {
+    if (pageRest.current !== null) window.clearTimeout(pageRest.current)
+    pageRest.current = window.setTimeout(takePage, HTML_REST_MS)
+  }
+  // Leaving the file while typing on its page: the page is still there to read before it goes.
+  const takeOnLeave = useRef(takePage)
+  takeOnLeave.current = takePage
+  useLayoutEffect(() => () => { if (pageRest.current !== null) takeOnLeave.current() }, [])
+
+  const saveNow = useCallback(() => {
+    takePage()
+    flush()
+  }, [flush, takePage])
+  useEffect(() => {
+    if (!flushHandle) return undefined
+    flushHandle.current = saveNow
+    return () => { flushHandle.current = null }
+  }, [flushHandle, saveNow])
 
   const phrases = useMemo(() => htmlCodePhrases((key) => t(`htmlWorkbench.find.${key}`)), [t])
 
-  const replaceCode = (next: string | null) => {
-    setDraft(next)
-    setRevision((count) => count + 1)
-  }
-  /** Leaves editing on the page, keeping what was typed there as the draft. */
+  /** Leaves editing on the page; what was typed there is in the file already or on its way. */
   const finishTextEdit = () => {
     if (!textEdit) return
-    const edited = textEdited ? stage.current?.editedSource() : null
-    if (edited) replaceCode(edited)
-    setTextEdit(false)
-    setTextEdited(false)
+    takePage()
+    endPageEdit()
+    setHeld(null)
   }
   const changeView = (next: View) => {
     if (next !== 'preview') finishTextEdit()
@@ -121,51 +137,17 @@ export const HtmlWorkbench = ({
   const toggleTextEdit = () => {
     if (textEdit) return finishTextEdit()
     // The page becomes editable as soon as it shows the newest text.
-    setTextEdit(true)
+    startPageEdit(draft)
+    setHeld(draft)
     // Text is edited on the page alone: beside it the code would go stale.
     if (view !== 'preview') setView('preview')
   }
-  const discard = () => {
-    replaceCode(null)
-    setTextEdit(false)
-    setTextEdited(false)
-    setFailed(false)
-  }
-  const save = async () => {
-    if (!onSave || !canEdit || !baseVersionId || !dirty) return
-    const fromPage = textEdit && textEdited
-    const html = fromPage ? stage.current?.editedSource() : current
-    if (!html) return
-    setSaving(true)
-    setFailed(false)
-    try {
-      const saved = await onSave(html, baseVersionId)
-      // The editor already holds what it typed; only a page edit is new to it.
-      if (fromPage) replaceCode(html)
-      setTextEdit(false)
-      setTextEdited(false)
-      onSaved(saved, html)
-    } catch {
-      setFailed(true)
-    } finally {
-      setSaving(false)
-    }
-  }
 
-  const saveNow = useRef(save)
-  saveNow.current = save
-  useEffect(() => {
-    if (!saveHandle) return undefined
-    saveHandle.current = () => saveNow.current()
-    return () => { saveHandle.current = null }
-  }, [saveHandle])
-
-  // One row: where to look on the left, what to do about it on the right. The buttons already
-  // say that something is unsaved, so the sentence is kept for a screen reader and the tooltip.
-  const unsaved = baseVersionNumber === undefined ? t('htmlWorkbench.unsaved')
-    : t('htmlWorkbench.unsavedVersion', { number: baseVersionNumber })
-  const status = failed ? t('htmlSaveError')
-    : dirty ? null : baseVersionNumber === undefined ? null : t('versionNumber', { number: baseVersionNumber })
+  // Who else is changing the file just now, named in their colour: a person typing, or the designer saving.
+  const editors = (presence?.participants ?? []).filter((participant) =>
+    !participant.idle && isWriteMode(participant.location.mode)).slice(0, NAMED_EDITORS)
+  const status = state === 'idle' && version.versionNumber !== undefined
+    ? t('versionNumber', { number: version.versionNumber }) : null
   // What the page is doing differently just now, said on the page rather than in the bar.
   const pageNote = textEdit ? t('htmlWorkbench.editTextHint') : interactive ? t('htmlWorkbench.interactiveNote') : null
   const stageProps = {
@@ -173,7 +155,8 @@ export const HtmlWorkbench = ({
     page, pages, source: previewSource, title: page.title, token, width,
   }
   return (
-    <div className="html-workbench" data-nessie-document-editing={busy ? '' : undefined} data-testid="html-workbench">
+    <div className="html-workbench" data-nessie-document-editing={pending || textEdit ? '' : undefined}
+      data-testid="html-workbench">
       <div className="html-workbench-bar" onFocus={HtmlCodeEditor.preload} onPointerEnter={HtmlCodeEditor.preload}>
         {chat ? <button type="button" aria-pressed={chat.shown} data-testid="html-chat-toggle" onClick={chat.onToggle}
           title={t('htmlWorkbench.agent.chat')}
@@ -202,9 +185,13 @@ export const HtmlWorkbench = ({
           </label>
         </> : null}
         <div className="html-workbench-save">
-          {status ? <span className="html-workbench-status" data-state={failed ? 'failed' : undefined}
-            role={failed ? 'alert' : undefined}>{status}</span> : null}
-          {dirty && !failed ? <span className="sr-only" role="status">{unsaved}</span> : null}
+          {editors.map((editor) => <span className="html-workbench-editor" data-testid="html-editing-marker"
+            key={editor.key} style={{ '--editor-color': editor.color } as CSSProperties}>
+            {t('htmlWorkbench.editingBy', { name: editor.name })}
+          </span>)}
+          {presence ? <PresenceStrip presence={presence} /> : null}
+          {status ? <span className="html-workbench-status">{status}</span>
+            : canEdit ? <SaveStatus onRetry={retry} state={state} /> : null}
           {canEdit && showPreview && !interactive ? <>
             {textEdit ? <>
               <button className="admin-button admin-button-secondary admin-button-compact" type="button"
@@ -216,38 +203,35 @@ export const HtmlWorkbench = ({
                 <em>I</em>
               </button>
             </> : null}
-            <button type="button" aria-pressed={textEdit} disabled={saving} onClick={toggleTextEdit}
+            <button type="button" aria-pressed={textEdit} onClick={toggleTextEdit}
               className={`admin-button admin-button-compact ${textEdit ? 'admin-button-tinted' : 'admin-button-secondary'}`}>
               <Icon name="pencil" size="sm" />{t('htmlWorkbench.editText')}
-            </button>
-          </> : null}
-          {canEdit && dirty ? <>
-            <button className="admin-button admin-button-secondary admin-button-compact" type="button"
-              disabled={saving} onClick={discard}>{t('htmlWorkbench.discard')}</button>
-            <button className="admin-button admin-button-primary admin-button-compact" type="button"
-              disabled={saving} title={unsaved} onClick={() => void save()}>
-              {saving ? t('saving') : t('saveVersion')}
             </button>
           </> : null}
         </div>
       </div>
       <div className="html-workbench-panes" data-view={view}>
-        {codeOpened ? <div className="html-code-editor" hidden={!showCode}>
+        {codeOpened ? <div className="html-code-editor" hidden={!showCode}
+          onBlur={(event) => {
+            if (event.currentTarget.contains(event.relatedTarget as Node | null)) return
+            setCodeFocused(false)
+            flush()
+          }}
+          onFocus={() => setCodeFocused(true)}>
           <Suspense fallback={<Skeleton className="p-4" label={t('htmlWorkbench.loadingCode')} variant="detail" />}>
-            <HtmlCodeEditor ariaLabel={t('htmlWorkbench.source')} onChange={setDraft} onSave={() => void save()}
-              phrases={phrases}
-              readOnly={!canEdit || saving} revision={revision} value={current} />
+            <HtmlCodeEditor ariaLabel={t('htmlWorkbench.source')} onChange={change} onSave={saveNow}
+              phrases={phrases} readOnly={!canEdit} revision={revision} value={draft} />
           </Suspense>
         </div> : null}
         {showPreview ? <div className="html-workbench-page">
           <HtmlPreviewStage {...stageProps} held={textEdit} ref={stage} testId="html-file-detail"
-            onTextInput={textEdit ? () => setTextEdited(true) : undefined} />
+            onTextInput={textEdit ? pageTyped : undefined} />
           {pageNote ? <p className="html-workbench-note" role="status">{pageNote}</p> : null}
         </div> : null}
       </div>
       {previewOpen ? <Dialog onClose={onClosePreview} open size="full" title={t('htmlPreview')}>
         <div className="h-[calc(100dvh-8rem)]">
-          <HtmlPreviewStage {...stageProps} held={false} source={current} testId="html-file-preview" />
+          <HtmlPreviewStage {...stageProps} held={false} source={draft} testId="html-file-preview" />
         </div>
       </Dialog> : null}
     </div>

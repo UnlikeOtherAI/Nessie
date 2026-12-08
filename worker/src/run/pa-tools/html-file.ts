@@ -7,6 +7,7 @@ import { DOCUMENT_INDEX_TOPIC } from '@nessie/schemas'
 import { enqueueQueueJob } from '../../queue.js'
 import { fileServiceFor } from '../file-service.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
+import { announcePageRead, writingInPage } from './collaboration-presence.js'
 import { recordKnowledgeSpaceRead } from './knowledge-basis.js'
 import { ACCESS_DENIED_MESSAGE, openReadablePage, resolveKnowledgeAccessViewers } from './knowledge-page-gate.js'
 import { buildWorkerKnowledgeOrigin, createWorkerKnowledgeProvider } from './knowledge-provider.js'
@@ -92,6 +93,8 @@ export const runHtmlFileTool = async (
   const saved = { pageId: page.id, title: page.title, versionId: version.id, versionNumber: version.versionNumber }
   if (toolName === 'html_file_read') {
     const { find, offset, maxChars } = ReadSchema.parse(input)
+    // The people in the file see the designer there, as they see each other.
+    await announcePageRead(context, page)
     return result({ ...saved, totalChars: text.length, ...(find !== undefined ? locateInHtml(text, find)
       : { offset, content: text.slice(offset, offset + maxChars),
         nextOffset: offset + maxChars < text.length ? offset + maxChars : null }) })
@@ -109,32 +112,35 @@ export const runHtmlFileTool = async (
   const bytes = Buffer.concat([source.bytes.subarray(0, source.textStart), Buffer.from(next, 'utf8')])
   if (bytes.length > HTML_FILE_EDIT_MAX_BYTES) throw new Error(REFUSALS.too_large)
   const attribution = attributionFromActorContext(context.actorContext)
-  const { attachment } = await files.store({ attribution, body: Readable.from([bytes]),
-    filename: source.filename, mime: source.mime, organizationId: page.organizationId,
-    scope: { projectId: space.projectId, spaceId: space.id, teamId: space.teamId },
-    uploaderId: context.actorContext.actor.actorId })
-  try {
-    const provider = authoring ? await wireframeAuthoringProvider(context, page, authoring)
-      : createWorkerKnowledgeProvider(context)
-    const written = await provider.addFileVersion({ organizationId: page.organizationId, pageId: page.id,
-      attachmentId: attachment.id, authorId: context.agentId, authorType: 'agent',
-      changeComment: edit.changeComment || null, expectedLatestVersionId: version.id, invalidateHtmlPreview: true })
-    if (!written) throw new Error('This file is no longer available')
-    const origin = buildWorkerKnowledgeOrigin(context)
-    // Search reads the extracted text. A failed enqueue leaves the saved version unindexed, never unsaved.
-    if (origin && isExtractableUpload(source.filename, source.mime)) {
-      await enqueueQueueJob(context.prisma, { topic: DOCUMENT_INDEX_TOPIC,
-        idempotencyKey: knowledgeExtractJobKey(page.id, written.id),
-        payload: { organizationId: page.organizationId, pageId: page.id, versionId: written.id,
-          attachmentId: attachment.id, origin } }).catch(() => undefined)
+  // The people in the file see the designer changing it while the version is written.
+  return writingInPage(context, page, null, async () => {
+    const { attachment } = await files.store({ attribution, body: Readable.from([bytes]),
+      filename: source.filename, mime: source.mime, organizationId: page.organizationId,
+      scope: { projectId: space.projectId, spaceId: space.id, teamId: space.teamId },
+      uploaderId: context.actorContext.actor.actorId })
+    try {
+      const provider = authoring ? await wireframeAuthoringProvider(context, page, authoring)
+        : createWorkerKnowledgeProvider(context)
+      const written = await provider.addFileVersion({ organizationId: page.organizationId, pageId: page.id,
+        attachmentId: attachment.id, authorId: context.agentId, authorType: 'agent',
+        changeComment: edit.changeComment || null, expectedLatestVersionId: version.id, invalidateHtmlPreview: true })
+      if (!written) throw new Error('This file is no longer available')
+      const origin = buildWorkerKnowledgeOrigin(context)
+      // Search reads the extracted text. A failed enqueue leaves the saved version unindexed, never unsaved.
+      if (origin && isExtractableUpload(source.filename, source.mime)) {
+        await enqueueQueueJob(context.prisma, { topic: DOCUMENT_INDEX_TOPIC,
+          idempotencyKey: knowledgeExtractJobKey(page.id, written.id),
+          payload: { organizationId: page.organizationId, pageId: page.id, versionId: written.id,
+            attachmentId: attachment.id, origin } }).catch(() => undefined)
+      }
+      return result({ pageId: page.id, versionId: written.id, versionNumber: written.versionNumber, saved: true })
+    } catch (error) {
+      await files.delete(attachment.id, page.organizationId, attribution, undefined, { onlyUnreferenced: true })
+        .catch(() => undefined)
+      if (error instanceof KnowledgeFileVersionConflictError) {
+        throw new Error('Someone saved a newer version first. Read the file again and adapt your edits.')
+      }
+      throw error
     }
-    return result({ pageId: page.id, versionId: written.id, versionNumber: written.versionNumber, saved: true })
-  } catch (error) {
-    await files.delete(attachment.id, page.organizationId, attribution, undefined, { onlyUnreferenced: true })
-      .catch(() => undefined)
-    if (error instanceof KnowledgeFileVersionConflictError) {
-      throw new Error('Someone saved a newer version first. Read the file again and adapt your edits.')
-    }
-    throw error
-  }
+  })
 }

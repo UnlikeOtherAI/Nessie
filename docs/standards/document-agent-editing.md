@@ -22,10 +22,11 @@ An open Documents pane or standalone window follows saved HTML and wireframe
 YAML changes. The authenticated activity WebSocket signals directory changes,
 and the document stream also signals a saved file or package. The window reads
 the current version with the viewer's permissions and catches up on reconnect.
-An unsaved HTML draft, typed in the code or on the page, keeps the version it
-started from. If another writer saves first, discard the draft to see their
-version or copy your edits before reconciling. The viewer's own save does not
-reload it.
+An HTML file saves itself as it is typed, in the code or on the page, and
+takes another writer's version in place the moment it arrives, with what the
+person typed since put on top of it
+([knowledge-base requirements](../knowledge-base-requirements.md)). The
+viewer's own save does not reload it.
 
 ## The designer's conversation
 
@@ -59,11 +60,13 @@ Files over 2 MiB and files that are not UTF-8 HTML are refused
 Any other agent that holds these two tools uses them under its own document
 permissions.
 
-The designer starts from the saved file. Putting the cursor in the chat's
-message box therefore saves the person's own unsaved work as a version first;
-if that save is refused, the bar says so and the draft stays. An open HTML
-file takes the designer's version in place: the page and the code change,
-the chat and the chosen view stay, and unsaved work is never replaced. Opening
+The designer starts from the saved file. The person's typing saves itself a
+second after it rests, and putting the cursor in the chat's message box saves
+it at once; if a save is refused, the bar says so and the text stays. An open
+HTML file takes the designer's version in place: the page and the code change,
+the chat and the chosen view stay, and what the person typed meanwhile goes on
+top of it. While the designer reads the file it is in the presence strip, and
+while it saves it is named as editing (`announcePageRead`, `writingInPage`). Opening
 the chat creates the thread, so a writer who opens an HTML file in a wide
 pane has one for that file from then on.
 
@@ -118,8 +121,8 @@ WebMCP text-read offsets are UTF-16 character offsets; binary-read and staging
 offsets are bytes. Text chunks retain a UTF-8 BOM and stop before splitting a Unicode character. Staging
 requires contiguous chunks and the complete encoded byte length. A version
 change, navigation, team retirement, permission loss or covering business dialog
-prevents an old observation from authorizing a write. Unsaved inline HTML edits
-also prevent source replacement. The filename and MIME come from the original
+prevents an old observation from authorizing a write. HTML typing not yet
+saved, or text being edited on the page, also prevents source replacement. The filename and MIME come from the original
 source, and every save names the source version it amended. The API exposes
 `Content-Disposition` to allowed browser origins so a document's display title
 cannot replace its original filename during a cross-origin source edit.

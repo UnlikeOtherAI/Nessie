@@ -58,7 +58,9 @@ try {
   const detail = page.frameLocator('[data-testid="html-file-detail"]')
   const prototype = page.frameLocator('[data-testid="interactive-html-preview"]').frameLocator('iframe')
   const saved = page.getByTestId('saved-html')
-  const unsaved = page.getByText(/^Unsaved changes/)
+  /** Waits until the fixture has taken `count` saves. Nothing is saved by hand: typing rests, then saves. */
+  const saves = (count) => page.waitForFunction((wanted) =>
+    document.querySelector('[data-testid="saved-html"]')?.dataset.saves === String(wanted), count)
   /** Puts the caret at the end of the paragraph that holds `text`, before its closing tag. */
   const caretAfter = async (text) => {
     await page.locator('.cm-content').getByText(text).click()
@@ -88,14 +90,14 @@ try {
   await page.getByRole('dialog').getByRole('button', { name: /Close/ }).click()
   await page.getByRole('dialog').waitFor({ state: 'hidden' })
 
-  // Editing text on the page: no code, and the scripts and stylesheet link survive the save.
+  // Editing text on the page: no code, it saves by itself, and the scripts and stylesheet link survive.
+  assert.equal(await page.getByRole('button', { name: 'Save version' }).count(), 0, 'there is nothing to save by hand')
   await page.getByRole('button', { name: 'Edit text' }).click()
   await page.getByText('Click any text on the page to change it.').waitFor()
   await detail.locator('p').fill('Edited visually')
-  await page.getByText('Unsaved changes to version 3', { exact: true }).waitFor()
+  await saves(1)
+  await page.getByText('Saved', { exact: true }).waitFor()
   await shot('edit-text')
-  await page.getByRole('button', { name: 'Save version' }).click()
-  await unsaved.waitFor({ state: 'detached' })
   assert.match(await saved.textContent(), /assets\/report\.css/)
   assert.match(await saved.textContent(), /Edited visually/)
   assert.match(await saved.textContent(), /onclick="counter\(\)"/)
@@ -119,7 +121,8 @@ try {
   await caretAfter('Edited visually')
   await page.keyboard.type(' Typed in code.')
   await detail.getByText('Edited visually Typed in code.').waitFor()
-  await unsaved.waitFor()
+  await saves(2)
+  assert.match(await saved.textContent(), /Edited visually Typed in code\./)
   await shot('side-by-side')
 
   // Interactive: the same draft, now with its scripts running in the sealed frame.
@@ -132,19 +135,18 @@ try {
   await shot('interactive')
   await interactiveSwitch(page).click()
 
-  // Ctrl+S saves without leaving the editor; Discard returns to the last save.
+  // Ctrl+S saves at once, without waiting for the typing to rest; every save of a sitting is one version.
   await caretAfter('Typed in code.')
+  await page.keyboard.type(' Saved at once.')
   await page.keyboard.press('ControlOrMeta+s')
-  await unsaved.waitFor({ state: 'detached' })
-  assert.equal(await saved.getAttribute('data-saves'), '2')
-  assert.match(await saved.textContent(), /Typed in code\./)
-  await page.keyboard.type(' Thrown away.')
-  await unsaved.waitFor()
-  await page.getByRole('button', { name: 'Discard', exact: true }).click()
-  await unsaved.waitFor({ state: 'detached' })
-  assert.equal(await page.locator('.cm-content').getByText('Thrown away.').count(), 0)
-  await page.locator('.cm-content').getByText('Typed in code.').waitFor()
-  assert.equal(await saved.getAttribute('data-saves'), '2')
+  await saves(3)
+  assert.match(await saved.textContent(), /Typed in code\. Saved at once\./)
+  await page.getByText('Version 4', { exact: true }).waitFor()
+  assert.equal(await saved.getAttribute('data-seals'), '0', 'the sitting stays open while the file is')
+  // Undo takes back the person's own typing, and that saves too.
+  await page.keyboard.press('ControlOrMeta+z')
+  await saves(4)
+  assert.doesNotMatch(await saved.textContent(), /Saved at once/)
 
   // Find lives in the editor, in the reader's language.
   await page.locator('.cm-content').click()
@@ -154,14 +156,19 @@ try {
   await shot('find')
   await page.keyboard.press('Escape')
 
+  // Leaving the file closes the sitting: the next change starts a version of its own.
+  await page.getByRole('button', { name: 'Close file' }).click()
+  await page.waitForFunction(() => document.querySelector('[data-testid="saved-html"]')?.dataset.seals === '1')
+  assert.equal(await saved.getAttribute('data-saves'), '5', 'closing sends one last save that seals the version')
+
   // Someone who may only read sees the same views, and no way to change the file.
   await page.goto(`${fixture}?readonly=1&htmlView=split`, { waitUntil: 'domcontentloaded' })
   await htmlCode(page).waitFor()
   await detail.locator('h1').waitFor()
   await page.locator('.cm-content').click()
   await page.keyboard.type('x')
-  assert.equal(await unsaved.count(), 0)
-  assert.equal(await page.getByRole('button', { name: 'Save version' }).count(), 0)
+  await page.waitForTimeout(1_500)
+  assert.equal(await saved.getAttribute('data-saves'), '0', 'a reader’s keystrokes change nothing')
   assert.equal(await page.getByRole('button', { name: 'Edit text' }).count(), 0)
 
   // A phone: the same three views, the panes stacked.
