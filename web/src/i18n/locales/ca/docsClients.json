@@ -285,7 +285,8 @@
       "A Apple Messages for Business, obre la conversa del client i escriu una resposta. Prepara-la a la safata de sortida perquè un company la revisi abans d’enviar-la."
     ],
     "after": [
-      "Un missatge que no necessita resposta, com un agraïment, es pot marcar com a <strong>No cal respondre</strong> des del seu menú, de manera que la conversa deixa de comptar com a pendent."
+      "Un missatge que no necessita resposta, com un agraïment, es pot marcar com a <strong>No cal respondre</strong> des del seu menú, de manera que la conversa deixa de comptar com a pendent.",
+      "El primer missatge enviat des de la <strong>Safata de sortida</strong> espera a <strong>Safata de sortida</strong> › <strong>Enviats</strong>; quan el client respon, la conversa apareix a la <strong>Safata d'entrada</strong>."
     ],
     "figure": {
       "alt": "Una conversa de Facebook a la safata de Clients després de Pren el control, amb Reprèn les respostes automàtiques sobre els missatges i la caixa de resposta a sota.",

@@ -392,6 +392,8 @@ share eligible documents while sending.
   Inbox uses the team's stages for open conversations once the reader has
   visible Outbox send history. Each fold hides empty queues and disappears
   when it has no qualifying rows. Original request cards remain reachable.
+  A first send's conversation stays out of the Inbox until the customer
+  replies, in every team ([what the Inbox lists](clients-conversations.md#what-the-inbox-lists)).
 - **Page:** `/comms/outbox` and `/comms/outbox/:itemId` (`CommsOutboxPage`,
   surfaces in `clients-surfaces.ts`). The list sits beside the open message
   as the Inbox lays out, and one of them at a time on a phone.
