@@ -88,7 +88,7 @@ const formatProviderErrorDetail = (rawBody: string, body: unknown): string | und
 export const retryAfterMsFromHeader = (value: string | null, now = Date.now()): number | undefined => {
   const text = value?.trim()
   if (!text) return undefined
-  const ms = /^d+$/u.test(text) ? Number(text) * 1000 : Date.parse(text) - now
+  const ms = /^\d+$/u.test(text) ? Number(text) * 1000 : Date.parse(text) - now
   return Number.isFinite(ms) ? Math.max(0, Math.round(ms)) : undefined
 }
 
