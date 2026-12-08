@@ -137,7 +137,7 @@ class Composition(unittest.TestCase):
 
 class FakeForgejo:
     def __init__(self, pulls):
-        self.pulls, self.events = pulls, []
+        self.pulls, self.events, self.statuses = pulls, [], []
 
     def open_pulls(self):
         return [pr for pr in self.pulls if not pr.get("merged")]
@@ -154,6 +154,7 @@ class FakeForgejo:
 
     def status(self, sha, state, description, url=None):
         self.events.append(("status", sha, state))
+        self.statuses.append((sha, state, description))
 
     def comment(self, number, body):
         self.events.append(("comment", number, body))
@@ -264,8 +265,8 @@ class Journey(unittest.TestCase):
         # Main is verified now: the next candidate checks only what it changes.
         self.assertEqual((self.members(), self.state["candidate"]["branch"]), ([4], "queue/main"))
         self.assertNotIn("refs/queue/full", self.repository.refs)
-        statuses = [event for event in self.forgejo.events if event[0] == "status"]
-        self.assertEqual(len(statuses), len(set(statuses)))
+        # A pull request is told once that it waits and once that its checks run, never twice the same.
+        self.assertEqual(len(self.forgejo.statuses), len(set(self.forgejo.statuses)))
 
     def test_a_held_candidate_is_picked_up_again_with_the_run_it_already_has(self):
         self.forgejo = FakeForgejo([pull(1), pull(2, labels=("hold",))])
