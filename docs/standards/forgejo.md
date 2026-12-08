@@ -231,7 +231,8 @@ CPUs and 16 GiB of RAM, and is rebuilt by its slot when it stops answering.
    ```
 
 2. Build the job image from the pinned base and save it on build-1. It includes
-   GNU time for Build and Type Check and the PostgreSQL client for smoke tests.
+   GNU time for Build and Type Check, the PostgreSQL client for smoke tests,
+   and bsdtar for API document extraction.
    A slot loads it into its engine when the file changes.
 
    ```sh

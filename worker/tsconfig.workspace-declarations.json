@@ -64,6 +64,9 @@
       "@nessie/schemas/t3-session/server": [
         "../packages/schemas/dist/t3-session/receipts.d.ts"
       ],
+      "@nessie/schemas/finance-payroll": [
+        "../packages/schemas/dist/finance-payroll/index.d.ts"
+      ],
       "@nessie/schemas/*": [
         "../packages/schemas/dist/*.d.ts"
       ],

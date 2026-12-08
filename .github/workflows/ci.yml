@@ -660,6 +660,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ needs.prepare-api-tests.outputs.node_version }}
+      - name: Ensure the archive reader is available
+        shell: bash
+        run: |
+          if ! command -v bsdtar >/dev/null; then
+            apt_network=(-o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30)
+            sudo timeout -k 10s 180s apt-get "${apt_network[@]}" update -qq
+            sudo timeout -k 10s 180s apt-get "${apt_network[@]}" -o DPkg::Lock::Timeout=30 install -y libarchive-tools
+          fi
+          bsdtar --version
       - name: Migrate the shard database
         run: |
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'ALTER DATABASE nessie_test SET jit TO off'
