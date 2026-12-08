@@ -7826,7 +7826,7 @@ model McpServerInstance {
   organization           Organization                  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, audienceTeamId], map: "mcp_instance_custom_team_idx")
-  @@unique([catalogEntryId, scopeType, scopeId, accountLabel], map: "mcp_server_instance_scope_account_key")
+  @@index([catalogEntryId, scopeType, scopeId], map: "mcp_server_instance_catalog_scope_idx")
   @@index([organizationId, scopeType, scopeId])
   @@index([organizationId, lifecycleState])
   @@map("mcp_server_instances")

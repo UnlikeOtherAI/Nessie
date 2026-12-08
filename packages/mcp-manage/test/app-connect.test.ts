@@ -246,13 +246,38 @@ test('coming back from the provider leaves a connected account, not a spinner', 
 
 // ─── Reaching versus creating a connection ──────────────────────────────────
 
-test('connecting adopts the account already installed at that scope', async () => {
+test('connecting without connectionId creates a new account even when one exists in the same scope', async () => {
   const existing = instanceRow({ id: 'instance-shared', scopeType: 'organization', scopeId: ORG })
-  const { ctx, created } = makeAppConnectStub({ instanceAtScope: existing, instance: existing })
+  const { ctx, created } = makeAppConnectStub({ instanceAtScope: existing, instance: existing, role: 'owner' })
   const resolved = await resolveConnection(ctx, 'entry-1', 'organization', ORG)
-  assert.equal(resolved.id, 'instance-shared')
-  // Adopting, not colliding: a second connect attempt creates nothing.
-  assert.equal(created.length, 0)
+  assert.equal(resolved.id, 'instance-new')
+  assert.equal(created.length, 1)
+})
+
+test('connecting with connectionId continues that existing account and rejects an unknown id', async () => {
+  const existing = instanceRow({ id: 'instance-existing', scopeType: 'user', scopeId: MEMBER })
+  const returning = makeAppConnectStub({ instance: existing })
+  const resolved = await resolveConnection(
+    returning.ctx, 'entry-1', 'user', MEMBER, undefined, '', undefined, existing.id,
+  )
+  assert.equal(resolved.id, existing.id)
+  assert.equal(returning.created.length, 0)
+
+  const missing = makeAppConnectStub({ instance: null })
+  await assert.rejects(
+    resolveConnection(missing.ctx, 'entry-1', 'user', MEMBER, undefined, '', undefined, 'missing-id'),
+    (error: unknown) =>
+      error instanceof AppConnectError
+      && error.code === APP_CONNECT_ERROR_CODES.CONNECTION_NOT_FOUND,
+  )
+})
+
+test('any catalogue app accepts an accountLabel without a hardcoded allowlist', async () => {
+  const { ctx, created } = makeAppConnectStub({ instanceAtScope: null })
+  const resolved = await resolveConnection(ctx, 'entry-1', 'user', MEMBER, undefined, 'Billing Sandbox')
+  assert.equal(resolved.id, 'instance-new')
+  assert.equal(created.length, 1)
+  assert.equal(created[0]?.accountLabel, 'Billing Sandbox')
 })
 
 test('a member cannot install a new organisation-wide connection', async () => {
@@ -285,14 +310,17 @@ test('a member installs their own connection at their own user scope', async () 
   assert.equal(created[0]?.scopeId, MEMBER)
 })
 
-test('a withdrawn catalog entry refuses new accounts but preserves an existing account', async () => {
+test('a withdrawn catalog entry refuses new accounts but preserves continuing an existing connectionId', async () => {
   const entry = catalogEntry({ ownedCatalogId: 'registry:example/withdrawn', ownedCatalogLifecycle: 'withdrawn' })
   const fresh = makeAppConnectStub({ entry, instanceAtScope: null })
   await assert.rejects(resolveConnection(fresh.ctx, entry.id, 'user', MEMBER), /no longer available/)
   assert.equal(fresh.created.length, 0)
   const existing = instanceRow()
   const returning = makeAppConnectStub({ entry, instanceAtScope: existing, instance: existing })
-  assert.equal((await resolveConnection(returning.ctx, entry.id, 'user', MEMBER)).id, existing.id)
+  assert.equal(
+    (await resolveConnection(returning.ctx, entry.id, 'user', MEMBER, undefined, '', undefined, existing.id)).id,
+    existing.id,
+  )
   assert.equal(returning.created.length, 0)
 })
 

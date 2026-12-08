@@ -65,6 +65,7 @@ export type McpToolEntry = {
   description: string
   inputSchema: Record<string, unknown>
   instanceId: string
+  accountLabel?: string
   connectorLabel: string
   scopeType: string
   scopeId: string
@@ -305,6 +306,7 @@ export const buildMcpToolset = async (
     entries.push({
       registryEntryId: row.id, originalToolName, exposedName, title: row.label,
       description: row.mcpInstance.accountLabel ? `[${row.mcpInstance.accountLabel}] ${row.description}` : row.description, inputSchema: stringRecord(row.inputSchema), instanceId: row.mcpInstanceId,
+      ...(row.mcpInstance.accountLabel ? { accountLabel: row.mcpInstance.accountLabel } : {}),
       connectorLabel: row.mcpInstance.catalogEntry.label,
       purposeDescriptor: row.mcpInstance.catalogEntry.purposeDescriptor,
       catalogueRevision: row.mcpInstance.catalogueRevision ?? undefined,

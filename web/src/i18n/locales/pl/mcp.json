@@ -35,7 +35,7 @@
       "intro": "Są dwa obiekty i to rozróżnienie ma znaczenie:",
       "items": [
         "<strong>Wpis katalogu</strong> to definicja serwera — jego nazwa, transport, sposób uwierzytelniania. Zapisuje się go raz i można go udostępniać.",
-        "<strong>Instancja</strong> to ten wpis zainstalowany w jednym zakresie, z poświadczeniami, które do niego docierają. Zainstalowanie tego samego wpisu dla dwóch różnych zespołów daje dwie instancje."
+        "<strong>Instancja</strong> to ten wpis zainstalowany w jednym zakresie, z poświadczeniami, które do niego docierają. Dla dowolnej aplikacji możesz podłączyć tyle instancji, ile potrzebujesz — w różnych zespołach lub w ramach tej samej grupy odbiorców."
       ],
       "appStore": "Otwórz <strong>Aplikacje</strong>, aby znaleźć listę i zarządzać jej połączeniami. Operatorzy mogą odczytać podstawowe wpisy i instancje w <code>/api/mcp/catalog</code> i <code>/api/mcp/instances</code>.",
       "discovery": "Jeśli serwera nie ma jeszcze w katalogu, <code>POST /api/mcp/discover</code> przyjmuje adres URL i odczytuje, co serwer mówi o sobie, a <code>POST /api/mcp/library/import</code> pobiera wpis z publicznej biblioteki serwerów. Połączenie przy pierwszym uruchomieniu można też utworzyć wprost z adresu URL przez <code>POST /api/apps/custom</code>."
@@ -91,7 +91,7 @@
       "heading": "Każda aplikacja obsługiwana przez Nessie",
       "body": "Otwórz <strong>Apps</strong> i wybierz <strong>Verified by Nessie</strong>. W sekcji <strong>Every app Nessie supports</strong> wyszukasz każdą usługę, z którą łączy się Nessie; <strong>Load more</strong> pokazuje resztę listy. <strong>Made by Nessie</strong> oznacza aplikację, którą Nessie uruchamia sam, <strong>Built into Nessie</strong> jeden z własnych łączników Nessie, a <strong>Reviewed by Nessie</strong> własny łącznik dostawcy: Nessie sprawdził, że dostawca go publikuje i jak się logujesz, ale nie wypróbował go na prawdziwym koncie.",
       "audience": "Podczas łączenia aplikacji wybierz, kto może korzystać z konta. Wybór niestandardowy pozwala dodać osoby, projekty lub wszystkie projekty. Dostęp można później zmienić na karcie kont aplikacji.",
-      "accounts": "Odoo, Google Analytics, Stripe i Fermentea mogą mieć po kilka nazwanych kont w jednym zespole. Podczas łączenia wpisz etykietę konta, na przykład Sandbox lub Produkcja. Każde konto ma w sekcji <strong>Accounts</strong> przełącznik <strong>Basic tools</strong> i <strong>Full toolset</strong>: Basic daje agentom codzienne narzędzia, a Full dodaje każdą operację opisaną w dokumentacji usługi.",
+      "accounts": "Każda aplikacja może mieć tyle połączonych kont, ile potrzebujesz, nawet w tej samej grupie odbiorców. Podczas łączenia wpisz opcjonalną etykietę konta — na przykład Sandbox lub Produkcja — lub edytuj ją później przez Edytuj odbiorców. Dla Odoo, Google Analytics, Stripe i Fermentea każde konto ma dodatkowo w sekcji <strong>Accounts</strong> przełącznik <strong>Basic tools</strong> i <strong>Full toolset</strong>: Basic daje agentom codzienne narzędzia, a Full dodaje każdą operację opisaną w dokumentacji usługi.",
       "required": "Każdy członek łączy własne konto z każdą wymaganą aplikacją. Administratorzy zespołu mogą wymagać aplikacji od zespołu, a administratorzy organizacji także od całej organizacji lub uczestników projektu. Po zalogowaniu lub odświeżeniu strony wybierz Połącz obok każdej wymaganej aplikacji. Niższe numery priorytetu są wyświetlane wyżej."
     },
     "odoo": {

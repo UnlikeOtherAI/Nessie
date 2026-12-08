@@ -135,27 +135,53 @@ const deepCrmCatalogGuide = (toolset: McpToolset): CatalogGuide[] => {
   }]
 }
 
-export const mcpCatalogOperations = (toolset: McpToolset): CatalogOperation[] => [
-  ...deepCrmCatalogOperations(toolset),
-  ...toolset.entries.filter((entry) => !entry.deepCrm).map((entry) => ({
-    capabilityId: 'connected-apps',
-    capabilityLabel: 'Connected apps',
-    capabilityBrief: 'Search, read, create or update information in connected services this requester can reach. '
-      + 'Open the service index, then its group to inspect operations; connection and operation grants differ.',
-    descriptor: {
-      toolName: entry.exposedName,
-      description: entry.description || `Call ${entry.originalToolName} on ${entry.connectorLabel}.`,
-      inputSchema: entry.inputSchema,
-    },
-    summary: `${entry.connectorLabel} (${entry.scopeType} ${entry.scopeId}): `
-      + `${entry.description || entry.originalToolName}`,
-    groupId: entry.instanceId,
-    groupLabel: `${entry.connectorLabel} (${entry.scopeType} ${entry.scopeId})`,
-    groupBrief: capabilityPurposeBrief(entry.purposeDescriptor, entry.catalogueRevision,
-      toolset.entries.filter((item) => item.instanceId === entry.instanceId)
-        .map((item) => ({ name: item.originalToolName, description: item.description }))),
-  })),
-]
+export const mcpCatalogOperations = (toolset: McpToolset): CatalogOperation[] => {
+  const connected = toolset.entries.filter((entry) => !entry.deepCrm)
+  const baseLabelFor = (entry: (typeof connected)[number]) =>
+    entry.accountLabel
+      ? `${entry.connectorLabel} · ${entry.accountLabel} (${entry.scopeType} ${entry.scopeId})`
+      : `${entry.connectorLabel} (${entry.scopeType} ${entry.scopeId})`
+  const instancesByBaseLabel = new Map<string, string[]>()
+  for (const entry of connected) {
+    const base = baseLabelFor(entry)
+    const ids = instancesByBaseLabel.get(base)
+    if (!ids) instancesByBaseLabel.set(base, [entry.instanceId])
+    else if (!ids.includes(entry.instanceId)) ids.push(entry.instanceId)
+  }
+  const groupLabelByInstance = new Map<string, string>()
+  for (const [base, ids] of instancesByBaseLabel) {
+    if (ids.length === 1) {
+      groupLabelByInstance.set(ids[0]!, base)
+    } else {
+      ;[...ids].sort((left, right) => left.localeCompare(right)).forEach((id, index) => {
+        groupLabelByInstance.set(id, `${base} #${index + 1}`)
+      })
+    }
+  }
+  return [
+    ...deepCrmCatalogOperations(toolset),
+    ...connected.map((entry) => {
+      const groupLabel = groupLabelByInstance.get(entry.instanceId) ?? baseLabelFor(entry)
+      return {
+        capabilityId: 'connected-apps',
+        capabilityLabel: 'Connected apps',
+        capabilityBrief: 'Search, read, create or update information in connected services this requester can reach. '
+          + 'Open the service index, then its group to inspect operations; connection and operation grants differ.',
+        descriptor: {
+          toolName: entry.exposedName,
+          description: entry.description || `Call ${entry.originalToolName} on ${entry.connectorLabel}.`,
+          inputSchema: entry.inputSchema,
+        },
+        summary: `${groupLabel}: ${entry.description || entry.originalToolName}`,
+        groupId: entry.instanceId,
+        groupLabel,
+        groupBrief: capabilityPurposeBrief(entry.purposeDescriptor, entry.catalogueRevision,
+          toolset.entries.filter((item) => item.instanceId === entry.instanceId)
+            .map((item) => ({ name: item.originalToolName, description: item.description }))),
+      }
+    }),
+  ]
+}
 
 /**
  * The machine operations a person launched this run with that the catalog

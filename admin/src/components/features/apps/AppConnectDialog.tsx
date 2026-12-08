@@ -1,4 +1,4 @@
-import { connectorAccountSlug, SHOPIFY_ADMIN_CATALOG_ID } from '@nessie/schemas'
+import { SHOPIFY_ADMIN_CATALOG_ID } from '@nessie/schemas'
 import { AppAudienceField, audienceDraft, audienceReady } from './AppAudienceField'
 import { useEffect, useRef, useState } from 'react'
 import type { AppConnectionSummaryRecord, AppSummaryRecord } from '@nessie/schemas'
@@ -68,6 +68,11 @@ export const AppConnectDialog = ({
   const audience = personalOnly ? audienceDraft('user') : chosenAudience
   const customId = useRef<string | null>(null)
   const scopeChoice = audience.choice
+  const effectiveSecretScope: AppConnectScopeChoice = reconnectConnection
+    ? (reconnectConnection.scopeType === 'system' || reconnectConnection.scopeType === 'organization'
+        ? 'team'
+        : reconnectConnection.scopeType)
+    : scopeChoice
   // Each opening starts on the audience its doorway asked for.
   useEffect(() => {
     if (open) setAudience(audienceDraft(initialScope))
@@ -78,7 +83,6 @@ export const AppConnectDialog = ({
   const signInFields = app.authMethod === 'oauth2' || app.fieldsBeforeConnect ? app.connectionFields ?? [] : []
   const [fieldValues, setFieldValues] = useState<Record<string, string>>({})
   const [accountLabel, setAccountLabel] = useState('')
-  const namedAccounts = Boolean(connectorAccountSlug(app.id))
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   useEffect(() => {
     if (open && reconnectConnection && connect.state.phase === 'idle') {
@@ -140,13 +144,16 @@ export const AppConnectDialog = ({
             <p className="text-sm text-[color:var(--tx2)]">
               {appText('connect.review')}
             </p>
-            {namedAccounts && (
-              <label className="grid gap-1 text-sm font-medium">
-                {appText('nativeTools.account')}
-                <input className="admin-input" maxLength={80} value={accountLabel}
-                  onChange={event => setAccountLabel(event.target.value)} />
-              </label>
-            )}
+            <label className="grid gap-1 text-sm font-medium">
+              {appText('nativeTools.account')}
+              <input
+                className="admin-input"
+                data-testid="app-connect-account-label"
+                maxLength={80}
+                onChange={event => setAccountLabel(event.target.value)}
+                value={accountLabel}
+              />
+            </label>
             {signInFields.length ? (
               <div className="grid gap-4" data-testid="app-connect-fields">
                 <ConnectionFieldInputs
@@ -200,7 +207,7 @@ export const AppConnectDialog = ({
                     scopeType: scopeChoice,
                     ...(scopeChoice === 'custom' ? { scopeId: customId.current ??= crypto.randomUUID(), customAudience: audience.recipients }
                       : audience.scopeId ? { scopeId: audience.scopeId } : {}),
-                    ...(namedAccounts && accountLabel.trim() ? { accountLabel: accountLabel.trim() } : {}),
+                    ...(accountLabel.trim() ? { accountLabel: accountLabel.trim() } : {}),
                     ...(signInFields.length ? { connectionFields: checked.values } : {}),
                   })
                 }}
@@ -262,13 +269,13 @@ export const AppConnectDialog = ({
       </Dialog>
       <AppSecretDialog
         app={app}
-        canShare={canShareAppConnectionKey(app.authMethod, scopeChoice)}
+        canShare={canShareAppConnectionKey(app.authMethod, effectiveSecretScope)}
         connectionId={secretConnectionId}
         // The address the connection was made with is asked again beside the key, already filled.
         initialFieldValues={app.fieldsBeforeConnect ? fieldValues : undefined}
         onClose={() => setSecretConnectionId(null)}
-        onSaved={() => {
-          connect.retry()
+        onSaved={(savedConnectionId) => {
+          connect.verifyConnection(savedConnectionId)
         }}
       />
     </>

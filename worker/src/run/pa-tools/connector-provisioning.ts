@@ -35,6 +35,7 @@ type InstallInput = {
   authMethod?: string
   scope?: string
   scopeId?: string
+  accountLabel?: string
 }
 
 const resolveInstallScope = (
@@ -155,6 +156,14 @@ export const runConnectorInstallTool = async (
 ): Promise<ToolExecutionResult> => {
   const ctx = await buildConnectorContext(context)
   const { scopeType, scopeId } = resolveInstallScope(context, ctx, input)
+  const accountLabel = typeof input.accountLabel === 'string' ? input.accountLabel.trim() : ''
+  if (accountLabel.length > 80 || /[\x00-\x1f\x7f]/.test(accountLabel)) {
+    return {
+      inputSummary: `scope=${scopeType}`,
+      outputPreview: 'Account label must be 1-80 printable characters.',
+      toolName: 'connector_install',
+    }
+  }
 
   if (!canManageInstanceScope(ctx.access, ctx.userId, scopeType, scopeId)) {
     return {
@@ -203,6 +212,7 @@ export const runConnectorInstallTool = async (
       catalogEntryId: entry.id,
       scopeType,
       scopeId,
+      ...(accountLabel ? { accountLabel } : {}),
       // A URL passed alongside catalogEntryId becomes the instance endpoint
       // (some catalog entries — e.g. self-hosted servers — ship without one).
       ...(input.catalogEntryId && input.url
@@ -255,7 +265,7 @@ export const runConnectorInstallTool = async (
   return {
     inputSummary: `label=${entry.label} scope=${scopeType}`,
     outputPreview:
-      `Installed "${entry.label}" at ${scopeType} scope (instanceId=${instance.id}). `
+      `Installed "${entry.label}"${accountLabel ? ` (${accountLabel})` : ''} at ${scopeType} scope (instanceId=${instance.id}). `
       + testSummary,
     toolName: 'connector_install',
   }

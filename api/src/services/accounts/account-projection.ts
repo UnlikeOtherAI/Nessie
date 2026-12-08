@@ -345,9 +345,11 @@ export const projectBrowserAccount = (
 // ─── A person's own app connection ──────────────────────────────────────────
 
 export type AppAccountInput = {
+  accountLabel?: string | null
   appName: string
   capabilityCount: number
   createdAt: Date
+  duplicateOrdinal?: number
   healthLastCheckedAt: Date | null
   id: string
   lifecycleState: McpServerLifecycleState
@@ -362,6 +364,8 @@ export const projectAppAccount = (input: AppAccountInput): AccountRecord => {
   const actions: AccountAction[] = input.managed
     ? []
     : [...(status.remedy === 'reconnect' ? ['reconnect' as const] : []), 'disconnect']
+  const suffix = input.duplicateOrdinal ? ` (${input.duplicateOrdinal})` : ''
+  const detail = input.accountLabel ? `${input.accountLabel} · Just you${suffix}` : `Just you${suffix}`
   return {
     actions,
     agents: { canManage: false, count: null, rule: 'requester' },
@@ -369,7 +373,7 @@ export const projectAppAccount = (input: AppAccountInput): AccountRecord => {
       ? [input.capabilityCount === 1 ? '1 capability' : `${input.capabilityCount} capabilities`]
       : [],
     connectedAt: input.createdAt.toISOString(),
-    detail: 'Just you',
+    detail,
     id: formatAccountId('app', input.id),
     // A community app of the same name is never the first-party integration.
     integration: null,

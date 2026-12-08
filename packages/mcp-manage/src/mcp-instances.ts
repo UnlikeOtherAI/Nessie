@@ -63,7 +63,7 @@ export type {
  *
  * Spec: `docs/external-tool-integration.md` §2 (Installation Flow) + plan §6.
  *
- * One `McpServerInstance` row per `catalogEntryId × (scopeType, scopeId)`.
+ * Multiple `McpServerInstance` rows may exist per `catalogEntryId × (scopeType, scopeId)`.
  * After install the row sits in `pending_setup` until a successful probe
  * (`testInstance`) runs `tools/list` and projects discovered tools into the
  * `ToolRegistryEntry` table at `status: 'pending_review'` (plan D9).

@@ -119,7 +119,7 @@ export const AppConnectionsList = ({
                       onClick={() => onReconnect(connection)}
                       type="button"
                     >
-                      {appText('app.reconnect')}
+                      {connection.status === 'connecting' ? appText('app.finishSetup') : appText('app.reconnect')}
                     </button>
                   ) : null}
                   {recoveryActions.includes('refresh_capabilities') ? (

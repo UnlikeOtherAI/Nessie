@@ -49,6 +49,7 @@ export type AppConnectContext = {
 }
 
 export type ConnectAppInput = {
+  connectionId?: string
   customAudience?: AppCustomAudience
   accountLabel?: string
   /** `/admin/apps/:slug`'s identifier — a slug, or an id for a slug-less row. */

@@ -98,15 +98,30 @@ test('no other doorway can give a templated connection an address of its own', a
   }), McpInstanceError)
 })
 
-test('an existing connection is reached only by naming its own address', async () => {
+test('an existing connectionId is reached only by naming its own address, while a new connect allows another address in the same scope', async () => {
   const existing = instanceRow({ scopeType: 'team', scopeId: TEAM, transportConfig: { transport: 'http', url: acmeUrl } })
-  const stub = makeAppConnectStub({ entry: templated(), instanceAtScope: existing, actorId: OTHER })
+  const stub = makeAppConnectStub({ entry: templated(), instance: existing, instanceAtScope: existing, actorId: OTHER })
   stub.ctx.oauth.resolveHost = publicDns
   stub.ctx.oauth.connectionFields = { ...acme, instance: 'globex' }
-  await assert.rejects(resolveConnection(stub.ctx, 'entry-1', 'team', TEAM, templated()), refusedWith('different'))
+  await assert.rejects(
+    resolveConnection(stub.ctx, 'entry-1', 'team', TEAM, templated(), '', undefined, existing.id),
+    refusedWith('different'),
+  )
   stub.ctx.oauth.connectionFields = acme
-  assert.equal((await resolveConnection(stub.ctx, 'entry-1', 'team', TEAM, templated())).id, existing.id)
+  assert.equal(
+    (await resolveConnection(stub.ctx, 'entry-1', 'team', TEAM, templated(), '', undefined, existing.id)).id,
+    existing.id,
+  )
   assert.equal(stub.created.length, 0)
+
+  // Connecting without connectionId creates another connection at a second address in the same scope.
+  const second = makeAppConnectStub({ entry: templated(), instance: null, instanceAtScope: existing, role: 'owner' })
+  second.ctx.oauth.resolveHost = publicDns
+  second.ctx.oauth.connectionFields = { ...acme, instance: 'globex' }
+  const created = await resolveConnection(second.ctx, 'entry-1', 'team', TEAM, templated())
+  assert.equal(created.id, 'instance-new')
+  assert.equal(second.created.length, 1)
+  assert.deepEqual(second.created[0]?.transportConfig, { transport: 'http', url: otherUrl })
 })
 
 // ─── One person's address, one person's credential ─────────────────────────

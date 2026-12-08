@@ -67,3 +67,64 @@ databaseTest('editing a connector audience keeps a personal credential private a
     await db.$disconnect()
   }
 })
+
+databaseTest('an ordinary catalogue app supports unlimited same-scope accounts and label edits in Postgres', async () => {
+  const db = new PrismaClient()
+  const organizationId = randomUUID()
+  const creator = randomUUID()
+  const catalog = randomUUID()
+  const actorCtx = (teamId: string) => ({
+    tenant: { organizationId, teamId }, actor: { actorType: 'user', actorId: creator, roles: ['owner'] }, actionContext: {},
+  }) as AuthorizedActionContext
+  try {
+    await db.organization.create({ data: { id: organizationId, name: 'Unlimited accounts fixture' } })
+    await db.user.create({ data: { id: creator, email: creator + '@test.local', displayName: 'Fixture owner' } })
+    await db.organizationMember.create({ data: { organizationId, userId: creator, role: 'owner' } })
+    const project = await db.project.create({ data: { organizationId, name: 'Selected' } })
+    const team = await db.team.create({ data: { projectId: project.id, name: 'Main' } })
+    await db.teamMember.create({ data: { teamId: team.id, userId: creator } })
+    await db.mcpCatalogEntry.create({
+      data: {
+        id: catalog,
+        organizationId,
+        createdBy: creator,
+        label: 'Generic App',
+        name: 'generic-' + catalog,
+        description: 'Ordinary remote app',
+        protocol: 'http',
+        authMethod: 'none',
+        authConfig: { method: 'none' },
+        status: 'published',
+        visibility: 'public',
+        moderationState: 'approved',
+        defaultTransportConfig: { transport: 'http', url: 'https://93.184.216.34/mcp' },
+      },
+    })
+    const owner = actorCtx(team.id)
+    // Two unlabeled accounts and two identically labeled accounts in the same user scope.
+    const u1 = await createInstance(db, owner, { catalogEntryId: catalog, scopeType: 'user', scopeId: creator })
+    const u2 = await createInstance(db, owner, { catalogEntryId: catalog, scopeType: 'user', scopeId: creator })
+    const u3 = await createInstance(db, owner, { catalogEntryId: catalog, scopeType: 'user', scopeId: creator, accountLabel: 'Work' })
+    const u4 = await createInstance(db, owner, { catalogEntryId: catalog, scopeType: 'user', scopeId: creator, accountLabel: 'Work' })
+    assert.equal(new Set([u1.id, u2.id, u3.id, u4.id]).size, 4)
+
+    // Already has a team instance, and another account can move into the same team scope with the same label.
+    const t1 = await createInstance(db, owner, { catalogEntryId: catalog, scopeType: 'team', scopeId: team.id, accountLabel: 'Work' })
+    const moved = await setAppConnectionAudience(db, owner, u4.id, {
+      scopeType: 'team',
+      accountLabel: 'Work',
+    })
+    assert.equal(moved.scopeType, 'team')
+    assert.equal(moved.scopeId, team.id)
+    assert.equal(moved.accountLabel, 'Work')
+    const teamRows = await db.mcpServerInstance.findMany({ where: { catalogEntryId: catalog, scopeType: 'team', scopeId: team.id } })
+    assert.equal(teamRows.length, 2)
+    assert.ok(teamRows.some((row) => row.id === t1.id))
+    assert.ok(teamRows.some((row) => row.id === u4.id && row.accountLabel === 'Work'))
+  } finally {
+    await db.mcpCatalogEntry.deleteMany({ where: { id: catalog } })
+    await db.organization.deleteMany({ where: { id: organizationId } })
+    await db.user.deleteMany({ where: { id: creator } })
+    await db.$disconnect()
+  }
+})

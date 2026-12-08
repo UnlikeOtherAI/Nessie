@@ -64,6 +64,7 @@ import type { RouteDeps } from './types.js'
 
 const ConnectBodySchema = z
   .object({
+    connectionId: z.string().uuid().optional(),
     scopeType: McpServerScopeTypeSchema,
     customAudience: AppCustomAudienceSchema.optional(),
     // Optional because user and organisation scopes are implied by the caller;
@@ -281,6 +282,7 @@ export const registerAppsConnectRoutes = (
         ...ctx, oauth: { ...ctx.oauth, connectionFields: body.connectionFields },
       }, {
         identifier: params.slug,
+        ...(body.connectionId ? { connectionId: body.connectionId } : {}),
         ...(body.customAudience ? { customAudience: body.customAudience } : {}),
         ...(body.accountLabel ? { accountLabel: body.accountLabel } : {}),
         scopeType: body.scopeType,
@@ -362,11 +364,13 @@ export const registerAppsConnectRoutes = (
 
     const params = parseInput(ConnectionParamsSchema, request.params, reply, 'id')
     if (!params) return reply
+    const body = parseInput(z.object({ verify: z.boolean().optional() }).strict(), request.body ?? {}, reply)
+    if (!body) return reply
     const ctx = buildAppConnectContext(request, reply, actorContext, deps)
     if (!ctx) return reply
 
     try {
-      const outcome = await reconnectAppConnection(ctx, params.id)
+      const outcome = await reconnectAppConnection(ctx, params.id, { verify: body.verify })
       await recordExternalAppConnectOutcome(prisma, actorContext, outcome)
       await emitAuditEvent(prisma, {
         actorContext,
@@ -434,8 +438,11 @@ export const registerAppsConnectRoutes = (
     const actor = requireActorContext(request, reply)
     if (!actor) return reply
     const params = parseInput(ConnectionParamsSchema, request.params, reply, 'id')
-    const body = parseInput(z.object({ scopeType: z.enum(['user', 'team', 'project', 'channel', 'custom']),
-      scopeId: z.string().uuid().optional(), customAudience: AppCustomAudienceSchema.optional(),
+    const body = parseInput(z.object({
+      scopeType: z.enum(['user', 'team', 'project', 'channel', 'custom']),
+      scopeId: z.string().uuid().optional(),
+      customAudience: AppCustomAudienceSchema.optional(),
+      accountLabel: z.string().trim().max(80).regex(/^[^\x00-\x1f\x7f]*$/).optional(),
     }).strict(), request.body, reply)
     if (!params || !body) return reply
     try {
@@ -443,9 +450,6 @@ export const registerAppsConnectRoutes = (
       return createApiResponse(result)
     } catch (error) {
       if (sendAppsConnectError(reply, error)) return reply
-      if (error instanceof Error && 'code' in error && error.code === 'P2002') {
-        return sendApiError(reply, 409, 'CONFLICT', 'An account with this label already exists for this audience.')
-      }
       throw error
     }
   })

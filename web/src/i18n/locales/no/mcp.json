@@ -35,7 +35,7 @@
       "intro": "Det finnes to objekter, og skillet betyr noe:",
       "items": [
         "En <strong>katalogoppføring</strong> er definisjonen av en server – navnet, transporten, hvordan den autentiserer. Den skrives én gang og kan deles.",
-        "En <strong>instans</strong> er den oppføringen installert i ett omfang, med legitimasjonen som når den. Å installere samme oppføring for to ulike team gir to instanser."
+        "En <strong>instans</strong> er den oppføringen installert i ett omfang, med legitimasjonen som når den. Du kan koble til så mange instanser du trenger for hvilken som helst app — på tvers av team eller innenfor samme målgruppe."
       ],
       "appStore": "Åpne <strong>Apper</strong> for å finne en oppføring og administrere tilkoblingene. Operatører kan lese de underliggende oppføringene og instansene på <code>/api/mcp/catalog</code> og <code>/api/mcp/instances</code>.",
       "discovery": "Hvis en server ikke er i katalogen ennå, tar <code>POST /api/mcp/discover</code> en URL og leser tilbake det serveren sier om seg selv, og <code>POST /api/mcp/library/import</code> henter en oppføring fra det offentlige serverbiblioteket. En tilkobling ved første oppstart kan også opprettes direkte fra en URL med <code>POST /api/apps/custom</code>."
@@ -91,7 +91,7 @@
       "heading": "Alle apper Nessie støtter",
       "body": "Åpne <strong>Apps</strong> og velg <strong>Verified by Nessie</strong>. Under <strong>Every app Nessie supports</strong> kan du søke i alle tjenester Nessie kobler til; <strong>Load more</strong> viser resten av listen. <strong>Made by Nessie</strong> markerer en app Nessie kjører selv, <strong>Built into Nessie</strong> en av Nessies egne koblinger, og <strong>Reviewed by Nessie</strong> en leverandørs egen kobling: Nessie har sjekket at leverandøren publiserer den og hvordan du logger inn, men har ikke prøvd den med en ekte konto.",
       "audience": "Når du kobler til en app, velger du hvem som kan bruke kontoen. Med et egendefinert valg kan du legge til personer, prosjekter eller alle prosjekter. Du kan endre tilgangen senere på appens kontofane.",
-      "accounts": "Odoo, Google Analytics, Stripe og Fermentea kan hver ha flere navngitte kontoer i ett team. Skriv inn en kontoetikett når du kobler til, for eksempel Sandkasse eller Live. Hver konto har en bryter mellom <strong>Basic tools</strong> og <strong>Full toolset</strong> under <strong>Accounts</strong>: Basic gir agentene de daglige verktøyene, og Full legger til alle operasjoner tjenesten dokumenterer.",
+      "accounts": "Enhver app kan ha så mange tilkoblede kontoer du trenger, også innenfor samme målgruppe. Skriv inn en valgfri kontoetikett når du kobler til — for eksempel Sandkasse eller Live — eller rediger den senere via Rediger målgruppe. For Odoo, Google Analytics, Stripe og Fermentea har hver konto i tillegg en bryter mellom <strong>Basic tools</strong> og <strong>Full toolset</strong> under <strong>Accounts</strong>: Basic gir agentene de daglige verktøyene, og Full legger til alle operasjoner tjenesten dokumenterer.",
       "required": "Hvert medlem kobler sin egen konto til hver obligatoriske app. Teamadministratorer kan kreve en app for teamet. Organisasjonsadministratorer kan også kreve den for organisasjonen eller et prosjekt. Etter innlogging eller oppdatering av siden velger du Koble til ved hver obligatoriske app. De laveste prioritetstallene vises først."
     },
     "odoo": {

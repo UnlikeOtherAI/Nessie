@@ -135,15 +135,20 @@ try {
   )
   await page.goto(`${ADMIN_URL}/e2e/app-connect-scope/index.html?view=connect&connector=asana`)
   await page.getByRole('heading', { name: 'Review connection to Asana' }).waitFor()
+  await page.getByTestId('app-connect-account-label').fill('Marketing Workspace')
   await audience.click()
   await menu.getByRole('option', { name: 'Everyone in this team' }).click()
   await page.getByRole('button', { name: 'Connect Asana' }).click()
   await page.waitForFunction(() => window.__appConnectScopeFixture.calls.some(call =>
-    call.path === '/api/apps/asana/connect' && call.body?.scopeType === 'team' && !call.body.scopeId))
+    call.path === '/api/apps/asana/connect'
+    && call.body?.scopeType === 'team'
+    && call.body?.accountLabel === 'Marketing Workspace'
+    && !call.body.scopeId))
   await page.goto(`${ADMIN_URL}/e2e/app-connect-scope/index.html?view=edit-audience&connector=asana`)
   const editAudience = page.getByRole('button', { name: 'Edit audience' })
   const saveAudience = page.getByRole('button', { name: 'Save audience' })
   await editAudience.click()
+  await page.getByTestId('app-audience-account-label').fill('Updated Workspace')
   await audience.click()
   await menu.getByRole('option', { name: 'Custom', exact: true }).click()
   assert.equal(await saveAudience.isEnabled(), false)
@@ -153,6 +158,7 @@ try {
   await saveAudience.click()
   await saveAudience.waitFor({ state: 'hidden' })
   await editAudience.click()
+  assert.equal(await page.getByTestId('app-audience-account-label').inputValue(), 'Updated Workspace')
   await page.getByRole('dialog', { name: 'Edit audience' }).getByText('Morgan Rivers', { exact: true }).waitFor()
   assert.equal(await saveAudience.isEnabled(), true)
   await page.goto(`${ADMIN_URL}/e2e/app-connect-scope/index.html?view=account-modes&connector=stripe`)

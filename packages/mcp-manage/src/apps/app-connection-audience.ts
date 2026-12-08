@@ -11,6 +11,7 @@ type EditAudience = {
   scopeType: 'team' | 'user' | 'project' | 'channel' | 'custom'
   scopeId?: string
   customAudience?: AppCustomAudience
+  accountLabel?: string
 }
 
 const refuse = (): never => { throw new AppConnectError(APP_CONNECT_ERROR_CODES.CONNECT_FORBIDDEN,
@@ -68,7 +69,13 @@ export async function setAppConnectionAudience(
     }
     await tx.mcpServerInstance.update({ where: { id }, data: {
       ...audience, scopeType: input.scopeType, scopeId, credentialRef, requiresExplicitToolGrant: true,
+      ...(input.accountLabel !== undefined ? { accountLabel: input.accountLabel } : {}),
     } })
-    return { connectionId: id, scopeType: input.scopeType, scopeId }
+    return {
+      connectionId: id,
+      scopeType: input.scopeType,
+      scopeId,
+      ...(input.accountLabel !== undefined ? { accountLabel: input.accountLabel } : {}),
+    }
   })
 }

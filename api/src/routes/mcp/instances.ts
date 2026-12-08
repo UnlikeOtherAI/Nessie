@@ -46,6 +46,7 @@ const CreateInstanceBodySchema = z.object({
   catalogEntryId: z.string().uuid(),
   scopeType: McpServerScopeTypeSchema,
   scopeId: z.string().uuid(),
+  accountLabel: z.string().trim().min(1).max(80).regex(/^[^\x00-\x1f\x7f]+$/).optional(),
   transportConfig: JsonRecordSchema.optional(),
 }).strict()
 

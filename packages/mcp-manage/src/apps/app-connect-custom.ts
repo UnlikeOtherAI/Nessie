@@ -51,12 +51,19 @@ const customAppLabel = (endpoint: string, name?: string): string => {
   }
 }
 
+const isDuplicateNameError = (error: unknown): boolean =>
+  typeof error === 'object'
+  && error !== null
+  && 'code' in error
+  && (error as { code?: unknown }).code === 'MCP_CATALOG_ENTRY_DUPLICATE_NAME'
+
 /**
  * One server is one app, even here: pasting the same address again under the
  * same name resolves to the app already added — by this person, or shared with
  * the organisation by a colleague — not a rival row beside it. A
- * same-name-different-server clash is a genuine collision, and the
- * duplicate-name refusal is the right answer to it.
+ * same-name-different-server clash when the person chose a name explicitly is
+ * a genuine collision; when the name came from the host, suffix it so adding a
+ * second endpoint on the same host never fails.
  */
 const resolveCustomCatalogEntry = async (
   ctx: AppConnectContext,
@@ -129,21 +136,33 @@ export const addCustomApp = async (
   // admin lock recorded on `https://api.example.com/mcp` still catches
   // `https://API.Example.com:443/mcp` pasted by hand.
   const endpoint = normalizeEndpoint(proposal.url) ?? proposal.url
-  const label = customAppLabel(endpoint, input.name)
-  const machineName = toAppSlug(label) ?? toAppSlug(endpoint)
-  if (!machineName) {
+  const explicitName = Boolean(input.name?.trim())
+  const baseLabel = customAppLabel(endpoint, input.name)
+  const baseMachineName = toAppSlug(baseLabel) ?? toAppSlug(endpoint)
+  if (!baseMachineName) {
     throw new AppConnectError(
       APP_CONNECT_ERROR_CODES.SERVER_INVALID,
       'Give this app a name we can address it by.',
     )
   }
 
-  const entry = await resolveCustomCatalogEntry(ctx, {
-    endpoint,
-    label,
-    machineName,
-    transport: proposal.transport,
-    authMethod: proposal.authMethod,
-  })
-  return { app: entry }
+  const maxAttempts = explicitName ? 1 : 20
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    const label = attempt === 1 ? baseLabel : `${baseLabel} (${attempt})`
+    const machineName = attempt === 1 ? baseMachineName : `${baseMachineName}-${attempt}`
+    try {
+      const entry = await resolveCustomCatalogEntry(ctx, {
+        endpoint,
+        label,
+        machineName,
+        transport: proposal.transport,
+        authMethod: proposal.authMethod,
+      })
+      return { app: entry }
+    } catch (error) {
+      if (attempt < maxAttempts && isDuplicateNameError(error)) continue
+      throw error
+    }
+  }
+  throw new AppConnectError(APP_CONNECT_ERROR_CODES.SERVER_INVALID, 'Give this app a name we can address it by.')
 }

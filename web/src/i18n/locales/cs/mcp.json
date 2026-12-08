@@ -35,7 +35,7 @@
       "intro": "Existují dva objekty a rozdíl je důležitý:",
       "items": [
         "<strong>Položka katalogu</strong> je definice serveru — jeho název, jeho přenos a jak se ověřuje. Zapisuje se jednou a může se sdílet.",
-        "<strong>Instance</strong> je tato položka nainstalovaná v jednom rozsahu se přihlašovacími údaji, které k ní vedou. Instalace téže položky pro dva různé týmy vytvoří dvě instance."
+        "<strong>Instance</strong> je tato položka nainstalovaná v jednom rozsahu s přihlašovacími údaji, které k ní vedou. Pro libovolnou aplikaci můžete připojit tolik instancí, kolik potřebujete — napříč týmy i v rámci stejného publika."
       ],
       "appStore": "Otevřete <strong>Aplikace</strong> a najděte výpis i spravujte jeho připojení. Operátoři mohou číst podkladové položky a instance na <code>/api/mcp/catalog</code> a <code>/api/mcp/instances</code>.",
       "discovery": "Pokud server ještě není v katalogu, <code>POST /api/mcp/discover</code> převezme URL a vrátí, co o sobě server říká, a <code>POST /api/mcp/library/import</code> stáhne položku z veřejné knihovny serverů. Připojení při prvním spuštění lze také vytvořit přímo z URL pomocí <code>POST /api/apps/custom</code>."
@@ -91,7 +91,7 @@
       "heading": "Všechny aplikace, které Nessie podporuje",
       "body": "Otevřete <strong>Apps</strong> a zvolte <strong>Ověřeno týmem Nessie</strong>. V části <strong>Všechny aplikace, které Nessie podporuje</strong> vyhledáte každou službu, kterou Nessie připojuje; <strong>Načíst další</strong> zobrazí zbytek seznamu. <strong>Vytvořila Nessie</strong> označuje aplikaci, kterou Nessie provozuje sama, <strong>Součást Nessie</strong> jeden z vlastních konektorů Nessie a <strong>Zkontrolováno Nessie</strong> vlastní konektor dodavatele: Nessie ověřila, že ho dodavatel zveřejňuje a jak se přihlásíte, ale se skutečným účtem ho nevyzkoušela.",
       "audience": "Při připojování aplikace vyberte, kdo může účet používat. Volba Vlastní umožňuje přidat lidi, projekty nebo všechny projekty. Přístup můžete později upravit na kartě Účty dané aplikace.",
-      "accounts": "Odoo, Google Analytics, Stripe a Fermentea mohou mít v jednom týmu několik pojmenovaných účtů. Při připojení zadejte označení účtu, například Testovací nebo Živý. Každý účet má v části <strong>Účty</strong> přepínač <strong>Základní nástroje</strong> a <strong>Všechny nástroje</strong>: první dává agentům běžné nástroje a druhý přidává každou operaci, kterou služba dokumentuje.",
+      "accounts": "Každá aplikace může mít tolik připojených účtů, kolik potřebujete, a to i pro stejné publikum. Při připojení zadejte volitelné označení účtu — například Testovací nebo Živý — nebo jej později upravte přes Upravit publikum. U služeb Odoo, Google Analytics, Stripe a Fermentea má každý účet v části <strong>Účty</strong> navíc přepínač <strong>Základní nástroje</strong> a <strong>Všechny nástroje</strong>: první dává agentům běžné nástroje a druhý přidává každou operaci, kterou služba dokumentuje.",
       "required": "Každý člen si ke každé povinné aplikaci připojí vlastní účet. Správce týmu může aplikaci nastavit jako povinnou pro tým. Správce organizace ji může vyžadovat také v celé organizaci nebo v projektu. Po přihlášení nebo obnovení stránky klikněte u každé povinné aplikace na Připojit. Nižší číslo priority řadí aplikaci výše."
     },
     "odoo": {

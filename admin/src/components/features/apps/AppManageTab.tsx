@@ -27,6 +27,10 @@ const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
   const setStatus = useSetToolRegistryStatus()
   const [error, setError] = useState<string | null>(null)
   const connectionIds = useMemo(() => new Set(app.connections.map((connection) => connection.id)), [app.connections])
+  const connectionNameById = useMemo(
+    () => new Map(app.connections.map((connection) => [connection.id, connection.displayName])),
+    [app.connections],
+  )
   const waiting = useMemo(
     () => (registry.data ?? []).filter((tool) => tool.mcpInstanceId !== null && connectionIds.has(tool.mcpInstanceId)),
     [connectionIds, registry.data],
@@ -58,12 +62,17 @@ const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
         {waiting.length === 1 ? appText('manage.oneWaiting') : appText('manage.manyWaiting', { count: waiting.length })}
       </p>
       <ul className="grid divide-y divide-[color:var(--sep)] text-sm">
-        {waiting.map((tool) => (
-          <li className="py-2" key={tool.id}>
-            <span className="font-medium text-[color:var(--tx)]">{tool.label}</span>
-            {tool.description ? <span className="block text-xs text-[color:var(--tx3)]">{tool.description}</span> : null}
-          </li>
-        ))}
+        {waiting.map((tool) => {
+          const accountName = app.connections.length > 1 && tool.mcpInstanceId
+            ? connectionNameById.get(tool.mcpInstanceId) : undefined
+          return (
+            <li className="py-2" key={tool.id}>
+              <span className="font-medium text-[color:var(--tx)]">{tool.label}</span>
+              {accountName ? <span className="ml-2 text-xs text-[color:var(--tx3)]">{accountName}</span> : null}
+              {tool.description ? <span className="block text-xs text-[color:var(--tx3)]">{tool.description}</span> : null}
+            </li>
+          )
+        })}
       </ul>
       {error ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">{error}</p> : null}
       <div className="flex flex-wrap items-center gap-2">

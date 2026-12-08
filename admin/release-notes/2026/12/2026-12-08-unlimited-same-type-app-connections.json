@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Connect as many accounts of any app as you need",
+  "changes": [
+    "Connect any number of accounts or connections of the same catalogue app, first-party connector, or custom MCP app in any audience scope, including multiple accounts in the exact same personal, team, project, channel, or custom scope.",
+    "Add an optional Account label on any app's Connect dialog and update it later in Edit audience.",
+    "Distinguish multiple accounts clearly across App details, Pending capability review, Connected accounts, and agent connector lists and tool catalogs."
+  ]
+}

@@ -129,6 +129,10 @@ export const CONNECTOR_INSTALL_TOOL_DEFINITION: BuiltinToolDefinition = {
         type: 'string',
         description: 'Target id for team/channel scope (defaults to the current context)',
       },
+      accountLabel: {
+        type: 'string',
+        description: 'Optional human-friendly label (up to 80 chars) to tell multiple accounts of the same app apart',
+      },
     },
   },
   safe: false,

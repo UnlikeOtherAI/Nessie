@@ -49,17 +49,6 @@ const dom = new JSDOM('<!doctype html><html><body></body></html>', {
   pretendToBeVisual: true,
   url: 'http://localhost:5455/admin/apps/kilo-support',
 })
-const React = await import('react')
-const { act, createElement: h } = React
-const { createRoot } = await import('react-dom/client')
-const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query')
-const { ApiClientProvider } = await import('@nessie/client-core')
-
-;(globalThis as typeof globalThis & { React: typeof React }).React = React
-
-const { AppConnectDialog } = await import('../src/components/features/apps/AppConnectDialog.js')
-const { useConnectApp } = await import('../src/facades/apps/connect-hooks.js')
-const { appKeys } = await import('../src/facades/apps/keys.js')
 
 const installDom = () => {
   const values = {
@@ -69,7 +58,9 @@ const installDom = () => {
     EventTarget: dom.window.EventTarget,
     getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
     HTMLElement: dom.window.HTMLElement,
+    HTMLInputElement: dom.window.HTMLInputElement,
     IS_REACT_ACT_ENVIRONMENT: true,
+    KeyboardEvent: dom.window.KeyboardEvent,
     MouseEvent: dom.window.MouseEvent,
     navigator: dom.window.navigator,
     Node: dom.window.Node,
@@ -89,6 +80,23 @@ const installDom = () => {
   }
 }
 
+// Install DOM globals before loading react-dom/client so React enables DOM input events.
+const restoreFileDom = installDom()
+test.after(() => restoreFileDom())
+
+const React = await import('react')
+const { act, createElement: h } = React
+const { createRoot } = await import('react-dom/client')
+const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query')
+const { ApiClientProvider } = await import('@nessie/client-core')
+
+;(globalThis as typeof globalThis & { React: typeof React }).React = React
+
+const { AppAudienceDialog } = await import('../src/components/features/apps/AppAudienceDialog.js')
+const { AppConnectDialog } = await import('../src/components/features/apps/AppConnectDialog.js')
+const { useConnectApp } = await import('../src/facades/apps/connect-hooks.js')
+const { appKeys } = await import('../src/facades/apps/keys.js')
+
 const settle = async () => {
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 0))
@@ -96,7 +104,7 @@ const settle = async () => {
 }
 
 test('expired-account recovery calls the existing row endpoint and never starts a new connection', async () => {
-  const restoreDom = installDom()
+  const restoreDom = () => undefined
   const calls: Array<{ body: unknown; path: string }> = []
   const apiClient = {
     delete: async () => undefined,
@@ -147,7 +155,7 @@ test('expired-account recovery calls the existing row endpoint and never starts 
 })
 
 test('failed Connect refreshes cached account status after a persisted probe failure', async () => {
-  const restoreDom = installDom()
+  const restoreDom = () => undefined
   const apiClient = {
     post: async () => { throw new Error('probe failed') },
   } as unknown as ApiClient
@@ -174,6 +182,173 @@ test('failed Connect refreshes cached account status after a persisted probe fai
       })
     }, /probe failed/)
     assert.equal(queryClient.getQueryState(detailKey)?.isInvalidated, true)
+  } finally {
+    await act(async () => root.unmount())
+    container.remove()
+    queryClient.clear()
+    restoreDom()
+  }
+})
+
+const setInputValue = async (input: HTMLInputElement, value: string) => {
+  await act(async () => {
+    const setter = Object.getOwnPropertyDescriptor(dom.window.HTMLInputElement.prototype, 'value')!.set!
+    setter.call(input, value)
+    input.dispatchEvent(new dom.window.Event('input', { bubbles: true }))
+  })
+}
+
+test('ordinary key app shows account label and verifies saved key via reconnect { verify: true } without re-connecting', async () => {
+  const restoreDom = () => undefined
+  const calls: Array<{ body: unknown; path: string }> = []
+  const createdId = '44444444-4444-4444-4444-444444444444'
+  const keyApp: AppSummaryRecord = {
+    ...app,
+    authMethod: 'api_key',
+    connectionCount: 0,
+    state: 'available',
+  }
+  const apiClient = {
+    delete: async () => undefined,
+    get: async () => [],
+    patch: async () => undefined,
+    post: async (path: string, body: unknown) => {
+      calls.push({ body, path })
+      if (path === `/api/apps/${keyApp.slug}/connect`) {
+        return { connectionId: createdId, status: 'needs_secret' }
+      }
+      if (path === `/api/mcp/instances/${createdId}/secret`) {
+        return { ok: true }
+      }
+      if (path === `/api/app-connections/${createdId}/reconnect`) {
+        return { connectionId: createdId, status: 'connected' }
+      }
+      throw new Error(`Unexpected POST ${path}`)
+    },
+    put: async () => undefined,
+  } as unknown as ApiClient
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const container = dom.window.document.createElement('div')
+  dom.window.document.body.appendChild(container)
+  const root = createRoot(container)
+
+  try {
+    await act(async () => {
+      root.render(
+        h(
+          QueryClientProvider,
+          { client: queryClient },
+          h(
+            ApiClientProvider,
+            { client: apiClient },
+            h(AppConnectDialog, {
+              app: keyApp,
+              onClose: () => undefined,
+              open: true,
+              reconnectConnection: null,
+            }),
+          ),
+        ),
+      )
+    })
+    await settle()
+
+    const labelInput = dom.window.document.querySelector('[data-testid="app-connect-account-label"]') as HTMLInputElement | null
+    assert.ok(labelInput, 'expected account label input on an ordinary app')
+    await setInputValue(labelInput, 'Billing')
+
+    const confirmBtn = dom.window.document.querySelector('[data-testid="app-connect-confirm"]') as HTMLButtonElement | null
+    assert.ok(confirmBtn, 'expected confirm connect button')
+    await act(async () => { confirmBtn.click() })
+    await settle()
+
+    assert.deepEqual(calls[0], {
+      body: { accountLabel: 'Billing', scopeType: 'user' },
+      path: `/api/apps/${keyApp.slug}/connect`,
+    })
+
+    // Click the prompt button inside ConnectProgress to open AppSecretDialog.
+    const addKeyBtn = [...dom.window.document.querySelectorAll('button')]
+      .find((btn) => btn.className.includes('admin-button-secondary') && btn.className.includes('admin-button-compact'))
+    assert.ok(addKeyBtn, 'expected button to open key entry dialog')
+    await act(async () => { addKeyBtn.click() })
+    await settle()
+
+    const secretInput = dom.window.document.querySelector('input[type="password"]') as HTMLInputElement | null
+    assert.ok(secretInput, 'expected password input in AppSecretDialog')
+    await setInputValue(secretInput, 'sk-billing-secret')
+
+    const submitBtn = dom.window.document.querySelector('form button[type="submit"]') as HTMLButtonElement | null
+    assert.ok(submitBtn, 'expected submit button in AppSecretDialog')
+    await act(async () => { submitBtn.click() })
+    await settle()
+
+    assert.deepEqual(calls, [
+      { body: { accountLabel: 'Billing', scopeType: 'user' }, path: `/api/apps/${keyApp.slug}/connect` },
+      { body: { secret: 'sk-billing-secret', shared: false }, path: `/api/mcp/instances/${createdId}/secret` },
+      { body: { verify: true }, path: `/api/app-connections/${createdId}/reconnect` },
+    ])
+  } finally {
+    await act(async () => root.unmount())
+    container.remove()
+    queryClient.clear()
+    restoreDom()
+  }
+})
+
+test('AppAudienceDialog initializes and submits edited accountLabel', async () => {
+  const restoreDom = () => undefined
+  const puts: Array<{ body: unknown; path: string }> = []
+  let closed = false
+  const apiClient = {
+    delete: async () => undefined,
+    get: async () => [],
+    patch: async () => undefined,
+    post: async () => undefined,
+    put: async (path: string, body: unknown) => {
+      puts.push({ body, path })
+      return { connectionId: connection.id, scopeType: 'user', scopeId: connection.scopeId, accountLabel: 'Finance' }
+    },
+  } as unknown as ApiClient
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const container = dom.window.document.createElement('div')
+  dom.window.document.body.appendChild(container)
+  const root = createRoot(container)
+
+  try {
+    await act(async () => {
+      root.render(
+        h(
+          QueryClientProvider,
+          { client: queryClient },
+          h(
+            ApiClientProvider,
+            { client: apiClient },
+            h(AppAudienceDialog, {
+              connection: { ...connection, accountLabel: 'Billing', displayName: 'Billing · Just me' },
+              onClose: () => { closed = true },
+            }),
+          ),
+        ),
+      )
+    })
+    await settle()
+
+    const labelInput = dom.window.document.querySelector('[data-testid="app-audience-account-label"]') as HTMLInputElement | null
+    assert.ok(labelInput, 'expected account label field in AppAudienceDialog')
+    assert.equal(labelInput.value, 'Billing')
+    await setInputValue(labelInput, 'Finance')
+
+    const saveBtn = dom.window.document.querySelector('button.admin-button-primary') as HTMLButtonElement | null
+    assert.ok(saveBtn, 'expected primary Save button in AppAudienceDialog')
+    await act(async () => { saveBtn.click() })
+    await settle()
+
+    assert.equal(closed, true)
+    assert.deepEqual(puts, [{
+      body: { accountLabel: 'Finance', scopeType: 'user' },
+      path: `/api/app-connections/${connection.id}/audience`,
+    }])
   } finally {
     await act(async () => root.unmount())
     container.remove()

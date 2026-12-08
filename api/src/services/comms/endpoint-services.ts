@@ -33,8 +33,11 @@ export const createCommsEndpointServiceAccess = (deps: Pick<RouteDeps,
       where: { organizationId: actor.tenant.organizationId, id: { in: ids },
         ...mcpInstanceReachWhere({ userId: actor.actor.actorId, ...access }),
         catalogEntry: { is: storeCatalogWhere(actor) } },
-      select: { id: true, scopeType: true, scopeId: true, lifecycleState: true, healthLastCheckedAt: true,
-        catalogEntry: { select: { id: true, slug: true, label: true, displayName: true } } },
+      select: {
+        id: true, accountLabel: true, scopeType: true, scopeId: true,
+        lifecycleState: true, healthLastCheckedAt: true,
+        catalogEntry: { select: { id: true, slug: true, label: true, displayName: true } },
+      },
     })
     const contexts = new Map(instances.map((instance) => {
       const appName = instance.catalogEntry.displayName ?? instance.catalogEntry.label

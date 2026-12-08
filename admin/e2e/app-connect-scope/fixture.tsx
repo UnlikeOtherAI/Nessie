@@ -356,7 +356,8 @@ const apiClient = {
       return { placement: 'personal' }
     }
     if (path.endsWith('/reconnect') && secretSaved) {
-      return { connectionId: recoveryConnection.id, status: 'connected', toolCount: 3 }
+      const targetId = path.includes(recoveryConnection.id) ? recoveryConnection.id : '33333333-3333-3333-3333-333333333333'
+      return { connectionId: targetId, status: 'connected', toolCount: 3 }
     }
     // The server's refusal of an address other than the one an existing connection holds.
     if (params.get('failConnect') === 'different' && (path.endsWith('/connect') || path.endsWith('/begin'))) {
@@ -416,12 +417,17 @@ const apiClient = {
     }
     return { connectionId: '33333333-3333-3333-3333-333333333333', status: 'needs_secret' }
   },
-  put: async (path: string, body: Pick<AppConnectionSummaryRecord, 'scopeType' | 'customAudience'> & { scopeId?: string }) => {
+  put: async (path: string, body: Pick<AppConnectionSummaryRecord, 'scopeType' | 'customAudience'> & { scopeId?: string; accountLabel?: string }) => {
     calls.push({ path, body })
     if (path.endsWith('/mandatory-actions')) return mandatory.put(body as unknown as Parameters<typeof mandatory.put>[0])
     if (path === `/api/app-connections/${editableAccount.id}/audience`) {
-      editableAccount = { ...editableAccount, scopeType: body.scopeType, scopeId: body.scopeId ?? editableAccount.id,
-        customAudience: body.customAudience }
+      editableAccount = {
+        ...editableAccount,
+        ...(body.accountLabel !== undefined ? { accountLabel: body.accountLabel || undefined } : {}),
+        scopeType: body.scopeType,
+        scopeId: body.scopeId ?? editableAccount.id,
+        customAudience: body.customAudience,
+      }
     }
     return {}
   },
@@ -433,8 +439,10 @@ Object.assign(window, {
   },
 })
 window.localStorage.setItem('nessie.admin.token', 'app-connect-scope-e2e')
-window.fetch = async (input) => {
+const nativeFetch = window.fetch.bind(window)
+window.fetch = async (input, init) => {
   const url = new URL(requestUrl(input), window.location.origin)
+  if (!url.pathname.startsWith('/api/')) return nativeFetch(input, init)
   if (url.pathname === '/api/auth/me') return Response.json({ data: {
     auth: { autoRedirectToSso: false, providerId: 'local', providerType: 'local-bootstrap' },
     context: { bootstrapMode: false, organizationId: '77777777-7777-4777-8777-777777777777', projectId: null, teamId: null },
