@@ -181,7 +181,7 @@
   "instructions": {
     "loadError": "Impossible de charger les instructions de cet agent.",
     "noDocumentAccess": "Vous pouvez voir cet agent, mais pas ses instructions ni ses documents.",
-    "overTokenLimit": "Ces instructions sont trop longues pour ce modèle. Raccourcissez-les avant de démarrer ou de reprendre le travail.",
+    "longAdvice": "Ces instructions sont longues. L’agent les suit quand même entièrement, mais il les reprend à chaque étape : des instructions plus courtes laissent plus de place au travail.",
     "restoreTitle": "Restaurer les instructions requises",
     "restoreDescription": "Un fichier requis a été archivé. Restaurez-le pour lire ou modifier ces instructions. Son historique sera conservé.",
     "restoring": "Restauration…",

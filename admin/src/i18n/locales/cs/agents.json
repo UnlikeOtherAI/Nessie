@@ -144,7 +144,7 @@
     "empty": "(Prázdné)",
     "spaceUnavailable": "Tento prostor dokumentů není dostupný.",
     "loading": "Načítání dokumentů…",
-    "overTokenLimit": "Základní pokyny jsou pro tento model příliš dlouhé. Zkraťte je před spuštěním nebo obnovením agenta.",
+    "longAdvice": "Základní pokyny jsou dlouhé. Agent se jimi i tak řídí celými, ale kratší pokyny nechají víc místa pro práci. Podklady dejte do dalších dokumentů; agent si je přečte, když je úkol potřebuje.",
     "guidance": "Publikované soubory AGENTS.md a personality.md ovlivňují každý nový běh. Přístup k dokumentům může být užší než přístup k agentovi. Neukládejte sem tajné údaje.",
     "readOnly": "Pouze pro čtení",
     "loadFailed": "Dokumenty tohoto agenta se nepodařilo načíst.",
