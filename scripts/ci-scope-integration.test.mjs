@@ -62,9 +62,77 @@ test('branch CLI checks the task diff rather than unrelated main changes', () =>
     execFileSync(process.execPath, [script], { cwd: root, env, stdio: 'pipe' })
     const schema = readFileSync(outputs, 'utf8')
     assert.match(schema, /turbo_scope=--filter=\*\n/)
-    for (const key of ['test_api', 'test_worker', 'test_other', 'test_leg']) {
+    for (const key of ['test_api', 'test_worker', 'test_other', 'test_leg', 'upgrade']) {
       assert.match(schema, new RegExp(`(?:^|\\n)${key}=1\\n`))
     }
+
+    // Single-domain API route selects only that component and skips upgrade/admin_e2e.
+    git('switch', '-q', 'main')
+    mkdirSync(join(root, 'api', 'src', 'routes'), { recursive: true })
+    writeFileSync(join(root, 'api', 'package.json'), '{"name":"@nessie/api"}')
+    writeFileSync(join(root, 'pnpm-workspace.yaml'), 'packages:\n  - "admin"\n  - "api"\n  - "packages/*"\n')
+    writeFileSync(join(root, 'api', 'src', 'routes', 'finance.ts'), 'export const finance = 1')
+    git('add', 'api', 'pnpm-workspace.yaml'); git('commit', '-qm', 'baseline api package')
+    git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+    git('switch', '-qc', 'finance-only')
+    writeFileSync(join(root, 'api', 'src', 'routes', 'finance.ts'), 'export const finance = 2')
+    git('add', 'api/src/routes/finance.ts'); git('commit', '-qm', 'single-domain finance change')
+    writeFileSync(outputs, '')
+    execFileSync(process.execPath, [script], { cwd: root, env, stdio: 'pipe' })
+    const financeOut = Object.fromEntries(readFileSync(outputs, 'utf8').trim().split('\n')
+      .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]))
+    assert.equal(financeOut.test_api, '1')
+    assert.equal(financeOut.affected_api_components, '["finance"]')
+    assert.equal(financeOut.upgrade, '')
+    assert.equal(financeOut.admin_e2e, '')
+
+    // Fixture-bearing docs trigger code + owning API component instead of skipping.
+    git('switch', '-q', 'main'); git('switch', '-qc', 'docs-fixture')
+    mkdirSync(join(root, 'docs', 'platform-skills', 'browser'), { recursive: true })
+    writeFileSync(join(root, 'docs', 'platform-skills', 'browser', 'SKILL.md'), '# skill')
+    git('add', 'docs'); git('commit', '-qm', 'docs fixture skill')
+    writeFileSync(outputs, '')
+    execFileSync(process.execPath, [script], { cwd: root, env, stdio: 'pipe' })
+    const docsFixOut = Object.fromEntries(readFileSync(outputs, 'utf8').trim().split('\n')
+      .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]))
+    assert.equal(docsFixOut.code, '1')
+    assert.equal(docsFixOut.test_api, '1')
+    assert.equal(docsFixOut.affected_api_components, '["agents"]')
+    assert.equal(docsFixOut.turbo_scope, '--filter=...@nessie/api')
+
+    // Admin E2E path triggers admin_e2e without running API tests or upgrade.
+    git('switch', '-q', 'main'); git('switch', '-qc', 'admin-e2e')
+    mkdirSync(join(root, 'admin', 'e2e', 'navigation'), { recursive: true })
+    writeFileSync(join(root, 'admin', 'e2e', 'navigation', 'run.mjs'), 'console.log(1)')
+    git('add', 'admin'); git('commit', '-qm', 'admin e2e change')
+    writeFileSync(outputs, '')
+    execFileSync(process.execPath, [script], { cwd: root, env, stdio: 'pipe' })
+    const e2eOut = Object.fromEntries(readFileSync(outputs, 'utf8').trim().split('\n')
+      .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]))
+    assert.equal(e2eOut.admin_e2e, '1')
+    assert.equal(e2eOut.test_api, '')
+    assert.equal(e2eOut.affected_api_components, '[]')
+    assert.equal(e2eOut.upgrade, '')
+
+    // workflow_dispatch runs full scope (including all 10 components & upgrade) with admin_e2e on request.
+    writeFileSync(outputs, '')
+    execFileSync(process.execPath, [script], {
+      cwd: root, env: { ...env, GITHUB_EVENT_NAME: 'workflow_dispatch' }, stdio: 'pipe',
+    })
+    const dispatchDefault = Object.fromEntries(readFileSync(outputs, 'utf8').trim().split('\n')
+      .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]))
+    assert.equal(dispatchDefault.full, '1')
+    assert.equal(dispatchDefault.upgrade, '1')
+    assert.equal(JSON.parse(dispatchDefault.affected_api_components).length, 10)
+    assert.equal(dispatchDefault.admin_e2e, '')
+
+    writeFileSync(outputs, '')
+    execFileSync(process.execPath, [script], {
+      cwd: root, env: { ...env, GITHUB_EVENT_NAME: 'workflow_dispatch', CI_RUN_ADMIN_E2E: 'true' }, stdio: 'pipe',
+    })
+    const dispatchE2e = Object.fromEntries(readFileSync(outputs, 'utf8').trim().split('\n')
+      .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]))
+    assert.equal(dispatchE2e.admin_e2e, '1')
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
 

@@ -20,10 +20,12 @@
 // Outputs (also printed to stderr for local debugging):
 //   full          '1' when the Turbo graph cannot be narrowed; '' otherwise
 //   code          '1' when package compilation inputs changed
+//   admin_e2e     '1' when Admin E2E inputs changed or UI/E2E was explicitly requested
 //   desktop       '1' when the Tauri desktop bundle's inputs changed
 //   windows_native '1' when Windows-native verification inputs changed
 //   image_*       '1' when that production container image's inputs changed
 //   test_*        '1' when that test group's inputs changed
+//   affected_api_components JSON array of affected API component IDs
 //   smoke         '1' when the API/worker smoke path changed
 //   upgrade       '1' when the API upgrade path changed
 //   turbo_scope   affected/explicit package selectors; '' for a full graph
@@ -38,6 +40,7 @@ import { fileURLToPath } from 'node:url';
 import { EXECUTOR_PACKAGE_INPUTS, filterNativeInputs, isOtherPlatformInput,
   isTestInput, isTurboConfiguration, KELPIE_WINDOWS_INPUTS, NATIVE_CONFIG_FILES } from './native-build-inputs.mjs';
 
+import { API_COMPONENT_IDS, resolveAffectedApiComponents } from './api-components.mjs';
 import { packageScopeForFiles } from './ci-package-scope.mjs';
 import { expandExecutorChanges, readRepositoryFile } from './executor-source.mjs';
 
@@ -104,6 +107,25 @@ const API_TEST_PREFIXES = ['api/', 'worker/']; // API imports the worker package
 const WORKER_TEST_PREFIXES = ['worker/', 'executor/', 'api/prisma/'];
 const EXECUTOR_TEST_PREFIXES = ['executor/', 'packages/executor-manage/', 'packages/mcp-manage/'];
 
+const UPGRADE_PREFIXES = [
+  'api/prisma/',
+  'api/src/db/',
+  'infrastructure/compose/',
+];
+const UPGRADE_FILES = [
+  '.github/workflows/deploy.yml',
+  'api/package.json',
+  'api/scripts/upgrade-smoke.mjs',
+  'api/src/index.ts',
+  'api/src/lifecycle.ts',
+  'api/src/server.ts',
+  'deploy-incompatible-migrations.json',
+  'infrastructure/docker/Dockerfile.app',
+  'scripts/generate-upgrade-fixture.mjs',
+  'scripts/lint-migrations.mjs',
+  'scripts/verify-partition-uoa-organizations.mjs',
+];
+
 function matchesPrefix(file, prefixes) {
   return prefixes.some((prefix) => file.startsWith(prefix));
 }
@@ -137,8 +159,39 @@ function isGlobal(file) {
     && (GLOBAL_FILES.includes(file) || GLOBAL_PREFIXES.some((p) => file.startsWith(p)));
 }
 
-function isDocs(file) {
+function hasDocsPath(file) {
   return DOCS_PREFIXES.some((p) => file.startsWith(p)) || DOCS_SUFFIXES.some((s) => file.endsWith(s));
+}
+
+export function isDocsFixture(file) {
+  return !isTurboConfiguration(file) && hasDocsPath(file) && resolveAffectedApiComponents([file]).length > 0;
+}
+
+export function isDocs(file) {
+  if (resolveAffectedApiComponents([file]).length > 0) return false;
+  return hasDocsPath(file);
+}
+
+export function isAdminE2eInput(file) {
+  return !isTurboConfiguration(file) && !isDocs(file) && file.startsWith('admin/e2e/');
+}
+
+export function adminE2eRequested(env = process.env) {
+  return ['1', 'true'].includes(String(env.CI_RUN_ADMIN_E2E ?? '').trim().toLowerCase())
+    || ['1', 'true'].includes(String(env.CI_RUN_UI_TESTS ?? '').trim().toLowerCase());
+}
+
+export function isUpgradeInput(file) {
+  return !isTurboConfiguration(file) && !isDocs(file)
+    && (matchesPrefix(file, UPGRADE_PREFIXES)
+      || UPGRADE_FILES.includes(file)
+      || /^api\/src\/.*upgrade/i.test(file));
+}
+
+export function affectedApiComponentsForFiles(files, full = false) {
+  const filtered = files.filter((file) => !isTurboConfiguration(file));
+  if (full || filtered.some(isGlobal)) return [...API_COMPONENT_IDS];
+  return resolveAffectedApiComponents(filtered);
 }
 
 export function isWindowsNative(file) {
@@ -170,22 +223,31 @@ export function isImageInput(name, file) {
     || file.endsWith('/package.json') || matchesPrefix(file, prefixes));
 }
 
-export function scopesForFiles(files, full = false, nativeFiles = { desktop: files, windows_native: files }) {
+export function scopesForFiles(
+  files,
+  full = false,
+  nativeFiles = { desktop: files, windows_native: files },
+  { adminE2e = false } = {},
+) {
   files = files.filter(file => !isTurboConfiguration(file));
   const workspaceFull = full || files.some(isGlobal);
+  const affectedApiComponents = affectedApiComponentsForFiles(files, workspaceFull);
+  const hasDocsFixtures = files.some(isDocsFixture);
   const changed = (prefixes) => workspaceFull
     || files.some((file) => !isDocs(file) && matchesPrefix(file, prefixes));
   const code = workspaceFull
+    || hasDocsFixtures
     || files.some((file) => !isDocs(file) && matchesPrefix(file, PACKAGE_PREFIXES));
   const sharedTests = changed(SHARED_TEST_PREFIXES);
-  const apiTests = sharedTests || changed(API_TEST_PREFIXES);
+  const apiTests = affectedApiComponents.length > 0;
   const workerTests = sharedTests || changed(WORKER_TEST_PREFIXES);
-  const otherTests = workspaceFull || files.some((file) => !isDocs(file)
+  const otherTests = workspaceFull || Boolean(adminE2e) || files.some((file) => !isDocs(file)
     && (file.startsWith('api/prisma/')
       || (!file.startsWith('api/') && !file.startsWith('worker/'))));
-  const smoke = apiTests || workerTests;
+  const smoke = hasDocsFixtures || sharedTests || changed(API_TEST_PREFIXES) || workerTests;
   return {
     code,
+    admin_e2e: Boolean(adminE2e) || files.some(isAdminE2eInput),
     desktop: full || nativeFiles.desktop.some((file) => !isTurboConfiguration(file)
       && !isDocs(file) && !isOtherPlatformInput(file, 'linux')
       && (matchesPrefix(file, DESKTOP_PREFIXES) || DESKTOP_BUILD_FILES.includes(file)
@@ -200,7 +262,7 @@ export function scopesForFiles(files, full = false, nativeFiles = { desktop: fil
     test_executors: sharedTests || changed(EXECUTOR_TEST_PREFIXES),
     test_other: otherTests,
     smoke,
-    upgrade: changed(['api/']),
+    upgrade: workspaceFull || files.some(isUpgradeInput),
   };
 }
 
@@ -236,6 +298,9 @@ function decide() {
   const ref = process.env.GITHUB_REF ?? '';
   if (process.env.GITHUB_EVENT_NAME === 'schedule') {
     return { full: true, reason: 'nightly audit — no scope or cache skips' };
+  }
+  if (process.env.GITHUB_EVENT_NAME === 'workflow_dispatch') {
+    return { full: true, reason: 'manual workflow_dispatch — full verification scope' };
   }
 
   const onMain = ref === 'refs/heads/main';
@@ -289,18 +354,31 @@ function run() {
     desktop: filterNativeInputs(files, readBefore, readAfter, 'linux'),
     windows_native: filterNativeInputs(files, readBefore, readAfter),
   };
-  const scopes = scopesForFiles(files, decision.full, nativeFiles);
+  const scopes = scopesForFiles(files, decision.full, nativeFiles, {
+    adminE2e: adminE2eRequested(process.env),
+  });
+  const affectedApiComponents = affectedApiComponentsForFiles(
+    files,
+    Boolean(decision.full || decision.workspaceFull),
+  );
+  const hasDocsFixtures = files.some(isDocsFixture);
 
   const outputs = {
     full: decision.full || decision.workspaceFull ? '1' : '',
     ...Object.fromEntries(Object.entries(scopes).map(([key, value]) => [key, value ? '1' : ''])),
+    affected_api_components: JSON.stringify(affectedApiComponents),
     test_leg: ({ api: scopes.test_api, 'worker-unit': scopes.test_worker,
       'worker-db': scopes.test_worker, executors: scopes.test_executors,
       other: scopes.test_other })[process.env.CI_TEST_GROUP] ? '1' : '',
     turbo_scope: decision.full || decision.workspaceFull ? ''
-      : decision.executorSourceChanged || files.some(isTurboConfiguration)
-      ? packageScopeForFiles(files.filter(file => !isTurboConfiguration(file) && !isDocs(file)),
-        file => readAfter(file) ?? readBefore(file))
+      : decision.executorSourceChanged || files.some(isTurboConfiguration) || hasDocsFixtures
+      ? (() => {
+        const scopedInputs = files.filter((file) => !isTurboConfiguration(file) && !isDocs(file));
+        if (hasDocsFixtures && (readAfter('api/package.json') ?? readBefore('api/package.json')) !== null) {
+          scopedInputs.push('api/package.json');
+        }
+        return packageScopeForFiles(scopedInputs, (file) => readAfter(file) ?? readBefore(file));
+      })()
       : '--affected',
     base: decision.base || '',
     base_run_id: decision.runId ? String(decision.runId) : '',
