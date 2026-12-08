@@ -247,6 +247,8 @@ Signed out, the page has the whole window, as on an iPhone.
 
 ### Native Clients addresses
 
+The admin stack and shell both use the [Clients route table](../../admin/src/navigation/native-clients-routes.ts) to resolve addresses.
+
 The installed iOS stack advertises Clients support per section. The admin sends
 the complete address, including editor and picker query parameters, through the
 same destination and credential grants on phone and iPad. Changes from a native

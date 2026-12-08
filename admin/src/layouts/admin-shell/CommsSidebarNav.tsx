@@ -29,7 +29,7 @@ import { useMailboxOrder } from './clients-menu/useMailboxOrder'
 import { commsContactsPath } from './comms-menu'
 import { isReactNativeWebView } from '../../lib/native-shell'
 import { withNativeFinanceDoorway } from './clients-menu/native-finance-doorway'
-import { isNativeClientsRoute } from './native-clients-routes'
+import { isNativeClientsRoute } from '../../navigation/native-clients-routes'
 import { NativePhoneChat } from './NativePhoneChat'
 
 // The menu's dialogs stay out of the first download (docs/standards/admin/first-load.md).

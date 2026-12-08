@@ -15,7 +15,7 @@ import { useCallback, useContext, useEffect, useSyncExternalStore } from 'react'
 import { UNSAFE_LocationContext } from 'react-router-dom'
 import { NATIVE_SHELL_INFO_EVENT, nativeClientsSections, nativeStackForm } from '../lib/native-shell'
 import { matchSurface } from './surfaces'
-import { isNativeClientsRoute } from '../layouts/admin-shell/native-clients-routes'
+import { isNativeClientsRoute } from './native-clients-routes'
 
 export type NativeStackChange = {
   direction: 'back' | 'forward'

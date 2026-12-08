@@ -7,7 +7,7 @@ import { useCommsEndpoints } from '../../facades/comms/hooks'
 import { useCommsTeams } from '../../facades/comms/teams'
 import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
-import { isNativeClientsRoute } from './native-clients-routes'
+import { isNativeClientsRoute } from '../../navigation/native-clients-routes'
 import { NativePhoneChat } from './NativePhoneChat'
 
 const ClientsIntroDialog = lazyDoorway(() => import('../../components/features/comms/setup/ClientsIntroDialog')

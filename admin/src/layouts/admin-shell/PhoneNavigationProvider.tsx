@@ -20,7 +20,7 @@ import {
 } from '../../navigation/phone-navigation-ledger'
 import { getPhoneTabRootPath } from '../../navigation/phone-navigation'
 import { NativePhoneNavigationBridge } from './NativePhoneNavigationBridge'
-import { isNativeClientsRoute } from './native-clients-routes'
+import { isNativeClientsRoute } from '../../navigation/native-clients-routes'
 import { useLocalBackRegistry, useLocalBackSnapshot } from '../../navigation/LocalBackContext'
 import { useNativeLargePhoneLandscapeApp } from '../../navigation/mobile-shell'
 import { resolveBack, type BackAction } from '../../navigation/back'

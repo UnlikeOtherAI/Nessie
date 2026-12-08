@@ -28,7 +28,7 @@ export type NativeShellInfo = {
   nativeStack?: 1
   /**
    * The Clients sections this build draws natively, by wire name
-   * (`NativeClientsSection`, layouts/admin-shell/native-clients-routes.ts).
+   * (`NativeClientsSection`, navigation/native-clients-routes.ts).
    */
   nativeClients?: string[]
   projectShortcuts?: boolean

@@ -1,4 +1,4 @@
-import { NATIVE_CONNECTED_MAIL_RE, nativeClientsSectionOf } from './native-clients-routes'
+import { NATIVE_CONNECTED_MAIL_RE, nativeClientsSectionOf } from '../../navigation/native-clients-routes'
 
 const UUID = '[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}'
 export const NATIVE_UUID_RE = new RegExp(`^${UUID}$`, 'i')

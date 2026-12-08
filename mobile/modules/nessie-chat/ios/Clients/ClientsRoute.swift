@@ -3,7 +3,7 @@ import Foundation
 /// One part of Clients that the app draws natively. The raw values are the wire
 /// names the shell advertises to the page (`window.__nessieNativeShell.nativeClients`)
 /// and must match `NativeClientsSection` in
-/// `admin/src/layouts/admin-shell/native-clients-routes.ts`.
+/// `admin/src/navigation/native-clients-routes.ts`.
 enum ClientsSection: String, CaseIterable {
   /// `/comms/dashboard`, `/comms/tasks`, `/comms/tasks/:taskId`
   case dashboard
