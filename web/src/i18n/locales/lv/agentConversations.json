@@ -84,18 +84,18 @@
   },
   "direct": {
     "title": "Runājiet ar kopīgu aģentu divatā",
-    "intro": "Jūsu pašu saruna ar kopīgu aģentu, ko atver <strong>Atvērt sarunu</strong> tā lapā, ir privāta jums. Tur aģents drīkst izmantot to, ko varētu izmantot jūs paši, ja viss privātais, ko tas tur izlasīja, nācis no jums.",
+    "intro": "Jūsu pašu saruna ar kopīgu aģentu, ko atver <strong>Atvērt sarunu</strong> tā lapā, ir privāta jums. Tur aģents drīkst izmantot visu, ko paši varat izlasīt, arī tad, kad lūdzat tam rakstīt vietā, ko lasa citi, ja šo vietu redzat arī jūs.",
     "items": [
       "<strong>Izpēte.</strong> Tas var sākt izpēti pēc tā, ko uzrakstījāt, ja tam atļauts veikt izpēti. Pārskatu var lasīt tikai cilvēki, kam atļauts lasīt to, uz ko izpēte balstīta.",
-      "<strong>Klientu ieraksti.</strong> Ja tam atļauts izmantot klientu ierakstus, tas tos lasa kā jūs un var jums saglabāt ieraksta novērošanu. Ierakstu tas maina tikai tad, kad lūdzāt tieši šo izmaiņu.",
-      "<strong>Dokumenti, uzdevumi un nākamie soļi.</strong> Kad lūdzat tieši to, tas var komentēt dokumentu, izveidot vai atjaunināt uzdevumu, pievienot klienta nākamo soli vai sagatavot ziņas Izejošajās ziņās."
+      "<strong>Klientu ieraksti.</strong> Ja tam atļauts izmantot klientu ierakstus, tas tos lasa kā jūs un var jums saglabāt ieraksta novērošanu. Kad lūdzat, tas var mainīt ierakstu, izmantojot visu, ko paši varat izlasīt.",
+      "<strong>Dokumenti, uzdevumi un nākamie soļi.</strong> Kad lūdzat, tas var komentēt dokumentu, izveidot vai atjaunināt uzdevumu, pievienot klienta nākamo soli vai sagatavot ziņas Izejošajās ziņās."
     ],
     "notes": [
       "Tas, ko aģents tur raksta, ir jūsu, kamēr to nekopīgojat. Melnrakstu vai pārskatu, kas izveidots no jūsu sarunas, varat lasīt jūs, nevis pārējā komanda.",
-      "No turienes tas nesūta e-pastu. Nosūtiet to paši vai palūdziet aģentam projekta sarunā.",
+      "Tur uzrakstīts e-pasts tiek nosūtīts tikai pēc tam, kad cilvēks to apstiprina.",
       "No turienes tas neizmanto komandas pārlūkprogrammu.",
       "Grafiks, ko tas tur izveido, ziņo atpakaļ tajā sarunā.",
-      "Privātā kanālā vai grupas sarunā izpildē var būt cita cilvēka privāti vārdi. Tad aģents tos paturēs tur, kur tie rakstīti, un iepriekšminētais neattiecas."
+      "Privātā kanālā vai grupas sarunā aģents tāpat strādā ikvienam, kurš lūdz: izmanto to, ko šis cilvēks var izlasīt, arī to, ko tur rakstījuši citi. Izņēmums ir izpēte: tā sākas tikai no tā, ko pats lūdzējs ir uzrakstījis."
     ]
   },
   "handoffs": {

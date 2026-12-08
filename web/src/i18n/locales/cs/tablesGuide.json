@@ -118,8 +118,8 @@
       "text": [
         "Zeptejte se agenta v libovolné konverzaci, například „Projdi tabulku Provozovny a najdi ty, které nemají e-mail.“ Agent může tabulky vypsat a popsat, filtrovat, počítat a shrnovat, vytvářet tabulky, přidávat a měnit sloupce a přidávat, měnit a mazat řádky. Může si pracovní poznámky vést přímo v tabulce, například co zkontroloval a kdy, aby další běh navázal tam, kde tento skončil.",
         "Agent potřebuje mít <strong>Tabulky</strong> zapnuté ve svých nástrojích: <strong>Agenti</strong> → agent → <strong>Pokročilé</strong> → <strong>Přístup</strong>. Viz <agents>agenti</agents>. Když agent pracuje na tabulce, kterou máte otevřenou, nad mřížkou se objeví řádek, který to oznámí, s tlačítkem <strong>Zobrazit změny</strong>.",
-        "Agent nemůže zkopírovat do tabulky nic, co nesmí číst každý, kdo tabulku vidí. Nemůže například vložit řádky z dokumentu chráněného projektu do tabulky, kterou vidí celý tým. Osoba, která může tento zdroj číst, může řádky přidat sama.",
-        "Agent, který pracuje ve veřejné konverzaci projektu, může zapisovat do tabulek tohoto projektu. V soukromé konverzaci nemůže, protože ne každý, kdo tabulku vidí, smí tuto konverzaci číst.",
+        "Když o něco agenta požádáte, může použít to, co si sami můžete přečíst. Může vložit řádky z dokumentu chráněného projektu nebo ze soukromé konverzace, ve které jste, do tabulky, kterou vidíte, stejně jako byste je mohli přidat sami.",
+        "Při plánovaném nebo jiném automatickém spuštění nikdo o nic nežádá, takže agent do tabulky vloží jen to, co smí číst každý, kdo tabulku vidí.",
         "Programy AI, které k Nessie připojíte, jako ChatGPT nebo Claude, dostanou stejné nástroje pro tabulky přes <mcp>MCP server Nessie</mcp>, s vaším přístupem."
       ]
     },

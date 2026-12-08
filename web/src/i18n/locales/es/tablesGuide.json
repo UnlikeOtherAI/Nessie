@@ -118,8 +118,8 @@
       "text": [
         "Pide a un agente en cualquier conversación, por ejemplo «Revisa la tabla Locales y busca los que no tengan correo». Un agente puede listar y describir tablas, filtrarlas, contarlas y resumirlas, crear tablas, añadir y cambiar columnas, y añadir, cambiar y eliminar filas. Puede guardar sus notas de trabajo en la tabla, como lo que revisó y cuándo, para que la siguiente ejecución retome donde terminó esta.",
         "Un agente necesita <strong>Tablas</strong> activado en sus herramientas: <strong>Agentes</strong> → el agente → <strong>Avanzado</strong> → <strong>Acceso</strong>. Consulta <agents>agentes</agents>. Cuando un agente trabaja en una tabla que tienes abierta, una línea sobre la cuadrícula lo indica, con <strong>Ver qué ha cambiado</strong>.",
-        "Un agente no puede copiar nada a una tabla que no todos los que pueden verla tienen permiso de leer. Por ejemplo, no puede poner filas de un documento de un proyecto protegido en una tabla que ve todo el equipo. Una persona que pueda leer esa fuente puede añadir las filas por sí misma.",
-        "Un agente que trabaja en una conversación pública de un proyecto puede escribir en las tablas de ese proyecto. En una conversación privada no puede, porque no todos los que ven la tabla pueden leer esa conversación.",
+        "Cuando pides algo a un agente, puede usar lo que tú mismo puedes leer. Puede poner filas de un documento de un proyecto protegido, o de una conversación privada en la que participas, en una tabla que puedes ver, igual que podrías añadirlas tú.",
+        "En una programación u otra ejecución automática nadie lo pide, así que el agente solo pone en una tabla lo que pueden leer todos los que ven la tabla.",
         "Los programas de IA que conectas a Nessie, como ChatGPT o Claude, reciben las mismas herramientas de tablas a través de <mcp>el servidor MCP de Nessie</mcp>, con tu acceso."
       ]
     },

@@ -749,9 +749,9 @@ Facts not restated there:
   scope the platform had already assembled never counts, however often a read
   fetches it again), the asker may open every one of them (their disclosure
   viewer's scopes, captured with the turn; hosted mail's scopes, which no
-  viewer holds, never qualify), and every private conversation behind it
-  outside this room is the asker's own words — the author rule below is
-  unchanged, and an unknown author fails it. The asker's own estate is
+  viewer holds, never qualify), and they read every private conversation
+  behind it outside this room, whoever wrote there
+  ([requester authority](disclosure-boundaries/requester-authority.md#shares-and-grants)). The asker's own estate is
   shared the same way (decided 2026-10-03): their mail, their calendar, their
   personal memories carry `user:<asker>`, which their viewer holds, so their
   own answer in a room — even a DM that has somehow gained a second member —
@@ -793,7 +793,7 @@ Facts not restated there:
   - An agent answering a person in that room reads it as the room does.
     `loadConversation` asks `resolveRoomSharedMessages` which turns in the
     window are shared into the run's room (a live `channel` grant to it, whose
-    granter still satisfies the whole basis under the author rule) and admits
+    granter still satisfies the whole basis and its lineage) and admits
     them for any viewer who reads the room — before, a teammate's run saw only
     a placeholder for the post everyone could read. A run no person is live in
     (`readsRoomHistoryAsRoom`) still withholds them, so a scheduled post never
@@ -801,8 +801,8 @@ Facts not restated there:
   - Their lineage enters the sink through `addRoomSharedTurn`, kept apart from
     what the run read directly. `roomShareOf` (`agent-message.ts`) then decides
     the reply: when everything that restricts it entered only through posts
-    shared into this room, and one person shared all of it and is the only
-    author of any private source behind it, the reply is stamped with its
+    shared into this room, and one person shared all of it (each share needs
+    its sharer to read every conversation behind it), the reply is stamped with its
     whole basis and shared into the room by that person in the same write
     (`shareIntoRoom`) — so it streams live, reads like its post, and stays
     withheld everywhere else and out of search. The live text and tool lanes
@@ -816,10 +816,9 @@ Facts not restated there:
     source cannot have an agent open it for them: every read runs as its
     requester.
   - An edit closes the share like any other; a follow-up whose sources were
-    shared by different people, or that also carries another author's private
-    words, is not shared automatically. In a private room several people have
-    spoken in, a reply already carries each of them as a source, so it cannot
-    be shared one reply at a time either — unchanged by this rule.
+    shared by different people is not shared automatically. A reply built on
+    a private room several people have spoken in may be shared by any of them
+    who still reads it.
   A post already shared into its room offers no share card
   (`message-read-model.ts`). Pinned by `worker/test/db/room-shared-post.test.ts`
   and `worker/src/run/execute/stream-disclosure-gate.test.ts`.
@@ -860,8 +859,8 @@ Facts not restated there:
   message destinations, conversation search — never reaches a soft-deleted
   channel.
 - Private-conversation material reaches an external browser URL or page
-  (`browser_open` and `browser_act`) by the session the call targets, since
-  those verbs have no original-author-bound, exact-content disclosure grant
+  (`browser_open` and `browser_act`) by the session the call targets, since a
+  page keeps no basis and requester authority does not decide it yet
   (`private-conversation-write-gate.ts`): a person's **personal session** stays
   open only while that person wrote every private message the run read; a
   **private session** follows the same author check, and since it names no
@@ -872,14 +871,15 @@ Facts not restated there:
 - A private source closes a project-operator write, a ticket and a document
   comment unless the person asking reads every source
   ([requester authority](disclosure-boundaries/requester-authority.md)).
-- A person alone with a shared agent may export their own private words where
-  the destination keeps the basis, reaches only them, or they wrote every
-  private source and its handler admits it (`requesterOwnsPrivateSources`,
-  the DM arm for Clients records and the `schedule_task` room rule):
-  [own words](disclosure-boundaries/private-conversation-lineage.md#own-words-what-a-person-alone-with-a-shared-agent-may-export).
+- A shared agent's private conversation may go where the destination keeps
+  the basis, reaches only the person asking, or has the live person asking in
+  its audience while they can read every source, whoever wrote it. DeepWater,
+  a personal MCP account, the browser, a wireframe package edit and a document
+  body's share still compare authors:
+  [where it may go](disclosure-boundaries/private-conversation-lineage.md#where-a-private-conversations-material-may-go).
 - **A team-wide write with no basis of its own takes the team's material.**
   The Outbox and an outreach batch are read by every member of the channel's
-  team: `teamAudienceBeyondTeamReadable` (`crm-write-disclosure.ts`) finds any
+  team: `teamAudienceBeyondTeamReadable` (`team-audience.ts`) finds any
   scope the team and organisation do not imply. Both release those, as tables,
   newsletters and Clients team writes do, on
   [requester authority](disclosure-boundaries/requester-authority.md) ([Outbox source admission](clients-outbox.md#agent-tools)). What every

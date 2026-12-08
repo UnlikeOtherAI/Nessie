@@ -70,8 +70,9 @@ type MessageDeliveryInput = {
  * its stamp and they share it there, as the reply card's Share would. Nobody
  * asking, somebody outside the room or a source they cannot read leaves it
  * stamped and withheld in that room. Who wrote the sources and what the
- * request said do not enter the share; the read predicate still lifts a
- * private conversation's lineage only for its sole author (`disclosure-access.ts`).
+ * request said do not enter the share, and the read predicate lifts the post
+ * only while its granter can still read every source, private conversations
+ * included (`disclosure-access.ts`).
  */
 const requesterShare = async (context: BuiltinToolRuntimeContext, channelId: string): Promise<string | null> => {
   if (!context.consumedSources) return null

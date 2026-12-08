@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "An agent you ask can use what you can read",
+  "changes": [
+    "When you ask a shared agent to write somewhere your team reads, it may now use anything you can read yourself, as long as you can see that place too. This covers team spaces, tickets and their comments, document comments, tables, newsletters, client records and next steps, messages into another room and the Outbox. Who wrote the private conversations it read no longer matters.",
+    "Email, customer replies and public comment replies the agent writes for you still wait for a person's approval before they are sent.",
+    "Share this reply on a reply built from a private conversation now works for anyone who can still read that conversation, not only for the person who wrote in it. The room stops reading the reply if they leave the conversation.",
+    "Scheduled, triggered and other automatic runs still use only what everyone who can see the result may read."
+  ]
+}

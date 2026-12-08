@@ -84,18 +84,18 @@
   },
   "direct": {
     "title": "Parlare da solo con un agente condiviso",
-    "intro": "La tua conversazione con un agente condiviso, aperta con <strong>Apri conversazione</strong> sulla sua pagina, è privata per te. Lì l’agente può usare ciò che potresti usare tu, purché tutto ciò che legge di privato venga da te.",
+    "intro": "La tua conversazione con un agente condiviso, aperta con <strong>Apri conversazione</strong> sulla sua pagina, è privata per te. Lì l’agente può usare tutto ciò che puoi leggere tu, anche quando gli chiedi di scrivere in un posto che leggono altri, purché anche tu veda quel posto.",
     "items": [
       "<strong>Ricerca.</strong> Può avviare una ricerca da ciò che hai scritto, se può fare ricerche. Solo chi può leggere ciò su cui si basa la ricerca può leggere il rapporto.",
-      "<strong>Schede clienti.</strong> Se può usare le schede clienti, le legge come te e può salvare per te un controllo su una scheda. Modifica una scheda solo se hai chiesto proprio quella modifica.",
-      "<strong>Documenti, ticket e prossimi passi.</strong> Quando lo chiedi in modo preciso, può commentare un documento, creare o aggiornare un ticket, aggiungere un prossimo passo per un cliente o preparare messaggi nell’Outbox."
+      "<strong>Schede clienti.</strong> Se può usare le schede clienti, le legge come te e può salvare per te un controllo su una scheda. Quando lo chiedi, può modificare una scheda usando tutto ciò che puoi leggere tu.",
+      "<strong>Documenti, ticket e prossimi passi.</strong> Quando lo chiedi, può commentare un documento, creare o aggiornare un ticket, aggiungere un prossimo passo per un cliente o preparare messaggi nell’Outbox."
     ],
     "notes": [
       "Ciò che l’agente scrive lì è tuo finché non lo condividi. Una bozza o un rapporto fatti dalla tua conversazione li legge solo tu, non il resto del team.",
-      "Da lì non invia email. Inviala tu, oppure chiedilo all’agente nella conversazione di un progetto.",
+      "Un’email che scrive lì viene inviata solo dopo che una persona l’ha approvata.",
       "Da lì non usa il browser del team.",
       "Una pianificazione che crea lì riferisce a quella conversazione.",
-      "In un canale privato o in una conversazione di gruppo nell’esecuzione possono esserci parole private di qualcun altro. Allora l’agente le tiene dove sono state scritte, e quanto sopra non vale."
+      "In un canale privato o in una conversazione di gruppo, l’agente lavora allo stesso modo per chiunque glielo chieda: usa ciò che quella persona può leggere, compreso ciò che altri hanno scritto lì. La ricerca è l’eccezione: parte solo da ciò che ha scritto la persona stessa che la chiede."
     ]
   },
   "handoffs": {

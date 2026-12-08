@@ -84,18 +84,18 @@
   },
   "direct": {
     "title": "Snakk med en delt agent på tomannshånd",
-    "intro": "Din egen samtale med en delt agent, åpnet med <strong>Åpne samtale</strong> på siden dens, er privat for deg. Der kan agenten bruke det du selv kunne brukt, så lenge alt privat den leste der, kom fra deg.",
+    "intro": "Din egen samtale med en delt agent, åpnet med <strong>Åpne samtale</strong> på siden dens, er privat for deg. Der kan agenten bruke alt du selv kan lese, også når du ber den skrive et sted andre leser, så lenge du også kan se det stedet.",
     "items": [
       "<strong>Research.</strong> Den kan starte research ut fra det du skrev, hvis den kan kjøre research. Bare personer som kan lese det researchen bygde på, kan lese rapporten.",
-      "<strong>Kundeposter.</strong> Hvis den kan bruke kundeposter, leser den dem som deg og kan lagre en overvåking av en post for deg. Den endrer en post bare når du ba om akkurat den endringen.",
-      "<strong>Dokumenter, tickets og neste steg.</strong> Når du ber om akkurat det, kan den kommentere et dokument, opprette eller oppdatere en ticket, legge til et neste steg for en kunde eller forberede meldinger i Utboksen."
+      "<strong>Kundeposter.</strong> Hvis den kan bruke kundeposter, leser den dem som deg og kan lagre en overvåking av en post for deg. Når du ber om det, kan den endre en post og bruke alt du selv kan lese.",
+      "<strong>Dokumenter, tickets og neste steg.</strong> Når du ber om det, kan den kommentere et dokument, opprette eller oppdatere en ticket, legge til et neste steg for en kunde eller forberede meldinger i Utboksen."
     ],
     "notes": [
       "Det agenten skriver der, er ditt til du deler det. Et utkast eller en rapport fra samtalen din kan du lese, men ikke resten av teamet.",
-      "Den sender ikke e-post derfra. Send den selv, eller be agenten i et prosjekts samtale.",
+      "En e-post den skriver der, sendes først når en person har godkjent den.",
       "Den bruker ikke teamets nettleser derfra.",
       "En tidsplan den lager der, rapporterer tilbake til den samtalen.",
-      "I en privat kanal eller gruppesamtale kan andres private ord være med i kjøringen. Da beholder agenten dem der de ble skrevet, og det ovenfor gjelder ikke."
+      "I en privat kanal eller gruppesamtale jobber agenten på samme måte for den som spør: den bruker det personen kan lese, også det andre har skrevet der. Research er unntaket: den starter bare fra det personen som spør, selv har skrevet."
     ]
   },
   "handoffs": {

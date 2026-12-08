@@ -3,6 +3,7 @@ import { captureActorAuthorityReference, type AuthorizedActionContext, type UoaS
 import { captureSavedActorAuthority } from './saved-actor-authority.js'
 import { channelInTeamWhere, resolveChannelOwningTeamId } from '@nessie/db'
 import {
+  disclosureLineageScopes,
   resolveGrantedDisclosureScopeKeys,
   resolveDisclosureViewer,
 } from './disclosure-access.js'
@@ -140,10 +141,11 @@ type GrantableMessage = {
 }
 
 /**
- * Loads the message a grant would be about, and checks the two things every
- * grant needs regardless of kind: the granter is in the room the message was
- * posted in, the message is actually restricted, and the granter currently
- * satisfies its full basis themselves.
+ * Loads the message a grant would be about, and checks what every grant needs
+ * regardless of kind: the granter is in the room the message was posted in,
+ * the message is actually restricted, and the granter currently satisfies its
+ * full basis themselves and can read every private conversation it was built
+ * from, whoever wrote there (the read rule in `disclosure-access.ts`).
  */
 const loadGrantableMessage = async (
   prisma: DisclosureGrantPrisma,
@@ -189,7 +191,7 @@ const loadGrantableMessage = async (
   }
 
   const entitled = await canGrantDisclosure(prisma, {
-    basis: message.basisScopes,
+    basis: [...message.basisScopes, ...disclosureLineageScopes(message.disclosureSources)],
     organizationId: input.organizationId,
     teamId: await resolveChannelOwningTeamId(prisma, {
       channelId: message.thread.channelId,
@@ -208,13 +210,47 @@ const loadGrantableMessage = async (
   return message
 }
 
+type ShareableMessage = {
+  basisScopes: readonly { scopeType: string; scopeId: string }[]
+  disclosureSources: readonly { sourceChannelId: string }[]
+}
+
 /**
- * Reaching a private conversation is not authority to export it. The person
- * whose words made it into the reply must grant that exact disclosure. A reply
- * with several authors therefore needs a separate consent path; one author
- * cannot turn a card intended for another author's material into a blanket
- * release. Old restricted rows have no lineage, so their manual share fails
- * closed instead of treating a missing author as a permit.
+ * Every private channel a message carries is recorded as a source, so the
+ * read rule knows which conversations a granter must read. Old restricted
+ * rows have no lineage, so their manual share fails closed rather than lift a
+ * conversation nobody can name.
+ */
+const disclosureSourcesRecorded = (message: ShareableMessage): boolean => {
+  const sourceChannels = new Set(message.disclosureSources.map((source) => source.sourceChannelId))
+  return message.basisScopes.every((scope) => scope.scopeType !== 'channel' || sourceChannels.has(scope.scopeId))
+}
+
+const assertDisclosureSourcesRecorded = (message: ShareableMessage): void => {
+  if (!disclosureSourcesRecorded(message)) {
+    throw new DisclosureGrantError(
+      'DISCLOSURE_SOURCE_UNRECORDED',
+      'This reply cannot be shared because the conversation it came from is not recorded.',
+      409,
+    )
+  }
+}
+
+/**
+ * Whether a person who reads a restricted message on their own entitlement
+ * may share it, as `grantMessageDisclosure` decides: its sources are recorded
+ * and they can read every private conversation it was built from, whoever
+ * wrote there (docs/standards/disclosure-boundaries/requester-authority.md).
+ */
+export const viewerMayShareDisclosure = (message: ShareableMessage, viewer: DisclosureViewer): boolean =>
+  disclosureSourcesRecorded(message) && viewerSatisfiesBasis(disclosureLineageScopes(message.disclosureSources), viewer)
+
+/**
+ * A published document body's share with its project
+ * (`project-body-disclosure.ts`, docs/standards/document-body-sharing.md)
+ * still needs the one recorded author of any private conversation behind it.
+ * A reply's share does not: its granter needs only to read that conversation
+ * (`viewerMayShareDisclosure`).
  */
 export const assertDisclosureOriginalAuthor = (
   message: Pick<GrantableMessage, 'basisScopes' | 'disclosureSources'>,
@@ -292,7 +328,7 @@ export const grantMessageDisclosure = async (
         409,
       )
     }
-    assertDisclosureOriginalAuthor(message, input.userId)
+    assertDisclosureSourcesRecorded(message)
 
     // A shared reply stays shared with the room it was shared into: the room
     // reads what was posted, as it would a person's own post. It still ends
@@ -365,8 +401,8 @@ export const grantMessageDisclosure = async (
       },
       update: {
         ...(expiresAt ? { expiresAt } : { expiresAt: null }),
-        // Re-approval replaces a legacy reader-approved grant with the current
-        // original author's authority, which the read predicate verifies.
+        // Re-approval records the current granter's authority, which the read
+        // predicate verifies on every read.
         grantedByUserId: input.userId,
         grantActorContext: grantOrigin(input.sourceActor),
         revokedAt: null,
@@ -401,7 +437,7 @@ export const grantScopeDisclosure = async (
     hashtextextended(${`disclosure-message:${input.messageId}`}::text, 0)
   )`
   const message = await loadGrantableMessage(tx, input)
-  assertDisclosureOriginalAuthor(message, input.userId)
+  assertDisclosureSourcesRecorded(message)
 
   if (message.disclosureSources.length > 0) {
     throw new DisclosureGrantError(

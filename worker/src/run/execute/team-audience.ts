@@ -3,6 +3,13 @@ import { buildTeamReadableAgentWhere, channelInTeamWhere, projectInTeamWhere } f
 import { projectContentReadLevel, subtractImpliedScopes } from '@nessie/runtime'
 import type { BasisScope, ConsumedSourceSink } from './disclosure-basis.js'
 
+/*
+ * What a write with no disclosure basis of its own, read by a whole team (or
+ * one of its projects or rooms), cannot hold without somebody releasing it.
+ * Requester authority (`requester-authority.ts`) asks this before anything
+ * else; what the team already reads needs nobody.
+ */
+
 /** The kind of source a team-wide write cannot hold, in words the agent can pass on. */
 const SOURCE_KIND: Record<string, string> = {
   user: 'something only one person may read, such as their client records or next steps',
@@ -24,7 +31,7 @@ const SOURCE_KIND: Record<string, string> = {
  * `projectId` names a write read by that project's readers rather than the
  * whole team's (a project's table): that project is implied as well.
  */
-export const teamAudienceBeyond = (
+const teamAudienceBeyond = (
   sources: Pick<ConsumedSourceSink, 'list' | 'privateConversationSources'>,
   scope: { organizationId: string; teamId: string; projectId?: string },
 ): { blocking: BasisScope[]; privateConversation: BasisScope[] } => {

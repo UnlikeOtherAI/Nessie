@@ -54,7 +54,7 @@ export type ToolAuthorizationContext = {
   parentAgentId: string | null
   /** Only a top-level, non-handoff run has a durable identity to suspend. */
   maySuspendForApproval: boolean
-  /** Optional utility-model call; absent disclosure judgement fails closed. */
+  /** The send-boundary judge's utility-model call (`judgeSendBoundary`); absent, it asks the owner. */
   runUtility?: (prompt: string) => Promise<string | null>
   consumeApprovalProof?: boolean
   skipAutoReview?: boolean
