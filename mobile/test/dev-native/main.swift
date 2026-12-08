@@ -3,6 +3,7 @@ import Foundation
 // Run against the same matcher that admits installed SwiftUI screens.
 let task = "0a1b2c3d-0000-4000-8000-00000000000a"
 let examples: [(String, DevSection)] = [
+  ("/dev", .work),
   ("/dev/work", .work),
   ("/dev/work?view=done", .work),
   ("/dev/work/" + task, .ticket),
@@ -14,10 +15,10 @@ let examples: [(String, DevSection)] = [
 for (address, expected) in examples {
   precondition(DevRoute(path: address)?.section == expected, address)
 }
-// The page keeps these: Dev's menu, failing CI, a native session's own screen, and the
-// tabs of the Machines pages the app does not draw.
+// The page keeps these: failing CI, a native session's own screen, and the tabs of the
+// Machines pages the app does not draw.
 for address in [
-  "/dev", "/dev/failing-ci", "/dev/" + task + "/" + task, "/dev/machines?view=monitor",
+  "/dev/failing-ci", "/dev/" + task + "/" + task, "/dev/machines?view=monitor",
   "/dev/computers/" + task, "/dev/computers/" + task + "?view=monitor", "/dev/computers/" + task + "?view=sessions",
   "/dev/work?view=open&x=1", "/dev/work/" + task + "?x=1", "/dev//work", "/dev/work#top", "/comms/inbox",
 ] {

@@ -4,7 +4,7 @@ import Foundation
 /// advertises to the page (`window.__nessieNativeShell.nativeDev`) and must match
 /// `NATIVE_DEV_SECTIONS` in `admin/src/navigation/native-dev-routes.ts`.
 enum DevSection: String, CaseIterable {
-  /// `/dev/work`
+  /// `/dev/work`, and `/dev` beside a list column (an iPad), where the root is the Work page
   case work
   /// `/dev/work/:taskId`
   case ticket
@@ -76,6 +76,8 @@ struct DevRoute: Equatable {
 
   private static let patterns: [(section: DevSection, parts: [Substring])] = {
     let routes: [(DevSection, String)] = [
+      // The page sends the root as a screen only where the list has a column of its own.
+      (.work, "/dev"),
       (.work, "/dev/work"),
       (.ticket, "/dev/work/:task"),
       (.sessionLog, "/dev/work/:task/sessions/:session"),

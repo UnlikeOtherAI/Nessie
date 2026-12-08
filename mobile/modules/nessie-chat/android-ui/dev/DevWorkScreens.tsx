@@ -10,7 +10,7 @@ import {
 } from './devModel'
 import {
   DevCell, DevChoiceRow, DevDoorway, DevLinkRow, DevNote, DevPill, DevScreen, DevSection, DevSegments, devStyles,
-  useDevRead, type DevAction, type Palette,
+  noticeTint, useDevRead, type DevAction, type Palette,
 } from './DevPrimitives'
 import { devSessionLogPath, devTicketPath } from './devRoutes'
 import { devCount, devText, devWord, hasDevText } from './devStrings'
@@ -143,7 +143,7 @@ export function AndroidDevTicket({ api, palette, action, taskId }: Props & { tas
           title={t('ticket.pullRequest', { number: String(number(pull.number)) }) + ' · ' + pullText(palette, pull)} /> : null}
       </DevSection>
       {sessions.filter(session => session.waiting).map(session => <DevSection key={text(session.id)} palette={palette}>
-        <DevCell palette={palette} tint={theme.selection}>
+        <DevCell palette={palette} tint={noticeTint(palette)}>
           <Text testID="nessie.native.dev.waiting" style={[devStyles.body, { color: theme.ink }]}>
             {t('ticket.waiting.' + text(record(session.waiting).kind), { title: text(session.title) })}
           </Text>

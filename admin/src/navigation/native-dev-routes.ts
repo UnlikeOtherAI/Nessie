@@ -1,4 +1,4 @@
-import { nativeDevSections } from '../lib/native-shell'
+import { nativeDevSections, nativeStackForm } from '../lib/native-shell'
 
 /**
  * The Dev screens an installed build can draw natively. The wire names match
@@ -10,8 +10,14 @@ export type NativeDevSection = typeof NATIVE_DEV_SECTIONS[number]
 
 const ID = '[^/?#]+'
 
-/** Which screen owns which address. The page keeps Dev's menu, failing CI and a native session's own screen. */
-export const NATIVE_DEV_ROUTES: ReadonlyArray<{ section: NativeDevSection; pattern: RegExp }> = [
+/**
+ * Which screen owns which address. The page keeps failing CI and a native
+ * session's own screen. Dev's root is its menu on a phone, so it stays the
+ * page's there; beside a list column (an iPad) the root is the Work page, and
+ * the app draws it (`besideList`).
+ */
+export const NATIVE_DEV_ROUTES: ReadonlyArray<{ section: NativeDevSection; pattern: RegExp; besideList?: true }> = [
+  { section: 'work', pattern: /^\/dev\/?$/, besideList: true },
   { section: 'work', pattern: /^\/dev\/work\/?$/ },
   { section: 'sessionLog', pattern: new RegExp(`^/dev/work/${ID}/sessions/${ID}/?$`) },
   { section: 'ticket', pattern: new RegExp(`^/dev/work/${ID}/?$`) },
@@ -19,10 +25,14 @@ export const NATIVE_DEV_ROUTES: ReadonlyArray<{ section: NativeDevSection; patte
   { section: 'machine', pattern: new RegExp(`^/dev/computers/${ID}/?$`) },
 ]
 
+/** Whether the installed shell draws the section's list in a column of its own, beside the detail. */
+const listBesideDetail = (): boolean => nativeStackForm(undefined, 'dev') === 'pad'
+
 /** The screen that owns an address, whether or not this build draws it. */
-export function nativeDevSectionOf(path: string): NativeDevSection | null {
+export function nativeDevSectionOf(path: string, besideList = listBesideDetail()): NativeDevSection | null {
   const clean = path.split(/[?#]/)[0] ?? ''
-  return NATIVE_DEV_ROUTES.find(route => route.pattern.test(clean))?.section ?? null
+  return NATIVE_DEV_ROUTES.find(route => (besideList || !route.besideList) && route.pattern.test(clean))?.section
+    ?? null
 }
 
 /**

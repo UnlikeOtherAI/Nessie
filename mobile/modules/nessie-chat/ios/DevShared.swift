@@ -246,6 +246,40 @@ struct DevRead<Content: View>: View {
   }
 }
 
+private struct DevLoadDemandKey: Equatable {
+  let grant: ClientsGrant
+  let machines: [String]
+  let visible: Bool
+}
+
+/// A computer sends its load only while somebody reads its monitor. While a list of
+/// machines is in front, this reads each one's monitor at the pace computers upload,
+/// so the load the machines read carries stays fresh. What the monitor answers is the
+/// page's to draw; here only the asking matters.
+struct DevLoadDemand: View {
+  let api: ChatAPI
+  let machines: [String]
+  @Environment(\.nativeClientsPageVisible) private var visible
+
+  var body: some View {
+    Color.clear.frame(height: 0).accessibilityHidden(true)
+      .task(id: DevLoadDemandKey(grant: ClientsGrant(api), machines: machines, visible: visible)) {
+        guard visible, !machines.isEmpty else { return }
+        while !Task.isCancelled, api.isActive {
+          await withTaskGroup(of: Void.self) { group in
+            for machine in machines {
+              group.addTask { _ = try? await api.get("/api/executors/" + ClientsLink.segment(machine) + "/monitor") }
+            }
+          }
+          try? await Task.sleep(for: .seconds(DevLoadDemand.interval))
+        }
+      }
+  }
+
+  /// Seconds between asks: `EXECUTOR_MONITOR_UPLOAD_INTERVAL_MS`, the pace a computer uploads at.
+  static let interval = 5
+}
+
 /// A short explanation under a group of rows, as the web's section descriptions are.
 struct DevNote: View {
   @EnvironmentObject private var palette: ChatPalette

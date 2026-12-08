@@ -12,8 +12,8 @@ import {
   usageJson, WEEK_DAYS, type ChatRecord, type DevSettings, type HoursMode, type UseSetting, type WeekHours,
 } from './devModel'
 import {
-  DevCell, DevChoiceRow, DevNote, DevScreen, DevSection, DevSegments, DevSwitchRow, devStyles, useDevRead,
-  type DevAction, type Palette,
+  DevCell, DevChoiceRow, DevNote, DevScreen, DevSection, DevSegments, DevSwitchRow, devStyles, noticeTint,
+  useDevRead, type DevAction, type Palette,
 } from './DevPrimitives'
 import { devMachinePath } from './devRoutes'
 import { devText } from './devStrings'
@@ -62,7 +62,7 @@ export function AndroidDevMachine({ api, palette, action, machineId }: Props) {
         options={[{ id: 'monitor', label: t('executors.catalog.monitor') },
           { id: 'sessions', label: t('native.machine.sessions') }, { id: 'availability', label: t('availability.tab') }]} />
       {machine.pause ? <DevSection palette={palette}>
-        <DevCell palette={palette} tint={theme.selection}>
+        <DevCell palette={palette} tint={noticeTint(palette)}>
           <Text testID="nessie.native.dev.paused" style={[devStyles.body, { color: theme.ink }]}>
             {pauseText(palette, record(machine.pause))}
           </Text>

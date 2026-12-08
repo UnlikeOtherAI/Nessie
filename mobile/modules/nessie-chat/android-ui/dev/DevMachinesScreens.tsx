@@ -13,7 +13,7 @@ import {
 } from './devModel'
 import {
   DevCell, DevChoiceRow, DevDoorway, DevIcon, DevLinkRow, DevNote, DevPill, DevScreen, DevSection, DevSegments,
-  devStyles, useDevRead, type DevAction, type Palette,
+  devStyles, useDevLoadDemand, useDevRead, type DevAction, type Palette,
 } from './DevPrimitives'
 import { devMachinePath } from './devRoutes'
 import { devText, devWord } from './devStrings'
@@ -35,6 +35,7 @@ export function AndroidDevMachines({ api, palette, action }: Props) {
   const theme = colors(palette)
   const read = useDevRead(api, '/api/dev/machines')
   const machines = records(record(read.value).machines)
+  useDevLoadDemand(api, machines.map(machine => text(machine.id)))
   const navigate = (path: string) => action('navigate', path)
   return <DevScreen palette={palette} action={action} title={t('machines.title')} read={read}
     loadingProblem={t('machines.loadError')}>

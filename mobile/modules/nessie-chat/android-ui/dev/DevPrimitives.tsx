@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 
+import { withOpacity } from '../../../../src/lib/ipad-native-chrome'
 import { useChatForeground } from '../foreground'
 import type { ChatSession } from '../session'
 import { WorkspaceFrame, type Choice } from '../WorkspaceFrame'
@@ -55,6 +56,31 @@ export function useDevRead(
     value: current?.value, problem: current?.problem, loaded: current !== undefined,
     reload: () => setRevision(count => count + 1),
   }
+}
+
+/** `EXECUTOR_MONITOR_UPLOAD_INTERVAL_MS`: the pace a computer uploads its load at. */
+const LOAD_DEMAND_MS = 5_000
+
+/**
+ * A computer sends its load only while somebody reads its monitor. While a
+ * list of machines is in front, this reads each one's monitor at the pace
+ * computers upload, so the load the machines read carries stays fresh. What
+ * the monitor answers is the page's to draw; here only the asking matters.
+ */
+export function useDevLoadDemand(api: ChatSession, machineIds: readonly string[]): void {
+  const foreground = useChatForeground()
+  const ids = machineIds.join(',')
+  useEffect(() => {
+    if (!foreground || !ids) return undefined
+    const ask = () => {
+      for (const id of ids.split(',')) {
+        void api.get('/api/executors/' + encodeURIComponent(id) + '/monitor').catch(() => undefined)
+      }
+    }
+    ask()
+    const timer = setInterval(ask, LOAD_DEMAND_MS)
+    return () => clearInterval(timer)
+  }, [api, foreground, ids])
 }
 
 /** A Dev page: its bar, then its content in one scroll that a pull reads again. */
@@ -211,6 +237,9 @@ export function DevDoorway({ palette, navigate }: { palette: Palette; navigate: 
       onPress={() => navigate('/admin/computers')} />
   </View>
 }
+
+/** The wash behind a notice that needs somebody: a waiting session, a paused machine. */
+export const noticeTint = (palette: Palette): string => withOpacity(colors(palette).warning, 0.14)
 
 export const devStyles = StyleSheet.create({
   body: { fontSize: 16 },

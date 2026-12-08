@@ -36,14 +36,17 @@ test('every Dev address belongs to the screen that draws it', () => {
     ['/dev/machines', 'machines'],
     [`/dev/computers/${id}`, 'machine'],
     [`/dev/computers/${id}?view=availability`, 'machine'],
-    // The page keeps Dev's menu, failing CI and a session Nessie Computer runs itself.
+    // The page keeps failing CI and a session Nessie Computer runs itself; Dev's root is its menu on a phone.
     ['/dev', null],
     ['/dev/failing-ci', null],
     [`/dev/${id}/${id}`, null],
     [`/dev/work/${id}/sessions`, null],
     ['/comms/inbox', null],
   ]
-  for (const [path, section] of cases) assert.equal(nativeDevSectionOf(path), section, path)
+  for (const [path, section] of cases) assert.equal(nativeDevSectionOf(path, false), section, path)
+  // Beside a list column the root is the Work page, and the app draws it.
+  assert.equal(nativeDevSectionOf('/dev', true), 'work')
+  assert.equal(nativeDevSectionOf('/dev/failing-ci', true), null)
 })
 
 test('the page and the iOS build use the same screen names and addresses', () => {
@@ -55,7 +58,7 @@ test('the page and the iOS build use the same screen names and addresses', () =>
   const router = readFileSync(join(import.meta.dirname, '../src/router.tsx'), 'utf8')
   for (const { section, path } of patterns) {
     // The app's `:name` segments are the router's own, so an address the router drops cannot stay native.
-    assert.equal(nativeDevSectionOf(path.replace(/:\w+/g, id)), section, path)
+    assert.equal(nativeDevSectionOf(path.replace(/:\w+/g, id), true), section, path)
     const routed = path.replace(/:task\b/, ':taskId').replace(/:session\b/, ':sessionId').replace(/:machine\b/, ':executorId')
     assert.ok(router.includes(`path: '${routed}'`), `${routed} is a route`)
   }
@@ -95,6 +98,11 @@ test('a regular iOS build hands Dev over on an upright phone and an iPad, on the
     nativeClients: ['inbox'], nativeDev: ['work', 'ticket', 'machines'] }
   assert.equal(supportsNativeChat(shell), false)
   assert.equal(supportsNativeDevStack(shell), true)
+  // On an iPad the first detail is the Work page, so the root is the app's there and the menu's on a phone.
+  Object.assign(window, { __nessieNativeShell: { ...shell, formFactor: 'ipad' } })
+  assert.equal(isNativeDevRoute('/dev', new Set(['work'])), true)
+  Object.assign(window, { __nessieNativeShell: shell })
+  assert.equal(isNativeDevRoute('/dev', new Set(['work'])), false)
   assert.deepEqual(nativeDevSections(shell), new Set(shell.nativeDev))
   assert.equal(nativeStackForm(shell, 'dev'), 'phone')
   assert.equal(nativeStackForm({ ...shell, formFactor: 'ipad' }, 'dev'), 'pad')

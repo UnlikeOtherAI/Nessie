@@ -142,6 +142,19 @@
     "who": "Bara du ser projekten i din T3 Code och kan ändra var den körs. Andra i teamet ser om den är ansluten och vilka agenter som får använda den.",
     "agentPicks": "Mer än så behöver en agent inte. Den ser vilka datorer din T3 Code körs på och projekten i den, och väljer själv projekt för varje ärende; du anger inget projekt eller någon adress åt den."
   },
+  "apps": {
+    "title": "Dev i apparna för iPhone och iPad",
+    "intro": "I apparna för iPhone och iPad öppnar du fliken <strong>Mer</strong> och väljer <strong>Dev</strong>. Den öppnas på sin meny (<strong>Arbete</strong>, <strong>Maskiner</strong> och <strong>Misslyckad CI</strong>, sedan ärenden som behöver dig och ärenden som pågår), och du kan dra ned på valfri skärm för att läsa den igen.",
+    "items": [
+      "<strong>Arbete</strong>: växla mellan <strong>Pågår</strong> och <strong>Klart</strong> och öppna ett ärende.",
+      "Ett ärende: läs dess steg, dess kodsessioner och <strong>Vad som har hänt</strong>, och välj plattform eller maskin under <strong>Var det körs</strong>. När en session väntar på dig trycker du på <strong>Svara i T3 Code</strong>.",
+      "En sessions logg: läs vad en T3 Code-session har gjort. Tryck på <strong>Öppna i T3 Code</strong> för att svara på den.",
+      "<strong>Maskiner</strong>: läs <strong>Kapacitet</strong> för teamets maskiner, dina datorer och datorer som delats med dig, och se T3 Code-anslutningarna.",
+      "En maskin: under <strong>Tillgänglighet</strong> anger du vad maskinen är, timmarna för kodsessioner och byggen, <strong>Sessioner samtidigt</strong> och <strong>Låna ut till teamet</strong>, eller trycker på <strong>Pausa allt arbete</strong> eller <strong>Återuppta arbetet</strong>. Varje val sparas när du gör det. Timmarna använder den tidszon som visas under dagarna."
+    ],
+    "pages": "Maskinens flikar <strong>Övervakning</strong> och <strong>Sessioner</strong>, <strong>Belastning i realtid</strong> under <strong>Maskiner</strong>, <strong>Misslyckad CI</strong> och en session som Nessie Computer kör själv öppnas i appen som samma sidor som webbläsaren visar. Tillbaka tar dig dit du var. En telefon som hålls på tvären visar hela Dev som sidor. Ärendena, maskinerna och vem som får ändra dem är desamma som i webbläsaren.",
+    "android": "På Android visar appen Dev som samma sidor som webbläsaren."
+  },
   "words": {
     "title": "Vad orden betyder",
     "headers": {

@@ -22,7 +22,9 @@ export function recentTime(timestamp: unknown, language: string | undefined, now
     return new Intl.RelativeTimeFormat(language || 'en', { style: 'short', numeric: 'auto' })
       .format(Math.round(elapsed / seconds), unit)
   } catch {
-    return new Date(parsed).toLocaleDateString()
+    // An engine without relative times still says the day in the app's language, not the device's.
+    try { return new Date(parsed).toLocaleDateString(language || undefined, { day: 'numeric', month: 'short' }) }
+    catch { return new Date(parsed).toLocaleDateString() }
   }
 }
 

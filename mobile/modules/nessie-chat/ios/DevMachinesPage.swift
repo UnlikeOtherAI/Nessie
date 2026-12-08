@@ -54,6 +54,7 @@ struct DevMachinesPage: View {
             }
           }
           DevEnvironmentsSection(api: api, machines: machines, navigate: navigate)
+          DevLoadDemand(api: api, machines: machines.map(\.id)).listRowBackground(Color.clear)
         }
       }
     }
