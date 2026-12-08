@@ -141,12 +141,14 @@ test('actual Codex driver keeps queued command authority across a delayed first 
     } as unknown as import('../../executor/src/coding-session/agent-process.js').AgentDriverContext
     const driver = createCodexDriver(context)
     const first = driver.send('first', f.commandId, f.effect)
-    const refusal = assert.rejects(first)
-    await waiting
+    await Promise.race([
+      waiting,
+      first.then(() => assert.fail('The first command settled before entering the ownership read')),
+    ])
     await driver.send('queued', f.commandId, f.effect)
     expire(t)
     release()
-    await refusal
+    await assert.rejects(first)
     // Drain uses promises; no wall-clock wait or provider process is needed.
     for (let step = 0; step < 20 && driver.busy(); step += 1) await Promise.resolve()
     assert.equal(driver.busy(), false)
