@@ -34,8 +34,9 @@ test('the clock names the zone, its offset and the exact instant', () => {
   assert.equal(describeInstant(TUESDAY, 'UTC'), 'Tuesday 8 December 2026, 13:38 UTC; exactly 2026-12-08T13:38:26.789Z')
   // The local date can be a day ahead of UTC's.
   assert.match(describeInstant(TUESDAY, 'Pacific/Kiritimati'), /^Wednesday 9 December 2026, 03:38/)
-  assert.match(preparationClock(TUESDAY, 'Europe/Prague'),
-    /at run preparation\. Times in this conversation are Europe\/Prague time\. Resolve relative and wall-clock times in Europe\/Prague/)
+  const preparation = preparationClock(TUESDAY, 'Europe/Prague')
+  assert.match(preparation, /at run preparation\. Times in this conversation are Europe\/Prague time\. /)
+  assert.match(preparation, /Resolve relative and wall-clock times in Europe\/Prague unless/)
 })
 
 test('a message stamp is the message’s own time in the zone, never the clock', (t) => {

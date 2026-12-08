@@ -35,9 +35,9 @@ const DefaultZone = ({ emptyLabel, label, scope, teamId }: {
           <option value={NONE}>{emptyLabel}</option>
           {zones.map((zone) => <option key={zone} value={zone}>{timeZoneLabel(zone)}</option>)}
         </Select>
-        {save.isError ? (
-          <p className="text-sm text-[color:var(--danger-text)]" role="alert">{t('organization.timeZone.saveFailed')}</p>
-        ) : null}
+        {save.isError ? <p className="text-sm text-[color:var(--danger-text)]" role="alert">
+          {t('organization.timeZone.saveFailed')}
+        </p> : null}
       </div>
     </SettingsRow>
   )

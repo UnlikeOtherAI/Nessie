@@ -190,7 +190,7 @@ dbTest('a program reads the team calendar and changes its person\'s own, as that
   const listed = await reader('nessie_tool_section_list')
   const section = (listed.payload.sections as { id: string; tools: { name: string }[] }[])
     .find((candidate) => candidate.id === 'calendar')!
-  assert.equal(section.tools.length, 14)
+  assert.equal(section.tools.length, 15)
   assert.ok(section.tools.some((tool) => tool.name === 'nessie_calendar_meeting_create'))
   const ran = await reader('nessie_tool_run_read', { name: 'nessie_calendar_get', arguments: { from: FROM, to: TO } })
   assert.equal(ran.isError, false)
@@ -230,7 +230,8 @@ dbTest('a program reads the team calendar and changes its person\'s own, as that
   const entry = added.payload.added as { id: string }
   assert.equal((await writer('nessie_calendar_sharing_set', { sharing: 'guests' })).isError, false)
   const own = (await writer('nessie_calendar_availability_get')).payload as {
-    workingHours: unknown; timeZone: { timeZone: string; setAtScope: string }; timeOff: { id: string }[]; sharing: string }
+    workingHours: unknown; timeZone: { timeZone: string; setAtScope: string }; timeOff: { id: string }[]
+    sharing: string }
   assert.deepEqual(own.workingHours, hours)
   assert.deepEqual([own.timeZone.timeZone, own.timeZone.setAtScope], ['Europe/Prague', 'user'])
   assert.deepEqual(own.timeOff.map((stretch) => stretch.id), [entry.id])

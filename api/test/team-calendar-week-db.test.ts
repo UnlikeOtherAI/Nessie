@@ -6,8 +6,8 @@ import { PrismaClient } from '@prisma/client'
 import { AT_REST_SECRET_PURPOSE, computeScopeHash, sealSecret } from '@nessie/comms-connect'
 import { writeScopedSetting } from '@nessie/runtime'
 import {
-  CALENDAR_VISIBILITY_SETTING_KEY, defaultWorkingHours, defaultWorkingWeek, PERSON_COLOUR_SETTING_KEY, TIME_OFF_SETTING_KEY,
-  TIME_ZONE_SETTING_KEY,
+  CALENDAR_VISIBILITY_SETTING_KEY, defaultWorkingHours, defaultWorkingWeek, PERSON_COLOUR_SETTING_KEY,
+  TIME_OFF_SETTING_KEY, TIME_ZONE_SETTING_KEY,
   WORKING_HOURS_SETTING_KEY, type AuthorizedActionContext, type TeamCalendarWeek,
 } from '@nessie/schemas'
 import { projectTaskVisibilityFor } from '@nessie/team-admin'
