@@ -7,6 +7,7 @@ import { CommsProviderMark } from '../../../shared/CommsProviderMark'
 import { CustomerIdentityTile } from '../CustomerIdentityTile'
 import { fullDateLabel, queueDateLabel } from '../inbox-format'
 import { messageEdited, outboxViewOf, type OutboxItem } from '../../../../facades/comms/outbox-model'
+import { commsEmailPlainText } from '../comms-email-body'
 
 /**
  * One Outbox row, drawn as an Inbox row so the two read as one product: who
@@ -27,7 +28,7 @@ export const OutboxQueueRow = ({ item, now, requestTitle, selected, showStatus, 
   const { t, i18n } = useTranslation('commsOutbox')
   const { t: comms } = useTranslation('comms')
   const title = item.recipient.business ?? item.recipient.name
-  const preview = item.message.subject?.trim() || item.message.body
+  const preview = item.message.subject?.trim() || commsEmailPlainText(item.message.body)
   const edited = item.status === 'to_review' && messageEdited(item)
   const rewritten = item.status === 'to_review' && item.rewritten
   const failed = item.status === 'to_review' && Boolean(item.failure)

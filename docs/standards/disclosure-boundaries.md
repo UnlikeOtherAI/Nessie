@@ -71,7 +71,8 @@ person's own preference being wrong.
 asking another — has no live person asking. It acts on its saved authoriser
 limited to its destination, never on its creator's whole personal reach: what
 it recalls, and what it finds when it searches memory, is what its room may
-read, and rule 4 never applies to it.
+read, and rule 4 never applies to it or, through
+[requester authority](disclosure-boundaries/requester-authority.md), to its writes.
 
 **Three settled choices.**
 
@@ -878,14 +879,12 @@ Facts not restated there:
   is judged and permitted (`requesterOwnsPrivateSources`, the exact-request
   permit, the DM arm for Clients records and the `schedule_task` room rule):
   [own words](disclosure-boundaries/private-conversation-lineage.md#own-words-what-a-person-alone-with-a-shared-agent-may-export).
-- **A team-wide write with no basis of its own takes only the team's
-  material.** The Outbox and an outreach batch are read by every member of the
-  channel's team, so `teamAudienceBeyondTeamReadable` (`crm-write-disclosure.ts`)
-  refuses any scope the team and organisation do not imply — a person's, a
-  protected project's, a restricted room's, a private agent's, a document's —
-  and only the exact-request permit
-  releases a private conversation's own scope, never the others
-  ([Outbox source admission](clients-outbox.md#agent-tools)). What every
+- **A team-wide write with no basis of its own takes the team's material.**
+  The Outbox and an outreach batch are read by every member of the channel's
+  team: `teamAudienceBeyondTeamReadable` (`crm-write-disclosure.ts`) finds any
+  scope the team and organisation do not imply. The Outbox releases those on
+  [requester authority](disclosure-boundaries/requester-authority.md); a batch
+  refuses them ([Outbox source admission](clients-outbox.md#agent-tools)). What every
   member of the team may read is implied: a public project, an ordinary public channel
   and a team-readable agent. A run carries its own room and its own agent as
   sources before it reads anything, so without this no run in a project's

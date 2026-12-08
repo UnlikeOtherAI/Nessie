@@ -1,4 +1,4 @@
-import { defineNewsletterDesign } from '@nessie/schemas'
+import { defineNewsletterDesign } from '@nessie/schemas/newsletter-design'
 
 /**
  * Come and visit: the invitation over a picture of the place, the date on a

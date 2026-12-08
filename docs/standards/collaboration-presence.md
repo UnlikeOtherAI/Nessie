@@ -53,11 +53,15 @@ presence layer beside this one.
 `collabSurfaceForPage` decides, from structure alone: a spreadsheet page is
 `spreadsheet`; a wireframe package is `wireframe`, with a safe package-relative
 `file` anchor and no draft-text detail; a markdown file node (a canonical markdown projection or a
-markdown filename) and every other non-file page is `document`; any other file
-node has no presence surface, and its lane and ingress answer the same 404 as a
-missing page. A markdown file node counts because it is a document stored as a
-file — streamed and agent-composed documents save that way, and
-`kb_document_edit` edits only those.
+markdown filename), an HTML file node and every other non-file page is
+`document`; any other file node has no presence surface, and its lane and
+ingress answer the same 404 as a missing page. A markdown file node counts
+because it is a document stored as a file — streamed and agent-composed
+documents save that way, and `kb_document_edit` edits only those. An HTML file
+counts because people and the designer edit it together: its pane uses the
+whole-file anchor, says `editing` while the person types in the code or on
+the page and `viewing` otherwise, and the workbench names every writer in its
+bar (`HtmlWorkbench.tsx`).
 
 ## Authorisation
 
@@ -100,7 +104,8 @@ file — streamed and agent-composed documents save that way, and
   section of the first edit (the heading above its exact `find` match, by
   `sectionAtOffset` — a position, never a judgement), heartbeat while the save
   runs, then settle; `kb_draft_write` on an existing page → `writing`, whole
-  page; `sheet_*` → `planAgentPresence`'s cell choreography through the same
+  page; `html_file_read` → `reading` and `html_file_edit` → `writing`, whole
+  file; `sheet_*` → `planAgentPresence`'s cell choreography through the same
   publisher. Comments, notes and diffs publish nothing.
 - One client per run (`run:<runId>`, under the 64-character cap). The
   participant is `{ type: 'agent', id: agentId, runId, actingForUserId? }`,

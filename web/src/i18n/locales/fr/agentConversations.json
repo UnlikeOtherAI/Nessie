@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Tout marquer comme lu",
-    "text": "Dans le menu Canaux, ouvrez Fils ou Messages non lus et choisissez « Tout marquer comme lu » en haut de la page. Vous pouvez aussi faire un clic droit sur un élément du menu pour remettre son compteur de messages non lus à zéro."
+    "text": "Dans le menu Canaux, ouvrez la Boîte de réception, puis Fils ou une ligne avec des non-lus, et choisissez Tout marquer comme lu en haut. Un clic droit sur un élément du menu Canaux propose la même action."
   },
   "intro": "Vous travaillez avec un agent comme avec un collègue : vous lui demandez quelque chose dans une conversation ou un canal, il fait le travail et répond à cet endroit. Pendant qu’il travaille, vous pouvez suivre son avancement, ajouter une information qu’il doit connaître ou l’arrêter. Lorsqu’il a besoin d’une décision, il vous la demande sur une carte.",
   "where": {
@@ -11,7 +11,7 @@
       "Sur iPhone, les sections d’une conversation, comme <strong>Fichiers</strong>, sont visibles dans la conversation elle-même. Choisissez-en une pour l’ouvrir. Pour revenir en arrière, touchez le bouton Retour ou balayez depuis le bord gauche de l’écran.",
       "Sur iPhone, utilisez les outils de la zone de message pour des tâches comme joindre des fichiers, fixer un objectif ou lancer une recherche approfondie. Les outils affichés dépendent de l’agent, de votre équipe et de vos autorisations.",
       "Dans le menu d’un message, copiez son lien pour l’ouvrir dans la conversation de la bonne équipe, ou marquez-le comme non lu pour vous.",
-      "Ouvrez <strong>Messages non lus</strong> dans <strong>Canaux</strong> pour voir les messages comptés sur l’onglet. Touchez un message pour l’ouvrir dans la conversation. Seuls les messages non lus des canaux dont vous êtes membre sont comptés. Chaque fois que vous rejoignez un canal, le compteur de messages non lus repart de zéro.",
+      "Ouvrez la <strong>Boîte de réception</strong> en haut de <strong>Canaux</strong> pour voir les non-lus par projet, <strong>Directs</strong> et <strong>Partagés</strong>. Touchez un message pour l’ouvrir dans la conversation. Seuls les canaux dont vous êtes membre comptent dans vos non-lus. À chaque fois que vous rejoignez un canal, son compteur repart de zéro.",
       "Dans <strong>Canaux</strong>, chaque section repliée affiche le nombre total d’éléments non lus qu’elle contient.",
       "Sur iPhone, ouvrez <strong>Canaux</strong> et touchez le bouton flottant <strong>+</strong> au-dessus des onglets du bas. Choisissez <strong>Message</strong>, <strong>Projet</strong>, <strong>Canal</strong> ou <strong>Agent</strong>. L’option <strong>Ticket</strong> apparaît si vous avez un projet dans lequel vous pouvez créer des tickets.",
       "Dans l’application mobile, touchez <strong>Plus</strong> dans la barre de navigation du bas. Le bouton plus reste masqué tant que le menu est ouvert.",
@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Suivre son travail",
-    "text": "Pendant qu’un agent travaille, une bulle à la fin de la conversation affiche son nom et sa dernière réflexion. Sélectionnez-la pour ouvrir le détail du raisonnement : chaque étape, chaque outil et chaque résultat jusqu’à présent. La page de l’agent affiche la même chose sous <strong>Activité</strong> → <strong>En ce moment</strong>.",
+    "text": "Pendant qu’un agent travaille, une bulle à la fin de la conversation affiche son nom et sa dernière réflexion. Sélectionnez-la pour ouvrir le détail du raisonnement : chaque étape, chaque outil et chaque résultat jusqu’à présent. La page de l’agent affiche la même chose sous <strong>Activité</strong> → <strong>En ce moment</strong>. Sur téléphone ou tablette, fermez la vue du raisonnement pour retrouver votre place dans la conversation.",
     "figureAlt": "Deux agents au travail : chaque bulle affiche le nom de l’agent, sa dernière réflexion, ainsi que les boutons pause et arrêt",
     "figureCaption": "La bulle d’un agent en cours de travail, avec les boutons pause et arrêt."
   },

@@ -117,7 +117,7 @@ test('the shell mounts the split stack in its detail column with no edge swipe',
   const layout = source('../src/layouts/AdminShellLayout.tsx')
   // Frozen only beneath an iPad shell's native conversation; every other split layout runs it live.
   const mounted = [
-    String.raw`<PhoneNavigationViewport frozen=\{padStack && showNativeChat\} layout="split"`,
+    String.raw`<PhoneNavigationViewport frozen=\{splitStack && showNativeChat\} layout="split"`,
     String.raw`pathname=\{shell\.pathname\} seed=\{seedScreen\}>`,
   ].join(String.raw`\s+`)
   assert.match(layout, new RegExp(mounted))

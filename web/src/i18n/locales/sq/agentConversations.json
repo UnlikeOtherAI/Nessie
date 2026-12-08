@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Shënoji të gjitha si të lexuara",
-    "text": "Në menynë Kanalet, hapni Temat ose Mesazhet e palexuara dhe zgjidhni «Shënoji të gjitha si të lexuara» në krye. Mund të klikoni edhe me të djathtën mbi një element të menysë për të zeruar numrin e mesazheve të palexuara."
+    "text": "Në menunë Kanalet hapni Kutinë hyrëse, pastaj Fijet ose një rresht me të palexuara, dhe zgjidhni lart Shëno të gjitha si të lexuara. I njëjti veprim gjendet edhe me klik të djathtë mbi një zë të menusë Kanalet."
   },
   "intro": "Punoni me një agjent ashtu si punoni me një koleg: pyesni në një bisedë ose kanal, ai e kryen punën dhe përgjigjet aty. Ndërsa punon, mund ta shikoni, t’i shtoni diçka që duhet të dijë, ose ta ndaloni. Kur i duhet një vendim, ju pyet me një kartelë.",
   "where": {
@@ -11,7 +11,7 @@
       "Në iPhone, pjesët e një bisede, si <strong>Skedarët</strong>, janë të dukshme në vetë bisedën. Zgjidhni një për ta hapur. Për t’u kthyer, prekni butonin e kthimit ose rrëshqitni nga cepi i majtë i ekranit.",
       "Në iPhone, përdorni mjetet e kutisë së mesazhit për punë si bashkëngjitja e skedarëve, vendosja e një qëllimi ose nisja e një kërkimi të thelluar. Mjetet që shfaqen varen nga agjenti, ekipi juaj dhe lejet tuaja.",
       "Në menynë e mesazhit, kopjoni lidhjen për ta hapur në ekipin dhe bisedën përkatëse, ose shënojeni si të palexuar për vete.",
-      "Hapni <strong>Mesazhet e palexuara</strong> te <strong>Kanalet</strong> për të parë mesazhet që numërohen në skedë. Prekni një mesazh për ta hapur në bisedë. Numërohen vetëm mesazhet e palexuara në kanalet ku jeni anëtar. Sa herë që i bashkoheni një kanali, numri i mesazheve të palexuara fillon nga zero.",
+      "Hapni <strong>Kutinë hyrëse</strong> në krye të <strong>Kanaleve</strong> për të parë të palexuarat sipas projektit, <strong>Direkte</strong> dhe <strong>të Përbashkëta</strong>. Prekni një mesazh për ta hapur në bisedë. Numërohen vetëm kanalet ku bëni pjesë. Sa herë hyni në një kanal, numri nis nga zero.",
       "Te <strong>Kanalet</strong>, çdo seksion i palosur tregon numrin e përgjithshëm të elementeve të palexuara që përmban.",
       "Në iPhone, hapni <strong>Kanalet</strong> dhe prekni butonin lundrues <strong>+</strong> mbi skedat e poshtme. Zgjidhni <strong>Mesazh</strong>, <strong>Projekt</strong>, <strong>Kanal</strong> ose <strong>Agjent</strong>. Opsioni <strong>Detyrë</strong> shfaqet nëse keni një projekt ku mund të krijoni detyra.",
       "Në aplikacionin për celular, prekni <strong>Më shumë</strong> në shiritin e poshtëm të navigimit. Butoni plus fshihet sa kohë që menuja është e hapur.",
@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Shikojeni duke punuar",
-    "text": "Ndërsa një agjent punon, një flluskë në fund të bisedës tregon emrin e tij dhe mendimin e tij më të fundit. Zgjidheni për të hapur procesin e të menduarit: çdo hap, mjet dhe rezultat deri tani. Faqja e agjentit tregon të njëjtën gjë nën <strong>Aktiviteti</strong> → <strong>Tani</strong>.",
+    "text": "Ndërsa një agjent punon, një flluskë në fund të bisedës tregon emrin e tij dhe mendimin e tij më të fundit. Zgjidheni për të hapur procesin e të menduarit: çdo hap, mjet dhe rezultat deri tani. Faqja e agjentit tregon të njëjtën gjë nën <strong>Aktiviteti</strong> → <strong>Tani</strong>. Në telefon ose tablet, mbyllni pamjen e arsyetimit për t’u kthyer në të njëjtin vend në bisedë.",
     "figureAlt": "Dy agjentë në punë: çdo flluskë tregon emrin e agjentit, mendimin e tij më të fundit, dhe butonat e pauzës dhe të ndalimit",
     "figureCaption": "Flluska e një agjenti që punon, me pauzë dhe ndalim."
   },

@@ -29,7 +29,7 @@
         "Escolha <strong>Somente não lidos</strong> na página <strong>Alertas</strong> para ver o que resta. Escolha <strong>Marcar todos como lidos</strong> para limpar os alertas não lidos juntos."
       ],
       "after": [
-        "Para conversas e respostas não lidas, abra <strong>Mensagens não lidas</strong> ou <strong>Threads</strong> em <strong>Canais</strong>. Consulte <conversations>ler e gerenciar conversas</conversations> para esses controles ou <settings>Suas configurações</settings> para as preferências de notificação."
+        "Para conversas e respostas por ler, abra a <inbox>Caixa de entrada</inbox> no topo de <strong>Canais</strong>. Veja <conversations>ler e gerir conversas</conversations> para esses controlos, ou <settings>As suas definições</settings> para as notificações."
       ]
     },
     "teams": {

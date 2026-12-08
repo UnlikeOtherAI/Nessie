@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { AgentTriggerRecord } from '../../../lib/api-client'
 import { getBaseUrl } from '../../../lib/api-client'
 import { CopyField } from '../../shared/CopyField'
+import { WebhookSecretControl } from './WebhookSecretControl'
 import { KeyValueList } from '../../shared/KeyValueList'
 import { SectionLabel } from '../../primitives/SectionLabel'
 import {
@@ -36,11 +37,12 @@ import { agentDisplayName } from '../../../facades/agents/agent-display-name'
  */
 
 type TriggerDetailProps = {
+  canManage?: boolean
   registry: TriggerRegistryMaps
   trigger: AgentTriggerRecord
 }
 
-export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
+export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerDetailProps) => {
   const { t } = useTranslation('triggers')
   const { t: agentText } = useTranslation('agents')
   const webhookBaseUrl = getBaseUrl() || window.location.origin.replace(/\/$/, '')
@@ -130,12 +132,9 @@ export const TriggerDetail = ({ registry, trigger }: TriggerDetailProps) => {
           <div className="mt-3 grid grid-cols-1 gap-3 rounded-xl border border-[color:var(--sep)] bg-[color:var(--panel)] p-3">
             <CopyField label={t(sentryWebhook ? 'sentry.endpoint' : 'facts.endpoint')}
               value={`${webhookBaseUrl}/api/triggers/${signedWebhook ? `${trigger.id}/` : ''}webhook`} />
-            {signedWebhook ? null : trigger.webhookApiKey ? (
-              <CopyField label={t('facts.apiKey')} value={trigger.webhookApiKey} />
-            ) : (
-              <div className="text-xs text-[color:var(--tx3)]">
-                {t('facts.noApiKey')}
-              </div>
+            {signedWebhook || !canManage ? null : (
+              <WebhookSecretControl hasSecret={trigger.hasWebhookApiKey === true} key={trigger.id}
+                triggerId={trigger.id} />
             )}
           </div>
         </section>

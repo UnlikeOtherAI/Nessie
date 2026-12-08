@@ -1,16 +1,20 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict'
 import { withDocumentMcpWriter } from '../../../api/test/document-window-mcp-writer.mjs'
+import { verifyAgentEdit, verifyChatBesideFile, verifyChatOnPhone } from './agent-edit.mjs'
 import { verifyRemoteWindow } from './remote-window.mjs'
+import { verifyTwoPeople } from './two-people.mjs'
+import { chooseHtmlView, htmlCode } from './workbench.mjs'
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { resolve } from 'node:path'
-import { ADMIN_URL as adminUrl, API_URL as apiUrl, REPO_ROOT as root } from '../navigation/lib/config.mjs'
+import { homedir, tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { ADMIN_URL as adminUrl, API_URL as apiUrl } from '../navigation/lib/config.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { seedTeam } from '../navigation/lib/seed.mjs'
 import { startAdmin, startApi, stopProcess } from '../navigation/lib/servers.mjs'
 
-const screenshot = resolve(root, 'e2e', 'screenshots', 'knowledge-html', 'after.png')
+// Screenshots are evidence for a pull request and stay outside the checkout.
+const shots = resolve(process.env.KNOWLEDGE_HTML_SHOTS_DIR || join(homedir(), '.nessie', 'testing', 'knowledge-html'))
 const databaseUrl = process.env.DATABASE_URL
 if (!databaseUrl) throw new Error('DATABASE_URL is required')
 
@@ -63,25 +67,64 @@ const main = async () => {
     await page.getByRole('button', { name: 'Preview HTML' }).click()
     await page.frameLocator('[data-testid="html-file-preview"]').locator('h1').waitFor()
     await page.getByRole('dialog').getByRole('button', { name: /Close/ }).click()
-    await page.getByRole('button', { name: 'Edit HTML' }).click()
-    await detail.locator('p').fill('Edited visually')
-    await page.getByRole('button', { name: 'Save version' }).click()
-    let saved
-    for (let attempt = 0; attempt < 40; attempt += 1) {
-      saved = await call(`/api/knowledge-base/pages/${html.id}`)
-      if (saved.latestVersion.id !== html.latestVersion.id) break
-      await new Promise((done) => setTimeout(done, 250))
+    const nextVersion = async (after) => {
+      let latest
+      for (let attempt = 0; attempt < 40; attempt += 1) {
+        latest = await call(`/api/knowledge-base/pages/${html.id}`)
+        if (latest.latestVersion.id !== after) break
+        await new Promise((done) => setTimeout(done, 250))
+      }
+      const bytes = await (await fetch(`${apiUrl}/api/knowledge-base/pages/${html.id}/versions/${latest.latestVersion.id}/download`, { headers: { authorization: `Bearer ${token}` } })).text()
+      return { bytes, latest }
     }
-    assert.notEqual(saved.latestVersion.id, html.latestVersion.id, 'visual edit appends a version')
-    const bytes = await (await fetch(`${apiUrl}/api/knowledge-base/pages/${html.id}/versions/${saved.latestVersion.id}/download`, { headers: { authorization: `Bearer ${token}` } })).text()
-    assert.match(bytes, /assets\/report\.css/, 'stylesheet link survives save')
-    assert.match(bytes, /onclick="counter\(\)"/)
+    await mkdir(shots, { recursive: true })
+    await page.screenshot({ path: join(shots, 'pane-preview.png') })
+    // Nothing is saved by hand: text edited on the page saves itself once the typing rests.
+    assert.equal(await page.getByRole('button', { name: 'Save version' }).count(), 0)
+    await page.getByRole('button', { name: 'Edit text' }).click()
+    await detail.locator('p').fill('Edited visually')
+    const visual = await nextVersion(html.latestVersion.id)
+    assert.notEqual(visual.latest.latestVersion.id, html.latestVersion.id, 'visual edit appends a version')
+    assert.match(visual.bytes, /assets\/report\.css/, 'stylesheet link survives save')
+    assert.match(visual.bytes, /onclick="counter\(\)"/)
+    assert.match(visual.bytes, /function counter\(\)/)
+    assert.match(visual.bytes, /Edited visually/, 'edited body survives save')
+
+    // The code editor beside the page: find and replace, saved as it rests.
+    await chooseHtmlView(page, 'split')
+    await htmlCode(page).click()
+    await page.locator('.cm-content').evaluate((node) => { node.dataset.opened = 'once' })
+    await page.keyboard.press('ControlOrMeta+f')
+    await page.getByPlaceholder('Find', { exact: true }).pressSequentially('Report title')
+    await page.getByPlaceholder('Replace', { exact: true }).pressSequentially('Report title, edited in code')
+    await page.getByRole('button', { name: 'Replace all' }).click()
+    await detail.getByText('Report title, edited in code').waitFor()
+    await page.screenshot({ path: join(shots, 'pane-side-by-side.png') })
+    const { bytes, latest: saved } = await nextVersion(visual.latest.latestVersion.id)
+    assert.notEqual(saved.latestVersion.id, visual.latest.latestVersion.id, 'the code edit is saved')
+    // One sitting is one version: the code edit joins the page edit's version instead of adding one.
+    assert.equal(saved.latestVersion.versionNumber, visual.latest.latestVersion.versionNumber)
+    assert.match(bytes, /Report title, edited in code/, 'code edit is what was saved')
+    assert.match(bytes, /Edited visually/)
     assert.match(bytes, /function counter\(\)/)
-    assert.match(bytes, /Edited visually/, 'edited body survives save')
-    await mkdir(resolve(root, 'e2e', 'screenshots', 'knowledge-html'), { recursive: true })
-    await page.screenshot({ path: screenshot })
+    // The listing catches up with the save, and the editor that made it is not reloaded.
+    await page.getByText(`Version ${saved.latestVersion.versionNumber}`, { exact: true }).waitFor()
+    assert.equal(await page.locator('.cm-content').getAttribute('data-opened'), 'once', 'a save keeps the editor')
+    await page.screenshot({ path: join(shots, 'pane-after-save.png') })
     await withDocumentMcpWriter(apiUrl, call, mcp =>
-      verifyRemoteWindow({ browser, adminUrl, call, token, space, html, saved, bytes, mcp }))
+      verifyRemoteWindow({ browser, adminUrl, call, token, space, html, saved, mcp }))
+    await verifyTwoPeople({ browser, ownerToken: token, projectId: project.id, shots, spaceId: space.id })
+    await page.reload({ waitUntil: 'commit' })
+    await detail.locator('h1').waitFor({ timeout: 180_000 })
+    await verifyChatBesideFile({ call, html, page, shots })
+    // Asking the designer needs a model that answers; nothing above does.
+    if (process.env.NESSIE_MODEL_BASE_URL) {
+      const download = async versionId => (await fetch(
+        `${apiUrl}/api/knowledge-base/pages/${html.id}/versions/${versionId}/download`,
+        { headers: { authorization: `Bearer ${token}` } })).text()
+      await verifyAgentEdit({ call, download, html, page, shots })
+    }
+    await verifyChatOnPhone({ page, shots })
     console.log('knowledge-html e2e: passed')
   } finally {
     await browser?.close()

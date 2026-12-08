@@ -28,6 +28,7 @@ import { Icon } from '../../../primitives/icons'
 import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 import { SupplierTabs } from '../payables/SupplierTabs'
 import { PayableWorkspace } from '../payables/PayableWorkspace'
+import { usePendingReceiptReviews } from '../employee/useEmployeeFinance'
 import { CashLabelFilters } from './CashLabelFilters'
 
 function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?: string }) {
@@ -50,6 +51,7 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
   })
   const open = useOpenRoute()
   const data = query.data
+  const pendingReviews = usePendingReceiptReviews(area === 'receipts' && Boolean(data?.write))
   const model = data && cashWorkspaceModel(data, i18n.language, t)
   const account = data?.selectedAccount
   const accountModel = account && cashAccountModel(account, Boolean(data?.write), i18n.language, t, until || undefined)
@@ -73,7 +75,8 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
     id: 'bankConnections', label: t('bankSettings.tabs.banks'), priority: 82,
     onSelect: () => { if (query.canUse()) void open(financeSettingsPath('banks')) },
   })
-  if (area === 'receipts' && data?.write) headerActions.push({ id: 'employee-review', label: t('employee.queue'),
+  if (area === 'receipts' && data?.write) headerActions.push({ id: 'employee-review', label: pendingReviews.data === undefined
+    ? t('employee.queue') : `${t('employee.queue')} (${pendingReviews.data.toLocaleString(i18n.language)})`,
     priority: 70, onSelect: () => { if (query.canUse()) void open('/finance/live/cash/receipts?tab=review') } })
   if (area === 'transactions' && data && !accountId) headerActions.push({
     id: 'templates', label: cashAreaLabel('templates', t), priority: 80,

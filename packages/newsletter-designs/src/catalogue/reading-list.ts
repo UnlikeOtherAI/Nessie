@@ -1,4 +1,4 @@
-import { defineNewsletterDesign, type NewsletterAuthoredCardInput, type NewsletterStockSlot } from '@nessie/schemas'
+import { defineNewsletterDesign, type NewsletterAuthoredCardInput, type NewsletterStockSlot } from '@nessie/schemas/newsletter-design'
 
 /**
  * A curated list: a centred introduction from whoever chose it, then six

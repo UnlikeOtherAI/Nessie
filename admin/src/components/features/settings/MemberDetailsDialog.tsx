@@ -26,6 +26,7 @@ import { memberDisplayName } from '../../../lib/member-display-name'
 import { LocalInferenceEnablement } from '../local-inference/LocalInferenceEnablement'
 import { Notice } from '../../primitives/Notice'
 import { SupervisionPanel } from '../supervision/SupervisionPanel'
+import { SectionAccessMatrix } from './SectionAccessMatrix'
 import { MemberAgentRulesPanels } from '../member-rules/MemberAgentRulesPanels'
 
 type MemberDetailsDialogProps = {
@@ -215,6 +216,9 @@ export const MemberDetailsDialog = ({
             {t('members.details.ownsOrganization')}
           </p>
         )}
+        {open && scope === 'team' && member?.status === 'ACTIVE' && teamId && teamId === me?.context.teamId
+          && me.context.teamInterface !== 'family' && permissions?.addMember === true
+          ? <SectionAccessMatrix teamId={teamId} subject={member.uoaSub} key={member.uoaSub} /> : null}
         {scope === 'organization' ? (
           <div className="space-y-3">
             <p className="text-sm font-medium text-[color:var(--tx)]">{t('members.details.teamAccess')}</p>

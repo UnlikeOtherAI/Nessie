@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Pick dates and review figures in Finance",
+  "changes": [
+    "Tap a date in Finance to open its calendar. Date, month and time fields take up only the space they need.",
+    "Scan aligned invoice amounts, read receipt details on a phone and open reconciliation checks directly from the Month end list.",
+    "When a bookkeeper returns an expense receipt, your correction survives a reload and reaches the bookkeeper when you resend it."
+  ]
+}

@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 import { chromium } from 'playwright-core'
 import { resolveAdminPort } from '../../../scripts/dev-ports.mjs'
+import { chooseHtmlView, htmlCode, interactiveSwitch } from '../knowledge-html/workbench.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const evidence = process.env.DOCUMENT_AGENTS_EVIDENCE_DIR
@@ -134,42 +135,56 @@ try {
     await page.goto(`${origin}/documents/${spaceId}/${pageId}?documentKind=file&filename=Original.html`)
     const htmlPreview = page.frameLocator('[data-testid="html-file-detail"]')
     await htmlPreview.getByRole('heading', { name: 'Original HTML' }).waitFor()
-    await page.getByRole('button', { name: 'Edit HTML', exact: true }).click()
-    await htmlPreview.locator('body').fill('Unfinished human edit')
+    // What a person types saves by itself; until it has, the page tools leave the file alone.
+    const uploaded = async (test, what) => {
+      for (let attempt = 0; attempt < 60; attempt += 1) {
+        if (uploads.length && test(uploads.at(-1).toString('utf8'))) {
+          // The save has landed once the workbench no longer holds typing back from the page tools.
+          await page.waitForFunction(() => !document.querySelector('[data-nessie-document-editing]'))
+          return uploads.at(-1).toString('utf8')
+        }
+        await page.waitForTimeout(100)
+      }
+      throw new Error(`never uploaded: ${what}`)
+    }
+    await page.getByRole('button', { name: 'Edit text', exact: true }).click()
+    await htmlPreview.locator('h1').fill('Human heading')
     assert.equal((await execute('document_file_read', { encoding: 'utf8' })).value.reason, 'document_edit_in_progress')
-    await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+    await page.getByRole('button', { name: 'Edit text', exact: true }).click()
+    assert.match(await uploaded(text => text.includes('Human heading'), 'the text typed on the page'),
+      /content="Original author"/, 'a page edit keeps the head')
     const html = await execute('document_file_read', { encoding: 'utf8' })
-    const editedHtml = html.value.data.replace('Original HTML', 'Edited HTML')
+    assert.ok(html.value.data, JSON.stringify(html))
+    const editedHtml = html.value.data.replace('Human heading', 'Edited HTML')
     const htmlUpload = await execute('document_file_stage', { observation: html.value.observation, offset: 0,
       totalBytes: Buffer.byteLength(editedHtml), encoding: 'utf8', data: editedHtml })
     assert.equal((await execute('document_file_save', { observation: html.value.observation,
       upload: htmlUpload.value.upload })).value.persisted, true)
     await htmlPreview.getByRole('heading', { name: 'Edited HTML' }).waitFor()
     assert.ok(uploads.at(-1).toString('utf8').includes('content="Original author"'))
-    await page.getByRole('button', { name: 'Interactive preview' }).click()
+    await interactiveSwitch(page).click()
     const prototype = page.frameLocator('[data-testid="interactive-html-preview"]').frameLocator('iframe')
     await prototype.getByRole('heading', { name: 'Edited HTML' }).waitFor()
-    await page.getByRole('button', { name: 'Edit HTML source' }).click()
-    const draft = page.getByRole('textbox', { name: 'Edit HTML source' })
+    await chooseHtmlView(page, 'split')
+    const draft = htmlCode(page)
     const prototypeHtml = '<!doctype html><button>Start</button><script>document.querySelector("button").onclick = event => event.target.textContent = "Running"</script>'
     await draft.fill(prototypeHtml)
+    assert.equal((await execute('document_file_read', { encoding: 'utf8' })).value.reason, 'document_edit_in_progress')
     await prototype.getByRole('button', { name: 'Start' }).click()
     await prototype.getByRole('button', { name: 'Running' }).waitFor()
     await page.screenshot({ path: resolve(evidence, `html-edited-${width}.png`), fullPage: true })
     assert.equal(await prototype.locator('body').evaluate(() => window.origin), 'null')
-    assert.equal((await execute('document_file_read', { encoding: 'utf8' })).value.reason, 'document_edit_in_progress')
-    await page.getByRole('button', { name: 'Save version' }).click()
-    await draft.waitFor({ state: 'detached' })
-    await prototype.getByRole('button', { name: 'Start' }).waitFor()
-    assert.equal(uploads.at(-1).toString('utf8'), prototypeHtml)
-    await page.getByRole('button', { name: 'Edit HTML source' }).click()
-    await draft.fill(prototypeHtml.replace('Start', 'Draft'))
+    await uploaded(text => text === prototypeHtml, 'the code')
+    // A save reloads nothing: the running prototype keeps the state it was in,
+    // the editor stays open, and the next edit builds on the saved version.
+    assert.equal(await prototype.getByRole('button', { name: 'Running' }).count(), 1)
+    // Somebody saves first: the person's words meet theirs, so the person's stand and go on top of their version.
     conflictNextUpload = true
-    await page.getByRole('button', { name: 'Save version' }).click()
-    await page.getByText('HTML could not be saved.').waitFor()
-    assert.ok((await draft.inputValue()).includes('Draft'))
-    await page.getByRole('button', { name: 'Cancel', exact: true }).click()
-    await prototype.getByText('Concurrent edit').waitFor()
+    await draft.fill(prototypeHtml.replace('Start', 'Draft'))
+    await prototype.getByRole('button', { name: 'Draft' }).waitFor()
+    await uploaded(text => text.includes('<button>Draft</button>'), 'the typing, on top of the concurrent version')
+    assert.equal(conflictNextUpload, false, 'the first save met the concurrent version')
+    assert.ok((await draft.innerText()).includes('Draft'))
     await page.goto(`${origin}/documents/${spaceId}/${pageId}?documentKind=package`)
     await page.getByTestId('wireframe-preview').waitFor()
     const inventory = await execute('document_package_read')
@@ -187,8 +202,8 @@ try {
     assert.deepEqual(errors, [])
     receipts.push({ width, originalFileSavedThroughUpload: true, crossOriginFilenamePreserved: true,
       sourceConflictRefused: true,
-      htmlHeadPreserved: true, pendingHtmlDraftProtected: true,
-      concurrentServerEditPreservedAndRecoverySaved: true,
+      htmlHeadPreserved: true, unsavedHtmlTypingProtected: true,
+      concurrentHtmlSaveAnsweredBySavingOnTop: true,
       packageEditedThroughOwner: true, actualPreviewUpdated: true, teamRetirementClearedDocument: true })
     await context.close()
   }

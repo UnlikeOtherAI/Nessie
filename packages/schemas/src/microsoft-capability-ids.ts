@@ -12,6 +12,8 @@ import { z } from 'zod'
 
 export const MicrosoftCapabilityIdSchema = z.enum([
   'mail.read',
+  'mail.write',
+  'mail.send',
   'calendar.read',
   'calendar.write',
   'teams.teams.read',

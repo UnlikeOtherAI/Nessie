@@ -9,11 +9,12 @@ import { knowledgeKeys } from './keys'
 const ConversationSchema = z.object({
   agentId: z.string().uuid(), channelId: z.string().uuid(), threadId: z.string().uuid(),
 })
-export const useWireframeConversation = (pageId: string) => {
+/** The person's own conversation with the designer about this wireframe package or HTML file. */
+export const useDesignConversation = (pageId: string) => {
   const api = useApiClient()
-  return useQuery({ queryKey: knowledgeKeys.packageConversation(pageId), retry: false, staleTime: 60_000,
+  return useQuery({ queryKey: knowledgeKeys.designConversation(pageId), retry: false, staleTime: 60_000,
     queryFn: async () => {
-      const conversation = await api.post(`/api/knowledge-base/pages/${pageId}/package/conversation`, {}, undefined,
+      const conversation = await api.post(`/api/knowledge-base/pages/${pageId}/design-conversation`, {}, undefined,
         ConversationSchema)
       const entry = await api.get(`/api/channels/${conversation.channelId}`, ChannelDirectoryEntrySchema)
       if (entry.access !== 'full') throw new Error('The editing conversation is unavailable')

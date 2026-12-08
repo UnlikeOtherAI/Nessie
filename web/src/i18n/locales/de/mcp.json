@@ -402,7 +402,11 @@
         "codingSessionsExecute": "Coding-Arbeiten starten und steuern, behaltene Importe anfordern und Importfreigaben widerrufen, sofern gestattet. Coding-Arbeiten können Dateien verändern oder Befehle ausführen. Das Lesen des Verlaufs erfordert eine eigene Berechtigung.",
         "financeRead": "Die Finanzdaten, Berichte und Währungsumrechnungs-Vorschauen des ausgewählten Teams innerhalb deiner Berechtigungen lesen. Kundendaten erfordern zusätzlich „Kunden lesen“. Bank-CSV-Dateien in der Vorschau anzeigen, passende Belege finden und gespeicherte Berichte herunterladen.",
         "financeWrite": "Finanzeinträge vorbereiten sowie Berichtseinstellungen, Exporte und Rechnungsentwürfe speichern. Kontoauszüge importiert und Finanzvorgänge genehmigt weiterhin eine Person.",
-        "mailRead": "Suchen Sie in Postfächern, die Sie freigeben oder die durch die Kontozugriffseinstellung verfügbar gemacht wird, und lesen Sie dort laufend eingehende Nachrichten."
+        "mailRead": "Suchen Sie in Postfächern, die Sie freigeben oder die durch die Kontozugriffseinstellung verfügbar gemacht wird, und lesen Sie dort laufend eingehende Nachrichten.",
+        "mailWrite": "E-Mails in diesen Postfächern ordnen, Entwürfe anlegen und Aktionen zu einer E-Mail ausführen",
+        "mailSend": "Aus diesen Postfächern ohne Nachfrage senden. Jede E-Mail lässt sich 15 Sekunden zurückholen",
+        "channelsRead": "Ihre Ungelesen-Übersicht, Threads, Kanäle und Direktnachrichten",
+        "channelsWrite": "Unterhaltungen als gelesen markieren und in Ihrem Namen schreiben"
       },
       "missingScope": "Ein Aufruf ohne den nötigen Scope kommt als Werkzeugergebnis zurück, das den anzufragenden Scope nennt, nicht als Transportfehler, damit das Modell etwas Nützliches melden kann, statt gegen eine Wand zu laufen.",
       "trackers": "Für externe Tracker gibt es keine eigene Werkzeugfamilie. Ein Board ist ein Board, egal ob seine Aufgaben in Nessie entstehen oder aus Linear, Jira, GitHub oder Trello gespiegelt werden; daher deckt ein Werkzeugsatz beides ab, und jede Aufgabe sagt, woher sie stammt. Der Unterschied liegt im Schreiben: Ein Board, das aus einer nur lesbaren Quelle gespiegelt wird, lehnt einen Schreibvorgang mit Worten ab und sagt dem Agenten, dass das andere System das Ticket besitzt und ein Wiederholen nichts hilft."

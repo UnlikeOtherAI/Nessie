@@ -1,5 +1,4 @@
 import { prepareMailPresentation, recordPrivateMailRead } from './mail-presentation-access.js'
-import { Readable } from 'node:stream'
 
 import {
   getGmailAttachment,
@@ -11,12 +10,12 @@ import {
   trashGmailThread,
   type GmailMessageDetail,
 } from '@nessie/comms-google'
-import { attributionFromActorContext } from '@nessie/runtime'
 import { z } from 'zod'
 
-import { FETCHED_FILE_MAX_BYTES, fileServiceFor } from '../file-service.js'
+import { FETCHED_FILE_MAX_BYTES } from '../file-service.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { googleFetch } from './google-fetch.js'
+import { saveMailAttachmentToFileOrDocs, SaveToDocsSchema } from './mail-attachment-save.js'
 import {
   loadGoogleCredential,
   recordGoogleRead,
@@ -68,6 +67,11 @@ const OrganiseSchema = z.object({
 const AttachmentSchema = z.object({
   messageId: z.string().min(1),
   attachmentId: z.string().min(1),
+}).strict()
+
+const AttachmentSaveSchema = AttachmentSchema.extend({
+  accountId: z.string().uuid().optional(),
+  saveToDocs: SaveToDocsSchema.optional(),
 }).strict()
 
 const ContactsSchema = z.object({ query: z.string().min(1).max(200) }).strict()
@@ -257,9 +261,14 @@ export const runGmailAttachmentSaveTool = async (
   input: Record<string, unknown>,
   dependencies: GmailAttachmentSaveDependencies = {},
 ): Promise<ToolExecutionResult> => {
-  const args = AttachmentSchema.parse(input)
+  const args = AttachmentSaveSchema.parse(input)
   const userId = resolveGoogleActingUserId(context)
-  const credential = await (dependencies.credentialFor ?? credentialFor)(context, 'gmail.read', userId)
+  const credential = await (dependencies.credentialFor ?? credentialFor)(
+    context,
+    'gmail.read',
+    userId,
+    args.accountId,
+  )
   recordPrivateMailRead(context, credential.ownerUserId)
   const accessToken = credential.credential.accessToken
 
@@ -269,7 +278,8 @@ export const runGmailAttachmentSaveTool = async (
   let bytes: Buffer
   try {
     bytes = await (dependencies.getGmailAttachment ?? getGmailAttachment)(googleFetch, accessToken, {
-      ...args,
+      attachmentId: args.attachmentId,
+      messageId: args.messageId,
       maxBytes: FETCHED_FILE_MAX_BYTES,
     })
   } catch (error) {
@@ -279,31 +289,17 @@ export const runGmailAttachmentSaveTool = async (
   const part = named ?? listedPartOfSize(message.attachments, bytes.byteLength)
 
   await prepareMailPresentation(context, { accountId: credential.id, mode: 'account', source: 'gmail' })
-  const { attachment } = await fileServiceFor(context.prisma).store({
-    attribution: attributionFromActorContext(context.actorContext),
-    body: Readable.from(bytes),
+  return saveMailAttachmentToFileOrDocs(context, {
+    bytes,
+    contentType: part.mimeType || 'application/octet-stream',
     filename: part.filename,
-    mime: part.mimeType || 'application/octet-stream',
-    organizationId: context.channel.organizationId,
-    uploaderId: credential.ownerUserId,
-  })
-  return {
-    connectorUsage: {
-      calls: 1,
-      connectorType: 'storage',
-      metadata: { attachmentId: attachment.id, source: 'worker.gmail_attachment_save' },
-      operation: 'upload',
-      target: 'attachment',
-      unitType: 'bytes',
-      units: Number(attachment.sizeBytes),
-    },
     inputSummary: `messageId=${args.messageId}`,
-    outputPreview: [
-      `Saved ${attachment.filename} (${attachment.mime}, ${attachment.sizeBytes} bytes) from the mailbox.`,
-      `attachment id=${attachment.id} — read it with attachment_read, or send it with send_message attachmentIds.`,
-    ].join('\n'),
+    isPersonalMail: true,
+    ownerUserId: credential.ownerUserId,
+    saveToDocs: args.saveToDocs,
+    sourceTag: 'worker.gmail_attachment_save',
     toolName: 'gmail_attachment_save',
-  }
+  })
 }
 
 export const runContactsSearchTool = async (

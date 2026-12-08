@@ -3,39 +3,49 @@
     "title": "Datori di lavoro e reparti",
     "text": [
       "In Amministrazione › Finanza apri <strong>Datori di lavoro e reparti</strong>. Scegli il paese prima di inserire i dati legali e il giorno di pagamento. Aggiungi i reparti con i loro codici di costo. In <strong>Paghe</strong> imposta la decorrenza delle modifiche e indica se deve approvare una seconda persona. Ogni elaborazione mantiene la sua regola di approvazione.",
-      "In Amministrazione › Finanza › Accesso, un amministratore della piattaforma può assegnare un ruolo per le paghe a un membro del team. Per chi approva, seleziona i singoli reparti oppure tutti i reparti. Per rimuovere l’assegnazione, seleziona la voce senza ruolo e salva."
+      "In Amministrazione › Finanza › Accesso, seleziona un membro del team e spunta i suoi ruoli per le paghe. Un amministratore del team autorizzato a delegarli o un amministratore della piattaforma può salvare l’assegnazione. Per le approvazioni, scegli singoli reparti o tutti i reparti. Per rimuovere un ruolo, deselezionalo e salva.",
+      "Un <strong>Responsabile paghe</strong> prepara le elaborazioni. Un <strong>Approvatore paghe</strong> esamina i reparti a cui è assegnato. Se necessario, assegna entrambi i ruoli e concede autorizzazioni separate per attività come l’esportazione delle paghe. Se sei l’unico amministratore del team, seleziona <strong>Te stesso</strong> in Amministrazione › Finanza › Accesso › Ruoli per le paghe. Scegli <strong>Responsabile paghe</strong> per preparare un’elaborazione paghe e <strong>Configurazione paghe</strong> per configurare i datori di lavoro e le preferenze di approvazione. Per approvare personalmente l’elaborazione, seleziona anche <strong>Approvatore paghe</strong> e scegli <strong>Salva ruolo</strong>. Prima di avviarla, apri Impostazioni finanziarie › Paghe › Approvazione e disattiva <strong>Deve approvare una seconda persona</strong>. Vedere la sezione Finanza non dà accesso agli stipendi."
     ]
   },
   "financePayrollTime": {
     "title": "Registra ore e assenze",
     "text": [
       "In <strong>Finanza › Paghe › Ore e assenze</strong>, seleziona un periodo di paga e una persona. Registra le ore o i permessi per ciascun giorno. Controlla e approva le voci prima di usarle nelle paghe.",
-      "Per registrare le tue ore di lavoro, apri <strong>Finanza › Le mie buste paga e spese › Ore e assenze</strong>."
+      "Per registrare le tue ore di lavoro, apri <strong>Finanza › Le mie buste paga e spese › Ore e assenze</strong>.",
+      "Scegli <strong>Importa ore</strong> e incolla le righe o carica un file. Associa matricola, data e ore. Assegna alle colonne delle ore aggiuntive il nome della tariffa concordata. Verifica le righe e importa. Nella cronologia delle paghe puoi scaricare il file originale e annullare un’importazione ancora invariata. Per impostare una tariffa, apri il contratto e scegli <strong>Tariffe orarie e presenze</strong>."
     ]
   },
   "financePayrollImport": {
     "title": "Importa personale o importi",
     "text": [
-      "In <strong>Personale a libro paga</strong>, scegli <strong>Importa personale</strong>. Per gli importi del tuo fornitore di paghe, apri un’elaborazione in bozza e scegli <strong>Importa importi</strong>. Corrispondi le colonne, controlla le righe e applica l’importazione."
+      "In <strong>Personale a libro paga</strong>, scegli <strong>Importa personale</strong>. Per gli importi del tuo fornitore di paghe, apri un’elaborazione in bozza e scegli <strong>Importa importi</strong>. Corrispondi le colonne, controlla le righe e applica l’importazione.",
+      "Apri <strong>Personale a libro paga › Importa personale › Importazioni precedenti</strong> per trovare il file originale o annullare un’importazione di personale i cui record non sono ancora stati utilizzati. Dopo l’importazione, apri la persona importata per collegarla a un membro del team selezionato. Per modificare il collegamento in seguito, apri il suo <strong>Retribuzione e contratto</strong> e scegli <strong>Cambia membro del team</strong>.",
+      "Quando esamini una riga di importazione che crea una nuova persona, puoi selezionare un membro del team attuale per collegare il loro accesso."
     ]
   },
   "financePayrollPayslips": {
     "title": "Trova le tue buste paga",
     "text": [
-      "In <strong>Finanza › Le mie buste paga e spese › Buste paga</strong>, conferma la tua identità per vedere e scaricare le buste paga emesse."
+      "In <strong>Finanza › Le mie buste paga e spese › Buste paga</strong>, conferma la tua identità per vedere e scaricare le buste paga emesse.",
+      "Il personale delle paghe autorizzato può aprire le buste paga emesse dall’elaborazione conclusa e confermare la propria identità quando gli viene richiesto."
     ]
   },
   "financePayroll": {
     "title": "Elaborare le paghe",
     "steps": [
-      "In Finanza apri Personale a libro paga. Aggiungi la matricola e le condizioni contrattuali con la data di decorrenza.",
+      "In Finanza apri Personale a libro paga. Aggiungi la matricola e le condizioni contrattuali con la data di decorrenza. Quando aggiungi qualcuno alla paghe, inserisci il nome così come dovrebbe apparire sulle buste paga. Collegare il loro accesso è facoltativo. Puoi correggere il nome in seguito indicando un motivo. Le buste paga emesse mantengono il nome con cui sono state emesse.",
       "In Paghe, scegli <strong>Avvia un’elaborazione</strong> e seleziona il datore di lavoro. Controlla le date settimanali o mensili suggerite e, se necessario, modifica il periodo e il <strong>Giorno di paga</strong> effettivo. Per le paghe del Regno Unito, verifica la distinta <strong>Data di pagamento ai fini fiscali nel Regno Unito</strong> utilizzata per il PAYE. Se necessario, modifica la data per il PAYE.",
       "Apri la scheda di ciascuna persona per controllare competenze, trattenute e contributi a carico del datore di lavoro. Quando inserisci importi a mano, indica la fonte. Per utilizzare una voce ricorrente già configurata, scegli <strong>Aggiungi una voce ricorrente</strong>, seleziona la voce e inserisci il relativo importo.",
       "Apri <strong>Che cosa è cambiato</strong> per confrontare il netto in busta con l’elaborazione precedente conclusa per lo stesso datore di lavoro e la stessa valuta. Apri <strong>Totali</strong> per i subtotali per reparto. La revisione comprende solo le persone e i totali a cui puoi accedere.",
+      "Prima dell’approvazione, includi tutte le persone ammissibili all’elaborazione o registra un motivo per ciascuna esclusione. Quando escludi qualcuno da un'elaborazione, indica se non spetta loro alcun pagamento per il periodo o se verranno pagati più tardi, e aggiungi una nota.",
       "Segui la regola di approvazione dell’elaborazione. Concludi l’elaborazione per emettere le buste paga. Per correggere un’elaborazione conclusa, aprila e crea una rettifica per la differenza."
     ],
     "after": [
-      "Utilizza il tuo fornitore di servizi retributivi o la tua procedura di presentazione abituale per trasmettere le dichiarazioni."
+      "Apri <strong>Da verificare</strong> nella pagina Paghe per trovare le elaborazioni che puoi approvare o concludere. Se un’elaborazione richiede un secondo approvatore, chiedi a un’altra persona con il ruolo di approvazione paghe di esaminarla.",
+      "Per una paga rinviata, apri da <strong>Da verificare</strong> l’elaborazione successiva relativa al periodo originale. Controlla i cedolini già emessi per date sovrapposte e le relative rettifiche. Scegli <strong>Inserisci la retribuzione residua</strong> o <strong>Conferma che i cedolini coprono tutta la retribuzione</strong> e indica il motivo. Completa l’elaborazione per rimuovere il promemoria.",
+      "Per correggere condizioni precedenti, apri il <strong>Retribuzione e contratto</strong> della persona e scegli <strong>Correggi un errore</strong>. Seleziona la versione, inserisci i dati corretti e indica un motivo. Esamina le elaborazioni bloccate ivi elencate. Per un’elaborazione conclusa, scegli <strong>Prepara la correzione</strong> per aprire una bozza relativa alla differenza.",
+      "Dopo aver pagato fuori da Nessie, apri <strong>Pagamenti</strong> nell’elaborazione conclusa e scegli <strong>Contrassegna come pagato</strong>. Deseleziona chi non hai ancora pagato. Inserisci la data e un nome per il conto usato. Aggiungi il riferimento del pagamento, se disponibile, e salva. Per annullare la registrazione, indica il motivo. La registrazione originale resta nella cronologia dei pagamenti. Per la data del pagamento vale il fuso orario dei rendiconti del libro contabile. Fino alla configurazione si usa UTC.",
+      "Per i 27 paesi dell’UE e il Regno Unito, esporta i documenti di lavoro per il commercialista. Se l’esportazione include il tuo stipendio, conferma la tua identità. Utilizza il tuo fornitore di servizi retributivi o la tua procedura di presentazione abituale per trasmettere le dichiarazioni."
     ]
   },
   "teamFinance": {
@@ -44,6 +54,7 @@
       "Seleziona il tuo team e apri <strong>Finanze</strong> nella navigazione principale. Ogni team ha i propri registri. I tuoi permessi nel team determinano cosa puoi vedere e modificare.",
       "Apri Accesso nelle impostazioni di Finanze. Un amministratore autorizzato del team può assegnare a un membro il ruolo di lettore del libro di cassa o di contabile.",
       "Apri i filtri accanto al titolo dell’elenco per cercare o restringere i risultati. Il numero sull’icona indica quanti filtri sono attivi.",
+      "Tocca o fai clic sul campo della data per aprire il calendario. Scegli un giorno per una data precisa o un mese se il campo richiede il mese.",
       "Durante la configurazione, scegli <strong>Vedi un esempio</strong> per consultare dati fittizi. Nel libro di cassa del team registri il denaro già movimentato. Anche una registrazione di trasferimento documenta solo il movimento nei tuoi registri.",
       "Se un programma collegato chiede di modificare la titolarità dei libri in Xero, apri <strong>App</strong> › <strong>Xero</strong> › <strong>Panoramica</strong>. Seleziona la connessione del team e verifica l’organizzazione Xero, quindi conferma o rifiuta la richiesta. La finanza di Nessie funziona anche senza Xero."
     ],
@@ -53,6 +64,7 @@
       "<financePayrollTime>Registra ore e assenze</financePayrollTime>",
       "<financePayrollImport>Importa personale o importi</financePayrollImport>",
       "<financePayrollPayslips>Trova le tue buste paga</financePayrollPayslips>",
+      "<financePayrollDetails>Controlla i tuoi dati di paga</financePayrollDetails>",
       "<financeClientBalance>Controlla il saldo di un cliente</financeClientBalance>",
       "<financeAccounts>Verifica conti e correggi i movimenti</financeAccounts>",
       "<financeCategories>Classificare le transazioni e assegnare tag</financeCategories>",
@@ -90,7 +102,7 @@
     "title": "Archivia e registra un giustificativo di spesa",
     "steps": [
       "Filtra le ricevute per stato. In Transazioni, applica un intervallo di date per aggiornare l’elenco.",
-      "In Finanze › Le mie buste paga e spese aggiungi una ricevuta, indica chi ha pagato e inviala alla contabilità. Qui puoi seguirne lo stato. In Ricevute da verificare il contabile può accettarla o restituirla indicando il motivo. Per scaricare una busta paga emessa, apri Buste paga e conferma la tua identità.",
+      "In Finanze › Le mie buste paga e spese aggiungi una ricevuta, indica chi ha pagato e inviala alla contabilità. Qui puoi seguirne lo stato. In Ricevute da verificare il contabile può accettarla o restituirla indicando il motivo. Per scaricare una busta paga emessa, apri Buste paga e conferma la tua identità. La sezione Ricevute indica quante ricevute dei dipendenti sono da verificare. Dopo averne accettata una, puoi aprirla nel registro di cassa. Dopo il reinvio di una ricevuta restituita, tu e il contabile potete aprire <strong>Invii precedenti</strong> nel dettaglio della ricevuta per vedere i dati precedenti e il motivo della restituzione. Il file originale rimane allegato.",
       "Apri <strong>Finanze</strong> › <strong>Ricevute</strong>. Se necessario aggiungi il fornitore, quindi scegli <strong>Aggiungi giustificativo</strong> e allega l'originale in XML, PDF, JPEG o PNG, fino a 10 MiB. Inserisci importo e valuta indicati sul giustificativo. Puoi chiedere un suggerimento anche quando aggiungi la ricevuta. Puoi anche fotografare la ricevuta con il telefono. Prima di salvarla, verifica nell’anteprima che la data e il totale siano leggibili. Scegli Leggi i dati della ricevuta per compilare esercente, data, valuta, totale e IVA indicata. Prima di salvare, verifica i valori e completa i dati mancanti.",
       "Apri il giustificativo salvato e scegli <strong>Registra spesa</strong>. Seleziona un conto attivo nella valuta del giustificativo e inserisci la data effettiva del pagamento. Puoi scaricare l'originale dal giustificativo.",
       "Per correggere un giustificativo già registrato, rimuovi prima dal relativo movimento eventuali abbinamenti con l'estratto conto. Apri il giustificativo, scegli <strong>Annulla ricevuta</strong> e indica motivo e data della correzione. L'originale e la correzione restano in <strong>Cronologia della ricevuta</strong>.",
@@ -173,7 +185,8 @@
     ],
     "after": [
       "L'esportazione include i dettagli degli estratti conto bancari che terminano nel periodo selezionato e i collegamenti ai relativi originali. Comprende i crediti e le fatture dei fornitori fino alla data di fine, quando disponibili. L'esportazione elenca le sezioni che non è stato possibile includere. Per scaricare un'esportazione salvata con i crediti è necessario avere accesso a tali registrazioni.",
-      "Per un team con crediti registrati, è possibile congelare un'esportazione prima di aggiungere un conto di cassa. Sono necessarie le autorizzazioni per visualizzare e creare registrazioni di cassa e per leggere i crediti del team."
+      "Per un team con crediti registrati, è possibile congelare un'esportazione prima di aggiungere un conto di cassa. Sono necessarie le autorizzazioni per visualizzare e creare registrazioni di cassa e per leggere i crediti del team.",
+      "In <strong>Chiusura mensile</strong>, gli esportatori autorizzati possono scaricare uno ZIP delle paghe separatamente. I file delle paghe includono i totali per voce di paga, l’elenco pagamenti e le buste paga. Se hai anche l’accesso all’esportazione dei dati di cassa, puoi scegliere di includere le paghe nello ZIP di cassa. In un’elaborazione conclusa, Scarica per il commercialista salva un CSV con le voci di paga e le eventuali persone escluse, insieme alle loro note."
     ]
   },
   "financeAccountingStatements": {
@@ -232,7 +245,7 @@
   "where": {
     "title": "Dove trovarlo",
     "items": [
-      "Premi <strong>Clienti</strong> nella navigazione principale. Si apre sulla <strong>Dashboard</strong>.",
+      "Sul computer, apri <strong>Clienti</strong> per vedere la <strong>Panoramica</strong>. Su iPhone, tocca <strong>Clienti</strong> nella barra dei pannelli o sotto <strong>Altro</strong>, poi scegli una pagina dal menu.",
       "Apri <strong>Calendari</strong>, subito sopra <strong>Posta in uscita</strong>. La sezione è chiusa per impostazione predefinita e ricorda la tua scelta su questo dispositivo.",
       "Il menu Clienti ha <strong>Posta in arrivo</strong> con <strong>Tutte</strong>, <strong>Mie</strong> e <strong>Non assegnate</strong>, poi una riga per canale sotto <strong>Account</strong> e una per fase sotto <strong>Ciclo di vita</strong>. I tuoi canali personali sono contrassegnati con <strong>Solo tu</strong>, e il + accanto a <strong>Posta in arrivo</strong> apre <strong>Aggiungi canale</strong>.",
       "<strong>Attività</strong>, in cima al menu, elenca i seguiti che il tuo team deve fare.",
@@ -330,7 +343,7 @@
   "email": {
     "title": "Scrivere un’email",
     "text": [
-      "<strong>Inserisci</strong> è disponibile in <strong>Clienti</strong> › <strong>Nuova email</strong>, in una bozza nella <strong>Posta in uscita</strong>, in un’email aperta con <strong>Scrivi una bozza con l’IA</strong>, oppure quando scrivi in <strong>Posta</strong> da una casella collegata. Le bozze Gmail usano testo semplice."
+      "<strong>Inserisci</strong> è disponibile in <strong>Clienti</strong> › <strong>Nuova email</strong>, in una bozza nella <strong>Posta in uscita</strong>, in un’email aperta con <strong>Scrivi una bozza con l’IA</strong>, oppure quando scrivi in <strong>Posta in arrivo</strong> da una casella collegata."
     ],
     "steps": [
       "Scrivi il messaggio. La barra degli strumenti aggiunge grassetto, corsivo, titoli, elenchi, citazioni e link.",
@@ -362,7 +375,7 @@
   "tasks": {
     "title": "Tenere traccia dei seguiti in Attività",
     "text": [
-      "<strong>Attività</strong> elenca le azioni che il tuo team ha promesso a un cliente: richiamare venerdì, inviare il preventivo. Aggiungine una dalla scheda di una persona o di un’azienda con <strong>Prossimi passi</strong> o <strong>Aggiungi seguito</strong>. Filtra per <strong>Assegnato a</strong> e <strong>Mostra</strong> — <strong>Aperte</strong>, <strong>Scadute</strong> o <strong>Cronologia</strong> — e apri un’attività per <strong>Segna come fatta</strong>, scegliere una nuova data o impostare un promemoria."
+      "<strong>Attività</strong> elenca le azioni che il tuo team ha promesso a un cliente: richiamare venerdì, inviare il preventivo. Aggiungine una dalla scheda di una persona o di un’azienda con <strong>Prossimi passi</strong> o <strong>Aggiungi seguito</strong>. Filtra per <strong>Assegnato a</strong> e <strong>Mostra</strong> — <strong>Aperte</strong>, <strong>Scadute</strong> o <strong>Cronologia</strong> — e apri un’attività per <strong>Segna come fatta</strong>, scegliere una nuova data o impostare un promemoria. Su iPhone, trascina verso il basso l’elenco delle attività per aggiornarlo."
     ]
   },
   "tickets": {
@@ -461,6 +474,13 @@
     "text": [
       "Apri <strong>Amministrazione › Impostazioni finanziarie › Configurazione della contabilità</strong> e scegli la valuta e la prima data contabile. Aggiungi qui i conti. In <strong>Finanza › Libro mastro</strong>, registra i saldi di apertura a quella data. Controlla i documenti e i tassi di cambio prima di contabilizzare. Dopo il controllo chiudi il periodo e registra eventuali storni in un periodo aperto.",
       "Esamina le proposte dei programmi nel libro mastro. Controlla i documenti non contabilizzati prima della chiusura e registra le rettifiche successive in un periodo aperto."
+    ]
+  },
+  "financePayrollDetails": {
+    "title": "Controlla i tuoi dati di paga",
+    "text": [
+      "In <strong>Finanza › Le mie buste paga e spese › I miei dati</strong>, conferma la tua identità per vedere i tuoi dati di paga attuali. Scegli <strong>Segnala una modifica all’ufficio paghe</strong>, seleziona una categoria e invia la richiesta. Controlla l’esito in <strong>Richieste di modifica</strong>. Il personale delle paghe può esaminare queste richieste da <strong>Personale a libro paga</strong>.",
+      "Descrivi nella richiesta cosa va cambiato e indica la data di decorrenza, se la conosci. Puoi ritirare una richiesta ancora in sospeso."
     ]
   }
 }

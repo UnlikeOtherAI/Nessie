@@ -6,6 +6,7 @@ import {
 } from '@nessie/schemas'
 import { prepareMailPresentation, recordPrivateMailRead } from './mail-presentation-access.js'
 import { runCardPostTool } from './cards.js'
+import { loadRunMailSendFiles } from './email-attachments.js'
 import { buildMailComposeCard, MailComposeSchema } from './mail-compose-card.js'
 import { prepareReplyAllCompose, type ReadComposeReplySource } from './mail-compose-reply.js'
 
@@ -107,10 +108,25 @@ export const runMailboxComposeTool = async (
   else context.consumedSources?.add(access.basis)
   const compose = args.replyAll
     ? await prepareReplyAllCompose(context, args, access.accountId, options.readReplySource) : args
+  const loadedFiles = (
+    (args.attachmentIds?.length ?? 0)
+    + (args.documentIds?.length ?? 0)
+    + (args.forwardedAttachments?.length ?? 0)
+  ) > 0
+    ? await loadRunMailSendFiles(context, {
+      attachmentIds: args.attachmentIds,
+      documentIds: args.documentIds,
+      forwardedAttachments: args.forwardedAttachments,
+    })
+    : []
   const pointer = { accountId: access.accountId, mode: 'compose' as const, source: args.source,
     ...(args.folder ? { folder: args.folder } : {}),
     ...(args.threadId ? { threadId: args.threadId } : {}) }
-  const card = buildMailComposeCard(compose, pointer)
+  const card = buildMailComposeCard(
+    compose,
+    pointer,
+    loadedFiles.map((file) => ({ filename: file.filename, sizeBytes: file.bytes.byteLength })),
+  )
   const mailCompose = MailComposeCardRecordSchema.parse({
     accountId: access.accountId, source: args.source,
     ...(args.folder ? { folder: args.folder } : {}),
@@ -132,6 +148,14 @@ export const runMailboxComposeTool = async (
       ...(compose.inReplyTo ? { inReplyTo: compose.inReplyTo } : {}),
       ...(args.inReplyToUid ? { inReplyToUid: args.inReplyToUid } : {}),
       ...(args.uidValidity ? { uidValidity: args.uidValidity } : {}),
+      ...(loadedFiles.length > 0
+        ? {
+            attachmentIds: args.attachmentIds,
+            documentIds: args.documentIds,
+            forwardedAttachments: args.forwardedAttachments,
+            preparedFileNames: loadedFiles.map((file) => file.filename),
+          }
+        : {}),
       instruction: 'The compose card is posted. Human Send authorizes and sends the edited email through Mail directly. '
         + 'Do not send it yourself or ask for a second approval. Edit opens Mail; Cancel closes without a model wake. '
         + 'No extra chat message is needed.',

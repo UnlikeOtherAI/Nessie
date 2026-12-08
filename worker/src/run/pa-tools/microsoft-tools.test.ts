@@ -129,7 +129,7 @@ const CHAT_PAGE = { value: [{ id: 'm1', messageType: 'message', createdDateTime:
   from: { user: { displayName: 'Sam' } }, body: { contentType: 'text', content: 'Budget is approved' } }] }
 
 test('every Microsoft tool declares its capability, its category and a handler', () => {
-  assert.equal(MICROSOFT_TOOL_DEFINITIONS.length, 17)
+  assert.equal(MICROSOFT_TOOL_DEFINITIONS.length, 26)
   assert.deepEqual([...MICROSOFT_TOOL_HANDLER_IDS].sort(), MICROSOFT_TOOL_DEFINITIONS.map(({ id }) => id).sort())
   for (const tool of MICROSOFT_TOOL_DEFINITIONS) {
     assert.ok(tool.microsoftCapability, `${tool.id} names no capability`)
@@ -142,13 +142,24 @@ test('every Microsoft tool declares its capability, its category and a handler',
   }
 })
 
-const WRITES = ['teams_chat_message_send', 'teams_channel_message_send', 'excel_rows_append', 'excel_range_update']
+const APPROVAL_GATED_WRITES = [
+  'teams_chat_message_send',
+  'teams_channel_message_send',
+  'excel_rows_append',
+  'excel_range_update',
+  'm365_send',
+]
+const NON_APPROVAL_WRITES = ['m365_attachment_save', 'm365_organise', 'm365_compose']
 
-test('every Microsoft write is approval-gated in code, and reads are not', async () => {
+test('every approval-gated Microsoft write requires approval, while reads and compose/organise/save do not', async () => {
   const writes = MICROSOFT_TOOL_DEFINITIONS.filter((tool) => !tool.safe).map(({ id }) => id)
-  assert.deepEqual(writes.sort(), [...WRITES].sort())
+  assert.deepEqual(writes.sort(), [...APPROVAL_GATED_WRITES, ...NON_APPROVAL_WRITES].sort())
   for (const tool of MICROSOFT_TOOL_DEFINITIONS) {
-    assert.equal(STRUCTURALLY_APPROVAL_GATED_TOOL_IDS.has(tool.id), !tool.safe, tool.id)
+    assert.equal(
+      STRUCTURALLY_APPROVAL_GATED_TOOL_IDS.has(tool.id),
+      APPROVAL_GATED_WRITES.includes(tool.id),
+      tool.id,
+    )
   }
   const { context } = makeContext([])
   const decide = (toolName: string) => applyToolStandingConsent({
@@ -161,12 +172,15 @@ test('every Microsoft write is approval-gated in code, and reads are not', async
     rawPolicyDecision: { allowed: true } as never,
     verifiedApprovalId: undefined,
   })
-  for (const toolName of WRITES) {
+  for (const toolName of APPROVAL_GATED_WRITES) {
     const { policyDecision } = await decide(toolName)
     assert.equal(policyDecision.allowed, false, `${toolName} ran without an approval`)
     assert.equal((policyDecision as { reason?: string }).reason, 'approval_required')
   }
   assert.equal((await decide('teams_chat_messages_read')).policyDecision.allowed, true)
+  assert.equal((await decide('m365_search')).policyDecision.allowed, true)
+  assert.equal((await decide('m365_organise')).policyDecision.allowed, true)
+  assert.equal((await decide('m365_compose')).policyDecision.allowed, true)
 })
 
 test('with no Microsoft account the tool asks to connect and never calls Graph', () => withAuthSecret(async () => {

@@ -213,6 +213,7 @@ export default defineConfig(({ command, mode }) => {
     assetsDir: 'admin-assets',
     rollupOptions: { output: bundleOutput, treeshake: bundleTreeshake },
   },
+  ...(includeMemberManagementFixture ? { optimizeDeps: { entries: ['e2e/member-management/index.html'] } } : {}),
   ...(includePopoverDismissFixture ? { optimizeDeps: { entries: ['e2e/overlay-layer/outside-press.html'] } } : {}),
   ...(includeAgentEmailFixture ? { optimizeDeps: { entries: ['e2e/agent-email/index.html'] } } : {}),
   ...(includeOutboxFixture || includeEmailMediaFixture ? {
@@ -410,7 +411,7 @@ export default defineConfig(({ command, mode }) => {
       || includeSharedDocumentFixture || includeEmailSignaturesFixture || chatSurfaceFixture
       || includeUiCatalogFixture || includeReplyBroadcastFixture || includePopoverDismissFixture
       || includeAgentPairingFixture || includeAgentSetupFixture || includeAppConnectScopeFixture
-      || includeAgentStoreFixture || includeCrmPersonFixture ? { alias: [
+      || includeMemberManagementFixture || includeAgentStoreFixture || includeCrmPersonFixture ? { alias: [
       ...schemasSourceAliases(),
       { find: '@nessie/client-core', replacement: resolve(__dirname, '../packages/client-core/src/index.ts') },
       { find: '@nessie/executor-protocol', replacement: resolve(__dirname, '../executor/packages/protocol/src') },

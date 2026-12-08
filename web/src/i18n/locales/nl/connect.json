@@ -70,11 +70,11 @@
   },
   "mail": {
     "heading": "Vragen over je mail",
-    "intro": "Een app kan de mailboxen doorzoeken en lezen die je met Nessie hebt verbonden, om vragen te beantwoorden zoals „In welke van mijn inboxen kwam de herziene offerte binnen?”. Open <strong>Clients › Mailboxen</strong> en kies <strong>Set up in Your settings › Security › Nessie MCP</strong>. De app leest geen mail tot je dat toestaat:",
+    "intro": "Een app kan werken met de mailboxen die je aan Nessie hebt gekoppeld, om vragen te beantwoorden als ‘In welk postvak kwam de herziene offerte binnen?’. Stel dit in bij <strong>Je instellingen › Beveiliging › Nessie MCP</strong>. De app leest geen mail zonder jouw toestemming:",
     "items": [
       "<strong>Je vinkt elke mailbox zelf aan.</strong> Vink op het goedkeuringsscherm <strong>Gekozen mailboxen lezen</strong> aan en daarna elke mailbox die de app mag lezen. Je ziet het adres van elke mailbox en of die van jou is of met het team gedeeld. Er is in het begin niets aangevinkt, en elk extra team krijgt een eigen keuze.",
       "<strong>De mailboxlijst wijzigen.</strong> Open <strong>Je instellingen › Beveiliging › Nessie MCP</strong>, trek het programma in en verbind het opnieuw met de nieuwe selectie. Nieuw verbonden mailboxen blijven uitgevinkt.",
-      "<strong>Hij leest alleen.</strong> De app kan in de gekozen mailboxen zoeken zonder het je elke keer te vragen. Hij kan geen mail versturen, verwijderen of als gelezen markeren.",
+      "<strong>Wijzigen en verzenden zijn aparte rechten.</strong> Met lezen doorzoekt de app de gekozen mailboxen zonder telkens te vragen. Ordenen, concepten maken of verzenden kan alleen als je dat ook toestaat. Een verzending kun je 15 seconden lang terughalen.",
       "<strong>E-mailkanalen in Clients staan los.</strong> De app leest de gesprekken van een kanaal met de machtiging <strong>Clients lezen</strong>, en alleen wat Clients heeft ontvangen."
     ],
     "retention": "Mail die de app al heeft gelezen, blijft bij die app volgens haar eigen privacy- en bewaarregels. Intrekken stopt verder lezen, maar verwijdert niet wat de app heeft bewaard."

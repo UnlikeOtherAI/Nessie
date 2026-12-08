@@ -8,8 +8,8 @@ const field = (key, label, type = 'text', extra = {}) => ({ key, label, type, de
 const choices = (values) => values.map((value) => ({ value, label: value }))
 
 /** Independent browser boundary. Native provider/PG contracts are tested separately. */
-export const createProfileFixture = (provider) => {
-  const base = createCommsFixtures()
+export const createProfileFixture = (provider, options) => {
+  const base = createCommsFixtures(options)
   const objects = { person: provider === 'hubspot' ? '0-1' : 'native-person',
     business: provider === 'hubspot' ? '0-2' : 'native-business',
     ...Object.fromEntries(['location', 'affiliation', 'address', 'financial_observation', 'social']

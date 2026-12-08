@@ -192,3 +192,36 @@ test('main CLI carries unverified changes and the verified SHA through path gate
       assert.match(readFileSync(outputs, 'utf8'), /full=1\n/)
     } finally { rmSync(root, { recursive: true, force: true }) }
   })
+
+test('a merge queue candidate checks its own changes, or everything on an unverified main', () => {
+  const root = mkdtempSync(join(tmpdir(), 'nessie-queue-scope-'))
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
+  try {
+    git('init', '-q', '-b', 'main')
+    git('config', 'user.email', 'ci-scope@example.invalid')
+    git('config', 'user.name', 'CI scope fixture')
+    mkdirSync(join(root, 'api'))
+    writeFileSync(join(root, 'api', 'server.ts'), 'export const main = true')
+    git('add', '.'); git('commit', '-qm', 'main')
+    git('update-ref', 'refs/remotes/origin/main', 'HEAD')
+    git('switch', '-qc', 'queue/main')
+    mkdirSync(join(root, 'web'))
+    writeFileSync(join(root, 'web', 'page.ts'), 'export const page = true')
+    git('add', '.'); git('commit', '-qm', 'the pull requests being verified')
+    const outputs = join(root, 'outputs')
+    const script = fileURLToPath(new URL('./ci-scope.mjs', import.meta.url))
+    const scope = (ref) => {
+      writeFileSync(outputs, '')
+      execFileSync(process.execPath, [script], { cwd: root, stdio: 'pipe', env: { ...process.env,
+        GITHUB_REF: ref, GITHUB_EVENT_NAME: 'push', GITHUB_BASE_REF: '', CI_SCOPE_BASE: '',
+        GITHUB_OUTPUT: outputs, GITHUB_ENV: join(root, 'environment') } })
+      return Object.fromEntries(readFileSync(outputs, 'utf8').trim().split('\n')
+        .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]))
+    }
+    const scoped = scope('refs/heads/queue/main')
+    assert.deepEqual([scoped.full, scoped.image_web, scoped.image_app, scoped.test_api], ['', '1', '', ''])
+    assert.equal(scoped.base, git('rev-parse', 'main'))
+    const full = scope('refs/heads/queue/full')
+    assert.deepEqual([full.full, full.image_web, full.image_app, full.test_api, full.base], ['1', '1', '1', '1', ''])
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})

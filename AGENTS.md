@@ -72,7 +72,7 @@ delivery.
 
 Navigation, overlays and Back use one framework, including Admin's Agents tabs and Workflows entry — read `docs/navigation/overview.md` first.
 It is the only way, and adding a second one is the defect Rule zero names.
-Finance and Dev section visibility and its focused checks follow [navigation](docs/navigation/overview.md#work-team-section-visibility).
+Work section access rules and focused checks follow [navigation](docs/navigation/overview.md#work-team-section-visibility).
 Route composition/action and browser-prerequisite gates run with `pnpm lint:navigation-surfaces`; person actions use `useOpenRoute` and automatic
 redirects use `useRedirect`, as defined in the navigation guide.
 
@@ -89,13 +89,13 @@ Bulk document selection, ZIP downloads, move/delete and their focused checks fol
 
 ## Workflow
 
-**Forgejo on [build1](https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie) is the primary server for Nessie pull requests.** Open, review and merge every PR there with `fj`. GitHub is a Git mirror. Push branches to both hosts and mirror the merged Forgejo `main` commit to GitHub. Follow the [Forgejo workflow](docs/standards/forgejo.md).
+**Forgejo on [build1](https://build1.unlikeotherai.com/UnlikeOtherAI/Nessie) is the primary server for Nessie pull requests.** Open and review every PR there with `fj`; never merge one yourself. A ready PR merges through build-1's [merge queue](docs/standards/forgejo.md#the-merge-queue), which checks it with the others waiting, moves `main` only to a commit that passed, deploys that commit and mirrors it to GitHub. The next merge waits for the current main revision’s [production receipt](infrastructure/forgejo/production/README.md#reading-the-production-receipt). GitHub is a Git mirror: push branches to both hosts. Follow the [Forgejo workflow](docs/standards/forgejo.md) for branch cleanup on both hosts.
 
 - Search the current worktree with `rg` or `rg --files`, then read the lines around a match.
 - Worktrees are mandatory. The main project checkout always stays on `main`; never edit it directly. Every task — and every parallel agent/CLI — works in its own git worktree under `.worktrees/` (gitignored), on a task-specific branch. Never reset, clean, or discard another worktree's or agent's work.
 - **Drafts are work in progress.** Every agent, including a sub-agent, may create a draft PR while implementation or testing is unfinished. Keep it draft until the required local verification, translations, documentation and screenshot evidence are complete. Earlier instructions that prohibit an agent from opening any PR do not prohibit a draft PR in Nessie.
 - Follow the [Forgejo handoff and ownership rules](docs/standards/forgejo.md#handoff-and-ownership) for verification, merge holds and takeover. Run checks locally when Builderella is unavailable.
-- Build-1 runs three Linux CI jobs in parallel with ref-scoped Actions caches. Slot priority and cache retention follow the [Forgejo runner guide](docs/standards/forgejo.md#checks).
+- Pushing a branch starts no CI. Build-1 runs the full CI once per merge queue candidate, six jobs at a time with one shared Actions cache; the `hold`, `priority` and `queue-failed` labels and the runner follow the [Forgejo guide](docs/standards/forgejo.md#the-merge-queue).
 - **Verification follows the current task's changed components only.** Use the task/PR diff, including uncommitted edits, to select focused checks. Do not build, compile, install or visually test an unchanged component because it shares this monorepo or because another session changed it. Native bundles and MSI compilers require a change to that native component's own inputs; adding a Turbo test task or changing a browser-only shared schema does not qualify. Required CI check names still report successful explicit skips outside their scope. See [verification scope](docs/standards/testing.md#verification-scope).
 - **Verify agent changes in a real conversation before claiming success or marking a PR ready.** For any change to what an agent does, says, or displays, message the affected agent in Nessie and verify its actual reply, card, or action. Record the result in the PR as described in [agent conversation verification](docs/standards/testing.md#agent-conversation-verification).
 - Native CI and automatic releases share the resolved dependency and build-input filter, including audited browser-only schema exports; unrelated lockfile records, test commands, docs, artwork generators and other platforms' packaging do not rebuild native apps. See [verification scope](docs/standards/testing.md#verification-scope). Run the Windows executor service tests serially as described in [build and release](docs/standards/build-and-release.md).

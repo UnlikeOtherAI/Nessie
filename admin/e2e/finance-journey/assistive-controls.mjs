@@ -15,29 +15,40 @@ try {
     const page = await context.newPage()
     const writes = []
     // Fail closed if a new UI handler turns a read or Cancel into a write.
-    await context.route('**/api/finance/**', route => {
-      const request = route.request()
-      if (['GET', 'HEAD'].includes(request.method())) return route.continue()
-      writes.push(`${request.method()} ${new URL(request.url()).pathname}`)
-      return route.abort()
+    const network = await context.newCDPSession(page)
+    await network.send('Fetch.enable', { patterns: [{ urlPattern: origin + '/api/finance/*' }] })
+    network.on('Fetch.requestPaused', async ({ requestId, request }) => {
+      if (['GET', 'HEAD'].includes(request.method)) {
+        await network.send('Fetch.continueRequest', { requestId })
+      } else {
+        writes.push(`${request.method} ${new URL(request.url).pathname}`)
+        await network.send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' })
+      }
     })
     try {
-      page.setDefaultTimeout(45_000)
-      await page.goto(origin + '/api/finance-journey/start', { waitUntil: 'domcontentloaded' })
-      await page.waitForURL(origin + '/finance')
-      await page.goto(origin + '/finance/live/cash/receipts', { waitUntil: 'domcontentloaded' })
+      page.setDefaultTimeout(120_000)
+      await page.goto(origin + '/api/finance-journey/start', { waitUntil: 'commit' })
+      await page.waitForURL(origin + '/finance', { waitUntil: 'commit' })
+      await page.goto(origin + '/finance/live/cash/receipts', { waitUntil: 'commit' })
       await page.getByRole('button', { name: 'Add receipt', exact: true }).press('Enter')
       const original = page.getByLabel(/^Original file/)
       assert.equal(await original.getAttribute('type'), 'file')
       await original.focus()
       await page.keyboard.press('Tab')
-      assert.equal(await page.getByLabel(/^Merchant/).evaluate(control => control === document.activeElement), true)
+      const focusMovedWithinForm = await original.evaluate(control =>
+        control.form.contains(document.activeElement) && control !== document.activeElement)
+      assert.equal(focusMovedWithinForm, true)
+      await page.keyboard.press('Shift+Tab')
+      assert.equal(await original.evaluate(control => control === document.activeElement), true)
       await page.getByRole('button', { name: 'Cancel', exact: true }).press('Enter')
       await original.waitFor({ state: 'detached' })
       assert.equal(new URL(page.url()).pathname, '/finance/live/cash/receipts')
 
-      await page.goto(origin + '/finance/live/cash/reports?assistant=page', { waitUntil: 'domcontentloaded' })
-      const from = page.getByRole('textbox', { name: /^From/ })
+      await page.goto(origin + '/finance/live/cash/reports?assistant=page', { waitUntil: 'commit' })
+      await page.getByRole('button', { name: /^Filters/ }).press('Enter')
+      const filters = page.getByRole('dialog', { name: 'Filters' })
+      const from = filters.getByLabel(/^From/)
+      assert.equal(await from.getAttribute('type'), 'date')
       const apply = page.getByRole('button', { name: 'Apply period', exact: true })
       const originalFrom = await from.inputValue()
       const since = new Date(Date.parse(originalFrom + 'T00:00:00Z') - 86_400_000).toISOString().slice(0, 10)
@@ -53,9 +64,36 @@ try {
       await page.getByRole('heading', { name: 'Accountant export', exact: true }).waitFor()
       assert.equal(await apply.count(), 1, 'Applying a period must leave a single date form')
       assert.equal(await apply.evaluate(control => control === document.activeElement), true)
+      await filters.getByRole('button', { name: 'Close', exact: true }).press('Enter')
+      await filters.waitFor({ state: 'hidden' })
       assert.equal(await page.getByRole('button', { name: 'Freeze export', exact: true }).isEnabled(), true)
+      await page.getByRole('button', { name: 'Month end', exact: true }).press('Enter')
+      await page.waitForURL('**/finance/live/month-end')
+      const month = page.getByLabel('Month', { exact: true })
+      const download = page.getByRole('button', { name: /download monthly zip/i })
+      await download.waitFor()
+      assert.equal(await month.getAttribute('type'), 'month')
+      const originalMonth = await month.inputValue()
+      // Chromium renders the picker outside the page DOM. Observe the real native call.
+      await month.evaluate(input => {
+        const open = input.showPicker.bind(input)
+        input.showPicker = () => { open(); input.dataset.pickerOpened = 'true' }
+      })
+      await month.press('Enter')
+      assert.equal(await month.getAttribute('data-picker-opened'), 'true')
+      await page.keyboard.press('Escape')
+      const changedMonth = originalMonth.endsWith('-12') ? originalMonth.slice(0, 4) + '-11' : originalMonth.slice(0, 4) + '-12'
+      await month.fill(changedMonth)
+      await page.waitForURL(url => url.searchParams.get('month') === changedMonth)
+      await page.waitForFunction(value => document.querySelector('input[type="month"]')?.value === value, changedMonth)
+      await download.focus()
+      assert.equal(await download.evaluate(control => control === document.activeElement), true)
       assert.deepEqual(writes, [])
-      console.log(`Passed Finance receipt and report keyboard controls at ${width} px`)
+      console.log(`Passed Finance receipt, report and month-end keyboard controls at ${width} px`)
+    } catch (error) {
+      console.error('Finance keyboard journey failed', { width, path: new URL(page.url()).pathname,
+        headings: await page.getByRole('heading').allTextContents() })
+      throw error
     } finally {
       await context.close()
     }

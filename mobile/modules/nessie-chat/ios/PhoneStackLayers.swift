@@ -152,7 +152,7 @@ extension PhoneStackHost {
 
   // MARK: - Beside a list column
 
-  /// On an iPad the first detail is the floor of the stack: choosing another row of the list
+  /// Beside a pinned menu the first detail is the floor of the stack: choosing another row of the list
   /// replaces it, and only a screen that sits deeper in the page is pushed over it.
   func reconcileDetail(_ route: Route) {
     webPush?.cancel()
@@ -169,6 +169,7 @@ extension PhoneStackHost {
     let floor = route.depth <= PadColumns.floorDepth
       || differentChannelFloor
       || (screens.first is ChannelsEmptyFloorController)
+      || (screens.first is PadInboxPlaceholderController)
     if route.kind == "chat" {
       guard let owner = admissions.first(where: {
         $0.value.routeKey == route.key && $0.value.generation == route.generation
@@ -179,7 +180,8 @@ extension PhoneStackHost {
         return chat.ledgerKey == route.key || samePage(chat.path, route.address)
       }), let chat = screens[index] as? ChatScreenController {
         chat.bind(api, ledgerKey: route.key)
-        show(Array(screens[...index]), animated: true)
+        if phoneClientsColumn != nil, floor { show([chat], animated: false) }
+        else { show(Array(screens[...index]), animated: true) }
         return
       }
       let chat = ChatScreenController(
@@ -224,7 +226,7 @@ extension PhoneStackHost {
       }
       return
     }
-    let first = webScreen(layer: layer, title: pad?.pressedTitle)
+    let first = webScreen(layer: layer, title: pad?.pressedTitle ?? phoneClientsMenu?.pressedTitle)
     first.hold(until: .route(route.key))
     show([first], animated: false, fade: !navigation.viewControllers.isEmpty)
     settlePainted(first)
@@ -242,11 +244,22 @@ extension PhoneStackHost {
 
   func openFromHome(_ path: String) {
     guard let home, path.hasPrefix("/") else { return }
+    if let inboxRoute = ChatPath.inboxRoute(path), case .mailCompose(let target) = inboxRoute {
+      MailComposeSheetPresenter.present(api: home.api, target: target, palette: palette, from: container)
+      return
+    }
     if pad != nil {
       home.store.selectedPath = path
       home.store.visited(path)
       let eventID = ChatPath.canOpenFromChannels(path) ? "navigate" : "present-web"
       send(home.api.owner, eventID, path, nil)
+      return
+    }
+    if let inboxRoute = ChatPath.inboxRoute(path) {
+      guard let api = home.store.page(path) else { return }
+      if (screens.last as? InboxScreenController)?.path == path { return }
+      let screen = inboxScreen(api: api, path: path, inboxRoute: inboxRoute, ledgerKey: nil)
+      show(screens + [screen], animated: true)
       return
     }
     guard ChatPath.canOpenFromChannels(path) else {

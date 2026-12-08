@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { prepareUoaEntitlementRead, resolveLiveEntitlementDecision } from '@nessie/runtime'
+import { prepareUoaEntitlementRead, resolveLiveEntitlementDecision, type UoaAssuranceResolver } from '@nessie/runtime'
 import { isAdminRole, type AccountKind, type AuthorizedActionContext } from '@nessie/schemas'
 
 /**
@@ -19,6 +19,8 @@ export const teamMailboxVisibleTo = (teamId: string, userId: string): Prisma.Mai
 
 export type MailConnectionSettingsViewer = {
   organizationId: string; teamId: string; userId: string; isManager: boolean
+  /** Signs the live UOA read for a session that carries an assurance credential. */
+  assuranceResolver?: UoaAssuranceResolver
 }
 
 export type MailConnectionSettingsAccess = {
@@ -51,12 +53,14 @@ export const withMailConnectionSettingsAccess = async <T>(
   const principal = { organizationId: viewer.organizationId, userId: viewer.userId,
     uoaIdentity: actor?.actionContext.uoaIdentity }
   // Fetch UOA outside connection locks; consumption revalidates subject/epoch/team bindings.
-  const preparedUoaRead = await prepareUoaEntitlementRead(prisma, principal)
+  // An assured session's read cannot be signed without the resolver, and both calls must use the same one.
+  const entitlementDeps = { assuranceResolver: viewer.assuranceResolver }
+  const preparedUoaRead = await prepareUoaEntitlementRead(prisma, principal, entitlementDeps)
   return prisma.$transaction(async (tx) => {
     if (kind === 'comms') {
       await tx.$queryRaw`SELECT id FROM comms_connections WHERE id = ${target.id}::uuid FOR UPDATE`
     } else await tx.$queryRaw`SELECT id FROM mailbox_connections WHERE id = ${target.id}::uuid FOR UPDATE`
-    const decision = await resolveLiveEntitlementDecision(tx, principal, { preparedUoaRead })
+    const decision = await resolveLiveEntitlementDecision(tx, principal, { ...entitlementDeps, preparedUoaRead })
     if (decision.status === 'unavailable') throw new Error('UOA_AUTHORIZATION_UNAVAILABLE')
     if (decision.status !== 'allowed') return null
     const live = decision.entitlements

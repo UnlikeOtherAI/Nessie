@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 final class ChatAPI: ObservableObject {
@@ -26,6 +27,8 @@ final class ChatAPI: ObservableObject {
   let organizationID: String
   private let messageLinkEntry: URL?
   let generation: String
+  let adminOrigin: URL?
+  let teamGoogleReviewURL: URL?
   let endpoint: URL
   let drafts: ChatDrafts
   private let credentialLock = NSLock()
@@ -57,6 +60,8 @@ final class ChatAPI: ObservableObject {
     self.generation = generation
     self.organizationID = organization
     self.messageLinkEntry = grant["messageLinkEntry"].flatMap(URL.init(string:))
+    self.adminOrigin = grant["adminOrigin"].flatMap(URL.init(string:))
+    self.teamGoogleReviewURL = grant["teamGoogleReviewURL"].flatMap(URL.init(string:))
     self.endpoint = origin
     self.token = token
     let config = URLSessionConfiguration.ephemeral
@@ -104,14 +109,7 @@ final class ChatAPI: ObservableObject {
     highlightMessageID = grant["highlightMessageId"].flatMap { UUID(uuidString: $0) == nil ? nil : $0 }
     let next = Self.sectionModel(grant)
     if next != sections { sections = next }
-    credentialLock.lock()
-    let changed = !token.isEmpty && token != replacement
-    if changed { token = replacement }
-    credentialLock.unlock()
-    if changed {
-      for child in children.allObjects { child.replaceToken(replacement) }
-      credentialRevision += 1
-    }
+    replaceToken(replacement)
   }
   func updatePath(_ nextPath: String) {
     guard path != nextPath else { return }
@@ -123,9 +121,11 @@ final class ChatAPI: ObservableObject {
     credentialLock.lock()
     defer { credentialLock.unlock() }
     guard !token.isEmpty else { return nil }
-    let grant = ["owner": owner, "path": path, "generation": generation, "userId": userID,
+    var grant = ["owner": owner, "path": path, "generation": generation, "userId": userID,
       "teamId": teamID, "organizationId": organizationID, "token": token,
       "messageLinkEntry": messageLinkEntry?.absoluteString ?? "", "teams": teamDirectoryJSON]
+    grant["adminOrigin"] = adminOrigin?.absoluteString
+    grant["teamGoogleReviewURL"] = teamGoogleReviewURL?.absoluteString
     guard let page = ChatAPI(grant, endpoint.absoluteString, drafts: drafts) else { return nil }
     page.authorizationFailed = { [weak self] in self?.authorizationFailed?() }
     children.add(page)
@@ -135,8 +135,13 @@ final class ChatAPI: ObservableObject {
   /// A page opened from the native session takes each renewed access token directly.
   func replaceToken(_ replacement: String) {
     credentialLock.lock()
-    defer { credentialLock.unlock() }
-    if !token.isEmpty && !replacement.isEmpty { token = replacement }
+    let changed = !token.isEmpty && !replacement.isEmpty && token != replacement
+    if changed { token = replacement }
+    credentialLock.unlock()
+    if changed {
+      for child in children.allObjects { child.replaceToken(replacement) }
+      credentialRevision += 1
+    }
   }
   /// `transcript: false` when the page is already on screen and its conversation reads its own messages.
   @MainActor func preparePage(transcript: Bool = true) async throws -> ChatDirectory {
@@ -179,10 +184,15 @@ final class ChatAPI: ObservableObject {
     request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
     return request
   }
-  private func check(_ response: URLResponse, _ data: Data = Data()) throws {
+  private func check(
+    _ response: URLResponse, for request: URLRequest, _ data: Data = Data(), notifyRenewal: Bool = true
+  ) throws {
     guard let response = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
-    if response.statusCode == 401 {
-      DispatchQueue.main.async { [weak self] in self?.authorizationFailed?() }
+    if response.statusCode == 401 && notifyRenewal {
+      DispatchQueue.main.async { [weak self] in
+        guard let self, self.isActive, self.usesCurrentBearer(request) else { return }
+        self.authorizationFailed?()
+      }
     }
     guard (200..<300).contains(response.statusCode) else {
       let body = try? JSONDecoder().decode(ChatValue.self, from: data)
@@ -193,6 +203,55 @@ final class ChatAPI: ObservableObject {
         status: response.statusCode, code: body?["error"]["code"].text ?? "", details: body?["error"]["details"] ?? .null)
     }
   }
+  private func usesCurrentBearer(_ request: URLRequest) -> Bool {
+    credentialLock.withLock {
+      request.value(forHTTPHeaderField: "Authorization") == "Bearer \(token)"
+    }
+  }
+
+  @MainActor private func waitForReplacement(of request: URLRequest) async -> Bool {
+    guard isActive, !Task.isCancelled else { return false }
+    if !usesCurrentBearer(request) { return true }
+    guard authorizationFailed != nil else { return false }
+    let revision = credentialRevision
+    return await withTaskGroup(of: Bool.self) { group in
+      group.addTask { @MainActor in
+        for await next in self.$credentialRevision.values where next != revision {
+          return self.isActive && !self.usesCurrentBearer(request)
+        }
+        return false
+      }
+      // An imported session or an unavailable refresh may never send a replacement.
+      group.addTask {
+        try? await Task.sleep(for: .seconds(5))
+        return false
+      }
+      let replaced = await group.next() ?? false
+      group.cancelAll()
+      return replaced
+    }
+  }
+
+  private func responseData(for request: URLRequest, path: String) async throws -> Data {
+    let (data, response) = try await session.data(for: request)
+    do {
+      try check(response, for: request, data)
+      return data
+    } catch let failure as ChatFailure where failure.status == 401 && request.httpMethod == "GET" {
+      // The signed-in shell may renew the exact same route grant. A write may
+      // request renewal for the next action, but is never dispatched here again.
+      let replaced = await waitForReplacement(of: request)
+      try Task.checkCancellation()
+      guard replaced else { throw failure }
+      let retry = try self.request(path, "GET")
+      guard retry.value(forHTTPHeaderField: "Authorization") != request.value(forHTTPHeaderField: "Authorization")
+      else { throw failure }
+      let (replacement, response) = try await session.data(for: retry)
+      try check(response, for: retry, replacement, notifyRenewal: false)
+      return replacement
+    }
+  }
+
   func page(_ path: String, _ method: String = "GET", _ body: [String: Any]? = nil) async throws
     -> ChatValue
   {
@@ -201,8 +260,7 @@ final class ChatAPI: ObservableObject {
       req.setValue("application/json", forHTTPHeaderField: "Content-Type")
       req.httpBody = try JSONSerialization.data(withJSONObject: body)
     }
-    let (data, response) = try await session.data(for: req)
-    try check(response, data)
+    let data = try await responseData(for: req, path: path)
     guard !data.isEmpty else { return .null }
     return try JSONDecoder().decode(ChatValue.self, from: data)
   }
@@ -229,15 +287,34 @@ final class ChatAPI: ObservableObject {
     return "/channels/" + room.id
   }
   func bytes(_ path: String) async throws -> Data {
-    let (data, response) = try await session.data(for: request(path, "GET"))
-    try check(response)
-    return data
+    try await responseData(for: request(path, "GET"), path: path)
   }
-  func upload(_ bytes: Data, name: String, mime: String) async throws -> ChatValue {
+  func activitySocket() throws -> URLSessionWebSocketTask {
+    var request = try self.request("/api/activity", "GET")
+    guard let source = request.url,
+      var components = URLComponents(url: source, resolvingAgainstBaseURL: false)
+    else { throw URLError(.badURL) }
+    components.scheme = source.scheme == "https" ? "wss" : "ws"
+    guard let socketURL = components.url else { throw URLError(.badURL) }
+    request.url = socketURL
+    request.timeoutInterval = 10
+    return session.webSocketTask(with: request)
+  }
+
+  func postEventStream(_ path: String, _ body: [String: Any]) async throws -> URLSession.AsyncBytes {
+    var req = try request(path, "POST")
+    req.setValue("text/event-stream", forHTTPHeaderField: "Accept")
+    req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    req.httpBody = try JSONSerialization.data(withJSONObject: body)
+    let (bytes, response) = try await session.bytes(for: req)
+    try check(response, for: req)
+    return bytes
+  }
+  func upload(_ bytes: Data, name: String, mime: String, path: String = "/api/uploads") async throws -> ChatValue {
     let boundary = UUID().uuidString
     let name = name.components(separatedBy: CharacterSet(charactersIn: "\"\\\r\n")).joined(
       separator: "_")
-    var req = try request("/api/uploads", "POST")
+    var req = try request(path, "POST")
     req.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
     var data = Data(
       "--\(boundary)\r\nContent-Disposition: form-data; name=\"file\"; filename=\"\(name)\"\r\nContent-Type: \(mime)\r\n\r\n"
@@ -245,7 +322,7 @@ final class ChatAPI: ObservableObject {
     data.append(bytes)
     data.append(Data("\r\n--\(boundary)--\r\n".utf8))
     let (result, response) = try await session.upload(for: req, from: data)
-    try check(response, result)
+    try check(response, for: req, result)
     return try JSONDecoder().decode(ChatValue.self, from: result)["data"]
   }
   func stream(
@@ -270,7 +347,7 @@ final class ChatAPI: ObservableObject {
     request.setValue("text/event-stream", forHTTPHeaderField: "Accept")
     if !after.isEmpty { request.setValue(after, forHTTPHeaderField: "Last-Event-ID") }
     let (stream, response) = try await session.bytes(for: request)
-    try check(response)
+    try check(response, for: request)
     try Task.checkCancellation()
     await connected?()
     var name = ""

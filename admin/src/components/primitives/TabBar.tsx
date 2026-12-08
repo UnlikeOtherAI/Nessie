@@ -51,6 +51,11 @@ type TabBarProps<T extends string> = {
   /** Stretch items to fill the row. Off by default: the strip hugs its labels. */
   fullWidth?: boolean
   /**
+   * Draw each item as its icon alone, for a choice whose pictures are familiar (a
+   * desktop and a phone). The label stays the item's accessible name and tooltip.
+   */
+  iconOnly?: boolean
+  /**
    * Wires each item to its panel as `${idPrefix}-tab-${value}` /
    * `${idPrefix}-tabpanel-${value}`. Only meaningful for `role="tablist"`.
    */
@@ -104,6 +109,7 @@ const TabBarContents = <T extends string>({
   ariaLabel,
   collapse = 'auto',
   fullWidth = false,
+  iconOnly = false,
   idPrefix,
   items,
   menuLayer,
@@ -375,7 +381,7 @@ const TabBarContents = <T extends string>({
             const isSelected = item.value === value
             return (
               <button
-                aria-label={item.compactLabel ? item.label : undefined}
+                aria-label={item.compactLabel || iconOnly ? item.label : undefined}
                 aria-checked={isTabs ? undefined : isSelected}
                 aria-controls={
                   isTabs && idPrefix ? `${idPrefix}-tabpanel-${item.value}` : undefined
@@ -399,11 +405,11 @@ const TabBarContents = <T extends string>({
                 }}
                 role={isTabs ? 'tab' : 'radio'}
                 tabIndex={isSelected ? 0 : -1}
-                title={item.title}
+                title={item.title ?? (iconOnly ? item.label : undefined)}
                 type="button"
               >
                 {item.icon}
-                {item.compactLabel ? (
+                {iconOnly && item.icon ? null : item.compactLabel ? (
                   <>
                     <span aria-hidden="true" className="tabbar-label-full">{item.label}</span>
                     <span aria-hidden="true" className="tabbar-label-compact">{item.compactLabel}</span>

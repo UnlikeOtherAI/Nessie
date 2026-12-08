@@ -76,7 +76,7 @@
       "Twoje konto jest używane tylko w Twoich rozmowach, gdy o to poprosisz, lub według harmonogramu, który sam ustawisz. To, co agent z niego odczyta, widzisz tylko Ty.",
       "Pliki są czytane, a nie kopiowane do Nessie, a plik większy niż 20 MB nie jest czytany.",
       "Agenci zmieniają tylko skoroszyty w Twoim OneDrive. Skoroszyty w SharePoincie można czytać, ale nie zmieniać.",
-      "Nessie czyta Twoją pocztę w Outlooku, ale nigdy jej nie wysyła, nie przenosi ani nie usuwa."
+      "W <strong>Kanały › Skrzynka odbiorcza</strong> możesz czytać, porządkować i wysyłać pocztę Outlook. Agent musi mieć dostęp do skrzynki i pyta przed wysłaniem."
     ]
   },
   "recovery": {

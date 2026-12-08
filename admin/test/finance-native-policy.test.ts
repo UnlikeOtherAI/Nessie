@@ -10,7 +10,8 @@ const matrix = {
   finance_credit: ['view', 'create'], finance_settlement: ['view', 'create', 'link', 'revoke'],
   finance_forecast: ['view', 'create'],
   finance_cash: ['view', 'create', 'edit', 'link', 'revoke', 'bind'],
-  finance_cash_recovery: ['view'],
+  finance_cash_recovery: ['view'], finance_payroll_people: ['view', 'create', 'edit'],
+  finance_payroll_run: ['view', 'create', 'edit', 'approve', 'export'], finance_payroll_setup: ['view', 'admin', 'bind'],
 } as const
 const resources = Object.keys(matrix) as Array<keyof typeof matrix>
 const context = { organizationId: 'org', teamId: 'selected-team', projectId: 'ambient-project' }

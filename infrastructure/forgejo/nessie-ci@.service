@@ -1,0 +1,11 @@
+[Unit]
+Description=Run one Nessie CI job in slot %i
+After=docker.service nessie-ci-cache.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+RuntimeDirectory=nessie-ci-%i
+RuntimeDirectoryMode=0700
+ExecStart=/bin/bash /srv/forgejo/nessie-pr-runner/run-ci-job.sh %i
+TimeoutStartSec=infinity

@@ -231,11 +231,3 @@ export const listLocalTeamPeople = async (
     meta: page.meta,
   }
 }
-
-/** Whether this person is in the team — who, besides an administrator, may read its roster. */
-export const isLocalTeamMember = async (
-  prisma: PrismaClient,
-  teamId: string,
-  userId: string,
-): Promise<boolean> =>
-  (await prisma.teamMember.count({ where: { teamId, userId } })) > 0

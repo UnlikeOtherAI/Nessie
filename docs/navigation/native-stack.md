@@ -8,11 +8,19 @@ swiped the same way. The page still decides where a route leads. An iPad build
 that advertises it keeps that stack for the detail and draws the sections and a
 section's list in a column of its own ([iPad](#ipad)).
 
-Status: implemented for the iPhone and iPad preview build
-(`EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1`). The pull request that introduced it says
-what was exercised on a simulator and what was not.
-Android, Android tablets, the large-phone landscape layout and store builds keep
-the shell described in [the native shell contract](native-shell.md).
+The iPhone and iPad preview (`EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1`) uses the native
+stack throughout the signed-in app. Regular Nessie iOS builds use it in Clients,
+including Mail and Calendar. On those builds, the hosted admin uses the
+surface registry to request the handoff as the person enters Clients and returns
+the WebView to the regular shell when they leave. The installed app accepts that
+request from its configured admin origin, for the current document and API
+audience. On an iPhone that supports the large-phone landscape layout, Clients
+pins its native menu beside the detail. Rotation keeps the route and the detail
+controller and moves the menu between the phone stack and the leading column.
+Returning to portrait leaves an open conversation in place, with Back available.
+This handoff is scoped to Clients in landscape, including in the direct chat
+preview build. Other landscape sections, Android and Nessie Family use the
+presenters described in [the native shell contract](native-shell.md).
 
 ## What changed
 
@@ -33,6 +41,30 @@ Now `PhoneStackHost` (`mobile/modules/nessie-chat/ios/PhoneStack.swift`) owns a
 
 The bar has one appearance for every screen, set on the bar itself. A control
 never arrives in one colour and settles in another.
+
+On iPhone Channels, the leading toolbar item hosts a UIKit button with a
+44-point height. The SwiftUI team picture, name and chevron size the button.
+Long names use the available leading space so Alerts, Focus and Account stay reachable. The button
+forwards the existing team-picker action to the shell. Its touch region stays
+inside the navigation bar, below the system status region.
+
+For a coordinate regression, use a signed-in iPhone development build with
+`EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1`, which enables the native Channels toolbar.
+The test opens Channels from the tab bar if the app starts in another section.
+Generate the standalone XCTest project from the repository root.
+
+```sh
+node mobile/test/tablet-native/create-ios-project.mjs \
+  .native-verification/phone-channels-toolbar \
+  mobile/test/phone-channels-toolbar/PhoneChannelsToolbarTests.swift
+```
+
+Run `NativeTabletTests` on the iPhone simulator. The test opens and closes the
+picker from the upper and lower portions of the leading, middle and trailing
+parts of the button. In the app, also tap the picture, the first and last
+letters of the visible name and the chevron. Check that the adjacent
+Alerts or More, Focus and account controls open or act independently and that a
+swipe from the system status region still opens the system panel.
 
 ## A web page is a screen
 
@@ -182,6 +214,10 @@ What differs from an iPhone:
 - **A narrow window keeps both columns.** Below 700 points the list comes over
   the detail from the leading edge instead of standing beside it. The columns
   never fold into one stack.
+- **The divider between columns holds a resize pill.** Beside a wide detail column,
+  tapping or dragging the column seam reveals a centered capsule pill (identical to
+  the web sidebar handle) that auto-hides after 4 seconds on touch, adjusts the list
+  column width smoothly, and remembers each section's proportional width on device.
 
 Signed out, the page has the whole window, as on an iPhone.
 
@@ -198,8 +234,48 @@ Signed out, the page has the whole window, as on an iPhone.
 - Compile `mobile/modules/nessie-chat/ios/ChatPath.swift` with
   `mobile/test/chat-destination/main.swift` using `swiftc` and run the binary
   to check that message links preserve their conversation address and target.
+- Run `python3 mobile/test/chat-api-renewal/run.py` on macOS for the focused
+  transport check. It compiles the production Swift `ChatAPI` into a temporary
+  executable and checks its exact loopback requests. A synthetic 401 waits for
+  a same-team replacement bearer, a second 401 stays final, and a refused send
+  stays single-attempt even after its grant renews.
 - Build the preview app and follow
   [the interface demo](../../interface/README.md#run-the-demo) on a simulator.
   The stack logs what it was told and what it showed at debug level, kinds and
   counts only: `xcrun simctl spawn <udid> log stream --level debug --predicate
   'category == "stack"'`.
+
+### Native Clients addresses
+
+The admin stack and shell both use the [Clients route table](../../admin/src/navigation/native-clients-routes.ts) to resolve addresses.
+
+The installed iOS stack advertises Clients support per section. The admin sends
+the complete address, including editor and picker query parameters, through the
+same destination and credential grants on phone and iPad. Changes from a native
+Clients page to its own query replace the current history entry. Links to other
+pages use the standard route action.
+
+An advertised Clients page can use the stack when its web navigation section is
+Admin or Channels. This includes channel settings, sales lifecycle and connected
+mail. Each connected mailbox in Clients → Inbox → Accounts opens its canonical
+Channels Inbox address. The build advertises `connectedMail` for the shared
+native Inbox controller, which uses the exact route and selected-team grant for
+account, folder, thread and compose. Compose returns to the opening screen on
+dismissal. Agent-card links and unsupported query parameters keep their web
+presentation.
+
+Inbox, Outreach and Newsletter keep their native screen state for the same
+path and admitted user, organisation and team. Filters replace the affected
+reads. A replacement grant revalidates protected data within the same scope
+before the page exposes it again.
+
+The API reads the selected team from the signed bearer. After a 401, an
+in-flight native GET can retry once when the signed-in shell supplies a
+replacement for the same grant. Mail and Clients keep their screen state
+while that read recovers. The routed composer asks for renewal through its
+own grant and keeps its fields and draft. A refused write is reported to
+the caller and is never replayed by credential renewal.
+
+The installed shell supplies the admin origin for native previews and public
+links. The Google channel setup return is tied to the admitted document's origin
+and team prefix.

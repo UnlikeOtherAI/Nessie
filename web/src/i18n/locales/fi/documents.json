@@ -126,8 +126,11 @@
     "htmlMockups": {
       "title": "HTML-mallit",
       "text": [
-        "Lataa erillinen HTML-tiedosto, jos haluat esikatsella valmiiksi suunniteltua sivua. Valitse muokattava rautalankamalli, jos haluat agentin muuttavan sen sivuja ja yhteisiä komponentteja. Rautalankamallin sivut kirjoitetaan YAML-muodossa.",
-        "Dokumentit näyttää HTML-mallit ja rautalankamallit upotetussa esikatselussa. HTML-editori ei suorita JavaScriptiä. Kokeile vuorovaikutteisessa esikatselussa toimintoja, joiden JavaScript on sisällytetty suoraan erilliseen HTML-tiedostoon.",
+        "Lataa erillinen HTML-tiedosto, jos sinulla on jo suunniteltu sivu. Valitse rautalankamalli, jos haluat hahmotella useita sivuja, joilla on yhteisiä komponentteja; sen sivut kirjoitetaan YAML-muodossa. Agentti voi muokata kumpaa tahansa puolestasi.",
+        "Dokumentit näyttää HTML-mallit ja rautalankamallit upotetussa esikatselussa. HTML-tiedostolla on kolme näkymää: <strong>Preview</strong> näyttää sivun, <strong>Code</strong> näyttää sen HTML-koodin editorissa ja <strong>Side by side</strong> näyttää molemmat, ja sivu päivittyy kirjoittaessasi. Valitse <strong>Phone</strong> nähdäksesi sivun puhelimen leveydellä.",
+        "Jos haluat muuttaa sanamuotoja koskematta koodiin, paina Preview-näkymässä <strong>Edit text</strong> -painiketta ja kirjoita suoraan sivulle. Kaikki muutoksesi, sivulla tai koodissa, tallentuvat samalla kun teet niitä, ja tiedoston sulkeminen sulkee tämän version. JavaScript on pois päältä, kunnes kytket päälle <strong>Interactive preview</strong> -tilan, joka suorittaa itsenäisen HTML-tiedoston, jotta voit kokeilla sen toimintoja.",
+        "Jos haluat agentin muuttavan sivua, kirjoita, mitä haluat, sen vieressä olevaan chatiin. Leveällä näytöllä chat on auki vasemmalla; <strong>Chat</strong> piilottaa tai näyttää sen. Keskustelu on sinulle yksityinen. Agentti tallentaa jokaisen muutoksen uutena versiona, ja kaikki, jotka voivat avata tiedoston, näkevät sen.",
+        "Kun muilla on tiedosto auki, heidän profiilikuvansa näkyvät sen yläpuolella olevassa palkissa sekä sen henkilön nimi, joka muuttaa tiedostoa, agentti mukaan lukien. Muutokset näkyvät, kun ne tallennetaan. Jos kirjoitatte samaan aikaan, molemmat muutokset säilyvät; jos muutitte samoja sanoja, sinun muutoksesi jäävät ja muiden muutokset säilyvät versiohistoriassa.",
         "Päivitä olemassa oleva malli valitsemalla tiedoston valikosta <strong>Upload new version…</strong> ja sitten muokattu HTML-tiedosto. Linkki ja versiohistoria säilyvät."
       ]
     },

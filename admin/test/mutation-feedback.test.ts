@@ -114,12 +114,6 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
     + 'rejection in the second argument of `.then` and show "could not" beside the action.',
   'pages/admin/CloudBrowserSettingsPage.tsx':
     'Disconnect keeps its confirmation open on failure and renders disconnect.isError through FormError beside the connection.',
-  'layouts/admin-shell/ProjectsSidebarNav.tsx':
-    'Archive and restore render archiveProject.isError beside their controls. The project-archives browser journey '
-    + 'verifies both refusals and successful retries on desktop and phone.',
-  'components/features/agents/page/AgentCoreRestore.tsx':
-    'The restore action renders restore.isError in its own inline alert. The real-stack agent-core-restore browser journey '
-    + 'verifies the failure beside the action and successful retry without a duplicate fallback toast.',
   'pages/admin/OrganizationSsoPage.tsx':
     'The UOA continuation renders open.isError through the existing FormError, with distinct reauthentication and unavailable messages.',
   'pages/admin/ModelProfilesPage.tsx':
@@ -178,9 +172,6 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'facades/comms/records.ts':
     'useDecideCommsRecord rethrows a refused Approve or Cancel to CommsRecordLines, which catches it and says '
     + 'records.decideError beside the entry\'s buttons.',
-  'components/features/dev/NewSessionDialog.tsx':
-    'The dialog renders the rejection itself: `start.isError` picks between the refused and the lost-answer notice '
-    + 'beside the form, and its facade hook (useStartExecutorSession) declares the onError that keeps the toast out.',
 }
 
 type MutationFile = {
@@ -188,12 +179,26 @@ type MutationFile = {
   path: string
 }
 
+// Some components render the mutation's failure directly beside the control.
+const showsMutationNotices = (source: string): boolean => {
+  const calls = [...source.matchAll(/(?<![.\w])(\w+)\.mutate(?:Async)?\(/g)]
+  const notices = [...source.matchAll(/(?<![.\w])(\w+)\.isError\s*(?:&&|\?)\s*<Notice\b/g)]
+  return calls.length > 0 && calls.length === [...source.matchAll(/\.mutate(?:Async)?\(/g)].length
+    && calls.every((call) => notices.some((notice) => notice[1] === call[1]))
+}
+
+test('an inline notice must belong to the mutation that can fail', () => {
+  assert.ok(showsMutationNotices('save.mutate(value); {save.isError && <Notice />}'))
+  assert.ok(!showsMutationNotices('save.mutate(value); {query.isError && <Notice />}'))
+  assert.ok(!showsMutationNotices('save.mutate(value); remove.mutate(id); {save.isError && <Notice />}'))
+})
+
 const mutationFiles: MutationFile[] = []
 for (const path of walk(SRC).filter((file) => file.endsWith('.ts') || file.endsWith('.tsx'))) {
   const source = stripComments(readFileSync(path, 'utf8'))
   if (!MUTATE_CALL.test(source)) continue
   mutationFiles.push({
-    guarded: READS_ITS_OWN_ERROR.test(source),
+    guarded: READS_ITS_OWN_ERROR.test(source) || showsMutationNotices(source),
     path: relative(SRC, path).replaceAll('\\', '/'),
   })
 }

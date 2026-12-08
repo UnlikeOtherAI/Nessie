@@ -231,14 +231,38 @@ with one per-user order for each selected team. The shared resolved list drives
 the desktop rail, browser/native tabs and overflow; entitlement gates still apply.
 See [Appearance navigation](../testing/appearance-navigation.md).
 
-Every signed-in work team member can open Finance (`/finance`) and Dev (`/dev`)
+Team admins set work section defaults in Admin → People → Team section defaults.
+All eight sections start enabled. Channels and Docs stay enabled. In an active
+member’s details, choose Team default, Allow or Deny for each other section.
+An explicit choice lasts until it is changed back to Team default. A default
+change applies to everyone inheriting it, including people who join later.
+Nessie stores only selected-team rules and stable subjects. The People screen
+is linked from Team settings. A team administrator whose Admin section is closed
+can also open People from Your settings → Appearance → Sections. Project and
+client updates on open activity streams use the reader’s current section policy.
+
+With the default policy, every signed-in work team member can open Finance (`/finance`) and Dev (`/dev`)
 from the main navigation or a direct link. On phones, the section order
 determines which destinations appear under More. Older native shells also offer
 Finance from Clients. The Finance demo is available to work team members. Live
-Finance reads require current team membership and the relevant grants. A team administrator with delegated cash-book permissions can assign roles in Finance settings › Access. Dev shows the
-computers and sessions the person may access.
+Finance reads require current team membership and the relevant grants. Its
+sidebar shows Clients when the selected team's reader has access to customer
+records or can configure their source, and shows Finance settings when a
+settings section is available. A team administrator with delegated cash-book
+permissions can assign roles in Finance settings › Access. Settings reached
+from a payroll setup doorway returns to that payroll screen, while the direct
+Admin address retains Admin as its cold-start parent. Dev shows the computers
+and sessions the person may access.
 
 Customer Credits and billing has one organisation home at `/admin/billing`, entered through current UOA manager capability or the in-context manager credit-shortage recovery. Personal Usage is no longer a member billing menu; retained deep links reach the same manager gate. Cycles and invoices are detail doorways and carry an explicit read-only mode when selected. Ordinary members use the nonfinancial Ask control in their work. See [organisation billing](../standards/organisation-billing.md).
+
+## Channels Inbox and Connected Mail
+
+`Channels › Inbox` groups live mailboxes and channel triage under `/channels/inbox` (`channels` section):
+
+- **Overview and scoped triage.** `/channels/inbox` (depth 1, parent `/channels`) renders connected accounts alongside unread channels; `/channels/inbox/unread` (with `?section=` and `?channelId=` drill-down), `/channels/inbox/threads`, `/channels/inbox/direct`, `/channels/inbox/shared`, and `/channels/inbox/projects/:projectId` (depth 2, parent `/channels/inbox`) scope the unread feed cleanly without cross-highlighting unrelated sections.
+- **Connected mailboxes.** `/channels/inbox/all` (depth 2) merges readable accounts, `/channels/inbox/mail/:source/:accountId` (depth 2, `folder`/`filter` intent) opens one account, `/channels/inbox/mail/:source/:accountId/threads/:threadId` (depth 3, `splitInline`) opens a conversation, and `/channels/inbox/mail/compose` plus `/channels/inbox/mail/:source/:accountId/compose` (origin-parented Flow) compose replies, forwards, and new messages. Legacy `/mail/...`, `/threads`, and `/unread-messages` addresses redirect into `/channels/inbox/...`.
+- **Settings and native fallbacks.** "Connect email" targets `/settings/accounts`; per-account reconnect and mailbox settings open `/admin/connections/mailbox:<id>` for shared mailboxes and `/settings/accounts/(mailbox|comms):<id>` for personal mailboxes. Routes carrying `?agentCard=` or `/channels/inbox/unread?channelId=` bypass native Inbox presentation and fall back to the web stack.
 
 ## Family shell
 
@@ -275,7 +299,7 @@ given a different section list and frame:
 - **The gate.** `SectionFeatureGate` asks `useSectionFeatures()`, which answers
   for the selected team's interface: in a family only the family sections the
   person may open (Safe and Parents are for the team's admins), with family Home
-  as `home`; in a work team every work section and no family one, with
+  as `home`; in a work team the sections allowed for that member, with
   `/channels` as `home`. A route outside the list is replaced by `home` before
   any of its pages mounts, so a work address in a family lands on family Home
   and a family address in a work team on the work home. Before Home, the gate

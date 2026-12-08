@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Marcáil gach rud mar léite",
-    "text": "Sa roghchlár Cainéil, oscail Snáitheanna nó Teachtaireachtaí neamhléite agus roghnaigh «Marcáil gach rud mar léite» ag barr an leathanaigh. Is féidir leat deaschliceáil ar mhír sa roghchlár freisin chun a comhaireamh neamhléite a ghlanadh."
+    "text": "Sa roghchlár Cainéil, oscail Bosca isteach, ansin Snáitheanna nó sraith le teachtaireachtaí neamhléite, agus roghnaigh Marcáil gach ceann mar léite ag an mbarr. Is féidir freisin deaschliceáil ar mhír sa roghchlár Cainéil agus an gníomh céanna a roghnú."
   },
   "intro": "Oibríonn tú le gníomhaire mar a oibríonn tú le comhghleacaí: iarrann tú i gcomhrá nó i gcainéal, déanann sé an obair agus freagraíonn sé ann. Agus é ag obair, is féidir leat féachaint air, rud a bhfuil eolas air a chur leis, nó stad a chur leis. Nuair a theastaíonn cinneadh uaidh, iarrann sé ort ar chárta.",
   "where": {
@@ -11,7 +11,7 @@
       "Ar iPhone, feictear rannáin comhrá, mar <strong>Comhaid</strong>, sa chomhrá féin. Roghnaigh ceann chun é a oscailt. Chun filleadh, tapáil an cnaipe ar ais nó scrios isteach ó imeall clé an scáileáin.",
       "Ar iPhone, úsáid uirlisí an bhosca teachtaireachta le haghaidh tascanna ar nós comhaid a cheangal, sprioc a shocrú nó taighde doimhin a thosú. Braitheann na huirlisí a thaispeántar ar an ngníomhaire, ar d’fhoireann agus ar do chuid ceadanna.",
       "I roghchlár na teachtaireachta, cóipeáil a nasc chun í a oscailt sa bhfoireann cheart agus sa chomhrá ceart, nó marcáil mar neamhléite duit féin í.",
-      "Oscail <strong>Teachtaireachtaí neamhléite</strong> faoi <strong>Cainéil</strong> chun na teachtaireachtaí san áireamh ar an táb a fheiceáil. Tapáil teachtaireacht chun í a oscailt sa chomhrá. Ní áirítear ach teachtaireachtaí neamhléite sna cainéil a bhfuil tú i do bhall díobh. Gach uair a théann tú isteach i gcainéal, tosaíonn líon na dteachtaireachtaí neamhléite ag nialas.",
+      "Oscail an <strong>Bosca isteach</strong> ag barr <strong>Cainéil</strong> chun neamhléite a fheiceáil de réir tionscadail, <strong>Díreach</strong> agus <strong>Comhroinnte</strong>. Tapáil teachtaireacht chun í a oscailt sa chomhrá. Ní chomhairtear ach cainéil a bhfuil tú iontu. Gach uair a théann tú isteach i gcainéal, tosaíonn an líon ag náid.",
       "Faoi <strong>Cainéil</strong>, taispeánann gach rannán fillte líon iomlán na míreanna neamhléite atá ann.",
       "Ar an iPhone, oscail <strong>Cainéil</strong> agus tapáil an cnaipe ar snámh <strong>+</strong> os cionn na gcluaisíní ag bun an scáileáin. Roghnaigh <strong>Teachtaireacht</strong>, <strong>Tionscadal</strong>, <strong>Cainéal</strong> nó <strong>Gníomhaire</strong>. Feicfidh tú <strong>Ticéad</strong> má tá tionscadal agat inar féidir leat ticéid a chruthú.",
       "San aip mhóibíleach, tapáil <strong>Tuilleadh</strong> ar an mbarra nascleanúna ag bun an scáileáin. Bíonn an cnaipe móide i bhfolach fad a bhíonn an roghchlár ar oscailt.",
@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Féach air ag obair",
-    "text": "Agus gníomhaire ag obair, taispeánann burbhoilg ag deireadh na comhrá a ainm agus a smaoineamh is deireanaí. Roghnaigh é chun an próiseas smaoinimh a oscailt: gach céim, uirlis agus toradh go dtí seo. Taispeánann leathanach an ghníomhaire an rud céanna faoi <strong>Gníomhaíocht</strong> → <strong>Díreach anois</strong>.",
+    "text": "Agus gníomhaire ag obair, taispeánann burbhoilg ag deireadh na comhrá a ainm agus a smaoineamh is deireanaí. Roghnaigh é chun an próiseas smaoinimh a oscailt: gach céim, uirlis agus toradh go dtí seo. Taispeánann leathanach an ghníomhaire an rud céanna faoi <strong>Gníomhaíocht</strong> → <strong>Díreach anois</strong>. Ar fhón nó ar tháibléad, dún an próiseas smaointeoireachta chun filleadh ar an áit chéanna sa chomhrá.",
     "figureAlt": "Dhá ghníomhaire ag obair: taispeánann gach burbhoilg ainm an ghníomhaire, a smaoineamh is deireanaí, agus cnaipí sosa agus stadaimh",
     "figureCaption": "Burbhoilg gníomhaire atá ag obair, le sos agus stad."
   },

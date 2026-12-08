@@ -2,9 +2,9 @@ import { canReadExecutorStatus, canReadExecutorSession } from '@nessie/executor-
 import type { PrismaClient } from '@prisma/client'
 import { isAgentVisibleToUser } from '@nessie/team-admin'
 import { approvalAudienceWhere } from '../services/approval-visibility.js'
-import { isSelectedTeam } from '@nessie/db'
+import { isSelectedTeam, memberCanUseTeamSection } from '@nessie/db'
 import { prepareActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
-import { AuthorizedActionContextSchema, isAdminRole, type UoaSessionIdentity } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, isAdminRole, type ConfigurableTeamSection, type UoaSessionIdentity } from '@nessie/schemas'
 
 export type DocumentDeliveryIdentity = {
   organizationId: string; userId: string; teamId?: string; uoaIdentity?: UoaSessionIdentity
@@ -25,6 +25,7 @@ export type DocumentDeliveryIdentity = {
  * stream, until they happened to disconnect.
  */
 export type RealtimeDeliveryEntitlements = {
+  canAccessSection?: (reader: DocumentDeliveryIdentity, section: ConfigurableTeamSection) => Promise<boolean>
   /** Document delivery retains its original session proof independently of other lanes. */
   canAccessDocumentOrganization?: (input: DocumentDeliveryIdentity) => Promise<boolean>
   canAccessApprovalEvent?: (input: DocumentDeliveryIdentity & { approvalId: string }) => Promise<boolean>
@@ -138,6 +139,8 @@ export const createRealtimeDeliveryEntitlements = (
     return (await humanAuthority({ ...input, teamId: input.teamId })).status === 'allowed'
   }
   return {
+  canAccessSection: async (reader, section) => isSelectedTeam(reader.teamId)
+    && memberCanUseTeamSection(prisma, reader.teamId, reader.userId, section),
   canAccessApprovalEvent: async (input) => {
     if (!isSelectedTeam(input.teamId)) return false
     const scope = { organizationId: input.organizationId, userId: input.userId, teamId: input.teamId }

@@ -126,8 +126,11 @@
     "htmlMockups": {
       "title": "HTML taslakları",
       "text": [
-        "Hazır bir sayfanın görünümünü incelemek için bağımsız bir HTML dosyası yükleyin. Bir ajanın sayfaları ve ortak bileşenleri düzenlemesini istiyorsanız düzenlenebilir bir arayüz taslağı (wireframe) seçin. Bu taslağın sayfaları YAML ile yazılır.",
-        "Belgeler, HTML taslaklarını ve arayüz taslaklarını gömülü bir önizleme çerçevesinde gösterir. HTML düzenleyicisi JavaScript çalıştırmaz. Bağımsız bir HTML dosyasına gömülü JavaScript ile çalışan denetimleri etkileşimli önizlemede deneyin.",
+        "Zaten tasarlanmış bir sayfanız varsa bağımsız bir HTML dosyası yükleyin. Ortak bileşenleri paylaşan birkaç sayfayı taslak olarak çizmek için bir wireframe seçin; bu sayfalar YAML ile yazılır. Bir ajan, ikisinden birini sizin için düzenleyebilir.",
+        "Belgeler, HTML taslaklarını ve arayüz taslaklarını gömülü bir önizlemede gösterir. Bir HTML dosyasının üç görünümü vardır: <strong>Preview</strong> sayfayı gösterir, <strong>Code</strong> HTML’ini bir düzenleyicide gösterir, <strong>Side by side</strong> ikisini birlikte gösterir ve yazdıkça sayfa güncellenir. Sayfayı telefon genişliğinde görmek için <strong>Phone</strong> seçeneğini seçin.",
+        "Kodu değiştirmeden metni düzenlemek için Preview ekranında <strong>Edit text</strong> düğmesine basın ve sayfaya yazın. Sayfada ya da kodda yaptığınız her değişiklik çalışırken otomatik olarak kaydedilir ve dosyadan çıkmak o sürümü kapatır. <strong>Interactive preview</strong> seçeneğini açana kadar JavaScript kapalı kalır; bu seçenek bağımsız bir HTML dosyasını çalıştırarak denetimlerini denemenizi sağlar.",
+        "Bir ajanın sayfayı değiştirmesi için, yanındaki sohbete ne istediğinizi yazın. Geniş ekranda sohbet solda açıktır; <strong>Chat</strong> onu gizler ya da gösterir. Sohbeti yalnızca siz görebilirsiniz. Ajan her değişikliği yeni bir sürüm olarak kaydeder ve dosyayı açabilen herkes bunu görür.",
+        "Dosyayı başkaları da açık tutuyorsa, onların profil resimleri üstündeki çubukta, değişiklik yapan herkesin adıyla birlikte görünür; ajan da dahil. Onların değişiklikleri kaydedildikçe görünür. İkiniz aynı anda yazıyorsanız iki değişiklik de korunur; aynı kelimeleri değiştirdiyseniz sizinki kalır, onunki ise sürüm geçmişinde kalır.",
         "Var olan bir taslağı güncellemek için dosya menüsünden <strong>Upload new version…</strong> seçeneğine tıklayın ve güncellenmiş HTML dosyasını seçin. Bağlantı ve sürüm geçmişi korunur."
       ]
     },

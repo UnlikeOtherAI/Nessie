@@ -70,11 +70,11 @@
   },
   "mail": {
     "heading": "Fråga om din e-post",
-    "intro": "En app kan söka i och läsa brevlådor som du har kopplat till Nessie, för att svara på frågor som ”Vilken av mina inkorgar fick den reviderade offerten?”. Öppna <strong>Clients › Brevlådor</strong> och välj <strong>Set up in Your settings › Security › Nessie MCP</strong>. Appen läser ingen e-post förrän du tillåter det:",
+    "intro": "En app kan arbeta med brevlådorna du anslutit till Nessie och svara på frågor som ”Vilken inkorg fick den reviderade offerten?”. Ställ in det under <strong>Dina inställningar › Säkerhet › Nessie MCP</strong>. Appen läser ingen post förrän du tillåter det:",
     "items": [
       "<strong>Du bockar för varje brevlåda.</strong> På godkännandeskärmen bockar du för <strong>Läs valda brevlådor</strong> och sedan varje brevlåda som appen får läsa. Du ser varje adress och om brevlådan är din eller delad med teamet. Inget är förbockat från början, och varje extra team får ett eget val.",
       "<strong>Ändra listan över brevlådor.</strong> Öppna <strong>Dina inställningar › Säkerhet › Nessie MCP</strong>, återkalla programmet och anslut det igen med det nya urvalet. Nya anslutna brevlådor lämnas omarkerade.",
-      "<strong>Den läser bara.</strong> Appen kan söka i de valda brevlådorna utan att fråga dig varje gång. Den kan inte skicka, radera eller markera e-post som läst.",
+      "<strong>Ändra och skicka är egna behörigheter.</strong> Läsning låter appen söka i valda brevlådor utan att fråga varje gång. Den kan bara sortera, göra utkast eller skicka om du även tillåter det. Ett utskick kan ångras i 15 sekunder.",
       "<strong>E-postkanaler i Clients är separata.</strong> Appen läser en kanals konversationer med behörigheten <strong>Läs Clients</strong>, och bara det som Clients har tagit emot."
     ],
     "retention": "E-post som appen redan har läst stannar hos appen enligt dess egna regler för integritet och lagring. Att återkalla stoppar fortsatt läsning men raderar inte det appen har sparat."

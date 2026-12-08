@@ -373,11 +373,26 @@ export const prepareRunExecution = async (
       },
       mailbox: {
         hasComposeTool: resolvedToolIds.has('mailbox_compose'),
+        hasM365ComposeTool: resolvedToolIds.has('m365_compose'),
         hasGoogleMailTools: resolvedToolIds.has('gmail_search')
-          || resolvedToolIds.has('gmail_draft_create'),
-        hasConnectedMailboxTools: resolvedToolIds.has('mailbox_search')
+          || resolvedToolIds.has('gmail_draft_create')
+          || resolvedToolIds.has('gmail_accounts_list'),
+        hasConnectedMailboxTools: resolvedToolIds.has('mailbox_accounts_list')
+          || resolvedToolIds.has('mailbox_folders_list')
+          || resolvedToolIds.has('mailbox_search')
           || resolvedToolIds.has('mailbox_send') || resolvedToolIds.has('mailbox_read')
-          || resolvedToolIds.has('mailbox_mark_read'),
+          || resolvedToolIds.has('mailbox_mark_read') || resolvedToolIds.has('mailbox_organise'),
+        hasMicrosoftMailTools: resolvedToolIds.has('m365_accounts_list')
+          || resolvedToolIds.has('m365_search')
+          || resolvedToolIds.has('m365_thread_read')
+          || resolvedToolIds.has('m365_compose')
+          || resolvedToolIds.has('m365_send'),
+        hasMailBridgeTools: resolvedToolIds.has('mail_create_ticket')
+          || resolvedToolIds.has('mail_send_to_finance')
+          || resolvedToolIds.has('mail_calendar_rsvp'),
+        hasChannelsInboxTools: resolvedToolIds.has('channels_inbox_unread')
+          || resolvedToolIds.has('channels_threads_list')
+          || resolvedToolIds.has('channels_mark_read'),
         hasCalendarTools: resolvedToolIds.has('calendar_events_list')
           || resolvedToolIds.has('calendar_event_create'),
         hasDelegate: resolvedToolIds.has('delegate'),

@@ -1,6 +1,8 @@
 import { attachmentFingerprint, captureDraftAttachments, draftMimeParts } from './draft-attachments.js'
 import { requestJson, GMAIL_API_BASE, type FetchLike } from '../http.js'
-import { buildRawMessage, type OutboundAttachment, type OutboundMessage } from './mime-build.js'
+import {
+  buildRawMessage, type OutboundAttachment, type OutboundInlineImage, type OutboundMessage,
+} from './mime-build.js'
 import {
   decodeGmailBody,
   GmailReadLimitError,
@@ -148,6 +150,10 @@ export type GmailDraftContent = {
   attachments: { filename: string; mimeType: string; sizeBytes: number; fingerprint?: string }[]
   /** Internal send snapshot. API presenters never serialize these bytes. */
   attachmentContents?: OutboundAttachment[]
+  /** The stored HTML alternative. Such a draft stays non-editable as plain text. */
+  html?: string
+  /** The pictures that HTML shows by `cid:`; they are not listed as attachments. */
+  inlineImages?: OutboundInlineImage[]
 }
 
 const headerValue = (
@@ -183,6 +189,23 @@ type GmailPart = {
   filename?: unknown
   body?: { data?: unknown; size?: unknown }
   parts?: GmailPart[]
+  headers?: { name?: unknown; value?: unknown }[]
+}
+
+/** A file part the HTML shows in place: inline disposition and a Content-ID. */
+const inlineContentId = (part: GmailPart): string | null => {
+  const headers = part.headers ?? []
+  if (!/^\s*inline\b/i.test(headerValue(headers, 'Content-Disposition'))) return null
+  return headerValue(headers, 'Content-ID').trim().replace(/^<|>$/g, '') || null
+}
+
+const htmlBodyOf = (root: GmailPart | undefined): string | undefined => {
+  for (const part of draftMimeParts(root)) {
+    if (part.mimeType === 'text/html' && !part.filename && typeof part.body?.data === 'string') {
+      return decodeGmailBody(part.body.data)
+    }
+  }
+  return undefined
 }
 
 const collectBodyAndAttachments = (
@@ -252,7 +275,15 @@ export const getGmailDraft = async (
   collectBodyAndAttachments(payload, collected)
   const inReplyTo = splitMessageIds(headerValue(headers, 'In-Reply-To'), true)
   const references = splitMessageIds(headerValue(headers, 'References'))
-  const attachmentContents = await captureDraftAttachments(fetchImpl, accessToken, draft.message.id, draft.id, payload)
+  const captured = await captureDraftAttachments(fetchImpl, accessToken, draft.message.id, draft.id, payload)
+  const html = htmlBodyOf(payload)
+  // Captured files are in the same order as the payload's named parts.
+  const fileParts = [...draftMimeParts(payload)].filter((part) => typeof part.filename === 'string' && part.filename)
+  const contentIds = captured.map((_, index) => html ? inlineContentId(fileParts[index] as GmailPart) : null)
+  const attachmentContents = captured.filter((_, index) => !contentIds[index])
+  const inlineImages = captured.flatMap((file, index) => contentIds[index]
+    ? [{ cid: contentIds[index], contentType: file.mimeType, content: file.content, filename: file.filename }]
+    : [])
 
   return {
     id: draft.id,
@@ -270,6 +301,8 @@ export const getGmailDraft = async (
     unsupportedReason: collected.hasPlainTextBody && !collected.hasUnsupportedContent ? null : 'non_plain_content',
     ...(inReplyTo[0] ? { inReplyTo: inReplyTo[0] } : {}),
     references,
+    ...(html === undefined ? {} : { html }),
+    ...(inlineImages.length ? { inlineImages } : {}),
     attachments: attachmentContents.map((file) => ({ filename: file.filename, mimeType: file.mimeType,
       sizeBytes: file.content.length, fingerprint: attachmentFingerprint(file) })),
     attachmentContents,

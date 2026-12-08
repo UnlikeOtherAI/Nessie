@@ -49,3 +49,22 @@ test('every branch needs a note, including docs-only work; merged notes cannot c
     await assert.rejects(lintReleaseNotes(options), /immutable/)
   } finally { await rm(cwd, { recursive: true, force: true }) }
 })
+test('a merge queue candidate needs a note from each pull request; main alone needs none', async () => {
+  const cwd = await mkdtemp(join(tmpdir(), 'nessie-note-queue-'))
+  const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8' })
+  const note = (name) => writeFile(join(cwd, 'admin/release-notes/2026/11/2026-11-07-' + name + '.json'), JSON.stringify(entry))
+  const options = { cwd, base: 'main', branch: 'queue/main' }
+  try {
+    git('init', '-b', 'main'); git('config', 'user.name', 'Release note test'); git('config', 'user.email', 'notes@example.invalid')
+    await mkdir(join(cwd, 'admin/release-notes/2026/11'), { recursive: true })
+    await note('update'); git('add', '.'); git('commit', '-m', 'initial')
+    git('switch', '-c', 'noted'); await note('first'); git('add', '.'); git('commit', '-m', 'with a note')
+    git('switch', '-c', 'bare', 'main'); await writeFile(join(cwd, 'README.md'), 'No note'); git('add', '.'); git('commit', '-m', 'bare')
+    git('switch', '-c', 'candidate', 'main')
+    await lintReleaseNotes(options)
+    git('merge', '--no-ff', '-m', 'Merge noted', 'noted')
+    await lintReleaseNotes(options)
+    git('merge', '--no-ff', '-m', 'Merge bare', 'bare')
+    await assert.rejects(lintReleaseNotes(options), /Every PR needs/)
+  } finally { await rm(cwd, { recursive: true, force: true }) }
+})

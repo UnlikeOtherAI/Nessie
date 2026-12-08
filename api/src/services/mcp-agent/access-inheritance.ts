@@ -18,13 +18,18 @@ export const isMcpAccessInheritanceEnabled = async (
 export const activeAgentScopes = (credential: Pick<Credential, 'accessScopes' | 'scopes'>): AgentAccessScope[] =>
   credential.accessScopes?.length ? credential.accessScopes : credential.scopes
 
+export const canInheritMcpResources = (
+  credential: Pick<Credential, 'accessScopes' | 'oauthClientId' | 'resourceOrigin'>,
+  inheritanceEnabled: boolean,
+): boolean =>
+  inheritanceEnabled && !credential.oauthClientId && !credential.resourceOrigin && !credential.accessScopes?.length
+
 export const readMcpAccessPolicy = async (prisma: Pick<PrismaClient, 'user'>, credential: Credential) => {
   const inheritanceEnabled = !credential.resourceTeamId
     && await isMcpAccessInheritanceEnabled(prisma, credential.userId)
   // OAuth scopes, including explicit restrictions on the active access token, are a protocol ceiling.
   // Keep the audience check distinct. It applies to every call regardless of inheritance.
-  const canExpandScopes = inheritanceEnabled && !credential.oauthClientId && !credential.resourceOrigin
-    && !credential.accessScopes?.length
+  const canExpandScopes = canInheritMcpResources(credential, inheritanceEnabled)
   const granted = activeAgentScopes(credential)
   const scopes = canExpandScopes ? Object.values(AgentAccessScope).filter(scope => {
     if (granted.includes(scope)) return true

@@ -70,11 +70,11 @@
   },
   "mail": {
     "heading": "Perguntar sobre o seu correio",
-    "intro": "Uma aplicação pode pesquisar e ler as caixas de correio que ligou ao Nessie, para responder a perguntas como «Qual das minhas caixas recebeu o orçamento revisto?». Abra <strong>Clientes › Caixas de correio</strong> e escolha <strong>Set up in Your settings › Security › Nessie MCP</strong>. A aplicação não lê nenhum correio até que o permita:",
+    "intro": "Uma aplicação pode trabalhar com as caixas que ligou ao Nessie, para responder a perguntas como «Em que caixa chegou o orçamento revisto?». Configure em <strong>As suas definições › Segurança › Nessie MCP</strong>. A aplicação não lê correio até autorizar:",
     "items": [
       "<strong>É o utilizador que assinala cada caixa.</strong> No ecrã de aprovação, assinale <strong>Ler as caixas escolhidas</strong> e depois cada caixa que a aplicação pode ler. Vê o endereço de cada uma e se é sua ou partilhada com a equipa. De início nada está assinalado, e cada equipa adicional tem a sua própria escolha.",
       "<strong>Altere a lista de caixas de correio.</strong> Abra <strong>Suas configurações › Segurança › Nessie MCP</strong>, revogue o programa e conecte-o novamente com a nova seleção. As caixas recém-conectadas ficam desmarcadas.",
-      "<strong>Só lê.</strong> A aplicação pode pesquisar nas caixas escolhidas sem lhe perguntar sempre. Não pode enviar, apagar nem marcar correio como lido.",
+      "<strong>Alterar e enviar são permissões à parte.</strong> A leitura permite à aplicação pesquisar as caixas escolhidas sem perguntar de cada vez. Só pode organizar, preparar rascunhos ou enviar se também o permitir. Um envio pode ser anulado durante 15 segundos.",
       "<strong>Os canais de email de Clientes são à parte.</strong> A aplicação lê as conversas de um canal com a permissão <strong>Ler Clientes</strong>, e apenas o que Clientes recebeu."
     ],
     "retention": "O correio que a aplicação já leu fica nessa aplicação, segundo as suas próprias regras de privacidade e conservação. Revogar interrompe as leituras seguintes, mas não apaga o que a aplicação guardou."

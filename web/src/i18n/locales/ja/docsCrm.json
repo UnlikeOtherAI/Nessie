@@ -47,7 +47,7 @@
   "record": {
     "title": "個人の記録を扱う",
     "text": [
-      "<strong>人</strong>から誰かを開きます。<strong>概要</strong>には、その人が誰か、フォローアップ、最新のメモ、関係性が表示されます。<strong>タイムライン</strong>は履歴です。<strong>メモを追加</strong>を押すとメモを追加でき、電話、打ち合わせ、メールの場合は<strong>やり取りを記録</strong>を押します。<strong>会話</strong>には、チャンネルをまたいでその人との会話がすべて表示され、<strong>詳細</strong>にはその人の項目が入ります。",
+      "<strong>人</strong>から誰かを開きます。<strong>概要</strong>には、その人が誰か、フォローアップ、最新のメモ、関係性が表示されます。<strong>タイムライン</strong>は履歴です。<strong>メモを追加</strong>を押すとメモを追加でき、電話、打ち合わせ、メールの場合は<strong>やり取りを記録</strong>を押します。<strong>会話</strong>には、チャンネルをまたいでその人との会話がすべて表示され、<strong>詳細</strong>にはその人の項目が入ります。iPhoneでは、<strong>Edit</strong>をタップしてフィールドを編集し、<strong>Save</strong>をタップします。",
       "後で行うことには<strong>フォローアップを追加</strong>を押します。<strong>顧客</strong> › <strong>タスク</strong>に表示されます。"
     ],
     "figure": {

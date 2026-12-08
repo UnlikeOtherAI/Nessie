@@ -23,7 +23,13 @@
     "loadError": "No se pudieron cargar los mensajes no leídos.",
     "loading": "Cargando mensajes no leídos…",
     "allCaughtUp": "Estás al día",
-    "emptyDescription": "Ahora mismo no hay nada que requiera tu atención."
+    "channelsHeading": "Canales no leídos",
+    "emptyDescription": "Ahora mismo no hay nada que requiera tu atención.",
+    "filterBySection": "Filtrar canales no leídos",
+    "markRead": "Marcar leído",
+    "openConversation": "Abrir conversación",
+    "openTriage": "Ver todos los no leídos",
+    "selectPreview": "Selecciona una conversación no leída para verla aquí."
   },
   "threads": {
     "title": "Hilos",

@@ -111,6 +111,7 @@
     "accessLevels": {
       "title": "Elige el nivel de acceso adecuado",
       "text": [
+        "En Administración → Personas, elige las secciones disponibles por defecto. Abre la ficha de una persona para permitirle o denegarle una sección. Los cambios en el valor predeterminado también se aplican a los nuevos miembros. Documentos y Canales siempre están disponibles. Finanzas conserva sus propios permisos.",
         "Usa <strong>Rol</strong> en <strong>Miembros</strong> para cambiar el acceso en este equipo. Usa <strong>Rol en la organización</strong> en <strong>Toda la organización</strong> para las responsabilidades de toda la organización. Los roles y las acciones disponibles dependen de tus permisos."
       ],
       "items": [

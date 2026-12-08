@@ -126,8 +126,11 @@
     "htmlMockups": {
       "title": "HTML maketi",
       "text": [
-        "Augšupielādējiet atsevišķu HTML failu, ja vēlaties priekšskatīt jau noformētu lapu. Izvēlieties rediģējamu karkasu, ja vēlaties, lai aģents mainītu tā lapas un kopīgos komponentus. Karkasa lapas ir rakstītas YAML formātā.",
-        "Dokumentos HTML maketi un karkasi tiek rādīti iegultā priekšskatījuma rāmī. HTML redaktors nepalaiž JavaScript. Lai izmēģinātu vadīklas, ko darbina tieši atsevišķā HTML failā iegults JavaScript, izmantojiet interaktīvo priekšskatījumu.",
+        "Augšupielādējiet atsevišķu HTML failu, ja jums jau ir noformēta lapa. Izvēlieties wireframe, lai uzskicētu vairākas lapas, kas kopīgo komponentus; tās lapas ir rakstītas YAML formātā. Aģents var jūsu vietā rediģēt jebkuru no tiem.",
+        "Dokumentos HTML maketi un karkasi tiek rādīti iegultā priekšskatījuma rāmī. HTML failam ir trīs skati: <strong>Preview</strong> rāda lapu, <strong>Code</strong> rāda tās HTML kodu redaktorā, bet <strong>Side by side</strong> rāda abus kopā, un lapa atjaunojas, kamēr rakstāt. Izvēlieties <strong>Phone</strong>, lai redzētu lapu tālruņa platumā.",
+        "Lai mainītu tekstu, neskarot kodu, nospiediet <strong>Edit text</strong> režīmā Preview un rakstiet tieši lapā. Viss, ko maināt, lapā vai kodā, tiek saglabāts jūsu darba laikā, un aizverot failu, šī versija tiek aizvērta. JavaScript paliek izslēgts, līdz ieslēdzat <strong>Interactive preview</strong>, kas palaiž pašpietiekamu HTML failu, lai varētu izmēģināt tā vadīklas.",
+        "Lai aģents mainītu lapu, uzrakstiet, ko vēlaties, tās blakus esošajā tērzēšanā. Platā ekrānā tērzēšana ir atvērta pa kreisi; <strong>Chat</strong> to paslēpj vai parāda. Saruna ir privāta jums. Aģents katru izmaiņu saglabā kā jaunu versiju, un ikviens, kas var atvērt failu, to redz.",
+        "Kad citi ir atvēruši failu, virs tā redzamajā joslā parādās viņu profila attēli kopā ar to cilvēku vārdiem, kas to maina, ieskaitot aģentu. Viņu izmaiņas parādās, tiklīdz tās ir saglabātas. Ja abi rakstāt vienlaikus, abas izmaiņas tiek saglabātas; ja mainījāt tos pašus vārdus, jūsu izmaiņas paliek, bet viņu izmaiņas paliek versiju vēsturē.",
         "Lai atjauninātu esošu maketu, faila izvēlnē izvēlieties <strong>Upload new version…</strong> un atlasiet laboto HTML failu. Saite un versiju vēsture tiek saglabāta."
       ]
     },

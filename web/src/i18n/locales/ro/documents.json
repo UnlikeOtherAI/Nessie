@@ -126,8 +126,11 @@
     "htmlMockups": {
       "title": "Machete HTML",
       "text": [
-        "Încărcați un fișier HTML independent dacă aveți deja o pagină concepută pe care doriți să o previzualizați. Alegeți un wireframe editabil dacă vreți ca un agent să îi modifice paginile și componentele comune. Paginile wireframe-ului sunt scrise în YAML.",
-        "Documente afișează machetele HTML și wireframe-urile într-un cadru de previzualizare încorporat. Editorul HTML nu execută JavaScript. Folosiți previzualizarea interactivă pentru a testa comenzile care folosesc cod JavaScript inclus direct într-un fișier HTML independent.",
+        "Încărcați un fișier HTML independent dacă aveți deja o pagină concepută. Alegeți un wireframe pentru a schița mai multe pagini care au componente comune; paginile lui sunt scrise în YAML. Un agent poate edita pentru dumneavoastră oricare dintre cele două.",
+        "Documente afișează machetele HTML și wireframe-urile într-o previzualizare încorporată. Un fișier HTML are trei vizualizări: <strong>Preview</strong> arată pagina, <strong>Code</strong> arată HTML-ul ei într-un editor, iar <strong>Side by side</strong> arată pe amândouă, pagina actualizându-se pe măsură ce scrieți. Alegeți <strong>Phone</strong> ca să vedeți pagina la lățimea unui telefon.",
+        "Ca să schimbați textul fără să atingeți codul, apăsați <strong>Edit text</strong> în Preview și scrieți direct pe pagină. Orice modificați, pe pagină sau în cod, se salvează pe parcurs, iar când părăsiți fișierul, versiunea respectivă se închide. JavaScript rămâne oprit până când porniți <strong>Interactive preview</strong>, care rulează un fișier HTML independent, ca să puteți încerca comenzile lui.",
+        "Pentru a cere unui agent să modifice pagina, scrieți ce doriți în chatul de lângă ea. Pe un ecran larg, chatul este deschis în stânga; <strong>Chat</strong> îl ascunde sau îl afișează. Conversația este privată pentru dumneavoastră. Agentul salvează fiecare modificare ca versiune nouă, iar toți cei care pot deschide fișierul o văd.",
+        "Când alți oameni au fișierul deschis, pozele lor apar în bara de deasupra lui, împreună cu numele celui care îl modifică, inclusiv agentul. Modificările lor apar pe măsură ce sunt salvate. Dacă scrieți amândoi în același timp, ambele modificări se păstrează; acolo unde ați schimbat aceleași cuvinte, ale dumneavoastră rămân, iar ale lor rămân în istoricul versiunilor.",
         "Pentru a actualiza o machetă existentă, alegeți <strong>Upload new version…</strong> din meniul fișierului și selectați fișierul HTML revizuit. Linkul și istoricul versiunilor se păstrează."
       ]
     },

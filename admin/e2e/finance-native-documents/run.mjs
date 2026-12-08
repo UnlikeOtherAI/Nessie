@@ -82,8 +82,8 @@ try {
     }
     await visit({ scene: 'detail' })
     await page.getByText('70.00 GBP', { exact: true }).waitFor()
-    await page.evaluate(() => window.__financeNativeDocumentsFixture.retirePilot())
-    await page.getByText('70.00 GBP', { exact: true }).waitFor({ state: 'hidden' }); cases++
+    await page.evaluate(() => window.__financeNativeDocumentsFixture.signOut())
+    await page.getByText('70.00 GBP', { exact: true }).waitFor({ state: 'detached' }); cases++
     await page.close()
   }
   assert.ok(cases > 0)

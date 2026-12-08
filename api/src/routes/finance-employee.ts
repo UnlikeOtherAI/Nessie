@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { fileContentDisposition } from '@nessie/runtime'
-import { EmployeeReceiptFactsSchema, EmployeeReceiptSubmitSchema, FinanceReceiptOriginalSchema } from '@nessie/schemas/finance-cash'
+import { EMPLOYEE_RECEIPT_HISTORY_HEADER, EmployeeReceiptFactsSchema, EmployeeReceiptSubmitSchema, FinanceReceiptOriginalSchema } from '@nessie/schemas/finance-cash'
 import { z } from 'zod'
 import { createApiResponse } from '../lib/api.js'
 import { prepareEmployeeAccess, type EmployeeAccess } from '../services/finance-employee/access.js'
@@ -20,12 +20,13 @@ const page = z.object({ id: z.string().uuid().optional(),
 const revision = z.number().int().positive().max(2147483647)
 const review = z.object({ revision, reason: z.string().trim().min(1).max(500).optional() }).strict()
 const edit = z.object({ revision, facts: EmployeeReceiptFactsSchema }).strict()
-export const employeeBoundary = (deps: RouteDeps) => async (request: FastifyRequest, reply: FastifyReply,
+export const employeeBoundary = (deps: RouteDeps, options: { emptyBody?: boolean } = {}) =>
+  async (request: FastifyRequest, reply: FastifyReply,
   work: (access: EmployeeAccess) => Promise<unknown>) => {
   reply.header('Cache-Control', 'private, no-store').header('X-Content-Type-Options', 'nosniff')
   const source = deps.requireActorContext(request, reply)
   if (!source || !deps.requireUserActor(source, reply)) return reply
-  if (request.method !== 'GET' && !requireMailMutationRequest(request, reply, deps)) return reply
+  if (request.method !== 'GET' && !requireMailMutationRequest(request, reply, deps, options)) return reply
   try {
     const access = await prepareEmployeeAccess(request, source)
     await access.check(deps.prisma)
@@ -50,7 +51,8 @@ export function registerEmployeeReceiptRoutes(app: FastifyInstance, deps: RouteD
   const upload = { bodyLimit: 14 * 1024 * 1024 + 1024 }
   app.get(me, (req, res) => own(req, res, async access => {
     const query = parse(page, req.query, res)
-    if (query) return listEmployeeReceipts(deps.prisma, access.scope, access.uoaSubject, query.page, query.id)
+    if (query) return listEmployeeReceipts(deps.prisma, access.scope, access.uoaSubject, query.page, query.id,
+      req.headers[EMPLOYEE_RECEIPT_HISTORY_HEADER] === '1')
   }))
   app.post(me, upload, (req, res) => own(req, res, async access => {
     if (!parse(noFields, req.query, res)) return
@@ -86,7 +88,16 @@ export function registerEmployeeReceiptRoutes(app: FastifyInstance, deps: RouteD
     interactivePresence(req, actor)
     const query = parse(page, req.query, res)
     if (query) return protect(grants, () => listEmployeeReceipts(deps.prisma,
-      { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }, undefined, query.page, query.id))
+      { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }, undefined, query.page, query.id,
+      req.headers[EMPLOYEE_RECEIPT_HISTORY_HEADER] === '1'))
+  }))
+  app.get(queue + '/count', (req, res) => staff(req, res, false, async (actor, protect) => {
+    interactivePresence(req, actor)
+    if (!parse(noFields, req.query, res)) return
+    const scope = { organizationId: actor.tenant.organizationId, teamId: actor.tenant.teamId! }
+    return protect(grants, async () => ({ ...scope, pending: await deps.prisma.financeEmployeeReceipt.count({
+      where: { book: scope, state: 'sent' },
+    }) }))
   }))
   app.get(queue + '/:id/original', (req, res) => staff(req, res, false, async (actor, protect) => {
     interactivePresence(req, actor)

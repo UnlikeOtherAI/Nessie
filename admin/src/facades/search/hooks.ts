@@ -17,6 +17,7 @@ import type {
 import type { TaskRecord } from '../tasks/hooks'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { searchKeys } from './keys'
+import { useOptionalAuthSession } from '../../providers/AuthSessionProvider'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useUsers } from '../users/hooks'
 import { useAgents } from '../agents/queries'
@@ -147,18 +148,21 @@ export const useGlobalSearch = (
 ): GlobalSearchResults => {
   const apiClient = useApiClient()
 
+  const allowed = useOptionalAuthSession()?.me?.context.allowedSections
+  const projects = allowed?.includes('projects') !== false
+  const admin = allowed?.includes('admin') !== false
   const debounced = useDebouncedValue(query, DEBOUNCE_MS)
   const requested = query.trim().slice(0, MAX_QUERY_LENGTH)
   const trimmed = debounced.trim().slice(0, MAX_QUERY_LENGTH)
   const needle = trimmed.toLowerCase()
-  const active = trimmed.length >= MIN_QUERY_LENGTH
+  const active = allowed?.includes('search') !== false && trimmed.length >= MIN_QUERY_LENGTH
   const current = requested === trimmed
   const requestedActive = requested.length >= MIN_QUERY_LENGTH
   const fulltextMode = mode === 'fulltext'
 
   const usersQuery = useUsers(active)
   const agentsQuery = useAgents({ enabled: active, scope: 'all' })
-  const appsQuery = useApps({ query: active ? trimmed : undefined }, active)
+  const appsQuery = useApps({ query: active && admin ? trimmed : undefined }, active && admin)
 
   const filteredPeople = useMemo(
     () =>
@@ -195,7 +199,7 @@ export const useGlobalSearch = (
       `/api/projects/search?query=${encodeURIComponent(trimmed)}&limit=20`,
       ProjectDirectoryEntrySchema.array(),
     ),
-    enabled: active,
+    enabled: active && projects,
   })
 
   const messagesQuery = useQuery<MessageSearchResult[]>({
@@ -209,7 +213,7 @@ export const useGlobalSearch = (
   })
 
   const taskPagination = usePagedList<TaskRecord>({ preferenceKey: 'search-tasks',
-    enabled: active,
+    enabled: active && projects,
     params: { mode, query: trimmed },
     paramPrefix: 'tasks-',
     path: '/api/tasks/search',
@@ -248,14 +252,14 @@ export const useGlobalSearch = (
   return {
     appliedQuery: trimmed,
     agents: current ? filteredAgents : [],
-    apps: active && current && appliedAppQuery === trimmed
+    apps: admin && active && current && appliedAppQuery === trimmed
       ? appsQuery.data?.response.apps ?? []
       : [],
     channels: active && current ? channelsQuery.data ?? [] : [],
     people: current ? filteredPeople : [],
-    projects: active && current ? projectsQuery.data ?? [] : [],
+    projects: projects && active && current ? projectsQuery.data ?? [] : [],
     messages: active && current ? messagesQuery.data ?? [] : [],
-    tasks: active && current ? taskPagination.items : [],
+    tasks: projects && active && current ? taskPagination.items : [],
     taskPagination,
     invalidTaskCursor,
     restartTaskSearch,

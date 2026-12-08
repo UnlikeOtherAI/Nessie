@@ -8,5 +8,5 @@ const supported = PolicyConditionsSchema.pick({ timeWindow: true, requiresApprov
   approvalActionType: true }).strict()
 export const supportedPayrollConditions = (value: unknown) => value == null || supported.safeParse(value).success
 export const payrollRuleAction = (resource: PolicyResourceType, action: PolicyAction) =>
-  ((resource === 'finance_payroll_setup' ? ['view', 'admin'] : resource === 'finance_payroll_people' ?
+  ((resource === 'finance_payroll_setup' ? ['view', 'admin', 'bind'] : resource === 'finance_payroll_people' ?
     PAYROLL_PEOPLE_ACTIONS : PAYROLL_RUN_ACTIONS) as readonly string[]).includes(action)

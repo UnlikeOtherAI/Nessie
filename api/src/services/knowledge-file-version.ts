@@ -1,5 +1,5 @@
 import { attributionFromActorContext, type FileService } from '@nessie/runtime'
-import type { KnowledgePageRecord, KnowledgeProvider } from '@nessie/knowledge'
+import { isHtmlFilePage, type KnowledgePageRecord, type KnowledgeProvider } from '@nessie/knowledge'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import type { Readable } from 'node:stream'
@@ -36,7 +36,7 @@ export const writeKnowledgeFileVersion = async (input: {
       organizationId: actor.tenant.organizationId, pageId: page.id, attachmentId,
       authorId: actor.actor.actorId, authorType: actor.actor.actorType === 'agent' ? 'agent' : 'user',
       expectedLatestVersionId: input.expectedLatestVersionId,
-      invalidateHtmlPreview: page.kind === 'file' && /\.html?$/iu.test(page.title),
+      invalidateHtmlPreview: isHtmlFilePage(page),
       ...(input.versionIntent ? { versionIntent: input.versionIntent } : {}),
     })
     if (!version) throw new FileVersionPageNotFound()

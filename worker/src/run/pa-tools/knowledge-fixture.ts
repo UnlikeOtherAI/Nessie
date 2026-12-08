@@ -169,7 +169,7 @@ export const buildFakePrisma = (options: FakePrismaOptions = {}) => {
     },
     $queryRaw: async (query: { sql: string }) => {
       options.onQueryRaw?.(query)
-      return options.searchRows ?? []
+      return query.sql.includes('FROM knowledge_page_chunks c') ? options.searchRows ?? [] : []
     },
   }
   return prisma as unknown as BuiltinToolRuntimeContext['prisma']

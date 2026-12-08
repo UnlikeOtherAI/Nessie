@@ -4,11 +4,14 @@ import {
   AccessibilityInfo, ActivityIndicator, Animated, FlatList, Image, Modal, PanResponder, Pressable,
   ScrollView, StyleSheet, Switch, Text, View, processColor, useColorScheme, useWindowDimensions, type LayoutChangeEvent,
 } from 'react-native'
-import Svg, { Polyline } from 'react-native-svg'
+import Svg, { Polyline, SvgXml } from 'react-native-svg'
 import {
   MenuRowContent, type ChannelControl, type ChannelPanel, type MenuAction, type MenuColumn, type MenuCommand,
   type MenuEntry,
 } from '../catalogue.generated'
+import { decodeSvgDataUri, safeRasterDataUri, safeRemoteAvatarUrl } from './chat-avatar-model'
+import { hasMenuLeading, iconLanes, menuDepth } from './menu-lanes'
+import { chatText } from './strings'
 
 type Action = (id: string, value?: string, revision?: number) => void
 type Palette = Record<string, string>
@@ -48,6 +51,32 @@ const symbols: Readonly<Record<string, Glyph>> = {
   rocket: 'rocket-launch', note: 'edit-note', paperclip: 'attach-file', bookmark: 'bookmark-border',
   filter: 'filter-list', gauge: 'speed', automations: 'account-tree', apps: 'apps', aiModels: 'memory',
   download: 'file-download',
+  arrowDown: 'arrow-downward', arrowLeft: 'arrow-back', arrowRight: 'arrow-forward', arrowUp: 'arrow-upward',
+  arrowDownAZ: 'sort-by-alpha', arrowDownWideNarrow: 'sort',
+  chevronDown: 'expand-more', chevronLeft: 'chevron-left', chevronRight: 'chevron-right', chevronUp: 'expand-less',
+  columns: 'vertical-split', columnsTwo: 'view-column', conversations: 'forum',
+  debug: 'bug-report', expand: 'fullscreen', flaskConical: 'science',
+  grip: 'drag-indicator', reorder: 'reorder', hand: 'pan-tool', health: 'monitor-heart',
+  lifecycleStage: 'flag', listTree: 'account-tree', loader: 'autorenew', merge: 'merge',
+  minus: 'remove', moon: 'dark-mode',
+  button: 'smart-button', heading: 'title', image: 'image', newsletter: 'newspaper',
+  spacer: 'height', textBlock: 'notes',
+  play: 'play-arrow', packageCheck: 'inventory', pointer: 'near-me', redo: 'redo',
+  reply: 'reply', ruler: 'straighten', squareCheck: 'check-box', thumbsUp: 'thumb-up',
+  trendingUp: 'trending-up', x: 'close',
+  flag: 'outlined-flag', user: 'person-outline', handshake: 'handshake', heart: 'favorite-border',
+  'circle-check': 'check-circle-outline', bolt: 'bolt', seedling: 'spa', trophy: 'emoji-events',
+  briefcase: 'work-outline', 'box-archive': 'archive', tag: 'sell',
+  'face-smile': 'sentiment-satisfied-alt', 'face-meh': 'sentiment-neutral',
+  'face-grin-wink': 'sentiment-satisfied-alt', 'face-grin-beam': 'sentiment-very-satisfied',
+  'face-frown': 'sentiment-dissatisfied', 'face-sad-tear': 'sentiment-very-dissatisfied',
+  'face-meh-blank': 'sentiment-neutral', 'facebook-messenger': 'chat',
+  facebook: 'chat', instagram: 'photo-camera', whatsapp: 'chat', icloud: 'cloud-queue',
+  flagged: 'flag', send: 'send', sent: 'send',
+  drafts: 'drafts', junk: 'report-gmailerrorred', spam: 'report-gmailerrorred', gmail: 'mail-outline',
+  outlook: 'apps', imap: 'alternate-email', forward: 'forward', warning: 'warning-amber',
+  alertTriangle: 'warning-amber', doneAll: 'done-all',
+  allInbox: 'all-inbox', lockClosed: 'lock-outline',
 }
 const symbolFor = (name: string | undefined): Glyph | undefined =>
   name && Object.hasOwn(symbols, name) ? symbols[name] : undefined
@@ -80,7 +109,7 @@ const isMenu = (model: unknown): boolean =>
   hasStrings(model, ['id', 'label']) && Array.isArray(model.entries) && model.entries.every(entry =>
     hasStrings(entry, ['id', 'kind', 'title']) && Number.isInteger(entry.depth)
     && optionalFields(entry, 'string', ['hint', 'count', 'countLabel', 'unread', 'unreadLabel',
-      'badge', 'badgeLabel', 'icon', 'avatar', 'glyph', 'reorderGroup'])
+      'badge', 'badgeLabel', 'icon', 'avatar', 'glyph', 'presence', 'reorderGroup'])
     && optionalFields(entry, 'boolean', ['expanded', 'selected', 'ancestor', 'emphasized', 'starred'])
     && Array.isArray(entry.commands) && entry.commands.every(command => hasStrings(command, ['id', 'role', 'label'])
       && typeof command.disabled === 'boolean'
@@ -162,43 +191,45 @@ function usePresentation(revision: number | undefined, id: string | undefined, a
   }
 }
 
-const artwork = (value: string | undefined) =>
-  typeof value === 'string' && value.startsWith('data:image/png;base64,') && value.length <= 1_500_000
-    ? { uri: value } : undefined
+const artwork = (value: string | undefined): { uri?: string; svgXml?: string } | undefined => {
+  if (!value) return undefined
+  const xml = decodeSvgDataUri(value)
+  if (xml) return { svgXml: xml }
+  const raster = safeRasterDataUri(value)
+  if (raster) return { uri: raster }
+  const remote = safeRemoteAvatarUrl(value)
+  return remote ? { uri: remote } : undefined
+}
 
 function useArtwork(value: string | undefined) {
   const [failed, setFailed] = useState<string>()
-  const image = value && value !== failed ? artwork(value) : undefined
-  return { image, onError: image ? () => setFailed(image.uri) : undefined }
-}
-
-const menuDepth = (entry: MenuEntry) => Math.min(12, Math.max(0, entry.depth))
-const isHeading = (entry: MenuEntry) => entry.kind === 'header' || entry.kind === 'heading'
-const hasLeading = (entry: MenuEntry) => Boolean(symbolFor(entry.icon)) || entry.glyph != null || !!entry.avatar
-
-/** Reserve the icon lane for actual siblings, including the rows without a mark. */
-function iconLanes(entries: readonly MenuEntry[]) {
-  const sections = new Map<string, { ids: string[]; withIcon: boolean }>()
-  const parents: string[] = []
-  let group = ''
-  for (const entry of entries) {
-    if (entry.kind === 'header') {
-      parents.length = 0
-      group = entry.id
-      continue
-    }
-    const depth = menuDepth(entry)
-    parents.length = depth
-    const key = JSON.stringify([group, ...parents])
-    parents[depth] = entry.id
-    if (entry.kind !== 'row') continue
-    const section = sections.get(key) ?? { ids: [], withIcon: false }
-    section.ids.push(entry.id)
-    section.withIcon ||= hasLeading(entry)
-    sections.set(key, section)
+  const resolved = value && value !== failed ? artwork(value) : undefined
+  return {
+    image: resolved?.uri ? { uri: resolved.uri } : undefined,
+    svgXml: resolved?.svgXml,
+    onError: resolved?.uri ? () => setFailed(value) : undefined,
   }
-  return new Set([...sections.values()].flatMap(section => section.withIcon ? section.ids : []))
 }
+
+const hasLeading = (entry: MenuEntry) => hasMenuLeading(entry, name => Boolean(symbolFor(name)))
+
+const presenceLabels: Readonly<Record<string, string>> = {
+  online: 'Online',
+  active: 'Online',
+  away: 'Away',
+  offline: 'Offline',
+  unavailable: 'Local model offline',
+  unknown: 'Local model availability unknown',
+  'computer-offline': 'Computer offline',
+  'computer-unknown': 'Computer availability unknown',
+}
+
+const presenceText = (language: string | undefined, state: string | undefined): string | undefined => {
+  const key = state ? presenceLabels[state] : undefined
+  return key ? chatText(language ? { language } : {}, key) : undefined
+}
+
+const isHeading = (entry: MenuEntry) => entry.kind === 'header' || entry.kind === 'heading'
 
 function headingText(text: string, language: string | undefined): string {
   try { return text.toLocaleUpperCase(language || undefined) } catch { return text.toUpperCase() }
@@ -326,7 +357,11 @@ function MenuRowContentView({ entry, iconLane, tint, language }: {
       {MenuRowContent.map(slot => <Fragment key={slot}>
         {slot === 'leading' && (iconLane || hasLeading(entry)) && (
           <View style={styles.leading}>
-            {photo.image ? (
+            {photo.svgXml ? (
+              <View style={styles.avatar}>
+                <SvgXml width={22} height={22} xml={photo.svgXml} />
+              </View>
+            ) : photo.image ? (
               <Image resizeMode="cover" source={photo.image} onError={photo.onError} style={styles.avatar} />
             ) : icon ? <GlyphMark name={icon} ink={iconInk} size={18} />
               : entry.glyph != null && (
@@ -458,6 +493,22 @@ function MenuCommandButton({ command, entry, revision, action, tint, leading = f
   )
 }
 
+const filterInboxMenuEntries = (entries: readonly MenuEntry[]): MenuEntry[] => entries.filter(entry => {
+  if (entry.kind === 'header' && entry.id === 'top') return false
+  if (entry.id.startsWith('inbox:project:') || entry.id === 'inbox:direct' || entry.id === 'inbox:shared') {
+    const unread = Number(entry.unread ?? 0)
+    if (!Number.isFinite(unread) || unread <= 0) return false
+  }
+  return true
+})
+
+const hasInboxMarkRead = (entry: MenuEntry) => {
+  if (!entry.id.startsWith('inbox:') && entry.id !== 'threads' && entry.id !== 'unread-messages') return undefined
+  return entry.context?.find(item => !item.disabled && (item.id.endsWith('#read') || item.id.includes('mark-read')))
+}
+
+export { AndroidChannelsInboxMenu, useChannelsInboxData } from './mail/AndroidInboxMenuSection'
+
 function MenuRow({
   entry, revision, action, tint, iconLane, language, first, register, move, finishDrag, setDragging,
 }: {
@@ -474,8 +525,15 @@ function MenuRow({
   const primaryDisclosureLeading = primary?.role === 'disclosure' && !hasLeading(entry)
   const heading = isHeading(entry)
   const unreadLabel = tint.focus ? undefined : entry.unreadLabel ?? entry.unread
-  const details = [entry.hint, entry.countLabel ?? entry.count, unreadLabel, entry.badgeLabel ?? entry.badge,
-    ...(entry.accessories?.map(accessory => accessory.label) ?? [])].filter(Boolean).join(', ')
+  const presenceLabel = presenceText(language, entry.presence)
+  const details = [
+    entry.hint,
+    presenceLabel,
+    entry.countLabel ?? entry.count,
+    unreadLabel,
+    entry.badgeLabel ?? entry.badge,
+    ...(entry.accessories?.map(accessory => accessory.label) ?? []),
+  ].filter(Boolean).join(', ')
   const contents = <MenuRowContentView entry={entry} iconLane={iconLane && !disclosureLeading}
     tint={tint} language={language} />
   const chevron = primary?.role === 'disclosure'
@@ -490,6 +548,7 @@ function MenuRow({
     register(entry.id, node)
   }, [anchorRef, entry.id, register])
   const commands = entry.commands.filter(command => command.id !== primary?.id && command.id !== disclosure?.id)
+  const quickRead = hasInboxMarkRead(entry)
   const top = !first && heading ? entry.kind === 'header' ? 10 : 6 : 0
   const backgroundColor = entry.selected ? tint.selection : entry.ancestor ? tint.ancestor : undefined
   return (
@@ -523,6 +582,13 @@ function MenuRow({
       )}
       {commands.map(command => <MenuCommandButton key={command.id} command={command} entry={entry}
         action={action} revision={revision} tint={tint} />)}
+      {quickRead ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={quickRead.label} focusable
+          onPress={() => action(quickRead.id, undefined, revision)}
+          android_ripple={{ color: tint.controlPressed }} style={styles.iconButton}>
+          <GlyphMark name="done-all" ink={tint.quiet} size={17} />
+        </Pressable>
+      ) : null}
       {entry.reorder?.actions.length ? (
         <ReorderControl entry={entry} revision={revision} move={move} tint={tint}
           finishDrag={finishDrag} setDragging={setDragging} />
@@ -541,8 +607,8 @@ export function AndroidMenuColumn({ snapshot, palette, action }: Props) {
   const value = useMemo(() => decode<MenuColumn>(snapshot, isMenu), [snapshot])
   const onLayout = usePresentation(value?.revision, value?.model.id, action)
   const tint = useColors(palette)
-  const entries = value?.model.entries
-  const lanes = useMemo(() => iconLanes(entries ?? []), [entries])
+  const entries = useMemo(() => filterInboxMenuEntries(value?.model.entries ?? []), [value])
+  const lanes = useMemo(() => iconLanes(entries, name => Boolean(symbolFor(name))), [entries])
   const revision = value?.revision
   const clearance = Math.max(0, Number(palette.clearance) || 0)
   const nodes = useRef(new Map<string, View>())
@@ -591,7 +657,7 @@ export function AndroidMenuColumn({ snapshot, palette, action }: Props) {
     <View onLayout={onLayout} style={[styles.fill, { backgroundColor: tint.surface }]}
       testID={`nessie.interface.menu.${value.model.id}`}>
       <FlatList accessibilityRole="list" accessibilityLabel={value.model.label}
-        scrollEnabled={dragRevision !== value.revision} keyboardShouldPersistTaps="handled" data={value.model.entries}
+        scrollEnabled={dragRevision !== value.revision} keyboardShouldPersistTaps="handled" data={entries}
         keyExtractor={entry => entry.id} contentContainerStyle={{ paddingBottom: clearance }}
         renderItem={({ item, index }) => <MenuRow entry={item} revision={value.revision} action={action}
           iconLane={lanes.has(item.id)} language={palette.language} first={index === 0}
@@ -763,7 +829,7 @@ const styles = StyleSheet.create({
   count: { fontSize: 13, fontVariant: ['tabular-nums'] },
   badge: { borderRadius: 100, fontSize: 12, fontVariant: ['tabular-nums'], fontWeight: '700', paddingHorizontal: 7, paddingVertical: 2 },
   leading: { alignItems: 'center', height: 22, justifyContent: 'center', width: 22 },
-  avatar: { borderRadius: 6, height: 22, width: 22 },
+  avatar: { borderRadius: 6, height: 22, width: 22, overflow: 'hidden' },
   avatarText: { fontSize: 12, fontWeight: '700' },
   accessory: { alignItems: 'center', flexDirection: 'row', gap: 4, maxWidth: '30%' },
   disabled: { opacity: 0.6 },

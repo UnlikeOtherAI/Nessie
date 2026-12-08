@@ -23,8 +23,9 @@ export const DraftLines = ({ buffer, disabled, change, errors, fieldId }: {
         actions={row.remove ? <button className="admin-button admin-button-secondary admin-button-wrap min-h-11" type="button"
           onClick={() => change(lines.filter((_, index) => index !== row.index))}>
           {row.remove.label}</button> : undefined}>
-        <div className="grid min-w-0 gap-4 sm:grid-cols-2">
+        <div className="grid min-w-0 max-w-3xl gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))]">
           {row.fields.map(field => <FinanceFieldControl key={field.id} field={field}
+            className={field.id === 'description' ? 'col-span-full' : undefined}
             id={id(field.id)} change={(key, value) => update(row.index, { [key]: value })} />)}
           <FinanceFieldControl field={row.mode} id={id(row.mode.id)} change={(_, value) => {
             const mode = value as DraftLineBuffer['mode']
@@ -34,7 +35,7 @@ export const DraftLines = ({ buffer, disabled, change, errors, fieldId }: {
         </div>
         {row.tax ? <div className="grid min-w-0 gap-3 [overflow-wrap:anywhere]">
           {row.tax.components.map(component => <div className="flex flex-wrap items-end gap-2" key={component.id}>
-            <FinanceFieldControl field={component.field} id={id(component.field.id)} className="min-w-0 flex-1"
+            <FinanceFieldControl field={component.field} id={id(component.field.id)} className="w-full min-w-0 max-w-44"
               change={(_, rate) => update(row.index, {
                 components: line.components.map((item, i) => i === component.index ? { ...item, rate } : item),
               })} />

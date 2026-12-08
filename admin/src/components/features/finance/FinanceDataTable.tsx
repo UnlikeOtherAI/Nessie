@@ -9,6 +9,7 @@ export const FinanceDataTable = ({ model, onOpen, canOpen, openLabel, loading, e
   layout?: 'auto' | 'fixed'
   renderCell?: (row: FinanceTableRow, column: string) => ReactNode
 }) => <DataTable<FinanceTableRow> label={model.title} rows={model.rows} rowKey={row => row.id}
+  viewportClassName="finance-table"
   empty={model.emptyLabel} loading={loading} expandable={expandable ?? !onOpen} stackBelowSm layout={layout ?? (onOpen ? 'fixed' : 'auto')}
   canOpenRow={canOpen ? row => canOpen(row.id, row) : undefined}
   onRowClick={onOpen ? row => onOpen(row.id) : undefined}

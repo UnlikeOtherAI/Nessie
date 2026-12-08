@@ -25,6 +25,13 @@ nodeLinker: hoisted
 # See docs/standards/build-and-release.md#private-git-dependencies.
 childConcurrency: 1
 
+# The executor also uses Zod 3. Give the Claude SDK its required Zod 4
+# directly so the hoisted install cannot bind its declarations to Zod 3.
+packageExtensions:
+  "@anthropic-ai/claude-agent-sdk@0.3.316":
+    dependencies:
+      zod: npm:zod@4.6.7
+
 patchedDependencies:
   wireframes@1.0.0: packages/wireframes/patches/wireframes@1.0.0.patch
   geoip-country@5.0.202611280456: api/patches/geoip-country@5.0.202611280456.patch

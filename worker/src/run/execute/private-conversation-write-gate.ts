@@ -19,10 +19,7 @@ import {
   NEWSLETTER_TEMPLATE_SAVE_TOOL_ID,
   SOCIAL_COMMENT_REPLY_TOOL_ID,
 } from '@nessie/runtime'
-import {
-  CLIENTS_MESSAGE_PREPARE_TOOL_ID, CLIENTS_MESSAGE_REVISE_TOOL_ID, CLIENTS_WORKSPACE_CHANGE_TOOL_ID,
-  TABLE_WRITE_TOOL_IDS, isTableWriteCall,
-} from '@nessie/schemas'
+import { CLIENTS_WORKSPACE_CHANGE_TOOL_ID, TABLE_WRITE_TOOL_IDS, isTableWriteCall } from '@nessie/schemas'
 
 import type { RunContext } from './types.js'
 import { blocksPrivateMcpDestination, privateSourcesAuthoredBy } from '../mcp-private-destination.js'
@@ -38,6 +35,8 @@ const UNSCOPED_CONTENT_SINKS = new Set([
   // somebody else, before the exact-request permit could judge it.
   EMAIL_SEND_TOOL_ID,
   'mailbox_send',
+  'gmail_draft_send',
+  'm365_send',
   // A reply to a customer leaves the workspace for a stranger's inbox.
   CLIENTS_REPLY_TOOL_ID,
   // A public reply is read by everyone who can see the post.
@@ -64,11 +63,11 @@ const UNSCOPED_CONTENT_SINKS = new Set([
  * {@link requesterOwnsPrivateSources} holds, and the exact-request permit
  * (`crm-write-disclosure.ts`) then needs the model to judge that their raw
  * message asked for exactly this call. Without that permit each stays refused.
+ * The Outbox is not here: its handler decides on requester authority
+ * (`requester-authority.ts`), whoever wrote the private sources.
  */
 const OWN_WORDS_EXPORT_TOOLS: ReadonlySet<string> = new Set([
   'kb_comment_add', 'kb_comment_reply', 'kb_note_add', 'ticket_create', 'ticket_update',
-  // An Outbox item is read by every grantee of its channel and, once sent, by a customer.
-  CLIENTS_MESSAGE_PREPARE_TOOL_ID, CLIENTS_MESSAGE_REVISE_TOOL_ID,
   CLIENTS_WORKSPACE_CHANGE_TOOL_ID,
   // A table is read by the whole team, or by everyone who reads its project.
   ...TABLE_WRITE_TOOL_IDS,

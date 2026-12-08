@@ -113,6 +113,7 @@ export const loadGoogleCredential = async (
   context: BuiltinToolRuntimeContext,
   capabilityId: GoogleCapabilityId,
   userId: string,
+  connectionId?: string,
 ) => {
   try {
     return await loadUserGoogleCommsCredential(context.prisma, {
@@ -120,6 +121,7 @@ export const loadGoogleCredential = async (
       organizationId: context.channel.organizationId,
       teamId: resolveRunTeamId(context),
       userId,
+      ...(connectionId ? { connectionId } : {}),
       requiredScopes: getGoogleCapability(capabilityId).scopes,
       capabilityId,
       encryptionSecret: resolveWorkerAtRestKeyRing(),

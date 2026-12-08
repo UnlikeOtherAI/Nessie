@@ -17,7 +17,7 @@
   "numberOnlySeries": "Čísla bez předpony",
   "supportedInvoice": "Podporovány jsou dokončené tuzemské dodávky mezi podnikateli v roce 2026 od britské společnosti typu limited ve Velké Británii nebo české s.r.o. Ostatní případy nejsou dostupné.",
   "supportedCredit": "Podporováno je dohodnuté snížení ceny navázané na původní fakturu. Tato kontrola nevrací peníze ani neurčuje období daňové opravy.",
-  "rawInputHint": "Data zadávejte jako RRRR-MM-DD. Přesné částky zadávejte s desetinnou tečkou. Prázdná nepovinná pole zůstanou nezaznamenaná.",
+  "rawInputHint": "Přesné částky zadávejte s desetinnou tečkou. Prázdná nepovinná pole zůstanou nezaznamenaná.",
   "reductionLines": "Co se snižuje?",
   "reductionHint": "Vyberte původní položky a zadejte snížení a odpovídající množství. Daň se ověří podle původních podkladů.",
   "selectLine": "Snížit tuto položku",

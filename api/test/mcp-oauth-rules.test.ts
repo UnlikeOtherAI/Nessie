@@ -132,7 +132,7 @@ test('every MCP tool that only looks is declared a read', async () => {
   // Contact counts and signup form properties only read what the People list and form editor show.
   const readNamesWithoutReadSuffix = new Set([
     'nessie_clients_task_search', 'nessie_clients_task_people', 'nessie_clients_crm_profile_review',
-    'nessie_clients_contact_counts', 'nessie_newsletter_signup_form_properties',
+    'nessie_clients_contact_counts', 'nessie_newsletter_signup_form_properties', 'nessie_clients_conversation_proposal_review',
     'nessie_clients_outbox_summary', 'nessie_clients_email_media_check',
     'nessie_clients_website_chat_folder_candidates',
     'nessie_clients_sms_status', 'nessie_clients_sms_directory', 'nessie_clients_sms_team_numbers',
@@ -142,11 +142,11 @@ test('every MCP tool that only looks is declared a read', async () => {
     'nessie_finance_association_review', 'nessie_finance_credit_review', 'nessie_finance_invoice_review',
     'nessie_finance_document_mail_review', 'nessie_finance_settlement_review', 'nessie_finance_statement_review',
     'nessie_finance_conversion_preview', 'nessie_finance_report_download', 'nessie_finance_ledger_statement_download',
-    'nessie_table_query', 'nessie_mail_search',
+    'nessie_table_query', 'nessie_mail_search', 'nessie_channels_inbox_unread',
   ])
   for (const tool of nessieMcpTools()) {
-    if (tool.name === 'nessie_finance_report_export') {
-      // Freezing an export creates a saved report version.
+    if (tool.name === 'nessie_finance_report_export' || tool.name === 'nessie_channels_mark_read') {
+      // Freezing an export creates a saved report version; marking Channels Inbox items read updates read cursors.
       assert.equal(tool.effect, 'write')
       continue
     }

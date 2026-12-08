@@ -30,7 +30,9 @@ test('file detail keeps attachments in the floating bar and makes Edit primary w
   assert.match(actions, /id: 'add-attachment'[\s\S]*?label: t\('addAttachment'\)/)
   assert.match(actions, /id: 'edit-markdown'[\s\S]*?primary: true/)
   assert.match(actions, /id: 'download'[\s\S]*?primary: !\(canWrite && markdownPreview/)
-  assert.match(file, /bottomActions=\{detailActions\}/)
+  assert.match(file, /bottomActions=\{studio \? undefined : detailActions\}/)
+  assert.match(file, /actions=\{studio \? studioActions : undefined\}/)
+  assert.match(file, /const studioActions: PageHeaderAction\[\] = \[\.\.\.detailActions,/)
 })
 
 test('document detail keeps attachments in the floating bar and makes Edit primary', () => {

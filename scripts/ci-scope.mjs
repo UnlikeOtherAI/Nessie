@@ -16,6 +16,8 @@
 // Main compares with a successful ancestor run of this workflow, never itself
 // or an unverified parent. Pending/failed changes stay in the diff. Nightly
 // audits retain full scope; shared workspace inputs widen the Turbo graph.
+// A merge queue candidate compares with main's tip, and runs in full when
+// that tip is unverified (docs/standards/forgejo.md).
 //
 // Outputs (also printed to stderr for local debugging):
 //   full          '1' when the Turbo graph cannot be narrowed; '' otherwise
@@ -41,7 +43,7 @@ import { EXECUTOR_PACKAGE_INPUTS, filterNativeInputs, isOtherPlatformInput,
   isTestInput, isTurboConfiguration, KELPIE_WINDOWS_INPUTS, NATIVE_CONFIG_FILES } from './native-build-inputs.mjs';
 
 import { API_COMPONENT_IDS, resolveAffectedApiComponents } from './api-components.mjs';
-import { packageScopeForFiles } from './ci-package-scope.mjs';
+import { isClientsRendererInput, packageScopeForFiles } from './ci-package-scope.mjs';
 import { expandExecutorChanges, readRepositoryFile } from './executor-source.mjs';
 
 // Root-level paths that no package directory owns. A change to any of them
@@ -303,6 +305,14 @@ function decide() {
     return { full: true, reason: 'manual workflow_dispatch — full verification scope' };
   }
 
+  // The merge queue verifies a candidate on `queue/main` against main's tip,
+  // which an earlier candidate's run already covered. When that tip has no
+  // verified run, it pushes the candidate to `queue/full` instead: a narrowed
+  // run would vouch for nothing outside its own diff.
+  if (ref.startsWith('refs/heads/queue/full')) {
+    return { full: true, reason: 'merge queue candidate on a main tip that has no verified run' };
+  }
+
   const onMain = ref === 'refs/heads/main';
   const { base, ref: baseRef, runId } = onMain ? mainBase() : resolveBase();
   if (!base) {
@@ -371,7 +381,7 @@ function run() {
       'worker-db': scopes.test_worker, executors: scopes.test_executors,
       other: scopes.test_other })[process.env.CI_TEST_GROUP] ? '1' : '',
     turbo_scope: decision.full || decision.workspaceFull ? ''
-      : decision.executorSourceChanged || files.some(isTurboConfiguration) || hasDocsFixtures
+      : decision.executorSourceChanged || files.some(isTurboConfiguration) || hasDocsFixtures || files.some(isClientsRendererInput)
       ? (() => {
         const scopedInputs = files.filter((file) => !isTurboConfiguration(file) && !isDocs(file));
         if (hasDocsFixtures && (readAfter('api/package.json') ?? readBefore('api/package.json')) !== null) {

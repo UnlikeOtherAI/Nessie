@@ -66,6 +66,12 @@ Anything else is refused as before. A private channel with several authors,
 recall of another room, a legacy or unknown author and an unattended run keep
 every limit.
 
+The Outbox no longer asks who wrote the words. A prepare or revise is decided
+by [requester authority](requester-authority.md):
+the live person asking must be in the team and able to read every source,
+private conversations included (`assertWriteReleasable`, in the handler). The
+other tools here move to the same rule in turn.
+
 - **One predicate.** `requesterOwnsPrivateSources(context, requesterUserId)`
   (`worker/src/run/execute/private-conversation-write-gate.ts`): sources
   exist, none has an unknown author, every author is that person, and their
@@ -76,16 +82,16 @@ every limit.
   use.
 - **The exact-request permit.** `ticket_create`, `ticket_update`,
   `kb_comment_add`, `kb_comment_reply`, `kb_note_add`, `clients_tasks` writes,
-  `clients_message_prepare` and `clients_message_revise` pass the gate only
+  `clients_workspace_change` and table writes pass the gate only
   while the predicate holds (`ownWordsExportTool`). The run authorizer then
   proves the same facts from the database (the raw request is the running
   run's trigger, the open turn is this message, nothing wider than the person
   was read) and asks the model whether that request asked for exactly this
   call (`authorizeOwnWordsExport`, `crm-write-disclosure.ts`). The permit is
-  bound to the exact call, lasts 30 seconds and is used once; the Outbox
-  handler consumes it, so a prepare or revise without it is refused at
-  dispatch too. A second or unknown author, a replayed turn, a delegated child
-  or a refused judgement gets none.
+  bound to the exact call, lasts 30 seconds and is used once; the handlers
+  that consume it refuse a call without it at dispatch too. A second or
+  unknown author, a replayed turn, a delegated child or a refused judgement
+  gets none.
 - **Still refused.** `email_send` and `mailbox_send` (their approval card is
   pinned to the mailbox's steward before any judgement could run), customer
   replies, public comment replies, newsletter writes, workflow writes, the

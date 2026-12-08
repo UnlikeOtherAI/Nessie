@@ -70,11 +70,11 @@
   },
   "mail": {
     "heading": "Mistoqsijiet dwar il-posta tiegħek",
-    "intro": "App tista’ tfittex u taqra l-kaxxi tal-posta li qabbadt ma’ Nessie, biex twieġeb mistoqsijiet bħal “Liema waħda mill-inbox tiegħi rċeviet il-kwotazzjoni riveduta?”. Iftaħ <strong>Clients › Kaxxi tal-posta</strong> u agħżel <strong>Set up in Your settings › Security › Nessie MCP</strong>. L-app ma taqra l-ebda posta sakemm ma tippermettilhiex:",
+    "intro": "App tista’ taħdem bil-kaxex postali li qabbadt ma’ Nessie, biex twieġeb mistoqsijiet bħal “F’liema kaxxa waslet il-kwotazzjoni riveduta?”. Issettjaha f’<strong>Is-settings tiegħek › Sigurtà › Nessie MCP</strong>. L-app ma taqra l-ebda posta qabel tippermetti:",
     "items": [
       "<strong>Inti timmarka kull kaxxa.</strong> Fuq l-iskrin tal-approvazzjoni, immarka <strong>Aqra l-kaxxi tal-posta magħżula</strong>, imbagħad kull kaxxa li l-app tista’ taqra. Tara l-indirizz ta’ kull waħda u jekk hijiex tiegħek jew maqsuma mat-tim. Fil-bidu xejn mhu mmarkat, u kull tim addizzjonali jieħu l-għażla tiegħu.",
       "<strong>Ibdel il-lista tal-kaxxi tal-posta.</strong> Iftaħ <strong>Settings tiegħek › Sigurtà › Nessie MCP</strong>, irrevoka l-programm u kkonnettjah mill-ġdid bl-għażla l-ġdida. Il-kaxxi tal-posta konnessi ġodda jitħallew mhux immarkati.",
-      "<strong>Taqra biss.</strong> L-app tista’ tfittex fil-kaxxi magħżula mingħajr ma tistaqsik kull darba. Ma tistax tibgħat, tħassar jew timmarka posta bħala moqrija.",
+      "<strong>Tibdil u bgħit huma permessi separati.</strong> Il-qari jħalli l-app tfittex fil-kaxex magħżula mingħajr ma tistaqsi kull darba. Tista’ torganizza, tħejji abbozzi jew tibgħat biss jekk tippermetti dak ukoll. Bgħit jista’ jitħassar għal 15-il sekonda.",
       "<strong>Il-kanali tal-email ta’ Clients huma separati.</strong> L-app taqra l-konversazzjonijiet ta’ kanal bil-permess <strong>Aqra Clients</strong>, u biss dak li rċieva Clients."
     ],
     "retention": "Il-posta li l-app diġà qrat tibqa’ għand dik l-app skont ir-regoli tagħha stess dwar il-privatezza u ż-żamma. L-irtirar iwaqqaf aktar qari iżda ma jħassarx dak li żammet l-app."

@@ -10,6 +10,7 @@ struct StackMessage: Decodable {
   let section, selected, current, creationLabel: String?
   let id, revision, depth: Int?
   let swipeBack, open, reselect, own: Bool?
+  let clientsSplit: Bool?
   let items: [StackSection]?
   let creation: [StackCreation]?
   let model: MenuColumn?
@@ -68,6 +69,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   let overlay = WebContainerView()
   /// The iPad's sections and list column; nil on an iPhone, where the stack is the whole screen.
   var pad: PadColumns?
+  var phoneClientsColumn: UINavigationController?
   /// What the surface holds: the stack itself, or the two columns it is one of.
   var container: UIViewController { pad?.split ?? navigation }
   var paletteObservation: AnyCancellable?
@@ -90,6 +92,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   var tabSwitchAt: Date?
   var overlayOpen = false
   var webPush: DispatchWorkItem?
+  var routedMailCompose: RoutedMailCompose?
   var barWaiters: [String: DispatchWorkItem] = [:]
   var paintedChanges: [Int] = []
   var paintedRoutes: [String] = []
@@ -113,6 +116,10 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
         shell: { [weak self] id, value in self?.send("stack", id, value, nil) },
         command: { [weak self] owner, revision, id, value in self?.send("menu/" + owner, id, value, revision) })
       columns.shellActions = actions(Self.shellLayer)
+      columns.onSupplementaryAvailabilityChanged = { [weak self] _ in
+        guard let self, let route = self.route, ChatPath.inboxRoute(route.address) != nil else { return }
+        self.reconcile()
+      }
       pad = columns
       // Out of sight the document keeps the detail column's size, so nothing in it is laid out twice.
       keeper.parking.frame = navigation.view.bounds
@@ -125,6 +132,15 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     overlay.isHidden = true
     overlay.clipsToBounds = true
     surface.addSubview(overlay)
+    if let pad {
+      surface.insertSubview(pad.splitter, belowSubview: overlay)
+      pad.attachGestures(to: surface)
+      pad.onColumnResize = { [weak self] in
+        guard let self, let surface = self.surface else { return }
+        self.pad?.layoutSplitter(in: surface)
+        self.layoutOverlay()
+      }
+    }
     navigation.interactivePopGestureRecognizer?.delegate = self
     paletteObservation = palette.$values.sink { [weak self] _ in
       DispatchQueue.main.async { self?.applyPalette() }
@@ -136,6 +152,9 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     }
     applyPalette()
     idle()
+  }
+
+  private func receiveWaitingMessages() {
     Self.current = self
     let waiting = Self.backlog
     Self.backlog = []
@@ -149,6 +168,8 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     parent.addChild(container)
     container.didMove(toParent: parent)
     pad?.attached(to: parent)
+    attachPhoneClientsColumn()
+    receiveWaitingMessages()
     adoptWeb()
     // React creates the WebView in its own time, and again after a reload of the shell:
     // the sign-in page has no message of its own that would prompt a look for it.
@@ -162,9 +183,12 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   }
 
   func detach() {
+    dismissRoutedMailCompose()
+    if Self.current === self { Self.current = nil }
     adoption?.invalidate()
     adoption = nil
     keeper.release()
+    detachPhoneClientsColumn()
     container.willMove(toParent: nil)
     container.removeFromParent()
   }
@@ -172,9 +196,9 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   func layout(_ bounds: CGRect) {
     if let pad {
       pad.layout(bounds)
+      if let surface { pad.layoutSplitter(in: surface) }
     } else {
-      if navigation.view.frame != bounds { navigation.view.frame = bounds }
-      if keeper.parking.frame != bounds { keeper.parking.frame = bounds }
+      layoutPhoneColumns(bounds)
     }
     layoutOverlay()
     adoptWeb()
@@ -204,7 +228,9 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     appearance.backgroundColor = rail
     appearance.shadowColor = .clear
     appearance.titleTextAttributes = [.foregroundColor: ink]
-    for bar in [navigation.navigationBar, pad?.list.navigationBar].compactMap({ $0 }) {
+    let bars = [navigation.navigationBar, phoneClientsColumn?.navigationBar,
+      pad?.list.navigationBar, pad?.supplementary.navigationBar]
+    for bar in bars.compactMap({ $0 }) {
       bar.standardAppearance = appearance
       bar.scrollEdgeAppearance = appearance
       bar.compactAppearance = appearance
@@ -222,7 +248,9 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
       web.rail = rail
     }
     for case let chat as ChatScreenController in screens { chat.updateSurface(surface, rail: rail) }
+    for case let inbox as InboxScreenController in screens { inbox.updateSurface(surface) }
     for case let empty as ChannelsEmptyFloorController in screens { empty.updateSurface(surface, rail: rail) }
+    for case let placeholder as PadInboxPlaceholderController in screens { placeholder.updateSurface(surface) }
     overlay.backgroundColor = surface
   }
 
@@ -251,6 +279,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     case "retire":
       guard let owner = message.owner else { return }
       admissions[owner] = nil
+      if routedMailCompose?.owner == owner { dismissRoutedMailCompose() }
       if homeOwner == owner {
         homeOwner = nil
         syncPadHome()
@@ -262,6 +291,10 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
       if let pad, message.own == true {
         // The section's own list: the iPad draws it in the list column, not inside the page.
         pad.show(menu)
+        return
+      }
+      if message.own == true {
+        showPhoneClientsMenu(menu)
         return
       }
       menus[key] = menu
@@ -286,6 +319,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
       showRegions()
     case "regionGone":
       guard let owner = message.owner else { return }
+      retirePhoneClientsMenu(owner: owner)
       menus = menus.filter { $0.value.owner != owner }
       regions[owner] = nil
       showRegions()
@@ -298,7 +332,10 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
         waiter.perform()
         waiter.cancel()
       }
-      if key == Self.shellLayer { pad?.setShell(bar: message.bar) }
+      if key == Self.shellLayer {
+        pad?.setShell(bar: message.bar)
+        refreshPhoneClientsBar()
+      }
       refreshBars()
     case "change":
       guard let id = message.id, let direction = message.direction, let to = message.to else { return }
@@ -325,6 +362,8 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   /// Signed out, loading or between documents: the page alone, with no bar.
   func idle() {
     route = nil
+    dismissRoutedMailCompose()
+    setPhoneClientsSplit(false)
     homeOwner = nil
     admissions = [:]
     menus = [:]
@@ -351,7 +390,8 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
 
   func trimBars(keeping key: String) {
     let shown = Set(screens.compactMap { ($0 as? WebScreenController)?.layerKey ?? ($0 as? MenuScreenController)?.layerKey })
-    for candidate in bars.keys where candidate != key && candidate != layer && !shown.contains(candidate) {
+    for candidate in bars.keys where candidate != key && candidate != layer
+      && candidate != Self.shellLayer && !shown.contains(candidate) {
       bars.removeValue(forKey: candidate)
       if bars.count <= 16 { break }
     }
@@ -360,7 +400,9 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   func destination(_ message: StackMessage) {
     guard let kind = message.kind, let key = message.key, let address = message.address,
       let generation = message.generation else { return }
+    if message.clientsSplit == true, let previous = route, previous.generation != generation { idle() }
     if route?.key != key {
+      phoneClientsMenu?.menuOwner = nil
       // Which of its layers the page stands on follows in its own message.
       if kind != "chat" { layer = nil }
       if pendingBackKey != key { pendingBackKey = nil }
@@ -368,6 +410,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     route = Route(
       kind: kind, key: key, address: address, generation: generation, parent: message.parent,
       depth: max(0, message.depth ?? 0))
+    setPhoneClientsSplit(message.clientsSplit == true && pad == nil)
     if navigation.isNavigationBarHidden { navigation.setNavigationBarHidden(false, animated: false) }
     pad?.routed()
     reconcile()
@@ -375,7 +418,22 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
 
   func reconcile() {
     guard let route, pendingBackKey != route.key else { return }
-    if pad != nil, route.kind != "menu" {
+    if routedMailCompose?.key != route.key || route.kind != "chat" { dismissRoutedMailCompose() }
+    if route.kind == "chat", let mail = ChatPath.connectedMailRoute(route.address) {
+      if let api = admittedRouteSession(route) { reconcileInbox(route, inboxRoute: mail, api: api) }
+      return
+    }
+    if route.kind == "chat", let inboxRoute = ChatPath.inboxRoute(route.address), let api = activeInboxSession(route) {
+      reconcileInbox(route, inboxRoute: inboxRoute, api: api)
+      return
+    }
+    if let pad, pad.supplementaryController != nil {
+      let keepSupplementary = route.kind == "chat" && (route.parent.flatMap(ChatPath.inboxRoute) != nil)
+      if !keepSupplementary {
+        pad.setSupplementary(nil)
+      }
+    }
+    if (pad != nil || phoneClientsColumn != nil), route.kind != "menu" {
       reconcileDetail(route)
       return
     }
@@ -384,6 +442,30 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     case "chat": reconcileChat(route)
     default: reconcileWeb(route)
     }
+  }
+
+  func admittedRouteSession(_ route: Route) -> ChatAPI? {
+    guard let owner = admissions.first(where: {
+      $0.value.routeKey == route.key && $0.value.generation == route.generation && $0.value.path == route.address
+    })?.key, let api = sessions[owner], api.isActive,
+      api.generation == route.generation, api.path == route.address else { return nil }
+    return api
+  }
+
+  func activeInboxSession(_ route: Route) -> ChatAPI? {
+    if let owner = admissions.first(where: {
+      $0.value.routeKey == route.key && $0.value.generation == route.generation
+    })?.key, let api = sessions[owner], api.isActive, api.generation == route.generation,
+       samePage(api.path, route.address) {
+      return api.path == route.address ? api : (api.childPage(route.address) ?? api)
+    }
+    if let homeAPI = homeSession(route) {
+      return home?.store.page(route.address) ?? homeAPI.childPage(route.address) ?? homeAPI
+    }
+    if let fallback = sessions.values.first(where: { $0.isActive && $0.generation == route.generation }) {
+      return fallback.path == route.address ? fallback : (fallback.childPage(route.address) ?? fallback)
+    }
+    return nil
   }
 
   /// The person chose another tab a moment ago: what arrives next replaces the stack.
@@ -409,8 +491,12 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     let switching = takeTabSwitch()
     if route.address == "/channels", let api = homeSession(route) {
       if let home = screens.first as? HomeScreenController, home.api === api {
-        // The conversations the home opened are its own; only the page's screens leave.
-        let kept = screens.prefix { $0 is HomeScreenController || ($0 as? ChatScreenController)?.homeOwned == true }
+        // The conversations and inbox views the home opened are its own; only the page's screens leave.
+        let kept = screens.prefix {
+          $0 is HomeScreenController
+            || ($0 as? ChatScreenController)?.homeOwned == true
+            || ($0 as? InboxScreenController)?.homeOwned == true
+        }
         show(Array(kept), animated: true)
       } else {
         replaceRoot(homeScreen(api))

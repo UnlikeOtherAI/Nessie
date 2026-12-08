@@ -693,21 +693,83 @@ the attachment dialog's available height. The PDF blob MIME is pinned to
 (mp3/wav/ogg/flac/…) play inline via `<video>`/`<audio>`; **text/config**
 (yaml, json, csv, code extensions + common extension-less files like
 `Dockerfile`/`README`) render as a themed `<pre>` of the fetched bytes, capped
-at 512 KiB. **HTML** (`.html`/`.htm`) renders in the file detail as an isolated
-iframe, with an eye action opening the same document in a full-size preview
-dialog. The detail offers a visual editor to writers; saving appends a file
-version against the opened base version. Relative CSS, image, font and other
-file references resolve against the HTML file's folder hierarchy, using only
-readable file nodes in the same space and authenticated version downloads.
+at 512 KiB. **HTML** (`.html`/`.htm`) takes the whole pane as a workbench
+(`components/features/knowledge/html/HtmlWorkbench.tsx`) with one bar and three
+views kept in the address (`htmlView`): **Preview** draws the page, **Code**
+shows its source in a code editor, and **Side by side** shows both, with the
+page drawn again 350 ms after the typing stops and scrolled back to where it
+was. The two panes stack when the workbench is narrower than 46rem. Preview
+draws edge to edge at the pane's full width, or as a 390 px phone on a stage
+(`htmlWidth`, an icon-only choice), and the header's eye action opens the same
+preview in a full-size dialog. The file is worked on in the whole pane, so its
+actions sit in the screen header, as a wireframe's do, rather than in the
+floating bar other files use; **Comments** there scrolls to the comments below
+the workbench. The bar is one row: **Chat**, the three views, the width and
+the **Interactive** switch on the left; who is editing, the presence strip,
+the version or the save line, and **Edit text** on the right. A note about the page itself, such as the Edit
+text hint, is shown on the page. The editor is CodeMirror,
+loaded when Code is first opened: line numbers, colours for HTML, CSS and
+JavaScript taken from the palette in use, find and replace, undo, tag
+completion, and Ctrl/Cmd+S to save at once. It draws only the lines on screen, so a file near
+the 8 MiB limit opens like a small one. A reader without write access gets the
+same views with a read-only editor.
+A writer changes the file in the code or with **Edit text**, which makes the
+page itself editable in Preview, and saves nothing by hand
+(`html/useHtmlAutosave.ts`). A change is saved a second after the typing rests,
+at once on Ctrl/Cmd+S, when the cursor leaves the code and when the person
+turns to the chat; the bar says "Saving…" and "Saved", then shows the version
+again. The saves of one sitting fold into one version through the
+file-version route's `version` field, as the Markdown editor's do
+(`version-collapse.ts`), and leaving the file seals it. A page edit replaces the inside of the
+source's `<body>` and leaves every other byte as written, scripts and event
+attributes included (`replaceHtmlBody`); a file whose body tags cannot be found
+in its text is written whole from the parsed document. A version somebody else
+saved, a colleague or the designer, arrives in place the moment it is saved
+(`html/html-session.ts`): the editor keeps its cursor, scroll position and undo
+history, and a page being typed on holds still. What the person typed since
+their own last save goes on top of it. Each change is read as the stretch of
+text it replaced; when the two stretches are apart both are kept
+(`html/html-merge.ts`), and when they meet the person's own words stand and
+the other version stays in the history. Everybody in the file is on its live
+lane and in the bar's presence strip; a writer typing in the code or on the
+page is named as editing in their presence colour, and so is the designer
+while it saves ([collaboration presence](standards/collaboration-presence.md)).
+A writer in a browser has the designer's chat on the left of the file
+(`HtmlFileViewer.tsx`, `.html-studio`): the person's own conversation with the
+Wireframe Designer, the same `DesignConversation` a wireframe package opens.
+It has no header of its own: the file's screen already has the title and the
+one Back. It is there whenever the pane is at least 800 px wide, unless the
+person put it away with **Chat** in the bar, which is remembered on that
+device. It starts 336 px wide and is dragged between 280 px and 560 px, never
+past 45% of the pane (`ColumnEdgeResizer`), which is remembered too. In a
+narrower pane **Chat** opens it over the file, which stays mounted
+underneath, with a close button of its own.
+The designer saves exact text edits as the file's next version, which arrives
+in place like any other; the chat is not touched. What the person just typed
+is saved the moment they put the cursor in the chat's message box, so the
+designer starts from what they see
+([document agent editing](standards/document-agent-editing.md#the-designers-conversation)).
+Relative CSS, image, font and other file references resolve against the HTML
+file's folder hierarchy, using only readable file nodes in the same space and
+authenticated version downloads, fetched once per folder listing.
 Linked files are bounded to 64 assets of 8 MiB each; unresolved references stay
 unavailable. The rendered document has scripts, event handlers, forms and
 embedded frames removed, and its iframe blocks scripts and external network
-requests. The local headless `test:e2e:knowledge-html` journey uploads an HTML
+requests. **Interactive preview** is a switch that runs the draft's own scripts
+in the sealed prototype frame instead; linked files do not load there. The
+local headless `test:e2e:knowledge-html` journey uploads an HTML
 file with a stylesheet in a subfolder, checks the rendered style and preview,
-edits the document, then checks that the new file version retains its stylesheet
-link and edited body. The `test:e2e:knowledge-html-visual` fixture exercises
-the same renderer without an API database and captures desktop, preview and
-phone states. **ZIP, RAR, TAR, TAR.GZ/TGZ, TAR.BZ2/TBZ/TBZ2, TAR.XZ/TXZ,
+edits text on the page and replaces text in the code editor, both saved by
+themselves into one version, and checks that it retains its stylesheet link,
+scripts and edits and that the save did not reload the editor. Two colleagues
+then type in one file at once: each sees the other and who is editing, and
+both changes are kept. The
+`test:e2e:knowledge-html-visual` fixture exercises the same workbench without
+an API database: the three views, phone width, Edit text, the interactive
+switch, autosave, Ctrl/Cmd+S, Undo, the seal on leaving, find, a read-only reader and the stacked phone layout. It
+writes its screenshots to `~/.nessie/testing/knowledge-html`
+(`KNOWLEDGE_HTML_SHOTS_DIR`) and launches the Chromium named by
+`CHROMIUM_PATH`. **ZIP, RAR, TAR, TAR.GZ/TGZ, TAR.BZ2/TBZ/TBZ2, TAR.XZ/TXZ,
 GZ and 7z** open a contents dialog from the Documents row. The dialog keeps
 the archive distinct from a normal folder and offers Unarchive to editors;
 the file menu offers the same action by right click or touch long press. The

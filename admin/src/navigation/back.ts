@@ -8,6 +8,7 @@ import {
 import { getPhoneNavigationBackTarget } from './phone-navigation'
 import { matchSurface } from './surfaces'
 import { readMenuReturnTo } from './menu-return'
+import { financeSettingsPayrollOrigin, financeSettingsRoot } from './finance-settings-paths'
 
 // The one Back decision. Every entry point — the header button, the edge
 // swipe, Android hardware Back, Escape, a browser POP landing on a parent —
@@ -80,6 +81,13 @@ export const resolveBack = ({ pathname, owners, ledger, state }: ResolveBackInpu
   const target = getPhoneNavigationBackTarget(pathname)
   if (!target) return null
 
+  const previous = ledger?.entries[ledger.index - 1]
+  const payrollOrigin = pathnameOf(pathname) === financeSettingsRoot ? financeSettingsPayrollOrigin(state) : null
+  if (payrollOrigin) {
+    return { kind: 'route', label: 'Back', mode: previous?.path === payrollOrigin ? 'pop' : 'replace',
+      to: payrollOrigin, swipeable: true }
+  }
+
   const menu = readMenuReturnTo(pathname, state)
   if (menu) {
     const previous = ledger?.entries[ledger.index - 1]?.path.split(/[?#]/, 1)[0]
@@ -95,7 +103,6 @@ export const resolveBack = ({ pathname, owners, ledger, state }: ResolveBackInpu
   // Native chat can open a reply or hand off to the web from a sibling in the
   // same section. The sender key must match real adjacent history before Back
   // can use that caller instead of the route's semantic parent.
-  const previous = ledger?.entries[ledger.index - 1]
   const originKey = state && typeof state === 'object' && 'interfaceChatOriginKey' in state
     ? state.interfaceChatOriginKey : null
   const action = previous && previous.key === originKey

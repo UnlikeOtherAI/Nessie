@@ -7,6 +7,8 @@ import { useCommsEndpoints } from '../../facades/comms/hooks'
 import { useCommsTeams } from '../../facades/comms/teams'
 import { lazyDoorway } from '../../hooks/lazy-doorway'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
+import { isNativeClientsRoute } from '../../navigation/native-clients-routes'
+import { NativePhoneChat } from './NativePhoneChat'
 
 const ClientsIntroDialog = lazyDoorway(() => import('../../components/features/comms/setup/ClientsIntroDialog')
   .then((module) => module.ClientsIntroDialog))
@@ -23,6 +25,7 @@ const ClientsIntroDialog = lazyDoorway(() => import('../../components/features/c
  * reads first land, so a channel added later does not close it mid-sentence.
  */
 export const ClientsIntroGate = () => {
+  const native = isNativeClientsRoute('/compose/clients-intro')
   const navigate = useOpenRoute()
   const navigation = usePhoneNavigation()
   const endpointsQuery = useCommsEndpoints()
@@ -34,7 +37,7 @@ export const ClientsIntroGate = () => {
   // No press opens the introduction, so its code is asked for on arrival,
   // while the reads that decide it are on their way — and only in a browser
   // that has not started the trial, the one place it can stand.
-  useEffect(() => { if (!trialStarted()) ClientsIntroDialog.preload() }, [])
+  useEffect(() => { if (!native && !trialStarted()) ClientsIntroDialog.preload() }, [native])
   useEffect(() => {
     if (intro !== 'undecided' || !loaded) return
     setIntro(shouldIntroduce({ channels: endpoints, loaded, recordsProvider: null }) ? 'standing' : 'unneeded')
@@ -51,6 +54,11 @@ export const ClientsIntroGate = () => {
     else void navigate('/')
   }
   if (intro === 'undecided' || intro === 'unneeded') return null
+  if (native) {
+    return intro === 'standing'
+      ? <NativePhoneChat close={back} onConfirm={start} path="/compose/clients-intro" />
+      : null
+  }
   return (
     <Suspense fallback={null}>
       <ClientsIntroDialog onBack={back} onStart={start} open={intro === 'standing'} />

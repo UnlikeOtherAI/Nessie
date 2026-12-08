@@ -50,8 +50,9 @@ const adapt = (response: Response): FetchResponse => ({
   bytes: (maxBytes) => readBounded(response, maxBytes),
 })
 
-export const graphFetch: FetchLike = async (url, init) => adapt(await safeFetch(url, {
-  ...init,
-  signal: AbortSignal.timeout(init?.method === 'GET' && !url.startsWith('https://graph.microsoft.com/')
-    ? DOWNLOAD_TIMEOUT_MS : GRAPH_TIMEOUT_MS),
-}))
+export const graphFetch: FetchLike = async (url, init) => {
+  const timeoutSignal = AbortSignal.timeout(init?.method === 'GET' && !url.startsWith('https://graph.microsoft.com/')
+    ? DOWNLOAD_TIMEOUT_MS : GRAPH_TIMEOUT_MS)
+  const signal = init?.signal ? AbortSignal.any([init.signal, timeoutSignal]) : timeoutSignal
+  return adapt(await safeFetch(url, { ...init, signal }))
+}

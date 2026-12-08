@@ -49,9 +49,19 @@ struct ChatAccountMenu: View {
     NavigationStack {
       List {
         Section {
+          let headerPhoto: String = {
+            if palette.values["photoUserId"] == api.userID,
+              let published = palette.values["userPhoto"], !published.isEmpty
+            {
+              return published
+            }
+            return ChatAvatarSpec.person(
+              id: api.userID, uoaSub: user["uoaSub"].text,
+              attachment: user["avatarAttachmentId"].text, remote: user["avatarUrl"].text) ?? ""
+          }()
           HStack {
             ChatAvatar(
-              name: user.label, photo: palette.values["userPhoto"] ?? "", size: 46,
+              name: user.label, photo: headerPhoto, size: 46,
               background: palette.controlSurface, foreground: palette.text, border: palette.surface,
               presence: palette.values["presence"])
             VStack(alignment: .leading) {
@@ -66,7 +76,26 @@ struct ChatAccountMenu: View {
             }.buttonStyle(.borderless).accessibilityLabel(L("Add account"))
           }
           ForEach(api.accounts, id: \.self) { account in
-            Button(account["user"].label) { action("switch-account", account["user"].id) }
+            let accountUser = account["user"]
+            let accountPhoto = ChatAvatarSpec.person(
+              id: accountUser.id, uoaSub: accountUser["uoaSub"].text,
+              attachment: accountUser["avatarAttachmentId"].text,
+              remote: accountUser["avatarUrl"].text) ?? ""
+            Button {
+              action("switch-account", accountUser.id)
+            } label: {
+              HStack(spacing: 10) {
+                ChatAvatar(
+                  name: accountUser.label, photo: accountPhoto, size: 28,
+                  background: palette.controlSurface, foreground: palette.text)
+                VStack(alignment: .leading, spacing: 1) {
+                  Text(accountUser.label).foregroundStyle(palette.text)
+                  if !accountUser["email"].text.isEmpty {
+                    Text(accountUser["email"].text).font(.caption).foregroundStyle(palette.textMuted)
+                  }
+                }
+              }
+            }
           }
         }.listRowBackground(palette.surface)
         Section {
@@ -185,6 +214,7 @@ struct ChatAccountMenu: View {
       }
     }
     .environment(\.colorScheme, palette.contentScheme)
+    .environment(\.chatAPI, api)
     .tint(palette.link)
     .presentationBackground { palette.groupedSurface }
     .presentationDragIndicator(.visible).presentationDetents([.large])
@@ -265,7 +295,7 @@ final class ChatPalette: ObservableObject {
     case "online", "active": return fill("navSuccess", "success", Color(uiColor: .systemGreen))
     case "away": return fill("navWarningFill", "warningFill", warning)
     // An agent whose computer does not answer, as the web marks a local model that is down.
-    case "unavailable": return fill("navDangerFill", "dangerFill", danger)
+    case "unavailable", "computer-offline": return fill("navDangerFill", "dangerFill", danger)
     default: return onList ? muted : textMuted
     }
   }
@@ -286,8 +316,20 @@ final class ChatPalette: ObservableObject {
   }
 }
 
+private struct ChatAPIEnvironmentKey: EnvironmentKey {
+  static let defaultValue: ChatAPI? = nil
+}
+
+extension EnvironmentValues {
+  var chatAPI: ChatAPI? {
+    get { self[ChatAPIEnvironmentKey.self] }
+    set { self[ChatAPIEnvironmentKey.self] = newValue }
+  }
+}
+
 struct ChatAvatar: View {
   @EnvironmentObject private var palette: ChatPalette
+  @Environment(\.chatAPI) private var chatAPI
   @Environment(\.colorScheme) private var colorScheme
   let name: String
   let photo: String
@@ -303,6 +345,7 @@ struct ChatAvatar: View {
   /// A picture the caller already fetched and decoded, drawn instead of loading `photo`.
   var image: UIImage? = nil
   @State private var picture: (source: String, bitmap: UIImage)?
+  private var pictureKey: String { (chatAPI?.generation ?? "") + "|" + photo }
   private var corner: CGFloat { round ? size / 2 : size * 0.26 }
   private var initialsColor: Color {
     foreground
@@ -326,7 +369,7 @@ struct ChatAvatar: View {
       RoundedRectangle(cornerRadius: corner).fill(background)
       if let image {
         Image(uiImage: image).renderingMode(.original).resizable().scaledToFill()
-      } else if let image = picture, image.source == photo {
+      } else if let image = picture, image.source == pictureKey {
         Image(uiImage: image.bitmap).renderingMode(.original).resizable().scaledToFill()
       } else { fallback }
     }.frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: corner))
@@ -339,10 +382,23 @@ struct ChatAvatar: View {
             .offset(x: round ? -size * 0.03 : 1, y: round ? -size * 0.03 : 1)
         }
       }.accessibilityHidden(true)
-      .task(id: photo) {
+      .task(id: pictureKey) {
         picture = nil
-        if image == nil, let bitmap = await ChatAvatarImages.image(photo), !Task.isCancelled {
-          picture = (photo, bitmap)
+        guard image == nil, !photo.isEmpty else { return }
+        if let spec = ChatAvatarSpec(decoding: photo) {
+          if let api = chatAPI, !spec.paths.isEmpty,
+            let bitmap = await ChatAvatarStore.shared.image(api, paths: spec.paths), !Task.isCancelled
+          {
+            picture = (pictureKey, bitmap)
+            return
+          }
+          if !spec.remote.isEmpty, let bitmap = await ChatAvatarImages.image(spec.remote), !Task.isCancelled {
+            picture = (pictureKey, bitmap)
+          }
+          return
+        }
+        if let bitmap = await ChatAvatarImages.image(photo), !Task.isCancelled {
+          picture = (pictureKey, bitmap)
         }
       }
   }

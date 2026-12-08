@@ -3,7 +3,7 @@ import { selectedTeamIdOf } from '@nessie/db'
 import { ensureWireframeConversation } from '@nessie/team-admin'
 import { z } from 'zod'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
-import { editDocumentPackage } from '@nessie/knowledge'
+import { editDocumentPackage, isHtmlFilePage } from '@nessie/knowledge'
 import { PackageDeltaSchema, parseDocumentPackage } from '@nessie/schemas'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { exportDocumentPackage, importDocumentPackage, PACKAGE_ZIP_MAX_BYTES } from '../services/document-package-archive.js'
@@ -110,17 +110,20 @@ export const registerKnowledgePackageRoutes = (app: FastifyInstance, deps: Knowl
       .send(exportDocumentPackage(parseDocumentPackage(page.latestVersion.body)))
   })
 
-  app.post(`${base}/conversation`, async (request, reply) => {
+  // One private conversation with the designer per person and document: a wireframe package or an HTML file.
+  app.post('/api/knowledge-base/pages/:pageId/design-conversation', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor) return reply
     const teamId = selectedTeamIdOf(actor.tenant)
     if (actor.actor.actorType !== 'user' || !teamId) {
-      return sendApiError(reply, 403, 'PACKAGE_CONVERSATION_UNAVAILABLE', 'Select a team to edit this package')
+      return sendApiError(reply, 403, 'DESIGN_CONVERSATION_UNAVAILABLE', 'Select a team to edit this document')
     }
     if (!(await requireKnowledgePolicy(deps, actor, reply, 'knowledge_page', 'edit'))) return reply
     const { pageId } = request.params as { pageId: string }
     const page = await access.provider.getPage(actor.tenant.organizationId, pageId)
-    if (!page || page.kind !== 'package') return sendApiError(reply, 404, 'PACKAGE_NOT_FOUND', 'Package not found')
+    if (!page || (page.kind !== 'package' && !(isHtmlFilePage(page) && page.latestVersion?.attachmentId))) {
+      return sendApiError(reply, 404, 'DESIGN_DOCUMENT_NOT_FOUND', 'Wireframe or HTML file not found')
+    }
     const viewer = await access.buildViewer(actor)
     if (!(await access.accessPageSpace(actor, page, viewer, 'write', reply))) return reply
     return createApiResponse(await ensureWireframeConversation(deps.prisma, {

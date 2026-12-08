@@ -775,11 +775,27 @@ import SwiftUI
 
   @ViewBuilder private var identityGraphic: some View {
     if let agent = directory.agent(for: activeChannel) {
-      ChatAuthorAvatar(api: api, identity: .agent(agent, name: agent.label), size: 44)
+      ChatAuthorAvatar(api: api, identity: .agent(agent, name: agent.label, viewerID: api.userID), size: 44)
     } else if !isRoom {
-      ChatAvatar(
-        name: activeChannel.label, photo: "", size: 44,
-        background: palette.controlSurface, foreground: palette.text)
+      let dmUserID = activeChannel["dmUserId"].text
+      let personRecord = dmUserID.isEmpty ? nil : directory.mentions.identities[dmUserID]
+      if !dmUserID.isEmpty {
+        ChatAuthorAvatar(
+          api: api,
+          identity: ChatIdentity(
+            name: personRecord?["displayName"].text.isEmpty == false
+              ? (personRecord?["displayName"].text ?? activeChannel.label) : activeChannel.label,
+            userID: dmUserID,
+            uoaSub: personRecord?["uoaSub"].text ?? "",
+            attachment: personRecord?["avatarAttachmentId"].text ?? "",
+            remote: (personRecord?["avatarUrl"].text.hasPrefix("https://") == true)
+              ? (personRecord?["avatarUrl"].text ?? "") : ""),
+          size: 44)
+      } else {
+        ChatAvatar(
+          name: activeChannel.label, photo: "", size: 44,
+          background: palette.controlSurface, foreground: palette.text)
+      }
     } else {
       Image(systemName: activeChannel["visibility"].text == "protected" ? "lock" : "number")
         .font(.title3.weight(.semibold))

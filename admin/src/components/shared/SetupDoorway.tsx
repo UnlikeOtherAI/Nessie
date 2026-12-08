@@ -29,7 +29,7 @@ type SetupDoorwayProps = {
    * menus spell it, outermost first (`['Admin', 'Computers']`). The button
    * says the name, so a person knows they are leaving this section.
    */
-  home: { place: readonly string[]; to: string }
+  home: { place: readonly string[]; to: string; state?: unknown }
   /** The thing's own mark, as its home draws it. */
   mark: ReactNode
   testId?: string
@@ -54,7 +54,7 @@ export const SetupDoorway = ({ actionLabel, children, guide, home, mark, testId,
           // A place's name can be long ("Admin › Apps and connections"): it wraps inside the card on a phone.
           <button className="admin-button admin-button-primary inline-flex min-h-11 max-w-full items-center gap-2 text-balance"
             style={{ height: 'auto', paddingBlock: 8, whiteSpace: 'normal' }} type="button"
-            onClick={() => openRoute(home.to)}>
+            onClick={() => openRoute(home.to, { state: home.state })}>
             {actionLabel ?? t('setupDoorway.action', { place: home.place.join(' › ') })}
             <Icon className="shrink-0" name="arrowRight" size="sm" />
           </button>

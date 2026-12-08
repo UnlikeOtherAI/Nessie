@@ -276,6 +276,11 @@
       "navLabel": "Airgeadas na foirne",
       "title": "Coinnigh leabhair na foirne le hAirgeadas Nessie",
       "summary": "Féach cad atá fós dlite ag custaiméir, faigh an admháil taobh thiar de chaiteachas, agus cuir na leabhair i gcomhréir le ráiteas bainc."
+    },
+    "inboxGuide": {
+      "navLabel": "Bosca isteach",
+      "title": "Ríomhphost agus neamhléite sa Bhosca isteach",
+      "summary": "Nasc do bhoscaí poist, eagraigh agus freagair ríomhphost, agus déan obair de theachtaireachtaí."
     }
   }
 }

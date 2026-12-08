@@ -21,6 +21,7 @@ CHANNEL = PREFIX + "-deployment:verified-main"
 IMAGES = ("app", "admin", "web")
 SUBMODULES = {"executor": "nessie-computer", "vendor/kelpie": "kelpie"}
 REPOSITORY = "UnlikeOtherAI/Nessie"
+QUEUE = "refs/heads/queue/"
 
 
 def git(*args, repo=None, **kwargs):
@@ -51,7 +52,9 @@ def evidence(db, live):
     main, branches, artifacts = [], [], {}
     repository = {"full_name": REPOSITORY}
     for run_id, ref, sha, status in rows:
-        bucket = main if ref == "refs/heads/main" else branches
+        # The merge queue verifies a commit before main moves to it, so its run
+        # on that commit is main's own run of it (docs/standards/forgejo.md).
+        bucket = main if ref == "refs/heads/main" or ref.startswith(QUEUE) else branches
         if len(bucket) >= 100 or not re.fullmatch("[0-9a-f]{40}", sha):
             continue
         files = {}
@@ -65,7 +68,8 @@ def evidence(db, live):
             files[name] = (path, encoding)
         if all("production-image-" + name in files for name in IMAGES):
             artifacts[run_id] = files
-        run = dict(id=run_id, event="push", name="CI", head_branch=ref.removeprefix("refs/heads/"),
+        run = dict(id=run_id, event="push", name="CI",
+                   head_branch="main" if bucket is main else ref.removeprefix("refs/heads/"),
                    head_sha=sha, repository=repository, head_repository=repository,
                    conclusion="success" if status == 1 else "failure")
         if bucket is branches:

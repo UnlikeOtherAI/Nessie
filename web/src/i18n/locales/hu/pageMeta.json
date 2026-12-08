@@ -276,6 +276,11 @@
       "navLabel": "Ügyfélszolgálat",
       "title": "Ügyfélszolgálat, amely abból válaszol, amit Ön tud",
       "summary": "Minden ügyfélcsatorna egy postafiókban. Egy ügynök az Ön által kiválasztott dokumentumokból válaszol az ügyfél nyelvén, és ha bizonytalan, átadja a beszélgetést egy személynek."
+    },
+    "inboxGuide": {
+      "navLabel": "Beérkezett",
+      "title": "E-mail és olvasatlanok a Beérkezett részben",
+      "summary": "Csatlakoztassa postafiókjait, rendezze és válaszolja meg a leveleket, és alakítsa az üzeneteket feladattá."
     }
   }
 }

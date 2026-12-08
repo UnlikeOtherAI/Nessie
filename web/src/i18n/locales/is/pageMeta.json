@@ -276,6 +276,11 @@
       "navLabel": "Fjármál teymisins",
       "title": "Haldið bókhaldi teymisins með Nessie Fjármálum",
       "summary": "Sjáið hvað viðskiptavinur skuldar enn, finnið kvittunina á bak við kostnað og stemmið bókhaldið af við bankayfirlit."
+    },
+    "inboxGuide": {
+      "navLabel": "Innhólf",
+      "title": "Tölvupóstur og ólesið í Innhólfi",
+      "summary": "Tengdu pósthólf, flokkaðu og svaraðu pósti, náðu upp svörum og breyttu skilaboðum í verkefni."
     }
   }
 }

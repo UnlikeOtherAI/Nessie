@@ -17,7 +17,7 @@
   "numberOnlySeries": "Numbers without a prefix",
   "supportedInvoice": "Supported: completed domestic business supplies by a UK limited company in Great Britain or a Czech s.r.o. in 2026. Other cases remain unavailable.",
   "supportedCredit": "Supported: an agreed reduction linked to the original invoice. This review does not refund money or establish when a tax correction is recognised.",
-  "rawInputHint": "Enter dates as YYYY-MM-DD. Keep exact amounts with a decimal point. Blank optional fields remain unrecorded.",
+  "rawInputHint": "Keep exact amounts with a decimal point. Blank optional fields remain unrecorded.",
   "reductionLines": "What is being reduced?",
   "reductionHint": "Select original lines and enter each reduction and its quantity. Tax is checked against the original evidence.",
   "selectLine": "Reduce this line",

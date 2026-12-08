@@ -279,16 +279,34 @@ private struct StackTeamControl: View {
 
 private struct StackAccountControl: View {
   @EnvironmentObject private var palette: ChatPalette
+  @ObservedObject private var sessions = ChatSessions.shared
   let label: String
   let open: () -> Void
+
+  private var activeAPI: ChatAPI? {
+    sessions.sessions.values.first { $0.isActive && !$0.userID.isEmpty }
+  }
+
+  private var resolvedPhoto: String {
+    if let published = palette.values["userPhoto"], !published.isEmpty {
+      return published
+    }
+    guard let api = activeAPI else { return "" }
+    let me = (api.preparedDirectory ?? ChatSeeds.shared.directory(api.generation))?.me["user"] ?? .null
+    return ChatAvatarSpec.person(
+      id: api.userID, uoaSub: me["uoaSub"].text,
+      attachment: me["avatarAttachmentId"].text, remote: me["avatarUrl"].text) ?? ""
+  }
 
   var body: some View {
     Button(action: open) {
       ChatAvatar(
-        name: palette.values["userName"] ?? label, photo: palette.values["userPhoto"] ?? "", size: 36,
+        name: palette.values["userName"] ?? label, photo: resolvedPhoto, size: 36,
         background: palette.accent, foreground: palette.onAccent, border: palette.rail,
         presence: palette.values["presence"], round: true
-      ).drawingGroup()
+      )
+      .environment(\.chatAPI, activeAPI)
+      .drawingGroup()
     }
     .buttonStyle(.plain)
     .accessibilityLabel(label)

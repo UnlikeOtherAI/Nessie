@@ -402,7 +402,11 @@
         "codingSessionsExecute": "Spouštět a řídit programátorskou práci, vyžádat si uchované importy a odebrat povolení k importu tam, kde je to povoleno. Programátorská práce může měnit soubory nebo spouštět příkazy. Čtení historie vyžaduje vlastní oprávnění.",
         "financeRead": "Číst zázmary, sestavy a náhledy měnových převodů v oddělení Finance vybraného týmu v rámci vašich oprávnění. Podrobnosti o klientech navíc vyžadují Číst klienty. Zobrazovat náhled bankovních CSV, vyhledávat odpovídající účtenky a stahovat uložené sestavy.",
         "financeWrite": "Připravovat finanční záznamy a ukládat nastavení sestav, exporty a koncepty faktur. Výpisy importuje a finanční kroky schvaluje člověk.",
-        "mailRead": "Vyhledávejte a čtěte aktuální e-mail ve schránkách, které schválíte vy nebo které zpřístupní nastavení přístupu k účtu."
+        "mailRead": "Vyhledávejte a čtěte aktuální e-mail ve schránkách, které schválíte vy nebo které zpřístupní nastavení přístupu k účtu.",
+        "mailWrite": "Třídění pošty v těchto schránkách, příprava konceptů a akce s e-mailem",
+        "mailSend": "Odesílání z těchto schránek bez dalšího ptaní. Každý e-mail lze 15 sekund vrátit",
+        "channelsRead": "Váš přehled nepřečtených, vlákna, kanály a přímé zprávy",
+        "channelsWrite": "Označování konverzací jako přečtených a psaní zpráv vaším jménem"
       },
       "missingScope": "Volání bez rozsahu, který potřebuje, se vrátí jako výsledek nástroje, který pojmenuje rozsah, o který je třeba požádat, a ne jako chyba přenosu, takže model může nahlásit něco užitečného místo opakování proti zdi.",
       "trackers": "Pro externí sledovače neexistuje samostatná rodina nástrojů. Nástěnka je nástěnka, ať její úkoly vznikly v Nessie, nebo se zrcadlí z Linearu, Jiry, GitHubu nebo Trella, takže jedna sada nástrojů pokrývá obojí a každý úkol říká, odkud pochází. Liší se zápis: nástěnka zrcadlená z read-only zdroje odmítne zápis slovy, které agentovi řeknou, že úkol vlastní jiný systém a opakování nepomůže."

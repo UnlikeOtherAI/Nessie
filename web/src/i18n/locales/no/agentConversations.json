@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Merk alt som lest",
-    "text": "Åpne Tråder eller Uleste meldinger i menyen Kanaler, og velg «Merk alt som lest» øverst. Du kan også høyreklikke på et menyelement for å nullstille telleren for uleste meldinger der."
+    "text": "Åpne Innboks i Kanaler-menyen, deretter Tråder eller en rad med uleste meldinger, og velg Merk alle som lest øverst. Du kan også høyreklikke på et element i Kanaler-menyen og velge samme handling."
   },
   "intro": "Du jobber med en agent slik du jobber med en kollega: du spør i en samtale eller en kanal, den gjør jobben og svarer der. Mens den jobber, kan du følge med, legge til noe den bør vite, eller stoppe den. Når den trenger en avgjørelse, spør den deg på et kort.",
   "where": {
@@ -11,7 +11,7 @@
       "På iPhone er seksjonene i en samtale, for eksempel <strong>Filer</strong>, synlige i selve samtalen. Velg en for å åpne den. Du går tilbake med tilbakeknappen eller ved å sveipe inn fra venstre kant av skjermen.",
       "På iPhone bruker du verktøyene i meldingsfeltet til oppgaver som å legge ved filer, sette et mål eller starte dyp research. Hvilke verktøy som vises, avhenger av agenten, teamet ditt og tillatelsene dine.",
       "Kopier lenken fra meldingsmenyen for å åpne meldingen i riktig team og samtale, eller merk den som ulest for deg selv.",
-      "Åpne <strong>Uleste meldinger</strong> under <strong>Kanaler</strong> for å se meldingene tallet på fanen viser til. Trykk på en melding for å åpne den i samtalen. Bare uleste meldinger i kanaler du er medlem av, telles med. Hver gang du blir med i en kanal, starter antallet uleste meldinger på null.",
+      "Åpne <strong>Innboks</strong> øverst i <strong>Kanaler</strong> for å se uleste etter prosjekt, <strong>Direkte</strong> og <strong>Delte</strong>. Trykk på en melding for å åpne den i samtalen. Bare kanaler du er medlem av teller. Hver gang du blir med i en kanal, starter tallet på null.",
       "Under <strong>Kanaler</strong> viser hver sammenfoldede seksjon det totale antallet uleste elementer i seksjonen.",
       "Åpne <strong>Kanaler</strong> på iPhone, og trykk på den flytende <strong>+</strong>-knappen over fanene nederst. Velg <strong>Melding</strong>, <strong>Prosjekt</strong>, <strong>Kanal</strong> eller <strong>Agent</strong>. <strong>Oppgave</strong> vises hvis du har et prosjekt der du kan opprette oppgaver.",
       "Trykk på <strong>Mer</strong> i det nederste navigasjonsfeltet i mobilappen. Plussknappen er skjult mens menyen er åpen.",
@@ -104,7 +104,7 @@
   },
   "watch": {
     "title": "Følg med mens den jobber",
-    "text": "Mens en agent jobber, viser en boble nederst i samtalen navnet og den siste tanken til agenten. Velg den for å åpne tankeprosessen: hvert steg, verktøy og resultat så langt. Agentens side viser det samme under <strong>Aktivitet</strong> → <strong>Akkurat nå</strong>.",
+    "text": "Mens en agent jobber, viser en boble nederst i samtalen navnet og den siste tanken til agenten. Velg den for å åpne tankeprosessen: hvert steg, verktøy og resultat så langt. Agentens side viser det samme under <strong>Aktivitet</strong> → <strong>Akkurat nå</strong>. Lukk visningen av tankegangen på telefonen eller nettbrettet for å komme tilbake til samme sted i samtalen.",
     "figureAlt": "To agenter som jobber: hver boble viser agentens navn, den siste tanken, og knapper for pause og stopp",
     "figureCaption": "Boblen til en agent som jobber, med pause og stopp."
   },

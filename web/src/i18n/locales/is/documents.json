@@ -126,8 +126,11 @@
     "htmlMockups": {
       "title": "HTML-frumgerðir",
       "text": [
-        "Hladdu upp sjálfstæðri HTML-skrá ef þú vilt skoða síðu sem þegar hefur verið hönnuð. Veldu breytanlega vírgrind ef þú vilt að fulltrúi geti breytt síðum hennar og sameiginlegum íhlutum. Síður vírgrindarinnar eru skrifaðar á YAML-sniði.",
-        "Skjöl sýnir HTML-frumgerðir og vírgrindur í forskoðunarramma. HTML-ritillinn keyrir ekki JavaScript. Notaðu gagnvirku forskoðunina til að prófa stýringar sem nota JavaScript innfellt í sjálfstæða HTML-skrá.",
+        "Hladdu upp sjálfstæðri HTML-skrá ef þú ert nú þegar með hannaða síðu. Veldu breytanlega vírgrind til að skissa nokkrar síður sem deila íhlutum; síður hennar eru skrifaðar í YAML. Umboðsmaður getur breytt hvoru sem er fyrir þig.",
+        "Skjöl sýnir HTML-frumgerðir og vírgrindur í forskoðunarramma. HTML-skrá hefur þrjár sýnir: <strong>Preview</strong> sýnir síðuna, <strong>Code</strong> sýnir HTML-kóðann hennar í ritli og <strong>Side by side</strong> sýnir hvort tveggja, þar sem síðan uppfærist þegar þú skrifar. Veldu <strong>Phone</strong> til að sjá síðuna í breidd síma.",
+        "Til að breyta orðalagi án þess að snerta kóðann skaltu ýta á <strong>Edit text</strong> í Preview og skrifa beint á síðuna. Hvað sem þú breytir, á síðunni eða í kóðanum, er vistað jafnóðum, og þegar þú yfirgefur skrána lokast sú útgáfa. JavaScript er óvirkt þar til þú kveikir á <strong>Interactive preview</strong>, sem keyrir sjálfstæða HTML-skrá svo þú getir prófað stýringar hennar.",
+        "Til að láta umboðsmann breyta síðunni skaltu skrifa hvað þú vilt í spjallinu við hliðina á henni. Á breiðum skjá er spjallið opið vinstra megin; <strong>Chat</strong> felur það eða sýnir. Samtalið er einkamál þitt. Umboðsmaðurinn vistar hverja breytingu sem nýja útgáfu og allir sem geta opnað skrána sjá hana.",
+        "Þegar aðrir hafa skrána opna birtast myndir þeirra í stikunni fyrir ofan hana, ásamt nafni hvers þess sem breytir henni, þar á meðal umboðsmannsins. Breytingar þeirra birtast um leið og þær eru vistaðar. Ef þið skrifið bæði í einu eru báðar breytingar varðveittar; þar sem þú breyttir sömu orðunum haldast þínar og þeirra eru áfram í útgáfusögunni.",
         "Til að uppfæra frumgerð sem þegar er til skaltu velja <strong>Upload new version…</strong> úr valmynd skrárinnar og velja breyttu HTML-skrána. Tengill og útgáfusaga haldast óbreytt."
       ]
     },

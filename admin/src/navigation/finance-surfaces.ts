@@ -5,6 +5,9 @@ const payrollSurface = { root: '/finance', section: 'finance', fillsViewport: tr
 export const financeSurfaces: Surface[] = [
   { depth: 1, pattern: /^\/finance\/live\/me$/, root: '/finance', section: 'finance', type: 'detail',
     intent: { state: ['tab', 'page'] }, parent: 'origin', parentOf: () => ({ label: 'Back to Finance', pathname: '/finance' }) },
+  { ...payrollSurface, depth: 2, pattern: /^\/finance\/live\/me\/payslips\/([^/]+)$/, type: 'detail',
+    parentOf: () => ({ label: 'Back', pathname: '/finance/live/me' }),
+    identityOf: m => 'own-payslip:' + m[1] },
   { depth: 2, pattern: /^\/finance\/live\/me\/receipts\/([^/]+)$/, root: '/finance', section: 'finance', type: 'detail',
     intent: { state: ['draft'] }, parent: 'origin', parentOf: () => ({ label: 'Back', pathname: '/finance/live/me' }), identityOf: m => 'employee-receipt:' + m[1] },
   { ...payrollSurface, pattern: /^\/finance\/live\/payroll$/, depth: 1, type: 'detail', intent: { state: ['tab'] },
@@ -84,6 +87,6 @@ export const financeSurfaces: Surface[] = [
     root: '/finance', section: 'finance', type: 'detail', intent: { state: ['client', 'throughSequence', 'knownThrough', 'effectiveThrough', 'proposal'] }, parent: 'origin',
     parentOf: match => ({ label: 'Back', pathname: '/finance/live/' + match[1] }),
     identityOf: match => 'finance-native:' + match[1] + ':' + match[2] },
-  { depth: 1, pattern: /^\/finance\/live(?:\/(?!payroll(?:$|\/))(?!me(?:$|\/receipts\/[^/]+$))(?!cash\/[^/]+(?:\/[^/]+)?(?:\/edit\/[^/]+)?$)(?!general-ledger(?:$|\/[^/]+$|\/(?:accounts|journals)\/[^/]+$))(?!issuer$|month-end$)(?!(?:invoices|credits|settlements)(?:$|\/[^/]+$))(?!(?:invoices|credits)\/preparations\/[^/]+$)(?!drafts(?:$|\/[^/]+$))(?!clients(?:$|\/[^/]+\/[^/]+\/[^/]+\/[^/]+\/[^/]+$)).*)$/, root: '/finance', section: 'finance', type: 'detail',
+  { depth: 1, pattern: /^\/finance\/live(?:\/(?!payroll(?:$|\/))(?!me(?:$|\/(?:receipts|payslips)\/[^/]+$))(?!cash\/[^/]+(?:\/[^/]+)?(?:\/edit\/[^/]+)?$)(?!general-ledger(?:$|\/[^/]+$|\/(?:accounts|journals)\/[^/]+$))(?!issuer$|month-end$)(?!(?:invoices|credits|settlements)(?:$|\/[^/]+$))(?!(?:invoices|credits)\/preparations\/[^/]+$)(?!drafts(?:$|\/[^/]+$))(?!clients(?:$|\/[^/]+\/[^/]+\/[^/]+\/[^/]+\/[^/]+$)).*)$/, root: '/finance', section: 'finance', type: 'detail',
     parent: 'origin', parentOf: () => ({ label: 'Back to Finance', pathname: '/finance' }) },
 ]

@@ -149,8 +149,13 @@ import SwiftUI
               identity: ChatIdentity(
                 name: row["displayName"].text.isEmpty ? L("Member") : row["displayName"].text,
                 userID: uid,
-                attachment: row["avatarAttachmentId"].text,
-                remote: row["avatarUrl"].text),
+                uoaSub: row["uoaSub"].text.isEmpty ? (user?["uoaSub"].text ?? "") : row["uoaSub"].text,
+                attachment: row["avatarAttachmentId"].text.isEmpty
+                  ? (user?["avatarAttachmentId"].text ?? "") : row["avatarAttachmentId"].text,
+                remote: {
+                  let raw = row["avatarUrl"].text.isEmpty ? (user?["avatarUrl"].text ?? "") : row["avatarUrl"].text
+                  return raw.hasPrefix("https://") ? raw : ""
+                }()),
               size: 32)
             VStack(alignment: .leading, spacing: 2) {
               HStack(spacing: 4) {
@@ -344,7 +349,8 @@ import SwiftUI
           ForEach(visiblePlaced, id: \.id) { agent in
             VStack(alignment: .leading, spacing: 6) {
               HStack(spacing: 10) {
-                ChatAuthorAvatar(api: api, identity: .agent(agent, name: agent["name"].text), size: 32)
+                ChatAuthorAvatar(
+                  api: api, identity: .agent(agent, name: agent["name"].text, viewerID: api.userID), size: 32)
                 VStack(alignment: .leading, spacing: 2) {
                   Text(agent["name"].text).font(.headline)
                   let subtitle = [agent["role"].text, scopeBadge(agent)]
@@ -498,10 +504,22 @@ import SwiftUI
           .font(.footnote).foregroundStyle(palette.textMuted)
           .listRowBackground(palette.surface)
         ForEach(presences, id: \.id) { item in
-          HStack {
-            Text(item["displayName"].text.isEmpty ? L("Personal Assistant") : item["displayName"].text)
+          let principal = item["principalUserId"].text
+          let title = item["displayName"].text.isEmpty ? L("Personal Assistant") : item["displayName"].text
+          HStack(spacing: 10) {
+            ChatAuthorAvatar(
+              api: api,
+              identity: ChatIdentity(
+                name: title, agentID: item["agentId"].text.isEmpty ? "assistant" : item["agentId"].text,
+                attachment: (principal == api.userID) ? item["avatarAttachmentId"].text : "",
+                background: item["avatarBackgroundColor"].text.isEmpty
+                  ? ChatIdentityArt.fallbackAgentBackground(item["agentId"].text.isEmpty ? "assistant" : item["agentId"].text)
+                  : item["avatarBackgroundColor"].text,
+                glyph: "⚡", role: "personal_assistant"),
+              size: 28)
+            Text(title)
             Spacer()
-            if item["principalUserId"].text == api.userID && canManagePresence {
+            if principal == api.userID && canManagePresence {
               Button(L("Remove"), role: .destructive) { removeMine() }
                 .buttonStyle(.borderless)
                 .disabled(busy)

@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { isAdminRole } from '@nessie/schemas'
+import { ConfigurableTeamSectionSchema, isAdminRole } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { useAuthSession } from './auth-session-context'
 import { NAV_ITEMS, type NavigationItem } from '../navigation/nav-items'
@@ -28,6 +28,7 @@ export const useSectionFeatures = () => {
     && !(me?.user.roleIds.some(isAdminRole) ?? false))
   const { parent, supervised } = familyViewer(me)
   const order = me?.context.teamId ? me.user.preferences?.navigationSections?.[me.context.teamId] : undefined
+  const allowed = me?.context.allowedSections
   const { projects } = useProjectShortcuts()
   return useMemo(() => {
     // The menu shows the Safe once membership of the parents' project is known;
@@ -49,13 +50,18 @@ export const useSectionFeatures = () => {
         items: familyNavItems(current, (id) => t(`sections.${id}`)) as NavigationItem[],
       }
     }
+    const enabled = (section: string | null | undefined) => {
+      if (isFamilySurfaceSection(section)) return false
+      const parsed = ConfigurableTeamSectionSchema.safeParse(section)
+      return !allowed || !parsed.success || allowed.includes(parsed.data)
+    }
     return {
-      enabled: (section: string | null | undefined) => !isFamilySurfaceSection(section),
+      enabled,
       home: WORK_HOME_PATH,
       landingFor: () => WORK_HOME_PATH,
       items: orderedNavigation<NavigationItem>([
-        ...NAV_ITEMS,
-        ...projects.map(project => ({
+        ...NAV_ITEMS.filter(item => enabled(item.id)),
+        ...(enabled('projects') ? projects : []).map(project => ({
           id: `project:${project.id}` as const, section: 'projects' as const,
           label: project.name, to: `/projects/${project.id}`, icon: NAV_ITEMS.find(item => item.id === 'projects')!.icon,
           project: { avatarAttachmentId: project.avatarAttachmentId, avatarEmoji: project.avatarEmoji },
@@ -65,5 +71,5 @@ export const useSectionFeatures = () => {
         isActive: (path: string) => item.isActive(path) && !all.some(shortcut => shortcut.section === 'projects' && shortcut.isActive(path)),
       } : item),
     }
-  }, [family, keepsSafe, order, parent, projects, supervised, t])
+  }, [allowed, family, keepsSafe, order, parent, projects, supervised, t])
 }

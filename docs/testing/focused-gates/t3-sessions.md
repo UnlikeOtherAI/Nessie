@@ -434,7 +434,9 @@ plus actual managed start-handler replay. Export a dedicated migrated
 `--concurrency=1`. The task uses `executor/scripts/run-tests.mjs`; Windows
 requires this checkout's native ACL helper and its adjacent test Node. Missing
 prerequisites must fail, never skip. Fixtures stay under `.artifacts/t03c/` and
-use generated identities and isolated homes. No personal provider runs.
+use generated identities and isolated homes. No personal provider runs. The Codex transport test registers fixture
+cleanup before constructing the driver so a driver or teardown failure still
+closes the HTTP server and database connection.
 
 `test:executor-session-fixture --filter=@nessie/api --concurrency=1` checks
 failed setup cleanup and the signed HTTP custody routes without launching a

@@ -126,8 +126,11 @@
     "htmlMockups": {
       "title": "HTML makete",
       "text": [
-        "Učitajte samostalnu HTML datoteku ako već imate oblikovanu stranicu koju želite pregledati. Odaberite wireframe koji se može uređivati ako želite da agent mijenja njegove stranice i zajedničke komponente. Stranice wireframea pišu se u YAML-u.",
-        "Dokumenti prikazuju HTML makete i wireframeove u okviru za pretpregled. Uređivač HTML-a ne pokreće JavaScript. U interaktivnom pretpregledu isprobajte kontrole koje koriste JavaScript ugrađen izravno u samostalnu HTML datoteku.",
+        "Učitajte samostalnu HTML datoteku ako već imate oblikovanu stranicu. Odaberite wireframe da skicirate više stranica koje dijele komponente; njegove stranice pišu se u YAML-u. Agent može umjesto vas urediti bilo koju od te dvije stvari.",
+        "Dokumenti prikazuju HTML makete i wireframeove u ugrađenom pretpregledu. HTML datoteka ima tri prikaza: <strong>Preview</strong> prikazuje stranicu, <strong>Code</strong> prikazuje njezin HTML u uređivaču, a <strong>Side by side</strong> prikazuje oboje, pri čemu se stranica ažurira dok tipkate. Odaberite <strong>Phone</strong> da vidite stranicu u širini telefona.",
+        "Da biste promijenili tekst bez diranja koda, dok ste u Preview pritisnite <strong>Edit text</strong> i tipkajte na stranici. Sve što promijenite, na stranici ili u kodu, sprema se dok radite, a napuštanje datoteke zatvara tu verziju. JavaScript ostaje isključen dok ne uključite <strong>Interactive preview</strong>, koji pokreće samostalnu HTML datoteku da biste mogli isprobati njezine kontrole.",
+        "Da agent promijeni stranicu, napišite što želite u chatu uz nju. Na širokom zaslonu chat je otvoren lijevo; <strong>Chat</strong> ga skriva ili prikazuje. Razgovor je privatan za vas. Agent svaku promjenu sprema kao novu verziju, a svatko tko može otvoriti datoteku to vidi.",
+        "Kad drugi imaju datoteku otvorenu, njihove profilne slike pojavljuju se u traci iznad nje, zajedno s imenom onoga tko je mijenja, uključujući agenta. Njihove promjene se prikazuju čim se spreme. Ako oboje tipkate istovremeno, zadržavaju se obje promjene; ako ste promijenili iste riječi, vaše ostaju, a njihove ostaju u povijesti verzija.",
         "Za ažuriranje postojeće makete odaberite <strong>Upload new version…</strong> u izborniku datoteke i odaberite izmijenjenu HTML datoteku. Poveznica i povijest verzija ostaju sačuvane."
       ]
     },

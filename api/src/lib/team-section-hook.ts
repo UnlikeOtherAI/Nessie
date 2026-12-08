@@ -1,0 +1,57 @@
+import type { FastifyInstance } from 'fastify'
+import type { PrismaClient } from '@prisma/client'
+import type { ConfigurableTeamSection } from '@nessie/schemas'
+import { canUseTeamSection } from '@nessie/db'
+import { sendApiError } from './api.js'
+
+// Classify the registered template after routing, including parameterised detail and mutation routes.
+const resources: Record<ConfigurableTeamSection, readonly string[]> = {
+  comms: ['comms', 'calendar', 'calendars', 'meetings', 'hubspot-sync', 'mail', 'mailbox', 'mailbox-connections',
+    'mailbox-shares', 'outbox', 'agent-email', 'calls', 'site-agents', 'sms', 'newsletter', 'email-media', 'email-signature', 'gmail'],
+  finance: ['finance'],
+  projects: ['projects', 'board-sources', 'tasks', 'task-sets', 'iterations', 'shared-boards', 'dashboards',
+    'dashboard-embeds', 'dashboard-grants', 'dashboard-sources', 'dashboard-widgets', 'goals', 'plans'],
+  dev: ['dev', 't3', 'retained-t3-import', 'executor-sessions', 'executor-workspace-promotions', 'executor-workspace-reviews'],
+  admin: ['admin', 'audit-log', 'policy', 'platform-skills', 'recruits', 'agent-store', 'agent-templates',
+    'workflow-installations', 'workflows', 'workflow-runs', 'workflow-step-runs', 'triggers', 'standing-policies',
+    'execution-environment-instances', 'execution-environment-templates', 'execution-leases', 'execution-runners',
+    'global-agents', 'integrations', 'inference', 'team-archive', 'agent-portraits', 'super', 'ops', 'platform',
+    'local-inference', 'execution-usage-ledger', 'model-subscriptions', 'outcome-jobs'],
+  search: ['web-search'],
+}
+const resourceSections = new Map(Object.entries(resources).flatMap(([section, names]) =>
+  names.map(name => [name, section as ConfigurableTeamSection] as const)))
+
+export const sectionForApiRoute = (template: string, method = 'GET') => {
+  const [, prefix, resource] = template.split('/')
+  if (prefix !== 'api') return undefined
+  if (resource === 'executors' && /\/(?:coding-sessions?|t3)(?:[-/]|$)/.test(template)) return 'dev'
+  if (template === '/api/messages/search' || template === '/api/thoughts/search') return 'search'
+  if (resource === 'agents') {
+    const [, , , agentId, capability] = template.split('/')
+    if (['mailbox', 'clients-channels', 'email-subscription', 'telephone-voice'].includes(capability ?? '')) return 'comms'
+    // Channels and Docs use these identities, availability reads and conversations outside Admin.
+    if (method === 'GET' && (!capability && (!agentId || agentId.startsWith(':')
+      || ['pinned', 'retired-identities'].includes(agentId)))) return undefined
+    if (['status', 'availability', 'docs', 'conversations', 'conversation-suggestions'].includes(capability ?? '')) return undefined
+    return 'admin'
+  }
+  if (resource === 'apps' && /\/(?:curation|mandatory-actions)(?:\/|$)/.test(template)) return 'admin'
+  if (resource === 'teams' && /\/(?:inference|archive|settings)(?:\/|$)/.test(template)) return 'admin'
+  return resourceSections.get(resource ?? '')
+}
+
+export function registerTeamSectionHook(app: FastifyInstance, prisma: PrismaClient) {
+  app.addHook('preHandler', async (request, reply) => {
+    const template = request.routeOptions.url ?? ''
+    const section = sectionForApiRoute(template, request.method)
+    const actor = request.actorContext
+    if (!section || !actor || reply.sent) return
+    const clientFinance = template.startsWith('/api/finance/clients')
+    if (!await canUseTeamSection(prisma, actor, section)
+      || (clientFinance && !await canUseTeamSection(prisma, actor, 'comms'))) {
+      sendApiError(reply, 403, 'TEAM_SECTION_DENIED', 'You do not have access to this section in the selected team.')
+      return reply
+    }
+  })
+}

@@ -8,10 +8,11 @@ neither host's deployment credentials.
 
 ## Build-1
 
-1. Restore the Linux runner from the [Forgejo guide](../../../docs/standards/forgejo.md#restoring-the-linux-runner).
-   The main slot uses the repository-scoped `build1-nessie-main-ci` identity
-   under `/srv/forgejo/nessie-pr-runner/main/`. Check that
-   `nessie-main-ci.timer` is enabled.
+1. Restore the CI runner and the merge queue from the
+   [Forgejo guide](../../../docs/standards/forgejo.md#restoring-the-ci-runner).
+   The publisher ships the images a merge queue candidate's run saved, once
+   `main` has moved to that commit. Check that the `nessie-ci@` timers and
+   `nessie-merge-queue.timer` are enabled.
 2. Install Node, Python 3.11 or newer, Docker, OpenSSL, GNU tar and Skopeo.
    Under `/opt/nessie-promotion`, preserve the repository paths of
    `infrastructure/forgejo/production/{publish.py,gate.mjs}` and
@@ -46,3 +47,17 @@ neither host's deployment credentials.
    Interrupted deployments retain `forgejo-pending.json` so the next poll can
    recover a partially updated set of replicas. `forgejo-deployed.json` records
    the successful run and commit.
+
+## Reading the production receipt
+
+Before moving protected `main`, the queue runs `main-rollout-complete.py <current-main-sha>` on build-1. A zero exit status means production has recorded that exact commit and its CI run after checking the running images and public endpoints. A failed rollout, malformed receipt or unavailable host leaves the next merge waiting. The publisher and production timers can finish or retry the current revision while CI checks the next candidate.
+
+On build-1 install the executable at `/opt/nessie-promotion/infrastructure/forgejo/production/main-rollout-complete.py`. Keep these files under the root-only `/var/lib/nessie-production-publisher` directory:
+
+- `rollout-baseline` records the main commit present when this rule was enabled. Set it once at first installation. Preserve it in backups and across restarts and updates. It lets the first queued merge proceed from the pre-existing main.
+- `rollout-reader` is a dedicated Ed25519 private key created on build-1 with mode 0600. Install only its public key on production.
+- `rollout-host` contains the production SSH hostname or IP. `rollout-known-hosts` pins the matching SSH host key obtained through a trusted production administration session.
+
+On production use the dedicated `nessie-rollout-reader` system account. Keep its home and SSH configuration root-owned. In its authorized key, set `from` to build-1's source IP, use `restrict`, and force the command `/usr/bin/sudo -n -- /usr/bin/cat /var/lib/nessie-deployment/forgejo-deployed.json`. Give the reader exactly that passwordless cat invocation in sudoers. The reader needs no registry, signing or deployment credentials.
+
+To diagnose a waiting merge, run the helper on build-1 with the actual main SHA, then inspect the publisher and consumer journals above. Restore receipt access or correct the failing rollout. Keep the recorded baseline and production receipt intact.

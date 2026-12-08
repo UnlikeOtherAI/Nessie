@@ -111,6 +111,7 @@
     "accessLevels": {
       "title": "Vyberte správnou úroveň přístupu",
       "text": [
+        "Ve Správě otevřete Lidé a nastavte výchozí přístup týmu k sekcím. V detailu člena můžete sekci povolit nebo zakázat jen jemu. Výchozí nastavení platí i pro nové členy. Dokumenty a kanály jsou dostupné vždy. Finance mají vlastní oprávnění.",
         "Pomocí <strong>Role</strong> v části <strong>Členové</strong> změňte přístup v tomto týmu. Pomocí <strong>Role v organizaci</strong> v části <strong>Všichni v organizaci</strong> nastavte odpovědnosti pro celou organizaci. Dostupné role a akce závisí na vašich oprávněních."
       ],
       "items": [

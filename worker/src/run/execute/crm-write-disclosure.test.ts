@@ -175,7 +175,14 @@ test('preflight grants no permit; dispatch judges exact values after ordinary ga
       interactive: true, messageId: MESSAGE }, runUtility: async (prompt: string) => {
       f.current.prompts.push(prompt); return '{"write":true}'
     } }
-  const prisma = { ...f.prisma, policyRule: { findMany: async () => [] } }
+  const prisma = {
+    ...f.prisma,
+    policyRule: { findMany: async () => [] },
+    teamSectionRule: { findMany: async ({ where }: { where: unknown }) => {
+      assert.deepEqual(where, { teamId: TEAM, subject: { in: ['', USER] } })
+      return []
+    } },
+  }
   const hooks = { deepWaterHandoffGuard: { suppressBuiltin: async () => false } as never,
     clientsIdentityOperation: f.clientsIdentityOperation, emitAudit: async () => undefined }
   const prepare = await authorizeToolExecution(prisma as never, f.call.actorContext, context,

@@ -1,3 +1,4 @@
+import { canUseTeamSection } from '@nessie/db'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { consumeActorHumanAuthority, prepareSavedActorHumanAuthority } from '@nessie/runtime'
@@ -50,5 +51,6 @@ export const requireFinanceHumanAccess = async (db: PrismaClient | Prisma.Transa
   // A paired program reaches Finance only while its live credential holds a Finance permission the
   // person chose. Which operations each permission admits is decided by the owning admission.
   if (pairedFinanceCredentialId(actor) && !(await pairedFinanceScopes(db, actor))?.length) return reject('denied')
+  if (!await canUseTeamSection(db, actor, 'finance')) return reject('denied')
   return canonical
 }

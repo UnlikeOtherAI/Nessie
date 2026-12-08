@@ -276,6 +276,11 @@
       "navLabel": "Apoio ao cliente",
       "title": "Apoio ao cliente que responde com o que a sua empresa sabe",
       "summary": "Todos os canais de clientes numa só caixa de entrada. Um agente responde a partir dos documentos que escolheu, na língua do cliente, e passa a conversa a uma pessoa quando tem dúvidas."
+    },
+    "inboxGuide": {
+      "navLabel": "Caixa de entrada",
+      "title": "Correio e não lidas na Caixa de entrada",
+      "summary": "Ligue as caixas, organize e responda ao correio, ponha as respostas em dia e transforme mensagens em trabalho."
     }
   }
 }

@@ -276,6 +276,11 @@
       "navLabel": "Teamfinanciën",
       "title": "Houd de boeken van je team bij met Nessie Financiën",
       "summary": "Zie wat een klant nog verschuldigd is, vind het bonnetje achter een uitgave en stem de boeken af op een bankafschrift."
+    },
+    "inboxGuide": {
+      "navLabel": "Postvak IN",
+      "title": "E-mail en ongelezen berichten in Postvak IN",
+      "summary": "Koppel mailboxen, orden en beantwoord e-mail, haal reacties in en maak werk van berichten."
     }
   }
 }

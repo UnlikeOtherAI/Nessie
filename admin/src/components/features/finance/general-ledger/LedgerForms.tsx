@@ -1,3 +1,4 @@
+import { FinanceInput } from '../FinanceDateInput'
 import { createContext, useContext, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { z } from 'zod'
 import { useTranslation } from 'react-i18next'
@@ -7,7 +8,7 @@ import { GeneralLedgerCommandSchema,
 import { ledgerCloseEvidence, ledgerJournalForm, ledgerRecordForm, ledgerSubmit } from '../../../../facades/finance-ledger-presentation'
 import type { FinanceField } from '../../../../facades/finance-presentation'
 import { FormField } from '../../../shared/FormField'
-import { Input, Select } from '../../../shared/FormControls'
+import { Select } from '../../../shared/FormControls'
 import { generalLedgerError, generalLedgerPath, useGeneralLedgerCloseReview, useGeneralLedgerSubmit }
   from '../../../../facades/finance-general-ledger'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
@@ -95,7 +96,7 @@ function LedgerRecordField({ field: model, max, onChange, excluded = [], control
       {model.options.map(option => <option key={option.id} value={option.id} disabled={excluded.includes(option.id)}>
         {option.label}
       </option>)}
-    </Select> : <Input {...props} type={model.input} inputMode={model.control === 'decimal' ? 'decimal' : undefined}
+    </Select> : <FinanceInput {...props} type={model.input} inputMode={model.control === 'decimal' ? 'decimal' : undefined}
       maxLength={model.maxLength} min={model.minDate} max={max}
       onChange={onChange ? event => onChange(event.target.value) : undefined} />}
   </FormField>

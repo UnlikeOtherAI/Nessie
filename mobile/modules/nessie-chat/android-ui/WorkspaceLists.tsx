@@ -2,11 +2,12 @@ import { useRef, useState } from 'react'
 import { FlatList, RefreshControl, StyleSheet, Switch, Text, View } from 'react-native'
 
 import { UnreadMessageBindings, type UnreadMessageModel } from '../catalogue.generated'
+import { ChannelRowAvatar } from './ChatAvatar'
 import { AndroidConversation } from './Conversation'
 import { ChatAttachment } from './ConversationMedia'
 import { chatText } from './strings'
 import {
-  byChannel, byId, byRoot, label, number, record, roomThreadPath, text, urlId, useWorkspaceFeed,
+  byChannel, byId, byRoot, label, number, record, roomAgent, roomPerson, roomThreadPath, text, urlId, useWorkspaceFeed,
   type ChatRecord, type Directory, type WorkspaceProps,
 } from './workspace-data'
 import {
@@ -106,7 +107,10 @@ export function AndroidInbox({ api, directory, palette, action, unreadMessages }
             createdAt: text(latest.createdAt), unreadCount: number(item.unreadCount),
           }
           const bindings = UnreadMessageBindings
+          const channel = directory.channels.find(room => room.id === byChannel(item))
           return <WorkspaceRow palette={palette} title={model[bindings.rowTitle]} preview={model[bindings.rowPreview]}
+            leading={channel ? <ChannelRowAvatar api={api} palette={palette} channel={channel}
+              agent={roomAgent(directory, channel)} person={roomPerson(directory, channel)} /> : undefined}
             bold accessory={<ConversationAccessory palette={palette} timestamp={model[bindings.relativeTime]}
               count={model[bindings.unreadBadge]} />}
             onPress={() => action('navigate', text(item.href))} />
