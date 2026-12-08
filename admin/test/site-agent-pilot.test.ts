@@ -278,17 +278,17 @@ test('specific Finance procedures outrank its refusal splat without exposing rou
     assert.equal(siteAgentOffersRoute(pathname), true)
   }
   assert.equal(siteAgentRouteTemplate('/finance/live/unknown'), '/finance/live/*')
-  assert.equal(siteAgentRouteTemplate('/finance/overview'), '/finance/:screen')
+  assert.equal(siteAgentRouteTemplate('/finance/overview'), null)
   assert.equal(siteAgentRouteTemplate('/admin/site-agents/new'), '/admin/site-agents/new')
 })
 
-test('live Finance sends a neutral localized title and keeps demo observation enabled', () => {
+test('live Finance sends a neutral localized title while non-Finance routes keep their page title', () => {
   for (const path of ['/finance', '/finance/live', '/finance/live/invoices/:documentId',
     '/finance/live/invoices/preparations/:preparationId', '/finance/live/*', '/finance/live/cash/:cashArea']) {
     assert.equal(isPrivateFinanceSiteAgentRoute(path), true)
     assert.equal(siteAgentPageTitle(path, 'Finanzen', 'Invoice private-number'), 'Finanzen')
   }
-  for (const path of ['/finance/:screen', '/finance/overview', '/finance/preview', '/projects']) {
+  for (const path of ['/finance/unknown', '/projects', '/comms']) {
     assert.equal(isPrivateFinanceSiteAgentRoute(path), false)
     assert.equal(siteAgentPageTitle(path, 'Finanzen', 'Public title'), 'Public title')
   }

@@ -76,7 +76,6 @@ export const FinanceNativeHome = () => {
         </div>}
         {firstTime ? <>{setupSteps.map((step, index) =>
           <SetupStep key={step.title} number={index + 1} title={step.title}>{step.controls}</SetupStep>)}
-          <button type="button" className={quiet} onClick={() => { void open('/finance/overview') }}>{t('example')}</button>
         </> : !started && pending ? <p role="status">{t('state.loading')}</p>
           : !hasBooks && !failed.length ? <><p>{t('ownOnly')}</p>{ownDesk}</> : <>
             {cashHome && <div data-nessie-private>
