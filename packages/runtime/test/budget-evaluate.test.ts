@@ -18,12 +18,10 @@ type MockBudget = {
   scopeId: string
   costLimitUsd: number | null
   tokenLimit: number | null
-  mode: BudgetMode
+  // The stored enum still holds the two former modes.
+  mode: BudgetMode | 'enforce' | 'degrade'
   period: 'weekly' | 'monthly' | 'yearly'
   warnThresholdPercent: number
-  blockHumansWhenOver: boolean
-  degradeModel: string | null
-  degradeProvider: string | null
 }
 
 const budget = (over: Partial<MockBudget> = {}): MockBudget => ({
@@ -32,12 +30,9 @@ const budget = (over: Partial<MockBudget> = {}): MockBudget => ({
   scopeId: 'org-1',
   costLimitUsd: 100,
   tokenLimit: null,
-  mode: 'enforce',
+  mode: 'warn',
   period: 'monthly',
   warnThresholdPercent: 80,
-  blockHumansWhenOver: false,
-  degradeModel: null,
-  degradeProvider: null,
   ...over,
 })
 
@@ -84,7 +79,7 @@ test('a target past its warning is observed at level warn', async () => {
 
 test('a historical enforce or degrade target past 100% is only observed', async () => {
   for (const mode of ['enforce', 'degrade'] as const) {
-    const prisma = makePrisma([budget({ mode, blockHumansWhenOver: true })], { spentUsd: 120, spentTokens: 0 })
+    const prisma = makePrisma([budget({ mode })], { spentUsd: 120, spentTokens: 0 })
     assert.equal((await observeBudget(prisma, scope))?.level, 'over')
   }
 })
