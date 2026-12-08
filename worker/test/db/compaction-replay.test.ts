@@ -15,7 +15,7 @@ import { claimRunForExecution, loadRunContext, withRunExecutorFence } from '../.
 import { coverProviderInputComponent as cover } from '../../src/run/execute/provenanced-provider-input.js'
 import type { ExecuteToolFn } from '../../src/run/tool-batch.js'
 import { outboxReceipts } from '../../src/run/work-receipts.js'
-import { address, page, salesDirector, stuckAgent, url, VENUES, type ReplayCounters } from './compaction-replay.fixture.js'
+import { address, page, salesDirector, stuckAgent, VENUES, type ReplayCounters } from './compaction-replay.fixture.js'
 import { runDatabaseTest } from './support.js'
 
 process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
