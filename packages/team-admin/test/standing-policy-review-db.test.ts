@@ -320,7 +320,8 @@ dbTest('a spent day stops no running work and queues no new work', async () => {
     const waiting = await world.work({ policyId, status: 'queued', taskId: await world.task('B') })
     await prisma.executorStandingPolicyDailySpend.create({ data: { costUsd: 60, day: utcDay(new Date()), policyId } })
     // The running machine's heartbeat, past the day's $60 target, leaves its work running.
-    await heartbeat(prisma, { executorId: world.minis, key: await pairKey(prisma, world.minis), localMcp: bridgeReport([]) })
+    const key = await pairKey(prisma, world.minis)
+    await heartbeat(prisma, { executorId: world.minis, key, localMcp: bridgeReport([]) })
     const status = async (id: string) => (await prisma.agentTicketWork.findUniqueOrThrow({
       where: { id }, select: { stateReason: true, status: true },
     }))
