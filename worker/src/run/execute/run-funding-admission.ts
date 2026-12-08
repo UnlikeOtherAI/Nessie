@@ -10,7 +10,8 @@ import { persistRunSubscriptionBinding, resolveRunSubscriptionBinding,
   subscriptionUnavailableNotice } from './subscription-binding.js'
 import { subscriptionReplacementCard } from './subscription-replacement-card.js'
 import { runLocalInferenceScope } from './private-builtin-choice.js'
-import { admitRunOrganisationModel, keepPinnedOrganisationLane } from './organisation-model.js'
+import { admitOrganisationModelWindow, admitRunOrganisationModel,
+  keepPinnedOrganisationLane } from './organisation-model.js'
 import { organisationModelUnavailableNotice, organisationModelUnavailableReason } from './organisation-model-unavailable.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
@@ -121,6 +122,7 @@ export const admitRunFunding = async (
   if (budgetGate.blocked) {
     return null
   }
+  if (organizationPays) await admitOrganisationModelWindow(deps, payload, context)
 
   return { localLane, subscriptionBinding, budgetGate, organizationPays }
 }

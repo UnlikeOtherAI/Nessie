@@ -253,6 +253,7 @@ export const runExecutionAgentLoop = async (
     refreshProductAccess,
     createWorkerContext: workerKey => createIsolatedWorkerContextController(deps, payload, context, {
       workerKey, inference: input.inference }),
+    model: context.agent.model,
     contextWindowTokens: context.run.modelContextWindowTokens,
     outputReserveTokens: context.run.modelMaxOutputTokens,
     authorize: authorizeSubAgentTool,
