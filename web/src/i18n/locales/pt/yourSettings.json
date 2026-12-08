@@ -44,6 +44,7 @@
       ],
       "items": [
         "Em <strong>Push</strong>, use <strong>Push ativado</strong> para controlar a entrega. Em <strong>Avise-me sobre</strong>, escolha os tipos desejados, como <strong>Mensagens de canal</strong> ou <strong>Menções</strong>. Desative <strong>Mostrar texto da mensagem</strong> para manter o texto fora das notificações push. Nas notificações de mensagens diretas, o nome da conversa só aparece se for diferente do nome do remetente.",
+        "Quando o texto das mensagens é apresentado, as notificações de respostas com mais de 20 palavras podem apresentar um resumo de uma linha escrito pelo agente. Para respostas mais curtas, é apresentado o texto da mensagem.",
         "Ative <strong>Horário silencioso</strong> e escolha <strong>Início</strong>, <strong>Fim</strong> e <strong>Fuso horário</strong> para silenciar a entrega conforme uma programação.",
         "Para uma pausa em todos os seus dispositivos Nessie, use <strong>Modo de foco</strong> → <strong>Pausar distrações</strong>. Isso pausa notificações push, selos do aplicativo e destaque de não lidos até que você desative.",
         "Em um navegador compatível, ative <strong>Notificações do navegador</strong> e permita notificações quando o navegador perguntar. Se você as bloqueou anteriormente, altere a permissão nas configurações do navegador."

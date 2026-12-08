@@ -44,6 +44,7 @@
       ],
       "items": [
         "在 <strong>Push</strong> 下使用 <strong>Push enabled</strong> 控制发送。在 <strong>Notify me about</strong> 下选择需要的类型，例如 <strong>Channel messages</strong> 或 <strong>Mentions</strong>。关闭 <strong>Show message text</strong>，可避免推送通知显示消息文字。 私信通知仅在会话名称与发送者姓名不同时显示会话名称。",
+        "开启消息正文预览后，超过 20 个词的回复可在通知中显示由智能体撰写的一行摘要。较短的回复会显示消息正文。",
         "开启 <strong>Quiet hours</strong>，选择 <strong>Start</strong>、<strong>End</strong> 和 <strong>Time zone</strong>，按计划安静通知。",
         "要在所有 Nessie 设备上暂停通知，请使用 <strong>Focus mode</strong> → <strong>Pause distractions</strong>。它会暂停推送通知、应用徽章和未读强调，直到你关闭它。",
         "在支持的浏览器中开启 <strong>Browser notifications</strong>，并在浏览器询问时允许通知。如果以前阻止过，请在浏览器设置中更改权限。"

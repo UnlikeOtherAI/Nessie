@@ -1,4 +1,5 @@
 import { detectSecrets, redactDetectedSecrets } from '@nessie/schemas'
+import { createNotificationSummaryFilter } from './notification-summary.js'
 
 /**
  * Holds back enough of a live token stream that a credential is never
@@ -18,13 +19,14 @@ import { detectSecrets, redactDetectedSecrets } from '@nessie/schemas'
  */
 const HOLD_BACK = 256
 
-export const createStreamRedactor = () => {
+export const createStreamRedactor = (omitNotificationSummary = false) => {
+  const filter = omitNotificationSummary ? createNotificationSummaryFilter() : undefined
   let pending = ''
 
   return {
     /** Text safe to broadcast now, redacted. Empty while everything is held. */
     push: (chunk: string): string => {
-      pending += chunk
+      pending += filter ? filter.push(chunk) : chunk
       if (pending.length <= HOLD_BACK) return ''
       const boundary = pending.lastIndexOf(' ', pending.length - HOLD_BACK)
       const newline = pending.lastIndexOf('\n', pending.length - HOLD_BACK)
@@ -37,7 +39,7 @@ export const createStreamRedactor = () => {
 
     /** Whatever is still held, redacted. Call once the stream has finished. */
     flush: (): string => {
-      const remaining = pending
+      const remaining = pending + (filter?.flush() ?? '')
       pending = ''
       return remaining ? redactDetectedSecrets(remaining) : ''
     },

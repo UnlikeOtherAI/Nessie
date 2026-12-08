@@ -44,6 +44,7 @@
       ],
       "items": [
         "Under <strong>Push</strong> bruker du <strong>Push aktivert</strong> for å styre leveringen. Under <strong>Varsle meg om</strong> velger du typene du ønsker, for eksempel <strong>Kanal meldinger</strong> eller <strong>Omtaler</strong>. Slå av <strong>Vis meldingstekst</strong> for å holde meldingstekst borte fra push-varsler. I varsler om direktemeldinger vises samtalens navn bare hvis det er forskjellig fra avsenderens navn.",
+        "Når meldingsteksten vises, kan varsler om svar på over 20 ord vise et sammendrag på én linje skrevet av agenten. For kortere svar vises meldingsteksten.",
         "Slå på <strong>Stille timer</strong> og velg <strong>Start</strong>, <strong>Slutt</strong> og <strong>Tidssone</strong> for å dempe leveringen etter en tidsplan.",
         "Hvis du vil sette alt på pause på tvers av Nessie-enhetene dine, bruker du <strong>Fokusmodus</strong> → <strong>Sett distraksjoner på pause</strong>. Det setter push-varsler, appmerker og utheving av uleste på pause til du slår det av.",
         "I en støttet nettleser slår du på <strong>Nettleservarsler</strong> og tillater varsler når nettleseren spør. Hvis du blokkerte dem tidligere, endrer du tillatelsen i nettleserinnstillingene."

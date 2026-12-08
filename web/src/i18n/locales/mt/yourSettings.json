@@ -44,6 +44,7 @@
       ],
       "items": [
         "Taħt <strong>Push</strong>, uża <strong>Push attivat</strong> biex tikkontrolla t-twassil. Taħt <strong>Innotifikani dwar</strong>, agħżel it-tipi li trid, bħal <strong>Messaġġi tal-kanali</strong> jew <strong>Mentions</strong>. Itfi <strong>Uri t-test tal-messaġġ</strong> biex iżżomm it-test tal-messaġġ barra min-notifiki push. Fin-notifiki dwar messaġġi diretti, l-isem tal-konverżazzjoni jidher biss jekk ikun differenti minn isem il-mittent.",
+        "Meta jintwera t-test tal-messaġġi, in-notifiki għal tweġibiet ta’ aktar minn 20 kelma jistgħu juru sommarju ta’ linja waħda miktub mill-aġent. Għal tweġibiet iqsar jintwera t-test tal-messaġġ.",
         "Ixgħel <strong>Sigħat kwieti</strong> u agħżel <strong>Bidu</strong>, <strong>Tmiem</strong> u <strong>Żona tal-ħin</strong> biex tikkalma t-twassil skont skeda.",
         "Għal pawża fuq it-tagħmir Nessie kollu tiegħek, uża <strong>Modalità Fokus</strong> → <strong>Pawża d-distrazzjonijiet</strong>. Din tqiegħed f’pawża notifiki push, badges tal-app u enfasi mhux moqrija sakemm titfiha.",
         "Fuq browser appoġġjat, ixgħel <strong>Notifiki tal-browser</strong> u ħalli n-notifiki meta jitlob il-browser. Jekk qabel imblukkajthom, ibdel il-permess fis-settings tal-browser tiegħek."

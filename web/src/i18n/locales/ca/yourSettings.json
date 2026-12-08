@@ -44,6 +44,7 @@
       ],
       "items": [
         "A <strong>Push</strong>, fes servir <strong>Push activat</strong> per controlar l’entrega. A <strong>Aviseu-me de</strong>, tria els tipus que vols, com ara <strong>Missatges de canal</strong> o <strong>Mencions</strong>. Desactiva <strong>Mostra el text del missatge</strong> per mantenir el text dels missatges fora de les notificacions push. A les notificacions de missatges directes, el nom de la conversa només apareix si és diferent del nom del remitent.",
+        "Si es mostra el text dels missatges, les notificacions de respostes de més de 20 paraules poden mostrar un resum d’una línia escrit per l’agent. Les respostes més curtes mostren el text del missatge.",
         "Activa <strong>Hores tranquil·les</strong> i tria <strong>Inici</strong>, <strong>Final</strong> i <strong>Fus horari</strong> per silenciar l’entrega segons una programació.",
         "Per fer una pausa a tots els dispositius de Nessie, fes servir <strong>Mode de concentració</strong> → <strong>Posa en pausa les distraccions</strong>. Posa en pausa les notificacions push, les insígnies de l’aplicació i el ressaltat dels no llegits fins que el desactivis.",
         "En un navegador compatible, activa <strong>Notificacions del navegador</strong> i permet les notificacions quan el navegador ho demani. Si abans les havies bloquejat, canvia el permís a la configuració del navegador."
