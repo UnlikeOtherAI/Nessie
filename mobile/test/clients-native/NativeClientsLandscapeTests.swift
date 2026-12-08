@@ -13,14 +13,24 @@ final class NativeClientsLandscapeTests: ClientsFixtureCase {
         addTeardownBlock { XCUIDevice.shared.orientation = .portrait }
     }
 
-    private func rotate(to orientation: UIDeviceOrientation) {
-        XCUIDevice.shared.orientation = orientation
-        let rotated = NSPredicate { [self] _, _ in (app.frame.width > app.frame.height) == orientation.isLandscape }
-        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: rotated, evaluatedWith: app)], timeout: 20), .completed)
-    }
-
     private func detail(_ text: String) -> XCUIElement {
         page.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", text)).firstMatch
+    }
+
+    private func showInDetail(_ row: XCUIElement) {
+        for _ in 0..<10 {
+            if row.exists && row.isHittable { return }
+            page.swipeUp()
+        }
+        XCTAssertTrue(row.exists && row.isHittable, app.debugDescription)
+    }
+
+    private func assertSplit() {
+        let split = NSPredicate { [self] _, _ in
+            dashboard.exists && page.exists && dashboard.frame.maxX <= page.frame.minX + 1
+        }
+        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: split, evaluatedWith: app)], timeout: 20),
+                       .completed, app.debugDescription)
     }
 
     func testConversationAndSidebarSurviveRotation() throws {
@@ -30,27 +40,29 @@ final class NativeClientsLandscapeTests: ClientsFixtureCase {
         XCTAssertTrue(customer.waitForExistence(timeout: 20), app.debugDescription)
         customer.tap()
         let receipt = detail("Fixture receipt " + (try fixture().marker))
-        XCTAssertTrue(receipt.waitForExistence(timeout: 20), app.debugDescription)
+        showInDetail(receipt)
 
-        rotate(to: .landscapeLeft)
-        XCTAssertTrue(dashboard.waitForExistence(timeout: 20), app.debugDescription)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        assertSplit()
+        showInDetail(receipt)
         XCTAssertTrue(receipt.isHittable && dashboard.isHittable, app.debugDescription)
         XCTAssertGreaterThan(abs(receipt.frame.midX - dashboard.frame.midX), dashboard.frame.width / 2)
         capture("clients-conversation-iphone-landscape")
         dashboard.tap()
         XCTAssertTrue(customer.waitForExistence(timeout: 20), app.debugDescription)
         customer.tap()
-        XCTAssertTrue(receipt.waitForExistence(timeout: 20), app.debugDescription)
+        showInDetail(receipt)
 
-        rotate(to: .portrait)
-        XCTAssertTrue(receipt.waitForExistence(timeout: 20), app.debugDescription)
-        XCTAssertFalse(dashboard.isHittable, app.debugDescription)
+        XCUIDevice.shared.orientation = .portrait
+        XCTAssertTrue(dashboard.waitForNonExistence(timeout: 20), app.debugDescription)
+        showInDetail(receipt)
     }
 
     func testLandscapeChannelsKeepsItsWebPresenter() {
-        rotate(to: .landscapeLeft)
+        XCUIDevice.shared.orientation = .landscapeLeft
         XCTAssertTrue(dashboard.waitForExistence(timeout: 45), app.debugDescription)
         dashboard.tap()
+        assertSplit()
         XCTAssertTrue(detail("Casey Morgan").waitForExistence(timeout: 20), app.debugDescription)
 
         let rail = app.descendants(matching: .any)["duo-tab-channels"].firstMatch
