@@ -6,7 +6,6 @@ import { DEFAULT_CACHE_READ_WEIGHT } from './loop-budget.js'
 import {
   DELEGATE_BUDGET,
   parseAgentRunLimits,
-  resolveAutoContinuations,
   resolveCacheReadWeight,
   resolveCacheReadWeightFromEnv,
   resolveEffectiveRunBudget,
@@ -82,11 +81,6 @@ test('the idle limit is thirty minutes unless a deployment sets its own', () => 
   }
   // A sub-agent's calls are bounded by its own small envelope, not the idle limit.
   assert.equal(DELEGATE_BUDGET.toolIdleLimitMs, undefined)
-})
-
-test('continuation counts read their env with sane defaults', () => {
-  assert.equal(resolveAutoContinuations({}), 2)
-  assert.equal(resolveAutoContinuations({ NESSIE_RUN_AUTO_CONTINUATIONS: '5' }), 5)
 })
 
 // --- Cache-read weight ---

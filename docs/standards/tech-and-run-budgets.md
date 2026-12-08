@@ -5,6 +5,9 @@ the former `CLAUDE.md` so it is read when the work touches this area
 rather than loaded into every session. `CLAUDE.md` carries the one-line
 summary and points here; **this file is the rule**.
 
+Fitting work to the real context window and waiting for a busy model service
+follow [context capacity](context-capacity.md).
+
 Designed specialist jobs and their temporary branches share one root accounting state,
 durable inference metering and cancellation. Their advisory targets, automatic return
 and authority follow [specialist teams](specialist-teams.md).
@@ -543,6 +546,8 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     a schedule answered from a person's working notes and was stamped with
     their sources, and a member who could not read them consumed them and
     dropped them (`worker/test/db/checkpoint-resume-scope.test.ts`).
+  - **An unattended run continues while it makes progress**, with no generation
+    count; see [context capacity](context-capacity.md#automatic-continuations).
   - **A continuation waits for a busy thread.** An auto-continuation that
     finds its (agent, thread) slot taken queues itself again
     (`startAutoContinuation`, topic `run.auto_continuation`; 15 s doubling to

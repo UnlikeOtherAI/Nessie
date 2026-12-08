@@ -151,6 +151,8 @@ export type RunContext = {
   /** Each always-loaded skill's `SKILL.md` only; `references` are its linked page paths, read on demand. */
   alwaysSkillDocuments?: Array<{ skillId: string; releaseId: string; versionId: string;
     contentHash: string; path: string; body: string; references: string[] }>
+  /** Always-loaded roots that did not fit beside the work: named for an on-demand `skill_read`, never failed. */
+  deferredAlwaysSkills?: Array<{ skillId: string; releaseId: string }>
   /** Timing only: the sections run setup measured inside its prompt (`measurePromptSections`). */
   memoryRecallLatencyMs?: number
   /** Derived from the source-checked memory entries actually offered in this prompt. */

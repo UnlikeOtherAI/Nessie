@@ -134,6 +134,7 @@
       "Den visar <strong>Stoppar…</strong> medan agenten slutför steget den är på. Den stoppar vid en säker punkt i stället för mitt i en åtgärd.",
       "Det den redan gjort finns kvar i konversationen. När meddelandet om en stoppad eller pausad körning erbjuder <strong>Fortsätt</strong>, tar agenten vid där den stannade."
     ],
+    "busy": "Om AI-tjänsten har för mycket att göra för att svara väntar agenten och fortsätter sedan där den var: först efter en minut, sedan efter allt längre pauser på upp till femton minuter. Under tiden visar den fortfarande att den arbetar. Tryck på stoppknappen för att avsluta den; den stannar nästa gång den vaknar.",
     "document": "När en agent skriver ett dokument live har dokumentet en egen <strong>Stoppa</strong>: <strong>Stoppa — inget sparas</strong>. <strong>Dölj</strong> låter den fortsätta skriva i bakgrunden."
   },
   "approvals": {

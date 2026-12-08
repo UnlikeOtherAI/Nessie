@@ -13,11 +13,9 @@ import { CompletionReviewFormatError } from './follow-up-review.js'
 import { RunAuthorityUnavailableError } from './run-live-authority.js'
 import { WorkIdleError } from './work-idle.js'
 import { RunSkillAdmissionError } from './execute/run-skill-error.js'
-import { ContextEvidenceCapacityError } from './execute/context-state-store.js'
 
 export type FailoverReason =
   | 'skill_unavailable'
-  | 'skill_context_limit'
   | 'skill_parent_policy'
   | 'auth'
   | 'auth_permanent'
@@ -48,8 +46,6 @@ export type FailoverReason =
   | 'local_inference'
   /** A call or model showed no sign of life for the whole idle limit; the notice names it. */
   | 'work_idle'
-  /** Retained tool originals the run still needs exceed its evidence allowance. */
-  | 'context_evidence_capacity'
   | 'unknown'
 
 export type RecoveryStrategy =
@@ -76,7 +72,6 @@ const isContextOverflowMessage = (message: string): boolean =>
 export const classifyError = (error: unknown): FailoverReason => {
   if (error instanceof RunSkillAdmissionError) return error.notice
   if (error instanceof WorkIdleError) return 'work_idle'
-  if (error instanceof ContextEvidenceCapacityError) return 'context_evidence_capacity'
   // A local host's failure is never a provider's: a server that may just have
   // been restarting gets the transient retries, anything else is surfaced with
   // the notice that names what to check on that computer.
@@ -191,7 +186,8 @@ export const classifyError = (error: unknown): FailoverReason => {
   if (message.includes('model metadata') && message.includes('temporarily unavailable')) {
     return 'transient'
   }
-  if (status === 503 || message.includes('overloaded') || message.includes('service unavailable')) {
+  // 529 is Anthropic's overloaded answer; a Ledger 503 that interrupted admission before dispatch is the same.
+  if (status === 503 || status === 529 || message.includes('overloaded') || message.includes('service unavailable')) {
     return 'overloaded'
   }
   // A 404 from a chat/completions endpoint is never a missing route — the route
@@ -243,7 +239,7 @@ export const resolveRecovery = (
   attemptCount: number,
   retryBudget: RetryBudget,
 ): RecoveryStrategy => {
-  if (reason === 'skill_unavailable' || reason === 'skill_context_limit' || reason === 'skill_parent_policy') {
+  if (reason === 'skill_unavailable' || reason === 'skill_parent_policy') {
     return { action: 'fail_run' }
   }
   // Ledger's invocation refusal is the commercial-credit authority. It is
@@ -265,8 +261,6 @@ export const resolveRecovery = (
   }
   // Thirty silent minutes are not a blip another attempt would ride out.
   if (reason === 'work_idle') return { action: 'fail_run' }
-  // Another attempt archives the same originals into the same allowance.
-  if (reason === 'context_evidence_capacity') return { action: 'fail_run' }
 
   if (retryBudget.remaining <= 0 && reason !== 'context_overflow') {
     return { action: 'surface_error' }

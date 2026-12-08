@@ -134,6 +134,7 @@
       "Tiek rādīts <strong>Notiek apturēšana…</strong>, kamēr aģents pabeidz pašreizējo soli. Tas apstājas drošā punktā, nevis darbības vidū.",
       "Tas, ko tas jau izdarīja, paliek sarunā. Ja apturētas vai pauzētas izpildes paziņojumā ir piedāvāts <strong>Turpināt</strong>, aģents turpina tur, kur apstājās."
     ],
+    "busy": "Ja MI pakalpojums ir pārāk aizņemts, lai atbildētu, aģents nogaida un tad turpina no vietas, kur apstājās: vispirms pēc minūtes, pēc tam pēc arvien garākām pauzēm līdz piecpadsmit minūtēm. Tikmēr tas joprojām rāda, ka strādā. Nospiediet apturēšanas pogu, lai to beigtu; tas apstājas, kad nākamreiz atsāk darbu.",
     "document": "Kad aģents raksta dokumentu tiešraidē, dokumentam ir savs <strong>Apturēt</strong>: <strong>Apturēt — nekas netiek saglabāts</strong>. <strong>Paslēpt</strong> ļauj tam turpināt rakstīt fonā."
   },
   "approvals": {

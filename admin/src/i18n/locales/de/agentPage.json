@@ -181,7 +181,7 @@
   "instructions": {
     "loadError": "Die Anweisungen dieses Agenten konnten nicht geladen werden.",
     "noDocumentAccess": "Sie können diesen Agenten sehen, nicht jedoch seine Anweisungen oder Dokumente.",
-    "overTokenLimit": "Diese Anweisungen sind für dieses Modell zu lang. Kürzen Sie sie, bevor der Agent startet oder fortfährt.",
+    "longAdvice": "Diese Anweisungen sind lang. Der Agent befolgt sie trotzdem vollständig, trägt sie aber bei jedem Schritt mit. Kürzere Anweisungen lassen daher mehr Raum für die eigentliche Arbeit.",
     "restoreTitle": "Erforderliche Anweisungen wiederherstellen",
     "restoreDescription": "Eine erforderliche Datei wurde archiviert. Stellen Sie sie wieder her, um diese Anweisungen zu lesen oder zu bearbeiten. Der Verlauf bleibt erhalten.",
     "restoring": "Wird wiederhergestellt…",

@@ -92,7 +92,7 @@ export const runExecutionAgentLoop = async (
   if (launched.length) catalog.execute({ action: 'load', operationIds: launched })
   if (input.explicitGoalIntent) {
     // The person's button selected this one existing operation. It does not
-    // grant the agent a tool its policy withheld or expand the schema budget.
+    // grant the agent a tool its policy withheld or widen the room for schemas.
     if (!input.resolvedToolIds.has('create_goal') || !catalog.hasOperation('create_goal')
       || !catalog.execute({ action: 'load', operationIds: ['create_goal'] }).success) {
       throw new ExplicitGoalIntentAdmissionError()

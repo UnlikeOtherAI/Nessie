@@ -165,6 +165,7 @@
     "title": "Beri tahu apa yang harus dikerjakan",
     "items": [
       "<strong>Instruksi</strong>, di tab <strong>Tentang</strong>, adalah tempat setiap eksekusi dimulai. Jelaskan untuk apa agen itu, bagaimana ia harus bekerja, dan kapan ia harus bertanya. Instruksi disimpan sebagai dokumen <code>AGENTS.md</code> milik agen. Preferensi yang dipelajari agen dari percakapan tersimpan dalam memori. Untuk mengubah instruksi tetap agen, edit instruksi tersebut di sini.",
+      "Instruksi boleh sepanjang yang dibutuhkan pekerjaan: agen selalu membacanya secara utuh. Jika panjang, <strong>Tentang</strong> akan menyebutkannya, karena instruksi yang lebih pendek menyisakan lebih banyak ruang untuk pekerjaan itu sendiri.",
       "<strong>Opsi lainnya</strong> di bawah instruksi berisi <strong>Suara dan gaya</strong>: cara agen berbicara dengan orang (pilih gaya seperti <strong>Singkat dan langsung</strong>, lalu edit kalimatnya) dan suara yang digunakannya dalam panggilan. Gaya kerjanya disimpan di <code>personality.md</code>.",
       "<strong>Lanjutan</strong> → <strong>Dokumen</strong> adalah ruang dokumen milik agen itu. Simpan materi referensi di sana, dan agen akan membacanya saat bekerja. Sebuah dokumen dapat dibagikan lebih sempit daripada agennya.",
       "Jika <strong>Tentang</strong> menampilkan <strong>Pulihkan petunjuk yang diperlukan</strong>, seseorang telah mengarsipkan file yang dibutuhkan agen. Orang yang mengelola agen dapat memilih <strong>Pulihkan file yang diperlukan</strong> untuk mengembalikannya beserta riwayat yang tersimpan.",
@@ -178,7 +179,7 @@
       "<strong>… dapat menggunakan ini</strong>, dengan nama agen — agen tahu keterampilan itu ada dan membukanya saat tugas membutuhkannya.",
       "<strong>Baca di awal setiap tugas</strong> — agen mendapat halaman utama keterampilan itu di awal setiap tugas. Sebuah keterampilan dapat memiliki halaman lain. Agen diberi tahu namanya dan hanya membaca halaman saat tugas membutuhkannya."
     ],
-    "note": "Jadi keterampilan yang dibaca di awal setiap tugas sebaiknya memuat di halaman utamanya apa yang dibutuhkan setiap tugas. Jika keterampilan yang diatur untuk dibaca di awal setiap tugas ditarik, agen tidak dapat memulai tugas sampai diterbitkan lagi."
+    "note": "Jadi keterampilan yang dibaca di awal setiap tugas sebaiknya memuat di halaman utamanya apa yang dibutuhkan setiap tugas. Jika keterampilan yang diatur untuk dibaca di awal setiap tugas ditarik, agen tidak dapat memulai tugas sampai diterbitkan lagi. Jika halaman utama keterampilan-keterampilan itu bersama-sama terlalu panjang untuk muat di samping tugas, agen membaca yang tidak muat sebelum mulai bekerja."
   },
   "access": {
     "title": "Pilih apa yang boleh digunakannya",

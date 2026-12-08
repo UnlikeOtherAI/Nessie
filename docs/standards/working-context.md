@@ -39,12 +39,15 @@ A page size above its bound (16 entries for `inspect` and `evidence_directory`,
 Each working view commits through the current run executor fence and revision
 CAS. A lost fence, changed revision or failed crash checkpoint throws before
 continuing; the tool never acknowledges durable success on a failed write. The
-working view has an 8 MB UTF-8 allowance. Available complete redacted tool outputs
-and original admitted groups are archived before the loop's truncation/eviction
-boundary in run-owned `run_context_evidence`, separately from crash/model state.
-Decoded evidence has a concurrent, aggregate 32 MB run allowance. A result already
-shortened inside an upstream reader cannot be reconstructed by this boundary;
-reader-level evidence retention must be verified separately.
+working view has no byte cap: its live blocks are what the model sees, which
+compaction keeps inside the real context window, and its receipts and source
+graph are the run's disclosure basis, which is never cut to fit a number.
+Available complete redacted tool outputs and original admitted groups are
+archived before the loop's truncation/eviction boundary in run-owned
+`run_context_evidence`, separately from crash/model state. Decoded evidence has a
+concurrent, aggregate 32 MB run allowance. A result already shortened inside an
+upstream reader cannot be reconstructed by this boundary; reader-level evidence
+retention must be verified separately.
 
 The allowance bounds what a run keeps, never how much work it does. When a new
 original would pass it, the same transaction retires the run's oldest retained
@@ -62,12 +65,20 @@ protected and the run would still stop. Reading a retired original still checks 
 answers `ContextEvidenceRetiredError` — an ordinary tool answer saying the original
 is no longer kept and the shortened copy in the conversation is what remains; the
 same bytes arriving again are retained again. The evidence directory and worker
-receipts list retained originals only. Only when retirement cannot make room — one
-original larger than the allowance, or only referenced and recent originals left —
-does the run end, with `ContextEvidenceCapacityError`: the notice key
-`context_evidence_capacity` names the archive limit and tells the person to
-continue in a new message (a new run has a fresh allowance), and the queue does
-not retry it, because a retry rebuilds the same archive and fails the same way.
+receipts list retained originals only. The allowance never ends a run. Retirement
+is all or nothing: when the candidates cannot release enough, none is retired.
+A tool's complete result (`retirable: true`) that still does not fit — one
+original larger than the allowance, or only referenced and recent originals
+left — is kept as its receipts only, retired on arrival, so a read of it answers
+`ContextEvidenceRetiredError` like any retired original. Everything else (the
+archive of a group in the live view, a decision request, a Goal revision) backs
+the working view or an audit record and is kept even past the allowance; the
+live view it backs is bounded by the model's window. Within one call, a tool's
+originals above the same 32 MB keep the newest and drop the oldest
+(`tool-original-output.ts`); an original that cannot be safely redacted still
+ends the call, because it must never reach storage unredacted.
+`context_evidence_capacity` is never produced; the notice key stays only so
+that older messages still render.
 
 Tool-result preview caps include their generated truncation notice. A literal
 notice inside source text grants no exemption: every oversized result is cut,
@@ -207,9 +218,11 @@ Disposable delegate and history workers use the same controller with a stable
 outer-tool-call storage key. Their manifest and resumable closed/pending protocol
 checkpoint are separate from the parent view, fenced by the parent's executor.
 They inherit exact parent requirements and retain their own initial assignment;
-context evidence retrieval is restricted to that work key. Working views have
-one aggregate 8 MB run allowance, and inline checkpoints one aggregate 8 MB
-allowance. Full nested results commit before truncation. A broad edit resolves
+context evidence retrieval is restricted to that work key. Working views and
+inline checkpoints are metered (`viewBytes`, `crashBytes`) and never capped: a
+worker's checkpoint is what keeps a resumed worker from repeating its calls, and
+its transcript is bounded by its model's window. Full nested results commit
+before truncation. A broad edit resolves
 each omitted group's original archive before acknowledging eviction. Goal source
 instructions are copied from the source run's immutable admitted protected blocks,
 with current source gates; mutable agent/document settings are never substituted.

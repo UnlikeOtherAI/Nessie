@@ -134,6 +134,7 @@
       "Shfaqet <strong>Duke u ndalur…</strong> ndërsa agjenti mbaron hapin ku ndodhet. Ndalet në një pikë të sigurt, jo në mes të një veprimi.",
       "Ajo që ka bërë tashmë mbetet në bisedë. Kur njoftimi i një ekzekutimi të ndalur ose të pezulluar ofron <strong>Vazhdo</strong>, agjenti rifillon aty ku u ndal."
     ],
+    "busy": "Nëse shërbimi i IA-së është shumë i zënë për t’u përgjigjur, agjenti pret dhe më pas vazhdon nga aty ku kishte mbetur: fillimisht pas një minute, pastaj pas pritjesh gjithnjë më të gjata, deri në pesëmbëdhjetë minuta. Ndërkohë vazhdon të tregojë se po punon. Shtypni butonin e ndalimit për ta përfunduar; ndalon herën tjetër që zgjohet.",
     "document": "Kur një agjent shkruan një dokument drejtpërdrejt, dokumenti ka <strong>Ndalo</strong> të vetin: <strong>Ndalo — asgjë nuk ruhet</strong>. <strong>Fshih</strong> e mban duke shkruar në sfond."
   },
   "approvals": {

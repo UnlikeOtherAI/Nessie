@@ -165,6 +165,7 @@
     "title": "Inis dó cad is gá a dhéanamh",
     "items": [
       "Is anseo a thosaíonn gach rith <strong>Treoracha</strong>, ar an gcluaisín <strong>Faoi</strong>. Abair cad is ea an gníomhaire, conas ba chóir dó oibriú agus cathain ba chóir dó fiafraí. Sábháiltear iad mar dhoiciméad <code>AGENTS.md</code> an ghníomhaire. Fanann na sainroghanna a fhoghlaimíonn an gníomhaire ó chomhrá ina chuimhne. Chun a chuid treoracha buana a athrú, cuir in eagar anseo iad.",
+      "Is féidir leis na treoracha a bheith chomh fada agus a theastaíonn ón obair: léann an gníomhaire ina n-iomláine iad i gcónaí. Nuair atá siad fada, deir <strong>Faoi</strong> é sin, mar fágann treoracha níos giorra níos mó spáis don obair féin.",
       "Tá <strong>Tuilleadh roghanna</strong> faoi na treoracha, agus ann <strong>Guth agus modh</strong>: conas a labhraíonn an gníomhaire le daoine (roghnaigh stíl, mar <strong>Gonta agus díreach</strong>, agus cuir an focal in eagar ansin) agus an guth a labhraíonn sé i nglao. Coinnítear a stíl oibre i <code>personality.md</code>.",
       "<strong>Ardchéimnithe</strong> → <strong>Doiciméid</strong> is spás doiciméad féin an ghníomhaire. Cuir ábhar tagartha ann, agus léann sé é agus é ag obair. Is féidir doiciméad a roinnt níos cúinge ná an gníomhaire féin.",
       "Má thaispeánann <strong>About</strong> <strong>Restore required instructions</strong>, chuir duine comhad a theastaíonn ón ngníomhaire i gcartlann. Is féidir leis an duine a bhainistíonn an gníomhaire <strong>Restore required file</strong> a roghnú chun é a athchóiriú lena stair shábháilte.",
@@ -178,7 +179,7 @@
       "<strong>… can use this</strong>, le hainm an ghníomhaire — tá a fhios ag an ngníomhaire go bhfuil an scil ann agus osclaíonn sé í nuair a bhíonn gá léi ag tasc.",
       "<strong>Read it at the start of every task</strong> — faigheann an gníomhaire príomhleathanach na scile ag tús gach tasc. Is féidir níos mó leathanach a bheith ag scil. Insítear a n-ainmneacha don ghníomhaire agus ní léann sé leathanach ach nuair a bhíonn gá leis ag an tasc."
     ],
-    "note": "Mar sin ba chóir go mbeadh sa phríomhleathanach de scil a léitear ag tús gach tasc gach rud a dteastaíonn ó gach tasc. Má tharraingítear siar scil atá socraithe le léamh ag tús gach tasc, ní féidir leis an ngníomhaire tasc a thosú go dtí go bhfoilsítear arís í."
+    "note": "Mar sin ba chóir go mbeadh sa phríomhleathanach de scil a léitear ag tús gach tasc gach rud a dteastaíonn ó gach tasc. Má tharraingítear siar scil atá socraithe le léamh ag tús gach tasc, ní féidir leis an ngníomhaire tasc a thosú go dtí go bhfoilsítear arís í. Má tá príomhleathanaigh na scileanna sin le chéile rófhada le luí in aice leis an tasc, léann an gníomhaire na cinn nár luigh sula dtosaíonn sé ag obair."
   },
   "access": {
     "title": "Roghnaigh cad is féidir leis a úsáid",

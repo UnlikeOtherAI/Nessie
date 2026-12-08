@@ -165,6 +165,7 @@
     "title": "Ona ne yapacağını söyleyin",
     "items": [
       "<strong>Talimatlar</strong>, <strong>Hakkında</strong> sekmesinde, her çalıştırmanın başladığı yerdir. Ajanın ne için olduğunu, nasıl çalışması gerektiğini ve ne zaman sorması gerektiğini yazın. Ajanın <code>AGENTS.md</code> belgesi olarak kaydedilirler. Ajanın sohbet sırasında öğrendiği tercihler belleğinde kalır. Kalıcı talimatlarını değiştirmek için burada düzenleyin.",
+      "Talimatlar işin gerektirdiği kadar uzun olabilir: ajan onları her zaman eksiksiz okur. Uzun olduklarında <strong>Hakkında</strong> bunu belirtir, çünkü daha kısa talimatlar işin kendisine daha fazla yer bırakır.",
       "Talimatların altındaki <strong>Diğer seçenekler</strong>, <strong>Ses ve tavır</strong>’ı içerir: ajanın insanlarla nasıl konuşacağı (<strong>Kısa ve doğrudan</strong> gibi bir üslup seçin, ardından sözcükleri düzenleyin) ve bir aramada kullanacağı ses. Çalışma biçimi <code>personality.md</code> dosyasında tutulur.",
       "<strong>Gelişmiş</strong> → <strong>Belgeler</strong>, ajanın kendi belge alanıdır. Başvuru materyalini oraya koyun; ajan çalışırken onu okur. Bir belge, ajandan daha dar bir kapsamla paylaşılabilir.",
       "Eğer <strong>About</strong> shows <strong>Restore gerekli instructions</strong>, someone archived bir dosya ajan needs. The person who manages ajan ebilir choose <strong>Restore gerekli dosya</strong> içiçinde restore it ile its saved history.",
@@ -178,7 +179,7 @@
       "<strong>… can use this</strong>, ajanın adıyla — ajan becerinin var olduğunu bilir ve bir görev gerektirdiğinde açar.",
       "<strong>Read it at the start of every task</strong> — ajan, her görevin başında becerinin ana sayfasını alır. Bir becerinin başka sayfaları da olabilir. Ajana adları söylenir ve bir sayfayı yalnızca görev gerektirdiğinde okur."
     ],
-    "note": "Bu nedenle her görevin başında okunan bir beceri, her görevin ihtiyaç duyduğu her şeyi ana sayfasında içermelidir. Her görevin başında okunacak şekilde ayarlanmış bir beceri geri çekilirse ajan, yeniden yayımlanana kadar görev başlatamaz."
+    "note": "Bu nedenle her görevin başında okunan bir beceri, her görevin ihtiyaç duyduğu her şeyi ana sayfasında içermelidir. Her görevin başında okunacak şekilde ayarlanmış bir beceri geri çekilirse ajan, yeniden yayımlanana kadar görev başlatamaz. Bu becerilerin ana sayfaları birlikte görevin yanına sığmayacak kadar uzunsa ajan, sığmayanları işe başlamadan önce okur."
   },
   "access": {
     "title": "Neleri kullanabileceğini seçin",

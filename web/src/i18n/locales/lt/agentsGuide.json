@@ -165,6 +165,7 @@
     "title": "Pasakykite jam, ką daryti",
     "items": [
       "<strong>Instrukcijos</strong>, skirtuke <strong>Apie</strong>, yra vieta, kur prasideda kiekvienas vykdymas. Nurodykite, kam agentas skirtas, kaip jis turi dirbti ir kada turi klausti. Jos išsaugomos kaip agento dokumentas <code>AGENTS.md</code>. Per pokalbį sužinotos nuostatos lieka agento atmintyje. Čia galite redaguoti nuolatinius agento nurodymus.",
+      "Instrukcijos gali būti tokios ilgos, kokių reikia darbui: agentas visada jas perskaito visas. Kai jos ilgos, <strong>Apie</strong> tai nurodo, nes trumpesnės instrukcijos palieka daugiau vietos pačiam darbui.",
       "<strong>Daugiau parinkčių</strong> po instrukcijomis turi <strong>Balsas ir maniera</strong>: kaip agentas kalba su žmonėmis (pasirinkite stilių, pavyzdžiui <strong>Trumpai ir tiesiai</strong>, tada redaguokite formuluotę) ir balsą, kuriuo jis kalba skambučio metu. Jo darbo stilius saugomas <code>personality.md</code>.",
       "<strong>Išplėstinė</strong> → <strong>Dokumentai</strong> yra paties agento dokumentų erdvė. Čia dėkite nuorodinę medžiagą – ją agentas skaito dirbdamas. Dokumentą galima bendrinti siauriau nei patį agentą.",
       "Jei skiltyje <strong>Apie</strong> rodoma <strong>Atkurti būtinas instrukcijas</strong>, kažkas suarchyvavo agentui reikalingą failą. Agentą valdantis asmuo gali pasirinkti <strong>Atkurti būtiną failą</strong>, kad jį atkurtų su išsaugota istorija.",
@@ -178,7 +179,7 @@
       "<strong>… gali tai naudoti</strong>, su agento vardu — agentas žino, kad įgūdis egzistuoja, ir atidaro jį, kai užduočiai to reikia.",
       "<strong>Skaityti kiekvienos užduoties pradžioje</strong> — agentas gauna pagrindinį įgūdžio puslapį kiekvienos užduoties pradžioje. Įgūdis gali turėti ir daugiau puslapių. Agentui pasakomi jų pavadinimai ir jis skaito puslapį tik tada, kai užduočiai to reikia."
     ],
-    "note": "Todėl įgūdis, skaitomas kiekvienos užduoties pradžioje, pagrindiniame puslapyje turi turėti tai, ko reikia kiekvienai užduočiai. Jei įgūdis, nustatytas skaityti kiekvienos užduoties pradžioje, atšauktas, agentas negali pradėti užduoties, kol jis vėl nepaskelbtas."
+    "note": "Todėl įgūdis, skaitomas kiekvienos užduoties pradžioje, pagrindiniame puslapyje turi turėti tai, ko reikia kiekvienai užduočiai. Jei įgūdis, nustatytas skaityti kiekvienos užduoties pradžioje, atšauktas, agentas negali pradėti užduoties, kol jis vėl nepaskelbtas. Jei šių įgūdžių pagrindiniai puslapiai kartu per ilgi, kad tilptų šalia užduoties, agentas netilpusius perskaito prieš pradėdamas darbą."
   },
   "access": {
     "title": "Pasirinkite, ką jis gali naudoti",

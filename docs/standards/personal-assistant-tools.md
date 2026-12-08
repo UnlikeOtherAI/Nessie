@@ -764,18 +764,28 @@ executes the load. Inactivity proves neither missing permission nor a missing
 credential. Agents report only evidenced blockers and respect actual denials
 and authentication requirements; loading still grants no access.
 
-`load` (`packages/runtime/src/tool-catalog.ts`) takes exact `operationIds` — at
-most 20 a call — and needs no `list` or `open` first when the model already
-knows them (a routing block may name them, as DeepCRM's does). With a `groupId`
-and no `operationIds` it loads that whole group, inside `capabilityId` when the
-call names one, provided the group fits the schema budget; a group that does
-not fit is refused exactly like an over-budget selection (`reason:
-'schema_budget'`, the group's operation ids as `choices`), so the model picks
-from them. Named `operationIds` win over a `groupId`. A `load` with neither
-fails with a sentence saying to name `operationIds` or a `groupId`. A successful load returns
-the ids it made active (`ToolCatalogResult.loaded`), and that list — not the
-model's arguments — is what records a connected app's source scope for
-disclosure.
+`load` (`packages/runtime/src/tool-catalog.ts`) takes exact `operationIds`, as
+many as the task needs, and needs no `list` or `open` first when the model
+already knows them (a routing block may name them, as DeepCRM's does). With a
+`groupId` and no `operationIds` it loads that whole group, inside
+`capabilityId` when the call names one. Loaded schemas share a room sized from
+the model's real context window (`catalogSchemaRoom`: a quarter of it, with no
+fixed ceiling or floor). A load never fails because the room is full: the least
+recently used operations (a load or a call counts as use) are released to make
+room and named in `released`; when the selection alone is larger than the room,
+its first operations that fit are loaded and the rest are named in `notLoaded`
+with advice to load them when needed. Only an operation larger than the whole
+room is left out (`reason: 'schema_too_large'`), which is the real window, not a
+policy number. The capability door and the always-available scheduling tools
+are never released. The prompt-cache reasoning stands: each change to the loaded
+set voids the provider's cached prefix, so the room is wide enough to load a
+task's whole set once and releases happen only when it is full. Discovery and a
+long capability directory never refuse either: the directory shortens its
+briefs, then lists IDs and points to `list` for the rest. Named `operationIds`
+win over a `groupId`. A `load` with neither fails with a sentence saying to name
+`operationIds` or a `groupId`. A successful load returns the ids it made active
+(`ToolCatalogResult.loaded`), and that list — not the model's arguments — is
+what records a connected app's source scope for disclosure.
 
 Wrong-namespace and unknown-ID refusals return a typed `selectionError` and
 the same JSON in `output`: `reason` (`wrong_namespace`, `unknown_id`, or

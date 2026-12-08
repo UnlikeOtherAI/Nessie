@@ -19,6 +19,7 @@ import {
 import type { DocumentStreamRecorder } from './document-stream.js'
 import type { AgentPresenceRegistry } from '../pa-tools/collaboration-presence-registry.js'
 import { handleRunExecutionFailure } from './failure.js'
+import { waitForProvider } from './provider-wait.js'
 import { RunDrainedError } from '../loop-resume.js'
 import { RunFencedError } from './lifecycle.js'
 import { RunInvocationFencedError } from '@nessie/team-admin'
@@ -65,6 +66,12 @@ export const handleRunFailurePath = async (
   // lost, and even the durable readback was unavailable. Retry that uncertainty
   // without publishing or persisting any failure side effects.
   if (input.caughtError instanceof QueueRetryAfterError) throw input.caughtError
+
+  // Nor is an overloaded model service: the run waits for it with a growing
+  // delay and resumes from its crash checkpoint, writing no failure.
+  const providerWait = await waitForProvider(deps.prisma, { error: input.caughtError,
+    queueAttempt: input.queueAttempt, runId: context.run.id, taskId: context.task.id })
+  if (providerWait) throw providerWait
 
   await input.thinkingRecorder.close()
   await input.documentStream.finalizeOutstanding('run_failed')

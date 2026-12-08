@@ -40,37 +40,26 @@ test('only a live human turn is interactive; automation never is', () => {
 })
 
 test('an interactive run never auto-continues — it stops and offers the affordance', () => {
-  assert.equal(shouldAutoContinue({ generation: 1, payload: payload(true) }), false)
+  assert.equal(shouldAutoContinue({ madeProgress: true, payload: payload(true) }), false)
 })
 
-test('non-interactive runs auto-continue up to the configured generation cap', () => {
+test('a non-interactive run keeps continuing while each run makes progress, with no generation count', () => {
   const previous = process.env['NESSIE_RUN_AUTO_CONTINUATIONS']
-  delete process.env['NESSIE_RUN_AUTO_CONTINUATIONS']
+  // The former generation setting no longer ends the chain, whatever it says.
+  process.env['NESSIE_RUN_AUTO_CONTINUATIONS'] = '0'
   try {
-    assert.equal(shouldAutoContinue({ generation: 1, payload: payload(false) }), true)
-    assert.equal(shouldAutoContinue({ generation: 2, payload: payload() }), true)
-    // Generation 3 is past the default cap of 2: stop terminally with the
-    // checkpoint attached instead of continuing forever.
-    assert.equal(shouldAutoContinue({ generation: 3, payload: payload() }), false)
-    assert.equal(shouldAutoContinue({ generation: 9, payload: payload() }), false)
+    assert.equal(shouldAutoContinue({ madeProgress: true, payload: payload(false) }), true)
+    assert.equal(shouldAutoContinue({ madeProgress: true, payload: payload() }), true)
   } finally {
     if (previous === undefined) delete process.env['NESSIE_RUN_AUTO_CONTINUATIONS']
     else process.env['NESSIE_RUN_AUTO_CONTINUATIONS'] = previous
   }
 })
 
-test('the cap is env-tunable, including fully disabled', () => {
-  const previous = process.env['NESSIE_RUN_AUTO_CONTINUATIONS']
-  try {
-    process.env['NESSIE_RUN_AUTO_CONTINUATIONS'] = '0'
-    assert.equal(shouldAutoContinue({ generation: 1, payload: payload() }), false)
-    process.env['NESSIE_RUN_AUTO_CONTINUATIONS'] = '4'
-    assert.equal(shouldAutoContinue({ generation: 4, payload: payload() }), true)
-    assert.equal(shouldAutoContinue({ generation: 5, payload: payload() }), false)
-  } finally {
-    if (previous === undefined) delete process.env['NESSIE_RUN_AUTO_CONTINUATIONS']
-    else process.env['NESSIE_RUN_AUTO_CONTINUATIONS'] = previous
-  }
+test('a run that stopped without calling a tool leaves its checkpoint for a person', () => {
+  assert.equal(shouldAutoContinue({ madeProgress: false, payload: payload() }), false)
+  // A goal's own dispatcher keeps its turn accounting and no-progress suspension.
+  assert.equal(shouldAutoContinue({ madeProgress: false, goalBound: true, payload: payload() }), true)
 })
 
 test('peer continuations retain channel placement and the original requester', async () => {
@@ -388,8 +377,8 @@ test('captured authority alone cannot admit a continuation without a verified pa
 })
 
 test('only explicit goal binding permits automatic interactive checkpoint continuation', () => {
-  assert.equal(shouldAutoContinue({ generation: 1, payload: payload(true) }), false)
-  assert.equal(shouldAutoContinue({ generation: 100, payload: payload(true), goalBound: true }), true)
+  assert.equal(shouldAutoContinue({ madeProgress: true, payload: payload(true) }), false)
+  assert.equal(shouldAutoContinue({ madeProgress: true, payload: payload(true), goalBound: true }), true)
 })
 
 test('an old auto-continuation job cannot bypass newly admitted Goal ownership, including busy retry', async () => {

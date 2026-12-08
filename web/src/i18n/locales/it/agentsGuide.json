@@ -165,6 +165,7 @@
     "title": "Dire all’agente cosa fare",
     "items": [
       "Le <strong>Istruzioni</strong>, nella scheda <strong>Informazioni</strong>, sono il punto da cui parte ogni esecuzione. Spiega a cosa serve l’agente, come deve lavorare e quando deve chiedere. Vengono salvate come documento <code>AGENTS.md</code> dell’agente. Le preferenze apprese durante le conversazioni restano in memoria. Per cambiare le istruzioni permanenti dell’agente, modificale qui.",
+      "Le istruzioni possono essere lunghe quanto serve al lavoro: l’agente le legge sempre per intero. Quando sono lunghe, <strong>Informazioni</strong> lo segnala, perché istruzioni più brevi lasciano più spazio al lavoro vero e proprio.",
       "<strong>Altre opzioni</strong> sotto le istruzioni contiene <strong>Voce e modo</strong>: come l’agente parla alle persone (scegli uno stile come <strong>Breve e diretto</strong>, poi modifica la formulazione) e la voce con cui parla durante una chiamata. Il suo stile di lavoro è conservato in <code>personality.md</code>.",
       "<strong>Avanzate</strong> → <strong>Documenti</strong> è lo spazio documentale personale dell’agente. Metti lì il materiale di riferimento: lo legge quando lavora. Un documento può essere condiviso in modo più ristretto dell’agente.",
       "Se <strong>About</strong> mostra <strong>Restore required instructions</strong>, qualcuno ha archiviato un file di cui l'agente ha bisogno. La persona che gestisce l'agente può scegliere <strong>Restore required file</strong> per ripristinarlo con la sua cronologia salvata.",
@@ -178,7 +179,7 @@
       "<strong>… può usarla</strong>, con il nome dell’agente — l’agente sa che la competenza esiste e la apre quando un’attività ne ha bisogno.",
       "<strong>Leggerla all’inizio di ogni attività</strong> — l’agente riceve la pagina principale della competenza all’inizio di ogni attività. Una competenza può avere altre pagine. All’agente vengono dati i loro nomi e legge una pagina solo quando l’attività ne ha bisogno."
     ],
-    "note": "Quindi una competenza letta all’inizio di ogni attività dovrebbe avere nella pagina principale ciò che serve a ogni attività. Se una competenza impostata per essere letta all’inizio di ogni attività viene ritirata, l’agente non può iniziare alcuna attività finché non viene pubblicata di nuovo."
+    "note": "Quindi una competenza letta all’inizio di ogni attività dovrebbe avere nella pagina principale ciò che serve a ogni attività. Se una competenza impostata per essere letta all’inizio di ogni attività viene ritirata, l’agente non può iniziare alcuna attività finché non viene pubblicata di nuovo. Se le pagine principali di queste competenze insieme sono troppo lunghe per stare accanto all’attività, l’agente legge quelle rimaste fuori prima di iniziare a lavorare."
   },
   "access": {
     "title": "Scegliere cosa può usare",

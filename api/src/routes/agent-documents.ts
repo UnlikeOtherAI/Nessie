@@ -157,8 +157,9 @@ export const registerAgentDocumentRoutes = (
     return createApiResponse(AgentDocumentsResponseSchema.parse({
       ...(canonicalCore
         ? {
+            // Long instructions are advice for the person editing them; runs still admit them whole.
             core: { state: canonicalCore.estimatedTokens > agentCoreTokenBudget()
-              ? 'oversized' as const : 'active' as const },
+              ? 'long' as const : 'active' as const },
           }
         : {}),
       ...(canonicalCore

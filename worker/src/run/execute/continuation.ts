@@ -17,7 +17,6 @@ import { assertContinuationSource } from './continuation-authority.js'
 import { consumePreparedWorkerAuthority, createWorkerHumanAuthority } from '../human-authority.js'
 import { enqueueQueueJob, enqueueRunExecution } from '../../queue.js'
 import { isThreadRunSlotBusy, lockThreadRunSlot } from '../thread-serialization.js'
-import { resolveAutoContinuations } from '../run-budget.js'
 import { checkpointEvidenceFor } from '../../checkpoint-admission.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
@@ -25,8 +24,11 @@ import type { ExecutionDependencies, RunContext } from './types.js'
 //
 // A trigger, schedule, workflow, or drained batch has nobody to ask "shall I
 // keep going?", so the worker answers for it: the checkpointed work is picked
-// up by a fresh run, up to NESSIE_RUN_AUTO_CONTINUATIONS generations. An
-// interactive run never auto-continues — it stops and offers the affordance.
+// up by a fresh run for as long as each run makes progress. A run that
+// stopped without calling a single tool made none, so its checkpoint waits
+// for a person's Continue press or reply instead of starting another run that
+// would stop the same way. No generation count ends the chain. An interactive
+// run never auto-continues — it stops and offers the affordance.
 
 // A live human conversational turn is the ONLY interactive case; automation
 // leaves `interactive` unset.
@@ -34,14 +36,14 @@ export const isInteractiveRun = (payload: RunExecuteJobPayload): boolean =>
   payload.interactive === true
 
 export const shouldAutoContinue = (input: {
-  generation: number
+  /** The stopped run called at least one tool, so a fresh run is not a replay of the same stop. */
+  madeProgress: boolean
   goalBound?: boolean
   payload: RunExecuteJobPayload
 }): boolean =>
   // A customer service's run has a fixed bound and never continues past it.
   input.payload.actorContext?.actionContext.purpose !== CLIENTS_SERVICE_PURPOSE
-  && (input.goalBound === true || (!isInteractiveRun(input.payload)
-    && input.generation <= resolveAutoContinuations()))
+  && (input.goalBound === true || (!isInteractiveRun(input.payload) && input.madeProgress))
 
 // How many times a continuation tries for a busy slot before it leaves the
 // stopped work to a person's Continue press or reply, and how long it waits
