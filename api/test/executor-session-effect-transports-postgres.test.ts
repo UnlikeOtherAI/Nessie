@@ -122,11 +122,26 @@ test('provider-active Codex turn refuses the expired queued original command wit
     requests: new SessionRequestBook(() => undefined),
   })
   try {
-    await t.test('the signed start is delivered to the provider and recorded as working', async () => {
-      await driver.send('#hold=first first', f.commandId, f.effect)
+    let started = false
+    await t.test('the signed start is delivered to the provider and recorded as working', async step => {
+      try {
+        await driver.send('#hold=first first', f.commandId, f.effect)
+      } catch (error) {
+        const stderr = await readFile(f.paths.agentStderr, 'utf8').catch(() => '')
+        const reasons = [
+          /EXECUTOR_GUARD_[A-Z_]+|ERR_MODULE_NOT_FOUND|ERR_MODULE_LOAD|SyntaxError/g,
+          /Original session effect authority is unavailable/g,
+          /the route's reference ran out(?: before it was asked| while it answered)/g,
+          /the permit ran out during this computer's own checks/g,
+        ].flatMap(pattern => stderr.match(pattern) ?? [])
+        step.diagnostic(reasons.join(', ') || 'The guard wrote no recognised startup diagnostic.')
+        throw error
+      }
       assert.equal(state.status, 'working')
       await f.result(f.commandId, f.meta.sessionId)
+      started = true
     })
+    if (!started) return
     await t.test('a queued command that expires before the provider is free never reaches it', async () => {
       assert.equal(state.status, 'working')
       const queued = await f.acceptControl('session_send', { sessionId: f.meta.sessionId, message: 'queued-only' })
