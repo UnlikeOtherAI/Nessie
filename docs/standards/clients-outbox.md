@@ -253,7 +253,7 @@ these tools (`clientsReplyRunHolds`).
 its channel's team reads it, and a customer once a person sends it. So
 everything the run read must be the team's to read, or released by the person
 asking (below). The team's own material
-(`teamAudienceBeyondTeamReadable` in `crm-write-disclosure.ts`) is the team,
+(`teamAudienceBeyondTeamReadable` in `team-audience.ts`) is the team,
 its organisation, and what every member of that team may read: a public project, an ordinary public channel (the room most runs work in) and an
 agent the whole team can read (`buildTeamReadableAgentWhere`, the scope a run
 carries for its own shared agent)

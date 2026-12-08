@@ -6,7 +6,7 @@ import {
 import type { AuthorizedActionContext } from '@nessie/schemas'
 
 import type { BasisScope, ConsumedSourceSink } from './disclosure-basis.js'
-import { teamAudienceBeyondTeamReadable, teamAudienceRefusal } from './crm-write-disclosure.js'
+import { teamAudienceBeyondTeamReadable, teamAudienceRefusal } from './team-audience.js'
 import { emitWorkerAuditEvent } from './policy.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import type { RunContext } from './types.js'

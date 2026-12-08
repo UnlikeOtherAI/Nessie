@@ -31,8 +31,8 @@ const OUTSIDER_SENDS: ReadonlySet<string> = new Set([
   SOCIAL_COMMENT_REPLY_TOOL_ID,
 ])
 
-// These durable surfaces have no disclosure basis or original-author grant
-// protocol. Chat delivery and handoff implement their own destination-aware
+// A durable surface with no disclosure basis that requester authority cannot
+// release. Chat delivery and handoff implement their own destination-aware
 // handling, so they are deliberately absent. `kb_publish_request` is absent
 // because its handler already declines a run with private sources: it returns
 // the draft's review link and copies no title or reason into an approval.
@@ -48,8 +48,9 @@ const UNSCOPED_CONTENT_SINKS = new Set([
  * The run read private conversation, every private source was written by this
  * person, none has an unknown author, and this person's own live turn is open
  * on the run (`openRunRequestedReads`: an interactive user actor who is the
- * disclosure viewer, not a delegation). Only managed DeepWater and personal
- * MCP still decide by authorship; every other write decides on requester
+ * disclosure viewer, not a delegation). Managed DeepWater asks it; a personal
+ * MCP account and the browser compare authors with the session's or account's
+ * owner (`privateSourcesAuthoredBy`). Every other write decides on requester
  * authority (`requester-authority.ts`).
  */
 export const requesterOwnsPrivateSources = (
@@ -119,8 +120,8 @@ const releasedByRequester = (toolName: string, operatorVerb: boolean): boolean =
 
 /**
  * A standalone MCP call may carry private words to its credential's account.
- * Only that account owner's private words may enter their personal account.
- * Shared credentials and these builtin writes have no original-author grant.
+ * Only that account owner's private words may enter their personal account,
+ * and a shared credential has no owner to compare.
  * This boundary is deliberately for shared agents: a
  * person's PA continues using that person's private integrations in its own
  * conversation, whose ordinary reply stays destination-contained. Authorized

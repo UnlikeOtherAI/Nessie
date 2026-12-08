@@ -7,12 +7,13 @@ import { createConsumedSourceSink } from './disclosure-basis.js'
 import { blocksPrivateConversationWrite, requesterOwnsPrivateSources } from './private-conversation-write-gate.js'
 
 /**
- * A person alone with a shared agent may use what they could use themself
+ * The pre-dispatch gate after a shared agent read private conversation
  * (docs/standards/disclosure-boundaries/private-conversation-lineage.md →
- * "Own words"): a basis-free write into a wider audience opens only while the live requester wrote every
- * private source, on their own open turn. Tickets, document comments, the
- * team surfaces and outsider sends decide on requester authority instead
- * (docs/standards/disclosure-boundaries/requester-authority.md).
+ * "Where a private conversation's material may go"). Tickets, document
+ * comments and outsider sends open when the person asking reads every source
+ * (docs/standards/disclosure-boundaries/requester-authority.md); the team
+ * surfaces are left to their handlers; workflows stay closed; DeepWater is
+ * still the live requester's own only while they wrote every private source.
  */
 
 const PERSON = '33333333-3333-4333-8333-333333333333'
