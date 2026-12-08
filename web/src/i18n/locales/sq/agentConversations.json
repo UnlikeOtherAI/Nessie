@@ -84,18 +84,18 @@
   },
   "direct": {
     "title": "Flisni vetëm me një agjent të përbashkët",
-    "intro": "Biseda juaj me një agjent të përbashkët, e hapur me <strong>Hap bisedën</strong> te faqja e tij, është private për ju. Aty agjenti mund të përdorë çfarë mund të përdorni edhe ju vetë, për sa kohë që çdo gjë private që ka lexuar aty ka ardhur nga ju.",
+    "intro": "Biseda juaj me një agjent të përbashkët, e hapur me <strong>Hap bisedën</strong> te faqja e tij, është private për ju. Aty agjenti mund të përdorë çdo gjë që mund ta lexoni vetë, edhe kur i kërkoni të shkruajë diku ku lexojnë të tjerët, për sa kohë që edhe ju e shihni atë vend.",
     "items": [
       "<strong>Kërkimi.</strong> Mund të nisë një kërkim nga ajo që keni shkruar, nëse i lejohet të kryejë kërkime. Raportin mund ta lexojnë vetëm personat që mund të lexojnë atë mbi të cilën u bazua kërkimi.",
-      "<strong>Regjistrimet e klientëve.</strong> Nëse mund të përdorë regjistrime klientësh, i lexon si ju dhe mund të ruajë për ju një vëzhgim mbi një regjistrim. E ndryshon një regjistrim vetëm kur keni kërkuar pikërisht atë ndryshim.",
-      "<strong>Dokumentet, biletat dhe hapat e radhës.</strong> Kur e kërkoni pikërisht këtë, mund të komentojë një dokument, të krijojë ose përditësojë një biletë, të shtojë një hap të radhës për klientin ose të përgatisë mesazhe në Kutinë e daljes."
+      "<strong>Regjistrimet e klientëve.</strong> Nëse mund të përdorë regjistrime klientësh, i lexon si ju dhe mund të ruajë për ju një vëzhgim mbi një regjistrim. Kur e kërkoni, mund të ndryshojë një regjistrim duke përdorur çdo gjë që mund ta lexoni vetë.",
+      "<strong>Dokumentet, biletat dhe hapat e radhës.</strong> Kur e kërkoni, mund të komentojë një dokument, të krijojë ose përditësojë një biletë, të shtojë një hap të radhës për klientin ose të përgatisë mesazhe në Kutinë e daljes."
     ],
     "notes": [
       "Ajo që shkruan agjenti aty është e juaja derisa ta ndani. Një draft ose raport i bërë nga biseda juaj lexohet nga ju, jo nga pjesa tjetër e ekipit.",
-      "Nga aty nuk dërgon email. Dërgojeni vetë ose kërkojani agjentit në bisedën e një projekti.",
+      "Një email që shkruan aty dërgohet vetëm pasi ta miratojë një person.",
       "Nga aty nuk përdor shfletuesin e ekipit.",
       "Një orar që krijon aty raporton te ajo bisedë.",
-      "Në një kanal privat ose një bisedë grupi, në ekzekutim mund të ketë fjalët private të dikujt tjetër. Atëherë agjenti i mban aty ku janë shkruar dhe këto nuk vlejnë."
+      "Në një kanal privat ose një bisedë grupi, agjenti punon njësoj për këdo që i kërkon: përdor atë që mund ta lexojë ai person, përfshirë atë që kanë shkruar të tjerët aty. Përjashtim është kërkimi: ai nis vetëm nga ajo që ka shkruar vetë personi që kërkon."
     ]
   },
   "handoffs": {

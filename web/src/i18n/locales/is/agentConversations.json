@@ -84,18 +84,18 @@
   },
   "direct": {
     "title": "Ræddu einslega við sameiginlegan umboðsmann",
-    "intro": "Þitt eigið samtal við sameiginlegan umboðsmann, opnað með <strong>Opna samtal</strong> á síðu hans, er einkamál þitt. Þar getur umboðsmaðurinn notað það sem þú sjálf(ur) mættir nota, svo lengi sem allt einkamál sem hann las þar kom frá þér.",
+    "intro": "Þitt eigið samtal við sameiginlegan umboðsmann, opnað með <strong>Opna samtal</strong> á síðu hans, er einkamál þitt. Þar getur umboðsmaðurinn notað allt sem þú getur lesið sjálf(ur), líka þegar þú biður hann að skrifa á stað sem aðrir lesa, svo lengi sem þú sérð þann stað líka.",
     "items": [
       "<strong>Rannsóknir.</strong> Hann getur hafið rannsókn út frá því sem þú skrifaðir, ef hann má gera rannsóknir. Aðeins þeir sem mega lesa það sem rannsóknin byggði á geta lesið skýrsluna.",
-      "<strong>Viðskiptavinaskrár.</strong> Megi hann nota viðskiptavinaskrár les hann þær sem þú og getur vistað vöktun á skrá fyrir þig. Hann breytir skrá aðeins þegar þú baðst um nákvæmlega þá breytingu.",
-      "<strong>Skjöl, verkbeiðnir og næstu skref.</strong> Þegar þú biður um nákvæmlega það getur hann gert athugasemd við skjal, búið til eða uppfært verkbeiðni, bætt næsta skrefi við fyrir viðskiptavin eða útbúið skilaboð í Útsendingarhólfinu."
+      "<strong>Viðskiptavinaskrár.</strong> Megi hann nota viðskiptavinaskrár les hann þær sem þú og getur vistað vöktun á skrá fyrir þig. Þegar þú biður um það getur hann breytt skrá og notað til þess allt sem þú getur lesið sjálf(ur).",
+      "<strong>Skjöl, verkbeiðnir og næstu skref.</strong> Þegar þú biður um það getur hann gert athugasemd við skjal, búið til eða uppfært verkbeiðni, bætt næsta skrefi við fyrir viðskiptavin eða útbúið skilaboð í Útsendingarhólfinu."
     ],
     "notes": [
       "Það sem umboðsmaðurinn skrifar þar er þitt þar til þú deilir því. Drög eða skýrslu úr samtalinu þínu getur þú lesið, en ekki restin af teyminu.",
-      "Hann sendir ekki tölvupóst þaðan. Sendu hann sjálf(ur) eða biddu umboðsmanninn í samtali verkefnis.",
+      "Tölvupóstur sem hann skrifar þar er aðeins sendur þegar manneskja hefur samþykkt hann.",
       "Hann notar ekki vafra teymisins þaðan.",
       "Tímaáætlun sem hann býr til þar skilar til baka í það samtal.",
-      "Í einkarás eða hópsamtali geta einkaorð annarra verið með í keyrslunni. Þá geymir umboðsmaðurinn þau þar sem þau voru skrifuð og ofangreint gildir ekki."
+      "Í einkarás eða hópsamtali vinnur umboðsmaðurinn eins fyrir hvern sem biður hann: hann notar það sem sú manneskja getur lesið, þar á meðal það sem aðrir skrifuðu þar. Rannsókn er undantekningin: hún byrjar aðeins á því sem sá sem biður skrifaði sjálf(ur)."
     ]
   },
   "handoffs": {

@@ -84,18 +84,18 @@
   },
   "direct": {
     "title": "Pogovarjajte se s skupnim agentom sami",
-    "intro": "Vaš lasten pogovor s skupnim agentom, ki ga odprete z <strong>Odpri pogovor</strong> na njegovi strani, je zaseben. Agent lahko tam uporablja, kar lahko uporabljate vi sami, če vse zasebno, kar je tam prebral, izvira od vas.",
+    "intro": "Vaš lasten pogovor s skupnim agentom, ki ga odprete z <strong>Odpri pogovor</strong> na njegovi strani, je zaseben. Agent lahko tam uporablja vse, kar lahko preberete sami, tudi ko ga prosite, naj piše nekam, kjer berejo drugi, če to mesto vidite tudi vi.",
     "items": [
       "<strong>Raziskave.</strong> Iz tega, kar ste napisali, lahko zažene raziskavo, če sme izvajati raziskave. Poročilo lahko berejo samo osebe, ki smejo brati to, na čemer je raziskava temeljila.",
-      "<strong>Zapisi strank.</strong> Če sme uporabljati zapise strank, jih bere kot vi in vam lahko shrani spremljanje zapisa. Zapis spremeni samo, če ste prosili ravno za to spremembo.",
-      "<strong>Dokumenti, naloge in naslednji koraki.</strong> Ko prosite ravno za to, lahko komentira dokument, ustvari ali posodobi nalogo, doda naslednji korak pri stranki ali pripravi sporočila v Odhodnem nabiralniku."
+      "<strong>Zapisi strank.</strong> Če sme uporabljati zapise strank, jih bere kot vi in vam lahko shrani spremljanje zapisa. Ko prosite, lahko spremeni zapis in pri tem uporabi vse, kar lahko preberete sami.",
+      "<strong>Dokumenti, naloge in naslednji koraki.</strong> Ko prosite, lahko komentira dokument, ustvari ali posodobi nalogo, doda naslednji korak pri stranki ali pripravi sporočila v Odhodnem nabiralniku."
     ],
     "notes": [
       "Kar agent tam napiše, je vaše, dokler tega ne delite. Osnutek ali poročilo, nastalo iz vašega pogovora, berete vi, ne preostala ekipa.",
-      "Od tam ne pošilja e-pošte. Pošljite jo sami ali prosite agenta v pogovoru projekta.",
+      "E-pošta, ki jo tam napiše, se pošlje šele, ko jo nekdo odobri.",
       "Od tam ne uporablja brskalnika ekipe.",
       "Urnik, ki ga tam ustvari, poroča nazaj v ta pogovor.",
-      "V zasebnem kanalu ali skupinskem pogovoru so lahko v zagonu tuje zasebne besede. Agent jih potem pusti tam, kjer so bile napisane, zgornje pa ne velja."
+      "V zasebnem kanalu ali skupinskem pogovoru agent dela enako za vsakogar, ki ga prosi: uporablja, kar lahko ta oseba prebere, tudi tisto, kar so tam napisali drugi. Izjema je raziskava: začne se samo pri tem, kar je sama napisala oseba, ki prosi."
     ]
   },
   "handoffs": {

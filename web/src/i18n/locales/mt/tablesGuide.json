@@ -118,8 +118,8 @@
       "text": [
         "Itlob lil aġent f'kull konverżazzjoni, pereżempju “Ara t-tabella Postijiet u sib dawk mingħajr email.” Aġent jista' jelenka u jiddeskrivi tabelli, jiffiltra, jagħdd u jagħmel sommarju, jagħmel tabelli, iżid u jbiddel kolonni, u jżid, ibiddel u jħassar ringieli. Jista' jżomm noti tax-xogħol tiegħu fit-tabella, bħal x'kkontrolla u meta, sabiex it-tħaddim li jmiss ikompli minn fejn waqaf dan.",
         "Aġent irid ikollu <strong>Tabelli</strong> mixgħula fl-għodod tiegħu: <strong>Aġenti</strong> → l-aġent → <strong>Avvanzat</strong> → <strong>Aċċess</strong>. Ara <agents>aġenti</agents>. Meta aġent ikun qed jaħdem fuq tabella li int miftuħa, linja fuq il-grilja tgħid dan, b'<strong>Ara x'nbidel</strong>.",
-        "Aġent ma jistax jikkopja f'tabella xi ħaġa li mhux kulħadd li jista' jara t-tabella jista' jaqra. Pereżempju, ma jistax iqiegħed ringieli minn dokument ta' proġett protett f'tabella li t-tim kollu jista' jara. Persuna li tista' taqra s-sors tista' tiżid ir-ringieli hi nnifisha.",
-        "Aġent li jaħdem f'konversazzjoni pubblika ta' proġett jista' jikteb fit-tabelli ta' dak il-proġett. F'konversazzjoni privata ma jistax, għax mhux kulħadd min jara t-tabella jista' jaqra dik il-konversazzjoni.",
+        "Meta titlob xi ħaġa lil aġent, jista' juża dak li tista' taqra int stess. Jista' jqiegħed ringieli minn dokument ta' proġett protett, jew minn konverżazzjoni privata li inti parti minnha, f'tabella li tista' tara, eżatt kif tista' żżidhom int stess.",
+        "Fuq skeda jew xi tħaddim awtomatiku ieħor ħadd ma jkun qed jitlob, għalhekk l-aġent iqiegħed f'tabella biss dak li kulħadd li jara t-tabella jista' jaqra.",
         "Programmi AI konnessi ma' Nessie, bħal ChatGPT jew Claude, jirċievu l-istess għodod tat-tabelli permezz tas-<mcp>server MCP ta' Nessie</mcp>, bl-aċċess tiegħek."
       ]
     },

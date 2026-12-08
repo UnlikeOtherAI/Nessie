@@ -118,8 +118,8 @@
       "text": [
         "Pyydä agenttia missä tahansa keskustelussa, esimerkiksi ”Käy läpi Paikat-taulu ja etsi ne, joilla ei ole sähköpostia”. Agentti voi listata ja kuvata tietotauluja, suodattaa, laskea ja tehdä yhteenvetoja, luoda tietotauluja, lisätä ja muuttaa sarakkeita sekä lisätä, muuttaa ja poistaa rivejä. Se voi pitää työmuistiinpanonsa tietotaulussa, esimerkiksi mitä se tarkisti ja milloin, jotta seuraava ajo jatkaa siitä, mihin tämä jäi.",
         "Agentilla pitää olla <strong>Tietotaulut</strong> päällä työkaluissaan: <strong>Agentit</strong> → agentti → <strong>Lisäasetukset</strong> → <strong>Käyttö</strong>. Katso <agents>agentit</agents>. Kun agentti työskentelee avaamasi tietotaulun parissa, ruudukon yläpuolella oleva rivi kertoo siitä, ja siinä on <strong>Näytä, mitä muuttui</strong>.",
-        "Agentti ei voi kopioida mitään tietotauluun, jota kaikki sen näkijät eivät saa lukea. Se ei esimerkiksi voi laittaa suojatun projektin dokumentin rivejä tietotauluun, jonka koko tiimi näkee. Henkilö, joka voi lukea lähteen, voi lisätä rivit itse.",
-        "Projektin julkisessa keskustelussa työskentelevä agentti voi kirjoittaa projektin tietotauluihin. Yksityisessä keskustelussa se ei voi, koska kaikki tietotaulun näkevät eivät saa lukea sitä keskustelua.",
+        "Kun pyydät agentilta jotain, se voi käyttää sitä, minkä itse voit lukea. Se voi laittaa tietotauluun, jonka näet, rivejä suojatun projektin dokumentista tai yksityisestä keskustelusta, jossa olet mukana, samoin kuin voisit lisätä ne itse.",
+        "Aikataulutetussa tai muussa automaattisessa ajossa kukaan ei pyydä mitään, joten agentti laittaa tietotauluun vain sitä, mitä kaikki sen näkijät saavat lukea.",
         "Nessieen yhdistämäsi tekoälyohjelmat, kuten ChatGPT tai Claude, saavat samat tietotaulutyökalut <mcp>Nessien MCP-palvelimen</mcp> kautta omilla käyttöoikeuksillasi."
       ]
     },
