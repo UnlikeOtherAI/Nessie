@@ -24,7 +24,7 @@ where this chapter is silent, that standard is the rule.
   `crmIdentityUserId` (the person a visitor's email is written to the CRM
   as — the creator; null stops the capture), `firstSeenAt`, `lastSeenAt`,
   `lastSeenOrigin`, `refusedOrigin`, `refusedAt`, `autoRepliesDay` +
-  `autoRepliesCount` (the UTC-day budget, counted by `sendCommsWebReply`
+  `autoRepliesCount` (the UTC day's count, kept by `sendCommsWebReply`
   under the endpoint lock), `revision`, `welcomeRevision` and
   `welcomePublisherUserId` (the manager who last changed the greeting; seeded
   from the latest recorded welcome edit, then the recorded creator, for older
@@ -478,9 +478,9 @@ when that one cannot be signed as, and no new kind of credential.
 - A person's reply through the Inbox composer and an agent's
   `clients_reply` both call `sendCommsWebReply`: the same claim, fences,
   takeover and per-conversation caps, then one admission transaction that
-  rechecks them, takes one of the widget's automatic replies for an agent
-  (`WIDGET_DAILY_LIMIT_REACHED`, `AUTO_REPLIES_PAUSED`), settles `sent` and
-  writes the event. There is no provider to call, so a web reply is never
+  rechecks them, counts an agent's reply against the widget's day (refused
+  only while a manager paused automatic replies, `AUTO_REPLIES_PAUSED`),
+  settles `sent` and writes the event. There is no provider to call, so a web reply is never
   `dispatching` or `delivery_unknown`; one left `pending` by a crash fails
   after two minutes, as an unsent Meta reply does.
 - Typing is not sent to the widget in this version: the contract carries
@@ -553,14 +553,18 @@ from what the run was told. For such a run:
   (`websiteChatHostAllowed`, the public routes' own rule, in
   `@nessie/team-admin`), and at most 200 characters; anything else drops the
   line rather than cutting it (`websiteChatVisitorPage`).
-- **The widget's day and pause.** `queueClientsReplyRun` starts no run while
-  `limits.autoRepliesPaused` is on (`widget_paused`) or the UTC day's
-  `autoRepliesPerDay` is spent (`widget_day_spent`), and a send refused with
-  `AUTO_REPLIES_PAUSED` or `WIDGET_DAILY_LIMIT_REACHED` on a customer's wake
-  does the same: the conversation's automation pauses as at a reply limit
-  (`reason: limit`), and one `clients_attention` alert is queued per widget,
-  cause and UTC day (`clients-attention:website-chat:<endpoint>:<paused |
-  day-spent>:<date>`), never one per visitor message.
+- **The widget's pause.** `queueClientsReplyRun` starts no run while
+  `limits.autoRepliesPaused` is on (`widget_paused`), and a send refused with
+  `AUTO_REPLIES_PAUSED` on a customer's wake does the same: the
+  conversation's automation pauses as at a reply limit (`reason: limit`), and
+  one `clients_attention` alert is queued per widget and UTC day
+  (`clients-attention:website-chat:<endpoint>:paused:<date>`), never one per
+  visitor message.
+- **The widget's day.** `limits.autoRepliesPerDay` (default 200) stops
+  nothing. The agent's reply that brings the UTC day's count to it queues one
+  `website_chat_busy` alert to the channel's managers
+  (`clients-attention:website-chat:<endpoint>:busy:<date>`), and the agent
+  keeps answering. Its bell row opens the chat's page.
 - **The send.** `clients_reply` on a web channel calls `sendCommsWebReply`;
   its refusals reach the model as sentences, never as codes. The send gate is
   every Clients channel's: a read of a team or organisation folder records the
@@ -660,8 +664,8 @@ holds, so nobody relies on a lock that is not there.
   any `Origin`, so for such a caller the key and an allowed hostname are
   enough to load the config and start conversations. What bounds it is what
   bounds everyone: the fixed limits per address and per conversation, the
-  three open conversations per visitor, the widget's automatic replies per
-  day and its pause, the Clients per-conversation caps, the API-wide
+  three open conversations per visitor, the widget's pause, the Clients
+  per-conversation caps, the API-wide
   per-address limit, and the public-run boundary below. Rotating the key
   retires every copy of it.
 - **A strict Content-Security-Policy.** The widget's stylesheet is a

@@ -153,7 +153,7 @@ export type BudgetAlertSummary = z.infer<typeof BudgetAlertSummarySchema>
  */
 export const ClientsAttentionSummarySchema = z.object({
   reason: z.enum(['channel_needs_reconnecting', 'agent_needs_help', 'auto_replies_paused', 'service_paused',
-    ...COMMS_CUSTOMER_ATTENTION_REASONS]),
+    'website_chat_busy', ...COMMS_CUSTOMER_ATTENTION_REASONS]),
   provider: CommsEndpointProviderSchema,
   channelLabel: z.string(),
   /** Null for a channel alert. */

@@ -90,10 +90,13 @@ restated there:
   number's only manager is its owner); an agent's handover or a
   customer's automatic replies pausing goes to the channel's monitor, else its
   managers, keyed `clients-attention:conversation:<id>:<revision>` — except
-  that a website chat's own stop (its automatic replies paused, or the UTC
-  day's spent) queues one job per widget, cause and day
-  (`clients-attention:website-chat:<endpoint>:<paused|day-spent>:<date>`),
-  for the first conversation it stops, so the people told hear it once; and a
+  that a website chat's own stop (its manager paused automatic replies)
+  queues one job per widget and day
+  (`clients-attention:website-chat:<endpoint>:paused:<date>`), for the first
+  conversation it stops, so the people told hear it once; a website chat whose
+  automatic replies reach its managers' number for a UTC day tells its managers
+  once (`clients-attention:website-chat:<endpoint>:busy:<date>`) while replies
+  go on; and a
   customer service that pauses itself because the person who saved it no
   longer manages the channel (`healthReason: grantor_lost_channel`,
   [customer services](clients-services.md)) goes to the channel's managers,

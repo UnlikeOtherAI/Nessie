@@ -49,7 +49,7 @@
       "Otvorite <strong>Jezici i prijevodi</strong>. Odaberite <strong>U Nessie</strong> za unos prijevoda po jeziku, uključujući oznake i poruke obrasca, ili <strong>Na mojoj web-stranici</strong> za povezivanje postojećih ključeva prijevoda. Primjer povezivanja objašnjava programeru kako povezati prevodilac stranice. Automatski jezik prvo prati stranicu, zatim preglednik; nedostajući prijevodi koriste rezervni jezik ili ugrađeni tekst.",
       "U <strong>Prije nego što napišu</strong>, odlučite da li tražiti ime i adresu e-pošte, i da li posjetioci moraju prihvatiti vaše uslove.",
       "U <strong>Ko odgovara</strong> dodajte osobe koje odgovaraju, izaberite agenta koji odgovara posjetiocima i, pod <strong>Odgovara iz ovih fascikli</strong>, fascikle Dokumenata iz kojih smije odgovarati. Tamo se podešavaju i agentove upute za ovaj chat. Bez fascikle, svaki chat ide vašem timu.",
-      "U <strong>Čuvajte ga</strong>, dodajte svoju stranicu pod <strong>Dozvoljene web stranice</strong> i podesite koliko automatskih odgovora dnevno smije poslati.",
+      "U <strong>Čuvajte ga</strong>, dodajte svoju stranicu pod <strong>Dozvoljene web stranice</strong> i podesite pri koliko automatskih odgovora dnevno se obavještavaju upravitelji chata. Agent nastavlja odgovarati.",
       "U <strong>Postavite ga na svoju web stranicu</strong>, pritisnite <strong>Kopiraj kod</strong> i nalijepite red u svoju stranicu, odmah prije zatvarajuće oznake body."
     ],
     "after": [

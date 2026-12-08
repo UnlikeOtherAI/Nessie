@@ -5,7 +5,7 @@ import {
   TOOL_CATALOG_NAME,
 } from '@nessie/runtime'
 import {
-  CLIENTS_SERVICE_PURPOSE, CLIENTS_SERVICE_RESULT_TOOL_ID, CLIENTS_SERVICE_RUN_CAPS, CommsServiceCapabilitySchema,
+  CLIENTS_SERVICE_PURPOSE, CLIENTS_SERVICE_RESULT_TOOL_ID, CommsServiceCapabilitySchema,
   type CommsServiceCapability, type CommsServiceFailureReason,
 } from '@nessie/schemas'
 import { commsServiceHandoverReason, settleCommsServiceRequestInTransaction } from '@nessie/team-admin'
@@ -33,7 +33,9 @@ import { confinedRunToolsets } from './confined-run-toolsets.js'
  * grant (the Browser switch, a calendar grant) stays off for its service run.
  * One predicate decides it for every toolset the run assembles, and the
  * per-call arm in `runToolConfinement` re-reads the request and its service at
- * every call — the revision, the pause, the 40-call / 10-minute bound.
+ * every call — the revision and the pause. The run has no tool-call or time
+ * bound: the kickoff suggests an effort (`CLIENTS_SERVICE_RUN_TARGETS`) and
+ * the work continues past it.
  */
 
 type ActorLike = { actionContext: { purpose?: string | null; clientsServiceRequestId?: string } }
@@ -92,22 +94,8 @@ export const CLIENTS_SERVICE_NOT_A_SERVICE_RUN = 'Only a run carrying out a cust
   + 'result.'
 export const CLIENTS_SERVICE_ENDED = 'This customer service request is no longer running, so nothing more can be '
   + 'done for it.'
-export const CLIENTS_SERVICE_BUDGET_SPENT = `This service run has used its ${CLIENTS_SERVICE_RUN_CAPS.toolCalls} `
-  + `calls or ${CLIENTS_SERVICE_RUN_CAPS.wallclockMs / 60_000} minutes. Stop now: the request will be handed to a `
-  + 'person.'
 export const CLIENTS_SERVICE_CHANGED = 'The service was changed or paused after the customer asked, so this request '
   + 'has been handed to a person. Stop now.'
-
-/** A resumed service keeps its original deadline; ordinary runs have no service deadline. */
-export const clientsServiceRunDeadline = async (
-  prisma: PrismaClient, runId: string, actorContext: ActorLike,
-): Promise<{ at: Date; reason: Error } | undefined> => {
-  if (!isClientsServiceRun(actorContext)) return undefined
-  const run = await prisma.run.findUniqueOrThrow({ where: { id: runId },
-    select: { startedAt: true, createdAt: true } })
-  return { at: new Date((run.startedAt ?? run.createdAt).getTime() + CLIENTS_SERVICE_RUN_CAPS.wallclockMs),
-    reason: new Error(CLIENTS_SERVICE_BUDGET_SPENT) }
-}
 
 /** A service run's capability, parsed from the row on every read. */
 export type ClientsServiceRunState = {
@@ -150,21 +138,6 @@ export const clientsServiceCalendarFor = async (context: {
   return state.service.capability
 }
 
-/** Whether the run has spent its fixed bound: calls it has made, or time since it started. */
-export const clientsServiceBudgetSpent = async (
-  prisma: PrismaClient,
-  runId: string,
-  now: Date = new Date(),
-): Promise<boolean> => {
-  const [calls, run] = await Promise.all([
-    prisma.toolCall.count({ where: { runId, parentToolCallId: null } }),
-    prisma.run.findUnique({ where: { id: runId }, select: { startedAt: true, createdAt: true } }),
-  ])
-  const started = run?.startedAt ?? run?.createdAt ?? now
-  return calls >= CLIENTS_SERVICE_RUN_CAPS.toolCalls
-    || now.getTime() - started.getTime() >= CLIENTS_SERVICE_RUN_CAPS.wallclockMs
-}
-
 /** End a running request `failed` and hand its conversation to a person. */
 export const failClientsServiceRequest = (
   prisma: PrismaClient,
@@ -177,10 +150,10 @@ export const failClientsServiceRequest = (
 }))
 
 /**
- * A service run reached a terminal status with its request still running —
- * it never reported a result, or spent its bound: the request ends `failed`
- * (`budget` or `no_result`) and its conversation goes to a person. Called
- * from every terminal transition (`cleanupTerminalRun`), so no path forgets it.
+ * A service run reached a terminal status with its request still running — it
+ * never reported a result: the request ends `failed` / `no_result` and its
+ * conversation goes to a person. Called from every terminal transition
+ * (`cleanupTerminalRun`), so no path forgets it.
  */
 export const settleClientsServiceRunEnd = async (prisma: PrismaClient, runId: string): Promise<void> => {
   const running = await prisma.commsServiceRequest.findFirst({ where: { runId, status: 'running' },
@@ -188,8 +161,7 @@ export const settleClientsServiceRunEnd = async (prisma: PrismaClient, runId: st
   if (!running) return
   const state = await loadClientsServiceRun(prisma, { requestId: running.id, runId })
   if (!state) return
-  const reason = await clientsServiceBudgetSpent(prisma, runId) ? 'budget' : 'no_result'
-  await failClientsServiceRequest(prisma, state, { reason, agentId: running.agentId })
+  await failClientsServiceRequest(prisma, state, { reason: 'no_result', agentId: running.agentId })
 }
 
 /**

@@ -1,5 +1,5 @@
 import {
-  CLIENTS_SERVICE_RESULT_TOOL_ID, CLIENTS_SERVICE_RUN_CAPS, type CommsServiceCapability, type CommsServiceInput,
+  CLIENTS_SERVICE_RESULT_TOOL_ID, CLIENTS_SERVICE_RUN_TARGETS, type CommsServiceCapability, type CommsServiceInput,
 } from '@nessie/schemas'
 
 /*
@@ -61,8 +61,9 @@ export const renderClientsServicePrompt = (input: ClientsServicePromptInput): st
   ] : []),
   '',
   ...capabilityLines(input.capability),
-  `You have at most ${CLIENTS_SERVICE_RUN_CAPS.toolCalls} tool calls and `
-    + `${CLIENTS_SERVICE_RUN_CAPS.wallclockMs / 60_000} minutes.`,
+  `The customer is waiting. A request like this usually takes under ${CLIENTS_SERVICE_RUN_TARGETS.toolCalls} tool `
+    + `calls and ${CLIENTS_SERVICE_RUN_TARGETS.wallclockMs / 60_000} minutes. That is guidance, not a limit: finish `
+    + 'the request properly.',
   '',
   `When you are done, call ${CLIENTS_SERVICE_RESULT_TOOL_ID} once: "done" when it worked, "not_possible" when the`,
   'system said no, "needs_person" when a colleague has to take over. The summary is what the customer will be',

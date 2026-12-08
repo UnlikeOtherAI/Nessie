@@ -49,7 +49,7 @@
       "Öffnen Sie <strong>Sprachen und Übersetzungen</strong>. Wählen Sie <strong>In Nessie</strong>, um Übersetzungen je Sprache einschließlich Formularbeschriftungen und Meldungen einzugeben, oder <strong>Auf meiner Website</strong>, um vorhandene Übersetzungsschlüssel zuzuordnen. Das Verbindungsbeispiel erklärt Ihrem Entwickler die Anbindung des Website-Übersetzers. Die automatische Sprache folgt zuerst der Seite, dann dem Browser; fehlende Übersetzungen verwenden die Ersatzsprache oder den eingebauten Text.",
       "Legen Sie unter <strong>Bevor sie schreiben</strong> fest, ob nach Name und E-Mail gefragt wird und ob Besucher Ihren Bedingungen zustimmen müssen.",
       "Fügen Sie unter <strong>Wer antwortet</strong> die Personen hinzu, die antworten, wählen Sie den Agenten, der Besuchern antwortet, und unter <strong>Antworten aus diesen Ordnern</strong> die Dokumentordner, aus denen er antworten darf. Auch die Anweisungen des Agenten für diesen Chat legen Sie dort fest. Ohne Ordner geht jeder Chat an Ihr Team.",
-      "Tragen Sie unter <strong>Sicher halten</strong> Ihre Website unter <strong>Erlaubte Websites</strong> ein und legen Sie fest, wie viele automatische Antworten pro Tag sie senden darf.",
+      "Tragen Sie unter <strong>Sicher halten</strong> Ihre Website unter <strong>Erlaubte Websites</strong> ein und legen Sie fest, ab wie vielen automatischen Antworten pro Tag die Verwalter des Chats benachrichtigt werden. Der Agent antwortet weiter.",
       "Drücken Sie unter <strong>Auf Ihre Website setzen</strong> auf <strong>Code kopieren</strong> und fügen Sie die Zeile kurz vor dem schließenden body-Tag in Ihre Seite ein."
     ],
     "after": [

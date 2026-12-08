@@ -49,7 +49,7 @@
       "Open <strong>Talen en vertalingen</strong>. Kies <strong>In Nessie</strong> om vertalingen per taal in te voeren, inclusief formulierlabels en meldingen, of <strong>Op mijn website</strong> om bestaande vertaalsleutels te koppelen. Het verbindingsvoorbeeld legt aan uw ontwikkelaar uit hoe de vertaler van de website wordt aangesloten. De automatische taal volgt eerst de pagina, daarna de browser; ontbrekende vertalingen gebruiken de reservetaal of ingebouwde tekst.",
       "Beslis onder <strong>Voordat ze schrijven</strong> of je om een naam en e-mailadres vraagt, en of bezoekers je voorwaarden moeten accepteren.",
       "Voeg onder <strong>Wie antwoordt</strong> de personen toe die reageren, kies de agent die bezoekers beantwoordt en, onder <strong>Antwoordt uit deze mappen</strong>, de mappen van Documenten waaruit hij mag antwoorden. De instructies van de agent voor deze chat stel je daar ook in. Zonder map gaat elke chat naar je team.",
-      "Voeg onder <strong>Houd het veilig</strong> je site toe bij <strong>Toegestane websites</strong> en stel in hoeveel automatische antwoorden per dag het mag versturen.",
+      "Voeg onder <strong>Houd het veilig</strong> je site toe bij <strong>Toegestane websites</strong> en stel in bij hoeveel automatische antwoorden per dag de beheerders van de chat bericht krijgen. De agent blijft antwoorden.",
       "Kies onder <strong>Zet het op je website</strong> <strong>Code kopiëren</strong> en plak de regel in je site, vlak voor de sluitende body-tag."
     ],
     "after": [

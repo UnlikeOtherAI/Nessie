@@ -59,6 +59,13 @@ export const CommsAttentionAlertJobPayloadSchema = z.discriminatedUnion('reason'
     pausedAt: z.string().datetime(),
   }),
   z.object({
+    /** A website chat's automatic replies reached its managers' number for the day. Replies go on. */
+    reason: z.literal('website_chat_busy'),
+    endpointId: z.string().uuid(),
+    /** The UTC day, `YYYY-MM-DD`: one alert per widget and day. */
+    day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  }),
+  z.object({
     /**
      * A customer run's `notify` entry, or a customer message its screening
      * flagged (docs/standards/clients-records.md). Automatic replies go on.

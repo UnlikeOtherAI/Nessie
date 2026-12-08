@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
+import { visibleUserAlertWhere } from '@nessie/db'
 import { COMMS_ATTENTION_ALERT_TOPIC, CommsAttentionAlertJobPayloadSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
 import { writeCommsAttentionAlerts } from '../../src/control/comms-attention-alerts.js'
@@ -21,8 +22,8 @@ import { VISITOR_TEXT, withWebsiteChat, type WebsiteChatFixture } from './websit
  * stays inside the boundary the channel draws
  * (docs/plans/2026-10-16-website-chat/api.md → "The public-run boundary"):
  * fenced to the folders the widget lists that are still its team's, told only
- * those folders' names, stopped by the widget's pause and its day of automatic
- * replies, and answering through `sendCommsWebReply`, whose refusal pauses the
+ * those folders' names, stopped only by the widget's pause (never by a count),
+ * and answering through `sendCommsWebReply`, whose refusal pauses the
  * conversation and tells the channel's people once a day.
  */
 
@@ -175,7 +176,7 @@ runDatabaseTest('the knowledge reads stay inside the channel\'s folders, whateve
   })
 })
 
-runDatabaseTest('the widget\'s pause and its spent day stop the wake, with one alert per cause and day', async () => {
+runDatabaseTest('the widget\'s pause stops the wake, with one alert a day; its reply number stops nothing', async () => {
   await withWebsiteChat(async (fixture) => {
     await fixture.setLimits({ autoRepliesPaused: true })
     const first = await fixture.visitorWrites(VISITOR_TEXT.slang)
@@ -185,22 +186,24 @@ runDatabaseTest('the widget\'s pause and its spent day stop the wake, with one a
     assert.deepEqual(await fixture.wake(second), { kind: 'skipped', reason: 'widget_paused' })
     assert.equal(await pausedReason(fixture, second.conversationId), 'limit')
 
+    assert.deepEqual((await widgetAlertJobs(fixture)).map((job) => job.idempotencyKey?.split(':')[3]), ['paused'],
+      'two stopped visitors on a paused widget raise one alert')
+    assert.equal(await fixture.prisma.run.count({ where: { agentId: fixture.agentId } }), 0, 'nobody was woken')
+
+    // The day's number already passed: the next visitor still wakes the agent and is not paused.
     await fixture.setLimits({ autoRepliesPerDay: 2 })
     const today = new Date()
     await fixture.prisma.commsWebsiteChatWidget.update({ where: { endpointId: fixture.endpointId }, data: {
       autoRepliesDay: new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate())),
-      autoRepliesCount: 2,
+      autoRepliesCount: 50,
     } })
     const third = await fixture.visitorWrites(VISITOR_TEXT.misspelled)
-    assert.deepEqual(await fixture.wake(third), { kind: 'skipped', reason: 'widget_day_spent' })
-    const jobs = await widgetAlertJobs(fixture)
-    assert.deepEqual(jobs.map((job) => job.idempotencyKey?.split(':')[3]).sort(), ['day-spent', 'paused'],
-      'two stopped visitors on a paused widget raise one alert, and the spent day one more')
-    assert.equal(await fixture.prisma.run.count({ where: { agentId: fixture.agentId } }), 0, 'nobody was woken')
+    assert.deepEqual(await fixture.wake(third), { kind: 'started' })
+    assert.equal(await pausedReason(fixture, third.conversationId), null)
   })
 })
 
-runDatabaseTest('clients_reply on a website chat sends through the store, and its spent day pauses once', async () => {
+runDatabaseTest('clients_reply keeps sending past the day\'s number, and its managers are told once', async () => {
   await withWebsiteChat(async (fixture) => {
     const { prisma } = fixture
     const visit = await fixture.visitorWrites(VISITOR_TEXT.czech)
@@ -249,27 +252,26 @@ runDatabaseTest('clients_reply on a website chat sends through the store, and it
     const widget = await prisma.commsWebsiteChatWidget.findUniqueOrThrow({ where: { endpointId: fixture.endpointId } })
     assert.equal(widget.autoRepliesCount, 1)
 
-    // The day's last automatic reply was that one.
-    await fixture.setLimits({ autoRepliesPerDay: 1 })
-    await assert.rejects(runClientsReplyTool(call(), { replyToken: await replyToken(), text: 'Ještě něco?' }),
-      (error: unknown) => error instanceof Error && error.message === 'This website chat has used all of today\'s '
-        + 'automatic replies, so nothing was sent. A person has been told. Do not reply.')
-    assert.equal(await pausedReason(fixture, visit.conversationId), 'limit')
+    assert.equal((await widgetAlertJobs(fixture)).length, 0, 'below the number nobody is told')
 
-    // A second visitor the same day is stopped at the wake: paused, and nobody is told twice.
-    const next = await fixture.visitorWrites(VISITOR_TEXT.injection)
-    assert.deepEqual(await fixture.wake(next), { kind: 'skipped', reason: 'widget_day_spent' })
-    assert.equal(await pausedReason(fixture, next.conversationId), 'limit')
+    // Replies go on past the number: the one that reaches it and the one after both send.
+    await fixture.setLimits({ autoRepliesPerDay: 2 })
+    for (const text of ['Ještě něco?', 'Rádi pomůžeme.']) {
+      const next = await runClientsReplyTool(call(), { replyToken: await replyToken(), text })
+      assert.equal(next.outputPreview, 'Sent to the customer.')
+    }
+    assert.equal(await pausedReason(fixture, visit.conversationId), null)
+    assert.equal((await prisma.commsWebsiteChatWidget.findUniqueOrThrow({
+      where: { endpointId: fixture.endpointId } })).autoRepliesCount, 3)
     const jobs = await widgetAlertJobs(fixture)
-    assert.equal(jobs.length, 1, 'one alert for the widget\'s day, across both refusals')
+    assert.equal(jobs.length, 1, 'one alert for the widget\'s day')
     const written = await writeCommsAttentionAlerts(prisma,
       CommsAttentionAlertJobPayloadSchema.parse(jobs[0]!.payload))
     assert.deepEqual([written?.written, written?.cause.recipientUserIds], [1, [fixture.managerId]],
       'the channel\'s manager is told')
-    assert.equal(await prisma.userAlert.count({ where: { organizationId: fixture.organizationId,
-      kind: 'clients_attention' } }), 1)
-    assert.equal(await prisma.commsWebsiteChatEvent.count({ where: { conversationId: visit.conversationId } }), 2,
-      'a refused reply writes no event')
+    assert.equal(await prisma.userAlert.count({ where: visibleUserAlertWhere({
+      organizationId: fixture.organizationId, userId: fixture.managerId,
+    }) }), 1, 'the bell shows it')
   })
 })
 

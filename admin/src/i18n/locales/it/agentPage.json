@@ -55,7 +55,7 @@
       "noInstructions": "Nessuna istruzione",
       "folders": "Risponde da: {{folders}}",
       "noFolders": "Nessuna cartella da cui rispondere",
-      "dailyLimit": "Oggi {{today}} di {{limit}} risposte automatiche",
+      "repliesToday": "Oggi {{today}} risposte automatiche · avviso ai gestori a {{limit}}",
       "paused": "Risposte automatiche in pausa",
       "visitorRule": "Quando risponde ai visitatori del sito, questo agente può usare solo le cartelle di risposta scelte e gli strumenti per rispondere ai clienti.",
       "disconnected": "Questo canale è scollegato.",

@@ -55,7 +55,7 @@
       "noInstructions": "No instructions",
       "folders": "Answers from: {{folders}}",
       "noFolders": "No folders to answer from",
-      "dailyLimit": "{{today}} of {{limit}} automatic replies today",
+      "repliesToday": "{{today}} automatic replies today · managers told at {{limit}}",
       "paused": "Automatic replies paused",
       "visitorRule": "When answering website visitors, this agent can use only the selected answer folders and the customer-reply tools.",
       "disconnected": "This channel is disconnected.",

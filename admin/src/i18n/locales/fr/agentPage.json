@@ -55,7 +55,7 @@
       "noInstructions": "Aucune instruction",
       "folders": "Répond depuis : {{folders}}",
       "noFolders": "Aucun dossier pour répondre",
-      "dailyLimit": "{{today}} sur {{limit}} réponses automatiques aujourd’hui",
+      "repliesToday": "{{today}} réponses automatiques aujourd’hui · gestionnaires prévenus à {{limit}}",
       "paused": "Réponses automatiques en pause",
       "visitorRule": "Quand il répond aux visiteurs du site, cet agent ne peut utiliser que les dossiers de réponses choisis et les outils de réponse aux clients.",
       "disconnected": "Ce canal est déconnecté.",

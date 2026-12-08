@@ -146,7 +146,7 @@ It never runs for an import or a replay. `executeCommsMessageScreening`
 
 Before anything is asked, the job skips a message no automatic reply can
 follow: the channel's agent is not on **Replies automatically**, or its
-website chat is paused or has spent its day (`websiteChatAutoReplyBlock`).
+website chat's automatic replies are paused (`websiteChatAutoRepliesPaused`).
 The row ends `unavailable` with `skipped_no_automatic_reply`. Then it claims
 the screening by counting the attempt. Every other message is screened: no
 count per channel or day skips one, so a busy channel's automatic replies keep

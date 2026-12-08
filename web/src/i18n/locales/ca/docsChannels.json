@@ -49,7 +49,7 @@
       "Obriu <strong>Idiomes i traduccions</strong>. Trieu <strong>A Nessie</strong> per introduir traduccions per idioma, incloses les etiquetes i els missatges del formulari, o <strong>Al meu lloc web</strong> per assignar les claus existents. L’exemple de connexió explica al desenvolupador com connectar el traductor del lloc. L’idioma automàtic segueix primer la pàgina i després el navegador; les traduccions que falten utilitzen l’idioma de reserva o el text integrat.",
       "A <strong>Abans que escriguin</strong>, decideix si demanes un nom i un correu electrònic, i si els visitants han d'acceptar les teves condicions.",
       "A <strong>Qui respon</strong>, afegeix les persones que contesten, tria l'agent que respon els visitants i, sota <strong>Respon des d'aquestes carpetes</strong>, les carpetes de Documents des de les quals pot respondre. Allà també es fixen les instruccions de l'agent per a aquest xat. Sense cap carpeta, cada xat va a l'equip.",
-      "A <strong>Mantén-lo segur</strong>, afegeix la teva web sota <strong>Llocs web permesos</strong> i defineix quantes respostes automàtiques al dia pot enviar.",
+      "A <strong>Mantén-lo segur</strong>, afegeix la teva web sota <strong>Llocs web permesos</strong> i defineix a partir de quantes respostes automàtiques al dia s’avisa els gestors del xat. L’agent continua responent.",
       "A <strong>Posa-ho a la teva web</strong>, prem <strong>Copia el codi</strong> i enganxa la línia a la teva web, just abans de l'etiqueta de tancament del body."
     ],
     "after": [
