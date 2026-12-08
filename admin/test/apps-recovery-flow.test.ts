@@ -356,3 +356,142 @@ test('AppAudienceDialog initializes and submits edited accountLabel', async () =
     restoreDom()
   }
 })
+
+test('non-admin member reconnecting shared key app cannot toggle Shared, and Cancel during OAuth reconnect closes without looping', async () => {
+  const keyApp: AppSummaryRecord = {
+    ...app,
+    authMethod: 'api_key',
+    connectionCount: 1,
+    state: 'connecting',
+  }
+  const teamConnection: AppConnectionSummaryRecord = {
+    ...connection,
+    canDisconnect: false,
+    canReconnect: true,
+    displayName: 'Everyone in this team',
+    errorMessage: null,
+    scopeId: '55555555-5555-4555-8555-555555555555',
+    scopeType: 'team',
+    status: 'connecting',
+  }
+
+  let closed = false
+  let postCount = 0
+  const keyClient = {
+    delete: async () => undefined,
+    get: async () => [],
+    patch: async () => undefined,
+    post: async () => {
+      postCount += 1
+      return { connectionId: teamConnection.id, status: 'needs_secret' }
+    },
+    put: async () => undefined,
+  } as unknown as ApiClient
+  const keyQc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const container = dom.window.document.createElement('div')
+  dom.window.document.body.appendChild(container)
+  const root = createRoot(container)
+  try {
+    await act(async () => {
+      root.render(
+        h(
+          QueryClientProvider,
+          { client: keyQc },
+          h(
+            ApiClientProvider,
+            { client: keyClient },
+            h(AppConnectDialog, {
+              app: keyApp,
+              onClose: () => { closed = true },
+              open: true,
+              reconnectConnection: teamConnection,
+            }),
+          ),
+        ),
+      )
+    })
+    await settle()
+
+    const addKeyBtn = [...dom.window.document.querySelectorAll('button')]
+      .find((btn) => btn.className.includes('admin-button-secondary') && btn.className.includes('admin-button-compact'))
+    assert.ok(addKeyBtn, 'expected button to open key entry dialog')
+    await act(async () => { addKeyBtn.click() })
+    await settle()
+
+    assert.equal(dom.window.document.querySelector('[data-testid="app-key-shared"]'), null)
+    assert.equal(closed, false)
+    assert.equal(postCount, 1)
+  } finally {
+    await act(async () => root.unmount())
+    container.remove()
+    keyQc.clear()
+  }
+
+  let oauthClosed = false
+  let oauthReconnectCalls = 0
+  const oauthClient = {
+    delete: async () => undefined,
+    get: async () => [],
+    patch: async () => undefined,
+    post: async () => {
+      oauthReconnectCalls += 1
+      return {
+        authorizationUrl: 'https://example.test/oauth/authorize',
+        connectionId: teamConnection.id,
+        status: 'authorize',
+      }
+    },
+    put: async () => undefined,
+  } as unknown as ApiClient
+  const oauthQc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const oauthContainer = dom.window.document.createElement('div')
+  dom.window.document.body.appendChild(oauthContainer)
+  const oauthRoot = createRoot(oauthContainer)
+  const origOpen = dom.window.open
+  dom.window.open = (() => ({
+    close: () => undefined,
+    closed: false,
+    focus: () => undefined,
+  })) as unknown as typeof dom.window.open
+  try {
+    let dialogOpen = true
+    const renderOAuth = () =>
+      h(
+        QueryClientProvider,
+        { client: oauthQc },
+        h(
+          ApiClientProvider,
+          { client: oauthClient },
+          h(AppConnectDialog, {
+            app,
+            onClose: () => {
+              oauthClosed = true
+              dialogOpen = false
+            },
+            open: dialogOpen,
+            reconnectConnection: teamConnection,
+          }),
+        ),
+      )
+    await act(async () => { oauthRoot.render(renderOAuth()) })
+    await settle()
+    assert.equal(oauthReconnectCalls, 1)
+
+    const cancelLinkBtn = [...dom.window.document.querySelectorAll('button')]
+      .find((btn) => btn.className.includes('underline') && btn.textContent?.includes('Cancel'))
+    assert.ok(cancelLinkBtn, 'expected inline Cancel button during awaiting_authorization')
+    await act(async () => {
+      cancelLinkBtn.click()
+      oauthRoot.render(renderOAuth())
+    })
+    await settle()
+
+    assert.equal(oauthClosed, true)
+    assert.equal(oauthReconnectCalls, 1, 'Cancel must close rather than restarting reconnect')
+  } finally {
+    dom.window.open = origOpen
+    await act(async () => oauthRoot.unmount())
+    oauthContainer.remove()
+    oauthQc.clear()
+  }
+})

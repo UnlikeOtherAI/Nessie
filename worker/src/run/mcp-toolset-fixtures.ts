@@ -28,6 +28,7 @@ export type RowSeed = {
   description?: string
   grants?: McpToolGrantSeed[]
   id: string
+  instanceCreatedAt?: Date
   inputSchema?: Record<string, unknown>
   /** The connection's own transport config (a first-party connection's organisation). */
   instanceTransportConfig?: unknown
@@ -128,6 +129,7 @@ export const makeMcpPrisma = (
           mcpInstance: {
             accountLabel: row.accountLabel ?? null,
             catalogEntryId: row.catalogEntryId,
+            createdAt: row.instanceCreatedAt ?? new Date(0),
             fullToolset: row.fullToolset ?? false,
             credentialRef: row.credentialRef ?? null,
             scopeType: row.scopeType,

@@ -20,7 +20,9 @@ import type { McpCatalogEntryRow } from '../src/index.js'
 import {
   MEMBER,
   ORG,
+  OTHER,
   PROJECT,
+  TEAM,
   catalogEntry,
   instanceRow,
   makeAppConnectStub,
@@ -250,17 +252,19 @@ test('connecting without connectionId creates a new account even when one exists
   const existing = instanceRow({ id: 'instance-shared', scopeType: 'organization', scopeId: ORG })
   const { ctx, created } = makeAppConnectStub({ instanceAtScope: existing, instance: existing, role: 'owner' })
   const resolved = await resolveConnection(ctx, 'entry-1', 'organization', ORG)
-  assert.equal(resolved.id, 'instance-new')
+  assert.equal(resolved.instance.id, 'instance-new')
+  assert.equal(resolved.created, true)
   assert.equal(created.length, 1)
 })
 
-test('connecting with connectionId continues that existing account and rejects an unknown id', async () => {
+test('connecting with connectionId continues that existing account and rejects unknown, cross-app, cross-org, or unauthorized ids', async () => {
   const existing = instanceRow({ id: 'instance-existing', scopeType: 'user', scopeId: MEMBER })
   const returning = makeAppConnectStub({ instance: existing })
   const resolved = await resolveConnection(
     returning.ctx, 'entry-1', 'user', MEMBER, undefined, '', undefined, existing.id,
   )
-  assert.equal(resolved.id, existing.id)
+  assert.equal(resolved.instance.id, existing.id)
+  assert.equal(resolved.created, false)
   assert.equal(returning.created.length, 0)
 
   const missing = makeAppConnectStub({ instance: null })
@@ -270,12 +274,44 @@ test('connecting with connectionId continues that existing account and rejects a
       error instanceof AppConnectError
       && error.code === APP_CONNECT_ERROR_CODES.CONNECTION_NOT_FOUND,
   )
+
+  const otherEntry = makeAppConnectStub({ instance: instanceRow({ id: existing.id, catalogEntryId: 'other-entry' }) })
+  await assert.rejects(
+    resolveConnection(otherEntry.ctx, 'entry-1', 'user', MEMBER, undefined, '', undefined, existing.id),
+    (error: unknown) =>
+      error instanceof AppConnectError
+      && error.code === APP_CONNECT_ERROR_CODES.CONNECTION_NOT_FOUND,
+  )
+
+  const otherOrg = makeAppConnectStub({ instance: instanceRow({ id: existing.id, organizationId: 'other-org' }) })
+  await assert.rejects(
+    resolveConnection(otherOrg.ctx, 'entry-1', 'user', MEMBER, undefined, '', undefined, existing.id),
+    (error: unknown) =>
+      error instanceof AppConnectError
+      && error.code === APP_CONNECT_ERROR_CODES.CONNECTION_NOT_FOUND,
+  )
+
+  const otherUser = makeAppConnectStub({ instance: instanceRow({ scopeType: 'user', scopeId: OTHER }), actorId: MEMBER })
+  await assert.rejects(
+    resolveConnection(otherUser.ctx, 'entry-1', 'user', MEMBER, undefined, '', undefined, 'instance-1'),
+    (error: unknown) =>
+      error instanceof AppConnectError
+      && error.code === APP_CONNECT_ERROR_CODES.CONNECT_FORBIDDEN,
+  )
+
+  const otherTeam = makeAppConnectStub({ instance: instanceRow({ scopeType: 'team', scopeId: 'other-team' }), role: 'member' })
+  await assert.rejects(
+    resolveConnection(otherTeam.ctx, 'entry-1', 'team', TEAM, undefined, '', undefined, 'instance-1'),
+    (error: unknown) =>
+      error instanceof AppConnectError
+      && error.code === APP_CONNECT_ERROR_CODES.CONNECT_FORBIDDEN,
+  )
 })
 
 test('any catalogue app accepts an accountLabel without a hardcoded allowlist', async () => {
   const { ctx, created } = makeAppConnectStub({ instanceAtScope: null })
   const resolved = await resolveConnection(ctx, 'entry-1', 'user', MEMBER, undefined, 'Billing Sandbox')
-  assert.equal(resolved.id, 'instance-new')
+  assert.equal(resolved.instance.id, 'instance-new')
   assert.equal(created.length, 1)
   assert.equal(created[0]?.accountLabel, 'Billing Sandbox')
 })
@@ -305,7 +341,7 @@ test('a member cannot install a project connection by naming a stale project id'
 test('a member installs their own connection at their own user scope', async () => {
   const { ctx, created } = makeAppConnectStub({ instanceAtScope: null })
   const resolved = await resolveConnection(ctx, 'entry-1', 'user', MEMBER)
-  assert.equal(resolved.id, 'instance-new')
+  assert.equal(resolved.instance.id, 'instance-new')
   assert.equal(created.length, 1)
   assert.equal(created[0]?.scopeId, MEMBER)
 })
@@ -318,7 +354,7 @@ test('a withdrawn catalog entry refuses new accounts but preserves continuing an
   const existing = instanceRow()
   const returning = makeAppConnectStub({ entry, instanceAtScope: existing, instance: existing })
   assert.equal(
-    (await resolveConnection(returning.ctx, entry.id, 'user', MEMBER, undefined, '', undefined, existing.id)).id,
+    (await resolveConnection(returning.ctx, entry.id, 'user', MEMBER, undefined, '', undefined, existing.id)).instance.id,
     existing.id,
   )
   assert.equal(returning.created.length, 0)

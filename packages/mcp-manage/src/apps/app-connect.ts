@@ -309,13 +309,13 @@ export const runConnectHandshake = async (
 export const resolveConnection = async (
   ctx: AppConnectContext,
   catalogEntryId: string,
-  scopeType: McpServerScopeType,
-  scopeId: string,
+  scopeType?: McpServerScopeType,
+  scopeId?: string,
   entry?: { defaultTransportConfig: unknown },
   accountLabel = '',
   customAudience?: ConnectAppInput['customAudience'],
   connectionId?: string,
-): Promise<McpInstanceRow> => {
+): Promise<{ instance: McpInstanceRow; created: boolean }> => {
   const remote = remoteAddressConfigOf(entry?.defaultTransportConfig)
   const organizationId = ctx.actorContext.tenant.organizationId
   const admitExisting = async (existing: McpInstanceRow) => {
@@ -339,16 +339,27 @@ export const resolveConnection = async (
     const existing = await ctx.prisma.mcpServerInstance.findFirst({
       where: { id: connectionId, organizationId, catalogEntryId },
     })
-    if (!existing || existing.id !== connectionId || existing.catalogEntryId !== catalogEntryId) {
+    if (
+      !existing
+      || existing.id !== connectionId
+      || existing.organizationId !== organizationId
+      || existing.catalogEntryId !== catalogEntryId
+    ) {
       connectionNotFound()
     }
-    return admitExisting(existing)
+    return { instance: await admitExisting(existing), created: false }
+  }
+  if (!scopeType || !scopeId) {
+    throw new AppConnectError(
+      APP_CONNECT_ERROR_CODES.SERVER_INVALID,
+      'scopeType and scopeId are required when creating a new connection.',
+    )
   }
   if (scopeType !== 'custom' && !(await canManageAppConnectionScope(ctx, scopeType, scopeId))) {
     forbidden('You do not have permission to connect apps at this scope')
   }
   try {
-    return await createInstance(ctx.prisma, ctx.actorContext, {
+    const created = await createInstance(ctx.prisma, ctx.actorContext, {
       catalogEntryId,
       scopeType,
       scopeId,
@@ -360,6 +371,7 @@ export const resolveConnection = async (
       ...(remote
         ? { connectionFields: ctx.oauth.connectionFields, urlSafety: { resolveHost: ctx.oauth.resolveHost } } : {}),
     })
+    return { instance: created, created: true }
   } catch (error) {
     // The transport guard quotes the address it refused. Every other install
     // refusal (locked, integration-managed) names a label or a caller-supplied id
@@ -400,15 +412,30 @@ export const connectApp = async (
       `${app.displayName} connects on its own page in Nessie.`)
   }
 
-  const instance = await resolveConnection(
+  const { instance, created } = await resolveConnection(
     ctx, entry.id, input.scopeType, input.scopeId, entry, input.accountLabel, input.customAudience,
     input.connectionId,
   )
-  return { app, outcome: await runConnectHandshake(ctx, entry, instance, {
-    // Connect is an explicit request to sign in, including when continuing an
-    // existing OAuth connection. Refresh capabilities owns the ordinary probe.
-    reauthorize: entry.authMethod === 'oauth2',
-  }) }
+  try {
+    return {
+      app,
+      scope: { scopeType: instance.scopeType, scopeId: instance.scopeId },
+      outcome: await runConnectHandshake(ctx, entry, instance, {
+        // Connect is an explicit request to sign in, including when continuing an
+        // existing OAuth connection. Refresh capabilities owns the ordinary probe.
+        reauthorize: entry.authMethod === 'oauth2',
+      }),
+    }
+  } catch (error) {
+    if (created) {
+      try {
+        await deleteInstance(ctx.prisma, ctx.actorContext.tenant.organizationId, instance.id)
+      } catch {
+        // Keep the original handshake failure intact if cleanup fails.
+      }
+    }
+    throw error
+  }
 }
 
 // ─── One connected account ──────────────────────────────────────────────────

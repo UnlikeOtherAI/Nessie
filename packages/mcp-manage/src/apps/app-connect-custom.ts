@@ -2,6 +2,7 @@ import { discoverMcpEndpoint } from '../discovery.js'
 import { libraryEntryToCatalogInput, type McpLibraryEntry } from '../library.js'
 import type { McpCatalogEntryRow } from '../mcp-catalog.js'
 import { createCatalogEntry } from '../mcp-catalog-create.js'
+import { MCP_CATALOG_ERROR_CODES, McpCatalogError } from '../mcp-catalog-errors.js'
 import { normalizeEndpoint } from '../registry/registry-mapper.js'
 
 import {
@@ -51,33 +52,31 @@ const customAppLabel = (endpoint: string, name?: string): string => {
   }
 }
 
-const isDuplicateNameError = (error: unknown): boolean =>
-  typeof error === 'object'
-  && error !== null
-  && 'code' in error
-  && (error as { code?: unknown }).code === 'MCP_CATALOG_ENTRY_DUPLICATE_NAME'
+const MAX_APP_MACHINE_NAME_LENGTH = 64
 
-/**
- * One server is one app, even here: pasting the same address again under the
- * same name resolves to the app already added — by this person, or shared with
- * the organisation by a colleague — not a rival row beside it. A
- * same-name-different-server clash when the person chose a name explicitly is
- * a genuine collision; when the name came from the host, suffix it so adding a
- * second endpoint on the same host never fails.
- */
-const resolveCustomCatalogEntry = async (
+const isDuplicateNameError = (error: unknown): boolean =>
+  error instanceof McpCatalogError && error.code === MCP_CATALOG_ERROR_CODES.DUPLICATE_NAME
+
+const machineNameForAttempt = (base: string, attempt: number): string => {
+  if (attempt === 1) return base
+  const suffix = `-${attempt}`
+  const head = base.slice(0, Math.max(1, MAX_APP_MACHINE_NAME_LENGTH - suffix.length)).replace(/-+$/g, '')
+  return `${head || 'app'}${suffix}`
+}
+
+const entryMatchesEndpoint = (entry: McpCatalogEntryRow, endpoint: string): boolean => {
+  const config = entry.defaultTransportConfig as { url?: unknown } | null
+  const url = typeof config?.url === 'string' ? config.url : null
+  return Boolean(url && (normalizeEndpoint(url) ?? url) === endpoint)
+}
+
+const findCustomEntryByName = async (
   ctx: AppConnectContext,
-  input: {
-    endpoint: string
-    label: string
-    machineName: string
-    transport: 'http' | 'sse'
-    authMethod: McpLibraryEntry['authMethod']
-  },
-): Promise<McpCatalogEntryRow> => {
-  const existing = await ctx.prisma.mcpCatalogEntry.findFirst({
+  machineName: string,
+): Promise<McpCatalogEntryRow | null> =>
+  ctx.prisma.mcpCatalogEntry.findFirst({
     where: {
-      name: input.machineName,
+      name: machineName,
       organizationId: ctx.actorContext.tenant.organizationId,
       OR: [
         { ownerUserId: ctx.actorContext.actor.actorId },
@@ -86,12 +85,26 @@ const resolveCustomCatalogEntry = async (
     },
     orderBy: { createdAt: 'asc' },
   })
-  if (existing) {
-    const config = existing.defaultTransportConfig as { url?: unknown } | null
-    const url = typeof config?.url === 'string' ? config.url : null
-    if (url && (normalizeEndpoint(url) ?? url) === input.endpoint) return existing
-  }
 
+/**
+ * One server is one app, even here: pasting the same address again under the
+ * same name resolves to the app already added — by this person, or shared with
+ * the organisation by a colleague — not a rival row beside it. A
+ * same-name-different-server clash when the person chose a name explicitly is
+ * a genuine collision; when the name came from the host, skip occupied suffixes
+ * immediately and re-check on a concurrent write race so adding a second
+ * endpoint on the same host never fails or duplicates a concurrent add.
+ */
+const createCustomCatalogEntry = async (
+  ctx: AppConnectContext,
+  input: {
+    endpoint: string
+    label: string
+    machineName: string
+    transport: 'http' | 'sse'
+    authMethod: McpLibraryEntry['authMethod']
+  },
+): Promise<McpCatalogEntryRow> =>
   // `libraryEntryToCatalogInput` owns how an auth method becomes an auth
   // config — `api_key` gets its header, `oauth2` stays client-less so
   // endpoints and a client are discovered at connect time. A custom server is
@@ -99,7 +112,7 @@ const resolveCustomCatalogEntry = async (
   // Published, matching `POST /api/mcp/library/import`, so an app added here
   // and one imported from the Library tab are the same kind of row — and, as
   // publishing shares it, the whole organisation sees it on `/admin/apps`.
-  return createCatalogEntry(
+  createCatalogEntry(
     ctx.prisma,
     ctx.actorContext,
     libraryEntryToCatalogInput({
@@ -117,7 +130,6 @@ const resolveCustomCatalogEntry = async (
     }),
     { publish: true, appSource: 'custom' },
   )
-}
 
 export const addCustomApp = async (
   ctx: AppConnectContext,
@@ -147,11 +159,16 @@ export const addCustomApp = async (
   }
 
   const maxAttempts = explicitName ? 1 : 20
-  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+  for (let attempt = 1; ; attempt += 1) {
     const label = attempt === 1 ? baseLabel : `${baseLabel} (${attempt})`
-    const machineName = attempt === 1 ? baseMachineName : `${baseMachineName}-${attempt}`
+    const machineName = machineNameForAttempt(baseMachineName, attempt)
+    const existing = await findCustomEntryByName(ctx, machineName)
+    if (existing) {
+      if (entryMatchesEndpoint(existing, endpoint)) return { app: existing }
+      if (!explicitName && attempt < maxAttempts) continue
+    }
     try {
-      const entry = await resolveCustomCatalogEntry(ctx, {
+      const entry = await createCustomCatalogEntry(ctx, {
         endpoint,
         label,
         machineName,
@@ -160,9 +177,12 @@ export const addCustomApp = async (
       })
       return { app: entry }
     } catch (error) {
-      if (attempt < maxAttempts && isDuplicateNameError(error)) continue
+      if (isDuplicateNameError(error)) {
+        const raced = await findCustomEntryByName(ctx, machineName)
+        if (raced && entryMatchesEndpoint(raced, endpoint)) return { app: raced }
+        if (attempt < maxAttempts) continue
+      }
       throw error
     }
   }
-  throw new AppConnectError(APP_CONNECT_ERROR_CODES.SERVER_INVALID, 'Give this app a name we can address it by.')
 }

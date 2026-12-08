@@ -384,7 +384,7 @@ export const createInstance = async (
     if (isUniqueViolation(error)) {
       throw new McpInstanceError(
         MCP_INSTANCE_ERROR_CODES.DUPLICATE_SCOPE,
-        'An MCP server is already installed for this catalog entry at this scope',
+        'An MCP server instance with this id already exists',
       )
     }
     throw error

@@ -1,6 +1,11 @@
 import { resolveConnectionForRun } from '@nessie/browser-cloud'
 import { mcpInstanceReachWhere } from '@nessie/db'
-import { presentAppConnection, resolveMcpUserAccess, storeCatalogWhere } from '@nessie/mcp-manage'
+import {
+  disambiguateConnectionDisplayNames,
+  presentAppConnection,
+  resolveMcpUserAccess,
+  storeCatalogWhere,
+} from '@nessie/mcp-manage'
 import { CommsEndpointServiceRecordSchema, isAdminActor, type AuthorizedActionContext,
   type CommsEndpointServiceInputBody, type CommsEndpointServiceRecord } from '@nessie/schemas'
 import {
@@ -34,18 +39,48 @@ export const createCommsEndpointServiceAccess = (deps: Pick<RouteDeps,
         ...mcpInstanceReachWhere({ userId: actor.actor.actorId, ...access }),
         catalogEntry: { is: storeCatalogWhere(actor) } },
       select: {
-        id: true, accountLabel: true, scopeType: true, scopeId: true,
+        id: true, accountLabel: true, createdAt: true, scopeType: true, scopeId: true,
         lifecycleState: true, healthLastCheckedAt: true,
         catalogEntry: { select: { id: true, slug: true, label: true, displayName: true } },
       },
     })
-    const contexts = new Map(instances.map((instance) => {
+    const createdAtById = new Map(instances.map((instance) => [instance.id, instance.createdAt]))
+    const byCatalog = new Map<string, Array<{
+      id: string
+      displayName: string
+      appKey: string
+      appName: string
+    }>>()
+    for (const instance of instances) {
       const appName = instance.catalogEntry.displayName ?? instance.catalogEntry.label
       const account = presentAppConnection(instance, appName,
         { canDisconnect: false, canReconnect: false, canRefreshCapabilities: false })
-      return [instance.id, { instanceId: instance.id, appKey: instance.catalogEntry.slug ?? instance.catalogEntry.id,
-        appName, accountName: account.displayName }] as const
-    }))
+      const list = byCatalog.get(instance.catalogEntry.id)
+      const entry = {
+        id: instance.id,
+        displayName: account.displayName,
+        appKey: instance.catalogEntry.slug ?? instance.catalogEntry.id,
+        appName,
+      }
+      if (list) list.push(entry)
+      else byCatalog.set(instance.catalogEntry.id, [entry])
+    }
+    const contexts = new Map<string, {
+      instanceId: string
+      appKey: string
+      appName: string
+      accountName: string
+    }>()
+    for (const group of byCatalog.values()) {
+      for (const item of disambiguateConnectionDisplayNames(group, createdAtById)) {
+        contexts.set(item.id, {
+          instanceId: item.id,
+          appKey: item.appKey,
+          appName: item.appName,
+          accountName: item.displayName,
+        })
+      }
+    }
     return rows.map((row) => row.capability.kind === 'connector'
       ? { ...row, connectorContext: contexts.get(row.capability.instanceId) ?? null } : row)
   }

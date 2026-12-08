@@ -242,7 +242,13 @@ export const AppConnectionsList = ({
           </button>
         ) : null}
       </div>
-      {editingAudience && <AppAudienceDialog connection={editingAudience} onClose={() => setEditingAudience(null)} />}
+      {editingAudience && (
+        <AppAudienceDialog
+          connection={editingAudience}
+          key={editingAudience.id}
+          onClose={() => setEditingAudience(null)}
+        />
+      )}
       <ConfirmDialog
         body={(
           <>

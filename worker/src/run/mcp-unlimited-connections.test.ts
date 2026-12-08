@@ -26,10 +26,12 @@ test('buildMcpToolset and mcpCatalogOperations expose and disambiguate unlimited
     defaultTransportConfig: { transport: 'http', url: 'https://api.githubcopilot.com/mcp' },
   }
   const seeds: RowSeed[] = [
-    { ...base, id: '1', accountLabel: 'Work' },
-    { ...base, id: '2', accountLabel: 'Personal' },
-    { ...base, id: '3' },
-    { ...base, id: '4' },
+    { ...base, id: '1', accountLabel: 'Work', instanceCreatedAt: new Date(1_000) },
+    { ...base, id: '2', accountLabel: 'Personal', instanceCreatedAt: new Date(2_000) },
+    // Older instance has a lexicographically larger id (`z-older` vs `a-newer`):
+    // worker disambiguation must follow createdAt like the Apps UI, not id order.
+    { ...base, id: 'z-older', instanceCreatedAt: new Date(3_000) },
+    { ...base, id: 'a-newer', instanceCreatedAt: new Date(4_000) },
   ].map((row) => ({ ...row, grants: [currentAllowedGrantFor(row)] }))
 
   const toolset = await buildMcpToolset(
@@ -52,18 +54,14 @@ test('buildMcpToolset and mcpCatalogOperations expose and disambiguate unlimited
   const ops = mcpCatalogOperations(toolset)
   assert.equal(ops.length, 4)
   assert.equal(new Set(ops.map((op) => op.groupId)).size, 4)
-  assert.deepEqual(
-    ops.map((op) => op.groupLabel),
-    [
-      'GitHub · Work (team team-1)',
-      'GitHub · Personal (team team-1)',
-      'GitHub (team team-1) #1',
-      'GitHub (team team-1) #2',
-    ],
-  )
-  assert.match(ops[0]!.summary, /^GitHub · Work \(team team-1\):/)
-  assert.match(ops[2]!.summary, /^GitHub \(team team-1\) #1:/)
-  assert.match(ops[3]!.summary, /^GitHub \(team team-1\) #2:/)
+  const opsByGroupId = new Map(ops.map((op) => [op.groupId, op]))
+  assert.equal(opsByGroupId.get('inst-1')?.groupLabel, 'GitHub · Work (team team-1)')
+  assert.equal(opsByGroupId.get('inst-2')?.groupLabel, 'GitHub · Personal (team team-1)')
+  assert.equal(opsByGroupId.get('inst-z-older')?.groupLabel, 'GitHub (team team-1) (1)')
+  assert.equal(opsByGroupId.get('inst-a-newer')?.groupLabel, 'GitHub (team team-1) (2)')
+  assert.match(opsByGroupId.get('inst-1')!.summary, /^GitHub · Work \(team team-1\):/)
+  assert.match(opsByGroupId.get('inst-z-older')!.summary, /^GitHub \(team team-1\) \(1\):/)
+  assert.match(opsByGroupId.get('inst-a-newer')!.summary, /^GitHub \(team team-1\) \(2\):/)
 })
 
 test('connector_install accepts accountLabel, creates multiple instances per scope, and connector_list labels them', async () => {
@@ -138,10 +136,12 @@ test('connector_install accepts accountLabel, creates multiple instances per sco
       findUnique: async () => catalogEntry,
     },
     mcpServerInstance: {
-      findMany: async () => createdInstances.map((inst) => ({
-        ...inst,
-        _count: { toolRegistryEntries: 0 },
-      })),
+      findMany: async (args?: { where?: { id?: { not?: string } } }) => createdInstances
+        .filter((inst) => !args?.where?.id?.not || inst.id !== args.where.id.not)
+        .map((inst) => ({
+          ...inst,
+          _count: { toolRegistryEntries: 0 },
+        })),
       findFirst: async () => null,
       findUnique: async ({ where }: { where: { id: string } }) =>
         createdInstances.find((inst) => inst.id === where.id) ?? null,
@@ -195,7 +195,7 @@ test('connector_install accepts accountLabel, creates multiple instances per sco
     scope: 'team',
     accountLabel: 'x'.repeat(81),
   })
-  assert.equal(invalid.outputPreview, 'Account label must be 1-80 printable characters.')
+  assert.equal(invalid.outputPreview, 'Account label must be up to 80 printable characters.')
   assert.equal(createdInstances.length, 0)
 
   const first = await runConnectorInstallTool(context, {
@@ -204,6 +204,7 @@ test('connector_install accepts accountLabel, creates multiple instances per sco
     accountLabel: 'Billing',
   })
   assert.match(first.outputPreview, /Installed "GitHub" \(Billing\) at team scope/)
+  assert.doesNotMatch(first.outputPreview, /already exist/)
 
   const second = await runConnectorInstallTool(context, {
     catalogEntryId,
@@ -211,6 +212,7 @@ test('connector_install accepts accountLabel, creates multiple instances per sco
     accountLabel: 'Support',
   })
   assert.match(second.outputPreview, /Installed "GitHub" \(Support\) at team scope/)
+  assert.match(second.outputPreview, /1 other GitHub connection\(s\) already exist at this scope \(Billing/)
   assert.equal(createdInstances.length, 2)
 
   const listed = await runConnectorListTool(context)

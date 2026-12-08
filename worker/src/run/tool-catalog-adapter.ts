@@ -141,21 +141,30 @@ export const mcpCatalogOperations = (toolset: McpToolset): CatalogOperation[] =>
     entry.accountLabel
       ? `${entry.connectorLabel} · ${entry.accountLabel} (${entry.scopeType} ${entry.scopeId})`
       : `${entry.connectorLabel} (${entry.scopeType} ${entry.scopeId})`
-  const instancesByBaseLabel = new Map<string, string[]>()
+  const instancesByBaseLabel = new Map<string, Map<string, number>>()
   for (const entry of connected) {
     const base = baseLabelFor(entry)
-    const ids = instancesByBaseLabel.get(base)
-    if (!ids) instancesByBaseLabel.set(base, [entry.instanceId])
-    else if (!ids.includes(entry.instanceId)) ids.push(entry.instanceId)
+    let instances = instancesByBaseLabel.get(base)
+    if (!instances) {
+      instances = new Map()
+      instancesByBaseLabel.set(base, instances)
+    }
+    if (!instances.has(entry.instanceId)) {
+      instances.set(entry.instanceId, entry.instanceCreatedAt?.getTime() ?? 0)
+    }
   }
   const groupLabelByInstance = new Map<string, string>()
-  for (const [base, ids] of instancesByBaseLabel) {
-    if (ids.length === 1) {
-      groupLabelByInstance.set(ids[0]!, base)
+  for (const [base, instances] of instancesByBaseLabel) {
+    if (instances.size === 1) {
+      const [onlyId] = instances.keys()
+      if (onlyId) groupLabelByInstance.set(onlyId, base)
     } else {
-      ;[...ids].sort((left, right) => left.localeCompare(right)).forEach((id, index) => {
-        groupLabelByInstance.set(id, `${base} #${index + 1}`)
-      })
+      ;[...instances.entries()]
+        .sort(([leftId, leftAt], [rightId, rightAt]) =>
+          (leftAt !== rightAt ? leftAt - rightAt : leftId.localeCompare(rightId)))
+        .forEach(([id], index) => {
+          groupLabelByInstance.set(id, `${base} (${index + 1})`)
+        })
     }
   }
   return [

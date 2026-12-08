@@ -54,7 +54,9 @@ const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
       { onError: (cause) => setError(formErrorMessage(cause, appText('manage.reviewSaveFailed'))) },
     )
   }
-  const firstInstance = waiting[0]?.mcpInstanceId
+  const waitingInstanceIds = [...new Set(
+    waiting.map((tool) => tool.mcpInstanceId).filter((id): id is string => Boolean(id)),
+  )]
 
   return (
     <div className="grid gap-3" data-testid="app-review-capabilities">
@@ -92,11 +94,15 @@ const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
         >
           {appText('manage.keepOff')}
         </button>
-        {firstInstance ? (
-          <Link className={`${linkClass} text-sm`} to={mcpInstanceToolsPath(firstInstance)}>
+        {waitingInstanceIds.length === 1 ? (
+          <Link className={`${linkClass} text-sm`} to={mcpInstanceToolsPath(waitingInstanceIds[0]!)}>
             {appText('manage.reviewOneByOne')}
           </Link>
-        ) : null}
+        ) : waitingInstanceIds.map((instanceId) => (
+          <Link className={`${linkClass} text-sm`} key={instanceId} to={mcpInstanceToolsPath(instanceId)}>
+            {`${appText('manage.reviewOneByOne')} · ${connectionNameById.get(instanceId) ?? instanceId}`}
+          </Link>
+        ))}
       </div>
     </div>
   )

@@ -109,7 +109,7 @@ test('an existing connectionId is reached only by naming its own address, while 
   )
   stub.ctx.oauth.connectionFields = acme
   assert.equal(
-    (await resolveConnection(stub.ctx, 'entry-1', 'team', TEAM, templated(), '', undefined, existing.id)).id,
+    (await resolveConnection(stub.ctx, 'entry-1', 'team', TEAM, templated(), '', undefined, existing.id)).instance.id,
     existing.id,
   )
   assert.equal(stub.created.length, 0)
@@ -119,7 +119,7 @@ test('an existing connectionId is reached only by naming its own address, while 
   second.ctx.oauth.resolveHost = publicDns
   second.ctx.oauth.connectionFields = { ...acme, instance: 'globex' }
   const created = await resolveConnection(second.ctx, 'entry-1', 'team', TEAM, templated())
-  assert.equal(created.id, 'instance-new')
+  assert.equal(created.instance.id, 'instance-new')
   assert.equal(second.created.length, 1)
   assert.deepEqual(second.created[0]?.transportConfig, { transport: 'http', url: otherUrl })
 })

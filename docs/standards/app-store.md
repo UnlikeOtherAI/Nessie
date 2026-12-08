@@ -412,7 +412,14 @@ Facts not restated there:
   the same scope), with an optional `accountLabel` for any app; identical
   display names in one app receive stable creation-ordered ordinals without
   leaking endpoint URLs. `POST /api/apps/:slug/connect` creates a new connection
-  row unless `connectionId` is provided to continue an existing connection.
+  row (and rolls back that new row if the initial handshake fails) unless
+  `connectionId` is provided to continue an existing connection; when
+  `connectionId` is provided, body `scopeType`, `customAudience`, and
+  `accountLabel` are ignored and the persisted instance scope is audited.
+  `PUT /api/app-connections/:id/audience` accepts an optional `accountLabel`
+  (`""` clears it) and preserves `requiresExplicitToolGrant` on a label-only
+  rename. Host-derived custom apps auto-suffix (`(2)`, etc., within the 64-char
+  machine-name limit) if a different endpoint already uses that host name.
   `POST /api/app-connections/:id/reconnect` reauthorizes an existing row without
   creating another, or probes a newly saved secret when called with
   `{ verify: true }`. A typed provider 401 during an ordinary probe likewise

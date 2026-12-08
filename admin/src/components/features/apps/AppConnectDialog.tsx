@@ -247,7 +247,10 @@ export const AppConnectDialog = ({
             <ConnectProgress
               appName={app.displayName}
               onAddSecret={setSecretConnectionId}
-              onDismiss={connect.dismiss}
+              onDismiss={reconnectConnection ? handleClose : () => {
+                customId.current = null
+                connect.dismiss()
+              }}
               onFollowAuthorization={connect.followAuthorizationLink}
               onReopenAuthorization={connect.reopenAuthorization}
               onRetry={connect.retry}
@@ -269,7 +272,8 @@ export const AppConnectDialog = ({
       </Dialog>
       <AppSecretDialog
         app={app}
-        canShare={canShareAppConnectionKey(app.authMethod, effectiveSecretScope)}
+        canShare={(!reconnectConnection || reconnectConnection.canDisconnect)
+          && canShareAppConnectionKey(app.authMethod, effectiveSecretScope)}
         connectionId={secretConnectionId}
         // The address the connection was made with is asked again beside the key, already filled.
         initialFieldValues={app.fieldsBeforeConnect ? fieldValues : undefined}

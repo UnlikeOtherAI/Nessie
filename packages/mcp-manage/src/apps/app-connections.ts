@@ -28,9 +28,9 @@ export type AppConnectionInstance = {
 }
 
 /**
- * Who an install reaches, in the product's own words ("Who can use it"). An
- * instance carries no name of its own yet, and the scope is the fact that
- * actually distinguishes two accounts of the same app today.
+ * Who an install reaches, in the product's own words ("Who can use it"). Joined
+ * with any optional `accountLabel` (and disambiguated by ordinal when multiple
+ * connections share the same display name).
  */
 const SCOPE_LABELS: Record<McpServerScopeType, string> = {
   custom: 'Selected people and projects',

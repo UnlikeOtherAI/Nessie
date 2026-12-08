@@ -160,7 +160,7 @@ export const runConnectorInstallTool = async (
   if (accountLabel.length > 80 || /[\x00-\x1f\x7f]/.test(accountLabel)) {
     return {
       inputSummary: `scope=${scopeType}`,
-      outputPreview: 'Account label must be 1-80 printable characters.',
+      outputPreview: 'Account label must be up to 80 printable characters.',
       toolName: 'connector_install',
     }
   }
@@ -262,10 +262,25 @@ export const runConnectorInstallTool = async (
       ctx.userId, ctx.access.selectedTeamId ?? '', ctx.actorContext)
   }
 
+  const siblings = await context.prisma.mcpServerInstance.findMany({
+    orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    select: { accountLabel: true, id: true },
+    where: {
+      catalogEntryId: entry.id,
+      id: { not: instance.id },
+      organizationId: ctx.organizationId,
+      scopeId,
+      scopeType,
+    },
+  })
+  const existingNote = siblings.length > 0
+    ? ` Note: ${siblings.length} other ${entry.label} connection(s) already exist at this scope (${siblings.map((sibling) => (sibling.accountLabel ? `${sibling.accountLabel} (${sibling.id})` : sibling.id)).join(', ')}). Use connector_list to inspect or connector_remove to remove unused ones.`
+    : ''
+
   return {
     inputSummary: `label=${entry.label} scope=${scopeType}`,
     outputPreview:
-      `Installed "${entry.label}"${accountLabel ? ` (${accountLabel})` : ''} at ${scopeType} scope (instanceId=${instance.id}). `
+      `Installed "${entry.label}"${accountLabel ? ` (${accountLabel})` : ''} at ${scopeType} scope (instanceId=${instance.id}).${existingNote} `
       + testSummary,
     toolName: 'connector_install',
   }
