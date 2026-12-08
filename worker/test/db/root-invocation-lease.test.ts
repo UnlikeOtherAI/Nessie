@@ -133,7 +133,7 @@ runDatabaseTest('an unknown the live execution observed keeps its liability and 
   await assertPhysicalRunResumeSettled(h.prisma, { rootRunId: started.runId, runId: started.runId,
     includeAnonymous: true, executorToken: next })
   assert.equal((await h.prisma.runInvocation.findUniqueOrThrow({ where: { id: invocationId } })).closedReason,
-    'outcome_unknown', 'the takeover keeps the closure the live execution recorded')
+    'execution_abandoned', 'the takeover adopts it')
   await reserveRootInference(h.prisma, { rootRunId: started.runId,
     invocationId: rootInferenceInvocationId(started.runId, randomUUID()), inputTokens: 10,
     execution: { runId: started.runId, executorToken: next } })

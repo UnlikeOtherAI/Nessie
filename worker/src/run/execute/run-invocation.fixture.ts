@@ -65,13 +65,18 @@ export const createInvocationFixture = (root: Row) => {
   const execute = ({ text, values: v }: Sql): number | undefined => {
     if (!text.includes('run_invocations')) return undefined
     if (text.includes("'execution_abandoned'")) {
-      const [id, rootId, runId, kind, tokens, calls, tools, activeMs, orchestration] = v
-      // ON CONFLICT DO NOTHING: an existing receipt keeps the closure its own execution recorded.
-      if (rows.has(String(id))) return 0
-      rows.set(String(id), { id, rootRunId: rootId, runId, executorToken: null, kind, state: 'closed_unknown',
-        reservedTokens: tokens, reservedCalls: calls, reservedToolCalls: tools, reservedActiveMs: activeMs,
-        orchestration, reconcileAfter: null, settledAt: new Date(), closedReason: 'execution_abandoned',
-        actualTokens: null, actualCalls: null, actualToolCalls: null, actualActiveMs: null })
+      const [id, rootId, runId, kind, tokens, calls, tools, activeMs, orchestration, token] = v
+      const row = rows.get(String(id))
+      if (!row) {
+        rows.set(String(id), { id, rootRunId: rootId, runId, executorToken: null, kind, state: 'closed_unknown',
+          reservedTokens: tokens, reservedCalls: calls, reservedToolCalls: tools, reservedActiveMs: activeMs,
+          orchestration, reconcileAfter: null, settledAt: new Date(), closedReason: 'execution_abandoned',
+          actualTokens: null, actualCalls: null, actualToolCalls: null, actualActiveMs: null })
+        return 1
+      }
+      if (row.rootRunId !== rootId || row.runId !== runId || row.state !== 'closed_unknown'
+        || row.closedReason === 'owner_lease_expired' || row.executorToken === token) return 0
+      row.closedReason = 'execution_abandoned'
       return 1
     }
     const [id, runId, token] = v

@@ -166,7 +166,7 @@ export const assertPhysicalRunResumeSettled = async (prisma: PrismaClient, input
     // execution that drained, crashed or was handed back. Keep it as liability, adopt it.
     const unknown = owned.filter(reservation => reservation.state === 'unknown')
     if (unknown.length) await adoptAbandonedRunInvocations(tx, { rootRunId: input.rootRunId,
-      runId: input.runId, reservations: unknown })
+      runId: input.runId, executorToken: input.executorToken, reservations: unknown })
     return null
   })
   // Throw after commit: rolling back would restore the same infinite receipt wait.

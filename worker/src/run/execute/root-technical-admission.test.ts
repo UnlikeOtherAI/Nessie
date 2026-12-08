@@ -91,7 +91,7 @@ test('an unknown the live execution observed never stops it, before or after a t
   // Handed back at its crash checkpoint: the successor resumes and keeps spending.
   Object.assign(f.root, { executorToken: 'second' })
   await initializeRunTechnicalRoot(f.deps, f.payload, f.context, 'running', 'second')
-  assert.equal(f.invocations.rows.get(lost)?.closedReason, 'outcome_unknown', 'the observed closure is kept')
+  assert.equal(f.invocations.rows.get(lost)?.closedReason, 'execution_abandoned', 'the takeover adopted it')
   await reserveRootInference(f.deps.prisma, { rootRunId: 'root',
     invocationId: rootInferenceInvocationId('root', 'resumed'), inputTokens: 10,
     execution: { runId: 'root', executorToken: 'second' } })

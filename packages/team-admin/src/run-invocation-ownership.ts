@@ -87,12 +87,13 @@ type AdoptedReservation = Amount & { invocationId: string }
 /**
  * A takeover adopts every unknown outcome its predecessor executions left on this
  * physical run: a missing receipt (local attempts and legacy reservations carry
- * none) is written closed with its full reserved amount as liability. An existing
- * receipt keeps the closure its own execution recorded. Like every unknown, an
- * adopted one never stops the run.
+ * none) is written closed, and an unknown its predecessor settled is marked adopted.
+ * The reserved amounts stay as liability; like every unknown, they never stop the
+ * run. A receipt in any other state, or one that belongs to another run or root,
+ * is inconsistent evidence and is left as it is.
  */
 export const adoptAbandonedRunInvocations = async (tx: Prisma.TransactionClient, input: {
-  rootRunId: string; runId: string; reservations: AdoptedReservation[]
+  rootRunId: string; runId: string; executorToken: string; reservations: AdoptedReservation[]
 }): Promise<void> => {
   for (const reservation of input.reservations) {
     await tx.$executeRaw(Prisma.sql`
@@ -104,6 +105,10 @@ export const adoptAbandonedRunInvocations = async (tx: Prisma.TransactionClient,
         ${reservation.unboundedTokens ? null : reservation.tokens}::bigint, ${reservation.calls},
         ${reservation.toolCalls}, ${reservation.unboundedActiveMs ? null : reservation.activeMs}::bigint,
         ${Boolean(reservation.orchestration)}, 'execution_abandoned', now())
-      ON CONFLICT (id) DO NOTHING`)
+      ON CONFLICT (id) DO UPDATE SET closed_reason = 'execution_abandoned', updated_at = now()
+      WHERE run_invocations.root_run_id = EXCLUDED.root_run_id AND run_invocations.run_id = EXCLUDED.run_id
+        AND run_invocations.state = 'closed_unknown'
+        AND run_invocations.closed_reason IS DISTINCT FROM 'owner_lease_expired'
+        AND run_invocations.executor_token IS DISTINCT FROM ${input.executorToken}::uuid`)
   }
 }

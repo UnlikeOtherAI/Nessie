@@ -622,10 +622,10 @@ Run the focused connector and worker regression with `DATABASE_URL` exported:
     (`assertPhysicalRunResumeSettled`): the reservation keeps its full reserved
     amount as `unknown` liability, never zero, and its receipt is closed
     `owner_lease_expired`; a reservation with no receipt (local attempts, legacy
-    JSON) is written `closed_unknown` with `execution_abandoned`. An unknown the
-    predecessor observed itself keeps its own `outcome_unknown` receipt, and
-    inconsistent evidence is left as it is. None of them stops the run: the
-    successor keeps spending, and every unknown stays liability. The interrupted inference is asked again as
+    JSON) is written `closed_unknown` with `execution_abandoned`, an unknown the
+    predecessor settled itself is marked `execution_abandoned`, and inconsistent
+    evidence is left as it is. None of them stops the run: the successor keeps
+    spending, and every unknown stays liability. The interrupted inference is asked again as
     a new, separately reserved request. A tool call the predecessor entered is
     never dispatched again: its reservation replay answers the model with the
     unknown-outcome message (`RootToolOutcomeUnknownError`, the effect ledger's
