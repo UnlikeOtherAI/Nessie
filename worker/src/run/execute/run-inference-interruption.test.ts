@@ -78,7 +78,6 @@ const harness = async (t: TestContext, control?: AbortSignal) => {
     $transaction: async (work: (transaction: typeof tx) => Promise<unknown>) => work(tx),
     $queryRaw: async () => [], run: { findUnique: async () => ({ delegationRootRunId: null }) },
     inferenceProvider: { findFirst: async () => null }, modelPricingProfile: { findMany: async () => [] },
-    budgetReservation: { deleteMany: async () => ({ count: 0 }) },
     tokenLedgerEvent: { createMany: async () => ({ count: 1 }) },
   } as unknown as ExecutionDependencies['prisma']
   const payload = { actorContext: { actionContext: { requestId: 'fixture' },

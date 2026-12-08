@@ -232,8 +232,6 @@
     "processor_failed": "Il processore non è riuscito a completare questo elemento. Controlla la connessione e rivedi le istruzioni prima di riprovare.",
     "retry_limit_reached": "Questo elemento ha raggiunto il limite di tentativi. Esaminalo e riprova esplicitamente oppure saltalo.",
     "source_revision_changed": "La fonte aggiunta non è disponibile o è cambiata. Crea un set con la versione sorgente prevista.",
-    "processor_budget_blocked": "Il budget attuale non consente questo processore. Controlla il budget o seleziona un altro modello.",
-    "processor_run_budget_reached": "Questo elemento ha raggiunto il limite di esecuzione. Restringi le istruzioni prima di riprovare.",
     "task_set_authorization": "Il tuo accesso necessita di una nuova autorizzazione. Ripristina l'accesso alla tua organizzazione prima di riprovare.",
     "task_set_source_access": "L'accesso alla fonte è cambiato. Ripristina l'autorizzazione per leggere l'input bloccato prima di riprovare.",
     "authorization_lost": "Autorizzazione a leggere l'input o scrivere l'output modificata. Ripristina l'accesso prima di riprovare.",

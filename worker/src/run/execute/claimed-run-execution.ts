@@ -8,7 +8,6 @@ import type { LoopResult } from '../agentic-loop.js'
 import type { DeepWaterHandoffGuard } from '../deepwater-handoff-guard.js'
 import { resolveCacheReadWeight, resolveRunJobBudget } from '../run-budget.js'
 import { runExecutionAgentLoop } from './agent-loop.js'
-import { createBudgetBlockedProbe } from './budget-gate.js'
 import { clientsServiceRunDeadline } from './clients-service-setup.js'
 import { isInteractiveRun } from './continuation.js'
 import { createCrashCheckpointWriter, type loadCrashCheckpoint } from './crash-checkpoint.js'
@@ -119,8 +118,6 @@ export const executeClaimedRun = async (
     utilityModel,
   })
 
-  const budgetBlockedProbe = createBudgetBlockedProbe(deps, context, payload, { organizationPays })
-
   onSetupDone()
   let reacted = false
   // Everything that can throw is settled before the watch starts polling.
@@ -162,10 +159,7 @@ export const executeClaimedRun = async (
     // heartbeat has seen the takeover, so the run is abandoned at the next
     // iteration boundary instead of running to the end and only then
     // discovering it cannot write the outcome.
-    checkBudgetBlocked: async () => {
-      assertExecutorHoldsRun(context.run.id)
-      return budgetBlockedProbe()
-    },
+    assertRunHeld: () => assertExecutorHoldsRun(context.run.id),
     ...runArmToolIds(setup),
     explicitGoalIntent: setup.explicitGoalIntent,
     inference,

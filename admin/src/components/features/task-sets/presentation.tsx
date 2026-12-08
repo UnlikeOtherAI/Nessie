@@ -60,8 +60,6 @@ const remedies: Record<string, string> = {
   processor_failed: 'The model could not finish this item. Check its connection and review the instructions before retrying.',
   retry_limit_reached: 'This item reached its retry limit. Review it and retry explicitly, or skip it.',
   source_revision_changed: 'The pinned source is unavailable or changed. Create a set with the intended source version.',
-  processor_budget_blocked: 'The current budget does not permit this model. Review the budget or select another model.',
-  processor_run_budget_reached: 'This item reached the run limit. Narrow its instructions before retrying.',
   task_set_authorization: 'Your access needs reauthorization. Restore your organisation access before retrying.',
   task_set_source_access: 'Source access changed. Restore permission to read the pinned input before retrying.',
   authorization_lost: 'Permission to read the input or write the output changed. Restore access before retrying.',

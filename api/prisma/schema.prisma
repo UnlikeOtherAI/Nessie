@@ -10097,31 +10097,13 @@ model BudgetAlert {
   @@map("budget_alerts")
 }
 
-/// An admitted run's budget ceiling, held while its real spend is still
-/// unrecorded.
-///
-/// The spend gate reads `token_ledger_events`, which a run only writes when it
-/// records usage. With one instance that made the cap soft; with N instances it
-/// made it meaningless — every replica admitting at the same moment saw the
-/// same pre-run total. Admission in `enforce`/`degrade` mode now takes
-/// `pg_advisory_xact_lock` on the governing budget scope and inserts a row here
-/// inside the same transaction, so the next admitter counts this run's ceiling
-/// alongside recorded spend and the two cannot both pass a cap they jointly
-/// exceed.
-///
-/// The reservation is an ESTIMATE (`Agent.runLimits.maxCostCents/maxTokens`,
-/// else the `NESSIE_RUN_BACKSTOP_*` envelope), never money spent: it is counted
-/// only by the admission read, never by the owner-facing usage totals or the
-/// mid-run recheck, so nobody is shown an estimate as spend. It is deleted the
-/// moment the run records actual usage, and rows whose run reached a terminal
-/// state are both ignored by the aggregate and swept in the worker.
+/// Unused. Budgets hold and refuse no work, so nothing reads or writes these
+/// rows. The table stays until a migration drops it.
 model BudgetReservation {
   id              String          @id @default(uuid()) @db.Uuid
   organizationId  String          @map("organization_id") @db.Uuid
   scopeType       BudgetScopeType @map("scope_type")
   scopeId         String          @map("scope_id") @db.Uuid
-  /// One reservation per run: re-admitting a redelivered run replaces its own
-  /// row rather than reserving twice.
   runId           String          @unique @map("run_id") @db.Uuid
   reservedCostUsd Decimal         @default(0) @map("reserved_cost_usd") @db.Decimal(14, 4)
   reservedTokens  Int             @default(0) @map("reserved_tokens")

@@ -232,8 +232,6 @@
     "processor_failed": "Procesor nemohl dokončit tuto položku. Zkontrolujte jeho připojení a před dalším pokusem si přečtěte pokyny.",
     "retry_limit_reached": "Tato položka dosáhla limitu pro opakování. Zkontrolujte jej a opakujte explicitně, nebo jej přeskočte.",
     "source_revision_changed": "Připnutý zdroj je nedostupný nebo změněn. Vytvořte sadu se zamýšlenou zdrojovou verzí.",
-    "processor_budget_blocked": "Současný rozpočet tomuto zpracovateli neumožňuje. Zkontrolujte rozpočet nebo vyberte jiný model.",
-    "processor_run_budget_reached": "Tato položka dosáhla limitu spuštění. Než to zkusíte znovu, zužte jeho pokyny.",
     "task_set_authorization": "Váš přístup vyžaduje opětovnou autorizaci. Před dalším pokusem obnovte přístup vaší organizace.",
     "task_set_source_access": "Přístup ke zdroji se změnil. Před dalším pokusem obnovte oprávnění ke čtení připojeného vstupu.",
     "authorization_lost": "Změněno oprávnění ke čtení vstupu nebo zápisu výstupu. Před dalším pokusem obnovte přístup.",

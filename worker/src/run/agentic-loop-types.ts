@@ -87,7 +87,8 @@ export type AgenticLoopInput = {
   checkPaused?: () => Promise<boolean>
   /** An explicit work owner settled this physical turn; retain work without a cancel or budget stop. */
   checkWorkSettled?: (boundary?: 'effects') => Promise<boolean>
-  checkBudgetBlocked?: () => Promise<boolean>
+  /** Throws once another executor has taken this run over; read at each iteration top. */
+  assertRunHeld?: () => void
   /** What reaches the run while it works, taken at the iteration top and after a settled batch. */
   arrivals?: LoopArrivals
   contextController?: {

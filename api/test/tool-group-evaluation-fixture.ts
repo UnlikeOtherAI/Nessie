@@ -170,7 +170,6 @@ export const evaluationFixture = () => {
     } } as never,
     authorize: async () => available
       ? { status: 'allowed', role: 'admin', externalTeamIds: [identity.teamId] } : { status: 'unavailable' },
-    budget: async () => ({ action: 'allow' }),
     validateModel: async (_prisma, input) => {
       assert.equal(input.teamId, teamId)
     },

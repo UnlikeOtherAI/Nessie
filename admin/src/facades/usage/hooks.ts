@@ -5,9 +5,6 @@ import type { LocalUsageBy, LocalUsagePeriod, LocalUsageResponse } from '@nessie
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { usageKeys } from './keys'
 import type {
-  BudgetInput,
-  BudgetScopeType,
-  BudgetStatus,
   PricingInput,
   PricingProfile,
   PricingSyncResult,
@@ -31,39 +28,11 @@ export const useLocalUsage = (by: LocalUsageBy, period: LocalUsagePeriod, enable
   })
 }
 
-export const useBudgets = (enabled: boolean) => {
-  const apiClient = useApiClient()
-  return useQuery<BudgetStatus[]>({
-    enabled,
-    queryKey: usageKeys.budgets,
-    queryFn: () => apiClient.get('/api/ledger/budgets'),
-  })
-}
-
-// A price or a budget changes every estimate and every budget's standing, so a
-// write refreshes the whole usage family rather than guessing which reads.
+// A price changes every estimate, so a write refreshes the whole usage family
+// rather than guessing which reads.
 const useInvalidateUsage = () => {
   const queryClient = useQueryClient()
   return () => queryClient.invalidateQueries({ queryKey: usageKeys.all })
-}
-
-export const useSaveBudget = () => {
-  const apiClient = useApiClient()
-  const invalidate = useInvalidateUsage()
-  return useMutation({
-    mutationFn: (input: BudgetInput) => apiClient.put<BudgetStatus>('/api/ledger/budget', input),
-    onSuccess: () => invalidate(),
-  })
-}
-
-export const useDeleteBudget = () => {
-  const apiClient = useApiClient()
-  const invalidate = useInvalidateUsage()
-  return useMutation({
-    mutationFn: (target: { scopeType: BudgetScopeType; scopeId: string }) =>
-      apiClient.delete(`/api/ledger/budget?scopeType=${target.scopeType}&scopeId=${target.scopeId}`),
-    onSuccess: () => invalidate(),
-  })
 }
 
 /** Every active price: the owner's own, and the model service's published ones. */

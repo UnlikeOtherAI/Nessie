@@ -198,7 +198,7 @@ test('technical root binding alone preserves ordinary continuation; an explicit 
   try {
     const ordinary = { ...context, run: { ...context.run, goalBudgetRootRunId: context.run.id } } as RunContext
     const input = { goal: 'Continue research', hadPartialText: false, inference, invocationSink: [],
-      loopResult: { ...loopResult(), exhaustedBudget: 'iterations' as const }, priorGeneration: 0 }
+      loopResult: { ...loopResult(), exhaustedBudget: 'tokens' as const }, priorGeneration: 0 }
     const plan = await prepareRunStop(depsWith({}), { interactive: true } as RunExecuteJobPayload,
       ordinary, input)
     assert.equal(plan.continuation.kind, 'reply')

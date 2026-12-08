@@ -7,11 +7,11 @@ import { postSuspensionNotice } from './run-suspend.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { terminalizeBudgetBlockedRun } from './budget-gate.js'
 import { finalizeCancelledRun } from './cancel-stop.js'
 import { handleRunExecutionFailure } from './failure.js'
 import { loadConversation } from './prompt.js'
 import { persistResolvedReplyAnchor, resolveReplyRootMessageId } from './reply-placement.js'
+import { terminalizeUnstartedRun } from './unstarted-run.js'
 import { fakeWindowPrisma, mainChatTurns, windowTurn } from './conversation-window.fixture.js'
 import { createConsumedSourceSink } from './disclosure-basis.js'
 
@@ -284,11 +284,11 @@ test('a delegated personal-assistant answer is still authored by its owner', asy
   )
 })
 
-test('terminalizeBudgetBlockedRun attaches rootMessageId and emits reply events', async () => {
+test('terminalizeUnstartedRun attaches rootMessageId and emits reply events', async () => {
   const { deps, messageCreates, queryRawCalls, ws } = makeDeps()
   const context = makeContext(ROOT_MESSAGE_ID)
 
-  await terminalizeBudgetBlockedRun(deps, makePayload(), context, 'budget exceeded', {})
+  await terminalizeUnstartedRun(deps, makePayload(), context, 'no model is available', {})
 
   assert.equal(messageCreates.length, 1)
   assert.equal(messageCreates[0]!.data.rootMessageId, ROOT_MESSAGE_ID)

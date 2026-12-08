@@ -21,11 +21,11 @@ export const RUN_BACKSTOP_DEFAULTS: AgentRunLimits = {}
 
 export const DEFAULT_AUTO_CONTINUATIONS = 2
 
+// A malformed target is no target: advice never fails a run.
 const positiveInt = (raw: string | undefined, fallback: number | undefined): number | undefined => {
   if (raw === undefined) return fallback
   const value = Number(raw)
-  if (!Number.isSafeInteger(value) || value <= 0) throw new Error('Configured effort targets must be positive finite integers')
-  return value
+  return Number.isSafeInteger(value) && value > 0 ? value : fallback
 }
 
 const nonNegativeInt = (raw: string | undefined, fallback: number): number => {
@@ -44,13 +44,11 @@ export const resolveRunBackstop = (
   maxWallclockMs: positiveInt(env['NESSIE_RUN_BACKSTOP_MAX_WALLCLOCK_MS'], RUN_BACKSTOP_DEFAULTS.maxWallclockMs),
 })
 
-// `Agent.runLimits` is operator-authored JSON. Malformed configured limits must
-// fail closed; silently dropping one would turn its dimension into uncapped.
+// `Agent.runLimits` is operator-authored advisory JSON. A value the schema does
+// not read gives no advice; it never stops the run.
 export const parseAgentRunLimits = (raw: unknown): AgentRunLimits | null => {
-  if (raw === null || raw === undefined) return null
   const parsed = AgentRunLimitsSchema.safeParse(raw)
-  if (!parsed.success) throw new Error('Configured agent run limits are invalid')
-  return parsed.data
+  return parsed.success ? parsed.data : null
 }
 
 export const resolveEffectiveRunBudget = (
@@ -73,10 +71,7 @@ export const resolveEffectiveRunBudget = (
   }
 }
 
-/**
- * A run job retains explicit agent/deployment limits. Ticket work has no
- * automatic cumulative ceiling; individual helper/tool boundaries remain.
- */
+/** A run job's effort targets: whatever the agent or deployment configured, as advice. */
 export const resolveRunJobBudget = (
   runLimits: AgentRunLimits | null | undefined,
   actorContext: { actionContext: { purpose?: string | null | undefined } },

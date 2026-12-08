@@ -1,42 +1,31 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { parseAgentRunLimits, resolveEffectiveRunBudget } from '../run-budget.js'
 
 export const MAX_DELEGATION_DEPTH = 4
 export const MAX_ACTIVE_DELEGATIONS = 8
 
 type BudgetDb = PrismaClient | Prisma.TransactionClient
 
-/** Durable accounting is shared by named specialists, temporary workers and return turns. */
+/** Whether a delegated job may take on more work: only Stop and a finished outcome say no. */
 export const delegationBudgetState = async (
   prisma: BudgetDb, rootRunId: string,
   options: { returningResults?: boolean; finishingRun?: boolean } = {},
 ) => {
   const root = await prisma.run.findUnique({
     where: { id: rootRunId },
-    select: { createdAt: true, cancelRequestedAt: true, status: true, outcomeJobId: true,
-      goalBudgetState: true,
-      agent: { select: { runLimits: true } } },
+    select: { cancelRequestedAt: true, status: true, outcomeJobId: true },
   })
   if (!root) throw new Error('This delegated job no longer exists.')
-  const first = await prisma.agentDelegation.findFirst({
-    where: { rootRunId }, orderBy: { createdAt: 'asc' }, select: { rootAgentLimits: true },
-  })
-  const budget = resolveEffectiveRunBudget(parseAgentRunLimits(first?.rootAgentLimits ?? root.agent.runLimits))
   const rootReason = root.cancelRequestedAt || root.status === 'cancelled'
     ? 'The supervising job was cancelled.' : null
-  if (rootReason || !root.outcomeJobId) return { budget, reason: rootReason }
+  if (rootReason || !root.outcomeJobId) return { reason: rootReason }
   const job = await prisma.outcomeJob.findUnique({
-    where: { id: root.outcomeJobId }, select: { status: true, approvedSetupRevisionId: true },
+    where: { id: root.outcomeJobId }, select: { status: true },
   })
-  if (!job || job.status === 'stopped') return { budget, reason: 'The outcome job was stopped.' }
-  if (job.status === 'completed') return { budget,
+  if (!job || job.status === 'stopped') return { reason: 'The outcome job was stopped.' }
+  if (job.status === 'completed') return {
     reason: options.returningResults || options.finishingRun
       ? null : 'The outcome job is complete; no new work may start.' }
-  if (options.returningResults) return { budget, reason: null }
-  if (!job.approvedSetupRevisionId || (job.status !== 'working' && job.status !== 'needs_access')) {
-    return { budget, reason: null }
-  }
-  return { budget, reason: null }
+  return { reason: null }
 }
 
 export const assertDelegationBudget = async (prisma: BudgetDb, runId: string): Promise<void> => {

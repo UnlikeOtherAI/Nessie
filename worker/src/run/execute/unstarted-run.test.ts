@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { terminalizeBudgetBlockedRun } from './budget-gate.js'
+import { terminalizeUnstartedRun } from './unstarted-run.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
-test('budget blocking runs the handoff failure guard before terminal writes', async () => {
+test('a run that cannot start runs the handoff failure guard before terminal writes', async () => {
   const calls: string[] = []
   const guardError = new Error('handoff failure could not be recorded')
   const deps = {
@@ -12,7 +12,7 @@ test('budget blocking runs the handoff failure guard before terminal writes', as
       message: {
         create: async () => {
           calls.push('message.create')
-          return { content: 'blocked', id: 'message-1', role: 'assistant' }
+          return { content: 'not started', id: 'message-1', role: 'assistant' }
         },
       },
     },
@@ -24,8 +24,8 @@ test('budget blocking runs the handoff failure guard before terminal writes', as
   } as unknown as RunContext
 
   await assert.rejects(
-    terminalizeBudgetBlockedRun(deps, {} as never, context, 'budget exceeded', {
-      beforeBlockedRunTerminalization: async () => {
+    terminalizeUnstartedRun(deps, {} as never, context, 'no model is available', {
+      beforeTerminalization: async () => {
         calls.push('handoff.failure')
         throw guardError
       },

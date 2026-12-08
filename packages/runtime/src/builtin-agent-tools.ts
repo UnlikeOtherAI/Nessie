@@ -160,8 +160,8 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         runLimits: {
           type: 'object',
           description:
-            'Optional explicit per-run caps (tokens, tool calls, iterations, wall clock, cost). '
-            + 'Omit to use the deployment backstop.',
+            'Optional advisory per-run effort targets (tokens, tool calls, iterations, wall clock, cost). '
+            + 'They only suggest proportionate effort and never stop a run. Omit for none.',
         },
         toolPolicy: {
           type: 'object',
@@ -260,8 +260,8 @@ export const AGENT_ADMIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
         runLimits: {
           type: 'object',
           description:
-            'Explicit per-run caps (tokens, tool calls, iterations, wall clock, cost). '
-            + 'Send null to fall back to the deployment backstop.',
+            'Advisory per-run effort targets (tokens, tool calls, iterations, wall clock, cost). '
+            + 'They only suggest proportionate effort and never stop a run. Send null to clear them.',
         },
         toolPolicy: {
           type: 'object',

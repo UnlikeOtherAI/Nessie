@@ -65,12 +65,11 @@ for (const preset of Object.keys(TOOL_GROUP_MODEL_PRESETS) as Array<keyof typeof
   })
 }
 
-test('a lost final response is read back without another model, signer or budget request', async () => {
+test('a lost final response is read back without another model or signer request', async () => {
   const f = evaluationFixture()
   const first = await runToolGroupEvaluation(f.deps, f.actor, f.selector())
   const signed = f.signed.length
-  const replay = await runToolGroupEvaluation({ ...f.deps, ledgerIdentity: null,
-    budget: async () => { throw new Error('A receipt must not depend on a new budget check') } }, f.actor, f.selector())
+  const replay = await runToolGroupEvaluation({ ...f.deps, ledgerIdentity: null }, f.actor, f.selector())
   assert.deepEqual(replay, first)
   assert.deepEqual(await getToolGroupEvaluationAttempt({ ...f.deps, ledgerIdentity: null },
     f.actor, first.campaignId, first.selector.trialId), first)
@@ -112,15 +111,14 @@ test('other humans, teams and organizations cannot read or reuse a private recei
   assert.equal(f.calls.length, 1)
 })
 
-test('fresh membership, session, signer, Ledger destination, model choice and budget refuse before a claim/spend', async () => {
-  for (const mode of ['revoked', 'unavailable', 'signer', 'destination', 'model', 'budget', 'member', 'team', 'identity'] as const) {
+test('fresh membership, session, signer, Ledger destination, model choice refuse before a claim/spend', async () => {
+  for (const mode of ['revoked', 'unavailable', 'signer', 'destination', 'model', 'member', 'team', 'identity'] as const) {
     const f = evaluationFixture()
     if (mode === 'revoked') f.revoke()
     if (mode === 'unavailable') f.unavailable()
     if (mode === 'signer') f.deps.ledgerIdentity = null
     if (mode === 'destination') f.deps.config.baseUrl = 'https://provider.example/v1'
     if (mode === 'model') f.deps.validateModel = async () => { throw new Error('Model disabled') }
-    if (mode === 'budget') f.deps.budget = async () => ({ action: 'block', reason: 'Fixture refusal' })
     if (mode === 'member') f.actor.actor.roles = ['member']
     if (mode === 'team') delete f.actor.tenant.teamId
     if (mode === 'identity') delete f.actor.actionContext.uoaIdentity
@@ -239,21 +237,6 @@ test('capability resolution failures are local transport failures, with no main 
   assert.equal(outcome.failureStage, 'capabilities')
   assert.equal(outcome.providerFailure, null)
   assert.equal(f.calls.length, 0)
-})
-
-test('a budget refusal after one catalog call retains its local stage and never reaches the provider again', async () => {
-  const f = evaluationFixture()
-  f.toolCalls([{ toolCallId: 'fixture-catalog', toolName: 'tool_catalog', arguments: { action: 'list' } }])
-  let checks = 0
-  f.deps.budget = async () => ++checks < 4 ? { action: 'allow' } : { action: 'block', reason: 'Fixture admission refusal' }
-  const result = await runToolGroupEvaluation(f.deps, f.actor, f.selector())
-  assert.equal(result.state, 'failed')
-  assert.equal(result.failureCode, 'EVALUATION_BUDGET_BLOCKED')
-  const outcome = result.result as { failureStage: string; providerFailure: unknown; stop: string }
-  assert.equal(outcome.failureStage, 'budget')
-  assert.equal(outcome.stop, 'transport_error')
-  assert.equal(outcome.providerFailure, null)
-  assert.equal(f.calls.length, 1)
 })
 
 test('failed usage persistence is honest and fences further paid work', async () => {

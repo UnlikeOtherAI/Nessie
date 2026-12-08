@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { writeAuditEntryInTransaction } from '@nessie/db'
-import { checkBudget, type DecisionModelClient } from '@nessie/runtime'
+import type { DecisionModelClient } from '@nessie/runtime'
 import { SiteAgentProcedureInputSchema,
   type AuthorizedActionContext, type SiteAgentProcedureInput } from '@nessie/schemas'
 
@@ -32,8 +32,6 @@ export const publishSiteAgentProcedure = async (
   if (!deps.decisionClient || !deps.modelClient) {
     return { status: 'refused' as const, reason: 'review_unavailable' }
   }
-  const budget = await checkBudget(deps.prisma, actor.tenant, { isHuman: true })
-  if (budget.action === 'block') throw new SiteAgentError('SITE_AGENT_RATE_LIMIT', budget.reason)
   const fence = { installationId: authority.installation.id, scope: authority.scope,
     observationId: input.observationId, pageEpoch: input.pageEpoch, instanceId: input.page.instanceId }
   const observation = await requireSiteAgentObservation(deps.prisma, fence)

@@ -232,8 +232,6 @@
     "processor_failed": "Le processeur n'a pas pu terminer cet élément. Vérifiez sa connexion et consultez les instructions avant de réessayer.",
     "retry_limit_reached": "Cet élément a atteint sa limite de nouvelles tentatives. Vérifiez-le et réessayez explicitement, ou ignorez-le.",
     "source_revision_changed": "La source épinglée est indisponible ou modifiée. Créez un ensemble avec la version source prévue.",
-    "processor_budget_blocked": "Le budget actuel ne permet pas ce processeur. Vérifiez le budget ou sélectionnez un autre modèle.",
-    "processor_run_budget_reached": "Cet article a atteint la limite d'exécution. Affinez ses instructions avant de réessayer.",
     "task_set_authorization": "Votre accès doit être réautorisé. Restaurez l’accès à votre organisation avant de réessayer.",
     "task_set_source_access": "L'accès à la source a été modifié. Restaurez l’autorisation de lire l’entrée épinglée avant de réessayer.",
     "authorization_lost": "L'autorisation de lire l'entrée ou d'écrire la sortie a été modifiée. Restaurez l’accès avant de réessayer.",

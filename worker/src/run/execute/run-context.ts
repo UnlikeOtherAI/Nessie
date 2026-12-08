@@ -41,8 +41,7 @@ export const loadRunContext = async (
           parentAgentId: true,
           ownerUserId: true,
           provider: true,
-          // Optional explicit per-run caps; absent keys fall through to the
-          // deployment backstop (see run-budget.ts).
+          // Advisory per-run effort targets (see run-budget.ts).
           runLimits: true,
           speakingStyle: true,
           systemManaged: true,

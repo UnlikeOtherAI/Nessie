@@ -415,7 +415,7 @@ export const runExecutionAgentLoop = async (
     ...(input.drainSignal ? { drainSignal: input.drainSignal } : {}),
     ...(input.runSignal ? { runSignal: input.runSignal } : {}),
     ...(input.resumeState ? { resume: input.resumeState } : {}),
-    checkBudgetBlocked: input.checkBudgetBlocked,
+    assertRunHeld: input.assertRunHeld,
     ...(input.windDownInstruction
       ? {
         windDownInstruction: input.windDownInstruction,

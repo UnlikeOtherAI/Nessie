@@ -154,7 +154,6 @@ test('campaign recovery pages only the creator selected-team history without pai
   f.deps.suites = undefined
   f.deps.ledgerIdentity = null
   f.deps.assertCampaignSpendReady = undefined
-  f.deps.budget = async () => { throw new Error('Readback must not ask for paid admission') }
   const newest = await listToolGroupEvaluationCampaigns(f.deps, f.actor, { limit: 1 })
   assert.equal(newest.meta.total, 3)
   assert.equal(newest.data[0]!.campaignId, f.campaigns[2]!.id)

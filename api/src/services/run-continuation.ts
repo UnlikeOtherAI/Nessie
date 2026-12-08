@@ -35,7 +35,7 @@ export type ContinueRunResult =
   | { kind: 'continued'; runId: string; taskId: string; agentId: string; channelId: string }
 
 /**
- * Resume a run that stopped at a policy ceiling, seeding the fresh run from the
+ * Resume a run that stopped with saved work, seeding the fresh run from the
  * stopped run's durable `RunCheckpoint`.
  *
  * Authorization is deliberately the same access that could have triggered the

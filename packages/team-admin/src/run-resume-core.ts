@@ -26,7 +26,7 @@ import {
  * Bringing a stopped run back — the one implementation.
  *
  * Three things stop a run that a person can then restart: a tool approval, an
- * interactive card, and a policy ceiling the person presses Continue past.
+ * interactive card, and a stop with saved work the person presses Continue on.
  * Resuming is the same sequence in all three: terminalize the parked run (when
  * it is still parked), check the thread slot, claim its checkpoint set-once,
  * create the continuation, its task and its `run.continued` event, and enqueue.

@@ -40,7 +40,6 @@ test('suite readback needs current authority and compiled definitions without ad
   f.deps.assertCampaignSpendReady = undefined
   f.deps.sourceRevision = null
   f.deps.ledgerIdentity = null
-  f.deps.budget = async () => { throw new Error('Listing suites cannot ask for paid admission') }
   const suites = await listToolGroupEvaluationSuites(f.deps, f.actor)
   assert.deepEqual(suites, getCompiledToolGroupEvaluationSuites().map(suite => suite.manifest))
   assert.equal(f.calls.length, 0)
