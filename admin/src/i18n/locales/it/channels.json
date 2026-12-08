@@ -1440,7 +1440,7 @@
     "iteration_limit": "il limite dei passaggi di ragionamento (passaggi: {{count}})",
     "tool_call_limit": "il limite delle chiamate agli strumenti (chiamate: {{count}})",
     "time_limit": "il limite di tempo ({{count}} s)",
-    "token_limit": "il limite di token (token: {{count}})",
+    "token_limit": "la finestra di contesto completa del modello ({{count}} token usati)",
     "cost_limit": "il limite di costo configurato",
     "repeated_tool_calls": "la soglia di protezione contro le chiamate agli strumenti ripetute in ciclo",
     "continueAuto": "Continuo automaticamente da un punto di controllo salvato (parte {{part}}).",

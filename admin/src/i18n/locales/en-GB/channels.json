@@ -1440,7 +1440,7 @@
     "iteration_limit": "its reasoning-step limit (steps: {{count}})",
     "tool_call_limit": "its tool-call limit (tool calls: {{count}})",
     "time_limit": "its time limit ({{count}}s)",
-    "token_limit": "its token limit (tokens: {{count}})",
+    "token_limit": "the model's full context window ({{count}} tokens used)",
     "cost_limit": "its configured cost limit",
     "repeated_tool_calls": "the loop-detection guard (a repeated tool-call loop)",
     "continueAuto": "Continuing automatically from a saved checkpoint (part {{part}}).",
