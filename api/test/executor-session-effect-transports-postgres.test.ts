@@ -109,7 +109,7 @@ test('provider-active Codex turn refuses the expired queued original command wit
   const driver = createCodexDriver({
     agent: { command: [process.execPath, fileURLToPath(new URL('../../executor/test/fixtures/scripted-coding-agent.mjs',
       import.meta.url))], args: [], allowedTools: [], disallowedTools: [] },
-    control: createHostProcessControl(fileURLToPath(new URL('../../executor/src/index.ts', import.meta.url))),
+    control: createHostProcessControl(fileURLToPath(new URL('./support/coding-agent-guard-entry.ts', import.meta.url))),
     env: { SystemRoot: process.env.SystemRoot, PATH: process.env.PATH, HOME: join(f.root, 'home'),
       USERPROFILE: join(f.root, 'home'), NESSIE_SCRIPTED_RECORD_DIR: f.folder },
     folder: f.folder, roots: [f.folder], paths: f.paths,
