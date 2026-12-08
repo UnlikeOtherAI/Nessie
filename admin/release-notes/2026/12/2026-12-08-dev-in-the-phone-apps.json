@@ -8,5 +8,6 @@
     "A machine's Monitor and Sessions tabs, Live load on Machines, Failing CI and a session that Nessie Computer runs itself open as pages inside the app. A phone held sideways shows Dev as pages.",
     "On Android the app shows Dev as the same pages as the browser. The preview build draws the same five native screens.",
     "The Dev guide in the docs gains a section on the iPhone and iPad apps."
-  ]
+  ],
+  "pullRequest": 50
 }
