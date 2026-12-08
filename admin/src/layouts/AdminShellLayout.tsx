@@ -69,6 +69,7 @@ import { PhoneNavigationProvider } from './admin-shell/PhoneNavigationProvider';
 import { NativeCreationBridge } from './admin-shell/NativeCreationBridge';
 import { NativeSearchOverlay } from './admin-shell/NativeSearchOverlay';
 import { NativeChromeThemeBridge } from '../bridges/NativeChromeThemeBridge';
+import { DeviceTimeZoneBridge } from '../bridges/DeviceTimeZoneBridge';
 import { ResizableSidebar } from './admin-shell/ResizableSidebar';
 import { SidebarDialogs } from './admin-shell/SidebarDialogs';
 import { NativeProjectShortcuts } from '../bridges/NativeProjectShortcuts';
@@ -190,6 +191,8 @@ export const AdminShellLayout = () => {
         {/* The shell owns the Admin menu, so it answers the shared page
             frame's questions about it (components/shared/AdminContentFrame). */}
         <AdminContentFrameProvider value={adminContentFrame}>
+          {/* The person's time zone follows this device until they choose one (person-settings.md). */}
+          <DeviceTimeZoneBridge />
           {/* A family's own frame is the family layout route (family/shell), with no Help rail. */}
           {!family && <MandatoryActionsDoorway />}
           {family ? <Outlet /> : <SiteAgentHostProvider><AuthenticatedAdminShellLayout /></SiteAgentHostProvider>}

@@ -6,7 +6,8 @@ import { PrismaClient } from '@prisma/client'
 import { AT_REST_SECRET_PURPOSE, computeScopeHash, sealSecret } from '@nessie/comms-connect'
 import { writeScopedSetting } from '@nessie/runtime'
 import {
-  CALENDAR_VISIBILITY_SETTING_KEY, defaultWorkingHours, PERSON_COLOUR_SETTING_KEY, TIME_OFF_SETTING_KEY,
+  CALENDAR_VISIBILITY_SETTING_KEY, defaultWorkingHours, defaultWorkingWeek, PERSON_COLOUR_SETTING_KEY, TIME_OFF_SETTING_KEY,
+  TIME_ZONE_SETTING_KEY,
   WORKING_HOURS_SETTING_KEY, type AuthorizedActionContext, type TeamCalendarWeek,
 } from '@nessie/schemas'
 import { projectTaskVisibilityFor } from '@nessie/team-admin'
@@ -148,8 +149,10 @@ dbTest('the team week shows each member as far as they choose, and nothing acros
       organizationId: org.id, scope: 'user', userId: users[name]!.id, key, value, locked: false, updatedByUserId: users[name]!.id,
     })
     // Gran hides her calendar, and still tells the team when she works and when she is away.
+    // Her hours are a week in her own time zone, which is held once (`clock.timeZone`).
     const granHours = defaultWorkingHours('Europe/London')
-    await own('gran', WORKING_HOURS_SETTING_KEY, granHours)
+    await own('gran', TIME_ZONE_SETTING_KEY, { timeZone: 'Europe/London' })
+    await own('gran', WORKING_HOURS_SETTING_KEY, defaultWorkingWeek())
     await own('gran', TIME_OFF_SETTING_KEY, { entries: [
       { id: 'off-gran-1', start: '2026-11-19T00:00:00.000Z', end: '2026-11-21T00:00:00.000Z' },
       { id: 'off-gran-2', start: '2026-12-24T00:00:00.000Z', end: '2026-12-27T00:00:00.000Z' },
@@ -292,7 +295,7 @@ dbTest('the team week shows each member as far as they choose, and nothing acros
 
       // Hours that do not parse are no hours, and the read still answers.
       await prisma.scopedSetting.updateMany({ where: { organizationId: org.id, userId: users.gran!.id, key: WORKING_HOURS_SETTING_KEY },
-        data: { value: { timeZone: 'Europe/London' } } })
+        data: { value: { days: {} } } })
       assert.equal(byName((await read()).body.data).get('gran')!.workingHours, null)
 
       // Someone outside the selected team reads nothing of it.

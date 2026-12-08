@@ -15,8 +15,10 @@ import {
   type MeetingCreated,
   type MeetingRefusal,
   type TeamCalendarWeek,
+  type ResolvedTimeZone,
   type TimeOffEntry,
   type WorkingHours,
+  type WorkingWeek,
 } from '@nessie/schemas'
 import { calendarFetch } from '@nessie/team-admin/google-calendar-transport'
 import {
@@ -34,6 +36,7 @@ import {
 } from '@nessie/team-admin'
 
 import type { RouteDeps } from '../routes/types.js'
+import { readOwnTimeZone, setOwnTimeZone } from './person-time-zone.js'
 import { writeScopedSettingView } from './scoped-setting-management.js'
 
 /**
@@ -184,8 +187,10 @@ export const scheduleMeetingForPerson = async (
 }
 
 export type OwnAvailability = {
-  /** Null while the person has set none. */
+  /** Null while the person has set none; otherwise the week in their own time zone. */
   workingHours: WorkingHours | null
+  /** The zone the person keeps and the level that set it (`person-time-zone.ts`). */
+  timeZone: ResolvedTimeZone
   /** Every stretch the person keeps, earliest first, with the id that names it in their list. */
   timeOff: TimeOffEntry[]
   /** What the team sees of the person's calendar. */
@@ -200,13 +205,16 @@ export const readOwnAvailability = async (
   const organizationId = actorContext.tenant.organizationId
   const userId = actorContext.actor.actorId
   const input = { organizationId, userIds: [userId] }
-  const [hours, timeOff, sharing] = await Promise.all([
-    readWorkingHours(prisma, input),
+  const [timeZone, timeOff, sharing, week] = await Promise.all([
+    readOwnTimeZone(prisma, actorContext),
     readTimeOff(prisma, { ...input, from: new Date(0), to: new Date(Date.UTC(9999, 0, 1)) }),
     readCalendarVisibilities(prisma, input),
+    readWorkingHours(prisma, input),
   ])
+  const hours = week.get(userId)
   return {
-    workingHours: hours.get(userId) ?? null,
+    workingHours: hours ? { ...hours, timeZone: timeZone.timeZone } : null,
+    timeZone,
     timeOff: timeOff.get(userId) ?? [],
     // Missing cannot happen for the person asked about; if it ever did, nothing is shown.
     sharing: sharing.get(userId) ?? 'nothing',
@@ -239,9 +247,23 @@ const writeOwnCalendarSetting = async (
   return 'code' in written ? { ok: false, message: written.error } : { ok: true }
 }
 
-export const setOwnWorkingHours = (
-  prisma: TeamCalendarServiceDeps['prisma'], actorContext: AuthorizedActionContext, hours: WorkingHours,
-): Promise<OwnSettingOutcome> => writeOwnCalendarSetting(prisma, actorContext, WORKING_HOURS_SETTING_KEY, hours)
+/**
+ * Save the person's week. The hours are in their own time zone; a zone given
+ * with them that differs from it becomes their zone, as choosing one beside
+ * the hours on the Calendar page does.
+ */
+export const setOwnWorkingHours = async (
+  prisma: TeamCalendarServiceDeps['prisma'],
+  actorContext: AuthorizedActionContext,
+  hours: WorkingWeek & { timeZone?: string | undefined },
+): Promise<OwnSettingOutcome> => {
+  const { timeZone, ...week } = hours
+  if (timeZone && (await readOwnTimeZone(prisma, actorContext)).timeZone !== timeZone) {
+    const zone = await setOwnTimeZone(prisma, actorContext, timeZone)
+    if (!zone.ok) return zone
+  }
+  return writeOwnCalendarSetting(prisma, actorContext, WORKING_HOURS_SETTING_KEY, week)
+}
 
 export const setOwnCalendarSharing = (
   prisma: TeamCalendarServiceDeps['prisma'], actorContext: AuthorizedActionContext, sharing: CalendarVisibility,

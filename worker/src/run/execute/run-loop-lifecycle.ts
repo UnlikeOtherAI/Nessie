@@ -2,7 +2,7 @@ import { hasInvestigation, investigationReceipts } from './investigation-receipt
 import { goalWorkSettled } from './goal-loop-disposition.js'
 import type { InvocationRecord } from '@nessie/runtime'
 import { ContextDurabilityError } from './context-state-store.js'
-import { parseAgentId, parseRunId, type RunExecuteJobPayload } from '@nessie/schemas'
+import { DEFAULT_TIME_ZONE, parseAgentId, parseRunId, type RunExecuteJobPayload } from '@nessie/schemas'
 import type { AgenticLoopInput } from '../agentic-loop-types.js'
 import { runContextCompaction } from '../context-compaction.js'
 import { reviewFollowUp, type CompletionReviewOptions } from '../follow-up-review.js'
@@ -16,6 +16,7 @@ import { publishAgentStatus } from './realtime.js'
 import { replyDestination } from './reply-delivery.js'
 import type { RunInference } from './run-inference.js'
 import { createRunArrivals } from './run-arrivals.js'
+import { createRoundClock } from './run-clock.js'
 import { buildScopes } from './scopes.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import type { ToolProgressDescriber } from './tool-progress.js'
@@ -32,7 +33,7 @@ export const createRunLoopLifecycle = (
   context: RunContext,
   input: {
     /** How the run reads its conversation while it works, and where its reading stands. */
-    conversation: { reader: ConversationReader; watermark: ConversationWatermark | null }
+    conversation: { reader: ConversationReader; watermark: ConversationWatermark | null; clockShownAt?: Date | null }
     crashCheckpoint: CrashCheckpointWriter
     /** What each call reads as in the thought process (`tool-progress.ts`). */
     describeTool: ToolProgressDescriber
@@ -59,6 +60,9 @@ export const createRunLoopLifecycle = (
   }
   return {
     arrivals: createRunArrivals(deps, context, {
+      // Told the time when its prompt was prepared, just now, unless it resumed an older transcript.
+      clock: createRoundClock(input.conversation.reader.timeZone ?? DEFAULT_TIME_ZONE,
+        input.conversation.clockShownAt === undefined ? new Date() : input.conversation.clockShownAt),
       crashCheckpoint: input.crashCheckpoint,
       reader: input.conversation.reader,
       requesterUserId: context.emailTriggerReply ? null : input.steeringRequesterUserId,

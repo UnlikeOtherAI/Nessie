@@ -4,6 +4,7 @@ export { loadConversation, renderSteeringTurns } from './prompt-conversation.js'
 import { POLICY_WORK_QUIET_MARK, type ProviderMessage } from '@nessie/runtime'
 import {
   buildSpeakingStyleBlock,
+  DEFAULT_TIME_ZONE,
 } from '@nessie/schemas'
 import {
   buildResearchRoutingBlock,
@@ -45,6 +46,7 @@ import { buildFinanceRoutingBlock, type FinanceRoutingFacts } from './finance-ro
 import { buildOutcomeJobPromptBlock, type OutcomeJobPromptFacts } from './outcome-job-prompt.js'
 import { workerReportEvidenceInstruction } from '../worker-report-contract.js'
 import { formOfAddressInstruction } from './form-of-address.js'
+import { preparationClock } from './run-clock.js'
 
 export { AGENT_SECRET_SAFETY_INSTRUCTION } from '@nessie/schemas'
 
@@ -213,6 +215,11 @@ export const buildModelPrompt = (
     /** Clock for the volatile time message. Injectable so tests can prove the
      * stable anchor carries no time at all. */
     now?: Date
+    /**
+     * The zone the run keeps time in (`loadRunTimeZone`): the clock names it
+     * and the conversation's labels were stamped in it. UTC when absent.
+     */
+    timeZone?: string
   } = {},
 ): ProviderMessage[] => {
   // Linked pages are named only to a run that holds both readers; otherwise the model is never
@@ -368,15 +375,12 @@ export const buildModelPrompt = (
 
   // The clock is volatile by nature, so it never enters the anchor — which
   // must stay byte-identical across runs for provider prompt caching, and is
-  // what `buildPromptCacheKey` hashes. Preserve the preparation instant so
-  // short relative requests do not resolve into the past.
+  // what `buildPromptCacheKey` hashes. It names the run's zone, the one the
+  // conversation's labels are stamped in, and keeps the exact preparation
+  // instant so short relative requests do not resolve into the past.
   const now = options.now ?? new Date()
   messages.push(coverProviderInputComponent({
-    content:
-      `Current date and time: ${now.toISOString()} (UTC, at run preparation). `
-      + 'When the user gives a relative or wall-clock time, resolve it '
-      + 'against this; treat wall-clock times as UTC unless the user states a '
-      + 'timezone.',
+    content: preparationClock(now, options.timeZone ?? DEFAULT_TIME_ZONE),
     role: 'system',
   }, 'prompt_system'))
 
@@ -421,7 +425,7 @@ export const buildModelPrompt = (
   if (currentTurn) messages.push(currentTurn)
 
   if (shouldAppendPrompt) {
-    const label = options.trigger ? threadLabelOf(options.trigger) : undefined
+    const label = options.trigger ? threadLabelOf(options.trigger, options.timeZone) : undefined
     messages.push(coverProviderInputComponent(
       { content: withThreadLabel(label, prompt), role: 'user' },
       'direct_prompt',

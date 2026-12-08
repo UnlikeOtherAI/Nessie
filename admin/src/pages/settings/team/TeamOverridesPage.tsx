@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DOCUMENT_PUBLIC_LINKS_SETTING_KEY, resolveBrowserHomepage } from '@nessie/schemas'
+import {
+  DOCUMENT_PUBLIC_LINKS_SETTING_KEY, resolveBrowserHomepage, TIME_ZONE_SETTING_KEY, timeZoneInForce,
+} from '@nessie/schemas'
 import { documentPublicLinkPolicyKeys } from '../../../components/features/knowledge/DocumentPublicLinkSettings'
 
 import {
@@ -31,6 +33,7 @@ import {
   type SettingScope,
 } from '../../../facades/settings/hooks'
 import type { TeamRecord } from '../../../lib/api-client'
+import { timeZoneLabel } from '../../../lib/time-zones'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import {
   connectionsDoorway,
@@ -39,6 +42,7 @@ import {
   modelsDoorway,
   ownComputersDoorway,
   portraitsDoorway,
+  timeZoneDoorway,
   type SettingDoorway,
 } from './team-setting-doorways'
 
@@ -58,6 +62,7 @@ const residencyRowValue = (
 const BROWSER_KEYS = [SETTING_KEYS.browserConnection, SETTING_KEYS.browserHomepage]
 const POLICY_KEYS = [SETTING_KEYS.localInferenceEnabled]
 const PORTRAIT_KEYS = [SETTING_KEYS.agentAvatarStyle]
+const TIME_ZONE_KEYS = [TIME_ZONE_SETTING_KEY]
 
 /**
  * One setting as it stands for this team. The value and the chips sit under
@@ -157,6 +162,7 @@ const WorkingTeamOverrides = ({ host, team }: { host?: SettingsTabHostProps; tea
   const browser = useScopedSettings('team', BROWSER_KEYS, team.id)
   const policy = useScopedSettings('team', policyReadable ? POLICY_KEYS : [], team.id)
   const portraits = useScopedSettings('team', PORTRAIT_KEYS, team.id)
+  const timeZones = useScopedSettings('team', TIME_ZONE_KEYS, team.id)
   const publicLinks = useScopedSettings('team', 'href' in sharing ? documentPublicLinkPolicyKeys : [], team.id)
   const mailboxes = useMailboxConnections()
   const secrets = useSecrets(isOrganizationAdmin)
@@ -167,6 +173,8 @@ const WorkingTeamOverrides = ({ host, team }: { host?: SettingsTabHostProps; tea
   const portraitSetting = settingFor(portraits.data, SETTING_KEYS.agentAvatarStyle)
   const sharingSetting = settingFor(publicLinks.data, DOCUMENT_PUBLIC_LINKS_SETTING_KEY)
   const portraitStyle = portraitStyleInForce(portraitSetting)
+  const timeZoneSetting = settingFor(timeZones.data, TIME_ZONE_SETTING_KEY)
+  const timeZoneTarget = timeZoneDoorway(isOrganizationAdmin)
   const teamMailboxes = (mailboxes.data?.connections ?? [])
     .filter((row) => row.scope === 'team' && row.teamId === team.id)
   const ownKeys = (secrets.data ?? []).filter((secret) =>
@@ -210,6 +218,14 @@ const WorkingTeamOverrides = ({ host, team }: { host?: SettingsTabHostProps; tea
             value={once(portraits, () => portraitStyle.preset === 'custom'
               ? t('team.overrides.portraitCustom', { description: portraitStyle.custom })
               : portraitStyleName(portraitStyle, t), t)}
+          />
+          <Setting
+            chips={teamInheritanceChips(timeZoneSetting)}
+            target={timeZoneTarget}
+            title={t('team.overrides.timeZoneTitle')}
+            value={'reason' in timeZoneTarget ? timeZoneTarget.reason : once(timeZones, () => timeZoneLabel(timeZoneInForce({
+              value: timeZoneSetting?.value ?? null, setAtScope: timeZoneSetting?.setAtScope ?? null,
+            }).timeZone), t)}
           />
         </Group>
 

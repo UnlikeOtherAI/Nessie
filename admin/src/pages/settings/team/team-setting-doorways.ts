@@ -34,6 +34,11 @@ export const keysDoorway = (isOrganizationAdmin: boolean): SettingDoorway =>
   doorway('/admin/keys', isOrganizationAdmin, () =>
     copy('ownerKeys', 'Only the organisation owner or admin manages keys.'))
 
+/** The organisation's and the team's default time zone are on Admin › Organisation, an owner's or admin's. */
+export const timeZoneDoorway = (isOrganizationAdmin: boolean): SettingDoorway =>
+  doorway('/admin/organization', isOrganizationAdmin, () =>
+    copy('ownerTimeZone', 'Only organisation owners and admins set the default time zone.'))
+
 /**
  * The portrait style is on Appearance, which everybody may open: an owner or
  * admin chooses there, and anybody else reads the style in force and whom to ask.

@@ -14,7 +14,8 @@ export type RunExecutionSetup = {
    * How the run reads its conversation while it works, admitted as its window
    * was, and how far the window read (`conversation-arrivals.ts`).
    */
-  conversation: { reader: ConversationReader; watermark: ConversationWatermark | null }
+  /** `clockShownAt`: when the prompt told the model the time (`createRoundClock`). */
+  conversation: { reader: ConversationReader; watermark: ConversationWatermark | null; clockShownAt: Date }
   /**
    * `personalAssistantOnly` tool ids this run's global-agent blueprint may
    * exercise (D3). Empty for every ordinary run, including the PA's — it passes

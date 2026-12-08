@@ -186,6 +186,8 @@ export const executeClaimedRun = async (
       reader: setup.conversation.reader,
       watermark: resumeState && 'conversationWatermark' in resumeState
         ? resumeState.conversationWatermark ?? null : setup.conversation.watermark,
+      // A resumed transcript holds the clock it was prepared with: its first round is told the time again.
+      clockShownAt: resumeState || recoverDurableView ? null : setup.conversation.clockShownAt,
     },
     thinkingRecorder,
     toolPolicy: setup.toolPolicy,

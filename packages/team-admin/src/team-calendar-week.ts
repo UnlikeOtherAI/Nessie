@@ -224,7 +224,7 @@ export const readTeamCalendarWeek = async (
     readCalendarVisibilities(deps.prisma, { organizationId, userIds }),
     // Everybody's colour: the roster names the whole team, whoever is read.
     readPersonColours(deps.prisma, { organizationId, userIds: people.map((person) => person.userId) }),
-    readWorkingHours(deps.prisma, { organizationId, userIds }),
+    readWorkingHours(deps.prisma, { organizationId, teamId: input.teamId, userIds }),
     readTimeOff(deps.prisma, { organizationId, userIds, from: new Date(range.timeMin), to: new Date(range.timeMax) }),
     // Calendars kept in Nessie: each person's own, and the team's and projects' as far as the reader may read them.
     readNessieWeek(deps.prisma, {
