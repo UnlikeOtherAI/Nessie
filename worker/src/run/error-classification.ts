@@ -186,7 +186,8 @@ export const classifyError = (error: unknown): FailoverReason => {
   if (message.includes('model metadata') && message.includes('temporarily unavailable')) {
     return 'transient'
   }
-  if (status === 503 || message.includes('overloaded') || message.includes('service unavailable')) {
+  // 529 is Anthropic's overloaded answer; a Ledger 503 that interrupted admission before dispatch is the same.
+  if (status === 503 || status === 529 || message.includes('overloaded') || message.includes('service unavailable')) {
     return 'overloaded'
   }
   // A 404 from a chat/completions endpoint is never a missing route — the route

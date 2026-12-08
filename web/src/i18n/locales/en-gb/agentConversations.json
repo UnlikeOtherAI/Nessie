@@ -134,6 +134,7 @@
       "It shows <strong>Stopping…</strong> while the agent finishes the step it is on. It stops at a safe point rather than mid-action.",
       "What it already did stays in the conversation. When the notice of a stopped or paused run offers <strong>Continue</strong>, the agent picks up where it stopped."
     ],
+    "busy": "If the AI service is too busy to answer, the agent waits and then carries on from where it was: first after a minute, then after longer waits of up to fifteen minutes. Meanwhile it keeps showing that it is working. Press stop to end it; it stops when it next wakes.",
     "document": "When an agent is writing a document live, the document has its own <strong>Stop</strong>: <strong>Stop — nothing is saved</strong>. <strong>Hide</strong> keeps it writing in the background."
   },
   "approvals": {

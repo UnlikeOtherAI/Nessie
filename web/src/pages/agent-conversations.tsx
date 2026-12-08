@@ -73,6 +73,7 @@ export const AgentConversationsPage = () => {
 
       <h2 id="stop">{copy.stop.title}</h2>
       <RichSteps items={copy.stop.steps} />
+      <p>{copy.stop.busy}</p>
       <p><Rich text={copy.stop.document} /></p>
 
       <h2 id="approvals">{copy.approvals.title}</h2>

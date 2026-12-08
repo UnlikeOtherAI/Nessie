@@ -134,6 +134,7 @@
       "Taispeánann sé <strong>Ag stopadh…</strong> fad a chríochnaíonn an gníomhaire an chéim ina bhfuil sé. Stopann sé ag pointe sábháilte in ionad i lár gníomhaíochta.",
       "Fanann an méid a rinne sé cheana sa chomhrá. Nuair a thairgeann fógra rith stoptha nó curtha ar sos <strong>Lean ar aghaidh</strong>, tosaíonn an gníomhaire ón áit ar stop sé."
     ],
+    "busy": "Má tá an tseirbhís IS ró-ghnóthach le freagra a thabhairt, fanann an gníomhaire agus leanann sé ar aghaidh ón áit a raibh sé: ar dtús tar éis nóiméid, ansin tar éis fanachtaí níos faide suas le cúig nóiméad déag. Idir an dá linn, léiríonn sé go fóill go bhfuil sé ag obair. Brúigh an cnaipe stad chun deireadh a chur leis; stopann sé an chéad uair eile a dhúisíonn sé.",
     "document": "Nuair a bhíonn gníomhaire ag scríobh doiciméid go beo, tá a <strong>Stad</strong> féin ag an doiciméad: <strong>Stad — ní shábhálfar aon rud</strong>. Coinníonn <strong>Folaigh</strong> ag scríobh sa chúlra é."
   },
   "approvals": {

@@ -134,6 +134,7 @@
       "Muncul <strong>Menghentikan…</strong> selagi agen menyelesaikan langkah yang sedang dikerjakannya. Agen berhenti di titik aman, bukan di tengah tindakan.",
       "Apa yang sudah dilakukannya tetap ada dalam percakapan. Jika pemberitahuan eksekusi yang dihentikan atau dijeda menawarkan <strong>Lanjutkan</strong>, agen melanjutkan dari tempat ia berhenti."
     ],
+    "busy": "Jika layanan AI terlalu sibuk untuk menjawab, agen menunggu lalu melanjutkan dari tempat ia berhenti: pertama setelah satu menit, lalu setelah jeda yang makin panjang hingga lima belas menit. Sementara itu, ia tetap menunjukkan bahwa ia sedang bekerja. Tekan tombol berhenti untuk mengakhirinya; ia berhenti saat berikutnya ia bangun.",
     "document": "Ketika agen sedang menulis dokumen secara langsung, dokumen itu memiliki <strong>Berhenti</strong> sendiri: <strong>Berhenti — tidak ada yang disimpan</strong>. <strong>Sembunyikan</strong> membiarkannya terus menulis di latar belakang."
   },
   "approvals": {

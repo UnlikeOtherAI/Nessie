@@ -1032,6 +1032,28 @@ no-progress review, tool-result presentation caps, inference retries,
 busy-thread wait of an automatic continuation, and refusing to store a tool
 original that cannot be safely redacted.
 
+## A busy model service is a wait, never a failure
+
+A model service that answers "overloaded", "try later" (a 5xx, 529 or 429 it
+says itself) or a personal computer that is restarting has said "not now". The
+inference call first retries a few times within seconds
+(`worker/src/run/inference-retry.ts`). When those are spent, the run does not
+fail: `waitForProvider` (`worker/src/run/execute/provider-wait.ts`) turns the
+error into a `QueueRetryAfterError` with reason `provider_overloaded`. The run
+keeps its `running` status, hands its executor claim back at its crash
+checkpoint, and the queue makes its job visible again after a delay that starts
+at one minute and doubles to fifteen, without using up the job's retry budget
+and with no count that ends the wait. It then resumes from the boundary before
+the refused call, interactive and unattended runs alike, exactly as it does
+after a worker restart. Each wait writes a `run.provider_wait` task event with
+its reason, delay and resume time. A person's Stop or Pause takes effect when
+the run next resumes. Real refusals keep failing: credentials, permissions,
+billing and credit refusals, a Ledger 503 that names a missing upstream key or
+billing configuration, a rejected request, and any error that merely mentions
+a status without coming from the model service. The `overloaded` notice key
+stays, so older messages still render. Focused check:
+`test:run-recovery` on `@nessie/worker`.
+
 Focused checks: `test:context-state`, `test:context-evidence` and
 `test:run-recovery` on `@nessie/worker`, `test:tool-groups` on
 `@nessie/runtime`, and the worker and knowledge unit tests for skills and agent

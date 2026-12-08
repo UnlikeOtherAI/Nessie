@@ -134,6 +134,7 @@
       "Zobrazí se <strong>Zastavování…</strong>, zatímco agent dokončuje krok, na kterém je. Zastaví se v bezpečném bodě, a ne uprostřed akce.",
       "Co už udělal, zůstane v konverzaci. Pokud oznámení o zastaveném nebo pozastaveném běhu nabízí <strong>Pokračovat</strong>, agent nanaváže tam, kde přestal."
     ],
+    "busy": "Když je služba AI tak vytížená, že neodpoví, agent počká a pak pokračuje tam, kde skončil: nejdřív po minutě, potom po stále delších pauzách až patnáct minut. Mezitím dál ukazuje, že pracuje. Tlačítkem zastavení ho ukončíte; zastaví se, jakmile se příště probudí.",
     "document": "Když agent píše dokument naživo, dokument má vlastní <strong>Zastavit</strong>: <strong>Zastavit — nic se neuloží</strong>. <strong>Skrýt</strong> ponechá psaní na pozadí."
   },
   "approvals": {
