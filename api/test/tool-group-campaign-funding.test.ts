@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
-import { ProviderHttpError } from '@nessie/runtime'
+import { isCreditsExhaustedError, ProviderHttpError } from '@nessie/runtime'
 import { billingCreditBudgetV1ConformanceFixture, type BillingCreditBudgetV1 } from '@unlikeotherai/billing-statement-protocol'
 import { createToolGroupEvaluationCampaign, getToolGroupEvaluationCampaign, runToolGroupEvaluationCampaignTrial } from '../src/services/tool-group-evaluation-campaigns.js'
 import { prepareToolGroupEvaluationCampaign } from '../src/services/tool-group-campaign-funding.js'
@@ -145,10 +145,9 @@ test('an organisation with no paid credits is still refused while its spent cap 
   Object.assign(f.deps.ledgerIdentity!, { requestHeaders: async () => {
     throw new ProviderHttpError('No prepaid credits remain', { statusCode: 402, creditRefusal: 'ledger' })
   } })
-  const result = await runToolGroupEvaluationCampaignTrial(f.deps, f.actor, campaign.campaignId,
-    { trialId: f.selector().trialId })
-  assert.notEqual(result.state, 'completed')
-  assert.equal(result.failureCode, 'CREDITS_EXHAUSTED')
+  await assert.rejects(runToolGroupEvaluationCampaignTrial(f.deps, f.actor, campaign.campaignId,
+    { trialId: f.selector().trialId }), (error: unknown) => isCreditsExhaustedError(error))
+  assert.equal(f.rows.length, 0)
   assert.equal(f.usage.length, 0)
 })
 
