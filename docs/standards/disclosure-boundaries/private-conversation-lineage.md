@@ -69,7 +69,8 @@ every limit.
 The Outbox no longer asks who wrote the words. A prepare or revise is decided
 by [requester authority](requester-authority.md):
 the live person asking must be in the team and able to read every source,
-private conversations included (`assertWriteReleasable`, in the handler). The
+private conversations included (`assertWriteReleasable`, in the handler). So
+are tickets, document comments and notes, and project-operator writes. The
 other tools here move to the same rule in turn.
 
 - **One predicate.** `requesterOwnsPrivateSources(context, requesterUserId)`
@@ -78,10 +79,8 @@ other tools here move to the same rule in turn.
   own live turn is open on the run (`openRunRequestedReads`). The plain author
   comparison behind it, `privateSourcesAuthoredBy`
   (`worker/src/run/mcp-private-destination.ts`), is the one test the personal
-  browser, personal MCP, operator, `send_message` share and CRM permit checks
-  use.
-- **The exact-request permit.** `ticket_create`, `ticket_update`,
-  `kb_comment_add`, `kb_comment_reply`, `kb_note_add`, `clients_tasks` writes,
+  browser, personal MCP, `send_message` share and CRM permit checks use.
+- **The exact-request permit.** `clients_tasks` writes,
   `clients_workspace_change` and table writes pass the gate only
   while the predicate holds (`ownWordsExportTool`). The run authorizer then
   proves the same facts from the database (the raw request is the running
@@ -94,8 +93,8 @@ other tools here move to the same rule in turn.
   gets none.
 - **Still refused.** `email_send` and `mailbox_send` (their approval card is
   pinned to the mailbox's steward before any judgement could run), customer
-  replies, public comment replies, newsletter writes, workflow writes, the
-  team browser session and operator verbs into wider rooms.
+  replies, public comment replies, newsletter writes, workflow writes and the
+  team browser session.
 - **`kb_publish_request`** is not gated: its handler already answers a run
   with private sources with the draft's review link and writes no approval,
   so no title or reason is copied. Publishing keeps the version's restrictions.

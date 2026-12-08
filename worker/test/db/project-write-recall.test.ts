@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
+import { createUoaHumanAdmission } from '@nessie/runtime'
 import { EMBEDDING_DIMENSIONS, type AuthorizedActionContext } from '@nessie/schemas'
 import { createLivePersonDisplayResolver } from '@nessie/team-admin'
 import { Pool } from 'pg'
@@ -12,6 +13,8 @@ import { privateTodoRecallScopeForTools } from '../../src/run/execute/agent-todo
 import { resolveRunAgentTodoScope } from '../../src/run/execute/delegated-run-scopes.js'
 import { runChannelFindTool, runChannelListTool } from '../../src/run/pa-tools/channels.js'
 import { runTeamSearchTool } from '../../src/run/pa-tools/conversation-search.js'
+import { assertAnnotationReleasable } from '../../src/run/pa-tools/kb-comments.js'
+import { assertProjectWriteDestination } from '../../src/run/pa-tools/ticket-context.js'
 import { runTicketCreateTool } from '../../src/run/pa-tools/tickets.js'
 import { runTodoStartTool, runTodoTemplateProposeTool } from '../../src/run/pa-tools/todos.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
@@ -20,7 +23,8 @@ import { admitLocalActor, runDatabaseTest } from './support.js'
 /**
  * F16: what a project-channel agent consumed before it acted must not shut its
  * own ticket writes, and nothing it consumes from a private room may reach the
- * board.
+ * board unless the person asking can read that room right now (requester
+ * authority, docs/standards/disclosure-boundaries/requester-authority.md).
  *
  * Seen live: a CTO agent recalled memories captured from its requester's
  * private DMs at run start, each DM entered the run's basis, and the project
@@ -30,7 +34,8 @@ import { admitLocalActor, runDatabaseTest } from './support.js'
  * content read and the real write gate against one seeded organisation.
  */
 
-const REFUSAL = 'I cannot copy restricted research into this shared project.'
+/** The write gate's refusal for a run nobody is asking in (`assertWriteReleasable`). */
+const REFUSAL = /what is written in this project, so nothing was written\. A person who may read that source/
 
 const vector = (): number[] => [1, ...Array<number>(EMBEDDING_DIMENSIONS - 1).fill(0)]
 
@@ -43,6 +48,8 @@ type Seed = {
   projectChannelId: string
   projectId: string
   requesterId: string
+  /** In every user's email, so the cleanup removes the people a test adds. */
+  suffix: string
   teamId: string
   thoughts: { clean: string; fromDm: string }
 }
@@ -145,6 +152,7 @@ const seed = async (prisma: PrismaClient, pool: Pool, suffix: string): Promise<S
     projectChannelId: projectChannel.id,
     projectId: project.id,
     requesterId: requester.id,
+    suffix,
     teamId: team.id,
     thoughts,
   }
@@ -194,12 +202,15 @@ const toolContext = (
   pool: Pool,
   s: Seed,
   sink: ConsumedSourceSink,
+  actorContext: AuthorizedActionContext = s.actorContext,
 ): BuiltinToolRuntimeContext => ({
-  actorContext: s.actorContext,
+  actorContext,
   agentId: s.agentId,
   agentKind: 'shared',
   channel: { id: s.projectChannelId, organizationId: s.organizationId, owningTeamId: s.teamId, projectId: s.projectId },
   consumedSources: sink,
+  // A requester's live reach is read through the local admission, as the other fixtures here are.
+  humanAuthorityAdmission: createUoaHumanAdmission(prisma, { uoaConfigured: false }),
   ledgerIdentity: null,
   memoryCaptureConfig: { pool },
   personDisplays: createLivePersonDisplayResolver(),
@@ -279,7 +290,7 @@ runDatabaseTest('a DM a directory read names no longer poisons the write basis',
     assert.deepEqual(sink.list(), [{ scopeId: s.leadershipId, scopeType: 'channel' }])
     await assert.rejects(
       () => runTicketCreateTool(context, { title: 'After listing channels' }),
-      { message: REFUSAL },
+      REFUSAL,
     )
 
     // Reading one DM's decision policy is a content read and stamps too.
@@ -291,7 +302,7 @@ runDatabaseTest('a DM a directory read names no longer poisons the write basis',
   })
 })
 
-runDatabaseTest('a genuine private-content read still stamps the basis and blocks the write', async (t) => {
+runDatabaseTest('a genuine private-content read stamps the basis and blocks the write when nobody is asking', async (t) => {
   await withSeed(t, async (prisma, pool, s) => {
     const sink = createConsumedSourceSink()
     const context = toolContext(prisma, pool, s, sink)
@@ -302,7 +313,7 @@ runDatabaseTest('a genuine private-content read still stamps the basis and block
 
     await assert.rejects(
       () => runTicketCreateTool(context, { title: 'Copy the freeze' }),
-      { message: REFUSAL },
+      REFUSAL,
     )
     assert.equal(await prisma.task.count({
       where: { organizationId: s.organizationId, title: 'Copy the freeze' },
@@ -376,5 +387,117 @@ runDatabaseTest('a private Designer recalls only intrinsic material and can save
       steps: [{ title: 'No copy', instructions: 'Foreign material.' }] }),
     /source restrictions prevent saving this template/)
     assert.equal(await prisma.agentTodoTemplate.count({ where: { agentId: agent.id } }), 1)
+  })
+})
+
+/** Opens this person's own live turn on the run, as `openRunRequestedReads` does. */
+const asking = (sink: ConsumedSourceSink, userId: string): ConsumedSourceSink => {
+  sink.openRequestedReads({ userId, messageId: randomUUID(), scopeKeys: new Set() })
+  return sink
+}
+
+/** Another member of the seeded team, in the project or not, ready to ask the agent something. */
+const addPerson = async (prisma: PrismaClient, s: Seed, label: string, inProject: boolean) => {
+  const user = await prisma.user.create({
+    data: { displayName: label, email: `recall-${label}-${s.suffix}@example.test` },
+  })
+  await prisma.organizationMember.create({
+    data: { organizationId: s.organizationId, role: 'member', userId: user.id },
+  })
+  await prisma.teamMember.create({ data: { teamId: s.teamId, userId: user.id } })
+  if (inProject) await prisma.projectMember.create({ data: { projectId: s.projectId, userId: user.id } })
+  return {
+    id: user.id,
+    actorContext: await admitLocalActor(prisma, {
+      actionContext: { effectiveUserId: user.id, requestId: randomUUID() },
+      actor: { actorId: user.id, actorType: 'user', roles: ['member'] },
+      tenant: { organizationId: s.organizationId, teamId: s.teamId },
+    }),
+  }
+}
+
+/**
+ * The person whose live turn the run serves may have the board take what they
+ * can read right now; a project member who cannot read it and a person outside
+ * the project may not, and each decision is audited. The run with nobody
+ * asking is the refusal above.
+ */
+runDatabaseTest('the person asking releases onto the board what they can read, and only they do', async (t) => {
+  await withSeed(t, async (prisma, pool, s) => {
+    const person = (label: string, inProject: boolean) => addPerson(prisma, s, label, inProject)
+
+    // The requester is in the private leadership room, so what a search found
+    // there is theirs to put on the board.
+    const own = asking(createConsumedSourceSink(), s.requesterId)
+    const context = toolContext(prisma, pool, s, own)
+    assert.match((await runTeamSearchTool(context, 'freeze')).outputPreview ?? '', /budget freeze/)
+    assert.deepEqual(own.list(), [{ scopeId: s.leadershipId, scopeType: 'channel' }])
+    await runTicketCreateTool(context, { title: 'Plan around the freeze' })
+    assert.equal(await prisma.task.count({
+      where: { organizationId: s.organizationId, title: 'Plan around the freeze' },
+    }), 1)
+
+    // A project member outside that room, asking with the same room in the run.
+    const teammate = await person('teammate', true)
+    const theirs = asking(createConsumedSourceSink(), teammate.id)
+    theirs.add({ scopeId: s.leadershipId, scopeType: 'channel' })
+    await assert.rejects(
+      () => runTicketCreateTool(toolContext(prisma, pool, s, theirs, teammate.actorContext),
+        { title: 'Teammate copy' }),
+      /The person asking may not read it either/,
+    )
+
+    // A member of the team outside a protected project cannot release into it,
+    // even their own material.
+    await prisma.project.update({ where: { id: s.projectId }, data: { visibility: 'protected' } })
+    const outsider = await person('outsider', false)
+    const outside = asking(createConsumedSourceSink(), outsider.id)
+    outside.add({ scopeId: outsider.id, scopeType: 'user' })
+    await assert.rejects(
+      assertProjectWriteDestination(toolContext(prisma, pool, s, outside, outsider.actorContext),
+        { organizationId: s.organizationId, projectId: s.projectId }),
+      /The person asking cannot read what is written in this project/,
+    )
+
+    assert.equal(await prisma.task.count({
+      where: { organizationId: s.organizationId, title: 'Teammate copy' },
+    }), 0)
+    const audits = await prisma.auditLog.findMany({
+      where: { organizationId: s.organizationId, action: 'disclosure.write_release' },
+      select: { metadata: true, outcome: true, reason: true },
+    })
+    assert.deepEqual(Object.fromEntries(audits.map((row) => [
+      (row.metadata as { requesterUserId: string }).requesterUserId, [row.outcome, row.reason],
+    ])), {
+      [s.requesterId]: ['success', null],
+      [teammate.id]: ['denied', 'requester_cannot_read'],
+      [outsider.id]: ['denied', 'requester_outside_audience'],
+    })
+    assert.equal(audits.length, 3)
+  })
+})
+
+/**
+ * A document's comments and notes take a shared agent's private conversation
+ * only from the person asking who can read it: here the requester's own direct
+ * conversation, which a teammate is not in.
+ */
+runDatabaseTest('a document comment takes a private conversation only from a person asking who reads it', async (t) => {
+  await withSeed(t, async (prisma, pool, s) => {
+    const privateRead = () => {
+      const sink = createConsumedSourceSink()
+      sink.addPrivateConversationSource({ sourceAuthorUserId: s.requesterId, sourceChannelId: s.dmId })
+      return sink
+    }
+    await assertAnnotationReleasable(toolContext(prisma, pool, s, asking(privateRead(), s.requesterId)),
+      'kb_comment_add')
+
+    const teammate = await addPerson(prisma, s, 'reader', true)
+    await assert.rejects(assertAnnotationReleasable(
+      toolContext(prisma, pool, s, asking(privateRead(), teammate.id), teammate.actorContext), 'kb_note_add'),
+    /The person asking may not read it either/)
+
+    await assert.rejects(assertAnnotationReleasable(toolContext(prisma, pool, s, privateRead()), 'kb_comment_reply'),
+      /A person who may read that source can add it themselves/)
   })
 })

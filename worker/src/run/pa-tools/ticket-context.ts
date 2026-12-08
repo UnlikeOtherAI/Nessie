@@ -9,6 +9,8 @@ import { assertConsumedTicketPublication, assertTicketPublicationInvocationBasis
 import { canUserReadRunDerivedRecord, runCarriesDisclosureBasis } from '@nessie/runtime'
 import { z } from 'zod'
 
+import type { BasisScope } from '../execute/disclosure-basis.js'
+import { assertWriteReleasable } from '../execute/requester-authority.js'
 import { isTicketWorkRun, TICKET_WORK_HOST_OUTPUT_REFUSAL } from '../execute/ticket-work-setup.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import type { TicketMember } from './ticket-member.js'
@@ -165,18 +167,18 @@ export const recordProjectRead = (
  *
  * Only a host-output stamp is a candidate (`addHostOutputScope`): launching
  * local apps in a public project channel is consent to show the program's
- * output to that room, whose audience contains the board's. The same channel
- * scope from any other source — a recalled memory's channel audience, say —
- * stays refused, as it was before host output existed.
+ * output to that room, whose audience contains the board's. Every other
+ * channel scope is left to `resolveWriteRelease`, which takes an ordinary
+ * public room of the team as every member's to read.
  *
  * Structural, like the rest of the disclosure machinery: a public standard
  * channel is readable by every active organisation member
  * (`buildAccessibleChannelWhere`), and every project reader is one. A
  * protected channel is read by its members alone, a private one is a DM or a
  * system room, and a channel of another project says nothing about this one
- * — all stay refused. So does a channel that carries private-conversation
- * lineage: its authors decide its export, whatever the channel has become
- * since.
+ * — none is implied here. Nor is a channel that carries private-conversation
+ * lineage: releasing it needs the person asking, whatever the channel has
+ * become since.
  */
 const projectWideLaunchChannelIds = async (
   context: BuiltinToolRuntimeContext,
@@ -205,15 +207,30 @@ const projectWideLaunchChannelIds = async (
   return new Set(channels.map(({ id }) => id))
 }
 
+/** How a refused project write names what it writes and who reads it (`assertWriteReleasable`). */
+const PROJECT_WRITE = {
+  surface: 'what is written in this project',
+  outcome: 'nothing was written',
+  readers: 'Everyone who can open the project',
+  instead: 'A person who may read that source can add it to the project themselves.',
+}
+
 /**
- * A project write makes model-held material readable to every project reader.
- * Keep this at the shared ticket-write chokepoint so private sources cannot be
- * copied into a task, checklist, or board.
+ * A project write — a ticket, a comment, a checklist, a label, a board, a
+ * folder name — carries no disclosure basis of its own: everyone who can open
+ * the project reads it. This one chokepoint decides it for every such tool.
  *
- * One channel scope is implied: the channel local apps were launched in, as a
- * host-output stamp, when it is a public channel of this project. That is how
- * a local program's output reaches that project's board
- * (`executor-host-output.ts`).
+ * What the project's readers already read needs nobody: the team's own
+ * material and what every member of it may read (`resolveWriteRelease`), this
+ * project, an agent every reader of the project (and of the ticket) can see,
+ * and the channel local apps were launched in, as a host-output stamp, when it
+ * is a public channel of this project (`executor-host-output.ts`). Anything
+ * else, private conversation included, goes in only when the person whose own
+ * live turn this is can open the project and read all of it right now
+ * (requester authority, docs/standards/disclosure-boundaries/requester-authority.md);
+ * a run with nobody asking leaves it out. That holds for the Personal
+ * Assistant too: a board is not its owner's own conversation. Every release
+ * and refusal is audited.
  */
 export const assertProjectWriteDestination = async (
   context: BuiltinToolRuntimeContext,
@@ -270,25 +287,26 @@ export const assertProjectWriteDestination = async (
     })()
     return publicationAudienceCanReadAgent(context, { ...scope, readers: await readers })
   }
-  const consumed = context.consumedSources?.list() ?? []
-  const launchChannels = await projectWideLaunchChannelIds(
-    context,
-    input,
-    context.consumedSources?.hostOutputScopes() ?? [],
-  )
-  // A user scope is one person's own material, such as their personal app
-  // account's output. On that person's own live turn, writing it to the board
-  // is that person sharing it (disclosure rule 4); anyone else's stays refused.
-  const asker = context.consumedSources?.requester()?.userId
-  for (const scope of consumed) {
-    const implied = (scope.scopeType === 'user' && asker !== undefined && scope.scopeId === asker)
-      || (scope.scopeType === 'team' && scope.scopeId === teamId)
-      || (scope.scopeType === 'organization' && scope.scopeId === input.organizationId)
-      || (scope.scopeType === 'project' && scope.scopeId === input.projectId)
-      || (scope.scopeType === 'channel' && launchChannels.has(scope.scopeId))
+  // Older fixtures carry no sink; every real run does, and absent reads as nothing consumed.
+  const sources = context.consumedSources
+  const launchChannels = await projectWideLaunchChannelIds(context, input, sources?.hostOutputScopes() ?? [])
+  const beyondProject: BasisScope[] = []
+  for (const scope of sources?.list() ?? []) {
+    const implied = (scope.scopeType === 'channel' && launchChannels.has(scope.scopeId))
       || (scope.scopeType === 'agent' && await audienceCanSeeAgent(scope.scopeId))
-    if (!implied) throw new Error('I cannot copy restricted research into this shared project.')
+    if (!implied) beyondProject.push(scope)
   }
+  await assertWriteReleasable({
+    prisma: context.prisma, actorContext: context.actorContext,
+    sources: { list: () => beyondProject, privateConversationSources: () => sources?.privateConversationSources() ?? [],
+      requester: () => sources?.requester() ?? null },
+    humanAuthorityAdmission: context.humanAuthorityAdmission, uoaAssuranceResolver: context.uoaAssuranceResolver,
+    destination: { organizationId: input.organizationId, teamId, projectId: input.projectId },
+    releasesPrivateConversations: true,
+    agentId: context.agentId, runId: context.run.id,
+    toolName: context.actorContext.actionContext.toolId ?? 'project_write',
+    ...PROJECT_WRITE,
+  })
   if (input.agentId && !(await audienceCanSeeAgent(input.agentId))) {
     throw new Error('This content is private to an agent some project collaborators cannot access.')
   }

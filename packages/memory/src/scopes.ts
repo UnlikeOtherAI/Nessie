@@ -413,9 +413,10 @@ export const constrainScopesToDestination = (
  *
  * A ticket, checklist, label or board is readable by every project reader, so
  * the write gate (`assertProjectWriteDestination`,
- * `worker/src/run/pa-tools/ticket-context.ts`) refuses a run holding any
- * consumed source outside these two — a team or channel audience included,
- * the destination's own channel among them.
+ * `worker/src/run/pa-tools/ticket-context.ts`) takes a restricted consumed
+ * source — a closed room, the destination's own protected channel among them —
+ * only from a live person asking who can read it, and never on a run with
+ * nobody asking.
  */
 const projectWriteScopeKeys = (
   destination: Pick<DestinationScopeChain, 'organizationId' | 'projectId'>,
@@ -430,9 +431,9 @@ const projectWriteScopeKeys = (
  *
  * Destination containment admits the room's team and channel audiences, which
  * is right for a reply — everyone in the room already has them — and wrong for
- * a run that can write tickets, because the project write gate refuses every
- * one of them. Recalling such a memory silently shut every ticket write for the
- * rest of the run. So a run that can write into its project recalls only what
+ * a run that can write tickets, because the project write gate refuses a
+ * closed one unless the person asking can read it. Recalling such a memory
+ * silently shut every ticket write for the rest of the run. So a run that can write into its project recalls only what
  * every project reader already has, and the gate itself is unchanged. The
  * trade-off is in `docs/standards/disclosure-boundaries.md`.
  *

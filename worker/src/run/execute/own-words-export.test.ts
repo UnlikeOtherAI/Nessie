@@ -15,7 +15,9 @@ import { blocksPrivateConversationWrite, requesterOwnsPrivateSources } from './p
  * (docs/standards/disclosure-boundaries/private-conversation-lineage.md →
  * "Own words"): a basis-free write into a wider audience opens only while the live requester wrote every
  * private source, on their own open turn, and then only through the
- * exact-request permit. Every near miss stays refused.
+ * exact-request permit. Every near miss stays refused. Tickets and document
+ * comments have left that rule for requester authority
+ * (docs/standards/disclosure-boundaries/requester-authority.md).
  */
 
 const ORG = '11111111-1111-4111-8111-111111111111'
@@ -39,28 +41,31 @@ const sink = (authors: Array<string | null>, asker: string | null = PERSON, mess
 }
 const gate = (toolName: string, input: { authors?: Array<string | null>; asker?: string | null;
   requester?: string | null; agentKind?: 'shared' | 'personal_assistant'; args?: Record<string, unknown>
-  isExternal?: boolean; managedResearch?: boolean } = {}) => blocksPrivateConversationWrite({
+  isExternal?: boolean; managedResearch?: boolean; requesterReads?: boolean } = {}) => blocksPrivateConversationWrite({
   context: { agent: { agentKind: input.agentKind ?? 'shared' },
     consumedSources: sink(input.authors ?? [PERSON], input.asker === undefined ? PERSON : input.asker) } as never,
   isExternal: input.isExternal ?? false, toolName, ...(input.args ? { args: input.args } : {}),
   requesterUserId: input.requester === undefined ? PERSON : input.requester,
   ...(input.managedResearch ? { managedResearch: true } : {}),
+  ...(input.requesterReads === undefined ? {} : { requesterReadsEverySource: input.requesterReads }),
 })
 
-const OWN_WORDS = ['ticket_create', 'ticket_update', 'kb_comment_add', 'kb_comment_reply', 'kb_note_add']
+const PROJECT_SURFACE = ['ticket_create', 'ticket_update', 'kb_comment_add', 'kb_comment_reply', 'kb_note_add']
 
-test('the requester\'s own words open the own-words writes; every near miss keeps them closed', () => {
-  for (const tool of OWN_WORDS) {
-    assert.equal(gate(tool), false, `${tool}: the person alone wrote everything private`)
-    assert.equal(gate(tool, { authors: [PERSON, SOMEONE_ELSE] }), true, `${tool}: a second author`)
-    assert.equal(gate(tool, { authors: [PERSON, null] }), true, `${tool}: an unknown author`)
-    assert.equal(gate(tool, { asker: null }), true, `${tool}: an unattended run opens no turn`)
-    assert.equal(gate(tool, { asker: SOMEONE_ELSE }), true, `${tool}: somebody else's turn (a replay they pressed)`)
-    assert.equal(gate(tool, { requester: null }), true, `${tool}: an agent actor names nobody asking`)
-    assert.equal(gate(tool, { authors: [SOMEONE_ELSE], requester: SOMEONE_ELSE, asker: SOMEONE_ELSE }), false,
-      `${tool}: the other person's own DM is theirs, not this person's`)
-    assert.equal(gate(tool, { authors: [SOMEONE_ELSE] }), true, `${tool}: another person's private words`)
+test('a ticket or a document comment opens when the person asking reads every source, whoever wrote them', () => {
+  for (const tool of PROJECT_SURFACE) {
+    assert.equal(gate(tool, { authors: [PERSON, SOMEONE_ELSE], requesterReads: true }), false,
+      `${tool}: the person asking reads both authors' words`)
+    assert.equal(gate(tool, { authors: [null], requesterReads: true }), false, `${tool}: and an unknown author's`)
+    // The authorizer answers no for a run with nobody asking and for anything the person may not read.
+    assert.equal(gate(tool, { requesterReads: false }), true, `${tool}: even their own words, unvouched`)
+    assert.equal(gate(tool), true, `${tool}: an unanswered question is no`)
+    assert.equal(gate(tool, { agentKind: 'personal_assistant', authors: [SOMEONE_ELSE] }), false,
+      `${tool}: the Personal Assistant keeps its own rule`)
   }
+})
+
+test('the requester\'s own words open the client Task writes; every near miss keeps them closed', () => {
   for (const action of ['create', 'reschedule', 'complete', 'cancel']) {
     assert.equal(gate('clients_tasks', { args: { action } }), false, action)
     assert.equal(gate('clients_tasks', { args: { action }, authors: [PERSON, SOMEONE_ELSE] }), true, action)
@@ -106,18 +111,18 @@ const permitFixture = (authors: Array<string | null> = [PERSON]) => {
   const sources = sink(authors)
   const actor: AuthorizedActionContext = { actor: { actorType: 'user', actorId: PERSON, roles: ['member'] },
     tenant: { organizationId: parseOrganizationId(ORG), teamId: parseTeamId(TEAM) },
-    actionContext: { requestId: 'request', agentId: parseAgentId(AGENT), toolId: 'ticket_create',
+    actionContext: { requestId: 'request', agentId: parseAgentId(AGENT), toolId: 'clients_tasks',
       channelId: parseChannelId(DM) } }
   const call: CrmWriteDisclosureCall = { actorContext: actor, agentId: AGENT, runId: RUN, threadId: THREAD,
     messageId: MESSAGE, channelId: DM, organizationId: ORG, teamId: TEAM, toolCallId: 'call-1',
-    toolName: 'ticket_create', sources, args: { title: 'Zavolat panu Novákovi kvůli ochutnávce', projectId: 'p-1' } }
+    toolName: 'clients_tasks', sources, args: { action: 'create', title: 'Zavolat panu Novákovi kvůli ochutnávce' } }
   const state = { agentKind: 'shared', triggerMessageId: MESSAGE, author: PERSON, verdict: '{"write":true}',
     prompts: [] as string[] }
   const prisma = {
     agent: { findUnique: async () => ({ agentKind: state.agentKind }) },
     message: { findFirst: async ({ where }: { where: { id: string } }) => where.id === MESSAGE
       ? { role: 'user', userId: state.author, agentId: null, onBehalfOfUserId: null, metadata: {},
-        content: 'Prosím, založ mi tiket: zavolat panu Novákovi kvůli ochutnávce.', deletedAt: null }
+        content: 'Prosím, přidej mi úkol: zavolat panu Novákovi kvůli ochutnávce.', deletedAt: null }
       : null },
     run: { findFirst: async () => ({ id: RUN, agentId: AGENT, threadId: THREAD,
       triggerMessageId: state.triggerMessageId }) },
@@ -133,10 +138,11 @@ test('an exact request from the sole author mints one permit bound to this exact
   const f = permitFixture()
   const admission = await f.mint()
   assert.equal(admission.status, 'authorized')
-  assert.match(f.state.prompts[0]!, /založ mi tiket/u)
-  assert.match(f.state.prompts[0]!, /ticket_create/u)
+  assert.match(f.state.prompts[0]!, /přidej mi úkol/u)
+  assert.match(f.state.prompts[0]!, /clients_tasks/u)
   if (admission.status !== 'authorized') return
-  assert.equal(await consumeCrmWriteDisclosure(admission.permit, { ...f.call, args: { title: 'Something else' } }),
+  assert.equal(await consumeCrmWriteDisclosure(admission.permit, { ...f.call,
+    args: { action: 'create', title: 'Something else' } }),
     false, 'other values are not what was asked for')
   const again = await f.mint()
   assert.ok(again.status === 'authorized')
