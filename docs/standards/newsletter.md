@@ -631,7 +631,8 @@ beside it (`BuilderLayout.tsx`).
   on the canvas, the subject and preview text, and the team's pictures by id
   and name. The route reads and writes no campaign. It answers a member of
   the selected Clients team, on the
-  Designer's model (`resolveDesignerModel`), in at most eight turns.
+  Designer's model (`resolveDesignerModel`) and its whole published output
+  capacity (`resolveDesignerOutputTokens`), so a long block is never cut off.
 - **The model writes a compact form**: a block's kind and its settings, and a
   Text block's words as markup — paragraphs, lists, a quotation, bold, italic
   and links (`newsletter-designer-markup.ts`). That one conversion produces

@@ -805,7 +805,9 @@ The selected route retains its own actual provider and UOA admission contracts.
   its steps add nothing, its input no longer fits the model, or nothing arrives
   for the shared idle limit.
 - The [Agent Designer and newsletter designer](newsletter.md) have no tool
-  round count; rounds that only repeat themselves end.
+  round count and no output ceiling of their own: each turn asks for the
+  model's published completion capacity (`resolveDesignerOutputTokens`, the
+  helper the worker uses), and rounds that only repeat themselves end.
 
 ## Advisory targets and authoritative receipts
 

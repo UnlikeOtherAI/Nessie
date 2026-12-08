@@ -6,6 +6,7 @@ import { parseInput, sendApiError } from '../../lib/api.js'
 import { buildStreamCorsHeaders } from '../../lib/server-context.js'
 import { resolveCommsConversationScope } from '../../services/comms/conversation-query.js'
 import { resolveDesignerModel } from '../../services/designer.js'
+import { resolveDesignerOutputTokens } from '../../services/designer-output-capacity.js'
 import { streamNewsletterDesignerChat } from '../../services/newsletter-designer.js'
 import { requireMailMutationRequest } from '../connected-mail.js'
 import type { RouteDeps } from '../types.js'
@@ -46,6 +47,11 @@ export const registerCommsNewsletterDesignerRoutes = (app: FastifyInstance, deps
       actorContext: actor, organizationId: team.organizationId, teamId, userId: team.actorUserId,
     })
 
+    // The Agent Designer's model rule: one designer's brain behind both panels.
+    const model = resolveDesignerModel(sharedModelClient)
+    const maxOutputTokens = await resolveDesignerOutputTokens({
+      actorContext: actor, config: config.model, ledgerIdentity, model,
+    })
     await streamNewsletterDesignerChat(
       reply,
       body,
@@ -53,8 +59,8 @@ export const registerCommsNewsletterDesignerRoutes = (app: FastifyInstance, deps
       {
         actorContext: actor,
         ledgerIdentity,
-        // The Agent Designer's model rule: one designer's brain behind both panels.
-        model: resolveDesignerModel(sharedModelClient),
+        model,
+        ...(maxOutputTokens === undefined ? {} : { maxOutputTokens }),
         modelProvider: config.model.provider,
         prisma,
         systemComponent: 'newsletter-designer',

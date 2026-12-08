@@ -4,7 +4,7 @@ import {
   createCapabilityCatalog, createConnectorRegistry, createInferenceService, isLedgerEndpoint,
   type CapabilityCatalog, type ModelProviderConfig,
 } from '@nessie/runtime'
-import { findLedgerModelOutputTokenCap } from '@nessie/team-admin'
+import { resolveModelOutputTokenCap } from '@nessie/team-admin'
 import {
   resolveRuntimeProvider, resolveStageProviderConfig,
   type ResolvedProviderConfig, type StageSubscriptionBinding,
@@ -64,15 +64,12 @@ export const resolveProviderOutputCapacity = async (input: {
     assertCapacityBinding(config, input.admitted)
     return input.admitted
   }
-  // Ledger owns the exact hosted service/model metadata. Never borrow another
-  // model's limit or substitute a context window for completion capacity.
-  const maxOutputTokens = config.baseUrl && isLedgerEndpoint(config.baseUrl)
-    ? await findLedgerModelOutputTokenCap({
-      config: { apiKey: config.apiKey, baseUrl: config.baseUrl },
-      ledgerPublicUrl: new URL(config.baseUrl).origin, model: config.model, provider: config.providerKey,
-      ...(input.requestHeaders ? { requestHeaders: input.requestHeaders } : {}),
-    })
-    : input.capabilityMaxOutputTokens
+  // Ledger owns the exact hosted service/model metadata.
+  const maxOutputTokens = await resolveModelOutputTokenCap({
+    apiKey: config.apiKey, baseUrl: config.baseUrl, model: config.model, provider: config.providerKey,
+    capabilityMaxOutputTokens: input.capabilityMaxOutputTokens,
+    ...(input.requestHeaders ? { requestHeaders: input.requestHeaders } : {}),
+  })
   return { provider: config.providerKey, model: config.model, baseUrl: config.baseUrl, maxOutputTokens }
 }
 

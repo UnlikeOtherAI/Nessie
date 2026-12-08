@@ -3,6 +3,7 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { type AgentModelOption, AgentModelOptionSchema } from '@nessie/schemas'
 import {
   attributionFromActorContext,
+  isLedgerEndpoint,
   ledgerAgentEndpoint,
   type LedgerIdentityService,
   type PinnedFetch,
@@ -261,6 +262,27 @@ export const findLedgerModelOutputTokenCap = async (
     ? value
     : undefined
 }
+
+/**
+ * One exact model's real completion capacity: Ledger's advertised ceiling for
+ * a model it hosts, otherwise the provider connector's capability snapshot.
+ * Never another model's limit, and never a context window. `undefined` means
+ * nobody published one, so the provider applies its own.
+ */
+export const resolveModelOutputTokenCap = async (input: {
+  apiKey?: string
+  baseUrl?: string
+  capabilityMaxOutputTokens?: number
+  model: string
+  provider: string
+  requestHeaders?: Record<string, string>
+}): Promise<number | undefined> => input.baseUrl && isLedgerEndpoint(input.baseUrl)
+  ? findLedgerModelOutputTokenCap({
+    config: { apiKey: input.apiKey, baseUrl: input.baseUrl },
+    ledgerPublicUrl: new URL(input.baseUrl).origin, model: input.model, provider: input.provider,
+    ...(input.requestHeaders ? { requestHeaders: input.requestHeaders } : {}),
+  })
+  : input.capabilityMaxOutputTokens
 
 /**
  * The token prices Ledger publishes for the models this deployment's key may
