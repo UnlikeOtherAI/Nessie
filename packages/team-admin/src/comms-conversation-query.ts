@@ -67,10 +67,26 @@ export type CommsConversationCriteria = {
 export const commsScopeTeamIds = (scope: CommsConversationScope): string[] =>
   [...new Set(scope.endpoints.map((endpoint) => endpoint.teamId))]
 
+/**
+ * Which conversations a read reaches. The queue is the Inbox: it leaves out a
+ * conversation nobody has answered yet — one an Outbox send opened, or one
+ * holding only automated mail — which waits under Outbox › Sent until the
+ * customer writes. `awaitingFirstReply` is that structural fact: set when such
+ * a conversation is opened, and cleared by the database the moment an inbound
+ * customer message lands in it (`sales_message_arrived`), in every team, before
+ * or after its sales-lifecycle rollout. History reaches every conversation in
+ * scope, and so does a lookup — a search, or one contact's conversations — so a
+ * sent message stays findable while it waits.
+ */
+export type CommsConversationMembership = 'queue' | 'history'
+
+export const commsConversationMembership = (criteria: CommsConversationCriteria): CommsConversationMembership =>
+  criteria.search || criteria.contact ? 'history' : 'queue'
+
 export const commsConversationWhere = (
   scope: CommsConversationScope,
   criteria: CommsConversationCriteria,
-  membership: 'queue' | 'history' = 'queue',
+  membership: CommsConversationMembership = commsConversationMembership(criteria),
 ): Prisma.CommsConversationWhereInput => {
   const visible = scope.endpoints.map((endpoint) => endpoint.id)
   // Every predicate is its own AND term: spreading two conditions on the same
@@ -79,10 +95,7 @@ export const commsConversationWhere = (
     { streams: { some: { stream: { endpointId: { in: visible } } } } },
     { streams: { every: { stream: { endpointId: { in: visible } } } } },
   ]
-  if (membership === 'queue') and.push({
-    OR: [{ awaitingFirstReply: false },
-      { streams: { every: { stream: { endpoint: { team: { salesLifecycleReadyAt: null } } } } } }],
-  })
+  if (membership === 'queue') and.push({ awaitingFirstReply: false })
   if (criteria.endpointId) {
     and.push({ streams: { some: { stream: { endpointId: criteria.endpointId } } } })
   }

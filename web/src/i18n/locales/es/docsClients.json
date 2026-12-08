@@ -285,7 +285,8 @@
       "En Apple Messages for Business, abre la conversación del cliente y escribe una respuesta. Prepárala en la bandeja de salida para que un compañero la revise antes de enviarla."
     ],
     "after": [
-      "Un mensaje que no necesita respuesta, como un agradecimiento, puede marcarse como <strong>No requiere respuesta</strong> desde su menú, de modo que la conversación deje de contar como pendiente."
+      "Un mensaje que no necesita respuesta, como un agradecimiento, puede marcarse como <strong>No requiere respuesta</strong> desde su menú, de modo que la conversación deje de contar como pendiente.",
+      "Un primer mensaje enviado desde la <strong>Bandeja de salida</strong> espera en <strong>Bandeja de salida</strong> › <strong>Enviados</strong>; cuando el cliente responde, la conversación aparece en la <strong>Bandeja de entrada</strong>."
     ],
     "figure": {
       "alt": "Una conversación de Facebook en la bandeja de Clientes tras Tomar el control, con Reanudar respuestas automáticas encima de los mensajes y el cuadro de respuesta debajo.",

@@ -136,9 +136,16 @@ databaseTest('paired Clients conversation tools use the Inbox authority and fenc
       const call = await connect(['clients_read', 'clients_write', 'clients_send'])
       const ro = await connect(['clients_read'])
       const noClients = await connect(['documents_read'])
+      // A first send from the Outbox waits under Outbox › Sent: out of the list, found by search.
+      const firstSend = await prisma.commsConversation.create({ data: { organizationId, topic: 'Introduction',
+        state: 'waiting_on_customer', awaitingFirstReply: true } })
+      await prisma.commsStream.create({ data: { endpointId, externalStreamId: 'outbound:' + randomUUID(),
+        customerAddress: 'first-send@example.test', conversations: { create: { conversationId: firstSend.id } } } })
       const listed = await call('conversation_list', { endpointId, teamId })
       assert.ok(Array.isArray(listed.conversations), JSON.stringify(listed))
       assert.deepEqual(listed.conversations.map((row: { id: string }) => row.id), [conversationId])
+      assert.deepEqual((await call('conversation_list', { endpointId, search: 'first-send' })).conversations
+        .map((row: { id: string }) => row.id), [firstSend.id])
       assert.ok(listed.conversations[0].automation)
       assert.equal(listed.conversations[0].lifecycle.key, 'uncontacted')
       assert.equal(listed.conversations[0].latestDelivery.deliveryState, 'failed')

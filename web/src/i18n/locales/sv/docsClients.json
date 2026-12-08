@@ -285,7 +285,8 @@
       "Öppna kundens konversation i Apple Messages for Business och skriv ett svar. Lägg svaret i utkorgen om en kollega ska granska det innan det skickas."
     ],
     "after": [
-      "Ett meddelande som inte behöver något svar, till exempel ett tack, kan markeras <strong>Inget svar behövs</strong> från dess meny, så att konversationen slutar räknas som väntande."
+      "Ett meddelande som inte behöver något svar, till exempel ett tack, kan markeras <strong>Inget svar behövs</strong> från dess meny, så att konversationen slutar räknas som väntande.",
+      "Ett första meddelande som skickats från <strong>Utkorg</strong> väntar under <strong>Utkorg</strong> › <strong>Skickade</strong>; när kunden svarar visas samtalet i <strong>Inkorg</strong>."
     ],
     "figure": {
       "alt": "En Facebook-konversation i Clients-inkorgen efter Ta över, med Återuppta automatiska svar ovanför meddelandena och svarsrutan under.",
