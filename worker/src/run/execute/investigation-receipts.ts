@@ -8,7 +8,8 @@ import { effectiveUserIdOfActor } from '../pa-tools/access.js'
 import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 import { WATERMARK_OVERLAP_MS, type ConversationWatermark } from './conversation-watermark.js'
 import { assertInvestigationStillReadable, InvestigationUnavailableError } from './investigation-note.js'
-import type { ExecutionDependencies, InvestigationCitation, RunContext } from './types.js'
+import type { ExecutionDependencies, RunContext } from './types.js'
+import type { InvestigationCitation } from './conversation-types.js'
 
 export const hasInvestigation = (context: RunContext): boolean => Boolean(context.investigationCitations?.length)
 
