@@ -16,7 +16,6 @@ import { RunSkillAdmissionError } from './execute/run-skill-error.js'
 
 export type FailoverReason =
   | 'skill_unavailable'
-  | 'skill_context_limit'
   | 'skill_parent_policy'
   | 'auth'
   | 'auth_permanent'
@@ -239,7 +238,7 @@ export const resolveRecovery = (
   attemptCount: number,
   retryBudget: RetryBudget,
 ): RecoveryStrategy => {
-  if (reason === 'skill_unavailable' || reason === 'skill_context_limit' || reason === 'skill_parent_policy') {
+  if (reason === 'skill_unavailable' || reason === 'skill_parent_policy') {
     return { action: 'fail_run' }
   }
   // Ledger's invocation refusal is the commercial-credit authority. It is

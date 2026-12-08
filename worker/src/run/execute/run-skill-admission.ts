@@ -59,20 +59,28 @@ export const admitRunSkills = async (prisma: PrismaClient, context: RunContext):
   context.admittedSkillReleases = Object.fromEntries(snapshot.releases.map(row => [row.skillId, row.releaseId]))
 }
 
-/** Each root `SKILL.md` fits a bounded part of the model window; overflow is an actionable failure. */
+/**
+ * The roots share a quarter of the model's estimated input window, sized from the real window and
+ * nothing else. A root that does not fit is named for an on-demand read instead; it never fails the run.
+ */
 export const loadRunAlwaysSkills = async (prisma: PrismaClient, context: RunContext): Promise<void> => {
   const row = await prisma.run.findUniqueOrThrow({ where: { id: context.run.id },
     select: { skillPolicySnapshot: true } })
   const snapshot = RunSkillPolicySnapshotSchema.parse(row.skillPolicySnapshot)
   const inputTokens = (context.run.modelContextWindowTokens ?? 32_000) - (context.run.modelMaxOutputTokens ?? 8_000)
-  const maxCharacters = Math.max(0, Math.min(80_000, Math.floor(inputTokens)))
+  // About four characters a token, so this many characters is a quarter of the input window.
+  const maxCharacters = Math.max(0, Math.floor(inputTokens))
   const loaded = await loadAgentAlwaysSkills(prisma, context.agent.id, maxCharacters,
     { admittedSkillIds: snapshot.availableIds, always: snapshot.always }).catch(error => {
     if (!(error instanceof PlatformSkillError)) throw error
-    throw new RunSkillAdmissionError(error.code === 'always_skill_context_limit'
-      ? 'skill_context_limit' : 'skill_unavailable', { cause: error })
+    throw new RunSkillAdmissionError('skill_unavailable', { cause: error })
   })
   context.alwaysSkillDocuments = loaded.documents
+  context.deferredAlwaysSkills = loaded.deferred.map(({ skillId, releaseId }) => ({ skillId, releaseId }))
+  if (loaded.deferred.length) {
+    console.warn(`[worker] run ${context.run.id}: ${loaded.deferred.length} always-loaded skill(s) did not fit `
+      + 'its window and are named for an on-demand read')
+  }
   for (const document of loaded.documents) context.consumedSources.recordAdmittedVersion?.({
     kind: 'platform_skill_version', id: document.versionId, version: document.releaseId, hash: document.contentHash,
   })

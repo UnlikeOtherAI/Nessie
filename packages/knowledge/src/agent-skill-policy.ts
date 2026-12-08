@@ -216,8 +216,10 @@ export const readAgentPublishedSkill = async (
 }
 
 /**
- * Each always-loaded skill admits its whole `SKILL.md` and nothing else; the cap counts roots only.
- * Linked pages stay listed in `references` for an on-demand read. Overflow never silently drops a skill.
+ * Each always-loaded skill admits its whole `SKILL.md` and nothing else; the share counts roots only.
+ * Linked pages stay listed in `references` for an on-demand read. A root that does not fit beside the
+ * others is returned in `deferred`, for the run to name and read on demand; it never fails the run and
+ * is never dropped silently.
  */
 export const loadAgentAlwaysSkills = async (prisma: PrismaClient, agentId: string, maxCharacters: number, frozen?: {
   admittedSkillIds?: readonly string[]; always?: { skillId: string; releaseId: string }[];
@@ -228,6 +230,7 @@ export const loadAgentAlwaysSkills = async (prisma: PrismaClient, agentId: strin
       'An always-loaded skill is no longer available. Repair this agent’s skill selection.')
   }
   const documents: Awaited<ReturnType<typeof readPublishedPlatformSkill>>[] = []
+  const deferred: Array<{ skillId: string; releaseId: string; name: string }> = []
   let total = 0
   const required = frozen?.always ? frozen.always.map(receipt => {
     const effective = policy.effective.find(row => row.skillId === receipt.skillId)
@@ -248,10 +251,12 @@ export const loadAgentAlwaysSkills = async (prisma: PrismaClient, agentId: strin
         releaseId: first.releaseId, versionId: first.versionId, offset: nextOffset, limit: 20_000 })
       body += next.body; nextOffset = next.nextOffset
     }
+    if (total + body.length > maxCharacters) {
+      deferred.push({ skillId: skill.skillId, releaseId: first.releaseId, name: skill.name })
+      continue
+    }
     total += body.length
-    if (total > maxCharacters) throw new PlatformSkillError(409,
-      'Always-loaded skills exceed the task context limit. Choose fewer skills.', 'always_skill_context_limit')
     documents.push({ ...first, body, end: body.length, nextOffset: null })
   }
-  return { policy, documents }
+  return { policy, documents, deferred }
 }
