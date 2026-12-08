@@ -36,7 +36,7 @@ export const runCatalogAction = async (input: {
   context: RunContext
   catalog: ToolCatalog
   mcpEntries: McpEntries
-  catalogGuideSourceUserId: string | undefined
+  catalogGuideSourceUserId: string | null | undefined
   args: Record<string, unknown>
   /** True once this run has listed its capabilities after a miss. */
   missListed: { value: boolean }
