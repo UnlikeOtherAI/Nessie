@@ -88,6 +88,10 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'family/lists/FamilyListsPage.tsx':
     'New list hands createBoard.mutateAsync to ListNameDialog, whose catch claims the error and shows '
     + '"could not create" under the name field.',
+  'components/features/person-settings/TimeZoneField.tsx':
+    'Renders save.isError as an alert under the time zone select, which keeps the zone in force for another choice.',
+  'components/features/person-settings/TimeZoneDefaults.tsx':
+    'Each default renders save.isError as an alert under its own select.',
   'facades/team-calendar/availability-settings.ts':
     'useSetWorkingHours and useSetTimeOff hand the scoped-setting write to their own mutation, so a refusal reaches '
     + 'WorkingHoursEditor and TimeOffEditor, whose onError shows it under the control.',

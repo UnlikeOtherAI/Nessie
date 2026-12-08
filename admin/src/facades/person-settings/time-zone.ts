@@ -3,9 +3,11 @@ import { useQueryClient } from '@tanstack/react-query'
 import { TIME_ZONE_SETTING_KEY, timeZoneInForce, type ResolvedTimeZone } from '@nessie/schemas'
 
 import { useMutation } from '../../providers/useContentMutation'
+import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { detectedTimeZone } from '../../lib/time-zones'
 import { settingFor, useScopedSettings, useWriteScopedSetting, type SettingScope } from '../settings/hooks'
+import { scopedSettingKeys } from '../settings/keys'
 import { teamCalendarKeys } from '../team-calendar/keys'
 
 const KEYS = [TIME_ZONE_SETTING_KEY] as const
@@ -75,7 +77,19 @@ export const useSetDefaultTimeZone = () => {
  */
 export const useDeviceTimeZone = (): void => {
   const zone = useTimeZone()
-  const { mutate: save } = useSetTimeZone()
+  const apiClient = useApiClient()
+  const queryClient = useQueryClient()
+  const { mutate: save } = useMutation({
+    mutationFn: (timeZone: string) => apiClient.put(`/api/settings/scoped/${encodeURIComponent(TIME_ZONE_SETTING_KEY)}`,
+      { scope: 'user', locked: false, value: { timeZone, followsDevice: true } }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: scopedSettingKeys.all })
+      void queryClient.invalidateQueries({ queryKey: teamCalendarKeys.all })
+    },
+    // Nobody asked for this write, so a refusal is not shown: the zone is
+    // tried again when the device's zone next changes or the app next opens.
+    onError: () => undefined,
+  })
   // One write per zone this device reports in a session, so a refused save is not retried in a loop.
   const tried = useRef<string | null>(null)
   const device = detectedTimeZone()
@@ -84,6 +98,6 @@ export const useDeviceTimeZone = (): void => {
   useEffect(() => {
     if (!due || !device) return
     tried.current = device
-    save({ timeZone: device, followsDevice: true })
+    save(device)
   }, [device, due, save])
 }
