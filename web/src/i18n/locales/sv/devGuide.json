@@ -1,0 +1,238 @@
+{
+  "purpose": {
+    "title": "Vad det är till för",
+    "text": "Dev visar teamets mjukvaruutveckling på ett ställe: vilka ärenden agenterna utvecklar, vilka som behöver dig, vad varje kodsession gjorde och vilka maskiner som kan ta mer arbete. Du bestämmer var ett ärende får köras, när varje maskin är tillgänglig och hur många sessioner den tar samtidigt, och du kan när som helst stoppa allt arbete på en maskin."
+  },
+  "where": {
+    "title": "Var du hittar det",
+    "items": [
+      "Öppna <strong>Dev</strong> i huvudsidofältet, under <strong>Projekt</strong>. Den öppnas på <strong>Arbete</strong>.",
+      "Devs meny har tre sidor, <strong>Arbete</strong>, <strong>Maskiner</strong> och <strong>Misslyckad CI</strong>, och sedan <strong>Behöver dig</strong> och <strong>Pågående ärenden</strong> med en rad per ärende. Kodsessionerna på dina datorer listas efter dem.",
+      "På en telefon öppnas Dev på sin meny. Välj <strong>Arbete</strong> eller ett ärende därifrån.",
+      "En maskins egen sida öppnas från dess rad under <strong>Maskiner</strong>. Den har flikarna <strong>Övervakning</strong>, <strong>Datorsessioner</strong> och <strong>Tillgänglighet</strong>, och <strong>Pausa allt arbete</strong> längst upp."
+    ]
+  },
+  "before": {
+    "title": "Innan du börjar",
+    "items": [
+      "Minst en dator kör <strong>Nessie Computer</strong> och är ansluten till ditt team. <setup>Installationsguiden</setup> går igenom det. Tills dess visar Arbete och Maskiner hur du ansluter en.",
+      "En agent arbetar med ärenden, till exempel en CTO-agent med ett ärendearbetsflöde. <development>Utveckling</development> förklarar hur du sätter upp en.",
+      "För att agenter ska arbeta via T3 Code ansluter varje utvecklare sin egen T3 Code. Se <connect>Anslut T3 Code</connect> nedan."
+    ]
+  },
+  "t3": {
+    "title": "Vad T3 Code är",
+    "intro": "T3 Code är en app med öppen källkod som kör kodagenter som Claude Code och Codex på utvecklarens egen maskin. Varje arbete körs som en tråd: en konversation med en kodagent i en projektmapp. T3 Code har appar för dator, webb och telefon, så en utvecklare kan följa och svara på sina trådar var som helst ifrån.",
+    "items": [
+      "<strong>Varje utvecklare installerar den och loggar in själv.</strong> Nessie installerar inte T3 Code, innehåller inget av den och ersätter den inte.",
+      "<strong>Nessie ansluter till den utifrån, som en app</strong>, och bara när utvecklaren väljer det. Utvecklaren godkänner anslutningen i T3 Code och kan återkalla den där.",
+      "<strong>En tråd som Nessie startar för ett ärende är en vanlig T3 Code-tråd.</strong> Den visas i T3 Codes egna appar bredvid utvecklarens andra trådar.",
+      "<strong>Du svarar på och styr trådar i T3 Code.</strong> Dev visar vad en tråd gjorde, skrivskyddat, och öppnar den i T3 Code med <strong>Öppna i T3 Code</strong>.",
+      "<strong>Nessie läser bara trådar som Nessie har startat för ärenden.</strong> En utvecklares andra T3 Code-trådar listas eller läses aldrig i Nessie."
+    ],
+    "native": "Kodsessioner som Nessie Computer själv kör fungerar som förut: de visas i samma listor, och deras ägare svarar på dem på deras egen sida i Dev."
+  },
+  "work": {
+    "title": "Se vilka ärenden som utvecklas",
+    "intro": "<strong>Arbete</strong> listar ärendena som agenter utvecklar, med de som behöver dig överst.",
+    "steps": [
+      "Öppna <strong>Dev → Arbete</strong>. <strong>Pågår</strong> är valt. Välj <strong>Klart</strong> för att se ärenden där utvecklingen är avslutad.",
+      "Läs varje rad: ärendets nyckel, projekt och titel; dess <strong>Skede</strong> och under det varför det är där; vem som <strong>Arbetar med det</strong>, med antalet sessioner och maskinen; och dess <strong>Pull request</strong> med läget för kontrollerna.",
+      "Titta på <strong>Behöver dig</strong> i menyn eller skedet <strong>Behöver dig</strong> i listan. De ärendena väntar på ett svar som bara du kan ge.",
+      "Öppna en rad för att se utvecklingen av det ärendet."
+    ],
+    "allSessions": "Under listan visar <strong>Alla kodsessioner</strong> varje kodsession på de datorer du kan nå, även de som startats utan ärende.",
+    "figure": {
+      "alt": "Devs sida Arbete: en lista med ärenden med skede, agenten och sessionerna som arbetar med dem och deras pull request. Två ärenden överst är markerade Behöver dig.",
+      "caption": "Arbete listar ärendena som utvecklas. Ärenden som behöver dig kommer först."
+    }
+  },
+  "ticket": {
+    "title": "Öppna ett ärende och läs vad en session gjorde",
+    "steps": [
+      "Öppna ärendet från <strong>Arbete</strong> eller från Dev-menyn.",
+      "Om en session väntar på dig står det i ett meddelande överst. För en T3 Code-session trycker du på <strong>Svara i T3 Code</strong> och svarar där. För en Nessie Computer-session trycker du på <strong>Svara på den</strong> för att svara på dess sida i Dev.",
+      "Under <strong>Arbetar med det</strong> är varje rad en kodsession: en <strong>Huvudsession</strong>, en <strong>Granskningssession</strong> eller en <strong>Hjälpsession</strong>, med läge, maskin och modell.",
+      "Öppna en T3 Code-session för att läsa vad den gjorde: dina instruktioner, agentens meddelanden och varje verktyg den körde, med <strong>Visa utdata</strong> för resultatet. Tryck på <strong>Visa tidigare</strong> för äldre steg.",
+      "Vill du svara sessionen eller ändra dess inriktning trycker du på <strong>Öppna i T3 Code</strong>.",
+      "<strong>Vad som har hänt</strong> längst ned listar ärendets händelser, nyast först. <strong>Öppna ärendet</strong> och <strong>Öppna arbetskonversationen</strong> överst tar dig till ärendet på dess tavla och till agentens konversation om det."
+    ],
+    "readOnly": "Sessionssidan i Dev är en logg. Inget du gör där når sessionen; du svarar den i T3 Code.",
+    "figure": {
+      "alt": "Ett ärendes sida i Dev: ett meddelande om att en session väntar på godkännande med knappen Svara i T3 Code, sessionen som arbetar med det och listan över maskiner som skulle kunna köra det.",
+      "caption": "Ett ärende som väntar på godkännande. Svaret ges i T3 Code."
+    },
+    "log": {
+      "alt": "En T3 Code-sessions logg i Dev: instruktioner, agentens meddelanden och kommandon med Klart, Misslyckades och Körs, och knappen Öppna i T3 Code.",
+      "caption": "En sessions logg är skrivskyddad. Öppna den i T3 Code för att svara."
+    }
+  },
+  "placement": {
+    "title": "Välj var ett ärende körs",
+    "intro": "Som standard väljer en agent vilken maskin som helst som kan ta arbetet. Du kan begränsa det på ärendets sida under <strong>Var det körs</strong>.",
+    "steps": [
+      "Öppna ärendet i Dev och rulla till <strong>Var det körs</strong>.",
+      "Vill du kräva en plattform väljer du den under <strong>Plattform det behöver</strong>: macOS, Windows eller Linux.",
+      "Vill du bara använda en maskin väljer du den under <strong>Kör endast på</strong>. En vald maskin går före plattformen. Välj <strong>Valfri maskin som kan ta det</strong> för att låta agenten välja igen.",
+      "Läs tabellen nedanför: för varje maskin dess <strong>Kodsessioner</strong> som används och om den <strong>Kan ta det nu</strong>. Kan den inte står orsaken bredvid, med tiden då det ändras när den är känd."
+    ],
+    "rules": "Agenter startar arbete bara på en maskin som kan ta det. Om maskinen du valde är offline eller full väntar ärendet på den; det flyttas inte till en annan maskin. Bara personer som kan redigera ärendets tavla kan ändra var det körs."
+  },
+  "machines": {
+    "title": "Läs sidan Maskiner",
+    "intro": "<strong>Maskiner</strong> svarar på var arbete kan hamna nu. <strong>Kapacitet</strong> grupperar maskinerna:",
+    "groups": [
+      "<strong>Teammaskiner:</strong> maskiner avsatta för teamets arbete. Ärenden går hit först.",
+      "<strong>Dina datorer:</strong> ditt eget arbete går först. De tar teamets ärenden bara när du lånar ut dem.",
+      "<strong>Delade med dig:</strong> andra personers datorer som du får använda."
+    ],
+    "columns": "Varje rad visar hur många <strong>Kodsessioner</strong> som körs av hur många maskinen tillåter (<strong>4 av 6 används</strong>) och under det <strong>Tar arbete</strong> eller varför inte; om <strong>Byggen</strong> får köras; och dess <strong>Belastning</strong>, CPU och minne. Belastningen läses av medan sidan är öppen; <strong>Ingen avläsning</strong> betyder att maskinen inte har rapporterat de senaste 30 sekunderna, ofta för att den är offline. Välj <strong>Belastning i realtid</strong> för liveavläsningar av alla maskiner.",
+    "t3": "Avsnittet <strong>T3 Code</strong> längst ned listar T3 Code-anslutningarna som Dev använder, om varje är <strong>Ansluten</strong> och datorn den <strong>Körs på</strong>.",
+    "figure": {
+      "alt": "Devs sida Maskiner: teammaskiner, dina datorer och datorer delade med dig, var och en med kodsessioner som används, byggen och belastning, och sedan T3 Code-anslutningarna.",
+      "caption": "Kapacitet visar hur mycket varje maskin kör och varför en inte tar arbete."
+    }
+  },
+  "availability": {
+    "title": "Ställ in när en maskin arbetar och hur mycket",
+    "intro": "Öppna maskinen från <strong>Maskiner</strong> och välj fliken <strong>Tillgänglighet</strong>. Ändringar sparas när du gör dem.",
+    "steps": [
+      "Under <strong>Vad den här maskinen är</strong> väljer du <strong>En personlig dator</strong> (ägarens arbete går först) eller <strong>En teammaskin</strong> (avsatt för teamets arbete; ärenden går hit först).",
+      "Under <strong>Kodsessioner</strong> slår <strong>Agenter får arbeta med ärenden här</strong> på eller av ärendearbetet.",
+      "Under <strong>När</strong> väljer du <strong>När som helst</strong>, <strong>Endast under dessa timmar</strong> eller <strong>Inte under dessa timmar</strong>, bockar sedan för dagarna och anger varje dags tider och <strong>Tidszon</strong>. Vill du använda en arbetsdator på natten och på helger väljer du <strong>Inte under dessa timmar</strong> och anger din arbetstid.",
+      "Under <strong>Hur många samtidigt</strong> anger du <strong>Sessioner samtidigt</strong>: det högsta antalet kodsessioner som får köras samtidigt på maskinen, hjälpsessioner inräknade.",
+      "På en personlig dator slår du på <strong>Låna ut till teamet</strong> för att låta teamets ärenden köras på den under timmarna ovan.",
+      "Under <strong>Byggen</strong> avgör <strong>Byggen får köras på den här maskinen</strong> och dess egna timmar om teamets byggen och tester får köras där."
+    ],
+    "rules": "När timmarna tar slut startar inget nytt; arbete som redan körs blir klart. En start utöver <strong>Sessioner samtidigt</strong> nekas, så maskinen kan inte överbelastas. Utlåning blockerar aldrig ditt eget arbete. Bara personen som anslöt datorn, någon med Admin-åtkomst till den eller, för en teammaskin, en teamadministratör kan ändra de här inställningarna.",
+    "figure": {
+      "alt": "En dators flik Tillgänglighet: personlig dator vald, kodsessioner på utanför måndag till fredag 08.00 till 18.00 i Europe/Prague, två sessioner samtidigt, Låna ut till teamet av, byggen av.",
+      "caption": "En personlig dator som tar kodsessioner utanför arbetstid, två åt gången."
+    }
+  },
+  "pause": {
+    "title": "Pausa allt arbete på en maskin",
+    "intro": "Använd det när en maskin måste sluta nu: du behöver tillbaka den, något går fel eller den ska flyttas.",
+    "steps": [
+      "Öppna maskinen från <strong>Maskiner</strong>.",
+      "Tryck på <strong>Pausa allt arbete</strong> längst upp och välj <strong>I 1 timme</strong>, <strong>Till i morgon kl. 08.00</strong> eller <strong>Tills jag återupptar det</strong>.",
+      "Pågående steg stoppas. Sessionerna och deras mappar behålls. Sidan säger vem som pausade maskinen och till när, till exempel ”Marta har pausat allt arbete på den här maskinen till 7 dec. 2026 11.00.”, maskinen visas som <strong>Pausad</strong> under Maskiner och dess ärenden visas som <strong>Pausad</strong> under Arbete.",
+      "Tryck på <strong>Återuppta arbetet</strong> för att börja igen. En tidsbegränsad paus tar också slut av sig själv."
+    ],
+    "rules": "Alla som kan ändra maskinens tillgänglighet kan pausa den. Pausen här är skild från <strong>Pausa</strong> i Nessie Computers egen meny på datorn, som Dev visar som <strong>Pausad på datorn</strong>, och från <strong>Stäng av tills vidare</strong> i Admin › Datorer, som visas som <strong>Avstängd</strong>.",
+    "figure": {
+      "alt": "En maskins sida med ett meddelande om att Marta har pausat allt arbete på den till 7 dec. 2026 11.00, att pågående steg stoppades och sessionerna behölls, och knappen Återuppta arbetet.",
+      "caption": "En pausad maskin säger vem som pausade den och till när."
+    },
+    "agents": "En agent kan alltid pausa en kodsession som den själv har startat. För att låta en agent pausa och återuppta allt arbete på en maskin öppnar du datorn i <strong>Admin › Datorer</strong>, väljer fliken <strong>Agenter</strong> och slår på <strong>Får pausa allt arbete</strong> bredvid agenten. Reglaget visas när agenten får använda datorn."
+  },
+  "connect": {
+    "title": "Anslut T3 Code",
+    "intro": "Varje utvecklare gör detta en gång för sin egen T3 Code. Du behöver ha T3 Code installerad och vara inloggad på din maskin, och maskinen ska vara ansluten till Nessie med Nessie Computer.",
+    "steps": [
+      "I T3 Code på den maskinen öppnar du <strong>Inställningar → Delning och åtkomst</strong> och slår på <strong>T3 Connect</strong>, så att Nessie kan nå den över internet. På en värd med bara kommandorad kör du <code>t3 up</code> och väljer T3 Connect.",
+      "Kopiera miljöns adress: i T3 Code, under <strong>Inställningar → Miljöer</strong>, öppnar du miljöns meny och väljer <strong>Kopiera MCP-URL</strong>. Nessie behöver värddelen, utan <code>https://</code> och <code>/mcp</code>.",
+      "I Nessie öppnar du <strong>Dev → Maskiner</strong> och trycker på <strong>Anslut T3 Code</strong> i avsnittet <strong>T3 Code</strong>. Det öppnar T3 Code i <strong>Admin › Appar och anslutningar</strong>. Ange värden och anslut.",
+      "T3 Code öppnar en inloggningssida som nämner Nessie. Godkänn den med en parkopplingskod från <strong>Inställningar → Delning och åtkomst</strong> eller från en webbläsare som redan är inloggad i T3 Code. Välj <strong>Övervakat</strong> eller ett läge med mer åtkomst: <strong>Endast läsning</strong> låter inte Nessie starta trådar.",
+      "Tillbaka i <strong>Dev → Maskiner</strong> säger avsnittet T3 Code att din T3 Code är ansluten men att Dev inte använder den än. Tryck på <strong>Använd för Dev</strong>.",
+      "Under <strong>Körs på</strong> väljer du datorn som T3 Code körs på. Den datorns timmar, sessionsgräns och paus gäller sedan för trådarna som agenter startar där.",
+      "Välj vilka agenter som får använda den: i <strong>Admin › Appar och anslutningar</strong> öppnar du din T3 Code och slår på agenterna under <strong>Agenter med åtkomst</strong>. Avsnittet T3 Code under Maskiner listar dem sedan."
+    ],
+    "states": "Kolumnen <strong>Anslutning</strong> säger <strong>Ansluten</strong>, <strong>Svarar inte</strong> (kontrollera att T3 Code körs på den maskinen) eller <strong>Utloggad</strong> (anslut den igen). T3 Codes inloggning för Nessie gäller i 30 dagar; därefter ansluter du den igen. Du kan återkalla Nessies åtkomst i T3 Code under <strong>Inställningar → Delning och åtkomst</strong>.",
+    "who": "Bara du ser projekten i din T3 Code och kan ändra var den körs. Andra i teamet ser om den är ansluten och vilka agenter som får använda den.",
+    "agentPicks": "Mer än så behöver en agent inte. Den ser vilka datorer din T3 Code körs på och projekten i den, och väljer själv projekt för varje ärende; du anger inget projekt eller någon adress åt den."
+  },
+  "words": {
+    "title": "Vad orden betyder",
+    "headers": {
+      "word": "På skärmen",
+      "meaning": "Vad det betyder"
+    },
+    "rows": [
+      {
+        "word": "Väntar på att starta",
+        "meaning": "Ingen session arbetar med ärendet än. Raden under säger varför: <strong>I kö</strong>, <strong>Väntar på en maskin</strong>, <strong>Väntar på någons svar</strong> eller vad som hindrar dess maskin från att ta det, till exempel <strong>Ingen ledig plats på dess maskin</strong>."
+      },
+      {
+        "word": "Pågår",
+        "meaning": "En session arbetar med ärendet."
+      },
+      {
+        "word": "Behöver dig",
+        "meaning": "En session väntar på ett svar som bara du kan ge: <strong>Behöver godkännande</strong>, <strong>Har en fråga</strong> eller <strong>Ber om en hemlighet</strong>."
+      },
+      {
+        "word": "Under granskning",
+        "meaning": "En granskningssession kontrollerar arbetet, eller så är ärendet under granskning på sin tavla."
+      },
+      {
+        "word": "Kontroller före sammanslagning",
+        "meaning": "En pull request är öppen, eller <strong>Sammanslagen; väntar på att markeras som klar</strong>."
+      },
+      {
+        "word": "Pausad",
+        "meaning": "Allt arbete på ärendets maskin är pausat."
+      },
+      {
+        "word": "Blockerad",
+        "meaning": "Något stoppade arbetet: <strong>En session misslyckades</strong>, <strong>Arbetet misslyckades</strong>, <strong>Pull requestens kontroller misslyckas</strong> eller <strong>Sammanslagningen är pausad</strong>."
+      },
+      {
+        "word": "Klart",
+        "meaning": "Utvecklingen av ärendet är avslutad, eller så blev ärendet <strong>Avbrutet</strong>."
+      },
+      {
+        "word": "Ingen ledig plats",
+        "meaning": "Maskinen kör redan så många sessioner som <strong>Sessioner samtidigt</strong> tillåter."
+      },
+      {
+        "word": "Utanför sina timmar",
+        "meaning": "Maskinens tillgänglighetstimmar tillåter inget nytt arbete nu. Tiden bredvid säger när det ändras."
+      },
+      {
+        "word": "Inte utlånad till teamet",
+        "meaning": "En personlig dator vars ägare inte har slagit på <strong>Låna ut till teamet</strong>."
+      },
+      {
+        "word": "Fel plattform",
+        "meaning": "Ärendet behöver en annan plattform än den här maskinens."
+      },
+      {
+        "word": "Allt arbete pausat",
+        "meaning": "Någon har tryckt på <strong>Pausa allt arbete</strong> på maskinen."
+      },
+      {
+        "word": "Pausad på datorn",
+        "meaning": "Ägaren har pausat Nessie Computer på själva maskinen."
+      },
+      {
+        "word": "Avstängd",
+        "meaning": "Datorn är avstängd i Admin › Datorer."
+      },
+      {
+        "word": "Offline",
+        "meaning": "Datorn är i viloläge eller så körs inte Nessie Computer."
+      },
+      {
+        "word": "Agenten kan inte använda den",
+        "meaning": "Agenten har inte fått den här maskinen. Slå på den på datorns flik <strong>Agenter</strong> i Admin › Datorer."
+      },
+      {
+        "word": "En annan maskin är vald",
+        "meaning": "Ärendet är inställt på att bara köras på en annan maskin under <strong>Var det körs</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bra att veta",
+    "items": [
+      "<strong>Varje team står för sig självt.</strong> Dev visar bara det valda teamets ärenden, maskiner och T3 Code-anslutningar.",
+      "<strong>Vem som ser en sessions logg.</strong> Alla som kan läsa ett ärende kan läsa loggarna för T3 Code-sessionerna som arbetar med det.",
+      "<strong>Personliga datorer förblir privata.</strong> Andra ser en personlig dators kapacitet men inte vad som körs på den.",
+      "<strong>Gränsen är en hård gräns.</strong> Agenter kan inte starta fler sessioner på en maskin än <strong>Sessioner samtidigt</strong> tillåter, vad de än bestämmer.",
+      "<strong>Arbete flyttar sig inte av sig självt.</strong> När en maskin får en ledig plats ger Nessie den ännu inte nästa väntande ärende automatiskt; agenten startar arbetet nästa gång den tittar på ärendet.",
+      "<strong>Förbrukning och kostnader</strong> från T3 Code visas inte i Nessie. Kvoten som Nessie Computer läser av från dina kodappar finns under <strong>Belastning i realtid</strong>."
+    ],
+    "more": "För att sätta upp agenter och ärendearbetsflöden, se <development>Utveckling</development>. Om själva datorerna, se <computers>Nessie Computer</computers>."
+  }
+}

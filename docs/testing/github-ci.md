@@ -1,7 +1,7 @@
 # GitHub CI
 
-Failing CI owns `/dev/failing-ci`. The Computers menu is its doorway on desktop
-and phone. The shared Back returns to Computers on single-column layouts;
+Failing CI owns `/dev/failing-ci`. The Dev menu's **Failing CI** row is its doorway on desktop
+and phone. The shared Back returns to the Dev menu on single-column layouts;
 split layouts show peer destinations beside the pinned menu. It uses the selected team's entitled
 GitHub app connections, never computer inventory, monitor demand or a computer's
 GitHub CLI. With no connection, the shared illustrated empty state opens GitHub's

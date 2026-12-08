@@ -1,4 +1,3 @@
-import { useLayoutEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useCashPage } from '../../facades/finance-cash/api'
@@ -12,34 +11,13 @@ import { usePayrollAccess } from '../../facades/finance-payroll/api'
 import { useFinancePayrollSetup, useFinanceTeamAccess } from '../../facades/finance-settings-access'
 import { financeSettingsPath } from '../../navigation/finance-settings-paths'
 import { useOptionalAuthSession } from '../../providers/AuthSessionProvider'
-import { FinanceMenu } from '../../components/features/finance/FinanceMenu'
-import { useFinanceMock } from '../../components/features/finance/mock-store'
 import type { IconName } from '../../components/primitives/icons'
 import { nothingFolds, SidebarMenu, type SidebarMenuGroup, type SidebarMenuModel,
   type SidebarMenuRow } from '../../components/shared/sidebar-menu'
 
-type LastMenu = { identity: string; model: SidebarMenuModel }
-
-function PreviewMenu({ pathname }: { pathname: string }) {
-  const snapshot = useFinanceMock()
-  return <FinanceMenu screen={pathname.split('/')[2] ?? snapshot.menuScreen} menuScreen={snapshot.menuScreen} />
-}
-
-export const FinanceSidebarContent = ({ preview = false }: { preview?: boolean }) => {
+export const FinanceSidebarContent = () => {
   const { pathname } = useLocation()
-  const { t } = useTranslation('finance')
-  const { identity } = useFinancePageAdmission()
-  const last = useRef<LastMenu | null>(null)
-  if (preview) return <PreviewMenu pathname={pathname} />
-  if (pathname === '/finance' || pathname === '/finance/live' || pathname.startsWith('/finance/live/'))
-    return <LiveFinanceMenu pathname={pathname} remember={model => { last.current = { identity, model } }} />
-  // An example must never start a private read. Keep only the navigation labels from the same viewer and team.
-  const model = last.current?.identity === identity ? last.current.model : {
-    frame: 'aside' as const, id: 'finance' as const, label: t('title'), groups: [
-      group('home', [row('/finance/live', t('title'), 'credits', false)]),
-    ],
-  }
-  return <div inert className="opacity-50"><SidebarMenu expansion={nothingFolds} model={model} /></div>
+  return <LiveFinanceMenu pathname={pathname} />
 }
 
 function row(to: string, label: string, icon: IconName, current: boolean): SidebarMenuRow {
@@ -50,7 +28,7 @@ function group(id: string, rows: SidebarMenuRow[], label?: string): SidebarMenuG
   return { id, header: label ? { label, collapsible: false } : undefined, items: { status: 'ready', items: rows } }
 }
 
-function LiveFinanceMenu({ pathname, remember }: { pathname: string; remember: (model: SidebarMenuModel) => void }) {
+function LiveFinanceMenu({ pathname }: { pathname: string }) {
   const { t } = useTranslation('finance')
   const { t: native } = useTranslation('financeNativeSummary')
   const { t: shell } = useTranslation('shell')
@@ -122,6 +100,5 @@ function LiveFinanceMenu({ pathname, remember }: { pathname: string; remember: (
     dest(financeSettingsPath(settings), t('bankSettings.settings'), 'settings'),
   ]))
   const model: SidebarMenuModel = { frame: 'aside', id: 'finance', label: t('title'), scrollKey: 'finance', groups }
-  useLayoutEffect(() => { remember(model) })
   return <div className="contents" data-nessie-finance-navigation><SidebarMenu expansion={nothingFolds} model={model} /></div>
 }

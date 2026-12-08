@@ -1,8 +1,20 @@
 import { spawnSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { createRequire } from 'node:module'
-import { isAbsolute, resolve } from 'node:path'
+import { hostname } from 'node:os'
+import { dirname, isAbsolute, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { copyApiStatic } from './copy-static.mjs'
 
@@ -10,11 +22,37 @@ const apiRoot = fileURLToPath(new URL('../', import.meta.url))
 const tsc = createRequire(import.meta.url).resolve('typescript/bin/tsc')
 const planner = fileURLToPath(new URL('./compile-api-plan.mjs', import.meta.url))
 const script = process.argv[1] && resolve(process.argv[1])
+const sleepArray = new Int32Array(new SharedArrayBuffer(4))
 
-function run(args, capture = false) {
+class MissingOutputError extends Error {}
+
+function sleepSync(ms) {
+  if (ms <= 0) return
+  Atomics.wait(sleepArray, 0, 0, ms)
+}
+
+function isPidAlive(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return false
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch (error) {
+    return error?.code !== 'ESRCH'
+  }
+}
+
+export function normalizeCompileMode(arg) {
+  if (arg === undefined || arg === 'build' || arg === '--build') return 'build'
+  if (arg === 'typecheck' || arg === '--typecheck') return 'typecheck'
+  return arg
+}
+
+function run(args, capture = false, cwd = apiRoot) {
   const result = spawnSync(process.execPath, args, {
-    cwd: apiRoot, encoding: 'utf8', stdio: ['ignore', capture ? 'pipe' : 'inherit', 'inherit'],
-    ...(capture ? { maxBuffer: 16 * 1024 * 1024 } : {}),
+    cwd,
+    encoding: 'utf8',
+    stdio: ['ignore', capture ? 'pipe' : 'inherit', 'inherit'],
+    ...(capture ? { maxBuffer: 32 * 1024 * 1024 } : {}),
   })
   if (result.error) throw result.error
   if (result.status === 0) return result.stdout
@@ -26,11 +64,141 @@ function run(args, capture = false) {
   throw new Error(`API compiler process failed with ${result.signal ?? result.status}`)
 }
 
-function verifyProgram(stdout, expected) {
-  const files = new Set(stdout.split(/\r?\n/).filter(isAbsolute).map(file => resolve(file)))
+const normalizePathForCompare = file => {
+  const resolved = resolve(file)
+  return process.platform === 'win32' ? resolved.toLowerCase() : resolved
+}
+
+function verifyProgram(stdout, expected, apiDirectory = apiRoot) {
+  const files = new Set(stdout.split(/\r?\n/).filter(isAbsolute).map(normalizePathForCompare))
   for (const { source, declaration } of expected) {
-    if (!files.has(resolve(declaration ?? source)) || (declaration && files.has(source))) {
+    const absSource = resolve(apiDirectory, source)
+    const absDeclaration = declaration ? resolve(apiDirectory, declaration) : undefined
+    const expectedUsed = normalizePathForCompare(absDeclaration ?? absSource)
+    if (!files.has(expectedUsed) || (absDeclaration && files.has(normalizePathForCompare(absSource)))) {
       throw new Error('API project did not use the expected source or declaration for ' + source)
+    }
+  }
+}
+
+/** Remove stale emitted artifacts whose source no longer exists in the project. */
+export function pruneOrphanOutputs(directory, expectedRelPaths) {
+  if (!existsSync(directory)) return []
+  const removed = []
+  const visit = currentDir => {
+    for (const entry of readdirSync(currentDir, { withFileTypes: true })) {
+      const fullPath = resolve(currentDir, entry.name)
+      if (entry.isDirectory()) {
+        visit(fullPath)
+        if (readdirSync(fullPath).length === 0) {
+          rmSync(fullPath, { recursive: true, force: true })
+        }
+        continue
+      }
+      const rel = relative(directory, fullPath).replaceAll('\\', '/')
+      if (!expectedRelPaths.has(rel)) {
+        rmSync(fullPath, { force: true })
+        removed.push(rel)
+      }
+    }
+  }
+  visit(directory)
+  return removed
+}
+
+/** Verify every expected compiled JavaScript file exists in the output directory. */
+export function verifyApiOutputs(outputDir, expected) {
+  for (const { compiled } of expected) {
+    if (!existsSync(resolve(outputDir, compiled))) {
+      throw new MissingOutputError('Missing API build output ' + compiled)
+    }
+  }
+}
+
+/**
+ * Serialize concurrent API compiler runs on the same cache directory via an
+ * exclusive lock file with dead-PID and stale-age recovery.
+ */
+export function withCompileLock(lockFile, fn, options = {}) {
+  const {
+    staleMs = 10 * 60 * 1000,
+    timeoutMs = 10 * 60 * 1000,
+    corruptGraceMs = 5_000,
+    initialBackoffMs = 25,
+    maxBackoffMs = 200,
+  } = options
+
+  const token = randomUUID()
+  const host = hostname()
+  const waitStart = Date.now()
+  let delayMs = initialBackoffMs
+
+  mkdirSync(dirname(lockFile), { recursive: true })
+
+  for (;;) {
+    const payload = JSON.stringify({ token, pid: process.pid, hostname: host, startedAt: Date.now() }) + '\n'
+    try {
+      writeFileSync(lockFile, payload, { flag: 'wx' })
+      break
+    } catch (error) {
+      if (error?.code === 'ENOENT') {
+        mkdirSync(dirname(lockFile), { recursive: true })
+        continue
+      }
+      if (!['EEXIST', 'EPERM', 'EACCES'].includes(error?.code)) throw error
+    }
+
+    let isStale = false
+    try {
+      const stat = statSync(lockFile)
+      const raw = readFileSync(lockFile, 'utf8')
+      let parsed = null
+      try { parsed = JSON.parse(raw) } catch { /* partially written or corrupt lock */ }
+      if (parsed && typeof parsed === 'object') {
+        const deadLocalOwner = parsed.hostname === host && Number.isInteger(parsed.pid) && !isPidAlive(parsed.pid)
+        const expired = typeof parsed.startedAt === 'number' && Date.now() - parsed.startedAt > staleMs
+        isStale = deadLocalOwner || expired
+      } else {
+        isStale = Date.now() - stat.mtimeMs > corruptGraceMs
+      }
+    } catch (inspectError) {
+      if (inspectError?.code === 'ENOENT') continue
+    }
+
+    if (isStale) {
+      const trash = `${lockFile}.stale-${randomUUID()}`
+      try {
+        renameSync(lockFile, trash)
+        rmSync(trash, { force: true })
+        continue
+      } catch (cleanupError) {
+        if (cleanupError?.code === 'ENOENT') continue
+      }
+    }
+
+    if (Date.now() - waitStart >= timeoutMs) {
+      throw new Error(`Timed out waiting for API compile lock at ${lockFile}`)
+    }
+    sleepSync(delayMs)
+    delayMs = Math.min(maxBackoffMs, delayMs * 2)
+  }
+
+  try {
+    return fn()
+  } finally {
+    try {
+      const current = JSON.parse(readFileSync(lockFile, 'utf8'))
+      if (current?.token === token) {
+        const releasing = `${lockFile}.done-${token}`
+        try {
+          renameSync(lockFile, releasing)
+          rmSync(releasing, { force: true })
+        } catch {
+          rmSync(lockFile, { force: true })
+        }
+      }
+    } catch {
+      /* Lock was already removed or replaced. */
     }
   }
 }
@@ -55,28 +223,91 @@ export function publishApiDist(apiDirectory, output, move = renameSync) {
   }
   rmSync(previous, { recursive: true, force: true })
 }
-export function compileApi(mode) {
+
+export function compileApi(mode = 'build', options = {}) {
   if (mode !== 'build' && mode !== 'typecheck') throw new Error('Expected build or typecheck')
-  const artifacts = resolve(apiRoot, '.artifacts')
-  mkdirSync(artifacts, { recursive: true })
-  const generation = mkdtempSync(resolve(artifacts, 'api-compile-'))
-  try {
-    // The planner exits before checking starts. Each project gets a separate compiler heap.
-    run([planner, generation, mode])
-    run(['--max-old-space-size=5120', tsc, '-p', resolve(generation, 'services.json')])
-    const expected = JSON.parse(readFileSync(resolve(generation, 'outputs.json'), 'utf8'))
-    const report = run(['--max-old-space-size=5120', tsc, '-p', resolve(generation, 'api.json'), '--listFiles'], true)
-    verifyProgram(report, expected)
-    if (mode === 'typecheck') return
-    const output = resolve(generation, 'dist')
-    for (const { compiled } of expected) {
-      if (!existsSync(resolve(output, compiled))) throw new Error('Missing API build output ' + compiled)
+  const apiDirectory = resolve(options.apiDirectory ?? apiRoot)
+  const artifacts = resolve(apiDirectory, '.artifacts')
+  const cacheRoot = resolve(artifacts, 'compile-cache')
+  const cacheDir = resolve(cacheRoot, mode)
+  const lockFile = resolve(cacheRoot, `${mode}.lock`)
+  mkdirSync(cacheDir, { recursive: true })
+
+  withCompileLock(lockFile, () => {
+    const servicesOut = resolve(cacheDir, 'services-out')
+    const cachedOutput = resolve(cacheDir, 'output')
+    const servicesInfo = resolve(cacheDir, 'services.tsbuildinfo')
+    const apiInfo = resolve(cacheDir, 'api.tsbuildinfo')
+
+    const resetCache = () => {
+      rmSync(servicesInfo, { force: true })
+      rmSync(apiInfo, { force: true })
+      rmSync(servicesOut, { recursive: true, force: true })
+      rmSync(cachedOutput, { recursive: true, force: true })
     }
-    copyApiStatic(output)
-    publishApiDist(apiRoot, output)
-  } finally {
-    rmSync(generation, { recursive: true, force: true })
-  }
+
+    // If .tsbuildinfo outlived its corresponding emitted tree, discard the orphaned fingerprint first.
+    if (
+      (existsSync(servicesInfo) && !existsSync(servicesOut))
+      || (mode === 'build' && (existsSync(servicesInfo) || existsSync(apiInfo)) && !existsSync(cachedOutput))
+    ) {
+      resetCache()
+    }
+
+    const hadWarmCache = existsSync(servicesInfo) || existsSync(apiInfo)
+
+    const executeCompile = () => {
+      // The planner exits before checking starts. Each project gets a separate compiler heap.
+      run([planner, cacheDir, mode, apiDirectory], false, apiDirectory)
+      run(['--max-old-space-size=5120', tsc, '-p', resolve(cacheDir, 'services.json')], false, apiDirectory)
+
+      const expected = JSON.parse(readFileSync(resolve(cacheDir, 'outputs.json'), 'utf8'))
+      const expectedDecls = new Set(
+        expected
+          .filter(entry => entry.declaration)
+          .map(entry => relative(servicesOut, resolve(apiDirectory, entry.declaration)).replaceAll('\\', '/')),
+      )
+      pruneOrphanOutputs(servicesOut, expectedDecls)
+      for (const relDecl of expectedDecls) {
+        if (!existsSync(resolve(servicesOut, relDecl))) {
+          throw new MissingOutputError('Missing API service declaration ' + relDecl)
+        }
+      }
+
+      const report = run(
+        ['--max-old-space-size=5120', tsc, '-p', resolve(cacheDir, 'api.json'), '--listFiles'],
+        true,
+        apiDirectory,
+      )
+      verifyProgram(report, expected, apiDirectory)
+      if (mode === 'typecheck') return
+
+      const expectedJs = new Set(expected.map(entry => entry.compiled.replaceAll('\\', '/')))
+      pruneOrphanOutputs(cachedOutput, expectedJs)
+      verifyApiOutputs(cachedOutput, expected)
+    }
+
+    try {
+      executeCompile()
+    } catch (error) {
+      if (!(error instanceof MissingOutputError) || !hadWarmCache) throw error
+      // Self-heal if incremental metadata skipped an output deleted externally from the cache.
+      resetCache()
+      executeCompile()
+    }
+
+    if (mode === 'typecheck') return
+
+    const stageRoot = mkdtempSync(resolve(artifacts, `stage-${process.pid}-`))
+    const stagedDist = resolve(stageRoot, 'dist')
+    try {
+      cpSync(cachedOutput, stagedDist, { recursive: true })
+      copyApiStatic(stagedDist)
+      publishApiDist(apiDirectory, stagedDist)
+    } finally {
+      rmSync(stageRoot, { recursive: true, force: true })
+    }
+  }, options.lockOptions)
 }
 
-if (script === fileURLToPath(import.meta.url)) compileApi(process.argv[2])
+if (script === fileURLToPath(import.meta.url)) compileApi(normalizeCompileMode(process.argv[2]))

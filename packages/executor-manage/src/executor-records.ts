@@ -72,7 +72,7 @@ export type ExecutorAccessView = {
   }>
   privateAssignments?: Array<
     | { principalKind: 'user'; role: 'use' | 'admin'; userId: string }
-    | { agentId: string; principalKind: 'agent'; role: 'use' }
+    | { agentId: string; principalKind: 'agent'; role: 'use'; manageDevWork: boolean }
   >
   sessions?: Array<{
     createdAt: string
@@ -178,7 +178,8 @@ export const getExecutorAccessView = async (
         })
       : [],
     prisma.executorAgentOperationGrant.findMany({
-      where: { executorId: found.executor.id, operationKey: { in: [...IMPLEMENTED_EXECUTOR_OPERATION_KEYS] } },
+      where: { executorId: found.executor.id, operationKey: {
+        in: [...IMPLEMENTED_EXECUTOR_OPERATION_KEYS, 'dev.manage'] } },
       orderBy: [{ agentId: 'asc' }, { operationKey: 'asc' }],
       select: { agentId: true, operationKey: true, state: true, updatedAt: true },
     }),
@@ -227,6 +228,8 @@ export const getExecutorAccessView = async (
   ])
   const localMcp = await readExecutorSessionMetadata(prisma, actorContext, found.executor.id,
     localMcpRow?.localMcp, localMcpRow?.localMcpObservedAt ?? null)
+  const management = new Set(operationGrants.filter(g => g.operationKey === 'dev.manage' && g.state === 'allowed')
+    .map(g => g.agentId))
   const humanAssignments = found.executor.scope.kind === 'private'
     && (!actorContext.actionContext.uoaIdentity || preparedPeople)
     ? await currentExecutorAssignmentPeople(prisma, actorContext, found.executor.id, preparedPeople) : []
@@ -246,6 +249,7 @@ export const getExecutorAccessView = async (
                 }
               : {
                   agentId: assignment.agentId!,
+                  manageDevWork: management.has(assignment.agentId!),
                   principalKind: 'agent' as const,
                   role: 'use' as const,
                 }
@@ -255,7 +259,7 @@ export const getExecutorAccessView = async (
     descriptorRevisions: descriptorRevisionViews(descriptorRevisions),
     // Preserve MCP facts, disclosing session summaries only through their own grants.
     ...localMcp,
-    operationGrants: operationGrants.map((grant) => ({
+    operationGrants: operationGrants.filter(g => g.operationKey !== 'dev.manage').map((grant) => ({
       agentId: grant.agentId,
       operationKey: grant.operationKey,
       state: grant.state,

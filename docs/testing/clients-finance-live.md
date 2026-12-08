@@ -131,8 +131,8 @@ From admin/, individual diagnostic runner entries are:
 node scripts/run-tests.mjs unit test/clients-finance.test.ts
 and node scripts/run-tests.mjs ui test/clients-finance-ui.test.tsx.
 Use the registered focused Turbo tasks when recording package evidence.
-Also run existing local headless test:e2e:crm-records, test:e2e:crm-profiles,
-test:e2e:crm-person and test:e2e:finance-mock commands on @nessie/admin.
+Also run existing local headless test:e2e:crm-records, test:e2e:crm-profiles and
+test:e2e:crm-person commands on @nessie/admin.
 
 The new real-router entry is node admin/e2e/clients-finance/run.mjs from repo root.
 Set NAV_E2E_ADMIN_PORT to the reserved admin port, CLIENTS_FINANCE_SHOTS_DIR to a
@@ -151,7 +151,7 @@ URLs and screenshots externally. Session changes use production refresh
 coordination with controlled HTTP responses. Fixtures do not prove live
 DeepCRM, legal issuance or physical-device behavior.
 
-Run translation, navigation, raw-string, scoped ESLint and mock source-parity
+Run translation, navigation, raw-string and scoped ESLint
 checks after integration. UI suites remain local and headless, never CI.
 
 ## Visibly changed states

@@ -6,6 +6,7 @@ import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { checkMonitorNavigationLoading } from './navigation-loading.mjs'
+import { openLiveLoad } from './machines-nav.mjs'
 
 const output = process.env.DASHBOARD_EVIDENCE_DIR ?? join(homedir(), '.nessie/testing/computers-dashboard/after')
 await mkdir(output, { recursive: true })
@@ -49,7 +50,7 @@ try {
   await checkMonitorNavigationLoading({ browser, url: ADMIN_URL, output })
   for (const width of [1280, 390, 1920]) {
     const page = await open(width, 'dashboard=full')
-    await page.getByTestId('dev-dashboard').click()
+    await openLiveLoad(page)
     await page.getByTestId(`dashboard-computer-${studio}`).waitFor()
     await page.waitForFunction(() => document.querySelectorAll('[data-testid="dashboard-account"]').length === 6)
     assert.equal(await page.getByTestId('dashboard-account').count(), 6, 'Shared accounts appear once')
@@ -118,11 +119,12 @@ try {
       // A reader with no computer gets the way to Admin › Computers, never an empty monitor.
       const setUp = page.getByRole('button', { name: 'Set up in Admin › Computers', exact: true })
       if (name === 'first') {
-        await page.getByTestId('dev-dashboard').waitFor()
+        await page.getByTestId('dev-machines').waitFor()
         if (width === 1280) await setUp.waitFor()
         await capture(page, `first-root-${width}`)
-        await page.getByTestId('dev-dashboard').click()
+        await page.getByTestId('dev-machines').click()
         await page.getByTestId('dev-setup-doorway').waitFor()
+        assert.equal(await page.getByText('Live load', { exact: true }).count(), 0, 'no monitor to switch to')
         await setUp.waitFor()
         assert.equal(await page.getByTestId('computers-dashboard').count(), 0)
         assert.equal(await page.locator('.monitor-toolbar').count(), 0)
@@ -163,9 +165,10 @@ try {
     assert.equal(await page.getByTestId('computers-dashboard').getAttribute('data-layout'), '1c', 'Layout survives reload')
     await page.close()
     const root = await open(width)
-    await root.getByTestId('dev-dashboard').waitFor()
-    if (width === 390) assert.equal(await root.evaluate(() => window.devFixture.monitorReads), 0,
-      'Phone navigation list is not a hidden monitor')
+    await root.getByTestId('dev-machines').waitFor()
+    // The home is the Work list on either width; the monitor is only ever Machines › Live load.
+    assert.equal(await root.evaluate(() => window.devFixture.monitorReads), 0,
+      'Neither the phone menu nor the Work home is a hidden monitor')
     await capture(root, `root-${width}`)
     await root.close()
   }

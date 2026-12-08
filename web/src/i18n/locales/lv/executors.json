@@ -4,7 +4,7 @@
     "agentHasNoComputer": "Nessie Computer ļauj jūsu apstiprinātajiem aģentiem izmantot mapes, programmas un AI, ko darāt pieejamu jūsu kontrolētā datorā.",
     "daemon": "Instalējiet to mašīnā, kas veiks darbu, un savienojiet ar savu Nessie komandu. Lietotne savienojas ar Nessie internetā.",
     "isNot": "Jūs izlemjat, ko komanda drīkst izmantot šajā mašīnā. Sāciet ar darbam nepieciešamajām mapēm un programmām.",
-    "development": "Lai dotu datoram kodēšanas darbu — uzdevumus, ko paņem aģents, un Claude Code un Codex sesijas, ko vērojat un uz ko atbildat sadaļā Dev —, skatiet <development>Izstrāde</development>. Lai ļautu jūsu aģentiem izmantot MI no tā — Codex, Claude Code vai modeli, ko mitināt —, skatiet <localModels>MI modeļi jūsu pašu datoros</localModels>.",
+    "development": "Lai dotu datoram kodēšanas darbu — uzdevumus, ko aģents izstrādā un kam sekojat sadaļā Dev, un kodēšanas sesijas jūsu datoros —, skatiet <development>Izstrāde</development>. Lai ļautu jūsu aģentiem izmantot MI no tā — Codex, Claude Code vai modeli, ko mitināt —, skatiet <localModels>MI modeļi jūsu pašu datoros</localModels>.",
     "owner": {
       "heading": "Kas var izmantot datoru",
       "intro": "Dators pieder personai, kas to savienoja, un sākumā tas ir tikai viņai. Viņa vai jebkurš, ko viņa iecēlusi par administratoru, izlemj, kas vēl to drīkst izmantot datorā cilnē <strong>Cilvēki</strong>, un kuri aģenti — cilnē <strong>Aģenti</strong>.",

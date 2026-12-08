@@ -118,8 +118,8 @@
       "text": [
         "Herhangi bir konuşmada bir ajana sorun, örneğin “Mekânlar tablosuna bakın ve e-postası olmayanları bulun.” Bir ajan tabloları listeleyebilir ve açıklayabilir, filtreleyebilir, sayabilir ve özetleyebilir, tablo oluşturabilir, sütun ekleyip değiştirebilir, satır ekleyip değiştirebilir ve silebilir. Çalışma notlarını tabloda tutabilir, örneğin neyi ne zaman kontrol ettiğini; böylece bir sonraki çalıştırma bu çalıştırmanın durduğu yerden devam eder.",
         "Bir ajanın araçlarında <strong>Tablolar</strong>’ın açık olması gerekir: <strong>Ajanlar</strong> → ajan → <strong>Gelişmiş</strong> → <strong>Erişim</strong>. Bkz. <agents>ajanlar</agents>. Bir ajan açık olan bir tablo üzerinde çalışırken, ızgaranın üstünde bunu söyleyen bir satır belirir ve <strong>Neyin değiştiğini gör</strong> bağlantısı yer alır.",
-        "Bir ajan, tabloyu görebilen herkesin okuyamayacağı bir şeyi bir tabloya kopyalayamaz. Örneğin korumalı bir projenin belgesindeki satırları tüm ekibin görebildiği bir tabloya koyamaz. Kaynağı okuyabilen bir kişi satırları kendisi ekleyebilir.",
-        "Bir projenin herkese açık görüşmesinde çalışan bir ajan, o projenin tablolarına yazabilir. Özel bir görüşmede yazamaz, çünkü tabloyu gören herkes o görüşmeyi okuyamaz.",
+        "Bir ajandan bir şey istediğinizde, kendinizin okuyabildiği şeyleri kullanabilir. Korumalı bir projenin belgesindeki ya da içinde bulunduğunuz özel bir görüşmedeki satırları görebildiğiniz bir tabloya koyabilir; tıpkı sizin de kendiniz ekleyebileceğiniz gibi.",
+        "Zamanlanmış veya başka bir otomatik çalıştırmada kimse bir şey istemez; bu yüzden ajan bir tabloya yalnızca tabloyu gören herkesin okuyabileceği şeyleri koyar.",
         "ChatGPT ya da Claude gibi Nessie’ye bağladığınız yapay zekâ programları, aynı tablo araçlarını <mcp>Nessie’nin MCP sunucusu</mcp> üzerinden, sizin erişiminizle alır."
       ]
     },

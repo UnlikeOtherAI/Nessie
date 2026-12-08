@@ -1,47 +1,48 @@
 {
-  "intro": "Softwareteams verlieren ganze Tage in der Lücke zwischen einem Plan und funktionierendem Code: den Plan in Tickets zu zerlegen, jede Aufgabe einzurichten und auf einen Coding-Assistenten zu warten, der vor zwei Stunden angehalten hat, um eine Frage zu stellen, die niemand gesehen hat. In Nessie schreibt ein Agent, den Sie CTO nennen, die Tickets, bearbeitet sie auf Ihren eigenen Computern mit Claude Code oder Codex, und jede Frage, die er stellt, erreicht Sie, wo immer Sie sind.",
+  "intro": "Softwareteams verlieren ganze Tage in der Lücke zwischen einem Plan und funktionierendem Code: den Plan in Tickets zu zerlegen, jede Aufgabe einzurichten und auf einen Coding-Assistenten zu warten, der vor zwei Stunden angehalten hat, um eine Frage zu stellen, die niemand gesehen hat. In Nessie schreibt ein Agent, den Sie CTO nennen, die Tickets und entwickelt sie auf Ihren eigenen Rechnern, und Dev zeigt jedes Ticket in Entwicklung – die, die auf Sie warten, zuerst.",
   "plan": {
     "title": "Der CTO macht aus einem Plan Tickets",
     "text": "Sagen Sie dem CTO, was gebaut werden soll, in seiner Unterhaltung oder im Projektkanal. Er fragt nach, was er wissen muss, und schreibt dann die Tickets auf Ihr Projekt-Board – Beschreibungen, Checklisten, Labels und die richtige Spalte –, damit Sie sie lesen können, bevor etwas beginnt. Mit der Berechtigung Projektbediener richtet er außerdem gemeinsam mit Ihnen neue Boards, Spalten und Ticket-Workflows ein, mit genau Ihren Rechten und nicht mehr."
   },
   "machines": {
     "title": "Tickets gehen auf Ihre eigenen Computer",
-    "text": "Die Arbeit beginnt, wenn Sie es sagen. Weisen Sie ein Ticket dem CTO zu oder verschieben Sie es in die Spalte, aus der sein Workflow es aufnimmt, dann öffnet er Claude Code, Codex oder ein anderes installiertes Werkzeug auf einem der Computer, die er nutzen darf: den Build-Mac im Büro, einen Linux-Rechner, Ihren eigenen Laptop. Er arbeitet in Ihrem Repository mit den Werkzeugen und Anmeldungen dieses Computers, folgt dem Workflow, den der Project Manager gemeinsam mit Ihnen geschrieben hat, und verschiebt das Ticket, wenn er fertig ist.",
+    "text": "Die Arbeit beginnt, wenn Sie es sagen. Weisen Sie dem CTO ein Ticket zu oder verschieben Sie es in die Spalte, aus der sein Workflow Tickets übernimmt, und er startet für dieses Ticket eine Coding-Sitzung auf einem Ihrer Rechner: dem Build-Mac im Büro, einem Linux-Server, Ihrem eigenen Laptop. Die Sitzung läuft in T3 Code, der Open-Source-App, die alle Entwickler selbst installieren und in der sie sich selbst anmelden, oder in Nessie Computer, und arbeitet in Ihrem Repository mit den Werkzeugen und Anmeldungen dieses Rechners. Ein Ticket kann mehrere Sitzungen haben, eine schreibt den Code, eine andere prüft ihn, und der CTO folgt dem Workflow, den der Project Manager mit Ihnen geschrieben hat.",
     "steps": [
       "<strong>Planen.</strong> Sie beschreiben die Arbeit; der CTO schreibt die Tickets.",
       "<strong>Zuweisen.</strong> Sie weisen ein Ticket zu oder ziehen es in die Aufnahme-Spalte.",
-      "<strong>Bauen.</strong> Der CTO öffnet eine Coding-Sitzung auf einem Computer, den er nutzen darf.",
-      "<strong>Antworten.</strong> Bevor er einen Befehl ausführt oder Dateien ändert, fragt er nach; Sie geben in Dev Ihre Freigabe.",
+      "<strong>Bauen.</strong> Der CTO startet für das Ticket eine Coding-Sitzung auf einem Rechner, der sie annehmen kann.",
+      "<strong>Antworten.</strong> Wenn eine Sitzung eine Freigabe braucht oder eine Frage hat, antworten Sie in T3 Code, bei einer Nessie-Computer-Sitzung in Dev.",
       "<strong>Prüfen.</strong> Das Ticket wechselt zu Review, und Sie prüfen das Ergebnis."
     ]
   },
   "dev": {
-    "title": "Jede Sitzung live, und Sie antworten darauf",
-    "text": "Dev ist das Fenster zu all dem. Es listet jede Coding-Sitzung auf den Computern auf, die Sie erreichen können, und zeigt zuerst die, die auf Sie warten. Öffnen Sie eine, um Unterhaltung, Befehle und Änderungen zu sehen, während sie geschehen. Wenn Claude Code einen Befehl ausführen, Dateien ändern, eine Frage stellen oder einen API-Schlüssel braucht, liegt die Karte direkt da: Genehmigen, ablehnen, antworten oder eintippen, was stattdessen geschehen soll. Einen eingefügten Schlüssel erhält direkt der Computer, nie die Unterhaltung. Sie bekommen eine Benachrichtigung, wenn eine Sitzung Sie braucht, abgeschlossen ist oder fehlschlägt, auf dem Desktop oder dem Telefon."
+    "title": "Jedes Ticket in Entwicklung – und die, die auf Sie warten",
+    "text": "Dev geht vom Ticket aus, nicht von der Sitzung. Arbeit listet jedes Ticket in Entwicklung mit seiner Phase, den Sitzungen, die daran arbeiten, dem Rechner, auf dem sie laufen, und seinem Pull Request; die Tickets, die auf Ihre Antwort warten, stehen zuerst. Jedes Ticket sagt, warum es dort steht, wo es steht: kein freier Platz auf seinem Rechner, eine fehlgeschlagene Sitzung, fehlgeschlagene Prüfungen. Öffnen Sie ein Ticket und lesen Sie Schritt für Schritt, was jede Sitzung getan hat. Eine T3-Code-Sitzung öffnen Sie mit einem Klick in T3 Code und beantworten und steuern sie dort, auf dem Desktop, im Web oder auf dem Smartphone. Sitzungen, die Nessie Computer selbst ausführt, beantworten Sie in Dev und erhalten eine Benachrichtigung auf dem Desktop oder Smartphone, wenn eine Sie braucht, endet oder fehlschlägt."
   },
   "computers": {
-    "title": "Nessie Computer: Ihr Rechner, Ihre Regeln",
-    "text": "Nessie Computer ist die kleine App, die einen Mac, PC oder Linux-Rechner zu einem macht, auf dem der CTO arbeiten kann. Sie verbindet sich nach außen mit Nessie, sodass nichts in Ihr Netzwerk greift, und alles, was sie erlaubt, wird auf dem Computer selbst entschieden.",
+    "title": "Ihre Rechner, Ihre Regeln",
+    "text": "Die Seite Rechner in Dev zeigt, wohin Arbeit jetzt gehen kann: Teamrechner für die Arbeit des Teams, Ihre eigenen Computer und mit Ihnen geteilte Computer, jeweils mit belegten Sitzungen, Last und dem Grund, warum er keine Arbeit annimmt. Nessie Computer, die kleine App, die einen Mac, PC oder Linux-Rechner mit Nessie verbindet, baut die Verbindung nach außen auf, sodass nichts in Ihr Netzwerk greift.",
     "items": [
-      "<strong>Sie bestimmen, was sie berühren darf.</strong> Ordner, Programme und Websites legen Sie auf dem Computer fest. Claude Code und Codex dürfen sofort loslegen; jedes andere Programm fragt Sie zuerst.",
-      "<strong>Sie bestimmen, wer sie nutzen darf.</strong> Behalten Sie sie für sich, benennen Sie Personen, teilen Sie sie mit einem Projekt oder lassen Sie das ganze Team sie nutzen. Schalten Sie jeden Agenten einzeln ein oder aus.",
-      "<strong>Sie können sie jederzeit anhalten.</strong> Pausieren Sie sie auf dem Computer oder schalten Sie sie in Nessie aus, dann startet dort kein Agent mehr etwas Neues.",
-      "<strong>Sitzungen, die Sie selbst gestartet haben, erscheinen ebenfalls.</strong> Claude-Code- und Codex-Unterhaltungen, die bereits auf dem Computer offen sind, erscheinen in Dev, und Agenten können sie lesen und ihnen schreiben, wenn Sie es erlauben."
+      "<strong>Eine harte Grenze auf jedem Rechner.</strong> Sie legen fest, wie viele Coding-Sitzungen ein Rechner gleichzeitig ausführt. Ein Start darüber hinaus wird abgelehnt, egal was ein Agent entscheidet, sodass ein Rechner nicht überlastet werden kann.",
+      "<strong>Zeiten und Verleihen bei persönlichen Computern.</strong> Legen Sie fest, wann ein Rechner Arbeit annimmt, zum Beispiel nur nachts und am Wochenende. Ein persönlicher Computer nimmt Team-Tickets nur an, solange sein Eigentümer ihn verleiht, und dessen eigene Arbeit hat immer Vorrang.",
+      "<strong>Sie wählen, wo ein Ticket läuft.</strong> Verlangen Sie auf der Seite des Tickets eine Plattform oder wählen Sie einen Rechner. Agenten starten Arbeit nur auf einem Rechner, der sie annehmen kann; ist der gewählte belegt, wartet das Ticket auf ihn.",
+      "<strong>Alle Arbeit pausieren.</strong> Eine Schaltfläche stoppt die laufenden Schritte auf einem Rechner für eine Stunde, bis zum nächsten Morgen oder bis jemand sie fortsetzt. Sitzungen und ihre Ordner bleiben erhalten, und der Rechner zeigt, wer ihn bis wann pausiert hat.",
+      "<strong>Sie wählen, was er anfassen darf – und wer ihn nutzt.</strong> Ordner, Programme und Websites werden auf dem Computer selbst festgelegt. Sie wählen, welche Personen und Agenten ihn nutzen dürfen und welche Agenten dort alle Arbeit pausieren dürfen."
     ]
   },
   "today": {
-    "title": "Was heute funktioniert und was kommt",
-    "now": "<strong>Heute:</strong> Der CTO schreibt und bearbeitet Tickets, Ticket-Workflows werden mit dem Project Manager eingerichtet, Coding-Sitzungen laufen auf Mac-, Windows- und Linux-Computern, Freigaben, Fragen und Geheimnisse werden beantwortet, Computer lassen sich teilen und pausieren. Jede Sitzung kann auf der Seite eines Computers unter Admin › Computer beobachtet und beantwortet werden.",
-    "coming": "<strong>Demnächst:</strong> Dev als eigener Bereich in der Seitenleiste wird Teams schrittweise erreichen und ist noch nicht in jedem Konto verfügbar. Bis es Ihres erreicht, öffnet sich dieselbe Sitzungsseite unter Admin › Computer. Der CTO ist ein Agent, den Sie selbst anlegen und beschreiben; einen fertigen gibt es noch nicht."
+    "title": "Was heute funktioniert und was noch nicht",
+    "now": "<strong>Heute:</strong> Der CTO schreibt und bearbeitet Tickets, Ticket-Workflows werden mit dem Project Manager eingerichtet, Dev hat die Seiten Arbeit, Ticket und Rechner, Coding-Sitzungen laufen über T3 Code und Nessie Computer auf Mac, Windows und Linux, dazu Sitzungslimits, Zeiten, Verleihen, die Wahl, wo ein Ticket läuft, und Alle Arbeit pausieren.",
+    "coming": "<strong>Noch nicht:</strong> Ein Rechner, auf dem ein Platz frei wird, holt sich nicht selbst das nächste wartende Ticket; der CTO startet die Arbeit, wenn er das nächste Mal auf das Ticket schaut. Nessie zeigt weder Nutzung noch Kosten aus T3 Code an. Der CTO ist ein Agent, den Sie selbst anlegen und beschreiben; einen fertigen gibt es noch nicht."
   },
   "start": {
     "title": "Loslegen",
-    "text": "Installieren Sie Nessie Computer auf dem Rechner, auf dem die Arbeit laufen soll, legen Sie Ihren CTO an und richten Sie den Workflow Ihres Boards ein. Der <guide>Entwicklungsleitfaden</guide> führt durch jeden Schritt, und <setup>Nessie Computer einrichten</setup> behandelt die Installation.",
+    "text": "Installieren Sie Nessie Computer auf dem Rechner, auf dem die Arbeit laufen soll, verbinden Sie T3 Code, falls Ihre Entwickler es nutzen, legen Sie Ihren CTO an und richten Sie den Workflow Ihres Boards ein. Die <guide>Anleitung zur Entwicklung</guide> führt durch jeden Schritt, <dev>Dev</dev> erklärt Arbeit, Rechner und T3 Code, und <setup>Nessie Computer einrichten</setup> behandelt die Installation.",
     "cta": "Einladung anfordern"
   },
   "figure": {
-    "alt": "Eine Coding-Sitzung im Bereich Dev von Nessie: Claude Code auf einem Build-Mac möchte die Tests des Projekts ausführen, mit Schaltflächen zum Genehmigen oder Ablehnen.",
-    "caption": "Claude Code fragt, bevor es einen Befehl ausführt. Der Eigentümer antwortet aus Dev."
+    "alt": "Die Seite Arbeit in Dev: eine Liste von Tickets mit ihrer Phase, dem Agenten und den Sitzungen, die daran arbeiten, dem Rechner und dem Pull Request. Zwei Tickets oben warten auf Sie.",
+    "caption": "Arbeit listet die Tickets in Entwicklung auf, die, die auf Sie warten, zuerst."
   },
   "flow": {
     "label": "Von einem Plan zu geprüftem Code",
@@ -62,7 +63,7 @@
       },
       {
         "title": "Freigabe",
-        "text": "Sie beantworten seine Fragen in Dev."
+        "text": "Sie beantworten seine Fragen in T3 Code oder Dev."
       },
       {
         "title": "Review",

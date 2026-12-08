@@ -51,5 +51,4 @@ export const createFinanceRoutes = (
   { path: '/finance/live/settlements', element: lazyElement(FinancePage, 'list') },
   { path: '/finance/live/settlements/:settlementId', element: lazyElement(FinancePage, 'detail') },
   { path: '/finance/live/*', element: lazyElement(FinancePage, 'detail') },
-  { path: '/finance/:screen', element: lazyElement(FinancePage, 'detail') },
 ]

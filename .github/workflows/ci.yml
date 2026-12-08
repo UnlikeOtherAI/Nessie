@@ -19,6 +19,18 @@ on:
   # untouched. Deploy ignores this run: its gate takes `push` runs only.
   schedule:
     - cron: "23 2 * * *"
+  workflow_dispatch:
+    inputs:
+      force_full:
+        description: "Bypass cached test pass receipts and run full verification"
+        required: false
+        default: true
+        type: boolean
+      run_admin_e2e:
+        description: "Run on-request Admin UI/E2E lint, typecheck, and UI/E2E checks"
+        required: false
+        default: false
+        type: boolean
 
 # One candidate is verified at a time: both queue branches share a group, so a
 # new candidate cancels the run of the one it replaces. The nightly run on main
@@ -52,8 +64,8 @@ env:
   # this merge-base resolves; main scope overrides it with a verified ancestor.
   # On a shallow checkout Turbo silently treats every package as changed.
   TURBO_SCM_BASE: origin/main
-  # The nightly run executes everything; see `schedule` above.
-  TURBO_FORCE: ${{ github.event_name == 'schedule' }}
+  # The nightly and manual full runs execute everything; see `schedule` and `workflow_dispatch` above.
+  TURBO_FORCE: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.force_full != false) }}
   TURBO_TELEMETRY_DISABLED: 1
   # A queue candidate is the commit main moves to. It saves all three images
   # for the publisher and refreshes the shared caches, as a push to main did.
@@ -61,8 +73,43 @@ env:
   # Compilers running at once. A cold Prisma-loading tsc peaks at 5.3 GB: one
   # fits a 7.9 GB hosted runner, two fit a 16 GB build-1 slot.
   COMPILERS: ${{ github.server_url == 'https://github.com' && 1 || 2 }}
+  CI_RUN_ADMIN_E2E: ${{ inputs.run_admin_e2e || '' }}
+  CI_FORCE_FULL: ${{ inputs.force_full }}
 
 jobs:
+  scope:
+    name: CI Scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      full: ${{ steps.scope.outputs.full }}
+      code: ${{ steps.scope.outputs.code }}
+      admin_e2e: ${{ steps.scope.outputs.admin_e2e }}
+      test_api: ${{ steps.scope.outputs.test_api }}
+      test_worker: ${{ steps.scope.outputs.test_worker }}
+      test_executors: ${{ steps.scope.outputs.test_executors }}
+      test_other: ${{ steps.scope.outputs.test_other }}
+      smoke: ${{ steps.scope.outputs.smoke }}
+      upgrade: ${{ steps.scope.outputs.upgrade }}
+      turbo_scope: ${{ steps.scope.outputs.turbo_scope }}
+      affected_api_components: ${{ steps.scope.outputs.affected_api_components }}
+      base: ${{ steps.scope.outputs.base }}
+      base_run_id: ${{ steps.scope.outputs.base_run_id }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Determine CI scope
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CI_SCOPE_WORKFLOW: ci.yml
+        run: node scripts/ci-scope.mjs
+
   lint:
     name: Lint
     runs-on: ubuntu-latest
@@ -109,6 +156,10 @@ jobs:
         env:
           TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
 
+      - name: Lint Admin E2E harnesses
+        if: steps.scope.outputs.admin_e2e == '1'
+        run: pnpm --filter @nessie/admin run lint:e2e
+
   typecheck:
     name: Type Check
     runs-on: ubuntu-latest
@@ -128,37 +179,37 @@ jobs:
         run: node scripts/ci-scope.mjs
 
       - name: Setup pnpm
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.code == '1' || steps.scope.outputs.admin_e2e == '1'
         uses: pnpm/action-setup@v4
 
       - name: Setup Node.js
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.code == '1' || steps.scope.outputs.admin_e2e == '1'
         uses: actions/setup-node@v4
         with:
           node-version: 24
 
       - name: Share Turbo's cache
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.code == '1' || steps.scope.outputs.admin_e2e == '1'
         uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
         with:
           server-port: '0'
 
       - name: Install dependencies
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.code == '1' || steps.scope.outputs.admin_e2e == '1'
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
           remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
 
       - name: Generate Prisma client
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.code == '1' || steps.scope.outputs.admin_e2e == '1'
         run: pnpm --filter @nessie/api prisma:generate
 
       # Through Turbo rather than pnpm so the result is cached like every other
       # build. The API typecheck task also builds its complete declaration
       # prerequisites through its ^build edge before checking the API.
       - name: Build shared packages
-        if: steps.scope.outputs.code == '1'
+        if: steps.scope.outputs.code == '1' || steps.scope.outputs.admin_e2e == '1'
         run: pnpm exec turbo run build --concurrency="$COMPILERS" --filter=@nessie/schemas --filter=@nessie/config --filter=@nessie/runtime
 
       # `typecheck` keeps its `dependsOn: ["^typecheck"]` edge in turbo.json.
@@ -178,8 +229,12 @@ jobs:
           TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
           TURBO_CONCURRENCY: ${{ env.COMPILERS }}
 
+      - name: Typecheck Admin E2E fixtures
+        if: steps.scope.outputs.admin_e2e == '1'
+        run: pnpm --filter @nessie/admin run typecheck:e2e
+
       - name: Report skip
-        if: steps.scope.outputs.code != '1'
+        if: steps.scope.outputs.code != '1' && steps.scope.outputs.admin_e2e != '1'
         run: echo "No code changed."
 
   build:
@@ -499,101 +554,190 @@ jobs:
 
   prepare-api-tests:
     name: Prepare API tests
+    needs: scope
     runs-on: ubuntu-latest
     timeout-minutes: 45
     outputs:
-      run: ${{ steps.archive.outcome == 'success' }}
-      # The name holds the attempt that prepared the suite, so a rerun of a
-      # failed shard still finds it.
+      has_shards: ${{ steps.matrix.outputs.has_shards || 'false' }}
+      matrix: ${{ steps.matrix.outputs.matrix || '{"include":[]}' }}
+      cached_components: ${{ steps.matrix.outputs.cached_components || '[]' }}
+      component_keys: ${{ steps.keys.outputs.component_keys || '{}' }}
+      bypass_cache: ${{ steps.keys.outputs.bypass_cache || 'false' }}
+      # Failed shard reruns use the attempt that produced the archive.
       artifact: api-tests-${{ github.sha }}-${{ github.run_attempt }}
       node_version: ${{ steps.node.outputs.node-version }}
-      pass_key: ${{ steps.suite.outputs.key }}
     env:
-      CI_TEST_GROUP: api
       DATABASE_URL: postgresql://nessie:nessie@localhost:5432/nessie_test
       NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION: ci-test
       NESSIE_ENCRYPTION_KEY_RING: '{"ci-test":"ci-test-dedicated-encryption-root-material"}'
     steps:
       - name: Choose the main history cache
         id: history
+        if: needs.scope.outputs.test_api == '1'
         run: echo "key=api-git-main-v1-$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v4
         id: history-cache
+        if: needs.scope.outputs.test_api == '1'
         with:
           path: ${{ runner.temp }}/main.bundle
           key: ${{ steps.history.outputs.key }}
           restore-keys: api-git-main-v1-
       - name: Seed Git with cached main objects
-        if: steps.history-cache.outputs.cache-matched-key != ''
+        if: needs.scope.outputs.test_api == '1' && steps.history-cache.outputs.cache-matched-key != ''
         run: |
           git init .
           git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
           git fetch --no-tags "$RUNNER_TEMP/main.bundle" refs/heads/api-cache-base:refs/heads/api-cache-base
           git update-ref --no-deref HEAD "$(git rev-parse FETCH_HEAD)"
       - uses: actions/checkout@v4
+        if: needs.scope.outputs.test_api == '1'
         with:
           fetch-depth: 0
           submodules: recursive
           persist-credentials: false
       - name: Pack main history for later pull requests
-        if: (github.ref == 'refs/heads/main' || env.QUEUE == 'true') && steps.history-cache.outputs.cache-hit != 'true'
+        if: needs.scope.outputs.test_api == '1' && (github.ref == 'refs/heads/main' || env.QUEUE == 'true') && steps.history-cache.outputs.cache-hit != 'true'
         run: |
           git update-ref refs/heads/api-cache-base "$GITHUB_SHA"
           git bundle create "$RUNNER_TEMP/main-new.bundle" refs/heads/api-cache-base
           mv "$RUNNER_TEMP/main-new.bundle" "$RUNNER_TEMP/main.bundle"
       - uses: actions/cache/save@v4
-        if: (github.ref == 'refs/heads/main' || env.QUEUE == 'true') && steps.history-cache.outputs.cache-hit != 'true'
+        if: needs.scope.outputs.test_api == '1' && (github.ref == 'refs/heads/main' || env.QUEUE == 'true') && steps.history-cache.outputs.cache-hit != 'true'
         with:
           path: ${{ runner.temp }}/main.bundle
           key: ${{ steps.history.outputs.key }}
-      - name: Determine CI scope
-        id: scope
+      - name: Compute per-component API pass keys
+        id: keys
+        if: needs.scope.outputs.test_api == '1'
         env:
-          GH_TOKEN: ${{ github.token }}
-          CI_SCOPE_WORKFLOW: ci.yml
-        run: node scripts/ci-scope.mjs
+          AFFECTED_API_COMPONENTS: ${{ needs.scope.outputs.affected_api_components }}
+        run: node scripts/ci-tests.mjs --api-pass-keys
+      - name: Look for cached pass (foundation)
+        id: pass_foundation
+        if: steps.keys.outputs.key_foundation != '' && steps.keys.outputs.bypass_cache != 'true' && github.event_name != 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: .turbo/api-pass/foundation
+          key: ${{ steps.keys.outputs.key_foundation }}
+          lookup-only: true
+      - name: Look for cached pass (agents)
+        id: pass_agents
+        if: steps.keys.outputs.key_agents != '' && steps.keys.outputs.bypass_cache != 'true' && github.event_name != 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: .turbo/api-pass/agents
+          key: ${{ steps.keys.outputs.key_agents }}
+          lookup-only: true
+      - name: Look for cached pass (conversations)
+        id: pass_conversations
+        if: steps.keys.outputs.key_conversations != '' && steps.keys.outputs.bypass_cache != 'true' && github.event_name != 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: .turbo/api-pass/conversations
+          key: ${{ steps.keys.outputs.key_conversations }}
+          lookup-only: true
+      - name: Look for cached pass (knowledge)
+        id: pass_knowledge
+        if: steps.keys.outputs.key_knowledge != '' && steps.keys.outputs.bypass_cache != 'true' && github.event_name != 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: .turbo/api-pass/knowledge
+          key: ${{ steps.keys.outputs.key_knowledge }}
+          lookup-only: true
+      - name: Look for cached pass (work-boards)
+        id: pass_work_boards
+        if: steps.keys.outputs.key_work_boards != '' && steps.keys.outputs.bypass_cache != 'true' && github.event_name != 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: .turbo/api-pass/work-boards
+          key: ${{ steps.keys.outputs.key_work_boards }}
+          lookup-only: true
+      - name: Look for cached pass (finance)
+        id: pass_finance
+        if: steps.keys.outputs.key_finance != '' && steps.keys.outputs.bypass_cache != 'true' && github.event_name != 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: .turbo/api-pass/finance
+          key: ${{ steps.keys.outputs.key_finance }}
+          lookup-only: true
+      - name: Look for cached pass (comms)
+        id: pass_comms
+        if: steps.keys.outputs.key_comms != '' && steps.keys.outputs.bypass_cache != 'true' && github.event_name != 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: .turbo/api-pass/comms
+          key: ${{ steps.keys.outputs.key_comms }}
+          lookup-only: true
+      - name: Look for cached pass (t3-sessions)
+        id: pass_t3_sessions
+        if: steps.keys.outputs.key_t3_sessions != '' && steps.keys.outputs.bypass_cache != 'true' && github.event_name != 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: .turbo/api-pass/t3-sessions
+          key: ${{ steps.keys.outputs.key_t3_sessions }}
+          lookup-only: true
+      - name: Look for cached pass (mcp-integrations)
+        id: pass_mcp_integrations
+        if: steps.keys.outputs.key_mcp_integrations != '' && steps.keys.outputs.bypass_cache != 'true' && github.event_name != 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: .turbo/api-pass/mcp-integrations
+          key: ${{ steps.keys.outputs.key_mcp_integrations }}
+          lookup-only: true
+      - name: Look for cached pass (billing-ops)
+        id: pass_billing_ops
+        if: steps.keys.outputs.key_billing_ops != '' && steps.keys.outputs.bypass_cache != 'true' && github.event_name != 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: .turbo/api-pass/billing-ops
+          key: ${{ steps.keys.outputs.key_billing_ops }}
+          lookup-only: true
+      - name: Build dynamic API shard matrix
+        id: matrix
+        if: needs.scope.outputs.test_api == '1'
+        env:
+          AFFECTED_API_COMPONENTS: ${{ needs.scope.outputs.affected_api_components }}
+          COMPONENT_PASS_KEYS: ${{ steps.keys.outputs.component_keys }}
+          BYPASS_CACHE: ${{ steps.keys.outputs.bypass_cache }}
+          CACHE_HIT_FOUNDATION: ${{ steps.pass_foundation.outputs.cache-hit }}
+          CACHE_HIT_AGENTS: ${{ steps.pass_agents.outputs.cache-hit }}
+          CACHE_HIT_CONVERSATIONS: ${{ steps.pass_conversations.outputs.cache-hit }}
+          CACHE_HIT_KNOWLEDGE: ${{ steps.pass_knowledge.outputs.cache-hit }}
+          CACHE_HIT_WORK_BOARDS: ${{ steps.pass_work_boards.outputs.cache-hit }}
+          CACHE_HIT_FINANCE: ${{ steps.pass_finance.outputs.cache-hit }}
+          CACHE_HIT_COMMS: ${{ steps.pass_comms.outputs.cache-hit }}
+          CACHE_HIT_T3_SESSIONS: ${{ steps.pass_t3_sessions.outputs.cache-hit }}
+          CACHE_HIT_MCP_INTEGRATIONS: ${{ steps.pass_mcp_integrations.outputs.cache-hit }}
+          CACHE_HIT_BILLING_OPS: ${{ steps.pass_billing_ops.outputs.cache-hit }}
+        run: node scripts/ci-tests.mjs --api-shard-matrix
       - uses: pnpm/action-setup@v4
-        if: steps.scope.outputs.test_api == '1'
+        if: steps.matrix.outputs.has_shards == 'true'
       - uses: actions/setup-node@v4
         id: node
-        if: steps.scope.outputs.test_api == '1'
+        if: steps.matrix.outputs.has_shards == 'true'
         with:
           node-version: 24
       - name: Install dependencies
-        if: steps.scope.outputs.test_api == '1'
+        if: steps.matrix.outputs.has_shards == 'true'
         uses: ./.github/actions/install-dependencies
         with:
           deep-agent-read-token: ${{ secrets.DEEP_AGENT_READ_TOKEN }}
           remember-read-token: ${{ secrets.REMEMBER_READ_TOKEN }}
       - name: Share Turbo's cache
-        if: steps.scope.outputs.test_api == '1'
+        if: steps.matrix.outputs.has_shards == 'true'
         uses: rharkor/caching-for-turbo@2238fae6eb9a9936f92356f54cb3660200d105e7 # v2.5.1
         with:
           server-port: '0'
-      - name: Resolve API test inputs
-        id: suite
-        if: steps.scope.outputs.test_api == '1'
-        env:
-          TURBO_SCOPE: ${{ steps.scope.outputs.turbo_scope }}
-        run: node scripts/ci-tests.mjs --pass-key >> "$GITHUB_OUTPUT"
-      - name: Look for a complete API suite pass
-        id: passed
-        if: steps.suite.outputs.key != '' && github.event_name != 'schedule'
-        uses: actions/cache/restore@v4
-        with:
-          path: .turbo/api-pass
-          key: api-suite-v1-20-${{ steps.suite.outputs.key }}
-          lookup-only: true
-      # A cold Prisma-loading tsc peaks at 5.3 GB, and two together are killed on
-      # a 7.9 GB hosted runner (docs/standards/testing.md): see COMPILERS above.
+      # One compiler at a time: a cold Prisma-loading tsc peaks at 5.3 GB on this
+      # 7.9 GB runner, and two together are killed (docs/standards/testing.md).
       - name: Build API test prerequisites
-        if: steps.suite.outputs.key != '' && steps.passed.outputs.cache-hit != 'true'
+        if: steps.matrix.outputs.has_shards == 'true'
         run: |
           pnpm --filter @nessie/api prisma:generate
           pnpm exec turbo run build --filter='@nessie/api^...' --concurrency="$COMPILERS"
       - name: Pack this revision for the API shards
         id: archive
-        if: steps.suite.outputs.key != '' && steps.passed.outputs.cache-hit != 'true'
+        if: steps.matrix.outputs.has_shards == 'true'
         run: |
           {
             git ls-files --recurse-submodules -z
@@ -609,17 +753,19 @@ jobs:
           # Two, not one: see the note on the production image above.
           retention-days: 2
           compression-level: 0
+      - name: Report skip
+        if: steps.matrix.outputs.has_shards != 'true'
+        run: echo "No uncached API component tests in scope."
 
   api-shards:
-    name: Test api ${{ matrix.shard }}/20
+    name: Test api ${{ matrix.component }} (${{ matrix.shard }})
     needs: prepare-api-tests
-    if: needs.prepare-api-tests.outputs.run == 'true'
+    if: needs.prepare-api-tests.outputs.has_shards == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+      matrix: ${{ needs.prepare-api-tests.outputs.has_shards == 'true' && fromJson(needs.prepare-api-tests.outputs.matrix) || fromJson('{"include":[{"component":"skip","shard":"1/2","shard_slug":"1-of-2","pass_key":""}]}') }}
     services:
       postgres:
         # pgvector image (Postgres 16 + the `vector` extension) — the schema's
@@ -676,9 +822,23 @@ jobs:
           vacuumdb --dbname="$DATABASE_URL" --analyze
       - name: Run API tests
         env:
-          CI_TEST_SHARD: ${{ matrix.shard }}/20
+          CI_API_COMPONENT: ${{ matrix.component }}
+          CI_TEST_SHARD: ${{ matrix.shard }}
           NODE_COMPILE_CACHE: ${{ runner.temp }}/api-node-compile-cache
         run: node scripts/ci-tests.mjs --prepared-api-shard
+      - name: Write shard verification marker
+        env:
+          CI_API_COMPONENT: ${{ matrix.component }}
+          CI_TEST_SHARD: ${{ matrix.shard }}
+          CI_API_PASS_KEY: ${{ matrix.pass_key }}
+        run: node scripts/ci-tests.mjs --write-shard-receipt --out "$RUNNER_TEMP/api-shard-receipts"
+      - name: Upload shard verification marker
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-shard-receipt-${{ matrix.component }}-${{ matrix.shard_slug }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/api-shard-receipts/
+          if-no-files-found: error
+          retention-days: 2
 
   test-legs:
     name: Test ${{ matrix.leg }}
@@ -766,7 +926,7 @@ jobs:
         if: matrix.group == 'other' && steps.scope.outputs.test_leg == '1'
         run: >-
           node --test scripts/credential-authority-cutover.test.mjs scripts/deploy-gate.test.mjs scripts/ci-tests.test.mjs scripts/promote-ci-image.test.mjs scripts/purge-artifacts.test.mjs
-          scripts/turbo-scoped.test.mjs scripts/ci-scope.test.mjs scripts/ci-scope-integration.test.mjs scripts/native-build-inputs.test.mjs scripts/release-components.test.mjs scripts/reuse-ci-image.test.mjs scripts/github-board-credentials.test.mjs scripts/browser-billing-credentials.test.mjs
+          scripts/turbo-scoped.test.mjs scripts/ci-scope.test.mjs scripts/ci-scope-integration.test.mjs scripts/api-components.test.mjs scripts/native-build-inputs.test.mjs scripts/release-components.test.mjs scripts/reuse-ci-image.test.mjs scripts/github-board-credentials.test.mjs scripts/browser-billing-credentials.test.mjs
           scripts/admin-size.test.mjs
           scripts/install-ios-device.test.mjs scripts/downloads-manifest.test.mjs scripts/dictation-catalogue.test.mjs
           scripts/apple-dictation-profile.test.mjs
@@ -794,7 +954,7 @@ jobs:
 
       - name: Look for a pass on the same inputs
         id: passed
-        if: steps.suite.outputs.key != '' && github.event_name != 'schedule'
+        if: steps.suite.outputs.key != '' && github.event_name != 'schedule' && !(github.event_name == 'workflow_dispatch' && inputs.force_full != false)
         uses: actions/cache/restore@v4
         with:
           path: .turbo/test-pass
@@ -851,6 +1011,12 @@ jobs:
           CI_TEST_SHARD: ${{ matrix.shard }}
           NODE_COMPILE_CACHE: ${{ runner.temp }}/node-compile-cache
 
+      - name: Run Admin UI and E2E checks (on request)
+        if: matrix.group == 'other' && steps.scope.outputs.test_leg == '1' && steps.scope.outputs.admin_e2e == '1'
+        run: |
+          pnpm --filter @nessie/admin run test:ui
+          pnpm --filter @nessie/admin --if-present run test:e2e
+
       - name: Note the pass
         if: steps.suite.outputs.key != '' && steps.passed.outputs.cache-hit != 'true'
         run: mkdir -p .turbo/test-pass && echo "${{ github.sha }}" > .turbo/test-pass/passed
@@ -871,33 +1037,105 @@ jobs:
         run: echo "This suite already passed on exactly these inputs (${{ steps.suite.outputs.key }}) — not run again."
 
   # The required check. It runs even when a leg failed or was cancelled, so it
-  # is red unless every leg passed — a skipped required check would read green.
+  # is red unless every leg and every affected API component passed — a skipped
+  # required check would read green.
   test:
     name: Test
-    needs: [prepare-api-tests, api-shards, test-legs]
+    needs: [scope, prepare-api-tests, api-shards, test-legs]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Require every test leg
-        env:
-          LEGS: ${{ needs.test-legs.result }}
-          PREPARED: ${{ needs.prepare-api-tests.result }}
-          API_REQUIRED: ${{ needs.prepare-api-tests.outputs.run }}
-          API_SHARDS: ${{ needs.api-shards.result }}
-        run: |
-          echo "Test legs: $LEGS"
-          test "$LEGS" = success
-          test "$PREPARED" = success
-          if [ "$API_REQUIRED" = true ]; then test "$API_SHARDS" = success; else test "$API_SHARDS" = skipped; fi
-      - name: Record the verified API suite
-        if: needs.api-shards.result == 'success'
-        run: mkdir -p .turbo/api-pass && echo "$GITHUB_SHA" > .turbo/api-pass/passed
-      - uses: actions/cache/save@v4
-        if: needs.api-shards.result == 'success'
+      - name: Checkout verification scripts
+        uses: actions/checkout@v4
         with:
-          path: .turbo/api-pass
-          key: api-suite-v1-20-${{ needs.prepare-api-tests.outputs.pass_key }}
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            api/scripts
+      - name: Download API shard verification markers
+        if: needs.prepare-api-tests.outputs.has_shards == 'true'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: api-shard-receipt-*-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/api-shard-receipts
+          merge-multiple: true
+      - name: Require every test leg and every affected API component
+        id: verify
+        env:
+          SCOPE_RESULT: ${{ needs.scope.result }}
+          PREPARED_RESULT: ${{ needs.prepare-api-tests.result }}
+          API_SHARDS_RESULT: ${{ needs.api-shards.result }}
+          TEST_LEGS_RESULT: ${{ needs.test-legs.result }}
+          HAS_SHARDS: ${{ needs.prepare-api-tests.outputs.has_shards }}
+          AFFECTED_API_COMPONENTS: ${{ needs.scope.outputs.affected_api_components }}
+          CACHED_API_COMPONENTS: ${{ needs.prepare-api-tests.outputs.cached_components }}
+          COMPONENT_PASS_KEYS: ${{ needs.prepare-api-tests.outputs.component_keys }}
+          BYPASS_CACHE: ${{ needs.prepare-api-tests.outputs.bypass_cache }}
+          SHARD_RECEIPTS_DIR: ${{ runner.temp }}/api-shard-receipts
+          PASS_MARKERS_DIR: .turbo/api-pass
+        run: node scripts/ci-tests.mjs --verify-test-gate
+      - name: Save verified pass (foundation)
+        if: steps.verify.outcome == 'success' && steps.verify.outputs.save_foundation != '' && github.event_name != 'schedule'
+        uses: actions/cache/save@v4
+        with:
+          path: .turbo/api-pass/foundation
+          key: ${{ steps.verify.outputs.save_foundation }}
+      - name: Save verified pass (agents)
+        if: steps.verify.outcome == 'success' && steps.verify.outputs.save_agents != '' && github.event_name != 'schedule'
+        uses: actions/cache/save@v4
+        with:
+          path: .turbo/api-pass/agents
+          key: ${{ steps.verify.outputs.save_agents }}
+      - name: Save verified pass (conversations)
+        if: steps.verify.outcome == 'success' && steps.verify.outputs.save_conversations != '' && github.event_name != 'schedule'
+        uses: actions/cache/save@v4
+        with:
+          path: .turbo/api-pass/conversations
+          key: ${{ steps.verify.outputs.save_conversations }}
+      - name: Save verified pass (knowledge)
+        if: steps.verify.outcome == 'success' && steps.verify.outputs.save_knowledge != '' && github.event_name != 'schedule'
+        uses: actions/cache/save@v4
+        with:
+          path: .turbo/api-pass/knowledge
+          key: ${{ steps.verify.outputs.save_knowledge }}
+      - name: Save verified pass (work-boards)
+        if: steps.verify.outcome == 'success' && steps.verify.outputs.save_work_boards != '' && github.event_name != 'schedule'
+        uses: actions/cache/save@v4
+        with:
+          path: .turbo/api-pass/work-boards
+          key: ${{ steps.verify.outputs.save_work_boards }}
+      - name: Save verified pass (finance)
+        if: steps.verify.outcome == 'success' && steps.verify.outputs.save_finance != '' && github.event_name != 'schedule'
+        uses: actions/cache/save@v4
+        with:
+          path: .turbo/api-pass/finance
+          key: ${{ steps.verify.outputs.save_finance }}
+      - name: Save verified pass (comms)
+        if: steps.verify.outcome == 'success' && steps.verify.outputs.save_comms != '' && github.event_name != 'schedule'
+        uses: actions/cache/save@v4
+        with:
+          path: .turbo/api-pass/comms
+          key: ${{ steps.verify.outputs.save_comms }}
+      - name: Save verified pass (t3-sessions)
+        if: steps.verify.outcome == 'success' && steps.verify.outputs.save_t3_sessions != '' && github.event_name != 'schedule'
+        uses: actions/cache/save@v4
+        with:
+          path: .turbo/api-pass/t3-sessions
+          key: ${{ steps.verify.outputs.save_t3_sessions }}
+      - name: Save verified pass (mcp-integrations)
+        if: steps.verify.outcome == 'success' && steps.verify.outputs.save_mcp_integrations != '' && github.event_name != 'schedule'
+        uses: actions/cache/save@v4
+        with:
+          path: .turbo/api-pass/mcp-integrations
+          key: ${{ steps.verify.outputs.save_mcp_integrations }}
+      - name: Save verified pass (billing-ops)
+        if: steps.verify.outcome == 'success' && steps.verify.outputs.save_billing_ops != '' && github.event_name != 'schedule'
+        uses: actions/cache/save@v4
+        with:
+          path: .turbo/api-pass/billing-ops
+          key: ${{ steps.verify.outputs.save_billing_ops }}
 
   upgrade-path:
     name: Upgrade Path

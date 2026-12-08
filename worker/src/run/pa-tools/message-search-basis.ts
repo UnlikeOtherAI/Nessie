@@ -68,7 +68,7 @@ export const recordMessageChannelRead = (
 }
 
 /**
- * A returned private message retains original-author consent lineage.
+ * A returned private message retains its private-conversation lineage.
  *
  * A non-human/legacy row can contain private conversation material but cannot
  * establish a human author. Mark that uncertainty explicitly: a known author

@@ -79,7 +79,7 @@ databaseTest('the live requester releases what they can read into the Outbox, an
       const team = (await turnOf(fixture, outsider.id))
       team.consumedSources!.add({ scopeType: 'user', scopeId: outsider.id })
       await assert.rejects(assertOutboxSourcesShareable(team, 'clients_message_prepare'),
-        /not a member of the team/u, 'a person outside the team cannot release into its Outbox')
+        /cannot read the Outbox/u, 'a person outside the team cannot release into its Outbox')
     } finally {
       await prisma.organizationMember.deleteMany({ where: { organizationId, userId: outsider.id } })
       await prisma.user.delete({ where: { id: outsider.id } })

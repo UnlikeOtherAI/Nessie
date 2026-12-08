@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { GoalLimitsSchema, type GoalLimits } from '@nessie/schemas'
 import { parseGoalMetadata, goalView } from './goal-policy.js'
 import { reserveRunInvocation, settleRunInvocation, liveRunInvocationIds, closeExpiredRunInvocation,
-  abandonedRunInvocationIds, adoptAbandonedRunInvocations, type RunInvocationExecution } from './run-invocation-ownership.js'
+  adoptAbandonedRunInvocations, type RunInvocationExecution } from './run-invocation-ownership.js'
 
 export const DEFAULT_GOAL_LIMITS: GoalLimits = {}
 const Reservation = z.object({
@@ -13,14 +13,6 @@ const Reservation = z.object({
   orchestration: z.boolean().optional(),
   unboundedTokens: z.literal(true).optional(), unboundedActiveMs: z.literal(true).optional(),
 }).strict()
-const InferenceDenial = z.object({
-  invocationId: z.string(), code: z.string(), recordedAt: z.string().datetime(),
-  tokenLimit: z.number().int().positive().optional(), tokensUsed: z.number().int().nonnegative(),
-  inputTokensReserved: z.number().int().nonnegative(), outputTokensRequested: z.number().int().positive().optional(),
-  minimumOutputTokensReserved: z.literal(1), completionTokensReserved: z.number().int().nonnegative(),
-  inputCannotFit: z.boolean(),
-}).strict()
-export type RootInferenceDenial = z.infer<typeof InferenceDenial>
 const Budget = z.object({
   limits: GoalLimitsSchema, createdAt: z.string().datetime(),
   reservations: z.array(Reservation),
@@ -45,8 +37,7 @@ export const admitInitialGoalBudget = (prior: unknown, limits: GoalLimits = DEFA
   return admitted
 }
 export class GoalBudgetError extends Error {
-  constructor(public readonly code: string, message: string,
-    public readonly inferenceDenial?: RootInferenceDenial) { super(message) }
+  constructor(public readonly code: string, message: string) { super(message) }
 }
 type RootUsage = { tokens: number; calls: number; toolCalls: number; activeMs: number }
 const ROOT_BUDGET_TX_OPTIONS = { maxWait: 10_000, timeout: 15_000 } as const
@@ -101,20 +92,6 @@ const lockedRoot = async (tx: Prisma.TransactionClient, rootRunId: string, initi
   return { root: current, budget: Budget.parse(current.goalBudgetState), owner, metadata }
 }
 
-/**
- * Unknown liability stops further spending only when a live execution observed it.
- * An unknown whose owner is gone (`ABANDONED_INVOCATION_REASONS`) keeps its full
- * reserved amount in the aggregate and on its receipt, and the run carries on.
- */
-const unknownUsageBlocks = async (tx: Prisma.TransactionClient, rootRunId: string,
-  budget: GoalBudgetState): Promise<boolean> => {
-  const unknown = budget.reservations.filter(reservation => reservation.state === 'unknown')
-  if (!unknown.length) return false
-  const abandoned = await abandonedRunInvocationIds(tx, { rootRunId,
-    ids: unknown.map(reservation => reservation.invocationId) })
-  return unknown.some(reservation => !abandoned.has(reservation.invocationId))
-}
-
 /** Existing opaque identity carries physical ownership without changing the budget JSON shape. */
 export const rootInferenceInvocationId = (runId: string, invocationId: string): string =>
   `inference:${runId}:${invocationId}`
@@ -122,7 +99,8 @@ export const rootInferenceInvocationId = (runId: string, invocationId: string): 
 /**
  * A fenced takeover settles what its predecessor left; it never waits for a dead executor.
  * Exact receipts settle; a live lease is waited for; anything else closes unknown with its
- * full liability and is adopted, so the run resumes in place instead of failing.
+ * full liability and is adopted, so the run resumes in place instead of failing. Unknown
+ * usage is liability, never a refusal: the successor keeps spending whatever it records.
  */
 export const assertPhysicalRunResumeSettled = async (prisma: PrismaClient, input: {
   rootRunId: string; runId: string; includeAnonymous: boolean; executorToken: string
@@ -187,17 +165,14 @@ export const assertPhysicalRunResumeSettled = async (prisma: PrismaClient, input
     // Nothing of this physical run is live any more: every unknown here was left by an
     // execution that drained, crashed or was handed back. Keep it as liability, adopt it.
     const unknown = owned.filter(reservation => reservation.state === 'unknown')
-    if (!unknown.length) return null
-    await adoptAbandonedRunInvocations(tx, { rootRunId: input.rootRunId, runId: input.runId,
-      executorToken: input.executorToken, reservations: unknown })
-    const abandoned = await abandonedRunInvocationIds(tx, { rootRunId: input.rootRunId,
-      ids: unknown.map(reservation => reservation.invocationId) })
-    return unknown.some(reservation => !abandoned.has(reservation.invocationId)) ? 'GOAL_USAGE_UNKNOWN' : null
+    if (unknown.length) await adoptAbandonedRunInvocations(tx, { rootRunId: input.rootRunId,
+      runId: input.runId, executorToken: input.executorToken, reservations: unknown })
+    return null
   })
   // Throw after commit: rolling back would restore the same infinite receipt wait.
   if (blocker) throw new GoalBudgetError(blocker, blocker === 'ROOT_EXECUTOR_CHANGED'
     ? 'Physical execution ownership changed before recovery'
-    : 'Prior physical execution usage is unknown; it cannot be replayed')
+    : 'A live execution still holds this run\'s reserved capacity')
 }
 
 /** Capture a caller-proven baseline before setup utilities/tools; never manufactures an invocation. */
@@ -249,13 +224,10 @@ export const reserveRootInferenceInTransaction = async (
     id: owner.id }, owner.status, metadata).state : root.cancelRequestedAt || root.pauseRequestedAt
     || ['cancelled', 'failed'].includes(root.status) ? 'blocked' : 'active'
   if (state !== 'active') throw new GoalBudgetError('GOAL_NOT_ACTIVE', 'Goal spending is suspended')
-  if (await unknownUsageBlocks(tx, root.id, budget)) {
-    throw new GoalBudgetError('GOAL_USAGE_UNKNOWN', 'Unknown execution usage must be reconciled before spending')
-  }
+  // Stored cumulative limits and unknown liabilities are advice and metering, never a refusal.
   const boundedInput = z.number().int().nonnegative().parse(input.inputTokens)
   const requestedOutput = z.number().int().positive().optional().parse(input.maxOutputTokens)
   const requestedTime = z.number().int().positive().optional().parse(input.activeMs)
-  // Stored cumulative limits are advice, including on existing roots.
   const amount = Reservation.parse({ invocationId: input.invocationId, state: 'reserved', calls: 1,
     tokens: boundedInput + (requestedOutput ?? 0), toolCalls: input.toolCalls ?? 0, activeMs: requestedTime ?? 0,
     ...(requestedOutput === undefined ? { unboundedTokens: true } : {}),
@@ -267,27 +239,10 @@ export const reserveRootInferenceInTransaction = async (
   return { maxOutputTokens: requestedOutput, maxActiveMs: requestedTime, reservationId: input.invocationId }
 }
 
-/** Technical allowance only. UOA remains the customer-credit authority. */
+/** Technical metering only. UOA remains the customer-credit authority. */
 export const reserveRootInference = async (prisma: PrismaClient, input: RootInferenceReservationInput
 ): Promise<{ maxOutputTokens?: number; maxActiveMs?: number; reservationId: string }> =>
-withRootBudgetTransaction(prisma, (tx) => reserveRootInferenceInTransaction(tx, input))
-  .catch(async (error: unknown) => {
-  if (error instanceof GoalBudgetError && error.inferenceDenial) {
-    try {
-      await withRootBudgetTransaction(prisma, async tx => {
-        const { root } = await lockedRoot(tx, input.rootRunId)
-        await tx.run.update({ where: { id: root.id }, data: {
-          inferenceAllowanceDenial: InferenceDenial.parse(error.inferenceDenial) as Prisma.InputJsonValue,
-        } })
-      })
-    } catch {
-      // Diagnostics cannot replace the original admission refusal or authorize a dispatch.
-      console.warn('[root-budget] Failed to persist inference denial snapshot')
-    }
-  }
-  await suspendGoalBudget(prisma, input.rootRunId, error)
-  throw error
-})
+  withRootBudgetTransaction(prisma, (tx) => reserveRootInferenceInTransaction(tx, input))
 
 /** Unknown outcomes retain their full liability. Only confirmed non-dispatch releases it. */
 export type RootSettlement = {
@@ -320,7 +275,7 @@ const settleRootReservationInTransaction = async (tx: Prisma.TransactionClient, 
       await settleRunInvocation(tx, { execution: input.execution, rootRunId: root.id, id: input.invocationId,
         state: 'unknown', actual })
       await tx.run.update({ where: { id: root.id }, data: { goalBudgetState: budget as Prisma.InputJsonValue } })
-      return // Retain liability; refuse subsequent inference instead of treating overage as zero.
+      return // Retain the larger liability instead of treating the overage as zero.
     }
     Object.assign(reservation, actual)
   } else if (input.status === 'unused') {
@@ -380,9 +335,6 @@ withRootBudgetTransaction(prisma, async (tx) => {
       || ['cancelled', 'failed'].includes(root.status)) {
     throw new GoalBudgetError('GOAL_NOT_ACTIVE', 'Goal tool dispatch is suspended')
   }
-  if (await unknownUsageBlocks(tx, root.id, budget)) {
-    throw new GoalBudgetError('GOAL_USAGE_UNKNOWN', 'Unknown execution usage must be reconciled before spending')
-  }
   const previous = budget.reservations.find((r) => r.invocationId === invocationId)
   if (previous) return { maxActiveMs: 0, reservationId: invocationId, replay: true,
     orchestration: Boolean(previous.orchestration) }
@@ -395,9 +347,6 @@ withRootBudgetTransaction(prisma, async (tx) => {
     kind: 'tool', amount })
   await tx.run.update({ where: { id: root.id }, data: { goalBudgetState: budget as Prisma.InputJsonValue } })
   return { maxActiveMs: activeMs, reservationId: invocationId, replay: false, orchestration }
-}).catch(async (error: unknown) => {
-  await suspendGoalBudget(prisma, input.rootRunId, error)
-  throw error
 })
 
 /** Authoritative tool completion uses the same reservation, never a parallel effect or time ledger. */
@@ -413,27 +362,6 @@ export const settleRootToolCall = async (prisma: PrismaClient, input: {
   await settleRootReservation(prisma, { rootRunId: input.rootRunId, execution: input.execution,
     invocationId: reservation.invocationId, status: input.status, inputTokens: 0, outputTokens: 0,
     toolCalls: 1, activeMs: reservation.orchestration ? 0 : input.activeMs }, true)
-}
-
-/** Why the root cannot spend, read with the same rule as admission; null when it can. */
-export const goalBudgetBlocker = async (tx: Prisma.TransactionClient, rootRunId: string,
-  raw: unknown): Promise<string | null> =>
-  await unknownUsageBlocks(tx, rootRunId, Budget.parse(raw)) ? 'Execution usage must be reconciled before spending' : null
-
-const suspendGoalBudget = async (prisma: PrismaClient, rootRunId: string, error: unknown): Promise<void> => {
-  if (!(error instanceof GoalBudgetError) || !['GOAL_BUDGET_EXHAUSTED', 'GOAL_USAGE_UNKNOWN',
-    'GOAL_WALL_LIMIT', 'GOAL_TOOL_LIMIT'].includes(error.code)) return
-  const admission = await prisma.run.findUniqueOrThrow({ where: { id: rootRunId } })
-  if (!admission.goalOwnerId || !admission.goalOwnerKind) return
-  await withRootBudgetTransaction(prisma, async (tx) => {
-    const { root, owner, metadata } = await lockedRoot(tx, rootRunId)
-    if (!owner || !metadata) return
-    if (metadata.suspension || ['completed', 'stopped', 'done', 'cancelled'].includes(owner.status)) return
-    metadata.suspension = { reason: 'budget', detail: error.message }
-    const data = { goalMetadata: metadata as Prisma.InputJsonValue }
-    if (root.goalOwnerKind === 'outcome_job') await tx.outcomeJob.update({ where: { id: owner.id }, data })
-    else await tx.agentTicketWork.update({ where: { id: owner.id }, data })
-  })
 }
 
 // Goal callers use the same root reservation implementation as ordinary helpers.

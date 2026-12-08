@@ -32,6 +32,9 @@ notes and exact spans. The harness assigns roles and source dependencies. It
 preserves complete call/result/image groups, required interactions and protected
 ordering. Standard compaction uses the existing shared compactor with Nessie's
 canonical grouping and image estimator; it has no independent authority path.
+A page size above its bound (16 entries for `inspect` and `evidence_directory`,
+4,000 characters for `evidence`) is read at the bound, and `nextOffset` or
+`nextCursor` continues it; it is not an error.
 
 Each working view commits through the current run executor fence and revision
 CAS. A lost fence, changed revision or failed crash checkpoint throws before

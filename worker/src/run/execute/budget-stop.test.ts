@@ -40,7 +40,7 @@ test('stop delivery carries the actual limit, metered work and continuation with
       const notice = buildBudgetStopNotice(raw, STATS, partial, { kind: 'auto', part: 3 })
       assert.deepEqual(notice, {
         version: 1, key: 'budget', partial, reason, iterations: 12, toolCalls: 20,
-        seconds: 90, tokens: 50_000, rootInputAllowanceDenied: false, continuation: 'auto', part: 3,
+        seconds: 90, tokens: 50_000, continuation: 'auto', part: 3,
       })
       assert.equal('totalCostCents' in notice, false)
     }
@@ -120,11 +120,4 @@ test('a stop with no separate metering falls back to the raw total', async () =>
   assert.equal(payload.tokensUsed, STATS.totalTokensUsed)
   assert.equal(payload.rawTokensUsed, STATS.totalTokensUsed)
   assert.equal(payload.cacheReadTokens, 0)
-})
-
-test('a next-input refusal names remaining allowance without leaking private bounds', () => {
-  const notice = buildBudgetStopNotice('root_allowance', { ...STATS, rootInputAllowanceDenied: true }, false)
-  assert.equal(notice.key, 'budget')
-  assert.ok(notice.key === 'budget' && notice.rootInputAllowanceDenied)
-  assert.equal('remainingTokens' in notice, false)
 })

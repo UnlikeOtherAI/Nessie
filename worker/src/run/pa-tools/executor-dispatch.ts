@@ -1,3 +1,4 @@
+import { runDevControl, runDevMachines } from '../dev-machine-tools.js'
 import {
   runExecutorAgentAccessPrepareTool,
   runExecutorAgentGrantPrepareTool,
@@ -25,6 +26,11 @@ export const executorManagementTool = (
     return () => runRetainedImportTool(context, toolName, args)
   }
   switch (toolName) {
+    case 'dev_pause':
+    case 'dev_resume':
+      return () => runDevControl(context, toolName, args)
+    case 'dev_machines':
+      return () => runDevMachines(context)
     case 'executor_list':
       return () => runExecutorListTool(context)
     case 'executor_inspect':

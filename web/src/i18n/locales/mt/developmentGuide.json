@@ -8,8 +8,8 @@
     "items": [
       "<strong>L-aġent CTO:</strong> iftaħ minn <strong>Aġenti</strong>, jew kellmu f’kanal tal-proġett li jinsab fih.",
       "<strong>Workflows tal-biljetti:</strong> iftaħ il-bord tal-proġett, imbagħad <strong>Ikkonfigura → Issettjar tal-bord… → Issettja ma’ Maniġer tal-Proġett</strong>.",
-      "<strong>Sessjonijiet ta’ kodifikazzjoni:</strong> <strong>Amministrazzjoni → Kompjuters</strong> → agħżel il-kompjuter → <strong>Sessjonijiet</strong> → iftaħ is-sessjoni.",
-      "<strong>Ibda sessjoni Codex int stess:</strong> jekk tara <strong>Dev</strong> fil-sidebar prinċipali, agħżel il-kompjuter tiegħek taħt <strong>Kompjuters</strong> u agħfas <strong>Sessjoni ġdida</strong>. Din l-azzjoni hija għall-persuna li kkonnettjat il-kompjuter.",
+      "<strong>Biljetti li qed jiġu żviluppati:</strong> iftaħ <strong>Dev</strong> fil-sidebar prinċipali. <strong>Xogħol</strong> jelenkahom, u l-paġna ta’ kull biljett telenka s-sessjonijiet ta’ kodifikazzjoni tiegħu. <dev>Dev</dev> jispjega dan.",
+      "<strong>Ibda sessjoni ta’ kodifikazzjoni int stess:</strong> iftaħ <strong>Dev → Magni</strong>, agħżel il-kompjuter tiegħek u agħfas <strong>Sessjoni ġdida</strong>. Din l-azzjoni hija għall-persuna li kkonnettjat il-kompjuter.",
       "<strong>Min jista’ juża kompjuter:</strong> <strong>Amministrazzjoni › Kompjuters</strong> → il-kompjuter → <strong>Aġenti</strong> u <strong>Persuni</strong>. Proġett jelenka l-kompjuters tiegħu taħt <strong>Impostazzjonijiet › Kompjuters</strong>."
     ]
   },
@@ -34,7 +34,7 @@
     "steps": [
       "Iftaħ <strong>Aġenti</strong>, agħżel <strong>Aġent ġdid</strong> u iddeskrivi x-xogħol lid-<strong>Disinjatur tal-Aġenti</strong> — pereżempju, “CTO li jqalleb il-pjanijiet tagħna f’biljetti fuq il-bord Website u jibnihom fuq il-Mac tal-bini tagħna.”",
       "Żid l-aġent mal-kanal tal-proġett, sabiex ikun jista’ jaqra l-bord u jitkellem mat-tim hemm.",
-      "Fuq il-paġna tal-kompjuter, iftaħ <strong>Aġenti</strong> u ixgħel is-CTO. Il-bidliet jisejvjaw minnufih.",
+      "Fuq il-paġna tal-kompjuter, iftaħ <strong>Aġenti</strong> u ixgħel is-CTO. Biex tħallih ukoll jippawża u jkompli x-xogħol kollu fuq dak il-kompjuter, ixgħel <strong>Jista’ jippawża x-xogħol kollu</strong> ħdejh. Il-bidliet jisejvjaw minnufih.",
       "Itlobu pjan fil-konversazzjoni tiegħu jew fil-kanal tal-proġett. Jista’ joħloq biljetti, jikteb id-deskrizzjonijiet u l-checklists tagħhom, jittikkettahom u jqiegħidhom fil-kolonna t-tajba."
     ],
     "operator": "Biex is-CTO ikun jista’ wkoll jissettja għalik proġetti, bordijiet, kolonni, tikketti u workflows tal-biljetti, sid tal-organizzazzjoni jew amministratur jista’ jagħtih il-permess <strong>operatur tal-proġett</strong> — staqsi lid-Disinjatur tal-Aġenti jew lill-assistent personali tiegħek. Imbagħad jaġixxi bid-drittijiet eżatt tal-persuna li titkellem miegħu, biss f’kanal tal-proġett li jinsab fih, u qatt fuq l-iskeda tiegħu stess jew fuq ix-xogħol tal-biljetti tiegħu. Ma jistax jibdel min hu fil-proġett jew min jista’ juża kompjuter."
@@ -46,10 +46,10 @@
       "Iftaħ il-bord, imbagħad <strong>Ikkonfigura → Issettjar tal-bord…</strong>, u agħfas <strong>Issettja ma’ Maniġer tal-Proġett</strong>.",
       "Għid lill-Maniġer tal-Proġett x’għandu jiġri — pereżempju, “Meta biljett jiġi assenjat lis-CTO, ibnih fuq kompjuter, iftaħ pull request u qiegħed il-biljett f’Reviżjoni.” Jissettja l-workflow u jaqralek lura dak li kiteb.",
       "Assenja biljett lis-CTO, jew iċċaqlaq fil-kolonna minn fejn jibda l-workflow. Ix-xogħol jibda hemm u mbagħad: il-kolonna turi <strong>Workflow tal-aġent: CTO</strong>, u l-biljett juri l-aġent, l-istat tiegħu u meta beda.",
-      "Meta l-aġent jiftaħ sessjoni ta’ kodifikazzjoni, fittexha taħt <strong>Amministrazzjoni → Kompjuters</strong> → il-kompjuter → <strong>Sessjonijiet</strong>."
+      "Segwi l-biljett f’<strong>Dev → Xogħol</strong>. Il-paġna tiegħu telenka kull sessjoni ta’ kodifikazzjoni li qed taħdem fuqu u fejn jista’ jaħdem."
     ],
     "rules": "Xogħol ġdid jibda biss meta persuna tassenja biljett jew tqiegħdu f’kolonna tal-bidu. Biljetti li aġent jagħmel jew iċċaqlaq waħdu ma jibdew l-ebda xogħol, għalhekk pjan li s-CTO jikteb jistenna lilek. Jekk biljett jitqiegħed f’Done — jew fil-kolonna tat-tmiem li jsemmi l-workflow — ix-xogħol jispiċċa. Tista’ wkoll tissettja workflow mill-paġna tal-aġent: <strong>Schedule → New trigger → Ticket change</strong>.",
-    "computers": "Għal magna jew checkout speċifiku, semmi t-tnejn fil-biljett jew fil-konverżazzjoni tiegħek mas-CTO. Agħżel kompjuter li hu online, disponibbli għall-aġent u għandu l-checkout fil-folders permessi tiegħu. Jekk ikun offline, stenna jerġa’ jikkonnettja jew uża kompjuter ieħor b’aċċess għall-istess repożitorju.",
+    "computers": "Biex tħaddem biljett fuq magna waħda, agħżilha taħt <strong>Fejn jaħdem</strong> fil-paġna tal-biljett f’Dev, jew itlob pjattaforma hemm; <dev>Dev</dev> jispjega dan. Semmi l-checkout fil-biljett jew fil-konverżazzjoni tiegħek mas-CTO, u kun żgur li dik il-magna għandha fil-folders permessi tagħha. L-aġent jibda x-xogħol biss fuq magna li tista’ teħdu issa. Jekk il-magna magħżula tkun offline jew mimlija, il-biljett jistennieha.",
     "choice": "L-aġent jagħżel huwa l-aġent tal-kodifikazzjoni: Claude Code jew Codex, minn dawk li joffri l-kompjuter, skont liema jaqbel max-xogħol. Jekk wieħed ikun maħruġ, ifalli jew ikun imwaħħal, jaqleb għall-ieħor mingħajr ma jistaqsi. Jagħżel ukoll il-mudell u l-isforz tal-ħsieb minn dawk li jippermetti s-sid tal-kompjuter. Din l-għażla teħtieġ l-aħħar Nessie Computer; verżjonijiet eqdem jużaw il-mudell imwaħħal fuq il-kompjuter.",
     "review": "Ladarba jinfetaħ il-pull request, l-aġent jista’ jibda sessjoni tieni biex jirrevedih, preferibbilment mal-aġent l-ieħor tal-kodifikazzjoni jew b’mudell differenti. Is-sejbiet veri jerġgħu jmorru fl-ewwel sessjoni. Qabbad ir-repożitorju ta’ GitHub mal-proġett u inkludi l-link eżatt tal-biljett fid-deskrizzjoni tal-pull request. L-aġent jawtorizza l-għaqda tar-reviżjoni vverifikata ma’ main. Wara li GitHub jikkonferma l-għaqda, l-aġent jiddeċiedi meta jlesti l-biljett u javża lil min talbu. Jekk l-għaqda tkun sospiża jew ikun fadal sejbiet mhux solvuti, il-biljett jibqa’ taħt reviżjoni. Speċifika r-reviżur f’AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>). Biex twaqqaf il-kunsinna temporanjament, ikteb “Hold merge” bħala kumment fuq il-biljett. Ladarba jiġu attivati għal biljett, il-kontrolli jibqgħu fis-seħħ anki jekk jinbidel AGENTS.md. Fuq biljetti oħra, min għamel it-talba jista’ jneħħi l-waqfa li talab billi jikteb il-kumment “Release merge hold”.",
     "missing": "Jekk ebda kompjuter li l-aġent jista’ juża ma jkun online u kkonfermat mis-sid tiegħu, jew jekk il-kompjuter tal-biljett ma joffrix sessjonijiet tal-kodifikazzjoni, l-aġent jgħid fuq il-biljett x’jonqos u jerġa’ jipprova fi żmien siegħa."
@@ -57,17 +57,17 @@
   "dev": {
     "title": "Sib sessjoni u ara r-riżultati tagħha",
     "intro": "F’<strong>Amministrazzjoni → Kompjuters</strong>, iftaħ <strong>Sessjonijiet tal-kompjuters</strong> biex tħares bejn il-kompjuters, jew agħżel kompjuter u iftaħ it-tab <strong>Sessjonijiet</strong> tiegħu. Iftaħ is-sessjoni tiegħek jew waħda kondiviża miegħek biex taqra l-messaġġi u r-riżultati tal-għodod irrappurtati, jew ara l-iskrin live għal sessjoni tat-terminal.",
-    "first": "Jekk għandek aċċess għall-preview <strong>Dev</strong>, tista’ ssib is-sessjonijiet hemm ukoll. Biex tillimita l-lista għal magna waħda, agħżelha taħt <strong>Kompjuters</strong> u iftaħ <strong>Sessjonijiet tal-kompjuters</strong>.",
-    "grouping": "F’<strong>Dev</strong>, <strong>Working</strong> turi s-sessjonijiet li għaddejjin jew qed jistennew tweġiba. Iftaħ <strong>Settled</strong> biex terġa’ lura għal sessjoni preċedenti.",
+    "first": "F’<strong>Dev</strong>, <strong>Xogħol</strong> jelenka l-biljetti li l-aġenti qed jiżviluppaw; iftaħ wieħed biex tara s-sessjonijiet tiegħu. Sessjonijiet mibdija mingħajr biljett jinsabu taħt <strong>Is-sessjonijiet kollha ta’ kodifikazzjoni</strong> f’Xogħol, u s-sessjonijiet ta’ magna waħda fit-tab <strong>Sessjonijiet tal-kompjuters</strong> tagħha taħt <strong>Magni</strong>. <dev>Dev</dev> jiddeskrivi kull paġna.",
+    "grouping": "Fil-menu ta’ Dev, <strong>Qed jistennik</strong> jelenka l-biljetti li qed jistennew it-tweġiba tiegħek. Wara jiġu s-sessjonijiet ta’ kodifikazzjoni fuq il-kompjuters tiegħek; <strong>Working</strong> turi s-sessjonijiet li għaddejjin jew qed jistennew tweġiba. Iftaħ <strong>Settled</strong> biex terġa’ lura għal sessjoni preċedenti.",
     "sections": "Uża <strong>Kollha</strong> biex tara sessjonijiet irrappurtati skont is-sors, jew agħżel <strong>Codex</strong> jew <strong>Claude</strong> biex tillimita l-lista. Uża <strong>Għabbi aktar sessjonijiet</strong> jekk tidher. Konverżazzjonijiet antiki jistgħu jkunu neqsin jekk il-kompjuter għadu ma rrapportahomx.",
     "rollout": "Jekk <strong>T3</strong> tgħid li l-istorja mhix disponibbli, Nessie m’għandha l-ebda storja T3 awtorizzata x’turik hemm. Aqleb għal <strong>Kollha</strong> biex tara sessjonijiet oħra rrappurtati.",
-    "transcript": "Iftaħ sessjoni f’<strong>Dev</strong> fuq il-web jew fuq iPhone. Kompjuters aġġornati juru l-messaġġi, l-attività tal-għodod u l-bidliet fil-fajls hekk kif iseħħu. Nessie iżomm l-avvenimenti rrappurtati għal 30 jum. Il-persuna li qabbdet il-kompjuter tista’ tibgħat messaġġ ieħor jew twaqqaf id-dawra li tkun għaddejja. Dawk li ngħataw aċċess jistgħu jaqraw is-sessjoni."
+    "transcript": "Iftaħ sessjoni ta’ Nessie Computer f’<strong>Dev</strong> fuq il-web jew fuq iPhone. Kompjuters aġġornati juru l-messaġġi, l-attività tal-għodod u l-bidliet fil-fajls hekk kif iseħħu. Nessie iżomm l-avvenimenti rrappurtati għal 30 jum. Il-persuna li qabbdet il-kompjuter tista’ tibgħat messaġġ ieħor jew twaqqaf id-dawra li tkun għaddejja. Dawk li ngħataw aċċess jistgħu jaqraw is-sessjoni. Sessjoni ta’ T3 Code hija għall-qari biss f’Dev; wieġibha f’T3 Code."
   },
   "start": {
     "title": "Ibda sessjoni ta’ Codex int stess",
-    "intro": "Jekk għandek il-preview Dev, tista’ tibda Codex fuq kompjuter li kkonnettjajt. L-Assistent Personali tiegħek jibgħat it-talba tal-bidu lil dak il-kompjuter.",
+    "intro": "Tista’ tibda sessjoni ta’ kodifikazzjoni fuq kompjuter li kkonnettjajt. L-Assistent Personali tiegħek jibgħat it-talba tal-bidu lil dak il-kompjuter.",
     "steps": [
-      "Iftaħ <strong>Dev</strong> u agħżel il-magna bil-checkout taħt <strong>Kompjuters</strong>.",
+      "Iftaħ <strong>Dev → Magni</strong> u agħżel il-magna li fiha l-checkout.",
       "Agħfas <strong>Sessjoni ġdida</strong> fuq nett tal-paġna.",
       "Jekk il-kompjuter juri mudelli, agħżel il-mudell u l-livell ta’ raġunament fit-tieqa tas-sessjoni l-ġdida. L-għażliet jiddependu mill-kont li jkun illoggjat u mis-settings tal-aċċess.",
       "Agħżel <strong>Folder</strong> — il-folders li żidt fl-<strong>Aċċess</strong> ta’ Nessie Computer — u, jekk ix-xogħol jinsab aktar ’l ġewwa, <strong>Subfolder</strong> bħal <code>apps/web</code>.",
@@ -194,6 +194,11 @@
         "effect": "L-aġenti ma jibdew xejn ġdid fuq dan il-kompjuter. Ix-xogħol diġà mibdi jispiċċa. Nessie juri <strong>Ipawża fuq il-kompjuter</strong>. Tista’ tpawża timijiet wieħed jew kollha."
       },
       {
+        "action": "<strong>Ippawża x-xogħol kollu</strong> / <strong>Kompli x-xogħol</strong>",
+        "where": "Nessie, <strong>Dev → Magni</strong> → il-kompjuter",
+        "effect": "Il-passi li qed jaħdmu jieqfu minnufih u xejn ġdid ma jibda, għal siegħa, sa għada fit-08:00 jew sakemm xi ħadd ikompli. Is-sessjonijiet u l-folders tagħhom jinżammu. Nessie juri <strong>Ix-xogħol kollu ppawżat</strong>. Ara <dev>Dev</dev>."
+      },
+      {
         "action": "<strong>Ittfi għalissa</strong> / <strong>Ixgħel</strong>",
         "where": "Nessie, il-menu <strong>Ittfi jew neħħi</strong> tal-kompjuter",
         "effect": "Nessie ma jibgħat l-ebda xogħol lill-kompjuter sakemm jerġa’ jiġi mixgħul."
@@ -214,7 +219,7 @@
       "<strong>Kull tim jibqa’ waħdu.</strong> Kompjuter konness ma’ tim wieħed qatt ma jidher f’tim ieħor, anke għall-istess persuna.",
       "<strong>Li tħares ma tibda xejn.</strong> Iftaħ is-sessjoni biex tiċċekkja l-istatus tagħha. Jekk il-kompjuter mhux qed iwieġeb, stenna jerġa’ jikkonnettja qabel tibgħat input. Uża <strong>Agħlaq</strong> jekk is-sessjoni toffriha u trid ittemm is-sessjoni."
     ],
-    "more": "Dwar kif Nessie Computer iżomm magna sigura, ara <computers>Nessie Computer</computers>. Biex tinstallah, ara <setup>Waqqaf Nessie Computer</setup>. Għall-istampa akbar, aqra <article>Żvilupp tas-software ma’ Nessie</article>."
+    "more": "Biex issegwi l-biljetti, il-magni u T3 Code, ara <dev>Dev</dev>. Dwar kif Nessie Computer iżomm magna sigura, ara <computers>Nessie Computer</computers>. Biex tinstallah, ara <setup>Waqqaf Nessie Computer</setup>. Għall-istampa akbar, aqra <article>Żvilupp tas-software ma’ Nessie</article>."
   },
   "figures": {
     "session": {

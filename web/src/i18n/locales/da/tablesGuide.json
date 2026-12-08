@@ -118,8 +118,8 @@
       "text": [
         "Bed en agent i en vilkårlig samtale, for eksempel «Gennemgå tabellen Steder og find dem uden e-mail». En agent kan liste og beskrive tabeller, filtrere, tælle og opsummere dem, lave tabeller, tilføje og ændre kolonner og tilføje, ændre og slette rækker. Den kan gemme sine arbejdsnoter i tabellen, for eksempel hvad den har tjekket og hvornår, så den næste kørsel fortsætter, hvor denne slap.",
         "En agent skal have <strong>Tabeller</strong> slået til i sine værktøjer: <strong>Agenter</strong> → agenten → <strong>Avanceret</strong> → <strong>Adgang</strong>. Se <agents>agenter</agents>. Når en agent arbejder på en tabel, du har åben, siger en linje over gitteret det, med <strong>Se hvad der ændrede sig</strong>.",
-        "En agent kan ikke kopiere noget ind i en tabel, som ikke alle, der kan se tabellen, må læse. For eksempel kan den ikke lægge rækker fra et dokument i et beskyttet projekt over i en tabel, hele teamet kan se. En person, der kan læse kilden, kan selv tilføje rækkerne.",
-        "En agent, der arbejder i en offentlig samtale i et projekt, kan skrive i projektets tabeller. I en privat samtale kan den ikke, fordi ikke alle, der kan se tabellen, må læse samtalen.",
+        "Når du beder en agent om noget, kan den bruge det, du selv kan læse. Den kan lægge rækker fra et dokument i et beskyttet projekt eller fra en privat samtale, du er med i, ind i en tabel, du kan se, ligesom du selv kunne tilføje dem.",
+        "Ved en plan eller en anden automatisk kørsel er der ingen, der beder om noget, så agenten lægger kun det ind i en tabel, som alle, der kan se tabellen, må læse.",
         "AI-programmer, du forbinder til Nessie, som ChatGPT eller Claude, får de samme tabelværktøjer gennem <mcp>Nessies MCP-server</mcp>, med din adgang."
       ]
     },

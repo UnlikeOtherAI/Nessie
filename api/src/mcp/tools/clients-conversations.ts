@@ -44,8 +44,9 @@ export const clientsConversationTools = (): McpToolDefinition[] => [
   {
     description:
       'List customer conversations in the team’s Clients inbox — email, SMS, Facebook, Instagram and website '
-      + 'chat. Filter by channel, assignee, CRM stage, state or search. Use a conversation id with '
-      + 'nessie_clients_conversation_get.',
+      + 'chat. Filter by channel, assignee, CRM stage, state or search. A first message sent from the Outbox '
+      + 'joins the list once the customer replies; `search` or `contactId` finds it before then. Use a '
+      + 'conversation id with nessie_clients_conversation_get.',
     effect: 'read',
     inputSchema: {
       assignee: CommsConversationListQuerySchema.shape.assignee.describe('Only conversations assigned to this person.'),

@@ -8,6 +8,7 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { checkAttention } from './attention-checks.mjs'
 import { checkLiveSessions, REQUEST_SCREENS } from './live-sessions.mjs'
 import { checkNewSession } from './new-session.mjs'
+import { machineRow, openMachine } from './machines-nav.mjs'
 
 /**
  * Pictures of the Dev section over mock data, in each state a person can be
@@ -21,6 +22,7 @@ import { checkNewSession } from './new-session.mjs'
  * changes reach the page.
  */
 const output = resolve(homedir(), '.nessie/testing/dev')
+const MENU_HEADERS = ['Needs you', 'Tickets in progress', 'Working', 'Settled']
 const SCREENS = [
   { headline: 'Connect a computer', name: 'home-empty', query: 'state=first', desktopOnly: true },
   { headline: 'Top processes', name: 'computer-studio', query: 'page=computer' },
@@ -74,8 +76,9 @@ try {
           const box = await memory.boundingBox()
           assert.ok(box && box.x + box.width <= width, 'process memory fits on the phone')
         }
+        // A computer's page sits under Machines, so Back lands there.
         await page.locator('main').getByRole('button', { name: /Back/ }).first().click()
-        await page.getByRole('navigation', { name: 'Dev' }).waitFor()
+        await page.locator('main[data-fixture-path="/dev/machines"]').waitFor()
       }
     }
     assert.deepEqual(errors, [])
@@ -83,7 +86,7 @@ try {
       await page.goto(`${ADMIN_URL}/e2e/dev/index.html?page=watch&conversation=managed&delivery=${state}`)
       await page.getByLabel('Message', { exact: true }).fill('Check the focused gate')
       await page.getByRole('button', { name: 'Send', exact: true }).click()
-      const notice = { pending: 'Waiting for Studio Mac to confirm delivery', accepted: 'Studio Mac accepted',
+      const notice = { pending: 'Waiting for Studio Mac to confirm delivery', accepted: 'Studio Mac queued the message',
         failed: 'Studio Mac refused', outcome_unknown: 'Nessie couldn’t confirm', expired: 'This request expired' }[state]
       await page.getByText(notice, { exact: false }).waitFor()
       await page.screenshot({ fullPage: true, path: resolve(output, `chat-delivery-${state}-${width}.png`) })
@@ -100,13 +103,7 @@ try {
   // Live work is listed; parked work waits behind its own fold, so a hundred
   // saved conversations cannot bury the two tasks that are running.
   await page.getByRole('navigation', { name: 'Dev' }).getByText('Windows installer signing run').waitFor({ timeout: 60_000 })
-  // A computer says how much of this reader's work is on it, and one that is
-  // not answering says that instead — never a stale reading.
-  // By its own test id: a computer's name also appears on every task row
-  // that runs there, so the name alone does not name the row.
   const nav = page.getByRole('navigation', { name: 'Dev' })
-  await page.getByTestId('dev-computer-11111111-0000-4000-8000-000000000002').waitFor({ timeout: 30_000 })
-  await nav.getByText('Not answering').waitFor({ timeout: 30_000 })
   const settled = nav.getByRole('button', { name: 'Settled', exact: true })
   assert.equal(await settled.getAttribute('aria-expanded'), 'false')
   await settled.click()
@@ -135,32 +132,43 @@ try {
   await more.click()
   await page.getByRole('navigation', { name: 'Dev' }).getByText('Email signature merge fields', { exact: true }).waitFor()
   assert.equal(await more.count(), 0)
-  // Computers opens the dedicated monitor and switches readings with the selected machine.
+  // Machines says how much each computer is running of what it allows, and one
+  // that is not answering says that instead — never a stale reading.
   await page.goto(`${ADMIN_URL}/e2e/dev/index.html?state=some`)
-  await page.getByTestId('dev-computer-11111111-0000-4000-8000-000000000002').click()
+  await nav.getByTestId('dev-machines').click()
+  await machineRow(page, 'Maxis').waitFor({ timeout: 30_000 })
+  assert.match(await machineRow(page, 'Maxis').innerText(), /4 of 6 in use/)
+  const thinkpad = machineRow(page, 'Ondrej’s ThinkPad')
+  assert.match(await thinkpad.innerText(), /Offline/)
+  assert.match(await thinkpad.innerText(), /No reading/)
+  assert.doesNotMatch(await thinkpad.innerText(), /CPU \d/)
+  // Machines opens the dedicated monitor and switches readings with the selected machine.
+  await openMachine(page, 'Maxis')
   await page.locator('main').getByText('76%', { exact: true }).waitFor()
-  assert.equal(await page.getByTestId('dev-computer-11111111-0000-4000-8000-000000000002')
-    .getAttribute('href'), '/dev/computers/11111111-0000-4000-8000-000000000002')
-  await page.getByTestId('dev-computer-11111111-0000-4000-8000-000000000001').click()
+  assert.equal(await page.locator('main').getAttribute('data-fixture-path'),
+    '/dev/computers/11111111-0000-4000-8000-000000000002')
+  assert.equal(await nav.getByTestId('dev-machines').getAttribute('aria-current'), 'page')
+  await openMachine(page, 'Studio Mac')
   await page.locator('main').getByText('34%', { exact: true }).waitFor()
   assert.equal(await page.locator('main').getByText('76%', { exact: true }).count(), 0)
-  assert.equal(await page.getByText('Needs you', { exact: true }).count(), 0)
   assert.equal(await page.getByText('Showing the newest work.', { exact: false }).count(), 0)
-  // Sources retain their own order; the computer navigation keeps its fold.
-  assert.deepEqual(await page.getByRole('navigation', { name: 'Dev' }).locator('[data-menu-item="header"]')
+  // The menu's groups keep their order, and a group keeps its fold.
+  assert.deepEqual(await nav.locator('[data-menu-item="header"]')
     .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-menu-label'))),
-  ['Computers', 'T3', 'Codex', 'Claude', 'Terminal'])
-  const header = page.locator('.sidebar-menu-header-press').filter({ hasText: 'Computers' })
+  MENU_HEADERS)
+  const header = page.locator('.sidebar-menu-header-press').filter({ hasText: 'Tickets in progress' })
+  const ticket = nav.getByTestId('dev-ticket-10000000-0000-4000-8000-000000000002')
+  await ticket.waitFor()
   await header.click()
   assert.equal(await header.getAttribute('aria-expanded'), 'false')
-  await page.getByTestId('dev-computer-11111111-0000-4000-8000-000000000001').waitFor({ state: 'hidden' })
+  await ticket.waitFor({ state: 'hidden' })
   await header.click()
-  await page.getByTestId('dev-computer-11111111-0000-4000-8000-000000000001').waitFor()
+  await ticket.waitFor()
   for (const mode of ['managed', 'queue', 'push']) {
     await page.goto(`${ADMIN_URL}/e2e/dev/index.html?page=watch&conversation=${mode}`)
     await page.getByLabel('Message', { exact: true }).fill('Oprav to prosím')
     await page.getByRole('button', { name: mode === 'managed' ? 'Send' : mode === 'queue' ? 'Queue for Codex (experimental)' : 'Send to Claude (experimental)', exact: true }).click()
-    await page.getByText('Studio Mac accepted the request.', { exact: false }).waitFor()
+    await page.getByText('Studio Mac queued the message.', { exact: false }).waitFor()
     assert.equal(await page.getByLabel('Message', { exact: true }).inputValue(), '')
     await page.getByText('Tool: Edit', { exact: true }).click()
     await page.getByText('BoardColumnMenu.tsx', { exact: true }).waitFor()
@@ -168,8 +176,11 @@ try {
   await page.goto(`${ADMIN_URL}/e2e/dev/index.html?page=watch&conversation=managed&working=1`)
   await page.getByRole('button', { name: 'Interrupt', exact: true }).click()
   await page.getByText('Interrupt requested on Studio Mac.', { exact: false }).waitFor()
+  // A computer that is not answering keeps the draft but takes nothing until it reconnects.
   await page.goto(`${ADMIN_URL}/e2e/dev/index.html?page=watch&conversation=managed&offline=1`)
-  assert.equal(await page.getByLabel('Message', { exact: true }).isDisabled(), true)
+  await page.getByText('You can send when Studio Mac reconnects.', { exact: true }).waitFor()
+  await page.getByLabel('Message', { exact: true }).fill('Kept while offline')
+  assert.equal(await page.getByRole('button', { name: 'Send', exact: true }).isDisabled(), true)
   await page.goto(`${ADMIN_URL}/e2e/dev/index.html?page=watch&conversation=managed`)
   const attempts = await page.evaluateHandle(() => {
     const original = window.fetch.bind(window)
@@ -188,7 +199,7 @@ try {
   await page.getByRole('button', { name: 'Send', exact: true }).click()
   await page.getByRole('alert').getByText('The request could not be confirmed.', { exact: false }).waitFor()
   await page.getByRole('button', { name: 'Retry', exact: true }).click()
-  await page.getByText('Studio Mac accepted the request.', { exact: false }).waitFor()
+  await page.getByText('Studio Mac queued the message.', { exact: false }).waitFor()
   const ids = await attempts.jsonValue()
   assert.equal(ids.length, 2)
   assert.equal(ids[0], ids[1], 'retry reconciles the dispatched request instead of creating another input')

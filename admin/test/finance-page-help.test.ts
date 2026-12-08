@@ -98,7 +98,7 @@ test('every live Finance route and tab variant resolves to its own help page', (
 
   const router = readFileSync(new URL('../src/router-finance-routes.tsx', import.meta.url), 'utf8')
   const routes = [...router.matchAll(/path: '(\/finance[^']*)'/g)].map(match => match[1]!)
-    .filter(path => path !== '/finance/:screen' && path !== '/finance/live/*')
+    .filter(path => path !== '/finance/live/*')
   assert.ok(routes.length >= 18, 'The router still declares the live Finance routes')
   for (const route of routes) {
     const areas = route.includes(':cashArea') ? cashAreas

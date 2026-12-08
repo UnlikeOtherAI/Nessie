@@ -118,8 +118,8 @@
       "text": [
         "Vprašajte agenta v katerem koli pogovoru, na primer „Preglej tabelo Lokacije in poišči tiste brez e-pošte.“ Agent lahko izpisuje in opisuje tabele, jih filtrira, šteje in povzema, ustvarja tabele, dodaja in spreminja stolpce ter dodaja, spreminja in briše vrstice. Svoje delovne zapiske lahko hrani v tabeli, na primer kaj je preveril in kdaj, da naslednji zagon nadaljuje tam, kjer se je ta ustavil.",
         "Agent mora imeti <strong>Tabele</strong> vklopljene med svojimi orodji: <strong>Agenti</strong> → agent → <strong>Napredno</strong> → <strong>Dostop</strong>. Glejte <agents>agente</agents>. Kadar agent dela na tabeli, ki jo imate odprto, nad mrežo vrstica to pove, s <strong>Poglej, kaj se je spremenilo</strong>.",
-        "Agent ne more kopirati v tabelo nečesa, kar ne bi smel brati vsak, ki lahko vidi tabelo. Na primer, ne more vstaviti vrstic iz dokumenta zaščitenega projekta v tabelo, ki jo vidi cela ekipa. Oseba, ki lahko bere ta vir, lahko vrstice doda sama.",
-        "Agent, ki dela v javnem pogovoru projekta, lahko piše v tabele tega projekta. V zasebnem pogovoru ne more, ker vsi, ki vidijo tabelo, ne smejo brati tega pogovora.",
+        "Ko agenta za kaj prosite, lahko uporabi tisto, kar lahko preberete sami. V tabelo, ki jo vidite, lahko vstavi vrstice iz dokumenta zaščitenega projekta ali iz zasebnega pogovora, v katerem sodelujete, tako kot bi jih lahko dodali sami.",
+        "Pri načrtovanem ali drugem samodejnem zagonu nihče ničesar ne prosi, zato agent v tabelo vstavi samo tisto, kar smejo brati vsi, ki vidijo tabelo.",
         "Programi AI, ki jih povežete z Nessie, kot sta ChatGPT ali Claude, dobijo ista orodja za tabele prek <mcp>strežnika MCP Nessie</mcp>, z vašim dostopom."
       ]
     },

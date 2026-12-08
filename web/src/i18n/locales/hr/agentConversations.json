@@ -84,18 +84,18 @@
   },
   "direct": {
     "title": "Razgovarajte s dijeljenim agentom sami",
-    "intro": "Vaš vlastiti razgovor s dijeljenim agentom, koji otvarate gumbom <strong>Otvori razgovor</strong> na njegovoj stranici, privatan je. U njemu agent smije koristiti ono što i vi sami smijete koristiti, sve dok sve privatno što je tamo pročitao potječe od vas.",
+    "intro": "Vaš vlastiti razgovor s dijeljenim agentom, koji otvarate gumbom <strong>Otvori razgovor</strong> na njegovoj stranici, privatan je. U njemu agent smije koristiti sve što sami možete čitati, i kad ga zamolite da piše negdje gdje čitaju drugi, sve dok i vi vidite to mjesto.",
     "items": [
       "<strong>Istraživanja.</strong> Može pokrenuti istraživanje iz onoga što ste napisali, ako smije provoditi istraživanja. Izvješće mogu čitati samo osobe koje smiju čitati ono na čemu se istraživanje temeljilo.",
-      "<strong>Zapisi klijenata.</strong> Ako smije koristiti zapise klijenata, čita ih kao vi i može za vas spremiti praćenje zapisa. Zapis mijenja samo kad ste zatražili upravo tu promjenu.",
-      "<strong>Dokumenti, zadaci i sljedeći koraci.</strong> Kad zatražite upravo to, može komentirati dokument, stvoriti ili ažurirati zadatak, dodati sljedeći korak klijenta ili pripremiti poruke u odlaznoj pošti."
+      "<strong>Zapisi klijenata.</strong> Ako smije koristiti zapise klijenata, čita ih kao vi i može za vas spremiti praćenje zapisa. Kad zatražite, može promijeniti zapis koristeći sve što sami možete čitati.",
+      "<strong>Dokumenti, zadaci i sljedeći koraci.</strong> Kad zatražite, može komentirati dokument, stvoriti ili ažurirati zadatak, dodati sljedeći korak klijenta ili pripremiti poruke u odlaznoj pošti."
     ],
     "notes": [
       "Ono što agent tamo napiše vaše je dok to ne podijelite. Nacrt ili izvješće nastalo iz vašeg razgovora čitate vi, a ne ostatak tima.",
-      "Odande ne šalje e-poštu. Pošaljite je sami ili zamolite agenta u razgovoru projekta.",
+      "E-pošta koju ondje napiše šalje se tek kad je neka osoba odobri.",
       "Odande ne koristi preglednik tima.",
       "Raspored koji tamo napravi javlja rezultate natrag u taj razgovor.",
-      "U privatnom kanalu ili grupnom razgovoru u pokretanju mogu biti tuđe privatne riječi. Agent ih tada ostavlja tamo gdje su napisane i gore navedeno ne vrijedi."
+      "U privatnom kanalu ili grupnom razgovoru agent radi jednako za svakoga tko ga zamoli: koristi ono što ta osoba može čitati, uključujući ono što su drugi ondje napisali. Iznimka je istraživanje: počinje samo od onoga što je napisala sama osoba koja traži."
     ]
   },
   "handoffs": {

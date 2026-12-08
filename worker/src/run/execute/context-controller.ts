@@ -42,6 +42,9 @@ const EditSchema = z.object({ expectedRevision: z.number().int().nonnegative(),
     end: z.number().int().positive() }).strict(),
 ])).max(128) }).strict()
 export const CONTEXT_VIEW_TOOL = 'context_view'
+// A page asked larger than its bound is read at the bound; nextOffset or nextCursor continues it.
+const pageLimit = (bound: number) => z.number().int().positive().default(bound)
+  .transform(limit => Math.min(limit, bound))
 export const contextViewDescriptor = (managed: boolean): ToolSchemaDescriptor => ({
   toolName: CONTEXT_VIEW_TOOL,
   description: 'Inspect the exact working context revision and evidence references, or retrieve retained evidence. '
@@ -418,7 +421,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     if (args.action === 'inspect') {
       const page = z.object({ offset: z.number().int().nonnegative().default(0),
         sourceOffset: z.number().int().nonnegative().default(0),
-        limit: z.number().int().positive().max(16).default(16) }).parse(args)
+        limit: pageLimit(16) }).parse(args)
       const inventory = inspectManagedContext(view.manifest)
       const spans = view.spanSources ?? []
       return { success: true, output: JSON.stringify({ ...inventory,
@@ -435,7 +438,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     if (args.action === 'evidence_directory') {
       const page = z.object({ assignmentId: z.string().uuid().optional(),
         parentEvidenceId: z.string().uuid().optional(),
-        cursor: z.string().uuid().optional(), limit: z.number().int().positive().max(16).default(16) }).parse(args)
+        cursor: z.string().uuid().optional(), limit: pageLimit(16) }).parse(args)
       if (page.assignmentId && page.parentEvidenceId) throw new ContextDurabilityError('Evidence route is ambiguous')
       const authorize = (receipts: ContextSourceReceipt[]) => authorizeContextSources(deps, payload, context, receipts)
       if (page.assignmentId) return { success: true, output: JSON.stringify(await listReturnedWorkerEvidence({
@@ -450,7 +453,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     }
     if (args.action === 'evidence' && typeof args.evidenceId === 'string') {
       const range = z.object({ offset: z.number().int().nonnegative().default(0),
-        limit: z.number().int().positive().max(4000).default(4000) }).parse({ offset: args.offset, limit: args.limit })
+        limit: pageLimit(4000) }).parse({ offset: args.offset, limit: args.limit })
       let receipts: ContextSourceReceipt[] = []
       const route = z.object({ assignmentId: z.string().uuid().optional(),
         parentEvidenceId: z.string().uuid().optional() }).parse(args)

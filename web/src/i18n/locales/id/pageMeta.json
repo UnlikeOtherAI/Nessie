@@ -205,12 +205,17 @@
     "development": {
       "navLabel": "Pengembangan perangkat lunak",
       "title": "Pengembangan perangkat lunak dengan agen CTO dan komputer Anda",
-      "summary": "Agen membuat tiket dan mengerjakannya di komputer Anda dengan Claude Code atau Codex. Anda dapat menjawab setiap sesi coding dari Dev."
+      "summary": "Agen menulis tiket dan mengembangkannya di mesin Anda sendiri lewat T3 Code atau Nessie Computer, dan Dev mengikuti setiap tiket, dengan yang memerlukan Anda di urutan pertama."
     },
     "developmentGuide": {
       "navLabel": "Pengembangan",
       "title": "Pengembangan",
-      "summary": "Siapkan agen CTO, kirim tiket ke komputer Anda, lalu pantau dan jawab sesi coding di Dev."
+      "summary": "Siapkan agen CTO, kirim tiket ke komputer Anda, lalu ikuti dan jawab pekerjaannya di Dev dan T3 Code."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: tiket, sesi coding, dan mesin",
+      "summary": "Ikuti tiket yang dikembangkan agen, baca apa yang dilakukan setiap sesi coding, dan tentukan di mana pekerjaan berjalan serta seberapa banyak yang diterima tiap mesin."
     },
     "localAi": {
       "navLabel": "Model AI Anda sendiri",

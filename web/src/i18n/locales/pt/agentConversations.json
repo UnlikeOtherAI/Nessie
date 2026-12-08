@@ -84,18 +84,18 @@
   },
   "direct": {
     "title": "Falar a sós com um agente partilhado",
-    "intro": "A sua própria conversa com um agente partilhado, aberta com <strong>Abrir conversa</strong> na página dele, é privada para si. Aí o agente pode usar o que você próprio poderia usar, desde que tudo o que ele lê de privado venha de si.",
+    "intro": "A sua própria conversa com um agente partilhado, aberta com <strong>Abrir conversa</strong> na página dele, é privada para si. Aí o agente pode usar tudo o que você consegue ler, também quando lhe pede que escreva num sítio que outros leem, desde que você também veja esse sítio.",
     "items": [
       "<strong>Pesquisa.</strong> Pode iniciar uma pesquisa a partir do que escreveu, se puder fazer pesquisas. Só as pessoas que podem ler aquilo em que a pesquisa se baseou podem ler o relatório.",
-      "<strong>Registos de clientes.</strong> Se puder usar registos de clientes, lê-os como você e pode guardar por si uma vigilância sobre um registo. Só altera um registo quando pediu exatamente essa alteração.",
-      "<strong>Documentos, tickets e próximos passos.</strong> Quando pede exatamente isso, pode comentar um documento, criar ou atualizar um ticket, acrescentar um próximo passo de um cliente ou preparar mensagens na Caixa de saída."
+      "<strong>Registos de clientes.</strong> Se puder usar registos de clientes, lê-os como você e pode guardar por si uma vigilância sobre um registo. Quando pede, pode alterar um registo usando tudo o que você consegue ler.",
+      "<strong>Documentos, tickets e próximos passos.</strong> Quando pede, pode comentar um documento, criar ou atualizar um ticket, acrescentar um próximo passo de um cliente ou preparar mensagens na Caixa de saída."
     ],
     "notes": [
       "O que o agente escreve aí é seu até o partilhar. Um rascunho ou relatório feito a partir da sua conversa é legível por si, não pelo resto da equipa.",
-      "Daí não envia email. Envie-o você, ou peça ao agente na conversa de um projeto.",
+      "Um email que escreva aí só é enviado depois de uma pessoa o aprovar.",
       "Daí não usa o navegador da equipa.",
       "Uma agenda que crie aí reporta a essa conversa.",
-      "Num canal privado ou numa conversa de grupo, podem estar na execução palavras privadas de outra pessoa. Então o agente mantém-nas onde foram escritas, e o que fica acima não se aplica."
+      "Num canal privado ou numa conversa de grupo, o agente trabalha da mesma forma para quem lhe pede: usa o que essa pessoa consegue ler, incluindo o que outros escreveram aí. A pesquisa é a exceção: só parte do que a própria pessoa que pede escreveu."
     ]
   },
   "handoffs": {

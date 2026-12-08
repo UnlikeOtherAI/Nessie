@@ -1,0 +1,238 @@
+{
+  "purpose": {
+    "title": "Para que serve",
+    "text": "O Dev mostra num só lugar o desenvolvimento de software da sua equipa: que tickets os agentes estão a desenvolver, quais precisam de si, o que fez cada sessão de programação e que máquinas podem receber mais trabalho. É você que decide onde um ticket pode ser executado, quando cada máquina está disponível e quantas sessões aceita ao mesmo tempo, e pode parar todo o trabalho numa máquina a qualquer momento."
+  },
+  "where": {
+    "title": "Onde o encontrar",
+    "items": [
+      "Abra <strong>Dev</strong> na barra lateral principal, abaixo de <strong>Projects</strong> (Projetos). Abre em <strong>Work</strong> (Trabalho).",
+      "O menu do Dev tem três páginas, <strong>Work</strong>, <strong>Machines</strong> (Máquinas) e <strong>Failing CI</strong> (CI com falhas), depois <strong>Needs you</strong> (Precisa de si) e <strong>Tickets in progress</strong> (Tickets em curso), com uma linha por ticket. A seguir aparecem as sessões de programação nos seus computadores.",
+      "No telemóvel, o Dev abre no seu menu. Escolha aí <strong>Work</strong> ou um ticket.",
+      "A página de uma máquina abre a partir da sua linha em <strong>Machines</strong>. Tem os separadores <strong>Monitor</strong> (Monitorização), <strong>Computer sessions</strong> (Sessões de computadores) e <strong>Availability</strong> (Disponibilidade), e <strong>Pause all work</strong> (Pausar todo o trabalho) no topo."
+    ]
+  },
+  "before": {
+    "title": "Antes de começar",
+    "items": [
+      "Pelo menos um computador executa o <strong>Nessie Computer</strong> e está ligado à sua equipa. O <setup>guia de configuração</setup> explica os passos. Até lá, Work e Machines mostram como ligar um.",
+      "Há um agente que trabalha os tickets, por exemplo um agente CTO com um fluxo de trabalho de tickets. <development>Desenvolvimento</development> explica como o configurar.",
+      "Para os agentes trabalharem através do T3 Code, cada programador liga o seu próprio T3 Code. Veja <connect>Ligar o T3 Code</connect> mais abaixo."
+    ]
+  },
+  "t3": {
+    "title": "O que é o T3 Code",
+    "intro": "O T3 Code é uma aplicação de código aberto que executa agentes de programação, como o Claude Code e o Codex, na máquina do próprio programador. Cada trabalho decorre numa thread: uma conversa com um agente de programação numa pasta de projeto. O T3 Code tem aplicações para computador, web e telemóvel, por isso um programador pode acompanhar as suas threads e responder-lhes de qualquer lugar.",
+    "items": [
+      "<strong>Cada programador instala-o e inicia sessão por si.</strong> O Nessie não instala o T3 Code, não contém nada dele e não o substitui.",
+      "<strong>O Nessie liga-se a ele de fora, como uma aplicação</strong>, e só quando o programador decide. O programador aprova a ligação no T3 Code e pode revogá-la lá.",
+      "<strong>Uma thread que o Nessie inicia para um ticket é uma thread normal do T3 Code.</strong> Aparece nas aplicações do T3 Code ao lado das outras threads do programador.",
+      "<strong>Responde às threads e orienta-as no T3 Code.</strong> O Dev mostra, só para leitura, o que uma thread fez e abre-a no T3 Code com <strong>Open in T3 Code</strong> (Abrir no T3 Code).",
+      "<strong>O Nessie só lê as threads que iniciou para tickets.</strong> As outras threads do T3 Code de um programador nunca são listadas nem lidas no Nessie."
+    ],
+    "native": "As sessões de programação que o próprio Nessie Computer executa funcionam como antes: aparecem nas mesmas listas e o dono responde-lhes na respetiva página no Dev."
+  },
+  "work": {
+    "title": "Ver que tickets estão em desenvolvimento",
+    "intro": "<strong>Work</strong> lista os tickets que os agentes estão a desenvolver, com os que precisam de si em primeiro lugar.",
+    "steps": [
+      "Abra <strong>Dev → Work</strong>. Está selecionado <strong>In progress</strong> (Em curso). Escolha <strong>Done</strong> (Concluídos) para ver os tickets cujo desenvolvimento terminou.",
+      "Leia cada linha: a chave, o projeto e o título do ticket; o seu <strong>Stage</strong> (Fase) e, por baixo, porque está aí; quem está <strong>Working on it</strong> (A trabalhar nele), com o número de sessões e a máquina; e o <strong>Pull request</strong> com o estado das verificações.",
+      "Veja <strong>Needs you</strong> no menu, ou a fase <strong>Needs you</strong> na lista. Esses tickets esperam uma resposta que só você pode dar.",
+      "Abra uma linha para ver o desenvolvimento desse ticket."
+    ],
+    "allSessions": "Abaixo da lista, <strong>All coding sessions</strong> (Todas as sessões de programação) mostra cada sessão de programação nos computadores a que tem acesso, incluindo as iniciadas sem ticket.",
+    "figure": {
+      "alt": "A página Work do Dev: uma lista de tickets com a fase, o agente e as sessões que trabalham neles e o respetivo pull request. Dois tickets no topo estão marcados como Needs you.",
+      "caption": "Work lista os tickets em desenvolvimento. Os que precisam de si vêm primeiro."
+    }
+  },
+  "ticket": {
+    "title": "Abrir um ticket e ler o que uma sessão fez",
+    "steps": [
+      "Abra o ticket a partir de <strong>Work</strong> ou do menu do Dev.",
+      "Se uma sessão estiver à sua espera, um aviso no topo indica-o. Numa sessão do T3 Code, carregue em <strong>Answer in T3 Code</strong> (Responder no T3 Code) e responda lá. Numa sessão do Nessie Computer, carregue em <strong>Answer it</strong> (Responder) para responder na página dela no Dev.",
+      "Em <strong>Working on it</strong>, cada linha é uma sessão de programação: uma <strong>Main session</strong> (Sessão principal), uma <strong>Review session</strong> (Sessão de revisão) ou uma <strong>Helper session</strong> (Sessão auxiliar), com o estado, a máquina e o modelo.",
+      "Abra uma sessão do T3 Code para ler o que fez: as suas instruções, as mensagens do agente e cada ferramenta que executou, com <strong>Show output</strong> (Mostrar resultado) para ver o resultado. Carregue em <strong>Show earlier</strong> (Mostrar anteriores) para ver passos mais antigos.",
+      "Para responder à sessão ou mudar o seu rumo, carregue em <strong>Open in T3 Code</strong>.",
+      "<strong>What happened</strong> (O que aconteceu), no fundo, lista os eventos do ticket, os mais recentes primeiro. <strong>Open ticket</strong> (Abrir ticket) e <strong>Open work conversation</strong> (Abrir a conversa de trabalho), no topo, levam ao ticket no seu quadro e à conversa do agente sobre ele."
+    ],
+    "readOnly": "A página da sessão no Dev é um registo. Nada do que fizer lá chega à sessão; responde-lhe no T3 Code.",
+    "figure": {
+      "alt": "A página de um ticket no Dev: um aviso de que uma sessão espera aprovação com o botão Answer in T3 Code, a sessão que trabalha nele e a lista de máquinas que o poderiam executar.",
+      "caption": "Um ticket à espera de aprovação. A resposta é dada no T3 Code."
+    },
+    "log": {
+      "alt": "O registo de uma sessão do T3 Code no Dev: instruções, mensagens do agente e comandos com Done, Failed e Running, e um botão Open in T3 Code.",
+      "caption": "O registo de uma sessão é só de leitura. Abra-a no T3 Code para responder."
+    }
+  },
+  "placement": {
+    "title": "Escolher onde um ticket é executado",
+    "intro": "Por predefinição, um agente escolhe qualquer máquina que possa receber o trabalho. Pode restringir isso na página do ticket, em <strong>Where it runs</strong> (Onde é executado).",
+    "steps": [
+      "Abra o ticket no Dev e desça até <strong>Where it runs</strong>.",
+      "Para exigir uma plataforma, escolha-a em <strong>Platform it needs</strong> (Plataforma necessária): macOS, Windows ou Linux.",
+      "Para usar apenas uma máquina, escolha-a em <strong>Run only on</strong> (Executar apenas em). Uma máquina escolhida sobrepõe-se à plataforma. Escolha <strong>Any machine that can take it</strong> (Qualquer máquina que o possa receber) para devolver a escolha ao agente.",
+      "Leia a tabela abaixo: para cada máquina, as <strong>Coding sessions</strong> (Sessões de programação) em uso e se <strong>Can take it now</strong> (Pode recebê-lo agora). Quando não pode, o motivo aparece ao lado, com a hora em que muda, se for conhecida."
+    ],
+    "rules": "Os agentes só iniciam trabalho numa máquina que o possa receber. Se a máquina escolhida estiver offline ou cheia, o ticket espera por ela; não passa para outra. Só quem pode editar o quadro do ticket pode mudar onde ele é executado."
+  },
+  "machines": {
+    "title": "Ler a página Machines",
+    "intro": "<strong>Machines</strong> responde para onde o trabalho pode ir agora. <strong>Capacity</strong> (Capacidade) agrupa as máquinas:",
+    "groups": [
+      "<strong>Team machines (Máquinas da equipa):</strong> máquinas reservadas para o trabalho da equipa. Os tickets vão primeiro para aqui.",
+      "<strong>Your computers (Os seus computadores):</strong> o seu trabalho vem primeiro. Só recebem tickets da equipa quando os empresta.",
+      "<strong>Shared with you (Partilhados consigo):</strong> computadores de outras pessoas que pode usar."
+    ],
+    "columns": "Cada linha mostra quantas <strong>Coding sessions</strong> estão em execução das que a máquina permite (<strong>4 of 6 in use</strong>, ou seja, 4 de 6 em uso) e, por baixo, <strong>Taking work</strong> (A aceitar trabalho) ou o motivo para não aceitar; se podem correr <strong>Builds</strong> (Compilações); e a sua <strong>Load</strong> (Carga), CPU e memória. A carga é lida enquanto a página está aberta; <strong>No reading</strong> (Sem leitura) significa que a máquina não comunicou nos últimos 30 segundos, muitas vezes porque está offline. Escolha <strong>Live load</strong> (Carga em direto) para as leituras em direto de todas as máquinas.",
+    "t3": "A secção <strong>T3 Code</strong>, no fundo, lista as ligações ao T3 Code que o Dev usa, se cada uma está <strong>Connected</strong> (Ligada) e o computador onde corre (<strong>Runs on</strong>, Executado em).",
+    "figure": {
+      "alt": "A página Machines do Dev: máquinas da equipa, os seus computadores e computadores partilhados consigo, cada um com sessões de programação em uso, compilações e carga, e depois as ligações ao T3 Code.",
+      "caption": "A capacidade mostra quanto cada máquina executa e porque alguma não aceita trabalho."
+    }
+  },
+  "availability": {
+    "title": "Definir quando e quanto uma máquina trabalha",
+    "intro": "Abra a máquina a partir de <strong>Machines</strong> e escolha o separador <strong>Availability</strong>. As alterações são guardadas à medida que as faz.",
+    "steps": [
+      "Em <strong>What this machine is</strong> (O que é esta máquina), escolha <strong>A personal computer</strong> (Um computador pessoal; o trabalho do dono vem primeiro) ou <strong>A team machine</strong> (Uma máquina da equipa; reservada para o trabalho da equipa, os tickets vão primeiro para aqui).",
+      "Em <strong>Coding sessions</strong>, <strong>Agents may work on tickets here</strong> (Os agentes podem trabalhar em tickets aqui) ativa ou desativa o trabalho em tickets.",
+      "Em <strong>When</strong> (Quando), escolha <strong>Any time</strong> (A qualquer hora), <strong>Only during these hours</strong> (Só neste horário) ou <strong>Not during these hours</strong> (Fora deste horário), depois assinale os dias e defina as horas de cada um e o <strong>Time zone</strong> (Fuso horário). Para usar um computador de trabalho à noite e aos fins de semana, escolha <strong>Not during these hours</strong> e introduza o seu horário de trabalho.",
+      "Em <strong>How many at once</strong> (Quantas ao mesmo tempo), defina <strong>Sessions at once</strong> (Sessões em simultâneo): o máximo de sessões de programação que podem correr juntas na máquina, incluindo as auxiliares.",
+      "Num computador pessoal, ative <strong>Lend to the team</strong> (Emprestar à equipa) para que os tickets da equipa possam correr nele durante o horário acima.",
+      "Em <strong>Builds</strong>, <strong>Builds may run on this machine</strong> (Podem correr compilações nesta máquina) e o respetivo horário decidem se as compilações e os testes da equipa podem correr ali."
+    ],
+    "rules": "Quando o horário acaba, nada de novo começa; o trabalho já em curso termina. Um início acima de <strong>Sessions at once</strong> é recusado, por isso a máquina não pode ser sobrecarregada. Emprestar nunca bloqueia o seu próprio trabalho. Só podem alterar estas definições quem ligou o computador, alguém com acesso de administrador a ele ou, numa máquina da equipa, um administrador da equipa.",
+    "figure": {
+      "alt": "O separador Availability de um computador: computador pessoal selecionado, sessões de programação fora de segunda a sexta das 08:00 às 18:00 em Europe/Prague, duas sessões em simultâneo, Lend to the team desligado, compilações desligadas.",
+      "caption": "Um computador pessoal que aceita sessões de programação fora do horário de trabalho, duas de cada vez."
+    }
+  },
+  "pause": {
+    "title": "Pausar todo o trabalho numa máquina",
+    "intro": "Use isto quando uma máquina tem de parar já: precisa dela de volta, algo está a correr mal ou vai ser mudada de sítio.",
+    "steps": [
+      "Abra a máquina a partir de <strong>Machines</strong>.",
+      "Carregue em <strong>Pause all work</strong> no topo e escolha <strong>For 1 hour</strong> (Durante 1 hora), <strong>Until tomorrow at 08:00</strong> (Até amanhã às 08:00) ou <strong>Until I resume it</strong> (Até eu retomar).",
+      "Os passos em curso param. As sessões e as respetivas pastas são mantidas. A página diz quem pausou a máquina e até quando, por exemplo «Marta paused all work on this machine until 7 Dec 2026, 11:00.» (Marta pausou todo o trabalho nesta máquina até 7 de dezembro de 2026, 11:00), a máquina aparece como <strong>Paused</strong> (Em pausa) em Machines e os seus tickets aparecem como <strong>Paused</strong> em Work.",
+      "Para recomeçar, carregue em <strong>Resume work</strong> (Retomar o trabalho). Uma pausa com prazo também termina sozinha."
+    ],
+    "rules": "Quem pode alterar a disponibilidade da máquina pode pausá-la. Esta pausa é diferente de <strong>Pause</strong> (Pausar) no menu do próprio Nessie Computer no computador, que o Dev mostra como <strong>Paused on the computer</strong> (Em pausa no computador), e de <strong>Turn off for now</strong> (Desligar por agora) em Admin › Computers, mostrado como <strong>Turned off</strong> (Desligado).",
+    "figure": {
+      "alt": "A página de uma máquina com um aviso de que Marta pausou todo o trabalho até 7 de dezembro de 2026, 11:00, que os passos em curso foram parados e as sessões mantidas, e um botão Resume work.",
+      "caption": "Uma máquina em pausa diz quem a pausou e até quando."
+    },
+    "agents": "Um agente pode sempre pausar uma sessão de programação que ele próprio iniciou. Para permitir que um agente pause e retome todo o trabalho numa máquina, abra o computador em <strong>Admin › Computers</strong> (Administração › Computadores), escolha o separador <strong>Agents</strong> (Agentes) e ative <strong>May pause all work</strong> (Pode pausar todo o trabalho) ao lado desse agente. O interruptor aparece quando o agente já pode usar o computador."
+  },
+  "connect": {
+    "title": "Ligar o T3 Code",
+    "intro": "Cada programador faz isto uma vez para o seu próprio T3 Code. Precisa do T3 Code instalado e com sessão iniciada na sua máquina, e dessa máquina ligada ao Nessie com o Nessie Computer.",
+    "steps": [
+      "No T3 Code dessa máquina, abra <strong>Settings → Sharing & access</strong> e ative <strong>T3 Connect</strong>, para que o Nessie lhe chegue através da internet. Num anfitrião de linha de comandos, execute <code>t3 up</code> e escolha T3 Connect.",
+      "Copie o endereço do ambiente: no T3 Code, em <strong>Settings → Environments</strong>, abra o menu do ambiente e escolha <strong>Copy MCP URL</strong>. O Nessie precisa da parte do anfitrião, sem <code>https://</code> nem <code>/mcp</code>.",
+      "No Nessie, abra <strong>Dev → Machines</strong> e carregue em <strong>Connect T3 Code</strong> (Ligar o T3 Code) na secção <strong>T3 Code</strong>. Abre o T3 Code em <strong>Admin › Apps and connections</strong> (Administração › Aplicações e ligações). Introduza o anfitrião e ligue.",
+      "O T3 Code abre uma página de início de sessão que indica o Nessie. Aprove-a com um código de emparelhamento de <strong>Settings → Sharing & access</strong>, ou a partir de um navegador já com sessão no T3 Code. Escolha <strong>Supervised</strong> ou um modo com mais acesso: <strong>Read only</strong> não permite que o Nessie inicie threads.",
+      "De volta a <strong>Dev → Machines</strong>, a secção T3 Code diz que o seu T3 Code está ligado, mas o Dev ainda não o usa. Carregue em <strong>Use for Dev</strong> (Usar no Dev).",
+      "Em <strong>Runs on</strong>, escolha o computador onde o T3 Code corre. O horário, o limite de sessões e a pausa desse computador passam a aplicar-se às threads que os agentes iniciam lá.",
+      "Escolha que agentes o podem usar: em <strong>Admin › Apps and connections</strong>, abra o seu T3 Code e ative os agentes em <strong>Agents with access</strong> (Agentes com acesso). A secção T3 Code em Machines passa a listá-los."
+    ],
+    "states": "A coluna <strong>Connection</strong> (Ligação) diz <strong>Connected</strong>, <strong>Not answering</strong> (Sem resposta; verifique se o T3 Code está a correr nessa máquina) ou <strong>Signed out</strong> (Sessão terminada; ligue-o de novo). O início de sessão do Nessie no T3 Code dura 30 dias; depois, ligue-o de novo. Pode revogar o acesso do Nessie no T3 Code em <strong>Settings → Sharing & access</strong>.",
+    "who": "Só você vê os projetos do seu T3 Code e pode mudar onde ele corre. As outras pessoas da equipa veem se está ligado e que agentes o podem usar.",
+    "agentPicks": "É tudo o que um agente precisa. Vê em que computadores corre o seu T3 Code e os projetos que tem, e escolhe ele próprio o projeto para cada ticket; não lhe indica projeto nem endereço."
+  },
+  "words": {
+    "title": "O que significam as palavras",
+    "headers": {
+      "word": "No ecrã",
+      "meaning": "O que significa"
+    },
+    "rows": [
+      {
+        "word": "Waiting to start (À espera de começar)",
+        "meaning": "Ainda nenhuma sessão trabalha no ticket. A linha por baixo diz porquê: <strong>Queued</strong> (Em fila), <strong>Waiting for a machine</strong> (À espera de uma máquina), <strong>Waiting for someone’s answer</strong> (À espera da resposta de alguém), ou o que impede a máquina de o receber, por exemplo <strong>No free slot on its machine</strong> (Sem vaga na sua máquina)."
+      },
+      {
+        "word": "In progress (Em curso)",
+        "meaning": "Uma sessão está a trabalhar no ticket."
+      },
+      {
+        "word": "Needs you (Precisa de si)",
+        "meaning": "Uma sessão espera uma resposta que só você pode dar: <strong>Needs approval</strong> (Precisa de aprovação), <strong>Has a question</strong> (Tem uma pergunta) ou <strong>Asks for a secret</strong> (Pede um segredo)."
+      },
+      {
+        "word": "In review (Em revisão)",
+        "meaning": "Uma sessão de revisão está a verificar o trabalho, ou o ticket está em revisão no seu quadro."
+      },
+      {
+        "word": "Checks before merge (Verificações antes da fusão)",
+        "meaning": "Há um pull request aberto, ou <strong>Merged; waiting to be marked done</strong> (Fundido; à espera de ser marcado como concluído)."
+      },
+      {
+        "word": "Paused (Em pausa)",
+        "meaning": "Todo o trabalho na máquina do ticket está em pausa."
+      },
+      {
+        "word": "Blocked (Bloqueado)",
+        "meaning": "Algo parou o trabalho: <strong>A session failed</strong> (Uma sessão falhou), <strong>The work failed</strong> (O trabalho falhou), <strong>Pull request checks fail</strong> (As verificações do pull request falham) ou <strong>Merge is on hold</strong> (A fusão está suspensa)."
+      },
+      {
+        "word": "Done (Concluído)",
+        "meaning": "O desenvolvimento do ticket terminou, ou o ticket foi <strong>Cancelled</strong> (Cancelado)."
+      },
+      {
+        "word": "No free slot (Sem vaga)",
+        "meaning": "A máquina já executa tantas sessões quantas <strong>Sessions at once</strong> permite."
+      },
+      {
+        "word": "Outside its hours (Fora do seu horário)",
+        "meaning": "O horário de disponibilidade da máquina não permite trabalho novo agora. A hora ao lado diz quando isso muda."
+      },
+      {
+        "word": "Not lent to the team (Não emprestado à equipa)",
+        "meaning": "Um computador pessoal cujo dono não ativou <strong>Lend to the team</strong>."
+      },
+      {
+        "word": "Wrong platform (Plataforma errada)",
+        "meaning": "O ticket precisa de uma plataforma diferente da desta máquina."
+      },
+      {
+        "word": "All work paused (Todo o trabalho em pausa)",
+        "meaning": "Alguém carregou em <strong>Pause all work</strong> na máquina."
+      },
+      {
+        "word": "Paused on the computer (Em pausa no computador)",
+        "meaning": "O dono pausou o Nessie Computer na própria máquina."
+      },
+      {
+        "word": "Turned off (Desligado)",
+        "meaning": "O computador está desligado em Admin › Computers."
+      },
+      {
+        "word": "Offline",
+        "meaning": "O computador está em suspensão ou o Nessie Computer não está a correr."
+      },
+      {
+        "word": "The agent cannot use it (O agente não a pode usar)",
+        "meaning": "Esta máquina não foi atribuída ao agente. Ative-a no separador <strong>Agents</strong> do computador em Admin › Computers."
+      },
+      {
+        "word": "Another machine is chosen (Foi escolhida outra máquina)",
+        "meaning": "O ticket está definido, em <strong>Where it runs</strong>, para correr só noutra máquina."
+      }
+    ]
+  },
+  "good": {
+    "title": "Bom saber",
+    "items": [
+      "<strong>Cada equipa é independente.</strong> O Dev mostra apenas os tickets, as máquinas e as ligações ao T3 Code da equipa selecionada.",
+      "<strong>Quem vê o registo de uma sessão.</strong> Quem pode ler um ticket pode ler os registos das sessões do T3 Code que trabalham nele.",
+      "<strong>Os computadores pessoais continuam privados.</strong> Os outros veem a capacidade de um computador pessoal, mas não o que corre nele.",
+      "<strong>O limite é rígido.</strong> Os agentes não podem iniciar numa máquina mais sessões do que <strong>Sessions at once</strong> permite, decidam o que decidirem.",
+      "<strong>O trabalho não se desloca sozinho.</strong> Quando uma máquina fica livre, o Nessie ainda não lhe entrega automaticamente o ticket seguinte em espera; o agente inicia o trabalho da próxima vez que olhar para o ticket.",
+      "<strong>A utilização e os custos</strong> do T3 Code não aparecem no Nessie. A quota que o Nessie Computer lê nas suas aplicações de programação está em <strong>Live load</strong>."
+    ],
+    "more": "Para configurar agentes e fluxos de trabalho de tickets, veja <development>Desenvolvimento</development>. Sobre os próprios computadores, veja <computers>Nessie Computer</computers>."
+  }
+}

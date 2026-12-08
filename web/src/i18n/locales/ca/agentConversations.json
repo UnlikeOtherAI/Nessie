@@ -84,18 +84,18 @@
   },
   "direct": {
     "title": "Parla a soles amb un agent compartit",
-    "intro": "La teva pròpia conversa amb un agent compartit, oberta amb <strong>Obre la conversa</strong> a la seva pàgina, és privada per a tu. Allà l'agent pot fer servir el que podries fer servir tu mateix, sempre que tot el que hi llegeix de privat vingui de tu.",
+    "intro": "La teva pròpia conversa amb un agent compartit, oberta amb <strong>Obre la conversa</strong> a la seva pàgina, és privada per a tu. Allà l'agent pot fer servir tot el que puguis llegir tu mateix, també quan li demanes que escrigui en un lloc que llegeixen altres, sempre que tu també puguis veure aquest lloc.",
     "items": [
       "<strong>Recerca.</strong> Pot iniciar una recerca a partir del que has escrit, si pot fer recerques. Només poden llegir l'informe les persones que poden llegir allò en què es va basar la recerca.",
-      "<strong>Registres de clients.</strong> Si pot fer servir registres de clients, els llegeix com tu i pot desar per a tu un seguiment d'un registre. Només canvia un registre quan has demanat exactament aquest canvi.",
-      "<strong>Documents, tiquets i propers passos.</strong> Quan ho demanes exactament, pot comentar un document, crear o actualitzar un tiquet, afegir un proper pas d'un client o preparar missatges a la Safata de sortida."
+      "<strong>Registres de clients.</strong> Si pot fer servir registres de clients, els llegeix com tu i pot desar per a tu un seguiment d'un registre. Quan ho demanes, pot canviar un registre fent servir tot el que puguis llegir tu mateix.",
+      "<strong>Documents, tiquets i propers passos.</strong> Quan ho demanes, pot comentar un document, crear o actualitzar un tiquet, afegir un proper pas d'un client o preparar missatges a la Safata de sortida."
     ],
     "notes": [
       "El que l'agent hi escriu és teu fins que ho comparteixis. Un esborrany o informe fet a partir de la teva conversa el pots llegir tu, no la resta de l'equip.",
-      "Des d'allà no envia correu. Envia'l tu, o demana-ho a l'agent a la conversa d'un projecte.",
+      "Un correu que hi escrigui només s'envia quan una persona l'aprova.",
       "Des d'allà no fa servir el navegador de l'equip.",
       "Una programació que hi fa informa en aquella conversa.",
-      "En un canal privat o una conversa de grup, a l'execució hi pot haver paraules privades d'una altra persona. Llavors l'agent les manté on es van escriure, i el que hi ha dalt no s'aplica."
+      "En un canal privat o una conversa de grup, l'agent treballa igual per a qui li ho demana: fa servir el que aquesta persona pot llegir, inclòs el que hi han escrit altres. La recerca és l'excepció: només comença a partir del que ha escrit la mateixa persona que ho demana."
     ]
   },
   "handoffs": {

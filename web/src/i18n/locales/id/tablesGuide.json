@@ -118,8 +118,8 @@
       "text": [
         "Minta agen dalam percakapan mana pun, misalnya “Periksa tabel Lokasi dan temukan yang tidak punya email.” Agen dapat mendaftar dan mendeskripsikan tabel, memfilter, menghitung, dan meringkasnya, membuat tabel, menambah dan mengubah kolom, serta menambah, mengubah, dan menghapus baris. Agen dapat menyimpan catatan kerjanya di tabel, seperti apa yang diperiksa dan kapan, sehingga eksekusi berikutnya melanjutkan dari tempat eksekusi ini berhenti.",
         "Agen memerlukan <strong>Tabel</strong> yang diaktifkan di alatnya: <strong>Agen</strong> → agen → <strong>Lanjutan</strong> → <strong>Akses</strong>. Lihat <agents>agen</agents>. Saat agen bekerja pada tabel yang sedang Anda buka, sebuah baris di atas kisi menyebutkannya, dengan <strong>Lihat apa yang berubah</strong>.",
-        "Agen tidak dapat menyalin sesuatu ke dalam tabel yang tidak boleh dibaca semua orang yang dapat melihat tabel tersebut. Misalnya, agen tidak dapat memasukkan baris dari dokumen proyek yang dilindungi ke dalam tabel yang dapat dilihat seluruh tim. Orang yang dapat membaca sumber itu dapat menambahkan barisnya sendiri.",
-        "Agen yang bekerja di percakapan publik sebuah proyek dapat menulis ke tabel proyek itu. Di percakapan pribadi tidak bisa, karena tidak semua orang yang melihat tabel boleh membaca percakapan itu.",
+        "Saat Anda meminta sesuatu kepada agen, agen dapat menggunakan apa yang dapat Anda baca sendiri. Agen dapat memasukkan baris dari dokumen proyek yang dilindungi, atau dari percakapan pribadi yang Anda ikuti, ke dalam tabel yang dapat Anda lihat, sama seperti Anda dapat menambahkannya sendiri.",
+        "Pada jadwal atau proses otomatis lainnya, tidak ada yang meminta, jadi agen hanya memasukkan ke tabel apa yang boleh dibaca semua orang yang dapat melihat tabel tersebut.",
         "Program AI yang Anda hubungkan ke Nessie, seperti ChatGPT atau Claude, mendapatkan alat tabel yang sama melalui <mcp>server MCP Nessie</mcp>, dengan akses Anda."
       ]
     },

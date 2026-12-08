@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next'
-import type { ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import { nativeSessionCatalogKey, type ExecutorSessionCatalog, type NativeSessionSource } from '@nessie/schemas'
 import { groupDevTasks, type DevTask } from '../../../lib/dev-work'
@@ -36,14 +35,13 @@ const taskRow = (
 }
 
 /** The shared catalog's sidebar presentation keeps the menu's single scroller. */
-export const SessionCatalogSidebar = ({ host, sections, tasks, now, query, more, renderT3 }: {
+export const SessionCatalogSidebar = ({ host, sections, tasks, now, query, more }: {
   host: SessionCatalogSidebarHost
   sections: ExecutorSessionCatalog['sections']
   tasks: readonly CatalogTask[]
   now: number
   query: { isPending: boolean; isError: boolean; refetch: () => unknown }
   more?: { busy: boolean; onPress: () => void }
-  renderT3: (section: Extract<ExecutorSessionCatalog['sections'][number], { availability: 'directory' }>) => ReactNode
 }) => {
   const { t } = useTranslation('executors')
   const { t: dev } = useTranslation('dev')
@@ -72,14 +70,6 @@ export const SessionCatalogSidebar = ({ host, sections, tasks, now, query, more,
     if (more) groups.push({ id: 'dev-session-pages', items: {
       status: 'ready', items: [], more: { ...more, label: t('catalog.more') },
     } })
-    const t3 = sections.find(section => section.source === 't3')
-    if (t3) groups.push({
-      id: 'session-source-t3', header: { label: t('catalog.sources.t3'), collapsible: false },
-      items: { status: 'ready', items: t3.availability === 'directory'
-        ? [{ id: 't3-directory', kind: 'field', render: () => renderT3(t3) }]
-        : [{ id: 't3-unavailable', kind: 'note', text: t('catalog.t3Unavailable'), tone: 'quiet' }],
-      },
-    })
   }
   return <SidebarMenu expansion={host.expansion} model={{ ...host.model, groups: [...host.model.groups, ...groups] }} />
 }

@@ -12,8 +12,8 @@ import {
   type NewsletterTeamScope,
 } from '@nessie/team-admin'
 
-import { teamAudienceBeyondTeamReadable } from '../execute/crm-write-disclosure.js'
 import { internalEventRunOf } from '../execute/internal-event-run-setup.js'
+import { assertRunWriteReleasable } from '../execute/requester-authority.js'
 import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { effectiveUserIdOfActor, resolveActingMember, resolveRunTeamId, type ActingMember } from './access.js'
@@ -134,29 +134,26 @@ export const stampNewsletterRead = (context: BuiltinToolRuntimeContext, scope: N
   context.consumedSources?.add({ scopeType: 'team', scopeId: scope.teamId })
 }
 
-export const NEWSLETTER_RESTRICTED_SOURCES = 'Not written: this run read material that not everyone in the team '
-  + 'may read, and a newsletter is the whole team\'s, and its list\'s once sent. Write it from what the team may '
-  + 'read, or ask the person to add it themselves.'
+/** How a refused newsletter write names its surface, its readers and the way round it. */
+export const NEWSLETTER_RESTRICTED_SOURCES = {
+  surface: 'the team’s newsletters', outcome: 'nothing was written', readers: 'Everyone in the team',
+  instead: 'Write it from what the team may read, or ask the person to add it themselves. A newsletter’s list '
+    + 'reads it too once it is sent.',
+} as const
 
 /**
  * A newsletter write makes what the run holds readable to the whole team,
  * and to a list's inboxes once a person sends it, and it carries no basis of
- * its own: everything the run consumed must already be the team's to read,
- * by the Outbox's and the tables' test (`teamAudienceBeyondTeamReadable`).
- * A private conversation's own words are the person's to put there: the
- * Personal Assistant writes as its person in their own conversation, and a
- * shared agent that read one writes nothing, here as at the gate.
+ * its own. So, as for the Outbox and the tables, everything the run consumed
+ * must be the team's to read, or the person whose live turn this is must be in
+ * that team and able to read every other source right now
+ * (`assertRunWriteReleasable`). The Personal Assistant's own conversation
+ * stays its person's to put there; a run nobody is asking in writes only from
+ * the team's own material.
  */
-export const assertNewsletterWriteDestination = async (
+export const assertNewsletterWriteDestination = (
   context: BuiltinToolRuntimeContext,
   scope: NewsletterTeamScope,
-): Promise<void> => {
-  const sources = context.consumedSources
-  if (!sources) return
-  const { blocking } = await teamAudienceBeyondTeamReadable(context.prisma, sources, {
-    organizationId: scope.organizationId, teamId: scope.teamId,
-  })
-  if (blocking.length > 0 || (context.agentKind === 'shared' && sources.privateConversationSources().length > 0)) {
-    throw new Error(NEWSLETTER_RESTRICTED_SOURCES)
-  }
-}
+  toolName: string,
+): Promise<void> => assertRunWriteReleasable(context, { ...NEWSLETTER_RESTRICTED_SOURCES, toolName,
+  destination: { organizationId: scope.organizationId, teamId: scope.teamId } })

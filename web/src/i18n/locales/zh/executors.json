@@ -4,7 +4,7 @@
     "agentHasNoComputer": "Nessie Computer 让你批准的代理使用你控制的计算机上提供的文件夹、程序和 AI。",
     "daemon": "将其安装在执行工作的计算机上，并连接到 Nessie 团队。应用会通过互联网向 Nessie 发起连接。",
     "isNot": "由你决定团队可以在该计算机上使用什么。先从工作所需的文件夹和程序开始。",
-    "development": "若要让电脑承担编程工作——智能体接手的工单，以及你在 Dev 中观看并作答的 Claude Code 和 Codex 会话——请参阅<development>开发</development>。若要让你的智能体通过它使用 AI——Codex、Claude Code 或你托管的模型——请参阅<localModels>你自己电脑上的 AI 模型</localModels>。",
+    "development": "要给电脑分配编程工作——由智能体开发、你在 Dev 中跟进的工单，以及你电脑上的编程会话——请参阅<development>开发</development>。要让你的智能体使用它上面的 AI——Codex、Claude Code 或你自行托管的模型——请参阅<localModels>在自己的电脑上使用 AI 模型</localModels>。",
     "owner": {
       "heading": "谁可以使用电脑",
       "intro": "电脑属于连接它的人，且最初只属于他们一人。他们，或他们任命为管理员的任何人，可以在电脑的<strong>人员</strong>选项卡中决定还有哪些人可以使用它，并在其<strong>智能体</strong>选项卡中决定哪些智能体可以使用它。",

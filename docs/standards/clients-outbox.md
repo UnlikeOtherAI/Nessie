@@ -253,7 +253,7 @@ these tools (`clientsReplyRunHolds`).
 its channel's team reads it, and a customer once a person sends it. So
 everything the run read must be the team's to read, or released by the person
 asking (below). The team's own material
-(`teamAudienceBeyondTeamReadable` in `crm-write-disclosure.ts`) is the team,
+(`teamAudienceBeyondTeamReadable` in `team-audience.ts`) is the team,
 its organisation, and what every member of that team may read: a public project, an ordinary public channel (the room most runs work in) and an
 agent the whole team can read (`buildTeamReadableAgentWhere`, the scope a run
 carries for its own shared agent)
@@ -277,8 +277,8 @@ Nothing is prepared, and every release and refusal is audited as
 `disclosure.write_release`. The Personal Assistant's own conversation stays its
 owner's and needs no release.
 A run whose sources are all the team's prepares, live or not.
-`clients_batch_propose` is still held to the team test alone, and refuses a
-shared agent's private conversation outright.
+`clients_batch_propose` is decided the same way
+([outreach agent tools](outreach.md#agent-tools)).
 
 The Tools switches alone do not grant channel access. Save the shared agent's
 **On request** role on a same-team connected channel first. Run setup projects
@@ -392,6 +392,8 @@ share eligible documents while sending.
   Inbox uses the team's stages for open conversations once the reader has
   visible Outbox send history. Each fold hides empty queues and disappears
   when it has no qualifying rows. Original request cards remain reachable.
+  A first send's conversation stays out of the Inbox until the customer
+  replies, in every team ([what the Inbox lists](clients-conversations.md#what-the-inbox-lists)).
 - **Page:** `/comms/outbox` and `/comms/outbox/:itemId` (`CommsOutboxPage`,
   surfaces in `clients-surfaces.ts`). The list sits beside the open message
   as the Inbox lays out, and one of them at a time on a phone.

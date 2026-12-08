@@ -17,8 +17,6 @@ export type ToolAuthorizationDecision =
       hostedEmailSend?: import('./hosted-email-send.js').HostedEmailSendCapability
       gmailDraftSendApproved?: true
       ticketPublicationReceipt?: TicketPublicationReceipt
-      disclosureShareAuthorized?: true
-      crmWriteDisclosurePermit?: import('./crm-write-disclosure.js').CrmWriteDisclosurePermit
       toolActorContext: ToolActorContext
     }
   | { decision: 'deny'; result: AgenticToolResult }
@@ -56,7 +54,7 @@ export type ToolAuthorizationContext = {
   parentAgentId: string | null
   /** Only a top-level, non-handoff run has a durable identity to suspend. */
   maySuspendForApproval: boolean
-  /** Optional utility-model call; absent disclosure judgement fails closed. */
+  /** The send-boundary judge's utility-model call (`judgeSendBoundary`); absent, it asks the owner. */
   runUtility?: (prompt: string) => Promise<string | null>
   consumeApprovalProof?: boolean
   skipAutoReview?: boolean
@@ -87,7 +85,6 @@ export type ToolAuthorizationAuditEmitter = (
 
 export type ToolAuthorizationHooks = {
   deepWaterHandoffGuard: DeepWaterHandoffGuard
-  clientsIdentityOperation?: (request: import('@nessie/schemas').CommsContactAgentRequest) => Promise<unknown>
   /** One bounded utility-model review, supplied by the caller that owns metering. */
   reviewProposedAction?: (input: {
     args: Record<string, unknown>

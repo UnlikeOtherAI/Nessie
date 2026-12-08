@@ -1,4 +1,5 @@
 import { dispatchFinanceNativeTool } from './finance-native-tools.js'
+import { dispatchTicketTool } from './ticket-tool-dispatch.js'
 import { dispatchFileTool } from './file-tool-dispatch.js'
 import { AGENT_PORTRAIT_CARD_TOOL } from '@nessie/schemas'
 import { runAgentPortraitOfferTool } from './pa-tools/agent-portrait-offer.js'
@@ -38,20 +39,6 @@ import {
   runPeopleSearchTool,
   runPersonalAssistantJoinChannelTool,
   runSendMessageTool,
-  runTicketArchiveDoneTool,
-  runTicketAssignTool,
-  runTicketBoardReadTool,
-  runTicketFieldsReadTool,
-  runTicketCreateTool,
-  runTicketIterationSetTool,
-  runTicketListTool,
-  runTicketMoveTool,
-  runTicketPeopleReadTool,
-  runTicketReadTool,
-  runTicketSearchRemoteTool,
-  runTicketSearchTool,
-  runTicketTransitionTool,
-  runTicketUpdateTool,
   runUpdatePreferencesTool,
   runTodoStartTool,
   runTodoStepUpdateTool,
@@ -67,11 +54,6 @@ import {
   runWorkflowUpdateTool,
   runTeamSearchTool,
   runAgentPeerDelegateTool,
-  runTicketBoardCreateTool,
-  runTicketChecklistApplyTool,
-  runTicketChecklistReadTool,
-  runBoardResearchReadyTool,
-  runTicketChecklistStepUpdateTool,
 } from './pa-tools.js'
 import { dispatchMailTool } from './mail-tool-dispatch.js'
 import { dispatchMicrosoftTool } from './microsoft-tool-dispatch.js'
@@ -155,6 +137,8 @@ const executeBuiltinToolUncorrected = async (
   const nativeFinance = dispatchFinanceNativeTool(toolName, args, context)
   if (nativeFinance) return nativeFinance
   const inputSummary = summarizeToolInput(args)
+  const ticket = dispatchTicketTool(toolName, args, context, inputSummary)
+  if (ticket) return ticket
   const platformSkillTool = dispatchPlatformSkillTool(toolName, args, context, inputSummary)
   if (platformSkillTool) return platformSkillTool
   if (toolName === 'system_tool_feedback') return wrapTool('System procedure feedback', () => runSystemToolFeedback(context, args))
@@ -339,44 +323,6 @@ const executeBuiltinToolUncorrected = async (
     // (the same create-trigger body the route parses), so they take `args` whole.
     case 'channel_create':
       return wrapTool(inputSummary, () => runChannelCreateTool(context, args))
-    case 'ticket_list':
-      return wrapTool(inputSummary, () => runTicketListTool(context, args))
-    case 'ticket_search':
-      return wrapTool(inputSummary, () => runTicketSearchTool(context, args))
-    case 'ticket_search_remote':
-      return wrapTool(inputSummary, () => runTicketSearchRemoteTool(context, args))
-    case 'ticket_people_read':
-      return wrapTool(inputSummary, () => runTicketPeopleReadTool(context, args))
-    case 'ticket_read':
-      return wrapTool(inputSummary, () => runTicketReadTool(context, args))
-    case 'ticket_checklist_read':
-      return wrapTool(inputSummary, () => runTicketChecklistReadTool(context, args))
-    case 'ticket_research_ready':
-      return wrapTool(inputSummary, () => runBoardResearchReadyTool(context, args))
-    case 'ticket_checklist_apply':
-      return wrapTool(inputSummary, () => runTicketChecklistApplyTool(context, args))
-    case 'ticket_checklist_step_update':
-      return wrapTool(inputSummary, () => runTicketChecklistStepUpdateTool(context, args))
-    case 'ticket_board_read':
-      return wrapTool(inputSummary, () => runTicketBoardReadTool(context, args))
-    case 'ticket_board_create':
-      return wrapTool(inputSummary, () => runTicketBoardCreateTool(context, args))
-    case 'ticket_fields_read':
-      return wrapTool(inputSummary, () => runTicketFieldsReadTool(context, args))
-    case 'ticket_create':
-      return wrapTool(inputSummary, () => runTicketCreateTool(context, args))
-    case 'ticket_update':
-      return wrapTool(inputSummary, () => runTicketUpdateTool(context, args))
-    case 'ticket_assign':
-      return wrapTool(inputSummary, () => runTicketAssignTool(context, args))
-    case 'ticket_move':
-      return wrapTool(inputSummary, () => runTicketMoveTool(context, args))
-    case 'ticket_transition':
-      return wrapTool(inputSummary, () => runTicketTransitionTool(context, args))
-    case 'ticket_iteration_set':
-      return wrapTool(inputSummary, () => runTicketIterationSetTool(context, args))
-    case 'ticket_archive_done':
-      return wrapTool(inputSummary, () => runTicketArchiveDoneTool(context, args))
     // Conversations with an agent: open one and hand it a job, or list the ones
     // this person can see. `agent_conversations_list` is to a thread id what
     // `agent_list` is to an agent id.

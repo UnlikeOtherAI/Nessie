@@ -1,0 +1,238 @@
+{
+  "purpose": {
+    "title": "Untuk apa ini",
+    "text": "Dev menampilkan pengembangan perangkat lunak tim Anda di satu tempat: tiket mana yang sedang dikembangkan agen, mana yang memerlukan Anda, apa yang dilakukan setiap sesi coding, dan mesin mana yang masih bisa menerima pekerjaan. Anda menentukan di mana sebuah tiket boleh berjalan, kapan setiap mesin tersedia dan berapa sesi yang diterimanya sekaligus, serta bisa menghentikan semua pekerjaan di sebuah mesin kapan saja."
+  },
+  "where": {
+    "title": "Di mana menemukannya",
+    "items": [
+      "Buka <strong>Dev</strong> di bilah samping utama, di bawah <strong>Proyek</strong>. Halaman yang terbuka adalah <strong>Pekerjaan</strong>.",
+      "Menu Dev memiliki tiga halaman, <strong>Pekerjaan</strong>, <strong>Mesin</strong>, dan <strong>CI gagal</strong>, lalu <strong>Memerlukan Anda</strong> dan <strong>Tiket yang sedang dikerjakan</strong> dengan satu baris per tiket. Sesi coding di komputer Anda tercantum setelahnya.",
+      "Di ponsel, Dev terbuka pada menunya. Pilih <strong>Pekerjaan</strong> atau sebuah tiket dari sana.",
+      "Halaman sebuah mesin dibuka dari barisnya di <strong>Mesin</strong>. Di dalamnya ada tab <strong>Monitor</strong>, <strong>Sesi komputer</strong>, dan <strong>Ketersediaan</strong>, serta <strong>Jeda semua pekerjaan</strong> di bagian atas."
+    ]
+  },
+  "before": {
+    "title": "Sebelum memulai",
+    "items": [
+      "Setidaknya satu komputer menjalankan <strong>Nessie Computer</strong> dan terhubung ke tim Anda. <setup>Panduan pemasangan</setup> menjelaskan langkahnya. Sebelum itu, Pekerjaan dan Mesin menunjukkan cara menghubungkan komputer.",
+      "Ada agen yang mengerjakan tiket, misalnya agen CTO dengan alur kerja tiket. <development>Pengembangan</development> menjelaskan cara menyiapkannya.",
+      "Agar agen bekerja melalui T3 Code, setiap pengembang menghubungkan T3 Code miliknya. Lihat <connect>Hubungkan T3 Code</connect> di bawah."
+    ]
+  },
+  "t3": {
+    "title": "Apa itu T3 Code",
+    "intro": "T3 Code adalah aplikasi sumber terbuka yang menjalankan agen coding seperti Claude Code dan Codex di mesin milik pengembang. Setiap bagian pekerjaan berjalan sebagai thread: percakapan dengan agen coding di satu folder proyek. T3 Code memiliki aplikasi desktop, web, dan ponsel, sehingga pengembang bisa mengikuti dan menjawab thread-nya dari mana saja.",
+    "items": [
+      "<strong>Setiap pengembang memasang dan masuk sendiri.</strong> Nessie tidak memasang T3 Code, tidak memuat bagian apa pun darinya, dan tidak menggantikannya.",
+      "<strong>Nessie terhubung dari luar, sebagai aplikasi</strong>, dan hanya jika pengembang memilihnya. Pengembang menyetujui koneksi di T3 Code dan bisa mencabutnya di sana.",
+      "<strong>Thread yang dimulai Nessie untuk sebuah tiket adalah thread T3 Code biasa.</strong> Thread itu muncul di aplikasi T3 Code bersama thread lain milik pengembang.",
+      "<strong>Anda menjawab dan mengarahkan thread di T3 Code.</strong> Dev menampilkan apa yang dilakukan thread secara hanya baca, dan membukanya di T3 Code lewat <strong>Buka di T3 Code</strong>.",
+      "<strong>Nessie hanya membaca thread yang dimulainya untuk tiket.</strong> Thread T3 Code lain milik pengembang tidak pernah dicantumkan atau dibaca di Nessie."
+    ],
+    "native": "Sesi coding yang dijalankan Nessie Computer sendiri tetap bekerja seperti sebelumnya: muncul di daftar yang sama, dan pemiliknya menjawabnya di halaman sesi tersebut di Dev."
+  },
+  "work": {
+    "title": "Lihat tiket mana yang sedang dikembangkan",
+    "intro": "<strong>Pekerjaan</strong> mencantumkan tiket yang sedang dikembangkan agen, dengan yang memerlukan Anda di urutan pertama.",
+    "steps": [
+      "Buka <strong>Dev → Pekerjaan</strong>. <strong>Sedang dikerjakan</strong> sudah terpilih. Pilih <strong>Selesai</strong> untuk melihat tiket yang pengembangannya sudah rampung.",
+      "Baca setiap baris: kunci, proyek, dan judul tiket; <strong>Tahap</strong>-nya beserta alasannya di bawahnya; siapa yang <strong>Mengerjakan</strong>, dengan jumlah sesi dan mesinnya; serta <strong>Pull request</strong> dan status pemeriksaannya.",
+      "Lihat <strong>Memerlukan Anda</strong> di menu, atau tahap <strong>Memerlukan Anda</strong> di daftar. Tiket itu menunggu jawaban yang hanya bisa Anda berikan.",
+      "Buka sebuah baris untuk melihat pengembangan tiket itu."
+    ],
+    "allSessions": "Di bawah daftar, <strong>Semua sesi coding</strong> menampilkan setiap sesi coding di komputer yang bisa Anda jangkau, termasuk yang dimulai tanpa tiket.",
+    "figure": {
+      "alt": "Halaman Pekerjaan di Dev: daftar tiket dengan tahapnya, agen dan sesi yang mengerjakannya, serta pull request-nya. Dua tiket teratas ditandai memerlukan Anda.",
+      "caption": "Pekerjaan mencantumkan tiket yang sedang dikembangkan. Tiket yang memerlukan Anda muncul lebih dulu."
+    }
+  },
+  "ticket": {
+    "title": "Buka tiket dan baca apa yang dilakukan sesi",
+    "steps": [
+      "Buka tiket dari <strong>Pekerjaan</strong> atau dari menu Dev.",
+      "Jika sebuah sesi menunggu Anda, pemberitahuan di bagian atas menyatakannya. Untuk sesi T3 Code, tekan <strong>Jawab di T3 Code</strong> dan jawab di sana. Untuk sesi Nessie Computer, tekan <strong>Jawab</strong> untuk menjawab di halamannya di Dev.",
+      "Di bawah <strong>Mengerjakan</strong>, setiap baris adalah satu sesi coding: <strong>Sesi utama</strong>, <strong>Sesi peninjauan</strong>, atau <strong>Sesi pembantu</strong>, dengan status, mesin, dan modelnya.",
+      "Buka sesi T3 Code untuk membaca apa yang dilakukannya: instruksi Anda, pesan agen, dan setiap alat yang dijalankannya, dengan <strong>Tampilkan keluaran</strong> untuk hasilnya. Tekan <strong>Tampilkan sebelumnya</strong> untuk langkah yang lebih lama.",
+      "Untuk menjawab sesi atau mengubah arahnya, tekan <strong>Buka di T3 Code</strong>.",
+      "<strong>Yang terjadi</strong> di bagian bawah mencantumkan peristiwa tiket, terbaru lebih dulu. <strong>Buka tiket</strong> dan <strong>Buka percakapan kerja</strong> di bagian atas membawa Anda ke tiket di papannya dan ke percakapan agen tentang tiket itu."
+    ],
+    "readOnly": "Halaman sesi di Dev adalah catatan. Apa pun yang Anda lakukan di sana tidak sampai ke sesi; jawab sesi itu di T3 Code.",
+    "figure": {
+      "alt": "Halaman tiket di Dev: pemberitahuan bahwa sebuah sesi menunggu persetujuan dengan tombol Jawab di T3 Code, sesi yang mengerjakannya, dan daftar mesin yang bisa menjalankannya.",
+      "caption": "Tiket yang menunggu persetujuan. Jawaban diberikan di T3 Code."
+    },
+    "log": {
+      "alt": "Log sesi T3 Code di Dev: instruksi, pesan agen, dan perintah dengan status Selesai, Gagal, dan Berjalan, serta tombol Buka di T3 Code.",
+      "caption": "Log sesi hanya bisa dibaca. Buka di T3 Code untuk menjawabnya."
+    }
+  },
+  "placement": {
+    "title": "Pilih di mana tiket berjalan",
+    "intro": "Secara bawaan agen memilih mesin mana pun yang bisa menerima pekerjaan. Anda bisa mempersempitnya di halaman tiket pada <strong>Tempat berjalan</strong>.",
+    "steps": [
+      "Buka tiket di Dev dan gulir ke <strong>Tempat berjalan</strong>.",
+      "Untuk mewajibkan platform, pilih di <strong>Platform yang diperlukan</strong>: macOS, Windows, atau Linux.",
+      "Untuk memakai satu mesin saja, pilih di <strong>Jalankan hanya di</strong>. Mesin yang dipilih mengalahkan platform. Pilih <strong>Mesin mana pun yang bisa menerimanya</strong> untuk mengembalikan pilihan ke agen.",
+      "Baca tabel di bawahnya: untuk setiap mesin, <strong>Sesi coding</strong> yang terpakai dan apakah <strong>Bisa menerima sekarang</strong>. Jika tidak, alasannya ada di sebelahnya, disertai waktu perubahannya bila diketahui."
+    ],
+    "rules": "Agen hanya memulai pekerjaan di mesin yang bisa menerimanya. Jika mesin pilihan Anda offline atau penuh, tiket menunggunya dan tidak pindah ke mesin lain. Hanya orang yang bisa mengedit papan tiket yang dapat mengubah tempat berjalannya."
+  },
+  "machines": {
+    "title": "Baca halaman Mesin",
+    "intro": "<strong>Mesin</strong> menjawab ke mana pekerjaan bisa pergi sekarang. <strong>Kapasitas</strong> mengelompokkan mesin:",
+    "groups": [
+      "<strong>Mesin tim:</strong> mesin yang disediakan untuk pekerjaan tim. Tiket pergi ke sini lebih dulu.",
+      "<strong>Komputer Anda:</strong> pekerjaan Anda sendiri didahulukan. Komputer ini menerima tiket tim hanya saat Anda meminjamkannya.",
+      "<strong>Dibagikan dengan Anda:</strong> komputer orang lain yang boleh Anda gunakan."
+    ],
+    "columns": "Setiap baris menunjukkan berapa <strong>Sesi coding</strong> yang berjalan dari jumlah yang diizinkan mesin (<strong>4 dari 6 terpakai</strong>) dan, di bawahnya, <strong>Menerima pekerjaan</strong> atau alasannya tidak; apakah <strong>Build</strong> boleh berjalan; serta <strong>Beban</strong>, yaitu CPU dan memori. Beban dibaca selama halaman terbuka; <strong>Tidak ada pembacaan</strong> berarti mesin belum melapor dalam 30 detik terakhir, sering kali karena offline. Pilih <strong>Beban langsung</strong> untuk pembacaan langsung semua mesin.",
+    "t3": "Bagian <strong>T3 Code</strong> di bawah mencantumkan koneksi T3 Code yang dipakai Dev, apakah masing-masing <strong>Terhubung</strong>, dan komputer tempat ia <strong>Berjalan di</strong>.",
+    "figure": {
+      "alt": "Halaman Mesin di Dev: mesin tim, komputer Anda, dan komputer yang dibagikan dengan Anda, masing-masing dengan sesi coding terpakai, build, dan beban, lalu koneksi T3 Code.",
+      "caption": "Kapasitas menunjukkan seberapa banyak tiap mesin berjalan dan mengapa ada yang tidak menerima pekerjaan."
+    }
+  },
+  "availability": {
+    "title": "Atur kapan dan seberapa banyak mesin bekerja",
+    "intro": "Buka mesin dari <strong>Mesin</strong> lalu pilih tab <strong>Ketersediaan</strong>. Perubahan tersimpan saat Anda membuatnya.",
+    "steps": [
+      "Di <strong>Apa mesin ini</strong>, pilih <strong>Komputer pribadi</strong> (pekerjaan pemiliknya didahulukan) atau <strong>Mesin tim</strong> (disediakan untuk pekerjaan tim; tiket pergi ke sini lebih dulu).",
+      "Di <strong>Sesi coding</strong>, <strong>Agen boleh mengerjakan tiket di sini</strong> menyalakan atau mematikan pekerjaan tiket.",
+      "Di <strong>Kapan</strong>, pilih <strong>Kapan saja</strong>, <strong>Hanya selama jam ini</strong>, atau <strong>Tidak selama jam ini</strong>, lalu centang harinya, atur waktu tiap hari dan <strong>Zona waktu</strong>. Untuk memakai komputer kerja pada malam hari dan akhir pekan, pilih <strong>Tidak selama jam ini</strong> dan masukkan jam kerja Anda.",
+      "Di <strong>Berapa sekaligus</strong>, atur <strong>Sesi sekaligus</strong>: jumlah maksimum sesi coding yang boleh berjalan bersamaan di mesin, termasuk sesi pembantu.",
+      "Di komputer pribadi, nyalakan <strong>Pinjamkan ke tim</strong> agar tiket tim bisa berjalan di sana selama jam di atas.",
+      "Di <strong>Build</strong>, <strong>Build boleh berjalan di mesin ini</strong> dan jamnya sendiri menentukan apakah build dan pengujian tim boleh berjalan di sana."
+    ],
+    "rules": "Saat jam berakhir, tidak ada yang baru dimulai; pekerjaan yang sedang berjalan diselesaikan. Memulai melebihi <strong>Sesi sekaligus</strong> ditolak, sehingga mesin tidak bisa kelebihan beban. Meminjamkan tidak pernah menghalangi pekerjaan Anda sendiri. Hanya orang yang menghubungkan komputer, seseorang dengan akses Admin ke komputer itu, atau, untuk mesin tim, admin tim yang bisa mengubah pengaturan ini.",
+    "figure": {
+      "alt": "Tab Ketersediaan sebuah komputer: komputer pribadi dipilih, sesi coding aktif di luar Senin sampai Jumat 08.00–18.00 di Europe/Prague, dua sesi sekaligus, Pinjamkan ke tim mati, build mati.",
+      "caption": "Komputer pribadi yang menerima sesi coding di luar jam kerja, dua sekaligus."
+    }
+  },
+  "pause": {
+    "title": "Jeda semua pekerjaan di sebuah mesin",
+    "intro": "Gunakan ini saat mesin harus berhenti sekarang: Anda memerlukannya kembali, ada yang salah, atau mesin akan dipindahkan.",
+    "steps": [
+      "Buka mesin dari <strong>Mesin</strong>.",
+      "Tekan <strong>Jeda semua pekerjaan</strong> di bagian atas lalu pilih <strong>Selama 1 jam</strong>, <strong>Sampai besok pukul 08.00</strong>, atau <strong>Sampai saya lanjutkan</strong>.",
+      "Langkah yang sedang berjalan berhenti. Sesi dan foldernya dipertahankan. Halaman menyebut siapa yang menjeda mesin dan sampai kapan, misalnya “Marta menjeda semua pekerjaan di mesin ini sampai 7 Des 2026, 11.00.”, mesin ditampilkan <strong>Dijeda</strong> di Mesin, dan tiketnya ditampilkan <strong>Dijeda</strong> di Pekerjaan.",
+      "Untuk memulai lagi, tekan <strong>Lanjutkan pekerjaan</strong>. Jeda berwaktu juga berakhir sendiri."
+    ],
+    "rules": "Siapa pun yang bisa mengubah ketersediaan mesin dapat menjedanya. Jeda di sini terpisah dari <strong>Jeda</strong> di menu Nessie Computer pada komputer itu, yang ditampilkan Dev sebagai <strong>Dijeda di komputer</strong>, dan dari <strong>Matikan untuk sementara</strong> di Admin › Komputer, yang ditampilkan sebagai <strong>Dimatikan</strong>.",
+    "figure": {
+      "alt": "Halaman mesin dengan pemberitahuan bahwa Marta menjeda semua pekerjaan di sana sampai 7 Des 2026, 11.00, bahwa langkah yang berjalan dihentikan dan sesi dipertahankan, serta tombol Lanjutkan pekerjaan.",
+      "caption": "Mesin yang dijeda menyebut siapa yang menjedanya dan sampai kapan."
+    },
+    "agents": "Agen selalu bisa menjeda sesi coding yang dimulainya sendiri. Agar agen bisa menjeda dan melanjutkan semua pekerjaan di sebuah mesin, buka komputer di <strong>Admin › Komputer</strong>, pilih tab <strong>Agen</strong>, lalu nyalakan <strong>Boleh menjeda semua pekerjaan</strong> di sebelah agen itu. Sakelar muncul setelah agen boleh menggunakan komputer tersebut."
+  },
+  "connect": {
+    "title": "Hubungkan T3 Code",
+    "intro": "Setiap pengembang melakukannya sekali untuk T3 Code miliknya. Anda memerlukan T3 Code yang terpasang dan sudah masuk di mesin Anda, serta mesin itu terhubung ke Nessie dengan Nessie Computer.",
+    "steps": [
+      "Di T3 Code pada mesin itu, buka <strong>Settings → Sharing & access</strong> (Pengaturan → Berbagi & akses) lalu nyalakan <strong>T3 Connect</strong>, agar Nessie bisa menjangkaunya lewat internet. Di host baris perintah, jalankan <code>t3 up</code> dan pilih T3 Connect.",
+      "Salin alamat lingkungannya: di T3 Code, <strong>Settings → Environments</strong> (Pengaturan → Lingkungan), buka menu lingkungan lalu pilih <strong>Copy MCP URL</strong> (Salin URL MCP). Nessie memerlukan bagian host-nya, tanpa <code>https://</code> dan <code>/mcp</code>.",
+      "Di Nessie, buka <strong>Dev → Mesin</strong> lalu tekan <strong>Hubungkan T3 Code</strong> di bagian <strong>T3 Code</strong>. T3 Code terbuka di <strong>Admin › Aplikasi dan koneksi</strong>. Masukkan host lalu hubungkan.",
+      "T3 Code membuka halaman masuk yang menyebut Nessie. Setujui dengan kode pemasangan dari <strong>Settings → Sharing & access</strong>, atau dari browser yang sudah masuk ke T3 Code. Pilih <strong>Supervised</strong> (Diawasi) atau mode dengan akses lebih: <strong>Read only</strong> (Hanya baca) tidak mengizinkan Nessie memulai thread.",
+      "Kembali di <strong>Dev → Mesin</strong>, bagian T3 Code menyatakan T3 Code Anda terhubung tetapi Dev belum memakainya. Tekan <strong>Gunakan untuk Dev</strong>.",
+      "Di <strong>Berjalan di</strong>, pilih komputer tempat T3 Code berjalan. Jam, batas sesi, dan jeda komputer itu lalu berlaku untuk thread yang dimulai agen di sana.",
+      "Pilih agen mana yang boleh memakainya: di <strong>Admin › Aplikasi dan koneksi</strong>, buka T3 Code Anda lalu nyalakan agennya di <strong>Agen dengan akses</strong>. Bagian T3 Code di Mesin lalu mencantumkannya."
+    ],
+    "states": "Kolom <strong>Koneksi</strong> menyatakan <strong>Terhubung</strong>, <strong>Tidak menjawab</strong> (periksa bahwa T3 Code berjalan di mesin itu), atau <strong>Sudah keluar</strong> (hubungkan lagi). Sesi masuk T3 Code untuk Nessie bertahan 30 hari; setelah itu, hubungkan lagi. Anda bisa mencabut akses Nessie di T3 Code pada <strong>Settings → Sharing & access</strong>.",
+    "who": "Hanya Anda yang melihat proyek T3 Code Anda dan bisa mengubah di mana ia berjalan. Anggota tim lain melihat apakah ia terhubung dan agen mana yang boleh memakainya.",
+    "agentPicks": "Hanya itu yang diperlukan agen. Agen melihat di komputer mana T3 Code Anda berjalan dan proyek apa saja di dalamnya, lalu memilih sendiri proyek untuk setiap tiket; Anda tidak perlu memasukkan proyek atau alamat."
+  },
+  "words": {
+    "title": "Arti kata-katanya",
+    "headers": {
+      "word": "Di layar",
+      "meaning": "Artinya"
+    },
+    "rows": [
+      {
+        "word": "Menunggu dimulai",
+        "meaning": "Belum ada sesi yang mengerjakan tiket. Baris di bawahnya menjelaskan alasannya: <strong>Dalam antrean</strong>, <strong>Menunggu mesin</strong>, <strong>Menunggu jawaban seseorang</strong>, atau apa yang membuat mesinnya tidak bisa menerima, misalnya <strong>Tidak ada slot kosong di mesinnya</strong>."
+      },
+      {
+        "word": "Sedang dikerjakan",
+        "meaning": "Sebuah sesi sedang mengerjakan tiket."
+      },
+      {
+        "word": "Memerlukan Anda",
+        "meaning": "Sebuah sesi menunggu jawaban yang hanya bisa Anda berikan: <strong>Memerlukan persetujuan</strong>, <strong>Memiliki pertanyaan</strong>, atau <strong>Meminta rahasia</strong>."
+      },
+      {
+        "word": "Sedang ditinjau",
+        "meaning": "Sesi peninjauan sedang memeriksa pekerjaan, atau tiket berada di tahap tinjauan pada papannya."
+      },
+      {
+        "word": "Pemeriksaan sebelum merge",
+        "meaning": "Sebuah pull request terbuka, atau <strong>Sudah di-merge; menunggu ditandai selesai</strong>."
+      },
+      {
+        "word": "Dijeda",
+        "meaning": "Semua pekerjaan di mesin tiket dijeda."
+      },
+      {
+        "word": "Terhambat",
+        "meaning": "Sesuatu menghentikan pekerjaan: <strong>Sebuah sesi gagal</strong>, <strong>Pekerjaan gagal</strong>, <strong>Pemeriksaan pull request gagal</strong>, atau <strong>Merge ditahan</strong>."
+      },
+      {
+        "word": "Selesai",
+        "meaning": "Pengembangan tiket telah rampung, atau tiket <strong>Dibatalkan</strong>."
+      },
+      {
+        "word": "Tidak ada slot kosong",
+        "meaning": "Mesin sudah menjalankan sesi sebanyak yang diizinkan <strong>Sesi sekaligus</strong>."
+      },
+      {
+        "word": "Di luar jamnya",
+        "meaning": "Jam ketersediaan mesin tidak mengizinkan pekerjaan baru sekarang. Waktu di sebelahnya menunjukkan kapan hal itu berubah."
+      },
+      {
+        "word": "Tidak dipinjamkan ke tim",
+        "meaning": "Komputer pribadi yang pemiliknya belum menyalakan <strong>Pinjamkan ke tim</strong>."
+      },
+      {
+        "word": "Platform salah",
+        "meaning": "Tiket memerlukan platform yang berbeda dari milik mesin ini."
+      },
+      {
+        "word": "Semua pekerjaan dijeda",
+        "meaning": "Seseorang menekan <strong>Jeda semua pekerjaan</strong> di mesin."
+      },
+      {
+        "word": "Dijeda di komputer",
+        "meaning": "Pemiliknya menjeda Nessie Computer di mesin itu sendiri."
+      },
+      {
+        "word": "Dimatikan",
+        "meaning": "Komputer dimatikan di Admin › Komputer."
+      },
+      {
+        "word": "Offline",
+        "meaning": "Komputer sedang tidur atau Nessie Computer tidak berjalan."
+      },
+      {
+        "word": "Agen tidak bisa menggunakannya",
+        "meaning": "Agen belum diberi mesin ini. Nyalakan di tab <strong>Agen</strong> milik komputer di Admin › Komputer."
+      },
+      {
+        "word": "Mesin lain dipilih",
+        "meaning": "Tiket diatur hanya berjalan di mesin lain pada <strong>Tempat berjalan</strong>."
+      }
+    ]
+  },
+  "good": {
+    "title": "Baik untuk diketahui",
+    "items": [
+      "<strong>Setiap tim berdiri sendiri.</strong> Dev hanya menampilkan tiket, mesin, dan koneksi T3 Code tim yang dipilih.",
+      "<strong>Siapa yang melihat log sesi.</strong> Siapa pun yang bisa membaca tiket dapat membaca log sesi T3 Code yang mengerjakannya.",
+      "<strong>Komputer pribadi tetap pribadi.</strong> Orang lain melihat kapasitas komputer pribadi, tetapi tidak melihat apa yang berjalan di sana.",
+      "<strong>Batasnya tegas.</strong> Agen tidak bisa memulai sesi di sebuah mesin lebih banyak dari yang diizinkan <strong>Sesi sekaligus</strong>, apa pun keputusan mereka.",
+      "<strong>Pekerjaan tidak berpindah sendiri.</strong> Saat mesin kosong, Nessie belum otomatis memberinya tiket berikutnya yang menunggu; agen memulai pekerjaan saat melihat tiket itu berikutnya.",
+      "<strong>Pemakaian dan biaya</strong> dari T3 Code tidak ditampilkan di Nessie. Jatah yang dibaca Nessie Computer dari aplikasi coding Anda ada di <strong>Beban langsung</strong>."
+    ],
+    "more": "Untuk menyiapkan agen dan alur kerja tiket, lihat <development>Pengembangan</development>. Untuk komputernya sendiri, lihat <computers>Nessie Computer</computers>."
+  }
+}

@@ -1,15 +1,16 @@
 # Computers dashboard
 
-The owning surface is Computers. The desktop section root shows the fleet;
-the **Computer dashboard** menu row opens that same `/dev` home on split layouts
-and `/dev/dashboard` when the menu occupies its own screen.
-Each computer row opens `/dev/computers/:executorId`, reusing the same dashboard
-for that computer and retaining its full process table. Admin owns configuration.
+The owning surface is Dev › **Machines**. The fleet monitor is its **Live load**
+tab, at `/dev/machines?view=monitor` on every layout; that is its one address.
+Dev's home is the Work list, never a monitor. A computer's row in the Machines
+**Capacity** table, or its name on Live load, opens `/dev/computers/:executorId`,
+reusing the same dashboard for that computer and retaining its full process
+table. Its Back returns to Machines. Admin owns configuration.
 
 Failing CI has a separate home at `/dev/failing-ci`, reached from the **Failing CI**
-row in the Computers menu on desktop and phone. These are peer destinations:
-no page Back appears beside the pinned menu. On single-column layouts, the
-shared Back returns to the Computers menu.
+row in the Dev menu on desktop and phone. Work, Machines and Failing CI are peer
+destinations: no page Back appears beside the pinned menu. On single-column
+layouts, the shared Back returns to the Dev menu.
 Neither the fleet dashboard nor an individual computer monitor renders CI.
 The page reads the selected team's GitHub app with explicit followed repositories
 and device-local limits and sorting; see [GitHub CI](github-ci.md). It never
@@ -25,8 +26,9 @@ same window. A passed reset deadline does not refill an allowance locally.
 Reset labels name their window; expired deadlines say reset due, without implying
 that the provider has confirmed a reset. Blank accounts have no reset countdown.
 A reader who can reach no computer sees the [setup doorway](../standards/setup-flows.md)
-instead of a monitor: what Dev needs and one button to Admin › Computers, with
-no layout controls and no session sections in the menu. Detail pages show
+instead of a monitor, on Work and on Machines: what Dev needs and one button to
+Admin › Computers, with no Live load tab, no layout controls and no ticket or
+session sections in the menu. Detail pages show
 presence above the layout and do not link the computer card to itself. Failed
 reads use one retry notice and neutral marks, independently of cached presence.
 
@@ -40,8 +42,9 @@ and failures leave loading and show their existing status or retry action.
 All production values come from the signed on-demand monitor contract. Hostnames,
 addresses, core/load readings and GPU memory are optional for older installations.
 The visible fleet requests each listed computer independently. Hidden documents,
-covered layers and the phone's navigation-only root do not renew demand. Returning
-from a computer to the visible desktop fleet keeps that fleet's readings active.
+covered layers, the phone's navigation-only root, the Work home and the Capacity
+tab do not renew demand. Returning from a computer to Machines › Live load keeps
+that fleet's readings active.
 Network errors can retain a stale reading; authoritative 401/403/404 responses
 immediately retire it. Cached computer names never grant monitor access.
 
@@ -75,11 +78,11 @@ The public executor has its own Node 22 Turbo gate described in its guide.
 Run `pnpm --filter @nessie/admin test:e2e:computer-dashboard` locally and headless.
 The first-time doorway and Failing CI's connect state have their own journey,
 `pnpm --filter @nessie/admin test:e2e:setup-doorway`: it checks the page type,
-the one named button, the guide link and where the button lands, at 1280 and
-390 px. Set `SETUP_DOORWAY_EVIDENCE_DIR` to keep its pictures outside the checkout.
-It clicks the actual menu doorway, selects all layouts at 1280/390/1920, verifies
+the one named button, the guide link and where the button lands, on Work and
+on Machines, at 1280 and 390 px. Set `SETUP_DOORWAY_EVIDENCE_DIR` to keep its pictures outside the checkout.
+It opens Live load through the actual Machines row and tab, selects all layouts at 1280/390/1920, verifies
 side placement, account deduplication, selected-computer scope and process
-memory, reload persistence, covered-screen silence, phone-root silence,
+memory, reload persistence, covered-screen silence, phone-root and Work-home silence,
 access-denial retirement and retry. The fixture covers first-time, stale, offline,
 unavailable, signed-out and private-account states. Evidence goes outside the
 checkout under `~/.nessie/testing/computers-dashboard/after`, overridable with

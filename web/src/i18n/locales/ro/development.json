@@ -1,47 +1,48 @@
 {
-  "intro": "Echipele de software pierd zile întregi în spațiul dintre un plan și codul care funcționează: transformarea planului în tichete, configurarea fiecărei sarcini și așteptarea unui asistent de programare care s-a oprit acum două ore ca să pună o întrebare pe care nu a văzut-o nimeni. În Nessie, un agent pe care îl numiți CTO scrie tichetele, le lucrează pe propriile dvs. computere cu Claude Code sau Codex, iar fiecare întrebare pe care o pune ajunge la dumneavoastră, oriunde ați fi.",
+  "intro": "Echipele de software pierd zile întregi în spațiul dintre un plan și codul care funcționează: transformarea planului în tichete, configurarea fiecărei sarcini și așteptarea unui asistent de programare care s-a oprit acum două ore ca să pună o întrebare pe care nu a văzut-o nimeni. În Nessie, un agent pe care îl numiți CTO scrie tichetele și le dezvoltă pe mașinile dumneavoastră, iar Dev arată fiecare tichet în dezvoltare, cu cele care vă așteaptă la început.",
   "plan": {
     "title": "CTO transformă un plan în tichete",
     "text": "Spuneți CTO ce doriți construit, în conversația lui sau în canalul proiectului. Vă întreabă ce trebuie să știe, apoi scrie tichetele pe panoul proiectului — descrieri, liste de verificare, etichete și coloana potrivită — pe care le citiți înainte să înceapă ceva. Dacă are permisiunea project operator, configurează împreună cu dumneavoastră și panouri noi, coloane și fluxuri de lucru pentru tichete, cu exact drepturile dumneavoastră și nimic în plus."
   },
   "machines": {
     "title": "Tichetele merg pe propriile dvs. mașini",
-    "text": "Lucrul începe când spuneți dumneavoastră. Atribuiți un tichet CTO sau mutați-l în coloana de la care preia fluxul său de lucru, iar acesta deschide Claude Code, Codex sau alt instrument instalat pe unul dintre computerele pe care le poate folosi: Mac-ul de build din birou, o mașină Linux, propriul dvs. laptop. Lucrează în depozitul dvs. cu instrumentele și autentificările acelui computer, urmează fluxul de lucru scris împreună cu Project Manager și mută tichetul mai departe când termină.",
+    "text": "Lucrul începe când spuneți dumneavoastră. Atribuiți un tichet CTO sau mutați-l în coloana din care îl preia fluxul lui de lucru, iar el pornește o sesiune de programare pentru acel tichet pe una dintre mașinile dumneavoastră: Mac-ul de compilare din birou, un server Linux sau propriul laptop. Sesiunea rulează în T3 Code, aplicația open source pe care fiecare dezvoltator o instalează și în care se autentifică singur, sau în Nessie Computer, și lucrează în depozitul dumneavoastră cu instrumentele și autentificările acelei mașini. Un tichet poate avea mai multe sesiuni, una care scrie codul și alta care îl revizuiește, iar CTO urmează fluxul de lucru pe care Project Manager l-a scris împreună cu dumneavoastră.",
     "steps": [
       "<strong>Planifică.</strong> Descrieți lucrul; CTO scrie tichetele.",
       "<strong>Atribuie.</strong> Atribuiți un tichet sau îl trageți în coloana de preluare.",
-      "<strong>Construiește.</strong> CTO deschide o sesiune de programare pe un computer pe care îl poate folosi.",
-      "<strong>Răspunde.</strong> Întreabă înainte să ruleze o comandă sau să modifice fișiere; aprobați din Dezvoltare.",
+      "<strong>Construiește.</strong> CTO pornește o sesiune de programare pentru tichet pe o mașină care îl poate prelua.",
+      "<strong>Răspunde.</strong> Când o sesiune are nevoie de aprobare sau are o întrebare, îi răspundeți în T3 Code sau, pentru o sesiune Nessie Computer, în Dev.",
       "<strong>Revizuiește.</strong> Tichetul trece în Revizuire, iar dumneavoastră verificați rezultatul."
     ]
   },
   "dev": {
-    "title": "Fiecare sesiune, în timp real, iar dumneavoastră răspundeți",
-    "text": "Dezvoltare este fereastra spre toate acestea. Listează fiecare sesiune de programare de pe computerele la care aveți acces, cu cele care vă așteaptă primele. Deschideți una ca să vedeți conversația, comenzile și modificările pe măsură ce au loc. Când Claude Code vrea să ruleze o comandă, să modifice fișiere, să pună o întrebare sau are nevoie de o cheie API, cardul este chiar acolo: aprobați-l, refuzați-l, răspundeți sau scrieți ce ar trebui să facă în schimb. O cheie pe care o lipiți ajunge direct la computer și nu apare niciodată în conversație. Primiți o notificare când o sesiune are nevoie de dumneavoastră, se termină sau eșuează, pe desktop sau pe telefon."
+    "title": "Fiecare tichet în dezvoltare și cele care vă așteaptă",
+    "text": "Dev pornește de la tichet, nu de la sesiune. Work listează fiecare tichet în dezvoltare cu etapa, sesiunile care lucrează la el, mașina pe care rulează și pull requestul, cu tichetele care vă așteaptă răspunsul la început. Fiecare tichet spune de ce se află acolo: niciun loc liber pe mașina lui, o sesiune eșuată, verificări care eșuează. Deschideți un tichet pentru a citi, pas cu pas, ce a făcut fiecare sesiune. O sesiune T3 Code se deschide în T3 Code cu un singur buton, iar acolo îi răspundeți și o ghidați, pe desktop, web sau telefon. Sesiunilor pe care le rulează însuși Nessie Computer le răspundeți în Dev, cu o notificare pe desktop sau pe telefon când una are nevoie de dumneavoastră, se termină sau eșuează."
   },
   "computers": {
-    "title": "Nessie Computer: mașina dvs., regulile dvs.",
-    "text": "Nessie Computer este aplicația mică ce transformă un Mac, un PC sau o mașină Linux într-una pe care CTO o poate folosi. Se conectează spre Nessie, deci nimic nu pătrunde în rețeaua dvs., iar tot ce permite se decide chiar pe computer.",
+    "title": "Mașinile dumneavoastră, regulile dumneavoastră",
+    "text": "Pagina Machines din Dev arată unde poate merge lucrul acum: mașini ale echipei păstrate pentru lucrul ei, computerele dumneavoastră și computere partajate cu dumneavoastră, fiecare cu sesiunile în uz, încărcarea și motivul pentru care nu preia lucru. Nessie Computer, mica aplicație care conectează un Mac, un PC sau o mașină Linux la Nessie, se conectează spre exterior, deci nimic nu pătrunde în rețeaua dumneavoastră.",
     "items": [
-      "<strong>Alegeți ce poate atinge.</strong> Dosarele, programele și site-urile web se setează pe computer. Claude Code și Codex pot rula imediat; orice alt program vă întreabă mai întâi.",
-      "<strong>Alegeți cine îl poate folosi.</strong> Păstrați-l pentru dumneavoastră, numiți persoane, partajați-l cu un proiect sau lăsați toată echipa să-l folosească. Activați sau dezactivați fiecare agent.",
-      "<strong>Îl puteți opri în orice moment.</strong> Puneți-l pe pauză pe computer sau opriți-l în Nessie, iar agenții nu mai pornesc nimic nou acolo.",
-      "<strong>Sesiunile pe care le-ați pornit singur apar și ele.</strong> Conversațiile Claude Code și Codex deja deschise pe computer apar în Dezvoltare, iar agenții le pot citi și le pot trimite mesaje dacă le permiteți."
+      "<strong>O limită strictă pe fiecare mașină.</strong> Stabiliți câte sesiuni de programare rulează o mașină simultan. O pornire peste limită este refuzată, orice ar hotărî un agent, deci mașina nu poate fi supraîncărcată.",
+      "<strong>Ore și împrumutul computerelor personale.</strong> Spuneți când preia lucru o mașină, de exemplu doar noaptea și în weekend. Un computer personal preia tichete ale echipei doar cât timp îl împrumută proprietarul, iar lucrul proprietarului are mereu prioritate.",
+      "<strong>Alegeți unde rulează un tichet.</strong> Cereți o platformă sau alegeți o mașină pe pagina tichetului. Agenții pornesc lucrul doar pe o mașină care îl poate prelua; dacă cea aleasă este ocupată, tichetul o așteaptă.",
+      "<strong>Pause all work (Pune pe pauză tot lucrul).</strong> Un singur buton oprește pașii în curs de pe o mașină pentru o oră, până a doua zi dimineață sau până când cineva reia. Sesiunile și dosarele lor sunt păstrate, iar mașina spune cine a pus-o pe pauză și până când.",
+      "<strong>Alegeți ce poate atinge și cine.</strong> Dosarele, programele și site-urile web se setează chiar pe computer. Alegeți ce persoane și agenți îl pot folosi și ce agenți pot pune pe pauză tot lucrul de pe el."
     ]
   },
   "today": {
-    "title": "Ce funcționează azi și ce urmează",
-    "now": "<strong>Azi:</strong> CTO scrie și lucrează tichete, fluxuri de lucru pentru tichete configurate cu Project Manager, sesiuni de programare pe computere Mac, Windows și Linux, răspunsuri la aprobări, întrebări și secrete, partajarea computerelor și punerea lor pe pauză. Fiecare sesiune poate fi urmărită și căreia i se poate răspunde din pagina computerului, în Admin › Computere.",
-    "coming": "<strong>Urmează:</strong> Dezvoltare ca secțiune separată în bara laterală ajunge la echipe pe etape și nu se află încă în contul tuturor. Până ajunge la al dumneavoastră, aceeași pagină de sesiune se deschide din Admin › Computere. CTO este un agent pe care îl creați și îl descrieți singur; nu există încă unul gata făcut."
+    "title": "Ce funcționează azi și ce încă nu",
+    "now": "<strong>Astăzi:</strong> CTO scrie și lucrează tichetele, fluxurile de lucru pentru tichete se configurează cu Project Manager, Dev are paginile Work, de tichet și Machines, sesiunile de programare trec prin T3 Code și Nessie Computer pe Mac, Windows și Linux, există limite de sesiuni, ore, împrumut, alegerea locului unde rulează un tichet și Pause all work.",
+    "coming": "<strong>Încă nu:</strong> o mașină care eliberează un loc nu își ia singură următorul tichet în așteptare; CTO pornește lucrul când se uită din nou la tichet. Nessie nu arată consumul sau costurile din T3 Code. CTO este un agent pe care îl creați și îl descrieți singur; nu există încă unul gata făcut."
   },
   "start": {
     "title": "Începeți",
-    "text": "Instalați Nessie Computer pe mașina pe care trebuie să ruleze lucrul, creați-vă CTO și configurați fluxul de lucru al panoului. <guide>Ghidul de dezvoltare</guide> parcurge fiecare pas, iar <setup>Configurarea Nessie Computer</setup> acoperă instalarea.",
+    "text": "Instalați Nessie Computer pe mașina pe care trebuie să ruleze lucrul, conectați T3 Code dacă îl folosesc dezvoltatorii dumneavoastră, creați-vă CTO-ul și configurați fluxul de lucru al panoului. <guide>Ghidul de dezvoltare</guide> parcurge fiecare pas, <dev>Dev</dev> explică Work, Machines și T3 Code, iar <setup>Configurarea Nessie Computer</setup> acoperă instalarea.",
     "cta": "Solicitați o invitație"
   },
   "figure": {
-    "alt": "O sesiune de programare în secțiunea Dezvoltare a Nessie: Claude Code de pe un Mac de build cere să ruleze testele proiectului, cu butoane pentru aprobare sau refuz.",
-    "caption": "Claude Code întreabă înainte să ruleze o comandă. Proprietarul răspunde din Dezvoltare."
+    "alt": "Pagina Work din Dev: o listă de tichete cu etapa, agentul și sesiunile care lucrează la ele, mașina și pull requestul. Două tichete de sus vă așteaptă.",
+    "caption": "Work listează tichetele în dezvoltare, cu cele care vă așteaptă la început."
   },
   "flow": {
     "label": "De la un plan la cod revizuit",
@@ -62,7 +63,7 @@
       },
       {
         "title": "Aprobare",
-        "text": "Răspundeți la întrebările lui din Dev."
+        "text": "Răspundeți la întrebările lui în T3 Code sau în Dev."
       },
       {
         "title": "Revizuire",

@@ -1,6 +1,6 @@
 # On-demand computer readings
 
-The home is Computers → Computer dashboard, with the same monitor scoped to each
+The home is Dev › Machines › Live load, with the same monitor scoped to each
 computer. The computer row opens the existing
 `/dev/computers/:executorId` route; Admin still owns machine configuration.
 
@@ -64,7 +64,7 @@ local retention, idle silence, first history, bounded expiry, reconnect and cade
 CI. It requires a database whose name includes `monitor_demand` and free worktree
 API/admin ports. Its synthetic admitted team/computer uses the actual signed
 heartbeat route, PostgreSQL wake hub and host sampler. It warms a real minute,
-opens the monitor through its computer row at 1280/390 pixels, checks the chart
+opens the monitor through its Dev › Machines row at 1280/390 pixels, checks the chart
 and measured hardware, then checks hidden/covered/Back expiry and recovery.
 Provider probing is disabled in this journey; it does not test installed custody,
 real SSO admission, subscription login, or production deployment.

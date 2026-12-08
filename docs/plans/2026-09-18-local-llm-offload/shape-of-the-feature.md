@@ -40,9 +40,9 @@ Nessie server for local-model inference; the servers do not run one.
 
 Server-side cheap calls stay on the server. The engagement decision
 (`decideAgentEngagement` on the boot-time `modelClient`), embeddings,
-`auto-review`, `send-boundary-judge`, `disclosure-share-judge`, compaction
-notes, memory extraction — none has an owning machine guaranteed awake when a
-channel needs an answer, and three are security boundaries whose failure mode
+`auto-review`, `send-boundary-judge`, compaction notes, memory extraction —
+none has an owning machine guaranteed awake when a channel needs an answer,
+and two are security boundaries whose failure mode
 is "ask a human", which a small model turns into "ask more often". They are not
 candidates. The saving is work that could not be done at all (host-bound
 sources), fewer frontier tokens spent reading (inline), and a watch that costs
@@ -488,8 +488,8 @@ force ordinary chat onto laptops. Default `allowed`.
 | Inline source, local unavailable | the orchestrator reads it itself and says so | n/a |
 | Host-bound source, local unavailable | **no fallback** — failed result; the person is told | **no fallback** — `skipped` + alert |
 
-The security judges (`auto-review`, `send-boundary-judge`,
-`disclosure-share-judge`) never run on the local model: their calls go to the
+The security judges (`auto-review`, `send-boundary-judge`) never run on the
+local model: their calls go to the
 utility model over Ledger, deployment-billed, and the ops surface says so.
 
 ### 2.6 Standing delegations — "watches"

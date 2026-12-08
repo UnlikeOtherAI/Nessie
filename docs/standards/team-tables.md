@@ -294,30 +294,42 @@ Table reads feed the run's `ConsumedSourceSink`
   team-wide Outbox ([source admission](clients-outbox.md#agent-tools)).
 
 A write is gated on what the run has read, before anything changes
-(`assertTableWriteShareable`): everything in the sink, plus what the call's
-own filters read, must be the table's audience's to read. For the team's table
-that is `teamAudienceBeyondTeamReadable` with nothing blocking; for a
-project's table, the same test with that project implied as well. A public
-project of the team, an ordinary public room of the team and a team-readable
-agent block nothing; a protected project's material, a private room and a
-document with narrower readers block. The refusal is `teamAudienceRefusal`'s
-wording: which kind of source stops it, and that a person who may read it can
-add the rows themselves.
-
-A person alone with a shared agent who dictates rows succeeds through the
-existing own-words permit
-([own words](disclosure-boundaries/private-conversation-lineage.md#own-words-what-a-person-alone-with-a-shared-agent-may-export)),
-consumed once against the exact call, as the Outbox tools consume it. No
-second permit exists for tables.
+(`assertTableWriteShareable`), by
+[requester authority](disclosure-boundaries/requester-authority.md), as the
+Outbox is. Everything in the sink, plus what the call reads itself (its
+filters' tables, an import's file), must be the table's audience's to read, or
+the person whose live turn the run serves must be in that audience and able
+to read every other source right now. For the team's table the audience is
+the team (`teamAudienceBeyondTeamReadable`); for a project's table, everyone
+who reads that project, so that project is implied and the person asking must
+read it too. A public project of the team, an ordinary public room of the team
+and a team-readable agent are the team's; a protected project's material, a
+private room and a document with narrower readers need the person asking.
+A person who dictates rows to a shared agent in their own direct conversation
+writes them; who wrote a private conversation does not matter, only whether
+the person asking can read it. A private room the call itself reads (an
+import's file posted there) but the run had not read is an ordinary source
+the person asking must be able to read, for the Personal Assistant too; the
+Personal Assistant's own conversation stays its owner's. A run nobody is
+asking in writes only from the audience's own material. The refusal is
+`teamAudienceRefusal`'s wording: which kind of source stops it, and that a
+person who may read it can add it to the table themselves. Every release and
+refusal is audited as `disclosure.write_release`.
 
 Tests: `worker/src/run/pa-tools/table-tools.test.ts` (a run that read only
 team or public material writes; a protected project's document refuses the
 team's table and is allowed into that project's table; a filter into a
-protected project's table cannot write the team's table; a person alone with
-a shared agent writes a dictated row once; an unattended run carrying a
-private conversation is refused; reads stamp the team or the project; a run
-in a public room of a protected project writes that project's table, and a
-run in a private room of that project is refused with the plain reason),
+protected project's table cannot write the team's table; the gate leaves
+table writes to their handler; an unattended run carrying a private
+conversation is refused, and the Personal Assistant's own is not; reads stamp
+the team or the project; a run in a public room of a protected project writes
+that project's table, and a run in a private room of that project with nobody
+asking is refused with the plain reason), `table-import-source.test.ts` (an
+import's private room the run had not read refuses either table, for the
+Personal Assistant too), `worker/test/db/requester-authority-team-surfaces.test.ts`
+(the person asking releases what they can read into the team's table and
+their project's; a teammate who cannot read it, one outside the project and
+a run nobody's turn is open in are refused),
 `packages/team-data/test/tools-db.test.ts`.
 
 ## No SQL reaches a team database

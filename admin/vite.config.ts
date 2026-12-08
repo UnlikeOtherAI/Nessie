@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { componentIndex } from './vite.component-index'
 import { adminBuildPlugins, sentryDocumentDefines } from './vite.build-plugins'
+import { LOCALE_URLS_VIRTUAL_ID, localeAssets } from './vite.locale-assets'
 
 // Both ports come from the one resolver the `predev` guard and the browser
 // harnesses read, so a worktree that takes its own pair moves the server, the
@@ -58,22 +59,21 @@ const vendorChunk = (id: string): 'vendor' | undefined => {
   return name && VENDOR_PACKAGES.has(name) ? 'vendor' : undefined
 }
 
-// Each language's catalog is its own lazy chunk (src/i18n/catalogs.ts); name
-// it after its language so a network log says which one a browser fetched.
-const LOCALE_CATALOG = /[\\/]i18n[\\/]locales[\\/]([^\\/]+)[\\/]catalog\.ts$/
 const LOCALE_NAMESPACE = /[\\/]i18n[\\/]locales[\\/]([^\\/]+)[\\/]([^\\/]+)\.json$/
-
-type ModuleInfoLookup = { getModuleInfo: (id: string) => { importers: readonly string[] } | null }
+const I18N_RUNTIME = new RegExp(
+  '[\\\\/]src[\\\\/]i18n[\\\\/]'
+  + '(?:i18n|catalogs|locale-catalog-loader\\.browser|languages|namespaces|locale-cookie|interface-languages)'
+  + '\\.(?:ts|json)$',
+)
 
 // A few helpers import an en-GB namespace directly as default copy. Give
-// each shared namespace its own chunk so the catalog can load independently
-// of the shell and a lazy screen loads its copy when needed.
-// scripts/check-bundle-budget.mjs fails the build if a locale chunk imports the entry again.
-const bundleChunk = (id: string, { getModuleInfo }: ModuleInfoLookup): string | undefined => {
+// each shared namespace its own chunk so a lazy screen loads its copy when
+// needed, and keep the startup i18n runtime preloaded outside `entry` so
+// `vendor` holds only third-party packages.
+const bundleChunk = (id: string): string | undefined => {
   const [, locale, namespace] = LOCALE_NAMESPACE.exec(id) ?? []
-  if (namespace && getModuleInfo(id)?.importers.some((importer) => !LOCALE_CATALOG.test(importer))) {
-    return `i18n-${locale}-${namespace}`
-  }
+  if (locale && namespace) return `i18n-${locale}-${namespace}`
+  if (id === `\0${LOCALE_URLS_VIRTUAL_ID}` || I18N_RUNTIME.test(id)) return 'i18n-runtime'
   return vendorChunk(id)
 }
 
@@ -95,10 +95,7 @@ const bundleTreeshake = { moduleSideEffects: (id: string): boolean => !DEFINITIO
 
 const bundleOutput = {
   manualChunks: bundleChunk,
-  chunkFileNames: ({ facadeModuleId }: { facadeModuleId: string | null }) => {
-    const locale = facadeModuleId ? LOCALE_CATALOG.exec(facadeModuleId)?.[1] : undefined
-    return `admin-assets/${locale ? `locale-${locale}` : '[name]'}-[hash].js`
-  },
+  chunkFileNames: 'admin-assets/[name]-[hash].js',
 }
 
 // Browser traffic may use the Vite `/api` proxy. An executor runs outside that
@@ -182,7 +179,12 @@ export default defineConfig(({ command, mode }) => {
         ),
       } : {}),
     },
-  plugins: [react(), tailwindcss(), ...(includeUiCatalogFixture ? [componentIndex(resolve(__dirname, 'src'))] : []), ...(command === 'build' ? adminBuildPlugins(env, uploadSourceMaps) : []),
+  plugins: [
+    react(),
+    tailwindcss(),
+    localeAssets(resolve(__dirname)),
+    ...(includeUiCatalogFixture ? [componentIndex(resolve(__dirname, 'src'))] : []),
+    ...(command === 'build' ? adminBuildPlugins(env, uploadSourceMaps) : []),
     ...(includeAttachmentViewerFixture ? [{
     name: 'attachment-workbook-download-fixture',
     configureServer(server: import('vite').ViteDevServer) {

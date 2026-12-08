@@ -118,8 +118,8 @@
       "text": [
         "Demandez à un agent dans n’importe quelle conversation, par exemple « Parcours le tableau Lieux et trouve ceux qui n’ont pas d’e-mail. » Un agent peut lister et décrire des tableaux, les filtrer, les compter et les résumer, en créer, ajouter et modifier des colonnes, et ajouter, modifier et supprimer des lignes. Il peut tenir ses notes de travail dans le tableau, par exemple ce qu’il a vérifié et quand, afin que l’exécution suivante reprenne là où celle-ci s’est arrêtée.",
         "Un agent a besoin que <strong>Tableaux</strong> soit activé dans ses outils : <strong>Agents</strong> → l’agent → <strong>Avancé</strong> → <strong>Accès</strong>. Voir <agents>agents</agents>. Lorsqu’un agent travaille sur un tableau ouvert, une ligne au-dessus de la grille l’indique, avec <strong>Voir ce qui a changé</strong>.",
-        "Un agent ne peut pas copier dans un tableau une information que tous ceux qui peuvent voir le tableau ne sont pas autorisés à lire. Par exemple, il ne peut pas mettre dans un tableau visible par toute l’équipe des lignes issues d’un document d’un projet protégé. Une personne qui peut lire cette source peut ajouter les lignes elle-même.",
-        "Un agent qui travaille dans une conversation publique d'un projet peut écrire dans les tableaux de ce projet. Dans une conversation privée, il ne le peut pas, car tous ceux qui voient le tableau ne peuvent pas lire cette conversation.",
+        "Quand vous demandez quelque chose à un agent, il peut utiliser ce que vous pouvez lire vous-même. Il peut mettre dans un tableau que vous voyez des lignes issues d’un document d’un projet protégé ou d’une conversation privée dont vous faites partie, comme vous pourriez les ajouter vous-même.",
+        "Lors d’une planification ou d’une autre exécution automatique, personne ne le demande, donc l’agent ne met dans un tableau que ce que tous ceux qui voient le tableau sont autorisés à lire.",
         "Les programmes d’IA que vous connectez à Nessie, comme ChatGPT ou Claude, reçoivent les mêmes outils de tableaux via <mcp>le serveur MCP de Nessie</mcp>, avec votre accès."
       ]
     },

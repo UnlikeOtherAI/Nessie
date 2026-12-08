@@ -1,47 +1,48 @@
 {
-  "intro": "Softvérové tímy strácajú celé dni v medzere medzi plánom a funkčným kódom: premieňanie plánu na tikety, nastavovanie každej úlohy a čakanie na programátorského asistenta, ktorý sa pred dvomi hodinami zastavil, aby položil jednu otázku, ktorú nikto nevidel. V Nessie agent, ktorého voláte CTO, píše tikety, pracuje na nich na vašich vlastných počítačoch s Claude Code alebo Codexom a každá otázka, ktorú položí, sa dostane k vám, kdekoľvek ste.",
+  "intro": "Softvérové tímy strácajú celé dni v medzere medzi plánom a fungujúcim kódom: premieňaním plánu na tikety, prípravou každej úlohy a čakaním na programátorského asistenta, ktorý sa pred dvoma hodinami zastavil s otázkou, ktorú nikto nevidel. V Nessie agent, ktorého nazvete CTO, napíše tikety a vyvíja ich na vašich vlastných strojoch a Dev ukazuje každý vyvíjaný tiket, ako prvé tie, ktoré potrebujú vás.",
   "plan": {
     "title": "CTO premení plán na tikety",
     "text": "Povedzte CTO, čo chcete vytvoriť, vo svojej konverzácii alebo v kanáli projektu. Pýta sa, čo potrebuje vedieť, a potom na vašej nástenke projektu napíše tikety — popisy, kontrolné zoznamy, štítky a správny stĺpec —, aby ste si ich mohli prečítať, skôr než sa čokoľvek začne. Ak má oprávnenie projektového operátora, nastaví s vami aj nové nástenky, stĺpce a pracovné postupy tiketov, s presne vašimi právami a nič viac."
   },
   "machines": {
     "title": "Tikety smerujú na vaše vlastné počítače",
-    "text": "Práca sa začne, keď poviete. Priraďte tiket CTO alebo ho presuňte do stĺpca, z ktorého ho jeho pracovný postup preberá, a CTO otvorí Claude Code, Codex alebo iný nainštalovaný nástroj na jednom z počítačov, ktoré smie používať: stavebný Mac v kancelárii, počítač s Linuxom, váš vlastný notebook. Pracuje vo vašom repozitári s nástrojmi a prihláseniami daného počítača, dodržiava pracovný postup, ktorý s vami napísal Projektový manažér, a keď skončí, posunie tiket ďalej.",
+    "text": "Práca sa začne, keď poviete. Priraďte tiket CTO alebo ho presuňte do stĺpca, z ktorého ho jeho pracovný postup preberá, a CTO preň spustí programátorskú reláciu na jednom z vašich strojov: na zostavovacom Macu v kancelárii, počítači s Linuxom alebo vašom vlastnom notebooku. Relácia beží v T3 Code, aplikácii s otvoreným zdrojovým kódom, ktorú si každý vývojár sám nainštaluje a prihlási sa do nej, alebo v Nessie Computer, a pracuje vo vašom repozitári s nástrojmi a prihláseniami daného stroja. Tiket môže mať viac relácií, jedna píše kód a druhá ho kontroluje, a CTO dodržiava pracovný postup, ktorý s vami napísal Projektový manažér.",
     "steps": [
       "<strong>Plán.</strong> Opíšete prácu; CTO napíše tikety.",
       "<strong>Priradiť.</strong> Priradíte tiket alebo ho presuniete do stĺpca prevzatia.",
-      "<strong>Zostaviť.</strong> CTO otvorí programátorskú reláciu na počítači, ktorý smie používať.",
-      "<strong>Odpovedať.</strong> Pred spustením príkazu alebo zmenou súborov sa opýta; schválite to z Dev.",
+      "<strong>Zostavenie.</strong> CTO spustí pre tiket programátorskú reláciu na stroji, ktorý ho môže prijať.",
+      "<strong>Odpoveď.</strong> Keď relácia potrebuje schválenie alebo má otázku, odpoviete jej v T3 Code, pri relácii Nessie Computer v sekcii Dev.",
       "<strong>Skontrolovať.</strong> Tiket sa presunie do Kontroly a vy skontrolujete výsledok."
     ]
   },
   "dev": {
-    "title": "Každá relácia živo a odpovedáte na ňu vy",
-    "text": "Dev je okno na všetko z toho. Vypisuje každú programátorskú reláciu na počítačoch, ku ktorým máte prístup, a tie, ktoré čakajú na vás, sú prvé. Otvorte jednu a uvidíte konverzáciu, príkazy a zmeny, ako sa dejú. Keď Claude Code chce spustiť príkaz, zmeniť súbory, položiť otázku alebo potrebuje API kľúč, karta je hneď tu: schváľte ju, odmietnite, odpovedzte na ňu alebo napíšte, čo má urobiť namiesto toho. Kľúč, ktorý vložíte, ide priamo na počítač a nikdy do konverzácie. Dostanete upozornenie, keď relácia potrebuje vás, skončí alebo zlyhá, na ploche alebo v telefóne."
+    "title": "Každý vyvíjaný tiket a tie, ktoré potrebujú vás",
+    "text": "Dev vychádza z tiketu, nie z relácie. Práca uvádza každý vyvíjaný tiket s jeho fázou, reláciami, ktoré na ňom pracujú, strojom, na ktorom bežia, a jeho pull requestom, ako prvé tikety čakajúce na vašu odpoveď. Každý tiket hovorí, prečo je tam, kde je: na jeho stroji nie je voľné miesto, relácia zlyhala, kontroly zlyhávajú. Otvorte tiket a krok za krokom si prečítajte, čo urobila každá relácia. Relácia T3 Code sa jedným tlačidlom otvorí v T3 Code a tam jej odpovedáte a usmerňujete ju, na počítači, webe alebo telefóne. Na relácie, ktoré spúšťa sám Nessie Computer, sa odpovedá v sekcii Dev a na počítač alebo telefón príde upozornenie, keď vás niektorá potrebuje, skončí alebo zlyhá."
   },
   "computers": {
-    "title": "Nessie Computer: váš počítač, vaše pravidlá",
-    "text": "Nessie Computer je malá aplikácia, ktorá premení Mac, PC alebo počítač s Linuxom na taký, s ktorým môže CTO pracovať. Pripája sa smerom von k Nessie, takže nič nezasahuje do vašej siete, a všetko, čo povolí, rozhoduje samotný počítač.",
+    "title": "Vaše stroje, vaše pravidlá",
+    "text": "Stránka Stroje v sekcii Dev ukazuje, kam môže práca ísť práve teraz: tímové stroje vyhradené pre prácu tímu, vaše vlastné počítače a počítače zdieľané s vami, každý s obsadenými reláciami, zaťažením a dôvodom, prečo neprijíma prácu. Nessie Computer, malá aplikácia, ktorá pripája Mac, PC alebo linuxový stroj k Nessie, sa pripája smerom von, takže nič nevstupuje do vašej siete.",
     "items": [
-      "<strong>Vy rozhodujete, čoho sa smie dotýkať.</strong> Priečinky, programy a webové stránky sa nastavujú na počítači. Claude Code a Codex môžu bežať hneď; každý iný program sa najprv opýta vás.",
-      "<strong>Vy rozhodujete, kto ho smie používať.</strong> Nechajte ho len pre seba, pomenujte ľudí, zdieľajte ho s projektom alebo nechajte používať celý tím. Každého agenta zapnete alebo vypnete.",
-      "<strong>Kedykoľvek ho môžete zastaviť.</strong> Pozastavte ho na počítači alebo ho vypnite v Nessie a agenti tam nespustia nič nové.",
-      "<strong>Relácie, ktoré ste spustili sami, sa tiež zobrazia.</strong> Konverzácie Claude Code a Codex, ktoré sú už otvorené na počítači, sa objavia v Dev a agenti ich môžu čítať a posielať im správy, ak to povolíte."
+      "<strong>Pevný limit na každom stroji.</strong> Vy určujete, koľko programátorských relácií na stroji beží naraz. Spustenie nad limit sa odmietne, nech sa agent rozhodne akokoľvek, takže stroj sa nedá preťažiť.",
+      "<strong>Hodiny a požičiavanie osobných počítačov.</strong> Povedzte, kedy stroj prijíma prácu, napríklad iba v noci a cez víkendy. Osobný počítač prijíma tímové tikety, iba kým ho vlastník požičiava, a jeho vlastná práca má vždy prednosť.",
+      "<strong>Vy vyberáte, kde tiket beží.</strong> Vyžadujte platformu alebo na stránke tiketu vyberte jeden stroj. Agenti začínajú prácu iba na stroji, ktorý ju môže prijať; ak je vybratý stroj zaneprázdnený, tiket naň čaká.",
+      "<strong>Pozastavenie všetkej práce.</strong> Jedno tlačidlo zastaví bežiace kroky na stroji na hodinu, do ďalšieho rána alebo kým ho niekto neobnoví. Relácie a ich priečinky zostanú a stroj uvádza, kto ho pozastavil a dokedy.",
+      "<strong>Vy vyberáte, čoho sa smie dotýkať a kto.</strong> Priečinky, programy a webové stránky sa nastavujú priamo na počítači. Vyberáte, ktorí ľudia a agenti ho smú používať a ktorí agenti na ňom smú pozastaviť všetku prácu."
     ]
   },
   "today": {
-    "title": "Čo funguje dnes a čo prichádza",
-    "now": "<strong>Dnes:</strong> CTO píše a spracúva tikety, pracovné postupy tiketov nastavené s Projektovým manažérom, programátorské relácie na počítačoch s Mac, Windows a Linuxom, odpovedanie na schválenia, otázky a tajomstvá, zdieľanie počítačov a ich pozastavovanie. Každú reláciu možno sledovať a na ňu odpovedať zo stránky počítača v Admin › Počítače.",
-    "coming": "<strong>Prichádza:</strong> Dev ako vlastná sekcia v bočnom paneli sa postupne sprístupňuje tímom a zatiaľ nie je v účte každého. Kým sa dostane k vášmu, rovnaká stránka relácie sa otvorí z Admin › Počítače. CTO je agent, ktorého si vytvoríte a opíšete sami; zatiaľ neexistuje hotový."
+    "title": "Čo funguje dnes a čo ešte nie",
+    "now": "<strong>Dnes:</strong> CTO píše a spracúva tikety, pracovné postupy tiketov nastavené s Projektovým manažérom, stránky Práca, tiket a Stroje v sekcii Dev, programátorské relácie cez T3 Code a Nessie Computer na Mac, Windows a Linuxe, limity relácií, hodiny, požičiavanie, výber, kde tiket beží, a Pozastaviť všetku prácu.",
+    "coming": "<strong>Zatiaľ nie:</strong> stroj, na ktorom sa uvoľní miesto, si sám nevezme ďalší čakajúci tiket; CTO začne pracovať, keď sa na tiket nabudúce pozrie. Nessie nezobrazuje využitie ani náklady z T3 Code. CTO je agent, ktorého si sami vytvoríte a opíšete; hotový zatiaľ nie je."
   },
   "start": {
     "title": "Začnite",
-    "text": "Nainštalujte Nessie Computer na počítač, na ktorom má práca bežať, vytvorte svoje CTO a nastavte pracovný postup svojej nástenky. <guide>Sprievodca vývojom</guide> prejde každý krok a <setup>Nastavenie Nessie Computer</setup> pokrýva inštaláciu.",
+    "text": "Nainštalujte Nessie Computer na stroj, na ktorom má práca bežať, pripojte T3 Code, ak ho vaši vývojári používajú, vytvorte svojho CTO a nastavte pracovný postup svojej nástenky. <guide>Návod na vývoj</guide> prejde každý krok, <dev>Dev</dev> vysvetľuje stránky Práca a Stroje a T3 Code a <setup>Nastavte Nessie Computer</setup> opisuje inštaláciu.",
     "cta": "Požiadať o pozvánku"
   },
   "figure": {
-    "alt": "Programátorská relácia v sekcii Dev v Nessie: Claude Code na stavebnom Macu žiada spustiť testy projektu, s tlačidlami na schválenie alebo odmietnutie.",
-    "caption": "Claude Code sa pred spustením príkazu opýta. Vlastník odpovedá z Dev."
+    "alt": "Stránka Práca v sekcii Dev: zoznam tiketov s ich fázou, agentom a reláciami, ktoré na nich pracujú, strojom a pull requestom. Dva tikety hore potrebujú vás.",
+    "caption": "Práca uvádza vyvíjané tikety a ako prvé tie, ktoré potrebujú vás."
   },
   "flow": {
     "label": "Od plánu po skontrolovaný kód",
@@ -62,7 +63,7 @@
       },
       {
         "title": "Schválenie",
-        "text": "Na jeho otázky odpovedáte v Dev."
+        "text": "Na jeho otázky odpovedáte v T3 Code alebo Dev."
       },
       {
         "title": "Kontrola",

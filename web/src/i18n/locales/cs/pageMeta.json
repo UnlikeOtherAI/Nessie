@@ -52,6 +52,11 @@
       "title": "CRM a všechny zákaznické kanály sdílené s vašimi agenty",
       "summary": "Jedno CRM pro lidi i agenty, s chatem na webu, textovými zprávami, Facebookem, Instagramem, sdílenými schránkami, newslettery a sociálními sítěmi."
     },
+    "teamFinance": {
+      "navLabel": "Finance týmu",
+      "title": "Veďte účetnictví týmu s Nessie Finance",
+      "summary": "Zjistěte, kolik vám zákazník ještě dluží, najděte účtenku k výdaji a zkontrolujte účetní záznamy proti bankovnímu výpisu."
+    },
     "employees": {
       "navLabel": "Digitální zaměstnanci",
       "title": "Digitální zaměstnanci přímo ve vašem softwaru",
@@ -197,11 +202,6 @@
       "title": "Synchronizace dokumentů s počítačem",
       "summary": "Udržujte obousměrně synchronizovanou kopii týmových dokumentů ve složce na vlastním počítači."
     },
-    "teamFinance": {
-      "navLabel": "Finance týmu",
-      "title": "Veďte účetnictví týmu s Nessie Finance",
-      "summary": "Zjistěte, kolik vám zákazník ještě dluží, najděte účtenku k výdaji a zkontrolujte účetní záznamy proti bankovnímu výpisu."
-    },
     "sharedDocuments": {
       "navLabel": "Sdílené dokumenty",
       "title": "Sdílené dokumenty pro spolupráci s agenty",
@@ -210,12 +210,17 @@
     "development": {
       "navLabel": "Vývoj softwaru",
       "title": "Vývoj softwaru s agentem CTO a vlastními počítači",
-      "summary": "Agent připraví úkoly a sestaví je na vašich počítačích pomocí Claude Code nebo Codex. Každou programovací relaci vyřídíte v sekci Dev."
+      "summary": "Agent připraví úkoly a vyvíjí je na vašich vlastních strojích přes T3 Code nebo Nessie Computer a sekce Vývoj sleduje každý úkol, jako první ty, které čekají na vás."
     },
     "developmentGuide": {
       "navLabel": "Vývoj",
       "title": "Vývoj",
-      "summary": "Nastavte agenta CTO, posílejte úkoly na své počítače a sledujte programovací relace v sekci Dev i odpovídejte."
+      "summary": "Nastavte agenta CTO, posílejte úkoly na své počítače a sledujte práci a odpovídejte na ni v sekci Vývoj a v T3 Code."
+    },
+    "devGuide": {
+      "navLabel": "Sekce Vývoj",
+      "title": "Vývoj: tikety, programovací relace a stroje",
+      "summary": "Sledujte tikety, které agenti vyvíjejí, čtěte, co udělala každá programovací relace, a rozhodujte, kde práce běží a kolik jí každý stroj přijme."
     },
     "localAi": {
       "navLabel": "Vaše vlastní modely AI",

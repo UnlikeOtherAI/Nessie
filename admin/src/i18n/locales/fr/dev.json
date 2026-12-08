@@ -497,7 +497,354 @@
   },
   "doorway": {
     "title": "Connectez un ordinateur pour utiliser Dev",
-    "body": "Dev montre le travail de programmation en cours sur vos machines : sessions Claude Code, Codex et terminal, avec la charge de chaque machine et ce qu’il reste de vos forfaits d’IA. Pour apparaître ici, une machine a besoin de Nessie Computer : une petite application que vous installez sur votre Mac, votre PC ou votre machine Linux et que vous connectez à cette équipe.",
+    "body": "Dev montre les tickets que vos agents développent, les sessions de programmation qui y travaillent et les machines sur lesquelles elles s’exécutent. Pour commencer, une machine a besoin de Nessie Computer : une petite application que vous installez sur votre Mac, votre PC ou votre machine Linux et que vous connectez à cette équipe.",
     "guide": "Comment fonctionne Nessie Computer"
+  },
+  "nav": {
+    "needsYou": "Vous attend",
+    "tickets": "Tickets en cours",
+    "ticket": "{{title}}, {{status}}"
+  },
+  "work": {
+    "title": "Travail",
+    "views": "Tickets à afficher",
+    "view": {
+      "open": "En cours",
+      "done": "Terminés"
+    },
+    "columns": {
+      "ticket": "Ticket",
+      "stage": "Étape",
+      "working": "Qui y travaille",
+      "pullRequest": "Demande de fusion"
+    },
+    "sessions_one": "{{count}} session",
+    "sessions_other": "{{count}} sessions",
+    "notStarted": "Pas commencé",
+    "open": "Ouvrir {{key}}",
+    "loading": "Chargement des tickets en développement…",
+    "loadError": "Impossible de charger les tickets en développement.",
+    "empty": {
+      "open": "Aucun ticket n’est en cours de développement. Attribuez un ticket à un agent ou déplacez-le dans une colonne qu’un agent prend en charge pour le voir apparaître ici.",
+      "done": "Aucun ticket n’a encore terminé son développement."
+    },
+    "allSessions": {
+      "title": "Toutes les sessions de programmation",
+      "description": "Toutes les sessions de programmation sur les ordinateurs auxquels vous avez accès, y compris celles lancées sans ticket."
+    }
+  },
+  "workStage": {
+    "waiting": "En attente de démarrage",
+    "working": "En cours",
+    "needs_you": "Vous attend",
+    "review": "En révision",
+    "merge_checks": "Vérifications avant fusion",
+    "paused": "En pause",
+    "blocked": "Bloqué",
+    "done": "Terminé"
+  },
+  "stageReason": {
+    "offline": "Sa machine est hors ligne",
+    "turned_off": "Sa machine est éteinte",
+    "owner_paused": "Sa machine est en pause sur l’ordinateur",
+    "work_paused": "Tout le travail sur sa machine est en pause",
+    "sessions_off": "Les sessions de programmation sont désactivées sur sa machine",
+    "outside_hours": "En dehors des horaires de sa machine",
+    "slots_full": "Aucun créneau libre sur sa machine",
+    "not_lent": "Sa machine n’est pas prêtée à l’équipe",
+    "platform_mismatch": "Aucune machine avec la bonne plateforme",
+    "no_access": "L’agent ne peut utiliser aucune machine",
+    "no_machine": "Aucune machine ne peut le prendre en charge",
+    "hold": "La fusion est en attente",
+    "session_failed": "Une session a échoué",
+    "cancelled": "Annulé",
+    "pending_request": "En attente de la réponse de quelqu’un",
+    "work_failed": "Le travail a échoué",
+    "checks_failed": "Vérifications en échec",
+    "awaiting_delivery": "Fusionnée ; en attente d’être marquée comme terminée",
+    "waiting_machine": "En attente d’une machine",
+    "queued": "En file d’attente",
+    "pinned_elsewhere": "Une autre machine est choisie pour lui"
+  },
+  "admission": {
+    "offline": "Hors ligne",
+    "turned_off": "Éteinte",
+    "owner_paused": "En pause sur l’ordinateur",
+    "work_paused": "Tout le travail en pause",
+    "sessions_off": "Sessions de programmation désactivées",
+    "builds_off": "Builds désactivés",
+    "outside_hours": "En dehors de ses horaires",
+    "slots_full": "Aucun créneau libre",
+    "not_lent": "Non prêtée à l’équipe",
+    "platform_mismatch": "Plateforme incompatible",
+    "no_access": "L’agent ne peut pas l’utiliser",
+    "pinned_elsewhere": "Une autre machine est choisie"
+  },
+  "sessionState": {
+    "starting": "Démarrage",
+    "working": "En cours",
+    "waiting": "En attente d’une réponse",
+    "idle": "Entre deux étapes",
+    "paused": "En pause",
+    "failed": "Échec",
+    "closed": "Fermée",
+    "unknown": "Inconnu"
+  },
+  "sessionWaiting": {
+    "approval": "Attend une validation",
+    "question": "A une question",
+    "secret": "Demande un secret"
+  },
+  "sessionRole": {
+    "implementer": "Session principale",
+    "reviewer": "Session de révision",
+    "helper": "Session d’assistance"
+  },
+  "sessionSource": {
+    "t3": "T3 Code",
+    "native": "Nessie Computer"
+  },
+  "sessionAnswerIn": {
+    "t3": "Répondez-y dans T3 Code.",
+    "native": "Répondez-y dans le programme sur cet ordinateur."
+  },
+  "pull": {
+    "open": "Ouverte",
+    "merged": "Fusionnée",
+    "closed": "Fermée",
+    "checks": {
+      "passing": "Vérifications réussies",
+      "failing": "Vérifications en échec",
+      "pending": "Vérifications en cours"
+    }
+  },
+  "platform": {
+    "macos": "macOS",
+    "windows": "Windows",
+    "linux": "Linux"
+  },
+  "machineKind": {
+    "personal": "Ordinateur personnel",
+    "team": "Machine d’équipe"
+  },
+  "ticket": {
+    "title": "Ticket",
+    "loading": "Chargement du développement de ce ticket…",
+    "loadError": "Impossible de charger le développement de ce ticket.",
+    "openTicket": "Ouvrir le ticket",
+    "openConversation": "Ouvrir la conversation de travail",
+    "openInT3": "Ouvrir dans T3 Code",
+    "openSession": "Ouvrir {{title}}",
+    "workedBy": "Agent : {{name}}",
+    "pullRequest": "Demande de fusion nº {{number}}",
+    "noSessions": "Aucune session de programmation n’a encore démarré pour ce ticket.",
+    "columns": {
+      "session": "Session",
+      "state": "État",
+      "machine": "Machine",
+      "model": "Modèle"
+    },
+    "sessions": {
+      "title": "Qui y travaille",
+      "description": "Chaque ligne correspond à une session de programmation : un agent qui écrit ou révise du code sur une machine. Ouvrez-en une pour lire ce qu’il a fait."
+    },
+    "events": {
+      "title": "Ce qui s’est passé",
+      "none": "Rien ne s’est encore passé.",
+      "kind": {
+        "started": "Travail commencé",
+        "session_started": "Une session a démarré",
+        "session_finished": "Une session a terminé son étape",
+        "session_failed": "Une session a échoué",
+        "session_waiting": "Une session attend une réponse",
+        "review_requested": "Révision demandée",
+        "review_approved": "Révision approuvée",
+        "review_changes": "Des modifications ont été demandées lors de la révision",
+        "pull_request_opened": "Demande de fusion ouverte",
+        "pull_request_merged": "Demande de fusion intégrée",
+        "paused": "En pause",
+        "resumed": "Reprise",
+        "ended": "Travail terminé"
+      }
+    },
+    "answerInT3": "Répondre dans T3 Code",
+    "answerHere": "Répondre",
+    "waiting": {
+      "approval": "« {{title}} » attend votre validation avant de continuer.",
+      "question": "« {{title}} » a une question pour vous avant de continuer.",
+      "secret": "« {{title}} » vous demande un secret avant de continuer."
+    }
+  },
+  "placement": {
+    "title": "Où il s’exécute",
+    "description": "Indiquez la plateforme dont ce ticket a besoin ou choisissez une machine. Un agent commence à travailler uniquement sur une machine qui peut le prendre en charge ; la machine choisie est prioritaire sur la plateforme.",
+    "loading": "Chargement des machines…",
+    "loadError": "Impossible de charger les machines pour ce ticket.",
+    "saveError": "Impossible d’enregistrer ce choix. Réessayez.",
+    "platform": "Plateforme requise",
+    "anyPlatform": "Peu importe la plateforme",
+    "machine": "Exécuter uniquement sur",
+    "agentChooses": "Toute machine pouvant le prendre en charge",
+    "readOnly": "Seules les personnes qui peuvent modifier le tableau de ce ticket peuvent changer où il s’exécute.",
+    "canTakeIt": "Peut le prendre en charge maintenant",
+    "yes": "Oui",
+    "no": "Non",
+    "free": "Dispose d’un créneau libre",
+    "notFree": "Ne peut pas le prendre en charge",
+    "noMachines": "Aucune machine ne peut encore exécuter le travail de ce ticket.",
+    "until": "jusqu’à {{time}}",
+    "chosen": "Choisie"
+  },
+  "log": {
+    "title": "Session de programmation",
+    "loading": "Chargement du déroulement de cette session…",
+    "loadError": "Impossible de charger le journal de cette session.",
+    "readOnly": "Ceci est un enregistrement de la session. Pour y répondre ou en changer le déroulement, ouvrez-la dans T3 Code.",
+    "earlier": "Afficher les éléments précédents",
+    "empty": "Rien n’a encore été dit dans cette session.",
+    "shortened": "Raccourci",
+    "output": "Afficher la sortie",
+    "kind": {
+      "user": "Instruction",
+      "assistant": "Agent",
+      "tool": "Outil"
+    },
+    "tool": {
+      "running": "En cours",
+      "succeeded": "Terminé",
+      "failed": "Échec"
+    }
+  },
+  "machines": {
+    "title": "Machines",
+    "views": "Informations à afficher sur les machines",
+    "view": {
+      "capacity": "Capacité",
+      "monitor": "Charge en direct"
+    },
+    "loading": "Chargement des machines…",
+    "loadError": "Impossible de charger les machines.",
+    "columns": {
+      "machine": "Machine",
+      "sessions": "Sessions de programmation",
+      "builds": "Builds",
+      "load": "Charge"
+    },
+    "inUse": "{{running}} sur {{limit}} utilisés",
+    "takingWork": "Accepte du travail",
+    "buildsOpen": "Disponible",
+    "cpu": "CPU {{percent}} %",
+    "memory": "mémoire {{percent}} %",
+    "noReading": "Aucune mesure",
+    "open": "Ouvrir {{name}}",
+    "group": {
+      "team": {
+        "title": "Machines d’équipe",
+        "description": "Machines réservées au travail de l’équipe. Les tickets y vont en priorité.",
+        "none": "Aucune machine d’équipe pour le moment. Ouvrez l’un de vos ordinateurs et définissez-le comme machine d’équipe dans Disponibilité."
+      },
+      "own": {
+        "title": "Vos ordinateurs",
+        "description": "Votre propre travail y est prioritaire. Ils prennent en charge les tickets de l’équipe uniquement lorsque vous les prêtez."
+      },
+      "shared": {
+        "title": "Partagés avec vous",
+        "description": "Ordinateurs d’autres personnes que vous pouvez utiliser."
+      }
+    }
+  },
+  "t3": {
+    "title": "T3 Code",
+    "description": "T3 Code est l’application qui exécute les sessions de programmation sur l’ordinateur d’un développeur. Chaque développeur s’y connecte avec son propre compte ; connecter T3 Code ici permet aux agents de lancer des sessions pour des tickets, qui apparaissent aussi dans les applications de T3 Code.",
+    "connect": "Connecter T3 Code",
+    "loading": "Chargement des connexions T3 Code…",
+    "loadError": "Impossible de charger les connexions T3 Code.",
+    "saveError": "Impossible d’enregistrer cette modification. Réessayez.",
+    "none": "T3 Code n’est pas encore connecté.",
+    "unregistered": "{{name}} est connecté, mais Dev ne l’utilise pas encore.",
+    "useForDev": "Utiliser pour Dev",
+    "columns": {
+      "environment": "T3 Code sur",
+      "state": "Connexion",
+      "runsOn": "S’exécute sur"
+    },
+    "runsOnFor": "Ordinateur sur lequel {{name}} s’exécute",
+    "notSet": "Non défini",
+    "agents": "Agents autorisés à l’utiliser : {{names}}",
+    "noAgents": "Aucun agent ne peut encore l’utiliser. Son propriétaire accorde cet accès dans Admin › Applications et connexions.",
+    "state": {
+      "connected": "Connecté",
+      "unreachable": "Ne répond pas",
+      "signed_out": "Déconnecté"
+    },
+    "remedy": {
+      "unreachable": "Vérifiez que T3 Code est en cours d’exécution sur cette machine.",
+      "signed_out": "Reconnectez-le."
+    }
+  },
+  "availability": {
+    "tab": "Disponibilité",
+    "readOnly": "Seule la personne qui a connecté cet ordinateur, ou une personne qui le gère, peut modifier ces réglages.",
+    "invalid": "L’heure de fin de chaque jour doit être postérieure à son heure de début. La modification est enregistrée dès que c’est le cas.",
+    "saveError": "Impossible d’enregistrer cette modification. Réessayez.",
+    "when": "Horaires",
+    "hours": {
+      "any": "À tout moment",
+      "within": "Uniquement pendant ces horaires",
+      "outside": "En dehors de ces horaires"
+    },
+    "from": "{{day}} de",
+    "until": "{{day}} jusqu’à",
+    "zone": "Fuseau horaire",
+    "dayOff": {
+      "within": "Indisponible",
+      "outside": "Utilisable toute la journée"
+    },
+    "kind": {
+      "title": "Type de machine",
+      "description": "Cela détermine quel travail est prioritaire sur cette machine.",
+      "personal": {
+        "label": "Un ordinateur personnel",
+        "hint": "Le travail de son propriétaire est prioritaire. Il prend en charge les tickets de l’équipe uniquement lorsqu’il est prêté."
+      },
+      "team": {
+        "label": "Une machine d’équipe",
+        "hint": "Réservée au travail de l’équipe. Les tickets y vont en priorité."
+      }
+    },
+    "sessions": {
+      "title": "Sessions de programmation",
+      "description": "Détermine si les agents peuvent écrire et réviser du code ici, et quand. À la fin des horaires, rien de nouveau ne démarre ; le travail déjà en cours se termine. Mettre tout le travail en pause l’arrête immédiatement.",
+      "switch": "Les agents peuvent travailler sur des tickets ici"
+    },
+    "builds": {
+      "title": "Builds",
+      "description": "Détermine si les builds et les tests de l’équipe peuvent s’exécuter ici, et quand.",
+      "switch": "Les builds peuvent s’exécuter sur cette machine"
+    },
+    "limit": {
+      "title": "Exécutions simultanées",
+      "description": "Le nombre maximal de sessions de programmation pouvant s’exécuter ici simultanément, sessions d’assistance comprises. Tout démarrage au-delà de ce nombre est refusé, afin de ne pas surcharger la machine.",
+      "label": "Sessions simultanées"
+    },
+    "lend": {
+      "label": "Prêter à l’équipe",
+      "hint": "Les tickets de l’équipe peuvent s’exécuter ici pendant les horaires ci-dessus. Cela ne bloque jamais votre propre travail."
+    }
+  },
+  "pauseAll": {
+    "action": "Mettre tout le travail en pause",
+    "hour": "Pendant 1 heure",
+    "tomorrow": "Jusqu’à demain à 08:00",
+    "manual": "Jusqu’à ce que je le reprenne",
+    "note": "Les étapes en cours s’arrêtent. Les sessions et leurs dossiers sont conservés.",
+    "pill": "En pause",
+    "kept": "Les étapes en cours ont été arrêtées ; les sessions et leurs dossiers sont conservés.",
+    "resume": "Reprendre le travail",
+    "failed": "La demande n’a pas abouti. Réessayez.",
+    "byUntil": "{{name}} a mis tout le travail en pause sur cette machine jusqu’au {{time}}.",
+    "byOpen": "{{name}} a mis tout le travail en pause sur cette machine jusqu’à ce que quelqu’un le reprenne.",
+    "onUntil": "Tout le travail sur cette machine est en pause jusqu’au {{time}}.",
+    "onOpen": "Tout le travail sur cette machine est en pause jusqu’à ce que quelqu’un le reprenne."
   }
 }

@@ -1,6 +1,6 @@
 # Enable Clients lifecycle queues for a team
 
-Teams present at upgrade use the legacy queues until reconciliation and verification are complete. New teams start with lifecycle queues enabled because their first message passes through the new receipt and relationship triggers. Run the worker command against the team's database with its usual `DATABASE_URL`. The checkpoint, the relationship attachments and the receipt updates commit together for each batch.
+Teams present at upgrade use the legacy queues until reconciliation and verification are complete. New teams start with lifecycle queues enabled because their first message passes through the new receipt and relationship triggers. In every team, a conversation opened by an Outbox send after the upgrade stays out of the Inbox until the customer replies ([what the Inbox lists](../standards/clients-conversations.md#what-the-inbox-lists)); reconciliation also marks unanswered sends from before the upgrade. Run the worker command against the team's database with its usual `DATABASE_URL`. The checkpoint, the relationship attachments and the receipt updates commit together for each batch.
 
 ```sh
 pnpm --filter @nessie/worker clients:lifecycle-rollout status --team-id "$team"

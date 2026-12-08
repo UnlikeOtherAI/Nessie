@@ -285,7 +285,8 @@
       "Pour Apple Messages for Business, ouvrez la conversation du client et rédigez une réponse. Préparez-la dans la boîte d’envoi pour qu’un collègue puisse la relire avant l’envoi."
     ],
     "after": [
-      "Un message qui n’appelle aucune réponse, comme un remerciement, peut être marqué <strong>Aucune réponse nécessaire</strong> depuis son menu : la conversation ne compte alors plus comme en attente."
+      "Un message qui n’appelle aucune réponse, comme un remerciement, peut être marqué <strong>Aucune réponse nécessaire</strong> depuis son menu : la conversation ne compte alors plus comme en attente.",
+      "Un premier message envoyé depuis la <strong>Boîte d’envoi</strong> attend dans <strong>Boîte d’envoi</strong> › <strong>Envoyés</strong> ; dès que le client répond, la conversation apparaît dans la <strong>Boîte de réception</strong>."
     ],
     "figure": {
       "alt": "Une conversation Facebook dans la boîte de réception Clients après Prendre le relais, avec Reprendre les réponses automatiques au-dessus des messages et la zone de réponse en dessous.",

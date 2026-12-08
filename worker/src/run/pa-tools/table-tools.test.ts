@@ -5,12 +5,11 @@ import { INTERNAL_EVENTS, TABLE_TOOL_IDS, TABLE_WRITE_TOOL_IDS, parseOrganizatio
 import type { TableAudience } from '@nessie/team-data/tools'
 
 import { clientsReplyRunHolds, websiteChatRunHolds } from '../execute/clients-reply-setup.js'
-import { authorizeCrmWriteDisclosure } from '../execute/crm-write-disclosure.js'
 import { createConsumedSourceSink, type ConsumedSourceSink } from '../execute/disclosure-basis.js'
 import { conversationTurnLineage } from '../execute/private-conversation-lineage.js'
 import { withheldForInternalEvent } from '../execute/internal-event-run-setup.js'
 import { resolveWithheldRunToolIds } from '../execute/run-tool-admission.js'
-import { blocksPrivateConversationWrite, ownWordsExportTool } from '../execute/private-conversation-write-gate.js'
+import { blocksPrivateConversationWrite } from '../execute/private-conversation-write-gate.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { assertTableWriteShareable, stampTableReads } from './table-disclosure.js'
 import { tableViewerForRun } from './table-viewer.js'
@@ -19,7 +18,9 @@ import { tableViewerForRun } from './table-viewer.js'
  * What a table tool's run may read and where it may write
  * (docs/plans/2026-11-17-team-databases/access-and-agents.md → "Disclosure"):
  * the four checks the plan names, the stamps, the run's viewer, and the wakes
- * that hold none of the tools.
+ * that hold none of the tools. What a live person asking may release into a
+ * table reads the store and is proven against Postgres
+ * (worker/test/db/requester-authority-team-surfaces.test.ts).
  */
 
 const ORG = '11111111-1111-4111-8111-111111111111'
@@ -74,8 +75,7 @@ const asRun = (context: Context) => ({ ...context, agent: { agentKind: 'shared' 
 const TEAM_TABLE: TableAudience = { scopeType: 'team', scopeId: TEAM }
 const BIDS_TABLE: TableAudience = { scopeType: 'project', scopeId: BIDS }
 const ROW = { table: 'venues', mode: 'insert', rows: [{ values: { name: 'Hospoda U Kocoura' } }] }
-const write = (context: Context, audience = TEAM_TABLE) =>
-  assertTableWriteShareable(context, { toolName: 'table_rows_write', args: ROW }, audience)
+const write = (context: Context, audience = TEAM_TABLE) => assertTableWriteShareable(context, 'table_rows_write', audience)
 
 test('a run that read only the team’s or public material writes the team’s table', async () => {
   await write(runContext({ sources: (sink) => {
@@ -101,55 +101,39 @@ test('a protected project’s document refuses the team’s table and is allowed
 })
 
 test('a call whose filter looks into a protected project’s table cannot write the team’s table', async () => {
-  await assert.rejects(assertTableWriteShareable(runContext(), { toolName: 'table_rows_write', args: ROW },
-    TEAM_TABLE, { scopes: [BIDS_TABLE] }), /not open to the whole team/u)
+  await assert.rejects(assertTableWriteShareable(runContext(), 'table_rows_write', TEAM_TABLE, [BIDS_TABLE]),
+    /not open to the whole team/u)
 })
 
-const dictation = (authors: string[]) => {
-  const context = runContext({ live: true, sources: (sink) => {
-    for (const author of authors) sink.addPrivateConversationSource({ sourceAuthorUserId: author, sourceChannelId: DM })
-    sink.openRequestedReads({ userId: ALICE, messageId: MESSAGE, scopeKeys: new Set() })
-  } })
-  const prisma = {
-    agent: { findUnique: async () => ({ agentKind: 'shared' }) },
-    message: { findFirst: async () => ({ role: 'user', userId: ALICE, agentId: null, onBehalfOfUserId: null,
-      metadata: null, content: 'Přidej do tabulky hospodu U Kocoura, prosím.', deletedAt: null }) },
-    run: { findFirst: async () => ({ id: RUN, agentId: AGENT, threadId: THREAD, triggerMessageId: MESSAGE }) },
+test('the gate leaves table writes to their handler, whoever wrote the private sources', () => {
+  for (const authors of [[ALICE], [ALICE, BOB]]) {
+    const context = runContext({ live: true, sources: (sink) => {
+      for (const author of authors) {
+        sink.addPrivateConversationSource({ sourceAuthorUserId: author, sourceChannelId: DM })
+      }
+      sink.openRequestedReads({ userId: ALICE, messageId: MESSAGE, scopeKeys: new Set() })
+    } })
+    for (const tool of TABLE_WRITE_TOOL_IDS) {
+      assert.equal(blocksPrivateConversationWrite({ context: asRun(context), isExternal: false,
+        requesterUserId: ALICE, toolName: tool, args: ROW }), false, tool)
+    }
+    assert.equal(blocksPrivateConversationWrite({ context: asRun(context), isExternal: false,
+      requesterUserId: ALICE, toolName: 'table_import', args: { start: true } }), false, 'an import start')
   }
-  const mint = () => authorizeCrmWriteDisclosure({ prisma: prisma as never, actorContext: context.actorContext,
-    agentId: AGENT, runId: RUN, threadId: THREAD, messageId: MESSAGE, channelId: DM, organizationId: ORG,
-    teamId: TEAM, toolCallId: 'call-1', toolName: 'table_rows_write', args: ROW, sources: context.consumedSources,
-    liveRequester: true, parentAgentId: null, assertSourcesCurrent: async () => undefined,
-    runUtility: async () => '{"write":true}' })
-  return { context, mint }
-}
-
-test('a person alone with a shared agent who dictates a row writes it, on their exact request once', async () => {
-  for (const tool of TABLE_WRITE_TOOL_IDS) assert.equal(ownWordsExportTool(tool), true, `${tool} is an own-words write`)
-  const own = dictation([ALICE])
-  assert.equal(blocksPrivateConversationWrite({ context: asRun(own.context), isExternal: false,
-    requesterUserId: ALICE, toolName: 'table_rows_write', args: ROW }), false, 'the gate lets their own words through')
-  await assert.rejects(write(own.context), /A person in that conversation can add the rows themselves\./u,
-    'without the permit their own words stay out')
-  const admission = await own.mint()
-  assert.equal(admission.status, 'authorized')
-  if (admission.status !== 'authorized') return
-  const permitted = { ...own.context, crmWriteDisclosurePermit: admission.permit } as Context
-  await write(permitted)
-  await assert.rejects(write(permitted), /can add the rows themselves/u, 'the permit is spent')
-
-  const shared = dictation([ALICE, BOB])
-  assert.equal((await shared.mint()).status, 'denied', 'another author’s words get no permit')
 })
 
-test('an unattended run carrying a private conversation is refused', async () => {
+test('an unattended run carrying a private conversation is refused by the table', async () => {
   const unattended = runContext({ sources: (sink) =>
     sink.addPrivateConversationSource({ sourceAuthorUserId: ALICE, sourceChannelId: DM }) })
-  assert.equal(blocksPrivateConversationWrite({ context: asRun(unattended), isExternal: false,
-    requesterUserId: null, toolName: 'table_create', args: {} }), true)
-  await assert.rejects(write(unattended), /can add the rows themselves/u)
+  await assert.rejects(write(unattended), (error: Error) => {
+    assert.match(error.message, /This run read a conversation not every member of the team may read\./u)
+    assert.match(error.message, /A person who may read that source can add it to the table themselves\./u)
+    return true
+  })
   await assert.rejects(write({ ...unattended, consumedSources: undefined } as unknown as Context),
     /keeps no record of what it read/u)
+  // The Personal Assistant's own conversation stays its owner's to put in a table.
+  await write({ ...unattended, agentKind: 'personal_assistant' } as Context)
 })
 
 test('a read stamps the team for the team’s table and the project for a project’s', () => {
@@ -220,7 +204,7 @@ test('a run in a private room of a protected project is refused with the plain r
     teamReadableAgents: [AGENT] }), BIDS_TABLE), (error: Error) => {
     assert.match(error.message, /This run read a conversation not every member of the team may read\./u)
     assert.match(error.message, /Everyone who reads this table’s project reads this table, so nothing was written\./u)
-    assert.match(error.message, /A person in that conversation can add the rows themselves\./u)
+    assert.match(error.message, /A person who may read that source can add it to the table themselves\./u)
     return true
   })
 })

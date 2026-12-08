@@ -205,12 +205,17 @@
     "development": {
       "navLabel": "Yazılım geliştirme",
       "title": "CTO ajanı ve kendi bilgisayarlarınızla yazılım geliştirme",
-      "summary": "Bir ajan işleri yazar ve Claude Code veya Codex ile bilgisayarlarınızda geliştirir; Dev'den her kodlama oturumunu yanıtlayabilirsiniz."
+      "summary": "Bir ajan görevleri yazar ve T3 Code ya da Nessie Computer ile kendi makinelerinizde geliştirir; Dev her görevi, sizi bekleyenler önde olacak şekilde izler."
     },
     "developmentGuide": {
       "navLabel": "Geliştirme",
       "title": "Geliştirme",
-      "summary": "CTO ajanını kurun, işleri bilgisayarlarınıza gönderin ve Dev'de kodlama oturumlarını izleyip yanıtlayın."
+      "summary": "CTO ajanını kurun, görevleri bilgisayarlarınıza gönderin; işi Dev ve T3 Code’da izleyip yanıtlayın."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: görevler, kodlama oturumları ve makineler",
+      "summary": "Ajanların geliştirdiği görevleri izleyin, her kodlama oturumunun ne yaptığını okuyun ve işin nerede çalışacağına, her makinenin ne kadar alacağına karar verin."
     },
     "localAi": {
       "navLabel": "Kendi yapay zekâ modelleriniz",
