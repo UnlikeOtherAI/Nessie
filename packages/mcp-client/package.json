@@ -15,7 +15,7 @@
     "start:fixture": "tsx test/fixtures/mcp-fixture-server.ts",
     "test": "node --test --import tsx test/**/*.test.ts",
     "test:app-curation": "node --test --test-concurrency=1 --import tsx test/complete-listings.test.ts test/manager.test.ts test/http.test.ts",
-    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json"
+    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json --incremental --tsBuildInfoFile .artifacts/typecheck.tsbuildinfo"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
