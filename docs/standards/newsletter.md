@@ -658,10 +658,9 @@ beside it (`BuilderLayout.tsx`).
   stream reader and the tool rounds both the Agent Designer's sidebar and
   this route run on, and `admin/src/facades/designer/chat-stream.ts` the
   transport both hooks share (`useDesignerChat`,
-  `useNewsletterDesignerChat`). Neither has a copy of its own. The rounds have
-  no count: they end when the model stops calling tools, when the browser has
-  gone, or when three rounds in a row only repeat calls and answers already
-  had (`STALLED_ROUNDS`).
+  `useNewsletterDesignerChat`). The rounds have no count: they end when the
+  model stops calling, the browser has gone, or three rounds in a row only
+  repeat calls and answers already had (`STALLED_ROUNDS`).
 
 ## Paired MCP programs
 
