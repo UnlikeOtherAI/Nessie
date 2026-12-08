@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { BUILTIN_TOOL_DEFINITIONS, SYSTEM_TOOL_DEFINITIONS,
   type InferenceResult, type ProviderToolCall } from '@nessie/runtime'
+import { DEV_THREAD_DISCOVERY_CASE } from './fixtures/dev-thread-discovery.js'
 import { GOOGLE_DRIVE_DISCOVERY_CASE } from './fixtures/google-drive-discovery.js'
 import { HTTP_DISCOVERY_CASE } from './fixtures/web-http-discovery.js'
 import { RUN_UPDATE_DISCOVERY_CASE } from './fixtures/web-run-update-discovery.js'
@@ -31,6 +32,7 @@ test('frozen and supplemental fixtures cover every current catalog group across 
   const members = discoveryMembers()
   const coverage = [
     ...CASES, HTTP_DISCOVERY_CASE, RUN_UPDATE_DISCOVERY_CASE, TABLES_DISCOVERY_CASE, GOOGLE_DRIVE_DISCOVERY_CASE,
+    DEV_THREAD_DISCOVERY_CASE,
   ]
   const cases = new Set(coverage.map(scenario => scenario.capabilityId))
   const callableCategories = new Set(BUILTIN_TOOL_DEFINITIONS.map(tool => tool.category))
@@ -69,13 +71,11 @@ test('frozen and supplemental fixtures cover every current catalog group across 
 })
 
 test('coding-session Access permissions cannot be loaded as callable discovery tools', () => {
-  const grants = SYSTEM_TOOL_DEFINITIONS.filter(tool => tool.category === 'coding-sessions')
-  assert.ok(grants.some(grant => grant.id === 'coding_sessions_read'))
-  assert.ok(grants.some(grant => grant.id === 'coding_sessions_execute'))
   const catalog = discoveryCatalog()
-  for (const grant of grants) {
-    assert.equal(catalog.hasOperation(grant.id), false, grant.id)
-    assert.equal(catalog.execute({ action: 'load', operationIds: [grant.id] }).success, false, grant.id)
+  for (const grantId of ['coding_sessions_read', 'coding_sessions_execute']) {
+    assert.equal(SYSTEM_TOOL_DEFINITIONS.find(tool => tool.id === grantId)?.category, 'coding-sessions')
+    assert.equal(catalog.hasOperation(grantId), false, grantId)
+    assert.equal(catalog.execute({ action: 'load', operationIds: [grantId] }).success, false, grantId)
   }
 })
 
