@@ -24,11 +24,11 @@ const microcredits = (value: unknown): bigint | null => {
   return BigInt(whole!) * 1_000_000n + BigInt(fraction.padEnd(6, '0'))
 }
 
+// The root may sit in another project: delegated work keeps one root budget.
 const sameOrigin = (physical: Origin, root: Origin): boolean =>
   root.runId === root.budgetRunId
   && physical.organizationId === root.organizationId
   && physical.teamId === root.teamId
-  && physical.projectId === root.projectId
   && physical.uoaOrgId === root.uoaOrgId
   && physical.uoaTeamId === root.uoaTeamId
 

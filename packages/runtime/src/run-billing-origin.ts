@@ -23,6 +23,8 @@ export async function loadRunBillingOrigin(
   subject: string,
 ): Promise<Record<string, string>> {
   if (!attribution.runId) return {}
+  // The budget root is the job's first run, wherever its thread lives: a
+  // specialist works under its own project. Team and UOA identity bound it.
   const rows = await prisma.$queryRaw<OriginRow[]>(Prisma.sql`
     SELECT origin.*, root.owner_subject AS root_owner_subject,
       root.admitted_at AS root_admitted_at
@@ -30,7 +32,6 @@ export async function loadRunBillingOrigin(
     LEFT JOIN run_billing_origins AS root ON root.run_id = origin.budget_run_id
       AND root.organization_id = origin.organization_id
       AND root.team_id = origin.team_id
-      AND root.project_id IS NOT DISTINCT FROM origin.project_id
       AND root.uoa_org_id = origin.uoa_org_id
       AND root.uoa_team_id = origin.uoa_team_id
     WHERE origin.run_id = ${attribution.runId}::uuid

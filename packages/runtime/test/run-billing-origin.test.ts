@@ -197,6 +197,124 @@ databaseTest('run billing origin survives replay and binds each child to its adm
   }
 })
 
+databaseTest('a specialist in another project keeps its root proof, never across a team or organisation', async () => {
+  const prisma = new PrismaClient()
+  const suffix = randomUUID()
+  const uoaOrgId = `specialist-org-${suffix}`
+  const uoaTeamId = `specialist-team-${suffix}`
+  const owner = `specialist-owner-${suffix}`
+  const organizationIds: string[] = []
+  const jobIds: string[] = []
+  const createdAt = new Date('2026-12-08T21:09:00.123Z')
+  const childAt = new Date('2026-12-08T21:10:00.456Z')
+  const organization = async () => {
+    const org = await prisma.organization.create({ data: { name: `Specialist ${randomUUID()}` } })
+    organizationIds.push(org.id)
+    return org.id
+  }
+  const team = async (organizationId: string, externalOrgId: string, externalTeamId: string) => {
+    const project = await prisma.project.create({ data: { name: 'Team home', organizationId } })
+    const row = await prisma.team.create({ data: {
+      name: 'Specialist', projectId: project.id, externalOrgId, externalTeamId,
+    } })
+    return { organizationId, id: row.id, externalOrgId, externalTeamId }
+  }
+  type Team = Awaited<ReturnType<typeof team>>
+  // One run in a project of its own, admitted the way every queued run is.
+  const admit = async (scope: Team, at: Date, lineage: Prisma.RunUncheckedUpdateInput = {}) => {
+    const project = await prisma.project.create({
+      data: { name: 'Work', organizationId: scope.organizationId },
+    })
+    const channel = await prisma.channel.create({ data: {
+      label: 'Work', slug: `work-${randomUUID()}`,
+      organizationId: scope.organizationId, projectId: project.id, teamId: scope.id,
+    } })
+    const thread = await prisma.thread.create({ data: { channelId: channel.id } })
+    const agent = await prisma.agent.create({ data: {
+      name: 'Work', organizationId: scope.organizationId, projectId: project.id, teamId: scope.id,
+    } })
+    const run = await prisma.run.create({ data: {
+      ...(lineage as { delegationRootRunId?: string }),
+      agentId: agent.id, threadId: thread.id, status: 'completed', createdAt: at,
+    } })
+    const job = await prisma.$transaction(async tx => {
+      await recordRunAdmission(tx, run.id, false)
+      return tx.queueJob.create({ data: { topic: 'run.execute', status: 'done', payload: {
+        runId: run.id, agentId: agent.id, threadId: thread.id,
+        actorContext: { tenant: { organizationId: scope.organizationId, teamId: scope.id },
+          actor: { actorType: 'agent', actorId: agent.id },
+          actionContext: { uoaIdentity: { subject: owner, organizationId: scope.externalOrgId,
+            teamId: scope.externalTeamId, tokenVersion: 7 } } },
+      } } })
+    })
+    jobIds.push(job.id)
+    return { runId: run.id, projectId: project.id }
+  }
+  const keys = generateKeyPairSync('rsa', { modulusLength: 2048 })
+  const registered: string[] = []
+  const registrar = createNativeScopeRegistrarFromEnv({
+    UOA_BILLING_APP_KEY_NESSIE: `uoa_app_${'a'.repeat(32)}`,
+    UOA_BILLING_ACTOR_PRIVATE_JWK_NESSIE: JSON.stringify(
+      { ...keys.privateKey.export({ format: 'jwk' }), kid: 'specialist-test' }),
+    UOA_BASE_URL: 'https://billing.example',
+    NESSIE_API_PUBLIC_URL: 'https://api.nessie.works',
+  }, {
+    resolveHost: async () => ['1.1.1.1'],
+    fetchImpl: async (_url, init) => {
+      const body = JSON.parse(String(init.body)) as { scope_id: string; created_at: string }
+      registered.push(body.scope_id)
+      return new Response(JSON.stringify({ status: 'registered', scope_type: 'run',
+        scope_id: body.scope_id, created_at: body.created_at }), { status: 201 })
+    },
+  })
+  assert.ok(registrar)
+  try {
+    const home = await team(await organization(), uoaOrgId, uoaTeamId)
+    const root = await admit(home, createdAt)
+    const child = await admit(home, childAt, { delegationRootRunId: root.runId })
+    assert.notEqual(child.projectId, root.projectId)
+    const identity = { subject: owner, organizationId: uoaOrgId, teamId: uoaTeamId, tokenVersion: 7 }
+    const attribution = (scope: Team, run: { runId: string; projectId: string }): LedgerAttribution => ({
+      organizationId: scope.organizationId, teamId: scope.id, projectId: run.projectId,
+      runId: run.runId, actorId: 'specialist',
+      uoaIdentity: { ...identity, organizationId: scope.externalOrgId, teamId: scope.externalTeamId },
+    })
+    const claims = await loadRunBillingOrigin(prisma, attribution(home, child), owner)
+    assert.deepEqual(claims, {
+      run_started_at: childAt.toISOString(), run_owner_sub: owner,
+      budget_run_id: root.runId, budget_run_started_at: createdAt.toISOString(),
+      budget_run_owner_sub: owner,
+    })
+    await registrar(attribution(home, child), identity, claims)
+    assert.deepEqual(registered, [child.runId, root.runId])
+
+    const otherOrg = await organization()
+    const outsiders = [
+      // Same organisation and UOA identity, another selected team.
+      await team(home.organizationId, uoaOrgId, uoaTeamId),
+      // Another organisation carrying the same UOA identifiers.
+      await team(otherOrg, uoaOrgId, uoaTeamId),
+      // Same organisation, another UOA team.
+      await team(home.organizationId, uoaOrgId, `other-${uoaTeamId}`),
+    ]
+    for (const outsider of outsiders) {
+      const foreignRoot = await admit(outsider, createdAt)
+      const stray = await admit(home, childAt, { delegationRootRunId: foreignRoot.runId })
+      const unproven = await loadRunBillingOrigin(prisma, attribution(home, stray), owner)
+      assert.deepEqual(unproven, {
+        run_started_at: childAt.toISOString(), run_owner_sub: owner,
+        budget_run_id: foreignRoot.runId,
+      })
+      await assert.rejects(registrar(attribution(home, stray), identity, unproven),
+        /original root billing ownership proof/)
+    }
+  } finally {
+    await prisma.queueJob.deleteMany({ where: { id: { in: jobIds } } })
+    await prisma.organization.deleteMany({ where: { id: { in: organizationIds } } })
+    await prisma.$disconnect()
+  }
+})
+
 test('uncaptured historical/system work has no invented run birth or owner', async () => {
   let reads = 0
   const prisma = { $queryRaw: async () => { reads += 1; return [] } } as never

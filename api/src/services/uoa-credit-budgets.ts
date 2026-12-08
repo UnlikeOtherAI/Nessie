@@ -111,7 +111,7 @@ export async function putUoaCreditBudget(
         where: { runId: runOrigin.budgetRunId },
       })
     if (!root || root.organizationId !== runOrigin.organizationId
-      || root.teamId !== runOrigin.teamId || root.projectId !== runOrigin.projectId
+      || root.teamId !== runOrigin.teamId
       || root.uoaOrgId !== runOrigin.uoaOrgId || root.uoaTeamId !== runOrigin.uoaTeamId
       || root.budgetRunId !== root.runId) {
       throw new UoaBillingError('UOA_BILLING_CONTEXT_MISMATCH',
