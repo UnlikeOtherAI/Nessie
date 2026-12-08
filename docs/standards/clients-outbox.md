@@ -251,10 +251,10 @@ these tools (`clientsReplyRunHolds`).
 
 **Source admission.** An Outbox item has no disclosure basis: every member of
 its channel's team reads it, and a customer once a person sends it. So
-everything the run read must be the team's to read
-(`teamAudienceBeyondTeamReadable` in `crm-write-disclosure.ts`): the team and
-its organisation are implied, and so is what every member of that team may
-read: a public project, an ordinary public channel (the room most runs work in) and an
+everything the run read must be the team's to read, or released by the person
+asking (below). The team's own material
+(`teamAudienceBeyondTeamReadable` in `crm-write-disclosure.ts`) is the team,
+its organisation, and what every member of that team may read: a public project, an ordinary public channel (the room most runs work in) and an
 agent the whole team can read (`buildTeamReadableAgentWhere`, the scope a run
 carries for its own shared agent)
 ([public means public within the team](team-model.md#the-team-is-the-data-boundary)).
@@ -263,23 +263,22 @@ no `dashboardId`. Dashboard conversations, direct messages and system rooms
 keep their own access boundary regardless of their stored visibility.
 Any other scope — a person's (a client record or next step read as them), a
 protected project's, another team's project, a protected or private
-conversation, a private agent's material, a document's — refuses
-`clients_message_prepare` and `clients_message_revise`, attended or not, for
-every kind of agent, naming the kind of source and saying a person can
-prepare the message with it instead. No permit releases those. A private
-conversation's own words are the one exception: after a shared
-agent read private conversation, `clients_message_prepare` and
-`clients_message_revise` need the exact-request permit: the live person asking
-wrote every private source and the model judged that their message asked for
-exactly these messages. The private-conversation gate refuses the call without
-the first fact, the run authorizer mints the permit, and the handler consumes it
-once against the exact call before anything is written
-(`assertOutboxSourcesShareable`). A second or unknown author, a run nobody is
-live in, or another person's words in the run is refused, and nothing is
-prepared ([own words](disclosure-boundaries/private-conversation-lineage.md#own-words-what-a-person-alone-with-a-shared-agent-may-export)).
+conversation, a private agent's material, a document's — is released by
+[requester authority](disclosure-boundaries/requester-authority.md)
+(`assertOutboxSourcesShareable`, `requester-authority.ts`): the person whose
+own live turn the run serves is a member of the channel's team and can read
+every such source right now, read again at the write with their live
+entitlements. Who wrote a private conversation does not matter: a channel the
+person is in is theirs to read. Otherwise `clients_message_prepare` and
+`clients_message_revise` refuse, naming the kind of source: a run nobody is
+live in (a schedule, a trigger, a delegated child), a person who cannot read
+it, a person outside the team, or an entitlement check that could not answer.
+Nothing is prepared, and every release and refusal is audited as
+`disclosure.write_release`. The Personal Assistant's own conversation stays its
+owner's and needs no release.
 A run whose sources are all the team's prepares, live or not.
-`clients_batch_propose` is held to the same team test, and refuses a shared
-agent's private conversation outright: no permit covers a batch.
+`clients_batch_propose` is still held to the team test alone, and refuses a
+shared agent's private conversation outright.
 
 The Tools switches alone do not grant channel access. Save the shared agent's
 **On request** role on a same-team connected channel first. Run setup projects

@@ -92,6 +92,7 @@
       "Není to správně? <strong>Poslat zpět agentovi…</strong> požádá o přepsání s vaší poznámkou, která se může vztahovat na každou zprávu ze stejného požadavku. <strong>Přeskočit</strong> ji odloží; <strong>Zkontrolovat znovu</strong> ji vrátí zpět.",
       "Chcete-li nastavit agenta, který zkoumá seznam firem a pro každou připraví zprávu, viz <salesAgent>Nastavení obchodního výzkumného agenta</salesAgent>.",
       "K odeslání může číst každý v týmu. Odeslání zprávy vyžaduje člověka, který na jejím kanálu odpovídá. Úpravy, přeskočení a poslání zpět vyžadují totéž, nebo to, že jste agenta o zprávy požádali vy. Ostatní vidí každou zprávu s řádkem <strong>Tyto zprávy můžete číst. Měnit a odesílat je může někdo, kdo na tomto kanálu odpovídá.</strong>",
+      "Když agenta požádáte o zprávy do Odchozích, může použít cokoli, co si sami můžete přečíst, včetně vaší přímé konverzace s ním a dokumentů, které můžete otevřít jen vy. Odchozí může číst každý v týmu, takže zkontrolujte, co zprávy říkají. Při plánovaném nebo jiném automatickém spuštění agent používá jen to, co může přečíst celý tým.",
       "Agent na kanálu čte K odeslání také, ve všech seznamech: co čeká na posouzení, co je naplánováno, co bylo odesláno a co přeskočeno. U odeslané zprávy vidí, zda byla doručena a přečtena a zda zákazník od té doby napsal."
     ],
     "figure": {
