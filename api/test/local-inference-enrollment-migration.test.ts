@@ -28,7 +28,7 @@ dbTest('additive enrollment migration preserves old resources and backfills only
     const before = (await db.query('SELECT * FROM local_inference_resources')).rows
     const inventories = (await db.query('SELECT id, inventory FROM local_inference_hosts ORDER BY id')).rows
     await db.query(await readFile(new URL(
-      '../prisma/migrations/20261110063000_local_inference_organisation_enrollments/migration.sql', import.meta.url), 'utf8'))
+      '../prisma/historical-test-fixtures/20261110063000_local_inference_organisation_enrollments/migration.sql', import.meta.url), 'utf8'))
     assert.deepEqual((await db.query('SELECT * FROM local_inference_resources')).rows, before)
     assert.deepEqual((await db.query('SELECT id, inventory FROM local_inference_hosts ORDER BY id')).rows, inventories)
     const rows = (await db.query('SELECT host_id, resource_id, organization_id, custodian_user_id FROM local_inference_resource_enrollments')).rows

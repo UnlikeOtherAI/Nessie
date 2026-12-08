@@ -44,6 +44,7 @@
       ],
       "items": [
         "Valitse <strong>Push</strong>-kohdassa <strong>Push käytössä</strong> ohjataksesi toimitusta. Valitse <strong>Ilmoita minulle</strong> -kohdassa haluamasi tyypit, kuten <strong>kanavaviestit</strong> tai <strong>maininnat</strong>. Poista käytöstä <strong>Näytä viestin teksti</strong>, jotta viestin teksti ei pääse push-ilmoituksiin. Yksityisviestin ilmoituksessa keskustelun nimi näkyy vain, jos se eroaa lähettäjän nimestä.",
+        "Kun viestin teksti näytetään, yli 20 sanan vastausten ilmoituksissa voi näkyä agentin kirjoittama yksirivinen yhteenveto. Lyhyemmistä vastauksista näytetään viestin teksti.",
         "Ota <strong>Hiljaiset tunnit</strong> käyttöön ja valitse <strong>Aloita</strong>, <strong>Loppu</strong> ja <strong>Aikavyöhyke</strong>, jos haluat hiljaisen aikataulun mukaisen toimituksen.",
         "Voit keskeyttää Nessie-laitteidesi käytön käyttämällä <strong>Tarkennustilaa</strong> → <strong>Keskeytä häiriötekijät</strong>. Se keskeyttää push-ilmoitukset, sovellusmerkit ja lukemattomat korostukset, kunnes sammutat sen.",
         "Ota <strong>Selainilmoitukset</strong> käyttöön tuetussa selaimessa ja salli ilmoitukset, kun selain pyytää. Jos olet estänyt heidät aiemmin, muuta lupaa selaimesi asetuksista."

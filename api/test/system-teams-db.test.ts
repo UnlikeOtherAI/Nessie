@@ -238,7 +238,7 @@ dbTest('the migration moves the legacy rows and restores the DMs a deletion took
     // stalls every other suite writing projects, teams or channels in the
     // shared test database until this transaction ends, and deadlocks some.
     const sql = await readFile(
-      new URL('../prisma/migrations/20260926170000_system_teams_under_channel_root/migration.sql', import.meta.url),
+      new URL('../prisma/historical-test-fixtures/20260926170000_system_teams_under_channel_root/migration.sql', import.meta.url),
       'utf8',
     )
     const statements = sql

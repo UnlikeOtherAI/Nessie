@@ -27,7 +27,7 @@ export {
 } from '@nessie/schemas'
 
 /** What a person asked an agent for, as the list's request chip and row pill name it. */
-export type OutboxRequest = { agentName: string; id: string; title: string }
+export type OutboxRequest = { agentName: string; id: string; title: string; waiting?: number }
 export type OutboxEmailSender = Pick<CommsEndpoint, 'id' | 'address'>
   & { signatureAccountId?: string; privateMailbox?: boolean }
 
@@ -109,6 +109,26 @@ export const outboxItemsIn = (items: readonly OutboxItem[], criteria: OutboxCrit
 
 export const outboxCount = (items: readonly OutboxItem[], criteria: OutboxCriteria): number =>
   outboxItemsIn(items, criteria).length
+
+/**
+ * How many other messages from the same request still wait in To review,
+ * combining the loaded list with the server summary so multi-page or filtered
+ * views never undercount the batch.
+ */
+export const outboxOthersWaiting = (
+  selected: Pick<OutboxItem, 'id' | 'requestId' | 'status'> | undefined,
+  items: readonly OutboxItem[],
+  requests: readonly OutboxRequest[] = [],
+): number => {
+  if (!selected?.requestId) return 0
+  const listedOthers = outboxItemsIn(items, { view: 'to_review', request: selected.requestId })
+    .filter((item) => item.id !== selected.id).length
+  const summaryWaiting = requests.find((request) => request.id === selected.requestId)?.waiting
+  const summaryOthers = summaryWaiting === undefined
+    ? 0
+    : Math.max(0, summaryWaiting - (selected.status === 'to_review' ? 1 : 0))
+  return Math.max(listedOthers, summaryOthers)
+}
 
 /**
  * After a person answers one item, the next one to read: the one below it in

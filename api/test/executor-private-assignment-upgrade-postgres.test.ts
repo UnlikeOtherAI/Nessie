@@ -27,7 +27,7 @@ test('the immutable-trigger upgrade preserves original grant UUIDs, binds exact 
       CREATE TABLE executor_private_assignments (id uuid PRIMARY KEY, executor_id uuid, user_id uuid, agent_id uuid,
         principal_kind text, role text);
     `)
-    const original = await readFile(new URL('../prisma/migrations/20260812110000_executor_persistence/migration.sql',
+    const original = await readFile(new URL('../prisma/historical-test-fixtures/20260812110000_executor_persistence/migration.sql',
       import.meta.url), 'utf8')
     const start = original.indexOf('CREATE FUNCTION assert_executor_private_assignment()')
     const endMarker = 'FOR EACH ROW EXECUTE FUNCTION assert_executor_private_assignment();'
@@ -58,7 +58,7 @@ test('the immutable-trigger upgrade preserves original grant UUIDs, binds exact 
     // Reproduce the original production writer failure before the upgrade.
     await assert.rejects(client.query(`INSERT INTO executor_private_assignments VALUES ($1,$2,$3,NULL,'user','use')`,
       [randomUUID(), machine, owner]), /private executor user must belong to its organization/u)
-    const sql = await readFile(new URL('../prisma/migrations/20261108003000_executor_private_assignment_subject_authority/migration.sql',
+    const sql = await readFile(new URL('../prisma/historical-test-fixtures/20261108003000_executor_private_assignment_subject_authority/migration.sql',
       import.meta.url), 'utf8')
     await client.query(sql)
     const rows = (await client.query<{ id: string; user_id: string; user_uoa_subject: string | null;

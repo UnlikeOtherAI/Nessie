@@ -222,7 +222,7 @@ test('invocationSink captures partial spend even when the loop throws', async ()
   assert.equal(sink[0]?.invocationId, 'inv-1')
 })
 
-test('natural completion carries no budget stop', async () => {
+test('natural completion carries the model summary alongside the answer', async () => {
   const result = await runAgenticLoop({
     budget: budget({}),
     callbacks: noopCallbacks(),
@@ -233,7 +233,8 @@ test('natural completion carries no budget stop', async () => {
       finishReason: undefined,
       invocations: [],
       model: 'test-model',
-      outputText: 'final answer',
+      outputText: 'The release candidate passed its first check and is waiting for the remaining five checks to finish before it merges. Deployment follows.',
+      notificationSummary: 'A summary for the notification.',
       provider: 'openai',
       requestId: 'req-1',
       toolCalls: [],
@@ -241,7 +242,8 @@ test('natural completion carries no budget stop', async () => {
     tools: [],
   })
   assert.equal(result.exhaustedBudget, null)
-  assert.equal(result.finalText, 'final answer')
+  assert.match(result.finalText, /Deployment follows\.$/u)
+  assert.equal(result.notificationSummary, 'A summary for the notification.')
 })
 
 test('the loop never retains or emits bypassed secret material', async () => {

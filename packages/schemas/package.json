@@ -237,7 +237,7 @@
     "test:clients-lifecycle": "node --import tsx --test src/__tests__/crm-option-style.test.ts",
     "test": "node --test --import tsx \"src/__tests__/**/*.test.ts\" \"src/finance-payroll/**/*.test.ts\" \"src/finance-payroll/**/*.test.mjs\"",
     "test:dashboard-links": "node --test --import tsx src/__tests__/dashboards.test.ts",
-    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json",
+    "typecheck": "node --max-old-space-size=5120 ../../node_modules/typescript/bin/tsc --noEmit -p tsconfig.json --incremental --tsBuildInfoFile .artifacts/typecheck.tsbuildinfo",
     "test:custom-themes": "node --test --import tsx src/__tests__/custom-theme.test.ts",
     "test:goals": "node --test --import tsx src/__tests__/goals.test.ts",
     "test:family-chat": "node --test --import tsx src/__tests__/team-starting-set.test.ts",

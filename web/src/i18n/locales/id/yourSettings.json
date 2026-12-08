@@ -44,6 +44,7 @@
       ],
       "items": [
         "Di bawah <strong>Push</strong>, gunakan <strong>Push diaktifkan</strong> untuk mengontrol pengiriman. Di bawah <strong>Beri tahu saya tentang</strong>, pilih jenis yang Anda inginkan, seperti <strong>Pesan kanal</strong> atau <strong>Penyebutan</strong>. Matikan <strong>Tampilkan teks pesan</strong> agar teks pesan tidak muncul dalam pemberitahuan push. Pada notifikasi pesan langsung, nama percakapan hanya muncul jika berbeda dari nama pengirim.",
+        "Saat teks pesan ditampilkan, notifikasi untuk balasan yang melebihi 20 kata dapat menampilkan ringkasan satu baris yang ditulis agen. Balasan yang lebih pendek menampilkan teks pesan.",
         "Aktifkan <strong>Jam tenang</strong> lalu pilih <strong>Mulai</strong>, <strong>Selesai</strong>, dan <strong>Zona waktu</strong> untuk menjadwalkan ketenangan pengiriman.",
         "Untuk menjeda di seluruh perangkat Nessie, gunakan <strong>Mode fokus</strong> → <strong>Jeda gangguan</strong>. Ini menjeda pemberitahuan push, lencana aplikasi, dan penekanan belum dibaca sampai Anda mematikannya.",
         "Pada browser yang didukung, aktifkan <strong>Pemberitahuan browser</strong> lalu izinkan pemberitahuan saat browser bertanya. Jika sebelumnya memblokirnya, ubah izin di pengaturan browser."

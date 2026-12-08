@@ -89,6 +89,7 @@ type PushMessage = {
   isAnnouncement: boolean
   content: string
   deletedAt: Date | null
+  editedAt: Date | null
   agentId: string | null
   agent: { name: string } | null
   basisScopes: BasisScopeRow[]
@@ -229,6 +230,7 @@ export const handlePushDispatch = async (
       metadata: true,
       role: true,
       deletedAt: true,
+      editedAt: true,
       isAnnouncement: true,
       agent: { select: { name: true } },
       basisScopes: { select: { scopeId: true, scopeType: true } },
@@ -258,6 +260,10 @@ export const handlePushDispatch = async (
   const direct = channel?.type === 'dm'
   const roomSubtitle = direct ? channelLabel : `# ${channelLabel}`
   const authorName = replyMessage.agent?.name ?? 'Nessie'
+  const modelSummary = payload.interactiveReply && replyMessage.role === 'assistant' && replyMessage.agentId
+    && !replyMessage.editedAt
+    ? (replyMessage.metadata as { notificationSummary?: unknown } | null)?.notificationSummary
+    : undefined
   // A mention keeps its framing — and its preference class — when its content
   // is withheld: the framing says who it is for, never what it says, and the
   // recipient set above already holds only people the message addresses.
@@ -296,7 +302,7 @@ export const handlePushDispatch = async (
       ? formatDeepWaterNoticePush(locale, payload.genericNoticeKind)
       : payload.genericBody
         ?? (showPreview && !readAgentMessageNoticeForMessage(replyMessage)
-          ? previewOf(replyMessage.content)
+          ? (typeof modelSummary === 'string' && modelSummary) || previewOf(replyMessage.content)
             || formatPushCopy(locale, 'newMessage')
           : formatPushCopy(locale, replyMessage.agentId ? 'genericReply' : 'newMessage')),
     data: {

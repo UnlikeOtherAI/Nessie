@@ -18,7 +18,7 @@ import { registerApprovalRoutes } from '../src/routes/approvals.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
-const migrationSql = (name: string) => readFileSync(new URL(`../prisma/migrations/${name}/migration.sql`, import.meta.url), 'utf8')
+const migrationSql = (name: string) => readFileSync(new URL(`../prisma/historical-test-fixtures/${name}/migration.sql`, import.meta.url), 'utf8')
 const historicalReceipts = migrationSql('20261203110000_historical_document_publication_receipts')
 const ambiguousRetries = migrationSql('20261203120000_ambiguous_document_publication_retries')
 
@@ -331,11 +331,15 @@ dbTest('refusing a newer draft keeps the previous publication and its original r
 dbTest('the drained cutover expires only outstanding legacy document requests and closes their queued effects', async t => {
   const prisma = new PrismaClient()
   t.after(() => prisma.$disconnect())
-  const directory = new URL('../prisma/migrations/20261203100000_document_publication_outcome/', import.meta.url)
+  const directory = new URL('../prisma/historical-test-fixtures/20261203100000_document_publication_outcome/', import.meta.url)
   const updates = readFileSync(new URL('migration.sql', directory), 'utf8').match(/^UPDATE approval_requests[^;]*;/gm) ?? []
   assert.equal(updates.length, 2)
   const manifest = JSON.parse(readFileSync(new URL('../../deploy-incompatible-migrations.json', directory), 'utf8'))
-  assert.ok(manifest.some((entry: { migration: string }) => entry.migration === '20261203100000_document_publication_outcome'))
+  const squash = JSON.parse(readFileSync(new URL('../../baseline-squash.json', directory), 'utf8'))
+  assert.ok(
+    manifest.some((entry: { migration: string }) => entry.migration === '20261203100000_document_publication_outcome')
+      || squash.squashedThrough >= '20261203100000_document_publication_outcome',
+  )
   await prisma.$transaction(async tx => {
     // Shadow the actual table in this connection; the migration SQL cannot touch another test's approvals.
     await tx.$executeRaw`CREATE TEMP TABLE approval_requests ON COMMIT DROP AS

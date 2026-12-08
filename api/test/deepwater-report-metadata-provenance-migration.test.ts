@@ -4,7 +4,7 @@ import test from 'node:test'
 
 const migrationSql = readFileSync(
   new URL(
-    '../prisma/migrations/20260720150000_deepwater_report_metadata_provenance/migration.sql',
+    '../prisma/historical-test-fixtures/20260720150000_deepwater_report_metadata_provenance/migration.sql',
     import.meta.url,
   ),
   'utf8',

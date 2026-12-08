@@ -44,6 +44,7 @@
       ],
       "items": [
         "Gebruik onder <strong>Push</strong> <strong>Push ingeschakeld</strong> om de bezorging te regelen. Kies onder <strong>Breng me op de hoogte van</strong> de soorten die je wilt, zoals <strong>Kanaalberichten</strong> of <strong>Vermeldingen</strong>. Schakel <strong>Berichttekst tonen</strong> uit om berichttekst uit pushmeldingen te houden. Bij meldingen van privéberichten verschijnt de gespreksnaam alleen als die afwijkt van de naam van de afzender.",
+        "Als berichttekst wordt getoond, kunnen meldingen voor antwoorden van meer dan 20 woorden een samenvatting van één regel van de agent tonen. Bij kortere antwoorden zie je de berichttekst.",
         "Schakel <strong>Stille uren</strong> in en kies <strong>Start</strong>, <strong>Einde</strong> en <strong>Tijdzone</strong> om de bezorging volgens een schema stil te zetten.",
         "Gebruik voor een pauze op al je Nessie-apparaten <strong>Focusmodus</strong> → <strong>Afleiding pauzeren</strong>. Hiermee pauzeer je pushmeldingen, appbadges en nadruk op ongelezen totdat je de optie uitschakelt.",
         "Schakel op een ondersteunde browser <strong>Browsermeldingen</strong> in en sta meldingen toe wanneer de browser erom vraagt. Heb je ze eerder geblokkeerd, wijzig de toestemming dan in je browserinstellingen."
