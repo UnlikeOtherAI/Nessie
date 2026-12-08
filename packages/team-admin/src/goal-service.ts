@@ -10,7 +10,7 @@ import { z } from 'zod'
 import { createOutcomeJob, OutcomeJobError } from './outcome-job-authority.js'
 import { captureGoalAdmission, admitGoalRevision, loadGoalAssignment, requireGoalOwner } from './goal-assignment.js'
 import { completionProblems, goalView, parseGoalMetadata } from './goal-policy.js'
-import { goalBudgetBlocker, admitInitialGoalBudget } from './goal-budget.js'
+import { admitInitialGoalBudget } from './goal-budget.js'
 import { enqueueGoalDispatch } from './goal-dispatch-events.js'
 import { cancelAgentDelegations } from './agent-delegation-cancel.js'
 import { stopOutcomeJob } from './outcome-job-lifecycle.js'
@@ -44,11 +44,9 @@ export const getGoal = async (prisma: PrismaClient, context: AuthorizedActionCon
   if (!['complete', 'cancelled'].includes(view.state)) {
     const root = await prisma.run.findUnique({ where: { id: metadata.budgetRootRunId },
       select: { goalBudgetState: true } })
-    const blocker = root?.goalBudgetState
-      ? await goalBudgetBlocker(prisma, metadata.budgetRootRunId, root.goalBudgetState)
-      : 'The goal budget root is unavailable'
-    if (blocker) view = { ...view, state: view.state === 'paused' ? 'paused' : 'budget_limited',
-      blocker, canResume: false }
+    // Recorded usage is metering only; a goal is held here only when its accounting root is gone.
+    if (!root?.goalBudgetState) view = { ...view, state: view.state === 'paused' ? 'paused' : 'budget_limited',
+      blocker: 'The goal budget root is unavailable', canResume: false }
   }
   if (view.state === 'active' && await goalHasPendingHelpers(prisma, metadata.budgetRootRunId)) {
     view = { ...view, state: 'waiting', blocker: 'Waiting for delegated results', canResume: false }
@@ -192,10 +190,6 @@ export const updateGoal = async (prisma: PrismaClient, context: AuthorizedAction
     } else if (input.action === 'resume') {
       if (view.state === 'active') return // Double Resume is an idempotent control.
       if (!view.canResume) throw new OutcomeJobError('GOAL_NOT_RESUMABLE', 'This goal cannot resume', 409)
-      const root = await tx.run.findUniqueOrThrow({ where: { id: goal.budgetRootRunId },
-        select: { goalBudgetState: true } })
-      const spendingBlocker = await goalBudgetBlocker(tx, goal.budgetRootRunId, root.goalBudgetState)
-      if (spendingBlocker) throw new OutcomeJobError('GOAL_NOT_RESUMABLE', spendingBlocker, 409)
       goal.suspension = null; goal.pausedAt = null; goal.noProgressTurns = 0
     } else if (input.action === 'amend') {
       if (!amendment) throw new OutcomeJobError('GOAL_AMENDMENT_REQUIRED',

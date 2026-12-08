@@ -1,7 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import { GoalOwnerSchema, goalView, parseGoalMetadata } from '@nessie/schemas'
 import { lockGoal, readGoalRow, writeGoalMetadata } from './goal-service.js'
-import { GoalBudgetError, goalBudgetBlocker } from './goal-budget.js'
 import { OutcomeJobError } from './outcome-job-authority.js'
 
 export type GoalRunBinding = {
@@ -38,15 +37,8 @@ export const admitGoalResume = async (tx: Prisma.TransactionClient, binding: Goa
       await writeGoalMetadata(tx, owner, metadata, row.goalRevision)
     }
   }
-  const root = await tx.run.findUniqueOrThrow({ where: { id: metadata.budgetRootRunId },
-    select: { goalBudgetState: true } })
-  const state = goalView(owner, row.status, metadata).state
-  const blocker = await goalBudgetBlocker(tx, metadata.budgetRootRunId, root.goalBudgetState)
-  if ((state === 'active' || metadata.suspension?.reason === 'budget') && blocker) {
-    throw new GoalBudgetError('GOAL_USAGE_UNKNOWN',
-      'Unknown execution usage must be reconciled before spending')
-  }
-  if (state !== 'active' || blocker) {
+  // Recorded usage, known or unknown, is metering; only the goal's own state decides.
+  if (goalView(owner, row.status, metadata).state !== 'active') {
     throw new OutcomeJobError('GOAL_NOT_ACTIVE', 'Goal spending is suspended', 409)
   }
   return { goalOwnerKind: owner.kind, goalOwnerId: owner.id, goalRevision: row.goalRevision,

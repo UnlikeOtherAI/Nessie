@@ -64,9 +64,10 @@ runDatabaseTest('tool active time is settled once, replay cannot execute and abo
       new Promise((_resolve, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }))), /limit reached/)
     state = await reservations()
     assert.equal(reservationFor(state, 'timeout')?.state, 'unknown')
-    await assert.rejects(runRootBudgetedTool(prisma, { ...input, toolCallId: 'after-unknown' }, () => {
-      assert.fail('unknown liability must block spending')
-    }), /reconciled/)
+    assert.equal(await runRootBudgetedTool(prisma, { ...input, toolCallId: 'after-unknown' },
+      () => Promise.resolve('admitted')), 'admitted', 'unknown liability is metering, never a refusal')
+    state = await reservations()
+    assert.equal(reservationFor(state, 'timeout')?.state, 'unknown', 'the unknown call keeps its liability')
     const secondRoot = await prisma.run.create({ data: { threadId: thread.id, agentId: agent.id,
       status: 'completed', goalBudgetState: initialGoalBudget() } })
     const childId = randomUUID()
@@ -83,8 +84,9 @@ runDatabaseTest('tool active time is settled once, replay cannot execute and abo
     assert.equal(secondState.reservations.find(row => row.invocationId === 'tool:' + secondRoot.id + ':unknown-child')?.state,
       'confirmed')
     assert.equal(secondState.reservations.find(row => row.invocationId === childId)?.state, 'unknown')
-    await assert.rejects(reserveRootInference(prisma, { rootRunId: secondRoot.id, invocationId: randomUUID(),
-      inputTokens: 1, maxOutputTokens: 10, activeMs: 1000, child: true }), { code: 'GOAL_USAGE_UNKNOWN' })
+    const afterUnknown = await reserveRootInference(prisma, { rootRunId: secondRoot.id, invocationId: randomUUID(),
+      inputTokens: 1, maxOutputTokens: 10, activeMs: 1000, child: true })
+    assert.equal(afterUnknown.maxOutputTokens, 10, 'an unknown child inference never refuses the next one')
     const siblingRoot = await prisma.run.create({ data: { threadId: thread.id, agentId: agent.id,
       status: 'completed', goalBudgetState: initialGoalBudget({ maxTokens: 100, maxCalls: 10,
         maxToolCalls: 10, maxActiveMs: 10000, maxWallMs: 100000 }) } })

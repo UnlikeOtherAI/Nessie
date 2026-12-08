@@ -12,6 +12,6 @@ test('temporary root contention preserves the queue control signal through tool 
     assert.equal(isFatalToolExecutionError(error), true)
     return true
   })
-  const exhausted = new GoalBudgetError('GOAL_TOOL_LIMIT', 'exhausted')
-  assert.throws(() => rethrowRootBudgetAdmission(exhausted), error => error === exhausted)
+  const stopped = new GoalBudgetError('GOAL_NOT_ACTIVE', 'Goal spending is suspended')
+  assert.throws(() => rethrowRootBudgetAdmission(stopped), error => error === stopped)
 })

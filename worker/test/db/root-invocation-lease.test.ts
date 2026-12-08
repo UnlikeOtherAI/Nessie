@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import { assertPhysicalRunResumeSettled, initialGoalBudget, reserveRootInference, renewRunInvocationLease,
-  rootInferenceInvocationId, settleRootInference, RunInvocationFencedError } from '@nessie/team-admin'
+  reserveRootToolCall, rootInferenceInvocationId, settleRootInference, settleRootToolCall,
+  RunInvocationFencedError } from '@nessie/team-admin'
 import { startOneOnOneHarness, type OneOnOneHarness } from './one-on-one-run-fixture.js'
 import { runDatabaseTest } from './support.js'
 
@@ -97,9 +98,9 @@ runDatabaseTest('an expired lease is adopted at takeover: full liability kept, t
     'the abandoned call stays unknown beside the resumed one')
 })
 
-runDatabaseTest('an unknown the live execution observed still stops its next request', async t => {
+runDatabaseTest('an unknown the live execution observed keeps its liability and never stops the run', async t => {
   const h = await useHarness(), room = await h.seedRoom(t)
-  const started = await h.startRun(room, 'Fail closed on an unknown this execution saw.')
+  const started = await h.startRun(room, 'Keep working after a call whose usage was not counted.')
   const execution = { runId: started.runId, executorToken: randomUUID() }
   const invocationId = rootInferenceInvocationId(started.runId, randomUUID())
   await h.prisma.run.update({ where: { id: started.runId }, data: {
@@ -111,19 +112,70 @@ runDatabaseTest('an unknown the live execution observed still stops its next req
   await settleRootInference(h.prisma, { rootRunId: started.runId, invocationId, execution, status: 'unknown' })
   assert.equal((await h.prisma.runInvocation.findUniqueOrThrow({ where: { id: invocationId } })).closedReason,
     'outcome_unknown')
-  await assert.rejects(reserveRootInference(h.prisma, { rootRunId: started.runId,
-    invocationId: rootInferenceInvocationId(started.runId, randomUUID()), inputTokens: 10, execution }),
-  { code: 'GOAL_USAGE_UNKNOWN' })
-  // Handed back with that unknown, the next execution adopts it.
+  const liveNext = rootInferenceInvocationId(started.runId, randomUUID())
+  await reserveRootInference(h.prisma, { rootRunId: started.runId, invocationId: liveNext, inputTokens: 10,
+    maxOutputTokens: 90, activeMs: 1000, execution })
+  await settleRootInference(h.prisma, { rootRunId: started.runId, invocationId: liveNext, execution,
+    status: 'confirmed', inputTokens: 10, outputTokens: 20, activeMs: 100 })
+  const toolCallId = randomUUID()
+  const tool = await reserveRootToolCall(h.prisma, { rootRunId: started.runId, runId: started.runId,
+    toolCallId, activeMs: 1000, execution })
+  assert.equal(tool.replay, false)
+  await settleRootToolCall(h.prisma, { rootRunId: started.runId, runId: started.runId,
+    toolCallId, status: 'confirmed', activeMs: 10, execution })
+  const kept = (await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } }))
+    .goalBudgetState as unknown as ReturnType<typeof initialGoalBudget>
+  assert.deepEqual([kept.reservations[0]!.state, kept.reservations[0]!.tokens], ['unknown', 100],
+    'the unknown call keeps its full reservation as liability')
+  // Handed back with that unknown, the next execution resumes and keeps spending.
   const next = randomUUID()
   await h.prisma.run.update({ where: { id: started.runId }, data: { executorToken: next } })
   await assertPhysicalRunResumeSettled(h.prisma, { rootRunId: started.runId, runId: started.runId,
     includeAnonymous: true, executorToken: next })
   assert.equal((await h.prisma.runInvocation.findUniqueOrThrow({ where: { id: invocationId } })).closedReason,
-    'execution_abandoned')
+    'outcome_unknown', 'the takeover keeps the closure the live execution recorded')
   await reserveRootInference(h.prisma, { rootRunId: started.runId,
     invocationId: rootInferenceInvocationId(started.runId, randomUUID()), inputTokens: 10,
     execution: { runId: started.runId, executorToken: next } })
+  const carried = (await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } }))
+    .goalBudgetState as unknown as ReturnType<typeof initialGoalBudget>
+  assert.equal(carried.reservations[0]!.tokens, 100)
+})
+
+runDatabaseTest('a model call that throws or returns no usage stays unknown and the run keeps spending', async t => {
+  const h = await useHarness(), room = await h.seedRoom(t)
+  const started = await h.startRun(room, 'Carry on after a call whose usage was not reported.')
+  const { withRunExecutorFence, claimRunForExecution } = await import('../../src/run/execute/lifecycle.js')
+  const { runRootBudgetedInference } = await import('../../src/run/execute/root-inference-admission.js')
+  const { runRootBudgetedTool } = await import('../../src/run/execute/root-tool-admission.js')
+  await h.prisma.run.update({ where: { id: started.runId }, data: {
+    goalBudgetRootRunId: started.runId, goalBudgetState: initialGoalBudget(),
+  } })
+  const input = { rootRunId: started.runId, runId: started.runId, inputTokens: 10, maxOutputTokens: 90,
+    child: false }
+  const answer = (invocations: unknown[]) => ({ outputText: 'Done.', invocations, provider: 'openai',
+    model: 'fixture', correlationId: undefined, requestId: randomUUID(), finishReason: undefined,
+    toolCalls: [] }) as unknown as Awaited<ReturnType<Parameters<typeof runRootBudgetedInference>[2]>>
+  await withRunExecutorFence(started.runId, async () => {
+    const claim = await claimRunForExecution(h.prisma, started.runId)
+    assert(claim.claimed)
+    await assert.rejects(runRootBudgetedInference(h.prisma, input, async () => {
+      throw new Error('provider stream ended without a response')
+    }), /stream ended/)
+    await runRootBudgetedInference(h.prisma, input, async () => answer([]))
+    await runRootBudgetedInference(h.prisma, input, async () => answer([{ usage: { inputTokens: 10,
+      outputTokens: 5 } }]))
+    assert.equal(await runRootBudgetedTool(h.prisma, { rootRunId: started.runId, runId: started.runId,
+      toolCallId: 'after-unknown' }, async () => 'ran'), 'ran')
+  })
+  const budget = (await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } }))
+    .goalBudgetState as unknown as ReturnType<typeof initialGoalBudget>
+  assert.deepEqual(budget.reservations.map(row => [row.state, row.tokens]),
+    [['unknown', 100], ['unknown', 100], ['confirmed', 15], ['confirmed', 0]],
+    'both uncounted calls keep their full reservation; the next calls were admitted')
+  const receipts = await h.prisma.runInvocation.findMany({ where: { rootRunId: started.runId,
+    kind: 'inference', state: 'closed_unknown' } })
+  assert.deepEqual(receipts.map(row => row.closedReason), ['outcome_unknown', 'outcome_unknown'])
 })
 
 runDatabaseTest('a paused or stopped run is not resumed by adopting its abandoned call', async t => {

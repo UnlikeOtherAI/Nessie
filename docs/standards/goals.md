@@ -99,14 +99,16 @@ The owner freezes its validated Run admission payload at explicit activation,
 including the existing actor and credit-budget intent. Continuation reads that
 canonical owner record, so queue retention cannot erase authorization. A busy
 thread or pending human turn retries through the existing durable queue.
-Numeric targets cannot suspend the owner or deny its helpers. Unknown usage
-remains a distinct reconciliation suspension; Stop and settlement remain available.
+Numeric targets and unknown usage cannot suspend the owner or deny its helpers;
+an unknown keeps its full liability as metering only. Stop and settlement remain available.
 
 Card, approval and helper continuations use `admitGoalResume` at their existing
 claim boundary, before delegation and thread locks. It carries the current
 revision/root onto the existing continuation and clears only the exact durable
-resolved dependency. User pause, budget suspension and cancellation remain
-stronger controls. Generic Restart cannot renew goal work. Completion evidence
+resolved dependency. User pause and cancellation remain stronger controls.
+Recorded usage, known or unknown, never refuses it. A `budget` suspension written
+before targets became advisory reads as `budget_limited` and can be resumed like
+a pause; nothing writes a new one. Generic Restart cannot renew goal work. Completion evidence
 rechecks its producer's current disclosure authority and waits for undelivered
 required delegations as well as active/waiting runs.
 
@@ -149,7 +151,7 @@ The existing conversation card and ticket goal controls show the latest admitted
 
 Assignment lookup validates both the exact byte hash and the effective specification against the specification inside those admitted bytes. A separately altered criterion/objective cannot become an admitted requirement.
 
-Pause preserves all recorded usage and unknown liability. Resume checks the same root blocker under the owner lock and controls show why it remains unavailable.
+Pause preserves all recorded usage and unknown liability. Resume needs only the owner's own state under the owner lock; recorded usage never blocks it. A goal whose accounting root is gone shows that reason and cannot resume.
 
 The shared owner service requires an actual human actor for user control mode. Agent actors may report completion or dependencies in model mode; they cannot call a user-mode helper to gain control authority.
 

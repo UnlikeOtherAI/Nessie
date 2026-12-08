@@ -16,7 +16,6 @@ import {
   type LoopResumeState,
 } from './loop-resume.js'
 import { createRetryBudget } from './error-classification.js'
-import { isRootAllowanceExhausted, rootInputAllowanceDenied } from './root-allowance-stop.js'
 import { callInferenceWithRetry } from './inference-retry.js'
 import { estimateToolSchemaTokens } from './context-management.js'
 import { resolveOutputAdmission } from './output-admission.js'
@@ -173,7 +172,6 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     ...(resume?.toolResults ? { restored: resume.toolResults } : {}),
   })
 
-  let inputAllowanceDenied = false
   // Every exit saves the admitted working transcript and physical totals.
   const finish = async (
     exhaustedBudget: BudgetExhaustionReason | null,
@@ -184,10 +182,9 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
     incompleteReason: LoopResult['incompleteReason'] = null,
   ): Promise<LoopResult> => {
     await persistLoopTerminalContext(input, messages, finalText)
-    const result = buildLoopResult({ spend, invocations: allInvocations, iterations, messages,
+    return buildLoopResult({ spend, invocations: allInvocations, iterations, messages,
     toolCallsUsed, toolMs: totalToolMs, wallclockMs: elapsed(), woundDown },
   exhaustedBudget, finalText, cancelled, pendingApproval, pendingInput, incompleteReason)
-    return { ...result, ...(inputAllowanceDenied ? { rootInputAllowanceDenied: true } : {}) }
   }
   // Cooperative cancellation preserves the partial answer at every safe boundary.
   const cancellationRequested = async (): Promise<boolean> =>
@@ -369,11 +366,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         ),
         retryBudget,
         contextPlan.targetTokens,
-      )).catch((error: unknown) => {
-        if (isRootAllowanceExhausted(error)) { inputAllowanceDenied = rootInputAllowanceDenied(error); return null }
-        return interruptedExit(error)
-      })
-      if (!result) return stop('root_allowance')
+      )).catch(interruptedExit)
       if ('exit' in result) return result.exit
       allInvocations.push(...result.invocations)
       spend = meterSpend(allInvocations, cacheReadWeight)
@@ -392,11 +385,7 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
         outputFinalization, result, safeOutputText,
         reviewCompletion: input.reviewCompletion && ((reviewed, answer, options) =>
           input.reviewCompletion!(reviewed, answer, { ...options, tools: toolSnapshot?.descriptors ?? input.tools })),
-      })).catch((error: unknown) => {
-        if (isRootAllowanceExhausted(error)) { inputAllowanceDenied = rootInputAllowanceDenied(error); return null }
-        return interruptedExit(error)
-      })
-      if (!completion) return stop('root_allowance')
+      })).catch(interruptedExit)
       if ('exit' in completion) return completion.exit
       spend = meterSpend(allInvocations, cacheReadWeight)
       if (completion.kind === 'cancelled') return finish(null, lastAssistantText, true)
@@ -463,12 +452,6 @@ export const runAgenticLoop = async (input: AgenticLoopInput): Promise<LoopResul
 
     toolCallsUsed += toolResults.length
     appendClosedToolExchange(messages, toolResults, { toolCallReceipts: input.toolCallReceipts === true })
-    // A tool admission can suspend an explicit Goal before the next inference.
-    // Close every sibling result first, then stop on the typed denial itself.
-    if (batch.rootAllowanceExhausted) {
-      markDispatchBoundary(null)
-      return stop('root_allowance')
-    }
     if (batch.pendingApproval) {
       return finish(null, lastAssistantText, false, batch.pendingApproval)
     }

@@ -40,14 +40,6 @@ const reconcileClosedExecution = async (tx: Prisma.TransactionClient, run: Run, 
   return proof.evidenceKey
 }
 
-/** Reconcile older abandoned usage through the same locked proof as the progress sweep. */
-export const reconcileLegacyLocalRunUsage = (prisma: PrismaClient, runId: string, keyRing: EncryptionKeyRingInput) =>
-  prisma.$transaction(async tx => {
-    await lockRootInferenceReservationInTransaction(tx, runId)
-    const run = await tx.run.findUniqueOrThrow({ where: { id: runId } })
-    return reconcileClosedExecution(tx, run, keyRing)
-  })
-
 /** Preserve the original failed job, notice and authority; normal admission rechecks access. */
 export const recoverClosedLocalRuns = async (prisma: PrismaClient, keyRing: EncryptionKeyRingInput,
   limit = 5): Promise<number> => {

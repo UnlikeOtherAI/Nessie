@@ -41,7 +41,6 @@ export type LoopResult = {
   /** Input + output + discounted cache reads: every token verdict uses this. */
   effectiveTokensUsed: number
   cacheReadTokens: number
-  rootInputAllowanceDenied?: boolean
   exhaustedBudget: BudgetExhaustionReason | null
   /** A provider success remained empty after the loop's bounded recovery. */
   incompleteReason?: 'empty_provider_response' | 'provider_output_limit' | null
