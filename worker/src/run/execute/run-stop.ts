@@ -143,7 +143,7 @@ export const prepareRunStop = async (
   )
 
   const willAutoContinue = checkpointId !== null
-    && shouldAutoContinue({ generation, payload,
+    && shouldAutoContinue({ madeProgress: input.loopResult.toolCallsUsed > 0, payload,
       goalBound: Boolean(context.run.goalOwnerId && context.run.goalOwnerKind) })
   const continuation: StopContinuation = willAutoContinue
     ? { kind: 'auto', part: generation + 1 }

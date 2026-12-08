@@ -19,19 +19,11 @@ type Env = Record<string, string | undefined>
 
 export const RUN_BACKSTOP_DEFAULTS: AgentRunLimits = {}
 
-export const DEFAULT_AUTO_CONTINUATIONS = 2
-
 const positiveInt = (raw: string | undefined, fallback: number | undefined): number | undefined => {
   if (raw === undefined) return fallback
   const value = Number(raw)
   if (!Number.isSafeInteger(value) || value <= 0) throw new Error('Configured effort targets must be positive finite integers')
   return value
-}
-
-const nonNegativeInt = (raw: string | undefined, fallback: number): number => {
-  if (raw === undefined) return fallback
-  const value = Number(raw)
-  return Number.isFinite(value) && Number.isInteger(value) && value >= 0 ? value : fallback
 }
 
 export const resolveRunBackstop = (
@@ -104,9 +96,6 @@ export const HISTORY_LOOKUP_BUDGET = {
   maxWallclockMs: 120_000,
   toolIdleLimitMs: undefined,
 } satisfies BudgetLimits
-
-export const resolveAutoContinuations = (env: Env = process.env): number =>
-  nonNegativeInt(env['NESSIE_RUN_AUTO_CONTINUATIONS'], DEFAULT_AUTO_CONTINUATIONS)
 
 // Cache-read weight: what a cache read costs relative to a fresh input token on
 // the run's provider+model. It is a *price* ratio, so the org's own pricing rows

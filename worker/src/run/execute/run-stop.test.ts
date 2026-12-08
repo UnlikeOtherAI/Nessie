@@ -193,22 +193,26 @@ test('the effort reminder keeps authorized work available and requires retrievab
 })
 
 test('technical root binding alone preserves ordinary continuation; an explicit Goal owns its wake', async () => {
-  const previous = process.env['NESSIE_RUN_AUTO_CONTINUATIONS']
-  process.env['NESSIE_RUN_AUTO_CONTINUATIONS'] = '2'
-  try {
-    const ordinary = { ...context, run: { ...context.run, goalBudgetRootRunId: context.run.id } } as RunContext
-    const input = { goal: 'Continue research', hadPartialText: false, inference, invocationSink: [],
-      loopResult: { ...loopResult(), exhaustedBudget: 'iterations' as const }, priorGeneration: 0 }
-    const plan = await prepareRunStop(depsWith({}), { interactive: true } as RunExecuteJobPayload,
-      ordinary, input)
-    assert.equal(plan.continuation.kind, 'reply')
-    const explicit = { ...ordinary, run: { ...ordinary.run, goalOwnerKind: 'outcome_job',
-      goalOwnerId: 'goal-owner' } } as RunContext
-    const goalPlan = await prepareRunStop(depsWith({}), { interactive: true } as RunExecuteJobPayload,
-      explicit, input)
-    assert.equal(goalPlan.continuation.kind, 'auto')
-  } finally {
-    if (previous === undefined) delete process.env['NESSIE_RUN_AUTO_CONTINUATIONS']
-    else process.env['NESSIE_RUN_AUTO_CONTINUATIONS'] = previous
-  }
+  const ordinary = { ...context, run: { ...context.run, goalBudgetRootRunId: context.run.id } } as RunContext
+  const input = { goal: 'Continue research', hadPartialText: false, inference, invocationSink: [],
+    loopResult: { ...loopResult(), exhaustedBudget: 'iterations' as const }, priorGeneration: 0 }
+  const plan = await prepareRunStop(depsWith({}), { interactive: true } as RunExecuteJobPayload,
+    ordinary, input)
+  assert.equal(plan.continuation.kind, 'reply')
+  const explicit = { ...ordinary, run: { ...ordinary.run, goalOwnerKind: 'outcome_job',
+    goalOwnerId: 'goal-owner' } } as RunContext
+  const goalPlan = await prepareRunStop(depsWith({}), { interactive: true } as RunExecuteJobPayload,
+    explicit, input)
+  assert.equal(goalPlan.continuation.kind, 'auto')
+})
+
+test('an unattended stop continues while it makes progress, however many parts came before', async () => {
+  const input = (toolCallsUsed: number) => ({ goal: 'Continue research', hadPartialText: false, inference,
+    invocationSink: [], loopResult: { ...loopResult({ toolCallsUsed }), exhaustedBudget: 'tokens' as const },
+    priorGeneration: 40 })
+  const working = await prepareRunStop(depsWith({}), {} as RunExecuteJobPayload, context, input(3))
+  assert.deepEqual(working.continuation, { kind: 'auto', part: 42 })
+  // A part that stopped before calling any tool would only stop the same way again.
+  const stalled = await prepareRunStop(depsWith({}), {} as RunExecuteJobPayload, context, input(0))
+  assert.deepEqual(stalled.continuation, { kind: 'none' })
 })
