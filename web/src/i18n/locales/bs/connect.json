@@ -58,7 +58,7 @@
       "Ako pri povezivanju označite <strong>Kreiranje i izmjena agenata</strong>, aplikacija može promijeniti bilo kojeg agenta kojeg smijete uređivati, kao što to može stranica agenta u Nessieju. Zatražite običnim riječima, na primjer „dodijelite Copywriteru našu vještinu prodaje i svakog radnog dana u 9:00 ga probudite“."
     ],
     "items": [
-      "<strong>Postavke:</strong> ime, posao, uputstva, ličnost, nivo modela i razmišljanja, napor, radni kontekst, glas kojim govori u pozivu, to-do stavke i zadana granica kredita za svako pokretanje.",
+      "<strong>Postavke:</strong> ime, posao, uputstva, ličnost, nivo modela i razmišljanja, napor, radni kontekst, glas kojim govori u pozivu, to-do stavke i zadani cilj kredita za svako pokretanje (savjet koji nikad ne zaustavlja rad).",
       "<strong>AGENTS.md i personality.md:</strong> aplikacija čita i sprema te datoteke svojim alatima za dokumente. Zadržavaju svoja imena, a spremiti ih može samo onaj ko smije uređivati agenta.",
       "<strong>Vještine, podagenti, memorije, timske sobe i okidači:</strong> koje vještine koristi, kome prosljeđuje posao, pamti li memorije, u kojim je timskim sobama i šta ga budi.",
       "<strong>Alati, pretraživač u oblaku i računari:</strong> šta agent smije koristiti, kako to prikazuje njegov <strong>Pristup</strong> i na kojim računarima smije raditi."

@@ -45,6 +45,7 @@ import { buildFinanceRoutingBlock, type FinanceRoutingFacts } from './finance-ro
 import { buildOutcomeJobPromptBlock, type OutcomeJobPromptFacts } from './outcome-job-prompt.js'
 import { workerReportEvidenceInstruction } from '../worker-report-contract.js'
 import { formOfAddressInstruction } from './form-of-address.js'
+import { creditCapAdvice } from './credit-cap-advice.js'
 
 export { AGENT_SECRET_SAFETY_INSTRUCTION } from '@nessie/schemas'
 
@@ -210,6 +211,8 @@ export const buildModelPrompt = (
      * never enters the anchor a shared agent's runs have in common.
      */
     formOfAddress?: string | null
+    /** The run's frozen credit cap, told as advice (`creditCapAdvice`); never a limit. */
+    creditCap?: string | null
     /** Clock for the volatile time message. Injectable so tests can prove the
      * stable anchor carries no time at all. */
     now?: Date
@@ -384,6 +387,8 @@ export const buildModelPrompt = (
   if (formOfAddress) {
     messages.push(runFactsMessage(formOfAddress))
   }
+  const creditCap = creditCapAdvice(options.creditCap)
+  if (creditCap) messages.push(runFactsMessage(creditCap))
 
   // Machine reach rides behind the clock: a carried lease moves its window on
   // every run, so these facts are volatile and

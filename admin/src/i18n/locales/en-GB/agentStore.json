@@ -852,7 +852,7 @@
         "todosEnabled": "Checklists switched on",
         "voiceName": "Voice",
         "runLimits": "Run limits",
-        "defaultRunCreditCap": "Credits a run may spend"
+        "defaultRunCreditCap": "Credits a run is asked to stay within (advice)"
       },
       "tools": "Tools switched on or off",
       "toolsOn": "Switched on:",

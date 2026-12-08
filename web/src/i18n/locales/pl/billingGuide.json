@@ -31,6 +31,13 @@
       "Gdy kredyty się wyczerpują, prace wymagające kredytów zatrzymują się. Użyj <strong>Poproś o kredyty</strong> tam, gdzie jest dostępne, aby powiadomić menedżera rozliczeń, lub skontaktuj się z administratorem zespołu. Gdy kredyty są dostępne, ponownie spróbuj akcji samodzielnie."
     ]
   },
+  "creditBudgets": {
+    "title": "Budżety kredytów",
+    "text": [
+      "Budżety kredytów nigdy nie zatrzymują płatnej pracy; zatrzymuje ją tylko wyczerpanie kredytów. Cel kredytów ustawiony dla jednego uruchomienia lub jako domyślny dla agenta jest zaleceniem: agent stara się go nie przekraczać i mimo to kończy pracę.",
+      "Właściciele, administratorzy i osoby zarządzające rozliczeniami widzą każdy budżet i jego wydatki w <strong>Admin</strong> → <strong>Użycie operacyjne</strong>. Jeśli starszy budżet podaje, że zatrzymuje płatną pracę po osiągnięciu limitu, wybierz inną regułę w jego wierszu lub naciśnij <strong>Usuń</strong>."
+    ]
+  },
   "topUp": {
     "title": "Kup kredyty lub skonfiguruj automatyczne uzupełnienie",
     "steps": [

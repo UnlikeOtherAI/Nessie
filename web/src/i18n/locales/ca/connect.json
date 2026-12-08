@@ -58,7 +58,7 @@
       "Marca <strong>Crear i canviar agents</strong> en connectar-te, i l’aplicació podrà canviar qualsevol agent que puguis editar, de la mateixa manera que ho fa la pàgina de l’agent a Nessie. Demana-ho amb paraules senzilles, per exemple: «dona al Copywriter la nostra habilitat de vendes i desperta’l cada dia feiner a les 9:00»."
     ],
     "items": [
-      "<strong>Configuració:</strong> nom, funció, instruccions, personalitat, nivell de model i de raonament, esforç, context de treball, la veu amb què parla en una trucada, les tasques pendents i el límit de crèdits per defecte per a cada execució.",
+      "<strong>Configuració:</strong> nom, funció, instruccions, personalitat, nivell de model i de raonament, esforç, context de treball, la veu amb què parla en una trucada, les tasques pendents i l’objectiu de crèdits per defecte per a cada execució (orientatiu, mai no atura la feina).",
       "<strong>AGENTS.md i personality.md:</strong> l’aplicació llegeix i desa aquests fitxers amb les seves eines de documents. Mantenen el seu nom, i només qui pot editar l’agent els pot desar.",
       "<strong>Habilitats, subagents, memòries, sales d’equip i disparadors:</strong> quines habilitats fa servir, a qui delega feina, si guarda memòries, en quines sales d’equip és i què el desperta.",
       "<strong>Eines, navegador al núvol i ordinadors:</strong> el que l’agent pot fer servir, tal com ho mostra el seu <strong>Accés</strong>, i en quins ordinadors pot treballar."

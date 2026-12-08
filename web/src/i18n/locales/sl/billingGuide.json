@@ -31,6 +31,13 @@
       "Ko kreditov zmanjka, se delo, ki jih potrebuje, ustavi. Kjer je na voljo, uporabite <strong>Zaprosi za kredite</strong>, da obvestite upravljavca obračunavanja, ali se obrnite na skrbnika ekipe. Ko so krediti na voljo, dejanje ponovite sami."
     ]
   },
+  "creditBudgets": {
+    "title": "Kreditni proračuni",
+    "text": [
+      "Kreditni proračuni nikoli ne ustavijo plačanega dela; ustavi ga le to, da zmanjka kreditov. Cilj kreditov za en zagon ali kot privzeta vrednost agenta je priporočilo: agent ga skuša upoštevati in delo vseeno dokonča.",
+      "Lastniki, skrbniki in upravitelji obračunavanja vidijo vsak proračun in njegovo porabo v <strong>Skrbništvo</strong> → <strong>Operativna uporaba</strong>. Če starejši proračun navaja, da pri svoji meji ustavi plačano delo, v njegovi vrstici izberite drugo pravilo ali pritisnite <strong>Izbriši</strong>."
+    ]
+  },
   "topUp": {
     "title": "Kupite kredite ali nastavite samodejno dopolnjevanje",
     "steps": [

@@ -31,6 +31,13 @@
       "Lorsque les crédits s'épuisent, le travail qui en a besoin s'interrompt. Utilisez <strong>Demander des crédits</strong> là où il est proposé pour notifier un gestionnaire de facturation, ou contactez votre administrateur d'équipe. Une fois les crédits disponibles, réessayez l'action vous-même."
     ]
   },
+  "creditBudgets": {
+    "title": "Budgets de crédits",
+    "text": [
+      "Les budgets de crédits n’arrêtent jamais le travail payant ; seul l’épuisement des crédits l’arrête. Un objectif de crédits fixé pour une exécution, ou par défaut pour un agent, est indicatif : l’agent cherche à le respecter et termine tout de même le travail.",
+      "Les propriétaires, les administrateurs et les gestionnaires de facturation voient chaque budget et ses dépenses dans <strong>Administration</strong> → <strong>Utilisation opérationnelle</strong>. Si un ancien budget indique qu’il arrête le travail payant à son plafond, choisissez une autre règle sur sa ligne ou appuyez sur <strong>Supprimer</strong>."
+    ]
+  },
   "topUp": {
     "title": "Acheter des crédits ou configurer la recharge automatique",
     "steps": [

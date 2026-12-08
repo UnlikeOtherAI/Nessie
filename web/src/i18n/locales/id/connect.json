@@ -58,7 +58,7 @@
       "Centang <strong>Buat dan ubah agen</strong> saat Anda menghubungkan, dan aplikasi dapat mengubah agen mana pun yang boleh Anda edit, seperti cara halaman agen di Nessie. Mintalah dengan kata-kata biasa, misalnya “berikan keterampilan penjualan kami kepada Copywriter dan bangunkan dia setiap hari kerja pukul 9:00”."
     ],
     "items": [
-      "<strong>Pengaturan:</strong> nama, pekerjaan, instruksi, kepribadian, tingkat model dan pemikiran, effort, konteks kerja, suara yang digunakan saat panggilan, to-do, dan batas kredit default untuk setiap run.",
+      "<strong>Pengaturan:</strong> nama, pekerjaan, instruksi, kepribadian, tingkat model dan pemikiran, effort, konteks kerja, suara yang digunakan saat panggilan, to-do, dan target kredit default untuk setiap run (saran yang tidak pernah menghentikan pekerjaan).",
       "<strong>AGENTS.md dan personality.md:</strong> aplikasi membaca dan menyimpan file ini dengan alat dokumennya. Nama file tetap sama, dan hanya orang yang boleh mengedit agen yang dapat menyimpannya.",
       "<strong>Keterampilan, sub-agen, memori, ruang tim, dan pemicu:</strong> keterampilan yang digunakan, kepada siapa pekerjaan diserahkan, apakah agen menyimpan memori, ruang tim mana yang ia ikuti, dan apa yang membangunkannya.",
       "<strong>Alat, peramban cloud, dan komputer:</strong> apa yang boleh digunakan agen, sebagaimana ditampilkan <strong>Akses</strong>-nya, dan komputer mana yang boleh ia gunakan."

@@ -58,7 +58,7 @@
       "Kui ühendad, märgi <strong>Loo ja muuda agente</strong>, ja rakendus saab muuta iga agenti, mida sa võid muuta, samamoodi nagu teeb agendi leht Nessies. Küsi tavalises keeles, näiteks „anna Copywriterile meie müügioskus ja ärata ta iga tööpäev kell 9:00“."
     ],
     "items": [
-      "<strong>Seaded:</strong> nimi, amet, juhised, isiksus, mudeli tase, mõtlemine ja pingutus, töökontekst, hääl, millega ta kõnes räägib, kontrollnimekirjad ning iga käivituse vaikimisi kulupiir.",
+      "<strong>Seaded:</strong> nimi, amet, juhised, isiksus, mudeli tase, mõtlemine ja pingutus, töökontekst, hääl, millega ta kõnes räägib, kontrollnimekirjad ning iga käivituse vaikimisi krediidisiht (soovitus, mis tööd kunagi ei peata).",
       "<strong>AGENTS.md ja personality.md:</strong> rakendus loeb ja salvestab neid faile oma dokumendiriistadega. Failid säilitavad oma nimed ning need saab salvestada ainult see, kes võib agenti muuta.",
       "<strong>Oskused, alamagendid, mälestused, meeskonnaruumid ja käivitajad:</strong> milliseid oskusi ta kasutab, kellele ta tööd annab, kas ta hoiab mälestusi, milliste meeskonnaruumide liige ta on ja mis teda äratab.",
       "<strong>Tööriistad, pilvebrauser ja arvutid:</strong> mida agent võib kasutada, nagu näitab tema <strong>Access</strong>, ja millistes arvutites ta võib töötada."

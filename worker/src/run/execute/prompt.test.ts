@@ -413,3 +413,15 @@ test('the anchor opens with how to work and closes with how to reply, after ever
   assert.ok(!AGENT_BEHAVIOR_INSTRUCTIONS.includes(AGENT_IDENTIFIER_PRESENTATION_INSTRUCTION))
   assert.doesNotMatch(AGENT_BEHAVIOR_INSTRUCTIONS.join('\n'), /How you reply:/)
 })
+
+test('a run hears its credit cap as advice, never as a limit, and an uncapped run hears nothing', () => {
+  const context = makeContext('Aria')
+  const contentOf = (messages: ReturnType<typeof buildModelPrompt>) =>
+    messages.map((message) => typeof message.content === 'string' ? message.content : '').join('\n')
+  const capped = contentOf(buildModelPrompt([], context, 'Udělej rešerši trhu', null, { creditCap: '2.5' }))
+  assert.match(capped, /stay within about 2\.5 credits/)
+  assert.match(capped, /guidance, not a limit/)
+  assert.match(capped, /finish the work/)
+  const uncapped = contentOf(buildModelPrompt([], context, 'Udělej rešerši trhu', null))
+  assert.doesNotMatch(uncapped, /credits/)
+})

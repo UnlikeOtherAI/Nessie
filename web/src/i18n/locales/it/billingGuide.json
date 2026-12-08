@@ -31,6 +31,13 @@
       "Quando i crediti esauriscono, il lavoro che richiede crediti si interrompe. Usa <strong>Richiedi crediti</strong> dove disponibile per notificare un responsabile della fatturazione, o contatta il tuo amministratore del team. Quando i crediti sono disponibili, riesegui l'azione tu stesso."
     ]
   },
+  "creditBudgets": {
+    "title": "Budget di crediti",
+    "text": [
+      "I budget di crediti non fermano mai il lavoro a pagamento; lo ferma solo l’esaurimento dei crediti. Un obiettivo di crediti impostato per un’esecuzione, o come valore predefinito di un agente, è indicativo: l’agente cerca di restarci dentro e porta comunque a termine il lavoro.",
+      "Proprietari, amministratori e responsabili della fatturazione vedono ogni budget e la sua spesa in <strong>Amministrazione</strong> → <strong>Utilizzo operativo</strong>. Se un vecchio budget indica che ferma il lavoro a pagamento al suo limite, scegli un’altra regola nella sua riga o premi <strong>Elimina</strong>."
+    ]
+  },
   "topUp": {
     "title": "Acquista crediti o imposta il top-up automatico",
     "steps": [

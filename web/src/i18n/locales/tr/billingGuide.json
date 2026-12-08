@@ -31,6 +31,13 @@
       "Ne zaman credits run out, çalışma that needs credits pauses. Kullanın <strong>Ask for credits</strong> where offered içiçinde notify bir billing manager, veya contact sizin ekip yönetici. Once credits olur kullanılabilir, retry action yourself."
     ]
   },
+  "creditBudgets": {
+    "title": "Kredi bütçeleri",
+    "text": [
+      "Kredi bütçeleri ücretli işi asla durdurmaz; onu yalnızca kredilerin bitmesi durdurur. Tek bir çalıştırma için ya da bir ajanın varsayılanı olarak belirlenen kredi hedefi bir öneridir: ajan bu hedefin içinde kalmaya çalışır ve yine de işi bitirir.",
+      "Sahipler, yöneticiler ve faturalama sorumluları her bütçeyi ve harcamasını <strong>yönetici</strong> → <strong>Operations usage</strong> altında görür. Daha eski bir bütçe, sınırında ücretli işi durdurduğunu söylüyorsa satırında başka bir kural seçin veya <strong>Delete</strong> düğmesine basın."
+    ]
+  },
   "topUp": {
     "title": "Buy credits veya set up automatic top-up",
     "steps": [

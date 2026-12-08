@@ -31,6 +31,13 @@
       "Cuando se agotan los créditos, se pausa el trabajo que los necesita. Usa <strong>Solicitar créditos</strong>, si aparece, para avisar a un responsable de facturación o contacta con el administrador de tu equipo. Cuando haya créditos disponibles, vuelve a intentar la acción."
     ]
   },
+  "creditBudgets": {
+    "title": "Presupuestos de créditos",
+    "text": [
+      "Los presupuestos de créditos nunca detienen el trabajo de pago; solo lo detiene quedarse sin créditos. Un objetivo de créditos fijado para una ejecución, o como valor por defecto de un agente, es orientativo: el agente intenta no superarlo y aun así termina el trabajo.",
+      "Las personas propietarias, administradoras y responsables de facturación ven cada presupuesto y lo que ha gastado en <strong>Administración</strong> → <strong>Uso operativo</strong>. Si un presupuesto antiguo indica que detiene el trabajo de pago al llegar a su límite, elige otra regla en su fila o pulsa <strong>Eliminar</strong>."
+    ]
+  },
   "topUp": {
     "title": "Compra créditos o configura la recarga automática",
     "steps": [

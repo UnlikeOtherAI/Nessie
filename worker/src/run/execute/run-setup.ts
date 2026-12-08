@@ -352,6 +352,7 @@ export const prepareRunExecution = async (
     memorySection.text, {
       memoryBlocks,
       formOfAddress,
+      creditCap: payload.creditBudgetIntent?.limitCredits ?? null,
       interactive: payload.interactive,
       explicitGoalIntent,
       trigger: input.trigger,

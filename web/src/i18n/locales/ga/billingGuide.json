@@ -31,6 +31,13 @@
       "Nuair a ritheann creidmheasanna amach, cuirtear obair a dteastaíonn creidmheasanna uaithi ar sos. Úsáid <strong>Ask for credits</strong> nuair a thairgtear é chun bainisteoir billeála a chur ar an eolas, nó déan teagmháil le riarthóir na foirne. Nuair atá creidmheasanna ar fáil, bain triail eile as an ngníomh tú féin."
     ]
   },
+  "creditBudgets": {
+    "title": "Buiséid chreidmheasa",
+    "text": [
+      "Ní stopann buiséid chreidmheasa obair íoctha riamh; ní stopann ach rith as creidmheas í. Is comhairle í sprioc chreidmheasa a shocraítear do rith amháin, nó mar réamhshocrú gníomhaire: déanann an gníomhaire iarracht fanacht laistigh di agus críochnaíonn sé an obair mar sin féin.",
+      "Feiceann úinéirí, riarthóirí agus bainisteoirí billeála gach buiséad agus a bhfuil caite aige faoi <strong>Admin</strong> → <strong>Operations usage</strong>. Má deir buiséad níos sine go stopann sé obair íoctha ag a theorainn, roghnaigh riail eile ina ró nó brúigh <strong>Delete</strong>."
+    ]
+  },
   "topUp": {
     "title": "Ceannaigh creidmheasanna nó socraigh breisiú uathoibríoch",
     "steps": [

@@ -58,7 +58,7 @@
       "Savienojot atzīmējiet <strong>Veidot un mainīt aģentus</strong>, un lietotne var mainīt jebkuru aģentu, kuru drīkstat rediģēt, tāpat kā to dara aģenta lapa Nessie. Jautājiet vienkāršos vārdos, piemēram: „dodiet Copywriter mūsu pārdošanas prasmi un pamodiniet to katru darbdienu plkst. 9:00”."
     ],
     "items": [
-      "<strong>Iestatījumi:</strong> vārds, amats, norādījumi, personība, modeļa līmenis, domāšana un pūles, darba konteksts, balss, kurā tas runā zvanā, kontrolsaraksti un katras palaišanas noklusējuma kredītlimits.",
+      "<strong>Iestatījumi:</strong> vārds, amats, norādījumi, personība, modeļa līmenis, domāšana un pūles, darba konteksts, balss, kurā tas runā zvanā, kontrolsaraksti un katras palaišanas noklusējuma kredītu mērķis (ieteikums, kas nekad neaptur darbu).",
       "<strong>AGENTS.md un personality.md:</strong> lietotne lasa un saglabā šos failus ar saviem dokumentu rīkiem. Faili saglabā savus nosaukumus, un saglabāt tos var tikai tas, kas drīkst rediģēt aģentu.",
       "<strong>Prasmes, apakšaģenti, atmiņas, komandu telpas un palaidēji:</strong> kuras prasmes tas izmanto, kam nodod darbu, vai tas glabā atmiņas, kurās komandu telpās ir un kas to pamodina.",
       "<strong>Rīki, mākoņa pārlūkprogramma un datori:</strong> ko aģents drīkst izmantot, kā to rāda tā <strong>Access</strong>, un kuros datoros tas var strādāt."

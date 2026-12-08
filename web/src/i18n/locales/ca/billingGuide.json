@@ -31,6 +31,13 @@
       "Quan s’acaben els crèdits, la feina que en necessita es posa en pausa. Fes servir <strong>Demana crèdits</strong> quan s’ofereixi per avisar un responsable de facturació o posa’t en contacte amb l’administrador de l’equip. Quan hi hagi crèdits disponibles, torna a provar l’acció tu mateix."
     ]
   },
+  "creditBudgets": {
+    "title": "Pressupostos de crèdits",
+    "text": [
+      "Els pressupostos de crèdits mai no aturen la feina de pagament; només l’atura quedar-se sense crèdits. Un objectiu de crèdits fixat per a una execució, o com a valor per defecte d’un agent, és orientatiu: l’agent mira de no superar-lo i igualment acaba la feina.",
+      "Els propietaris, els administradors i els gestors de facturació veuen cada pressupost i el que ha gastat a <strong>Admin</strong> → <strong>Ús operatiu</strong>. Si un pressupost antic diu que atura la feina de pagament al seu límit, trieu una altra regla a la seva fila o premeu <strong>Suprimeix</strong>."
+    ]
+  },
   "topUp": {
     "title": "Compra crèdits o configura una recàrrega automàtica",
     "steps": [

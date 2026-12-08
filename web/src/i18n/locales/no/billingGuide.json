@@ -31,6 +31,13 @@
       "Når kredittene tar slutt, settes arbeid som trenger kreditter, på pause. Bruk <strong>Be om kreditter</strong> når det tilbys, for å varsle en faktureringsansvarlig, eller kontakt teamadministratoren. Når kreditter er tilgjengelige, prøver du handlingen på nytt selv."
     ]
   },
+  "creditBudgets": {
+    "title": "Kredittbudsjetter",
+    "text": [
+      "Kredittbudsjetter stopper aldri betalt arbeid; det gjør bare at kredittene tar slutt. Et kredittmål for én kjøring, eller som standard for en agent, er veiledende: agenten prøver å holde seg innenfor det og gjør likevel ferdig arbeidet.",
+      "Eiere, administratorer og faktureringsansvarlige ser hvert budsjett og forbruket under <strong>Admin</strong> → <strong>Driftsbruk</strong>. Hvis et eldre budsjett sier at det stopper betalt arbeid ved grensen, velger du en annen regel i raden eller trykker <strong>Slett</strong>."
+    ]
+  },
   "topUp": {
     "title": "Kjøp kreditter eller sett opp automatisk påfyll",
     "steps": [
