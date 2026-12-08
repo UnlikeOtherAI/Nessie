@@ -95,7 +95,10 @@
     "adminsOnly": "Vidět a měnit to mohou jen správci počítače {{name}}.",
     "list": "Agenti",
     "allow": "Povolit agentovi {{agent}} používat počítač {{name}}",
-    "none": "Zatím tu nejsou žádní agenti, které byste mohli povolit."
+    "none": "Zatím tu nejsou žádní agenti, které byste mohli povolit.",
+    "pausesWork": "Smí pozastavit všechnu práci",
+    "allowPausesWork": "Povolit agentovi {{agent}} pozastavit všechnu práci na počítači {{name}}",
+    "pausesWorkHint": "Agent, který smí pozastavit všechnu práci, může zastavit a obnovit vše, co na počítači {{name}} běží."
   },
   "people": {
     "title": "Kdo ho může používat",

@@ -400,20 +400,3 @@ native Tab order remains contained after leaving a protected iframe. An opaque
 shadow root that owns an iframe exposes one focusable host with delegated focus;
 it does not introduce a second trap. Switching Chat to Help focuses the Help tab
 as the iframe becomes unavailable to keyboard navigation.
-
-### Finance route-owned compact tasks
-
-Finance keeps its authored addresses and domain forms. `finance-task-routes.ts`
-explicitly distinguishes compact tasks from full editors. `FinanceTaskPresentation`
-passes originating page/query/control identity through the shared route opener;
-`FinanceTaskDialog` uses the existing Dialog, Help and overlay owners. Steps replace
-one task address. Dismissal runs the declared authored Cancel/Back command before
-returning to the origin; cold links reconstruct the declared owning page. Origin
-metadata expires with the Finance epoch and selected-team generation.
-Saved-import-mapping, EUR import review and unsubmitted reconciliation setup
-declare command-free dismissal: Cancel, Close, Escape and Back return through the
-origin without applying a mapping, starting a new upload draft or changing the
-selected account. Apply and confirmed financial actions keep their domain commands.
-
-The [compact-task implementation report](../testing/finance-mock/completeness-20261107/implementation/compact-tasks.md)
-records route dispositions, focused checks and the bounded verification scope.

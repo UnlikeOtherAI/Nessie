@@ -4,7 +4,7 @@
     "agentHasNoComputer": "Nessie Computer memungkinkan agen yang Anda setujui menggunakan folder, program, dan AI yang Anda sediakan di komputer yang Anda kendalikan.",
     "daemon": "Instal aplikasi di mesin yang akan melakukan pekerjaan lalu hubungkan ke tim Nessie Anda. Aplikasi terhubung keluar ke Nessie melalui internet.",
     "isNot": "Anda menentukan apa yang dapat digunakan tim di mesin tersebut. Mulailah dengan folder dan program yang diperlukan untuk pekerjaan.",
-    "development": "Untuk memberi komputer pekerjaan pengodean — tiket yang diambil agen, dan sesi Claude Code serta Codex yang Anda amati dan jawab di Dev — lihat <development>Pengembangan</development>. Untuk membiarkan agen Anda menggunakan AI darinya — Codex, Claude Code, atau model yang Anda host — lihat <localModels>model AI di komputer Anda sendiri</localModels>.",
+    "development": "Untuk memberi komputer pekerjaan coding — tiket yang dikembangkan agen dan Anda ikuti di Dev, serta sesi coding di komputer Anda — lihat <development>Pengembangan</development>. Agar agen Anda bisa memakai AI dari komputer itu — Codex, Claude Code, atau model yang Anda host — lihat <localModels>Model AI di komputer Anda sendiri</localModels>.",
     "owner": {
       "heading": "Siapa yang dapat menggunakan komputer",
       "intro": "Sebuah komputer dimiliki oleh orang yang menghubungkannya, dan awalnya hanya milik mereka. Mereka, atau siapa pun yang mereka jadikan administrator, memutuskan siapa lagi yang boleh menggunakannya di tab <strong>Orang</strong> komputer, dan agen mana di tab <strong>Agen</strong>-nya.",

@@ -4,7 +4,7 @@
     "agentHasNoComputer": "A Nessie Computer lehetővé teszi, hogy az általad jóváhagyott ügynökök használják az általad elérhetővé tett mappákat, programokat és MI-t egy általad kezelt számítógépen.",
     "daemon": "Telepítsd azon a gépen, amely elvégzi a munkát, és csatlakoztasd a Nessie-csapathoz. Az alkalmazás az interneten keresztül kifelé csatlakozik a Nessie-hez.",
     "isNot": "Te döntöd el, mit használhat a csapat azon a gépen. Kezdd a munkához szükséges mappákkal és programokkal.",
-    "development": "Ha egy számítógépen kódolási munkát szeretne — az ügynök által felvett jegyeket, valamint a Dev-ben megfigyelt és megválaszolt Claude Code- és Codex-munkameneteket —, lásd: <development>Fejlesztés</development>. Ha ügynökei MI-t szeretnének használni rajta — Codex, Claude Code vagy saját üzemeltetésű modell —, lásd: <localModels>MI-modellek a saját számítógépeken</localModels>.",
+    "development": "Ha egy számítógépnek kódolási munkát szeretne adni — az ügynök által fejlesztett jegyeket, amelyeket a Devben követ, és a számítógépein futó kódolási munkameneteket —, lásd: <development>Fejlesztés</development>. Ha ügynökei MI-t szeretnének használni róla — Codex, Claude Code vagy saját üzemeltetésű modell —, lásd: <localModels>MI-modellek a saját számítógépeken</localModels>.",
     "owner": {
       "heading": "Ki használhat egy számítógépet",
       "intro": "A számítógép a csatlakoztató személyé, és eleinte csak az övé. Ő — vagy bárki, akit adminisztrátorrá tesz — dönti el, ki más használhatja a számítógépen a <strong>Személyek</strong> lapon, és mely ügynökök az <strong>Ügynökök</strong> lapon.",

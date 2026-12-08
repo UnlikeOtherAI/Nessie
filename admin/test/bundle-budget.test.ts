@@ -1,6 +1,6 @@
 // The size check measures what the build's own compression step wrote. Its
-// decisions (budget, main's measurement, tolerance, the locale deadlock) are
-// tested beside it, in scripts/check-bundle-budget.test.mjs; this file covers
+// decisions (budget, main's measurement, tolerance, static locale JSON verification)
+// are tested beside it, in scripts/check-bundle-budget.test.mjs; this file covers
 // the two scripts together, on files compressed for real.
 
 import assert from 'node:assert/strict'
@@ -8,7 +8,7 @@ import { mkdtemp, mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { judgeSizes, measureBundle, recordDirectory } from '../scripts/check-bundle-budget.mjs'
+import { LOCALES, judgeSizes, measureBundle, recordDirectory } from '../scripts/check-bundle-budget.mjs'
 import { precompress, precompressedPath } from '../scripts/precompress-dist.mjs'
 
 const html = '<script src="/boot-theme.js"></script>'
@@ -25,7 +25,9 @@ const builtDist = async (t: test.TestContext, entryBytes: number): Promise<strin
   await writeFile(join(dist, 'index.html'), html)
   await writeFile(join(dist, 'admin-assets', 'index-a1.js'), 'x'.repeat(entryBytes))
   await writeFile(join(dist, 'admin-assets', 'vendor-b2.js'), 'export const v = 1\n')
-  await writeFile(join(dist, 'admin-assets', 'locale-cs-d4.js'), 'export default{shell:{}}')
+  for (const locale of LOCALES) {
+    await writeFile(join(dist, 'admin-assets', `locale-${locale}-d4.json`), '{"shell":{}}')
+  }
   await writeFile(join(dist, 'admin-assets', 'font-c3.woff2'), 'binary')
   await mkdir(recordDirectory(dist), { recursive: true })
   await writeFile(join(recordDirectory(dist), 'vite-manifest.json'), JSON.stringify(manifest))
@@ -35,19 +37,30 @@ const builtDist = async (t: test.TestContext, entryBytes: number): Promise<strin
 
 test('keeps the real extension last on each precompressed copy, and only for text assets', async (t) => {
   assert.equal(precompressedPath('/d/admin-assets/index-a1.js', 'br'), '/d/admin-assets/index-a1.br.js')
+  assert.equal(precompressedPath('/d/admin-assets/locale-cs-d4.json', 'br'), '/d/admin-assets/locale-cs-d4.br.json')
   const dist = await builtDist(t, 10)
-  assert.deepEqual((await readdir(join(dist, 'admin-assets'))).sort(), [
-    'font-c3.woff2', 'index-a1.br.js', 'index-a1.gz.js', 'index-a1.js',
-    'locale-cs-d4.br.js', 'locale-cs-d4.gz.js', 'locale-cs-d4.js',
+  const expectedAssets = [
+    'font-c3.woff2',
+    'index-a1.br.js', 'index-a1.gz.js', 'index-a1.js',
+    ...LOCALES.flatMap((locale) => [
+      `locale-${locale}-d4.br.json`,
+      `locale-${locale}-d4.gz.json`,
+      `locale-${locale}-d4.json`,
+    ]),
     'vendor-b2.br.js', 'vendor-b2.gz.js', 'vendor-b2.js',
-  ])
+  ].sort()
+  assert.deepEqual((await readdir(join(dist, 'admin-assets'))).sort(), expectedAssets)
   await precompress(dist)
-  assert.equal((await readdir(join(dist, 'admin-assets'))).length, 10, 'a rerun does not compress the copies')
+  assert.equal(
+    (await readdir(join(dist, 'admin-assets'))).length,
+    expectedAssets.length,
+    'a rerun does not compress the copies',
+  )
 })
 
 test('measures the copies the build compressed, and keeps its records out of the served directory', async (t) => {
   const dist = await builtDist(t, 2_000)
-  const { sizes, deadlocks } = await measureBundle(dist)
+  const { sizes, localeFailures } = await measureBundle(dist)
   const entry = join(dist, 'admin-assets', 'index-a1.js')
   assert.equal(sizes.entry.raw, 2_000)
   assert.equal(sizes.entry.gzip, (await stat(precompressedPath(entry, 'gz'))).size)
@@ -55,8 +68,19 @@ test('measures the copies the build compressed, and keeps its records out of the
   assert.ok(sizes.entry.gzip < 100, 'two thousand of one letter compress to almost nothing')
   assert.ok(sizes.initial.raw > sizes.entry.raw)
   assert.deepEqual(sizes.landing, sizes.initial)
-  assert.deepEqual(deadlocks, [])
+  assert.deepEqual(localeFailures, [])
   assert.deepEqual((await readdir(dist)).sort(), ['admin-assets', 'index.html'])
+})
+
+test('fails a build with a compiled locale JS chunk or missing static locale JSON', async (t) => {
+  const dist = await builtDist(t, 500)
+  await rm(join(dist, 'admin-assets', 'locale-cs-d4.json'))
+  await writeFile(join(dist, 'admin-assets', 'locale-cs-d4.js'), 'export default {}')
+  const { localeFailures } = await measureBundle(dist)
+  assert.deepEqual(localeFailures, [
+    'unexpected compiled locale JS chunk locale-cs-d4.js; locale catalogs must ship as static JSON assets',
+    'missing static locale asset for cs',
+  ])
 })
 
 test('fails a build whose entry outgrows its raw budget and passes one inside it', async (t) => {

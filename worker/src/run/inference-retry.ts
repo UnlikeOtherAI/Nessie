@@ -32,8 +32,9 @@ export const callInferenceWithRetry = async (
       if (isInferenceAbortedError(error)) {
         throw error
       }
-      // An unknown dispatched liability forbids another paid attempt or a synthetic
-      // answer that would trigger paid completion review and hide the primary failure.
+      // A personal attempt its computer accepted, with an unknown outcome, is not
+      // sent again: the computer may still be working on it. Root run usage that
+      // could not be counted is metering only and never stops a retry.
       if (error instanceof Error
         && (error as Error & { rootInferenceUsageUnknown?: boolean }).rootInferenceUsageUnknown) throw error
       const reason = classifyError(error)

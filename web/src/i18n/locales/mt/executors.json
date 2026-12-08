@@ -4,7 +4,7 @@
     "agentHasNoComputer": "Nessie Computer tħalli lill-aġenti li tapprova jużaw folders, programmi u AI li tagħmel disponibbli fuq kompjuter li tikkontrolla.",
     "daemon": "Installaha fuq il-magna li se tagħmel ix-xogħol u qabbadha mat-tim Nessie tiegħek. L-app tikkonnettja ma’ Nessie fuq l-internet.",
     "isNot": "Int tiddeċiedi x’jista’ juża t-tim fuq dik il-magna. Ibda bil-folders u l-programmi meħtieġa għax-xogħol.",
-    "development": "Biex tagħti lill-kompjuter xogħol tal-kodifikazzjoni — biljetti li aġent jieħu, u sessjonijiet ta’ Claude Code u Codex li tara u twieġeb f’Dev — ara <development>Development</development>. Biex l-aġenti tiegħek jużaw l-IA minnu — Codex, Claude Code jew mudell li tospita int — ara <localModels>AI models on your own computers</localModels>.",
+    "development": "Biex tagħti lill-kompjuter xogħol ta’ kodifikazzjoni — biljetti li aġent jiżviluppa, li int issegwi f’Dev, u s-sessjonijiet ta’ kodifikazzjoni fuq il-kompjuters tiegħek — ara <development>Żvilupp</development>. Biex l-aġenti tiegħek jużaw l-IA minnu — Codex, Claude Code jew mudell li tospita int — ara <localModels>Mudelli tal-IA fuq il-kompjuters tiegħek stess</localModels>.",
     "owner": {
       "heading": "Min jista’ juża kompjuter",
       "intro": "Kompjuter jappartjeni lill-persuna li ikkonnettjatu, u jibda biss tagħha. Hija, jew kull min tagħmlu amministratur, jiddeċiedi min ieħor jista’ jużah fit-tab <strong>Persuni</strong> tal-kompjuter, u liema aġenti fit-tab <strong>Aġenti</strong> tiegħu.",

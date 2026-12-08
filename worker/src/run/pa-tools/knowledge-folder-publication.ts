@@ -20,20 +20,27 @@ const provedProjectReaders = async (
   return [space.createdBy, ...space.memberUserIds].every(id => readers.has(id)) ? [...readers] : undefined
 }
 
-/** Folder names are immediately visible metadata: they have no protected version body. */
+/**
+ * Folder names are immediately visible metadata: they have no protected
+ * version body. A folder of a project space read by exactly the project's
+ * readers is a project write, decided on requester authority like a ticket
+ * (`assertProjectWriteDestination`). Any other home's explicit members can
+ * widen it beyond its nominal scope, so there private conversation is refused
+ * and only the team's own material and agents its readers see go in.
+ */
 export const assertFolderNamePublication = async (
   context: BuiltinToolRuntimeContext, space: KnowledgeSpaceRecord, audience: FolderAudience,
 ): Promise<void> => {
   const refuse = () => new Error('This research contains private sources that cannot be put in a folder name here. '
     + 'Use an appropriate private document, or start from sources this Documents audience can read.')
   if (!context.consumedSources) throw new Error('Folder names require the run’s current document source provenance.')
-  if (context.consumedSources.privateConversationSources().length) throw refuse()
   const projectReaders = await provedProjectReaders(context, space, audience)
   if (projectReaders) {
     await assertProjectWriteDestination(context, { organizationId: space.organizationId,
       projectId: space.projectId, taskUserIds: projectReaders })
     return
   }
+  if (context.consumedSources.privateConversationSources().length) throw refuse()
   const teamId = resolveRunTeamId(context)
   // Explicit members can widen a private/channel home beyond its nominal
   // scope, so those sources are not implicitly releasable as versionless names.

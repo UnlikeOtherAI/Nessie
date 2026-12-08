@@ -205,12 +205,17 @@
     "development": {
       "navLabel": "Programvaruutveckling",
       "title": "Programvaruutveckling med en CTO-agent och dina egna datorer",
-      "summary": "En agent skriver ärendena och implementerar dem på dina datorer med Claude Code eller Codex. Du svarar på varje kodsession i Dev."
+      "summary": "En agent skriver ärendena och utvecklar dem på dina egna maskiner via T3 Code eller Nessie Computer, och Dev följer varje ärende, med de som behöver dig överst."
     },
     "developmentGuide": {
       "navLabel": "Utveckling",
       "title": "Utveckling",
-      "summary": "Konfigurera CTO-agenten, skicka ärenden till dina datorer och följ kodsessionerna i Dev och svara på frågor."
+      "summary": "Konfigurera CTO-agenten, skicka ärenden till dina datorer och följ och besvara arbetet i Dev och T3 Code."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: ärenden, kodsessioner och maskiner",
+      "summary": "Följ ärendena som agenter utvecklar, läs vad varje kodsession gjorde och bestäm var arbetet körs och hur mycket varje maskin tar."
     },
     "localAi": {
       "navLabel": "Dina egna AI-modeller",

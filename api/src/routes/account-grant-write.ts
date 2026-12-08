@@ -1,6 +1,6 @@
 import type { FastifyBaseLogger, FastifyReply } from 'fastify'
 import { agentRealtimeScopes, selectedTeamIdOf } from '@nessie/db'
-import { setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
+import { DEV_T3_CATALOG_ID, setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
 import { type AuthorizedActionContext, type GrantSubjectKind } from '@nessie/schemas'
 import {
   loadManageableMailboxConnection,
@@ -101,6 +101,7 @@ const writeApp = async (
   const organizationId = actor.tenant.organizationId
   const instance = await deps.prisma.mcpServerInstance.findFirst({
     select: {
+      catalogEntryId: true, installedBy: true, scopeId: true,
       scopeType: true,
       toolRegistryEntries: {
         select: { handlerKind: true, id: true, metadata: true, toolId: true },
@@ -113,13 +114,18 @@ const writeApp = async (
     sendApiError(reply, 404, 'ACCOUNT_NOT_FOUND', 'That account could not be found.')
     return 'refused'
   }
-  if (instance.scopeType === 'user') {
+  const personalDev = instance.catalogEntryId === DEV_T3_CATALOG_ID && instance.scopeType === 'user'
+  if (personalDev && (instance.installedBy !== actor.actor.actorId || instance.scopeId !== actor.actor.actorId)) {
+    sendApiError(reply, 404, 'ACCOUNT_NOT_FOUND', 'That account could not be found.')
+    return 'refused'
+  }
+  if (instance.scopeType === 'user' && !personalDev) {
     return refuseNotGrantable(
       reply,
       'Any agent you talk to may use your own connection in your own conversations. Nothing needs allowing.',
     )
   }
-  if (!deps.requireOrgAdmin(actor, reply)) return 'refused'
+  if (!personalDev && !deps.requireOrgAdmin(actor, reply)) return 'refused'
   const explicit = instance.toolRegistryEntries.filter(registryEntryRequiresExplicitPolicy)
   if (explicit.length === 0) {
     return refuseNotGrantable(reply, 'This connection has no capabilities to allow yet.')

@@ -1,4 +1,3 @@
-import { reconcileLegacyLocalRunUsage } from '../local-inference-run-recovery.js'
 import { reconcileLocalInferenceUsage } from './local-inference-accounting.js'
 import { assertPhysicalRunResumeSettled, initializeRootBudget, GoalBudgetError } from '@nessie/team-admin'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
@@ -20,20 +19,13 @@ export const initializeRunTechnicalRoot = async (deps: ExecutionDependencies,
     const physical = rootRunId === context.run.id ? root : await deps.prisma.run.findUniqueOrThrow({
       where: { id: context.run.id }, select: { localInferenceBindingId: true, personalInferenceSnapshot: true },
     })
-    const localWeights = Boolean(physical.localInferenceBindingId && !physical.personalInferenceSnapshot)
-    if (localWeights) {
+    if (physical.localInferenceBindingId && !physical.personalInferenceSnapshot) {
       await reconcileLocalInferenceUsage(deps, context.run.id)
     }
+    // Unknown usage a predecessor left is adopted as liability; it never stops the run.
     await assertPhysicalRunResumeSettled(deps.prisma, { rootRunId, runId: context.run.id,
       executorToken, includeAnonymous: priorStatus !== 'pending' || rootRunId === context.run.id,
-    }).catch(async error => {
-      if (error instanceof GoalBudgetError && error.code === 'GOAL_USAGE_UNKNOWN'
-        && localWeights && deps.atRestEncryptionKeyRing
-        && await reconcileLegacyLocalRunUsage(deps.prisma, context.run.id, deps.atRestEncryptionKeyRing)) {
-        await assertPhysicalRunResumeSettled(deps.prisma, { rootRunId, runId: context.run.id,
-          executorToken, includeAnonymous: priorStatus !== 'pending' || rootRunId === context.run.id })
-        return
-      }
+    }).catch(error => {
       if (error instanceof GoalBudgetError && error.code === 'ROOT_EXECUTOR_CHANGED') {
         throw new RunFencedError(context.run.id)
       }

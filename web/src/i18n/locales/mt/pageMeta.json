@@ -205,12 +205,17 @@
     "development": {
       "navLabel": "Żvilupp tas-softwer",
       "title": "Żvilupp tas-softwer b’aġent CTO u l-kompjuters tiegħek",
-      "summary": "Aġent jikteb it-tickets u jwettaqhom fuq il-kompjuters tiegħek b’Claude Code jew Codex, u int twieġeb f’kull sessjoni ta’ programmar minn Dev."
+      "summary": "Aġent jikteb il-biljetti u jiżviluppahom fuq il-magni tiegħek permezz ta’ T3 Code jew Nessie Computer, u Dev isegwi kull biljett, bl-ewwel dawk li qed jistennewk."
     },
     "developmentGuide": {
       "navLabel": "Żvilupp",
       "title": "Żvilupp",
-      "summary": "Waqqaf l-aġent CTO, ibgħat it-tickets lill-kompjuters tiegħek, u segwi u wieġeb is-sessjonijiet ta’ programmar f’Dev."
+      "summary": "Waqqaf l-aġent CTO, ibgħat il-biljetti lill-kompjuters tiegħek, u segwi u wieġeb ix-xogħol f’Dev u T3 Code."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: biljetti, sessjonijiet ta’ kodifikazzjoni u magni",
+      "summary": "Segwi l-biljetti li l-aġenti qed jiżviluppaw, aqra x’għamlet kull sessjoni ta’ kodifikazzjoni, u ddeċiedi fejn jaħdem ix-xogħol u kemm tieħu kull magna."
     },
     "localAi": {
       "navLabel": "Il-mudelli tal-AI tiegħek",

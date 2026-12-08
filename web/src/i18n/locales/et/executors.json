@@ -4,7 +4,7 @@
     "agentHasNoComputer": "Nessie Computer võimaldab sinu kinnitatud agentidel kasutada sinu kontrollitavas arvutis kättesaadavaks tehtud kaustu, programme ja AI-d.",
     "daemon": "Paigalda see masinasse, mis töö ära teeb, ja ühenda see oma Nessie meeskonnaga. Rakendus loob Nessiega interneti kaudu väljamineva ühenduse.",
     "isNot": "Sina otsustad, mida meeskond selles masinas kasutada võib. Alusta tööks vajalikest kaustadest ja programmidest.",
-    "development": "Arvutile arendustöö andmiseks — piletid, mida agent võtab, ning Claude Code'i ja Codexi seansid, mida jälgid ja millele vastad jaotises Dev — vaata <development>Arendus</development>. Selleks, et sinu agendid kasutaksid sellest tehisintellekti — Codexi, Claude Code'i või sinu majutatud mudelit — vaata <localModels>tehisintellekti mudelid oma arvutites</localModels>.",
+    "development": "Arvutile arendustöö andmiseks — piletid, mida agent arendab ja mida jälgid Devis, ning kodeerimisseansid sinu arvutites — vaata <development>Arendus</development>. Selleks, et sinu agendid kasutaksid sellest tehisintellekti — Codexi, Claude Code'i või sinu majutatud mudelit — vaata <localModels>tehisintellekti mudelid oma arvutites</localModels>.",
     "owner": {
       "heading": "Kes saab arvutit kasutada",
       "intro": "Arvuti kuulub inimesele, kes selle ühendas, ja algab ainult tema omana. Tema või keegi, keda ta administraatoriks teeb, otsustab, kes veel saab seda arvutis kasutada vahekaardil <strong>Inimesed</strong>, ning millised agendid vahekaardil <strong>Agendid</strong>.",

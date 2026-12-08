@@ -24,6 +24,7 @@ import { QueryState } from '../components/shared/QueryState'
 import { SaveStatus } from '../components/shared/SaveStatus'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useSetAccountAgentAccess } from '../facades/accounts/hooks'
+import { useSetAgentPausesWork } from '../facades/dev/hooks'
 import { useCloseExecutorCodingSession } from '../facades/executors/coding-sessions'
 import { usePrepareExecutorAccessChange, usePrepareExecutorWorkspacePromotion } from '../facades/executors/hooks'
 import { useEndExecutorLease } from '../facades/executors/leases'
@@ -68,6 +69,7 @@ export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: Comput
   const preparePromotion = usePrepareExecutorWorkspacePromotion()
   const rename = useRenameExecutor()
   const setAgent = useSetAccountAgentAccess()
+  const setAgentPausesWork = useSetAgentPausesWork(executorId)
   const share = useUpdateExecutorSharing()
   const closeSession = useCloseExecutorCodingSession(executorId)
   const endLease = useEndExecutorLease()
@@ -104,6 +106,10 @@ export const ComputerDetailContent = ({ teamId, teamName, viewerUserId }: Comput
     }, t('errors.draft')),
     onSetAgent: (agentId, allowed) => run(
       () => setAgent.mutateAsync({ accountId: formatAccountId('computer', executorId), agentId, allowed }),
+      t('errors.agent'),
+    ),
+    onSetAgentPausesWork: (agentId, pausesWork) => run(
+      () => setAgentPausesWork.mutateAsync({ agentId, pausesWork }),
       t('errors.agent'),
     ),
     onShare: (change) => {

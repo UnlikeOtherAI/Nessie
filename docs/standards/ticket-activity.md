@@ -426,7 +426,9 @@ reads say who made the change and how the call was authenticated.
 - Worker reads stamp the project on the consumed-source basis
   (`recordProjectRead`) and worker writes pass `assertProjectWriteDestination`,
   as the other ticket tools do ([global agents](../global-agents.md) → "Project
-  tickets from the Personal Assistant"). Comment bodies are not searched in v1:
+  tickets from the Personal Assistant"): what the run read beyond what the
+  project's readers already read goes in only when the person asking can read
+  it ([requester authority](disclosure-boundaries/requester-authority.md)). Comment bodies are not searched in v1:
   search fails closed on anything carrying a basis, and comment text has not
   been given one.
 - MCP tool definitions carry no category ([tool-categories.md](tool-categories.md));
@@ -461,7 +463,8 @@ inherited Checklist rows show “Included with ticket access” and cannot be
 toggled separately while the ticket grant remains;
 registry disablement, explicit policies and live binding checks still apply.
 Writes use `resolveTicketMember`/`ticketActorFor`, including unattended
-`ticket.work`, and enforce `assertProjectWriteDestination` before mutation.
+`ticket.work`, and enforce `assertProjectWriteDestination` (requester
+authority) before mutation.
 Returned checklist content records its project source. All doors publish the
 existing task activity event so the open tab refreshes.
 

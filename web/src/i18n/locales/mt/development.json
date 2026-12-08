@@ -1,47 +1,48 @@
 {
-  "intro": "It-timijiet tas-software jitilfu jiem sħaħ fil-ispazju bejn pjan u kodiċi li jaħdem: it-tqassim tal-pjan f’biljetti, l-issettjar ta’ kull kompitu, u l-istennija għal assistent tal-kodifikazzjoni li waqaf sagħtejn ilu biex jistaqsi mistoqsija waħda li ħadd ma ra. F’Nessie, aġent li ssejjaħ CTO jikteb il-biljetti, jaħdimhom fuq il-kompjuters tiegħek stess b’Claude Code jew Codex, u kull mistoqsija li jagħmel tasal fejnek kullimkien fejn tkun.",
+  "intro": "It-timijiet tas-software jitilfu jiem sħaħ fl-ispazju bejn pjan u kodiċi li jaħdem: it-tqassim tal-pjan f’biljetti, l-issettjar ta’ kull kompitu, u l-istennija għal assistent tal-kodifikazzjoni li waqaf sagħtejn ilu biex jistaqsi mistoqsija waħda li ħadd ma ra. F’Nessie, aġent li ssejjaħ CTO jikteb il-biljetti u jiżviluppahom fuq il-magni tiegħek stess, u Dev juri kull biljett li qed jiġi żviluppat, bl-ewwel dawk li qed jistennewk.",
   "plan": {
     "title": "Is-CTO iqallib pjan f’biljetti",
     "text": "Għid lis-CTO x’tixtieq jinbena, fil-konversazzjoni tiegħu jew fil-kanal tal-proġett. Jistaqsik x’jeħtieġ jaf, imbagħad jikteb il-biljetti fuq il-bord tal-proġett tiegħek — deskrizzjonijiet, checklists, tikketti u l-kolonna t-tajba — biex taqrahom qabel ma jibda xejn. Meta jkollu l-permess ta’ operatur tal-proġett, jissettja wkoll bordijiet ġodda, kolonni u workflows ta’ biljetti miegħek, bid-drittijiet tiegħek eżatt u mħux aktar."
   },
   "machines": {
     "title": "Il-biljetti jmorru fuq il-magni tiegħek stess",
-    "text": "Ix-xogħol jibda meta tgħid int. Assenjalu biljett lis-CTO, jew iqegħdu fil-kolonna li minnha jibda l-workflow tiegħu, u jiftaħ Claude Code, Codex jew għodda oħra installata fuq wieħed mill-kompjuters li jista’ juża: il-Mac tal-bini fl-uffiċċju, kaxxa Linux, il-laptop tiegħek stess. Jaħdem fir-repożitorju tiegħek bl-għodod u d-dħul ta’ dak il-kompjuter, isegwi l-workflow li kiteb il-Maniġer tal-Proġett miegħek, u jmexxi l-biljett ’il quddiem meta jkun lest.",
+    "text": "Ix-xogħol jibda meta tgħid int. Assenja biljett lis-CTO, jew iqegħdu fil-kolonna li minnha jibda l-workflow tiegħu, u jibda sessjoni ta’ kodifikazzjoni għal dak il-biljett fuq waħda mill-magni tiegħek: il-Mac tal-bini fl-uffiċċju, kaxxa Linux, il-laptop tiegħek stess. Is-sessjoni taħdem f’T3 Code, l-app b’sors miftuħ li kull żviluppatur jinstalla u jidħol fiha hu stess, jew f’Nessie Computer, u taħdem fir-repożitorju tiegħek bl-għodod u d-dħul ta’ dik il-magna. Biljett jista’ jkollu diversi sessjonijiet, waħda tikteb il-kodiċi u oħra tirrevedih, u s-CTO jsegwi l-workflow li l-Maniġer tal-Proġett kiteb miegħek.",
     "steps": [
       "<strong>Ippjana.</strong> Int tiddeskrivi x-xogħol; is-CTO jikteb il-biljetti.",
       "<strong>Assenja.</strong> Int tassenja biljett, jew tiġbdu fil-kolonna tal-bidu.",
-      "<strong>Ibni.</strong> Is-CTO jiftaħ sessjoni tal-kodifikazzjoni fuq kompjuter li jista’ juża.",
-      "<strong>Wieġeb.</strong> Jistaqsi qabel ma jmexxi kmand jew ibiddel fajls; int tapprova minn Dev.",
+      "<strong>Ibni.</strong> Is-CTO jibda sessjoni ta’ kodifikazzjoni għall-biljett fuq magna li tista’ teħdu.",
+      "<strong>Wieġeb.</strong> Meta sessjoni teħtieġ approvazzjoni jew ikollha mistoqsija, twieġibha f’T3 Code, jew f’Dev jekk hija sessjoni ta’ Nessie Computer.",
       "<strong>Rivedi.</strong> Il-biljett jiċċaqlaq għal Reviżjoni, u int tiċċekkja r-riżultat."
     ]
   },
   "dev": {
-    "title": "Kull sessjoni, ħajja, u int twieġebha",
-    "text": "Dev huwa t-tieqa għal dan kollu. Telenka kull sessjoni tal-kodifikazzjoni fuq il-kompjuters li tista’ tilħaq, bl-ewwel dawk li qed jistennew lilek. Iftaħ waħda biex tara l-konversazzjoni, il-kmandi u l-bidliet hekk kif iseħħu. Meta Claude Code jrid imexxi kmand, jibdel fajls, jistaqsi mistoqsija jew ikollu bżonn ċavetta tal-API, il-kartuna tkun hemm: approvaha, irrifjutaha, wieġibha, jew iktbilu x’għandu jagħmel minflokha. Ċavetta li tpejjest tmur direttament għall-kompjuter u qatt ma tmur fil-konversazzjoni. Tirċievi notifika meta sessjoni teħtieġek, tispiċċa jew tfalli, fuq id-desktop jew fuq it-telefon tiegħek."
+    "title": "Kull biljett li qed jiġi żviluppat, u dawk li qed jistennewk",
+    "text": "Dev jibda mill-biljett, mhux mis-sessjoni. Xogħol jelenka kull biljett li qed jiġi żviluppat bl-istadju tiegħu, is-sessjonijiet li qed jaħdmu fuqu, il-magna li jaħdmu fuqha u l-pull request tiegħu, bl-ewwel il-biljetti li qed jistennew it-tweġiba tiegħek. Kull biljett jgħid għaliex qiegħed fejn qiegħed: l-ebda post ħieles fuq il-magna, sessjoni li fallet, verifiki li qed ifallu. Iftaħ biljett biex taqra x’għamlet kull sessjoni, pass pass. Sessjoni ta’ T3 Code tinfetaħ f’T3 Code b’buttuna waħda, u hemm twieġibha u tmexxiha, fuq desktop, web jew telefon. Is-sessjonijiet li Nessie Computer iħaddem hu stess jitwieġbu f’Dev, b’notifika fuq id-desktop jew it-telefon meta waħda tistennik, tispiċċa jew tfalli."
   },
   "computers": {
-    "title": "Nessie Computer: il-magna tiegħek, ir-regoli tiegħek",
-    "text": "Nessie Computer hija l-app iċkna li tqalleb Mac, PC jew magna Linux f’waħda li s-CTO jista’ jaħdem fuqha. Tikkonnettja ’l barra lil Nessie, għalhekk xejn ma jidħol fin-netwerk tiegħek, u kull ma tippermetti tiddeċiedih il-kompjuter innifsu.",
+    "title": "Il-magni tiegħek, ir-regoli tiegħek",
+    "text": "Il-paġna Magni f’Dev turi fejn jista’ jmur ix-xogħol issa: magni tat-tim miżmuma għax-xogħol tat-tim, il-kompjuters tiegħek stess, u kompjuters maqsuma miegħek, kull wieħed bis-sessjonijiet li qed jintużaw, it-tagħbija u r-raġuni għaliex mhux qed jieħu xogħol. Nessie Computer, l-app iċkejkna li tikkonnettja Mac, PC jew magna Linux ma’ Nessie, tikkonnettja ’l barra, għalhekk xejn ma jidħol fin-netwerk tiegħek.",
     "items": [
-      "<strong>Int tagħżel x’jista’ jmiss.</strong> Il-folders, il-programmi u l-websajts jiġu settjati fuq il-kompjuter. Claude Code u Codex jistgħu jaħdmu minnufih; kull programm ieħor jistaqsik qabel.",
-      "<strong>Int tagħżel min jista’ juża.</strong> Żommu għalik, semmi nies, aqsmu ma’ proġett, jew ħalli t-tim kollu jużah. Ixgħel jew itfi kull aġent.",
-      "<strong>Tista’ twaqqfu f’kull mument.</strong> Ipawżah fuq il-kompjuter, jew itfih f’Nessie, u l-aġenti ma jibdew xejn ġdid hemm.",
-      "<strong>Is-sessjonijiet li bdejt int stess jidhru wkoll.</strong> Konversazzjonijiet ta’ Claude Code u Codex diġà miftuħa fuq il-kompjuter jidhru f’Dev, u l-aġenti jistgħu jaqrawhom u jibagħtulhom messaġġi jekk tippermetti."
+      "<strong>Limitu strett fuq kull magna.</strong> Int tissettja kemm-il sessjoni ta’ kodifikazzjoni tħaddem magna f’daqqa. Bidu lil hinn minnu jiġi rrifjutat, tkun xi tkun id-deċiżjoni tal-aġent, sabiex magna ma tistax titgħabba żżejjed.",
+      "<strong>Sigħat u self għall-kompjuters personali.</strong> Għid meta magna tieħu xogħol, pereżempju bil-lejl u fi tmiem il-ġimgħa biss. Kompjuter personali jieħu biljetti tat-tim biss waqt li sidu jislfu, u x-xogħol ta’ sidu dejjem jiġi l-ewwel.",
+      "<strong>Int tagħżel fejn jaħdem biljett.</strong> Itlob pjattaforma, jew agħżel magna waħda fil-paġna tal-biljett. L-aġenti jibdew ix-xogħol biss fuq magna li tista’ teħdu; jekk il-magħżula tkun okkupata, il-biljett jistennieha.",
+      "<strong>Ippawża x-xogħol kollu.</strong> Buttuna waħda twaqqaf il-passi li qed jaħdmu fuq magna għal siegħa, sal-għada filgħodu jew sakemm xi ħadd ikompli. Is-sessjonijiet u l-folders tagħhom jinżammu, u l-magna tgħid min ippawżaha u sa meta.",
+      "<strong>Int tagħżel x’tista’ tmiss, u min.</strong> Il-folders, il-programmi u l-websajts jiġu ssettjati fuq il-kompjuter stess. Int tagħżel liema nies u aġenti jistgħu jużawh, u liema aġenti jistgħu jippawżaw ix-xogħol kollu fuqu."
     ]
   },
   "today": {
-    "title": "Dak li jaħdem illum, u dak li ġej",
-    "now": "<strong>Illum:</strong> is-CTO jikteb u jmexxi biljetti, workflows tal-biljetti settjati mal-Maniġer tal-Proġett, sessjonijiet tal-kodifikazzjoni fuq kompjuters Mac, Windows u Linux, it-tweġib għal approvazzjonijiet, mistoqsijiet u sigrieti, il-qsim tal-kompjuters, u l-ipawżar tagħhom. Kull sessjoni tista’ tiġi miżmuma u mwieġba minn paġna tal-kompjuter f’Amministrazzjoni › Kompjuters.",
-    "coming": "<strong>Ġej:</strong> Dev bħala sezzjoni tiegħu fil-menu tax-xellug qed jasal lit-timijiet b’fażijiet, u għadu mhux fil-kont ta’ kulħadd. Sakemm jasal lilek, l-istess paġna tas-sessjoni tiftaħ minn Amministrazzjoni › Kompjuters. Is-CTO huwa aġent li toħloq int u tiddeskrivih int; għadu m’hemm ebda wieħed lest."
+    "title": "X’jaħdem illum, u x’għadu le",
+    "now": "<strong>Illum:</strong> is-CTO jikteb u jaħdem il-biljetti, workflows tal-biljetti ssettjati mal-Maniġer tal-Proġett, il-paġni Xogħol, biljett u Magni ta’ Dev, sessjonijiet ta’ kodifikazzjoni permezz ta’ T3 Code u Nessie Computer fuq Mac, Windows u Linux, limiti tas-sessjonijiet, sigħat, self, l-għażla ta’ fejn jaħdem biljett, u Ippawża x-xogħol kollu.",
+    "coming": "<strong>Għadu le:</strong> magna li jinħeles fiha post ma tiħux waħedha l-biljett li jmiss fl-istennija; is-CTO jibda x-xogħol meta jerġa’ jħares lejn il-biljett. Nessie ma jurix l-użu jew l-ispejjeż minn T3 Code. Is-CTO huwa aġent li toħloq u tiddeskrivi int stess; għadu ma hemmx wieħed lest."
   },
   "start": {
     "title": "Ibda",
-    "text": "Installa Nessie Computer fuq il-magna li fuqha għandu jaħdem ix-xogħol, oħloq is-CTO tiegħek, u waqqaf il-workflow tal-bord tiegħek. Il-<guide>gwida tal-iżvilupp</guide> timxi minn kull pass, u <setup>Waqqaf Nessie Computer</setup> jkopri l-installazzjoni.",
+    "text": "Installa Nessie Computer fuq il-magna fejn għandu jaħdem ix-xogħol, ikkonnettja T3 Code jekk l-iżviluppaturi tiegħek jużawha, oħloq is-CTO tiegħek, u ssettja l-workflow tal-bord tiegħek. Il-<guide>gwida tal-iżvilupp</guide> tgħaddi minn kull pass, <dev>Dev</dev> tispjega Xogħol, Magni u T3 Code, u <setup>Waqqaf Nessie Computer</setup> tkopri l-installazzjoni.",
     "cta": "Itlob stedina"
   },
   "figure": {
-    "alt": "Sessjoni tal-kodifikazzjoni fit-taqsima Dev ta’ Nessie: Claude Code fuq Mac tal-bini jistaqsi jekk jistax imexxi t-testijiet tal-proġett, b’buttuni biex tapprova jew tirrifjuta.",
-    "caption": "Claude Code jistaqsi qabel ma jmexxi kmand. Is-sid iwieġeb minn Dev."
+    "alt": "Il-paġna Xogħol ta’ Dev: lista ta’ biljetti bl-istadju tagħhom, l-aġent u s-sessjonijiet li qed jaħdmu fuqhom, il-magna u l-pull request. Żewġ biljetti fuq nett qed jistennewk.",
+    "caption": "Xogħol jelenka l-biljetti li qed jiġu żviluppati, bl-ewwel dawk li qed jistennewk."
   },
   "flow": {
     "label": "Minn pjan għal kodiċi rivedut",
@@ -62,7 +63,7 @@
       },
       {
         "title": "Approvazzjoni",
-        "text": "Int twieġeb il-mistoqsijiet tiegħu minn Dev."
+        "text": "Twieġeb il-mistoqsijiet tiegħu f’T3 Code jew Dev."
       },
       {
         "title": "Reviżjoni",

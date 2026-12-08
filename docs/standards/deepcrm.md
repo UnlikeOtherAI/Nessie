@@ -383,8 +383,8 @@ between CRM stores. HubSpot is only an agent connector; see [HubSpot](../hubspot
   In a person's own DM with a shared agent, records are reached through the
   `clients_crm_*` builtins instead: the API admits that DM when its key names
   the person and they are its only member (`prepareClientsManagementActor`),
-  and a write still needs the exact-request permit
-  ([own words](disclosure-boundaries/private-conversation-lineage.md#own-words-what-a-person-alone-with-a-shared-agent-may-export)).
+  and a write is released only when that person can read every source the
+  run read ([requester authority](disclosure-boundaries/requester-authority.md)).
 
 ## `input_required` is an approval card, and its continuation runs as the presser
 

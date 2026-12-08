@@ -219,6 +219,8 @@ export const setExecutorAgentOperationGrantInTransaction = async (
     input.state === 'denied'
     && (EXECUTOR_LOCAL_APPS_OPERATION_KEYS as readonly string[]).includes(operationKey.data)
   ) {
+    await tx.executorAgentOperationGrant.deleteMany({ where: { executorId: executor.id, agentId: input.agentId,
+      operationKey: 'dev.manage' } })
     await endLeasesForRevokedAccess(tx, actorContext, { executorId: executor.id, agentId: input.agentId })
   }
   return authorizationRevision

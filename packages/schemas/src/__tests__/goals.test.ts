@@ -22,6 +22,14 @@ test('unfinished paused and blocked goals retain their owner; parked tickets wai
   assert.equal(goalView(owner, 'completed', goal).state, 'complete')
   assert.equal(goalView(owner, 'stopped', goal).state, 'cancelled')
 })
+test('a budget suspension recorded before targets became advisory can be resumed', () => {
+  const goal = seed()
+  goal.suspension = { reason: 'budget', detail: 'The shared goal execution allowance is exhausted' }
+  const view = goalView(owner, 'working', goal)
+  assert.equal(view.state, 'budget_limited')
+  assert.equal(view.canResume, true)
+  assert.equal(goalView(owner, 'stopped', goal).canResume, false)
+})
 test('two nonprogressing turns require attention and replay does not count twice', () => {
   const firstRun = randomUUID()
   const first = accountGoalTurn(seed(), { runId: firstRun, toolCalls: 0, stateChanged: false, registeredWait: false })

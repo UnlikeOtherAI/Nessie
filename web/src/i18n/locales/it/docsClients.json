@@ -285,7 +285,8 @@
       "Per Apple Messages for Business, apri la conversazione del cliente e scrivi una risposta. Preparala nella posta in uscita per farla controllare da un collega prima dell’invio."
     ],
     "after": [
-      "Un messaggio che non richiede risposta, come un ringraziamento, può essere contrassegnato come <strong>Nessuna risposta necessaria</strong> dal suo menu, così la conversazione smette di contare come in attesa."
+      "Un messaggio che non richiede risposta, come un ringraziamento, può essere contrassegnato come <strong>Nessuna risposta necessaria</strong> dal suo menu, così la conversazione smette di contare come in attesa.",
+      "Un primo messaggio inviato dalla <strong>Outbox</strong> resta in <strong>Outbox</strong> › <strong>Inviati</strong>; quando il cliente risponde, la conversazione compare nella <strong>Inbox</strong>."
     ],
     "figure": {
       "alt": "Una conversazione Facebook nella casella Clienti dopo Prendi in carico, con Riprendi risposte automatiche sopra i messaggi e la casella di risposta sotto.",

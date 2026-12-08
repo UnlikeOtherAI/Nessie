@@ -102,7 +102,7 @@ runDatabaseTest('a local reservation with no receipt is written closed and adopt
   assert.deepEqual((saved as unknown as typeof budget).reservations[0], { ...budget.reservations[0], state: 'unknown' })
 })
 
-runDatabaseTest('invalid and foreign receipts never release a takeover reservation', async t => {
+runDatabaseTest('invalid and foreign receipts never release a takeover reservation or stop the run', async t => {
   const h = await useHarness()
   for (const invalid of ['kind', 'incomplete', 'overage', 'foreign-root', 'foreign-run'] as const) {
     const room = await h.seedRoom(t), started = await h.startRun(room, `Reject ${invalid} evidence.`)
@@ -120,9 +120,12 @@ runDatabaseTest('invalid and foreign receipts never release a takeover reservati
       actualTokens: invalid === 'overage' ? 200 : 25, actualCalls: 1, actualToolCalls: 0,
       actualActiveMs: invalid === 'incomplete' ? null : 40,
     } })
-    await assert.rejects(assertPhysicalRunResumeSettled(h.prisma, {
+    // The reservation stays unknown with its full liability; the run carries on.
+    await assertPhysicalRunResumeSettled(h.prisma, {
       rootRunId: started.runId, runId: started.runId, includeAnonymous: true, executorToken: token,
-    }), { code: 'GOAL_USAGE_UNKNOWN' }, invalid)
+    })
+    assert.equal((await h.prisma.runInvocation.findUniqueOrThrow({ where: { id: invocationId } })).state,
+      'confirmed', `${invalid}: inconsistent evidence is left as it is`)
     const saved = (await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })).goalBudgetState
     assert.deepEqual((saved as unknown as typeof budget).reservations[0], {
       ...budget.reservations[0], state: 'unknown', tokens: invalid === 'overage' ? 200 : 100,

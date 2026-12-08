@@ -1,3 +1,4 @@
+import { reconcileDevStart } from './dev-session-slots.js'
 import { setTimeout as delay } from 'node:timers/promises'
 
 import { Prisma, type ExecutorSessionStatus, type PrismaClient } from '@prisma/client'
@@ -136,6 +137,7 @@ export const recordExecutorCommandReceiptInTransaction = async (
     },
   })
   if (receipt.state === 'result_acknowledged' && safeResult) {
+    await reconcileDevStart(tx, executorId, command.id, safeResult)
     await admitExecutorSessionStart(tx, encryptionSecret, executorId, command.id, safeResult, preparedAdmission)
   }
   let terminalSessionState: 'attention' | 'failed' | 'stopped' | null = null

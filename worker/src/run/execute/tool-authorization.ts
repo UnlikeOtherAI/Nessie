@@ -23,11 +23,9 @@ import { admitRunAttachmentRead } from '../first-party-attachments.js'
 import { admitSendBodyMedia } from '../pa-tools/email-body-media.js'
 import { EmailAttachmentIdsSchema } from '@nessie/schemas'
 import { applyToolStandingConsent } from './tool-standing-consent.js'
-import { maybeAuthorizeDisclosureShare } from './disclosure-share-authorization.js'
-import { authorizeCrmWriteDisclosure } from './crm-write-disclosure.js'
-import { exactClientsWriteTool } from './clients-write-target.js'
 import { runBrowserWriteTarget } from '../browser-cloud/browser-session-target.js'
-import { blocksPrivateConversationWrite, ownWordsExportTool } from './private-conversation-write-gate.js'
+import { blocksPrivateConversationWrite } from './private-conversation-write-gate.js'
+import { gateRequesterReads } from './requester-authority.js'
 import { BROWSER_GRANT_REVOKED_MESSAGE, browserGrantRevoked } from './browser-grant-gate.js'
 import { privateTicketToolTargetAllowed } from './ticket-work-standing-gate.js'
 import type { PrismaClient } from '@prisma/client'
@@ -183,9 +181,8 @@ export const authorizeToolExecution = async (
       ? toolActorContext.actor.actorId : toolActorContext.actionContext.effectiveUserId ?? null }
     : await runBrowserWriteTarget(prisma, context, toolName, args)
   if (blocksPrivateConversationWrite({
-    args,
-    browserTarget,
-    context,
+    args, browserTarget, context,
+    requesterReadsEverySource: await gateRequesterReads(prisma, context, toolActorContext),
     isExternal: isExternalContentName,
     operatorVerb: auth.projectOperatorToolIds?.has(toolName) === true,
     personalMcpOwnerUserId: fileTool?.personalCredentialOwnerUserId,
@@ -204,19 +201,6 @@ export const authorizeToolExecution = async (
       }),
     }
   }
-
-  // Only execution judges the exact message for export. Batch preflight checks structure.
-  const disclosureShareAuthorized = auth.consumeApprovalProof === false
-    ? false
-    : await maybeAuthorizeDisclosureShare({
-      args,
-      actorContext: toolActorContext,
-      context,
-      prisma,
-      runUtility: auth.runUtility,
-      toolName,
-      triggerMessageId: auth.resumeState?.messageId,
-    })
 
   if (await hooks.deepWaterHandoffGuard.suppressBuiltin(toolName)) {
     return {
@@ -471,9 +455,8 @@ export const authorizeToolExecution = async (
         }),
       }
     }
-    // Preserve approved-send shapes; Clients management and own-words exports
-    // also bind their exact private-source disclosure, so an approval never replaces it.
-    if (!exactClientsWriteTool(toolName) && !ownWordsExportTool(toolName, executionArgs)) return {
+    // Preserve approved-send shapes. A write's own handler still decides what its sources may release.
+    return {
       decision: 'allow', executionArgs, toolActorContext,
       ...(fileTool?.advertisingApproverId ? { approvedAdvertisingWrite: true as const } : {}),
       ...(resumedGmail ? { gmailDraftSendApproved: true as const } : {}),
@@ -481,26 +464,9 @@ export const authorizeToolExecution = async (
     }
   }
 
-  const crmDisclosure = auth.consumeApprovalProof === false ? { status: 'unneeded' as const }
-    : await authorizeCrmWriteDisclosure({ prisma, actorContext: toolActorContext,
-      agentId: context.agent.id, runId: context.run.id, threadId: context.run.threadId,
-      messageId: auth.resumeState?.messageId ?? context.run.triggerMessageId ?? '',
-      channelId: context.channel.id, organizationId: context.channel.organizationId,
-      teamId: context.channel.owningTeamId ?? toolActorContext.tenant.teamId ?? '',
-      toolCallId, toolName, args: executionArgs, sources: context.consumedSources,
-      liveRequester: auth.liveRequester === true, parentAgentId: auth.parentAgentId, runUtility: auth.runUtility,
-      assertSourcesCurrent: context.captureContextSourceReceipts
-        ? async () => { await context.captureContextSourceReceipts!() } : undefined,
-      clientsIdentityOperation: hooks.clientsIdentityOperation })
-  if (crmDisclosure.status === 'denied') return { decision: 'deny', result: toolDeniedResult(toolName, args, {
-    message: 'This change needs an exact request from the person who wrote its private sources.',
-    reason: 'private_conversation_disclosure_required',
-  }) }
   return {
     decision: 'allow',
     ...(hostedEmailSend ? { hostedEmailSend } : {}),
-    ...(disclosureShareAuthorized ? { disclosureShareAuthorized: true as const } : {}),
-    ...(crmDisclosure.status === 'authorized' ? { crmWriteDisclosurePermit: crmDisclosure.permit } : {}),
     executionArgs,
     toolActorContext,
   }

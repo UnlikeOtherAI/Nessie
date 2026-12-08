@@ -205,12 +205,17 @@
     "development": {
       "navLabel": "Forbairt bogearraí",
       "title": "Forbair bogearraí le gníomhaire CTO agus do ríomhairí féin",
-      "summary": "Scríobhann gníomhaire na ticéid agus cuireann sé i gcrích iad ar do ríomhairí le Claude Code nó Codex. Freagraíonn tú gach seisiún códaithe in Dev."
+      "summary": "Scríobhann gníomhaire na ticéid agus forbraíonn sé iad ar do mheaisíní féin trí T3 Code nó Nessie Computer, agus leanann Dev gach ticéad, iad siúd atá ag fanacht leat ar dtús."
     },
     "developmentGuide": {
       "navLabel": "Forbairt",
       "title": "Forbairt",
-      "summary": "Socraigh an gníomhaire CTO, seol ticéid chuig do ríomhairí agus féach ar sheisiúin códaithe in Dev agus freagair iad."
+      "summary": "Socraigh an gníomhaire CTO, seol ticéid chuig do ríomhairí, agus lean agus freagair an obair in Dev agus T3 Code."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: ticéid, seisiúin códaithe agus meaisíní",
+      "summary": "Lean na ticéid atá á bhforbairt ag gníomhairí, léigh cad a rinne gach seisiún códaithe, agus socraigh cá ritheann an obair agus cé mhéad a ghlacann gach meaisín."
     },
     "localAi": {
       "navLabel": "Do mhúnlaí AI féin",

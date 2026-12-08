@@ -13,7 +13,7 @@ import { mintPrivateAssignmentProof } from './private-assignment-fixture.js'
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
 
 databaseTest('bound session grants and canonical metadata use actual original starts and current UOA authority without mirrors', async t => {
-  const f = await originalCodingFixture()
+  const f = await originalCodingFixture({ maxSessions: 2 })
   const prisma = f.prisma, owner = f.owner
   try {
     const first = await f.start(), sibling = await f.start(), externalId = randomUUID()

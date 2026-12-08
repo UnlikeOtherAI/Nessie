@@ -4,7 +4,7 @@
     "agentHasNoComputer": "Nessie Computer permite agenților pe care îi aprobați să utilizeze foldere, programe și AI pe care le puneți la dispoziție pe un computer pe care îl controlați.",
     "daemon": "Instalează-l pe mașina care va face treaba și conectează-l la echipa ta Nessie. Aplicația se conectează la Nessie prin internet.",
     "isNot": "Tu decizi ce poate folosi echipa pe acel aparat. Începeți cu folderele și programele necesare pentru lucru.",
-    "development": "Pentru a da unui computer lucru de programare — tichete pe care le preia un agent, și sesiuni Claude Code și Codex pe care le urmăriți și la care răspundeți în Dezvoltare — vedeți <development>Dezvoltarea</development>. Pentru a permite agenților dvs. să folosească AI de pe el — Codex, Claude Code sau un model pe care îl găzduiți —, vedeți <localModels>Modelele AI de pe propriile computere</localModels>.",
+    "development": "Pentru a da unui computer lucru de programare — tichete pe care le dezvoltă un agent și pe care le urmăriți în Dev, și sesiunile de programare de pe computerele dumneavoastră — vedeți <development>Dezvoltarea</development>. Pentru a permite agenților dvs. să folosească AI de pe el — Codex, Claude Code sau un model pe care îl găzduiți —, vedeți <localModels>Modelele AI de pe propriile computere</localModels>.",
     "owner": {
       "heading": "Cine poate folosi un computer",
       "intro": "Un computer aparține persoanei care l-a conectat și începe ca al ei singur. Ea, sau oricine face administrator, decide cine altcineva îl poate folosi pe computer, din fila <strong>Persoane</strong>, și ce agenți, din fila <strong>Agenți</strong>.",

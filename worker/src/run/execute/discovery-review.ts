@@ -3,7 +3,6 @@ import {
 } from '@nessie/runtime'
 import { redactDetectedSecrets } from '@nessie/schemas'
 import { z } from 'zod'
-import { isRootAllowanceExhausted } from '../root-allowance-stop.js'
 import type { DiscoveryReviewEvidence, DiscoveryVerdict } from '../discovery-continuation.js'
 import { providerInputOriginOf } from './provenanced-provider-input.js'
 import type { RunInference } from './run-inference-contract.js'
@@ -63,9 +62,8 @@ export const reviewDiscovery = async (input: {
       if (confidentChoice(answers, 'continuation', 0.9) === 'continue') {
         return { decision: 'continue', reason: 'The proposed calls have a concrete new prospect.' }
       }
-    } catch (error) {
+    } catch {
       input.signal?.throwIfAborted()
-      if (isRootAllowanceExhausted(error)) throw error
       // Jev transport/format uncertainty falls back to this run's own reviewer.
     }
   }

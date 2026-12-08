@@ -132,10 +132,6 @@ export type BuiltinToolRuntimeContext = {
   hostedEmailSend?: import('./execute/hosted-email-send.js').HostedEmailSendCapability
   gmailDraftSendApproved?: true
   ticketPublicationReceipt?: import('@nessie/team-admin').TicketPublicationReceipt
-  /** Exact one-message disclosure share admitted by the run authorizer. */
-  disclosureShareAuthorized?: true
-  /** Exact one-call CRM disclosure capability, never model arguments or message-share authority. */
-  crmWriteDisclosurePermit?: import('./execute/crm-write-disclosure.js').CrmWriteDisclosurePermit
   channel: {
     id: string
     organizationId: RunExecuteJobPayload['actorContext']['tenant']['organizationId']
@@ -183,6 +179,7 @@ export type BuiltinToolRuntimeContext = {
   agentIdentity?: { visibility: 'team' | 'private'; ownerUserId: string | null }
   /** Deployment key ring used only to decrypt an acknowledged executor receipt
    * while preparing a user-owned continuation. It is never model-visible. */
+  devCodingToolset?: import('./executor-toolset.js').ExecutorToolset
   executorCommandEncryptionSecret?: EncryptionKeyRingInput
   /**
    * Deployment key ring used only to decrypt a board source's stored credential

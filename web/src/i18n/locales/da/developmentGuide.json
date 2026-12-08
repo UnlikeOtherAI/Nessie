@@ -8,8 +8,8 @@
     "items": [
       "<strong>CTO-agenten:</strong> åbn den fra <strong>Agenter</strong>, eller tal med den i en projektkanal, den er i.",
       "<strong>Ticket-workflows:</strong> åbn projektets tavle, og vælg derefter <strong>Konfigurér → Tavleindstillinger… → Opsæt med Projektlederen</strong>.",
-      "<strong>Kodesessioner:</strong> <strong>Admin → Computere</strong> → vælg computeren → <strong>Sessioner</strong> → åbn sessionen.",
-      "<strong>Start selv en Codex-session:</strong> Hvis du ser <strong>Dev</strong> i hovedsidepanelet, skal du vælge din computer under <strong>Computere</strong> og trykke på <strong>Ny session</strong>. Denne handling er for den person, der forbandt computeren.",
+      "<strong>Tickets under udvikling:</strong> åbn <strong>Dev</strong> i hovedsidepanelet. <strong>Arbejde</strong> viser dem, og hvert tickets side viser dets kodesessioner. <dev>Dev</dev> forklarer det.",
+      "<strong>Start selv en kodesession:</strong> åbn <strong>Dev → Maskiner</strong>, vælg din computer, og tryk på <strong>Ny session</strong>. Denne handling er for den person, der forbandt computeren.",
       "<strong>Hvem der må bruge en computer:</strong> <strong>Admin › Computere</strong> → computeren → <strong>Agenter</strong> og <strong>Personer</strong>. Et projekt lister sine computere under <strong>Indstillinger › Computere</strong>."
     ]
   },
@@ -34,7 +34,7 @@
     "steps": [
       "Åbn <strong>Agenter</strong>, vælg <strong>Ny agent</strong>, og beskriv opgaven for <strong>Agentdesigneren</strong> — fx „En CTO, der omsætter vores planer til tickets på Website-tavlen og bygger dem på vores byggemaskine.“",
       "Tilføj agenten til projektets kanal, så den kan læse tavlen og tale med teamet dér.",
-      "På computerens side åbner du <strong>Agenter</strong> og slår CTO’en til. Ændringer gemmes med det samme.",
+      "På computerens side åbner du <strong>Agenter</strong> og slår CTO’en til. Vil du også lade den sætte alt arbejde på computeren på pause og genoptage det, så slå <strong>Må sætte alt arbejde på pause</strong> til ved siden af den. Ændringer gemmes med det samme.",
       "Bed den om en plan i dens samtale eller i projektkanalen. Den kan oprette tickets, skrive deres beskrivelser og tjeklister, mærke dem og sætte dem i den rigtige kolonne."
     ],
     "operator": "For at lade CTO’en også opsætte projekter, tavler, kolonner, etiketter og ticket-workflows for dig, kan en organisationsejer eller administrator give den tilladelsen <strong>projektoperatør</strong> — spørg Agentdesigneren eller din personlige assistent. Den handler så med præcis rettighederne for den person, der taler med den, kun i en projektkanal, den er i, og aldrig på egen plan eller i ticketarbejde. Den kan ikke ændre, hvem der er i et projekt, eller hvem der må bruge en computer."
@@ -46,10 +46,10 @@
       "Åbn tavlen, vælg derefter <strong>Konfigurér → Tavleindstillinger…</strong>, og tryk på <strong>Opsæt med Projektlederen</strong>.",
       "Fortæl Projektlederen, hvad der skal ske — fx „Når et ticket tildeles CTO, byg det på en computer, åbn en pull request, og flyt ticketet til Review.“ Den opsætter workflowet og læser det op for dig.",
       "Tildel et ticket til CTO’en, eller flyt det ind i en kolonne, workflowet henter fra. Arbejdet starter der og derefter: kolonnen viser <strong>Agent-workflow: CTO</strong>, og ticketet viser agenten, dens tilstand og hvornår den startede.",
-      "Når agenten åbner en kodesession, skal du finde den under <strong>Admin → Computere</strong> → computeren → <strong>Sessioner</strong>."
+      "Følg ticketet under <strong>Dev → Arbejde</strong>. Dets side viser hver kodesession, der arbejder på det, og hvor det må køre."
     ],
     "rules": "Nyt arbejde starter kun, når en person tildeler et ticket eller flytter det ind i en hentekolonne. Tickets, en agent opretter eller flytter selv, starter ikke arbejde, så en plan, CTO’en skriver, venter på dig. Flytter du ticketet til Færdig — eller den sluttekolonne, workflowet navngiver — stopper arbejdet. Du kan også opsætte et workflow fra agentens side: <strong>Plan → Tilføj selv en trigger → Ticketændring</strong>.",
-    "computers": "For en bestemt maskine eller et bestemt checkout skal du nævne begge i ticketet eller i din samtale med CTO'en. Vælg en computer, der er online, tilgængelig for agenten og har checkoutet i sine tilladte mapper. Hvis den er offline, skal du vente på, at den forbinder igen, eller bruge en anden computer med adgang til det samme repository.",
+    "computers": "Vil du køre et ticket på én maskine, så vælg den under <strong>Hvor det kører</strong> på ticketets side i Dev, eller kræv en platform dér; <dev>Dev</dev> forklarer det. Nævn checkoutet i ticketet eller i din samtale med CTO’en, og sørg for, at maskinen har det i sine tilladte mapper. Agenten starter kun arbejde på en maskine, der kan tage det nu. Hvis den valgte maskine er offline eller fuld, venter ticketet på den.",
     "choice": "Agenten vælger selv kodeagenten: Claude Code eller Codex, fra dem computeren tilbyder, alt efter hvad der passer til arbejdet. Hvis en af dem er logget ud, fejler eller hænger, skifter den til den anden uden at spørge. Den vælger også model og tænkeindsats blandt dem, computerens ejer tillader. Det valg kræver den nyeste Nessie Computer; ældre versioner bruger modellen, der er indstillet på computeren.",
     "review": "Når pull requesten er åben, kan agenten starte en anden session for at gennemgå den, helst med den anden kodeagent eller en anden model. Rigtige fund sendes tilbage til den første session. Forbind GitHub-repositoriet med projektet, og indsæt det præcise link til opgaven i beskrivelsen af pull requesten. Agenten godkender, at den gennemgåede revision flettes ind i main. Når GitHub bekræfter fletningen, beslutter agenten, om opgaven er færdig, og giver bestilleren besked. Ved en aftalt pause eller uløste bemærkninger bliver opgaven i gennemgang. Angiv den ansvarlige for gennemgangen i AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>). Skriv kommentaren »Hold merge« på opgaven for at sætte leveringen på pause. Når kontrollerne er aktiveret for en sag, gælder de stadig, selvom AGENTS.md ændres. I andre sager kan den, der bad om pausen, ophæve den med kommentaren “Release merge hold”.",
     "missing": "Hvis ingen af de computere, agenten må bruge, er online og bekræftet af sin ejer, eller ticketets computer ikke tilbyder den kodesessioner, skriver agenten på ticketet, hvad der mangler, og prøver igen inden for timen."
@@ -57,17 +57,17 @@
   "dev": {
     "title": "Find en session, og se dens resultater",
     "intro": "I <strong>Admin → Computere</strong> skal du åbne <strong>Computersessioner</strong> for at se på tværs af computere, eller vælge en computer og åbne fanen <strong>Sessioner</strong>. Åbn din egen session eller en, der er delt med dig, for at læse dens beskeder og rapporterede værktøjsresultater, eller se den live skærm for en terminalsession.",
-    "first": "Hvis du har adgang til <strong>Dev</strong>-forhåndsvisningen, kan du også finde sessioner dér. Hvis du vil indsnævre listen til én maskine, skal du vælge den under <strong>Computere</strong> og åbne <strong>Computersessioner</strong>.",
-    "grouping": "I <strong>Dev</strong> viser <strong>Working</strong> sessioner, der kører eller venter på svar. Åbn <strong>Settled</strong> for at gå tilbage til en tidligere session.",
+    "first": "I <strong>Dev</strong> viser <strong>Arbejde</strong> de tickets, agenter udvikler; åbn et for at se dets sessioner. Sessioner startet uden et ticket står under <strong>Alle kodesessioner</strong> på Arbejde, og en enkelt maskines sessioner står på dens fane <strong>Computersessioner</strong> under <strong>Maskiner</strong>. <dev>Dev</dev> beskriver hver side.",
+    "grouping": "I Devs menu viser <strong>Har brug for dig</strong> de tickets, der venter på dit svar. Derefter følger kodesessionerne på dine computere; <strong>Working</strong> viser sessioner, der kører eller venter på svar. Åbn <strong>Settled</strong> for at gå tilbage til en tidligere session.",
     "sections": "Brug <strong>Alle</strong> for at se rapporterede sessioner efter kilde, eller vælg <strong>Codex</strong> eller <strong>Claude</strong> for at indsnævre listen. Brug <strong>Indlæs flere sessioner</strong>, hvis det vises. Ældre samtaler kan mangle, hvis computeren endnu ikke har rapporteret dem.",
     "rollout": "Hvis <strong>T3</strong> siger, at historikken ikke er tilgængelig, har Nessie ingen autoriseret T3-historik at vise dig dér. Skift til <strong>Alle</strong> for at se andre rapporterede sessioner.",
-    "transcript": "Åbn en session under <strong>Dev</strong> på nettet eller på iPhone. Opdaterede computere viser beskeder, værktøjsaktivitet og filændringer, mens de sker. Nessie gemmer rapporterede hændelser i 30 dage. Den, der tilsluttede computeren, kan sende en opfølgning eller afbryde den igangværende tur. Personer med delt adgang kan læse med."
+    "transcript": "Åbn en Nessie Computer-session under <strong>Dev</strong> på nettet eller på iPhone. Opdaterede computere viser beskeder, værktøjsaktivitet og filændringer, mens de sker. Nessie gemmer rapporterede hændelser i 30 dage. Den, der tilsluttede computeren, kan sende en opfølgning eller afbryde den igangværende tur. Personer med delt adgang kan læse med. En T3 Code-session er kun til læsning i Dev; besvar den i T3 Code."
   },
   "start": {
     "title": "Start selv en Codex-session",
-    "intro": "Hvis du har Dev-forhåndsvisningen, kan du starte Codex på en computer, du har forbundet. Din personlige assistent sender startanmodningen til den computer.",
+    "intro": "Du kan starte en kodesession på en computer, du har forbundet. Din personlige assistent sender startanmodningen til den computer.",
     "steps": [
-      "Åbn <strong>Dev</strong>, og vælg maskinen med checkoutet under <strong>Computere</strong>.",
+      "Åbn <strong>Dev → Maskiner</strong>, og vælg maskinen med checkoutet.",
       "Tryk på <strong>Ny session</strong> øverst på siden.",
       "Hvis computeren viser modeller, kan du vælge model og ræsonneringsniveau i dialogen til en ny session. Valgene afhænger af den konto, der er logget ind, og adgangsindstillingerne.",
       "Vælg en <strong>Mappe</strong> — de mapper, du tilføjede under Nessie Computers <strong>Adgang</strong> — og, hvis arbejdet ligger dybere inde i den, en <strong>Undermappe</strong> som <code>apps/web</code>.",
@@ -194,6 +194,11 @@
         "effect": "Agenter starter intet nyt på denne computer. Allerede startet arbejde bliver færdigt. Nessie viser <strong>Sat på pause på computeren</strong>. Du kan sætte ét team på pause eller alle."
       },
       {
+        "action": "<strong>Sæt alt arbejde på pause</strong> / <strong>Genoptag arbejdet</strong>",
+        "where": "Nessie, <strong>Dev → Maskiner</strong> → computeren",
+        "effect": "Kørende trin stopper med det samme, og intet nyt starter, i en time, indtil i morgen kl. 08.00, eller indtil nogen genoptager det. Sessioner og deres mapper bevares. Nessie viser <strong>Alt arbejde sat på pause</strong>. Se <dev>Dev</dev>."
+      },
+      {
         "action": "<strong>Sluk for nu</strong> / <strong>Tænd</strong>",
         "where": "Nessie, computerens menu <strong>Sluk eller fjern</strong>",
         "effect": "Nessie sender computeren intet arbejde, før den tændes igen."
@@ -214,7 +219,7 @@
       "<strong>Hvert team står alene.</strong> En computer forbundet til ét team dukker aldrig op i et andet, heller ikke for den samme person.",
       "<strong>Overvågning starter ikke noget.</strong> Åbn sessionen for at kontrollere dens status. Hvis computeren ikke svarer, skal du vente på, at den forbinder igen, før du sender input. Brug <strong>Luk</strong>, hvis sessionen tilbyder det, og du vil afslutte sessionen."
     ],
-    "more": "Om hvordan Nessie Computer holder en maskine sikker, se <computers>Nessie Computer</computers>. For at installere den, se <setup>Opsæt Nessie Computer</setup>. For det større billede, læs <article>Softwareudvikling med Nessie</article>."
+    "more": "Om at følge tickets, maskiner og T3 Code, se <dev>Dev</dev>. Om hvordan Nessie Computer holder en maskine sikker, se <computers>Nessie Computer</computers>. For at installere den, se <setup>Opsæt Nessie Computer</setup>. For det større billede, læs <article>Softwareudvikling med Nessie</article>."
   },
   "figures": {
     "session": {

@@ -17,8 +17,9 @@
   },
   "include": [
     "src/**/*",
-    "e2e/**/*.ts",
-    "e2e/**/*.tsx",
     "vite.config.ts"
+  ],
+  "exclude": [
+    "e2e"
   ]
 }

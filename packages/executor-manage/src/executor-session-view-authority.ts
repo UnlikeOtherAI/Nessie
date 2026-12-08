@@ -22,13 +22,26 @@ export const sessionSurfaceAuthority = async (
     WHERE e.id = ${target.executorId}::uuid FOR SHARE OF e, o, u, t`)
   const { row, canInteract } = await requireHostSession(tx, actor, target)
   if (operation === 'session_user_action' && !canInteract) throw sessionNotFound()
+  return managedSessionActionScope(tx, target, row.ownerKey, operation, commandId)
+}
+
+/** Callers establish authority for the exact action before reading the original session evidence. */
+export const managedSessionActionScope = async (
+  tx: Client, target: HostSessionId, ownerKey: string, operation: 'session_view' | 'session_user_action', commandId: string,
+): Promise<ExecutorCodingSessionAuthority | null> => {
   const executor = await tx.executor.findUniqueOrThrow({ where: { id: target.executorId },
-    include: { organization: true } })
+    include: { organization: true, privateSessionOwner: true } })
   if (executor.organization.externalOrgId === null) return null
   await tx.$queryRaw(Prisma.sql`SELECT session_id FROM executor_private_session_admissions
     WHERE executor_id = ${target.executorId}::uuid AND session_id = ${target.sessionId}::uuid FOR SHARE`)
   const admitted = await tx.executorPrivateSessionAdmission.findUnique({ where: { executorId_sessionId: target } })
-  if (!admitted || admitted.ownerKey !== row.ownerKey) throw sessionNotFound()
+  const owner = executor.privateSessionOwner
+  if (!admitted || admitted.ownerKey !== ownerKey || !owner || owner.invalidatedAt
+    || owner.ownerUserId !== executor.pairingOwnerUserId || owner.generationId !== admitted.generationId
+    || owner.externalOrgId !== executor.organization.externalOrgId
+    || (owner.teamId !== executor.pairingTeamId && owner.externalTeamId !== executor.pairingTeamId)) {
+    throw sessionNotFound()
+  }
   const issuedAt = Date.now()
   return ExecutorCodingSessionAuthoritySchema.parse({ version: 1,
     commandId, operation, purpose: operation === 'session_view' ? 'read' : 'control',

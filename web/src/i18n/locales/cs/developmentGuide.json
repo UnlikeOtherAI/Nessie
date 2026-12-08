@@ -8,8 +8,8 @@
     "items": [
       "<strong>Agent CTO:</strong> otevřete ho přes <strong>Agenti</strong>, nebo s ním mluvte v kanálu projektu, ve kterém je.",
       "<strong>Workflow úkolů:</strong> otevřete nástěnku projektu, pak <strong>Konfigurovat → Nastavení nástěnky… → Nastavit s Project Managerem</strong>.",
-      "<strong>Programovací relace:</strong> <strong>Administrace → Počítače</strong> → vyberte počítač → <strong>Relace</strong> → otevřete relaci.",
-      "<strong>Spusťte relaci Codex sami:</strong> pokud v hlavním postranním panelu vidíte <strong>Vývoj</strong>, vyberte v části <strong>Počítače</strong> svůj počítač a stiskněte <strong>Nová relace</strong>. Tuto akci může provést osoba, která počítač připojila.",
+      "<strong>Vyvíjené tikety:</strong> v hlavním postranním panelu otevřete <strong>Vývoj</strong>. Vypisuje je stránka <strong>Práce</strong> a stránka každého tiketu vypisuje jeho programovací relace. Vysvětluje to kapitola <dev>Sekce Vývoj</dev>.",
+      "<strong>Spusťte programovací relaci sami:</strong> otevřete <strong>Vývoj → Stroje</strong>, vyberte svůj počítač a stiskněte <strong>Nová relace</strong>. Tuto akci může provést osoba, která počítač připojila.",
       "<strong>Kdo smí počítač používat:</strong> <strong>Admin › Počítače</strong> → počítač → <strong>Agenti</strong> a <strong>Lidé</strong>. Projekt vypisuje své počítače pod <strong>Nastavení › Počítače</strong>."
     ]
   },
@@ -34,7 +34,7 @@
     "steps": [
       "Otevřete <strong>Agenti</strong>, zvolte <strong>Nový agent</strong> a popište úkol <strong>Agent Designeru</strong> — například „CTO, které převádí naše plány na úkoly na nástěnce Web a staví je na našem pracovním Macu“.",
       "Přidejte agenta do kanálu projektu, aby mohl číst nástěnku a mluvit s týmem tam.",
-      "Na stránce počítače otevřete <strong>Agenti</strong> a zapněte CTO. Změny se uloží hned.",
+      "Na stránce počítače otevřete <strong>Agenti</strong> a zapněte CTO. Má-li na tom počítači také pozastavovat a obnovovat všechnu práci, zapněte u něj <strong>May pause all work</strong> (smí pozastavit všechnu práci). Změny se uloží hned.",
       "Požádejte ho o plán ve své konverzaci nebo v kanálu projektu. Může vytvářet úkoly, psát jejich popisy a kontrolní seznamy, označovat je štítky a zařazovat je do správného sloupce."
     ],
     "operator": "Chcete-li, aby CTO nastavoval za vás také projekty, nástěnky, sloupce, štítky a workflow úkolů, může mu vlastník nebo správce organizace udělit oprávnění <strong>provozovatel projektu</strong> — požádejte o to Agent Designer nebo svého Osobního asistenta. Pak jedná přesně s právy osoby, která s ním mluví, jen v kanálu projektu, ve kterém je, a nikdy podle vlastního plánu ani při práci na úkolech. Nemůže měnit, kdo je v projektu, ani kdo smí používat počítač."
@@ -46,10 +46,10 @@
       "Otevřete nástěnku, pak <strong>Konfigurovat → Nastavení nástěnky…</strong> a stiskněte <strong>Nastavit s Project Managerem</strong>.",
       "Řekněte Project Managerovi, co se má stát — například „Když je úkol přiřazen CTO, sestav ho na počítači, otevři pull request a přesuň úkol do Kontroly“. Workflow nastaví a přečte vám ho zpět.",
       "Přiřaďte úkol CTO, nebo ho přesuňte do sloupce, který workflow převezme. Práce pak začne: sloupec ukáže <strong>Workflow agenta: CTO</strong> a úkol ukáže agenta, jeho stav a kdy začal.",
-      "Když agent otevře programovací relaci, hledejte ji v <strong>Administrace → Počítače</strong> → počítač → <strong>Relace</strong>."
+      "Tiket sledujte ve <strong>Vývoj → Práce</strong>. Jeho stránka vypisuje každou programovací relaci, která na něm pracuje, a kde smí běžet."
     ],
     "rules": "Nová práce začne jen tehdy, když člověk přiřadí úkol nebo ho přesune do sloupce pro převzetí. Úkoly, které agent vytvoří nebo přesune sám, práci nespouštějí, takže plán, který CTO napíše, počká na vás. Přesunutím úkolu do Hotovo — nebo do koncového sloupce, který workflow určí — práce skončí. Workflow můžete nastavit i ze stránky agenta: <strong>Plán → Přidat spouštěč sám → Změna úkolu</strong>.",
-    "computers": "U konkrétního počítače nebo checkoutu uveďte obojí v tiketu nebo v konverzaci s CTO. Vyberte počítač, který je online, agent ho může používat a checkout je v jeho povolených složkách. Pokud je offline, počkejte na opětovné připojení nebo použijte jiný počítač se stejným úložištěm.",
+    "computers": "Má-li tiket běžet na jednom stroji, vyberte ho na stránce tiketu v sekci Vývoj v části <strong>Kde poběží</strong>, nebo tam vyžadujte platformu; vysvětluje to kapitola <dev>Sekce Vývoj</dev>. Checkout uveďte v tiketu nebo v konverzaci s CTO a ověřte, že ho ten stroj má v povolených složkách. Agent spouští práci jen na stroji, který ji může přijmout hned. Když je vybraný stroj offline nebo plný, tiket na něj počká.",
     "choice": "Agent si programovacího agenta vybere sám: Claude Code nebo Codex, z těch, které počítač nabízí, podle toho, co se k práci hodí. Pokud je některý odhlášený, selhává nebo uvízl, bez ptaní přepne na druhý. Vybírá také model a úsilí přemýšlení z těch, které vlastník počítače povoluje. Tato volba vyžaduje nejnovější Nessie Computer; starší verze používají model nastavený na počítači.",
     "review": "Jakmile je pull request otevřený, agent může spustit druhou relaci, která ho zkontroluje, nejlépe s druhým programovacím agentem nebo jiným modelem. Skutečná zjištění pošle zpět první relaci. Připojte k projektu repozitář na GitHubu a do popisu pull requestu vložte přesný odkaz na úkol. Agent schválí sloučení zkontrolované revize do main. Až GitHub sloučení potvrdí, agent rozhodne, zda přesune úkol do Hotovo a upozorní zadavatele. Při pozastaveném sloučení nebo nevyřešených připomínkách úkol zůstane v kontrole. Zveřejněte nastavení recenzenta v AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>). Chcete-li pozastavit dokončení, přidejte k úkolu komentář „Hold merge“. Jakmile jsou kontroly pro úkol zapnuté, platí i po změně AGENTS.md. U ostatních úkolů může žadatel odvolat své pozastavení komentářem „Release merge hold“.",
     "missing": "Pokud žádný z počítačů, které agent smí používat, není online a potvrzený vlastníkem, nebo počítač úkolu nenabízí programovací relace, agent napíše k úkolu, co chybí, a do hodiny to zkusí znovu."
@@ -57,17 +57,17 @@
   "dev": {
     "title": "Najděte relaci a prohlédněte její výsledky",
     "intro": "V části <strong>Administrace → Počítače</strong> otevřete <strong>Relace počítačů</strong> a prohledejte počítače, nebo vyberte počítač a otevřete jeho kartu <strong>Relace</strong>. Otevřete vlastní relaci nebo relaci sdílenou s vámi a přečtěte si zprávy a nahlášené výsledky nástrojů, případně si prohlédněte živou obrazovku terminálové relace.",
-    "first": "Pokud máte přístup k náhledu <strong>Vývoj</strong>, můžete relace najít i tam. Seznam zúžíte na jeden počítač tak, že ho vyberete v části <strong>Počítače</strong> a otevřete <strong>Relace počítačů</strong>.",
-    "grouping": "V sekci <strong>Dev</strong> najdete spuštěné relace a relace čekající na odpověď pod <strong>Probíhá</strong>. Chcete-li otevřít dřívější relaci, rozbalte <strong>Ustálené</strong>.",
+    "first": "V sekci <strong>Vývoj</strong> stránka <strong>Práce</strong> vypisuje tikety, které agenti vyvíjejí; otevřete tiket a uvidíte jeho relace. Relace spuštěné bez tiketu jsou na stránce Práce v části <strong>Všechny programovací relace</strong> a relace jednoho stroje na jeho kartě <strong>Relace počítačů</strong> v části <strong>Stroje</strong>. Jednotlivé stránky popisuje <dev>Sekce Vývoj</dev>.",
+    "grouping": "V nabídce sekce Vývoj vypisuje <strong>Čeká na vás</strong> tikety, které čekají na vaši odpověď. Za nimi jsou programovací relace na vašich počítačích; <strong>Pracuje</strong> vypisuje relace, které běží nebo čekají na vstup. Dřívější relaci znovu otevřete po rozbalení <strong>Ustálené</strong>.",
     "sections": "Pomocí <strong>Vše</strong> zobrazíte nahlášené relace podle zdroje, nebo výběrem <strong>Codex</strong> či <strong>Claude</strong> seznam zúžíte. Pokud se zobrazí, použijte <strong>Načíst další relace</strong>. Starší konverzace mohou chybět, pokud je počítač ještě nenahlásil.",
     "rollout": "Pokud <strong>T3</strong> oznámí, že historie není dostupná, Nessie tam nemá žádnou autorizovanou historii T3, kterou by vám mohla zobrazit. Přepněte na <strong>Vše</strong> a prohlédněte si ostatní nahlášené relace.",
-    "transcript": "Otevřete relaci v sekci <strong>Vývoj</strong> na webu nebo iPhonu. Aktualizované počítače zobrazují zprávy, činnost nástrojů a změny souborů v reálném čase. Nessie uchovává nahlášené události 30 dní. Kdo počítač připojil, může poslat další zprávu nebo přerušit kolo. Lidé, s nimiž relaci sdílí, ji mohou číst."
+    "transcript": "Relaci Nessie Computer otevřete v sekci <strong>Vývoj</strong> na webu nebo iPhonu. Aktualizované počítače zobrazují zprávy, činnost nástrojů a změny souborů v reálném čase. Nessie uchovává nahlášené události 30 dní. Kdo počítač připojil, může poslat další zprávu nebo přerušit kolo. Lidé, s nimiž relaci sdílí, ji mohou číst. Relace T3 Code je v sekci Vývoj jen pro čtení; odpovězte na ni v T3 Code."
   },
   "start": {
     "title": "Spusťte relaci Codexu sami",
-    "intro": "Pokud máte náhled Vývoj, můžete spustit Codex na připojeném počítači. Váš Osobní asistent odešle požadavek na spuštění do tohoto počítače.",
+    "intro": "Programovací relaci můžete spustit na počítači, který jste připojili. Váš Osobní asistent odešle požadavek na spuštění do tohoto počítače.",
     "steps": [
-      "Otevřete <strong>Vývoj</strong> a v části <strong>Počítače</strong> vyberte zařízení s checkoutem.",
+      "Otevřete <strong>Vývoj → Stroje</strong> a vyberte stroj s checkoutem.",
       "Nahoře na stránce stiskněte <strong>Nová relace</strong>.",
       "Pokud počítač nabízí modely, v okně nové relace vyberte model a úsilí při uvažování. Nabídka závisí na přihlášeném účtu a nastavení přístupu.",
       "Vyberte <strong>Složku</strong> — složky, které jste přidali v <strong>Přístupu</strong> Nessie Computer — a pokud je práce hlouběji uvnitř, <strong>Podsložku</strong>, například <code>apps/web</code>.",
@@ -194,6 +194,11 @@
         "effect": "Agenti na tomto počítači nezačnou nic nového. Práce, která už začala, doběhne. Nessie ukáže <strong>Pozastaveno na počítači</strong>. Můžete pozastavit jeden tým, nebo všechny."
       },
       {
+        "action": "<strong>Pozastavit všechnu práci</strong> / <strong>Obnovit práci</strong>",
+        "where": "Nessie, <strong>Vývoj → Stroje</strong> → počítač",
+        "effect": "Probíhající kroky se hned zastaví a nic nového nezačne, a to na hodinu, do zítřka do 8:00, nebo dokud práci někdo neobnoví. Relace a jejich složky zůstanou. Nessie ukáže <strong>Všechna práce pozastavena</strong>. Viz <dev>Sekce Vývoj</dev>."
+      },
+      {
         "action": "<strong>Dočasně vypnout</strong> / <strong>Zapnout</strong>",
         "where": "Nessie, nabídka počítače <strong>Vypnout nebo odebrat</strong>",
         "effect": "Nessie počítači neposílá žádnou práci, dokud ho znovu nezapnete."
@@ -214,7 +219,7 @@
       "<strong>Každý tým stojí sám.</strong> Počítač připojený k jednomu týmu se v jiném nikdy neobjeví, ani pro stejnou osobu.",
       "<strong>Sledování nic nespouští.</strong> Otevřete relaci a zkontrolujte její stav. Pokud počítač neodpovídá, před odesláním vstupu počkejte na jeho opětovné připojení. Pokud relace tuto možnost nabízí a chcete ji ukončit, použijte <strong>Zavřít</strong>."
     ],
-    "more": "O tom, jak Nessie Computer chrání počítač, viz <computers>Nessie Computer</computers>. Instalaci najdete v <setup>Nastavení Nessie Computer</setup>. Širší obraz přináší článek <article>Vývoj softwaru s Nessie</article>."
+    "more": "O sledování tiketů, strojích a T3 Code viz <dev>Sekce Vývoj</dev>. O tom, jak Nessie Computer chrání počítač, viz <computers>Nessie Computer</computers>. Instalaci najdete v <setup>Nastavení Nessie Computer</setup>. Širší obraz přináší článek <article>Vývoj softwaru s Nessie</article>."
   },
   "figures": {
     "session": {

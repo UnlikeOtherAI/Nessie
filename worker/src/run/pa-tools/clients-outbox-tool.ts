@@ -20,7 +20,7 @@ import { hasEmailBodyMedia } from '@nessie/team-admin/email-media'
 import type { ZodError } from 'zod'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { assertWriteReleasable } from '../execute/requester-authority.js'
+import { assertRunWriteReleasable } from '../execute/requester-authority.js'
 import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import { type ChannelChecks, agentClientChannels, channelName, chooseAgentChannel, stampClientsRead } from './clients-conversations.js'
 import { postOutboxRequestCard } from './outbox-request-card.js'
@@ -69,21 +69,13 @@ const scopeOf = (context: BuiltinToolRuntimeContext) => ({
  * team's to read (`teamAudienceBeyondTeamReadable`: the team, its public
  * projects and rooms, its team-readable agents), or the person whose live turn
  * this is must be in that team and able to read every other source right now
- * (`assertWriteReleasable`). A schedule, a trigger or a delegated child has
+ * (`assertRunWriteReleasable`). A schedule, a trigger or a delegated child has
  * nobody behind it, so for those only the team's own material goes in. The
  * Personal Assistant's own conversation stays its owner's, as the
  * private-conversation gate leaves it.
  */
-export const assertOutboxSourcesShareable = async (
-  context: BuiltinToolRuntimeContext, toolName: string,
-): Promise<void> => assertWriteReleasable({
-  prisma: context.prisma, actorContext: context.actorContext, sources: context.consumedSources,
-  humanAuthorityAdmission: context.humanAuthorityAdmission, uoaAssuranceResolver: context.uoaAssuranceResolver,
-  destination: { organizationId: context.channel.organizationId, teamId: resolveRunTeamId(context) },
-  releasesPrivateConversations: context.agentKind === 'shared',
-  agentId: context.agentId, runId: context.run.id, toolName,
-  surface: 'the Outbox', outcome: 'nothing was prepared',
-})
+export const assertOutboxSourcesShareable = (context: BuiltinToolRuntimeContext, toolName: string): Promise<void> =>
+  assertRunWriteReleasable(context, { toolName, surface: 'the Outbox', outcome: 'nothing was prepared' })
 
 const prepareReviewedEmailBodies = async (context: BuiltinToolRuntimeContext, toolName: string,
   bodies: readonly string[]): Promise<void> => {

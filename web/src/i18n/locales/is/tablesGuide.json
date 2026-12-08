@@ -118,8 +118,8 @@
       "text": [
         "Biddu umboðsmann í hvaða samtali sem er, til dæmis „Farðu yfir Staðatöfluna og finndu þá sem hafa ekkert netfang.“ Umboðsmaður getur skráð og lýst töflum, síað þær, talið í þeim og tekið þær saman, búið til töflur, bætt við og breytt dálkum og bætt við, breytt og eytt röðum. Hann getur geymt vinnuglósur sínar í töflunni, eins og hvað hann skoðaði og hvenær, svo næsta keyrsla haldi áfram þar sem þessi hætti.",
         "Umboðsmaður þarf að hafa <strong>Gagnatöflur</strong> kveikt í verkfærum sínum: <strong>Umboðsmenn</strong> → umboðsmaðurinn → <strong>Ítarlegt</strong> → <strong>Aðgangur</strong>. Sjá <agents>umboðsmenn</agents>. Þegar umboðsmaður vinnur að töflu sem þú hefur opna birtist lína fyrir ofan reitanetið sem segir það, með <strong>Sjá hvað breyttist</strong>.",
-        "Umboðsmaður getur ekki afritað eitthvað inn í töflu sem ekki allir sem geta séð töfluna mega lesa. Til dæmis getur hann ekki sett raðir úr skjali varins verkefnis í töflu sem allt teymið getur séð. Manneskja sem getur lesið þá heimild getur bætt röðunum við sjálf.",
-        "Umboðsmaður sem vinnur í opnu samtali verkefnis getur skrifað í töflur þess verkefnis. Í lokuðu samtali getur hann það ekki, því ekki mega allir sem sjá töfluna lesa það samtal.",
+        "Þegar þú biður umboðsmann um eitthvað getur hann notað það sem þú getur lesið sjálf/ur. Hann getur sett raðir úr skjali varins verkefnis, eða úr lokuðu samtali sem þú tekur þátt í, í töflu sem þú sérð, rétt eins og þú gætir bætt þeim við sjálf/ur.",
+        "Í áætlun eða annarri sjálfvirkri keyrslu biður enginn um neitt, svo umboðsmaðurinn setur aðeins í töflu það sem allir sem sjá töfluna mega lesa.",
         "AI-forrit sem þú tengir við Nessie, eins og ChatGPT eða Claude, fá sömu töfluverkfæri í gegnum <mcp>MCP-þjón Nessie</mcp>, með aðgangi þínum."
       ]
     },

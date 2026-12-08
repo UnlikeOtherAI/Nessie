@@ -118,8 +118,8 @@
       "text": [
         "Lūdziet aģentam jebkurā sarunā, piemēram: „Apskati tabulu Norises vietas un atrodi tās, kurām nav e-pasta.“ Aģents var uzskaitīt un aprakstīt tabulas, filtrēt, skaitīt un apkopot tās, veidot tabulas, pievienot un mainīt kolonnas, kā arī pievienot, mainīt un dzēst rindas. Tas var glabāt savas darba piezīmes tabulā, piemēram, ko pārbaudīja un kad, lai nākamā palaišana turpinātu, kur šī apstājās.",
         "Aģentam savos rīkos jābūt ieslēgtām <strong>Tabulām</strong>: <strong>Aģenti</strong> → aģents → <strong>Papildu</strong> → <strong>Piekļuve</strong>. Skatiet <agents>aģentus</agents>. Kad aģents strādā ar jūsu atvērtu tabulu, virs režģa parādās rinda par to ar <strong>Skatīt, kas mainījās</strong>.",
-        "Aģents nevar nokopēt tabulā kaut ko tādu, ko ne visi, kas var redzēt tabulu, drīkst izlasīt. Piemēram, tas nevar ielikt aizsargāta projekta dokumenta rindas tabulā, ko redz visa komanda. Persona, kas var izlasīt avotu, var pievienot rindas pati.",
-        "Aģents, kas strādā projekta publiskā sarunā, var rakstīt šī projekta tabulās. Privātā sarunā tas to nevar, jo ne visi, kas redz tabulu, drīkst lasīt šo sarunu.",
+        "Kad kaut ko lūdzat aģentam, tas var izmantot to, ko paši varat izlasīt. Tas var ielikt tabulā, ko redzat, rindas no aizsargāta projekta dokumenta vai no privātas sarunas, kurā piedalāties, tāpat kā jūs tās varētu pievienot paši.",
+        "Pēc grafika vai citas automātiskas izpildes neviens neko nelūdz, tāpēc aģents tabulā ieliek tikai to, ko drīkst lasīt visi, kas redz tabulu.",
         "DI lietotnes, kas pieslēgtas Nessie, piemēram, ChatGPT vai Claude, saņem tos pašus tabulu rīkus caur <mcp>Nessie MCP serveri</mcp>, ar jūsu piekļuvi."
       ]
     },

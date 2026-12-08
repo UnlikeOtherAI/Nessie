@@ -15,7 +15,6 @@ export type RunStopReason =
   | 'cost_limit'
   | 'org_budget_blocked'
   | 'repeated_tool_calls'
-  | 'root_allowance'
 
 // How a run's work ended for checkpoint/metadata purposes: a hard stop reason,
 // or `wound_down` — the model was told the run was ending (spec §3a) and chose
@@ -33,7 +32,6 @@ export type RunEndReason =
   | 'kelpie_result'
 
 export type BudgetStopStats = {
-  rootInputAllowanceDenied?: boolean
   iterations: number
   toolCallsUsed: number
   /** Raw provider-reported tokens. Reported as `rawTokensUsed`, never metered. */
@@ -68,7 +66,6 @@ const REASON_TO_STOP: Record<BudgetExhaustionReason, RunStopReason> = {
   iterations: 'iteration_limit',
   loop_detected: 'repeated_tool_calls',
   org_budget_blocked: 'org_budget_blocked',
-  root_allowance: 'root_allowance',
   tokens: 'token_limit',
   tool_calls: 'tool_call_limit',
   wallclock: 'time_limit',
@@ -89,7 +86,6 @@ export const buildBudgetStopNotice = (
   version: 1, key: 'budget', partial: hadPartialText, reason: classifyBudgetStop(reason),
   iterations: stats.iterations, toolCalls: stats.toolCallsUsed,
   seconds: Math.round(stats.wallclockMs / 1000), tokens: meteredTokens(stats),
-  rootInputAllowanceDenied: stats.rootInputAllowanceDenied === true,
   continuation: continuation.kind,
   ...(continuation.kind === 'auto' ? { part: continuation.part } : {}),
 })
@@ -109,7 +105,6 @@ export const recordBudgetStopEvent = async (
         // `tokensUsed` is the metered number the limit was judged against;
         // `rawTokensUsed` + `cacheReadTokens` show why the two differ, so a
         // cache-heavy stop is diagnosable from the event alone.
-        ...(stats.rootInputAllowanceDenied ? { rootInputAllowanceDenied: true } : {}),
         cacheReadTokens: stats.cacheReadTokens ?? 0,
         checkpointId: checkpointId ?? null,
         costCents: stats.totalCostCents,

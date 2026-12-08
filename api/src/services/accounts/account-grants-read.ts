@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere } from '@nessie/db'
+import { DEV_T3_CATALOG_ID, devThreadGrantees } from '@nessie/mcp-manage'
 import {
   consumeActorHumanAuthority,
   BROWSER_OPEN_TOOL_ID,
@@ -167,6 +168,7 @@ const readAppGrants = async (
 ): Promise<AccountAgentGrants | null> => {
   const instance = await prisma.mcpServerInstance.findFirst({
     select: {
+      catalogEntryId: true, installedBy: true,
       scopeId: true,
       scopeType: true,
       toolRegistryEntries: {
@@ -178,6 +180,18 @@ const readAppGrants = async (
   })
   if (!instance) return null
   const subjectId = formatAccountId('app', instanceId)
+  if (instance.catalogEntryId === DEV_T3_CATALOG_ID) {
+    if (instance.scopeType !== 'user' || instance.installedBy !== viewer.userId || instance.scopeId !== viewer.userId) return null
+    const registered = await prisma.devEnvironment.count({ where: { instanceId, teamId: viewer.teamId,
+      organizationId: viewer.organizationId } })
+    const allowed = await devThreadGrantees(prisma, instanceId, viewer.organizationId)
+    const agents = await listVisibleAgents(prisma, viewer)
+    agents.push(...await prisma.agent.findMany({ where: { organizationId: viewer.organizationId,
+      ...mailboxPersonalAssistantWhere(viewer.userId) }, select: grantAgentSelect, orderBy: { name: 'asc' } }))
+    return { subjectId, agents: agents.map(agent => grant(agent, allowed.includes(agent.id), null)),
+      canManage: registered === 1, manageReason: registered ? null : 'Register this environment in Dev first.',
+      rule: 'listed', toolsLabel: null }
+  }
   if (instance.scopeType === 'user') {
     // A person's own connection reaches any agent they talk to, in their own
     // conversations, unless an agent's policy says no to one of its tools

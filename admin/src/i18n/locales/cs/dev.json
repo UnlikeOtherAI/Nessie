@@ -502,7 +502,355 @@
   },
   "doorway": {
     "title": "Pro Vývoj připojte počítač",
-    "body": "Vývoj ukazuje programátorskou práci běžící na vašich strojích: relace Claude Code, Codex a terminálu, vytížení každého stroje a kolik zbývá z vašich tarifů AI. Aby se tu stroj objevil, potřebuje Nessie Computer: malou aplikaci, kterou nainstalujete na svůj Mac, PC nebo linuxový stroj a připojíte k tomuto týmu.",
+    "body": "Vývoj ukazuje tikety, které vaši agenti vyvíjejí, programovací relace, které na nich pracují, a stroje, na kterých běží. Pro začátek potřebuje stroj Nessie Computer: malou aplikaci, kterou nainstalujete na svůj Mac, PC nebo linuxový stroj a připojíte k tomuto týmu.",
     "guide": "Jak Nessie Computer funguje"
+  },
+  "nav": {
+    "needsYou": "Čeká na vás",
+    "tickets": "Tikety v práci",
+    "ticket": "{{title}}, {{status}}"
+  },
+  "work": {
+    "title": "Práce",
+    "views": "Které tikety zobrazit",
+    "view": {
+      "open": "Probíhající",
+      "done": "Dokončené"
+    },
+    "columns": {
+      "ticket": "Tiket",
+      "stage": "Fáze",
+      "working": "Kdo na něm pracuje",
+      "pullRequest": "Pull request"
+    },
+    "sessions_one": "{{count}} relace",
+    "sessions_few": "{{count}} relace",
+    "sessions_other": "{{count}} relací",
+    "notStarted": "Nezahájeno",
+    "open": "Otevřít {{key}}",
+    "loading": "Načítají se tikety ve vývoji…",
+    "loadError": "Tikety ve vývoji se nepodařilo načíst.",
+    "empty": {
+      "open": "Právě teď se nevyvíjí žádný tiket. Přiřaďte tiket agentovi, nebo ho přesuňte do sloupce, ze kterého agenti tikety přebírají, a objeví se tady.",
+      "done": "Zatím nebyl dokončen vývoj žádného tiketu."
+    },
+    "allSessions": {
+      "title": "Všechny programovací relace",
+      "description": "Všechny programovací relace na počítačích, ke kterým máte přístup, včetně těch spuštěných bez tiketu."
+    }
+  },
+  "workStage": {
+    "waiting": "Čeká na spuštění",
+    "working": "Probíhá",
+    "needs_you": "Čeká na vás",
+    "review": "V kontrole",
+    "merge_checks": "Kontroly před sloučením",
+    "paused": "Pozastaveno",
+    "blocked": "Blokováno",
+    "done": "Dokončeno"
+  },
+  "stageReason": {
+    "offline": "Jeho stroj je offline",
+    "turned_off": "Jeho stroj je vypnutý",
+    "owner_paused": "Jeho stroj je pozastavený na počítači",
+    "work_paused": "Všechna práce na jeho stroji je pozastavena",
+    "sessions_off": "Programovací relace jsou na jeho stroji vypnuté",
+    "outside_hours": "Mimo hodiny jeho stroje",
+    "slots_full": "Na jeho stroji není volný slot",
+    "not_lent": "Jeho stroj není zapůjčen týmu",
+    "platform_mismatch": "Žádný stroj s vhodnou platformou",
+    "no_access": "Agent nemůže použít žádný stroj",
+    "no_machine": "Žádný stroj ho nemůže přijmout",
+    "hold": "Sloučení je odloženo",
+    "session_failed": "Relace selhala",
+    "cancelled": "Zrušeno",
+    "pending_request": "Čeká na něčí odpověď",
+    "work_failed": "Práce selhala",
+    "checks_failed": "Kontroly selhaly",
+    "awaiting_delivery": "Sloučeno; čeká na označení za hotové",
+    "waiting_machine": "Čeká na stroj",
+    "queued": "Ve frontě",
+    "pinned_elsewhere": "Je pro něj vybrán jiný stroj"
+  },
+  "admission": {
+    "offline": "Offline",
+    "turned_off": "Vypnuto",
+    "owner_paused": "Pozastaveno na počítači",
+    "work_paused": "Všechna práce pozastavena",
+    "sessions_off": "Programovací relace jsou vypnuté",
+    "builds_off": "Buildy jsou vypnuté",
+    "outside_hours": "Mimo nastavené hodiny",
+    "slots_full": "Žádný volný slot",
+    "not_lent": "Nepůjčeno týmu",
+    "platform_mismatch": "Nesprávná platforma",
+    "no_access": "Agent ho nemůže použít",
+    "pinned_elsewhere": "Je vybrán jiný stroj"
+  },
+  "sessionState": {
+    "starting": "Spouští se",
+    "working": "Pracuje",
+    "waiting": "Čeká na odpověď",
+    "idle": "Mezi kroky",
+    "paused": "Pozastavena",
+    "failed": "Selhala",
+    "closed": "Ukončena",
+    "unknown": "Neznámý stav"
+  },
+  "sessionWaiting": {
+    "approval": "Čeká na schválení",
+    "question": "Má otázku",
+    "secret": "Žádá o tajný údaj"
+  },
+  "sessionRole": {
+    "implementer": "Hlavní relace",
+    "reviewer": "Kontrolní relace",
+    "helper": "Pomocná relace"
+  },
+  "sessionSource": {
+    "t3": "T3 Code",
+    "native": "Nessie Computer"
+  },
+  "sessionAnswerIn": {
+    "t3": "Odpovězte v T3 Code.",
+    "native": "Odpovězte v programu na daném počítači."
+  },
+  "pull": {
+    "open": "Otevřený",
+    "merged": "Sloučený",
+    "closed": "Zavřený",
+    "checks": {
+      "passing": "Kontroly prošly",
+      "failing": "Kontroly selhaly",
+      "pending": "Kontroly běží"
+    }
+  },
+  "platform": {
+    "macos": "macOS",
+    "windows": "Windows",
+    "linux": "Linux"
+  },
+  "machineKind": {
+    "personal": "Osobní počítač",
+    "team": "Týmový stroj"
+  },
+  "ticket": {
+    "title": "Tiket",
+    "loading": "Načítá se vývoj tohoto tiketu…",
+    "loadError": "Vývoj tohoto tiketu se nepodařilo načíst.",
+    "openTicket": "Otevřít tiket",
+    "openConversation": "Otevřít pracovní konverzaci",
+    "openInT3": "Otevřít v T3 Code",
+    "openSession": "Otevřít {{title}}",
+    "workedBy": "Agent: {{name}}",
+    "pullRequest": "Pull request č. {{number}}",
+    "noSessions": "Pro tento tiket zatím žádná programovací relace nezačala.",
+    "columns": {
+      "session": "Relace",
+      "state": "Stav",
+      "machine": "Stroj",
+      "model": "Model"
+    },
+    "sessions": {
+      "title": "Kdo na něm pracuje",
+      "description": "Každý řádek je jedna programovací relace: agent, který na stroji píše nebo kontroluje kód. Otevřete ji a přečtěte si, co udělala."
+    },
+    "events": {
+      "title": "Co se stalo",
+      "none": "Zatím se nic nestalo.",
+      "kind": {
+        "started": "Práce začala",
+        "session_started": "Relace začala",
+        "session_finished": "Relace dokončila svůj krok",
+        "session_failed": "Relace selhala",
+        "session_waiting": "Relace čeká na odpověď",
+        "review_requested": "Kontrola vyžádána",
+        "review_approved": "Kontrola schválena",
+        "review_changes": "Kontrola požadovala změny",
+        "pull_request_opened": "Pull request otevřen",
+        "pull_request_merged": "Pull request sloučen",
+        "paused": "Pozastaveno",
+        "resumed": "Obnoveno",
+        "ended": "Práce skončila"
+      }
+    },
+    "answerInT3": "Odpovědět v T3 Code",
+    "answerHere": "Odpovědět",
+    "waiting": {
+      "approval": "„{{title}}“ čeká na vaše schválení, než bude pokračovat.",
+      "question": "„{{title}}“ má na vás před pokračováním otázku.",
+      "secret": "„{{title}}“ vás před pokračováním žádá o tajný údaj."
+    }
+  },
+  "placement": {
+    "title": "Kde poběží",
+    "description": "Určete, jakou platformu tento tiket potřebuje, nebo mu vyberte jeden stroj. Agent začne pracovat jen na stroji, který ho může přijmout; vybraný stroj má přednost před platformou.",
+    "loading": "Načítají se stroje…",
+    "loadError": "Stroje pro tento tiket se nepodařilo načíst.",
+    "saveError": "Tuto volbu se nepodařilo uložit. Zkuste to znovu.",
+    "platform": "Potřebovaná platforma",
+    "anyPlatform": "Libovolná platforma",
+    "machine": "Spouštět jen na",
+    "agentChooses": "Libovolný stroj, který ho může přijmout",
+    "readOnly": "Změnit, kde poběží, smí jen lidé, kteří mohou upravovat nástěnku tohoto tiketu.",
+    "canTakeIt": "Může ho teď přijmout",
+    "yes": "Ano",
+    "no": "Ne",
+    "free": "Má volný slot",
+    "notFree": "Nemůže ho přijmout",
+    "noMachines": "Práci na tomto tiketu zatím nemůže spustit žádný stroj.",
+    "until": "do {{time}}",
+    "chosen": "Vybraný"
+  },
+  "log": {
+    "title": "Programovací relace",
+    "loading": "Načítá se, co tato relace dělala…",
+    "loadError": "Záznam této relace se nepodařilo načíst.",
+    "readOnly": "Toto je záznam relace. Chcete-li na ni odpovědět nebo změnit její směřování, otevřete ji v T3 Code.",
+    "earlier": "Zobrazit starší záznamy",
+    "empty": "V této relaci zatím nic nebylo řečeno.",
+    "shortened": "Zkráceno",
+    "output": "Zobrazit výstup",
+    "kind": {
+      "user": "Pokyn",
+      "assistant": "Agent",
+      "tool": "Nástroj"
+    },
+    "tool": {
+      "running": "Běží",
+      "succeeded": "Hotovo",
+      "failed": "Selhalo"
+    }
+  },
+  "machines": {
+    "title": "Stroje",
+    "views": "Co zobrazit o strojích",
+    "view": {
+      "capacity": "Kapacita",
+      "monitor": "Živá zátěž"
+    },
+    "loading": "Načítají se stroje…",
+    "loadError": "Stroje se nepodařilo načíst.",
+    "columns": {
+      "machine": "Stroj",
+      "sessions": "Programovací relace",
+      "builds": "Buildy",
+      "load": "Zátěž"
+    },
+    "inUse": "Využito {{running}} z {{limit}}",
+    "takingWork": "Přijímá práci",
+    "buildsOpen": "K dispozici",
+    "cpu": "CPU {{percent}} %",
+    "memory": "paměť {{percent}} %",
+    "noReading": "Údaj není k dispozici.",
+    "open": "Otevřít {{name}}",
+    "group": {
+      "team": {
+        "title": "Týmové stroje",
+        "description": "Stroje vyhrazené pro práci týmu. Tikety jdou nejdřív sem.",
+        "none": "Zatím žádný týmový stroj. Otevřete jeden ze svých počítačů a v části Dostupnost ho nastavte jako týmový stroj."
+      },
+      "own": {
+        "title": "Vaše počítače",
+        "description": "Tady má přednost vaše vlastní práce. Týmové tikety přijímají jen tehdy, když je týmu půjčíte."
+      },
+      "shared": {
+        "title": "Sdíleno s vámi",
+        "description": "Počítače ostatních lidí, které smíte používat."
+      }
+    }
+  },
+  "t3": {
+    "title": "T3 Code",
+    "description": "T3 Code je aplikace, která spouští programovací relace na stroji vývojáře. Každý vývojář se do ní přihlašuje sám; připojení tady umožní agentům spouštět relace pro tikety, které se objeví i ve vlastních aplikacích T3 Code.",
+    "connect": "Připojit T3 Code",
+    "loading": "Načítají se připojení T3 Code…",
+    "loadError": "Připojení T3 Code se nepodařilo načíst.",
+    "saveError": "Tuto změnu se nepodařilo uložit. Zkuste to znovu.",
+    "none": "Zatím není připojeno žádné T3 Code.",
+    "unregistered": "{{name}} je připojeno, ale Vývoj ho ještě nepoužívá.",
+    "useForDev": "Použít pro Vývoj",
+    "columns": {
+      "environment": "T3 Code na",
+      "state": "Připojení",
+      "runsOn": "Běží na"
+    },
+    "runsOnFor": "Počítač, na kterém běží {{name}}",
+    "notSet": "Nenastaveno",
+    "agents": "Agenti, kteří ho smí používat: {{names}}",
+    "noAgents": "Zatím ho nesmí používat žádný agent. To povoluje jeho vlastník v části Správa › Aplikace a připojení.",
+    "state": {
+      "connected": "Připojeno",
+      "unreachable": "Neodpovídá",
+      "signed_out": "Odhlášeno"
+    },
+    "remedy": {
+      "unreachable": "Ověřte, že na daném stroji běží T3 Code.",
+      "signed_out": "Připojte ho znovu."
+    }
+  },
+  "availability": {
+    "tab": "Dostupnost",
+    "readOnly": "Změnit je může jen člověk, který tento počítač připojil, nebo kdo ho spravuje.",
+    "invalid": "Konec každého dne musí být později než jeho začátek. Až to tak bude, změna se uloží.",
+    "saveError": "Tuto změnu se nepodařilo uložit. Zkuste to znovu.",
+    "when": "Kdy",
+    "hours": {
+      "any": "Kdykoli",
+      "within": "Jen v těchto hodinách",
+      "outside": "Mimo tyto hodiny"
+    },
+    "from": "{{day}} od",
+    "until": "{{day}} do",
+    "zone": "Časové pásmo",
+    "dayOff": {
+      "within": "Není k dispozici",
+      "outside": "Použitelný celý den"
+    },
+    "kind": {
+      "title": "Co tento stroj je",
+      "description": "To určuje, čí práce na něm má přednost.",
+      "personal": {
+        "label": "Osobní počítač",
+        "hint": "Práce jeho vlastníka má přednost. Týmové tikety přijímá, jen když je zapůjčen."
+      },
+      "team": {
+        "label": "Týmový stroj",
+        "hint": "Vyhrazený pro práci týmu. Tikety jdou nejdřív sem."
+      }
+    },
+    "sessions": {
+      "title": "Programovací relace",
+      "description": "Zda tady agenti smějí psát a kontrolovat kód a kdy. Po konci hodin už nic nového nezačne; práce, která už běží, doběhne. „Pozastavit všechnu práci“ ji zastaví hned.",
+      "switch": "Agenti tady smějí pracovat na tiketech"
+    },
+    "builds": {
+      "title": "Buildy",
+      "description": "Zda tady smějí běžet buildy a testy týmu a kdy.",
+      "switch": "Na tomto stroji smějí běžet buildy"
+    },
+    "limit": {
+      "title": "Kolik najednou",
+      "description": "Nejvíc programovacích relací, které tady smějí běžet najednou, včetně pomocných. Spuštění nad tento počet se odmítne, takže se stroj nemůže přetížit.",
+      "label": "Relace najednou"
+    },
+    "lend": {
+      "label": "Půjčit týmu",
+      "hint": "Týmové tikety tady smějí běžet ve výše uvedených hodinách. Vaše vlastní práce se tím nikdy neblokuje."
+    }
+  },
+  "pauseAll": {
+    "action": "Pozastavit všechnu práci",
+    "hour": "Na 1 hodinu",
+    "tomorrow": "Do zítřka v 8:00",
+    "manual": "Dokud to neobnovím",
+    "note": "Probíhající kroky se zastaví. Relace a jejich složky zůstanou.",
+    "pill": "Pozastaveno",
+    "kept": "Probíhající kroky se zastavily; relace a jejich složky zůstávají zachovány.",
+    "resume": "Obnovit práci",
+    "failed": "To neprošlo. Zkuste to znovu.",
+    "byUntil": "{{name}} pozastavil(a) všechnu práci na tomto stroji do {{time}}.",
+    "byOpen": "{{name}} pozastavil(a) všechnu práci na tomto stroji, dokud ji někdo neobnoví.",
+    "onUntil": "Všechna práce na tomto stroji je pozastavena do {{time}}.",
+    "onOpen": "Všechna práce na tomto stroji je pozastavena, dokud ji někdo neobnoví."
   }
 }

@@ -8,6 +8,7 @@ import {
   resolveGrantedScopeKeysForMessages,
   resolveRoomSharedMessages,
   soleReaderOfChannel,
+  viewerMayShareDisclosure,
   viewerSatisfiesBasis,
 } from '@nessie/runtime'
 import {
@@ -55,9 +56,10 @@ const mapThreadMessageRecord = (
   // control was an affordance that could only fail. Defaults true for callers
   // that cannot distinguish, which is the pre-existing behaviour.
   readableWithoutGrant = true,
-  // A private-conversation reply is shareable only by its original author, and
-  // nothing is shareable in a room whose one reader is this viewer
-  // (`isSoleReader`): there is nobody else to share it with.
+  // A private-conversation reply is shareable by a reader of every conversation
+  // it came from (`viewerMayShareDisclosure`), and nothing is shareable in a
+  // room whose one reader is this viewer (`isSoleReader`): there is nobody
+  // else to share it with.
   viewerMayShare = true,
 ): ThreadMessageRecord => ({
   attachmentCount: withheld ? 0 : attachmentCount,
@@ -198,10 +200,6 @@ export const mapMessageRecordWithAttachments = async (
   )
   const direct = viewerSatisfiesBasis(message.basisScopes, messageViewer)
   if (direct) {
-    const authors = new Set(message.disclosureSources.map((source) => source.sourceAuthorUserId))
-    const hasUnattributedChannelSource = message.basisScopes.some((scope) =>
-      scope.scopeType === 'channel')
-      && (authors.size === 0 || authors.has(null))
     const [channel, sharedHere] = await Promise.all([
       prisma.channel.findUnique({
         where: { id: viewer.channelId },
@@ -227,8 +225,7 @@ export const mapMessageRecordWithAttachments = async (
       // left to offer.
       !sharedHere.has(message.id)
       && !isSoleReader(channel, viewer.userId)
-      && !hasUnattributedChannelSource
-      && (authors.size === 0 || (authors.size === 1 && authors.has(viewer.userId))),
+      && viewerMayShareDisclosure(message, messageViewer),
     ))
   }
   const readable = await canUserReadDisclosureBasis(prisma, {
@@ -466,16 +463,8 @@ export const listThreadMessages = async (
           attachmentCounts.get(row.id) ?? 0,
           withheldIds.has(row.id),
           !grantOnlyIds.has(row.id),
-          viewer.kind !== 'user' || soleReader || sharedHere.has(row.id)
-            ? false
-            : (() => {
-              const authors = new Set(row.disclosureSources.map((source) => source.sourceAuthorUserId))
-              const hasUnattributedChannelSource = row.basisScopes.some((scope) =>
-                scope.scopeType === 'channel')
-                && (authors.size === 0 || authors.has(null))
-              return !hasUnattributedChannelSource
-                && (authors.size === 0 || (authors.size === 1 && authors.has(viewer.userId)))
-            })(),
+          viewer.kind === 'user' && !soleReader && !sharedHere.has(row.id)
+            && viewerMayShareDisclosure(row, viewer),
         ),
           ...(options.includeAuthorSendKeys && viewer.kind === 'user' && viewer.userId === row.userId
             && row.role === 'user' && row.clientMessageId && !row.deletedAt && !withheldIds.has(row.id)

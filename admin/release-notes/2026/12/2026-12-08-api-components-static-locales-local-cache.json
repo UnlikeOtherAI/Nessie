@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Split API tests into components, load static locale assets, and retire Finance preview mocks",
+  "changes": [
+    "Retired the obsolete Finance wireframe preview demo routes and mock screens while keeping live Finance intact.",
+    "Loaded admin translation catalogs as dynamic static JSON resources instead of compiled TypeScript modules, preserving automatic recovery on stale deployments.",
+    "Internal build and test infrastructure updates with no visible UI impact on live workflows: partitioned API test suites into ten components, added incremental API and Admin TypeScript compiler caches, gated UI/E2E runs behind explicit requests, and enabled cross-worktree local Turbo build caching."
+  ]
+}

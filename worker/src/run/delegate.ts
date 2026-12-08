@@ -69,6 +69,8 @@ export type DelegateExecuteContext = {
     name: string, args: Record<string, unknown>,
     work: (signal?: AbortSignal, expiresBy?: Date) => Promise<AgenticToolResult>,
     activeMs?: number,
+    /** The call reaches an MCP server or a computer; anything else is Nessie's own builtin. */
+    leavesNessie?: boolean,
   ) => Promise<AgenticToolResult>
   mcpToolset: McpToolset
   /** Independent child projection over freshly authorized operations. */
@@ -302,8 +304,11 @@ export const runInlineWorkerLoop = async (ctx: DelegateExecuteContext, run: {
         executeWorkerTool(toolName, toolArgs, toolCallId, boundedSignal, expiresBy)
       const timingName = localProgramTimingName(toolName, toolArgs, ctx.localPrograms?.calls ?? new Map())
       const activeMs = ctx.executorToolset?.timeoutMsFor(timingName)
+      const canonicalName = ctx.localPrograms?.canonical(toolName, toolArgs).name ?? toolName
+      const leavesNessie = mcpExposedNames.has(toolName)
+        || Boolean(ctx.executorToolset?.handledNames.has(canonicalName))
       const result = ctx.wrapToolCall
-        ? await ctx.wrapToolCall(toolName, toolArgs, dispatch, activeMs) : await dispatch()
+        ? await ctx.wrapToolCall(toolName, toolArgs, dispatch, activeMs, leavesNessie) : await dispatch()
       return await ctx.workerContext?.retainResult(toolCallId, result) ?? result
     },
     initialMessages: run.initialMessages,

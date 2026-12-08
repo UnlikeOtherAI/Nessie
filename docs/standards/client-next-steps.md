@@ -86,12 +86,15 @@ that person may read, so every result stamps `user:<person>` beside the team,
 attended or scheduled, as a record read does: a reply built from it stays
 restricted in a room with other readers, and a team-wide write after it (a
 next step with no project, the Outbox) refuses. `clients_tasks` keeps every
-action, and the writes keep needing a live person. A write after the person's
-own direct conversation consumes their exact-request permit in the handler,
-which then no longer counts that conversation's own scope; every other scope
-and the destination are still checked, and without the permit, with a spent
-one or with another author's words the write is refused. A customer's wake and an
-untrusted event's wake hold neither.
+action, and the writes keep needing a live person. A next step with no
+project is the team's to read, so a write after the run read anything beyond
+the team's material is decided by
+[requester authority](disclosure-boundaries/requester-authority.md) in the
+handler: the person whose live turn the run serves must be able to read every
+source right now, their direct conversation with the agent included, whoever
+wrote in it; otherwise nothing is changed. A next step in a project keeps that
+project's destination check. A customer's wake and an untrusted event's wake
+hold neither.
 
 Reply or decline meaning is the model's decision. A person can ask the agent
 to cancel or replan obsolete follow-ups after it reads that evidence; there is

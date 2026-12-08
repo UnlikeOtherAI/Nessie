@@ -73,7 +73,10 @@ export type ComputerDetail = Omit<ComputerSummary, 'access' | 'os'> & {
    */
   models: string[] | null
   /** Every agent the reader could allow, with the current answer. */
-  agentChoices: Array<{ allowed: boolean; id: string; name: string; role: string | null }> | null
+  /** `pausesWork`: the agent may pause and resume all development work on this computer. */
+  agentChoices: Array<{
+    allowed: boolean; id: string; name: string; pausesWork: boolean; role: string | null
+  }> | null
   sharing: {
     everyoneInTeam: boolean
     owner: string
@@ -140,6 +143,7 @@ export type ComputerPageActions = {
   onRename?: (name: string) => void
   onReviewDraft: (draftId: string) => void
   onSetAgent: (agentId: string, allowed: boolean) => void
+  onSetAgentPausesWork: (agentId: string, pausesWork: boolean) => void
   onShare: (change: ComputerSharingChange) => void
   /** Present only where the local AI models have controls to show. */
   onManageModels?: () => void

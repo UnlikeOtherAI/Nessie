@@ -63,9 +63,9 @@ export const chooseInitialLanguage = async (
 }
 
 /**
- * Serves each language from its own lazily imported chunk. i18next asks for a
- * language's namespaces before it switches to it, so `init` and every
- * `changeLanguage` wait for that one chunk and never paint raw keys.
+ * Serves each language from its own statically emitted JSON catalog. i18next
+ * asks for a language's namespaces before it switches to it, so `init` and
+ * every `changeLanguage` wait for that one payload and never paint raw keys.
  */
 export const catalogBackend: BackendModule = {
   type: 'backend',
@@ -85,7 +85,7 @@ export const catalogBackend: BackendModule = {
       return ((await loadCatalog(source)) as Record<string, unknown>)[namespace]
     }).then(
       (resources) => callback(null, resources as ResourceKey),
-      // A missing chunk after a deploy is handled by Vite's preload error and
+      // A missing asset after a deploy triggers `vite:preloadError` and
       // build-freshness reload; retrying the same file would only fail again.
       (error: unknown) => callback(error instanceof Error ? error : new Error(String(error)), false),
     )

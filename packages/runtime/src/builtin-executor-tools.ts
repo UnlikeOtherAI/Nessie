@@ -205,6 +205,20 @@ export const EXECUTOR_TEAM_PROMOTION_PREPARE_TOOL_DEFINITION: BuiltinToolDefinit
 }
 
 export const EXECUTOR_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
+  {
+    id: 'dev_machines', category: 'executors', label: 'Read machine capacity',
+    summary: 'Read current capacity on assigned computers.',
+    description: 'Read machine capacity, ticket placement, and granted T3 environments and project IDs for dev_thread_start.',
+    parameters: { type: 'object', properties: {} }, safe: true,
+  },
+  ...(['dev_pause', 'dev_resume'] as const).map((id): BuiltinToolDefinition => ({
+    id, category: 'coding-sessions', label: id === 'dev_pause' ? 'Pause development work' : 'Resume development work',
+    summary: 'Change a development pause on a managed computer or your own coding session.',
+    description: 'Choose a computer, or give a session ID to change only a coding session you started.',
+    parameters: { type: 'object', required: ['executorId'], properties: { executorId: UUID, sessionId: UUID,
+      ...(id === 'dev_pause' ? { until: { type: 'string', format: 'date-time' } } : {}) } },
+    safe: false, requiresExplicitGrant: true,
+  })),
   EXECUTOR_LIST_TOOL_DEFINITION,
   EXECUTOR_INSPECT_TOOL_DEFINITION,
   EXECUTOR_PAIR_TOOL_DEFINITION,

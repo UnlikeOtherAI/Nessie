@@ -24,7 +24,8 @@ export const meterDelegationInference = async (
 /** Inline branches have no separate run, but every tool still spends its family's allowance. */
 export const meterDelegationInlineTool = async (
   prisma: PrismaClient,
-  input: { agentId: string; runId: string; name: string; inputSummary: string; activeMs?: number },
+  input: { agentId: string; runId: string; name: string; inputSummary: string; activeMs?: number
+    knownUsageOnFailure?: boolean },
   work: (signal?: AbortSignal, expiresBy?: Date) => Promise<AgenticToolResult>,
 ): Promise<AgenticToolResult> => {
   await assertDelegationBudget(prisma, input.runId)
@@ -41,6 +42,7 @@ export const meterDelegationInlineTool = async (
     const result = await runRootBudgetedTool(prisma, {
       rootRunId: run.goalBudgetRootRunId ?? run.delegationRootRunId ?? input.runId,
       runId: input.runId, toolCallId: call.id, toolName: input.name, child: true, activeMs: input.activeMs,
+      knownUsageOnFailure: input.knownUsageOnFailure,
     }, work)
     await prisma.toolCall.update({ where: { id: call.id }, data: {
       success: result.success, endedAt: new Date(), durationMs: Date.now() - startedAt.getTime(),

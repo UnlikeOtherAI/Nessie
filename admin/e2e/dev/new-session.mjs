@@ -75,7 +75,7 @@ export const checkNewSession = async (browser, output) => {
     await shot('session')
     await page.getByLabel('Message', { exact: true }).fill('Also run the focused gate')
     await page.getByRole('button', { name: 'Send', exact: true }).click()
-    await page.getByText('Studio Mac accepted the request.', { exact: false }).waitFor()
+    await page.getByText('Studio Mac queued the message.', { exact: false }).waitFor()
     await page.getByRole('button', { name: 'Interrupt', exact: true }).click()
     await page.getByText('Interrupt requested on Studio Mac.', { exact: false }).waitFor()
     await headerAction(page, 'Close')

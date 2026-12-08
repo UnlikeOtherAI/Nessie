@@ -4,7 +4,7 @@
     "agentHasNoComputer": "Nessie Computer permite que los agentes que apruebes usen carpetas, programas y la IA que pongas a disposición en un ordenador que controles.",
     "daemon": "Instálalo en la máquina que hará el trabajo y conéctalo a tu equipo de Nessie. La aplicación se conecta a Nessie a través de Internet.",
     "isNot": "Tú decides qué puede usar el equipo en esa máquina. Empieza por las carpetas y los programas necesarios para el trabajo.",
-    "development": "Para dar trabajo de programación a un ordenador —tickets que recoge un agente, y sesiones de Claude Code y Codex que observas y respondes en Dev— consulta <development>Desarrollo</development>. Para que tus agentes usen IA desde él —Codex, Claude Code o un modelo que alojes—, consulta <localModels>modelos de IA en tus propios ordenadores</localModels>.",
+    "development": "Para dar trabajo de programación a un ordenador —tickets que desarrolla un agente y que sigues en Dev, y las sesiones de programación de tus ordenadores—, consulta <development>Desarrollo</development>. Para que tus agentes usen IA desde él —Codex, Claude Code o un modelo que alojes—, consulta <localModels>modelos de IA en tus propios ordenadores</localModels>.",
     "owner": {
       "heading": "Quién puede usar un ordenador",
       "intro": "Un ordenador pertenece a la persona que lo conectó, y al principio es solo suyo. Esa persona, o quien ella convierta en administrador, decide quién más puede usarlo en la pestaña <strong>Personas</strong> del ordenador, y qué agentes en su pestaña <strong>Agentes</strong>.",

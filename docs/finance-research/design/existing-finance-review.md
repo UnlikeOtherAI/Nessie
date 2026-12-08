@@ -10,7 +10,7 @@ judgement) are defined in [the overview](overview.md#evidence-levels). Nothing w
 | --- | --- | --- | --- |
 | Main menu › Finance (desktop rail, browser bar, phone tab or More) | `/finance` | Every member of a work team | A: `admin/src/navigation/nav-items.tsx:159`, `admin/src/providers/useSectionFeatures.ts:53` |
 | Phone, Finance tab | The Finance menu as a root list, then `/finance/live` | Same | A: `admin/src/navigation/finance-surfaces.ts:4` (`contextualList`), `admin/src/layouts/admin-shell/PhoneContextualRoot.tsx:8` |
-| Installed phone apps with fixed tabs | Finance row inside the Clients menu | Same | A: `admin/src/layouts/admin-shell/CommsSidebarNav.tsx:189`; B: [finance mock](../../testing/finance-mock.md) |
+| Installed phone apps with fixed tabs | Finance row inside the Clients menu | Same | A: `admin/src/layouts/admin-shell/CommsSidebarNav.tsx:189`; B: former finance mock docs |
 | Clients › a business or person › Finance | The client's Finance context inside the Clients page | Pilot only; others are sent back to the record with a notice | A: `admin/src/components/features/finance/live/useClientFinanceSection.ts:12` |
 | Admin › Finance | `/admin/finance` (settings) | Platform super users | A: `admin/src/layouts/admin-shell/admin-nav-items.tsx:147` |
 | Finance home › More Finance › Finance settings | `/admin/finance` | Pilot | A: `admin/src/components/features/finance/native-summary/FinanceNativeHome.tsx:53` |

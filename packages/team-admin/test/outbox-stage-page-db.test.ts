@@ -89,11 +89,14 @@ test('Inbox eligibility uses every stream and evidence endpoint, with an indepen
   const count = (lifecycle?: string) => f.prisma.commsConversation.count({
     where: commsConversationWhere(scope, { lifecycle }),
   })
-  assert.equal(await count(), 1)
-  assert.equal(await count('uncontacted'), 0)
+  assert.equal(await count(), 0, 'a first send waits under Outbox › Sent before the lifecycle rollout too')
   await f.prisma.team.update({ where: { id: f.team.id }, data: { salesLifecycleReadyAt: new Date() } })
   assert.equal(await count(), 0)
   await f.prisma.commsConversation.update({ where: { id: conversation.id }, data: { awaitingFirstReply: false } })
+  await f.prisma.team.update({ where: { id: f.team.id }, data: { salesLifecycleReadyAt: null } })
+  assert.equal(await count(), 1)
+  assert.equal(await count('uncontacted'), 0, 'stages wait for the rollout')
+  await f.prisma.team.update({ where: { id: f.team.id }, data: { salesLifecycleReadyAt: new Date() } })
   assert.equal(await count('uncontacted'), 1)
   await f.prisma.salesRelationshipEvidenceEndpoint.create({ data: {
     relationshipId: stream.salesRelationshipId!, endpointId: f.sms.id,

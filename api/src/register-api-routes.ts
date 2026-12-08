@@ -1,3 +1,4 @@
+import { registerProjectBoardRoutes } from './routes/project-boards.js'
 import { registerFinanceRoutes } from './routes/finance.js'
 import { registerLocalUserDirectoryRoute } from './routes/user-directory.js'
 import { registerUserBySubjectRoute } from './routes/user-by-subject.js'
@@ -53,17 +54,6 @@ import { registerAuditLogRoutes } from './routes/audit-log.js'
 import { registerAuthRoutes } from './routes/auth.js'
 import { registerUoaRevocationRoutes } from './routes/uoa-revocations.js'
 import { registerBillingRoutes } from './routes/billing.js'
-import { registerBoardRoutes } from './routes/boards.js'
-import { registerBoardWatcherRoutes } from './routes/board-watchers.js'
-import { registerTaskFieldRoutes } from './routes/task-fields.js'
-import { registerTaskAttachmentRoutes } from './routes/task-attachments.js'
-import { registerTaskCommentRoutes } from './routes/task-comments.js'
-import { registerTaskLabelRoutes } from './routes/task-labels.js'
-import { registerTaskTypeRoutes } from './routes/task-types.js'
-import { registerBoardSourceConnectionRoutes } from './routes/board-sources/connections.js'
-import { registerBoardSourceRoutes } from './routes/board-sources/sources.js'
-import { registerLinearBoardRoutes } from './routes/board-sources/linear-boards.js'
-import { registerBoardSourceWebhookRoutes } from './routes/board-sources/webhooks.js'
 import { registerCallRoutes } from './routes/calls.js'
 import { registerCapabilityRoutes } from './routes/capabilities.js'
 import { registerChannelRoutes } from './routes/channels.js'
@@ -159,7 +149,6 @@ import { registerFeedbackRoutes } from './routes/feedback.js'
 import { registerHealthRoutes } from './routes/health.js'
 import { registerHomepageRegionRoutes } from './routes/homepage-region.js'
 import { registerIntegrationRoutes } from './routes/integrations.js'
-import { registerIterationRoutes } from './routes/iterations.js'
 import { registerKnowledgeBaseRoutes } from './routes/knowledge-base.js'
 import { registerKnowledgeAttachmentSaveRoutes } from './routes/knowledge-attachment-save.js'
 import { registerKnowledgeBaseFileRoutes } from './routes/knowledge-base-files.js'
@@ -208,6 +197,7 @@ import { registerTaskGroupingRoutes } from './routes/task-grouping.js'
 import { registerTaskRoutes } from './routes/tasks.js'
 import { registerTaskChecklistRoutes } from './routes/task-checklists.js'
 import { registerTicketWorkRoutes } from './routes/ticket-work.js'
+import { registerDevRoutes } from './routes/dev.js'
 import { registerTeamRoutes } from './routes/teams.js'
 import { registerThoughtRoutes } from './routes/thoughts.js'
 import { registerThreadRoutes } from './routes/threads.js'
@@ -447,18 +437,7 @@ export const registerApiRoutes = (
   registerIntegrationRoutes(app, deps)
   registerExternalAgentRoutes(app, deps)
   registerProjectRoutes(app, deps)
-  registerBoardRoutes(app, deps)
-  registerBoardWatcherRoutes(app, deps)
-  registerTaskFieldRoutes(app, deps)
-  registerTaskLabelRoutes(app, deps)
-  registerTaskTypeRoutes(app, deps)
-  registerTaskCommentRoutes(app, deps)
-  registerTaskAttachmentRoutes(app, deps)
-  registerBoardSourceConnectionRoutes(app, deps)
-  registerBoardSourceRoutes(app, deps)
-  registerLinearBoardRoutes(app, deps)
-  registerBoardSourceWebhookRoutes(app, deps)
-  registerIterationRoutes(app, deps)
+  registerProjectBoardRoutes(app, deps)
   registerTeamRoutes(app, deps)
   registerEventRoutes(app, deps)
   registerThreadRoutes(app, deps)
@@ -512,6 +491,7 @@ export const registerApiRoutes = (
   registerTaskGroupingRoutes(app, deps)
   registerTaskChecklistRoutes(app, deps)
   registerTicketWorkRoutes(app, deps)
+  registerDevRoutes(app, deps)
   registerBillingRoutes(app, deps)
   registerUoaRevocationRoutes(app, deps)
   registerLedgerRoutes(app, deps)

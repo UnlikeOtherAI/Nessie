@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import Fastify from 'fastify'
 import { AT_REST_SECRET_PURPOSE, sealSecret } from '@nessie/comms-connect'
-import { createLivePersonDisplayResolver, listOutboxEmailSenders, prepareOutboxItems } from '@nessie/team-admin'
+import {
+  commsConversationWhere, createLivePersonDisplayResolver, listOutboxEmailSenders, prepareOutboxItems,
+} from '@nessie/team-admin'
 
 import { registerCommsOutboxRoutes } from '../src/routes/comms/outbox.js'
 import { privateOutboxManagement } from '../src/services/comms/private-outbox-management.js'
@@ -101,6 +103,17 @@ dbTest('review existing team drafts using the owner’s private From without sha
       assert.equal(delivered.statusCode, 200, delivered.body)
       assert.equal(delivered.json().data.status, 'sent')
       assert.deepEqual(sent, [address])
+      // The send opened a conversation that waits under Outbox › Sent until the customer writes back.
+      const { conversationId } = await prisma.outboxItem.findUniqueOrThrow({ where: { id: created[0]!.id } })
+      const opened = await prisma.commsConversation.findUniqueOrThrow({ where: { id: conversationId! },
+        include: { streams: { include: { stream: { select: { endpointId: true, customerAddress: true } } } } } })
+      assert.equal(opened.awaitingFirstReply, true)
+      const inbox = { organizationId, actorUserId: userId, teamIds: [teamId],
+        endpoints: opened.streams.map(({ stream }) => ({ id: stream.endpointId, teamId })) }
+      const reach = async (criteria: { search?: string }) => prisma.commsConversation.count({ where: {
+        AND: [commsConversationWhere(inbox, criteria), { id: opened.id }] } })
+      assert.deepEqual([await reach({}), await reach({ search: opened.streams[0]!.stream.customerAddress })], [0, 1],
+        'out of the Inbox, found by search')
       await prisma.mailboxConnection.update({ where: { id: mailbox.id },
         data: { ownershipRevision: { increment: 1 } } })
       const staleSender = await app.inject({ method: 'POST', headers: { origin },

@@ -8,8 +8,8 @@ import { initializeLocalization } from '../../src/i18n/i18n'
 import { DevSidebarNav } from '../../src/layouts/admin-shell/DevSidebarNav'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
-import { DevHomePage } from '../../src/pages/DevHomePage'
 import { DevSessionPage } from '../../src/pages/DevSessionPage'
+import { DevWorkPage } from '../../src/pages/DevWorkPage'
 import { ShellStateProvider } from '../../src/providers/ShellStateContext'
 import { ToastProvider } from '../../src/providers/ToastProvider'
 import '../../src/styles.css'
@@ -97,6 +97,8 @@ const rowOf = (row: typeof SESSIONS[number]) => {
 
 const delivered = new Set<string>()
 const answer = (url: string, init?: RequestInit): unknown => {
+  // No ticket is being developed in the demo: the pictures are of the coding sessions.
+  if (url.startsWith('/api/dev/work')) return { data: { items: [], other: [], nextCursor: null } }
   if (url.includes('/actions')) {
     const body = init?.body ? JSON.parse(String(init.body)) as { id: string } : null
     if (body) {
@@ -158,7 +160,7 @@ const Fixture = () => {
       <main className={`${watching ? 'flex' : 'hidden md:flex'} min-h-screen min-w-0 flex-1 flex-col`}>
         <Routes>
           <Route element={<DevSessionPage />} path="/dev/:executorId/:sessionId" />
-          <Route element={<DevHomePage />} path="*" />
+          <Route element={<DevWorkPage />} path="*" />
         </Routes>
       </main>
     </div>

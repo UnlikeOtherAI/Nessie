@@ -79,10 +79,12 @@ for (const name of ['delegate', HISTORY_LOOKUP_TOOL_ID]) {
       assert.equal(executions, 1, 'a rejected inference admission cannot dispatch nested tools')
     }
     assert.deepEqual(input.invocationSink.map(row => row.invocationId), ['GOAL_CHILD_CAPACITY', 'GOAL_CAPACITY_HELD'])
-    input.inference.runWorker = async () => { throw new GoalBudgetError('GOAL_USAGE_UNKNOWN', 'Unknown effect') }
+    input.inference.runWorker = async () => {
+      throw new GoalBudgetError('GOAL_NOT_ACTIVE', 'Goal spending is suspended')
+    }
     await assert.rejects(execute(name, { task: 'Read evidence.', question: 'What happened?' }, parent.signal,
-      'outer'), { code: 'GOAL_USAGE_UNKNOWN' })
-    assert.equal(executions, 1, 'unknown usage cannot dispatch another nested tool')
+      'outer'), { code: 'GOAL_NOT_ACTIVE' })
+    assert.equal(executions, 1, 'a stopped or paused goal cannot dispatch another nested tool')
     parent.abort()
     await assert.rejects(execute(name, { task: 'Stopped.', question: 'Stopped?' }, parent.signal, 'outer'))
     assert.equal(executions, 1)

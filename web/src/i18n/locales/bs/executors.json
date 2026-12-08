@@ -4,7 +4,7 @@
     "agentHasNoComputer": "Nessie Computer omogućava agentima koje odobrite da koriste fascikle, programe i AI koje učinite dostupnim na računaru pod svojom kontrolom.",
     "daemon": "Instalirajte ga na mašinu koja će obavljati posao i povežite je sa svojim Nessie timom. Aplikacija se povezuje s Nessiejem putem interneta.",
     "isNot": "Vi odlučujete šta tim može koristiti na toj mašini. Počnite s fasciklama i programima potrebnim za posao.",
-    "development": "Da računaru dodijelite posao programiranja — tikete koje agent preuzima, i sesije Claude Codea i Codexa koje pratite i na koje odgovarate u Devu — pogledajte <development>Razvoj</development>. Da svojim agentima omogućite korištenje AI-ja s njega — Codexa, Claude Codea ili modela koji hostujete — pogledajte <localModels>AI modeli na vašim računarima</localModels>.",
+    "development": "Da računaru dodijelite posao programiranja — tikete koje agent razvija, a vi ih pratite u Devu, i programerske sesije na vašim računarima — pogledajte <development>Razvoj</development>. Da svojim agentima omogućite korištenje AI-ja s njega — Codexa, Claude Codea ili modela koji hostujete — pogledajte <localModels>AI modeli na vašim računarima</localModels>.",
     "owner": {
       "heading": "Ko može koristiti računar",
       "intro": "Računar pripada osobi koja ga je povezala, i na početku je samo njen. Ona, ili svako koga postavi za administratora, odlučuje ko drugi smije da ga koristi, na kartici računara <strong>Ljudi</strong>, i koji agenti na kartici <strong>Agenti</strong>.",

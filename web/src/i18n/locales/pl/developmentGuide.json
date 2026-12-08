@@ -8,8 +8,8 @@
     "items": [
       "<strong>Agent CTO:</strong> otwórz go z <strong>Agenci</strong> albo rozmawiaj z nim na kanale projektu, na którym jest.",
       "<strong>Przepływy pracy zgłoszeń:</strong> otwórz tablicę projektu, a potem <strong>Konfiguruj → Ustawienia tablicy… → Ustaw z Menedżerem projektu</strong>.",
-      "<strong>Sesje kodowania:</strong> <strong>Admin → Computers</strong> → wybierz komputer → <strong>Sessions</strong> → otwórz sesję.",
-      "<strong>Uruchom sesję Codex samodzielnie:</strong> jeśli widzisz <strong>Dev</strong> w głównym pasku bocznym, wybierz swój komputer pod <strong>Computers</strong> i naciśnij <strong>New session</strong>. Ta akcja jest dla osoby, która połączyła komputer.",
+      "<strong>Rozwijane zgłoszenia:</strong> otwórz <strong>Dev</strong> w głównym pasku bocznym. Wymienia je <strong>Work</strong> (Praca), a strona każdego zgłoszenia wymienia jego sesje programistyczne. Wyjaśnia to <dev>Dev</dev>.",
+      "<strong>Uruchom sesję programistyczną samodzielnie:</strong> otwórz <strong>Dev → Machines</strong> (Maszyny), wybierz swój komputer i naciśnij <strong>New session</strong> (Nowa sesja). Ta akcja jest dla osoby, która połączyła komputer.",
       "<strong>Kto może korzystać z komputera:</strong> <strong>Administracja › Komputery</strong> → komputer → <strong>Agenci</strong> i <strong>Osoby</strong>. Projekt wymienia swoje komputery w <strong>Ustawienia › Komputery</strong>."
     ]
   },
@@ -34,7 +34,7 @@
     "steps": [
       "Otwórz <strong>Agenci</strong>, wybierz <strong>Nowy agent</strong> i opisz zadanie <strong>Projektantowi agentów</strong> — na przykład: „CTO, które zamienia nasze plany w zgłoszenia na tablicy Strona internetowa i buduje je na naszym Macu do budowania”.",
       "Dodaj agenta do kanału projektu, aby mógł czytać tablicę i rozmawiać tam z zespołem.",
-      "Na stronie komputera otwórz <strong>Agenci</strong> i włącz CTO. Zmiany zapisują się od razu.",
+      "Na stronie komputera otwórz <strong>Agents</strong> (Agenci) i włącz CTO. Aby mógł też wstrzymywać i wznawiać całą pracę na tym komputerze, włącz przy nim <strong>May pause all work</strong> (Może wstrzymać całą pracę). Zmiany zapisują się od razu.",
       "Poproś go o plan w jego rozmowie albo na kanale projektu. Może tworzyć zgłoszenia, pisać ich opisy i listy kontrolne, nadawać etykiety i umieszczać je we właściwej kolumnie."
     ],
     "operator": "Aby CTO mogło także za ciebie konfigurować projekty, tablice, kolumny, etykiety i przepływy pracy zgłoszeń, właściciel lub administrator organizacji może przydzielić mu uprawnienie <strong>operatora projektu</strong> — poproś o to Projektanta agentów albo swojego osobistego asystenta. Wtedy działa dokładnie z uprawnieniami osoby, która z nim rozmawia, tylko na kanale projektu, do którego należy, i nigdy według własnego harmonogramu ani przy pracy nad zgłoszeniami. Nie może zmieniać tego, kto należy do projektu ani kto może korzystać z komputera."
@@ -46,10 +46,10 @@
       "Otwórz tablicę, a potem <strong>Konfiguruj → Ustawienia tablicy…</strong> i naciśnij <strong>Ustaw z Menedżerem projektu</strong>.",
       "Powiedz Menedżerowi projektu, co ma się dziać — na przykład: „Gdy zgłoszenie zostanie przypisane CTO, zbuduj je na komputerze, otwórz pull request i przenieś zgłoszenie do Przeglądu”. Konfiguruje przepływ pracy i odczytuje ci go na głos.",
       "Przypisz zgłoszenie CTO albo przenieś je do kolumny, z której przepływ pracy je podejmuje. Praca rusza od tego miejsca: kolumna pokazuje <strong>Przepływ pracy agenta: CTO</strong>, a zgłoszenie pokazuje agenta, jego stan i kiedy zaczął.",
-      "Kiedy agent otwiera sesję kodowania, szukaj jej pod <strong>Admin → Computers</strong> → komputer → <strong>Sessions</strong>."
+      "Śledź zgłoszenie w <strong>Dev → Work</strong>. Jego strona wymienia każdą sesję programistyczną, która nad nim pracuje, i gdzie może działać."
     ],
     "rules": "Nowa praca rusza tylko wtedy, gdy osoba przypisze zgłoszenie albo przeniesie je do kolumny odbioru. Zgłoszenia, które agent sam tworzy lub przenosi, nie uruchamiają pracy, więc plan napisany przez CTO czeka na ciebie. Przeniesienie zgłoszenia do Gotowe — albo do końcowej kolumny, którą wskazuje przepływ pracy — kończy pracę. Przepływ pracy możesz też ustawić na stronie agenta: <strong>Harmonogram → Nowy wyzwalacz → Zmiana zgłoszenia</strong>.",
-    "computers": "Dla konkretnej maszyny lub checkout, nazwij obie w ticketu lub w rozmowie z CTO. Wybierz komputer, który jest online, jest dostępny dla agenta i ma checkout w swoich dozwolonych folderach. Jeśli jest offline, poczekaj na jego ponowne połączenie lub użyj innego komputera z dostępem do tego samego repozytorium.",
+    "computers": "Aby zgłoszenie działało na jednej maszynie, wybierz ją w <strong>Where it runs</strong> (Gdzie działa) na stronie zgłoszenia w Dev albo wymagaj tam platformy; wyjaśnia to <dev>Dev</dev>. Wskaż checkout w zgłoszeniu lub w rozmowie z CTO i upewnij się, że ta maszyna ma go w dozwolonych folderach. Agent uruchamia pracę tylko na maszynie, która może ją przyjąć teraz. Jeśli wybrana maszyna jest offline albo pełna, zgłoszenie na nią czeka.",
     "choice": "Agent sam wybiera agenta kodującego: Claude Code lub Codex, spośród tych, które oferuje komputer, zależnie od tego, co pasuje do pracy. Jeśli któryś jest wylogowany, nie działa albo się zawiesił, bez pytania przełącza się na drugi. Wybiera też model i wysiłek myślenia spośród tych, na które zezwala właściciel komputera. Ten wybór wymaga najnowszego Nessie Computer; starsze wersje używają modelu ustawionego na komputerze.",
     "review": "Gdy pull request jest otwarty, agent może uruchomić drugą sesję, która go sprawdzi, najlepiej z drugim agentem kodującym albo innym modelem. Prawdziwe uwagi wracają do pierwszej sesji. Połącz repozytorium GitHub z projektem i dodaj dokładny link do zadania w opisie pull requesta. Agent zatwierdza scalenie sprawdzonej wersji z gałęzią main. Po potwierdzeniu scalenia przez GitHub agent decyduje, kiedy zakończyć zgłoszenie i powiadomić zgłaszającego. W razie wstrzymania scalenia lub nierozwiązanych uwag zgłoszenie pozostaje w przeglądzie. Wskaż recenzenta w AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>). Aby wstrzymać realizację, dodaj do zgłoszenia komentarz „Hold merge”. Kontrole włączone dla zgłoszenia pozostają w mocy po zmianie AGENTS.md. W innych zgłoszeniach osoba zgłaszająca może cofnąć własną blokadę komentarzem „Release merge hold”.",
     "missing": "Jeśli żaden z komputerów, których agent może używać, nie jest online i potwierdzony przez właściciela, albo komputer zgłoszenia nie oferuje mu sesji kodowania, agent pisze na zgłoszeniu, czego brakuje, i próbuje ponownie w ciągu godziny."
@@ -57,17 +57,17 @@
   "dev": {
     "title": "Znajdź sesję i zobobacz jej wyniki",
     "intro": "W <strong>Admin → Computers</strong> otwórz <strong>Computer sessions</strong>, aby zobaczyć sesje na komputerach, lub wybierz komputer i otwórz jego zakładkę <strong>Sessions</strong>. Otwórz swoją sesję lub jedną współdzieloną z tobą, aby przeczytać jej wiadomości i zgłoszone wyniki narzędzi, lub zobobacz live screen dla sesji terminala.",
-    "first": "Jeśli masz dostęp do podglądu <strong>Dev</strong>, możesz też znaleźć sesje tam. Aby zawęzić listę do jednej maszyny, wybierz ją pod <strong>Computers</strong> i otwórz <strong>Computer sessions</strong>.",
-    "grouping": "W sekcji <strong>Dev</strong> grupa <strong>Working</strong> pokazuje trwające sesje i te, które czekają na odpowiedź. Rozwiń <strong>Settled</strong>, aby wrócić do wcześniejszej sesji.",
+    "first": "W <strong>Dev</strong> strona <strong>Work</strong> wymienia zgłoszenia rozwijane przez agentów; otwórz jedno, aby zobaczyć jego sesje. Sesje uruchomione bez zgłoszenia są na stronie Work w <strong>All coding sessions</strong> (Wszystkie sesje programistyczne), a sesje jednej maszyny na jej karcie <strong>Computer sessions</strong> (Sesje komputerów) w <strong>Machines</strong>. Każdą stronę opisuje <dev>Dev</dev>.",
+    "grouping": "W menu Dev <strong>Needs you</strong> (Czeka na ciebie) wymienia zgłoszenia czekające na twoją odpowiedź. Dalej są sesje programistyczne na twoich komputerach; <strong>Working</strong> (W trakcie) pokazuje sesje trwające lub czekające na odpowiedź. Rozwiń <strong>Settled</strong> (Zakończone), aby wrócić do wcześniejszej sesji.",
     "sections": "Użyj <strong>All</strong>, aby zobaczyć zgłoszone sesje według źródła, lub wybierz <strong>Codex</strong> lub <strong>Claude</strong>, aby zawęzić listę. Użyj <strong>Load more sessions</strong>, jeśli się pojawi. Starsze rozmowy mogą być brakujące, jeśli komputer jeszcze ich nie zgłosił.",
     "rollout": "Jeśli <strong>T3</strong> mówi, że historia jest niedostępna, Nessie nie ma autoryzowanej historii T3, którą może pokazać tam. Przełącz się do <strong>All</strong>, aby zobaczyć inne zgłoszone sesje.",
-    "transcript": "Otwórz sesję w sekcji <strong>Dev</strong> w przeglądarce lub na iPhonie. Zaktualizowane komputery pokazują na bieżąco wiadomości, działania narzędzi i zmiany plików. Nessie przechowuje zgłoszone zdarzenia przez 30 dni. Osoba, która podłączyła komputer, może wysłać kolejną wiadomość lub przerwać turę. Osoby, którym udostępniono sesję, mogą ją czytać."
+    "transcript": "Otwórz sesję Nessie Computer w <strong>Dev</strong> w przeglądarce lub na iPhonie. Zaktualizowane komputery pokazują na bieżąco wiadomości, działania narzędzi i zmiany plików. Nessie przechowuje zgłoszone zdarzenia przez 30 dni. Osoba, która połączyła komputer, może wysłać kolejną wiadomość lub przerwać turę. Osoby, którym udostępniono sesję, mogą ją czytać. Sesja T3 Code jest w Dev tylko do odczytu; odpowiedz na nią w T3 Code."
   },
   "start": {
     "title": "Uruchom sesję Codex samodzielnie",
-    "intro": "Jeśli masz podgląd Dev, możesz uruchomić Codex na komputerze, który połączyłeś. Twoja Personal Assistant wysyła żądanie uruchomienia do tego komputera.",
+    "intro": "Możesz uruchomić sesję programistyczną na komputerze, który połączyłeś. Twój Personal Assistant wysyła żądanie uruchomienia do tego komputera.",
     "steps": [
-      "Otwórz <strong>Dev</strong> i wybierz maszynę z checkout pod <strong>Computers</strong>.",
+      "Otwórz <strong>Dev → Machines</strong> i wybierz maszynę z checkoutem.",
       "Naciśnij <strong>Nowa sesja</strong> u góry strony.",
       "Jeśli komputer pokazuje modele, wybierz model i poziom rozumowania w oknie nowej sesji. Opcje zależą od zalogowanego konta i ustawień dostępu.",
       "Wybierz <strong>Folder</strong> — foldery, które dodałeś w <strong>Dostęp</strong> w Nessie Computer — a jeśli praca znajduje się głębiej w nim, <strong>Podfolder</strong>, na przykład <code>apps/web</code>.",
@@ -194,6 +194,11 @@
         "effect": "Agenci nie uruchamiają na tym komputerze niczego nowego. Praca już rozpoczęta kończy się. Nessie pokazuje <strong>Wstrzymane na komputerze</strong>. Możesz wstrzymać jeden zespół albo wszystkie."
       },
       {
+        "action": "<strong>Pause all work</strong> (Wstrzymaj całą pracę) / <strong>Resume work</strong> (Wznów pracę)",
+        "where": "Nessie, <strong>Dev → Machines</strong> → komputer",
+        "effect": "Trwające kroki zatrzymują się od razu i nie rusza nic nowego, przez godzinę, do jutra do 08:00 albo do czasu wznowienia. Sesje i ich foldery zostają. Nessie pokazuje <strong>All work paused</strong> (Cała praca wstrzymana). Zobacz <dev>Dev</dev>."
+      },
+      {
         "action": "<strong>Wyłącz na razie</strong> / <strong>Włącz</strong>",
         "where": "Nessie, menu <strong>Wyłącz lub usuń</strong> komputera",
         "effect": "Nessie nie przekazuje komputerowi żadnej pracy, dopóki nie zostanie ponownie włączony."
@@ -214,7 +219,7 @@
       "<strong>Każdy zespół jest niezależny.</strong> Komputer połączony z jednym zespołem nigdy nie pojawia się w innym, nawet dla tej samej osoby.",
       "<strong>Obserwowanie nie uruchamia niczego.</strong> Otwórz sesję, aby sprawdzić jej status. Jeśli komputer nie odpowiada, poczekaj na jego ponowne połączenie przed wysłaniem input. Użyj <strong>Close</strong>, jeśli sesja go oferuje i chcesz zakończyć sesję."
     ],
-    "more": "O tym, jak Nessie Computer chroni maszynę, zobacz <computers>Nessie Computer</computers>. Instalację opisuje <setup>Konfiguracja Nessie Computer</setup>. Szerszy obraz znajdziesz w <article>Tworzenie oprogramowania z Nessie</article>."
+    "more": "O śledzeniu zgłoszeń, maszynach i T3 Code zobacz <dev>Dev</dev>. O tym, jak Nessie Computer chroni maszynę, zobacz <computers>Nessie Computer</computers>. Instalację opisuje <setup>Konfiguracja Nessie Computer</setup>. Szerszy obraz znajdziesz w <article>Tworzenie oprogramowania z Nessie</article>."
   },
   "figures": {
     "session": {

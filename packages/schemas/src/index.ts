@@ -234,6 +234,7 @@ export * from './local-inference-policy.js'
 export * from './local-cli-engine-labels.js'
 export * from './model-hosting-regions.js'
 export * from './executor-management.js'
+export { ExecutorAccessViewResponseSchema, type ExecutorAccessViewResponse } from './executor-management.js'
 export * from './executor-leases.js'
 export * from './executor-session-start.js'
 export * from './task-sets.js'
@@ -384,6 +385,8 @@ export * from './task-document-links.js'
 
 export * from '@nessie/executor-protocol'
 export * from './executor-session-catalog.js'
+export * from './dev-machines.js'
+export * from './dev-work.js'
 
 export * from './kelpie-host.js'
 

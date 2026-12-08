@@ -210,12 +210,17 @@
     "development": {
       "navLabel": "Programmatūras izstrāde",
       "title": "Programmatūras izstrāde ar CTO aģentu un saviem datoriem",
-      "summary": "Aģents sagatavo uzdevumus un izstrādā tos jūsu datoros ar Claude Code vai Codex; uz katru kodēšanas sesiju atbildat sadaļā “Dev”."
+      "summary": "Aģents raksta uzdevumus un izstrādā tos jūsu mašīnās caur T3 Code vai Nessie Computer, un Dev seko katram uzdevumam, vispirms tiem, kas gaida jūs."
     },
     "developmentGuide": {
       "navLabel": "Izstrāde",
       "title": "Izstrāde",
-      "summary": "Iestatiet CTO aģentu, nosūtiet uzdevumus uz saviem datoriem un skatiet un atbildiet uz kodēšanas sesijām sadaļā “Dev”."
+      "summary": "Iestatiet CTO aģentu, nosūtiet uzdevumus uz saviem datoriem, sekojiet darbam un atbildiet sadaļā “Dev” un T3 Code."
+    },
+    "devGuide": {
+      "navLabel": "Dev",
+      "title": "Dev: uzdevumi, kodēšanas sesijas un mašīnas",
+      "summary": "Sekojiet uzdevumiem, ko aģenti izstrādā, lasiet, ko izdarīja katra kodēšanas sesija, un nosakiet, kur notiek darbs un cik katra mašīna uzņem."
     },
     "localAi": {
       "navLabel": "Jūsu MI modeļi",

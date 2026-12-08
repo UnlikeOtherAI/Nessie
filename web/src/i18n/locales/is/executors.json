@@ -4,7 +4,7 @@
     "agentHasNoComputer": "Nessie Computer leyfir umboðsmönnum sem þú samþykkir að nota möppur, forrit og gervigreind sem þú gerir tiltæk á tölvu sem þú stjórnar.",
     "daemon": "Settu það upp á vélinni sem á að vinna verkið og tengdu það við Nessie-teymið þitt. Forritið tengist Nessie út á internetið.",
     "isNot": "Þú ákveður hvað teymið getur notað á þeirri vél. Byrjaðu á möppunum og forritunum sem vinnan þarf.",
-    "development": "Til að gefa tölvu forritunarvinnu — verkmiða sem umboðsmaður tekur upp, og Claude Code- og Codex-setur sem þú fylgist með og svarar í Þróun — sjá <development>Þróun</development>. Til að leyfa umboðsmönnum þínum að nota gervigreind frá henni — Codex, Claude Code eða líkani sem þú hýsir — sjá <localModels>gervigreindarlíkön á þínum eigin tölvum</localModels>.",
+    "development": "Til að gefa tölvu forritunarvinnu — verkmiða sem umboðsmaður þróar og þú fylgist með í Dev, og forritunarloturnar á tölvunum þínum — sjá <development>Þróun</development>. Til að leyfa umboðsmönnum þínum að nota gervigreind frá henni — Codex, Claude Code eða líkan sem þú hýsir — sjá <localModels>gervigreindarlíkön á þínum eigin tölvum</localModels>.",
     "owner": {
       "heading": "Hver getur notað tölvu",
       "intro": "Tölva tilheyrir þeim sem tengdi hana, og hún byrjar sem þeirra ein. Þau, eða hver sem þau gera að stjórnanda, ákveða hver annar má nota hana á flipanum <strong>Fólk</strong> tölvunnar, og hvaða umboðsmenn á flipanum <strong>Umboðsmenn</strong>.",

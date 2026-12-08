@@ -94,7 +94,10 @@
     "adminsOnly": "Solo los administradores de {{name}} pueden ver y cambiar esto.",
     "list": "Agentes",
     "allow": "Permitir que {{agent}} use {{name}}",
-    "none": "Todavía no hay agentes que puedas permitir."
+    "none": "Todavía no hay agentes que puedas permitir.",
+    "pausesWork": "Puede pausar todo el trabajo",
+    "allowPausesWork": "Permitir que {{agent}} pause todo el trabajo en {{name}}",
+    "pausesWorkHint": "Un agente que puede pausar todo el trabajo puede detener y reanudar todo lo que se ejecuta en {{name}}."
   },
   "people": {
     "title": "Quién puede usarlo",

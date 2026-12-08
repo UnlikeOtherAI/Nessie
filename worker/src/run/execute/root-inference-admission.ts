@@ -23,12 +23,14 @@ export const runRootBudgetedInference = async (prisma: PrismaClient, input: {
     let result: InferenceResult
     try { result = await work(reservation.maxOutputTokens) }
     catch (error) {
+      // A call that failed keeps its full reservation as unknown liability. That
+      // is metering: the failure is classified and retried like any other, and
+      // later calls are admitted as usual.
       const interrupted = runInterruptionOf(input.control) !== null
       await settleRootInference(prisma, interrupted
         ? { rootRunId: input.rootRunId, invocationId, execution, status: 'confirmed', inputTokens: input.inputTokens,
           outputTokens: reservation.maxOutputTokens ?? 0, activeMs: Date.now() - startedAt }
         : { rootRunId: input.rootRunId, invocationId, execution, status: 'unknown' })
-      if (error instanceof Error && !interrupted) Object.assign(error, { rootInferenceUsageUnknown: true })
       throw error
     }
     const usage = result.invocations.map(invocation => invocation.usage)

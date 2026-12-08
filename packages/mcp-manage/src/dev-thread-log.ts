@@ -1,0 +1,79 @@
+import type { DevThreadLink, PrismaClient } from '@prisma/client'
+import { DevWorkSessionSchema, type DevSessionState, type DevSessionLog,
+  type DevSessionLogQuery } from '@nessie/schemas'
+import { DevT3Client, DevT3Error } from './dev-t3-client.js'
+
+export const t3State = (status: string): DevSessionState => {
+  switch (status) {
+    case 'preparing': case 'queued': case 'starting': return 'starting'
+    case 'running': return 'working'
+    case 'waiting': return 'waiting'
+    case 'failed': return 'failed'
+    case 'idle': case 'completed': case 'cancelled': case 'interrupted': case 'rolled_back': return 'idle'
+    default: return 'unknown'
+  }
+}
+
+export const publicThreadUrl = (link?: string): string | null => {
+  if (!link) return null
+  // T3 returns a hosted URL, a Markdown link, or an angle-bracketed autolink.
+  const markdown = /^\[[^\[\]\r\n]*\]\((?:<([^<>]+)>|([^()\s]+))\)$/.exec(link)
+  const href = markdown?.[1] ?? markdown?.[2] ?? /^<([^<>]+)>$/.exec(link)?.[1] ?? link
+  if (!URL.canParse(href)) return null
+  const url = new URL(href)
+  if (url.username || url.password) return null
+  if (url.protocol === 'https:') return url.href
+  return url.protocol === 't3-thread:' && ['v1', 'v2'].includes(url.host) && url.pathname.length > 1
+    && !url.search && !url.hash ? url.href : null
+}
+
+export const linkedSession = (row: DevThreadLink, machine: { id: string; label: string } | null) =>
+  DevWorkSessionSchema.parse({
+    id: row.id, source: 't3', role: row.role, title: row.title, state: row.state,
+    waiting: row.waitingKind && row.waitingKind !== 'pending'
+      ? { kind: row.waitingKind, answerableHere: false } : null,
+    machine, provider: row.provider, model: row.model, parentId: row.parentId,
+    startedAt: row.startedAt.toISOString(), updatedAt: row.updatedAt.toISOString(), openUrl: row.openUrl,
+      watchPath: null,
+  })
+
+const cursorOf = (value: string) => {
+  const n = Number(value)
+  if (!Number.isSafeInteger(n) || n < 0 || String(n) !== value) throw new RangeError('Invalid timeline position')
+  return n
+}
+
+export async function linkedThreadLog(prisma: PrismaClient, client: DevT3Client, link: DevThreadLink,
+  query: DevSessionLogQuery, machine: { id: string; label: string } | null): Promise<DevSessionLog> {
+  if (!link.threadId || (query.before !== undefined
+    && query.after !== undefined)) throw new RangeError('Invalid thread page')
+  const page = await client.read(link.threadId, {
+    limit: Math.min(query.limit, 100),
+    ...(query.after !== undefined ? { afterPosition: cursorOf(query.after) }
+      : { beforePosition: query.before === undefined ? Number.MAX_SAFE_INTEGER : cursorOf(query.before) }),
+  })
+  if (page.thread.projectId !== link.remoteProjectId) throw new DevT3Error('invalid_response')
+  const pending = page.items.findLast(i => ['waiting', 'pending'].includes(i.status)
+    && ['approval_request', 'user_input_request', 'secret_request'].includes(i.type))
+  const kind = pending?.type === 'approval_request' ? 'approval' : pending?.type === 'user_input_request'
+    ? 'question' : pending?.type === 'secret_request' ? 'secret' : null
+  const snapshot = { title: page.thread.title.slice(0, 300),
+    state: page.thread.archived || page.thread.settled ? 'closed'
+      : page.thread.pendingRequestCount > 0 ? 'waiting' : t3State(page.thread.status),
+    waitingKind: page.thread.pendingRequestCount === 0 ? null : kind ?? 'pending',
+    provider: page.thread.providerInstanceId.slice(0, 60), model: page.thread.model.slice(0, 120),
+    openUrl: publicThreadUrl(page.thread.link), updatedAt: new Date(page.thread.updatedAt), lastCheckedAt: new Date() }
+  await prisma.devThreadLink.updateMany({ where: { id: link.id, threadId: link.threadId,
+    updatedAt: link.updatedAt }, data: snapshot })
+  const current = await prisma.devThreadLink.findUniqueOrThrow({ where: { id: link.id } })
+  return { session: linkedSession(current, machine), olderCursor: page.earlierPosition?.toString() ?? null,
+    newestCursor: page.nextPosition?.toString() ?? query.after ?? null,
+    entries: page.items.map(item => {
+      const kind = item.type === 'assistant_message' ? 'assistant' : item.type === 'user_message' ? 'user'
+        : ['command_execution', 'tool_call', 'mcp_tool_call'].includes(item.type) ? 'tool' : 'status'
+      return { id: item.itemId, at: item.updatedAt, kind, text: item.text ?? item.title?.slice(0, 20_000) ?? '',
+        truncated: item.textTruncated, tool: kind === 'tool' ? { name: (item.title ?? item.type).slice(0, 200),
+          output: item.text, status: item.status === 'completed' ? 'succeeded' : item.status === 'failed' ? 'failed'
+            : item.status === 'running' ? 'running' : null } : null }
+    }) }
+}

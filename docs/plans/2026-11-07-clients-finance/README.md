@@ -32,14 +32,14 @@ Source revision: a18ffeb1d824366be32cdbd379e318d133e92863, inspected on 7 Novemb
 
 | Area | Existing evidence | Consequence |
 | --- | --- | --- |
-| Finance page | [FinancePage](../../../admin/src/pages/FinancePage.tsx) renders FinanceMockScreen; [mock store](../../../admin/src/components/features/finance/mock-store.ts) keeps tab-local state | There is no invoice persistence supplied by this screen |
-| Finance contract | [Finance mock](../../testing/finance-mock.md) inventories 547 desktop and phone scenarios; all balances, outcomes and organisations are fictional | Screens illustrate requirements, not backend delivery |
+| Finance page | [FinancePage](../../../admin/src/pages/FinancePage.tsx) previously rendered FinanceMockScreen with tab-local mock state (now retired) | There was no invoice persistence supplied by the mock screen |
+| Finance contract | Former Finance mock (retired; previously inventoried 547 fictional desktop and phone scenarios) | Screens illustrated requirements, not backend delivery |
 | CRM authority | [CRM records](../../standards/clients-crm-records.md), [DeepCRM](../../standards/deepcrm.md), [record facade](../../../admin/src/facades/comms-crm/records.ts) | Reuse live schema-aware, reader-authorised references rather than making a Finance customer table |
 | CRM home | Businesses, people, locations, affiliations and generic objects have canonical detail routes | Add Finance doorways to these owning surfaces only where the role is meaningful |
 | Navigation and rollout | [Navigation](../../navigation/overview.md), section-feature-flags.ts | Finance currently needs the platform superAdmin flag; organisation admin does not imply rollout access |
 | Xero | Functional reference; optional [connector](../../standards/xero.md), packages/xero-connect | Reproduce the required basics inside native Finance. Existing supplier/contact tools are separate Apps capabilities and do not supply the native ledger |
 | Identity and tenancy | [Team model](../../standards/team-model.md) | Selected team remains the boundary for reads, links, writes, caches, exports, jobs and model inputs |
-| Earlier Finance design | [Finance proposal](../2026-11-04-finance/README.md) | Preserve its evidence/payment separation and customer-ownership intent; some current-behaviour and rollout prose predates the mock implementation |
+| Earlier Finance design | Earlier 2026-11-04 Finance wireframe proposal (retired) | Preserved its evidence/payment separation and customer-ownership intent; current-behaviour prose predated the live implementation |
 
 The CRM standard's directory introduction still describes entitled teams broadly. The full source chain is narrower: createCrmRecordService.list → listVisibleCustomerAuthorities → visibleCommsTeamIds admits only actor.tenant.teamId after live membership checks. The optional query filter cannot expand that set. Finance must preserve this existing guard, pin its requests to the selected team and refuse mismatched link/write scope. Correct the stale prose when implementing this boundary; do not invent a confirmed cross-team leak or duplicate the access system.
 

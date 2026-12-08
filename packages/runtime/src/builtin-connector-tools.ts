@@ -1,4 +1,5 @@
 import { ACCOUNT_CONNECTIONS_TOOL_DEFINITION } from './builtin-account-tools.js'
+import { DEV_THREAD_TOOLS } from './builtin-dev-thread-tools.js'
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
 export const CONNECTOR_CREDENTIAL_CAPTURE_INSTRUCTION =
@@ -195,6 +196,7 @@ export const CONNECTOR_UNINSTALL_TOOL_DEFINITION: BuiltinToolDefinition = {
 
 export const CONNECTOR_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   ACCOUNT_CONNECTIONS_TOOL_DEFINITION,
+  ...DEV_THREAD_TOOLS,
   CONNECTOR_LIST_TOOL_DEFINITION,
   CONNECTOR_LIBRARY_SEARCH_TOOL_DEFINITION,
   CONNECTOR_DISCOVER_TOOL_DEFINITION,

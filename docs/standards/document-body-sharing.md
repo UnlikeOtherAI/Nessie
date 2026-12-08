@@ -18,8 +18,11 @@ need a new review; restoring a pointer does not change the immutable grant pins.
 Only a signed-in human publisher may review or approve. Agent actors, delegated
 agent contexts and paired agent credentials are refused. The publisher must
 currently manage the selected-team project document, read its complete source
-basis and satisfy the existing original-private-author disclosure rule. Unknown
-or other private conversation authors cannot be released by a reader. Fresh UOA
+basis and be the one recorded author of any private conversation behind it
+(`assertDisclosureOriginalAuthor`). Unknown or other private conversation
+authors cannot be released by a reader. A reply's Share no longer asks this
+([requester authority](disclosure-boundaries/requester-authority.md#shares-and-grants));
+whether a document body should follow is not yet decided. Fresh UOA
 proofs are prepared before locks and consumed without network fallback under the
 page/dispatch locks. Native local installs retain current local membership checks.
 No copied identity or durable UOA membership is introduced.

@@ -1,0 +1,238 @@
+{
+  "purpose": {
+    "title": "Për çfarë shërben",
+    "text": "Dev tregon zhvillimin e softuerit të ekipit tuaj në një vend të vetëm: cilat bileta po zhvillojnë agjentët, cilat kanë nevojë për ju, çfarë bëri çdo seancë kodimi dhe cilat makina mund të marrin më shumë punë. Ju vendosni ku mund të ekzekutohet një biletë, kur është e disponueshme secila makinë dhe sa seanca pranon njëherësh, dhe mund ta ndalni gjithë punën në një makinë në çdo kohë."
+  },
+  "where": {
+    "title": "Ku ta gjeni",
+    "items": [
+      "Hapni <strong>Dev</strong> në shiritin kryesor anësor, poshtë <strong>Projektet</strong>. Hapet te <strong>Puna</strong>.",
+      "Menuja e Dev ka tri faqe, <strong>Puna</strong>, <strong>Makinat</strong> dhe <strong>CI që dështon</strong>, pastaj <strong>Kanë nevojë për ju</strong> dhe <strong>Biletat në proces</strong> me një rresht për çdo biletë. Pas tyre renditen seancat e kodimit në kompjuterët tuaj.",
+      "Në telefon, Dev hapet te menuja e vet. Zgjidhni aty <strong>Puna</strong> ose një biletë.",
+      "Faqja e një makine hapet nga rreshti i saj te <strong>Makinat</strong>. Ka skedat <strong>Monitorimi</strong>, <strong>Seancat e kompjuterit</strong> dhe <strong>Disponueshmëria</strong>, si dhe <strong>Pauzo gjithë punën</strong> në krye."
+    ]
+  },
+  "before": {
+    "title": "Para se të filloni",
+    "items": [
+      "Të paktën një kompjuter ekzekuton <strong>Nessie Computer</strong> dhe është i lidhur me ekipin tuaj. <setup>Udhëzuesi i konfigurimit</setup> ju udhëzon. Deri atëherë, Puna dhe Makinat tregojnë si ta lidhni një.",
+      "Një agjent punon bileta, për shembull një agjent CTO me rrjedhë pune për biletat. <development>Zhvillimi</development> shpjegon si ta konfiguroni.",
+      "Që agjentët të punojnë përmes T3 Code, çdo zhvillues lidh T3 Code-in e vet. Shihni <connect>Lidhni T3 Code</connect> më poshtë."
+    ]
+  },
+  "t3": {
+    "title": "Çfarë është T3 Code",
+    "intro": "T3 Code është një aplikacion me kod të hapur që ekzekuton agjentë kodimi si Claude Code dhe Codex në makinën e vetë zhvilluesit. Çdo pjesë e punës ekzekutohet si një fije: një bisedë me një agjent kodimi në një dosje projekti. T3 Code ka aplikacione për desktop, ueb dhe telefon, kështu që zhvilluesi mund t’i ndjekë dhe t’u përgjigjet fijeve të veta nga kudo.",
+    "items": [
+      "<strong>Çdo zhvillues e instalon dhe hyn vetë.</strong> Nessie nuk e instalon T3 Code, nuk përmban asgjë prej tij dhe nuk e zëvendëson.",
+      "<strong>Nessie lidhet me të nga jashtë, si aplikacion</strong>, dhe vetëm kur zhvilluesi e zgjedh. Zhvilluesi e miraton lidhjen në T3 Code dhe mund ta revokojë aty.",
+      "<strong>Një fije që Nessie nis për një biletë është një fije e zakonshme e T3 Code.</strong> Shfaqet në aplikacionet e vetë T3 Code përkrah fijeve të tjera të zhvilluesit.",
+      "<strong>Fijeve u përgjigjeni dhe i drejtoni në T3 Code.</strong> Dev tregon çfarë bëri një fije, vetëm për lexim, dhe e hap në T3 Code me <strong>Hap në T3 Code</strong>.",
+      "<strong>Nessie lexon vetëm fijet që ka nisur për bileta.</strong> Fijet e tjera të zhvilluesit në T3 Code nuk renditen dhe nuk lexohen kurrë në Nessie."
+    ],
+    "native": "Seancat e kodimit që Nessie Computer i ekzekuton vetë funksionojnë si më parë: shfaqen në të njëjtat lista dhe pronari i tyre u përgjigjet në faqen e tyre te Dev."
+  },
+  "work": {
+    "title": "Shihni cilat bileta po zhvillohen",
+    "intro": "<strong>Puna</strong> rendit biletat që po zhvillojnë agjentët, me ato që kanë nevojë për ju në krye.",
+    "steps": [
+      "Hapni <strong>Dev → Puna</strong>. Është zgjedhur <strong>Në proces</strong>. Zgjidhni <strong>Të përfunduara</strong> për të parë biletat që kanë mbaruar zhvillimin.",
+      "Lexoni çdo rresht: çelësin, projektin dhe titullin e biletës; <strong>Fazën</strong> dhe poshtë saj pse ndodhet aty; kush <strong>Punon me të</strong>, me numrin e seancave dhe makinën; dhe <strong>Pull request</strong>-in me gjendjen e kontrolleve.",
+      "Shikoni <strong>Kanë nevojë për ju</strong> në menu, ose fazën <strong>Kanë nevojë për ju</strong> në listë. Këto bileta presin një përgjigje që vetëm ju mund ta jepni.",
+      "Hapni një rresht për të parë zhvillimin e asaj bilete."
+    ],
+    "allSessions": "Poshtë listës, <strong>Të gjitha seancat e kodimit</strong> tregon çdo seancë kodimi në kompjuterët ku keni qasje, përfshirë ato të nisura pa biletë.",
+    "figure": {
+      "alt": "Faqja Puna e Dev: listë biletash me fazën e tyre, agjentin dhe seancat që punojnë me to, dhe pull request-in. Dy bileta në krye janë shënuar me Kanë nevojë për ju.",
+      "caption": "Puna rendit biletat në zhvillim. Biletat që kanë nevojë për ju vijnë të parat."
+    }
+  },
+  "ticket": {
+    "title": "Hapni një biletë dhe lexoni çfarë bëri një seancë",
+    "steps": [
+      "Hapni biletën nga <strong>Puna</strong> ose nga menuja e Dev.",
+      "Nëse një seancë po ju pret, një njoftim në krye e thotë këtë. Për një seancë T3 Code, shtypni <strong>Përgjigju në T3 Code</strong> dhe përgjigjuni aty. Për një seancë Nessie Computer, shtypni <strong>Përgjigju</strong> për t’iu përgjigjur në faqen e saj te Dev.",
+      "Te <strong>Punojnë me të</strong>, çdo rresht është një seancë kodimi: <strong>Seanca kryesore</strong>, <strong>Seanca e rishikimit</strong> ose <strong>Seanca ndihmëse</strong>, me gjendjen, makinën dhe modelin.",
+      "Hapni një seancë T3 Code për të lexuar çfarë bëri: udhëzimet tuaja, mesazhet e agjentit dhe çdo mjet që ekzekutoi, me <strong>Shfaq daljen</strong> për rezultatin. Shtypni <strong>Shfaq më të hershmet</strong> për hapat më të vjetër.",
+      "Për t’iu përgjigjur seancës ose për t’i ndryshuar drejtimin, shtypni <strong>Hap në T3 Code</strong>.",
+      "<strong>Çfarë ndodhi</strong> në fund rendit ngjarjet e biletës, më të rejat të parat. <strong>Hap biletën</strong> dhe <strong>Hap bisedën e punës</strong> në krye ju çojnë te bileta në tabelën e saj dhe te biseda e agjentit për të."
+    ],
+    "readOnly": "Faqja e seancës te Dev është një regjistrim. Asgjë që bëni aty nuk arrin te seanca; asaj i përgjigjeni në T3 Code.",
+    "figure": {
+      "alt": "Faqja e një bilete te Dev: njoftim se një seancë pret miratim me butonin Përgjigju në T3 Code, seanca që punon me të dhe lista e makinave që mund ta ekzekutonin.",
+      "caption": "Një biletë që pret miratim. Përgjigja jepet në T3 Code."
+    },
+    "log": {
+      "alt": "Regjistri i një seance T3 Code te Dev: udhëzime, mesazhe agjenti dhe komanda me U krye, Dështoi dhe Po ekzekutohet, si dhe butoni Hap në T3 Code.",
+      "caption": "Regjistri i seancës është vetëm për lexim. Hapeni në T3 Code për t’iu përgjigjur."
+    }
+  },
+  "placement": {
+    "title": "Zgjidhni ku ekzekutohet një biletë",
+    "intro": "Si parazgjedhje, agjenti zgjedh çdo makinë që mund ta marrë punën. Këtë mund ta ngushtoni në faqen e biletës te <strong>Ku ekzekutohet</strong>.",
+    "steps": [
+      "Hapni biletën te Dev dhe lëvizni deri te <strong>Ku ekzekutohet</strong>.",
+      "Për të kërkuar një platformë, zgjidheni te <strong>Platforma e nevojshme</strong>: macOS, Windows ose Linux.",
+      "Për të përdorur vetëm një makinë, zgjidheni te <strong>Ekzekuto vetëm në</strong>. Makina e zgjedhur ka përparësi mbi platformën. Zgjidhni <strong>Çdo makinë që mund ta marrë</strong> për t’u kthyer te zgjedhja e agjentit.",
+      "Lexoni tabelën poshtë: për çdo makinë, <strong>Seancat e kodimit</strong> në përdorim dhe nëse <strong>Mund ta marrë tani</strong>. Kur nuk mundet, arsyeja është përkrah, me kohën e ndryshimit kur dihet."
+    ],
+    "rules": "Agjentët nisin punën vetëm në një makinë që mund ta marrë. Nëse makina që zgjodhët është jashtë linje ose plot, bileta e pret; nuk kalon në makinë tjetër. Vetëm personat që mund ta redaktojnë tabelën e biletës mund të ndryshojnë ku ekzekutohet."
+  },
+  "machines": {
+    "title": "Lexoni faqen Makinat",
+    "intro": "<strong>Makinat</strong> i përgjigjet pyetjes ku mund të shkojë puna tani. <strong>Kapaciteti</strong> i grupon makinat:",
+    "groups": [
+      "<strong>Makinat e ekipit:</strong> makina të mbajtura për punën e ekipit. Biletat shkojnë së pari këtu.",
+      "<strong>Kompjuterët tuaj:</strong> puna juaj vjen e para. Marrin bileta të ekipit vetëm kur i huazoni.",
+      "<strong>Të ndarë me ju:</strong> kompjuterë të të tjerëve që mund t’i përdorni."
+    ],
+    "columns": "Çdo rresht tregon sa <strong>Seanca kodimi</strong> po ekzekutohen nga sa lejon makina (<strong>4 nga 6 në përdorim</strong>) dhe poshtë tyre <strong>Pranon punë</strong> ose pse jo; nëse lejohen <strong>Build-et</strong>; dhe <strong>Ngarkesën</strong>, procesorin dhe memorien. Ngarkesa lexohet sa kohë faqja është hapur; <strong>Pa lexim</strong> do të thotë se makina nuk ka raportuar në 30 sekondat e fundit, shpesh sepse është jashtë linje. Zgjidhni <strong>Ngarkesa drejtpërdrejt</strong> për leximet e drejtpërdrejta të çdo makine.",
+    "t3": "Seksioni <strong>T3 Code</strong> në fund rendit lidhjet T3 Code që përdor Dev, nëse secila është <strong>E lidhur</strong> dhe kompjuterin ku <strong>Ekzekutohet</strong>.",
+    "figure": {
+      "alt": "Faqja Makinat e Dev: makinat e ekipit, kompjuterët tuaj dhe kompjuterët e ndarë me ju, secili me seancat e kodimit në përdorim, build-et dhe ngarkesën, pastaj lidhjet T3 Code.",
+      "caption": "Kapaciteti tregon sa ekzekuton çdo makinë dhe pse ndonjëra nuk pranon punë."
+    }
+  },
+  "availability": {
+    "title": "Caktoni kur punon një makinë dhe sa",
+    "intro": "Hapni makinën nga <strong>Makinat</strong> dhe zgjidhni skedën <strong>Disponueshmëria</strong>. Ndryshimet ruhen ndërsa i bëni.",
+    "steps": [
+      "Te <strong>Çfarë është kjo makinë</strong>, zgjidhni <strong>Kompjuter personal</strong> (puna e pronarit vjen e para) ose <strong>Makinë ekipi</strong> (mbahet për punën e ekipit; biletat shkojnë së pari këtu).",
+      "Te <strong>Seancat e kodimit</strong>, <strong>Agjentët mund të punojnë bileta këtu</strong> e ndez ose e fik punën me bileta.",
+      "Te <strong>Kur</strong>, zgjidhni <strong>Në çdo kohë</strong>, <strong>Vetëm në këto orë</strong> ose <strong>Jashtë këtyre orëve</strong>, pastaj shënoni ditët dhe vendosni oraret e çdo dite dhe <strong>Zonën kohore</strong>. Për ta përdorur një kompjuter pune natën dhe në fundjavë, zgjidhni <strong>Jashtë këtyre orëve</strong> dhe shkruani orarin tuaj të punës.",
+      "Te <strong>Sa njëherësh</strong>, vendosni <strong>Seanca njëherësh</strong>: numrin më të madh të seancave të kodimit që mund të ekzekutohen bashkë në makinë, përfshirë ndihmëset.",
+      "Në një kompjuter personal, ndizni <strong>Huazo ekipit</strong> që biletat e ekipit të ekzekutohen në të gjatë orëve të mësipërme.",
+      "Te <strong>Build-et</strong>, <strong>Build-et mund të ekzekutohen në këtë makinë</strong> dhe orët e veta vendosin nëse build-et dhe testet e ekipit mund të ekzekutohen aty."
+    ],
+    "rules": "Kur orët mbarojnë, asgjë e re nuk nis; puna që po ecën përfundon. Një nisje përtej <strong>Seanca njëherësh</strong> refuzohet, prandaj makina nuk mund të mbingarkohet. Huazimi nuk e bllokon kurrë punën tuaj. Këto cilësime mund t’i ndryshojë vetëm personi që lidhi kompjuterin, dikush me qasje administratori në të ose, për një makinë ekipi, një administrator ekipi.",
+    "figure": {
+      "alt": "Skeda Disponueshmëria e një kompjuteri: zgjedhur kompjuter personal, seancat e kodimit të ndezura jashtë së hënës deri të premten 08:00 deri 18:00 në Europe/Prague, dy seanca njëherësh, Huazo ekipit e fikur, build-et e fikura.",
+      "caption": "Një kompjuter personal që pranon seanca kodimi jashtë orarit të punës, dy njëherësh."
+    }
+  },
+  "pause": {
+    "title": "Vendoseni në pauzë gjithë punën në një makinë",
+    "intro": "Përdoreni kur një makinë duhet të ndalet tani: ju duhet përsëri, diçka po shkon keq ose do të zhvendoset.",
+    "steps": [
+      "Hapni makinën nga <strong>Makinat</strong>.",
+      "Shtypni <strong>Pauzo gjithë punën</strong> në krye dhe zgjidhni <strong>Për 1 orë</strong>, <strong>Deri nesër në 08:00</strong> ose <strong>Derisa ta vazhdoj</strong>.",
+      "Hapat në ekzekutim ndalen. Seancat dhe dosjet e tyre ruhen. Faqja tregon kush e vuri makinën në pauzë dhe deri kur, për shembull “Marta vuri në pauzë gjithë punën në këtë makinë deri më 7 dhj 2026, 11:00.”, makina shfaq <strong>Në pauzë</strong> te Makinat dhe biletat e saj shfaqin <strong>Në pauzë</strong> te Puna.",
+      "Për të nisur përsëri, shtypni <strong>Vazhdo punën</strong>. Një pauzë me afat përfundon edhe vetë."
+    ],
+    "rules": "Mund ta vërë në pauzë kushdo që mund ta ndryshojë disponueshmërinë e makinës. Pauza këtu është e ndarë nga <strong>Pauzo</strong> në menunë e vetë Nessie Computer në kompjuter, që Dev e shfaq si <strong>Në pauzë në kompjuter</strong>, dhe nga <strong>Fik për momentin</strong> te Admin › Kompjuterët, e shfaqur si <strong>I fikur</strong>.",
+    "figure": {
+      "alt": "Faqja e një makine me njoftimin se Marta vuri në pauzë gjithë punën në të deri më 7 dhj 2026, 11:00, se hapat në ekzekutim u ndalën dhe seancat u ruajtën, dhe butoni Vazhdo punën.",
+      "caption": "Një makinë në pauzë tregon kush e vuri dhe deri kur."
+    },
+    "agents": "Një agjent mund ta vërë gjithmonë në pauzë një seancë kodimi që e ka nisur vetë. Për t’i lejuar një agjenti të vërë në pauzë dhe të vazhdojë gjithë punën në një makinë, hapni kompjuterin te <strong>Admin › Kompjuterët</strong>, zgjidhni skedën <strong>Agjentët</strong> dhe ndizni <strong>Mund të pauzojë gjithë punën</strong> pranë atij agjenti. Çelësi shfaqet pasi agjenti mund ta përdorë kompjuterin."
+  },
+  "connect": {
+    "title": "Lidhni T3 Code",
+    "intro": "Çdo zhvillues e bën këtë një herë për T3 Code-in e vet. Ju duhet T3 Code i instaluar dhe me hyrje të bërë në makinën tuaj, dhe ajo makinë e lidhur me Nessie me Nessie Computer.",
+    "steps": [
+      "Në T3 Code në atë makinë, hapni <strong>Cilësimet → Ndarja dhe qasja</strong> dhe ndizni <strong>T3 Connect</strong>, që Nessie ta arrijë përmes internetit. Në një host me rresht komandash, ekzekutoni <code>t3 up</code> dhe zgjidhni T3 Connect.",
+      "Kopjoni adresën e mjedisit: në T3 Code, <strong>Cilësimet → Mjediset</strong>, hapni menunë e mjedisit dhe zgjidhni <strong>Kopjo MCP URL</strong>. Nessie-t i duhet pjesa e hostit, pa <code>https://</code> dhe <code>/mcp</code>.",
+      "Në Nessie, hapni <strong>Dev → Makinat</strong> dhe shtypni <strong>Lidh T3 Code</strong> në seksionin <strong>T3 Code</strong>. Hapet T3 Code te <strong>Admin › Aplikacionet dhe lidhjet</strong>. Shkruani hostin dhe lidhuni.",
+      "T3 Code hap një faqe hyrjeje që përmend Nessie-n. Miratojeni me një kod çiftimi nga <strong>Cilësimet → Ndarja dhe qasja</strong>, ose nga një shfletues ku keni hyrë tashmë në T3 Code. Zgjidhni <strong>I mbikëqyrur</strong> ose një mënyrë me më shumë qasje: <strong>Vetëm lexim</strong> nuk e lejon Nessie-n të nisë fije.",
+      "Kthehuni te <strong>Dev → Makinat</strong>: seksioni T3 Code thotë se T3 Code juaj është lidhur, por Dev nuk e përdor ende. Shtypni <strong>Përdor për Dev</strong>.",
+      "Te <strong>Ekzekutohet në</strong>, zgjidhni kompjuterin ku ekzekutohet T3 Code. Orët, kufiri i seancave dhe pauza e atij kompjuteri vlejnë atëherë për fijet që agjentët nisin aty.",
+      "Zgjidhni cilët agjentë mund ta përdorin: te <strong>Admin › Aplikacionet dhe lidhjet</strong>, hapni T3 Code-in tuaj dhe ndizni agjentët te <strong>Agjentët me qasje</strong>. Seksioni T3 Code te Makinat i rendit pastaj."
+    ],
+    "states": "Kolona <strong>Lidhja</strong> thotë <strong>E lidhur</strong>, <strong>Nuk përgjigjet</strong> (kontrolloni që T3 Code po ekzekutohet në atë makinë) ose <strong>E shkyçur</strong> (lidheni sërish). Hyrja e Nessie-t në T3 Code zgjat 30 ditë; pas kësaj lidheni sërish. Qasjen e Nessie-t mund ta revokoni në T3 Code te <strong>Cilësimet → Ndarja dhe qasja</strong>.",
+    "who": "Vetëm ju i shihni projektet e T3 Code-it tuaj dhe mund të ndryshoni ku ekzekutohet. Të tjerët në ekip shohin nëse është lidhur dhe cilët agjentë mund ta përdorin.",
+    "agentPicks": "Kaq i duhet një agjenti. Ai sheh në cilët kompjuterë ekzekutohet T3 Code juaj dhe projektet në të, dhe e zgjedh vetë projektin për çdo biletë; nuk i jepni projekt apo adresë."
+  },
+  "words": {
+    "title": "Çfarë do të thonë fjalët",
+    "headers": {
+      "word": "Në ekran",
+      "meaning": "Çfarë do të thotë"
+    },
+    "rows": [
+      {
+        "word": "Pret të nisë",
+        "meaning": "Ende asnjë seancë nuk punon me biletën. Rreshti poshtë tregon pse: <strong>Në radhë</strong>, <strong>Pret një makinë</strong>, <strong>Pret përgjigjen e dikujt</strong>, ose çfarë e pengon makinën e saj ta marrë, për shembull <strong>Pa vend të lirë në makinën e saj</strong>."
+      },
+      {
+        "word": "Në proces",
+        "meaning": "Një seancë po punon me biletën."
+      },
+      {
+        "word": "Kanë nevojë për ju",
+        "meaning": "Një seancë pret një përgjigje që vetëm ju mund ta jepni: <strong>Kërkon miratim</strong>, <strong>Ka një pyetje</strong> ose <strong>Kërkon një sekret</strong>."
+      },
+      {
+        "word": "Në rishikim",
+        "meaning": "Një seancë rishikimi po e kontrollon punën, ose bileta është në rishikim në tabelën e saj."
+      },
+      {
+        "word": "Kontrolle para bashkimit",
+        "meaning": "Është hapur një pull request, ose <strong>U bashkua; pret të shënohet si e kryer</strong>."
+      },
+      {
+        "word": "Në pauzë",
+        "meaning": "Gjithë puna në makinën e biletës është në pauzë."
+      },
+      {
+        "word": "E bllokuar",
+        "meaning": "Diçka e ndali punën: <strong>Një seancë dështoi</strong>, <strong>Puna dështoi</strong>, <strong>Kontrollet e pull request-it dështojnë</strong> ose <strong>Bashkimi është pezulluar</strong>."
+      },
+      {
+        "word": "Të përfunduara",
+        "meaning": "Zhvillimi i biletës ka mbaruar, ose bileta u <strong>Anulua</strong>."
+      },
+      {
+        "word": "Pa vend të lirë",
+        "meaning": "Makina po ekzekuton tashmë aq seanca sa lejon <strong>Seanca njëherësh</strong>."
+      },
+      {
+        "word": "Jashtë orëve të veta",
+        "meaning": "Orët e disponueshmërisë së makinës nuk lejojnë punë të re tani. Koha përkrah tregon kur ndryshon kjo."
+      },
+      {
+        "word": "Nuk i është huazuar ekipit",
+        "meaning": "Një kompjuter personal, pronari i të cilit nuk ka ndezur <strong>Huazo ekipit</strong>."
+      },
+      {
+        "word": "Platformë e gabuar",
+        "meaning": "Bileta kërkon një platformë të ndryshme nga ajo e kësaj makine."
+      },
+      {
+        "word": "Gjithë puna në pauzë",
+        "meaning": "Dikush shtypi <strong>Pauzo gjithë punën</strong> në makinë."
+      },
+      {
+        "word": "Në pauzë në kompjuter",
+        "meaning": "Pronari e vuri në pauzë Nessie Computer në vetë makinën."
+      },
+      {
+        "word": "I fikur",
+        "meaning": "Kompjuteri është fikur te Admin › Kompjuterët."
+      },
+      {
+        "word": "Jashtë linje",
+        "meaning": "Kompjuteri është në gjumë ose Nessie Computer nuk po ekzekutohet."
+      },
+      {
+        "word": "Agjenti nuk mund ta përdorë",
+        "meaning": "Agjentit nuk i është dhënë kjo makinë. Ndizeni te skeda <strong>Agjentët</strong> e kompjuterit te Admin › Kompjuterët."
+      },
+      {
+        "word": "Është zgjedhur një makinë tjetër",
+        "meaning": "Bileta është caktuar te <strong>Ku ekzekutohet</strong> të ekzekutohet vetëm në një makinë tjetër."
+      }
+    ]
+  },
+  "good": {
+    "title": "Mirë të dihet",
+    "items": [
+      "<strong>Çdo ekip është i pavarur.</strong> Dev shfaq vetëm biletat, makinat dhe lidhjet T3 Code të ekipit të zgjedhur.",
+      "<strong>Kush e sheh regjistrin e një seance.</strong> Kushdo që mund të lexojë një biletë mund të lexojë regjistrat e seancave T3 Code që punojnë me të.",
+      "<strong>Kompjuterët personalë mbeten privatë.</strong> Të tjerët shohin kapacitetin e një kompjuteri personal, por jo çfarë ekzekutohet në të.",
+      "<strong>Kufiri është i prerë.</strong> Agjentët nuk mund të nisin në një makinë më shumë seanca sesa lejon <strong>Seanca njëherësh</strong>, çfarëdo që të vendosin.",
+      "<strong>Puna nuk lëviz vetvetiu.</strong> Kur një makinë lirohet, Nessie ende nuk ia jep automatikisht biletën tjetër në pritje; agjenti nis punën herën tjetër që e shikon biletën.",
+      "<strong>Përdorimi dhe kostot</strong> nga T3 Code nuk shfaqen në Nessie. Kuota që Nessie Computer lexon nga aplikacionet tuaja të kodimit gjendet te <strong>Ngarkesa drejtpërdrejt</strong>."
+    ],
+    "more": "Për konfigurimin e agjentëve dhe rrjedhave të punës për biletat, shihni <development>Zhvillimi</development>. Për vetë kompjuterët, shihni <computers>Nessie Computer</computers>."
+  }
+}

@@ -1,3 +1,4 @@
+import { reserveDevStart } from './dev-session-slots.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { isLocalTicketAgent } from './executor-local-ticket-coding.js'
 import { captureHumanAuthorityReference } from '@nessie/runtime'
@@ -111,7 +112,7 @@ export const pollExecutorCommandInTransaction = async (
       include: {
         binding: {
           include: {
-            capabilityRevision: { select: { revision: true } },
+            capabilityRevision: { select: { revision: true, descriptor: true } },
           },
         },
       },
@@ -162,6 +163,11 @@ export const pollExecutorCommandInTransaction = async (
       await settleUndeliveredCommand(tx, encryptionSecret, command.id, {
         code: error.code, message: error.message, success: false,
       }, now)
+      return null
+    }
+    const refusal = await reserveDevStart(tx, encryptionSecret, command.binding, command.id, payload, now)
+    if (refusal) {
+      await settleUndeliveredCommand(tx, encryptionSecret, command.id, { code: refusal, success: false }, now)
       return null
     }
     return ExecutorCommandEnvelopeSchema.parse({

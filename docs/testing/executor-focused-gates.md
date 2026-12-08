@@ -86,7 +86,7 @@ checkout's own dependencies and `--concurrency=1`, a 512 MiB test heap and a
 compiler heap no larger than 5120 MiB. The protected candidate prerequisites in
 the T03C continuation record still apply.
 
-Computers menu and monitor checks: [headless fixture and focused gates](dev-computers.md).
+Dev machines and monitor checks: [headless fixture and focused gates](dev-computers.md).
 
 Nessie Computer's server side — the owner's pause on the computer
 (`packages/executor-manage/test/executor-owner-pause.test.ts`: heartbeat

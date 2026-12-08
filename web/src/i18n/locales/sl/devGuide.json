@@ -1,0 +1,238 @@
+{
+  "purpose": {
+    "title": "Čemu je namenjen",
+    "text": "Dev na enem mestu prikazuje razvoj programske opreme vaše ekipe: katere naloge razvijajo agenti, katere potrebujejo vas, kaj je naredila vsaka programerska seja in katere naprave lahko sprejmejo še kaj dela. Vi odločate, kje se naloga sme izvajati, kdaj je posamezna naprava na voljo in koliko sej sprejme hkrati, vse delo na napravi pa lahko kadar koli ustavite."
+  },
+  "where": {
+    "title": "Kje ga najdete",
+    "items": [
+      "Odprite <strong>Dev</strong> v glavni stranski vrstici, pod <strong>Projekti</strong>. Odpre se na strani <strong>Delo</strong>.",
+      "Meni razdelka Dev ima tri strani, <strong>Delo</strong>, <strong>Naprave</strong> in <strong>Neuspešni CI</strong>, nato <strong>Potrebujejo vas</strong> in <strong>Naloge v teku</strong> z eno vrstico na nalogo. Za njimi so navedene programerske seje na vaših računalnikih.",
+      "Na telefonu se Dev odpre v svojem meniju. Tam izberite <strong>Delo</strong> ali nalogo.",
+      "Stran posamezne naprave odprete iz njene vrstice na strani <strong>Naprave</strong>. Ima zavihke <strong>Nadzor</strong>, <strong>Seje računalnika</strong> in <strong>Razpoložljivost</strong>, na vrhu pa <strong>Začasno ustavi vse delo</strong>."
+    ]
+  },
+  "before": {
+    "title": "Preden začnete",
+    "items": [
+      "Vsaj en računalnik ima zagnan <strong>Nessie Computer</strong> in je povezan z vašo ekipo. <setup>Vodič za nastavitev</setup> vas popelje skozi to. Dotlej strani Delo in Naprave pokažeta, kako ga povežete.",
+      "Agent dela naloge, na primer agent CTO z delovnim tokom za naloge. <development>Razvoj</development> pojasni, kako ga nastavite.",
+      "Če naj agenti delajo prek T3 Code, vsak razvijalec poveže svoj T3 Code. Glejte <connect>Povežite T3 Code</connect> spodaj."
+    ]
+  },
+  "t3": {
+    "title": "Kaj je T3 Code",
+    "intro": "T3 Code je aplikacija z odprto kodo, ki na razvijalčevi lastni napravi poganja programerske agente, kot sta Claude Code in Codex. Vsak kos dela teče kot nit: pogovor s programerskim agentom v eni projektni mapi. T3 Code ima namizne, spletne in telefonske aplikacije, zato lahko razvijalec svoje niti spremlja in nanje odgovarja od koder koli.",
+    "items": [
+      "<strong>Vsak razvijalec ga namesti in se vanj prijavi sam.</strong> Nessie ne namesti T3 Code, ne vsebuje nobenega njegovega dela in ga ne nadomešča.",
+      "<strong>Nessie se nanj poveže od zunaj, kot aplikacija</strong>, in samo, ko se razvijalec tako odloči. Razvijalec povezavo odobri v T3 Code in jo lahko tam prekliče.",
+      "<strong>Nit, ki jo Nessie zažene za nalogo, je običajna nit v T3 Code.</strong> Pojavi se v aplikacijah samega T3 Code ob drugih razvijalčevih nitih.",
+      "<strong>Na niti odgovarjate in jih usmerjate v T3 Code.</strong> Dev pokaže, kaj je nit naredila, samo za branje, in jo odpre v T3 Code z gumbom <strong>Odpri v T3 Code</strong>.",
+      "<strong>Nessie bere samo niti, ki jih je zagnal za naloge.</strong> Drugih razvijalčevih niti v T3 Code v Nessie nikoli ne navede in jih ne bere."
+    ],
+    "native": "Programerske seje, ki jih Nessie Computer poganja sam, delujejo kot prej: prikažejo se na istih seznamih, njihov lastnik pa nanje odgovarja na njihovi strani v razdelku Dev."
+  },
+  "work": {
+    "title": "Poglejte, katere naloge se razvijajo",
+    "intro": "<strong>Delo</strong> našteje naloge, ki jih razvijajo agenti, najprej tiste, ki potrebujejo vas.",
+    "steps": [
+      "Odprite <strong>Dev → Delo</strong>. Izbrano je <strong>V teku</strong>. Izberite <strong>Končano</strong>, da vidite naloge, katerih razvoj je zaključen.",
+      "Preberite vsako vrstico: oznako, projekt in naslov naloge; njeno <strong>Fazo</strong> in pod njo, zakaj je tam; kdo <strong>Dela na njej</strong>, s številom sej in napravo; ter njen <strong>Pull request</strong> s stanjem preverjanj.",
+      "Poglejte <strong>Potrebujejo vas</strong> v meniju ali fazo <strong>Potrebujejo vas</strong> na seznamu. Te naloge čakajo na odgovor, ki ga lahko daste samo vi.",
+      "Odprite vrstico, da vidite razvoj te naloge."
+    ],
+    "allSessions": "Pod seznamom <strong>Vse programerske seje</strong> prikaže vse programerske seje na računalnikih, do katerih imate dostop, tudi tiste, začete brez naloge.",
+    "figure": {
+      "alt": "Stran Delo v razdelku Dev: seznam nalog z njihovo fazo, agentom in sejami, ki delajo na njih, ter njihovim pull requestom. Dve nalogi na vrhu sta označeni s Potrebujejo vas.",
+      "caption": "Stran Delo našteje naloge v razvoju. Naloge, ki potrebujejo vas, so prve."
+    }
+  },
+  "ticket": {
+    "title": "Odprite nalogo in preberite, kaj je seja naredila",
+    "steps": [
+      "Odprite nalogo s strani <strong>Delo</strong> ali iz menija razdelka Dev.",
+      "Če seja čaka na vas, to pove obvestilo na vrhu. Pri seji T3 Code pritisnite <strong>Odgovori v T3 Code</strong> in odgovorite tam. Pri seji Nessie Computer pritisnite <strong>Odgovori</strong>, da odgovorite na njeni strani v razdelku Dev.",
+      "Pod <strong>Delajo na njej</strong> je vsaka vrstica ena programerska seja: <strong>Glavna seja</strong>, <strong>Pregledna seja</strong> ali <strong>Pomožna seja</strong>, s stanjem, napravo in modelom.",
+      "Odprite sejo T3 Code in preberite, kaj je naredila: vaša navodila, sporočila agenta in vsako orodje, ki ga je zagnal, z <strong>Pokaži izpis</strong> za rezultat. Za starejše korake pritisnite <strong>Pokaži prejšnje</strong>.",
+      "Da seji odgovorite ali spremenite njeno smer, pritisnite <strong>Odpri v T3 Code</strong>.",
+      "<strong>Kaj se je zgodilo</strong> na dnu našteje dogodke naloge, najprej najnovejše. <strong>Odpri nalogo</strong> in <strong>Odpri delovni pogovor</strong> na vrhu vas pripeljeta do naloge na njeni tabli in do agentovega pogovora o njej."
+    ],
+    "readOnly": "Stran seje v razdelku Dev je zapis. Nič, kar tam naredite, ne doseže seje; nanjo odgovorite v T3 Code.",
+    "figure": {
+      "alt": "Stran naloge v razdelku Dev: obvestilo, da seja čaka na odobritev, z gumbom Odgovori v T3 Code, seja, ki dela na nalogi, in seznam naprav, ki bi jo lahko izvedle.",
+      "caption": "Naloga čaka na odobritev. Odgovor daste v T3 Code."
+    },
+    "log": {
+      "alt": "Dnevnik seje T3 Code v razdelku Dev: navodila, sporočila agenta in ukazi s stanji Končano, Neuspešno in Teče ter gumb Odpri v T3 Code.",
+      "caption": "Dnevnik seje je samo za branje. Da ji odgovorite, jo odprite v T3 Code."
+    }
+  },
+  "placement": {
+    "title": "Izberite, kje se naloga izvaja",
+    "intro": "Agent privzeto izbere katero koli napravo, ki lahko sprejme delo. To lahko zožite na strani naloge pod <strong>Kje se izvaja</strong>.",
+    "steps": [
+      "Odprite nalogo v razdelku Dev in se pomaknite do <strong>Kje se izvaja</strong>.",
+      "Če želite zahtevati platformo, jo izberite pod <strong>Potrebna platforma</strong>: macOS, Windows ali Linux.",
+      "Če želite uporabiti samo eno napravo, jo izberite pod <strong>Izvajaj samo na</strong>. Izbrana naprava prevlada nad platformo. Za vrnitev k agentovi izbiri izberite <strong>Katera koli naprava, ki jo lahko sprejme</strong>.",
+      "Preberite tabelo spodaj: za vsako napravo njene zasedene <strong>Programerske seje</strong> in ali jo <strong>Lahko sprejme zdaj</strong>. Če je ne more, je ob njej razlog in, kjer je znan, čas, ko se to spremeni."
+    ],
+    "rules": "Agenti začnejo delo samo na napravi, ki ga lahko sprejme. Če je izbrana naprava brez povezave ali polna, naloga čaka nanjo; ne preseli se na drugo napravo. Kraj izvajanja lahko spremenijo samo osebe, ki smejo urejati tablo naloge."
+  },
+  "machines": {
+    "title": "Preberite stran Naprave",
+    "intro": "<strong>Naprave</strong> odgovori na vprašanje, kam gre lahko delo zdaj. <strong>Zmogljivost</strong> naprave razvrsti v skupine:",
+    "groups": [
+      "<strong>Naprave ekipe:</strong> naprave, namenjene delu ekipe. Naloge gredo najprej sem.",
+      "<strong>Vaši računalniki:</strong> vaše lastno delo ima prednost. Naloge ekipe sprejmejo samo, ko jih posodite.",
+      "<strong>V skupni rabi z vami:</strong> računalniki drugih oseb, ki jih smete uporabljati."
+    ],
+    "columns": "Vsaka vrstica pokaže, koliko <strong>Programerskih sej</strong> teče od toliko, kolikor jih naprava dovoli (<strong>4 od 6 v uporabi</strong>), in pod tem <strong>Sprejema delo</strong> ali zakaj ne; ali smejo teči <strong>Gradnje</strong>; ter njeno <strong>Obremenitev</strong>, procesor in pomnilnik. Obremenitev se odčitava, dokler je stran odprta; <strong>Ni odčitka</strong> pomeni, da naprava ni poročala v zadnjih 30 sekundah, pogosto zato, ker je brez povezave. Za odčitke vseh naprav v živo izberite <strong>Obremenitev v živo</strong>.",
+    "t3": "Razdelek <strong>T3 Code</strong> na dnu našteje povezave T3 Code, ki jih uporablja Dev, ali je vsaka <strong>Povezana</strong>, in računalnik, na katerem <strong>Teče</strong>.",
+    "figure": {
+      "alt": "Stran Naprave v razdelku Dev: naprave ekipe, vaši računalniki in računalniki v skupni rabi z vami, vsak z zasedenimi programerskimi sejami, gradnjami in obremenitvijo, nato povezave T3 Code.",
+      "caption": "Zmogljivost pokaže, koliko poganja vsaka naprava in zakaj katera ne sprejema dela."
+    }
+  },
+  "availability": {
+    "title": "Nastavite, kdaj naprava dela in koliko",
+    "intro": "Odprite napravo s strani <strong>Naprave</strong> in izberite zavihek <strong>Razpoložljivost</strong>. Spremembe se shranijo sproti.",
+    "steps": [
+      "Pod <strong>Kaj je ta naprava</strong> izberite <strong>Osebni računalnik</strong> (lastnikovo delo ima prednost) ali <strong>Naprava ekipe</strong> (namenjena delu ekipe; naloge gredo najprej sem).",
+      "Pod <strong>Programerske seje</strong> možnost <strong>Agenti smejo tukaj delati naloge</strong> vklopi ali izklopi delo na nalogah.",
+      "Pod <strong>Kdaj</strong> izberite <strong>Kadar koli</strong>, <strong>Samo v teh urah</strong> ali <strong>Zunaj teh ur</strong>, nato označite dneve ter nastavite čase za vsak dan in <strong>Časovni pas</strong>. Če želite službeni računalnik uporabljati ponoči in ob koncih tedna, izberite <strong>Zunaj teh ur</strong> in vnesite svoj delovni čas.",
+      "Pod <strong>Koliko hkrati</strong> nastavite <strong>Seje hkrati</strong>: največje število programerskih sej, ki smejo na napravi teči skupaj, vključno s pomožnimi.",
+      "Na osebnem računalniku vklopite <strong>Posodi ekipi</strong>, da se naloge ekipe lahko izvajajo na njem v zgornjih urah.",
+      "Pod <strong>Gradnje</strong> možnost <strong>Gradnje smejo teči na tej napravi</strong> in njene lastne ure določajo, ali smejo tam teči gradnje in testi ekipe."
+    ],
+    "rules": "Ko se ure iztečejo, se nič novega ne začne; delo, ki že teče, se konča. Zagon nad mejo <strong>Seje hkrati</strong> je zavrnjen, zato naprave ni mogoče preobremeniti. Posojanje nikoli ne blokira vašega lastnega dela. Te nastavitve lahko spremeni samo oseba, ki je povezala računalnik, nekdo s skrbniškim dostopom do njega ali, pri napravi ekipe, skrbnik ekipe.",
+    "figure": {
+      "alt": "Zavihek Razpoložljivost računalnika: izbran je osebni računalnik, programerske seje so vklopljene zunaj časa od ponedeljka do petka med 08:00 in 18:00 v pasu Europe/Prague, dve seji hkrati, Posodi ekipi je izklopljeno, gradnje so izklopljene.",
+      "caption": "Osebni računalnik, ki sprejema programerske seje zunaj delovnega časa, po dve hkrati."
+    }
+  },
+  "pause": {
+    "title": "Začasno ustavite vse delo na napravi",
+    "intro": "To uporabite, ko se mora naprava takoj ustaviti: potrebujete jo nazaj, nekaj gre narobe ali jo boste prestavili.",
+    "steps": [
+      "Odprite napravo s strani <strong>Naprave</strong>.",
+      "Na vrhu pritisnite <strong>Začasno ustavi vse delo</strong> in izberite <strong>Za 1 uro</strong>, <strong>Do jutri ob 08:00</strong> ali <strong>Dokler ne nadaljujem</strong>.",
+      "Koraki, ki tečejo, se ustavijo. Seje in njihove mape ostanejo. Stran pove, kdo je ustavil napravo in do kdaj, na primer »Marta je začasno ustavila vse delo na tej napravi do 7. 12. 2026 ob 11:00.«, naprava na strani Naprave kaže <strong>Začasno ustavljeno</strong>, njene naloge pa na strani Delo kažejo <strong>Začasno ustavljeno</strong>.",
+      "Za ponovni začetek pritisnite <strong>Nadaljuj delo</strong>. Časovno omejena zaustavitev se konča tudi sama."
+    ],
+    "rules": "Napravo lahko začasno ustavi vsak, ki sme spreminjati njeno razpoložljivost. Ta zaustavitev je ločena od možnosti <strong>Začasno ustavi</strong> v lastnem meniju Nessie Computer na računalniku, ki jo Dev prikaže kot <strong>Začasno ustavljeno na računalniku</strong>, in od možnosti <strong>Za zdaj izklopi</strong> v Admin › Računalniki, prikazane kot <strong>Izklopljeno</strong>.",
+    "figure": {
+      "alt": "Stran naprave z obvestilom, da je Marta začasno ustavila vse delo na njej do 7. 12. 2026 ob 11:00, da so bili tekoči koraki ustavljeni, seje pa ohranjene, in gumb Nadaljuj delo.",
+      "caption": "Začasno ustavljena naprava pove, kdo jo je ustavil in do kdaj."
+    },
+    "agents": "Agent lahko vedno začasno ustavi programersko sejo, ki jo je sam začel. Če želite agentu dovoliti, da začasno ustavi in nadaljuje vse delo na napravi, odprite računalnik v <strong>Admin › Računalniki</strong>, izberite zavihek <strong>Agenti</strong> in ob tem agentu vklopite <strong>Sme začasno ustaviti vse delo</strong>. Stikalo se prikaže, ko agent sme uporabljati računalnik."
+  },
+  "connect": {
+    "title": "Povežite T3 Code",
+    "intro": "Vsak razvijalec to naredi enkrat za svoj T3 Code. Potrebujete T3 Code, nameščen in prijavljen na vaši napravi, in to napravo, povezano z Nessie prek Nessie Computer.",
+    "steps": [
+      "V T3 Code na tej napravi odprite <strong>Nastavitve → Skupna raba in dostop</strong> in vklopite <strong>T3 Connect</strong>, da ga Nessie lahko doseže prek interneta. Na gostitelju z ukazno vrstico zaženite <code>t3 up</code> in izberite T3 Connect.",
+      "Kopirajte naslov okolja: v T3 Code, <strong>Nastavitve → Okolja</strong>, odprite meni okolja in izberite <strong>Kopiraj MCP URL</strong>. Nessie potrebuje del z gostiteljem, brez <code>https://</code> in <code>/mcp</code>.",
+      "V Nessie odprite <strong>Dev → Naprave</strong> in v razdelku <strong>T3 Code</strong> pritisnite <strong>Poveži T3 Code</strong>. Odpre se T3 Code v <strong>Admin › Aplikacije in povezave</strong>. Vnesite gostitelja in se povežite.",
+      "T3 Code odpre stran za prijavo, ki navaja Nessie. Odobrite ga s kodo za seznanjanje iz <strong>Nastavitve → Skupna raba in dostop</strong> ali iz brskalnika, ki je že prijavljen v T3 Code. Izberite <strong>Pod nadzorom</strong> ali način z več dostopa: <strong>Samo za branje</strong> Nessie ne dovoli zaganjati niti.",
+      "Nazaj v <strong>Dev → Naprave</strong> razdelek T3 Code pove, da je vaš T3 Code povezan, vendar ga Dev še ne uporablja. Pritisnite <strong>Uporabi za Dev</strong>.",
+      "Pod <strong>Teče na</strong> izberite računalnik, na katerem teče T3 Code. Ure, omejitev sej in začasna zaustavitev tega računalnika nato veljajo za niti, ki jih agenti zaženejo tam.",
+      "Izberite, kateri agenti ga smejo uporabljati: v <strong>Admin › Aplikacije in povezave</strong> odprite svoj T3 Code in vklopite agente pod <strong>Agenti z dostopom</strong>. Razdelek T3 Code na strani Naprave jih nato našteje."
+    ],
+    "states": "Stolpec <strong>Povezava</strong> pove <strong>Povezano</strong>, <strong>Ne odgovarja</strong> (preverite, ali T3 Code teče na tej napravi) ali <strong>Odjavljeno</strong> (povežite ga znova). Prijava Nessie v T3 Code velja 30 dni; po tem ga povežite znova. Dostop Nessie lahko prekličete v T3 Code pod <strong>Nastavitve → Skupna raba in dostop</strong>.",
+    "who": "Samo vi vidite projekte svojega T3 Code in lahko spremenite, kje teče. Drugi v ekipi vidijo, ali je povezan in kateri agenti ga smejo uporabljati.",
+    "agentPicks": "Več agent ne potrebuje. Vidi, na katerih računalnikih teče vaš T3 Code in katere projekte vsebuje, ter sam izbere projekt za vsako nalogo; projekta ali naslova mu ni treba vnašati."
+  },
+  "words": {
+    "title": "Kaj pomenijo besede",
+    "headers": {
+      "word": "Na zaslonu",
+      "meaning": "Kaj pomeni"
+    },
+    "rows": [
+      {
+        "word": "Čaka na začetek",
+        "meaning": "Na nalogi še ne dela nobena seja. Vrstica pod tem pove, zakaj: <strong>V čakalni vrsti</strong>, <strong>Čaka na napravo</strong>, <strong>Čaka na odgovor nekoga</strong> ali kaj njeni napravi preprečuje, da bi jo sprejela, na primer <strong>Na njeni napravi ni prostega mesta</strong>."
+      },
+      {
+        "word": "V teku",
+        "meaning": "Na nalogi dela seja."
+      },
+      {
+        "word": "Potrebujejo vas",
+        "meaning": "Seja čaka na odgovor, ki ga lahko daste samo vi: <strong>Potrebuje odobritev</strong>, <strong>Ima vprašanje</strong> ali <strong>Prosi za skrivnost</strong>."
+      },
+      {
+        "word": "V pregledu",
+        "meaning": "Pregledna seja preverja delo ali pa je naloga na svoji tabli v pregledu."
+      },
+      {
+        "word": "Preverjanja pred združitvijo",
+        "meaning": "Pull request je odprt ali pa je <strong>Združeno; čaka, da se označi kot končano</strong>."
+      },
+      {
+        "word": "Začasno ustavljeno",
+        "meaning": "Vse delo na napravi naloge je začasno ustavljeno."
+      },
+      {
+        "word": "Blokirano",
+        "meaning": "Nekaj je ustavilo delo: <strong>Seja ni uspela</strong>, <strong>Delo ni uspelo</strong>, <strong>Preverjanja pull requesta ne uspejo</strong> ali <strong>Združitev je zadržana</strong>."
+      },
+      {
+        "word": "Končano",
+        "meaning": "Razvoj naloge je zaključen ali pa je bila naloga <strong>Preklicana</strong>."
+      },
+      {
+        "word": "Ni prostega mesta",
+        "meaning": "Na napravi že teče toliko sej, kolikor jih dovoli <strong>Seje hkrati</strong>."
+      },
+      {
+        "word": "Zunaj svojih ur",
+        "meaning": "Ure razpoložljivosti naprave zdaj ne dovolijo novega dela. Čas ob tem pove, kdaj se to spremeni."
+      },
+      {
+        "word": "Ni posojen ekipi",
+        "meaning": "Osebni računalnik, katerega lastnik ni vklopil <strong>Posodi ekipi</strong>."
+      },
+      {
+        "word": "Napačna platforma",
+        "meaning": "Naloga potrebuje drugo platformo, kot jo ima ta naprava."
+      },
+      {
+        "word": "Vse delo je začasno ustavljeno",
+        "meaning": "Nekdo je na napravi pritisnil <strong>Začasno ustavi vse delo</strong>."
+      },
+      {
+        "word": "Začasno ustavljeno na računalniku",
+        "meaning": "Lastnik je začasno ustavil Nessie Computer na sami napravi."
+      },
+      {
+        "word": "Izklopljeno",
+        "meaning": "Računalnik je izklopljen v Admin › Računalniki."
+      },
+      {
+        "word": "Brez povezave",
+        "meaning": "Računalnik spi ali pa Nessie Computer ne teče."
+      },
+      {
+        "word": "Agent ga ne more uporabljati",
+        "meaning": "Agent te naprave ni dobil. Vklopite jo na zavihku <strong>Agenti</strong> računalnika v Admin › Računalniki."
+      },
+      {
+        "word": "Izbrana je druga naprava",
+        "meaning": "Naloga je pod <strong>Kje se izvaja</strong> nastavljena tako, da se izvaja samo na drugi napravi."
+      }
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "<strong>Vsaka ekipa je samostojna.</strong> Dev prikazuje samo naloge, naprave in povezave T3 Code izbrane ekipe.",
+      "<strong>Kdo vidi dnevnik seje.</strong> Kdor lahko bere nalogo, lahko bere dnevnike sej T3 Code, ki delajo na njej.",
+      "<strong>Osebni računalniki ostanejo zasebni.</strong> Drugi vidijo zmogljivost osebnega računalnika, ne pa tega, kaj na njem teče.",
+      "<strong>Omejitev je trda.</strong> Agenti na napravi ne morejo začeti več sej, kot jih dovoli <strong>Seje hkrati</strong>, ne glede na to, kaj se odločijo.",
+      "<strong>Delo se ne premika samo.</strong> Ko se naprava sprosti, ji Nessie naslednje čakajoče naloge še ne dodeli samodejno; agent začne delo, ko naslednjič pogleda nalogo.",
+      "<strong>Poraba in stroški</strong> iz T3 Code se v Nessie ne prikazujejo. Kvota, ki jo Nessie Computer odčita iz vaših programerskih aplikacij, je pod <strong>Obremenitev v živo</strong>."
+    ],
+    "more": "Za nastavitev agentov in delovnih tokov za naloge glejte <development>Razvoj</development>. Za same računalnike glejte <computers>Nessie Computer</computers>."
+  }
+}

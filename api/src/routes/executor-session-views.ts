@@ -1,3 +1,5 @@
+import { createMcpSecretResolver, linkedDevInterrupt } from '@nessie/mcp-manage'
+import { interruptPausedDevThreads } from '@nessie/executor-manage'
 import type { FastifyInstance } from 'fastify'
 import {
   exchangeExecutorSessionViews, readExecutorSessionView, listExecutorHostSessions,
@@ -197,11 +199,12 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
     const query = parseInput(z.object({ transcript: z.literal('2').optional() }).strict(), request.query, reply)
     if (!query) return reply
     try {
-      return createApiResponse(ExecutorSessionViewOffersSchema.parse(
-        await exchangeExecutorSessionViews(deps.prisma, deps.encryptionKeyRing, body, new Date(), deps.humanAuthority,
-          { transcriptV2: query.transcript === '2',
-            onSessionChanges: (changes) => publishExecutorSessionChanges(deps.prisma, deps.realtimeHub, changes) }),
-      ))
+      const offers = await exchangeExecutorSessionViews(deps.prisma, deps.encryptionKeyRing, body, new Date(),
+        deps.humanAuthority, { transcriptV2: query.transcript === '2',
+            onSessionChanges: (changes) => publishExecutorSessionChanges(deps.prisma, deps.realtimeHub, changes) })
+      await interruptPausedDevThreads(deps.prisma, body.executorId, linkedDevInterrupt(deps.prisma,
+        createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing)), deps.humanAuthority)
+      return createApiResponse(ExecutorSessionViewOffersSchema.parse(offers))
     } catch (error) {
       if (sendExecutorError(reply, error)) return reply
       throw error

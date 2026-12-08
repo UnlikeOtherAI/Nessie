@@ -4,7 +4,7 @@
     "agentHasNoComputer": "Ligeann Nessie Computer do ghníomhairí a cheadaíonn tú fillteáin, cláir agus AI a chuireann tú ar fáil a úsáid ar ríomhaire atá faoi do smacht.",
     "daemon": "Suiteáil é ar an meaisín a dhéanfaidh an obair agus ceangail le d’fhoireann Nessie é. Ceanglaíonn an aip amach le Nessie ar an idirlíon.",
     "isNot": "Is tusa a shocraíonn cad is féidir leis an bhfoireann a úsáid ar an meaisín sin. Tosaigh leis na fillteáin agus na cláir a theastaíonn don obair.",
-    "development": "Chun obair chódaithe a thabhairt do ríomhaire — ticéid a bhfuil gníomhaire ag tógáil, agus seisiúin Claude Code agus Codex a fhaireann tú agus a fhreagraíonn tú i Dev — féach <development>Forbairt</development>. Chun ligean do do ghníomhairí AI a úsáid as — Codex, Claude Code nó samhail a óstálann tú — féach <localModels>samhlacha AI ar do ríomhairí féin</localModels>.",
+    "development": "Chun obair chódaithe a thabhairt do ríomhaire — ticéid a fhorbraíonn gníomhaire agus a leanann tú in Dev, agus na seisiúin códaithe ar do ríomhairí — féach <development>Forbairt</development>. Chun ligean do do ghníomhairí AI a úsáid as — Codex, Claude Code nó samhail a óstálann tú — féach <localModels>samhlacha AI ar do ríomhairí féin</localModels>.",
     "owner": {
       "heading": "Cé a fhéadfaidh ríomhaire a úsáid",
       "intro": "Baineann ríomhaire leis an duine a nasc é, agus is leosan amháin ar dtús é. Socraíonn siadsan, nó duine ar bith a dhéanann siad riarthóir, cé eile a fhéadfaidh é a úsáid ar chluaisín <strong>Daoine</strong> an ríomhaire, agus cé na gníomhairí ar chluaisín <strong>Gníomhairí</strong> an ríomhaire.",

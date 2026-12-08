@@ -592,7 +592,7 @@ try {
     assert.ok(level(0, 1) && level(2, 3) && controls[2].top > controls[0].top, 'in two rows')
     // The reader's own hours fit the width.
     await page.locator('.tcal-hours').scrollIntoViewIfNeeded()
-    const hoursFit = await page.locator('.tcal-hours-day').evaluateAll((rows) => rows.every((entry) =>
+    const hoursFit = await page.locator('.weekly-hours-day').evaluateAll((rows) => rows.every((entry) =>
       entry.scrollWidth <= entry.clientWidth + 1 && entry.getBoundingClientRect().right <= window.innerWidth))
     assert.ok(hoursFit, 'the working hours fit a phone')
     await shot(page, '390-own-hours', false)

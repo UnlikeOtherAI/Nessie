@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 import {
-  BASELINE_TOLERANCE, BUDGETS, LANDING_SCREEN, initialScripts, judgeSizes, landingScripts, measureBundle,
+  BASELINE_TOLERANCE, BUDGETS, LANDING_SCREEN, LOCALES, initialScripts, judgeSizes, landingScripts, measureBundle,
   measurementRecord, readBaseline, recordDirectory,
 } from './check-bundle-budget.mjs'
 import { precompressedPath } from './precompress-dist.mjs'
@@ -36,12 +36,23 @@ const MANIFEST_OWN_CHUNK = {
 }
 
 /** A built admin with files of chosen sizes; the precompressed copies are a third and a quarter as large. */
-const writeDist = async ({ files, manifest = MANIFEST_IN_ENTRY, locale = 'export default {}', manifestIn = 'records' }) => {
+const writeDist = async ({
+  files, manifest = MANIFEST_IN_ENTRY, locales = LOCALES, localePayload = '{"shell":{}}', extraFiles = {},
+  manifestIn = 'records',
+}) => {
   const root = await mkdtemp(join(tmpdir(), 'nessie-bundle-budget-'))
   const dist = join(root, 'dist')
   await mkdir(join(dist, 'admin-assets'), { recursive: true })
   await writeFile(join(dist, 'index.html'), HTML)
-  await writeFile(join(dist, 'admin-assets/locale-en-GB-c.js'), locale)
+  for (const locale of locales) {
+    const file = join(dist, 'admin-assets', `locale-${locale}-c.json`)
+    await writeFile(file, localePayload)
+    await writeFile(precompressedPath(file, 'gz'), Buffer.from(localePayload))
+    await writeFile(precompressedPath(file, 'br'), Buffer.from(localePayload))
+  }
+  for (const [name, content] of Object.entries(extraFiles)) {
+    await writeFile(join(dist, 'admin-assets', name), content)
+  }
   for (const [name, bytes] of Object.entries(files)) {
     const file = join(dist, 'admin-assets', name)
     await writeFile(file, Buffer.alloc(bytes, 'a'))
@@ -169,7 +180,7 @@ test('measures the served files and sums the three sizes for both shapes of the 
     assert.deepEqual(first.sizes.initial, { raw: 1200, gzip: 400, brotli: 300 })
     assert.deepEqual(first.sizes.landing, first.sizes.initial)
     assert.equal(first.landing.chunk, null)
-    assert.deepEqual(first.deadlocks, [])
+    assert.deepEqual(first.localeFailures, [])
     const second = await measureBundle(ownChunk.dist)
     assert.deepEqual(second.sizes.entry, { raw: 600, gzip: 200, brotli: 150 })
     assert.deepEqual(second.sizes.initial, { raw: 900, gzip: 300, brotli: 225 })
@@ -182,19 +193,33 @@ test('measures the served files and sums the three sizes for both shapes of the 
   }
 })
 
-test('names a build with no manifest, a missing compressed copy and a locale chunk that imports the entry', async () => {
+test('names a build with no manifest, a missing compressed copy, compiled locale JS chunks, or missing locale JSON', async () => {
   const bare = await writeDist({ files: { 'index-a.js': 10, 'vendor-b.js': 10 }, manifestIn: 'nowhere' })
-  const deadlocked = await writeDist({ files: { 'index-a.js': 10, 'vendor-b.js': 10 },
-    locale: 'import{t}from"./index-a.js";export default t' })
+  const brokenLocales = await writeDist({
+    files: { 'index-a.js': 10, 'vendor-b.js': 10 },
+    locales: LOCALES.filter((locale) => locale !== 'cs'),
+    extraFiles: { 'locale-en-GB-c.js': 'export default {}' },
+  })
+  const invalidJson = await writeDist({
+    files: { 'index-a.js': 10, 'vendor-b.js': 10 },
+    locales: ['en-GB'],
+    localePayload: '{bad',
+  })
   try {
     await assert.rejects(measureBundle(bare.dist), /Vite's manifest is missing/)
-    const { deadlocks } = await measureBundle(deadlocked.dist)
-    assert.deepEqual(deadlocks, ['locale-en-GB-c.js imports the entry index-a.js, which awaits it before rendering'])
-    await rm(precompressedPath(join(deadlocked.dist, 'admin-assets/vendor-b.js'), 'gz'))
-    await assert.rejects(measureBundle(deadlocked.dist), /vendor-b\.gz\.js is missing; run scripts\/precompress-dist\.mjs/)
+    const { localeFailures } = await measureBundle(brokenLocales.dist)
+    assert.deepEqual(localeFailures, [
+      'unexpected compiled locale JS chunk locale-en-GB-c.js; locale catalogs must ship as static JSON assets',
+      'missing static locale asset for cs',
+    ])
+    const malformed = await measureBundle(invalidJson.dist)
+    assert.ok(malformed.localeFailures.some((failure) => failure.includes('locale-en-GB-c.json is not valid JSON')))
+    await rm(precompressedPath(join(brokenLocales.dist, 'admin-assets/vendor-b.js'), 'gz'))
+    await assert.rejects(measureBundle(brokenLocales.dist), /vendor-b\.gz\.js is missing; run scripts\/precompress-dist\.mjs/)
   } finally {
     await rm(bare.root, { recursive: true, force: true })
-    await rm(deadlocked.root, { recursive: true, force: true })
+    await rm(brokenLocales.root, { recursive: true, force: true })
+    await rm(invalidJson.root, { recursive: true, force: true })
   }
 })
 
@@ -272,13 +297,17 @@ test('the command fails a local build over its budget, reports under CI, and dec
   }
 })
 
-test('a locale chunk that imports the entry fails a build that only reports', async () => {
-  const { root, dist } = await writeDist({ files: { 'index-a.js': 10, 'vendor-b.js': 10 },
-    locale: 'import{t}from"./index-a.js";export default t' })
+test('a compiled locale JS chunk or missing locale JSON fails a build that only reports', async () => {
+  const { root, dist } = await writeDist({
+    files: { 'index-a.js': 10, 'vendor-b.js': 10 },
+    locales: LOCALES.filter((locale) => locale !== 'fr'),
+    extraFiles: { 'locale-en-GB-c.js': 'export default {}' },
+  })
   try {
     const under = check(dist, ['--report'], { GITHUB_OUTPUT: join(root, 'outputs.txt') })
     assert.equal(under.status, 1)
-    assert.match(under.stderr, /locale-en-GB-c\.js imports the entry index-a\.js/)
+    assert.match(under.stderr, /unexpected compiled locale JS chunk locale-en-GB-c\.js/)
+    assert.match(under.stderr, /missing static locale asset for fr/)
     assert.equal(await readFile(join(root, 'outputs.txt'), 'utf8'), 'state=under\n')
   } finally {
     await rm(root, { recursive: true, force: true })

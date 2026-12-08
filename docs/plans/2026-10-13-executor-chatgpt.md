@@ -373,10 +373,11 @@ existing durable invocation/receipt mechanism. Do not silently truncate tools,
 drop unsupported inputs, or switch provider/account/model after a failure.
 Only a trustworthy terminal receipt settles actual usage. In particular, do not
 reuse the current user-interruption branch that confirms approximate reserved
-usage. Keep `GOAL_USAGE_UNKNOWN` on the affected root if no receipt can be
-recovered. Explain that usage could not be confirmed and continuation is blocked;
-do not offer a Continue action that will fail, clear the liability, create a
-replacement root automatically or promise a provider receipt that may never come.
+usage. Keep the unknown liability on the affected root if no receipt can be
+recovered. Since 8 December 2026 unknown usage is metering only and never blocks
+continuation ([run budgets](../standards/tech-and-run-budgets.md)); do not clear
+the liability, create a replacement root automatically or promise a provider
+receipt that may never come.
 
 Use an explicit personal-plan billing/source value and carry it on every
 invocation and terminal ledger path. Token telemetry is usage information,

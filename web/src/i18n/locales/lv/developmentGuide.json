@@ -8,8 +8,8 @@
     "items": [
       "<strong>CTO aģents:</strong> atveriet to no <strong>Aģenti</strong> vai runājiet ar to projekta kanālā, kurā tas atrodas.",
       "<strong>Uzdevumu darbplūsmas:</strong> atveriet projekta dēli, pēc tam <strong>Konfigurēt → Dēļa iestatījumi… → Iestatīt ar Projektu vadītāju</strong>.",
-      "<strong>Coding sessions:</strong> <strong>Admin → Computers</strong> → izvēlieties datoru → <strong>Sessions</strong> → atveriet sesiju.",
-      "<strong>Start a Codex session yourself:</strong> ja galvenajā sānjoslā redzat <strong>Dev</strong>, sadaļā <strong>Computers</strong> izvēlieties savu datoru un nospiediet <strong>New session</strong>. Šī darbība paredzēta personai, kas pievienoja datoru.",
+      "<strong>Izstrādājamie uzdevumi:</strong> galvenajā sānjoslā atveriet <strong>Dev</strong>. <strong>Work</strong> (Darbs) tos uzskaita, un katra uzdevuma lapā uzskaitītas tā kodēšanas sesijas. <dev>Dev</dev> to izskaidro.",
+      "<strong>Sāciet kodēšanas sesiju paši:</strong> atveriet <strong>Dev → Machines</strong> (Dev → Mašīnas), izvēlieties savu datoru un nospiediet <strong>New session</strong>. Šī darbība paredzēta personai, kas pievienoja datoru.",
       "<strong>Kas drīkst izmantot datoru:</strong> <strong>Admin › Datori</strong> → dators → <strong>Aģenti</strong> un <strong>Cilvēki</strong>. Projekts uzskaita savus datorus sadaļā <strong>Iestatījumi › Datori</strong>."
     ]
   },
@@ -34,7 +34,7 @@
     "steps": [
       "Atveriet <strong>Aģenti</strong>, izvēlieties <strong>Jauns aģents</strong> un aprakstiet darbu <strong>Aģentu dizaineram</strong> — piemēram, “CTO, kas mūsu plānus pārvērš uzdevumos Tīmekļa vietnes dēlī un tos būvē mūsu būvēšanas Mac”.",
       "Pievienojiet aģentu projekta kanālam, lai tas varētu lasīt dēli un tur runāt ar komandu.",
-      "Datora lapā atveriet <strong>Aģenti</strong> un ieslēdziet CTO. Izmaiņas saglabājas uzreiz.",
+      "Datora lapā atveriet <strong>Aģenti</strong> un ieslēdziet CTO. Lai tas varētu arī pauzēt un atsākt visu darbu šajā datorā, blakus ieslēdziet <strong>May pause all work</strong> (Drīkst pauzēt visu darbu). Izmaiņas saglabājas uzreiz.",
       "Lūdziet plānu tā sarunā vai projekta kanālā. Tas var izveidot uzdevumus, uzrakstīt to aprakstus un kontrolsarakstus, uzlikt etiķetes un ievietot tos pareizajā kolonnā."
     ],
     "operator": "Lai CTO varētu arī jums iestatīt projektus, dēļus, kolonnas, etiķetes un uzdevumu darbplūsmas, organizācijas īpašnieks vai administrators tam var piešķirt <strong>projekta operatora</strong> tiesības — pajautājiet Aģentu dizaineram vai savam Personīgajam asistentam. Tad tas darbojas tieši ar tām tiesībām, kas ir persona, ar kuru runā, tikai projekta kanālā, kurā tas atrodas, un nekad savā grafikā vai uzdevumu darbā. Tas nevar mainīt, kas ir projektā vai kas drīkst izmantot datoru."
@@ -46,10 +46,10 @@
       "Atveriet dēli, pēc tam <strong>Konfigurēt → Dēļa iestatījumi…</strong> un nospiediet <strong>Iestatīt ar Projektu vadītāju</strong>.",
       "Pasakiet Projektu vadītājam, kas jānotiek — piemēram, “Kad uzdevums tiek piešķirts CTO, būvē to datorā, atver pull request un pārvieto uzdevumu uz Pārskatīšanu”. Tas iestata darbplūsmu un jums to atkārto.",
       "Piešķiriet uzdevumu CTO vai pārvietojiet to kolonnā, no kuras darbplūsma to paņem. Darbs sākas tur: kolonnā redzams <strong>Aģenta darbplūsma: CTO</strong>, un uzdevumā redzams aģents, tā stāvoklis un kad tas sākās.",
-      "Kad aģents atver kodēšanas sesiju, meklējiet to sadaļā <strong>Admin → Computers</strong> → dators → <strong>Sessions</strong>."
+      "Sekojiet uzdevumam sadaļā <strong>Dev → Work</strong>. Tā lapā uzskaitītas visas ar to strādājošās kodēšanas sesijas un kur tas drīkst darboties."
     ],
     "rules": "Jaunais darbs sākas tikai tad, kad persona piešķir uzdevumu vai pārvieto to paņemšanas kolonnā. Uzdevumi, ko aģents izveido vai pārvieto pats, darbu nesāk, tāpēc plāns, ko raksta CTO, gaida jūs. Uzdevuma pārvietošana uz Pabeigts — vai beigu kolonnu, ko nosauc darbplūsma — beidz darbu. Darbplūsmu var iestatīt arī no aģenta lapas: <strong>Grafiks → Jauns trigeris → Uzdevuma izmaiņa</strong>.",
-    "computers": "Konkrētam datoram vai klonam norādiet abus biļetē vai sarunā ar CTO. Izvēlieties datoru, kas ir tiešsaistē, pieejams aģentam un kuram klons atrodas atļautajās mapēs. Ja tas ir bezsaistē, uzgaidiet, līdz tas atkal izveido savienojumu, vai izmantojiet citu datoru ar piekļuvi tam pašam repozitorijam.",
+    "computers": "Lai uzdevumu darbinātu vienā mašīnā, izvēlieties to uzdevuma lapā sadaļā Dev laukā <strong>Where it runs</strong> (Kur tas darbojas) vai tur pieprasiet platformu; <dev>Dev</dev> to izskaidro. Nosauciet klonu uzdevumā vai sarunā ar CTO un pārliecinieties, ka šajā mašīnā tas ir atļautajās mapēs. Aģents sāk darbu tikai mašīnā, kas var to uzņemt tagad. Ja izvēlētā mašīna ir bezsaistē vai pilna, uzdevums to gaida.",
     "choice": "Aģents pats izvēlas kodēšanas aģentu: Claude Code vai Codex no tiem, ko piedāvā dators, atkarībā no tā, kas labāk atbilst darbam. Ja viens no tiem ir izrakstījies, kļūdains vai iestrēdzis, aģents pārslēdzas uz otru bez jautājuma. Tas izvēlas arī modeli un domāšanas pūles no tām, ko datora īpašnieks atļauj. Šai izvēlei nepieciešams jaunākais Nessie Computer; vecākas versijas izmanto datorā iestatīto modeli.",
     "review": "Kad pull request ir atvērts, aģents var sākt otru sesiju, lai to pārskatītu, labāk ar otru kodēšanas aģentu vai citu modeli. Patiesie atradumi tiek nodoti atpakaļ pirmajai sesijai. Pievienojiet GitHub repozitoriju projektam un pull request aprakstā ievietojiet precīzu uzdevuma saiti. Aģents atļauj apvienot pārbaudīto versiju ar main. Kad GitHub apstiprina apvienošanu, aģents izlemj, kad pabeigt uzdevumu un paziņot pieprasītājam. Ja jāgaida vai ir neatrisinātas piezīmes, uzdevums paliek pārskatīšanā. Norādiet pārbaudītāju failā AGENTS.md (<strong>Delivery reviewer: codex gpt-6.2-sol</strong>). Lai apturētu piegādi, pievienojiet uzdevumam komentāru “Hold merge”. Kad pārbaudes ir ieslēgtas konkrētam pieteikumam, tās paliek spēkā arī pēc izmaiņām AGENTS.md. Citos pieteikumos pieprasītājs var atcelt paša noteikto aizturi ar komentāru “Release merge hold”.",
     "missing": "Ja neviens no datoriem, ko aģents drīkst izmantot, nav tiešsaistē un apstiprināts ar savu īpašnieku, vai uzdevuma dators tam nepiedāvā kodēšanas sesijas, aģents uzdevumā norāda, kas trūkst, un mēģina vēlreiz stundas laikā."
@@ -57,17 +57,17 @@
   "dev": {
     "title": "Atrodiet sesiju un skatiet tās rezultātus",
     "intro": "Sadaļā <strong>Admin → Computers</strong> atveriet <strong>Computer sessions</strong>, lai skatītu visus datorus, vai izvēlieties datoru un atveriet tā cilni <strong>Sessions</strong>. Atveriet savu sesiju vai ar jums koplietotu sesiju, lai lasītu ziņas un ziņotos rīku rezultātus, vai skatītu termināļa sesijas tiešo ekrānu.",
-    "first": "Ja jums ir piekļuve <strong>Dev</strong> priekšskatījumam, sesijas varat atrast arī tur. Lai sarakstu sašaurinātu līdz vienai mašīnai, sadaļā <strong>Computers</strong> atlasiet to un atveriet <strong>Computer sessions</strong>.",
-    "grouping": "Sadaļā <strong>Dev</strong> grupa <strong>Working</strong> rāda notiekošās sesijas un sesijas, kas gaida atbildi. Izvērsiet <strong>Settled</strong>, lai atgrieztos pie agrākas sesijas.",
+    "first": "Sadaļā <strong>Dev</strong> lapa <strong>Work</strong> uzskaita uzdevumus, ko aģenti izstrādā; atveriet vienu, lai redzētu tā sesijas. Bez uzdevuma sāktās sesijas ir lapas Work sadaļā <strong>All coding sessions</strong> (Visas kodēšanas sesijas), bet vienas mašīnas sesijas — tās cilnē <strong>Computer sessions</strong> sadaļā <strong>Machines</strong>. <dev>Dev</dev> apraksta katru lapu.",
+    "grouping": "Dev izvēlnē <strong>Needs you</strong> (Gaida jūs) uzskaita uzdevumus, kas gaida jūsu atbildi. Tālāk seko kodēšanas sesijas jūsu datoros; grupa <strong>Working</strong> rāda notiekošās sesijas un sesijas, kas gaida atbildi. Izvērsiet <strong>Settled</strong>, lai atgrieztos pie agrākas sesijas.",
     "sections": "Izmantojiet <strong>All</strong>, lai redzētu ziņotās sesijas pēc avota, vai atlasiet <strong>Codex</strong> vai <strong>Claude</strong>, lai sašaurinātu sarakstu. Ja parādās, izmantojiet <strong>Load more sessions</strong>. Vecākas sarunas var nebūt pieejamas, ja dators tās vēl nav ziņojis.",
     "rollout": "Ja <strong>T3</strong> norāda, ka vēsture nav pieejama, Nessie nav autorizētas T3 vēstures, ko tur parādīt. Pārslēdzieties uz <strong>All</strong>, lai redzētu citas ziņotās sesijas.",
-    "transcript": "Atveriet sesiju sadaļā <strong>Dev</strong> tīmeklī vai iPhone ierīcē. Atjaunināti datori rāda ziņojumus, rīku darbības un failu izmaiņas reāllaikā. Nessie glabā ziņotos notikumus 30 dienas. Persona, kas pievienoja datoru, var nosūtīt nākamo ziņojumu vai pārtraukt pašreizējo darba kārtu. Lietotāji ar kopīgotu piekļuvi var lasīt sesiju."
+    "transcript": "Atveriet Nessie Computer sesiju <strong>Dev</strong> tīmeklī vai iPhone ierīcē. Atjaunināti datori rāda ziņas, rīku darbības un failu izmaiņas to norises laikā. Nessie glabā saņemtos notikumus 30 dienas. Persona, kas pievienoja datoru, var nosūtīt turpinājuma ziņu vai pārtraukt pašreizējo darba gājienu. Cilvēki ar kopīgotu piekļuvi var sekot sesijai. T3 Code sesija sadaļā Dev ir tikai lasāma; atbildiet uz to T3 Code."
   },
   "start": {
     "title": "Sāciet Codex sesiju pats",
-    "intro": "Ja jums ir Dev priekšskatījums, varat sākt Codex datorā, kuru pievienojāt. Jūsu Personal Assistant nosūta sākšanas pieprasījumu uz šo datoru.",
+    "intro": "Jūs varat sākt kodēšanas sesiju datorā, kuru pievienojāt. Jūsu Personal Assistant nosūta sākšanas pieprasījumu uz šo datoru.",
     "steps": [
-      "Atveriet <strong>Dev</strong> un sadaļā <strong>Computers</strong> izvēlieties mašīnu ar klonu.",
+      "Atveriet <strong>Dev → Machines</strong> un izvēlieties mašīnu, kurā ir klons.",
       "Nospiediet <strong>Jauna sesija</strong> lapas augšdaļā.",
       "Ja dators rāda modeļus, jaunās sesijas logā izvēlieties modeli un spriešanas līmeni. Izvēle ir atkarīga no konta, ar kuru esat pierakstījies, un piekļuves iestatījumiem.",
       "Izvēlieties <strong>Mapi</strong> — mapes, ko pievienojāt Nessie Computer sadaļā <strong>Piekļuve</strong> — un, ja darbs atrodas dziļāk tajā, <strong>Apakšmapi</strong>, piemēram, <code>apps/web</code>.",
@@ -194,6 +194,11 @@
         "effect": "Aģenti šajā datorā nesāk neko jaunu. Jau sākts darbs pabeidzas. Nessie rāda <strong>Pauzēts datorā</strong>. Varat pauzēt vienu komandu vai visas."
       },
       {
+        "action": "<strong>Pause all work</strong> (Pauzēt visu darbu) / <strong>Resume work</strong> (Atsākt darbu)",
+        "where": "Nessie, <strong>Dev → Machines</strong> (Dev → Mašīnas) → dators",
+        "effect": "Notiekošie soļi apstājas uzreiz, un nekas jauns nesākas stundu, līdz rītdienai plkst. 08.00 vai līdz kāds atsāk. Sesijas un to mapes saglabājas. Nessie rāda <strong>All work paused</strong> (Viss darbs pauzēts). Skatiet <dev>Dev</dev>."
+      },
+      {
         "action": "<strong>Izslēgt pagaidām</strong> / <strong>Ieslēgt</strong>",
         "where": "Nessie, datora izvēlne <strong>Izslēgt vai noņemt</strong>",
         "effect": "Nessie datoram nesūta darbu, kamēr to atkal neieslēdz."
@@ -214,7 +219,7 @@
       "<strong>Katra komanda ir neatkarīga.</strong> Dators, kas savienots ar vienu komandu, nekad neparādās citā, pat tai pašai personai.",
       "<strong>Watching does not start anything.</strong> Atveriet sesiju, lai pārbaudītu tās statusu. Ja dators neatbild, pirms ievades nosūtīšanas uzgaidiet, līdz tas atkal izveido savienojumu. Izmantojiet <strong>Close</strong>, ja sesija to piedāvā un vēlaties sesiju beigt."
     ],
-    "more": "Par to, kā Nessie Computer sargā mašīnu, skatiet <computers>Nessie Computer</computers>. Lai to instalētu, skatiet <setup>Nessie Computer iestatīšana</setup>. Lielāko ainu lasiet <article>Programmatūras izstrāde ar Nessie</article>."
+    "more": "Par sekošanu uzdevumiem, mašīnām un T3 Code skatiet <dev>Dev</dev>. Par to, kā Nessie Computer sargā mašīnu, skatiet <computers>Nessie Computer</computers>. Lai to instalētu, skatiet <setup>Nessie Computer iestatīšana</setup>. Lielāko ainu lasiet <article>Programmatūras izstrāde ar Nessie</article>."
   },
   "figures": {
     "session": {
