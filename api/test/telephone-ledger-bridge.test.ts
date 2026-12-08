@@ -134,10 +134,15 @@ test('an incomplete response retains the hold when the caller disconnects', asyn
   assert.equal(f.socket.sent.some(e => e.type === 'session.end'), false)
 })
 
-test('an overlong telephone utterance is refused before sending it to Ledger', () => {
+test('thirty seconds of talk without a pause becomes a turn and the call goes on', () => {
   const turns = createTelephoneAudioTurns()
-  for (let n = 0; n < 75; n++) turns.push(Buffer.alloc(3200, 0))
-  assert.throws(() => turns.push(Buffer.alloc(160, 0)), /30 seconds/)
+  const sent: Buffer[] = []
+  for (let n = 0; n < 75; n++) {
+    const result = turns.push(Buffer.alloc(3200, 0))
+    if (result.turn) sent.push(result.turn)
+  }
+  assert.deepEqual(sent.map(turn => turn.length), [240_000])
+  assert.equal(turns.push(Buffer.alloc(160, 0)).started, true)
 })
 
 test('only provider assistant text is retained with its immutable item identity', async () => {
@@ -330,4 +335,19 @@ test('a person hanging up records no funded ending', async () => {
   f.socket.message({ type: 'ledger.session.finished', receipt: 'recorded' })
   await flush()
   assert.deepEqual(f.endings, [null])
+})
+
+test('the caller talking twice before the agent can answer is answered as one turn', async () => {
+  const f = await setup()
+  try {
+    await speak(f.bridge)
+    await speak(f.bridge)
+    assert.equal(types(f.socket).includes('audio.append'), false)
+    f.socket.message({ type: 'ledger.response.finished', ordinal: 1, remainingResponses: 3 })
+    await flush()
+    const appended = f.socket.sent.filter(event => event.type === 'audio.append')
+    assert.equal(Buffer.concat(appended.map(event => Buffer.from(String(event.audio), 'base64'))).length, 11_520)
+    assert.equal(f.socket.sent.at(-1)?.type, 'response.create')
+    assert.deepEqual(f.receipts, [])
+  } finally { await f.bridge.close() }
 })

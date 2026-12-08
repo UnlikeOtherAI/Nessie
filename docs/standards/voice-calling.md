@@ -423,7 +423,9 @@ The guards that remain:
   15 seconds; the first admission's expiry is not a deadline), and Ledger or UOA
   refusing to admit paid work because the credits have run out.
 - **Per-reply output**: a telephone reply is at most 1,024 output tokens, a
-  limit on one spoken answer rather than on the call.
+  limit on one spoken answer rather than on the call. Caller speech is sent as
+  a turn after a pause or after 30 seconds of talk, and anything said before
+  the agent can answer joins the waiting turn; neither ends the call.
 
 **Outside Nessie.** Ledger also refuses voice with a bare 402 once a token's
 daily budget (`TokenService.dailyBudget`, per-user tokens default to

@@ -154,8 +154,7 @@ export const createLedgerTelephoneBridge = (input: {
       if (result.started && !interrupted && farewell !== 'speaking') interrupt()
       // The caller cannot talk over the goodbye; nothing they say now is answered.
       if (!result.turn || farewell !== 'waiting') return
-      // While a successor opens nothing can be answered, so keep all the caller said.
-      if (pendingTurn && phase !== 'rotating' && phase !== 'opening') throw new Error('Telephone input queue full')
+      // Whatever the caller says before the agent can answer joins the waiting turn.
       pendingTurn = pendingTurn ? Buffer.concat([pendingTurn, result.turn]) : result.turn
       resume()
     },
