@@ -62,7 +62,7 @@ export const reviewDiscovery = async (input: {
       if (confidentChoice(answers, 'continuation', 0.9) === 'continue') {
         return { decision: 'continue', reason: 'The proposed calls have a concrete new prospect.' }
       }
-    } catch (error) {
+    } catch {
       input.signal?.throwIfAborted()
       // Jev transport/format uncertainty falls back to this run's own reviewer.
     }
