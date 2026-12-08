@@ -124,6 +124,10 @@ dedicated database whose name includes `conversation_actions` and never runs in 
 The [conversation action guide](../testing/conversation-actions.md) records the
 live replay and the separate local browser check for key-only failure notices.
 
+- **Local scoped testing (`pnpm test:changed`) and the 10-component API partition.** Outside full-repo `pnpm test`, use `pnpm test:changed` (`scripts/local-scope.mjs` + `scripts/run-local-tests.mjs`):
+  - **Scope:** diffs committed branch changes from `origin/main`/`main` merge-base plus staged, unstaged, and untracked files (or `--base=<ref>` / `--files=a,b` / `--all`), maps changed files via pnpm workspace dependencies and `resolveAffectedApiComponents` (`scripts/api-components.mjs`), and isolates `admin/e2e/**` so E2E edits never trigger Admin unit or API runs.
+  - **Phase 1 (cached):** builds required upstream `^build` dependencies through `scripts/with-turbo-cache.mjs` using `~/.nessie/turbo-cache` (never `TURBO_FORCE`).
+  - **Phase 2 (live, uncached):** fails fast before running DB suites (`@nessie/worker` or any `@nessie/api` component) when `DATABASE_URL` is unset unless `--allow-no-db` is passed; runs non-DB package unit tests first, `@nessie/worker` strictly before `@nessie/api`, and runs only the affected `@nessie/api` components via `pnpm test:api:component <id>` (`api/scripts/run-api-component.mjs <id>`). Root `pnpm lint` verifies the 10-component partition covers 100% of `api/test/**/*.test.ts` via `node scripts/api-components.mjs --check`.
 - Run package tests through Turbo (`pnpm test`, or `pnpm exec turbo run test --filter=<pkg>`), not `pnpm --filter <pkg> test`. Tests import sibling packages through their `dist` exports, so only the Turbo path guarantees the `^build` that CI's "Build shared packages" step performs. Invoked directly, a package's tests run against whatever `packages/*/dist` happens to be on disk, and a missing build surfaces as `ERR_MODULE_NOT_FOUND` rather than a test failure.
 - **A package's test scripts never build another package.** Turbo's `test` task already builds every workspace dependency first (`^build`), and it runs different packages' suites at the same time. A `pretest` that re-ran `tsc` for a shared package rewrote that package's `dist` while other suites were importing it; `tsc` does not write a file atomically, so a concurrent import read a half-written module and failed with `does not provide an export named …` for an export that exists. `@nessie/mcp-manage`, `@nessie/knowledge` and `@nessie/api` each had such a `pretest`; it failed worker suites in CI (`builtin-tools.js`, `budget-admin.js`) whenever the rebuild overlapped them. Declare the dependency in `package.json` so `^build` covers it, and run the package through Turbo.
 - **Export `DATABASE_URL` for that Turbo run, or the database suites do nothing.** Turbo runs in strict env mode, so a task only sees variables it declares; the `test` task declares `DATABASE_URL` (and `NESSIE_TEST_PRISTINE_DATABASE`) in `turbo.json` for exactly this reason. Every Postgres-backed suite gates on `process.env.DATABASE_URL ? test : test.skip`, so with the variable unset they report `# SKIP` and the run is green with zero database coverage — 47 skipped in `@nessie/api` alone. The `test` task is also `"cache": false`: its result depends on a database Turbo cannot hash, so replaying a cached pass over a database that has since been reset or re-pointed would be a false green.
@@ -278,7 +282,12 @@ per reader on the same database.
 **UI tests must never run in CI**, whether they render React components,
 drive a browser, or automate native UI. Do not add them to GitHub Actions
 or to scripts that CI invokes. The admin's `test` command stays unit-only;
-`test:ui` and `test:e2e:*` are local verification commands.
+`pnpm test:ui`, `pnpm lint:e2e`, `pnpm typecheck:e2e`, `pnpm test:changed`
+with `--ui` / `--e2e`, and `test:e2e:*` are local verification commands.
+`turbo.json` excludes `!e2e/**` from `@nessie/admin`'s `build`, `typecheck`,
+`lint`, and `test` inputs so E2E edits keep cached results warm. The obsolete
+Finance mock/wireframe demo and `lint:finance-mock-source` gate are retired;
+Finance checks run against the live routes and focused gates.
 
 Browser UI suites run locally on request, outside the GitHub Actions pipeline.
 The `Browser Suites` workflow was retired on 2026-09-24. Older plans and
