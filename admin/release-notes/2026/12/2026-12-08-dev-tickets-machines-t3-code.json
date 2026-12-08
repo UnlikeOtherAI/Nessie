@@ -13,7 +13,6 @@
     "Where it runs on a ticket's page lets people who can edit the board require a platform or choose one machine, and shows why each machine cannot take it now. When one machine is chosen, the others say Another machine is chosen.",
     "Pause all work stops running steps on a machine for an hour, until 08:00 tomorrow or until someone resumes it; sessions and their folders are kept. The machine's page says in one sentence who paused it and until when.",
     "An agent can pause a coding session it started. To let an agent pause and resume all work on a computer, switch on May pause all work beside it on the computer's Agents tab in Admin › Computers.",
-    "The iPhone and iPad apps show Work, a ticket, a session's log, Machines and a machine's Availability and Pause all work as native screens. Live load, a computer's own sessions and Failing CI open as pages inside the app.",
-    "The Development docs gain a Dev guide, including what T3 Code is, how to connect it and what the phone apps show."
+    "The Development docs gain a Dev guide, including what T3 Code is and how to connect it."
   ]
 }
