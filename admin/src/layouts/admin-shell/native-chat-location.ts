@@ -1,4 +1,5 @@
 import { NATIVE_CONNECTED_MAIL_RE, nativeClientsSectionOf } from '../../navigation/native-clients-routes'
+import { nativeDevQueryAllowed, nativeDevSectionOf } from '../../navigation/native-dev-routes'
 
 const UUID = '[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}'
 export const NATIVE_UUID_RE = new RegExp(`^${UUID}$`, 'i')
@@ -11,6 +12,9 @@ export const isNativeInboxPath = (path: string): boolean =>
 const MAIL_NATIVE_QUERY = /^(?:filter|folder|mode|reply|replyAll|forward|threadId|draftId|new|compose)$/
 
 function hasAllowedNativeQuery(path: string, search: string): boolean {
+  // A Dev screen is the app's only on the tabs it draws; a computer's page with no tab named is its monitor.
+  const dev = nativeDevSectionOf(path)
+  if (dev) return nativeDevQueryAllowed(dev, search)
   if (!search) return true
   // A native Clients screen reads its own query and ignores what it does not know.
   const clients = nativeClientsSectionOf(path)

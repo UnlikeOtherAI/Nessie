@@ -269,6 +269,45 @@ test('a regular iOS build advertises Clients independently of the full preview',
   assert.equal(landscapePreview.nativeStack, undefined)
 })
 
+test('a build advertises its native Dev screens only where it offers Clients in a stack', () => {
+  const base: NativeShellInfo = {
+    appIcon: null, bottomInset: 34, clientId: 'client-id', formFactor: 'phone', pendingPushPath: null,
+    platform: 'ios', voiceCall: false, connectorAuthorizationAcknowledgement: true, fileExport: true,
+    authCallbackUrl: 'nessie://auth/callback', app: 'nessie',
+  }
+  const readShell = (options: Partial<Parameters<typeof nativeChatShellCapabilities>[0]> = {}, app = 'nessie') => {
+    const capability = { formFactor: base.formFactor, chatPreview: false, hasNativeStack: true,
+      hasClientsLandscape: true, nativeClients: ['inbox'], nativeDev: ['work', 'machines', 'not a name'],
+      chatApiOrigin: 'https://api.example', ...options }
+    return runShellScript(nativeShellInfoScript({ ...base, app, formFactor: capability.formFactor,
+      ...nativeChatShellCapabilities(capability) })).window.__nessieNativeShell as Record<string, unknown>
+  }
+  for (const formFactor of ['phone', 'ipad'] as const) {
+    assert.deepEqual(readShell({ formFactor }).nativeDev, ['work', 'machines'])
+  }
+  // A turned phone keeps Clients beside its list and shows Dev on the page.
+  const landscape = readShell({ formFactor: 'large-phone-landscape' })
+  assert.deepEqual(landscape.nativeClients, ['inbox'])
+  assert.equal('nativeDev' in landscape, false)
+  assert.equal('nativeDev' in readShell({ nativeDev: [] }), false)
+  assert.equal('nativeDev' in readShell({ nativeClients: [] }), false)
+  assert.equal('nativeDev' in readShell({ hasNativeStack: false }), false)
+  assert.equal('nativeDev' in readShell({ chatApiOrigin: undefined }), false)
+  assert.equal('nativeDev' in readShell({ formFactor: 'tablet' }), false)
+  assert.equal('nativeDev' in readShell({}, 'family'), false)
+  // An Android phone has no stack and no native Clients: it draws Dev with its other preview pages.
+  const android = (options: Partial<Parameters<typeof nativeChatShellCapabilities>[0]> = {}) => {
+    const capability = { formFactor: 'phone' as const, chatPreview: true, hasNativeStack: false, nativeClients: [],
+      nativeDev: ['work'], chatApiOrigin: 'https://api.example', ...options }
+    return runShellScript(nativeShellInfoScript({ ...base, platform: 'android', formFactor: capability.formFactor,
+      ...nativeChatShellCapabilities(capability) })).window.__nessieNativeShell as Record<string, unknown>
+  }
+  assert.deepEqual(android().nativeDev, ['work'])
+  assert.equal('nativeClients' in android(), false)
+  assert.equal('nativeDev' in android({ chatPreview: false }), false)
+  assert.equal('nativeDev' in android({ formFactor: 'tablet' }), false)
+})
+
 test('a Clients destination carries across phone rotation only for the configured API and supported form', () => {
   const input = { hasNativeStack: true, hasClientsLandscape: true, nativeClients: ['dashboard'],
     chatApiOrigin: 'https://api.example' }

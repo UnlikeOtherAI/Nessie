@@ -22,7 +22,9 @@ export const createDevWorkAnswers = (options: {
   }), { status: 404, headers: { 'content-type': 'application/json' } })
 
   return (url: string, init?: RequestInit): unknown => {
-    const { pathname, searchParams } = new URL(url, window.location.origin)
+    // The installed-app fixture answers from a server, where there is no page to take an origin from.
+    const origin = typeof window === 'undefined' ? 'http://dev.fixture' : window.location.origin
+    const { pathname, searchParams } = new URL(url, origin)
     const method = init?.method ?? 'GET'
     const body = typeof init?.body === 'string' ? JSON.parse(init.body) as Record<string, unknown> : {}
     const machineOf = (id: string) => options.machines().find(machine => machine.id === id)

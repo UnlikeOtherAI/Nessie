@@ -31,6 +31,11 @@ export type NativeShellInfo = {
    * (`NativeClientsSection`, navigation/native-clients-routes.ts).
    */
   nativeClients?: string[]
+  /**
+   * The Dev screens this build draws natively, by wire name
+   * (`NativeDevSection`, navigation/native-dev-routes.ts).
+   */
+  nativeDev?: string[]
   projectShortcuts?: boolean
   navigationTabs?: boolean
   navigation?: 'sidebar' | 'tabs'
@@ -129,14 +134,18 @@ export const supportsNativeChat = (info = readNativeShellInfo()): boolean =>
  * iPad has the section's list in a column of its own and a stack beside it.
  */
 export const nativeStackForm = (
-  info = readNativeShellInfo(), inClients = false,
+  info = readNativeShellInfo(), scope: NativeStackScope | boolean = false,
 ): 'phone' | 'pad' | 'phone-split' | null => {
   if (!info) return null
-  const clients = inClients && supportsNativeClientsStack(info)
+  const clients = (scope === true || scope === 'clients') && supportsNativeClientsStack(info)
+  const dev = scope === 'dev' && supportsNativeDevStack(info)
   if (info.formFactor === 'large-phone-landscape') return clients ? 'phone-split' : null
-  if (!(info.nativeStack === 1 && supportsNativeChat(info)) && !clients) return null
+  if (!(info.nativeStack === 1 && supportsNativeChat(info)) && !clients && !dev) return null
   return info.formFactor === 'phone' ? 'phone' : info.formFactor === 'ipad' ? 'pad' : null
 }
+
+/** The section a regular build hands over without the chat preview: Clients, or Dev. */
+export type NativeStackScope = 'clients' | 'dev'
 
 export const supportsNativeStack = (info = readNativeShellInfo()): boolean => nativeStackForm(info) !== null
 
@@ -146,6 +155,25 @@ export const supportsNativeClientsStack = (info = readNativeShellInfo()): boolea
   && (info.formFactor === 'phone' || info.formFactor === 'ipad' || info.formFactor === 'large-phone-landscape')
   && Array.isArray(info.nativeClients) && info.nativeClients.some(section => typeof section === 'string')
   && matchesNativeApi(info)
+
+/**
+ * A build that hands Clients over can hand Dev over the same way, on a phone
+ * held upright and on an iPad. A turned phone shows Dev on the page: only
+ * Clients has a column of its own there.
+ */
+export const supportsNativeDevStack = (info = readNativeShellInfo()): boolean =>
+  supportsNativeClientsStack(info) && info?.formFactor !== 'large-phone-landscape'
+  && Array.isArray(info?.nativeDev) && info.nativeDev.some(section => typeof section === 'string')
+
+/** The Dev screens an installed build draws as native screens; none where it cannot hand Dev over. */
+export const nativeDevSections = (info = readNativeShellInfo()): ReadonlySet<string> => {
+  if (!info || !Array.isArray(info.nativeDev)) return new Set()
+  // An Android phone draws its native pages over the page, in the chat preview; iOS pushes them in its stack.
+  const previewPages = info.app === 'nessie' && info.platform === 'android' && info.formFactor === 'phone'
+    && supportsNativeChat(info)
+  if (!previewPages && !nativeStackForm(info, 'dev')) return new Set()
+  return new Set(info.nativeDev.filter((section): section is string => typeof section === 'string'))
+}
 
 /**
  * The Clients sections an installed build draws as native screens. Only a build

@@ -13,7 +13,9 @@
 
 import { useCallback, useContext, useEffect, useSyncExternalStore } from 'react'
 import { UNSAFE_LocationContext } from 'react-router-dom'
-import { NATIVE_SHELL_INFO_EVENT, nativeClientsSections, nativeStackForm } from '../lib/native-shell'
+import {
+  NATIVE_SHELL_INFO_EVENT, nativeClientsSections, nativeStackForm, type NativeStackScope,
+} from '../lib/native-shell'
 import { matchSurface } from './surfaces'
 import { isNativeClientsRoute } from './native-clients-routes'
 
@@ -95,10 +97,22 @@ const subscribeShellInfo = (listener: () => void): (() => void) => {
 export const isClientsStackRoute = (pathname: string, sections = nativeClientsSections()): boolean =>
   matchSurface(pathname)?.surface.section === 'comms' || isNativeClientsRoute(pathname, sections)
 
+/**
+ * Which of the two sections a regular build hands over this address belongs
+ * to. Every Dev page is in Dev's stack, the ones the page draws included, so
+ * going from a native screen to the page's failing CI is one more push.
+ */
+export const nativeStackScopeOf = (
+  pathname: string, clientsSections = nativeClientsSections(),
+): NativeStackScope | false => {
+  if (isClientsStackRoute(pathname, clientsSections)) return 'clients'
+  return matchSurface(pathname)?.surface.section === 'dev' ? 'dev' : false
+}
+
 const useNativeStackForm = (): ReturnType<typeof nativeStackForm> => {
   const pathname = useContext(UNSAFE_LocationContext)?.location.pathname
   const snapshot = useCallback(
-    () => nativeStackForm(undefined, Boolean(pathname && isClientsStackRoute(pathname))), [pathname],
+    () => nativeStackForm(undefined, pathname ? nativeStackScopeOf(pathname) : false), [pathname],
   )
   return useSyncExternalStore(subscribeShellInfo, snapshot, () => null)
 }

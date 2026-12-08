@@ -3,7 +3,7 @@
 //   2. a type check of every Dev screen for the iOS simulator, against stand-ins for the
 //      parts of the app the screens only draw with.
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -26,7 +26,23 @@ try {
     ...['ChatAPI', 'ChatWire', 'Catalogue.generated', 'ChatDrafts', 'ChatDraftStore', 'ChatSecretScan', 'ChatPath',
       'Clients/ClientsRoute'].map(source),
     here('../chat-api-renewal/PresentationStubs.swift'), here('TypecheckStubs.swift')], { stdio: 'inherit' })
-  console.log('native Dev: routes, settings and screens check out')
+
+  // Every key a screen names is in the catalogue. A key built from a code the server
+  // sends is checked by its prefix, since the code is not known until it arrives.
+  const catalogue = Object.keys(JSON.parse(readFileSync(join(ios, 'Dev.xcstrings'), 'utf8')).strings)
+  const has = name => catalogue.includes(name)
+  const starts = prefix => catalogue.some(name => name.startsWith(prefix))
+  for (const file of screens) {
+    const text = readFileSync(file, 'utf8')
+    const missing = [
+      ...[...text.matchAll(/\bdevText\(\s*"([^"\\]+)"\s*[,)]/g)].filter(([, key]) => !has(key)),
+      ...[...text.matchAll(/\bdevText\(\s*"([^"\\]+)"\s*\+/g)].filter(([, key]) => !starts(key)),
+      ...[...text.matchAll(/\bdevCount\(\s*"([^"\\]+)"/g)].filter(([, key]) => !has(key + '_one') || !has(key + '_other')),
+      ...[...text.matchAll(/\bdevWord\(\s*"([^"\\]+)"/g)].filter(([, key]) => !starts(key + '.')),
+    ].map(([, key]) => key)
+    if (missing.length) throw new Error(`${file}: not in Dev.xcstrings: ${missing.join(', ')}`)
+  }
+  console.log('native Dev: routes, settings, screens and strings check out')
 } finally {
   rmSync(dir, { recursive: true, force: true })
 }
