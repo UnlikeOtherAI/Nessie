@@ -137,7 +137,7 @@ class Composition(unittest.TestCase):
 
 class FakeForgejo:
     def __init__(self, pulls):
-        self.pulls, self.events = pulls, []
+        self.pulls, self.events, self.statuses = pulls, [], []
 
     def open_pulls(self):
         return [pr for pr in self.pulls if not pr.get("merged")]
@@ -154,6 +154,7 @@ class FakeForgejo:
 
     def status(self, sha, state, description, url=None):
         self.events.append(("status", sha, state))
+        self.statuses.append((sha, state, description))
 
     def comment(self, number, body):
         self.events.append(("comment", number, body))
@@ -240,8 +241,12 @@ class Journey(unittest.TestCase):
         self.forgejo = FakeForgejo([pull(1), pull(2), stacked])
         self.repository = FakeRepository()
         self.tick()
-        # Main's tip has no verified run yet, so the first candidate runs every check.
-        self.assertEqual((self.members(), self.state["candidate"]["branch"]), ([1, 2], "queue/full"))
+        # Main's tip has no checked run yet, so it is checked first, alone and in full.
+        self.assertEqual((self.members(), self.state["candidate"]["branch"]), ([], "queue/full"))
+        self.finish(1)
+        self.tick()
+        self.tick()
+        self.assertEqual((self.members(), self.state["candidate"]["branch"]), ([1, 2], "queue/main"))
         self.tick()
         self.assertEqual(self.repository.rev("refs/heads/main"), "main0")
         self.finish(1)
@@ -254,22 +259,24 @@ class Journey(unittest.TestCase):
         self.assertIn(("delete at head1", "t3/change-1"), self.repository.pushes)
         self.assertNotIn("t3/change-2", [branch for _, branch in self.repository.pushes])
         self.forgejo.pulls.append(pull(4))
+        self.clock += 300  # GitHub is tried again five minutes after the copy of the first verified main
         self.tick()
         self.assertIn(("merge2", "github"), self.repository.pushes)
         # Main is verified now: the next candidate checks only what it changes.
         self.assertEqual((self.members(), self.state["candidate"]["branch"]), ([4], "queue/main"))
         self.assertNotIn("refs/queue/full", self.repository.refs)
-        statuses = [event for event in self.forgejo.events if event[0] == "status"]
-        self.assertEqual(len(statuses), len(set(statuses)))
+        # A pull request is told once that it waits and once that its checks run, never twice the same.
+        self.assertEqual(len(self.forgejo.statuses), len(set(self.forgejo.statuses)))
 
     def test_a_held_candidate_is_picked_up_again_with_the_run_it_already_has(self):
         self.forgejo = FakeForgejo([pull(1), pull(2, labels=("hold",))])
         self.repository = FakeRepository()
+        self.state["verified"] = "main0"
         self.tick()
         self.forgejo.label(1, "hold", True)
         self.tick()
         self.assertIsNone(self.state["candidate"])
-        self.assertEqual(self.repository.rev("refs/queue/full"), "merge1")
+        self.assertEqual(self.repository.rev("refs/queue/main"), "merge1")
         self.forgejo.label(1, "hold", False)
         self.tick()
         self.assertEqual((self.members(), self.repository.composed), ([1], 1))
@@ -338,7 +345,39 @@ class Journey(unittest.TestCase):
         self.tick()
         self.assertEqual((self.state["verified"], self.repository.rev("refs/heads/main")), ("main0", "main1"))
         self.tick()
-        self.assertEqual((self.members(), self.state["candidate"]["base"]), ([1], "main1"))
+        # The newer main has no run of its own yet, so it goes before the pull request too.
+        self.assertEqual((self.members(), self.state["candidate"]["sha"]), ([], "main1"))
+
+    def test_an_unchecked_main_goes_first_and_a_repair_on_a_failed_main_is_checked_but_not_merged(self):
+        self.forgejo = FakeForgejo([pull(1)])
+        self.repository = FakeRepository()
+        self.deployed = set()
+        self.tick()
+        self.assertEqual((self.members(), self.state["candidate"]["sha"]), ([], "main0"))
+        self.finish(2, ["Lint"])
+        self.tick()
+        self.tick()
+        # Main failed its own run. The pull request, here its repair, is checked on top of it in full.
+        self.assertEqual((self.members(), self.state["candidate"]["branch"]), ([1], "queue/full"))
+        self.finish(1)
+        self.tick()
+        # Its run is green, but production never deployed the failed main, so main does not move.
+        self.assertEqual((self.repository.rev("refs/heads/main"), self.members()), ("main0", [1]))
+        self.assertIn(("head1", "pending", "Checks passed. Waits for production to finish deploying main0"),
+                      self.forgejo.statuses)
+        # A repair pushed to main is a new main. It is checked by itself, and the pull request after it.
+        self.repository.refs["refs/heads/main"] = "main1"
+        self.tick()
+        self.tick()
+        self.assertEqual((self.members(), self.state["candidate"]["sha"]), ([], "main1"))
+        self.finish(1)
+        self.tick()
+        self.deployed.add("main1")
+        self.tick()
+        self.assertEqual((self.members(), self.state["candidate"]["branch"]), ([1], "queue/main"))
+        self.finish(1)
+        self.tick()
+        self.assertEqual(self.repository.rev("refs/heads/main"), "merge1")
 
     def test_main_moves_only_after_production_finished_deploying_the_main_before_it(self):
         self.forgejo = FakeForgejo([pull(1)])
@@ -404,9 +443,10 @@ class Journey(unittest.TestCase):
         self.assertEqual(self.state["unverifiable"], "hotfix")
 
 
-    def test_a_failure_on_an_unverified_main_is_checked_again_once_main_passes(self):
+    def test_a_failure_on_a_main_that_fails_its_own_checks_is_checked_again_once_main_passes(self):
         self.forgejo = FakeForgejo([pull(1, labels=["priority"]), pull(2)])
         self.repository = FakeRepository()
+        self.state["unverifiable"] = "main0"
         self.tick()
         self.assertEqual((self.members(), self.state["candidate"]["branch"]), ([1], "queue/full"))
         self.finish(2, ["Test"])
