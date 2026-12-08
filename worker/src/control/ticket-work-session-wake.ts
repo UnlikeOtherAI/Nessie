@@ -23,9 +23,9 @@ import { lockThreadRunSlot } from '../run/thread-serialization.js'
  * (docs/plans/2026-09-23-ticket-driven-agents/ticket-work.md → "Session wakes
  * (T5)"; the intake is `ticket-work-session-intake.ts` in executor-manage).
  *
- * The record is woken through the ticket-work seam — so its limits, its
- * machine, the target channel and the wake budget are checked as for any
- * other wake, and the wake counts against `wakesPerTicket` — with the reason
+ * The record is woken through the ticket-work seam — so its machine and the
+ * target channel are checked as for any other wake, and the wake is counted
+ * in `wakeCount`, an observation that never stops work — with the reason
  * the status names and one line of what happened. Exactly one delivery row per
  * report of it, deduped on the job's own key, `session:<id>:<turn>:<status>`.
  * It is skipped (`no_longer_applies`, the row says so) when the record is no

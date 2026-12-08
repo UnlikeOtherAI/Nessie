@@ -77,7 +77,8 @@ export const TICKET_WORK_MACHINE_HOLDING_STATUSES = [
 export const TicketWorkStateReasonSchema = z.enum([
   'queued_no_free_machine',
   'queued_machines_offline',
-  // The policy spent its `dailyUsd` today: queued until the UTC day turns.
+  // Historical only, like the `limit_*` reasons below: a retired limit once
+  // queued or stopped work. Nothing writes them now; older records keep them.
   'queued_daily_limit',
   'machine_access_not_set_up',
   'machine_access_suspended',
@@ -299,7 +300,7 @@ export const AGENT_REMINDER_NOTE_MAX_CHARS = 280
 
 /**
  * The caps on reminders outside ticket work. In ticket work a record holds
- * one pending reminder, which a new one replaces, and every fire counts
- * against the trigger's `wakesPerTicket`.
+ * one pending reminder, which a new one replaces, and every fire counts as
+ * one of its wakes (`wakeCount`, an observation that never stops work).
  */
 export const AGENT_REMINDER_CAPS = { pendingPerThread: 3, perAgentPerDay: 24 } as const

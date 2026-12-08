@@ -519,7 +519,7 @@ test('the block states that an executor grant is whole-suite, never a pick', () 
 })
 
 test('ticket work uses Computers access without another permission card or coding-provider gate', () => {
-  const rendered = block({ executors: [executor({ status: 'offline', ticketWorkBlocker: 'no_claude' })] })
+  const rendered = block({ executors: [executor({ status: 'offline' })] })
   assert.match(rendered, /uses existing agent access in Computers; machine is offline/)
   assert.match(rendered, /choose any available authorised computer/)
   assert.doesNotMatch(rendered, /executor_standing_policy_prepare|only Codex|per-turn spending limit/)

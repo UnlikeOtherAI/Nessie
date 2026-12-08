@@ -20,7 +20,7 @@
       "Installieren Sie auf diesem Computer die Coding-Assistenten, die Agenten nutzen sollen – Claude Code, Codex oder ein anderes Kommandozeilen-Werkzeug – und melden Sie sich dort an, und zwar unter demselben Konto, unter dem Nessie Computer läuft. Auf macOS und Linux brauchen Terminalsitzungen außerdem tmux.",
       "Öffnen Sie in Nessie Computer auf diesem Computer den Bereich <strong>Zugriff</strong> und fügen Sie den Ordner des Projekts unter <strong>Ordner</strong> hinzu. Claude Code, Codex und T3 Code dürfen sofort loslegen; jedes andere Programm fragt Sie zuerst am Computer.",
       "Halten Sie für die Arbeit ein Projekt mit einem Board bereit. Jedes Mitglied des Projekts darf dessen Board-Einstellungen ändern.",
-      "Lassen Sie beim Konfigurieren von Programmiersitzungen die Anzahl der Sitzungen oder die Dauer eines Durchgangs weg, wenn Sie dafür keine Grenze setzen möchten. Für frühere Konfigurationen gelten die bestätigten Grenzen, bis Sie die Konfiguration erneut anwenden."
+      "Lassen Sie beim Konfigurieren von Programmiersitzungen die Anzahl der Sitzungen weg, wenn Sie dafür keine Grenze setzen möchten. Für frühere Konfigurationen gilt die bestätigte Anzahl, bis Sie die Konfiguration erneut anwenden. Ein Durchgang wird nie wegen seiner Dauer oder seiner Kosten gestoppt."
     ]
   },
   "repositories": {

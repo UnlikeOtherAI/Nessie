@@ -20,7 +20,7 @@
       "Instalirajte i prijavite se u asistente za programiranje koje želite da agenti koriste — Claude Code, Codex ili bilo koji drugi alat komandne linije — na tom računaru, pod istim nalogom pod kojim radi Nessie Computer. Na macOS-u i Linuxu, sesije terminala takođe trebaju tmux.",
       "U Nessie Computeru na tom računaru otvorite <strong>Pristup</strong> i dodajte fasciklu projekta pod <strong>Fascikle</strong>. Claude Code, Codex i T3 Code mogu raditi odmah; svaki drugi program prvo pita vas na računaru.",
       "Imajte projekat s tablom za rad. Svaki član projekta može mijenjati postavke njegove table.",
-      "Pri podešavanju sesija za programiranje izostavite broj sesija ili trajanje poteza ako ne želite to ograničenje. Ranije postavke zadržavaju odobrena ograničenja dok ih ponovo ne primijenite."
+      "Pri podešavanju sesija za programiranje izostavite broj sesija ako ne želite to ograničenje. Ranije postavke zadržavaju odobreni broj dok ih ponovo ne primijenite. Potez u sesiji programiranja nikad se ne zaustavlja zbog trajanja ili troška."
     ]
   },
   "repositories": {

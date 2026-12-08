@@ -16,7 +16,8 @@ import { StandingPolicyRefusal } from './standing-policy-trigger.js'
  * confirm"; docs/standards/agent-cards.md). Server-written copy, like every
  * executor review card: the machines, the host profile and whether each can
  * merge, the board and its start-work columns, who can start work and who
- * sees it, the limits, that merges happen as the author, and the instructions
+ * sees it, the spend and time targets (advice only: no target stops work),
+ * that merges happen as the author, and the instructions
  * word for word — escaped, so nothing in them can render out of sight. Its one
  * action is the executor review card's `review`, whose press mints the
  * confirmation token for the author alone.
@@ -119,14 +120,6 @@ const instructionBlocks = (instructions: Record<string, string>): Array<{ markdo
   return blocks.map((markdown) => ({ markdown, type: 'text' }))
 }
 
-const budgetLine = (profile: StandingPolicyHostProfile): string => {
-  const budgets = profile.machines.map((machine) => machine.maxBudgetUsd)
-  return budgets.every((budget) => budget === budgets[0])
-    ? `Claude Code, at most ${dollars(budgets[0] ?? 0)} a turn`
-    : `Claude Code, at most ${profile.machines.map((machine) => `${dollars(machine.maxBudgetUsd)} a turn on `
-      + machine.label).join(' and ')}`
-}
-
 /** Which machines let Claude Code run any command without asking, in words. */
 const commandsLine = (profile: StandingPolicyHostProfile): string => {
   const any = profile.machines.filter((machine) => machine.unaskedCommands === 'any'
@@ -180,18 +173,17 @@ export const buildStandingPolicyCard =(input: StandingPolicyCardInput): AgentCar
           { label: 'Machines', value: machines },
           { label: 'Board', value: input.boardName },
           { label: 'Starts work in', value: listed(input.pickupColumnNames) },
-          { label: 'Coding agent', value: budgetLine(hostProfile) },
+          { label: 'Coding agent', value: 'Claude Code' },
           { label: 'Commands', value: commandsLine(hostProfile) },
           { label: 'Coding roots', value: listed(hostProfile.allowedRootNames) },
           {
             label: 'Each ticket',
-            value: `At most ${plural(terms.limits.ticketHours, 'hour', 'hours')}, ${dollars(terms.limits.ticketUsd)} `
-              + `and ${plural(terms.limits.wakesPerTicket, 'wake', 'wakes')}`,
+            value: `Aims for ${plural(terms.limits.ticketHours, 'hour', 'hours')} and ${dollars(terms.limits.ticketUsd)}; `
+              + 'cost is tracked and the work never stops on it',
           },
           {
             label: 'Each day',
-            value: `At most ${plural(terms.limits.startsPerDay, 'ticket', 'tickets')} started and `
-              + `${dollars(terms.limits.dailyUsd)} spent`,
+            value: `Aims for ${dollars(terms.limits.dailyUsd)} spent; work never stops or waits on it`,
           },
           {
             label: 'Quiet wake',

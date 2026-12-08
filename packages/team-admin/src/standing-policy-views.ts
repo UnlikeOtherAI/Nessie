@@ -10,7 +10,6 @@ import {
   ExecutorStandingPolicyEndedReasonSchema,
   ExecutorStandingPolicyStatusSchema,
   ExecutorStandingPolicySuspendedReasonSchema,
-  STANDING_POLICY_LIMIT_CEILINGS,
   StandingPolicyHostProfileSchema,
   StandingPolicyPinnedTermsSchema,
   TICKET_WORK_LIVE_STATUSES,
@@ -178,7 +177,7 @@ export const loadTriggerMachineAccess = async (
 /**
  * The private machines the author paired in this organisation, each with the
  * refusal it has whatever they choose, and the facts the setup form checks as
- * they change the bypass tick, `ticketUsd` or the roots. Assessed as the most
+ * they change the bypass tick or the roots. Assessed as the most
  * permissive choice would be, so that only what no option can fix is refused
  * here; prepare checks the real choice again.
  */
@@ -204,7 +203,6 @@ export const listStandingPolicyMachineOptions = async (
       executorId: executor.id,
       organizationId: input.organizationId,
       requireOnline: true,
-      ticketUsd: STANDING_POLICY_LIMIT_CEILINGS.ticketUsd,
     })
     const facts = assessed.ok ? assessed.facts : await reviewedFactsOf(prisma, executor.id)
     options.push({
@@ -216,7 +214,6 @@ export const listStandingPolicyMachineOptions = async (
         mergeCommands: facts.mergeCommands ?? [],
         permissionMode: facts.permissionMode.claude ?? 'default',
         rootNames: facts.rootNames,
-        turnBudgetUsd: facts.maxBudgetUsd?.claude ?? null,
         unaskedCommands: facts.unaskedCommands ?? null,
       } : null,
     })

@@ -3,18 +3,17 @@ import { type ExecutorLocalMcpReport } from '@nessie/schemas'
 
 import { reportedExecutorCodingSessions } from './executor-coding-session-closes.js'
 import { executorCodingSessionOwnerKey } from './executor-coding-session-owner.js'
-import { addTicketWorkCostInTransaction } from './executor-standing-policy-limits.js'
+import { addTicketWorkCostInTransaction } from './ticket-work-cost.js'
 import { ticketWorkSessionOriginsOf, ticketWorkSessionOwner, ticketWorkStartReceiptsOf } from './ticket-work-session-origins.js'
 
 /**
- * The heartbeat's cost intake (docs/standards/ticket-work-machine-access.md →
- * "Server-side closes, limits and spend"): every coding session the machine
- * reports carries what it has cost so far (`totalCostUsd`), and each ticket's
- * sessions on this machine add what they cost since they were last counted to
- * the ticket's `costUsd` and its policy's day — whether or not a run reads the
- * session. A ticket whose agent started a session and ended its turn is still
- * charged while the coding agent works, so `ticketUsd` and `dailyUsd` stop it
- * on the machine's own report, in the same transaction.
+ * The heartbeat's cost intake (docs/standards/ticket-work-machine-access.md):
+ * every coding session the machine reports carries what it has cost so far
+ * (`totalCostUsd`), and each ticket's sessions on this machine add what they
+ * cost since they were last counted to the ticket's `costUsd` (and a live
+ * historical policy's day) — whether or not a run reads the session. A ticket
+ * whose agent started a session and ended its turn is still charged while the
+ * coding agent works. This is metering: no total stops the work.
  *
  * A session counts only for the ticket whose owner key filed it on this
  * machine: its own machine and policy (`session_origins`), else the record's.

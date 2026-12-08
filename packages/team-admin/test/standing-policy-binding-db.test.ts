@@ -31,7 +31,7 @@ import { seedStandingPolicyWorld, testPrisma, type StandingPolicyWorld } from '.
  * each wake", "Server-side closes"; docs/standards/ticket-work-machine-access.md):
  * a live policy binds its record's pinned machine to a `ticket.work` run with
  * the author as the person, naming the policy and the record on the bindings;
- * each of the seven checks refuses on its own, with its audit row and a
+ * each of the six checks refuses on its own (no limit refuses), with its audit row and a
  * delivery; the dispatch fence names the ticket's own owner context and fences
  * the binding once the policy ends; and the next heartbeat carries the
  * session-scoped close.
@@ -139,7 +139,7 @@ dbTest('a live policy binds the pinned machine for the author, and names the pol
   })
 })
 
-dbTest('each of the seven checks refuses on its own, with an audit row and a delivery', async () => {
+dbTest('each of the six checks refuses on its own, with an audit row and a delivery, and no limit refuses', async () => {
   await withBound(async ({ minis, policyId, taskId, work, world }, prisma) => {
     const refusedFor = async (reason: string, options: Parameters<typeof wakeRun>[3] = {}) => {
       const wake = await wakeRun(prisma, world, work, options)
@@ -210,13 +210,15 @@ dbTest('each of the seven checks refuses on its own, with an audit row and a del
     })
     await refusedFor('not_this_work', { batchMessageIds: [person.id] })
     await refusedFor('not_this_work', { kickoffFor: randomUUID() })
-    // 7. The limits allow it: past its ticketUsd, the record stops too.
+    // No limit refuses: past its ticketUsd target, the wake still binds and the work goes on.
     await prisma.agentTicketWork.update({ where: { id: work.id }, data: { costUsd: 25 } })
-    await refusedFor('limit_reached')
-    const stopped = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
-    assert.deepEqual([stopped.status, stopped.stateReason], ['failed', 'limit_cost'])
-    const close = await prisma.executorCodingSessionCloseRequest.findFirstOrThrow({ where: { executorId: minis } })
-    assert.equal(close.reason, 'work_limit')
+    const over = await wakeRun(prisma, world, work)
+    assert.equal((await bindWake(prisma, over, work.id)).kind, 'bound')
+    const going = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
+    assert.deepEqual([going.status, going.endedReason], ['active', null])
+    assert.equal(await prisma.executorCodingSessionCloseRequest.count({
+      where: { executorId: minis, reason: 'work_limit' },
+    }), 0)
   })
 })
 
@@ -245,26 +247,26 @@ dbTest('a policy ended mid-turn fences its bindings, and the next heartbeat carr
   })
 })
 
-dbTest('the heartbeat intake stops a ticket past its hours, with its close on that very answer', async () => {
+dbTest('the heartbeat intake meters a ticket past its hours and spend targets and never stops it', async () => {
   await withBound(async ({ minis, policyId, sessionId, taskId, work, world }, prisma) => {
     const key = await pairKey(prisma, minis)
     const ownerKey = executorCodingSessionOwnerKey(minis, {
       actorUserId: world.authorId, agentId: world.agentId, contextId: ticketWorkCodingSessionContext(policyId, taskId),
     })
-    // Its hours clock has run for five hours of its four.
+    // Its hours clock has run for five hours of its four-hour target, and the session has spent $30 of $20.
     await prisma.agentTicketWork.update({
       where: { id: work.id }, data: { activeMs: 0n, clockStartedAt: new Date(Date.now() - 5 * 3_600_000) },
     })
     const answer = await heartbeat(prisma, {
-      executorId: minis, key, localMcp: bridgeReport([{ ownerKey, sessionId }]),
+      executorId: minis, key, localMcp: bridgeReport([{ ownerKey, sessionId, totalCostUsd: 30 }]),
     })
-    assert.deepEqual(answer.codingSessionClose, [{ ownerKey, reason: 'work_limit', sessionId }])
-    const stopped = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
-    assert.deepEqual([stopped.status, stopped.stateReason], ['failed', 'limit_hours'])
-    const row = await prisma.message.findFirstOrThrow({
+    assert.equal(answer.codingSessionClose, undefined, 'no session is closed over a target')
+    const going = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
+    assert.deepEqual([going.status, going.endedReason], ['active', null])
+    assert.equal(Number(going.costUsd), 30, 'the cost is still metered')
+    assert.equal(await prisma.message.count({
       where: { threadId: work.threadId, metadata: { path: ['ticketWorkEvent', 'kind'], equals: 'stopped' } },
-    })
-    assert.match(row.content, /^Stopped: 4 hours of work used\./)
-    assert.equal(await prisma.auditLog.count({ where: { action: 'ticket.work.ended', resourceId: work.id } }), 1)
+    }), 0)
+    assert.equal(await prisma.auditLog.count({ where: { action: 'ticket.work.ended', resourceId: work.id } }), 0)
   })
 })

@@ -57,7 +57,9 @@ the owner; ordinary ticket reassignment remains the board editor's control.
 
 Instructions are prose, interpreted by the model. There are no event-specific
 instruction fields, per-ticket wake ceilings, daily start quotas, quiet timers,
-or offline wait-hour settings. Ordinary run budgets still apply.
+or offline wait-hour settings. Ordinary run budgets are advisory targets, as
+everywhere: nothing stops, queues or skips ticket work over a count, a
+duration or a spend.
 
 Project Manager discovers existing agents, bindings, tools and rules, applies the
 requested change through the same services as the UI, and reads the saved result
@@ -343,10 +345,14 @@ and accounted evidence copies remain private; this settlement adds no disclosure
 authority. A timely confirmed post still uses the existing bounded local-copy
 reconciliation without another provider post.
 
-Ticket-work runs have no automatic cumulative token/call/tool/time/cost ceiling
-by default. Explicit agent, deployment and Goal limits remain enforced on the
-same captured root. Finite individual tool/helper deadlines and all ticket-work
-standing authority, lifecycle and cancellation checks are unchanged.
+Ticket-work runs have no cumulative token, call, tool, time, wake or cost
+ceiling. Agent, deployment and Goal numbers on the same captured root are
+advisory targets ([run budgets](tech-and-run-budgets.md)); the retired standing
+policies' `ticketHours`, `ticketUsd` and `dailyUsd` stop, queue or refuse
+nothing, and the record's `wakeCount` is an observation. Coding cost is still
+metered on the record (`costUsd`), from the machine's own reports. Finite
+individual tool/helper deadlines and all ticket-work authority, lifecycle,
+Stop and cancellation checks are unchanged.
 
 Configured ticket work keeps its original editor in `ownerOrigin` in both local
 and UOA-bound installations. Preparation uses the application admission factory
